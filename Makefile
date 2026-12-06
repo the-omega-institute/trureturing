@@ -418,11 +418,27 @@ worktree:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- /usr/bin/env -C "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK" \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude
 else
-worktree: | install-tools
-worktree:
-	@/bin/bash tools/scripts/worktree-init.sh "$(KIND)" "$(NAME)" "$(WORKTREE_DEST)" "$(BASE)" "$${WORKTREE_ALLOW_LOW_DISK}"
+worktree: export ALLOCATE_KIND := $(value KIND)
+worktree: export ALLOCATE_NAME := $(value NAME)
+worktree: export ALLOCATE_PATH := $(if $(DEST),$(value DEST),../trureturing-$(value NAME))
+worktree: export ALLOCATE_BASE := $(value BASE)
+worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
 worktree: export WORKTREE_REUSE_ANY := $(if $(DEST),0,1)
 worktree: export WORKTREE_ALLOW_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
+worktree:
+	@case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator/admission; tool=http:chrono-worktree ;; \
+	  *) profile=Meta/worktree-allocator/admission/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree allocation-admission \
+	  --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" \
+	  --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" --minimum-available-percent 5 \
+	  --low-disk-remedy 'run make -C tools clean-all FORCE=1 or explicitly pass ALLOW_LOW_DISK=1'
+	@$(MAKE) --no-print-directory worktree-legacy-backend-tools
+	@/bin/bash tools/scripts/worktree-init.sh "$$ALLOCATE_KIND" "$$ALLOCATE_NAME" "$$ALLOCATE_PATH" "$$ALLOCATE_BASE" "$$WORKTREE_ALLOW_LOW_DISK"
+
+.PHONY: worktree-legacy-backend-tools
+worktree-legacy-backend-tools: | install-tools
 endif
 
 .PHONY: worktree-maintenance-status
@@ -463,8 +479,15 @@ worktree-historical:
 	@mise exec http:chrono-worktree -- chrono-worktree checkout-detached --host-root . --commit "$$HISTORICAL_COMMIT" --path "$$HISTORICAL_DESTINATION"
 
 ifeq ($(WORKTREE_PROTOCOL),legacy)
-worktree-pending: | install-tools
-	@python3 -B tools/scripts/worktree/worktree_protocol.py pending
+worktree-pending:
+	@case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-pending/legacy; tool=http:chrono-worktree ;; \
+	  *) profile=Meta/worktree-pending/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree agent-pending --host-root . --stale-key worktreeStaleHead \
+	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
+	  --tree-hint 'maintain: cd {path}; make worktree-checkpoint MESSAGE=FILE; release: make worktree-stale WORKTREE_PATH={path}; remove: make worktree-remove NAMES={name}' \
+	  --incomplete-hint 'incomplete view: inspect unknown paths; maintain in the selected tree with make worktree-checkpoint MESSAGE=FILE; release with make worktree-stale WORKTREE_PATH=DIR; remove with make worktree-remove NAMES="DIR". Supply a supported session identity when unknown.'
 else
 worktree-pending:
 	@mise -C Meta/worktree-pending exec http:chrono-worktree -- chrono-worktree agent-pending --host-root "$$PWD" --stale-key worktreeStaleHead \
@@ -478,6 +501,7 @@ worktree-publish: export PUBLICATION_COMMIT := $(if $(COMMIT),$(value COMMIT),HE
 worktree-finalize: export FINALIZATION_JOINED := $(if $(WRITERS_JOINED),$(value WRITERS_JOINED),0)
 worktree-return worktree-stale: export STALE_PATH := $(value WORKTREE_PATH)
 
+worktree_protocol = mise exec http:chrono-worktree -- chrono-worktree
 ifneq ($(WORKTREE_PROTOCOL),legacy)
 worktree_protocol = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; mise exec http:chrono-worktree -- chrono-worktree
 worktree-checkpoint:
@@ -486,19 +510,41 @@ worktree-publish:
 	@$(worktree_protocol) publish --host-root . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT"
 worktree-finalize:
 	@$(worktree_protocol) finalize --host-root . --branch "$$PUBLICATION_BRANCH" --writers-joined "$$FINALIZATION_JOINED"
+else
+checkpoint_pending = $(MAKE) --no-print-directory worktree-pending
+worktree-checkpoint:
+	@trap '$(checkpoint_pending) >/dev/null || :' EXIT; \
+	case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-checkpoint/legacy; tool=http:chrono-worktree ;; \
+	  *) profile=Meta/worktree-checkpoint/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree checkpoint --host-root . --message-file "$$CHECKPOINT_MESSAGE" --summary
+publish_pending = $(MAKE) --no-print-directory worktree-pending
+worktree-publish:
+	@trap '$(publish_pending) >/dev/null || :' EXIT; \
+	case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-publish/legacy; tool=http:chrono-worktree ;; \
+	  *) profile=Meta/worktree-publish/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree publish --host-root . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT" --summary
+finalize_pending = $(MAKE) --no-print-directory worktree-pending
+worktree-finalize:
+	@test "$$FINALIZATION_JOINED" = 1 || { echo 'Host must join this task writers before finalization' >&2; exit 64; }; \
+	trap '$(finalize_pending) >/dev/null || :' EXIT; \
+	case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-finalize/legacy; tool=http:chrono-worktree ;; \
+	  *) profile=Meta/worktree-finalize/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree finalize --host-root . --branch "$$PUBLICATION_BRANCH" --writers-joined "$$FINALIZATION_JOINED" --summary
+endif
+
+ifeq ($(WORKTREE_PROTOCOL),legacy)
+ifeq ($(filter Darwin/arm64 Linux/x86_64,$(shell uname -s)/$(shell uname -m)),)
+worktree-return worktree-stale: worktree_protocol = mise -C Meta/worktree-stale/source exec cargo:chrono-harness/chrono-harness-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree
+endif
+endif
 worktree-return worktree-stale:
 	@$(worktree_protocol) mark-stale --host-root . --path "$$STALE_PATH"
-else
-$(WORKTREE_PROTOCOL_TARGETS): | install-tools
-worktree-checkpoint:
-	@python3 -B tools/scripts/worktree/worktree_protocol.py checkpoint --path . --message-file "$$CHECKPOINT_MESSAGE"
-worktree-publish:
-	@python3 -B tools/scripts/worktree/worktree_protocol.py publish --path . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT"
-worktree-finalize:
-	@test "$$FINALIZATION_JOINED" = 1 || { echo 'Host must join this task writers before finalization' >&2; exit 64; }; python3 -B tools/scripts/worktree/worktree_protocol.py finalize --path . --branch "$$PUBLICATION_BRANCH" --writers-joined
-worktree-return worktree-stale:
-	args=(worktree stale); if test -n "$$STALE_PATH"; then args+=(--path "$$STALE_PATH"); fi; dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- "$${args[@]}"
-endif
 
 unexport NAMES
 ifneq ($(filter worktree-clean,$(MAKECMDGOALS)),)
