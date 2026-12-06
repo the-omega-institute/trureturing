@@ -95,8 +95,8 @@ private theorem collapsed_right_eq_star (b c : ℍ[ℝ])
 
 private lemma normSq_add_gram (a b : ℍ[ℝ]) :
     Quaternion.normSq (a+b) = Quaternion.normSq a + Quaternion.normSq b + 2*gramDot a b := by
-  simp [Quaternion.normSq_def', gramDot]
-  ring
+  rw [Quaternion.normSq_add]
+  simp [gramDot]
 
 private lemma edge_factor (a b q : ℍ[ℝ]) (ha : Quaternion.normSq a = 1) :
     edge a b q = (Quaternion.normSq (a+b))⁻¹ • ((1+b*star a)*q*(1+star a*b)) := by
