@@ -20,7 +20,7 @@ private def b : ℍ[ℝ] := ⟨3/5, 4/5, 0, 0⟩
 private def c : ℍ[ℝ] := ⟨3/5, 0, 4/5, 0⟩
 
 /-- Shortest-edge transport given by two point reflections. -/
-private def edge (a b x : ℍ[ℝ]) : ℍ[ℝ] :=
+def edge (a b x : ℍ[ℝ]) : ℍ[ℝ] :=
   (Quaternion.normSq (a + b))⁻¹ • ((a + b) * star a * x * star a * (a + b))
 
 private def loop (x : ℍ[ℝ]) : ℍ[ℝ] := edge c 1 (edge b c (edge 1 b x))

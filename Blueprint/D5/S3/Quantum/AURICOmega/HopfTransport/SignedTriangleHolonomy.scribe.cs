@@ -18,13 +18,6 @@ internal sealed class SignedTriangleHolonomyDocument : IScribeDocumentDefinition
                 H("Quaternion Gram inner product"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Sum the four products of the corresponding real coordinates."))),
                 DescribeRole.Definition),
-            Describe.Lean(DescribeId.Create("edge"), DeclarationHandle.Create(Prefix + "edge"),
-                H("Transport along one short edge"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "For unit endpoints a and b with b different from −a, compose the point reflection "
-                    + "at a with the point reflection at their geodesic midpoint. The expression acts "
-                    + "on any ambient quaternion q."))),
-                DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("holonomy"), DeclarationHandle.Create(Prefix + "holonomy"),
                 H("Ordered triangular loop"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Compose the edge transports in traversal order a to b to c to a."))),

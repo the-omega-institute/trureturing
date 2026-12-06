@@ -28,19 +28,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/SignedTriangleHolonomy.g
 
 Sum the four products of the corresponding real coordinates.
 
-**Definition 1.3 (Transport along one short edge).**
-
-Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/SignedTriangleHolonomy.edge`
-
-*Formalization.* `D5/S3/Quantum/AURICOmega/HopfTransport/SignedTriangleHolonomy.edge` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For unit endpoints a and b with b different from −a, compose the point reflection at a with the point reflection at their geodesic midpoint. The expression acts on any ambient quaternion q.
-
-**Definition 1.4 (Ordered triangular loop).**
+**Definition 1.3 (Ordered triangular loop).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/SignedTriangleHolonomy.holonomy`
 
@@ -52,7 +40,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/SignedTriangleHolonomy.h
 
 Compose the edge transports in traversal order a to b to c to a.
 
-**Theorem 1.5 (The full loop, its transverse rotation, and the half-angle law).**
+**Theorem 1.4 (The full loop, its transverse rotation, and the half-angle law).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/SignedTriangleHolonomy.signed_transport_spec`
 
@@ -66,8 +54,8 @@ Let a, b and c be unit quaternions with non-antipodal consecutive vertices. Writ
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/SignedTriangleHolonomy.edge`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/SignedTriangleHolonomy.gramDot`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/SignedTriangleHolonomy.holonomy`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/SignedTriangleHolonomy.imagCross`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/SignedTriangleHolonomy.signed_transport_spec`
+- Dependency: [D5/S3/Quantum/AURICOmega/HopfTransport/DescentRefutation](DescentRefutation.md)

@@ -6,7 +6,7 @@
    utility: none
    digest: The ordered shortest-edge triangle transport has an explicit oriented quaternion rotor. -/
 
-import Mathlib.Algebra.Quaternion
+import D5.S3.Quantum.AURICOmega.HopfTransport.DescentRefutation
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic
 
@@ -16,6 +16,8 @@ set_option autoImplicit false
 noncomputable section
 
 namespace D5.S3.Quantum.AURICOmega.HopfTransport.SignedTriangleHolonomy
+
+open D5.S3.Quantum.AURICOmega.HopfTransport.DescentRefutation (edge)
 
 /-- Hamilton's axial cross product on the imaginary coordinates. -/
 def imagCross (b c : ℍ[ℝ]) : ℍ[ℝ] :=
@@ -90,10 +92,6 @@ private theorem collapsed_right_eq_star (b c : ℍ[ℝ])
     _ = 1 + c + b*star c + b + star b + star b*c + (star b*b)*star c + star b*b :=
       by rw [hb', one_mul]; abel
     _ = _ := by noncomm_ring
-
-/-- Ambient extension of the two-reflection transport for a non-antipodal edge. -/
-def edge (a b q : ℍ[ℝ]) : ℍ[ℝ] :=
-  (Quaternion.normSq (a + b))⁻¹ • ((a+b)*star a*q*star a*(a+b))
 
 private lemma normSq_add_gram (a b : ℍ[ℝ]) :
     Quaternion.normSq (a+b) = Quaternion.normSq a + Quaternion.normSq b + 2*gramDot a b := by
