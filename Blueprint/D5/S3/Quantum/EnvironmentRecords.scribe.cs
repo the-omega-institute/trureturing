@@ -2407,6 +2407,9 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "relaxation. The linear Holevo bound also applies to channels with "
                     + "rank-D Kraus operators and unrestricted output dimension. "
                     + "The proofs are in request #1371.")))),
+            new DocumentBlock.Section(H("Collective fluctuation bound for repeated tetrahedral records"), Blocks(
+                Paragraph(Text("A four-level system writes the same label into n pure-qubit tetrahedral records. The environment measurement has separable effects and the final system correction may depend on its outcome. Let F_sep(n) be the optimal corrected entanglement fidelity at maximally mixed system input, and put κ=(16/27)^(1/4). The upper limit of 4(F_sep(n)−3/4)/κ^n is at most (1+2c/3)^(−3/2), where c=3(log 3)^2/[8(2−log 3)^2]. The bound is approximately 0.622685.")),
+                Paragraph(Text("Near-maximal product effects have nearly equal terminal likelihoods. The local tetrahedral expansion bounds their gain by a Gaussian function of the sum of their Bloch vectors. A positive square of an average of collective Pauli unitaries tests that penalty against the complete POVM identity. The product-state covariance is 2I/3 in the limit and the normalized-trace covariance is I. The optimum exponential base remains open. The bound concerns static records and their recovery channel.")))),
             new DocumentBlock.Section(H("Approximate phase records under adaptive observation"), Blocks(
                 Paragraph(Text(
                     "Fix m windows per block and K distinct equally spaced "
