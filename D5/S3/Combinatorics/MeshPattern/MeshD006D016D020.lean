@@ -1,12 +1,16 @@
 /- GID: D5/S3/Combinatorics/MeshPattern/MeshD006D016D020
    generality: I
    mirror-B: D5/B/S3/Combinatorics/MeshPattern/MeshD006D016D020
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [lake/module/D5.S3.Combinatorics.MeshPattern.MeshD004]
    utility: none
    digest: Three explicit count-preserving bijections on 132-avoiding permutations. -/
 
-/- admission_basis: open-problem-resolution -/
+/- admission_basis: escape-witness
+   escape_witness: The three explicit literal count transports in result.
+   Preregistration: https://github.com/the-omega-institute/trureturing/issues/40552
+   The transport uses the maximum-split count recurrences in mask_rows.
+   Four-slot audit: https://github.com/the-omega-institute/trureturing/issues/40561 -/
 
 import D5.S3.Combinatorics.MeshPattern.MeshD004
 import Mathlib.Logic.Equiv.Basic
