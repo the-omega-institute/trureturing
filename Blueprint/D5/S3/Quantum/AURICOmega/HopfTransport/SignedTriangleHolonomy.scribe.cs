@@ -7,7 +7,7 @@ internal sealed class SignedTriangleHolonomyDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Quantum/AURICOmega/HopfTransport/SignedTriangleHolonomy.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The ordered two-reflection transport around a unit three-sphere triangle has an explicit rotor.",
+        "A unit three-sphere triangle with non-antipodal consecutive vertices has an explicit transport rotor.",
         H("The signed quaternion rotor of a spherical triangle"),
         Blocks(
             Describe.Lean(DescribeId.Create("imaginary-cross"), DeclarationHandle.Create(Prefix + "imagCross"),
@@ -31,9 +31,9 @@ internal sealed class SignedTriangleHolonomyDocument : IScribeDocumentDefinition
                     + "The vector v is the cross product of the imaginary parts of a⁻¹b and a⁻¹c. Its "
                     + "squared norm is Δ. The squared rotor norm N = D²+Δ = 2(1+x)(1+y)(1+z) is positive. "
                     + "In coordinates based at a, the loop acts by conjugation with (D+v)/√N. On the "
-                    + "imaginary plane orthogonal to v the cosine coefficient is (D²−Δ)/N and the coefficient "
+                    + "imaginary vectors orthogonal to v the cosine coefficient is (D²−Δ)/N and the coefficient "
                     + "of the cross product by v is 2D/N. The reversed loop undoes the whole ambient map. "
-                    + "At D = 0 the loop negates that plane, and at Δ = 0 it is the ambient identity. "
+                    + "At D = 0 the loop negates those imaginary vectors, and at Δ = 0 it is the ambient identity. "
                     + "For D different from zero and any E with cosine (D²−Δ)/N, tan²(E/2) equals Δ/D²."))),
                 DescribeRole.Theorem)),
         []));

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The ordered two-reflection transport around a unit three-sphere triangle has an explicit rotor.
+A unit three-sphere triangle with non-antipodal consecutive vertices has an explicit transport rotor.
 
 **Definition 1.1 (Oriented cross product).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/SignedTriangleHolonomy.s
 
 *Commentary.*
 
-Let a, b and c be unit quaternions with non-antipodal consecutive vertices. Write x = ⟨a,b⟩, y = ⟨b,c⟩ and z = ⟨a,c⟩, put D = 1+x+y+z, and let Δ be their Gram determinant. The vector v is the cross product of the imaginary parts of a⁻¹b and a⁻¹c. Its squared norm is Δ. The squared rotor norm N = D²+Δ = 2(1+x)(1+y)(1+z) is positive. In coordinates based at a, the loop acts by conjugation with (D+v)/√N. On the imaginary plane orthogonal to v the cosine coefficient is (D²−Δ)/N and the coefficient of the cross product by v is 2D/N. The reversed loop undoes the whole ambient map. At D = 0 the loop negates that plane, and at Δ = 0 it is the ambient identity. For D different from zero and any E with cosine (D²−Δ)/N, tan²(E/2) equals Δ/D².
+Let a, b and c be unit quaternions with non-antipodal consecutive vertices. Write x = ⟨a,b⟩, y = ⟨b,c⟩ and z = ⟨a,c⟩, put D = 1+x+y+z, and let Δ be their Gram determinant. The vector v is the cross product of the imaginary parts of a⁻¹b and a⁻¹c. Its squared norm is Δ. The squared rotor norm N = D²+Δ = 2(1+x)(1+y)(1+z) is positive. In coordinates based at a, the loop acts by conjugation with (D+v)/√N. On the imaginary vectors orthogonal to v the cosine coefficient is (D²−Δ)/N and the coefficient of the cross product by v is 2D/N. The reversed loop undoes the whole ambient map. At D = 0 the loop negates those imaginary vectors, and at Δ = 0 it is the ambient identity. For D different from zero and any E with cosine (D²−Δ)/N, tan²(E/2) equals Δ/D².
 
 ## References
 
