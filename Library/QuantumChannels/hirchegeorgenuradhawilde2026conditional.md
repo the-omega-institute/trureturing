@@ -446,3 +446,38 @@ Simultaneous full-rank regularization handles finite-entropy
 boundary pairs. Binary perturbations about \((s,1-s)\) with a
 trivial reference give the matching lower bound.
 [Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1172)
+
+## Sharp contraction of the q-ary symmetric channel
+
+For \\(q\ge 2\\), let \\(T_z\\) retain a classical input symbol with probability
+\\(z\\) and otherwise replace it with an independent uniform symbol. The exact
+conditional Umegaki coefficient with arbitrary finite quantum references and
+the complete coefficient both equal
+\\[
+ \eta_q(z)=\frac{(q-1)z^2}{1+(q-2)z}.
+\\]
+The unassisted KL coefficient is \\(qz^2/[2+(q-2)z]\\). Thus the two values
+separate for \\(q\ge 3\\) and \\(0<z<1\\). For \\(q=3,z=1/2\\) they are
+\\(1/3\\) and \\(3/10\\), respectively.
+
+The quadratic perspective on the classical blocks has residuals whose sum
+vanishes. With normalized block effects \\(Y_i\\) summing to the identity,
+the residuals lie in the kernel of the row coisometry \\([\sqrt{Y_i}]\\).
+Block pinching bounds the compression of \\(\bigoplus_iY_i\\) to that kernel by
+\\((q-1)/q\\). For scalar block weights the corresponding bound is \\(1/2\\).
+The inverse compression inequality and the perspective integral give the
+two upper bounds. An infinitesimal two-symbol perturbation attains the
+classical bound in the limit.
+
+Use a pure record with Gram matrix \\((1-z)I+zJ\\) for the matching quantum
+witness. Give one label probability \\(\varepsilon\\), and keep the conditional
+law of the other labels uniform. The squared projection of the rare ray
+onto their span is \\(\eta_q(z)\\). The new small eigenvalue contributes
+\\((1-\eta_q(z))\varepsilon\log(1/\varepsilon)+O(\varepsilon)\\) to the Holevo
+information about the rare-label event. Cyclic Fourier phase conditioning
+takes the complementary information loss to the symmetric channel
+contraction. It also proves that \\(1-\eta_q(z)\\) is the sharp universal
+full-label erasure reveal rate of this pure record for conditional mutual
+information comparisons. The supported Umegaki equality theorem identifies
+the resulting conditional contraction coefficient with the complete one.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1172#issuecomment-7459489067)
