@@ -106,17 +106,20 @@ and entangled negativity (3√2−4)/20.
 
 ## Arbitrary lists and generic axis choices
 
-Without separately supplied purity, every fixed list of ten or
-fewer product settings has a separable and an entangled state
-with identical per-setting entropies. For a spanning list of ten
-forms, their single linear dependence controls which coordinate
-sign changes are possible. When all ten coefficients are nonzero,
-a two-coordinate ambiguity forces its matrix into the span of
-the corresponding two product forms. Nuclear-norm symmetry then
-forces either a regular simplex incompatible with the two local
-tight-frame identities or a Cartesian basis and one extra product
-form with a rank-two cusp in its ambiguity. Thus the unrestricted
-minimum lies between 11 and 15.
+Without separately supplied purity, every fixed list of twelve
+or fewer product settings has a separable and an entangled state
+with identical per-setting entropies. In a spanning list, select
+four independent rank-one forms with a triple whose input axes and
+output axes each span three dimensions. The invertible matrices
+in their joint kernel realize an open set of orthogonal polar
+factors. The proof bounds the exceptional factors by an incidence
+calculation with equal-singular-value rank-two matrices in the
+four-dimensional measurement span. The remaining eight or fewer
+forms have a common kernel direction with nonzero nuclear-norm
+derivative at one of those invertible matrices. Opposite
+perturbations in that direction give the physical separability
+collision after common scaling. The unrestricted minimum lies
+between 13 and 15. [Polar-factor lemma and exact example](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7462907117)
 
 For an open dense set of lists with sixteen settings, the first
 eight forms have an invertible correlation kernel matrix Y. The
