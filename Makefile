@@ -478,6 +478,7 @@ worktree-publish: export PUBLICATION_COMMIT := $(if $(COMMIT),$(value COMMIT),HE
 worktree-finalize: export FINALIZATION_JOINED := $(if $(WRITERS_JOINED),$(value WRITERS_JOINED),0)
 worktree-return worktree-stale: export STALE_PATH := $(value WORKTREE_PATH)
 
+worktree_protocol = mise exec http:chrono-worktree -- chrono-worktree
 ifneq ($(WORKTREE_PROTOCOL),legacy)
 worktree_protocol = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; mise exec http:chrono-worktree -- chrono-worktree
 worktree-checkpoint:
@@ -486,19 +487,18 @@ worktree-publish:
 	@$(worktree_protocol) publish --host-root . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT"
 worktree-finalize:
 	@$(worktree_protocol) finalize --host-root . --branch "$$PUBLICATION_BRANCH" --writers-joined "$$FINALIZATION_JOINED"
-worktree-return worktree-stale:
-	@$(worktree_protocol) mark-stale --host-root . --path "$$STALE_PATH"
 else
-$(WORKTREE_PROTOCOL_TARGETS): | install-tools
+worktree-checkpoint worktree-publish worktree-finalize: | install-tools
 worktree-checkpoint:
 	@python3 -B tools/scripts/worktree/worktree_protocol.py checkpoint --path . --message-file "$$CHECKPOINT_MESSAGE"
 worktree-publish:
 	@python3 -B tools/scripts/worktree/worktree_protocol.py publish --path . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT"
 worktree-finalize:
 	@test "$$FINALIZATION_JOINED" = 1 || { echo 'Host must join this task writers before finalization' >&2; exit 64; }; python3 -B tools/scripts/worktree/worktree_protocol.py finalize --path . --branch "$$PUBLICATION_BRANCH" --writers-joined
-worktree-return worktree-stale:
-	args=(worktree stale); if test -n "$$STALE_PATH"; then args+=(--path "$$STALE_PATH"); fi; dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- "$${args[@]}"
 endif
+
+worktree-return worktree-stale:
+	@$(worktree_protocol) mark-stale --host-root . --path "$$STALE_PATH"
 
 unexport NAMES
 ifneq ($(filter worktree-clean,$(MAKECMDGOALS)),)
