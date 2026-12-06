@@ -3,8 +3,8 @@
    mirror-B: D5/B/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold
    mirror-E: none(waiver:helper-for-open-problem-resolution)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.threeSites_nine_arc_threshold; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.threeSites_nine_arc_threshold
-   digest: An unshifted three-site ornament needs at least nine arcs, needs ten at order twelve, and attains nine from order thirteen onward. -/
+   utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.threeSites_nine_arc_threshold; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.check_base_three
+   digest: An unshifted three-site ornament needs at least nine arcs, needs at least ten at order twelve, and attains nine from order thirteen onward. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
 import Mathlib.Data.List.Sublists

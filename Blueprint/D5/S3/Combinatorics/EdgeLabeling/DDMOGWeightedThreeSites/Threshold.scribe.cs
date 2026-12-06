@@ -52,7 +52,7 @@ internal sealed class DDMOGWeightedThreeSitesThresholdDocument : IScribeDocument
         var graph = F.Id("G");
         var ornament = F.Id("H");
         var arcs = App("edgeCount", ornament);
-        var bounds = And(Le(D(9), arcs), Implies(Equal(App("Fintype.card", w), D(12)), Le(D(10), arcs)));
+        var bounds = And(Le(D(9), arcs), Implies(Equal(App("Fintype.card", w), D(1, 2)), Le(D(1, 0), arcs)));
         var assumptions = Implies(App("IsDDMLabeling", graph, g),
             Implies(Attachment(graph, g, ornament, h), bounds));
         var lower = All("V", F.Id("Type"), All("W", F.Id("Type"),
@@ -60,18 +60,23 @@ internal sealed class DDMOGWeightedThreeSitesThresholdDocument : IScribeDocument
                 OpenBracket, App("Fintype", w), CloseBracket, Sp,
                 All("G", App("Digraph", v), All("g", Labeling(v),
                     All("H", App("Digraph", w), All("h", Labeling(w), assumptions)))))));
-        var edgeless = App("edgeless", App("Fin", D(3)));
-        var baseLabel = OffsetLabel(1);
-        var ornamentLabel = OffsetLabel(4);
-        var upper = All("k", F.Id("Nat"), Implies(Le(D(13), k),
-            Some("H", App("Digraph", App("Fin", k)), And(App("IsDDMLabeling", edgeless, baseLabel),
+        var baseVertices = App("Fin", D(3));
+        var ornamentVertices = App("Fin", k);
+        var edgeless = App("edgeless", baseVertices);
+        var baseLabel = OffsetLabel(baseVertices, 1);
+        var ornamentLabel = OffsetLabel(ornamentVertices, 4);
+        var upper = All("k", F.Id("Nat"), Implies(Le(D(1, 3), k),
+            Some("H", App("Digraph", ornamentVertices), And(App("IsDDMLabeling", edgeless, baseLabel),
                 And(Attachment(edgeless, baseLabel, ornament, ornamentLabel), Equal(arcs, D(9)))))));
         return And(lower, upper);
     }
 
-    private static Formula OffsetLabel(int offset) =>
-        Parenthesized(Seq(F.Id("i"), Sp, Mapsto, Sp, App("Int.ofNat", App("Fin.val", F.Id("i"))),
-            Sp, Plus, Sp, D(offset)));
+    private static Formula OffsetLabel(Formula vertices, byte offset)
+    {
+        var i = F.Id("i");
+        return Seq(Open, Open, i, Colon, Sp, vertices, Close, Sp, Mapsto, Sp,
+            App("Int.ofNat", App("Fin.val", i)), Sp, Plus, Sp, D(offset), Close);
+    }
     private static Formula Labeling(Formula vertices) => new Formula.TypeArrow(vertices, F.Id("Int"));
     private static Formula Attachment(Formula graph, Formula g, Formula ornament, Formula h) =>
         App("WeightedSum.UnshiftedAttachment", D(3), graph, g, ornament, h);
