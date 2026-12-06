@@ -1,0 +1,10 @@
+{
+  "runner": "ubuntu-24.04-arm",
+  "job": 145879887546,
+  "artifact": 15972333207,
+  "report": "09cd9995e98333615d319c997e88a1e403d1121f1ca2a4316fb9f81b5fb4d955",
+  "sha256": "db33c632a87574954361cd4e17802fb3aac53eeb397aec23f48daaf08f00f6fd",
+  "run": 47585642439,
+  "seed": "5626fc037311511b8b0b87fd771be31a8e2aa74d",
+  "release": "ba0d21d43b548b9bcdf7802784f4b9ec41fa1696"
+}
