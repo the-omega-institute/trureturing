@@ -118,7 +118,8 @@ internal sealed class EntanglementAssistedCommunicationValueDocument : IScribeDo
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("chitambar-et-al-2023-entanglement-assisted-communication-value-bound"),
-                    ResolutionKind.Proved))
+                    ResolutionKind.Proved)),
+            Paragraph(Text("The fixed-error capacity of a measurement channel also depends on how its information variance changes near a capacity-achieving output. In the Song-Fang quartic example, this tradeoff gives a correction of order n to the power one third even when encoders may entangle inputs across channel uses. The leading coefficient is explicit for product and separable encoders. The unrestricted coefficient remains open."))
         )));
 
     private static DocumentBlock Node(string id, string title, string declaration, Formula formula,
