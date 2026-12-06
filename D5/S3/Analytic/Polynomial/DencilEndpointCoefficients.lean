@@ -1,6 +1,6 @@
 /- GID: D5/S3/Analytic/Polynomial/DencilEndpointCoefficients
    generality: G
-   mirror-B: D5/B/S3/Analytic/Polynomial/DencilEndpointCoefficients
+   mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Analytic/Polynomial/DencilEndpointFinite23.odd_endpoint_minimum_le_23; instance=D5/S3/Analytic/Polynomial/DencilEndpointFinite.degree_5_checked
