@@ -23,13 +23,15 @@ internal sealed class DegreeFiveDocument : IScribeDocumentDefinition
             Node("proper-stars", "Properness and degree give the per-colour stars", "paper_stars_iff",
                 GraphStatement(true), "For any finite vertex type, arcCarrier G is the ordered adjacency relation of the Mathlib digraph G. PaperStars requires all incoming and outgoing neighbour types to have cardinality five and their induced colour maps to be injective. The equivalence uses the bijectivity of each star map onto the five-element palette.", DescribeRole.Theorem),
             Node("kuang-wang", "Kuang and Wang, Problem 1.3 at degree five", "kuang_wang_problem_1_3_degree_five",
-                GraphStatement(false), "The loopless Mathlib digraph has arbitrary finite nonempty vertex type. The degree-five hypotheses are exactly PaperStars with the original colour map. This gives Bucić et al.'s Problem 1.6 at degree five. The arbitrary-host question for degrees at least six remains open.", DescribeRole.Theorem))));
+                GraphStatement(false), "The loopless Mathlib digraph has arbitrary finite nonempty vertex type. The degree-five hypotheses are exactly PaperStars with the original colour map. This gives Bucić et al.'s Problem 1.6 at degree five. The arbitrary-host question for degrees at least six remains open.", DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kuang-wang-2026-problem-1-3-degree-five"), ResolutionKind.Proved)))));
 
     private static DocumentBlock Node(string id, string title, string declaration,
-        Formula formula, string prose, DescribeRole role) => Describe.Lean(
+        Formula formula, string prose, DescribeRole role, OpenProblemResolutionClaim? resolution = null) => Describe.Lean(
             DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration), H(title),
             StatementSource.FromAuthor(Disp(formula)), AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, openProblemResolutionClaim: resolution);
 
     private static Formula Type => F.Id("Type");
     private static Formula V => F.Id("V");

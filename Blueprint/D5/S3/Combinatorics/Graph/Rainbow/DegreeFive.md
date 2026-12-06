@@ -66,6 +66,10 @@ $$\forall (V: Type), \forall (C: Type), [\mathrm{Finite}\left(V\right)] [\mathrm
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Rainbow/DegreeFive.kuang_wang_problem_1_3_degree_five` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kuang-wang-2026-problem-1-3-degree-five` (proved) by `D5/S3/Combinatorics/Graph/Rainbow/DegreeFive.kuang_wang_problem_1_3_degree_five`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kuang-wang-2026-problem-1-3-degree-five","declaration_gid":"D5/S3/Combinatorics/Graph/Rainbow/DegreeFive.kuang_wang_problem_1_3_degree_five","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Peiru Kuang, Yan Wang (2026). *Graham’s rearrangement conjecture in finite groups*. URL: <https://arxiv.org/abs/2612.02209v1>.
