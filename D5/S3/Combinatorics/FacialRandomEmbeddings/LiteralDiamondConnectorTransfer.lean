@@ -167,7 +167,7 @@ private theorem join_transfer (a : Kind) (c s : ℕ) :
       change s % 2 = 2 at h
       omega
     fin_cases a <;> simp [rep, encoded, joinKind, hn]
-  · fin_cases a <;> (simp [rep, encoded, joinKind, h.ne']; omega)
+  · fin_cases a <;> simp [rep, encoded, joinKind, h.ne'] <;> omega
 
 theorem all_lengths (xs : List Kind) : foldConnector xs = rep (caps xs) (swaps xs) := by
   induction xs with
