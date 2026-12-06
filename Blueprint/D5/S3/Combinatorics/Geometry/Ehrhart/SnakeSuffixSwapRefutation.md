@@ -38,3 +38,4 @@ These values agree with Example 2.10, which uses epsilon LR for the regular snak
 
 - Truth anchor: `D5/S3/Combinatorics/Geometry/Ehrhart/SnakeSuffixSwapRefutation.claim`
 - Truth anchor: `D5/S3/Combinatorics/Geometry/Ehrhart/SnakeSuffixSwapRefutation.result`
+- Dependency: [D5/S3/Combinatorics/Geometry/Ehrhart/LatticePolytopeEhrhart](LatticePolytopeEhrhart.md)
