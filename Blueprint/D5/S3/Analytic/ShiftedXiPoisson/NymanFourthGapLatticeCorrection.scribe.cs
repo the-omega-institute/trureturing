@@ -32,12 +32,12 @@ internal sealed class NymanFourthGapLatticeCorrectionDocument : IScribeDocumentD
                     Paragraph(Text(
                         "For fourth count j the triangular mesh has side 1−j/k. "
                         + "Two applications of Mathlib's trapezoidal error bound give "
-                        + "the three edge integrals in lattice coordinates with half weight. "
-                        + "The first derivative of triangle area with respect to side length "
-                        + "at one is D. Summing the resulting linear shift using the "
-                        + "geometric first moment gives −rD/(1−r). A uniform second-moment "
-                        + "bound retains the factor (1−r) from the geometric weights. It controls the slice errors and the omitted tail. The result "
-                        + "covers coincident exponents and r = 0.")),
+                        + "the three edge integrals of that slice in lattice coordinates with half weight. "
+                        + "Their unit-triangle values give S/2 and the difference enters the remainder. "
+                        + "The derivative at side length one of the exponential integral over the triangle is D. "
+                        + "Summing its linear shift using the first moment of the geometric weights gives "
+                        + "−rD/(1−r). Keeping the factor 1−r in the second moment controls the slice "
+                        + "errors and the omitted tail. The result covers coincident exponents and r = 0.")),
                     Paragraph(Text(
                         "At fixed r, the continuous tetrahedral comparison contributes "
                         + "−D/(1−r) at order 1/k in the same normalization. "
