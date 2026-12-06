@@ -99,6 +99,19 @@ run('mise', '-C', str(dependency), 'exec', 'http:trureturing-dependency-cache', 
     '/usr/bin/env', '-C', str(host), 'trureturing-dependency-cache', 'restore',
     '--repository', str(host), '--dependency-key', '', '--dependency-outcome', '')
 
+# Fetch pinned external Mathlib objects before measuring the report program.
+mathlib, = [p for p in json.loads((host/'lake-manifest.json').read_bytes())['packages'] if p['name']=='mathlib']
+assert mathlib['rev']=='56a005855ea17e0b0958f73ec801ae140b0a1679'
+mathlib_dir=host/'.lake/packages/mathlib'
+# Resolve only the pinned Lake package checkout and cache executable.
+run('lake','exe','cache','get', 'Mathlib')
+assert git('rev-parse','HEAD',cwd=mathlib_dir)==mathlib['rev']
+mathlib_root=mathlib_dir/'.lake/build/lib/lean/Mathlib'
+assert (mathlib_root/'Init.olean').is_file()
+assert not (host/'.lake/build/lean-inspector/producer/bin/reportWorkspace').exists()
+(out/'prerequisite.json').write_text(json.dumps(dict(package='mathlib',revision=mathlib['rev'],
+    cache_command=['lake','exe','cache','get','Mathlib'],report_workspace_before=False)))
+
 prepare = 'Prepare shared compiler inputs and time the candidate report additions'
 reader = host / '.lake/build/lean-inspector/producer/bin/reportWorkspace'
 assert not reader.exists()

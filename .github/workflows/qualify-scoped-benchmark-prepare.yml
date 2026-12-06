@@ -1,7 +1,7 @@
 name: Qualify ordinary scoped report preparation
 on:
   push:
-    branches: [integration-ci-benchmark-prepare-ordinary-bc2d94e077-tests]
+    branches: [integration-ci-benchmark-prepare-ordinary-bc2d94e077-dependencies-tests]
   workflow_dispatch:
 
 permissions:
@@ -18,8 +18,6 @@ jobs:
         include:
           - {runner: ubuntu-24.04-arm, scope: 218, historical: 854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a}
           - {runner: macos-15, scope: 218, historical: 854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a}
-          - {runner: ubuntu-24.04-arm, scope: 219, historical: 9ecf1146bd2c24d35006b7901810539f5bb0e84e}
-          - {runner: ubuntu-24.04-arm, scope: 373, historical: 10e12f3e6aaba35d74ffe07bdd32586b50397dd2}
     env:
       GH_TOKEN: ${{ github.token }}
       SCOPE: ${{ matrix.scope }}
