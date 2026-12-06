@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import textwrap
+import tomllib
 
 root=Path(os.environ['GITHUB_WORKSPACE'])
 temp=Path(os.environ['RUNNER_TEMP'])
@@ -58,7 +59,28 @@ for line in Path(env['GITHUB_ENV']).read_text().splitlines():
 step('Install the pinned Lean toolchain')
 env['PATH']=os.pathsep.join(Path(env['GITHUB_PATH']).read_text().splitlines()+[env['PATH']])
 dependency=controller/'Meta/publication-dependency-cache'
-call('mise','-C',dependency,'exec','http:trureturing-dependency-cache','--','/usr/bin/env','-C',host,'trureturing-dependency-cache','restore','--repository',host,'--dependency-key','','--dependency-outcome','')
+dependency_binary=Path(call('mise','-C',dependency,'exec','http:trureturing-dependency-cache','--','which','trureturing-dependency-cache'))
+assert dependency_binary.is_absolute() and os.access(dependency_binary,os.X_OK)
+env.update(BENCHMARK_DEPENDENCY_BIN=str(dependency_binary.parent),DEPENDENCY_KEY='',DEPENDENCY_OUTCOME='',REQUESTED_CANDIDATE='')
+cache_profile=controller/'Meta/benchmark-lake-seed'
+if (cache_profile/'mise.toml').is_file():
+    cache_tool,=tomllib.loads((cache_profile/'mise.toml').read_text())['tools']
+    call('mise','-C',cache_profile,'install',cache_tool)
+    cache_binary=call('mise','-C',cache_profile,'which','trureturing-compiler-publication','--tool',cache_tool)
+    assert os.path.isabs(cache_binary) and os.access(cache_binary,os.X_OK)
+    env['BENCHMARK_LAKE_SEED']=cache_binary
+    step('Install validated Lean dependencies and restore compiler products')
+else:
+    call(dependency_binary,'restore','--repository',host,'--dependency-key','','--dependency-outcome','')
+    issued=controller/'Meta/benchmark-reference-seed'
+    cache_tool='http:trureturing-compiler-cache'
+    call('mise','-C',issued,'install',cache_tool)
+    cache_binary=call('mise','-C',issued,'which','trureturing-compiler-publication','--tool',cache_tool)
+    reader=Path(env['BENCHMARK_PREPARE_WORKSPACE']).parent/'managed/StrataLint.Lean.dll'
+    assert os.path.isabs(cache_binary) and os.access(cache_binary,os.X_OK) and reader.is_file()
+    with (out/'Restore-registered-Lake-compiler-inputs.log').open('wb') as log:
+        subprocess.run([cache_binary,'restore-lake-seed','--repository',host,'--targets-file',area/'targets','--utility-reader',reader],
+                       cwd=host,env=env,check=True,stdout=log,stderr=subprocess.STDOUT)
 step('Prepare shared compiler inputs and time the candidate report additions')
 no_aggregate()
 assert (area/'report-prepare.json').is_file()
@@ -76,7 +98,7 @@ finally:profile.write_bytes(installed)
 assert not (area/'reference.json').exists()
 step('Produce and validate immutable reference shards')
 no_aggregate()
-RESTORE_SOURCE='e9de903b6abd86d2dd22484050fdacb520f4490e'
+RESTORE_SOURCE='ba0d21d43b548b9bcdf7802784f4b9ec41fa1696'
 # The preceding original #235 steps leave the retired tree and its real lean-cache products in place.
 restore_profile=controller/'Meta/benchmark-restore/mise.toml'
 tool='http:trureturing-compiler-cache'
@@ -103,7 +125,7 @@ fake=area/'wrong-anchor'
 fake.write_text('f'*64+'\n')
 refusal('downloaded index changed',invoke('remote','lake',fake))
 restore_profile.write_bytes((fixture/'previous-restore.toml').read_bytes())
-try:refusal('usage:',invoke('remote','lake'))
+try:refusal('required registration has no files after exclusions',invoke('remote','lake'))
 finally:restore_profile.write_bytes(good)
 outputs={}
 for scenario in ('remote','partial'):
