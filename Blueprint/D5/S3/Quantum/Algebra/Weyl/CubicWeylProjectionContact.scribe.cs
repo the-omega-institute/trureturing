@@ -125,9 +125,7 @@ internal sealed class CubicWeylProjectionContactDocument : IScribeDocumentDefini
                         "normalized contact products to these compressions, with " +
                         "sqrt(3) squared=3.")),
                     Paragraph(Text("This is the classical Weyl--Heisenberg character-projection " +
-                        "argument, formalized from the research proof in " +
-                        "trureturing-requests issue 1669, comment 7453749562, and planned in " +
-                        "trureturing issue 40748. No open-problem or originality claim is made. " +
+                        "argument. No open-problem or originality claim is made. " +
                         "The theorem supplies the abstract operator step of the marked " +
                         "Moonshine comparison. It does not identify the original geometric " +
                         "half incidences, compute ground ranks, or assert that P itself " +
