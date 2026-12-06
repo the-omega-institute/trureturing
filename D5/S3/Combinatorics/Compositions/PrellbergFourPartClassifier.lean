@@ -533,7 +533,7 @@ private def pairedPath (L : ℤ) (p : Cut) : Path :=
 
 private theorem pairedPath_good {L : ℤ} {p : Cut} (hL : 12 ≤ L) (hm : L % 4 = 0)
     (hp : Residual L p) (hx : 0 < p.x)
-    (localGood : ∀ {k : Kind} {q : Cut}, Allowed k → Domain k q →
+    (localGood : ∀ (k : Kind) (q : Cut), Allowed k → Domain k q →
       Good (Domain k) (localPath k) q) :
     Good (fun q => Residual L q ∧ 0 < q.x) (pairedPath L) p := by
   generalize hc : chartAt L p = chart
@@ -542,7 +542,7 @@ private theorem pairedPath_good {L : ℤ} {p : Cut} (hL : 12 ≤ L) (hm : L % 4 
   rw [hc] at h
   obtain ⟨hk, hD, hr⟩ := h
   dsimp only at hk hD hr
-  obtain ⟨⟨j,hj⟩, hdom, hstep, hsame⟩ := localGood hk hD
+  obtain ⟨⟨j,hj⟩, hdom, hstep, hsame⟩ := localGood k' (relative o' p) hk hD
   have hpath : pairedPath L p = fun j => translate o' (localPath k' (relative o' p) j) := by
     simp [pairedPath, hc]
   refine ⟨⟨j, ?_⟩, ?_, ?_, ?_⟩
@@ -808,23 +808,23 @@ theorem select_good {L : ℤ} {p : Cut} (hmin : 8 ≤ L) (hm : L % 4 = 0)
       rcases hk with h | h | h <;> subst c <;> decide +kernel
     | straightY => decide +kernel
     | straightZ => decide +kernel
-  have localGood {k : Kind} (hk : Allowed k) {p : Cut}
-      (hp : Domain k p) : Good (Domain k) (localPath k) p := by
-    have hb : 0 ≤ p.x ∧ p.x ≤ 8 ∧ 0 ≤ p.y ∧ p.y ≤ 8 ∧ 0 ≤ p.z ∧ p.z ≤ 8 := by
+  have localGood (k : Kind) (q : Cut) (hk : Allowed k)
+      (hq : Domain k q) : Good (Domain k) (localPath k) q := by
+    have hb : 0 ≤ q.x ∧ q.x ≤ 8 ∧ 0 ≤ q.y ∧ q.y ≤ 8 ∧ 0 ≤ q.z ∧ q.z ≤ 8 := by
       cases k <;> simp only [Allowed, Domain, Residual, Lattice] at * <;> omega
     obtain ⟨hx, hx', hy, hy', hz, hz'⟩ := hb
-    let x : Fin 9 := ⟨p.x.toNat, by omega⟩
-    let y : Fin 9 := ⟨p.y.toNat, by omega⟩
-    let z : Fin 9 := ⟨p.z.toNat, by omega⟩
-    have he : (⟨(x : ℕ), (y : ℕ), (z : ℕ)⟩ : Cut) = p := by
-      cases p
+    let x : Fin 9 := ⟨q.x.toNat, by omega⟩
+    let y : Fin 9 := ⟨q.y.toNat, by omega⟩
+    let z : Fin 9 := ⟨q.z.toNat, by omega⟩
+    have he : (⟨(x : ℕ), (y : ℕ), (z : ℕ)⟩ : Cut) = q := by
+      cases q
       simp_all [x, y, z]
     have h := templateGood k hk x y z
     rw [he] at h
-    exact h hp
+    exact h hq
   by_cases hbase : L = 8
   · subst L
-    have h := localGood (k := .base) trivial hp
+    have h := localGood .base p trivial hp
     have he : select 8 = localPath .base := by funext q; simp [select]
     rw [he]
     exact h
