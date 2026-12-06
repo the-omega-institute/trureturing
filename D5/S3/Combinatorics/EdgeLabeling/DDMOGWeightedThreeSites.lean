@@ -10,6 +10,7 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.FinCases
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.NineArcExclusion
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.TenArcWitness
 
 /-! The eleven-vertex, three-site case of the sparsest ornament question in
 arXiv:2606.16001v3, §4. -/
@@ -275,6 +276,12 @@ private theorem sum_inDegrees {W : Type} [Fintype W] (H : Digraph W) :
   rw [← sum_outDegrees H]
   simp only [inNeighbors, outNeighbors, card_filter]
   exact sum_comm
+
+namespace OrderBounds
+
+export DDMOGWeightedThreeSites (outNeighbors inNeighbors sum_outDegrees sum_inDegrees)
+
+end OrderBounds
 
 private theorem active_has_neighbors {W : Type} [Fintype W] {H : Digraph W} {h : W → ℤ}
     {n : ℕ} (bounds : ∀ x, (n : ℤ) + 1 ≤ h x ∧ h x ≤ (n : ℤ) + 11)
@@ -648,65 +655,10 @@ def arcCounts : Set ℕ := {m | ∃ (V W : Type) (fV : Fintype V) (fW : Fintype 
 
 theorem minimum_ten : IsLeast arcCounts 10 := by
   constructor
-  · let witnessArcs : Finset (Fin 11 × Fin 11) :=
-      {(0, 1), (0, 4), (1, 2), (2, 4), (3, 10), (4, 9), (5, 8), (8, 3), (9, 5), (10, 0)}
-    let witness : Digraph (Fin 11) := ⟨fun v u => (v, u) ∈ witnessArcs⟩
-    let witnessLabel (v : Fin 11) : ℤ := v.val + 4
-    let baseLabel (v : Fin 3) : ℤ := v.val + 1
-    let weights : Fin 11 → ℤ := ![1, -2, -3, -2, -3, 1, 0, 0, 2, -1, 3]
-    let siteSums : Fin 3 → ℤ := ![13, 12, 14]
-    have hcount : edgeCount witness = 10 := by
-      classical
-      unfold edgeCount
-      dsimp only [witness]
-      rw [Fintype.card_subtype]
-      decide +kernel
-    have hbase : IsDDMLabeling (⊥ : Digraph (Fin 3)) baseLabel :=
-      DDMOGThreeNodeOrnaments.edgeless_ddm 3
-    have horiented : Std.Asymm (⊥ : Digraph (Fin 3)).Adj := asymm_def.mpr (by simp)
-    have hwitnessOriented : Std.Asymm witness.Adj := by
-      apply asymm_def.mpr
-      dsimp only [witness]
-      decide +kernel
-    have hinternal (v : Fin 11) : weight witness witnessLabel v = weights v := by
-      fin_cases v <;>
-        norm_num [weight, witness, witnessArcs, witnessLabel, weights, Fin.sum_univ_succ]
-    have hlabels : Set.BijOn witnessLabel Set.univ
-        (Set.Icc ((Fintype.card (Fin 3) : ℤ) + 1)
-          ((Fintype.card (Fin 3) : ℤ) + Fintype.card (Fin 11))) := by
-      simp only [Fintype.card_fin, Nat.cast_ofNat]
-      refine ⟨?_, ?_, ?_⟩
-      · intro x _
-        have := x.isLt
-        simp only [Set.mem_Icc, witnessLabel]
-        omega
-      · intro x _ y _ he
-        apply Fin.ext
-        simp only [witnessLabel] at he
-        omega
-      · intro y hy
-        simp only [Set.mem_Icc] at hy
-        refine ⟨⟨(y - 4).toNat, by omega⟩, Set.mem_univ _, ?_⟩
-        simp only [witnessLabel]
-        omega
-    have hweights : ∀ x, weight witness witnessLabel x = 0 ∨
-        ∃ v, |weight witness witnessLabel x| = baseLabel v := by
-      simp only [hinternal]
-      decide +kernel
-    have hbalance : ∀ a : Fin 3,
-        (∑ v : Fin 11, if weight witness witnessLabel v = baseLabel a then witnessLabel v else 0)
-          = siteSums a ∧
-        (∑ v : Fin 11, if weight witness witnessLabel v = -baseLabel a then witnessLabel v else 0)
-          = siteSums a := by
-      simp only [hinternal]
-      decide +kernel
-    refine ⟨Fin 3, Fin 11, inferInstance, inferInstance, ⊥, baseLabel, witness, witnessLabel,
-      hbase, Fintype.card_fin 11, (unshiftedAttachment_iff hbase).mpr ?_, hcount⟩
-    refine ⟨hlabels, horiented, hwitnessOriented, hweights, ?_, ?_⟩
-    · intro a
-      exact (hbalance a).1.trans (hbalance a).2.symm
-    · simp only [hinternal]
-      decide +kernel
+  · obtain ⟨H, ha, hcount⟩ := Witness.ten_arc_witness
+    exact ⟨Fin 3, Fin 11, inferInstance, inferInstance, ⊥, (fun v => (v.val : ℤ) + 1),
+      H, (fun v => (v.val : ℤ) + 4), DDMOGThreeNodeOrnaments.edgeless_ddm 3,
+      Fintype.card_fin 11, ha, hcount⟩
   · intro m hm
     obtain ⟨V, W, fV, fW, G, g, H, h, hg, hW, ha, hm⟩ := hm
     let := fV
