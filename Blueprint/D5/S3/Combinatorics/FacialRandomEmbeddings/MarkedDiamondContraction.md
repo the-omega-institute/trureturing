@@ -4,19 +4,7 @@
 
 Two directed seam channels contract colored oriented products and detect the literal owned ribbon marks.
 
-**Theorem 1.1 (Contract the directed color channels).**
-
-Lean statement: `D5/S3/Combinatorics/FacialRandomEmbeddings/MarkedDiamondContraction.oriented_partition`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FacialRandomEmbeddings/MarkedDiamondContraction.oriented_partition` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Each incoming exposed flag and its return corner contributes a separate directed channel. The global coloring is invariant under the corner-after-band permutation, not under the individual involutions. Arbitrary local predicates allow color pins on actual flags.
-
-**Theorem 1.2 (Detect the literal owned ribbon).**
+**Theorem 1.1 (Detect the literal owned ribbon).**
 
 Lean statement: `D5/S3/Combinatorics/FacialRandomEmbeddings/MarkedDiamondContraction.ribbon_mark_tensor`
 
@@ -32,6 +20,6 @@ For a fixed sign word, with O oriented cycles, the unmarked d-color count is d t
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/FacialRandomEmbeddings/MarkedDiamondContraction.oriented_partition`
 - Truth anchor: `D5/S3/Combinatorics/FacialRandomEmbeddings/MarkedDiamondContraction.ribbon_mark_tensor`
+- Dependency: [D5/S3/Combinatorics/FacialRandomEmbeddings/DirectedFlagColorContraction](DirectedFlagColorContraction.md)
 - Dependency: [D5/S3/Combinatorics/FacialRandomEmbeddings/K4SignedRotation](K4SignedRotation.md)

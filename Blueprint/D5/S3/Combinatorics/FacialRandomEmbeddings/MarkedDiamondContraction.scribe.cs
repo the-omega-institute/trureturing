@@ -7,12 +7,6 @@ internal sealed class MarkedDiamondContractionDocument : IScribeDocumentDefiniti
         "Two directed seam channels contract colored oriented products and detect the literal owned ribbon marks.",
         H("Directed color contractions for marked diamond ribbons"),
         Blocks(
-            Describe.Lean(DescribeId.Create("directed-seam-coloring"),
-                DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/MarkedDiamondContraction.oriented_partition"),
-                H("Contract the directed color channels"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Each incoming exposed flag and its return corner contributes a separate directed channel. The global coloring is invariant under the corner-after-band permutation, not under the individual involutions. Arbitrary local predicates allow color pins on actual flags."))),
-                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("owned-ribbon-mark"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/MarkedDiamondContraction.ribbon_mark_tensor"),
                 H("Detect the literal owned ribbon"), StatementSource.WithoutFormula(),
