@@ -98,11 +98,12 @@ endif
 
 report_prepare_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/report-prepare-workspace/mise.toml),$(wildcard Meta/report-prepare/mise.toml)))
 report_workspace := $(if $(strip $(STRATALINT_REPORT_FACT_SELECTION))$(wildcard Meta/tools-release.json),,$(wildcard Meta/scoped-report-workspace/mise.toml))
+protected_report_workspace := $(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(wildcard Meta/protected-report-inspector/mise.toml),$(wildcard Meta/scoped-report-workspace/mise.toml))
 current_admission := $(wildcard Meta/current-admission/mise.toml)
 standalone_test := $(if $(wildcard Meta/tools-release.json),,$(current_admission))
 frozen_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/frozen-refresh-workspace/mise.toml),$(wildcard Meta/frozen-membership/mise.toml)))
 deposit_workspace := $(and $(report_workspace),$(report_prepare_workspace),$(wildcard Meta/lean-deposit-standalone/mise.toml),$(wildcard Meta/frozen-membership/mise.toml))
-$(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(report_workspace),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) $(if $(deposit_workspace),deposit deposit-uncovered) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+$(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(or $(report_workspace),$(protected_report_workspace)),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) $(if $(deposit_workspace),deposit deposit-uncovered) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
@@ -303,12 +304,13 @@ ifneq ($(wildcard Meta/lean-report-slot/mise.toml),)
 lean-report-scoped: slot_runner := mise -C Meta/lean-report-slot exec http:trureturing-lean-slot -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-slot run
 endif
 lean-report-scoped: export SCOPED_LEAN_TARGETS := $(value LEAN_TARGETS)
+lean-report-scoped: report_inspector := $(if $(protected_report_workspace),MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/protected-report-inspector,mise)
 lean-report-scoped:
-ifneq ($(strip $(STRATALINT_REPORT_FACT_SELECTION)),)
-	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
-else ifneq ($(report_workspace),)
+ifneq ($(or $(protected_report_workspace),$(report_workspace)),)
 	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
-	  mise exec http:trureturing-lean-report -- "$$workspace" --host-root "$(CURDIR)" report "$$SCOPED_LEAN_TARGETS"
+	  $(report_inspector) exec http:trureturing-lean-report -- /usr/bin/env -C "$(CURDIR)" "$$workspace" --host-root "$(CURDIR)" report "$$SCOPED_LEAN_TARGETS"
+else ifneq ($(strip $(STRATALINT_REPORT_FACT_SELECTION)),)
+	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
 else
 	@mise exec http:trureturing-lean-report -- $(slot_runner) tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
 		trureturing-lean-report produce --repository . --targets "$$SCOPED_LEAN_TARGETS" \
