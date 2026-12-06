@@ -155,4 +155,79 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end Endpoint
 
+namespace LagMargin
+
+abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature ℕ (fun _ => ℝ) (fun _ => ℝ)
+
+def actual : Realization signature :=
+  realize signature (fun _ n α => lagWeight α n 2) (fun e => nomatch e)
+
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => -1) (fun e => nomatch e)
+
+def arena : Arena where
+  signature := signature
+  Law R := ∀ {α x c : ℝ} {n : ℕ}, 1 < α → α < 2 → 11 ≤ n → -1 ≤ x → x ≤ 1 →
+    c ≤ 81 / 40000 →
+    normalizer α n ^ 2 * (α - 1) * (2 - α) * (x + 1) * c ≤ R.readout () n α / 100
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have hbad := h (α := 3 / 2) (x := 1) (c := 0) (n := 11)
+    (by norm_num) (by norm_num) le_rfl (by norm_num) le_rfl (by norm_num)
+  change normalizer (3 / 2) 11 ^ 2 * (3 / 2 - 1) * (2 - 3 / 2) * (1 + 1) * 0 ≤
+    (-1 : ℝ) / 100 at hbad
+  norm_num at hbad
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨3, 2, 3 / 2, ?_⟩
+  change lagWeight 2 3 2 ≠ lagWeight (3 / 2) 3 2
+  norm_num [lagWeight, beta, _root_.D5.S3.Analytic.Polynomial.DencilEndpointMinimum.coeff,
+    ascPochhammer_succ_eval]
+
+def family : Registration arena (type_of% (@proportional_margin_le_second_lag_cent_of_margin)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@proportional_margin_le_second_lag_cent_of_margin, rejected, rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual rejected rejected_law
+  dependence := dependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@proportional_margin_le_second_lag_cent_of_margin) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Analytic.Polynomial.DencilRightCertificate.LagMargin.unit
+  realizationName := `Reg.D5.S3.Analytic.Polynomial.DencilRightCertificate.LagMargin.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ n α => lagWeight α n 2) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.Polynomial.DencilRightCertificate
+    definition := none
+    coordinates := #[3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end LagMargin
+
 end Reg.D5.S3.Analytic.Polynomial.DencilRightCertificate

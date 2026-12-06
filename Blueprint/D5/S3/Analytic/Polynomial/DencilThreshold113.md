@@ -14,11 +14,11 @@ Lean statement: `D5/S3/Analytic/Polynomial/DencilThreshold113.endpoint_minimum_o
 
 *Commentary.*
 
-For every odd n ≥ 113, 1 < α ≤ 2, and −1 ≤ x ≤ 1, the gap Q(α,n)(x) − Q(α,n)(−1) for Dencil's sign polynomial is at least (10033/13455000) normalizer(α,n)² (α−1)(2−α)(x+1). The gap is nonnegative and vanishes exactly when α = 2 or x = −1. This proves the endpoint inequality in Conjecture 24.1 of arXiv:2612.04540v1 for odd n ≥ 113. Odd degrees 3 through 111 fall outside this theorem.
+For every odd n ≥ 113, 1 < α ≤ 2, and −1 ≤ x ≤ 1, the gap Q(α,n)(x) − Q(α,n)(−1) for Dencil's sign polynomial is at least (1222/1567875) normalizer(α,n)² (α−1)(2−α)(x+1). The gap is nonnegative and vanishes exactly when α = 2 or x = −1. This proves the endpoint inequality in Conjecture 24.1 of arXiv:2612.04540v1 for odd n ≥ 113. Odd degrees 3 through 111 fall outside this theorem.
 
 The comparison through x = 3/4 follows from the quadratic correction to the limiting secant, the smooth error bounds, and the oscillatory gain on the short and middle arcs.
 
-For 1 < α < 2, the left and middle estimates give the stated margin on −1 ≤ x ≤ 3/4. On 3/4 ≤ x ≤ 1, the Abel comparison bounds the gap below by one hundredth of the second lag weight, which dominates the same margin. The margin is positive for −1 < x ≤ 1. At α = 2 the polynomial is constant, and at x = −1 the gap is zero.
+For 1 < α < 2, the left and middle estimates give the stated margin on −1 ≤ x ≤ 3/4. On 3/4 ≤ x ≤ 1, the Abel comparison bounds the gap below by one hundredth of the second lag weight. For n ≥ 11 that lag bound dominates the proportional margin with any coefficient up to 81/40000. The margin is positive for −1 < x ≤ 1. At α = 2 the polynomial is constant, and at x = −1 the gap is zero.
 
 ## References
 

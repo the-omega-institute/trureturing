@@ -10,6 +10,7 @@ module
 
 public import D5.S3.Analytic.Polynomial.DencilOscillatoryCoefficients
 import all D5.S3.Analytic.Polynomial.DencilSmoothEndpoint
+import Mathlib.Topology.Algebra.Polynomial
 import all D5.S3.Analytic.Polynomial.DencilSmoothDisk
 import all D5.S3.Analytic.Polynomial.DencilOscillatoryCoefficients
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -157,6 +158,52 @@ private theorem oscillatory_endpoint_limit {t : ℝ} (ht : 0 < t) (ht₁ : t < 1
     Tendsto (normalizedBetaOscillatory t k) (𝓝[≠] 0) (𝓝 (normalizedBetaOscillatoryAtZero t k)) := by
   exact oscillatory_endpoint_limit_ge_113 ht ht₁ (by omega : 111 ≤ k)
 
+private theorem Q_div_eq_smooth_add_oscillatory_on_arc {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : Odd k) (hu : 0 < u) (huπ : u < Real.pi) :
+    (Q (1 + t) (k + 2)).eval (-Real.cos u) /
+      (normalizer (1 + t) (k + 2) ^ 2 * t * betaRho t k) =
+        normalizedBetaSmoothCorrelation t k u / betaRho t k + normalizedBetaOscillatory t k u := by
+  have h := Q_div_eq_normalizedBetaCorrelation t ht ht₁ k hk hu huπ
+  have hosc := normalizedBetaOscillatory_eq (t := t) (k := k) hu huπ
+  dsimp only at h hosc
+  rw [h, hosc]
+  unfold normalizedBetaSmoothCorrelation
+  ring
+
+private theorem Q_div_at_endpoint_eq_of_oscillatory_limit {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 0 < k) (hkOdd : Odd k)
+    (hOsc : Tendsto (normalizedBetaOscillatory t k) (𝓝[≠] 0)
+      (𝓝 (normalizedBetaOscillatoryAtZero t k))) :
+    (Q (1 + t) (k + 2)).eval (-1) / (normalizer (1 + t) (k + 2) ^ 2 * t * betaRho t k) =
+      (betaD t k * limitingCorrelationIntegral t (-1) + normalizedBetaSmoothErrorAtZero t k) /
+        betaRho t k + normalizedBetaOscillatoryAtZero t k := by
+  let A := normalizer (1 + t) (k + 2) ^ 2 * t * betaRho t k
+  have hright : (𝓝[>] (0 : ℝ)) ≤ 𝓝[≠] 0 := nhdsGT_le_nhdsNE 0
+  have hArc : ∀ᶠ u : ℝ in 𝓝[>] 0, u ∈ Ioo 0 Real.pi := by
+    filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ)),
+      (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0) (Iio_mem_nhds Real.pi_pos)] with u hu huπ
+    exact ⟨hu, huπ⟩
+  have hL := ((tendsto_analyticLimitingCorrelation_endpoint t ht ht₁).mono_left hright).congr'
+    (f₂ := fun u : ℝ => limitingCorrelationIntegral t (-Real.cos u)) (by
+      filter_upwards [hArc] with u hu
+      rw [analyticLimitingCorrelation_eq_integral t ht ht₁ (θ := Real.pi - u)
+        (by simpa only [Real.sin_pi_sub] using (Real.sin_pos_of_pos_of_lt_pi hu.1 hu.2).ne'),
+        Real.cos_pi_sub])
+  have hΔ := (tendsto_normalizedBetaSmoothError_endpoint ht ht₁ hk).mono_left
+    hright
+  have hC := ((hL.const_mul (betaD t k)).add hΔ).congr'
+    (f₂ := normalizedBetaSmoothCorrelation t k) (Filter.Eventually.of_forall fun u => by ring)
+  have hO := hOsc.mono_left hright
+  have hNormalized := ((hC.div_const (betaRho t k)).add hO).congr'
+    (f₂ := fun u : ℝ => (Q (1 + t) (k + 2)).eval (-Real.cos u) / A) (by
+      filter_upwards [hArc] with u hu
+      exact (Q_div_eq_smooth_add_oscillatory_on_arc ht ht₁ hkOdd hu.1 hu.2).symm)
+  have hCont : Continuous (fun u : ℝ => (Q (1 + t) (k + 2)).eval (-Real.cos u) / A) :=
+    ((Q (1 + t) (k + 2)).continuous.comp Real.continuous_cos.neg).div_const _
+  have hEval := (hCont.continuousAt (x := (0 : ℝ))).tendsto.mono_left
+    (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0)
+  simpa only [A, Real.cos_zero] using tendsto_nhds_unique hEval hNormalized
+
 private theorem middle_arc_gain_ge_113 {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     {k : ℕ} (hk : 111 ≤ k) (hu : 0 < u) (huπ : u < Real.pi) (hc : |Real.cos u| ≤ 3 / 4) :
     1 / 10 + normalizedBetaOscillatoryAtZero t k < normalizedBetaOscillatory t k u := by
@@ -255,6 +302,13 @@ private theorem cos_le_quartic {x : ℝ} (hx : 0 ≤ x) :
     exact sub_nonneg.mpr (Real.sin_ge_sub_cube (interior_subset hv))
   have h := hm (show (0 : ℝ) ∈ Ici 0 from le_rfl) (show x ∈ Ici 0 from hx) hx
   simpa [f] using h
+
+private theorem angle_le_short_arc_of_cos_ge {u : ℝ} (huπ : u ≤ Real.pi)
+    (hc : 3 / 4 ≤ Real.cos u) : u ≤ 73 / 100 := by
+  by_contra! h
+  have hcos := Real.cos_lt_cos_of_nonneg_of_le_pi (by norm_num) huπ h
+  have hlim := cos_le_quartic (x := 73 / 100) (by norm_num)
+  linarith
 
 private theorem sin_le_quintic {x : ℝ} (hx : 0 ≤ x) :
     Real.sin x ≤ x - x ^ 3 / 6 + x ^ 5 / 120 := by

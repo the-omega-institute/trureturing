@@ -16,7 +16,7 @@ internal sealed class DencilLeftMiddle113Document : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
                     "For every odd n ≥ 113, 1 < α < 2, and −1 ≤ x ≤ 3/4, the gap "
                     + "Q(α,n)(x) − Q(α,n)(−1) is at least "
-                    + "(10033/13455000) normalizer(α,n)² (α−1)(2−α)(x+1). "
+                    + "(1222/1567875) normalizer(α,n)² (α−1)(2−α)(x+1). "
                     + "This bound is positive for x > −1, and the gap vanishes at x = −1. "
                     + "The Lean statement uses t = α−1 and odd k = n−2 ≥ 111. "
                     + "Odd degrees 3 through 111 fall outside this theorem."))),
@@ -40,8 +40,8 @@ internal sealed class DencilLeftMiddle113Document : IScribeDocumentDefinition
                 + "difference of the two errors divided by x+1 is at most "
                 + "(233/25)(1−t)/k. After accounting for the beta normalizer, "
                 + "the remaining secant coefficient is at least "
-                + "(112/113)(171/2000) − (233/25)/111, which exceeds "
-                + "10033/13455000.")),
+                + "(112/113)(171/2000) − (233/25)/111 = 1222/1567875. "
+                + "This is the minimum of the four smooth error budgets at n = 113.")),
             Paragraph(Text(
                 "The endpoint cross coefficient exceeds 7/32. On the first short arc "
                 + "0 < u ≤ 2/(n+t), the sine expansion gives a normalized gain of at least "
@@ -54,7 +54,7 @@ internal sealed class DencilLeftMiddle113Document : IScribeDocumentDefinition
                 + "with |cos u| ≤ 3/4.")),
             Paragraph(Text(
                 "The smooth gain after subtracting its removable endpoint value is "
-                + "at least (10033/13455000)(1−t)(x+1). The two short-arc bounds and the middle-arc "
+                + "at least (1222/1567875)(1−t)(x+1). The two short-arc bounds and the middle-arc "
                 + "bound give a nonnegative oscillatory gain. Restoring the scale "
                 + "multiplies the smooth gain by normalizer(1+t,k+2)² t.")))));
 }
