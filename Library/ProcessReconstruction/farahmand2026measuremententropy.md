@@ -103,3 +103,36 @@ physical scaling across the separability threshold. On the regular
 tetrahedral grid there is an explicit pair with common purity 7/20
 and entangled negativity (3√2−4)/20.
 [Proof and exact example](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7461977141)
+
+## Arbitrary lists and generic axis choices
+
+Without separately supplied purity, every fixed list of ten or
+fewer product settings has a separable and an entangled state
+with identical per-setting entropies. For a spanning list of ten
+forms, their single linear dependence controls which coordinate
+sign changes are possible. When all ten coefficients are nonzero,
+a two-coordinate ambiguity forces its matrix into the span of
+the corresponding two product forms. Nuclear-norm symmetry then
+forces either a regular simplex incompatible with the two local
+tight-frame identities or a Cartesian basis and one extra product
+form with a rank-two cusp in its ambiguity. Thus the unrestricted
+minimum lies between 11 and 15.
+
+For an open dense set of lists with sixteen settings, the first
+eight forms have an invertible correlation kernel matrix Y. The
+remaining forms generically do not span its orthogonal polar
+factor. A matrix X in their kernel then gives identical
+magnitudes for Y+tX and Y−tX but unequal nuclear norms for small
+nonzero t. Common scaling gives physical states of opposite
+separability. With seventeen generic settings the full-spark
+condition recovers T up to sign.
+
+Supplying global purity changes the generic threshold to sixteen.
+With fifteen generic settings the perturbation direction X can
+also be taken Frobenius-orthogonal to Y, which gives equal purity
+and preserves the nuclear-norm separation. With sixteen generic
+settings every split into two groups of eight has nonorthogonal
+kernel lines. Equal purity rules out a nontrivial sign split.
+These thresholds concern exact per-setting entropies of states
+with maximally mixed marginals.
+[Proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7462743805)
