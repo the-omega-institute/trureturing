@@ -71,3 +71,4 @@ If n is at most twice k, the probability of missing any prescribed set is at mos
 - Truth anchor: `D5/S3/Combinatorics/Permutations/DesaiFiniteOverlap.overlap_binomial_moment`
 - Truth anchor: `D5/S3/Combinatorics/Permutations/DesaiFiniteOverlap.sampleMean_overlap`
 - Truth anchor: `D5/S3/Combinatorics/Permutations/DesaiFiniteOverlap.split_count_second_moment`
+- Dependency: [D5/S3/Analytic/SeriesInequalities/OccilBernsteinDegreeElevation](../../Analytic/SeriesInequalities/OccilBernsteinDegreeElevation.md)
