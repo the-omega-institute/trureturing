@@ -372,7 +372,9 @@ After joining the task's writers, use
 `make worktree-finalize HEAD=<task-branch> WRITERS_JOINED=1` to checkpoint
 and publish together. `make worktree-return` and `make worktree-stale` mark the
 linked checkout's current HEAD for reuse. These commands accept
-`WORKTREE_PROTOCOL=legacy` to select the previous implementation.
+`WORKTREE_PROTOCOL=legacy` to select their compatibility interface. With
+`worktree-checkpoint`, this mode writes the event, status, full branch ref,
+parent and commit to stdout on success. A refusal writes its reason to stderr.
 
 Use `make worktree-remove NAMES="DIR1 DIR2"` for exact registered directory names.
 Use `make worktree-clean` for linked checkouts whose HEAD commit is over six hours old.
