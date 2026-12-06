@@ -98,7 +98,7 @@ finally:profile.write_bytes(installed)
 assert not (area/'reference.json').exists()
 step('Produce and validate immutable reference shards')
 no_aggregate()
-RESTORE_SOURCE='ba0d21d43b548b9bcdf7802784f4b9ec41fa1696'
+RESTORE_SOURCE='9a975a80b449721fd0bf653b5a5dc575d9095a41'
 # The preceding original #235 steps leave the retired tree and its real lean-cache products in place.
 restore_profile=controller/'Meta/benchmark-restore/mise.toml'
 tool='http:trureturing-compiler-cache'
