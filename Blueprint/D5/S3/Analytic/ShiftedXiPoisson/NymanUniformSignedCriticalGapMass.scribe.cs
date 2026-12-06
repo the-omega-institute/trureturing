@@ -24,7 +24,7 @@ internal sealed class NymanUniformSignedCriticalGapMassDocument : IScribeDocumen
                     Paragraph(Text(
                         "Write MD and MG for the geometric masses of the normalized depth and gap tails, and μD and μG for their normalized count means. "
                         + "Use I and L for the coordinate tetrahedron integrals of exp(A) and exp(A)(6+Q), "
-                        + "where A is the weighted face exponent minus λ times the slack and Q is half the weighted sum of squared exponents minus A². "
+                        + "where A is the weighted face exponent minus λ times the slack and Q is half the difference between the weighted sum of squared exponents and A². "
                         + "Set H=αI+F, where F is the coordinate area integral on the β, γ, −λ face.")),
                     Paragraph(Text(
                         "On u>0 let K be the critical kernel and qG=v/(u²+v). "
