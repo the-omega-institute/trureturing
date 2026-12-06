@@ -33,10 +33,11 @@ internal sealed class NymanSignedDepthDeficitDocument : IScribeDocumentDefinitio
                         + "The sum of the current coefficients cancels the order-zero spectral boundary "
                         + "except for the contribution that leaves M(μ + q).")),
                     Paragraph(Text(
-                        "For two unit rates, the finite sum approaches this signed coefficient geometrically, "
-                        + "uniformly in the spectral argument. With more unit rates, each prefix sum raises the "
+                        "For two unit rates, the finite prefix sum of the one-rate deficits plus the order-zero "
+                        + "spectral boundary approaches this signed coefficient geometrically, uniformly in the "
+                        + "spectral argument. With more unit rates, each prefix sum raises the "
                         + "binomial degree by one. The bounded order-zero terms and summed geometric error have "
-                        + "degree at least two lower than that of the leading normalization. The adjacent binomial "
+                        + "degree at least two lower than that of the leading normalization. The ratio of adjacent binomial "
                         + "weights gives m/(n + m), and the ratio two degrees apart is bounded by a constant "
                         + "times (n + 1)⁻². For an empty tail with two unit rates the signed formula is exact.")),
                     Paragraph(Text(
