@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/Entropy/CsirmazIngleton/FiniteSupport
    mirror-E: none(waiver:kernel-checked-proof)
    anchors: []
+   utility: none
    digest: Entropy conditioning and Pascal summation for the Ingleton recurrence. -/
 
 /-
@@ -11,6 +12,10 @@ proof_shape: content for the recurrence and conditional product factorization.
 escape_witness: minimum_recurrence, pascal_affine_coefficients, cmi_productReadout_eq_zero.
 Direct frozen dependencies include the Shannon conditional-information defect, its equality
 criterion on active fibers, and invariance of Shannon entropy under injective extension.
+utility:none rationale: the public recurrence and finite-law identities are symbolic
+results over arbitrary finite types. Their live consumers are FiniteLaw's indexed-copy
+proof, while `finiteProfile_empty` is used by JournalEquationFour's closure step;
+no bounded enumeration, checker, numeric reduction, or certified instance is delivered.
 -/
 
 import D5.S3.Entropy.Forgetting.CompletionEntropyMinimality

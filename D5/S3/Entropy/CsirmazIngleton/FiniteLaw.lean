@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/Entropy/CsirmazIngleton/FiniteLaw
    mirror-E: none(waiver:kernel-checked-proof)
    anchors: []
+   utility: none
    digest: Conditionally independent copies prove the finite Csirmaz journal inequality. -/
 
 /-
@@ -10,6 +11,10 @@ proof_shape: content for journal_four_finite.
 escape_witness: the indexed conditional product realizes the root and both child transports,
 all independence premises, and the prefix defect estimate at every depth.
 Direct dependencies: the conditioning estimates and finite products in FiniteSupport.
+utility:none rationale: `Original`, `journalFour`, and `journal_four_finite` are
+symbolic statements over arbitrary finite alphabets and laws. The public endpoint
+`journal_four_finite` is consumed by `JournalEquationFour.journal_four_almostEntropic`;
+no bounded enumeration, checker, numeric reduction, or certified instance is delivered.
 -/
 
 import D5.S3.Entropy.CsirmazIngleton.FiniteSupport
