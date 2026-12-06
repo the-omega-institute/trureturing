@@ -47,3 +47,23 @@ each of A, B and C. Within the box of strong magnitudes
 (186061/4180000) times the sum of κ_ij. The unrestricted
 ordinary inequality remains open.
 [Integrated triangle bound](https://github.com/the-omega-institute/trureturing-requests/issues/1431#issuecomment-7459783859)
+
+## Mixed conditional states at D
+
+Keep Fanizza's labels and pure conditional records at A, B and C.
+With three branches and all nine overlap magnitudes at most 5/11,
+the gap is at least (163/30250) times the same κ_ij-weighted
+squared-overlap sum. The conditional D densities can be singular
+or noncommuting, and all pure-site phases are allowed.
+[Proof and exact check](https://github.com/the-omega-institute/trureturing-requests/issues/1431#issuecomment-7460646734)
+
+For any finite number of branches, suppose each of the A, B and C
+Grams admits phases making every active off-diagonal entry real and
+nonpositive. The integrated absolute trace of each D resolvent
+product is bounded by the corresponding scalar walk integral. The
+pure-site phases then fix the parity of the signs. The length-two
+terms yield a quantitative pair bound. Its zero set characterizes
+equality for the full gap, using rigidity of the two-factor
+comparison. Three equal-weight trine records at each pure site give
+a gap of at least 9/16 nats for every choice of the D densities.
+[Proof and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1431#issuecomment-7461217754)
