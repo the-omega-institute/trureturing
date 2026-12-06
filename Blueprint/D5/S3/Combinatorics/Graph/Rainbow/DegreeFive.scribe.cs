@@ -106,5 +106,5 @@ internal sealed class DegreeFiveDocument : IScribeDocumentDefinition
     private static Formula Binary(Formula a, Formula op, Formula b) => Seq(Open, a, Sp, op, Sp, b, Close);
     private static Formula And(params Formula[] terms) => terms.Aggregate((a, b) => Binary(a, Land, b));
     private static Formula Apply(Formula f, params Formula[] args) => new Formula.Apply(f, [.. args]);
-    private static Formula Call(string name, params Formula[] args) => Apply(Seq(Operatorname, Grp(F.Id(name))), args);
+    private static Formula Call(string name, params Formula[] args) => Apply(Seq(Mathrm, Grp(F.Id(name))), args);
 }

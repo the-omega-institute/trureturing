@@ -6,7 +6,7 @@ Every nonempty finite loopless five-in, five-out digraph properly coloured with 
 
 **Definition 1.1 (A path on the original carriers).**
 
-$$\forall (V: Type), \forall (C: Type), \forall (A: \operatorname{Set}\left(V \times V\right)), \forall (c: (A \to C)), (\operatorname{DirectedRainbowPathFour}\left(A, c\right) \iff \exists (p: (\operatorname{Fin}\left(5\right) \to V)), (\operatorname{Injective}\left(p\right) \land \exists (e: (\operatorname{Fin}\left(4\right) \to A)), (\forall (i: \operatorname{Fin}\left(4\right)), (\operatorname{val}\left(e\left(i\right)\right) = (p\left(\operatorname{castSucc}\left(i\right)\right), p\left(\operatorname{succ}\left(i\right)\right))) \land \operatorname{Injective}\left(c \circ e\right))))$$
+$$\forall (V: Type), \forall (C: Type), \forall (A: \mathrm{Set}\left(V \times V\right)), \forall (c: (A \to C)), (\mathrm{DirectedRainbowPathFour}\left(A, c\right) \iff \exists (p: (\mathrm{Fin}\left(5\right) \to V)), (\mathrm{Injective}\left(p\right) \land \exists (e: (\mathrm{Fin}\left(4\right) \to A)), (\forall (i: \mathrm{Fin}\left(4\right)), (\mathrm{val}\left(e\left(i\right)\right) = (p\left(\mathrm{castSucc}\left(i\right)\right), p\left(\mathrm{succ}\left(i\right)\right))) \land \mathrm{Injective}\left(c \circ e\right))))$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/Rainbow/DegreeFive.DirectedRainbowPathFour` (`✓ std3`).
 
@@ -20,7 +20,7 @@ The value of the edge at index i is the ordered pair of vertices at i and i+1. I
 
 **Theorem 1.2 (Four saturated centres suffice).**
 
-$$\forall (V: Type), \forall (R: (V \to (V \to (\mathbb{N} \to Prop)))), \forall (v: (\mathbb{N} \to V)), ((((((\operatorname{Proper}\left(R\right) \land \operatorname{DistinctCore}\left(v\right)) \land \operatorname{Saturated}\left(R, v\right)) \land R\left(v\left(0\right), v\left(1\right), 1\right)) \land R\left(v\left(1\right), v\left(2\right), 2\right)) \land R\left(v\left(2\right), v\left(3\right), 3\right)) \implies \operatorname{RainbowFour}\left(R\right))$$
+$$\forall (V: Type), \forall (R: (V \to (V \to (\mathbb{N} \to Prop)))), \forall (v: (\mathbb{N} \to V)), ((((((\mathrm{Proper}\left(R\right) \land \mathrm{DistinctCore}\left(v\right)) \land \mathrm{Saturated}\left(R, v\right)) \land R\left(v\left(0\right), v\left(1\right), 1\right)) \land R\left(v\left(1\right), v\left(2\right), 2\right)) \land R\left(v\left(2\right), v\left(3\right), 3\right)) \implies \mathrm{RainbowFour}\left(R\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Rainbow/DegreeFive.saturated_centres_force_rainbow_four` (`✓ std3`). ∎
 
@@ -34,7 +34,7 @@ The relation R is loopless, assigns at most one colour to an ordered pair, and h
 
 **Theorem 1.3 (The arbitrary-host result).**
 
-$$\forall (V: Type), \forall (C: Type), [\operatorname{Finite}\left(V\right)] [\operatorname{Nonempty}\left(V\right)] [\operatorname{Fintype}\left(C\right)] \forall (A: \operatorname{Set}\left(V \times V\right)), \forall (c: (A \to C)), (((((\operatorname{card}\left(C\right) = 5) \land \operatorname{Loopless}\left(A\right)) \land (\forall (v: V), \forall (k: C), \exists! (u: V), \operatorname{HasArc}\left(A, c, u, v, k\right))) \land (\forall (u: V), \forall (k: C), \exists! (v: V), \operatorname{HasArc}\left(A, c, u, v, k\right))) \implies \operatorname{DirectedRainbowPathFour}\left(A, c\right))$$
+$$\forall (V: Type), \forall (C: Type), [\mathrm{Finite}\left(V\right)] [\mathrm{Nonempty}\left(V\right)] [\mathrm{Fintype}\left(C\right)] \forall (A: \mathrm{Set}\left(V \times V\right)), \forall (c: (A \to C)), (((((\mathrm{card}\left(C\right) = 5) \land \mathrm{Loopless}\left(A\right)) \land (\forall (v: V), \forall (k: C), \exists! (u: V), \mathrm{HasArc}\left(A, c, u, v, k\right))) \land (\forall (u: V), \forall (k: C), \exists! (v: V), \mathrm{HasArc}\left(A, c, u, v, k\right))) \implies \mathrm{DirectedRainbowPathFour}\left(A, c\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Rainbow/DegreeFive.degree_five_rainbow_path` (`✓ std3`). ∎
 
@@ -48,7 +48,7 @@ Here HasArc is witnessed by an actual member of A with the specified endpoints a
 
 **Theorem 1.4 (Properness and degree give the per-colour stars).**
 
-$$\forall (V: Type), \forall (C: Type), [\operatorname{Finite}\left(V\right)] [\operatorname{Fintype}\left(C\right)] \forall (G: \operatorname{Digraph}\left(V\right)), \forall (c: (\operatorname{arcCarrier}\left(G\right) \to C)), ((\operatorname{card}\left(C\right) = 5) \implies (\operatorname{PaperStars}\left(G, c\right) \iff ((\forall (v: V), \forall (k: C), \exists! (u: V), \operatorname{HasArc}\left(\operatorname{arcCarrier}\left(G\right), c, u, v, k\right)) \land (\forall (u: V), \forall (k: C), \exists! (v: V), \operatorname{HasArc}\left(\operatorname{arcCarrier}\left(G\right), c, u, v, k\right)))))$$
+$$\forall (V: Type), \forall (C: Type), [\mathrm{Finite}\left(V\right)] [\mathrm{Fintype}\left(C\right)] \forall (G: \mathrm{Digraph}\left(V\right)), \forall (c: (\mathrm{arcCarrier}\left(G\right) \to C)), ((\mathrm{card}\left(C\right) = 5) \implies (\mathrm{PaperStars}\left(G, c\right) \iff ((\forall (v: V), \forall (k: C), \exists! (u: V), \mathrm{HasArc}\left(\mathrm{arcCarrier}\left(G\right), c, u, v, k\right)) \land (\forall (u: V), \forall (k: C), \exists! (v: V), \mathrm{HasArc}\left(\mathrm{arcCarrier}\left(G\right), c, u, v, k\right)))))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Rainbow/DegreeFive.paper_stars_iff` (`✓ std3`). ∎
 
@@ -62,7 +62,7 @@ For any finite vertex type, arcCarrier G is the ordered adjacency relation of th
 
 **Theorem 1.5 (Kuang and Wang, Problem 1.3 at degree five).**
 
-$$\forall (V: Type), \forall (C: Type), [\operatorname{Finite}\left(V\right)] [\operatorname{Nonempty}\left(V\right)] [\operatorname{Fintype}\left(C\right)] \forall (G: \operatorname{Digraph}\left(V\right)), \forall (c: (\operatorname{arcCarrier}\left(G\right) \to C)), ((((\operatorname{card}\left(C\right) = 5) \land \operatorname{Loopless}\left(G\right)) \land \operatorname{PaperStars}\left(G, c\right)) \implies \operatorname{DirectedRainbowPathFour}\left(\operatorname{arcCarrier}\left(G\right), c\right))$$
+$$\forall (V: Type), \forall (C: Type), [\mathrm{Finite}\left(V\right)] [\mathrm{Nonempty}\left(V\right)] [\mathrm{Fintype}\left(C\right)] \forall (G: \mathrm{Digraph}\left(V\right)), \forall (c: (\mathrm{arcCarrier}\left(G\right) \to C)), ((((\mathrm{card}\left(C\right) = 5) \land \mathrm{Loopless}\left(G\right)) \land \mathrm{PaperStars}\left(G, c\right)) \implies \mathrm{DirectedRainbowPathFour}\left(\mathrm{arcCarrier}\left(G\right), c\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Rainbow/DegreeFive.kuang_wang_problem_1_3_degree_five` (`✓ std3`). ∎
 
