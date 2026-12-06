@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import tomllib
 
 root = Path.cwd()
 area = Path(os.environ["RUNNER_TEMP"]) / "compiled-caller"
@@ -29,6 +30,38 @@ from test_compiled_dependencies import DependencyEntryTests
 DependencyEntryTests.setUpClass()
 os.environ["TRURETURING_REG_CONFIG_DIR"] = str(root / ".config/mise/conf.d")
 native = DependencyEntryTests("test_production_entry_reads_value_users_separately_from_types_and_imports")
+
+
+class ScopedFixture(native.fixture_type):
+    def setUp(self):
+        super().setUp()
+        if (os.uname().sysname, os.uname().machine) in (("Darwin", "arm64"), ("Linux", "x86_64")):
+            self.copy(".config/mise/conf.d/chrono-pr.toml")
+        # The core-only fixture materializes its own interface package. Declare
+        # that same package in the fixture's Lake config and lock before commit.
+        config = self.root / "Reg/lakefile.toml"
+        manifest = self.root / "Reg/lake-manifest.json"
+        interface = "leanInspectorInterface"
+        directory = "../tools/lean-inspector-interface"
+        vendored = self.root / "Reg" / directory / "lakefile.toml"
+        assert tomllib.loads(vendored.read_text())["name"] == interface
+        dependency, = [row for row in tomllib.loads(config.read_text())["require"] if row["name"] == interface]
+        host_lock = json.loads((root / "Reg/lake-manifest.json").read_bytes())
+        source, = [row for row in host_lock["packages"] if row["name"] == interface]
+        keys = ("git", "rev", "subDir")
+        assert source["type"] == "git" and [dependency[k] for k in keys] == [source[k] for k in ("url", "inputRev", "subDir")]
+        remote = "\n".join(f'{k} = "{dependency[k]}"' for k in keys)
+        before = config.read_text()
+        assert before.count(remote) == 1
+        config.write_text(before.replace(remote, f'path = "{directory}"'))
+        lock = json.loads(manifest.read_bytes())
+        assert not any(row["name"] == interface for row in lock["packages"])
+        lock["packages"].append(dict(type="path", name=interface, dir=directory, scope="",
+            configFile="lakefile.toml", manifestFile="lake-manifest.json", inherited=False))
+        manifest.write_text(json.dumps(lock) + "\n")
+
+
+native.fixture_type = ScopedFixture
 native.setUp()
 try:
     instance, revision = native.fixture, native.revision
