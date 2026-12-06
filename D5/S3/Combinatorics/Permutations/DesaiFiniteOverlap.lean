@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Permutations/DesaiFiniteOverlap
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Finite overlap and split-pair estimates for two uniform subset samples. -/
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic

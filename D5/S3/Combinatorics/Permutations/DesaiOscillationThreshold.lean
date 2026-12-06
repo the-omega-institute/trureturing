@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Permutations/DesaiOscillationThreshold
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: The scaled two-cycle oscillation has the near-full critical profile and vanishes above that window. -/
 
 import D5.S3.Combinatorics.Permutations.DesaiFiniteOverlap
