@@ -100,6 +100,7 @@ jobs:
             lean-report-inputs.json
           sparse-checkout-cone-mode: false
       - name: Retain the candidate tools pin and input manifests
+        id: inputs
         env:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
         run: |
@@ -113,6 +114,14 @@ jobs:
           fi
           sha256sum "${overlay[@]}" > "$RUNNER_TEMP/bench/overlay.sha256"
           cp "${overlay[@]}" "$RUNNER_TEMP/bench/"
+          # The historical tools predate the benchmark. Keep their original measurement driver.
+          protocol=a7985b1df1fda32edec2877343d7bd0494961163
+          lock_entry=$(git ls-tree HEAD -- Meta/tools-release.json)
+          if [[ -n "$lock_entry" ]]; then
+            protocol=$(git show HEAD:Meta/tools-release.json | jq -er '.source_sha')
+          fi
+          [[ "$protocol" =~ ^[a-f0-9]{40}$ ]]
+          echo "historical_protocol=$protocol" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v5
         with:
           ref: ${{ matrix.scope == 218 && '854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a' || matrix.scope == 219 && '9ecf1146bd2c24d35006b7901810539f5bb0e84e' || '10e12f3e6aaba35d74ffe07bdd32586b50397dd2' }}
@@ -165,6 +174,16 @@ jobs:
           planner=$(mise -C "$profile" exec http:trureturing-benchmark-producer-inputs -- which trureturing-benchmark-producer-inputs)
           "$planner" plan "$SCOPE" "$RUNNER_TEMP/benchmark-changed" "$scribe" "$RUNNER_TEMP/benchmark-plan"
           cp "$RUNNER_TEMP/benchmark-plan/"{changed,roots,documents,targets,plan.json} "$RUNNER_TEMP/bench/"
+      - name: Bind the ordinary candidate and its comparison base
+        if: inputs.candidate_sha == ''
+        env:
+          HISTORICAL_HEAD: ${{ matrix.scope == 218 && '854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a' || matrix.scope == 219 && '9ecf1146bd2c24d35006b7901810539f5bb0e84e' || '10e12f3e6aaba35d74ffe07bdd32586b50397dd2' }}
+        run: |
+          if [[ -f "$RUNNER_TEMP/bench/tools-release.json" ]]; then
+            cp "$RUNNER_TEMP/bench/tools-release.json" Meta/tools-release.json
+          fi
+          mise -C "$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- trureturing-benchmark-producer-inputs bind-comparison \
+            "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" "$RUNNER_TEMP/bench" "$BENCHMARK_CHRONO_CI" "$GITHUB_SHA" ordinary
       - name: Install the integration preview into the historical checkout
         run: |
           if [[ -f "$RUNNER_TEMP/bench/tools-release.json" ]]; then
@@ -238,67 +257,13 @@ jobs:
           mise -C "$config" install http:chrono-cache http:trureturing-dependency-cache
           mise -C "$config" exec http:chrono-cache http:trureturing-dependency-cache -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --check-project-paths
-      - name: Bind the candidate and its comparison base to the same tools overlay
+      - name: Bind the reviewed candidate and its comparison base
+        if: inputs.candidate_sha != ''
         env:
           HISTORICAL_HEAD: ${{ matrix.scope == 218 && '854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a' || matrix.scope == 219 && '9ecf1146bd2c24d35006b7901810539f5bb0e84e' || '10e12f3e6aaba35d74ffe07bdd32586b50397dd2' }}
         run: |
-          python3 - "$RUNNER_TEMP/bench" <<'PY'
-          import hashlib
-          import json
-          import os
-          from pathlib import Path
-          import subprocess
-          import sys
-          import tempfile
-
-          def git(*args, env=None, input=None):
-              return subprocess.check_output(["git", *args], env=env, input=input)
-
-          area = Path(sys.argv[1])
-          plan = json.loads((area / "plan.json").read_bytes())
-          head = git("rev-parse", "HEAD").decode().strip()
-          base = git("rev-parse", "HEAD^1").decode().strip()
-          if head != os.environ["HISTORICAL_HEAD"] or base != plan["base"]:
-              raise ValueError("scope was planned against a different historical comparison")
-          overlay = ["Meta/tools-release.json", "Meta/FILEMAP.toml", "lean-report-inputs.json"]
-          overlay += (area / "producer-paths").read_text().splitlines()
-          content_roots = (b"Blueprint/", b"D5/", b"Golden/Frozen/state/", b"Library/", b"Problems/", b"Reg/")
-          paths = git("diff", "--name-only", "--no-renames", "-z", base, head).split(b"\0")
-          if any(path and not path.startswith(content_roots) for path in paths):
-              raise ValueError("historical delta extends beyond the benchmark content roots")
-          patch = git("diff", "--binary", "--full-index", "--no-renames", "--no-ext-diff", "--no-textconv", base, head)
-          with tempfile.TemporaryDirectory() as temporary:
-              env = dict(os.environ, GIT_INDEX_FILE=str(Path(temporary) / "index"))
-              git("read-tree", "HEAD", env=env)
-              git("add", "--", *overlay, env=env)
-              candidate_tree = git("write-tree", env=env).decode().strip()
-              git("apply", "--cached", "--reverse", "--whitespace=nowarn", env=env, input=patch)
-              base_tree = git("write-tree", env=env).decode().strip()
-          git("diff", "--exit-code", "--quiet", candidate_tree, "--")
-          if git("ls-files", "--others", "--exclude-standard", "-z"):
-              raise ValueError("untracked candidate contents in the historical checkout")
-          raw = ["diff-tree", "--no-commit-id", "--raw", "--no-abbrev", "--no-renames", "-r", "-z"]
-          original = git(*raw, base, head)
-          if not original or git(*raw, base_tree, candidate_tree) != original:
-              raise ValueError("historical paths, modes or blob identities differ after applying the overlay")
-          comparison = git("-c", "user.name=Benchmark", "-c", "user.email=benchmark@invalid",
-                           "commit-tree", base_tree, "-p", base, "-m", "Historical benchmark parent with candidate tools").decode().strip()
-          subprocess.run([os.environ["BENCHMARK_CHRONO_CI"], "worktree-paths", comparison,
-                          str(area / "paired-paths")], check=True)
-          if (area / "paired-paths").read_bytes() != (area / "changed").read_bytes():
-              raise ValueError("paired checkout differs from the original changed-path manifest")
-          hashes = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in overlay}
-          effective_filemap = hashes["Meta/FILEMAP.toml"]
-          hashes["Meta/FILEMAP.toml"] = hashlib.sha256((area / "FILEMAP.toml").read_bytes()).hexdigest()
-          identity = dict(comparison="historical-content-with-candidate-tools", integration=os.environ["GITHUB_SHA"],
-                          controller_sha=os.environ["GITHUB_SHA"], candidate_sha=os.environ["CANDIDATE_SHA"],
-                          candidate_files_sha256=hashes, paired_filemap_sha256=effective_filemap,
-                          historical_base=base, historical_head=head, paired_base=comparison,
-                          paired_head_tree=candidate_tree, raw_delta_sha256=hashlib.sha256(original).hexdigest())
-          (area / "comparison.json").write_text(json.dumps(identity, sort_keys=True) + "\n")
-          (area / "plan.json").write_text(json.dumps(dict(plan, base=comparison)) + "\n")
-          print(json.dumps(identity, sort_keys=True))
-          PY
+          mise -C "$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- trureturing-benchmark-producer-inputs bind-comparison \
+            "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" "$RUNNER_TEMP/bench" "$BENCHMARK_CHRONO_CI" "$GITHUB_SHA" reviewed
       - uses: actions/cache/restore@v5
         if: steps.keys.outputs.elan_key != ''
         with:
@@ -364,11 +329,28 @@ jobs:
           else
             python3 -B tools/benchmarks/scoped_report.py "${args[@]}"
           fi
+      - name: Fetch the selected measurement protocol for the historical tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: ${{ steps.inputs.outputs.historical_protocol }}
+          path: benchmark-historical-protocol
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/benchmarks/scoped_report.py
+            /tools/benchmarks/request_cgroup.py
+            /tools/benchmarks/cgroup_launch.c
       - name: Install the original published tools on the same runner
+        env:
+          HISTORICAL_PROTOCOL: ${{ steps.inputs.outputs.historical_protocol }}
         run: |
-          cp tools/benchmarks/scoped_report.py "$RUNNER_TEMP/scoped_report.py"
+          protocol="$RUNNER_TEMP/benchmark-historical-protocol"
+          mv benchmark-historical-protocol "$protocol"
+          test "$(git -C "$protocol" rev-parse HEAD)" = "$HISTORICAL_PROTOCOL"
+          cp "$protocol/tools/benchmarks/scoped_report.py" "$RUNNER_TEMP/scoped_report.py"
           if [[ -f "$RUNNER_TEMP/report-resource-service.py" ]]; then
-            cp tools/benchmarks/{request_cgroup.py,cgroup_launch.c} "$RUNNER_TEMP/"
+            cp "$protocol"/tools/benchmarks/{request_cgroup.py,cgroup_launch.c} "$RUNNER_TEMP/"
           fi
           git restore --source=HEAD -- Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json
           if [[ -s "$RUNNER_TEMP/bench/producer-paths" ]]; then
@@ -379,6 +361,9 @@ jobs:
           make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
           make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Scribe/StrataLint.Scribe.csproj
           make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          export STRATALINT_LEAN_PRODUCER_DLL="$PWD/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll"
+          test -f "$STRATALINT_LEAN_PRODUCER_DLL"
+          echo "STRATALINT_LEAN_PRODUCER_DLL=$STRATALINT_LEAN_PRODUCER_DLL" >> "$GITHUB_ENV"
           python3 "$RUNNER_TEMP/stop-build-servers.py" historical
           mkdir "$RUNNER_TEMP/historical"
           python3 -B "$RUNNER_TEMP/scoped_report.py" plan --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
