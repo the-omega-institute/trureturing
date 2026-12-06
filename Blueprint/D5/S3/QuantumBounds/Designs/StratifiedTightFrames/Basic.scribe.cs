@@ -80,7 +80,7 @@ internal sealed class StratifiedTightFramesBasicDocument : IScribeDocumentDefini
                 H("IsSUNTF"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("A positive number of tight layers with off-diagonal Gram averages equal to the Welch value."))),
+                Blocks(Paragraph(Text("A positive number R of unit norm tight matrix layers whose mean squared absolute Gram entry for every distinct pair of labels is the Welch value."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("stratifiedtightframesbasic-isvectoruntf"),
@@ -88,7 +88,7 @@ internal sealed class StratifiedTightFramesBasicDocument : IScribeDocumentDefini
                 H("IsVectorUNTF"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("An indexed real unit vector family with a positive tightness constant."))),
+                Blocks(Paragraph(Text("A finitely indexed family of unit vectors in a real inner product space. There exists a positive real constant c such that the sum of squared inner products against every test vector x equals c times the squared norm of x."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("stratifiedtightframesbasic-synthesis"),

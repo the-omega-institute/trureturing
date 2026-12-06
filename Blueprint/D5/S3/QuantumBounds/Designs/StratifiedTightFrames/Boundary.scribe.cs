@@ -16,7 +16,7 @@ internal sealed class StratifiedTightFramesBoundaryDocument : IScribeDocumentDef
                 H("exists_suntf_square"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Repeating an orthonormal basis supplies every positive layer count at N = D."))),
+                Blocks(Paragraph(Text("For each positive dimension D and positive layer count R, repeating the identity matrix gives a SUNTF at N = D over any RCLike field."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("stratifiedtightframesboundary-exists-suntf-real-simplex"),
@@ -24,6 +24,6 @@ internal sealed class StratifiedTightFramesBoundaryDocument : IScribeDocumentDef
                 H("exists_suntf_real_simplex"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Repeating a real regular simplex supplies every positive layer count at N = D + 1."))),
+                Blocks(Paragraph(Text("For each positive dimension D and positive layer count R, repeating a real regular simplex gives a real SUNTF at N = D + 1."))),
                 DescribeRole.Theorem))));
 }

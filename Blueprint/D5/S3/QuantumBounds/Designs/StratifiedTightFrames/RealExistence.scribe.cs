@@ -32,7 +32,7 @@ internal sealed class StratifiedTightFramesRealExistenceDocument : IScribeDocume
                 H("exists_balancedOrthonormalRows"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Givens rotations preserve orthonormal rows and balance all column energies to the dimension ratio."))),
+                Blocks(Paragraph(Text("For 0 < D ≤ N, Givens rotations produce D orthonormal real rows of length N with each column energy equal to D/N."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("stratifiedtightframesrealexistence-exists-realuntf"),
@@ -48,6 +48,6 @@ internal sealed class StratifiedTightFramesRealExistenceDocument : IScribeDocume
                 H("exists_realFrame"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The balanced construction also gives a synthesis matrix at every admissible real size."))),
+                Blocks(Paragraph(Text("The balanced construction gives a real UNTF synthesis matrix for every 0 < D ≤ N."))),
                 DescribeRole.Theorem))));
 }

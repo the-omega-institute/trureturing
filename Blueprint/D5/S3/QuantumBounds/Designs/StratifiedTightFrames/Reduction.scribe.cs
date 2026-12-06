@@ -32,7 +32,7 @@ internal sealed class StratifiedTightFramesReductionDocument : IScribeDocumentDe
                 H("naimarkFromProjection"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Normalizing complementary projections gives UNTFs with off-diagonal inner products rescaled by the negative energy ratio."))),
+                Blocks(Paragraph(Text("If every basis vector has squared projection norm a with 0 < a < 1, the normalized projections onto the subspace and its orthogonal complement are vector UNTFs. The complement multiplies off-diagonal inner products by −a/(1 − a)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("stratifiedtightframesreduction-complexify"),
@@ -72,7 +72,7 @@ internal sealed class StratifiedTightFramesReductionDocument : IScribeDocumentDe
                 H("exists_realNaimarkComplement"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Every real matrix UNTF has a complementary frame with squared off-diagonal Gram entries scaled by (D/(N − D))²."))),
+                Blocks(Paragraph(Text("For 0 < D < N, a real D-by-N UNTF matrix has a real (N − D)-by-N UNTF complement whose squared off-diagonal Gram entries are scaled by (D/(N − D))²."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("stratifiedtightframesreduction-exists-realsuntf-complement"),
@@ -80,7 +80,7 @@ internal sealed class StratifiedTightFramesReductionDocument : IScribeDocumentDe
                 H("exists_realSUNTF_complement"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Complement every real layer with the same squared scaling and retain the prescribed average for the new dimension."))),
+                Blocks(Paragraph(Text("For 0 < D < N, a real SUNTF stack in dimension D has a real complement in dimension N − D with the same layers and labels. Each distinct pair in each layer obeys the squared scaling (D/(N − D))² and the new averages equal the Welch value in dimension N − D."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("stratifiedtightframesreduction-exists-realsuntf-iff-complement"),
@@ -88,6 +88,6 @@ internal sealed class StratifiedTightFramesReductionDocument : IScribeDocumentDe
                 H("exists_realSUNTF_iff_complement"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Existence is equivalent in complementary positive real dimensions at each fixed layer count."))),
+                Blocks(Paragraph(Text("For 0 < D < N and any fixed layer count R, real SUNTF existence in dimension D is equivalent to existence in dimension N − D with the same N labels and R layers."))),
                 DescribeRole.Theorem))));
 }

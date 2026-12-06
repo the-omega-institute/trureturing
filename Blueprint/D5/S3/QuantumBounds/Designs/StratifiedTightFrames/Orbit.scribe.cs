@@ -16,7 +16,7 @@ internal sealed class StratifiedTightFramesOrbitDocument : IScribeDocumentDefini
                 H("orbit_sum_sqGram"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For a distinct pair, averaging squared Gram entries over all label permutations gives the Welch value."))),
+                Blocks(Paragraph(Text("For 0 < D and 1 < N, each distinct pair has mean squared absolute Gram entry equal to the Welch value when averaged over all label permutations with multiplicity."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("stratifiedtightframesorbit-labels"),
@@ -80,7 +80,7 @@ internal sealed class StratifiedTightFramesOrbitDocument : IScribeDocumentDefini
                 H("sum_momentVector_orbit"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The moment vectors over the full relabeling orbit sum to zero, counting multiplicity."))),
+                Blocks(Paragraph(Text("For 0 < D and 1 < N, summing the centered moment vectors over all permutations of the N labels gives zero. Each permutation contributes a term, including when two permutations give the same frame."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("stratifiedtightframesorbit-issuntf-of-sum-momentvector-eq-zero"),

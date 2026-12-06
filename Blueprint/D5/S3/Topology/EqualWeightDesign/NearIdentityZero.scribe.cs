@@ -16,6 +16,6 @@ internal sealed class EqualWeightDesignNearIdentityZeroDocument : IScribeDocumen
                 H("exists_zero_of_boundary_close"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("A continuous map on a positive-radius ball at distance less than the radius from the identity on the boundary has a zero."))),
+                Blocks(Paragraph(Text("Let r > 0 and let f map the closed ball of radius r centered at zero continuously into its ambient finite-dimensional real inner product space. If ‖f(x) − x‖ < r at every point with ‖x‖ = r, then f vanishes at a point of the ball."))),
                 DescribeRole.Theorem))));
 }

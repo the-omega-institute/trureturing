@@ -48,6 +48,6 @@ internal sealed class StratifiedTightFramesConnectedDocument : IScribeDocumentDe
                 H("compactInvariantFrames"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("A basis joined with a real UNTF belongs to a compact path-connected family stable under every relabeling."))),
+                Blocks(Paragraph(Text("In a finite-dimensional real inner product space of dimension greater than one, take an orthonormal basis and a real vector UNTF indexed by two nonempty finite label sets. Their concatenation lies in a compact, path-connected family of real vector UNTFs invariant under all permutations of the disjoint union."))),
                 DescribeRole.Theorem))));
 }

@@ -16,7 +16,7 @@ internal sealed class EqualWeightDesignExistenceDocument : IScribeDocumentDefini
                 H("eventual_zero_sum_of_span_eq_top"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("A bounded path-connected set with a zero-sum spanning list admits equal-weight zero sums at all sufficiently large counts."))),
+                Blocks(Paragraph(Text("A bounded path-connected set in a finite-dimensional real inner product space that contains a finite zero-sum list spanning the whole space admits a zero-sum tuple of points of the set at every sufficiently large count. Repetitions are allowed."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("equalweightdesignexistence-eventual-zero-sum"),
@@ -24,6 +24,6 @@ internal sealed class EqualWeightDesignExistenceDocument : IScribeDocumentDefini
                 H("eventual_zero_sum"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The same existence conclusion holds in the span of the set inside the ambient finite-dimensional space."))),
+                Blocks(Paragraph(Text("If the finite zero-sum list in the bounded path-connected set spans the real linear span of the set, then at every sufficiently large count there is a zero-sum tuple whose entries belong to the original set."))),
                 DescribeRole.Theorem))));
 }
