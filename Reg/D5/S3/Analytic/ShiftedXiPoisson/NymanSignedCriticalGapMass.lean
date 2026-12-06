@@ -45,7 +45,7 @@ private def massArena : Arena where
   signature := massSignature
   Law R := ∀ (m N : ℕ) {a b v : ℝ}, 0 < a → b * v = 1 →
     ∀ (d : ℕ) {D : List ℝ},
-      (depthRates m a).Perm (List.replicate (d + 2) b ++ D) →
+      (depthRates m a).Perm (List.replicate (d + 1) b ++ D) →
       (∀ t ∈ D, t < b) →
       ∀ (α β γ : ℝ) (q : Fin N → ℝ), (∀ j, (q j)^2 < v) →
     let A := ∫ z in triangle, simplexExp α β γ z
@@ -64,8 +64,8 @@ private def massArena : Arena where
       let j := n + k + 1
       let lam := (k : ℝ) * (1 - r)
       let p := approachingTripleGapVector v α β γ (fun _ => r) q k
-      let w := ((d : ℝ) + 1) / ((j : ℝ) + d + 1)
-      |(1 - r) * R.readout () ⟨m, N, a, k⟩ p / (binomialWeight (d + 1) j * (k : ℝ) ^ 2) -
+      let w := (d : ℝ) / ((j : ℝ) + d)
+      |(1 - r) * R.readout () ⟨m, N, a, k⟩ p / (binomialWeight d j * (k : ℝ) ^ 2) -
         (a ^ m)⁻¹ * b ^ (n + 1) * MD * MG / Real.sqrt b * (A + (S / 2 - r / (1-r) * Dgap - (μG + 1 / 4) * H) / k - A * (μD + 3 / 4) * w)| ≤
         C / lam ^ 2
 
@@ -89,12 +89,11 @@ private theorem unit_triangle_integral : (∫ z in triangle, simplexExp 0 0 0 z)
   rw [setIntegral_const, measureReal_def, htriangle, simplex_volume 2]
   norm_num
 
-
 private theorem zero_mass_rejected : ¬ massArena.Law zeroMass := by
   intro h
-  have hperm : (depthRates 0 1).Perm (List.replicate (0 + 2) 1 ++ []) := by simp [depthRates]
+  have hperm : (depthRates 0 1).Perm (List.replicate (1 + 1) 1 ++ []) := by simp [depthRates]
   obtain ⟨C, hC, hbound⟩ := h 0 0 (a := 1) (b := 1) (v := 1)
-    (by norm_num) (by norm_num) 0 (D := []) hperm (by simp) 0 0 0 Fin.elim0 (fun j => j.elim0)
+    (by norm_num) (by norm_num) 1 (D := []) hperm (by simp) 0 0 0 Fin.elim0 (fun j => j.elim0)
   obtain ⟨k, hk⟩ := exists_nat_gt (2 * C + 1)
   have hk0 : 0 < (k : ℝ) := lt_of_le_of_lt (by positivity) hk
   have hkNat : 0 < k := by exact_mod_cast hk0

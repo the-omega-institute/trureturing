@@ -196,10 +196,43 @@ private theorem gap_term_bound {k r S D H mu t : ℝ} (hk : 0 < k)
       mul_le_mul_of_nonneg_left (add_le_add hmul hrD) hk.le
     _ = _ := by ring
 
+private theorem signed_depth_estimate {T : List ℝ} {b : ℝ}
+    (hb : 0 < b) (hT : ∀ t ∈ T, 0 ≤ t ∧ t < b) (d : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (D : List ℝ),
+      D.Perm (List.replicate (d + 1) b ++ T) → ∀ (n : ℕ) (s : ℝ), 0 ≤ s →
+        let T' := T.map (· / b)
+        let M := R T' (-1)
+        let μ := (T'.map fun t => t / (1 - t)).sum
+        |M - (1 + b * s) * (P D n s / (b ^ n * W d n)) -
+          M * (μ + b * s / (1 + b * s)) * ((d : ℝ) / ((n : ℝ) + d))| ≤
+            C / ((n : ℝ) + 1) ^ 2 := by
+  cases d with
+  | zero =>
+    obtain ⟨_, A, ρ, _, hA, hρ, hρ', hbound⟩ := normalizedRemainder_uniform_deficit hb hT 0
+    have hsum := summable_pow_mul_geometric_of_norm_lt_one 2
+      (r := ρ) (by simpa [Real.norm_of_nonneg hρ.le] using hρ')
+    let K := ∑' l : ℕ, (l : ℝ) ^ 2 * ρ ^ l
+    have hK : 0 ≤ K := tsum_nonneg fun l => by positivity
+    refine ⟨A * (K / ρ), by positivity, ?_⟩
+    intro D hp n s hs
+    have h := hbound D hp n s hs
+    have hterm : ((n : ℝ) + 1) ^ 2 * ρ ^ n ≤ K / ρ := by
+      apply (le_div_iff₀ hρ).2
+      simpa [K, Nat.cast_succ, pow_succ, mul_assoc] using
+        hsum.sum_le_tsum ({n + 1} : Finset ℕ) (fun l _ => by positivity)
+    have hn : 0 < ((n : ℝ) + 1) ^ 2 := by positivity
+    simp only [Nat.cast_zero, zero_div, mul_zero, sub_zero, abs_of_nonneg h.1]
+    refine (h.2.2 rfl).trans ((le_div_iff₀ hn).2 ?_)
+    calc
+      A * ρ ^ n * ((n : ℝ) + 1) ^ 2 = A * (((n : ℝ) + 1) ^ 2 * ρ ^ n) := by ring
+      _ ≤ A * (K / ρ) := mul_le_mul_of_nonneg_left hterm hA
+  | succ d =>
+    simpa only [Nat.cast_succ, add_assoc] using normalizedRemainder_signed_deficit hb hT d
+
 /-- Joint signed depth and gap expansion at a paired critical radius. -/
 theorem critical_mass_signed_correction (m N : ℕ) {a b v : ℝ}
     (ha : 0 < a) (hcrit : b * v = 1) (d : ℕ) {D : List ℝ}
-    (hdepth : (depthRates m a).Perm (List.replicate (d + 2) b ++ D))
+    (hdepth : (depthRates m a).Perm (List.replicate (d + 1) b ++ D))
     (htail : ∀ t ∈ D, t < b)
     (α β γ : ℝ) (q : Fin N → ℝ) (hq : ∀ j, (q j) ^ 2 < v) :
     let A := ∫ z in triangle, simplexExp α β γ z
@@ -218,8 +251,8 @@ theorem critical_mass_signed_correction (m N : ℕ) {a b v : ℝ}
       let j := n + k + 1
       let lam := (k : ℝ) * (1 - r)
       let p := approachingTripleGapVector v α β γ (fun _ => r) q k
-      let w := ((d : ℝ) + 1) / ((j : ℝ) + d + 1)
-      |(1 - r) * higherRemainderMass m k n a p / (W (d + 1) j * (k : ℝ) ^ 2) -
+      let w := (d : ℝ) / ((j : ℝ) + d)
+      |(1 - r) * higherRemainderMass m k n a p / (W d j * (k : ℝ) ^ 2) -
         (a ^ m)⁻¹ * b ^ (n + 1) * MD * MG / Real.sqrt b * (A + (S / 2 - r / (1-r) * Dgap - (μG + 1 / 4) * H) / k - A * (μD + 3 / 4) * w)| ≤
         C / lam ^ 2 := by
   dsimp only
@@ -255,8 +288,8 @@ theorem critical_mass_signed_correction (m N : ℕ) {a b v : ℝ}
     obtain ⟨x, hx, rfl⟩ := List.mem_map.mp ht
     exact (div_lt_one hb).2 (hD x hx).2)
   have hMG : 0 < MG := reciprocalProduct_subcritical_pos fun t ht => (hU t ht).2
-  obtain ⟨Cd, hCd, hsdBound⟩ := normalizedRemainder_signed_deficit hb hD d
-  obtain ⟨Ud, _, _, hUd, _, _, _, huDepth⟩ := normalizedRemainder_uniform_deficit hb hD (d + 1)
+  obtain ⟨Cd, hCd, hsdBound⟩ := signed_depth_estimate hb hD d
+  obtain ⟨Ud, _, _, hUd, _, _, _, huDepth⟩ := normalizedRemainder_uniform_deficit hb hD d
   obtain ⟨Cg, hCg, hsgBound⟩ := fourthGap_fixed_tail_first_correction α β γ U hU
   let Ug := MG * (|S| / 2 + |Dgap| + (|μG| + 1) * |H|)
   let E := MD * Cg + |MG * A| * Cd + Ud * Ug
@@ -266,10 +299,10 @@ theorem critical_mass_signed_correction (m N : ℕ) {a b v : ℝ}
   intro k r hk hr hr'
   let j := n + k + 1
   let lam := (k : ℝ) * (1 - r)
-  let w := ((d : ℝ) + 1) / ((j : ℝ) + d + 1)
+  let w := (d : ℝ) / ((j : ℝ) + d)
   let p := approachingTripleGapVector v α β γ (fun _ => r) q k
   let Q := [r, rate α k, rate β k, rate γ k]
-  let den := W (d + 1) j * (k : ℝ) ^ 2
+  let den := W d j * (k : ℝ) ^ 2
   let F : ℝ → ℝ := fun u => (1-r) * ((gapRemainder k n p u * depthRemainder m j a (u ^ 2)) / den)
   let Z := c * (MD * (MG * A) + MD * MG * ((S / 2 - r / (1-r) * Dgap - μG * H) / k) -
     (MG * A) * MD * (μD + 1) * w)
@@ -287,7 +320,7 @@ theorem critical_mass_signed_correction (m N : ℕ) {a b v : ℝ}
     let sg := (u ^ 2)⁻¹
     let qD := b * sd / (1 + b * sd)
     let qG := gapFraction v u
-    let xd := P (depthRates m a) j sd / (b ^ j * W (d + 1) j)
+    let xd := P (depthRates m a) j sd / (b ^ j * W d j)
     let yg := (1-r) * P (U ++ Q) k (v * sg) / (k : ℝ) ^ 2
     let x := (1 + b * sd) * xd
     let y := (1 + v * sg) * yg
@@ -295,7 +328,7 @@ theorem critical_mass_signed_correction (m N : ℕ) {a b v : ℝ}
     let gap := MG * ((S / 2 - r / (1-r) * Dgap - (μG + qG) * H) / k)
     have hsd : 0 ≤ sd := sq_nonneg _
     have hsg : 0 ≤ sg := inv_nonneg.mpr (sq_nonneg _)
-    have hxs := ((normalizedRemainder_limit_and_bound hb hD (d + 1) hdepth sd hsd).2 j)
+    have hxs := ((normalizedRemainder_limit_and_bound hb hD d hdepth sd hsd).2 j)
     change 0 ≤ xd ∧ xd ≤ MD / (1 + b * sd) at hxs
     have hpd : 0 < 1 + b * sd := by positivity
     have hpg : 0 < 1 + v * sg := by positivity
