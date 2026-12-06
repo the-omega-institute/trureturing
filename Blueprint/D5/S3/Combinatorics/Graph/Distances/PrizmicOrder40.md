@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The cubic order-40 finite row of Prizmic Question 7.1 is proved, while the full question remains open.
+Every cubic order-40 Wiener minimizer has diameter at most 6. The finite row of Question 7.1 follows using the published diameter-four exclusion.
 
 **Definition 1.1 (Wiener minimizer).**
 
@@ -64,11 +64,15 @@ Lean statement: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40.minimumDiame
 
 If every graph in InClass has diameter different from 4, then the least feasible diameter is 5. The Lean theorem explicitly assumes this exclusion. Buset’s published upper bound of 38 vertices at maximum degree 3 and diameter at most 4 supplies the premise.
 
-**Theorem 1.6 (Solved finite row of Question 7.1).**
+**Theorem 1.6 (Cubic order-40 row under the diameter-four exclusion).**
 
 $$\left(\forall G \in \operatorname{SimpleGraph}\left(\operatorname{Fin}\left(40\right)\right),\; \operatorname{InClass}\left(G\right) \Rightarrow \operatorname{diam}\left(G\right) \ne 4\right) \Rightarrow \left(\exists H \in \operatorname{SimpleGraph}\left(\operatorname{Fin}\left(40\right)\right),\; \operatorname{IsWienerMinimizer}\left(H\right) \land \operatorname{diam}\left(H\right) \le minimumDiameter + 1\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40.question_7_1_order40` (`✓ std3`). ∎
+
+*Resolves.* `Problems/prizmic-2026-question-7-1-cubic-order-40` (proved) by `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40.question_7_1_order40`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"prizmic-2026-question-7-1-cubic-order-40","declaration_gid":"D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40.question_7_1_order40","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
@@ -76,7 +80,7 @@ $$\left(\forall G \in \operatorname{SimpleGraph}\left(\operatorname{Fin}\left(40
 
 *Commentary.*
 
-Under the external diameter-four exclusion, there is a global Wiener minimizer with diameter at most minimumDiameter + 1. Since the exclusion gives minimumDiameter = 5, this proves the order-40 cubic row. The full Question 7.1 over all regular degrees and orders remains open.
+Under the external diameter-four exclusion, there is a global Wiener minimizer with diameter at most minimumDiameter + 1. Buset’s degree–diameter bound supplies the exclusion and gives minimumDiameter = 5 together with the diameter-five witness and the radius-three bound. The full Question 7.1 over all regular degrees and orders remains open.
 
 ## References
 

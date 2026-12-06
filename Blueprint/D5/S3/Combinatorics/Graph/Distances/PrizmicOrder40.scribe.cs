@@ -12,7 +12,7 @@ internal sealed class PrizmicOrder40Document : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/EdgeLabeling/prizmic2026wienerregular");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The cubic order-40 finite row of Prizmic Question 7.1 is proved, while the full question remains open.",
+        "Every cubic order-40 Wiener minimizer has diameter at most 6. The finite row of Question 7.1 follows using the published diameter-four exclusion.",
         H("Prizmic Question 7.1 at cubic order 40"),
         Blocks(
             Node("minimizer", "Wiener minimizer", "IsWienerMinimizer", "A graph is a global Wiener minimizer when it belongs to InClass and its Wiener index is no larger than that of every graph in InClass.", DescribeRole.Definition),
@@ -20,18 +20,22 @@ internal sealed class PrizmicOrder40Document : IScribeDocumentDefinition
             Node("existence", "Existence of a bounded-diameter minimizer", "exists_wiener_minimizer_diam_le_six", "A global Wiener minimizer exists and one such minimizer has diameter at most 6.", DescribeRole.Theorem),
             Node("minimum-diameter", "Minimum feasible diameter", "minimumDiameter", "minimumDiameter is the least diameter attained by a graph in InClass.", DescribeRole.Definition),
             Node("diameter-five", "Diameter-four exclusion gives minimum diameter five", "minimumDiameter_eq_five", "If every graph in InClass has diameter different from 4, then the least feasible diameter is 5. The Lean theorem explicitly assumes this exclusion. Buset’s published upper bound of 38 vertices at maximum degree 3 and diameter at most 4 supplies the premise.", DescribeRole.Theorem),
-            Node("finite-row", "Solved finite row of Question 7.1", "question_7_1_order40", "Under the external diameter-four exclusion, there is a global Wiener minimizer with diameter at most minimumDiameter + 1. Since the exclusion gives minimumDiameter = 5, this proves the order-40 cubic row. The full Question 7.1 over all regular degrees and orders remains open.", DescribeRole.Theorem, true, FiniteRow())),
+            Node("finite-row", "Cubic order-40 row under the diameter-four exclusion", "question_7_1_order40", "Under the external diameter-four exclusion, there is a global Wiener minimizer with diameter at most minimumDiameter + 1. Buset’s degree–diameter bound supplies the exclusion and gives minimumDiameter = 5 together with the diameter-five witness and the radius-three bound. The full Question 7.1 over all regular degrees and orders remains open.", DescribeRole.Theorem, true, FiniteRow(),
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("prizmic-2026-question-7-1-cubic-order-40"),
+                    ResolutionKind.Proved))),
         []));
 
     private static DocumentBlock Node(string id, string title, string declaration, string prose,
-        DescribeRole role, bool citeSource = false, Formula? formula = null) => Describe.Lean(
+        DescribeRole role, bool citeSource = false, Formula? formula = null,
+        OpenProblemResolutionClaim? resolution = null) => Describe.Lean(
         DescribeId.Create("prizmic-order40-" + id),
         DeclarationHandle.Create(Prefix + declaration), H(title),
         formula is null ? StatementSource.WithoutFormula() : StatementSource.FromAuthor(formula),
         citeSource
             ? AssessedProvenance.FromRepo(Source)
             : AssessedProvenance.FromRepo(),
-        Blocks(Paragraph(Text(prose))), role);
+        Blocks(Paragraph(Text(prose))), role, openProblemResolutionClaim: resolution);
 
     private static Formula FiniteRow()
     {
