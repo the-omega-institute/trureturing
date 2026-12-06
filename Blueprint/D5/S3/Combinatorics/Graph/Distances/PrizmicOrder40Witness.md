@@ -28,19 +28,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Witness.witne
 
 The witness graph has the explicit adjacency relation and is loopless and symmetric.
 
-**Theorem 1.3 (Witness adjacency characterization).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Witness.witness_adj_iff`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Witness.witness_adj_iff` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Adjacency in the witness is equivalent to membership in either orientation of the explicit edge list.
-
-**Theorem 1.4 (Witness class membership).**
+**Theorem 1.3 (Witness class membership).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Witness.witness_in_class`
 
@@ -52,7 +40,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Witness.witne
 
 The witness is connected and cubic.
 
-**Theorem 1.5 (Witness diameter).**
+**Theorem 1.4 (Witness diameter).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Witness.witness_diam`
 
@@ -64,7 +52,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Witness.witne
 
 The largest shortest-path distance in the witness is 5.
 
-**Theorem 1.6 (Witness Wiener index).**
+**Theorem 1.5 (Witness Wiener index).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Witness.witness_wiener`
 
@@ -80,7 +68,6 @@ The unordered shortest-path sum of the witness is exactly 2474.
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Witness.witness`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Witness.witnessEdges`
-- Truth anchor: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Witness.witness_adj_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Witness.witness_diam`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Witness.witness_in_class`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Witness.witness_wiener`

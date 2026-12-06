@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40.minimumDiame
 
 *Commentary.*
 
-If every graph in InClass has diameter different from 4, then the least feasible diameter is 5. The exclusion is an external degree–diameter premise, while the Lean theorem names it explicitly.
+If every graph in InClass has diameter different from 4, then the least feasible diameter is 5. The Lean theorem explicitly assumes this exclusion. Buset’s published upper bound of 38 vertices at maximum degree 3 and diameter at most 4 supplies the premise.
 
 **Theorem 1.6 (Solved finite row of Question 7.1).**
 

@@ -25,7 +25,7 @@ def IsWienerMinimizer (G : SimpleGraph Vertex) : Prop :=
 theorem diam_le_six_of_isWienerMinimizer {G : SimpleGraph Vertex} (hG : IsWienerMinimizer G) :
     G.diam ≤ 6 := by
   by_contra! h
-  have hLower := wiener_ge_2496_of_diam_ge_seven hG.1 (by omega)
+  have hLower := wiener_ge_2496_of_diam_ge_seven hG.1.2 (by omega)
   have hUpper := hG.2 witness witness_in_class
   rw [witness_wiener] at hUpper
   omega

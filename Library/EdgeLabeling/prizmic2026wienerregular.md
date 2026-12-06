@@ -30,4 +30,4 @@ The formalized row fixes cubic graphs on 40 vertices. The supplied witness has d
 
 ## Scope
 
-The declarations use Mathlib shortest-path distance on `SimpleGraph (Fin 40)`. The witness certificate is an explicit finite adjacency and distance table. The universal bound applies at every girth and uses only connectedness, cubic degree and the diameter threshold.
+The declarations use Mathlib shortest-path distance on `SimpleGraph (Fin 40)`. The witness certificate is an explicit finite adjacency and distance table. The universal bound applies at every girth and assumes cubic regularity and diameter at least 7. The diameter threshold implies connectedness.

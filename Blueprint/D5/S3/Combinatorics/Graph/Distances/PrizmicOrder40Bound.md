@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Every connected simple cubic graph on forty vertices with diameter at least seven has Wiener index at least 2496.
+Every simple cubic graph on forty vertices with diameter at least seven has Wiener index at least 2496.
 
 **Definition 1.1 (Vertex type).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Bound.wiener_
 
 *Commentary.*
 
-For every graph in InClass whose diameter is at least 7, the Wiener index is at least 2496. The proof uses radius-two ball separation, layer growth, deficits and cross-ball excess.
+For every graph on Fin 40 that is cubic and has diameter at least 7, the Wiener index is at least 2496. The diameter threshold implies connectedness by Mathlib’s connected_iff_diam_ne_zero. The proof uses radius-two ball separation, layer growth, deficits and cross-ball excess.
 
 **Theorem 1.5 (Moore diameter lower bound).**
 

@@ -277,10 +277,13 @@ private theorem ordered_excess_ge {G : SimpleGraph Vertex} (hc : InClass G) {a b
   rw [Finset.sum_union (balls_disjoint hc.1 hab)] at hs
   omega
 
-/-- Every connected simple cubic graph on forty vertices of diameter at least seven
-has Wiener index at least 2496. -/
-theorem wiener_ge_2496_of_diam_ge_seven {G : SimpleGraph Vertex} (hc : InClass G)
-    (hd : 7 ≤ G.diam) : 2496 ≤ wiener G := by
+/-- Every simple cubic graph on forty vertices of diameter at least seven
+has Wiener index at least 2496. The diameter threshold implies connectedness. -/
+theorem wiener_ge_2496_of_diam_ge_seven {G : SimpleGraph Vertex}
+    (hregular : G.IsRegularOfDegree 3) (hd : 7 ≤ G.diam) : 2496 ≤ wiener G := by
+  have hconnected : G.Connected :=
+    G.connected_iff_diam_ne_zero.mpr (by omega)
+  have hc : InClass G := ⟨hconnected, hregular⟩
   obtain ⟨a, b, heq⟩ := G.exists_dist_eq_diam
   rw [← heq] at hd
   have hab : a ≠ b := by

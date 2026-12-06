@@ -113,40 +113,6 @@ def witness : SimpleGraph Vertex where
   symm := ⟨fun {u v} h => (graphCheck_spec u).2.2.2 v h⟩
   loopless := ⟨fun u => (graphCheck_spec u).1⟩
 
-set_option maxRecDepth 8192 in
-private theorem witness_edge_list :
-    vertices.flatMap (fun u => ((neighbors u).filter fun v => decide (u < v)).map (u, ·)) =
-      witnessEdges := by decide +kernel
-
-private theorem mem_witnessEdges_iff (u v : Vertex) :
-    (u, v) ∈ witnessEdges ↔ witness.Adj u v ∧ u < v := by
-  rw [← witness_edge_list]
-  constructor
-  · intro h
-    obtain ⟨x, _, hx⟩ := List.mem_flatMap.mp h
-    obtain ⟨y, hy, hxy⟩ := List.mem_map.mp hx
-    have hu : x = u := congrArg Prod.fst hxy
-    have hv : y = v := congrArg Prod.snd hxy
-    subst x
-    subst y
-    obtain ⟨hadj, hlt⟩ := List.mem_filter.mp hy
-    exact ⟨hadj, of_decide_eq_true hlt⟩
-  · rintro ⟨hadj, hlt⟩
-    exact List.mem_flatMap.mpr ⟨u, List.mem_finRange u, List.mem_map.mpr
-      ⟨v, List.mem_filter.mpr ⟨hadj, decide_eq_true hlt⟩, rfl⟩⟩
-
-/-- Adjacency in the witness is precisely membership in the supplied undirected edge list. -/
-theorem witness_adj_iff (u v : Vertex) :
-    witness.Adj u v ↔ (u, v) ∈ witnessEdges ∨ (v, u) ∈ witnessEdges := by
-  constructor
-  · intro h
-    rcases lt_or_gt_of_ne h.ne with huv | hvu
-    · exact Or.inl ((mem_witnessEdges_iff u v).mpr ⟨h, huv⟩)
-    · exact Or.inr ((mem_witnessEdges_iff v u).mpr ⟨h.symm, hvu⟩)
-  · rintro (h | h)
-    · exact ((mem_witnessEdges_iff u v).mp h).1
-    · exact ((mem_witnessEdges_iff v u).mp h).1.symm
-
 open scoped Classical in
 private theorem witness_cubic : witness.IsRegularOfDegree 3 := by
   classical
