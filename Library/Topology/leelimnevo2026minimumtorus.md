@@ -2460,25 +2460,24 @@ four-component case and the full 22-vertex obstruction remain open.
 [Additional triangle proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7457265522)
 
 
-### Boundary rank at least six in the four-component case
+### Boundary rank at least seven in the four-component case
 
-The four coherent exterior chains represent one normalized homology
-class. Their filling-corrected area differences must have rank three.
-A basis of actual exterior faces with at most four members cannot give
-this rank. In the two-pair overlap case, two components of the common
-outside chain fix the projected area through their signed divergences.
-With three components, reversing the transport order changes the
-exterior homology class. Exact periods on the exterior face-edge
-graph also rule out rank three.
+Four coherent exterior chains in one normalized homology class
+must give three independent filling-corrected area differences.
+At ranks through four, signed divergence and transport constrain
+these differences. At rank five, a minimum two-cone carrier has
+a universal apex, and removing at most one extra triangular
+boundary confines the corrected differences to a line.
 
-[Signed area proof and rank-four exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7457885191)
+At rank six, a four-face torus carrier leaves two extra triangles.
+The remaining transverse edges are disjoint, so one lies wholly
+on the carrier labels. The anchor potentials and the exceptional
+spoke discrepancies exclude every exterior coface from its
+original reverse link. This closed link carries two independent
+effective periods with nonzero coefficients, a contradiction.
+Ranks seven through ten remain open.
 
-At rank five, a minimal two-cone comparison supplies a universal
-apex. Its exterior faces leave at most one extra actual triangle
-boundary. Coherent triangle deletion preserves the corrected areas,
-which vary along at most one line. Ranks six through ten remain open.
-
-[Two-cone comparison and rank-five exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7458074622)
+[Rank-four proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7457885191) · [Rank-five proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7458074622) · [Rank-six proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7458659091)
 
 ### Higher localization chain ranks with minimal apex supports
 
