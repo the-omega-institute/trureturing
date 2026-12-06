@@ -434,7 +434,14 @@ private def correctionPoint (L j : ℕ) : Cut :=
 
 private theorem correction_at {L j : ℕ} (hmin : 5 ≤ L) (hj : j < L + 6) :
     Lattice L (correctionPoint L j) ∧ Correction L (correctionPoint L j) ∧
-      rank (correctionPoint L j) = j := by
+      rank (correctionPoint L j) = j ∧
+      ∀ i, correctionPoint L j i ≤ correctionPoint L (j + 1) i := by
+  have hstep : ∀ i, correctionPoint L j i ≤ correctionPoint L (j + 1) i := by
+    intro i
+    unfold correctionPoint
+    split <;> split <;> fin_cases i <;> simp_all <;> omega
+  suffices h : Lattice L (correctionPoint L j) ∧ Correction L (correctionPoint L j) ∧
+      rank (correctionPoint L j) = j from ⟨h.1, h.2.1, h.2.2, hstep⟩
   unfold correctionPoint
   split
   · rename_i h
@@ -709,7 +716,7 @@ private theorem partition_injective {L : ℕ} (hmin : 5 ≤ L) (hmod : L % 5 = 0
     (correction_at hmin j.isLt).2.1
   have hcr (j : Fin (L + 6)) :
       rank (partitionMap hmin hmod (.inl j)).val = j.val :=
-    (correction_at hmin j.isLt).2.2
+    (correction_at hmin j.isLt).2.2.1
   have hr (a : Anchor L) (j : Fin 5) :
       ¬ Correction L (partitionMap hmin hmod (.inr (a,j))).val :=
     (anchor_path hmin hmod a).2 j
@@ -764,7 +771,7 @@ private theorem sum_partition {L : ℕ} (hmin : 5 ≤ L) (hmod : L % 5 = 0)
 private theorem correction_weights {L : ℕ} (hmin : 5 ≤ L) (j : Fin (L + 6)) :
     rank (correctionPoint L j.val) = j.val ∧
       pointStatistic L (correctionPoint L j.val) = j.val * 5 := by
-  obtain ⟨_, hc, hr⟩ := correction_at hmin j.isLt
+  obtain ⟨_, hc, hr, _⟩ := correction_at hmin j.isLt
   exact ⟨hr, by simp [pointStatistic, hc, hr, Nat.mul_comm]⟩
 
 private theorem residual_weights {L : ℕ} (hmin : 5 ≤ L) (hmod : L % 5 = 0)

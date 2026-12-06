@@ -104,7 +104,7 @@ internal sealed class PrellbergFivePartDocument : IScribeDocumentDefinition
                         + "into one chain of C vertices. Every remaining cut belongs to a "
                         + "five-vertex chain and is identified uniquely by its start and rank offset.")),
                     Paragraph(Text(
-                        "The Gaussian rectangle theorem "), 
+                        "The Gaussian rectangle theorem "),
                         Ref("D5/S3/Combinatorics/CylindricPartition/LiUncuRectangle.gauss_rectangle"),
                         Text(" enumerates all cuts by rank using the reversed tuple (w,z,y,x). "
                         + "Write S(r,d) for the sum of q^(jd) over 0≤j<r and let H be the "
