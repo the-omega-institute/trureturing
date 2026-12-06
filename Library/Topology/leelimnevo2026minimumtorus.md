@@ -2473,12 +2473,12 @@ all three and the carriers with five through seven faces.
 
 At rank eight, spanning carriers, seven-face carriers, five-face carriers with a
 universal anchor, and six-face carriers with first Betti number two are excluded.
-For a four-face carrier, the corrected area modulo the period plane's exterior
-square splits over actual triangles joined by transverse edges. If all components
-have projected rank at most two, including the partition $2+2$, it vanishes. A signed link cut
-also excludes a common transverse edge in a projected basis of that component.
+For a four-face carrier, the quotient area splits over components of triangles
+joined by transverse edges. Components of rank at most two or with a common-edge
+basis have zero contribution. For a connected rank-four basis the only possible
+graph period beyond the face periods vanishes by the signed reverse-link equations.
 
-[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230) · [Six-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462145931) · [Four-face component proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462620420)
+[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230) · [Six-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462145931) · [Four-face component proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462620420) · [Rank-four primitive proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7463026453)
 
 ### Higher localization chain ranks with minimal apex supports
 
