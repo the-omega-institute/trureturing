@@ -8,7 +8,10 @@
 
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Basic.Complex.BigOperators
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Positivity
 
 /-! Selected chords and the arithmetic centroid, with multiplicities retained. -/
 
