@@ -47,5 +47,8 @@ internal sealed class FractalExcitationLogWeightDocument : IScribeDocumentDefini
                 ]))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("Choose p and e from Definition 2.4 and use the Appendix C family Eᵣ = f^(2ʳ−1) • p. The result includes the complete Laurent-polynomial syndrome identity at every r and the asymptotic statement about labelled flip counts."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("perkovic-placke-2026-remark-2-11"),
+                    ResolutionKind.Proved)))));
 }

@@ -26,6 +26,10 @@ $$\begin{aligned}\exists e , E , \neg ( e \in \operatorname{im}(H) )\\\land ( \f
 
 *Proof.* Machine-checked in Lean as `D5/S1/Dynamics/Symbolic/FractalExcitation/LogWeight.remark_2_11_log_weight` (`✓ std3`). ∎
 
+*Resolves.* `Problems/perkovic-placke-2026-remark-2-11` (proved) by `D5/S1/Dynamics/Symbolic/FractalExcitation/LogWeight.remark_2_11_log_weight`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"perkovic-placke-2026-remark-2-11","declaration_gid":"D5/S1/Dynamics/Symbolic/FractalExcitation/LogWeight.remark_2_11_log_weight","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Domagoj Perković and Benedikt Placke (2026). *On the Structure of Translation-Invariant, Linear Constraint Models in Two Dimensions*. URL: <https://arxiv.org/pdf/2612.00406v1>.
