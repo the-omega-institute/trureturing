@@ -348,7 +348,7 @@ private theorem shifted_pair_weighted_spectral_cap (c : ℝ) :
     _ ≤ Real.exp |c| * (9 * (k : ℝ) * B) := mul_le_mul_of_nonneg_left hzero (Real.exp_nonneg _)
     _ = _ := by ring
 
-private theorem shifted_face_spectral (b c : ℝ) :
+theorem shifted_face_spectral (b c : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (lam s : ℝ), 0 < k → 0 ≤ lam → lam ≤ k → 0 ≤ s →
       let F := ∫ x : Fin 2 → ℝ in simplexCoords 3,
         exp (b * x 0 + c * x 1 - lam * (1 - (x 0 + x 1)))
@@ -420,7 +420,7 @@ private theorem shifted_face_spectral (b c : ℝ) :
   exact ⟨hresult.trans (div_le_div_of_nonneg_right (le_add_of_nonneg_right hC₀) hkR.le),
     hF.trans (le_add_of_nonneg_left hK)⟩
 
-private theorem tetrahedron_weighted_caps (a : Fin 3 → ℝ) :
+theorem tetrahedron_weighted_caps (a : Fin 3 → ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (lam : ℝ), 0 < k → 0 ≤ lam → lam ≤ k →
       let A := fun x : Fin 3 → ℝ => (∑ i, x i * a i) - lam * (1 - ∑ i, x i)
       let Q := fun x : Fin 3 → ℝ => ((∑ i, x i * (a i)^2) - (A x)^2) / 2
