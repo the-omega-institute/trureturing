@@ -394,7 +394,7 @@ From the checkout root, `make worktree-maintenance-notify` queues a request. In 
 shows the installed provider and last result, and `worktree-maintenance-run`
 runs one sweep. To restore the previous worker use
 `make -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy`.
-Remove the service with `make -C tools worktree-maintenance-uninstall`.
+Remove the service with `make worktree-maintenance-uninstall`.
 
 To reuse this worktree for the next independent task, finish delivery of the
 previous change and confirm the tree is clean, with no undelivered commits or
