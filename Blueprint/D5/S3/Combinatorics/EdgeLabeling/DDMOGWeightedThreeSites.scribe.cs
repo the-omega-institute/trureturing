@@ -50,10 +50,20 @@ internal sealed class DDMOGWeightedThreeSitesDocument : IScribeDocumentDefinitio
                 H("Attained minimum over all internal arc counts"),
                 StatementSource.FromAuthor(Disp(App("IsLeast", Counts(), D(1, 0)))),
                 Provenance(),
-                Blocks(Paragraph(Text("The feasible set ranges over all finite consecutively DDM-labeled "
-                    + "bases and all eleven-vertex ornaments that attach at three sites by the unshifted "
-                    + "weighted join. The ten-arc attachment on the edgeless base labeled 1, 2 and 3 "
-                    + "puts ten in this set. The arbitrary-graph lower bound proves it is least."))),
+                Blocks(
+                    Paragraph(Text("The feasible set ranges over all finite consecutively DDM-labeled "
+                        + "bases and all eleven-vertex ornaments that attach at three sites by the unshifted "
+                        + "weighted join. This is the three-site, eleven-vertex case of Question 1.11 in "
+                        + "that scope. The arbitrary-graph lower bound applies to this entire set. "
+                        + "<https://arxiv.org/html/2611.10196v1#S1.Thmtheorem11>")),
+                    Paragraph(Text("For attainment, take the edgeless base labeled 1, 2 and 3. The ornament "
+                        + "has labels 4 through 14 and arcs 4→5, 4→8, 5→6, 6→8, 7→14, 8→13, 9→12, "
+                        + "12→7, 13→9 and 14→4. Labels 10 and 11 are isolated.")),
+                    Paragraph(Text("In increasing ornament label order the internal weights are "
+                        + "(1, −2, −3, −2, −3, 1, 0, 0, 2, −1, 3). The equal positive and negative "
+                        + "label sums at sites 1, 2 and 3 are 13, 12 and 14. Every vertex has weight zero "
+                        + "after adding the weighted cross arcs. The checked attachment and internal arc "
+                        + "count put ten in the feasible set."))),
                 DescribeRole.Theorem))));
 
     private static AssessedProvenance Provenance() => AssessedProvenance.FromRepo(

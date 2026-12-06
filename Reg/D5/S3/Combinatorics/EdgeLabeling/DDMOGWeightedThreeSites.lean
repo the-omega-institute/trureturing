@@ -13,12 +13,11 @@ open LeanInformationAudit
 open _root_.D5.S3.Combinatorics.EdgeLabeling
 open AceskaLortRippergerSparsest14
 open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment)
-open _root_.D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.TenArcWitness
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 noncomputable section
 
-open _root_.D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites (edgeCount_ge_ten)
+open _root_.D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites (edgeCount_ge_ten minimum_ten)
 
 private abbrev Params := Σ W : Type, Fintype W
 
@@ -40,10 +39,13 @@ private abbrev arena : Arena where
 
 private theorem zero_fails : ¬ arena.Law zero := by
   intro h
-  have bound := h (DDMOGThreeNodeOrnaments.edgeless_ddm 3) (Fintype.card_fin 11) tenArcWitness.1
+  obtain ⟨V, W, fV, fW, G, g, H, hLabel, hg, hW, ha, _⟩ := minimum_ten.1
+  letI := fV
+  letI := fW
+  have bound := h hg hW ha
   exact (by decide : ¬ (10 : ℕ) ≤ 0) bound
 
-private theorem empty_count : edgeCount (⊥ : Digraph (Fin 11)) = 0 := by
+private theorem empty_count {W : Type} [Fintype W] : edgeCount (⊥ : Digraph W) = 0 := by
   classical
   unfold edgeCount
   rw [Fintype.card_subtype]
@@ -52,9 +54,11 @@ private theorem empty_count : edgeCount (⊥ : Digraph (Fin 11)) = 0 := by
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
   cases role
-  refine ⟨⟨Fin 11, inferInstance⟩, witness, ⊥, ?_⟩
-  change edgeCount witness ≠ edgeCount (⊥ : Digraph (Fin 11))
-  rw [tenArcWitness.2, empty_count]
+  obtain ⟨_, W, _, fW, _, _, H, _, _, _, _, hcount⟩ := minimum_ten.1
+  letI := fW
+  refine ⟨⟨W, fW⟩, H, ⊥, ?_⟩
+  change edgeCount H ≠ edgeCount (⊥ : Digraph W)
+  rw [hcount, empty_count]
   decide
 
 def family : Registration arena (type_of% @edgeCount_ge_ten) where

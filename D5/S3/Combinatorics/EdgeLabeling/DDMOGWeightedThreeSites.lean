@@ -3,12 +3,13 @@
    mirror-B: D5/B/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites
    mirror-E: none(waiver:helper-for-open-problem-resolution)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites.minimum_ten; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites.minimum_ten
+   utility: none
    digest: Eleven-vertex ornaments attached at three sites have minimum arc count ten. -/
 
 import Mathlib.Data.Finset.Sort
+import Mathlib.Tactic.FinCases
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.NineArcExclusion
-import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.TenArcWitness
 
 /-! The eleven-vertex, three-site case of the sparsest ornament question in
 arXiv:2606.16001v3, §4. -/
@@ -24,7 +25,6 @@ open DDMOGThreeNodeOrnaments (Balanced group magnitudes positive negative
   group_card_ge_three triple)
 open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment unshiftedAttachment_iff)
 open NineArcExclusion (Vertex label permutationWeight signedSum noNineArcSuccessor)
-open TenArcWitness (baseLabel witness witnessLabel tenArcWitness)
 
 private def permutationOrnament (p : Equiv.Perm Vertex) : Digraph (Vertex ⊕ Fin 2) where
   Adj
@@ -194,7 +194,7 @@ open Classical in
 private noncomputable def active {W : Type} [Fintype W] (w : W → ℤ) : Finset W :=
   univ.filter fun x => w x ≠ 0
 
-@[simp] theorem mem_active {W : Type} [Fintype W] (w : W → ℤ) (x : W) :
+private theorem mem_active {W : Type} [Fintype W] (w : W → ℤ) (x : W) :
     x ∈ active w ↔ w x ≠ 0 := by simp [active]
 
 private theorem active_card_sum {W : Type} [Fintype W] (w : W → ℤ) :
@@ -640,8 +640,65 @@ def arcCounts : Set ℕ := {m | ∃ (V W : Type) (fV : Fintype V) (fW : Fintype 
 
 theorem minimum_ten : IsLeast arcCounts 10 := by
   constructor
-  · exact ⟨Fin 3, Fin 11, inferInstance, inferInstance, ⊥, baseLabel, witness, witnessLabel,
-      DDMOGThreeNodeOrnaments.edgeless_ddm 3, Fintype.card_fin 11, tenArcWitness.1, tenArcWitness.2⟩
+  · let witnessArcs : Finset (Fin 11 × Fin 11) :=
+      {(0, 1), (0, 4), (1, 2), (2, 4), (3, 10), (4, 9), (5, 8), (8, 3), (9, 5), (10, 0)}
+    let witness : Digraph (Fin 11) := ⟨fun v u => (v, u) ∈ witnessArcs⟩
+    let witnessLabel (v : Fin 11) : ℤ := v.val + 4
+    let baseLabel (v : Fin 3) : ℤ := v.val + 1
+    let weights : Fin 11 → ℤ := ![1, -2, -3, -2, -3, 1, 0, 0, 2, -1, 3]
+    let siteSums : Fin 3 → ℤ := ![13, 12, 14]
+    have hcount : edgeCount witness = 10 := by
+      classical
+      unfold edgeCount
+      dsimp only [witness]
+      rw [Fintype.card_subtype]
+      decide +kernel
+    have hbase : IsDDMLabeling (⊥ : Digraph (Fin 3)) baseLabel :=
+      DDMOGThreeNodeOrnaments.edgeless_ddm 3
+    have horiented : Std.Asymm (⊥ : Digraph (Fin 3)).Adj := asymm_def.mpr (by simp)
+    have hwitnessOriented : Std.Asymm witness.Adj := by
+      apply asymm_def.mpr
+      dsimp only [witness]
+      decide +kernel
+    have hinternal (v : Fin 11) : weight witness witnessLabel v = weights v := by
+      fin_cases v <;>
+        norm_num [weight, witness, witnessArcs, witnessLabel, weights, Fin.sum_univ_succ]
+    have hlabels : Set.BijOn witnessLabel Set.univ
+        (Set.Icc ((Fintype.card (Fin 3) : ℤ) + 1)
+          ((Fintype.card (Fin 3) : ℤ) + Fintype.card (Fin 11))) := by
+      simp only [Fintype.card_fin, Nat.cast_ofNat]
+      refine ⟨?_, ?_, ?_⟩
+      · intro x _
+        have := x.isLt
+        simp only [Set.mem_Icc, witnessLabel]
+        omega
+      · intro x _ y _ he
+        apply Fin.ext
+        simp only [witnessLabel] at he
+        omega
+      · intro y hy
+        simp only [Set.mem_Icc] at hy
+        refine ⟨⟨(y - 4).toNat, by omega⟩, Set.mem_univ _, ?_⟩
+        simp only [witnessLabel]
+        omega
+    have hweights : ∀ x, weight witness witnessLabel x = 0 ∨
+        ∃ v, |weight witness witnessLabel x| = baseLabel v := by
+      simp only [hinternal]
+      decide +kernel
+    have hbalance : ∀ a : Fin 3,
+        (∑ v : Fin 11, if weight witness witnessLabel v = baseLabel a then witnessLabel v else 0)
+          = siteSums a ∧
+        (∑ v : Fin 11, if weight witness witnessLabel v = -baseLabel a then witnessLabel v else 0)
+          = siteSums a := by
+      simp only [hinternal]
+      decide +kernel
+    refine ⟨Fin 3, Fin 11, inferInstance, inferInstance, ⊥, baseLabel, witness, witnessLabel,
+      hbase, Fintype.card_fin 11, (unshiftedAttachment_iff hbase).mpr ?_, hcount⟩
+    refine ⟨hlabels, horiented, hwitnessOriented, hweights, ?_, ?_⟩
+    · intro a
+      exact (hbalance a).1.trans (hbalance a).2.symm
+    · simp only [hinternal]
+      decide +kernel
   · intro m hm
     obtain ⟨V, W, fV, fW, G, g, H, h, hg, hW, ha, hm⟩ := hm
     let := fV
