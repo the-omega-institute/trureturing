@@ -18,6 +18,16 @@ $$\operatorname{Delta}\left(\rho\right) = \operatorname{ZY}\left(\rho\right)$$
 
 Mutual and conditional mutual informations are expanded using the actual A, B, C, D, AB, AC, AD, BC, BD, CD, ACD and BCD density marginals. The final theorem restricts the input state to the AD-classical family.
 
+## Ordinary Zhang–Yeung for three pure product branches
+
+Use Fanizza's labels A, B, C, D, corresponding to C, D, A, B in the definition above. Let the state be a mixture of three pure product branches with probabilities p₁, p₂, p₃. For each edge ij between branches put κ_ij = p_i p_j log(p_i/p_j)/(p_i−p_j), with value p_i at equal positive weights and zero if either weight vanishes.
+
+If the nine overlap magnitudes at A, B and C are at most 39/80, then the ordinary Zhang–Yeung gap is at least 1/2000 times the sum of their squared magnitudes weighted by κ_ij. This holds for all phases, arbitrary branch kets at D and all preparation weights. The estimate enlarges the earlier uniform radius 3/8.
+
+The nonzero spectrum of each marginal is the spectrum of its weighted three by three Gram matrix. The equal-trace log-determinant integral expands into closed walks. Zero winding contributes nonnegatively. For the remaining walks, a sharp integrated pair-moment estimate and the positive Gram determinant at D bound the absolute contribution by length. The counts of winding walks and the tail admit an exact rational certificate.
+
+The integrated triangle bound also allows independent strong overlaps in [4/5,9/10], with a different strong edge at each of A, B and C and all six remaining overlaps at most 3/20. The gap is at least (186061/4180000) times the sum of the κ_ij. The unrestricted three-branch inequality remains open. The analytic proofs and formalization targets are in request #1431.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Information/FourPartyMarginals.zhangYeungDefect`
