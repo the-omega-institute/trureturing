@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne.dencil_
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne.dencil_conjecture_24_1` (`✓ std3`). ∎
 
+*Resolves.* `Problems/dencil-2026-odd-degree-endpoint-minimum` (proved) by `D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne.dencil_conjecture_24_1`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"dencil-2026-odd-degree-endpoint-minimum","declaration_gid":"D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne.dencil_conjecture_24_1","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* J. A. D. Miuran Dencil (2026). *Boundary modulus monotonicity and sharp parameter classification for terminating hypergeometric polynomials*. DOI: [10.48550/arXiv.2612.04540](https://doi.org/10.48550/arXiv.2612.04540). URL: <https://arxiv.org/abs/2612.04540v1>.

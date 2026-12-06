@@ -35,5 +35,8 @@ internal sealed class DencilConjectureTwentyFourOneDocument : IScribeDocumentDef
                     Paragraph(Text(
                         "The odd-degree partition is exhaustive. The certificate soundness and "
                         + "the two boundary theorems include α = 2 and both comparison endpoints."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("dencil-2026-odd-degree-endpoint-minimum"),
+                    ResolutionKind.Proved)))));
 }
