@@ -2471,14 +2471,14 @@ cofaces. At rank seven, the four-face carrier's three added triangles form a
 common seam, four labels, or a five-label strip. Signed reverse links exclude
 all three and the carriers with five through seven faces.
 
-At rank eight, spanning and seven-face carriers are excluded. Five-face
-carriers with a universal anchor are excluded by the four-label primitive
-and signed reverse-link arguments. For an ordinary nine-vertex six-face
-torus with two nonuniversal apices, signed period flow around the link of
-the missed label excludes confinement to the two added faces. A remaining
-carrier of this type uses a transverse edge lying in no exterior face.
+At rank eight, spanning and seven-face carriers are excluded, as are
+five-face carriers with a universal anchor. Every six-face carrier with
+first Betti number two is excluded. For the last ordinary nine-vertex
+case, the sole transverse bare edge leaves either two distinct missed
+labels with a common opposite edge or up to two mixed faces at one
+missed label. Signed reverse links contradict the effective period relation.
 
-[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230) · [Six-face confinement proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7461513586)
+[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230) · [Six-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462145931)
 
 ### Higher localization chain ranks with minimal apex supports
 
