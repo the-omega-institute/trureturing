@@ -28,8 +28,10 @@ internal sealed class DencilConjecture24_1Document : IScribeDocumentDefinition
                         + "2n−1 parameter rows of the cleared polynomial margin, with dyadic "
                         + "subdivision depth at most eight. Signed integer radix identities "
                         + "and coefficient bounds verify the convolution rows. A shared Bernstein "
-                        + "transform and contiguous row batches recover the original checker, "
-                        + "whose soundness supplies the endpoint comparison on the full real intervals.")),
+                        + "transform and contiguous row batches recover the original checker. "
+                        + "For the largest degrees, four batches share the same verified tables "
+                        + "and compute each subdivision from the edges of a shrinking triangle. "
+                        + "Checker soundness supplies the endpoint comparison on the full real intervals.")),
                     Paragraph(Text(
                         "The odd-degree partition is exhaustive. The certificate soundness and "
                         + "the two boundary theorems include α = 2 and both comparison endpoints."))),

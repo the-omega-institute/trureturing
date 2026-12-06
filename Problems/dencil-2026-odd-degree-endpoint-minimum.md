@@ -40,7 +40,7 @@ throughout.
 
 The final theorem is
 `D5/S3/Analytic/Polynomial/DencilConjecture24_1.dencil_conjecture_24_1`
-with type `conjecture`.
+with its type written out as the proposition `conjecture`.
 
 The existing theorem `odd_endpoint_minimum_le_23` covers odd degrees through
 23. For odd degrees at least 77 the first conjunct of
@@ -53,6 +53,9 @@ The 2,574 rows use integer Bernstein coefficients and dyadic subdivision.
 The packed signed coefficient identities preserve the original dense
 convolutions, and the shared Bernstein transform preserves the original row
 test. All row batches are contiguous and cover the complete index range.
+For the largest degrees, four batches share the verified tables. Their
+subdivision rule computes the same midpoint rows by reading the two edges
+of a shrinking triangle of adjacent sums.
 The theorem `endpoint_minimum_of_check` converts each successful degree
 check into the real interval comparison. Oddness gives exhaustiveness.
 

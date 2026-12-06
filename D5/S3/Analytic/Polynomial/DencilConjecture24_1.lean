@@ -105,7 +105,10 @@ private theorem residual_checked {n : ℕ} (hodd : Odd n) (hlo : 23 < n) (hhi : 
   · exact degree_75_checked
 
 /-- Dencil, arXiv:2612.04540v1, Conjecture 24.1, on its full domain. -/
-theorem dencil_conjecture_24_1 : conjecture := by
+theorem dencil_conjecture_24_1 :
+    ∀ (n : ℕ) (α x : ℝ), Odd n → 3 ≤ n → 1 < α → α ≤ 2 →
+      -1 ≤ x → x ≤ 1 → (Q α n).eval (-1) ≤ (Q α n).eval x := by
+  change conjecture
   intro n α x hodd hn hα hα₂ hx₀ hx₁
   by_cases hlow : n ≤ 23
   · exact odd_endpoint_minimum_le_23 hodd hn hlow hα hα₂ hx₀ hx₁
