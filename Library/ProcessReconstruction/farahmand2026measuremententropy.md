@@ -147,6 +147,17 @@ spanning complement to every such block. In particular, six matched
 settings of rank at most five rule out a 14-setting list.
 [Proof and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7463955207)
 
+Suppose every triple of local axis rays is linearly independent at
+each site. A successful fourteen-setting entropy-only list must
+contain at least 24 linearly dependent nine-subsets of its sensing
+matrices. Every such list has an independent eight-subset with an
+invertible matrix in its kernel, and its six-setting complement is
+projectively matched. If one of the eight also obeys that
+correspondence, the determinant cubic forces a complete quadrilateral
+in the restricted measurement lines and gives at least 42 dependent
+nine-subsets.
+[Proof, exact cubic example and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7464384209)
+
 For an open dense set of lists with sixteen settings, the first
 eight forms have an invertible correlation kernel matrix Y. The
 remaining forms generically do not span its orthogonal polar
