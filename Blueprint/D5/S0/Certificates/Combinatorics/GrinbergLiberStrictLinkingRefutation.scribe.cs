@@ -8,7 +8,7 @@ internal sealed class GrinbergLiberStrictLinkingRefutationDocument : IScribeDocu
 {
     private const string Prefix = "D5/S0/Certificates/Combinatorics/GrinbergLiberStrictLinkingRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/grinbergliber2026phylogenetic");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/grinbergliber2026phylogenetic");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The four-leaf example of Grinberg and Liber refutes strict linking representation.",
