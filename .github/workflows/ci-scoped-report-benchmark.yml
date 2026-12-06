@@ -572,6 +572,7 @@ jobs:
           for manifest in changed documents roots targets plan.json; do
             cmp "$previous/$manifest" "$paired/$manifest"
           done
+          "$comparator" bind-reference-base "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" "$candidate" "$paired"
           python3 -c 'import time; print(time.monotonic())' > "$paired/build-start"
           make lean-report-prepare LEAN_TARGETS="$(cat "$paired/targets")"
           python3 -c 'import time; print(time.monotonic())' > "$paired/build-finish"
