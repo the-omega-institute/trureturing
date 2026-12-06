@@ -109,6 +109,13 @@ internal sealed class InformationalCompletenessEquivalenceDocument : IScribeDocu
                         + " with multiplicity."
                         + " The analytic proofs in request #1463 use complementary sign kernels and rigidity of rank-one"
                         + " directions detected by few settings.")),
+                Paragraph(Text(
+                    "When a block of product settings matches the local axis rays by one invertible projective"
+                        + " map and has sensing rank at most five, the orthogonal polar factors of invertible matrices"
+                        + " in its kernel span the full real 3-by-3 matrix space. The two limits around a rank-two"
+                        + " kernel matrix give opposite orthogonal completions of its partial polar factor. A successful"
+                        + " entropy-only list must therefore have a spanning complement to every such block. In"
+                        + " particular, six matched settings of rank at most five rule out a 14-setting list.")),
                 Paragraph(Text("For generic axis pairs, 17 settings are necessary and sufficient to decide separability. A partition into two sets of eight permits a sign ambiguity through an invertible kernel matrix. Its polar factor gives a nonzero nuclear-norm derivative in the complementary kernel, so the collision crosses the physical separability threshold after common scaling. With separately supplied global purity the generic threshold is 16. A direction perpendicular to the kernel matrix gives an equal-purity collision for generic lists of 15 settings. The generic statements hold on open dense sets of axis lists.")))))));
 
     private static Formula CompletenessFormula()
