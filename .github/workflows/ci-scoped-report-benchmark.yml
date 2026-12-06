@@ -334,7 +334,29 @@ jobs:
           fi
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
       - name: Produce and validate immutable reference shards
-        run: python3 -B tools/benchmarks/scoped_report.py seed --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
+        env:
+          REQUESTED_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          if [[ -z "$REQUESTED_SHA" && -f Meta/tools-release.json ]]; then
+            prepared="$RUNNER_TEMP/bench/prepared-lake-config"
+            test -d "$prepared" && test ! -L "$prepared"
+            workspace_cache=tools/lean-inspector-reg/.lake
+            mkdir -p "$workspace_cache"
+            saved=$(mktemp -d "$workspace_cache/benchmark-round.XXXXXX")
+            if [[ -e "$workspace_cache/config" || -L "$workspace_cache/config" ]]; then
+              mv -- "$workspace_cache/config" "$saved/config"
+            fi
+            restore_round_config() {
+              rm -rf -- "$workspace_cache/config"
+              if [[ -e "$saved/config" || -L "$saved/config" ]]; then
+                mv -- "$saved/config" "$workspace_cache/config"
+              fi
+              rmdir -- "$saved"
+            }
+            trap restore_round_config EXIT
+            cp -R -p "$prepared" "$workspace_cache/config"
+          fi
+          python3 -B tools/benchmarks/scoped_report.py seed --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
       - uses: actions/upload-artifact@v6
         id: full
         with:
