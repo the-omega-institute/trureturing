@@ -15,7 +15,7 @@ internal sealed class HesseQutritReversiblePinchingDocument : IScribeDocumentDef
                 H("A controlled qutrit realizes and reverses partial pinching"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Let eta be a real number in the closed unit interval. There is a complex number z of modulus one such that the controlled matrix built from eight Hesse projectors is unitary. Encoding adjoins a maximally mixed qutrit and conjugates by that controlled matrix. For every eight-dimensional system matrix, tracing out the encoded qutrit gives the computational-basis pinching interpolation at strength eta. Conjugating the joint output by the adjoint controlled matrix and then tracing out the qutrit returns the original matrix."))),
+                Blocks(Paragraph(Text("Let eta be a real number in the closed unit interval. The phase z has real part 1−2 eta and imaginary part 2 sqrt(eta(1−eta)). It has modulus one, and the controlled matrix built from eight Hesse projectors is unitary. Encoding adjoins a maximally mixed qutrit and conjugates by that controlled matrix. For every eight-dimensional system matrix, tracing out the encoded qutrit gives the computational-basis pinching interpolation at strength eta. Conjugating the joint output by the adjoint controlled matrix and then tracing out the qutrit returns the original matrix."))),
                 DescribeRole.Theorem)
         ), []));
 }

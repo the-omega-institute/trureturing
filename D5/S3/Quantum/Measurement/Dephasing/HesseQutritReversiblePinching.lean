@@ -191,7 +191,8 @@ private theorem reduced_channel (z : ℂ) (hz : star z * z = 1) (ρ : System) :
   rw [← htrace]
   ring
 
-private def pinchPhase (η : ℝ) : ℂ :=
+/-- A unit complex phase whose real part gives the prescribed pinching strength. -/
+def pinchPhase (η : ℝ) : ℂ :=
   ⟨1 - 2 * η, 2 * Real.sqrt (η * (1 - η))⟩
 
 private theorem pinchPhase_unit (η : ℝ) (hlo : 0 ≤ η) (hhi : η ≤ 1) :
@@ -213,13 +214,15 @@ private theorem pinchPhase_factor (η : ℝ) :
 /-- A mixed qutrit and a controlled unitary implement computational-basis partial pinching.
 Access to the joint output allows exact reversal on all system matrices. -/
 theorem qutrit_reversible_partial_pinching (η : ℝ) (hlo : 0 ≤ η) (hhi : η ≤ 1) :
-    ∃ z : ℂ, star z * z = 1 ∧ (controlled z)ᴴ * controlled z = 1 ∧
-      (∀ ρ : System, partialTraceLeft (encoded z ρ) = dephase η ρ) ∧
-      ∀ ρ : System, partialTraceLeft ((controlled z)ᴴ * encoded z ρ * controlled z) = ρ := by
+    star (pinchPhase η) * pinchPhase η = 1 ∧
+      (controlled (pinchPhase η))ᴴ * controlled (pinchPhase η) = 1 ∧
+      (∀ ρ : System, partialTraceLeft (encoded (pinchPhase η) ρ) = dephase η ρ) ∧
+      ∀ ρ : System, partialTraceLeft ((controlled (pinchPhase η))ᴴ *
+        encoded (pinchPhase η) ρ * controlled (pinchPhase η)) = ρ := by
   let z := pinchPhase η
   have hz : star z * z = 1 := pinchPhase_unit η hlo hhi
   have hfactor : (2 + z + star z) / 4 = ((1 - η : ℝ) : ℂ) := pinchPhase_factor η
-  refine ⟨z, hz, controlled_unitary z hz, ?_, decoder_recovers z hz⟩
+  refine ⟨hz, controlled_unitary z hz, ?_, decoder_recovers z hz⟩
   intro ρ
   rw [reduced_channel z hz]
   ext i j
