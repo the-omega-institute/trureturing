@@ -8,6 +8,7 @@
 
 module
 
+public import Mathlib.Algebra.Group.AddChar
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.GroupTheory.Perm.Cycle.Type
@@ -83,14 +84,21 @@ private lemma charVector [FiniteDimensional Bit V] :
 private lemma sum_character [Fintype V] (f : V →ₗ[Bit] Bit) :
     (∑ x, sign (f x)) = if f = 0 then (Fintype.card V : ℤ) else 0 := by
   classical
-  split_ifs with h
-  · simp [h, sign]
-  · obtain ⟨a, ha⟩ : ∃ a, f a ≠ 0 := by
-      by_contra! h'; exact h (LinearMap.ext h')
-    have ht := Equiv.sum_comp (Equiv.addRight a) (fun x => sign (f x))
-    simp only [Equiv.coe_addRight, map_add, sign_add, ← Finset.sum_mul] at ht
-    rw [show sign (f a) = -1 by simp [sign, ha]] at ht
-    omega
+  let ψ : AddChar V ℤ :=
+    ⟨fun x => sign (f x), by simp [sign], fun x y => by rw [map_add, sign_add]⟩
+  have trivial : ψ = 0 ↔ f = 0 := by
+    constructor
+    · intro h
+      ext x
+      have hx := DFunLike.congr_fun h x
+      change sign (f x) = 1 at hx
+      change f x = 0
+      simpa [sign] using hx
+    · rintro rfl
+      ext x
+      simp [ψ, sign]
+  change (∑ x, ψ x) = _
+  simpa only [trivial] using AddChar.sum_eq_ite ψ
 
 /-- Sum over one choice of the second background flow. -/
 private lemma sum_row [Fintype V] (x : V) :
@@ -368,9 +376,9 @@ private lemma labeled_sum [Fintype V] (p q : M) :
 
 include hs in
 /-- Eliminate all unmarked coordinates from the weighted two-replica flow sum.
-The weight can take values in any commutative ring, including a polynomial ring.
+The weight can take values in any ring, including a matrix ring.
 Each surviving label is represented by an orthogonal lift. -/
-theorem weighted_marked_elimination [Fintype V] [Fintype M] {S : Type*} [CommRing S]
+theorem weighted_marked_elimination [Fintype V] [Fintype M] {S : Type*} [Ring S]
     (weight : M → M → S) :
     (∑ x : V, ∑ y : V, (sign (phase B x y) : S) * weight (π x) (π y)) =
     (-2:S)^(Module.finrank Bit (ker π) +
@@ -399,7 +407,12 @@ theorem weighted_marked_elimination [Fintype V] [Fintype M] {S : Type*} [CommRin
     simp_rw [left, right, ← Finset.sum_mul, ← Int.cast_sum]
     rw [labeled_sum B hs π]
     unfold val
-    split <;> (try split) <;> simp [c, mul_left_comm, mul_comm]
+    split <;> (try split)
+    · simp only [Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_ofNat, c]
+      rw [← mul_assoc]
+      congr 1
+      exact Int.cast_comm ..
+    all_goals simp
   have rows (x : V) := Fintype.sum_fiberwise π
     (fun y => (sign (phase B x y) : S) * weight (π x) (π y))
   rw [← Fintype.sum_fiberwise π]

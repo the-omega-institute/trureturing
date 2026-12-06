@@ -4,13 +4,11 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Rational flattening rank for the raw two-replica signed table of any finite binary linear code. -/
+   digest: Rational flattening rank of the raw two-replica table of a finite binary code. -/
 
 module
 
 public import D5.S3.Combinatorics.MarkedBinaryFlows.CutRank
-
-public section
 
 /-!
 # Signed cut rank of a binary code
@@ -19,6 +17,8 @@ The quotient by the two supported subcodes determines the matching blocks.
 Inside a block, the only two-sided exponent is the cross pairing between
 opposite replicas of the supported subcodes.
 -/
+
+public section
 
 namespace D5.Combinatorics.SignedCutRank
 namespace CodeCut
@@ -38,7 +38,6 @@ abbrev LA : Submodule F₂ L := (rightProj L).ker
 
 /-- The codewords supported on the right. -/
 abbrev LC : Submodule F₂ L := (leftProj L).ker
-
 
 @[local simp] private lemma leftProj_right (v : LC L) : leftProj L v.val = 0 := v.property
 @[local simp] private lemma rightProj_left (u : LA L) : rightProj L u.val = 0 := u.property
@@ -86,9 +85,6 @@ private theorem exists_decomposition (p : L) :
 def cross (Q : LinearMap.BilinForm F₂ L) : LA L →ₗ[F₂] LC L →ₗ[F₂] F₂ :=
   (LinearMap.comp Q (LA L).subtype).compl₂ (LC L).subtype
 
-@[local simp] private lemma cross_apply (Q : LinearMap.BilinForm F₂ L) (u : LA L) (v : LC L) :
-    cross L Q u v = Q u.val v.val := rfl
-
 /-- The exponent of the original sign on two codewords. -/
 def exponent (Q : LinearMap.BilinForm F₂ L) (p q : L) : F₂ :=
   Q p p + Q q q + Q p q
@@ -104,7 +100,7 @@ noncomputable def rawMatrix (Q : LinearMap.BilinForm F₂ L) :
       else 0
     else 0
 
-private theorem finrank_quotient [Finite A] [Finite C] :
+private theorem finrank_quotient [Finite L] :
     Module.finrank F₂ (D L) =
       Module.finrank F₂ L - Module.finrank F₂ (LA L) - Module.finrank F₂ (LC L) := by
   let : Module.Finite F₂ L := Module.Finite.of_finite
@@ -348,7 +344,8 @@ private lemma rawMatrix_encoded (hQ : Q.IsSymm) (d : D L × D L)
     sign (pairExponent L Q (z + x)) * sign (replicaPairing (cross L Q) u v) *
       sign (pairExponent L Q (z + y) + pairExponent L Q z)
   have hcross : offDiagonal L Q x y = replicaPairing (cross L Q) u v := by
-    simp [x, y, offDiagonal, pairedIncl]
+    rw [replicaPairing_apply]
+    rfl
   rw [pairExponent_gauge L Q hQ, hcross, sign_add, sign_add]
   ac_rfl
 
@@ -380,15 +377,10 @@ private theorem rawMatrix_eq_rawFourState (hQ : Q.IsSymm) :
         simp [rawFourState, padded, ha, hc, replicaBlocks, hne]
 
 /-- Signed cut rank as a power of four, with the cross rank measured by its range. -/
-theorem rank_rawMatrix [Fintype A] [Fintype C] (hQ : Q.IsSymm) :
+theorem rank_rawMatrix [Finite L] [Fintype C] (hQ : Q.IsSymm) :
     (rawMatrix L Q).rank =
       4 ^ (Module.finrank F₂ L - Module.finrank F₂ (LA L) - Module.finrank F₂ (LC L) +
         Module.finrank F₂ (LinearMap.range (cross L Q))) := by
-  classical
-  let : Finite (D L) := Finite.of_surjective _ (LA L ⊔ LC L).mkQ_surjective
-  let : Fintype (D L) := Fintype.ofFinite _
-  let : Fintype (LA L) := Fintype.ofFinite _
-  let : Fintype (LC L) := Fintype.ofFinite _
   rw [rawMatrix_eq_rawFourState L Q hQ,
     rank_rawFourState (cross L Q) (rowDecode L) (colDecode L) (rowGauge L Q) (colGauge L Q)
       (rowEncode L) (colEncode L) (rowDecode_rowEncode L) (colDecode_colEncode L),

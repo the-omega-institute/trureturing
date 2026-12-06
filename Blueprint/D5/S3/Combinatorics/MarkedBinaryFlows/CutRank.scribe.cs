@@ -13,17 +13,24 @@ internal sealed class CutRankDocument : IScribeDocumentDefinition
         Blocks(
             Paragraph(Text("The star denotes the algebraic dual over the indicated field. "
                 + "For a set of states, Option consists of the tagged states some and the "
-                + "failed decode none.")),
+                + "failed decode none. Rank is the dimension of the image of the matrix map "
+                + "from the finite column space into the space of rational functions on the rows.")),
             Describe.Lean(DescribeId.Create("raw-cut-normal-form-rank"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/MarkedBinaryFlows/CutRank.rank_rawFourState"),
                 H("Exact rational rank with zero padding and signed copies"),
                 StatementSource.FromAuthor(RawFourStateStatement()),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The decoder sections ensure that every model row and "
-                    + "column occurs. Within an unpadded model block, distinct character rows "
-                    + "are orthogonal. Padding and signed copies preserve rank: the decoders "
-                    + "give the upper bound and their sections recover a signed copy of the "
-                    + "model matrix for the reverse bound."))),
+                Blocks(Paragraph(Text("The column section embeds the model column states in "
+                    + "the finite column set, forcing the label space and right vector space "
+                    + "to be finite. The left space may be infinite because each model row "
+                    + "depends only on its label and its character on the finite right space. "
+                    + "The decoder sections ensure every label and character row and every "
+                    + "model column occurs. The section on each side is needed for a uniform "
+                    + "formula. With all model spaces trivial, a decoder that always fails "
+                    + "on either side makes the matrix zero while the formula gives rank one. "
+                    + "Distinct character rows are orthogonal within each block. The decoders "
+                    + "give the upper bound, and their sections recover a signed copy of the "
+                    + "character table for the reverse bound."))),
                 DescribeRole.Theorem))));
 
     private static Formula RawFourStateStatement()
@@ -39,8 +46,11 @@ internal sealed class CutRankDocument : IScribeDocumentDefinition
         var i = F.Id("i");
         var j = F.Id("j");
         var d = F.Id("d");
+        var e = F.Id("e");
         var u = F.Id("u");
         var v = F.Id("v");
+        var x = F.Id("x");
+        var y = F.Id("y");
         var m = F.Id("m");
         var n = F.Id("n");
         var s = F.Id("s");
@@ -57,12 +67,14 @@ internal sealed class CutRankDocument : IScribeDocumentDefinition
 
         return Lines(
             Seq(Forall, Sp, dSpace, Comma, uSpace, Comma, vSpace, Quad, Sp,
-                Say("finite vector spaces over"), BinaryField, Comma, Quad, Sp,
-                Forall, Sp, mSet, Comma, nSet, Quad, Sp, Say("finite sets"), Comma),
+                Say("vector spaces over"), BinaryField, Comma, Quad, Sp,
+                Forall, Sp, mSet, Quad, Sp, Say("a set"), Comma, Quad, Sp,
+                Forall, Sp, nSet, Quad, Sp, Say("a finite set"), Comma),
             Seq(Forall, Sp, pairing, Colon, uSpace, Times, Sp, vSpace, To, BinaryField,
                 Quad, Sp, Say("bilinear"), Comma),
             Seq(pairingMap, Colon, uSpace, To, Sp, Dual(vSpace), Comma, Quad, Sp,
-                u, Mapsto, Sp, Open, v, Mapsto, Sp, At(pairing, u, v), Close, Comma),
+                Forall, Sp, x, InMacro, Sp, uSpace, Comma, y, InMacro, Sp, vSpace, Comma, Quad, Sp,
+                At(At(pairingMap, x), y), Eq, At(pairing, x, y), Comma),
             Seq(iSpace, Colon, Eq, Square(dSpace), Times, Sp, Square(uSpace), Comma, Quad, Sp,
                 jSpace, Colon, Eq, Square(dSpace), Times, Sp, Square(vSpace), Comma),
             Seq(Forall, Sp, Operator("row"), Colon, mSet, To, Call("Option", iSpace), Comma, Quad, Sp,
@@ -79,15 +91,18 @@ internal sealed class CutRankDocument : IScribeDocumentDefinition
                 At(sign, D(0)), Eq, D(1), Comma, Quad, Sp, At(sign, D(1)), Eq, Minus, D(1), Comma),
             Seq(matrix, Colon, Eq, Call("rawFourState", pairing, Operator("row"), Operator("col"), s, t),
                 InMacro, Seq(Rationals, Caret, Grp(mSet, Times, Sp, nSet)), Comma),
-            Seq(Say("entries for"), Open, m, Comma, n, Close, InMacro, Sp, mSet, Times, Sp, nSet, Colon),
+            Seq(Forall, Sp, Open, m, Comma, n, Close, InMacro, Sp, mSet, Times, Sp, nSet, Comma),
+            Seq(Indexed(matrix, Seq(m, Comma, n)), Eq, D(0), Quad, Sp, Say("if"),
+                Call("row", m), Eq, Operator("none"), Quad, Sp, Say("or"),
+                Call("col", n), Eq, Operator("none"), Comma),
+            Seq(Forall, Sp, Open, d, Comma, u, Close, InMacro, Sp, iSpace, Comma, Quad, Sp,
+                Open, e, Comma, v, Close, InMacro, Sp, jSpace, Comma, Quad, Sp, Say("with")),
+            Seq(Call("row", m), Eq, Call("some", Seq(Open, d, Comma, u, Close)), Quad, Sp,
+                Say("and"), Call("col", n), Eq, Call("some", Seq(Open, e, Comma, v, Close)), Comma),
             Seq(Indexed(matrix, Seq(m, Comma, n)), Eq,
                 Begin, Grp(F.Id("cases")),
-                At(sign, At(s, m)), Thin, At(sign, crossed), Thin, At(sign, At(t, n)), Amp,
-                Seq(Begin, Grp(F.Id("aligned")), Amp, Say("if"), Call("row", m), Eq,
-                    Call("some", Seq(Open, d, Comma, u, Close)),
-                    RowBreak, Amp, Say("and"), Call("col", n), Eq,
-                    Call("some", Seq(Open, d, Comma, v, Close)),
-                    End, Grp(F.Id("aligned"))), RowBreak,
+                At(sign, At(s, m)), Thin, At(sign, crossed), Thin, At(sign, At(t, n)),
+                Amp, Say("if"), d, Eq, e, RowBreak,
                 D(0), Amp, Say("otherwise"),
                 End, Grp(F.Id("cases")), Comma),
             Equal(At(Indexed(Operator("rank"), Rationals), matrix), Seq(D(4), Caret, Grp(rankExponent))));

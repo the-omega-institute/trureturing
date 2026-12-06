@@ -16,7 +16,7 @@ $$\begin{aligned}&\forall V\quad \text{finite vector space over }\mathbb{F}_{2},
 
 *Commentary.*
 
-Character orthogonality gives the absolute value. Rotation of a pair to (y,x+y) partitions the negative terms into triples and determines the sign modulo three.
+Character orthogonality gives the absolute value. Rotation of a pair to (y,x+y) partitions the negative terms into triples and determines the sign modulo three. Symmetry is essential here. On two binary coordinates, multiply the first coordinate of the left input by the second coordinate of the right input. This pairing has a one-dimensional left kernel and background sum four. The symmetric formula would give minus eight.
 
 **Theorem 1.2 (Coefficient of a pair of cosets).**
 
@@ -32,7 +32,7 @@ A coset survives when it meets the orthogonal complement of the background subsp
 
 **Theorem 1.3 (Elimination for arbitrary weights).**
 
-$$\begin{aligned}&\forall V,M\quad \text{finite vector spaces over }\mathbb{F}_{2},\\&\forall B:V\times V\to\mathbb{F}_{2}\quad \text{bilinear },\\&\text{with }(\forall u,v\in V,B\left(u, v\right)=B\left(v, u\right)),\\&\forall \pi:V\to M\quad \text{linear },\quad \forall S\quad \text{commutative ring },\\&\forall w:M\times M\to S,\quad \iota_{S}:\mathbb{Z}\to S\quad \text{the canonical integer cast },\\&K:=\ker \pi,\quad R_{K}\left(B\right):=\{r\in K\mid \forall t\in K, B\left(r, t\right)=0\},\\&\mathcal{T}_{B,\pi}:=\{p\in M\mid \exists z\in V,\pi\left(z\right)=p\land(\forall k\in K,B\left(z, k\right)=0)\},\\&\text{choose }\ell_{B,\pi}:\mathcal{T}_{B,\pi}\to V\quad \text{with }\\&\forall p\in \mathcal{T}_{B,\pi},\quad \pi\left(\ell_{B,\pi}\left(p\right)\right)=p\land(\forall k\in K,B\left(\ell_{B,\pi}\left(p\right), k\right)=0),\\&\sum_{x\in V} \sum_{y\in V} \iota_{S}\left(s_{B}\left(x, y\right)\right)\,w\left(\pi\left(x\right), \pi\left(y\right)\right)\\&=(-2:S)^{\operatorname{dim}_{\mathbb{F}_{2}}\,K+\operatorname{dim}_{\mathbb{F}_{2}}\,R_{K}\left(B\right)}\,\sum_{p\in \mathcal{T}_{B,\pi}} \sum_{q\in \mathcal{T}_{B,\pi}} \iota_{S}\left(s_{B}\left(\ell_{B,\pi}\left(p\right), \ell_{B,\pi}\left(q\right)\right)\right)\,w\left(p, q\right)\end{aligned}$$
+$$\begin{aligned}&\forall V,M\quad \text{finite vector spaces over }\mathbb{F}_{2},\\&\forall B:V\times V\to\mathbb{F}_{2}\quad \text{bilinear },\\&\text{with }(\forall u,v\in V,B\left(u, v\right)=B\left(v, u\right)),\\&\forall \pi:V\to M\quad \text{linear },\quad \forall S\quad \text{unital ring },\\&\forall w:M\times M\to S,\quad \iota_{S}:\mathbb{Z}\to S\quad \text{the canonical integer cast },\\&K:=\ker \pi,\quad R_{K}\left(B\right):=\{r\in K\mid \forall t\in K, B\left(r, t\right)=0\},\\&\mathcal{T}_{B,\pi}:=\{p\in M\mid \exists z\in V,\pi\left(z\right)=p\land(\forall k\in K,B\left(z, k\right)=0)\},\\&\text{choose }\ell_{B,\pi}:\mathcal{T}_{B,\pi}\to V\quad \text{with }\\&\forall p\in \mathcal{T}_{B,\pi},\quad \pi\left(\ell_{B,\pi}\left(p\right)\right)=p\land(\forall k\in K,B\left(\ell_{B,\pi}\left(p\right), k\right)=0),\\&\sum_{x\in V} \sum_{y\in V} \iota_{S}\left(s_{B}\left(x, y\right)\right)\,w\left(\pi\left(x\right), \pi\left(y\right)\right)\\&=(-2:S)^{\operatorname{dim}_{\mathbb{F}_{2}}\,K+\operatorname{dim}_{\mathbb{F}_{2}}\,R_{K}\left(B\right)}\,\sum_{p\in \mathcal{T}_{B,\pi}} \sum_{q\in \mathcal{T}_{B,\pi}} \iota_{S}\left(s_{B}\left(\ell_{B,\pi}\left(p\right), \ell_{B,\pi}\left(q\right)\right)\right)\,w\left(p, q\right)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/MarkedBinaryFlows/Elimination.weighted_marked_elimination` (`✓ std3`). ∎
 
@@ -40,7 +40,7 @@ $$\begin{aligned}&\forall V,M\quad \text{finite vector spaces over }\mathbb{F}_{
 
 *Commentary.*
 
-Summing by labels eliminates the background coordinates. The remaining sum ranges over ordered pairs of surviving labels. In a cycle space this applies to the polynomial obtained by retaining a separate variable on each marked edge.
+The integer signs and the background scalar are central in every unital ring, so matrix-valued weights are allowed. Summing by labels eliminates the background coordinates. The remaining sum ranges over ordered pairs of surviving labels. In a cycle space this applies to the polynomial obtained by retaining a separate variable on each marked edge.
 
 ## References
 

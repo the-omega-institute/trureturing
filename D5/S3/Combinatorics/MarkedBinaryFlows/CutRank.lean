@@ -14,6 +14,14 @@ public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Projection
 public import Mathlib.Tactic
+import Mathlib.Algebra.Group.AddChar
+
+/-!
+# Signed cut rank
+
+The raw four-state matrix has zero entries where a decoder fails. Its side
+signs multiply a character table whose blocks match the quotient labels.
+-/
 
 public section
 
@@ -27,7 +35,6 @@ abbrev F₂ := ZMod 2
 /-- The rational sign of a binary exponent. -/
 @[expose] def sign (a : F₂) : ℚ := if a = 0 then 1 else -1
 
-@[simp] lemma sign_zero : sign 0 = 1 := rfl
 @[simp] lemma sign_one : sign 1 = -1 := by decide
 
 private lemma bit_cases (a : F₂) : a = 0 ∨ a = 1 := by
@@ -37,27 +44,34 @@ private lemma bit_cases (a : F₂) : a = 0 ∨ a = 1 := by
 
 lemma sign_add (a b : F₂) : sign (a + b) = sign a * sign b := by
   rcases bit_cases a with rfl | rfl <;> rcases bit_cases b with rfl | rfl
-  · simp
-  · simp
-  · simp
+  · simp [sign]
+  · simp [sign]
+  · simp [sign]
   · rw [show (1 : F₂) + 1 = 0 by decide]
-    norm_num
+    norm_num [sign]
 
 @[simp] lemma sign_mul_self (a : F₂) : sign a * sign a = 1 := by
-  rcases bit_cases a with rfl | rfl <;> norm_num
+  rcases bit_cases a with rfl | rfl <;> norm_num [sign]
 
 private lemma sum_sign {V : Type*} [AddCommGroup V] [Module F₂ V] [Fintype V]
     (f : V →ₗ[F₂] F₂) (hf : f ≠ 0) : ∑ v, sign (f v) = 0 := by
-  classical
-  obtain ⟨a, ha⟩ : ∃ a, f a = 1 := by
-    by_contra! h
-    apply hf
-    ext x
-    exact (bit_cases (f x)).resolve_right (h x)
-  have htranslate : ∑ v, sign (f (v + a)) = ∑ v, sign (f v) :=
-    Fintype.sum_equiv (Equiv.addRight a) _ _ (fun _ => rfl)
-  simp only [map_add, ha, sign_add, sign_one, mul_neg_one, Finset.sum_neg_distrib] at htranslate
-  linarith
+  let ψ : AddChar V ℚ :=
+    { toFun := fun v => sign (f v)
+      map_zero_eq_one' := by rw [map_zero]; rfl
+      map_add_eq_mul' := fun a b => by rw [map_add, sign_add] }
+  apply (AddChar.sum_eq_zero_iff_ne_zero (ψ := ψ)).mpr
+  intro hψ
+  apply hf
+  apply LinearMap.ext
+  intro v
+  change f v = 0
+  rcases bit_cases (f v) with h₀ | h₁
+  · exact h₀
+  · have hv : sign (f v) = 1 := by
+      change ψ v = 1
+      rw [hψ, AddChar.zero_apply]
+    rw [h₁, sign_one] at hv
+    norm_num at hv
 
 /-- Entries pulled back along partial maps, with zero padding and arbitrary side signs. -/
 @[expose] noncomputable def padded {I J M N : Type*} (A : Matrix I J ℚ)
@@ -69,12 +83,13 @@ private lemma sum_sign {V : Type*} [AddCommGroup V] [Module F₂ V] [Fintype V]
 
 /-- Adding proportional copies and zero rows or columns preserves rank, provided every
 row and column of the original matrix occurs. -/
-private theorem rank_padded {I J M N : Type*} [Fintype I] [Fintype J] [Fintype M] [Fintype N]
+private theorem rank_padded {I J M N : Type*} [Finite I] [Fintype J] [Fintype N]
     (A : Matrix I J ℚ) (row : M → Option I) (col : N → Option J) (s : M → F₂) (t : N → F₂)
     (r : I → M) (c : J → N) (hr : ∀ i, row (r i) = some i)
     (hc : ∀ j, col (c j) = some j) :
     (padded A row col s t).rank = A.rank := by
   classical
+  let : Fintype I := Fintype.ofFinite I
   let P : Matrix M I ℚ := fun i a => if row i = some a then sign (s i) else 0
   let Q : Matrix J N ℚ := fun b j => if col j = some b then sign (t j) else 0
   have hfactor : padded A row col s t = P * A * Q := by
@@ -216,37 +231,9 @@ private lemma card_square {V : Type*} [AddCommGroup V] [Module F₂ V] [Fintype 
     ← mul_pow]
   rfl
 
-/-- The rank formula for all bilinear character blocks, including degenerate pairings. -/
-private theorem rank_replicaBlocks {D U V : Type*} [AddCommGroup D] [Module F₂ D] [Fintype D]
-    [AddCommGroup U] [AddCommGroup V] [Module F₂ U] [Module F₂ V] [Fintype U] [Fintype V]
-    (B : U →ₗ[F₂] V →ₗ[F₂] F₂) :
-    (replicaBlocks (D := D) B).rank =
-      4 ^ (Module.finrank F₂ D + Module.finrank F₂ (LinearMap.range B)) := by
-  classical
-  let f := replicaPairing B
-  let _ : Fintype (LinearMap.range f) := Fintype.ofFinite _
-  let _ : Fintype (LinearMap.range B) := Fintype.ofFinite _
-  let row := fun (i : (D × D) × (U × U)) => some (i.1, f.rangeRestrict i.2)
-  let A := characterBlocks (D := D × D) (LinearMap.range f)
-  obtain ⟨r, hr⟩ := (LinearMap.surjective_rangeRestrict f).hasRightInverse
-  have h : replicaBlocks (D := D) B = padded A row some (fun _ => 0) (fun _ => 0) := by
-    ext i j
-    simp [replicaBlocks, padded, A, characterBlocks, row, f]
-  rw [h, rank_padded A row some _ _ (fun i => (i.1, r i.2)) id
-    (fun i => congrArg (fun v => some (i.1, v)) (hr i.2)) (fun _ => rfl),
-    rank_characterBlocks, Fintype.card_congr (replicaRangeEquiv B), card_square, card_square,
-    pow_add]
-
-/-!
-The following definition is the raw four-state matrix form.  A row or column
-that does not decode to a valid normal-form state is represented by `none` and
-therefore contributes a zero entry.  The maps `s` and `t` retain the pure
-left- and right-side signs, while `replicaBlocks` retains the cross-replica
-character table.
--/
+/-- The raw matrix of decoded states, side signs, and zero padding. -/
 @[expose] noncomputable def rawFourState {D U V M N : Type*}
-    [AddCommGroup D] [Module F₂ D] [AddCommGroup U] [AddCommGroup V]
-    [Module F₂ U] [Module F₂ V]
+    [AddCommGroup U] [AddCommGroup V] [Module F₂ U] [Module F₂ V]
     (B : U →ₗ[F₂] V →ₗ[F₂] F₂)
     (row : M → Option ((D × D) × (U × U)))
     (col : N → Option ((D × D) × (V × V)))
@@ -254,9 +241,9 @@ character table.
   padded (replicaBlocks (D := D) B) row col s t
 
 theorem rank_rawFourState {D U V M N : Type*}
-    [AddCommGroup D] [Module F₂ D] [Fintype D]
+    [AddCommGroup D] [Module F₂ D]
     [AddCommGroup U] [AddCommGroup V] [Module F₂ U] [Module F₂ V]
-    [Fintype U] [Fintype V] [Fintype M] [Fintype N]
+    [Fintype N]
     (B : U →ₗ[F₂] V →ₗ[F₂] F₂)
     (row : M → Option ((D × D) × (U × U)))
     (col : N → Option ((D × D) × (V × V)))
@@ -267,8 +254,36 @@ theorem rank_rawFourState {D U V M N : Type*}
     (hc : ∀ j, col (c j) = some j) :
     (rawFourState B row col s t).rank =
       4 ^ (Module.finrank F₂ D + Module.finrank F₂ (LinearMap.range B)) := by
-  change (padded (replicaBlocks (D := D) B) row col s t).rank = _
-  rw [rank_padded (replicaBlocks (D := D) B) row col s t r c hr hc]
-  exact rank_replicaBlocks B
+  classical
+  have hc_inj : Function.Injective c := by
+    intro i j h
+    apply Option.some.inj
+    rw [← hc i, ← hc j, h]
+  let : Finite D := Finite.of_injective (fun d => c ((d, 0), (0, 0))) fun _ _ h =>
+    congrArg (fun j => j.1.1) (hc_inj h)
+  let : Finite V := Finite.of_injective (fun v => c ((0, 0), (v, 0))) fun _ _ h =>
+    congrArg (fun j => j.2.1) (hc_inj h)
+  let : Fintype D := Fintype.ofFinite _
+  let : Fintype V := Fintype.ofFinite _
+  let f := replicaPairing B
+  let : Finite (V →ₗ[F₂] F₂) :=
+    Finite.of_injective (fun g => (g : V → F₂)) DFunLike.coe_injective
+  let : Finite ((V × V) →ₗ[F₂] F₂) :=
+    Finite.of_injective (fun g => (g : V × V → F₂)) DFunLike.coe_injective
+  let : Fintype (LinearMap.range f) := Fintype.ofFinite _
+  let : Fintype (LinearMap.range B) := Fintype.ofFinite _
+  let A := characterBlocks (D := D × D) (LinearMap.range f)
+  let compress := fun (i : (D × D) × (U × U)) => (i.1, f.rangeRestrict i.2)
+  let row' := fun m => (row m).map compress
+  obtain ⟨liftRow, hliftRow⟩ := (LinearMap.surjective_rangeRestrict f).hasRightInverse
+  have hrow' (i : (D × D) × LinearMap.range f) :
+      row' (r (i.1, liftRow i.2)) = some i := by
+    simp [row', hr, compress, hliftRow i.2]
+  have h : rawFourState B row col s t = padded A row' col s t := by
+    ext m n
+    cases hm : row m <;> cases hn : col n <;>
+      simp [rawFourState, padded, replicaBlocks, A, characterBlocks, row', hm, hn, compress, f]
+  rw [h, rank_padded A row' col s t _ c hrow' hc, rank_characterBlocks,
+    Fintype.card_congr (replicaRangeEquiv B), card_square, card_square, pow_add]
 
 end D5.Combinatorics.SignedCutRank

@@ -18,7 +18,10 @@ internal sealed class EliminationDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Character orthogonality gives the absolute value. Rotation "
                     + "of a pair to (y,x+y) partitions the negative terms into triples and "
-                    + "determines the sign modulo three."))), DescribeRole.Theorem),
+                    + "determines the sign modulo three. Symmetry is essential here. On two binary coordinates, "
+                    + "multiply the first coordinate of the left input by the second coordinate of the right input. "
+                    + "This pairing has a one-dimensional left kernel and background sum four. "
+                    + "The symmetric formula would give minus eight."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("marked-coset-coefficient"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/MarkedBinaryFlows/Elimination.marked_fiber_eq"),
                 H("Coefficient of a pair of cosets"), StatementSource.FromAuthor(FiberStatement()),
@@ -31,7 +34,8 @@ internal sealed class EliminationDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Combinatorics/MarkedBinaryFlows/Elimination.weighted_marked_elimination"),
                 H("Elimination for arbitrary weights"), StatementSource.FromAuthor(WeightedStatement()),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Summing by labels eliminates the background coordinates. "
+                Blocks(Paragraph(Text("The integer signs and the background scalar are central in every unital ring, "
+                    + "so matrix-valued weights are allowed. Summing by labels eliminates the background coordinates. "
                     + "The remaining sum ranges over ordered pairs of surviving labels. In a "
                     + "cycle space this applies to the polynomial obtained by retaining a "
                     + "separate variable on each marked edge."))), DescribeRole.Theorem))));
@@ -130,7 +134,7 @@ internal sealed class EliminationDocument : IScribeDocumentDefinition
             Bilinear(pairing, vSpace),
             Symmetry(pairing, vSpace),
             Seq(Forall, Sp, Pi, Colon, vSpace, To, Sp, labels, Quad, Sp, Say("linear"), Comma, Quad, Sp,
-                Forall, Sp, ring, Quad, Sp, Say("commutative ring"), Comma),
+                Forall, Sp, ring, Quad, Sp, Say("unital ring"), Comma),
             Seq(Forall, Sp, weight, Colon, labels, Times, Sp, labels, To, Sp, ring, Comma, Quad, Sp,
                 cast, Colon, Integers, To, Sp, ring, Quad, Sp, Say("the canonical integer cast"), Comma),
             Seq(kSpace, Colon, Eq, Ker, Sp, Pi, Comma, Quad, Sp, RadicalDefinition(pairing, kSpace)),
