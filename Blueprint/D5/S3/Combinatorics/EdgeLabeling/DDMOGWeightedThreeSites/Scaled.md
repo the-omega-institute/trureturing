@@ -30,7 +30,46 @@ The choice n = 3B recovers the witness for k ≥ 13B. The choice n = 4A - 1 meet
 
 The r = 0 clause is the edgeless boundary case of Lean's WeightedSum.UnshiftedAttachment relation, outside Question 1.11, which requires positive site count and ornament order. Consecutively label the edgeless base and ornament at any orders n and k. All internal weights vanish, so there are no occupied sites, cross arcs, or internal arcs.
 
+**Definition 1.2 (Labels of the nine active vertices).**
+
+$$\forall x \in \operatorname{Fin}\left(9\right),\; \operatorname{coreLabel}\left(x\right) = [4, 5, 7, 8, 15, 9, 13, 11, 16]\left(x\right)$$
+
+*Formalization.* `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Scaled.coreLabel` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+In cycle order, each active offset is labeled by CoreData.label for base order three.
+
+**Definition 1.3 (Successor permutation on active vertices).**
+
+$$\forall x \in \operatorname{Fin}\left(9\right),\; \operatorname{coreNext}\left(x\right) = [1, 2, 0, 4, 5, 6, 7, 8, 3]\left(x\right)$$
+
+*Formalization.* `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Scaled.coreNext` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The permutation follows the directed triangle and hexagon in the active index order. Its inverse follows the same cycles in reverse.
+
+**Theorem 1.4 (Bounds on active labels).**
+
+$$\forall x \in \operatorname{Fin}\left(9\right),\; 4 \le \operatorname{coreLabel}\left(x\right) \land \operatorname{coreLabel}\left(x\right) \le 16$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Scaled.coreLabel_bounds` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Each active label lies in the inclusive integer interval from four to sixteen.
+
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Scaled.coreLabel`
+- Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Scaled.coreLabel_bounds`
+- Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Scaled.coreNext`
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Scaled.scaled_site_counts`
 - Dependency: [D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold](Threshold.md)
