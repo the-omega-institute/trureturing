@@ -28,7 +28,7 @@ def compose (left right : DiagonalRotation) : DiagonalRotation :=
   right.map fun index => left.getD index.val 0
 
 def inverse (g : DiagonalRotation) : DiagonalRotation :=
-  compose g (compose g g)
+  identity.map fun label => Fin.ofNat 4 (g.idxOf label)
 
 inductive RotationClass
   | id | axialHalf | diagonalHalf | third | quarter
@@ -202,6 +202,8 @@ set_option maxRecDepth 40000 in
 theorem physical_class_readout :
     properActions.length = 24 ∧
     (properActions.map induced).eraseDups.length = 24 ∧
+    (rotations.all fun g => compose g (inverse g) == identity &&
+      compose (inverse g) g == identity) = true ∧
     (properActions.all fun a => rotations.contains (induced a)) = true ∧
     (properActions.all fun a => trace (rotationClass (induced a)) == axisTrace a) = true ∧
     (properActions.all fun a => properActions.all fun b =>
