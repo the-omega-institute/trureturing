@@ -1,0 +1,84 @@
+name: Scoped SDK admission FILEMAP reader replay
+on:
+  push:
+    branches: [feature/verify-filemap-sdk-bindings-cf58e030c]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  filemap-readers:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      ADMISSION_READER_REFS: '{"profile":"Meta/current-admission/mise.toml","readers":{"yaml":{"key":"filemap_yaml_subset_parser_sha256","path":"tools/Trureturing.Truth/YamlSubsetParser.cs","member":"sources/tools/Trureturing.Truth/YamlSubsetParser.cs","digest":"cd2dd2b4890fd59115ffae5d6d3fe26f4f29033138f084b8ed7997798b6f9b39"},"materials":{"key":"filemap_registered_check_materials_sha256","path":"tools/StrataLint.Engine/RepositoryIo/RegisteredCheckMaterials.cs","member":"sources/tools/StrataLint.Engine/RepositoryIo/RegisteredCheckMaterials.cs","digest":"6e08ae68e37ebbadc518dc68f0f4b243e8b99094a2d5cfcd4e9dd741b93f8241"}},"version":"0.1.0-alpha.24.pr.144","base":"e159cb1ed620ac5b4352b9f4371a7c6aa36078e7","head":"cf58e030c5e8673a60abfe5a6db8c825b36b5fb0","prior":"768b075f3fdc3b4941bfe7b528b4706312494435"}'
+      TEST_HOST_CANDIDATE: cf58e030c5e8673a60abfe5a6db8c825b36b5fb0
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/filemap-admission-readers-dev
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/filemap-admission-readers-dev/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: 'cf58e030c5e8673a60abfe5a6db8c825b36b5fb0'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch each full and aggregate-free host
+        run: git fetch --depth=1 --no-tags origin 768b075f3fdc3b4941bfe7b528b4706312494435
+      - name: Check the runner and fixed host revision
+        run: |
+          case "${RUNNER_OS}:$(uname -sm)" in 'Linux:Linux aarch64'|'macOS:Darwin arm64') ;; *) exit 1 ;; esac
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - name: Install the timer used by Chrono CI
+        if: runner.os == 'macOS'
+        run: command -v gtimeout || brew install coreutils
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          working_directory: Meta/local-gate
+          install_args: http:trureturing-scribe-lean-inputs
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Compare the installed admission readers and each rollback
+        run: |
+          mkdir -p "$RUNNER_TEMP/test-scope-replay"
+          uname -sm > "$RUNNER_TEMP/test-scope-replay/platform"
+          python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: filemap-admission-readers-dev-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
