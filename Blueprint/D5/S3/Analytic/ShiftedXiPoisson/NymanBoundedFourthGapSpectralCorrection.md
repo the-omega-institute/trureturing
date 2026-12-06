@@ -2,7 +2,7 @@
 
 ## Abstract
 
-At bounded fourth-gap scale the first spectral correction is determined by the deleted-rate face.
+At bounded fourth-gap scale the spectral contribution combines the removed exponential rate and the surviving face.
 
 **Theorem 1.1 (The bounded-scale spectral coefficient).**
 
