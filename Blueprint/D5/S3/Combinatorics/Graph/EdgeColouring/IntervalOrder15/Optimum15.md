@@ -1,28 +1,14 @@
-# The maximum span at order fifteen
+# The maximum interval edge-coloring span at order 15
 
 ## Abstract
 
-The attainable spans of interval edge colorings on 15 vertices have greatest element 23.
+The greatest attainable span among all simple graphs of order 15 is 23.
 
-**Definition 1.1 (An attaining coloring).**
+**Theorem 1.1 (The span-24 obstruction).**
 
-$$\mathrm{Coloring}\left(23\right)$$
+$$\mathrm{IsEmpty}\left(\mathrm{Coloring}\left(15, 24\right)\right)$$
 
-*Formalization.* `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Optimum15.witness23` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Yu-Chia Lin (2026). *The Takagi Function and the Maximum Span of Interval Edge-Colorings*. DOI: [10.48550/arXiv.2612.05310](https://doi.org/10.48550/arXiv.2612.05310). URL: <https://arxiv.org/abs/2612.05310v1>.
-
-*Commentary.*
-
-The checker’s endpoint bounds identify every original endpoint with its representative in Fin 15. The pair map preserves all edges and colors, and transports the proven interval spectra to Coloring 23.
-
-**Theorem 1.2 (The attaining graph has 92 edges).**
-
-$$\mathrm{card}\left(\mathrm{edges}\left(witness23\right)\right) = 92$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Optimum15.witness23_edge_count` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Optimum15.noColoring24` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -30,11 +16,25 @@ $$\mathrm{card}\left(\mathrm{edges}\left(witness23\right)\right) = 92$$
 
 *Commentary.*
 
-Distinct endpoint pairs map injectively to the finite typed edge set. Taking the finite set of the mapped list therefore preserves the count of 92.
+A coloring at span 24 would give a cut profile. The comparison table gives an endpoint sum of 62. The cut-potential theorem would bound this sum by 60, a contradiction.
+
+**Theorem 1.2 (The bound at every natural span).**
+
+$$\forall s \in Nat,\; \forall G \in \mathrm{Coloring}\left(15, s\right),\; s \le 23$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Optimum15.span_le23` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Yu-Chia Lin (2026). *The Takagi Function and the Maximum Span of Interval Edge-Colorings*. DOI: [10.48550/arXiv.2612.05310](https://doi.org/10.48550/arXiv.2612.05310). URL: <https://arxiv.org/abs/2612.05310v1>.
+
+*Commentary.*
+
+A larger span could be truncated to the first 24 colors on the same vertex set, contradicting the obstruction.
 
 **Theorem 1.3 (The exact order-15 optimum).**
 
-$$\mathrm{IsGreatest}\left(\{s : \mathrm{Nat} \mid \mathrm{Nonempty}\left(\mathrm{Coloring}\left(s\right)\right)\}, 23\right)$$
+$$\mathrm{IsGreatest}\left(\{s : Nat \mid \mathrm{Nonempty}\left(\mathrm{Coloring}\left(15, s\right)\right)\}, 23\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Optimum15.exactOptimum15` (`✓ std3`). ∎
 
@@ -44,12 +44,13 @@ $$\mathrm{IsGreatest}\left(\{s : \mathrm{Nat} \mid \mathrm{Nonempty}\left(\mathr
 
 *Commentary.*
 
-Lin’s §11, printed page 31, states: “Characterizing which odd orders satisfy M(n) = W*(n) (beginning at n = 15), and determining the remaining non-divisible cases of Mᵣ(n), are natural directions for further work.” The result settles the indicated case n = 15. Every finite simple graph of order 15 can be labeled by Fin 15; sorting each edge’s endpoints gives the formal representation and preserves its color. The witness attains 23 and the checked upper bound applies to every natural span. The classification over odd orders remains open.
+The checked 92-edge coloring attains 23, and every attainable natural span is at most 23. Labeling any simple graph of order 15 by Fin 15 and sorting the endpoints of each edge preserves the coloring conditions. The resulting maximum equals Lin’s W*(n) at n = 15 and settles this order in the odd-order equality question of §11.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Optimum15.exactOptimum15`
-- Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Optimum15.witness23`
-- Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Optimum15.witness23_edge_count`
-- Dependency: [D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Events15](Events15.md)
+- Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Optimum15.noColoring24`
+- Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Optimum15.span_le23`
+- Dependency: [D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts](../IntervalColoring/EventCuts.md)
+- Dependency: [D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Potential15](Potential15.md)
 - Dependency: [D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Witness15](Witness15.md)

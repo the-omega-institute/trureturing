@@ -5,21 +5,26 @@ year: 2026
 title: The Takagi Function and the Maximum Span of Interval Edge-Colorings
 doi: 10.48550/arXiv.2612.05310
 url: https://arxiv.org/abs/2612.05310v1
-claim: "Section 11 explicitly names order 15 as the first order in the remaining odd-order equality question. Theorem 1.1 and Lemma 3.6 give the upper bound of 23 at that order."
+claim: "Theorems 1.1 and 1.2 and Lemma 3.6 give the upper bounds of 23 and 31 at orders 15 and 19. Section 11 asks which odd orders attain these bounds."
 strata_touched:
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Potential
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Coloring
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/WitnessCertificate
   - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Potential15
-  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Coloring15
-  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Events15
   - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Witness15
   - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Optimum15
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder19/Potential19
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder19/Witness19
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder19/Optimum19
 license: citation-only
 triage: anchor
 ---
 
-# Maximum span of interval edge-colorings at order 15
+# Maximum spans of interval edge colorings at orders 15 and 19
 
 Section 1 considers finite simple graphs with at least one edge. An interval
-edge coloring uses every color from 1 to its span, assigns distinct colors to
+edge coloring uses every color from 1 to its span, gives distinct colors to
 edges sharing an endpoint, and has consecutive incident colors at each
 nonisolated vertex. The definition includes disconnected graphs and isolates.
 
@@ -29,25 +34,36 @@ Section 11, printed page 31, states:
 > and determining the remaining non-divisible cases of Mᵣ(n), are natural
 > directions for further work.
 
-Theorems 1.1 and 1.2 and Lemma 3.6 give the two possible values 22 and 23 at
-order 15. In the paper's notation the upper bound is
-W*(15) = 2·15 − 2 − ⌈15 T(1/15)⌉ = 23. Indeed the distances in the Takagi
-series repeat after four doublings, giving 15 T(1/15) = 62/15.
+In the paper's notation, W*(n) = 2n − 2 − ⌈nT(1/n)⌉. Lemma 3.6 gives
+15T(1/15) = 62/15 and 19T(1/19) = 2334/511. These produce the respective
+upper bounds 23 and 31. Theorems 1.1 and 1.2 place the maxima in {22, 23}
+and {30, 31}.
 
-The formal upper bound uses the order-15 comparison in Lemmas 2.1–2.2,
-Theorem 3.4 and Lemma 3.6. It constructs the events, derives the triangular
-inequalities from the matching capacity of the actual edge set, and checks
-the finite comparison inequalities. The 92-edge attaining coloring settles
-the indicated case n = 15. The classification of other odd orders and the
-clique-restricted question are separate. The formal proof uses Mathlib and
-Lean's kernel to establish the bound.
+The formal proof adapts the analytic argument of Lemmas 2.1–2.2 and 3.3 and
+Theorem 3.4. Entry and exit cuts of a coloring give triangular inequalities
+from the capacity of the underlying simple graph. A discrete minimum
+principle and the two finite integer comparisons rule out spans 24 and 32.
+Initial palette truncation extends both bounds to every larger span. The
+92-edge and 152-edge colorings attain the bounds at the two orders, settling
+these cases of the odd-order equality question. The coloring carrier admits
+span zero for the empty graph. Every positive span requires an edge, so the
+maxima agree with the paper's convention.
+
+The paper is cited for the mathematical source. The Lean proof and edge
+lists are repository-derived under the repository's Apache-2.0 license.
+Yu-Chia Lin's companion verifier was used as an external check. Its source
+is pinned at commit 7ac6a3908fae8d382faab959af3b61a68897b3da and carries the MIT
+license, Copyright (c) 2026 YU-CHIA LIN.
 
 - [Pinned paper, §§1–3 and §11](https://arxiv.org/pdf/2612.05310v1)
-- [Order-15 preregistration and witness digest](https://github.com/the-omega-institute/trureturing/issues/40692)
+- [Order-15 edge data](https://github.com/the-omega-institute/trureturing/issues/40692)
+- [Order-19 edge data](https://github.com/the-omega-institute/trureturing/issues/40703)
+- [Companion verifier](https://github.com/dreamjade/Interval_Coloring/blob/7ac6a3908fae8d382faab959af3b61a68897b3da/verify.py)
+- [Companion MIT license](https://github.com/dreamjade/Interval_Coloring/blob/7ac6a3908fae8d382faab959af3b61a68897b3da/LICENSE)
 
 ## Verified locator
 
 - DOI: https://doi.org/10.48550/arXiv.2612.05310
 - URL: https://arxiv.org/abs/2612.05310v1
 - PDF: https://arxiv.org/pdf/2612.05310v1
-- Scope: Definition in §1, Theorems 1.1–1.2, Lemmas 2.1–2.2, Theorem 3.4, Lemma 3.6, and the concluding question in §11 on printed page 31.
+- Scope: §1, Theorems 1.1–1.2, Lemmas 2.1–2.2 and 3.3, Theorem 3.4, Lemma 3.6 and the concluding question in §11 on printed page 31.

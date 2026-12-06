@@ -1,55 +1,58 @@
-/- GID: D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Coloring15
+/- GID: D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Coloring
    generality: I
-   mirror-B: D5/B/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Coloring15
+   mirror-B: D5/B/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Coloring
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: [mathlib/module/Mathlib.Algebra.Order.BigOperators.Group.Finset]
    utility: none
-   digest: Color matchings give a triangular lower bound on internal edges. -/
+   digest: A color matching gives a lower bound on the number of edges internal to a cut. -/
 
 /-
 admission_basis: escape-witness
 Direct frozen dependencies: none.
 proof_shape and live content
-Coloring.mem_active: bind-only, consumed by Events15.atCut_beforeColor.
-Coloring.active_card: content, by disjoint endpoint counting.
-Coloring.weight_le_internal: content, by the injection into outside active vertices.
-Coloring.sum_weight_le_cap: content, by disjoint color fibers and simple-pair capacity.
+Coloring.mem_active is a definition bridge consumed by the event proof.
+Coloring.active_card counts disjoint endpoint sets.
+Coloring.weight_le_internal injects non-internal edges into outside active vertices.
+Coloring.sum_weight_le_cap sums the disjoint color classes and counts simple pairs.
+The mathematical source is Lin, arXiv:2612.05310v1, §§1–3. The Lean proof is repository-derived.
 -/
 
-import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalOrder15.Potential15
+import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.Potential
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
-/-! Interval edge colorings on fifteen vertices and the internal matching bound. -/
+/-! Interval edge colorings on a fixed finite vertex set and the internal matching bound. -/
 
 set_option autoImplicit false
 
-namespace IntervalOrder15
+namespace IntervalColoring
 open Finset
 open scoped BigOperators
 
-abbrev Vertex := Fin 15
-abbrev Pair := Vertex × Vertex
+abbrev Vertex (n : ℕ) := Fin n
+abbrev Pair (n : ℕ) := Vertex n × Vertex n
+
+variable {n : ℕ}
 
 /-- Each edge is stored once, in increasing endpoint order. -/
-def ends (e : Pair) : Finset Vertex := {e.1, e.2}
+def ends (e : Pair n) : Finset (Vertex n) := {e.1, e.2}
 
-/-- A simple interval edge-coloring on fifteen labeled vertices.
+/-- A simple interval edge-coloring on n labeled vertices.
 The half-open spectrum can be empty, and there is no connectivity requirement. -/
-structure Coloring (span : ℕ) where
-  edges : Finset Pair
-  color : Pair → ℕ
+structure Coloring (n span : ℕ) where
+  edges : Finset (Pair n)
+  color : Pair n → ℕ
   ordered : ∀ e ∈ edges, e.1 < e.2
   palette : ∀ e ∈ edges, 1 ≤ color e ∧ color e ≤ span
   proper : ∀ e ∈ edges, ∀ f ∈ edges, ∀ v ∈ ends e, v ∈ ends f → color e = color f → e = f
   covers : ∀ t : ℕ, 1 ≤ t → t ≤ span → ∃ e ∈ edges, color e = t
-  first : Vertex → ℕ
-  stop : Vertex → ℕ
-  spectrum : ∀ v : Vertex, ∀ t : ℕ,
+  first : Vertex n → ℕ
+  stop : Vertex n → ℕ
+  spectrum : ∀ v : Vertex n, ∀ t : ℕ,
     (∃ e ∈ edges, color e = t ∧ v ∈ ends e) ↔ first v ≤ t ∧ t < stop v
 
-/-- Truncate to an initial color segment, preserving all fifteen vertices. -/
-def Coloring.truncate {span : ℕ} (G : Coloring span) (k : ℕ) (hk : k ≤ span) : Coloring k where
+/-- Truncate to an initial color segment, preserving the entire vertex set. -/
+def Coloring.truncate {span : ℕ} (G : Coloring n span) (k : ℕ) (hk : k ≤ span) : Coloring n k where
   edges := G.edges.filter (fun e => G.color e ≤ k)
   color := G.color
   ordered e he := G.ordered e (mem_filter.mp he).1
@@ -75,18 +78,18 @@ def Coloring.truncate {span : ℕ} (G : Coloring span) (k : ℕ) (hk : k ≤ spa
 variable {span : ℕ}
 
 /-- The matching belonging to a single color. -/
-def Coloring.matching (G : Coloring span) (t : ℕ) : Finset Pair :=
+def Coloring.matching (G : Coloring n span) (t : ℕ) : Finset (Pair n) :=
   G.edges.filter (fun e => G.color e = t)
 
 /-- The vertices incident with the matching of a color. -/
-def Coloring.active (G : Coloring span) (t : ℕ) : Finset Vertex :=
+def Coloring.active (G : Coloring n span) (t : ℕ) : Finset (Vertex n) :=
   (G.matching t).biUnion ends
 
-theorem Coloring.mem_active (G : Coloring span) (v : Vertex) (t : ℕ) :
+theorem Coloring.mem_active (G : Coloring n span) (v : Vertex n) (t : ℕ) :
     v ∈ G.active t ↔ G.first v ≤ t ∧ t < G.stop v := by
   simpa [Coloring.active, Coloring.matching, and_assoc] using G.spectrum v t
 
-theorem Coloring.active_card (G : Coloring span) (t : ℕ) :
+theorem Coloring.active_card (G : Coloring n span) (t : ℕ) :
     (G.active t).card = 2 * (G.matching t).card := by
   unfold Coloring.active
   rw [Finset.card_biUnion]
@@ -103,14 +106,14 @@ theorem Coloring.active_card (G : Coloring span) (t : ℕ) :
     exact hef (G.proper e (mem_filter.mp he).1 f (mem_filter.mp hf).1 v hv hv'
       ((mem_filter.mp he).2.trans (mem_filter.mp hf).2.symm))
 
-def inside (S : Finset Vertex) (E : Finset Pair) : Finset Pair :=
+def inside (S : Finset (Vertex n)) (E : Finset (Pair n)) : Finset (Pair n) :=
   E.filter fun e => e.1 ∈ S ∧ e.2 ∈ S
 
 /-- Every matching edge that is not internal uses a distinct vertex outside S. -/
-private theorem Coloring.bad_edges_card (G : Coloring span) (t : ℕ) (S : Finset Vertex) :
+private theorem Coloring.bad_edges_card (G : Coloring n span) (t : ℕ) (S : Finset (Vertex n)) :
     ((G.matching t) \ inside S (G.matching t)).card ≤ (G.active t \ S).card := by
-  let pick (e : Pair) : Vertex := if e.1 ∈ S then e.2 else e.1
-  have hpick (e : Pair) : pick e ∈ ends e := by
+  let pick (e : Pair n) : Vertex n := if e.1 ∈ S then e.2 else e.1
+  have hpick (e : Pair n) : pick e ∈ ends e := by
     simp only [ends, mem_insert, mem_singleton]
     unfold pick
     split <;> simp
@@ -132,7 +135,7 @@ private theorem Coloring.bad_edges_card (G : Coloring span) (t : ℕ) (S : Finse
       (hm.2.trans hn.2.symm)
 
 /-- Two endpoint counts and the cost of the vertices in their symmetric difference. -/
-theorem Coloring.weight_le_internal (G : Coloring span) (t x y b : ℕ) (S : Finset Vertex)
+theorem Coloring.weight_le_internal (G : Coloring n span) (t x y b : ℕ) (S : Finset (Vertex n))
     (hS : S.card = 2 * b)
     (hd : (S \ G.active t).card + (G.active t \ S).card ≤ 2 * max (x - y) (y - x)) :
     weight x b y ≤ ((inside S (G.matching t)).card : ℤ) := by
@@ -146,7 +149,7 @@ theorem Coloring.weight_le_internal (G : Coloring span) (t x y b : ℕ) (S : Fin
   unfold weight
   omega
 
-private theorem Coloring.internal_cap (G : Coloring span) (S : Finset Vertex) (b : ℕ)
+private theorem Coloring.internal_cap (G : Coloring n span) (S : Finset (Vertex n)) (b : ℕ)
     (hS : S.card = 2 * b) :
     ((inside S G.edges).card : ℤ) ≤ (b : ℤ) * (2 * (b : ℤ) - 1) := by
   have hc : (inside S G.edges).card ≤ (S.card).choose 2 := by
@@ -166,19 +169,21 @@ private theorem Coloring.internal_cap (G : Coloring span) (S : Finset Vertex) (b
     exact hc'
 
 set_option maxHeartbeats 600000 in
--- The fiberwise cardinality calculation elaborates a sum over Fin 24.
-theorem Coloring.sum_weight_le_cap (G : Coloring 24) (coord : Fin 24 → ℕ) (x b : ℕ)
-    (S : Finset Vertex) (hS : S.card = 2 * b)
-    (hd : ∀ t : Fin 24, (S \ G.active (t.val + 1)).card +
+theorem Coloring.sum_weight_le_cap (G : Coloring n span) (coord : Fin span → ℕ) (x b : ℕ)
+    (S : Finset (Vertex n)) (hS : S.card = 2 * b)
+    (hd : ∀ t : Fin span, (S \ G.active (t.val + 1)).card +
       (G.active (t.val + 1) \ S).card ≤ 2 * max (x - coord t) (coord t - x)) :
     (∑ t, weight x b (coord t)) ≤ (b : ℤ) * (2 * (b : ℤ) - 1) := by
-  let idx (e : Pair) : Fin 24 := ⟨(G.color e - 1) % 24, Nat.mod_lt _ (by decide)⟩
-  have hidx (e : Pair) (he : e ∈ G.edges) : (idx e).val + 1 = G.color e := by
+  by_cases hs : span = 0
+  · subst span
+    simpa using (Int.natCast_nonneg (inside S G.edges).card).trans (G.internal_cap S b hS)
+  let idx (e : Pair n) : Fin span := ⟨(G.color e - 1) % span, Nat.mod_lt _ (by omega)⟩
+  have hidx (e : Pair n) (he : e ∈ G.edges) : (idx e).val + 1 = G.color e := by
     have ⟨hl, hr⟩ := G.palette e he
-    change ((G.color e - 1) % 24) + 1 = G.color e
+    change ((G.color e - 1) % span) + 1 = G.color e
     rw [Nat.mod_eq_of_lt (by omega)]
     omega
-  have hfiber (t : Fin 24) :
+  have hfiber (t : Fin span) :
       inside S (G.matching (t.val + 1)) = (inside S G.edges).filter (fun e => idx e = t) := by
     ext e
     simp only [inside, matching, mem_filter, ← Fin.val_inj]
@@ -187,15 +192,15 @@ theorem Coloring.sum_weight_le_cap (G : Coloring 24) (coord : Fin 24 → ℕ) (x
       exact ⟨⟨he, hu, hv⟩, by have := hidx e he; omega⟩
     · rintro ⟨⟨he, hu, hv⟩, hc⟩
       exact ⟨⟨he, by have := hidx e he; omega⟩, hu, hv⟩
-  have hsum : (∑ t : Fin 24, (inside S (G.matching (t.val + 1))).card) =
+  have hsum : (∑ t : Fin span, (inside S (G.matching (t.val + 1))).card) =
       (inside S G.edges).card := by
     simp_rw [hfiber]
     rw [Finset.sum_card_fiberwise_eq_card_filter]
     simp
   calc
-    _ ≤ ∑ t : Fin 24, ((inside S (G.matching (t.val + 1))).card : ℤ) :=
+    _ ≤ ∑ t : Fin span, ((inside S (G.matching (t.val + 1))).card : ℤ) :=
       Finset.sum_le_sum fun t _ => G.weight_le_internal (t.val + 1) x (coord t) b S hS (hd t)
     _ = ((inside S G.edges).card : ℤ) := by rw [← Nat.cast_sum, hsum]
     _ ≤ _ := G.internal_cap S b hS
 
-end IntervalOrder15
+end IntervalColoring

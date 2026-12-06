@@ -4,31 +4,27 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Optimum15.exactOptimum15; instance=D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Witness15.certificateAccepted_edges
-   digest: The concrete span-23 edge list has checked bounds and interval spectra. -/
+   digest: A checked 92-edge coloring attains span 23 at order 15. -/
 
 /-
 admission_basis: escape-witness
 Direct frozen dependencies: none.
 proof_shape and live content
-certificate_sound: content, by passing from Boolean range and permutation checks
-to endpoint bounds, palette coverage and full interval spectra for a supplied list.
-certificateAccepted_edges: content, the concrete kernel-checked input used by Optimum15.
+certificateAccepted_edges discharges the checker premise for the attaining list.
+The witness definition applies checker soundness and the typed builder.
+The repository-derived edge data is from issue #40692. The MIT-licensed companion verifier is an external check. See Library/EdgeLabeling/lin2026takagi.md.
 -/
 
-/-! The edge list and soundness proof for the order-15 span-23 witness. -/
+import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.WitnessCertificate
+
+/-! Certificate for an order-15 coloring with span 23. -/
 
 set_option autoImplicit false
-set_option maxRecDepth 8192
-set_option maxHeartbeats 4000000
 
-namespace LinOrder15
+namespace IntervalOrder15
+open IntervalColoring
 
-structure Edge where
-  u : Nat
-  v : Nat
-  color : Nat
-
-def edges : List Edge :=
+def edges : List WitnessEdge :=
   [
     ⟨0, 1, 1⟩, ⟨0, 2, 2⟩, ⟨0, 3, 3⟩, ⟨0, 4, 4⟩,
     ⟨0, 5, 11⟩, ⟨0, 6, 6⟩, ⟨0, 7, 5⟩, ⟨0, 8, 8⟩,
@@ -55,53 +51,19 @@ def edges : List Edge :=
     ⟨11, 13, 21⟩, ⟨11, 14, 22⟩, ⟨12, 13, 20⟩, ⟨13, 14, 23⟩
   ]
 
-def incidentColors (data : List Edge) (v : Nat) : List Nat :=
-  (data.filter fun e => (e.u == v) || (e.v == v)).map Edge.color
-
 def lowerEndpoint : List Nat :=
   [1, 1, 2, 2, 4, 4, 5, 5, 7, 7, 9, 9, 10, 10, 21]
 
-private def interval (data : List Edge) (starts : List Nat) (v : Nat) : List Nat :=
-  List.range' starts[v]! (incidentColors data v).length
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem certificateAccepted_edges :
+    certificateAccepted 15 23 92 edges lowerEndpoint = true := by decide
 
-/-- The lower-bound certificate checks lists of ordered, colored endpoint pairs. -/
-def certificateAccepted (data : List Edge) (starts : List Nat) : Bool :=
-  data.all (fun e => decide (e.u < e.v ∧ e.v < 15 ∧ 1 ≤ e.color ∧ e.color ≤ 23)) &&
-  decide (data.map fun e => (e.u, e.v)).Nodup &&
-  (List.range' 1 23).all (fun c => decide (c ∈ data.map Edge.color)) &&
-  (List.range 15).all (fun v => decide ((incidentColors data v).Perm (interval data starts v))) &&
-  decide (data.length = 92)
+private def checkedWitness : {G : Coloring 15 23 // G.edges.card = 92} :=
+  (certificate_sound edges lowerEndpoint certificateAccepted_edges).toColoring
 
-structure Certificate (data : List Edge) : Prop where
-  edgeBounds : ∀ e ∈ data, e.u < e.v ∧ e.v < 15 ∧ 1 ≤ e.color ∧ e.color ≤ 23
-  simplePairs : (data.map fun e => (e.u, e.v)).Nodup
-  allColors : ∀ c : Nat, 1 ≤ c → c ≤ 23 → c ∈ data.map Edge.color
-  proper : ∀ v : Nat, v < 15 → (incidentColors data v).Nodup
-  contiguous : ∀ v : Nat, v < 15 → ∃ first length : Nat, ∀ c : Nat,
-    c ∈ incidentColors data v ↔ first ≤ c ∧ c < first + length
-  edgeCount : data.length = 92
+/-- The 92-edge certificate interpreted as a coloring on 15 vertices. -/
+def witness23 : Coloring 15 23 :=
+  checkedWitness.val
 
-theorem certificate_sound (data : List Edge) (starts : List Nat)
-    (accepted : certificateAccepted data starts = true) : Certificate data := by
-  simp only [certificateAccepted, Bool.and_eq_true, decide_eq_true_eq] at accepted
-  rcases accepted with ⟨⟨⟨⟨hBounds, hPairs⟩, hColors⟩, hPerm⟩, hCount⟩
-  have incidentPerm (v : Nat) (hv : v < 15) :
-      (incidentColors data v).Perm (interval data starts v) := by
-    simpa only [decide_eq_true_eq] using
-      (List.all_eq_true.mp hPerm v (List.mem_range.mpr hv))
-  refine ⟨?_, hPairs, ?_, ?_, ?_, hCount⟩
-  · intro e he
-    simpa only [decide_eq_true_eq] using (List.all_eq_true.mp hBounds e he)
-  · intro c hc₁ hc₂
-    have hc : c ∈ List.range' 1 23 :=
-      List.mem_range'_1.mpr ⟨hc₁, Nat.lt_succ_of_le hc₂⟩
-    simpa only [decide_eq_true_eq] using (List.all_eq_true.mp hColors c hc)
-  · intro v hv
-    exact (incidentPerm v hv).nodup_iff.mpr List.nodup_range'
-  · intro v hv
-    refine ⟨starts[v]!, (incidentColors data v).length, fun c => ?_⟩
-    exact (incidentPerm v hv).mem_iff.trans List.mem_range'_1
-
-theorem certificateAccepted_edges : certificateAccepted edges lowerEndpoint = true := by decide
-
-end LinOrder15
+end IntervalOrder15
