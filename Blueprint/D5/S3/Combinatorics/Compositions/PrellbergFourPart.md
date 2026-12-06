@@ -52,7 +52,9 @@ $$(1+q+q^{2}+q^{3})\,(\sum_{p\in P\left(n\right)}q^{s\left(p\right)})=G\left(n-1
 
 *Commentary.*
 
-The identity holds in the integer polynomial ring for every natural n with n≥12 and 4 dividing n. Here G is the Gaussian binomial polynomial. The result covers the stated m=4 subfamily of Thomas Prellberg’s Problem 2 in Section 5 of A positivity conjecture of Prellberg and Stanton, arXiv:2610.26878v1. The total n=8 and the gcd(n,4)=2 case remain open here.
+The identity holds in the integer polynomial ring for every natural n with n≥12 and 4 dividing n. Here G is the Gaussian binomial polynomial. The result covers the stated m=4 subfamily of Thomas Prellberg’s Problem 2 in Section 5 of A positivity conjecture of Prellberg and Stanton, arXiv:2610.26878v1.
+
+A direct strip classifier gives the identity for every even n≥8 in `D5/S3/Combinatorics/Compositions/PrellbergFourPartEven.composition_identity`.
 
 The cut bijection represents all compositions by lattice points. The Gaussian rectangle theorem gauss_rectangle enumerates these points by x+y+z using the decreasing triple (z,y,x). For each correction chain i, at positions 0≤j<C, its points are (j,i,i) when j≤i, (i,i,j) when i<j≤L, and (i,i+j−L,L) when L<j. The rank is 2i+j, and the correction position recovers i and j uniquely. The remaining points are covered by the saturated paths of the residual classifier. Their canonical start and rank offset give a bijection with the product of the set of starts and the four positions.
 
@@ -64,5 +66,6 @@ Write S(r,d) for the sum of q^(jd) over 0≤j<r. For a correction chain, the old
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergFourPart.compositionPolynomial`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergFourPart.composition_identity`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergFourPart.statistic`
+- Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergFourPartEven.composition_identity`
 - Dependency: [D5/S3/Combinatorics/Compositions/PrellbergFourPartClassifier](PrellbergFourPartClassifier.md)
 - Dependency: [D5/S3/Combinatorics/CylindricPartition/LiUncuRectangle](../CylindricPartition/LiUncuRectangle.md)
