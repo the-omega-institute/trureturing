@@ -26,7 +26,9 @@ open NymanSignedCriticalGapMass (gapFraction gapFraction_bounds integrate_signed
   signedCriticalProduct depth_gap_fraction signed_depth_estimate)
 open NymanBoundedFourthGapSpectralCorrection (tetrahedron_integral_caps shifted_face_zero)
 open NymanBoundedFourthGapFixedTailCorrection (fourthGap_bounded_fixed_tail_signed_correction)
+open D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound (simplexCoords)
 open MeasureTheory Set
+open scoped BigOperators
 
 local notation "P" => positiveRemainder
 local notation "R" => reciprocalProduct
@@ -101,7 +103,10 @@ theorem critical_mass_bounded_signed_correction (m N : ℕ) {a b v : ℝ}
   let M := Λ + (|α| + |β| + |γ|)
   have hM : 0 ≤ M := by dsimp [M]; positivity
   have he (i : Fin 3) : |exponents i| ≤ M := by
-    fin_cases i <;> simp [exponents, M] <;> positivity
+    have hα := abs_nonneg α
+    have hβ := abs_nonneg β
+    have hγ := abs_nonneg γ
+    fin_cases i <;> simp [exponents, M] <;> linarith
   have hΛM : Λ ≤ M := le_add_of_nonneg_right (by positivity)
   let Imax := Real.exp M / 6
   let Lmax := Real.exp M * (6 + M ^ 2) / 6
@@ -184,8 +189,9 @@ theorem critical_mass_bounded_signed_correction (m N : ℕ) {a b v : ℝ}
         (pow_le_pow_left₀ hk0.le hkj 2))
     have hgap0 : |gap| ≤ Ug / (k : ℝ) := by
       obtain ⟨hq0, hq1⟩ := gapFraction_bounds hv.le u
+      have hqabs : |qG| ≤ 1 := by simpa only [qG, abs_of_nonneg hq0] using hq1
       have hμ : |μG + qG| ≤ |μG| + 1 :=
-        (abs_add_le ..).trans (add_le_add_left (by rwa [abs_of_nonneg hq0]) _)
+        (abs_add_le ..).trans (add_le_add le_rfl hqabs)
       have hcoef : |L - (μG + qG) * H| ≤ Lmax + (|μG| + 1) * Hmax := by
         refine (abs_sub ..).trans (add_le_add hcaps.2 ?_)
         rw [abs_mul]
@@ -213,7 +219,7 @@ theorem critical_mass_bounded_signed_correction (m N : ℕ) {a b v : ℝ}
       exact mul_le_mul_of_nonneg_left hcaps.1 hMG.le
     have hProd := hProd.trans (div_le_div_of_nonneg_right
       (show MD * Cg + |MG * I| * Cd + Ud * Ug ≤ E from
-        add_le_add (add_le_add_left (mul_le_mul_of_nonneg_right hGI hCd) _) le_rfl)
+        add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_right hGI hCd)) le_rfl)
       (sq_nonneg (k : ℝ)))
     have hscale : F u = c * (xd * yg) := by
       have hrate : b ^ j * v ^ k = b ^ (n + 1) := by
