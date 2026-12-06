@@ -29,7 +29,7 @@ internal sealed class Klein64RationalPureReachabilityDocument : IScribeDocumentD
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Normalize the outer product of a nonzero rational eight-vector by its squared norm. "
-                    + "The partial trace over the four payload coordinates equals the full matrix S(x,z) "
+                    + "For rational x and z, the partial trace over the four payload coordinates equals the full matrix S(x,z) "
                     + "for some such vector exactly when 1 − x² − z² is a sum of three rational squares."))),
                 DescribeRole.Theorem),
             Describe.Lean(
