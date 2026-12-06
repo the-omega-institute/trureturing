@@ -2430,6 +2430,22 @@ configuration is therefore excluded.
 
 [Complete rank-nine two-edge matching exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7456318729)
 
+Two boundary-rank-ten carriers are also excluded in this
+configuration when the carrier faces span the exterior boundary
+space. The singular carrier leaves two bare edges with independent
+transverse periods, so no coherent closed localization uses either.
+For the torus with six spokes at its apex, the three bare edges
+have one transverse relation. The two reverse orders and actual
+switches between the two original triangle links put the remaining
+paths at two distinct levels. Comparing paths on either level
+gives a cycle in the punctured torus. There are two such cycles
+with disjoint supports and independent periods. Their homology
+classes would have nonzero intersection, contradicting disjointness.
+The rank-ten puncture with an additional independent exterior
+triangle boundary remains open in this configuration.
+
+[Rank-ten spanning carrier proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7456726108)
+
 
 ### Higher localization chain ranks with minimal apex supports
 
