@@ -110,4 +110,75 @@ def registration :
   familyRecord := none
   options := #[]
 
+private abbrev scoreSignature : Signature :=
+  Reg.Support.SingleDependentReadout.signature (Σ _ : ℕ, ℕ)
+    (fun _ => ℕ) (fun _ => ℕ)
+
+private def scoreActual : Realization scoreSignature :=
+  realize scoreSignature (fun _ params D => (params.1 ⌈/⌉ D) + (params.2 ⌈/⌉ D))
+    (fun a => nomatch a)
+
+private def scoreRejected : Realization scoreSignature :=
+  realize scoreSignature (fun _ _ _ => 0) (fun a => nomatch a)
+
+private abbrev scoreArena : Arena where
+  signature := scoreSignature
+  Law R := ∀ {x y tail D k : ℕ}, 0 < D → x + y + tail = D * k →
+    (R.readout () ⟨x, y⟩ D ≤ k ↔ ∃ c : ℕ, y ≤ D * c ∧ D * c ≤ y + tail)
+
+private theorem score_rejected_law : ¬ scoreArena.Law scoreRejected := by
+  intro law
+  obtain ⟨c, hlo, hhi⟩ := (@law 1 1 0 2 1 (by decide) (by decide)).mp (by decide)
+  omega
+
+def scoreSourceRegistration : Registration scoreArena (type_of% @two_block_score_iff_interval) where
+  actual := scoreActual
+  bridge := Iff.rfl
+  variation := ⟨@two_block_score_iff_interval, scoreRejected, score_rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity
+    scoreArena.Law scoreActual scoreRejected score_rejected_law
+  dependence := by
+    intro _
+    refine ⟨⟨2, 0⟩, 1, 2, ?_⟩
+    change ((2 : ℕ) ⌈/⌉ 1) + ((0 : ℕ) ⌈/⌉ 1) ≠
+      ((2 : ℕ) ⌈/⌉ 2) + ((0 : ℕ) ⌈/⌉ 2)
+    decide
+
+def scoreRegistration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@two_block_score_iff_interval) (Realization scoreSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Combinatorics.Permutation.IncreasingRoots.PrimePowerPrimeClassification.two_block_score_iff_interval.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Permutation.IncreasingRoots.PrimePowerPrimeClassification.scoreSourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨scoreArena⟩
+  objectArena := .source ⟨scoreArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source scoreArena ⟨scoreSourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize scoreSignature
+    (fun _ params D => (params.1 ⌈/⌉ D) + (params.2 ⌈/⌉ D)) (fun a => nomatch a))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Permutation.IncreasingRoots.PrimePowerPrimeClassification
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "fn", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Combinatorics.Permutation.IncreasingRoots.PrimePowerPrimeClassification

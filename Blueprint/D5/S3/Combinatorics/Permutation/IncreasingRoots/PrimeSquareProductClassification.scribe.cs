@@ -27,7 +27,7 @@ internal sealed class PrimeSquareProductClassificationDocument : IScribeDocument
                     + "complement reverses divisibility and converts a count upset to a size downset. "
                     + "The seven proper sizes are p, p², q, pq, p²q, q² and pq². Their prime exponent "
                     + "pairs identify divisibility with coordinatewise order. There are eighteen "
-                    + "possible maximal antichains: the empty set, seven singletons, nine pairs "
+                    + "antichains of maximal elements of downsets: the empty set, seven singletons, nine pairs "
                     + "and the triple {p², pq, q²}.")),
                 Paragraph(Text("Equal-width skew blocks give the principal size downsets, including "
                     + "the empty profile. The identity permutation gives the full profile, whose "
@@ -35,7 +35,8 @@ internal sealed class PrimeSquareProductClassificationDocument : IScribeDocument
                 Paragraph(Text("For an interval [lo, hi] with 0 < lo ≤ hi < n, take the skew sum of two ascending "
                     + "blocks of widths lo and n−hi, followed by a higher ascending tail of "
                     + "length hi−lo. At count k with d = n/k, the sum of the two ceiling scores "
-                    + "is at most k exactly when a multiple of d lies in the closed interval.")),
+                    + "is at most k exactly when a multiple of d lies in the closed interval, by the "
+                    + "two-block score criterion for x = n−hi, y = lo and tail = hi−lo.")),
                 Paragraph(Text("For the four pairs {p^a, q^b}, with a and b each either one or two, "
                     + "the Chinese remainder theorem gives 0 < B < n with B congruent to p^a modulo "
                     + "p² and to q^b+1 modulo q². The interval [B−1,B] admits precisely the proper "

@@ -7,6 +7,7 @@
    digest: Realizes every proper-divisor upset at a product of two distinct prime squares. -/
 
 import D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
+import D5.S3.Combinatorics.Permutation.IncreasingRoots.PrimePowerPrimeClassification
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Fin.VecNotation
@@ -395,23 +396,16 @@ private def HitsInterval (lo hi d : ℕ) : Prop :=
   ∃ m : ℕ, lo ≤ m ∧ m ≤ hi ∧ d ∣ m
 
 private theorem interval_score {n lo hi d k : ℕ} (hd : 0 < d)
-    (hhi : hi ≤ n) (hnt : d * k = n) :
+    (hlohi : lo ≤ hi) (hhi : hi ≤ n) (hnt : d * k = n) :
     (lo ⌈/⌉ d) + ((n - hi) ⌈/⌉ d) ≤ k ↔ HitsInterval lo hi d := by
+  have hlen : (n - hi) + lo + (hi - lo) = d * k := by omega
+  rw [Nat.add_comm, PrimePowerPrimeClassification.two_block_score_iff_interval hd hlen,
+    Nat.add_sub_of_le hlohi]
   constructor
-  · intro h
-    let c := lo ⌈/⌉ d
-    have hlo : lo ≤ d * c := (ceilDiv_le_iff_le_mul hd).mp le_rfl
-    have hceil : n - hi ≤ d * ((n - hi) ⌈/⌉ d) := (ceilDiv_le_iff_le_mul hd).mp le_rfl
-    have hscaled := Nat.mul_le_mul_left d h
-    rw [Nat.mul_add, hnt] at hscaled
-    exact ⟨d * c, hlo, by dsimp only [c]; omega, dvd_mul_right _ _⟩
+  · rintro ⟨c, hlo, hchi⟩
+    exact ⟨d * c, hlo, hchi, dvd_mul_right _ _⟩
   · rintro ⟨m, hlo, hmhi, c, rfl⟩
-    have hck : c ≤ k := Nat.le_of_mul_le_mul_left (by omega) hd
-    have hsplit : d * (k - c) + d * c = n := by
-      rw [← Nat.mul_add, Nat.sub_add_cancel hck, hnt]
-    have h₁ := (ceilDiv_le_iff_le_mul hd).mpr hlo
-    have h₂ : (n - hi) ⌈/⌉ d ≤ k - c := (ceilDiv_le_iff_le_mul hd).mpr (by omega)
-    omega
+    exact ⟨c, hlo, hmhi⟩
 
 private theorem realize_interval {n lo hi : ℕ} (hlo : 0 < lo) (hlohi : lo ≤ hi) (hhi : hi < n) :
     RealizesSizes n (HitsInterval lo hi) := by
@@ -429,7 +423,7 @@ private theorem realize_interval {n lo hi : ℕ} (hlo : 0 < lo) (hlohi : lo ≤ 
   have hprod : (n / k) * k = n := by simpa only [Nat.mul_comm] using Nat.mul_div_cancel' hk.2.2
   simp only [Shape.cutCount, w, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
     Nat.add_zero, ← Nat.ceilDiv_eq_add_pred_div]
-  exact interval_score (quotient_pos hn hk.2.2) hhi.le hprod
+  exact interval_score (quotient_pos hn hk.2.2) hlohi hhi.le hprod
 
 private theorem dvd_of_endpoint {d m n B a : ℕ} (hd : d ∣ m * n)
     (hB : B ≡ a [MOD m]) (hcop : n.Coprime B) (ha : a ∣ m) :

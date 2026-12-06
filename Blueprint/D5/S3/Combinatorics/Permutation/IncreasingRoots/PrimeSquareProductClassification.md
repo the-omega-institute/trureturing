@@ -18,11 +18,11 @@ $$\forall p, q: \mathbb{N}, \operatorname{Prime}\left(p\right) \implies \operato
 
 For distinct primes p and q, every upward-closed set of proper nontrivial divisors of n = p²q² is the exact increasing-root profile of a permutation of length n. This settles the p²q² family within Bouvel, Fertin and Vialette's question in §5.2.
 
-A root count k corresponds to the part size d = n/k. This complement reverses divisibility and converts a count upset to a size downset. The seven proper sizes are p, p², q, pq, p²q, q² and pq². Their prime exponent pairs identify divisibility with coordinatewise order. There are eighteen possible maximal antichains: the empty set, seven singletons, nine pairs and the triple {p², pq, q²}.
+A root count k corresponds to the part size d = n/k. This complement reverses divisibility and converts a count upset to a size downset. The seven proper sizes are p, p², q, pq, p²q, q² and pq². Their prime exponent pairs identify divisibility with coordinatewise order. There are eighteen antichains of maximal elements of downsets: the empty set, seven singletons, nine pairs and the triple {p², pq, q²}.
 
 Equal-width skew blocks give the principal size downsets, including the empty profile. The identity permutation gives the full profile, whose size antichain is {p²q, pq²}.
 
-For an interval [lo, hi] with 0 < lo ≤ hi < n, take the skew sum of two ascending blocks of widths lo and n−hi, followed by a higher ascending tail of length hi−lo. At count k with d = n/k, the sum of the two ceiling scores is at most k exactly when a multiple of d lies in the closed interval.
+For an interval [lo, hi] with 0 < lo ≤ hi < n, take the skew sum of two ascending blocks of widths lo and n−hi, followed by a higher ascending tail of length hi−lo. At count k with d = n/k, the sum of the two ceiling scores is at most k exactly when a multiple of d lies in the closed interval, by the two-block score criterion for x = n−hi, y = lo and tail = hi−lo.
 
 For the four pairs {p^a, q^b}, with a and b each either one or two, the Chinese remainder theorem gives 0 < B < n with B congruent to p^a modulo p² and to q^b+1 modulo q². The interval [B−1,B] admits precisely the proper sizes dividing p^a or q^b. For the pair {p²q,q²}, choose 0 < B < p²q with B congruent to zero modulo p² and to one modulo q. In [q(B−1),qB], a size divisible by q can hit only the endpoints, and any proper size coprime to q divides p². Thus this interval admits exactly the required downset. Interchanging the two primes gives {p²,pq²}.
 
@@ -36,3 +36,4 @@ These constructions realize every generator pattern. Reversing the divisibility 
 
 - Truth anchor: `D5/S3/Combinatorics/Permutation/IncreasingRoots/PrimeSquareProductClassification.all_upsets_prime_square_mul_prime_square`
 - Dependency: [D5/S3/Combinatorics/Permutation/IncreasingRoots/ExactClassification](ExactClassification.md)
+- Dependency: [D5/S3/Combinatorics/Permutation/IncreasingRoots/PrimePowerPrimeClassification](PrimePowerPrimeClassification.md)
