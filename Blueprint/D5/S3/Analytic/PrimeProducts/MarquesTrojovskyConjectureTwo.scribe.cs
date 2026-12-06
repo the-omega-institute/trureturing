@@ -8,7 +8,7 @@ internal sealed class MarquesTrojovskyConjectureTwoDocument : IScribeDocumentDef
 {
     private const string Module = "D5/S3/Analytic/PrimeProducts/MarquesTrojovskyConjectureTwo";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Asymptotics/marquestrojovsky2025bonse");
+        LibraryNoteRef.Create("D5/L/Weil/marquestrojovsky2025bonse");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The tail thresholds in Marques–Trojovský Conjecture 2 tend to minus one.",
