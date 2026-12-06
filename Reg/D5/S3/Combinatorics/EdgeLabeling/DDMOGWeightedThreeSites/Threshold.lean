@@ -31,6 +31,10 @@ private abbrev arena : Arena where
       (H : Digraph W) (h : W → ℤ), IsDDMLabeling G g →
       UnshiftedAttachment 3 G g H h →
       9 ≤ edgeCount H ∧ (Fintype.card W = 12 → 10 ≤ edgeCount H)) ∧
+    (∃ H : Digraph (Fin 12),
+      IsDDMLabeling (⊥ : Digraph (Fin 3)) (fun i => (i.val : ℤ) + 1) ∧
+      UnshiftedAttachment 3 (⊥ : Digraph (Fin 3)) (fun i => (i.val : ℤ) + 1)
+        H (fun i => (i.val : ℤ) + 4) ∧ edgeCount H = 10) ∧
     (∀ k : ℕ, 13 ≤ R.readout () () k → ∃ H : Digraph (Fin k),
       IsDDMLabeling (⊥ : Digraph (Fin 3)) (fun i => (i.val : ℤ) + 1) ∧
       UnshiftedAttachment 3 (⊥ : Digraph (Fin 3)) (fun i => (i.val : ℤ) + 1)
@@ -38,7 +42,7 @@ private abbrev arena : Arena where
 
 private theorem constant_thirteen_fails : ¬ arena.Law constantThirteen := by
   intro h
-  obtain ⟨H, hg, ha, hcount⟩ := h.2 12 le_rfl
+  obtain ⟨H, hg, ha, hcount⟩ := h.2.2 12 le_rfl
   have hlower := (threeSites_nine_arc_threshold.1 _ _ H _ hg ha).2 (Fintype.card_fin 12)
   omega
 
@@ -82,7 +86,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["arg", "body", "domain", "arg"]
+      path := #["arg", "arg", "body", "domain", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none

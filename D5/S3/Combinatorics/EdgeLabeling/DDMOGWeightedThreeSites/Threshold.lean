@@ -4,7 +4,7 @@
    mirror-E: none(waiver:helper-for-open-problem-resolution)
    anchors: []
    utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.threeSites_nine_arc_threshold; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.check_base_three
-   digest: An unshifted three-site ornament needs at least nine arcs, needs at least ten at order twelve, and attains nine from order thirteen onward. -/
+   digest: An unshifted three-site ornament needs at least nine arcs, attains its minimum of ten at order twelve, and attains its minimum of nine from order thirteen onward. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
 import Mathlib.Data.List.Sublists
@@ -848,6 +848,40 @@ private theorem label_bijOn (k : ℕ) :
     simp only [label]
     omega
 
+/-- The order-eleven ten-arc construction with the additional isolated label 15. -/
+private def twelveArcs : Finset (Fin 12 × Fin 12) :=
+  {(0, 1), (0, 4), (1, 2), (2, 4), (3, 10), (4, 9), (5, 8), (8, 3), (9, 5), (10, 0)}
+private def twelveWitness : Digraph (Fin 12) := ⟨fun v u => (v, u) ∈ twelveArcs⟩
+private def twelveValues : Fin 12 → ℤ := ![1, -2, -3, -2, -3, 1, 0, 0, 2, -1, 3, 0]
+
+private theorem twelve_attaches : UnshiftedAttachment 3 ⊥ baseLabel twelveWitness label := by
+  classical
+  have hbase : IsDDMLabeling (⊥ : Digraph (Fin 3)) baseLabel := edgeless_ddm 3
+  have hweight (v : Fin 12) : weight twelveWitness label v = twelveValues v := by
+    fin_cases v <;> norm_num [weight, twelveWitness, twelveArcs, label, twelveValues, Fin.sum_univ_succ]
+  refine (unshiftedAttachment_iff hbase).mpr
+    ⟨by simpa using label_bijOn 12, asymm_def.mpr (by simp), asymm_def.mpr ?_, ?_, ?_, ?_⟩
+  · change ∀ {u v : Fin 12}, (u, v) ∈ twelveArcs → (v, u) ∈ twelveArcs → False
+    have orient : ∀ u v : Fin 12, (u, v) ∈ twelveArcs → (v, u) ∈ twelveArcs → False := by
+      decide +kernel
+    exact fun {u v} => orient u v
+  · simp only [hweight]
+    decide +kernel
+  · simp only [hweight]
+    decide +kernel
+  · simp only [hweight]
+    decide +kernel
+
+private theorem twelve_count : edgeCount twelveWitness = 10 := by
+  classical
+  unfold edgeCount
+  rw [Fintype.card_subtype]
+  have hf : univ.filter (fun e : Fin 12 × Fin 12 => twelveWitness.Adj e.1 e.2) = twelveArcs := by
+    ext e
+    simp [twelveWitness]
+  rw [hf]
+  decide +kernel
+
 open Classical in
 private theorem extended_attaches (k : ℕ) (hk : 13 ≤ k) :
     UnshiftedAttachment 3 ⊥ baseLabel (extend (Fin.castLEEmb hk)) label := by
@@ -909,19 +943,25 @@ private theorem extended_attaches (k : ℕ) (hk : 13 ≤ k) :
 end Attainment
 
 /-- Over every finite DDM base, an unshifted three-site ornament needs at least
-nine internal arcs, and at order twelve it needs at least ten. The edgeless
-three-vertex base attains nine at every ornament order from thirteen onward. -/
+nine internal arcs. The exact minimum is ten at order twelve and nine at
+every ornament order from thirteen onward, attained over an edgeless
+three-vertex base. -/
 theorem threeSites_nine_arc_threshold :
     (∀ {V W : Type} [Fintype V] [Fintype W] (G : Digraph V) (g : V → ℤ)
       (H : Digraph W) (h : W → ℤ), IsDDMLabeling G g →
       UnshiftedAttachment 3 G g H h →
       9 ≤ edgeCount H ∧ (Fintype.card W = 12 → 10 ≤ edgeCount H)) ∧
+    (∃ H : Digraph (Fin 12),
+      IsDDMLabeling (⊥ : Digraph (Fin 3)) (fun i => (i.val : ℤ) + 1) ∧
+      UnshiftedAttachment 3 (⊥ : Digraph (Fin 3)) (fun i => (i.val : ℤ) + 1)
+        H (fun i => (i.val : ℤ) + 4) ∧ edgeCount H = 10) ∧
     (∀ k : ℕ, 13 ≤ k → ∃ H : Digraph (Fin k),
       IsDDMLabeling (⊥ : Digraph (Fin 3)) (fun i => (i.val : ℤ) + 1) ∧
       UnshiftedAttachment 3 (⊥ : Digraph (Fin 3)) (fun i => (i.val : ℤ) + 1)
         H (fun i => (i.val : ℤ) + 4) ∧ edgeCount H = 9) := by
   refine ⟨fun G g H h hg ha => ⟨nine_le_arcs G g H h hg ha,
-    fun hk => twelve_ge_ten G g H h hg hk ha⟩, fun k hk => ?_⟩
+    fun hk => twelve_ge_ten G g H h hg hk ha⟩,
+    ⟨twelveWitness, edgeless_ddm 3, twelve_attaches, twelve_count⟩, fun k hk => ?_⟩
   exact ⟨extend (Fin.castLEEmb hk), edgeless_ddm 3, extended_attaches k hk, extended_count _⟩
 
 #print axioms threeSites_nine_arc_threshold

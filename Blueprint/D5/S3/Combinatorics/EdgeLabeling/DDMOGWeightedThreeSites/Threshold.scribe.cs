@@ -7,12 +7,12 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.EdgeLabeling.DDMOGWeig
 internal sealed class DDMOGWeightedThreeSitesThresholdDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Nine internal arcs first suffice at order thirteen among unshifted three-site weighted ornaments of order at least twelve.",
+        "The minimum internal arc count of an unshifted three-site weighted ornament is ten at order twelve and nine at every order from thirteen onward.",
         H("Nine-arc threshold for three-site weighted ornaments"),
         Blocks(Describe.Lean(
             DescribeId.Create("ddmog-weighted-three-sites-nine-arc-threshold"),
             DeclarationHandle.Create("D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.threeSites_nine_arc_threshold"),
-            H("Exclusion at order twelve and attainment from order thirteen"),
+            H("Exact minima at order twelve and from order thirteen"),
             StatementSource.FromAuthor(Disp(Statement())),
             AssessedProvenance.FromRepo(
                 LibraryNoteRef.Create("D5/L/EdgeLabeling/aceskalortrippergerwilcher2026minimality")),
@@ -35,6 +35,17 @@ internal sealed class DDMOGWeightedThreeSitesThresholdDocument : IScribeDocument
                     + "The checker lists all disjoint additive triples, applies both signs and all distinct "
                     + "magnitudes, and tests compatible predecessor and successor rows. The kernel replays "
                     + "624 signed assignments for n = 3 and 384 for n = 4.")),
+                Paragraph(Text("The frozen order-eleven minimum is ten, proved in "
+                    + "D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites.minimum_ten. "
+                    + "Extend its attaining construction by the isolated label 15. Over the edgeless "
+                    + "base labeled 1, 2, 3, the ornament arcs are "
+                    + "4→5, 4→8, 5→6, 6→8, 7→14, 8→13, 9→12, 12→7, 13→9 and 14→4. "
+                    + "Labels 10, 11 and 15 are isolated. The weights on labels 4 through 15 are "
+                    + "(1, −2, −3, −2, −3, 1, 0, 0, 2, −1, 3, 0). The equal positive and "
+                    + "negative label sums at sites 1, 2 and 3 are respectively 13, 12 and 14. "
+                    + "The ten arcs attain the arbitrary-base lower bound at order twelve. "
+                    + "<https://github.com/the-omega-institute/trureturing/pull/40607> "
+                    + "<https://github.com/the-omega-institute/trureturing/issues/40610#issuecomment-7450983511>")),
                 Paragraph(Text("Over the edgeless base labeled 1, 2, 3, direct the cycles in the order "
                     + "4→5→7→4 and 8→15→9→13→11→16→8. On labels 4 through 16 the weights are "
                     + "(2, −3, 0, 1, 1, 2, 0, −3, 0, −2, 0, −1, 3). The positive and negative label sums "
@@ -61,14 +72,18 @@ internal sealed class DDMOGWeightedThreeSitesThresholdDocument : IScribeDocument
                 All("G", App("Digraph", v), All("g", Labeling(v),
                     All("H", App("Digraph", w), All("h", Labeling(w), assumptions)))))));
         var baseVertices = App("Fin", D(3));
-        var ornamentVertices = App("Fin", k);
         var edgeless = App("edgeless", baseVertices);
         var baseLabel = OffsetLabel(baseVertices, 1);
-        var ornamentLabel = OffsetLabel(ornamentVertices, 4);
-        var upper = All("k", F.Id("Nat"), Implies(Le(D(1, 3), k),
-            Some("H", App("Digraph", ornamentVertices), And(App("IsDDMLabeling", edgeless, baseLabel),
-                And(Attachment(edgeless, baseLabel, ornament, ornamentLabel), Equal(arcs, D(9)))))));
-        return And(lower, upper);
+        Formula Attains(Formula order, Formula count)
+        {
+            var ornamentVertices = App("Fin", order);
+            var ornamentLabel = OffsetLabel(ornamentVertices, 4);
+            return Some("H", App("Digraph", ornamentVertices), And(App("IsDDMLabeling", edgeless, baseLabel),
+                And(Attachment(edgeless, baseLabel, ornament, ornamentLabel), Equal(arcs, count))));
+        }
+        var twelve = Attains(D(1, 2), D(1, 0));
+        var upper = All("k", F.Id("Nat"), Implies(Le(D(1, 3), k), Attains(k, D(9))));
+        return And(lower, And(twelve, upper));
     }
 
     private static Formula OffsetLabel(Formula vertices, byte offset)
