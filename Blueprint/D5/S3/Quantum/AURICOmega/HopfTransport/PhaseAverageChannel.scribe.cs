@@ -7,7 +7,7 @@ internal sealed class PhaseAverageChannelDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Quantum/AURICOmega/HopfTransport/PhaseAverageChannel.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Uniform right-phase averaging induces a qubit depolarizing map, with a sharp complete-positivity threshold.",
+        "A single transport with conditionally uniform right-phase preparation induces a qubit depolarizing map.",
         H("The Hopf phase average and its Choi threshold"),
         Blocks(
             Describe.Lean(DescribeId.Create("transported-mean"), DeclarationHandle.Create(Prefix + "transportedMean"),
@@ -28,14 +28,16 @@ internal sealed class PhaseAverageChannelDocument : IScribeDocumentDefinition
                 H("Pair averaging, Bloch action, and complete positivity"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "The full-turn mean is c L h(q) L⁻¹, where h(q) = q i q⁻¹. The transported outputs "
-                    + "from q and qi have the same equal-weight mean and squared separation 4(1-c²). "
+                    "The full-turn mean is c L h(q) L⁻¹, where h(q) = q i q⁻¹. The arithmetic mean "
+                    + "of h(LqR⁻¹) and h(L(qi)R⁻¹) equals that full-turn mean. The squared quaternion "
+                    + "norm of their difference is 4(1-c²). "
                     + "Before the left rotation, the mean matches the Bloch readout of the "
                     + "depolarizer on the input spinor projector, in the order (k, j, i). "
-                    + "The matrix map preserves trace. The normalized Choi matrix has four nonzero Bell "
+                    + "The matrix map preserves trace. Half of its Choi matrix has four nonzero Bell "
                     + "eigenvectors whose outer products sum to 2I. The eigenvalues are (1+3c)/4 "
                     + "and three copies of (1-c)/4, counting multiplicity. "
-                    + "Complete positivity holds exactly for c at least -1/3."))),
+                    + "Complete positivity holds exactly for c at least -1/3. Applying this averaging "
+                    + "rule at each step requires fresh conditional phase preparation at each step."))),
                 DescribeRole.Theorem)),
         []));
 }
