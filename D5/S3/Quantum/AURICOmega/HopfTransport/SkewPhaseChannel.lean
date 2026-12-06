@@ -8,6 +8,7 @@
 
 import D5.S3.Quantum.Foundation.FiniteKrausRepresentation
 import D5.S3.Quantum.Information.ActualPureQubitGeometry
+import D5.S3.QuantumChannels.DalySuperchannelMinimalExtension
 import Mathlib.Tactic
 
 set_option autoImplicit false
@@ -19,6 +20,7 @@ open scoped ComplexOrder
 open D5.S3.Quantum.Foundation.FiniteKrausChannel.PhyslibLeaf (MatrixMap)
 open D5.S3.Quantum.Foundation.FiniteKrausChannel.PhyslibLeaf.MatrixMap
 open D5.S3.Quantum.Information.ActualPureQubitCostInfimum (bloch)
+open D5.S3.QuantumChannels.DalySuperchannelMinimalExtension (choiEquiv)
 
 noncomputable section
 
@@ -92,10 +94,11 @@ def skewMap (c w : ℝ) : MatrixMap (Fin 2) (Fin 2) ℂ :=
   of_choi_matrix (skewCorner c w)
 
 private lemma choi_skewMap (c w : ℝ) : (skewMap c w).choi_matrix = skewCorner c w := by
+  -- The existing equivalence indexes input first, whereas MatrixMap indexes output first.
+  let inputFirst := (skewCorner c w).submatrix Prod.swap Prod.swap
+  have h := (choiEquiv (Fin 2) (Fin 2)).apply_symm_apply inputFirst
   ext ⟨i,p⟩ ⟨j,q⟩
-  change ∑ x : Fin 2, ∑ y : Fin 2,
-    Matrix.single p q (1 : ℂ) x y * skewCorner c w (i,x) (j,y) = _
-  fin_cases p <;> fin_cases q <;> simp +decide [Fin.sum_univ_two, Matrix.single]
+  exact congrArg (fun J : Matrix Ix Ix ℂ => J (p,i) (q,j)) h
 
 private lemma skew_psd_iff (c w : ℝ) :
     (skewCorner c w).PosSemidef ↔

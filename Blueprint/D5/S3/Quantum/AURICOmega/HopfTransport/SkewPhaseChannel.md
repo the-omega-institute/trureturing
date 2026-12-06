@@ -34,3 +34,4 @@ For real c and w the map preserves trace and acts on the existing Bloch coordina
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/SkewPhaseChannel.skewMap_spec`
 - Dependency: [D5/S3/Quantum/Foundation/FiniteKrausRepresentation](../../Foundation/FiniteKrausRepresentation.md)
 - Dependency: [D5/S3/Quantum/Information/ActualPureQubitGeometry](../../Information/ActualPureQubitGeometry.md)
+- Dependency: [D5/S3/QuantumChannels/DalySuperchannelMinimalExtension](../../../QuantumChannels/DalySuperchannelMinimalExtension.md)
