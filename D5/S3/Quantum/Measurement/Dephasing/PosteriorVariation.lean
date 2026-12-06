@@ -1,5 +1,5 @@
 /- GID: D5/S3/Quantum/Measurement/Dephasing/PosteriorVariation
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/Measurement/Dephasing/PosteriorVariation
    mirror-E: none(waiver:finite-eight-record-calibration)
    anchors: []
