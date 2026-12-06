@@ -1,0 +1,27 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Entanglement.RendezvousFiveTwo.Classical.CertificateReplay;
+
+internal sealed class ChecksRest505Document : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/ChecksRest505.";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Proposed best-response replay trees for specified dense normal selection masks.",
+        H("Proposed best-response replay trees for specified dense normal selection masks."),
+        Blocks(
+            Node("hint-505-507", "hint_505_507", "Proposed finite search tree for the selected masks 505 and 507.", DescribeRole.Definition, AssessedProvenance.FromRepo()),
+            Node("hint-505-510", "hint_505_510", "Proposed finite search tree for the selected masks 505 and 510.", DescribeRole.Definition, AssessedProvenance.FromRepo()),
+            Node("hint-505-511", "hint_505_511", "Proposed finite search tree for the selected masks 505 and 511.", DescribeRole.Definition, AssessedProvenance.FromRepo()),
+            Node("hint-505-895", "hint_505_895", "Proposed finite search tree for the selected masks 505 and 895.", DescribeRole.Definition, AssessedProvenance.FromRepo()),
+            Node("hint-505-1019", "hint_505_1019", "Proposed finite search tree for the selected masks 505 and 1019.", DescribeRole.Definition, AssessedProvenance.FromRepo()),
+            Node("hint-505-1022", "hint_505_1022", "Proposed finite search tree for the selected masks 505 and 1022.", DescribeRole.Definition, AssessedProvenance.FromRepo()),
+            Node("hint-505-1023", "hint_505_1023", "Proposed finite search tree for the selected masks 505 and 1023.", DescribeRole.Definition, AssessedProvenance.FromRepo()))));
+
+
+    private static DocumentBlock Node(string id, string declaration, string description,
+        DescribeRole role, AssessedProvenance provenance) => Describe.Lean(
+            DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration),
+            H(declaration), StatementSource.WithoutFormula(), provenance,
+            Blocks(Paragraph(Text(description))), role);
+}
