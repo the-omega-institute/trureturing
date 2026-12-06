@@ -161,7 +161,7 @@ jobs:
             .github/actions/lean-report-compile-checkpoint/progress.py
             .github/actions/lean-recover-layer/*
             Meta/verification-previous-base/mise.toml
-            Meta/verification-selected-base/mise.toml
+            Meta/sparse-compiler-handoff/mise.toml
             Meta/verification-indexed-runtime/mise.toml
             Meta/verification-indexed-writer/mise.toml
             Meta/verification-sparse-base/mise.toml
