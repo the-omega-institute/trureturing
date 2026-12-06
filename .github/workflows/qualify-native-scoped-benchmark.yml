@@ -1,0 +1,13 @@
+name: Scoped native benchmark qualification
+on:
+  push:
+    branches: [feature/qualify-scoped-native-retired-requests-production-sdk-9e79f2073b-9e79f207, feature/qualify-scoped-native-retired-requests-production-sdk-9e79f2073b-9e79f207-reg, feature/qualify-scoped-native-retired-requests-production-sdk-9e79f2073b-9e79f207-admission, feature/qualify-scoped-native-retired-requests-production-sdk-9e79f2073b-9e79f207-workspace, feature/qualify-scoped-native-retired-requests-production-sdk-9e79f2073b-9e79f207-seed]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  requests:
+    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
+    with:
+      smoke: true
+      request_cgroup: false
