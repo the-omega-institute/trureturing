@@ -1,5 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Permutation.IncreasingRoots;
 
@@ -23,8 +24,9 @@ internal sealed class FourPrimeClassificationDocument : IScribeDocumentDefinitio
                     + "4q. This gives the 4q family in Bouvel, Fertin and Vialette's question in §5.2.")),
                 Paragraph(Text("The proper nontrivial divisors are 2, 4, q and 2q. The only strict "
                     + "divisibility relations are from 2 to 4 and 2q and from q to 2q. "
-                    + "Uniform skew blocks realize the principal upsets, with the empty and full "
-                    + "profiles obtained from widths one and 4q, respectively.")),
+                    + "Uniform skew blocks realize the principal upsets, with 4q skew blocks of "
+                    + "width one giving the empty profile and one block of width 4q giving the full "
+                    + "profile.")),
                 Paragraph(Text("For a skew-block shape with a higher ascending tail, the scorer at "
                     + "count k sums the ceilings of the block widths divided by the part size 4q/k. "
                     + "The count occurs exactly when this sum is at most k.")),
@@ -39,11 +41,11 @@ internal sealed class FourPrimeClassificationDocument : IScribeDocumentDefinitio
 
     private static Formula Statement()
     {
-        var q = Id("q");
-        var u = Id("U");
+        var q = F.Id("q");
+        var u = F.Id("U");
         var pi = Pi;
         var n = Seq(D(4), Sp, Cdot, Sp, q);
-        var nat = Seq(Mathbb, Grp(Id("N")));
+        var nat = Seq(Mathbb, Grp(F.Id("N")));
         return Seq(Forall, Sp, q, Colon, Sp, nat, Comma, Sp,
             Call("Prime", q), Sp, Implies, Sp, Call("Odd", q), Sp, Implies, Sp,
             Forall, Sp, u, Colon, Sp, Call("Set", nat), Comma, Sp,
@@ -53,5 +55,5 @@ internal sealed class FourPrimeClassificationDocument : IScribeDocumentDefinitio
     }
 
     private static Formula Call(string name, params Formula[] arguments) =>
-        new Formula.Apply(Seq(Operatorname, Grp(Id(name))), [.. arguments]);
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);
 }
