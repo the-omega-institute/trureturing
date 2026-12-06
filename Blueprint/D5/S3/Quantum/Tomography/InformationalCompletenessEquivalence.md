@@ -50,6 +50,16 @@ For four modes every rank has a positive multiplier when squared noise satisfies
 
 At fixed M and large rank, put K=k+(M−1)/2. The minimum multiplier over all strengths is asymptotic to 2√(AB) K^(1/4) exp(−πK), with A and B the two prefactors at c=π. The unique minimizing absolute strength satisfies Kσ²=π−log(K)/(4K)+log(A/B)/(2K)+o(1/K). Near the minimum the normalized multiplier has a hyperbolic cosine profile on strength intervals of width K^(−3/2). The reciprocal gives the worst inverse amplification on an ideally visible sector.
 
+## Input-axis calibration for entropy-only readouts
+
+Take a two-qubit state with both marginals I/2 and real Pauli correlation matrix T. The entropy of the four outcomes at axes u and v determines |uᵀTv|. Suppose the output axes have the real complement property, meaning that for every partition of the axes one part spans the three-dimensional real space. Any five axes with every triple independent satisfy this condition.
+
+The grid determines negativity for all physical T exactly when the input axes span and cannot be covered by a nonorthogonal line and its complementary plane. With a spanning input, two candidates with the same records and with at least one invertible correlation matrix differ on the input by a linear involution fixing the axis rays. Orthogonal eigenspaces make the singular values agree. If both correlation matrices are singular, both states are separable.
+
+For a nonorthogonal covering, the reflection has singular values s, 1, and 1/s with s > 1. A pair of correlation matrices related by this reflection can have the same Frobenius norm and different nuclear norms. Common scaling across the separability threshold gives opposite entanglement with equal global purity and identical entropy data for every output axis. A three-axis input therefore requires mutual orthogonality even with the full output sphere available.
+
+Among fixed rectangular grids without an additional purity value, 15 pairs are necessary and sufficient. Use three orthonormal input axes and five full-spark output axes. The same observation criteria identify entanglement-breaking unital qubit channels via their normalized Choi states. The analytic proof and Lean target are in request #1463.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Tomography/InformationalCompletenessEquivalence.informational_completeness_four_way`
