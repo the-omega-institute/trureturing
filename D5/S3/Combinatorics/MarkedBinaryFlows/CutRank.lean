@@ -60,7 +60,7 @@ private lemma sum_sign {V : Type*} [AddCommGroup V] [Module F₂ V] [Fintype V]
   linarith
 
 /-- Entries pulled back along partial maps, with zero padding and arbitrary side signs. -/
-noncomputable def padded {I J M N : Type*} (A : Matrix I J ℚ)
+@[expose] noncomputable def padded {I J M N : Type*} (A : Matrix I J ℚ)
     (row : M → Option I) (col : N → Option J) (s : M → F₂) (t : N → F₂) :
     Matrix M N ℚ := fun i j =>
   match row i, col j with
@@ -204,7 +204,7 @@ private def replicaRangeEquiv {U V : Type*} [AddCommGroup U] [AddCommGroup V]
   right_inv f := by ext <;> simp
 
 /-- The unscaled matching-quotient blocks on the two shortened spaces. -/
-noncomputable def replicaBlocks {D U V : Type*} [AddCommGroup U] [AddCommGroup V]
+@[expose] noncomputable def replicaBlocks {D U V : Type*} [AddCommGroup U] [AddCommGroup V]
     [Module F₂ U] [Module F₂ V] (B : U →ₗ[F₂] V →ₗ[F₂] F₂) :
     Matrix ((D × D) × (U × U)) ((D × D) × (V × V)) ℚ := by
   classical
@@ -244,7 +244,7 @@ therefore contributes a zero entry.  The maps `s` and `t` retain the pure
 left- and right-side signs, while `replicaBlocks` retains the cross-replica
 character table.
 -/
-noncomputable def rawFourState {D U V M N : Type*}
+@[expose] noncomputable def rawFourState {D U V M N : Type*}
     [AddCommGroup D] [Module F₂ D] [AddCommGroup U] [AddCommGroup V]
     [Module F₂ U] [Module F₂ V]
     (B : U →ₗ[F₂] V →ₗ[F₂] F₂)
