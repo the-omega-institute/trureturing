@@ -130,8 +130,9 @@ def ssa_source : Registration ssa_arena.{u} (ssa_arena.Law actual) where
   sensitivity := sensitivity _ ssa_rejected
   dependence := dependence
 
-def mixture_registration : Contract.Registration (@entropy_mixture.{u})
-    (Realization signature.{u}) Unit Unit := {
+def mixture_registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@entropy_mixture.{u}) (Realization signature.{u}) Unit Unit := {
   unitName := `Reg.D5.S3.Quantum.Thermal.FermionicRenyiMatrixSSA.mixture
   realizationName := `Reg.D5.S3.Quantum.Thermal.FermionicRenyiMatrixSSA.mixture_source
   realizationSource := none
@@ -162,8 +163,9 @@ def mixture_registration : Contract.Registration (@entropy_mixture.{u})
   familyRecord := none
   options := #[] }
 
-def ssa_registration : Contract.Registration (@strong_subadditivity.{u})
-    (Realization signature.{u}) Unit Unit := {
+def ssa_registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@strong_subadditivity.{u}) (Realization signature.{u}) Unit Unit := {
   unitName := `Reg.D5.S3.Quantum.Thermal.FermionicRenyiMatrixSSA.ssa
   realizationName := `Reg.D5.S3.Quantum.Thermal.FermionicRenyiMatrixSSA.ssa_source
   realizationSource := none
