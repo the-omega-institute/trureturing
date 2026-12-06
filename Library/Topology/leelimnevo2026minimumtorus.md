@@ -2460,6 +2460,19 @@ four-component case and the full 22-vertex obstruction remain open.
 [Additional triangle proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7457265522)
 
 
+### Boundary rank at least five in the four-component case
+
+The four coherent exterior chains represent one normalized homology
+class. Their filling-corrected area differences must have rank three.
+A basis of actual exterior faces with at most four members cannot give
+this rank. In the two-pair overlap case, two components of the common
+outside chain fix the projected area through their signed divergences.
+With three components, reversing the transport order changes the
+exterior homology class. Exact periods on the exterior face-edge
+graph also rule out rank three. Higher boundary ranks remain open.
+
+[Signed area proof and rank-four exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7457885191)
+
 ### Higher localization chain ranks with minimal apex supports
 
 At localization homology rank two, a coherent rank-two apex on
