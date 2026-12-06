@@ -4,870 +4,481 @@
    mirror-E: none(waiver:explicit-weight-partition)
    anchors: []
    utility: none
-   digest: Four-point chains for the noncoprime four-part Gaussian quotient. -/
+   digest: A four-part composition statistic realizes Prellberg's Gaussian quotient. -/
 
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Tactic.FinCases
-import Mathlib.Algebra.BigOperators.Fin
+import D5.S3.Combinatorics.Compositions.PrellbergFourPartClassifier
+import D5.S3.Combinatorics.CylindricPartition.LiUncuRectangle
+import Mathlib.Algebra.Ring.GeomSum
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.Compositions.PrellbergFourPart
 
-/-- Integer cut coordinates, with the lattice inequalities imposed separately. -/
-structure Cut where
-  x : ℤ
-  y : ℤ
-  z : ℤ
-  deriving DecidableEq
+open PrellbergFourPartClassifier (Cut Residual Step Good select select_good)
+open Polynomial
+open scoped BigOperators
+open D5.S3.Combinatorics.CylindricPartition.LiUncuDefs (gauss)
 
-private def Lattice (L : ℤ) (p : Cut) : Prop :=
-  0 ≤ p.x ∧ p.x ≤ p.y ∧ p.y ≤ p.z ∧ p.z ≤ L
+/-- Ordered quadruples of positive natural numbers with sum n. -/
+def Composition (n : ℕ) :=
+  {p : ℕ × ℕ × ℕ × ℕ // 0 < p.1 ∧ 0 < p.2.1 ∧ 0 < p.2.2.1 ∧
+    0 < p.2.2.2 ∧ p.1 + p.2.1 + p.2.2.1 + p.2.2.2 = n}
 
-private def Residual (L : ℤ) (p : Cut) : Prop :=
-  Lattice L p ∧ ¬ (p.y = p.z ∧ 2 * p.y ≤ L) ∧
-    ¬ (p.x = p.y ∧ 2 * p.x ≤ L) ∧
-    ¬ (p.z = L ∧ 2 * p.x ≤ L ∧ 1 ≤ p.y - p.x ∧ p.y - p.x ≤ 4)
+noncomputable instance (n : ℕ) : Fintype (Composition n) :=
+  Fintype.ofInjective
+    (fun p : Composition n =>
+      (⟨p.val.1, by have := p.property; omega⟩,
+       ⟨p.val.2.1, by have := p.property; omega⟩,
+       ⟨p.val.2.2.1, by have := p.property; omega⟩,
+       ⟨p.val.2.2.2, by have := p.property; omega⟩) :
+      Composition n → Fin (n + 1) × Fin (n + 1) × Fin (n + 1) × Fin (n + 1))
+    (by
+      intro a b h
+      exact Subtype.ext (congrArg
+        (fun p : Fin (n + 1) × Fin (n + 1) × Fin (n + 1) × Fin (n + 1) =>
+          (p.1.val, p.2.1.val, p.2.2.1.val, p.2.2.2.val)) h))
 
-private instance (L : ℤ) (p : Cut) : Decidable (Residual L p) := by
-  unfold Residual Lattice
-  infer_instance
+private def Point (L : ℕ) := {p : Cut // PrellbergFourPartClassifier.Lattice L p}
 
-private def translate (o p : Cut) : Cut := ⟨o.x + p.x, o.y + p.y, o.z + p.z⟩
-private def relative (o p : Cut) : Cut := ⟨p.x - o.x, p.y - o.y, p.z - o.z⟩
+private noncomputable instance (L : ℕ) : Fintype (Point L) :=
+  Fintype.ofInjective
+    (fun p : Point L =>
+      (⟨p.val.x.toNat, by have h := p.property; unfold PrellbergFourPartClassifier.Lattice at h; omega⟩,
+       ⟨p.val.y.toNat, by have h := p.property; unfold PrellbergFourPartClassifier.Lattice at h; omega⟩,
+       ⟨p.val.z.toNat, by have h := p.property; unfold PrellbergFourPartClassifier.Lattice at h; omega⟩) :
+      Point L → Fin (L + 1) × Fin (L + 1) × Fin (L + 1))
+    (by
+      intro a b h
+      have ha := a.property
+      have hb := b.property
+      unfold PrellbergFourPartClassifier.Lattice at ha hb
+      have hx := congrArg (fun p : Fin (L + 1) × Fin (L + 1) × Fin (L + 1) => p.1.val) h
+      have hy := congrArg (fun p : Fin (L + 1) × Fin (L + 1) × Fin (L + 1) => p.2.1.val) h
+      have hz := congrArg (fun p : Fin (L + 1) × Fin (L + 1) × Fin (L + 1) => p.2.2.val) h
+      dsimp at hx hy hz
+      apply Subtype.ext
+      have h1 : a.val.x = b.val.x := by omega
+      have h2 : a.val.y = b.val.y := by omega
+      have h3 : a.val.z = b.val.z := by omega
+      rcases a with ⟨⟨ax,ay,az⟩, ha'⟩
+      rcases b with ⟨⟨bx,byy,bz⟩, hb'⟩
+      rw [Cut.mk.injEq]
+      exact ⟨h1,h2,h3⟩)
 
-private theorem translate_relative (o p : Cut) : translate o (relative o p) = p := by
-  cases o
-  cases p
-  simp [translate, relative]
+private def cuts {n : ℕ} (p : Composition n) : Cut :=
+  ⟨(p.val.1 : ℤ) - 1, (p.val.1 : ℤ) + p.val.2.1 - 2,
+    (p.val.1 : ℤ) + p.val.2.1 + p.val.2.2.1 - 3⟩
 
-private theorem relative_translate (o p : Cut) : relative o (translate o p) = p := by
-  cases o
-  cases p
-  simp [translate, relative]
-
-private def Step (p q : Cut) : Prop :=
-  (q.x = p.x + 1 ∧ q.y = p.y ∧ q.z = p.z) ∨
-  (q.x = p.x ∧ q.y = p.y + 1 ∧ q.z = p.z) ∨
-  (q.x = p.x ∧ q.y = p.y ∧ q.z = p.z + 1)
-
-private instance (p q : Cut) : Decidable (Step p q) := by
-  unfold Step
-  infer_instance
-
-private theorem step_translate (o : Cut) {p q : Cut} (h : Step p q) :
-    Step (translate o p) (translate o q) := by
-  unfold Step translate at *
-  dsimp at *
-  omega
-
-private abbrev Path := Fin 4 → Cut
-
-private inductive Kind where
-  | base
-  | lower (B c : ℤ)
-  | lowerTop
-  | upper (B : ℤ)
-  | later (c : ℤ)
-  | straightY
-  | straightZ
-  deriving DecidableEq
-
-private def Allowed : Kind → Prop
-  | .base | .lowerTop | .straightY | .straightZ => True
-  | .lower B c => (B = 6 ∨ B = 8) ∧ 2 ≤ c ∧ c ≤ B ∧ c % 2 = 0
-  | .upper B => B = 2 ∨ B = 4
-  | .later c => c = 0 ∨ c = 2 ∨ c = 4
-
-private def Domain (k : Kind) (p : Cut) : Prop :=
-  match k with
-  | .base => Residual 8 p
-  | .lower B c => 1 ≤ p.x ∧ p.x ≤ 2 ∧ p.x < p.y ∧ p.y ≤ p.z ∧ p.z ≤ B ∧
-      ¬ (p.y = p.z ∧ p.y ≤ c)
-  | .lowerTop => 1 ≤ p.x ∧ p.x ≤ 2 ∧ p.x < p.y ∧ p.y ≤ p.z ∧ p.z ≤ 8 ∧
-      ¬ (p.y = p.z ∧ p.y ≤ 2) ∧ ¬ (p.z = 8 ∧ p.y - p.x ≤ 4)
-  | .upper B => 1 ≤ p.x ∧ p.x ≤ 2 ∧ p.x ≤ p.y ∧ p.y ≤ p.z ∧ p.z ≤ B
-  | .later c => 1 ≤ p.x ∧ p.x ≤ 2 ∧ 1 ≤ p.y ∧ p.y ≤ p.z ∧ p.z ≤ 4 ∧
-      ¬ (p.y = p.z ∧ p.y ≤ c)
-  | .straightY => p.x = 0 ∧ p.z = 0 ∧ 0 ≤ p.y ∧ p.y ≤ 3
-  | .straightZ => p.x = 0 ∧ p.y = 0 ∧ 0 ≤ p.z ∧ p.z ≤ 3
-
-private instance (k : Kind) (p : Cut) : Decidable (Domain k p) := by
-  cases k <;> unfold Domain <;> infer_instance
-
--- Each row is an ordered saturated path in the indicated local domain.
-private def templates : Kind → List Path
-  | .base => [
-      ![⟨0, 1, 2⟩, ⟨0, 1, 3⟩, ⟨0, 2, 3⟩, ⟨1, 2, 3⟩],
-      ![⟨0, 1, 4⟩, ⟨0, 1, 5⟩, ⟨0, 1, 6⟩, ⟨0, 1, 7⟩],
-      ![⟨0, 2, 4⟩, ⟨1, 2, 4⟩, ⟨1, 3, 4⟩, ⟨2, 3, 4⟩],
-      ![⟨0, 2, 5⟩, ⟨1, 2, 5⟩, ⟨1, 3, 5⟩, ⟨2, 3, 5⟩],
-      ![⟨0, 2, 6⟩, ⟨1, 2, 6⟩, ⟨1, 3, 6⟩, ⟨2, 3, 6⟩],
-      ![⟨0, 2, 7⟩, ⟨1, 2, 7⟩, ⟨1, 3, 7⟩, ⟨2, 3, 7⟩],
-      ![⟨0, 3, 4⟩, ⟨0, 3, 5⟩, ⟨0, 3, 6⟩, ⟨0, 3, 7⟩],
-      ![⟨0, 4, 5⟩, ⟨1, 4, 5⟩, ⟨2, 4, 5⟩, ⟨3, 4, 5⟩],
-      ![⟨0, 4, 6⟩, ⟨1, 4, 6⟩, ⟨2, 4, 6⟩, ⟨3, 4, 6⟩],
-      ![⟨0, 4, 7⟩, ⟨1, 4, 7⟩, ⟨2, 4, 7⟩, ⟨3, 4, 7⟩],
-      ![⟨0, 5, 5⟩, ⟨0, 5, 6⟩, ⟨0, 5, 7⟩, ⟨0, 5, 8⟩],
-      ![⟨0, 6, 6⟩, ⟨0, 6, 7⟩, ⟨0, 7, 7⟩, ⟨0, 7, 8⟩],
-      ![⟨0, 6, 8⟩, ⟨1, 6, 8⟩, ⟨1, 7, 8⟩, ⟨2, 7, 8⟩],
-      ![⟨0, 8, 8⟩, ⟨1, 8, 8⟩, ⟨2, 8, 8⟩, ⟨3, 8, 8⟩],
-      ![⟨1, 5, 5⟩, ⟨1, 5, 6⟩, ⟨1, 5, 7⟩, ⟨2, 5, 7⟩],
-      ![⟨1, 6, 6⟩, ⟨1, 6, 7⟩, ⟨1, 7, 7⟩, ⟨2, 7, 7⟩],
-      ![⟨2, 5, 5⟩, ⟨3, 5, 5⟩, ⟨4, 5, 5⟩, ⟨5, 5, 5⟩],
-      ![⟨2, 5, 6⟩, ⟨3, 5, 6⟩, ⟨4, 5, 6⟩, ⟨5, 5, 6⟩],
-      ![⟨2, 6, 6⟩, ⟨2, 6, 7⟩, ⟨3, 6, 7⟩, ⟨3, 7, 7⟩],
-      ![⟨3, 5, 7⟩, ⟨4, 5, 7⟩, ⟨5, 5, 7⟩, ⟨5, 5, 8⟩],
-      ![⟨3, 6, 6⟩, ⟨4, 6, 6⟩, ⟨5, 6, 6⟩, ⟨6, 6, 6⟩],
-      ![⟨4, 6, 7⟩, ⟨4, 7, 7⟩, ⟨5, 7, 7⟩, ⟨5, 7, 8⟩],
-      ![⟨5, 6, 7⟩, ⟨6, 6, 7⟩, ⟨6, 7, 7⟩, ⟨7, 7, 7⟩],
-      ![⟨5, 6, 8⟩, ⟨6, 6, 8⟩, ⟨6, 7, 8⟩, ⟨7, 7, 8⟩],
-      ![⟨5, 8, 8⟩, ⟨6, 8, 8⟩, ⟨7, 8, 8⟩, ⟨8, 8, 8⟩]
-    ]
-  | .lower 6 2 => [
-      ![⟨1, 2, 3⟩, ⟨1, 3, 3⟩, ⟨2, 3, 3⟩, ⟨2, 3, 4⟩],
-      ![⟨1, 2, 4⟩, ⟨1, 3, 4⟩, ⟨1, 4, 4⟩, ⟨2, 4, 4⟩],
-      ![⟨1, 2, 5⟩, ⟨1, 3, 5⟩, ⟨2, 3, 5⟩, ⟨2, 4, 5⟩],
-      ![⟨1, 2, 6⟩, ⟨1, 3, 6⟩, ⟨2, 3, 6⟩, ⟨2, 4, 6⟩],
-      ![⟨1, 4, 5⟩, ⟨1, 5, 5⟩, ⟨2, 5, 5⟩, ⟨2, 5, 6⟩],
-      ![⟨1, 4, 6⟩, ⟨1, 5, 6⟩, ⟨1, 6, 6⟩, ⟨2, 6, 6⟩]
-    ]
-  | .lower 6 4 => [
-      ![⟨1, 2, 3⟩, ⟨1, 2, 4⟩, ⟨1, 3, 4⟩, ⟨2, 3, 4⟩],
-      ![⟨1, 2, 5⟩, ⟨1, 3, 5⟩, ⟨2, 3, 5⟩, ⟨2, 4, 5⟩],
-      ![⟨1, 2, 6⟩, ⟨1, 3, 6⟩, ⟨2, 3, 6⟩, ⟨2, 4, 6⟩],
-      ![⟨1, 4, 5⟩, ⟨1, 5, 5⟩, ⟨2, 5, 5⟩, ⟨2, 5, 6⟩],
-      ![⟨1, 4, 6⟩, ⟨1, 5, 6⟩, ⟨1, 6, 6⟩, ⟨2, 6, 6⟩]
-    ]
-  | .lower 6 6 => [
-      ![⟨1, 2, 3⟩, ⟨1, 2, 4⟩, ⟨1, 3, 4⟩, ⟨2, 3, 4⟩],
-      ![⟨1, 2, 5⟩, ⟨1, 3, 5⟩, ⟨2, 3, 5⟩, ⟨2, 4, 5⟩],
-      ![⟨1, 2, 6⟩, ⟨1, 3, 6⟩, ⟨2, 3, 6⟩, ⟨2, 4, 6⟩],
-      ![⟨1, 4, 5⟩, ⟨1, 4, 6⟩, ⟨1, 5, 6⟩, ⟨2, 5, 6⟩]
-    ]
-  | .lower 8 2 => [
-      ![⟨1, 2, 3⟩, ⟨1, 3, 3⟩, ⟨2, 3, 3⟩, ⟨2, 3, 4⟩],
-      ![⟨1, 2, 4⟩, ⟨1, 3, 4⟩, ⟨1, 4, 4⟩, ⟨2, 4, 4⟩],
-      ![⟨1, 2, 5⟩, ⟨1, 3, 5⟩, ⟨2, 3, 5⟩, ⟨2, 4, 5⟩],
-      ![⟨1, 2, 6⟩, ⟨1, 3, 6⟩, ⟨2, 3, 6⟩, ⟨2, 4, 6⟩],
-      ![⟨1, 2, 7⟩, ⟨1, 3, 7⟩, ⟨2, 3, 7⟩, ⟨2, 4, 7⟩],
-      ![⟨1, 2, 8⟩, ⟨1, 3, 8⟩, ⟨2, 3, 8⟩, ⟨2, 4, 8⟩],
-      ![⟨1, 4, 5⟩, ⟨1, 5, 5⟩, ⟨2, 5, 5⟩, ⟨2, 5, 6⟩],
-      ![⟨1, 4, 6⟩, ⟨1, 5, 6⟩, ⟨1, 6, 6⟩, ⟨2, 6, 6⟩],
-      ![⟨1, 4, 7⟩, ⟨1, 5, 7⟩, ⟨2, 5, 7⟩, ⟨2, 6, 7⟩],
-      ![⟨1, 4, 8⟩, ⟨1, 5, 8⟩, ⟨2, 5, 8⟩, ⟨2, 6, 8⟩],
-      ![⟨1, 6, 7⟩, ⟨1, 7, 7⟩, ⟨2, 7, 7⟩, ⟨2, 7, 8⟩],
-      ![⟨1, 6, 8⟩, ⟨1, 7, 8⟩, ⟨1, 8, 8⟩, ⟨2, 8, 8⟩]
-    ]
-  | .lower 8 4 => [
-      ![⟨1, 2, 3⟩, ⟨1, 2, 4⟩, ⟨1, 3, 4⟩, ⟨2, 3, 4⟩],
-      ![⟨1, 2, 5⟩, ⟨1, 3, 5⟩, ⟨2, 3, 5⟩, ⟨2, 4, 5⟩],
-      ![⟨1, 2, 6⟩, ⟨1, 3, 6⟩, ⟨2, 3, 6⟩, ⟨2, 4, 6⟩],
-      ![⟨1, 2, 7⟩, ⟨1, 3, 7⟩, ⟨2, 3, 7⟩, ⟨2, 4, 7⟩],
-      ![⟨1, 2, 8⟩, ⟨1, 3, 8⟩, ⟨2, 3, 8⟩, ⟨2, 4, 8⟩],
-      ![⟨1, 4, 5⟩, ⟨1, 5, 5⟩, ⟨2, 5, 5⟩, ⟨2, 5, 6⟩],
-      ![⟨1, 4, 6⟩, ⟨1, 5, 6⟩, ⟨1, 6, 6⟩, ⟨2, 6, 6⟩],
-      ![⟨1, 4, 7⟩, ⟨1, 5, 7⟩, ⟨2, 5, 7⟩, ⟨2, 6, 7⟩],
-      ![⟨1, 4, 8⟩, ⟨1, 5, 8⟩, ⟨2, 5, 8⟩, ⟨2, 6, 8⟩],
-      ![⟨1, 6, 7⟩, ⟨1, 7, 7⟩, ⟨2, 7, 7⟩, ⟨2, 7, 8⟩],
-      ![⟨1, 6, 8⟩, ⟨1, 7, 8⟩, ⟨1, 8, 8⟩, ⟨2, 8, 8⟩]
-    ]
-  | .lower 8 6 => [
-      ![⟨1, 2, 3⟩, ⟨1, 2, 4⟩, ⟨1, 3, 4⟩, ⟨2, 3, 4⟩],
-      ![⟨1, 2, 5⟩, ⟨1, 3, 5⟩, ⟨2, 3, 5⟩, ⟨2, 4, 5⟩],
-      ![⟨1, 2, 6⟩, ⟨1, 3, 6⟩, ⟨2, 3, 6⟩, ⟨2, 4, 6⟩],
-      ![⟨1, 2, 7⟩, ⟨1, 3, 7⟩, ⟨2, 3, 7⟩, ⟨2, 4, 7⟩],
-      ![⟨1, 2, 8⟩, ⟨1, 3, 8⟩, ⟨2, 3, 8⟩, ⟨2, 4, 8⟩],
-      ![⟨1, 4, 5⟩, ⟨1, 4, 6⟩, ⟨1, 5, 6⟩, ⟨2, 5, 6⟩],
-      ![⟨1, 4, 7⟩, ⟨1, 5, 7⟩, ⟨2, 5, 7⟩, ⟨2, 6, 7⟩],
-      ![⟨1, 4, 8⟩, ⟨1, 5, 8⟩, ⟨2, 5, 8⟩, ⟨2, 6, 8⟩],
-      ![⟨1, 6, 7⟩, ⟨1, 7, 7⟩, ⟨2, 7, 7⟩, ⟨2, 7, 8⟩],
-      ![⟨1, 6, 8⟩, ⟨1, 7, 8⟩, ⟨1, 8, 8⟩, ⟨2, 8, 8⟩]
-    ]
-  | .lower 8 8 => [
-      ![⟨1, 2, 3⟩, ⟨1, 2, 4⟩, ⟨1, 3, 4⟩, ⟨2, 3, 4⟩],
-      ![⟨1, 2, 5⟩, ⟨1, 3, 5⟩, ⟨2, 3, 5⟩, ⟨2, 4, 5⟩],
-      ![⟨1, 2, 6⟩, ⟨1, 3, 6⟩, ⟨2, 3, 6⟩, ⟨2, 4, 6⟩],
-      ![⟨1, 2, 7⟩, ⟨1, 3, 7⟩, ⟨2, 3, 7⟩, ⟨2, 4, 7⟩],
-      ![⟨1, 2, 8⟩, ⟨1, 3, 8⟩, ⟨2, 3, 8⟩, ⟨2, 4, 8⟩],
-      ![⟨1, 4, 5⟩, ⟨1, 4, 6⟩, ⟨1, 5, 6⟩, ⟨2, 5, 6⟩],
-      ![⟨1, 4, 7⟩, ⟨1, 5, 7⟩, ⟨2, 5, 7⟩, ⟨2, 6, 7⟩],
-      ![⟨1, 4, 8⟩, ⟨1, 5, 8⟩, ⟨2, 5, 8⟩, ⟨2, 6, 8⟩],
-      ![⟨1, 6, 7⟩, ⟨1, 6, 8⟩, ⟨1, 7, 8⟩, ⟨2, 7, 8⟩]
-    ]
-  | .lowerTop => [
-      ![⟨1, 2, 3⟩, ⟨1, 3, 3⟩, ⟨2, 3, 3⟩, ⟨2, 3, 4⟩],
-      ![⟨1, 2, 4⟩, ⟨1, 3, 4⟩, ⟨1, 4, 4⟩, ⟨2, 4, 4⟩],
-      ![⟨1, 2, 5⟩, ⟨1, 3, 5⟩, ⟨2, 3, 5⟩, ⟨2, 4, 5⟩],
-      ![⟨1, 2, 6⟩, ⟨1, 3, 6⟩, ⟨2, 3, 6⟩, ⟨2, 4, 6⟩],
-      ![⟨1, 2, 7⟩, ⟨1, 3, 7⟩, ⟨2, 3, 7⟩, ⟨2, 4, 7⟩],
-      ![⟨1, 4, 5⟩, ⟨1, 5, 5⟩, ⟨2, 5, 5⟩, ⟨2, 5, 6⟩],
-      ![⟨1, 4, 6⟩, ⟨1, 5, 6⟩, ⟨1, 6, 6⟩, ⟨2, 6, 6⟩],
-      ![⟨1, 4, 7⟩, ⟨1, 5, 7⟩, ⟨2, 5, 7⟩, ⟨2, 6, 7⟩],
-      ![⟨1, 6, 7⟩, ⟨1, 7, 7⟩, ⟨2, 7, 7⟩, ⟨2, 7, 8⟩],
-      ![⟨1, 6, 8⟩, ⟨1, 7, 8⟩, ⟨1, 8, 8⟩, ⟨2, 8, 8⟩]
-    ]
-  | .upper 2 => [
-      ![⟨1, 1, 1⟩, ⟨1, 1, 2⟩, ⟨1, 2, 2⟩, ⟨2, 2, 2⟩]
-    ]
-  | .upper 4 => [
-      ![⟨1, 1, 1⟩, ⟨1, 1, 2⟩, ⟨1, 2, 2⟩, ⟨2, 2, 2⟩],
-      ![⟨1, 1, 3⟩, ⟨1, 2, 3⟩, ⟨2, 2, 3⟩, ⟨2, 3, 3⟩],
-      ![⟨1, 1, 4⟩, ⟨1, 2, 4⟩, ⟨2, 2, 4⟩, ⟨2, 3, 4⟩],
-      ![⟨1, 3, 3⟩, ⟨1, 3, 4⟩, ⟨1, 4, 4⟩, ⟨2, 4, 4⟩]
-    ]
-  | .later 0 => [
-      ![⟨1, 1, 1⟩, ⟨2, 1, 1⟩, ⟨2, 1, 2⟩, ⟨2, 2, 2⟩],
-      ![⟨1, 1, 2⟩, ⟨1, 2, 2⟩, ⟨1, 2, 3⟩, ⟨2, 2, 3⟩],
-      ![⟨1, 1, 3⟩, ⟨2, 1, 3⟩, ⟨2, 1, 4⟩, ⟨2, 2, 4⟩],
-      ![⟨1, 1, 4⟩, ⟨1, 2, 4⟩, ⟨1, 3, 4⟩, ⟨1, 4, 4⟩],
-      ![⟨1, 3, 3⟩, ⟨2, 3, 3⟩, ⟨2, 3, 4⟩, ⟨2, 4, 4⟩]
-    ]
-  | .later 2 => [
-      ![⟨1, 1, 2⟩, ⟨2, 1, 2⟩, ⟨2, 1, 3⟩, ⟨2, 2, 3⟩],
-      ![⟨1, 1, 3⟩, ⟨1, 2, 3⟩, ⟨1, 3, 3⟩, ⟨2, 3, 3⟩],
-      ![⟨1, 1, 4⟩, ⟨2, 1, 4⟩, ⟨2, 2, 4⟩, ⟨2, 3, 4⟩],
-      ![⟨1, 2, 4⟩, ⟨1, 3, 4⟩, ⟨1, 4, 4⟩, ⟨2, 4, 4⟩]
-    ]
-  | .later 4 => [
-      ![⟨1, 1, 2⟩, ⟨2, 1, 2⟩, ⟨2, 1, 3⟩, ⟨2, 2, 3⟩],
-      ![⟨1, 1, 3⟩, ⟨1, 2, 3⟩, ⟨1, 2, 4⟩, ⟨1, 3, 4⟩],
-      ![⟨1, 1, 4⟩, ⟨2, 1, 4⟩, ⟨2, 2, 4⟩, ⟨2, 3, 4⟩]
-    ]
-  | .straightY => [![⟨0, 0, 0⟩, ⟨0, 1, 0⟩, ⟨0, 2, 0⟩, ⟨0, 3, 0⟩]]
-  | .straightZ => [![⟨0, 0, 0⟩, ⟨0, 0, 1⟩, ⟨0, 0, 2⟩, ⟨0, 0, 3⟩]]
-  | _ => []
-
-private def localPath (k : Kind) (p : Cut) : Path :=
-  ((templates k).find? (fun f => (List.ofFn f).contains p)).getD (fun _ => p)
-
-private def Good (D : Cut → Prop) (select : Cut → Path) (p : Cut) : Prop :=
-  (∃ j, select p j = p) ∧
-    (∀ j, D (select p j)) ∧
-    (∀ j : Fin 3, Step (select p j.castSucc) (select p j.succ)) ∧
-    (∀ j, select (select p j) = select p)
-
-private instance (k : Kind) (p : Cut) : Decidable (Good (Domain k) (localPath k) p) := by
-  unfold Good
-  infer_instance
-
-private theorem template_bounds {k : Kind} (hk : Allowed k) {p : Cut}
-    (hp : Domain k p) :
-    0 ≤ p.x ∧ p.x ≤ 8 ∧ 0 ≤ p.y ∧ p.y ≤ 8 ∧ 0 ≤ p.z ∧ p.z ≤ 8 := by
-  cases k <;> simp only [Allowed, Domain, Residual, Lattice] at * <;> omega
-
--- The certificate checks all bounded local coordinates; the bounds lemma
--- is what permits its use for integer coordinates.
-private theorem template_certificate (k : Kind) (hk : Allowed k) :
-    ∀ x y z : Fin 9, Domain k ⟨x, y, z⟩ →
-      Good (Domain k) (localPath k) ⟨x, y, z⟩ := by
-  cases k with
-  | base => decide +kernel
-  | lower B c =>
-    simp only [Allowed] at hk
-    rcases hk.1 with h | h <;> subst B <;>
-      have hc : c = 2 ∨ c = 4 ∨ c = 6 ∨ c = 8 := by omega
-    all_goals rcases hc with h | h | h | h <;> subst c <;>
-      first | (exfalso; omega) | decide +kernel
-  | lowerTop => decide +kernel
-  | upper B =>
-    simp only [Allowed] at hk
-    rcases hk with h | h <;> subst B <;> decide +kernel
-  | later c =>
-    simp only [Allowed] at hk
-    rcases hk with h | h | h <;> subst c <;> decide +kernel
-  | straightY => decide +kernel
-  | straightZ => decide +kernel
-
-private theorem localPath_good {k : Kind} (hk : Allowed k) {p : Cut}
-    (hp : Domain k p) : Good (Domain k) (localPath k) p := by
-  obtain ⟨hx, hx', hy, hy', hz, hz'⟩ := template_bounds hk hp
-  let x : Fin 9 := ⟨p.x.toNat, by omega⟩
-  let y : Fin 9 := ⟨p.y.toNat, by omega⟩
-  let z : Fin 9 := ⟨p.z.toNat, by omega⟩
-  have he : (⟨(x : ℕ), (y : ℕ), (z : ℕ)⟩ : Cut) = p := by
-    cases p
-    simp_all [x, y, z]
-  have h := template_certificate k hk x y z
-  rw [he] at h
-  exact h hp
-
-private def pairBase (x : ℤ) : ℤ := 2 * ((x - 1) / 2)
-
-private def firstWidth (L a : ℤ) : ℤ :=
-  if a < L / 2 then
-    if (L - a) % 4 = 0 then 8 else 6
-  else
-    if (L - a) % 4 = 0 then 4 else 2
-
-private def intervalBase (B w : ℤ) : ℤ := B + 4 * ((w - B - 1) / 4)
-
-private def tooth (L a s : ℤ) (p : Cut) : Prop :=
-  a < L / 2 ∧ s + 4 = L - a ∧ 1 ≤ p.y - p.x ∧ p.y - p.x ≤ 4
-
-private instance (L a s : ℤ) (p : Cut) : Decidable (tooth L a s p) := by
-  unfold tooth
-  infer_instance
-
-private def firstKind (L a B : ℤ) : Kind :=
-  if a < L / 2 then
-    if B = L - a then .lowerTop else .lower B (min (L / 2 - a) B)
-  else .upper B
-
-private def pairedChart (L a B s : ℤ) (p : Cut) : Kind × Cut :=
-  if p.z - a ≤ B then (firstKind L a B, ⟨a, a, a⟩)
-  else if s < p.y - a then
-    (.later (max 0 (min 4 (L / 2 - a - s))), ⟨a, a + s, a + s⟩)
-  else if tooth L a s p then (.straightY, ⟨p.x, p.x + 1, p.z⟩)
-  else (.straightZ, ⟨p.x, p.y, a + s + 1⟩)
-
-private def chartAt (L : ℤ) (p : Cut) : Kind × Cut :=
-  let a := pairBase p.x
-  let B := firstWidth L a
-  pairedChart L a B (intervalBase B (p.z - a)) p
-
-private theorem pairBase_eq {a x : ℤ} (ha : a % 2 = 0) (hx : a + 1 ≤ x)
-    (hx' : x ≤ a + 2) : pairBase x = a := by
-  unfold pairBase
-  omega
-
-private theorem intervalBase_eq {B s w : ℤ} (hs : (s - B) % 4 = 0)
-    (hw : s + 1 ≤ w) (hw' : w ≤ s + 4) : intervalBase B w = s := by
-  unfold intervalBase
-  omega
-
-private theorem width_properties {L a : ℤ} (hL : 12 ≤ L) (hm : L % 4 = 0)
-    (ha : 0 ≤ a) (he : a % 2 = 0) (hb : a + 2 ≤ L) :
-    let B := firstWidth L a
-    B ≤ L - a ∧ (L - a - B) % 4 = 0 ∧
-      (a < L / 2 → (B = 6 ∨ B = 8) ∧
-        2 ≤ L / 2 - a ∧ (L / 2 - a) % 2 = 0 ∧
-        (B = L - a → L = 12 ∧ a = 4)) ∧
-      (L / 2 ≤ a → B = 2 ∨ B = 4) := by
-  dsimp [firstWidth]
-  split <;> split <;> omega
-
-private theorem chartAt_first {L a : ℤ} {p : Cut} (ha : a % 2 = 0)
-    (hx : a + 1 ≤ p.x) (hx' : p.x ≤ a + 2)
-    (hz : p.z - a ≤ firstWidth L a) :
-    chartAt L p = (firstKind L a (firstWidth L a), ⟨a, a, a⟩) := by
-  simp [chartAt, pairBase_eq ha hx hx', pairedChart, hz]
-
-private theorem chartAt_later {L a s : ℤ} {p : Cut} (ha : a % 2 = 0)
-    (hx : a + 1 ≤ p.x) (hx' : p.x ≤ a + 2)
-    (_hs : firstWidth L a ≤ s) (hmod : (s - firstWidth L a) % 4 = 0)
-    (hz : s + 1 ≤ p.z - a) (hz' : p.z - a ≤ s + 4) :
-    chartAt L p = pairedChart L a (firstWidth L a) s p := by
-  simp [chartAt, pairBase_eq ha hx hx', intervalBase_eq hmod hz hz']
-
--- The three first-interval domains agree with the residual lattice under translation.
-private theorem first_domain {L a : ℤ} (hL : 12 ≤ L) (hm : L % 4 = 0)
-    (ha : 0 ≤ a) (he : a % 2 = 0) (hb : a + 2 ≤ L) :
-    let B := firstWidth L a
-    let k := firstKind L a B
-    Allowed k ∧ ∀ q : Cut, (Domain k q ↔
-      (Residual L (translate ⟨a, a, a⟩ q) ∧ 1 ≤ q.x ∧ q.x ≤ 2 ∧ q.z ≤ B)) := by
-  dsimp only
-  obtain ⟨hB, hBm, hlo, hup⟩ := width_properties hL hm ha he hb
-  by_cases hl : a < L / 2
-  · obtain ⟨hw, hh, hhm, ht⟩ := hlo hl
-    by_cases htop : firstWidth L a = L - a
-    · obtain ⟨rfl, rfl⟩ := ht htop
-      simp only [firstKind, ite_eq_left hl, ite_eq_left htop, Allowed, true_and, Domain]
-      intro q
-      unfold Residual Lattice translate
+private def compositionEquiv {n : ℕ} (hn : 4 ≤ n) : Composition n ≃ Point (n - 4) where
+  toFun p := ⟨cuts p, by
+    have := p.property
+    unfold cuts PrellbergFourPartClassifier.Lattice
+    dsimp
+    omega⟩
+  invFun p := ⟨(p.val.x.toNat + 1, (p.val.y - p.val.x).toNat + 1,
+    (p.val.z - p.val.y).toNat + 1, n - 3 - p.val.z.toNat), by
+      have h := p.property
+      unfold PrellbergFourPartClassifier.Lattice at h
+      dsimp
+      omega⟩
+  left_inv p := by
+    have h := p.property
+    apply Subtype.ext
+    apply Prod.ext
+    · dsimp [cuts]; omega
+    · apply Prod.ext
+      · dsimp [cuts]; omega
+      · apply Prod.ext <;> (dsimp [cuts]; omega)
+  right_inv p := by
+    have h := p.property
+    unfold PrellbergFourPartClassifier.Lattice at h
+    apply Subtype.ext
+    cases p with
+    | mk p hp =>
+      cases p
+      simp only [cuts] at *
       dsimp at *
-      omega
-    · simp only [firstKind, ite_eq_left hl, ite_eq_right htop, Allowed, Domain]
-      constructor
-      · omega
-      · intro q
-        unfold Residual Lattice translate
-        dsimp
-        omega
-  · have hw := hup (by omega)
-    simp only [firstKind, ite_eq_right hl, Allowed, Domain]
-    refine ⟨hw, ?_⟩
-    intro q
-    unfold Residual Lattice translate
-    dsimp
+      congr 1 <;> omega
+
+private def rank (p : Cut) : ℕ := (p.x + p.y + p.z).toNat
+
+private def correctionPosition (L : ℤ) (p : Cut) : Option (ℤ × ℤ) :=
+  if p.y = p.z ∧ 2 * p.y ≤ L then some (p.y, p.x)
+  else if p.x = p.y ∧ 2 * p.x ≤ L then some (p.x, p.z)
+  else if p.z = L ∧ 2 * p.x ≤ L ∧ 1 ≤ p.y - p.x ∧ p.y - p.x ≤ 4 then
+    some (p.x, L + p.y - p.x)
+  else none
+
+private def correctionPoint (L i j : ℤ) : Cut :=
+  if j ≤ i then ⟨j, i, i⟩
+  else if j ≤ L then ⟨i, i, j⟩
+  else ⟨i, i + j - L, L⟩
+
+private theorem correction_none {L : ℤ} {p : Cut} (hp : PrellbergFourPartClassifier.Lattice L p) :
+    correctionPosition L p = none ↔ Residual L p := by
+  by_cases hy : p.y = p.z ∧ 2 * p.y ≤ L
+  · simp only [correctionPosition, Residual, ite_eq_left hy, Option.some_ne_none]
+    tauto
+  · by_cases hx : p.x = p.y ∧ 2 * p.x ≤ L
+    · simp only [correctionPosition, Residual, ite_eq_right hy, ite_eq_left hx, Option.some_ne_none]
+      tauto
+    · by_cases ht : p.z = L ∧ 2 * p.x ≤ L ∧ 1 ≤ p.y - p.x ∧ p.y - p.x ≤ 4
+      · simp only [correctionPosition, Residual, ite_eq_right hy, ite_eq_right hx,
+          ite_eq_left ht, Option.some_ne_none]
+        tauto
+      · simp only [correctionPosition, Residual, ite_eq_right hy, ite_eq_right hx,
+          ite_eq_right ht]
+        tauto
+
+private theorem correction_good {L i j : ℤ} (hmin : 8 ≤ L)
+    (hi : 0 ≤ i) (hi' : 2 * i ≤ L) (hj : 0 ≤ j) (hj' : j < L + 5) :
+    PrellbergFourPartClassifier.Lattice L (correctionPoint L i j) ∧
+    correctionPosition L (correctionPoint L i j) = some (i, j) ∧
+    rank (correctionPoint L i j) = (2 * i + j).toNat := by
+  unfold correctionPoint
+  split
+  · simp only [PrellbergFourPartClassifier.Lattice, correctionPosition, rank]
+    simp only [true_and, ite_eq_left hi']
     omega
-
-private theorem later_domain {L a s : ℤ} (hL : 12 ≤ L) (hm : L % 4 = 0)
-    (ha : 0 ≤ a) (he : a % 2 = 0) (hb : a + 2 ≤ L)
-    (hs : firstWidth L a ≤ s) (hsm : (s - firstWidth L a) % 4 = 0)
-    (hsM : s + 4 ≤ L - a) :
-    let c := max 0 (min 4 (L / 2 - a - s))
-    Allowed (.later c) ∧ ∀ q : Cut, (Domain (.later c) q ↔
-      (Residual L (translate ⟨a, a + s, a + s⟩ q) ∧
-        1 ≤ q.x ∧ q.x ≤ 2 ∧ 1 ≤ q.y ∧ q.z ≤ 4)) := by
-  obtain ⟨hB, hBm, hlo, hup⟩ := width_properties hL hm ha he hb
-  by_cases hl : a < L / 2
-  · obtain ⟨hw, hh, hhm, _⟩ := hlo hl
-    simp only [Allowed, Domain]
-    constructor
-    · omega
-    · intro q
-      unfold Residual Lattice translate
-      dsimp
+  · split
+    · simp only [PrellbergFourPartClassifier.Lattice, correctionPosition, rank]
+      simp [hi']
       omega
-  · have hw := hup (by omega)
-    simp only [Allowed, Domain]
-    constructor
-    · omega
-    · intro q
-      unfold Residual Lattice translate
-      dsimp
+    · simp only [PrellbergFourPartClassifier.Lattice, correctionPosition, rank]
+      have hne : ¬(i + j - L = L ∧ 2 * (i + j - L) ≤ L) := by omega
+      have ht : 1 ≤ i + j - L - i ∧ i + j - L - i ≤ 4 := by omega
+      simp [hne, hi', ht]
       omega
 
--- A chart determines its local domain and is recovered at every point of that domain.
-private def ChartGood (L : ℤ) (p : Cut) (k : Kind) (o : Cut) : Prop :=
-  Allowed k ∧ Domain k (relative o p) ∧
-    ∀ q, Domain k q → Residual L (translate o q) ∧
-      0 < (translate o q).x ∧ chartAt L (translate o q) = (k, o)
-
-private theorem chart_first_good {L a : ℤ} {p : Cut} (hL : 12 ≤ L) (hm : L % 4 = 0)
-    (ha : 0 ≤ a) (he : a % 2 = 0) (hb : a + 2 ≤ L) (hp : Residual L p)
-    (hx : a + 1 ≤ p.x) (hx' : p.x ≤ a + 2) (hz : p.z - a ≤ firstWidth L a) :
-    ChartGood L p (chartAt L p).1 (chartAt L p).2 := by
-  rw [chartAt_first he hx hx' hz]
-  obtain ⟨hk, hD⟩ := first_domain hL hm ha he hb
-  refine ⟨hk, ?_, ?_⟩
-  · apply (hD _).mpr
-    rw [translate_relative]
-    exact ⟨hp, by dsimp [relative]; omega, by dsimp [relative]; omega, hz⟩
-  · intro q hq
-    obtain ⟨hr, h1, h2, h3⟩ := (hD q).mp hq
-    exact ⟨hr, by dsimp [translate]; omega, chartAt_first he (by dsimp [translate]; omega)
-      (by dsimp [translate]; omega) (by dsimp [translate]; omega)⟩
-
-private theorem chart_later_good {L a s : ℤ} {p : Cut} (hL : 12 ≤ L) (hm : L % 4 = 0)
-    (ha : 0 ≤ a) (he : a % 2 = 0) (hb : a + 2 ≤ L) (hp : Residual L p)
-    (hx : a + 1 ≤ p.x) (hx' : p.x ≤ a + 2)
-    (hs : firstWidth L a ≤ s) (hmod : (s - firstWidth L a) % 4 = 0)
-    (hsM : s + 4 ≤ L - a)
-    (hz : s + 1 ≤ p.z - a) (hz' : p.z - a ≤ s + 4) (hy : s < p.y - a) :
-    ChartGood L p (chartAt L p).1 (chartAt L p).2 := by
-  rw [chartAt_later he hx hx' hs hmod hz hz', pairedChart, ite_eq_right (by omega : ¬p.z - a ≤ firstWidth L a),
-    ite_eq_left hy]
-  obtain ⟨hk, hD⟩ := later_domain hL hm ha he hb hs hmod hsM
-  refine ⟨hk, ?_, ?_⟩
-  · apply (hD _).mpr
-    rw [translate_relative]
-    exact ⟨hp, by dsimp [relative]; omega, by dsimp [relative]; omega,
-      by dsimp [relative]; omega, by dsimp [relative]; omega⟩
-  · intro q hq
-    obtain ⟨hr, h1, h2, h3, h4⟩ := (hD q).mp hq
-    have hqz : q.y ≤ q.z := by
-      unfold Residual Lattice translate at hr
-      dsimp at hr
-      omega
-    refine ⟨hr, by dsimp [translate]; omega, ?_⟩
-    rw [chartAt_later he (by dsimp [translate]; omega) (by dsimp [translate]; omega)
-      hs hmod (by dsimp [translate]; omega) (by dsimp [translate]; omega)]
-    have hlate : ¬(translate ⟨a, a + s, a + s⟩ q).z - a ≤ firstWidth L a := by
-      dsimp [translate]; omega
-    have hv : s < (translate ⟨a, a + s, a + s⟩ q).y - a := by
-      dsimp [translate]; omega
-    simp only [pairedChart, ite_eq_right hlate, ite_eq_left hv]
-
-private theorem chart_cross_good {L a s : ℤ} {p : Cut} (hL : 12 ≤ L) (hm : L % 4 = 0)
-    (ha : 0 ≤ a) (he : a % 2 = 0) (hb : a + 2 ≤ L) (hp : Residual L p)
-    (hx : a + 1 ≤ p.x) (hx' : p.x ≤ a + 2)
-    (hs : firstWidth L a ≤ s) (hmod : (s - firstWidth L a) % 4 = 0)
-    (hsM : s + 4 ≤ L - a)
-    (hz : s + 1 ≤ p.z - a) (hz' : p.z - a ≤ s + 4) (hy : p.y - a ≤ s) :
-    ChartGood L p (chartAt L p).1 (chartAt L p).2 := by
-  have hlate : ¬p.z - a ≤ firstWidth L a := by omega
-  have hcross : ¬s < p.y - a := by omega
-  rw [chartAt_later he hx hx' hs hmod hz hz', pairedChart, ite_eq_right hlate,
-    ite_eq_right hcross]
-  obtain ⟨hB, hBm, hlo, hup⟩ := width_properties hL hm ha he hb
-  by_cases ht : tooth L a s p
-  · rw [ite_eq_left ht]
-    have ht' := ht
-    unfold tooth at ht'
-    obtain ⟨hl, hlast, hd, hd'⟩ := ht'
-    obtain ⟨hw, hh, hhm, _⟩ := hlo hl
-    have hbelow : p.z < L := by
-      unfold Residual Lattice at hp
-      omega
-    refine ⟨trivial, ?_, ?_⟩
-    · simp only [Domain, relative]
-      omega
-    · intro q hq
-      change Domain .straightY q at hq
-      obtain ⟨hqx, hqz, hqy, hqy'⟩ := hq
-      let t := translate ⟨p.x, p.x + 1, p.z⟩ q
-      have htx : t.x = p.x := by dsimp [t, translate]; omega
-      have htz : t.z = p.z := by dsimp [t, translate]; omega
-      have hty : p.x + 1 ≤ t.y ∧ t.y ≤ p.x + 4 := by dsimp [t, translate]; omega
-      have htD : Residual L t := by
-        unfold Residual Lattice
-        omega
-      change Residual L t ∧ 0 < t.x ∧ chartAt L t = _
-      refine ⟨htD, by omega, ?_⟩
-      have htooth : tooth L a s t := by unfold tooth; omega
-      rw [chartAt_later he (by omega : a + 1 ≤ t.x) (by omega : t.x ≤ a + 2)
-        hs hmod (by omega : s + 1 ≤ t.z - a) (by omega : t.z - a ≤ s + 4),
-        pairedChart, ite_eq_right (by omega : ¬t.z - a ≤ firstWidth L a),
-        ite_eq_right (by omega : ¬s < t.y - a), ite_eq_left htooth]
-      simp [htx, htz]
-  · rw [ite_eq_right ht]
-    refine ⟨trivial, ?_, ?_⟩
-    · simp only [Domain, relative]
-      omega
-    · intro q hq
-      change Domain .straightZ q at hq
-      obtain ⟨hqx, hqy, hqz, hqz'⟩ := hq
-      let t := translate ⟨p.x, p.y, a + s + 1⟩ q
-      have htx : t.x = p.x := by dsimp [t, translate]; omega
-      have hty : t.y = p.y := by dsimp [t, translate]; omega
-      have htz : s + 1 ≤ t.z - a ∧ t.z - a ≤ s + 4 := by dsimp [t, translate]; omega
-      have htD : Residual L t := by
-        unfold Residual Lattice at hp ⊢
-        unfold tooth at ht
-        omega
-      change Residual L t ∧ 0 < t.x ∧ chartAt L t = _
-      refine ⟨htD, by omega, ?_⟩
-      have htooth : ¬tooth L a s t := by unfold tooth at ht ⊢; omega
-      rw [chartAt_later he (by omega : a + 1 ≤ t.x) (by omega : t.x ≤ a + 2)
-        hs hmod htz.1 htz.2,
-        pairedChart, ite_eq_right (by omega : ¬t.z - a ≤ firstWidth L a),
-        ite_eq_right (by omega : ¬s < t.y - a), ite_eq_right htooth]
-      simp [htx, hty]
-
-private theorem paired_chart_good {L : ℤ} {p : Cut} (hL : 12 ≤ L) (hm : L % 4 = 0)
-    (hp : Residual L p) (hx : 0 < p.x) :
-    ChartGood L p (chartAt L p).1 (chartAt L p).2 := by
-  let a := pairBase p.x
-  have ha : 0 ≤ a ∧ a % 2 = 0 ∧ a + 1 ≤ p.x ∧ p.x ≤ a + 2 := by
-    dsimp [a, pairBase]
-    omega
-  have hb : a + 2 ≤ L := by
-    have := hp.1
-    unfold Lattice at this
-    omega
-  by_cases hf : p.z - a ≤ firstWidth L a
-  · exact chart_first_good hL hm ha.1 ha.2.1 hb hp ha.2.2.1 ha.2.2.2 hf
-  · let s := intervalBase (firstWidth L a) (p.z - a)
-    have hs : firstWidth L a ≤ s ∧ (s - firstWidth L a) % 4 = 0 ∧
-        s + 1 ≤ p.z - a ∧ p.z - a ≤ s + 4 := by
-      dsimp [s, intervalBase]
-      omega
-    have hw := width_properties hL hm ha.1 ha.2.1 hb
-    have hsM : s + 4 ≤ L - a := by
-      have := hp.1
-      unfold Lattice at this
-      dsimp at hw
-      omega
-    by_cases hy : s < p.y - a
-    · exact chart_later_good hL hm ha.1 ha.2.1 hb hp ha.2.2.1 ha.2.2.2
-        hs.1 hs.2.1 hsM hs.2.2.1 hs.2.2.2 hy
-    · exact chart_cross_good hL hm ha.1 ha.2.1 hb hp ha.2.2.1 ha.2.2.2
-        hs.1 hs.2.1 hsM hs.2.2.1 hs.2.2.2 (by omega)
-
-private def pairedPath (L : ℤ) (p : Cut) : Path :=
-  let (k,o) := chartAt L p
-  fun j => translate o (localPath k (relative o p) j)
-
-private theorem pairedPath_good {L : ℤ} {p : Cut} (hL : 12 ≤ L) (hm : L % 4 = 0)
-    (hp : Residual L p) (hx : 0 < p.x) :
-    Good (fun q => Residual L q ∧ 0 < q.x) (pairedPath L) p := by
-  generalize hc : chartAt L p = chart
-  obtain ⟨k', o'⟩ := chart
-  have h := paired_chart_good hL hm hp hx
-  rw [hc] at h
-  obtain ⟨hk, hD, hr⟩ := h
-  dsimp only at hk hD hr
-  obtain ⟨⟨j,hj⟩, hdom, hstep, hsame⟩ := localPath_good hk hD
-  have hpath : pairedPath L p = fun j => translate o' (localPath k' (relative o' p) j) := by
-    simp [pairedPath, hc]
-  refine ⟨⟨j, ?_⟩, ?_, ?_, ?_⟩
-  · rw [hpath]
-    change translate o' (localPath k' (relative o' p) j) = p
-    rw [hj, translate_relative]
-  · intro i
-    rw [hpath]
-    exact ⟨(hr _ (hdom i)).1, (hr _ (hdom i)).2.1⟩
-  · intro i
-    rw [hpath]
-    exact step_translate o' (hstep i)
-  · intro i
-    rw [hpath]
-    have heq := (hr _ (hdom i)).2.2
-    funext j
-    simp only [pairedPath, heq, relative_translate]
-    rw [hsame i]
-
--- The Ferrers ribbon is described by its content and the moving even bead.
-private def content (L : ℤ) (p : Cut) : ℤ := p.y + p.z - L
-
-private def diagonalEnd (L c : ℤ) : ℤ :=
-  max 0 (min (L / 2 - 1) ((L - c) / 2)) +
-  max 0 (min (L - 2) ((L - 1 - c) / 2) - L / 2 + 1) +
-  max 0 (-c - L + 2)
-
-private def firstBead (c : ℤ) : ℤ := max 2 (2 * ((c + 1) / 2))
-
-private def diagonalShift (c : ℤ) : ℤ := max 0 ((1 - c) / 2)
-
-private theorem firstBead_even (c : ℤ) : firstBead c % 2 = 0 := by
-  unfold firstBead
-  omega
-
-private theorem diagonal_formula {L c : ℤ} (hmin : 8 ≤ L) (hm : L % 4 = 0)
-    (hc : 3 - L ≤ c) (hc' : c ≤ L - 2) :
-    diagonalEnd L c + firstBead c / 2 = L / 2 + diagonalShift c := by
-  unfold diagonalEnd firstBead diagonalShift
-  omega
-
--- This simplification is algebraically equal to the beta-number rule on all
--- occupied contents, including both ends of each selected ribbon.
-private def bead (L : ℤ) (p : Cut) : ℤ :=
-  2 * (L / 2 + diagonalShift (content L p) - (L - p.z))
-
-private def stop (L : ℤ) (p : Cut) : ℤ :=
-  content L p + (bead L p - content L p) % 4
-
-private def ribbonRow (L b c : ℤ) : ℤ :=
-  L / 2 + diagonalShift c - b / 2
-
-private def ribbonPoint (L b c : ℤ) : Cut :=
-  ⟨0, c + ribbonRow L b c, L - ribbonRow L b c⟩
-
-private theorem ribbon_bead_formula {L : ℤ} {p : Cut} (hmin : 8 ≤ L) (hm : L % 4 = 0)
-    (hc : 3 - L ≤ content L p) (hc' : content L p ≤ L - 2) :
-    bead L p = firstBead (content L p) +
-      2 * (diagonalEnd L (content L p) - (L - p.z)) := by
-  have hf := diagonal_formula hmin hm hc hc'
-  have he := firstBead_even (content L p)
-  unfold bead
-  omega
-
-private theorem ribbon_row_formula {L b c : ℤ} (hmin : 8 ≤ L) (hm : L % 4 = 0)
-    (hc : 3 - L ≤ c) (hc' : c ≤ L - 2) (hb : b % 2 = 0) :
-    ribbonRow L b c = diagonalEnd L c - (b - firstBead c) / 2 := by
-  have hf := diagonal_formula hmin hm hc hc'
-  have he := firstBead_even c
-  unfold ribbonRow
-  omega
-
-private def ribbonPath (L : ℤ) (p : Cut) : Path :=
-  fun j => ribbonPoint L (bead L p) (stop L p - 3 + j.val)
-
-private theorem ribbon_source {L : ℤ} {p : Cut} (hp : Residual L p)
-    (hx : p.x = 0) (hz : p.z < L) (hm : L % 4 = 0) :
-    2 ≤ bead L p ∧ bead L p ≤ L - 2 ∧ bead L p % 2 = 0 ∧
-      bead L p - L + 4 ≤ stop L p ∧ stop L p ≤ bead L p ∧
-      stop L p - 3 ≤ content L p ∧ content L p ≤ stop L p ∧
-      ribbonPoint L (bead L p) (content L p) = p := by
-  have hr := hp
-  unfold Residual Lattice at hr
-  have hbead : 2 ≤ bead L p ∧ bead L p ≤ L - 2 ∧ bead L p % 2 = 0 := by
-    unfold bead diagonalShift content
-    omega
-  refine ⟨hbead.1, hbead.2.1, hbead.2.2, ?_, ?_, ?_, ?_, ?_⟩
-  · simp only [stop, bead, content, diagonalShift]
-    omega
-  · simp only [stop, bead, content, diagonalShift]
-    omega
-  · unfold stop
-    omega
-  · unfold stop
-    omega
-  · cases p
-    simp only [ribbonPoint, ribbonRow, bead, content] at *
+private theorem correction_inverse {L i j : ℤ} {p : Cut} (hp : PrellbergFourPartClassifier.Lattice L p)
+    (hc : correctionPosition L p = some (i, j)) :
+    0 ≤ i ∧ 2 * i ≤ L ∧ 0 ≤ j ∧ j < L + 5 ∧ correctionPoint L i j = p := by
+  unfold correctionPosition at hc
+  unfold PrellbergFourPartClassifier.Lattice at hp
+  split at hc
+  · rename_i h
+    simp only [Option.some.injEq, Prod.mk.injEq] at hc
+    obtain ⟨rfl, rfl⟩ := hc
+    refine ⟨by omega, by omega, by omega, by omega, ?_⟩
+    rw [correctionPoint, ite_eq_left (by omega : p.x ≤ p.y)]
+    cases p
+    dsimp at *
     congr 1 <;> omega
+  · rename_i h
+    split at hc
+    · rename_i h'
+      simp only [Option.some.injEq, Prod.mk.injEq] at hc
+      obtain ⟨rfl, rfl⟩ := hc
+      refine ⟨by omega, by omega, by omega, by omega, ?_⟩
+      rw [correctionPoint, ite_eq_right (by omega : ¬p.z ≤ p.x), ite_eq_left (by omega : p.z ≤ L)]
+      cases p
+      dsimp at *
+      congr 1 <;> omega
+    · split at hc
+      · rename_i h'
+        simp only [Option.some.injEq, Prod.mk.injEq] at hc
+        obtain ⟨rfl, rfl⟩ := hc
+        refine ⟨by omega, by omega, by omega, by omega, ?_⟩
+        rw [correctionPoint, ite_eq_right (by omega : ¬L + p.y - p.x ≤ p.x),
+          ite_eq_right (by omega : ¬L + p.y - p.x ≤ L)]
+        cases p
+        dsimp at *
+        congr 1 <;> omega
+      · contradiction
 
-private theorem ribbon_vertex {L b ν c : ℤ} (hm : L % 4 = 0)
-    (hb : 2 ≤ b) (hb' : b ≤ L - 2) (he : b % 2 = 0)
-    (hn : b - L + 4 ≤ ν) (hn' : ν ≤ b) (hnm : (b - ν) % 4 = 0)
-    (hc : ν - 3 ≤ c) (hc' : c ≤ ν) :
-    Residual L (ribbonPoint L b c) ∧ (ribbonPoint L b c).x = 0 ∧
-      (ribbonPoint L b c).z < L ∧ bead L (ribbonPoint L b c) = b ∧
-      stop L (ribbonPoint L b c) = ν := by
-  have hcontent : content L (ribbonPoint L b c) = c := by
-    unfold content ribbonPoint
-    dsimp
+private theorem path_rank {L : ℤ} {f : Fin 4 → Cut}
+    (hD : ∀ j, Residual L (f j))
+    (hs : ∀ j : Fin 3, Step (f j.castSucc) (f j.succ)) (j : Fin 4) :
+    rank (f j) = rank (f 0) + j.val := by
+  have step (i : Fin 3) : rank (f i.succ) = rank (f i.castSucc) + 1 := by
+    have h := hs i
+    have h1 := (hD i.castSucc).1
+    have h2 := (hD i.succ).1
+    unfold Step at h
+    unfold PrellbergFourPartClassifier.Lattice at h1 h2
+    unfold rank
     omega
-  have hbead : bead L (ribbonPoint L b c) = b := by
-    unfold bead
-    rw [hcontent]
-    unfold ribbonPoint ribbonRow
-    dsimp
-    omega
-  refine ⟨?_, rfl, ?_, hbead, ?_⟩
-  · unfold Residual Lattice ribbonPoint ribbonRow diagonalShift
-    dsimp
-    omega
-  · unfold ribbonPoint ribbonRow diagonalShift
-    dsimp
-    omega
-  · unfold stop
-    rw [hcontent, hbead]
-    omega
+  have h0 := step 0
+  have h1 := step 1
+  have h2 := step 2
+  change rank (f 1) = rank (f 0) + 1 at h0
+  change rank (f 2) = rank (f 1) + 1 at h1
+  change rank (f 3) = rank (f 2) + 1 at h2
+  fin_cases j <;> simp_all
 
-private theorem ribbon_step (L b c : ℤ) :
-    Step (ribbonPoint L b c) (ribbonPoint L b (c + 1)) := by
-  unfold Step ribbonPoint ribbonRow diagonalShift
-  dsimp
+private def pointStatistic (L : ℕ) (p : Cut) : ℕ :=
+  match correctionPosition L p with
+  | some (i, j) => 2 * i.toNat + 4 * j.toNat
+  | none =>
+    let r := rank (select L p 0)
+    r + (rank p - r) * (L + 5)
+
+/-- The exponent on an ordered quadruple given by its three cut coordinates. -/
+def statistic {n : ℕ} (p : Composition n) : ℕ := pointStatistic (n - 4) (cuts p)
+
+private def Anchor (L : ℕ) :=
+  {p : Point L // Residual L p.val ∧ select L p.val 0 = p.val}
+
+private noncomputable instance (L : ℕ) : Fintype (Anchor L) := by
+  classical
+  unfold Anchor
+  infer_instance
+
+private theorem anchor_path {L : ℕ} (hmin : 8 ≤ L) (hm : L % 4 = 0)
+    (a : Anchor L) :
+    Good (Residual L) (select L) a.val.val := by
+  exact select_good (by omega) (by omega) a.property.1
+
+private def partitionMap {L : ℕ} (hmin : 8 ≤ L) (hm : L % 4 = 0) :
+    (Fin (L / 2 + 1) × Fin (L + 5)) ⊕ (Anchor L × Fin 4) → Point L
+  | .inl (i,j) => ⟨correctionPoint L i.val j.val,
+      (correction_good (by omega) (by omega) (by have := i.isLt; omega)
+        (by omega) (by have := j.isLt; omega)).1⟩
+  | .inr (a,j) => ⟨select L a.val.val j, ((anchor_path hmin hm a).2.1 j).1⟩
+
+private theorem partitionMap_injective {L : ℕ} (hmin : 8 ≤ L) (hm : L % 4 = 0) :
+    Function.Injective (partitionMap hmin hm) := by
+  have hc (i : Fin (L / 2 + 1)) (j : Fin (L + 5)) :
+      correctionPosition L (partitionMap hmin hm (.inl (i,j))).val = some ((i.val : ℤ), (j.val : ℤ)) :=
+    (correction_good (by omega) (by omega) (by have := i.isLt; omega)
+      (by omega) (by have := j.isLt; omega)).2.1
+  have hr (a : Anchor L) (j : Fin 4) :
+      correctionPosition L (partitionMap hmin hm (.inr (a,j))).val = none :=
+    (correction_none (partitionMap hmin hm (.inr (a,j))).property).mpr
+      ((anchor_path hmin hm a).2.1 j)
+  have ha (a : Anchor L) (j : Fin 4) :
+      select L (partitionMap hmin hm (.inr (a,j))).val 0 = a.val.val := by
+    change select L (select L a.val.val j) 0 = a.val.val
+    rw [(anchor_path hmin hm a).2.2.2 j, a.property.2]
+  have hj (a : Anchor L) (j : Fin 4) :
+      rank (partitionMap hmin hm (.inr (a,j))).val = rank a.val.val + j.val := by
+    change rank (select L a.val.val j) = _
+    rw [path_rank (anchor_path hmin hm a).2.1 (anchor_path hmin hm a).2.2.1, a.property.2]
+  rintro (⟨i,j⟩ | ⟨a,j⟩) (⟨i',j'⟩ | ⟨a',j'⟩) h
+  · have e := congrArg (fun p : Point L => correctionPosition L p.val) h
+    rw [hc, hc] at e
+    simp only [Option.some.injEq, Prod.mk.injEq, Int.natCast_inj] at e
+    exact congrArg Sum.inl (Prod.ext (Fin.ext e.1) (Fin.ext e.2))
+  · have e := congrArg (fun p : Point L => correctionPosition L p.val) h
+    rw [hc, hr] at e
+    contradiction
+  · have e := congrArg (fun p : Point L => correctionPosition L p.val) h
+    rw [hr, hc] at e
+    contradiction
+  · have ea := congrArg (fun p : Point L => select L p.val 0) h
+    rw [ha, ha] at ea
+    have eaa : a = a' := Subtype.ext (Subtype.ext ea)
+    subst a'
+    have ej := congrArg (fun p : Point L => rank p.val) h
+    rw [hj, hj] at ej
+    have e : j.val = j'.val := by omega
+    exact congrArg Sum.inr (Prod.ext rfl (Fin.ext e))
+
+private theorem partitionMap_surjective {L : ℕ} (hmin : 8 ≤ L) (hm : L % 4 = 0) :
+    Function.Surjective (partitionMap hmin hm) := by
+  intro p
+  cases h : correctionPosition L p.val with
+  | some ij =>
+    obtain ⟨i,j⟩ := ij
+    obtain ⟨hi, hi', hj, hj', he⟩ := correction_inverse p.property h
+    let ii : Fin (L / 2 + 1) := ⟨i.toNat, by omega⟩
+    let jj : Fin (L + 5) := ⟨j.toNat, by omega⟩
+    refine ⟨.inl (ii,jj), Subtype.ext ?_⟩
+    change correctionPoint L (ii.val : ℤ) (jj.val : ℤ) = p.val
+    simp [ii, jj, Int.toNat_of_nonneg hi, Int.toNat_of_nonneg hj, he]
+  | none =>
+    have hp := (correction_none p.property).mp h
+    obtain ⟨⟨j,hj⟩, hv, hs, same⟩ := select_good (by omega : 8 ≤ (L : ℤ))
+      (by omega : (L : ℤ) % 4 = 0) hp
+    let a : Anchor L := ⟨⟨select L p.val 0, (hv 0).1⟩, hv 0, congrFun (same 0) 0⟩
+    refine ⟨.inr (a,j), Subtype.ext ?_⟩
+    change select L (select L p.val 0) j = p.val
+    rw [same 0, hj]
+
+private noncomputable def partitionEquiv {L : ℕ} (hmin : 8 ≤ L) (hm : L % 4 = 0) :
+    (Fin (L / 2 + 1) × Fin (L + 5)) ⊕ (Anchor L × Fin 4) ≃ Point L :=
+  Equiv.ofBijective (partitionMap hmin hm)
+    ⟨partitionMap_injective hmin hm, partitionMap_surjective hmin hm⟩
+
+private def rectangleEquiv (L : ℕ) :
+    Point L ≃ {v : Fin 3 → Fin (L + 1) // Antitone v} where
+  toFun p :=
+    let z : Fin (L + 1) := ⟨p.val.z.toNat, by have h := p.property; unfold PrellbergFourPartClassifier.Lattice at h; omega⟩
+    let y : Fin (L + 1) := ⟨p.val.y.toNat, by have h := p.property; unfold PrellbergFourPartClassifier.Lattice at h; omega⟩
+    let x : Fin (L + 1) := ⟨p.val.x.toNat, by have h := p.property; unfold PrellbergFourPartClassifier.Lattice at h; omega⟩
+    ⟨![z,y,x], by
+      intro i j hij
+      have h := p.property
+      unfold PrellbergFourPartClassifier.Lattice at h
+      have hxy : x ≤ y := by change p.val.x.toNat ≤ p.val.y.toNat; omega
+      have hyz : y ≤ z := by change p.val.y.toNat ≤ p.val.z.toNat; omega
+      have hxz : x ≤ z := le_trans hxy hyz
+      fin_cases i <;> fin_cases j <;> simp_all⟩
+  invFun v := ⟨⟨(v.val 2).val, (v.val 1).val, (v.val 0).val⟩, by
+    have hxy := v.property (by decide : (1 : Fin 3) ≤ 2)
+    have hyz := v.property (by decide : (0 : Fin 3) ≤ 1)
+    have hL := (v.val 0).isLt
+    unfold PrellbergFourPartClassifier.Lattice
+    dsimp
+    omega⟩
+  left_inv p := by
+    have h := p.property
+    unfold PrellbergFourPartClassifier.Lattice at h
+    apply Subtype.ext
+    cases p with
+    | mk p hp =>
+      cases p
+      dsimp at *
+      congr 1 <;> omega
+  right_inv v := by
+    apply Subtype.ext
+    funext i
+    fin_cases i <;> simp
+
+private theorem gauss_lattice (L : ℕ) :
+    gauss (L + 3) 3 = ∑ p : Point L, X ^ rank p.val := by
+  rw [CylindricPartition.LiUncu.gauss_rectangle]
+  rw [← (rectangleEquiv L).sum_comp (fun v : {v : Fin 3 → Fin (L + 1) // Antitone v} =>
+    (X : ℤ[X]) ^ (∑ j, (v.val j).val))]
+  apply Finset.sum_congr rfl
+  intro p _
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
+  congr 1
+  have h := p.property
+  unfold PrellbergFourPartClassifier.Lattice at h
+  change p.val.z.toNat + (p.val.y.toNat + p.val.x.toNat) = rank p.val
+  unfold rank
   omega
 
-private theorem ribbonPath_good {L : ℤ} {p : Cut} (hp : Residual L p)
-    (hx : p.x = 0) (hz : p.z < L) (hm : L % 4 = 0) :
-    Good (fun q => Residual L q ∧ q.x = 0 ∧ q.z < L) (ribbonPath L) p := by
-  obtain ⟨hb, hb', he, hn, hn', hc, hc', hp'⟩ := ribbon_source hp hx hz hm
-  have hnm : (bead L p - stop L p) % 4 = 0 := by unfold stop; omega
-  have vertices (i : Fin 4) :
-      Residual L (ribbonPath L p i) ∧ (ribbonPath L p i).x = 0 ∧
-        (ribbonPath L p i).z < L ∧ bead L (ribbonPath L p i) = bead L p ∧
-        stop L (ribbonPath L p i) = stop L p := by
-    have hi := i.isLt
-    exact ribbon_vertex hm hb hb' he hn hn' hnm (by omega) (by omega)
-  refine ⟨?_, fun i => ⟨(vertices i).1, (vertices i).2.1, (vertices i).2.2.1⟩, ?_, ?_⟩
-  · let i : Fin 4 := ⟨(content L p - (stop L p - 3)).toNat, by omega⟩
-    refine ⟨i, ?_⟩
-    have hi : stop L p - 3 + (i.val : ℤ) = content L p := by dsimp [i]; omega
-    simp only [ribbonPath, hi, hp']
-  · intro i
-    have h := ribbon_step L (bead L p) (stop L p - 3 + (i.val : ℤ))
-    unfold ribbonPath
-    simpa only [Fin.val_castSucc, Fin.val_succ, Int.natCast_succ, add_assoc] using h
-  · intro i
-    have hv := vertices i
-    funext j
-    change ribbonPoint L (bead L (ribbonPath L p i)) (stop L (ribbonPath L p i) - 3 + j.val) = _
-    rw [hv.2.2.2.1, hv.2.2.2.2]
-    rfl
+private noncomputable def series (r d : ℕ) : ℤ[X] := ∑ i : Fin r, X ^ (i.val * d)
 
--- Direct formulas in terms of the original beta-number counts.
-private def originalBead (L : ℤ) (p : Cut) : ℤ :=
-  firstBead (content L p) + 2 * (diagonalEnd L (content L p) - (L - p.z))
+private theorem series_four (d : ℕ) :
+    series 4 d = 1 + X ^ d + X ^ (2 * d) + X ^ (3 * d) := by
+  simp [series, Fin.sum_univ_succ, add_assoc]
 
-private def originalRibbon (L : ℤ) (p : Cut) : Path :=
-  let b := originalBead L p
-  let ν := content L p + (b - content L p) % 4
-  fun j =>
-    let c := ν - 3 + j.val
-    let i := diagonalEnd L c - (b - firstBead c) / 2
-    ⟨0, c + i, L - i⟩
+private theorem series_mul_step (r d : ℕ) :
+    series r d * (X ^ d - 1) = X ^ (r * d) - 1 := by
+  rw [series, Fin.sum_univ_eq_sum_range (fun i => (X : ℤ[X]) ^ (i * d)) r]
+  have h := geom_sum_mul ((X : ℤ[X]) ^ d) r
+  simp only [← pow_mul, Nat.mul_comm d] at h
+  exact h
 
-private theorem originalRibbon_eq {L : ℤ} {p : Cut} (hmin : 8 ≤ L) (hm : L % 4 = 0)
-    (hp : Residual L p) (hx : p.x = 0) (hz : p.z < L) :
-    originalRibbon L p = ribbonPath L p := by
-  have hc : 3 - L ≤ content L p ∧ content L p ≤ L - 2 := by
-    unfold content Residual Lattice at *
-    omega
-  have hb : originalBead L p = bead L p := (ribbon_bead_formula hmin hm hc.1 hc.2).symm
-  obtain ⟨hbmin, hbmax, he, hn, hn', _, _, _⟩ := ribbon_source hp hx hz hm
-  funext j
-  have hj := j.isLt
-  have hrow := ribbon_row_formula (b := bead L p) (c := stop L p - 3 + j.val)
-    hmin hm (by omega) (by omega) he
-  unfold originalRibbon ribbonPath
-  rw [hb]
-  change (⟨0, _, _⟩ : Cut) = ribbonPoint L (bead L p) (stop L p - 3 + j.val)
-  unfold ribbonPoint
-  rw [hrow]
+private theorem chainSeries (C : ℕ) :
+    series 4 1 * series C 4 = series C 1 * series 4 C := by
+  have hX : (X : ℤ[X]) ≠ 1 := by simpa only [C_1] using X_ne_C (1 : ℤ)
+  apply mul_right_cancel₀ (sub_ne_zero.mpr hX)
+  calc
+    _ = series C 4 * (series 4 1 * (X ^ 1 - 1)) := by rw [pow_one]; ac_rfl
+    _ = X ^ (C * 4) - 1 := by rw [series_mul_step, Nat.mul_one, series_mul_step]
+    _ = series 4 C * (series C 1 * (X ^ 1 - 1)) := by
+      rw [series_mul_step, Nat.mul_one, series_mul_step, Nat.mul_comm C]
+    _ = _ := by rw [pow_one]; ac_rfl
+
+private theorem sum_partition {L : ℕ} (hmin : 8 ≤ L) (hm : L % 4 = 0)
+    (f : Cut → ℤ[X]) :
+    ∑ p : Point L, f p.val =
+      (∑ i : Fin (L / 2 + 1), ∑ j : Fin (L + 5), f (correctionPoint L i.val j.val)) +
+        ∑ a : Anchor L, ∑ j : Fin 4, f (select L a.val.val j) := by
+  rw [← (partitionEquiv hmin hm).sum_comp (fun p : Point L => f p.val)]
+  rw [Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_prod_type]
   rfl
 
-private def topStart (p : Cut) : ℤ := p.y - (p.y - 5) % 4
-
-private def topPath (L : ℤ) (p : Cut) : Path :=
-  fun j => ⟨0, topStart p + j.val, L⟩
-
-private theorem topPath_good {L : ℤ} {p : Cut} (hm : L % 4 = 0)
-    (hp : Residual L p) (hx : p.x = 0) (hz : p.z = L) :
-    Good (fun q => Residual L q ∧ q.x = 0 ∧ q.z = L) (topPath L) p := by
-  have hy : 5 ≤ p.y ∧ p.y ≤ L := by unfold Residual Lattice at hp; omega
-  have hstart : 5 ≤ topStart p ∧ topStart p + 3 ≤ L ∧ (topStart p - 5) % 4 = 0 := by
-    unfold topStart
+private theorem correction_weights {L : ℕ} (hmin : 8 ≤ L)
+    (i : Fin (L / 2 + 1)) (j : Fin (L + 5)) :
+    rank (correctionPoint L i.val j.val) = 2 * i.val + j.val ∧
+      pointStatistic L (correctionPoint L i.val j.val) = 2 * i.val + 4 * j.val := by
+  obtain ⟨_, hc, hr⟩ := correction_good (L := L) (i := i.val) (j := j.val)
+    (by omega) (by omega) (by have := i.isLt; omega) (by omega) (by have := j.isLt; omega)
+  constructor
+  · rw [hr]
     omega
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · let i : Fin 4 := ⟨(p.y - topStart p).toNat, by unfold topStart; omega⟩
-    refine ⟨i, ?_⟩
-    have hi : topStart p + (i.val : ℤ) = p.y := by
-      dsimp [i, topStart]
-      omega
-    cases p
-    simp_all [topPath]
-  · intro i
-    have hi := i.isLt
-    simp only [topPath, Residual, Lattice]
-    dsimp
-    simp only [true_and, and_true]
-    omega
-  · intro i
-    unfold Step topPath
-    dsimp
-    omega
-  · intro i
-    have hi := i.isLt
-    funext j
-    have hs : topStart (topPath L p i) = topStart p := by
-      change topStart p + (i.val : ℤ) - (topStart p + i.val - 5) % 4 = topStart p
-      omega
-    change (⟨0, topStart (topPath L p i) + j.val, L⟩ : Cut) = _
-    rw [hs]
-    rfl
+  · simp [pointStatistic, hc]
 
-/-- The selected four-point path in the residual lattice, using the finite
-base template, paired positive layers and the zero-layer ribbons. -/
-def select (L : ℤ) (p : Cut) : Fin 4 → Cut :=
-  if L = 8 then localPath .base p
-  else if p.x = 0 then
-    if p.z = L then topPath L p else originalRibbon L p
-  else pairedPath L p
+private theorem residual_weights {L : ℕ} (hmin : 8 ≤ L) (hm : L % 4 = 0)
+    (a : Anchor L) (j : Fin 4) :
+    rank (select L a.val.val j) = rank a.val.val + j.val ∧
+      pointStatistic L (select L a.val.val j) = rank a.val.val + j.val * (L + 5) := by
+  have h := anchor_path hmin hm a
+  have hr := path_rank h.2.1 h.2.2.1 j
+  rw [a.property.2] at hr
+  refine ⟨hr, ?_⟩
+  have hc := (correction_none (h.2.1 j).1).mpr (h.2.1 j)
+  simp only [pointStatistic, hc, h.2.2.2 j, a.property.2, hr, Nat.add_sub_cancel_left]
 
-private theorem select_good {L : ℤ} {p : Cut} (hmin : 8 ≤ L) (hm : L % 4 = 0)
-    (hp : Residual L p) :
-    Good (Residual L) (select L) p := by
-  by_cases hbase : L = 8
-  · subst L
-    have h := localPath_good (k := .base) trivial hp
-    have he : select 8 = localPath .base := by funext q; simp [select]
-    rw [he]
-    exact h
-  · have hL : 12 ≤ L := by omega
-    by_cases hx : p.x = 0
-    · by_cases hz : p.z = L
-      · obtain ⟨hmem, hv, hstep, hsame⟩ := topPath_good hm hp hx hz
-        have hsel : select L p = topPath L p := by simp [select, hbase, hx, hz]
-        refine ⟨?_, ?_, ?_, ?_⟩
-        · rw [hsel]; exact hmem
-        · rw [hsel]; exact fun i => (hv i).1
-        · rw [hsel]; exact hstep
-        · intro i
-          rw [hsel]
-          simp only [select, ite_eq_right hbase, ite_eq_left (hv i).2.1,
-            ite_eq_left (hv i).2.2]
-          exact hsame i
-      · have hlt : p.z < L := by have := hp.1; unfold Lattice at this; omega
-        obtain ⟨hmem, hv, hstep, hsame⟩ := ribbonPath_good hp hx hlt hm
-        have hsel : select L p = ribbonPath L p := by
-          simp [select, hbase, hx, hz, originalRibbon_eq hmin hm hp hx hlt]
-        refine ⟨?_, ?_, ?_, ?_⟩
-        · rw [hsel]; exact hmem
-        · rw [hsel]; exact fun i => (hv i).1
-        · rw [hsel]; exact hstep
-        · intro i
-          rw [hsel]
-          have hne : (ribbonPath L p i).z ≠ L := by have := (hv i).2.2; omega
-          simp only [select, ite_eq_right hbase, ite_eq_left (hv i).2.1, ite_eq_right hne]
-          rw [originalRibbon_eq hmin hm (hv i).1 (hv i).2.1 (hv i).2.2]
-          exact hsame i
-    · have hpos : 0 < p.x := by have := hp.1; unfold Lattice at this; omega
-      obtain ⟨hmem, hv, hstep, hsame⟩ := pairedPath_good hL hm hp hpos
-      have hsel : select L p = pairedPath L p := by simp [select, hbase, hx]
-      refine ⟨?_, ?_, ?_, ?_⟩
-      · rw [hsel]; exact hmem
-      · rw [hsel]; exact fun i => (hv i).1
-      · rw [hsel]; exact hstep
-      · intro i
-        rw [hsel]
-        have hne : (pairedPath L p i).x ≠ 0 := by have := (hv i).2; omega
-        simp [select, hbase, hne, hsame i]
+private theorem partition_identity {L : ℕ} (hmin : 8 ≤ L) (hm : L % 4 = 0) :
+    series 4 1 * (∑ p : Point L, X ^ pointStatistic L p.val) =
+      (∑ p : Point L, X ^ rank p.val) * series 4 (L + 5) := by
+  have stretch (r w d : ℕ) :
+      (∑ j : Fin r, (X : ℤ[X]) ^ (w + j.val * d)) = X ^ w * series r d := by
+    simp only [series, Finset.mul_sum, pow_add]
+  have oldWeights :
+      (∑ p : Point L, (X : ℤ[X]) ^ rank p.val) =
+        (∑ i : Fin (L / 2 + 1), X ^ (2 * i.val) * series (L + 5) 1) +
+          ∑ a : Anchor L, X ^ rank a.val.val * series 4 1 := by
+    rw [sum_partition hmin hm (fun p => X ^ rank p)]
+    congr 1
+    · apply Finset.sum_congr rfl
+      intro i _
+      rw [← stretch]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [(correction_weights hmin i j).1, Nat.mul_one]
+    · apply Finset.sum_congr rfl
+      intro a _
+      rw [← stretch]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [(residual_weights hmin hm a j).1, Nat.mul_one]
+  have newWeights :
+      (∑ p : Point L, (X : ℤ[X]) ^ pointStatistic L p.val) =
+        (∑ i : Fin (L / 2 + 1), X ^ (2 * i.val) * series (L + 5) 4) +
+          ∑ a : Anchor L, X ^ rank a.val.val * series 4 (L + 5) := by
+    rw [sum_partition hmin hm (fun p => X ^ pointStatistic L p)]
+    congr 1
+    · apply Finset.sum_congr rfl
+      intro i _
+      rw [← stretch]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [(correction_weights hmin i j).2, Nat.mul_comm 4 j.val]
+    · apply Finset.sum_congr rfl
+      intro a _
+      rw [← stretch]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [(residual_weights hmin hm a j).2]
+  rw [oldWeights, newWeights, mul_add, add_mul, Finset.mul_sum, Finset.sum_mul]
+  congr 1
+  · apply Finset.sum_congr rfl
+    intro i _
+    calc
+      _ = X ^ (2 * i.val) * (series 4 1 * series (L + 5) 4) := by ac_rfl
+      _ = X ^ (2 * i.val) * (series (L + 5) 1 * series 4 (L + 5)) := by rw [chainSeries]
+      _ = _ := by rw [mul_assoc]
+  · rw [Finset.mul_sum, Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro a _
+    ac_rfl
+
+/-- Generating polynomial of the four-part statistic. -/
+noncomputable def compositionPolynomial (n : ℕ) : ℤ[X] :=
+  ∑ p : Composition n, X ^ statistic p
+
+/-- Prellberg's identity on positive ordered quadruples, for totals at least
+twelve divisible by four. -/
+theorem composition_identity (n : ℕ) (hn : 12 ≤ n) (hdiv : 4 ∣ n) :
+    (1 + X + X ^ 2 + X ^ 3) * compositionPolynomial n =
+      gauss (n - 1) 3 * (1 + X ^ (n + 1) + X ^ (2 * (n + 1)) + X ^ (3 * (n + 1))) := by
+  have hmin : 8 ≤ n - 4 := by omega
+  have hmod : (n - 4) % 4 = 0 := by omega
+  have hindex : n - 4 + 3 = n - 1 := by omega
+  have hstep : n - 4 + 5 = n + 1 := by omega
+  have h := partition_identity hmin hmod
+  rw [← gauss_lattice, hindex, hstep, series_four, series_four] at h
+  rw [← (compositionEquiv (by omega : 4 ≤ n)).sum_comp
+    (fun p : Point (n - 4) => (X : ℤ[X]) ^ pointStatistic (n - 4) p.val)] at h
+  change (1 + X ^ 1 + X ^ (2 * 1) + X ^ (3 * 1)) * compositionPolynomial n = _ at h
+  simpa only [pow_one, mul_one] using h
 
 end D5.S3.Combinatorics.Compositions.PrellbergFourPart
