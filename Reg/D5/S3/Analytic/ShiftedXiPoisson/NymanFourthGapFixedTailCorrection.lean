@@ -21,7 +21,8 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanThreeGapSplitting (unitSimplexIntegral)
 
 private abbrev latticeSignature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, Σ _ : ℝ, Σ _ : ℝ, Σ _ : List ℝ, Σ _ : ℕ, Σ _ : ℕ, ℝ)
+  _root_.Reg.Support.SingleDependentReadout.signature
+    (Σ _ : ℝ, Σ _ : ℝ, Σ _ : ℝ, Σ _ : List ℝ, Σ _ : ℕ, Σ _ : ℕ, ℝ)
     (fun _ => ℝ) (fun _ => ℝ)
 
 private def actualLattice : Realization latticeSignature :=
@@ -76,8 +77,9 @@ private theorem actual_lattice_dependence : ObservationalDependence latticeSigna
   intro role
   cases role
   by_contra! h
-  have hsame := h ⟨0, 0, 0, [], 1, 0, 0⟩ (0 : ℝ) (1 / 2)
-  norm_num [actualLattice, realize, rate, positiveRemainder, reciprocalProduct] at hsame
+  have hsame := h ⟨0, 0, 0, [], 1, 1, 1⟩ (0 : ℝ) (1 / 2)
+  norm_num [actualLattice, realize, rate] at hsame
+  norm_num [positiveRemainder.eq_1, reciprocalProduct] at hsame
 
 def latticeFamily :
     Registration latticeArena (type_of% @fourthGap_fixed_tail_first_correction) where
@@ -91,7 +93,8 @@ def latticeFamily :
 def latticeAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@fourthGap_fixed_tail_first_correction) (Realization latticeSignature) Unit Unit where
   unitName := `D5.S3.Analytic.ShiftedXiPoisson.NymanFourthGapFixedTailCorrection.latticeAudit
-  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanFourthGapFixedTailCorrection.latticeFamily
+  realizationName :=
+    `Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanFourthGapFixedTailCorrection.latticeFamily
   realizationSource := none
   generated := false
   arena := .source ⟨latticeArena⟩
