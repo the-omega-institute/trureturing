@@ -119,7 +119,8 @@ internal sealed class EntanglementAssistedCommunicationValueDocument : IScribeDo
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("chitambar-et-al-2023-entanglement-assisted-communication-value-bound"),
                     ResolutionKind.Proved)),
-            Paragraph(Text("The fixed-error capacity of a measurement channel also depends on how its information variance changes near a capacity-achieving output. In the Song-Fang quartic example, this tradeoff gives a correction of order n to the power one third even when encoders may entangle inputs across channel uses. The leading coefficient is explicit for product and separable encoders. The unrestricted coefficient remains open."))
+            Paragraph(Text("The fixed-error capacity of a measurement channel also depends on how its information variance changes near a capacity-achieving output. In the Song-Fang quartic example, this tradeoff gives a correction of order n to the power one third even when encoders may entangle inputs across channel uses. The leading coefficient is explicit for product and separable encoders. The unrestricted coefficient remains open.")),
+            Paragraph(Text("Four-output measurement channels can share the same capacity and dispersion and still have different third-order capacity scales. A Jacobi matrix construction makes the boundary entropy deficit vanish to order 2d for each fixed d at least two. The correction has order n to the power (d minus one) over (2d minus one) for every fixed error other than one half, including for codewords entangled across channel uses."))
         )));
 
     private static DocumentBlock Node(string id, string title, string declaration, Formula formula,

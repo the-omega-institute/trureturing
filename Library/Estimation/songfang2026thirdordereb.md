@@ -53,3 +53,37 @@ At error \(1/2\), the product and separable expansion is
 \(nC+\tfrac12\log n+O(1)\) by its fixed additive subchannel and a
 uniform likelihood converse. The unrestricted leading coefficient
 remains open. [Finite-blocklength likelihood bounds](https://doi.org/10.1109/TIT.2010.2043769) · [Derivations](https://github.com/the-omega-institute/trureturing-requests/issues/1701)
+
+## A family of third-order capacity scales
+
+For every fixed \(d\ge2\), there is a measurement channel
+with input dimension \(4d\) and four classical outputs whose
+third-order correction has order \(n^{(d-1)/(2d-1)}\) at
+each fixed error other than \(1/2\). The channels all have
+\(C=(\log 2)/4\) and \(V=11(\log 2)^2/16\). The upper bound
+allows entanglement across channel inputs. The orders \(n^{1/3}\),
+\(n^{2/5}\) and \(n^{3/7}\) arise from boundary entropy
+deficits of orders four, six and eight, respectively.
+
+For the construction, tune the links and diagonal entries of
+a Jacobi matrix so that its ground-eigenvalue curve matches
+the Legendre transform of the entropy level through order
+\(2d-1\). The truncated lowering operator gives a positive
+first unmatched coefficient. The finite-dimensional boundary
+is attained by ground states of the matrix pencil, and the
+output variance changes linearly along it. A global bound
+of \(O(\ell^{1/(2d)})\) for variance drift at entropy deficit
+\(\ell\) extends the adaptive converse from the quartic
+example to every fixed \(d\). Cyclic product codes attain
+the matching order. [Construction and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1701#issuecomment-7455349303)
+
+## Noiseless feedback in the quartic example
+
+A two-block output-feedback code updates its second-block
+tilt using the likelihood of the first block. At every fixed
+error this strictly improves the \(n^{1/3}\) coefficient
+over product and separable codes without feedback. At error
+\(1/2\), feedback gives a positive \(n^{1/3}\) correction.
+The adaptive converse matches this order. The leading
+coefficient for entangled inputs without feedback remains
+open. [Feedback proof](https://github.com/the-omega-institute/trureturing-requests/issues/1701#issuecomment-7455159665)
