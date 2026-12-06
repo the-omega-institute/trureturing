@@ -5,69 +5,11 @@
    anchors: []
    utility: none
    digest: The corrected face-cofactor ordering gives a true strict full-turn bound for each shared owner of the 160-tet carrier. -/
-import D5.S3.Geometry.Hyperideal.CFMPRationalAngleWinding
-import D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPPhysicalCorner
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.FieldSimp
+import D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPPhysicalWinding
 import Mathlib.Tactic.Linarith
 
-open Real CFMPAngleWind CFMPMixedSplice CFMPPhysicalCorner
+open Real CFMPAngleWind CFMPMixedSplice CFMPPhysicalCorner CFMPPhysicalWind CFMPPhysicalLinked
 namespace CFMPActualFaceOrder
-
-private noncomputable def raw (n : ℤ) : ℝ := (n : ℝ) / 20
-
-private theorem intCorner_pass (x a b d e p : ℤ)
-    (h : lowerCorner x a b d e p = true) :
-    0 < p ∧ 0 ≤ cos (angle 10000 p) ∧
-    (cos (angle 10000 p))^2 ≤ 1 ∧
-    pass (cos (angle 10000 p)) (raw x) 1 (raw a) (raw b) (raw d) (raw e) := by
-  let n := 20*(a*d+b*e)+x*(a*e+b*d)-20*(x*x-400)
-  let g := ga x a b * ga x d e
-  let v : ℤ := 10000^2-p^2
-  let r : ℤ := 10000^2+p^2
-  have hs : 0 < p ∧ 0 < v ∧ 0 < g ∧ (n ≤ 0 ∨ n*n*r*r < v*v*g) :=
-    of_decide_eq_true h
-  have hv : (0:ℝ) < (v : ℝ) := by exact_mod_cast hs.2.1
-  have hr : (0:ℝ) < (r : ℝ) := by push_cast [r]; positivity
-  have hcos : cos (angle 10000 p) = (v : ℝ) / (r : ℝ) := by
-    rw [cos_angle_exact (D := 10000) (by decide)]
-    norm_num [v,r]
-  have hc : 0 ≤ cos (angle 10000 p) := hcos.symm ▸ (div_pos hv hr).le
-  refine ⟨hs.1, hc, ?_, ?_⟩
-  · nlinarith only [cos_le_one (angle 10000 p), hc,
-      mul_nonneg (sub_nonneg.mpr (cos_le_one (angle 10000 p))) (show 0 ≤ 1 + cos (angle 10000 p) by linarith)]
-  have hP : linP (raw x) 1 (raw a) (raw b) (raw d) (raw e) = (n : ℝ) / 8000 := by
-    unfold linP raw n
-    push_cast
-    ring
-  have hQ : linkQ (raw x) (raw a) (raw b) * linkQ (raw x) (raw d) (raw e) = (g : ℝ) / 64000000 := by
-    unfold linkQ raw g ga
-    push_cast
-    ring
-  unfold pass gap
-  rw [hP,hQ,hcos]
-  rcases hs.2.2.2 with ht | ht
-  · left
-    exact div_nonpos_of_nonpos_of_nonneg (by exact_mod_cast ht) (by norm_num)
-  · right
-    have hz : (n:ℝ)*(n:ℝ)*(r:ℝ)*(r:ℝ) < (v:ℝ)*(v:ℝ)*(g:ℝ) := by exact_mod_cast ht
-    apply sub_nonneg.mpr
-    have hd : 0 < (r:ℝ)^2 * 64000000 := by positivity
-    rw [div_pow, div_pow]
-    -- Cancel the common positive square of 20³.
-    rw [div_mul_div_comm]
-    norm_num
-    apply (div_le_div_iff₀ (by norm_num) hd).mpr
-    nlinarith only [hz]
-
-private def pick (n : ℤ) (i : Bool) : ℤ := if i then n else 20
-
-private theorem pick_mem (n : ℤ) (i : Bool) : pick n i ∈ choices n := by
-  cases i <;> simp [pick,choices]
-
-private theorem raw_pick (n : ℤ) (i : Bool) : raw (pick n i) = edgeEnd (raw n) i := by
-  cases i <;> norm_num [pick,raw,edgeEnd]
 
 /-- The public 26-by-16 exact table is consumed by the continuous physical box bound. -/
 private theorem true_sector_angle_lower (x A B D E : ℕ) (p : ℤ)
@@ -107,11 +49,8 @@ theorem directionLookup_mem (w : List Nat) (hp : 0 < directionLookup w) :
     simp only [Option.map_some,Option.getD_some]
     exact hz ▸ hm
 
-def truePrefixTimes (v : Nat) (row : List Nat) : List Nat :=
-  (row.flatMap fun t => [t, faceMove v t]).take 12
-
 theorem true_prefix_lookup_pos (u v : Nat) (row : List Nat) (hm : (u,v,row) ∈ orbitRows)
-    (t : Nat) (ht : t ∈ truePrefixTimes v row) :
+    (t : Nat) (ht : t ∈ physicalPrefixTimes v row) :
     0 < directionLookup (capWord 3 u v t) := by
   have hp := List.all_eq_true.mp literalMixedPasses.2 (u,v,row) hm
   change ownerPasses (ownerWord u v row) = true at hp
@@ -152,22 +91,15 @@ private theorem true_owner_local (L : Nat × Nat × Nat → ℝ) (u v t : Nat)
     rw [hc]
     simpa only [← hword, ← hAtCap] using h
 
-private theorem map_sum_le {α : Type} (xs : List α) (f g : α → ℝ)
-    (h : ∀ x ∈ xs, f x ≤ g x) : (xs.map f).sum ≤ (xs.map g).sum := by
-  induction xs with
-  | nil => simp
-  | cons y ys ih =>
-    simpa using add_le_add (h y (by simp)) (ih (fun x hm => h x (List.mem_cons_of_mem _ hm)))
-
 /-- Actual, positive-side box lower bound for a protected owner prefix, with
 one raw value per protected physical owner key. The omitted other sectors are
 not needed for this strict full-turn bound. -/
 theorem true_owner_prefix_full_turn (L : Nat × Nat × Nat → ℝ)
     (u v : Nat) (row : List Nat) (hm : (u,v,row) ∈ orbitRows)
-    (hAtCap : ∀ t ∈ truePrefixTimes v row, L (key u v t) = raw (capAt 3 u v t))
-    (hbox : ∀ t ∈ truePrefixTimes v row, ∀ i j : Nat,
+    (hAtCap : ∀ t ∈ physicalPrefixTimes v row, L (key u v t) = raw (capAt 3 u v t))
+    (hbox : ∀ t ∈ physicalPrefixTimes v row, ∀ i j : Nat,
       1 ≤ L (key i j t) ∧ L (key i j t) ≤ raw (capAt 3 i j t)) :
-    2 * π < ((truePrefixTimes v row).map (trueOwnerAngle L u v)).sum := by
+    2 * π < ((physicalPrefixTimes v row).map (trueOwnerAngle L u v)).sum := by
   apply (literal_mixed_surrogate_prefix_angles u v row hm).trans_le
   rw [ownerWord, List.map_map]
   apply map_sum_le
@@ -179,8 +111,8 @@ theorem true_owner_prefix_full_turn (L : Nat × Nat × Nat → ℝ)
 alone supplies the strict inequality. -/
 theorem true_owner_full_turn (L : Nat × Nat × Nat → ℝ)
     (u v : Nat) (row : List Nat) (hm : (u,v,row) ∈ orbitRows)
-    (hAtCap : ∀ t ∈ truePrefixTimes v row, L (key u v t) = raw (capAt 3 u v t))
-    (hbox : ∀ t ∈ truePrefixTimes v row, ∀ i j : Nat,
+    (hAtCap : ∀ t ∈ physicalPrefixTimes v row, L (key u v t) = raw (capAt 3 u v t))
+    (hbox : ∀ t ∈ physicalPrefixTimes v row, ∀ i j : Nat,
       1 ≤ L (key i j t) ∧ L (key i j t) ≤ raw (capAt 3 i j t)) :
     2 * π < (((row.flatMap fun t => [t,faceMove v t]).map (trueOwnerAngle L u v)).sum) := by
   let xs := row.flatMap fun t => [t,faceMove v t]
