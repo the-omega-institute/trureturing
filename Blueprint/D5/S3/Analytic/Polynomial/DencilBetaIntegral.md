@@ -64,3 +64,4 @@ The Lean identities cover the real integral and split. The continuation, the est
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilBetaIntegral.eval_secondDerivative_neg_eq_betaSplit`
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilBetaIntegral.realBetaIntegral`
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilBetaIntegral.terminatingPolynomial`
+- Dependency: [D5/S3/Analytic/Polynomial/DencilLagAbel](DencilLagAbel.md)
