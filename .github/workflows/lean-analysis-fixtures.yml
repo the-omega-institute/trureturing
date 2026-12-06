@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - source-pr-watch-arm
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'source-pr-watch-arm' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -252,4 +253,49 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  source-pr-watch-arm:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'source-pr-watch-arm' && github.ref == 'refs/heads/integration-ci-source-pr-watch-arm-1d2680ed15'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
+      statuses: read
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: '1.99.1'
+      CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      WATCH_REFS: '{"retired":"6471f13cb36f866269faf65acec0bac17cff38f8","candidate":"540cce560962b662cdfcc25cab6a520512924b90","rollback":"7c66dbab6e8ea7540054ff344f671e600c869948","restored":"95da0fe2c586974531f0662a143e4122b921eff1"}'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/source-pr-watch-arm
+          persist-credentials: false
+      - run: cp controller/.github/fixtures/source-pr-watch-arm/measure.py "$RUNNER_TEMP/measure.py"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.WATCH_REFS).restored }}
+          fetch-depth: 6
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Provision the source release Rust toolchain
+        run: rustup toolchain install 1.99.1 --profile minimal
+      - name: Exercise the explicit PR watcher before and after retirement and a single release rollback
+        run: python3 "$RUNNER_TEMP/measure.py"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-pr-watch-arm
+          path: ${{ runner.temp }}/pr-watch-evidence
           if-no-files-found: error
