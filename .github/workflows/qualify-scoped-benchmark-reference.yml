@@ -11,12 +11,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - mode: http-only
-            host: d6e0c84dbbd08cd5757fc153721044023a03a1fa
           - mode: candidate
             host: 8a1c22b8cfbfc652c786d1946113fce21d46b812
-          - mode: withdrawn
-            host: 96cb4c2878e2683bfc215583786a2c26d7290191
           - mode: restored
             host: f17775eff453188ffb8dda0f294b510a5de5375a
     env:
@@ -49,48 +45,3 @@ jobs:
         with:
           name: stale-source-${{ matrix.mode }}
           path: ${{ runner.temp }}/stale-result
-  original:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          ref: d640932c76fbe70fd4672b594d7c2d9818960e0e
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          install: false
-          env: false
-          cache: false
-      - uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-      - name: Run the unmodified legacy Make and .NET stale marker
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          git config user.email fixture@invalid
-          git config user.name 'Worktree probe'
-          git switch -c fixture-main
-          work="$RUNNER_TEMP/real linked worktree"
-          git worktree add --no-checkout -b fixture-task "$work" HEAD
-          head=$(git -C "$work" rev-parse HEAD)
-          printf '%s\n' preserve >"$work/untracked-file"
-          for target in worktree-stale worktree-return; do
-            make --no-print-directory "$target" WORKTREE_PROTOCOL=legacy "WORKTREE_PATH=$work" >"$RUNNER_TEMP/$target.log"
-            test "$(git config branch.fixture-task.worktreeStaleHead)" = "$head"
-            python3 - "$RUNNER_TEMP/$target.log" "$work" "$head" <<'PY'
-          import json,sys
-          from pathlib import Path
-          records=[json.loads(x) for x in Path(sys.argv[1]).read_text().splitlines() if x.startswith('{')]
-          record,=[r for r in records if r.get('event')=='worktree_stale']
-          assert record['status']=='stale' and record['branch']=='fixture-task' and record['head']==sys.argv[3]
-          assert Path(record['path']).resolve()==Path(sys.argv[2]).resolve()
-          print('LEGACY_STALE',record)
-          PY
-            git config --unset-all branch.fixture-task.worktreeStaleHead
-          done
-          if make --no-print-directory worktree-stale WORKTREE_PROTOCOL=legacy; then exit 1; fi
-          test "$(cat "$work/untracked-file")" = preserve

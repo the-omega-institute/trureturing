@@ -26,6 +26,7 @@ def exercise(invoke, out):
         linked = Path(folder).resolve() / 'linked tree'
         detached = Path(folder).resolve() / 'detached tree'
         paths = []
+        main_branch = None
         def make(label, cwd, target, path=None, expected_error=None):
             trust = os.environ.get('MISE_TRUSTED_CONFIG_PATHS', '')
             args = ['env', 'MISE_TRUSTED_CONFIG_PATHS='+os.pathsep.join(filter(None, (trust, str(linked), str(root)))),
@@ -65,12 +66,20 @@ def exercise(invoke, out):
             advanced = git(linked, 'rev-parse', 'HEAD')
             assert advanced != revision and git(root, 'config', '--get', marker) == revision
             make('linked-explicit-path', root, 'worktree-return', linked)
+            # actions/checkout selects a detached SHA. Attach the same commit for the main-worktree refusal.
+            if not git(root, 'branch', '--show-current'):
+                name = branch+'-main'
+                git(root, 'switch', '-c', name, revision)
+                main_branch = name
             make('main-refusal', root, 'worktree-return', root, 'main worktree cannot be returned')
             make('detached-refusal', root, 'worktree-stale', detached, 'worktree registration or attachment changed')
             assert git(root, 'config', '--get', marker) == advanced and dirty.read_bytes() == b'preserve locally edited contents\n'
             aggregate_free(root)
             aggregate_free(linked)
         finally:
+            if main_branch is not None:
+                git(root, 'switch', '--detach', revision)
+                git(root, 'branch', '-D', main_branch)
             for path in reversed(paths):
                 git(root, 'worktree', 'remove', '--force', path)
             if linked in paths:
