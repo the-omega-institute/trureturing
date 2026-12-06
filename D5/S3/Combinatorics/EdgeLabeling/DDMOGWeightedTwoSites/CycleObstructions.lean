@@ -174,6 +174,253 @@ private theorem triangle_square_false (f r : Fin 7 → ℤ) (d : ℤ) (hd : d �
   rw [abs_mul, hmid, mul_one, abs_neg, abs_of_pos ((abs_nonneg d).trans_lt hbound)] at habs
   omega
 
+private def triangleVertices : List (Fin 7) := [0, 1, 2]
+
+private def squareVertices : List (Fin 7) := [3, 4, 5, 6]
+
+private def cycleModel {A : Type} [DecidableEq A] (e : Fin 7 ≃ A) (split : Bool) :
+    Equiv.Perm A :=
+  if split then (triangleVertices.map e).formPerm * (squareVertices.map e).formPerm
+  else ((List.finRange 7).map e).formPerm
+
+private theorem cycleModel_type {A : Type} [Fintype A] [DecidableEq A]
+    (e : Fin 7 ≃ A) (split : Bool) :
+    (cycleModel e split).cycleType = if split then {3, 4} else {7} := by
+  have cycles (l : List (Fin 7)) (hn : l.Nodup) (hl : 2 ≤ l.length) :
+      (l.map e).formPerm.cycleType = {l.length} := by
+    have hn' := hn.map e.injective
+    have hl' : 2 ≤ (l.map e).length := by simpa using hl
+    rw [(List.isCycle_formPerm hn' hl').cycleType,
+      List.support_formPerm_of_nodup _ hn', List.toFinset_card_of_nodup hn', List.length_map]
+    intro x he
+    rw [he] at hl'
+    simp at hl'
+  cases split
+  · exact cycles _ (List.nodup_finRange 7) (by decide)
+  · have hd : Equiv.Perm.Disjoint (triangleVertices.map e).formPerm
+        (squareVertices.map e).formPerm := by
+      rw [Equiv.Perm.disjoint_iff_eq_or_eq]
+      intro v
+      obtain ⟨i, rfl⟩ := e.surjective v
+      by_cases hi : i ∈ triangleVertices
+      · right
+        apply List.formPerm_apply_of_notMem
+        simpa using (show i ∉ squareVertices from by
+          fin_cases i <;> first | decide | exact False.elim (by contradiction))
+      · left
+        apply List.formPerm_apply_of_notMem
+        simpa using hi
+    change (_ * _ : Equiv.Perm A).cycleType = _
+    rw [hd.cycleType_mul, cycles _ (by decide) (by decide), cycles _ (by decide) (by decide)]
+    rfl
+
+private theorem cycleModel_apply {A : Type} [DecidableEq A] (e : Fin 7 ≃ A) (split : Bool)
+    (i : Fin 7) : cycleModel e split (e i) = e (next split i) := by
+  cases split <;> fin_cases i <;>
+    simp [cycleModel, triangleVertices, squareVertices, List.finRange_succ,
+      List.formPerm_cons_cons, Equiv.swap_apply_def, Equiv.Perm.mul_apply, next,
+      show ∀ i j : Fin 7, (e i = e j) ↔ i = j from fun _ _ => e.injective.eq_iff]
+
+private theorem cycle_coordinates {A : Type} [Fintype A] [DecidableEq A]
+    (hcard : Fintype.card A = 7) (σ : Equiv.Perm A) (split : Bool)
+    (ht : σ.cycleType = if split then {3, 4} else {7}) :
+    ∃ e : Fin 7 ≃ A, ∀ i, σ (e i) = e (next split i) := by
+  let e := (Fintype.equivFinOfCardEq hcard).symm
+  obtain ⟨γ, hγ⟩ := isConj_iff.mp
+    (Equiv.Perm.isConj_of_cycleType_eq ((cycleModel_type e split).trans ht.symm))
+  refine ⟨e.trans γ, fun i => ?_⟩
+  change σ (γ (e i)) = γ (e (next split i))
+  rw [← hγ]
+  simp [Equiv.Perm.mul_apply, cycleModel_apply]
+
+private theorem next_prev (split : Bool) (i : Fin 7) : next split (prev split i) = i := by
+  cases split <;> fin_cases i <;> decide +kernel
+
+open AceskaLortRippergerSparsest14
+open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment unshiftedAttachment_iff)
+
+open Classical in
+private theorem arbitrary_labels {V : Type} [Fintype V]
+    (D : Digraph V) (f : V → ℤ) (n a b : ℤ)
+    (hor : Std.Asymm D.Adj) (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b)
+    (han : a ≤ n) (hbn : b ≤ n) (hf : ∀ v, n < f v) (hinj : Function.Injective f)
+    (hw : ∀ v, weight D f v = 0 ∨
+      (weight D f v = a ∨ weight D f v = -a) ∨ (weight D f v = b ∨ weight D f v = -b))
+    (hoccA : ∃ v, weight D f v = a ∨ weight D f v = -a)
+    (hoccB : ∃ v, weight D f v = b ∨ weight D f v = -b)
+    (hbalA : (∑ v with weight D f v = a, f v) = ∑ v with weight D f v = -a, f v)
+    (hbalB : (∑ v with weight D f v = b, f v) = ∑ v with weight D f v = -b, f v) :
+    8 ≤ edgeCount D := by
+  by_contra! hbudget
+  obtain ⟨_, hcard, hiso, _, ⟨σ, hadj, htype⟩, c, d, s, hsites, hcd, h2, hm2, h1, hm1⟩ :=
+    LowArcs.seven_support_of_edgeCount_le_seven D f n a b hor ha hb hab han hbn hf hinj hw
+      hoccA hoccB hbalA hbalB (by omega)
+  let w := weight D f
+  let A := {v : V // w v ≠ 0}
+  have hA : Fintype.card A = 7 :=
+    (Fintype.card_of_subtype _ (fun v => by simp [w])).trans hcard
+  obtain ⟨split, ht⟩ : ∃ split : Bool, σ.cycleType = if split then {3, 4} else {7} := by
+    rcases htype with ht | ht
+    · exact ⟨false, ht⟩
+    · exact ⟨true, ht⟩
+  obtain ⟨e, he⟩ := cycle_coordinates hA σ split ht
+  let emb : Fin 7 ↪ V := e.toEmbedding.trans (Function.Embedding.subtype _)
+  let F : Fin 7 → ℤ := f ∘ emb
+  let t : ℤ := if s then -d else d
+  have hd : 0 < d ∧ d ≤ n := by rcases hsites with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+  have ht0 : t ≠ 0 := by cases s <;> simp [t] <;> omega
+  have htAbs : |t| = d := by cases s <;> simp [t, abs_of_pos hd.1]
+  have hcSign : (if s then -c else c) = 2 * t := by rw [hcd]; cases s <;> simp [t]
+  have hcover (i : Fin 7) : w (emb i) = 2 * t ∨ w (emb i) = -(2 * t) ∨
+      w (emb i) = t ∨ w (emb i) = -t := by
+    have hwne := (e i).property
+    change w (emb i) ≠ 0 at hwne
+    have h := hw (emb i)
+    change w (emb i) = 0 ∨ (w (emb i) = a ∨ w (emb i) = -a) ∨
+      (w (emb i) = b ∨ w (emb i) = -b) at h
+    have ht' : t = -d ∨ t = d := by cases s <;> simp [t]
+    rcases hsites with ⟨hec, hed⟩ | ⟨hec, hed⟩ <;> omega
+  let r : Fin 7 → ℤ := fun i =>
+    if w (emb i) = 2 * t then 2 else if w (emb i) = -(2 * t) then -2
+    else if w (emb i) = t then 1 else -1
+  have hr (i : Fin 7) : t * r i = w (emb i) := by
+    unfold r
+    have := hcover i
+    split
+    next h => exact (mul_comm t 2).trans h.symm
+    split
+    next h => simpa only [mul_neg, mul_comm t 2] using h.symm
+    split
+    next h => simpa only [mul_one] using h.symm
+    next => simpa only [mul_neg, mul_one] using (show -t = w (emb i) by omega)
+  have hrval (i : Fin 7) : r i = 2 ∨ r i = -2 ∨ r i = 1 ∨ r i = -1 := by
+    unfold r
+    split
+    · exact Or.inl rfl
+    split
+    · exact Or.inr (Or.inl rfl)
+    split
+    · exact Or.inr (Or.inr (Or.inl rfl))
+    · exact Or.inr (Or.inr (Or.inr rfl))
+  have fibres (q : ℤ) (hq : q ≠ 0) :
+      (univ.filter (fun i => r i = q)).map emb = univ.filter (fun v => w v = t * q) := by
+    ext v
+    simp only [mem_map, mem_filter, mem_univ, true_and]
+    constructor
+    · rintro ⟨i, rfl, rfl⟩
+      exact (hr i).symm
+    · intro hv
+      have hv' : w v ≠ 0 := hv ▸ mul_ne_zero ht0 hq
+      obtain ⟨i, hi⟩ := e.surjective (⟨v, hv'⟩ : A)
+      have hi' : emb i = v := congrArg Subtype.val hi
+      refine ⟨i, mul_left_cancel₀ ht0 ?_, hi'⟩
+      rw [hr, hi', hv]
+  have counts (q : ℤ) (hq : q ≠ 0) :
+      (univ.filter (fun i => r i = q)).card = (univ.filter (fun v => w v = t * q)).card := by
+    rw [← fibres q hq, card_map]
+  rw [hcSign] at h2 hm2
+  have hp : (List.ofFn r).Perm profile := by
+    apply List.perm_iff_count.mpr
+    intro q
+    rw [← count_ofFn]
+    rcases eq_or_ne q 2 with rfl | hq2
+    · simpa [profile] using (counts 2 (by decide)).trans (by simpa [w, mul_comm t 2] using h2)
+    rcases eq_or_ne q (-2) with rfl | hqm2
+    · simpa [profile] using (counts (-2) (by decide)).trans (by simpa [w, mul_comm t 2] using hm2)
+    rcases eq_or_ne q 1 with rfl | hq1
+    · simpa [profile, w, t] using (counts 1 (by decide)).trans (by simpa [t, w] using h1)
+    rcases eq_or_ne q (-1) with rfl | hqm1
+    · simpa [profile, w, t] using (counts (-1) (by decide)).trans (by simpa [t, w] using hm1)
+    have hfilter : univ.filter (fun i => r i = q) = ∅ := by
+      ext i
+      have := hrval i
+      simp only [mem_filter, mem_univ, true_and, notMem_empty, iff_false]
+      omega
+    rw [hfilter, card_empty]
+    symm
+    apply List.count_eq_zero_of_not_mem
+    simp only [profile, List.mem_cons, List.not_mem_nil, or_false]
+    omega
+  have hbal : (∑ i with r i = 2, F i) = ∑ i with r i = -2, F i := by
+    change (∑ i with r i = 2, f (emb i)) = ∑ i with r i = -2, f (emb i)
+    rw [← sum_map, ← sum_map, fibres 2 (by decide), fibres (-2) (by decide)]
+    rw [mul_comm t 2, mul_neg, mul_comm t 2, ← hcSign]
+    cases s <;> rcases hsites with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact hbalA
+    · exact hbalB
+    · simpa only [Bool.true_eq, ite_true, neg_neg] using hbalA.symm
+    · simpa only [Bool.true_eq, ite_true, neg_neg] using hbalB.symm
+  have adj_next (i j : Fin 7) : D.Adj (emb i) (emb j) ↔ next split i = j := by
+    change D.Adj (e i).val (e j).val ↔ _
+    rw [hadj, he, e.injective.eq_iff]
+  have label_eq (i : Fin 7) : F (prev split i) - F (next split i) = t * r i := by
+    have incoming (v : V) : D.Adj v (emb i) ↔ v = emb (prev split i) := by
+      constructor
+      · intro hv
+        have hva : w v ≠ 0 := fun hz => (hiso v hz _).1 hv
+        obtain ⟨j, hj⟩ := e.surjective (⟨v, hva⟩ : A)
+        have hj' : emb j = v := congrArg Subtype.val hj
+        have hv' := (adj_next j i).mp (hj' ▸ hv)
+        have heq : e j = e (prev split i) := σ.injective (by rw [he, he, hv', next_prev])
+        exact hj'.symm.trans (congrArg Subtype.val heq)
+      · rintro rfl
+        exact (adj_next _ _).mpr (next_prev split i)
+    have outgoing (v : V) : D.Adj (emb i) v ↔ v = emb (next split i) := by
+      constructor
+      · intro hv
+        have hva : w v ≠ 0 := fun hz => (hiso v hz _).2 hv
+        obtain ⟨j, hj⟩ := e.surjective (⟨v, hva⟩ : A)
+        have hj' : emb j = v := congrArg Subtype.val hj
+        have hv' := (adj_next i j).mp (hj' ▸ hv)
+        rw [← hj', hv']
+      · rintro rfl
+        exact (adj_next _ _).mpr rfl
+    rw [hr]
+    simp [weight, w, incoming, outgoing, F]
+  cases split
+  · exact seven_cycle_false F r t hp (hinj.comp emb.injective) label_eq
+  · exact triangle_square_false F r t ht0 hp (fun i => htAbs ▸ hd.2.trans_lt (hf (emb i)))
+      label_eq hbal
+
+open Classical in
+/-- Every two-site unshifted weighted attachment has at least eight internal arcs. -/
+theorem eight_le_edgeCount {V W : Type} [Fintype V] [Fintype W] (G : Digraph V) (g : V → ℤ)
+    (H : Digraph W) (h : W → ℤ) (hg : IsDDMLabeling G g)
+    (hattach : UnshiftedAttachment 2 G g H h) : 8 ≤ edgeCount H := by
+  obtain ⟨hh, _, hor, hfit, hbal, hcard⟩ := (unshiftedAttachment_iff hg).mp hattach
+  let w := weight H h
+  let sizes := (univ.image fun x => |w x|).erase 0
+  obtain ⟨a, b, hab, hsites⟩ := card_eq_two.mp (show sizes.card = 2 from hcard)
+  have site (q : ℤ) (hq : q ∈ sizes) :
+      0 < q ∧ q ≤ (Fintype.card V : ℤ) ∧ (∃ x, w x = q ∨ w x = -q) ∧
+        (∑ x with w x = q, h x) = ∑ x with w x = -q, h x := by
+    obtain ⟨hne, hm⟩ := mem_erase.mp hq
+    obtain ⟨x, _, he⟩ := mem_image.mp hm
+    have hx : w x ≠ 0 := by intro h; simp [h] at he; exact hne he.symm
+    obtain ⟨v, hv⟩ := (hfit x).resolve_left hx
+    have hv' : g v = q := hv.symm.trans he
+    have hvbound := hg.1.mapsTo (Set.mem_univ v)
+    rw [← hv']
+    refine ⟨by exact lt_of_lt_of_le Int.zero_lt_one hvbound.1, hvbound.2, ⟨x, ?_⟩, ?_⟩
+    · exact abs_choice (w x) |>.imp (fun h => h.symm.trans hv)
+        (fun h => neg_eq_iff_eq_neg.mp (h.symm.trans hv))
+    · simpa only [sum_filter] using hbal v
+  obtain ⟨ha, han, hoa, hba⟩ := site a (by simp [hsites])
+  obtain ⟨hb, hbn, hob, hbb⟩ := site b (by simp [hsites])
+  have hcover (x : W) : w x = 0 ∨ (w x = a ∨ w x = -a) ∨ (w x = b ∨ w x = -b) := by
+    by_cases hx : w x = 0
+    · exact Or.inl hx
+    have hs : |w x| ∈ sizes :=
+      mem_erase.mpr ⟨by simpa using hx, mem_image.mpr ⟨x, mem_univ _, rfl⟩⟩
+    rw [hsites, mem_insert, mem_singleton] at hs
+    have hsign := abs_choice (w x)
+    omega
+  exact arbitrary_labels H h (Fintype.card V) a b hor ha hb hab han hbn
+    (fun x => lt_of_lt_of_le (by omega) (hh.mapsTo (Set.mem_univ x)).1)
+    (fun _ _ he => hh.injOn (Set.mem_univ _) (Set.mem_univ _) he) hcover hoa hob hba hbb
+
+#print axioms eight_le_edgeCount
+
 #print axioms seven_cycle_false
 #print axioms triangle_square_false
 
