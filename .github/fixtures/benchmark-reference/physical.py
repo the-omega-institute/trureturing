@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import textwrap
+import tomllib
 
 root=Path(os.environ['GITHUB_WORKSPACE'])
 temp=Path(os.environ['RUNNER_TEMP'])
@@ -66,8 +67,9 @@ assert dependency_binary.is_absolute() and os.access(dependency_binary,os.X_OK)
 env.update(BENCHMARK_DEPENDENCY_BIN=str(dependency_binary.parent),DEPENDENCY_KEY='',DEPENDENCY_OUTCOME='',REQUESTED_CANDIDATE='')
 cache_profile=controller/'Meta/benchmark-lake-seed'
 if (cache_profile/'mise.toml').is_file():
-    cache_tool='http:trureturing-compiler-cache'
-    cache_binary=call('mise','-C',cache_profile,'exec',cache_tool,'--','which','trureturing-compiler-publication')
+    cache_tool,=tomllib.loads((cache_profile/'mise.toml').read_text())['tools']
+    call('mise','-C',cache_profile,'install',cache_tool)
+    cache_binary=call('mise','-C',cache_profile,'which','trureturing-compiler-publication','--tool',cache_tool)
     assert os.path.isabs(cache_binary) and os.access(cache_binary,os.X_OK)
     env['BENCHMARK_LAKE_SEED']=cache_binary
     step('Install validated Lean dependencies and restore compiler products')
