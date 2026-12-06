@@ -74,7 +74,7 @@ private theorem nonclique_count_le_floor_deficit {k g d s B m : ℕ}
 theorem finite_cpecc_support_floor_upper_bound
     (P : I → Finset (Finset V)) {n w t g k : ℕ}
     (hn : Fintype.card V = n) (hkdef : k = w + t) (hkN : k ≤ n)
-    (ht : 1 ≤ t) (hw : t + 3 < w) (hg : 1 ≤ g) (hgw : g < w)
+    (ht : 1 ≤ t) (hw : t + 3 < w) (hg : 1 ≤ g)
     (hRdiv : k - 1 ∣ n - g) (hP : IsSupportFamily P w t)
     (hthreshold : k * (k + g - 2) ≤ 2 * AppendixA.B w t) :
     Fintype.card I ≤ n * (n - g) / (k * (k - 1)) := by
@@ -95,6 +95,27 @@ theorem finite_cpecc_support_floor_upper_bound
   let J := n * R / k
   let s := n * R % k
   have hk : 0 < k := by omega
+  have hgw : g < w := by
+    let a := w + (t - 1) / 2
+    let b := w + t / 2
+    have hsum : (a - 1) + (b - 1) = k + w - 3 := by
+      dsimp [a, b]
+      omega
+    have ha : a ≤ k := by
+      dsimp [a]
+      omega
+    have hb : b ≤ k := by
+      dsimp [b]
+      omega
+    have hdouble (q : ℕ) : 2 * q.choose 2 = q * (q - 1) := by
+      rw [Nat.mul_comm, Nat.choose_two_right, Nat.div_mul_cancel (Nat.even_mul_pred_self q).two_dvd]
+    have hbound : 2 * AppendixA.B w t ≤ k * (k + w - 3) := by
+      change 2 * (a.choose 2 + b.choose 2) ≤ k * (k + w - 3)
+      rw [Nat.mul_add, hdouble, hdouble, ← hsum, Nat.mul_add]
+      exact Nat.add_le_add (Nat.mul_le_mul_right _ ha) (Nat.mul_le_mul_right _ hb)
+    by_contra! h
+    have hlt : k + w - 3 < k + g - 2 := by omega
+    exact (not_lt_of_ge (hthreshold.trans hbound)) (Nat.mul_lt_mul_of_pos_left hlt hk)
   have hR : (k - 1) * R = n - g := Nat.mul_div_cancel' hRdiv
   have hJ : n * R = k * J + s := by
     simpa [J, s, Nat.add_comm] using (Nat.mod_add_div (n * R) k).symm
