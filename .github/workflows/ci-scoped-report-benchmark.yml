@@ -54,6 +54,10 @@ jobs:
             Meta/analysis-toolchain/mise.toml
             Meta/benchmark-cache-keys/mise.toml
             Meta/benchmark-producer-inputs/mise.toml
+            Meta/report-prepare/mise.toml
+            Meta/report-prepare-workspace/mise.toml
+            .config/mise/conf.d/reg-interface.toml
+            .config/mise/conf.d/reg-workspace.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
@@ -100,6 +104,7 @@ jobs:
             lean-report-inputs.json
           sparse-checkout-cone-mode: false
       - name: Retain the candidate tools pin and input manifests
+        id: candidate_inputs
         env:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
         run: |
@@ -110,6 +115,7 @@ jobs:
           overlay=(Meta/FILEMAP.toml lean-report-inputs.json)
           if [[ -n "$REQUESTED_SHA" || -f Meta/tools-release.json ]]; then
             overlay+=(Meta/tools-release.json)
+            echo "aggregate=true" >> "$GITHUB_OUTPUT"
           fi
           sha256sum "${overlay[@]}" > "$RUNNER_TEMP/bench/overlay.sha256"
           cp "${overlay[@]}" "$RUNNER_TEMP/bench/"
@@ -166,6 +172,7 @@ jobs:
           "$planner" plan "$SCOPE" "$RUNNER_TEMP/benchmark-changed" "$scribe" "$RUNNER_TEMP/benchmark-plan"
           cp "$RUNNER_TEMP/benchmark-plan/"{changed,roots,documents,targets,plan.json} "$RUNNER_TEMP/bench/"
       - name: Install the integration preview into the historical checkout
+        if: steps.candidate_inputs.outputs.aggregate == 'true'
         run: |
           if [[ -f "$RUNNER_TEMP/bench/tools-release.json" ]]; then
             cp "$RUNNER_TEMP/bench/tools-release.json" Meta/tools-release.json
@@ -174,12 +181,15 @@ jobs:
           python3 .github/scripts/install-tools.py --cache-revision HEAD^1
           python3 -c 'import sys; assert sys.version_info >= (3, 12)'
       - name: Build the candidate report consumers
+        if: steps.candidate_inputs.outputs.aggregate == 'true'
         run: |
           make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
           make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Scribe/StrataLint.Scribe.csproj
           make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
           echo "STRATALINT_LEAN_PRODUCER_DLL=$PWD/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll" >> "$GITHUB_ENV"
       - name: Shut down candidate .NET build servers and record elapsed time
+        env:
+          CANDIDATE_AGGREGATE: ${{ steps.candidate_inputs.outputs.aggregate }}
         run: |
           cat > "$RUNNER_TEMP/stop-build-servers.py" <<'PYTHON'
           import json
@@ -223,7 +233,9 @@ jobs:
           if result.returncode or after:
               raise SystemExit(result.returncode or 1)
           PYTHON
-          python3 "$RUNNER_TEMP/stop-build-servers.py" candidate
+          if [[ "$CANDIDATE_AGGREGATE" == true ]]; then
+            python3 "$RUNNER_TEMP/stop-build-servers.py" candidate
+          fi
       - name: Reconstruct the reviewed candidate scope
         if: inputs.candidate_sha != ''
         run: python3 -B tools/benchmarks/scoped_report.py plan --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
@@ -287,7 +299,8 @@ jobs:
                           str(area / "paired-paths")], check=True)
           if (area / "paired-paths").read_bytes() != (area / "changed").read_bytes():
               raise ValueError("paired checkout differs from the original changed-path manifest")
-          hashes = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in overlay}
+          hashes = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                    for path in overlay if path != "Meta/tools-release.json" or Path(path).is_file()}
           effective_filemap = hashes["Meta/FILEMAP.toml"]
           hashes["Meta/FILEMAP.toml"] = hashlib.sha256((area / "FILEMAP.toml").read_bytes()).hexdigest()
           identity = dict(comparison="historical-content-with-candidate-tools", integration=os.environ["GITHUB_SHA"],
@@ -310,6 +323,22 @@ jobs:
         run: |
           mise -C "$RUNNER_TEMP/benchmark-controller/Meta/analysis-toolchain" exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Install the independently released preparation workspace and driver
+        if: inputs.candidate_sha == ''
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}
+        run: |
+          control="$RUNNER_TEMP/benchmark-controller"
+          export MISE_CEILING_PATHS="$control"
+          profile="$control/Meta/report-prepare-workspace"
+          workspace=$(mise -C "$profile" exec http:trureturing-compiled-judge-runtime -- which trureturing-compiled-judge-runtime)
+          test -x "$workspace"
+          echo "BENCHMARK_PREPARE_WORKSPACE=$workspace" >> "$GITHUB_ENV"
+          mise -C "$control/Meta/report-prepare" install http:trureturing-report-prepare
+          config="$control/.config/mise/conf.d"
+          MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml mise -C "$config" install http:trureturing-interface-inventory
+          MISE_OVERRIDE_CONFIG_FILENAMES=reg-workspace.toml mise -C "$config" install http:trureturing-reg-workspace
       - name: Start measuring compiler preparation
         run: python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-start"
       - uses: actions/cache/restore@v5
@@ -327,8 +356,19 @@ jobs:
           PATH="$BENCHMARK_DEPENDENCY_BIN:$PATH" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           python3 tools/scripts/worktree/lean_module_cache.py --repository "$PWD" restore --lake-seed --targets-file "$RUNNER_TEMP/bench/targets"
       - name: Prepare shared compiler inputs and time the candidate report additions
+        env:
+          REQUESTED_SHA: ${{ inputs.candidate_sha }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
         run: |
-          bash tools/scripts/worktree/lean-cache-run.sh python3 -B tools/benchmarks/scoped_report.py prepare --area "$RUNNER_TEMP/bench"
+          area="$RUNNER_TEMP/bench"
+          if [[ -n "$REQUESTED_SHA" ]]; then
+            bash tools/scripts/worktree/lean-cache-run.sh python3 -B tools/benchmarks/scoped_report.py prepare --area "$area"
+          else
+            control="$RUNNER_TEMP/benchmark-controller"
+            prepare=$(MISE_CEILING_PATHS="$control" mise -C "$control/Meta/report-prepare" which trureturing-report-prepare --tool http:trureturing-report-prepare)
+            "$prepare" benchmark --area "$area" --workspace "$BENCHMARK_PREPARE_WORKSPACE" --controller "$control"
+          fi
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
       - name: Produce and validate immutable reference shards
         run: python3 -B tools/benchmarks/scoped_report.py seed --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
