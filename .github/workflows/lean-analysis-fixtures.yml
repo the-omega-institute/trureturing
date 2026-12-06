@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - retired-pr-watch-release
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-pr-watch-release' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -252,4 +253,45 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  retired-pr-watch-release:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-pr-watch-release' && github.ref == 'refs/heads/integration-ci-retired-pr-watch-release-1d2680ed15'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
+      statuses: read
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      WATCH_REFS: '{"retired":"6471f13cb36f866269faf65acec0bac17cff38f8","candidate":"ea3dee26507d1bed34454a3905b6fbad21144108","rollback":"dd02aaa2b15549cde239f0953ca13300725d30cb","restored":"316f74938aa0edb79f2a1bf0497e240fd337c1f3"}'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/retired-pr-watch-release
+          persist-credentials: false
+      - run: cp controller/.github/fixtures/retired-pr-watch-release/measure.py "$RUNNER_TEMP/measure.py"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.WATCH_REFS).restored }}
+          fetch-depth: 6
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Exercise the explicit PR watcher before and after retirement and a single release rollback
+        run: python3 "$RUNNER_TEMP/measure.py"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: retired-pr-watch-linux
+          path: ${{ runner.temp }}/pr-watch-evidence
           if-no-files-found: error
