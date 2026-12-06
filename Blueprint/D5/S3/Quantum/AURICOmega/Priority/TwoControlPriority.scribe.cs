@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.Priority;
 
 internal sealed class TwoControlPriorityDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Quantum/AURICOmega/TwoControlPriority";
+    private const string Module = "D5/S3/Quantum/AURICOmega/Priority/TwoControlPriority";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A finite table of two-coordinate guards that each row meets at its own source admits a static priority exactly when no two distinct rows enable each other.",

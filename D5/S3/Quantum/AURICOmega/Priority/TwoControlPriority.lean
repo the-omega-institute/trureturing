@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/AURICOmega/TwoControlPriority
+/- GID: D5/S3/Quantum/AURICOmega/Priority/TwoControlPriority
    generality: G
-   mirror-B: D5/B/S3/Quantum/AURICOmega/TwoControlPriority
+   mirror-B: D5/B/S3/Quantum/AURICOmega/Priority/TwoControlPriority
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
@@ -17,7 +17,7 @@ import Mathlib.Data.Fintype.EquivFin
 /-! In a finite two-coordinate table, self-enabled rows force every priority
 cycle to contain a two-edge obstruction somewhere in the table. -/
 
-namespace D5.S3.Quantum.AURICOmega.TwoControlPriority
+namespace D5.S3.Quantum.AURICOmega.Priority.TwoControlPriority
 
 open Relation
 
@@ -121,4 +121,4 @@ public theorem acyclic_iff_no_mutual {ι : Type*} [Finite ι]
       fun a b h => ⟨Finset.mem_univ a, Finset.mem_univ b, h⟩
     exact TransGen.mono includeInUniv i i cycle
 
-end D5.S3.Quantum.AURICOmega.TwoControlPriority
+end D5.S3.Quantum.AURICOmega.Priority.TwoControlPriority
