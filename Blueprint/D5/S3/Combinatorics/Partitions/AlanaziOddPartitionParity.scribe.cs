@@ -38,7 +38,10 @@ internal sealed class AlanaziOddPartitionParityDocument : IScribeDocumentDefinit
                     + "boundary deficit by a surplus from its even length. The second group "
                     + "gives strictness after the first group's contribution at m at least "
                     + "eight, with the third group supplying the extra unit at eleven."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("alanazi-et-al-2026-odd-a-partition-parity"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Statement()
     {

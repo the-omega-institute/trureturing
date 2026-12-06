@@ -22,6 +22,10 @@ $$\forall n \in \mathbb{N},\; Odd\left(n\right) \to \left(\left(15 < n\right) \t
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Partitions/AlanaziOddPartitionParity.published` (`✓ std3`). ∎
 
+*Resolves.* `Problems/alanazi-et-al-2026-odd-a-partition-parity` (proved) by `D5/S3/Combinatorics/Partitions/AlanaziOddPartitionParity.published`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"alanazi-et-al-2026-odd-a-partition-parity","declaration_gid":"D5/S3/Combinatorics/Partitions/AlanaziOddPartitionParity.published","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Abdulaziz M. Alanazi, Gitartha Kalita, Pankaj Jyoti Mahanta, Manjil P. Saikia (2026). *Inequalities and Parity Biases Involving Partitions with Parts Separated by Parity*. DOI: [10.48550/arXiv.2611.38934](https://doi.org/10.48550/arXiv.2611.38934). URL: <https://arxiv.org/abs/2611.38934v1>.
