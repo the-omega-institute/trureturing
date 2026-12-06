@@ -250,7 +250,7 @@ private lemma untilt {d : ℕ} {R : Op d} (hR : IsUnit R) (F : Op d) :
     _ = (Rᴴ * (R⁻¹)ᴴ) * F * (R⁻¹ * R) := by simp [mul_assoc]
     _ = F := by rw [h2, h1, one_mul, mul_one]
 
-/-- At least two indexed values span the required squared likelihood ratio. -/
+/-- Some pair of indexed values spans the required squared likelihood ratio. -/
 def SpectralWidth {d : ℕ} (L : ℝ) (a : Fin d → ℝ) : Prop :=
   ∃ i j, L ^ 2 * a i ≤ a j
 
