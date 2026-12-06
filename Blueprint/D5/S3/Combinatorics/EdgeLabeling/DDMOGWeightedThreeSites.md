@@ -44,5 +44,5 @@ In increasing ornament label order the internal weights are (1, −2, −3, −2
 
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites.edgeCount_ge_ten`
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites.minimum_ten`
-- Dependency: [D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments](DDMOGThreeNodeOrnaments.md)
 - Dependency: [D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/NineArcExclusion](DDMOGWeightedThreeSites/NineArcExclusion.md)
+- Dependency: [D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedTwoSites](DDMOGWeightedTwoSites.md)

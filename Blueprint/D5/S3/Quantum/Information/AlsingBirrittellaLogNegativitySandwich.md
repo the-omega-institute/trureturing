@@ -106,6 +106,8 @@ $$(\forall d \in \mathbb{N},\; \forall K \in \mathbb{N},\; \forall p \in \operat
 
 Let F be the swap and Q = Σ_i p_i (C_i tensor C_i). The partial transpose of the ensemble is QF; Q is positive semidefinite and commutes with F, and F is a self-adjoint involution. Consequently its trace norm is trace Q = Σ_i p_i (Re trace C_i)². Nonnegative principal two-by-two minors give 1 + 2 N_a(C_i) = (Re trace C_i)². Concavity of the base-two logarithm gives the lower bound. For the upper bound, the real part of each mixed entry difference dominates the weighted nonnegative principal minors, and the complex norm dominates its real part. For transpose-symmetric amplitudes, these comparisons become equalities. No commutativity between different C_i is assumed.
 
+Total-charge spectra and complete one-party marginals can coincide for a separable state and a state with a negative partial transpose. In the binary-charge example, the partial transpose moves the hidden coherence to the zero-imbalance block. When one edge sector is absent, the coherent witness attains the sharp maximum of that block's negativity over the observation fiber. The exact threshold for any zero-imbalance negative eigenvalue with two populated edge sectors follows from the Frobenius bound and the flavor swap. Di Giulio, Kögel and Meyer state the charged PSSY question in Section 6 of arXiv:2612.04483.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Information/AlsingBirrittellaLogNegativitySandwich.claim`
