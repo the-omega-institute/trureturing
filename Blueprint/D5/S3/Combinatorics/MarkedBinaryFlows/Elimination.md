@@ -4,11 +4,11 @@
 
 Exact integer background elimination for marked binary flows.
 
-Let V be a finite binary vector space and B a symmetric bilinear form. The integer character sends zero to one and one to minus one. The phase of two flows x and y is B(x,x)+B(y,y)+B(x,y), computed in the binary field.
+The integer character $c:\mathbb{F}_{2}\to\mathbb{Z}$ has values $c\left(0\right) = 1$ and $c\left(1\right) = -1$. For a binary pairing write $s_{B}\left(u, v\right):=c\left(B\left(u, u\right)+B\left(v, v\right)+B\left(u, v\right)\right)$.
 
 **Theorem 1.1 (The unmarked sum).**
 
-$$\operatorname{Eq}\left(\operatorname{background}\left(B\right), \operatorname{Pow}\left(\operatorname{Neg}\left(2\right), \operatorname{Add}\left(\operatorname{BinaryDimension}\left(V\right), \operatorname{BinaryDimension}\left(\operatorname{Radical}\left(B\right)\right)\right)\right)\right)$$
+$$\begin{aligned}&\forall V\quad \text{finite vector space over }\mathbb{F}_{2},\\&\forall B:V\times V\to\mathbb{F}_{2}\quad \text{bilinear },\\&\text{with }(\forall u,v\in V,B\left(u, v\right)=B\left(v, u\right)),\\&R_{V}\left(B\right):=\{r\in V\mid \forall t\in V, B\left(r, t\right)=0\},\\&\sum_{x\in V} \sum_{y\in V} s_{B}\left(x, y\right) = (-2:\mathbb{Z})^{\operatorname{dim}_{\mathbb{F}_{2}}\,V+\operatorname{dim}_{\mathbb{F}_{2}}\,R_{V}\left(B\right)}\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/MarkedBinaryFlows/Elimination.background_eq` (`✓ std3`). ∎
 
@@ -16,13 +16,11 @@ $$\operatorname{Eq}\left(\operatorname{background}\left(B\right), \operatorname{
 
 *Commentary.*
 
-For every symmetric pairing the sum of the integer character over both flow variables is minus two raised to the sum of the dimension of V and the dimension of the radical of B. Character orthogonality gives the absolute value. Rotation of a pair to (y,x+y) partitions the negative terms into triples and determines the sign modulo three.
-
-Now fix a background subspace K. A coefficient is the integer sum over two affine cosets. Call a coset surviving if it meets the orthogonal complement of K. For surviving cosets choose a representative in that complement.
+Character orthogonality gives the absolute value. Rotation of a pair to (y,x+y) partitions the negative terms into triples and determines the sign modulo three.
 
 **Theorem 1.2 (Coefficient of a pair of cosets).**
 
-$$\operatorname{Eq}\left(\operatorname{fiber}\left(B, K, x, y\right), \operatorname{IfThenElse}\left(\operatorname{BothCosetsSurvive}\left(K, x, y\right), \operatorname{Mul}\left(\operatorname{OrthogonalLiftSign}\left(x, y\right), \operatorname{Pow}\left(\operatorname{Neg}\left(2\right), \operatorname{Add}\left(\operatorname{BinaryDimension}\left(K\right), \operatorname{BinaryDimension}\left(\operatorname{Radical}\left(\operatorname{Restrict}\left(B, K\right)\right)\right)\right)\right)\right), 0\right)\right)$$
+$$\begin{aligned}&\forall V\quad \text{vector space over }\mathbb{F}_{2},\\&\forall B:V\times V\to\mathbb{F}_{2}\quad \text{bilinear },\\&\text{with }(\forall u,v\in V,B\left(u, v\right)=B\left(v, u\right)),\\&\forall K\quad \text{finite subspace of }V,\quad \forall x,y\in V,\\&R_{K}\left(B\right):=\{r\in K\mid \forall t\in K, B\left(r, t\right)=0\},\\&\mathcal{C}_{B,K}\left(z\right):=\{z+a\mid a\in K, \forall k\in K,B\left(z + a, k\right)=0\}\quad (z\in V),\\&\text{choose }\ell_{B,K}\left(z\right)\in \mathcal{C}_{B,K}\left(z\right)\quad \text{for each }z\in V\quad \text{with }\mathcal{C}_{B,K}\left(z\right)\neq\varnothing,\\&\sum_{k\in K} \sum_{j\in K} s_{B}\left(x + k, y + j\right)\\&=\begin{cases}s_{B}\left(\ell_{B,K}\left(x\right), \ell_{B,K}\left(y\right)\right)\,(-2:\mathbb{Z})^{\operatorname{dim}_{\mathbb{F}_{2}}\,K+\operatorname{dim}_{\mathbb{F}_{2}}\,R_{K}\left(B\right)}&\text{if }\mathcal{C}_{B,K}\left(x\right)\neq\varnothing\land\mathcal{C}_{B,K}\left(y\right)\neq\varnothing,\\0&\text{if }\mathcal{C}_{B,K}\left(x\right)\neq\varnothing\land\mathcal{C}_{B,K}\left(y\right)=\varnothing,\\0&\text{if }\mathcal{C}_{B,K}\left(x\right)=\varnothing\end{cases}\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/MarkedBinaryFlows/Elimination.marked_fiber_eq` (`✓ std3`). ∎
 
@@ -30,11 +28,11 @@ $$\operatorname{Eq}\left(\operatorname{fiber}\left(B, K, x, y\right), \operatorn
 
 *Commentary.*
 
-If either coset has no orthogonal representative, its coefficient is zero. Otherwise it is the sign of the phase of the two chosen orthogonal lifts times the unmarked factor for B restricted to K. Translating by a radical vector pairs opposite signs in each vanishing coefficient.
+A coset survives when it meets the orthogonal complement of the background subspace. The surviving coefficient uses the phase of the two chosen representatives. Translating by a radical vector pairs opposite signs in each vanishing coefficient.
 
 **Theorem 1.3 (Elimination for arbitrary weights).**
 
-$$\operatorname{Eq}\left(\operatorname{WeightedTwoReplicaSum}\left(B, pi, weight\right), \operatorname{Mul}\left(\operatorname{Pow}\left(\operatorname{Neg}\left(2\right), \operatorname{Add}\left(\operatorname{BinaryDimension}\left(K\right), \operatorname{BinaryDimension}\left(\operatorname{Radical}\left(\operatorname{Restrict}\left(B, K\right)\right)\right)\right)\right), \operatorname{WeightedOrthogonalLiftSum}\left(B, pi, weight\right)\right)\right)$$
+$$\begin{aligned}&\forall V,M\quad \text{finite vector spaces over }\mathbb{F}_{2},\\&\forall B:V\times V\to\mathbb{F}_{2}\quad \text{bilinear },\\&\text{with }(\forall u,v\in V,B\left(u, v\right)=B\left(v, u\right)),\\&\forall \pi:V\to M\quad \text{linear },\quad \forall S\quad \text{commutative ring },\\&\forall w:M\times M\to S,\quad \iota_{S}:\mathbb{Z}\to S\quad \text{the canonical integer cast },\\&K:=\ker \pi,\quad R_{K}\left(B\right):=\{r\in K\mid \forall t\in K, B\left(r, t\right)=0\},\\&\mathcal{T}_{B,\pi}:=\{p\in M\mid \exists z\in V,\pi\left(z\right)=p\land(\forall k\in K,B\left(z, k\right)=0)\},\\&\text{choose }\ell_{B,\pi}:\mathcal{T}_{B,\pi}\to V\quad \text{with }\\&\forall p\in \mathcal{T}_{B,\pi},\quad \pi\left(\ell_{B,\pi}\left(p\right)\right)=p\land(\forall k\in K,B\left(\ell_{B,\pi}\left(p\right), k\right)=0),\\&\sum_{x\in V} \sum_{y\in V} \iota_{S}\left(s_{B}\left(x, y\right)\right)\,w\left(\pi\left(x\right), \pi\left(y\right)\right)\\&=(-2:S)^{\operatorname{dim}_{\mathbb{F}_{2}}\,K+\operatorname{dim}_{\mathbb{F}_{2}}\,R_{K}\left(B\right)}\,\sum_{p\in \mathcal{T}_{B,\pi}} \sum_{q\in \mathcal{T}_{B,\pi}} \iota_{S}\left(s_{B}\left(\ell_{B,\pi}\left(p\right), \ell_{B,\pi}\left(q\right)\right)\right)\,w\left(p, q\right)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/MarkedBinaryFlows/Elimination.weighted_marked_elimination` (`✓ std3`). ∎
 
@@ -42,7 +40,7 @@ $$\operatorname{Eq}\left(\operatorname{WeightedTwoReplicaSum}\left(B, pi, weight
 
 *Commentary.*
 
-For a linear marking pi from V into any finite binary space, take K to be its kernel. Let the weight of a pair depend arbitrarily on its two labels and take values in any commutative ring. The sum over V squared equals the unmarked factor for K times the weighted sum of the lift signs over ordered pairs of surviving labels. In a cycle space this applies to the polynomial obtained by retaining a separate variable on each marked edge.
+Summing by labels eliminates the background coordinates. The remaining sum ranges over ordered pairs of surviving labels. In a cycle space this applies to the polynomial obtained by retaining a separate variable on each marked edge.
 
 ## References
 
