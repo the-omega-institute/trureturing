@@ -86,13 +86,6 @@ private theorem map_score {n : Nat} (w : Fin n → Nat × Nat) (x : Nat) :
     intro i _
     simp only [Function.comp_apply, Fin.val_succ, Nat.testBit_succ]
 
-private theorem sum_filter {α : Type} (xs : List α) (p : α → Bool) (w : α → Nat) :
-    ((xs.filter p).map w).sum = (xs.map fun i => if p i then w i else 0).sum := by
-  induction xs with
-  | nil => rfl
-  | cons a xs ih =>
-    cases h : p a <;> simp [h, ih]
-
 private theorem sum_density {α : Type} (xs : List α) (p : α → Bool) (w : α → Nat) :
     (xs.map fun i => if p i then 32*w i else 37).sum + 37*(xs.filter p).length =
       32*((xs.filter p).map w).sum + 37*xs.length := by
