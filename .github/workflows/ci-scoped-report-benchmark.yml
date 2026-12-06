@@ -368,10 +368,16 @@ jobs:
             control="$RUNNER_TEMP/benchmark-controller"
             prepare=$(MISE_CEILING_PATHS="$control" mise -C "$control/Meta/report-prepare" which trureturing-report-prepare --tool http:trureturing-report-prepare)
             "$prepare" benchmark --area "$area" --workspace "$BENCHMARK_PREPARE_WORKSPACE" --controller "$control"
+            echo "BENCHMARK_PREPARED_CONFIG_READER=$prepare" >> "$GITHUB_ENV"
           fi
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
       - name: Produce and validate immutable reference shards
-        run: python3 -B tools/benchmarks/scoped_report.py seed --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
+        run: |
+          reader=()
+          if [[ -n "${BENCHMARK_PREPARED_CONFIG_READER:-}" ]]; then
+            reader=("$BENCHMARK_PREPARED_CONFIG_READER" with-prepared-config --area "$RUNNER_TEMP/bench" --)
+          fi
+          "${reader[@]}" python3 -B tools/benchmarks/scoped_report.py seed --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
       - uses: actions/upload-artifact@v6
         id: full
         with:
@@ -398,11 +404,15 @@ jobs:
           BENCH_REMOTE_ID: ${{ steps.full.outputs.artifact-id }}
           BENCH_PARTIAL_ID: ${{ steps.partial.outputs.artifact-id }}
         run: |
+          reader=()
+          if [[ -n "${BENCHMARK_PREPARED_CONFIG_READER:-}" ]]; then
+            reader=("$BENCHMARK_PREPARED_CONFIG_READER" with-prepared-config --area "$RUNNER_TEMP/bench" --)
+          fi
           args=(round --area "$RUNNER_TEMP/bench" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
           if [[ "$REQUEST_CGROUP" == true ]]; then
-            /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" measure tools/benchmarks/scoped_report.py "${args[@]}"
+            "${reader[@]}" /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" measure tools/benchmarks/scoped_report.py "${args[@]}"
           else
-            python3 -B tools/benchmarks/scoped_report.py "${args[@]}"
+            "${reader[@]}" python3 -B tools/benchmarks/scoped_report.py "${args[@]}"
           fi
       - name: Install the original published tools on the same runner
         run: |
