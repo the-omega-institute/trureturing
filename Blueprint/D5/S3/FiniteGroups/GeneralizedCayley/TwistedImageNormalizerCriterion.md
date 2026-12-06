@@ -6,9 +6,9 @@ An exact structural criterion for subgroup-valued involution images in finite gr
 
 Write δ(g)=α(g)⁻¹g, W=δ(G), and N=⟨W⟩. The identity δ(gh)=δ(h)h⁻¹δ(g)h proves normality. For involutive α, α(δ(g))=δ(g)⁻¹. If W=N this forces inversion to be an automorphism of N, hence N is abelian. If N is abelian then α inverts N.
 
-In additive notation on N, the map b(g)=α(g)g⁻¹ has the same image W and is a left conjugation cocycle. For n∈N the value b(ng) is b(g)-2n, so W is saturated modulo 2N. The projected cocycle on V=N/2N defines the affine action, and W=N exactly when its zero orbit is full. Elements of N act trivially on V, so the action descends to G/N.
+In additive notation on N, the map b(g)=α(g)g⁻¹ has the same image W and is a left conjugation cocycle. For n∈N the value b(ng) is b(g)-2n, so W is saturated modulo 2N. Thus W=N exactly when the projected cocycle on V=N/2N is surjective.
 
-The finite affine orbit theorem detects fullness by every nonzero linear functional on V having a stabilizer element with evaluation one. Their lifted kernels are exactly the index-two subgroups K of N. Each index-two character is unique because its nonzero value is one, so its linear stabilizer is N_G(K). Evaluation one says α(h)h⁻¹∉K. The involution preserves K and its normalizer. The induced quotient automorphism is nonidentity precisely when it moves a coset hK.
+The finite affine orbit theorem characterizes surjectivity by every nonzero linear functional on V having a stabilizer element with evaluation one. Their lifted kernels are exactly the index-two subgroups K of N. Each index-two character is unique because its nonzero value is one, so its linear stabilizer is N_G(K). Evaluation one says α(h)h⁻¹∉K. The involution preserves K and its normalizer. The induced quotient automorphism is nonidentity precisely when it moves a coset hK.
 
 The paper’s second closing Problem on regular subgroup parameters assumes subgroup-valued W and is treated independently by SubgroupRegularSet. The present criterion supplies the exact structural membership test for the first question.
 

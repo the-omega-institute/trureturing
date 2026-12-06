@@ -6,6 +6,8 @@
    utility: none
    digest: Finite affine orbit surjectivity over ZMod 2 is equivalent to the universal stabilizer witness criterion. -/
 
+/- The §3.9 escape audit is unfinished. See https://github.com/the-omega-institute/trureturing/issues/40671. -/
+
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.FieldTheory.Finiteness
 import Mathlib.GroupTheory.GroupAction.Quotient

@@ -6,6 +6,8 @@
    utility: none
    digest: Normalizer-section criteria characterize subgroup-valued involution images in finite groups. -/
 
+/- The §3.9 escape audit is unfinished. See https://github.com/the-omega-institute/trureturing/issues/40671. -/
+
 import D5.S3.FiniteGroups.GeneralizedCayley.FiniteAffineOrbit
 import D5.S3.FiniteGroups.GeneralizedCayley.CayleyAlgebra
 import Mathlib.Algebra.Module.ZMod
@@ -209,13 +211,6 @@ private theorem conjugate_of_subgroup (g : N) (x : N) : conjugate N g x = x := b
   change ((g * x * g⁻¹ : N) : G) = x
   rw [IsMulCommutative.is_comm.comm g x, mul_assoc, mul_inv_cancel, mul_one]
 
-private theorem linearAction_of_subgroup (g : N) : linearAction N (g : G) = 1 := by
-  ext v
-  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk'_surjective (twice N).range v
-  change linearAction N (g : G) (projection N x) = projection N x
-  rw [linearAction_mk]
-  exact congrArg (projection N) (conjugate_of_subgroup N g x)
-
 omit [N.Normal] in
 private theorem surjective_of_binary_functional
     (φ : BinaryQuotient N →ₗ[ZMod 2] ZMod 2) (hφ : φ ≠ 0) :
@@ -368,64 +363,6 @@ private theorem quotientCocycle_mul (hN : twistedNormalClosure α ≤ N) (g h : 
   rw [rawCocycle_mul, map_add, linearAction_mk]
 
 
-omit [N.Normal] in
-private theorem quotientCocycle_one (hN : twistedNormalClosure α ≤ N) :
-    quotientCocycle N α hN 1 = 0 := by
-  have hb : rawCocycle N α hN 1 = 0 := by
-    apply Subtype.ext
-    change α (1 : G) * (1 : G)⁻¹ = 1
-    simp
-  rw [quotientCocycle, hb, map_zero]
-
-private def affineEnd (hN : twistedNormalClosure α ≤ N) :
-    G →* Function.End (BinaryQuotient N) where
-  toFun g v := quotientCocycle N α hN g + linearAction N g v
-  map_one' := funext fun v => by
-    change quotientCocycle N α hN 1 + linearAction N 1 v = v
-    rw [quotientCocycle_one, zero_add, map_one]
-    rfl
-  map_mul' g h := funext fun v => by
-    change quotientCocycle N α hN (g * h) + linearAction N (g * h) v =
-      quotientCocycle N α hN g + linearAction N g
-        (quotientCocycle N α hN h + linearAction N h v)
-    rw [quotientCocycle_mul, map_mul, LinearEquiv.mul_apply, map_add, add_assoc]
-
-private theorem affineEnd_mem_ker (hN : twistedNormalClosure α ≤ N)
-    (hinv : ∀ x ∈ N, α x = x⁻¹) : N ≤ (affineEnd N α hN).ker := by
-  intro g hg
-  let n : N := ⟨g, hg⟩
-  have hb : quotientCocycle N α hN g = 0 := by
-    unfold quotientCocycle
-    have hn : g = (↑(n⁻¹)⁻¹ : G) := by
-      rw [inv_inv]
-    rw [hn, rawCocycle_inv_subgroup N α hN hinv]
-    exact (QuotientAddGroup.eq_zero_iff _).mpr ⟨Additive.ofMul n⁻¹, rfl⟩
-  apply funext
-  intro v
-  change quotientCocycle N α hN g + linearAction N g v = v
-  rw [hb, zero_add, show linearAction N g = 1 from linearAction_of_subgroup N n]
-  rfl
-
-private abbrev quotientAffineAction (hN : twistedNormalClosure α ≤ N)
-    (hinv : ∀ x ∈ N, α x = x⁻¹) : MulAction (G ⧸ N) (BinaryQuotient N) :=
-  MulAction.ofEndHom (QuotientGroup.lift N (affineEnd N α hN) (affineEnd_mem_ker N α hN hinv))
-
-private theorem orbit_zero_eq_range (hN : twistedNormalClosure α ≤ N)
-    (hinv : ∀ x ∈ N, α x = x⁻¹) :
-    letI := quotientAffineAction N α hN hinv
-    MulAction.orbit (G ⧸ N) (0 : BinaryQuotient N) = Set.range (quotientCocycle N α hN) := by
-  let := quotientAffineAction N α hN hinv
-  have hzero (g : G) : (g : G ⧸ N) • (0 : BinaryQuotient N) = quotientCocycle N α hN g := by
-    change quotientCocycle N α hN g + linearAction N g 0 = _
-    rw [map_zero, add_zero]
-  ext v
-  constructor
-  · rintro ⟨q, hq⟩
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-    exact ⟨g, (hzero g).symm.trans hq⟩
-  · rintro ⟨g, rfl⟩
-    exact ⟨g, hzero g⟩
-
 private theorem projected_surjective_iff_image
     (hN : twistedNormalClosure α ≤ N) (hinv : ∀ x ∈ N, α x = x⁻¹) :
     Function.Surjective (quotientCocycle N α hN) ↔ (N : Set G) = twistedImage α := by
@@ -480,14 +417,7 @@ private theorem image_iff_normalizer_witnesses [Finite G]
         ∃ h ∈ Subgroup.normalizer (K : Set G), α h * h⁻¹ ∉ K := by
   have haff := FiniteAffineOrbit.surjective_iff (G := G) (V := BinaryQuotient N)
     (linearAction N) (quotientCocycle N α hN) (quotientCocycle_mul N α hN)
-  let := quotientAffineAction N α hN hinv
-  have horbit :
-      MulAction.orbit (G ⧸ N) (0 : BinaryQuotient N) = Set.range (quotientCocycle N α hN) :=
-    orbit_zero_eq_range N α hN hinv
-  have hfull : MulAction.orbit (G ⧸ N) (0 : BinaryQuotient N) = Set.univ ↔
-      (N : Set G) = twistedImage α := by
-    rw [horbit, Set.range_eq_univ, projected_surjective_iff_image N α hN hinv]
-  rw [← hfull, horbit, Set.range_eq_univ, haff]
+  rw [← projected_surjective_iff_image N α hN hinv, haff]
   constructor
   · intro h K hK hindex
     obtain ⟨φ, hφ, rfl⟩ := exists_functional_of_relIndex_two N K hK hindex
