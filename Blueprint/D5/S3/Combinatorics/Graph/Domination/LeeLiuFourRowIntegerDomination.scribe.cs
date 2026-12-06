@@ -49,9 +49,12 @@ internal sealed class LeeLiuFourRowIntegerDominationDocument : IScribeDocumentDe
         new Formula.Apply(Seq(Operatorname, Grp(X(name))), [.. arguments]);
     private static Formula Q(string owner, string name) =>
         Seq(Operatorname, Grp(X(owner)), Dot, Operatorname, Grp(X(name)));
-    private static Formula Le(Formula left, Formula right) => Rel(left, FormulaRelationOperator.LessThanOrEqual, right);
-    private static Formula Eq(Formula left, Formula right) => Rel(left, FormulaRelationOperator.Equal, right);
-    private static Formula Implies(Formula left, Formula right) => Logic(left, FormulaLogicOperator.Implies, right);
+    private static Formula Le(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.LessThanOrEqual, right);
+    private static Formula Eq(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.Equal, right);
+    private static Formula Implies(Formula left, Formula right) =>
+        new Formula.Logic(Parenthesized(left), FormulaLogicOperator.Implies, Parenthesized(right));
     private static Formula All(string name, Formula type, Formula body) =>
         Seq(Forall, Sp, Parenthesized(Seq(X(name), Sp, Colon, Sp, type)), Comma, Sp, body);
     private static Formula Nat => Seq(Mathbb, Grp(X("N")));
