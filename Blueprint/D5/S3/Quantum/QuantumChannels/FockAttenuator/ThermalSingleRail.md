@@ -38,9 +38,9 @@ Lean statement: `D5/S3/Quantum/QuantumChannels/FockAttenuator/ThermalSingleRail.
 
 *Commentary.*
 
-Let eta be the power transmission, n the added received vacuum occupation, and visibility a signed real coherence amplitude of modulus at most one. A finite collection of adjacent occupation blocks starting at m=0 has a negative direction exactly when visibility squared times eta exceeds n times (1+n-eta).
+Let eta be the power transmission in [0,1], n the nonnegative received vacuum occupation, and v the real input coherence amplitude with |v| at most one. For every natural index m, the corresponding block has a negative direction exactly when m=0 or n>0, and n(1+n-eta)+eta m(1-v²)<v² eta.
 
-The determinant of each block is a nonnegative prefactor times a linear expression in m. Its slope is nonnegative when the input visibility has modulus at most one. At zero added occupation the prefactor vanishes at positive m. The lowest block therefore detects negativity of any such window.
+For each natural k, the direct sum of the blocks indexed 0 through k has a negative direction exactly when n(1+n-eta)<v² eta. The block determinant has a nonnegative prefactor times an affine expression in m with nonnegative slope. At zero received noise the prefactor vanishes at positive m. A test vector supported at m=0 attains the full window criterion.
 
 ## References
 
