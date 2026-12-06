@@ -46,11 +46,19 @@ Lean statement: `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixCutoffs.pri
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixCutoffs.primeRatio_absolute_decade_equivalent` (`✓ std3`). ∎
 
+*Resolves.* `Problems/hyman-2026-decimal-prime-prefix-rate` (proved) by `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixCutoffs.primeRatio_absolute_decade_equivalent` and `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixRate.coefficient_one` and `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixRate.coefficient_one_ne_zero`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hyman-2026-decimal-prime-prefix-rate","declaration_gid":"D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixCutoffs.primeRatio_absolute_decade_equivalent","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hyman-2026-decimal-prime-prefix-rate","declaration_gid":"D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixRate.coefficient_one","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hyman-2026-decimal-prime-prefix-rate","declaration_gid":"D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixRate.coefficient_one_ne_zero","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Since the signed coefficient c is nonzero, the absolute deviation from 1/(9q) at 10^j is asymptotic to |c|/j. The cluster interval shows that the reference value at these cutoffs does not give a common limit as the cutoff varies through a whole decade.
+For each two-digit block a from 10 to 99, the all-primes ratio at the inclusive cutoff 10^j has absolute deviation from 1/90 asymptotic to |c_a|/j, with the explicit nonzero coefficient given by the rate module. This answers the decimal prime-prefix rate question in Hyman v1, section 6.1, item 4. The displayed declaration supplies the same absolute equivalent from 1/(9q) for every positive width.
 
 **Theorem 1.5 (Exact inverse-decade rate among primes of length at least two).**
 

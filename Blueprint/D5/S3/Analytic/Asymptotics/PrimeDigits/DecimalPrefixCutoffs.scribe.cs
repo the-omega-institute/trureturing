@@ -41,8 +41,14 @@ internal sealed class DecimalPrefixCutoffsDocument : IScribeDocumentDefinition
                 H("Absolute error at powers of ten"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Since the signed coefficient c is nonzero, the absolute deviation from 1/(9q) at 10^j is asymptotic to |c|/j. The cluster interval shows that the reference value at these cutoffs does not give a common limit as the cutoff varies through a whole decade."))),
-                DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For each two-digit block a from 10 to 99, the all-primes ratio at the inclusive cutoff 10^j has absolute deviation from 1/90 asymptotic to |c_a|/j, with the explicit nonzero coefficient given by the rate module. This answers the decimal prime-prefix rate question in Hyman v1, section 6.1, item 4. The displayed declaration supplies the same absolute equivalent from 1/(9q) for every positive width."))),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hyman-2026-decimal-prime-prefix-rate"), ResolutionKind.Proved,
+                    [
+                        DeclarationHandle.Create("D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixRate.coefficient_one"),
+                        DeclarationHandle.Create("D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixRate.coefficient_one_ne_zero"),
+                    ])),
             Describe.Lean(
                 DescribeId.Create("decimal-prefix-twodigitprimeratio-absolute-decade-equivalent"),
                 DeclarationHandle.Create(Module + ".twoDigitPrimeRatio_absolute_decade_equivalent"),

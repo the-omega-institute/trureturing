@@ -78,7 +78,7 @@ internal sealed class DecimalPrefixRateDocument : IScribeDocumentDefinition
             new Formula.Power(F.D(1, 0), F.D(1, 9)), F.Leq, F.Sp, n, F.Sp, F.Longrightarrow, F.Sp);
         var bounds = F.Seq(
             F.D(1), F.Leq, F.Sp, new Formula.Fraction(w, n), c, F.Sp, F.Land, F.Sp,
-            F.D(0), F.Lt, F.Sp, c, F.Sp, F.Land, F.RowBreak, F.Grp(),
+            F.D(0), F.Lt, F.Sp, c, F.Sp, F.Land, F.Sp, F.Grp(),
             new Formula.Absolute(F.Seq(rate, F.Minus, mass, F.Minus, new Formula.Fraction(centered, w))),
             F.Lt, F.Sp, new Formula.Fraction(F.D(1, 2), new Formula.Power(w, F.D(2))), F.Sp, F.Land, F.Sp,
             new Formula.Absolute(F.Seq(rate, F.Minus, mass, F.Minus, new Formula.Fraction(coefficient, decade))),

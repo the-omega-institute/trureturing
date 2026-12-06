@@ -6,7 +6,7 @@ Hyman asks for the convergence rate for the first two digits of primes in sectio
 
 **Theorem 1.1 (Uniform inclusive band with the all-primes denominator).**
 
-$$\forall k \in \mathbb{N}, a \in \mathbb{N}, N \in \mathbb{R}, 1\leq k \land q\leq a< 10^{k} \land 10^{19}\leq N \longrightarrow {}1\leq \frac{W}{N}C \land 0< C \land\\{}\left|\frac{\operatorname{prefixCount}\left(a, N\right)}{C}-\operatorname{P}\left(a, s\right)-\frac{\operatorname{M}\left(a, s\right)}{W}\right|< \frac{12}{W^{2}} \land \left|\frac{\operatorname{prefixCount}\left(a, N\right)}{C}-\operatorname{P}\left(a, s\right)-\frac{\phi\left(a, s\right)}{K}\right|< \frac{15}{(K \operatorname{log}\left(10\right))^{2}}< \frac{3}{K^{2}}$$
+$$\forall k \in \mathbb{N}, a \in \mathbb{N}, N \in \mathbb{R}, 1\leq k \land q\leq a< 10^{k} \land 10^{19}\leq N \longrightarrow {}1\leq \frac{W}{N}C \land 0< C \land {}\left|\frac{\operatorname{prefixCount}\left(a, N\right)}{C}-\operatorname{P}\left(a, s\right)-\frac{\operatorname{M}\left(a, s\right)}{W}\right|< \frac{12}{W^{2}} \land \left|\frac{\operatorname{prefixCount}\left(a, N\right)}{C}-\operatorname{P}\left(a, s\right)-\frac{\phi\left(a, s\right)}{K}\right|< \frac{15}{(K \operatorname{log}\left(10\right))^{2}}< \frac{3}{K^{2}}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixRate.strict_prefix_band` (`✓ std3`). ∎
 
@@ -20,7 +20,7 @@ The frozen theorem riemannHypothesis in D5.S3.Zeros.GRH supplies the hypothesis 
 
 **Theorem 1.2 (Uniform inclusive band with the two-digit denominator).**
 
-$$\forall k \in \mathbb{N}, a \in \mathbb{N}, N \in \mathbb{R}, 1\leq k \land q\leq a< 10^{k} \land 10^{19}\leq N \longrightarrow C= \operatorname{primeCount}\left(N\right)-4 \land 1\leq \frac{W}{N}C \land 0< C \land\\{}\left|\frac{\operatorname{prefixCount}\left(a, N\right)}{C}-\operatorname{P}\left(a, s\right)-\frac{\operatorname{M}\left(a, s\right)}{W}\right|< \frac{12}{W^{2}} \land \left|\frac{\operatorname{prefixCount}\left(a, N\right)}{C}-\operatorname{P}\left(a, s\right)-\frac{\phi\left(a, s\right)}{K}\right|< \frac{15}{(K \operatorname{log}\left(10\right))^{2}}< \frac{3}{K^{2}}$$
+$$\forall k \in \mathbb{N}, a \in \mathbb{N}, N \in \mathbb{R}, 1\leq k \land q\leq a< 10^{k} \land 10^{19}\leq N \longrightarrow C= \operatorname{primeCount}\left(N\right)-4 \land 1\leq \frac{W}{N}C \land 0< C \land {}\left|\frac{\operatorname{prefixCount}\left(a, N\right)}{C}-\operatorname{P}\left(a, s\right)-\frac{\operatorname{M}\left(a, s\right)}{W}\right|< \frac{12}{W^{2}} \land \left|\frac{\operatorname{prefixCount}\left(a, N\right)}{C}-\operatorname{P}\left(a, s\right)-\frac{\phi\left(a, s\right)}{K}\right|< \frac{15}{(K \operatorname{log}\left(10\right))^{2}}< \frac{3}{K^{2}}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixRate.strict_two_digit_band` (`✓ std3`). ∎
 
