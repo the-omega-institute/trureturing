@@ -155,6 +155,12 @@ private theorem balances {V W : Type} [Fintype V] [Fintype W] {k : ℕ}
       ((∑ x ∈ negative (weight H h) a, label (Fintype.card V) e x : ℕ) : ℤ) by
     simpa [positive, negative, sum_filter] using heq)
 
+namespace AttachmentBalance
+
+export DDMOGWeightedTwoSites (balances)
+
+end AttachmentBalance
+
 private theorem order_bounds {W : Type} [Fintype W] {n k : ℕ}
     (e : W ≃ Fin k) (w : W → ℤ) (bal : Balanced n e w)
     (two : ((magnitudes w).erase 0).card = 2) (hm : k ≤ 7) :
