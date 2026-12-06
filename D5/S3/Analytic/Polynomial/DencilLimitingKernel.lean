@@ -38,11 +38,9 @@ namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 def limitingKernel (s x : ℝ) : ℝ :=
   (1 - s ^ 2) / (1 - 2 * s * x + s ^ 2) ^ 2
 
-/-- The kernel secant dominates its left-end derivative times the first-order
-correction (1+3s(x+1)/(1+s)^2). -/
-theorem limitingKernel_secant_lower {s x : ℝ} (hs : 0 ≤ s) (hs₁ : s ≤ 1)
-    (hx : -1 < x) (hx₁ : x < 1) :
-    (4 * s * (1 - s ^ 2) / (1 + s) ^ 6) * (1 + 3 * s * (x + 1) / (1 + s) ^ 2) ≤
+private theorem limitingKernel_secant_lower_with_quadratic {s x q : ℝ} (hs : 0 ≤ s) (hs₁ : s ≤ 1)
+    (hx : -1 < x) (hx₁ : x < 1) (hq : q ≤ 1) :
+    (4 * s * (1 - s ^ 2) / (1 + s) ^ 6) * (1 + 3 * s * (x + 1) / (1 + s) ^ 2 + 8 * q * (s * (x + 1) / (1 + s) ^ 2) ^ 2) ≤
       (limitingKernel s x - limitingKernel s (-1)) / (x + 1) := by
   have hξ : 0 < x + 1 := by linarith
   have hbase : 0 < 1 + s := by linarith
@@ -57,16 +55,17 @@ theorem limitingKernel_secant_lower {s x : ℝ} (hs : 0 ≤ s) (hs₁ : s ≤ 1)
   have hb₀ : 0 ≤ b := by positivity
   have hb₁ : b < 1 := (div_lt_one hD).mpr (by dsimp [D]; nlinarith only [hden])
   have hbpos : 0 < 1 - b := by linarith
-  have hfrac : 2 + 3 * b ≤ (2 - b) / (1 - b) ^ 2 := by
+  have hfrac : 2 + 3 * b + 4 * q * b ^ 2 ≤ (2 - b) / (1 - b) ^ 2 := by
     apply (le_div_iff₀ (pow_pos hbpos 2)).mpr
-    have hrem : 0 ≤ b ^ 2 * (4 - 3 * b) := mul_nonneg (sq_nonneg _) (by linarith)
-    nlinarith only [hrem]
+    have hrem : 0 ≤ b ^ 3 * (5 - 4 * b) := mul_nonneg (pow_nonneg hb₀ _) (by linarith)
+    have hquad := mul_le_mul_of_nonneg_right hq (show 0 ≤ 4 * b ^ 2 * (1 - b) ^ 2 by positivity)
+    nlinarith only [hrem, hquad]
   have hweight : 0 ≤ (1 - s ^ 2) * (2 * s) / D ^ 3 := by
     have : 0 ≤ 1 - s ^ 2 := by nlinarith only [mul_nonneg hs (sub_nonneg.mpr hs₁), hs₁]
     positivity
   have hleft :
-      (1 - s ^ 2) * (2 * s) / D ^ 3 * (2 + 3 * b) =
-        (4 * s * (1 - s ^ 2) / (1 + s) ^ 6) * (1 + 3 * s * (x + 1) / (1 + s) ^ 2) := by
+      (1 - s ^ 2) * (2 * s) / D ^ 3 * (2 + 3 * b + 4 * q * b ^ 2) =
+        (4 * s * (1 - s ^ 2) / (1 + s) ^ 6) * (1 + 3 * s * (x + 1) / (1 + s) ^ 2 + 8 * q * (s * (x + 1) / (1 + s) ^ 2) ^ 2) := by
     dsimp [D, b]
     ring
   have hright :
@@ -87,6 +86,14 @@ theorem limitingKernel_secant_lower {s x : ℝ} (hs : 0 ≤ s) (hs₁ : s ≤ 1)
     ring
   rw [← hleft, ← hright]
   exact mul_le_mul_of_nonneg_left hfrac hweight
+
+/-- The kernel secant dominates its left-end derivative times the first-order
+correction (1+3s(x+1)/(1+s)^2). -/
+theorem limitingKernel_secant_lower {s x : ℝ} (hs : 0 ≤ s) (hs₁ : s ≤ 1)
+    (hx : -1 < x) (hx₁ : x < 1) :
+    (4 * s * (1 - s ^ 2) / (1 + s) ^ 6) * (1 + 3 * s * (x + 1) / (1 + s) ^ 2) ≤
+      (limitingKernel s x - limitingKernel s (-1)) / (x + 1) := by
+  simpa using limitingKernel_secant_lower_with_quadratic hs hs₁ hx hx₁ (q := 0) (by norm_num)
 
 /-- The sum of the lag-weighted Chebyshev kernel for an interior angle.
 The geometric parameter may be zero and stays strictly below one. -/
@@ -195,13 +202,11 @@ private theorem limitingKernel_continuousOn {x : ℝ} (hx₁ : x < 1) :
   · norm_num
   · exact (add_pos_of_nonneg_of_pos (sq_nonneg _) (mul_pos (by positivity) (by linarith))).ne'
 
-/-- Integrating the pointwise secant against the positive weight from (20.4)
-preserves the two-term lower bound for all (-1<x<1). -/
-theorem limitingCorrelationIntegral_secant_lower {t x : ℝ}
-    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) :
+private theorem limitingCorrelationIntegral_secant_lower_with_quadratic {t x q : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) (hq : q ≤ 1) :
     (Real.sin (Real.pi * t) / (Real.pi * t * (1 + t) ^ 2)) *
       (∫ s : ℝ in 0..1, limitingBetaWeight t s *
-        ((4 * s * (1 - s ^ 2) / (1 + s) ^ 6) * (1 + 3 * s * (x + 1) / (1 + s) ^ 2))) ≤
+        ((4 * s * (1 - s ^ 2) / (1 + s) ^ 6) * (1 + 3 * s * (x + 1) / (1 + s) ^ 2 + 8 * q * (s * (x + 1) / (1 + s) ^ 2) ^ 2))) ≤
       (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) := by
   have hw := limitingBetaWeight_intervalIntegrable ht ht₁
   have hKx : ContinuousOn (fun s : ℝ => limitingKernel s x) (uIcc 0 1) := by
@@ -213,13 +218,17 @@ theorem limitingCorrelationIntegral_secant_lower {t x : ℝ}
   have hKxI := hw.mul_continuousOn hKx
   have hK₀I := hw.mul_continuousOn hK₀
   have hL : ContinuousOn (fun s : ℝ =>
-      (4 * s * (1 - s ^ 2) / (1 + s) ^ 6) * (1 + 3 * s * (x + 1) / (1 + s) ^ 2)) (uIcc 0 1) := by
+      (4 * s * (1 - s ^ 2) / (1 + s) ^ 6) * (1 + 3 * s * (x + 1) / (1 + s) ^ 2 + 8 * q * (s * (x + 1) / (1 + s) ^ 2) ^ 2)) (uIcc 0 1) := by
     rw [uIcc_of_le zero_le_one]
     have hden (m : ℕ) : ∀ s ∈ Icc (0 : ℝ) 1, (1 + s) ^ m ≠ 0 := by
       intro s hs
       exact pow_ne_zero m (by linarith [hs.1])
-    refine (ContinuousOn.div (by fun_prop) (by fun_prop) (hden 6)).mul
-      (continuousOn_const.add (ContinuousOn.div (by fun_prop) (by fun_prop) (hden 2)))
+    have hf : ContinuousOn (fun s : ℝ => s * (x + 1) / (1 + s) ^ 2) (Icc 0 1) :=
+      ContinuousOn.div (by fun_prop) (by fun_prop) (hden 2)
+    have hlin : ContinuousOn (fun s : ℝ => 3 * s * (x + 1) / (1 + s) ^ 2) (Icc 0 1) :=
+      ContinuousOn.div (by fun_prop) (by fun_prop) (hden 2)
+    exact (ContinuousOn.div (by fun_prop) (by fun_prop) (hden 6)).mul
+      ((continuousOn_const.add hlin).add ((hf.pow 2).const_mul (8 * q)))
   have hR := hw.mul_continuousOn ((hKx.sub hK₀).div_const (x + 1))
   unfold limitingCorrelationIntegral
   rw [← mul_sub, mul_div_assoc, ← integral_sub hKxI hK₀I, ← intervalIntegral.integral_div]
@@ -232,9 +241,20 @@ theorem limitingCorrelationIntegral_secant_lower {t x : ℝ}
   · intro s hs
     calc
       _ ≤ limitingBetaWeight t s * ((limitingKernel s x - limitingKernel s (-1)) / (x + 1)) :=
-        mul_le_mul_of_nonneg_left (limitingKernel_secant_lower hs.1.le hs.2.le hx hx₁)
+        mul_le_mul_of_nonneg_left (limitingKernel_secant_lower_with_quadratic hs.1.le hs.2.le hx hx₁ hq)
           (limitingBetaWeight_nonneg ht hs)
       _ = _ := by ring
+
+/-- Integrating the pointwise secant against the positive weight from (20.4)
+preserves the two-term lower bound for all (-1<x<1). -/
+theorem limitingCorrelationIntegral_secant_lower {t x : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) :
+    (Real.sin (Real.pi * t) / (Real.pi * t * (1 + t) ^ 2)) *
+      (∫ s : ℝ in 0..1, limitingBetaWeight t s *
+        ((4 * s * (1 - s ^ 2) / (1 + s) ^ 6) * (1 + 3 * s * (x + 1) / (1 + s) ^ 2))) ≤
+      (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) := by
+  simpa using limitingCorrelationIntegral_secant_lower_with_quadratic ht ht₁ hx hx₁
+    (q := 0) (by norm_num)
 
 end
 

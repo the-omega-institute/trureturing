@@ -41,3 +41,4 @@ For the uniform bound, use W ≥ 1+tv and keep the common factor 2^t/(1+t)². Th
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilLimitingSecant.limitingCorrelationIntegral_secant_explicit`
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilLimitingSecant.limitingCorrelationIntegral_secant_moments`
 - Dependency: [D5/S3/Analytic/Polynomial/DencilLimitingCorrelation](DencilLimitingCorrelation.md)
+- Dependency: [D5/S3/Analytic/Polynomial/DencilLimitingKernel](DencilLimitingKernel.md)
