@@ -91,15 +91,15 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.NymanUniformCriticalGapMass
 open NymanCriticalPairing (criticalKernel_integral)
 open MeasureTheory Set
 
-private noncomputable def criticalKernel (b v u : ℝ) : ℝ :=
+noncomputable def criticalKernel (b v u : ℝ) : ℝ :=
   (1 + b * u ^ 2)⁻¹ * (1 + v * (u ^ 2)⁻¹)⁻¹
 
-private theorem criticalKernel_nonneg {b v : ℝ} (hb : 0 ≤ b) (hv : 0 ≤ v) (u : ℝ) :
+theorem criticalKernel_nonneg {b v : ℝ} (hb : 0 ≤ b) (hv : 0 ≤ v) (u : ℝ) :
     0 ≤ criticalKernel b v u := by
   unfold criticalKernel
   positivity
 
-private theorem integrable_criticalKernel {b v : ℝ} (hb : 1 ≤ b) (hv : 0 ≤ v) :
+theorem integrable_criticalKernel {b v : ℝ} (hb : 1 ≤ b) (hv : 0 ≤ v) :
     IntegrableOn (criticalKernel b v) (Ioi (0 : ℝ)) := by
   have hb0 : 0 ≤ b := zero_le_one.trans hb
   refine integrable_inv_one_add_sq.integrableOn.mono' (Measurable.aestronglyMeasurable (by
@@ -167,7 +167,7 @@ open MeasureTheory Set
 
 local notation "P" => positiveRemainder
 
-private theorem gap_scale_at_cutoff {N : ℕ} {v r : ℝ} (hv : 0 < v) (hr : 0 ≤ r)
+theorem gap_scale_at_cutoff {N : ℕ} {v r : ℝ} (hv : 0 < v) (hr : 0 ≤ r)
     (a b c : ℝ) (q : Fin N → ℝ) (k : ℕ) {s : ℝ} (hs : 0 ≤ s) :
     P (List.ofFn fun j => (approachingTripleGapVector v a b c (fun _ => r) q k j)^2) k s =
       v ^ k * P ((List.ofFn fun j => (q j)^2 / v) ++ [r, rate a k, rate b k, rate c k])

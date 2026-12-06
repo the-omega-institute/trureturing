@@ -119,7 +119,7 @@ private theorem mass_at_zero_gaps (k : ℕ) (hk : 0 < k) :
       _ = 0 := by simp
   rw [hh, mul_zero]
 
-private theorem actual_mass_dependence : ObservationalDependence massSignature actualMass := by
+theorem actual_mass_dependence : ObservationalDependence massSignature actualMass := by
   intro role
   cases role
   obtain ⟨k, hk, hne⟩ := unit_mass_ne_zero actualMass critical_mass_uniform_bound
