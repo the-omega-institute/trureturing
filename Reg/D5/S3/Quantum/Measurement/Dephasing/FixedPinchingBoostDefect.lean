@@ -16,7 +16,7 @@ noncomputable section
 namespace Reg.D5.S3.Quantum.Measurement.Dephasing.FixedPinchingBoostDefect
 
 private abbrev Op (d : ℕ) := Matrix (Fin d) (Fin d) ℂ
-private abbrev Params := Σ d : ℕ, ℝ × ℝ × ℝ × Op d
+private abbrev Params := Σ d : ℕ, Σ _a : ℝ, Σ _b : ℝ, Σ _η : ℝ, Op d
 
 private abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Params (fun p => Op p.1) (fun _ => ℝ)
@@ -29,8 +29,9 @@ private abbrev arena : Arena where
     η * (2 * a * b / (a ^ 2 + b ^ 2)) ≤ R.readout () ⟨d, a, b, η, X⟩ ρ
 
 private def actual : Realization signature :=
-  realize signature (fun _ ⟨_, a, b, η, X⟩ ρ =>
-    traceNorm (filtered a b X (dephase η ρ) - dephase η (filtered a b X ρ)))
+  realize signature (fun _ p ρ =>
+    traceNorm (filtered p.2.1 p.2.2.1 p.2.2.2.2 (dephase p.2.2.2.1 ρ) -
+      dephase p.2.2.2.1 (filtered p.2.1 p.2.2.1 p.2.2.2.2 ρ)))
     (fun e => nomatch e)
 
 private def rejected : Realization signature :=
@@ -100,7 +101,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature (fun _ p ρ =>
+    traceNorm (filtered p.2.1 p.2.2.1 p.2.2.2.2 (dephase p.2.2.2.1 ρ) -
+      dephase p.2.2.2.1 (filtered p.2.1 p.2.2.1 p.2.2.2.2 ρ)))
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
