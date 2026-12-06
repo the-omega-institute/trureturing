@@ -56,6 +56,7 @@ private theorem cancellationLinear_apply (h : Fin 2 → ℝ)
     cancellationLinear h B W = blockCancellation h B W := by
   ext i
   simp [cancellationLinear, columnLinear, blockCancellation]
+  rfl
 
 private def leftMultiplyLinear (F : Matrix ι (Fin 2) ℂ) :
     Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix ι (Fin 2) ℂ where
@@ -164,7 +165,7 @@ theorem source_kernel_pairing_bound (h : Fin 2 → ℝ)
     (projectedImagRow h B F K) q hq
   obtain ⟨hr, hi⟩ := projected_rows_apply h B F K q
   rw [hr, hi] at hb
-  simpa only [Complex.norm_def, Complex.normSq_apply, fiberSupportValue] using hb
+  simpa only [Complex.norm_def, Complex.normSq_apply, pow_two, fiberSupportValue] using hb
 
 /-- Feasibility, rather than a supplied maximizer, yields a unit kernel
 point attaining the evaluated support value, including the zero value. -/
@@ -179,7 +180,7 @@ theorem exists_source_kernel_attainer (h : Fin 2 → ℝ)
   refine ⟨q, hq, ?_⟩
   obtain ⟨hr, hi⟩ := projected_rows_apply h B F K q
   rw [hr, hi] at he
-  simpa only [Complex.norm_def, Complex.normSq_apply, fiberSupportValue] using he
+  simpa only [Complex.norm_def, Complex.normSq_apply, pow_two, fiberSupportValue] using he
 
 /-- Every maximizing unit kernel point, including repeated and zero roots,
 is characterized by the top-eigenspace equation of the SAME projected
@@ -197,7 +198,7 @@ theorem source_kernel_pairing_eq_iff (h : Fin 2 → ℝ)
   obtain ⟨hr, hi⟩ := projected_rows_apply h B F K q
   rw [hr, hi] at he
   rw [hr, hi]
-  simpa only [Complex.norm_def, Complex.normSq_apply, fiberSupportValue,
+  simpa only [Complex.norm_def, Complex.normSq_apply, pow_two, fiberSupportValue,
     sourceTopRoot] using he
 
 /-- At positive support, ALL maximizing representations are exactly the
@@ -247,7 +248,7 @@ theorem source_phase_maximizer_iff (h : Fin 2 → ℝ)
   · rintro ⟨he, rfl⟩
     have hn : ‖z‖ = M := (source_kernel_pairing_eq_iff h B F K q hq).mpr he
     have hzprod : star z * z = (M : ℂ) ^ 2 := by
-      simpa only [hn] using RCLike.conj_mul z
+      simpa only [hn, starRingEnd_apply] using RCLike.conj_mul z
     have heq : (star z / (M : ℂ)) * z = (M : ℂ) := by
       rw [div_mul_eq_mul_div, hzprod]
       field_simp
@@ -324,7 +325,7 @@ private theorem exists_aligning_phase (z : ℂ) :
       dsimp [u]
       rw [mul_assoc, RCLike.conj_mul]
       have hnc : (‖z‖ : ℂ) ≠ 0 := by exact_mod_cast hn
-      field_simp
+      field_simp <;> rfl
     exact ⟨u, hu, by rw [hp]; simp⟩
 
 /-- The actual compatible complex source attains the evaluated projected

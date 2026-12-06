@@ -28,6 +28,7 @@ namespace D5.S3.Quantum.Matrix.QuadraticModulus.FiniteSchatten
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
+set_option maxHeartbeats 800000 in
 private theorem norm_one_eq_traceNorm (A : Matrix n n ℂ) :
     schattenNorm A 1 = D5.S3.Quantum.Foundation.FiniteTraceDistance.traceNorm A := by
   unfold schattenNorm D5.S3.Quantum.Foundation.FiniteTraceDistance.traceNorm
@@ -125,7 +126,8 @@ theorem norm_zero {p : ℝ} (hp : 0 < p) :
     schattenNorm (0 : Matrix n n ℂ) p = 0 := by
   have he := norm_diagonal_nonneg (n := n) (fun _ => 0) (fun _ => le_rfl) hp
   simpa [Real.zero_rpow (ne_of_gt hp),
-    Real.zero_rpow (one_div_ne_zero (ne_of_gt hp))] using he
+    Real.zero_rpow (one_div_ne_zero (ne_of_gt hp)), one_div,
+    Real.zero_rpow (inv_ne_zero (ne_of_gt hp))] using he
 
 theorem trace_unitary_diagonal (U V : Matrix.unitaryGroup n ℂ)
     (c s : n → ℝ) :
@@ -139,12 +141,13 @@ theorem trace_unitary_diagonal (U V : Matrix.unitaryGroup n ℂ)
     simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp V.property
   rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
     Matrix.conjTranspose_conjTranspose]
-  simp only [Matrix.diagonal_conjTranspose, Function.comp_def, Complex.star_def,
+  simp only [Matrix.diagonal_conjTranspose, Function.comp_def, Pi.star_apply, Complex.star_def,
     Complex.conj_ofReal]
-  rw [Matrix.mul_assoc, Matrix.mul_assoc,
-    ← Matrix.mul_assoc (U : Matrix n n ℂ)ᴴ, hU, Matrix.one_mul]
-  rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hV, Matrix.one_mul,
-    Matrix.diagonal_mul_diagonal]
+  simp only [Matrix.mul_assoc]
+  rw [← Matrix.mul_assoc (U : Matrix n n ℂ)ᴴ (U : Matrix n n ℂ), hU, Matrix.one_mul]
+  rw [Matrix.trace_mul_comm]
+  simp only [Matrix.mul_assoc]
+  rw [hV, Matrix.mul_one, Matrix.diagonal_mul_diagonal]
   simp [Matrix.trace, Matrix.diag_apply]
 
 /-- The actual nonnegative singular values admit explicit conjugate
@@ -161,7 +164,7 @@ theorem interior_weights (s : n → ℝ) (hs : ∀ i, 0 ≤ s i)
   let c := fun i => (s i / r) ^ (p - 1)
   have hp0 : 0 < p := lt_trans zero_lt_one hp
   have hp1 : 0 < p - 1 := sub_pos.mpr hp
-  have hmul : (p - 1) * q = p := by dsimp [q]; field_simp; ring
+  have hmul : (p - 1) * q = p := by dsimp [q]; field_simp
   have hpower (i : n) : c i ^ q = s i ^ p / r ^ p := by
     dsimp [c]
     rw [← Real.rpow_mul (div_nonneg (hs i) hr.le), hmul,
@@ -181,9 +184,11 @@ theorem interior_weights (s : n → ℝ) (hs : ∀ i, 0 ≤ s i)
   refine ⟨(fun i => Real.rpow_nonneg (div_nonneg (hs i) hr.le) _), ?_, ?_, ?_⟩
   · intro i hi
     simp [c, hi, Real.zero_rpow (ne_of_gt hp1)]
-  · simp_rw [hpower]
+  · change (∑ i, c i ^ q) = 1
+    simp_rw [hpower]
     rw [← Finset.sum_div, ← hrp, div_self (ne_of_gt (Real.rpow_pos_of_pos hr p))]
-  · simp_rw [hpair]
+  · change (∑ i, c i * s i) = r
+    simp_rw [hpair]
     rw [← Finset.sum_div, ← hrp]
     have hid : r ^ p = r ^ (p - 1) * r := by
       calc
@@ -310,8 +315,9 @@ theorem trace_holder_one (Y Z : Matrix n n ℂ) :
     rw [norm_unitary_diagonal U V _ (singularValues_nonneg Z) (by norm_num)]
     simp
   have hc : ‖(V : Matrix n n ℂ)ᴴ * Yᴴ * U‖ = ‖Y‖ := by
-    rw [CStarRing.norm_mul_coe_unitary, ← Matrix.star_eq_conjTranspose,
-      CStarRing.norm_coe_unitary_mul (star V), Matrix.l2_opNorm_conjTranspose]
+    rw [CStarRing.norm_mul_coe_unitary]
+    change ‖((star V : Matrix.unitaryGroup n ℂ) : Matrix n n ℂ) * Yᴴ‖ = ‖Y‖
+    rw [CStarRing.norm_coe_unitary_mul (star V), Matrix.l2_opNorm_conjTranspose]
   calc
     (Yᴴ * Z).trace.re =
         ∑ i, singularValues Z i * (((V : Matrix n n ℂ)ᴴ * Yᴴ * U) i i).re := by
@@ -353,7 +359,9 @@ theorem exists_one_unitBall_normer (A : Matrix n n ℂ) :
   refine ⟨Y, ?_, ?_⟩
   · change ‖(U : Matrix n n ℂ) * Matrix.diagonal (fun i => (c i : ℂ)) *
       (V : Matrix n n ℂ)ᴴ‖ ≤ 1
-    rw [← Matrix.star_eq_conjTranspose, CStarRing.norm_mul_coe_unitary,
+    rw [show (V : Matrix n n ℂ)ᴴ =
+        ((star V : Matrix.unitaryGroup n ℂ) : Matrix n n ℂ) from rfl,
+      CStarRing.norm_mul_coe_unitary,
       CStarRing.norm_coe_unitary_mul, Matrix.l2_opNorm_diagonal]
     apply (pi_norm_le_iff_of_nonneg zero_le_one).mpr
     intro i
@@ -399,7 +407,9 @@ theorem exists_infinity_unitBall_normer (A : Matrix n n ℂ) :
     Finset.univ_nonempty
   have hn : ‖A‖ = singularValues A j := by
     conv_lhs => rw [hA]
-    rw [← Matrix.star_eq_conjTranspose, CStarRing.norm_mul_coe_unitary,
+    rw [show (V : Matrix n n ℂ)ᴴ =
+        ((star V : Matrix.unitaryGroup n ℂ) : Matrix n n ℂ) from rfl,
+      CStarRing.norm_mul_coe_unitary,
       CStarRing.norm_coe_unitary_mul, Matrix.l2_opNorm_diagonal]
     apply le_antisymm
     · apply (pi_norm_le_iff_of_nonneg (singularValues_nonneg A j)).mpr
@@ -421,6 +431,6 @@ theorem exists_infinity_unitBall_normer (A : Matrix n n ℂ) :
   · change (Yᴴ * A).trace.re = _
     conv_lhs => rw [hA]
     rw [trace_unitary_diagonal U V c _, hn]
-    simp [c]
+    simp [c, Pi.single_apply]
 
 end D5.S3.Quantum.Matrix.QuadraticModulus.FiniteSchatten
