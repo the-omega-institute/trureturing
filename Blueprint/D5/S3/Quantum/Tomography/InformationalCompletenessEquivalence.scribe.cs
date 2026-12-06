@@ -116,6 +116,13 @@ internal sealed class InformationalCompletenessEquivalenceDocument : IScribeDocu
                         + " kernel matrix give opposite orthogonal completions of its partial polar factor. A successful"
                         + " entropy-only list must therefore have a spanning complement to every such block. In"
                         + " particular, six matched settings of rank at most five rule out a 14-setting list.")),
+                Paragraph(Text(
+                    "Suppose every triple of local axis rays is linearly independent at each site. A successful"
+                        + " fourteen-setting entropy-only list must contain at least 24 linearly dependent nine-subsets"
+                        + " of its sensing matrices. Every such list has an independent eight-subset with an invertible"
+                        + " matrix in its kernel, and its six-setting complement is projectively matched. If one of the"
+                        + " eight also obeys that correspondence, the determinant cubic forces a complete quadrilateral"
+                        + " in the restricted measurement lines and gives at least 42 dependent nine-subsets.")),
                 Paragraph(Text("For generic axis pairs, 17 settings are necessary and sufficient to decide separability. A partition into two sets of eight permits a sign ambiguity through an invertible kernel matrix. Its polar factor gives a nonzero nuclear-norm derivative in the complementary kernel, so the collision crosses the physical separability threshold after common scaling. With separately supplied global purity the generic threshold is 16. A direction perpendicular to the kernel matrix gives an equal-purity collision for generic lists of 15 settings. The generic statements hold on open dense sets of axis lists.")))))));
 
     private static Formula CompletenessFormula()
