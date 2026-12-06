@@ -17,9 +17,11 @@ internal sealed class AnchoredSamplingRatioThresholdDocument : IScribeDocumentDe
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Take three anchored readings with a common absolute error bound and scale 0 < t ≤ 1. "
-                        + "At a minimizing ordered design (x,y) for the original inverse-matrix cost, y=1 and 2/3 < x < 5/7. "
-                        + "The cost is the induced norm of the inverse sampling matrix multiplied by πt³.")),
+                        "Take three readings at depths 0, tx, and ty with a common absolute error bound, "
+                        + "scale 0 < t ≤ 1, and feasible ratios 0 < x < y ≤ 1. "
+                        + "The cost is the induced infinity norm of the inverse sampling matrix multiplied by πt³. "
+                        + "The three-reading uniqueness theorem gives a unique minimizing pair for this cost. "
+                        + "Its outer ratio is y=1 and its inner ratio satisfies 2/3 < x < 5/7.")),
                     Paragraph(Text(
                         "At a test ratio r in [2/3,5/7], put u=1−r, A=u²−10u+4, "
                         + "and S=4u/(A+√(A²−8u³)). The threshold is T=(1−S²)/r. "
