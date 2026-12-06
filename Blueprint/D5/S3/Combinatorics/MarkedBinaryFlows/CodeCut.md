@@ -14,7 +14,7 @@ $$\begin{aligned}&\forall A\quad \text{a vector space over }\mathbb{F}_{2},\quad
 
 *Commentary.*
 
-The kernels of the coordinate projections are the two supported subcodes. They intersect trivially, so their dimensions both subtract from the finite code dimension to give the dimension of the common quotient. The left ambient vector space may be infinite. The right ambient space supplies the finite column index. Here the star denotes the binary algebraic dual. A section of the quotient provides the representatives used to decode each block.
+The kernels of the coordinate projections are the two supported subcodes. They intersect trivially, so their dimensions both subtract from the finite code dimension to give the dimension of the common quotient. The left ambient vector space may be infinite. The right ambient space supplies the finite column index. Here the star denotes the binary algebraic dual. A section of the quotient provides the representatives used to decode each block. The row coverage required by the compressed normal form is obtained by composing the existing row encoder with a section of the replica-pairing range.
 
 Finiteness of the code is needed for the dimension subtraction. For the infinite graph of a surjective linear map onto one bit, the left-supported subcode is infinite and the right-supported subcode is trivial. With the zero pairing, the raw table has four nonzero columns of disjoint support. The natural-valued dimensions of the graph and its infinite kernel are both zero, which would give rank one in the displayed formula.
 

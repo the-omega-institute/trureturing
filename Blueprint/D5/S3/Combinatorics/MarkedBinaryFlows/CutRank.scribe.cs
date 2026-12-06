@@ -24,10 +24,15 @@ internal sealed class CutRankDocument : IScribeDocumentDefinition
                     + "the finite column set, forcing the label space and right vector space "
                     + "to be finite. The left space may be infinite because each model row "
                     + "depends only on its label and its character on the finite right space. "
-                    + "The decoder sections ensure every label and character row and every "
-                    + "model column occurs. The section on each side is needed for a uniform "
-                    + "formula. With all model spaces trivial, a decoder that always fails "
-                    + "on either side makes the matrix zero while the formula gives rank one. "
+                    + "After compression, the row section only needs to represent every label "
+                    + "and every distinct row character in the range of the replica pairing. "
+                    + "The displayed column section uses every raw evaluation state as a "
+                    + "simple sufficient choice. The same lower-bound argument only needs a "
+                    + "finite evaluation family whose character submatrix has full rank, so "
+                    + "duplicate raw columns can be removed when such a spanning family is "
+                    + "supplied. With all model spaces trivial, dropping either the compressed "
+                    + "row coverage or the raw column coverage lets a decoder always fail on "
+                    + "that side, making the matrix zero while the formula gives rank one. "
                     + "Distinct character rows are orthogonal within each block. The decoders "
                     + "give the upper bound, and their sections recover a signed copy of the "
                     + "character table for the reverse bound."))),
@@ -62,6 +67,9 @@ internal sealed class CutRankDocument : IScribeDocumentDefinition
         var crossed = Add(At(pairing, Indexed(u, D(1)), Indexed(v, D(2))),
             At(pairing, Indexed(u, D(2)), Indexed(v, D(1))));
         var pairingMap = Indexed(pairing, Operator("lin"));
+        var replica = Call("replicaPairing", pairing);
+        var compressedISpace = Indexed(iSpace, Operator("char"));
+        var compress = Call("compress", pairing);
         var rankExponent = Add(Dimension(BinaryField, dSpace),
             Dimension(BinaryField, Seq(Operator("im"), Sp, pairingMap)));
 
@@ -77,13 +85,22 @@ internal sealed class CutRankDocument : IScribeDocumentDefinition
                 At(At(pairingMap, x), y), Eq, At(pairing, x, y), Comma),
             Seq(iSpace, Colon, Eq, Square(dSpace), Times, Sp, Square(uSpace), Comma, Quad, Sp,
                 jSpace, Colon, Eq, Square(dSpace), Times, Sp, Square(vSpace), Comma),
+            Seq(compressedISpace, Colon, Eq, Square(dSpace), Times, Sp,
+                Seq(Operator("im"), Sp, replica), Comma),
+            Seq(Forall, Sp, u, InMacro, Sp, Square(uSpace), Comma, Sp,
+                v, InMacro, Sp, Square(vSpace), Comma, Quad, Sp,
+                At(At(replica, u), v), Eq, crossed, Comma),
+            Seq(compress, Colon, iSpace, To, Sp, compressedISpace, Comma, Quad, Sp,
+                Forall, Sp, Open, d, Comma, u, Close, InMacro, Sp, iSpace, Comma,
+                At(compress, d, u), Eq, Open, d, Comma, At(replica, u), Close, Comma),
             Seq(Forall, Sp, Operator("row"), Colon, mSet, To, Call("Option", iSpace), Comma, Quad, Sp,
                 Operator("col"), Colon, nSet, To, Call("Option", jSpace), Comma),
             Seq(Forall, Sp, s, Colon, mSet, To, BinaryField, Comma, Quad, Sp,
                 t, Colon, nSet, To, BinaryField, Comma),
-            Seq(Forall, Sp, r, Colon, iSpace, To, Sp, mSet, Comma, Quad, Sp,
+            Seq(Forall, Sp, r, Colon, compressedISpace, To, Sp, mSet, Comma, Quad, Sp,
                 c, Colon, jSpace, To, Sp, nSet, Comma, Quad, Sp, Say("with")),
-            Seq(Open, Forall, Sp, i, InMacro, Sp, iSpace, Comma, Call("row", At(r, i)), Eq,
+            Seq(Open, Forall, Sp, i, InMacro, Sp, compressedISpace, Comma,
+                    Call("map", compress, Call("row", At(r, i))), Eq,
                     Call("some", i), Close, Land,
                 Open, Forall, Sp, j, InMacro, Sp, jSpace, Comma, Call("col", At(c, j)), Eq,
                     Call("some", j), Close, Comma),

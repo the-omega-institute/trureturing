@@ -326,6 +326,23 @@ private def liftEquiv {p : M} (x : V) (hx : π x = p) :
 /-- A surviving label has a lift orthogonal to the entire kernel of the marking. -/
 @[expose] def surviving (p : M) : Prop := ∃ x, π x = p ∧ orthogonal B (ker π) x
 
+/-- The surviving labels are finite because their chosen lifts inject into `V`. -/
+noncomputable instance survivingFintype [Fintype V] :
+    Fintype {p // surviving B π p} := by
+  classical
+  let chooseP : {p // surviving B π p} → V := fun p => Exists.choose p.property
+  have chooseP_inj : Function.Injective chooseP := by
+    intro p q h
+    apply Subtype.ext
+    have hp := Exists.choose_spec p.property
+    have hq := Exists.choose_spec q.property
+    calc
+      p.val = π (chooseP p) := hp.1.symm
+      _ = π (chooseP q) := congrArg π h
+      _ = q.val := hq.1
+  letI : Finite {p // surviving B π p} := Finite.of_injective chooseP chooseP_inj
+  exact Fintype.ofFinite _
+
 include hs in
 private lemma labeled_sum [Fintype V] (p q : M) :
     (∑ x : {v // π v = p}, ∑ y : {v // π v = q}, sign (phase B x y)) =
@@ -378,7 +395,7 @@ include hs in
 /-- Eliminate all unmarked coordinates from the weighted two-replica flow sum.
 The weight can take values in any ring, including a matrix ring.
 Each surviving label is represented by an orthogonal lift. -/
-theorem weighted_marked_elimination [Fintype V] [Fintype M] {S : Type*} [Ring S]
+theorem weighted_marked_elimination [Fintype V] {S : Type*} [Ring S]
     (weight : M → M → S) :
     (∑ x : V, ∑ y : V, (sign (phase B x y) : S) * weight (π x) (π y)) =
     (-2:S)^(Module.finrank Bit (ker π) +
@@ -386,25 +403,44 @@ theorem weighted_marked_elimination [Fintype V] [Fintype M] {S : Type*} [Ring S]
       ∑ p : {p // surviving B π p}, ∑ q : {q // surviving B π q},
         (sign (phase B (Exists.choose p.property) (Exists.choose q.property)) : S) * weight p q := by
   classical
+  let π' := π.rangeRestrict
+  let R := LinearMap.range π
+  letI : Finite R := Finite.of_surjective π'
+    (by simpa [π'] using LinearMap.surjective_rangeRestrict π)
+  letI : Fintype R := Fintype.ofFinite R
+  let P : R → Prop := fun p => surviving B π p.val
   let c : ℤ := (-2:ℤ)^(Module.finrank Bit (ker π) +
       Module.finrank Bit (ker (LinearMap.BilinForm.restrict B (ker π))))
-  have collect (P : M → Prop) (f : (a : M) → P a → S) :
-      (∑ a, if h : P a then f a h else 0) = ∑ a : {a // P a}, f a a.property := by
-    let g (a : M) := if h : P a then f a h else 0
+  have collect (f : (a : R) → P a → S) :
+      (∑ a, if h : P a then f a h else 0) =
+        ∑ a : {a // P a}, f a a.property := by
+    let g (a : R) := if h : P a then f a h else 0
     have yes (a : {a // P a}) : g a = f a a.2 := dite_eq_left a.2
     have no (a : {a // ¬P a}) : g a = 0 := dite_eq_right a.2
     simpa only [yes, no, Finset.sum_const_zero, add_zero] using
       (Fintype.sum_subtype_add_sum_subtype P g).symm
-  let val (p q : M) : S :=
-    if hp : surviving B π p then
-      if hq : surviving B π q then (c:S) * ((sign (phase B hp.choose hq.choose) : S) * weight p q)
+  let fiberEquiv (p : R) : {v // π v = p.val} ≃ {v // π' v = p} :=
+    { toFun := fun v => ⟨v.val, by
+          apply Subtype.ext
+          exact v.property⟩
+      invFun := fun v => ⟨v.val, by
+          exact congrArg Subtype.val v.property⟩
+      left_inv := by intro v; rfl
+      right_inv := by intro v; rfl }
+  let val (p q : R) : S :=
+    if hp : P p then
+      if hq : P q then
+        (c:S) * ((sign (phase B hp.choose hq.choose) : S) *
+          weight p.val q.val)
       else 0
     else 0
-  have block (p q : M) : (∑ a : {a // π a = p}, ∑ b : {b // π b = q},
-      (sign (phase B a b) : S) * weight (π a) (π b)) = val p q := by
-    have left (a : {a // π a = p}) : π a = p := a.property
-    have right (b : {b // π b = q}) : π b = q := b.property
-    simp_rw [left, right, ← Finset.sum_mul, ← Int.cast_sum]
+  have block (p q : R) :
+      (∑ a : {a // π' a = p}, ∑ b : {b // π' b = q},
+        (sign (phase B a b) : S) * weight p.val q.val) = val p q := by
+    rw [← Equiv.sum_comp (fiberEquiv p)]
+    simp_rw [← Equiv.sum_comp (fiberEquiv q)]
+    simp [fiberEquiv]
+    simp_rw [← Finset.sum_mul, ← Int.cast_sum]
     rw [labeled_sum B hs π]
     unfold val
     split <;> (try split)
@@ -413,28 +449,76 @@ theorem weighted_marked_elimination [Fintype V] [Fintype M] {S : Type*} [Ring S]
       congr 1
       exact Int.cast_comm ..
     all_goals simp
-  have rows (x : V) := Fintype.sum_fiberwise π
-    (fun y => (sign (phase B x y) : S) * weight (π x) (π y))
-  rw [← Fintype.sum_fiberwise π]
-  simp_rw [← rows]
+  have rows (x : V) :
+      (∑ y : V, (sign (phase B x y) : S) * weight (π x) (π y)) =
+        ∑ q : R, ∑ y : {y // π' y = q},
+          (sign (phase B x y) : S) * weight (π x) q.val := by
+    rw [← Fintype.sum_fiberwise π']
+    apply Finset.sum_congr rfl
+    intro q _
+    apply Finset.sum_congr rfl
+    intro y _
+    have hy : π (y : V) = q.val := congrArg Subtype.val y.property
+    rw [hy]
+  let labelEquiv : {p // P p} ≃ {p // surviving B π p} :=
+    { toFun := fun p => ⟨p.val.val, p.property⟩
+      invFun := fun p =>
+        ⟨⟨p.val, by
+            obtain ⟨x, hx, _⟩ := p.property
+            exact ⟨x, hx⟩⟩, by simpa [P] using p.property⟩
+      left_inv := by intro p; rfl
+      right_inv := by intro p; rfl }
+  have hchoose (p : {p // P p}) :
+      Exists.choose (labelEquiv p).property = Exists.choose p.property := by
+    exact congrArg Exists.choose (Subsingleton.elim _ _)
+  have hlabel (p : {p // P p}) :
+      (labelEquiv p).val = p.val.val := rfl
+  have hinner (p : {p // P p}) :
+      (∑ q : {q // surviving B π q},
+        (sign (phase B (Exists.choose (labelEquiv p).property)
+          (Exists.choose q.property)) : S) * weight (labelEquiv p) q) =
+        ∑ q : {q // P q},
+          (sign (phase B (Exists.choose p.property) (Exists.choose q.property)) : S) *
+            weight p.val q.val := by
+    let f : {q // surviving B π q} → S := fun q =>
+      (sign (phase B (Exists.choose (labelEquiv p).property)
+        (Exists.choose q.property)) : S) * weight (labelEquiv p) q
+    simpa [f, hlabel, hchoose] using (Equiv.sum_comp labelEquiv f).symm
+  rw [← Fintype.sum_fiberwise π']
   calc
+    _ = ∑ p, ∑ x : {x // π' x = p}, ∑ q, ∑ y : {y // π' y = q},
+        (sign (phase B x y) : S) * weight p.val q.val := by
+      apply Finset.sum_congr rfl
+      intro p _
+      apply Finset.sum_congr rfl
+      intro x _
+      rw [rows x]
+      apply Finset.sum_congr rfl
+      intro q _
+      apply Finset.sum_congr rfl
+      intro y _
+      have hx : π (x : V) = p.val := congrArg Subtype.val x.property
+      rw [hx]
     _ = ∑ p, ∑ q, val p q := by
       apply Finset.sum_congr rfl
       intro p _
       rw [Finset.sum_comm]
       exact Finset.sum_congr rfl (fun q _ => block p q)
     _ = _ := by
-      have hp (p : M) : (∑ q, val p q) = if h : surviving B π p then
-          ∑ q : {q // surviving B π q}, (c:S) *
-            ((sign (phase B h.choose (Exists.choose q.property)) : S) * weight p q)
+      have hp (p : R) : (∑ q, val p q) = if h : P p then
+          ∑ q : {q // P q}, (c:S) *
+            ((sign (phase B h.choose (Exists.choose q.property)) : S) *
+              weight p.val q.val)
           else 0 := by
-        by_cases h : surviving B π p
+        by_cases h : P p
         · simp only [val, dite_eq_left h]
-          exact collect (surviving B π) (fun q hq => (c:S) * ((sign (phase B h.choose hq.choose) : S) * weight p q))
+          exact collect (fun q hq => (c:S) *
+            ((sign (phase B h.choose hq.choose) : S) * weight p.val q.val))
         · simp [val, h]
       simp_rw [hp]
-      rw [collect (surviving B π) (fun p h => ∑ q : {q // surviving B π q}, (c:S) *
-        ((sign (phase B h.choose (Exists.choose q.property)) : S) * weight p q))]
+      rw [collect]
+      rw [← Equiv.sum_comp labelEquiv]
+      simp_rw [hinner]
       simp [c, Finset.mul_sum]
 
 end D5.Combinatorics.MarkedBinaryFlows

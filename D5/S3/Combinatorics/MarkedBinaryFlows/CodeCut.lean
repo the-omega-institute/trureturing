@@ -381,9 +381,15 @@ theorem rank_rawMatrix [Finite L] [Fintype C] (hQ : Q.IsSymm) :
     (rawMatrix L Q).rank =
       4 ^ (Module.finrank F₂ L - Module.finrank F₂ (LA L) - Module.finrank F₂ (LC L) +
         Module.finrank F₂ (LinearMap.range (cross L Q))) := by
+  obtain ⟨liftRow, hliftRow⟩ :=
+    (LinearMap.surjective_rangeRestrict
+      (replicaPairing (U := LA L) (V := LC L) (cross L Q))).hasRightInverse
   rw [rawMatrix_eq_rawFourState L Q hQ,
     rank_rawFourState (cross L Q) (rowDecode L) (colDecode L) (rowGauge L Q) (colGauge L Q)
-      (rowEncode L) (colEncode L) (rowDecode_rowEncode L) (colDecode_colEncode L),
+      (fun i => rowEncode L (i.1, liftRow i.2)) (colEncode L)
+      (fun i => by
+        simp [rowDecode_rowEncode, hliftRow i.2])
+      (colDecode_colEncode L),
     finrank_quotient L]
 
 end Signs

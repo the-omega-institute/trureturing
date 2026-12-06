@@ -22,7 +22,9 @@ internal sealed class CodeCutDocument : IScribeDocumentDefinition
                     + "common quotient. The left ambient vector space may be infinite. The "
                     + "right ambient space supplies the finite column index. Here the star "
                     + "denotes the binary algebraic dual. A section of the quotient provides "
-                    + "the representatives used to decode each block.")),
+                    + "the representatives used to decode each block. The row coverage "
+                    + "required by the compressed normal form is obtained by composing the "
+                    + "existing row encoder with a section of the replica-pairing range.")),
                     Paragraph(Text("Finiteness of the code is needed for the dimension "
                     + "subtraction. For the infinite graph of a surjective linear map onto "
                     + "one bit, the left-supported subcode is infinite and the right-supported "

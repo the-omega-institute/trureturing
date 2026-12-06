@@ -248,9 +248,10 @@ theorem rank_rawFourState {D U V M N : Type*}
     (row : M → Option ((D × D) × (U × U)))
     (col : N → Option ((D × D) × (V × V)))
     (s : M → F₂) (t : N → F₂)
-    (r : ((D × D) × (U × U)) → M)
+    (r : ((D × D) × LinearMap.range (replicaPairing B)) → M)
     (c : ((D × D) × (V × V)) → N)
-    (hr : ∀ i, row (r i) = some i)
+    (hr : ∀ i,
+      (row (r i)).map (fun j => (j.1, (replicaPairing B).rangeRestrict j.2)) = some i)
     (hc : ∀ j, col (c j) = some j) :
     (rawFourState B row col s t).rank =
       4 ^ (Module.finrank F₂ D + Module.finrank F₂ (LinearMap.range B)) := by
@@ -275,10 +276,9 @@ theorem rank_rawFourState {D U V M N : Type*}
   let A := characterBlocks (D := D × D) (LinearMap.range f)
   let compress := fun (i : (D × D) × (U × U)) => (i.1, f.rangeRestrict i.2)
   let row' := fun m => (row m).map compress
-  obtain ⟨liftRow, hliftRow⟩ := (LinearMap.surjective_rangeRestrict f).hasRightInverse
   have hrow' (i : (D × D) × LinearMap.range f) :
-      row' (r (i.1, liftRow i.2)) = some i := by
-    simp [row', hr, compress, hliftRow i.2]
+      row' (r i) = some i := by
+    simpa [row', compress, f] using hr i
   have h : rawFourState B row col s t = padded A row' col s t := by
     ext m n
     cases hm : row m <;> cases hn : col n <;>

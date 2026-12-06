@@ -35,8 +35,10 @@ internal sealed class EliminationDocument : IScribeDocumentDefinition
                 H("Elimination for arbitrary weights"), StatementSource.FromAuthor(WeightedStatement()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The integer signs and the background scalar are central in every unital ring, "
-                    + "so matrix-valued weights are allowed. Summing by labels eliminates the background coordinates. "
-                    + "The remaining sum ranges over ordered pairs of surviving labels. In a "
+                    + "so matrix-valued weights are allowed. The marking codomain need not be finite. "
+                    + "Its surviving labels form a finite subtype because each surviving label has a lift in the "
+                    + "finite space V, and the proof sums through the finite image of the marking. "
+                    + "Summing by labels eliminates the background coordinates. The remaining sum ranges over ordered pairs of surviving labels. In a "
                     + "cycle space this applies to the polynomial obtained by retaining a "
                     + "separate variable on each marked edge."))), DescribeRole.Theorem))));
 
@@ -130,7 +132,8 @@ internal sealed class EliminationDocument : IScribeDocumentDefinition
             Seq(At(cast, PhaseSign(pairing, u, v)), Thin, At(weight, a, b));
 
         return Lines(
-            Seq(Forall, Sp, vSpace, Comma, labels, Quad, Sp, Say("finite vector spaces over"), BinaryField, Comma),
+            Seq(Forall, Sp, vSpace, Quad, Sp, Say("a finite vector space over"), BinaryField, Comma,
+                Quad, Sp, labels, Quad, Sp, Say("a type"), Comma),
             Bilinear(pairing, vSpace),
             Symmetry(pairing, vSpace),
             Seq(Forall, Sp, Pi, Colon, vSpace, To, Sp, labels, Quad, Sp, Say("linear"), Comma, Quad, Sp,
@@ -142,6 +145,7 @@ internal sealed class EliminationDocument : IScribeDocumentDefinition
                 Exists, Sp, z, InMacro, Sp, vSpace, Comma, At(Pi, z), Eq, p, Land,
                 Open, Forall, Sp, k, InMacro, Sp, kSpace, Comma, At(pairing, z, k), Eq, D(0), Close,
                 CloseBrace, Comma),
+            Seq(Say("the subtype of surviving labels is finite because each label has a lift in"), Sp, vSpace, Comma),
             Seq(Say("choose"), lift, Colon, support, To, Sp, vSpace, Quad, Sp, Say("with")),
             Seq(Forall, Sp, p, InMacro, Sp, support, Comma, Quad, Sp,
                 At(Pi, At(lift, p)), Eq, p, Land, Open, Forall, Sp, k, InMacro, Sp, kSpace, Comma,
