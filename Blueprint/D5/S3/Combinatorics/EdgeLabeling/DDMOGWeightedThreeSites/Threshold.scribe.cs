@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.EdgeLabeling.DDMOGWeig
 internal sealed class DDMOGWeightedThreeSitesThresholdDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The minimum internal arc count of an unshifted three-site weighted ornament is ten at order twelve and nine at every order from thirteen onward.",
+        "An unshifted three-site weighted ornament of order at most twelve needs at least ten internal arcs. The minimum internal arc count of an unshifted three-site weighted ornament is ten at order twelve and nine at every order from thirteen onward.",
         H("Nine-arc threshold for three-site weighted ornaments"),
         Blocks(Describe.Lean(
             DescribeId.Create("ddmog-weighted-three-sites-nine-arc-threshold"),
@@ -29,7 +29,7 @@ internal sealed class DDMOGWeightedThreeSitesThresholdDocument : IScribeDocument
                     + "requires at least three vertices at its magnitude. With nine arcs these nine "
                     + "vertices have one predecessor and one successor each, and every other vertex is isolated.")),
                 Paragraph(Text("At each magnitude the two same-sign labels sum to the unique opposite-sign "
-                    + "label. At order twelve the six distinct summands have sum at least 6n + 21, and "
+                    + "label. Through order twelve the six distinct summands have sum at least 6n + 21, and "
                     + "the three distinct singleton labels have sum at most 3n + 33, where n is the base order. "
                     + "Equality of the sums and the three distinct occupied sites restrict n to 3 or 4. "
                     + "The checker lists all disjoint additive triples, applies both signs and all distinct "
@@ -63,7 +63,7 @@ internal sealed class DDMOGWeightedThreeSitesThresholdDocument : IScribeDocument
         var graph = F.Id("G");
         var ornament = F.Id("H");
         var arcs = App("edgeCount", ornament);
-        var bounds = And(Le(D(9), arcs), Implies(Equal(App("Fintype.card", w), D(1, 2)), Le(D(1, 0), arcs)));
+        var bounds = And(Le(D(9), arcs), Implies(Le(App("Fintype.card", w), D(1, 2)), Le(D(1, 0), arcs)));
         var assumptions = Implies(App("IsDDMLabeling", graph, g),
             Implies(Attachment(graph, g, ornament, h), bounds));
         var lower = All("V", F.Id("Type"), All("W", F.Id("Type"),

@@ -4,9 +4,9 @@
    mirror-E: none(waiver:helper-for-open-problem-resolution)
    anchors: []
    utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.threeSites_nine_arc_threshold; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.check_base_three
-   digest: An unshifted three-site ornament needs at least nine arcs, attains its minimum of ten at order twelve, and attains its minimum of nine from order thirteen onward. -/
+   digest: An unshifted three-site ornament needs at least nine arcs, needs ten through order twelve, attains its minimum of ten at order twelve, and attains its minimum of nine from order thirteen onward. -/
 
-import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites
 import Mathlib.Data.List.Sublists
 
 /-! The three-site unshifted weighted ornament threshold in Question 1.11 of
@@ -18,44 +18,15 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.Threshold
 
 open Finset AceskaLortRippergerSparsest14
-open DDMOGThreeNodeOrnaments (Balanced magnitudes group positive negative group_card_ge_three
-  card_group sign_cards_pos edgeless_ddm)
+open DDMOGThreeNodeOrnaments (Balanced magnitudes group positive negative card_group
+  sign_cards_pos edgeless_ddm)
+open OrderBounds (highLabelEquiv attachmentBalanced active mem_active active_card_ge_nine
+  groups_card_eq_three outNeighbors inNeighbors sum_outDegrees sum_inDegrees)
 open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment unshiftedAttachment_iff)
 
 section Balance
 
 variable {V W : Type} [Fintype V] [Fintype W]
-
-private theorem label_offset (h : W → ℤ) (n : ℕ)
-    (hh : Set.BijOn h Set.univ (Set.Icc ((n : ℤ) + 1) ((n : ℤ) + Fintype.card W))) :
-    ∃ e : W ≃ Fin (Fintype.card W),
-      ∀ x, (DDMOGThreeNodeOrnaments.label n e x : ℤ) = h x := by
-  let f (x : W) : Fin (Fintype.card W) :=
-    ⟨(h x - n - 1).toNat, by
-      have hb := hh.mapsTo (Set.mem_univ x)
-      simp only [Set.mem_Icc] at hb
-      omega⟩
-  have hf (x : W) : ((f x).val : ℤ) = h x - n - 1 := by
-    have hb := (hh.mapsTo (Set.mem_univ x)).1
-    dsimp [f]
-    omega
-  have hinj : Function.Injective f := by
-    intro a b hab
-    apply hh.injOn (Set.mem_univ a) (Set.mem_univ b)
-    have he := congrArg (fun i : Fin (Fintype.card W) => (i.val : ℤ)) hab
-    rw [hf, hf] at he
-    omega
-  have hsurj : Function.Surjective f := by
-    intro y
-    have hy := y.isLt
-    obtain ⟨x, _, hx⟩ := hh.surjOn (a := (n : ℤ) + y.val + 1) (by simp only [Set.mem_Icc]; omega)
-    refine ⟨x, Fin.ext ?_⟩
-    have hfx := hf x
-    omega
-  refine ⟨Equiv.ofBijective f ⟨hinj, hsurj⟩, fun x => ?_⟩
-  change ((n + (f x).val + 1 : ℕ) : ℤ) = h x
-  simp only [Nat.cast_add, Nat.cast_one, hf]
-  omega
 
 open Classical in
 private theorem balanced_of_attachment {G : Digraph V} {g : V → ℤ}
@@ -63,90 +34,27 @@ private theorem balanced_of_attachment {G : Digraph V} {g : V → ℤ}
     (ha : UnshiftedAttachment 3 G g H h) :
     let w := weight H h
     let n := Fintype.card V
-    let sites := (magnitudes w).erase 0
     (∀ x, (n : ℤ) < h x) ∧
     (∀ x, |w x| ≤ n) ∧
-    sites.card = 3 ∧
+    ((magnitudes w).erase 0).card = 3 ∧
     ∃ e : W ≃ Fin (Fintype.card W),
-      (∀ x, (DDMOGThreeNodeOrnaments.label n e x : ℤ) = h x) ∧
+      (∀ x, h x = (DDMOGThreeNodeOrnaments.label n e x : ℤ)) ∧
       Balanced n e w := by
   dsimp
-  obtain ⟨hh, _, _, hfit, hbalance, hsites⟩ := (unshiftedAttachment_iff hg).mp ha
-  obtain ⟨e, he⟩ := label_offset h (Fintype.card V) hh
-  have hsiteCard : ((magnitudes (weight H h)).erase 0).card = 3 := by
-    let w := weight H h
-    let E : ℕ ↪ ℤ := ⟨Int.ofNat, fun _ _ heq => Int.ofNat_inj.mp heq⟩
-    have himage : ((magnitudes w).erase 0).map E =
-        ((univ.image fun x => |w x|).erase 0) := by
-      ext z
-      simp only [mem_map, mem_erase, magnitudes, mem_image, mem_univ, true_and]
-      constructor
-      · rintro ⟨a, ⟨hna, x, rfl⟩, rfl⟩
-        exact ⟨by change ((w x).natAbs : ℤ) ≠ 0; exact_mod_cast hna, x, (Int.natCast_natAbs _).symm⟩
-      · rintro ⟨hz, x, rfl⟩
-        refine ⟨(w x).natAbs, ⟨?_, x, rfl⟩, Int.natCast_natAbs _⟩
-        intro hzero
-        exact hz (by rw [← Int.natCast_natAbs, hzero]; rfl)
-    change ((magnitudes w).erase 0).card = 3
-    rw [← card_map E, himage]
-    exact hsites
+  have hh := ((unshiftedAttachment_iff hg).mp ha).1
+  obtain ⟨e, he⟩ := highLabelEquiv rfl hh
+  obtain ⟨hb, hw, hs⟩ := attachmentBalanced hg ha e he
   refine ⟨fun x => by have := (hh.mapsTo (Set.mem_univ x)).1; omega,
-    fun x => ?_, hsiteCard, e, he, ?_⟩
-  · rcases hfit x with hz | ⟨v, hv⟩
-    · simp [hz]
-    · rw [hv]
-      exact (hg.1.mapsTo (Set.mem_univ v)).2
-  · intro a hmem
-    by_cases hz : a = 0
-    · subst a
-      simp [positive, negative]
-    obtain ⟨x, _, hx⟩ := mem_image.mp hmem
-    have hw : weight H h x ≠ 0 := by
-      intro hh
-      exact hz (by simpa [hh] using hx.symm)
-    obtain ⟨v, hv⟩ := (hfit x).resolve_left hw
-    have hv' : g v = (a : ℤ) := by rw [← hv, ← Int.natCast_natAbs, hx]
-    have hb := hbalance v
-    rw [hv'] at hb
-    exact_mod_cast (show
-      (∑ x ∈ positive (weight H h) a, (DDMOGThreeNodeOrnaments.label (Fintype.card V) e x : ℤ)) =
-      ∑ x ∈ negative (weight H h) a, (DDMOGThreeNodeOrnaments.label (Fintype.card V) e x : ℤ) by
-        simpa only [he, positive, negative, sum_filter] using hb)
-
-private noncomputable def active (H : Digraph W) (h : W → ℤ) : Finset W :=
-  univ.filter fun x => weight H h x ≠ 0
-
-open Classical in
-private theorem card_active_groups {H : Digraph W} {h : W → ℤ} :
-    (active H h).card = ∑ a ∈ (magnitudes (weight H h)).erase 0,
-      (group (weight H h) a).card := by
-  let w := weight H h
-  let sites := (magnitudes w).erase 0
-  have hfilter : univ.filter (fun x => (w x).natAbs ∈ sites) = active H h := by
-    ext x
-    simp [sites, active, w, magnitudes, mem_image, Int.natAbs_eq_zero]
-  rw [← hfilter]
-  exact (sum_card_fiberwise_eq_card_filter univ sites (fun x => (w x).natAbs)).symm
-
-open Classical in
-private theorem active_card {H : Digraph W} {h : W → ℤ} {n : ℕ} {k : ℕ}
-    (e : W ≃ Fin k) (hb : Balanced n e (weight H h))
-    (hc : ((magnitudes (weight H h)).erase 0).card = 3) :
-    9 ≤ (active H h).card := by
-  let w := weight H h
-  let sites := (magnitudes w).erase 0
-  rw [card_active_groups]
-  calc
-    9 = ∑ _ ∈ sites, 3 := by simp [show sites.card = 3 from hc]
-    _ ≤ _ := sum_le_sum fun a ha =>
-      group_card_ge_three e w hb (mem_erase.mp ha).2 (Nat.pos_of_ne_zero (mem_erase.mp ha).1)
+    fun x => ?_, hs, e, he, hb⟩
+  rw [← Int.natCast_natAbs]
+  exact_mod_cast hw x
 
 open Classical in
 private theorem active_has_arcs {H : Digraph W} {h : W → ℤ} {n : ℕ}
     (hl : ∀ x, (n : ℤ) < h x) (hw : ∀ x, |weight H h x| ≤ n)
-    {x : W} (hx : x ∈ active H h) :
+    {x : W} (hx : x ∈ active (weight H h)) :
     (∃ y, H.Adj y x) ∧ (∃ y, H.Adj x y) := by
-  have hne := (mem_filter.mp hx).2
+  have hne := (mem_active _ _).mp hx
   have oneSide (P : W → Prop) [DecidablePred P] (hp : ∃ y, P y) :
       (n : ℤ) < ∑ y, if P y then h y else 0 := by
     obtain ⟨y, hy⟩ := hp
@@ -174,43 +82,20 @@ private theorem active_has_arcs {H : Digraph W} {h : W → ℤ} {n : ℕ}
 open Classical in
 private theorem edgeCount_incidence (H : Digraph W) (incoming : Bool) :
     edgeCount H = ∑ x, (univ.filter fun y => if incoming then H.Adj y x else H.Adj x y).card := by
-  let arcs : Finset (W × W) := univ.filter fun p => H.Adj p.1 p.2
-  let endpoint (p : W × W) := if incoming then p.2 else p.1
-  rw [edgeCount, Fintype.card_subtype]
-  change arcs.card = _
-  rw [card_eq_sum_card_fiberwise (f := endpoint) (t := (univ : Finset W)) (by simp)]
-  apply sum_congr rfl
-  intro x _
   cases incoming
-  · apply card_bij (fun p _ => p.2)
-    · rintro ⟨a, b⟩ hp
-      simp [arcs, endpoint] at hp ⊢
-      simpa [hp.2] using hp.1
-    · rintro ⟨a, b⟩ ha ⟨c, d⟩ hc hbd
-      simp [arcs, endpoint] at ha hc
-      simp_all
-    · intro y hy
-      exact ⟨(x, y), by simpa [arcs, endpoint] using hy, rfl⟩
-  · apply card_bij (fun p _ => p.1)
-    · rintro ⟨a, b⟩ hp
-      simp [arcs, endpoint] at hp ⊢
-      simpa [hp.2] using hp.1
-    · rintro ⟨a, b⟩ ha ⟨c, d⟩ hc hac
-      simp [arcs, endpoint] at ha hc
-      simp_all
-    · intro y hy
-      exact ⟨(y, x), by simpa [arcs, endpoint] using hy, rfl⟩
+  · exact (sum_outDegrees H).symm
+  · exact (sum_inDegrees H).symm
 
 private theorem nine_le_arcs (G : Digraph V) (g : V → ℤ) (H : Digraph W) (h : W → ℤ)
     (hg : IsDDMLabeling G g) (ha : UnshiftedAttachment 3 G g H h) :
     9 ≤ edgeCount H := by
   classical
   obtain ⟨hl, hw, hc, e, _, hb⟩ := balanced_of_attachment hg ha
-  refine (active_card e hb hc).trans ?_
+  refine (active_card_ge_nine e hb hc).trans ?_
   rw [edgeCount_incidence H true]
   calc
-    (active H h).card = ∑ _ ∈ active H h, 1 := card_eq_sum_ones _
-    _ ≤ ∑ x ∈ active H h, (univ.filter (fun y => H.Adj y x)).card :=
+    (active (weight H h)).card = ∑ _ ∈ active (weight H h), 1 := card_eq_sum_ones _
+    _ ≤ ∑ x ∈ active (weight H h), (univ.filter (fun y => H.Adj y x)).card :=
       sum_le_sum fun x hx => card_pos.mpr <| by
         obtain ⟨y, hy⟩ := (active_has_arcs hl hw hx).1
         exact ⟨y, by simp [hy]⟩
@@ -219,11 +104,11 @@ private theorem nine_le_arcs (G : Digraph V) (g : V → ℤ) (H : Digraph W) (h 
 open Classical in
 private theorem nine_arc_structure {H : Digraph W} {h : W → ℤ} {n : ℕ}
     (hl : ∀ x, (n : ℤ) < h x) (hw : ∀ x, |weight H h x| ≤ n)
-    (hcard : 9 ≤ (active H h).card) (hbudget : edgeCount H ≤ 9) :
-    (active H h).card = 9 ∧
-    (∀ x ∈ active H h, (∃! p, H.Adj p x) ∧ ∃! q, H.Adj x q) ∧
-    ∀ {x y}, H.Adj x y → x ∈ active H h ∧ y ∈ active H h := by
-  let S := active H h
+    (hcard : 9 ≤ (active (weight H h)).card) (hbudget : edgeCount H ≤ 9) :
+    (active (weight H h)).card = 9 ∧
+    (∀ x ∈ active (weight H h), (∃! p, H.Adj p x) ∧ ∃! q, H.Adj x q) ∧
+    ∀ {x y}, H.Adj x y → x ∈ active (weight H h) ∧ y ∈ active (weight H h) := by
+  let S := active (weight H h)
   change 9 ≤ S.card at hcard
   have degrees (incoming : Bool) :
       ∀ x, (univ.filter fun y => if incoming then H.Adj y x else H.Adj x y).card =
@@ -276,24 +161,6 @@ private theorem nine_arc_structure {H : Digraph W} {h : W → ℤ} {n : ℕ}
       simpa [hx, S, Nat.ne_of_gt ho] using hout x
     · by_contra hy
       simpa [hy, S, Nat.ne_of_gt hi] using hin y
-
-open Classical in
-private theorem active_groups_card_three {H : Digraph W} {h : W → ℤ} {n k : ℕ}
-    (e : W ≃ Fin k) (hb : Balanced n e (weight H h)) (hactive : (active H h).card = 9)
-    (hsites : ((magnitudes (weight H h)).erase 0).card = 3) :
-    ∀ a ∈ (magnitudes (weight H h)).erase 0, (group (weight H h) a).card = 3 := by
-  let w := weight H h
-  let sites := (magnitudes w).erase 0
-  change ∀ a ∈ sites, (group w a).card = 3
-  have hle (a : ℕ) (ha : a ∈ sites) : 3 ≤ (group w a).card :=
-    group_card_ge_three e w hb (mem_erase.mp ha).2 (Nat.pos_of_ne_zero (mem_erase.mp ha).1)
-  intro a ha
-  apply le_antisymm _ (hle a ha)
-  by_contra! hlt
-  have hs := sum_lt_sum hle ⟨a, ha, hlt⟩
-  change (∑ _ ∈ sites, 3) < ∑ a ∈ (magnitudes w).erase 0, (group w a).card at hs
-  rw [← card_active_groups, hactive] at hs
-  simp [show sites.card = 3 from hsites] at hs
 
 open Classical in
 private theorem signed_triple {n k : ℕ} (e : W ≃ Fin k) (w : W → ℤ)
@@ -545,7 +412,7 @@ private theorem partition_complete {bs : List Block} {n : ℕ} (hlen : bs.length
 
 open Classical in
 private theorem block_cover {W : Type} [Fintype W] {n k : ℕ} {w : W → ℤ} (e : W ≃ Fin k)
-    (hk : k = 12) (hw : ∀ x, |w x| ≤ n) (hb : Balanced n e w)
+    (hk : k ≤ 12) (hw : ∀ x, |w x| ≤ n) (hb : Balanced n e w)
     (hc : ((magnitudes w).erase 0).card = 3)
     (hgroups : ∀ a ∈ (magnitudes w).erase 0, (group w a).card = 3) :
     let L := DDMOGThreeNodeOrnaments.label n e
@@ -553,7 +420,6 @@ private theorem block_cover {W : Type} [Fintype W] {n k : ℕ} {w : W → ℤ} (
     ∃ rs ∈ orderTwelveAssignments n,
       (∀ x, w x ≠ 0 → (L x, w x) ∈ rs) ∧
       ∀ r ∈ rs, ∃ x, w x ≠ 0 ∧ r = (L x, w x) := by
-  subst k
   dsimp
   let L := DDMOGThreeNodeOrnaments.label n e
   let sites := (magnitudes w).erase 0
@@ -676,11 +542,11 @@ private theorem block_cover {W : Type} [Fintype W] {n k : ℕ} {w : W → ℤ} (
     · exact ⟨z i, by simpa [hz i] using hnonzero, rfl⟩
 
 open Classical in
-/-- An order-twelve ornament attached at three sites needs at least ten internal
+/-- An ornament of order at most twelve attached at three sites needs at least ten internal
 arcs, for every base order and every labeling permitted by the weighted sum. -/
-private theorem twelve_ge_ten {V W : Type} [Fintype V] [Fintype W]
+private theorem order_le_twelve_ge_ten {V W : Type} [Fintype V] [Fintype W]
     (G : Digraph V) (g : V → ℤ) (H : Digraph W) (h : W → ℤ)
-    (hg : IsDDMLabeling G g) (hk : Fintype.card W = 12)
+    (hg : IsDDMLabeling G g) (hk : Fintype.card W ≤ 12)
     (ha : UnshiftedAttachment 3 G g H h) :
     10 ≤ edgeCount H := by
   by_contra! hbudget
@@ -688,8 +554,8 @@ private theorem twelve_ge_ten {V W : Type} [Fintype V] [Fintype W]
   let w := weight H h
   obtain ⟨hl, hw, hs, e, he, hb⟩ := balanced_of_attachment hg ha
   have hor := ((unshiftedAttachment_iff hg).mp ha).2.2.1
-  obtain ⟨hc, hdegree, hend⟩ := nine_arc_structure hl hw (active_card e hb hs) (by omega)
-  have hgroups := active_groups_card_three e hb hc hs
+  obtain ⟨hc, hdegree, hend⟩ := nine_arc_structure hl hw (active_card_ge_nine e hb hs) (by omega)
+  have hgroups := groups_card_eq_three e hb hs hc.le
   obtain ⟨hnlo, hnhi, rs, hmem, hhasRow, hrealized⟩ := block_cover e hk hw hb hs hgroups
   let L := DDMOGThreeNodeOrnaments.label n e
   have hL : Function.Injective L := by
@@ -715,10 +581,10 @@ private theorem twelve_ge_ten {V W : Type} [Fintype V] [Fintype W]
     apply realizeRows_complete _ adj @huniq rs [] (by simp)
     intro r hr
     obtain ⟨x, hx, rfl⟩ := hrealized r hr
-    have hx' : x ∈ active H h := by simp [active, hx]
+    have hx' : x ∈ active (weight H h) := (mem_active _ _).mpr hx
     obtain ⟨⟨p, hp, hpu⟩, ⟨q, hq, hqu⟩⟩ := hdegree x hx'
-    have hp' : w p ≠ 0 := (mem_filter.mp (hend hp).1).2
-    have hq' : w q ≠ 0 := (mem_filter.mp (hend hq).2).2
+    have hp' : w p ≠ 0 := (mem_active _ _).mp (hend hp).1
+    have hq' : w q ≠ 0 := (mem_active _ _).mp (hend hq).2
     have hpx : p ≠ x := fun h => by subst p; exact hor.asymm _ _ hp hp
     have hxq : x ≠ q := fun h => by subst q; exact hor.asymm _ _ hq hq
     have hpq : p ≠ q := fun h => by subst q; exact hor.asymm _ _ hp hq
@@ -729,7 +595,7 @@ private theorem twelve_ge_ten {V W : Type} [Fintype V] [Fintype W]
     have hin (y : W) : H.Adj y x ↔ y = p := ⟨hpu y, fun e' => e'.symm ▸ hp⟩
     have hout (y : W) : H.Adj x y ↔ y = q := ⟨hqu y, fun e' => e'.symm ▸ hq⟩
     change (L p : ℤ) - (L q : ℤ) = weight H h x
-    rw [show (L p : ℤ) = h p from he p, show (L q : ℤ) = h q from he q]
+    rw [show (L p : ℤ) = h p from (he p).symm, show (L q : ℤ) = h q from (he q).symm]
     simp only [weight, Set.mem_ofPred_eq, hin, hout, sum_ite_eq', mem_univ, ite_true]
   have hcheck : checkOrderTwelve n = true := by
     rcases (show n = 3 ∨ n = 4 by omega) with h | h
@@ -748,91 +614,10 @@ private def arcs : Finset (Fin 13 × Fin 13) :=
 
 private def core : Digraph (Fin 13) := ⟨fun u v => (u, v) ∈ arcs⟩
 
-private def label {k : ℕ} (i : Fin k) : ℤ := (i.val : ℤ) + 4
+private def label {k : ℕ} (n : ℕ) (i : Fin k) : ℤ := (i.val : ℤ) + ((n : ℤ) + 1)
 
-private def baseLabel (i : Fin 3) : ℤ := (i.val : ℤ) + 1
-
-private def values : Fin 13 → ℤ := ![2, -3, 0, 1, 1, 2, 0, -3, 0, -2, 0, -1, 3]
-
-private theorem core_oriented : Std.Asymm core.Adj := by
-  refine ⟨?_⟩
-  change ∀ u v : Fin 13, (u, v) ∈ arcs → (v, u) ∈ arcs → False
-  decide +kernel
-
-private theorem core_weight (i : Fin 13) : weight core label i = values i := by
-  fin_cases i <;> norm_num [weight, core, arcs, label, values, Fin.sum_univ_succ]
-
-private def extendedArcs {k : ℕ} (e : Fin 13 ↪ Fin k) : Finset (Fin k × Fin k) :=
-  arcs.map (e.prodMap e)
-
-private def extend {k : ℕ} (e : Fin 13 ↪ Fin k) : Digraph (Fin k) :=
-  ⟨fun u v => (u, v) ∈ extendedArcs e⟩
-
-private theorem adj_extend {k : ℕ} (e : Fin 13 ↪ Fin k) (u v : Fin k) :
-    (extend e).Adj u v ↔ ∃ i j, core.Adj i j ∧ e i = u ∧ e j = v := by
-  change (u, v) ∈ arcs.map (e.prodMap e) ↔ _
-  simp only [mem_map, Prod.exists, Function.Embedding.coe_prodMap, Prod.map_apply,
-    Prod.mk.injEq, core]
-
-private theorem adj_on_image {k : ℕ} (e : Fin 13 ↪ Fin k) (i j : Fin 13) :
-    (extend e).Adj (e i) (e j) ↔ core.Adj i j := by
-  rw [adj_extend]
-  simp [e.injective.eq_iff]
-
-private theorem extend_oriented {k : ℕ} (e : Fin 13 ↪ Fin k) : Std.Asymm (extend e).Adj := by
-  refine ⟨fun u v huv hvu => ?_⟩
-  obtain ⟨i, j, hij, rfl, rfl⟩ := (adj_extend e u v).mp huv
-  exact core_oriented.asymm i j hij ((adj_on_image e j i).mp hvu)
-
-private theorem extended_count {k : ℕ} (e : Fin 13 ↪ Fin k) : edgeCount (extend e) = 9 := by
-  classical
-  unfold edgeCount
-  rw [Fintype.card_subtype]
-  have hs : univ.filter (fun p => (extend e).Adj p.1 p.2) = extendedArcs e := by
-    ext p
-    simp [extend]
-  rw [hs, extendedArcs, card_map]
-  decide +kernel
-
-private theorem extended_weight {k : ℕ} (hk : 13 ≤ k) (i : Fin 13) :
-    weight (extend (Fin.castLEEmb hk)) label (Fin.castLEEmb hk i) = values i := by
-  classical
-  let e := Fin.castLEEmb hk
-  change weight (extend e) label (e i) = _
-  rw [← core_weight]
-  have restrict (g : Fin k → ℤ) (hg : ∀ v ∉ Set.range e, g v = 0) :
-      (∑ v, g v) = ∑ j, g (e j) := by
-    rw [← sum_map]
-    exact (sum_subset (subset_univ _) fun v _ hv => hg v (by simpa using hv)).symm
-  have hin (v : Fin k) (hv : v ∉ Set.range e) : ¬ (extend e).Adj v (e i) := by
-    intro ha
-    obtain ⟨j, _, _, hj, _⟩ := (adj_extend e _ _).mp ha
-    exact hv ⟨j, hj⟩
-  have hout (v : Fin k) (hv : v ∉ Set.range e) : ¬ (extend e).Adj (e i) v := by
-    intro ha
-    obtain ⟨_, j, _, _, hj⟩ := (adj_extend e _ _).mp ha
-    exact hv ⟨j, hj⟩
-  simp only [weight, Set.mem_ofPred_eq]
-  rw [restrict _ (fun v hv => ite_eq_right (hin v hv)),
-    restrict _ (fun v hv => ite_eq_right (hout v hv))]
-  simp only [adj_on_image]
-  rfl
-
-private theorem isolated_weight {k : ℕ} (e : Fin 13 ↪ Fin k) {v : Fin k}
-    (hv : v ∉ Set.range e) : weight (extend e) label v = 0 := by
-  classical
-  have hin (u : Fin k) : ¬ (extend e).Adj u v := by
-    intro ha
-    obtain ⟨_, j, _, _, hj⟩ := (adj_extend e _ _).mp ha
-    exact hv ⟨j, hj⟩
-  have hout (u : Fin k) : ¬ (extend e).Adj v u := by
-    intro ha
-    obtain ⟨i, _, _, hi, _⟩ := (adj_extend e _ _).mp ha
-    exact hv ⟨i, hi⟩
-  simp [weight, hin, hout]
-
-private theorem label_bijOn (k : ℕ) :
-    Set.BijOn (label : Fin k → ℤ) Set.univ (Set.Icc 4 (3 + (k : ℤ))) := by
+private theorem label_bijOn (n k : ℕ) :
+    Set.BijOn (label n : Fin k → ℤ) Set.univ (Set.Icc ((n : ℤ) + 1) (n + (k : ℤ))) := by
   refine ⟨?_, ?_, ?_⟩
   · intro x _
     have := x.isLt
@@ -844,113 +629,137 @@ private theorem label_bijOn (k : ℕ) :
     omega
   · intro y hy
     simp only [Set.mem_Icc] at hy
-    refine ⟨⟨(y - 4).toNat, by omega⟩, Set.mem_univ _, ?_⟩
+    refine ⟨⟨(y - n - 1).toNat, by omega⟩, Set.mem_univ _, ?_⟩
     simp only [label]
     omega
 
-/-- The order-eleven ten-arc construction with the additional isolated label 15. -/
-private def twelveArcs : Finset (Fin 12 × Fin 12) :=
-  {(0, 1), (0, 4), (1, 2), (2, 4), (3, 10), (4, 9), (5, 8), (8, 3), (9, 5), (10, 0)}
-private def twelveWitness : Digraph (Fin 12) := ⟨fun v u => (v, u) ∈ twelveArcs⟩
-private def twelveValues : Fin 12 → ℤ := ![1, -2, -3, -2, -3, 1, 0, 0, 2, -1, 3, 0]
+private def pad {m k : ℕ} (H : Digraph (Fin m)) (e : Fin m ↪ Fin k) : Digraph (Fin k) :=
+  ⟨fun u v => ∃ i j, H.Adj i j ∧ e i = u ∧ e j = v⟩
 
-private theorem twelve_attaches : UnshiftedAttachment 3 ⊥ baseLabel twelveWitness label := by
+open Classical in
+/-- Padding a consecutively labeled ornament preserves the weights of the original vertices,
+the occupied sites and the internal arc count. -/
+private theorem pad_attachment {V : Type} [Fintype V] {s m k : ℕ} {G : Digraph V}
+    {g : V → ℤ} {H : Digraph (Fin m)} (hg : IsDDMLabeling G g)
+    (ha : UnshiftedAttachment s G g H (label (Fintype.card V))) (hk : m ≤ k) :
+    let e := Fin.castLEEmb hk
+    UnshiftedAttachment s G g (pad H e) (label (Fintype.card V)) ∧
+      edgeCount (pad H e) = edgeCount H := by
+  let e := Fin.castLEEmb hk
+  let L {j : ℕ} : Fin j → ℤ := label (Fintype.card V)
+  let w := weight H L
+  let wp := weight (pad H e) L
+  obtain ⟨_, hG, hH, hfit, hbal, hsites⟩ := (unshiftedAttachment_iff hg).mp ha
+  have hadj (i j : Fin m) : (pad H e).Adj (e i) (e j) ↔ H.Adj i j := by
+    change (∃ a b, H.Adj a b ∧ e a = e i ∧ e b = e j) ↔ _
+    simp [e.injective.eq_iff]
+  have hin {u : Fin k} (hu : u ∉ Set.range e) (v : Fin k) : ¬ (pad H e).Adj u v :=
+    fun ⟨i, _, _, hi, _⟩ => hu ⟨i, hi⟩
+  have hout {v : Fin k} (hv : v ∉ Set.range e) (u : Fin k) : ¬ (pad H e).Adj u v :=
+    fun ⟨_, j, _, _, hj⟩ => hv ⟨j, hj⟩
+  have restrict (f : Fin k → ℤ) (hf : ∀ v ∉ Set.range e, f v = 0) :
+      (∑ v, f v) = ∑ i, f (e i) := by
+    rw [← sum_map]
+    exact (sum_subset (subset_univ _) fun v _ hv => hf v (by simpa using hv)).symm
+  have hon (i : Fin m) : wp (e i) = w i := by
+    simp only [wp, w, weight, Set.mem_ofPred_eq]
+    rw [restrict _ (fun v hv => ite_eq_right (hin hv _)),
+      restrict _ (fun v hv => ite_eq_right (hout hv _))]
+    simp only [hadj]
+    rfl
+  have hzero (v : Fin k) (hv : v ∉ Set.range e) : wp v = 0 := by
+    simp [wp, weight, hin hv, hout hv]
+  have horiented : Std.Asymm (pad H e).Adj := by
+    refine ⟨fun u v huv hvu => ?_⟩
+    obtain ⟨i, j, hij, rfl, rfl⟩ := huv
+    exact hH.asymm i j hij ((hadj j i).mp hvu)
+  change UnshiftedAttachment s G g (pad H e) L ∧ edgeCount (pad H e) = edgeCount H
+  refine ⟨(unshiftedAttachment_iff hg).mpr ⟨?_, hG, horiented, ?_, ?_, ?_⟩, ?_⟩
+  · simpa [L] using label_bijOn (Fintype.card V) k
+  · intro v
+    by_cases hv : v ∈ Set.range e
+    · obtain ⟨i, rfl⟩ := hv
+      change wp (e i) = 0 ∨ ∃ u, |wp (e i)| = g u
+      rw [hon]
+      exact hfit i
+    · exact Or.inl (hzero v hv)
+  · intro v
+    have hgpos : 1 ≤ g v := (hg.1.mapsTo (Set.mem_univ v)).1
+    have hrestrict (c : ℤ) (hc : c ≠ 0) :
+        (∑ x, if wp x = c then L x else 0) = ∑ i, if w i = c then L i else 0 := by
+      rw [restrict _ (fun x hx => by simp [hzero x hx, Ne.symm hc])]
+      simp_rw [hon]
+      rfl
+    change (∑ x, if wp x = g v then L x else 0) = ∑ x, if wp x = -g v then L x else 0
+    rw [hrestrict _ (by omega), hrestrict _ (by omega)]
+    exact hbal v
+  · have hset : (univ.image fun x => |wp x|).erase 0 = (univ.image fun x => |w x|).erase 0 := by
+      ext a
+      simp only [mem_erase, mem_image, mem_univ, true_and]
+      constructor
+      · rintro ⟨ha, v, rfl⟩
+        by_cases hv : v ∈ Set.range e
+        · obtain ⟨i, rfl⟩ := hv
+          exact ⟨ha, i, by rw [hon]⟩
+        · simp [hzero v hv] at ha
+      · rintro ⟨ha, i, rfl⟩
+        exact ⟨ha, e i, by rw [hon]⟩
+    change ((univ.image fun x => |wp x|).erase 0).card = s
+    rw [hset]
+    exact hsites
+  · unfold edgeCount
+    let arcEquiv : {p : Fin m × Fin m // H.Adj p.1 p.2} ≃
+        {p : Fin k × Fin k // (pad H e).Adj p.1 p.2} :=
+      Equiv.ofBijective (fun p => ⟨(e p.val.1, e p.val.2), (hadj _ _).mpr p.property⟩) ⟨
+        fun a b hab => Subtype.ext (Prod.ext
+          (e.injective (congrArg (fun p => p.val.1) hab))
+          (e.injective (congrArg (fun p => p.val.2) hab))),
+        fun ⟨⟨u, v⟩, h⟩ => by
+          obtain ⟨i, j, hij, hi, hj⟩ := h
+          exact ⟨⟨(i, j), hij⟩, Subtype.ext (Prod.ext hi hj)⟩⟩
+    exact (Fintype.card_congr arcEquiv).symm
+
+private def baseLabel (i : Fin 3) : ℤ := (i.val : ℤ) + 1
+
+private def values : Fin 13 → ℤ := ![2, -3, 0, 1, 1, 2, 0, -3, 0, -2, 0, -1, 3]
+
+private theorem core_attaches : UnshiftedAttachment 3 ⊥ baseLabel core (label 3) := by
   classical
   have hbase : IsDDMLabeling (⊥ : Digraph (Fin 3)) baseLabel := edgeless_ddm 3
-  have hweight (v : Fin 12) : weight twelveWitness label v = twelveValues v := by
-    fin_cases v <;> norm_num [weight, twelveWitness, twelveArcs, label, twelveValues, Fin.sum_univ_succ]
+  have hw (i : Fin 13) : weight core (label 3) i = values i := by
+    fin_cases i <;> norm_num [weight, core, arcs, label, values, Fin.sum_univ_succ]
   refine (unshiftedAttachment_iff hbase).mpr
-    ⟨by simpa using label_bijOn 12, asymm_def.mpr (by simp), asymm_def.mpr ?_, ?_, ?_, ?_⟩
-  · change ∀ {u v : Fin 12}, (u, v) ∈ twelveArcs → (v, u) ∈ twelveArcs → False
-    have orient : ∀ u v : Fin 12, (u, v) ∈ twelveArcs → (v, u) ∈ twelveArcs → False := by
-      decide +kernel
-    exact fun {u v} => orient u v
-  · simp only [hweight]
+    ⟨by simpa using label_bijOn 3 13, asymm_def.mpr (by simp), ⟨?_⟩, ?_, ?_, ?_⟩
+  · change ∀ u v : Fin 13, (u, v) ∈ arcs → (v, u) ∈ arcs → False
     decide +kernel
-  · simp only [hweight]
+  · simp only [hw]
     decide +kernel
-  · simp only [hweight]
+  · simp only [hw]
+    decide +kernel
+  · simp only [hw]
     decide +kernel
 
-private theorem twelve_count : edgeCount twelveWitness = 10 := by
+private theorem core_count : edgeCount core = 9 := by
   classical
   unfold edgeCount
   rw [Fintype.card_subtype]
-  have hf : univ.filter (fun e : Fin 12 × Fin 12 => twelveWitness.Adj e.1 e.2) = twelveArcs := by
-    ext e
-    simp [twelveWitness]
-  rw [hf]
+  have harcs : (univ.filter fun p : Fin 13 × Fin 13 => core.Adj p.1 p.2) = arcs := by
+    ext p
+    simp [core]
+  rw [harcs]
   decide +kernel
-
-open Classical in
-private theorem extended_attaches (k : ℕ) (hk : 13 ≤ k) :
-    UnshiftedAttachment 3 ⊥ baseLabel (extend (Fin.castLEEmb hk)) label := by
-  let e := Fin.castLEEmb hk
-  let w := weight (extend e) label
-  have hg : IsDDMLabeling ⊥ baseLabel := edgeless_ddm 3
-  have hw (i : Fin 13) : w (e i) = values i := extended_weight hk i
-  have hzero (v : Fin k) (hv : v ∉ Set.range e) : w v = 0 := isolated_weight e hv
-  have fibres (c : ℤ) (hc : c ≠ 0) :
-      (univ.filter (fun i => values i = c)).map e = univ.filter (fun v => w v = c) := by
-    ext v
-    simp only [mem_filter, mem_map, mem_univ, true_and]
-    constructor
-    · rintro ⟨i, hi, rfl⟩
-      exact (hw i).trans hi
-    · intro hv
-      by_cases he : v ∈ Set.range e
-      · obtain ⟨i, rfl⟩ := he
-        exact ⟨i, (hw i).symm.trans hv, rfl⟩
-      · exact False.elim (hc (hv.symm.trans (hzero v he)))
-  have hfit (v : Fin k) : w v = 0 ∨ ∃ u, |w v| = baseLabel u := by
-    by_cases he : v ∈ Set.range e
-    · obtain ⟨i, rfl⟩ := he
-      rw [hw]
-      exact (show ∀ i : Fin 13, values i = 0 ∨ ∃ u, |values i| = baseLabel u by
-        decide +kernel) i
-    · exact Or.inl (hzero v he)
-  have hbal (v : Fin 3) :
-      (∑ i with w i = baseLabel v, label i) = ∑ i with w i = -baseLabel v, label i := by
-    have hne : baseLabel v ≠ 0 := by unfold baseLabel; omega
-    rw [← fibres _ hne, ← fibres _ (neg_ne_zero.mpr hne), sum_map, sum_map]
-    change (∑ i with values i = baseLabel v, label i) =
-      ∑ i with values i = -baseLabel v, label i
-    exact (show ∀ v : Fin 3, (∑ i with values i = baseLabel v, label i) =
-      ∑ i with values i = -baseLabel v, label i from by decide +kernel) v
-  have hset : (univ.image fun v => |w v|).erase 0 = {1, 2, 3} := by
-    ext a
-    simp only [mem_erase, mem_image, mem_univ, true_and, mem_insert, mem_singleton]
-    constructor
-    · rintro ⟨ha, v, rfl⟩
-      obtain hz | ⟨u, hu⟩ := hfit v
-      · simp [hz] at ha
-      · rw [hu]
-        fin_cases u <;> decide +kernel
-    · rintro (rfl | rfl | rfl)
-      · exact ⟨by decide, e 3, by rw [hw]; decide +kernel⟩
-      · exact ⟨by decide, e 0, by rw [hw]; decide +kernel⟩
-      · exact ⟨by decide, e 12, by rw [hw]; decide +kernel⟩
-  refine (unshiftedAttachment_iff hg).mpr
-    ⟨?_, asymm_def.mpr (by simp), extend_oriented e, hfit, ?_, ?_⟩
-  · simpa using label_bijOn k
-  · intro v
-    simpa only [sum_filter] using hbal v
-  · change ((univ.image fun v => |w v|).erase 0).card = 3
-    rw [hset]
-    decide +kernel
-
 
 end Attainment
 
 /-- Over every finite DDM base, an unshifted three-site ornament needs at least
-nine internal arcs. The exact minimum is ten at order twelve and nine at
-every ornament order from thirteen onward, attained over an edgeless
-three-vertex base. -/
+nine internal arcs, and at least ten when its order is at most twelve. The exact
+minimum is ten at order twelve and nine at every ornament order from thirteen
+onward, attained over an edgeless three-vertex base. -/
 theorem threeSites_nine_arc_threshold :
     (∀ {V W : Type} [Fintype V] [Fintype W] (G : Digraph V) (g : V → ℤ)
       (H : Digraph W) (h : W → ℤ), IsDDMLabeling G g →
       UnshiftedAttachment 3 G g H h →
-      9 ≤ edgeCount H ∧ (Fintype.card W = 12 → 10 ≤ edgeCount H)) ∧
+      9 ≤ edgeCount H ∧ (Fintype.card W ≤ 12 → 10 ≤ edgeCount H)) ∧
     (∃ H : Digraph (Fin 12),
       IsDDMLabeling (⊥ : Digraph (Fin 3)) (fun i => (i.val : ℤ) + 1) ∧
       UnshiftedAttachment 3 (⊥ : Digraph (Fin 3)) (fun i => (i.val : ℤ) + 1)
@@ -959,10 +768,15 @@ theorem threeSites_nine_arc_threshold :
       IsDDMLabeling (⊥ : Digraph (Fin 3)) (fun i => (i.val : ℤ) + 1) ∧
       UnshiftedAttachment 3 (⊥ : Digraph (Fin 3)) (fun i => (i.val : ℤ) + 1)
         H (fun i => (i.val : ℤ) + 4) ∧ edgeCount H = 9) := by
+  have hg : IsDDMLabeling (⊥ : Digraph (Fin 3)) baseLabel := edgeless_ddm 3
   refine ⟨fun G g H h hg ha => ⟨nine_le_arcs G g H h hg ha,
-    fun hk => twelve_ge_ten G g H h hg hk ha⟩,
-    ⟨twelveWitness, edgeless_ddm 3, twelve_attaches, twelve_count⟩, fun k hk => ?_⟩
-  exact ⟨extend (Fin.castLEEmb hk), edgeless_ddm 3, extended_attaches k hk, extended_count _⟩
+    fun hk => order_le_twelve_ge_ten G g H h hg hk ha⟩, ?_, ?_⟩
+  · obtain ⟨H, ha, hc⟩ := Witness.ten_arc_witness
+    obtain ⟨ha', hc'⟩ := pad_attachment hg ha (show 11 ≤ 12 by decide)
+    exact ⟨pad H (Fin.castLEEmb (by decide)), hg, ha', hc'.trans hc⟩
+  · intro k hk
+    obtain ⟨ha, hc⟩ := pad_attachment hg core_attaches hk
+    exact ⟨pad core (Fin.castLEEmb hk), hg, ha, hc.trans core_count⟩
 
 #print axioms threeSites_nine_arc_threshold
 
