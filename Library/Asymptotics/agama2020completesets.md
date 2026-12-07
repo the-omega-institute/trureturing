@@ -6,7 +6,9 @@ title: Complete Sets
 doi: 10.1007/s13226-020-0433-5
 url: https://arxiv.org/abs/1802.05124v2
 claim: "Defines completeness of finite integer sets by divisibility of the product by the sum, states an exclusion for positive power sets, and conjectures an upper bound for the number of complete subsets of a positive integer interval."
-strata_touched: []
+strata_touched:
+  - D5/S3/Arith/AgamaCompleteSubsetCount/Families
+  - D5/S3/Arith/AgamaCompleteSubsetCount/Refutation
 license: citation-only
 triage: anchor
 ---
