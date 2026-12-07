@@ -16,7 +16,7 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.Compositions.PrellbergElevenPart
 
-open PrellbergSevenPart (Composition Point compositionEquiv)
+open PrellbergSevenPart (Composition Point compositionEquiv gauss_lattice)
 open PrellbergFourPart (series series_mul_step)
 open CylindricPartition.LiUncuDefs (gauss)
 open Polynomial
@@ -130,22 +130,12 @@ private theorem gauss_cuts {n : ℕ} (hn : 11 ≤ n) :
     letI := cutsFintype hn
     gauss (n - 1) 10 = ∑ c : StrictCuts n, X ^ cutRank c.val := by
   let := cutsFintype hn
-  let revEquiv : Point 10 (n - 11) ≃ {v : Fin 10 → Fin (n - 11 + 1) // Antitone v} :=
-    { toFun := fun p => ⟨fun i => ⟨p.val i.rev, Nat.lt_succ_of_le (p.property.2 _)⟩,
-        fun _ _ hij => p.property.1 (Fin.rev_le_rev.mpr hij)⟩
-      invFun := fun v => ⟨fun i => (v.val i.rev).val,
-        ⟨fun _ _ hij => v.property (Fin.rev_le_rev.mpr hij),
-          fun i => Nat.le_of_lt_succ (v.val i.rev).isLt⟩⟩
-      left_inv := fun p => Subtype.ext (funext fun i => by simp)
-      right_inv := fun v => Subtype.ext (funext fun i => Fin.ext (by simp)) }
-  conv_lhs => rw [show n - 1 = (n - 11) + 10 by omega,
-    CylindricPartition.LiUncu.gauss_rectangle]
-  rw [← revEquiv.sum_comp, ← (strictEquiv hn).sum_comp]
+  conv_lhs => rw [show n - 1 = (n - 11) + 10 by omega, gauss_lattice 10 (n - 11)]
+  rw [← (strictEquiv hn).sum_comp]
   apply Finset.sum_congr rfl
   intro p _
-  change X ^ (∑ j : Fin 10, p.val j.rev) = X ^ cutRank (strictList p)
+  change X ^ (∑ j : Fin 10, p.val j) = X ^ cutRank (strictList p)
   rw [cutRank, strictList_sum, Nat.add_sub_cancel]
-  exact congrArg (fun e : ℕ => (X : ℤ[X]) ^ e) (Equiv.sum_comp Fin.revPerm p.val)
 
 private def below (b : ℕ) (t : ℕ) : Bool := decide (t < b)
 
