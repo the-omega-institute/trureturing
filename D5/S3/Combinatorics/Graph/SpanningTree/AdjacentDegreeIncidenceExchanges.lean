@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeIncidenceExchanges
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeBranches]
+   anchors: []
    utility: none
    digest: Tree exchanges restricting cross-branch leaf incidences. -/
 
@@ -21,21 +21,6 @@ variable {V : Type*}
 
 noncomputable local instance (priority := 2000) (G : SimpleGraph V) :
     DecidableRel G.Adj := Classical.decRel _
-
-open private degree_delete_edge attach_le isTree_attach degree_attach_some degree_attach_none
-  liftOld_adj_some from
-  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
-
-open private extendCarrier maximal_tree_no_extension from
-  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreePartialTrees
-
-open private reaches_cut_endpoint isTree_swap_across_cut awayFromEdge BranchIndex branchHead
-  branchRoot branchHead_eq_or branchHead_adj_root branchComponentEquiv card_branchIndex_of_tight
-  branchVertices mem_branchVertices existsUnique_branch_of_ne branch_reachable_after_central_cut
-  not_reachable_across_branch_stem not_reachable_across_tree_cut no_y_side_leaf_adj_x
-  degree_swap_across_cut degree_sum_le_after_leaf_exchange degree_eq_two_of_leaf_adj_across_cut
-  no_x_side_leaf_adj_y_of_degree_ge_three from
-  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeBranches
 
 -- A y-side incidence at the x-side root makes the chord from x to its own leaf impossible.
 private theorem no_x_own_leaf_adj_of_y_side_incidence_at_root [Fintype V]
@@ -170,7 +155,7 @@ private theorem no_x_own_leaf_adj_of_y_side_incidence_at_root [Fintype V]
     · exact liftOld_adj_some.mp hvz
     · simp [edge_adj] at hvz
 
-private theorem x_side_branch_unique_of_degree_two [Fintype V] {T : SimpleGraph V}
+theorem x_side_branch_unique_of_degree_two [Fintype V] {T : SimpleGraph V}
     {x y : V} (hxy : T.Adj x y) (hx : T.degree x = 2) {i j : BranchIndex T x y}
     (hi : branchHead i = x) (hj : branchHead j = x) : i = j := by
   let _ : DecidableEq V := Classical.decEq _
@@ -185,7 +170,7 @@ private theorem x_side_branch_unique_of_degree_two [Fintype V] {T : SimpleGraph 
 
 -- The selected leaves contribute at most k + 1 incidences at the two heads.
 -- If the unique x-side root has multiple incidences, x contributes none.
-private theorem branch_leaves_head_incidence [Fintype V] {G : SimpleGraph V} {k : ℕ}
+theorem branch_leaves_head_incidence [Fintype V] {G : SimpleGraph V} {k : ℕ}
     {X : Finset V} {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
     (hdeg : ∀ v, T.degree v ≤ k)
     (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
@@ -271,7 +256,7 @@ private theorem branch_leaves_head_incidence [Fintype V] {G : SimpleGraph V} {k 
     exact ⟨hxCount, by simpa [hxCount] using hyCount⟩
 
 -- A walk stays available when the deleted edge is in a different component.
-private theorem reachable_delete_edge_of_not_reachable {T : SimpleGraph V} {u v a z : V}
+theorem reachable_delete_edge_of_not_reachable {T : SimpleGraph V} {u v a z : V}
     (huv : T.Reachable u v) (hua : ¬ T.Reachable u a) :
     (T.deleteEdges {s(a, z)}).Reachable u v := by
   obtain ⟨p⟩ := huv
@@ -280,7 +265,7 @@ private theorem reachable_delete_edge_of_not_reachable {T : SimpleGraph V} {u v 
 
 -- A selected leaf on the parent side can reattach the child. This also applies
 -- to edges in an off-path subtree when the selected leaf lies outside it.
-private theorem degree_eq_two_of_leaf_adj_to_child [Fintype V] {G : SimpleGraph V} {k : ℕ}
+theorem degree_eq_two_of_leaf_adj_to_child [Fintype V] {G : SimpleGraph V} {k : ℕ}
     (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
     (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
     (hmin : ∀ R, IsBoundedTreeOn G k X R → #(leaves T) ≤ #(leaves R))
@@ -339,7 +324,7 @@ private theorem branch_predecessor_reaches_external_leaf [Fintype V] {T : Simple
   exact hprefix.symm.trans (hstem.reachable.symm.trans houter.symm)
 
 -- The path pieces on each side of az survive deletion of az.
-private theorem path_pieces_reachable_after_cut {T : SimpleGraph V} {r a z u : V}
+theorem path_pieces_reachable_after_cut {T : SimpleGraph V} {r a z u : V}
     (haz : T.Adj a z) (p : T.Walk r a) (q : T.Walk z u)
     (hp : (p.append (Walk.cons haz q)).IsPath) :
     (T.deleteEdges {s(a, z)}).Reachable r a ∧ (T.deleteEdges {s(a, z)}).Reachable z u := by
@@ -350,7 +335,7 @@ private theorem path_pieces_reachable_after_cut {T : SimpleGraph V} {r a z u : V
     reachable_deleteEdges_iff_exists_walk.mpr ⟨q, hn.2.1.1⟩⟩
 
 -- The predecessor on a chosen branch path has degree two at an external incidence.
-private theorem branch_predecessor_degree_eq_two [Fintype V] {G : SimpleGraph V} {k : ℕ}
+theorem branch_predecessor_degree_eq_two [Fintype V] {G : SimpleGraph V} {k : ℕ}
     (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
     (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
     (hmin : ∀ R, IsBoundedTreeOn G k X R → #(leaves T) ≤ #(leaves R))
@@ -569,7 +554,7 @@ private theorem no_two_leaf_incidences_across_nested_cuts [Fintype V]
 
 -- Use the stem at y or at a branching x. When x has degree two, its unique
 -- branch instead detaches at yx, so the same outside edge compensates the cut.
-private theorem no_two_branch_predecessor_incidences [Fintype V]
+theorem no_two_branch_predecessor_incidences [Fintype V]
     {G : SimpleGraph V} {k : ℕ} (hk : 2 ≤ k) {X : Finset V}
     {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
     (hdeg : ∀ v, T.degree v ≤ k)
@@ -692,7 +677,7 @@ private theorem no_two_off_path_leaf_incidences [Fintype V]
     simpa only [Sym2.eq_swap] using hp
 
 -- At an occupied pair, each incidence set is a singleton with the same leaf.
-private theorem off_path_adjacent_incidence_le_one [Fintype V]
+theorem off_path_adjacent_incidence_le_one [Fintype V]
     {G : SimpleGraph V} {k : ℕ} (hk : 2 ≤ k) {X : Finset V}
     {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
     (hdeg : ∀ v, T.degree v ≤ k)

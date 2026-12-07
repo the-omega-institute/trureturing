@@ -2,13 +2,12 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreePartialTrees
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeExtension]
+   anchors: []
    utility: none
    digest: Extremal bounded partial trees and their star and path cases. -/
 
 import D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
 import D5.S3.Combinatorics.Graph.Walks.HamiltonianClosure
-import Batteries.Tactic.OpenPrivate
 
 /-! # Extremal partial trees and independent leaves -/
 
@@ -24,11 +23,7 @@ variable {V : Type*}
 noncomputable local instance (priority := 2000) (G : SimpleGraph V) :
     DecidableRel G.Adj := Classical.decRel _
 
-open private degree_delete_edge degree_sup_edge reachable_of_replacement attach_le isTree_attach
-  degree_attach_some degree_attach_none from
-  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
-
-private theorem eq_starGraph_of_large_degree [Fintype V] {T : SimpleGraph V} {k : ℕ}
+theorem eq_starGraph_of_large_degree [Fintype V] {T : SimpleGraph V} {k : ℕ}
     (hk : 2 ≤ k) (ht : T.IsTree) (hb : AdjacentDegreeBound k T)
     {c : V} (hc : k < T.degree c) : T = starGraph c ∧ T.degree c = k + 1 := by
   have hleaf {v : V} (hv : T.Adj c v) : T.degree v = 1 := by
@@ -89,7 +84,7 @@ private theorem tree_on_image [Fintype V] {W : Type*} [Fintype W] {G : SimpleGra
   exact ⟨X, by simp [X], R, ⟨hr, (Iso.map e T).isTree_iff.mp ht, hR⟩,
     by rw [← hgLeaves, Finset.card_map]⟩
 
-private theorem exists_extremal_tree [Fintype V] [Nonempty V] (G : SimpleGraph V) (k : ℕ) :
+theorem exists_extremal_tree [Fintype V] [Nonempty V] (G : SimpleGraph V) (k : ℕ) :
     ∃ (X : Finset V) (T : SimpleGraph (↑X : Type _)), IsBoundedTreeOn G k X T ∧
       (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X) ∧
       (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R →
@@ -120,7 +115,7 @@ private theorem exists_extremal_tree [Fintype V] [Nonempty V] (G : SimpleGraph V
   intro Z S h hz
   exact hRl.symm ▸ Nat.find_min' hq ⟨Z, S, hz.trans hYp, h, rfl⟩
 
-private noncomputable def extendCarrier {X : Finset V} {w : V} (hw : w ∉ X) :
+noncomputable def extendCarrier {X : Finset V} {w : V} (hw : w ∉ X) :
     Option (↑X : Type _) ↪ V where
   toFun := fun a => a.elim w Subtype.val
   inj' := by
@@ -132,7 +127,7 @@ private noncomputable def extendCarrier {X : Finset V} {w : V} (hw : w ∉ X) :
       exact (hw (h ▸ a.property)).elim
     · exact congrArg some (Subtype.ext h)
 
-private theorem maximal_tree_no_extension [Fintype V] {G : SimpleGraph V} {k : ℕ}
+theorem maximal_tree_no_extension [Fintype V] {G : SimpleGraph V} {k : ℕ}
     {X : Finset V} {w : V} (hw : w ∉ X)
     (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X) :
     ¬ ∃ R ≤ G.comap (extendCarrier hw), R.IsTree ∧ AdjacentDegreeBound k R := by
@@ -142,7 +137,7 @@ private theorem maximal_tree_no_extension [Fintype V] {G : SimpleGraph V} {k : �
   simp [Fintype.card_option] at hY
   omega
 
-private theorem extremal_star_witness [Fintype V] {G : SimpleGraph V} {k : ℕ}
+theorem extremal_star_witness [Fintype V] {G : SimpleGraph V} {k : ℕ}
     (hk : 2 ≤ k) {X : Finset V} (hX : #X < Fintype.card V) (c : (↑X : Type _))
     (hcard : #X = k + 2) (hG : starGraph c ≤ G.induce (X : Set V))
     (hmin : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R →
@@ -231,7 +226,7 @@ private theorem extremal_star_witness [Fintype V] {G : SimpleGraph V} {k : ℕ}
   rw [Finset.sum_const_nat hd, Nat.mul_one, hIc, Nat.mul_comm k (k + 1)]
   exact Nat.mul_le_mul_left _ (by omega)
 
-private theorem old_neighbors_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k : ℕ}
+theorem old_neighbors_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k : ℕ}
     {X : Finset V} {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
     (hdeg : ∀ a, T.degree a ≤ k)
     (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X)
@@ -262,7 +257,7 @@ private theorem old_neighbors_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k
   have hb := hdeg b
   omega
 
-private theorem leaves_confined_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k : ℕ}
+theorem leaves_confined_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k : ℕ}
     {X : Finset V} {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
     (hdeg : ∀ a, T.degree a ≤ k)
     (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X)
@@ -477,7 +472,7 @@ private theorem leaf_chord_path_spans [Fintype V] {G : SimpleGraph V} {k : ℕ}
   exact ⟨hspan, fun v => hpathDegree v (hspan v)⟩
 
 -- The two full neighbor sets of a tight edge are disjoint by acyclicity.
-private theorem boundary_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k : ℕ}
+theorem boundary_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k : ℕ}
     (hG : G.Connected) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
     (hT : IsBoundedTreeOn G k X T) (hX : #X < Fintype.card V) (hdeg : ∀ a, T.degree a ≤ k)
     (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X) :
@@ -500,7 +495,7 @@ private theorem boundary_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k : �
     card_neighborFinset_eq_degree, htight, Fintype.card_coe] at hc
   exact ⟨d.snd, y, x, hOut, d.adj, hyx, htight, hc⟩
 
-private theorem no_leaf_chord_of_extremal_tree [Fintype V] {G : SimpleGraph V} {k : ℕ}
+theorem no_leaf_chord_of_extremal_tree [Fintype V] {G : SimpleGraph V} {k : ℕ}
     (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
     (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
     (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
@@ -688,7 +683,7 @@ private theorem no_hamiltonian_cycle_at_boundary [Fintype V] {G : SimpleGraph V}
   have hj := hAll j
   omega
 
-private theorem extremal_path_endpoints [Fintype V] {G : SimpleGraph V} {X : Finset V}
+theorem extremal_path_endpoints [Fintype V] {G : SimpleGraph V} {X : Finset V}
     {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G 2 X T)
     (hdeg : ∀ v, T.degree v ≤ 2)
     (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),

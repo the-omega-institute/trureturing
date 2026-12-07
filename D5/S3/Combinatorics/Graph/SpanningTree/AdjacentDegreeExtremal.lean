@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeExtremal
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeIncidenceCounting]
+   anchors: []
    utility: none
    digest: A sharp independent degree-sum witness when no bounded spanning tree exists. -/
 
@@ -21,32 +21,6 @@ variable {V : Type*}
 
 noncomputable local instance (priority := 2000) (G : SimpleGraph V) :
     DecidableRel G.Adj := Classical.decRel _
-
-open private degree_delete_edge degree_sup_edge from
-  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
-
-open private eq_starGraph_of_large_degree exists_extremal_tree extremal_star_witness
-  old_neighbors_of_maximal_tree leaves_confined_of_maximal_tree boundary_of_maximal_tree
-  no_leaf_chord_of_extremal_tree extremal_path_endpoints from
-  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreePartialTrees
-
-open private isTree_swap_across_cut degree_lt_of_slack_at_tight_edge BranchIndex branchHead
-  branchRoot branchHead_eq_or branchHead_adj_root branchComponentEquiv card_branchIndex_of_tight
-  branchVertices mem_branchVertices existsUnique_branch_of_ne branch_crossing_iff
-  exists_branch_leaves not_reachable_across_branch_stem boundary_incidence_y_branch
-  boundary_incidence_x_branch not_reachable_across_tree_cut from
-  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeBranches
-
-open private x_side_branch_unique_of_degree_two branch_leaves_head_incidence
-  degree_eq_two_of_leaf_adj_to_child branch_predecessor_degree_eq_two
-  no_two_branch_predecessor_incidences from
-  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeIncidenceExchanges
-
-open private cutSubtree mem_cutSubtree cutSubtree_child_subset cutSubtree_sum leafIncidence
-  subtreeScore branch_off_path_incidence_bounds path_step path_leaf_mem_cutSubtree
-  subtreeScore_ge_one_of_path cutSubtree_eq_branch leafIncidence_image predecessor_incidence_count
-  from
-  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeIncidenceCounting
 
 -- The exceptional branch counts x as its first path vertex.
 private theorem selected_branch_score [Fintype V]

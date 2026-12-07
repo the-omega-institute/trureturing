@@ -29,7 +29,7 @@ noncomputable local instance (priority := 2000) (G : SimpleGraph V) :
 def AdjacentDegreeBound [Fintype V] (k : ℕ) (T : SimpleGraph V) : Prop :=
   ∀ ⦃a b⦄, T.Adj a b → T.degree a + T.degree b ≤ k + 2
 
-private theorem degree_sup_edge [Fintype V] (G : SimpleGraph V) {a b : V}
+theorem degree_sup_edge [Fintype V] (G : SimpleGraph V) {a b : V}
     (hab : a ≠ b) (hn : ¬G.Adj a b) (v : V) :
     (G ⊔ edge a b).degree v = G.degree v + if v = a ∨ v = b then 1 else 0 := by
   rw [← card_neighborFinset_eq_degree, neighborFinset_sup, ← card_neighborFinset_eq_degree]
@@ -54,7 +54,7 @@ private theorem degree_sup_edge [Fintype V] (G : SimpleGraph V) {a b : V}
         simp [edge_adj, hva, hvb]
       simp [h, hva, hvb]
 
-private theorem degree_delete_edge [Fintype V] (G : SimpleGraph V) {a b : V}
+theorem degree_delete_edge [Fintype V] (G : SimpleGraph V) {a b : V}
     (hab : G.Adj a b) (v : V) :
     (G.deleteEdges {s(a, b)}).degree v + (if v = a ∨ v = b then 1 else 0) = G.degree v := by
   have hg : G.deleteEdges {s(a, b)} ⊔ edge a b = G := by
@@ -72,7 +72,7 @@ private theorem degree_delete_edge [Fintype V] (G : SimpleGraph V) {a b : V}
   have hd := degree_sup_edge (G.deleteEdges {s(a,b)}) hab.ne (by simp) v
   simpa only [← ncard_neighborSet, hg] using hd.symm
 
-private theorem reachable_of_replacement {A B : SimpleGraph V}
+theorem reachable_of_replacement {A B : SimpleGraph V}
     (h : ∀ ⦃a b⦄, A.Adj a b → B.Reachable a b) {a b : V}
     (hab : A.Reachable a b) : B.Reachable a b := by
   obtain ⟨p⟩ := hab
@@ -105,7 +105,7 @@ private theorem isTree_replace_edge {G : SimpleGraph V} (hG : G.IsTree) {a b c :
 private abbrev liftOld (T : SimpleGraph V) : SimpleGraph (Option V) :=
   T.map Function.Embedding.some
 
-private theorem liftOld_adj_some {T : SimpleGraph V} {a b : V} :
+theorem liftOld_adj_some {T : SimpleGraph V} {a b : V} :
     (liftOld T).Adj (some a) (some b) ↔ T.Adj a b := map_adj_apply
 
 private theorem liftOld_not_adj_none (T : SimpleGraph V) (v : Option V) :
@@ -126,7 +126,7 @@ private theorem degree_liftOld_some [Fintype V] (T : SimpleGraph V) (v : V) :
 private theorem edge_none_some (s : V) : (edge none (some s)).Adj none (some s) :=
   (edge_adj ..).2 ⟨Or.inl ⟨rfl, rfl⟩, by simp⟩
 
-private theorem isTree_attach [Finite V] (T : SimpleGraph V) (hT : T.IsTree) (s : V) :
+theorem isTree_attach [Finite V] (T : SimpleGraph V) (hT : T.IsTree) (s : V) :
     (liftOld T ⊔ edge none (some s)).IsTree := by
   let := Fintype.ofFinite V
   let R := liftOld T ⊔ edge none (some s)
@@ -149,18 +149,18 @@ private theorem isTree_attach [Finite V] (T : SimpleGraph V) (hT : T.IsTree) (s 
   rw [show #(liftOld T).edgeFinset = #T.edgeFinset from by
     simpa only [edgeFinset_card, ← Nat.card_eq_fintype_card] using hm, hT.card_edgeFinset]
 
-private theorem degree_attach_some [Fintype V] (T : SimpleGraph V) (s v : V) :
+theorem degree_attach_some [Fintype V] (T : SimpleGraph V) (s v : V) :
     (liftOld T ⊔ edge none (some s)).degree (some v) =
       T.degree v + if v = s then 1 else 0 := by
   rw [degree_sup_edge _ (by simp) (liftOld_not_adj_none T (some s)), degree_liftOld_some]
   simp
 
-private theorem degree_attach_none [Fintype V] (T : SimpleGraph V) (s : V) :
+theorem degree_attach_none [Fintype V] (T : SimpleGraph V) (s : V) :
     (liftOld T ⊔ edge none (some s)).degree none = 1 := by
   rw [degree_sup_edge _ (by simp) (liftOld_not_adj_none T (some s)), degree_liftOld_none]
   simp
 
-private theorem attach_le {T : SimpleGraph V} {H : SimpleGraph (Option V)}
+theorem attach_le {T : SimpleGraph V} {H : SimpleGraph (Option V)}
     (hTH : liftOld T ≤ H) {s : V} (hs : H.Adj none (some s)) :
     liftOld T ⊔ edge none (some s) ≤ H :=
   sup_le hTH ((edge_le_iff (G := H)).mpr (Or.inr hs))

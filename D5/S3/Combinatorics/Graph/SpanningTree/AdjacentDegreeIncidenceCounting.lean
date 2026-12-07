@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeIncidenceCounting
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeIncidenceExchanges]
+   anchors: []
    utility: none
    digest: Bounds for the number of leaf incidences in the branches of a partial tree. -/
 
@@ -22,25 +22,15 @@ variable {V : Type*}
 noncomputable local instance (priority := 2000) (G : SimpleGraph V) :
     DecidableRel G.Adj := Classical.decRel _
 
-open private reaches_cut_endpoint awayFromEdge BranchIndex branchHead branchRoot branchHead_eq_or
-  branchComponentEquiv card_branchIndex_of_tight branchVertices mem_branchVertices
-  not_reachable_across_branch_stem boundary_incidence_y_branch boundary_incidence_x_branch
-  not_reachable_across_tree_cut from
-  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeBranches
-
-open private reachable_delete_edge_of_not_reachable degree_eq_two_of_leaf_adj_to_child
-  path_pieces_reachable_after_cut off_path_adjacent_incidence_le_one from
-  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeIncidenceExchanges
-
 -- The descendant set of v consists of the vertices on its side of the parent edge.
-private noncomputable def cutSubtree [Fintype V] (T : SimpleGraph V) (p v : V) : Finset V :=
+noncomputable def cutSubtree [Fintype V] (T : SimpleGraph V) (p v : V) : Finset V :=
   Finset.univ.filter fun w => (T.deleteEdges {s(p, v)}).Reachable v w
 
-private theorem mem_cutSubtree [Fintype V] {T : SimpleGraph V} {p v w : V} :
+theorem mem_cutSubtree [Fintype V] {T : SimpleGraph V} {p v w : V} :
     w ∈ cutSubtree T p v ↔ (T.deleteEdges {s(p, v)}).Reachable v w := by
   simp [cutSubtree]
 
-private theorem cutSubtree_child_subset [Fintype V] {T : SimpleGraph V} (hT : T.IsTree)
+theorem cutSubtree_child_subset [Fintype V] {T : SimpleGraph V} (hT : T.IsTree)
     {p v c : V} (hvc : T.Adj v c) (hcp : c ≠ p) : cutSubtree T v c ⊆ cutSubtree T p v := by
   intro w hw
   have hsep := not_reachable_across_tree_cut hT hvc Reachable.rfl Reachable.rfl
@@ -53,7 +43,7 @@ private theorem cutSubtree_child_subset [Fintype V] {T : SimpleGraph V} (hT : T.
     ⟨hvc, fun h => (Sym2.eq_iff.mp h).elim (fun h => hvc.ne h.2.symm) (fun h => hcp h.2)⟩
   exact mem_cutSubtree.mpr (he.reachable.trans hreach)
 
-private theorem cutSubtree_sum [Fintype V] [DecidableEq V] {T : SimpleGraph V} (hT : T.IsTree)
+theorem cutSubtree_sum [Fintype V] [DecidableEq V] {T : SimpleGraph V} (hT : T.IsTree)
     {p v : V} (f : V → ℤ) :
     (∑ w ∈ cutSubtree T p v, f w) =
       f v + ∑ c ∈ (T.neighborFinset v).erase p, ∑ w ∈ cutSubtree T v c, f w := by
@@ -95,11 +85,11 @@ private theorem cutSubtree_sum [Fintype V] [DecidableEq V] {T : SimpleGraph V} (
     obtain ⟨c, hc, hv⟩ := Finset.mem_biUnion.mp h
     exact hroot hc hv), Finset.sum_biUnion hdisj]
 
-private noncomputable def leafIncidence [Fintype V] (G : SimpleGraph V) {X : Finset V}
+noncomputable def leafIncidence [Fintype V] (G : SimpleGraph V) {X : Finset V}
     (U : Finset (↑X : Type _)) (v : (↑X : Type _)) : ℕ :=
   #(U.filter fun u => G.Adj u.val v.val)
 
-private noncomputable def subtreeScore [Fintype V] (G : SimpleGraph V) {X : Finset V}
+noncomputable def subtreeScore [Fintype V] (G : SimpleGraph V) {X : Finset V}
     (T : SimpleGraph (↑X : Type _)) (U : Finset (↑X : Type _)) (p v : (↑X : Type _)) : ℤ :=
   ∑ w ∈ cutSubtree T p v, (1 - (leafIncidence G U w : ℤ))
 
@@ -237,7 +227,7 @@ private theorem off_path_subtree_incidence_bounds [Fintype V]
   exact ⟨⟨hr.2.1 (Or.inl (by omega)), hr.2.2 hrZero⟩, all⟩
 
 -- A heavy vertex sees an external branch leaf, so the boundary criteria supply its tight edge.
-private theorem branch_off_path_incidence_bounds [Fintype V]
+theorem branch_off_path_incidence_bounds [Fintype V]
     {G : SimpleGraph V} {k : ℕ} (hk : 3 ≤ k) {X : Finset V}
     {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
     (hdeg : ∀ v, T.degree v ≤ k)
@@ -457,7 +447,7 @@ private theorem path_incidence_score {k n : ℕ} {d m : ℕ → ℕ} {b : ℕ �
   omega
 
 -- Split a path at the edge following index i.
-private theorem path_step {T : SimpleGraph V} {a z : V} {P : T.Walk a z}
+theorem path_step {T : SimpleGraph V} {a z : V} {P : T.Walk a z}
     (hP : P.IsPath) {i : ℕ} (hi : i < P.length) :
     ∃ q : T.Walk (P.getVert (i + 1)) z,
       ((P.take i).append (Walk.cons (P.adj_getVert_succ hi) q)).IsPath := by
@@ -474,14 +464,14 @@ private theorem path_step {T : SimpleGraph V} {a z : V} {P : T.Walk a z}
   rw [he, Walk.append_take_drop_eq]
   exact hP
 
-private theorem path_leaf_mem_cutSubtree [Fintype V] {T : SimpleGraph V} {a z : V}
+theorem path_leaf_mem_cutSubtree [Fintype V] {T : SimpleGraph V} {a z : V}
     {P : T.Walk a z} (hP : P.IsPath) {i : ℕ} (hi : i < P.length) :
     z ∈ cutSubtree T (P.getVert i) (P.getVert (i + 1)) := by
   obtain ⟨q, hq⟩ := path_step hP hi
   exact mem_cutSubtree.mpr (path_pieces_reachable_after_cut _ _ q hq).2
 
 -- The path's off-path subtree scores add to its entire descendant score.
-private theorem subtreeScore_ge_one_of_path [Fintype V] {G : SimpleGraph V} {k : ℕ}
+theorem subtreeScore_ge_one_of_path [Fintype V] {G : SimpleGraph V} {k : ℕ}
     (hk : 3 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)} (hT : T.IsTree)
     (U : Finset (↑X : Type _)) (hU : #U ≤ k) (hcap : ∀ v, T.degree v ≤ k)
     {a z : (↑X : Type _)} (P : T.Walk a z) (hP : P.IsPath) (hn : 1 ≤ P.length)
@@ -621,7 +611,7 @@ private theorem subtreeScore_ge_one_of_path [Fintype V] {G : SimpleGraph V} {k :
   rw [← h1] at hcount
   simpa [v] using hcount
 
-private theorem cutSubtree_eq_branch [Fintype V] {T : SimpleGraph V} (hT : T.IsTree)
+theorem cutSubtree_eq_branch [Fintype V] {T : SimpleGraph V} (hT : T.IsTree)
     {x y : V} (hxy : T.Adj x y) (j : BranchIndex T x y) :
     cutSubtree T (branchHead j) (branchRoot j).val =
       branchVertices (branchComponentEquiv hT hxy j) := by
@@ -645,7 +635,7 @@ private theorem cutSubtree_eq_branch [Fintype V] {T : SimpleGraph V} (hT : T.IsT
         (fun he => hne a he.1) (fun he => hne b he.2)⟩⟩
   exact ((branchComponentEquiv hT hxy j).reachable_of_mem_supp rfl hvc).map f
 
-private theorem leafIncidence_image [Fintype V] {G : SimpleGraph V} {X : Finset V}
+theorem leafIncidence_image [Fintype V] {G : SimpleGraph V} {X : Finset V}
     (U : Finset (↑X : Type _)) (v : (↑X : Type _)) :
     leafIncidence G U v = #((U.image Subtype.val).filter fun u => G.Adj v.val u) := by
   unfold leafIncidence
@@ -663,7 +653,7 @@ private theorem leafIncidence_image [Fintype V] {G : SimpleGraph V} {X : Finset 
     exact Finset.mem_image.mpr ⟨u, Finset.mem_filter.mpr ⟨huU, he.symm ▸ hva.symm⟩, he⟩
 
 -- A predecessor can see only the same selected leaf as an external incidence at its successor.
-private theorem predecessor_incidence_count [Fintype V] {G : SimpleGraph V} {X : Finset V}
+theorem predecessor_incidence_count [Fintype V] {G : SimpleGraph V} {X : Finset V}
     {J : Type*} [Fintype J] (u : J → (↑X : Type _)) (j : J)
     {a z : (↑X : Type _)}
     (hexchange : ∀ i t, i ≠ j → i ≠ t → G.Adj (u i).val z.val → ¬G.Adj (u t).val a.val)

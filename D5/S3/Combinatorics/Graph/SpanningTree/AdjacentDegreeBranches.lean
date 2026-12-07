@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeBranches
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreePartialTrees]
+   anchors: []
    utility: none
    digest: Branch decomposition around a tight edge of a bounded partial tree. -/
 
@@ -22,15 +22,8 @@ variable {V : Type*}
 noncomputable local instance (priority := 2000) (G : SimpleGraph V) :
     DecidableRel G.Adj := Classical.decRel _
 
-open private degree_delete_edge degree_sup_edge reachable_of_replacement attach_le isTree_attach
-  degree_attach_some degree_attach_none liftOld_adj_some from
-  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
-
-open private extendCarrier maximal_tree_no_extension from
-  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreePartialTrees
-
 -- After deleting a tree edge, every vertex still reaches one of its endpoints.
-private theorem reaches_cut_endpoint {T : SimpleGraph V} (hT : T.IsTree) (y c v : V) :
+theorem reaches_cut_endpoint {T : SimpleGraph V} (hT : T.IsTree) (y c v : V) :
     (T.deleteEdges {s(y, c)}).Reachable v y ∨ (T.deleteEdges {s(y, c)}).Reachable v c := by
   let D := T.deleteEdges {s(y, c)}
   have along {u t : V} (p : T.Walk u t) (ht : t = y) :
@@ -48,7 +41,7 @@ private theorem reaches_cut_endpoint {T : SimpleGraph V} (hT : T.IsTree) (y c v 
   exact along p rfl
 
 -- Replacing an edge by any edge crossing its cut gives a tree on the same vertices.
-private theorem isTree_swap_across_cut {T : SimpleGraph V} (hT : T.IsTree) {y c a z : V}
+theorem isTree_swap_across_cut {T : SimpleGraph V} (hT : T.IsTree) {y c a z : V}
     (hsep : ¬ (T.deleteEdges {s(y, c)}).Reachable a z) :
     (T.deleteEdges {s(y, c)} ⊔ edge a z).IsTree := by
   let D := T.deleteEdges {s(y, c)}
@@ -195,7 +188,7 @@ private theorem no_boundary_leaf_swap [Fintype V] {G : SimpleGraph V} {k : ℕ}
 
 -- An edge with tight degree sum has two nonleaf endpoints. A vertex of degree k
 -- with only slack incident edges would have only leaf neighbors.
-private theorem degree_lt_of_slack_at_tight_edge [Fintype V] {T : SimpleGraph V} {k : ℕ}
+theorem degree_lt_of_slack_at_tight_edge [Fintype V] {T : SimpleGraph V} {k : ℕ}
     (hT : T.IsTree) (hdeg : ∀ v, T.degree v ≤ k) {x y z : V} (hxy : T.Adj x y)
     (htight : T.degree x + T.degree y = k + 2)
     (hz : ∀ v, T.Adj z v → T.degree z + T.degree v < k + 2) : T.degree z < k := by
@@ -221,31 +214,31 @@ private theorem degree_lt_of_slack_at_tight_edge [Fintype V] {T : SimpleGraph V}
     have := hdeg y
     omega
 
-private abbrev awayFromEdge (x y : V) : Set V := {v | v ≠ x ∧ v ≠ y}
+abbrev awayFromEdge (x y : V) : Set V := {v | v ≠ x ∧ v ≠ y}
 
 -- An index records the end of the central edge and its neighbor in the branch.
-private abbrev BranchIndex [Fintype V] (T : SimpleGraph V) (x y : V) :=
+abbrev BranchIndex [Fintype V] (T : SimpleGraph V) (x y : V) :=
   (↑((T.neighborFinset x).erase y) : Type _) ⊕ (↑((T.neighborFinset y).erase x) : Type _)
 
-private def branchHead [Fintype V] {T : SimpleGraph V} {x y : V} :
+def branchHead [Fintype V] {T : SimpleGraph V} {x y : V} :
     BranchIndex T x y → V
   | .inl _ => x
   | .inr _ => y
 
-private def branchRoot [Fintype V] {T : SimpleGraph V} {x y : V} :
+def branchRoot [Fintype V] {T : SimpleGraph V} {x y : V} :
     BranchIndex T x y → awayFromEdge x y
   | .inl u => ⟨u, ((T.mem_neighborFinset x u).mp (Finset.mem_erase.mp u.property).2).ne.symm,
       (Finset.mem_erase.mp u.property).1⟩
   | .inr u => ⟨u, (Finset.mem_erase.mp u.property).1,
       ((T.mem_neighborFinset y u).mp (Finset.mem_erase.mp u.property).2).ne.symm⟩
 
-private theorem branchHead_eq_or [Fintype V] {T : SimpleGraph V} {x y : V}
+theorem branchHead_eq_or [Fintype V] {T : SimpleGraph V} {x y : V}
     (i : BranchIndex T x y) : branchHead i = x ∨ branchHead i = y := by
   cases i
   · exact Or.inl rfl
   · exact Or.inr rfl
 
-private theorem branchHead_adj_root [Fintype V] {T : SimpleGraph V} {x y : V}
+theorem branchHead_adj_root [Fintype V] {T : SimpleGraph V} {x y : V}
     (i : BranchIndex T x y) : T.Adj (branchHead i) (branchRoot i).val := by
   rcases i with u | u
   · exact (T.mem_neighborFinset x u).mp (Finset.mem_erase.mp u.property).2
@@ -315,7 +308,7 @@ private theorem branch_component_has_attachment {T : SimpleGraph V} (hT : T.IsTr
   exact findAttachment p rfl u.property hu
 
 -- The component map sends an attachment to the component containing its root.
-private noncomputable def branchComponentEquiv [Fintype V] {T : SimpleGraph V}
+noncomputable def branchComponentEquiv [Fintype V] {T : SimpleGraph V}
     (hT : T.IsTree) {x y : V} (hxy : T.Adj x y) :
     BranchIndex T x y ≃ (T.induce (awayFromEdge x y)).ConnectedComponent := by
   let component (i : BranchIndex T x y) :=
@@ -343,7 +336,7 @@ private noncomputable def branchComponentEquiv [Fintype V] {T : SimpleGraph V}
         ⟨u.val, Finset.mem_erase.mpr ⟨u.property.1, (T.mem_neighborFinset y u).mpr hau⟩⟩
       exact ⟨Sum.inr r, hu⟩
 
-private theorem card_branchIndex_of_tight [Fintype V] {T : SimpleGraph V} {x y : V}
+theorem card_branchIndex_of_tight [Fintype V] {T : SimpleGraph V} {x y : V}
     (hxy : T.Adj x y) {k : ℕ} (htight : T.degree x + T.degree y = k + 2) :
     Fintype.card (BranchIndex T x y) = k := by
   unfold BranchIndex
@@ -356,17 +349,17 @@ private theorem card_branchIndex_of_tight [Fintype V] {T : SimpleGraph V} {x y :
   omega
 
 -- Use the original vertex type for finset arithmetic and edge exchanges.
-private noncomputable def branchVertices [Fintype V] {T : SimpleGraph V} {x y : V}
+noncomputable def branchVertices [Fintype V] {T : SimpleGraph V} {x y : V}
     (C : (T.induce (awayFromEdge x y)).ConnectedComponent) : Finset V :=
   Finset.univ.filter fun v => ∃ hv : v ∈ awayFromEdge x y, (⟨v, hv⟩ : awayFromEdge x y) ∈ C.supp
 
-private theorem mem_branchVertices [Fintype V] {T : SimpleGraph V} {x y : V}
+theorem mem_branchVertices [Fintype V] {T : SimpleGraph V} {x y : V}
     {C : (T.induce (awayFromEdge x y)).ConnectedComponent} {v : V} :
     v ∈ branchVertices C ↔ ∃ hv : v ∈ awayFromEdge x y, (⟨v, hv⟩ : awayFromEdge x y) ∈ C.supp := by
   simp [branchVertices]
 
 -- Every remaining vertex belongs to exactly one of the indexed branch finsets.
-private theorem existsUnique_branch_of_ne [Fintype V] {T : SimpleGraph V}
+theorem existsUnique_branch_of_ne [Fintype V] {T : SimpleGraph V}
     (hT : T.IsTree) {x y : V} (hxy : T.Adj x y) {v : V} (hx : v ≠ x) (hy : v ≠ y) :
     ∃! i : BranchIndex T x y, v ∈ branchVertices (branchComponentEquiv hT hxy i) := by
   let u : awayFromEdge x y := ⟨v, hx, hy⟩
@@ -377,7 +370,7 @@ private theorem existsUnique_branch_of_ne [Fintype V] {T : SimpleGraph V}
   obtain ⟨_, h⟩ := mem_branchVertices.mp hj
   exact e.injective (h.symm.trans (e.apply_symm_apply C).symm)
 
-private theorem branch_crossing_iff [Fintype V] {T : SimpleGraph V} (hT : T.IsTree) {x y : V}
+theorem branch_crossing_iff [Fintype V] {T : SimpleGraph V} (hT : T.IsTree) {x y : V}
     (hxy : T.Adj x y) (i : BranchIndex T x y) {a v : V}
     (hv : v ∈ branchVertices (branchComponentEquiv hT hxy i))
     (ha : a ∉ branchVertices (branchComponentEquiv hT hxy i)) :
@@ -434,7 +427,7 @@ private theorem branch_exists_leaf [Fintype V] {T : SimpleGraph V} (hT : T.IsTre
     · exact ((branch_crossing_iff hT hxy i (memBranch r) hw).mp hrw.symm).1
 
 -- A choice of one original tree leaf in each branch gives distinct leaves.
-private theorem exists_branch_leaves [Fintype V] {T : SimpleGraph V} (hT : T.IsTree) {x y : V}
+theorem exists_branch_leaves [Fintype V] {T : SimpleGraph V} (hT : T.IsTree) {x y : V}
     (hxy : T.Adj x y) :
     ∃ u : BranchIndex T x y → V, Function.Injective u ∧
       ∀ i, u i ∈ branchVertices (branchComponentEquiv hT hxy i) ∧ T.degree (u i) = 1 := by
@@ -446,7 +439,7 @@ private theorem exists_branch_leaves [Fintype V] {T : SimpleGraph V} (hT : T.IsT
   exact (hb i (hu i)).trans (hb j (hij ▸ hu j)).symm
 
 -- The stem and the paths within a branch survive deletion of the central edge.
-private theorem branch_reachable_after_central_cut [Fintype V] {T : SimpleGraph V}
+theorem branch_reachable_after_central_cut [Fintype V] {T : SimpleGraph V}
     (hT : T.IsTree) {x y : V} (hyx : T.Adj y x) (i : BranchIndex T x y) {v : V}
     (hv : v ∈ branchVertices (branchComponentEquiv hT hyx.symm i)) :
     (T.deleteEdges {s(y, x)}).Reachable (branchHead i) v := by
@@ -467,7 +460,7 @@ private theorem branch_reachable_after_central_cut [Fintype V] {T : SimpleGraph 
   exact hstem.reachable.trans
     (((branchComponentEquiv hT hyx.symm i).reachable_of_mem_supp rfl hv').map f)
 
-private theorem not_reachable_across_branch_stem [Fintype V] {T : SimpleGraph V}
+theorem not_reachable_across_branch_stem [Fintype V] {T : SimpleGraph V}
     (hT : T.IsTree) {x y : V} (hxy : T.Adj x y) (i : BranchIndex T x y) {a z : V}
     (ha : a ∈ branchVertices (branchComponentEquiv hT hxy i))
     (hz : z ∉ branchVertices (branchComponentEquiv hT hxy i)) :
@@ -487,7 +480,7 @@ private theorem not_reachable_across_branch_stem [Fintype V] {T : SimpleGraph V}
   exact hz (along p ha)
 
 -- An external incidence into a y-side branch forces tightness and misses its root.
-private theorem boundary_incidence_y_branch [Fintype V] {G : SimpleGraph V} {k : ℕ}
+theorem boundary_incidence_y_branch [Fintype V] {G : SimpleGraph V} {k : ℕ}
     (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
     (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
     (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
@@ -522,7 +515,7 @@ private theorem boundary_incidence_y_branch [Fintype V] {G : SimpleGraph V} {k :
     hslack⟩) haz
 
 -- An incidence from a y-side leaf into an x-side branch forces tightness.
-private theorem boundary_incidence_x_branch [Fintype V] {G : SimpleGraph V} {k : ℕ}
+theorem boundary_incidence_x_branch [Fintype V] {G : SimpleGraph V} {k : ℕ}
     (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
     (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
     (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
@@ -549,7 +542,7 @@ private theorem boundary_incidence_x_branch [Fintype V] {G : SimpleGraph V} {k :
   exact no_boundary_leaf_swap hk hT hdeg hmax hw hyw hxy.symm ha ha'.2 hz'.2 hsep
     (Or.inr ⟨degree_lt_of_slack_at_tight_edge hT.2.1 hdeg hxy htight hslack, hslack⟩) haz
 
-private theorem not_reachable_across_tree_cut {T : SimpleGraph V} (hT : T.IsTree)
+theorem not_reachable_across_tree_cut {T : SimpleGraph V} (hT : T.IsTree)
     {x y a b : V} (hxy : T.Adj x y)
     (ha : (T.deleteEdges {s(x, y)}).Reachable x a)
     (hb : (T.deleteEdges {s(x, y)}).Reachable y b) :
@@ -558,7 +551,7 @@ private theorem not_reachable_across_tree_cut {T : SimpleGraph V} (hT : T.IsTree
   exact isBridge_iff.mp (isAcyclic_iff_forall_adj_isBridge.mp hT.isAcyclic hxy)
     (ha.trans (h.trans hb.symm))
 
-private theorem no_y_side_leaf_adj_x [Fintype V] {G : SimpleGraph V} {k : ℕ}
+theorem no_y_side_leaf_adj_x [Fintype V] {G : SimpleGraph V} {k : ℕ}
     (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
     (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
     (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
@@ -573,7 +566,7 @@ private theorem no_y_side_leaf_adj_x [Fintype V] {G : SimpleGraph V} {k : ℕ}
   exact no_boundary_leaf_swap hk hT hdeg hmax hw hyw hxy.symm ha hay hxy.ne
     (not_reachable_across_tree_cut hT.2.1 hxy.symm hreach Reachable.rfl) (Or.inl rfl)
 
-private theorem degree_swap_across_cut [Fintype V] {T : SimpleGraph V} {x y a b : V}
+theorem degree_swap_across_cut [Fintype V] {T : SimpleGraph V} {x y a b : V}
     (hxy : T.Adj x y) (hsep : ¬ (T.deleteEdges {s(x, y)}).Reachable a b) (v : V) :
     (T.deleteEdges {s(x, y)} ⊔ edge a b).degree v + (if v = x ∨ v = y then 1 else 0) =
       T.degree v + (if v = a ∨ v = b then 1 else 0) := by
@@ -582,7 +575,7 @@ private theorem degree_swap_across_cut [Fintype V] {T : SimpleGraph V} {x y a b 
     degree_delete_edge T hxy v]
 
 -- Retained edges with neither endpoint in P keep their old degree-sum bound.
-private theorem degree_sum_le_after_leaf_exchange [Fintype V] {T : SimpleGraph V} {k : ℕ}
+theorem degree_sum_le_after_leaf_exchange [Fintype V] {T : SimpleGraph V} {k : ℕ}
     (hT : AdjacentDegreeBound k T) {d : V → ℕ} (P : V → Prop)
     (hcap : ∀ v, d v ≤ k) (hsmall : ∀ v, P v → d v ≤ 2)
     (hstable : ∀ v, ¬ P v → d v ≤ T.degree v)
@@ -595,7 +588,7 @@ private theorem degree_sum_le_after_leaf_exchange [Fintype V] {T : SimpleGraph V
     (hT (he.resolve_right (not_or.mpr ⟨hv, hz⟩)))
 
 -- Replacing the edge az by a leaf incidence at z must turn a into a leaf.
-private theorem degree_eq_two_of_leaf_adj_across_cut [Fintype V]
+theorem degree_eq_two_of_leaf_adj_across_cut [Fintype V]
     {G : SimpleGraph V} {k : ℕ} (hk : 2 ≤ k) {X : Finset V}
     {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
     (hdeg : ∀ v, T.degree v ≤ k)
@@ -653,7 +646,7 @@ private theorem degree_eq_two_of_leaf_adj_across_cut [Fintype V]
     ((Finset.card_le_card hleaves).trans_lt (Finset.card_erase_lt_of_mem (by simp [hu])))
 
 -- Rerouting xy to an x-side leaf would force x to have degree two.
-private theorem no_x_side_leaf_adj_y_of_degree_ge_three [Fintype V]
+theorem no_x_side_leaf_adj_y_of_degree_ge_three [Fintype V]
     {G : SimpleGraph V} {k : ℕ} (hk : 2 ≤ k) {X : Finset V}
     {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
     (hdeg : ∀ v, T.degree v ≤ k)
