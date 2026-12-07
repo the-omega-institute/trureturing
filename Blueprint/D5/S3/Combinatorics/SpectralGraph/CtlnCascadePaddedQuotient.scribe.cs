@@ -14,6 +14,8 @@ internal sealed class CtlnCascadePaddedQuotientDocument : IScribeDocumentDefinit
     {
         var k = F.Id("k");
         var padding = F.Id("K");
+        var paddingThreshold = Apply(Sub(padding, D(0)), k);
+        var cascadeGuard = Seq(k, Sp, Geq, Sp, D(3));
         var radius = F.Id("r");
         var e = Varepsilon;
         var q = F.Id("q");
@@ -81,7 +83,7 @@ internal sealed class CtlnCascadePaddedQuotientDocument : IScribeDocumentDefinit
                     AssessedProvenance.FromRepo(Source),
                     Blocks(Paragraph(Text("For natural k and K and arbitrary real epsilon and delta, use the natural class-size vector p in the clique quotient. The weighted column formulas agree after casting. Positive class sizes are required for the blow-up stability and positivity equivalences."))),
                     DescribeRole.Theorem),
-                Paragraph(Text("For natural "), Math(Seq(k, Sp, Geq, Sp, D(3))), Text(", fix "),
+                Paragraph(Text("For natural "), Math(cascadeGuard), Text(", fix "),
                     Math(Seq(Equal(q, Subtract(k, D(1))), Comma, Sp, Equal(DeltaLower, fixedDelta))),
                     Text(". For epsilon in the open unit interval this is the legal CTLN curve at exact ratio q. Along it, the matrix decomposes as")),
                 new DocumentBlock.DisplayFormula(new Formula.Aligned([
@@ -90,16 +92,19 @@ internal sealed class CtlnCascadePaddedQuotientDocument : IScribeDocumentDefinit
                     Seq(Equal(coefficient, Add(D(1), new Formula.Fraction(q, oneMinus))), Comma, Quad, Sp,
                         Equal(Apply(F.Id("c"), D(0)), k))
                 ])),
+                Paragraph(Text("For the real clone weight K, define the padding threshold by "),
+                    Math(Equal(paddingThreshold, threshold)), Text(". Here "), Math(topScale),
+                    Text(" is the top cascade weight at scale ratio 1024.")),
                 Describe.Lean(DescribeId.Create("ctln-padded-quotient-stability"),
                     DeclarationHandle.Create(Owner + "positiveStable_paddedQuotient"), H("Positive stability for sufficiently large padding"),
-                    StatementSource.FromAuthor(Disp(Seq(intervalClaim,
+                    StatementSource.FromAuthor(Disp(Seq(
+                        cascadeGuard, Sp, Land, Sp, padding, Sp, Geq, Sp, paddingThreshold, Sp, Longrightarrow, Sp,
+                        intervalClaim,
                         Apply(Seq(Operatorname, Grp(F.Id("PositiveStable"))), fixedQuotient)))),
                     AssessedProvenance.FromRepo(Source),
                     Blocks(
-                        Paragraph(Text("Assume "), Math(Seq(threshold, Sp, Leq, Sp, padding)),
-                            Text(" for the real clone weight K. Here "), Math(topScale),
-                            Text(" is the top cascade weight at scale ratio 1024. Positive stability means that the determinant of the shifted quotient is nonzero at every complex z with nonpositive real part.")),
-                        Paragraph(Text("For K positive, use the weighted mean and the core entries minus that mean as coordinates. A mean m and core difference vector u reconstruct the clone entry as "),
+                        Paragraph(Text("Positive stability means that the determinant of the shifted quotient is nonzero at every complex z with nonpositive real part.")),
+                        Paragraph(Text("The padding bound makes K positive. Use the weighted mean and the core entries minus that mean as coordinates. A mean m and core difference vector u reconstruct the clone entry as "),
                             Math(Subtract(F.Id("m"), new Formula.Fraction(Multiply(Transpose(w), F.Id("u")), padding))),
                             Text(" and the core as "), Math(Add(Multiply(F.Id("m"), ones), F.Id("u"))),
                             Text(". The leading term acts by the total weight on the mean coordinate and by zero on the difference coordinates. The lower-right block of the limiting perturbation in these coordinates is")),
@@ -109,24 +114,28 @@ internal sealed class CtlnCascadePaddedQuotientDocument : IScribeDocumentDefinit
                                 Comma, Quad, Sp, Equal(effective, Subtract(weightedCore, Multiply(ones, hubRow))))
                         ])),
                         Paragraph(Text("Set "), Math(Equal(t, new Formula.Fraction(Subtract(z, D(1)), k))),
-                            Text(". Multiplying the shifted compression by the padding metric on the left gives")),
+                            Text(". The padding metric is invertible because K is positive and the core weights are nonnegative. Multiplying the shifted compression by the metric on the left gives")),
                         new DocumentBlock.DisplayFormula(Equal(
                             Multiply(metric, Subtract(Multiply(z, identity), compression)),
                             Multiply(k, Add(shiftedCore,
                                 Multiply(new Formula.Fraction(t, padding), Multiply(ones, Transpose(w))))))),
-                        Paragraph(Text("If the real part of z is nonpositive, then the real part of t is at most minus one over k. The cascade resolvent bound makes the core shift invertible there. Its determinant acquires the factor "),
-                            Math(correction), Text(" from the rank-one update, with "),
+                        Paragraph(Text("If "), Math(Seq(Re, Sp, z, Sp, Leq, Sp, D(0))),
+                            Text(", then "), Math(Seq(Re, Sp, t, Sp, Leq, Sp, new Formula.Negate(new Formula.Fraction(D(1), k)))),
+                            Text(". On this domain the cascade resolvent estimate gives an invertible core shift and "),
+                            Math(Seq(new Formula.Norm(scalar), Sp, Lt, Sp, padding)), Text(", where "),
                             Math(Equal(scalar, Multiply(t, Multiply(Transpose(w), Multiply(Inverse(shiftedCore), ones))))),
-                            Text(". The bound "), Math(Seq(new Formula.Norm(scalar), Sp, Lt, Sp, padding)),
-                            Text(" keeps that factor nonzero. Positive stability of the compression and the positive total weight yield the small positive interval for the quotient."))),
+                            Text(". The bound keeps the rank-one determinant factor "), Math(correction),
+                            Text(" nonzero. Positive stability of the compression and the positive total weight yield the small positive interval for the quotient."))),
                     DescribeRole.Theorem),
                 Describe.Lean(DescribeId.Create("ctln-padded-quotient-positive-solution"),
                     DeclarationHandle.Create(Owner + "exists_positive_paddedQuotient_solution"), H("Positive solutions for nonnegative padding"),
-                    StatementSource.FromAuthor(Disp(Seq(intervalClaim, Exists, Sp, x, Sp, Gt, Sp, D(0),
+                    StatementSource.FromAuthor(Disp(Seq(
+                        cascadeGuard, Sp, Land, Sp, padding, Sp, Geq, Sp, D(0), Sp, Longrightarrow, Sp,
+                        intervalClaim, Exists, Sp, x, Sp, Gt, Sp, D(0),
                         Comma, Sp, Equal(Multiply(fixedQuotient, x), ones)))),
                     AssessedProvenance.FromRepo(Source),
                     Blocks(
-                        Paragraph(Text("This holds for each real K greater than or equal to zero. The vector x is real and strictly positive in every coordinate. The matrix acts on its complex embedding.")),
+                        Paragraph(Text("The vector x is real and strictly positive in every coordinate. The matrix acts on its complex embedding.")),
                         Paragraph(Text("At epsilon zero, the perturbation has diagonal blocks 1 and "),
                             Math(Add(identity, Multiply(k, weightedCore))),
                             Text(". Its lower-left block vanishes and its upper-right block is "), Math(Multiply(k, hubRow)),

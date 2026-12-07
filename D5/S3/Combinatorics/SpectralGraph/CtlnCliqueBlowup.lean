@@ -39,14 +39,6 @@ def blowupNonedge (p : ι → ℕ) (N : Matrix ι ι R) : Matrix (Vertex p) (Ver
 def blowupAdj [Zero R] (p : ι → ℕ) (N : Matrix ι ι R) (source target : Vertex p) : Prop :=
   source ≠ target ∧ blowupNonedge p N target source = 0
 
-theorem blowupAdj_of_same_class [Zero R] (p : ι → ℕ) (N : Matrix ι ι R)
-    (hdiag : ∀ i, N i i = 0) {source target : Vertex p}
-    (hne : source ≠ target) (hclass : source.1 = target.1) :
-    blowupAdj p N source target := by
-  refine ⟨hne, ?_⟩
-  change N target.1 source.1 = 0
-  rw [hclass, hdiag]
-
 /-- A missing arc between two distinct classes survives any positive choice of class sizes. -/
 theorem exists_missing_arc [Zero R] (p : ι → ℕ) (N : Matrix ι ι R)
     (hp : ∀ i, 0 < p i) {target source : ι} (hne : source ≠ target)
