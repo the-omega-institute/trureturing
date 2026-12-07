@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace D5.S3.ConceptDynamics.PatternAvoidance.RotationSumPowerPatternAvoidance
 
-private abbrev Position (d : List Nat) :=
+abbrev Position (d : List Nat) :=
   Sigma fun i : Fin d.length => Fin (d.get i)
 
 private def rotVal (m r x : Nat) : Nat :=
@@ -281,10 +281,10 @@ private lemma rotationSumPerm_pow_apply_flatten (d : List Nat) (r : Nat) (p : Po
             rotationSumPower d (1 + r) p := (rotationSumPower_add d 1 r p).symm
         _ = rotationSumPower d r.succ p := by rw [Nat.one_add]
 
-private def blockOffset (d : List Nat) (k : Nat) : Nat :=
+def blockOffset (d : List Nat) (k : Nat) : Nat :=
   ∑ x ∈ Finset.range k, d.getD x 0
 
-private lemma finSigmaFinEquiv_val (d : List Nat) (p : Position d) :
+lemma finSigmaFinEquiv_val (d : List Nat) (p : Position d) :
     ((@finSigmaFinEquiv d.length (fun i => d.get i)) p : Nat) =
       blockOffset d p.1.val + p.2.val := by
   rw [finSigmaFinEquiv_apply]
@@ -297,11 +297,11 @@ private lemma finSigmaFinEquiv_val (d : List Nat) (p : Position d) :
   simp only [Option.getD_some, List.get_eq_getElem]
   rfl
 
-private lemma blockOffset_succ (d : List Nat) (k : Nat) :
+lemma blockOffset_succ (d : List Nat) (k : Nat) :
     blockOffset d (k + 1) = blockOffset d k + d.getD k 0 := by
   simp [blockOffset, Finset.sum_range_succ]
 
-private lemma blockOffset_add_block_le {d : List Nat} {i j : Fin d.length}
+lemma blockOffset_add_block_le {d : List Nat} {i j : Fin d.length}
     (hij : i.val < j.val) :
     blockOffset d i.val + d.get i ≤ blockOffset d j.val := by
   have hi : d.getD i.val 0 = d.get i := by

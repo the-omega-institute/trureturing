@@ -20,7 +20,7 @@ An automorphism of the direct sum of countably many copies of a field has a colu
 
 ## Gap
 
-Theorem A treats fields of cardinality at least four. The two smaller fields require different parameters. The four-periodic question over those fields remains open here.
+Theorem A treats fields of cardinality at least four. The two smaller fields require different parameters. The frozen theorem uses period six and the subsequent optimal-period proof obtains period four.
 
 ## Route
 
@@ -41,7 +41,7 @@ The Lean conclusion asserts the two cases on finitely supported coordinate seque
 ### What the settlement shows
 
 - **Proved.** The two small-field existence cases admit period six. The full-group obstruction uses the quartic commutation relation together with the odd determinant exponent of multiplication by t. See `D5/S3/ArithUnits/SmallFieldTriangularReversibility.result`.
-- **Open.** The two four-periodic cases and optimal period remain open in this dossier.
+- **Proved in the subsequent written argument.** Both small fields admit period four, and every reversible pair of common period one, two or three over any field admits a two-involution factorization. The optimal common period is four. [Proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1189)
 
 ## ASSUMED-UNVERIFIED
 

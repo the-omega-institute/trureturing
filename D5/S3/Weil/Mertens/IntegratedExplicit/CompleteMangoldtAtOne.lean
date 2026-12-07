@@ -86,7 +86,7 @@ private theorem completed_analytic_unique :
 /-- Normalizing the signed complex derivatives removes the principal pole phase.
 The same boundary constant supplies a geometric rate, the limit, and a
 uniform eventual lower bound. -/
-private lemma normalize_coefficients (q c : ℂ) (a : ℕ → ℂ) {r B : ℝ}
+lemma normalize_coefficients (q c : ℂ) (a : ℕ → ℂ) {r B : ℝ}
     (hq : q ≠ 0) (hc : c ≠ 0) (hr : 0 < r)
     (h : ∀ n : ℕ, ‖a n - c * ((-1 : ℂ)^n * n.factorial * q^(-1-(n : ℤ)))‖ ≤
       (n.factorial : ℝ) * B / r^n) :

@@ -7,6 +7,7 @@ import io
 import json
 import zipfile
 import os
+import subprocess
 from pathlib import Path
 import tarfile
 import tempfile
@@ -67,8 +68,36 @@ class DeploymentTests(unittest.TestCase):
     def reconcile(self):
         return observer.reconcile(self.run, self.attempt)
 
+    def test_gateway_failure_recovers_only_jobs_from_the_requested_attempt(self):
+        self.row.update(status="completed", conclusion="success")
+        job = dict(self.jobs[0], status="completed", conclusion="success", runner_id=91)
+        pages = [{"jobs": [dict(job, run_attempt=2), dict(job, run_id=124)]}, {"jobs": []}]
+
+        def gateway(path, **options):
+            if path == "actions/runs/123/attempts/1/jobs?per_page=100":
+                raise subprocess.CalledProcessError(1, ["gh", "api"], stderr="gh: Server Error (HTTP 502)")
+            if path == "actions/runs/123/jobs?filter=all&per_page=20":
+                self.assertEqual(options, {"pages": True})
+                return pages
+            return self.api(path, **options)
+
+        with patch.object(observer, "api", side_effect=gateway):
+            self.assertIsNone(self.reconcile())
+            self.assertEqual(self.deployments, [])
+            pages[1]["jobs"].append(job)
+            self.assertEqual(self.reconcile(), 1)
+            self.assertEqual(self.states[1][0]["state"], "success")
+
+    def test_forbidden_job_read_is_propagated(self):
+        denied = subprocess.CalledProcessError(1, ["gh", "api"], stderr="gh: Forbidden (HTTP 403)")
+        with patch.object(observer, "api", side_effect=denied) as request:
+            with self.assertRaises(subprocess.CalledProcessError):
+                observer.activation(self.run, self.attempt, self.row)
+            request.assert_called_once_with("actions/runs/123/attempts/1/jobs?per_page=100", pages=True)
+
     def test_pin_queued_is_visible_and_callbacks_never_duplicate_or_regress(self):
         self.assertEqual(self.reconcile(), 1)
+        self.jobs[0]["name"] = "writer / backlog / pin"
         self.reconcile()
         self.row.update(status="completed", conclusion="success")
         self.jobs = []
@@ -124,7 +153,7 @@ class DeploymentTests(unittest.TestCase):
         refs = [dict(ref="refs/tags/" + tag + suffix, object=dict(type="commit", sha=sha))
                 for suffix, sha in [("", source), ("-part-2", source), ("-part-3", "b"*40)]]
         beyond = [dict(row, name="a"), dict(row, name="b"), dict(row, name="unknown"), dict(row, name="c", state="starter")]
-        self.jobs[0]["name"] = "backlog / progress (17)"
+        self.jobs[0]["name"] = "writer / backlog / progress (17)"
         def get(path, **kwargs):
             if path.endswith("/jobs?per_page=100"):
                 return [dict(jobs=self.jobs)]
@@ -173,6 +202,63 @@ class DeploymentTests(unittest.TestCase):
                 self.assertTrue(observer.count_members(source, mathlib, dict(keys, **{name: "3"*64}), seen, [row]))
                 self.assertEqual(seen, set())
 
+    def test_observer_reads_latest_bound_unit_counts_from_one_artifact_listing(self):
+        source = "c" * 40
+        def artifact(batch, source=source, attempt=2):
+            return dict(name=f"report-work-current-{attempt}-{batch}-source-{source}"
+                        f"-ready-10-cached-{batch}-modules-{batch * 2}-shards-5",
+                        created_at=f"time-{batch}", workflow_run=dict(id=123), expired=False)
+        with patch.object(observer, "api", return_value={"artifacts": [
+                artifact(3), artifact(1), artifact(8, attempt=1), artifact(9, "b" * 40)]}) as api:
+            self.assertEqual(observer.observed_units(123, 2, "current", source), ((10, 3, 6, 5), "time-3"))
+        api.assert_called_once_with("actions/runs/123/artifacts?per_page=100")
+
+    def test_summary_renders_assignment_time_and_legacy_module_observations(self):
+        source = self.row["head_sha"]
+        tag = "lean-modules-" + source + "-report"
+        stamp = "2026-12-02T09:36:39Z"
+        pin = io.BytesIO()
+        with zipfile.ZipFile(pin, "w") as archive:
+            archive.writestr("selection.json", json.dumps({"source": source}))
+        owners = dict(layout_kind="compiler-owners", groups={"D5": {"members": {"D5.A": "key"}}},
+                      mathlib="b"*40, mathlib_version="v4")
+        pin_name = f"report-pin-current-{self.run}"
+        job = dict(self.jobs[0], status="in_progress")
+        def get(path, **kwargs):
+            if path.endswith("/jobs?per_page=100"):
+                return [dict(jobs=self.jobs)]
+            if f"artifacts?name={pin_name}" in path:
+                return dict(artifacts=[dict(id=2, name=pin_name, workflow_run=dict(id=self.run), expired=False)])
+            if path == "git/matching-refs/tags/" + tag:
+                return [dict(ref="refs/tags/" + tag, object=dict(type="commit", sha=source))]
+            self.fail(path)
+        self.enterContext(patch.object(observer, "api", side_effect=get))
+        self.enterContext(patch.object(observer, "download", return_value=pin.getvalue()))
+        self.enterContext(patch.object(observer, "release_assets", return_value=[]))
+        self.enterContext(patch.object(observer, "read_layout", side_effect=lambda _, name, __:
+                                     owners if name == "report-compiler-owners-v1.json" else None))
+        with tempfile.TemporaryDirectory() as directory:
+            summary = Path(directory) / "summary"
+            self.enterContext(patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(summary), GITHUB_RUN_ID="321"))
+            for stages, stage, snapshot, module, expected in [
+                    (["backfill-final-units / backfill"], "backfill-final-units",
+                     ((29, 0, 0, 149), stamp), None, "已核验 149 分片"),
+                    (["cache-published-reports / backfill"], "cache-published-reports",
+                     None, [stamp, "D5.A"], "最近观察到的模块缓存：`D5.A`"),
+                    (["cache-published-reports / backfill", "coordinate"], "coordinate", None, None, "CI 缓存已见 0/1")]:
+                self.jobs = [dict(job, name="writer / current / " + name) for name in stages]
+                with self.subTest(stages=stages, snapshot=snapshot, module=module), \
+                        patch.object(observer, "observed_units", return_value=snapshot), \
+                        patch.object(observer, "observed_module_cache", return_value=(int(bool(module)), module)) as legacy:
+                    summary.write_text("")
+                    text, link = observer.progress_snapshot(self.run, self.attempt)
+                    self.assertTrue(text.startswith(f"current/{stage} "))
+                    self.assertIn(text, summary.read_text())
+                    self.assertIn(expected, summary.read_text())
+                    self.assertEqual(stamp[11:19] in text, bool(snapshot or module))
+                    self.assertTrue(link.endswith("/321#summary"))
+                    self.assertEqual(legacy.call_count, int(snapshot is None))
+
     def test_cache_sample_deduplicates_current_inputs_and_resumes_older_pages(self):
         keys = {"D5.A": "1"*64, "D5.B": "2"*64}
         def entry(key, time):
@@ -210,6 +296,47 @@ class DeploymentTests(unittest.TestCase):
         with patch.object(observer, "progress_snapshot", side_effect=finish):
             observer.reconcile(self.run, self.attempt, sample=True)
         self.assertEqual([s["state"] for s in self.states[1]], ["success", "in_progress"])
+
+    def test_long_progress_description_fits_the_deployment_status_and_deduplicates(self):
+        detail = "模块进度 " * 35
+        summary_url = "https://github.com/example/actions/runs/321#summary"
+        with patch.object(observer, "progress_snapshot", return_value=(detail, summary_url)):
+            for _ in range(2):
+                observer.reconcile(self.run, self.attempt, sample=True)
+        status, = self.states[1]
+        self.assertEqual(status["description"], detail[:139] + "…")
+        self.assertEqual(status["environment_url"], summary_url)
+
+    def test_limited_status_write_resamples_the_publisher_after_reset(self):
+        attempted = []
+        def limited(path, **options):
+            if path.endswith("/statuses"):
+                attempted.append(options["body"]["state"])
+                if len(attempted) == 1:
+                    raise subprocess.CalledProcessError(1, ["gh", "api"], stderr=
+                        "gh: API rate limit exceeded for installation. (HTTP 403)")
+            return self.api(path, **options)
+        with patch.object(observer, "api", side_effect=limited), \
+                patch("report_coordinator.subprocess.check_output", return_value=b'{"remaining":0,"reset":150}'), \
+                patch("report_coordinator.time.time", return_value=100), \
+                patch("report_coordinator.time.sleep", side_effect=lambda _: self.row.update(
+                    status="completed", conclusion="success")) as sleep:
+            self.reconcile()
+        sleep.assert_called_once_with(51)
+        self.assertEqual(attempted, ["in_progress", "success"])
+        self.assertEqual([s["state"] for s in self.states[1]], ["success"])
+
+    def test_other_write_failures_propagate_without_replaying(self):
+        for message in ("gh: Resource not accessible by integration (HTTP 403)",
+                        "gh: upstream API rate limit exceeded (HTTP 502)"):
+            with self.subTest(message=message), patch("report_coordinator.time.sleep") as sleep:
+                def reject(path, **options):
+                    if path.endswith("/statuses"):
+                        raise subprocess.CalledProcessError(1, ["gh", "api"], stderr=message)
+                    return self.api(path, **options)
+                with patch.object(observer, "api", side_effect=reject), self.assertRaises(subprocess.CalledProcessError):
+                    self.reconcile()
+                sleep.assert_not_called()
 
     def test_authorized_manual_and_schedule_track_the_publisher_attempt_sha(self):
         self.row.update(event="workflow_dispatch", actor={"login": "loning"}, triggering_actor={"login": "loning"})

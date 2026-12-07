@@ -7,6 +7,7 @@
    digest: Actual corners bound the distance variance and locate the lower corner of a fractional row. -/
 
 import D5.S3.Analytic.Interpolation.HermiteEnvelopeEquality
+import D5.S3.Analytic.Interpolation.HermiteUpperEnvelope
 import D5.S3.Analytic.Knapsack.FractionalKnapsackDual
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Analysis.Convex.Deriv
@@ -192,7 +193,7 @@ private theorem grid_dual_eq_fractional_sup (c d : Fin 2 → ℝ) (M : ℝ)
     (fun i => d i - c i) (fun i => logValue (d i) - logValue (c i))
     (M - ∑ i, c i) hw hv hb]
 
-open private hermite_strict_majorant quadratic_derivatives
+open private hermite_strict_majorant
   from D5.S3.Analytic.Interpolation.HermiteEnvelopeEquality
 
 theorem pair_value_spread {m r R : ℝ} (hr : 0 ≤ r) (hrR : r ≤ R) (hRm : R < m) :
@@ -256,7 +257,8 @@ theorem inner_secant_bound {m v s : ℝ} (hv : 0 < v) (hs : |s| < v)
     dsimp [P, C]
     rw [div_mul_cancel₀ _ (pow_ne_zero 2 (sub_ne_zero.mpr hLH.ne'))]
     ring
-  have hder := quadratic_derivatives (logValue L) (deriv logValue L) C L
+  have hder :=
+    HermiteUpperEnvelope.quadratic_derivatives (logValue L) (deriv logValue L) C L
   have hP : ContDiff ℝ 3 P := by dsimp [P]; fun_prop
   have hlog := LogOneSubExpDerivatives.log_one_sub_exp_derivatives
   have hmajor (x : ℝ) (hx : 0 < x) (hxH : x ≤ H) : logValue x ≤ P x := by

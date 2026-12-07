@@ -9,6 +9,30 @@ internal sealed class MaLocalPowersDocument : IScribeDocumentDefinition
         H("Power separation within generator classes of size two, three or four"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("ma-localpowers-coprime-of-bound"),
+                DeclarationHandle.Create("D5/S3/FiniteGroups/SubsetProducts/MaDistinctPowersFour/LocalPowers.coprime_of_bound"),
+                H("coprime_of_bound"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every positive exponent through n + 1 is coprime to the element order under the corresponding order exclusion."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("ma-localpowers-order-gt-one-of-distinct-generators"),
+                DeclarationHandle.Create("D5/S3/FiniteGroups/SubsetProducts/MaDistinctPowersFour/LocalPowers.order_gt_one_of_distinct_generators"),
+                H("order_gt_one_of_distinct_generators"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Two distinct generators of the same cyclic subgroup force that subgroup to have order greater than one."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("ma-localpowers-cyclic-coordinates"),
+                DeclarationHandle.Create("D5/S3/FiniteGroups/SubsetProducts/MaDistinctPowersFour/LocalPowers.cyclic_coordinates"),
+                H("cyclic_coordinates"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Distinct generators have distinct unit coordinates modulo the full common order. Equality between their powers is equivalent to equality of the corresponding scaled coordinates."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("ma-localpowers-zpowers-pow-of-bound"),
                 DeclarationHandle.Create("D5/S3/FiniteGroups/SubsetProducts/MaDistinctPowersFour/LocalPowers.zpowers_pow_of_bound"),
                 H("zpowers_pow_of_bound"),

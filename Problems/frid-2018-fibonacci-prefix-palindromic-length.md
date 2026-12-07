@@ -39,7 +39,7 @@ A value of `k ≥ 1` for which the prefix `goldenFactor (N(k)) 0` has a factoris
 - Lean module: `D5/S1/Words/Palindromes/FridPrefix/FridPrefixPalindromicLength.lean`.
 - Settling declaration: `D5.S1.Words.FridPrefix.result`.
 - The result compiles with the standard three axioms and the supporting endpoint, numeral, automaton, potential, and rank-cycle modules are frozen before this declaration.
-- The source notes are `Library/Words/frid2018numerationpalindromes.md`, `Library/Words/frid2018sturmiannumeration.md`, and `Library/Words/ambrozetal2019palindromiclength.md`.
+- The source notes are `Library/Words/frid2018numerationpalindromes.md`, `Library/WordFactorizations/frid2018sturmiannumeration.md`, and `Library/Words/ambrozetal2019palindromiclength.md`.
 
 ## Triage
 

@@ -40,7 +40,7 @@ private theorem power_lower {a : ℝ} {H : ℕ → ℝ} (ha : 0 ≤ a)
       _ ≤ a * H (j + n) := mul_le_mul_of_nonneg_left ih ha
       _ ≤ H (j + (n + 1)) := by simpa [Nat.add_assoc] using hlower (j + n)
 
-private theorem tail_lower {a q tau K : ℝ} {H t : ℕ → ℝ}
+public theorem tail_lower {a q tau K : ℝ} {H t : ℕ → ℝ}
     (ha : 0 < a) (hq : 0 ≤ q) (hq1 : q < 1) (htau : tau ≤ 1) (hK : 0 ≤ K)
     (hH : ∀ n, 0 < H n) (hlower : ∀ n, a * H n ≤ H (n + 1))
     (hcontract : ∀ n, tau ≤ t n → 1 - t (n + 1) ≤ q * (1 - t n))

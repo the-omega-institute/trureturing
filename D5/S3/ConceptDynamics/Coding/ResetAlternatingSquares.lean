@@ -72,26 +72,6 @@ def targetR {q : ℕ} (hq : 0 < q) : R q → Vertex q
 
 def identityR {q : ℕ} (v : Vertex q) : R q := .d v.1 v.2
 
-private theorem matrix_coefficient (q : ℕ) (i j : Fin q) (g : Sign) :
-    ((resetMatrix q) i j).coeff g =
-      if (j.val = 0 ∧ g = ofAdd true) ∨ (j.val = i.val + 1 ∧ g = 1)
-        then 1 else 0 := by
-  have hdis : j.val = 0 → j.val ≠ i.val + 1 := by omega
-  by_cases h₀ : j.val = 0 <;> by_cases h₁ : j.val = i.val + 1 <;>
-    by_cases hg₀ : g = ofAdd true <;> by_cases hg₁ : g = 1 <;>
-    simp_all [resetMatrix, MonoidAlgebra.coeff_add, MonoidAlgebra.coeff_single,
-      Finsupp.single_apply, eq_comm]
-
-private theorem edge_support (q : ℕ) (e : Edge (resetMatrix q)) :
-    (e.target.val = 0 ∧ e.label = ofAdd true) ∨
-      (e.target.val = e.source.val + 1 ∧ e.label = 1) := by
-  have hn : 0 < ((resetMatrix q) e.source e.target).coeff e.label :=
-    lt_of_le_of_lt (Nat.zero_le e.number.val) e.number.isLt
-  rw [matrix_coefficient] at hn
-  split_ifs at hn with h
-  · exact h
-  · omega
-
 theorem numbered_ext {q : ℕ} {M : GroupMat Sign q q}
     (e f : Edge M) (hs : e.source = f.source) (ht : e.target = f.target)
     (hl : e.label = f.label) (hn : e.number.val = f.number.val) : e = f := by

@@ -278,7 +278,7 @@ lemma partition_sum {α β K : Type*} [DecidableEq α] [DecidableEq β]
   rw [Finset.sum_product]
   simp only [← Finset.mul_sum, ← Finset.sum_mul]
 
-private lemma partition_subtype {α K : Type*} [DecidableEq α] [CommSemiring K]
+lemma partition_subtype {α K : Type*} [DecidableEq α] [CommSemiring K]
     (G : SimpleGraph α) [DecidableRel G.Adj] (V : Finset α) (w : α → K) :
     partition (G.induce (V : Set α)) univ (fun x => w x.val) = partition G V w := by
   classical

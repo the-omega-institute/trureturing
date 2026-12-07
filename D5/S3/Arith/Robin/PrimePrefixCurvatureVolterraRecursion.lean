@@ -6,7 +6,7 @@
    utility: none
    digest: The literal curvature satisfies an exact positive Volterra equation and has strictly increasing recursive floors with exact iterated residuals. -/
 
-import D5.S3.Arith.Robin.PrimePrefixPhiCurvature
+import D5.S3.Arith.Robin.PrimePrefixCurvatureExponentialFloor
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
@@ -15,12 +15,10 @@ import Mathlib.Tactic
 import Mathlib.Probability.Moments.MGFAnalytic
 
 /-!
-The literal Phi and first derivative retain PrimorialGlobalLaplaceEnvelope
-provenance. The complete all-real rate derivative, curvature binding and
-positive-axis closed curvature chain below are consumed copies from
-PrimePrefixCurvatureExponentialFloor, originally PrimePrefixPhiCurvature
-and PrimorialFirstOrderConcentrationCounterexample. Private helpers are
-copied because the public results do not expose their needed exact bodies.
+PrimorialGlobalLaplaceEnvelope supplies Phi and its first derivative.
+PrimePrefixPhiCurvature identifies the second derivative on all real
+inputs. PrimePrefixCurvatureExponentialFloor supplies the derivative of
+the exponentially weighted curvature on the positive axis.
 
 The new continuous coefficient is defined by its actual finite integral.
 A weighted-exponential primitive proves its positive-axis closed formula,
@@ -39,146 +37,10 @@ open D5.S3.Arith.Robin.PrimorialGlobalLaplaceEnvelope
 
 namespace D5.S3.Arith.Robin.PrimePrefixCurvatureVolterraRecursion
 
-private def rateMoment (v : ℝ) : ℝ :=
-  ∫ b in (0 : ℝ)..1, b * Real.exp (-v * b)
-
-private def B (v : ℝ) : ℝ :=
-  actualPhi v * (rate v ^ 2 - rateMoment v)
-
-private theorem continuous_rate : Continuous rate := by
-  unfold rate
-  exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-    (by fun_prop) 0 1
-
-private theorem continuous_rateMoment : Continuous rateMoment := by
-  unfold rateMoment
-  exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-    (by fun_prop) 0 1
-
-private theorem continuous_actualPhi : Continuous actualPhi :=
-  continuous_iff_continuousAt.mpr
-    (fun v => (hasDerivAt_actualPhi v).continuousAt)
-
-private theorem continuous_B : Continuous B := by
-  unfold B
-  exact continuous_actualPhi.mul
-    ((continuous_rate.pow 2).sub continuous_rateMoment)
-
-private theorem rate_zero : rate 0 = 1 := by
-  simp [rate]
-
-private theorem rateMoment_zero : rateMoment 0 = 1 / 2 := by
-  norm_num [rateMoment, integral_id]
-
-private theorem B_zero : B 0 = 1 / 2 := by
-  rw [B, actualPhi_zero, rate_zero, rateMoment_zero]
-  norm_num
-
-/-- Original all-real rate differentiation, including its zero endpoint. -/
-private theorem hasDerivAt_rate (v : ℝ) :
-    HasDerivAt rate (-rateMoment v) v := by
-  let μ := volume.restrict (Ioc (0 : ℝ) 1)
-  have hdomain : ProbabilityTheory.integrableExpSet (id : ℝ → ℝ) μ = univ := by
-    ext t
-    simp only [ProbabilityTheory.integrableExpSet, Set.mem_ofPred_eq, mem_univ, iff_true, id_eq]
-    exact ((by fun_prop : Continuous fun b : ℝ => Real.exp (t * b)).intervalIntegrable 0 1).1
-  have hmem : -v ∈ interior (ProbabilityTheory.integrableExpSet (id : ℝ → ℝ) μ) := by
-    simp [hdomain]
-  have h := (ProbabilityTheory.hasDerivAt_mgf hmem).comp v (hasDerivAt_id v).neg
-  change HasDerivAt (fun w : ℝ => ∫ b in (0 : ℝ)..1, Real.exp (-w * b))
-    (-∫ b in (0 : ℝ)..1, b * Real.exp (-v * b)) v
-  simpa only [ProbabilityTheory.mgf,
-    intervalIntegral.integral_of_le (zero_le_one : (0 : ℝ) ≤ 1), μ, Function.comp_def,
-    id_eq, mul_neg, mul_one] using h
-
-
-private theorem hasDerivAt_phi_slope (v : ℝ) :
-    HasDerivAt (fun w : ℝ => actualPhi w * rate w) (B v) v := by
-  have h := (hasDerivAt_actualPhi v).mul (hasDerivAt_rate v)
-  apply h.congr_deriv
-  unfold B
-  ring
-
-private theorem actualPhi_second_derivative (v : ℝ) :
-    deriv (deriv actualPhi) v = B v := by
-  have hfun : deriv actualPhi = fun w : ℝ => actualPhi w * rate w := by
-    funext w
-    exact (hasDerivAt_actualPhi w).deriv
-  rw [hfun]
-  exact (hasDerivAt_phi_slope v).deriv
-
-/-- Reuse of the original envelope's finite-integral rate computation. -/
-private theorem rate_eq {v : ℝ} (hv : v ≠ 0) :
-    rate v = (1 - Real.exp (-v)) / v := by
-  unfold rate
-  rw [intervalIntegral.integral_comp_mul_left Real.exp (neg_ne_zero.mpr hv)]
-  simp only [mul_zero, mul_one, integral_exp, Real.exp_zero, smul_eq_mul]
-  field_simp
-  ring
-
-private theorem hasDerivAt_rate_closed {v : ℝ} (hv : 0 < v) :
-    HasDerivAt rate (((v + 1) * Real.exp (-v) - 1) / v ^ 2) v := by
-  have hclosed : HasDerivAt
-      (fun w : ℝ => (1 - Real.exp (-w)) / w)
-      (((v + 1) * Real.exp (-v) - 1) / v ^ 2) v := by
-    have h := ((hasDerivAt_const v (1 : ℝ)).sub
-      ((hasDerivAt_id v).neg.exp)).div (hasDerivAt_id v) hv.ne'
-    apply h.congr_deriv
-    dsimp
-    ring
-  apply hclosed.congr_of_eventuallyEq
-  filter_upwards [isOpen_Ioi.mem_nhds hv] with w hw
-  exact rate_eq (show w ≠ 0 from (show 0 < w from hw).ne')
-
-private theorem rateMoment_eq {v : ℝ} (hv : 0 < v) :
-    rateMoment v = (1 - (1 + v) * Real.exp (-v)) / v ^ 2 := by
-  have h := (hasDerivAt_rate v).unique (hasDerivAt_rate_closed hv)
-  calc
-    rateMoment v = -(((v + 1) * Real.exp (-v) - 1) / v ^ 2) := by
-      linarith
-    _ = (1 - (1 + v) * Real.exp (-v)) / v ^ 2 := by ring
-
-private theorem B_closed {v : ℝ} (hv : 0 < v) :
-    B v = actualPhi v * Real.exp (-v) *
-      (v - 1 + Real.exp (-v)) / v ^ 2 := by
-  unfold B
-  rw [rate_eq hv.ne', rateMoment_eq hv]
-  field_simp [hv.ne']
-  <;> ring
-
-
-private def tiltedB (v : ℝ) : ℝ := Real.exp v * B v
-
-private theorem tiltedB_closed {v : ℝ} (hv : 0 < v) :
-    tiltedB v = actualPhi v*(v-1+Real.exp (-v))/v^2 := by
-  unfold tiltedB
-  rw [B_closed hv]
-  have he : Real.exp v*Real.exp (-v) = 1 := by
-    rw [← Real.exp_add]
-    simp
-  calc
-    Real.exp v*(actualPhi v*Real.exp (-v)*(v-1+Real.exp (-v))/v^2)
-        = (Real.exp v*Real.exp (-v))*
-          (actualPhi v*(v-1+Real.exp (-v)))/v^2 := by ring
-    _ = actualPhi v*(v-1+Real.exp (-v))/v^2 := by rw [he]; ring
-
-private theorem hasDerivAt_tiltedB {v : ℝ} (hv : 0 < v) :
-    HasDerivAt tiltedB
-      (actualPhi v*(1-2*v*Real.exp (-v)-Real.exp (-v)^2)/v^3) v := by
-  have hclosed : HasDerivAt
-      (fun w : ℝ => actualPhi w*(w-1+Real.exp (-w))/w^2)
-      (actualPhi v*(1-2*v*Real.exp (-v)-Real.exp (-v)^2)/v^3) v := by
-    have hnum := (hasDerivAt_actualPhi v).mul
-      (((hasDerivAt_id v).sub_const 1).add ((hasDerivAt_id v).neg.exp))
-    have h := hnum.div ((hasDerivAt_id v).pow 2) (pow_ne_zero 2 hv.ne')
-    apply h.congr_deriv
-    dsimp
-    rw [rate_eq hv.ne']
-    field_simp [hv.ne']
-    <;> ring
-  apply hclosed.congr_of_eventuallyEq
-  filter_upwards [isOpen_Ioi.mem_nhds hv] with w hw
-  exact tiltedB_closed (show 0 < w from hw)
+open D5.S3.Arith.Robin.PrimePrefixPhiCurvature
+  (B continuous_actualPhi continuous_B rate_zero B_zero hasDerivAt_phi_slope
+    actualPhi_second_derivative)
+open D5.S3.Arith.Robin.PrimePrefixCurvatureExponentialFloor (tiltedB hasDerivAt_tiltedB)
 
 /-- The actual continuous coefficient of the literal curvature recursion. -/
 def coefficient (v : ℝ) : ℝ :=

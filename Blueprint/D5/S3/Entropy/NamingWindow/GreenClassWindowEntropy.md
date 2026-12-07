@@ -105,3 +105,4 @@ This theorem proves attainment only. The converse statement that equality forces
 - Truth anchor: `D5/S3/Entropy/NamingWindow/GreenClassWindowEntropy.windowLaw_sum_eq_one`
 - Dependency: [D5/S0/Asymptotics/MetricGeometry/VaryingMarginalGreenClassMeasure](../../../S0/Asymptotics/MetricGeometry/VaryingMarginalGreenClassMeasure.md)
 - Dependency: [D5/S3/Entropy/MaxEntropy](../MaxEntropy.md)
+- Dependency: [D5/S3/Entropy/NamingWindow/SumProductUpdate](SumProductUpdate.md)

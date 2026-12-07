@@ -1,0 +1,28 @@
+# Sharp tolerance for the first-activation midpoint
+
+## Abstract
+
+Two signed certificates exclude the first-activation midpoint below its least fitting tolerance.
+
+**Theorem 1.1 (The least coordinate tolerance and its attaining table).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/ClockMidpointTolerance.endpoint_midpoint_sharp_tolerance`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/ClockMidpointTolerance.endpoint_midpoint_sharp_tolerance` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Use the same first pair of commands and endpoint midpoint, with positive first rate, positive radius, and an activation gap of at least four radii to each other cell. There is exactly one allowed offset at which the sum of the first-cell coordinates equals the sum of the midpoint coordinates. This offset lies strictly between zero and the positive endpoint. The least closed coordinate tolerance is the midpoint's second coordinate minus the first-cell second coordinate there. It is positive. Attainment forces the matching offset and all mass on the first cell.
+
+Write the two first-cell coordinates as x and y, given by a common positive gain times the hyperbolic sine at arguments t and t plus d. Here d is the first rate times the offset radius. For the sum-matching vector with coordinates x-star and y-star, equality of sums makes the two errors equal in magnitude and opposite in sign. To the left, monotonicity of the second coordinate forces at least this much error, even at full mass. To the right, the determinant with the matching vector has strictly negative sign. Nonnegative scaling cannot satisfy the two necessary coordinate inequalities at the threshold, and zero mass also fails them.
+
+Below the threshold, the left interval admits the fixed weights minus cosh(d) and one. This score is positive and increasing on the active response. The right interval admits the fixed weights minus y-star and x-star. Its score is nonpositive on every candidate column. Both observation gaps equal the least tolerance times the sum of the absolute weights, and both closed intervals include the matching offset.
+
+The 64 original first-prime rates satisfy the stated activation gap at radius ten to the power minus ten, with effective times strictly between log two and log three on this pair. Their application concerns exact background-subtracted population means on a fixed pair. The spectral reduction uses the critical-line location supplied by D5.S3.Zeros.GRH.riemannHypothesis and a common zero ordinate independent of the prepared rate triple.
+
+## References
+
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/ClockMidpointTolerance.endpoint_midpoint_sharp_tolerance`
+- Dependency: [D5/S3/Geometry/ProbabilityTransport/ClockOffsetMidpoint](ClockOffsetMidpoint.md)

@@ -151,7 +151,7 @@ private theorem continuation_three (d : Bool) (n : ℕ) (p : Row 2) (hp : proper
           simp [hq, h, and_assoc]
       _ = _ := by rw [transition_counts.2 d p hp true, transition_counts.2 d p hp false]
 
-private def forward (d : Bool) (n k : ℕ)
+def forward (d : Bool) (n k : ℕ)
     (a b : Fin (n + 1) × Fin (k + 1)) : Prop :=
   (∃ i : Fin (n + 1), ∃ j : Fin k,
     a = (i, j.castSucc) ∧ b = (i, j.succ)) ∨
