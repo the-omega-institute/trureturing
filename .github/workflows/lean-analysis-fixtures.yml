@@ -42,23 +42,30 @@ jobs:
       - uses: actions/checkout@v5
         with:
           sparse-checkout-cone-mode: false
-          sparse-checkout: .github/scripts/report-resource-service.py
+          sparse-checkout: /Meta/benchmark-resource-service/mise.toml
           persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/benchmark-resource-service
+          install_args: http:trureturing-benchmark-round
+          cache: false
+          env: false
       - name: Check cgroup delegation and swap accounting
         env:
-          PROBE_SUITE: ${{ inputs.suite }}
-        run: /usr/bin/python3 -I -B .github/scripts/report-resource-service.py
+          PROBE_MODE: ${{ inputs.suite == 'delegated-resource-probe' && 'qualify' || 'probe' }}
+        run: mise -C Meta/benchmark-resource-service exec http:trureturing-benchmark-round -- trureturing-benchmark-round service "$PROBE_MODE"
       - name: Verify attaching separate ordinary runner processes to one service
         if: inputs.suite == 'delegated-resource-probe'
         env:
           SCOPE: '218'
           REPEAT: '0'
         run: |
-          helper=.github/scripts/report-resource-service.py
-          trap '/usr/bin/python3 -I -B "$helper" stop' EXIT
-          /usr/bin/python3 -I -B "$helper" start
-          /usr/bin/python3 -I -B "$helper" test-attachment
-          /usr/bin/python3 -I -B "$helper" test-attachment
+          helper=$(mise -C Meta/benchmark-resource-service which trureturing-benchmark-round --tool http:trureturing-benchmark-round)
+          trap '"$helper" service stop' EXIT
+          "$helper" service start
+          "$helper" service test-attachment
+          "$helper" service test-attachment
 
   scoped-report-benchmark:
     if: >-
@@ -138,8 +145,24 @@ jobs:
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
 
-      - name: Build the candidate cache owner with locked dependencies
-        run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+      - name: Select the published StrataLint.Lean assembly
+        shell: bash
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/analysis-managed-lean:${{ github.workspace }}/Meta/analysis-managed-lean-selector
+        run: |
+          profile="$GITHUB_WORKSPACE/Meta/analysis-managed-lean"
+          selector_profile="$GITHUB_WORKSPACE/Meta/analysis-managed-lean-selector"
+          tool=http:trureturing-compiled-judge-runtime
+          mise -C "$profile" install "$tool"
+          mise -C "$selector_profile" install "$tool"
+          runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
+          selector="$(mise -C "$selector_profile" which trureturing-compiled-judge-runtime --tool "$tool")"
+          managed="$("$selector" managed-lean-path --runtime "$runtime")"
+          echo "Using published StrataLint.Lean from $(mise -C "$profile" current "$tool")"
+          printf 'STRATALINT_LEAN_PRODUCER_DLL=%s\n' "$managed" >> "$GITHUB_ENV"
 
       - name: Resolve optional cache partitions
         id: keys

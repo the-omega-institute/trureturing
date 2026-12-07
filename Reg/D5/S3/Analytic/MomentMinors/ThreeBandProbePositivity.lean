@@ -23,15 +23,15 @@ private def actual : Realization signature :=
 private def rejected : Realization signature :=
   realize signature (fun _ _ _ _ _ _ _ => 0) (fun e => nomatch e)
 
-private def box : ℝ → ℂ := (Set.Icc 0 1).indicator (fun _ => 1)
+def box : ℝ → ℂ := (Set.Icc 0 1).indicator (fun _ => 1)
 
-private theorem box_memLp : MemLp box 2 volume := by
+theorem box_memLp : MemLp box 2 volume := by
   apply (memLp_indicator_iff_restrict measurableSet_Icc.nullMeasurableSet).mpr
   letI : IsFiniteMeasure (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
     ⟨by simp [Real.volume_Icc]⟩
   exact memLp_const 1
 
-private theorem box_normalization : normalization box = 1 := by
+theorem box_normalization : normalization box = 1 := by
   unfold normalization
   have h (x : ℝ) : ‖box x‖ ^ 2 = (Set.Icc 0 1).indicator (fun _ : ℝ => (1 : ℝ)) x := by
     by_cases hx : x ∈ Set.Icc (0 : ℝ) 1 <;> simp [box, hx]
@@ -39,7 +39,7 @@ private theorem box_normalization : normalization box = 1 := by
   rw [integral_indicator_const 1 measurableSet_Icc]
   norm_num [Real.volume_Icc]
 
-private theorem box_support : ∀ᵐ x : ℝ, x ∉ Set.Icc 0 (0 + 1) → box x = 0 := by
+theorem box_support : ∀ᵐ x : ℝ, x ∉ Set.Icc 0 (0 + 1) → box x = 0 := by
   filter_upwards with x hx
   simpa [box] using Set.indicator_of_notMem hx (fun _ : ℝ => (1 : ℂ))
 

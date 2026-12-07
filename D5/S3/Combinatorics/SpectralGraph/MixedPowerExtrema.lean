@@ -418,7 +418,7 @@ end PendantArm
 open scoped Classical in
 /-- One source M1 on a nonpath tree, using arms directed away from the fixed
 vertex `r`. Both the source and target graphs have the original carrier. -/
-private noncomputable def RootedM1 [Fintype V] (r : V) (T U : SimpleGraph V) : Prop :=
+noncomputable def RootedM1 [Fintype V] (r : V) (T U : SimpleGraph V) : Prop :=
   T.IsTree ∧ ¬ Nonempty (T ≃g pathGraph (Fintype.card V)) ∧
   ∃ (v : V) (a b : ℕ) (X : PendantArm T v a) (Y : PendantArm T v b)
     (hb : 1 ≤ b) (hab : b ≤ a),
@@ -449,7 +449,7 @@ private theorem decreases (h : RootedM1 r T U) : depthDeficit r U < depthDeficit
   exact PendantArm.depthDeficit_move_lt X Y hT hb hab hfirst r hX hY
 
 /-- Every finite tree reaches a path by a finite sequence of rooted M1 moves. -/
-private theorem reaches_path (r : V) (hT : T.IsTree) :
+theorem reaches_path (r : V) (hT : T.IsTree) :
     ∃ P, Relation.ReflTransGen (RootedM1 r) T P ∧ P.IsTree ∧
       Nonempty (P ≃g pathGraph (Fintype.card V)) := by
   induction T using (measure (depthDeficit r)).wf.induction with

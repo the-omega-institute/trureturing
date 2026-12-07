@@ -22,8 +22,25 @@ For a finite sample of nontrivial zeros ρ of classical zeta with nonnegative we
 
 The comparison applies to each anchored model with the same total mass and the same first two complex moments as the source. The registration reads the complex third moment. For example, the nodes 1 and (−3±4i)/5 with weights 3/8, 5/16 and 5/16 have the same first two moments as the three opposite nodes with the same weights. The projected discrepancy is 96/25. Erasing the third moment on both samples sets the measured discrepancy to zero. Subtract the anchored sample from the opposite sample and compare the resulting signed source with the zero model. Both total masses and both lower moments now match at zero, while the gap is still 96/25.
 
+**Theorem 1.2 (How errors in the first two moments affect detection).**
+
+$$transferLaw(reading)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Weil/CayleyLaguerre/CayleyThirdHarmonicSeparator.cayley_moment_error_transfer` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a finite unit-circle source and model with real weights, fix unit anchors 1,u,v. Write s=1+u+v, d=uv, E for the unnormalized source sum Σ pᵢ|V(zᵢ)|², and G for the measured third-harmonic gap. If Δmₖ is the source moment minus its model value, E−G equals CΔm₀+2 Re(AΔm₁+BΔm₂), where Δm₀ is the source mass minus the model mass and C=1+|s|²+|u+v+uv|²+|uv|². The two remaining coefficients are A=−2 conj(s)−conj(d)s² and B=2 conj(d)s. This follows from the Laurent coefficients of |V|² before canceling the two lower moments. For equal masses, |s|≤3 gives |E−G|≤30|Δm₁|+12|Δm₂|.
+
+Both uniform coefficients are sharp separately, including when all exposures of both measures are strictly positive. To force thirty, put all three model anchors at 1 and place the source at −1. Then |E−G|=60, |Δm₁|=2 and Δm₂=0. To force twelve, take 0<c<1 and the three equally weighted model nodes 1 and c±i√(1−c²). Place source mass (2+c)/3 at 1 and (1−c)/3 at −1. The first moments agree, Δm₂=4(1−c²)/3 and the ratio |E−G|/|Δm₂| is 4(1+2c), which tends to twelve. The samples establishing these uniform constants are unit-circle observations.
+
+For a finite source of nonnegative weights and a signed model of the same total mass, take three distinct nontrivial zeta zeros of positive weight. The explicit RH input, supplied by riemannHypothesis in D5.S3.Zeros.GRH, puts their Cayley phases on the unit circle. They all avoid 1 and one avoids both other anchors, so some atom contributes positive energy. Write K=30|Δm₁|+12|Δm₂|. At zero budget E=G. For positive budget the two-sided residual satisfies |E−G|<K. Since E is positive, E≥K forces G>0 even when no single atom reaches the budget. Every positive atom eᵢ satisfies eᵢ−K<G, so a positive atom with eᵢ≥K implies G>0. At K=0 the cubic cancellation supplies a second positive atom. For K>0 the coefficient bounds are strict when |s|<3. At |s|=3 both model anchors equal 1. At least one positive phase differs from both 1 and −1. The real first- and second-moment discrepancies are strictly negative. Their coefficients −30 and 12 in the energy residual then give strict cancellation in both directions.
+
 ## References
 
+- Truth anchor: `D5/S3/Weil/CayleyLaguerre/CayleyThirdHarmonicSeparator.cayley_moment_error_transfer`
 - Truth anchor: `D5/S3/Weil/CayleyLaguerre/CayleyThirdHarmonicSeparator.cayley_third_harmonic_separator`
 - Dependency: [D5/S3/Midline/Cayley/CayleyCriticalLineZetaCriterion](../../Midline/Cayley/CayleyCriticalLineZetaCriterion.md)
 - Dependency: [D5/S3/Weil/Mertens/Cryptids/VonMangoldtCount/Foundation](../Mertens/Cryptids/VonMangoldtCount/Foundation.md)

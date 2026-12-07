@@ -172,7 +172,7 @@ open scoped ComplexConjugate
 
 def angular (r : Ray) : ℂ := ⟨r.b/(2*r.a),r.c/(2*r.a)⟩
 
-private theorem angle_unit (r : Ray) (lat : r.a^2=1/5) : angular r*conj (angular r)=1 := by
+theorem angle_unit (r : Ray) (lat : r.a^2=1/5) : angular r*conj (angular r)=1 := by
   have nz : r.a≠0 := by intro z;rw [z] at lat;norm_num at lat
   apply Complex.ext
   · simp only [angular,Complex.mul_re,Complex.conj_re,Complex.conj_im,Complex.one_re]
@@ -316,7 +316,7 @@ def onCone (z : ℂ) (hz : z*conj z=1) : Ray :=
     simp only [Complex.mul_re,Complex.conj_re,Complex.conj_im,Complex.one_re] at hu
     linear_combination (1+4*z.re^2+4*z.im^2)*hs + (4/5)*hu⟩
 
-private theorem angle_onCone (z : ℂ) (hz : z*conj z=1) : angular (onCone z hz)=z := by
+theorem angle_onCone (z : ℂ) (hz : z*conj z=1) : angular (onCone z hz)=z := by
   apply Complex.ext <;> simp [angular,onCone]
 
 private theorem pentagon_attains :

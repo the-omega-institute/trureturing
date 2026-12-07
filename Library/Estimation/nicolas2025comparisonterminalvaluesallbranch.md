@@ -90,7 +90,7 @@ The ordinary source input used to supply actual attainment is
 \]
 Caveney–Nicolas–Sondow, *On SA, CA, and GA numbers*,
 [arXiv:1112.6010v2, Theorem 5(iii)](https://arxiv.org/abs/1112.6010v2),
-supplies this input under RH failure. The family used here is conditional
+supplies this input under the right-half-strip zero condition. The family used here is conditional
 on that source supply.
 
 For clarity, the reused attainment argument concerns actual $G$, rather
@@ -176,7 +176,7 @@ Strict excess uses the additional ordinary input
  \log q\ge X,\quad G(q)>e^\gamma.
 \tag{AVB09}
 \]
-It follows under RH failure from the positive oscillation on CA integers
+It follows under the right-half-strip zero condition from the positive oscillation on CA integers
 and tail-maximizer construction in CNS, pp.15–16: for every integer
 $T\ge5041$, choose $n_0\ge T$ with $G(n_0)>e^\gamma$.
 Gronwall's upper envelope makes all sufficiently late values strictly
@@ -1031,7 +1031,7 @@ class**. They are distinct from the earlier event-indexed fixed-price
 integers \(N_p=C_{b_p}\).
 
 The completed all-branch deductions supply the following intermediate
-inputs: actual attainment under RH failure; for every maximizing tie
+inputs: actual attainment under the right-half-strip zero condition; for every maximizing tie
 over multiples of \(m\ge3\), with clock \(A\),
 \[
 N=\operatorname{lcm}(m,N_A^{\rm str});
@@ -1058,7 +1058,7 @@ fixed-price result is substituted for actual-\(G\) attainment.
 
 ### Fixed ordinary suppliers and the forced window
 
-Assume RH is false. The CNS oscillation input on CA integers, with
+Assume a nontrivial zeta zero lies in the right half-strip. The CNS oscillation input on CA integers, with
 \(\Theta=\sup_{\rho\text{ a nontrivial zero of }\zeta}\Re\rho\),
 supplies **one fixed**
 \[
@@ -1670,7 +1670,7 @@ is the desired conclusion of the signed argument.
 
 ## Project application: cofinal additive edges and the exact constant core
 
-Under RH failure, the CNS positive-oscillation and Robin upper-envelope
+Under the right-half-strip zero condition, the CNS positive-oscillation and Robin upper-envelope
 suppliers, the uniform Guth--Maynard Corollary 1.3 input, and the
 [FW0--FW22/N1--N5 suppliers](../ArithSums/trureturing2026extrawindowpairing.md), this
 appendix proves cofinal additive edges, exact constant cores, and their
@@ -1737,7 +1737,7 @@ the finite inventory and endpoint conventions of [FIB §§85, 87, 98](../../docs
 excluded from \(N_t^{\rm str}\); reference atoms at their endpoint are
 kept with their weak convention.
 
-The analytic suppliers used here are the following.  Under RH failure,
+The analytic suppliers used here are the following.  Under the right-half-strip zero condition,
 put \(\Theta=\sup_{\rho\text{ a nontrivial zero of }\zeta}\Re\rho\), and
 fix one \(1-\Theta<b<1/2\) and one \(d>0\) supplied by the positive
 oscillation on CA integers of Caveney--Nicolas--Sondow. Since
@@ -2170,7 +2170,7 @@ The mathematical dependencies and remaining obligations are:
 
 | input or result | hypotheses and mathematical use |
 |---|---|
-| CNS positive oscillation and Robin envelope | RH failure supplies fixed \(1-\Theta<b<1/2\), \(d>0\), unbounded actual witnesses; the unconditional envelope gives the upper clock ceiling |
+| CNS positive oscillation and Robin envelope | a right-half-strip zero supplies fixed \(1-\Theta<b<1/2\), \(d>0\), unbounded actual witnesses; the unconditional envelope gives the upper clock ceiling |
 | Guth--Maynard Corollary 1.3 | one unknown all-real start, fixed \(\beta=7/12\), admitted lengths through \(y^{99/100}\); used for actual successor primes and the nontrivial forward integer |
 | [FW0--FW22/N1--N5](../ArithSums/trureturing2026extrawindowpairing.md) | full-domain attainment and label uniqueness for all ties, finite-window all-choice ordering, and global ordering of canonical least sources |
 | membership, cofinality, rigidity, and CW3--CW5 | proved above on that same source family; strict inventories, full \(\Lambda\), occupied loss, and actual terminal cost are retained |

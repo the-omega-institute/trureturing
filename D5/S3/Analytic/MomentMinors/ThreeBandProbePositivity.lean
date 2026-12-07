@@ -129,7 +129,7 @@ private theorem sparse_adjacent_le_sorted (s : Finset ℤ) (a : ℤ → ℝ)
     · exact mul_nonneg (ha _) (ha _)
     · exact le_rfl
 
-private theorem shift_sum_finite_fiber_support {n : ℕ} {L w b : ℝ}
+theorem shift_sum_finite_fiber_support {n : ℕ} {L w b : ℝ}
     (hL : 0 < L) (hw : w < L) (u : ℝ → ℂ)
     (hsupp : ∀ y ∉ Set.Icc b (b + w), u y = 0)
     (t : Fin n → ℝ) (c : Fin n → ℂ) (x : ℝ) :
@@ -205,7 +205,7 @@ private theorem sparse_shift_pairing {n : ℕ} (s : Finset ℤ) (hs : s.card ≤
 open MeasureTheory Set
 open scoped BigOperators
 
-private theorem integral_eq_finite_period_sum (L : ℝ) (hL : 0 < L) (s : Finset ℤ)
+theorem integral_eq_finite_period_sum (L : ℝ) (hL : 0 < L) (s : Finset ℤ)
     (g : ℝ → ℝ) (hg : Integrable g)
     (hzero : ∀ j ∉ s, ∀ x ∈ Set.Ioc 0 L, g (x + (j : ℝ) * L) = 0) :
     (∫ x, g x) = ∫ x in Set.Ioc 0 L, ∑ j ∈ s, g (x + (j : ℝ) * L) := by
@@ -231,22 +231,22 @@ private theorem integral_eq_finite_period_sum (L : ℝ) (hL : 0 < L) (s : Finset
 open MeasureTheory Set
 open scoped BigOperators ComplexConjugate
 
-private def correlation (u : ℝ → ℂ) (s : ℝ) :=
+def correlation (u : ℝ → ℂ) (s : ℝ) :=
   ∫ x, conj (u x) * u (x + s)
 
-private def probeSum {n : ℕ} (u : ℝ → ℂ) (t : Fin n → ℝ) (c : Fin n → ℂ) (x : ℝ) :=
+def probeSum {n : ℕ} (u : ℝ → ℂ) (t : Fin n → ℝ) (c : Fin n → ℂ) (x : ℝ) :=
   ∑ i, c i * u (x + t i)
 
-private theorem memLp_translate {u : ℝ → ℂ} (hu : MemLp u 2 volume) (s : ℝ) :
+theorem memLp_translate {u : ℝ → ℂ} (hu : MemLp u 2 volume) (s : ℝ) :
     MemLp (fun x => u (x + s)) 2 volume :=
   hu.comp_measurePreserving (measurePreserving_add_right volume s)
 
-private theorem integrable_probe_pair {f g : ℝ → ℂ} (hf : MemLp f 2 volume)
+theorem integrable_probe_pair {f g : ℝ → ℂ} (hf : MemLp f 2 volume)
     (hg : MemLp g 2 volume) :
     Integrable (fun x => conj (f x) * g x) := by
   exact hf.star.integrable_mul hg
 
-private theorem memLp_probeSum {n : ℕ} {u : ℝ → ℂ} (hu : MemLp u 2 volume)
+theorem memLp_probeSum {n : ℕ} {u : ℝ → ℂ} (hu : MemLp u 2 volume)
     (t : Fin n → ℝ) (c : Fin n → ℂ) : MemLp (probeSum u t c) 2 volume := by
   unfold probeSum
   exact memLp_finsetSum _ fun i _ => (memLp_translate hu (t i)).const_mul (c i)
@@ -256,7 +256,7 @@ private theorem correlation_shift (u : ℝ → ℂ) (s t : ℝ) :
   have h := integral_add_right_eq_self (μ := volume) (fun x : ℝ => conj (u x) * u (x + (t - s))) s
   simpa only [correlation, show ∀ x : ℝ, x + s + (t - s) = x + t by intro; ring] using h
 
-private theorem probeSum_shift_correlation {n : ℕ} {u : ℝ → ℂ} (hu : MemLp u 2 volume)
+theorem probeSum_shift_correlation {n : ℕ} {u : ℝ → ℂ} (hu : MemLp u 2 volume)
     (t : Fin n → ℝ) (c : Fin n → ℂ) (s : ℝ) :
     (∫ x, conj (probeSum u t c x) * probeSum u t c (x + s)) =
       ∑ i, ∑ j, (conj (c i) * c j) * correlation u (t j - t i + s) := by
@@ -291,7 +291,7 @@ private theorem probeSum_shift_correlation {n : ℕ} {u : ℝ → ℂ} (hu : Mem
       intro j _
       rw [integral_const_mul, correlation_shift, show s + t j - t i = t j - t i + s by ring]
 
-private theorem probeSum_bounded_support {n : ℕ} {w b : ℝ} (u : ℝ → ℂ)
+theorem probeSum_bounded_support {n : ℕ} {w b : ℝ} (u : ℝ → ℂ)
     (hsupp : ∀ y ∉ Set.Icc b (b + w), u y = 0)
     (t : Fin n → ℝ) (c : Fin n → ℂ) :
     ∃ R : ℝ, 0 ≤ R ∧ ∀ x, R < |x| → probeSum u t c x = 0 := by
@@ -413,7 +413,7 @@ open Matrix
 def readout {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (c : Fin n → ℂ) : ℂ :=
   star c ⬝ᵥ (A *ᵥ c)
 
-private theorem correlation_neg (u : ℝ → ℂ) (s : ℝ) :
+theorem correlation_neg (u : ℝ → ℂ) (s : ℝ) :
     correlation u (-s) = conj (correlation u s) := by
   have h := correlation_shift u s 0
   rw [zero_sub] at h
@@ -423,7 +423,7 @@ private theorem correlation_neg (u : ℝ → ℂ) (s : ℝ) :
   ext x
   ring
 
-private theorem correlation_zero (u : ℝ → ℂ) :
+theorem correlation_zero (u : ℝ → ℂ) :
     correlation u 0 = (normalization u : ℂ) := by
   unfold correlation normalization
   rw [← integral_complex_ofReal]
@@ -518,7 +518,7 @@ private theorem bandGram_relative_quadratic {n : ℕ} {u : ℝ → ℂ} (hu : Me
     unfold normalization at *
     nlinarith only [hProd]
 
-private theorem correlation_ae_eq {u v : ℝ → ℂ} (h : u =ᵐ[volume] v) (s : ℝ) :
+theorem correlation_ae_eq {u v : ℝ → ℂ} (h : u =ᵐ[volume] v) (s : ℝ) :
     correlation u s = correlation v s := by
   unfold correlation
   apply integral_congr_ae
@@ -527,7 +527,7 @@ private theorem correlation_ae_eq {u v : ℝ → ℂ} (h : u =ᵐ[volume] v) (s 
   change u (x + s) = v (x + s) at hxs
   rw [hx, hxs]
 
-private theorem normalization_ae_eq {u v : ℝ → ℂ} (h : u =ᵐ[volume] v) :
+theorem normalization_ae_eq {u v : ℝ → ℂ} (h : u =ᵐ[volume] v) :
     normalization u = normalization v :=
   Complex.ofReal_injective (by
     rw [← correlation_zero, ← correlation_zero, correlation_ae_eq h])
@@ -560,7 +560,7 @@ private theorem bandGram_quadratic_essential_support {n : ℕ} {u : ℝ → ℂ}
   exact bandGram_relative_quadratic hv ((normalization_ae_eq hAE) ▸ hU) hL hw hr hv0
     phase hphase t c
 
-private theorem correlation_eq_zero_of_width {u : ℝ → ℂ} {w b s : ℝ}
+theorem correlation_eq_zero_of_width {u : ℝ → ℂ} {w b s : ℝ}
     (hsupp : ∀ᵐ y : ℝ, y ∉ Set.Icc b (b + w) → u y = 0)
     (hs : w < |s|) : correlation u s = 0 := by
   have hs' := (measurePreserving_add_right volume s).quasiMeasurePreserving.ae hsupp

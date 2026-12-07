@@ -57,7 +57,7 @@ private theorem gapDefect_le {L : ℕ} (p : Fin L → ℝ) {u : ℝ} (hu : 0 < u
   ring_nf
   rfl
 
-private theorem gapDefect_mul_sq_le {L : ℕ} (p : Fin L → ℝ) {u : ℝ} (hu : 0 < u) :
+theorem gapDefect_mul_sq_le {L : ℕ} (p : Fin L → ℝ) {u : ℝ} (hu : 0 < u) :
     gapDefect p u * u^2 ≤ ∑ i, (p i)^2 := by
   calc
     _ ≤ (∑ i, (p i)^2 / (u^2 + (p i)^2)) * u^2 :=

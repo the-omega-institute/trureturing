@@ -440,9 +440,13 @@ export async function compilerUnit(id, sha256, size, destination) {
   });
 }
 
-async function python(file, args, env) {
-  // Give Python a blocking stdout and let Node handle the runner's backpressure.
-  const child = spawn('python3', ['-B', file, ...args], {env, stdio: ['inherit', 'pipe', 'inherit']});
+function python(file, args, env) {
+  return runWorker('python3', ['-B', file, ...args], env);
+}
+
+async function runWorker(command, args, env) {
+  // Give the worker a blocking stdout and let Node handle the runner's backpressure.
+  const child = spawn(command, args, {env, stdio: ['inherit', 'pipe', 'inherit']});
   const exited = new Promise((ok, fail) => { child.once('error', fail); child.once('close', ok); });
   const stdout = process.stdout;
   const relay = new Writable({
@@ -468,17 +472,40 @@ async function action() {
   const env = {...process.env, LEAN_REPORT_CACHE_BRIDGE: script};
   const op = env.INPUT_OPERATION;
   const helpers = resolve(dirname(script), '../../scripts');
-  if (op === 'restore' || op === 'restore-compilers') {
-    const reportSelection = op === 'restore' && env.GITHUB_EVENT_NAME === 'pull_request' && env['INPUT_REPORT-SELECTION'];
-    const args = reportSelection ? ['--report-selection', reportSelection] : ['--targets-file', env['INPUT_TARGETS-FILE']];
-    if (op === 'restore') args.push(env.GITHUB_EVENT_NAME === 'pull_request' ? '--actions-only' : '--with-published');
-    else {
-      args.push('--compilers-only');
-      if (env.GITHUB_EVENT_NAME === 'pull_request' && env.GITHUB_JOB === 'current') args.push('--lake-seed');
-    }
-    // Only the compiler reader also restores whole shards through Actions Cache.
-    const shardCache = op === 'restore-compilers' ? '1' : '0';
-    return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: shardCache});
+  const reportSelection = env['INPUT_REPORT-SELECTION'];
+  const isPr = env.GITHUB_EVENT_NAME === 'pull_request';
+  if (op === 'restore' && !isPr) {
+    const targets = env['INPUT_TARGETS-FILE'];
+    if (!targets) throw Error('restore requires targets-file');
+    const root = resolve(helpers, '../..');
+    const runtime = 'trureturing-compiled-judge-runtime';
+    return runWorker('mise', ['-C', join(root, 'Meta/hosted-push-report-restore'), 'exec', 'http:' + runtime,
+      '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-published-reports', targets],
+      {...env, MISE_ACTIVATE_AGGRESSIVE: '1', LEAN_MODULE_ACTIONS_CACHE: '0'});
+  }
+  // Existing restore callers may explicitly supply a PR selection or a target list.
+  if (op === 'restore-pr-reports' || (op === 'restore' && isPr && reportSelection)) {
+    if (!isPr || !reportSelection) throw Error('restore-pr-reports requires a PR report-selection');
+    const root = resolve(helpers, '../..');
+    const runtime = 'trureturing-compiled-judge-runtime';
+    return runWorker('mise', ['-C', join(root, 'Meta/pr-report-restore'), 'exec', 'http:' + runtime,
+      '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-pr-reports', reportSelection],
+      {...env, MISE_ACTIVATE_AGGRESSIVE: '1', LEAN_MODULE_ACTIONS_CACHE: '0'});
+  }
+  if (op === 'restore-compilers') {
+    const targets = env['INPUT_TARGETS-FILE'];
+    if (!targets) throw Error('restore-compilers requires targets-file');
+    const root = resolve(helpers, '../..');
+    const runtime = 'trureturing-compiled-judge-runtime';
+    return runWorker('mise', ['-C', join(root, 'Meta/hosted-compiler-restore'), 'exec', 'http:' + runtime,
+      '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-compilers', targets],
+      {...env, MISE_ACTIVATE_AGGRESSIVE: '1'});
+  }
+  if (op === 'restore') {
+    if (!env['INPUT_TARGETS-FILE']) throw Error('restore requires targets-file');
+    const args = ['--targets-file', env['INPUT_TARGETS-FILE'],
+      '--actions-only'];
+    return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: '0'});
   }
   requirePublisher(env);
   env.LEAN_MODULE_ACTIONS_CACHE = '1';
@@ -501,7 +528,14 @@ async function action() {
   }
   const dir = join(env.RUNNER_TEMP, 'report-progress');
   if (op === 'reuse') return python(join(helpers, 'report_progress_reuse.py'), [], env);
-  return python(join(helpers, 'report_progress.py'), ['work', '--plan', join(dir, 'report-plan.json'),
+  const report = join(helpers, 'report_progress.py');
+  const runtime = env.TRURETURING_REPORT_WORKER_RUNTIME;
+  if (runtime) {
+    return runWorker(runtime, ['--host-root', env.GITHUB_WORKSPACE, 'report-worker', 'run', report, 'work',
+      '--plan', join(dir, 'report-plan.json'), '--compiler-plan', join(dir, 'module-plan.json'),
+      '--lane', env.LANE, ...args], env);
+  }
+  return python(report, ['work', '--plan', join(dir, 'report-plan.json'),
     '--compiler-plan', join(dir, 'module-plan.json'), '--lane', env.LANE, ...args], env);
 }
 

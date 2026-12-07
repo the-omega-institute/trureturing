@@ -1,3 +1,4 @@
+# Source 240ed056cf558b319b16cd5da742c3cf4d0673cb
 [tools."http:chrono-ci"]
 version = "0.1.12-alpha.6"
 bin = "chrono-ci"
