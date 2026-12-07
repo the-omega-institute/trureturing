@@ -1,0 +1,1 @@
+{"statement_id":"sha256:c255219e3d6017a9f05da51543871544ce9a70e744dda25e8e72d725e40f25ff","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),7:Quantum),14:KineticMoments),19:KineticStressBudget),18:pressure_trace_iff)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
