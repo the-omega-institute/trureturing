@@ -494,6 +494,124 @@ private theorem boundary_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k : �
     card_neighborFinset_eq_degree, htight, Fintype.card_coe] at hc
   exact ⟨d.snd, y, x, hOut, d.adj, hyx, htight, hc⟩
 
+section LeafIndependence
+
+open private degree_delete_edge degree_sup_edge attach_le isTree_attach degree_attach_some
+  degree_attach_none from
+  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
+
+private theorem no_leaf_chord_of_extremal_tree [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
+    (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
+      IsBoundedTreeOn G k Y R → #Y ≤ #X)
+    (hmin : ∀ R : SimpleGraph (↑X : Type _), IsBoundedTreeOn G k X R →
+      #(leaves T) ≤ #(leaves R))
+    {w : V} (hw : w ∉ X) {y x : (↑X : Type _)} (hyw : G.Adj y.val w)
+    (hyx : T.Adj y x) (hy : 2 ≤ T.degree y)
+    {a b : (↑X : Type _)} (ha : T.degree a = 1) (hb : T.degree b = 1) :
+    ¬G.Adj a.val b.val := by
+  intro hab
+  have habNe : a ≠ b := fun h => hab.ne (congrArg Subtype.val h)
+  have hya : y ≠ a := by
+    rintro rfl
+    omega
+  have hyb : y ≠ b := by
+    rintro rfl
+    omega
+  obtain ⟨p, hp, _⟩ := hT.2.1.existsUnique_path a b
+  obtain ⟨hspan, hdegree⟩ := leaf_chord_path_spans hk hT hdeg hmin ha hb hab hp
+  have hnotAdj : ¬T.Adj a b := by
+    intro habT
+    have hp' : p = Walk.cons habT Walk.nil := Subtype.mk.inj
+      (hT.2.1.isAcyclic.subsingleton_path a b |>.elim ⟨p, hp⟩ (Path.singleton habT))
+    have hyP := hspan y
+    simp [hp', hya, hyb] at hyP
+  have hsupport : p.support.toFinset = Finset.univ := by
+    ext v
+    simp [hspan v]
+  have hlength : p.length + 1 = Fintype.card (↑X : Type _) := by
+    rw [← p.length_support, ← List.toFinset_card_of_nodup hp.support_nodup, hsupport, card_univ]
+  have hedges : p.edges.toFinset = T.edgeFinset := by
+    apply Finset.eq_of_subset_of_card_le
+    · intro e he
+      exact mem_edgeFinset.mpr (p.edges_subset_edgeSet (List.mem_toFinset.mp he))
+    · rw [List.toFinset_card_of_nodup hp.isTrail.edges_nodup, p.length_edges]
+      have hcard := hT.2.1.card_edgeFinset
+      omega
+  have hyxP : s(y, x) ∈ p.edges := List.mem_toFinset.mp (hedges ▸ mem_edgeFinset.mpr hyx)
+  let C := T ⊔ edge a b
+  let R := C.deleteEdges {s(y, x)}
+  have hC : C ≤ G.induce (X : Set V) :=
+    sup_le hT.1 ((edge_le_iff (G := G.induce (X : Set V))).mpr (Or.inr hab))
+  have hba : C.Adj b a := Or.inr ((edge_adj ..).mpr ⟨Or.inr ⟨rfl, rfl⟩, habNe.symm⟩)
+  let q : C.Walk a b := p.mapLe le_sup_left
+  have hcycle : (Walk.cons hba q).IsCycle := by
+    refine (Walk.cons_isCycle_iff q hba).mpr ⟨hp.mapLe le_sup_left, ?_⟩
+    rw [p.edges_mapLe_eq_edges le_sup_left]
+    exact fun h => hnotAdj (p.adj_of_mem_edges h).symm
+  have hcut : C.Adj y x := Or.inl hyx
+  have hbridge : ¬C.IsBridge s(y, x) := by
+    have hq : s(y, x) ∈ q.edges := by
+      change s(y, x) ∈ (p.mapLe (show T ≤ C from le_sup_left)).edges
+      rwa [Walk.edges_mapLe_eq_edges]
+    intro he
+    exact he.notMem_edges_of_isCycle hcycle (List.mem_cons_of_mem _ hq)
+  have hR : R.IsTree := by
+    refine isTree_iff_connected_and_card.mpr
+      ⟨(hT.2.1.connected.mono le_sup_left).preconnected.connected_deleteEdges_of_not_isBridge
+        hbridge, ?_⟩
+    have hfin : R.edgeFinset = C.edgeFinset.erase s(y, x) := by
+      ext e
+      simp [R, and_comm]
+    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, ← edgeFinset_card, hfin,
+      Finset.card_erase_of_mem (mem_edgeFinset.mpr hcut)]
+    have hcard := T.card_edgeFinset_sup_edge hnotAdj habNe
+    have htreeCard := hT.2.1.card_edgeFinset
+    change #C.edgeFinset = #T.edgeFinset + 1 at hcard
+    omega
+  have hCdeg (v : (↑X : Type _)) : C.degree v ≤ 2 := by
+    change (T ⊔ edge a b).degree v ≤ 2
+    rw [degree_sup_edge T habNe hnotAdj v]
+    split_ifs with hv
+    · rcases hv with rfl | rfl <;> omega
+    · have := hdegree v
+      omega
+  have hRdeg (v : (↑X : Type _)) : R.degree v ≤ 2 :=
+    (R.degree_le_of_le (deleteEdges_le _) : R.degree v ≤ C.degree v).trans (hCdeg v)
+  have hyR : R.degree y ≤ 1 := by
+    have h := degree_delete_edge C hcut y
+    simp only [true_or, ite_true] at h
+    change R.degree y + 1 = C.degree y at h
+    have := hCdeg y
+    omega
+  let H := G.comap (extendCarrier hw)
+  have hRH : R.map Function.Embedding.some ≤ H :=
+    (map_le_iff_le_comap (f := Function.Embedding.some)).mpr
+      (fun _ _ h => hC (deleteEdges_le _ h))
+  have hwy : H.Adj none (some y) := hyw.symm
+  let S := R.map Function.Embedding.some ⊔ edge none (some y)
+  apply maximal_tree_no_extension hw hmax
+  refine ⟨S, attach_le hRH hwy, isTree_attach R hR y, ?_⟩
+  have hSome (v : (↑X : Type _)) : S.degree (some v) ≤ 2 := by
+    change (R.map Function.Embedding.some ⊔ edge none (some y)).degree (some v) ≤ 2
+    rw [degree_attach_some]
+    split_ifs with hv
+    · subst v
+      omega
+    · have := hRdeg v
+      omega
+  have hAll (v : Option (↑X : Type _)) : S.degree v ≤ 2 := by
+    cases v with
+    | none => exact (degree_attach_none R y).le.trans (by decide)
+    | some v => exact hSome v
+  intro i j _
+  have hi := hAll i
+  have hj := hAll j
+  omega
+
+end LeafIndependence
+
 -- Count the same incidences by their endpoints in X, as required for the branch estimates.
 private theorem leaf_degree_sum_eq_incidence_count [Fintype V] {G : SimpleGraph V} {k : ℕ}
     {X : Finset V} {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
@@ -565,8 +683,8 @@ private theorem sharp_witness_of_leaf_incidence [Fintype V] {G : SimpleGraph V} 
       _ = _ := by omega
 
 /-- A counterexample to the integer degree-sum bound has a maximum-order,
-minimum-leaf proper tree of maximum degree at most `k`. Such a tree
-cannot have `k` independent leaves of ambient degree sum at most its order minus one. -/
+minimum-leaf proper tree of maximum degree at most `k`. Its leaves are independent
+in the ambient graph, and no `k` of them have ambient degree sum at most its order minus one. -/
 theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : ℕ}
     (hk : 2 ≤ k) (hG : G.Connected)
     (hno : ¬ ∃ T ≤ G, T.IsTree ∧ AdjacentDegreeBound k T)
@@ -577,7 +695,8 @@ theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : �
       (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X) ∧
       (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R →
         #Y = #X → #(leaves T) ≤ #(leaves R)) ∧
-      ¬ ∃ U : Finset V, G.IsIndepSet (U : Set V) ∧ #U = k ∧
+      G.IsIndepSet (((leaves T).image Subtype.val : Finset V) : Set V) ∧
+      ¬ ∃ U : Finset V, #U = k ∧
         (∀ u ∈ U, ∃ a : (↑X : Type _), a.val = u ∧ T.degree a = 1) ∧
         ∑ v ∈ U, G.degree v ≤ #X - 1 := by
   have := hG.nonempty
@@ -605,8 +724,23 @@ theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : �
       simpa only [← ncard_neighborSet, Fintype.card_coe] using degree_starGraph_center (r := a)
     have hcard : #X = k + 2 := by omega
     exact hI (extremal_star_witness hk hX a hcard ht.1 hmin)
-  refine ⟨X, T, ht, hX, hdeg, hmax, hmin, ?_⟩
-  rintro ⟨U, hU, hUc, hleaf, hsum⟩
+  obtain ⟨w, y, x, hw, hyw, hyx, htight, _⟩ := boundary_of_maximal_tree hG ht hX hdeg hmax
+  have hy : 2 ≤ T.degree y := by
+    have := hdeg x
+    omega
+  have hIndep : G.IsIndepSet (((leaves T).image Subtype.val : Finset V) : Set V) := by
+    intro a ha b hb _
+    obtain ⟨a, haT, rfl⟩ := Finset.mem_image.mp ha
+    obtain ⟨b, hbT, rfl⟩ := Finset.mem_image.mp hb
+    exact no_leaf_chord_of_extremal_tree hk ht hdeg hmax (fun R hR => hmin X R hR rfl)
+      hw hyw hyx hy (Finset.mem_filter.mp haT).2 (Finset.mem_filter.mp hbT).2
+  refine ⟨X, T, ht, hX, hdeg, hmax, hmin, hIndep, ?_⟩
+  rintro ⟨U, hUc, hleaf, hsum⟩
+  have hU : G.IsIndepSet (U : Set V) := by
+    apply hIndep.mono
+    intro u hu
+    obtain ⟨a, rfl, ha⟩ := hleaf u hu
+    exact Finset.mem_image.mpr ⟨a, by simp [ha], rfl⟩
   rw [leaf_degree_sum_eq_incidence_count ht hdeg hmax hleaf] at hsum
   exact hI (sharp_witness_of_leaf_incidence hG ht hX hdeg hmax U hU hUc hleaf hsum)
 
