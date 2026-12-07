@@ -6,7 +6,7 @@
    utility: none
    digest: Exact finite rotation filtering and four ordered heterogeneous seam defects. -/
 
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Algebra.Module.Submodule.LinearMap
 import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
@@ -57,7 +57,7 @@ theorem rotationAverage_character (N e : ℕ) (hN : 0 < N)
       ← Finset.sum_smul, smul_smul]
   rw [heval]
   by_cases he : N ∣ e
-  · rw [if_pos he, (hζ.pow_eq_one_iff_dvd e).mpr he]
+  · rw [ite_eq_left he, (hζ.pow_eq_one_iff_dvd e).mpr he]
     simp [hcast]
   · have hne : ζ ^ e ≠ 1 := fun h => he ((hζ.pow_eq_one_iff_dvd e).mp h)
     have hperiod : (ζ ^ e) ^ N = 1 := by
