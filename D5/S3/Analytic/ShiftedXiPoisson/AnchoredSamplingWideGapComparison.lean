@@ -168,29 +168,23 @@ private theorem eval_enclosed {boxes : Nat → RationalBox} {x : Nat → ℝ}
     (hx : ∀ i, (boxes i).Holds (x i)) :
     ∀ (e : ProfileExpr) {out : RationalBox}, enclosure boxes e = some out → out.Holds (eval x e) := by
   intro e
-  induction e with
-  | var i =>
-    intro out h
+  induction e <;> intro out h
+  case var i =>
     cases h
     exact hx i
-  | rat q =>
-    intro out h
+  case rat q =>
     cases h
     exact holds_point q
-  | add a b ha hb =>
-    intro out h
+  case add a b ha hb =>
     obtain ⟨A,B,hA,hB,rfl⟩ := enclosure_binary (op := RationalBox.add) h
     exact holds_add (ha hA) (hb hB)
-  | sub a b ha hb =>
-    intro out h
+  case sub a b ha hb =>
     obtain ⟨A,B,hA,hB,rfl⟩ := enclosure_binary (op := RationalBox.sub) h
     exact holds_sub (ha hA) (hb hB)
-  | mul a b ha hb =>
-    intro out h
+  case mul a b ha hb =>
     obtain ⟨A,B,hA,hB,rfl⟩ := enclosure_binary (op := RationalBox.mul) h
     exact holds_mul (ha hA) (hb hB)
-  | div a b ha hb =>
-    intro out h
+  case div a b ha hb =>
     cases hA : enclosure boxes a with
     | none => simp [enclosure,hA] at h
     | some A =>
@@ -199,29 +193,23 @@ private theorem eval_enclosed {boxes : Nat → RationalBox} {x : Nat → ℝ}
       | some B =>
         by_cases hpos : 0 < B.lo
         · have he : A.div B = out := by simpa [enclosure,hA,hB,hpos] using h
-          rw [← he]
-          exact holds_div (ha hA) (hb hB) hpos
+          exact he ▸ holds_div (ha hA) (hb hB) hpos
         · simp [enclosure,hA,hB,hpos] at h
-  | neg a ha =>
-    intro out h
+  case neg a ha =>
     cases hA : enclosure boxes a with
     | none => simp [enclosure,hA] at h
     | some A =>
       have he : A.neg = out := by simpa [enclosure,hA] using h
-      rw [← he]
-      exact holds_neg (ha hA)
-  | pow a n ha =>
-    intro out h
+      exact he ▸ holds_neg (ha hA)
+  case pow a n ha =>
     cases hA : enclosure boxes a with
     | none => simp [enclosure,hA] at h
     | some A =>
       by_cases hpos : 0 ≤ A.lo
       · have he : A.pow n = out := by simpa [enclosure,hA,hpos] using h
-        rw [← he]
-        exact holds_pow (ha hA) hpos n
+        exact he ▸ holds_pow (ha hA) hpos n
       · simp [enclosure,hA,hpos] at h
-  | sqrt a ha =>
-    intro out h
+  case sqrt a ha =>
     cases hA : enclosure boxes a with
     | none => simp [enclosure,hA] at h
     | some A =>
@@ -533,13 +521,11 @@ private theorem bound_actual_b {c : Cell} (hv : c.Valid)
     (hbm : IsMinOn (quadraticGapQuotient (normalizedCost t) a) (Ioo (0:ℝ) 1) b) :
     c.ratios.Holds b := by
   have ht' := Cell.scale_mem hv ht
-  have hs := ht'
   obtain ⟨a₀, ha₀, hu, hcv, _⟩ := scale_gap_quotient_unique ht'
   have ha₀' : a₀ ∈ Ioo (0:ℝ) 1 := ⟨lt_trans (by norm_num) ha₀.1, ha₀.2⟩
   have ha₀m := normalize_minimizer ht' ha₀' ((hu (a₀, 1)).mpr rfl).2
   have hea := (normalizedCost_strictConvex ht').eq_of_isMinOn ham ha₀m ha ha₀'
-  have hconv : StrictConvexOn ℝ (Ioo (0:ℝ) 1) (quadraticGapQuotient (normalizedCost t) a) := by
-    rwa [hea]
+  have hconv := hea.symm ▸ hcv
   obtain ⟨a₁, ha₁, hu₁, _, _, hleft⟩ := scale_gap_quotient_minimizer_left ht'
   have ha₁' : a₁ ∈ Ioo (0:ℝ) 1 := ⟨lt_trans (by norm_num) ha₁.1, ha₁.2⟩
   have ha₁m := normalize_minimizer ht' ha₁' ((hu₁ (a₁, 1)).mpr rfl).2
@@ -556,17 +542,11 @@ private theorem bound_actual_b {c : Cell} (hv : c.Valid)
   have hha := Cell.ratio_lt_anchor hv haR hH
   obtain ⟨hlo,hhi⟩ := hstationary ht haR
   have hd (r : ℝ) (hr : r ∈ Ioo 0 1) (hra : r < a) :=
-    hasDerivAt_gap_of_off_diagonal hra.ne (cost_differentiableAt hr (positiveRad hs.2 hr))
+    hasDerivAt_gap_of_off_diagonal hra.ne (cost_differentiableAt hr (positiveRad ht'.2 hr))
   have hLn : gapStationaryEquation (fun _ => a) (t, (c.ratios.lo:ℝ)) / ((c.ratios.lo:ℝ)-a)^3 < 0 := by
-    apply div_neg_of_pos_of_neg
-    · unfold gapStationaryEquation
-      exact hlo
-    · exact Odd.pow_neg (by decide) (sub_neg.mpr hla)
+    exact div_neg_of_pos_of_neg hlo (Odd.pow_neg (by decide) (sub_neg.mpr hla))
   have hHp : 0 < gapStationaryEquation (fun _ => a) (t, (c.ratios.hi:ℝ)) / ((c.ratios.hi:ℝ)-a)^3 := by
-    apply div_pos_of_neg_of_neg
-    · unfold gapStationaryEquation
-      exact hhi
-    · exact Odd.pow_neg (by decide) (sub_neg.mpr hha)
+    exact div_pos_of_neg_of_neg hhi (Odd.pow_neg (by decide) (sub_neg.mpr hha))
   exact Ioo_subset_Icc_self (minimizer_bracket_of_test_derivatives hconv hl hh hb hbm
     (hd b hb hba).differentiableAt (hd _ hl hla) (hd _ hh hha) hLn hHp)
 
