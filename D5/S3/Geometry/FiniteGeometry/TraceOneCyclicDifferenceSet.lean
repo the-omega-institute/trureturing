@@ -121,10 +121,24 @@ private theorem reduction_zero_iff {M : ℕ} (hMN : M ∣ N) (i : ZMod N) :
         using h.symm
     exact (ZMod.intCast_zmod_eq_zero_iff_dvd k M).mp hz
 
+include e in
+/-- The norm step divides the order of the cyclic exponent group. -/
+theorem step_dvd : step F E ∣ N := by
+  have hd : Nat.card F - 1 ∣ Nat.card E - 1 := by
+    simpa only [Nat.card_units] using
+      (Subgroup.card_dvd_of_surjective (f := Units.map (Algebra.norm F (S := E)))
+        (FiniteField.unitsMap_norm_surjective F E))
+  have hc : Nat.card E - 1 = N := by
+    rw [← Nat.card_units]
+    exact (Nat.card_congr (expEquiv E e)).symm.trans (Nat.card_zmod N)
+  exact ⟨Nat.card F - 1, by rw [← hc, step, Nat.div_mul_cancel hd]⟩
+
 /-- Reduction modulo the forbidden step is injective on the actual trace-one set. -/
-theorem reduction_injOn {M : ℕ} (hM : step F E = M) (hMN : M ∣ N) :
-    Set.InjOn (ZMod.castHom hMN (ZMod M)) (cyclicSet F E e) := by
+theorem reduction_injOn {M : ℕ} (hM : step F E = M) :
+    Set.InjOn (ZMod.castHom (hM ▸ step_dvd F E e) (ZMod M))
+      (cyclicSet F E e) := by
   classical
+  have hMN : M ∣ N := hM ▸ step_dvd F E e
   intro i hi j hj hij
   by_contra hne
   have hn : i - j ≠ 0 := sub_ne_zero.mpr hne
@@ -140,18 +154,6 @@ theorem reduction_injOn {M : ℕ} (hM : step F E = M) (hMN : M ∣ N) :
   have : 0 < Nat.card (differenceFiber F E e (i - j)) :=
     @Nat.card_pos _ hp inferInstance
   omega
-
-include e in
-/-- The norm step divides the order of the cyclic exponent group. -/
-theorem step_dvd : step F E ∣ N := by
-  have hd : Nat.card F - 1 ∣ Nat.card E - 1 := by
-    simpa only [Nat.card_units] using
-      (Subgroup.card_dvd_of_surjective (f := Units.map (Algebra.norm F (S := E)))
-        (FiniteField.unitsMap_norm_surjective F E))
-  have hc : Nat.card E - 1 = N := by
-    rw [← Nat.card_units]
-    exact (Nat.card_congr (expEquiv E e)).symm.trans (Nat.card_zmod N)
-  exact ⟨Nat.card F - 1, by rw [← hc, step, Nat.div_mul_cancel hd]⟩
 
 include e in
 /-- The forbidden subgroup has exactly as many elements as the base unit group. -/
