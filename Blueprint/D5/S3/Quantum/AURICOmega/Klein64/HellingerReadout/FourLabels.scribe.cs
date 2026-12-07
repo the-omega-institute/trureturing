@@ -17,5 +17,13 @@ internal sealed class Klein64HellingerFourLabelsDocument : IScribeDocumentDefini
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Take the Gram matrix of the four real unit vectors at angles zero, a quarter of pi, half pi, and three quarters of pi. Its entrywise modulus has eigenvalue one minus the square root of two on the alternating-sign vector."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("klein64-hellinger-four-label-refutation"),
+                DeclarationHandle.Create(Module + "result"),
+                H("Failure of positivity preservation on four labels"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The four-label example refutes the statement that entrywise modulus preserves positive semidefiniteness for every four-label Gram matrix."))),
                 DescribeRole.Theorem))));
 }

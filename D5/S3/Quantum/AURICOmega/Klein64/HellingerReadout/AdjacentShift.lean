@@ -24,6 +24,8 @@ open ThreeLabels (inclusion hellinger_minimum_three)
 
 open Polynomial
 
+open D5.S3.Quantum.Divergence.ThreeByThreeModulusEntropy (entryModulus entryModulus_posSemidef)
+
 def adjacentPairTarget : Matrix (Fin 3) (Fin 3) ℝ :=
   !![1/8, 1/8, 0; 1/8, 1/4, 1/8; 0, 1/8, 1/8]
 
@@ -301,60 +303,6 @@ private theorem extend_readout_score (e : Fin 3 ↪ ι) (p : Matrix (Fin 3) (Fin
       Real.sqrt (p a b * (‖Y a b‖ ^ 2 / tracePair Y Y))
   rw [denom, extend_table_entry, extend_table_entry]
 
-def adjacentPairShiftTarget (e : Fin 3 ↪ ι) : Matrix ι ι ℝ :=
-  extendTable e adjacentPairTarget
-
-theorem adjacent_pair_shift_minimum (e : Fin 3 ↪ ι) :
-    ∃ Y : Matrix ι ι ℂ, Density Y ∧
-      hellingerSq (adjacentPairShiftTarget e) (physicalReadout Y) =
-        1 - Real.sqrt (1 - adjacentPairLambda ^ 2) ∧
-      ∀ Z : Matrix ι ι ℂ, Density Z →
-        1 - Real.sqrt (1 - adjacentPairLambda ^ 2) ≤
-          hellingerSq (adjacentPairShiftTarget e) (physicalReadout Z) := by
-  obtain ⟨Y, hY, yValue, _⟩ := adjacent_pair_three_minimum
-  refine ⟨extendTable e Y, extend_density e Y hY, ?_, fun Z hZ => ?_⟩
-  · exact (extend_readout_score e adjacentPairTarget Y hY).trans yValue
-  obtain ⟨Q, hQ, same⟩ := density_to_psd_sphere Z hZ
-  have hp : ∀ i j, 0 ≤ adjacentPairShiftTarget e i j := by
-    intro i j
-    by_cases hi : i ∈ Set.range e
-    · by_cases hj : j ∈ Set.range e
-      · obtain ⟨a, rfl⟩ := hi
-        obtain ⟨b, rfl⟩ := hj
-        rw [adjacentPairShiftTarget, extend_table_entry]
-        fin_cases a <;> fin_cases b <;> norm_num [adjacentPairTarget]
-      · simp [adjacentPairShiftTarget, extend_table_zero _ _ _ _ (Or.inr hj)]
-    · simp [adjacentPairShiftTarget, extend_table_zero _ _ _ _ (Or.inl hi)]
-  rw [← same, normal_affinity _ hp Q hQ, adjacentPairShiftTarget, extend_affinity]
-  let C := ThreeLabels.entryAbs (Q.submatrix e e)
-  have Cpsd : C.PosSemidef := ThreeLabels.entryAbs_psd _ (hQ.1.submatrix e)
-  have normC : ‖C‖ ≤ 1 := by
-    have hnorm : ‖C‖ = ‖Q.submatrix e e‖ := by
-      have eSq : ‖C‖ ^ 2 = ‖Q.submatrix e e‖ ^ 2 := by
-        rw [frobenius_sq, frobenius_sq]
-        simp [C, ThreeLabels.entryAbs, Complex.norm_real]
-      nlinarith [norm_nonneg C, norm_nonneg (Q.submatrix e e)]
-    rw [hnorm, ← hQ.2]
-    exact submatrix_norm_bound e Q
-  have pair : tracePair adjacentPairMatrix C =
-      affinity (symmetricRoots adjacentPairTarget) (Q.submatrix e e) := by
-    rw [← adjacent_matrix_entries, trace_pair_entry, affinity]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    have hij : Q (e j) (e i) = conj (Q (e i) (e j)) := by
-      simpa [Matrix.conjTranspose_apply] using
-        (congrFun (congrFun hQ.1.isHermitian.eq (e j)) (e i)).symm
-    simp [C, ThreeLabels.entryAbs, Matrix.submatrix_apply, hij,
-      ← Complex.ofReal_mul]
-  have sqrtNorm : ‖matrixPos adjacent_matrix_hermitian‖ =
-      Real.sqrt (1 - adjacentPairLambda ^ 2) := by
-    rw [← adjacent_positive_norm_square, Real.sqrt_sq (norm_nonneg _)]
-  have bound := spectral_bound_all adjacent_matrix_hermitian C Cpsd
-  rw [pair, sqrtNorm] at bound
-  have mulBound :=
-    mul_le_mul_of_nonneg_left normC (Real.sqrt_nonneg (1 - adjacentPairLambda ^ 2))
-  rw [mul_one] at mulBound
-  linarith
-
 private def pairVector (shift : Bool) : Fin 3 → ℂ :=
   if shift then ![0,1,1] else ![1,1,0]
 
@@ -372,7 +320,7 @@ theorem neighboring_pair_changes : neighboringPairDensity false ≠ neighboringP
   norm_num [neighboringPairDensity, pairVector, Matrix.vecMulVec, Complex.real_smul,
     Pi.star_apply] at corner
 
-theorem adjacent_pair_mixture :
+private theorem adjacent_pair_mixture :
     adjacentPairTarget =
       (1 / 2 : ℝ) •
         (physicalReadout (neighboringPairDensity false) +
@@ -382,5 +330,64 @@ theorem adjacent_pair_mixture :
     norm_num [adjacentPairTarget, physicalReadout, neighboringPairDensity, pairVector,
       Matrix.mul_apply, Matrix.vecMulVec, Matrix.trace, Fin.sum_univ_succ,
       Complex.real_smul, Pi.star_apply, ← Complex.ofReal_mul, Complex.norm_real]
+
+
+/-- The equally weighted readout mixture of consecutive balanced pairs. -/
+def adjacentPairShiftTarget (e : Fin 3 ↪ ι) : Matrix ι ι ℝ :=
+  extendTable e ((1 / 2 : ℝ) •
+    (physicalReadout (neighboringPairDensity false) +
+      physicalReadout (neighboringPairDensity true)))
+
+theorem adjacent_pair_shift_minimum (e : Fin 3 ↪ ι) :
+    ∃ Y : Matrix ι ι ℂ, Density Y ∧
+      hellingerSq (adjacentPairShiftTarget e) (physicalReadout Y) =
+        1 - Real.sqrt (1 - adjacentPairLambda ^ 2) ∧
+      ∀ Z : Matrix ι ι ℂ, Density Z →
+        1 - Real.sqrt (1 - adjacentPairLambda ^ 2) ≤
+          hellingerSq (adjacentPairShiftTarget e) (physicalReadout Z) := by
+  simp only [adjacentPairShiftTarget, ← adjacent_pair_mixture]
+  obtain ⟨Y, hY, yValue, _⟩ := adjacent_pair_three_minimum
+  refine ⟨extendTable e Y, extend_density e Y hY, ?_, fun Z hZ => ?_⟩
+  · exact (extend_readout_score e adjacentPairTarget Y hY).trans yValue
+  obtain ⟨Q, hQ, same⟩ := density_to_psd_sphere Z hZ
+  have hp : ∀ i j, 0 ≤ extendTable e adjacentPairTarget i j := by
+    intro i j
+    by_cases hi : i ∈ Set.range e
+    · by_cases hj : j ∈ Set.range e
+      · obtain ⟨a, rfl⟩ := hi
+        obtain ⟨b, rfl⟩ := hj
+        rw [extend_table_entry]
+        fin_cases a <;> fin_cases b <;> norm_num [adjacentPairTarget]
+      · simp [extend_table_zero _ _ _ _ (Or.inr hj)]
+    · simp [extend_table_zero _ _ _ _ (Or.inl hi)]
+  rw [← same, normal_affinity _ hp Q hQ, extend_affinity]
+  let C := entryModulus (Q.submatrix e e)
+  have Cpsd : C.PosSemidef := entryModulus_posSemidef (hQ.1.submatrix e)
+  have normC : ‖C‖ ≤ 1 := by
+    have hnorm : ‖C‖ = ‖Q.submatrix e e‖ := by
+      have eSq : ‖C‖ ^ 2 = ‖Q.submatrix e e‖ ^ 2 := by
+        rw [frobenius_sq, frobenius_sq]
+        simp [C, entryModulus, Complex.norm_real]
+      nlinarith [norm_nonneg C, norm_nonneg (Q.submatrix e e)]
+    rw [hnorm, ← hQ.2]
+    exact submatrix_norm_bound e Q
+  have pair : tracePair adjacentPairMatrix C =
+      affinity (symmetricRoots adjacentPairTarget) (Q.submatrix e e) := by
+    rw [← adjacent_matrix_entries, trace_pair_entry, affinity]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    have hij : Q (e j) (e i) = conj (Q (e i) (e j)) := by
+      simpa [Matrix.conjTranspose_apply] using
+        (congrFun (congrFun hQ.1.isHermitian.eq (e j)) (e i)).symm
+    simp [C, entryModulus, Matrix.submatrix_apply, hij,
+      ← Complex.ofReal_mul]
+  have sqrtNorm : ‖matrixPos adjacent_matrix_hermitian‖ =
+      Real.sqrt (1 - adjacentPairLambda ^ 2) := by
+    rw [← adjacent_positive_norm_square, Real.sqrt_sq (norm_nonneg _)]
+  have bound := spectral_bound_all adjacent_matrix_hermitian C Cpsd
+  rw [pair, sqrtNorm] at bound
+  have mulBound :=
+    mul_le_mul_of_nonneg_left normC (Real.sqrt_nonneg (1 - adjacentPairLambda ^ 2))
+  rw [mul_one] at mulBound
+  linarith
 
 end D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.AdjacentShift

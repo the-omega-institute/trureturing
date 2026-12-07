@@ -3,10 +3,10 @@
    mirror-B: D5/B/S3/Quantum/AURICOmega/Klein64/HellingerReadout/FourLabels
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/FourLabels.claim; result=D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/FourLabels.result; claim=D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/FourLabels.claim
    digest: The entrywise modulus of a positive Gram matrix on four labels need not be positive. -/
 
-import D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.Optimum
+import D5.S3.Quantum.Information.GramGeometry.FourStateCycleGram
 
 /-! A real rank-two positive Gram matrix on four labels with an indefinite entrywise modulus. -/
 
@@ -19,7 +19,7 @@ noncomputable section
 
 namespace D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.FourLabels
 
-open Optimum
+open D5.S3.Quantum.Information.GramGeometry.FourStateCycleGram (cycleGram equal_modulus_iff)
 
 def fourLabelVectors : Matrix (Fin 4) (Fin 2) ℂ :=
   let a := (Real.sqrt 2 / 2 : ℝ)
@@ -58,17 +58,36 @@ theorem four_label_obstruction : fourLabelGram.PosSemidef ∧
   let v : Fin 4 → ℂ := ![1, -1, 1, -1]
   refine ⟨Matrix.posSemidef_self_mul_conjTranspose _, ?_, v, ?_,
     four_label_abs_eigenvector⟩
-  · intro ha
-    have hv := (Complex.nonneg_iff.mp (ha.dotProduct_mulVec_nonneg v)).1
-    rw [four_label_abs_eigenvector] at hv
-    have growth : 1 < Real.sqrt 2 := by
-      nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2]
-    change 0 ≤ (star v ⬝ᵥ ((1 - Real.sqrt 2) • v)).re at hv
-    simp [v, dotProduct, Fin.sum_univ_succ, Pi.star_apply, Complex.real_smul, Complex.ofReal_sub,
-      Complex.add_re] at hv
-    linarith
+  · intro h
+    let a : ℝ := Real.sqrt 2 / 2
+    let paired : Fin 4 → Fin 4 := ![0, 2, 1, 3]
+    have nonneg : 0 ≤ a := by dsimp [a]; positivity
+    have permuted : ((fourLabelGram.map fun z => (‖z‖ : ℂ)).submatrix paired paired) =
+        cycleGram a a a a 1 := by
+      rw [four_label_gram_entries]
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [cycleGram, paired, a, Matrix.submatrix_apply, Matrix.map_apply, Complex.norm_real,
+          Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg 2)]
+    have hcycle : (cycleGram a a a a 1).PosSemidef := permuted ▸ h.submatrix paired
+    have bound := (equal_modulus_iff (r := a) (z := 1) (by simp)).mp hcycle
+    have square : a ^ 2 = 1 / 2 := by
+      dsimp [a]
+      rw [div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+      norm_num
+    rw [square] at bound
+    norm_num [show (1 : ℂ) + 1 = 2 by norm_num, Complex.norm_ofNat] at bound
   · intro h
     have h0 := congrFun h 0
     norm_num [v] at h0
+
+/-- Entrywise modulus would preserve positivity on every four-label Gram matrix. -/
+def claim : Prop := ∀ A : Matrix (Fin 4) (Fin 4) ℂ, A.PosSemidef →
+  (A.map fun z => (‖z‖ : ℂ)).PosSemidef
+
+/-- The four equally spaced directions give a counterexample to the proposed extension. -/
+theorem result : ¬ claim := by
+  intro preserves
+  exact four_label_obstruction.2.1 (preserves _ four_label_obstruction.1)
 
 end D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.FourLabels

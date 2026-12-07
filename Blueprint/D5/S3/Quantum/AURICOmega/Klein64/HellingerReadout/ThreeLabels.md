@@ -20,3 +20,4 @@ The entrywise modulus of the three-by-three principal block stays positive. Its 
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/ThreeLabels.hellinger_minimum_three`
 - Dependency: [D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/Optimum](Optimum.md)
+- Dependency: [D5/S3/Quantum/Divergence/ThreeByThreeModulusEntropy](../../../Divergence/ThreeByThreeModulusEntropy.md)
