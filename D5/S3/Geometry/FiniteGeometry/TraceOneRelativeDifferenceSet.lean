@@ -16,6 +16,8 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.LinearAlgebra.Prod
 public import Mathlib.Tactic.Ring
 
+/-! # Relative trace-one fibers and ordered ratios -/
+
 @[expose] public section
 
 set_option autoImplicit false
@@ -38,6 +40,7 @@ def traceOne : Set Eˣ := {x | Algebra.trace F E (x : E) = 1}
 def ratioFiber (g : Eˣ) :=
   {p : Eˣ × Eˣ // p.1 ∈ traceOne F E ∧ p.2 ∈ traceOne F E ∧ p.1 / p.2 = g}
 
+omit [Finite F] in
 private theorem card_linear_fiber {V W : Type*} [AddCommGroup V] [Module F V]
     [AddCommGroup W] [Module F W] [Finite V] [Module.Finite F V]
     (L : V →ₗ[F] W) (hL : Function.Surjective L) (w : W) :
@@ -45,7 +48,7 @@ private theorem card_linear_fiber {V W : Type*} [AddCommGroup V] [Module F V]
   have hc := Nat.card_congr (AddMonoidHom.fiberEquivKerOfSurjective
     (f := L.toAddMonoidHom) hL w)
   change Nat.card {v : V // L v = w} = Nat.card (LinearMap.ker L) at hc
-  rw [hc, Module.natCard_eq_pow_finrank]
+  rw [hc, Module.natCard_eq_pow_finrank (K := F)]
   congr 1
   have hr := L.finrank_range_add_finrank_ker
   rw [LinearMap.range_eq_top.mpr hL, finrank_top] at hr
@@ -65,12 +68,12 @@ theorem jointTrace_surjective (a : E) (ha : a ∉ Set.range (algebraMap F E)) :
       have he := h (y - T y • t) hz
       have hu : U y = T y * U t := by
         simpa only [map_sub, map_smul, smul_eq_mul, sub_eq_zero] using he
-      change T (a * y - algebraMap F E (U t) * y) = 0
+      rw [sub_mul]
       rw [map_sub, ← Algebra.smul_def, map_smul, smul_eq_mul]
       change U y - U t * T y = 0
       rw [hu, mul_comm, sub_self]
     have he : a - algebraMap F E (U t) = 0 :=
-      traceForm_nondegenerate F E _ hall
+      (traceForm_nondegenerate F E).1 _ hall
     exact ha ⟨U t, (sub_eq_zero.mp he).symm⟩
   obtain ⟨v, hv, hvu⟩ := hv
   rintro ⟨u, w⟩
@@ -83,6 +86,7 @@ theorem jointTrace_surjective (a : E) (ha : a ∉ Set.range (algebraMap F E)) :
     rw [div_mul_cancel₀ _ hvu]
     ring
 
+open Classical in
 /-- Exact cardinalities of all affine joint trace fibers, with all base-compatible,
 incompatible and off-base cases and with no lower bound on the relative degree. -/
 theorem card_jointTrace_fiber (a : E) (u v : F) :
@@ -96,9 +100,9 @@ theorem card_jointTrace_fiber (a : E) (u v : F) :
     have he : {y : E // jointTrace F E a y = (u, v)} ≃
         {y : E // Algebra.trace F E y = u} :=
       Equiv.subtypeEquivRight fun y => by
-        simp only [jointTrace, LinearMap.prod_apply, LinearMap.comp_apply,
-          LinearMap.mulLeft_apply, Prod.mk.injEq]
-        rw [← ha, ← Algebra.smul_def, map_smul, smul_eq_mul]
+        change ((Algebra.trace F E y, Algebra.trace F E (a * y)) = (u, v)) ↔
+          Algebra.trace F E y = u
+        rw [Prod.mk.injEq, ← ha, ← Algebra.smul_def, map_smul, smul_eq_mul]
         exact ⟨And.left, fun h => ⟨h, by rw [h, hv]⟩⟩
     rw [Nat.card_congr he, card_linear_fiber F _ (Algebra.trace_surjective F E), finrank_self]
   · have : IsEmpty {y : E // jointTrace F E a y = (u, v)} := by
@@ -107,12 +111,18 @@ theorem card_jointTrace_fiber (a : E) (u v : F) :
       have h' := congrArg Prod.fst y.property
       change Algebra.trace F E (a * y.val) = v at h
       change Algebra.trace F E y.val = u at h'
-      rw [← hb.choose_spec, ← Algebra.smul_def, map_smul, smul_eq_mul, h'] at h
+      have hmul (z : E) : Algebra.trace F E (a * z) =
+          hb.choose * Algebra.trace F E z := by
+        calc
+          Algebra.trace F E (a * z) =
+              Algebra.trace F E (algebraMap F E hb.choose * z) :=
+            congrArg (fun b : E => Algebra.trace F E (b * z)) hb.choose_spec.symm
+          _ = _ := by rw [← Algebra.smul_def, map_smul, smul_eq_mul]
+      rw [hmul, h'] at h
       exact h.symm
-    exact Nat.card_eq_zero
+    exact Nat.card_of_isEmpty
   · rw [card_linear_fiber F _ (jointTrace_surjective F E a hb), finrank_prod,
       finrank_self]
-    norm_num
 
 private def traceOneEquiv : traceOne F E ≃ {y : E // Algebra.trace F E y = 1} where
   toFun x := ⟨x.val, x.property⟩
@@ -131,13 +141,14 @@ private def ratioEquiv (g : Eˣ) : ratioFiber F E g ≃
     apply Prod.ext
     · exact p.property.2.1
     · change Algebra.trace F E ((g : E) * (p.val.2 : E)) = 1
-      have h : g * p.val.2 = p.val.1 := (div_eq_iff).mp p.property.2.2 |>.symm
-      simpa only [← Units.val_mul, h] using p.property.1⟩
+      have h : g * p.val.2 = p.val.1 := (div_eq_iff_eq_mul).mp p.property.2.2 |>.symm
+      simpa only [← Units.val_mul, h] using
+        (show Algebra.trace F E (p.val.1 : E) = 1 from p.property.1)⟩
   invFun y :=
     let z := Units.mk0 y.val (by
       intro h
       have ht := congrArg Prod.fst y.property
-      simpa [jointTrace, h] using ht)
+      simp [jointTrace, h] at ht)
     ⟨(g * z, z), by
       refine ⟨?_, ?_, by simp⟩
       · exact congrArg Prod.snd y.property
@@ -146,10 +157,11 @@ private def ratioEquiv (g : Eˣ) : ratioFiber F E g ≃
     apply Subtype.ext
     apply Prod.ext
     · change g * Units.mk0 _ _ = p.val.1
-      simpa using ((div_eq_iff).mp p.property.2.2).symm
+      simpa using ((div_eq_iff_eq_mul).mp p.property.2.2).symm
     · apply Units.ext; rfl
   right_inv y := rfl
 
+open Classical in
 /-- All ordered ratios of the actual trace-one set. The embedded base-field test is
 an equality of elements, not an assumed subgroup cardinality. -/
 theorem card_ratioFiber (g : Eˣ) :
@@ -162,17 +174,20 @@ theorem card_ratioFiber (g : Eˣ) :
   by_cases hg : g = 1
   · subst g
     have hb : ∃ c : F, algebraMap F E c = (1 : E) := ⟨1, map_one _⟩
-    simp only [dite_pos hb, if_pos rfl]
-    have h1 : hb.choose = 1 := (algebraMap F E).injective (by simpa using hb.choose_spec)
-    simp [h1]
-  · rw [if_neg hg]
-    split_ifs with hb hv
-    · exfalso
-      have hc : hb.choose = 1 := by simpa using hv.symm
-      apply hg
-      apply Units.ext
-      simpa [hc] using hb.choose_spec.symm
-    · rfl
-    · rfl
+    simp only [Units.val_one]
+    rw [dite_eq_left hb]
+    simp only [ite_true]
+    simp
+  · rw [ite_eq_right hg]
+    by_cases hb : ∃ c : F, algebraMap F E c = (g : E)
+    · rw [dite_eq_left hb, ite_eq_left (show (g : E) ∈ Set.range (algebraMap F E) from hb)]
+      have hv : ¬ (1 : F) = hb.choose * 1 := by
+        intro hv
+        have hc : hb.choose = 1 := by simpa using hv.symm
+        apply hg
+        apply Units.ext
+        simpa [hc] using hb.choose_spec.symm
+      rw [ite_eq_right hv]
+    · rw [dite_eq_right hb, ite_eq_right (show (g : E) ∉ Set.range (algebraMap F E) from hb)]
 
 end D5.S3.Geometry.FiniteGeometry.TraceOneRelativeDifferenceSet
