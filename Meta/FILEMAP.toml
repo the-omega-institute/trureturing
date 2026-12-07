@@ -1106,3 +1106,5 @@ path_selectors = ["experiments", "formal"]
 profile = "structured-yaml"
 selectors = ["result", "run", "spec"]
 path_selectors = ["experiments", "formal"]
+
+# Native Tools pin action fixture.
