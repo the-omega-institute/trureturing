@@ -2,6 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Combinatorics.SpectralGraph.CtlnCascade
 import Reg.Support.SingleDependentReadout
 
+/-! Source registrations for the CTLN cascade's characteristic polynomial and forced coordinate. -/
+
 namespace Reg.D5.S3.Combinatorics.SpectralGraph.CtlnCascade
 
 open _root_.D5.S3.Combinatorics.SpectralGraph.CtlnCascade
@@ -26,12 +28,27 @@ private def charpolyActual : DependentFamily.Realization charpolySignature :=
 private def charpolyShifted : DependentFamily.Realization charpolySignature :=
   DependentFamily.realize charpolySignature (fun _ _ B => B.charpoly + 1) (fun a => nomatch a)
 
+set_option maxRecDepth 4096 in
+private theorem charpolyShifted_fails_at (k : ℕ) (hk : 3 ≤ k)
+    (law : charpolyArena.Law charpolyShifted) : False := by
+  have h := law k hk
+  dsimp only [charpolyShifted, DependentFamily.realize] at h
+  have hshift := h.trans (cascade_charpoly k hk).symm
+  exact one_ne_zero (add_left_cancel (hshift.trans (add_zero _).symm))
+
 private theorem charpolyShifted_fails : ¬ charpolyArena.Law charpolyShifted := by
   intro law
-  have h := law 3 (by decide)
-  change (cascadeT 3).charpoly + 1 = X ^ 3 * cascadeP 3 at h
-  rw [← cascade_charpoly 3 (by decide)] at h
-  exact one_ne_zero (add_left_cancel (h.trans (add_zero _).symm))
+  exact charpolyShifted_fails_at 3 (by decide) law
+
+private theorem zero_charpoly_ne_one_charpoly :
+    (0 : Matrix (CoreIndex 3) (CoreIndex 3) ℂ).charpoly ≠
+      (1 : Matrix (CoreIndex 3) (CoreIndex 3) ℂ).charpoly := by
+  have hcard : Fintype.card (CoreIndex 3) = 9 := by
+    norm_num [CoreIndex, Nonhub]
+  intro h
+  have heval := congrArg (Polynomial.eval (1 : ℂ)) h
+  rw [Matrix.charpoly_zero, Matrix.charpoly_one, hcard] at heval
+  norm_num [eval_pow, eval_sub, eval_X, eval_one] at heval
 
 def charpolyFamily : DependentFamily.Registration charpolyArena (type_of% (@cascade_charpoly)) where
   actual := charpolyActual
@@ -42,14 +59,8 @@ def charpolyFamily : DependentFamily.Registration charpolyArena (type_of% (@casc
     intro role
     cases role
     refine ⟨3, 0, 1, ?_⟩
-    change (0 : Matrix (CoreIndex 3) (CoreIndex 3) ℂ).charpoly ≠
-      (1 : Matrix (CoreIndex 3) (CoreIndex 3) ℂ).charpoly
-    have hcard : Fintype.card (CoreIndex 3) = 9 := by
-      norm_num [CoreIndex, Nonhub]
-    intro h
-    have heval := congrArg (Polynomial.eval (1 : ℂ)) h
-    rw [Matrix.charpoly_zero, Matrix.charpoly_one, hcard] at heval
-    norm_num [eval_pow, eval_sub, eval_X, eval_one] at heval
+    set_option maxRecDepth 4096 in
+      simpa only [charpolyActual, DependentFamily.realize] using zero_charpoly_ne_one_charpoly
 
 def charpolyRegistration :
     Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
@@ -128,9 +139,9 @@ private theorem coordinateShifted_fails : ¬ coordinateArena.Law coordinateShift
     rw [cascadeShift, ← Matrix.eval_charpoly, cascade_charpoly 3 (by decide)]
     simpa only [eval_mul, eval_pow, eval_X, one_pow, one_mul] using
       cascadeP_three_eval_one_ne_zero
-  letI : Invertible (cascadeShift 3 1) :=
-    Matrix.invertibleOfIsUnitDet _ (isUnit_iff_ne_zero.mpr hdet)
-  obtain ⟨x, hx⟩ := Matrix.mulVec_surjective_of_invertible (cascadeShift 3 1) (fun _ => 1)
+  have hunit : IsUnit (cascadeShift 3 1) :=
+    (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hdet)
+  obtain ⟨x, hx⟩ := (Matrix.mulVec_surjective_iff_isUnit.mpr hunit) (fun _ => 1)
   have hactual := cascade_resolvent_coordinate 3 (by decide) 1 one_ne_zero x hx
   have hshifted := law 3 (by decide) 1 one_ne_zero x hx
   change ((cascadeP 3).eval 1 / (1 : ℂ) ^ (2 * 3 - 2 : ℕ)) * (x (nodeOne 3) + 1) = _
@@ -154,8 +165,11 @@ def coordinateFamily :
 
 def coordinateRegistration :
     Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-      (@cascade_resolvent_coordinate) (DependentFamily.Realization coordinateSignature) Unit Unit where
-  unitName := `D5.S3.Combinatorics.SpectralGraph.CtlnCascade.cascade_resolvent_coordinate.__information_unit
+      (@cascade_resolvent_coordinate) (DependentFamily.Realization coordinateSignature)
+      Unit Unit where
+  unitName := .str
+    `D5.S3.Combinatorics.SpectralGraph.CtlnCascade.cascade_resolvent_coordinate
+    "__information_unit"
   realizationName := `Reg.D5.S3.Combinatorics.SpectralGraph.CtlnCascade.coordinateFamily
   realizationSource := none
   generated := false
