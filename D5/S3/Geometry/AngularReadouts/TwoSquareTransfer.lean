@@ -186,10 +186,16 @@ private theorem coord_mask : coord * mask = basis := by
   simpa [ok, List.all_eq_true] using
     (List.all_eq_true.mp (List.all_eq_true.mp hh i (by simp)) j (by simp))
 
-/-- A successful check gives a nonsingular bilinear representation of the raw conditional sum. -/
-theorem check_sound (l r : Fin 4 → ℚ) (hcheck : accepts l r = true) :
-    ∃ a b c d : ℚ, a*d ≠ b*c ∧ ∀ i j,
-     transfer l r i j = a+b*angle j+c*angle i+d*angle i*angle j := by
+/-- Coefficients of the two physical terminal readouts, computed by the same
+six-coordinate compression as the finite block check. -/
+def coefficients (l r : Fin 4 → ℚ) : Matrix (Fin 2) (Fin 2) ℚ :=
+  let A := cut (fastCore l r)
+  fun i => (![![A 0 0, A 0 1/2], ![A 1 0/2, A 1 1/4]] : Fin 2 → Fin 2 → ℚ) i
+
+theorem coefficients_spec (l r : Fin 4 → ℚ) (hcheck : accepts l r = true) :
+    let B := coefficients l r
+    B 0 0 * B 1 1 ≠ B 0 1 * B 1 0 ∧ ∀ i j, transfer l r i j =
+      B 0 0 + B 0 1*angle j + B 1 0*angle i + B 1 1*angle i*angle j := by
   have h : certificate (core l r) := fastCore_eq l r ▸ blockTest_sound _ hcheck
   let A := cut (core l r)
   have ht : transfer l r = basis * A * basis.transpose := by
@@ -200,15 +206,25 @@ theorem check_sound (l r : Fin 4 → ℚ) (hcheck : accepts l r = true) :
       _ = basis * A * basis.transpose := by
         rw [← coord_mask, Matrix.transpose_mul]
         simp only [Matrix.mul_assoc]
-  refine ⟨A 0 0,A 0 1/2,A 1 0/2,A 1 1/4,?_,?_⟩
+  simp only [coefficients,fastCore_eq]
+  constructor
   · intro heq
     apply h.2
     change A 0 0 * A 1 1 = A 0 1 * A 1 0
+    change A 0 0 * (A 1 1/4) = A 0 1/2*(A 1 0/2) at heq
     linarith
   · intro i j
+    change transfer l r i j = A 0 0 + (A 0 1/2)*angle j + (A 1 0/2)*angle i + (A 1 1/4)*angle i*angle j
     rw [ht]
     simp [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_succ, basis]
     ring
+
+/-- A successful check gives a nonsingular bilinear representation of the raw conditional sum. -/
+theorem check_sound (l r : Fin 4 → ℚ) (hcheck : accepts l r = true) :
+    ∃ a b c d : ℚ, a*d ≠ b*c ∧ ∀ i j,
+     transfer l r i j = a+b*angle j+c*angle i+d*angle i*angle j := by
+  let B := coefficients l r
+  exact ⟨B 0 0,B 0 1,B 1 0,B 1 1,coefficients_spec l r hcheck⟩
 
 /-- The conditional sum on the eleven edges is bilinear in the two angular
 readouts, with an invertible coefficient matrix and a nonzero physical minor. -/

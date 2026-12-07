@@ -17,17 +17,21 @@ set_option autoImplicit false
 /-- Attach a raw edge of parameter one and then a free leaf of parameter v. -/
 def tail (v : ℚ) (i : Address) : ℚ := ∑ j, coupling 1 i j * leaf j v
 
-theorem tail_scalar (q : ℚ) : ∃ v : ℚ, ∀ i, tail v i = q := by
+def tailParameter (q : ℚ) : ℚ := 1+(q-4096)/(∑ j : Address, rowSum j)
+
+theorem tailParameter_eq (q : ℚ) (i : Address) : tail (tailParameter q) i = q := by
   let S := ∑ j : Address, rowSum j
   have hs : S ≠ 0 := by decide +kernel
-  refine ⟨1+(q-4096)/S,?_⟩
-  intro i
+  unfold tailParameter
   have ones (j : Address) : coupling 1 i j = 1 := by simp [coupling]
   simp_rw [tail,ones,one_mul,leaf_affine]
   rw [Finset.sum_add_distrib,← Finset.mul_sum]
   change (∑ _ : Address, (64:ℚ)) + (1+(q-4096)/S-1)*S = q
   simp [hs]
   ring
+
+theorem tail_scalar (q : ℚ) : ∃ v : ℚ, ∀ i, tail v i = q :=
+  ⟨tailParameter q,tailParameter_eq q⟩
 
 /-- The middle address of a series composition carries one tunable free leaf. -/
 def seriesLeaf (L R : Address → Address → ℚ) (t : ℚ) (i j : Address) : ℚ :=

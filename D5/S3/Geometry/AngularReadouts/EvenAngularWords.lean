@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Even paths of rational angular edges generate every invertible two-by-two rational matrix on affine readouts up to a nonzero scalar. -/
+   digest: A certified algorithm returns an even path of at most 76 rational edges and its nonzero scale for every two-by-two rational matrix. -/
 import D5.S3.Geometry.AngularReadouts.AffinePortGluing
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
@@ -24,22 +24,48 @@ private def U (b : ℚ) : Mat := !![1,b;0,1]
 def step (t : ℚ) : Mat := !![(t+2)/3*64,(t+2)/3*s;(t-1)/6*s,(t-1)/6*h]
 def word (ts : List ℚ) : Mat := (ts.map step).prod
 
+/-- Materialize four entries after each multiplication when replaying a long path. -/
+private def replay : List ℚ → Mat
+  | [] => 1
+  | t :: ts =>
+    let product := step t * replay ts
+    let rows := Vector.ofFn fun i => Vector.ofFn (product i)
+    fun i j => rows[i.val][j.val]
+
+@[csimp] private theorem word_replay : @word = @replay := by
+  funext ts
+  induction ts with
+  | nil => rfl
+  | cons t ts ih =>
+    change step t * word ts = _
+    rw [ih]
+    ext i j
+    simp [replay,Vector.getElem_ofFn]
+
 def Attains (A : Mat) (bound : ℕ) : Prop :=
   ∃ ts : List ℚ, Even ts.length ∧ ts.length ≤ bound ∧ ∃ k : ℚ, k ≠ 0 ∧ word ts = k • A
 
-private theorem widen {A : Mat} {m n : ℕ} (p : Attains A m) (le : m ≤ n) : Attains A n := by
-  obtain ⟨xs,ev,sz,rest⟩ := p
-  exact ⟨xs,ev,sz.trans le,rest⟩
+/-- Executable edge parameters and normalization, together with their kernel certificates. -/
+structure Compiled (A : Mat) (bound : ℕ) where
+  edges : List ℚ
+  even : Even edges.length
+  length_le : edges.length ≤ bound
+  multiplier : ℚ
+  nonzero : multiplier ≠ 0
+  evaluates : word edges = multiplier • A
 
-private theorem unit : Attains 1 0 := ⟨[],⟨0,rfl⟩,by decide,1,one_ne_zero,by simp [word]⟩
+private def widen {A : Mat} {m n : ℕ} (p : Compiled A m) (le : m ≤ n) : Compiled A n := by
+  exact { p with length_le := p.length_le.trans le }
 
-private theorem compose {A B : Mat} {m n : ℕ} (ha : Attains A m) (hb : Attains B n) : Attains (A*B) (m+n) := by
+private def unit : Compiled 1 0 := ⟨[],⟨0,rfl⟩,by decide,1,one_ne_zero,by simp [word]⟩
+
+private def compose {A B : Mat} {m n : ℕ} (ha : Compiled A m) (hb : Compiled B n) : Compiled (A*B) (m+n) := by
   obtain ⟨xs,hx,sx,k,hk,ex⟩ := ha
   obtain ⟨ys,hy,sy,l,hl,ey⟩ := hb
   refine ⟨xs++ys,by simpa using hx.add hy,by simpa using Nat.add_le_add sx sy,k*l,mul_ne_zero hk hl,?_⟩
   rw [word,List.map_append,List.prod_append,← word,← word,ex,ey,Matrix.smul_mul,Matrix.mul_smul,smul_smul]
 
-private theorem scale {A : Mat} {m : ℕ} {k : ℚ} (ha : Attains A m) (hk : k ≠ 0) : Attains (k • A) m := by
+private def scale {A : Mat} {m : ℕ} {k : ℚ} (ha : Compiled A m) (hk : k ≠ 0) : Compiled (k • A) m := by
   obtain ⟨xs,hx,sx,l,hl,eq⟩ := ha
   refine ⟨xs,hx,sx,l/k,div_ne_zero hl hk,?_⟩
   rw [eq,smul_smul,div_mul_cancel₀ _ hk]
@@ -63,7 +89,7 @@ private theorem edge (a : ℚ) (ha : 1-2*a ≠ 0) :
 private def κ : ℚ := 4096+g*s*s
 private theorem fixed : 1-2*g ≠ 0 ∧ 1-g ≠ 0 ∧ κ ≠ 0 ∧ h ≠ 0 := by decide +kernel
 
-private theorem two_diag (b : ℚ) (hb : 1-2*(b*g) ≠ 0) : Attains (D b) 2 := by
+private def two_diag (b : ℚ) (hb : 1-2*(b*g) ≠ 0) : Compiled (D b) 2 := by
   have he : (D (b*g)*gram)*(D g*gram) = κ • D b := by
     ext i j
     fin_cases i <;> fin_cases j <;>
@@ -73,7 +99,7 @@ private theorem two_diag (b : ℚ) (hb : 1-2*(b*g) ≠ 0) : Attains (D b) 2 := b
   simp only [word,List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one,edge _ hb,edge _ fixed.1]
   rw [Matrix.smul_mul,Matrix.mul_smul,he,smul_smul,smul_smul,mul_assoc]
 
-private theorem diagonal (b : ℚ) : Attains (D b) 4 := by
+private def diagonal (b : ℚ) : Compiled (D b) 4 := by
   by_cases ok : 1-2*(b*g) ≠ 0
   · exact widen (two_diag b ok) (by decide)
   · have eq : 1-2*(b*g) = 0 := not_ne_iff.mp ok
@@ -84,7 +110,7 @@ private theorem diagonal (b : ℚ) : Attains (D b) 4 := by
     rwa [he] at joined
 
 private def P : Mat := gram*gram
-private theorem plain : Attains P 2 := by
+private def plain : Compiled P 2 := by
   refine ⟨[-5,-5],⟨1,rfl⟩,by decide,1,one_ne_zero,?_⟩
   decide +kernel
 
@@ -99,7 +125,7 @@ private def d := lowerSeed 1 1
 private theorem seeds : lowerSeed = !![a,0;b,d] ∧ upperSeed = !![a,b;0,d] ∧
     a ≠ 0 ∧ b ≠ 0 ∧ d ≠ 0 := by decide +kernel
 
-private theorem shears (x : ℚ) : Attains (L x) 18 ∧ Attains (U x) 18 := by
+private def shears (x : ℚ) : Compiled (L x) 18 × Compiled (U x) 18 := by
   by_cases hx : x = 0
   · subst x
     have hL : L 0 = 1 := by decide
@@ -111,8 +137,8 @@ private theorem shears (x : ℚ) : Attains (L x) 18 ∧ Attains (U x) 18 := by
   have hp : p ≠ 0 := div_ne_zero (mul_ne_zero hx ha) hb
   have left := compose (compose (diagonal p) (compose (compose (compose plain plain) (diagonal q)) plain)) (diagonal r)
   have right := compose (compose (diagonal r) (compose (compose plain (diagonal q)) (compose plain plain))) (diagonal p)
-  change Attains (D p * lowerSeed * D r) 18 at left
-  change Attains (D r * upperSeed * D p) 18 at right
+  change Compiled (D p * lowerSeed * D r) 18 at left
+  change Compiled (D r * upperSeed * D p) 18 at right
   have eL : D p * lowerSeed * D r = a • L x := by
     rw [hl]
     ext i j
@@ -123,19 +149,19 @@ private theorem shears (x : ℚ) : Attains (L x) 18 ∧ Attains (U x) 18 := by
     fin_cases i <;> fin_cases j <;> simp [D,U,r,p] <;> field_simp
   rw [eL] at left
   rw [eU] at right
-  simpa [smul_smul,ha] using And.intro (scale left (inv_ne_zero ha)) (scale right (inv_ne_zero ha))
+  simpa [smul_smul,ha] using Prod.mk (scale left (inv_ne_zero ha)) (scale right (inv_ne_zero ha))
 
-private theorem pivot (A : Mat) (hp : A 0 0 ≠ 0) : Attains A 40 := by
+private def pivot (A : Mat) (hp : A 0 0 ≠ 0) : Compiled A 40 := by
   let p := A 0 0
-  have known := scale (compose (compose (shears (A 1 0/p)).1 (diagonal (A.det/p^2)))
+  have known := scale (compose (compose (shears (A 1 0/p)).1 (diagonal ((A 0 0*A 1 1-A 0 1*A 1 0)/p^2)))
     (shears (A 0 1/p)).2) hp
-  have eq : p • (L (A 1 0/p)*D (A.det/p^2)*U (A 0 1/p)) = A := by
+  have eq : p • (L (A 1 0/p)*D ((A 0 0*A 1 1-A 0 1*A 1 0)/p^2)*U (A 0 1/p)) = A := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [L,D,U,Matrix.det_fin_two,p] <;> field_simp [hp]
+    fin_cases i <;> fin_cases j <;> simp [L,D,U,p] <;> field_simp [hp]
     ring
   rwa [eq] at known
 
-private theorem firstColumn (A : Mat) (hn : A 0 0 ≠ 0 ∨ A 1 0 ≠ 0) : Attains A 58 := by
+private def firstColumn (A : Mat) (hn : A 0 0 ≠ 0 ∨ A 1 0 ≠ 0) : Compiled A 58 := by
   by_cases good : A 0 0 ≠ 0
   · exact widen (pivot A good) (by decide)
   · have zero : A 0 0 = 0 := not_ne_iff.mp good
@@ -147,7 +173,7 @@ private theorem firstColumn (A : Mat) (hn : A 0 0 ≠ 0 ∨ A 1 0 ≠ 0) : Attai
 
 /-- Singular matrices use the raw rank-one edge through D 0. This also
 covers the identically zero factor. All paths have even length. -/
-theorem attain (A : Mat) : Attains A 76 := by
+def compile (A : Mat) : Compiled A 76 := by
   by_cases first : A 0 0 ≠ 0 ∨ A 1 0 ≠ 0
   · exact widen (firstColumn A first) (by decide)
   push Not at first
@@ -162,9 +188,13 @@ theorem attain (A : Mat) : Attains A 76 := by
       ext i j
       fin_cases i <;> fin_cases j <;> simp [first.1,first.2,second.1,second.2]
     let swap : Mat := !![0,1;1,0]
-    have hs : Attains swap 58 := firstColumn _ (Or.inr (by decide))
+    have hs : Compiled swap 58 := firstColumn _ (Or.inr (by decide))
     have kill : D 0*swap*D 0 = 0 := by decide +kernel
     rw [z,← kill]
     exact widen (compose (compose (diagonal 0) hs) (diagonal 0)) (by decide)
+
+theorem attain (A : Mat) : Attains A 76 :=
+  let w := compile A
+  ⟨w.edges,w.even,w.length_le,w.multiplier,w.nonzero,w.evaluates⟩
 
 end D5.S3.Geometry.AngularReadouts.EvenAngularWords
