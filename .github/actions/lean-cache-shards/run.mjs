@@ -767,7 +767,10 @@ async function runCompilerDispatch() {
     env.LEAN_COMPILER_UNIT_LOOKUP = await compilerLookupInDev() ? '1' : '0';
     const assignment = join(temp, 'compiler-assignment.json');
     await writeFile(assignment, JSON.stringify(assignments));
-    run(tool, 'compiler-units', '--plan', plan, '--assignment', assignment, '--receipts', receipts, '--output', result);
+    const root = process.cwd();
+    execFileSync('mise', ['-C', 'Meta/compiler-assigned-units', 'exec', 'http:trureturing-compiled-judge-runtime',
+      '--', '/usr/bin/env', '-C', root, 'trureturing-compiled-judge-runtime', '--host-root', root,
+      'compiler-units', plan, assignment, receipts, result], { env, stdio: 'inherit' });
   } else {
     for (const lane of assignments) {
       run(tool, 'worker', '--plan', plan, '--lane', String(lane), '--receipts', receipts,
