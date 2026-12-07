@@ -19,9 +19,7 @@ internal sealed class Optimum23Document : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("intervalorder23-optimum23-exactoptimum23"),
                 DeclarationHandle.Create(Prefix + "exactOptimum23"), H("The exact order-23 optimum"),
                 StatementSource.FromAuthor(Disp(Exactoptimum23Statement())), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The checked 232-edge coloring attains 38, and every attainable natural span is at most 38. This settles the order-23 instance of Lin’s odd-order equality question in §11."))), DescribeRole.Theorem,
-                openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("lin-2026-interval-edge-coloring-order-23"), ResolutionKind.Proved)))));
+                Blocks(Paragraph(Text("The checked 232-edge coloring attains 38, and every attainable natural span is at most 38. This settles the order-23 instance of Lin’s odd-order equality question in §11."))), DescribeRole.Theorem))));
 
 
     private static Formula SpanLe38Statement() =>
