@@ -1,0 +1,85 @@
+name: Benchmark partial publication order
+on:
+  push:
+    branches: [integration-ci-benchmark-scoped-artifact-order]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        order: [partial-first, partial-last]
+        round: [1, 2]
+    steps:
+      - name: Prepare independent benchmark archives
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          import json
+          for size, name in [(4100000, 'partial'), (4260000, 'full')]:
+              folder = Path(name)
+              folder.mkdir()
+              (folder / 'report.tar.gz').write_bytes(hashlib.shake_256(name.encode()).digest(size))
+              (folder / 'index.json').write_text(json.dumps({'scenario': name}))
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        id: first
+        with:
+          name: first-${{ matrix.order }}-${{ matrix.round }}
+          path: ${{ matrix.order == 'partial-first' && 'partial/' || 'full/' }}
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        id: second
+        with:
+          name: second-${{ matrix.order }}-${{ matrix.round }}
+          path: ${{ matrix.order == 'partial-first' && 'full/' || 'partial/' }}
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Read each archive on the original transport
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PARTIAL_FIRST: ${{ matrix.order == 'partial-first' }}
+          FIRST_ID: ${{ steps.first.outputs.artifact-id }}
+          FIRST_SHA: ${{ steps.first.outputs.artifact-digest }}
+          SECOND_ID: ${{ steps.second.outputs.artifact-id }}
+          SECOND_SHA: ${{ steps.second.outputs.artifact-digest }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          import json
+          import os
+          import subprocess
+          import time
+          import zipfile
+          positions = ('FIRST', 'SECOND') if os.environ['PARTIAL_FIRST'] == 'true' else ('SECOND', 'FIRST')
+          for name, prefix in zip(('partial', 'full'), positions):
+              number = os.environ[prefix + '_ID']
+              expected = os.environ[prefix + '_SHA'].removeprefix('sha256:')
+              command = ['gh', 'api', f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{number}/zip"]
+              output = Path(f'{name}.zip')
+              start = time.monotonic()
+              with output.open('wb') as stream:
+                  process = subprocess.run(command, stdout=stream, stderr=subprocess.PIPE)
+              record = {'archive': name, 'id': number, 'order': positions, 'elapsed_seconds': time.monotonic() - start, 'exit': process.returncode}
+              if process.returncode:
+                  record['diagnostic'] = process.stderr.decode().strip()
+                  print('BENCHMARK_ARCHIVE ' + json.dumps(record), flush=True)
+                  if process.returncode == 1 and process.stderr.strip() == b'gh: Not Found (HTTP 404)':
+                      continue
+                  process.check_returncode()
+              checksum = hashlib.sha256(output.read_bytes()).hexdigest()
+              assert checksum == expected
+              with zipfile.ZipFile(output) as archive:
+                  assert sorted(archive.namelist()) == ['index.json', 'report.tar.gz']
+                  assert all(archive.read(file) == (Path(name) / file).read_bytes() for file in archive.namelist())
+              print('BENCHMARK_ARCHIVE ' + json.dumps(record | {'sha256': checksum, 'bytes': output.stat().st_size}), flush=True)
+          PY
