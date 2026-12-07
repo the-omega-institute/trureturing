@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [D5/S3/Geometry/Lorentz/StaggeredMassiveCubic]
    utility: none
-   digest: Fixed unequal masses admit a unique small staggered resonance on a prescribed Fourier branch. -/
+   digest: A unique small staggered resonance at fixed unequal masses. -/
 
 import D5.S3.Geometry.Lorentz.StaggeredMassiveCubic
 import Mathlib.Data.Fin.VecNotation
@@ -12,6 +12,8 @@ import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Positivity
+
+/-! Exact staggered phases and a quantitative bound on the small longitudinal resonance. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -36,7 +38,8 @@ private theorem acute_phase_iff_quadratic (h l q : ℝ)
   have hq1' : 0 ≤ 1 - q := by linarith
   have hsqrt_h : Real.sqrt h < 1 := (Real.sqrt_lt hh0 (by norm_num)).mpr (by simpa using hh)
   have hsqrt_q : Real.sqrt q < 1 := (Real.sqrt_lt hq0 (by norm_num)).mpr (by simpa using hq1)
-  have hsqrt_lq : Real.sqrt (l + q) < 1 := (Real.sqrt_lt (by positivity) (by norm_num)).mpr (by simpa using hlq)
+  have hsqrt_lq : Real.sqrt (l + q) < 1 :=
+    (Real.sqrt_lt (by positivity) (by norm_num)).mpr (by simpa using hlq)
   let a := Real.sqrt h * Real.sqrt (1 - q)
   let b := Real.sqrt q * Real.sqrt (1 - h)
   have ha : 0 ≤ a := by dsimp [a]; positivity
@@ -49,7 +52,8 @@ private theorem acute_phase_iff_quadratic (h l q : ℝ)
     rw [mul_pow, Real.sq_sqrt hq0, Real.sq_sqrt hh1]
   have hsin : Real.sin (Real.arcsin (Real.sqrt h) - Real.arcsin (Real.sqrt q)) = a - b := by
     rw [Real.sin_sub, Real.sin_arcsin (by linarith [Real.sqrt_nonneg h]) hsqrt_h.le,
-      Real.sin_arcsin (by linarith [Real.sqrt_nonneg q]) hsqrt_q.le, Real.cos_arcsin, Real.cos_arcsin,
+      Real.sin_arcsin (by linarith [Real.sqrt_nonneg q]) hsqrt_q.le,
+      Real.cos_arcsin, Real.cos_arcsin,
       Real.sq_sqrt hh0, Real.sq_sqrt hq0]
     simp only [a, b, mul_comm (Real.sqrt q) (Real.sqrt (1 - h))]
   have hsin_lq : Real.sin (Real.arcsin (Real.sqrt (l + q))) = Real.sqrt (l + q) :=
@@ -83,7 +87,8 @@ private theorem acute_phase_iff_quadratic (h l q : ℝ)
     have hmem :
         Real.arcsin (Real.sqrt h) - Real.arcsin (Real.sqrt q) ∈ Icc (-(Real.pi / 2)) (Real.pi / 2) :=
       ⟨by linarith [Real.pi_pos], hangle_le⟩
-    have hd := Real.injOn_sin hmem (Real.arcsin_mem_Icc _) (hsin.trans (hdiff.trans hsin_lq.symm))
+    have hd := Real.injOn_sin hmem (Real.arcsin_mem_Icc _)
+      (hsin.trans (hdiff.trans hsin_lq.symm))
     linarith
   · intro hphase
     have hsub : Real.arcsin (Real.sqrt h) - Real.arcsin (Real.sqrt q) =
@@ -136,15 +141,15 @@ private theorem small_quadratic_root (base s u : ℝ)
   exact sub_eq_zero.mp ((mul_eq_zero.mp hfactor).resolve_right (by linarith))
 
 private theorem physical_quadratic_radius (A B : ℝ) (hA : 0 < A) (hAB : A < B) :
-    let u := (B - A)^2 / (4 * B)
-    0 < u ∧ 2 * u < B ∧ 4 * B * u = (B - A)^2 := by
+    let u := (B - A) ^ 2 / (4 * B)
+    0 < u ∧ 2 * u < B ∧ 4 * B * u = (B - A) ^ 2 := by
   have hB : 0 < B := hA.trans hAB
   have hgap : 0 < B - A := sub_pos.mpr hAB
-  have hd : (B - A)^2 < B^2 :=
+  have hd : (B - A) ^ 2 < B^2 :=
     (sq_lt_sq₀ hgap.le hB.le).mpr (by linarith)
   dsimp
   refine ⟨by positivity, ?_, ?_⟩
-  · have h : (B - A)^2 / (4 * B) < B / 2 := by
+  · have h : (B - A) ^ 2 / (4 * B) < B / 2 := by
       apply (div_lt_iff₀ (by positivity : 0 < 4 * B)).mpr
       nlinarith only [hd, sq_pos_of_pos hB]
     linarith
@@ -152,18 +157,18 @@ private theorem physical_quadratic_radius (A B : ℝ) (hA : 0 < A) (hAB : A < B)
 
 private theorem physical_phase_iff_quadratic (A B s : ℝ) (hA : 0 < A) (hAB : A < B)
     (hs : 0 < s) (hBsmall : s * B < 1)
-    (hAsmall : s * (A + 2 * ((B - A)^2 / (4 * B))) < 1)
-    (hsign : 4 * s * B * ((B - A)^2 / (4 * B)) < B - A) (U : ℝ)
-    (hU : U ∈ Ioo ((B - A)^2 / (4 * B)) (2 * ((B - A)^2 / (4 * B)))) :
-    (B - A)^2 / (4 * B) - U + s * U * (U + A) = 0 ↔
+    (hAsmall : s * (A + 2 * ((B - A) ^ 2 / (4 * B))) < 1)
+    (hsign : 4 * s * B * ((B - A) ^ 2 / (4 * B)) < B - A) (U : ℝ)
+    (hU : U ∈ Ioo ((B - A) ^ 2 / (4 * B)) (2 * ((B - A) ^ 2 / (4 * B)))) :
+    (B - A) ^ 2 / (4 * B) - U + s * U * (U + A) = 0 ↔
       Real.arcsin (Real.sqrt (s * B)) =
         Real.arcsin (Real.sqrt (s * (A + U))) + Real.arcsin (Real.sqrt (s * U)) := by
-  set u := (B - A)^2 / (4 * B)
+  set u := (B - A) ^ 2 / (4 * B)
   have hB : 0 < B := hA.trans hAB
   obtain ⟨hu, hub, huval⟩ := physical_quadratic_radius A B hA hAB
   change 0 < u at hu
   change 2 * u < B at hub
-  change 4 * B * u = (B - A)^2 at huval
+  change 4 * B * u = (B - A) ^ 2 at huval
   have hUp : 0 < U := hu.trans hU.1
   have hUB : U < B := hU.2.trans hub
   have hsum : s * A + s * U < 1 := by
@@ -186,16 +191,16 @@ private theorem physical_phase_iff_quadratic (A B s : ℝ) (hA : 0 < A) (hAB : A
 
 private theorem physical_small_branch (A B s : ℝ) (hA : 0 < A) (hAB : A < B)
     (hs : 0 < s)
-    (hsmall : 2 * s * (2 * ((B - A)^2 / (4 * B)) + A) < 1)
+    (hsmall : 2 * s * (2 * ((B - A) ^ 2 / (4 * B)) + A) < 1)
     (hBsmall : s * B < 1)
-    (hsign : 4 * s * B * ((B - A)^2 / (4 * B)) < B - A) :
-    let u := (B - A)^2 / (4 * B)
+    (hsign : 4 * s * B * ((B - A) ^ 2 / (4 * B)) < B - A) :
+    let u := (B - A) ^ 2 / (4 * B)
     let resonates := fun U : ℝ => Real.arcsin (Real.sqrt (s * B)) =
       Real.arcsin (Real.sqrt (s * (A + U))) + Real.arcsin (Real.sqrt (s * U))
     ∃ U : ℝ, U ∈ Ioo u (2 * u) ∧ 0 < U - u ∧ U - u ≤ 2 * s * u * (2 * u + A) ∧
       resonates U ∧ ∀ V ∈ Ioo u (2 * u), resonates V → V = U := by
   dsimp only
-  set u := (B - A)^2 / (4 * B)
+  set u := (B - A) ^ 2 / (4 * B)
   have hu : 0 < u := (physical_quadratic_radius A B hA hAB).1
   obtain ⟨U, ⟨hU, hroot⟩, huniq⟩ := small_quadratic_root A s u hA hs hu hsmall
   have hAsmall : s * (A + 2 * u) < 1 := by nlinarith only [hsmall]
@@ -248,7 +253,7 @@ theorem strict_unequal_mass_staggered_small_branch (weight : Fin 3 → ℝ)
     (mLight mHeavy transverse : ℝ) (hL : 0 < mLight) (hH : mLight < mHeavy) (hP : 0 < transverse) :
     let A := mLight^2 + transverse^2
     let B := mHeavy^2 + transverse^2
-    let u := (B - A)^2 / (4 * B)
+    let u := (B - A) ^ 2 / (4 * B)
     ∃ ε > 0, ∀ s ∈ Ioo (0 : ℝ) ε,
       s * mHeavy^2 + (∑ i, weight i) < 1 ∧
       let resonates := fun U : ℝ =>
@@ -261,7 +266,7 @@ theorem strict_unequal_mass_staggered_small_branch (weight : Fin 3 → ℝ)
   dsimp only
   set A := mLight^2 + transverse^2
   set B := mHeavy^2 + transverse^2
-  set u := (B - A)^2 / (4 * B)
+  set u := (B - A) ^ 2 / (4 * B)
   have hA : 0 < A := by dsimp [A]; positivity
   have hHeavySq := (sq_lt_sq₀ hL.le (hL.trans hH).le).mpr hH
   have hAB : A < B := add_lt_add_left hHeavySq _
@@ -294,14 +299,16 @@ theorem strict_unequal_mass_staggered_small_branch (weight : Fin 3 → ℝ)
     have hSu : 0 ≤ s * U := mul_nonneg hs.1.le (hu.trans hU.1).le
     have hSt : 0 ≤ s * transverse^2 := mul_nonneg hs.1.le (sq_nonneg _)
     have hXu := (mul_lt_mul_of_pos_left hU.2 hs.1).trans hxbound
-    obtain ⟨hp, hq, hk⟩ := staggered_symbols weight hx hy (s * U) (s * transverse^2) hSu hXu hSt hybound
+    obtain ⟨hp, hq, hk⟩ :=
+      staggered_symbols weight hx hy (s * U) (s * transverse^2) hSu hXu hSt hybound
     dsimp only at hp hq hk ⊢
     rw [phase, phase, phase, hp, hq, hk, zero_add]
     have hh' : s * mHeavy^2 + s * transverse^2 = s * B := by dsimp [B]; ring
     have hl' : s * mLight^2 + (s * U + s * transverse^2) = s * (A + U) := by dsimp [A]; ring
     rw [hh', hl']
     constructor <;> intro hh <;> linarith only [hh]
-  obtain ⟨U, hU, hUpos, hUbound, hphase, hunique⟩ := physical_small_branch A B s hA hAB hs.1 hr hb hsign
+  obtain ⟨U, hU, hUpos, hUbound, hphase, hunique⟩ :=
+    physical_small_branch A B s hA hAB hs.1 hr hb hsign
   refine ⟨U, hU, hUpos, hUbound, (hsymbols U hU).mpr hphase, ?_⟩
   intro V hV hVphase
   exact hunique V hV ((hsymbols V hV).mp hVphase)
