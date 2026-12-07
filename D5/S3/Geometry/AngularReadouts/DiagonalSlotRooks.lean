@@ -86,6 +86,27 @@ private instance (k : ℕ) (p : Fin (Area k+k) × Fin (Area k+k)) : Decidable (c
 
 def boardEdges (k : ℕ) : Edges (Area k+k) := Finset.univ.filter (conflict k)
 
+/-- A row triple, a column triple, or a cell suffices to name every emitted conflict. -/
+theorem board_edge_bound (k : ℕ) : (boardEdges k).card ≤ 2*k^3+k^2 := by
+  classical
+  let P := Fin k × Fin k
+  let Q := Fin k × Fin k × Fin k
+  let cover : (Q ⊕ Q) ⊕ P → Fin (Area k+k) × Fin (Area k+k)
+    | .inl (.inl (i,j,l)) => (old (cell i j),old (cell i l))
+    | .inl (.inr (j,i,l)) => (old (cell i j),old (cell l j))
+    | .inr (i,j) => (old (cell i j),marker i)
+  have sub : boardEdges k ⊆ Finset.univ.image cover := by
+    intro e he
+    rcases (Finset.mem_filter.mp he).2 with ⟨i,j,l,_,rfl⟩|⟨j,i,l,_,rfl⟩|⟨i,j,rfl⟩
+    · exact Finset.mem_image.mpr ⟨.inl (.inl (i,j,l)),Finset.mem_univ _,rfl⟩
+    · exact Finset.mem_image.mpr ⟨.inl (.inr (j,i,l)),Finset.mem_univ _,rfl⟩
+    · exact Finset.mem_image.mpr ⟨.inr (i,j),Finset.mem_univ _,rfl⟩
+  have bound := (Finset.card_le_card sub).trans Finset.card_image_le
+  simp only [Finset.card_univ,Fintype.card_sum,P,Q,Fintype.card_prod,Fintype.card_fin] at bound
+  calc
+    _ ≤ _ := bound
+    _ = _ := by ring
+
 private theorem board_ok (k : ℕ) (a : Fin (Area k+k) → Bool) :
     independent (boardEdges k) a ↔ (ThreeLiteralWireContraction.toCNF (markedBoard k)).eval a=true := by
   classical

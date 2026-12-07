@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: An explicit guarded tape places each rational constant or matrix entry on the single diagonal slot and ties repeated names by windows. -/
+   digest: A guarded tape with one diagonal slot variable per frame projects to every rational permanent by ordinary substitutions. -/
 import D5.S3.Geometry.AngularReadouts.DiagonalSlotPairs
 import D5.S3.Geometry.AngularReadouts.DiagonalSlotOccurrences
 import D5.S3.Geometry.AngularReadouts.DiagonalSlotRooks
@@ -239,5 +239,239 @@ theorem permanent_iff_core {k : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
     rw [← h,← mul_assoc,mul_comm (7^j),inv,one_mul]
   · intro h
     rw [h,← mul_assoc,inv,one_mul]
+
+end D5.S3.Geometry.AngularReadouts.DiagonalSlotBoard
+
+namespace D5.S3.Geometry.AngularReadouts.DiagonalSlotBoard
+open DiagonalSlotTransfer DiagonalSlotBoolean DiagonalSlotRooks DiagonalSlotOccurrences ThreeLiteralRookClauses
+set_option autoImplicit false
+variable {k : ℕ}
+private abbrev Conflict (k : ℕ) := ↥(boardEdges k)
+private abbrev Config (k : ℕ) :=
+  (Vars k → Color) × (Vars k → Color × Color × Color) × (Conflict k → Color × Color)
+
+private def palette {k : ℕ} (a : Config k) : Vertex k → Color
+  | .inl j => ![1,4,7] j
+  | .inr (.main i,false) => a.1 i
+  | .inr (.main i,true) => (a.2.1 i).1
+  | .inr (.unary i,false) => (a.2.1 i).2.1
+  | .inr (.unary i,true) => (a.2.1 i).2.2
+  | .inr (.ban e,b) => if h : e ∈ boardEdges k then
+      if b then (a.2.2 ⟨e,h⟩).2 else (a.2.2 ⟨e,h⟩).1 else 0
+
+private def paint (a : Config k) (v : Used (names k)) := palette a v.val
+private def gather (c : Used (names k) → Color) : Config k :=
+  let s := siteColor k c
+  (fun i => s (.inr (.main i,false)),
+    (fun i => (s (.inr (.main i,true)),s (.inr (.unary i,false)),s (.inr (.unary i,true)))),
+    fun e => (s (.inr (.ban e.val,false)),s (.inr (.ban e.val,true))))
+
+private def ends (es : List (Edge k)) : List (Vertex k) := es.flatMap (fun (u,v,_) => [u,v])
+private theorem ordered_mem (e : Vars k × Vars k) : e ∈ orderedEdges k ↔ e ∈ boardEdges k := by
+  simp only [orderedEdges,List.mem_map,Finset.mem_sort,Finset.mem_image]
+  constructor
+  · rintro ⟨_,⟨v,h,rfl⟩,rfl⟩
+    simpa using h
+  · exact fun h => ⟨_,⟨e,h,rfl⟩,Equiv.symm_apply_apply _ _⟩
+private theorem used_local (v : Vertex k) :
+    v ∈ names k ↔ v=F ∨
+      (∃ i : Vars k, v ∈ ends (variableEdges i)) ∨
+      ∃ e ∈ boardEdges k, v ∈ ends (exclusionEdges e) := by
+  simp only [names,edges,coreEdges,List.flatMap_append,List.flatMap_cons,List.flatMap_nil,
+    List.append_nil,List.mem_cons,List.mem_append,List.not_mem_nil,or_false,List.flatMap_assoc,ends,
+    List.mem_flatMap,List.mem_finRange,true_and,ordered_mem]
+  constructor
+  · rintro (h|h|h|h)
+    · exact Or.inl h
+    · exact Or.inr h
+    · exact Or.inl h
+    · exact Or.inl h
+  · rintro (h|h)
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+
+private theorem main_used (i : Vars k) (b : Bool) :
+    Sum.inr (Site.main i,b) ∈ names k ∧ Sum.inr (Site.unary i,b) ∈ names k := by
+  constructor <;> apply (used_local _).mpr <;> right <;> left <;> refine ⟨i,?_⟩ <;>
+    cases b <;> simp [ends,variableEdges,domainEdges,node]
+
+private theorem ban_used (e : Vars k × Vars k) (b : Bool) :
+    Sum.inr (Site.ban e,b) ∈ names k ↔ e ∈ boardEdges k := by
+  rw [used_local]
+  simp [ends,variableEdges,exclusionEdges,domainEdges,node,F,T,D]
+  cases b <;> simp <;> exact ⟨fun ⟨u,v,h,eq⟩ => eq ▸ h,fun h => ⟨e.1,e.2,h,rfl⟩⟩
+
+private theorem root_used (k : ℕ) : (F : Vertex k) ∈ names k := (used_local _).mpr (Or.inl rfl)
+
+private theorem at_used (a : Config k) (v : Vertex k) (h : v ∈ names k) :
+    siteColor k (paint a) v=palette a v := by simp [siteColor,valAt,h,paint]
+
+private theorem inverse (a : Config k) : gather (paint a)=a := by
+  refine Prod.ext (funext (fun i => ?_)) (Prod.ext (funext (fun i => ?_)) (funext (fun e => ?_)))
+  · exact at_used a _ (main_used i false).1
+  · simp only [gather,at_used a _ (main_used i true).1,at_used a _ (main_used i false).2,
+      at_used a _ (main_used i true).2,palette]
+  · simp [gather,at_used a _ ((ban_used e.val false).mpr e.property),
+      at_used a _ ((ban_used e.val true).mpr e.property),palette,e.property]
+
+private def pinned (c : Used (names k) → Color) := siteColor k c F=1 ∧
+  (T ∈ names k → siteColor k c T=4) ∧ (D ∈ names k → siteColor k c D=7)
+
+private theorem painted (a : Config k) : pinned (paint a) := by
+  refine ⟨at_used a _ (root_used k),fun h => at_used a _ h,fun h => at_used a _ h⟩
+
+private theorem restore (c : Used (names k) → Color) (h : pinned c) : paint (gather c)=c := by
+  funext v
+  have val : siteColor k c v.val=c v := by simp [siteColor,valAt,v.property]
+  rw [← val]
+  rcases v with ⟨i|⟨s,b⟩,hv⟩
+  · fin_cases i
+    · exact h.1.symm
+    · exact (h.2.1 hv).symm
+    · exact (h.2.2 hv).symm
+  · cases s with
+    | main i => cases b <;> rfl
+    | unary i => cases b <;> rfl
+    | ban e =>
+      have he := (ban_used e b).mp hv
+      cases b <;> simp [paint,gather,palette,he]
+
+variable {R : Type*} [CommRing R]
+
+private def domainTerm (f t s h : Color) : R :=
+  kernel (-7) h f * kernel (-7) h t * kernel (-49) s h
+private def oneTerm (z : R) (s : Color) (q : Color × Color × Color) : R :=
+  domainTerm 1 4 s q.1 * domainTerm 1 7 q.2.1 q.2.2 *
+  (kernel (-7) s q.2.1 * kernel (-14) q.2.1 7 * kernel z q.2.1 1 * kernel (-8) s 1)
+private def banTerm (s t : Color) (q : Color × Color) : R :=
+  domainTerm 1 7 q.1 q.2 * (kernel (-7) s q.1 * kernel (-7) t q.1 * kernel (-14) q.1 1)
+
+private theorem one_sum (z : R) (s : Color) :
+    ∑ q, oneTerm z s q=domain R 1 4 s * unary z s := by
+  let u (y : Color) := kernel (-7) s y * kernel (-14) y 7 * kernel z y 1 * kernel (-8) s 1
+  change (∑ q : Color × Color × Color, domainTerm 1 4 s q.1 * domainTerm 1 7 q.2.1 q.2.2 * u q.2.1)=_
+  simp only [Fintype.sum_prod_type,mul_assoc]
+  simp_rw [← Finset.mul_sum,← Finset.sum_mul]
+  rfl
+
+private theorem ban_sum (s t : Color) : ∑ q, banTerm (R:=R) s t q=exclusion R s t := by
+  simp only [Fintype.sum_prod_type,banTerm,domainTerm,exclusion,domain,Finset.sum_mul]
+
+private theorem expanded_graph (w : Vars k → R) :
+    (∑ a : Config k, (∏ i, oneTerm (w i) (a.1 i) (a.2.1 i)) *
+      ∏ e : Conflict k, banTerm (a.1 e.val.1) (a.1 e.val.2) (a.2.2 e)) =
+    graph (boardEdges k) w := by
+  classical
+  unfold graph
+  simp only [Fintype.sum_prod_type]
+  apply Finset.sum_congr rfl
+  intro p _
+  rw [← Finset.prod_attach (boardEdges k) (fun e => exclusion R (p e.1) (p e.2))]
+  simp only [Finset.attach_eq_univ,← one_sum,← ban_sum,Fintype.prod_sum,Finset.sum_mul,Finset.mul_sum]
+  rw [Finset.sum_comm]
+
+variable [Algebra ℚ R]
+
+private def edgeValue (A : Matrix (Fin k) (Fin k) R) (s : Vertex k → Color) (e : Edge k) :=
+  kernel (readLabel A e.2.2) (s e.1) (s e.2.1)
+
+private theorem core_sum (A : Matrix (Fin k) (Fin k) R) :
+    corePartition A = ∑ a : Config k, ((coreEdges k).map (edgeValue A (palette a))).prod := by
+  classical
+  let summand (c : Used (names k) → Color) :=
+    if pinned c then ((coreEdges k).map (edgeValue A (siteColor k c))).prod else 0
+  have orig : corePartition A=∑ c, summand c := by
+    unfold corePartition partition
+    apply Finset.sum_congr rfl
+    intro c _
+    unfold summand
+    apply ite_congr <;> intros <;> rfl
+  rw [orig]
+  have off (c : Used (names k) → Color) (_ : c ∈ Finset.univ) (out : c ∉ Finset.univ.image paint) :
+      summand c=0 := by
+    apply ite_eq_right
+    intro h
+    exact out (Finset.mem_image.mpr ⟨gather c,Finset.mem_univ _,restore c h⟩)
+  rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image paint)) off,
+    Finset.sum_image (fun _ _ _ _ h => by simpa only [inverse] using congrArg gather h)]
+  apply Finset.sum_congr rfl
+  intro a _
+  dsimp only [summand]
+  rw [ite_eq_left (painted a)]
+  congr 1
+  apply List.map_congr_left
+  intro e he
+  have used (v : Vertex k) (hv : v=e.1 ∨ v=e.2.1) : v ∈ names k := by
+    apply List.mem_cons_of_mem
+    apply List.mem_flatMap.mpr
+    exact ⟨e,List.mem_append_left _ he,by simpa using hv⟩
+  simp only [edgeValue,at_used a _ (used _ (Or.inl rfl)),at_used a _ (used _ (Or.inr rfl))]
+
+omit [Algebra ℚ R] in
+private theorem ordered_prod (v : Vars k × Vars k → R) :
+    ((orderedEdges k).map v).prod=∏ e ∈ boardEdges k, v e := by
+  classical
+  let f := fun j : Fin ((Area k+k)*(Area k+k)) => v (finProdFinEquiv.symm j)
+  let es := (boardEdges k).image finProdFinEquiv
+  unfold orderedEdges
+  rw [List.map_map]
+  change ((es.sort (· ≤ ·)).map f).prod=_
+  rw [((Finset.sort_perm_toList es (· ≤ ·)).map f).prod_eq,Finset.prod_map_toList,
+    Finset.prod_image (fun _ _ _ _ h => finProdFinEquiv.injective h)]
+  simp
+
+private theorem variable_value (A : Matrix (Fin k) (Fin k) R) (a : Config k) (i : Vars k) :
+    ((variableEdges i).map (edgeValue A (palette a))).prod=
+      oneTerm (readLabel A (cellLabel i)) (a.1 i) (a.2.1 i) := by
+  simp [variableEdges,domainEdges,edgeValue,node,palette,F,D,T,oneTerm,domainTerm,readLabel,map_ofNat]
+  ring
+
+private theorem conflict_value (A : Matrix (Fin k) (Fin k) R) (a : Config k) (e : Conflict k) :
+    ((exclusionEdges e.val).map (edgeValue A (palette a))).prod=
+      banTerm (a.1 e.val.1) (a.1 e.val.2) (a.2.2 e) := by
+  simp [exclusionEdges,domainEdges,edgeValue,node,palette,F,D,banTerm,domainTerm,readLabel,map_ofNat,e.property]
+  ring
+
+private theorem label_eq (A : Matrix (Fin k) (Fin k) R) (i : Vars k) :
+    readLabel A (cellLabel i)=ThreeLiteralReverseProjection.substitution A i := by
+  unfold cellLabel ThreeLiteralReverseProjection.substitution
+  cases finSumFinEquiv.symm i <;> simp [readLabel,ThreeLiteralReverseProjection.unflatten]
+
+theorem core_eq_graph (A : Matrix (Fin k) (Fin k) R) :
+    corePartition A=graph (boardEdges k) (ThreeLiteralReverseProjection.substitution A) := by
+  classical
+  rw [core_sum,← expanded_graph]
+  apply Finset.sum_congr rfl
+  intro a _
+  have flatten {α : Type} (xs : List α) (f : α → List (Edge k)) :
+      ((xs.flatMap f).map (edgeValue A (palette a))).prod=
+      (xs.map (fun x => ((f x).map (edgeValue A (palette a))).prod)).prod := by
+    induction xs with
+    | nil => rfl
+    | cons x xs ih => simp [ih]
+  simp only [coreEdges,List.map_append,List.prod_append,flatten]
+  congr 1
+  · simp only [← List.ofFn_eq_map,List.prod_ofFn,variable_value,label_eq]
+  · rw [ordered_prod]
+    rw [← Finset.prod_attach (boardEdges k)]
+    apply Finset.prod_congr Finset.attach_eq_univ
+    intro e _
+    exact conflict_value A a e
+
+/-- An ordinary projection from the actual one-diagonal-slot tape to the permanent, at every order. -/
+theorem permanent (A : Matrix (Fin k) (Fin k) R) :
+    MvPolynomial.aeval (project A) (family k)=A.permanent :=
+  (permanent_iff_core A).mpr (core_eq_graph A)
+
+theorem resources (k : ℕ) :
+    (labels k).length ≤ 72*k^3+96*k^2+60*k+6 ∧
+    (rawWindows k).length ≤ 72*k^3+96*k^2+60*k+9 ∧
+    exponent k ≤ 74*k^3+98*k^2+61*k+5 := by
+  have h := board_edge_bound k
+  have hw := window_bound k
+  rw [label_count]
+  unfold exponent interactions at *
+  simp only [Area,show k*k=k^2 by ring] at *
+  omega
 
 end D5.S3.Geometry.AngularReadouts.DiagonalSlotBoard
