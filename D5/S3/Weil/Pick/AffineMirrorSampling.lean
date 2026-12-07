@@ -147,7 +147,7 @@ private theorem cancellation_quadratic (beta a b c : ℝ)
   simp_rw [he]
   simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_succ,
     Pi.star_apply, Complex.star_def, Complex.conj_ofReal]
-  simp only [← Complex.ofReal_mul, ← Complex.ofReal_add, Complex.ofReal_re]
+  simp [Complex.add_re, Complex.mul_re, Complex.add_im, Complex.mul_im]
   field_simp [ha', hb', hc']
   ring
 
