@@ -14,6 +14,12 @@ triage: anchor
 
 # Energy-constrained Dobrushin curves
 
+## Verified locator
+
+[Journal DOI 10.1109/TIT.2019.2939474](https://doi.org/10.1109/TIT.2019.2939474)
+· [arXiv record](https://arxiv.org/abs/1808.03182)
+· [arXiv v1, Sections 4.2–4.3, equation (26) and Lemma 4.2](https://arxiv.org/pdf/1808.03182v1#page=14)
+
 In arXiv:1808.03182v1, §4.2, equation (26) takes the supremum of the output
 trace norm of the difference over states in the individual energy cap, with
 an upper bound on the input trace norm of the difference. Section 4.3, Lemma 4.2,
