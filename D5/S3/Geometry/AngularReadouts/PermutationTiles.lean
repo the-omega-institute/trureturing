@@ -7,6 +7,7 @@
    digest: The local five-state square grid is in weight-preserving bijection with permutations; its partition sum equals the matrix permanent. -/
 import Mathlib.LinearAlgebra.Matrix.Permanent
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Combinatorics.Hall.Finite
 
 namespace D5.S3.Geometry.AngularReadouts.PermutationTiles
 set_option autoImplicit false
@@ -166,5 +167,52 @@ theorem partition_eq_permanent (X : Matrix (Fin n) (Fin n) R) :
   classical
   unfold partition Matrix.permanent
   exact Fintype.sum_equiv (tileEquiv n) _ _ (fun g => weight_eq X g)
+
+/-- The Boolean support input is a bipartite adjacency matrix. Each supported
+permutation contributes exactly one to the five-state partition. -/
+theorem partition_boolean_eq_card (E : Fin n → Fin n → Bool) :
+    partition (Matrix.of fun i j => (E i j).toNat) =
+      (univ.filter (fun p : Equiv.Perm (Fin n) => ∀ j, E (p j) j = true)).card := by
+  classical
+  rw [partition_eq_permanent, Matrix.permanent, Finset.card_filter]
+  apply Finset.sum_congr rfl
+  intro p _
+  simp only [Matrix.of_apply]
+  by_cases full : ∀ j, E (p j) j = true
+  · simp [full]
+  · obtain ⟨j, bad⟩ := not_forall.mp full
+    have zero : (E (p j) j).toNat = 0 := by cases h : E (p j) j <;> simp_all
+    simpa [full] using (Finset.prod_eq_zero (s := (univ : Finset (Fin n)))
+      (f := fun k => (E (p k) k).toNat) (mem_univ j) zero)
+
+/-- Positivity of this restricted projection is precisely the existence of a
+perfect matching, with one endpoint selected in each column. -/
+theorem partition_boolean_pos_iff (E : Fin n → Fin n → Bool) :
+    0 < partition (Matrix.of fun i j => (E i j).toNat) ↔
+      ∃ p : Equiv.Perm (Fin n), ∀ j, E (p j) j = true := by
+  classical
+  rw [partition_boolean_eq_card, Finset.card_pos]
+  simp [Finset.Nonempty]
+
+/-- A zero value on Boolean input has a finite Hall obstruction: more
+columns than neighboring rows. The set encodes an n-bit negative witness. -/
+theorem partition_boolean_zero_iff (E : Fin n → Fin n → Bool) :
+    partition (Matrix.of fun i j => (E i j).toNat) = 0 ↔
+      ∃ s : Finset (Fin n), (s.biUnion (fun j => univ.filter (fun i => E i j))).card < s.card := by
+  classical
+  let neighbors (j : Fin n) := univ.filter (fun i => E i j)
+  have hall : (∀ s : Finset (Fin n), s.card ≤ (s.biUnion neighbors).card) ↔
+      ∃ p : Equiv.Perm (Fin n), ∀ j, E (p j) j = true := by
+    rw [Finset.all_card_le_biUnion_card_iff_existsInjective']
+    constructor
+    · rintro ⟨f, inj, hf⟩
+      refine ⟨Equiv.ofBijective f ⟨inj, Finite.surjective_of_injective inj⟩, ?_⟩
+      change ∀ j, E (f j) j = true
+      simpa [neighbors] using hf
+    · rintro ⟨p, hp⟩
+      exact ⟨p, p.injective, by simpa [neighbors] using hp⟩
+  have zero_iff (x : ℕ) : x = 0 ↔ ¬ 0 < x := by omega
+  rw [zero_iff, partition_boolean_pos_iff, ← hall]
+  simp only [not_forall, not_le, neighbors]
 
 end D5.S3.Geometry.AngularReadouts.PermutationTiles
