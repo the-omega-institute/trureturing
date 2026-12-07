@@ -18,7 +18,7 @@ private def cachedTerms (n : ℕ) (denominator : Array ℤ)
   tabulate (n - 1) fun k ↦
     (weightCoeffs (2 * n - 1) n k denominator ratios normalized, (chebyshevPair n k).1)
 
-private theorem endpointTerms_eq {n : ℕ} {denominator : Array ℤ}
+theorem endpointTerms_eq {n : ℕ} {denominator : Array ℤ}
     {ratios normalized : Array (Array ℤ)} {terms : Array (Array ℤ × Array ℤ)}
     (hd : denominatorCoeffs (2 * n - 1) n = denominator)
     (hr : tabulate (n + 1) (clearedRatioCoeffs (2 * n - 1) n) = ratios)
@@ -27,13 +27,13 @@ private theorem endpointTerms_eq {n : ℕ} {denominator : Array ℤ}
     endpointTerms n = terms := by
   simpa only [endpointTerms, hd, hr, hn, cachedTerms] using ht
 
-private theorem endpointSquare_eq {n : ℕ} {denominator square : Array ℤ}
+theorem endpointSquare_eq {n : ℕ} {denominator square : Array ℤ}
     (hd : denominatorCoeffs (2 * n - 1) n = denominator)
     (hs : mulCoeffs (2 * n - 1) denominator denominator = square) :
     endpointDenominatorSquare n = square := by
   simpa only [endpointDenominatorSquare, hd] using hs
 
-private def parameterRow (n i : ℕ) (square : Array ℤ)
+def parameterRow (n i : ℕ) (square : Array ℤ)
     (terms : Array (Array ℤ × Array ℤ)) : Array ℤ :=
   tabulate (n - 3 + 1) (marginBernstein n (n - 3).factorial
     (marginCoefficients n i square terms))
@@ -46,58 +46,58 @@ private theorem checked_of_replay {n fuel : ℕ} {square : Array ℤ}
     checkEndpointMinimum n fuel = true := by
   simpa only [checkEndpointMinimum, hs, ht, parameterRow] using hrows
 
-private theorem checkRow_leaf {d fuel : ℕ} {row : Array ℤ}
+theorem checkRow_leaf {d fuel : ℕ} {row : Array ℤ}
     (h : rowNonneg d row = true) : checkRow d fuel row = true := by
   cases fuel <;> simp [checkRow, h]
 
-private theorem checkRow_split {d fuel : ℕ} {row left right : Array ℤ}
+theorem checkRow_split {d fuel : ℕ} {row left right : Array ℤ}
     (h : splitRow d row = (left, right))
     (hl : checkRow d fuel left = true) (hr : checkRow d fuel right = true) :
     checkRow d (fuel + 1) row = true := by
   simp [checkRow, h, hl, hr]
 
-private theorem checkRow_replace {d fuel : ℕ} {original row : Array ℤ}
+theorem checkRow_replace {d fuel : ℕ} {original row : Array ℤ}
     (h : original = row) (hc : checkRow d fuel row = true) :
     checkRow d fuel original = true := h ▸ hc
 
-private theorem all_cons {i : ℕ} {is : List ℕ} {p : ℕ → Bool}
+theorem all_cons {i : ℕ} {is : List ℕ} {p : ℕ → Bool}
     (hi : p i = true) (hs : is.all p = true) : (i :: is).all p = true := by
   simp [hi, hs]
 
-private theorem map_cons_eq {α : Type} (f : ℕ → α) {i : ℕ} {is : List ℕ}
+theorem map_cons_eq {α : Type} (f : ℕ → α) {i : ℕ} {is : List ℕ}
     {value : α} {values : List α}
     (h : f i = value) (hs : is.map f = values) :
     (i :: is).map f = value :: values :=
   congrArg₂ List.cons h hs
 
-private theorem tabulate_of_map {α : Type} {width : ℕ} {f : ℕ → α}
+theorem tabulate_of_map {α : Type} {width : ℕ} {f : ℕ → α}
     {values : List α} (h : (List.range width).map f = values) :
     tabulate width f = Array.mk values :=
   congrArg List.toArray h
 
 open Lean Meta Elab Tactic
 
-private meta def quoteInt : ℤ → Expr
+meta def quoteInt : ℤ → Expr
   | .ofNat n => mkApp (mkConst ``Int.ofNat) (mkRawNatLit n)
   | .negSucc n => mkApp (mkConst ``Int.negSucc) (mkRawNatLit n)
 
-private meta def quoteArray (type : Expr) (quoteElem : α → Expr) (xs : Array α) : Expr :=
+meta def quoteArray (type : Expr) (quoteElem : α → Expr) (xs : Array α) : Expr :=
   let nil := mkApp (mkConst ``List.nil [.zero]) type
   let cons := mkApp (mkConst ``List.cons [.zero]) type
   let entries := xs.foldr (fun x rest ↦ mkApp2 cons (quoteElem x) rest) nil
   mkApp2 (mkConst ``Array.mk [.zero]) type entries
 
-private meta def quoteRow (row : Array ℤ) : Expr :=
+meta def quoteRow (row : Array ℤ) : Expr :=
   quoteArray (mkConst ``Int) quoteInt row
 
-private meta def rowType : Expr := toTypeExpr (Array ℤ)
+meta def rowType : Expr := toTypeExpr (Array ℤ)
 
-private meta def quotePair (p : Array ℤ × Array ℤ) : Expr :=
+meta def quotePair (p : Array ℤ × Array ℤ) : Expr :=
   mkApp4 (mkConst ``Prod.mk [.zero, .zero]) rowType rowType (quoteRow p.1) (quoteRow p.2)
 
 -- The executable recurrence proposes a literal right-hand side. The kernel
 -- checks each equation by reflexivity and the remaining stages use the theorem.
-private meta def proveEq (lhs rhs : Expr) : MetaM Expr := do
+meta def proveEq (lhs rhs : Expr) : MetaM Expr := do
   let statement ← mkEq lhs rhs
   let proof ← mkEqRefl rhs
   return mkConst (← withOptions (Elab.async.set · false) do mkAuxLemma [] statement proof)
