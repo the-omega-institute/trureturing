@@ -23,3 +23,122 @@ Take normalized finite input states satisfying \(a\sigma\leq\rho\leq b\sigma\) f
 Let \(S_K\) be the chord spline of the recorded output values. Replacing \((H,K)\) by \((\max(H,S_K),S_K)\) preserves both records and decreases the pointwise gap. The output slope law is then fixed at the grid knots. Conditional Jensen replaces each input cell in each martingale row by its mean. Minimizing the sum of the resulting relative-entropy perspectives gives the sharp lower endpoint. The upper endpoint uses the input chord spline and minimizes output entropy by averaging within cells. Finite classical channels attain both bounds, using at most \(N(N+1)\) input symbols and \(N+1\) output symbols for the lower endpoint and \(N+1\) input symbols and \(N\) output symbols for the upper endpoint.
 
 For knots \((1/2,1,3/2)\) and central input and output values \(1/5\) and \(1/20\), the sharp interval is approximately \([0.056697902,0.099646847]\) nats. The exact lower bound is strictly greater than the lower bound from separate entropy optimizations. The result allows arbitrary finite dimensions and channels. The observations are exact optimal testing values. Converting the entropy loss into a thermodynamic cost requires specifying the implementation. [Derivation and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1618#issuecomment-7457070710)
+
+## Reflected states and hidden entropy loss
+
+For a normalized reference and an order-bounded signed perturbation, the
+trace of the positive part of the signed pencil is the call curve of a
+mean-zero law on the interval from minus one to one. The two reflected
+states use opposite laws from this single curve. The supported
+hockey-stick formula gives their difference in relative entropy by
+integrating the odd part of the scalar entropy. Channel data processing
+orders the two slope laws by convex order. Supporting lines give sharp
+suprema of 0.236336462632 nats for the relative-entropy loss gap and
+0.179239390551 nats when the input relative entropies agree. Here the
+output reference is the image of the input reference.
+
+For the maximally mixed reference and maximally mixed local marginals,
+all labeled balanced binary product projective entropies identify the
+state up to the sign of the perturbation. Equal input relative entropies
+are equivalent to equal input von Neumann entropy. The exact worst-case
+error of defect estimation is half the corresponding gap. Finite
+local pinching in equal local dimensions approaches both suprema.
+For equal input entropy, a two-qubit classical-output channel attains
+the second constant exactly.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7471576055)
+
+Local pinching can approach the two gaps with five and three projective
+record sectors, respectively. Seven sectors are necessary and sufficient
+for the second gap within the trace-zero Hermitian involution class.
+Projection-sum bounds give the dimension-independent lower bounds.
+The constructions can use equal-rank sectors, with exactly uniform
+classical environment outcomes for both states.
+[Arity proofs and constructions](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7471605215)
+
+Requiring equal full spectra gives the exact minimum of four sectors.
+If three sectors could approach the sharp gap, the active part of the
+pinched spectrum would produce three approximate projections whose sum
+has a symmetric limiting spectrum. Pairing that sum with its conjugate
+and complementing the six projections places the scalar limit in a
+forbidden interval. The four-sector construction pairs the two halves
+of an eight-projection scalar sum. In equal local dimension eight an
+explicit rational example already gives a gap of log(256/125)/4 nats.
+[Isospectral proof and witness](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7471851781)
+
+For r pairwise mutually unbiased local bases the corresponding pinched
+perturbations are orthogonal in normalized Hilbert–Schmidt norm. If the
+input entropies agree and p is the normalized second moment of the input
+perturbation, the sum of the absolute loss gaps is at most r F(p/r).
+Here F(v) is the sharp odd-entropy expectation at mean zero and second
+moment at most v, given by (g(v)−v g(1))/(1+v) for 0≤v≤1/2, where
+g(t)=(1+t)log(1+t)−(1−t)log(1−t). For two bases and p>0 the
+fourth-moment inequality gives a strict improvement to 2F(p/2).
+[Purity-dependent bounds](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7471924209)
+
+Over all purities, the sharp two-basis supremum is 2F(sqrt(2)−1).
+A positive-polynomial trace identity bounds the third moment of
+both outputs' sum.
+An entropy majorant of degree three gives the sharp upper bound.
+Reflected involutions in complementary tensor product bases approach
+it in equal local dimensions with maximally mixed marginals. Finite
+nonattainment follows from the irrational limiting spectral weight.
+The sharp worst-case sum of absolute errors when estimating both losses
+from the complete balanced record is half the sharp gap.
+For the coherent copy of a basis outcome, the record's conditional
+entropy given the retained system is the negative of the pinching
+loss. Dephasing the record sets this conditional entropy to zero and
+increases the joint entropy by the pinching loss. A work calculation
+additionally specifies the thermal model and retained side information.
+[Sharp joint theorem and stability](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7472209887)
+
+With arbitrary input entropies, two complementary local pinchings
+have a joint upper bound of 2B−1/40, where B is the unrestricted
+single-channel constant above. Two fixed output spectral projections
+control the integrated input spectral tail through their overlap.
+Diagonalizing the sum of their partial traces reduces the operator
+bound to centered two-atom scalar laws. The midpoint
+of the two loss vectors minimizes the worst-case sum of absolute
+estimation errors, giving half the joint gap on each record fiber.
+Explicit examples with both outputs commuting have gaps
+0.421152227817, 0.422490208880, and 0.422693738748 nats in equal local
+dimensions 18, 288, and 12544. Both dephasings send each hidden cell
+to its scalar mean.
+For input perturbations with spectrum {−1,4/5} the sharp joint gap is
+0.417770832737 nats, attained in local dimension 18. Two positive
+trace polynomials with asymmetric endpoints control the sum of both
+pinched cubic moments.
+[Unequal-input bounds and exact fixed-spectrum theorem](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7472636606)
+
+For commuting outputs in two mutually unbiased local bases, the exact
+supremum equals the supremum of a classical grid functional.
+The row and column labels are independent within each block of the
+finite-dimensional decomposition of the first-site algebra.
+The margins of the mean-zero grid are the two measured spectra.
+The input term uses the least concave majorant of the odd entropy.
+Both pinchings erase the hidden basis within each grid cell in the
+converse construction. For fixed margins the remaining concave
+optimization has an exact dual with additive row and column
+potentials. The commuting supremum is at most 2B−9/250, or
+approximately 0.436672925264 nats. Independent row and column
+threshold events bound the input spectral tail at every threshold.
+[Commuting-output characterization and finite witnesses](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7472636606)
+
+For the commuting supremum a positive series for the conjugate kernel
+reduces additive-potential estimates to diagonal pairs of identical
+laws. Rounding while preserving the two means and bounding the
+interpolation error gives an exact upper certificate of 0.4226975
+nats. A rational commuting witness gives more than 0.4226969489
+nats and also supplies the lower bound for general outputs.
+[Diagonal certificate and rational witness](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7473809188)
+
+The exact commuting supremum is 0.422696948974170248 nats
+numerically. Its exact definition uses the unique stationary point
+of a scalar function of the positive weight, positive mean, and
+positive-side potential. The capped conjugate kernel reduces the
+dual estimate to identical two-atom laws. A global spline certificate
+localizes the maximizer, and interval bounds certify an interior
+saddle, grid feasibility, and strict concavity of the remaining
+one-variable objective. The resulting symmetric grid has two
+conditional means on each coordinate. The finite quantum grid
+construction approaches the supremum in the commuting class.
+[Exact sharp value and support theorem](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7473959824)
