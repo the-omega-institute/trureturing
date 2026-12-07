@@ -1,0 +1,1031 @@
+{
+  "artifact_id": 16088228724,
+  "artifact_sha256": "d99ccabbe53ce13ac5cde7faf1a7ce8319245f3fd9c72959c00a378037e6f6f0",
+  "base": "f32f178518e7f139f3104954a00dde68cc062c0a",
+  "comparison": {
+    "controller": "277ea353c7d51b844e77c1908f013a57224ba920",
+    "head": "0ba06379d707ccae8055db12c906fe52163c2832",
+    "receipt_sha256": "1594c360225203dd36d836e12680d047fe5ade7952856bca04020140904ba814",
+    "sha256": "ae916341175499faf34fe9d0bee1140f23dd78025026ebae940a16f0c636ccd5"
+  },
+  "comparison_cases": [
+    "absent-make",
+    "absent-select",
+    "apple-shasum",
+    "baseline-sha256sum",
+    "effective-sha256sum",
+    "head-binary",
+    "head-genuine",
+    "head-install",
+    "head-retired-ensure",
+    "head-retired-managed",
+    "head-retired-select",
+    "historical-install-tools",
+    "original-binary",
+    "original-genuine",
+    "original-install",
+    "restored-binary",
+    "restored-genuine",
+    "restored-install",
+    "restored-retired-ensure",
+    "restored-retired-managed",
+    "restored-retired-select",
+    "retired-lake-version",
+    "retired-report-source-ensure",
+    "retired-supplemental-parser",
+    "withdrawn-binary",
+    "withdrawn-genuine",
+    "withdrawn-historical-make",
+    "withdrawn-install",
+    "withdrawn-protocol",
+    "withdrawn-retired-ensure",
+    "withdrawn-retired-managed",
+    "withdrawn-retired-select",
+    "wrong-attempt-checksum",
+    "wrong-attempt-make",
+    "wrong-attempt-select",
+    "wrong-digest-checksum",
+    "wrong-digest-make",
+    "wrong-digest-select",
+    "wrong-pin-checksum",
+    "wrong-pin-make",
+    "wrong-pin-select",
+    "wrong-run-checksum",
+    "wrong-run-make",
+    "wrong-run-select",
+    "wrong-source-checksum",
+    "wrong-source-make",
+    "wrong-source-select"
+  ],
+  "head": "91f18d6d9d877e18f2b3fcc02e0645577ae9ac3f",
+  "historical": "a474aa717d280dccb1781aed704aa472c8872084",
+  "historical_fixed": {
+    "first_hosted_run": 47894727739,
+    "head": "06f3ea9714612a36d412c8f01f2f47f7bcf62453",
+    "pr": 41435
+  },
+  "merge_base": "f32f178518e7f139f3104954a00dde68cc062c0a",
+  "original": "958ddc3f71e342431d792ffddb128604bdc56a98",
+  "parent_attempt": 1,
+  "parent_run": 47880040704,
+  "predecessor_profile_sha256": "07baedb6b29a3466d04feaa30d7346cd8121aeaeea03ef1431792a79d46d3e4d",
+  "production_files": {
+    ".github/workflows/ci-lean-generation-compile.yml": "bf06b3ae2326e0ea12d1727a692a0b85a97df2b1dc5e40885e8d6a1fc288f726",
+    "Meta/FILEMAP.toml": "a2eac8effc9afc5a44d8d5e41e39d36468a96865e8a50818b36073bae135868c",
+    "Meta/compiler-producer/mise.toml": "384ac28a4e072f87e8fa6ae149b9b5fba6dcdcd3be9db4b077417c1cf385c401",
+    "Meta/compiler-worker-selection/mise.toml": "2cd11789c9ef9c7b24eff29716fb5cce1186dbe055bac20adb2baecb5619962a"
+  },
+  "rehearsal": false,
+  "release": {
+    "assets": {
+      "trureturing-compiler-cache-linux-aarch64.tar.gz": "e20adc7859a2e8d523b5f5396116ceffeed552248f9dd6673be56daff7c2a9f9",
+      "trureturing-compiler-cache-linux-x86_64.tar.gz": "bf2f95ce46db9520d4c01a6bc01728805b6953334e3ad8e9366293277b0b4b51",
+      "trureturing-compiler-cache-macos-aarch64.tar.gz": "6145e4144164722515b3a435c7172ff2fb8022357c09ba1ec84030c5fdbb1693"
+    },
+    "attempt": 1,
+    "checksum_manifest": "2c972ab67e375f45ca9229c6906f460e7793cf253810b6f158572df122da0117",
+    "issue": 265,
+    "jobs": [
+      {
+        "id": 146881321626,
+        "runner": "ubuntu-24.04",
+        "steps": {
+          "Build and exercise the adapter with the released planner": "success",
+          "Complete job": "success",
+          "Package the installed fetch command and admission inputs": "success",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Post Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+          "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Set up job": "success",
+          "Verify the production compiler and report entry points": "success"
+        },
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47891115714/job/146881321626"
+      },
+      {
+        "id": 146881321003,
+        "runner": "ubuntu-24.04-arm",
+        "steps": {
+          "Build and exercise the adapter with the released planner": "success",
+          "Complete job": "success",
+          "Package the installed fetch command and admission inputs": "success",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+          "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "skipped",
+          "Set up job": "success",
+          "Verify the production compiler and report entry points": "skipped"
+        },
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47891115714/job/146881321003"
+      },
+      {
+        "id": 146881321391,
+        "runner": "macos-15",
+        "steps": {
+          "Build and exercise the adapter with the released planner": "success",
+          "Complete job": "success",
+          "Package the installed fetch command and admission inputs": "success",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Post Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+          "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Set up job": "success",
+          "Verify the production compiler and report entry points": "success"
+        },
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47891115714/job/146881321391"
+      }
+    ],
+    "pr": 266,
+    "real_local_replays": [
+      {
+        "checkout": "ebde173d2c6de10d0f81eefcc3ed93aa170bfdf6",
+        "correct_attempt": "reuse",
+        "different_attempt": "declined",
+        "dll_sha256": "46803f136f90ff905a6b156aea3b3da2523c8293ad3dd218e856cb5cf6d8ffd7"
+      },
+      {
+        "checkout": "5ca58ad50c2c8d2c7dcc1b961358c5a3df940067",
+        "correct_attempt": "reuse",
+        "different_attempt": "declined",
+        "dll_sha256": "c25e4b8ab5100a81d91195c334371f11747d7d0fecdff6d4ba3a39f5bce663ea"
+      }
+    ],
+    "release_url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiler-cache-v0.1.0-alpha.31.pr.266",
+    "repo": "the-omega-institute/trureturing-harness-lean",
+    "run": 47891115714,
+    "source": "1b70a670f91db1615ca531995eb2836b20acaedd",
+    "suite": 129474653917,
+    "tag": "compiler-cache-v0.1.0-alpha.31.pr.266"
+  },
+  "restored": "2249c6367eb469dcb23feb241463171a8783bf4b",
+  "retired": "fe9fe55c613f8a74b7f73fcef160237e859de378",
+  "selector_release": {
+    "assets": {
+      "trureturing-compiler-cache-linux-aarch64.tar.gz": "578dcf88a58aa211569e8cfa65fef1cbf1b4636e53f14e55c5b407f773b750a5",
+      "trureturing-compiler-cache-linux-x86_64.tar.gz": "b9820573efaa1dda8fd67eca71025bae706162a625c6ff89d67fd1dc7a4c1ed7",
+      "trureturing-compiler-cache-macos-aarch64.tar.gz": "171d39b709e6049e137b4c890ea00fb16ae6b940700b4aaed7c82384e93ee147"
+    },
+    "attempt": 1,
+    "binary": "trureturing-compiler-publication",
+    "binary_sha256": "0157580e325b8640cefb95626646bfe0de57a30ae62b12b3a382f39fcc836d38",
+    "checksum_manifest": "b5a58fea28a2ad0e66e839a0b81f609041062cdfedffc4dc4d5a6428cd435b93",
+    "driver_mise_tool": "http:trureturing-compiler-worker-selection",
+    "driver_profile": "Meta/compiler-worker-selection/mise.toml",
+    "driver_profile_sha256": "2cd11789c9ef9c7b24eff29716fb5cce1186dbe055bac20adb2baecb5619962a",
+    "issue": 270,
+    "jobs": [
+      {
+        "artifact_id": 16096976455,
+        "checkout": "0b0b5b6b575144945c15d284a0af28caa8b90b40",
+        "id": 146919253558,
+        "log_sha256": "ee5e1a8d6e907c52a57afe68bcdd45bf27f1201cc70012fd3d26b9cd08ff96ab",
+        "native": [
+          3,
+          1,
+          2,
+          7,
+          6
+        ],
+        "runner": "ubuntu-24.04",
+        "steps": {
+          "Build and exercise the adapter with the released planner": "success",
+          "Complete job": "success",
+          "Package the installed fetch command and admission inputs": "success",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Post Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+          "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Set up job": "success",
+          "Verify the production compiler and report entry points": "success"
+        },
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47902599388/job/146919253558",
+        "verus": [
+          7,
+          24,
+          8,
+          10
+        ]
+      },
+      {
+        "artifact_id": 16096073455,
+        "checkout": "0b0b5b6b575144945c15d284a0af28caa8b90b40",
+        "id": 146919254188,
+        "log_sha256": "d7e798dab51c40baa3b2f985ab42ffd6be500fe902f43bbf4ad7dda4049f055c",
+        "native": [
+          3,
+          1,
+          2,
+          7,
+          6
+        ],
+        "runner": "ubuntu-24.04-arm",
+        "steps": {
+          "Build and exercise the adapter with the released planner": "success",
+          "Complete job": "success",
+          "Package the installed fetch command and admission inputs": "success",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+          "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "skipped",
+          "Set up job": "success",
+          "Verify the production compiler and report entry points": "skipped"
+        },
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47902599388/job/146919254188",
+        "verus": []
+      },
+      {
+        "artifact_id": 16095639242,
+        "checkout": "0b0b5b6b575144945c15d284a0af28caa8b90b40",
+        "id": 146919254080,
+        "log_sha256": "cd8b916ba6c3da5dfb7dbea9a21b5c2e9470dc2dd3de988563c4aac063cd5a71",
+        "native": [
+          3,
+          1,
+          2,
+          7,
+          6
+        ],
+        "runner": "macos-15",
+        "steps": {
+          "Build and exercise the adapter with the released planner": "success",
+          "Complete job": "success",
+          "Package the installed fetch command and admission inputs": "success",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Post Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+          "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Set up job": "success",
+          "Verify the production compiler and report entry points": "success"
+        },
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47902599388/job/146919254080",
+        "verus": [
+          7,
+          24,
+          8,
+          10
+        ]
+      }
+    ],
+    "parent_payload_profile": "Meta/compiler-producer/mise.toml",
+    "pr": 271,
+    "real_replays": {
+      "artifact_id": 16088228724,
+      "artifact_sha256": "d99ccabbe53ce13ac5cde7faf1a7ce8319245f3fd9c72959c00a378037e6f6f0",
+      "historical": "a474aa717d280dccb1781aed704aa472c8872084",
+      "mode": "public",
+      "parent_attempt": 1,
+      "parent_run": 47880040704,
+      "records": {
+        "0-baseline-parent-current-consume": {
+          "argv": [
+            "dotnet",
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiled-judge-runtime/0.1.0-beta.1.pr.205/managed/StrataLint.Lean.dll",
+            "lean-utility-input",
+            "--targets",
+            "D5.S0.Rewriting.TalmageListReversalRefutation"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "fda42a845b5f34559729c3b2abd2d27e9be1312f520e36e8212da816b44afe67"
+        },
+        "0-baseline-parent-current-make": {
+          "argv": [
+            "bash",
+            "--noprofile",
+            "--norc",
+            "-eo",
+            "pipefail"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "a9aa2d008f53b3049a704e5891d15157e1e9bc4e9b7bacdbfef7c3add3a20d2c"
+        },
+        "0-baseline-parent-current-managed": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.32.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-managed",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/retired/Meta/lean-cache-ensure",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/inputs/managed-selector"
+          ],
+          "exit": 0,
+          "stderr_sha256": "c76dcdca80547796830afdeec567480781d4f2435981ea5fa664f357b904e427",
+          "stdout_sha256": "784c70abfb47bff5a24837caeb276fab6df9e921c90752c064b7a408a9259c22"
+        },
+        "0-baseline-parent-current-parent": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.32.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-parent",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/workflow/Meta/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/historical",
+            "47880040704",
+            "1"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "1-current-parent-current-consume": {
+          "argv": [
+            "dotnet",
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiled-judge-runtime/0.1.0-beta.1.pr.205/managed/StrataLint.Lean.dll",
+            "lean-utility-input",
+            "--targets",
+            "D5.S0.Rewriting.TalmageListReversalRefutation"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "fda42a845b5f34559729c3b2abd2d27e9be1312f520e36e8212da816b44afe67"
+        },
+        "1-current-parent-current-managed": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.33.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-managed",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/retired/Meta/lean-cache-ensure",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/inputs/managed-selector"
+          ],
+          "exit": 0,
+          "stderr_sha256": "c76dcdca80547796830afdeec567480781d4f2435981ea5fa664f357b904e427",
+          "stdout_sha256": "784c70abfb47bff5a24837caeb276fab6df9e921c90752c064b7a408a9259c22"
+        },
+        "1-current-parent-current-parent": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.33.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-parent",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/workflow/Meta/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/historical",
+            "47880040704",
+            "1"
+          ],
+          "exit": 0,
+          "stderr_sha256": "41bfa70c166685e67a14eb6d2d182292dd2c3b20d12c841de5058a43390d525d",
+          "stdout_sha256": "d459faeff6d0b4c0371fca61b14a30e260eea09a094aef7de91eda6b90b4b007"
+        },
+        "1-current-parent-current-wrong-attempt": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.33.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-parent",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/workflow/Meta/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/historical",
+            "47880040704",
+            "2"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e0cd1050088d7d87037f66c9b60563457926b3dd5c1f0dc8d52905c11f6a8405",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "2-current-parent-predecessor-consume": {
+          "argv": [
+            "dotnet",
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiled-judge-runtime/0.1.0-beta.1.pr.205/managed/StrataLint.Lean.dll",
+            "lean-utility-input",
+            "--targets",
+            "D5.S0.Rewriting.TalmageListReversalRefutation"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "fda42a845b5f34559729c3b2abd2d27e9be1312f520e36e8212da816b44afe67"
+        },
+        "2-current-parent-predecessor-make": {
+          "argv": [
+            "bash",
+            "--noprofile",
+            "--norc",
+            "-eo",
+            "pipefail"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "6f8fc4bacd2ba181928247104cbf6976db544300d0e0195e7e8d5e791a798073"
+        },
+        "2-current-parent-predecessor-managed": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.33.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-managed",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/retired/Meta/lean-cache-ensure",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/inputs/managed-selector"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e066ac316a0b95e114115c56f063da96b8830213e826204199cf62cd386a0e7b",
+          "stdout_sha256": "784c70abfb47bff5a24837caeb276fab6df9e921c90752c064b7a408a9259c22"
+        },
+        "2-current-parent-predecessor-parent": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.33.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-parent",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/workflow/Meta/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/historical",
+            "47880040704",
+            "1"
+          ],
+          "exit": 0,
+          "stderr_sha256": "ec4d1390e728bb870f1eee3f4ebc3b42573c1d00f97303789e4862f1c2dbb636",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "3-current-parent-current-consume": {
+          "argv": [
+            "dotnet",
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiled-judge-runtime/0.1.0-beta.1.pr.205/managed/StrataLint.Lean.dll",
+            "lean-utility-input",
+            "--targets",
+            "D5.S0.Rewriting.TalmageListReversalRefutation"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "fda42a845b5f34559729c3b2abd2d27e9be1312f520e36e8212da816b44afe67"
+        },
+        "3-current-parent-current-managed": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.33.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-managed",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/retired/Meta/lean-cache-ensure",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/inputs/managed-selector"
+          ],
+          "exit": 0,
+          "stderr_sha256": "c76dcdca80547796830afdeec567480781d4f2435981ea5fa664f357b904e427",
+          "stdout_sha256": "784c70abfb47bff5a24837caeb276fab6df9e921c90752c064b7a408a9259c22"
+        },
+        "3-current-parent-current-parent": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.33.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-parent",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/workflow/Meta/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/historical",
+            "47880040704",
+            "1"
+          ],
+          "exit": 0,
+          "stderr_sha256": "633ea07ad9c4720b4bd7010baa805687773716fe0eb8c03cd6ea919d754054b5",
+          "stdout_sha256": "d459faeff6d0b4c0371fca61b14a30e260eea09a094aef7de91eda6b90b4b007"
+        },
+        "3-current-parent-current-wrong-attempt": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.33.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-parent",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/workflow/Meta/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/historical",
+            "47880040704",
+            "2"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e0cd1050088d7d87037f66c9b60563457926b3dd5c1f0dc8d52905c11f6a8405",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "4-baseline-parent-current-consume": {
+          "argv": [
+            "dotnet",
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiled-judge-runtime/0.1.0-beta.1.pr.205/managed/StrataLint.Lean.dll",
+            "lean-utility-input",
+            "--targets",
+            "D5.S0.Rewriting.TalmageListReversalRefutation"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "fda42a845b5f34559729c3b2abd2d27e9be1312f520e36e8212da816b44afe67"
+        },
+        "4-baseline-parent-current-make": {
+          "argv": [
+            "bash",
+            "--noprofile",
+            "--norc",
+            "-eo",
+            "pipefail"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "5c47dda5f6ae27f8e5e2d30a03bc63f33056d6601b2870ea83046054c127dfba"
+        },
+        "4-baseline-parent-current-managed": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.32.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-managed",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/retired/Meta/lean-cache-ensure",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/inputs/managed-selector"
+          ],
+          "exit": 0,
+          "stderr_sha256": "c76dcdca80547796830afdeec567480781d4f2435981ea5fa664f357b904e427",
+          "stdout_sha256": "784c70abfb47bff5a24837caeb276fab6df9e921c90752c064b7a408a9259c22"
+        },
+        "4-baseline-parent-current-parent": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.32.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-parent",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/workflow/Meta/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/historical",
+            "47880040704",
+            "1"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "5-current-parent-current-consume": {
+          "argv": [
+            "dotnet",
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiled-judge-runtime/0.1.0-beta.1.pr.205/managed/StrataLint.Lean.dll",
+            "lean-utility-input",
+            "--targets",
+            "D5.S0.Rewriting.TalmageListReversalRefutation"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "fda42a845b5f34559729c3b2abd2d27e9be1312f520e36e8212da816b44afe67"
+        },
+        "5-current-parent-current-managed": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.33.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-managed",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/retired/Meta/lean-cache-ensure",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/inputs/managed-selector"
+          ],
+          "exit": 0,
+          "stderr_sha256": "701ddf580cdd215d3e0fd64128f560cf0f84160eceb8ec1309c8bcf47e210aee",
+          "stdout_sha256": "784c70abfb47bff5a24837caeb276fab6df9e921c90752c064b7a408a9259c22"
+        },
+        "5-current-parent-current-parent": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.33.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-parent",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/workflow/Meta/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/historical",
+            "47880040704",
+            "1"
+          ],
+          "exit": 0,
+          "stderr_sha256": "505ae83b683e639c5237543766c9bb9876f4336b77bd32739bc41c886331d965",
+          "stdout_sha256": "d459faeff6d0b4c0371fca61b14a30e260eea09a094aef7de91eda6b90b4b007"
+        },
+        "5-current-parent-current-wrong-attempt": {
+          "argv": [
+            "/Users/macstudio2/.local/share/mise/installs/http-trureturing-compiler-worker-selection/0.1.0-alpha.33.pr.271/bin/trureturing-compiler-publication",
+            "select-worker-parent",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/workflow/Meta/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/compiler-producer",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/historical",
+            "47880040704",
+            "2"
+          ],
+          "exit": 0,
+          "stderr_sha256": "5ea094b3bdae7eed729ca290f4858279a4e754d1a7162ece7492ee93aa34c1f8",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "baseline-binary": {
+          "argv": [
+            "mise",
+            "-C",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/workflow/Meta/compiler-worker-selection",
+            "which",
+            "trureturing-compiler-publication",
+            "--tool",
+            "http:trureturing-compiler-worker-selection"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "48489cd0d51b5303693cebdcc8bcbd70ece6e645530c0086ebca13e62f18bff0"
+        },
+        "baseline-install": {
+          "argv": [
+            "mise",
+            "-C",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/workflow/Meta/compiler-worker-selection",
+            "install",
+            "http:trureturing-compiler-worker-selection"
+          ],
+          "exit": 0,
+          "stderr_sha256": "aa6838905dc1683b746476d2d5c07375ae1a04bcb843bf56ec9d345d8b197e09",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "current-binary": {
+          "argv": [
+            "mise",
+            "-C",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/workflow/Meta/compiler-worker-selection",
+            "which",
+            "trureturing-compiler-publication",
+            "--tool",
+            "http:trureturing-compiler-worker-selection"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "9bb710e74c8d0f408d1d9b6165b79419199111f25b5b64fd13fa9bae2ce54259"
+        },
+        "current-install": {
+          "argv": [
+            "mise",
+            "-C",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/compiler-parent-producer-admission/worker-selection/consume-_e11_561/workflow/Meta/compiler-worker-selection",
+            "install",
+            "http:trureturing-compiler-worker-selection"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e8296611c9fbc16e67c356d2f43d899262c2453275cb047f6afeec9227f3bbad",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "install-historical": {
+          "argv": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            ".github/scripts/install-tools.py",
+            "--archive-only",
+            "--archive",
+            "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/generation-worker-source-dependencies/archives/9f875e4dc5273a854675d540369971c5d0e575d84ce2e38a73e1766e3b021cf0.tar.gz"
+          ],
+          "exit": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "cf6d49c6c804becb3a65744b1a0ac4b3f8e8c0cc7831cd1659d9008f8a5f8fdd"
+        }
+      },
+      "retired": "fe9fe55c613f8a74b7f73fcef160237e859de378",
+      "routes": {
+        "0-baseline-parent-current": {
+          "claim": {
+            "claimGid": "D5/S0/Rewriting/TalmageListReversalRefutation.claim",
+            "claimModule": "D5.S0.Rewriting.TalmageListReversalRefutation",
+            "claimSelector": "claim",
+            "claimSourcePath": "D5/S0/Rewriting/TalmageListReversalRefutation.lean",
+            "claimSourceSha256": "sha256:be1aaa94227d1ffd197606c2f7efa5c4faa478d98a7610d0efd7016208344955",
+            "modulePath": "D5/S0/Rewriting/TalmageListReversalRefutation.lean",
+            "resultGid": "D5/S0/Rewriting/TalmageListReversalRefutation.result",
+            "resultModule": "D5.S0.Rewriting.TalmageListReversalRefutation",
+            "resultSelector": "result"
+          },
+          "dll_sha256": "276f9271052a72f0e3023e7dca6378e44dabf90ebae854801ed140348b6bcf9c",
+          "driver_sha256": "956e99fcb04fdfc32c0d92063b5a2bdf090b9ff5da8c9c938d79c37966f857e1",
+          "driver_source": "afb9804c57d75641866253d9e372e258407a824e",
+          "historical": "source-make",
+          "managed_dll_sha256": "d5f876b9b5452dd9a6256e6c2a9ee633e964cff3238996f600321d1beaf22346",
+          "selected_source": "fe9fe55c613f8a74b7f73fcef160237e859de378"
+        },
+        "1-current-parent-current": {
+          "claim": {
+            "claimGid": "D5/S0/Rewriting/TalmageListReversalRefutation.claim",
+            "claimModule": "D5.S0.Rewriting.TalmageListReversalRefutation",
+            "claimSelector": "claim",
+            "claimSourcePath": "D5/S0/Rewriting/TalmageListReversalRefutation.lean",
+            "claimSourceSha256": "sha256:be1aaa94227d1ffd197606c2f7efa5c4faa478d98a7610d0efd7016208344955",
+            "modulePath": "D5/S0/Rewriting/TalmageListReversalRefutation.lean",
+            "resultGid": "D5/S0/Rewriting/TalmageListReversalRefutation.result",
+            "resultModule": "D5.S0.Rewriting.TalmageListReversalRefutation",
+            "resultSelector": "result"
+          },
+          "dll_sha256": "1b83f0742f805f308da70e31724921e9dd25db19aea382cdc7f12894d4b5400b",
+          "driver_sha256": "0157580e325b8640cefb95626646bfe0de57a30ae62b12b3a382f39fcc836d38",
+          "driver_source": "e8e43c34c08d858fcaf3d3d882b8f72c89d8996d",
+          "historical": "parent",
+          "managed_dll_sha256": "d5f876b9b5452dd9a6256e6c2a9ee633e964cff3238996f600321d1beaf22346",
+          "selected_source": "fe9fe55c613f8a74b7f73fcef160237e859de378"
+        },
+        "2-current-parent-predecessor": {
+          "claim": {
+            "claimGid": "D5/S0/Rewriting/TalmageListReversalRefutation.claim",
+            "claimModule": "D5.S0.Rewriting.TalmageListReversalRefutation",
+            "claimSelector": "claim",
+            "claimSourcePath": "D5/S0/Rewriting/TalmageListReversalRefutation.lean",
+            "claimSourceSha256": "sha256:be1aaa94227d1ffd197606c2f7efa5c4faa478d98a7610d0efd7016208344955",
+            "modulePath": "D5/S0/Rewriting/TalmageListReversalRefutation.lean",
+            "resultGid": "D5/S0/Rewriting/TalmageListReversalRefutation.result",
+            "resultModule": "D5.S0.Rewriting.TalmageListReversalRefutation",
+            "resultSelector": "result"
+          },
+          "dll_sha256": "276f9271052a72f0e3023e7dca6378e44dabf90ebae854801ed140348b6bcf9c",
+          "driver_sha256": "0157580e325b8640cefb95626646bfe0de57a30ae62b12b3a382f39fcc836d38",
+          "driver_source": "e8e43c34c08d858fcaf3d3d882b8f72c89d8996d",
+          "historical": "source-make",
+          "managed_dll_sha256": "d5f876b9b5452dd9a6256e6c2a9ee633e964cff3238996f600321d1beaf22346",
+          "selected_source": "fe9fe55c613f8a74b7f73fcef160237e859de378"
+        },
+        "3-current-parent-current": {
+          "claim": {
+            "claimGid": "D5/S0/Rewriting/TalmageListReversalRefutation.claim",
+            "claimModule": "D5.S0.Rewriting.TalmageListReversalRefutation",
+            "claimSelector": "claim",
+            "claimSourcePath": "D5/S0/Rewriting/TalmageListReversalRefutation.lean",
+            "claimSourceSha256": "sha256:be1aaa94227d1ffd197606c2f7efa5c4faa478d98a7610d0efd7016208344955",
+            "modulePath": "D5/S0/Rewriting/TalmageListReversalRefutation.lean",
+            "resultGid": "D5/S0/Rewriting/TalmageListReversalRefutation.result",
+            "resultModule": "D5.S0.Rewriting.TalmageListReversalRefutation",
+            "resultSelector": "result"
+          },
+          "dll_sha256": "1b83f0742f805f308da70e31724921e9dd25db19aea382cdc7f12894d4b5400b",
+          "driver_sha256": "0157580e325b8640cefb95626646bfe0de57a30ae62b12b3a382f39fcc836d38",
+          "driver_source": "e8e43c34c08d858fcaf3d3d882b8f72c89d8996d",
+          "historical": "parent",
+          "managed_dll_sha256": "d5f876b9b5452dd9a6256e6c2a9ee633e964cff3238996f600321d1beaf22346",
+          "selected_source": "fe9fe55c613f8a74b7f73fcef160237e859de378"
+        },
+        "4-baseline-parent-current": {
+          "claim": {
+            "claimGid": "D5/S0/Rewriting/TalmageListReversalRefutation.claim",
+            "claimModule": "D5.S0.Rewriting.TalmageListReversalRefutation",
+            "claimSelector": "claim",
+            "claimSourcePath": "D5/S0/Rewriting/TalmageListReversalRefutation.lean",
+            "claimSourceSha256": "sha256:be1aaa94227d1ffd197606c2f7efa5c4faa478d98a7610d0efd7016208344955",
+            "modulePath": "D5/S0/Rewriting/TalmageListReversalRefutation.lean",
+            "resultGid": "D5/S0/Rewriting/TalmageListReversalRefutation.result",
+            "resultModule": "D5.S0.Rewriting.TalmageListReversalRefutation",
+            "resultSelector": "result"
+          },
+          "dll_sha256": "276f9271052a72f0e3023e7dca6378e44dabf90ebae854801ed140348b6bcf9c",
+          "driver_sha256": "956e99fcb04fdfc32c0d92063b5a2bdf090b9ff5da8c9c938d79c37966f857e1",
+          "driver_source": "afb9804c57d75641866253d9e372e258407a824e",
+          "historical": "source-make",
+          "managed_dll_sha256": "d5f876b9b5452dd9a6256e6c2a9ee633e964cff3238996f600321d1beaf22346",
+          "selected_source": "fe9fe55c613f8a74b7f73fcef160237e859de378"
+        },
+        "5-current-parent-current": {
+          "claim": {
+            "claimGid": "D5/S0/Rewriting/TalmageListReversalRefutation.claim",
+            "claimModule": "D5.S0.Rewriting.TalmageListReversalRefutation",
+            "claimSelector": "claim",
+            "claimSourcePath": "D5/S0/Rewriting/TalmageListReversalRefutation.lean",
+            "claimSourceSha256": "sha256:be1aaa94227d1ffd197606c2f7efa5c4faa478d98a7610d0efd7016208344955",
+            "modulePath": "D5/S0/Rewriting/TalmageListReversalRefutation.lean",
+            "resultGid": "D5/S0/Rewriting/TalmageListReversalRefutation.result",
+            "resultModule": "D5.S0.Rewriting.TalmageListReversalRefutation",
+            "resultSelector": "result"
+          },
+          "dll_sha256": "1b83f0742f805f308da70e31724921e9dd25db19aea382cdc7f12894d4b5400b",
+          "driver_sha256": "0157580e325b8640cefb95626646bfe0de57a30ae62b12b3a382f39fcc836d38",
+          "driver_source": "e8e43c34c08d858fcaf3d3d882b8f72c89d8996d",
+          "historical": "parent",
+          "managed_dll_sha256": "d5f876b9b5452dd9a6256e6c2a9ee633e964cff3238996f600321d1beaf22346",
+          "selected_source": "fe9fe55c613f8a74b7f73fcef160237e859de378"
+        }
+      }
+    },
+    "release_url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiler-cache-v0.1.0-alpha.33.pr.271",
+    "repo": "the-omega-institute/trureturing-harness-lean",
+    "rollback": {
+      "assets": {
+        "trureturing-compiler-cache-linux-aarch64.tar.gz": "423f51a996b82577ee534686cc941aa692742af3e6cabf23fe0249271f856adf",
+        "trureturing-compiler-cache-linux-x86_64.tar.gz": "c71a034923a6bc832c86f0d1341a6e2e04d003ac5ba6eb4e20fc367a0ffb63a8",
+        "trureturing-compiler-cache-macos-aarch64.tar.gz": "e69a3cbd4f0edfa191936d9219a2ac4a7538d989beb1053269b7c1ef71cfb042"
+      },
+      "attempt": 1,
+      "binary_sha256": "956e99fcb04fdfc32c0d92063b5a2bdf090b9ff5da8c9c938d79c37966f857e1",
+      "checksum_manifest": "362a73079c36b6ea851e34bf3771e36316ff1e12544902d18aaba110e0aca085",
+      "issue": 270,
+      "jobs": [
+        {
+          "artifact_id": 16097461742,
+          "checkout": "a88e225572ddf00f811d5f992ec6763f67d0753a",
+          "id": 146917116017,
+          "log_sha256": "4e231850586a24925605baf47d14b9464f69d5caa8208494329d94574affcbb2",
+          "native": [
+            3,
+            1,
+            2,
+            7,
+            5
+          ],
+          "runner": "ubuntu-24.04",
+          "steps": {
+            "Build and exercise the adapter with the released planner": "success",
+            "Complete job": "success",
+            "Package the installed fetch command and admission inputs": "success",
+            "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+            "Post Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+            "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+            "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+            "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+            "Set up job": "success",
+            "Verify the production compiler and report entry points": "success"
+          },
+          "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47901985926/job/146917116017",
+          "verus": [
+            7,
+            23,
+            8,
+            10
+          ]
+        },
+        {
+          "artifact_id": 16096239629,
+          "checkout": "a88e225572ddf00f811d5f992ec6763f67d0753a",
+          "id": 146917115976,
+          "log_sha256": "5861ed419f48925dddf6706d4f89a1508e5b96e6070d999379ff09de1dcf2dea",
+          "native": [
+            3,
+            1,
+            2,
+            7,
+            5
+          ],
+          "runner": "ubuntu-24.04-arm",
+          "steps": {
+            "Build and exercise the adapter with the released planner": "success",
+            "Complete job": "success",
+            "Package the installed fetch command and admission inputs": "success",
+            "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+            "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+            "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+            "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "skipped",
+            "Set up job": "success",
+            "Verify the production compiler and report entry points": "skipped"
+          },
+          "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47901985926/job/146917115976",
+          "verus": []
+        },
+        {
+          "artifact_id": 16094969927,
+          "checkout": "a88e225572ddf00f811d5f992ec6763f67d0753a",
+          "id": 146917115669,
+          "log_sha256": "f2f3d82815d4f2e2d0bf5a5e8bd44fe713baa8b5de3c0dd0b28b529dc2b27ae8",
+          "native": [
+            3,
+            1,
+            2,
+            7,
+            5
+          ],
+          "runner": "macos-15",
+          "steps": {
+            "Build and exercise the adapter with the released planner": "success",
+            "Complete job": "success",
+            "Package the installed fetch command and admission inputs": "success",
+            "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+            "Post Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+            "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+            "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+            "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+            "Set up job": "success",
+            "Verify the production compiler and report entry points": "success"
+          },
+          "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47901985926/job/146917115669",
+          "verus": [
+            7,
+            23,
+            8,
+            10
+          ]
+        }
+      ],
+      "pr": 271,
+      "release_url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiler-cache-v0.1.0-alpha.32.pr.271",
+      "repo": "the-omega-institute/trureturing-harness-lean",
+      "run": 47901985926,
+      "source": "afb9804c57d75641866253d9e372e258407a824e",
+      "suite": 129508666081,
+      "tag": "compiler-cache-v0.1.0-alpha.32.pr.271"
+    },
+    "rollback_profile_sha256": "c65939c64515967c95165e3663034ec0b7c44e4ba6d193f6d78232f3d37ea171",
+    "run": 47902599388,
+    "source": "e8e43c34c08d858fcaf3d3d882b8f72c89d8996d",
+    "suite": 129510347731,
+    "tag": "compiler-cache-v0.1.0-alpha.33.pr.271"
+  },
+  "selector_restored": "c835eda9da29d79bd1249facf1d3ac91e979ee7e",
+  "selector_rollback_profile_sha256": "c65939c64515967c95165e3663034ec0b7c44e4ba6d193f6d78232f3d37ea171",
+  "selector_rollback_release": {
+    "assets": {
+      "trureturing-compiler-cache-linux-aarch64.tar.gz": "423f51a996b82577ee534686cc941aa692742af3e6cabf23fe0249271f856adf",
+      "trureturing-compiler-cache-linux-x86_64.tar.gz": "c71a034923a6bc832c86f0d1341a6e2e04d003ac5ba6eb4e20fc367a0ffb63a8",
+      "trureturing-compiler-cache-macos-aarch64.tar.gz": "e69a3cbd4f0edfa191936d9219a2ac4a7538d989beb1053269b7c1ef71cfb042"
+    },
+    "attempt": 1,
+    "binary_sha256": "956e99fcb04fdfc32c0d92063b5a2bdf090b9ff5da8c9c938d79c37966f857e1",
+    "checksum_manifest": "362a73079c36b6ea851e34bf3771e36316ff1e12544902d18aaba110e0aca085",
+    "issue": 270,
+    "jobs": [
+      {
+        "artifact_id": 16097461742,
+        "checkout": "a88e225572ddf00f811d5f992ec6763f67d0753a",
+        "id": 146917116017,
+        "log_sha256": "4e231850586a24925605baf47d14b9464f69d5caa8208494329d94574affcbb2",
+        "native": [
+          3,
+          1,
+          2,
+          7,
+          5
+        ],
+        "runner": "ubuntu-24.04",
+        "steps": {
+          "Build and exercise the adapter with the released planner": "success",
+          "Complete job": "success",
+          "Package the installed fetch command and admission inputs": "success",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Post Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+          "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Set up job": "success",
+          "Verify the production compiler and report entry points": "success"
+        },
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47901985926/job/146917116017",
+        "verus": [
+          7,
+          23,
+          8,
+          10
+        ]
+      },
+      {
+        "artifact_id": 16096239629,
+        "checkout": "a88e225572ddf00f811d5f992ec6763f67d0753a",
+        "id": 146917115976,
+        "log_sha256": "5861ed419f48925dddf6706d4f89a1508e5b96e6070d999379ff09de1dcf2dea",
+        "native": [
+          3,
+          1,
+          2,
+          7,
+          5
+        ],
+        "runner": "ubuntu-24.04-arm",
+        "steps": {
+          "Build and exercise the adapter with the released planner": "success",
+          "Complete job": "success",
+          "Package the installed fetch command and admission inputs": "success",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+          "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "skipped",
+          "Set up job": "success",
+          "Verify the production compiler and report entry points": "skipped"
+        },
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47901985926/job/146917115976",
+        "verus": []
+      },
+      {
+        "artifact_id": 16094969927,
+        "checkout": "a88e225572ddf00f811d5f992ec6763f67d0753a",
+        "id": 146917115669,
+        "log_sha256": "f2f3d82815d4f2e2d0bf5a5e8bd44fe713baa8b5de3c0dd0b28b529dc2b27ae8",
+        "native": [
+          3,
+          1,
+          2,
+          7,
+          5
+        ],
+        "runner": "macos-15",
+        "steps": {
+          "Build and exercise the adapter with the released planner": "success",
+          "Complete job": "success",
+          "Package the installed fetch command and admission inputs": "success",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Post Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+          "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Set up job": "success",
+          "Verify the production compiler and report entry points": "success"
+        },
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47901985926/job/146917115669",
+        "verus": [
+          7,
+          23,
+          8,
+          10
+        ]
+      }
+    ],
+    "pr": 271,
+    "release_url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiler-cache-v0.1.0-alpha.32.pr.271",
+    "repo": "the-omega-institute/trureturing-harness-lean",
+    "run": 47901985926,
+    "source": "afb9804c57d75641866253d9e372e258407a824e",
+    "suite": 129508666081,
+    "tag": "compiler-cache-v0.1.0-alpha.32.pr.271"
+  },
+  "selector_withdrawn": "46e3817bdc08f35ca2303cfcd02fd8c99968864d",
+  "source_inputs": {
+    "historical": {
+      ".github/scripts/install-tools.py": "79ba3b481689a83b04efacef56907bf38b8fbeb8afa8dd6467316601faebb629",
+      "Meta/tools-release.json": "fbecedd761301582c4772fb1969a91c3a169db89d450d9188a18fd8545801e63",
+      "global.json": "deac4d0f5e8f1dd066d7992c59194317ec7646374b6962cc51d8fbcca11ed3b9"
+    },
+    "original": {
+      ".github/workflows/ci-lean-generation-compile.yml": "27b18d2a2c5106419c704400d5094829e3985c386f8a2de1aa1ff3bd87bfd2e2",
+      "Meta/compiler-producer/mise.toml": "07baedb6b29a3466d04feaa30d7346cd8121aeaeea03ef1431792a79d46d3e4d"
+    },
+    "protected": {
+      "Meta/analysis-managed-lean-selector/mise.toml": "286515c83e586d1591d5fa5f765c459f522228655723cc5ac792536248c0cfea",
+      "Meta/analysis-toolchain/mise.toml": "26e68646f3cef73120d220ca69ce2727cad979287881d039d1964a7d8cb06348"
+    },
+    "retired": {
+      ".github/actions/lean-compile-layer/prepare-dependencies.sh": "b120d10fd46c284dbd4153e27156c0fa6924fe43e117a53c7ebd3782df96be31",
+      "D5/S0/Rewriting/TalmageListReversalRefutation.lean": "be1aaa94227d1ffd197606c2f7efa5c4faa478d98a7610d0efd7016208344955",
+      "Makefile": "96651aafe485762268a179d4cd30036adc9c37d054855e473274cb17eccd5686",
+      "Meta/lean-cache-ensure/mise.toml": "aac24963ebff7309e584b415c3e5a068c2cee6dbc36e32f6b7cdcf983e25187e",
+      "Reg/lake-manifest.json": "4ce88336927b16e8cfcc948c97e60180bf5d26694544d5674dab1211c5e5befb",
+      "global.json": "deac4d0f5e8f1dd066d7992c59194317ec7646374b6962cc51d8fbcca11ed3b9",
+      "lake-manifest.json": "7195531ee8b74c6bc0de837e98b848be01b6de88b44901b1e0eadaa93737f21c",
+      "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c"
+    }
+  },
+  "topic_parent": "06f3ea9714612a36d412c8f01f2f47f7bcf62453",
+  "withdrawn": "9307b84f0c74fbfa9d96c4ead3697dbb76d60dbf"
+}
