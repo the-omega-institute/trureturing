@@ -56,6 +56,7 @@ jobs:
             Meta/benchmark-producer-inputs/mise.toml
             Meta/benchmark-consumers/mise.toml
             Meta/benchmark-round/mise.toml
+            Meta/benchmark-round-rollback/mise.toml
             Meta/ci-unit-definition/mise.toml
             Meta/report-prepare/mise.toml
             Meta/report-prepare-workspace/mise.toml
@@ -407,6 +408,34 @@ jobs:
       - name: Start the shared request accounting domain
         if: inputs.request_cgroup
         run: /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" start
+      - name: Withdraw the reviewed benchmark release on the prepared checkout
+        env:
+          MISE_CEILING_PATHS: ${{ runner.temp }}/benchmark-controller
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}/benchmark-controller
+          REQUEST_CGROUP: ${{ inputs.request_cgroup }}
+          SMOKE: ${{ inputs.smoke }}
+        run: |
+          profiles="$RUNNER_TEMP/benchmark-controller/Meta"
+          previous=$(mise -C "$profiles/benchmark-round-rollback" exec http:trureturing-benchmark-round -- which trureturing-benchmark-round)
+          test "$("$previous" identity | jq -r .source_sha)" = "5ea410d3c2094bee673e6242047be96d634902c9"
+          test "$("$BENCH_REVIEWED_ROUND" identity | jq -r .source_sha)" = "475de889f1b3d8ef4f1f929ba00e3c26712540df"
+          output="$RUNNER_TEMP/withdrawn-request-samples"
+          diagnostic="$RUNNER_TEMP/withdrawn-request.stderr"
+          test ! -e "$output"
+          reader=()
+          if [[ -n "${BENCHMARK_PREPARED_CONFIG_READER:-}" ]]; then
+            reader=("$BENCHMARK_PREPARED_CONFIG_READER" with-prepared-config --area "$RUNNER_TEMP/bench" --)
+          fi
+          args=(reviewed-round --area "$RUNNER_TEMP/bench" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$output")
+          if [[ "$REQUEST_CGROUP" == true ]]; then
+            args=(service measure-native "$previous" "${args[@]}")
+          fi
+          rc=0
+          "${reader[@]}" "$previous" "${args[@]}" >"$diagnostic" 2>&1 || rc=$?
+          cat "$diagnostic"
+          test "$rc" = 2
+          grep -F 'scoped benchmark: usage:' "$diagnostic"
+          test ! -e "$output"
       - name: Measure requests and run the scoped consumers
         env:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
