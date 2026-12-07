@@ -187,14 +187,13 @@ def run_observer(original, command):
         sys.exit(code if code >= 0 else 128 - code)
 
 
-def smoke_trial(driver_path, area, cgroup_parent):
+def smoke_trial(driver_path, area, cgroup_parent, evidence):
     import runpy
     sys.path.insert(0, str(driver_path.parent))
     bench = runpy.run_path(str(driver_path))
     bench['pinned'](218)
     if platform.machine() != 'aarch64' or os.environ['RUNNER_ARCH'] != 'ARM64':
         raise ValueError('smoke requires the fixed ARM host')
-    evidence = Path(os.environ['RUNNER_TEMP']) / 'results'
     evidence.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=area) as temp:
         launcher = Path(temp) / 'cgroup-launch'
@@ -206,6 +205,11 @@ def smoke_trial(driver_path, area, cgroup_parent):
     if bench['historical']():
         import request_cgroup
         rows = [json.loads(path.read_bytes()) for path in evidence.glob('*.json')]
+        if evidence == Path(os.environ['RUNNER_TEMP']) / 'original-results':
+            if len(rows) != 1 or (rows[0]['driver'], rows[0]['workers']) != ('historical', 1):
+                raise ValueError('incomplete original historical smoke')
+            request_cgroup.validate_set(rows)
+            return
         if {(row['driver'], row['workers']) for row in rows} != {('historical', 1), *bench['CONFIGS']} or len(rows) != 4:
             raise ValueError('incomplete four-path smoke')
         request_cgroup.validate_set(rows)
@@ -254,21 +258,25 @@ def main():
             if workload.get('outcome') != 'measured' or not workload.get('zero_swap'):
                 raise RuntimeError(f'attachment request failed qualification: {workload}')
             print(json.dumps({'attachment': str(group), 'uid': os.getuid(), 'workload': workload}), flush=True)
-        elif mode == 'measure':
+        elif mode in ('measure', 'measure-native'):
             driver = Path(sys.argv[2]).resolve(strict=True)
+            command = [str(driver), *sys.argv[3:]]
+            if mode == 'measure':
+                command = [sys.executable, '-B', *command]
             if os.environ.get('SMOKE') == 'true':
                 if os.environ['SCOPE'] != '218' or os.environ['REPEAT'] != '0':
                     raise ValueError('unexpected historical snapshot or round for smoke')
-                area = Path(sys.argv[sys.argv.index('--area') + 1])
-                command = [sys.executable, '-B', str(Path(__file__).resolve()), 'smoke', str(driver), str(area)]
-            else:
-                command = [sys.executable, '-B', str(driver), *sys.argv[3:]]
+                if mode == 'measure-native':
+                    command.append('--local-only')
+                else:
+                    area = Path(sys.argv[sys.argv.index('--area') + 1])
+                    command = [sys.executable, '-B', str(Path(__file__).resolve()), 'smoke', str(driver), str(area), sys.argv[sys.argv.index('--evidence') + 1]]
             run_observer(group, command)
         elif mode == 'smoke':
-            driver, area, flag, parent = sys.argv[2:]
+            driver, area, evidence, flag, parent = sys.argv[2:]
             if flag != '--cgroup-parent' or group != Path(parent) / 'observer':
                 raise ValueError('smoke observer outside the prepared unit')
-            smoke_trial(Path(driver), Path(area), Path(parent))
+            smoke_trial(Path(driver), Path(area), Path(parent), Path(evidence))
         elif mode in ('inside', 'hold'):
             original, uid, gid, affinity, unit = sys.argv[2:]
             parent, observer = service_domain(Path(original), int(uid), int(gid), affinity, unit)
