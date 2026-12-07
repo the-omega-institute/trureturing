@@ -18,6 +18,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Order.ConditionallyCompleteLattice.Basic
 import Mathlib.Tactic.Push
+import D5.S3.Combinatorics.Graph.LinearForests.TreePathCuts
 
 /-!
 # Majority C-colouring of odd-height cylinders
@@ -71,27 +72,12 @@ noncomputable def oddCylinderNumber (m t : ℕ) : ℕ :=
 
 private theorem path_degree_bounds {n : ℕ} (hn : 2 ≤ n) (y : Fin n) :
     1 ≤ (pathGraph n).degree y ∧ (pathGraph n).degree y ≤ 2 := by
-  change 1 ≤ ((pathGraph n).neighborFinset y).card ∧
-    ((pathGraph n).neighborFinset y).card ≤ 2
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   constructor
-  · apply Finset.card_pos.mpr
-    by_cases h : y.val + 1 < n
-    · exact ⟨⟨y.val + 1, h⟩, (SimpleGraph.mem_neighborFinset _ _ _).mpr
-        (pathGraph_adj.mpr (Or.inl rfl))⟩
-    · exact ⟨⟨y.val - 1, by omega⟩, (SimpleGraph.mem_neighborFinset _ _ _).mpr
-        (pathGraph_adj.mpr (Or.inr (by change y.val - 1 + 1 = y.val; omega)))⟩
-  · calc
-      ((pathGraph n).neighborFinset y).card =
-          (((pathGraph n).neighborFinset y).image Fin.val).card :=
-        (Finset.card_image_of_injective _ Fin.val_injective).symm
-      _ ≤ ({y.val - 1, y.val + 1} : Finset ℕ).card := by
-        apply Finset.card_le_card
-        intro z hz
-        obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hz
-        have ha := pathGraph_adj.mp ((SimpleGraph.mem_neighborFinset _ _ _).mp hw)
-        simp only [Finset.mem_insert, Finset.mem_singleton]
-        omega
-      _ ≤ 2 := Finset.card_le_two
+  · simpa only [OneJoinedPathTrees.degree, SimpleGraph.ncard_neighborSet] using
+      OneJoinedPathTrees.pathGraph_degree_pos (show 0 < k by omega) y
+  · simpa only [OneJoinedPathTrees.degree, SimpleGraph.ncard_neighborSet] using
+      OneJoinedPathTrees.pathGraph_degree_le_two y
 
 private theorem cycle_degree {m : ℕ} (hm : 4 ≤ m) (x : Fin m) :
     (cycleGraph m).degree x = 2 := by
