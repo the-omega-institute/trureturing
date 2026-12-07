@@ -224,7 +224,7 @@ class GitHubAPI:
     def __init__(self, repo):
         self.repo = repo
 
-    def api(self, endpoint, *, payload=None, pages=False, deadline=None, page_cache=None, decode_json=False):
+    def api(self, endpoint, *, payload=None, pages=False, page_cache=None, decode_json=False):
         command = ["gh", "api", "--allow-escape-sequences"]
         saved = None
         if page_cache is not None:
@@ -244,14 +244,11 @@ class GitHubAPI:
         command.append(f"repos/{self.repo}/{endpoint}")
         data = json.dumps(payload).encode() if payload is not None else None
         for attempt in range(4):
-            timeout = 120 if deadline is None else min(120, deadline - time.monotonic())
-            if timeout <= 0:
-                raise TimeoutError(f"deadline for GitHub {endpoint}")
             try:
-                result = subprocess.run(command, input=data, capture_output=True, timeout=timeout)
+                result = subprocess.run(command, input=data, capture_output=True, timeout=120)
             except subprocess.TimeoutExpired:
                 delay = 2 ** attempt
-                if payload is not None or attempt == 3 or (deadline is not None and time.monotonic() + delay >= deadline):
+                if payload is not None or attempt == 3:
                     raise
                 time.sleep(delay)
                 continue
@@ -272,7 +269,7 @@ class GitHubAPI:
                     raise RuntimeError(f"unexpected HTTP 304 for GitHub {endpoint}")
                 if etag and etag.removeprefix("W/") != saved[0].removeprefix("W/"):
                     page_cache.clear()
-                    return self.api(endpoint, deadline=deadline, page_cache=page_cache, decode_json=decode_json)
+                    return self.api(endpoint, page_cache=page_cache, decode_json=decode_json)
                 body = saved[1]
             if not result.returncode or status == "304":
                 if page_cache is not None and status != "304":
@@ -316,8 +313,6 @@ class GitHubAPI:
                         pass
             if limited and headers.get("x-ratelimit-remaining") == "0" and headers.get("x-ratelimit-reset", "").isdigit():
                 delay = max(delay, int(headers["x-ratelimit-reset"]) - int(time.time()) + 1)
-            if deadline is not None and time.monotonic() + delay >= deadline:
-                raise TimeoutError(f"GitHub {endpoint} requires a retry after the parent check deadline: {diagnostic}")
             if limited:
                 print(f"GitHub rate limit for {endpoint}; retry in {delay}s ({diagnostic})", file=sys.stderr, flush=True)
             time.sleep(delay)
@@ -713,29 +708,9 @@ def cache(operation, plan, output, *options):
                     "--output", str(output), *map(str, options)], check=True)
 
 
-def verify_parent():
-    repo = os.environ["GITHUB_REPOSITORY"]
-    run = os.environ["COMPILER_PARENT_RUN"]
-    attempt = os.environ["COMPILER_PARENT_ATTEMPT"]
-    batch = os.environ["COMPILER_BATCH"]
-    if not all(re.fullmatch(r"[1-9][0-9]*", value) for value in (run, attempt, batch)) or not SHA.fullmatch(
-            os.environ["COMPILER_SOURCE"]):
-        raise ValueError("invalid compiler dispatch inputs")
-    parent = GitHubAPI(repo).json(f"actions/runs/{run}", deadline=time.monotonic() + 65 * 60)
-    event = parent["event"]
-    if not (parent["path"] == ".github/workflows/cache-release-publish.yml" and parent["status"] == "in_progress"
-            and str(parent["run_attempt"]) == attempt and parent["head_branch"] == "dev"
-            and parent["repository"]["full_name"] == repo and (parent.get("head_repository") or {}).get("full_name") == repo
-            and (event in ("push", "schedule") or (event == "workflow_dispatch"
-                 and parent["actor"]["login"] == "loning" and parent["triggering_actor"]["login"] == "loning"))):
-        raise ValueError(f"run {run} is not the active protected compiler publisher attempt {attempt}")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--plan", type=Path)
-    mode.add_argument("--verify-parent", action="store_true")
+    parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--matrix", action="store_true", help="the pinned source supports compiler matrix assignments")
     parser.add_argument("--directory", type=Path)
@@ -744,9 +719,6 @@ def main():
     parser.add_argument("--units-per-batch", type=positive, default=3)
     parser.add_argument("--shards-per-batch", type=positive, default=1)
     args = parser.parse_args()
-    if args.verify_parent:
-        verify_parent()
-        return
     if args.prepare_only:
         if not args.directory or args.pending:
             parser.error("--prepare-only requires --directory")

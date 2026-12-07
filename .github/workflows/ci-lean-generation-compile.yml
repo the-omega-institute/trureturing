@@ -89,17 +89,50 @@ jobs:
       COMPILER_RECEIPTS: ${{ inputs.receipts }}
       COMPILER_RECEIPT_DIGEST: ${{ inputs.receipt_digest }}
     steps:
+      - name: Check out the protected compiler publisher verifier pin
+        if: inputs.kind != 'report'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: compiler-publisher-workflow
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Meta/compiler-active-publisher/mise.toml
+          persist-credentials: false
+      - name: Install the pinned compiler publisher verifier
+        if: inputs.kind != 'report'
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/compiler-publisher-workflow
+          MISE_DATA_DIR: ${{ runner.temp }}/compiler-publisher-mise
+        with:
+          version: 2026.11.12
+          working_directory: compiler-publisher-workflow/Meta/compiler-active-publisher
+          install_args: http:chrono-ci-publisher
+          cache: false
+          env: false
+          export_path: false
+      - name: Preserve the protected compiler publisher verifier
+        if: inputs.kind != 'report'
+        working-directory: compiler-publisher-workflow/Meta/compiler-active-publisher
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/compiler-publisher-workflow
+          MISE_DATA_DIR: ${{ runner.temp }}/compiler-publisher-mise
+        run: |
+          set -euo pipefail
+          verifier=$(mise which --tool http:chrono-ci-publisher chrono-ci)
+          test -x "$verifier"
+          mkdir -p "$RUNNER_TEMP/compiler-publisher"
+          install -m 0555 "$verifier" "$RUNNER_TEMP/compiler-publisher/chrono-ci"
       - name: Verify the dispatching compiler publisher
         if: inputs.kind != 'report'
         env:
           GH_TOKEN: ${{ github.token }}
-          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          CHRONO_PUBLISHER_POLICY: >-
+            {"workflow": ".github/workflows/cache-release-publish.yml", "default_branch": "dev", "automatic_events": ["push", "schedule"], "manual_actor": "loning"}
         run: |
-          # Fetch the verifier at the protected workflow's immutable revision, outside the source checkout.
-          curl --fail --silent --show-error --retry 4 --retry-max-time 120 --max-time 30 \
-            "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$WORKFLOW_SHA/.github/scripts/compiler-release-coordinator.py" \
-            --output "$RUNNER_TEMP/compiler-publisher.py"
-          python3 -I "$RUNNER_TEMP/compiler-publisher.py" --verify-parent
+          exec "$RUNNER_TEMP/compiler-publisher/chrono-ci" verify-active-publisher \
+            "$COMPILER_PARENT_RUN" "$COMPILER_PARENT_ATTEMPT" "$COMPILER_SOURCE" "$COMPILER_BATCH"
       - name: Download the parent pin and attempt plan
         if: inputs.kind != 'report'
         uses: actions/download-artifact@v8
@@ -429,7 +462,11 @@ jobs:
         if: inputs.kind != 'report'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -I "$RUNNER_TEMP/compiler-publisher.py" --verify-parent
+          CHRONO_PUBLISHER_POLICY: >-
+            {"workflow": ".github/workflows/cache-release-publish.yml", "default_branch": "dev", "automatic_events": ["push", "schedule"], "manual_actor": "loning"}
+        run: |
+          exec "$RUNNER_TEMP/compiler-publisher/chrono-ci" verify-active-publisher \
+            "$COMPILER_PARENT_RUN" "$COMPILER_PARENT_ATTEMPT" "$COMPILER_SOURCE" "$COMPILER_BATCH"
       - name: Complete the parent compiler assignment
         if: inputs.kind != 'report'
         uses: ./.github/actions/lean-cache-shards
