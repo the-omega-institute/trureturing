@@ -1944,7 +1944,7 @@ in the 21, 41 and 65 seven-label graphs with five, six or seven
 nonflat edges. No graph passes the ordered rank bound. Hence at
 least eight internal nonflat neighbour edges are required.
 
-[Cap proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7445791201)
+[Cap proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7445791201) · [Seven-edge carrier analysis](omega2026torussharedside.md)
 
 ### The common defect line for arbitrary compatible cone cycles
 
