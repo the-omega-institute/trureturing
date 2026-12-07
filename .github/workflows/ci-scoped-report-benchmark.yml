@@ -422,6 +422,10 @@ jobs:
             echo "BENCH_ROUND_SCRIBE_DLL=$scribe"
             echo "BENCH_ROUND_ADMISSION=$admission"
           } >> "$GITHUB_ENV"
+      - name: Bind the independently selected service to its candidate
+        if: inputs.request_cgroup
+        run: |
+          test "$("$BENCHMARK_RESOURCE_SERVICE" identity | jq -r .source_sha)" = "5ea410d3c2094bee673e6242047be96d634902c9"
       - name: Start the shared request accounting domain
         if: inputs.request_cgroup
         run: |
