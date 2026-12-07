@@ -26,7 +26,7 @@ The first unresolved odd-order cases of the published equality question require 
 
 ## Gap
 
-Theorem 1.2 leaves the two possibilities 34 and 35 at order 21. The published §11 question requests the classification of equality cases. The order-15 and order-19 results settle separate orders. The preregistered order-21 unit asks whether a 35-coloring exists. Issue #41127 was created on 2026-12-07 at 02:55:57Z, before the first Lean implementation checkpoint `727e0b5aab14031eba17d3524daa3ad369c190fd` at 03:58:52Z. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/41127)
+Theorem 1.2 leaves the two possibilities 34 and 35 at order 21. The published §11 question requests the classification of equality cases. The order-15 and order-19 results settle separate orders. The preregistered order-21 unit asks whether a 35-coloring exists. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/41127)
 
 ## Route
 
