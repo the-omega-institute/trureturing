@@ -25,3 +25,4 @@ Each successful degree checker is transported by endpoint certificate soundness 
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilEndpointFinite67To71.odd_endpoint_minimum_67_to_71`
+- Dependency: [D5/S3/Analytic/Polynomial/DencilEndpointFinite67](DencilEndpointFinite67.md)
