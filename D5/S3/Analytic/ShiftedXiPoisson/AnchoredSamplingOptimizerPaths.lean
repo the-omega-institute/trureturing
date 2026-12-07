@@ -47,7 +47,7 @@ private theorem hasDerivAt_F {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
       endpointFirstDerivative x + 64*(2*x^(2-1)*1)
     ring
 
-private theorem F_second_eq {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+theorem F_second_eq {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     iteratedDeriv 2 (normalizedCost 1) x = endpointSecondDerivative x + 128 := by
   have he : (fun y => endpointFirstDerivative y + 128*y) =ᶠ[nhds x] deriv (normalizedCost 1) := by
     filter_upwards [isOpen_Ioo.mem_nhds hx] with y hy
@@ -258,7 +258,7 @@ private theorem scalar_map_invertible {L : ℝ →L[ℝ] ℝ} (h : L 1 ≠ 0) :
     rw [he]
     field_simp [h]
 
-private noncomputable def secondProfile (a s : ℝ) : ℝ :=
+noncomputable def secondProfile (a s : ℝ) : ℝ :=
   (1 + s) * (6 / a^4 + 2 / a^3 + 2 / s^6) -
     (-2 / a^3 - 1 / a^2 + 1 / s^4) / s -
     (1 / a^2 + 1 / a + 1 / s^2) / (4 * s^3) - 1 / (2 * a^3)
@@ -314,9 +314,9 @@ private theorem second_profile_at_gap_minimizer_lower {b s : ℝ}
   refine lt_of_lt_of_le ?_ (sub_le_sub (sub_le_sub (sub_le_sub hmain hd) hcurv) hlast)
   norm_num [blo, bhi, slo, shi]
 
-private def costPair (p : ℝ × ℝ) : ℝ := normalizedCost p.1 p.2
+def costPair (p : ℝ × ℝ) : ℝ := normalizedCost p.1 p.2
 
-private theorem costPair_smooth {p : ℝ × ℝ} (hr : p.2 ∈ Ioo 0 1)
+theorem costPair_smooth {p : ℝ × ℝ} (hr : p.2 ∈ Ioo 0 1)
     (hp : 0 < 1 - p.1 * p.2) : ContDiffAt ℝ 2 costPair p := by
   have hr₀ := hr.1.ne'
   have hr₁ := (sub_pos.mpr hr.2).ne'
@@ -354,7 +354,7 @@ private theorem costRadial_at_one {r : ℝ} (hr : r ∈ Ioo 0 1) :
   have h := (hasDerivAt_endpointFirstDerivative hr).fun_add ((hasDerivAt_id r).const_mul (128 : ℝ))
   simpa using h.congr_of_eventuallyEq he.symm
 
-private theorem costCurvature_profile {r : ℝ} (hr : r ∈ Ioo 0 1) :
+theorem costCurvature_profile {r : ℝ} (hr : r ∈ Ioo 0 1) :
     endpointSecondDerivative r + 128 = secondProfile r (Real.sqrt (1 - r)) := by
   let s := Real.sqrt (1 - r)
   have hs : 0 < s := Real.sqrt_pos.2 (sub_pos.mpr hr.2)
@@ -406,7 +406,7 @@ private theorem implicit_branch_with_derivative
         simpa only [smul_eq_mul, hL1] using (L.map_smul (M 1 / d) 1).symm
       _ = L (M 1 / d) := by rw [mul_one]
 
-private theorem cost_differentiableAt {t r : ℝ} (hr : r ∈ Ioo 0 1)
+theorem cost_differentiableAt {t r : ℝ} (hr : r ∈ Ioo 0 1)
     (hp : 0 < 1 - t * r) : DifferentiableAt ℝ (normalizedCost t) r := by
   have h := ((costPair_smooth (p := (t, r)) hr hp).differentiableAt (by norm_num)).hasFDerivAt
   have h' : HasFDerivAt (normalizedCost t)
@@ -414,7 +414,7 @@ private theorem cost_differentiableAt {t r : ℝ} (hr : r ∈ Ioo 0 1)
     h.comp r (hasFDerivAt_prodMk_right t r)
   exact h'.differentiableAt
 
-private def gapStationaryEquation (a : ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+def gapStationaryEquation (a : ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (normalizedCost p.1) p.2 * (p.2 - a p.1) -
     2 * (normalizedCost p.1 p.2 - normalizedCost p.1 (a p.1))
 
@@ -435,7 +435,7 @@ private theorem gapStationaryEquation_smooth {a : ℝ → ℝ} {b : ℝ}
   unfold gapStationaryEquation
   fun_prop
 
-private theorem hasDerivAt_gap_of_off_diagonal {t a r : ℝ} (hne : r ≠ a)
+theorem hasDerivAt_gap_of_off_diagonal {t a r : ℝ} (hne : r ≠ a)
     (hf : DifferentiableAt ℝ (normalizedCost t) r) :
     HasDerivAt (quadraticGapQuotient (normalizedCost t) a)
       (gapStationaryEquation (fun _ => a) (t, r) / (r - a)^3) r := by

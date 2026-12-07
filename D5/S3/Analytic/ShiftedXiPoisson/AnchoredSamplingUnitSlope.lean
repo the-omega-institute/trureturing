@@ -25,31 +25,22 @@ open scoped Topology ContDiff
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
   (normalizedCost)
 
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingOptimizerPaths
+  (costPair costPair_smooth cost_differentiableAt gapStationaryEquation
+    hasDerivAt_gap_of_off_diagonal secondProfile F_second_eq costCurvature_profile)
+
 private abbrev F := normalizedCost
 
-private def pairedCost (p : ℝ × ℝ) := F p.1 p.2
-
-private theorem pairedCost_smooth {t r : ℝ} (hr : r ∈ Ioo 0 1) (hp : 0 < 1-t*r) :
-    ContDiffAt ℝ 2 pairedCost (t,r) := by
-  have hr₀ := hr.1.ne'
-  have hr₁ := (sub_pos.mpr hr.2).ne'
-  have hd := mul_ne_zero (pow_ne_zero 2 hr₀) hr₁
-  have hd' := mul_ne_zero (by norm_num : (4:ℝ) ≠ 0) hr₀
-  have hs : ContDiffAt ℝ 2 (fun q : ℝ × ℝ => Real.sqrt (1-q.1*q.2)) (t,r) :=
-    (Real.contDiffAt_sqrt hp.ne').comp (t,r) (by fun_prop)
-  unfold pairedCost F normalizedCost
-  fun_prop
-
-private theorem costGrad_at {t r : ℝ} (hd : DifferentiableAt ℝ pairedCost (t,r)) :
-    fderiv ℝ pairedCost (t,r) (1,0) = deriv (fun u => F u r) t ∧
-    fderiv ℝ pairedCost (t,r) (0,1) = deriv (F t) r := by
+private theorem costGrad_at {t r : ℝ} (hd : DifferentiableAt ℝ costPair (t,r)) :
+    fderiv ℝ costPair (t,r) (1,0) = deriv (fun u => F u r) t ∧
+    fderiv ℝ costPair (t,r) (0,1) = deriv (F t) r := by
   have ht : HasFDerivAt (fun u => F u r)
-      (fderiv ℝ pairedCost (t,r) ∘L ContinuousLinearMap.inl ℝ ℝ ℝ) t :=
+      (fderiv ℝ costPair (t,r) ∘L ContinuousLinearMap.inl ℝ ℝ ℝ) t :=
     by
       have h := hd.hasFDerivAt.comp t (hasFDerivAt_prodMk_left (𝕜 := ℝ) t r)
       exact h
   have hr : HasFDerivAt (F t)
-      (fderiv ℝ pairedCost (t,r) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ) r :=
+      (fderiv ℝ costPair (t,r) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ) r :=
     hd.hasFDerivAt.comp r (hasFDerivAt_prodMk_right t r)
   exact ⟨ht.hasDerivAt.deriv.symm,hr.hasDerivAt.deriv.symm⟩
 
@@ -118,33 +109,32 @@ private theorem mixed_eq {r : ℝ} (hr : r ∈ Ioo 0 1) :
   let p : ℝ × ℝ := (1,r)
   let e₁ : ℝ × ℝ := (1,0)
   let e₂ : ℝ × ℝ := (0,1)
-  have hs := pairedCost_smooth (t := 1) hr (by simpa using sub_pos.mpr hr.2)
+  have hs := costPair_smooth (p := (1, r)) hr (by simpa using sub_pos.mpr hr.2)
   have hdiff := (hs.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
   have hsymm := hs.isSymmSndFDerivAt (by norm_num)
   have heq₁ : (fun t => deriv (F t) r) =ᶠ[𝓝 (1:ℝ)]
-      (fun t => fderiv ℝ pairedCost (t,r) e₂) := by
+      (fun t => fderiv ℝ costPair (t,r) e₂) := by
     have hp : ∀ᶠ t : ℝ in 𝓝 1, 0 < 1-t*r :=
       (show ContinuousAt (fun t : ℝ => 1-t*r) 1 by fun_prop)
         (Ioi_mem_nhds (show 0 < 1-(1:ℝ)*r by simpa using sub_pos.mpr hr.2))
     filter_upwards [hp] with t ht
-    exact ((costGrad_at ((pairedCost_smooth hr ht).differentiableAt (by norm_num))).2).symm
+    exact ((costGrad_at ((costPair_smooth (p := (t, r)) hr ht).differentiableAt (by norm_num))).2).symm
   have heq₂ : (fun u => deriv (fun t => F t u) 1) =ᶠ[𝓝 r]
-      (fun u => fderiv ℝ pairedCost (1,u) e₁) := by
+      (fun u => fderiv ℝ costPair (1,u) e₁) := by
     filter_upwards [isOpen_Ioo.mem_nhds hr] with u hu
-    exact ((costGrad_at ((pairedCost_smooth (t := 1) hu
+    exact ((costGrad_at ((costPair_smooth (p := (1, u)) hu
       (by simpa using sub_pos.mpr hu.2)).differentiableAt (by norm_num))).1).symm
   rw [heq₁.deriv_eq,heq₂.deriv_eq]
-  have hleft : HasFDerivAt (fun t => fderiv ℝ pairedCost (t,r))
-      (fderiv ℝ (fderiv ℝ pairedCost) p ∘L ContinuousLinearMap.inl ℝ ℝ ℝ) 1 :=
+  have hleft : HasFDerivAt (fun t => fderiv ℝ costPair (t,r))
+      (fderiv ℝ (fderiv ℝ costPair) p ∘L ContinuousLinearMap.inl ℝ ℝ ℝ) 1 :=
     hdiff.hasFDerivAt.comp 1 (hasFDerivAt_prodMk_left 1 r)
-  have hright : HasFDerivAt (fun u => fderiv ℝ pairedCost (1,u))
-      (fderiv ℝ (fderiv ℝ pairedCost) p ∘L ContinuousLinearMap.inr ℝ ℝ ℝ) r :=
+  have hright : HasFDerivAt (fun u => fderiv ℝ costPair (1,u))
+      (fderiv ℝ (fderiv ℝ costPair) p ∘L ContinuousLinearMap.inr ℝ ℝ ℝ) r :=
     hdiff.hasFDerivAt.comp r (hasFDerivAt_prodMk_right 1 r)
   have h₁ := (hleft.clm_apply (hasFDerivAt_const e₂ 1)).hasDerivAt.deriv
   have h₂ := (hright.clm_apply (hasFDerivAt_const e₁ r)).hasDerivAt.deriv
   rw [h₁,h₂]
   simpa [e₁,e₂,p] using hsymm e₁ e₂
-
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
   (quadraticGapQuotient scale_gap_quotient_minimizer_left)
@@ -158,7 +148,7 @@ private theorem hasDerivAt_cost_path {r : ℝ → ℝ} {d : ℝ}
     (hr : r 1 ∈ Ioo 0 1) (hd : HasDerivAt r d 1) :
     HasDerivAt (fun t => F t (r t))
       (G (r 1) (Real.sqrt (1-r 1)) + deriv (F 1) (r 1) * d) 1 := by
-  have hc := (pairedCost_smooth hr (endpoint_design_pos hr)).differentiableAt (by norm_num)
+  have hc := (costPair_smooth (p := (1, r 1)) hr (endpoint_design_pos hr)).differentiableAt (by norm_num)
   have hgrad := costGrad_at hc
   have hpair := (hasFDerivAt_id (𝕜 := ℝ) (1 : ℝ)).prodMk hd.hasFDerivAt
   have ht := (hc.hasFDerivAt.comp 1 hpair).hasDerivAt
@@ -170,21 +160,6 @@ private theorem hasDerivAt_cost_path {r : ℝ → ℝ} {d : ℝ}
     ContinuousLinearMap.id_apply, ContinuousLinearMap.toSpanSingleton_apply_one]
   rw [hsum,map_add,map_smul,hgrad.1,hgrad.2,(partial_scale_at_one hr).deriv]
   simp [smul_eq_mul,mul_comm]
-
-private theorem quotient_off_diagonal {a b : ℝ} (hne : b ≠ a)
-    (hb : DifferentiableAt ℝ (F 1) b) :
-    HasDerivAt (quadraticGapQuotient (F 1) a)
-      ((deriv (F 1) b * (b-a) - 2*(F 1 b-F 1 a))/(b-a)^3) b := by
-  have hn : b-a ≠ 0 := sub_ne_zero.mpr hne
-  have hnum := hb.hasDerivAt.sub_const (F 1 a)
-  have hden := ((hasDerivAt_id b).sub_const a).pow 2
-  have h := HasDerivAt.fun_div hnum hden (by change (b-a)^2 ≠ 0; exact pow_ne_zero 2 hn)
-  have he : quadraticGapQuotient (F 1) a =ᶠ[𝓝 b] (fun x => (F 1 x-F 1 a)/(x-a)^2) := by
-    filter_upwards [isOpen_ne.mem_nhds hne] with x hx
-    simp [quadraticGapQuotient,hx]
-  convert h.congr_of_eventuallyEq he using 1
-  simp only [Pi.pow_apply, id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one, mul_one]
-  field_simp [hn]
 
 private theorem moving_quotient_hasDerivAt
     {a b A B : ℝ → ℝ} {sa sb ga gb e : ℝ}
@@ -245,13 +220,10 @@ private theorem minimum_value_hasDerivWithinAt {a b : ℝ → ℝ}
       hasDerivAt_cost_path (hA.symm ▸ ha) hAderiv
   have hBv : HasDerivAt (fun t => F t (B t)) (gb+e*sb) 1 := by
     simpa only [hB] using hasDerivAt_cost_path (hB.symm ▸ hb) hBderiv
-  have hf : DifferentiableAt ℝ (F 1) (b 1) := by
-    have h := ((pairedCost_smooth hb (endpoint_design_pos hb)).differentiableAt
-      (by norm_num)).hasFDerivAt.comp (b 1)
-        (hasFDerivAt_prodMk_right (𝕜 := ℝ) 1 (b 1))
-    exact h.differentiableAt
+  have hf := cost_differentiableAt hb (endpoint_design_pos hb)
   have hx := (hbm.isLocalMin (isOpen_Ioo.mem_nhds hb)).deriv_eq_zero
-  rw [(quotient_off_diagonal hba.ne hf).deriv,div_eq_zero_iff] at hx
+  rw [(hasDerivAt_gap_of_off_diagonal hba.ne hf).deriv, div_eq_zero_iff] at hx
+  simp only [gapStationaryEquation] at hx
   have hstation :
       e*(B 1-A 1) = 2*(F 1 (B 1)-F 1 (A 1)) := by
     rw [hA,hB]
@@ -270,22 +242,11 @@ private theorem minimum_value_hasDerivWithinAt {a b : ℝ → ℝ}
   simpa only [hA,hB,← show quadraticGapQuotient (F 1) (a 1) (b 1) =
        (F 1 (b 1)-F 1 (a 1))/(b 1-a 1)^2 by simp [quadraticGapQuotient,hba.ne]] using hv
 
-
-
-open Set Inclusion
-
-
-open Set Filter Inclusion
 open scoped Topology ContDiff
 
 private def E (r s : ℝ) := (1+s)*(1/r^2+1/r+1/s^2)-1/(4*r)
 
-
-
 private abbrev M := negativeMixed
-
-private def C (r s : ℝ) := (1+s)*(6/r^4+2/r^3+2/s^6) -
-  (-2/r^3-1/r^2+1/s^4)/s - (1/r^2+1/r+1/s^2)/(4*s^3) - 1/(2*r^3)
 
 private theorem E_frac {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (he : s^2=1-r) :
     E r s = (4*(1+s)-r*s^2)/(4*r^2*s^2) := by
@@ -305,8 +266,8 @@ private def curvatureNumerator (r s : ℝ) :=
     -(r^2*s^3+r^3*s^3+r^4*s) - 2*r*s^6
 
 private theorem curvature_frac {r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
-    C r s = curvatureNumerator r s/(4*r^4*s^6) := by
-  unfold C curvatureNumerator
+    secondProfile r s = curvatureNumerator r s/(4*r^4*s^6) := by
+  unfold secondProfile curvatureNumerator
   field_simp [hr.ne',hs.ne']
   ring
 
@@ -324,7 +285,7 @@ private theorem numerical_slope {a b sa sb : ℝ}
     (hsa2 : sa^2=1-a) :
     let d := a-b
     let k := (E b sb-E a sa)/d^2
-    let slope := (G b sb-G a sa)/d^2 - 2*k*(M a sa/C a sa)/d
+    let slope := (G b sb-G a sa)/d^2 - 2*k*(M a sa/secondProfile a sa)/d
     slope ∈ Ioo (-42:ℝ) (-41) := by
   have ha' : 0 < a := lt_of_lt_of_le (by norm_num) ha.1
   have hb' : 0 < b := lt_of_lt_of_le (by norm_num) hb.1
@@ -380,7 +341,7 @@ private theorem numerical_slope {a b sa sb : ℝ}
   have hP : 0 < curvatureNumerator a sa := by
     unfold curvatureNumerator
     dyadic_interval +kernel [prec := 52]
-  have hapt : M a sa / C a sa ∈ Icc 0.10644 0.10647 := by
+  have hapt : M a sa / secondProfile a sa ∈ Icc 0.10644 0.10647 := by
     rw [mixed_frac ha' hsa',curvature_frac ha' hsa']
     have he : (3*a-2*sa^2-sa^5)/(4*a^2*sa^5) / (curvatureNumerator a sa/(4*a^4*sa^6))
         = (a^2*sa*(3*a-2*sa^2-sa^5))/curvatureNumerator a sa := by
@@ -413,7 +374,7 @@ private theorem numerical_slope {a b sa sb : ℝ}
     have hlo := sub_le_sub hGb.1 hGa.2
     have hhi := sub_le_sub hGb.2 hGa.1
     exact ⟨by dsimp [g]; linarith,by dsimp [g]; linarith⟩
-  let p := M a sa / C a sa
+  let p := M a sa / secondProfile a sa
   change g/d^2 - 2*k*p/d ∈ _
   have he : g/d^2 - 2*k*p/d = (g-2*k*p*d)/d^2 := by
     field_simp
@@ -425,57 +386,11 @@ private theorem numerical_slope {a b sa sb : ℝ}
   · apply (div_lt_iff₀ (pow_pos hd' 2)).mpr
     dyadic_interval +kernel [prec := 52]
 
-
-
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
-  (endpointFirstDerivative endpointSecondDerivative hasDerivAt_endpointResidual
-    hasDerivAt_endpointFirstDerivative)
-
-private theorem hasDerivAt_F {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
-    HasDerivAt (normalizedCost 1) (endpointFirstDerivative x + 128*x) x := by
-  have h := (hasDerivAt_endpointResidual hx).fun_add (((hasDerivAt_id x).pow 2).const_mul (64 : ℝ))
-  convert h using 1
-  · ext r
-    change normalizedCost 1 r = normalizedCost 1 r - 64*r^2 + 64*r^2
-    ring
-  · change endpointFirstDerivative x + 128*x =
-      endpointFirstDerivative x + 64*(2*x^(2-1)*1)
-    ring
-
-private theorem F_second_eq {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
-    iteratedDeriv 2 (normalizedCost 1) x = endpointSecondDerivative x + 128 := by
-  have he : (fun y => endpointFirstDerivative y + 128*y) =ᶠ[nhds x] deriv (normalizedCost 1) := by
-    filter_upwards [isOpen_Ioo.mem_nhds hx] with y hy
-    exact (hasDerivAt_F hy).deriv.symm
-  have h := (hasDerivAt_endpointFirstDerivative hx).fun_add ((hasDerivAt_id x).const_mul (128 : ℝ))
-  rw [show iteratedDeriv 2 (normalizedCost 1) x = deriv (deriv (normalizedCost 1)) x by
-    simp [iteratedDeriv_eq_iterate, Function.iterate_succ_apply'] ]
-  simpa using (h.congr_of_eventuallyEq he.symm).deriv
-
-private theorem costCurvature_profile {r : ℝ} (hr : r ∈ Ioo 0 1) :
-    endpointSecondDerivative r + 128 = C r (Real.sqrt (1 - r)) := by
-  let s := Real.sqrt (1 - r)
-  have hs : 0 < s := Real.sqrt_pos.2 (sub_pos.mpr hr.2)
-  have hsq : s^2 = 1 - r := Real.sq_sqrt (sub_pos.mpr hr.2).le
-  unfold endpointSecondDerivative C
-  change 6 * r⁻¹^4 * ((1 - r)⁻¹ + s⁻¹) -
-    4 * r⁻¹^3 * ((1 - r)⁻¹^2 + s⁻¹^3 / 2) +
-    r⁻¹^2 * (2 * (1 - r)⁻¹^3 + 3 * s⁻¹^5 / 4) - r⁻¹^3 / 2 - 128 + 128 =
-    (1 + s) * (6 / r^4 + 2 / r^3 + 2 / s^6) - (-2 / r^3 - 1 / r^2 + 1 / s^4) / s -
-      (1 / r^2 + 1 / r + 1 / s^2) / (4 * s^3) - 1 / (2 * r^3)
-  have he : r = 1 - s^2 := by linarith
-  rw [← hsq]
-  field_simp [hr.1.ne', hs.ne']
-  rw [he]
-  ring
-
-
-
 private theorem endpoint_curvature_formula {r : ℝ} (hr : r ∈ Ioo 0 1) :
-    iteratedDeriv 2 (normalizedCost 1) r = C r (Real.sqrt (1-r)) := by
+    iteratedDeriv 2 (normalizedCost 1) r = secondProfile r (Real.sqrt (1-r)) := by
   rw [F_second_eq hr, costCurvature_profile hr]
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient (quadraticGapQuotient)
 
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient (quadraticGapQuotient)
 
 private theorem endpoint_value_formula {r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) :
     normalizedCost 1 r = E r (Real.sqrt (1-r)) := by
@@ -540,11 +455,11 @@ theorem unit_gap_coefficient_left_derivative :
   have hk : k 1 = (E (b 1) sb-E (a 1) sa)/d^2 := by
     unfold k quadraticGapQuotient
     rw [ite_eq_right hba.ne,hd,neg_sq,endpoint_value_formula ha,endpoint_value_formula hb]
-  have hc : iteratedDeriv 2 (normalizedCost 1) (a 1) = C (a 1) sa := by
+  have hc : iteratedDeriv 2 (normalizedCost 1) (a 1) = secondProfile (a 1) sa := by
     exact endpoint_curvature_formula ha
   have hcert := numerical_slope haRange hbRange haRoot hbRoot
     (show sa^2 = 1-a 1 from Real.sq_sqrt (sub_pos.mpr ha.2).le)
-  let L := (G (b 1) sb-G (a 1) sa)/d^2 - 2*k 1*(M (a 1) sa/C (a 1) sa)/d
+  let L := (G (b 1) sb-G (a 1) sa)/d^2 - 2*k 1*(M (a 1) sa/secondProfile (a 1) sa)/d
   have hlo : L ∈ Ioo (-42:ℝ) (-41) := by
     dsimp only at hcert
     simpa only [L,hk,d] using hcert
@@ -571,6 +486,5 @@ theorem unit_gap_coefficient_left_derivative :
   have hnum := mul_pos_of_neg_of_neg hq hden
   rw [div_mul_cancel₀ _ hden.ne] at hnum
   exact sub_pos.mp hnum
-
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUnitSlope
