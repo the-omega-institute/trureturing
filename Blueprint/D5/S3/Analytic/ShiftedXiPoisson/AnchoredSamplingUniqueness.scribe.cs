@@ -63,6 +63,27 @@ internal sealed class AnchoredSamplingUniquenessDocument : IScribeDocumentDefini
                         + "The affine normalization restores 8−2t, and scale order compares the unit-depth "
                         + "cost at r=x/y with y³ C(t,x,y). This gives a sufficient modulus on the full "
                         + "scale interval, including t=1."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("three-design-uniform-quadratic-gap"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_uniform_quadratic_gap"),
+                H("Scale-uniform quadratic cost gap"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Keep the three original readings with a common absolute tolerance and multiplicity "
+                        + "cap three. For every 0 < t ≤ 1, the unique minimizing design is (xₜ,1) with "
+                        + "2/3 < xₜ < 1. At every 0 < x < y ≤ 1, the scaled inverse infinity norm satisfies "
+                        + "y³ C(t,x,y) ≥ C(t,xₜ,1) + 64(8−2t)(x/y−xₜ)².")),
+                    Paragraph(Text(
+                        "Rationalizing the scale difference shows that the normalized cost at t minus the "
+                        + "cost at t=1 is convex. At t=1, clear the positive denominator in the second "
+                        + "derivative of the cost minus 64r² using u=√(1−r). Nonnegative Bernstein "
+                        + "coefficients on four subintervals of [0,1] certify its sign. The quadratic "
+                        + "gap follows at the minimizer and the exact scale identity restores the "
+                        + "original cost. The greatest uniform coefficient remains open."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
