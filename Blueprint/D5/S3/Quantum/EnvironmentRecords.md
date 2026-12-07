@@ -558,6 +558,12 @@ Let ρ be the one-block normalized retained Choi state. With half trace distance
 
 The rates differ whenever two positive-weight grid phases are nonantipodal. The weighted Choi Gram matrix has diagonal q and spectrum equal to that of ρ with zeros. Its off-diagonal entries vanish exactly for antipodal pairs, and diagonal pinching raises entropy strictly when any entry survives. For uniform q with K=m+1 the Choi spectrum is fair binomial and the adaptive rate exceeds the Choi rate by (1−ε)((1/2)log m+O(1)). With vanishing error for all testers, entropy continuity at fixed m gives S(simulated Choi)/N→S(ρ). The pure branches therefore give H(q)−S(ρ) as the sharp rate of record entropy conditional on the retained Choi output. An appropriate sequence of Choi-only codebooks makes this conditional rate vanish. The isothermal reset interpretation requires the degenerate-memory and side-information assumptions stated for exact records. The simulation proof uses deterministic phase labels and supplies no assertion about unobserved heat dynamics.
 
+## Collective phase records for graph Schur channels
+
+A real frame with a coordinate row for each vertex and a normalized sum row for each edge defines a Schur channel. The channel is mixed-unitary exactly when the connected graph is bipartite. Edge rows restrict phase steps to plus or minus i. Rows that use two edges force the product of the four signs on each two-coordinate square to be one. Consequently every admissible tensor-power phase factors across blocks, even for collective environment measurements. The law of the resulting sign tuples is constrained by a tensor identity moment.
+
+For a path on three vertices, the five-level channel has Choi rank 3^N and exact mixed-unitary rank 4^N on N copies. The merged law is uniquely uniform. Any perfectly correcting conditional instrument with only a classical environment outcome induces a scaled unitary branch, so this is also the exact record alphabet for full environment-assisted correction. With the uncorrected Choi output and its reference as side information, the minimum conditional entropy per copy is log 4 minus the entropy of (1/2, 3/10, 1/5). The isothermal reset interpretation uses a degenerate record memory and the prescribed preservation and endpoint conditions. The Library gives the general Hadamard bounds and proof.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/EnvironmentRecords.record_channel_fixed_iff_selected_blocks`

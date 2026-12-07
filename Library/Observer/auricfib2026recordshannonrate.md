@@ -27,3 +27,16 @@ of those choices and only the observed outcomes as erasure side
 information, their conditional entropy difference is (n−1)H(K).
 At the sharp hidden-memory rate, the four-label optimizer minimizes
 H(K). [Fixed-reset rate and record assumptions](kaur2026fixedresets.md#faithful-qubit-reset)
+
+For the five-level graph Schur channel of a three-vertex path,
+perfect environment-assisted correction on N blocks forces a
+uniform merged law of 4^N records. The lower bound allows a
+collective environment measurement and conditional system
+correction. With the uncorrected Choi output and its reference
+available as side information, the minimum conditional record
+entropy per copy is log 4 minus the entropy of (1/2, 3/10, 1/5).
+If the side information instead consists of the perfectly
+corrected Choi state, the conditional record entropy is the
+full log 4 per copy. The isothermal reset interpretation
+requires the matching side register and endpoint conditions.
+[Graph phase factorization and reset budget](https://github.com/the-omega-institute/trureturing-requests/issues/1779)
