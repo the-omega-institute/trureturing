@@ -145,9 +145,46 @@ four atoms by the mass bound. A cyclic construction driven by two
 independent even-parity sign vectors realizes the required 256
 atoms and has entropy eight bits. Thus the regularized minimum
 Shannon entropy per block is between log 6 and (8/3) log 2.
-The exact three-block entropy is bounded below by log 216 plus
-log(8/3)/9 and above by 8 log 2.
 [Three-block proof and integer certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1779#issuecomment-7491519598)
+
+Every three-block correcting law with exactly 256 merged records is
+uniform and has eight bits of Shannon entropy, or 8 log 2 nats.
+Every choice of a triangle statistic in each block gives 64 equal-mass
+classes, each containing exactly four support points at this minimum.
+The uniform law on the same support therefore satisfies every measured
+moment, since the triangle characters cover them all. Two distinct
+feasible weightings on a minimum support would extend along their
+affine line until an atom vanished, contradicting support minimality.
+
+The exact two-block record alphabet lies between 49 and 64. For a
+hypothetical 48-point support, the same equality argument forces
+uniformity and permits integer-valued projections onto first-block
+words after conditioning on a second-block triangle class. The moment
+and atom bounds force these counts to be 2 once, 1 ten times and 0
+five times. The ten triangles and their four classes thus give exactly
+40 triangle coincidences. Yet the 48 support points in 16 first-block
+rows give at least 48 within-row pairs, each counted by at least one
+triangle. This contradiction excludes 48. Independent optimal
+one-block records give the upper bound 64.
+[Uniformity and two-block alphabet proof](https://github.com/the-omega-institute/trureturing-requests/issues/1779#issuecomment-7493746495)
+
+For arbitrary weighted three-block laws, positive two-point moment
+witnesses give the sharp probability bound p(x)+p(y) ≤ 1/112 when
+the two records differ in four signs in each block. A feasible law
+attains equality with both probabilities 1/224. The pair bounds and
+a nonnegative Fourier coefficient certificate limit the number of
+atoms of mass above 1/224 to 176. Majorization within each of the
+64 uniform classes then strengthens the Shannon lower bound.
+With natural logarithms, put $\varphi(u)=-u\log u$, with
+$\varphi(0)=0$, and
+$B=176\varphi(1/216)+16\varphi(1/224)+58\varphi(1/576)
++\varphi(23/12096)+5\varphi(1/448)$.
+Then $B\le H_3\le8\log2$ in nats, and
+$B/\log2>7.91530895262757$ bits. Thus any entropy below eight bits
+requires more than 256 merged labels. The unrestricted minimum $H_3$ and
+the regularized Shannon entropy remain open. Relating the entropy to
+reset work uses the specified isothermal memory model.
+[Full entropy proof and exact verifier](https://github.com/the-omega-institute/trureturing-requests/issues/1779#issuecomment-7493860663)
 
 Proposition 12 gives the toroidal characterization. The rank-three,
 four-outcome matrix in Example 16 is the principal submatrix of the
