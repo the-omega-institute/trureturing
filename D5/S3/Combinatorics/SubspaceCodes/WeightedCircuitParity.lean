@@ -92,43 +92,6 @@ theorem pairParity_separated (a b x y : R) (hb : 0 ≤ b) (hab : b ≤ a)
     rw [max_eq_right (by linarith : a+b-|y| ≤ 0)]
     simpa using (min_eq_right hb : min b 0 = 0)
 
-/-- Equal unit weights make the kernel a delta on the even lattice. -/
-theorem equalUnit_evenKnot (k : ℤ) :
-    pairParity 1 1 (2*(k : R)) = if k = 0 then 1 else 0 := by
-  rw [pairParity_trapezoid _ _ _ (by norm_num) (by norm_num)]
-  unfold tent
-  by_cases hk : k = 0
-  · simp [hk]
-  · rw [ite_eq_right (fun h => (hk h).elim), abs_mul, abs_of_pos (by norm_num : (0:R) < 2)]
-    have hk' : (1 : R) ≤ |(k : R)| := by
-      rcases lt_or_gt_of_ne hk with h | h
-      · have h' : (k : R) ≤ -1 := by exact_mod_cast (show k ≤ -1 by omega)
-        rw [abs_of_nonpos (by linarith)]
-        linarith
-      · have h' : (1 : R) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
-        rw [abs_of_nonneg (by linarith)]
-        linarith
-    rw [max_eq_right (by linarith : 1+1-2*|(k:R)| ≤ 0)]
-    norm_num
-
-/-- For a single sign, inserting a larger independent weight cannot reduce the score.
-    Common factor two omitted. -/
-theorem independentPair_weightMono (x a b : R) (ha : 0 ≤ a) (hab : a ≤ b) :
-    |x+a|+|x-a| ≤ |x+b|+|x-b| := by
-  rw [foldAbs x a ha, foldAbs x b (ha.trans hab)]
-  have h : tent a x ≤ tent b x := max_le_max (by linarith) le_rfl
-  linarith
-
-/-- The finite signed expectation on even lattice shifts is exactly a signed level mass. -/
-theorem signedEvenKnot_sum {ι : Type*} (S : Finset ι) (p : ι → R)
-    (k : ι → ℤ) (j : ℤ) :
-    (∑ i ∈ S, p i * pairParity 1 1 (2*((j+k i : ℤ) : R))) =
-    ∑ i ∈ S, if j + k i = 0 then p i else 0 := by
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [equalUnit_evenKnot]
-  split <;> simp
-
 /-- Minimum-label independent score loss after averaging the second-smallest sign. -/
 def discardTent (a b x : R) : R := tent b (|x| - a) / 2
 
