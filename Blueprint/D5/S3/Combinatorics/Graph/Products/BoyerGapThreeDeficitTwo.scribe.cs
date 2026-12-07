@@ -24,16 +24,19 @@ internal sealed class BoyerGapThreeDeficitTwoDocument : IScribeDocumentDefinitio
                 Paragraph(Text("Assume every vertex has degree at least two. The complement of a maximal " +
                     "bipartite set is a pair. Each color class of the nonisolated vertices, together with " +
                     "the isolates, is maximal independent. An omitted vertex with no neighbor in that side " +
-                    "could be inserted after recoloring the isolates. The two maximal independent orders " +
-                    "force three nonisolates on each side and a1 minus three isolates. Each isolate has " +
+                    "could be inserted after recoloring the isolates. Adding the two size lower bounds " +
+                    "counts each isolate twice and forces at least a1 minus three isolates. Each isolate has " +
                     "open neighborhood equal to the omitted pair.")),
                 Paragraph(Text("A three-coloring supplies three disjoint omitted pairs by extending each " +
                     "union of two color classes. The three sets of isolates are disjoint by their exact " +
                     "neighborhoods, and they avoid all three pairs. If an isolate of one retained set " +
                     "belonged to a second omitted pair, an isolate for that second pair could be inserted " +
                     "into the first set by recoloring the first isolate to match the other neighbor. " +
-                    "Counting leaves one isolate per pair and covers every vertex. The three isolates " +
-                    "then form a maximal independent triple, contrary to the lower bound on a1.")),
+                    "The six omitted vertices and at least three times the difference between a1 and three " +
+                    "isolates fit into a1 plus five vertices, so a1 is four and the graph has nine vertices. " +
+                    "Each pair contributes at least one isolate. Together the isolates form an " +
+                    "independent triple and dominate all six omitted vertices, contrary to the " +
+                    "lower bound of four on maximal independent sets.")),
                 Paragraph(Text("Every omitted pair must therefore be an edge, since an independent pair " +
                     "would allow a third color. Extend one such edge to a maximal bipartite set. A vertex " +
                     "whose neighborhood is that edge makes a triangle with it and must be omitted. Both of " +
@@ -55,12 +58,14 @@ internal sealed class BoyerGapThreeDeficitTwoDocument : IScribeDocumentDefinitio
         var nat = F.Id("Nat");
         var finsets = Call("Finset", vertices);
         var induced = Call("induce", graph, Seq(Open, candidate, Colon, Sp, Call("Set", vertices), Close));
-        Formula Maximal(Formula p) => Call("Maximal",
-            Seq(Open, LambdaLower, Sp, candidate, Colon, Sp, finsets, Sp, Mapsto, Sp, p, Close), set);
-        var independent = All("S", finsets,
-            Imp(Maximal(Call("IsIndepSet", graph, candidate)), Eq(Call("card", set), a1)));
+        Formula Maximal(Formula p, Formula members) => Call("Maximal",
+            Seq(Open, LambdaLower, Sp, candidate, Colon, Sp, finsets, Sp, Mapsto, Sp, p, Close), members);
+        var independentSet = F.Id("I");
+        var independent = All("I", finsets,
+            Imp(Maximal(Call("IsIndepSet", graph, candidate), independentSet),
+                Le(a1, Call("card", independentSet))));
         var bipartite = All("S", finsets,
-            Imp(Maximal(Call("Colorable", induced, D(2))), Eq(Call("card", set), a2)));
+            Imp(Maximal(Call("Colorable", induced, D(2)), set), Eq(Call("card", set), a2)));
         var conclusion = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("v"),
             vertices, Le(Call("degree", graph, vertex), D(1)));
         var statement = All("G", Call("SimpleGraph", vertices), All("a1", nat, All("a2", nat,

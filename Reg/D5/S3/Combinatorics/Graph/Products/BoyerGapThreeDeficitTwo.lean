@@ -38,7 +38,7 @@ private abbrev arena : Arena where
   signature := signature.{u}
   Law R := ∀ {V : Type u} [F : Fintype V] (G : SimpleGraph V) (a₁ a₂ : ℕ),
     4 ≤ a₁ → a₂ = a₁ + 3 → Fintype.card V = a₂ + 2 →
-    (∀ I : Finset V, Maximal (fun T : Finset V => G.IsIndepSet (T : Set V)) I → I.card = a₁) →
+    (∀ I : Finset V, Maximal (fun T : Finset V => G.IsIndepSet (T : Set V)) I → a₁ ≤ I.card) →
     (∀ S : Finset V, Maximal (fun T : Finset V =>
       (G.induce (T : Set V)).Colorable 2) S → S.card = a₂) →
     ∃ v, R.readout () ⟨V, F, G⟩ v ≤ 1
@@ -143,10 +143,11 @@ private theorem always_two_rejected : ¬ arena.{u}.Law alwaysTwo.{u} := by
   intro h
   have h₁ : ∀ I : Finset (ULift.{u} (Fin 9)),
       Maximal (fun T : Finset (ULift.{u} (Fin 9)) =>
-        clusterGraph.IsIndepSet (T : Set (ULift.{u} (Fin 9)))) I → I.card = 4 := by
+        clusterGraph.IsIndepSet (T : Set (ULift.{u} (Fin 9)))) I → 4 ≤ I.card := by
     intro I hI
     simp only [indep_iff_colorable_one] at hI
-    simpa using maximal_colorable_card 1 I hI
+    have hcard : I.card = 4 := by simpa using maximal_colorable_card 1 I hI
+    exact hcard.ge
   have h₂ : ∀ S : Finset (ULift.{u} (Fin 9)),
       Maximal (fun T : Finset (ULift.{u} (Fin 9)) =>
         (clusterGraph.induce (T : Set (ULift.{u} (Fin 9)))).Colorable 2) S → S.card = 7 := by

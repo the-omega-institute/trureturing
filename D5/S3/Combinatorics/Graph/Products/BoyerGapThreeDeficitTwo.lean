@@ -7,13 +7,12 @@
    digest: A gap of three and a bipartite deficit of two force a vertex of degree at most one. -/
 
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Order.Preorder.Finite
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-set_option autoImplicit false
-
 /-! The two-vertex deficit in the first-gap-three slice of the well-hued graph classification. -/
+
+set_option autoImplicit false
 
 namespace D5.S3.Combinatorics.Graph.Products.BoyerGapThreeDeficitTwo
 
@@ -120,11 +119,11 @@ private theorem maximal_side [DecidableEq V] {S : Finset V}
       exact hxS (hS.2 (colorable_insert hxS hproper hnew) (subset_insert _ _) (mem_insert_self _ _))
 
 
-private theorem card_witnesses {S : Finset V} (hS : Maximal (Bipartite G) S)
+private theorem le_card_witnesses {S : Finset V} (hS : Maximal (Bipartite G) S)
     {a₁ a₂ : ℕ} (hgap : a₂ = a₁ + 3) (hcard : S.card = a₂)
     (h₁ : ∀ I : Finset V, Maximal (fun T : Finset V => G.IsIndepSet (T : Set V)) I →
-      I.card = a₁) :
-    (witnesses G S).card + 3 = a₁ := by
+      a₁ ≤ I.card) :
+    a₁ - 3 ≤ (witnesses G S).card := by
   classical
   obtain ⟨C, hC⟩ := exists_colors hS.1
   let W := witnesses G S
@@ -143,13 +142,13 @@ private theorem card_witnesses {S : Finset V} (hS : Maximal (Bipartite G) S)
     ext x
     simp only [A, B, mem_union, mem_filter]
     cases C x <;> simp
-  have hcA : A.card + W.card = a₁ :=
-    (card_union_of_disjoint hdA).symm.trans (h₁ _ (maximal_side hS hC false))
-  have hcB : B.card + W.card = a₁ :=
-    (card_union_of_disjoint hdB).symm.trans (h₁ _ (maximal_side hS hC true))
+  have hcA : a₁ ≤ A.card + W.card :=
+    (h₁ _ (maximal_side hS hC false)).trans_eq (card_union_of_disjoint hdA)
+  have hcB : a₁ ≤ B.card + W.card :=
+    (h₁ _ (maximal_side hS hC true)).trans_eq (card_union_of_disjoint hdB)
   have hsum := card_sdiff_add_card_eq_card hws
   rw [← hAB, card_union_of_disjoint hdAB] at hsum
-  change W.card + 3 = a₁
+  change a₁ - 3 ≤ W.card
   omega
 
 open scoped Classical in
@@ -211,9 +210,9 @@ open scoped Classical in
 private theorem no_three_coloring [Fintype V] {a₁ : ℕ} (ha₁ : 4 ≤ a₁)
     (hn : Fintype.card V = a₁ + 5) (hdeg : ∀ v, 2 ≤ G.degree v)
     (h₁ : ∀ I : Finset V, Maximal (fun T : Finset V => G.IsIndepSet (T : Set V)) I →
-      I.card = a₁)
+      a₁ ≤ I.card)
     (hpair : ∀ S : Finset V, Maximal (Bipartite G) S → Sᶜ.card = 2)
-    (hW : ∀ S : Finset V, Maximal (Bipartite G) S → (witnesses G S).card + 3 = a₁) :
+    (hW : ∀ S : Finset V, Maximal (Bipartite G) S → a₁ - 3 ≤ (witnesses G S).card) :
     ¬ G.Colorable 3 := by
   classical
   rintro ⟨C⟩
@@ -236,7 +235,7 @@ private theorem no_three_coloring [Fintype V] {a₁ : ℕ} (ha₁ : 4 ≤ a₁)
   let P (i : Fin 3) := (S i)ᶜ
   let W (i : Fin 3) := witnesses G (S i)
   have hcardP (i : Fin 3) : (P i).card = 2 := hpair _ (hS i)
-  have hcardW (i : Fin 3) : (W i).card + 3 = a₁ := hW _ (hS i)
+  have hcardW (i : Fin 3) : a₁ - 3 ≤ (W i).card := hW _ (hS i)
   have hWne (i : Fin 3) : (W i).Nonempty := card_pos.mp (by have := hcardW i; omega)
   have hN {i : Fin 3} {x : V} (hx : x ∈ W i) : G.neighborFinset x = P i :=
     neighborFinset_eq_compl (hcardP i) hdeg hx
@@ -264,12 +263,12 @@ private theorem no_three_coloring [Fintype V] {a₁ : ℕ} (ha₁ : 4 ≤ a₁)
   have hp : pairs.card = 6 := by
     rw [card_biUnion (fun _ _ _ _ h => hdP h)]
     simp [hcardP]
-  have hi : I.card = 3 * (a₁ - 3) := by
+  have hi : 3 * (a₁ - 3) ≤ I.card := by
     rw [card_biUnion (fun _ _ _ _ h => hdW h)]
-    have hcount (i : Fin 3) : (W i).card = a₁ - 3 := by have := hcardW i; omega
-    simp [hcount]
+    simpa using (sum_le_sum (s := (univ : Finset (Fin 3))) fun i _ => hcardW i)
   have hsum : (I ∪ pairs).card = I.card + pairs.card := card_union_of_disjoint hdp
   have hle := card_le_univ (I ∪ pairs)
+  have ha₁eq : a₁ = 4 := by omega
   have hthree : I.card = 3 := by omega
   have hcover : I ∪ pairs = univ := by
     apply eq_of_subset_of_card_le (subset_univ _)
@@ -323,12 +322,12 @@ private theorem adj_of_compl_eq_pair [Fintype V] {S : Finset V} {u v : V}
   · exact (hxy rfl).elim
 
 open scoped Classical in
-/-- Uniform maximal independent and induced bipartite orders with a gap of three
-and a bipartite deficit of two force a vertex of degree at most one. -/
+/-- A lower bound on maximal independent orders, a uniform maximal induced bipartite
+order three larger, and a bipartite deficit of two force a vertex of degree at most one. -/
 theorem result [Fintype V] (G : SimpleGraph V) (a₁ a₂ : ℕ) (ha₁ : 4 ≤ a₁)
     (hgap : a₂ = a₁ + 3) (hn : Fintype.card V = a₂ + 2)
     (h₁ : ∀ I : Finset V, Maximal (fun T : Finset V => G.IsIndepSet (T : Set V)) I →
-      I.card = a₁)
+      a₁ ≤ I.card)
     (h₂ : ∀ S : Finset V, Maximal (fun T : Finset V =>
       (G.induce (T : Set V)).Colorable 2) S → S.card = a₂) :
     ∃ v, G.degree v ≤ 1 := by
@@ -339,7 +338,7 @@ theorem result [Fintype V] (G : SimpleGraph V) (a₁ a₂ : ℕ) (ha₁ : 4 ≤ 
     rw [card_compl, h₂ S hS, hn]
     omega
   have hW (S : Finset V) (hS : Maximal (Bipartite G) S) :
-      (witnesses G S).card + 3 = a₁ := card_witnesses hS hgap (h₂ S hS) h₁
+      a₁ - 3 ≤ (witnesses G S).card := le_card_witnesses hS hgap (h₂ S hS) h₁
   have h₃ := no_three_coloring ha₁ (by omega) hdeg h₁ hpair hW
   have hempty : Bipartite G ∅ := colorable_of_colors (C := fun _ => false) (by simp)
   obtain ⟨S, _, hS⟩ := Finite.exists_le_maximal hempty
