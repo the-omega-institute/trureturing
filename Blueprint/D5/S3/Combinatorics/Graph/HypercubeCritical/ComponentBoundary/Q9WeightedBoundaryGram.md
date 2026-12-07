@@ -8,13 +8,13 @@ Weighted boundary Gram and rooted cofactors in the nine-cube
 
 $$\operatorname{det}\left(B_C\right) \operatorname{det}\left(B_D\right) = \operatorname{det}\left(Z\right)^2$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9WeightedBoundaryGram.separated_cubic_weighted_boundary_factorization_of_card_add` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9WeightedBoundaryGram.separated_cubic_weighted_boundary_factorization` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Let C and D be disjoint Huang-balanced induced cubic supports with 258 vertices in total in Q9. Assume there is no cube edge between the supports. Choose one root from each in a common parity b. The rows are all vertices of parity b in C and D except the two roots. The 127 columns are all opposite-parity vertices outside the union, reindexed by a bijection with those rows.
+Let C and D be disjoint Huang-balanced induced cubic supports with 72 and 186 vertices in Q9. Assume there is no cube edge between the supports. Choose one root from each in a common parity b. The rows are all vertices of parity b in C and D except the two roots. The 127 columns are all opposite-parity vertices outside the union, reindexed by a bijection with those rows.
 
 Use an arbitrary nine-coordinate weight vector w over a commutative ring. There is an integer switching sign of square one at every vertex. The entry of Z from a retained vertex x to an exterior vertex y is the sum over flips from x to y of the coordinate weight times the Huang flip sign and the two switching signs. The entry is zero when no flip connects x and y.
 
@@ -24,18 +24,16 @@ The weighted signed flips square to q times the identity after summing their pai
 
 Over the integer polynomial ring in the nine coordinates, take the weights to be the nine indeterminates. For two nonzero rooted cofactors, the product identity forces each irreducible polynomial factor to have the same multiplicity parity in the two cofactors. This gives a test for proposed placements using their actual coordinate-labelled internal edges. The Gram and determinant identities also apply when some or all weights specialize to zero.
 
-For a connected cubic component, put every weight equal to one and delete the root from the ordinary Laplacian. Its opposite-parity block is three times the identity. The Schur complement shows that the reduced determinant is three times the rooted defect determinant. By Kirchhoff’s matrix-tree theorem the product of the two spanning-tree counts is nine times the square of the integer exterior determinant.
-
 For the following paper deduction, suppose each induced support is connected and attains the ambient norm for every positive weight. For a component with full biadjacency M, Perron simplicity gives generic corank one for the full defects K₀ = qI − MMᵀ and K₁ = qI − MᵀM. Over the rational polynomial ring take primitive kernel vectors p₀ and p₁. The intertwiners Mᵀp₀ = a p₁ and Mp₁ = b p₀ have polynomial factors by primitivity, and ab = q. The rank-nine quadratic q is irreducible, so rescaling gives a and b equal to one and q in some order.
 
 Write the adjugates as f₀p₀p₀ᵀ and f₁p₁p₁ᵀ. The factors f₀ and f₁ are polynomials by primitivity. The adjugate traces agree since the full defects have the same characteristic polynomial. Also a² p₁ᵀp₁ = q p₀ᵀp₀, so f₀/f₁ = q/a². Each rooted cofactor is its corresponding f times a nonzero square of a root entry. Exactly one parity therefore has odd q-multiplicity. The square identity forces this parity to agree for the two components.
 
 Reversing a weight tᵢ conjugates either full defect by the vertex sign (−1)ˣⁱ. The sign change of a primitive kernel generator is that conjugation times a rational unit of square one. The two parity generators give the same unit because Mᵀp₀ = a p₁ and a is invariant under the sign change. These nine units determine a cube vertex. A translation toggles the corresponding bits of the vertex, and a coordinate permutation permutes them. The shared units give the same transformation even when the automorphism exchanges parities. Consequently every ambient automorphism stabilizing the support fixes this vertex.
 
-The problem reference is Zhen-Mu Hong, Zi-Yi Wu and Zheng-Jiang Xia, Graph Sensitivity of Cartesian Products with Matched Bridges, arXiv:2610.09483v1, Section 7, Problem 2. The weighted cofactor identity applies to every size split of the separated balanced cubic branch, including 126 and 132. The question about f₂(Q₉) remains open. https://arxiv.org/html/2610.09483v1#Thmproblem2
+The problem reference is Zhen-Mu Hong, Zi-Yi Wu and Zheng-Jiang Xia, Graph Sensitivity of Cartesian Products with Matched Bridges, arXiv:2610.09483v1, Section 7, Problem 2. The weighted cofactor identity is a repository derivation for the separated balanced cubic branch. The question about f₂(Q₉) remains open. https://arxiv.org/html/2610.09483v1#Thmproblem2
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9WeightedBoundaryGram.separated_cubic_weighted_boundary_factorization_of_card_add`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9WeightedBoundaryGram.separated_cubic_weighted_boundary_factorization`
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9BoundaryGram](Q9BoundaryGram.md)
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9IsotropicHuang](Q9IsotropicHuang.md)

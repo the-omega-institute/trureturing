@@ -261,9 +261,9 @@ open Classical in
 /-- The square factor is the switched weighted boundary on the actual exterior.
 Its Gram is block diagonal and its determinant squared is the product of the
 two rooted defects. Coordinate weights can be specialized in any commutative ring. -/
-theorem separated_cubic_weighted_boundary_factorization_of_card_add
+theorem separated_cubic_weighted_boundary_factorization
     (C D : Finset (Q 9)) (b : Bool)
-    (hcard : C.card + D.card = 258) (hdisj : Disjoint C D)
+    (hC : C.card = 72) (hD : D.card = 186) (hdisj : Disjoint C D)
     (hsep : ∀ x ∈ C, ∀ y ∈ D, ¬ (hypercube 9).Adj x y)
     (hrC : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
     (hrD : ((hypercube 9).induce (D : Set (Q 9))).IsRegularOfDegree 3)
@@ -362,34 +362,6 @@ theorem separated_cubic_weighted_boundary_factorization_of_card_add
   rw [← Matrix.det_fromBlocks_zero₂₁ B_C 0 B_D, ← hblock, Matrix.det_mul, Matrix.det_transpose,
     pow_two]
 
-open Classical in
-/-- The exterior determinant square for the original 72 + 186 branch. -/
-theorem separated_cubic_weighted_boundary_factorization
-    (C D : Finset (Q 9)) (b : Bool)
-    (hC : C.card = 72) (hD : D.card = 186) (hdisj : Disjoint C D)
-    (hsep : ∀ x ∈ C, ∀ y ∈ D, ¬ (hypercube 9).Adj x y)
-    (hrC : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
-    (hrD : ((hypercube 9).induce (D : Set (Q 9))).IsRegularOfDegree 3)
-    (hbC : IsBalanced C) (hbD : IsBalanced D)
-    (c : (C : Set (Q 9))) (d : (D : Set (Q 9)))
-    (hc : cubeParity c.1 = b) (hd : cubeParity d.1 = b) :
-    let Rows := RootedRows C b c ⊕ RootedRows D b d
-    ∃ (s : Q 9 → ℤ) (e : Rows ≃ Exterior (C ∪ D) b),
-      (∀ x, s x * s x = 1) ∧ Fintype.card Rows = 127 ∧ ∀ w : Fin 9 → R,
-      let q := ∑ a, w a ^ 2
-      let M_C := rootedBiadjacency w C b c
-      let M_D := rootedBiadjacency w D b d
-      let B_C := q • 1 - M_C * M_Cᵀ
-      let B_D := q • 1 - M_D * M_Dᵀ
-      let Z : Matrix Rows Rows R := fun i j =>
-        let x := rowVertex i
-        let y := (e j).1.1
-        (s x : R) * (∑ a, if flip x a = y then w a * (flipSign a x : R) else 0) * (s y : R)
-      Z * Zᵀ = Matrix.fromBlocks B_C 0 0 B_D ∧ B_C.det * B_D.det = Z.det ^ 2 :=
-  separated_cubic_weighted_boundary_factorization_of_card_add
-    C D b (by omega) hdisj hsep hrC hrD hbC hbD c d hc hd
-
-#print axioms separated_cubic_weighted_boundary_factorization_of_card_add
 #print axioms separated_cubic_weighted_boundary_factorization
 
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9WeightedBoundaryGram
