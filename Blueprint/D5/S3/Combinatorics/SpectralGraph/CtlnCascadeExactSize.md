@@ -28,6 +28,10 @@ $$\exists a: \mathbb{R}, 0 < a \land \exists n_{0}: \mathbb{N}, \forall n: \math
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/CtlnCascadeExactSize.exists_logarithmic_witnesses` (`✓ std3`). ∎
 
+*Resolves.* `Problems/liu-2026-ctln-logarithmic-lower-bound` (proved) by `D5/S3/Combinatorics/SpectralGraph/CtlnCascadeExactSize.exists_logarithmic_witnesses`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"liu-2026-ctln-logarithmic-lower-bound","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/CtlnCascadeExactSize.exists_logarithmic_witnesses","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Weida Liu (2026). *Unbounded Parameter Thresholds for Non-Clique Stable Fixed Points in Combinatorial Threshold-Linear Networks*. DOI: [10.48550/arXiv.2612.00072](https://doi.org/10.48550/arXiv.2612.00072). URL: <https://arxiv.org/abs/2612.00072v2>.
