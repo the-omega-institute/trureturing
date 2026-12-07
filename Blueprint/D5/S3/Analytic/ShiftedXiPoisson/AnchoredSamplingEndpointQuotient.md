@@ -20,7 +20,37 @@ The integral Taylor remainder represents the quotient as the integral ∫₀¹ (
 
 The derivative signs at v = 1491/2116 put v below a and bound the curvature by more than 138 at and to the right of v. The strict comparison at coefficient 69 gives a nonempty sublevel, contained in a compact subinterval by the reciprocal terms at both ends. The resulting minimum characterizes the coefficient at t = y = 1. The exact value and comparison with smaller scales remain open.
 
+**Theorem 1.2 (A unique minimizing ratio at every positive scale).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingEndpointQuotient.scale_gap_quotient_unique`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingEndpointQuotient.scale_gap_quotient_unique` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every 0 < t ≤ 1, keep the original three readings with common absolute tolerance and multiplicity cap three. Let a be the unique minimizing inner ratio and Fₜ the normalized cost at outer ratio one. The quotient (Fₜ(r) − Fₜ(a))/(r − a)², extended by Fₜ″(a)/2 at a, is strictly convex on (0,1) and attains its minimum there at a unique ratio.
+
+A sum of squares preserves the sign of the fourth derivative of the positive affine reciprocal powers in Fₜ. The reciprocal square makes the sign strict. The stationary Taylor integral transfers the curvature to the quotient, and reciprocal growth at both ends gives compact sublevels. Comparing the minima across scales remains open.
+
+**Theorem 1.3 (The quotient minimum lies before the cost optimum).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingEndpointQuotient.scale_gap_quotient_minimizer_left`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingEndpointQuotient.scale_gap_quotient_minimizer_left` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For the same three-reading design at every scale 0 < t ≤ 1, the extended quadratic-gap quotient at the cost-optimal inner ratio aₜ is strictly increasing on [2/3,1). It attains its minimum on (0,1), and every minimizing ratio lies strictly below aₜ.
+
+At r = 2/3 the third derivative of the normalized cost has positive sign. After setting s = √(1−2t/3), the sign comes from a polynomial bounded below by 21(4/7)⁴ − 9/7 > 0 on 4/7 ≤ s ≤ 1. The positive fourth derivative propagates the third-derivative sign to the right. For aₜ > 2/3, the stationary Taylor integral transfers increasing curvature to the quotient on [2/3,1). This leaves the ordering of the minimum values across scales open.
+
 ## References
 
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingEndpointQuotient.endpoint_gap_quotient_unique`
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingEndpointQuotient.scale_gap_quotient_minimizer_left`
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingEndpointQuotient.scale_gap_quotient_unique`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness](AnchoredSamplingUniqueness.md)

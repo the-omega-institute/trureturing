@@ -109,12 +109,9 @@ trace polynomials with asymmetric endpoints control the sum of both
 pinched cubic moments.
 [Unequal-input bounds and exact fixed-spectrum theorem](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7472636606)
 
-For commuting outputs in two mutually unbiased local bases, the exact
-supremum equals the supremum of a classical grid functional.
-The row and column labels are independent within each block of the
-finite-dimensional decomposition of the first-site algebra.
-The margins of the mean-zero grid are the two measured spectra.
-The input term uses the least concave majorant of the odd entropy.
+Classical product grids realize the sharp two-basis supremum in the
+limit. Their margins give the two measured spectra, and the input
+term uses the least concave majorant of the odd entropy.
 Both pinchings erase the hidden basis within each grid cell in the
 converse construction. For fixed margins the remaining concave
 optimization has an exact dual with additive row and column
@@ -166,7 +163,7 @@ algebraic, in contradiction with the Hermite–Lindemann theorem.
 
 Let 2v be the sharp two-basis value above. For r at least three
 pairwise mutually unbiased local pinchings and arbitrary input
-entropies, the sum of absolute loss gaps is at most r(v−1/10000)
+entropies, the sum of absolute loss gaps is at most r(v−1/3500)
 nats. Retaining the Fenchel defect for each pair and using trace strong
 convexity bounds the sum of the centered dual potentials' squared norms.
 The centered potentials are orthogonal for distinct bases. Clipping
@@ -176,16 +173,31 @@ original support slack. An opposite-sign pair has a smaller bound
 from the odd-entropy envelope. Averaging over triples gives the
 bound for all r.
 
-A three-coordinate product grid and a hidden spectral factor give
-finite examples above 0.6049 nats with maximally mixed marginals.
-The three-basis supremum lies between this lower bound and
-3(v−1/10000), approximately 0.6337454235 nats. These estimates also
+Three commuting coordinate projectors and three product bases give
+finite examples with maximally mixed marginals. In equal local
+dimension 64 the loss exceeds 0.61301859261677 nats. A rational grid
+in equal local dimension 262144000 raises the lower bound to
+0.61487078743058 nats. The upper bound is 3(v−1/3500),
+approximately 0.633188280605 nats. These estimates also
 bound the minimax loss-vector error on the balanced record fiber,
 whose two compatible states are reflections. For orthogonal
 environment records the channel is the corresponding pinching.
 Work and heat depend on the implementation and the retained
 side information.
 [Proof, exact checks and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7475879852)
+[Improved certificate and finite witnesses](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7476027947)
+
+Commuting outputs from three bases can have a pairwise-independent
+spectral law with a fixed parity. On two measured qubits set
+U=Z⊗Z and V=X⊗X, so UV=−Y⊗Y. The centered contraction
+W=−(U+V+UV)/3 has outputs −U/3, −V/3 and −UV/3 under the
+three Pauli product pinchings. The spectral signs are uniform
+on each coordinate and their product is always minus one.
+A Pauli-block lift gives both maximally mixed marginals.
+Every mean-zero product law with these two output levels is
+uniform on all eight sign triples. Thus even a mixture of
+mean-zero product grids with these supports misses the parity
+law. This is a boundary of the two-basis grid reduction.
 
 The MUB outcome-entropy and collision bounds of Wu, Yu and Mølmer
 and the relative-entropy coherence relation of Cheng and Hall are
@@ -193,3 +205,191 @@ related literature. The reflected-pair loss ambiguity estimate
 above is derived here.
 [Wu, Yu and Mølmer](https://doi.org/10.1103/PhysRevA.79.022104)
 [Cheng and Hall](https://doi.org/10.1103/PhysRevA.92.042101)
+
+## Realizing three pairwise-independent record coordinates
+
+Every finite pairwise-independent grid with a centered cell function
+\(F\) valued in [-1,1] gives joint losses that are approached by three
+mutually unbiased local pinchings with commuting outputs. The signed
+loss of the i-th coordinate is the expectation of the concave
+envelope of \(g\) at \(F\) minus the expectation of \(g\) at the
+conditional mean given that coordinate. Rational grid laws arise from
+amalgamated Latin squares. Rotating the labels inside enlarged
+row, column and symbol groups preserves the coarse law and gives
+the exact coarse means on every individual line. Fourier vectors
+on the lines supply the three mutually unbiased bases.
+
+An auxiliary factor realizes the concave envelope. Centering
+independent tensor copies gives the second maximally mixed
+marginal with a vanishing tracial error, preserving commuting
+outputs throughout. The realization can use equal even local
+dimensions. A grid with no all-high cell gives finite examples
+above 0.6173784005 nats. A matching upper bound remains open. The operators X tensor Z and
+Z tensor X commute, while their retained X and Z coefficients
+anticommute. This obstructs inferring a classical grid upper bound
+by decomposing the retained coefficient algebras.
+[Proof, certificate and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7477694189)
+[Hilton's outline Latin squares](https://doi.org/10.1007/BFb0120908)
+[Wocjan and Beth's line construction](https://arxiv.org/abs/quant-ph/0407081)
+
+## Sharp linear scale for many complementary records
+
+Write S_r for the supremum of the joint absolute loss differences
+for r pairwise mutually unbiased local pinchings. The scaled
+quantity S_r/r tends to the envelope intercept C, approximately
+0.179239390551 nats, for reflected pairs with maximally mixed
+marginals and arbitrary input entropies. A conditional second-moment
+identity bounds the sum of the squared outputs as an operator on the
+retained site. This bounds the total high output spectral tail,
+even for noncommuting outputs. If a is the positive contact of the
+odd-entropy envelope and f(y)=2y−g(y), the resulting upper bound is
+rC+f(a)/a+O(1/r), with f(a)/a approximately 0.132525437253 nats.
+
+An independent coordinate construction gives a limit inferior of
+S_r−rC exceeding 0.077688473678 nats. The dual lines of a maximal
+four-arc raise the certified lower bound to 0.089986450485 nats for the
+limit superior. The construction retains lines until the covered
+fraction reaches the envelope-optimal input weight. On each
+noncandidate line a concentration estimate controls the output
+mean, so its cubic entropy contribution vanishes in the summed
+limit. The examples use both maximally mixed marginals, commuting
+outputs and finite equal even local dimensions. The exact
+additive asymptotic remains open.
+[Proof, rational constants and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7478976135)
+[Denniston's maximal arcs](https://doi.org/10.1016/S0021-9800(69)80095-5)
+
+The limit superior of the centered loss for commuting outputs is
+at most f(a)/a−1/25000 nats. The upper-bound deficit controls both
+the unobserved input variance and the total squared distance of
+the outputs from a times their high spectral projections. A
+conditional Cauchy–Schwarz estimate then bounds the distance of
+the projection sum from (W+I)/a. With commuting outputs the
+projection sum has integer spectrum. The upper contact of the
+input gives the value 1+1/a, separated from the integers, with
+nonzero limiting spectral mass.
+[Quantitative stability and commuting gap](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7479469133)
+
+## Parity and parabola tangents
+
+On the odd-prime Weyl bases, parity acts by negating the basis
+label. Its pinching is the rank-one projector at the fixed label.
+Combining the parity sector with independent flags gives an
+additive lower limit of at least 0.101828681528 nats. The flag
+can also come from the uncovered cells of selected parabola
+tangents. The exact coverage count fixes the input spectrum
+near the entropy contact, and line concentration controls the
+other output eigenvalues. This gives a lower limit of at least
+0.102282279786 nats over all numbers of bases, using primes
+asymptotic to the number of bases. Both constructions have exact
+maximally mixed marginals and noncommuting outputs.
+[Proof, rational certificate and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7481103746)
+[Weyl bases and finite phase space](https://doi.org/10.1103/PhysRevA.70.062101)
+
+## Permutation symmetry and the many-basis lower bound
+
+The standard isotypic sector on three retained tensor factors
+and the sign-twisted standard sector on four joint factors give
+a projection with scalar marginals. For measured dimension q
+its trace fraction is 3(q−2)/(8q). In any measured basis the
+conditional projection is 3/8 on retained words without the
+measured label. A multiset containing the measured label and
+two other distinct letters gives the eigenvalues zero and
+1/4 with equal multiplicity. Each exceptional value has weight
+asymptotic to 3/(2q).
+
+Independent flags tune the input to the two entropy contact
+values. The two rare output values tend to a and a/3. Using primes
+q asymptotic to the number of bases gives a lower limit
+of S_r−rC above 0.122452006720 nats. In the notation above the
+lower bound is (3/2)[f(a)+f(a/3)]+log(3/(8θ))f(a), where
+θ=a/(1+a). The finite constructions have both marginals
+exactly maximally mixed.
+[Proof, rational checks and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7482984542)
+[Keyl and Werner on permutation symmetry in quantum information](https://arxiv.org/abs/quant-ph/0102027)
+
+## Stronger projection-sum stability
+
+Using the threshold 23a/40, one conditional positive block matrix
+controls the unobserved variance and the error from rounding each
+output to zero or a. The tracial squared distance of the resulting
+projection sum from the affine input spectrum then gives an additive
+upper limit of f(a)/a−1/5900 nats when the threshold projections
+commute. The same stability estimate allows arbitrary outputs.
+
+There is also an exact identity for a projection sum S=cQ with Q a
+projection. If p_i is the partial trace of the i-th threshold
+projection and M is the sum of the p_i, then p_i commutes with M and
+p_i squared equals (M−(c−1)I)p_i. An exact nonzero sum of this form
+requires M to differ from (c−1)I.
+[Proof and rational certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7483340783)
+
+## Young branching for many mutually unbiased records
+
+Fix a Young diagram λ with n boxes, and write d_λ for the dimension
+of its Specht module. The retained site is the λ-isotypic component
+of n tensor factors. On the joint site select the Young projections
+for a nonempty proper set T of one-box extensions λ+b. With
+column minus row as the content convention, define
+
+```text
+p_b = d_(λ+b) / ((n+1)d_λ),   A_c = n d_(λ−c)/d_λ
+m = Σ_(b∈T) p_b,             e_c = Σ_(b∈T) p_b/(b−c)
+```
+
+Here c ranges over removable boxes. In measured dimension q, both
+normalized partial traces of the joint projection equal the scalar
+Σ_(b∈T) p_b(1+b/q). Conditional on a measured letter x, the
+compression is m on retained multisets without x. On a multiset
+containing x once and n−1 other distinct letters, the compression
+has eigenvalues m+e_c with multiplicities d_λ d_(λ−c). The
+two-element stabilizer of the duplicated letter gives the extra
+term in the character kernel. Young branching makes this term
+diagonal on the removable-box summands simultaneously for all b.
+
+With the Weyl flags and θ=a/(1+a), the resulting lower bound for
+liminf(S_r−rC) is
+
+```text
+F(λ,T) = Σ_c A_c f(−min(a/m,1/(1−m)) e_c)
+         + max(0,log(m/θ)) f(a).
+```
+
+The choice λ=(147,2,1), T={−3} gives F above 0.122753065153 nats,
+with both marginals exactly maximally mixed in the finite
+constructions. For a single branch the interlacing identity
+Σ_c A_c/(b−c)²=1/p_b−1 and a bound on the weight at content gap
+one put F below 0.125387041227 nats. This upper bound applies to
+the single-branch flag construction. The unrestricted optimum
+remains open.
+[Proof, rational certificate and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7485329004)
+[Young seminormal branching](https://doi.org/10.1017/CBO9781139192361.004)
+[Kerov on interlacing Young diagrams](https://doi.org/10.1007/BF02362775)
+
+### Uniform upper bound for selected Young branches
+
+The reciprocal Young interlacing function gives an exact weighted
+variance identity. For any real weights x_b on the addable boxes,
+
+```text
+Σ_c A_c (Σ_b p_b x_b/(b−c))² = Σ_b p_b x_b² − (Σ_b p_b x_b)².
+```
+
+For branch indicators it gives Σ_c A_c e_c²=m(1−m). If a
+normalized amplitude −e_c/m exceeds 123/125, at least 121/125 of
+the selected mass must come from the unit-gap branch. The interlacing
+residue then controls the weight of that corner whenever its branch
+mass exceeds one third, and limits every other positive amplitude.
+The resulting entropy envelopes bound F for every fixed diagram and
+selected branch set by f(123a/125)/((123/125)²a), strictly below
+0.129833165852 nats. The same bound holds for the fixed-shape
+coefficients obtained by first adding a hidden flag and then tuning
+with independent flags.
+
+For the two original flag prescriptions, let n be the diagram size
+and q the measured dimension before adding flags. Stabilizer
+multiplicities bound the omitted conditional spectral mass by
+O(n³/q²). When q/r tends to one and n=o(r^(1/3)), the additive
+correction equals F up to a uniformly vanishing error. Thus the
+same upper bound applies in this growing-order regime. The unrestricted
+additive optimum remains open.
+[Proof, rational certificate and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7485801250)

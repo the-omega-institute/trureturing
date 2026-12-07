@@ -24,6 +24,8 @@ The statement is Conjecture 3 in §6, printed p. 13 of arXiv:1303.3222v1.
 The same page gives Theorem 14, which establishes the graph comparison
 under the stronger majorization hypothesis. [Original preprint](https://arxiv.org/pdf/1303.3222v1)
 
+Immediately before Conjecture 3, Oboudi writes, “We guess that $(T_{n,k},\succeq)$ is a totaly ordered set.” The family display uses $\sum_i n_i=n$. By the tree definition in §4 the vertex order is $n-k+1$. The weak comparison is the interval inequality in §3, printed p. 4. [Family and guess](https://arxiv.org/pdf/1303.3222v1#page=13) · [Weak comparison](https://arxiv.org/pdf/1303.3222v1#page=4)
+
 ## Definitions used in Conjecture 3
 
 The abstract and §§1–2 define the independence polynomial by counting

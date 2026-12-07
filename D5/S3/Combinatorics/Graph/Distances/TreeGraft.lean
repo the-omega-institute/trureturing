@@ -269,7 +269,7 @@ structure TerminalArms [Fintype V] (T : SimpleGraph V) [DecidableRel T.Adj]
   long_degree : T.degree (q (Fin.last L)).val = 1
   internal_degree : ∀ i, i ≠ root → i.val < L → T.degree (q i).val = 2
 
-private theorem adj_iff_of_degree_one [Fintype V] [DecidableRel T.Adj] {u v : V}
+theorem adj_iff_of_degree_one [Fintype V] [DecidableRel T.Adj] {u v : V}
     (hdeg : T.degree u = 1) (h : T.Adj u v) (w : V) : T.Adj u w ↔ w = v := by
   obtain ⟨x, hx, hunique⟩ := degree_eq_one_iff_existsUnique_adj.mp hdeg
   constructor
@@ -278,7 +278,7 @@ private theorem adj_iff_of_degree_one [Fintype V] [DecidableRel T.Adj] {u v : V}
   · rintro rfl
     exact h
 
-private theorem adj_or_of_degree_two [Fintype V] [DecidableRel T.Adj] {u v w x : V}
+theorem adj_or_of_degree_two [Fintype V] [DecidableRel T.Adj] {u v w x : V}
     (hd : T.degree u = 2) (hv : T.Adj u v) (hw : T.Adj u w) (hne : v ≠ w)
     (hx : T.Adj u x) : x = v ∨ x = w := by
   classical
@@ -439,14 +439,14 @@ variable (X : PendantArm T v a) (Y : PendantArm T v b)
 
 def first (ha : 1 ≤ a) : V := X.path ⟨1, by omega⟩
 
-private theorem dist_from_root (hT : T.IsTree) (i : Fin (a + 1)) : T.dist v (X.path i) = i.val := by
+theorem dist_from_root (hT : T.IsTree) (i : Fin (a + 1)) : T.dist v (X.path i) = i.val := by
   calc
     T.dist v (X.path i) = T.dist (X.path 0) (X.path i) :=
       congrArg (fun w => T.dist w (X.path i)) X.root.symm
     _ = i.val := by rw [tree_dist_of_pathHom hT X.path X.injective]; simp
 
 /-- Distinct first edges of two paths in a tree force disjointness away from the root. -/
-private theorem shared_only_root (hT : T.IsTree) (ha : 1 ≤ a) (hb : 1 ≤ b)
+theorem shared_only_root (hT : T.IsTree) (ha : 1 ≤ a) (hb : 1 ≤ b)
     (hfirst : X.first ha ≠ Y.first hb) {i : Fin (a + 1)} {j : Fin (b + 1)}
     (he : X.path i = Y.path j) : i.val = 0 ∧ j.val = 0 := by
   have hij : i.val = j.val := by

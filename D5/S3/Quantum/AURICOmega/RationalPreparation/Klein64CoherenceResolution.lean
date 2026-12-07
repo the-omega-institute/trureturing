@@ -13,13 +13,13 @@ open D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight
 
 namespace D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64CoherenceResolution
 
-private theorem output_offDiagonal (X Z : ℚ) (i : Axis) :
+theorem output_offDiagonal (X Z : ℚ) (i : Axis) :
     output X Z (false, i) (true, i) = X / 8 := by
   simp [output, sheet]
   ring
 
 /-- A multiplier clearing the actual entries makes the scaled coherence integral. -/
-private theorem scaled_coherence_integral {M : ℕ} {X Z : ℚ}
+theorem scaled_coherence_integral {M : ℕ} {X Z : ℚ}
     (clear : clears M (output X Z)) : ∃ a : ℤ, (M : ℚ) * X / 8 = a := by
   simpa only [output_offDiagonal, mul_div_assoc] using clear (false, 0) (true, 0)
 
