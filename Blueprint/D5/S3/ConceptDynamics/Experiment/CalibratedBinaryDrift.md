@@ -26,3 +26,4 @@ Independent replay https://github.com/the-omega-institute/trureturing-experiment
 
 - Truth anchor: `D5/S3/ConceptDynamics/Experiment/CalibratedBinaryDrift.within_budget_iff`
 - Dependency: [D5/S3/ConceptDynamics/Experiment/CalibratedBinaryChannel](CalibratedBinaryChannel.md)
+- Dependency: [D5/S3/TotalVariation/Pinsker](../../TotalVariation/Pinsker.md)
