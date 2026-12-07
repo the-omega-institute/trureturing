@@ -194,7 +194,9 @@ theorem numerator_height_equivalence {b a q H : ℕ} (ha : 0 < a) (hq : 0 < q)
       (∀ u, (e u).1 = ((b:ℚ)*u.1.1,u.1.2)) ∧
       (∀ v, (e.symm v).1 = (v.1.1/(b:ℚ),v.1.2)) ∧
       (∀ u, u.1.1 = 0 → (e u).1 = u.1) ∧
-      (∀ u, ∃ j : ℤ, (H:ℚ)*u.1.1/8 = j ∧ (H:ℚ)*(e u).1.1/8 = (b:ℚ)*j) := by
+      (∀ u, ∃ j : ℤ,
+        (H:ℚ) * output u.1.1 u.1.2 (false, 0) (true, 0) = j ∧
+        (H:ℚ) * output (e u).1.1 (e u).1.2 (false, 0) (true, 0) = (b:ℚ)*j) := by
   have hb := badFactors_positive bad
   refine ⟨heightEquivalence hb ha hq cop bad strict, fun _ => rfl, fun _ => rfl, ?_, ?_⟩
   · intro u hz
@@ -202,8 +204,11 @@ theorem numerator_height_equivalence {b a q H : ℕ} (ha : 0 < a) (hq : 0 < q)
     exact Prod.ext (by simp [hz]) rfl
   · intro u
     obtain ⟨j,hj⟩ := scaled_coherence_integral u.2.2.2.1.2
-    refine ⟨j,hj,?_⟩
-    change (H:ℚ)*((b:ℚ)*u.1.1)/8 = (b:ℚ)*j
-    linear_combination (b:ℚ)*hj
+    refine ⟨j, ?_, ?_⟩
+    · rw [cross_entry]
+      linear_combination hj
+    · rw [cross_entry]
+      change (H:ℚ) * (((b:ℚ)*u.1.1)/8) = (b:ℚ)*j
+      linear_combination (b:ℚ)*hj
 
 end D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64BadNumeratorHeight
