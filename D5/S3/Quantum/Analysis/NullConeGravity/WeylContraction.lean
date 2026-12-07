@@ -29,7 +29,7 @@ namespace D5.S3.Quantum.Analysis.NullConeGravity.WeylContraction
 cannot have its first coefficient invariant under a strict real contraction.
 The contraction orbit gives the fixed-vector premise for the phase argument of
 Hörmann, Theorem 1.11 (doi:10.1007/s11005-021-01367-4).
-See also Narnhofer–Thirring, §4, Case 5 (doi:10.1007/BF00750681). -/
+See also Narnhofer–Thirring, States, Case 5 (doi:10.1007/BF00750681). -/
 theorem no_regular_weyl_contraction {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] (U V : ℝ → E ≃ₗᵢ[ℂ] E) (ψ : E) (scale : ℝ)
     (hscale : |scale| < 1) (hψ : ‖ψ‖ = 1)
