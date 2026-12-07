@@ -6,9 +6,9 @@ Compute the kernel when two auxiliary gauge roots coincide off the physical spec
 
 **Theorem 1.1 (Residual rank measures the missing polarizations).**
 
-Lean statement: `D5/S3/Algebra/CoincidentGaugeKernel.kernel_rank_defect`
+Lean statement: `D5/S3/LinearAlgebra/CoincidentGaugeKernel.kernel_rank_defect`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Algebra/CoincidentGaugeKernel.kernel_rank_defect` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/CoincidentGaugeKernel.kernel_rank_defect` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -22,4 +22,4 @@ The kernel consists of the free gauge component and the compatible gauge-conditi
 
 ## References
 
-- Truth anchor: `D5/S3/Algebra/CoincidentGaugeKernel.kernel_rank_defect`
+- Truth anchor: `D5/S3/LinearAlgebra/CoincidentGaugeKernel.kernel_rank_defect`

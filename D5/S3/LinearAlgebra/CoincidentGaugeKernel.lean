@@ -1,6 +1,6 @@
-/- GID: D5/S3/Algebra/CoincidentGaugeKernel
+/- GID: D5/S3/LinearAlgebra/CoincidentGaugeKernel
    generality: G
-   mirror-B: D5/B/S3/Algebra/CoincidentGaugeKernel
+   mirror-B: D5/B/S3/LinearAlgebra/CoincidentGaugeKernel
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -17,7 +17,7 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace D5.S3.Algebra.CoincidentGaugeKernel
+namespace D5.S3.LinearAlgebra.CoincidentGaugeKernel
 
 section Module
 
@@ -87,4 +87,4 @@ theorem kernel_rank_defect {K V W G : Type*} [DivisionRing K]
   have h := (gaugeResidual P A C).finrank_range_add_finrank_ker
   omega
 
-end D5.S3.Algebra.CoincidentGaugeKernel
+end D5.S3.LinearAlgebra.CoincidentGaugeKernel

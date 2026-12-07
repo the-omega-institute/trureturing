@@ -1,6 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra;
+namespace StrataLint.Scribe.Blueprint.D5.S3.LinearAlgebra;
 
 internal sealed class CoincidentGaugeKernelDocument : IScribeDocumentDefinition
 {
@@ -10,7 +10,7 @@ internal sealed class CoincidentGaugeKernelDocument : IScribeDocumentDefinition
         Blocks(
             Describe.Lean(
                 DescribeId.Create("kernel-rank-defect"),
-                DeclarationHandle.Create("D5/S3/Algebra/CoincidentGaugeKernel.kernel_rank_defect"),
+                DeclarationHandle.Create("D5/S3/LinearAlgebra/CoincidentGaugeKernel.kernel_rank_defect"),
                 H("Residual rank measures the missing polarizations"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),

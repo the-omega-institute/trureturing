@@ -1,4 +1,4 @@
-import D5.S3.Algebra.CoincidentGaugeKernel
+import D5.S3.LinearAlgebra.CoincidentGaugeKernel
 import LeanInformationAuditInterface.Contract.Registration
 import Mathlib.Algebra.Field.ULift
 import Mathlib.Algebra.Module.ULift
@@ -7,11 +7,11 @@ import Reg.Support.UniverseSingleReadout
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-open _root_.D5.S3.Algebra.CoincidentGaugeKernel
+open _root_.D5.S3.LinearAlgebra.CoincidentGaugeKernel
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
-namespace Reg.D5.S3.Algebra.CoincidentGaugeKernel
+namespace Reg.D5.S3.LinearAlgebra.CoincidentGaugeKernel
 
 noncomputable section
 
@@ -132,8 +132,8 @@ def source : Registration arena.{k,v,w,g} (type_of% @kernel_rank_defect.{k,v,w,g
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@kernel_rank_defect.{k,v,w,g}) (Realization signature.{k,v,w,g}) Unit Unit where
-  unitName := `D5.S3.Algebra.CoincidentGaugeKernel.kernel_rank_defect.__information_unit
-  realizationName := `Reg.D5.S3.Algebra.CoincidentGaugeKernel.source
+  unitName := `D5.S3.LinearAlgebra.CoincidentGaugeKernel.kernel_rank_defect.__information_unit
+  realizationName := `Reg.D5.S3.LinearAlgebra.CoincidentGaugeKernel.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{k,v,w,g}⟩
@@ -149,7 +149,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Algebra.CoincidentGaugeKernel
+    owner := `D5.S3.LinearAlgebra.CoincidentGaugeKernel
     definition := none
     coordinates := #[0, 1, 2, 3, 12, 13]
     readouts := #[{
@@ -165,4 +165,4 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end
 
-end Reg.D5.S3.Algebra.CoincidentGaugeKernel
+end Reg.D5.S3.LinearAlgebra.CoincidentGaugeKernel
