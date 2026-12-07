@@ -13,7 +13,8 @@ namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
 
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
   (legalRatios normalizedCost normalizedCost_strictConvex three_anchored_unique_optimum
-    three_design_unique_quadratic_gap three_design_uniform_quadratic_gap endpoint_coefficient_69_fails)
+    three_design_unique_quadratic_gap three_design_uniform_quadratic_gap
+    three_design_scale_dependent_quadratic_gap endpoint_coefficient_69_fails)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling
   (optimal_three_anchored_ratios)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability (samplingMatrix)
@@ -286,6 +287,50 @@ def uniformGapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   catalog := Lean.Name.anonymous
   localNames := false
   realization := .source uniformGapArena ⟨uniformGapFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev scaleDependentGapArena : Arena := gapArena (fun t => 64 + 8 * (1 - t))
+
+def scaleDependentGapFamily : Registration scaleDependentGapArena
+    (type_of% @three_design_scale_dependent_quadratic_gap) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@three_design_scale_dependent_quadratic_gap, zeroReadout, zeroGapRejected _⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity scaleDependentGapArena.Law
+    actual zeroReadout (zeroGapRejected _)
+  dependence := dependence
+
+set_option linter.style.longLine false in
+def scaleDependentGapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@three_design_scale_dependent_quadratic_gap) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness.three_design_scale_dependent_quadratic_gap.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness.scaleDependentGapFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨scaleDependentGapArena⟩
+  objectArena := .source ⟨scaleDependentGapArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source scaleDependentGapArena ⟨scaleDependentGapFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature actual.readout actual.anchor)

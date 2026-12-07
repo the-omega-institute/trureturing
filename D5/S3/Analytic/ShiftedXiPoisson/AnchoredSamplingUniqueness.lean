@@ -731,4 +731,161 @@ theorem endpoint_coefficient_69_fails :
     _ = _ := by ring
 
 
+private lemma negLogPair_strongConvex :
+    StrongConvexOn (Ioo (0 : ℝ) 1) 8 (fun x => -Real.log x - Real.log (1 - x)) := by
+  rw [strongConvexOn_iff_convex]
+  have heq : ∀ x : ℝ, -Real.log x - Real.log (1 - x) - 8 / 2*‖x‖^2 =
+      -Real.log x - Real.log (1 - x) - 4 * x^2 := by
+    intro x
+    rw [Real.norm_eq_abs, sq_abs]
+    ring
+  apply ConvexOn.congr _ (fun x _ => (heq x).symm)
+  have hderiv {x : ℝ} (hx : x ∈ Ioo 0 1) :
+      HasDerivAt (fun x : ℝ => -Real.log x - Real.log (1 - x) - 4 * x^2)
+        (-x⁻¹ + (1 - x)⁻¹ - 8 * x) x := by
+    have hg : HasDerivAt (fun r : ℝ => 1 - r) (-1) x := by
+      simpa using (hasDerivAt_const x (1 : ℝ)).fun_sub (hasDerivAt_id x)
+    convert (((Real.hasDerivAt_log hx.1.ne').neg.fun_sub
+      ((Real.hasDerivAt_log (sub_pos.mpr hx.2).ne').comp x hg)).fun_sub
+      (((hasDerivAt_id x).pow 2).const_mul (4 : ℝ))) using 1
+    · ext z
+      rfl
+    · simp only [id]
+      ring
+  have hderiv' {x : ℝ} (hx : x ∈ Ioo 0 1) :
+      HasDerivAt (fun x : ℝ => -x⁻¹ + (1 - x)⁻¹ - 8 * x)
+        ((x⁻¹)^2 + ((1 - x)⁻¹)^2 - 8) x := by
+    rcases reciprocal_derivatives_at hx with ⟨hu, hv, _⟩
+    convert (hu.neg.fun_add hv).fun_sub ((hasDerivAt_id x).const_mul (8 : ℝ)) using 1
+    · ext r
+      simp only [Pi.neg_apply, id]
+    · ring
+  apply convexOn_of_hasDerivWithinAt2_nonneg (f' := fun x : ℝ => -x⁻¹ + (1 - x)⁻¹ - 8 * x)
+    (f'' := fun x : ℝ => (x⁻¹)^2 + ((1 - x)⁻¹)^2 - 8) (convex_Ioo ..)
+  · exact fun x hx => (hderiv hx).continuousAt.continuousWithinAt
+  · exact fun x hx => (hderiv (interior_subset hx)).hasDerivWithinAt
+  · exact fun x hx => (hderiv' (interior_subset hx)).hasDerivWithinAt
+  · intro x hx
+    have hx := interior_subset hx
+    have h₁ : 0 < x := hx.1
+    have h₂ : 0 < 1 - x := sub_pos.mpr hx.2
+    have h :
+        (x⁻¹)^2 + ((1 - x)⁻¹)^2 - 8 =
+          ((2 * x - 1)^2 * (1 + 2 * x * (1 - x))) / (x^2 * (1 - x)^2) := by
+      field_simp [h₁.ne', h₂.ne']
+      ring
+    rw [h]
+    positivity
+
+-- A lower bound on the exponential transfers the Jensen remainder of its argument.
+private lemma strongConvexOn_exp_of_lower_bound {f : ℝ → ℝ} (hf : StrongConvexOn (Ioo (0 : ℝ) 1) 8 f)
+    (hl : ∀ x ∈ Ioo 0 1, 2 ≤ Real.exp (f x)) :
+    StrongConvexOn (Ioo (0 : ℝ) 1) 16 (fun x => Real.exp (f x)) := by
+  refine ⟨hf.1, ?_⟩
+  intro x hx y hy p q hp hq hpq
+  let z := p * x + q * y
+  let u := p * f x + q * f y
+  have hz : z ∈ Ioo 0 1 := hf.1 hx hy hp hq hpq
+  have h := hf.2 hx hy hp hq hpq
+  change f z ≤ u - p * q * (8 / 2*‖x - y‖^2) at h
+  let d := u - f z
+  have hnon : 0 ≤ d := by
+    dsimp [d]
+    have hn : 0 ≤ p * q * (8 / 2*‖x - y‖^2) := by positivity
+    linarith
+  have hshift : Real.exp u = Real.exp (f z) * Real.exp d := by
+    rw [← Real.exp_add]
+    congr 1
+    dsimp [d]
+    ring
+  have hshiftLower := mul_le_mul_of_nonneg_left (Real.add_one_le_exp d) (Real.exp_nonneg (f z))
+  rw [← hshift] at hshiftLower
+  have hm := mul_le_mul_of_nonneg_right (hl z hz) hnon
+  have hj : Real.exp u ≤ p * Real.exp (f x) + q * Real.exp (f y) :=
+    convexOn_exp.2 (mem_univ _) (mem_univ _) hp hq hpq
+  change Real.exp (f z) ≤ p * Real.exp (f x) + q * Real.exp (f y) - p * q * (16 / 2*‖x - y‖^2)
+  dsimp [d] at hm hshiftLower
+  linarith only [h, hm, hshiftLower, hj]
+
+
+private lemma normalizedCost_sub_endpoint_strongConvex {t : ℝ} (ht : t ∈ Icc 0 1) :
+    StrongConvexOn (Ioo (0 : ℝ) 1) (16 * (1 - t))
+      (fun r => normalizedCost t r - normalizedCost 1 r) := by
+  let s (r : ℝ) := Real.sqrt (1 - t * r)
+  let q (r : ℝ) := Real.sqrt (1 - r)
+  have hq : ConcaveOn ℝ (Ioo (0 : ℝ) 1) q := by simpa [q] using sqrtConcave 1 le_rfl
+  have hs : ConcaveOn ℝ (Ioo (0 : ℝ) 1) s := sqrtConcave t ht.2
+  have hsum (r : ℝ) (hr : r ∈ Ioo 0 1) : 0 < s r + q r :=
+    add_pos (Real.sqrt_pos.2 (radicand_pos t ht.2 hr)) (Real.sqrt_pos.2 (sub_pos.mpr hr.2))
+  let f (r : ℝ) := -Real.log r - Real.log (1 - r) + -Real.log (s r + q r)
+  have hC := negLogConcave (hs.add hq) hsum
+  have hf : StrongConvexOn (Ioo (0 : ℝ) 1) 8 f := by
+    have hpair := negLogPair_strongConvex
+    rw [strongConvexOn_iff_convex] at hpair ⊢
+    apply (hpair.add hC).congr
+    intro r hr
+    dsimp [f]
+    ring
+  have hexp {r : ℝ} (hr : r ∈ Ioo 0 1) :
+      Real.exp (f r) = r⁻¹ * (1 - r)⁻¹ * (s r + q r)⁻¹ := by
+    change Real.exp ((-Real.log r + -Real.log (1 - r)) + -Real.log (s r + q r)) = _
+    rw [Real.exp_add, Real.exp_add, Real.exp_neg, Real.exp_neg, Real.exp_neg,
+      Real.exp_log hr.1, Real.exp_log (sub_pos.mpr hr.2), Real.exp_log (hsum r hr)]
+  have hl (r : ℝ) (hr : r ∈ Ioo 0 1) : 2 ≤ Real.exp (f r) := by
+    rw [hexp hr, ← mul_inv, ← mul_inv, ← one_div, le_div_iff₀]
+    · have hab : r * (1 - r) ≤ 1 / 4 := by nlinarith [sq_nonneg (r - 1 / 2)]
+      have hS : s r ≤ 1 := by
+        dsimp [s]
+        apply Real.sqrt_le_left (by norm_num) |>.2
+        nlinarith [mul_nonneg ht.1 hr.1.le]
+      have hQ : q r ≤ 1 := by
+        dsimp [q]
+        apply Real.sqrt_le_left (by norm_num) |>.2
+        linarith [hr.1]
+      have hh := mul_le_mul hab (show s r + q r ≤ 2 by linarith) (hsum r hr).le
+        (by norm_num : (0 : ℝ) ≤ 1 / 4)
+      linarith [hh]
+    · exact mul_pos (mul_pos hr.1 (sub_pos.mpr hr.2)) (hsum r hr)
+  have hex := strongConvexOn_exp_of_lower_bound hf hl
+  rw [strongConvexOn_iff_convex] at hex ⊢
+  have hA : ConvexOn ℝ (Ioo (0 : ℝ) 1) (fun r => -Real.log r) :=
+    negLogConcave (concaveOn_id (convex_Ioo ..)) (fun _ hr => hr.1)
+  have hi := convex_exp_convex hA
+  have h := (hex.smul (c := 1 - t) (sub_nonneg.mpr ht.2)).add
+    (hi.smul (c := (1 - t) / 4) (div_nonneg (sub_nonneg.mpr ht.2) (by norm_num)))
+  apply h.congr
+  intro r hr
+  simp only [Pi.add_apply, smul_eq_mul, hexp hr, Real.exp_neg, Real.exp_log hr.1]
+  unfold normalizedCost
+  simp only [one_mul]
+  have hr0 := hr.1.ne'
+  have hr1 := (sub_pos.mpr hr.2).ne'
+  have hsq : s r ^ 2 = 1 - t * r := Real.sq_sqrt (radicand_pos t ht.2 hr).le
+  have hqq : q r ^ 2 = 1 - r := Real.sq_sqrt (sub_pos.mpr hr.2).le
+  have hsumNZ := (hsum r hr).ne'
+  change (1 - t) * (r⁻¹ * (1 - r)⁻¹ * (s r + q r)⁻¹ - 16 / 2*‖r‖^2) + (1 - t) / 4 * r⁻¹ =
+    (1 + s r) / (r^2 * (1 - r)) - t / (4 * r) - ((1 + q r) / (r^2 * (1 - r)) - 1 / (4 * r)) -
+      16 * (1 - t) / 2*‖r‖^2
+  field_simp [hr0, hr1, hsumNZ]
+  linear_combination -8 * hsq + 8 * hqq
+
+/-- Strengthened quadratic cost gap at every positive scale, in the original three readings. -/
+theorem three_design_scale_dependent_quadratic_gap {t : ℝ} (ht : t ∈ Ioc 0 1) :
+    let cost (z : ℝ × ℝ) := threeDesignCost t z.1 z.2
+    ∃ a ∈ Ioo (2 / 3 : ℝ) 1,
+      (∀ z : ℝ × ℝ, z ∈ legalRatios ∧ IsMinOn cost legalRatios z ↔ z = (a, 1)) ∧
+      ∀ x y : ℝ, 0 < x → x < y → y ≤ 1 →
+        cost (a, 1) + (64 + 8 * (1 - t)) * (8 - 2 * t) * (x / y - a) ^ 2 ≤ y ^ 3 * cost (x, y) := by
+  obtain ⟨a, ha, hu, _⟩ := three_design_uniform_quadratic_gap ht
+  have ha0 : a ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [ha.1], ha.2⟩
+  have h := normalizedCost_sub_endpoint_strongConvex (Ioc_subset_Icc_self ht)
+  have hbase := normalizedCost_strongConvex_uniform (t := 1) le_rfl
+  rw [strongConvexOn_iff_convex] at h hbase
+  have hfinal : StrongConvexOn (Ioo (0 : ℝ) 1) (2 * (64 + 8 * (1 - t))) (normalizedCost t) := by
+    rw [strongConvexOn_iff_convex]
+    exact (h.add hbase).congr (fun r _ => by simp only [Pi.add_apply]; ring)
+  refine ⟨a, ha, hu, ?_⟩
+  intro x y hx hxy hy
+  exact three_design_quadratic_gap ht hfinal ha0 ((hu (a, 1)).2 rfl).2 hx hxy hy
+
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
