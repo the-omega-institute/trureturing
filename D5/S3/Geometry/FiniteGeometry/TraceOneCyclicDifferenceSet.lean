@@ -159,6 +159,7 @@ def projectionFiber (s : A) :=
   {p : ZMod N × ZMod N // p.1 ∈ cyclicSet F E e ∧
     p.2 ∈ cyclicSet F E e ∧ (c (p.1 - p.2)).1 = s}
 
+omit [Finite E] in
 /-- A joint coordinate fibre is the original difference fibre at its unique lift. -/
 theorem card_jointFiber (s : A) (t : B) :
     Nat.card (jointFiber F E e c s t) =
@@ -193,14 +194,16 @@ private def projectionEquiv (s : A) : projectionFiber F E e c s ≃
 
 /-- When every lift is off the forbidden subgroup, forgetting one coordinate
 adds exactly one identical difference multiplicity for each second coordinate. -/
-theorem card_projectionFiber [Finite B] (s : A)
+theorem card_projectionFiber (s : A)
     (hoff : ∀ t : B, ¬ ∃ j : ZMod N,
       (step F E : ZMod N) * j = c.symm (s, t)) :
     Nat.card (projectionFiber F E e c s) =
       Nat.card B * Nat.card F ^ (Module.finrank F E - 2) := by
   classical
-  let : Fintype B := Fintype.ofFinite B
   letI : Finite (ZMod N) := Finite.of_equiv Eˣ (expEquiv E e).symm
+  letI : Finite B := Finite.of_injective (fun b : B => c.symm (0, b))
+    (fun _ _ h => congrArg Prod.snd (c.symm.injective h))
+  let : Fintype B := Fintype.ofFinite B
   letI (t : B) : Finite (jointFiber F E e c s t) := by
     unfold jointFiber
     infer_instance

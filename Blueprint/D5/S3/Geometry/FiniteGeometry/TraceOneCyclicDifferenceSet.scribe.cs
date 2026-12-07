@@ -61,12 +61,16 @@ internal sealed class TraceOneCyclicDifferenceSetDocument : IScribeDocumentDefin
             Node("card_jointFiber", "Joint coordinates have a unique cyclic lift", DescribeRole.Theorem,
                 "The joint fibre at (s,t) has exactly the original difference count "
                 + "at c inverse applied to (s,t). This retains both coordinates of "
-                + "the same ordered pair and uses injectivity of c."),
+                + "the same ordered pair and uses injectivity of c. This identity "
+                + "does not require E to be finite."),
             Node("card_projectionFiber", "Forgetting the second coordinate", DescribeRole.Theorem,
-                "Assume B is finite and every lift c inverse of (s,t), for every t "
+                "Assume every lift c inverse of (s,t), for every t "
                 + "in B, lies outside the subgroup of M-multiples. The number of "
                 + "ordered pairs with first difference coordinate s is then "
-                + "card(B)*q^(m-2). An equivalence partitions this fibre by the "
+                + "card(B)*q^(m-2). Finiteness of E makes its unit group finite; "
+                + "the exponent equivalence e therefore makes ZMod N finite. "
+                + "The injection b mapped to c inverse of (0,b) then makes B finite, "
+                + "so finiteness of B is derived. An equivalence partitions this fibre by the "
                 + "actual second difference coordinate, and each joint fibre has "
                 + "the same off-base multiplicity. Separate attainability claims "
                 + "are never combined as though they came from one pair."),
@@ -151,9 +155,8 @@ internal sealed class TraceOneCyclicDifferenceSetDocument : IScribeDocumentDefin
                     Eqn(Fst(Call("apply", CC, Sub(Fst(p), Snd(p)))), s)))))),
             "card_jointFiber" => All(s, AA, All(t, BB,
                 Eqn(Card(Joint(s, t)), Card(Difference(Lift(s, t)))))),
-            "card_projectionFiber" => Seq(OpenBracket, Call("Finite", BB), CloseBracket, Comma, Sp,
-                All(s, AA, Imp(All(t, BB, NotOf(Forbidden(Lift(s, t)))),
-                    Eqn(Card(Projection(s)), Mul(Card(BB), Count(2)))))),
+            "card_projectionFiber" => All(s, AA, Imp(All(t, BB, NotOf(Forbidden(Lift(s, t)))),
+                Eqn(Card(Projection(s)), Mul(Card(BB), Count(2))))),
             _ => throw new System.InvalidOperationException(declaration)
         };
         bool quotient = declaration is "jointFiber" or "projectionFiber" or "card_jointFiber" or "card_projectionFiber";
@@ -165,11 +168,12 @@ internal sealed class TraceOneCyclicDifferenceSetDocument : IScribeDocumentDefin
         if (declaration != "step")
             body = All(NN, Named("Nat"), All(EEq,
                 Seq(Call("Multiplicative", Index), Sp, Equiv, Star, Sp, Call("Units", EE)), body));
+        body = Seq(OpenBracket, Call("Algebra", FF, EE), CloseBracket, Comma, Sp, body);
+        if (declaration != "card_jointFiber")
+            body = Seq(OpenBracket, Call("Finite", EE), CloseBracket, Sp, body);
         return Disp(All(FF, Named("Type"), All(EE, Named("Type"),
             Seq(OpenBracket, Call("Field", FF), CloseBracket, Sp,
-                OpenBracket, Call("Field", EE), CloseBracket, Sp,
-                OpenBracket, Call("Finite", EE), CloseBracket, Sp,
-                OpenBracket, Call("Algebra", FF, EE), CloseBracket, Comma, Sp, body))));
+                OpenBracket, Call("Field", EE), CloseBracket, Sp, body))));
     }
     private static Formula FF => F.Id("F");
     private static Formula EE => F.Id("E");
