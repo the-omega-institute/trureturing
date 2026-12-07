@@ -6,7 +6,9 @@
    utility: none
    digest: Squared Hellinger distance to physical density-matrix readouts has an attained spectral formula. -/
 
+import D5.S3.Quantum.GNSMatrix
 import D5.S3.Weil.ZetaLinear.HermitianPosPart
+import D5.S3.Weil.ZetaLinear.RankTrace
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Normed
@@ -32,10 +34,7 @@ def tracePair (A B : Matrix ι ι ℂ) : ℝ := (A * B).trace.re
 
 theorem trace_pair_psd (A B : Matrix ι ι ℂ) (ha : A.PosSemidef) (hb : B.PosSemidef) :
     0 ≤ tracePair A B := by
-  obtain ⟨C, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp ha.nonneg
-  have hp := hb.mul_mul_conjTranspose_same C
-  rw [tracePair, star_eq_conjTranspose, ← Matrix.trace_mul_cycle C B Cᴴ]
-  exact (Complex.nonneg_iff.mp hp.trace_nonneg).1
+  exact trace_mul_nonneg_of_posSemidef ha hb
 
 theorem positive_part_ne_zero {A : Matrix ι ι ℂ} (ha : A.IsHermitian) (hn : A ≠ 0)
     (trace : 0 ≤ A.trace.re) : hermPosPart ha ≠ 0 := by
@@ -68,12 +67,9 @@ theorem frobenius_sq (A : Matrix ι ι ℂ) :
 
 theorem norm_diagonal_sum (A : Matrix ι ι ℂ) (h : A.IsHermitian) :
     tracePair A A = ‖A‖ ^ 2 := by
-  rw [trace_pair_entry, frobenius_sq]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  have e : A j i = conj (A i j) := by
-    have hij := congrFun (congrFun h.eq j) i
-    simpa [Matrix.conjTranspose_apply] using hij.symm
-  rw [e, mul_comm, ← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re, Complex.sq_norm]
+  have trace := congrArg Complex.re (GNSMatrix.frobenius_norm_sq_eq_trace A)
+  rw [h.eq, Complex.ofReal_re] at trace
+  exact trace.symm
 
 private theorem frobenius_cauchy (A B : Matrix ι ι ℂ) :
     tracePair A B ≤ ‖A‖ * ‖B‖ := by
