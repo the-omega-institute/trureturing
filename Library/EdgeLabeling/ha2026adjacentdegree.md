@@ -19,4 +19,9 @@ with $\sigma_{k+1}(G)\ge \frac{k+1}{k}(n-2)+1$ has $\Delta_2(G)\le k+2$.
 Here $\sigma_p(G)$ is the minimum ambient degree sum of an independent
 $p$-set, with value $+\infty$ if none exists. The parameter $k$ is an integer at
 least two. The bound on $\Delta_2$ asks for a spanning tree whose edge endpoints
-have tree-degree sum at most $k+2$. [Version 1, Problem 4.1](https://arxiv.org/html/2611.01020v1#S4.Thmtheorem1)
+have tree-degree sum at most $k+2$.
+
+## Verified locator
+
+- [Paper DOI](https://doi.org/10.48550/arXiv.2611.01020)
+- [Version 1, Problem 4.1](https://arxiv.org/html/2611.01020v1#S4.Thmtheorem1)
