@@ -161,3 +161,50 @@ the spectral parameters would then make the envelope tangency point
 algebraic, in contradiction with the Hermite–Lindemann theorem.
 [Sharp general-output theorem and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7474547900)
 [Finite-dimensional nonattainment](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7474704648)
+
+## Strict many-basis loss budget
+
+Let 2v be the sharp two-basis value above. For r at least three
+pairwise mutually unbiased local pinchings and arbitrary input
+entropies, the sum of absolute loss gaps is at most r(v−1/3500)
+nats. Retaining the Fenchel defect for each pair and using trace strong
+convexity bounds the sum of the centered dual potentials' squared norms.
+The centered potentials are orthogonal for distinct bases. Clipping
+the original potential gives a uniform curvature bound, and an exact
+scalar certificate combines the surviving Fenchel defect with the
+original support slack. An opposite-sign pair has a smaller bound
+from the odd-entropy envelope. Averaging over triples gives the
+bound for all r.
+
+Three commuting coordinate projectors and three product bases give
+finite examples with maximally mixed marginals. In equal local
+dimension 64 the loss exceeds 0.61301859261677 nats. A rational grid
+in equal local dimension 262144000 raises the lower bound to
+0.61487078743058 nats. The upper bound is 3(v−1/3500),
+approximately 0.633188280605 nats. These estimates also
+bound the minimax loss-vector error on the balanced record fiber,
+whose two compatible states are reflections. For orthogonal
+environment records the channel is the corresponding pinching.
+Work and heat depend on the implementation and the retained
+side information.
+[Proof, exact checks and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7475879852)
+[Improved certificate and finite witnesses](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7476027947)
+
+Commuting outputs from three bases can have a pairwise-independent
+spectral law with a fixed parity. On two measured qubits set
+U=Z⊗Z and V=X⊗X, so UV=−Y⊗Y. The centered contraction
+W=−(U+V+UV)/3 has outputs −U/3, −V/3 and −UV/3 under the
+three Pauli product pinchings. The spectral signs are uniform
+on each coordinate and their product is always minus one.
+A Pauli-block lift gives both maximally mixed marginals.
+Every mean-zero product law with these two output levels is
+uniform on all eight sign triples. Thus even a mixture of
+mean-zero product grids with these supports misses the parity
+law. This is a boundary of the two-basis grid reduction.
+
+The MUB outcome-entropy and collision bounds of Wu, Yu and Mølmer
+and the relative-entropy coherence relation of Cheng and Hall are
+related literature. The reflected-pair loss ambiguity estimate
+above is derived here.
+[Wu, Yu and Mølmer](https://doi.org/10.1103/PhysRevA.79.022104)
+[Cheng and Hall](https://doi.org/10.1103/PhysRevA.92.042101)

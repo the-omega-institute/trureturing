@@ -12,7 +12,7 @@ noncomputable section
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
 
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
-  (endpoint_gap_quotient_unique quadraticGapQuotient)
+  (endpoint_gap_quotient_unique scale_gap_quotient_unique quadraticGapQuotient)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
   (legalRatios normalizedCost normalize_minimizer normalizedCost_strictConvex)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling (threeDesignCost)
@@ -39,16 +39,20 @@ private def arena : Arena where
       ∃! b, b ∈ Ioo (0 : ℝ) (1491/2116) ∧ IsMinOn (quadraticGapQuotient profile a) (Ioo 0 1) b ∧
         quadraticGapQuotient profile a b ∈ Ico (64 : ℝ) 69
 
-private theorem zero_rejected : ¬ arena.Law zeroReadout := by
-  rintro ⟨a, _, _, _, hstrict, _⟩
-  have hzero (r : ℝ) : quadraticGapQuotient (zeroReadout.readout () ()) a r = 0 := by
-    change quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) a r = 0
+private theorem zeroProfile_quotient_not_strict (a : ℝ) :
+    ¬ StrictConvexOn ℝ (Ioo 0 1) (quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) a) := by
+  intro hstrict
+  have hzero (r : ℝ) : quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) a r = 0 := by
     simp [quadraticGapQuotient, iteratedDeriv_const]
   have hthird : (1/3 : ℝ) ∈ Ioo 0 1 := by norm_num
   have htwoThird : (2/3 : ℝ) ∈ Ioo 0 1 := by norm_num
   have hbad := hstrict.2 hthird htwoThird (by norm_num) (by norm_num : (0 : ℝ) < 1/2)
     (by norm_num : (0 : ℝ) < 1/2) (by norm_num)
   simp only [hzero, smul_zero, add_zero, lt_self_iff_false] at hbad
+
+private theorem zero_rejected : ¬ arena.Law zeroReadout := by
+  rintro ⟨a, _, _, _, hstrict, _⟩
+  exact zeroProfile_quotient_not_strict a hstrict
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
@@ -102,6 +106,79 @@ def endpointQuotientAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
     coordinates := #[]
     readouts := #[{
       path := #["value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev scaleSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature ℝ (fun _ => ℝ) (fun _ => ℝ)
+
+private def scaleActual : Realization scaleSignature :=
+  realize scaleSignature (fun _ t => normalizedCost t) (fun e => nomatch e)
+
+private def scaleZero : Realization scaleSignature :=
+  realize scaleSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private def scaleArena : Arena where
+  signature := scaleSignature
+  Law R := ∀ {t : ℝ}, t ∈ Ioc (0 : ℝ) 1 →
+    let profile := R.readout () t
+    let cost (z : ℝ × ℝ) := threeDesignCost t z.1 z.2
+    ∃ a ∈ Ioo (2 / 3 : ℝ) 1,
+      (∀ z : ℝ × ℝ, z ∈ legalRatios ∧ IsMinOn cost legalRatios z ↔ z = (a, 1)) ∧
+      let Q := quadraticGapQuotient profile a
+      StrictConvexOn ℝ (Ioo 0 1) Q ∧ (∃! b, b ∈ Ioo (0 : ℝ) 1 ∧ IsMinOn Q (Ioo 0 1) b)
+
+private theorem scaleZero_rejected : ¬ scaleArena.Law scaleZero := by
+  intro h
+  obtain ⟨a, _, _, hstrict, _⟩ := h (t := 1) (by norm_num)
+  exact zeroProfile_quotient_not_strict a hstrict
+
+private theorem scaleDependence : ObservationalDependence scaleSignature scaleActual := by
+  intro i
+  have hi : i = () := Subsingleton.elim _ _
+  subst i
+  obtain ⟨_, x, y, hxy⟩ := dependence ()
+  refine ⟨1, x, y, ?_⟩
+  exact hxy
+
+def scaleQuotientFamily : Registration scaleArena (type_of% @scale_gap_quotient_unique) where
+  actual := scaleActual
+  bridge := Iff.rfl
+  variation := ⟨@scale_gap_quotient_unique, scaleZero, scaleZero_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity scaleArena.Law
+    scaleActual scaleZero scaleZero_rejected
+  dependence := scaleDependence
+
+set_option linter.style.longLine false in
+def scaleQuotientAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@scale_gap_quotient_unique) (Realization scaleSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient.scale_gap_quotient_unique.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient.scaleQuotientFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨scaleArena⟩
+  objectArena := .source ⟨scaleArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source scaleArena ⟨scaleQuotientFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize scaleSignature scaleActual.readout scaleActual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "value"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

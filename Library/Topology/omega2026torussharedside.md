@@ -5,7 +5,7 @@ year: 2026
 title: Seven nonflat neighbour edges in the twenty-two-vertex cup-product problem
 doi: null
 url: https://github.com/the-omega-institute/trureturing-requests/issues/1120
-claim: In the marked-degree-fourteen shared-side branch with three active ordinary components, the exterior boundary rank is at least eight and a rank-eight minimum comparison cannot use six exterior faces.
+claim: In the marked-degree-fourteen shared-side branch with three active ordinary components, the exterior boundary rank is at least nine.
 strata_touched: []
 license: citation-only
 triage: anchor
@@ -455,3 +455,70 @@ The remaining projected bases are three triangles on four labels
 or a strip of three triangles on five labels.
 
 [Five-face projected configurations](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7474243971)
+
+Three projected faces on four labels are excluded by a cut of
+the four-label carrier. The signed reverse chains on the two
+sides have matching ordinary coefficients. The actual cofaces
+through the common edge calibrate the exceptional mate in both
+ordinary placements.
+
+[Four-label exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7474600294)
+
+The five-label strip leaves one central omitted-label geometry.
+The central opposite edge and the signed sum on the right
+terminal have the same mixed boundary and the same exceptional
+ordinary coefficient. A nonzero primitive discrepancy forces
+a route on the central opposite edge between the two mates of
+the second anchor through the exceptional ordinary edge. The
+original matching triangle gives a full-period equation
+incompatible with the independent ordinary periods. This
+excludes five-face minimum carriers at exterior boundary rank
+eight.
+
+[Strip reduction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7474869193) · [Central omitted-label exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7475277041)
+
+## Four-face minimum carriers at rank eight
+
+In the three-component shared-side branch both original anchors
+cover the common carrier exterior labels. A transverse edge
+between two covered labels excludes both original anchor pairs
+from its reverse link. For a defective chart the actual mixed
+cofaces exclude its two mates, leaving at most one neighbour at
+the boundary of the exterior part. Its weight vanishes by
+augmentation. The full period, including exterior-exterior
+edges, vanishes by integrating the actual spoke potential from
+an endpoint of the reverse-link edge.
+
+This excludes components of projected rank at most two,
+rank-three bases on four labels, and common-seam bases. The
+rank-three strip is excluded by the signed terminal sums and
+the opposite private edges. A surviving four-face carrier
+requires one connected rank-four transverse component without
+a common-seam basis. Gauging at the one possible outside label
+from a supplying anchor mate would make the supplied face a
+fifth independent planar row. Thus neither original anchor
+supplies a mixed coface over a nonplanar exterior triangle.
+
+[Four-face projection reduction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7476014402)
+
+For the remaining rank-four component, the only connected basis
+that can have nonzero full holonomy is `012, 013, 024, 134`.
+Its signed mixed suppliers force a chart with at most four spokes
+and zero transverse projection. The four planar carrier faces
+then fill its detecting comparison, which requires at least six
+spokes at each apex.
+
+When the full periods have a primitive, add actual exterior
+tetrahedral boundaries to the signed moment filling so every
+active face has a mixed coface at one of the chart's mates.
+The only obstruction to extending the chart potential lies on
+two transverse paths sharing the edge between the two omitted
+labels. In the incident placement their private faces require
+two disjoint supplier pairs on three labels. In the disjoint
+placement the spare neighbour calibrates both private faces and
+the full reverse-link period contradicts the original relation.
+
+Together with the earlier exclusions, this rules out exterior
+boundary rank eight in both ordinary placements.
+
+[Complete proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7476489217)
