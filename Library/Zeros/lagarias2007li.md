@@ -386,7 +386,7 @@ $$
 \tag{FG7}
 $$
 
-If RH is false, reflection symmetry supplies a zero with
+If a nontrivial zeta zero lies in the right half-strip, reflection symmetry supplies a zero with
 $\Re\rho<1/2$, hence a pole inside the disk since
 $|z_\rho|^2=1+(1-2\Re\rho)/|\rho|^2>1$.
 The discrete pole set has a positive smallest modulus $r_0<1$, attained
@@ -412,7 +412,7 @@ $$
 This controls the entire analytic remainder of the actual generating
 function. It neither discards uncomputed zeros nor rearranges an infinite
 constant-minus-power sum. No zero-height computation is required.
-By the smaller-remainder estimate (FG5), under RH failure,
+By the smaller-remainder estimate (FG5), under the right-half-strip zero condition,
 
 $$
 \limsup_j|\lambda_{F_j}|^{1/F_j}

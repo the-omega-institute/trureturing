@@ -613,8 +613,8 @@ private theorem loss_of_many_low_eighteen_to_nineteen {n q : ℕ} (A B : Finset 
   rw [hadd, Nat.mul_add, Nat.mul_comm q (A.card - L.card), ← sum_sdiff hLA]
   exact Nat.add_le_add hrest hlow
 
-private theorem upper_of_many_low {n q : ℕ} (A B : Finset (Ambient n))
-    (hA : 28 ≤ A.card) (hhi : q ≤ 27)
+private theorem upper_of_many_low_of_card {n q : ℕ} (A B : Finset (Ambient n))
+    (hA : 27 ≤ A.card) (hhi : q ≤ 27)
     (hcore : ∀ S : Finset (Ambient n), S.card = 27 →
       q * (27 - q) ≤ ∑ a ∈ S, (B.card - shiftCount B a))
     (hmany : 27 < (A.filter fun a => B.card - shiftCount B a < q).card →
@@ -641,6 +641,15 @@ private theorem upper_of_many_low {n q : ℕ} (A B : Finset (Ambient n))
   have hle := score_le_mul_card A B
   change q * (A.card - q) ≤ ∑ a ∈ A, (B.card - shiftCount B a) at htotal
   omega
+
+private theorem upper_of_many_low {n q : ℕ} (A B : Finset (Ambient n))
+    (hA : 28 ≤ A.card) (hhi : q ≤ 27)
+    (hcore : ∀ S : Finset (Ambient n), S.card = 27 →
+      q * (27 - q) ≤ ∑ a ∈ S, (B.card - shiftCount B a))
+    (hmany : 27 < (A.filter fun a => B.card - shiftCount B a < q).card →
+      q * (A.card - q) ≤ ∑ a ∈ A, (B.card - shiftCount B a)) :
+    shiftTripleCount A B ≤ A.card * B.card - q * (A.card - q) :=
+  upper_of_many_low_of_card A B (by omega) hhi hcore hmany
 
 private theorem upper {n q : ℕ} (A B : Finset (Ambient n))
     (hn : 4 ≤ n) (hB : B.card < 3 ^ n) (hA : 28 ≤ A.card)
@@ -684,7 +693,7 @@ private theorem lt_grid_div_three {n s : ℕ} (hsmall : s < 3 ^ n / 3) :
   | zero => simp at hsmall
   | succ n => simpa [pow_succ] using hsmall
 
-private theorem publishedInteger_eq_cast_of_le_twentyseven {s t r q : ℕ} (hs : 28 ≤ s)
+private theorem publishedInteger_eq_cast_of_le_twentyseven_of_le {s t r q : ℕ} (hs : q ≤ s)
     (hmod : t % 81 = r) (hq : q = min r (81 - r)) (hhi : q ≤ 27) :
     (s : ℤ) * ((t : ℤ) - r) + (r : ℤ) ^ 2 -
       (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81)) =
@@ -707,6 +716,13 @@ private theorem publishedInteger_eq_cast_of_le_twentyseven {s t r q : ℕ} (hs :
     rw [max_eq_right (show (81 : ℤ) - q - 27 ≤ 2 * (81 - q) - 81 by omega),
       max_eq_right (show 0 ≤ (2 : ℤ) * (81 - q) - 81 by omega)]
     ring
+
+private theorem publishedInteger_eq_cast_of_le_twentyseven {s t r q : ℕ} (hs : 28 ≤ s)
+    (hmod : t % 81 = r) (hq : q = min r (81 - r)) (hhi : q ≤ 27) :
+    (s : ℤ) * ((t : ℤ) - r) + (r : ℤ) ^ 2 -
+      (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81)) =
+        ((s * t - q * (s - q) : ℕ) : ℤ) :=
+  publishedInteger_eq_cast_of_le_twentyseven_of_le (by omega) hmod hq hhi
 
 private theorem publishedInteger_eq_cast_of_le_fifteen {s t r q : ℕ} (hs : 28 ≤ s)
     (hmod : t % 81 = r) (hq : q = min r (81 - r)) (hhi : q ≤ 15) :
@@ -941,5 +957,15 @@ theorem problem_7_1_eighteen_to_nineteen {n s t : ℕ}
     exact ⟨A, B, hA, hB, congrArg (fun k : ℕ => (k : ℤ)) hcount⟩
   · rintro k ⟨A, B, hA, hB, rfl⟩
     exact_mod_cast hmax.2 ⟨A, B, hA, hB, rfl⟩
+
+namespace Endpoint
+
+export LowResidues
+  (attainment endpoint27_add_loss_of_le_twentyseven loss_at_least_on_27_of_endpoint
+   exists_four_linearlyIndependent_of_card_gt_27 editOverlapCap edit_overlap_le
+   upper_of_many_low publishedInteger_eq_cast_of_le_twentyseven
+   upper_of_many_low_of_card publishedInteger_eq_cast_of_le_twentyseven_of_le)
+
+end Endpoint
 
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues

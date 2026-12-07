@@ -262,7 +262,8 @@ open CoaxialHurwitzFingerprint
 /-- Two coordinate lines and three pairwise coordinate bisectors. -/
 def five : Fin 5 → Vect := ![![0,1,0],![0,0,1],![1,1,0],![1,0,1],![0,1,1]]
 
-private def difference (p q : ℍ[ℝ]) : Coeff :=
+/-- The six independent entries of the difference of the two imaginary outer products. -/
+def difference (p q : ℍ[ℝ]) : Coeff :=
   ![p.imI^2-q.imI^2,p.imJ^2-q.imJ^2,p.imK^2-q.imK^2,p.imI*p.imJ-q.imI*q.imJ,
     p.imI*p.imK-q.imI*q.imK,p.imJ*p.imK-q.imJ*q.imK]
 
@@ -272,14 +273,8 @@ private theorem comparison (p q : ℍ[ℝ]) (n : Vect)
   have e : p.re^2-q.re^2= -(p.imI^2-q.imI^2 + (p.imJ^2-q.imJ^2) + (p.imK^2-q.imK^2)) := by
     simp only [Quaternion.normSq_def'] at norm
     linarith
-  have expand (a : ℍ[ℝ]) :
-      reading (a,n)=(2*(a.re^2*squared n+projection a n^2)-
-        Quaternion.normSq a * squared n)/(Quaternion.normSq a*squared n) := by
-    unfold reading projection squared
-    simp [Quaternion.normSq_def']
-    ring
-  rw [expand,expand,←norm,div_left_inj' (mul_ne_zero nonzero axis)]
-  simp [defect,difference,projection,squared]
+  rw [expansion,expansion,←norm,div_left_inj' (mul_ne_zero nonzero axis)]
+  simp [defect,difference,quadratic,projection,squared]
   constructor
   · intro read
     linear_combination read - (n 0^2+n 1^2+n 2^2)*e

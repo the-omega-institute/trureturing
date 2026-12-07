@@ -296,6 +296,9 @@ domains:
   Weil:
     stratum: S3
     definition: Classical zeta conventions, Weil test functions, and Fourier-Laplace analysis.
+  WordFactorizations:
+    stratum: S1
+    definition: Decompositions of finite words or infinite word prefixes into consecutive factors, including minimal palindromic length and greedy word parsings.
   Words:
     stratum: S1
     definition: Finite-word combinatorics and operations on formal languages, including golden mechanical words and their local window letter conditions.

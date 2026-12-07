@@ -237,10 +237,10 @@ private def flipPair (u : Bool × Bool) : Bool × Bool := (!u.1,!u.2)
 private theorem pairInv : Function.Involutive flipPair := by rintro ⟨a,b⟩; simp [flipPair]
 private theorem fullInv : Function.Involutive opp := by rintro ⟨a,b,c⟩; simp [opp]
 
-private theorem std_neg (u : Bool) : standard (!u) = -standard u := by
+theorem std_neg (u : Bool) : standard (!u) = -standard u := by
   cases u <;> simp [standard,gate,run_gate49_eq_neg_run_gate2]
 
-private theorem std_inj : Function.Injective standard := by
+theorem std_inj : Function.Injective standard := by
   intro a b eq
   by_contra hn
   have oppo : b = !a := by cases a <;> cases b <;> simp_all
@@ -260,7 +260,7 @@ private theorem fullInj : Function.Injective (fullCode false) := by
     (Prod.ext (std_inj (congrArg (fun x : FullLetter => x.1.2.1) h))
       (std_inj (congrArg (fun x : FullLetter => x.1.2.2) h)))
 
-private theorem rel_flip (a b : Bool) : relative (!a) (!b)=relative a b :=
+theorem rel_flip (a b : Bool) : relative (!a) (!b)=relative a b :=
   funext (rightAct_rightInv_flip a b)
 
 private theorem pair_across (u : Bool × Bool) : pairCode true u=pairCode false (flipPair u) := by

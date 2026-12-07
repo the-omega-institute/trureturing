@@ -14,10 +14,11 @@ import subprocess
 import sys
 import tempfile
 
-from host_lake import ROOT, UPSTREAM, hosted_package_config, lake_layout, stage_foundations, unit_profile, upstream_portable
+from host_lake import (ROOT, UPSTREAM, bind_compiler_cache, hosted_package_config, lake_layout,
+                       stage_foundations, unit_profile, upstream_portable)
 import portable
 
-sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
+bind_compiler_cache()
 from lean_artifact_inventory import Module, PROJECT_BUILD, lean_artifact_paths
 from lean_module_shards import ARTIFACT_HASH_READER, checked_shard_files, pack_shard, restore_shard
 from lean_module_dag import receipt_cache_id, unit_key

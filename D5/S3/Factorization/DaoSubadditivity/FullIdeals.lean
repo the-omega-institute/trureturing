@@ -1,6 +1,6 @@
 /- GID: D5/S3/Factorization/DaoSubadditivity/FullIdeals
    generality: G
-   mirror-B: none(waiver:explained-by-dao-number-subadditivity-blueprint)
+   mirror-B: D5/B/S3/Factorization/DaoSubadditivity/FullIdeals
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -227,7 +227,7 @@ theorem ForGeneral.and {e : CotangentSpace R ≃ₗ[ResidueField R] (Fin 2 → R
   rw [map_mul] at hx
   exact ⟨hP x (left_ne_zero_of_mul hx), hQ x (right_ne_zero_of_mul hx)⟩
 
-private theorem ForGeneral.exists_member [Infinite (ResidueField R)]
+theorem ForGeneral.exists_member [Infinite (ResidueField R)]
     {e : CotangentSpace R ≃ₗ[ResidueField R] (Fin 2 → ResidueField R)}
     {P : R → Prop} (h : ForGeneral e P) : ∃ x ∈ maximalIdeal R, P x := by
   obtain ⟨p, hp, h⟩ := h

@@ -6,7 +6,31 @@ Which signal parameters survive the unknown angular alignment of a folded circle
 
 A triangular shutter reports twice the circle distance to a chosen origin. A cosine probe of integral order n applied to this report gives exactly the ordinary order-n circle cosine relative to that origin. The fold preserves an even angular reading at every installation angle. The origin on the unit circle is measured in turns, and the angular offset in the harmonic signal is measured in radians.
 
-**Theorem 1.1 (Four harmonic orders determine the effective coordinates).**
+**Theorem 1.1 (The second recurrence reading).**
+
+$$m(B,x,R,2) = B(2x^{2}-R)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/FoldedPrimeHarmonicInverse.m_two` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Starting the recurrence with 1 and x gives second coefficient 2x²−R. Multiplication by the same gain B gives the signed second-order observation.
+
+**Theorem 1.2 (The recurrence at all harmonic orders).**
+
+$$m(B,r\,\operatorname{cos}\theta,r^{2},n) = Br^{n}\,\operatorname{cos}(n\theta)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/FoldedPrimeHarmonicInverse.m_eq_harmonic` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+With signed projection x = r cos θ and squared radius R = r², the cosine addition formula identifies the recurrence at every natural order n. Substituting the source phase relative to the instrument offset supplies the recurrence used by the prime-resonance inverse.
+
+**Theorem 1.3 (Four harmonic orders determine the effective coordinates).**
 
 $$harmonicLaw(offset, harmonic(offset))$$
 
@@ -25,4 +49,6 @@ At zero gain all the positive orders vanish for every radial scale. At zero radi
 ## References
 
 - Truth anchor: `D5/S3/Observer/Conditioning/FoldedPrimeHarmonicInverse.folded_prime_harmonic_inverse`
+- Truth anchor: `D5/S3/Observer/Conditioning/FoldedPrimeHarmonicInverse.m_eq_harmonic`
+- Truth anchor: `D5/S3/Observer/Conditioning/FoldedPrimeHarmonicInverse.m_two`
 - Dependency: [D5/S3/Observer/Conditioning/TriangleShutterRigidity](TriangleShutterRigidity.md)

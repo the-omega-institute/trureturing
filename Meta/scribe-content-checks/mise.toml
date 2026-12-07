@@ -1,0 +1,6 @@
+# Scribe source 8eb688332dac2751b70584cb830ad61394fdb9d8
+[tools."http:scribe-content-checks"]
+version = "0.1.0-alpha.1.pr.47"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-content-checks-v0.1.0-alpha.1.pr.47/scribe-content-checks"
+checksum = "sha256:4dbc71d4194159b99bdf30215ec3c3a7857fe7aeb1604a69ca76ea8dc5923ae7"
+bin = "scribe-content-checks"

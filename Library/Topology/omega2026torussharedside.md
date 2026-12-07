@@ -1,0 +1,834 @@
+---
+bibkey: omega2026torussharedside
+authors: The Omega Institute
+year: 2026
+title: Seven nonflat neighbour edges in the twenty-two-vertex cup-product problem
+doi: null
+url: https://github.com/the-omega-institute/trureturing-requests/issues/1120
+claim: The marked-degree-fourteen shared-side branch with three active ordinary components is excluded in both ordinary placements.
+strata_touched: []
+license: citation-only
+triage: anchor
+---
+
+# Seven nonflat neighbour edges in the twenty-two-vertex cup-product problem
+
+The following restrictions concern a finite simplicial complex on
+twenty-two vertices with a nonzero rational fourfold cup product
+of degree-one classes. The standing hypotheses are marked degree
+fourteen, exterior period rank four and a nonflat degree-seven
+root with seven nonflat edges among its neighbours. The proofs
+use signed localization, rational exterior boundary rank and the
+corrected areas of coherent cone cycles. [Background on the vertex bound](leelimnevo2026minimumtorus.md)
+
+## At most two actual nonflat neighbour triangles at seven edges
+
+At marked degree fourteen with exterior period rank four, let a
+nonflat degree-seven root have exactly seven nonflat edges among its
+neighbours. Its induced neighbour complex contains at most two actual
+nonflat triangles.
+
+The actual triangle rows have rank at most two. Three dependent rows
+would force three equal-period spokes with flat sides between the
+leaves. At their common apex the signed sum of the original spoke
+localizations is a closed coherent cone. The sum and the four other
+localizations give five periods with one relation. The exterior
+homology classes of the five cone links are proportional to the
+coefficients of this relation. Their common class is nonzero, which
+bounds the exterior boundary rank by ten.
+
+The active cones form either four overlap components or three with
+a nonzero bounding defect at an inactive apex. The four-component
+case uses the signed reverse-link transfer. A bounding defect at
+the common star apex is excluded by the reverse six-cycle. For an
+ordinary defect the signed puncture equations exclude spanning rank
+nine, spanning rank ten, and a nine-face puncture with one additional
+independent exterior boundary. The six-label planar carrier is
+excluded by the signed area correction at the omitted label.
+
+[Complete proof and exact replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7467261683)
+
+## Alignment of a shared triangle period
+
+If the nonflat sides of all actual neighbour triangles consist of
+three edges with periods on a common line, that line lies in the
+support of the detecting triple. This includes the path and star
+formed by two two-side triangles sharing a nonflat edge. Restricting
+the front cap to directions that annihilate the line leaves four
+ordinary closed exterior links. Their proportional homology and
+coherent carrier comparison force this restriction to have rank two.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7467496964)
+
+## Two actual two-side triangles with a common nonflat edge
+
+At seven nonflat neighbour edges, suppose there are exactly two
+actual nonflat neighbour triangles and each has two nonflat sides.
+If they share a nonflat edge, their three nonflat sides form a path.
+For the excluded star, the signed sum of the original spoke links
+closes at the centre. The existing four-component and reverse
+six-cycle arguments apply to this closed sum. In the remaining
+two-matching placement, the spanning punctures and the universal
+puncture with one extra exterior boundary are excluded by the
+original signed coefficient equations. The latter computation
+forces zero in all 60,203 assignments over 77 exterior period maps.
+
+[Three-spoke exclusion and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7468070059)
+
+[Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7467946206)
+
+If one of the two actual nonflat triangles has all three sides
+nonflat, its periods span a plane. A rank-one triangle would give
+three independent scalar directions supported on actual stars,
+contrary to the common coherent defect-line bound.
+
+[Period-plane proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7467837334)
+
+## Two actual triangles with disjoint nonflat sides
+
+If each of the two actual nonflat neighbour triangles has two
+nonflat sides and the pairs are disjoint, at least one of the two
+closed two-spoke links represents a nonzero exterior homology class.
+When both links bound, any participating transverse bare edge of
+the defect carrier requires a reverse six-cycle through all three
+ordinary matches. The compulsory matching incidence excludes the
+two-spoke detour and transfers the genuine leaf anchor.
+
+With one active two-spoke chart, two active matches and an ordinary
+bounding defect, the universal nine-face puncture cannot span the
+exterior boundary space. Coherent path transport excludes all 588
+paired tuples. With a further planar bare edge, the signed boundary
+equations force the target coefficient to zero in all 350 placements.
+
+[Proofs and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7468269658)
+
+In the four-component placement, a participating bare reverse link
+forces the nonzero effective period relation coefficients to have
+equal absolute value. When both centres are active and the ordinary
+coloop is inactive, the spare label can contribute a signed triangular
+circuit to the reverse link. An actual signed three-cycle realizes
+this configuration with rank-four exterior periods and vanishing cone
+areas. The rank-three cap condition remains to be used in this case.
+
+[Reverse-link classification and integer replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7468421634)
+
+When the active components are one specified centre and three
+ordinary matches, the inactive two-spoke chart contributes only
+along the independent coloop period. Projection leaves the same
+original signed rank-nine and rank-ten systems on the active
+charts. Their exact exclusions bound the exterior boundary rank
+by eight in this placement.
+
+[Signed high-rank transfer](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7468504700)
+
+### Exclusion at every boundary rank with an inactive two-spoke chart
+
+When one specified centre and three disjoint ordinary matches are
+active, their available apices partition the seven neighbours. The
+two outward coefficients of the inactive chart contribute their
+signed sum in the independent period direction. The reverse-link
+and mixed-face equations keep the original cofaces, including
+all-exterior tetrahedra, with the same singleton and mate groups
+as signed Case 2C.
+
+At a used bare exterior edge, a simple reverse-link constituent
+through a matching edge uses all three matches and exactly one
+active spoke. Its inactive spokes could only occur as a cancelling
+pair. Their common centre already has a mandatory nonflat edge,
+so a simple circuit cannot use both. The seven-cycle supplies the
+full potentials at both endpoints. Their four levels have sizes
+one, two, two and two. The selected leaf is at the singleton
+level, and both inactive spokes have period outside the active
+three-plane. The entire compatible neighbour graph is the
+seven-cycle, so each endpoint has no coface with three neighbours.
+
+These full-potential identities transfer the signed Case 2C
+exclusions through rank eight. Together with the rank-nine and
+rank-ten exclusions, they rule out this placement. The local
+integer replay checks 420 incidence tables and confirms the
+compatible graph for all 3,024 productive seven-circuits.
+
+[Proof, independent review and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7486843562)
+
+### Exterior boundary rank at most nine with two active centres
+
+Suppose both specified centres and two ordinary matching charts are
+active, and the remaining ordinary edge has an independent period.
+The rank-ten signed sieve uses the six active supplier labels and the
+seventh spare. When all four groups veto a possible exterior face, the
+face boundary kills the remaining spare coefficient. The exact test
+leaves six quartets from 36,545 area quartets over 4,022 exterior
+triangle closures.
+
+The complementary thirteen-label triple-product bound makes the
+four-dimensional detecting space inject on every nine-label induced
+restriction. In five quartets, every allocation has a matching chart
+containing six exterior labels with constant transverse spoke values.
+These labels, the two mates and the mark give an exact transverse
+direction on nine vertices. The same cut handles five allocations
+of the last quartet. In its remaining allocation, an occupied bare
+edge gives one transverse spoke value for all six active physical
+labels. The two mates, a suitable centre and the mark now give the
+same obstruction with five exterior labels. This excludes rank ten
+in this placement.
+
+[Proof, exact replay and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7481493274)
+
+### Exterior boundary rank at most eight with two active centres
+
+A free exterior edge with its triangle or a zero-period triangle
+with class independent of the common chart line raises boundary
+rank nine to ten. The original detecting classes extend, and
+naturality preserves their injectivity on nine-vertex restrictions.
+Exterior two-cycle vanishing survives and the one-cone comparison
+applies to the enlarged exterior.
+
+The exact signed exclusion covers 228,225 period lines in the
+single-circuit-line case and 62,407 circuit-generated planes in
+the finite case. The original four-chart equations allow the spare
+supplier except where every active group vetoes every closure face
+of a tested edge. No line or plane survives. The two-active-centre,
+two-matching placement therefore has exterior boundary rank at most
+eight.
+
+[Proof, replay and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7482201543)
+
+### Exclusion at every boundary rank with two active centres
+
+The signed lower-rank transfer excludes ranks through six.
+At the critical rank-six edge the active groups veto its unique
+exterior face, whose boundary forces the physical spare coefficient
+to vanish. The rank-eight computation excludes all saturated
+coherent support spans over the exact rational signed equations.
+
+At rank seven the saturated support images must span the full
+four-dimensional period kernel. Four five-face carrier overlays
+remain. The actual second-anchor potentials exclude the overlay
+with added faces 036 and 236. On the other three overlays the two
+anchor rims force the common exterior homology class onto the rim
+line. The exact terminal area test has zero survivors among
+3,064 kernels. Together with the rank-nine and rank-ten results
+this excludes the entire two-active-centre placement with two
+active matches and one independent inactive ordinary period.
+
+[Lower ranks](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7483717891)
+· [Rank eight](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7483801810)
+· [Final proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7485147996)
+
+### Five active charts with one singleton and three mate pairs
+
+When all five charts are active, four apex components can have
+one singleton and three mate pairs in two ways. The two specified
+centres can coincide, or one specified centre can belong to an
+ordinary match. Both placements are excluded at every exterior
+boundary rank.
+
+The two charts in the shared component agree in corrected area.
+Use the sum of their periods in the cap and keep one original
+representative. The difference of the original coefficients
+multiplies an independent period in the reverse-link equation.
+For the merged matching component, the physical mate translation
+projects to the grouped direction in the signed moment equations.
+The full translation still controls actual compatibility.
+
+A used bare edge gives a unique compatible seven-cycle with five
+potential levels. The selected steps of the two overlapping charts
+are consecutive at the shared neighbour. At an incident exterior
+edge, their normalized coefficient difference equals the signed
+mixed boundary at that vertex. This identity and the full spoke
+potentials give the endpoint equations needed for the rank-eight
+carrier proof. The projected signed moments also retain the
+rank-nine and rank-ten exclusions. The exact local replay checks
+120 incidence tables and 616 productive seven-circuits.
+
+[Proof, independent review and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7488660812)
+
+### Ordinary path in the five-active placement
+
+With two singletons, one mate pair and a three-neighbour path,
+the two path chains use one actual potential at their shared
+neighbour. Their corrected areas agree. The grouped cap keeps
+the sum of the two path periods, while the reverse link retains
+their coefficient difference along the independent period.
+
+At exterior boundary rank six choose both anchors outside the
+path. Each original path chain has the exceptional nonplanar
+area and supplies its own actual translation to its outer mate.
+Both translations exclude the mixed cofaces across the unique
+test face. The original reverse link then gives a contradiction
+using the full signed period relation. The same four representative
+areas give the lower-rank exclusions.
+
+At rank ten the five original fillings give 903,051 exact
+rational systems across 4,022 exterior closure orbits. All are
+inconsistent. The sieve assigns a mixed face to the path direction
+when a single exterior witness supplies all required matching
+translations. At rank nine, if the zero-period simple
+circuits generate one homology line, passing to its quotient
+already fixes every relevant coherence veto. The 149,352 exact
+systems for this branch are inconsistent as well.
+
+[Proof, independent audit and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7489960292)
+
+For rank-nine circuit planes, each chart's vetoed edges can
+determine coefficients on other edges. If the filling row of
+an edge is in the span of a chart's veto rows, subtract the
+same combination of those edge evaluations from that edge
+evaluation. The resulting functional annihilates exterior
+boundaries and gives the chart's coefficient as a function
+of the common homology class. A signed equality between two
+determined coefficients therefore gives a homology equation.
+Across eleven exterior triangle closures, one such equation
+per closure excludes 755 residual planes and all 239,322
+corresponding signed assignments.
+
+[Proof, scope of the scalar test and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7494198180)
+
+Exterior boundary rank nine is excluded for the ordinary path.
+A missing exterior edge can be completed with a free triangle.
+A zero-period triangle whose class is independent of the common
+chart class can also be attached. Each operation raises the
+boundary rank to ten and preserves the signed chart data.
+On the complete exterior graph, the area screen retains 62,407
+circuit-generated planes over 3,467 exterior triangle closures.
+Relaxing the coupling between nonparallel filling rows leaves
+1,267 planes. Complete elimination with the five original filling
+blocks gives zero witnesses in 1,517,034 exact signed systems on
+those planes. The separate one-line exclusion covers the rest.
+
+[Rank-nine proof, independent review and complete replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7494763068)
+
+Exterior boundary rank seven is also excluded. Choose both
+comparison anchors outside the path. In a five-face carrier,
+the first anchor vetoes both transverse ends. If the path is
+the only possible mixed supplier, the two original path supports
+have a common matched vertex on at least one terminal face.
+The zero-total moment at that face projects to the path direction.
+
+In a four-face carrier with a four-label transverse basis, both
+original path charts use the same disjoint pair of transverse
+edges. Their shared potential would connect the components if
+the pairs differed. For a five-label strip, a common witness on
+each tested face suffices. In the final two-outer-end geometry,
+subtracting the original reverse-link equations cancels their
+common terminal moment and exposes the nonzero middle filling
+coefficient. The six- and seven-face comparisons transfer with
+the same outside anchors.
+
+[Rank-seven proof and audit](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7491205483)
+
+At exterior rank eight with a complete exterior graph, the
+zero-period simple circuits must span the full three-dimensional
+period kernel. If they span only the common chart line, the quotient
+by that line already determines all simple-circuit coherence
+and chord vetoes. The true period map factors through a further
+two-dimensional quotient. Equality of the two projected path
+areas requires their prequotient difference to have skew rank
+at most four. These conditions, with the original five filling
+variables, yield 14,535 inconsistent rational systems over
+2,116 exterior closure orbits.
+
+[Rank-eight one-line proof, independent audit and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7491482053)
+
+If the zero-period simple circuits span a plane, quotient first by
+that plane. The true periods are a further line quotient. This
+preserves the coherence and chord vetoes of the five original
+supports and of the central path union. The four grouped corrected
+areas must have three independent differences supported on a
+three-plane after the final quotient. The two path areas agree
+there. Exact area screening leaves 38,365 of 21,783,247 circuit
+planes across 2,116 exterior closure orbits. The signed filling
+and line-quotient tests find zero witnesses in 2,409,804 systems.
+
+[Rank-eight plane proof, independent review and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7492743056)
+
+## Two transverse bare edges in the three-edge path
+
+Suppose the two actual two-side triangles share a nonflat edge
+and their three nonflat sides form a path. If precisely two of
+the ordinary charts are active, a universal-rim nine-face torus
+puncture spanning the exterior boundary space cannot have exactly
+two transverse participating bare edges. The reverse circuits
+force a defect mate at a path terminal. The leg reaching that
+terminal has zero period in the carrier gauge, so a lift of the
+split path needs at most one zero-transport jump. The exact
+signed tests include an additional participating planar bare
+edge of zero or nonzero period and exclude 47,138 placements.
+
+[Proof and portable rational replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7468915707)
+
+## Spanning nine-face puncture in the shared-side path
+
+With exactly two active ordinary matching charts, a universal-rim
+nine-face torus puncture cannot span the exterior boundary space in
+the shared-side path placement. The mixed area of the ordinary charts
+requires at least two transverse participating bare edges. The prior
+paired exclusion covers two transverse edges with at most one further
+participating planar edge.
+
+When exactly three participating bare edges are transverse, the
+signed demands at two transverse levels leave 68 transport cases.
+After propagation of the necessary coface incidences, the remaining
+366 assignments each give a two-equation contradiction in the shared
+spoke potentials. The four-edge case fails the signed forest test,
+including the placement in which a participating edge has zero full
+period and its coefficient splits between the two path legs.
+
+[Proofs, rational replay, and independently checked certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7469434665)
+
+## One additional exterior boundary in the shared-side path
+
+Suppose the universal-rim nine-face defect puncture and one
+additional actual exterior triangle span the ten exterior boundary
+rows. With exactly two active ordinary matching charts, the
+two-reverse-order placement is impossible. The exact signed
+coface test imposes a single vector potential at each unknown
+spoke and all seven mandatory tetrahedra of the actual defect
+rim. The independent replay excludes all 786 final placements.
+
+If the added triangle has only one edge outside the puncture,
+its period lies in the puncture plane. The corrected mixed area
+then requires two reverse orders, excluding this extension.
+For one reverse order with two or three outside edges, both
+matching circuits use outside edges of the added triangle and
+their common contact vertices there avoid the participating
+nonzero-period genuine bare endpoints.
+
+[Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7469866979)
+
+The single-reverse-order placement is also excluded. The 1,252
+remaining circuit pairs across 52 period maps give 649,788
+representative layouts under the matching and defect symmetries.
+The signed tetrahedral boundary equations and a common vector
+potential on the shared cofaces exclude every representative,
+including all layouts with absolute reverse path coefficient two.
+This closes the universal-rim added-row extension in the
+shared-side path placement with two active ordinary matches.
+
+[Single-order proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7470409089)
+
+## The six-label rim in the shared-side path
+
+For two active ordinary matches, a six-label-rim torus puncture
+spanning ten exterior boundary rows is impossible. A participating
+transverse bare edge lies inside the rim and supplies an actual
+reverse constituent. The defect potentials at the exterior vertex
+off the rim remain free. A closed defect localization has zero
+cone area since its potential takes at most two values, so its
+nonzero corrected defect is a linear condition on its actual
+exterior filling. The exact computation excludes 524,190
+representative layouts across 1,010 circuit pairs on twelve
+puncture types.
+
+This completes the classified minimum defect carrier exclusions
+for the shared-side path with exactly two active ordinary matches.
+
+[Six-rim proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7470709856)
+
+## Three active ordinary charts on a planar full rim
+
+In the shared-side path placement with three active ordinary
+charts forming an incident pair and a separate edge, a full-rim
+defect carrier with planar exterior boundary support is impossible.
+The spanning nine-face puncture and the addition of a triangle
+with one new exterior edge meet this hypothesis.
+
+The signed reverse circulation at a nonplanar participating bare
+edge forces all three active ordinary steps into a simple directed
+circuit. They exhaust the five available neighbour labels. The
+directed circuit fixes the full spoke offset between the two
+ordinary components through actual neighbour edge periods.
+The common signed bare weights cancel the mixed area by the
+closed-chain period equation, contradicting the restricted rank two.
+
+[Signed reverse and area proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7470804444)
+
+## Three active ordinary charts on the remaining defect carriers
+
+For an incident pair and a disjoint active ordinary edge, let
+$D$ be the difference of their normalized corrected component
+areas, $p$ the path period and $U$ the inactive defect plane.
+Contraction on the annihilator of $p$ forces the disjoint edge
+period into $U$ off the $p$-line. It also gives $p\wedge D=0$
+and makes $D$ nonplanar.
+
+For a six-label rim, a participating transverse bare edge lies
+wholly on the rim and fixes the directed reverse pentagon.
+A bare edge meeting the seventh exterior vertex can insert at
+most one defect mate in one connector. Its detour has the same
+full period as the direct connector by zero circulation. Thus
+the relative spoke offsets agree across all participating bare
+edges and their projected signed period sum cancels the mixed area.
+
+For a universal rim with one added exterior boundary row,
+the common reverse pentagon anchors all nonzero participating
+bare edges. The actual signed filling of the added triangle
+is retained in the circuit census. Exact rational elimination
+excludes all 117,688 representative layouts across 1,252 circuit
+pairs, including the layouts with zero reverse path coefficient.
+
+[Six-label-rim proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7471052082)
+· [Full-rim proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7471129601)
+
+## Three active ordinary components require boundary rank at least eight
+
+In the shared-side path with three active components, the
+three component corrected areas are affinely independent.
+Two-cone carriers at exterior boundary rank at most five
+confine all such differences to an exterior-square line. At
+rank six the only remaining carrier has four exterior faces
+and two actual added triangles. Their transverse ends are
+disjoint. One end lies entirely in the universal coverage of
+the two anchors. The third component has a nonzero middle-edge
+discrepancy, which forbids its one-neighbour cofaces there.
+At most one other neighbour can contribute and the signed
+boundary forces its coefficient zero. The closed reverse link
+then violates the full-support ordinary relation modulo the
+path period.
+
+[Signed rank-six proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7471465622)
+
+At rank seven, the signed carrier transfer excludes minimum
+comparisons with four, six or seven exterior faces. A five-face
+comparison leaves the two disjoint transverse ends. Signed
+closure forces the second anchor to have planar corrected
+difference. In the three-disjoint-edge placement, the spare
+neighbour must occur at both ends. The two actual reverse
+routes give identical offsets from that neighbour to the
+exceptional matching pair, contradicting the nonzero middle-edge
+discrepancy. The incident-pair placement is also excluded by
+the original reverse period relation. Thus both placements
+require exterior boundary rank at least eight.
+
+[Signed rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7471649619)
+
+## Spanning carriers in the three-component shared-side path
+
+For a planar spanning carrier with an anchor missing at most
+two labels, a potentially nonzero mixed area leaves two disjoint
+transverse stars. Their reverse orders coincide. In the
+three-singleton placement the distinct spare detours change
+the full spoke offset across the plane-valued bridge, excluding
+the spare from the bridge cofaces. This applies to spanning
+first-Betti-number-two carriers at ranks eight through ten.
+
+For a carrier with unique exterior edge lifts, summing the
+original neighbour reverse chains along a split vertex's chosen
+copy gives a closed chain. The mixed terms cancel in pairs by
+actual lifted exterior face incidence. A nonzero common split
+boundary forces every active ordinary step in a simple reverse
+constituent. Comparing its order and full periods with the
+constituent at the other bridge endpoint excludes both regular
+split placements. Thus regular spanning carriers are impossible
+at ranks eight through ten.
+
+When a single physical exterior edge requires two disjoint
+copies, the secondary sheet gives opposite boundary terms
+in the two signed sums. The full periods of the routes through
+the spare on each side then give equal prefixes to the
+exceptional mate. This excludes the remaining rank-eight
+branched spanning carriers in both placements.
+
+[Regular spanning exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7471933261)
+· [Complete spanning exclusion at rank eight](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7471988531)
+
+## Seven-face minimum carriers at rank eight
+
+With three active ordinary components, a minimum two-cone carrier
+cannot have seven exterior faces at exterior boundary rank eight.
+For one exterior split, pairing the signed reverse chain on the
+transverse opposite edge of the added triangle with the reverse
+chains on one sheet gives equal mixed boundary and ordinary edge
+coefficients. In the surviving local configuration, a nonexceptional
+chart must omit all three vertices of the added triangle.
+
+A second minimum comparison on the original exterior rows forces
+a regular eight-vertex torus with six exterior faces and apices
+of six and four spokes. Among 21 incidence patterns, the missing
+core edge excludes 18 patterns and the three others lie in one
+rotation orbit. All 6,912 normalized split expansions violate
+edge coface degree two.
+
+[Signed proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7472253821)
+
+The same census applies to the incident-pair placement. The remaining
+signed routes share a calibrated prefix at the two exterior endpoints.
+For planar exterior periods, the signed coefficient at the unique
+transverse opposite edge forces every comparison chart to meet the added
+triangle in the sparse-anchor residue, so the same calibration applies.
+
+[Both placements and the planar case](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7472392879)
+
+## Six-face comparisons with first Betti number three
+
+At exterior boundary rank eight, a six-face minimum two-cone
+comparison with first Betti number three requires nine physical
+vertices. If an exterior label splits, the projection onto
+transverse edges away from that label has rank two. For two
+projected triangle rows with disjoint supports, the surviving
+layout has triangles meeting only at the split label, which the
+original exceptional chart omits.
+
+[Signed face transfers and reused six-label census](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7472442374)
+
+The disjoint projected-row layout is impossible in both placements.
+In the three-singleton placement the signed cofaces force the
+inactive localization to have exactly one transverse edge. Its
+closed coherent chain has zero period sum, a contradiction.
+The incident-pair layout forces opposite conclusions about a
+reverse coefficient of the second edge in that component.
+
+[Disjoint projected rows](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7472636427)
+
+In the overlapping layout the projected faces share a regular
+label in the actual exceptional chart. Signed reverse periods
+give transfer coefficients. The actual boundary of a possible
+all-exterior tetrahedron cancels unsupported transfer faces.
+The remaining actual mate potentials glue at the common label,
+so the corrected area is planar. This closes the exterior-split
+six-face case in both placements.
+
+[Overlapping projected rows](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7472713008)
+
+A cone-apex split is also impossible. An omitted chart would yield
+an eight-vertex comparison on the six original exterior faces.
+The four-spoke census makes the odd-incidence edge graph a pair
+of triangles. The two universal cone rims would require a
+perfect matching in each triangle. With omission excluded, the
+signed reverse chains calibrate both added faces at their seam.
+Hence a six-face carrier at exterior boundary rank eight has
+first Betti number two.
+
+[Cone-apex split and parity argument](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7472785027)
+
+For first Betti number two, a universal apex is impossible on
+eight physical vertices. A bare transverse core edge has zero
+coefficient in every comparable chart. With a coface on that
+edge, a free gauge at the outside label excludes a chart omitting
+that label. The four-spoke census then guarantees the matching
+calibration for the paired signed reverse chains.
+
+On nine physical vertices with two nonuniversal apices, their
+omitted carrier labels must be distinct. For a common omitted
+label, the same star edge functional evaluates the anchor terms
+and their actual filling boundary. The exterior-split coface
+arguments then calibrate the possible transfers.
+
+[Eight vertices with a universal apex](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7473037294) · [Common missed carrier label](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7473069260)
+
+On nine vertices a universal apex is also impossible. Splitting
+a disconnected vertex link would lower first Betti number
+while preserving the detecting double cup. Connectedness of
+the second rim then forces coface degree two in the omitted-face
+residue. The four labelled rim expansions all have rational
+triangle boundary matrices of full column rank.
+
+[Nine vertices with a universal apex and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7473117266)
+
+With distinct missed labels on nine vertices, a common used
+transverse bare edge is necessary and joins the two omissions.
+Without it, overlapping nonplanar faces at different star centres
+leave two disjoint private sides. Projected vertex-level balance,
+the cap, and the signed reverse relations calibrate the same
+exceptional mate at both ends. This treats planar and transverse
+shared sides, including zero anchor coefficients. On eight vertices
+with a bare transverse core edge, two nonuniversal anchors cannot
+miss the same core label, by the common-side rerouting argument.
+
+[Distinct omissions require a bare edge](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7473444598) · [Eight-vertex bare core edge](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7473311695)
+
+The forced bare edge on nine vertices gives a transverse
+quadrilateral and two nonplanar exterior faces. Quotienting
+the periods by the discrepancy on the bare side forces that
+discrepancy to be nonzero. The two anchors cannot supply
+mixed cofaces at either face. The original reverse links at
+the private sides exclude the incident placement and force
+opposite suppliers from the exceptional matching pair in
+the other placement. Actual mate compatibility then excludes
+both inner labels from its original support, leaving one
+transverse edge with nonzero signed period. This is impossible
+for the closed localization. Thus every six-face minimum
+comparison at this rank must have eight vertices.
+
+[Nine-vertex six-face exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7473658952)
+
+On eight physical vertices with two nonuniversal apices, both
+rims have five spokes. An exact census gives one connected
+orientable carrier for distinct omissions, and both rims cover
+both endpoints of its missing core edge. For a common omission
+and a non-bare transverse edge, the actual mate potentials and
+the signed coface coefficients rule out both ordinary placements.
+Together with the universal and nine-vertex cases, this excludes
+six-face minimum comparisons at exterior boundary rank eight.
+
+[Six-face exclusion and exact census](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7474233884)
+
+## Five-face minimum carriers at rank eight
+
+Use the universal carrier anchor to gauge the exterior periods.
+If it omits the sole exterior label outside the carrier, make
+every edge at that label transverse. The two-face path with
+disjoint ends then avoids that label, and the signed reverse links
+exclude the path. For three faces with a common transverse seam,
+the sum of the reverse chains at one hub pairs with the unique
+private edge at the other hub. This excludes the common seam.
+The remaining projected bases are three triangles on four labels
+or a strip of three triangles on five labels.
+
+[Five-face projected configurations](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7474243971)
+
+Three projected faces on four labels are excluded by a cut of
+the four-label carrier. The signed reverse chains on the two
+sides have matching ordinary coefficients. The actual cofaces
+through the common edge calibrate the exceptional mate in both
+ordinary placements.
+
+[Four-label exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7474600294)
+
+The five-label strip leaves one central omitted-label geometry.
+The central opposite edge and the signed sum on the right
+terminal have the same mixed boundary and the same exceptional
+ordinary coefficient. A nonzero primitive discrepancy forces
+a route on the central opposite edge between the two mates of
+the second anchor through the exceptional ordinary edge. The
+original matching triangle gives a full-period equation
+incompatible with the independent ordinary periods. This
+excludes five-face minimum carriers at exterior boundary rank
+eight.
+
+[Strip reduction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7474869193) · [Central omitted-label exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7475277041)
+
+## Four-face minimum carriers at rank eight
+
+In the three-component shared-side branch both original anchors
+cover the common carrier exterior labels. A transverse edge
+between two covered labels excludes both original anchor pairs
+from its reverse link. For a defective chart the actual mixed
+cofaces exclude its two mates, leaving at most one neighbour at
+the boundary of the exterior part. Its weight vanishes by
+augmentation. The full period, including exterior-exterior
+edges, vanishes by integrating the actual spoke potential from
+an endpoint of the reverse-link edge.
+
+This excludes components of projected rank at most two,
+rank-three bases on four labels, and common-seam bases. The
+rank-three strip is excluded by the signed terminal sums and
+the opposite private edges. A surviving four-face carrier
+requires one connected rank-four transverse component without
+a common-seam basis. Gauging at the one possible outside label
+from a supplying anchor mate would make the supplied face a
+fifth independent planar row. Thus neither original anchor
+supplies a mixed coface over a nonplanar exterior triangle.
+
+[Four-face projection reduction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7476014402)
+
+For the remaining rank-four component, the only connected basis
+that can have nonzero full holonomy is `012, 013, 024, 134`.
+Its signed mixed suppliers force a chart with at most four spokes
+and zero transverse projection. The four planar carrier faces
+then fill its detecting comparison, which requires at least six
+spokes at each apex.
+
+When the full periods have a primitive, add actual exterior
+tetrahedral boundaries to the signed moment filling so every
+active face has a mixed coface at one of the chart's mates.
+The only obstruction to extending the chart potential lies on
+two transverse paths sharing the edge between the two omitted
+labels. In the incident placement their private faces require
+two disjoint supplier pairs on three labels. In the disjoint
+placement the spare neighbour calibrates both private faces and
+the full reverse-link period contradicts the original relation.
+
+Together with the earlier exclusions, this rules out exterior
+boundary rank eight in both ordinary placements.
+
+[Complete proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7476489217)
+
+## Boundary rank ten with three disjoint active ordinary edges
+
+Exterior boundary rank ten is impossible in the three-component
+shared-side branch when the active ordinary edges are disjoint.
+The period map on the complete seven-label exterior graph has a
+one-dimensional homology kernel. The exact circuit reduction over
+4,022 exterior boundary types leaves 28 circuit triples on six
+types. The actual normalized charts retain independent filling
+coefficients in these tests.
+
+Each retained case has an occupied exterior edge in no exterior
+triangle. A simple constituent of its signed reverse link uses
+each active matching edge once. The two cyclic orders calibrate
+the matching mates modulo the shared path period. The individual
+signed triangle boundaries and actual period equations give 300
+rational feasibility cases. Z3 and cvc5 both exclude every case.
+The proof and replay retain the spare neighbour and possible
+all-exterior tetrahedra.
+
+[Proof, exact replay and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7477638132)
+
+## Boundary rank ten with an incident ordinary pair
+
+The three-component shared-side branch also excludes rank ten
+when the third component consists of two incident ordinary edges.
+Keeping one representative per component gives the same six
+exterior boundary types. Adding the fourth chart of equal
+corrected area and imposing its actual shared-mate potential
+leaves 1,080 support states.
+
+A simple constituent of the occupied bare reverse link traverses
+the two incident ordinary edges consecutively. Both cyclic orders
+of the three components determine the relative matching potentials.
+The signed boundary equations and period compatibility on every
+supporting tetrahedron give 2,160 exact rational feasibility cases.
+Both Z3 and cvc5 exclude every case.
+
+Together with the earlier rank exclusions this leaves only
+exterior boundary rank nine on the complete seven-label graph.
+Adding a missing edge and its free face would raise the rank
+to ten with the same original signed charts. Adding a missing
+zero-period triangle whose class is independent of the common
+chart line would also raise the rank to ten. Every zero-period
+exterior triangle therefore has boundary class on that line.
+
+[Proof, exact replay and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7478002289)
+
+## The rank-nine kernel has two independent simple circuit classes
+
+At exterior boundary rank nine, let L be the common chart line
+in the two-dimensional zero-period homology kernel K. If all
+simple zero-period circuit classes lie on one line, that line is L.
+A representative circuit and a spanning tree on its attached
+support determine every relevant potential discrepancy as the
+period of a fundamental simple circuit. Its vanishing is therefore
+unchanged by quotienting the five-dimensional universal period
+space by K/L.
+
+The exact computation covers 3,467 exterior boundary types and
+270,762 possible chart lines. The signed reverse-link and support
+equations exclude all 31,293 affinely independent representative
+triples. This applies in both ordinary placements. The period
+kernel must be generated by two independent simple circuit classes.
+
+[Proof, exact replay and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7478388902)
+
+
+## Exclusion of the circuit-generated rank-nine planes
+
+At boundary rank nine, each coherent chart has a linear corrected
+area map on the line or plane carried by its representative circuits.
+Two independent differences must span the cap pencil. The exact
+exterior area screen retains 426,194 of 14,298,092 period planes
+across 3,467 exterior triangle closures. The signed original chart
+equations reduce the list to 375 planes with 506 configurations.
+
+Every remaining configuration has an exterior edge in no closure
+triangle with nonzero common chart coefficient. The signed reverse
+link of that edge fixes the relative projected potentials at the
+ordinary mates. The affine tests retain all the original chart
+coefficients, including the independent fourth chart in the incident
+placement. The alternating mixed boundary equations exclude all
+4,048 rational feasibility instances. Together with the rank-eight,
+rank-ten and single-circuit-line exclusions this closes the
+shared-side three-component branch. The full twenty-two-vertex
+fourfold cup-product problem remains open.
+
+[Proof, exact replay and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7480142337)

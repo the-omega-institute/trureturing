@@ -82,4 +82,74 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+namespace UnitNormSq
+
+open _root_.D5.S3.Geometry.UnitQuaternions.HurwitzEndpointMoment (Address unit sign)
+
+abbrev signature := SingleDependentReadout.signature Unit (fun _ => Address) (fun _ => ℍ[ℝ])
+
+def actual : Realization signature :=
+  realize signature (fun _ _ r => unit r) (fun e => nomatch e)
+
+def erased : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law observer := ∀ r, Quaternion.normSq (observer.readout () () r) = 1
+
+private theorem varies : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨(), (false, true, true), (true, true, true), ?_⟩
+  intro h
+  have hi := congrArg (fun q : ℍ[ℝ] => q.imI) h
+  norm_num [actual, realize, unit, sign] at hi
+
+private theorem erased_fails : ¬arena.Law erased := by
+  intro law
+  have h := law (true, true, true)
+  change Quaternion.normSq (0 : ℍ[ℝ]) = 1 at h
+  norm_num at h
+
+def evidence : Registration arena (type_of% (@unit_normSq)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@unit_normSq, erased, erased_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := varies
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@unit_normSq) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.BilateralRouteMoments.unit_normSq.audit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.BilateralRouteMoments.UnitNormSq.evidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨evidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ r => unit r) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.BilateralRouteMoments
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end UnitNormSq
+
 end Reg.D5.S3.Geometry.UnitQuaternions.BilateralRouteMoments
