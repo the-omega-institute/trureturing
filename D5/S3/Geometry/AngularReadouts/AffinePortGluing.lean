@@ -82,7 +82,8 @@ private theorem row_sums (i : Address) :
     decide +kernel
   simpa [ok,angles,m,n] using List.all_eq_true.mp checked i (by simp)
 
-private theorem integrate (t u v : ℚ) :
+/-- One physical edge acts linearly on the two coefficients of an affine readout. -/
+theorem integrate (t u v : ℚ) :
     raw t (form u v) = form ((t+2)/3*(64*u+s*v)) ((t-1)/6*(s*u+h*v)) := by
   funext i
   have ker (j : Address) : coupling t i j = 1+(t-1)*kern i j := by

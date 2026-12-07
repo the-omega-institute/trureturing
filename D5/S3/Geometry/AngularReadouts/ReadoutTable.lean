@@ -5,7 +5,7 @@
    anchors: []
    utility: none
    digest: A single hidden native address and bilinear interpolation factors adjust one readout-class entry, with exact normalization for the six reference addresses. -/
-import D5.S3.Geometry.AngularReadouts.TwoSquareTransfer
+import D5.S3.Geometry.AngularReadouts.RawBilinearPort
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Data.Finset.Card
 
@@ -102,5 +102,52 @@ theorem table_eq (M : ℚ → ℚ → ℚ) (i j : Address) :
       if angle i = a then M a (angle j) else 1 := by
     by_cases e : angle i = a <;> simp [cell_eq,e,mem_values]
   simp [row,mem_values]
+
+open D5.S3.Geometry.AngularReadouts.RawBilinearPort (line line_eq)
+open D5.S3.Geometry.AngularReadouts
+
+/-- The corner differences give coefficients in the basis (1,x) × (1,z). -/
+private def coefficients (f : ℚ → ℚ → ℚ) : EvenAngularWords.Mat :=
+  !![f 0 0, f 0 1 - f 0 0; f 1 0 - f 0 0, f 1 1 - f 1 0 - f 0 1 + f 0 0]
+
+private def factor (a s x z : ℚ) := (1-mix z)+mix z*((x-s)/(a-s))
+
+private noncomputable def rawGate (a : ℚ) (i u : Address) : ℚ :=
+  ∏ s ∈ values.erase a, RawBilinearPort.port (coefficients (factor a s)) i u
+
+private theorem rawGate_eq (a : ℚ) (i u : Address) : rawGate a i u = gate a (angle i) (angle u) := by
+  unfold rawGate gate
+  apply Finset.prod_congr rfl
+  intro s _
+  rw [RawBilinearPort.port_eq]
+  simp [RawBilinearPort.value,coefficients,AffinePortGluing.form,factor,mix,div_eq_mul_inv]
+  ring
+
+private def affineControl (h z : ℚ) := (1-mix z)/vanish c + mix z*((h-1)/(6*vanish r))
+
+private noncomputable def rawControl (h : ℚ) (i : Address) : ℚ :=
+  (∏ s ∈ others, line (-s) 1 i) * line (affineControl h 0) (affineControl h 1-affineControl h 0) i
+
+private theorem rawControl_eq (h : ℚ) (i : Address) : rawControl h i = control h (angle i) := by
+  unfold rawControl control vanish
+  simp only [line_eq,one_mul]
+  congr 1
+  · apply Finset.prod_congr rfl
+    intro s _
+    ring
+  · simp [affineControl,mix,div_eq_mul_inv,vanish]
+    ring
+
+/-- Every factor in this conditional sum is a finite product and contraction
+of original rational angular edges. Each occurrence uses fresh internal sites. -/
+noncomputable def rawCell (a b h : ℚ) (i j : Address) : ℚ :=
+  ∑ u : Address, rawGate a i u * rawGate b j u * rawControl h u
+
+theorem rawCell_eq (a b h : ℚ) (i j : Address) : rawCell a b h i j = cell a b h i j := by
+  simp only [rawCell,cell,rawGate_eq,rawControl_eq]
+
+theorem rawTable_eq (M : ℚ → ℚ → ℚ) (i j : Address) :
+    (∏ a ∈ values, ∏ b ∈ values, rawCell a b (M a b) i j) = M (angle i) (angle j) := by
+  simp only [rawCell_eq,table_eq]
 
 end D5.S3.Geometry.AngularReadouts.ReadoutTable

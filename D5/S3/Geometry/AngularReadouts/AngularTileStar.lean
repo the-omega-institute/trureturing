@@ -19,13 +19,13 @@ set_option maxRecDepth 65536
 def bit (z : ℚ) : Bool := decide (z = r)
 
 /-- Sum out a private endpoint of a fixed readout table to make a unary. -/
-def unary (m : ℚ → ℚ) (i : Address) : ℚ :=
-  ∑ j : Address, ∏ a ∈ values, ∏ b ∈ values, cell a b (m a / 64) i j
+noncomputable def unary (m : ℚ → ℚ) (i : Address) : ℚ :=
+  ∑ j : Address, ∏ a ∈ values, ∏ b ∈ values, rawCell a b (m a / 64) i j
 
 theorem unary_eq (m : ℚ → ℚ) (i : Address) : unary m i = m (angle i) := by
   have replace (j : Address) :
-      (∏ a ∈ values, ∏ b ∈ values, cell a b (m a / 64) i j) = m (angle i) / 64 :=
-    table_eq (fun a _ => m a / 64) i j
+      (∏ a ∈ values, ∏ b ∈ values, rawCell a b (m a / 64) i j) = m (angle i) / 64 :=
+    rawTable_eq (fun a _ => m a / 64) i j
   simp only [unary,replace,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
   push_cast
   ring
@@ -74,15 +74,15 @@ private def signals : Fin 5 → Fin 5 → Bool :=
   ![![false,false,false,false,false], ![false,true,false,true,false],
     ![true,false,true,false,false], ![true,true,true,true,false], ![false,false,true,true,true]]
 
-def port (k : Fin 5) (tile wire : Address) : ℚ :=
+noncomputable def port (k : Fin 5) (tile wire : Address) : ℚ :=
   ∏ a ∈ values, ∏ b ∈ values,
-    cell a b (if signals (state a) k = bit b then 1 else 0) tile wire
+    rawCell a b (if signals (state a) k = bit b then 1 else 0) tile wire
 
 private theorem port_eq (k : Fin 5) (tile wire : Address) :
     port k tile wire = if signals (state (angle tile)) k = bit (angle wire) then 1 else 0 :=
-  table_eq _ _ _
+  rawTable_eq _ _ _
 
-def star (w : Fin 5 → Address) : ℚ :=
+noncomputable def star (w : Fin 5 → Address) : ℚ :=
   ∑ t : Address, unary tileWeight t * ∏ k, port k t (w k)
 
 def Conserves (l t r b d : Bool) : Prop :=

@@ -65,7 +65,7 @@ private def endpoint (q : Boundary n) : Wire n :=
   let t := if q.2.2 then Fin.last n else 0
   if q.2.1 then .inr (.inr (q.1,t)) else .inr (.inl (q.1,t))
 
-private def boundaryWeight (a : Wire n → Address) : ℚ :=
+private noncomputable def boundaryWeight (a : Wire n → Address) : ℚ :=
   ∏ q : Boundary n, unary (fun z => if bit z = q.2.2 then 1 else 0) (a (endpoint q))
 
 private theorem boundary_eq (a : Wire n → Address) :
@@ -83,7 +83,7 @@ private theorem boundary_eq (a : Wire n → Address) :
       · exact (ver k).2
   simp only [boundaryWeight,unary_eq,Fintype.prod_boole,all]
 
-private def dataWeight (a : Wire n → Address) (X : Matrix (Fin n) (Fin n) ℚ) : ℚ :=
+private noncomputable def dataWeight (a : Wire n → Address) (X : Matrix (Fin n) (Fin n) ℚ) : ℚ :=
   ∏ j, ∏ i, data (a (.inl (i,j))) (X i j)
 
 private theorem dataWeight_eq (a : Wire n → Address) (X : Matrix (Fin n) (Fin n) ℚ) :

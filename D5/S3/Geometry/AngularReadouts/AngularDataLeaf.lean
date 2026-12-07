@@ -34,12 +34,12 @@ private def v (b : Bool) : ℚ := (b.toNat - s₀/64)/(s₁-s₀)
 private def coeff (a z : ℚ) : ℚ :=
   if z = c then u (bit a) else if z = r then v (bit a)/6 else 0
 
-private def reader (i j : Address) : ℚ :=
-  ∏ a ∈ values, ∏ z ∈ values, cell a z (coeff a z) i j
+private noncomputable def reader (i j : Address) : ℚ :=
+  ∏ a ∈ values, ∏ z ∈ values, rawCell a z (coeff a z) i j
 
 /-- The readout table is fixed. The parameter x occurs only on the edge
 from the private site j to the free site summed in leaf. -/
-def data (i : Address) (x : ℚ) : ℚ :=
+noncomputable def data (i : Address) (x : ℚ) : ℚ :=
   ∑ j : Address, reader i j * leaf j x
 
 theorem data_eq (i : Address) (x : ℚ) :
@@ -53,7 +53,7 @@ theorem data_eq (i : Address) (x : ℚ) :
     · by_cases hr : angle j = r
       · simp [coeff,hr,Ne.symm native_counts.1,leaf_affine,(row_at j).2 hr,b]
       · simp [coeff,hc,hr]
-  simp only [data,reader,table_eq,term,Finset.sum_add_distrib,Finset.sum_ite,Finset.sum_const,
+  simp only [data,reader,rawTable_eq,term,Finset.sum_add_distrib,Finset.sum_ite,Finset.sum_const,
     nsmul_eq_mul,native_counts.2.2.1,native_counts.2.2.2]
   change _ = if b then x else 1
   cases b <;> simp [u,v] <;> field_simp [sub_ne_zero.mpr (Ne.symm slopes)] <;> ring
