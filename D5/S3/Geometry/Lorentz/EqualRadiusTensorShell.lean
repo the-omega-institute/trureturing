@@ -67,7 +67,7 @@ theorem equal_radius_tensor_shell (M C : Matrix (Fin 2) (Fin 2) ℝ) (r : ℝ) (
       0 < eL ∧ eL < eH ∧ 0 < x ∧ 0 < z ∧ x ^ 2 + z ^ 2 = r ^ 2 ∧
       2 * z = eH - eL ∧
       (![x, 0, z] : Fin 3 → ℝ) - ![x, 0, -z] = ![0, 0, eH - eL] ∧
-      x ^ 2 * (U.valᴴ * C * U.val) heavy light ≠ 0 := by
+      x ^ 2 * mixedGradient C U heavy light ≠ 0 := by
   classical
   let A : Species := M + (r ^ 2) • C
   change ∃ (U : unitary Species) (heavy light : Fin 2) (eH eL x z : ℝ), _
