@@ -6,6 +6,7 @@
    utility: none
    digest: Classifies universal squarefree lengths and excludes every length with four distinct prime factors. -/
 
+import D5.S3.Combinatorics.Permutation.IncreasingRoots.PrimePowerPrimeClassification
 import D5.S3.Combinatorics.Permutation.IncreasingRoots.ProfileAdditiveClosure
 import Mathlib.Data.Nat.ChineseRemainder
 import Mathlib.NumberTheory.FrobeniusNumber
@@ -25,7 +26,8 @@ namespace D5.S3.Combinatorics.Permutation.IncreasingRoots.SquarefreeClassificati
 
 open D5.S3.Combinatorics.Permutation.IncreasingRoots
 open D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
-  (ProperDivisorUpset Shape shapePermutation shape_profile properDivisors actual_upset)
+  (ProperDivisorUpset Shape shapePermutation shape_profile properDivisors actual_upset
+    realize_principal)
 open D5.S3.Combinatorics.Permutation.IncreasingRoots.ProfileAdditiveClosure
   (InPair root_profile_of_pair)
 
@@ -70,20 +72,15 @@ private theorem interval_witness {n x y : ℕ} (hn : 0 < n) (hxy : x ≤ y) (hy 
   intro t ht
   have ht₀ : 0 < t := by have := ht.1; omega
   have hnt := Nat.mul_div_cancel' ht.2.2
-  have hx : x ≤ t * (x ⌈/⌉ t) := (ceilDiv_le_iff_le_mul ht₀).mp le_rfl
-  have hz : n - y ≤ t * ((n - y) ⌈/⌉ t) := (ceilDiv_le_iff_le_mul ht₀).mp le_rfl
+  have hlen : n - y + x + (y - x) = t * (n / t) := by omega
   simp only [w, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+  rw [Nat.add_comm, PrimePowerPrimeClassification.two_block_score_iff_interval ht₀ hlen,
+    Nat.add_sub_of_le hxy]
   constructor
-  · intro h
-    have hm := Nat.mul_le_mul_left t h
-    rw [Nat.mul_add, hnt] at hm
-    exact ⟨t * (x ⌈/⌉ t), hx, by omega, dvd_mul_right _ _⟩
-  · rintro ⟨z, hxz, hzy, m, hm⟩
-    have hmk : m ≤ n / t := (Nat.le_div_iff_mul_le ht₀).mpr (by rw [mul_comm, ← hm]; omega)
-    have hx' : x ⌈/⌉ t ≤ m := (ceilDiv_le_iff_le_mul ht₀).mpr (hm ▸ hxz)
-    have hy' : (n - y) ⌈/⌉ t ≤ n / t - m :=
-      (ceilDiv_le_iff_le_mul ht₀).mpr (by rw [Nat.mul_sub, hnt, ← hm]; omega)
-    omega
+  · rintro ⟨c, hxc, hcy⟩
+    exact ⟨t * c, hxc, hcy, dvd_mul_right _ _⟩
+  · rintro ⟨z, hxz, hzy, c, rfl⟩
+    exact ⟨c, hxz, hzy⟩
 
 private theorem singleton_witness {n b : ℕ} (hn : 0 < n) (hb : b ≤ n) :
     SizeWitness n (fun t => b ≤ n / t) := by
@@ -100,38 +97,26 @@ private theorem singleton_witness {n b : ℕ} (hn : 0 < n) (hb : b ≤ n) :
 
 private theorem principal_witness {n d : ℕ} (hn : 0 < n) (hd : d ∣ n) :
     SizeWitness n (fun t => t ∣ d) := by
-  let w : Shape := Shape.mk (List.replicate (n / d) d) 0
-  have hw : Shape.length w = n := by
-    simp [w, Shape.length, Nat.mul_comm (n / d), Nat.mul_div_cancel' hd]
-  apply (shape_witness hn w hw).congr
-  intro t ht
-  have ht₀ : 0 < t := by have := ht.1; omega
+  let U : Set ℕ := {k | Proper n k ∧ n / k ∣ d}
   have hnd := Nat.mul_div_cancel' hd
-  have hnt := Nat.mul_div_cancel' ht.2.2
-  have hq : 0 < n / d := by
-    apply Nat.pos_of_ne_zero
-    intro h
-    simp [h] at hnd
-    omega
-  simp only [w, List.map_replicate, List.sum_replicate, nsmul_eq_mul]
-  constructor
-  · intro h
-    have hm := Nat.mul_le_mul_left t h
-    rw [hnt, mul_left_comm] at hm
-    have hnd' : n = (n / d) * d := by rw [mul_comm, hnd]
-    conv at hm => rhs; rw [hnd']
-    have hl := Nat.le_of_mul_le_mul_left hm hq
-    have hr := (ceilDiv_le_iff_le_mul ht₀).mp (le_refl (d ⌈/⌉ t))
-    exact ⟨_, le_antisymm hr hl⟩
-  · rintro ⟨k, rfl⟩
-    have hceil : (t * k) ⌈/⌉ t ≤ k := (ceilDiv_le_iff_le_mul ht₀).mpr le_rfl
-    apply Nat.le_of_mul_le_mul_left _ ht₀
-    calc
-      t * (n / (t * k) * ((t * k) ⌈/⌉ t)) ≤ t * (n / (t * k) * k) :=
-        Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hceil)
-      _ = (t * k) * (n / (t * k)) := by ac_rfl
-      _ = n := hnd
-      _ = t * (n / t) := hnt.symm
+  have hgen : n / d ∣ n := ⟨d, by simpa only [Nat.mul_comm] using hnd.symm⟩
+  have hpos : 0 < n / d := by
+    by_contra! h
+    rw [Nat.eq_zero_of_le_zero h, Nat.mul_zero] at hnd
+    exact hn.ne' hnd.symm
+  -- The complement equivalence is the one used in
+  -- PrimeSquareProductClassification.realizesSizes_principal.
+  obtain ⟨π, hπ⟩ := realize_principal hn hpos hgen U (fun _ h => h.1) (by
+    intro k hk
+    change (n / d ∣ k) ↔ Proper n k ∧ n / k ∣ d
+    rw [and_iff_right hk]
+    have hc := Proper.complement hk
+    simpa only [Nat.div_div_self hk.2.2 hn.ne'] using
+      (Nat.div_dvd_div_iff_left hn hd hc.2.2))
+  refine ⟨π, fun t ht => ?_⟩
+  rw [hπ]
+  change (Proper n (n / t) ∧ n / (n / t) ∣ d) ↔ t ∣ d
+  rw [and_iff_right ht.complement, Nat.div_div_self ht.2.2 hn.ne']
 
 /-- Complementation converts the proper-divisor upset to a downset of part sizes. -/
 private theorem realize_of_size {n : ℕ} (hn : 0 < n) {U : Set ℕ} (hU : ProperDivisorUpset n U)

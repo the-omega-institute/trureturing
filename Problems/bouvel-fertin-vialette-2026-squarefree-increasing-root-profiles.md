@@ -91,8 +91,19 @@ domains.
 - The Hall Reg mirror has a compiled typed registration with status
   `declared_unresolved` and a null certificate. The Inspector reports
   `IE-C050 ClosedTruthReadout`, `reason=unclassified_form` and
-  `rule=source.dictionary_or_proof_coordinate`. The remaining six bindings
-  are absent. [Audit issue #40768](https://github.com/the-omega-institute/trureturing/issues/40768)
+  `rule=source.dictionary_or_proof_coordinate`.
+- The `ExactClassification.actual_upset` binding is `declared_validated`.
+  It selects `RootProfile π` as the set-valued readout on permutations of
+  length `n` and preserves the full `ProperDivisorUpset` conclusion.
+- Seven bindings are absent. They cover `root_profile_of_pair`, the five
+  squarefree classification theorems listed above, and
+  `ExactClassification.increasingRoot_iff_paper_fibers`. The fiber
+  equivalence needs a source-linked readout of `IncreasingRoot π k` with
+  parameters `n, k`, state `π : Equiv.Perm (Fin n)`, and a law preserving
+  positivity and the full equivalence with `FiberRoot π k`. The Boolean
+  operand probe compiles, and the Inspector flags its `Classical.choice`
+  operand with `IE-C050 ClosedTruthReadout` and `rule=source.unlinked_operand`.
+  [Audit issue #40768](https://github.com/the-omega-institute/trureturing/issues/40768)
 
 ## Triage
 

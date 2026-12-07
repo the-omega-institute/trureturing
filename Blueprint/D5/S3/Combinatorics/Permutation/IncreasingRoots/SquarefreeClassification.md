@@ -94,4 +94,5 @@ Length one and prime lengths have no nontrivial proper divisors. At the product 
 - Truth anchor: `D5/S3/Combinatorics/Permutation/IncreasingRoots/SquarefreeClassification.not_all_profiles_of_four_prime_factors`
 - Truth anchor: `D5/S3/Combinatorics/Permutation/IncreasingRoots/SquarefreeClassification.not_all_profiles_of_four_primes`
 - Truth anchor: `D5/S3/Combinatorics/Permutation/IncreasingRoots/SquarefreeClassification.realized_profiles_card_three_primes_iff`
+- Dependency: [D5/S3/Combinatorics/Permutation/IncreasingRoots/PrimePowerPrimeClassification](PrimePowerPrimeClassification.md)
 - Dependency: [D5/S3/Combinatorics/Permutation/IncreasingRoots/ProfileAdditiveClosure](ProfileAdditiveClosure.md)
