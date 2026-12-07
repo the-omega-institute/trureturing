@@ -492,6 +492,32 @@ private meta def provePackedMul (width : ℕ) (p q : Array ℤ) (pe qe : Expr) :
 private meta def quotePackedList (rows : List PackedRow) : Expr :=
   .proj ``Array 0 (quoteArray (mkConst ``PackedRow) quotePackedRow rows.toArray)
 
+private theorem packedInputs_cons (base : ℕ) (row : Array ℤ) (rows : List (Array ℤ))
+    (p : PackedRow) (ps : List PackedRow)
+    (hp : packedRow base row.toList = p) (hps : packInputs base rows.toArray = ps) :
+    packInputs base (row :: rows).toArray = p :: ps :=
+  congrArg₂ List.cons hp hps
+
+-- Check each numeric encoding before assembling the equality for the whole table.
+private meta def provePackInputs (base : ℕ) (rows : Array (Array ℤ))
+    (packed : List PackedRow) (source expected : Expr) : MetaM Expr := do
+  let be := toExpr base
+  let consRow := mkApp (mkConst ``List.cons [.zero]) rowType
+  let consPacked := mkApp (mkConst ``List.cons [.zero]) (mkConst ``PackedRow)
+  let mut tailRows := mkApp (mkConst ``List.nil [.zero]) rowType
+  let mut tailPacked := mkApp (mkConst ``List.nil [.zero]) (mkConst ``PackedRow)
+  let mut proof ← mkEqRefl tailPacked
+  for (row, value) in (rows.toList.zip packed).reverse do
+    let re := quoteRow row
+    let ve := quotePackedRow value
+    let h ← proveEq (mkApp2 (mkConst ``packedRow) be (.proj ``Array 0 re)) ve
+    proof := mkAppN (mkConst ``packedInputs_cons)
+      #[be, re, tailRows, ve, tailPacked, h, proof]
+    tailRows := mkApp2 consRow re tailRows
+    tailPacked := mkApp2 consPacked ve tailPacked
+  let statement ← mkEq (mkApp2 (mkConst ``packInputs) be source) expected
+  checkAux statement proof
+
 -- Propose balanced radix digits using the packed value already computed by the
 -- checker. The row is accepted only by the kernel proof of packedLagCheck.
 private meta def lagWitness (bits : ℕ) (packed : PackedRow) : Array ℤ := Id.run do
@@ -635,8 +661,8 @@ private meta def replayPackedTables (n : ℕ) : MetaM Expr := do
   let packedRatios ← shareTable `packedRatios (quotePackedList ratioEncodings)
   let packedNormalized ← shareTable `packedNormalized (quotePackedList normEncodings)
   let hd ← proveEq (mkApp2 (mkConst ``packedRow) be (.proj ``Array 0 de)) packedDen
-  let hr ← proveEq (mkApp2 (mkConst ``packInputs) be re) packedRatios
-  let hn ← proveEq (mkApp2 (mkConst ``packInputs) be nme) packedNormalized
+  let hr ← provePackInputs base ratios ratioEncodings re packedRatios
+  let hn ← provePackInputs base normalized normEncodings nme packedNormalized
   let mut terms := #[]
   let mut termProofs := #[]
   let pair := mkApp2 (mkConst ``Prod.mk [.zero, .zero]) rowType rowType
