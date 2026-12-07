@@ -382,7 +382,7 @@ private theorem unequal_occupation_table {a b c d scale : ℝ}
 
 /-- Every weighted trace-one fixed pair occurs in the exact table. -/
 theorem fixed_pair_in_table (q : Entries ℝ) (scale : ℝ)
-    (positive : 0 < scale) (trace : weight q=1)
+    (trace : weight q=1)
     (fixed : squareBeat q=multiply scale q) :
     ∃ i, q=realFrames i := by
   obtain ⟨⟨a,b,x⟩,⟨c,d,y⟩⟩ := q
@@ -401,6 +401,37 @@ theorem fixed_pair_in_table (q : Entries ℝ) (scale : ℝ)
   change ((c+d₀)/2)*((c+d₀)/2)+(y/2)*(y/2)=scale*c at sq₂
   change ((d+d₁)/2)*((d+d₁)/2)+(y/2)*(y/2)=scale*d at sq₃
   change ((c+d₀)/2+(d+d₁)/2)*(y/2)=scale*y at crossV
+  have positive : 0 < scale := by
+    let u₀ := (a+d₀)/2
+    let u₁ := (b+d₁)/2
+    let v₀ := (c+d₀)/2
+    let v₁ := (d+d₁)/2
+    change u₀*u₀+(x/2)*(x/2)=scale*a at sq₀
+    change u₁*u₁+(x/2)*(x/2)=scale*b at sq₁
+    change v₀*v₀+(y/2)*(y/2)=scale*c at sq₂
+    change v₁*v₁+(y/2)*(y/2)=scale*d at sq₃
+    have retainedTrace : u₀+u₁+3*(v₀+v₁)=1 := by
+      dsimp [u₀,u₁,v₀,v₁,d₀,d₁]
+      linarith only [trace]
+    have scaleSquares : u₀^2+u₁^2+3*(v₀^2+v₁^2)+2*(x/2)^2+6*(y/2)^2=scale := by
+      linear_combination sq₀+sq₁+3*sq₂+3*sq₃+scale*trace
+    by_contra! nonpositive
+    have vanish (z : ℝ) (bound : z^2 ≤ 0) : z = 0 := by
+      by_contra hn
+      exact (not_lt_of_ge bound) (sq_pos_of_ne_zero hn)
+    have zu₀ := vanish u₀ (by
+      nlinarith only [scaleSquares, nonpositive, sq_nonneg u₁, sq_nonneg v₀,
+        sq_nonneg v₁, sq_nonneg (x/2), sq_nonneg (y/2)])
+    have zu₁ := vanish u₁ (by
+      nlinarith only [scaleSquares, nonpositive, sq_nonneg u₀, sq_nonneg v₀,
+        sq_nonneg v₁, sq_nonneg (x/2), sq_nonneg (y/2)])
+    have zv₀ := vanish v₀ (by
+      nlinarith only [scaleSquares, nonpositive, sq_nonneg u₀, sq_nonneg u₁,
+        sq_nonneg v₁, sq_nonneg (x/2), sq_nonneg (y/2)])
+    have zv₁ := vanish v₁ (by
+      nlinarith only [scaleSquares, nonpositive, sq_nonneg u₀, sq_nonneg u₁,
+        sq_nonneg v₀, sq_nonneg (x/2), sq_nonneg (y/2)])
+    linarith only [retainedTrace,zu₀,zu₁,zv₀,zv₁]
   by_cases same : a+3*c=b+3*d
   · have eight₀ : d₀=1/8 := by dsimp [d₀]; linarith
     have eight₁ : d₁=1/8 := by dsimp [d₁]; linarith
@@ -609,26 +640,126 @@ private theorem table_valid_via_families (i : Fin 12) : Valid (realFrames i) := 
     norm_num [realFrames,rationalFrames,castSector,symmetricPair,symmetricSector]
 
 
-/-- Recover orientation, occupied sectors and sign directly from the entry pattern. -/
-private noncomputable def familyIndex (q : Entries ℝ) : Fin 12 :=
-  if 0 < q.1.2.2 then 7
-  else if q.1.2.2 < 0 then 8
-  else if 0 < q.2.2.2 then 10
-  else if q.2.2.2 < 0 then 11
-  else if diagonal0 q = diagonal1 q then
-    if q.1.1 = q.2.1 then 6 else 9
-  else if diagonal0 q = 0 then
-    if q.1.2.1 = q.2.2.1 then 0 else 2
-  else if diagonal1 q = 0 then
-    if q.1.1 = q.2.1 then 1 else 3
-  else if diagonal0 q < diagonal1 q then 5 else 4
+private inductive FrameFamily where
+  | diagonal (first second : Option Bool)
+  | coupled (orthogonal positive : Bool)
 
-private theorem index_of_family (i : Fin 12) : familyIndex (realFrames i) = i := by
-  fin_cases i <;> norm_num [familyIndex, realFrames, rationalFrames, castSector, diagonal0, diagonal1]
+private noncomputable def columnFamily (a c : ℝ) : Option Bool :=
+  if a = 0 then none else if a = c then some false else some true
 
-/-- The occupations and signs recover the label of each physical frame. -/
-theorem realFrames_injective : Function.Injective realFrames :=
-  Function.LeftInverse.injective index_of_family
+/-- The signs of the off-diagonal entries and the diagonal occupations determine the family. -/
+private noncomputable def frameFamily (q : Entries ℝ) : FrameFamily :=
+  if 0 < q.1.2.2 then .coupled false true
+  else if q.1.2.2 < 0 then .coupled false false
+  else if 0 < q.2.2.2 then .coupled true true
+  else if q.2.2.2 < 0 then .coupled true false
+  else .diagonal (columnFamily q.1.1 q.2.1) (columnFamily q.1.2.1 q.2.2.1)
+
+private theorem diagonal_column_family {s : ℝ} (hs : 0 < s) (kind : Option Bool) :
+    columnFamily (occupationColumn s kind).1 (occupationColumn s kind).2 = kind := by
+  cases kind with
+  | none => simp [columnFamily, occupationColumn]
+  | some mode =>
+    cases mode with
+    | false => simp [columnFamily, occupationColumn, ne_of_gt hs]
+    | true =>
+      have nonzero : 9*s/4 ≠ 0 := ne_of_gt (by linarith only [hs])
+      have distinct : 9*s/4 ≠ s/4 := by linarith only [hs]
+      simp [columnFamily, occupationColumn, nonzero, distinct]
+
+private theorem diagonal_family {s : ℝ} (hs : 0 < s) (a b : Option Bool) :
+    frameFamily (diagonalPair s a b) = .diagonal a b := by
+  simp only [frameFamily, diagonalPair, lt_self_iff_false, ite_false,
+    diagonal_column_family hs]
+
+private theorem constant_sector_family {lo hi : ℝ} (gap : lo < hi) (positive : Bool) :
+    frameFamily (symmetricPair lo hi (some positive) none) = .coupled false positive := by
+  cases positive with
+  | false =>
+    have hneg : (lo-hi)/2 < 0 := by linarith
+    simp [symmetricPair, symmetricSector, frameFamily, hneg, not_lt_of_gt hneg]
+  | true =>
+    have hpos : 0 < (hi-lo)/2 := by linarith
+    simp [symmetricPair, symmetricSector, frameFamily, hpos]
+
+private theorem orthogonal_sector_family {lo hi : ℝ} (gap : lo < hi) (positive : Bool) :
+    frameFamily (symmetricPair lo hi none (some positive)) = .coupled true positive := by
+  cases positive with
+  | false =>
+    have hneg : (lo-hi)/2 < 0 := by linarith
+    simp [symmetricPair, symmetricSector, frameFamily, hneg, not_lt_of_gt hneg]
+  | true =>
+    have hpos : 0 < (hi-lo)/2 := by linarith
+    simp [symmetricPair, symmetricSector, frameFamily, hpos]
+
+private def familyOfLabel (i : Fin 12) : FrameFamily :=
+  ![.diagonal none (some false), .diagonal (some false) none,
+    .diagonal none (some true), .diagonal (some true) none,
+    .diagonal (some false) (some true), .diagonal (some true) (some false),
+    .diagonal (some false) (some false), .coupled false true, .coupled false false,
+    .diagonal (some true) (some true), .coupled true true, .coupled true false] i
+
+private def labelOfFamily : FrameFamily → Fin 12
+  | .diagonal none (some false) => 0
+  | .diagonal (some false) none => 1
+  | .diagonal none (some true) => 2
+  | .diagonal (some true) none => 3
+  | .diagonal (some false) (some true) => 4
+  | .diagonal (some true) (some false) => 5
+  | .diagonal (some false) (some false) => 6
+  | .coupled false true => 7
+  | .coupled false false => 8
+  | .diagonal (some true) (some true) => 9
+  | .coupled true true => 10
+  | .coupled true false => 11
+  | .diagonal none none => 0
+
+private theorem table_family (i : Fin 12) : frameFamily (realFrames i) = familyOfLabel i := by
+  fin_cases i
+  · have form := diagonal_family (s := 1/4) (by norm_num) (none) (some false)
+    convert form using 1
+    all_goals first | rfl | norm_num [realFrames, rationalFrames, castSector, diagonalPair, occupationColumn]
+  · have form := diagonal_family (s := 1/4) (by norm_num) (some false) (none)
+    convert form using 1
+    all_goals first | rfl | norm_num [realFrames, rationalFrames, castSector, diagonalPair, occupationColumn]
+  · have form := diagonal_family (s := 1/3) (by norm_num) (none) (some true)
+    convert form using 1
+    all_goals first | rfl | norm_num [realFrames, rationalFrames, castSector, diagonalPair, occupationColumn]
+  · have form := diagonal_family (s := 1/3) (by norm_num) (some true) (none)
+    convert form using 1
+    all_goals first | rfl | norm_num [realFrames, rationalFrames, castSector, diagonalPair, occupationColumn]
+  · have form := diagonal_family (s := 1/7) (by norm_num) (some false) (some true)
+    convert form using 1
+    all_goals first | rfl | norm_num [realFrames, rationalFrames, castSector, diagonalPair, occupationColumn]
+  · have form := diagonal_family (s := 1/7) (by norm_num) (some true) (some false)
+    convert form using 1
+    all_goals first | rfl | norm_num [realFrames, rationalFrames, castSector, diagonalPair, occupationColumn]
+  · have form := diagonal_family (s := 1/8) (by norm_num) (some false) (some false)
+    convert form using 1
+    all_goals first | rfl | norm_num [realFrames, rationalFrames, castSector, diagonalPair, occupationColumn]
+  · have form := constant_sector_family (lo := 1/56) (hi := 7/8) (by norm_num) true
+    convert form using 1
+    all_goals first | rfl | norm_num [realFrames, rationalFrames, castSector, symmetricPair, symmetricSector]
+  · have form := constant_sector_family (lo := 1/56) (hi := 7/8) (by norm_num) false
+    convert form using 1
+    all_goals first | rfl | norm_num [realFrames, rationalFrames, castSector, symmetricPair, symmetricSector]
+  · have form := diagonal_family (s := 1/6) (by norm_num) (some true) (some true)
+    convert form using 1
+    all_goals first | rfl | norm_num [realFrames, rationalFrames, castSector, diagonalPair, occupationColumn]
+  · have form := orthogonal_sector_family (lo := 3/40) (hi := 5/24) (by norm_num) true
+    convert form using 1
+    all_goals first | rfl | norm_num [realFrames, rationalFrames, castSector, symmetricPair, symmetricSector]
+  · have form := orthogonal_sector_family (lo := 3/40) (hi := 5/24) (by norm_num) false
+    convert form using 1
+    all_goals first | rfl | norm_num [realFrames, rationalFrames, castSector, symmetricPair, symmetricSector]
+
+/-- The symbolic sector families distinguish every labeled fixed pair. -/
+theorem realFrames_injective : Function.Injective realFrames := by
+  refine Function.LeftInverse.injective (g := labelOfFamily ∘ frameFamily) ?_
+  intro i
+  change labelOfFamily (frameFamily (realFrames i)) = i
+  rw [table_family]
+  fin_cases i <;> rfl
 
 /-- The symbolic families yield positive semidefinite fixed pairs with unit mass. -/
 theorem realFrames_valid (i : Fin 12) :

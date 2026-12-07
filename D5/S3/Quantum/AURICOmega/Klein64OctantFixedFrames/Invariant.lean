@@ -304,14 +304,14 @@ theorem ordered_address_probabilities (c : ℝ) (u v : Sector) (a b : Fin 2) (i 
     ring
   · simp [combineSectors,h]
 
-/-- The normalized square of the retained frame stays in the invariant density state space. -/
+/-- A real symmetric invariant trace-one input gives an invariant density after the beat. -/
 theorem normalized_beat_density (c : ℝ) (frame : Frame) (symmetry : PermutationInvariant frame)
-    (positive : frame.PosSemidef) (trace : frame.trace = 1) :
+    (symmetric : frame.IsHermitian) (trace : frame.trace = 1) :
     PermutationInvariant (nextFrame c frame) ∧ (nextFrame c frame).PosSemidef ∧
       (nextFrame c frame).trace = 1 := by
-  have z := normalization_positive c positive.isHermitian trace
+  have z := normalization_positive c symmetric trace
   have square := Matrix.posSemidef_conjTranspose_mul_self (retain c frame)
-  rw [(retain_hermitian c positive.isHermitian).eq] at square
+  rw [(retain_hermitian c symmetric).eq] at square
   refine ⟨?_, square.smul (inv_nonneg.mpr z.le), ?_⟩
   · rw [← sectors_recover frame symmetry, (normalized_sector_recurrence c _ _).2]
     exact combined_invariant _ _

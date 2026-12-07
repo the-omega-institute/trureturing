@@ -43,10 +43,10 @@ internal sealed class Klein64OctantInvariantDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("density-closure"),
                 DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/Invariant.normalized_beat_density"),
-                H("The invariant density space is preserved"),
+                H("An invariant symmetric trace-one input gives an invariant density"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The retained real symmetric trace-one matrix has a positive square trace. Its normalized square is a positive semidefinite invariant matrix of trace one."))),
+                Blocks(Paragraph(Text("An invariant real symmetric input of trace one has positive square trace after retention. Its normalized square is an invariant positive semidefinite matrix of trace one."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("address-orbits"),

@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/Spectrum.fixe
 
 *Commentary.*
 
-With positive square trace, the normalized half-retention fixed equations force the pair of symmetric sectors to lie among twelve exact rational pairs. Distinct occupations give six diagonal cases. Equal occupations give a uniform frame and five upper-projector cases.
+Trace one makes the retained square trace positive. The half-retention fixed equations force the pair of symmetric sectors to lie among twelve exact rational pairs. Distinct occupations give six diagonal cases. Equal occupations give a uniform frame and five upper-projector cases.
 
 **Theorem 1.2 (The twelve sector pairs satisfy the equations).**
 

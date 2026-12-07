@@ -158,7 +158,7 @@ private theorem physical_fixed_in_table (frame : Frame) (h : PermutationInvarian
   rw [← reconstruct, (next_fromPair q).1] at z
   rw [← reconstruct, fromPair_trace] at trace
   rw [← reconstruct] at fixed ⊢
-  obtain ⟨i,hi⟩ := fixed_pair_in_table q _ z trace ((nextPair_iff q z).1 fixed)
+  obtain ⟨i,hi⟩ := fixed_pair_in_table q _ trace ((nextPair_iff q z).1 fixed)
   exact ⟨i,congrArg fromPair hi⟩
 
 
