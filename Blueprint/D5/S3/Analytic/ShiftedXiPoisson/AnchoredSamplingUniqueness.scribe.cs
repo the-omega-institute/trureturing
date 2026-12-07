@@ -86,6 +86,27 @@ internal sealed class AnchoredSamplingUniquenessDocument : IScribeDocumentDefini
                         + "original cost. The greatest uniform coefficient remains open."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("three-design-scale-dependent-quadratic-gap"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_scale_dependent_quadratic_gap"),
+                H("Scale-dependent quadratic cost gap"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For the original three anchored readings with a common absolute tolerance and "
+                        + "multiplicity cap three, take 0 < t ≤ 1 and 0 < x < y ≤ 1. Write (xₜ,1) "
+                        + "for the unique admissible minimizing design, where 2/3 < xₜ < 1. The scaled "
+                        + "inverse infinity norm satisfies y³ C(t,x,y) ≥ C(t,xₜ,1) "
+                        + "+ (64+8(1−t))(8−2t)(x/y−xₜ)².")),
+                    Paragraph(Text(
+                        "The rationalized normalized cost difference contains a reciprocal product. "
+                        + "Its logarithm has strong convexity parameter at least 8 from the two terms "
+                        + "−log r and −log(1−r). The reciprocal product is at least 2, so the "
+                        + "exponential transfers the Jensen remainder with a factor of 2. "
+                        + "Scaling this term by 1−t adds 8(1−t) to the endpoint coefficient 64."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("endpoint-coefficient-69-fails"),
                 DeclarationHandle.Create(
                     "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.endpoint_coefficient_69_fails"),

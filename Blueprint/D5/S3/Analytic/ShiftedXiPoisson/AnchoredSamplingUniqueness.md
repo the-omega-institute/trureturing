@@ -50,7 +50,21 @@ Keep the three original readings with a common absolute tolerance and multiplici
 
 Rationalizing the scale difference shows that the normalized cost at t minus the cost at t=1 is convex. At t=1, clear the positive denominator in the second derivative of the cost minus 64r² using u=√(1−r). Nonnegative Bernstein coefficients on four subintervals of [0,1] certify its sign. The quadratic gap follows at the minimizer and the exact scale identity restores the original cost. The greatest uniform coefficient remains open.
 
-**Theorem 1.4 (An upper bound from the endpoint scale).**
+**Theorem 1.4 (Scale-dependent quadratic cost gap).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_scale_dependent_quadratic_gap`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_scale_dependent_quadratic_gap` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For the original three anchored readings with a common absolute tolerance and multiplicity cap three, take 0 < t ≤ 1 and 0 < x < y ≤ 1. Write (xₜ,1) for the unique admissible minimizing design, where 2/3 < xₜ < 1. The scaled inverse infinity norm satisfies y³ C(t,x,y) ≥ C(t,xₜ,1) + (64+8(1−t))(8−2t)(x/y−xₜ)².
+
+The rationalized normalized cost difference contains a reciprocal product. Its logarithm has strong convexity parameter at least 8 from the two terms −log r and −log(1−r). The reciprocal product is at least 2, so the exponential transfers the Jensen remainder with a factor of 2. Scaling this term by 1−t adds 8(1−t) to the endpoint coefficient 64.
+
+**Theorem 1.5 (An upper bound from the endpoint scale).**
 
 Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.endpoint_coefficient_69_fails`
 
@@ -68,6 +82,7 @@ At v=1491/2116 the cost derivative is negative. Convexity puts the minimizer to 
 
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.endpoint_coefficient_69_fails`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_anchored_unique_optimum`
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_scale_dependent_quadratic_gap`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_uniform_quadratic_gap`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_unique_quadratic_gap`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling](AnchoredOptimalSampling.md)
