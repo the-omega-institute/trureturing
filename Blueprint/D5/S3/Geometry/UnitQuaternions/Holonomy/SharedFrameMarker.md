@@ -98,7 +98,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/Holonomy/SharedFrameMarker.three
 
 *Commentary.*
 
-Keep the real response fixed across settings. Within each setting, apply the same sampled frame to the cyclic marker and the response. Twice the skew part of the ordinary measured mean gives the skew component of the response. Subtract the marker contribution of that component. The corrected scalar rows are (1,1,1), (-1,1,-1), and (-1,-1,1). For corrected values a, b, c, the symmetric off-diagonal entries are -(b+c)/2, (a+b)/2, and (a+c)/2. Any family of fewer than three linear readings of the three entries has a nonzero kernel, since an injective linear map would require a target of dimension at least three.
+Keep the real response fixed across settings. The three settings can use independently drawn frames. Within each setting, apply its common sampled frame to the cyclic marker and the response. Twice the skew part of the ordinary measured mean gives the skew component of the response. Subtract the marker contribution of that component. The corrected scalar rows are (1,1,1), (-1,1,-1), and (-1,-1,1). For corrected values a, b, c, the symmetric off-diagonal entries are -(b+c)/2, (a+b)/2, and (a+c)/2. Any family of fewer than three linear readings of the three entries has a nonzero kernel, since an injective linear map would require a target of dimension at least three.
 
 The source proof is the shared-marker result accompanying formalization request 1619, recorded in request 1616 comment 7437397853.
 
@@ -113,3 +113,4 @@ The source proof is the shared-marker result accompanying formalization request 
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/Holonomy/SharedFrameMarker.shared_score`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/Holonomy/SharedFrameMarker.three_markers_recover`
 - Dependency: [D5/S3/Geometry/UnitQuaternions/Holonomy/OctantTraceFrame](OctantTraceFrame.md)
+- Dependency: [D5/S3/Geometry/UnitQuaternions/Holonomy/SingularTangentContinuation/Kernel](SingularTangentContinuation/Kernel.md)
