@@ -32,6 +32,13 @@ theorem allowed_iff (a x z h : Bool) :
     Allowed a x z h ↔ z = (a || x) ∧ h = fourth a x z := by
   cases a <;> cases x <;> cases z <;> cases h <;> decide
 
+/-- Two comparisons between labelled faces suffice. Parity determines the private face.
+    On the accepted boundary it is the meet, and the outgoing prefix is the join. -/
+theorem face_order_iff (a x z h : Bool) :
+    (h = fourth a x z ∧ h ≤ a ∧ a ≤ z) ↔
+      (z = (a || x) ∧ h = (a && x)) := by
+  cases a <;> cases x <;> cases z <;> cases h <;> decide
+
 /-- The exposed faces may be identified across cells. Each fourth face stays private. -/
 theorem glued_count {ι : Type*} [Fintype ι] [DecidableEq ι] (a x z : ι → Bool) :
     (∑ h : ι → Bool, ∏ i, if Allowed (a i) (x i) (z i) (h i) then (1 : ℕ) else 0) =
