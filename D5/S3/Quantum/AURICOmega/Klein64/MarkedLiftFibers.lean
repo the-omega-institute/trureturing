@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/AURICOmega/Klein64MarkedLiftFibers
+/- GID: D5/S3/Quantum/AURICOmega/Klein64/MarkedLiftFibers
    generality: I
-   mirror-B: D5/B/S3/Quantum/AURICOmega/Klein64MarkedLiftFibers
+   mirror-B: D5/B/S3/Quantum/AURICOmega/Klein64/MarkedLiftFibers
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [gid:D5/S3/Quantum/AURICOmega/Klein64MarkedOrbits, gid:D5/S3/Quantum/AURICOmega/Klein64ProjectiveMarkedOrbits]
    utility: none
@@ -14,7 +14,7 @@ set_option autoImplicit false
 normal forms identify their quotients with finite class keys, so the lift sizes
 can be counted after transferring the semantic map to those keys. -/
 
-namespace D5.S3.Quantum.AURICOmega.Klein64MarkedLiftFibers
+namespace D5.S3.Quantum.AURICOmega.Klein64.MarkedLiftFibers
 
 open Klein64KleinLoopLifts (liftSign unit)
 open Klein64MarkedOrbits (SignedOrbits)
@@ -216,4 +216,4 @@ theorem marked_lift_fibers (full : Bool) :
     exact onlyFiberSizes full _
   · simp only [countClassesWith_key, computedFibers]
 
-end D5.S3.Quantum.AURICOmega.Klein64MarkedLiftFibers
+end D5.S3.Quantum.AURICOmega.Klein64.MarkedLiftFibers

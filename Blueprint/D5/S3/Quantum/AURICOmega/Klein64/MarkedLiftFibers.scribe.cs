@@ -11,7 +11,7 @@ internal sealed class Klein64MarkedLiftFibersDocument : IScribeDocumentDefinitio
         Blocks(
             Describe.Lean(
                 DescribeId.Create("klein64-marked-lift-fibers"),
-                DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/Klein64MarkedLiftFibers.marked_lift_fibers"),
+                DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/Klein64/MarkedLiftFibers.marked_lift_fibers"),
                 H("Lifting projective simultaneous-conjugacy classes"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),

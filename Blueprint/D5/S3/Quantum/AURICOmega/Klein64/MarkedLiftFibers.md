@@ -6,9 +6,9 @@ A marked projective class has zero, two, or four signed simultaneous-conjugacy c
 
 **Theorem 1.1 (Lifting projective simultaneous-conjugacy classes).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/Klein64MarkedLiftFibers.marked_lift_fibers`
+Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/MarkedLiftFibers.marked_lift_fibers`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64MarkedLiftFibers.marked_lift_fibers` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64/MarkedLiftFibers.marked_lift_fibers` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,5 +20,5 @@ The forgetful map takes each signed solution to the same ordered gate pair regar
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64MarkedLiftFibers.marked_lift_fibers`
-- Dependency: [D5/S3/Quantum/AURICOmega/Klein64ProjectiveMarkedOrbits](Klein64ProjectiveMarkedOrbits.md)
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/MarkedLiftFibers.marked_lift_fibers`
+- Dependency: [D5/S3/Quantum/AURICOmega/Klein64ProjectiveMarkedOrbits](../Klein64ProjectiveMarkedOrbits.md)

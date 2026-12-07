@@ -1,14 +1,14 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
-import D5.S3.Quantum.AURICOmega.Klein64MarkedLiftFibers
+import D5.S3.Quantum.AURICOmega.Klein64.MarkedLiftFibers
 
-namespace Reg.D5.S3.Quantum.AURICOmega.Klein64MarkedLiftFibers
+namespace Reg.D5.S3.Quantum.AURICOmega.Klein64.MarkedLiftFibers
 
 noncomputable section
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-open _root_.D5.S3.Quantum.AURICOmega.Klein64MarkedLiftFibers
+open _root_.D5.S3.Quantum.AURICOmega.Klein64.MarkedLiftFibers
 open _root_.D5.S3.Quantum.AURICOmega.Klein64ProjectiveMarkedOrbits (ProjectiveOrbits)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support
@@ -65,8 +65,8 @@ def family : Registration arena (type_of% (@marked_lift_fibers)) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@marked_lift_fibers) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.AURICOmega.Klein64MarkedLiftFibers.marked_lift_fibers.audit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64MarkedLiftFibers.family
+  unitName := `D5.S3.Quantum.AURICOmega.Klein64.MarkedLiftFibers.marked_lift_fibers.audit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64.MarkedLiftFibers.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -82,7 +82,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Klein64MarkedLiftFibers
+    owner := `D5.S3.Quantum.AURICOmega.Klein64.MarkedLiftFibers
     definition := none
     coordinates := #[0]
     readouts := #[{
@@ -97,4 +97,4 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end
 
-end Reg.D5.S3.Quantum.AURICOmega.Klein64MarkedLiftFibers
+end Reg.D5.S3.Quantum.AURICOmega.Klein64.MarkedLiftFibers
