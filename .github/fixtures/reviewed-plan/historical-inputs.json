@@ -1,0 +1,370 @@
+{
+  "fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d": {
+    "source": "2357651bf339ec2e691a62f4a8dc8445a09276d4",
+    "archive": "ab54c25c1eba12e0504d78e1035bdcba464b4113902a47f083358222d0a8e6f0",
+    "files": {
+      "tools/lean-inspector/Inspector.lean": {
+        "sha256": "1db22d02d1fea94f24b60588d5573004960ab6be829b5c5034c6a19d82615696",
+        "mode": "100644",
+        "blob": "72a792d4fb7e83288e28a5371dd65f14231c8948"
+      },
+      "tools/lean-inspector/ReportWorkspace.lean": {
+        "sha256": "c66465d9980922ece4abdeaba0197cd4b88ea863dccdbc59de6b9c4342675f4e",
+        "mode": "100644",
+        "blob": "cbcd11996c60ed528d258c28fb61947baa87d616"
+      },
+      "tools/lean-inspector/build_inputs.py": {
+        "sha256": "3f2a5113f328d0af4cc6e330eb369e52e3e5542d0deb55a06308d0060f0f75b9",
+        "mode": "100644",
+        "blob": "d9416a5dec14cd9d6ace66bed8c3d0ea074f1fb1"
+      },
+      "tools/lean-inspector/build_work.py": {
+        "sha256": "af2b12e15bf5b262e24f47c6cb7478964b9550f3c44f05c611e07245047e6886",
+        "mode": "100644",
+        "blob": "fb99f889ac076d224425d225e5caf6895deafe2d"
+      },
+      "tools/lean-inspector/compiled_scope.py": {
+        "sha256": "c8e66ec440d38d7cbf3263ef3dbb0315735669d8b8a15c45ca5028e7db71dae0",
+        "mode": "100644",
+        "blob": "9efc24f635a77c9919c4fa75d3136fd1a87c63c6"
+      },
+      "tools/lean-inspector/direct_report.py": {
+        "sha256": "259cdbc54ade9e30cf59a0c537cdd0a3fc4003023079b2ea3d6ba8c2b327c9aa",
+        "mode": "100644",
+        "blob": "e6e58af068b04817d392f4fac6ebc11e1ef310f5"
+      },
+      "tools/lean-inspector/independent.py": {
+        "sha256": "f3ede2a2683f11539ea339c90530830b428966b21b9c481e6e7b5b8c62edc354",
+        "mode": "100644",
+        "blob": "790bf5a025ce1fbe3d7a14ed29ec4adb76293d30"
+      },
+      "tools/lean-inspector/lake-manifest.json": {
+        "sha256": "27604e6a1844f05cdb089a5768089aed72be930a928787eb09d4d1df6f1d00d9",
+        "mode": "100644",
+        "blob": "9bdce9579b5bb97bc4557eb50cc85036b2dd666e"
+      },
+      "tools/lean-inspector/lakefile.lean": {
+        "sha256": "a5fcf5b4c777afb9ec4796f03e310b1d79cc8647e7e0714482bffeed366d5b9d",
+        "mode": "100644",
+        "blob": "310280be7a43b6d7008cd0a573eef0e2a1a9c0c2"
+      },
+      "tools/lean-inspector/materials.py": {
+        "sha256": "e5e2e59efaef8b228eed6fd657264c9fc3f20b58aa46da941b2e659cb13454d4",
+        "mode": "100644",
+        "blob": "aba8a80900fda0e405bf6481d1625013e075e131"
+      },
+      "tools/lean-inspector/native.py": {
+        "sha256": "0f3ab2a27404d75b0308645899d45f77b207cfc1fee9227a5d2c04838d2a516c",
+        "mode": "100644",
+        "blob": "a94f472cfc24cc2d01cf87d491475b39b60876be"
+      },
+      "tools/lean-inspector/program_inputs.py": {
+        "sha256": "33d4e2f37bc3c6bb8d6f107b002a07ee75b66d2211a3d28f5951abf26800d8db",
+        "mode": "100644",
+        "blob": "63b7592b61231ec195589913887d35aea21d9171"
+      },
+      "tools/lean-inspector/projection_cache.py": {
+        "sha256": "2c02a056b7d6893676e6ac7cb59c103c8f8fb9396716d10f1628d342a8eec341",
+        "mode": "100644",
+        "blob": "aa454fbc2261a8a2de828e93f8e0f4c4b3511ab8"
+      },
+      "tools/lean-inspector/publication.py": {
+        "sha256": "c4334350162d1ec6d3f0f510fc7f7a5d6e5b59ac3df5bd5f56f4c8753c8fa18e",
+        "mode": "100644",
+        "blob": "248fae1806ac0af3968be815a31a916cc5088c66"
+      },
+      "tools/lean-inspector/report_trace.py": {
+        "sha256": "2ec7a78b637c226efaa4d07d5bd6216f438e5db1ee8ea4c069c5effa27c374da",
+        "mode": "100644",
+        "blob": "601551548247f75fc7305e591a00a636bf17e989"
+      },
+      "tools/lean-inspector/report_workspace.py": {
+        "sha256": "c631c025209359c84702c77551e6e96f38e3f59e965cd524248bcf093a84dcb6",
+        "mode": "100644",
+        "blob": "a4fbfa1a41bf19694069a1ef18a3af436178610e"
+      },
+      "tools/lean-inspector/scoped.py": {
+        "sha256": "7f457bb156d3305685c9987bd472d4b3064b3d7a9b9d2a09889cd99af5704194",
+        "mode": "100755",
+        "blob": "87d8ed483fbb0bdff33341c6d0e5bc8a337de396"
+      }
+    },
+    "files_sha256": "a5016b81b88dd62b7651cc799ad7ec6cce068a5151dc6dc85aee781874a6bed5"
+  },
+  "9dd482305cfb678d79128e2a976febe9eedbe1e4": {
+    "source": "9ac89bad867d51780f634c2b4412424095164d31",
+    "archive": "06dbc29d5a0c7709c924bcfeaa8faed2d7cc8e4a513e246b714ce3d551285be5",
+    "files": {
+      "tools/lean-inspector/Inspector.lean": {
+        "sha256": "1db22d02d1fea94f24b60588d5573004960ab6be829b5c5034c6a19d82615696",
+        "mode": "100644",
+        "blob": "72a792d4fb7e83288e28a5371dd65f14231c8948"
+      },
+      "tools/lean-inspector/ReportWorkspace.lean": {
+        "sha256": "c66465d9980922ece4abdeaba0197cd4b88ea863dccdbc59de6b9c4342675f4e",
+        "mode": "100644",
+        "blob": "cbcd11996c60ed528d258c28fb61947baa87d616"
+      },
+      "tools/lean-inspector/build_inputs.py": {
+        "sha256": "3f2a5113f328d0af4cc6e330eb369e52e3e5542d0deb55a06308d0060f0f75b9",
+        "mode": "100644",
+        "blob": "d9416a5dec14cd9d6ace66bed8c3d0ea074f1fb1"
+      },
+      "tools/lean-inspector/build_work.py": {
+        "sha256": "af2b12e15bf5b262e24f47c6cb7478964b9550f3c44f05c611e07245047e6886",
+        "mode": "100644",
+        "blob": "fb99f889ac076d224425d225e5caf6895deafe2d"
+      },
+      "tools/lean-inspector/compiled_scope.py": {
+        "sha256": "c8e66ec440d38d7cbf3263ef3dbb0315735669d8b8a15c45ca5028e7db71dae0",
+        "mode": "100644",
+        "blob": "9efc24f635a77c9919c4fa75d3136fd1a87c63c6"
+      },
+      "tools/lean-inspector/direct_report.py": {
+        "sha256": "259cdbc54ade9e30cf59a0c537cdd0a3fc4003023079b2ea3d6ba8c2b327c9aa",
+        "mode": "100644",
+        "blob": "e6e58af068b04817d392f4fac6ebc11e1ef310f5"
+      },
+      "tools/lean-inspector/independent.py": {
+        "sha256": "f3ede2a2683f11539ea339c90530830b428966b21b9c481e6e7b5b8c62edc354",
+        "mode": "100644",
+        "blob": "790bf5a025ce1fbe3d7a14ed29ec4adb76293d30"
+      },
+      "tools/lean-inspector/lake-manifest.json": {
+        "sha256": "27604e6a1844f05cdb089a5768089aed72be930a928787eb09d4d1df6f1d00d9",
+        "mode": "100644",
+        "blob": "9bdce9579b5bb97bc4557eb50cc85036b2dd666e"
+      },
+      "tools/lean-inspector/lakefile.lean": {
+        "sha256": "a5fcf5b4c777afb9ec4796f03e310b1d79cc8647e7e0714482bffeed366d5b9d",
+        "mode": "100644",
+        "blob": "310280be7a43b6d7008cd0a573eef0e2a1a9c0c2"
+      },
+      "tools/lean-inspector/materials.py": {
+        "sha256": "e5e2e59efaef8b228eed6fd657264c9fc3f20b58aa46da941b2e659cb13454d4",
+        "mode": "100644",
+        "blob": "aba8a80900fda0e405bf6481d1625013e075e131"
+      },
+      "tools/lean-inspector/native.py": {
+        "sha256": "0f3ab2a27404d75b0308645899d45f77b207cfc1fee9227a5d2c04838d2a516c",
+        "mode": "100644",
+        "blob": "a94f472cfc24cc2d01cf87d491475b39b60876be"
+      },
+      "tools/lean-inspector/program_inputs.py": {
+        "sha256": "33d4e2f37bc3c6bb8d6f107b002a07ee75b66d2211a3d28f5951abf26800d8db",
+        "mode": "100644",
+        "blob": "63b7592b61231ec195589913887d35aea21d9171"
+      },
+      "tools/lean-inspector/projection_cache.py": {
+        "sha256": "2c02a056b7d6893676e6ac7cb59c103c8f8fb9396716d10f1628d342a8eec341",
+        "mode": "100644",
+        "blob": "aa454fbc2261a8a2de828e93f8e0f4c4b3511ab8"
+      },
+      "tools/lean-inspector/publication.py": {
+        "sha256": "c4334350162d1ec6d3f0f510fc7f7a5d6e5b59ac3df5bd5f56f4c8753c8fa18e",
+        "mode": "100644",
+        "blob": "248fae1806ac0af3968be815a31a916cc5088c66"
+      },
+      "tools/lean-inspector/report_trace.py": {
+        "sha256": "2ec7a78b637c226efaa4d07d5bd6216f438e5db1ee8ea4c069c5effa27c374da",
+        "mode": "100644",
+        "blob": "601551548247f75fc7305e591a00a636bf17e989"
+      },
+      "tools/lean-inspector/report_workspace.py": {
+        "sha256": "c631c025209359c84702c77551e6e96f38e3f59e965cd524248bcf093a84dcb6",
+        "mode": "100644",
+        "blob": "a4fbfa1a41bf19694069a1ef18a3af436178610e"
+      },
+      "tools/lean-inspector/scoped.py": {
+        "sha256": "7f457bb156d3305685c9987bd472d4b3064b3d7a9b9d2a09889cd99af5704194",
+        "mode": "100755",
+        "blob": "87d8ed483fbb0bdff33341c6d0e5bc8a337de396"
+      }
+    },
+    "files_sha256": "a5016b81b88dd62b7651cc799ad7ec6cce068a5151dc6dc85aee781874a6bed5"
+  },
+  "a795394d03b80cb34518e4f9521a49b97e7f0b84": {
+    "source": "0e7c945c19b5ff5344077d780494ce6c8d186ad3",
+    "archive": "8e2ed0d7577f6555c32d21997b2b3ade75b0e6fc90e87ca7d5db26a54bf54d92",
+    "files": {
+      "tools/lean-inspector/Inspector.lean": {
+        "sha256": "1db22d02d1fea94f24b60588d5573004960ab6be829b5c5034c6a19d82615696",
+        "mode": "100644",
+        "blob": "72a792d4fb7e83288e28a5371dd65f14231c8948"
+      },
+      "tools/lean-inspector/ReportWorkspace.lean": {
+        "sha256": "c66465d9980922ece4abdeaba0197cd4b88ea863dccdbc59de6b9c4342675f4e",
+        "mode": "100644",
+        "blob": "cbcd11996c60ed528d258c28fb61947baa87d616"
+      },
+      "tools/lean-inspector/build_inputs.py": {
+        "sha256": "3f2a5113f328d0af4cc6e330eb369e52e3e5542d0deb55a06308d0060f0f75b9",
+        "mode": "100644",
+        "blob": "d9416a5dec14cd9d6ace66bed8c3d0ea074f1fb1"
+      },
+      "tools/lean-inspector/build_work.py": {
+        "sha256": "af2b12e15bf5b262e24f47c6cb7478964b9550f3c44f05c611e07245047e6886",
+        "mode": "100644",
+        "blob": "fb99f889ac076d224425d225e5caf6895deafe2d"
+      },
+      "tools/lean-inspector/compiled_scope.py": {
+        "sha256": "c8e66ec440d38d7cbf3263ef3dbb0315735669d8b8a15c45ca5028e7db71dae0",
+        "mode": "100644",
+        "blob": "9efc24f635a77c9919c4fa75d3136fd1a87c63c6"
+      },
+      "tools/lean-inspector/direct_report.py": {
+        "sha256": "259cdbc54ade9e30cf59a0c537cdd0a3fc4003023079b2ea3d6ba8c2b327c9aa",
+        "mode": "100644",
+        "blob": "e6e58af068b04817d392f4fac6ebc11e1ef310f5"
+      },
+      "tools/lean-inspector/independent.py": {
+        "sha256": "8b00f03afaeffe972574988c1854e90256de1cc0bf9acd93952bf153546cb8b1",
+        "mode": "100644",
+        "blob": "b321f281c6332ab4b81d9829db0ef0078588484d"
+      },
+      "tools/lean-inspector/lake-manifest.json": {
+        "sha256": "27604e6a1844f05cdb089a5768089aed72be930a928787eb09d4d1df6f1d00d9",
+        "mode": "100644",
+        "blob": "9bdce9579b5bb97bc4557eb50cc85036b2dd666e"
+      },
+      "tools/lean-inspector/lakefile.lean": {
+        "sha256": "a5fcf5b4c777afb9ec4796f03e310b1d79cc8647e7e0714482bffeed366d5b9d",
+        "mode": "100644",
+        "blob": "310280be7a43b6d7008cd0a573eef0e2a1a9c0c2"
+      },
+      "tools/lean-inspector/materials.py": {
+        "sha256": "da512cdc3521441b28180b1e626d55e4b857544c34cf9ef00e26854a91cc1a73",
+        "mode": "100644",
+        "blob": "88b5ea9a56d8b37f750da57a93c04da37150ef9c"
+      },
+      "tools/lean-inspector/native.py": {
+        "sha256": "0f3ab2a27404d75b0308645899d45f77b207cfc1fee9227a5d2c04838d2a516c",
+        "mode": "100644",
+        "blob": "a94f472cfc24cc2d01cf87d491475b39b60876be"
+      },
+      "tools/lean-inspector/program_inputs.py": {
+        "sha256": "33d4e2f37bc3c6bb8d6f107b002a07ee75b66d2211a3d28f5951abf26800d8db",
+        "mode": "100644",
+        "blob": "63b7592b61231ec195589913887d35aea21d9171"
+      },
+      "tools/lean-inspector/projection_cache.py": {
+        "sha256": "2c02a056b7d6893676e6ac7cb59c103c8f8fb9396716d10f1628d342a8eec341",
+        "mode": "100644",
+        "blob": "aa454fbc2261a8a2de828e93f8e0f4c4b3511ab8"
+      },
+      "tools/lean-inspector/publication.py": {
+        "sha256": "c4334350162d1ec6d3f0f510fc7f7a5d6e5b59ac3df5bd5f56f4c8753c8fa18e",
+        "mode": "100644",
+        "blob": "248fae1806ac0af3968be815a31a916cc5088c66"
+      },
+      "tools/lean-inspector/report_trace.py": {
+        "sha256": "2ec7a78b637c226efaa4d07d5bd6216f438e5db1ee8ea4c069c5effa27c374da",
+        "mode": "100644",
+        "blob": "601551548247f75fc7305e591a00a636bf17e989"
+      },
+      "tools/lean-inspector/report_workspace.py": {
+        "sha256": "c631c025209359c84702c77551e6e96f38e3f59e965cd524248bcf093a84dcb6",
+        "mode": "100644",
+        "blob": "a4fbfa1a41bf19694069a1ef18a3af436178610e"
+      },
+      "tools/lean-inspector/scoped.py": {
+        "sha256": "875969117844559b996b3a48f56793bb339a1a3cab61adb0cef841989672a9bc",
+        "mode": "100755",
+        "blob": "7eb154e8fea314ab770c8e0e6e0c8797599ed2a0"
+      }
+    },
+    "files_sha256": "ba78395e2500591a4e6014963fef6f3e1415326e2c55152f6afa00a4467a32d9"
+  },
+  "4f11a022a4a644e7e7dc744709b1a22d97f6eb94": {
+    "source": "1eb8ef6b2c7866df5754fa0e662f73fc0f3f2a44",
+    "archive": "c9c74f99e2461ed99c4c3bf3bd39154ac6f9ca627f0f854ef5634cea754140e7",
+    "files": {
+      "tools/lean-inspector/Inspector.lean": {
+        "sha256": "1db22d02d1fea94f24b60588d5573004960ab6be829b5c5034c6a19d82615696",
+        "mode": "100644",
+        "blob": "72a792d4fb7e83288e28a5371dd65f14231c8948"
+      },
+      "tools/lean-inspector/ReportWorkspace.lean": {
+        "sha256": "c66465d9980922ece4abdeaba0197cd4b88ea863dccdbc59de6b9c4342675f4e",
+        "mode": "100644",
+        "blob": "cbcd11996c60ed528d258c28fb61947baa87d616"
+      },
+      "tools/lean-inspector/build_inputs.py": {
+        "sha256": "ef501a87289c06439265ef4a094f51f255e12b8bb1ad7cf7e9af8858ccd5f1b6",
+        "mode": "100644",
+        "blob": "878b59e57eccbb52b654b3c93a09b0ac06e6cec2"
+      },
+      "tools/lean-inspector/build_work.py": {
+        "sha256": "af2b12e15bf5b262e24f47c6cb7478964b9550f3c44f05c611e07245047e6886",
+        "mode": "100644",
+        "blob": "fb99f889ac076d224425d225e5caf6895deafe2d"
+      },
+      "tools/lean-inspector/compiled_scope.py": {
+        "sha256": "c8e66ec440d38d7cbf3263ef3dbb0315735669d8b8a15c45ca5028e7db71dae0",
+        "mode": "100644",
+        "blob": "9efc24f635a77c9919c4fa75d3136fd1a87c63c6"
+      },
+      "tools/lean-inspector/direct_report.py": {
+        "sha256": "259cdbc54ade9e30cf59a0c537cdd0a3fc4003023079b2ea3d6ba8c2b327c9aa",
+        "mode": "100644",
+        "blob": "e6e58af068b04817d392f4fac6ebc11e1ef310f5"
+      },
+      "tools/lean-inspector/independent.py": {
+        "sha256": "f3ede2a2683f11539ea339c90530830b428966b21b9c481e6e7b5b8c62edc354",
+        "mode": "100644",
+        "blob": "790bf5a025ce1fbe3d7a14ed29ec4adb76293d30"
+      },
+      "tools/lean-inspector/lake-manifest.json": {
+        "sha256": "27604e6a1844f05cdb089a5768089aed72be930a928787eb09d4d1df6f1d00d9",
+        "mode": "100644",
+        "blob": "9bdce9579b5bb97bc4557eb50cc85036b2dd666e"
+      },
+      "tools/lean-inspector/lakefile.lean": {
+        "sha256": "a5fcf5b4c777afb9ec4796f03e310b1d79cc8647e7e0714482bffeed366d5b9d",
+        "mode": "100644",
+        "blob": "310280be7a43b6d7008cd0a573eef0e2a1a9c0c2"
+      },
+      "tools/lean-inspector/materials.py": {
+        "sha256": "e5e2e59efaef8b228eed6fd657264c9fc3f20b58aa46da941b2e659cb13454d4",
+        "mode": "100644",
+        "blob": "aba8a80900fda0e405bf6481d1625013e075e131"
+      },
+      "tools/lean-inspector/native.py": {
+        "sha256": "0f3ab2a27404d75b0308645899d45f77b207cfc1fee9227a5d2c04838d2a516c",
+        "mode": "100644",
+        "blob": "a94f472cfc24cc2d01cf87d491475b39b60876be"
+      },
+      "tools/lean-inspector/program_inputs.py": {
+        "sha256": "33d4e2f37bc3c6bb8d6f107b002a07ee75b66d2211a3d28f5951abf26800d8db",
+        "mode": "100644",
+        "blob": "63b7592b61231ec195589913887d35aea21d9171"
+      },
+      "tools/lean-inspector/projection_cache.py": {
+        "sha256": "2c02a056b7d6893676e6ac7cb59c103c8f8fb9396716d10f1628d342a8eec341",
+        "mode": "100644",
+        "blob": "aa454fbc2261a8a2de828e93f8e0f4c4b3511ab8"
+      },
+      "tools/lean-inspector/publication.py": {
+        "sha256": "c4334350162d1ec6d3f0f510fc7f7a5d6e5b59ac3df5bd5f56f4c8753c8fa18e",
+        "mode": "100644",
+        "blob": "248fae1806ac0af3968be815a31a916cc5088c66"
+      },
+      "tools/lean-inspector/report_trace.py": {
+        "sha256": "2ec7a78b637c226efaa4d07d5bd6216f438e5db1ee8ea4c069c5effa27c374da",
+        "mode": "100644",
+        "blob": "601551548247f75fc7305e591a00a636bf17e989"
+      },
+      "tools/lean-inspector/report_workspace.py": {
+        "sha256": "c631c025209359c84702c77551e6e96f38e3f59e965cd524248bcf093a84dcb6",
+        "mode": "100644",
+        "blob": "a4fbfa1a41bf19694069a1ef18a3af436178610e"
+      },
+      "tools/lean-inspector/scoped.py": {
+        "sha256": "7f457bb156d3305685c9987bd472d4b3064b3d7a9b9d2a09889cd99af5704194",
+        "mode": "100755",
+        "blob": "87d8ed483fbb0bdff33341c6d0e5bc8a337de396"
+      }
+    },
+    "files_sha256": "961443f0d4929400d91445780fa12e31249526dc5d6668a60bcfa43db69388d3"
+  }
+}
