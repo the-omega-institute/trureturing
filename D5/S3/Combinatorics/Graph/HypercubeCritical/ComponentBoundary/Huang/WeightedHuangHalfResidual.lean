@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Huang/WeightedHuangHalfResidual
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/WeightedHuangHalfResidual
+   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Huang/WeightedHuangHalfResidual
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Archive.Sensitivity]
    utility: none
