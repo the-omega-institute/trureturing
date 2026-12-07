@@ -1,17 +1,17 @@
-# Source e8e43c34c08d858fcaf3d3d882b8f72c89d8996d
+# Source afb9804c57d75641866253d9e372e258407a824e
 [tools."http:trureturing-compiler-worker-selection"]
-version = "0.1.0-alpha.33.pr.271"
+version = "0.1.0-alpha.32.pr.271"
 strip_components = 1
 bin_path = "bin"
 
 [tools."http:trureturing-compiler-worker-selection".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.33.pr.271/trureturing-compiler-cache-linux-aarch64.tar.gz"
-checksum = "sha256:578dcf88a58aa211569e8cfa65fef1cbf1b4636e53f14e55c5b407f773b750a5"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.32.pr.271/trureturing-compiler-cache-linux-aarch64.tar.gz"
+checksum = "sha256:423f51a996b82577ee534686cc941aa692742af3e6cabf23fe0249271f856adf"
 
 [tools."http:trureturing-compiler-worker-selection".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.33.pr.271/trureturing-compiler-cache-linux-x86_64.tar.gz"
-checksum = "sha256:b9820573efaa1dda8fd67eca71025bae706162a625c6ff89d67fd1dc7a4c1ed7"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.32.pr.271/trureturing-compiler-cache-linux-x86_64.tar.gz"
+checksum = "sha256:c71a034923a6bc832c86f0d1341a6e2e04d003ac5ba6eb4e20fc367a0ffb63a8"
 
 [tools."http:trureturing-compiler-worker-selection".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.33.pr.271/trureturing-compiler-cache-macos-aarch64.tar.gz"
-checksum = "sha256:171d39b709e6049e137b4c890ea00fb16ae6b940700b4aaed7c82384e93ee147"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.32.pr.271/trureturing-compiler-cache-macos-aarch64.tar.gz"
+checksum = "sha256:e69a3cbd4f0edfa191936d9219a2ac4a7538d989beb1053269b7c1ef71cfb042"
