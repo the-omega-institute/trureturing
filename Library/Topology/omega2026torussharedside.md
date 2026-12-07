@@ -280,10 +280,23 @@ of the common homology class. A signed equality between two
 determined coefficients therefore gives a homology equation.
 Across eleven exterior triangle closures, one such equation
 per closure excludes 755 residual planes and all 239,322
-corresponding signed assignments. The other rank-nine
-circuit planes remain subject to the full signed constraints.
+corresponding signed assignments.
 
 [Proof, scope of the scalar test and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7494198180)
+
+Exterior boundary rank nine is excluded for the ordinary path.
+A missing exterior edge can be completed with a free triangle.
+A zero-period triangle whose class is independent of the common
+chart class can also be attached. Each operation raises the
+boundary rank to ten and preserves the signed chart data.
+On the complete exterior graph, the area screen retains 62,407
+circuit-generated planes over 3,467 exterior triangle closures.
+Relaxing the coupling between nonparallel filling rows leaves
+1,267 planes. Complete elimination with the five original filling
+blocks gives zero witnesses in 1,517,034 exact signed systems on
+those planes. The separate one-line exclusion covers the rest.
+
+[Rank-nine proof, independent review and complete replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7494763068)
 
 Exterior boundary rank seven is also excluded. Choose both
 comparison anchors outside the path. In a five-face carrier,
