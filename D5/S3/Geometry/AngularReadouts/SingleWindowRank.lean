@@ -169,17 +169,18 @@ private theorem factor {n t} (c : Certificate t n) :
   have eq := congrArg (fun z : ℤ => (z : ℚ)) (c.spans i j)
   simpa only [cast_linear,as_rat,Matrix.mul_apply,Matrix.submatrix_apply,Matrix.of_apply,id_eq] using eq.symm
 
-private theorem certified_rank {n t} (c : Certificate t n) : (table t).rank=n := by
-  have inverse : (Matrix.of fun i k => coefficient (c.invert i) k) *
+private theorem inverse_minor {n t} (c : Certificate t n) : (Matrix.of fun i k => coefficient (c.invert i) k) *
       ((table t).submatrix c.pick c.pick) = 1 := by
-    ext i j
-    have eq := congrArg (fun z : ℤ => (z : ℚ)) (c.inverse i j)
-    simpa [cast_linear,as_rat,Matrix.mul_apply,Matrix.one_apply,apply_ite] using eq
+  ext i j
+  have eq := congrArg (fun z : ℤ => (z : ℚ)) (c.inverse i j)
+  simpa [cast_linear,as_rat,Matrix.mul_apply,Matrix.one_apply,apply_ite] using eq
+
+private theorem certified_rank {n t} (c : Certificate t n) : (table t).rank=n := by
   apply Nat.le_antisymm
   · nth_rw 1 [factor c]
     exact (Matrix.rank_mul_le_left _ _).trans (by simpa using Matrix.rank_le_card_width (Matrix.of fun i k => coefficient (c.expand i) k))
   · have le := (Matrix.rank_mul_le_right (Matrix.of fun i k => coefficient (c.invert i) k) _).trans ((table t).rank_submatrix_le c.pick c.pick)
-    simpa only [inverse,Matrix.rank_one,Fintype.card_fin] using le
+    simpa only [inverse_minor,Matrix.rank_one,Fintype.card_fin] using le
 
 private theorem conjugate : table 6 = table 3 := by
   have same : ∀ i j, hit 6 i j=hit 3 i j := by decide
@@ -203,6 +204,12 @@ def rightFactor (color : Fin 3) (k : Fin (width color)) (u : State) :=
 private theorem native_table (color : Fin 3) :
     table (IntervalRayColoring.obs color-1)=table (if color=0 then 0 else 3) := by
   fin_cases color <;> first | rfl | exact conjugate
+
+theorem native_minor (color : Fin 3) :
+    ∃ (p : Fin (width color) → State) (m : Matrix (Fin (width color)) (Fin (width color)) ℚ),
+      m*((table (IntervalRayColoring.obs color-1)).submatrix p p)=1 := by
+  rw [native_table]
+  exact ⟨(certificate color).pick,_,inverse_minor (certificate color)⟩
 
 theorem separated (color : Fin 3) (s u : State) :
     table (IntervalRayColoring.obs color-1) s u = ∑ k, leftFactor color s k * rightFactor color k u := by

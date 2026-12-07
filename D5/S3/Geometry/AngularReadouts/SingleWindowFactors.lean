@@ -42,7 +42,7 @@ def value (c n : ℕ) (w : Window) (v : Fin (c+n) → Name → R) : R :=
       ∏ i, v (Fin.natAdd c i) (r i))
 
 omit [Algebra ℚ R] in
-private theorem regroup {A B K : Type} [Fintype A] [Fintype B] [Fintype K]
+theorem regroup {A B K : Type} [Fintype A] [Fintype B] [Fintype K]
     (la : A → K → R) (rb : K → B → R) (v : A → R) (z : B → R) :
     (∑ a, ∑ b, (∑ k, la a k*rb k b)*(v a*z b)) =
       ∑ k, (∑ a, la a k*v a)*(∑ b, rb k b*z b) := by
@@ -105,10 +105,10 @@ theorem minimal (color : Fin 3) {d : ℕ}
   · change 14≤d; change (table 3).rank≤d at le; simpa only [ranks.2.1] using le
   · change 14≤d; change (table 6).rank≤d at le; simpa only [ranks.2.2] using le
 
-private def select {n : ℕ} (s : Fin n → Name) (v : Fin n × Name) : ℚ := if v.2=s v.1 then 1 else 0
+def select {n : ℕ} (s : Fin n → Name) (v : Fin n × Name) : ℚ := if v.2=s v.1 then 1 else 0
 
 open scoped Classical in
-private theorem select_record {n : ℕ} (ws : List Window) (s : Fin n → Name) :
+theorem select_record {n : ℕ} (ws : List Window) (s : Fin n → Name) :
     eval (select s) (unrestricted n ws) =
       (if feasible (fun i => some (s i)) ws then 1 else 0 : ℚ) := by
   classical

@@ -44,7 +44,7 @@ def classify (a : ℕ) (w : Window) : List Name → State
     let tail := classify (a+1) w ss
     if w.first ≤ a ∧ a < w.last then advance tail (direction (delta s)) else tail
 
-private theorem possible (a : ℕ) (w : Window) {n : ℕ} (s : Fin n → Name) (r : Fin 9) :
+theorem possible (a : ℕ) (w : Window) {n : ℕ} (s : Fin n → Name) (r : Fin 9) :
     contains (classify a w (List.ofFn s)) r=true ↔ ∃ f : Fin n → Gate,
       (∀ i, permits (some (s i)) (f i)) ∧ score a (List.ofFn f) w=r := by
   induction n generalizing a r with

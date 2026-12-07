@@ -38,7 +38,7 @@ private theorem slice_sum (a : ℕ) (gs : List Gate) (w : Window) :
       · simp [addFrame,hi,Nat.sub_eq_zero_of_le (by omega : w.last≤a),
           Nat.sub_eq_zero_of_le (by omega : w.last≤a+1)]
 
-private theorem score_append (a : ℕ) (xs ys : List Gate) (w : Window) :
+theorem score_append (a : ℕ) (xs ys : List Gate) (w : Window) :
     score a (xs++ys) w = score a xs w + score (a+xs.length) ys w := by
   induction xs generalizing a with
   | nil => simp [score]
@@ -55,8 +55,9 @@ private theorem before_start (a : ℕ) (xs : List Gate) (w : Window) (h : a+xs.l
 private def localTests (a : ℕ) (xs : List Gate) (ws : List Window) :=
   ∀ w ∈ ws, score a xs w=target w
 
-private theorem at_zero (gs : List Gate) (ws : List Window) : tests gs ws ↔ localTests 0 gs ws := by
-  simp only [tests,localTests,slice_sum,Nat.sub_zero,Nat.zero_max,fold_add,target,slice]
+theorem at_zero (gs : List Gate) (ws : List Window) :
+    tests gs ws ↔ ∀ w ∈ ws, score 0 gs w=target w := by
+  simp only [tests,slice_sum,Nat.sub_zero,Nat.zero_max,fold_add,target,slice]
   exact forall_congr' fun w => forall_congr' fun _ => by rw [eq_sub_iff_add_eq,add_comm (1 : Fin 9)]
 
 /-- For each crossing window the vector contains the sum on this segment for the same gate word. -/
