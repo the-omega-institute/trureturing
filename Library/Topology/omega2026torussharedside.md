@@ -41,6 +41,19 @@ one area direction, while the contraction has rank at least two.
 
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7496003079)
 
+Three bare edges already force rank at least two. The two cyclic
+orders of a single signed word require four different exterior
+endpoints. Four nonflat steps would confine all other charts to
+one triangle circuit and force their cap areas to cancel. With
+three nonflat steps the word is a matching. Its three localizations
+must each connect the endpoints of the two used bare edges by two
+paths. The two direct connections each work for one chart at most.
+Nine-label injectivity allows each exterior vertex outside the four
+endpoints to serve only one of the other paths. Four such paths
+are required, and only three vertices are available.
+
+[Three-edge proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7497068664)
+
 With five bare edges, the projected neighbour circuit space
 has rank three. A hypothetical relation plane would have to
 supply four distinct signed circuit and area pairs. The exact
