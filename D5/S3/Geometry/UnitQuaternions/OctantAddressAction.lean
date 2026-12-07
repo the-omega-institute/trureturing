@@ -499,14 +499,21 @@ theorem depth_parity (L : Nat) (positive : 0 < L) :
     CompatibleSubgroup L ⊤ ↔ L % 2 = 0 := by
   simpa [compatible_iff, allowedAt, allLabels] using even_depth_exact L positive
 
-/-- An odd-depth compatible group has at most one nontrivial element. -/
-theorem odd_subgroups (L : Nat) (odd : L % 2 = 1) (H : Subgroup (Equiv.Perm (Fin 3)))
-    (compatible : CompatibleSubgroup L H) :
-    ∀ g ∈ H, ∀ h ∈ H, g ≠ 1 → h ≠ 1 → g = h :=
-  at_most_one_reflection L odd H ((compatible_iff L H).mp compatible)
-
 /-- A coordinate reflection is one of the nonidentity involutions. -/
 def IsReflection (r : Equiv.Perm (Fin 3)) : Prop := r ≠ 1 ∧ r ^ 2 = 1
+
+/-- An odd-depth compatible subgroup has at most one nonidentity element,
+and any such element is a reflection. -/
+theorem odd_subgroups (L : Nat) (odd : L % 2 = 1) (H : Subgroup (Equiv.Perm (Fin 3)))
+    (compatible : CompatibleSubgroup L H) :
+    (∀ g ∈ H, ∀ h ∈ H, g ≠ 1 → h ≠ 1 → g = h) ∧
+      (∀ g ∈ H, g ≠ 1 → IsReflection g) := by
+  have unique := at_most_one_reflection L odd H ((compatible_iff L H).mp compatible)
+  refine ⟨unique, fun g hg nonidentity => ⟨nonidentity, ?_⟩⟩
+  rw [sq]
+  by_contra h
+  have same := unique (g*g) (H.mul_mem hg hg) g hg h nonidentity
+  exact nonidentity (mul_right_cancel (show g*g = 1*g by simpa using same))
 
 private theorem conjugate_to_named_mirror :
     ∀ r : Equiv.Perm (Fin 3), IsReflection r →

@@ -74,7 +74,9 @@ internal sealed class OctantAddressActionDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("At odd depth a compatible subgroup contains at "
                     + "most one nonidentity permutation. A subgroup of the three-label "
                     + "permutation group with two distinct nonidentity elements also "
-                    + "contains the cyclic rotation, which violates the odd-depth condition."))),
+                    + "contains the cyclic rotation, which violates the odd-depth condition. "
+                    + "The square of a nonidentity element must be the identity, so that "
+                    + "element is a reflection."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("octant-depth-three-fixed-counts"),
