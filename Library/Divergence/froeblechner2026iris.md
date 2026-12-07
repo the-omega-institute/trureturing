@@ -208,3 +208,28 @@ related literature. The reflected-pair loss ambiguity estimate
 above is derived here.
 [Wu, Yu and Mølmer](https://doi.org/10.1103/PhysRevA.79.022104)
 [Cheng and Hall](https://doi.org/10.1103/PhysRevA.92.042101)
+
+## Exact classical optimization for three commuting outputs
+
+For three mutually unbiased local pinchings whose outputs commute,
+the joint loss supremum equals the supremum of
+\(3\mathbb E h(F)-\sum_i\mathbb E g(\mathbb E[F\mid X_i])\).
+Here the three coordinates are pairwise independent, the finite
+grid function \(F\) is centered and takes values between minus one and one, and \(h\) is the concave envelope
+of \(g\). The coefficient algebras of the measured outputs give
+the pairwise independence within each central block. Rational grid laws
+arise from amalgamated Latin squares. Rotating the labels inside enlarged
+row, column and symbol groups preserves the coarse law and gives
+the exact coarse means on every individual line. Fourier vectors
+on the lines supply the three mutually unbiased bases.
+
+An auxiliary factor realizes the concave envelope. Centering
+independent tensor copies gives the second maximally mixed
+marginal with a vanishing tracial error, preserving commuting
+outputs throughout. The equivalence holds with equal even local
+dimensions. A grid with no all-high cell gives finite examples
+above 0.6173784005 nats. The exact value of the variational
+supremum and the effect of noncommuting outputs remain open.
+[Proof, certificate and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7477694189)
+[Hilton's outline Latin squares](https://doi.org/10.1007/BFb0120908)
+[Wocjan and Beth's line construction](https://arxiv.org/abs/quant-ph/0407081)

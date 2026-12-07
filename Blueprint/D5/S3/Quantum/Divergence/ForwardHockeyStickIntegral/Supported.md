@@ -70,6 +70,8 @@ For three or more pairwise mutually unbiased local pinchings, the average absolu
 
 For commuting pinching outputs the full optimization equals a classical product-grid problem. The conditional row and column means give the measured spectra, and the concave envelope of the odd entropy gives the largest input contribution at each cell. A finite-dimensional construction realizes this envelope in the supremum. An additive dual kernel and certified saddle analysis give the exact commuting supremum of about 0.422696948974 nats. A symmetric two-by-two grid realizes this value in the classical optimization.
 
+For three commuting pinching outputs the sharp supremum equals a finite classical grid optimization over pairwise-independent spectral coordinates. The row, column and symbol coordinates of a Latin square realize the grid law. Cyclic relabeling makes each fine line average equal its coarse conditional mean. Centering independent tensor copies gives both marginals exactly and keeps the outputs commuting. The entropy traces converge to the classical grid values. A correlated grid gives a finite-dimensional gap strictly above 0.6173784005 nats.
+
 The proofs use the supported integral above and the finite coordinate pinching model. The Library gives the exact constants and the formalization targets.
 
 ## References
