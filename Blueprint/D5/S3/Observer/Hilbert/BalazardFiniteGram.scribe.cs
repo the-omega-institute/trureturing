@@ -57,6 +57,54 @@ internal sealed class BalazardFiniteGramDocument : IScribeDocumentDefinition
                     + "Their sum is 399/100 < 4. Finite Cauchy-Schwarz and the "
                     + "parallelogram identity finish the estimate."))),
                 DescribeRole.Theorem),
+
+            Paragraph(Text(
+                "For real m>=2 define L4(m)=1/m+1/(6m^3)+1/(15m^5)+1/(28m^7), "
+                + "and U4(m)=L4(m)+1/(45m^7(m^2-1)). These are lower and upper "
+                + "bounds for the same logarithmic eta_m. The geometric expansion of "
+                + "2(1-t)m/(m^2-t^2) leaves the nonnegative remainder "
+                + "2(1-t)t^8/(m^7(m^2-t^2)); its integral is at most the added U4 term.")),
+            Describe.Lean(
+                DescribeId.Create("balazard-eta-one"),
+                DeclarationHandle.Create(Prefix + "eta_one"),
+                H("The first logarithmic coordinate"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Sub(F.Id("eta"), D(1)), Eq, D(2), F.Id("log"), Open, D(2), Close))),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "The term (m-1)log(m-1) is zero at m=1."))), DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("balazard-eta-nonnegative"),
+                DeclarationHandle.Create(Prefix + "eta_nonneg"),
+                H("Nonnegative logarithmic coordinates"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, F.Id("m"), InMacro, Mathbb, Grp(F.Id("R")), Comma,
+                    F.Id("m"), Ge, D(1), Sp, Rightarrow, Sp, D(0), Le, Sp,
+                    Sub(F.Id("eta"), F.Id("m"))))),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "The integral kernel is nonnegative on the unit interval."))), DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("balazard-eta-step"),
+                DeclarationHandle.Create(Prefix + "eta_antitone_step"),
+                H("A decreasing logarithmic step"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, F.Id("m"), InMacro, Mathbb, Grp(F.Id("R")), Comma,
+                    F.Id("m"), Ge, D(1), Sp, Rightarrow, Sp,
+                    Sub(F.Id("eta"), Seq(F.Id("m"), Plus, D(1))), Le, Sp,
+                    Sub(F.Id("eta"), F.Id("m"))))),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "Compare the two integral kernels at the same t in (0,1)."))), DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("balazard-eta-four-moments"),
+                DeclarationHandle.Create(Prefix + "eta_four_term_bounds"),
+                H("Four directed polynomial moments"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, F.Id("m"), InMacro, Mathbb, Grp(F.Id("R")), Comma,
+                    F.Id("m"), Ge, D(2), Sp, Rightarrow, Sp,
+                    App(F.Id("L4"), F.Id("m")), Le, Sp, Sub(F.Id("eta"), F.Id("m")), Land, Sp,
+                    Sub(F.Id("eta"), F.Id("m")), Le, Sp, App(F.Id("U4"), F.Id("m"))))),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "Integrate the four polynomial moments and bound the complete positive remainder."))),
+                DescribeRole.Theorem),
             Paragraph(Text(
                 "The logarithmic correction comes from the jump-functional dual system "
                 + "in Michel Balazard, An arithmetical function related to Baez-Duarte's "
