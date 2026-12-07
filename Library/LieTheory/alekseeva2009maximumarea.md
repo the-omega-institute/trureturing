@@ -18,8 +18,8 @@ triage: anchor
 
 <https://arxiv.org/pdf/0911.5319>
 
-In arXiv:0911.5319v1, §3, Theorem 2 gives the fixed-two-sides area maximum. Properties (3)–(5) give the sine of half the maximum area, the included-angle cosine and the opposite-side identity.
+In arXiv:0911.5319v1, §4, Theorem 2 (PDF p. 4) characterizes the area maximum for nondegenerate hyperbolic triangles with two fixed positive side lengths. Properties (3)–(5) give the sine of half the maximum area, the included-angle cosine and the opposite-side identity.
 
 ## Use and scope
 
-With included triangle angle π − θ, the cosine condition becomes cos θ = −tanh(a/2)tanh(b/2). The sine of half the maximum area is the same product of hyperbolic tangents that bounds the sine of the Wigner half-angle.
+In the B > 0 comparison, use fixed side lengths |a| and |b|. For the principal relative direction t ∈ (−π, π] with 0 < |t| < π, the nondegenerate included triangle angle is π − |t|. Thus the cosine condition becomes cos t = −tanh(a/2)tanh(b/2) for both signed tangent directions. The sine of half the maximum area matches the bound on the absolute sine of the Wigner half-angle. The opposite-side identity corresponds to cosh γ = cosh a + cosh b − 1. These are comparisons with the unsigned area theorem.

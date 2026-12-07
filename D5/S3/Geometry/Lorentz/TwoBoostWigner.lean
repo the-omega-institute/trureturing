@@ -61,10 +61,6 @@ def residual (a b θ : ℝ) : M₂ := product a b θ * rotation (-halfAngle a b 
 def spinProduct (a b θ : ℝ) : SL2CLorentzCover4D.SL2C :=
   rotY θ * boostZ b * rotY (-θ) * boostZ a
 
-private theorem amplitude_nonneg (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    0 ≤ amplitude a b :=
-  mul_nonneg (sinh_nonneg_iff.mpr (by linarith)) (sinh_nonneg_iff.mpr (by linarith))
-
 private theorem center_sub_amplitude (a b : ℝ) :
     center a b - amplitude a b = cosh ((a - b) / 2) := by
   rw [show (a - b) / 2 = a / 2 - b / 2 by ring, cosh_sub]
@@ -75,17 +71,26 @@ private theorem center_add_amplitude (a b : ℝ) :
   rw [show (a + b) / 2 = a / 2 + b / 2 by ring, cosh_add]
   rfl
 
-private theorem real_part_lower (a b θ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    1 ≤ cosh ((a - b) / 2) ∧ cosh ((a - b) / 2) ≤ (phasePoint a b θ).re := by
-  refine ⟨one_le_cosh _, ?_⟩
-  rw [← center_sub_amplitude]
-  change center a b - amplitude a b ≤ center a b + amplitude a b * cos θ
-  nlinarith [mul_nonneg (amplitude_nonneg a b ha hb)
-    (show 0 ≤ cos θ + 1 by linarith [neg_one_le_cos θ])]
+private theorem real_part_lower (a b θ : ℝ) :
+    center a b - |amplitude a b| = min (cosh ((a - b) / 2)) (cosh ((a + b) / 2)) ∧
+    1 ≤ center a b - |amplitude a b| ∧
+    center a b - |amplitude a b| ≤ (phasePoint a b θ).re := by
+  have hmin : center a b - |amplitude a b| =
+      min (cosh ((a - b) / 2)) (cosh ((a + b) / 2)) := by
+    rw [← center_sub_amplitude, ← center_add_amplitude]
+    rcases le_total 0 (amplitude a b) with h | h
+    · rw [abs_of_nonneg h, min_eq_left (by linarith)]
+    · rw [abs_of_nonpos h, sub_neg_eq_add, min_eq_right (by linarith)]
+  refine ⟨hmin, by rw [hmin]; exact le_min (one_le_cosh _) (one_le_cosh _), ?_⟩
+  have hcos : |amplitude a b * cos θ| ≤ |amplitude a b| := by
+    rw [abs_mul]
+    exact mul_le_of_le_one_right (abs_nonneg _) (abs_le.mpr ⟨neg_one_le_cos θ, cos_le_one θ⟩)
+  change center a b - |amplitude a b| ≤ center a b + amplitude a b * cos θ
+  linarith [neg_abs_le (amplitude a b * cos θ)]
 
-private theorem real_part_pos (a b θ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+private theorem real_part_pos (a b θ : ℝ) :
     0 < (phasePoint a b θ).re := by
-  obtain ⟨h₁, h₂⟩ := real_part_lower a b θ ha hb
+  obtain ⟨_, h₁, h₂⟩ := real_part_lower a b θ
   linarith
 
 private theorem phase_coefficients {z : ℂ} (hx : 0 < z.re) :
@@ -252,7 +257,7 @@ private theorem symmetric_rotation_readout {Q : M₂} (hQ : Qᵀ = Q) (ψ : ℝ)
   constructor <;> simp [rotation, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, hoff] <;> ring
 
 /-- Real polar factors, their active orientation, and the time of the image of rest. -/
-theorem polar (a b θ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+theorem polar (a b θ : ℝ) :
     let M := product a b θ
     let P := residual a b θ
     let ρ := radius a b θ
@@ -260,7 +265,8 @@ theorem polar (a b θ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
     let x := (phasePoint a b θ).re
     let y := (phasePoint a b θ).im
     M.det = 1 ∧ M.trace / 2 = x ∧ (M 1 0 - M 0 1) / 2 = y ∧
-    1 ≤ cosh ((a - b) / 2) ∧ cosh ((a - b) / 2) ≤ x ∧
+    center a b - |amplitude a b| = min (cosh ((a - b) / 2)) (cosh ((a + b) / 2)) ∧
+    1 ≤ center a b - |amplitude a b| ∧ center a b - |amplitude a b| ≤ x ∧
     ρ = √(x ^ 2 + y ^ 2) ∧ 0 < ρ ∧ |φ| < π / 2 ∧
     cos φ = x / ρ ∧ sin φ = y / ρ ∧
     (rotation φ)ᵀ * rotation φ = 1 ∧ (rotation φ).det = 1 ∧
@@ -280,8 +286,8 @@ theorem polar (a b θ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
       M = Q * rotation ψ → Q = P ∧ ψ = φ) := by
   dsimp only
   obtain ⟨hx, hy⟩ := product_half_trace_skew a b θ
-  obtain ⟨hl, hu⟩ := real_part_lower a b θ ha hb
-  obtain ⟨hr, hp, hc, hs⟩ := phase_coefficients (real_part_pos a b θ ha hb)
+  obtain ⟨hmin, hl, hu⟩ := real_part_lower a b θ
+  obtain ⟨hr, hp, hc, hs⟩ := phase_coefficients (real_part_pos a b θ)
   let φ := halfAngle a b θ
   let ρ := radius a b θ
   let M := product a b θ
@@ -318,7 +324,7 @@ theorem polar (a b θ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
       (M 1 0 * sin φ + M 1 1 * cos φ) = 2 * ρ
     linear_combination ρ * (sin_sq_add_cos_sq φ) * 2 - 2 * cos φ * (hc - hx) -
       2 * sin φ * (hs - hy)
-  refine ⟨product_det a b θ, hx, hy, hl, hu, hnorm, hr, hp,
+  refine ⟨product_det a b θ, hx, hy, hmin, hl, hu, hnorm, hr, hp,
     (eq_div_iff hr.ne').mpr (by linarith only [hc]), (eq_div_iff hr.ne').mpr (by linarith only [hs]),
     ?_, rotation_det φ, ?_, posDef_of_symm_det_trace hsym hd (by linarith), hd, ht,
     spinProduct_coe a b θ, ?_, lorentzOfSL2C_rotY _, time_time a b θ, trace_gram a b θ,
@@ -367,7 +373,7 @@ theorem polar (a b θ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
 
 /-- Reversal transposes the real product, negates the rotation, and conjugates the
 positive factor. The nonnegative rapidity is calibrated by the frozen axial boost. -/
-theorem reversal_and_rapidity (a b θ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+theorem reversal_and_rapidity (a b θ : ℝ) :
     let M := product a b θ
     let P := residual a b θ
     let φ := halfAngle a b θ
@@ -387,8 +393,8 @@ theorem reversal_and_rapidity (a b θ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
   let P := residual a b θ
   let φ := halfAngle a b θ
   let ρ := radius a b θ
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hM, hP, hdet, htr, _, _, _, htime, hgram, _, _, _, _, _, _, _⟩ :=
-    polar a b θ ha hb
+  obtain ⟨_, _, _, _, hl, hu, _, _, _, _, _, _, _, hM, hP, hdet, htr,
+    _, _, _, htime, hgram, _, _, _, _, _, _, _⟩ := polar a b θ
   change M = P * rotation φ at hM
   change P.PosDef at hP
   have hsym : Pᵀ = P := by
@@ -398,9 +404,7 @@ theorem reversal_and_rapidity (a b θ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
   have htilt : (tiltedBoost b θ)ᵀ = tiltedBoost b θ := by
     simp [tiltedBoost, Matrix.transpose_mul, axialBoost_transpose, rotation_transpose,
       Matrix.mul_assoc]
-  have hρ : 1 ≤ ρ := by
-    obtain ⟨h₁, h₂⟩ := real_part_lower a b θ ha hb
-    exact h₁.trans (h₂.trans (Complex.re_le_norm _))
+  have hρ : 1 ≤ ρ := hl.trans (hu.trans (Complex.re_le_norm _))
   refine ⟨by rw [product, Matrix.transpose_mul, axialBoost_transpose, htilt],
     ?_, ?_, by simp [Matrix.det_mul, rotation_det, hdet], ?_, Matrix.trace_mul_comm _ _,
     lorentzOfSL2C_rotY _, ?_⟩
@@ -447,12 +451,11 @@ private theorem direction_exists {u v : ℝ} (h : u ^ 2 + v ^ 2 = 1) :
   exact ⟨z.arg, Complex.arg_mem_Ioc z, by rw [Complex.cos_arg hz, hn, div_one],
     by rw [Complex.sin_arg, hn, div_one]⟩
 
-private theorem realizes (a b θ ρ φ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hr : 0 < ρ) (hp : |φ| < π / 2) :
+private theorem realizes (a b θ ρ φ : ℝ) (hr : 0 < ρ) (hp : |φ| < π / 2) :
     radius a b θ = ρ ∧ halfAngle a b θ = φ ↔
       ρ * cos φ = center a b + amplitude a b * cos θ ∧
       ρ * sin φ = amplitude a b * sin θ := by
-  obtain ⟨hr₀, hp₀, hc, hs⟩ := phase_coefficients (real_part_pos a b θ ha hb)
+  obtain ⟨hr₀, hp₀, hc, hs⟩ := phase_coefficients (real_part_pos a b θ)
   change 0 < radius a b θ at hr₀
   change |halfAngle a b θ| < π / 2 at hp₀
   change radius a b θ * cos (halfAngle a b θ) = _ at hc
@@ -475,60 +478,73 @@ private theorem realizes (a b θ ρ φ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
       rw [← heq] at hs'
       exact (heq ▸ hs).trans (heq ▸ hs').symm
 
-private theorem of_circle (a b ρ φ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hB : 0 < amplitude a b) (hr : 0 < ρ) (hp : |φ| < π / 2)
+private theorem of_circle (a b ρ φ : ℝ)
+    (hB : amplitude a b ≠ 0) (hr : 0 < ρ) (hp : |φ| < π / 2)
     (h : (ρ * cos φ - center a b) ^ 2 + (ρ * sin φ) ^ 2 = amplitude a b ^ 2) :
     ∃ θ, radius a b θ = ρ ∧ halfAngle a b θ = φ := by
   obtain ⟨θ, _, hc, hs⟩ := direction_exists
     (u := (ρ * cos φ - center a b) / amplitude a b)
     (v := ρ * sin φ / amplitude a b) (by field_simp; nlinarith)
   apply Exists.intro θ
-  apply (realizes a b θ ρ φ ha hb hr hp).mpr
-  rw [eq_div_iff hB.ne'] at hc hs
+  apply (realizes a b θ ρ φ hr hp).mpr
+  rw [eq_div_iff hB] at hc hs
   exact ⟨by linarith, by linarith⟩
 
-/-- The circle criterion, including the exact trigonometric coordinates of every
-relative direction and a representative in `(-π, π]` for each circle point. -/
-theorem joint_image (a b ρ φ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hB : 0 < amplitude a b) :
+/-- The full circle criterion. At zero amplitude every direction gives the singleton.
+At nonzero amplitude each point gives one relative direction modulo a full turn. -/
+theorem joint_image (a b ρ φ : ℝ) :
     let onCircle := 0 < ρ ∧ |φ| < π / 2 ∧
       (ρ * cos φ - center a b) ^ 2 + (ρ * sin φ) ^ 2 = amplitude a b ^ 2
     ((∃ θ, radius a b θ = ρ ∧ halfAngle a b θ = φ) ↔ onCircle) ∧
-    (onCircle →
+    (amplitude a b = 0 → ∀ θ,
+      (radius a b θ = ρ ∧ halfAngle a b θ = φ) ↔ ρ = center a b ∧ φ = 0) ∧
+    (amplitude a b ≠ 0 → onCircle →
       ∃ t : ℝ, t ∈ Set.Ioc (-π) π ∧
         cos t = (ρ * cos φ - center a b) / amplitude a b ∧
         sin t = ρ * sin φ / amplitude a b ∧
         ∀ θ, (radius a b θ = ρ ∧ halfAngle a b θ = φ) ↔
           ∃ n : ℤ, θ = t + n * (2 * π)) := by
   dsimp only
-  have hall (hr : 0 < ρ) (hp : |φ| < π / 2) (θ : ℝ) :=
-    realizes a b θ ρ φ ha hb hr hp
-  have coordinates (hr : 0 < ρ) (hp : |φ| < π / 2) (θ : ℝ) :
-      (radius a b θ = ρ ∧ halfAngle a b θ = φ) ↔
-        cos θ = (ρ * cos φ - center a b) / amplitude a b ∧
-        sin θ = ρ * sin φ / amplitude a b := by
-    rw [hall hr hp θ, eq_div_iff hB.ne', eq_div_iff hB.ne']
-    constructor <;> rintro ⟨hc, hs⟩ <;> constructor <;> linarith
-  refine ⟨?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · constructor
     · rintro ⟨θ, hρ, hφ⟩
-      have ⟨hr, hp, _, _⟩ := phase_coefficients (real_part_pos a b θ ha hb)
+      have ⟨hr, hp, _, _⟩ := phase_coefficients (real_part_pos a b θ)
       change 0 < radius a b θ at hr
       change |halfAngle a b θ| < π / 2 at hp
       rw [hρ] at hr
       rw [hφ] at hp
-      have ⟨hc, hs⟩ := (hall hr hp θ).mp ⟨hρ, hφ⟩
+      have ⟨hc, hs⟩ := (realizes a b θ ρ φ hr hp).mp ⟨hρ, hφ⟩
       refine ⟨hr, hp, ?_⟩
       rw [hc, hs]
       linear_combination amplitude a b ^ 2 * sin_sq_add_cos_sq θ
     · rintro ⟨hr, hp, h⟩
-      exact of_circle a b ρ φ ha hb hB hr hp h
-  · rintro ⟨hr, hp, h⟩
+      by_cases hB : amplitude a b = 0
+      · rw [hB, zero_pow (by decide : 2 ≠ 0)] at h
+        have hc : ρ * cos φ - center a b = 0 := by
+          nlinarith [sq_nonneg (ρ * sin φ)]
+        have hs : ρ * sin φ = 0 := by
+          nlinarith [sq_nonneg (ρ * cos φ - center a b)]
+        exact ⟨0, (realizes a b 0 ρ φ hr hp).mpr
+          (by simpa only [hB, zero_mul, add_zero] using And.intro (sub_eq_zero.mp hc) hs)⟩
+      · exact of_circle a b ρ φ hB hr hp h
+  · intro hB θ
+    have hA : 0 < center a b := mul_pos (cosh_pos _) (cosh_pos _)
+    have hpoint : phasePoint a b θ = (center a b : ℂ) := by
+      apply Complex.ext <;> simp [phasePoint, hB]
+    simp [radius, halfAngle, hpoint, abs_of_pos hA, Complex.arg_ofReal_of_nonneg hA.le,
+      eq_comm]
+  · rintro hB ⟨hr, hp, h⟩
+    have coordinates (θ : ℝ) :
+        (radius a b θ = ρ ∧ halfAngle a b θ = φ) ↔
+          cos θ = (ρ * cos φ - center a b) / amplitude a b ∧
+          sin θ = ρ * sin φ / amplitude a b := by
+      rw [realizes a b θ ρ φ hr hp, eq_div_iff hB, eq_div_iff hB]
+      constructor <;> rintro ⟨hc, hs⟩ <;> constructor <;> linarith
     obtain ⟨t, ht, hc, hs⟩ := direction_exists
       (u := (ρ * cos φ - center a b) / amplitude a b)
       (v := ρ * sin φ / amplitude a b) (by field_simp; nlinarith)
     refine ⟨t, ht, hc, hs, fun θ ↦ ?_⟩
-    rw [coordinates hr hp θ, ← hc, ← hs]
+    rw [coordinates θ, ← hc, ← hs]
     constructor
     · rintro ⟨hcos, hsin⟩
       have he : cos (θ - t) = 1 := by
@@ -538,15 +554,6 @@ theorem joint_image (a b ρ φ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
       exact ⟨n, by linarith⟩
     · rintro ⟨n, rfl⟩
       exact ⟨cos_add_int_mul_two_pi t n, sin_add_int_mul_two_pi t n⟩
-
-/-- A zero circle radius gives one joint value and every relative direction. -/
-theorem zero_amplitude (a b : ℝ) (hB : amplitude a b = 0) (θ : ℝ) :
-    radius a b θ = center a b ∧ halfAngle a b θ = 0 := by
-  have hA : 0 < center a b := mul_pos (cosh_pos _) (cosh_pos _)
-  have hp : phasePoint a b θ = (center a b : ℂ) := by
-    apply Complex.ext <;> simp [phasePoint, hB]
-  simp [radius, halfAngle, hp, abs_of_pos hA, Complex.arg_ofReal_of_nonneg hA.le]
-
 
 private theorem circle_quadratic (A B r φ : ℝ) :
     (r * cos φ - A) ^ 2 + (r * sin φ) ^ 2 = B ^ 2 ↔
@@ -584,8 +591,7 @@ private theorem admissible_bound {A B φ : ℝ} (hA : 0 < A) (hB : 0 < B)
 
 /-- Every admissible signed angle has the two indicated positive radial roots.
 The equality case is the tangent and the corresponding Lorentz threshold. -/
-theorem signed_fibers (a b φ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hB : 0 < amplitude a b) :
+theorem signed_fibers (a b φ : ℝ) (hB : 0 < amplitude a b) :
     let A := center a b
     let B := amplitude a b
     let D := A ^ 2 - B ^ 2
@@ -649,7 +655,7 @@ theorem signed_fibers (a b φ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
     · intro r
       constructor
       · intro hh
-        obtain ⟨_, _, hcirc⟩ := (joint_image a b r φ ha hb hB).1.mp hh
+        obtain ⟨_, _, hcirc⟩ := (joint_image a b r φ).1.mp hh
         have hq := (circle_quadratic A B r φ).mp hcirc
         have hf : (r - lo) * (r - hi) = 0 := by
           dsimp [lo, hi]
@@ -657,7 +663,7 @@ theorem signed_fibers (a b φ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
         exact (mul_eq_zero.mp hf).imp sub_eq_zero.mp sub_eq_zero.mp
       · intro he
         have hr := he.elim (fun e ↦ e ▸ hlo) (fun e ↦ e ▸ hhi)
-        apply of_circle a b r φ ha hb hB hr hp
+        apply of_circle a b r φ hB.ne' hr hp
         apply (circle_quadratic A B r φ).mpr
         rcases he with rfl | rfl <;> dsimp [lo, hi] <;> linear_combination hd
     · rw [← hz, ← hd, sq_eq_zero_iff]
@@ -669,7 +675,7 @@ theorem signed_fibers (a b φ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
   · constructor
     · rintro ⟨θ, hθ⟩
       obtain ⟨_, hp, hcirc⟩ :=
-        (joint_image a b (radius a b θ) φ ha hb hB).1.mp ⟨θ, rfl, hθ⟩
+        (joint_image a b (radius a b θ) φ).1.mp ⟨θ, rfl, hθ⟩
       apply (admissible_bound hA hB hBA hp).1.mp
       rw [← (circle_quadratic A B (radius a b θ) φ).mp hcirc]
       positivity
@@ -679,7 +685,7 @@ theorem signed_fibers (a b φ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
   · intro θ hθ
     let r := radius a b θ
     obtain ⟨hr, hp, hcirc⟩ :=
-      (joint_image a b r φ ha hb hB).1.mp ⟨θ, rfl, hθ⟩
+      (joint_image a b r φ).1.mp ⟨θ, rfl, hθ⟩
     have hq := (circle_quadratic A B r φ).mp hcirc
     have he : r ^ 2 = A ^ 2 + B ^ 2 + 2 * A * B * cos θ := radius_sq a b θ
     have htan : |φ| = α ↔ r = A * cos φ := by
@@ -711,7 +717,7 @@ theorem signed_fibers (a b φ : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
 
 /-- The radial interval and the two signed angles for each radius, with the exact
 collinear seam and its equal-rapidity endpoint. -/
-theorem radial_fibers (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hB : 0 < amplitude a b) :
+theorem radial_fibers (a b : ℝ) (hB : 0 < amplitude a b) :
     let A := center a b
     let B := amplitude a b
     let β := fun r : ℝ ↦ arccos ((r ^ 2 + A ^ 2 - B ^ 2) / (2 * A * r))
@@ -722,7 +728,7 @@ theorem radial_fibers (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hB : 0 < amplit
     (∀ θ, (halfAngle a b θ = 0 ↔ cos θ = -1 ∨ cos θ = 1) ∧
       (radius a b θ = cosh ((a - b) / 2) ↔ cos θ = -1) ∧
       (radius a b θ = cosh ((a + b) / 2) ↔ cos θ = 1)) ∧
-    2 * arcosh (radius a b 0) = a + b ∧
+    2 * arcosh (radius a b 0) = |a + b| ∧
     2 * arcosh (radius a b π) = |a - b| ∧
     (a = b → radius a b π = 1 ∧ halfAngle a b π = 0) := by
   dsimp only
@@ -738,7 +744,7 @@ theorem radial_fibers (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hB : 0 < amplit
   have hrange (r : ℝ) : (∃ θ, radius a b θ = r) ↔ r ∈ Set.Icc (A - B) (A + B) := by
     constructor
     · rintro ⟨θ, rfl⟩
-      have hpos := (phase_coefficients (real_part_pos a b θ ha hb)).1
+      have hpos := (phase_coefficients (real_part_pos a b θ)).1
       change 0 < radius a b θ at hpos
       exact ⟨by nlinarith [hsq θ, mul_nonneg hAB.le (show 0 ≤ cos θ + 1 by
                   linarith [neg_one_le_cos θ])],
@@ -757,7 +763,7 @@ theorem radial_fibers (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hB : 0 < amplit
       nlinarith
   have endpoints (θ : ℝ) :
       (radius a b θ = A - B ↔ cos θ = -1) ∧ (radius a b θ = A + B ↔ cos θ = 1) := by
-    have hr : 0 < radius a b θ := (phase_coefficients (real_part_pos a b θ ha hb)).1
+    have hr : 0 < radius a b θ := (phase_coefficients (real_part_pos a b θ)).1
     constructor <;> constructor <;> intro h
     · have he := hsq θ
       rw [h] at he
@@ -774,7 +780,7 @@ theorem radial_fibers (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hB : 0 < amplit
       rw [h] at he
       nlinarith
   have hzero (θ : ℝ) : halfAngle a b θ = 0 ↔ cos θ = -1 ∨ cos θ = 1 := by
-    have ⟨hr, hp, _, hs⟩ := phase_coefficients (real_part_pos a b θ ha hb)
+    have ⟨hr, hp, _, hs⟩ := phase_coefficients (real_part_pos a b θ)
     change radius a b θ * sin (halfAngle a b θ) = B * sin θ at hs
     change |halfAngle a b θ| < π / 2 at hp
     rw [or_comm, ← sin_eq_zero_iff_cos_eq]
@@ -818,15 +824,15 @@ theorem radial_fibers (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hB : 0 < amplit
     refine ⟨fun φ ↦ ?_, ?_⟩
     · constructor
       · intro he
-        obtain ⟨_, hp, hc⟩ := (joint_image a b r φ ha hb hB).1.mp he
+        obtain ⟨_, hp, hc⟩ := (joint_image a b r φ).1.mp he
         have habs := hsqrange φ hp ((eqcos φ).mp hc)
         rcases le_total 0 φ with hφ | hφ
         · exact Or.inr (by rwa [abs_of_nonneg hφ] at habs)
         · exact Or.inl (by rw [abs_of_nonpos hφ] at habs; linarith)
       · rintro (rfl | rfl)
-        · exact of_circle a b r _ ha hb hB hr (by rwa [abs_neg, abs_of_nonneg hβ₀])
+        · exact of_circle a b r _ hB.ne' hr (by rwa [abs_neg, abs_of_nonneg hβ₀])
             ((eqcos _).mpr (by rw [cos_neg, hbcos]))
-        · exact of_circle a b r _ ha hb hB hr (by rwa [abs_of_nonneg hβ₀])
+        · exact of_circle a b r _ hB.ne' hr (by rwa [abs_of_nonneg hβ₀])
             ((eqcos _).mpr hbcos)
     · change arccos q = 0 ↔ _
       rw [arccos_eq_zero, ← (show q = 1 ↔ 1 ≤ q from
@@ -843,7 +849,8 @@ theorem radial_fibers (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hB : 0 < amplit
       ⟨hzero θ, endpoints θ⟩
   · have hr := (endpoints 0).2.mpr cos_zero
     change radius a b 0 = center a b + amplitude a b at hr
-    rw [hr, center_add_amplitude, arcosh_cosh (by linarith)]
+    rw [hr, center_add_amplitude, ← cosh_abs, arcosh_cosh (abs_nonneg _),
+      abs_div, abs_of_pos (show (0 : ℝ) < 2 by norm_num)]
     ring
   · have hr := (endpoints π).1.mpr cos_pi
     change radius a b π = center a b - amplitude a b at hr
