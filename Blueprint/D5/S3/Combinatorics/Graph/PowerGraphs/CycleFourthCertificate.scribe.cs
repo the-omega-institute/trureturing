@@ -53,7 +53,9 @@ internal sealed class CycleFourthCertificateDocument : IScribeDocumentDefinition
                     "The register stores four preceding bits. An appended one pays one unit for every zero in the register. "
                     + "The search caps the length, zero, one and rise counters at eleven, five, five and two. "
                     + "A verified return-cost potential prunes branches above budget ten. The rank decreases whenever "
-                    + "the capped state changes within budget, so the finite search covers walks of arbitrary length."),
+                    + "the capped state changes within budget, so the finite search covers walks of arbitrary length. "
+                    + "The private theorem certificate checks all sixteen seeds with fuel forty-eight. The fourth-power "
+                    + "classification uses this checked instance through the cyclic-word budget exclusion."),
                 Node("cycle-fourth-local-charge", "cyclicCharge",
                     "Charge at a cyclic position", charge, DescribeRole.Definition,
                     "The formula displays the positive-length specialization used by the theorem. "

@@ -14,7 +14,7 @@ $$\forall s : \operatorname{Fin}\left(16\right), (\forall xs : \operatorname{Lis
 
 *Commentary.*
 
-The register stores four preceding bits. An appended one pays one unit for every zero in the register. The search caps the length, zero, one and rise counters at eleven, five, five and two. A verified return-cost potential prunes branches above budget ten. The rank decreases whenever the capped state changes within budget, so the finite search covers walks of arbitrary length.
+The register stores four preceding bits. An appended one pays one unit for every zero in the register. The search caps the length, zero, one and rise counters at eleven, five, five and two. A verified return-cost potential prunes branches above budget ten. The rank decreases whenever the capped state changes within budget, so the finite search covers walks of arbitrary length. The private theorem certificate checks all sixteen seeds with fuel forty-eight. The fourth-power classification uses this checked instance through the cyclic-word budget exclusion.
 
 **Definition 1.2 (Charge at a cyclic position).**
 

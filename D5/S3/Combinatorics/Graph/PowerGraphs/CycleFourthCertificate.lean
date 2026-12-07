@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/PowerGraphs/CycleFourthCertificate
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: [mathlib/module/Mathlib.Data.Fintype.Fin]
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/PowerGraphs/CycleFourthIsoperimetry.classification; instance=D5/S3/Combinatorics/Graph/PowerGraphs/CycleFourthCertificate.certificate
    digest: Excludes low-cost split runs in cyclic binary words with four-bit history. -/
 
 import Mathlib.Algebra.BigOperators.Intervals
