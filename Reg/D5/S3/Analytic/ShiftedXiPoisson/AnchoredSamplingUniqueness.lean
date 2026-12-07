@@ -12,7 +12,8 @@ noncomputable section
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
 
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
-  (normalizedCost normalizedCost_strictConvex three_anchored_unique_optimum)
+  (legalRatios normalizedCost normalizedCost_strictConvex three_anchored_unique_optimum
+    three_design_unique_quadratic_gap)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling
   (optimal_three_anchored_ratios)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability (samplingMatrix)
@@ -185,6 +186,72 @@ def normalizedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
+private def quadraticGapArena : Arena where
+  signature := signature
+  Law R := ∀ {t : ℝ}, t ∈ Ioc (0 : ℝ) 1 →
+    let cost := R.readout () t
+    ∃ a ∈ Ioo (0 : ℝ) 1,
+      (∀ z : ℝ × ℝ, z ∈ legalRatios ∧ IsMinOn cost legalRatios z ↔ z = (a, 1)) ∧
+      ∀ x y : ℝ, 0 < x → x < y → y ≤ 1 →
+        cost (a, 1) + 3 * (8 - 2 * t) * (x / y - a) ^ 2 ≤ y ^ 3 * cost (x, y)
+
+private theorem zeroGapRejected : ¬ quadraticGapArena.Law zeroReadout := by
+  intro h
+  obtain ⟨a, _, hmin, _⟩ := h (t := 1) (by norm_num)
+  have isMin (x : ℝ) (hx : (x, 1) ∈ legalRatios) : (x, (1 : ℝ)) = (a, 1) := by
+    apply (hmin (x, 1)).mp
+    refine ⟨hx, ?_⟩
+    intro z hz
+    change (0 : ℝ) ≤ 0
+    exact le_rfl
+  have hthird := congrArg Prod.fst (isMin (1 / 3) (by norm_num [legalRatios]))
+  have hhalf := congrArg Prod.fst (isMin (1 / 2) (by norm_num [legalRatios]))
+  norm_num at hthird hhalf
+  linarith
+
+def quadraticGapFamily : Registration quadraticGapArena
+    (type_of% @three_design_unique_quadratic_gap) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@three_design_unique_quadratic_gap, zeroReadout, zeroGapRejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity quadraticGapArena.Law
+    actual zeroReadout zeroGapRejected
+  dependence := dependence
+
+set_option linter.style.longLine false in
+def quadraticGapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@three_design_unique_quadratic_gap) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness.three_design_unique_quadratic_gap.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness.quadraticGapFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨quadraticGapArena⟩
+  objectArena := .source ⟨quadraticGapArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source quadraticGapArena ⟨quadraticGapFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "value"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

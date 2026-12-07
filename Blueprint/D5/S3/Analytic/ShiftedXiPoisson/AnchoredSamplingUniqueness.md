@@ -22,8 +22,23 @@ At y = 1, subtract t²/2 from the exact scaled norm and divide by the positive f
 
 The denominators use positive affine factors on the entire interval. Negative logarithms of those factors are convex. Applying the increasing convex exponential shows that each term is convex, with strict convexity supplied by 1/x². The final term has coefficient zero when t = 1, so the argument includes the endpoint. The attained minimum is already known to occur at y = 1. Strict convexity then identifies all minimizers with the same ordered pair. The exact dependence of its inner ratio on the scale remains a separate question.
 
+**Theorem 1.2 (Quadratic cost gap for three anchored readings).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_unique_quadratic_gap`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_unique_quadratic_gap` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Fix 0 < t ≤ 1. Use the original readings at depths 0, tx and ty with a common absolute tolerance and a multiplicity cap of three. Let C(t,x,y) be πt³ times the induced infinity norm of the inverse sampling matrix. The unique minimizer is (xₜ,1). For every 0 < x < y ≤ 1, y³ C(t,x,y) ≥ C(t,xₜ,1) + 3(8−2t)(x/y−xₜ)².
+
+The normalized unit-depth cost remains convex after subtracting 3r². The tangent remainder for r⁻²−3r² is nonnegative on (0,1), and the other terms are convex with nonnegative coefficients. A segment from the minimizer to r bounds the cost increase below by three times the squared distance. The affine normalization restores 8−2t, and scale order compares the unit-depth cost at r=x/y with y³ C(t,x,y). This gives a sufficient modulus on the full scale interval, including t=1.
+
 ## References
 
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_anchored_unique_optimum`
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_unique_quadratic_gap`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling](AnchoredOptimalSampling.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability](AnchoredSamplingStability.md)

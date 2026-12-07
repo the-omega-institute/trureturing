@@ -8,6 +8,7 @@
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling
 import Mathlib.Analysis.Convex.Continuous
+import Mathlib.Analysis.Convex.Strong
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-! The positive-scale three-reading cost has a unique optimal design. -/
@@ -23,7 +24,9 @@ noncomputable section
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
 
 open AnchoredSamplingStability (samplingMatrix three_anchored_inverse_norm)
-open AnchoredOptimalSampling (optimal_three_anchored_ratios threeDesignCost)
+open AnchoredOptimalSampling
+  (optimal_three_anchored_ratios threeDesignCost threeDesignCost_eq threeDesignCost_unit
+    threeUnitCost threeUnitCost_strictAnti_scale)
 
 def normalizedCost (t x : ℝ) : ℝ :=
   (1 + Real.sqrt (1 - t * x)) / (x ^ 2 * (1 - x)) - t / (4 * x)
@@ -53,59 +56,111 @@ private theorem convex_exp_convex {f : ℝ → ℝ} (hf : ConvexOn ℝ (Ioo 0 1)
   have himage := (hf.1.isPreconnected.image f (hf.continuousOn isOpen_Ioo)).convex
   exact (convexOn_exp.subset (subset_univ _) himage).comp hf (Real.exp_monotone.monotoneOn _)
 
-private theorem strictConvex_exp_strictConvex {f : ℝ → ℝ}
-    (hf : StrictConvexOn ℝ (Ioo 0 1) f) :
-    StrictConvexOn ℝ (Ioo 0 1) (fun x => Real.exp (f x)) := by
-  have himage := (hf.1.isPreconnected.image f (hf.convexOn.continuousOn isOpen_Ioo)).convex
-  exact (convexOn_exp.subset (subset_univ _) himage).comp_strictConvexOn hf
-    (Real.exp_strictMono.strictMonoOn _)
+private theorem reciprocal_residual_tangent {a b : ℝ}
+    (ha : a ∈ Ioo 0 1) (hb : b ∈ Ioo 0 1) :
+    (a ^ 2)⁻¹ - 3 * a ^ 2 + (-(2 / a ^ 3) - 6 * a) * (b - a) ≤
+      (b ^ 2)⁻¹ - 3 * b ^ 2 := by
+  have a2 : a ^ 2 ≤ 1 := by
+    simpa using pow_le_pow_left₀ ha.1.le ha.2.le 2
+  have a3 : a ^ 3 ≤ 1 := by
+    simpa using pow_le_pow_left₀ ha.1.le ha.2.le 3
+  have b2 : b ^ 2 ≤ 1 := by
+    simpa using pow_le_pow_left₀ hb.1.le hb.2.le 2
+  have b2b : b ^ 2 ≤ b := by
+    nlinarith only [mul_nonneg hb.1.le (sub_nonneg.mpr hb.2.le)]
+  have hab_a : a ^ 3 * b ^ 2 ≤ a := calc
+    a ^ 3 * b ^ 2 = a * (a ^ 2 * b ^ 2) := by ring
+    _ ≤ a * (1 * 1) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul a2 b2 (sq_nonneg b) (by norm_num)) ha.1.le
+    _ = a := by ring
+  have hab_b : a ^ 3 * b ^ 2 ≤ b := calc
+    a ^ 3 * b ^ 2 ≤ 1 * b ^ 2 := mul_le_mul_of_nonneg_right a3 (sq_nonneg b)
+    _ ≤ b := by simpa using b2b
+  have hfrac : 0 ≤ (a + 2 * b - 3 * (a ^ 3 * b ^ 2)) / (a ^ 3 * b ^ 2) :=
+    div_nonneg (by linarith only [hab_a, hab_b]) (mul_nonneg (pow_nonneg ha.1.le _) (sq_nonneg b))
+  have hid :
+      (b ^ 2)⁻¹ - 3 * b ^ 2 -
+        ((a ^ 2)⁻¹ - 3 * a ^ 2 + (-(2 / a ^ 3) - 6 * a) * (b - a)) =
+        (b - a) ^ 2 * ((a + 2 * b - 3 * (a ^ 3 * b ^ 2)) / (a ^ 3 * b ^ 2)) := by
+    field_simp [ha.1.ne', hb.1.ne']
+    ring
+  exact sub_nonneg.mp (hid ▸ mul_nonneg (sq_nonneg (b - a)) hfrac)
 
-theorem normalizedCost_strictConvex {t : ℝ} (ht : t ∈ Ioc 0 1) :
-    StrictConvexOn ℝ (Ioo 0 1) (normalizedCost t) := by
+private theorem convex_reciprocal_residual :
+    ConvexOn ℝ (Ioo (0 : ℝ) 1) (fun a => (a ^ 2)⁻¹ - 3 * a ^ 2) := by
+  refine ⟨convex_Ioo .., ?_⟩
+  intro a ha b hb p q hp hq hpq
+  let w := p * a + q * b
+  have hw : w ∈ Ioo (0 : ℝ) 1 := (convex_Ioo 0 1) ha hb hp hq hpq
+  have hA := mul_le_mul_of_nonneg_left (reciprocal_residual_tangent hw ha) hp
+  have hB := mul_le_mul_of_nonneg_left (reciprocal_residual_tangent hw hb) hq
+  change (w ^ 2)⁻¹ - 3 * w ^ 2 ≤
+    p * ((a ^ 2)⁻¹ - 3 * a ^ 2) + q * ((b ^ 2)⁻¹ - 3 * b ^ 2)
+  calc
+    _ = p * ((w ^ 2)⁻¹ - 3 * w ^ 2 + (-(2 / w ^ 3) - 6 * w) * (a - w)) +
+        q * ((w ^ 2)⁻¹ - 3 * w ^ 2 + (-(2 / w ^ 3) - 6 * w) * (b - w)) := by
+      have hw_eq : p * a + q * b = w := rfl
+      linear_combination -((w ^ 2)⁻¹ - 3 * w ^ 2) * hpq -
+        (-(2 / w ^ 3) - 6 * w) * hw_eq + (-(2 / w ^ 3) - 6 * w) * w * hpq
+    _ ≤ _ := add_le_add hA hB
+
+private theorem normalizedCost_residual_convex {t : ℝ} (ht : t ∈ Ioc 0 1) :
+    ConvexOn ℝ (Ioo 0 1) (fun x => normalizedCost t x - 3 * x ^ 2) := by
   let u (x : ℝ) := -Real.log x
   let v (x : ℝ) := -Real.log (1 - x)
   let w (x : ℝ) := -Real.log (1 - t * x) / 2
-  have hu : StrictConvexOn ℝ (Ioo 0 1) u := strictConvex_negLog
+  have hu : ConvexOn ℝ (Ioo 0 1) u := strictConvex_negLog.convexOn
   have hv : ConvexOn ℝ (Ioo 0 1) v := by
     simpa only [v, neg_one_mul, sub_eq_add_neg] using
       convex_negLog_affine 1 (-1) (fun x hx => by linarith [hx.2])
+  have hbase (x : ℝ) (hx : x ∈ Ioo 0 1) : 0 < 1 - t * x :=
+    sub_pos.mpr ((mul_le_of_le_one_left hx.1.le ht.2).trans_lt hx.2)
   have hw : ConvexOn ℝ (Ioo 0 1) w := by
     have h := convex_negLog_affine 1 (-t) (fun x hx => by
-      have htx := mul_le_of_le_one_left hx.1.le ht.2
-      nlinarith only [htx, hx.2])
+      simpa only [sub_eq_add_neg, neg_mul] using hbase x hx)
     convert h.smul (c := 1 / 2) (by norm_num) using 1
     ext x
     simp only [w, smul_eq_mul, neg_mul, sub_eq_add_neg]
     ring
-  have hp : StrictConvexOn ℝ (Ioo 0 1) (u + u) := hu.add hu
+  have hp := hu.add hu
   have hA : ConvexOn ℝ (Ioo 0 1) fun x => (1 - t / 4) * Real.exp (u x) :=
-    (convex_exp_convex hu.convexOn).smul (by linarith [ht.2])
+    (convex_exp_convex hu).smul (by linarith [ht.2])
   have hB : ConvexOn ℝ (Ioo 0 1) fun x => t * Real.exp ((u + u + w) x) :=
-    (convex_exp_convex (hp.convexOn.add hw)).smul ht.1.le
+    (convex_exp_convex (hp.add hw)).smul ht.1.le
   have hC : ConvexOn ℝ (Ioo 0 1) fun x => (1 - t) * Real.exp ((u + u + v + w) x) :=
-    (convex_exp_convex ((hp.convexOn.add hv).add hw)).smul (sub_nonneg.mpr ht.2)
-  have H := ((((strictConvex_exp_strictConvex hp).add_convexOn hA).add_convexOn
-    (convex_exp_convex hv)).add_convexOn hB).add_convexOn hC
+    (convex_exp_convex ((hp.add hv).add hw)).smul (sub_nonneg.mpr ht.2)
+  have H := (((convex_reciprocal_residual.add hA).add
+    (convex_exp_convex hv)).add hB).add hC
   apply H.congr
   intro x hx
-  have hbase : 0 < 1 - t * x := sub_pos.mpr ((mul_le_of_le_one_left hx.1.le ht.2).trans_lt hx.2)
-  have hs : 0 < Real.sqrt (1 - t * x) := Real.sqrt_pos.2 hbase
+  have hs : 0 < Real.sqrt (1 - t * x) := Real.sqrt_pos.2 (hbase x hx)
   have hh : Real.exp (w x) = (Real.sqrt (1 - t * x))⁻¹ := by
     have h : -(Real.log (1 - t * x)) / 2 = -(Real.log (1 - t * x) * (1 / 2)) := by ring
     dsimp only [w]
-    rw [h, Real.exp_neg, ← Real.rpow_def_of_pos hbase, Real.sqrt_eq_rpow]
+    rw [h, Real.exp_neg, ← Real.rpow_def_of_pos (hbase x hx), Real.sqrt_eq_rpow]
   dsimp only [Pi.add_apply]
   simp only [Real.exp_add, u, v, Real.exp_neg, Real.exp_log hx.1,
     Real.exp_log (sub_pos.mpr hx.2), hh]
   unfold normalizedCost
   let s := Real.sqrt (1 - t * x)
-  change x⁻¹ * x⁻¹ + (1 - t / 4) * x⁻¹ + (1 - x)⁻¹ +
+  change (x ^ 2)⁻¹ - 3 * x ^ 2 + (1 - t / 4) * x⁻¹ + (1 - x)⁻¹ +
     t * (x⁻¹ * x⁻¹ * s⁻¹) + (1 - t) * (x⁻¹ * x⁻¹ * (1 - x)⁻¹ * s⁻¹) =
-      (1 + s) / (x ^ 2 * (1 - x)) - t / (4 * x)
-  have hss : s ^ 2 = 1 - t * x := Real.sq_sqrt hbase.le
+      (1 + s) / (x ^ 2 * (1 - x)) - t / (4 * x) - 3 * x ^ 2
+  have hss : s ^ 2 = 1 - t * x := Real.sq_sqrt (hbase x hx).le
   field_simp [hx.1.ne', (sub_pos.mpr hx.2).ne', hs.ne']
   have hinv : s * s⁻¹ = 1 := mul_inv_cancel₀ hs.ne'
   linear_combination -4 * s⁻¹ * hss + 4 * s * hinv
+
+
+private theorem normalizedCost_strongConvex {t : ℝ} (ht : t ∈ Ioc 0 1) :
+    StrongConvexOn (Ioo (0 : ℝ) 1) 6 (normalizedCost t) := by
+  rw [strongConvexOn_iff_convex]
+  simpa only [Real.norm_eq_abs, sq_abs, show (6 : ℝ) / 2 = 3 by norm_num] using
+    normalizedCost_residual_convex ht
+
+theorem normalizedCost_strictConvex {t : ℝ} (ht : t ∈ Ioc 0 1) :
+    StrictConvexOn ℝ (Ioo 0 1) (normalizedCost t) :=
+  (normalizedCost_strongConvex ht).strictConvexOn (by norm_num)
 
 def legalRatios : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
 
@@ -172,5 +227,94 @@ theorem three_anchored_unique_optimum {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
   change normalizedCost t (p * x + q * y) < p * normalizedCost t x + q * normalizedCost t y at hab
   have hscaled := mul_lt_mul_of_pos_left hab hpos
   linear_combination hscaled - (t ^ 2 / 2) * hpq
+
+private theorem quadratic_gap_at_isMinOn {f : ℝ → ℝ} {s : Set ℝ} {a b : ℝ}
+    (hconv : StrongConvexOn s 6 f) (ha : a ∈ s) (hb : b ∈ s)
+    (hmin : IsMinOn f s a) : f a + 3 * (b - a) ^ 2 ≤ f b := by
+  let d := 3 * (b - a) ^ 2
+  let g := f b - f a
+  change f a + d ≤ f b
+  by_contra! h
+  have hgd : g < d := by dsimp [g]; linarith only [h]
+  have hg : 0 ≤ g := sub_nonneg.mpr (hmin hb)
+  have hd : 0 < d := hg.trans_lt hgd
+  let q := (d - g) / (2 * d)
+  have hq : 0 < q := div_pos (sub_pos.mpr hgd) (by positivity)
+  have hqd : q * d = (d - g) / 2 := by
+    dsimp [q]
+    field_simp [hd.ne']
+  have hq1 : q ≤ 1 := by
+    simpa [div_self hd.ne'] using (show q ≤ d / d from (le_div_iff₀ hd).mpr
+      (by linarith only [hqd, hg, hd]))
+  have hpq : 1 - q + q = 1 := by ring
+  have hp : 0 ≤ 1 - q := sub_nonneg.mpr hq1
+  have hz := hconv.1 ha hb hp hq.le hpq
+  have hm : f a ≤ f ((1 - q) * a + q * b) := hmin hz
+  have hc := hconv.2 ha hb hp hq.le hpq
+  simp only [smul_eq_mul, Real.norm_eq_abs, sq_abs, show (6 : ℝ) / 2 = 3 by norm_num] at hc
+  have hsq : (a - b) ^ 2 = (b - a) ^ 2 := by ring
+  rw [hsq] at hc
+  have hbound : q * ((1 - q) * d) ≤ q * g := by
+    have heq : (1 - q) * q * (3 * (b - a) ^ 2) = q * ((1 - q) * d) := by dsimp [d]; ring
+    rw [heq] at hc
+    dsimp [g]
+    linarith only [hm, hc]
+  have hdle := le_of_mul_le_mul_left hbound hq
+  have hsplit : (1 - q) * d = d - q * d := by ring
+  linarith only [hdle, hqd, hgd, hsplit]
+
+private theorem normalizedCost_gap {t a b : ℝ} (ht : t ∈ Ioc 0 1)
+    (ha : a ∈ Ioo 0 1) (hb : b ∈ Ioo 0 1)
+    (hmin : IsMinOn (normalizedCost t) (Ioo 0 1) a) :
+    normalizedCost t a + 3 * (b - a) ^ 2 ≤ normalizedCost t b := by
+  exact quadratic_gap_at_isMinOn (normalizedCost_strongConvex ht) ha hb hmin
+
+private theorem threeDesignCost_scale_compare {t x y : ℝ} (ht : t ∈ Ioc 0 1)
+    (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
+    threeDesignCost t (x / y) 1 ≤ y ^ 3 * threeDesignCost t x y := by
+  have hy0 : 0 < y := hx.trans hxy
+  have hz : x / y ∈ Ioo 0 1 := ⟨div_pos hx hy0, (div_lt_one hy0).2 hxy⟩
+  have htyle : t * y ≤ t := mul_le_of_le_one_right ht.1.le hy
+  have hty : t * y ∈ Ioc 0 1 := ⟨mul_pos ht.1 hy0, htyle.trans ht.2⟩
+  rw [threeDesignCost_unit ht hz, threeDesignCost_eq ht hx hxy hy, mul_comm (y ^ 3),
+    div_mul_cancel₀ _ (pow_ne_zero _ hy0.ne')]
+  exact (threeUnitCost_strictAnti_scale hz).antitoneOn hty ht htyle
+
+private theorem three_design_quadratic_gap {t a x y : ℝ} (ht : t ∈ Ioc 0 1)
+    (ha : a ∈ Ioo 0 1)
+    (hmin : IsMinOn (fun z : ℝ × ℝ => threeDesignCost t z.1 z.2) legalRatios (a, 1))
+    (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
+    threeDesignCost t a 1 + 3 * (8 - 2 * t) * (x / y - a) ^ 2 ≤
+      y ^ 3 * threeDesignCost t x y := by
+  have hy0 : 0 < y := hx.trans hxy
+  have hz : x / y ∈ Ioo 0 1 := ⟨div_pos hx hy0, (div_lt_one hy0).2 hxy⟩
+  have hgap := normalizedCost_gap ht ha hz (normalize_minimizer ht ha hmin)
+  have hA : 0 ≤ 8 - 2 * t := by linarith [ht.2]
+  have hscaled := mul_le_mul_of_nonneg_left hgap hA
+  apply le_trans _ (threeDesignCost_scale_compare ht hx hxy hy)
+  rw [samplingCost_normalize ht ha, samplingCost_normalize ht hz]
+  linarith only [hscaled]
+
+set_option maxHeartbeats 400000 in
+/-- The cost of any legal design controls the squared error in its inner-to-outer ratio. -/
+theorem three_design_unique_quadratic_gap {t : ℝ} (ht : t ∈ Ioc 0 1) :
+    let cost (z : ℝ × ℝ) := threeDesignCost t z.1 z.2
+    ∃ a ∈ Ioo (0 : ℝ) 1,
+      (∀ z : ℝ × ℝ, z ∈ legalRatios ∧ IsMinOn cost legalRatios z ↔ z = (a, 1)) ∧
+      ∀ x y : ℝ, 0 < x → x < y → y ≤ 1 →
+        cost (a, 1) + 3 * (8 - 2 * t) * (x / y - a) ^ 2 ≤ y ^ 3 * cost (x, y) := by
+  have hu := (three_anchored_unique_optimum ht).2
+  change ∃! z, z ∈ legalRatios ∧
+    IsMinOn (fun p : ℝ × ℝ => threeDesignCost t p.1 p.2) legalRatios z at hu
+  obtain ⟨⟨a, b⟩, ⟨hlegal, hmin⟩, hunique⟩ := hu
+  have hb := ((optimal_three_anchored_ratios ht).2 (a, b) hlegal hmin).1
+  change b = 1 at hb
+  subst b
+  have ha : a ∈ Ioo 0 1 := ⟨hlegal.1, hlegal.2.1⟩
+  refine ⟨a, ha, fun z => ⟨fun hz => hunique z hz, ?_⟩, ?_⟩
+  · rintro rfl
+    exact ⟨hlegal, hmin⟩
+  · intro x y hx hxy hy
+    exact three_design_quadratic_gap ht ha hmin hx hxy hy
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
