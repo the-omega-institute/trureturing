@@ -93,6 +93,19 @@ bare edges at exterior boundary rank eight.
 
 [Complete seven-bare-edge exclusion and independent audit](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7497814935)
 
+With exactly six bare exterior edges, the retained period image
+\(U\) is a line contained in the supporting three-plane \(W\).
+A zero retained image would force a rank-three area fibre on at
+most six marks, which the forward-cap endpoint test excludes.
+If \(U\) were outside \(W\), projection to \(V/U\) would preserve
+the entire three-dimensional contraction image. The line and
+plane cases force six projected nonzero marks and three independent
+participating word directions. The exact three-plane test covers
+837,479 kernels on 41 marked graphs. The remaining 309 endpoint
+candidates have no allowed type set with the required area fibre.
+
+[Six-bare-edge period restriction and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7498469489)
+
 If a period coloop has a coordinate direction outside the triple
 radical, deleting its endpoints leaves at least five nonflat
 neighbour edges. All four bare edges of its universal punctured
