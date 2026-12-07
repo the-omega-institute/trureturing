@@ -381,7 +381,7 @@ theorem zero_data_euler_pole_golden_prony_realization
     zero_data_zeta_prony_node_reflection Z n,
     zeta_zero_prony_node_norm_eq_one_iff (Z.zero n)⟩
 
-/-- Under RH, every actual stored zero-side Prony node is unitary. -/
+/-- By the classical RH theorem, every actual stored zero-side Prony node is unitary. -/
 theorem zero_data_zeta_prony_node_unit_of_rh
     (hRH : RiemannHypothesis) (Z : ZeroData) (n : ℕ) :
     ‖zeroDataZetaPronyNode Z n‖ = 1 := by

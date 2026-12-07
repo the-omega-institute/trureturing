@@ -16,7 +16,7 @@ $$\forall Z \in \operatorname{ZeroData}\left(\right), omega \in \mathbb{R},\; \l
 
 The phase density is constructed from the logarithmic derivative of the canonical entire xi reading. The counting measure is built independently from a duplicate-free exhaustive zero enumeration.
 
-Under the critical-line hypothesis and the preceding logarithmic-derivative zero expansion, integration against the weighted sum of Dirac masses is exactly the sum of translated Poisson kernels.
+Apply the preceding logarithmic-derivative zero expansion with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis. Integration against the weighted sum of Dirac masses is exactly the sum of translated Poisson kernels.
 
 ## References
 

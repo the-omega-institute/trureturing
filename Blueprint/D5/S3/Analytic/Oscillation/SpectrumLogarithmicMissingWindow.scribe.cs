@@ -61,7 +61,7 @@ internal sealed class SpectrumLogarithmicMissingWindowDocument : IScribeDocument
                         + "The orbit supplies a closed score-time interval starting above A/r, "
                         + "and scaling by r gives the stated interval.")),
                     Paragraph(Text(
-                        "For positive zeta ordinates, assume RH and rational linear independence "
+                        "For positive zeta ordinates, assume rational linear independence "
                         + "of the distinct ordinates. The weight is mγ γ/(1/4+γ²), with analytic "
                         + "multiplicity mγ and inclusive cutoff γ ≤ T. The harmonic mass estimate "
                         + "gives coefficient 1/(4π). "), Ref(
@@ -70,7 +70,7 @@ internal sealed class SpectrumLogarithmicMissingWindowDocument : IScribeDocument
                         "The analytic input is the bounded average of the normalized Montgomery "
                         + "sum against 2(1−α) on 0 ≤ α ≤ 1. Baluyot, Goldston, Suriajaya and "
                         + "Turnage-Butterbaugh (arXiv:2306.04799, Theorem 1) give this by "
-                        + "integrating their uniform formula. Under RH, each ordinate difference "
+                        + "integrating their uniform formula. By the Riemann Hypothesis, each ordinate difference "
                         + "contributes a nonnegative multiple of the triangular cosine transform. "
                         + "This transform is 1 at zero and 2(1−cos z)/z² elsewhere. The raw diagonal "
                         + "is the sum of squared multiplicities. In the normalized average the "

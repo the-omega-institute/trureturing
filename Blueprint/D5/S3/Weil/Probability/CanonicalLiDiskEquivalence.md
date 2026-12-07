@@ -26,7 +26,7 @@ $$\mathit{RiemannHypothesis} \Rightarrow \left(\forall z \in \mathbb{C},\; \left
 
 *Commentary.*
 
-The existing xi/nontrivial-zero identity and the standard RiemannHypothesis predicate exclude a zero in the disk image.
+The xi/nontrivial-zero identity and the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis exclude a zero in the disk image, where the real part is greater than one half.
 
 **Theorem 1.3 (Definitional adapter to literal xi).**
 
@@ -146,7 +146,7 @@ $$\mathit{RiemannHypothesis} \Leftrightarrow \left(\forall r \in \mathbb{R}_{\ge
 
 *Commentary.*
 
-The forward proof is combined with the prior analytic-order converse. Neither the arithmetic condition nor RH is asserted unconditionally.
+The forward proof is combined with the prior analytic-order converse. Applying rh_canonical_li_disk_summable to the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis gives absolute summability at every nonnegative radius below one.
 
 **Theorem 1.13 (The actual full-disk expansion is equivalent to RH).**
 

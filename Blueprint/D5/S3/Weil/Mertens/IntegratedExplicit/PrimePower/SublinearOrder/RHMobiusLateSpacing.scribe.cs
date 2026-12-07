@@ -15,7 +15,7 @@ internal sealed class RHMobiusLateSpacingDocument : IScribeDocumentDefinition
             DeclarationHandle.Create(Owner + ".prime_window_mobius_late_spacing_of_rh"),
             H("The signed prime-window bound with a logarithmic starting point"), StatementSource.FromAuthor(WindowEstimate()), AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("RH denotes Mathlib RiemannHypothesis. The window discrepancy is the integral of "
+                Paragraph(Text("The window estimate takes its RH argument from the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, which puts every nontrivial zero in the spectral primitives on the critical line. The window discrepancy is the integral of "
                     + "max(−primeTail(x),0)/sqrt(x) on [a,B] minus 2 log(B/a). The tail primeTail(x) integrates "
                     + "(θ(t)−t)/t² over t>x, where θ(t) sums log p over primes p≤t.")),
                 Paragraph(Text("The zero series use all actual nontrivial zero occurrences, "

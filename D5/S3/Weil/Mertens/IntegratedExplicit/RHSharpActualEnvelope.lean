@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Under RH the full zero mass bounds G and recurs at arbitrarily late natural arguments. -/
+   digest: By the classical RH theorem, the full zero mass bounds G and recurs at arbitrarily late natural arguments. -/
 
 import D5.S3.Weil.Mertens.IntegratedExplicit.WholeFormula
 import D5.S3.Weil.ZetaBridge.RhLocatesZeroData
@@ -14,7 +14,7 @@ import Mathlib.Topology.Algebra.Group.SubmonoidClosure
 import Mathlib.Tactic
 
 /-! The complete phase series and the exact arithmetic residual give both real-axis control
-and arbitrarily late natural recurrence under RH. -/
+and arbitrarily late natural recurrence using classical RH. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -31,13 +31,13 @@ namespace D5.S3.Weil.Mertens.IntegratedExplicit.RHSharpActualEnvelope
 
 def G (y : ℝ) : ℝ := Real.exp (-y / 2) * U (Real.exp y)
 
-/-- Under RH, each actual zero occurrence has real part one half. -/
+/-- By the classical RH theorem, each actual zero occurrence has real part one half. -/
 lemma on_line (hRH : RiemannHypothesis) (k : ℕ) :
     (actualZero k).re = 1 / 2 := by
   simpa only [actualZero, D5.S3.Weil.Convention.criticalAbscissa] using
     zeroData_zero_on_critical_line_of_rh hRH actualData (actualOccurrenceEquiv k).1
 
-/-- Under RH, each actual zero coefficient is a positive real reciprocal. -/
+/-- By the classical RH theorem, each actual zero coefficient is a positive real reciprocal. -/
 lemma coeff_real (hRH : RiemannHypothesis) (k : ℕ) :
     actualCoeff k = ((1 / (1 / 4 + (actualZero k).im ^ 2) : ℝ) : ℂ) := by
   have hd : actualZero k * (1 - actualZero k) =
@@ -48,7 +48,7 @@ lemma coeff_real (hRH : RiemannHypothesis) (k : ℕ) :
         on_line hRH k] <;> ring
   simp only [actualCoeff, hd, Complex.ofReal_div, Complex.ofReal_one]
 
-/-- Under RH, the sum of the norms of all actual zero coefficients is the first Li mass. -/
+/-- By the classical RH theorem, the sum of the norms of all actual zero coefficients is the first Li mass. -/
 lemma coeff_norm_hasSum (hRH : RiemannHypothesis) :
     HasSum (fun k : ℕ => ‖actualCoeff k‖) firstLiMass := by
   have hn (k : ℕ) : ‖actualCoeff k‖ = (actualCoeff k).re := by

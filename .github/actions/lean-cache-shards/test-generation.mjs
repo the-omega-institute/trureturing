@@ -53,9 +53,9 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
     if (options?.lookupOnly) {
       assert.deepEqual(prefixes, [key]);
       if (process.env.LOOKUP_SERVICE_FAILURE) throw new Error('HTTP 503 Service Unavailable');
-      return process.env.LOOKUP_RESULT || fs.readdirSync(process.env.CHECKPOINT_STORE).find(candidate => candidate.startsWith(key));
+      return process.env.LOOKUP_RESULT || fs.readdirSync(process.env.CHECKPOINT_STORE).find(candidate => !candidate.includes(".") && candidate.startsWith(key));
     }
-    assert.deepEqual(prefixes, []);
+    assert.deepEqual(prefixes, key.includes("-retry-") ? [] : [key + "-retry-"]);
     if (throttleOnce(storage, "get")) return undefined;
     if (process.env.RESTORE_DIAGNOSTIC) {
       require("@actions/core")[process.env.RESTORE_DIAGNOSTIC]("cache service failure");
@@ -70,9 +70,11 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
       fs.renameSync(storage + ".reserved", storage);
       return undefined;
     }
-    if (!fs.existsSync(storage)) return undefined;
-    fs.copyFileSync(storage, paths[0]);
-    return key;
+    const matched = fs.existsSync(storage) ? key : fs.readdirSync(process.env.CHECKPOINT_STORE)
+      .find(candidate => prefixes.some(prefix => candidate.startsWith(prefix)));
+    if (!matched) return undefined;
+    fs.copyFileSync(checkpointStorage(paths, matched), paths[0]);
+    return matched;
   }
   if (paths[0].startsWith("build/lean-cache/modules/")) {
     const storage = key + "." + paths[0].split("/")[3];
@@ -109,6 +111,16 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
 exports.saveCache = async function(paths, key) {
   if (key.startsWith("lean-compiler-")) {
     const storage = checkpointStorage(paths, key);
+    if (key === process.env.ORPHAN_KEY) {
+      const core = require("@actions/core");
+      if (!fs.existsSync(storage + ".busy")) {
+        fs.writeFileSync(storage + ".busy", "");
+        core.warning("uploadCacheArchiveSDK: internal error uploading cache archive: The server is busy.");
+      } else {
+        core.warning("Unable to reserve cache: another job may be creating this cache.");
+      }
+      return -1;
+    }
     if (throttleOnce(storage, "put")) return -1;
     if (fs.existsSync(storage) || fs.existsSync(storage + ".reserved")) return -1;
     fs.copyFileSync(paths[0], storage, fs.constants.COPYFILE_EXCL);
@@ -379,6 +391,26 @@ esac
   await assert.rejects(readFile(join(root, 'received-receipts.json')), { code: 'ENOENT' });
 });
 
+test('historical compiler jobs use the protected checkpoint CLI and the pinned assignment action', async t => {
+  const { root, env } = await fixture(t);
+  const dir = join(root, '.github/actions/lean-cache-shards');
+  await mkdir(dir, { recursive: true });
+  const entry = join(dir, 'run.mjs');
+  await writeFile(entry, "console.log('historical assignment');");
+  const install = fileURLToPath(new URL('../../scripts/install-release-tools.sh', import.meta.url));
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const setup = spawnSync('bash', [install, '--compiler-checkpoints-only'], { cwd: root, encoding: 'utf8' });
+    assert.equal(setup.status, 0, setup.stderr);
+  }
+  const invoke = args => spawnSync(process.execPath, [entry, ...args], {
+    cwd: root, env: { ...env, GITHUB_EVENT_NAME: 'pull_request' }, encoding: 'utf8',
+  });
+  assert.equal(invoke(['compiler-assigned']).stdout.trim(), 'historical assignment');
+  const denied = invoke(['compiler-cache-get']);
+  assert.equal(denied.status, 1);
+  assert.match(denied.stderr, /protected dev Release publisher/);
+});
+
 test('compiler checkpoints cross runners, verify reserved entries and rebuild only on eviction', async t => {
   const publisher = await fixture(t);
   const worker = await fixture(t);
@@ -477,6 +509,28 @@ esac
     await writeFile(cacheFile + '.reserved', bytes);
     const race = invoke(publisher, put);
     assert.equal(race.status, 0, race.stderr);
+    if (kind === 'unit') {
+      await rm(cacheFile);
+      const recover = invoke(publisher, put, { ORPHAN_KEY: key });
+      assert.equal(recover.status, 0, recover.stderr);
+      assert.match(recover.stdout, /Retrying Actions Cache request/);
+      await rm(cacheFile + '.busy');
+      const retryKeys = (await readdir(storage)).filter(candidate => candidate.startsWith(key + '-retry-'));
+      assert.equal(retryKeys.length, 1);
+      assert.match(retryKeys[0].slice(key.length), /^-retry-[0-9a-f]{16}$/);
+      const retried = invoke(worker, get, child);
+      assert.equal(retried.status, 0, retried.stderr);
+      assert.equal(await readFile(output, 'utf8'), bytes);
+      const lookup = invoke(worker, ['compiler-cache-lookup', kind, id, join(worker.root, 'lookup.json')],
+        { ...child, GITHUB_EVENT_PATH: join(worker.root, 'event.json') });
+      assert.equal(lookup.status, 0, lookup.stderr);
+      assert.deepEqual(JSON.parse(await readFile(join(worker.root, 'lookup.json'))), { sha256: digest, bytes: size });
+      await writeFile(join(worker.root, 'inventory'), JSON.stringify({ actions_caches: [{ ...row, key: retryKeys[0] }] }));
+      assert.equal(invoke(worker, ['compiler-cache-list', kind, listFile]).status, 0);
+      assert.deepEqual(JSON.parse(await readFile(listFile)), [{ id, sha256: digest, bytes: size }]);
+      assert.equal(invoke(publisher, put, { ORPHAN_KEY: key }).status, 0);
+      assert.equal((await readdir(storage)).filter(candidate => candidate.startsWith(key + '-retry-')).length, 1);
+    }
   }
   const invalidCatalog = invoke(publisher, ['compiler-cache-put', 'catalog', 'a'.repeat(64), digest, String(size), input]);
   assert.match(invalidCatalog.stderr, /invalid compiler checkpoint address/);
@@ -915,7 +969,7 @@ test('the two protected publishers feed type-specific plans to their workers', a
   const dir = join(root, 'tools/scripts/worktree');
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, 'lean_module_cache.py'), `
-import argparse, os
+import argparse, json, os
 from pathlib import Path
 parser = argparse.ArgumentParser()
 parser.add_argument("command")
@@ -944,6 +998,7 @@ elif args.command == "finish":
 elif args.command == "promote":
     assert args.kind == kind and Path("module-index.json").read_text() == kind
     assert args.version == "lean-modules-" + "b" * 40 + ("-report" if kind == "report" else "")
+    print(json.dumps({"version": args.version, "status": os.getenv("PROMOTION_STATUS", "published")}))
 elif args.command == "restore":
     assert args.staged == (os.environ.get("INPUT_STAGED") == "true")
     assert Path(args.targets_file).read_text() == "D5.A\\n"
@@ -951,6 +1006,7 @@ elif args.command == "restore":
     if args.version is None or Path("missing-index").exists():
         raise SystemExit(3)
     assert args.version == "lean-modules-" + "b" * 40 + ("-report" if kind == "report" else "")
+    print(json.dumps({"version": args.version, "status": os.getenv("PROMOTION_STATUS", "published")}))
     Path("pinned-restore").write_text(args.version)
 else:
     raise AssertionError(args.command)
@@ -994,8 +1050,20 @@ else:
     const staged = run('workflow_run', 'restore-published');
     assert.equal(staged.status, 0, staged.stderr);
     delete env.INPUT_STAGED;
+    env.GITHUB_STEP_SUMMARY = join(root, 'promotion-summary');
     const promoted = run(event, 'module-promote');
     assert.equal(promoted.status, 0, promoted.stderr);
+    if (kind === 'compiler') {
+      assert.match(await readFile(env.GITHUB_STEP_SUMMARY, 'utf8'), /published and verified \(100%\)/);
+      await writeFile(env.GITHUB_STEP_SUMMARY, '');
+      env.PROMOTION_STATUS = 'superseded';
+      const superseded = run(event, 'module-promote');
+      assert.equal(superseded.status, 0, superseded.stderr);
+      const summary = await readFile(env.GITHUB_STEP_SUMMARY, 'utf8');
+      assert.match(summary, /superseded/);
+      assert.doesNotMatch(summary, /100%/);
+      delete env.PROMOTION_STATUS;
+    }
     assert.notEqual(run('pull_request', 'module-promote').status, 0);
     const pinned = run('pull_request', 'restore-published');
     assert.equal(pinned.status, 0, pinned.stderr);
@@ -1011,7 +1079,7 @@ else:
   assert.match(empty.stdout, /No published module cache yet/);
 });
 
-test('Lake seeds require opt-in by the current PR and exclude pinned and report restores', async t => {
+test('Lake seeds require PR opt-in and admit the Omega plan’s pinned compiler version', async t => {
   const { root, env, run } = await fixture(t);
   const directory = join(root, 'tools/scripts/worktree');
   await mkdir(directory, { recursive: true });
@@ -1028,10 +1096,15 @@ Path("arguments").write_text(json.dumps(sys.argv[1:]))
     ['pull_request', 'current', 'true', '', '', 'false', true],
     ['pull_request', 'current', 'true', 'compiler', '', 'false', true],
     ['pull_request', 'current', 'true', 'report', '', 'false', false],
+    ['pull_request', 'current', 'true', '', 'lean-modules-' + 'b'.repeat(40), 'false', false],
     ['pull_request', 'current', 'true', 'compiler', 'lean-modules-' + 'b'.repeat(40), 'false', false],
     ['pull_request', 'current', 'true', 'compiler', 'lean-modules-' + 'b'.repeat(40), 'true', false],
     ['pull_request', 'current', 'true', 'compiler', '', 'true', false],
     ['pull_request', 'omega-batch', 'true', '', '', 'false', true],
+    ['pull_request', 'omega-batch', 'true', '', 'lean-modules-' + 'b'.repeat(40), 'false', true],
+    ['pull_request', 'omega-batch', 'true', '', 'lean-modules-' + 'b'.repeat(40), 'true', false],
+    ['pull_request', 'omega-batch', 'false', '', 'lean-modules-' + 'b'.repeat(40), 'false', false],
+    ['pull_request', 'omega-batch', 'true', 'report', 'lean-modules-' + 'b'.repeat(40) + '-report', 'false', false],
     ['pull_request', 'omega-batch', 'false', '', '', 'false', false],
     ['pull_request', 'omega-batch', 'true', 'report', '', 'false', false],
     ['pull_request', 'omega-worker', 'true', '', '', 'false', false],
@@ -1053,6 +1126,100 @@ Path("arguments").write_text(json.dumps(sys.argv[1:]))
     assert.deepEqual(JSON.parse(await readFile(join(root, 'arguments'), 'utf8')), args);
   }
 });
+
+test('the compiler preparation binds its reader and negotiates dispatch with the protected parent', async t => {
+  const { root, env, run } = await fixture(t);
+  const scripts = join(root, '.github/scripts');
+  const resume = join(root, 'compiler-resume');
+  await mkdir(scripts, { recursive: true });
+  await mkdir(resume);
+  await mkdir(join(root, 'compiler-producer'));
+  await writeFile(join(scripts, 'compiler-release-coordinator.py'), `
+from pathlib import Path
+import json, sys
+Path("compiler-arguments.json").write_text(json.dumps(sys.argv[1:]))
+`);
+  env.INPUT_KIND = 'compiler';
+  env.GITHUB_RUN_ATTEMPT = '2';
+  const prepare = run('workflow_dispatch', 'compiler-coordinate-prepare');
+  assert.equal(prepare.status, 0, prepare.stderr);
+  assert.equal(await readFile(join(resume, 'compiler-producer/parent-attempt'), 'utf8'), '2\n');
+  for (const supported of [false, true]) {
+    if (supported) env.COMPILER_DISPATCH_MATRICES = 'true';
+    const coordinate = run('workflow_dispatch', 'compiler-coordinate');
+    assert.equal(coordinate.status, 0, coordinate.stderr);
+    const args = JSON.parse(await readFile(join(root, 'compiler-arguments.json')));
+    assert.equal(args.includes('--matrix'), supported);
+  }
+});
+
+test('matrix runners build only the pinned batch and its scoped receipts', async t => {
+  const {root, env, run} = await fixture(t);
+  const directory = join(root, 'tools/scripts/worktree');
+  await mkdir(directory, { recursive: true });
+  await writeFile(join(directory, 'lean_module_cache.py'), `
+import json, sys
+from pathlib import Path
+op, *args = sys.argv[1:]
+arg = lambda name: Path(args[args.index(name) + 1])
+assert op in ("worker", "compiler-units")
+if op == "compiler-units":
+    assert json.loads(arg("--receipts").read_bytes()) == {"a" * 64: {"version":"verified"}}
+    arg("--output").write_text(arg("--assignment").read_text())
+else:
+    assert json.loads(arg("--receipts").read_bytes()) == {} and str(arg("--lane")) == "0"
+`);
+  env.GITHUB_WORKFLOW_REF = 'owner/repo/.github/workflows/ci-lean-generation-compile.yml@refs/heads/dev';
+  const source = 'b'.repeat(40);
+  env.COMPILER_SOURCE = source;
+  env.COMPILER_PHASE = 'matrix';
+  env.COMPILER_ASSIGNMENT = JSON.stringify([{ batch: 10, phase: 'units' }, { batch: 11, phase: 'shards' }]);
+  const key = 'a'.repeat(64);
+  const plan = {source, kind: 'compiler', compiler_dag: {units: {[digest]: {}}}, lanes: [[]]};
+  await writeFile(join(root, 'module-plan.json'), JSON.stringify(plan));
+  const bundle = {receipts: {[key]: {version: 'verified'}}, batches: {
+    10: {phase: 'units', assignment: [digest], receipts: [key]},
+    11: {phase: 'shards', assignment: [0], receipts: []},
+  }};
+  const encode = value => gzipSync(JSON.stringify(value)).toString('base64');
+  const result = join(root, 'compiler-result/result.json');
+  env.COMPILER_BATCH = '10';
+  env.COMPILER_BATCH_PHASE = 'units';
+  env.COMPILER_BUNDLE = encode(bundle);
+  const execute = () => run('workflow_dispatch', 'compiler-assigned');
+  const unit = execute();
+  assert.equal(unit.status, 0, unit.stderr);
+  assert.deepEqual(JSON.parse(await readFile(result)), [digest]);
+  env.COMPILER_BATCH = '11';
+  env.COMPILER_BATCH_PHASE = 'shards';
+  const bytes = JSON.stringify(bundle);
+  const address = createHash('sha256').update(bytes).digest('hex');
+  await writeFile(join(root, 'lean-generation-v1-' + address), bytes);
+  env.COMPILER_BUNDLE = 'sha256:' + address;
+  const shard = execute();
+  assert.equal(shard.status, 0, shard.stderr);
+  assert.deepEqual(JSON.parse(await readFile(result)), {lanes: [0]});
+  await writeFile(join(root, 'lean-generation-v1-' + address), 'tampered');
+  assert.match(execute().stderr, /corrupt Actions generation index/);
+  env.COMPILER_BUNDLE = encode(bundle);
+  env.COMPILER_BATCH = '12';
+  assert.match(execute().stderr, /invalid compiler matrix dispatch/);
+  env.COMPILER_BATCH = '10';
+  assert.match(execute().stderr, /invalid compiler matrix dispatch/);
+  env.COMPILER_BATCH_PHASE = 'units';
+  bundle.batches[10].phase = 'shards';
+  env.COMPILER_BUNDLE = encode(bundle);
+  assert.match(execute().stderr, /differs from pinned plan/);
+  bundle.batches[10].phase = 'units';
+  bundle.batches[10].receipts = ['f'.repeat(64)];
+  env.COMPILER_BUNDLE = encode(bundle);
+  assert.match(execute().stderr, /invalid matrix prerequisite/);
+  bundle.batches[10].receipts = [];
+  bundle.batches[10].assignment = ['f'.repeat(64)];
+  env.COMPILER_BUNDLE = encode(bundle);
+  assert.match(execute().stderr, /differs from pinned plan/);
+});
+
 
 test('a dispatched compiler child builds only its units or final shard lanes', async t => {
   const { root, env, run } = await fixture(t);
@@ -1142,6 +1309,8 @@ test('release deployments follow the pinned source through cancellation, retry a
       head_repository: { full_name: fullName }, created_at };
     const rows = [], statuses = [];
     const attempts = new Map();
+    let recoveryJob = environment === 'cache-release' ? 'publish / coordinate' : 'publish';
+    const writerDescription = environment === 'cache-release' ? name + ' (writer v2)' : name;
     let loseResponse = environment === 'cache-release';
     const api = {
       listJobsForWorkflowRunAttempt() {},
@@ -1150,6 +1319,7 @@ test('release deployments follow the pinned source through cancellation, retry a
       async createDeployment(input) {
         assert.equal(input.environment, environment);
         assert.equal(input.ref, source);
+        assert.equal(input.task ?? 'deploy', 'deploy');
         assert.equal(input.auto_merge, false);
         assert.deepEqual(input.required_contexts, []);
         const row = { ...input, id: rows.length + 1, node_id: 'D' + (rows.length + 1), creator: { login: 'github-actions[bot]' }, sha: input.ref, created_at };
@@ -1163,7 +1333,12 @@ test('release deployments follow the pinned source through cancellation, retry a
       async listDeploymentStatuses({ deployment_id }) {
         return { data: statuses.filter(s => s.deployment_id === deployment_id).reverse() };
       },
-      async createDeploymentStatus(input) { statuses.push(input); },
+      async createDeploymentStatus(input) {
+        assert.equal(input.auto_inactive, false);
+        assert.match(input.log_url, /the-omega-institute\/trureturing\/actions\/runs\/\d+\/attempts\/\d+$/);
+        assert.ok(input.description.startsWith(name + ' '));
+        statuses.push(input);
+      },
     };
     const github = {
       rest: { repos: api, actions: api },
@@ -1184,10 +1359,10 @@ test('release deployments follow the pinned source through cancellation, retry a
       },
       paginate: { async *iterator(method, args) {
         if (method === api.listJobsForWorkflowRunAttempt) {
-          const job = environment === 'cache-release' ? 'writer / publish / coordinate' : 'publish';
-          yield { data: [{ name: job, run_attempt: args.attempt_number, runner_id: 1 }] };
+          yield { data: [{ name: recoveryJob, run_attempt: args.attempt_number, runner_id: 1 }] };
         } else {
           assert.equal(method, api.listDeployments);
+          assert.deepEqual(args, { owner, repo, environment, task: 'deploy', per_page: 100 });
           yield { data: [...rows] };
         }
       } },
@@ -1201,6 +1376,7 @@ test('release deployments follow the pinned source through cancellation, retry a
     await write();
     await write();
     assert.deepEqual(rows[0].payload, { workflow_run_id: id, run_attempt: 1 });
+    assert.equal(rows[0].description, writerDescription);
     assert.deepEqual(statuses.map(s => s.state), ['in_progress']);
     // Force cancellation can prevent the owning run from executing its last job.
     attempts.set(id + '/1', { ...run, status: 'completed', conclusion: 'cancelled' });
@@ -1229,6 +1405,7 @@ test('release deployments follow the pinned source through cancellation, retry a
     await write();
     const missed = rows.find(row => row.payload.workflow_run_id === id && row.payload.run_attempt === 5);
     assert.equal(statuses.findLast(s => s.deployment_id === missed.id).state, 'error');
+    assert.equal(missed.description, writerDescription);
     await write();
     assert.equal(rows.length, 6);
     if (environment === 'truth-release') {
@@ -1237,8 +1414,49 @@ test('release deployments follow the pinned source through cancellation, retry a
       await track(github, context, source, jobs);
       assert.equal(statuses.at(-1).state, 'success');
     }
+    if (environment === 'cache-release') {
+      attempts.set(id + '/6', { ...run, run_attempt: 6, status: 'completed', conclusion: 'failure' });
+      for (const name of ['publish / pin', 'publish / deployment / status']) {
+        recoveryJob = name;
+        await write();
+        assert.equal(rows.some(row => row.payload.workflow_run_id === id && row.payload.run_attempt === 6), false);
+      }
+      // The first deployment fixes the observer generation for every attempt of that run.
+      for (const [oldId, creator, description] of [[80, 'github-actions[bot]', name], [90, 'loning', 'Lean 编译缓存发布']]) {
+        const old = { ...rows[0], id: oldId, node_id: 'D' + oldId, creator: { login: creator }, description,
+          payload: { workflow_run_id: oldId, run_attempt: 1 } };
+        rows.push(old);
+        statuses.push({ deployment_id: old.id, state: 'success' });
+        attempts.set(oldId + '/2', { ...run, id: oldId, run_attempt: 2, status: 'completed', conclusion: 'success' });
+      }
+      // These are valid strings on their own, but not a supported creator/description pair.
+      rows.push({ ...rows[0], id: 100, node_id: 'D100', creator: { login: 'loning' }, description: writerDescription,
+        payload: { workflow_run_id: 100, run_attempt: 1 } });
+      attempts.set('100/2', { ...run, id: 100, run_attempt: 2, status: 'completed', conclusion: 'success' });
+      recoveryJob = 'publish / coordinate';
+      attempts.delete(id + '/6');
+      await write();
+      for (const oldId of [80, 90]) {
+        const restored = rows.filter(row => row.payload.workflow_run_id === oldId && row.payload.run_attempt === 2);
+        assert.equal(restored.length, 1);
+        assert.equal(restored[0].description, name);
+        assert.equal(statuses.findLast(s => s.deployment_id === restored[0].id).state, 'success');
+      }
+      assert.equal(rows.some(row => row.payload.workflow_run_id === 100 && row.payload.run_attempt === 2), false);
+      for (const [coordinate, finish, expected, prepare] of [
+        ['skipped', 'success', 'success'], ['success', 'failure', 'failure'],
+        ['cancelled', 'skipped', 'error'], ['failure', 'skipped', 'failure'],
+        ['skipped', 'skipped', 'error', 'cancelled'],
+      ]) {
+        context.runId++;
+        await track(github, context, source, { pin: { result: 'success' }, plan: { result: 'skipped' },
+          ...(prepare && { prepare: { result: prepare } }),
+          coordinate: { result: coordinate }, finish: { result: finish } });
+        assert.equal(statuses.at(-1).state, expected);
+      }
+    }
     process.env.GITHUB_REF_PROTECTED = 'false';
     await assert.rejects(write(), /protected publisher/);
-    assert.equal(rows.length, 6);
+    assert.equal(rows.length, environment === 'cache-release' ? 16 : 6);
   }
 });

@@ -14,7 +14,7 @@ $$\left(\mathit{RH} \land q \in H\right) \Rightarrow \left(\forall m \in \mathbb
 
 *Commentary.*
 
-Assume Mathlib's Riemann hypothesis RH and q in H, where q is the constant phase i on the distinct positive zeta zeros and H is their product-topology phase hull. For m ≥ 2 and m + 1 = 2r, set s(m) = orderRate(m) = 1/2 − 1/(2r) and cₘ = μ(m+1)(m+1)/(m s(m)). `D5/S3/Weil/ZeroData/ZetaOrdinateCompleteOptimizer`
+Assume q in H, where q is the constant phase i on the distinct positive zeta zeros and H is their product-topology phase hull. For m ≥ 2 and m + 1 = 2r, set s(m) = orderRate(m) = 1/2 − 1/(2r) and cₘ = μ(m+1)(m+1)/(m s(m)). `D5/S3/Weil/ZeroData/ZetaOrdinateCompleteOptimizer`
 
 Let F(m,L,u) be signedWindowResidual at the endpoints exp(u) and exp(u+L), divided by powerGap with rate s(m) at the same endpoints. Write Q(m,r,L) for the limsup as u tends to positive infinity of |F(m,L,u) + cₘ + μ(r) S(r,u)|. The signal S counts the full actual zero occurrences with analytic multiplicity. B(m,r,L) means that the same absolute discrepancy is bounded above on a late tail. The width filter is the right-hand neighborhood filter at zero.
 

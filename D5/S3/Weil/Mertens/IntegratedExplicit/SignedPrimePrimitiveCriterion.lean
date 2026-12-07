@@ -641,7 +641,7 @@ private lemma completeDensity_add_primeLogDensity {t : ℝ} (ht : cutoff ≤ t) 
       ring
     _ = _ := by rw [hfactor]
 
-/-- Under RH, the actual signed theta-tail primitive has logarithmic slope `-2`. -/
+/-- By the classical RH theorem, the actual signed theta-tail primitive has logarithmic slope `-2`. -/
 private theorem signedPrimePrimitive_slope_of_rh (hRH : RiemannHypothesis) :
     Tendsto (fun T : ℝ => signedPrimePrimitive T / T) atTop (𝓝 (-2 : ℝ)) := by
   let reSeries (t : ℝ) := (normalizedActualZeroSeries t).re

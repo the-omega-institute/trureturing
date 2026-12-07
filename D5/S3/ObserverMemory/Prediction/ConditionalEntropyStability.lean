@@ -8,19 +8,12 @@
 import D5.S3.Entropy.ConditionalEntropyEquality
 import D5.S3.Entropy.Forgetting.CapacityMonotone
 
-/- Library-search audit trail (2026-08-15):
-   * Exact pinned-Mathlib hits `Nat.sInf_mem` and `Nat.sInf_def` give the
-     membership and minimum semantics of a nonempty set of natural depths;
-     both are applied below.
-   * Exact pinned-Mathlib support hit `Finset.single_le_sum` proves that a
-     pushforward cell containing a strictly positive state has positive mass;
-     it is applied below.
-   * Pinned Mathlib has no finite `conditionalEntropy` declaration matching
-     this result. LeanSearch returned only unrelated binary-entropy and
-     measure-level conditional-distribution results.
-   * The repository's exact support theorem
-     `conditional_entropy_eq_zero_iff_point_mass_on_support` is imported and
-     applied. Repository search found no prediction-depth characterization.
+/-!
+# Prediction stability and conditional entropy
+
+For a finite system with a fully supported law, the first readout depth
+that determines the next observation is the first depth with zero conditional
+entropy of that observation given the readout word.
 -/
 
 namespace D5.S3.ObserverMemory.Prediction.ConditionalEntropyStability
@@ -147,12 +140,12 @@ private theorem graph_conditional_entropy_zero_iff {X A B : Type*}
     have hgx : g x = b := by
       by_contra hne
       have h := congrFun hb (g x)
-      rw [if_neg hne] at h
+      rw [ite_eq_right hne] at h
       exact hcond_x h
     have hgx' : g x' = b := by
       by_contra hne
       have h := congrFun hb (g x')
-      rw [if_neg hne] at h
+      rw [ite_eq_right hne] at h
       exact hcond_x' h
     exact hgx.trans hgx'.symm
   · intro hstable a hmarginal

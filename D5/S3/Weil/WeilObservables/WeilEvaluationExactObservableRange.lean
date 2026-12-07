@@ -4,7 +4,7 @@
    mirror-E: none(waiver:canonical-zeta-observer-interface)
    anchors: []
    utility: none
-   digest: Identify the exact finite range of scalar even Weil evaluation, transport mixed forms, and prove that multiplicity replication creates no readout-kernel escape. -/
+   digest: Exact finite Weil evaluation range, mixed forms, and lossless multiplicity. -/
 
 import D5.S3.Weil.BurnolGram.FiniteReflectionCompatibleWeilInterpolation
 import D5.S3.Fourier.ConvolutionPowerAmplification
@@ -60,12 +60,12 @@ theorem extendWindowValues_reflection (Z : ZeroData) (T : ℝ)
   by_cases hn : n ∈ Z.symmetricIndices T
   · have hr : Z.reflection n ∈ Z.symmetricIndices T :=
       (Z.reflection_mem_symmetricIndices (T := T) (n := n)).2 hn
-    simp only [extendWindowValues, dif_pos hn, dif_pos hr]
+    simp only [extendWindowValues, dite_eq_left hn, dite_eq_left hr]
     exact hv ⟨n, hn⟩
   · have hr : Z.reflection n ∉ Z.symmetricIndices T := by
       intro h
       exact hn ((Z.reflection_mem_symmetricIndices (T := T) (n := n)).1 h)
-    simp only [extendWindowValues, dif_neg hn, dif_neg hr]
+    simp only [extendWindowValues, dite_eq_right hn, dite_eq_right hr]
 
 /-- The exact finite scalar evaluation image consists of all reflection-even
 index vectors. Both directions concern actual bundled Weil tests. -/
@@ -83,7 +83,7 @@ theorem finiteWeilIndexEvaluation_range_iff
     refine ⟨g, ?_⟩
     funext n
     change fourierLaplace g (Z.gamma n.1) = v n
-    simpa only [extendWindowValues, dif_pos n.2] using hg n.1 n.2
+    simpa only [extendWindowValues, dite_eq_left n.2] using hg n.1 n.2
 
 /-- The previously defined reduced observable codomain is genuinely reached. -/
 theorem finiteWeilReducedEvaluation_surjective (Z : ZeroData) (T : ℝ) :

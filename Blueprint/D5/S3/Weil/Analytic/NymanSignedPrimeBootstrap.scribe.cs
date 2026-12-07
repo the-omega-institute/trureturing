@@ -38,7 +38,7 @@ internal sealed class NymanSignedPrimeBootstrapDocument : IScribeDocumentDefinit
                 Blocks(Paragraph(Text(
                     "The Riemann hypothesis holds exactly when the adverse part of the centered "
                     + "prime-dilation sum is eventually bounded by a constant times x to the power "
-                    + "one half plus epsilon, times log x, for every positive epsilon. "
+                    + "one half plus epsilon, times log x, for every positive epsilon. The forward implication gives this bound using the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis. "
                     + "At each scale the sign comes from the Möbius shell at that scale. "
                     + "The prime-power and kernel corrections are absorbed by the running power envelope."))),
                 DescribeRole.Theorem))));

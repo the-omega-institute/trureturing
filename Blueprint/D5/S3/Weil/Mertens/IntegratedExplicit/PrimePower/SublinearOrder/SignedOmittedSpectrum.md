@@ -4,7 +4,7 @@
 
 Signed sums over omitted root degrees
 
-Fix q=m+1 and the omitted degrees 2n≥q. After extracting exp(−(1/2−1/q)u), the normalized mode has envelope exp(−u/q+u/(2n)), root coefficient −n/(ρ(n−ρ)), and phase exp(i Im(ρ)u/n).
+By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. Fix q=m+1 and the omitted degrees 2n≥q. After extracting exp(−(1/2−1/q)u), the normalized mode has envelope exp(−u/q+u/(2n)), root coefficient −n/(ρ(n−ρ)), and phase exp(i Im(ρ)u/n).
 
 For each low occurrence, apply finite complex Abel summation in the degree. The mode differences split into increments of the decreasing envelope, the root coefficient and the phase. Telescoping the envelope and the coordinates u/n gives total variation of order (1+|Im(ρ)|u/q)/|ρ|.
 

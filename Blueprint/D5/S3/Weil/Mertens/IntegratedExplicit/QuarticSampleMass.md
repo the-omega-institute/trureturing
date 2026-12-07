@@ -20,7 +20,7 @@ For a ≥ 2, the prime-only mass plus 15 w(b) is at most 135 S(a,b) plus a unifo
 
 Summing cells assigns coefficient at most 135 to each sample weight and keeps the terminal correction 15 w(b) on the left. The errors telescope against the logarithm using 1/n ≤ 2(log(n+1)−log n). The prime-power correction adds another uniform multiple of log b−log a. The restriction a ≥ 2 places the interval in the domain of the complete Chebyshev tail identity.
 
-**Theorem 1.2 (A harmonic upper bound under RH).**
+**Theorem 1.2 (A harmonic upper bound).**
 
 $$RiemannHypothesis \Rightarrow \left(\exists N \in \mathbb{N},\; \forall a \in \mathbb{N},\; N \le a \Rightarrow \left(\forall b \in \mathbb{N},\; a \le b \Rightarrow \operatorname{S}\left(a, b\right) < \frac{1}{a}+\operatorname{log}\left(b\right)-\operatorname{log}\left(a\right)\right)\right)$$
 
@@ -30,7 +30,7 @@ $$RiemannHypothesis \Rightarrow \left(\exists N \in \mathbb{N},\; \forall a \in 
 
 *Commentary.*
 
-Under RH, S(a,b) < 1/a + log b−log a for every sufficiently large a and all b ≥ a. The strict quartic sample estimate puts each sufficiently late sample weight below 1/n. The left endpoint contributes strictly less than 1/a. Each subsequent reciprocal is at most the logarithmic increment from the previous integer.
+By the Riemann Hypothesis, S(a,b) < 1/a + log b−log a for every sufficiently large a and all b ≥ a. The strict quartic sample estimate puts each sufficiently late sample weight below 1/n. The left endpoint contributes strictly less than 1/a. Each subsequent reciprocal is at most the logarithmic increment from the previous integer.
 
 **Theorem 1.3 (A right-of-line zero forces eventual power growth).**
 
@@ -54,7 +54,7 @@ $$RiemannHypothesis \Leftrightarrow \left(\forall e \in \mathbb{R},\; 0 < e \Rig
 
 *Commentary.*
 
-For every positive η and every natural threshold A, the condition asks for a natural k ≥ max(A,2) with S(k³,k⁴) ≤ k raised to η. Under RH the block bound 1/k³ + log k eventually lies below any positive power of k. Conversely, each right-of-line zero forces eventual growth above some positive power of k, ruling out cofinally many blocks below that power. Excluding those zeros in the right half of the critical strip gives RH.
+For every positive η and every natural threshold A, the condition asks for a natural k ≥ max(A,2) with S(k³,k⁴) ≤ k raised to η. By the Riemann Hypothesis, the block bound 1/k³ + log k eventually lies below any positive power of k. Conversely, each right-of-line zero forces eventual growth above some positive power of k, ruling out cofinally many blocks below that power. Excluding those zeros in the right half of the critical strip gives RH.
 
 The subpower condition controls a sum and allows isolated large samples. An unconditional estimate of this sum on cofinally many blocks would therefore prove RH.
 

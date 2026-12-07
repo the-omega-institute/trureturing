@@ -50,7 +50,9 @@ private theorem zero_bound :
   intro m hm lambda hlambda hrecord hlarge
   simp [zeroFamily, realize]
 
-/-- A zero-margin candidate alone cannot refute the equivalence without not RH. -/
+/-- The zero-margin family satisfies the boundedness clause. It therefore
+satisfies the full equivalence by the frozen `riemannHypothesis` from
+`D5.S3.Zeros.GRH` and the reverse implication below. -/
 private theorem zero_law_iff_rh : arena.Law zeroFamily ↔ RiemannHypothesis := by
   constructor
   · intro h

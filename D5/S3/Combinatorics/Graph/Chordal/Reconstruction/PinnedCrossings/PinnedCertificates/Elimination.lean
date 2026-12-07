@@ -17,8 +17,7 @@ Authors: Juan Pablo Traverso Gianini
 /-!
 # Chordality from a perfect elimination order
 
-The clique-tree argument is adapted from the general part of
-`D5/S3/Combinatorics/Graph/Chordal/Characterization.lean`.
+The clique-tree argument chooses a cycle vertex whose top bag has maximal rank.
 Original sources and attributions are listed in
 `Library/GraphInvariants/traversogianini2026brooks.md`.
 -/
@@ -30,13 +29,13 @@ variable {V : Type*} {G : SimpleGraph V} {ι : Type*} {T : CliqueTree G ι}
 open SimpleGraph.CliqueTree
 
 /-- The top nodes of two vertices sharing a bag are comparable. -/
-private theorem top_comparable_of_mem_bag {k : ι} {u v : V} (hu : u ∈ T.bag k) (hv : v ∈ T.bag k) :
+theorem top_comparable_of_mem_bag {k : ι} {u v : V} (hu : u ∈ T.bag k) (hv : v ∈ T.bag k) :
     T.IsAncestor (T.top u) (T.top v) ∨ T.IsAncestor (T.top v) (T.top u) :=
   (isAncestor_top_of_mem_bag hu).comparable (isAncestor_top_of_mem_bag hv)
 
 /-- If `u` and `v` share a bag and the top node of `v` has the smaller rank, then the top node of
 `v` is an ancestor of the top node of `u`. -/
-private theorem isAncestor_top_of_rank_le {k : ι} {u v : V} (hu : u ∈ T.bag k) (hv : v ∈ T.bag k)
+theorem isAncestor_top_of_rank_le {k : ι} {u v : V} (hu : u ∈ T.bag k) (hv : v ∈ T.bag k)
     (hrank : T.rank (T.top v) ≤ T.rank (T.top u)) : T.IsAncestor (T.top u) (T.top v) := by
   rcases top_comparable_of_mem_bag hu hv with h | h
   · exact h
@@ -44,7 +43,7 @@ private theorem isAncestor_top_of_rank_le {k : ι} {u v : V} (hu : u ∈ T.bag k
 
 /-- If `u` and `v` share a bag and the top node of `v` has the smaller rank, then `v` already lies
 in the top bag of `u`. -/
-private theorem mem_bag_top_of_rank_le {k : ι} {u v : V} (hu : u ∈ T.bag k) (hv : v ∈ T.bag k)
+theorem mem_bag_top_of_rank_le {k : ι} {u v : V} (hu : u ∈ T.bag k) (hv : v ∈ T.bag k)
     (hrank : T.rank (T.top v) ≤ T.rank (T.top u)) : v ∈ T.bag (T.top u) :=
   mem_bag_of_isAncestor hv (isAncestor_top_of_mem_bag hu)
     (isAncestor_top_of_rank_le hu hv hrank)
@@ -86,7 +85,7 @@ private theorem chord_notMem_edges {z : V} {c : G.Walk z z} (hc : c.IsCycle) (hn
     omega
 
 /-- **A graph carrying a clique tree is chordal.** -/
-private theorem isChordal_of_cliqueTree {ι : Type*} (T : CliqueTree G ι) : G.IsChordal := by
+theorem isChordal_of_cliqueTree {ι : Type*} (T : CliqueTree G ι) : G.IsChordal := by
   classical
   intro v c hc hlen
   obtain ⟨z, hz, hzmax⟩ :=

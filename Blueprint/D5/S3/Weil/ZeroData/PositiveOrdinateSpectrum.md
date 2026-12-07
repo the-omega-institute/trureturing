@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Under RH, positive zeta zeros give a locally finite spectrum with faithful multiplicities.
+By the Riemann Hypothesis, positive zeta zeros give a locally finite spectrum with faithful multiplicities.
 
 **Definition 1.1 (Spectrum from positive nontrivial zeta zeros).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Weil/ZeroData/PositiveOrdinateSpectrum.zetaSpectrum_count
 
 *Commentary.*
 
-Under RH, the spectrum count divided by T log T tends to 1/(2 pi). The cumulative counting theorem uses the unconditional Riemann-von Mangoldt source; RH is used to construct an injective ordinate spectrum.
+By the Riemann Hypothesis, the spectrum count divided by T log T tends to 1/(2 pi). The cumulative counting theorem uses the unconditional Riemann-von Mangoldt source; RH is used to construct an injective ordinate spectrum.
 
 ## References
 

@@ -39,7 +39,7 @@ internal sealed class PositiveExactRealizationFiberDocument : IScribeDocumentDef
                 Paragraph(Text(
                     "The companion declaration canonicalPositiveExactRealization constructs "
                         + "C from the diagonal zeroCayleyOperator and psi_v from the canonical "
-                        + "single-coordinate vector under RH. Thus the file also proves that "
+                        + "single-coordinate vector by the critical-line theorem. Thus the file also proves that "
                         + "the realization fiber is nonempty exactly when RH holds."))),
             DescribeRole.Theorem)),
         [

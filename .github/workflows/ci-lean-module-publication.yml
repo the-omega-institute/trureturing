@@ -12,24 +12,29 @@ on:
       already_published:
         required: true
         type: boolean
+      compiler_prepared:
+        description: Stage the saved plan after the exclusive compiler coordinator succeeds
+        type: boolean
+        default: false
       shard_mib:
         required: true
         type: number
 
-# The coordinator inherits dispatch permission from the protected compiler publisher.
 env:
   STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS: '21600'
 
 jobs:
   plan:
-    if: ${{ !inputs.already_published }}
+    if: ${{ !inputs.already_published && !inputs.compiler_prepared }}
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: write
       actions: read
     outputs:
-      matrix: ${{ steps.shards.outputs.matrix }}
-      has_work: ${{ steps.staged.outputs.staged_complete == 'true' && 'false' || steps.shards.outputs.has_work }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_work: ${{ steps.plan.outputs.has_work }}
+    env:
+      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
     steps:
       - uses: actions/checkout@v5
         with:
@@ -44,46 +49,23 @@ jobs:
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
-            /.github/scripts/check-staged-compiler.py
+            /.github/actions/lean-cache-shards/
+            /Meta/staged-compiler-check/mise.toml
+            /.github/actions/lean-publication-plan/
+            /Meta/compiler-release-catalog/mise.toml
+            /Meta/source-tool-route/mise.toml
+            /Meta/analysis-toolchain/mise.toml
+            /.config/mise/conf.d/reg-interface.toml
+            /.config/mise/conf.d/reg-workspace.toml
           persist-credentials: false
-      - run: bash release-workflow/.github/scripts/install-release-tools.sh
-      - id: keys
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
-      - name: Restore the pinned Lean toolchain
-        uses: actions/cache@v5
-        continue-on-error: true
-        with:
-          path: ~/.elan
-          key: ${{ steps.keys.outputs.elan_key }}
-      - name: Ensure the pinned Lean header parser is on PATH
-        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
-      - uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-          cache: false
-      - name: Plan the missing publication targets
-        id: shards
+      - id: plan
+        uses: ./release-workflow/.github/actions/lean-publication-plan
         env:
-          STRATALINT_CACHE_WRITES: 'true'
-          GH_TOKEN: ${{ github.token }}
-          SHARD_MIB: ${{ inputs.shard_mib }}
           LEAN_COMPILER_WORKERS: ${{ vars.LEAN_COMPILER_WORKERS }}
-        uses: ./.github/actions/lean-cache-shards
         with:
           kind: ${{ inputs.kind }}
-          operation: module-plan
-      - uses: actions/upload-artifact@v6
-        with:
-          name: module-plan-${{ inputs.kind == 'report' && inputs.source || github.run_id }}
-          path: ${{ runner.temp }}/module-plan.json
-          if-no-files-found: error
-          overwrite: true
-      - if: inputs.kind == 'compiler' && steps.shards.outputs.has_work == 'true'
-        id: staged
-        name: Check the staged compiler index against the saved plan
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -B release-workflow/.github/scripts/check-staged-compiler.py --plan "$RUNNER_TEMP/module-plan.json"
+          shard-mib: ${{ inputs.shard_mib }}
+          artifact-suffix: ${{ inputs.source }}
 
   compile:
     needs: plan
@@ -97,68 +79,15 @@ jobs:
       source: ${{ inputs.source }}
       matrix: ${{ needs.plan.outputs.matrix }}
 
-  coordinate:
-    needs: plan
-    if: inputs.kind == 'compiler' && needs.plan.outputs.has_work == 'true'
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 360
-    env:
-      GH_TOKEN: ${{ github.token }}
-      STRATALINT_CACHE_WRITES: 'true'
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ inputs.source }}
-          persist-credentials: false
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: release-workflow
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
-            /.github/scripts/compiler-release-coordinator.py
-          persist-credentials: false
-      - name: Install release tools and the protected compiler coordinator
-        run: |
-          bash release-workflow/.github/scripts/install-release-tools.sh
-          cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
-      - uses: actions/download-artifact@v8
-        with:
-          name: module-plan-${{ github.run_id }}
-          path: ${{ runner.temp }}
-          digest-mismatch: error
-      - name: Select unfinished compiler work
-        uses: ./.github/actions/lean-cache-shards
-        with:
-          kind: compiler
-          operation: compiler-coordinate-prepare
-      - uses: actions/upload-artifact@v6
-        with:
-          name: compiler-resume-plan-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/compiler-resume/module-plan.json
-          if-no-files-found: error
-      - name: Dispatch ready compiler batches
-        uses: ./.github/actions/lean-cache-shards
-        env:
-          COMPILER_MAX_ACTIVE: ${{ vars.COMPILER_MAX_ACTIVE }}
-          COMPILER_UNITS_PER_BATCH: ${{ vars.COMPILER_UNITS_PER_BATCH }}
-          COMPILER_SHARDS_PER_BATCH: ${{ vars.COMPILER_SHARDS_PER_BATCH }}
-        with:
-          kind: compiler
-          operation: compiler-coordinate
-
   stage:
     outputs:
-      report_sha256: ${{ steps.report_index.outputs.sha256 }}
-    needs: [plan, compile, coordinate]
+      report_sha256: ${{ steps.stage_index.outputs.report_sha256 }}
+    needs: [plan, compile]
     if: >-
-      !cancelled() && needs.plan.result == 'success' &&
-      ((needs.plan.outputs.has_work == 'false' && needs.compile.result == 'skipped' && needs.coordinate.result == 'skipped') ||
-       (inputs.kind == 'compiler' && needs.coordinate.result == 'success') ||
-       (inputs.kind == 'report' && needs.compile.result == 'success'))
+      !cancelled() &&
+      ((inputs.kind == 'compiler' && inputs.compiler_prepared && !inputs.already_published) ||
+       (needs.plan.result == 'success' && ((needs.plan.outputs.has_work == 'false' && needs.compile.result == 'skipped') ||
+       (inputs.kind == 'report' && needs.compile.result == 'success'))))
     permissions:
       contents: write
       actions: read
@@ -167,6 +96,10 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.source }}
+          sparse-checkout: |
+            .github
+            Meta
+            tools
           persist-credentials: false
       - uses: actions/checkout@v5
         with:
@@ -174,38 +107,63 @@ jobs:
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.config/mise/conf.d/reg-workspace.toml
             /Meta/tools-release.json
+            /.config/mise/conf.d/cache-inventory.toml
+            /.config/mise/conf.d/chrono-host-release.toml
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
+            /.github/actions/lean-cache-shards/
+            /Meta/report-index-readback/mise.toml
           persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-workspace.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow/.config/mise/conf.d
+          install_args: http:trureturing-reg-workspace
+          env: false
+          cache: false
       - run: bash release-workflow/.github/scripts/install-release-tools.sh
+        env:
+          TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('release-workflow/.config/mise/conf.d/cache-inventory.toml') != ''
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow
+          install_args: http:trureturing-cache-inventory http:chrono-host-release
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: inputs.kind == 'report' && hashFiles('release-workflow/Meta/report-index-readback/mise.toml') != ''
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow/Meta/report-index-readback
+          install_args: http:chrono-host-release
+          cache: false
       - uses: actions/download-artifact@v8
         with:
           name: module-plan-${{ inputs.kind == 'report' && inputs.source || github.run_id }}
           path: ${{ runner.temp }}
           digest-mismatch: error
       - name: Stage and read back the immutable module index
+        id: stage_index
         env:
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
+          TRURETURING_REPORT_READBACK_ROOT: ${{ hashFiles('release-workflow/Meta/report-index-readback/mise.toml') != '' && format('{0}/release-workflow/Meta/report-index-readback', github.workspace) || '' }}
+          TRURETURING_CACHE_INVENTORY_ROOT: ${{ github.workspace }}/release-workflow
+          MISE_CEILING_PATHS: ${{ github.workspace }}
         uses: ./.github/actions/lean-cache-shards
         with:
           kind: ${{ inputs.kind }}
           operation: module-stage
-      - name: Record the staged report index digest
-        if: inputs.kind == 'report'
-        id: report_index
-        env:
-          PYTHONPATH: tools/scripts/worktree
-        run: |
-          python3 - "$RUNNER_TEMP/module-index.json" >> "$GITHUB_OUTPUT" <<'PYTHON'
-          import json
-          import sys
-          from lean_generation_plan import digest
-
-          with open(sys.argv[1]) as index:
-              print("sha256=" + digest(json.load(index)))
-          PYTHON
 
   verify:
     needs: stage
@@ -239,6 +197,10 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.source }}
+          sparse-checkout: |
+            .github
+            Meta
+            tools
           persist-credentials: false
       - uses: actions/checkout@v5
         with:
@@ -246,17 +208,44 @@ jobs:
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.config/mise/conf.d/reg-workspace.toml
             /Meta/tools-release.json
+            /.config/mise/conf.d/cache-inventory.toml
+            /.config/mise/conf.d/chrono-host-release.toml
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
+            /.github/actions/lean-cache-shards/
           persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-workspace.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow/.config/mise/conf.d
+          install_args: http:trureturing-reg-workspace
+          env: false
+          cache: false
       - run: bash release-workflow/.github/scripts/install-release-tools.sh
+        env:
+          TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('release-workflow/.config/mise/conf.d/cache-inventory.toml') != ''
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow
+          install_args: http:trureturing-cache-inventory http:chrono-host-release
+          cache: false
       - name: Publish the verified index
         env:
           LEAN_REPORT_VERIFIED_INDEX_SHA256: ${{ needs.stage.outputs.report_sha256 }}
           LEAN_COMPILER_VERIFIED_INDEX_SHA256: ${{ needs.verify.outputs.candidate_sha256 }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
+          TRURETURING_CACHE_INVENTORY_ROOT: ${{ github.workspace }}/release-workflow
+          MISE_CEILING_PATHS: ${{ github.workspace }}
         uses: ./.github/actions/lean-cache-shards
         with:
           kind: ${{ inputs.kind }}

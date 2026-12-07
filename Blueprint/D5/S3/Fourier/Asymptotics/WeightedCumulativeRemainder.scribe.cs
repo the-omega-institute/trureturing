@@ -36,7 +36,7 @@ internal sealed class WeightedCumulativeRemainderDocument : IScribeDocumentDefin
                     "right endpoint. Bound the remaining integral by replacing w with 1/t " +
                     "and evaluating the logarithmic primitive.")),
                 Paragraph(Text(
-                    "For the application to Ford and Zaharescu's Lemma 1, assume RH, x>1 " +
+                    "For the application to Ford and Zaharescu's Lemma 1, take x>1 " +
                     "and T≥X>1. Index the zeros with X<γ≤T by occurrences, using multiplicity. " +
                     "Take the amplitude exp(iγ log x) and the baseline to be the sum of these " +
                     "phases over all occurrences with 0<γ≤X. Then C(t) is the full cumulative " +

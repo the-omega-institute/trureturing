@@ -28,8 +28,9 @@ internal sealed class RobinFourfoldBlockDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "RH implies that the normalized block is eventually at least minus "
-                    + "eleven tenths. Conversely, summing the block lower bound along the "
+                    "Applying the forward implication to the frozen theorem "
+                    + "D5/S3/Zeros/GRH.riemannHypothesis shows that the normalized block is "
+                    + "eventually at least minus eleven tenths. Conversely, summing the block lower bound along the "
                     + "scales n, 4n, 16n and onward controls the full weighted tail. "
                     + "A unit-interval estimate transfers this control from integer endpoints "
                     + "to real endpoints for the weighted-tail converse."))),

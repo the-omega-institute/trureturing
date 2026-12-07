@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Five frozen causal peers reuse separation on canonical arenas and expose zero unique capture in their maximal shared catalogs. -/
+   digest: Five causal peers have zero unique capture in their maximal shared catalogs. -/
 
 import D5.S3.ConceptDynamics.RegistrationWitnesses
 import D5.S3.ConceptDynamics.InformationEscape.RegistrationTemplates
@@ -17,12 +17,17 @@ import D5.S3.ConceptDynamics.Interventions.CounterfactualIdentifiabilityCriterio
 import D5.S3.ConceptDynamics.Sufficiency.SufficiencyIsTargetRelative
 import D5.S3.ConceptDynamics.InterventionLaws.ObservationInterventionKernelStrictness
 
+/-!
+# Realizations on shared causal arenas
 
+The intervention and observation realizations have the same agreement kernels
+as the corresponding original realizations. The slot-sensitivity proofs change
+one readout while holding the other fixed.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option backward.isDefEq.respectTransparency.types false
-set_option maxHeartbeats 2000000
 set_option maxRecDepth 100000
 
 namespace D5.S3.ConceptDynamics.InformationEscape.SharedArenaPeers
@@ -37,36 +42,138 @@ open D5.S3.ConceptDynamics.CIRPT
 
 
 
-def c0 : Fin 16 := (⟨Nat.zero, (let h : Nat.lt 0 16 := (by change 0 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c1 : Fin 16 := (⟨(Nat.succ Nat.zero), (let h : Nat.lt 1 16 := (by change 1 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c2 : Fin 16 := (⟨(Nat.succ (Nat.succ Nat.zero)), (let h : Nat.lt 2 16 := (by change 2 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c3 : Fin 16 := (⟨(Nat.succ (Nat.succ (Nat.succ Nat.zero))), (let h : Nat.lt 3 16 := (by change 3 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c4 : Fin 16 := (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))), (let h : Nat.lt 4 16 := (by change 4 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c5 : Fin 16 := (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero))))), (let h : Nat.lt 5 16 := (by change 5 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c6 : Fin 16 := (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))), (let h : Nat.lt 6 16 := (by change 6 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c7 : Fin 16 := (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero))))))), (let h : Nat.lt 7 16 := (by change 7 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c8 : Fin 16 := (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))), (let h : Nat.lt 8 16 := (by change 8 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c9 : Fin 16 := (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero))))))))), (let h : Nat.lt 9 16 := (by change 9 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c10 : Fin 16 := (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))), (let h : Nat.lt 10 16 := (by change 10 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c11 : Fin 16 := (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero))))))))))), (let h : Nat.lt 11 16 := (by change 11 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c12 : Fin 16 := (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))), (let h : Nat.lt 12 16 := (by change 12 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c13 : Fin 16 := (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero))))))))))))), (let h : Nat.lt 13 16 := (by change 13 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c14 : Fin 16 := (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))), (let h : Nat.lt 14 16 := (by change 14 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
-def c15 : Fin 16 := (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero))))))))))))))), (let h : Nat.lt 15 16 := (by change 15 < 16; decide); h)⟩ : Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))))))
+def c0 : Fin 16 :=
+  (⟨Nat.zero,
+    (let h : Nat.lt 0 16 := (by change 0 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c1 : Fin 16 :=
+  (⟨(Nat.succ Nat.zero),
+    (let h : Nat.lt 1 16 := (by change 1 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c2 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ Nat.zero)),
+    (let h : Nat.lt 2 16 := (by change 2 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c3 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ Nat.zero))),
+    (let h : Nat.lt 3 16 := (by change 3 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c4 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))),
+    (let h : Nat.lt 4 16 := (by change 4 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c5 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero))))),
+    (let h : Nat.lt 5 16 := (by change 5 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c6 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))),
+    (let h : Nat.lt 6 16 := (by change 6 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c7 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero))))))),
+    (let h : Nat.lt 7 16 := (by change 7 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c8 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  Nat.zero)))))))),
+    (let h : Nat.lt 8 16 := (by change 8 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c9 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  (Nat.succ Nat.zero))))))))),
+    (let h : Nat.lt 9 16 := (by change 9 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c10 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  (Nat.succ (Nat.succ Nat.zero)))))))))),
+    (let h : Nat.lt 10 16 := (by change 10 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c11 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  (Nat.succ (Nat.succ (Nat.succ Nat.zero))))))))))),
+    (let h : Nat.lt 11 16 := (by change 11 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c12 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))),
+    (let h : Nat.lt 12 16 := (by change 12 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c13 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero))))))))))))),
+    (let h : Nat.lt 13 16 := (by change 13 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c14 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))),
+    (let h : Nat.lt 14 16 := (by change 14 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c15 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  Nat.zero))))))))))))))),
+    (let h : Nat.lt 15 16 := (by change 15 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
 
 def pack4 (a b c d : Bool) : Fin 16 :=
-  (Bool.rec (Bool.rec (Bool.rec (Bool.rec c0 c1 d) (Bool.rec c2 c3 d) c) (Bool.rec (Bool.rec c4 c5 d) (Bool.rec c6 c7 d) c) b) (Bool.rec (Bool.rec (Bool.rec c8 c9 d) (Bool.rec c10 c11 d) c) (Bool.rec (Bool.rec c12 c13 d) (Bool.rec c14 c15 d) c) b) a)
+  Bool.rec
+    (Bool.rec
+      (Bool.rec (Bool.rec c0 c1 d) (Bool.rec c2 c3 d) c)
+      (Bool.rec (Bool.rec c4 c5 d) (Bool.rec c6 c7 d) c) b)
+    (Bool.rec
+      (Bool.rec (Bool.rec c8 c9 d) (Bool.rec c10 c11 d) c)
+      (Bool.rec (Bool.rec c12 c13 d) (Bool.rec c14 c15 d) c) b) a
 
 def marginal4 (a b c d : Bool) : Fin 16 :=
-  (Bool.rec (Bool.rec (Bool.rec (Bool.rec c0 c1 d) (Bool.rec c3 c4 d) c) (Bool.rec (Bool.rec c1 c2 d) (Bool.rec c4 c5 d) c) b) (Bool.rec (Bool.rec (Bool.rec c3 c4 d) (Bool.rec c6 c7 d) c) (Bool.rec (Bool.rec c4 c5 d) (Bool.rec c7 c8 d) c) b) a)
+  Bool.rec
+    (Bool.rec
+      (Bool.rec (Bool.rec c0 c1 d) (Bool.rec c3 c4 d) c)
+      (Bool.rec (Bool.rec c1 c2 d) (Bool.rec c4 c5 d) c) b)
+    (Bool.rec
+      (Bool.rec (Bool.rec c3 c4 d) (Bool.rec c6 c7 d) c)
+      (Bool.rec (Bool.rec c4 c5 d) (Bool.rec c7 c8 d) c) b) a
 
 
 /- The separation template supplies both readouts; the bridges only
 transport statement shapes through existing fiber/factorization results.
 No primitive reads theorem truth or proof data. Each arena keeps its gold peer. -/
 
-private theorem finite_slot_sensitive (A : Arena) [DecidableEq A.State]
+private theorem finite_slot_sensitive (A : Arena)
     (x y : A.State) (hne : x ≠ y) : FiniteSlotSensitivity (finiteArena A) := by
+  let := A.stateDecidableEq
   let key : A.State → Fin 16 := fun z => if z = x then c0 else c1
   let good := interventionFiniteRealization (fun _ : A.State => c0) key
   let badFirst := interventionFiniteRealization key key
@@ -82,10 +189,16 @@ private theorem finite_slot_sensitive (A : Arena) [DecidableEq A.State]
   constructor
   · intro i; cases i
     · refine ⟨good, badFirst, ?_, ?_, ⟨fun _ => hb1, fun _ => hg⟩⟩
-      · intro j hj; cases j; exact (hj rfl).elim; rfl
+      · intro j hj
+        cases j
+        · exact (hj rfl).elim
+        · rfl
       · intro j; exact Fin.elim0 j
     · refine ⟨good, badSecond, ?_, ?_, ⟨fun _ => hb2, fun _ => hg⟩⟩
-      · intro j hj; cases j; rfl; exact (hj rfl).elim
+      · intro j hj
+        cases j
+        · rfl
+        · exact (hj rfl).elim
       · intro j; exact Fin.elim0 j
   · intro j; exact Fin.elim0 j
 
@@ -113,8 +226,10 @@ theorem intervention_bridge : LegacyPrimitiveRealization interventionArena
 -- Law-variation witness at the registered signature: the actual realization satisfies
 -- the law and a constant realization of the same signature fails it.
 theorem intervention_law_sensitive : interventionArena.Law interventionRealization ∧
-    ¬ interventionArena.Law ⟨(fun i _ => interventionRealization.readout i noEffectModel), Fin.elim0⟩ := by
-  refine ⟨intervention_bridge.equivalence.mp intervention_strictly_weaker_than_counterfactual, ?_⟩
+    ¬ interventionArena.Law
+      ⟨(fun i _ => interventionRealization.readout i noEffectModel), Fin.elim0⟩ := by
+  refine ⟨intervention_bridge.equivalence.mp
+    intervention_strictly_weaker_than_counterfactual, ?_⟩
   rintro ⟨_, _, _, h⟩; exact h rfl
 
 -- Slot sensitivity: two-class readouts keyed on the no-effect model let each readout
@@ -139,7 +254,7 @@ def interventionKeyedBoth : PrimitiveRealization interventionSignature where
 theorem interventionKeyedCounterfactual_law :
     interventionArena.Law interventionKeyedCounterfactual :=
   ⟨noEffectModel, flipEffectModel, rfl, by
-    show (fun (_ _ _ : Bool) => interventionKey noEffectModel) ≠
+    change (fun (_ _ _ : Bool) => interventionKey noEffectModel) ≠
       (fun (_ _ _ : Bool) => interventionKey flipEffectModel)
     decide⟩
 
@@ -152,7 +267,7 @@ theorem interventionKeyedBoth_not_law : ¬ interventionArena.Law interventionKey
   apply hCF
   have h : (if interventionKey M then 0 else 1) = (if interventionKey N then 0 else 1) :=
     congrFun (congrFun hInt true) true
-  show (fun (_ _ _ : Bool) => interventionKey M) = (fun (_ _ _ : Bool) => interventionKey N)
+  change (fun (_ _ _ : Bool) => interventionKey M) = (fun (_ _ _ : Bool) => interventionKey N)
   cases hM : interventionKey M <;> cases hN : interventionKey N <;> simp_all
 
 theorem intervention_slot_sensitive :
@@ -165,7 +280,8 @@ theorem intervention_slot_sensitive :
         · exact (hj rfl).elim
         · rfl
       · intro j; exact Fin.elim0 j
-      · exact ⟨fun _ => interventionKeyedBoth_not_law, fun _ => interventionKeyedCounterfactual_law⟩
+      · exact ⟨fun _ => interventionKeyedBoth_not_law,
+          fun _ => interventionKeyedCounterfactual_law⟩
     · refine ⟨interventionKeyedCounterfactual, interventionConstantCounterfactual, ?_, ?_, ?_⟩
       · intro j hj; cases j
         · rfl
@@ -197,12 +313,16 @@ namespace finiteInterventionArena
 def __state_enumeration : Arena.StateEnumeration finiteInterventionArena where
   states := finiteInterventionStates
   nodup := by change finiteInterventionStates.Nodup; decide
-  complete := by change finiteInterventionStates.toFinset = (Finset.univ : Finset DeterministicBoolSCM); decide
+  complete := by
+    change finiteInterventionStates.toFinset = (Finset.univ : Finset DeterministicBoolSCM)
+    decide
 end finiteInterventionArena
 def finiteInterventionRealization : PrimitiveRealization (finiteSignature DeterministicBoolSCM) :=
   interventionFiniteRealization (fun M => icIntCode M) (fun M => icCFCode M)
-private local instance : DecidableEq finiteInterventionLawArena.State := FourthFifthArenas.modelDecidableEq
-private local instance : DecidableEq finiteInterventionArena.State := FourthFifthArenas.modelDecidableEq
+private local instance : DecidableEq finiteInterventionLawArena.State :=
+  FourthFifthArenas.modelDecidableEq
+private local instance : DecidableEq finiteInterventionArena.State :=
+  FourthFifthArenas.modelDecidableEq
 private theorem finiteIntervention_equiv :
     FourthFifthArenas.interventionArena.Law interventionRealization ↔
       finiteInterventionLawArena.Law finiteInterventionRealization := by
@@ -252,7 +372,8 @@ theorem finiteFiner_bridge : LegacyPrimitiveRealization finiteInterventionLawAre
 -- Pick 2: the common fiber label is existential bookkeeping, not a primitive.
 theorem fiber_bridge : LegacyPrimitiveRealization interventionArena
     (∃ μ M N, M ∈ couplingFiber allSingleWorldMarginals μ ∧
-      N ∈ couplingFiber allSingleWorldMarginals μ ∧ CF M ≠ CF N) interventionRealization := by
+      N ∈ couplingFiber allSingleWorldMarginals μ ∧ CF M ≠ CF N)
+      interventionRealization := by
   refine ⟨Iff.trans ?_ intervention_bridge.equivalence⟩
   constructor
   · rintro ⟨μ, M, N, hM, hN, hCF⟩
@@ -310,11 +431,17 @@ theorem intervention_exact_use (x y : DeterministicBoolSCM) :
   rw [PrimitiveRealization.toPrimitiveBundle_agrees_iff]
   constructor
   · intro h; exact ⟨h.1 .intervention, h.1 .counterfactual⟩
-  · intro h; exact ⟨fun i => by cases i; exact h.1; exact h.2, fun j => Fin.elim0 j⟩
+  · intro h
+    refine ⟨?_, fun j => Fin.elim0 j⟩
+    intro i
+    cases i
+    · exact h.1
+    · exact h.2
 
 theorem intervention_gold_kernel_equal : ∀ x y,
     interventionRealization.toPrimitiveBundle.agrees x y ↔
-      InformationEscapeRealizations.FourthFifthRealizations.interventionRealization.toPrimitiveBundle.agrees x y := by decide
+      (InformationEscapeRealizations.FourthFifthRealizations.interventionRealization
+        ).toPrimitiveBundle.agrees x y := by decide
 
 theorem intervention_nondegenerate : interventionArena.toArena.Nondegenerate := by decide
 def interventionEnumeration : Arena.StateEnumeration interventionArena.toArena :=
@@ -346,7 +473,8 @@ theorem observation_bridge : LegacyPrimitiveRealization observationInterventionA
   ⟨(separationLegacy observationInterventionArena.toArena Obs Int).equivalence⟩
 
 theorem observation_law_sensitive : observationInterventionArena.Law observationRealization ∧
-    ¬ observationInterventionArena.Law ⟨(fun i _ => observationRealization.readout i xCausesYModel), Fin.elim0⟩ := by
+    ¬ observationInterventionArena.Law
+      ⟨(fun i _ => observationRealization.readout i xCausesYModel), Fin.elim0⟩ := by
   refine ⟨observation_bridge.equivalence.mp observation_strictly_weaker_than_intervention, ?_⟩
   rintro ⟨_, _, _, h⟩; exact h rfl
 
@@ -370,7 +498,7 @@ def observationKeyedBoth : PrimitiveRealization observationInterventionSignature
 theorem observationKeyedIntervention_law :
     observationInterventionArena.Law observationKeyedIntervention :=
   ⟨xCausesYModel, yCausesXModel, rfl, by
-    show (fun (_ _ : Bool) => (observationKey xCausesYModel, false)) ≠
+    change (fun (_ _ : Bool) => (observationKey xCausesYModel, false)) ≠
       (fun (_ _ : Bool) => (observationKey yCausesXModel, false))
     decide⟩
 
@@ -378,11 +506,13 @@ theorem observationConstantIntervention_not_law :
     ¬ observationInterventionArena.Law observationConstantIntervention :=
   fun ⟨_, _, _, h⟩ => h rfl
 
-theorem observationKeyedBoth_not_law : ¬ observationInterventionArena.Law observationKeyedBoth := by
+theorem observationKeyedBoth_not_law :
+    ¬ observationInterventionArena.Law observationKeyedBoth := by
   rintro ⟨M, N, hObs, hInt⟩
   apply hInt
   have h : observationKey M = observationKey N := congrArg Prod.fst (congrFun hObs true)
-  show (fun (_ _ : Bool) => (observationKey M, false)) = (fun (_ _ : Bool) => (observationKey N, false))
+  change (fun (_ _ : Bool) => (observationKey M, false)) =
+    (fun (_ _ : Bool) => (observationKey N, false))
   rw [h]
 
 theorem observation_slot_sensitive :
@@ -395,7 +525,8 @@ theorem observation_slot_sensitive :
         · exact (hj rfl).elim
         · rfl
       · intro j; exact Fin.elim0 j
-      · exact ⟨fun _ => observationKeyedBoth_not_law, fun _ => observationKeyedIntervention_law⟩
+      · exact ⟨fun _ => observationKeyedBoth_not_law,
+          fun _ => observationKeyedIntervention_law⟩
     · refine ⟨observationKeyedIntervention, observationConstantIntervention, ?_, ?_, ?_⟩
       · intro j hj; cases j
         · rfl
@@ -430,12 +561,16 @@ namespace finiteObservationInterventionArena
 def __state_enumeration : Arena.StateEnumeration finiteObservationInterventionArena where
   states := finiteObservationStates
   nodup := by change finiteObservationStates.Nodup; decide
-  complete := by change finiteObservationStates.toFinset = (Finset.univ : Finset DeterministicBoolSCM); decide
+  complete := by
+    change finiteObservationStates.toFinset = (Finset.univ : Finset DeterministicBoolSCM)
+    decide
 end finiteObservationInterventionArena
 def finiteObservationRealization : PrimitiveRealization (finiteSignature DeterministicBoolSCM) :=
   observationFiniteRealization (fun M => oiObsCode M) (fun M => oiIntCode M)
-private local instance : DecidableEq finiteObservationInterventionLawArena.State := inferInstanceAs (DecidableEq DeterministicBoolSCM)
-private local instance : DecidableEq finiteObservationInterventionArena.State := inferInstanceAs (DecidableEq DeterministicBoolSCM)
+private local instance : DecidableEq finiteObservationInterventionLawArena.State :=
+  inferInstanceAs (DecidableEq DeterministicBoolSCM)
+private local instance : DecidableEq finiteObservationInterventionArena.State :=
+  inferInstanceAs (DecidableEq DeterministicBoolSCM)
 private theorem finiteObservation_equiv :
     ObservationIntervention.observationInterventionArena.Law observationRealization ↔
       finiteObservationInterventionLawArena.Law finiteObservationRealization := by
@@ -507,11 +642,17 @@ theorem observation_exact_use (x y : DeterministicBoolSCM) :
   rw [PrimitiveRealization.toPrimitiveBundle_agrees_iff]
   constructor
   · intro h; exact ⟨h.1 .observation, h.1 .intervention⟩
-  · intro h; exact ⟨fun i => by cases i; exact h.1; exact h.2, fun j => Fin.elim0 j⟩
+  · intro h
+    refine ⟨?_, fun j => Fin.elim0 j⟩
+    intro i
+    cases i
+    · exact h.1
+    · exact h.2
 
 theorem observation_gold_kernel_equal : ∀ x y,
     observationRealization.toPrimitiveBundle.agrees x y ↔
-      InformationEscapeRealizations.ObservationIntervention.observationInterventionRealization.toPrimitiveBundle.agrees x y := by decide
+      (InformationEscapeRealizations.ObservationIntervention.observationInterventionRealization
+        ).toPrimitiveBundle.agrees x y := by decide
 
 theorem observation_nondegenerate : observationInterventionArena.toArena.Nondegenerate := by decide
 def observationEnumeration : Arena.StateEnumeration observationInterventionArena.toArena :=

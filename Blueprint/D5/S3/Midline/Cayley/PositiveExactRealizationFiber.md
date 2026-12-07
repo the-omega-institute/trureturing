@@ -20,7 +20,7 @@ The source proof silently needs every psi_v to be nonzero and its zero family to
 
 The Gram identity makes C an isometry. Applying norm preservation to a nonzero eigenmode forces |c_v| = 1, and the imported zero-Hilbert Cayley equivalence yields RH. No critical-line algebra is reproved.
 
-The companion declaration canonicalPositiveExactRealization constructs C from the diagonal zeroCayleyOperator and psi_v from the canonical single-coordinate vector under RH. Thus the file also proves that the realization fiber is nonempty exactly when RH holds.
+The companion declaration canonicalPositiveExactRealization constructs C from the diagonal zeroCayleyOperator and psi_v from the canonical single-coordinate vector by the critical-line theorem. Thus the file also proves that the realization fiber is nonempty exactly when RH holds.
 
 ## References
 

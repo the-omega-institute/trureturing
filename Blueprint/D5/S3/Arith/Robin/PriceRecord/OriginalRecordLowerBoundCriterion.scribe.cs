@@ -46,7 +46,7 @@ internal sealed class OriginalRecordLowerBoundCriterionDocument : IScribeDocumen
                     + "zero. No RH, chosen-zero, positivity or transform premise enters this direction.")),
                 Paragraph(Text("The forward direction uses the accepted "
                     + "RHSharpOriginalRecordMargin.original_record_sharp_lower_endpoint "
-                    + "at epsilon=1. Its RH premise is retained in this direction."))),
+                    + "at epsilon=1. The frozen Riemann Hypothesis supplies the explicit RH argument in this direction."))),
             DescribeRole.Theorem))));
 
     private static Formula Real => Seq(Mathbb, Grp(F.Id("R")));

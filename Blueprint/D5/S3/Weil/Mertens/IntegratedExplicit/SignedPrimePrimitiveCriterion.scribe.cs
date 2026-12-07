@@ -54,7 +54,7 @@ internal sealed class SignedPrimePrimitiveCriterionDocument : IScribeDocumentDef
                     Paragraph(Text("The endpoints in the criterion are the real number 5040 and exp(T). "
                         + "The divisor is T. The complete Chebyshev tail minus thetaTail(x), multiplied by √x, "
                         + "tends to +2 because of the actual prime powers. "
-                        + "Under RH the oscillatory complete zero series has mean zero and its residual "
+                        + "By the Riemann Hypothesis, the oscillatory complete zero series has mean zero and its residual "
                         + "tends to zero. Subtracting the prime-power contribution gives prime-only slope −2. "
                         + "Moving the lower endpoint from 2 to 5040 changes the unnormalized integral by a fixed "
                         + "amount for large T, which vanishes after division by T.")),
@@ -70,7 +70,7 @@ internal sealed class SignedPrimePrimitiveCriterionDocument : IScribeDocumentDef
                     Paragraph(Text("Write W(T) for the signed, unnormalized interval integral from 5040 to exp(T) "
                         + "of thetaTail(x)/√x. Here thetaTail(x) is the set integral of (θ(u)−u)/u² on (x,∞), "
                         + "and θ(u) sums log p over primes p≤u. The upper and lower comparisons each have their "
-                        + "own real coefficients A, B and their own eventual threshold. Under RH the slope −2 "
+                        + "own real coefficients A, B and their own eventual threshold. By the Riemann Hypothesis, the slope −2 "
                         + "gives the eventual upper bound −T and the eventual lower bound −3T.")),
                     Paragraph(Text("For large T, the primitive from 2 equals W(T) plus the fixed signed interval "
                         + "integral from 2 to 5040. The sum of this prime primitive and the signed complete "

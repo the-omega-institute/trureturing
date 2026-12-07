@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2610.08599v1
 claim: "Conjecture 5.5: For every connected 𝒞-graph G, every eigenvalue of D^Q(G) not in 𝒯^Q(G) satisfies mult_{D^Q(G)}(θ) ≤ ∇(G)."
 strata_touched:
   - D5/S3/Combinatorics/SpectralGraph/MandalMannaDQDilworthRefutation
+  - D5/S3/Combinatorics/SpectralGraph/MandalMannaDQQuotientDeterminant
 license: citation-only
 triage: anchor
 ---
@@ -46,6 +47,17 @@ Section 5, page 11:
 \mathcal T^Q(G)=\{\operatorname{Tr}_i-1:i\text{ odd},\ \alpha_i\ge2\}
 \cup\{\operatorname{Tr}_i-2:i\text{ even},\ \alpha_i\ge2\}.
 \]
+
+Theorem 4.3 gives the distance signless Laplacian quotient entries. In
+one-based chronological indexing, the diagonal is the transmission plus
+the within-block distance times the number of other vertices in that
+block. For distinct blocks, the entry is the column size times the
+distance at the later index. The within-block distance is one on odd
+blocks and two on even blocks. The cross-block distance is two when the
+later index is odd and one when it is even. Section 4.4 identifies the
+quotient determinant as the factor left without a closed expansion.
+[Theorem 4.3](https://arxiv.org/html/2610.08599v1#S4.Thmtheorem3) ·
+[Section 4.4](https://arxiv.org/html/2610.08599v1#S4.SS4)
 
 ## Encoding and scope
 

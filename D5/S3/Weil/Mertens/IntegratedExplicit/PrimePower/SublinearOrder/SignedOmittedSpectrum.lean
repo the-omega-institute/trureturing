@@ -113,7 +113,7 @@ private theorem far_power_budget {q u : ℝ} (hq : 1 ≤ q) (hu : q^(29/28 : ℝ
     Real.rpow_le_rpow_of_exponent_le hq (by norm_num)
   linarith [Real.one_le_rpow hq (by norm_num : (0 : ℝ) ≤ 27/28)]
 
-/-- Under RH and a three-quarter power bound for Möbius prefixes, the signed omitted root
+/-- Using classical RH and assuming a three-quarter power bound for Möbius prefixes, the signed omitted root
 density has power-saving dependence on the truncation order. -/
 theorem signed_omitted_root_density_power (hRH : RiemannHypothesis) {D : ℝ}
     (hprefix : ∀ m : ℕ, 2 ≤ m → ∀ k ≤ m+1,

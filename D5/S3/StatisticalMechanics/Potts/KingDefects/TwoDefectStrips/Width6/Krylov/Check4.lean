@@ -27,11 +27,7 @@ private theorem own_certificate :
   have sparse (v : Fin 96 → ℤ) (s : Fin 96) :
       Matrix.vecMul v T s = ∑ j ∈ Finset.univ.filter (fun j => T j s ≠ 0), v j * T j s := by
     rw [Matrix.vecMul_apply_eq_sum]
-    symm
-    exact Finset.sum_subset (Finset.filter_subset _ _) (by
-      intro j _ outside
-      have zero : T j s = 0 := by simpa only [Finset.mem_filter, Finset.mem_univ, true_and, not_not] using outside
-      rw [zero, mul_zero])
+    exact (Finset.sum_filter_of_ne fun _ _ h => right_ne_zero_of_mul h).symm
   simp only [sparse]
   decide +kernel
 
@@ -40,18 +36,11 @@ theorem certificate :
       Matrix.vecMul (W i.castSucc) T (⟨0+s.val, by omega⟩ : Fin 96)) ∧
     (∀ s : Fin 60, W 11 (⟨0+s.val, by omega⟩ : Fin 96) =
       (∑ j : Fin 6, (![-8,36,-66,63,-33,9] j : ℤ) • W ⟨5+j.val, by omega⟩) (⟨0+s.val, by omega⟩ : Fin 96)) := by
-  constructor
-  · intro i s
-    by_cases hs : s.val < 48
-    · exact Krylov.Check3.certificate.1 i ⟨s.val, hs⟩
-    · have h := own_certificate.1 i ⟨s.val - 48, by omega⟩
-      have he : 48 + (s.val - 48) = 0 + s.val := by omega
-      simpa only [he] using h
+  refine ⟨fun i => Fin.addCases (m := 48) (n := 12) (Krylov.Check3.certificate.1 i) ?_,
+    Fin.addCases (m := 48) (n := 12) Krylov.Check3.certificate.2 ?_⟩
   · intro s
-    by_cases hs : s.val < 48
-    · exact Krylov.Check3.certificate.2 ⟨s.val, hs⟩
-    · have h := own_certificate.2 ⟨s.val - 48, by omega⟩
-      have he : 48 + (s.val - 48) = 0 + s.val := by omega
-      simpa only [he] using h
+    simpa only [Nat.zero_add, Fin.val_natAdd] using own_certificate.1 i s
+  · intro s
+    simpa only [Nat.zero_add, Fin.val_natAdd] using own_certificate.2 s
 
 end D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Krylov.Check4

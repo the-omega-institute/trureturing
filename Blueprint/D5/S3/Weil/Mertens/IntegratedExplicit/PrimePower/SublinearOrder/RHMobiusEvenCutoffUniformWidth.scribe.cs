@@ -16,7 +16,7 @@ internal sealed class RHMobiusEvenCutoffUniformWidthDocument : IScribeDocumentDe
             H("The error constant can be chosen before the width"),
             StatementSource.FromAuthor(Statement()), AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("Use q=m+1=2r, s=1/2−1/q and c(m)=μ(q)q/(m s). "
+                Paragraph(Text("By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. Use q=m+1=2r, s=1/2−1/q and c(m)=μ(q)q/(m s). "
                     + "The original signed residual at exp(u), exp(u+L) is divided by their power gap "
                     + "and multiplied by exp(−iwu). Avg is its interval mean over [U,U+T], and "
                     + "Integrable asserts Lebesgue integrability on that interval.")),

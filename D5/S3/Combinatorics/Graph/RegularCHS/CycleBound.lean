@@ -6,6 +6,7 @@
    utility: none
    digest: Even adjacency coefficients of cycles are bounded by the comparison sequence. -/
 
+import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.RegularCHS.Newton
 import Mathlib.LinearAlgebra.Matrix.Gershgorin
 import Mathlib.LinearAlgebra.Eigenspace.Matrix

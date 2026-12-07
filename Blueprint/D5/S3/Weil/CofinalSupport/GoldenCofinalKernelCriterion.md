@@ -2,7 +2,7 @@
 
 ## Abstract
 
-A cofinal vanishing-scale kernel family is positive semidefinite exactly under RH.
+A cofinal vanishing-scale kernel family is positive semidefinite precisely when the critical-line statement holds.
 
 **Theorem 1.1 (Cofinal kernel positivity is equivalent to RH).**
 

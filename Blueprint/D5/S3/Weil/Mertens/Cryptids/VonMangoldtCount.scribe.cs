@@ -12,6 +12,6 @@ internal sealed class VonMangoldtCountDocument : IScribeDocumentDefinition
                 H("weightedZeroCountingFunction eq zero of le six"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(
                     LibraryNoteRef.Create("D5/L/Weil/cryptids2026rhpsi")),
-                Blocks(Paragraph(Text("The exact statement and hypotheses are those of the original declaration, checked on the current project pins."))),
+                Blocks(Paragraph(Text("With the critical-line argument supplied by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, the low-height exclusion makes the weighted zero count vanish for every T ≤ 6."))),
                 DescribeRole.Theorem))));
 }

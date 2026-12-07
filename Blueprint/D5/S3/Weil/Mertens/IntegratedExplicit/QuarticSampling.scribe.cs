@@ -17,7 +17,7 @@ internal sealed class QuarticSamplingDocument : IScribeDocumentDefinition
             Blocks(
                 Paragraph(Text(
                     "The remainder U is CompleteMertensPeak.U with its inclusive natural-floor sum. "
-                    + "Under RH the normalized remainder G is eventually smaller in absolute value than one, "
+                    + "By the Riemann Hypothesis, the normalized remainder G is eventually smaller in absolute value than one, "
                     + "since its limiting envelope is at most the first Li mass, which is less than one. "
                     + "Substitution of 4 log n gives the strict bound at all sufficiently large fourth powers.")),
                 Paragraph(Text(
@@ -55,7 +55,7 @@ internal sealed class QuarticSamplingDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
                     "For each positive exponent loss and each natural threshold A, the test asks for a "
                     + "natural k at least max(A,2). At this k it tests all fourth powers n⁴ with integer "
-                    + "root between k³ and k⁴, including both boundary roots. Under RH the strict "
+                    + "root between k³ and k⁴, including both boundary roots. By the Riemann Hypothesis, the strict "
                     + "quartic tail estimate supplies the tests for every sufficiently large k.")),
                     Paragraph(Text("Conversely, choose the real window with left end k¹² and power "
                         + "exponent 4/3. Its right end is k¹⁶. The boundary roots are k³ and k⁴, "

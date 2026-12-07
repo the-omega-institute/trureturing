@@ -24,7 +24,7 @@ internal sealed class MangoldtLogSquareGapDocument : IScribeDocumentDefinition
                     + "ActualKernelCusp.cusp_quadratic_limit gives d(t)/(t log(1/t)) → 1/2 "
                     + "as t decreases to zero. Since log(1/h)/y → 1/2, the quotient d(h)/(qy²) tends to 1/16.")),
                 Paragraph(Text(
-                    "Under RH the positive cosine weights give the lower bound 2d(h) − 4d(y) for "
+                    "By the Riemann Hypothesis, the positive cosine weights give the lower bound 2d(h) − 4d(y) for "
                     + "the second difference of K. The midpoint inequality for the Mangoldt ramps "
                     + "bounds that difference from above. After division by qy² its exponential term "
                     + "tends to 1/16, while the residual terms tend to zero. Thus every c below "

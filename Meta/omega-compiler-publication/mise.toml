@@ -1,0 +1,50 @@
+# Source 4a2793fcb3c8f305295a2377fb68e99bc2df2e68
+[tools."http:trureturing-omega-audit-profile"]
+version = "0.1.0-alpha.21"
+bin = "trureturing-omega-audit-profile"
+
+[tools."http:trureturing-omega-audit-profile".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.21/trureturing-omega-audit-profile-linux-x86_64"
+checksum = "sha256:35af734012fecf3c2a04c65722ab416066a1b7912d1eff87f1c7e98c4acdc76e"
+
+[tools."http:trureturing-omega-audit-profile".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.21/trureturing-omega-audit-profile-linux-aarch64"
+checksum = "sha256:2a4d1cb91e06e0217cccf34bd57df18391ec6eb043a40f7b1756151824f62d93"
+
+[tools."http:trureturing-omega-audit-profile".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.21/trureturing-omega-audit-profile-macos-aarch64"
+checksum = "sha256:aea27fd200dff12f7cc2f23a35a99e03820d52a4c149873b38f49608dfa4b228"
+
+# Source 32c5f7b75dcdbb8ac16df1ba5255b33c38c09beb
+[tools."http:chrono-harness"]
+version = "0.1.31"
+bin = "chrono-harness"
+
+[tools."http:chrono-harness".platforms.linux-x64]
+url = "https://github.com/chrono-harness/chrono-harness-runner/releases/download/v0.1.31/chrono-harness-linux-x86_64"
+checksum = "sha256:6f9fecb8a7afe2e6ab29924db07d4cec5175f1a6ab710635069315a3322582d5"
+
+[tools."http:chrono-harness".platforms.linux-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-runner/releases/download/v0.1.31/chrono-harness-linux-aarch64"
+checksum = "sha256:37080d43492e1672c4eb52e430e9a36ac9c8aa525dc6c386b541b77310d5b467"
+
+[tools."http:chrono-harness".platforms.macos-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-runner/releases/download/v0.1.31/chrono-harness-macos-aarch64"
+checksum = "sha256:29ad22fe7d7d8ff28d9ae9a05ce860cf506992d453f38ead606a1097345d2262"
+
+# Source dab7310293507b308596ede8cb8d55409b736dd8
+[tools."http:chrono-host-release"]
+version = "0.1.16-alpha.8"
+bin = "chrono-host-release"
+
+[tools."http:chrono-host-release".platforms.linux-x64]
+url = "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.8/chrono-host-release-linux-x86_64"
+checksum = "sha256:c9cc02681eeda064b91aa6ed03f533aef6dba0646d921d983e2b7616c3210db0"
+
+[tools."http:chrono-host-release".platforms.linux-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.8/chrono-host-release-linux-aarch64"
+checksum = "sha256:d9a7ad6f4fa45e84ddcf3f488b853930a7a2c5429e46adef1f49a39534a864cd"
+
+[tools."http:chrono-host-release".platforms.macos-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.8/chrono-host-release-macos-aarch64"
+checksum = "sha256:9efce0ea1123e8080e42528c3e5f8ed83180a944f0abc699774a56c9b19501d0"

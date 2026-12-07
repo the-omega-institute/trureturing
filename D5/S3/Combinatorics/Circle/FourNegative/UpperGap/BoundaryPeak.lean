@@ -18,7 +18,7 @@ open private standardMargins standard_certificate
 open private zpow_four zpow_one head_separation peak_middle_bounds
   from D5.S3.Combinatorics.Circle.FourNegative.UpperGap.BoundaryRounded
 open private multiple_floor_nat multiple_floor_peak first_mask_capacity
-  multiple_predecessor_bits rounded_last_packet
+  rounded_last_packet
   from D5.S3.Combinatorics.Circle.FourNegative.UpperGap.Rounding
 open private peak_last_equal_int peak_last_adjacent_int peak_last_capacity_int
   peak_last_rounding_int peak_first_lower_int peak_first_adjacent_int

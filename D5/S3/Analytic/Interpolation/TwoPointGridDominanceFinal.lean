@@ -17,10 +17,12 @@ noncomputable section
 
 namespace D5.S3.Analytic.Interpolation.TwoPointGridDominanceFinal
 
-open TwoPointGridDominance TwoPointGridDominanceBound
+open TwoPointGridDominance hiding psiTwo_mono_mean pair_value_spread
+  inner_secant_quadratic_moments inner_secant_bound pair_bound secant_contract fractional_row_bound
+open TwoPointGridDominanceBound
 open Knapsack.FractionalKnapsackDual Knapsack.GreedyFillPair
 
-open private gridDistance_nonneg gridDistance_le logValue_strictMono logValue_strictConcave
+open private logValue_strictMono logValue_strictConcave
   from D5.S3.Analytic.Interpolation.TwoPointGridDominanceBound
 open private grid_dual_eq_fractional_sup corner_le_grid_dual
   from D5.S3.Analytic.Interpolation.TwoPointGridDominance

@@ -40,7 +40,19 @@ $$\forall V \in \operatorname{Type},\; [\operatorname{Fintype}\left(V\right)] [\
 
 Definitions 7 and 8 count positive and negative eigenvalues with multiplicity and subtract the latter count from the former in the integers. Here roots is the multiset of real roots of the actual characteristic polynomial, filter preserves multiplicity, and card is its multiset cardinality. Zero roots pass neither strict sign filter. For each Hermitian real Q, Matrix.IsHermitian.roots_charpoly_eq_eigenvalues identifies this entire multiset with the indexed spectral eigenvalues. Thus the definition equals RHLinalg.posIndex minus RHLinalg.negIndex; no spectral realization is assumed. Only real symmetric matrices are used in the conclusion.
 
-**Theorem 1.4 (Signature monotonicity on the positive axis).**
+**Lemma 1.4 (Positive-index comparison by forms).**
+
+$$\forall V \in \operatorname{Type},\; [\operatorname{Fintype}\left(V\right)] [\operatorname{DecidableEq}\left(V\right)] \forall A \in \operatorname{Matrix}\left(V, V, \operatorname{Real}\right),\; \forall B \in \operatorname{Matrix}\left(V, V, \operatorname{Real}\right),\; \forall (hA : \operatorname{IsHermitian}\left(A\right)) (hB : \operatorname{IsHermitian}\left(B\right)), \left(\forall x \in V \to \operatorname{Real},\; 0 < \operatorname{hermForm}\left(A, x\right) \Rightarrow 0 < \operatorname{hermForm}\left(B, x\right)\right) \Rightarrow \operatorname{posIndex}\left(hA\right) \le \operatorname{posIndex}\left(hB\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/BonettoSignature.posIndex_le_of_form` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Every subspace on which the form of A is positive definite also has a positive definite form for B. The maximal dimension of such a subspace is the positive index. This comparison applies both to signature monotonicity and to the two form bounds for the degree-two forest.
+
+**Theorem 1.5 (Signature monotonicity on the positive axis).**
 
 $$\forall V \in \operatorname{Type},\; [\operatorname{Fintype}\left(V\right)] [\operatorname{DecidableEq}\left(V\right)] \forall F \in \operatorname{SimpleGraph}\left(V\right),\; \forall G \in \operatorname{SimpleGraph}\left(V\right),\; \forall H \in \operatorname{SimpleGraph}\left(V\right),\; \operatorname{IsEdgePartition}\left(F, G, H\right) \Rightarrow \left(\forall s \in \operatorname{Real},\; \forall t \in \operatorname{Real},\; \left(0 < s \land s \le t\right) \Rightarrow \operatorname{signature}\left(\operatorname{mixedMatrix}\left(G, H, t\right)\right) \le \operatorname{signature}\left(\operatorname{mixedMatrix}\left(G, H, s\right)\right)\right)$$
 
@@ -62,6 +74,7 @@ This is the nonincreasing assertion of Section 3, Conjecture 1. Every finite ver
 
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/BonettoSignature.IsEdgePartition`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/BonettoSignature.mixedMatrix`
+- Truth anchor: `D5/S3/Combinatorics/SpectralGraph/BonettoSignature.posIndex_le_of_form`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/BonettoSignature.result`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/BonettoSignature.signature`
 - Dependency: [D5/S3/SpectralTopology/FiniteSpectralLocalizer](../../SpectralTopology/FiniteSpectralLocalizer.md)

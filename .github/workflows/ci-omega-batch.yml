@@ -34,6 +34,15 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
+          cache: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
       - uses: actions/download-artifact@v8
@@ -55,6 +64,20 @@ jobs:
           pattern: ${{ inputs.plan }}-usage-${{ steps.inputs.outputs.usage-suffix }}
           path: ${{ runner.temp }}/omega-usage
           merge-multiple: true
+      - name: Install the pinned worker allowance reader and weighted allocator
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-prepare-allowance
+          install_args: http:trureturing-omega-audit-profile http:chrono-ci
+      - name: Install the pinned Omega worker environment reader
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-worker-environment
+          install_args: http:trureturing-omega-audit-profile
       - id: assignment
         name: Verify prerequisite receipts and claim the pinned assignment
         run: |
@@ -65,10 +88,15 @@ jobs:
           echo "OMEGA_UNIT_RECEIPTS=$RUNNER_TEMP/omega-assignment/receipts.json" >> "$GITHUB_ENV"
           echo "OMEGA_UNIT_RESULT=$RUNNER_TEMP/omega-parts/$BATCH/result.json" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/omega-parts/$BATCH"
+          if [[ -f "$RUNNER_TEMP/omega-plan/compiler-version" ]] && read -r version < "$RUNNER_TEMP/omega-plan/compiler-version"; then
+            if [[ "$version" =~ ^lean-modules-[0-9a-f]{40}$ ]]; then
+              echo "compiler-version=$version" >> "$GITHUB_OUTPUT"
+            fi
+          fi
       - id: keys
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
       - id: elan
         if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
         continue-on-error: true
@@ -78,7 +106,11 @@ jobs:
           key: ${{ steps.keys.outputs.elan_key }}
       - id: toolchain
         if: ${{ !cancelled() && steps.keys.outcome == 'success' }}
-        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - id: dependency
         if: steps.toolchain.outcome == 'success' && steps.keys.outputs.dependency_key != ''
         continue-on-error: true
@@ -91,9 +123,12 @@ jobs:
         if: steps.toolchain.outcome == 'success'
         name: Install the restored Lean dependencies
         env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-        run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+        run: |
+          mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          lake -d Reg env true
       - if: steps.assignment.outputs.targets-file != ''
         uses: actions/setup-dotnet@v5
         with:
@@ -107,16 +142,29 @@ jobs:
         with:
           name: ${{ inputs.product-prefix }}-${{ inputs.batch }}
           path: ${{ runner.temp }}/current-omega-products
-      - name: Stage the same-run product seeds for Lake
+      - name: Install the same-run Lake seed reader and cache installer
+        id: current_product_tools
         if: steps.current_products.outcome == 'success'
         continue-on-error: true
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/omega-product-restore
+          install_args: http:trureturing-omega-audit-profile http:chrono-cache
+          cache: false
+          env: false
+      - name: Stage the same-run product seeds for Lake
+        if: steps.current_product_tools.outcome == 'success'
+        continue-on-error: true
         env:
+          MISE_CONFIG_FILE: ${{ github.workspace }}/Meta/omega-product-restore/mise.toml
           CURRENT_PRODUCT_PREFIX: ${{ inputs.product-prefix }}
         run: |
-          python3 -B .github/scripts/omega-current-products.py restore "$OMEGA_UNIT_PLAN" \
-            "$RUNNER_TEMP/current-omega-products" --batch "$BATCH" --prefix "$CURRENT_PRODUCT_PREFIX"
+          mise exec http:trureturing-omega-audit-profile http:chrono-cache -- \
+            trureturing-omega-audit-profile restore-current-products "$OMEGA_UNIT_PLAN" \
+            "$RUNNER_TEMP/current-omega-products" "$BATCH" "$CURRENT_PRODUCT_PREFIX"
       - name: Restore the published module shards for downstream consumers
-        if: steps.assignment.outputs.targets-file != ''
+        if: steps.assignment.outputs.targets-file != '' && steps.assignment.outputs.compiler-version != ''
         continue-on-error: true
         uses: ./.github/actions/lean-cache-shards
         env:
@@ -124,39 +172,78 @@ jobs:
         with:
           operation: restore-published
           targets-file: ${{ steps.assignment.outputs.targets-file }}
+          version: ${{ steps.assignment.outputs.compiler-version }}
           lake-seed: ${{ github.event_name == 'pull_request' }}
-      - name: Restore trusted Omega audit and compiler results
+      - name: Initialize the Omega audit and overlay cache
         if: steps.assignment.outputs.use-omega-cache == 'true'
         continue-on-error: true
         env:
-          GH_TOKEN: ${{ github.token }}
+          OMEGA_AUDIT_CACHE: ${{ runner.temp }}/omega-plan/audit
         run: |
-          OMEGA_AUDIT_CACHE="$(mktemp -d "$RUNNER_TEMP/omega-audit-XXXXXXXX")"
-          export OMEGA_AUDIT_CACHE
+          mkdir -p "$OMEGA_AUDIT_CACHE"
           echo "OMEGA_AUDIT_CACHE=$OMEGA_AUDIT_CACHE" >> "$GITHUB_ENV"
           echo "OMEGA_OVERLAY_CACHE=$OMEGA_AUDIT_CACHE" >> "$GITHUB_ENV"
-          python3 -B .github/scripts/omega-audit-results.py restore
+      - name: Install the pinned Chrono CI worker budget command
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/omega-audit-profile
+          install_args: http:chrono-ci
+          env: false
+          cache: false
       - name: Initialize the assigned share of the Omega compute allowance
         env:
           ALLOWANCE: ${{ steps.assignment.outputs.seconds }}
         run: |
           budget="$RUNNER_TEMP/unit-compute-seconds"
-          python3 tools/scripts/workflow/ci_compute.py resume-current "$budget" "$ALLOWANCE"
+          mise -C Meta/omega-audit-profile exec http:chrono-ci -- chrono-ci budget-seconds restore "$budget" 7200 "$ALLOWANCE" || exit 2
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
+      - name: Install the pinned OmegaMath verifier and release transport
+        if: steps.assignment.outputs.install-release == 'true'
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omegamath-verifier
+          install_args: http:trureturing-omega-release http:chrono-distribution
       - name: Install the digest-pinned OmegaMath product for this assignment
         if: steps.assignment.outputs.install-release == 'true'
-        run: python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
+        run: trureturing-omega-release --install-only
+      - name: Install the shared compute allowance runner
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/ci-compute-run
+          install_args: http:chrono-ci
       - name: Compile and check the claimed units
         uses: ./.github/actions/lean-cache-shards
         env:
           CI: 'true'
           LEAN_NUM_THREADS: '1'
+          LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+          LAKE_ARTIFACT_CACHE: 'true'
+          LAKE_RESTORE_ARTIFACTS: 'true'
           # The ARM64 runner has four vCPUs. Each product compiler uses its pinned -j1.
           OMEGA_PRODUCT_LAKE_THREADS: '4'
         with:
           operation: omega-unit-worker
+      - name: Install the pinned Omega result writer
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-worker-seal
+          install_args: http:trureturing-omega-audit-profile
       - name: Bind the result to the current run and assignment
         run: python3 -B .github/scripts/omega-ci-workers.py seal "$OMEGA_UNIT_PLAN" "$BATCH" "$OMEGA_UNIT_RESULT"
+      - name: Install the pinned Omega usage receipt writer and charge reader
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-worker-charge
+          install_args: http:trureturing-omega-audit-profile http:chrono-ci
       - name: Record the compute balance for the next wave
         run: |
           usage="$RUNNER_TEMP/omega-usage-out/$BATCH"
@@ -185,11 +272,20 @@ jobs:
           path: ${{ runner.temp }}/omega-receipts
           if-no-files-found: error
           overwrite: true
+      - name: Install the pinned Omega audit upload tools
+        if: github.event_name == 'push' && github.ref_protected && env.OMEGA_AUDIT_CACHE != ''
+        continue-on-error: true
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-audit-upload
+          install_args: http:trureturing-omega-audit-profile http:chrono-cache
       - name: Stage fresh Omega audit records
         id: audit
         if: github.event_name == 'push' && github.ref_protected && env.OMEGA_AUDIT_CACHE != ''
         continue-on-error: true
-        run: python3 -B .github/scripts/omega-audit-results.py prepare-upload
+        run: mise -C Meta/omega-audit-upload exec http:trureturing-omega-audit-profile http:chrono-cache -- trureturing-omega-audit-profile prepare-audit-upload
       - if: steps.audit.outputs.path != ''
         continue-on-error: true
         env:

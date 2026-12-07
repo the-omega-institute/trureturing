@@ -112,7 +112,7 @@ private theorem third_normalized_factor_ne_zero_iff (s : Complex)
           (mul_ne_zero (inv_ne_zero hy2minus) hxyminus) hyminus)
         (inv_ne_zero hxplus)) hlocal
 
-/-- Under RH, a zero of the continued third-order golden germ in the open
+/-- By the classical RH theorem, a zero of the continued third-order golden germ in the open
 window lies on the pulled-back critical line whenever the third-order residual
 survives. -/
 theorem golden_continued_germ_window_zero_on_line_of_rh
@@ -217,7 +217,7 @@ private theorem zeta_ne_zero_of_rh_of_half_lt_re
       Zeta23.RH_implies_on_line hRH ⟨hzero, by linarith, hlt⟩
     linarith
 
-/-- Under RH, the open-window zero set of the continued third-order golden germ
+/-- By the classical RH theorem, the open-window zero set of the continued third-order golden germ
 is the union of pulled-back zeta zeros on the pulled-back critical line and the
 zeros of the canonical local factors. -/
 theorem golden_continued_germ_window_zero_iff_of_rh

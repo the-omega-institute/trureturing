@@ -1,0 +1,157 @@
+/- GID: D5/S3/Combinatorics/FlattenedFubini/FixedRearrangements
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/FlattenedFubini/FixedRearrangements
+   mirror-E: none(waiver:unbounded-symbolic-proof)
+   anchors: [mathlib/module/Mathlib.Data.List.SplitBy]
+   utility: none
+   digest: Fixed-content coefficients compare the four flattening classes at the same run bidegree. -/
+
+import D5.S3.Combinatorics.FlattenedFubini.RunTransfer
+import Mathlib.Data.Fintype.Perm
+
+/-!
+# Fixed-content rearrangements
+
+This is the joint strict-run and weak-run refinement in question (7) of Barrese, Elder,
+Harris and Simpson, *Enumerating flat Fubini rankings*. The distinct value words are
+counted at the same content and bidegree when passing between comparable classes.
+-/
+
+namespace D5.S3.Combinatorics.FlattenedFubini.FixedRearrangements
+
+open Finset
+open scoped BigOperators
+
+open D5.S3.Combinatorics.FlattenedFubini.RunTransfer
+
+variable {m : ℕ}
+
+/-- The fixed-content fibre with both run statistics specified. -/
+abbrev FixedWords (f : Fin m → ℕ) (c d : OrderMode) (s t : ℕ) :=
+  {w : List (Fin m) // (∀ x, w.count x = f x) ∧ Flattened c d w ∧
+    (runs .strict w).length = s ∧ (runs .weak w).length = t}
+
+def contentSize (f : Fin m → ℕ) : ℕ := ∑ x, f x
+
+instance (f : Fin m → ℕ) (c d : OrderMode) (s t : ℕ) :
+    Finite (FixedWords f c d s t) := by
+  let _ : Finite {w : List (Fin m) // w.length = contentSize f} :=
+    inferInstanceAs (Finite (List.Vector (Fin m) (contentSize f)))
+  refine Finite.of_injective (fun w : FixedWords f c d s t =>
+    (⟨w.val, by rw [length_eq_sum_count]; exact Finset.sum_congr rfl (fun x _ => w.property.1 x)⟩ :
+      {w : List (Fin m) // w.length = contentSize f})) ?_
+  intro w v h
+  exact Subtype.ext (congrArg (fun z : {w : List (Fin m) // w.length = contentSize f} => z.val) h)
+
+def nativeCount (c : OrderMode) (s t : ℕ) : ℕ :=
+  match c with
+  | .strict => s
+  | .weak => t
+
+private theorem native_count {f : Fin m → ℕ} {c d : OrderMode} {s t : ℕ}
+    (w : FixedWords f c d s t) :
+    (runs c w.val).length = nativeCount c s t := by
+  cases c
+  · exact w.property.2.2.1
+  · exact w.property.2.2.2
+
+private abbrev WordAt (f : Fin m → ℕ) (c d : OrderMode) (s t k : ℕ) :=
+  {w : FixedWords f c d s t // (runs c w.val).length = k}
+
+/-- The term with exactly `k` rows. For a positive `k` the finite sum is the
+coefficient of `uv · 1ᵀ T^(k-1) L`: each tail entry is bounded by the total
+content, and exponents from the rows and transitions add. The zero term
+records the empty word. -/
+def transferTerm (f : Fin m → ℕ) (c d : OrderMode) (s t : ℕ) : ℕ → ℕ
+  | 0 => if (∀ x, f x = 0) ∧ s = 0 ∧ t = 0 then 1 else 0
+  | r + 1 => ∑ a : Leaders m (r + 1), ∑ qs : Rows m (contentSize f) (r + 1),
+      if (∀ x, pathContent a qs x = f x) ∧
+        1 + pathDegree c .strict a qs = s ∧ 1 + pathDegree c .weak a qs = t then
+        ∏ i, weight c d a qs i
+      else 0
+
+private theorem transferTerm_eq_card (f : Fin m → ℕ) (c d : OrderMode) (s t k : ℕ) :
+    transferTerm f c d s t k = Nat.card (WordAt f c d s t k) := by
+  classical
+  cases k with
+  | zero =>
+    have he (w : WordAt f c d s t 0) : w.val.val = [] := by
+      have h := List.length_eq_zero_iff.mp w.property
+      exact ((maximal_runs_iff c w.val.val []).mp h).1
+    by_cases h : (∀ x, f x = 0) ∧ s = 0 ∧ t = 0
+    · obtain ⟨hf, rfl, rfl⟩ := h
+      have e : WordAt f c d 0 0 0 ≃ Unit :=
+        ⟨fun _ => (), fun _ => ⟨⟨[], by simp [hf, Flattened, runs]⟩, by simp [runs]⟩,
+          fun w => Subtype.ext (Subtype.ext (he w).symm), fun _ => rfl⟩
+      simp [transferTerm, hf, Nat.card_congr e]
+    · have : IsEmpty (WordAt f c d s t 0) := ⟨fun w => h ⟨
+        fun x => by simpa [he w] using (w.val.property.1 x).symm,
+        by simpa [he w, runs] using w.val.property.2.2.1.symm,
+        by simpa [he w, runs] using w.val.property.2.2.2.symm⟩⟩
+      simp [transferTerm, h]
+  | succ k =>
+    rw [transferTerm]
+    have hf := pathCoeff_eq_card (r := k) c d (.fixed f s t)
+    simp only [CoefficientQuery.row, CoefficientQuery.word] at hf
+    refine hf.trans ?_
+    exact Nat.card_congr
+      ⟨fun w => ⟨⟨w.val, w.property.1.1, w.property.2.1, w.property.1.2⟩,
+        w.property.2.2⟩,
+       fun w => ⟨w.val.val, ⟨w.val.property.1, w.val.property.2.2⟩,
+         w.val.property.2.1, w.property⟩,
+       fun _ => rfl, fun _ => rfl⟩
+
+/-- Length truncation of the transfer series. A term with `k` nonempty
+rows has total content degree at least `k`. -/
+def fixedCoeff (f : Fin m → ℕ) (c d : OrderMode) (s t : ℕ) : ℕ :=
+  ∑ k ∈ range (contentSize f + 1), transferTerm f c d s t k
+
+/-- Each coefficient counts distinct value words with the specified content,
+flattening convention and both run statistics. The result allows every
+content on every finite ordered alphabet `Fin m`. -/
+theorem fixedCoeff_eq_card (f : Fin m → ℕ) (c d : OrderMode) (s t : ℕ) :
+    fixedCoeff f c d s t = Nat.card (FixedWords f c d s t) := by
+  classical
+  have hn (w : FixedWords f c d s t) : nativeCount c s t ≤ contentSize f := by
+    rw [← native_count w, ← show w.val.length = contentSize f by
+      rw [length_eq_sum_count]; exact Finset.sum_congr rfl (fun x _ => w.property.1 x)]
+    exact run_count_le_length c w.val
+  have hz (b : ℕ) (hb : b ≠ nativeCount c s t) : transferTerm f c d s t b = 0 := by
+    have : IsEmpty (WordAt f c d s t b) :=
+      ⟨fun w => hb (w.property.symm.trans (native_count w.val))⟩
+    simp [transferTerm_eq_card]
+  unfold fixedCoeff
+  rw [Finset.sum_eq_single (nativeCount c s t) (fun b _ => hz b)]
+  · rw [transferTerm_eq_card]
+    exact Nat.card_congr ⟨Subtype.val, fun w => ⟨w, native_count w⟩,
+      fun _ => rfl, fun _ => rfl⟩
+  · intro h
+    have : IsEmpty (WordAt f c d s t (nativeCount c s t)) :=
+      ⟨fun w => h (Finset.mem_range.mpr (by have hw := hn w.val; omega))⟩
+    simp [transferTerm_eq_card]
+/-- The actual words newly admitted by passing from `(c,d)` to `(c',d')`. -/
+abbrev AddedWords (f : Fin m → ℕ) (c d c' d' : OrderMode) (s t : ℕ) :=
+  {w : FixedWords f c' d' s t // ¬Flattened c d w.val}
+
+theorem fixedCoeff_sub_eq_card_added (f : Fin m → ℕ) (c d c' d' : OrderMode) (s t : ℕ)
+    (hc : Relaxes c c') (hd : Relaxes d d') :
+    fixedCoeff f c' d' s t - fixedCoeff f c d s t = Nat.card (AddedWords f c d c' d' s t) := by
+  classical
+  let W := FixedWords f c' d' s t
+  let p : W → Prop := fun w => Flattened c d w.val
+  let : Fintype W := Fintype.ofFinite W
+  let : Fintype (FixedWords f c d s t) := Fintype.ofFinite _
+  have es : FixedWords f c d s t ≃ {w : W // p w} := by
+    refine ⟨fun w => ⟨⟨w.val, w.property.1, mem_of_relaxes hc hd w.property.2.1,
+      w.property.2.2⟩, w.property.2.1⟩,
+      fun w => ⟨w.val.val, w.val.property.1, w.property, w.val.property.2.2⟩, ?_, ?_⟩
+    · intro w
+      rfl
+    · intro w
+      rfl
+  rw [fixedCoeff_eq_card, fixedCoeff_eq_card, Nat.card_congr es]
+  change Nat.card W - Nat.card {w : W // p w} = Nat.card {w : W // ¬p w}
+  simp only [Nat.card_eq_fintype_card]
+  exact (Fintype.card_subtype_compl p).symm
+
+end D5.S3.Combinatorics.FlattenedFubini.FixedRearrangements

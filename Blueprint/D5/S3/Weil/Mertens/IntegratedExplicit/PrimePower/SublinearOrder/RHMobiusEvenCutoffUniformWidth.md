@@ -14,7 +14,7 @@ $$\mathit{RH} \Rightarrow \left(\exists B \in \mathbb{R},\; 0 < B \land \left(\f
 
 *Commentary.*
 
-Use q=m+1=2r, s=1/2−1/q and c(m)=μ(q)q/(m s). The original signed residual at exp(u), exp(u+L) is divided by their power gap and multiplied by exp(−iwu). Avg is its interval mean over [U,U+T], and Integrable asserts Lebesgue integrability on that interval.
+By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. Use q=m+1=2r, s=1/2−1/q and c(m)=μ(q)q/(m s). The original signed residual at exp(u), exp(u+L) is divided by their power gap and multiplied by exp(−iwu). Avg is its interval mean over [U,U+T], and Integrable asserts Lebesgue integrability on that interval.
 
 Let ω(ρ,r)=Im(ρ)/r. The contribution W(r,L,ρ) is 2r²/[ρ(r−ρ)(r−2ρ)] times (exp((−s+iω(ρ,r))L)−1)/(1−exp(−sL)). A(m,r,L,w) is −μ(r) times the sum over all occurrences with ω(ρ,r)=w, with −c(m) added at w=0. Mult is the analytic order of the zero.
 

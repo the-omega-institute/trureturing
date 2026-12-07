@@ -83,7 +83,7 @@ theorem positive_exact_realization_fiber_nonempty_implies_rh
     cayley_unitarity_defect_formula_on_zero_hilbert_space Z hExhaustive
   exact hBridge.2.1.mpr (realization_coefficient_norm realization)
 
-/-- Under RH, the repository's diagonal zero-space Cayley operator and its
+/-- By the classical RH theorem, the repository's diagonal zero-space Cayley operator and its
 canonical coordinate vectors construct a positive exact realization. -/
 def canonicalPositiveExactRealization
     (Z : ZeroData)

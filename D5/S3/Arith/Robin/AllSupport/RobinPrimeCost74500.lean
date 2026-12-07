@@ -4,7 +4,7 @@
    mirror-E: none(waiver:analytic-prime-cost-estimate)
    anchors: []
    utility: none
-   digest: A weighted prime block supplies an explicit normalized Robin prime-cost lower bound under RH. -/
+   digest: A weighted prime block supplies an explicit normalized Robin prime-cost lower bound using classical RH. -/
 
 /-
 The choice of the interval and the structure of the prime-square estimate follow

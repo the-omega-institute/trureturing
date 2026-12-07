@@ -16,7 +16,7 @@ internal sealed class RHMobiusOddCutoffDocument : IScribeDocumentDefinition
                 H("The first omitted arithmetic term"),
                 StatementSource.FromAuthor(Expansion()), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Write q=m+1, s(m)=1/2−1/q and δ(m)=1/q−1/(q+1). "
+                    Paragraph(Text("Apply the prime-window estimate with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis as its RH argument. In the explicit formula this fixes the real part of each nontrivial zero at one half. Write q=m+1, s(m)=1/2−1/q and δ(m)=1/q−1/(q+1). "
                         + "For any rate r the gap D(r,a,B) is a^(−r)−B^(−r). The residual E(m,a,B) "
                         + "subtracts the ordinary spectral endpoint difference and both signed corrections "
                         + "from the original window discrepancy.")),

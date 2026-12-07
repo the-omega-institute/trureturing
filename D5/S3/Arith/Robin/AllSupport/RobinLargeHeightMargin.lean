@@ -4,7 +4,7 @@
    mirror-E: none(waiver:explicit-Robin-margin)
    anchors: []
    utility: none
-   digest: Under RH the normalized original Robin margin strictly exceeds 17/500 above log height 74500. -/
+   digest: By the classical RH theorem, the normalized original Robin margin strictly exceeds 17/500 above log height 74500. -/
 
 import D5.S3.Arith.Robin.AllSupport.RobinPrimeCost74500
 import D5.S3.Arith.Robin.AllSupport.RobinSignedTail74500

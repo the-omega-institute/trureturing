@@ -19,12 +19,12 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.Graph.GeneralPosition.CodyDetoreQuestion66
 
-open scoped Classical
 open CodyDetoreQuestion67Refutation (Geodesic MetricClique Proper HasColoring CliqueSize)
 
 universe u
 variable {V : Type u} (G : SimpleGraph V)
 
+open scoped Classical in
 /-- The perfection equality on one graph. The optional zero palette is permitted
 only on an empty vertex type. -/
 def PerfectionEquality (allowZero : Bool) : Prop :=
@@ -44,15 +44,18 @@ private def GeoTriple (t : Finset V) : Prop :=
   ∃ a b : V, ∃ p : G.Walk a b,
     Geodesic p 2 ∧ ∀ x ∈ t, x ∈ p.support
 
+open scoped Classical in
 private def InducedP3 (t : Finset V) : Prop :=
   ∃ a b c : V, t = {a, b, c} ∧ G.Adj a b ∧ G.Adj b c ∧ a ≠ c ∧ ¬ G.Adj a c
 
+open scoped Classical in
 private lemma triple_card {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     ({a, b, c} : Finset V).card = 3 :=
   Finset.card_eq_three.mpr ⟨a, b, c, hab, hac, hbc, rfl⟩
 
 private theorem geodesic_iff_inducedP3 (t : Finset V) (ht : t.card = 3) :
     GeoTriple G t ↔ InducedP3 G t := by
+  classical
   constructor
   · rintro ⟨a, c, p, ⟨hd, hlen⟩, hsub⟩
     have hp := p.isPath_of_length_eq_dist hd
@@ -101,6 +104,7 @@ private def SetMetricClique (s : Set V) : Prop :=
 private theorem setMetricClique_iff_finsets (s : Set V) :
     SetMetricClique G s ↔
       ∀ t : Finset V, (↑t : Set V) ⊆ s → t.card = 3 → GeoTriple G t := by
+  classical
   constructor
   · intro h t hsub hcard
     exact h ↑t hsub (by rw [Set.encard_coe_eq_coe_finsetCard, hcard]; rfl)
@@ -121,6 +125,7 @@ private theorem metricClique_iff_set (s : Finset V) :
   exact ⟨fun h t hs ht => h t (Finset.coe_subset.mp hs) ht,
     fun h t hs ht => h t (Finset.coe_subset.mpr hs) ht⟩
 
+open scoped Classical in
 private lemma proper_iff_no_mono_triple {k : ℕ} (f : V → Fin k) :
     Proper G 3 2 f ↔
       ∀ t : Finset V, t.card = 3 → GeoTriple G t → ∀ i, ¬ ∀ x ∈ t, f x = i := by
@@ -141,6 +146,7 @@ private lemma proper_iff_no_mono_triple {k : ℕ} (f : V → Fin k) :
 private def FiberTransitive {k : ℕ} (f : V → Fin k) : Prop :=
   ∀ a b c, f a = f b → f b = f c → G.Adj a b → G.Adj b c → a = c ∨ G.Adj a c
 
+open scoped Classical in
 private theorem proper_iff_fiberTransitive {k : ℕ} (f : V → Fin k) :
     Proper G 3 2 f ↔ FiberTransitive G f := by
   rw [proper_iff_no_mono_triple]
@@ -182,6 +188,7 @@ private theorem clusterColoring_iff_components (f : V → Fin 2) :
     exact h i (H.connectedComponentMk a) (x := a) (y := b) rfl
       (SimpleGraph.ConnectedComponent.sound hr.symm) hne
 
+open scoped Classical in
 private theorem clusterColoring_iff_proper (f : V → Fin 2) :
     ClusterColoring G f ↔ Proper G 3 2 f := by
   rw [proper_iff_fiberTransitive]
@@ -218,6 +225,7 @@ private theorem clusterColoring_iff_proper (f : V → Fin 2) :
 private def TwoEdges (p q r : Prop) : Prop :=
   (p ∧ q ∧ ¬ r) ∨ (p ∧ ¬ q ∧ r) ∨ (¬ p ∧ q ∧ r)
 
+open scoped Classical in
 private lemma twoEdges_of_geodesic {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (h : GeoTriple G {a, b, c}) : TwoEdges (G.Adj a b) (G.Adj a c) (G.Adj b c) := by
   obtain ⟨x, y, z, ht, hxy, hyz, hxz, hnxz⟩ :=
@@ -235,11 +243,13 @@ private lemma twoEdges_of_geodesic {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (
 
 private lemma impossible_five {s : Set V} (hs : SetMetricClique G s) :
     ¬ ∃ f : Fin 5 → V, (∀ i, f i ∈ s) ∧ Function.Injective f := by
+  classical
   rintro ⟨f, hfs, hf⟩
   have trip {i j k : Fin 5} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
       TwoEdges (G.Adj (f i) (f j)) (G.Adj (f i) (f k)) (G.Adj (f j) (f k)) := by
     refine twoEdges_of_geodesic G (hf.ne hij) (hf.ne hik) (hf.ne hjk)
-      ((setMetricClique_iff_finsets G s).mp hs _ ?_ (triple_card (hf.ne hij) (hf.ne hik) (hf.ne hjk)))
+      ((setMetricClique_iff_finsets G s).mp hs _ ?_
+        (triple_card (hf.ne hij) (hf.ne hik) (hf.ne hjk)))
     intro x hx
     simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton] at hx
     rcases hx with rfl | rfl | rfl <;> exact hfs _
@@ -283,6 +293,7 @@ private theorem clique_encard_le_four {s : Set V} (hs : SetMetricClique G s) : s
 /-- The sibling's finite cardinalities capture all set-valued cliques at (3,2). -/
 private theorem cliqueSize_iff_set {n : ℕ} :
     n ∈ CliqueSize G 3 2 ↔ ∃ s : Set V, SetMetricClique G s ∧ s.encard = (n : ℕ∞) := by
+  classical
   constructor
   · rintro ⟨s, hs, rfl⟩
     exact ⟨↑s, (metricClique_iff_set G s).mp hs, Set.encard_coe_eq_coe_finsetCard s⟩
@@ -305,6 +316,7 @@ private lemma emptyClique : MetricClique G 3 2 ∅ := by
   simp [ht] at h
 
 private lemma greatestCliqueSize : ∃ n, IsGreatest (CliqueSize G 3 2) n := by
+  classical
   let P (n : ℕ) := n ∈ CliqueSize G 3 2
   refine ⟨Nat.findGreatest P 4, Nat.findGreatest_spec (P := P) (m := 0) (by decide) ?_, ?_⟩
   · exact ⟨∅, emptyClique G, rfl⟩
@@ -323,6 +335,7 @@ private lemma greatestCliqueSize_pos {n : ℕ} (hn : IsGreatest (CliqueSize G 3 
 private lemma triple_iff_cliqueSize_ge_three {n : ℕ}
     (hn : IsGreatest (CliqueSize G 3 2) n) :
     (∃ t : Finset V, t.card = 3 ∧ GeoTriple G t) ↔ 3 ≤ n := by
+  classical
   constructor
   · rintro ⟨t, ht, hg⟩
     have hc : MetricClique G 3 2 t := by
@@ -336,6 +349,7 @@ private lemma triple_iff_cliqueSize_ge_three {n : ℕ}
     obtain ⟨t, ht, hcard⟩ := Finset.exists_subset_card_eq (show 3 ≤ s.card by omega)
     exact ⟨t, hcard, hs t ht hcard⟩
 
+open scoped Classical in
 private lemma oneColor_iff :
     HasColoring G 3 2 1 ↔ ¬ ∃ t : Finset V, t.card = 3 ∧ GeoTriple G t := by
   constructor
@@ -345,6 +359,7 @@ private lemma oneColor_iff :
     refine ⟨by decide, fun _ => 0, (proper_iff_no_mono_triple G _).mpr ?_⟩
     exact fun t ht hg => (h ⟨t, ht, hg⟩).elim
 
+open scoped Classical in
 private lemma widenColoring {k l : ℕ} (h : k ≤ l) :
     HasColoring G 3 2 k → HasColoring G 3 2 l := by
   rintro ⟨hk, f, hf⟩
@@ -353,6 +368,7 @@ private lemma widenColoring {k l : ℕ} (h : k ≤ l) :
   intro a b c hab hbc eab ebc
   exact hf a b c (Fin.castLE_injective h hab) (Fin.castLE_injective h hbc) eab ebc
 
+open scoped Classical in
 private lemma equality_iff_twoColors (allowZero : Bool) (hne : Nonempty V) :
     PerfectionEquality G allowZero ↔ HasColoring G 3 2 2 := by
   have colors (c : ℕ) :
@@ -384,6 +400,7 @@ private lemma equality_iff_twoColors (allowZero : Bool) (hne : Nonempty V) :
       rw [show (n + 1) / 2 = 1 by omega]
       exact ⟨Or.inl ((oneColor_iff G).mpr h), fun _ hj => ((colors _).mp hj).1⟩
 
+open scoped Classical in
 private lemma proper_induce {k : ℕ} {f : V → Fin k} (hf : Proper G 3 2 f) (s : Set V) :
     @Proper s (Classical.decEq s) (G.induce s) 3 2 k (fun x : s => f x) := by
   rw [proper_iff_fiberTransitive] at hf ⊢

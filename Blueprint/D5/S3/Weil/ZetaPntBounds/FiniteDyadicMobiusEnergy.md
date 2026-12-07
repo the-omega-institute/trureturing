@@ -32,7 +32,7 @@ Lean statement: `D5/S3/Weil/ZetaPntBounds/FiniteDyadicMobiusEnergy.riemannHypoth
 
 The Riemann hypothesis is equivalent to the following statement. For every real ε > 0 and every natural threshold N, there is a natural P ≥ N for which the real coercion of E(P) is at most P^ε.
 
-Under RH, the zero-free half-plane bounds the ordinary Möbius prefix by a constant times N^(1/2+δ) for any positive δ. Finite Abel summation gives a bound of order j^(δ−1/2) on |d(j)|. Summing the squares gives order P^(2δ), so choosing 2δ < ε absorbs the constant for all sufficiently large P.
+By the Riemann Hypothesis, the zero-free half-plane bounds the ordinary Möbius prefix by a constant times N^(1/2+δ) for any positive δ. Finite Abel summation gives a bound of order j^(δ−1/2) on |d(j)|. Summing the squares gives order P^(2δ), so choosing 2δ < ε absorbs the constant for all sufficiently large P.
 
 Conversely, a zero with real part β > 1/2 in the critical strip gives a positive lower bound of order P^β on one plus the absolute shell mass at every cutoff P ≥ 1. At the cofinal cutoffs with ε = β − 1/2, Cauchy–Schwarz gives an upper exponent (1+ε)/2 < β. This excludes such a zero. The zeta functional equation excludes zeros in the left half of the strip by reflection.
 

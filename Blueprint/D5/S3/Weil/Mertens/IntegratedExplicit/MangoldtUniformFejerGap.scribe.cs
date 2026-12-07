@@ -17,8 +17,10 @@ internal sealed class MangoldtUniformFejerGapDocument : IScribeDocumentDefinitio
             StatementSource.FromAuthor(Claim()), AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                    "Here U is CompleteMertensPeak.U and M is firstLiMass. One nonnegative constant C "
-                    + "and one real threshold serve every larger real x. The second correction uses "
+                    "Here U is CompleteMertensPeak.U and M is firstLiMass. One nonnegative constant C and one real threshold serve every larger real "
+                    + "x. Applying the forward implication to the frozen theorem "
+                    + "D5/S3/Zeros/GRH.riemannHypothesis gives the displayed uniform Fejér upper "
+                    + "bound. The second correction uses "
                     + "the logarithm of the logarithm.")),
                 Paragraph(Text(
                     "Put y = log x and q = exp(−y/2). For every amplitude b between zero and one half, "

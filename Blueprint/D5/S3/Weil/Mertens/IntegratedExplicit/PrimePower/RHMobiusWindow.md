@@ -14,7 +14,7 @@ $$RH \Rightarrow \left(\exists T \in \mathbb{R},\; \exists K \in \mathbb{R},\; 2
 
 *Commentary.*
 
-Let E(m,a,B) be the signed residual. Start with the integral of the negative part of the prime-only tail divided by sqrt(x) on [a,B]. Subtract 2 log(B/a) and the ordinary spectral primitive at B minus its value at a. For 3 ≤ n ≤ m subtract the endpoint power difference of exponent 1/n − 1/2 with coefficient −2μ(n)n²/((n−1)(n−2)). For 2 ≤ n ≤ m with 2n < m+1 subtract −μ(n) times the nth root primitive at B minus its value at a. Every primitive uses the same actual zero occurrences with multiplicity.
+Apply the prime-window estimate with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis as its RH argument. In the explicit formula this fixes the real part of each nontrivial zero at one half. Let E(m,a,B) be the signed residual. Start with the integral of the negative part of the prime-only tail divided by sqrt(x) on [a,B]. Subtract 2 log(B/a) and the ordinary spectral primitive at B minus its value at a. For 3 ≤ n ≤ m subtract the endpoint power difference of exponent 1/n − 1/2 with coefficient −2μ(n)n²/((n−1)(n−2)). For 2 ≤ n ≤ m with 2n < m+1 subtract −μ(n) times the nth root primitive at B minus its value at a. Every primitive uses the same actual zero occurrences with multiplicity.
 
 A finite Möbius truncation produces an arithmetic error whose density constant grows at most linearly in m. The centered transform of the complete tail gives coefficient n/(2j(n+2j)) for the jth trivial zero. Its sum is bounded by a harmonic number, including at rooted argument one. Splitting the actual nontrivial zeros by height at n bounds the omitted spectral density by a constant times (1+log n)² x^(1/(2n) − 1/2), within the target decay when 2n ≥ m+1.
 

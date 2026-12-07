@@ -14,7 +14,7 @@ $$\mathit{RH} \Rightarrow \left(\exists B \in \mathbb{R},\; 0 < B \land \left(\f
 
 *Commentary.*
 
-Use q=m+1=2r, s=1/2−1/q and c(m)=μ(q)q/(m s). Divide the original signed residual at exp(u), exp(u+L) by their power gap. Multiply it by exp(−iwu) and exp(−iv(u−U)/T). Avg is the interval mean of this function over [U,U+T], and Integrable asserts its Lebesgue integrability.
+By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. Use q=m+1=2r, s=1/2−1/q and c(m)=μ(q)q/(m s). Divide the original signed residual at exp(u), exp(u+L) by their power gap. Multiply it by exp(−iwu) and exp(−iv(u−U)/T). Avg is the interval mean of this function over [U,U+T], and Integrable asserts its Lebesgue integrability.
 
 A(m,r,L,w) is the fixed-frequency coefficient. Its zero mode is −c(m). For nonzero w it is −μ(r) times the sum of W(r,L,ρ) over all occurrences with frequency ω(ρ,r)=Im(ρ)/r equal to w. The contribution W(r,L,ρ) is 2r²/[ρ(r−ρ)(r−2ρ)] times (exp((−s+iω(ρ,r))L)−1)/(1−exp(−sL)). Mult is analytic order. The profile K(v) is the integral of exp(−ivt) over [0,1].
 

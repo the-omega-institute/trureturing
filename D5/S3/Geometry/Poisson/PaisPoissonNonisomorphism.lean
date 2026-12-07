@@ -42,7 +42,7 @@ private theorem no_poly_ode {R : Type*} [CommRing R] [IsDomain R] [CharZero R] (
 section Derivation
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra ℝ R] [Algebra ℝ S]
 
-private theorem deriv_poly (F : R[X] →ₐ[ℝ] S) (D : Derivation ℝ S S)
+theorem deriv_poly (F : R[X] →ₐ[ℝ] S) (D : Derivation ℝ S S)
     (hC : ∀ a, D (F (C a)) = 0) (p : R[X]) :
     D (F p) = F (derivative p) * D (F X) := by
   let _ : Algebra R S := (F.comp CAlgHom).toRingHom.toAlgebra
@@ -97,7 +97,7 @@ private theorem deriv_formula_X (D : Derivation ℝ (A n m) (A n m))
   rw [hv] at he
   simpa using he
 
-private theorem deriv_vanish (D : Derivation ℝ (A n m) (A n m))
+theorem deriv_vanish (D : Derivation ℝ (A n m) (A n m))
     (hu : D u = 0) (hv : D v = 0) (hx : D x = 0) (hy : D y = 0) (a : A n m) : D a = 0 := by
   have hc : D (u - v) = 0 := by simp [map_sub D, hu, hv]
   have hB (p : B) : D (incl p) = 0 := by rw [deriv_formula_X D hc hv, hx, mul_zero]
@@ -138,25 +138,24 @@ private theorem alt_central {b : SkewBiderivation (A n m)} {Ω : ℝ}
   · rw [b.left_add, h.uy, h.vy]
     abel
 
-private theorem canon_center_forward {b : SkewBiderivation (A n m)} {Ω : ℝ}
-    (h : Canonical b Ω) (hΩ : Ω ≠ 0) {a : A n m} (ha : central b a) :
-    ∃ p : CPoly, a = inclC p := by
+/-- An element killed by the rotation Hamiltonian is a polynomial in the two energies. -/
+theorem rotation_kernel {b : SkewBiderivation (A n m)} {Ω : ℝ}
+    (hΩ : Ω ≠ 0) (huv : b.ham u v = 0) (hux : b.ham u x = Ω • y)
+    (huy : b.ham u y = -(Ω • x)) {a : A n m} (ha : b.ham u a = 0) :
+    ∃ p : UV, a = inclV p := by
   let D := b.ham u
   have hc : D (u - v) = 0 := by
     change b.ham u (u - v) = 0
-    rw [map_sub (b.ham u), b.self_zero, h.uv]
+    rw [map_sub (b.ham u), b.self_zero, huv]
     simp
-  have hv : D v = 0 := h.uv
-  have hd : D a = 0 := by
-    change b.ham u a = 0
-    rw [b.skew u a, ha u]
-    simp
+  have hv : D v = 0 := huv
+  have hd : D a = 0 := ha
   have hformula : D a = Ω • (incl (derivative a.re) * y +
       incl ((rad n m) * derivative a.im - xb * a.im)) := by
     conv_lhs => rw [normal a]
     rw [map_add D, leibniz_mul (S := A n m) D (incl a.im) y,
       deriv_formula_X D hc hv a.re, deriv_formula_X D hc hv a.im,
-      show D x = Ω • y from h.ux, show D y = -(Ω • x) from h.uy]
+      show D x = Ω • y from hux, show D y = -(Ω • x) from huy]
     have hs (z : A n m) : Ω • z = algebraMap ℝ (A n m) Ω * z := Algebra.smul_def Ω z
     simp only [hs]
     rw [map_sub (incl (n := n) (m := m)), map_mul (incl (n := n) (m := m)),
@@ -182,10 +181,16 @@ private theorem canon_center_forward {b : SkewBiderivation (A n m)} {Ω : ℝ}
       y, QuadraticAlgebra.re_omega, QuadraticAlgebra.im_omega, mul_zero, zero_mul, zero_add,
       QuadraticAlgebra.re_zero] using hre
   let p := a.re.coeff 0
-  have hap : a = inclV p := by
-    have he : a.re = C p := eq_C_of_derivative_eq_zero hp
-    rw [normal a, he, incl_C, hq]
+  have he : a.re = C p := eq_C_of_derivative_eq_zero hp
+  exact ⟨p, by rw [normal a, he, incl_C, hq]; simp⟩
+
+private theorem canon_center_forward {b : SkewBiderivation (A n m)} {Ω : ℝ}
+    (h : Canonical b Ω) (hΩ : Ω ≠ 0) {a : A n m} (ha : central b a) :
+    ∃ p : CPoly, a = inclC p := by
+  have hu : b.ham u a = 0 := by
+    rw [b.skew u a, ha u]
     simp
+  obtain ⟨p, hap⟩ := rotation_kernel hΩ h.uv h.ux h.uy hu
   let E := b.ham x
   have hEc : E (u - v) = 0 := by
     rw [map_sub E]
@@ -310,7 +315,7 @@ section Conjugate
 variable {S T : Type*} [CommRing S] [CommRing T] [Algebra ℝ S] [Algebra ℝ T]
 
 /-- Transport a bracket along a real algebra equivalence. -/
-private def conjugate (e : S ≃ₐ[ℝ] T) (b : SkewBiderivation S) : SkewBiderivation T where
+def conjugate (e : S ≃ₐ[ℝ] T) (b : SkewBiderivation S) : SkewBiderivation T where
   ham f := Derivation.liftOfRightInverse (f := e.toAlgHom) (f_inv := e.symm)
     e.apply_symm_apply (by
       intro a ha
@@ -320,7 +325,7 @@ private def conjugate (e : S ≃ₐ[ℝ] T) (b : SkewBiderivation S) : SkewBider
     change e (b.ham (e.symm f) (e.symm g)) = -e (b.ham (e.symm g) (e.symm f))
     rw [b.skew, map_neg e]
 
-private theorem conjugate_apply (e : S ≃ₐ[ℝ] T) (b : SkewBiderivation S) (f g : S) :
+theorem conjugate_apply (e : S ≃ₐ[ℝ] T) (b : SkewBiderivation S) (f g : S) :
     (conjugate e b).ham (e f) (e g) = e (b.ham f g) := by
   change e (b.ham (e.symm (e f)) (e.symm (e g))) = _
   rw [e.symm_apply_apply, e.symm_apply_apply]
@@ -328,7 +333,7 @@ private theorem conjugate_apply (e : S ≃ₐ[ℝ] T) (b : SkewBiderivation S) (
 end Conjugate
 
 
-private theorem generatorTable_conjugate {S T : Type*} [CommRing S] [CommRing T] [Algebra ℝ S] [Algebra ℝ T]
+theorem generatorTable_conjugate {S T : Type*} [CommRing S] [CommRing T] [Algebra ℝ S] [Algebra ℝ T]
     {n m : ℕ} {b : SkewBiderivation S} {u v x y : S} {Ω s : ℝ}
     (h : GeneratorTable (n := n) (m := m) b u v x y Ω s) (e : S ≃ₐ[ℝ] T) :
     GeneratorTable (n := n) (m := m) (conjugate e b) (e u) (e v) (e x) (e y) Ω s := by

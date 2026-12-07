@@ -6,7 +6,6 @@
    utility: none
    digest: The actual xi square divisor has a complete exterior and sharp square-mass remainder. -/
 
-
 import D5.S3.Zeros.Resolvent.XiNormalizedResolvent
 import D5.S3.Analytic.Isolation.EntireEvenSquareDescent
 import D5.S3.Analytic.Dilation.ScalarUnitDressing
@@ -45,15 +44,19 @@ open D5.S3.Weil.ZetaBridge.ClassicExplicitFormula
 open D5.S3.Zeros.CompletedZeta
 open D5.S3.Analytic.Dilation.ScalarUnitDressing
 open scoped Topology
-private def repeatedIndex (Z : ZeroData) := Σ i : ℕ, Fin (Z.multiplicity i)
-private def squareReciprocal (Z : ZeroData) (k : repeatedIndex Z) : ℂ :=
+/-- The canonical zero indices repeated by analytic multiplicity. -/
+def repeatedIndex (Z : ZeroData) := Σ i : ℕ, Fin (Z.multiplicity i)
+/-- Reciprocal squared ordinates, keeping one representative of each pair. -/
+def squareReciprocal (Z : ZeroData) (k : repeatedIndex Z) : ℂ :=
   if 0 < (Z.gamma k.1).re then ((Z.gamma k.1) ^ 2)⁻¹ else 0
-private def squareCanonicalProduct (Z : ZeroData) (z : ℂ) : ℂ :=
+/-- The canonical product over the positive squared ordinates. -/
+def squareCanonicalProduct (Z : ZeroData) (z : ℂ) : ℂ :=
   ∏' k : repeatedIndex Z, (1 - z * squareReciprocal Z k)
 
 def xiSquareSource (z : ℂ) : ℂ :=
   xiReading ((1 / 2 : ℂ) + Complex.I * Complex.sqrt z) / xiReading (1 / 2)
-private theorem xi_center_nonzero : xiReading (1 / 2 : ℂ) ≠ 0 := by
+/-- The normalization value at the center of the critical strip is nonzero. -/
+theorem xi_center_nonzero : xiReading (1 / 2 : ℂ) ≠ 0 := by
   have hp := D5.S3.Analytic.Fourier.XiThetaTransform.source_theta_normalized.2.1
   intro hz
   have hr := congrArg Complex.re hz
@@ -87,7 +90,7 @@ theorem xi_square_source_entire_and_composition :
   · intro w
     rw [heq]
     exact congrArg (fun x : ℂ => x / xiReading (1 / 2)) (hF.2 w)
-private theorem xi_square_source_at_zero : xiSquareSource 0 = 1 := by
+theorem xi_square_source_at_zero : xiSquareSource 0 = 1 := by
   have h := xi_square_source_entire_and_composition.2 0
   simpa only [zero_pow (by norm_num : (2 : ℕ) ≠ 0), mul_zero, add_zero,
     div_self xi_center_nonzero] using h
@@ -174,7 +177,7 @@ private theorem weighted_inverse_square_summable (Z : ZeroData) :
   apply (div_le_div_iff₀ hp (by positivity : 0 < 1 + ‖Z.gamma i‖ ^ 2)).mpr
   have hq : 0 ≤ ‖Z.gamma i‖ ^ 2 - 1 := by nlinarith
   nlinarith [mul_nonneg (Nat.cast_nonneg (Z.multiplicity i)) hq]
-private theorem square_reciprocal_norm_summable (Z : ZeroData) :
+theorem square_reciprocal_norm_summable (Z : ZeroData) :
     Summable (fun k : repeatedIndex Z => ‖squareReciprocal Z k‖) := by
   classical
   apply (summable_sigma_of_nonneg (fun k => norm_nonneg (squareReciprocal Z k))).mpr
@@ -192,20 +195,41 @@ private theorem square_reciprocal_norm_summable (Z : ZeroData) :
         rfl
       · simp only [ite_eq_right hi, norm_zero, Finset.sum_const_zero]
         positivity
+
+private def linearProduct {ι : Type*} (c : ι → ℂ) (z : ℂ) : ℂ := ∏' i, (1 - z * c i)
+
+private theorem linear_product_locally_uniform {ι : Type*} (c : ι → ℂ)
+    (hc : Summable (fun i => ‖c i‖)) :
+    HasProdLocallyUniformlyOn (fun i z => 1 - z * c i) (linearProduct c) Set.univ := by
+  apply hasProdLocallyUniformlyOn_of_forall_compact isOpen_univ
+  intro K _ hK
+  obtain ⟨M, _, hb⟩ := hK.isBounded.exists_pos_norm_le
+  have hp := (hc.mul_left M).hasProdUniformlyOn_one_add hK
+    (f := fun i z => -(z * c i))
+    (Filter.Eventually.of_forall (fun i z hz => by
+      rw [norm_neg, norm_mul]
+      exact mul_le_mul_of_nonneg_right (hb z hz) (norm_nonneg _)))
+    (fun i => by fun_prop)
+  convert! hp using 1
+
+private theorem linear_product_entire {ι : Type*} (c : ι → ℂ)
+    (hc : Summable (fun i => ‖c i‖)) : Differentiable ℂ (linearProduct c) := by
+  classical
+  rw [← differentiableOn_univ]
+  apply (linear_product_locally_uniform c hc).differentiableOn
+    (Filter.Eventually.of_forall (fun s => ?_)) isOpen_univ
+  exact (Differentiable.fun_finsetProd (fun i _ => by fun_prop)).differentiableOn
+
 private theorem square_product_compact_convergence (Z : ZeroData)
     (K : Set ℂ) (hK : IsCompact K) :
     HasProdUniformlyOn (fun k : repeatedIndex Z => fun z => 1 - z * squareReciprocal Z k)
       (squareCanonicalProduct Z) K := by
-  obtain ⟨M, hM, hb⟩ := hK.isBounded.exists_pos_norm_le
-  have hs := (square_reciprocal_norm_summable Z).mul_left M
-  have hp := hs.hasProdUniformlyOn_one_add hK
-    (f := fun k : repeatedIndex Z => fun z : ℂ => -(z * squareReciprocal Z k))
-    (Filter.Eventually.of_forall (fun k z hz => by
-      rw [norm_neg, norm_mul]
-      exact mul_le_mul_of_nonneg_right (hb z hz) (norm_nonneg _)))
-    (fun k => by fun_prop)
-  convert! hp using 1
-private theorem square_product_locally_uniform (Z : ZeroData) :
+  have hp := linear_product_locally_uniform (squareReciprocal Z)
+    (square_reciprocal_norm_summable Z)
+  exact (hp.mono (Set.subset_univ K)).hasProdUniformlyOn_of_isCompact hK
+
+/-- The product in the squared coordinate converges locally uniformly. -/
+theorem square_product_locally_uniform (Z : ZeroData) :
     HasProdLocallyUniformlyOn
       (fun k : repeatedIndex Z => fun z => 1 - z * squareReciprocal Z k)
       (squareCanonicalProduct Z) Set.univ := by
@@ -214,11 +238,8 @@ private theorem square_product_locally_uniform (Z : ZeroData) :
   exact square_product_compact_convergence Z K hK
 private theorem square_product_entire (Z : ZeroData) :
     Differentiable ℂ (squareCanonicalProduct Z) := by
-  classical
-  rw [← differentiableOn_univ]
-  apply (square_product_locally_uniform Z).differentiableOn
-    (Filter.Eventually.of_forall (fun s => ?_)) isOpen_univ
-  exact (Differentiable.fun_finsetProd (fun k hk => by fun_prop)).differentiableOn
+  exact linear_product_entire (squareReciprocal Z) (square_reciprocal_norm_summable Z)
+
 private theorem square_product_at_zero (Z : ZeroData) :
     squareCanonicalProduct Z 0 = 1 := by
   simp [squareCanonicalProduct]
@@ -322,7 +343,8 @@ private theorem actual_square_resolvent_hasSum (Z : ZeroData) (w : ℂ)
 
 def positiveSquareResolvent (Z : ZeroData) (z : ℂ) (i : ℕ) : ℂ :=
   if 0 < (Z.gamma i).re then (Z.multiplicity i : ℂ) / (z - (Z.gamma i) ^ 2) else 0
-private theorem gamma_real_nonzero (Z : ZeroData) (i : ℕ) : (Z.gamma i).re ≠ 0 := by
+/-- Every actual zero has a nonzero ordinate. -/
+theorem gamma_real_nonzero (Z : ZeroData) (i : ℕ) : (Z.gamma i).re ≠ 0 := by
   have h := D5.S3.Weil.ZetaBridge.AlternatingZetaContinuation.ZeroData.im_ne_zero
     Z i (Z.zero_isNontrivial i)
   have heq : (Z.gamma i).re = (Z.zero i).im := by
@@ -472,7 +494,8 @@ private theorem square_product_logDeriv_eq_source_off_zero (Z : ZeroData) (z : �
   have hf := hs.hasSum.sigma (square_factor_logDeriv_hasSum_fiber Z z hsmall)
   have ha := actual_positive_square_resolvent_hasSum_at Z z hz hF
   exact hprod.trans (hf.unique ha)
-private theorem actual_xi_square_complete_product (Z : ZeroData) :
+/-- The normalized entire xi function in the squared coordinate is its canonical zero product. -/
+theorem actual_xi_square_complete_product (Z : ZeroData) :
     xiSquareSource = squareCanonicalProduct Z := by
   have hF := xi_square_source_entire_and_composition.1
   have hP := square_product_entire Z
@@ -719,32 +742,8 @@ private theorem complete_primary_product_remainder_bound {ι : Type*} (a : ι �
     (fun s => finite_primary_product_remainder_bound s (fun i => w * a i))
   simpa only [norm_mul, mul_pow, tsum_mul_left, mul_assoc] using hr
 
-private def linearProduct {ι : Type*} (c : ι → ℂ) (z : ℂ) : ℂ := ∏' i, (1 - z * c i)
-
 private def shiftedCoefficient {ι : Type*} (c : ι → ℂ) (a : ℂ) (i : ι) : ℂ :=
   c i / (1 - a * c i)
-
-private theorem linear_product_locally_uniform {ι : Type*} (c : ι → ℂ)
-    (hc : Summable (fun i => ‖c i‖)) :
-    HasProdLocallyUniformlyOn (fun i z => 1 - z * c i) (linearProduct c) Set.univ := by
-  apply hasProdLocallyUniformlyOn_of_forall_compact isOpen_univ
-  intro K _ hK
-  obtain ⟨M, _, hb⟩ := hK.isBounded.exists_pos_norm_le
-  have hp := (hc.mul_left M).hasProdUniformlyOn_one_add hK
-    (f := fun i z => -(z * c i))
-    (Filter.Eventually.of_forall (fun i z hz => by
-      rw [norm_neg, norm_mul]
-      exact mul_le_mul_of_nonneg_right (hb z hz) (norm_nonneg _)))
-    (fun i => by fun_prop)
-  convert! hp using 1
-
-private theorem linear_product_entire {ι : Type*} (c : ι → ℂ)
-    (hc : Summable (fun i => ‖c i‖)) : Differentiable ℂ (linearProduct c) := by
-  classical
-  rw [← differentiableOn_univ]
-  apply (linear_product_locally_uniform c hc).differentiableOn
-    (Filter.Eventually.of_forall (fun s => ?_)) isOpen_univ
-  exact (Differentiable.fun_finsetProd (fun i _ => by fun_prop)).differentiableOn
 
 private theorem linear_factor_nonzero {ι : Type*} (c : ι → ℂ) (a : ℂ)
     (ha : linearProduct c a ≠ 0) (i : ι) : 1 - a * c i ≠ 0 := by
@@ -988,9 +987,5 @@ theorem xi_square_cluster_exterior_remainder (Z : ZeroData)
     actual_exterior_whole_plane_remainder Z s a ha w
 
 #print axioms actual_xi_square_complete_product
-#print axioms actual_square_zero_order
-#print axioms finite_primary_product_remainder_bound
-#print axioms complete_primary_product_remainder_bound
-#print axioms xi_square_cluster_exterior_remainder
 
 end D5.S3.Zeros.Resolvent.XiSquareExteriorRemainder

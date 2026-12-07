@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Weil/Probability/ActualCanonicalLiForwardPairedResolvent.
 
 *Commentary.*
 
-The standard Riemann hypothesis holds exactly when the canonical Li coefficient is nonnegative at every natural index. The reverse direction uses the positive-index canonical Li criterion.
+The standard Riemann hypothesis holds exactly when the canonical Li coefficient is nonnegative at every natural index. Apply the forward implication with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis to get nonnegativity at all indices. The reverse direction uses the positive-index canonical Li criterion.
 
 **Theorem 1.8 (Canonical Li criterion with fixed quadratic bound).**
 

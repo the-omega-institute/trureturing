@@ -4,6 +4,10 @@
 
 Positive weighted centered effects induce the residual kernel and operational metric.
 
+In photon counting with recorded interferometer settings, a fixed unknown input rotation induces an exact observation fiber governed by the stabilizer of the calibration states. Under independently averaged Gaussian noise in two modes, the calibrated readout remains injective while the highest-order coherence can require exponentially many shots.
+
+For replica cyclic-shift experiments, keeping each block phase can reduce the sampling cost of Rényi entropy estimation on product boundaries. The global phase alone can require exponentially more shots from the same circuit.
+
 **Definition 1.1 (Centered effects construct a weighted Euclidean analysis map).**
 
 Lean statement: `D5/S3/Quantum/Measurement/OperationalObservationKernel.weightedEffectAnalysis`

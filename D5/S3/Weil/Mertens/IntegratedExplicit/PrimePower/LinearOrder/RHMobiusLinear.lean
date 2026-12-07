@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A linear in order remainder for the prime-only Möbius window under RH. -/
+   digest: A linear in order remainder for the prime-only Möbius window using classical RH. -/
 
 import D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.LinearOrder.OmittedSpectrum
 import D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.LinearOrder.TrivialResponse
@@ -189,7 +189,7 @@ open D5.S3.Weil.Mertens.IntegratedExplicit.RHPrimeWindowMean
 open D5.S3.Weil.Mertens.IntegratedExplicit.RHPrimeWindowRemainder
   (prime_window_remainder_of_rh spectralPrimitive windowDiscrepancy)
 
-/-- Under RH, one pair of constants bounds the prime-window residual at every truncation degree. -/
+/-- By the classical RH theorem, one pair of constants bounds the prime-window residual at every truncation degree. -/
 theorem prime_window_mobius_linear_of_rh (hRH : RiemannHypothesis) :
     ∃ a₀ K : ℝ, 2 ≤ a₀ ∧ 0 < K ∧ ∀ m : ℕ, 2 ≤ m → ∀ a B : ℝ, a₀ ≤ a → a ≤ B →
       |windowDiscrepancy a B - spectralPrimitive (phaseOrbit (Real.log B)) +

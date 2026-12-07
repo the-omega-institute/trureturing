@@ -50,6 +50,12 @@ import D5.S1.Recurrence.Invariants.CompositionalIterateCongruence
 import D5.S3.Combinatorics.NarayanaStrip.CiglerStripProductContinuants
 import D5.S3.Quantum.FockSpace.ForbiddenNeighbourDeterminant
 import D5.S3.Combinatorics.Nonnesting.CatalanLagrangeBridge
+import Mathlib.Algebra.Order.Ring.Archimedean
+import Mathlib.Combinatorics.SimpleGraph.Hasse
+import Mathlib.Combinatorics.SimpleGraph.LapMatrix
+import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
+import Mathlib.RingTheory.Polynomial.Chebyshev
+import Mathlib.RingTheory.PowerSeries.Expand
 
 open D5.S3.Combinatorics.NarayanaStrip.CiglerStripProductAlgebra
 

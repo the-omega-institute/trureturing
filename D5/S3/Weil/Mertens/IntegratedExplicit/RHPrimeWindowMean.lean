@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Under RH the weighted prime-only window mass has a logarithmic main term. -/
+   digest: By the classical RH theorem, the weighted prime-only window mass has a logarithmic main term. -/
 
 import D5.S3.Weil.Mertens.IntegratedExplicit.RHActualHSqrtBound
 import D5.S3.Weil.Mertens.IntegratedExplicit.RHSharpActualEnvelope
@@ -359,7 +359,7 @@ lemma mass_log_substitution {a b : ℝ} (ha : 2 ≤ a) (hab : a ≤ b) :
     _ = (Real.exp y / Real.sqrt (Real.exp y)) * max (-primeTail (Real.exp y)) 0 := by ring
     _ = _ := by rw [hfactor, mul_max_of_nonneg _ _ hs.le, mul_zero]
 
-/-- Under RH, prime powers give the main term of the prime-only negative mass.
+/-- By the classical RH theorem, prime powers give the main term of the prime-only negative mass.
 The same bound on the remainder applies to every ordered pair of cutoffs. -/
 theorem prime_tail_logarithmic_mass_of_rh (hRH : RiemannHypothesis) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (a b : ℝ), 2 ≤ a → a ≤ b →

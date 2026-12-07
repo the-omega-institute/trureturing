@@ -17,7 +17,9 @@ path = ".."
 
 [[require]]
 name = "leanInspectorInterface"
-path = "../tools/lean-inspector-interface"
+git = "https://github.com/the-omega-institute/trureturing-harness-lean"
+rev = "6d62d51d68b590b4d7aece5cfe095c9bd086d0fc"
+subDir = "reg-interface"
 
 [[lean_lib]]
 name = "Reg"

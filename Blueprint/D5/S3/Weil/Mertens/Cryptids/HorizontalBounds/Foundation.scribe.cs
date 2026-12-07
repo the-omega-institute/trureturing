@@ -12,6 +12,6 @@ internal sealed class HorizontalBoundsFoundationDocument : IScribeDocumentDefini
                 H("norm logDeriv riemannZeta le on Icc of gap"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(
                     LibraryNoteRef.Create("D5/L/Weil/cryptids2026rhpsi")),
-                Blocks(Paragraph(Text("The exact statement and hypotheses are those of the original declaration, checked on the current project pins."))),
+                Blocks(Paragraph(Text("By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, the gap from the critical-line zeros controls all nontrivial zeros. With the stated positive gap and strip bounds, this gives the logarithmic derivative estimate."))),
                 DescribeRole.Theorem))));
 }

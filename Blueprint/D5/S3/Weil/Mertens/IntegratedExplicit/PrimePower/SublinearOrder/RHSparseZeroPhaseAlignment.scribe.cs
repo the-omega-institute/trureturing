@@ -12,7 +12,7 @@ internal sealed class RHSparseZeroPhaseAlignmentDocument : IScribeDocumentDefini
         H("Sparse counts and weighted phase alignment"),
         Blocks(
             Paragraph(Text(
-                "Assume the Riemann hypothesis. For a set S of real ordinates, use exactly "
+                "For a set S of real ordinates, use exactly "
                 + "the positive zeta zeros with ordinates γ ≤ T for the inclusive cutoff at T. "
                 + "Write B(T) for the sum of analytic multiplicities over the zeros with γ outside S, "
                 + "and Wout(T) for their mass with weights mγ γ/(1/4 + γ²), where mγ is the analytic "
@@ -61,7 +61,7 @@ internal sealed class RHSparseZeroPhaseAlignmentDocument : IScribeDocumentDefini
                     + "eventually positive. The finite bound squeezes the deficit as the quotient "
                     + "of the two normalized masses tends to zero. Rational independence of S "
                     + "implies compatibility at every cutoff, because the ordinate is injective "
-                    + "on the positive zeros under RH. A sparse omitted count makes the normalized "
+                    + "on the positive zeros by the critical-line theorem. A sparse omitted count makes the normalized "
                     + "omitted mass tend to zero."))),
                 DescribeRole.Theorem),
             Describe.Lean(

@@ -12,6 +12,6 @@ internal sealed class HorizontalBoundsIntegralDocument : IScribeDocumentDefiniti
                 H("exists zero free height with horizontal bounds"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(
                     LibraryNoteRef.Create("D5/L/Weil/cryptids2026rhpsi")),
-                Blocks(Paragraph(Text("The exact statement and hypotheses are those of the original declaration, checked on the current project pins."))),
+                Blocks(Paragraph(Text("Apply the height-selection theorem with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis. For each T at least two it gives a height in [T,T+1] separated from the zero ordinates with the stated horizontal bounds."))),
                 DescribeRole.Theorem))));
 }

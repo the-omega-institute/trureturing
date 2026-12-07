@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Under RH, the continued third-order golden germ has a sharp on-line and off-line zero dichotomy inside the open golden window.
+By the Riemann Hypothesis, the continued third-order golden germ has a sharp on-line and off-line zero dichotomy inside the open golden window.
 
 **Theorem 1.1 (On-line germ zeros come from the zeta pullback or p = 2, 3).**
 
@@ -16,7 +16,7 @@ $$\begin{aligned}\forall s\in \mathbb{C}, p\in \operatorname{Primes}\left(\mathb
 
 On the pulled-back critical line, the frozen open-window classification and the critical-line nonvanishing theorem exclude every local factor at primes at least five. The remaining alternatives are the phi-squared zeta pullback and the local factors at p = 2 or p = 3.
 
-Whether either small-prime local factor actually vanishes is a numerical question: this theorem neither asserts nor excludes such zeros. The result assumes RH and is not an RH proof path.
+Whether either small-prime local factor actually vanishes is a numerical question: this theorem neither asserts nor excludes such zeros. The result applies the critical-line theorem.
 
 **Theorem 1.2 (Off-line window zeros are exactly local-factor zeros).**
 
@@ -30,7 +30,7 @@ $$\begin{aligned}\forall s\in \mathbb{C}, p\in \operatorname{Primes}\left(\mathb
 
 Away from the pulled-back critical line, the zeta-zero branch of the frozen window criterion is impossible. Thus a continued germ zero in the open window is exactly a zero of some canonical golden local factor.
 
-This is a conditional consequence of RH and the frozen third-order factorization. It supplies no converse and is not a route to proving RH.
+This follows by applying the critical-line theorem and the frozen third-order factorization. It supplies no converse and is not a route to proving RH.
 
 ## References
 

@@ -64,7 +64,7 @@ Pick d > 0 with α(1+d) < b. The logarithm of exp(T^b)δ is T^b − T^(α(1+d)) 
 
 At that point the omitted coordinates contribute at most twice their weight to the full loss. With q_T = W(X)/W(T), the full normalized loss is less than 2(1 − q_T) + q_T e₀. This expression decreases with q_T, and its limit is below e.
 
-For the actual positive zeta ordinates, assume RH and Lamzouri's Conjecture 1.1. Use mγ γ/(1/4 + γ²) as the weight, where mγ is the analytic multiplicity. The count N(X) eventually exceeds any fixed M, so the conjecture supplies G. Distinct mode count is bounded by N(X), which is O(X log X), and W(T)/log² T tends to 1/(4π). Hence W(T)>0 eventually and q = α². The specialization gives the displayed bound for these actual weights under the two conjectures. `D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SublinearOrder/RHRootWeightedSine`
+For the actual positive zeta ordinates, assume Lamzouri's Conjecture 1.1. Use mγ γ/(1/4 + γ²) as the weight, where mγ is the analytic multiplicity. The count N(X) eventually exceeds any fixed M, so the conjecture supplies G. Distinct mode count is bounded by N(X), which is O(X log X), and W(T)/log² T tends to 1/(4π). Hence W(T)>0 eventually and q = α². The specialization gives the displayed bound for these actual weights under the two conjectures. `D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SublinearOrder/RHRootWeightedSine`
 
 Lamzouri's Theorem 1.5 concerns the extrema on [2,X] of sums truncated at X² under Effective LI and its coefficient assumptions.
 

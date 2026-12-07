@@ -7,6 +7,10 @@
    digest: Weighted path continuants and their edge-parameter variations for Question 5.11. -/
 
 import D5.S3.Quantum.FockSpace.ForbiddenNeighbourDeterminant
+import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.RingTheory.Polynomial.Resultant.Basic
 
 /-! Branch-polynomial algebra for the complete positive-even double-path nSSP event. -/
 

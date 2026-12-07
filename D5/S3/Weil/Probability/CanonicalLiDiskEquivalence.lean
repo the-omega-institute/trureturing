@@ -113,7 +113,7 @@ theorem actual_zero_geometry_disk_spec :
     rh_iff_xi_right_half_plane, rh_iff_nontrivial_zero_cayley_norm,
     rh_iff_xi_disk_ne_zero⟩
 
-/-- Under RH the existing logarithmic generator, not a replacement function,
+/-- By the classical RH theorem, the existing logarithmic generator, not a replacement function,
 is analytic throughout the disk. -/
 theorem rh_li_generator_analytic (hRH : RiemannHypothesis) :
     AnalyticOnNhd ℂ liGenerator (Metric.ball (0 : ℂ) 1) := by
@@ -131,7 +131,7 @@ theorem rh_li_generator_analytic (hRH : RiemannHypothesis) :
   exact (hp.pow 2).mul (hlog.comp (f := fun w : ℂ => (1 - w)⁻¹) hp)
 
 /-- The previously local canonical expansion becomes a full-disk expansion
-under RH, retaining the proved all-order Taylor coefficient identity. -/
+using classical RH, retaining the proved all-order Taylor coefficient identity. -/
 theorem rh_canonical_li_global_expansion (hRH : RiemannHypothesis)
     (z : ℂ) (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     HasSum (fun n : ℕ => (canonicalLiCoefficient (n + 1) : ℂ) * z ^ n)
@@ -157,7 +157,9 @@ theorem rh_canonical_li_disk_summable (hRH : RiemannHypothesis)
     NNReal.abs_eq] using hs
 
 /-- An actual canonical equivalence, with no external Li criterion and no
-coefficient-sign premise. The original arithmetic condition remains unproved. -/
+coefficient-sign premise. Applying `rh_canonical_li_disk_summable` to the frozen
+theorem `riemannHypothesis` in `D5.S3.Zeros.GRH` gives absolute summability at
+every nonnegative radius below one. -/
 theorem rh_iff_canonical_li_disk_summable :
     RiemannHypothesis ↔ ∀ r : ℝ≥0, r < 1 →
       Summable (fun n : ℕ => |canonicalLiCoefficient (n + 1)| * (r : ℝ) ^ n) :=

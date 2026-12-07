@@ -21,7 +21,7 @@ internal sealed class MangoldtFejerWeightedMarginDocument : IScribeDocumentDefin
                         "Write q(y) = exp(−y/2). For the k-th actual zero occurrence, let γₖ be its ordinate "
                         + "and aₖ its actual explicit-formula coefficient. The function W(y) sums "
                         + "|aₖ|(1 − cos(γₖy)) sinc²(q(y)yγₖ/4) over all k in ℕ. "
-                        + "Under RH, conjugation pairs the contributions at positive and negative ordinates. "
+                        + "By the Riemann Hypothesis, conjugation pairs the contributions at positive and negative ordinates. "
                         + "The weight on a positive ordinate γ of multiplicity m is "
                         + "2m(1 − cos(γy))/(1/4 + γ²) and the triangular factor is sinc²(qyγ/4).")),
                     Paragraph(Text(

@@ -4,6 +4,8 @@
 
 Constructed reduced state models admit exact residual recurrences, finite-horizon output certificates and explicit uniform error bounds under contraction.
 
+A retained projection also yields a causal memory recursion for projected moments. The transfer-tensor results in requests 1049 and 1052 treat this recursion. The Glauber estimate preserves the exact constant input and bounds the decaying quotient. The quantum estimate uses positivity of a centered stationary step under an orthogonal observation. The residual estimates below concern an explicitly constructed reduced state model.
+
 **Definition 1.1 (Driven discrete-time state).**
 
 Lean statement: `D5/S3/Observer/Hankel/ProjectedRealizationError.drivenState`

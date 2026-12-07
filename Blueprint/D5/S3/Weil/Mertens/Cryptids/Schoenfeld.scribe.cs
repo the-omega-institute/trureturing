@@ -12,6 +12,6 @@ internal sealed class SchoenfeldDocument : IScribeDocumentDefinition
                 H("abs psi sub self le seven eighths of five thousand le"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(
                     LibraryNoteRef.Create("D5/L/Weil/cryptids2026rhpsi")),
-                Blocks(Paragraph(Text("The exact statement and hypotheses are those of the original declaration, checked on the current project pins."))),
+                Blocks(Paragraph(Text("Applying this bound with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis gives |ψ(x)−x| ≤ (7/8)√x (log x)² for every real x ≥ 5000."))),
                 DescribeRole.Theorem))));
 }

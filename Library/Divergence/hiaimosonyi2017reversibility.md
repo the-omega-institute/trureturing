@@ -60,3 +60,30 @@ No proof code or prose from the article is copied. The theorem alone proves
 neither the Loewner representation nor the full standard f-divergence
 preservation/recovery equivalence: the representing measure, support-to-zero
 implication and singular boundary terms remain separate obligations.
+
+## Necessity of operator convexity for joint convexity
+
+Remark 3.23 asks whether joint convexity of the standard quantum
+$f$-divergence forces the generator to be operator convex for an
+arbitrary finite-valued $f\colon(0,\infty)\to\mathbb R$. It gives this implication for symmetric generators and for generators
+with finite values of both endpoint quantities.
+The unrestricted necessity has a paper proof. Joint convexity on
+faithful state pairs, universal CPTP data processing, and operator
+convexity of $f$ are equivalent in all finite dimensions.
+
+For a smooth centered symmetric generator $g$, the equal-input
+second variation has kernel $k(x)=g(x)/(x-1)^2$, with the continuous
+value at $1$. Erasing a block in a faithful pair applies the quadratic
+form to bases $\operatorname{diag}(X,1)$ and
+$\operatorname{diag}(Y+\varepsilon I,1+\varepsilon)$. For $0<X\leq Y$
+and an off-diagonal tangent vector this gives $k(Y)\leq k(X)$
+after taking $\varepsilon\downarrow0$. The positive Stieltjes
+representation gives operator convexity, and log smoothing removes
+the differentiability assumption. For general $f$, the same
+conclusion for every positively dilated symmetrization forces a
+nonnegative interior resolvent measure through boundary values in
+logarithmic coordinates. Scalar convexity fixes the nonnegative
+quadratic and reciprocal endpoint coefficients.
+
+The paper proof and literature audit are available in the formalization
+request. [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1046)

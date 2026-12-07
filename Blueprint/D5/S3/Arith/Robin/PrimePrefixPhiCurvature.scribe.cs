@@ -24,7 +24,7 @@ internal sealed class PrimePrefixPhiCurvatureDocument : IScribeDocumentDefinitio
                         + "decreasing on the entire interval [0,infinity). For every v>0, "
                         + "0<actualPhi''(v)<1/2.")),
                     Paragraph(Text(
-                        "The original dominated parameter-integral differentiation gives "
+                        "Mathlib's moment-generating-function derivative gives "
                         + "rate'(v)=-integral from 0 to 1 of b*exp(-v*b) db, including the zero "
                         + "endpoint. Thus actualPhi'' is the concrete model "
                         + "B=actualPhi*(rate^2-rateMoment), and the literal zero value is 1/2.")),
@@ -38,10 +38,8 @@ internal sealed class PrimePrefixPhiCurvatureDocument : IScribeDocumentDefinitio
                         + "whole positive axis. Continuity of the original integral model extends "
                         + "strict decrease to the zero endpoint.")),
                     Paragraph(Text(
-                        "The rate differentiation proof retains its attribution to "
-                        + "PrimorialFirstOrderConcentrationCounterexample, and the literal Phi, "
-                        + "rate, and finite rate computation retain their attribution to "
-                        + "PrimorialGlobalLaplaceEnvelope. The D/T sign chain is the repository's "
+                        "PrimorialGlobalLaplaceEnvelope supplies the literal Phi and rate. "
+                        + "The D/T sign chain is the repository's "
                         + "actual-prefix theory section 444.1. The Euler/Ein/E1 normalization "
                         + "and the complete two-piece integral proof of the original A<1/2 "
                         + "remain to be proved separately."))),

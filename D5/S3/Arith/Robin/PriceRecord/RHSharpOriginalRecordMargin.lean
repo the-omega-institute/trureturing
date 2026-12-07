@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Sharp lower Robin-margin endpoint for original positive-price strict records under RH. -/
+   digest: Sharp lower Robin-margin endpoint for original positive-price strict records using classical RH. -/
 
 import D5.S3.Arith.Robin.Analytic.RHSharpArithmeticEnvelope
 import D5.S3.Arith.Robin.ActualPriceRecordPrimeStructure

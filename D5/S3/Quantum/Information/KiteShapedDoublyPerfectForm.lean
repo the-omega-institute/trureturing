@@ -7,6 +7,8 @@
    digest: Binary kite forms are doubly perfect exactly off one residue modulo three. -/
 
 import D5.S3.Quantum.FockSpace.ForbiddenNeighbourDeterminant
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.LinearAlgebra.SymplecticGroup
 
 set_option autoImplicit false
 

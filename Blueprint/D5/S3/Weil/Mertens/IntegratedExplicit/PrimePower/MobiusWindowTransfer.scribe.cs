@@ -8,7 +8,7 @@ internal sealed class MobiusWindowTransferDocument : IScribeDocumentDefinition
         "Transfer a pointwise density bound to a prime window",
         H("Integrate over the original endpoints"),
         Blocks(
-            Paragraph(Text("Assume RH. For any m≥2 put s(m)=1/2−1/(m+1). "
+            Paragraph(Text("For any m≥2 put s(m)=1/2−1/(m+1). "
                 + "Let C exp(−s(m)u) bound the absolute signed log-density residual for log a≤u≤log B. "
                 + "For ordered endpoints 2≤a≤B the integrals of the retained densities give "
                 + "the signed arithmetic powers and the selected root spectra.")),

@@ -50,11 +50,12 @@ theorem variation_requires_rh :
   intro hRH
   exact False.elim (hn hRH)
 
-/- No Contract.Registration is claimed. The exact source law is vacuous for
-every realization if RH is false. Whole-family variation for this law would
-therefore prove RH, as variation_requires_rh checks. Adding an unconditional
-anchor or assuming RH outside the original telescope would change the source
-contract. A lawful enrolled-template readout, variation, sensitivity, dependence
-and current binding evidence remain unavailable for this faithful source law. -/
+/- The RH binder reproduces the source telescope. Instantiating the actual law
+with the frozen `riemannHypothesis` from `D5.S3.Zeros.GRH` gives a cutoff
+`M₀ ≥ 3` such that the strict `sigmaKappa (3 / 2)` inequality on `Nat.lcmUpto m`
+holds for all `m ≥ M₀`. The implication `variation_requires_rh` records a property of
+the source law. The audit still needs a rejected whole family, sensitivity,
+observational dependence, an enrolled-template readout, source selection and
+current binding evidence. -/
 
 end Reg.D5.S3.Arith.Robin.Analytic.LcmPowerEndpointRH

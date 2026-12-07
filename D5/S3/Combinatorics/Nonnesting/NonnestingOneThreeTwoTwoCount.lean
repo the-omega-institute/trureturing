@@ -8,7 +8,6 @@
 
 import D5.S3.Combinatorics.Nonnesting.NonnestingOneThreeTwoTwoTerminal
 import D5.S3.Combinatorics.ArrowThirtyTwoOneThreeCatalan
-import Mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

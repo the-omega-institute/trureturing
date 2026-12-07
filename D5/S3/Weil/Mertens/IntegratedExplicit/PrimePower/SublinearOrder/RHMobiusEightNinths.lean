@@ -26,7 +26,7 @@ open D5.S3.Weil.Mertens.IntegratedExplicit.PrimePhaseCluster (phaseOrbit)
 open D5.S3.Weil.Mertens.IntegratedExplicit.RHPrimeWindowRemainder
   (spectralPrimitive windowDiscrepancy)
 
-/-- Under RH the signed prime-window residual has order exponent at most eight ninths plus
+/-- By the classical RH theorem, the signed prime-window residual has order exponent at most eight ninths plus
 any positive slack, including coincident real endpoints. -/
 theorem prime_window_mobius_eight_ninths_of_rh (hRH : RiemannHypothesis)
     {ε : ℝ} (hε : 0 < ε) :

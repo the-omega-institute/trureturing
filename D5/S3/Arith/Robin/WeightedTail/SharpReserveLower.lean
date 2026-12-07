@@ -42,7 +42,10 @@ private theorem sharpPrimeWeight_nonneg {y : ℝ} {p : ℕ}
 
 section Ledger
 
-open private cutoff rate signedWeight mangoldtWeight mangoldtWeight_prime_pow localEulerGap
+open D5.S3.Arith.Robin.WeightedTail.RobinLogClockWeightedTail
+  (mangoldtWeight mangoldtWeight_prime_pow)
+
+open private cutoff rate signedWeight localEulerGap
   localEulerGap_one_lower localEulerGap_nonneg signedWeight_nonneg
   neg_signedWeight_nonneg robin_slack_eq from
   D5.S3.Arith.Robin.WeightedTail.PrimeBandReserve

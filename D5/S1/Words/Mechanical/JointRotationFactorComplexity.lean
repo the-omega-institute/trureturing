@@ -7,6 +7,7 @@
    digest: Simultaneous integer-scale rotation words have complexity at most the total circular boundary count. -/
 
 import D5.S1.Words.Mechanical.FloorFractShift
+import Mathlib
 
 set_option autoImplicit false
 

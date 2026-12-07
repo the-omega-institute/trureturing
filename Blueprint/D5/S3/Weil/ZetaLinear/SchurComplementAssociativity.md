@@ -20,6 +20,14 @@ Suppose the H2 block, the H1 block obtained after eliminating H2, and the combin
 
 The proof applies the combined lower inverse to the retained column, solves its two block equations successively, and substitutes those solutions into the retained row.
 
+## Open-boundary entropy requires trace control
+
+Rostampour's frozen Schur functional controls an interior quadratic form. In a nonlinear Bregman step with I = z + M grad z, testing with z gives the boundary entropy supply at the trace of z. The physical supply uses the trace of I.
+
+Matching those traces gives exact entropy balances for time-dependent outward fluxes and passive reservoirs. On a scalar interval, mean-square agreement for every H¹ potential is equivalent to square-root decay of M at each endpoint. With M = 1 and fixed balanced outward fluxes (1, -1), the physical entropy change is unbounded below even with a strictly positive frozen block.
+
+Library/Divergence/rostampour2026geometricduality.md records the constitutive hypotheses, the analytic proof and the distinction between the gradients of z and I.
+
 ## References
 
 - Truth anchor: `D5/S3/Weil/ZetaLinear/SchurComplementAssociativity.schur_complement_associativity`

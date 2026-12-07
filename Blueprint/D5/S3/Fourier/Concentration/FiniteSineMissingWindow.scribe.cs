@@ -115,7 +115,7 @@ internal sealed class FiniteSineMissingWindowDocument : IScribeDocumentDefinitio
                         + "the normalized sine deficit throughout the translated window "
                         + "is strictly greater than ε.")),
                     Paragraph(Text(
-                        "For the zeta application, assume RH and rational linear independence "
+                        "For the zeta application, assume rational linear independence "
                         + "of the distinct positive ordinates γ. Use the inclusive cutoff γ ≤ T, "
                         + "weights wγ = mγ γ/(1/4 + γ²) with analytic multiplicities mγ, "
                         + "and rates γ/r for fixed r > 0. Write W(T) for the sum of these weights "

@@ -58,5 +58,4 @@ The native correspondence and the full source equivalence give precisely an inje
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Characterization.isChordal`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Characterization.isChordal_iff_exists_isPEO`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Characterization.native_chordal_iff_isChordal`
-- Dependency: [D5/S3/Combinatorics/Graph/Chordal/EliminationForest](EliminationForest.md)
 - Dependency: [D5/S3/Combinatorics/Graph/CliquePolynomial/FaalNonStable](../CliquePolynomial/FaalNonStable.md)

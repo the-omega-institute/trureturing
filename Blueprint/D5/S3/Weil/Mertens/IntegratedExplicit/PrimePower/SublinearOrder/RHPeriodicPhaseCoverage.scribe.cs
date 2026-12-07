@@ -11,7 +11,7 @@ internal sealed class RHPeriodicPhaseCoverageDocument : IScribeDocumentDefinitio
         "Actual short-window zero counts force uniform harmonic-weighted Fourier cancellation over a reciprocal-logarithmic range.",
         H("Periodic phase coverage of positive zeta zeros"),
         Blocks(
-            Paragraph(Text("Assume RiemannHypothesis in the positive-ordinate spectrum interface. For the inclusive cutoff T, let a(gamma)=m(gamma) gamma/(1/4+gamma^2), W(T) be the sum of these weights, and Z(T,t) be the complex exponential score with weights a(gamma)/W(T). The multiplicity m is the analytic zero multiplicity.")),
+            Paragraph(Text("Apply the positive-ordinate spectrum construction with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis. Its critical-line conclusion lets the ordinate identify the zero. For the inclusive cutoff T, let a(gamma)=m(gamma) gamma/(1/4+gamma^2), W(T) be the sum of these weights, and Z(T,t) be the complex exponential score with weights a(gamma)/W(T). The multiplicity m is the analytic zero multiplicity.")),
             Describe.Lean(DescribeId.Create("harmonic-periodic-phase-deficit"), DeclarationHandle.Create(Owner + ".harmonic_periodic_phase_deficit"),
                 H("Uniform score deficit from opposite phase arcs"), StatementSource.FromAuthor(DeficitBound()), AssessedProvenance.FromRepo(),
                 Blocks(

@@ -16,9 +16,12 @@ internal sealed class RHMobiusSublinearDocument : IScribeDocumentDefinition
             H("The same window and decay exponent"),
             StatementSource.FromAuthor(WindowEstimate()), AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("The signed residual E(m,a,B) is the integral of the negative part of the "
-                    + "prime-only tail divided by sqrt(x) on [a,B], with 2 log(B/a) and the endpoint "
-                    + "difference of the ordinary zero primitive subtracted. For 3 ≤ n ≤ m subtract "
+                Paragraph(Text("Apply the prime-window estimate with the frozen theorem "
+                    + "D5/S3/Zeros/GRH.riemannHypothesis as its RH argument. In the explicit "
+                    + "formula this fixes the real part of each nontrivial zero at one half. The "
+                    + "signed residual E(m,a,B) is the integral of the negative part of the "
+                    + "prime-only tail divided by sqrt(x) on [a,B], with 2 log(B/a) and the "
+                    + "endpoint difference of the ordinary zero primitive subtracted. For 3 ≤ n ≤ m subtract "
                     + "the power difference a^(1/n−1/2)−B^(1/n−1/2) with coefficient "
                     + "−2 μ(n)n²/((n−1)(n−2)). For 2 ≤ n ≤ m and 2n < m+1 subtract the nth root "
                     + "primitive difference with coefficient −μ(n). Actual zero occurrences retain "

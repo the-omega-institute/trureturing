@@ -46,7 +46,7 @@ internal sealed class PrimeWindowPoleGrowthDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + "rh_iff_frequently_small_prime_windows"),
                 H("The Riemann hypothesis and arbitrarily late small windows"),
                 StatementSource.FromAuthor(Criterion()), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Under RH the complete Mangoldt remainder divided by √x is "
+                Blocks(Paragraph(Text("By the Riemann Hypothesis, the complete Mangoldt remainder divided by √x is "
                     + "eventually bounded, so the complete window integral is at most a constant times "
                     + "log Y. The prime-power correction obeys the same upper bound. Conversely, a "
                     + "right-half-strip zero forces a positive power of Y in every sufficiently late "

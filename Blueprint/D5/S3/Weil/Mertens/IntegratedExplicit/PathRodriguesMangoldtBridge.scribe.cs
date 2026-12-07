@@ -96,7 +96,7 @@ internal sealed class PathRodriguesMangoldtBridgeDocument : IScribeDocumentDefin
                         "The Riemann hypothesis holds exactly when for every ε > 0 and natural A "
                         + "there is a natural k ≥ max(A,2) with "
                         + "γx² − x^(3/2+ε) ≤ log L(x,x) at every integer "
-                        + "x in [k^12,k^16]. Under RH the pointwise Mangoldt window "
+                        + "x in [k^12,k^16]. By the Riemann Hypothesis, the pointwise Mangoldt window "
                         + "criterion supplies the real windows for the transfer.")),
                     Paragraph(Text(
                         "Conversely, sample at x = n^4 for each k³ ≤ n ≤ k⁴. "

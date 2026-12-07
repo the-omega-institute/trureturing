@@ -1,0 +1,35 @@
+name: Publish pinned Lean Reports
+
+on:
+  workflow_call:
+    inputs:
+      backfill_source:
+        type: string
+        required: true
+      shard_mib:
+        type: number
+        required: true
+
+permissions: {}
+
+jobs:
+  backlog:
+    uses: ./.github/workflows/ci-lean-report-source.yml
+    permissions:
+      contents: write
+      actions: write
+    with:
+      phase: backlog
+      backfill_source: ${{ inputs.backfill_source }}
+      shard_mib: ${{ inputs.shard_mib }}
+
+  current:
+    needs: backlog
+    if: ${{ !inputs.backfill_source }}
+    uses: ./.github/workflows/ci-lean-report-source.yml
+    permissions:
+      contents: write
+      actions: write
+    with:
+      phase: current
+      shard_mib: ${{ inputs.shard_mib }}

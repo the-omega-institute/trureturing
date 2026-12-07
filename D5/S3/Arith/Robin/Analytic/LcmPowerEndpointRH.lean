@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The endpoint real-power Robin inequality fails eventually on prefix lcms under RH. -/
+   digest: The endpoint real-power Robin inequality fails eventually on prefix lcms using classical RH. -/
 
 import D5.S3.Arith.Robin.Analytic.RHSharpArithmeticEnvelope
 import D5.S3.Arith.Robin.Analytic.LcmPowerEndpointExpansion
@@ -92,7 +92,7 @@ private lemma eventual_positive_log (hRH : RiemannHypothesis) :
     nlinarith [firstLiMass_lt_third]
   exact pos_of_mul_pos_right hpositive hd.le
 
-/-- Under RH the endpoint inequality is eventually reversed on every prefix lcm. -/
+/-- By the classical RH theorem, the endpoint inequality is eventually reversed on every prefix lcm. -/
 theorem result (hRH : RiemannHypothesis) :
     ∃ M₀ : ℕ, 3 ≤ M₀ ∧ ∀ m : ℕ, M₀ ≤ m →
       (Real.exp Real.eulerMascheroniConstant * (Nat.lcmUpto m : ℝ) *

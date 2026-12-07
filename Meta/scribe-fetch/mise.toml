@@ -1,0 +1,36 @@
+# Scribe source ad4a60174c244758081e6b870770cb3325fc66ad
+[tools."http:trureturing-scribe-fetch"]
+version = "0.1.0-alpha.4.pr.41"
+headers = { "Cache-Control" = "no-cache" }
+strip_components = 1
+bin_path = "bin"
+
+[tools."http:trureturing-scribe-fetch".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-fetch-v0.1.0-alpha.4.pr.41/trureturing-scribe-fetch-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:0268cbee4fdb69a3be141c6940fcf44ffa1e5bd393ad406fda8f3bff9f86af2a"
+
+[tools."http:trureturing-scribe-fetch".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-fetch-v0.1.0-alpha.4.pr.41/trureturing-scribe-fetch-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:28f97d36c4aedcdc98071eaa0fe2199c2c56cb7517905aa94593c514977b99f6"
+
+[tools."http:trureturing-scribe-fetch".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-fetch-v0.1.0-alpha.4.pr.41/trureturing-scribe-fetch-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:65b6600565126158c3a5abd81818d7c803b7fcad507b8c6e04cd2188f4d90aa6"
+
+# Distribution source 26885bba35c883cbe2d0cb289c2c592da3976d1d
+[tools."http:chrono-distribution"]
+version = "0.1.10-alpha.1"
+bin = "chrono-distribution"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:chrono-distribution".platforms.linux-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-distribution/releases/download/v0.1.10-alpha.1/chrono-distribution-linux-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:262ed7103d725c65885dd4c580ca028660e23c5a64da96cd0c17299a11798b3c"
+
+[tools."http:chrono-distribution".platforms.linux-x64]
+url = "https://github.com/chrono-harness/chrono-harness-distribution/releases/download/v0.1.10-alpha.1/chrono-distribution-linux-x86_64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:3d8fdfadd0a70b4b148f67666a0ea0294a57383a83303adfc2f14d523f91e89b"
+
+[tools."http:chrono-distribution".platforms.macos-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-distribution/releases/download/v0.1.10-alpha.1/chrono-distribution-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:0be7eb2da3676d554cee2c424c687a7d2716454f18a93bbe4ca521f910518b79"

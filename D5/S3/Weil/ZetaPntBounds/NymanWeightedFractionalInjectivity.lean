@@ -46,7 +46,7 @@ open scoped Topology FourierTransform Convolution
 open D5.S3.Weil.ZetaPntBounds.NymanFractionalMellin
 
 /-- The literal positive-half-line fractional reciprocal coefficient. -/
-private def fractionalBase (x : ℝ) : ℂ := (Int.fract (1 / x) : ℝ)
+def fractionalBase (x : ℝ) : ℂ := (Int.fract (1 / x) : ℝ)
 
 /-- The literal complex integrand; no quotient or abstract operator is substituted. -/
 def actualIntegrand (w : ℝ → ℂ) (gamma y u : ℝ) : ℂ :=
@@ -77,7 +77,7 @@ private lemma cpow_exp_real (v : ℝ) (s : ℂ) :
   congr 1
   ring
 
-private lemma fractional_integrable (s : ℂ) (hs : 0 < s.re) (hs1 : s.re < 1) :
+lemma fractional_integrable (s : ℂ) (hs : 0 < s.re) (hs1 : s.re < 1) :
     IntegrableOn (fun x : ℝ => fractionalBase x * (x : ℂ) ^ (s - 1)) (Ioi 0) := by
   have hnear : IntegrableOn
       (fun x : ℝ => fractionalBase x * (x : ℂ) ^ (s - 1)) (Ioc 0 1) := by
@@ -92,7 +92,7 @@ private lemma fractional_integrable (s : ℂ) (hs : 0 < s.re) (hs1 : s.re < 1) :
   exact ⟨hnear, hfar⟩
 
 /-- The complete Mellin multiplier, paying the reciprocal tail rather than assuming it. -/
-private lemma mellin_fractionalBase (s : ℂ) (hs : 0 < s.re) (hs1 : s.re < 1) :
+lemma mellin_fractionalBase (s : ℂ) (hs : 0 < s.re) (hs1 : s.re < 1) :
     mellin fractionalBase s = -riemannZeta s / s := by
   have hsn : s ≠ 1 := by
     intro h

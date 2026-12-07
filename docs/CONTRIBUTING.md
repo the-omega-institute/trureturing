@@ -26,6 +26,8 @@ If a concurrent consumer PR changes the pin, integrate that pin's tools source i
 
 Stable releases and tools previews whose source has already merged still use the regular pin command. Their release commits must be in tools `main` and `dev` history, respectively. [Tools commands and delivery workflow](https://github.com/the-omega-institute/trureturing-tools#pair-a-tools-pr-with-a-consumer-pr)
 
+On macOS arm64 and Linux x86_64 with mise, trust the repository's tool configuration on first use (`mise trust .config/mise/conf.d/chrono-pr.toml`). `make install-tools` installs the legacy bundle and the independent chrono-pr release selected in that file. The host invokes the pinned chrono-distribution release to verify the selected platform and the installed executable’s owner and SHA-256. The research workflow runs the same binary with `mise exec -- chrono-pr`. A tool upgrade or rollback changes its own pin. `--cache-revision` on the legacy installer reads the bundle pin at the selected Git revision.
+
 Run the consumer pin regression tests with `python3 -B .github/scripts/test-install-tools.py`.
 
 ## Choose a starting point
@@ -268,6 +270,36 @@ Check `dotnet --version`, `lean --version` and
 `python3 --version` from the checkout. Dependency downloads need network access;
 individual experiments may have additional prerequisites.
 
+For formalization, use mise and run `make formalization-setup` at the root of the
+selected linked worktree. This installs the Lean build runtime and Reg interface
+inventory selected by that commit. Scoped builds and later operations resolve
+their own pins. [Formalization setup](../skills/codex-formalize/SKILL.md#0-establish-the-environment-and-isolation)
+
+### Build the managed tools solution
+
+The tools repository owns the full solution build, standalone suites, consumer
+fixtures and release jobs. In a checkout of that repository, use the .NET SDK
+selected by its `global.json` with `make -C tools dotnet`. The command restores
+the locked graph and builds the solution in Release with warnings treated as
+errors. The standalone and consumer-fixture jobs exercise the tests separately.
+[Tools build and release contract](https://github.com/the-omega-institute/trureturing-tools/blob/dev/README.md)
+
+To replay the 52-project solution build measured on macOS and Linux ARM, use a
+fresh worktree of the tools repository at the published source below. The ARM
+runs used .NET SDK 10.0.404. The project build uses C# 14 and targets .NET 10.
+[Original ARM runs](https://github.com/the-omega-institute/trureturing/actions/runs/47386342957)
+
+```sh
+git fetch origin refs/tags/v0.1.1-pr.184.317.g9ffed006c613 &&
+  test "$(git rev-parse --verify 'FETCH_HEAD^{commit}')" = 9ffed006c613a295f6e1096c5b50baeff69e58cf &&
+  git worktree add --detach ../trureturing-tools-managed-replay 9ffed006c613a295f6e1096c5b50baeff69e58cf &&
+  cd ../trureturing-tools-managed-replay &&
+  dotnet --version &&
+  make -C tools dotnet
+```
+
+### Use a tools release in the host
+
 The root Makefile installs the release selected by `Meta/tools-release.json`. To exercise a tools preview, run `make install-tools`, then `python3 tools/consumer/pin.py <preview-tag>` and commit the updated lock. The consumer runs its Lean, FILEMAP, Scribe and release workflows. The tools repository runs its own build, unit tests and consumer-fixture tests before publishing.
 Run `make install-tools` before using `make -C tools`, a script under `tools/`,
 or Lake directly in `Reg/`. For an offline checkout, install a copy of the
@@ -277,14 +309,22 @@ source files to the reported location under `build/tools-releases/previous-*`
 and keeps the current release’s .NET and Lean build outputs.
 
 To build a revision that tracked `tools/`, use a fresh worktree so the historical
-compiler sees exactly that revision’s sources. Set `historical_commit` to the
-commit to build and use an unused directory.
+compiler sees exactly that revision’s sources. From the main checkout, set
+`historical_commit` to its full local commit OID and use an unused directory.
+Trust this repository’s mise configuration, then install the pinned worktree tool
+for macOS arm64 or Linux x86-64.
 
 ```sh
-git worktree add --detach ../trureturing-historical "$historical_commit"
+mise trust
+mise install http:chrono-worktree
+make worktree-historical COMMIT="$historical_commit" DEST=../trureturing-historical
 cd ../trureturing-historical
 make -C tools help
 ```
+
+For a single-entry rollback or a platform without a published Chrono binary, run
+`git worktree add --detach ../trureturing-historical "$historical_commit"` from
+the main checkout with an unused destination.
 
 ## Your first change
 
@@ -318,6 +358,46 @@ cd ../trureturing-SESSION-ID
 ```
 
 This creates `lane/governance/first-docs` and restores the locked .NET dependencies.
+The pinned `chrono-worktree` program reports the selected worktree in its `path` field.
+With `DEST`, selection is limited to that path. Without `DEST`, a compatible
+registered worktree can be selected elsewhere. A matching task branch can
+resume with existing changes. Reassigning a different branch requires a clean
+tree and the HEAD-age or stale-marker condition from §6.1. Set
+`WORKTREE_ALLOCATOR=legacy` on the same Make command to use the previous allocator.
+
+Run `make worktree-checkpoint MESSAGE=/path/to/message` in the checkout to
+commit the current changes. Run `make worktree-publish HEAD=<task-branch>`
+to publish the selected local commit and confirm the remote branch retains it.
+After joining the task's writers, use
+`make worktree-finalize HEAD=<task-branch> WRITERS_JOINED=1` to checkpoint
+and publish together. `make worktree-return` and `make worktree-stale` mark the
+linked checkout's current HEAD for reuse. These commands accept
+`WORKTREE_PROTOCOL=legacy` to select their compatibility interface. With
+`worktree-checkpoint`, this mode writes the event, status, full branch ref,
+parent and commit to stdout on success. A refusal writes its reason to stderr.
+
+Use `make worktree-remove NAMES="DIR1 DIR2"` for exact registered directory names.
+Use `make worktree-clean` for linked checkouts whose HEAD commit is over six hours old.
+Both commands retain dirty checkouts, active leases and unfinished Git operations.
+Files ignored under `tools/` and `build/` are saved with their original bytes and
+Git executable bit before removal. Use the reported `retained_ignored_repository`
+and `retained_ignored_ref` to recover a file with
+`git -C "$repository" show "$ref:$path" > "$destination"`.
+Native Git removal has a 1,800-second deadline. After a partial native removal,
+repeat the named command. Its recovery directory contains the remaining working
+files and checkout metadata. The failure receipt includes any saved ignored-file ref.
+Other ignored files keep the checkout in place. Both commands accept
+`WORKTREE_CLEANUP=legacy` to run the previous forced-removal implementation.
+
+Install or refresh this clone's worker with `make worktree-maintenance-install`.
+The release supplies macOS arm64 and Linux x86-64 workers. The installer
+verifies the executable against the main checkout's committed platform checksum and installs it in the Git common directory.
+From the checkout root, `make worktree-maintenance-notify` queues a request and
+`make worktree-maintenance-status` shows the installed provider and last result.
+Run one sweep with `make worktree-maintenance-run` from any checkout. To restore the previous worker use
+`make worktree-maintenance-install WORKTREE_CLEANUP=legacy`.
+Remove the service with `make worktree-maintenance-uninstall`.
+
 To reuse this worktree for the next independent task, finish delivery of the
 previous change and confirm the tree is clean, with no undelivered commits or
 unfinished Git operations. If the tree is compatible, fetch upstream `dev` again
@@ -540,6 +620,31 @@ If neither exists, start a single watcher.
 ```sh
 make pr-watch PR="$pr_number" HEAD_SHA="$head_sha"
 ```
+
+The default watcher uses mise’s pinned chrono-pr. When the first snapshot has
+pending checks, the component subscribes to GitHub notifications and reads the
+PR again after activation. Its GitHub credential needs permission to write
+repository webhooks. Each watcher releases its own subscription when it exits.
+Use the PR’s protected target branch via `PR_OPEN_BASE` for integration PRs.
+
+If the caller already owns a GitHub notification stream, send one raw webhook
+payload per line on stdin. Subscribe before invoking Make.
+
+```sh
+PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" PR_WATCH_EVENTS=stdin < "$notification_stream"
+```
+
+The protected target must have a nonempty set of required contexts. Green
+requires SUCCESS for every context at the expected head. The adapter returns
+1 for a failed check or a conflict, 4 for a stale head or a closed PR, 69 for
+incomplete evidence or a stream or API failure, and 124 for an observed pending
+check at the notification deadline. GNU Make maps a failing recipe to exit 2.
+Use `PR_WATCH_EVENTS=legacy` for the independently pinned Chrono PR legacy receipt.
+It accepts SUCCESS, NEUTRAL and SKIPPED for the exact head, and waits across a
+temporary head mismatch for a matching notification. Connect the event stream
+before invoking Make. Closing it while the watcher still needs an event returns
+69. An open input at the deadline returns 124. Linux x86-64 and macOS arm64
+install the published binary. Other supported Unix hosts build the locked source.
 
 Verify that GitHub reports **MERGED** into `dev` and record the merge SHA.
 Check Actions for the first applicable `dev` push for that SHA and verify the

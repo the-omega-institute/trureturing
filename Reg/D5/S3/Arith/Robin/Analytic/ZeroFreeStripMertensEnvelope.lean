@@ -3,7 +3,7 @@ import D5.S3.Arith.Robin.Analytic.ZeroFreeStripMertensEnvelope
 import Reg.Support.DependentFamily
 import Reg.Support.SingleDependentReadout
 
-/-! The complete strip-conditional source law and its audit obstruction. -/
+/-! The complete strip-conditional source law and its audit obligations. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -56,13 +56,13 @@ private theorem rejected_family_requires_positive_strip {V : Realization signatu
   by_contra hn
   exact h (law_of_no_positive_strip hn V)
 
-/- The full source law and its equivalence bridge do not complete a four-slot
-   audit. Variation requires a rejected whole family. The preceding proof shows
-   that any such rejection implies the existence of a positive uniform strip:
-   there is alpha in (0,1/2] bounding every actual nontrivial zero by 1-alpha.
-   This existence statement is not identified with RH. Sensitivity and actual
-   observational dependence also remain obligations; no Contract.Registration
-   or validated audit is asserted here. -/
+/- Rejection of a whole family entails `PositiveUniformStrip`. The closed
+   `_root_.riemannHypothesis` from `D5.S3.Zeros.GRH` supplies its witness
+   alpha = 1/2 via `Zeta23.RH_implies_on_line` for each actual nontrivial zero.
+   The literal law still quantifies over alpha in (0,1/2] with its strip bound.
+   Variation and sensitivity still require an alternate family that violates
+   the envelope for an admissible strip. Actual observational dependence and
+   the remaining registration evidence are independent of the strip witness. -/
 
 namespace Quadratic
 

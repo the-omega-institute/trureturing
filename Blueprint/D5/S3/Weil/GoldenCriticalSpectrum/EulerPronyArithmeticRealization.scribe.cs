@@ -89,7 +89,7 @@ internal sealed class EulerPronyArithmeticRealizationDocument
                     Paragraph(Text(
                         "Each canonical ZeroData entry carries a continued-Euler principal part, a nonzero golden exponential node, and a multiplicity-derived residue weight.")),
                     Paragraph(Text(
-                        "Stored reflection inverts the node, and unit radius is equivalent to that zero lying on the critical line."))),
+                        "Stored reflection inverts the node, and unit radius is equivalent to that zero lying on the critical line. By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis every stored nontrivial zero has real part one half, so each of these Prony nodes has unit radius."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("finite-zero-pole-prony-window-observability"),

@@ -11,7 +11,7 @@ internal sealed class RHWeightedRelationLimsupDocument : IScribeDocumentDefiniti
         "Disjoint integer relations can lower the normalized RH left-window upper limit.",
         H("A quantitative left-window gap from disjoint relations"),
         Blocks(
-            Paragraph(Text("Assume the Riemann hypothesis. Let J(T) be the positive zeta zeros "
+            Paragraph(Text("Let J(T) be the positive zeta zeros "
                 + "with ordinate γ at most T. The real part is fixed by RH, so each ordinate "
                 + "in the cutoff identifies one zero. With analytic multiplicity mγ the "
                 + "weight is wγ = mγ γ/(1/4 + γ²), which is strictly positive. "

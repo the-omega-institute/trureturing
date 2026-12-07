@@ -11,7 +11,7 @@ internal sealed class GoldenCofinalKernelCriterionDocument : IScribeDocumentDefi
             + "golden_cofinal_kernel_criterion";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A cofinal vanishing-scale kernel family is positive semidefinite exactly under RH.",
+        "A cofinal vanishing-scale kernel family is positive semidefinite precisely when the critical-line statement holds.",
         H("Golden Cofinal Kernel Criterion"),
         Blocks(Describe.Lean(
             DescribeId.Create("golden-cofinal-kernel-criterion"),

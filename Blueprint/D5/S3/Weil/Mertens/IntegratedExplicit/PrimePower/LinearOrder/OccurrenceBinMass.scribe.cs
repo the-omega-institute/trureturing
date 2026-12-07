@@ -11,7 +11,7 @@ internal sealed class OccurrenceBinMassDocument : IScribeDocumentDefinition
             Paragraph(Text("Each occurrence indexes a nontrivial zero with its analytic multiplicity. "
                 + "The count in the half-open unit bin indexed by k is bounded by a constant "
                 + "times log(3+|k|).")),
-            Paragraph(Text("RH and the ordinate constraint give an inverse root norm of order (1+|k|)^(−1). "
+            Paragraph(Text("The real part is one half by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis. Together with the ordinate constraint this gives an inverse root norm of order (1+|k|)^(−1). "
                 + "Absorbing the logarithm into any positive power η gives bin mass of order "
                 + "(1+|k|)^(η−1).")))));
 }

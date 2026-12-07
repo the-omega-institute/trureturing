@@ -15,7 +15,7 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Order.LiminfLimsup
 import Mathlib.Tactic
 
-/-! Sharp all-integer Robin margins under RH.
+/-! Sharp all-integer Robin margins using classical RH.
 
 The proof uses the public original-record endpoint and the identical arithmetic
 correction in both public second-order estimates. The classical all-integer

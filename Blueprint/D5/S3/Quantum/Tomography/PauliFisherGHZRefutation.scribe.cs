@@ -14,6 +14,13 @@ internal sealed class PauliFisherGHZRefutationDocument : IScribeDocumentDefiniti
         "GHZ phase tangents refute a uniform lower bound for mean Pauli Fisher information.",
         H("Pauli Fisher information along a GHZ phase family"),
         Blocks(
+            Paragraph(Text(
+                "The complete Pauli outcome record for a GHZ state reduces to a signed parity "
+                    + "in either equatorial quadrature, and settings containing Z carry no phase information. "
+                    + "For dephased GHZ states with visibility in a fixed interval contained in (0,1), "
+                    + "the sharp asymptotic minimax phase risk depends on whether settings are uniform, "
+                    + "optimized in advance, or adapted to earlier records. The comparison uses "
+                    + "independent copies and squared wrapped phase loss.")),
             Definition("pauli-eigen", "pauliEigen", "Single-qubit Pauli eigenvectors", PauliEigenFormula(),
                 AssessedProvenance.FromLiterature(Source),
                 "A setting s in Fin 3 encodes X, Y, Z by 0, 1, 2, respectively. "

@@ -42,7 +42,7 @@ private theorem root_imaginary_coefficient (hRH : RiemannHypothesis) (r : ℝ) (
     Complex.normSq_apply, on_line hRH k, ← pow_two, div_eq_mul_inv, mul_inv_rev]
   ring
 
-/-- The odd part about the origin is bounded linearly under RH. -/
+/-- The odd part about the origin is bounded linearly using classical RH. -/
 theorem odd_root_increment (hRH : RiemannHypothesis) {r : ℝ} (hr : 1 < r) {h : ℝ}
     (hh : 0 ≤ h) :
     let s : ℝ := 1 / 2 - (2 * r)⁻¹
@@ -284,7 +284,7 @@ private theorem normalized_root_error_returns (hRH : RiemannHypothesis) {r L : �
   · change b < Q (phaseOrbit v) - S (phaseOrbit v) at hv
     exact (horbit v) ▸ hv
 
-/-- Under RH, the shrinking prime-window discrepancy exceeds a logarithmic scale in the direction opposite to the Möbius coefficient at arbitrarily late starts. -/
+/-- By the classical RH theorem, the shrinking prime-window discrepancy exceeds a logarithmic scale in the direction opposite to the Möbius coefficient at arbitrarily late starts. -/
 theorem signed_window_even_cutoff_shrinking_lower (hRH : RiemannHypothesis)
     (m r : ℕ) (hm : 2 ≤ m) (heven : m + 1 = 2 * r) (hmu : μ r ≠ 0) :
     let s := orderRate m

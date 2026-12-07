@@ -16,7 +16,7 @@ internal sealed class RHMobiusEvenCutoffLeftLimsupDocument : IScribeDocumentDefi
             H("Finite late limsup and its sharp coefficient"), StatementSource.FromAuthor(Statement()),
             AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("Assume Mathlib's Riemann hypothesis RH and q in H, where q is the "
+                Paragraph(Text("Assume q in H, where q is the "
                     + "constant phase i on the distinct positive zeta zeros and H is their product-topology "
                     + "phase hull. For m ≥ 2 and m + 1 = 2r, set s(m) = orderRate(m) = 1/2 − 1/(2r) "
                     + "and cₘ = μ(m+1)(m+1)/(m s(m)). "),

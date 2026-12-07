@@ -87,16 +87,18 @@ theorem result : claim := by
           (C / A) / (1 + B / A) =
         A / (B + C) + B / (A + C) + C / (A + B) := by
     field_simp [hA.ne', (add_pos hA hB).ne', (add_pos hA hC).ne',
-      (add_pos hB hC).ne'] <;> ring
+      (add_pos hB hC).ne']
   have hrForm : r = (u + v) / (2 * u) := by
     dsimp only [r, q]
-    field_simp [hu.ne'] <;> ring
+    field_simp [hu.ne']
   have hnum : 4 * r ^ 2 + r + 1 = (5 * u ^ 2 + 5 * (u * v) + 2 * v ^ 2) / (2 * u ^ 2) := by
     rw [hrForm]
-    field_simp [hu.ne'] <;> ring
+    field_simp [hu.ne']
+    ring
   have hden : 2 * (r ^ 2 + r) = ((3 * u + v) * (u + v)) / (2 * u ^ 2) := by
     rw [hrForm]
-    field_simp [hu.ne'] <;> ring
+    field_simp [hu.ne']
+    ring
   have hmid : ((n : ℝ) ^ 2 - 1) ^ k = u * v := by
     rw [show (n : ℝ) ^ 2 - 1 = ((n : ℝ) - 1) * ((n : ℝ) + 1) by ring, mul_pow]
   rw [hmid, Nat.mul_comm 2 k, pow_mul ((n : ℝ) - 1) k 2, pow_mul ((n : ℝ) + 1) k 2]

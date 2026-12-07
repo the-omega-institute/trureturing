@@ -16,8 +16,10 @@ internal sealed class RHRootQuadraticMidpointDocument : IScribeDocumentDefinitio
             H("Uniform midpoint estimate and signed origin bound"),
             StatementSource.FromAuthor(Statement()), AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("Let S be the centered root spectrum with every actual zero "
-                    + "occurrence. For s(r)=1/2−1/(2r), let M(r,u,L) be the average of "
+                Paragraph(Text("By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero "
+                    + "in the root spectrum has real part one half, so its oscillatory phase is "
+                    + "determined by its ordinate. Let S be the centered root spectrum with every "
+                    + "actual zero occurrence. For s(r)=1/2−1/(2r), let M(r,u,L) be the average of "
                     + "S(r,u+t) on [0,L] with density proportional to exp(−s(r)t), minus "
                     + "S(r,u+L/2). Put c=(Euler's constant−1+log(2π))/2. The profile "
                     + "G(r,L) is L/(8s(r)) times log(1/L)+log(2r)−2c+1/2, and "

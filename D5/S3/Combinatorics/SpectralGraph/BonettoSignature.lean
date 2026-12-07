@@ -54,7 +54,7 @@ private theorem signature_eq_indices {Q : Matrix V V ℝ} (hQ : Q.IsHermitian) :
   simp [signature, posIndex, negIndex, hQ.roots_charpoly_eq_eigenvalues,
     Multiset.filter_map, Finset.card_def, Finset.filter_val]
 
-private theorem posIndex_le_of_form {A B : Matrix V V ℝ}
+theorem posIndex_le_of_form {A B : Matrix V V ℝ}
     (hA : A.IsHermitian) (hB : B.IsHermitian)
     (h : ∀ x, 0 < hermForm A x → 0 < hermForm B x) :
     posIndex hA ≤ posIndex hB := by

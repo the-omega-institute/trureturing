@@ -16,7 +16,7 @@ $$\forall b \in \mathbb{R},\; 1 < b \Rightarrow \left(RiemannHypothesis \Leftrig
 
 *Commentary.*
 
-Under RH the normalized primitive U(x)/√x is eventually bounded in absolute value. For each k > 0, xᵏ eventually absorbs the fixed coefficient. The starting point may depend on k and the prescribed lower bound R.
+By the Riemann Hypothesis, the normalized primitive U(x)/√x is eventually bounded in absolute value. For each k > 0, xᵏ eventually absorbs the fixed coefficient. The starting point may depend on k and the prescribed lower bound R.
 
 For the converse let q be the integral of (θ(t)−t)/t² from x to infinity and Q the corresponding integral with ψ. The exact identity U(x)/x = −Q(x) and the limit √x(Q(x)−q(x)) → 2 bound the integral of max(−q(x),0)/√x on [Y,Yᵇ] by 4 Yᵇᵏ (b−1) log Y. Given any η > 0, choose k = η/(2b). The remaining factor 4(b−1) log Y is at most Y to the power η/2 at all sufficiently large Y. The prime-only window criterion now gives RH.
 
@@ -30,7 +30,7 @@ $$\forall C \in \mathbb{R},\; \forall b \in \mathbb{R},\; firstLiMass < C \Right
 
 *Commentary.*
 
-The first Li mass equals 2+γ−2 log(2√π). Under RH the full-axis envelope eventually bounds |U(x)|/√x by any larger C. Conversely, on a sufficiently late window C ≤ xᵏ for every x in that window, for each fixed k > 0. The first criterion gives RH. The proved inequality firstLiMass < 1/3 allows the explicit choice C = 1/3.
+The first Li mass equals 2+γ−2 log(2√π). By the Riemann Hypothesis, the full-axis envelope eventually bounds |U(x)|/√x by any larger C. Conversely, on a sufficiently late window C ≤ xᵏ for every x in that window, for each fixed k > 0. The first criterion gives RH. The proved inequality firstLiMass < 1/3 allows the explicit choice C = 1/3.
 
 ## References
 

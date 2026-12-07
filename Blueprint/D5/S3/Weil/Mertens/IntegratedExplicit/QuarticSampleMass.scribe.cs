@@ -36,9 +36,9 @@ internal sealed class QuarticSampleMassDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("rh-sample-harmonic-bound"),
                 DeclarationHandle.Create(Module + "eventual_logarithmic_bound"),
-                H("A harmonic upper bound under RH"),
+                H("A harmonic upper bound"),
                 StatementSource.FromAuthor(Harmonic()), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Under RH, S(a,b) < 1/a + log b−log a for every "
+                Blocks(Paragraph(Text("By the Riemann Hypothesis, S(a,b) < 1/a + log b−log a for every "
                     + "sufficiently large a and all b ≥ a. The strict quartic sample "
                     + "estimate puts each sufficiently late sample weight below 1/n. "
                     + "The left endpoint contributes strictly less than 1/a. Each subsequent "
@@ -61,7 +61,7 @@ internal sealed class QuarticSampleMassDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("For every positive η and every natural threshold A, "
                         + "the condition asks for a natural k ≥ max(A,2) with S(k³,k⁴) ≤ k raised to η. "
-                        + "Under RH the block bound 1/k³ + log k eventually lies below any "
+                        + "By the Riemann Hypothesis, the block bound 1/k³ + log k eventually lies below any "
                         + "positive power of k. Conversely, each right-of-line zero forces "
                         + "eventual growth above some positive power of k, ruling out "
                         + "cofinally many blocks below that power. Excluding those zeros "

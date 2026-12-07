@@ -24,7 +24,7 @@ internal sealed class RHMobiusLinearDocument : IScribeDocumentDefinition
                     + "subtract −μ(n) times the nth root primitive at B minus its value at a. "
                     + "Every primitive uses the same actual zero occurrences with multiplicity.")),
                 Paragraph(Text("The identity μ(n) log n = −(μ∗Λ)(n) and the Chebyshev bound "
-                    + "under RH give a logarithmic saving for the Möbius partial sums. Abel summation "
+                    + "from the critical-line theorem give a logarithmic saving for the Möbius partial sums. Abel summation "
                     + "then bounds the signed sum of the trivial-zero responses by a constant times "
                     + "m. Each positive summand of the response increases with the degree, and the "
                     + "sum at the last degree is bounded by a harmonic number.")),

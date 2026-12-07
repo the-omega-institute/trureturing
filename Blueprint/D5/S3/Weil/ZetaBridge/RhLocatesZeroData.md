@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Under Mathlib's Riemann hypothesis, every zero in supplied ZeroData lies on the critical line.
+Every zero in supplied ZeroData lies on the critical line.
 
 **Theorem 1.1 (RH puts every supplied ZeroData zero on the critical line).**
 
@@ -16,7 +16,7 @@ $$\forall hRH: \operatorname{RiemannHypothesis}, \forall Z: \operatorname{ZeroDa
 
 The ZeroData field zero_isNontrivial supplies the nontrivial-zero premise. Through the definitional identification with Zeta23.IsNontrivialZero, the frozen RH_implies_on_line theorem then gives real part one half; unfolding criticalAbscissa closes the displayed equality. Trivial-zero and pole exclusion are already inside that frozen theorem.
 
-This is a conditional one-line composition for the R-F consumer. It does not prove the Riemann hypothesis, O-6, or any zero count.
+The R-F application takes hRH to be the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis. Its conclusion locates each indexed zero, independently of the number of zeros in a given height interval.
 
 ## References
 

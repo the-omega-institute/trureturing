@@ -12,6 +12,6 @@ internal sealed class WeightedStieltjesDocument : IScribeDocumentDefinition
                 H("abs psi sub self le weighted riemannVonMangoldt six neg one fourth"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(
                     LibraryNoteRef.Create("D5/L/Weil/cryptids2026rhpsi")),
-                Blocks(Paragraph(Text("The exact statement and hypotheses are those of the original declaration, checked on the current project pins."))),
+                Blocks(Paragraph(Text("Apply the weighted estimate for the Chebyshev error with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis as its RH argument. The smoothing, counting and horizontal-contour bounds enter separately."))),
                 DescribeRole.Theorem))));
 }

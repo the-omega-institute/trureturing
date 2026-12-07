@@ -24,7 +24,7 @@ internal sealed class RHRootQuarterPhaseIncrementDocument : IScribeDocumentDefin
                     + "Positive occurrences use the same coordinate for each copy of a zero. "
                     + "Negative occurrences use the conjugate coordinate of the corresponding positive zero. "
                     + "Continuity carries the phase readout to arbitrarily late returns.")),
-                Paragraph(Text("Under RH the leading coefficient of each occurrence is "
+                Paragraph(Text("By the Riemann Hypothesis, the leading coefficient of each occurrence is "
                     + "−r/(1/4 + γ²). The difference from the root coefficient is summable after "
                     + "multiplication by |γ|, so its contribution to the increment is bounded by "
                     + "a constant times t, uniformly in phase. At q the real parts sum to r times "

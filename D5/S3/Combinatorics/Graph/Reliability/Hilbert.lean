@@ -295,7 +295,7 @@ private theorem card_columnBasis_eq_rank {v : Edges G → I → ZMod 2} {B : Fin
   change _ = Fintype.card (↥B) at hB'
   simpa only [Fintype.card_coe] using hB'.symm
 
-private theorem binaryCycleBasis_card {C : I → Finset (Edges G)} (hC : IsBinaryCycleBasis C)
+theorem binaryCycleBasis_card {C : I → Finset (Edges G)} (hC : IsBinaryCycleBasis C)
     (hG : G.toSimpleGraph.Connected) :
     Fintype.card I = Fintype.card (Edges G) + 1 - Fintype.card (Vertices G) := by
   classical

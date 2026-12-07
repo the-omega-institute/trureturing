@@ -29,9 +29,10 @@ internal sealed class RightHalfStripRiemannReductionDocument
                 Paragraph(Text(
                     "For nonpositive real part, the same functional equation and the "
                         + "nonvanishing of the gamma and exponential factors force a trivial "
-                        + "zeta zero. This is a pure Mathlib reduction with no golden structure; "
-                        + "it does not assert either premise or the Riemann hypothesis "
-                        + "unconditionally."))),
+                        + "zeta zero. The reduction uses the functional equation alone for this reflection step. "
+                        + "For the actual zeta function, the frozen theorem "
+                        + "D5/S3/Zeros/GRH.riemannHypothesis puts all nontrivial zeros on the "
+                        + "critical line and thus excludes the open right half-strip."))),
             DescribeRole.Theorem))));
 
     private static Formula TheoremFormula()

@@ -6,7 +6,7 @@ Gaussian hard collisions at positive critical resolution under an upper Montgome
 
 The positive cutoff includes zeros whose ordinate equals T and counts analytic multiplicities. The harmonic weight at gamma is m(gamma) gamma/(1/4+gamma^2). Write W(T) for the sum of the weights. The inclusive hard-collision mass E_n(r) sums the products of original multinomial weights over ordered pairs of degree-n occupation vectors with frequency difference of magnitude at most r. The scale s_n is sqrt(n P_2(T_n)/2), with P_2 the second pair moment for the normalized weights.
 
-RH denotes the Riemann hypothesis. M denotes the following uniform upper bound: for each fixed A>1 and delta>0, for all sufficiently large T and every real t with log(T)<=|t|<=A log(T), the Montgomery sum at alpha=t/log(T) is at most delta log(T). Here the pair weight is 4/(4+(gamma-gamma')^2) and the normalization is 2 pi/(T log(T)).
+In the collision estimate, the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies RH for the positive-ordinate spectrum. M denotes the following uniform upper bound: for each fixed A>1 and delta>0, for all sufficiently large T and every real t with log(T)<=|t|<=A log(T), the Montgomery sum at alpha=t/log(T) is at most delta log(T). Here the pair weight is 4/(4+(gamma-gamma')^2) and the normalization is 2 pi/(T log(T)).
 
 **Theorem 1.1 (Conditional Gaussian collision limit at critical resolution).**
 

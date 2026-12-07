@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PrimeTriangleSquareLimit.
 
 *Commentary.*
 
-On the quarter grid, RH is equivalent to the eventual lower bound 2 x log(2) minus nine tenths of the square root of x for the ordinary prime triangle. The square contribution gives the deterministic shift. The actual zero sum controls the remaining centered error under RH.
+On the quarter grid, RH is equivalent to the eventual lower bound 2 x log(2) minus nine tenths of the square root of x for the ordinary prime triangle. The square contribution gives the deterministic shift. The actual zero sum controls the remaining centered error by the critical-line theorem.
 
 ## References
 

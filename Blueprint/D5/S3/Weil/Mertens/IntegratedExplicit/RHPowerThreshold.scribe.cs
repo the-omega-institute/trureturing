@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens.IntegratedExplicit;
 internal sealed class RHPowerThresholdDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The sharp exponent for the integrated Mangoldt remainder under RH",
+        "The sharp exponent for the integrated Mangoldt remainder",
         H("Power normalization of the integrated Mangoldt remainder"),
         Blocks(Describe.Lean(
             DescribeId.Create("power-decay-threshold"),
@@ -22,7 +22,7 @@ internal sealed class RHPowerThresholdDocument : IScribeDocumentDefinition
                     + "one cutoff controls every later x, hence every point of every later power window.")),
                 Paragraph(Text(
                     "Set x = exp(y) and M = firstLiMass. Then U(x)/x^θ equals "
-                    + "G(y) exp((1/2 − θ)y). Under RH the absolute value of G is eventually "
+                    + "G(y) exp((1/2 − θ)y). By the Riemann Hypothesis, the absolute value of G is eventually "
                     + "bounded by M + 1. For θ > 1/2 the exponential factor tends to zero, "
                     + "and log(x) tends to infinity with x.")),
                 Paragraph(Text(

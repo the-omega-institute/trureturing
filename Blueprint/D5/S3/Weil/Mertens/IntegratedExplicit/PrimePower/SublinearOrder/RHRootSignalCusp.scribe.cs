@@ -16,8 +16,10 @@ internal sealed class RHRootSignalCuspDocument : IScribeDocumentDefinition
             H("The symmetric difference at the origin"),
             StatementSource.FromAuthor(Statement()), AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("For r greater than one, put s(r)=1/2−1/(2r) and "
-                    + "c=(Euler's constant−1+log(2π))/2. The centered signal S(r,u) is the "
+                Paragraph(Text("By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero "
+                    + "in the root spectrum has real part one half, so its oscillatory phase is "
+                    + "determined by its ordinate. For r greater than one, put s(r)=1/2−1/(2r) "
+                    + "and c=(Euler's constant−1+log(2π))/2. The centered signal S(r,u) is the "
                     + "real part of the root series divided by s(r), with each actual zero "
                     + "included according to its analytic multiplicity.")),
                 Paragraph(Text("For a zero of ordinate γ, the symmetric difference multiplies "

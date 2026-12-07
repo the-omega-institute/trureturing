@@ -116,29 +116,12 @@ private theorem coeff_pow_add_monomial_of_constantCoeff_zero
           (Finset.ne_of_mem_erase hk) hk1
     _ = (p ^ m).coeff n := by rw [hterm0, add_zero]
 
-private theorem coeff_pow_eq_coeff_trunc_pow
-    {R : Type*} [CommRing R] (f : R⟦X⟧) (n m : ℕ) :
-    PowerSeries.coeff n (f ^ m) =
-      ((PowerSeries.trunc (n + 1) f) ^ m).coeff n := by
-  have h := congrArg (fun p : R[X] => p.coeff n)
-    (PowerSeries.trunc_trunc_pow f (n + 1) m)
-  calc
-    PowerSeries.coeff n (f ^ m) =
-        PowerSeries.coeff n ((PowerSeries.trunc (n + 1) f : R⟦X⟧) ^ m) := by
-      simpa only [PowerSeries.coeff_trunc, Nat.lt_succ_iff, le_rfl, if_true,
-        Polynomial.coeff_coe] using h.symm
-    _ = PowerSeries.coeff n
-        ((↑((PowerSeries.trunc (n + 1) f) ^ m)) : R⟦X⟧) := by
-      rw [Polynomial.coe_pow]
-    _ = ((PowerSeries.trunc (n + 1) f) ^ m).coeff n :=
-      Polynomial.coeff_coe _ _
-
 private theorem coeff_pow_eq_strict_trunc_of_constantCoeff_zero
     {R : Type*} [CommRing R] (f : R⟦X⟧) (n m : ℕ)
     (hn : 0 < n) (hm : 1 < m) (hf0 : PowerSeries.coeff 0 f = 0) :
     PowerSeries.coeff n (f ^ m) =
       ((PowerSeries.trunc n f) ^ m).coeff n := by
-  rw [coeff_pow_eq_coeff_trunc_pow, PowerSeries.trunc_succ]
+  rw [ArtinSchreierTracePowersOfTwo.coeff_pow_eq_coeff_trunc_pow, PowerSeries.trunc_succ]
   apply coeff_pow_add_monomial_of_constantCoeff_zero
   · exact hn
   · exact hm

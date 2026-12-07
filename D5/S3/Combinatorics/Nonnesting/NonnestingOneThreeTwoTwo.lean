@@ -8,7 +8,8 @@
 
 import D5.S3.Combinatorics.Nonnesting.NonnestingOneThreeTwoTwoCount
 import D5.S3.Combinatorics.Nonnesting.NonnestingOneThreeTwoTwoKernel
-import Mathlib
+import Mathlib.RingTheory.PowerSeries.Derivative
+import Mathlib.RingTheory.PowerSeries.WellKnown
 
 namespace D5.S3.Combinatorics.Nonnesting.NonnestingOneThreeTwoTwo
 

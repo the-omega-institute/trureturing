@@ -31,55 +31,6 @@ def PartialEdge (m : ℕ) : ℕ → Sym2 (Configuration m) → Prop
         NewUncut (contactAnchor ⟨k, hk⟩) e ∨ ESeam (contactAnchor ⟨k, hk⟩) e
     else PartialEdge m k e
 
-private theorem contact_endpoints {m : ℕ} (hm : 4 ≤ m) (j : Fin (m - 2)) :
-    CoreDomain m (contactAnchor j) ∧ SupplierStar (contactAnchor j) (contactAnchor j) ∧
-      CoreDomain m (contactAnchor j * b m) ∧
-        SupplierStar (contactAnchor j) (contactAnchor j * b m) := by
-  have hs := (contact_star_core_intersection hm j (contactAnchor j)).mpr (Or.inl rfl)
-  obtain ⟨w, _, _, _, hsupport⟩ := native_b_complement (by omega : 3 ≤ m) (contactAnchor j)
-  have hb := (contact_star_core_intersection hm j (contactAnchor j * b m)).mpr
-    ((hsupport _).mp w.end_mem_support)
-  exact ⟨hs.1, hs.2, hb.1, hb.2⟩
-
-private theorem contact_edge_distinct {m : ℕ} (hm : 4 ≤ m) (i j : Fin (m - 2))
-    (hij : i ≠ j) :
-    s(contactAnchor i, contactAnchor i * b m) ≠
-      s(contactAnchor j, contactAnchor j * b m) := by
-  intro he
-  have hi := (contact_endpoints hm i).2.1
-  have hj := contact_endpoints hm j
-  rcases Sym2.eq_iff.mp he with ⟨he, _⟩ | ⟨he, _⟩
-  · exact Set.disjoint_left.mp (contact_stars_pairwise_disjoint i j hij) hi (he.symm ▸ hj.2.1)
-  · exact Set.disjoint_left.mp (contact_stars_pairwise_disjoint i j hij) hi (he.symm ▸ hj.2.2.2)
-
-private theorem partial_next_intersection {m : ℕ} (hm : 4 ≤ m) (j : Fin (m - 2))
-    (v : Configuration m) :
-    (PartialDomain m j.val v ∧ SupplierStar (contactAnchor j) v) ↔ Circle (contactAnchor j) v := by
-  constructor
-  · rintro ⟨hc | ⟨i, hi, hs⟩, hj⟩
-    · exact (contact_star_core_intersection hm j v).mp ⟨hc, hj⟩
-    · have hij : i ≠ j := by intro he; subst i; omega
-      exact (Set.disjoint_left.mp (contact_stars_pairwise_disjoint i j hij) hs hj).elim
-  · intro hv
-    obtain ⟨hc, hs⟩ := (contact_star_core_intersection hm j v).mpr hv
-    exact ⟨Or.inl hc, hs⟩
-
-private theorem partial_successor {m k : ℕ} (j : Fin (m - 2)) (hj : j.val = k) :
-    GraftDomain (PartialDomain m k) (contactAnchor j) = PartialDomain m (k + 1) := by
-  funext v
-  apply propext
-  constructor
-  · rintro ((hc | ⟨i, hi, hs⟩) | hs)
-    · exact Or.inl hc
-    · exact Or.inr ⟨i, by omega, hs⟩
-    · exact Or.inr ⟨j, by omega, hs⟩
-  · rintro (hc | ⟨i, hi, hs⟩)
-    · exact Or.inl (Or.inl hc)
-    · by_cases hik : i.val < k
-      · exact Or.inl (Or.inr ⟨i, hik, hs⟩)
-      · have he : i = j := Fin.ext (by omega)
-        exact Or.inr (he ▸ hs)
-
 private def KeepsPending {m : ℕ} {U : Configuration m → Prop}
     (k : ℕ) {base : {v : Configuration m // U v}}
     (w : (domainGraph U).Walk base base) : Prop :=

@@ -16,8 +16,10 @@ internal sealed class RHRootLateIncrementDocument : IScribeDocumentDefinition
             H("The logarithmic lower scale for forward increments"),
             StatementSource.FromAuthor(Statement()), AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("S(r,u) is the centered real root spectrum, with the full "
-                    + "actual zero series counted with analytic multiplicity. The constants "
+                Paragraph(Text("By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero "
+                    + "in the root spectrum has real part one half, so its oscillatory phase is "
+                    + "determined by its ordinate. S(r,u) is the centered real root spectrum, "
+                    + "with the full actual zero series counted with analytic multiplicity. The constants "
                     + "depend on the real root scale r. The starting point can depend on "
                     + "both the shift and the prescribed lower bound.")),
                 Paragraph(Text("The logarithmic cusp makes the symmetric difference about "

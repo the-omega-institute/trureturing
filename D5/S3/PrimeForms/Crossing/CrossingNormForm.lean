@@ -3,47 +3,74 @@
    mirror-B: D5/B/S3/PrimeForms/Crossing/CrossingNormForm
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   digest: The one-parameter crossing form Q_t(P,Q) = P²−(2t+1)PQ+(t²+t+1)Q² has discriminant identically −3, and for every integer t reduces under the explicit unimodular substitution (P,Q) ↦ (P−(t+1)Q, Q) to the principal Eisenstein/Löschian norm form x²+xy+y², so the whole family represents exactly the Eisenstein norms. This is the algebraic unified foundation of residual E.63's norm-state criterion; the crossing ⟺ continued-fraction-orbit biconditional and the generation-mechanism sub-results are not covered. -/
+   digest: The integral shear identifies the crossing form with the Eisenstein norm, fixes its discriminant at minus three, and transports witnesses in both directions. -/
 
-import Mathlib.Data.Set.Basic
-import Mathlib.Tactic.Ring
+module
+prelude
+public import OmegaMath.Algebra.QuadraticExt.Polynomial
 
+noncomputable section
+@[expose] public section
 namespace D5.S3.PrimeForms.Crossing.CrossingNormForm
 
-/-- The 1-parameter **crossing / norm-state** binary quadratic form (residual E.63):
-`Q_t(P,Q) = P² − (2t+1)PQ + (t²+t+1)Q²`. -/
-def Qform (t P Q : ℤ) : ℤ := P ^ 2 - (2 * t + 1) * P * Q + (t ^ 2 + t + 1) * Q ^ 2
+open Omega
 
-/-- The principal Eisenstein (Löschian) norm form `x² + xy + y²`, the norm of `ℤ[ω]`. -/
-def eisNorm (x y : ℤ) : ℤ := x ^ 2 + x * y + y ^ 2
+def eisNorm (x y : Int) : Int := (x.square.add (x.mul y)).add y.square
 
-/-- Reduction: `Q_t` is the principal Eisenstein form under the explicit unimodular substitution
-`(P,Q) ↦ (P − (t+1)Q, Q)`. -/
-theorem Qform_eq_eisNorm (t P Q : ℤ) :
-    Qform t P Q = eisNorm (P - (t + 1) * Q) Q := by
-  unfold Qform eisNorm; ring
+def Qform (t p q : Int) : Int :=
+  (p.square.sub (((Int.two.mul t).add Int.one).mul p |>.mul q)).add
+    (((t.square.add t).add Int.one).mul q.square)
 
-/-- The discriminant `b² − 4ac` of `Q_t` (with `a = 1`, `b = −(2t+1)`, `c = t²+t+1`) is identically
-`−3`, independent of the parameter `t`. -/
-theorem Qform_discriminant (t : ℤ) :
-    (2 * t + 1) ^ 2 - 4 * (t ^ 2 + t + 1) = -3 := by ring
+def shear (t p q : Int) : Int := p.sub ((t.add Int.one).mul q)
 
-/-- **Eisenstein-norm-curve identification (E.63 unified foundation).** For every integer `t`, the
-values represented by the crossing form `Q_t` are exactly the Eisenstein/Löschian numbers — the whole
-one-parameter family collapses to the single value-set of the principal form `x² + xy + y²`. This is
-the algebraic foundation on which residual E.63's norm-state criterion rests; the criterion's
-`crossing ⟺ continued-fraction-orbit touches the norm curve` biconditional is not covered here. -/
-theorem Qform_range_eq_eisNorm (t : ℤ) :
-    Set.range (fun p : ℤ × ℤ => Qform t p.1 p.2)
-      = Set.range (fun p : ℤ × ℤ => eisNorm p.1 p.2) := by
-  ext n
-  constructor
-  · rintro ⟨⟨P, Q⟩, rfl⟩
-    exact ⟨(P - (t + 1) * Q, Q), (Qform_eq_eisNorm t P Q).symm⟩
-  · rintro ⟨⟨x, y⟩, rfl⟩
-    refine ⟨(x + (t + 1) * y, y), ?_⟩
-    have hx : (x + (t + 1) * y) - (t + 1) * y = x := by ring
-    show Qform t (x + (t + 1) * y) y = eisNorm x y
-    rw [Qform_eq_eisNorm, hx]
+set_option allowUnsafeReducibility true in
+attribute [local semireducible] Omega.Nat.add in
+theorem Qform_eq_eisNorm (t p q : Int) : Eq (Qform t p q) (eisNorm (shear t p q) q) :=
+  let vars := Polynomial.Variables.cons t (.cons p (.cons q (Polynomial.Variables.nil intRing)))
+  let a := Polynomial.e0
+  let b := Polynomial.e1
+  let c := Polynomial.e2
+  let u := b.sub ((a.add .one).mul c)
+  Polynomial.prove intRing intRingLaws vars
+    ((b.square.sub (((Polynomial.Expr.two.mul a).add .one).mul b |>.mul c)).add
+      (((a.square.add a).add .one).mul c.square))
+    ((u.square.add (u.mul c)).add c.square) Omega.rfl
+
+/-- The linear and last coefficients of the monic form are -(2t+1) and t²+t+1. -/
+def mixedMagnitude (t : Int) : Int := (Int.two.mul t).add Int.one
+def lastCoefficient (t : Int) : Int := (t.square.add t).add Int.one
+
+/-- The discriminant of a monic binary quadratic form with mixed magnitude b. -/
+def formDiscriminant (b c : Int) : Int :=
+  b.square.sub ((Int.ofNat Nat.one.succ.succ.succ).mul c)
+
+/-- Discriminant minus three of the principal Eisenstein norm form. -/
+def eisensteinDiscriminant : Int := Int.negSucc Nat.one.succ
+
+set_option allowUnsafeReducibility true in
+attribute [local semireducible] Omega.Nat.add in
+theorem Qform_discriminant (t : Int) :
+    Eq (formDiscriminant (mixedMagnitude t) (lastCoefficient t))
+      eisensteinDiscriminant :=
+  let vars := Polynomial.Variables.cons t (Polynomial.Variables.nil intRing)
+  let a := Polynomial.e0
+  let two := Polynomial.Expr.two
+  Polynomial.prove intRing intRingLaws vars
+    (((two.mul a).add .one).square.sub ((two.add two).mul ((a.square.add a).add .one)))
+    ((two.add .one).neg) Omega.rfl
+
+private theorem inverse_shear (t x y : Int) : Eq (shear t (x.add ((t.add Int.one).mul y)) y) x :=
+  Int.add_sub_cancel x ((t.add Int.one).mul y)
+
+theorem Qform_range_eq_eisNorm (t n : Int) :
+    Omega.Iff (Omega.Exists (fun p : Int => Omega.Exists (fun q : Int => Eq (Qform t p q) n)))
+      (Omega.Exists (fun x : Int => Omega.Exists (fun y : Int => Eq (eisNorm x y) n))) :=
+  Omega.Iff.intro
+    (fun h => h.elim (fun p hp => hp.elim (fun q eq =>
+      Omega.Exists.intro (shear t p q) (Omega.Exists.intro q ((Qform_eq_eisNorm t p q).symm.trans eq)))))
+    (fun h => h.elim (fun x hx => hx.elim (fun y eq =>
+      let p := x.add ((t.add Int.one).mul y)
+      Omega.Exists.intro p (Omega.Exists.intro y ((Qform_eq_eisNorm t p y).trans
+        ((Omega.congrArg (fun z => eisNorm z y) (inverse_shear t x y)).trans eq))))))
 
 end D5.S3.PrimeForms.Crossing.CrossingNormForm

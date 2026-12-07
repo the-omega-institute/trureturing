@@ -29,7 +29,7 @@ internal sealed class RobinVanishingRelativeGapDocument : IScribeDocumentDefinit
                 "Exact lower-bound criterion under attainment",
                 Attainment + Mesh + "For each real 0<α≤1/2, there exist real C≥0 and natural K such that "
                 + "−C≤W(α,N(k)) robinLogMargin(m(k)) for every k≥K if and only if Re(ρ)≤1−α. "
-                + "The attaining zero is a hypothesis. The equivalence includes α=1/2."),
+                + "The attaining zero is a hypothesis. The equivalence includes α=1/2. For an actual nontrivial zero, the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis gives Re(ρ)=1/2, so the criterion gives the lower bound throughout this range. The subsequent implications for a larger or unattained maximal real part have no instance for the actual zeta zeros."),
             Paragraph(Text(
                 "For N(k)≥2, strictInteger_spec, strict_layer_iff and firstLayerPrice_strictAnti "
                 + "give a positive-price strict record whose prime support is precisely the primes up "

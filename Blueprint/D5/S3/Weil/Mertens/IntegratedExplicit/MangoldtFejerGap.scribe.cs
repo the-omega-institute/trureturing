@@ -22,7 +22,7 @@ internal sealed class MangoldtFejerGapDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "Write y = log x, q = exp(−y/2), and d(t) = M − K(t). Use the N equally spaced "
                     + "phases indexed by j from 0 to N−1. The sum of cos((j−k)θ) over all ordered "
-                    + "pairs is the squared modulus of the sum of their complex exponentials, by the frozen FejerNearCollisionBound pair-cosine identity. Under RH "
+                    + "pairs is the squared modulus of the sum of their complex exponentials, by the frozen FejerNearCollisionBound pair-cosine identity. By the Riemann Hypothesis, "
                     + "the spectral weights are positive. The square therefore bounds the combined "
                     + "midpoint defects in terms of the same central deficit d(y).")),
                 Paragraph(Text(

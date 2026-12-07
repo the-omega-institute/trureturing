@@ -48,28 +48,34 @@ Observation-only requests, including source/atom inspection and issue work, foll
 
 For formalization and digestion writes, first reuse a suitable linked worktree; create one only when isolation is needed. Check Git registration, repository identity, branch/commit and pin compatibility, and existing material. A dispatcher-assigned lane can satisfy this check; reuse is not limited to dispatcher assignments or the current session.
 
-Prepare PATH for the mutation commands:
+Keep the selected tools first on PATH and append the standard system directories. On macOS the report supervisor needs `lsof` from those directories.
 
 ```sh
-eval "$(sed -n '/^export PATH=/p' tools/scripts/local-harness-gate.sh)"
+system_path=$(/usr/bin/getconf PATH) && export PATH="${PATH:+$PATH:}$system_path"
 ```
 
-Only when isolation requires creating a tree, run:
+To reuse a compatible linked worktree, enter its root and continue with the setup below. Use `git worktree list` from the main checkout to check the selected path and branch. Confirm the task's base, pins and existing changes before editing.
+
+When isolation requires a new worktree, run the following from the main checkout. The defaults match the allocator's `origin/dev` base. Set `upstream_remote` and `upstream_branch` to select a different configured remote or branch, including a fork. Substitute your lane name and an unused destination.
 
 ```sh
-make worktree KIND=math NAME=<lane> DEST=<main-checkout-parent>/trureturing-<session-id>
-cd <created-path-from-output>
+git fetch "${upstream_remote:-origin}" "refs/heads/${upstream_branch:-dev}" &&
+  base=$(git rev-parse --verify 'FETCH_HEAD^{commit}') &&
+  make worktree KIND=math NAME=YOUR-LANE BASE="$base" DEST=../trureturing-YOUR-LANE
 ```
 
-In the reused or created tree, run:
+Enter the worktree named by the `path` field in the allocator's JSON output. Keep the resolved commit with the task for reproduction. On a host without a published allocator binary, use a compatible registered linked worktree.
+
+From the selected linked worktree root, verify the checkout and install the Lean build runtime and Reg interface inventory pinned there. See the [toolchain prerequisites](../../docs/CONTRIBUTING.md#prerequisites).
 
 ```sh
-pwd -P && git rev-parse --show-toplevel && make -C tools dotnet
+test "$(pwd -P)" = "$(git rev-parse --show-toplevel)" &&
+  test "$(git rev-parse --path-format=absolute --git-dir)" != "$(git rev-parse --path-format=absolute --git-common-dir)" &&
+  git rev-parse HEAD &&
+  make formalization-setup
 ```
 
-Re-read the current `export PATH` from `tools/scripts/local-harness-gate.sh` for every mutation task rather than trusting a list quoted elsewhere; its `/usr/sbin` entry must survive because the report supervisor requires `lsof`, which lives there. Confirm the reused tree with the same `pwd -P` / `git rev-parse --show-toplevel` check. When creating, the `make worktree` output is JSON whose `path` field names the created path; substitute that value for `<created-path-from-output>` and work only there.
-
-Build the harness with `make -C tools dotnet`.
+Continue with the membership and capacity checks and the scoped build below. Run the scoped `make emit PATHS=…` command in step 5 for Scribe. For development of the managed tools solution, use its [source checkout and full build](../../docs/CONTRIBUTING.md#build-the-managed-tools-solution).
 
 Before any deposit, require `git status --short` to print nothing except the intended formalization changes. Prefer a fully clean tree before beginning the task. Deposit updates the working tree; inspect their resulting delta and commit it through the normal repository workflow.
 
@@ -169,16 +175,26 @@ everything above; a green check here is not evidence that the prose is clean.
 
 A new theorem must go in a new Lean module. Before writing into an existing module, check whether it is a frozen state member:
 
+If the frozen reader reports a missing archive under `build/tools-releases` in a checkout with `Meta/tools-release.json`, cache the pinned archive with `python3 -I -B .github/scripts/install-tools.py --cache-revision "$(git rev-parse HEAD)"` and repeat the query.
+
 ```sh
-dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- ledger-frozen --target D5/path/Module.lean
+(
+  mise -q -C Meta/frozen-membership install http:trureturing-frozen-refresh || exit 2
+  reader=$(mise -C Meta/frozen-membership which --tool http:trureturing-frozen-refresh trureturing-frozen-refresh) || exit 2
+  "$reader" membership D5/path/Module.lean
+)
 ```
 
 Exit 0 means frozen; exit 1 means not frozen; any other result is a failed check. State membership is explicit: `Golden/Frozen/state/<module>.lean.json` exists exactly for registered modules. Each state record pins the module statement and all included declaration names and kinds. Registration or repinning uses the module scope report and writes only that module record, skipping identical bytes. If the atom genuinely belongs inside an existing frozen module, do not edit it: end `open`, naming that module and the frozen-ledger constraint.
 
-Before creating the new module, set `lean_dir` to its target directory and `blueprint_dir` to the corresponding `Blueprint/` mirror directory, then read the live limit from its owner (`DirectoryFileLimit` in `tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs`; never a number remembered from this file), measure both, and confirm that adding one counted file to each stays within that limit:
+Before creating a module, set `lean_dir` to its repository-relative D5 directory. From the repository root, check that this directory and its Blueprint mirror each have room for one new file. The command prints the admission limit from the packaged enforcement rules and both direct file counts.
 
 ```sh
-limit=$(sed -nE 's/.*DirectoryFileLimit = ([0-9]+);.*/\1/p' tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs); test -n "$limit"; lean_count=$(git ls-files "$lean_dir" | awk 'END { print NR+0 }'); blueprint_count=$(git ls-files "$blueprint_dir" | awk '!/\.md$/ { n++ } END { print n+0 }'); printf 'limit %s\n%s %s\n%s %s\n' "$limit" "$lean_dir" "$lean_count" "$blueprint_dir" "$blueprint_count"; test $((lean_count + 1)) -le "$limit" && test $((blueprint_count + 1)) -le "$limit"
+(
+  mise -q -C Meta/formalization-capacity install http:trureturing-admission || exit 2
+  admission=$(mise -C Meta/formalization-capacity which --tool http:trureturing-admission trureturing-admission) || exit 2
+  "$admission" formalization-capacity "$lean_dir"
+)
 ```
 
 Committed Blueprint `.md` renderer oracles are excluded from capacity, but `.scribe.cs` sources count. If the natural target directory is full, do not place the module in a semantically wrong directory to evade the limit. Split the bucket instead: create a topical sub-bucket under the same parent directory, with its mirrored `Blueprint/` directory and, for the registration source, its mirrored `Reg/D5/` directory, place the module there, and move nothing (see "Artifact shape"). A split is ordinary work, not a stopping condition. Reserve `open` for what is genuinely unresolvable, such as an ambiguity that cannot be settled without weakening the claim or a proof that will not close, never for work that merely costs more.
@@ -200,8 +216,6 @@ Attempt the escape audit for each new public D5 theorem/lemma as described above
 
 ```sh
 make lean LEAN_TARGETS="D5.<dotted.module> Reg.D5.<mirrored.dotted.module>"
-# equivalent cache wrapper:
-/bin/bash tools/scripts/worktree/lean-cache-run.sh --build D5.<dotted.module> Reg.D5.<mirrored.dotted.module>
 ```
 
 When no valid Reg source can be delivered, omit that Reg target and use the linked-issue exception; do not invent a mirror or placeholder target. Retain successful audit sources, compiled proofs and current binding evidence. Remove this attempt's failed audit source additions and imports if they would break the normal build; do not remove pre-existing or successful sources to hide failures. Compile every retained Reg source, including support/enrollment sources, with its existing kernel, `sorry` and axiom checks. A successful D5 build establishes no registration completion.
@@ -247,6 +261,14 @@ If any checklist item cannot be evidenced, end the task as `open` with no deposi
 
 Checkpoint with `make worktree-checkpoint MESSAGE=FILE` after every recoverable unit of work, before long checks, before hand-off and before normal end. Label unfinished snapshots WIP in the message. A checkpoint certifies saved bytes only; it does not certify tests passed, publication or merge. Use no heartbeat or empty commits. Local WIP checkpoints may precede producer completion; the complete publication boundary below applies before publishing the unit.
 
+If the pinned native worktree or distribution tool cannot run on the host, check
+the current `Makefile` for `WORKTREE_PROTOCOL=legacy`. Where that route is
+available, use it for `make worktree-checkpoint` and `make worktree-publish`.
+If `mise` triggers the incompatible distribution binary during `install-tools`,
+run those targets with a command-local `PATH` that omits `mise` and keeps the
+required Python, Lean, and .NET toolchain. The regular pinned tools installer
+still runs. Verify the local commit, clean status, and published branch SHA.
+
 Only after Step 6 and an independent pre-freeze review pass, freeze through deposit. The
 pre-freeze review is a read-only seat that did not produce the module; it checks the mirror, source
 fidelity and the per-declaration judgement form against the unfrozen tree; it passes when every blocking
@@ -269,25 +291,24 @@ final checkpoint containing the complete unit). Local WIP checkpoints may span s
 the cumulative diff from that base to that tip is the one identifiable unit for review. Complete
 pending report production and `make emit` as in Step 5; rerun the affected producers if their inputs
 changed. Inspect the cumulative diff and all remaining changes, including new untracked paths, then
-stage the remaining sources and generated files. Run the existing inventory check with a build of
-the current inputs:
+stage the remaining sources and generated files. Check their inventory from the repository root:
 
 ```sh
 git status --short
 git diff
 git diff --check
 git add -- <all-intended-source-and-generated-paths>
-dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- filemap-conform
+make filemap-conform
 git diff --cached --name-status
 git diff --cached
 git diff --cached --check
 git status --short
 ```
 
-Run these commands separately and honor each raw exit. Do not use `--no-build` or an old CLI/Scribe
-binary: generated inventory is derived from compiled document definitions, so an exit 0 from a
-binary lacking the new document does not assess the current sources. A failed build or inventory
-check leaves the unit unpublished; fix the cause and rerun, or hand off the actual failure. A generated
+Run each command separately and check its exit status. The FILEMAP target uses the repository's
+pinned checker and Scribe inventory. It checks generated paths against the staged sources and
+projections. A failed build or inventory check leaves the unit unpublished. Fix the cause and rerun,
+or hand off the actual failure. A generated
 file merely present on disk is not enough: inspect the earlier checkpoints and the index to confirm
 every intended source and committed projection belongs to the unit, with no intended changes left
 unstaged or untracked. Checkpoint any remaining delta through the builder's ordinary entrance:
@@ -334,9 +355,31 @@ the push. Fix actual failures under their existing owners without weakening requ
 
 `make pr` and `make pr-open` default to auto-merge; use `AUTO_MERGE=0` while review is pending. `DRAFT=1` creates a draft and returns without arming auto-merge or waiting for CI. A pure digestion delivery (route above) has no review triplet and merges once the required checks are green on the exact head. Otherwise, do not arm auto-merge before review passes: the independent pre-freeze review (Step 7) passes before the doors, and the sshx review triplet (tests / quality / architecture) must finish and pass before merge; the triplet may run before or after PR publication as reviewer access permits. Before any later push, query the actual PR state and head. If the PR is still `OPEN`, update the same branch with a complete publication unit under Step 7, then rerun the required checks on the new exact head and watch them with `make pr-watch PR=<number> HEAD_SHA=<new-40-hex-head-sha>`. If the PR is `MERGED` or `CLOSED`, route later work to a new branch and a new pull request. Never infer that a successful later push reached `dev`; verify the actual merge and `dev` state.
 
+After GitHub reports `MERGED` into `dev`, use `mergeCommit.oid` to find the first applicable push run
+per `CLAUDE.md` §8.7. Filter by the merge SHA, `--event push`, `--branch dev` and the applicable
+workflow, then select the earliest matching run by creation time. If the watcher exits before it
+confirms the run's result, query the same run ID when access is available.
+
+```sh
+gh run view "$run_id" --json headSha,headBranch,event,workflowName,status,conclusion,url
+```
+
+Verify the event, branch, workflow and SHA. Resume the single watcher if the run is pending.
+If the run completes unsuccessfully, route the failure to the owning CI or content lane. If the
+run result remains unavailable when work stops, mark push CI unverified and record the run ID.
+For a successful run, confirm the affected entry point using its job or step result.
+
+Report the exact PR head and required check result with its link, the merge SHA, and the first
+push run ID or URL with its terminal conclusion. Include any watcher exit separately from the
+workflow result.
+
 If the dispatched sandbox forbids git writes, state that constraint explicitly and hand the exact `git push` and `make pr-open` invocations above, with substituted arguments, to the caller; do not report `success` as though the work landed. Otherwise report `success` only with the opened pull request, touched paths, door-produced commit subjects, every relevant exit code and completed fidelity-gate evidence. For each new public D5 theorem/lemma in scope, report either its retained Reg path, compiled target exit code, validated four-slot/binding-evidence result and continuation kind, or the linked issue and explicit unfinished-audit disclosure under the exception above. Report actual attempted compilation failures without inventing missing Reg targets or successful evidence. Delivery success with an issue does not mean registration completion. `proof_shape` (`content` | `bind-only`), direct frozen public dependencies (GID + `statement_id`), `escape_witness` (or `bind-only`) and the module's `admission_basis` remain required for the mathematical declaration. Or report `open`, naming the stopping step and carrying every evidence class reached; mark each unreached class not run and explain why. There is no third outcome.
 
-Postcondition: the task ends with an opened pull request (with completed audit evidence or the linked-issue exception disclosed), or with evidence-complete `open`.
+Open the PR with completed audit evidence or disclose the linked-issue exception. Delivery is
+complete once the required check passes on the exact PR head, GitHub confirms the merge into
+`dev`, and the first applicable push run on the merge SHA succeeds and verifies the affected entry
+point. If any delivery check remains pending, unsuccessful or unverified, report `open` with
+the available evidence.
 
 ## Fidelity and non-hollowness gate
 
@@ -353,7 +396,15 @@ Before Step 7, the producing seat must answer every item with concrete evidence.
 
 - Rendered-statement fidelity: read the emitted Blueprint `.md` for this document and compare its displayed statement against the Lean declaration symbol by symbol; use a neighbouring landed mirror as a shape check.
   The formula DSL and writer own tokens that can be valid LaTeX and structurally accepted yet mean something different from the theorem, so `emit` exiting 0 is not evidence that the rendering is faithful.
-  A mismatch blocks deposit; resolve it against `tools/StrataLint.Scribe/Ast/FormulaDsl.cs` and `tools/StrataLint.Scribe/Writers/LatexWriter.cs`, or end the task `open`.
+  A mismatch blocks deposit. Inspect `Ast/FormulaDsl.cs` and `Writers/LatexWriter.cs` in the Scribe source used by this checkout's `make emit`. To locate that source from the repository root, run
+
+  ```sh
+  mise -C Meta/scribe-emit install http:trureturing-scribe &&
+    scribe_package=$(mise -C Meta/scribe-emit where http:trureturing-scribe) &&
+    printf '%s\n' "$scribe_package/tools/StrataLint.Scribe"
+  ```
+
+  Resolve the mismatch against those sources, or end the task `open`.
 
 Finally, run the grader-trap checklist against your own work before sign-off — witness-vs-universal, instance-vs-general, conditional-vs-unconditional, pointwise-vs-operator, proof-internal-vs-addressable-statement, multi-clause residue names, mechanism-vs-outcome — and record for each either "not applicable" or how your statement clears it. Reviewers will run exactly this list; a mismatch you find yourself is a free fix, one they find is a blocked lane.
 
@@ -379,7 +430,7 @@ Every entry below names a failure class that actually occurred in landed rounds 
 - **FromLean is only legal for projector-registered shapes (five-statement landed rejection).** A lane once used `StatementSource.FromLean()` for all five of its Describes; the kernel projector returned Unprojectable for every one (`Finset`, a repo predicate, `LT.lt`, `DirichletCharacter`, `Nat.Prime` are all outside the registered shapes), the emitter exited 1, and no Blueprint mirror existed for the fidelity gate. `FromAuthor` with a typed Disp formula is the DEFAULT; before even considering FromLean, verify the statement's every constituent is projector-registered — when in doubt, FromAuthor. Then run the emit and READ the produced `.md`: a missing mirror blocks deposit by itself.
 
 - **Header law (three landed violations; corrected 2026-09-06 for the `utility:` line).** The header sits at byte zero and `digest:` is a SINGLE line ending ` -/` — it is the LAST header line, not necessarily line 6. The owner is `RepositoryRules.HeaderPattern`, whose exact shape is `GID` / `generality: [GIE]` / `mirror-B` / `mirror-E` / `anchors: [...]` / **optional `utility:`** / `digest: … -/`. So the header is SIX lines without `utility:` and SEVEN with it, and `utility:` sits between `anchors:` and `digest:` — that position is fixed by the pattern, not a convention. A wrapped digest is a violation; ` -/` alone on its own line is the same violation. Copy the shape from a CURRENT tracked neighbour (an older neighbour may predate `utility:`), then verify your file's last header line ends with ` -/`.
-- **A `FromLiterature` Describe drags in a Library note, and that note has a machine-checked shape (`incomplete-library-locator`, RED; landed 2026-09-06).** Whenever a Describe carries `AssessedProvenance.FromLiterature(<bibkey>)` (or an acknowledgement reference), the note at `Library/<Area>/<bibkey>.md` is pulled into the check. Owner: `DescribeContentGovernance.ValidateReferencedNoteLocators` in `tools/StrataLint.Scribe/Verification/DescribeContentGovernance.cs`. It is a **RED inside `DESCRIBE_STATUS`**, so it fails the `Canonical Lean report production` required check — **not** the engineering one, which is where you would look first if you only read the check name.
+- **A `FromLiterature` Describe drags in a Library note, and that note has a machine-checked shape (`incomplete-library-locator`, RED; landed 2026-09-06).** Whenever a Describe carries `AssessedProvenance.FromLiterature(<bibkey>)` (or an acknowledgement reference), the note at `Library/<Area>/<bibkey>.md` is pulled into the check. Owner: `DescribeContentGovernance.ValidateReferencedNoteLocators` in `Verification/DescribeContentGovernance.cs` under the Scribe source directory from the rendered-statement fidelity check. It is a **RED inside `DESCRIBE_STATUS`**, so it fails the `Canonical Lean report production` required check — **not** the engineering one, which is where you would look first if you only read the check name.
   **The three conditions, verbatim from the source:** the note text must contain `\n## Verified locator\n` (or `\n## Locator\n`); the section body, taken up to the next `\n## `, must be **non-blank**; and that body must contain every declared locator: the frontmatter `doi:` value (case-insensitive) when it is not `null`, and the `url:` value (byte-exact) when present. Putting a locator only in the frontmatter **is not enough** — the frontmatter is what the checker compares *against*, not what satisfies it.
   **Frontmatter is a closed alphabet** (`LibraryNoteCatalog.RequiredKeys`): exactly `bibkey`, `authors`, `year`, `title`, `doi`, `claim`, `strata_touched`, `license`, `triage`, plus the optional `url`. Write `doi: null` when the source has no DOI; give a DOI, a stable HTTPS `url`, or both. Required lines: `bibkey`, `title`, `authors`, `claim`, `license`, `triage`, and `year` as an integer in 1000–9999. Copy a current tracked neighbour in the same `Library/<Area>/` and change the values.
   Minimal passing tail (this exact shape landed):
@@ -415,6 +466,35 @@ Several machines drive this repository concurrently and `dev` advances roughly h
 - **Merge `origin/dev` and verify before changing the working tree**: the only trustworthy sync check is `git merge-base --is-ancestor origin/dev HEAD` — a piped or prettified merge command has silently failed and sent validation onto a stale base.
 - **A capacity or baseline red may be the baseline's fault, not yours**: a candidate diffed against an older base once made another driver's new file look like this lane's twelfth — the remedy was merging newer `dev` and re-pushing, not restructuring. Before treating a structural red as yours, re-sync and re-run.
 - **The remote branch may have been advanced by automation** (update-branch bots): if push is rejected, fetch the branch itself and follow the repository's merge-only synchronization policy. Never force-push. Checkpoint recoverable changes in their owning repositories, including before long checks and hand-off; publish only after Step 7's complete publication boundary, identified by its base, tip and cumulative diff.
+
+### Reproducing Lean warnings
+
+Use an earlier warning inventory to choose candidate modules. Confirm the
+diagnostics at the current base with `make lean` and explicit `LEAN_TARGETS`.
+Read the compiler log for each selected module. The Lake bundled with
+Lean 4.35.0 records D5 module logs in
+`.lake/build/lib/lean/D5/<module path>.trace`. A successful build can have
+a quiet console and warnings in these logs.
+
+Read the trace from the successful build of the selected revision. For the
+Lake version bundled with Lean 4.35.0, confirm one JSON object with
+`schemaVersion = "2025-09-10"`, a hexadecimal `depHash`, `synthetic = false`,
+and a `log` array. Each entry has a string `message` and a `level` of
+`trace`, `info`, `warning`, or `error`. Confirm a trace-level command
+invoking the pinned `lean` executable with the selected module's source
+path as an argument.
+
+Cache restoration can leave a synthetic trace with an empty log. If the
+trace is missing or fails these checks, obtain the compiler log from a
+scoped build that actually compiles the selected module in an isolated
+worktree. If the compiler log remains unavailable, record the count as
+unverified.
+
+Count the warning entries in each verified compiler log. Record the base
+commit, targets, and counts. When the current compiler log shows zero
+warnings, move to the next confirmed diagnostic. Use the same targets
+and diagnostic source for the candidate. Compare declarations, axioms,
+frozen pins, and applicable Reg evidence with the scoped Lean reports.
 
 ### Instance arguments during warning cleanup
 
@@ -454,6 +534,33 @@ or `have` for `haveI`, with the same type and value. Retain computational
 instance bindings in data-producing definitions. Rebuild the affected targets
 and compare their scoped declaration records and frozen statement pins.
 
+When changing a finite readout expression, add its actual Reg consumers to
+`LEAN_TARGETS` and compare the registration states and certificates in the scoped
+reports. If a definitionally equal encoding produces `IE-C050` under
+`E3.index_encoding`, use the reported expression to locate the change. Restore
+the recognized encoding and rerun the build and registration checks.
+
+### Unused reverse `simp` arguments
+
+An unused `← lemma` can still remove the forward rule from the active simp
+set. Try omitting the argument and check whether the forward rule needs to
+stay excluded. Use `-lemma` when it preserves a needed exclusion and the
+fresh compiler trace accepts it without a warning. If Lean warns that the
+lemma lacks the `[simp]` attribute, verify omission under the same goals and
+targets. Apply the generated proof helper checks below if the scoped Lean
+report shows a removal or renumbering.
+
+### Unused tactic diagnostics
+
+When Lean reports that `tac1 <;> tac2` only applies `tac2` to one goal, put
+the tactics on successive lines in a tactic block. Use `(tac1; tac2)` where
+the syntax expects a single tactic. Keep the original goal focus. If a tactic
+would reach pending sibling goals, use `focus` around the sequence.
+If Lean reports that `tac2` is never executed, try `tac1` alone and confirm
+that it closes the goal. Keep `<;>` when the follow-up must run on multiple
+goals. Rebuild the original `LEAN_TARGETS` and read the fresh diagnostics at
+the edited proof sites.
+
 ### Mathematical summaries in Lean source
 
 When adding or moving a module docstring during warning cleanup, read the named declaration
@@ -464,17 +571,30 @@ In review, cite the declaration and its defining expression. A compiled declarat
 report verifies the Lean statement and its axiom closure. Check the docstring against the
 source definitions separately.
 
+When editing ported comments, retain the pinned source revision, author credit,
+license and modification notice. Give the paper version and a numbered locator
+when available. Check the cited upstream result against its declaration. When a
+local proof supplies the cited conclusion, name that declaration and its premises.
+
 ### Process honesty
 
 - **Never claim a build result without its exit code.** A seat once reported `lake` green while the build failed; since then the dispatcher re-runs the build at collection and a false green is a terminal lane offense. Report the command and the exit code; quiet output and elapsed time are not evidence.
 - **Recompute every number you copy.** A value taken from a brief, an issue, a search result or another seat (a certificate bound, a table entry, a count) is recomputed from its definition before it is written into Lean, Scribe, a dossier or a PR body, and the recomputation command is reported.
 - Use the canonical deposit writer for `Golden/Frozen/**`.
+- Recompute frozen module pins from the scoped reports using the repository's
+  `CanonicalStatementWriter` rules for declaration selection and ordinal ordering,
+  and `StructuredCanonicalWriter` for JSON bytes. This preserves the escaping of
+  identifiers with Unicode characters outside the Basic Multilingual Plane.
+  Compare both revisions with the committed pin and report any remaining mismatch.
 - **Check generated equations after proof cleanup.** Compare the declaration inventories in the
   scoped Lean reports, including generated equation names, types, and axiom closures. Preserve
   equations on which existing callers rely. If a proof needs an unfolding, use it in the rewrite
   itself. Name affected caller modules in `LEAN_TARGETS` when rerunning the scoped build and
   report. Selecting the defining module alone follows its imports. Compare the frozen statement
   pin where present.
+  For changes to generated proof helpers such as `_simp_*` and `_proof_*`, check
+  `include_in_statement`, actual baseline freeze membership, and references to the helper names.
+  Report additions, removals, and changed types or axiom closures alongside the measured pins.
 - **When a dispatcher assigns output paths, write exactly those.** `result.json` (a conclusion envelope, no logs inline) and `done.sentinel` at the assigned paths are the deliverable; your final prose message is not. A sentinel written while you keep running is worse than no sentinel — write it last, then stop.
 
 ## Prohibitions
@@ -486,15 +606,21 @@ source definitions separately.
 - Never hand-edit the frozen ledger; the deposit door owns it.
 - Never add a declaration to a frozen state member; this is a formalization discipline. State records contain all included module declarations; SL-008 checks the pin and declaration list against the current report and reports pin changes as Observe, with no cross-tree declaration-set monotonicity or invariance gate.
 - Never modify the judge during formalization (CLAUDE.md §1.2 「形式化不改判官」): a formalization lane changes only content surfaces (D5, Blueprint, Reg declaration sources and content templates, digestion ledger, theory volumes); `tools/**` (StrataLint, lean-inspector, report producers and schedulers, scripts), the judge Interface/Impl packages, `.github/**` and other admission surfaces are out of scope. If the judge is wrong or blocks you, open or reuse an issue with the verdict and readings, report the blocker, and continue other mathematical work; do not carry a judge fix in the delivery.
-- Never exceed directory capacity; `tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs` owns this rule.
+- Check directory capacity with the admission command pinned in `Meta/formalization-capacity/mise.toml`.
 - Never weaken the echoed statement to make a proof close; the statement echo and this fidelity gate own that obligation.
 - Identify the applicable first-freeze admission basis in `CLAUDE.md` §3.2. For a book citation of an existing OmegaMath theorem, apply the publication rule in §3.2 and record the actual book location, the missing D5 GID and the original proof. Otherwise a wholly bind-only module has no admission basis, even with an atom requirement or promised downstream consumer.
 - Never invent a "needs human review" outcome; `CLAUDE.md` 22 forbids human-review gates outright.
 
 ## What this skill does not own
 
-- Path policy is owned by `tools/StrataLint.Engine/Coordinates/RepositoryPathPolicy.cs` and its registered policy data.
-- Capacity limits are owned by `tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs`.
+- Path registrations live in `Meta/FILEMAP.toml` and domain registrations in `Meta/domains.yaml`. To read the Engine code that interprets them, locate the source package pinned for Scribe and open `Coordinates/RepositoryPathPolicy.cs` and its partial class files.
+
+  ```sh
+  mise -C Meta/scribe-emit install http:trureturing-scribe &&
+    engine_package=$(mise -C Meta/scribe-emit where http:trureturing-scribe) &&
+    ls "$engine_package"/tools/StrataLint.Engine/Coordinates/RepositoryPathPolicy*.cs
+  ```
+- The admission archive derives its directory limit from `RepositoryRules.Structure.cs` at its pinned rules revision.
 - Lean header shape is owned by the live harness and demonstrated by current tracked neighbours.
 - Import direction is owned by the repository specification and its StrataLint rules.
 - Main owns admission and freezing. The source theories repository owns atom coverage and digestion status.

@@ -14,7 +14,7 @@ $$\mathit{RH} \Rightarrow \left(\forall r \in \mathbb{R},\; 1 < r \Rightarrow \l
 
 *Commentary.*
 
-S(r,u) is the centered real root spectrum, with the full actual zero series counted with analytic multiplicity. The constants depend on the real root scale r. The starting point can depend on both the shift and the prescribed lower bound.
+By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. S(r,u) is the centered real root spectrum, with the full actual zero series counted with analytic multiplicity. The constants depend on the real root scale r. The starting point can depend on both the shift and the prescribed lower bound.
 
 The logarithmic cusp makes the symmetric difference about zero positive at scale h log(1/h) for small positive h. The summable root coefficient majorant makes the shifted series a continuous function of the entire vector of unit phases.
 

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The RH-only left-endpoint limsup formula for the signed prime window
+The left-endpoint limsup formula for the signed prime window
 
 **Theorem 1.1 (Left-endpoint formula and exact equivalence).**
 
@@ -14,7 +14,7 @@ $$\mathit{RH} \Rightarrow \left(\forall m \in \mathbb{N},\; \forall r \in \mathb
 
 *Commentary.*
 
-Fix natural m and r with m ≥ 2 and m + 1 = 2r. Put s(m) = orderRate(m) = 1/2 − 1/(2r) and cₘ = μ(m+1)(m+1)/(m s(m)). At endpoints exp(u) and exp(u+L), divide signedWindowResidual by powerGap at rate s(m). Add cₘ and μ(r) times the root signal at u. The limsup of the absolute discrepancy as u tends to positive infinity is Qleft(m,r,L). The predicate B(m,r,L) means that the discrepancy is bounded above in absolute value on a late tail. Write A(m,r,L) for Qleft(m,r,L)/(L log²(1/L)) and κ(m,r) for |μ(r)|/(4π s(m)).
+By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. Fix natural m and r with m ≥ 2 and m + 1 = 2r. Put s(m) = orderRate(m) = 1/2 − 1/(2r) and cₘ = μ(m+1)(m+1)/(m s(m)). At endpoints exp(u) and exp(u+L), divide signedWindowResidual by powerGap at rate s(m). Add cₘ and μ(r) times the root signal at u. The limsup of the absolute discrepancy as u tends to positive infinity is Qleft(m,r,L). The predicate B(m,r,L) means that the discrepancy is bounded above in absolute value on a late tail. Write A(m,r,L) for Qleft(m,r,L)/(L log²(1/L)) and κ(m,r) for |μ(r)|/(4π s(m)).
 
 For the positive zeta zeros through the inclusive cutoff T, with analytic multiplicities, W(T) is the harmonic mass and P(T) is the real supremum of the corresponding finite weighted sine polynomial. The deficit is D(T) = 1 − P(T)/W(T) where W(T) is positive. The harmonic mass asymptotic gives eventual positivity. `D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SublinearOrder/RHRootWeightedSine`
 

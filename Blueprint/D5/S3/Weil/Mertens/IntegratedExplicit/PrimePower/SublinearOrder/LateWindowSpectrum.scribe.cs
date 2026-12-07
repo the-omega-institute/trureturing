@@ -8,7 +8,7 @@ internal sealed class LateWindowSpectrumDocument : IScribeDocumentDefinition
         "High-frequency sampling with the actual degree spacing",
         H("Control the value and its derivative in separate square sums"),
         Blocks(
-            Paragraph(Text("Assume RH and fix 0<η<1/2. For q≥3, u≥q and integer H≥1, "
+            Paragraph(Text("Fix 0<η<1/2. For q≥3, u≥q and integer H≥1, "
                 + "keep every member of an arbitrary finite set of actual zero occurrences whose "
                 + "frequency bin k has |k|>H. The bin k consists of frequencies in (k,k+1].")),
             Paragraph(Text("For n from ceil(q/2) to q, evaluate the retained finite mode at u/n "

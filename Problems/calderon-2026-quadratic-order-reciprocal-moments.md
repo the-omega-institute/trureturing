@@ -133,13 +133,8 @@ are recorded in `Library/QuadraticForms/calderon2026rectangular.md`.
 - **Open:** weakening the admissibility conditions, changing the
   representative rectangle, higher reciprocal powers, and sharpness of
   the two valuations. The delivered theorem asserts no relaxed version.
-- **Open:** Conjecture 6.4, the omega-Ljunggren analogue. Its stated
-  hypotheses are those of Conjecture 6.3, with $k\geq1$, $A\geq C\geq1$
-  and $B\geq D\geq1$. The preceding derivation assumes
-  $H_{1,\omega}(k)\in p^{2k}\mathcal O_{\omega,p}$ and
-  $H_{2,\omega}(k)\in p^k\mathcal O_{\omega,p}$; Conjecture 6.3
-  discharges these moment bounds. The translated-block and Newton-identity
-  conclusion remains open.
+- **Proved:** [Conjecture 6.4, the omega-Ljunggren analogue](calderon-2026-quadratic-order-rectangular-congruence.md).
+  Its translated unit-block product uses both reciprocal moment bounds.
 - **Open:** Conjecture 6.5, the omega-Bailey analogue, under its stated
   inert-prime condition (6.3), $1\leq\gamma\leq\alpha\leq p-1$ and
   $1\leq\delta\leq\beta\leq p-1$. The source gives Frobenius strip
@@ -152,5 +147,4 @@ are recorded in `Library/QuadraticForms/calderon2026rectangular.md`.
 The external literature-search counts, finite numerical checks and
 compiled exact check above are producer-reported. Exhaustive absence of an earlier proof and
 historical priority are not verified. Sharpness, relaxed hypotheses and
-the source's remaining conjectures are open; this settlement does not
-prove them.
+the source's remaining unsettled conjectures are open.

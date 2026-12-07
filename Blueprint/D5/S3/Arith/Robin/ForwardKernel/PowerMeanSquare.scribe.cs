@@ -17,7 +17,7 @@ internal sealed class PowerMeanSquareDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Assume the Riemann hypothesis, the von Koch bound, the paired xi "
+                    "Assume the von Koch bound, the paired xi "
                     + "expansion, and the averaged Montgomery lower bound for the positive "
                     + "zeta spectrum. There are positive c and M0 greater than one such "
                     + "that, whenever M is at least M0, the integral of the square of the "

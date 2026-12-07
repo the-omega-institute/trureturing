@@ -38,7 +38,7 @@ internal sealed class RHMobiusEvenCutoffDocument : IScribeDocumentDefinition
                         + "Avg(m,L,U,T) is its interval integral divided by T. The starting threshold A "
                         + "is common to all orders and widths. The error constant depends on the order.")),
                     Paragraph(Text("Normalize the two endpoint values of the root primitive by the "
-                        + "same positive gap. Under RH the resulting increment is the real part of "
+                        + "same positive gap. By the Riemann Hypothesis, the resulting increment is the real part of "
                         + "an absolutely summable exponential series. The ordinates divided by r "
                         + "have magnitude at least 10/r, so integrating the series over any "
                         + "interval gives a bounded contribution. Subtract the translated primitive "

@@ -22,6 +22,6 @@ internal sealed class NymanFixedScalarUpperDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + ".rh_iff_scalar"),
                 H("Equivalence with square-root growth"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The Riemann hypothesis holds exactly when, for every ε > 0, the finite rational scalar has absolute value at most C N^(1/2+ε) for some nonnegative C and all positive natural N. The forward direction uses the ordinary Möbius prefix estimate at θ = 1/2 and the reverse direction uses the Mellin product."))),
+                Blocks(Paragraph(Text("The Riemann hypothesis holds exactly when, for every ε > 0, the finite rational scalar has absolute value at most C N^(1/2+ε) for some nonnegative C and all positive natural N. The forward direction applies the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis to obtain the ordinary Möbius prefix estimate at θ = 1/2 and the reverse direction uses the Mellin product."))),
                 DescribeRole.Theorem))));
 }

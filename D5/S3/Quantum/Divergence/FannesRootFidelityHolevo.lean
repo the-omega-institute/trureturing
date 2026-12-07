@@ -229,7 +229,7 @@ private theorem diagonalNormSum_posSemidef {A : Matrix (Fin n) (Fin n) ℂ} (hA 
   simpa only [Complex.ofReal_re] using
     (congrArg Complex.re (Complex.eq_coe_norm_of_nonneg (hA.diag_nonneg (i := i)))).symm
 
-private theorem exists_unitary_polar (A : Matrix (Fin n) (Fin n) ℂ) :
+theorem exists_unitary_polar (A : Matrix (Fin n) (Fin n) ℂ) :
     ∃ U : unitaryGroup (Fin n) ℂ,
       (U.valᴴ * A).PosSemidef ∧ (A * U.valᴴ).PosSemidef := by
   obtain ⟨L, R, hA⟩ := exists_svd_sqrt_eigenvalues A

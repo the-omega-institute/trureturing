@@ -151,7 +151,9 @@ theorem result : claim := by
     dsimp [q, R]
     have hpow : ((n : ℝ) - 1) ^ k = ((n : ℝ) - 1) * ((n : ℝ) - 1) ^ (k - 1) := by
       calc
-        ((n : ℝ) - 1) ^ k = ((n : ℝ) - 1) ^ ((k - 1) + 1) := by congr 1 <;> omega
+        ((n : ℝ) - 1) ^ k = ((n : ℝ) - 1) ^ ((k - 1) + 1) := by
+          congr 1
+          omega
         _ = _ := by rw [pow_succ]; ring
     rw [show 1 + ((n : ℝ) + 1) / ((n : ℝ) - 1) = 2 * (n : ℝ) / ((n : ℝ) - 1) by
       field_simp [hnminus.ne']
@@ -161,7 +163,8 @@ theorem result : claim := by
     rw [hpow]
   have hR0 : 1 ≤ R := by
     have hpowq : 1 ≤ q ^ (k - 1) := by
-      simpa using (pow_le_pow_left₀ (a := (1 : ℝ)) (b := q) (by norm_num) (by simpa [q] using hq0) (k - 1))
+      simpa using
+        (pow_le_pow_left₀ (a := (1 : ℝ)) (b := q) (by norm_num) (by simpa [q] using hq0) (k - 1))
     have hprod : 1 ≤ q ^ (k - 1) * ((1 + q) / 2) := by
       have hhalf : 1 ≤ (1 + q) / 2 := by linarith [hq0]
       have hnon : 0 ≤ (q ^ (k - 1) - 1) * ((1 + q) / 2 - 1) :=
@@ -195,6 +198,6 @@ theorem result : claim := by
       rw [show 2 * k = k * 2 by omega]
       simp only [pow_mul]
       field_simp [hnminus.ne', hnreal.ne', hnp.ne', hsum.ne']
-      <;> ring
+      ring
 
 end D5.S3.Arith.Divisors.DimitrovNesbittC8

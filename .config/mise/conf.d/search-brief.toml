@@ -1,0 +1,17 @@
+# Source 108cbde3c1db2f1fc149194eeb6caf06d10bbcfb
+[tools."http:trureturing-search-brief"]
+version = "0.1.0-alpha.1"
+bin = "trureturing-search-brief"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-search-brief".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/search-brief-v0.1.0-alpha.1/trureturing-search-brief-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:8a127f9135118514de82eef902916005f32de5eb9e4bbd031d7aae00ee529dd8"
+
+[tools."http:trureturing-search-brief".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/search-brief-v0.1.0-alpha.1/trureturing-search-brief-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:d326be7d60a3e16f551f164685ee427025a305516da8c80a130830cae75ad68d"
+
+[tools."http:trureturing-search-brief".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/search-brief-v0.1.0-alpha.1/trureturing-search-brief-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:787649bc0371dc47a55a7c7b45106b500d241f9f86b793238dde9b82c699afe9"

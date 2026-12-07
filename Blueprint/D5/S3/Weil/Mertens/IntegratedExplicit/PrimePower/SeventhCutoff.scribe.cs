@@ -17,7 +17,7 @@ internal sealed class SeventhCutoffDocument : IScribeDocumentDefinition
                 + "most 4 log(t)t^(1/9) for every t ≥ 2.",
                 DescribeRole.Theorem),
             Entry("sixth-seventh-normalized", "sixth_seventh_normalized", "The scaled tail and its uniform error",
-                "Under RH the two θ terms can be replaced by their powers with a pointwise error of order t^(1/8). "
+                "By the Riemann Hypothesis, the two θ terms can be replaced by their powers with a pointwise error of order t^(1/8). "
                 + "Integrate against t^(-2) from x to infinity and multiply by sqrt(x). "
                 + "The sixth and seventh terms become -(6/5)x^(-1/3) and +(7/6)x^(-5/14). "
                 + "The resulting absolute error is bounded by a positive constant times x^(-3/8) for all x ≥ 5000^7.",

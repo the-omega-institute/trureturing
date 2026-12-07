@@ -13,7 +13,12 @@ internal sealed class StaticEffectSequentialSeparationDocument : IScribeDocument
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Equal instrument effects do not determine sequential outcome laws.",
         H("Static Effect And Sequential Law Separation"),
-        Blocks(Describe.Lean(
+        Blocks(
+            Paragraph(Text("A related counterfactual problem holds the earlier record instrument fixed "
+                + "and changes the terminal readout. Request 1068 determines an exact interval for the "
+                + "alternative probability when its marginal effects are calibrated. The factual joint effects "
+                + "agree at both endpoints. The interval uses the posterior on the common earlier record.")),
+            Describe.Lean(
             DescribeId.Create("same-effects-different-two-step-joint-law"),
             DeclarationHandle.Create(Declaration),
             H("Equal effects can yield different two-step weights"),

@@ -4,6 +4,8 @@
 
 Equal instrument effects do not determine sequential outcome laws.
 
+A related counterfactual problem holds the earlier record instrument fixed and changes the terminal readout. Request 1068 determines an exact interval for the alternative probability when its marginal effects are calibrated. The factual joint effects agree at both endpoints. The interval uses the posterior on the common earlier record.
+
 **Theorem 1.1 (Equal effects can yield different two-step weights).**
 
 $$\begin{gathered}P_{0}: QubitMatrix = basisZeroDensity, P_{1}: QubitMatrix = I - P_{0};\\{}K^{L}_{a}: QubitMatrix = \operatorname{if}\left(a, P_{1}, P_{0}\right), a: Bool;\\{}K^{J}_{a}: QubitMatrix = qubitX \cdot K^{L}_{a}, a: Bool;\\{}E^{M}_{a}: QubitMatrix = {M_{a}}^{*} \cdot M_{a}, M: Bool \to QubitMatrix, a: Bool;\\{}\mathcal{I}^{M}_{a}(\rho): QubitMatrix = M_{a} \cdot \rho \cdot {M_{a}}^{*}, M: Bool \to QubitMatrix, a: Bool, \rho: QubitMatrix;\\{}(\forall a: Bool, E^{L}_{a} = E^{J}_{a}) \land\\{}\sum_{a \in Bool} E^{L}_{a} = I \land\\{}\sum_{a \in Bool} E^{J}_{a} = I \land\\{}\operatorname{bornProbability}\left(\mathcal{I}^{L}_{false}(P_{0}), P_{1}\right) = 0 \land\\{}\operatorname{bornProbability}\left(\mathcal{I}^{J}_{false}(P_{0}), P_{1}\right) = 1.\end{gathered}$$

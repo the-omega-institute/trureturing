@@ -143,7 +143,7 @@ private theorem disconnectedAfter_iff_not_preconnected (S : Finset (Edges G)) :
     exact hb (ha.trans (show H.Adj a b from
       ⟨hab, e.1, (spanningDeletion_isLink S).mpr ⟨he, heS⟩⟩).reachable)
 
-private theorem deletable_iff_connected [Nonempty (Vertices G)] (S : Finset (Edges G)) :
+theorem deletable_iff_connected [Nonempty (Vertices G)] (S : Finset (Edges G)) :
     (¬ DisconnectedAfter G S) ↔ (spanningDeletion G S).toSimpleGraph.Connected := by
   rw [disconnectedAfter_iff_not_preconnected, not_not]
   let hV : Nonempty (spanningDeletion G S).vertexSet := ‹Nonempty (Vertices G)›
@@ -172,7 +172,7 @@ private theorem isLink_of_edgeEnds_eq {e : Edges G} {x y : Vertices G}
   · simpa only [← congrArg Subtype.val hh.1, ← congrArg Subtype.val hh.2] using hu
   · simpa only [← congrArg Subtype.val hh.1, ← congrArg Subtype.val hh.2] using hu.symm
 
-private theorem exists_edgeEnds_of_mem_simpleGraph {H : SimpleGraph (Vertices G)}
+theorem exists_edgeEnds_of_mem_simpleGraph {H : SimpleGraph (Vertices G)}
     (h : H ≤ G.toSimpleGraph) (a : H.edgeSet) : ∃ e : Edges G, edgeEnds e = a.1 := by
   obtain ⟨z, hz⟩ := a
   induction z using Sym2.inductionOn with
@@ -180,7 +180,7 @@ private theorem exists_edgeEnds_of_mem_simpleGraph {H : SimpleGraph (Vertices G)
     obtain ⟨_, e, he⟩ := h ((SimpleGraph.mem_edgeSet ..).mp hz)
     exact ⟨⟨e, he.edge_mem⟩, edgeEnds_eq_of_isLink he⟩
 
-private theorem card_simple_edgeSet_le (H : Graph Vertex Edge) [Finite (Edges H)] :
+theorem card_simple_edgeSet_le (H : Graph Vertex Edge) [Finite (Edges H)] :
     Nat.card H.toSimpleGraph.edgeSet ≤ Nat.card (Edges H) := by
   classical
   let f (a : H.toSimpleGraph.edgeSet) :=

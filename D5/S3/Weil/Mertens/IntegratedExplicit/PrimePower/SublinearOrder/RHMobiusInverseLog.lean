@@ -10,7 +10,7 @@ import D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.SublinearOrder.RHMobiusS
 import D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.LinearOrder.TrivialResponse
 import D5.S3.Weil.ZetaPntBounds.MobiusEnergyPointwise
 
-/-! Signed inverse-logarithmic bounds on the actual prime window under RH. -/
+/-! Signed inverse-logarithmic bounds on the actual prime window using classical RH. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

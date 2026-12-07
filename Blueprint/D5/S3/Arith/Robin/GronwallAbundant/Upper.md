@@ -12,7 +12,7 @@ The integer is recovered from P, all exponents below floor(sqrt(2*X))+1, and the
 
 The rounded finite coordinates cost O(sqrt(X)*log(X)); the entropy and this cost are bounded by D*(X/log(X))*exp(-a*(log(X))^(1/10)) with positive a. If c0 is the MediumPNT constant, the uniform budget uses c=c0*2^(-1/10) and the terminal estimate uses a=c/2=c0*2^(-1/10)/2. Substituting X=log(x) gives the displayed bound for the original counting function. The constants and starting point are existential. No lower count estimate or conditional sharper upper scale is asserted.
 
-This is one strict improvement answering the request in section 8 of Caveney, Nicolas and Sondow. The proved mechanism combines the same-integer prime endpoint barrier with missing-prime mass controlled by psi(y)-y. A lower counting bound depends on sign oscillations of theta(y)-y; that bridge remains unresolved. Under RH, a candidate scale for log(1+Q1(x)) is sqrt(log(x))*(log(log(x)))^O(1); no such conditional improvement is proved here.
+This is one strict improvement answering the request in section 8 of Caveney, Nicolas and Sondow. The proved mechanism combines the same-integer prime endpoint barrier with missing-prime mass controlled by psi(y)-y. A lower counting bound depends on sign oscillations of theta(y)-y; that bridge remains unresolved. The critical-line theorem motivates the candidate scale sqrt(log(x))*(log(log(x)))^O(1) for log(1+Q1(x)). Establishing that scale requires the lower-bound bridge.
 
 **Theorem 1.1 (The actual counting function is bounded by the logarithmic cost of its injective code.).**
 

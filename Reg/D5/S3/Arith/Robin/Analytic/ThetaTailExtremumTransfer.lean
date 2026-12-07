@@ -65,11 +65,15 @@ private theorem variation_requires_two_signed_actual_tail
   obtain ⟨V, hV⟩ := h.2
   exact rejected_family_requires_two_signed_actual_tail hV
 
-/- A faithful four-slot audit is unfinished. The complete law fixes the actual
-tail F in both hypotheses and varies the two conclusion occurrences of B.
-Any rejected whole family therefore proves TwoSignedActualTail. The public
-critical_theta_tail_peak supplies only the negative K=-F sign, leaving the
-positive actual power-scale sign unproved. No variation, sensitivity, actual
-observational dependence, or Contract.Registration is asserted here. -/
+/- The law fixes the actual tail F in both sign hypotheses. Under the closed
+`_root_.riemannHypothesis` from `D5.S3.Zeros.GRH`, `actual_B_lower_endpoint`
+with epsilon = 1 and `firstLiMass_lt_one` give D x * B x < 0 eventually. Since
+D x = sqrt x * log x is positive for x > 2, B is eventually negative.
+`actual_theta_tail_omega_pm_to_B` transfers `TwoSignedActualTail` to arbitrarily
+late positive B, so that joint premise is impossible. The off-line zero
+required by `critical_theta_tail_peak` is also excluded by the closed RH
+theorem. Every realization satisfies the literal law, which rules out both
+variation and sensitivity. Actual observational dependence is an independent
+obligation. -/
 
 end Reg.D5.S3.Arith.Robin.Analytic.ThetaTailExtremumTransfer

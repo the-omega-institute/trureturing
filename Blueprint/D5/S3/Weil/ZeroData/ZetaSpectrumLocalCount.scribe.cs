@@ -17,7 +17,7 @@ internal sealed class ZetaSpectrumLocalCountDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Under the Riemann hypothesis, the positive zeta spectrum satisfies the local "
+                    "By the Riemann Hypothesis, the positive zeta spectrum satisfies the local "
                     + "counting estimate with no further assumption. The local_count field of the "
                     + "unconditional canonical Riemann-von Mangoldt theorem bounds the canonical "
                     + "window (t,t+1]. The identity for zetaSpectrum_N and additivity of canonical "

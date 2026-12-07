@@ -16,7 +16,7 @@ internal sealed class RHMobiusEvenCutoffFourierDocument : IScribeDocumentDefinit
             H("Quantitative coefficient recovery"),
             StatementSource.FromAuthor(Statement()), AssessedProvenance.FromRepo(),
             Blocks(
-                Paragraph(Text("Write q=m+1=2r and s=1/2−1/q. Let c(m)=μ(q)q/(m s), and let "
+                Paragraph(Text("By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. Write q=m+1=2r and s=1/2−1/q. Let c(m)=μ(q)q/(m s), and let "
                     + "ω(ρ,r)=Im(ρ)/r. The function with integral Avg(m,L,w,U,T) times T is the "
                     + "original signed residual at endpoints exp(u), exp(u+L), divided by their "
                     + "power gap and multiplied by exp(−iwu). Integrable denotes Lebesgue "

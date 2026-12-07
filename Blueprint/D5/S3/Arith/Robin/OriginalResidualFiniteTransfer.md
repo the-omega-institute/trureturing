@@ -330,7 +330,7 @@ Actual weighted floor drops satisfy the exact identity sum(h<=k<N,k*(floor(m/k)-
 
 The exact low prefix is Pq=sum(1<=k<=q,M(k)*J(k))=sum(1<=d<=q,mu(d)*G(d))-M(q)*G(h). Its bound is abs(Pq)/L<=(3/2)*q*(q+1)*V. Telescoping the entire high range gives sum(h<=k<N,J(k))=G(h), so the constant payment is exactly 2*G(h)/L and is bounded in absolute value by 2*h*V. The remaining error is sum(h<=k<N,(F(k)-M(k))*J(k))/L, bounded by ((e+c/h)/L)*W using c>=0. Their sum gives the displayed bound.
 
-The case q=0 has empty low prefix; the case q=N-2 has one high term. Zero e,c,A or V require no special division by these quantities. This theorem is finite and proves no signed spectral inequality. The actual partial-cell integral and Gram projection, analytic residue suppliers, original construction, infinite account, strict Robin above 5040 and RH remain separate obligations.
+The case q=0 has empty low prefix; the case q=N-2 has one high term. Zero e,c,A or V require no special division by these quantities. This theorem is finite and proves no signed spectral inequality. To derive strict Robin above 5040 through this transfer, one still needs the actual partial-cell integral and Gram projection, analytic residue suppliers, the original construction and the infinite account.
 
 ## References
 

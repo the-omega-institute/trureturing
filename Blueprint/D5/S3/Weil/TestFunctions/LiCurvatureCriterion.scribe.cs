@@ -26,7 +26,7 @@ internal sealed class LiCurvatureCriterionDocument : IScribeDocumentDefinition
                         + "measure representations as explicit interfaces. These are the "
                         + "ingredients not supplied together by the pinned library.")),
                 Paragraph(Text(
-                    "For the forward direction, the circle-moment representation turns "
+                    "Evaluate the supplied RH-to-moment representation at the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis to obtain the measure for the forward implication. For the forward direction, the circle-moment representation turns "
                         + "each Toeplitz quadratic form into the integral of the squared "
                         + "modulus of its analytic coefficient polynomial.")),
                 Paragraph(Text(

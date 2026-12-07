@@ -48,7 +48,7 @@ private lemma frequency_eq_ordinate (hRH : RiemannHypothesis) (k : ℕ) :
   · simp [frequency_real hRH k, Complex.mul_re]
   · simp [frequency, Complex.sub_im, Complex.mul_im, Complex.div_im]
 
-/-- Under RH, each phase-orbit coordinate equals its centered exponential mode. -/
+/-- By the classical RH theorem, each phase-orbit coordinate equals its centered exponential mode. -/
 lemma phaseOrbit_eq_mode (hRH : RiemannHypothesis) (y : ℝ) (k : ℕ) :
     (phaseOrbit y k : ℂ) = Complex.exp (frequency k * y) := by
   rw [phaseOrbit, Circle.coe_exp, frequency_eq_ordinate hRH, Complex.ofReal_mul]
@@ -236,7 +236,7 @@ private lemma fixed_cutoff_interval (hRH : RiemannHypothesis) (a : ℝ) :
       ((add_lt_add_right ht (fixedCutoffConstant a)).trans_le (le_csSup hcompact.bddAbove (hmem t))),
     eq_Icc_of_connected_compact hconn hcompact⟩
 
-/-- Under RH, the endpoint difference removes the discrepancy uniformly for late cutoffs.
+/-- By the classical RH theorem, the endpoint difference removes the discrepancy uniformly for late cutoffs.
 For a fixed left cutoff the cluster set is the translated primitive image, a nondegenerate
 compact real interval. For every ordered window above two, the residual is exactly the
 integral of `windowError` between the logarithmic cutoffs. -/

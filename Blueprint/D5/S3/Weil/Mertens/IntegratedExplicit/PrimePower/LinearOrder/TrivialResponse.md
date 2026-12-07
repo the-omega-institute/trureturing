@@ -4,7 +4,7 @@
 
 Signed sums of trivial-zero root responses
 
-Abel summation of the signed degree weights uses the uniform Möbius prefix bounds. The uniform little-o prefix bound gives a sublinear trivial-root response.
+In the signed Möbius estimate the RH argument is supplied by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis. The prefix and summation estimates below keep their stated ranges. Abel summation of the signed degree weights uses the uniform Möbius prefix bounds. The uniform little-o prefix bound gives a sublinear trivial-root response.
 
 At log cutoff u≥0 the jth trivial zero contributes n/[2j(n+2j)] times exp(−2ju/n). This response is nonnegative, increases with n, and is at most half of one plus log n. Abel summation uses the shorter-prefix bound and controls the signed weighted sum.
 

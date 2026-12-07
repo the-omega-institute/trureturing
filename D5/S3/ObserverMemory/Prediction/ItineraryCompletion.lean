@@ -6,21 +6,14 @@
    digest: Itinerary completion is dynamically equivalent and stabilizes at a finite depth. -/
 
 import D5.S3.ObserverMemory.Prediction.ConditionalEntropyStability
-import Mathlib.Data.Setoid.Basic
+import Mathlib.Order.Setoid.Basic
 
-/- Library-search audit trail (2026-08-16):
-   * Exact pinned-Mathlib and Loogle hit `Setoid.quotientKerEquivRange`
-     identifies a function-kernel quotient with the function's range; it is
-     imported and applied below.
-   * Exact pinned-Mathlib hits `Equiv.ofBijective` and `Finset.le_sup`
-     respectively package the two proved bijections and bound each pair's
-     distinguishing time by their finite supremum; both are applied below.
-   * LeanSearch's query endpoint returned HTTP 404 for the shaped quotient,
-     compatible-family, and finite-stabilization searches, so it supplied no
-     usable declaration.
-   * Repository searches for kernel-range equivalences, compatible prefix
-     limits, and finite itinerary stabilization found no equal or stronger
-     theorem covering this statement.
+/-!
+# Finite completion of observation itineraries
+
+For a finite state space, the itinerary quotient, itinerary range, and
+compatible family of prefixes carry equivalent dynamics. The projection from
+the itinerary range to the readout words at completion depth is bijective.
 -/
 
 namespace D5.S3.ObserverMemory.Prediction.ItineraryCompletion
@@ -78,7 +71,7 @@ private theorem distinguishing_time_spec {Y O : Type*}
       completeItinerary tau q y' n) :
     completeItinerary tau q y (distinguishingTime tau q y y') ≠
       completeItinerary tau q y' (distinguishingTime tau q y y') := by
-  rw [distinguishingTime, dif_pos h]
+  rw [distinguishingTime, dite_eq_left h]
   exact Classical.choose_spec h
 
 /-- The largest chosen distinguishing time among the finitely many state
@@ -193,7 +186,7 @@ def itineraryToLimit {Y O : Type*} (tau : Y -> Y) (q : Y -> O) :
 private theorem itinerary_to_limit_bijective {Y O : Type*}
     (finiteStates : Fintype Y) (tau : Y -> Y) (q : Y -> O) :
     Function.Bijective (itineraryToLimit tau q) := by
-  letI : Fintype Y := finiteStates
+  let : Fintype Y := finiteStates
   constructor
   · intro first second heq
     apply Subtype.ext

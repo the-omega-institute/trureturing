@@ -162,7 +162,7 @@ theorem prime_mass_le_samples :
   rw [heq, Real.log_div (pow_pos hb0 4).ne' (pow_pos ha0 4).ne', Real.log_pow, Real.log_pow] at hcmp
   nlinarith only [hcmp, density_block (by omega : 1 ≤ a) hab]
 
-/-- Under RH, the sample weights on every sufficiently late block are bounded by the harmonic weights. -/
+/-- By the classical RH theorem, the sample weights on every sufficiently late block are bounded by the harmonic weights. -/
 theorem eventual_logarithmic_bound (hRH : RiemannHypothesis) :
     ∀ᶠ a : ℕ in atTop, ∀ b ≥ a,
       blockMass a b < 1/(a : ℝ) + (Real.log b - Real.log a) := by

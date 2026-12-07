@@ -4,7 +4,7 @@
 
 The weighted sine approximation to the RH root signal
 
-Under Mathlib's Riemann hypothesis, each distinct positive ordinate γ identifies a unique zero. Write mγ for its analytic multiplicity. The weight is wγ = mγ γ/(1/4 + γ²). For 0 < γ ≤ T the sum of these weights is W(T) and the sum of wγ sin(γv) is S(T,v). Write P(T) for the real supremum of S(T,v) over real v. `D5/S3/Weil/ZeroData/PositiveOrdinateSpectrum`
+By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, the zero with positive ordinate γ has real part one half, so each distinct ordinate identifies a unique zero. Write mγ for its analytic multiplicity. The weight is wγ = mγ γ/(1/4 + γ²). For 0 < γ ≤ T the sum of these weights is W(T) and the sum of wγ sin(γv) is S(T,v). Write P(T) for the real supremum of S(T,v) over real v. `D5/S3/Weil/ZeroData/PositiveOrdinateSpectrum`
 
 **Theorem 1.1 (Harmonic mass).**
 

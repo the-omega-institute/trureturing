@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The prime-window remainder under RH
+The prime-window remainder
 
 **Definition 1.1 (Primitive on the product of circles).**
 
@@ -40,7 +40,7 @@ $$\forall a \in \mathbb{R},\; \operatorname{C}\left(a\right) = \int_{\operatorna
 
 *Commentary.*
 
-Let φ(t) have coordinates exp(iγₖt). The function e is the log-coordinate density max(√(exp y)(−Qϑ(exp y)),0) minus 2 and the real part of the normalized zero series. Under RH that series is Σₖ cₖφ(y)ₖ, and e is absolutely integrable above log 2.
+Let φ(t) have coordinates exp(iγₖt). The function e is the log-coordinate density max(√(exp y)(−Qϑ(exp y)),0) minus 2 and the real part of the normalized zero series. By the Riemann Hypothesis, that series is Σₖ cₖφ(y)ₖ, and e is absolutely integrable above log 2.
 
 **Theorem 1.4 (Uniform remainder, cluster interval and exact window identity).**
 
@@ -56,7 +56,7 @@ $$RH \Rightarrow \left(\left(\forall epsilon \in \mathbb{R},\; 0 < epsilon \Righ
 
 Write H for the closure of the real orbit φ, and K(a) for the set of real cluster values of E(a,B) as B tends to infinity. The translated image C(a)+P(H) consists of all C(a)+P(h) with h in H.
 
-Under RH each zero frequency equals iγₖ. Integrate the normalized series term by term over the logarithmic window using the summable majorant |cₖ|. The two endpoint series give P(φ(log B))−P(φ(log a)). The residual is exactly the integral of e on the same window, bounded in absolute value by the integral of |e| over (log a,∞).
+By the Riemann Hypothesis, each zero frequency equals iγₖ. Integrate the normalized series term by term over the logarithmic window using the summable majorant |cₖ|. The two endpoint series give P(φ(log B))−P(φ(log a)). The residual is exactly the integral of e on the same window, bounded in absolute value by the integral of |e| over (log a,∞).
 
 For fixed a the residual converges to the integral of e over (log a,∞). Forward recurrence gives all phases in H, and compactness makes the translated image closed. The image is connected because the real orbit is continuous. At time zero the normalized series has positive real part given by the first Li mass. Integrating over a short interval shows that P takes distinct values on the orbit.
 

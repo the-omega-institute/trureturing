@@ -86,7 +86,7 @@ theorem result : claim := by
       have hnkp : 0 < (n : ℝ) ^ k := pow_pos hn0 k
       have hnpkp : 0 < ((n : ℝ) + 1) ^ k := pow_pos (by positivity) k
       field_simp [hnkp.ne', (add_pos hnkp hnpkp).ne']
-      <;> ring
+      ring
 
 #print axioms result
 

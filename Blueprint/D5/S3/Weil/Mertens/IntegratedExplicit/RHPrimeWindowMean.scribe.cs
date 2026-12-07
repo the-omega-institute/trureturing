@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens.IntegratedExplicit;
 internal sealed class RHPrimeWindowMeanDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The logarithmic main term of the prime-only window mass under RH",
+        "The logarithmic main term of the prime-only window mass",
         H("The contribution from prime powers"),
         Blocks(Describe.Lean(
             DescribeId.Create("prime-tail-logarithmic-mass-of-rh"),
@@ -19,12 +19,12 @@ internal sealed class RHPrimeWindowMeanDocument : IScribeDocumentDefinition
                     + "with integrand (θ(t)−t)/t². Write N(a,b) for the integral of "
                     + "max(−Qθ(x),0)/√x on [a,b].")),
                 Paragraph(Text("The prime-power bounds compare ψ(x)−θ(x) with ψ(√x). "
-                    + "Schoenfeld's estimate under RH, applied at √x, yields a bound O(x^(5/12)) "
+                    + "Schoenfeld's estimate from the critical-line bound, applied at √x, yields a bound O(x^(5/12)) "
                     + "for ψ(x)−θ(x)−√x. Tail integration therefore gives "
                     + "√x(Q(x)−Qθ(x))=2+O(x^(−1/12)). The error is integrable with respect to dx/x.")),
                 Paragraph(Text("In logarithmic coordinates the complete normalized remainder is the real "
                     + "part of the normalized zero series plus an exponentially damped correction. "
-                    + "All zeros contributing to that series lie on the critical line under RH. "
+                    + "The Riemann Hypothesis places all zeros contributing to that series on the critical line. "
                     + "The phases have absolute ordinates greater than ten, so the integral of each mode "
                     + "over any interval is bounded by its coefficient modulus divided by five. "
                     + "Absolute summability gives a bound common to all endpoints.")),

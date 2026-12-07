@@ -16,7 +16,7 @@ $$RH \Rightarrow \left(\exists T \in \mathbb{R},\; \exists K \in \mathbb{R},\; 2
 
 Let R(a,B) be the signed error in the cube and square correction. Start with the integral of the negative part of the prime-only tail divided by sqrt(x). Subtract 2 log(B/a), the ordinary zero primitive at B minus its value at a, the cube term, and the square-cutoff primitive at B minus its value at a. Both spectral primitives use the actual zero occurrences with multiplicity.
 
-The Chebyshev difference after subtraction of the square, cube and fifth cutoffs is of sixth-root order by finite prime-power cancellation. After tail integration against t^(-2) and multiplication by sqrt(x), this error is of order x^(-1/3). The fifth uncentered root contributes (5/4)x^(-3/10). The centered fifth root contributes at order x^(-2/5) under RH.
+The Chebyshev difference after subtraction of the square, cube and fifth cutoffs is of sixth-root order by finite prime-power cancellation. After tail integration against t^(-2) and multiplication by sqrt(x), this error is of order x^(-1/3). The fifth uncentered root contributes (5/4)x^(-3/10). The centered fifth root contributes at order x^(-2/5) by the critical-line theorem.
 
 Eventual positivity permits the use of the signed prime-only density. Integrating the fifth-root density on the same log interval gives 25/6 times the negative three-tenths power difference. Integrating the remaining majorant gives the negative one-third power difference. Both terms vanish at B=a.
 

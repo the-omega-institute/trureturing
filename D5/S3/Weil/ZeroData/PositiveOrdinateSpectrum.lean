@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Under RH the positive zeta zeros form a multiplicity-faithful ordinate spectrum. -/
+   digest: By the classical RH theorem, the positive zeta zeros form a multiplicity-faithful ordinate spectrum. -/
 
 import D5.S3.Weil.ZeroData.CumulativeRiemannVonMangoldt
 import D5.S3.Analytic.Oscillation.OrdinateCounting

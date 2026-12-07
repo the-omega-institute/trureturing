@@ -68,7 +68,7 @@ internal sealed class CompactQuarticBridgeDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "For every constant C strictly above firstLiMass, the sharp actual envelope "
-                    + "under RH bounds U(n^4)/n^2 eventually by C via y=4 log n. "
+                    + "bounds U(n^4)/n^2 eventually by C via y=4 log n. "
                     + "The nonnegative rounding error transfers this bound to the tail. "
                     + "The fixed-constant criterion gives the converse."))),
                 DescribeRole.Theorem),
@@ -144,7 +144,7 @@ internal sealed class CompactQuarticBridgeDocument : IScribeDocumentDefinition
                 H("RH equivalence with a prescribed constant"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Under RH the eventual upper bound U(n^4)<n^2 yields "
+                    "By the Riemann Hypothesis, the eventual upper bound U(n^4)<n^2 yields "
                     + "compactD(n)<=(1+18(log 4+4))n^2. In the reverse direction "
                     + "tail divisibility transfers the same eventual bound to the centered "
                     + "tail logarithm. The tail LCM criterion gives RH."))),

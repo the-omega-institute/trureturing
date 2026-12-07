@@ -8,6 +8,7 @@
 
 import D5.S1.Words.Mechanical.MechanicalSlopeSensitivity
 import D5.S1.Words.Mechanical.FloorFractShift
+import Mathlib
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.SpecificLimits.Normed
 

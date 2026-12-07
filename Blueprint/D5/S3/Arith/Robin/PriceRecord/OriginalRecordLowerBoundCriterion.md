@@ -22,7 +22,7 @@ Unconditional PNT ensures theta(x)>1 eventually. Log-log concavity gives log(log
 
 WeightedTailInverse.tail_lower_bound applies using only the ledger's actual L1 kernel, with its closed-tail premise paid by one eventual threshold. It gives Q(x)>=-3*A/sqrt(x). The complete Chebyshev tail identity gives exactly Q(x)=-U(x)/x, so U(x)<=3*A*sqrt(x). At x=exp(y), the literal full arithmetic K(y) is at most 3*A+1 on one positive real tail, including the constant and complete trivial-zero corrections. Apply the parent IntegratedExplicit.actual_kernel_affine_tail_implies_rh with slope zero. No RH, chosen-zero, positivity or transform premise enters this direction.
 
-The forward direction uses the accepted RHSharpOriginalRecordMargin.original_record_sharp_lower_endpoint at epsilon=1. Its RH premise is retained in this direction.
+The forward direction uses the accepted RHSharpOriginalRecordMargin.original_record_sharp_lower_endpoint at epsilon=1. The frozen Riemann Hypothesis supplies the explicit RH argument in this direction.
 
 ## References
 

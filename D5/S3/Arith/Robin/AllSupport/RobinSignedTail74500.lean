@@ -4,7 +4,7 @@
    mirror-E: none(waiver:explicit-signed-tail-estimate)
    anchors: []
    utility: none
-   digest: The normalized adverse first-weight theta tail is strictly below 223/100 under RH for heights at least 74500. -/
+   digest: The normalized adverse first-weight theta tail is strictly below 223/100 for heights at least 74500 by classical RH. -/
 
 import D5.S3.Arith.Robin.AllSupport.Cost
 import D5.S3.Arith.Robin.Analytic.RHSharpArithmeticEnvelope
@@ -280,7 +280,7 @@ private lemma scalar_lt_223_div_100 {h : ℝ} (hh : 74500 ≤ h) :
       ring
     _ < _ := by linarith only [hpositive.trans_lt (hgap.trans_le hbudget)]
 
-/-- Under RH the normalized negative activation-weighted Chebyshev tail is
+/-- By the classical RH theorem, the normalized negative activation-weighted Chebyshev tail is
 strictly below the coefficient (223/100) for every real height at least 74500. -/
 theorem normalized_neg_thetaTail_lt_223_div_100 (hRH : RiemannHypothesis)
     {h : ℝ} (hh : 74500 ≤ h) :

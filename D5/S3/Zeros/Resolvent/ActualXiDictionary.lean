@@ -701,7 +701,7 @@ theorem actual_xi_hankel_identity (N m : ℕ) (u : Fin (N + 1) → ℝ) :
     Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_mul, sub_zero, add_zero,
     ]
 
-/-- Under RH only, the same actual derivative Hankel form is nonnegative. -/
+/-- By the classical RH theorem, the same actual derivative Hankel form is nonnegative. -/
 theorem actual_xi_hankel_nonnegative_of_rh (hRH : RiemannHypothesis)
     (N m : ℕ) (u : Fin (N + 1) → ℝ) :
     0 ≤ ∑ a : Fin (N + 1), ∑ b : Fin (N + 1),

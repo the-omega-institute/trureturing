@@ -8,6 +8,7 @@
 import D5.S3.Weil.Separator.OffLineZeroNegativeWeilSquare
 import D5.S3.Weil.ZetaBridge.RightHalfStripRiemannReduction
 import D5.S3.Weil.ZetaBridge.RhImpliesWeilPositivity
+import D5.S3.Zeros.GRH
 
 /-!
 # Weil-square positivity criterion
@@ -73,12 +74,12 @@ theorem rh_iff_weilSquarePositivity (Z : ZeroData) :
   · exact weilSquarePositivity_implies_rh Z
 
 -- The positivity hypothesis is witnessable from the frozen forward direction.
-example (Z : ZeroData) (hRH : RiemannHypothesis) :
+example (Z : ZeroData) :
     ∀ (g : WeilTestFunction)
       (hZero : SymmetricConvergent Z (convolutionSquare g)),
       0 ≤ (zeroSum Z (convolutionSquare g) hZero).re :=
   RhImpliesWeilPositivity.riemannHypothesis_implies_o6WeilPositivityStatement
-    hRH Z
+    _root_.riemannHypothesis Z
 
 -- The theorem's supplied domains have checked inhabitants.
 example (Z : ZeroData) : Nonempty ZeroData := ⟨Z⟩

@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Dimitrov's full reciprocal-product Conjectures 4 and 5 are proved for all n ≥ 2 and k ≥ 1. -/
+   digest: Dimitrov's reciprocal-product bounds for n ≥ 2 and k ≥ 1. -/
 
 /-
 admission_basis: open-problem-resolution (#30196; #30197; Proved)
@@ -21,10 +21,18 @@ proof_shape: every theorem below is bind-only after inlining all same-delivery h
   result5: bind-only; consumer: none; external endpoint: #30197.
 claim4 and claim5 are source definitions consumed by result4 and result5 respectively.
 The auxiliaries are retained only as consumed proof organization, not as escape witnesses.
-The source definitions and both claims preserve the complete original quantifier range and pointwise-power convention.
+The source definitions preserve the quantifier ranges and pointwise powers of both claims.
 -/
 import D5.S3.Arith.Divisors.OeisA344695GcdSigmaPsiPrimes
 import Mathlib.Tactic
+
+/-!
+# Reciprocal-product bounds for divisor functions
+
+The ordered reciprocal bound and a comparison of mixed powers yield
+Dimitrov’s Conjectures 4 and 5 for naturals `n ≥ 2` and `k ≥ 1`.
+-/
+
 set_option autoImplicit false
 
 namespace D5.S3.Arith.Divisors.DimitrovLowerBoundsC4C5
@@ -164,7 +172,8 @@ lemma psi_ge {n : ℕ} (hn : 2 ≤ n) : n + 1 ≤ psi n := by
 lemma sigma_ge_psi {n : ℕ} (hn : 2 ≤ n) : psi n ≤ ArithmeticFunction.sigma 1 n := by
   classical
   have hn0 : n ≠ 0 := by omega
-  rw [psi_prod hn0, ArithmeticFunction.sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (k := 1) hn0]
+  rw [psi_prod hn0,
+    ArithmeticFunction.sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul (k := 1) hn0]
   apply Finset.prod_le_prod
   intro p hp
   have hpp : p.Prime := Nat.prime_of_mem_primeFactors hp
@@ -196,15 +205,15 @@ lemma mixed_bound {a b c q : ℝ} {m : ℕ}
   have hpm_bc : b ^ m ≤ c ^ m := pow_le_pow_left₀ (le_of_lt hb) hbc m
   have hpow_a : a ^ m = a ^ (m - 1) * a := by
     calc
-      a ^ m = a ^ (m - 1 + 1) := by congr 1 <;> omega
+      a ^ m = a ^ (m - 1 + 1) := congrArg (fun j : ℕ => a ^ j) hm'.symm
       _ = _ := by rw [pow_succ]
   have hpow_b : b ^ m = b ^ (m - 1) * b := by
     calc
-      b ^ m = b ^ (m - 1 + 1) := by congr 1 <;> omega
+      b ^ m = b ^ (m - 1 + 1) := congrArg (fun j : ℕ => b ^ j) hm'.symm
       _ = _ := by rw [pow_succ]
   have hpow_c : c ^ m = c ^ (m - 1) * c := by
     calc
-      c ^ m = c ^ (m - 1 + 1) := by congr 1 <;> omega
+      c ^ m = c ^ (m - 1 + 1) := congrArg (fun j : ℕ => c ^ j) hm'.symm
       _ = _ := by rw [pow_succ]
   let A := a ^ m * (b + c)
   let B := b ^ m * (a + c)
@@ -265,7 +274,8 @@ lemma mixed_bound {a b c q : ℝ} {m : ℕ}
         · positivity
       _ ≤ 2 * B := by
         dsimp [B]
-        convert hscale using 1 <;> ring
+        convert hscale using 1
+        ring
   dsimp [A, B, C] at hBA hCB hA hnum ⊢
   refine ⟨hBA, hCB, ?_⟩
   apply (le_div_iff₀ hA).2
@@ -318,7 +328,9 @@ private theorem prove4 {n k : ℕ} (hn : 2 ≤ n) (hk : 1 ≤ k) :
     dsimp [q, R]
     have hpow : ((n : ℝ) - 1) ^ k = ((n : ℝ) - 1) * ((n : ℝ) - 1) ^ (k - 1) := by
       calc
-        ((n : ℝ) - 1) ^ k = ((n : ℝ) - 1) ^ ((k - 1) + 1) := by congr 1 <;> omega
+        ((n : ℝ) - 1) ^ k = ((n : ℝ) - 1) ^ ((k - 1) + 1) := by
+          congr 1
+          omega
         _ = _ := by rw [pow_succ]; ring
     rw [show 1 + ((n : ℝ) + 1) / ((n : ℝ) - 1) = 2 * (n : ℝ) / ((n : ℝ) - 1) by
       field_simp [hnminus.ne']
@@ -328,7 +340,8 @@ private theorem prove4 {n k : ℕ} (hn : 2 ≤ n) (hk : 1 ≤ k) :
     rw [hpow]
   have hR0 : 1 ≤ R := by
     have hpowq : 1 ≤ q ^ (k - 1) := by
-      simpa using (pow_le_pow_left₀ (a := (1 : ℝ)) (b := q) (by norm_num) (by simpa [q] using hq0) (k - 1))
+      simpa using (pow_le_pow_left₀ (a := (1 : ℝ)) (b := q)
+        (by norm_num) (by simpa [q] using hq0) (k - 1))
     have hprod : 1 ≤ q ^ (k - 1) * ((1 + q) / 2) := by
       have hhalf : 1 ≤ (1 + q) / 2 := by linarith [hq0]
       have hnon : 0 ≤ (q ^ (k - 1) - 1) * ((1 + q) / 2 - 1) :=

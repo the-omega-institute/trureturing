@@ -25,11 +25,7 @@ theorem certificate :
   have sparse (v : Fin 96 → ℤ) (s : Fin 96) :
       Matrix.vecMul v T s = ∑ j ∈ Finset.univ.filter (fun j => T j s ≠ 0), v j * T j s := by
     rw [Matrix.vecMul_apply_eq_sum]
-    symm
-    exact Finset.sum_subset (Finset.filter_subset _ _) (by
-      intro j _ outside
-      have zero : T j s = 0 := by simpa only [Finset.mem_filter, Finset.mem_univ, true_and, not_not] using outside
-      rw [zero, mul_zero])
+    exact (Finset.sum_filter_of_ne fun _ _ h => right_ne_zero_of_mul h).symm
   simp only [sparse]
   decide +kernel
 

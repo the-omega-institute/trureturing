@@ -547,7 +547,7 @@ private def spectralTerm (a t : Fin 4) (j l : Fin 3) (q : Fin 4) (n : ℕ) : ℤ
     alternatingWeight ((q.val + 1 : ℕ) : ℤ) (horizontalSlots a t j l q : ℤ) (n + 2)) *
     alternatingWeight ((a.val + 1 : ℕ) : ℤ) ((t.val + 1 : ℕ) : ℤ) (n + 2)
 
-private theorem squareSequence_expansion :
+theorem squareSequence_expansion :
     squareSequence = (2 : ℤ) • (∑ a : Fin 4, ∑ t : Fin 4, ∑ j : Fin 3, ∑ l : Fin 3,
       ∑ q : Fin 4, spectralTerm a t j l q) := by
   funext n

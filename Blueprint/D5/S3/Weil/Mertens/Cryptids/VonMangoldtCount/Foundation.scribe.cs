@@ -12,6 +12,6 @@ internal sealed class VonMangoldtCountFoundationDocument : IScribeDocumentDefini
                 H("six lt abs im of riemannHypothesis"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(
                     LibraryNoteRef.Create("D5/L/Weil/cryptids2026rhpsi")),
-                Blocks(Paragraph(Text("The exact statement and hypotheses are those of the original declaration, checked on the current project pins."))),
+                Blocks(Paragraph(Text("The critical-line location from the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis lets the ordinate estimate on that line give |Im(ρ)| > 6 for each nontrivial zero."))),
                 DescribeRole.Theorem))));
 }

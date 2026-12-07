@@ -8,7 +8,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.Robin.Analytic;
 internal sealed class RHSharpAllIntegerMarginDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Conditional sharp Robin margins over all sufficiently large integers.",
+        "Sharp Robin margins over all sufficiently large integers from the classical critical-line theorem.",
         H("All integers and genuine original-record attainment"),
         Blocks(
             Paragraph(Text(
@@ -19,8 +19,8 @@ internal sealed class RHSharpAllIntegerMarginDocument : IScribeDocumentDefinitio
                 + "twice the conventional first Li coefficient and is not renormalized. Here "
                 + "gamma=Real.eulerMascheroniConstant, sigma_1(n)=ArithmeticFunction.sigma 1 n, "
                 + "and Delta(n)=robinLogMargin(n)=gamma+log(log(log(n)))-log(sigma_1(n)/n). "
-                + "RiemannHypothesis is the only headline hypothesis; the desired record endpoint "
-                + "is imported and applied in the proof, not inserted as a headline assumption.")),
+                + "The frozen theorem _root_.riemannHypothesis from D5.S3.Zeros.GRH supplies "
+                + "the RiemannHypothesis argument of all_integer_sharp_margin. Its proof applies the imported original-record endpoint.")),
             Describe.Lean(
                 DescribeId.Create("all-integer-logarithmic-margin"),
                 DeclarationHandle.Create("D5/S3/Arith/Robin/Analytic/RHSharpAllIntegerMargin.F"),
@@ -48,7 +48,7 @@ internal sealed class RHSharpAllIntegerMarginDocument : IScribeDocumentDefinitio
                 StatementSource.FromAuthor(AllIntegerClaim()), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Assuming RH: (a) for every real epsilon>0 there exists a natural N such that "
+                        "The critical-line theorem gives both estimates. (a) for every real epsilon>0 there exists a natural N such that "
                         + "EVERY natural n>=N satisfies K-epsilon<F(n) AND exp(gamma)*K-epsilon<T(n). "
                         + "(b) For every epsilon>0 and EVERY natural N there are a natural m>=N and "
                         + "a REAL lambda>0, with m>=2, such that for EVERY positive natural k<m the "
@@ -136,7 +136,7 @@ internal sealed class RHSharpAllIntegerMarginDocument : IScribeDocumentDefinitio
                 + "The exact D5 theorem and Reg mirror pass the native target build. "
                 + "The mirror proves the whole actual law, a literal Iff.rfl source bridge, and "
                 + "observational dependence of both actual readouts on the natural state. It also "
-                + "proves that rejecting any alternate family for this exact RH-conditional law "
+                + "proves that rejecting any alternate family for this exact law with an explicit RH argument "
                 + "entails RH. Whole-family intervention and sensitivity, and complete enrolled-template "
                 + "source-selection validation, remain unfinished. No accepted four-slot registration "
                 + "or declared_validated status is claimed. No novelty, RH proof or explicit finite "

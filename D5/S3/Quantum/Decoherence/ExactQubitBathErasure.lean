@@ -31,7 +31,7 @@ abbrev TwoQubits := Matrix (Qubit × Qubit) (Qubit × Qubit) ℂ
 abbrev IsRankTwoProjection (P : TwoQubits) : Prop :=
   P.IsHermitian ∧ P * P = P ∧ P.trace = 2
 
-private lemma projection_diagonal_bounds {n : Type*} [Fintype n] [DecidableEq n]
+lemma projection_diagonal_bounds {n : Type*} [Fintype n] [DecidableEq n]
     {P : Matrix n n ℂ} (hP : P.IsHermitian) (hPP : P * P = P) (i : n) :
     0 ≤ (P i i).re ∧ (P i i).re ≤ 1 := by
   have hpos : P.PosSemidef := by

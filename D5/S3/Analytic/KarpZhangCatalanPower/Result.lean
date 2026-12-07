@@ -8,6 +8,7 @@
 
 import D5.S3.Combinatorics.Nonnesting.CatalanLagrangeBridge
 import D5.S3.Analytic.KarpZhangReciprocal.Result
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 admission_basis: open-problem-resolution (#21083; Proved).

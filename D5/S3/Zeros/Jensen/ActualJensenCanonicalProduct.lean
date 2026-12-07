@@ -28,9 +28,6 @@ open D5.S3.Zeros.ActualZeroGeometry
 open D5.S3.Weil.ZeroSum
 open D5.S3.Weil.ZeroData.UnconditionalCanonicalZeroData
 open D5.S3.Zeros.Resolvent.XiSquareExteriorRemainder
-open private repeatedIndex squareReciprocal squareCanonicalProduct
-  actual_xi_square_complete_product square_product_locally_uniform
-  from D5.S3.Zeros.Resolvent.XiSquareExteriorRemainder
 open private source_coefficients source_weighted_summable source_polynomial_at_zero
   from D5.S3.Zeros.Jensen.ActualSourceJensenFixedWindow
 open private coefficient_derivative_series

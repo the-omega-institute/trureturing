@@ -253,7 +253,8 @@ def publication_status(kind, source):
         return "missing"
     ref, = matching
     assets = exact_release(tag, source, ref)
-    return index_status(kind, source, assets, marker_source(kind))
+    marker = marker_source(kind) if uploaded(assets, "index.json") else None
+    return index_status(kind, source, assets, marker)
 
 
 def release_sources(tip, marker, refs):
@@ -299,7 +300,7 @@ def pin(*, published=None, skip_published=None, select_compiler=None):
         raise ValueError("expected a single unexpired source pin")
     tip = None if published else protected_tip("dev")
     if not prior and retry:
-        if artifacts or any(job["name"] in ("pin", "writer / pin") and job["conclusion"] == "success"
+        if artifacts or any(job["name"] in ("pin", "publish / pin") and job["conclusion"] == "success"
                             and not any(step["name"] == SUPERSEDED_WORKFLOW_STEP and step["conclusion"] == "success"
                                         for step in job.get("steps", []))
                             for page in api(f"actions/runs/{run}/jobs?filter=all&per_page=100", pages=True)
