@@ -80,14 +80,39 @@ body['files_sha256']=claims['files_sha256']
 registration.write_text(json.dumps(body)+'\n')
 # This authenticated registration is an input of the published Scribe snapshot.
 run('git','add','--',str(registration))
-env['TRURETURING_LEAN_MANAGED_RUNTIME']=str(runtime)
-shell_profile=temp/'archive-shell-profile'
-shell_profile.mkdir()
-shutil.copyfile(historical/'Meta/frozen-workspace/mise.toml',shell_profile/'mise.toml')
-env['TRURETURING_SCRIBE_REPORT_WORKSPACE']=str(Path(binary(shell_profile,'trureturing-compiled-judge-runtime','trureturing-compiled-judge-runtime')).parent)
+key = 'http:trureturing-compiled-judge-runtime'
+exe = 'trureturing-compiled-judge-runtime'
+version = '0.0.0-historical.' + claims['source'][:12]
+selector = historical/'.config/mise/conf.d/compiled-judge-runtime.toml'
+selector.write_text(f'[tools."{key}"]\nversion = "{version}"\nbin_path = "."\n')
+run('mise', '-C', historical, 'link', key+'@'+version, runtime)
+def resolve_runtime(root):
+    return Path(run('mise','-q','-C',root,'exec',key,'--','/bin/sh','-c',
+                    'command -v trureturing-compiled-judge-runtime').decode().strip())
+selected = resolve_runtime(historical)
+assert selected.resolve() == (runtime/exe).resolve(), (selected, runtime)
+workspace = resolve_runtime(historical/'Meta/frozen-workspace')
+assert workspace.resolve() != selected.resolve()
+def verify_contents(directory):
+    inspected = []
+    for name,row in sorted(claims['files'].items()):
+        member = directory/name
+        mode = '100755' if member.stat().st_mode & 0o100 else '100644'
+        digest = hashlib.sha256(member.read_bytes()).hexdigest()
+        assert (mode,digest) == (row['mode'],row['sha256']), name
+        inspected.append(f'{name}\0{mode}\0{digest}\n')
+    assert len(inspected)==17
+    return hashlib.sha256(''.join(inspected).encode()).hexdigest()
+declaration = json.loads(run('git','show',':Meta/ReportProducers/inspector-report-inputs.json'))
+assert verify_contents(selected.parent) == declaration['files_sha256'] == claims['files_sha256']
+assert hashlib.sha256((selected.parent/'runtime-files.txt').read_bytes()).hexdigest()==declaration['manifest_sha256']
 assert not any((historical/n).exists() for n in ('tools','Meta/tools-release.json','build/tools-releases'))
-(output/'historical-inputs.json').write_text(json.dumps(dict(source=claims['source'],file_count=len(observed),
-    runtime_manifest=body['manifest_sha256'],historical_binding=claims['files_sha256'],scope=scope))+'\n')
+evidence = dict(source=claims['source'],file_count=len(observed),scope=scope,
+                executable=str(selected.resolve()),workspace=str(workspace.resolve()),
+                managed_profile=selector.read_text(),files_sha256=declaration['files_sha256'],
+                manifest_sha256=declaration['manifest_sha256'])
+(output/'historical-inputs.json').write_text(json.dumps(evidence,indent=2)+'\n')
+print('Scribe resolved the checked historical input binding',declaration['files_sha256'],flush=True)
 run(planner,'plan',scope,changed,scribe,output/'plan')
 def compare(area):
     actual=json.loads((area/'plan.json').read_bytes())
