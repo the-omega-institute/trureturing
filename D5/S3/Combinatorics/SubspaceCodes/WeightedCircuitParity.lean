@@ -68,11 +68,6 @@ theorem pairParity_trapezoid (a b x : R) (hb : 0 ≤ b) (hab : b ≤ a) :
           min_eq_right (by linarith : 0/2 ≤ b)]
       ring
 
-theorem pairParity_bound (a b x : R) (hb : 0 ≤ b) (hab : b ≤ a) :
-    0 ≤ pairParity a b x ∧ pairParity a b x ≤ b := by
-  rw [pairParity_trapezoid a b x hb hab]
-  exact ⟨le_min hb (div_nonneg (le_max_right _ _) (by norm_num)), min_le_left _ _⟩
-
 /-- A chain's nonzero responses cannot be two steps apart. -/
 theorem pairParity_separated (a b x y : R) (hb : 0 ≤ b) (hab : b ≤ a)
     (hsep : 4*a ≤ y-x) : pairParity a b x = 0 ∨ pairParity a b y = 0 := by
@@ -211,7 +206,6 @@ theorem parityDiscard_bound {ι : Type*} [Fintype ι] [DecidableEq ι]
       apply Finset.sum_le_sum
       intro U _
       have h := discardTent_constraints a b (x U) hb hab
-      have h' := pairParity_bound a b (x U) hb hab
       by_cases hp : U.card % 2 = p
       · by_cases hk : 0 < pairParity a b (x U)
         · simp [hp, hk, h.2.2]
