@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Analysis.NullConeGravity;
 internal sealed class DiscreteWeylShearDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A normalized Weyl coefficient cannot be continuous along the position axis and invariant under a nonzero discrete shear.",
+        "A normalized Weyl coefficient cannot be invariant under a nonzero discrete shear and continuous in the first parameter at zero for every fixed second parameter.",
         H("A discrete shear obstructs a regular Weyl state"),
         Blocks(
             Describe.Lean(

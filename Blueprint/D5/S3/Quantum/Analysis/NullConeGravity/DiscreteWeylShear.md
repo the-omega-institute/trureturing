@@ -2,7 +2,7 @@
 
 ## Abstract
 
-A normalized Weyl coefficient cannot be continuous along the position axis and invariant under a nonzero discrete shear.
+A normalized Weyl coefficient cannot be invariant under a nonzero discrete shear and continuous in the first parameter at zero for every fixed second parameter.
 
 **Theorem 1.1 (A single nonzero shear step forces nonregularity).**
 
