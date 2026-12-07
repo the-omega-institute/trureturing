@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeExtension.
 
 *Commentary.*
 
-If the outside vertex is adjacent to s in the tree, then s has a tree neighbor u with tree-degree sum k + 2. Attaching at s would otherwise preserve the edge bound.
+Suppose no tree on the old vertices and the outside vertex satisfies the edge bound in the ambient graph. If the outside vertex is adjacent in that graph to an old vertex s, then s has a tree neighbor u with tree-degree sum k + 2. Attaching at s would otherwise preserve the edge bound.
 
 **Theorem 1.3 (The old-neighbor bound).**
 

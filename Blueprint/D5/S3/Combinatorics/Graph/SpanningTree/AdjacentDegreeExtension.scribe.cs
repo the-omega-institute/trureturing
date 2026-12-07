@@ -14,8 +14,10 @@ internal sealed class AdjacentDegreeExtensionDocument : IScribeDocumentDefinitio
                 "For each edge of T, the sum of the degrees of its two endpoints in T is at most k + 2.",
                 DescribeRole.Definition),
             Node("attach-forces-tight", "attach_forces_tight", "Every old neighbor has a tight edge",
-                "If the outside vertex is adjacent to s in the tree, then s has a tree neighbor u with "
-                + "tree-degree sum k + 2. Attaching at s would otherwise preserve the edge bound.",
+                "Suppose no tree on the old vertices and the outside vertex satisfies the edge bound "
+                + "in the ambient graph. If the outside vertex is adjacent in that graph to an old "
+                + "vertex s, then s has a tree neighbor u with tree-degree sum k + 2. Attaching at s "
+                + "would otherwise preserve the edge bound.",
                 DescribeRole.Theorem),
             Node("mul-card-neighbors-le-of-no-extension", "mul_card_neighbors_le_of_no_extension", "The old-neighbor bound",
                 "If the tree has p vertices, maximum degree at most k, and no permitted extension in the graph "

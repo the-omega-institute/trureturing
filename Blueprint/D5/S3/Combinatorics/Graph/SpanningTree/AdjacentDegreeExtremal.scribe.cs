@@ -31,13 +31,15 @@ internal sealed class AdjacentDegreeExtremalDocument : IScribeDocumentDefinition
                 Paragraph(Text("A tight edge at the boundary determines k branches. For k = 2 the tree is a path "
                     + "and its endpoints give the leaf estimate. For larger k, choose one leaf per branch. "
                     + "Exchanges at the boundary and across branch stems exclude incidences to slack vertices. "
-                    + "At a vertex reached by a leaf from another branch the predecessor on the selected path "
-                    + "has degree two. Disjoint groups around tight edges and the surplus in off-path subtrees "
+                    + "If a leaf from another branch is adjacent to a vertex beyond the branch root on the "
+                    + "selected path, that vertex's predecessor on the path has degree two. Disjoint groups "
+                    + "around tight edges and the surplus in off-path subtrees "
                     + "pay for multiple incidences. If a degree-two endpoint of the tight edge has a multiply "
                     + "occupied branch root, include that endpoint in the path and use the saving at the two "
                     + "endpoints. These estimates give total ambient leaf degree at most p − 1.")),
                 Paragraph(Text("The leaves are independent and have no outside neighbors. Adding an outside "
-                    + "vertex contributes at most the floor of (p − 1)/k plus n − p − 1. Equality is attained "
+                    + "vertex contributes at most the floor of (p − 1)/k plus n − p − 1. The full independent "
+                    + "degree-sum bound is attained "
                     + "by the complete bipartite graph with sides m and (k − 1)m + 2, for m at least k + 1. "
                     + "Its small side supplies at most km edges in any tree with all degrees at most k, "
                     + "while a spanning tree requires km + 1. A tree of this order cannot be a saturated star."))),
