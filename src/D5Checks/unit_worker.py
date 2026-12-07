@@ -14,10 +14,11 @@ import subprocess
 import sys
 import tempfile
 
-from host_lake import ROOT, UPSTREAM, hosted_package_config, lake_layout, stage_foundations, unit_profile, upstream_portable
+from host_lake import (ROOT, UPSTREAM, bind_compiler_cache, hosted_package_config, lake_layout,
+                       stage_foundations, unit_profile, upstream_portable)
 import portable
 
-sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
+bind_compiler_cache()
 from lean_artifact_inventory import Module, PROJECT_BUILD, lean_artifact_paths
 from lean_module_shards import ARTIFACT_HASH_READER, checked_shard_files, pack_shard, restore_shard
 from lean_module_dag import receipt_cache_id, unit_key
@@ -434,7 +435,6 @@ def produce(operation, directory, inputs, environment):
 
 class Worker:
     def __init__(self, plan, receipts, directory, store, *, budgeted=False):
-        self.budget = [sys.executable, ROOT / "tools/scripts/workflow/ci_compute.py", "run"] if budgeted else []
         self.plan, self.receipts = plan, dict(receipts)
         self.units = plan["compiler_dag"]["units"]
         self.directory, self.store = directory, store
@@ -445,6 +445,12 @@ class Worker:
         self.projection = directory / "projection"
         self.hosted = None
         self.environment = upstream_portable().clean_environment()
+        self.budget = []
+        if budgeted:
+            self.budget = [
+                "chrono-ci", "run-budget", self.environment.get("STRATALINT_CI_COMPUTE_BUDGET", ""),
+                "21600", "STRATALINT_CI_COMPUTE_ACTIVE", "--",
+            ]
         self.external = None
         self.selections = {}
         self.audit_executable = directory / "omegaAudit"

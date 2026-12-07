@@ -91,7 +91,7 @@ private theorem setoid_eq_of_class_count_eq {Y O : Type*} [Fintype Y]
   · intro hword
     exact observation_setoid_succ_le update readout m hword
 
-private theorem setoid_rel_iff_finite_relation {Y O : Type*}
+theorem setoid_rel_iff_finite_relation {Y O : Type*}
     (update : Y -> Y) (readout : Y -> O) (m : Nat) (y y' : Y) :
     (observationSetoid update readout m) y y' <->
       (y, y') ∈ finiteFutureRelation update readout m := by
@@ -126,7 +126,7 @@ private theorem stable_relation_exists {Y O : Type*} [Finite Y]
   · intro hword
     exact observation_setoid_succ_le update readout m hword
 
-private theorem initial_class_count {Y O : Type*} [Fintype Y] [Fintype O]
+theorem initial_class_count {Y O : Type*} [Fintype Y] [Fintype O]
     (update : Y -> Y) (readout : Y -> O)
     (hreadout : Function.Surjective readout) :
     observationClassCount update readout 0 = Fintype.card O := by

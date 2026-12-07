@@ -18,12 +18,12 @@ open scoped Quaternion
 /-- A cyclic coordinate shift and the two independent output signs of a tetrahedral rotation. -/
 abbrev Frame := Fin 3 × Bool × Bool
 
-private def negative (r : Frame) (i : Fin 3) : Bool :=
+def negative (r : Frame) (i : Fin 3) : Bool :=
   ![r.2.1, r.2.2, xor r.2.1 r.2.2] i
 
-private def scalar (b : Bool) : ℤ := if b then -1 else 1
+def scalar (b : Bool) : ℤ := if b then -1 else 1
 
-private def act (r : Frame) (v : Axis) (i : Fin 3) : ℝ :=
+def act (r : Frame) (v : Axis) (i : Fin 3) : ℝ :=
   (scalar (negative r i) : ℝ) * v (i+r.1)
 
 private def compose (r s : Frame) : Frame :=
@@ -79,6 +79,11 @@ private noncomputable def pair (r : Frame) : List Address :=
 
 private theorem word_pair (r : Frame) (v : Axis) : word (pair r) v = act r v := by
   simp only [pair,word,native_action,← act_compose,(reachable r).choose_spec.choose_spec]
+
+/-- Native address pair realizing the prescribed signed cyclic frame on every axis. -/
+noncomputable def realizingPair (r : Frame) :
+    {ab : Address × Address // ∀ v : Axis, word [ab.1, ab.2] v = act r v} :=
+  ⟨((reachable r).choose, (reachable r).choose_spec.choose), word_pair r⟩
 
 /-- Signed readout after erasing an even phase in the direct (false) or broken (true) probe. -/
 def routeReading (broken : Bool) (μ : ℝ) (v w : Axis) : ℝ :=

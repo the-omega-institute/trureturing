@@ -28,12 +28,12 @@ private theorem padicInt_isUnit_iff (a : ℤ_[p]) : IsUnit a ↔ PadicInt.toZMod
   change IsUnit a ↔ PadicInt.residueField ((IsLocalRing.residue ℤ_[p]) a) ≠ 0
   rw [_root_.map_ne_zero, IsLocalRing.residue_ne_zero_iff_isUnit]
 
-private theorem coordinates_element (x y : ℕ) :
+theorem coordinates_element (x y : ℕ) :
     coordinateEquiv (T : ℤ_[p]) (N : ℤ_[p]) (element p T N x y) =
       (⟨(x : ℤ_[p]), (y : ℤ_[p])⟩ : QuadraticAlgebra ℤ_[p] (-(N : ℤ_[p])) (T : ℤ_[p])) := by
   ext <;> simp [coordinateEquiv, rootToCoordinates, element]
 
-private theorem noRoot_of_discriminant_nonsquare {F : Type*} [Field F] {T N : F}
+theorem noRoot_of_discriminant_nonsquare {F : Type*} [Field F] {T N : F}
     (hD : ¬ IsSquare (T ^ 2 - 4 * N)) (w : F) : w ^ 2 ≠ -N + T * w := by
   intro hw
   apply hD
@@ -111,7 +111,7 @@ through the same root equivalence used by the frozen moments. -/
 def intoK : R p T N →+* K p T N :=
   (coeCoordinates p T N).comp (coordinateEquiv (T : ℤ_[p]) (N : ℤ_[p])).toRingHom
 
-private theorem intoK_injective : Function.Injective (intoK p T N) := by
+theorem intoK_injective : Function.Injective (intoK p T N) := by
   intro x y h
   apply (coordinateEquiv (T : ℤ_[p]) (N : ℤ_[p])).injective
   exact QuadraticAlgebra.ext
@@ -263,7 +263,7 @@ section
 
 /-- A positive-coordinate rectangle with lower endpoints a+1 and b+1
 and side lengths X and Y. -/
-private def rectProd {M : Type*} [CommMonoid M] (a b X Y : ℕ) (f : ℕ → ℕ → M) : M :=
+def rectProd {M : Type*} [CommMonoid M] (a b X Y : ℕ) (f : ℕ → ℕ → M) : M :=
   ∏ z : Fin X × Fin Y, f (a + z.1.val + 1) (b + z.2.val + 1)
 
 /-- Exact tiling of an aligned rectangle by its complete square blocks. -/
@@ -283,10 +283,10 @@ private theorem rectProd_tile {M : Type*} [CommMonoid M] (q a b X Y : ℕ) (f : 
 
 variable (p : ℕ) [Fact p.Prime] (T N : ℤ)
 
-private noncomputable def unitFactor (x y : ℕ) : R p T N :=
+noncomputable def unitFactor (x y : ℕ) : R p T N :=
   if p ∣ x ∧ p ∣ y then 1 else element p T N x y
 
-private noncomputable def unitRect (a b X Y : ℕ) : R p T N :=
+noncomputable def unitRect (a b X Y : ℕ) : R p T N :=
   rectProd a b X Y (unitFactor p T N)
 
 private theorem dvd_shift_iff {p q i x : ℕ} (hpq : p ∣ q) :
@@ -368,7 +368,7 @@ end
 section
 
 /-- The number of multiples of p in the interval (a,a+X]. -/
-private def divLength (p a X : ℕ) : ℕ := (a + X) / p - a / p
+def divLength (p a X : ℕ) : ℕ := (a + X) / p - a / p
 
 private noncomputable def multiplesEquiv {p : ℕ} (hp : 0 < p) (a X : ℕ) :
     Fin (divLength p a X) ≃ {i : Fin X // p ∣ a + i.val + 1} := by
@@ -452,10 +452,10 @@ private theorem rectProd_dvd_of_le {M : Type*} [CommMonoid M] (a b : ℕ) {X Y X
 
 variable (p : ℕ) [Fact p.Prime] (T N : ℤ)
 
-private noncomputable def fullRect (a b X Y : ℕ) : R p T N :=
+noncomputable def fullRect (a b X Y : ℕ) : R p T N :=
   rectProd a b X Y (element p T N)
 
-private theorem unitRect_isUnit (h : Admissible p T N) (a b X Y : ℕ) :
+theorem unitRect_isUnit (h : Admissible p T N) (a b X Y : ℕ) :
     IsUnit (unitRect p T N a b X Y) := by
   unfold unitRect rectProd
   apply Finset.prod_induction _ IsUnit (fun _ _ => IsUnit.mul) isUnit_one
@@ -467,7 +467,7 @@ private theorem unitRect_isUnit (h : Admissible p T N) (a b X Y : ℕ) :
 
 /-- Separate the unit factors and explicitly account for every scalar p
 extracted from a nonunit factor. -/
-private theorem fullRect_split (a b X Y : ℕ) :
+theorem fullRect_split (a b X Y : ℕ) :
     fullRect p T N a b X Y =
       unitRect p T N a b X Y * (p : R p T N) ^ (divLength p a X * divLength p b Y) *
         fullRect p T N (a / p) (b / p) (divLength p a X) (divLength p b Y) := by
@@ -531,7 +531,7 @@ section
 
 variable (p : ℕ) [Fact p.Prime] (T N : ℤ) [Fact (Admissible p T N)]
 
-private theorem fullRect_image_ne_zero (a b X Y : ℕ) :
+theorem fullRect_image_ne_zero (a b X Y : ℕ) :
     intoK p T N (fullRect p T N a b X Y) ≠ 0 := by
   unfold fullRect rectProd
   rw [map_prod]
@@ -548,7 +548,7 @@ private def rectRatio (a b C D : ℕ) : K p T N :=
   intoK p T N (fullRect p T N a b C D) /
     intoK p T N (fullRect p T N 0 0 C D)
 
-private theorem rectRatio_integral (a b C D : ℕ) :
+theorem rectRatio_integral (a b C D : ℕ) :
     ∃ r : R p T N, rectRatio p T N a b C D = intoK p T N r := by
   obtain ⟨r, hr⟩ := basicRect_dvd_translate p T N Fact.out a b C D
   refine ⟨r, ?_⟩
@@ -635,7 +635,7 @@ section
 variable (p : ℕ) [Fact p.Prime] (T N : ℤ)
 
 /-- The two p-adic coordinates in the basis (1,ω). -/
-private def coordinatePair (x : R p T N) : ℤ_[p] × ℤ_[p] :=
+def coordinatePair (x : R p T N) : ℤ_[p] × ℤ_[p] :=
   let z := coordinateEquiv (T : ℤ_[p]) (N : ℤ_[p]) x
   (z.re, z.im)
 
@@ -657,7 +657,7 @@ private theorem coordinatePair_pow_mul (n : ℕ) (x : R p T N) :
     QuadraticAlgebra.algebraMap_im, zero_mul, mul_zero, add_zero]
 
 /-- Principal powers of p are exactly coordinatewise principal powers. -/
-private theorem pow_dvd_iff_coordinatePair (n : ℕ) (x : R p T N) :
+theorem pow_dvd_iff_coordinatePair (n : ℕ) (x : R p T N) :
     (p : R p T N) ^ n ∣ x ↔
       (p : ℤ_[p]) ^ n ∣ (coordinatePair p T N x).1 ∧
       (p : ℤ_[p]) ^ n ∣ (coordinatePair p T N x).2 := by
@@ -793,7 +793,7 @@ private theorem omega_coordinate (x y : ℕ) :
 
 variable [Fact (Admissible p T N)]
 
-private theorem sourceRatio_eq_rectRatio {A B C D : ℕ} (hA : C ≤ A) (hB : D ≤ B) :
+theorem sourceRatio_eq_rectRatio {A B C D : ℕ} (hA : C ≤ A) (hB : D ≤ B) :
     sourceRatio p T N A B C D = rectRatio p T N (A-C) (B-D) C D := by
   unfold sourceRatio rectRatio fullRect rectProd
   simp only [map_prod, omega_coordinate, Nat.zero_add]

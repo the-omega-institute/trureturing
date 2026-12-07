@@ -86,7 +86,7 @@ PPL-difference and all binary-kernel addresses. Its axiom closure is
 The source and context are recorded in
 [FLP](../Library/Words/fridlabordepeltomaki2021automaticppl.md),
 [Li](../Library/Words/li2020rulerperioddoubling.md),
-[Bulgakova–Frid–Scanvic](../Library/Words/bulgakovafridscanvic2022sierpinski.md),
+[Bulgakova–Frid–Scanvic](../Library/WordFactorizations/bulgakovafridscanvic2022sierpinski.md),
 and the [signed-digit reference](../Library/Words/menezesvanoorschotvanstone1996sparse.md).
 
 Information-escape registration is paused under CLAUDE.md §3.9.

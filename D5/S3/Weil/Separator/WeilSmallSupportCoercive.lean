@@ -37,7 +37,7 @@ open scoped ComplexConjugate
 
 open private translation_energy_nonnegative integrable_normSq integrable_correlation
   convolution_square_re
-  translation_energy_eq_correlation translation_energy_fourier
+  translation_energy_fourier
   integrable_spectral_normSq integrable_spectral_increment from
   D5.S3.Weil.ZetaGamma.ArchimedeanJumpDecomposition
 

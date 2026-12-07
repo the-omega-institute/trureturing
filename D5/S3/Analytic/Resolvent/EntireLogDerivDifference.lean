@@ -635,7 +635,10 @@ private theorem growth_decay {β D : ℝ} (hβ : 0 ≤ β) (hβ2 : β < 2) (hD :
     rw [← Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 2) hR0.le]
     apply Real.rpow_le_rpow (by positivity) (by linarith) hβ
   have hpow : R ^ β / R ^ 2 = R ^ (-(2 - β)) := by
-    rw [← Real.rpow_natCast, ← Real.rpow_sub hR0]; congr 1 <;> push_cast <;> ring
+    rw [← Real.rpow_natCast, ← Real.rpow_sub hR0]
+    congr 1
+    push_cast
+    ring
   have hsmall : 1 / R ^ 2 ≤ R ^ (-(2 - β)) := by
     rw [one_div, ← Real.rpow_natCast, ← Real.rpow_neg hR0.le]
     apply Real.rpow_le_rpow_of_exponent_le hR
@@ -685,7 +688,9 @@ theorem entire_logDeriv_difference_hasSum {a s : ℂ} {F : ℂ → ℂ} (hF : Di
             apply max_le
             · nlinarith [Real.one_le_exp hE]
             · have hh : Real.exp (D * (1 + (24 / 25 : ℝ) * R) ^ (max α 0)) ≤
-                  Real.exp (D * (1 + R) ^ (max α 0)) := by gcongr <;> linarith
+                  Real.exp (D * (1 + R) ^ (max α 0)) := by
+                gcongr
+                linarith
               linarith [Real.exp_pos (D * (1 + R) ^ (max α 0))]
           gcongr
         _ = _ := by ring

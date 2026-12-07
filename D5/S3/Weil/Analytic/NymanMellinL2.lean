@@ -48,7 +48,7 @@ private theorem exp_quasiMeasurePreserving :
       (Filter.Eventually.of_forall fun u => ENNReal.ofReal_ne_zero_iff.mpr (exp_pos u))
   exact h.map Real.continuous_exp.measurable
 
-private def logWeight (f : ℝ → ℂ) (u : ℝ) : ℂ := Real.exp (u / 2) • f (Real.exp u)
+def logWeight (f : ℝ → ℂ) (u : ℝ) : ℂ := Real.exp (u / 2) • f (Real.exp u)
 
 private theorem norm_sq_logWeight (f : ℝ → ℂ) (u : ℝ) :
     ‖logWeight f u‖ ^ 2 = Real.exp u * ‖f (Real.exp u)‖ ^ 2 := by
@@ -69,7 +69,7 @@ private theorem logWeight_memLp (f : Carrier) : MemLp (logWeight f) 2 volume := 
 private def logWeightLp (f : Carrier) : Lp ℂ 2 (volume : Measure ℝ) :=
   (logWeight_memLp f).toLp _
 
-private theorem logWeightLp_coe_ae (f : Carrier) :
+theorem logWeightLp_coe_ae (f : Carrier) :
     (logWeightLp f : ℝ → ℂ) =ᵐ[volume] logWeight f := MemLp.coeFn_toLp _
 
 private theorem norm_logWeightLp (f : Carrier) : ‖logWeightLp f‖ = ‖f‖ := by
@@ -145,7 +145,7 @@ private theorem logarithmicIsometry_surjective : Function.Surjective logarithmic
 def logarithmicEquiv : Carrier ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
   LinearIsometryEquiv.ofSurjective logarithmicIsometry logarithmicIsometry_surjective
 
-private theorem mellin_eq_fourier_logWeight (f : ℝ → ℂ) (ξ : ℝ) :
+theorem mellin_eq_fourier_logWeight (f : ℝ → ℂ) (ξ : ℝ) :
     mellin f ((1 / 2 : ℂ) - ((2 * π * ξ : ℝ) : ℂ) * Complex.I) = 𝓕 (logWeight f) ξ := by
   rw [D5.S3.Analytic.Dilation.MellinDilationFlow.mellin_eq_fourier_on_dilation_flow,
     fourier_real_eq_integral_exp_smul]
@@ -159,7 +159,7 @@ private theorem mellin_eq_fourier_logWeight (f : ℝ → ℂ) (ξ : ℝ) :
   rw [show (1 / 2 : ℝ) * u = u / 2 by ring,
     show -(2 * π * ξ) * u = -2 * π * u * ξ by ring]
 
-private theorem integrable_logWeight {f : ℝ → ℂ}
+theorem integrable_logWeight {f : ℝ → ℂ}
     (hf : MellinConvergent f (1 / 2 : ℂ)) : Integrable (logWeight f) := by
   unfold MellinConvergent at hf
   have h := (integrable_comp_exp _).mpr hf

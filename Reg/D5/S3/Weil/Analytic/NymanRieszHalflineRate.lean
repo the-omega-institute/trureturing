@@ -16,13 +16,13 @@ open _root_.D5.S3.Weil.Analytic.NymanRieszHalflineRate (halfline_rate_fixed_damp
 open LeanInformationAudit MeasureTheory Set
 open _root_.D5.S3.Constants.InnerProducts.FractionalReciprocalInnerProduct (positiveMeasure)
 
-private abbrev signature : Signature :=
+abbrev signature : Signature :=
   Reg.Support.SingleDependentReadout.signature ℝ (fun _ => ℝ) (fun _ => ℝ)
 
-private def actual : Realization signature :=
+def actual : Realization signature :=
   realize signature (fun _ b X => X ^ (-2 * b)) (fun e => nomatch e)
 
-private def rejected : Realization signature :=
+def rejected : Realization signature :=
   realize signature (fun _ _ _ => -1) (fun e => nomatch e)
 
 private def arena : Arena where
@@ -42,7 +42,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     (integral_nonneg fun _ => sq_nonneg _).trans hcase
   linarith
 
-private theorem dependence : ObservationalDependence signature actual := by
+theorem dependence : ObservationalDependence signature actual := by
   intro _
   refine ⟨1 / 8, 2, 3, ?_⟩
   change (2 : ℝ) ^ (-2 * (1 / 8 : ℝ)) ≠ (3 : ℝ) ^ (-2 * (1 / 8 : ℝ))

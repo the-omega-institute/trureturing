@@ -83,32 +83,6 @@ private theorem new_circle_owner_unique {m : ℕ} (hm : 4 ≤ m)
   exact Set.disjoint_left.mp (native_circle_gap_disjoint (by omega : 3 ≤ m)
     (contactAnchor j) hne) hv hw
 
-private theorem edge_generator_unique {m : ℕ} (x y g h : Configuration m)
-    (hg : g * g = 1) (he : s(x, x * g) = s(y, y * h)) : g = h := by
-  rcases Sym2.eq_iff.mp he with ⟨hxy, hend⟩ | ⟨hxy, hend⟩
-  · subst y
-    exact mul_left_cancel hend
-  · rw [← hend] at hxy
-    have hgh : g * h = 1 := mul_left_cancel (by
-      simpa only [mul_assoc, mul_one] using hxy.symm)
-    have ht := congrArg (g * ·) hgh
-    simpa only [← mul_assoc, hg, one_mul, mul_one] using ht.symm
-
-private theorem c_ne_native {m : ℕ} (hm : 4 ≤ m) (g : Configuration m)
-    (hg : g = a m ∨ g = b m) : c m ≠ g := by
-  rcases hg with rfl | rfl
-  · intro he
-    have hv := congrArg (fun f : Configuration m => (f (Fin.last m)).val) he
-    simp only [c_apply, Fin.val_last, a_apply, Fin.val_rev, Nat.sub_self] at hv
-    rw [if_neg (by omega : ¬ m < m - 1)] at hv
-    omega
-  · intro he
-    let i : Fin (m + 1) := ⟨m - 1, by omega⟩
-    have hv := congrArg (fun f : Configuration m => (f i).val) he
-    simp only [c_apply, b_apply, i, lt_self_iff_false, if_false, Nat.sub_self] at hv
-    rw [if_pos (by omega : m - 1 < m)] at hv
-    omega
-
 private theorem deleted_native {m : ℕ} (e : Sym2 (Configuration m))
     (he : F2DeletedEdge m e) :
     ∃ x g : Configuration m, (g = a m ∨ g = b m) ∧ e = s(x, x * g) := by
