@@ -45,15 +45,20 @@ theorem curve_degree (A : Matrix (Fin n) (Fin n) ℚ) : (curve A).natDegree ≤ 
 def node (j : Fin (n+1)) : ℚ := (j.val : ℚ)
 noncomputable def coefficient (j : Fin (n+1)) : ℚ := (Lagrange.basis univ node j).eval (-1)
 
+/-- Interpolation at -1 on the nodes 0 through n, for any curve of degree at most n. -/
+theorem at_neg_one (P : ℚ[X]) (bound : P.natDegree ≤ n) :
+    P.eval (-1) = ∑ j : Fin (n+1), coefficient j * P.eval (node j) := by
+  have inj : Function.Injective (@node n) := fun i j h => Fin.ext (Nat.cast_injective h)
+  have hdeg : P.degree < ↑(univ : Finset (Fin (n+1))).card := by
+    apply degree_le_natDegree.trans_lt
+    apply WithBot.coe_lt_coe.mpr
+    simpa using Nat.lt_succ_of_le bound
+  have eq := congrArg (Polynomial.eval (-1)) (Lagrange.eq_interpolate inj.injOn hdeg)
+  simpa only [Lagrange.interpolate_apply,eval_finsetSum,eval_mul,eval_C,coefficient,mul_comm] using eq
+
 /-- All samples have nonnegative entries; their signed coefficients depend only on n. -/
 theorem expansion (A : Matrix (Fin n) (Fin n) ℚ) :
     A.permanent = ∑ j : Fin (n+1), coefficient j * (sample A (node j)).permanent := by
-  have inj : Function.Injective (@node n) := fun i j h => Fin.ext (Nat.cast_injective h)
-  have hdeg : (curve A).degree < ↑(univ : Finset (Fin (n+1))).card := by
-    apply degree_le_natDegree.trans_lt
-    apply WithBot.coe_lt_coe.mpr
-    simpa using Nat.lt_succ_of_le (curve_degree A)
-  have eq := congrArg (Polynomial.eval (-1)) (Lagrange.eq_interpolate inj.injOn hdeg)
-  simpa only [Lagrange.interpolate_apply,eval_finsetSum,eval_mul,eval_C,evaluate,source,coefficient,mul_comm] using eq
+  simpa only [evaluate,source] using at_neg_one (curve A) (curve_degree A)
 
 end D5.S3.Geometry.AngularReadouts.SignedPermanentInterpolation
