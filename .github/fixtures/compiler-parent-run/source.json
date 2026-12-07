@@ -1,0 +1,21 @@
+{
+  "current_dev": "c6b1c4169bdfeaa4cf42ea434e6ff2c56a9d2617",
+  "original_workflow": "d6c623d0f13df2b6761d6d2e5ef0ffcb86663a73",
+  "source_checked_out": "a474aa717d280dccb1781aed704aa472c8872084",
+  "child_job": "https://github.com/the-omega-institute/trureturing/actions/runs/47885309431/job/146860724286",
+  "parent": "https://github.com/the-omega-institute/trureturing/actions/runs/47880040704",
+  "repo": "the-omega-institute/trureturing",
+  "blobs": {
+    "c6b1c4169bdfeaa4cf42ea434e6ff2c56a9d2617": {
+      ".github/workflows/ci-lean-generation-compile.yml": "676eef33b2021a2ac03f9660c6e0e51e412310d6",
+      ".github/scripts/compiler-release-coordinator.py": "1e61c7ca06422329bf3fcee013eb0936a7a640a9"
+    },
+    "d6c623d0f13df2b6761d6d2e5ef0ffcb86663a73": {
+      ".github/workflows/ci-lean-generation-compile.yml": "676eef33b2021a2ac03f9660c6e0e51e412310d6",
+      ".github/scripts/compiler-release-coordinator.py": "1e61c7ca06422329bf3fcee013eb0936a7a640a9"
+    }
+  },
+  "log": "compiler-parent-producer-admission/host/original-job.log.gz",
+  "log_sha256": "f0e16d4bc323661d53aaa4668d0770286d3542cab2c899fa8e1287bfb929ad96",
+  "parent_api_state": "completed"
+}
