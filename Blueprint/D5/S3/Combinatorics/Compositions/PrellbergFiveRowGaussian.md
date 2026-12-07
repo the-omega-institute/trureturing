@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Compositions/PrellbergFiveRowGaussian.gauss
 
 *Commentary.*
 
-For height b and width a, multiply the Gaussian polynomial by the product of qᶦ−1 for 1≤i≤b. The result is the product of qᵃ⁺ᶦ−1 over the same indices. The hook identity and symmetry of the rectangle give the induction step.
+For height b and width a, multiply the Gaussian polynomial by the product of qᶦ−1 for 1≤i≤b. The result is the product of qᵃ⁺ᶦ−1 over the same indices. Apply `D5/S3/Combinatorics/GaussianQuotient/OkadaPreMergedNonPalindromic.factorial_identity` at (a+b, b). Split the q-factorial at a and cancel the initial factor, whose constant coefficient is one. Reversing the sign of each of the b remaining factors on both sides gives the displayed product identity.
 
 **Theorem 1.2 (Nonnegative first differences through the center).**
 
@@ -32,4 +32,6 @@ The coefficients of (1−q) times the Gaussian polynomial of a five-row rectangl
 
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergFiveRowGaussian.gauss_five_first_differences`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergFiveRowGaussian.gauss_width_product`
+- Truth anchor: `D5/S3/Combinatorics/GaussianQuotient/OkadaPreMergedNonPalindromic.factorial_identity`
 - Dependency: [D5/S3/Combinatorics/Compositions/PrellbergSevenPart](PrellbergSevenPart.md)
+- Dependency: [D5/S3/Combinatorics/GaussianQuotient/OkadaPreMergedNonPalindromic](../GaussianQuotient/OkadaPreMergedNonPalindromic.md)
