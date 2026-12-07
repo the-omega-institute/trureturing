@@ -86,3 +86,4 @@ All iterated derivatives vanish off the seed support; the finite sum does as wel
 - Truth anchor: `D5/S3/Weil/TestFunctions/EvenTestFunctionFiniteInterpolation.fourierLaplace_evenPolynomialDifferential`
 - Dependency: [D5/S3/Weil/InterpolationJets/QuantitativeEvenSeed](../InterpolationJets/QuantitativeEvenSeed.md)
 - Dependency: [D5/S3/Weil/TestFunctions/FinitePaleyWienerInterpolation](FinitePaleyWienerInterpolation.md)
+- Dependency: [D5/S3/Weil/TestFunctions/FourierLaplaceClosedStripDecay](FourierLaplaceClosedStripDecay.md)

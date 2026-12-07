@@ -5,7 +5,7 @@ year: 2012
 title: On SA, CA, and GA numbers
 doi: null
 url: https://arxiv.org/abs/1112.6010v2
-claim: The paper supplies a critical-source reduction, an unbounded GA2 family conditional on RH failure, and necessary prime-layer restrictions for proper GA1 integers; these do not supply a signed forward packet bound.
+claim: The paper supplies a critical-source reduction, an unbounded GA2 family conditional on a right-half-strip zero, and necessary prime-layer restrictions for proper GA1 integers; these do not supply a signed forward packet bound.
 strata_touched: []
 license: citation-only
 triage: anchor
@@ -52,9 +52,11 @@ $\log\log(2p)>2$ when $2p>5040$, so $G(2p)<1<e^\gamma$ excludes GA2.
 This is hypothesis bookkeeping for the existing reduction, not a new
 critical-source theorem or a new enumeration.
 
-## The published unbounded GA2 supplier under RH failure
+<a id="the-published-unbounded-ga2-supplier-under-rh-failure"></a>
 
-Theorem 5(iii), printed p.13, states that if RH is false, infinitely many
+## The published unbounded GA2 family in the off-line-zero implication
+
+Theorem 5(iii), printed p.13, states that if a nontrivial zeta zero lies in the right half-strip, infinitely many
 GA2 integers exist. It also states that
 $\mu=\max_{n>5040}G(n)>e^\gamma$ and that every integer attaining
 this global maximum is both GA2 and CA. The infinitude and the CA
@@ -82,7 +84,7 @@ uses this existing unbounded family without requiring those stronger
 classifications. An eventual signed estimate covering every sufficiently
 large GA2 clock can therefore be tested against these actual sources.
 This supplier does not give that estimate. It is distinct from the fixed
-least global maximizer and from the finite XA family under RH failure;
+least global maximizer and from the finite XA family under the right-half-strip zero condition;
 no new source-selection theorem, infinitude proof, originality claim,
 or Lean verification is asserted.
 
@@ -205,7 +207,7 @@ claim, new rearrangement theorem, or Lean verification.
 
 The displayed positive oscillation on printed p.15 of the same CNS v2
 primary supplies more than the existence of arbitrarily large violations.
-Under RH failure, set
+Under the right-half-strip zero condition, set
 $\Theta=\sup_{\zeta(\rho)=0}\Re\rho>1/2$ and fix
 $1-\Theta<\eta<1/2$. The source applies Robin's oscillation result to
 CA integers $C$ and obtains, for some fixed $c_\eta>0$, arbitrarily large
@@ -290,7 +292,7 @@ $$
 The second line uses $c_\eta A_j^{-\eta}\le1$ eventually. The complete
 original improper integral $I_\psi$ and its clock remain unchanged;
 no zero sum, upper endpoint, or elementary correction is discarded.
-In particular, under RH failure, these actual CA right-tail sources
+In particular, under the right-half-strip zero condition, these actual CA right-tail sources
 carry an unbounded negative normalized signed response. Their classical
 prime-prefix support and ordered exponents give $d_{N_j}=N_j$, so the
 sorting reward $\Gamma_{N_j}$ and its padding reward in (R2) are zero.
@@ -309,7 +311,7 @@ $$
 \tag{O4}
 $$
 
-Any such fixed $M$ would contradict (O3) under RH failure. This target
+Any such fixed $M$ would contradict (O3) under the right-half-strip zero condition. This target
 does not require $M$ to equal the effective core allowance. The lower
 bound (O4) is not proved; the application only relaxes the outstanding
 same-source signed obligation using the already published oscillation.
@@ -341,7 +343,7 @@ printed p.5, states that the least Robin counterexample is XA; its proof
 reports the finite check on $5040<n\le10080$. That check is cited, not
 rerun. Theorem 2.4, on the same page, already proves that RH is equivalent
 to infinitely many XA numbers, and its proof discusses attainment of
-the global supremum under failure of RH. Neither criterion nor the
+the global supremum under the right-half-strip zero condition. Neither criterion nor the
 record classifier needs to be reconstructed here.
 
 Apply these existing results to the same least global maximizer $N$
@@ -791,7 +793,7 @@ $$
 G(m)\le G(N)\ \text{for every integer }m\ge N\right\}.
 $$
 
-Under RH failure, the preceding correspondence permits an unbounded
+Under the right-half-strip zero condition, the preceding correspondence permits an unbounded
 family entirely in this class while retaining a fixed power-sized
 excess. This is a paper-level synthesis of the cited inputs, not a
 priority claim, Lean certification, or bound for the signed tail.
@@ -852,9 +854,10 @@ are all covered: the lifting comparison is $N>D$. The earlier procedure
 whose tail starts at $C$ keeps its stated equality-branch price limitation.
 Here the price identification follows from $N>D$ even if $N=C$.
 
-Apply (O3) with the fixed $(\eta',c_*)$ supplied by (S2). Under RH
-failure it yields $T I_\psi(A)\to-\infty$ on an unbounded family inside
-$\mathscr S_*$. The same-source identity, complete original integral
+Apply (O3) with the fixed $(\eta',c_*)$ supplied by (S2). Under the same
+right-half-strip zero condition it yields $T I_\psi(A)\to-\infty$ on an
+unbounded family inside $\mathscr S_*$. The same-source identity,
+complete original integral
 and actual core $K_N(A)$ are evaluated at $A=\log N$, not at any
 auxiliary clock $t,p,\log D$ or $\log C$.
 
@@ -939,7 +942,7 @@ the unbounded family and fixed power excess in (S2).
 
 The selected family lies in $\mathscr S_{\rm reg}$ and retains (S2).
 Therefore (O3) still forces $T I_\psi(A)\to-\infty$ on that same
-unbounded family if RH fails. It suffices to establish
+unbounded family if a nontrivial zeta zero lies in the right half-strip. It suffices to establish
 
 $$
 \exists M\ge0,\ A_0\quad
@@ -1468,7 +1471,7 @@ The additional application retains every original oscillation exponent
 on the same joint source class; it is a paper-level parameter
 correspondence, without a literature-priority or Lean-certification claim.
 
-Assume RH fails and put $\Theta=\sup_{\zeta(\rho)=0}\Re\rho>1/2$.
+Assume a nontrivial zeta zero lies in the right half-strip and put $\Theta=\sup_{\zeta(\rho)=0}\Re\rho>1/2$.
 For every fixed
 
 $$

@@ -1,0 +1,1 @@
+{"statement_id":"sha256:8fea436fbb7d0446efa47b5039936b0f32090188b6e458b4d74910d10cca1570","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Topology),17:EqualWeightDesign),29:exists_zero_of_boundary_close)","kind":"theorem","libraries":["Aesop","Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

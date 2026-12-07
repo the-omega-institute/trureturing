@@ -48,19 +48,6 @@ def infiniteObservationClassCount {Y O : Type*} [Fintype Y]
     (update : Y -> Y) (readout : Y -> O) : Nat :=
   Fintype.card (Quotient (infiniteObservationSetoid update readout))
 
-private theorem observation_setoid_rel_iff {Y O : Type*}
-    (update : Y -> Y) (readout : Y -> O) (m : Nat) (x y : Y) :
-    observationSetoid update readout m x y <->
-      (x, y) ∈ finiteFutureRelation update readout m := by
-  constructor
-  · intro h k hk
-    simpa only [futureReadoutWord, observedAt] using
-      congrFun h (show Fin (m + 1) from ⟨k, Nat.lt_succ_of_le hk⟩)
-  · intro h
-    funext k
-    simpa only [futureReadoutWord, observedAt] using
-      h k (Nat.le_of_lt_succ k.isLt)
-
 private theorem infinite_observation_setoid_rel_iff {Y O : Type*}
     (update : Y -> Y) (readout : Y -> O) (x y : Y) :
     infiniteObservationSetoid update readout x y <->
@@ -81,7 +68,7 @@ private theorem stable_setoid_eq_infinite {Y O : Type*} [Finite Y]
   have hstable := (finite_history_stability update readout).2.2.1
   apply Setoid.ext
   intro x y
-  rw [observation_setoid_rel_iff, infinite_observation_setoid_rel_iff, hstable]
+  rw [setoid_rel_iff_finite_relation, infinite_observation_setoid_rel_iff, hstable]
 
 private theorem stable_count_eq_infinite {Y O : Type*} [Fintype Y]
     (update : Y -> Y) (readout : Y -> O) :
@@ -90,29 +77,6 @@ private theorem stable_count_eq_infinite {Y O : Type*} [Fintype Y]
       infiniteObservationClassCount update readout := by
   exact Fintype.card_congr
     (Equiv.cast (congrArg Quotient (stable_setoid_eq_infinite update readout)))
-
-private theorem initial_class_count {Y O : Type*} [Fintype Y] [Fintype O]
-    (update : Y -> Y) (readout : Y -> O)
-    (hreadout : Function.Surjective readout) :
-    observationClassCount update readout 0 = Fintype.card O := by
-  have hword : Function.Surjective (futureReadoutWord update readout 0) := by
-    intro word
-    rcases hreadout (word 0) with ⟨y, hy⟩
-    refine ⟨y, ?_⟩
-    funext k
-    have hk : k = (0 : Fin 1) := Fin.eq_zero k
-    subst k
-    simpa [futureReadoutWord] using hy
-  let rangeEquiv : Set.range (futureReadoutWord update readout 0) ≃
-      (Fin 1 -> O) :=
-    Equiv.ofBijective Subtype.val
-      ⟨Subtype.val_injective, by
-        intro word
-        rcases hword word with ⟨y, hy⟩
-        exact ⟨⟨word, y, hy⟩, rfl⟩⟩
-  have hcard := Fintype.card_congr
-    ((finiteWordRangeEquiv update readout 0).trans rangeEquiv)
-  simpa [observationClassCount] using hcard
 
 private theorem stable_depth_cardinality_bounds
     {Y O : Type*} [Fintype Y] [Fintype O] [Nonempty Y]

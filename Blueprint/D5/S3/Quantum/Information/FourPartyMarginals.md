@@ -18,6 +18,28 @@ $$\operatorname{Delta}\left(\rho\right) = \operatorname{ZY}\left(\rho\right)$$
 
 Mutual and conditional mutual informations are expanded using the actual A, B, C, D, AB, AC, AD, BC, BD, CD, ACD and BCD density marginals. The final theorem restricts the input state to the AD-classical family.
 
+## Ordinary Zhang–Yeung for three pure product branches
+
+Use Fanizza's labels A, B, C, D, corresponding to C, D, A, B in the definition above. Let the state be a mixture of three pure product branches with probabilities p₁, p₂, p₃. For each edge ij between branches put κ_ij = p_i p_j log(p_i/p_j)/(p_i−p_j), with value p_i at equal positive weights and zero if either weight vanishes.
+
+If the nine overlap magnitudes at A, B and C are at most 39/80, then the ordinary Zhang–Yeung gap is at least 1/2000 times the sum of their squared magnitudes weighted by κ_ij. This holds for all phases, arbitrary branch kets at D and all preparation weights. The estimate enlarges the earlier uniform radius 3/8.
+
+The nonzero spectrum of each marginal is the spectrum of its weighted three by three Gram matrix. The equal-trace log-determinant integral expands into closed walks. Zero winding contributes nonnegatively. For the remaining walks, a sharp integrated pair-moment estimate and the positive Gram determinant at D bound the absolute contribution by length. The counts of winding walks and the tail admit an exact rational certificate.
+
+The integrated triangle bound also allows independent strong overlaps in [4/5,9/10], with a different strong edge at each of A, B and C and all six remaining overlaps at most 3/20. The gap is at least (186061/4180000) times the sum of the κ_ij. The unrestricted three-branch inequality remains open. The analytic proofs and formalization targets are in request #1431.
+
+## Ordinary Zhang–Yeung with mixed fourth-site records
+
+If A, B and C are pure records on three product branches and all nine overlap magnitudes are at most 5/11, the ordinary gap Z is at least (163/30250) times the κ_ij-weighted sum of squared overlaps at those sites. The conditional states τ_i at D can be arbitrary finite-dimensional densities, with arbitrary phases at the pure sites and arbitrary preparation weights.
+
+For any finite number of branches, suppose each pure record Gram at A, B and C can be rephased independently so that every off-diagonal entry on active labels is real and nonpositive. Write a, b, c for the squared overlaps of a given pair and set F_i(t) = p_i τ_i(p_i τ_i + tI)⁻¹. Let d be the integral of Tr(F_i(t)F_j(t)) over t > 0 divided by κ_ij. Then d lies in [0,1], with d = 1 exactly when τ_i = τ_j.
+
+The gap Z is at least the sum over active pairs of κ_ij times the pair polynomial c(1−a)(1−b)(1+d) + (1−c)(2−d)[a(1−b)+(1−a)b] + ab(1−c)(1−d). Equality Z = 0 holds precisely when every active pair satisfies one of the following conditions. Either c = 1 with at least one of a, b equal to 1, or a = b = c = 0, or a = b = 1 and the conditional densities coincide.
+
+The block Gram determinant expansion integrates the fourth-site trace product on each closed walk. Horn's product inequality and an expected minimum compare its integrated magnitude with the scalar walk weight. In the nonpositive gauge, the signs of the pure overlap products are fixed by the length parity, and the integrated contributions are all nonnegative. The general fully separable four-party inequality remains open. The analytic proofs and Lean targets are in request #1431.
+
+The hypothesis on active labels is needed for this pair bound. Four equal-weight branches using two copies of each of two rays at all three pure sites can satisfy nonpositivity between distinct rays and still give a gap at most log(27/16) below the pair bound 9/16. The pair zero conditions always suffice for equality, since their overlap components give mutually orthogonal sectors and each sector has zero gap.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Information/FourPartyMarginals.zhangYeungDefect`

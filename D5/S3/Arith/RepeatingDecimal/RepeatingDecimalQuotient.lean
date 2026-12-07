@@ -52,7 +52,8 @@ theorem long_division_invariant (b p q n : ℕ) :
       _ = b * (q * longDivisionPrefix b p q n + remainder b p q n) := by ring
       _ = b ^ (n + 1) * p := by rw [ih, pow_succ]; ring
 
-private theorem remainder_lt {b p q : ℕ} (hp : p < q) (n : ℕ) :
+/-- Every long-division remainder of a proper fraction stays below the denominator. -/
+theorem remainder_lt {b p q : ℕ} (hp : p < q) (n : ℕ) :
     remainder b p q n < q := by
   cases n with
   | zero => exact hp

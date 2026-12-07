@@ -116,7 +116,7 @@ def midpointBranch : Prop :=
 /-- The unchanged conjunction registered for the original two prescriptions. -/
 def claim : Prop := maximumBranch ∧ midpointBranch
 
-private theorem realization_unique (d : ℕ) (a b : Fin (d + 1) → ℝ)
+theorem realization_unique (d : ℕ) (a b : Fin (d + 1) → ℝ)
     (h : realization d a = realization d b) : a = b := by
   have hc := congrArg (Polynomial.map Complex.ofRealHom) h
   have hs : (∑ j : Fin (d + 1), (a j : ℂ) • bernsteinPolynomial ℂ d j) =

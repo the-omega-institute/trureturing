@@ -21,3 +21,7 @@ version as 0.1.0-candidate. The published description identifies the
 exact rational sum-of-squares certificate and credits the qutrit bound
 as an answer to Qian §11(4). Its open-problems paragraph leaves the
 sharp dimension-five score open. [Zenodo DOI 10.5281/zenodo.23933731](https://doi.org/10.5281/zenodo.23933731)
+
+The subsequent repository theorem proves the sharp five-dimensional
+bound for all unit pairs. Qian's orthonormal witness attains it.
+[Five-dimensional result](qian2026complementarycorrelations.md#the-five-dimensional-threshold)

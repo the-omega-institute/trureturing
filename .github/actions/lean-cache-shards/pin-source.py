@@ -253,7 +253,8 @@ def publication_status(kind, source):
         return "missing"
     ref, = matching
     assets = exact_release(tag, source, ref)
-    return index_status(kind, source, assets, marker_source(kind))
+    marker = marker_source(kind) if uploaded(assets, "index.json") else None
+    return index_status(kind, source, assets, marker)
 
 
 def release_sources(tip, marker, refs):

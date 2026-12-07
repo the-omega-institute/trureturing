@@ -190,7 +190,7 @@ private theorem reordered_joint_entropy
   rw [hlaw, shannonEntropy]
   exact Fintype.sum_equiv reorder _ _ (fun _ => rfl)
 
-private theorem conditional_information_eq_residual_difference
+theorem conditional_information_eq_residual_difference
     {Sample Environment Commitment Future : Type*}
     [Fintype Sample] [Fintype Environment] [Fintype Commitment] [Fintype Future]
     (mass : Sample -> Real) (environment : Sample -> Environment)

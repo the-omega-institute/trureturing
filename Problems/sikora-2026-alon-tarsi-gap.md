@@ -2,7 +2,7 @@
 slug: sikora-2026-alon-tarsi-gap
 bibkey: sikora2026alon
 doi: null
-url: https://arxiv.org/html/2611.37757v1#S9.Thmtheorem2
+url: https://arxiv.org/html/2611.37757v1
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/Graph/Coloring/SikoraAlonTarsiGapRefutation.result

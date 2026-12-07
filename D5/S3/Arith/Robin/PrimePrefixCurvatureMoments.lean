@@ -12,15 +12,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Tactic
 import Mathlib.Probability.Moments.MGFAnalytic
 
-/-!
-Same literal actualPhi: full curvature mass, first moment, original A logarithmic
-moment, and the complete stop-loss tail. Euler/Ein/Gamma normalization helpers
-are consumed copies from PrimePrefixOriginalA. Its all-real rate derivative
-supplier is PrimePrefixPhiCurvature, originally supplied by
-PrimorialFirstOrderConcentrationCounterexample. The frozen public curvature
-and original two-piece A theorem are used directly. No desired moment identity
-is assumed and no private declaration from another namespace is called.
--/
+/-! The curvature of the literal `actualPhi` has a finite mass and first and logarithmic
+moments. Euler normalization gives the full excess tail. -/
 
 noncomputable section
 set_option autoImplicit false
@@ -29,196 +22,12 @@ open Set Filter MeasureTheory
 open scoped Topology Interval
 namespace D5.S3.Arith.Robin.PrimePrefixCurvatureMoments
 open D5.S3.Arith.Robin.PrimorialGlobalLaplaceEnvelope
+open PrimePrefixOriginalA (actualPhi_euler_normalization continuous_rate expTail_le_exp
+  expTail_le_one expTail_nonneg log_integrable rate_eq)
 
-private noncomputable def ein (v : ℝ) : ℝ := ∫ w in (0 : ℝ)..v, rate w
 private noncomputable def expTail (v : ℝ) : ℝ :=
   ∫ w : ℝ in Ioi v, Real.exp (-w) / w
 
-private theorem continuous_rate : Continuous rate := by
-  unfold rate
-  exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-    (by fun_prop) 0 1
-
-private theorem rate_eq {v : ℝ} (hv : v ≠ 0) :
-    rate v = (1 - Real.exp (-v)) / v := by
-  unfold rate
-  rw [intervalIntegral.integral_comp_mul_left Real.exp (neg_ne_zero.mpr hv)]
-  simp only [mul_zero, mul_one, integral_exp, Real.exp_zero, smul_eq_mul]
-  field_simp
-  ring
-
-private theorem ein_original_integral (v : ℝ) :
-    ein v = ∫ b in (0 : ℝ)..1, (1 - Real.exp (-v * b)) / b := by
-  by_cases hv : v = 0
-  · simp [hv, ein]
-  have heq : (∫ b in (0 : ℝ)..1, (1 - Real.exp (-v * b)) / b) =
-      ∫ b in (0 : ℝ)..1, v * rate (v * b) := by
-    apply intervalIntegral.integral_congr_Ioo_of_le zero_le_one
-    intro b hb
-    change (1 - Real.exp (-v * b)) / b = v * rate (v * b)
-    rw [rate_eq (mul_ne_zero hv (ne_of_gt hb.1))]
-    have harg : -(v * b) = -v * b := by ring
-    rw [harg]
-    field_simp
-  rw [heq, intervalIntegral.integral_const_mul]
-  simpa [ein, smul_eq_mul] using
-    (intervalIntegral.smul_integral_comp_mul_left rate (a := 0) (b := 1) v).symm
-
-private theorem actualPhi_eq_exp_ein (v : ℝ) : actualPhi v = Real.exp (ein v) := by
-  rw [ein_original_integral]
-  rfl
-
-private lemma log_integrable :
-    IntegrableOn (fun v : ℝ => Real.log v * Real.exp (-v)) (Ioi 0) := by
-  rw [← Set.Ioc_union_Ioi_eq_Ioi (zero_le_one' ℝ), integrableOn_union]
-  constructor
-  · -- On `Ioc 0 1`: dominate by `|log v|`, which is integrable.
-    have hlog : IntegrableOn (fun v : ℝ => Real.log v) (Ioc 0 1) volume := by
-      have := (intervalIntegral.intervalIntegrable_log' (a := 0) (b := 1))
-      rwa [intervalIntegrable_iff_integrableOn_Ioc_of_le (zero_le_one' ℝ)] at this
-    apply Integrable.mono' hlog.norm
-    · apply (Measurable.aestronglyMeasurable ?_)
-      exact (Real.measurable_log.mul (Real.measurable_exp.comp measurable_neg))
-    · filter_upwards [self_mem_ae_restrict measurableSet_Ioc] with v hv
-      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
-      have h1 : |Real.exp (-v)| = Real.exp (-v) := abs_of_pos (Real.exp_pos _)
-      have h2 : Real.exp (-v) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [hv.1])
-      rw [h1]
-      nlinarith [abs_nonneg (Real.log v), Real.exp_pos (-v)]
-  · -- On `Ioi 1`: dominate by `2 * exp (-v/2)`, integrable.
-    have hexp : IntegrableOn (fun v : ℝ => (2 : ℝ) * Real.exp ((-1/2) * v)) (Ioi 1) volume := by
-      exact (integrableOn_exp_mul_Ioi (by norm_num : (-1/2 : ℝ) < 0) 1).const_mul 2
-    apply Integrable.mono' hexp
-    · apply (Measurable.aestronglyMeasurable ?_)
-      exact (Real.measurable_log.mul (Real.measurable_exp.comp measurable_neg))
-    · filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with v hv
-      have hv1 : (1 : ℝ) ≤ v := le_of_lt hv
-      have hvpos : (0 : ℝ) < v := by linarith
-      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
-      have hlogabs : |Real.log v| = Real.log v :=
-        abs_of_nonneg (Real.log_nonneg hv1)
-      have hexpabs : |Real.exp (-v)| = Real.exp (-v) := abs_of_pos (Real.exp_pos _)
-      rw [hlogabs, hexpabs]
-      -- `log v ≤ v`
-      have hlogv : Real.log v ≤ v := (Real.log_le_sub_one_of_pos hvpos).trans (by linarith)
-      -- `v ≤ 2 * exp (v/2)`
-      have hvexp : v ≤ 2 * Real.exp (v/2) := by
-        have := Real.add_one_le_exp (v/2)
-        nlinarith [Real.exp_pos (v/2)]
-      -- combine: log v * exp(-v) ≤ v * exp(-v) ≤ 2 exp(v/2) exp(-v) = 2 exp(-v/2)
-      have hstep : Real.log v * Real.exp (-v) ≤ 2 * Real.exp (v/2) * Real.exp (-v) := by
-        apply mul_le_mul_of_nonneg_right (hlogv.trans hvexp) (le_of_lt (Real.exp_pos _))
-      have heq : 2 * Real.exp (v/2) * Real.exp (-v) = 2 * Real.exp ((-1/2) * v) := by
-        rw [mul_assoc, ← Real.exp_add]
-        ring_nf
-      rw [heq] at hstep
-      exact hstep
-
-private theorem integrableOn_expTail_kernel {v : ℝ} (hv : 0 < v) :
-    IntegrableOn (fun w : ℝ => Real.exp (-w) / w) (Ioi v) := by
-  apply Integrable.mono' ((integrableOn_exp_neg_Ioi v).div_const v)
-  · exact ((Real.measurable_exp.comp measurable_neg).div measurable_id).aestronglyMeasurable
-  · filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with w hw
-    have hwpos : 0 < w := hv.trans hw
-    simp only [norm_div, Real.norm_eq_abs, abs_of_pos (Real.exp_pos (-w)),
-      abs_of_pos hwpos]
-    exact div_le_div_of_nonneg_left (Real.exp_pos (-w)).le hv hw.le
-
-private theorem expTail_nonneg {v : ℝ} (hv : 0 < v) : 0 ≤ expTail v := by
-  apply setIntegral_nonneg measurableSet_Ioi
-  intro w hw
-  exact div_nonneg (Real.exp_pos (-w)).le (hv.trans hw).le
-
-private theorem expTail_le {v : ℝ} (hv : 0 < v) : expTail v ≤ Real.exp (-v) / v := by
-  rw [← integral_exp_neg_Ioi v, ← integral_div]
-  apply setIntegral_mono_on (integrableOn_expTail_kernel hv)
-    ((integrableOn_exp_neg_Ioi v).div_const v) measurableSet_Ioi
-  intro w hw
-  exact div_le_div_of_nonneg_left (Real.exp_pos (-w)).le hv hw.le
-
-private theorem continuous_zero_primitive :
-    Continuous (fun w : ℝ => (1 - Real.exp (-w)) * Real.log w) := by
-  have heq : (fun w : ℝ => (1 - Real.exp (-w)) * Real.log w) =
-      fun w : ℝ => rate w * (w * Real.log w) := by
-    funext w
-    by_cases hw : w = 0
-    · simp [hw]
-    · rw [rate_eq hw]
-      field_simp
-  rw [heq]
-  exact continuous_rate.mul Real.continuous_mul_log
-
-private theorem zero_primitive_hasDerivAt {w : ℝ} (hw : 0 < w) :
-    HasDerivAt (fun x : ℝ => (1 - Real.exp (-x)) * Real.log x)
-      (Real.log w * Real.exp (-w) + rate w) w := by
-  have h := ((hasDerivAt_const w (1 : ℝ)).sub ((hasDerivAt_id w).neg.exp)).mul
-    (Real.hasDerivAt_log hw.ne')
-  apply h.congr_deriv
-  dsimp
-  rw [rate_eq hw.ne']
-  field_simp
-  ring
-
-private theorem log_near_value {v : ℝ} (hv : 0 < v) :
-    (∫ w in (0 : ℝ)..v, Real.log w * Real.exp (-w)) =
-      (1 - Real.exp (-v)) * Real.log v - ein v := by
-  have hl : IntervalIntegrable (fun w : ℝ => Real.log w * Real.exp (-w)) volume 0 v :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le hv.le).2
-      (log_integrable.mono_set Ioc_subset_Ioi_self)
-  have hr : IntervalIntegrable rate volume 0 v := continuous_rate.intervalIntegrable 0 v
-  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hv.le
-    continuous_zero_primitive.continuousOn
-    (fun w hw => zero_primitive_hasDerivAt hw.1) (hl.add hr)
-  rw [intervalIntegral.integral_add hl hr] at h
-  simpa only [neg_zero, Real.exp_zero, sub_self, zero_mul, sub_zero] using
-    (eq_sub_iff_add_eq.mpr h :
-      (∫ w in (0 : ℝ)..v, Real.log w * Real.exp (-w)) =
-        (1 - Real.exp (-v)) * Real.log v - (1 - Real.exp (-0)) * Real.log 0 - ein v)
-
-private theorem log_tail_hasDerivAt {w : ℝ} (hw : 0 < w) :
-    HasDerivAt (fun x : ℝ => Real.log x * Real.exp (-x))
-      (Real.exp (-w) / w - Real.log w * Real.exp (-w)) w := by
-  have h := (Real.hasDerivAt_log hw.ne').mul ((hasDerivAt_id w).neg.exp)
-  apply h.congr_deriv
-  dsimp
-  simp only [div_eq_mul_inv]
-  ring
-
-private theorem log_tail_value {v : ℝ} (hv : 0 < v) :
-    (∫ w : ℝ in Ioi v, Real.log w * Real.exp (-w)) =
-      Real.exp (-v) * Real.log v + expTail v := by
-  have hl : IntegrableOn (fun w : ℝ => Real.log w * Real.exp (-w)) (Ioi v) :=
-    log_integrable.mono_set (Ioi_subset_Ioi hv.le)
-  have hd : IntegrableOn
-      (fun w : ℝ => Real.exp (-w) / w - Real.log w * Real.exp (-w)) (Ioi v) :=
-    (integrableOn_expTail_kernel hv).sub hl
-  have hder : ∀ w ∈ Ioi v, HasDerivAt (fun x : ℝ => Real.log x * Real.exp (-x))
-      (Real.exp (-w) / w - Real.log w * Real.exp (-w)) w :=
-    fun w hw => log_tail_hasDerivAt (hv.trans hw)
-  have ht : Tendsto (fun w : ℝ => Real.log w * Real.exp (-w)) atTop (𝓝 0) :=
-    tendsto_zero_of_hasDerivAt_of_integrableOn_Ioi hder hd hl
-  have h := integral_Ioi_of_hasDerivAt_of_tendsto
-    (log_tail_hasDerivAt hv).continuousAt.continuousWithinAt hder hd ht
-  rw [integral_sub (integrableOn_expTail_kernel hv) hl] at h
-  dsimp only [expTail]
-  linarith
-
-private theorem ein_normalization {v : ℝ} (hv : 0 < v) :
-    ein v = Real.log v + Real.eulerMascheroniConstant + expTail v := by
-  have hsplit := intervalIntegral.integral_interval_add_Ioi log_integrable
-    (log_integrable.mono_set (Ioi_subset_Ioi hv.le))
-  rw [log_near_value hv, log_tail_value hv,
-    integral_log_mul_exp_neg_eq_deriv_Gamma] at hsplit
-  have hγ := Real.eulerMascheroniConstant_eq_neg_deriv
-  nlinarith
-
-private theorem actualPhi_euler_normalization {v : ℝ} (hv : 0 < v) :
-    actualPhi v = Real.exp Real.eulerMascheroniConstant * v *
-      Real.exp (∫ w : ℝ in Ioi v, Real.exp (-w) / w) := by
-  rw [actualPhi_eq_exp_ein, ein_normalization hv, Real.exp_add, Real.exp_add,
-    Real.exp_log hv]
-  dsimp only [expTail]
-  ring
 private def aCurv_rateMoment (v : ℝ) : ℝ :=
   ∫ b in (0 : ℝ)..1, b * Real.exp (-v * b)
 
@@ -295,15 +104,6 @@ private theorem B_le_half {v : ℝ} (hv : 0 ≤ v) : aCurv_B v ≤ 1 / 2 := by
   rcases hv.eq_or_lt with h | h
   · rw [← h, PrimePrefixPhiCurvature.result.1]
   · exact (PrimePrefixPhiCurvature.result.2.2 v h).2.le
-
-private theorem expTail_le_exp {v : ℝ} (hv : 1 ≤ v) :
-    expTail v ≤ Real.exp (-v) :=
-  (expTail_le (zero_lt_one.trans_le hv)).trans
-    (div_le_self (Real.exp_pos (-v)).le hv)
-
-private theorem expTail_le_one {v : ℝ} (hv : 1 ≤ v) : expTail v ≤ 1 :=
-  (expTail_le_exp hv).trans
-    (Real.exp_le_one_iff.mpr (by linarith))
 
 private theorem tendsto_expTail : Tendsto expTail atTop (𝓝 0) := by
   apply squeeze_zero' ?_ ?_ Real.tendsto_exp_neg_atTop_nhds_zero

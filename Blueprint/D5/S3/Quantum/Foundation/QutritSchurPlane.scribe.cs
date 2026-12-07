@@ -9,6 +9,14 @@ internal sealed class QutritSchurPlaneDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Original pure lifts fill the qutrit quotient four-plane.",
         H("An affine four-plane of original pure qutrit quotient images"), Blocks(
+            Paragraph(Text("Under the original binary-face and distinguishability conditions "
+                + "and the classification of proper actual faces through rank four, the paper "
+                + "arguments exclude homogeneous carrier dimensions twenty-one and twenty-two. "
+                + "The carrier-twenty-one qutrit case uses the topology of support-maximizer fibres. "
+                + "In carrier twenty-two a mixed rank-three limit forces a complex three-dimensional "
+                + "totally isotropic space for a Hermitian form of signature (2,2). "
+                + "Sphere-bundle obstructions close the remaining mixed-limit cases, and the "
+                + "compact arguments exclude both the qutrit and four-level branches.")),
             Describe.Lean(DescribeId.Create("original-qutrit-quotient-affine-plane"),
                 DeclarationHandle.Create("D5/S3/Quantum/Foundation/QutritSchurPlane.original_qutrit_quotient_affine_plane"),
                 H("The full support-one section"),

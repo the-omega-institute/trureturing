@@ -78,7 +78,7 @@ Lean statement: `D5/S3/Arith/Robin/OriginalEndpointFirstLayerBand.endpoint_tail_
 
 For either original endpoint at every q>0, u>=2^22 implies T>=log(2)/(32sqrt(u)log(8sqrt(u))). The constants are paid by proving E(u)>=2sqrt(u)log(2), using only elementary logarithm bounds and square-root identities. This consumes the preceding explicit Chebyshev bound and supplies the positive 1/(sqrt(u)log(u)) scale for this same integer's complete Euler tail.
 
-The original residual remains margin(N)=E3(u)+T+log(log(log(N)))-log(log(u)). A positive quantitative lower bound for T does not establish the joint sign of these terms. The full all-price original Robin endpoint sign and the corresponding RH conclusion remain unpaid; none is a premise or a conclusion of the tail estimates.
+The original residual remains margin(N)=E3(u)+T+log(log(log(N)))-log(log(u)). A positive quantitative lower bound for T does not establish the joint sign of these terms. A derivation of RH along this route would still require the full all-price original Robin endpoint sign. The tail estimates themselves concern only T.
 
 ## References
 

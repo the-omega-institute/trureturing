@@ -168,3 +168,4 @@ At parameters between pi over three and pi, the equal-distance unit vertices hav
 - Truth anchor: `D5/S3/Geometry/DiscreteGravity/ReggeSchlafli4D.regge_action_palatini_variation`
 - Truth anchor: `D5/S3/Geometry/DiscreteGravity/ReggeSchlafli4D.regge_schlafli_4d`
 - Truth anchor: `D5/S3/Geometry/DiscreteGravity/ReggeSchlafli4D.spherical_triangle_schlafli_counterexample`
+- Dependency: [D5/S3/Geometry/DiscreteGravity/EquilateralSphericalAngleVariation](EquilateralSphericalAngleVariation.md)

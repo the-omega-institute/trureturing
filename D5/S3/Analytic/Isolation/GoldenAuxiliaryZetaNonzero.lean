@@ -263,7 +263,7 @@ private lemma pairedEta_eq_zetaEtaFactor_upper_half_plane :
   exact (hpaired_diff.analyticOnNhd hU_open).eqOn_of_preconnected_of_eventuallyEq
     (hfactor_diff.analyticOnNhd hU_open) hU_preconnected hz0 hnear
 
-private lemma pairedEta_eq_zetaEtaFactor_of_real {x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1) :
+lemma pairedEta_eq_zetaEtaFactor_of_real {x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1) :
     pairedEta (x : ℂ) = zetaEtaFactor (x : ℂ) := by
   let seq : ℕ → ℂ := fun n => (x : ℂ) + I * (1 / ((n + 1 : ℕ) : ℂ))
   have hone_div : Tendsto (fun n : ℕ => 1 / ((n + 1 : ℕ) : ℂ)) atTop (𝓝 0) :=
@@ -306,7 +306,7 @@ private lemma pairedEta_eq_zetaEtaFactor_of_real {x : ℝ} (hx : 0 < x) (hx1 : x
     exact Eventually.of_forall hseq_eq
   exact tendsto_nhds_unique hleft' hright
 
-private lemma etaPairTerm_of_real (n : ℕ) (x : ℝ) :
+lemma etaPairTerm_of_real (n : ℕ) (x : ℝ) :
     etaPairTerm n (x : ℂ) = (realEtaPairTerm n x : ℂ) := by
   unfold etaPairTerm realEtaPairTerm
   rw [← Complex.ofReal_neg]
@@ -329,7 +329,7 @@ private lemma realEtaPairTerm_summable {x : ℝ} (hx : 0 < x) :
   exact (etaPairTerm_summable (by simpa using hx)).congr fun n =>
     etaPairTerm_of_real n x
 
-private lemma pairedEta_re_pos_of_real {x : ℝ} (hx : 0 < x) :
+lemma pairedEta_re_pos_of_real {x : ℝ} (hx : 0 < x) :
     0 < (pairedEta (x : ℂ)).re := by
   have hsummable := realEtaPairTerm_summable hx
   have hsum : 0 < ∑' n : ℕ, realEtaPairTerm n x :=

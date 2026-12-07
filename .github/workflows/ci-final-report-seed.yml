@@ -1,0 +1,38 @@
+name: Final report lane seed
+on:
+  pull_request:
+    paths:
+      - .github/workflows/ci-final-report-seed.yml
+      - .github/workflows/ci-lean-generation-compile.yml
+      - .github/scripts/test-final-report-seed-entry.py
+      - .github/scripts/restore_report_progress.py
+      - .github/scripts/report_backlog.py
+      - .github/actions/lean-cache-shards/pin-source.py
+      - Meta/final-report-seed/mise.toml
+  push:
+    branches: [dev]
+    paths:
+      - .github/workflows/ci-final-report-seed.yml
+      - .github/workflows/ci-lean-generation-compile.yml
+      - .github/scripts/test-final-report-seed-entry.py
+      - .github/scripts/restore_report_progress.py
+      - .github/scripts/report_backlog.py
+      - .github/actions/lean-cache-shards/pin-source.py
+      - Meta/final-report-seed/mise.toml
+permissions:
+  contents: read
+jobs:
+  entry:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          install: false
+          cache: false
+          env: false
+          version: 2026.11.12
+      - run: python3 -I -B .github/scripts/test-final-report-seed-entry.py

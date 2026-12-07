@@ -103,7 +103,8 @@ The proved mechanism is the same-integer bound $P(N)\le\log N$ together with
 missing-prime mass controlled by $\psi(y)-y$.
 A lower bound involves the sign oscillations of $\theta(y)-y$
 associated with Littlewood and Pintz; the necessary lower-bound bridge
-is unresolved here. Using the classical Riemann Hypothesis, this route suggests
+is unresolved here. Using the critical-line location of the nontrivial zeta zeros from the
+[frozen `riemannHypothesis` theorem](../D5/S3/Zeros/GRH.lean), this route suggests
 the candidate scale $\sqrt{\log x}(\log\log x)^{O(1)}$ for $\log(1+Q_1(x))$.
 Establishing that scale remains a research direction.
 

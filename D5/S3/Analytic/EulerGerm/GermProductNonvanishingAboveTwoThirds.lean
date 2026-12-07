@@ -81,7 +81,7 @@ private theorem golden_sq_gt_five_halves :
   nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5),
     Real.sqrt_nonneg 5]
 
-private theorem o5_beta_succ_ge_golden_sq_add (v : ℕ) :
+theorem o5_beta_succ_ge_golden_sq_add (v : ℕ) :
     Real.goldenRatio ^ 2 + (v : ℝ) ≤ o5Beta (v + 1) := by
   cases v with
   | zero => simpa using o5_beta_power_law.1.symm.le
@@ -192,7 +192,7 @@ private theorem excited_tail_norm_lt_one_of_rpow_add_lt_one (s : ℂ)
       dsimp [A, q]
       linarith
 
-private theorem local_factor_ne_zero_of_tail_norm_lt_one (s : ℂ)
+theorem local_factor_ne_zero_of_tail_norm_lt_one (s : ℂ)
     (hs : 1 / Real.goldenRatio ^ 2 < s.re) (p : Nat.Primes)
     (htail : ‖excitedTail s p‖ < 1) : germLocalFactor s p ≠ 0 := by
   rw [germLocalFactor_eq_one_add s p p.prop hs]

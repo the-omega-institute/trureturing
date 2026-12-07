@@ -61,7 +61,7 @@ private def turn (c z : ℝ) (circle : c^2+z^2=1) : Rotation := by
   · norm_num [twistBlock,Matrix.det_fin_three]
     nlinarith
 
-private def step : Rotation := turn (3/5) (4/5) (by norm_num)
+def step : Rotation := turn (3/5) (4/5) (by norm_num)
 private def reverseStep : Rotation := turn (3/5) (-4/5) (by norm_num)
 
 private theorem step_reverse : step⁻¹=reverseStep := by
@@ -72,10 +72,10 @@ private theorem step_reverse : step⁻¹=reverseStep := by
   fin_cases i <;> fin_cases j <;> norm_num [twistBlock,Matrix.mul_apply,Fin.sum_univ_three]
 
 private def mid : Paths := ![1,turn (7/25) (24/25) (by norm_num)]
-private def directTest : Paths := fun n => mid n*step⁻¹
-private def brokenTest : Paths := fun n => mid n*step
+def directTest : Paths := fun n => mid n*step⁻¹
+def brokenTest : Paths := fun n => mid n*step
 
-private theorem twistTest (n : Fin 2) : ((directTest n)⁻¹*brokenTest n)^2≠1 := by
+theorem twistTest (n : Fin 2) : ((directTest n)⁻¹*brokenTest n)^2≠1 := by
   have reduce : (directTest n)⁻¹*brokenTest n=step*step := by unfold directTest brokenTest;group
   rw [reduce]
   intro h
@@ -324,5 +324,77 @@ def allAnglesRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
   familyRecord := none
   options := #[]
 
+
+
+abbrev frameSig := signature Unit (fun _ => Rotation) (fun _ => Rotation)
+
+def movingFrame : Realization frameSig :=
+  realize frameSig (fun _ _ F => F) (fun e => nomatch e)
+
+def fixedFrame : Realization frameSig :=
+  realize frameSig (fun _ _ _ => 1) (fun e => nomatch e)
+
+abbrev completion : Arena where
+  signature := frameSig
+  Law R := ∀ (u v : Fin 3 → ℝ), u ⬝ᵥ u = 1 → v ⬝ᵥ v = 1 → u ⬝ᵥ v = 0 →
+    ∃ F : Rotation, (∀ i, (R.readout () () F : Table) i 0 = u i) ∧
+      (∀ i, (F : Table) i 1 = v i)
+
+private theorem fixedFrame_rejected : ¬completion.Law fixedFrame := by
+  intro law
+  obtain ⟨_, first, _⟩ := law ![0, 1, 0] ![1, 0, 0]
+    (by norm_num [dotProduct, Fin.sum_univ_three])
+    (by norm_num [dotProduct, Fin.sum_univ_three])
+    (by norm_num [dotProduct, Fin.sum_univ_three])
+  have atOrigin := first 0
+  change (1 : Table) 0 0 = (0 : ℝ) at atOrigin
+  norm_num at atOrigin
+
+private theorem frame_varies : ObservationalDependence frameSig movingFrame := by
+  intro _
+  refine ⟨(), 1, mixedRotation, ?_⟩
+  intro equal
+  have entry := congrArg (fun F : Rotation => (F : Table) 0 0) equal
+  change (1 : Table) 0 0 = mixedMatrix 0 0 at entry
+  norm_num [mixedMatrix] at entry
+
+def frameEvidence : Registration completion (type_of% (@complete_frame)) where
+  actual := movingFrame
+  bridge := Iff.rfl
+  variation := ⟨complete_frame, fixedFrame, fixedFrame_rejected⟩
+  sensitivity := sensitivity _ movingFrame fixedFrame fixedFrame_rejected
+  dependence := frame_varies
+
+def frameRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@complete_frame) (Realization frameSig) Unit Unit where
+  unitName := `D5.S3.LinearAlgebra.Matrix.TransportTableSigns.complete_frame.audit
+  realizationName := `Reg.D5.S3.LinearAlgebra.Matrix.TransportTableSigns.frameEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨completion⟩
+  objectArena := .source ⟨completion⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source completion ⟨frameEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize frameSig (fun _ _ F => F) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.LinearAlgebra.Matrix.TransportTableSigns
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body","body","body","body","body","arg","body","fn","arg","body","fn","arg","fn","fn","arg"]
+      stateBinder := 5
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 
 end Reg.D5.S3.LinearAlgebra.Matrix.TransportTableSigns
