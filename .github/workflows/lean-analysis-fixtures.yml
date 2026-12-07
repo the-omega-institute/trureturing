@@ -79,7 +79,7 @@ jobs:
     with:
       candidate_sha: ${{ inputs.candidate_sha }}
       request_cgroup: ${{ startsWith(inputs.suite, 'scoped-report-cgroup') }}
-      smoke: ${{ inputs.suite == 'scoped-report-cgroup-smoke' }}
+      smoke: true
 
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
