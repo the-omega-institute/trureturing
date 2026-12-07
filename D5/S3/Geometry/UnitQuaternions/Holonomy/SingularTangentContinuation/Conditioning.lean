@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Geometry/UnitQuaternions/Holonomy/SingularTangentContinuation/Conditioning
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [gid:D5/S3/Geometry/UnitQuaternions/Holonomy/SingularTangentContinuation/Kernel, gid:D5/S3/Geometry/UnitQuaternions/Holonomy/SingularTangentContinuation/QuadraticEnergy]
+   anchors: []
    utility: none
    digest: The physical singular joint readout has exact Frobenius condition numbers for quarter and third turns. -/
 
