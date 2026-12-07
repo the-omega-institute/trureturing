@@ -384,18 +384,18 @@ jobs:
           fi
           "${reader[@]}" python3 -B tools/benchmarks/scoped_report.py seed --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
       - uses: actions/upload-artifact@v6
-        id: full
+        id: first-archive
         with:
-          path: ${{ runner.temp }}/bench/remote/
-          name: full-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bench/${{ matrix.repeat == 2 && 'partial' || 'remote' }}/
+          name: ${{ matrix.repeat == 2 && 'partial' || 'full' }}-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
       - uses: actions/upload-artifact@v6
-        id: partial
+        id: second-archive
         with:
-          path: ${{ runner.temp }}/bench/partial/
-          name: partial-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bench/${{ matrix.repeat == 2 && 'remote' || 'partial' }}/
+          name: ${{ matrix.repeat == 2 && 'full' || 'partial' }}-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -428,8 +428,8 @@ jobs:
         env:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
           SMOKE: ${{ inputs.smoke }}
-          BENCH_REMOTE_ID: ${{ steps.full.outputs.artifact-id }}
-          BENCH_PARTIAL_ID: ${{ steps.partial.outputs.artifact-id }}
+          BENCH_REMOTE_ID: ${{ matrix.repeat == 2 && steps.second-archive.outputs.artifact-id || steps.first-archive.outputs.artifact-id }}
+          BENCH_PARTIAL_ID: ${{ matrix.repeat == 2 && steps.first-archive.outputs.artifact-id || steps.second-archive.outputs.artifact-id }}
         run: |
           reader=()
           if [[ -n "${BENCHMARK_PREPARED_CONFIG_READER:-}" ]]; then
@@ -483,18 +483,18 @@ jobs:
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/historical/build-finish"
           python3 -B "$RUNNER_TEMP/scoped_report.py" seed --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
       - uses: actions/upload-artifact@v6
-        id: old-full
+        id: old-first-archive
         with:
-          path: ${{ runner.temp }}/historical/remote/
-          name: original-full-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/historical/${{ matrix.repeat == 2 && 'partial' || 'remote' }}/
+          name: original-${{ matrix.repeat == 2 && 'partial' || 'full' }}-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
       - uses: actions/upload-artifact@v6
-        id: old-partial
+        id: old-second-archive
         with:
-          path: ${{ runner.temp }}/historical/partial/
-          name: original-partial-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/historical/${{ matrix.repeat == 2 && 'remote' || 'partial' }}/
+          name: original-${{ matrix.repeat == 2 && 'full' || 'partial' }}-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -503,8 +503,8 @@ jobs:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
           SMOKE: ${{ inputs.smoke }}
-          BENCH_REMOTE_ID: ${{ steps.old-full.outputs.artifact-id }}
-          BENCH_PARTIAL_ID: ${{ steps.old-partial.outputs.artifact-id }}
+          BENCH_REMOTE_ID: ${{ matrix.repeat == 2 && steps.old-second-archive.outputs.artifact-id || steps.old-first-archive.outputs.artifact-id }}
+          BENCH_PARTIAL_ID: ${{ matrix.repeat == 2 && steps.old-first-archive.outputs.artifact-id || steps.old-second-archive.outputs.artifact-id }}
         run: |
           evidence="$RUNNER_TEMP/results"
           if [[ -z "$REQUESTED_SHA" ]]; then evidence="$RUNNER_TEMP/original-results"; fi
@@ -541,19 +541,19 @@ jobs:
           "$comparator" verify-reference-inputs "$candidate" "$previous" "$paired"
       - uses: actions/upload-artifact@v6
         if: inputs.candidate_sha == ''
-        id: paired-full
+        id: paired-first-archive
         with:
-          path: ${{ runner.temp }}/historical-paired/remote/
-          name: paired-full-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/historical-paired/${{ matrix.repeat == 2 && 'partial' || 'remote' }}/
+          name: paired-${{ matrix.repeat == 2 && 'partial' || 'full' }}-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
       - uses: actions/upload-artifact@v6
         if: inputs.candidate_sha == ''
-        id: paired-partial
+        id: paired-second-archive
         with:
-          path: ${{ runner.temp }}/historical-paired/partial/
-          name: paired-partial-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/historical-paired/${{ matrix.repeat == 2 && 'remote' || 'partial' }}/
+          name: paired-${{ matrix.repeat == 2 && 'full' || 'partial' }}-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -562,8 +562,8 @@ jobs:
         env:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
           SMOKE: ${{ inputs.smoke }}
-          BENCH_REMOTE_ID: ${{ steps.paired-full.outputs.artifact-id }}
-          BENCH_PARTIAL_ID: ${{ steps.paired-partial.outputs.artifact-id }}
+          BENCH_REMOTE_ID: ${{ matrix.repeat == 2 && steps.paired-second-archive.outputs.artifact-id || steps.paired-first-archive.outputs.artifact-id }}
+          BENCH_PARTIAL_ID: ${{ matrix.repeat == 2 && steps.paired-first-archive.outputs.artifact-id || steps.paired-second-archive.outputs.artifact-id }}
         run: |
           args=(round --area "$RUNNER_TEMP/historical-paired" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
           if [[ "$REQUEST_CGROUP" == true ]]; then
