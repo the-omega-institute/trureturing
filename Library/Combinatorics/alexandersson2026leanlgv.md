@@ -23,7 +23,7 @@ The complete supplier license is retained at
 [LeanLGV-LICENSE.txt](../../docs/reports/lgv-suppliers/LeanLGV-LICENSE.txt).
 The supplier tree contains no NOTICE file.
 
-The receiver's `Finite`, `Determinant`, `Path`, `Network`, `Split`, `Family`,
+The receiver's `Finite`, `Determinant`, `Path`, `Network`, `Split`, `FamilySupport`, `Family`,
 `Collision` and `Signed` modules retain the selected live closure of supplier `LGV/Finite.lean`
 and `LGV/Quiver/{Path,Network,Split,Family,Collision,LGV}.lean`. The two consumed
 pairwise-disjointness definitions from `LGV/Ordered.lean` reside in `Finite`.
@@ -32,7 +32,10 @@ The four terminal product/determinant expansion and cancellation helpers from
 `LGV/Finite.lean` reside in `Determinant`. Concrete path and collision modules
 consume `Finite`; `Signed` imports both the collision construction and the
 determinant algebra. Mathematical declaration names and proof bodies are preserved.
-The supplier's copyright, author and license notices accompany each source.
+The family component definitions and cast/path/weight/membership identities reside
+in `FamilySupport`; `Family` retains the restoration, involution, rank-membership
+and signed-weight consequences. The public Lean namespace and declaration names
+remain unchanged. The supplier's copyright, author and license notices accompany each source.
 Unused reindexing, nonzero, ordered/crossing, unsigned and nonnegative siblings
 are excluded. Generic algebra calls the pinned Mathlib APIs directly.
 
