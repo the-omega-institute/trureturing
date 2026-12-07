@@ -2880,8 +2880,8 @@ private theorem selected_branch_score [Fintype V]
           have := hP.getVert_injOn (x₁ := i + 1) (x₂ := i - 1)
             (by change i + 1 ≤ P.length; omega) (by change i - 1 ≤ P.length; omega) h
           omega
-        simpa using (cutSubtree_child_subset hT.2.1 (P.adj_getVert_succ (i := i) (by omega)) hne).trans
-          (ih (by omega))
+        have hs := cutSubtree_child_subset hT.2.1 (P.adj_getVert_succ (i := i) (by omega)) hne
+        simpa using hs.trans (ih (by omega))
     have hp (i : ℕ) (hi : 1 ≤ i) (hin : i ≤ P.length) (hm : 2 ≤ m (v i)) :
         T.degree (v (i - 1)) = 2 ∧ m (v (i - 1)) ≤ 1 ∧ m (v (i - 1)) + m (v i) ≤ k := by
       have hne : i ≠ 1 := by
@@ -2942,7 +2942,6 @@ private theorem selected_branch_score [Fintype V]
             (T.mem_neighborFinset _ _).mpr (hprev i hi hin.le).symm⟩
         have hcard := Finset.card_le_card hsub
         rwa [Finset.card_insert_of_notMem (by
-          change c ∉ {v (i + 1), v (i - 1)}
           exact fun hv => (Finset.mem_insert.mp hv).elim hcs
             (fun hv => hcp (Finset.mem_singleton.mp hv))),
           Finset.card_insert_of_notMem (by simp [hne]), Finset.card_singleton,
@@ -3014,6 +3013,100 @@ private theorem selected_branch_score [Fintype V]
       (fun i => by simp [R, Walk.getVert_cons]) rfl
       (by simpa [R] using hRootLight he) (fun h => by omega)
     simpa [R, he] using hs
+
+private theorem selected_leaf_incidence_le [Fintype V]
+    {G : SimpleGraph V} {k : ℕ} (hk : 3 ≤ k) {X : Finset V}
+    {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
+    (hdeg : ∀ v, T.degree v ≤ k)
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
+      IsBoundedTreeOn G k Y R → #Y ≤ #X)
+    (hmin : ∀ R, IsBoundedTreeOn G k X R → #(leaves T) ≤ #(leaves R))
+    {w : V} (hw : w ∉ X) {x y : (↑X : Type _)} (hyw : G.Adj y.val w)
+    (hxy : T.Adj x y) (htight : T.degree x + T.degree y = k + 2)
+    (u : BranchIndex T x y → (↑X : Type _)) (hu : Function.Injective u)
+    (hbranch : ∀ i, u i ∈ branchVertices (branchComponentEquiv hT.2.1 hxy i) ∧
+      T.degree (u i) = 1)
+    (hindep : G.IsIndepSet (((leaves T).image Subtype.val : Finset V) : Set V))
+    (hxside : ∀ {i j : BranchIndex T x y}, i ≠ j → branchHead i = x → branchHead j = x →
+      ∀ v ∈ branchVertices (branchComponentEquiv hT.2.1 hxy j), G.Adj (u i).val v.val →
+        ∃ c, T.Adj v c ∧ T.degree v + T.degree c = k + 2) :
+    ∑ z ∈ X, #((Finset.univ.image (fun i => (u i).val)).filter fun a => G.Adj z a) ≤ #X - 1 := by
+  let U := Finset.univ.image u
+  let m := leafIncidence G U
+  let B (j : BranchIndex T x y) := branchVertices (branchComponentEquiv hT.2.1 hxy j)
+  let E (j : BranchIndex T x y) := branchHead j = x ∧ T.degree x = 2 ∧ 2 ≤ m (branchRoot j).val
+  let f (v : (↑X : Type _)) : ℤ := 1 - (m v : ℤ)
+  have hCard := card_branchIndex_of_tight hxy htight
+  have hpart : Finset.univ.biUnion B = (Finset.univ.erase x).erase y := by
+    ext v
+    simp only [Finset.mem_biUnion, Finset.mem_erase, Finset.mem_univ, true_and, and_true]
+    refine ⟨fun ⟨j, hv⟩ => ?_, fun ⟨hvy, hvx⟩ => ?_⟩
+    · obtain ⟨hv, _⟩ := mem_branchVertices.mp hv
+      exact ⟨hv.2, hv.1⟩
+    · exact (existsUnique_branch_of_ne hT.2.1 hxy hvx hvy).exists
+  have hdisj : Set.PairwiseDisjoint (↑(Finset.univ : Finset (BranchIndex T x y)) :
+      Set (BranchIndex T x y)) B := by
+    intro i _ j _ hij
+    apply Finset.disjoint_left.mpr
+    intro v hi hj
+    obtain ⟨hv, _⟩ := mem_branchVertices.mp hi
+    obtain ⟨a, _, ha⟩ := existsUnique_branch_of_ne hT.2.1 hxy hv.1 hv.2
+    exact hij ((ha i hi).trans (ha j hj).symm)
+  have hm (v : (↑X : Type _)) : m v =
+      #((Finset.univ.image (fun i => (u i).val)).filter fun a => G.Adj v.val a) := by
+    change leafIncidence G U v = _
+    rw [leafIncidence_image]
+    have hImage : U.image Subtype.val = Finset.univ.image (fun i => (u i).val) := by
+      simp only [U, Finset.image_image, Function.comp_def]
+    rw [hImage]
+  have hheads := (branch_leaves_head_incidence hT hdeg hmax hmin hw hyw hxy htight u hu hbranch).2
+  have hb (j : BranchIndex T x y) : (if E j then (0 : ℤ) else 1) ≤ ∑ v ∈ B j, f v := by
+    have hs := selected_branch_score hk hT hdeg hmax hmin hw hyw hxy htight
+      u hu hbranch hindep j (fun hi hix hjx v hv hadj => hxside hi hix hjx v hv hadj)
+    simpa only [subtreeScore, cutSubtree_eq_branch hT.2.1 hxy j] using hs
+  have hsplit : (∑ v, f v) = (∑ j, ∑ v ∈ B j, f v) + f y + f x := by
+    rw [← Finset.sum_biUnion hdisj, hpart,
+      Finset.sum_erase_add (s := Finset.univ.erase x) f
+        (Finset.mem_erase.mpr ⟨hxy.ne.symm, Finset.mem_univ _⟩),
+      Finset.sum_erase_add (s := Finset.univ) f (Finset.mem_univ x)]
+  have htotal : (1 : ℤ) ≤ ∑ v, f v := by
+    rw [hsplit]
+    have hlower : (∑ j, if E j then (0 : ℤ) else 1) ≤ ∑ j, ∑ v ∈ B j, f v :=
+      Finset.sum_le_sum (fun j _ => hb j)
+    by_cases hex : ∃ j, E j
+    · obtain ⟨j, hj⟩ := hex
+      have hE (i : BranchIndex T x y) : E i ↔ i = j :=
+        ⟨fun hi => x_side_branch_unique_of_degree_two hxy hj.2.1 hi.1 hj.1,
+          fun he => he.symm ▸ hj⟩
+      simp only [hE, ← Finset.sum_erase_add (s := Finset.univ)
+        (fun i => if i = j then (0 : ℤ) else 1) (Finset.mem_univ j),
+        ite_eq_left, add_zero] at hlower
+      have hconst : (∑ i ∈ Finset.univ.erase j, if i = j then (0 : ℤ) else 1) = (k : ℤ) - 1 := by
+        rw [Finset.sum_congr rfl (g := fun _ => (1 : ℤ)) (fun i hi =>
+          ite_eq_right (Finset.mem_erase.mp hi).1)]
+        simp [Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, hCard]
+        omega
+      rw [hconst] at hlower
+      have hHead : m x + m y ≤ k := by
+        rw [hm, hm]
+        exact (hheads.2 j hj.1 hj.2.1 (by simpa only [← hm] using hj.2.2)).2
+      dsimp [f] at *
+      omega
+    · have hconst : (∑ i, if E i then (0 : ℤ) else 1) = (k : ℤ) := by
+        simp [show ∀ i, ¬ E i from fun i hi => hex ⟨i, hi⟩, hCard]
+      rw [hconst] at hlower
+      have hHead : m x + m y ≤ k + 1 := by simpa only [hm] using hheads.1
+      dsimp [f] at *
+      omega
+  have hsum : (∑ v, m v) = ∑ z ∈ X,
+      #((Finset.univ.image (fun i => (u i).val)).filter fun a => G.Adj z a) := by
+    simp_rw [hm]
+    rw [← Finset.sum_attach X]
+    rfl
+  rw [← hsum]
+  simp only [f, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, mul_one,
+    Finset.card_univ, Fintype.card_coe, ← Nat.cast_sum] at htotal
+  omega
 
 private noncomputable def tightNeighbors [Fintype V] (T : SimpleGraph V) (k : ℕ) (y : V) :
     Finset V :=
@@ -3311,23 +3404,12 @@ private theorem sharp_witness_of_leaf_incidence [Fintype V] {G : SimpleGraph V} 
         Nat.add_le_add_left (hS.trans (by omega)) _
       _ = _ := by omega
 
-/-- A counterexample to the integer degree-sum bound requires `3 ≤ k` and has a maximum-order,
-minimum-leaf proper tree of maximum degree at most `k`. Its leaves are independent
-in the ambient graph, and no `k` of them have ambient degree sum at most its order minus one. -/
-theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : ℕ}
+private theorem no_spanning_tree_and_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : ℕ}
     (hk : 2 ≤ k) (hG : G.Connected)
     (hno : ¬ ∃ T ≤ G, T.IsTree ∧ AdjacentDegreeBound k T)
     (hI : ¬ ∃ I : Finset V, G.IsIndepSet (I : Set V) ∧ #I = k + 1 ∧
       k * (∑ v ∈ I, G.degree v) ≤ (k + 1) * (Fintype.card V - 2)) :
-    3 ≤ k ∧ ∃ (X : Finset V) (T : SimpleGraph (↑X : Type _)), IsBoundedTreeOn G k X T ∧
-      #X < Fintype.card V ∧ (∀ a, T.degree a ≤ k) ∧
-      (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X) ∧
-      (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R →
-        #Y = #X → #(leaves T) ≤ #(leaves R)) ∧
-      G.IsIndepSet (((leaves T).image Subtype.val : Finset V) : Set V) ∧
-      ¬ ∃ U : Finset V, #U = k ∧
-        (∀ u ∈ U, ∃ a : (↑X : Type _), a.val = u ∧ T.degree a = 1) ∧
-        ∑ v ∈ U, G.degree v ≤ #X - 1 := by
+    False := by
   have := hG.nonempty
   obtain ⟨X, T₀, ht₀, hmax, hmin₀⟩ := exists_extremal_tree G k
   have hX : #X < Fintype.card V := by
@@ -3358,7 +3440,7 @@ theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : �
       (fun Y S hS hY => hRl ▸ hmin₀ Y S hS hY))
   obtain ⟨w, y, _, hw, hyw, _, _, hcard⟩ :=
     boundary_of_maximal_tree hG ht₀ hX (hcap T₀ ht₀ rfl) hmax
-  obtain ⟨T, ht, hTl, hIndep, _⟩ :=
+  obtain ⟨T, ht, hTl, hIndep, hxside⟩ :=
     exists_boundary_tree_with_x_side_incidence hk ht₀ hmax
       (fun R hR => hmin₀ X R hR rfl) hcap hw hyw
   have hdeg := hcap T ht hTl
@@ -3379,7 +3461,6 @@ theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : �
     obtain ⟨a, b, hab, ha, hb, _, hsum⟩ :=
       extremal_path_endpoints ht hdeg hmax hw hyw hcard
     have hab' : a.val ≠ b.val := fun h => hab (Subtype.ext h)
-    exfalso
     apply hleafWitness {a.val, b.val}
     · simp [hab']
     · intro u hu
@@ -3388,8 +3469,45 @@ theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : �
       · exact ⟨a, rfl, ha⟩
       · exact ⟨b, rfl, hb⟩
     · simpa [Finset.sum_insert, hab'] using hsum
-  refine ⟨by omega, X, T, ht, hX, hdeg, hmax, hmin, hIndep, ?_⟩
-  rintro ⟨U, hUc, hleaf, hsum⟩
-  exact hleafWitness U hUc hleaf hsum
+  have hk3 : 3 ≤ k := by omega
+  obtain ⟨x, hyx, hyxt⟩ :=
+    (old_neighbors_of_maximal_tree ht hdeg hmax hw).2.1 y hyw.symm
+  have hxy := hyx.symm
+  have hxyt : T.degree x + T.degree y = k + 2 := by omega
+  obtain ⟨u, hu, hb⟩ := exists_branch_leaves ht.2.1 hxy
+  let U := Finset.univ.image (fun i => (u i).val)
+  have hUc : #U = k := by
+    change #(Finset.univ.image (Subtype.val ∘ u)) = k
+    rw [Finset.card_image_of_injective _ (Subtype.val_injective.comp hu), Finset.card_univ,
+      card_branchIndex_of_tight hxy hxyt]
+  have hleaf : ∀ a ∈ U, ∃ b : (↑X : Type _), b.val = a ∧ T.degree b = 1 := by
+    intro a ha
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp ha
+    exact ⟨u i, rfl, (hb i).2⟩
+  have hsum := selected_leaf_incidence_le hk3 ht hdeg hmax (fun R hR => hmin X R hR rfl)
+    hw hyw hxy hxyt u hu hb hIndep
+    (fun hij hi hj z hz hadj => hxside hxy hxyt hij hi hj (hb _).2 (hb _).1 hz hadj)
+  apply hleafWitness U hUc hleaf
+  rw [leaf_degree_sum_eq_incidence_count ht hdeg hmax hleaf]
+  exact hsum
+
+/-- A counterexample to the integer degree-sum bound requires `3 ≤ k` and has a maximum-order,
+minimum-leaf proper tree of maximum degree at most `k`. Its leaves are independent
+in the ambient graph, and no `k` of them have ambient degree sum at most its order minus one. -/
+theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hk : 2 ≤ k) (hG : G.Connected)
+    (hno : ¬ ∃ T ≤ G, T.IsTree ∧ AdjacentDegreeBound k T)
+    (hI : ¬ ∃ I : Finset V, G.IsIndepSet (I : Set V) ∧ #I = k + 1 ∧
+      k * (∑ v ∈ I, G.degree v) ≤ (k + 1) * (Fintype.card V - 2)) :
+    3 ≤ k ∧ ∃ (X : Finset V) (T : SimpleGraph (↑X : Type _)), IsBoundedTreeOn G k X T ∧
+      #X < Fintype.card V ∧ (∀ a, T.degree a ≤ k) ∧
+      (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X) ∧
+      (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R →
+        #Y = #X → #(leaves T) ≤ #(leaves R)) ∧
+      G.IsIndepSet (((leaves T).image Subtype.val : Finset V) : Set V) ∧
+      ¬ ∃ U : Finset V, #U = k ∧
+        (∀ u ∈ U, ∃ a : (↑X : Type _), a.val = u ∧ T.degree a = 1) ∧
+        ∑ v ∈ U, G.degree v ≤ #X - 1 := by
+  exact (no_spanning_tree_and_no_sharp_witness hk hG hno hI).elim
 
 end D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
