@@ -16,7 +16,19 @@ Lean statement: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.runVertic
 
 Fix the first four weak cuts and vary the fifth. A remaining cut begins a run if its predecessor in that row is unavailable. The run ends immediately before the first subsequent unavailable position, including the sentinel beyond the rectangle. The first cut labels the run in lexicographic order. Each available cut corresponds uniquely to its label and rank, and the run contains one cut at every rank from its inclusive start up to its exclusive end.
 
-**Theorem 1.2 (Quotient coefficients count endpoint differences).**
+**Theorem 1.2 (Integral divisibility of the residual census).**
+
+Lean statement: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.residual_divisibility`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.residual_divisibility` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For total n at least nine with gcd(n,6)=3, the exact residual census is divisible by the six-term geometric sum over the integers. The Gaussian hook identity gives a product identity whose even factors cancel. The correction contributes the factor 1+q³. Reducing the remaining geometric sums modulo 1+q+q² supplies the second factor. The reduced denominator is coprime to the divisor over the rationals, and monic division transfers divisibility to the integers.
+
+**Theorem 1.3 (Quotient coefficients count endpoint differences).**
 
 Lean statement: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.quotient_coeff_eq_endpoint_prefix`
 
@@ -28,7 +40,7 @@ Lean statement: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.quotient_
 
 If the complementary rank polynomial equals (1+q+⋯+q⁵)H, multiplication by 1−q turns each run into its start monomial minus its exclusive-end monomial. The product also equals (1−q⁶)H. Comparing coefficients and summing in steps of six shows that the coefficient of q^t in H counts starts minus ends through rank t in the residue class of t. Above both the degree and all endpoints, the same formula gives equality of the endpoint totals in each residue.
 
-**Definition 1.3 (Statistic on positive compositions).**
+**Definition 1.4 (Statistic on positive compositions).**
 
 Lean statement: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.statistic`
 
@@ -45,6 +57,7 @@ Match endpoints in each residue by rank and then by lexicographic label. At each
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.quotient_coeff_eq_endpoint_prefix`
+- Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.residual_divisibility`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.runVertices`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.statistic`
 - Dependency: [D5/S3/Combinatorics/Compositions/PrellbergSixPartCorrection](PrellbergSixPartCorrection.md)
