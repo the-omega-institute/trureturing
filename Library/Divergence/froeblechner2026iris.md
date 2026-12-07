@@ -246,8 +246,8 @@ odd-entropy envelope and f(y)=2y−g(y), the resulting upper bound is
 rC+f(a)/a+O(1/r), with f(a)/a approximately 0.132525437253 nats.
 
 An independent coordinate construction gives a limit inferior of
-S_r−rC of at least 0.077688473680 nats. The dual lines of a maximal
-four-arc give the larger lower bound 0.089986450488 nats for the
+S_r−rC exceeding 0.077688473678 nats. The dual lines of a maximal
+four-arc raise the certified lower bound to 0.089986450485 nats for the
 limit superior. The construction retains lines until the covered
 fraction reaches the envelope-optimal input weight. On each
 noncandidate line a concentration estimate controls the output
