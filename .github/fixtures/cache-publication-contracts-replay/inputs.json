@@ -1,0 +1,45 @@
+{
+  "base": "1cda96d577d372553a68072fd7f521e7e03aa475",
+  "profile": "Meta/cache-publish-contracts/mise.toml",
+  "recipe": "# Source c0966f30424a3625c463157050a7a2b3d8133f53\n[tools.\"http:trureturing-cache-publish-contracts\"]\nversion = \"0.1.0-alpha.1.pr.219\"\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.1.pr.219/trureturing-cache-publish-contracts.tar.gz\"\nchecksum = \"sha256:02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32\"\nstrip_components = 0\nbin_path = \"bin\"\n",
+  "caller": "tools/tests/StrataLint.Cache.Tests/LeanCachePublishTests.cs",
+  "removed": [
+    "tools/tests/StrataLint.ScriptTests/Fixtures/cache_fixture.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/cache_publication_contract.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/cache_snapshot_contract.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/lean_input_contract.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/pr_cache_contract.py"
+  ],
+  "component": {
+    "tag": "cache-publish-contracts-v0.1.0-alpha.1.pr.219",
+    "sha": "c0966f30424a3625c463157050a7a2b3d8133f53",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/cache-publish-contracts-v0.1.0-alpha.1.pr.219",
+    "asset": "https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.1.pr.219/trureturing-cache-publish-contracts.tar.gz",
+    "sha256": "02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32",
+    "pr": 219,
+    "run": 47519423882,
+    "native": {
+      "macos-15": {
+        "job": 145672196861,
+        "sha256": "02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32"
+      },
+      "ubuntu-24.04-arm": {
+        "job": 145672196939,
+        "sha256": "02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32"
+      }
+    }
+  },
+  "previous": {
+    "version": "v0.1.1-pr.133.333.ga7985b1df1fd",
+    "sha256": "17d5c556b6ec4a855bf2fbe719dfafe044c1335a073d87f05dfb82f207640c83",
+    "source_sha": "a7985b1df1fda32edec2877343d7bd0494961163",
+    "previous_pin": "dfee2c096b631392fda94d44d849a6f7bc6b3cac"
+  },
+  "selected": {
+    "version": "v0.1.1-pr.219.335.g3c02717ff164",
+    "sha256": "c70485beb5b32ccf10e4b601ef308e9e74fdb93f692282a972d602b5830cf094",
+    "source_sha": "3c02717ff164bcf89613afee2037984bbfbbd322",
+    "previous_pin": "f6b5f304bcb9a78d02173af7e24bdfb9b2d5d60f"
+  },
+  "blob": "f6b5f304bcb9a78d02173af7e24bdfb9b2d5d60f"
+}
