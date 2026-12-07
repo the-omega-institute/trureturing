@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics;
 internal sealed class TwoPulseOrderDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Quantum/Dynamics/TwoPulseOrder.";
-    private static readonly LibraryNoteRef Switch = LibraryNoteRef.Create("D5/L/Quantum/aslanbas2026entangling");
+    private static readonly LibraryNoteRef Switch = LibraryNoteRef.Create("D5/L/HilbertOperators/aslanbas2026entangling");
 
     private static Formula Square(Formula x) => Seq(x, Caret, Grp(D(2)));
     private static Formula Parens(Formula x) => Seq(Open, x, Close);
