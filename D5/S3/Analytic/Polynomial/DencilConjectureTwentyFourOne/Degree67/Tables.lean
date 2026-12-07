@@ -1,0 +1,17 @@
+/- GID: D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne/Degree67/Tables
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Analytic/Polynomial/DencilEndpointFinite67.endpoint_minimum_degree_67; instance=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne/Degree67.degree_67_checked
+   digest: Share the checked degree-67 coefficient and Bernstein tables. -/
+import D5.S3.Analytic.Polynomial.DencilEndpointPackedReplay
+
+namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum.Degree67
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+noncomputable def tables : PackedEndpointTables 67 := by
+  dencil_packed_tables 67
+
+end D5.S3.Analytic.Polynomial.DencilEndpointMinimum.Degree67

@@ -26,9 +26,9 @@ and Corollary 16 tensorize local quadratic growth at arbitrary rank for
 Section VI (Discussion), page 21 of the [PDF](https://arxiv.org/pdf/2612.06433v1),
 asks whether singular local minima without quadratic growth tensorize.
 
-The crossing-subspace theorem establishes a partial result on the source
-question. The general question for singular local minima remains open.
-[Complete proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1782)
+The crossing-subspace theorem and the two criteria below are separate
+results in the [formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1782). The general case where neither factor
+has quadratic growth remains open.
 
 ## Quantitative crossing-subspace theorem
 
@@ -150,5 +150,118 @@ matrix `Y` to output `YY*`. Its Rényi entropy is
 `H_α(YY*)=log(f_p(Y))/(1−α)`. This increasing smooth change of objective
 near `f_p(X)>0` preserves the local minimum and the stated growth scales;
 `f_p(X)=∏_i q_i` also gives additivity at the product point. The crossing
-assumption and the Schur condition on `ker Q_i` delimit this paper result.
-The full proof is available with the Lean formalization target.
+assumption and the Schur condition on `ker Q_i` delimit the crossing-subspace
+result. The full proof is available with the Lean formalization target.
+
+## Mixed-form sufficient criterion for 2/3≤α<1
+
+For two normalized local minima, let the mixed tangent space be
+`(K_1∩X_1^⊥)⊗(K_2∩X_2^⊥)`. Suppose the regular quadratic form of
+the product is positive definite on mixed directions with zero
+null–null compression. Then the product remains a local minimum for
+`2/3≤α<1`. The product is strict modulo phase if both factors are
+strict. The curvature condition follows from Yang–Gour's coefficient
+comparison when either factor has quadratic growth. Thus one such
+factor suffices with an arbitrary local minimum in the other factor,
+including singular minima with flatter growth. The mixed-form criterion
+itself requires neither factor to have quadratic growth and remains a
+separate sufficient case.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1782#issuecomment-7496912824)
+
+The positive singular cluster is smooth. The small cluster gives
+strong convexity transverse to the null-compression kernel, with a
+modulus that grows as its operator norm tends to zero. In moving
+Schmidt coordinates this gives a uniform quadratic bound in mixed
+directions. Hölder descent bounds the projective gradient of each
+factor by its objective increment to the power `(p−1)/p`. The mixed
+first derivative factors as the tensor product of these gradients.
+For `p>4/3` the squared product is higher order than the sum of the
+factor increments. At `p=4/3`, the gradient projected onto directions
+with zero null compression has a vanishing Hölder coefficient near
+the minimizing point. The diverging transverse modulus absorbs the
+remaining part of the mixed derivative.
+
+## One-factor quadratic growth for every 1/2<α<1
+
+**Paper theorem.** Fix `1<p=2α<2`. Let `X_i` be Hilbert–Schmidt unit
+local minima of `f_p(T)=Tr|T|^p` on the unit spheres of finite-dimensional
+complex-linear rectangular matrix spaces `K_i`. Write `q_i=f_p(X_i)`.
+Projective quadratic growth at `X_i` means that, for some `c,ε>0`,
+
+```text
+f_p(Y) − q_i ≥ c dist_HS(Y,𝕋X_i)²
+    (Y∈K_i, ‖Y‖HS=1, dist_HS(Y,𝕋X_i)<ε),
+𝕋X_i = {λX_i : |λ|=1}.
+```
+
+If either factor has this growth, then `X_1⊗X_2` is a local minimum
+on the unit sphere of `K_1⊗K_2`, at arbitrary rank. If both factor
+minima are strict modulo phase, so is the product. The partner may have
+growth flatter than quadratic. By
+[Yang–Gour, Theorem 15](https://arxiv.org/pdf/2612.06433v1), group all
+quadratic-growth factors into one quadratic-growth factor and apply this
+two-factor theorem to the possible remaining factor. Thus any finite
+number of local minima tensorize when all but at most one have quadratic
+growth. The product is strict modulo phase if every factor is strict.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1782#issuecomment-7499025404)
+
+Assume the first factor has quadratic growth. Use Hilbert–Schmidt norms
+and real Hilbert–Schmidt pairings unless marked otherwise. In moving Schmidt coordinates a nearby unit
+matrix is `(U⊗V+W)/√(1+‖W‖²)`, where `U,V` are unit and
+`W∈(K_1∩U^⊥)⊗(K_2∩V^⊥)`. Put `F=f_p(U)f_p(V)` and
+`δ_1=f_p(U)−q_1`, `δ_2=f_p(V)−q_2`. Smoothly split the factor
+singular clusters as `U=A_1⊕B_1`, `V=A_2⊕B_2`, with invertible
+large blocks `A_i` and `B_i→0`. Let `B=B(U,V,W)` be the product's
+small singular block in smooth row and column frames, `B_0=B(U,V,0)`
+and `E=B−B_0=L_{U,V}W+O(‖W‖²)`, where `L_{U,V}` is compression
+to the product small row and column spaces at `W=0`. Set
+
+```text
+J(T) = U_T diag(σ_j(T)^(p−1)) V_T*   for an SVD of T,
+D_p(B,B_0) = f_p(B) − f_p(B_0) − p⟨J(B_0),B−B_0⟩.
+```
+
+Yang–Gour's coefficient comparison, Lemmas 7, 13 and 14 and the argument
+of Theorem 15 give positive regular curvature on mixed directions in
+`ker L` at the base: the first factor has positive regular curvature,
+the second nonnegative curvature. Strong convexity of the small cluster
+absorbs the negative compression term while retaining half its Bregman
+divergence. Uniformly near the base, for some `κ>0`,
+
+```text
+f_p(U⊗V+W) − F(1+‖W‖²)^(p/2)
+  ≥ p⟨J(U)⊗J(V),W⟩ + κ‖W‖² + (1/2)D_p(B,B_0).
+```
+
+Let `G_2` be the orthogonal projection of `J(V)` onto `K_2∩V^⊥`;
+stationarity gives `‖G_2‖=o(1)`. The smooth large-block derivative
+costs at most `(κ/4)‖W‖²+o(1)δ_1` by first-factor quadratic growth.
+For the small derivative, pinch the product small block to the matched
+partition `(small factor 1⊗all factor 2)⊕(large factor 1⊗small factor 2)`.
+Here `(B_0)_11=B_1⊗V`. Convexity and the block-diagonal base and gradient
+give `D_p(B,B_0)≥D_p(B_11,B_1⊗V)` even for rectangular blocks.
+Retain this divergence at the scale `b=‖B_1‖`: for `‖T_0‖≤Cb`,
+`‖S‖≤ε b^(p−1)` and `0≤ε≤1`, the scaled Fenchel estimate is
+
+```text
+(1/2)D_p(T,T_0) + ⟨S,T−T_0⟩ ≥ −C'ε² b^p.
+```
+
+For `b=0`, `S=0`. For `b>0`, scale by `b` and use the locally Lipschitz
+gradient of the conjugate of `f_p/2`, a constant multiple of the Schatten
+`p'`-power with `p'=p/(p−1)>2`. Apply the estimate with
+`T=B_11`, `T_0=B_1⊗V` and `S=pJ(B_1)⊗G_2`.
+Replacing `(L_{U,V}W)_11` by `E_11` costs an absorbable
+`O(b^(p−1)‖G_2‖‖W‖²)`. The remaining negative cost is
+`C‖G_2‖²b^p=o(1)δ_1`, since the large factor-1 objective has a
+stationary smooth restriction and quadratic growth gives `b^p≤Cδ_1`.
+This retains the first factor's scale throughout, for every `1<p<2`.
+After normalization, absorb the error into the nonnegative increment
+`F−q_1q_2=q_2δ_1+q_1δ_2+δ_1δ_2`, leaving a positive multiple of
+`‖W‖²`. This proves local minimality and, when both factors are strict,
+strictness modulo phase.
+
+The same coefficient-matrix dictionary gives the theorem for arbitrary
+finite-dimensional channel pairs throughout the open interval `1/2<α<1`.
+The general case with neither factor having
+quadratic growth is not settled by this one-factor theorem.
