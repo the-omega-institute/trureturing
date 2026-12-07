@@ -6,7 +6,6 @@
    utility: kind=checker; basis=terminal=gid:D5/S3/Analytic/Polynomial/DencilEndpointFinite25.endpoint_minimum_degree_25; instance=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne/Degree25.degree_25_checked
    digest: Certify Dencil's endpoint minimum at degree 25. -/
 import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree25
-import D5.S3.Analytic.Polynomial.DencilEndpointPackedBatch
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 

@@ -24,8 +24,9 @@ internal sealed class DencilEndpointFinite25Document : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Paragraph(Text(
                 "The packed replay checks the signed integer convolution and the coefficient "
-                + "tables. It verifies all 49 parameter rows, indexed 0 through 48, using "
-                + "scaled Bernstein coefficients and midpoint subdivisions with depth at most "
-                + "eight. Endpoint certificate soundness gives the comparison on the full "
-                + "real intervals, including α = 2 and both comparison endpoints.")))));
+                + "tables. One batch verifies all 49 parameter rows, indexed 0 through 48, "
+                + "using scaled Bernstein coefficients and the shortened midpoint recurrence "
+                + "with subdivision depth at most eight. Endpoint certificate soundness gives "
+                + "the comparison on the full real intervals, including α = 2 and both "
+                + "comparison endpoints.")))));
 }
