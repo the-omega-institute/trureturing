@@ -1752,12 +1752,13 @@ private theorem no_two_leaf_incidences_across_nested_cuts [Fintype V]
     {G : SimpleGraph V} {k : ℕ} (hk : 2 ≤ k) {X : Finset V}
     {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
     (hdeg : ∀ v, T.degree v ≤ k)
-    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
-      IsBoundedTreeOn G k Y R → #Y ≤ #X)
     (hmin : ∀ R, IsBoundedTreeOn G k X R → #(leaves T) ≤ #(leaves R))
     {h c a z u t : (↑X : Type _)} (haz : T.Adj a z)
     (hstem : (T.deleteEdges {s(a, z)}).Adj h c)
-    (hh : 3 ≤ T.degree h ∨ ∃ w ∉ X, G.Adj h.val w)
+    (hh : 3 ≤ T.degree h ∨
+      (∃ w ∉ X, G.Adj h.val w) ∧
+        (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
+          IsBoundedTreeOn G k Y R → #Y ≤ #X))
     (hu : T.degree u = 1) (ht : T.degree t = 1)
     (hut : u ≠ t) (huh : u ≠ h) (hth : t ≠ h)
     (huz : G.Adj u.val z.val) (hta : G.Adj t.val a.val)
@@ -1847,7 +1848,7 @@ private theorem no_two_leaf_incidences_across_nested_cuts [Fintype V]
     by_cases hv : v = u ∨ v = t
     · exact (hsmall v hv).trans hk
     · exact (hstable v hv).trans (hdeg v)
-  rcases hh with hh | ⟨w, hw, hhw⟩
+  rcases hh with hh | ⟨⟨w, hw, hhw⟩, hmax⟩
   · have hsmall (v : (↑X : Type _)) (hv : v = u ∨ v = t) : Q.degree v ≤ 2 :=
       hv.elim (fun hv => hv ▸ huQ.le) (fun hv => hv ▸ htQ.le)
     have hstable (v : (↑X : Type _)) (hv : ¬ (v = u ∨ v = t)) : Q.degree v ≤ T.degree v := by
@@ -1964,7 +1965,8 @@ private theorem no_two_branch_predecessor_incidences [Fintype V]
       (hinside : (T.deleteEdges {s(h, c)}).Reachable c a)
       (houtside : ∀ {b : BranchIndex T x y}, b ≠ j →
         (T.deleteEdges {s(h, c)}).Reachable h (u b)) : False := by
-    apply no_two_leaf_incidences_across_nested_cuts hk hT hdeg hmax hmin haz hstem hh
+    apply no_two_leaf_incidences_across_nested_cuts hk hT hdeg hmin haz hstem
+      (hh.imp id (fun h => ⟨h, hmax⟩))
       (hbranch i).2 (hbranch t).2 (fun h => hit (hu h)) hih hth huz hta hp hinside
       (houtside hij)
     by_cases htj : t = j
@@ -2004,6 +2006,67 @@ private theorem no_two_branch_predecessor_incidences [Fintype V]
     exact exchange (survives (branchHead_adj_root j) (hne ha).symm (hne hz).symm) hh
       (hne (hleaf i)) (hne (hleaf t)) hprefix hinside
       (fun {b} hb => branch_outside_reachable_after_stem_cut hT.2.1 hxy j (hout hb))
+
+-- The stem cut separates the entire off-path subtree from both incidence leaves.
+private theorem no_two_off_path_leaf_incidences [Fintype V]
+    {G : SimpleGraph V} {k : ℕ} (hk : 2 ≤ k) {X : Finset V}
+    {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
+    (hdeg : ∀ v, T.degree v ≤ k)
+    (hmin : ∀ R, IsBoundedTreeOn G k X R → #(leaves T) ≤ #(leaves R))
+    {s r a z u t : (↑X : Type _)} (hsr : T.Adj s r) (hs : 3 ≤ T.degree s)
+    (haz : T.Adj a z) (ha : (T.deleteEdges {s(s, r)}).Reachable r a)
+    (hz : (T.deleteEdges {s(s, r)}).Reachable r z)
+    (hu : (T.deleteEdges {s(s, r)}).Reachable s u)
+    (ht : (T.deleteEdges {s(s, r)}).Reachable s t)
+    (hul : T.degree u = 1) (htl : T.degree t = 1) (hut : u ≠ t)
+    (hua : G.Adj u.val a.val) (htz : G.Adj t.val z.val) : False := by
+  have hus : u ≠ s := fun h => by rw [h] at hul; omega
+  have hts : t ≠ s := fun h => by rw [h] at htl; omega
+  have hne {v : (↑X : Type _)} (hv : (T.deleteEdges {s(s, r)}).Reachable r v) : s ≠ v :=
+    fun h => not_reachable_across_tree_cut hT.2.1 hsr Reachable.rfl hv (h ▸ Reachable.rfl)
+  have exchange {a z u t : (↑X : Type _)} (haz : T.Adj a z)
+      (ha : (T.deleteEdges {s(s, r)}).Reachable r a)
+      (hz : (T.deleteEdges {s(s, r)}).Reachable r z)
+      (hprefix : (T.deleteEdges {s(a, z)}).Reachable r a)
+      (hu : (T.deleteEdges {s(s, r)}).Reachable s u)
+      (ht : (T.deleteEdges {s(s, r)}).Reachable s t)
+      (hul : T.degree u = 1) (htl : T.degree t = 1) (hut : u ≠ t)
+      (hus : u ≠ s) (hts : t ≠ s)
+      (hua : G.Adj u.val a.val) (htz : G.Adj t.val z.val) : False := by
+    have hstem : (T.deleteEdges {s(a, z)}).Adj s r := deleteEdges_adj.mpr
+      ⟨hsr, fun he => (Sym2.eq_iff.mp he).elim (fun h => hne ha h.1) (fun h => hne hz h.1)⟩
+    exact no_two_leaf_incidences_across_nested_cuts hk hT hdeg hmin haz hstem (Or.inl hs)
+      htl hul hut.symm hts hus htz hua hprefix ha ht (Or.inl hu)
+  rcases reaches_cut_endpoint hT.2.1 a z r with hp | hp
+  · exact exchange haz ha hz hp hu ht hul htl hut hus hts hua htz
+  · apply exchange haz.symm hz ha _ ht hu htl hul hut.symm hts hus htz hua
+    simpa only [Sym2.eq_swap] using hp
+
+-- At an occupied pair, each incidence set is a singleton with the same leaf.
+private theorem off_path_adjacent_incidence_le_one [Fintype V]
+    {G : SimpleGraph V} {k : ℕ} (hk : 2 ≤ k) {X : Finset V}
+    {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
+    (hdeg : ∀ v, T.degree v ≤ k)
+    (hmin : ∀ R, IsBoundedTreeOn G k X R → #(leaves T) ≤ #(leaves R))
+    {s r a z : (↑X : Type _)} (hsr : T.Adj s r) (hs : 3 ≤ T.degree s)
+    (haz : T.Adj a z) (ha : (T.deleteEdges {s(s, r)}).Reachable r a)
+    (hz : (T.deleteEdges {s(s, r)}).Reachable r z) (U : Finset (↑X : Type _))
+    (hU : ∀ u ∈ U, T.degree u = 1 ∧ (T.deleteEdges {s(s, r)}).Reachable s u)
+    (haOcc : (U.filter fun u => G.Adj u.val a.val).Nonempty)
+    (hzOcc : (U.filter fun u => G.Adj u.val z.val).Nonempty) :
+    #(U.filter fun u => G.Adj u.val a.val) ≤ 1 ∧
+      #(U.filter fun u => G.Adj u.val z.val) ≤ 1 := by
+  have same {u t : (↑X : Type _)} (hua : u ∈ U.filter fun u => G.Adj u.val a.val)
+      (htz : t ∈ U.filter fun u => G.Adj u.val z.val) : u = t := by
+    obtain ⟨hu, hua⟩ := Finset.mem_filter.mp hua
+    obtain ⟨ht, htz⟩ := Finset.mem_filter.mp htz
+    by_contra hne
+    exact no_two_off_path_leaf_incidences hk hT hdeg hmin hsr hs haz ha hz
+      (hU u hu).2 (hU t ht).2 (hU u hu).1 (hU t ht).1 hne hua htz
+  obtain ⟨u, hu⟩ := haOcc
+  obtain ⟨t, ht⟩ := hzOcc
+  exact ⟨Finset.card_le_one.mpr (fun _ hv _ hw => (same hv ht).trans (same hw ht).symm),
+    Finset.card_le_one.mpr (fun _ hv _ hw => (same hu hv).symm.trans (same hu hw))⟩
 
 private noncomputable def tightNeighbors [Fintype V] (T : SimpleGraph V) (k : ℕ) (y : V) :
     Finset V :=
