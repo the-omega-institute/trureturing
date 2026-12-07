@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.coordinates_distinct_and_unit` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Prime Octant Records, optimal depth of a planar phase reader*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/d4b7ca48db31321066af356ca4d3080700396dfc/books/omega-unification/en/ch15-s05-s02-prime-octant-records.md>.
 
 *Commentary.*
 
@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.table_mass` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Prime Octant Records, optimal depth of a planar phase reader*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/d4b7ca48db31321066af356ca4d3080700396dfc/books/omega-unification/en/ch15-s05-s02-prime-octant-records.md>.
 
 *Commentary.*
 
@@ -34,7 +34,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.depth_three_common_denominator` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Prime Octant Records, optimal depth of a planar phase reader*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/d4b7ca48db31321066af356ca4d3080700396dfc/books/omega-unification/en/ch15-s05-s02-prime-octant-records.md>.
 
 *Commentary.*
 
@@ -46,7 +46,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.fewer_digits_impossible` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Prime Octant Records, optimal depth of a planar phase reader*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/d4b7ca48db31321066af356ca4d3080700396dfc/books/omega-unification/en/ch15-s05-s02-prime-octant-records.md>.
 
 *Commentary.*
 
@@ -58,7 +58,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.central_descendant_mass` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Prime Octant Records, optimal depth of a planar phase reader*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/d4b7ca48db31321066af356ca4d3080700396dfc/books/omega-unification/en/ch15-s05-s02-prime-octant-records.md>.
 
 *Commentary.*
 
@@ -70,13 +70,13 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.off_center_dyadic_bound` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Prime Octant Records, optimal depth of a planar phase reader*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/d4b7ca48db31321066af356ca4d3080700396dfc/books/omega-unification/en/ch15-s05-s02-prime-octant-records.md>.
 
 *Commentary.*
 
 Each of the other 252 depth-four cells has at most seven factors of two in its reduced area denominator.
 
-The authoritative table and the conversion of the two numbering conventions are recorded in trureturing-books issue 6142, comment 7435802996, cited by formalization request 1594.
+[Chinese manuscript](https://github.com/the-omega-institute/trureturing-books/blob/d4b7ca48db31321066af356ca4d3080700396dfc/books/omega-unification/zh/ch15-s05-s02-prime-octant-records.md?plain=1#L258) · [English manuscript](https://github.com/the-omega-institute/trureturing-books/blob/d4b7ca48db31321066af356ca4d3080700396dfc/books/omega-unification/en/ch15-s05-s02-prime-octant-records.md?plain=1#L258)
 
 ## References
 
