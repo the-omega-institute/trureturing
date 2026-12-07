@@ -288,17 +288,39 @@ private theorem boundary_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k : �
     card_neighborFinset_eq_degree, htight, Fintype.card_coe] at hc
   exact ⟨d.snd, y, x, hOut, d.adj, hyx, htight, hc⟩
 
-private theorem sharp_witness_of_leaves [Fintype V] {G : SimpleGraph V} {k : ℕ} {X : Finset V}
+-- Count the same incidences by their endpoints in X, as required for the branch estimates.
+private theorem leaf_degree_sum_eq_incidence_count [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    {X : Finset V} {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
+    (hdeg : ∀ a, T.degree a ≤ k)
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X)
+    {U : Finset V} (hu : ∀ u ∈ U, ∃ a : (↑X : Type _), a.val = u ∧ T.degree a = 1) :
+    (∑ u ∈ U, G.degree u) = ∑ z ∈ X, #(U.filter fun u => G.Adj z u) := by
+  calc
+    (∑ u ∈ U, G.degree u) = ∑ u ∈ U, #(X.filter fun z => G.Adj u z) := by
+      apply Finset.sum_congr rfl
+      intro u huU
+      obtain ⟨a, rfl, ha⟩ := hu u huU
+      rw [← card_neighborFinset_eq_degree]
+      congr 1
+      ext z
+      simp only [Finset.mem_filter, mem_neighborFinset]
+      exact ⟨fun haz => ⟨leaves_confined_of_maximal_tree hT hdeg hmax ha haz, haz⟩, And.right⟩
+    _ = ∑ u ∈ U, ∑ z ∈ X, if G.Adj u z then 1 else 0 := by simp [Finset.sum_boole]
+    _ = ∑ z ∈ X, ∑ u ∈ U, if G.Adj u z then 1 else 0 := Finset.sum_comm
+    _ = _ := by simp [Finset.sum_boole, adj_comm]
+
+private theorem sharp_witness_of_leaf_incidence [Fintype V] {G : SimpleGraph V} {k : ℕ} {X : Finset V}
     {T : SimpleGraph (↑X : Type _)} (hG : G.Connected) (hT : IsBoundedTreeOn G k X T)
     (hX : #X < Fintype.card V) (hdeg : ∀ a, T.degree a ≤ k)
     (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X)
     (U : Finset V) (hU : G.IsIndepSet (U : Set V))
     (hUc : #U = k) (hu : ∀ u ∈ U, ∃ a : (↑X : Type _), a.val = u ∧ T.degree a = 1)
-    (hsum : ∑ v ∈ U, G.degree v ≤ #X - 1) :
+    (hIncidence : ∑ z ∈ X, #(U.filter fun u => G.Adj z u) ≤ #X - 1) :
     ∃ I : Finset V, G.IsIndepSet (I : Set V) ∧ #I = k + 1 ∧
       k * (∑ v ∈ I, G.degree v) ≤ (k + 1) * (Fintype.card V - 2) := by
   obtain ⟨w, _, _, hw, _, _, _, hp⟩ := boundary_of_maximal_tree hG hT hX hdeg hmax
   have hS := (old_neighbors_of_maximal_tree hT hdeg hmax hw).1
+  have hsum := (leaf_degree_sum_eq_incidence_count hT hdeg hmax hu).trans_le hIncidence
   have hwU : w ∉ U := fun h => by
     obtain ⟨a, rfl, _⟩ := hu w h
     exact hw a.property
@@ -379,6 +401,7 @@ theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : �
     exact hI (extremal_star_witness hk hX a hcard ht.1 hmin)
   refine ⟨X, T, ht, hX, hdeg, hmax, hmin, ?_⟩
   rintro ⟨U, hU, hUc, hleaf, hsum⟩
-  exact hI (sharp_witness_of_leaves hG ht hX hdeg hmax U hU hUc hleaf hsum)
+  rw [leaf_degree_sum_eq_incidence_count ht hdeg hmax hleaf] at hsum
+  exact hI (sharp_witness_of_leaf_incidence hG ht hX hdeg hmax U hU hUc hleaf hsum)
 
 end D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
