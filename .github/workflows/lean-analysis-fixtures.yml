@@ -256,18 +256,19 @@ jobs:
           if-no-files-found: error
 
   make-history-readers-fixed:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-make-history-recover-1d77941e0c-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-make-history-project-candidate-report-workspace-direct-report-content-1d77941e-tests'
     permissions:
       contents: read
+      actions: read
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04-arm]
-        case: [admission, candidate, restored_scribe]
+        case: [candidate]
     env:
-      HISTORY_STRICT_REFS: '{"origin":"7b158d30298b7d438733499abd5f8163f45beabb","candidate":"4df34fa7546e77f1e30d05b821df7833976cbb43","scribe":"0dad5d96811ce0c63c9f99685e937833520559b4","restored_scribe":"4c1738b59f28e4145c4a82bc9a292804fa8e1be4","admission":"878955031c3580309e1fbb9b8f899dff6436d48b","restored_admission":"99b2ab042c70beabe9edd0caf8bbbac894240eb4"}'
+      HISTORY_STRICT_REFS: '{"origin":"7b158d30298b7d438733499abd5f8163f45beabb","candidate":"31500f1258de847d4e6835dfda66857d6e67c327","scribe":"2b79ed41fba3e4597e56ec8a24d5be836f48b6cf","restored_scribe":"25bd17a7182c99e0ba6b960d759f31fac341a880","admission":"934b0907a32f95c9e489740ab070bcc24cb57778","restored_admission":"0fe86786e7a264897dee60338b9b354f51ac227d"}'
       HISTORY_STRICT_CASE: ${{ matrix.case }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
       GH_TOKEN: ${{ github.token }}
@@ -279,6 +280,7 @@ jobs:
           sparse-checkout: .github/fixtures/make-history-readers-fixed
           persist-credentials: false
       - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
       - uses: actions/checkout@v5
         with:
           ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
