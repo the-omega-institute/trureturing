@@ -23,7 +23,10 @@ internal sealed class HymanDivisorSumAnalyticContinuationDocument : IScribeDocum
             Blocks(
                 Paragraph(Text("The domain H is the open right half-plane in the complex exponent k. The real-axis coefficient R is the prime Euler product of Equation (9) for the normalized divisor sum, at frequency tau, divided by the factor in Equation (7). The continued coefficient A replaces the logarithm of each prime-power geometric sum by the difference of the two logarithms in its quotient form.")),
                 Paragraph(Text("The normalized local factors differ from one by a summable sequence uniformly on each smaller right half-plane. The product defines the coefficient on H, and multiplication by the exponential phase gives the finite-N main term M."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("hyman-2026-divisor-sum-analytic-continuation"),
+                ResolutionKind.Proved)))));
 
     private static Formula TheoremFormula()
     {

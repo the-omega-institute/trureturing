@@ -10,6 +10,10 @@ $$\forall \tau \in \mathbb{R}, \forall N \in \mathbb{N}, N > 0 \Rightarrow \oper
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Divisors/HymanDivisorSumAnalyticContinuation.fixed_mode_analytic_continuation` (`✓ std3`). ∎
 
+*Resolves.* `Problems/hyman-2026-divisor-sum-analytic-continuation` (proved) by `D5/S3/Arith/Divisors/HymanDivisorSumAnalyticContinuation.fixed_mode_analytic_continuation`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hyman-2026-divisor-sum-analytic-continuation","declaration_gid":"D5/S3/Arith/Divisors/HymanDivisorSumAnalyticContinuation.fixed_mode_analytic_continuation","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* James M. Hyman (2026). *Leading Digits of Divisor Sums: Explicit Oscillations and the Diophantine Discrepancy of d(n)*. DOI: [10.48550/arXiv.2612.00707](https://doi.org/10.48550/arXiv.2612.00707). URL: <https://arxiv.org/abs/2612.00707v1>.
