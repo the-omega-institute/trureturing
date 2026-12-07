@@ -209,6 +209,162 @@ theorem cubic_cube (x : RealLeech.Space) : cubic (cubic (cubic x)) = x := by
   simp only [Pi.add_apply, Pi.zero_apply] at hi hi'
   linarith
 
+private def tetradEquiv : Fin 24 ≃ Fin 6 × Fin 4 where
+  toFun := location
+  invFun p := tetrad p.1 p.2
+  left_inv i := by fin_cases i <;> rfl
+  right_inv p := by rcases p with ⟨b, j⟩; fin_cases b <;> fin_cases j <;> rfl
+
+private theorem sum_tetrad (f : Fin 24 → ℝ) :
+    (∑ i, f i) = ∑ b : Fin 6, ∑ j : Fin 4, f (tetrad b j) := by
+  calc
+    _ = ∑ p : Fin 6 × Fin 4, f (tetrad p.1 p.2) :=
+      Fintype.sum_equiv tetradEquiv _ _ (fun i =>
+        congrArg f (tetradEquiv.left_inv i).symm)
+    _ = _ := Fintype.sum_prod_type (fun p : Fin 6 × Fin 4 => f (tetrad p.1 p.2))
+
+private theorem cubic_tetrad (x : RealLeech.Space) (b : Fin 6) (j : Fin 4) :
+    cubic x (tetrad b j) =
+      (∑ k : Fin 4, (hadamard j k : ℝ) * x (tetrad b k)) / 2 := by
+  change (∑ k : Fin 4, (hadamard (location (tetrad b j)).2 k : ℝ) *
+    x (tetrad (location (tetrad b j)).1 k)) / 2 = _
+  have h := tetradEquiv.right_inv (b, j)
+  change location (tetrad b j) = (b, j) at h
+  rw [h]
+
+/-- The literal ordered block operator is an isometry for the dot-over-eight pairing. -/
+theorem cubic_pairing (x y : RealLeech.Space) :
+    RealLeech.pairing (cubic x) (cubic y) = RealLeech.pairing x y := by
+  change (1 / 8 : ℝ) * (∑ i, cubic x i * cubic y i) =
+    (1 / 8 : ℝ) * (∑ i, x i * y i)
+  congr 1
+  rw [sum_tetrad, sum_tetrad]
+  apply Finset.sum_congr rfl
+  intro b _
+  simp_rw [cubic_tetrad]
+  norm_num [hadamard, Fin.sum_univ_succ]
+  ring
+
+/-- The defect of the actual cubic map scales the complete pairing by three. -/
+theorem defect_pairing (x y : RealLeech.Space) :
+    RealLeech.pairing (x - cubic x) (y - cubic y) = 3 * RealLeech.pairing x y := by
+  have hcyc : cubic (cubic y) = -y - cubic y := by
+    have h := cubic_cyclotomic y
+    ext i
+    have hi := congrFun h i
+    simp only [Pi.add_apply, Pi.zero_apply, Pi.sub_apply, Pi.neg_apply] at hi ⊢
+    linarith
+  have h := cubic_pairing x (cubic y)
+  rw [hcyc] at h
+  simp only [map_sub, map_neg, LinearMap.sub_apply] at h ⊢
+  rw [cubic_pairing] at h ⊢
+  linarith
+
+/-- A two-coordinate signed short vector, in the original integer coordinates. -/
+def shortVector (i j : Fin 24) (a b : ℤ) : IntVector :=
+  fun k => (if k = i then 4 * a else 0) + (if k = j then 4 * b else 0)
+
+private theorem short_admissible (i j : Fin 24) (a b : ℤ)
+    (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
+    Admissible code (shortVector i j a b) := by
+  classical
+  refine ⟨0, Or.inl rfl, ?_, ?_, ?_⟩
+  · intro k
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;>
+      simp [shortVector] <;> split_ifs <;> norm_num
+  · have hz : red (fun k => (shortVector i j a b k - 0) / 2) = 0 := by
+      funext k
+      rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;>
+        simp only [red, shortVector, sub_zero, Pi.zero_apply] <;>
+        split_ifs <;> decide +kernel
+    rw [hz]
+    exact code.zero_mem
+  · simp only [shortVector, Finset.sum_add_distrib, Finset.sum_ite_eq',
+      Finset.mem_univ, ite_true, mul_zero]
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> norm_num
+
+private theorem short_square (i j : Fin 24) (hij : i ≠ j) (a b : ℤ)
+    (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
+    RealLeech.pairing (RealLeech.castLinear (shortVector i j a b))
+      (RealLeech.castLinear (shortVector i j a b)) = 4 := by
+  classical
+  have hs : ∀ k, (shortVector i j a b k : ℝ) ^ 2 =
+      (if k = i then 16 else 0) + (if k = j then 16 else 0) := by
+    intro k
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;>
+      by_cases hki : k = i <;> by_cases hkj : k = j <;>
+      simp_all [shortVector] <;> norm_num
+  change (1 / 8 : ℝ) * (∑ k, (shortVector i j a b k : ℝ) *
+    (shortVector i j a b k : ℝ)) = 4
+  simp_rw [← pow_two, hs]
+  simp [Finset.sum_add_distrib]
+  norm_num
+
+/-- Every signed two-coordinate short vector is in the actual lattice with square
+four; its defect remains in that lattice and has square twelve. -/
+theorem short_probe (i j : Fin 24) (hij : i ≠ j) (a b : ℤ)
+    (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
+    let x := RealLeech.castLinear (shortVector i j a b)
+    x ∈ RealLeech.lattice ∧ RealLeech.pairing x x = 4 ∧
+      x - cubic x ∈ RealLeech.lattice ∧
+      RealLeech.pairing (x - cubic x) (x - cubic x) = 12 := by
+  dsimp only
+  have hm := (RealLeech.mem_lattice _).mpr
+    ⟨shortVector i j a b, short_admissible i j a b ha hb, rfl⟩
+  have hn := short_square i j hij a b ha hb
+  exact ⟨hm, hn, RealLeech.lattice.sub_mem hm (cubic_mem_lattice _ hm),
+    by rw [defect_pairing, hn]; norm_num⟩
+
+/-- Disjoint coordinate supports remain orthogonal after the actual defect map. -/
+theorem defect_orthogonal (x y : RealLeech.Space)
+    (h : ∀ i, x i = 0 ∨ y i = 0) :
+    RealLeech.pairing (x - cubic x) (y - cubic y) = 0 := by
+  rw [defect_pairing]
+  have hz : RealLeech.pairing x y = 0 := by
+    change (1 / 8 : ℝ) * (∑ i, x i * y i) = 0
+    have hs : ∀ i, x i * y i = 0 := fun i => by
+      rcases h i with hi | hi <;> simp [hi]
+    simp [hs]
+  rw [hz, mul_zero]
+
+/-- The defect lattice has sharp minimum squared norm twelve. -/
+theorem defect_minimum :
+    (∀ x : RealLeech.Space, x ∈ RealLeech.lattice → x ≠ 0 →
+      12 ≤ RealLeech.pairing (x - cubic x) (x - cubic x)) ∧
+    (∃ x : RealLeech.Space, x ∈ RealLeech.lattice ∧ x ≠ 0 ∧
+      RealLeech.pairing (x - cubic x) (x - cubic x) = 12) := by
+  constructor
+  · intro x hx hn
+    obtain ⟨a, ha, rfl⟩ := (RealLeech.mem_lattice x).mp hx
+    have han : a ≠ 0 := by intro hz; apply hn; rw [hz, map_zero]
+    have hl := minimum_norm.1 a ha han
+    have hl' : (32 : ℤ) ≤ squareSum a := by
+      unfold scaledSquare at hl
+      have h32 : (32 : ℚ) ≤ (squareSum a : ℚ) := by linarith
+      exact_mod_cast h32
+    have he : RealLeech.pairing (RealLeech.castLinear a) (RealLeech.castLinear a) =
+        (squareSum a : ℝ) / 8 := by
+      simp [RealLeech.pairing, DirectLeechDuality.B, RealLeech.castLinear,
+        squareSum, pow_two, dotProduct]
+      ring
+    rw [defect_pairing, he]
+    have : (32 : ℝ) ≤ (squareSum a : ℝ) := by exact_mod_cast hl'
+    linarith
+  · let x := RealLeech.castLinear (shortVector 0 1 1 1)
+    have hp := short_probe 0 1 (by decide) 1 1 (Or.inl rfl) (Or.inl rfl)
+    refine ⟨x, hp.1, ?_, hp.2.2.2⟩
+    intro hz
+    have hn := hp.2.1
+    change RealLeech.pairing x x = 4 at hn
+    rw [hz, map_zero] at hn
+    norm_num at hn
+
+#print axioms cubic_pairing
+#print axioms defect_pairing
+#print axioms short_probe
+#print axioms defect_orthogonal
+#print axioms defect_minimum
+
 #print axioms cubic_mem_lattice
 #print axioms cubic_cyclotomic
 #print axioms cubic_cube
