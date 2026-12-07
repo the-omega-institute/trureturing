@@ -64,6 +64,14 @@ abbrev Expr (n : ℕ) := BooleanLookupFormula.Formula (Fin n ⊕ Fin n)
 open BooleanLookupFormula.Formula (gates degree eval_product product_bounds)
 private def product {k : ℕ} (f : Fin k → Expr n) := BooleanLookupFormula.Formula.product (List.ofFn f)
 
+theorem eval_witness {q m : ℕ} {R : Type*} [CommSemiring R] [Algebra ℚ R] (F : Formula q m) (w : Fin q → R) :
+    aeval w (witnesses F) =
+      ∑ a : {a : Assignment q // (toCNF F).eval a = true}, ∏ i, if a.val i then w i else 1 := by
+  classical
+  change aeval w (∑ a : {a : Assignment q // (toCNF F).eval a = true},
+    ∏ i, if a.val i then X i else 1) = _
+  simp [apply_ite]
+
 /-- The false-literal indicator is 1-Y for a positive occurrence and Y for a negative one. -/
 def miss (p : Lit n) : Expr n :=
   if p.2 then .sub (.scalar 1) (.var (.inr p.1)) else .var (.inr p.1)

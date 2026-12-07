@@ -23,14 +23,6 @@ def unflatten (A : Matrix (Fin n) (Fin n) R) (x : Fin (Area n)) : R :=
 def substitution (A : Matrix (Fin n) (Fin n) R) (x : Fin (Area n+n)) : R :=
   Sum.elim (unflatten A) (fun _ => -1) (finSumFinEquiv.symm x)
 
-private theorem eval_witness {q m : ℕ} [Algebra ℚ R] (F : Formula q m) (w : Fin q → R) :
-    aeval w (witnesses F) =
-      ∑ a : {a : Assignment q // (toCNF F).eval a = true}, ∏ i, if a.val i then w i else 1 := by
-  classical
-  change aeval w (∑ a : {a : Assignment q // (toCNF F).eval a = true},
-    ∏ i, if a.val i then X i else 1) = _
-  simp [apply_ite]
-
 private theorem grid_product (A : Matrix (Fin n) (Fin n) R) (f : Partial n) :
     (∏ x, if gridBits f x then unflatten A x else 1) = weight A f := by
   rw [← finProdFinEquiv.prod_comp (fun x : Fin (Area n) => if gridBits f x then unflatten A x else 1),
