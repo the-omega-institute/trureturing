@@ -17,9 +17,9 @@ internal sealed class OddCylinderMajorityDocument : IScribeDocumentDefinition
                 H("The exact majority C-chromatic number"),
                 StatementSource.FromAuthor(Disp(Statement())),
                 AssessedProvenance.FromRepo(
-                    LibraryNoteRef.Create("D5/L/GraphColouring/lu2026majorityc"),
+                    LibraryNoteRef.Create("D5/L/AdjacencyProduct/lu2026majorityc"),
                     LibraryNoteRef.Create(
-                        "D5/L/GraphColouring/bujtasdettlafffurmanczyklaskowska2026majorityc")),
+                        "D5/L/AdjacencyProduct/bujtasdettlafffurmanczyklaskowska2026majorityc")),
                 Blocks(
                     Paragraph(Text("Take the Cartesian product of the cycle on m vertices and the path on "
                         + "2t+1 vertices, with m at least four and t at least one. The majority C-chromatic "
