@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/Factorization/hyman2026leadingdigits -->
+<!-- GID: D5/L/Digit/hyman2026leadingdigits -->
 
 # Hyman's divisor-sum fixed-mode factorization
 

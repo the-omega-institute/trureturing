@@ -9,7 +9,7 @@ internal sealed class HymanDivisorSumAnalyticContinuationDocument : IScribeDocum
     private const string Owner =
         "D5/S3/Arith/Divisors/HymanDivisorSumAnalyticContinuation.fixed_mode_analytic_continuation";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Factorization/hyman2026leadingdigits");
+        LibraryNoteRef.Create("D5/L/Digit/hyman2026leadingdigits");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Analytic continuation of the fixed-mode divisor-sum formula.",
