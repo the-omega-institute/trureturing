@@ -26,12 +26,12 @@ internal sealed class BoyerWellHuedFirstGapDocument : IScribeDocumentDefinition
                     "The natural numbers a and j stand for the independence number and the first gap. " +
                     "The inequality j + 2 <= a expresses the upper bound in the question without truncated subtraction. " +
                     "F is the finite vertex enumeration. The induced graph uses the set underlying the finset, " +
-                    "and Maximal uses the inclusion order on vertex finsets. An explicit maximal set exists for each positive k.")),
+                    "and Maximal uses the inclusion order on vertex finsets. A maximal set exists for each positive k.")),
                 Paragraph(Text(
                     "Set m = a - j + 2 and r = j - 2. Attach r pendant vertices to a distinguished vertex of " +
                     "the m-clique, then give every base vertex a private leaf. Each vertex reaches the " +
                     "distinguished vertex, and the m + r = a base vertices and their leaves give order 2a. " +
-                    "The maximal-independent-set and pendant-extension rules for coronas are due to " +
+                    "The rules for maximal independent sets and pendant extensions in coronas are stated by " +
                     "Goddard, Kuenzel and Melville, Section 3.2 of Well-hued graphs, DOI 10.1016/j.dam.2022.06.010. " +
                     "The result applies those rules directly to this particular base graph.")),
                 Paragraph(Text(
@@ -90,7 +90,7 @@ internal sealed class BoyerWellHuedFirstGapDocument : IScribeDocumentDefinition
     private static Formula And(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.And, b);
     private static Formula Imp(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.Implies, b);
     private static Formula Eq(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.Equal, b);
-    private static Formula Le(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.LessEqual, b);
+    private static Formula Le(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.LessThanOrEqual, b);
     private static Formula Bin(Formula a, FormulaBinaryOperator op, Formula b) => new Formula.Binary(a, op, b);
     private static Formula Add(Formula a, Formula b) => Bin(a, FormulaBinaryOperator.Add, b);
 }

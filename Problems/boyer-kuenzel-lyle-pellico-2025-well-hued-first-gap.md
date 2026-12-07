@@ -18,6 +18,8 @@ Section 5 of *Well-hued graphs with first difference two*, arXiv:2506.04993v1.
 > Additionally, does there exist a connected well-hued graph with
 > $a_2=a_1+j$ for any $4\leq j\leq a_1-2$?
 
+The quoted question appears in the CC BY-NC-SA 4.0 version of the paper.
+
 Here $a_k$ is the common order of inclusion-maximal vertex sets inducing
 a $k$-colorable subgraph. The Lean theorem takes natural numbers $a,j$
 with $4\leq j$ and $j+2\leq a$, exhibits a finite connected simple graph
