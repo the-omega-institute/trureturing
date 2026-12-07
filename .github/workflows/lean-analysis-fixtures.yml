@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - push-report-restore-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'push-report-restore-fixed' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -260,3 +261,107 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  push-report-restore-fixed:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'push-report-restore-fixed' && github.ref_name == 'integration-ci-push-report-restore-fixed-67958bbb0e-5cf9a8b1e4'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"mode": "historical", "rev": "f36dc9a3f4c37a759f49465866ab6864e4a8f2f0"}, {"mode": "selected", "rev": "67958bbb0ef452f88a7ee73d95838cf59d93b56c"}, {"mode": "retired", "rev": "3c30573fb26b22ba7b237146d885faf685525559"}, {"mode": "original", "rev": "bdf07b70c07ec0f858398d4b584fbc95a61ee470"}, {"mode": "withdrawn", "rev": "5a0df1293dc46d3269878309f5ef151527516d3b"}, {"mode": "restored", "rev": "9396a6cbae64a4150eeb2049ab0b00a66a9e0c90"}]
+    env:
+      REPORT_INPUT: '{"lane":"fixed","base":"f36dc9a3f4c37a759f49465866ab6864e4a8f2f0","head":"67958bbb0ef452f88a7ee73d95838cf59d93b56c","branch":"delivery/push-report-fixed-67958bbb0e","target":"integration-push-report-f36dc9a3f4","refs":{"historical":"f36dc9a3f4c37a759f49465866ab6864e4a8f2f0","selected":"67958bbb0ef452f88a7ee73d95838cf59d93b56c","retired":"3c30573fb26b22ba7b237146d885faf685525559","original":"bdf07b70c07ec0f858398d4b584fbc95a61ee470","withdrawn":"5a0df1293dc46d3269878309f5ef151527516d3b","restored":"9396a6cbae64a4150eeb2049ab0b00a66a9e0c90"},"source":"da7175038fc0270ffdeac9d1e33872f79d12e130","release":"https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiled-judge-runtime-v0.1.0-alpha.22.pr.263"}'
+      REPORT_MODE: ${{ matrix.mode }}
+      MISE_ACTIVATE_AGGRESSIVE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.rev }}
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/push-report-restore-fixed/
+          persist-credentials: false
+      - name: Place the comparison outside the checkout
+        run: |
+          cp controller/.github/fixtures/push-report-restore-fixed/replay.py "$RUNNER_TEMP/report-replay.py"
+          rm -rf controller
+          git fetch --depth=2 --no-tags origin f36dc9a3f4c37a759f49465866ab6864e4a8f2f0
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - name: Prepare exact report targets and host materials
+        run: python3 -B "$RUNNER_TEMP/report-replay.py" prepare
+      - name: Restore real report input
+        id: real
+        continue-on-error: true
+        uses: ./.github/actions/lean-report-cache
+        env:
+          STRATALINT_CACHE_WRITES: 'false'
+        with:
+          operation: restore
+          targets-file: ${{ runner.temp }}/report-results/real
+      - name: Record original report products
+        run: python3 -B "$RUNNER_TEMP/report-replay.py" products
+      - name: Restore warm report input
+        id: warm
+        if: matrix.mode != 'original' && matrix.mode != 'withdrawn'
+        continue-on-error: true
+        uses: ./.github/actions/lean-report-cache
+        env:
+          STRATALINT_CACHE_WRITES: 'false'
+        with:
+          operation: restore
+          targets-file: ${{ runner.temp }}/report-results/real
+      - name: Restore empty report input
+        id: empty
+        if: matrix.mode != 'original' && matrix.mode != 'withdrawn'
+        continue-on-error: true
+        uses: ./.github/actions/lean-report-cache
+        env:
+          STRATALINT_CACHE_WRITES: 'false'
+        with:
+          operation: restore
+          targets-file: ${{ runner.temp }}/report-results/empty
+      - name: Restore missing report input
+        id: missing
+        if: matrix.mode != 'original' && matrix.mode != 'withdrawn'
+        continue-on-error: true
+        uses: ./.github/actions/lean-report-cache
+        env:
+          STRATALINT_CACHE_WRITES: 'false'
+        with:
+          operation: restore
+          targets-file: ${{ runner.temp }}/report-results/absent
+      - name: Restore unknown report input
+        id: unknown
+        if: matrix.mode != 'original' && matrix.mode != 'withdrawn'
+        continue-on-error: true
+        uses: ./.github/actions/lean-report-cache
+        env:
+          STRATALINT_CACHE_WRITES: 'false'
+        with:
+          operation: restore
+          targets-file: ${{ runner.temp }}/report-results/unknown
+      - name: Compare action outcomes and report products
+        env:
+          STEP_RESULTS: '{"real":"${{ steps.real.outcome }}","warm":"${{ steps.warm.outcome }}","empty":"${{ steps.empty.outcome }}","missing":"${{ steps.missing.outcome }}","unknown":"${{ steps.unknown.outcome }}"}'
+        run: python3 -B "$RUNNER_TEMP/report-replay.py" verify
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: push-report-restore-fixed-${{ matrix.mode }}
+          path: ${{ runner.temp }}/report-results
+          if-no-files-found: error
+          retention-days: 14
