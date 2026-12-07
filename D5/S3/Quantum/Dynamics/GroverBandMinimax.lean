@@ -7,8 +7,17 @@
    digest: Exact continuous Grover band minimum and rational schedule threshold. -/
 
 /-
-proof_shape: attained_band_minimum, rational_deviation, optimal_iff_affine_minimizer,
+proof_shape: attained_band_minimum, optimal_iff_affine_minimizer,
   critical_denominator, critical_schedule: content.
+proof_shape: rational_deviation: bind-only.
+  Inlining peak_distance and round_error_neg reduces the proof to instances of
+  the pinned Mathlib.Algebra.Order.Round lemmas round_natCast_add, round_le,
+  and abs_sub_round_div_natCast_eq, with algebraic, cast, and absolute-value
+  normalization. The two round_le inequalities are combined by le_antisymm.
+  radius_affine uses rational_deviation to rewrite the short-schedule radius.
+  long_dominated uses its m = 0 instance to compute the radius at q.
+  optimal_iff_affine_minimizer uses radius_affine to compare short schedules
+  and long_dominated to exclude longer ones.
 escape_witness: the signed clipped displacement realizes the infimum on the
   whole real band. The signed residue of the modular inverse gives a sharp
   simultaneous comparison with every shorter odd schedule.
