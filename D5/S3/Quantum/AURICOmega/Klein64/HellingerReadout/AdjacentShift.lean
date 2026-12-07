@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Quantum/AURICOmega/Klein64/HellingerReadout/AdjacentShift
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [gid:D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/ThreeLabels]
+   anchors: []
    utility: none
    digest: The balanced adjacent-pair mixture of shifts has an exact positive squared Hellinger gap. -/
 

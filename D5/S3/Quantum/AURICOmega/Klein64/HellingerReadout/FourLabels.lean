@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Quantum/AURICOmega/Klein64/HellingerReadout/FourLabels
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [gid:D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/Optimum]
+   anchors: []
    utility: none
    digest: The entrywise modulus of a positive Gram matrix on four labels need not be positive. -/
 

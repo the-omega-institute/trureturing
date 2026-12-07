@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Quantum/AURICOmega/Klein64/HellingerReadout/ThreeLabels
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [gid:D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/Optimum]
+   anchors: []
    utility: none
    digest: A target supported on three labels has a phase-free squared Hellinger optimum. -/
 

@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Quantum/AURICOmega/Klein64/HellingerReadout/PhaseGauge
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [gid:D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/Optimum]
+   anchors: []
    utility: none
    digest: Diagonal conjugation removes the phases on a spanning forest of the readout support. -/
 
