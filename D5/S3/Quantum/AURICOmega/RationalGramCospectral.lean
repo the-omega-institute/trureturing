@@ -388,7 +388,8 @@ private theorem no_seven_scaled_squares (d : ℕ) (hd : 0 < d) :
       simp [hx, hy, hz] at equality
   simpa using weighted_dyadic_descent 1 1 7 (by decide) (by decide) odd_obstruction d hd
 
-private theorem seven_not_three_rational_squares (x y z : ℚ) :
+/-- Seven is not a sum of three rational squares. -/
+theorem seven_not_three_rational_squares (x y z : ℚ) :
     x ^ 2 + y ^ 2 + z ^ 2 ≠ 7 := by
   have obstruction (d : ℕ) (hd : 0 < d) (X Y Z : ℕ) :
       1 * X ^ 2 + Y ^ 2 + 1 * Z ^ 2 ≠ 7 * d ^ 2 := by

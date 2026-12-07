@@ -86,6 +86,70 @@ Polynomial combinations, without division by D, now give S=AuT²+10A(3u−1)TD+7
 
 For a fixed mixture weight 0<p<1/2, the polynomial parameter is a=1−2p and the common cumulant factor is b=p(1−p)>0. The separation and variance-difference coordinates attached to the original five variables are d=(x1−x2)/(1−p), e=−x2/(1−p), delta=y1−y2−y3, and gamma=−y3. The companion ManoleHoFiniteSum theorem proves the coefficient correspondence from its six finite-sum equations to equality of all four observations and supplies the order-five witness. These are separate from this polynomial theorem. At a=±1 these formulas still define a polynomial map, although division of mixture cumulants by b would no longer define them. No probability domain beyond 0<p<1/2, statistical inverse rate, estimator rate, or uniform endpoint constant is asserted.
 
+**Theorem 1.7 (Collision of the first three observations).**
+
+$$\forall (a : \mathbb{R}), (a \neq 0) \to \exists (d : \mathbb{R}), \exists (e : \mathbb{R}), \exists (\delta : \mathbb{R}), \exists (gamma : \mathbb{R}), (((d - e = 2) \land (\left(C_{3}\right)\left(a, d, \delta\right) = \left(C_{3}\right)\left(a, e, gamma\right))) \land (\left(C_{4}\right)\left(a, d, \delta\right) = \left(C_{4}\right)\left(a, e, gamma\right))) \land (\left(C_{5}\right)\left(a, d, \delta\right) = \left(C_{5}\right)\left(a, e, gamma\right))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.prefix_collision` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every nonzero real a there are two real pairs with separation difference exactly two and equal third, fourth and fifth observations. Two applications of the intermediate value theorem construct the collision; no variance positivity is imposed.
+
+Write A=a²>0 and H(u)=A−3(1+A)u−3u². Since H(0)>0 and H(1/3)<0, continuity gives a root r with 0<r<1/3. The equation H(r)=0 also gives r<A. Thus B(u)=(1−u)(A−u), the auxiliary polynomial previously denoted D, is positive on [0,r]. For z=aT/(15B), the identity S=75B²E follows by polynomial expansion. Also S(0)=−5A²(1+A)<0. At r, the completed-square identity 3rE=(3rz+a(3r−1))²−H(r) gives E≥0, hence S(r)≥0. A second application of the intermediate value theorem gives a root u in (0,r], including the endpoint when S(r)=0.
+
+Set h=sqrt(u), z=aT/(15B), v=−a(u+1/3)−uz, and form d0=h+1, e0=h−1, delta0=v+hz, gamma0=v−hz. The separation difference is two. The third discrepancy vanishes identically; the fourth is −4hE; the fifth is (4/3)(15Bz−aT)+10a(1−u)E. Both E and 15Bz−aT vanish, so all three prefix observations coincide.
+
+**Theorem 1.8 (Weighted homogeneity of C3).**
+
+$$\forall (a : \mathbb{R}) (d : \mathbb{R}) (\delta : \mathbb{R}) (s : \mathbb{R}), \left(C_{3}\right)\left(a, s \cdot d, s^{2} \cdot \delta\right) = s^{3} \cdot \left(C_{3}\right)\left(a, d, \delta\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.c3_scale` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For all real a,d,delta,s, scaling d by s and delta by s² scales C3 by s^3. This public alias of the private scaling supplier is consumed by the analytic obstruction.
+
+**Theorem 1.9 (Weighted homogeneity of C4).**
+
+$$\forall (a : \mathbb{R}) (d : \mathbb{R}) (\delta : \mathbb{R}) (s : \mathbb{R}), \left(C_{4}\right)\left(a, s \cdot d, s^{2} \cdot \delta\right) = s^{4} \cdot \left(C_{4}\right)\left(a, d, \delta\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.c4_scale` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For all real a,d,delta,s, scaling d by s and delta by s² scales C4 by s^4. This public alias of the private scaling supplier is consumed by the analytic obstruction.
+
+**Theorem 1.10 (Weighted homogeneity of C5).**
+
+$$\forall (a : \mathbb{R}) (d : \mathbb{R}) (\delta : \mathbb{R}) (s : \mathbb{R}), \left(C_{5}\right)\left(a, s \cdot d, s^{2} \cdot \delta\right) = s^{5} \cdot \left(C_{5}\right)\left(a, d, \delta\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.c5_scale` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For all real a,d,delta,s, scaling d by s and delta by s² scales C5 by s^5. This public alias of the private scaling supplier is consumed by the analytic obstruction.
+
+**Theorem 1.11 (Weighted homogeneity of C6).**
+
+$$\forall (a : \mathbb{R}) (d : \mathbb{R}) (\delta : \mathbb{R}) (s : \mathbb{R}), \left(C_{6}\right)\left(a, s \cdot d, s^{2} \cdot \delta\right) = s^{6} \cdot \left(C_{6}\right)\left(a, d, \delta\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.c6_scale` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For all real a,d,delta,s, scaling d by s and delta by s² scales C6 by s^6. This public alias of the private scaling supplier is consumed by the analytic obstruction.
+
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.C3`
@@ -93,4 +157,9 @@ For a fixed mixture weight 0<p<1/2, the polynomial parameter is a=1−2p and the
 - Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.C5`
 - Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.C6`
 - Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.Phi`
+- Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.c3_scale`
+- Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.c4_scale`
+- Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.c5_scale`
+- Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.c6_scale`
 - Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.phi_injective_iff`
+- Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.prefix_collision`

@@ -29,5 +29,6 @@ For the harmonic collision theorem, take C from the inclusive cutoff bound and a
 - Dependency: [D5/S3/Weil/Mertens/Cryptids/HorizontalBounds/Integral](../Mertens/Cryptids/HorizontalBounds/Integral.md)
 - Dependency: [D5/S3/Weil/Mertens/Cryptids/VonMangoldtCount/Foundation](../Mertens/Cryptids/VonMangoldtCount/Foundation.md)
 - Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/PrimePower/SublinearOrder/RHHarmonicPairMoment](../Mertens/IntegratedExplicit/PrimePower/SublinearOrder/RHHarmonicPairMoment.md)
+- Dependency: [D5/S3/Weil/ZetaExplicit/LandauFixed/HeightTransfer](LandauFixed/HeightTransfer.md)
 - Dependency: [D5/S3/Weil/ZetaExplicit/LandauLeftVertical](LandauLeftVertical.md)
 - Dependency: [D5/S3/Weil/ZetaExplicit/LandauRightVertical](LandauRightVertical.md)

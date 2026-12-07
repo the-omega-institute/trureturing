@@ -11,6 +11,13 @@ internal sealed class BilateralRouteMomentsDocument : IScribeDocumentDefinition
         H("The addressed quaternion second moments"),
         Blocks(
             Paragraph(Text("A native address denotes a quaternion with real part one half and independent signs on the three imaginary halves. Select a left and a right address uniformly. Each acts on the same four-coordinate displacement, by left multiplication and conjugated right multiplication respectively.")),
+            Describe.Lean(DescribeId.Create("unit-norm-sq"),
+                DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/BilateralRouteMoments.unit_normSq"),
+                H("Every native address gives a quaternion of squared norm one"),
+                StatementSource.FromAuthor(Equal(Call("normSq", Call("unit", F.Id("r"))), Num(1))),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("Each of the four coordinates contributes one quarter to the squared norm. Flipping an address sign changes the corresponding imaginary coordinate. Replacing the quaternion by zero makes its squared norm zero."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("bilateral-route-moments"),
                 DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/BilateralRouteMoments.bilateral_route_moments"),
                 H("The uncentered second moment is isotropic at every right address"),

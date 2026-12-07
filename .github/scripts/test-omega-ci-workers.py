@@ -12,8 +12,7 @@ from unittest.mock import patch
 
 workers = importlib.import_module("omega-ci-workers")
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools/scripts/workflow"))
-from ci_contract import load, selection
+from omega_test_selection import selected_hits
 
 
 def key(index):
@@ -222,9 +221,8 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(seconds, 1)
 
     def test_product_and_checkpoint_changes_select_the_required_unit(self):
-        contract, _ = load(ROOT)
         paths = {
-            ".github/scripts/omega-current-products.py": True,
+            "Meta/omega-product-restore/mise.toml": True,
             ".github/actions/lean-compile-checkpoint/action.yml": True,
             ".github/actions/lean-compile-checkpoint/run.mjs": True,
             ".github/scripts/test-omega-current-products.py": False,
@@ -232,7 +230,7 @@ class WorkerTests(unittest.TestCase):
         for purpose in ("pull-request", "push"):
             for path, expected in paths.items():
                 with self.subTest(path=path, purpose=purpose):
-                    self.assertEqual(selection(contract, [path], purpose)["hits"]["omega-consumer"], expected)
+                    self.assertEqual(selected_hits(ROOT, [path], purpose)["omega-consumer"], expected)
 
     def test_small_plan_uses_one_runner(self):
         units = [unit(1, []), unit(2, [1])]

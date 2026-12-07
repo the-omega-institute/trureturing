@@ -430,3 +430,14 @@ Every pair differing at 2 also satisfies both conjectures at reflected critical 
 
 For a primitive same-parity pair at odd common conductor, suppose the ratio \(a/b\) of its values at 2 has order six and put \(\alpha=a^2/b\). Dependence at either original boundary entry reflecting to \(s=13\) forces an unramified prime \(p\in\{3,5,7\}\) where \(\chi_1(p)=\alpha\) or \(\chi_2(p)=-\alpha\). Its local ratio order must belong to \(\{2,3,5,7,11,13,17,19,23,30,42,66\}\). If neither \(a\) nor \(b\) is −1, only orders 2, 3 and 5 remain. If either is 1, the exact ordered phase pair must be \((\alpha,-\alpha)\). The compatible higher powers of the values at 2 sharpen the Galois correlation bound, with all infinite Euler-log tails retained. Absence of resonance proves independence at every original permitted index. The unrestricted boundary case remains open.
 [Full proof and independent exact verification](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7389314310)
+
+## Wild-order obstruction and complete mixed 13–23 conductors
+
+For primitive same-parity characters at an odd common conductor \(D=p^eC\), where \(p\ge5\) is prime and \((p,C)=1\), let \(t\) be the maximum complementary \(p\)-primary character-order exponent. If the ratio of the two values at 2 has order six and
+\[
+e>t+v_p(r^{p-1}-2^{p-1})
+\]
+for every unramified \(r\in\{3,5,7\}\), the preceding phase-resonance condition is impossible. Faithfulness of the primitive wild character component gives this local-order obstruction with arbitrary complementary conductor. It suffices to replace \(t\) by \(v_p(\lambda(C))\), which is zero for the largest prime divisor of \(D\).
+
+Both original weight-24 conjectures hold for every conductor \(13^a23^b\), \(a,b\ge1\), across all allowed indices, parities and primitive tuples. The values at 2 and at −1 distinguish all characters. The wild-order criterion handles \(a\ge2\), and the full 23-primary Ramanujan average handles \(a=1,b\ge2\), including the infinite higher-power tail. Four exact Euler-log intervals at conductor 299 finish the base case. Independent review verified the arithmetic, and a standalone integer q-expansion certificate reproduces the strict uniform margin. Arbitrary-prime-support conjectures remain open.
+[Proof, independent review and executable certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7396597059)

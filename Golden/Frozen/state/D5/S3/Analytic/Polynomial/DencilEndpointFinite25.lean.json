@@ -1,0 +1,1 @@
+{"statement_id":"sha256:86d3780379ae2366cf03e0d61968644fd34f8c42d13a620bb1b4910a91304f13","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Analytic),10:Polynomial),21:DencilEndpointMinimum),26:endpoint_minimum_degree_25)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

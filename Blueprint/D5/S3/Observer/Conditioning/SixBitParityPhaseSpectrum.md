@@ -16,7 +16,7 @@ $$\forall t, A(t) \le B(Z(t)) \land \exists f, Z(f) = Z(t) \land A(f) = B(Z(t))$
 
 *Commentary.*
 
-A trial above half matches an entire edge in each bit direction. Its parity target changes on every such edge, so each increment is either z or −z. Subtract the signed sum of the selected unit slopes from the target parity digit to obtain an integer residual at each address. All residuals are even. Between any two addresses the residual difference has absolute value at most seven, hence at most six. In particular only the multiples 2z, 4z and 6z can affect the matches relative to a matched reference.
+A trial above half matches an entire edge in each bit direction. The parity digit flips on every such edge. The target phase difference is z or −z according to the orientation, so each trial increment is z or −z. Both values are zero when z=0. Subtract the signed sum of the selected unit slopes from the target parity digit to obtain an integer residual at each address. All residuals are even. Between any two addresses the residual difference has absolute value at most seven, hence at most six. In particular only the multiples 2z, 4z and 6z can affect the matches relative to a matched reference.
 
 At order four, matching residuals are congruent modulo four. If both 2z and 4z are nonzero, the only remaining differences are zero and possibly ±6, so agreement is bounded by the largest residual class modulo six. Enumerating 64 signed slope assignments and the integer reference range from −6 to 7 gives upper bounds 36 and 35 respectively.
 

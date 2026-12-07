@@ -3,6 +3,8 @@
 from graphlib import TopologicalSorter
 import hashlib
 import json
+import os
+import subprocess
 import re
 import tomllib
 from pathlib import Path
@@ -10,8 +12,6 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
-from lean_module_dag import receipt_cache_id, unit_key, unit_row
-from lean_generation_plan import digest
 
 OMEGA_URL = "https://github.com/the-omega-institute/omegamath"
 
@@ -41,6 +41,27 @@ def reachable(graph, roots):
     return result
 
 
+def unit_row(key, members):
+    from lean_module_dag import unit_row as compiler_unit_row
+    return compiler_unit_row(key, members)
+
+
+def unit_rows(root, toolchain, requests):
+    profile = root / "Meta/omega-plan-units"
+    if (profile / "mise.toml").is_file():
+        payload = {"toolchain": toolchain, "units": requests}
+        result = subprocess.check_output(
+            ["mise", "-C", str(profile), "exec", "http:trureturing-omega-audit-profile", "--",
+             "trureturing-omega-audit-profile", "plan-unit-rows"],
+            cwd=root, input=json.dumps(payload).encode(), env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+        )
+        return json.loads(result)
+
+    from lean_module_dag import unit_key
+    return [unit_row(unit_key(toolchain, {source: digest}, identity), [identity[2]])
+            for source, digest, identity in requests]
+
+
 def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, strict_needs=(),
           audit_driver="OmegaChecks.Audit", root=ROOT):
     selected = scope["consumers"]
@@ -51,20 +72,33 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
         return n.partition(".")[0]
 
     report_modules = sorted(n for n in members if family(n) not in bases | {"OmegaBuild"})
-    units = {}
-    parents = {}
-    ids = {}
+    requests = []
+    prerequisites = []
     hashes = {}
     def add(kind, backend, name, source, deps, **options):
         rel = source.relative_to(root).as_posix()
         if rel not in hashes:
             hashes[rel] = hashlib.sha256(source.read_bytes()).hexdigest()
         identity = [kind, backend, name, context.get(backend), options]
-        key = unit_key(toolchain, {rel: hashes[rel]}, identity)
-        units[key] = {**unit_row(key, [name]), "kind": kind, "backend": backend,
-                      "module": name, "source": rel, "context": identity, **options}
-        ids[(kind, backend, name)] = key
-        parents[key] = set(deps)
+        requests.append((rel, hashes[rel], identity))
+        prerequisites.append(deps)
+
+    units = {}
+    parents = {}
+    ids = {}
+
+    def finish_units():
+        if not requests:
+            return
+        for (rel, _, identity), deps, row in zip(requests, prerequisites, unit_rows(root, toolchain, requests), strict=True):
+            kind, backend, name, _, options = identity
+            key = row["fingerprint"]
+            units[key] = {**row, "kind": kind, "backend": backend, "module": name, "source": rel,
+                          "context": identity, **options}
+            ids[(kind, backend, name)] = key
+            parents[key] = deps
+        requests.clear()
+        prerequisites.clear()
 
     # Model actual imports for each underlying Lake descriptor. The release's
     # product, strict and official facades retain names while changing sources.
@@ -101,6 +135,7 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
             shared_host.add(n)
 
     for backend in ("product", "strict", "reference"):
+        finish_units()
         for n in sorted(active[backend]):
             if backend == "strict" and n in mixed:
                 continue
@@ -156,6 +191,7 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
         add("audit", "both", n, sources["product"][n], deps, basis_only=basis_only,
             basis=sorted(ports), owners=sorted(project & imports), comparisons=comparisons)
 
+    finish_units()
     for key, deps in parents.items():
         units[key]["deps"] = sorted(ids[d] for d in deps)
         units[key]["rank"] = 1
@@ -206,23 +242,44 @@ def compiler_context(root, package, sources, graph):
     product = tomllib.loads((package / "lakefile.toml").read_text())
     for metadata in ("version", "preferReleaseBuild", "releaseRepo"):
         product.pop(metadata, None)
-    shared = digest([host, product, files(root / p for p in (
-        "Reg/lakefile.toml", "Meta/tools-release.json", "src/D5Checks/host_lake.py",
-        "src/D5Checks/unit_worker.py"))])
     checks = package / "src/OmegaChecks"
-    overlays = digest([shared, files([package / "checks/mathlib/lakefile.toml",
-                                      package / "checks/mathlib/lake-manifest.json",
-                                      checks / "strict_lake.py", checks / "portable.py",
-                                      root / "src/D5Checks/portable.py"]),
-                       implementation(["OmegaBuild.Plan"])])
-    strict = digest([overlays, files(checks / "InitPort" / name for name in
-                                    ("byte_seed.c", "strict_byte_array.h", "strict_nat.h"))])
-    hosted = digest([strict, files([checks / "hosted.py"]), implementation(["OmegaChecks.InitPort.Hosted"])])
-    audit = digest([overlays, implementation(["OmegaChecks.Audit"])])
+    inputs = {
+        "host": host,
+        "product": product,
+        "shared_files": files(root / p for p in (
+            "Reg/lakefile.toml", "src/D5Checks/host_lake.py", "src/D5Checks/unit_worker.py")),
+        "overlay_files": files([package / "checks/mathlib/lakefile.toml",
+                                package / "checks/mathlib/lake-manifest.json",
+                                checks / "strict_lake.py", checks / "portable.py",
+                                root / "src/D5Checks/portable.py"]),
+        "plan_sources": implementation(["OmegaBuild.Plan"]),
+        "strict_files": files(checks / "InitPort" / name for name in
+                              ("byte_seed.c", "strict_byte_array.h", "strict_nat.h")),
+        "hosted_files": files([checks / "hosted.py"]),
+        "hosted_sources": implementation(["OmegaChecks.InitPort.Hosted"]),
+        "audit_sources": implementation(["OmegaChecks.Audit"]),
+    }
+    profile = root / "Meta/omega-compiler-context"
+    if (profile / "mise.toml").is_file():
+        result = subprocess.check_output(
+            ["mise", "-C", str(profile), "exec", "http:trureturing-omega-audit-profile", "--",
+             "trureturing-omega-audit-profile", "compiler-context", str(root)],
+            cwd=root, input=json.dumps(inputs).encode(), env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+        )
+        return json.loads(result)
+
+    from lean_generation_plan import digest
+    shared = digest([host, product, inputs["shared_files"] | files([root / "Meta/tools-release.json"])])
+    overlays = digest([shared, inputs["overlay_files"], inputs["plan_sources"]])
+    strict = digest([overlays, inputs["strict_files"]])
+    hosted = digest([strict, inputs["hosted_files"], inputs["hosted_sources"]])
+    audit = digest([overlays, inputs["audit_sources"]])
     return {"product": shared, "strict": strict, "reference": overlays, "hosted": hosted, "both": audit}
 
 
 def collect_reports(plan_path, parts, output):
+    from lean_module_dag import receipt_cache_id
+
     plan = json.loads(plan_path.read_bytes())
     units = plan["compiler_dag"]["units"]
     expected = {key: unit["module"] for key, unit in units.items() if unit["kind"] == "audit"}

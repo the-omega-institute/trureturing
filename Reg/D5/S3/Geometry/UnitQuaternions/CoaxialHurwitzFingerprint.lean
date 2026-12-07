@@ -76,4 +76,59 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+
+abbrev expansionArena : Arena where
+  signature := coaxialSignature
+  Law observer := ∀ (p : ℍ[ℝ]) (n : BlindAxisFidelity.Axis),
+    observer.readout () () (p,n) =
+      (2 * quadratic p n - Quaternion.normSq p * squared n) /
+        (Quaternion.normSq p * squared n)
+
+private theorem erased_expansion_fails : ¬expansionArena.Law erased := by
+  intro law
+  have bad := law 1 xAxis
+  change (0:ℝ) = (2 * quadratic 1 xAxis - Quaternion.normSq 1 * squared xAxis) /
+    (Quaternion.normSq 1 * squared xAxis) at bad
+  norm_num [quadratic,projection,squared,xAxis] at bad
+
+def expansionEvidence : Registration expansionArena (type_of% (@expansion)) where
+  actual := measured
+  bridge := Iff.rfl
+  variation := ⟨@expansion, erased, erased_expansion_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity expansionArena.Law measured erased
+    erased_expansion_fails
+  dependence := depends
+
+def expansionAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@expansion) (Realization coaxialSignature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.CoaxialHurwitzFingerprint.expansion.audit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.CoaxialHurwitzFingerprint.expansionEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨expansionArena⟩
+  objectArena := .source ⟨expansionArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source expansionArena ⟨expansionEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize coaxialSignature (fun _ _ p => reading p) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.CoaxialHurwitzFingerprint
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body","body","fn","arg","fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Geometry.UnitQuaternions.CoaxialHurwitzFingerprint

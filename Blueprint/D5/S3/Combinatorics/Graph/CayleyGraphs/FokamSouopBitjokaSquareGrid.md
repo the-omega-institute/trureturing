@@ -28,7 +28,7 @@ $$\forall r \in \mathbb{N},\; 3 \le r \Rightarrow (\exists S \in \operatorname{S
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Minimum abelian Cayley hosts: complete multipartite graphs, double stars, and a lower bound for the tree problem of Babai and Sós*. DOI: [10.48550/arXiv.2611.38607](https://doi.org/10.48550/arXiv.2611.38607). URL: <https://arxiv.org/abs/2611.38607v1>.
+*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Minimum Abelian Cayley Hosts: Complete Multipartite Graphs, Double Stars, and a Lower Bound for the Tree Problem of Babai and Sós*. DOI: [10.48550/arXiv.2611.38607](https://doi.org/10.48550/arXiv.2611.38607). URL: <https://arxiv.org/abs/2611.38607v1>.
 
 *Commentary.*
 

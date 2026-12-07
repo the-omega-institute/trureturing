@@ -23,11 +23,11 @@ noncomputable def positiveCount {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℝ} (hA : A.IsHermitian) : ℕ :=
   (Finset.univ.filter (fun i => 0 < hA.eigenvalues i)).card
 
-private theorem quadratic_apply {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℝ) (x : ι → ℝ) :
+theorem quadratic_apply {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℝ) (x : ι → ℝ) :
     A.toQuadraticForm' x = x ⬝ᵥ (A *ᵥ x) := by
   simp [Matrix.toQuadraticForm', Matrix.toLinearMap₂'_apply', dotProduct_mulVec]
 
-private theorem sigPos_eq_positiveCount {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem sigPos_eq_positiveCount {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℝ} (hA : A.IsHermitian) :
     sigPos A.toQuadraticForm' = positiveCount hA := by
   classical
@@ -498,7 +498,7 @@ private theorem difference_incidence {V : Type*} {n : ℕ} (cell : V → Fin n) 
       omega
     simp [incidence, membershipMatrix, he]
 
-private def cellSize {V : Type*} [Fintype V] {n : ℕ} (cell : V → Fin n) (i : Fin n) : ℕ :=
+def cellSize {V : Type*} [Fintype V] {n : ℕ} (cell : V → Fin n) (i : Fin n) : ℕ :=
   (Finset.univ.filter (fun v => cell v = i)).card
 
 private noncomputable def signedDual {V : Type*} [Fintype V] {n : ℕ} (cell : V → Fin n) :
@@ -603,7 +603,7 @@ private theorem graph_signedDual_positiveCount {V : Type*} [Fintype V] [Decidabl
   rw [(cellSchur_equiv_signedDual cell).sigPos_eq]
   exact graph_schur_positiveCount surj adj
 
-private def discount {n : ℕ} (i : Fin n) : ℤ := if i.val = 0 ∨ i.val + 1 = n then 2 else 0
+def discount {n : ℕ} (i : Fin n) : ℤ := if i.val = 0 ∨ i.val + 1 = n then 2 else 0
 
 private def dualDiagonal {V : Type*} [Fintype V] {n : ℕ} (cell : V → Fin n) (i : Fin n) : ℤ :=
   (cellSize cell i : ℤ) - discount i
@@ -714,7 +714,7 @@ private theorem difference_kernel_off {n : ℕ} (a : Fin n → ℝ) (i j : Fin n
     by_cases hh : i.val + 1 = j.val
     all_goals simp [difference, hne, hh, show ¬j.val + 1 = i.val by omega]
 
-private noncomputable def normalizedDual {V : Type*} [Fintype V] {n : ℕ} (cell : V → Fin n) :
+noncomputable def normalizedDual {V : Type*} [Fintype V] {n : ℕ} (cell : V → Fin n) :
     Matrix (Fin n) (Fin n) ℝ :=
   fun i j => if i = j then (dualDiagonal cell i : ℝ)
     else if i.val + 1 = j.val ∨ j.val + 1 = i.val then Real.sqrt 2 else 0
@@ -776,7 +776,7 @@ private theorem normalizedDual_equiv {V : Type*} [Fintype V] {h : ℕ}
 private def dualEntries {V : Type*} [Fintype V] {n : ℕ} (cell : V → Fin n) : List ℤ :=
   List.ofFn (dualDiagonal cell)
 
-private theorem dualEntries_equiv {V : Type*} [Fintype V] {n : ℕ} (cell : V → Fin n) :
+theorem dualEntries_equiv {V : Type*} [Fintype V] {n : ℕ} (cell : V → Fin n) :
     Equivalent (tridiagonal (Real.sqrt 2) (dualEntries cell)).toQuadraticForm'
       (normalizedDual cell).toQuadraticForm' := by
   let e : Fin (dualEntries cell).length ≃ Fin n := finCongr List.length_ofFn
@@ -797,7 +797,7 @@ private theorem dualEntries_equiv {V : Type*} [Fintype V] {n : ℕ} (cell : V �
   refine Fintype.sum_equiv e _ _ (fun j => ?_)
   simp [hmat]
 
-private theorem cellSize_pos {V : Type*} [Fintype V] {n : ℕ}
+theorem cellSize_pos {V : Type*} [Fintype V] {n : ℕ}
     {cell : V → Fin n} (hc : Function.Surjective cell) (i : Fin n) : 0 < cellSize cell i := by
   obtain ⟨v, hv⟩ := hc i
   exact Finset.card_pos.mpr ⟨v, by simp [hv]⟩
@@ -877,7 +877,7 @@ private theorem dualEntries_sum {V : Type*} [Fintype V] {h : ℕ}
 
 /-- The positive part of the paper's inertia reduction at zero, with both sides counting
 eigenvalues with multiplicity. An (h+1)-level graph contributes the shift (h). -/
-private theorem graph_dual_positiveCount {V : Type*} [Fintype V] [DecidableEq V]
+theorem graph_dual_positiveCount {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} {h : ℕ} {cell : V → Fin (2 * (h + 1))}
     (surj : Function.Surjective cell)
     (adj : ∀ u v, G.Adj u v ↔ u ≠ v ∧ (max (cell u) (cell v)).val % 2 = 1) :

@@ -16,7 +16,7 @@ $$\forall p, H(p) \implies L(W,p)$$
 
 *Commentary.*
 
-For the rectangle p=(d,s) in the stated range, set g=sin(πd/2)sin(πs/2). The law L says that g≤W(t,u) for every installation pair, with equality at t=−(d+s)/4 and u=(d−s)/4. A single real array can be within η of both installed readings at every address if and only if g≤2η. Offsets may be chosen to achieve this condition.
+For the rectangle p=(d,s) in the stated range, set g=sin(πd/2)sin(πs/2). The law L says that g≤W(t,u) for every installation pair, with equality at t=−(d+s)/4 and u=(d−s)/4. For fixed offsets t,u there exists a common real array within η of both readings at every address exactly when W(t,u)≤2η. There exist offsets and such a common array exactly when g≤2η.
 
 The difference of squared sines is the product of the sine of the angular difference and the sine of the angular sum. Write A=u−t and B=−u−t. The maximum factors into the larger of |sin(π(D−A))| at the two D endpoints times the larger of |sin(π(S−B))| at the two S endpoints. When the endpoints are separated by d, the sum of the squared endpoint sines is 1−cos(πd)cos(2πA−πd). Since cos(πd)≥0, their maximum is at least sin(πd/2). At A=d/2 both attain this bound. Taking B=s/2 gives the simultaneous minimum.
 

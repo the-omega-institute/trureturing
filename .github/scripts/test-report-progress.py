@@ -806,6 +806,39 @@ class ProgressTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid compiler manifest"):
                 progress.current_compilers(plan, reader, physical_rows=owners)
 
+    def test_mixed_shard_keeps_an_exact_unit_cache_readable(self):
+        units, receipts = {}, {}
+        for members in (["D5.A"], ["D5.B", "Reg.Claim"]):
+            inputs = {n: self.compiler["targets"][n]["key"] for n in members}
+            key = unit_key(self.mathlib, inputs, "fixture")
+            unit = dict(unit_row(key, members), context="fixture", deps=[])
+            units[key] = unit
+            receipts[key] = dict(cache_id=receipt_cache_id(key, unit, {}),
+                                 sha256=progress.digest(members), bytes=10)
+        plan = dict(self.compiler, compiler_dag=dict(coherent=True, units=units, seeds={"rows": {}, "owners": {}}))
+        members = ["D5.A", "D5.B"]
+        shard = shard_row(self.mathlib, self.mathlib_version, plan["targets"], "Mixed", members, kind="compiler")
+        manifest = assembly_manifest(plan, "Mixed", members, receipts)
+        outputs = [(name, receipts[key]["sha256"]) for key, unit in units.items()
+                   for name in unit["members"] if name in members]
+        physical = dict(assembly_row(shard, compiler_assembly(shard, outputs)), **manifest,
+                        version=plan["version"], bytes=100, sha256="b" * 64)
+        complete = receipts[next(k for k, unit in units.items() if unit["members"] == ["D5.A"])]
+        address = dict(version="actions-cache", sha256=complete["sha256"], bytes=complete["bytes"])
+        reader = checkpoints.ReportCompilerInputs(self.root)
+        with (patch.object(reader, "physical_checkpoints", return_value=[physical]),
+              patch.object(reader, "splits", return_value={})):
+            for entry in (None, dict(address, sha256="c" * 64), dict(address, bytes=11), address):
+                with self.subTest(entry=entry):
+                    reader.entries = {complete["cache_id"]: entry} if entry else {}
+                    owners = {}
+                    available = progress.current_compilers(plan, reader, physical_rows=owners)
+                    self.assertEqual(owners, {})
+                    self.assertEqual(set(available), {"D5.A"} if entry == address else set())
+                    if available:
+                        self.assertNotIn("physical", available["D5.A"])
+                        self.assertEqual(available["D5.A"]["cache_id"], complete["cache_id"])
+
     def test_compiler_reader_retries_only_a_crash_and_discards_the_interrupted_stage(self):
         key, payload = "a" * 64, b"verified"
         row = dict(sha256=hashlib.sha256(payload).hexdigest(), bytes=len(payload))
@@ -1326,6 +1359,50 @@ class ProgressTest(unittest.TestCase):
         with (patch.object(progress, "restore_artifacts", return_value=set()),
               self.assertRaisesRegex(ValueError, "incomplete report compiler prerequisites")):
             progress.install_compilers(self.root, self.modules, self.targets, Mock(), {"D5.A": row}, {"D5.A"}, {})
+
+    def test_final_lane_repairs_once_using_original_compiler_index_and_lane_dependencies(self):
+        plan = dict(self.compiler, kind="report", compiler_version=self.compiler["version"],
+                    version=self.compiler["version"] + "-report", lanes=[["D5.B"]], targets=self.targets)
+        index = dict(self.compiler, targets={n: dict(row, shard="pair") for n, row in self.compiler["targets"].items()},
+                     shards={"pair": {"members": ["D5.A", "D5.B", "Reg.Claim"]}})
+        # D5.B needs D5.A transitively. Reg.Claim shares the archive but this report does not consume it.
+        plan["targets"] = {**self.targets, "D5.B": dict(self.targets["D5.B"], report_inputs=["D5.B"])}
+        compiler = Mock()
+        compiler.published.return_value = index
+        error = ValueError("published compiler prerequisite unavailable: D5.A")
+        for outcome in ({"saved_shards": 1}, error):
+            with (self.subTest(outcome=outcome), patch.dict(progress.os.environ, RUNNER_TEMP=str(self.root)),
+                  patch.object(progress, "prepare_mathlib_archives"), patch.object(progress, "Remote",
+                      side_effect=[self.remote, compiler]),
+                  patch.object(progress, "publication_work", side_effect=[error, outcome]) as work,
+                  patch.object(progress, "restore_artifacts", return_value={"D5.B"}) as restore,
+                  patch.object(progress, "replace_compiler_inputs") as replace):
+                if outcome is error:
+                    with self.assertRaisesRegex(ValueError, "unavailable: D5.A"):
+                        progress.cache_final_lane(self.root, plan, 0)
+                else:
+                    progress.cache_final_lane(self.root, plan, 0)
+                self.assertEqual(work.call_count, 2)
+                self.assertEqual(restore.call_args.args[4], {"D5.A", "D5.B"})
+                self.assertIs(restore.call_args.args[3]["targets"], index["targets"])
+                self.assertEqual(replace.call_args.args[5], {"D5.A"})
+
+    def test_final_lane_preserves_rejected_keys_and_out_of_scope_errors(self):
+        plan = dict(self.compiler, targets=self.targets, compiler_version=self.compiler["version"])
+        index = dict(self.compiler, targets={**self.compiler["targets"],
+                     "D5.A": dict(self.compiler["targets"]["D5.A"], key="0" * 64)})
+        compiler = Mock()
+        compiler.published.return_value = index
+        for message, expected in (("published compiler prerequisite unavailable: D5.A", "incomplete report compiler"),
+                                  ("published compiler prerequisite unavailable: D5.B", "unavailable: D5.B"),
+                                  ("worker compiler inputs differ from its plan", "inputs differ")):
+            with (self.subTest(message=message), patch.dict(progress.os.environ, RUNNER_TEMP=str(self.root)),
+                  patch.object(progress, "Remote", return_value=compiler),
+                  patch.object(progress, "publication_work", side_effect=ValueError(message)) as work,
+                  self.assertRaisesRegex(ValueError, expected)):
+                progress.publish_final_lane(self.root, plan, 0, self.remote, {"D5.A"})
+            work.assert_called_once()
+            compiler.download.assert_not_called()
 
     def test_local_conflict_recovers_only_rejected_members_from_checked_archive(self):
         from lean_module_shards import pack_shard

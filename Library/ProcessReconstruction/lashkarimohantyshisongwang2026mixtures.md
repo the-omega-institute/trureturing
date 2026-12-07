@@ -66,3 +66,68 @@ q(q−1) and the shell multiplicity of order M^(q−1) give the same
 power. Thus the order of the vacuum-to-mixture interval relative
 entropy is t^(1/x)[log(1/t)]^((q²−1)/x) on the chiral Dirac CAR algebra
 and its even observable algebra. [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1370)
+
+## The half-circle endpoint for integer charge
+
+Let $R$ be the vacuum restricted to the half-circle and $S_q$ the
+restriction of the positive integer charge $q$ primary. For fixed $q$
+and $t\downarrow0$,
+$$
+D_A(R\Vert(1-t)R+tS_q)
+=\Theta_q\!\left(t^2[\log(1/t)]^{2q^2-1}\right).
+$$
+This holds on the interval CAR algebra and its even and gauge-invariant
+subalgebras. It extends the unit-charge critical order of Section 5.4
+and supplies the endpoint for the consecutive-mode model above.
+
+Use the finite creation-operator expansion of $S_q$ and set
+$b=q^2-1$. Truncation at total positive modular band label $M$ splits
+each creation operator into low and high parts. The sum of high-part
+density traces is $O_q((1+M)^b e^{-M/2})$. The low-part density has
+quadratic relative-entropy form $\operatorname{Tr}X\,D\log(R)[X]$
+of order at most $(1+M)^{2b+1}$, uniformly in the finite cutoff.
+In the occupation basis this form weights an entry of the creation
+operator product by the geometric mean of the vacuum probabilities
+and the factor $w/(2\sinh(w/2))$, where $w$ is the difference of the
+signed modular energies. For off-diagonal entries the decay in one
+signed band gains one power of $M$ in the count. On the diagonal,
+the probability of the union of the two occupied subsets bounds
+the contribution by their common indices. The hockey-stick integral
+then bounds the entropy by a constant times $t^2(1+M)^{2b+1}$ plus
+$t$ times the high-part trace. Take $M=\lceil2\log(1/t)\rceil$ and
+pass to the local algebra by monotone convergence.
+
+The lower bound uses a single projective measurement consisting of
+mutually orthogonal coherent effects at distinct total labels $N$,
+along with the complementary effect. The Vandermonde determinant
+gives vacuum probabilities comparable to $e^{-N}$ and primary
+probabilities at least a constant times $N^b e^{-N/2}$. For $N$
+up to $\log(1/t)$, the measured relative entropy gains at least
+a constant times $t^2N^{2b}$ per shell. Summing gives the lower bound.
+The finite gauge-invariant measurement uses coherence within each
+shell and distinguishes many shells at once.
+
+[Complete proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1370#issuecomment-7402166126)
+
+The same method gives a uniform estimate across the half-circle.
+On a fixed compact set of interval fractions $x\in(0,1)$, put
+$b=q^2-1$ and let $M$ be the largest integer satisfying
+$t(1+M)^b e^{xM}\le1$. The relative entropy is comparable, with
+constants uniform in $x$, to
+$$
+t^2\sum_{N=0}^{M}(1+N)^{2b}e^{(2x-1)N}.
+$$
+The quadratic estimate groups the two retained creation tuples by
+the maximum of their total positive labels. Fixing this maximum
+and summing over a signed energy difference saves two band sums.
+On the diagonal the same bound follows by counting common occupied
+modes. The single projective measurement reads every retained
+coherent shell and gives a matching sum. For
+$x=1/2+\theta/\log(1/t)$, the sum divided by
+$[\log(1/t)]^{2b+1}$ converges to
+$\int_0^2 u^{2b}e^{2\theta u}\,du$ uniformly on compact sets of
+$\theta$. This gives two-sided crossover bounds for the integer-charge
+Dirac family. An exact asymptotic coefficient and the general-primary
+crossover of Section 8 remain open.
+
+[Uniform crossover proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1370#issuecomment-7402703234)

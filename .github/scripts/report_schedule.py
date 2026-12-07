@@ -7,6 +7,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import time
 import zipfile
 
@@ -66,8 +67,26 @@ def parent_source(run, attempt):
 
 
 def effective_plan_artifact(run, attempt):
-    jobs = [job for page in pin.api(f"actions/runs/{run}/jobs?filter=latest&per_page=100", pages=True)
-            for job in page["jobs"]]
+    path = f"actions/runs/{run}/jobs"
+    try:
+        pages = pin.api(f"{path}?filter=latest&per_page=100", pages=True)
+    except RuntimeError as error:
+        if not re.search(r"\(HTTP (500|502|503|504)\)\s*$", str(error)):
+            raise
+        pages = pin.api(f"{path}?filter=all&per_page=20", pages=True)
+        jobs = [job for page in pages for job in page["jobs"]]
+        # A failed-job rerun inherits earlier jobs that were not rerun. Keep
+        # every job tied at the newest attempt so ambiguous plans still fail.
+        newest = {}
+        for job in jobs:
+            job_attempt = positive_id(job["run_attempt"])
+            if job["run_id"] != run or job_attempt > attempt:
+                raise ValueError("compiler jobs belong to a different run or later attempt")
+            name = job["name"]
+            newest[name] = max(newest.get(name, 0), job_attempt)
+        jobs = [job for job in jobs if job["run_attempt"] == newest[job["name"]]]
+    else:
+        jobs = [job for page in pages for job in page["jobs"]]
     plans = [job for job in jobs if job["name"] in ("publish / plan", "writer / publish / plan")]
     if len(plans) > 1:
         raise ValueError("expected a single effective compiler plan job")

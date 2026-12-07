@@ -20,7 +20,7 @@ import Mathlib.Topology.Constructions.SumProd
      witness from an open region.
    * Pinned Mathlib supplies `Rat.denseRange_cast`, `DenseRange.prodMap`, and
      `DenseRange.exists_mem_open`; the proof below uses them directly.
-   * The source does not provide the analytic implication from failure of RH
+   * The source does not provide the analytic implication from a negated input proposition
      to a nonempty negative-count region, nor hypotheses from which openness
      can be derived. Both missing bridge facts are explicit premises here. -/
 
@@ -39,7 +39,7 @@ scale-weighted logarithmic derivative is negative. -/
 def negativeCountRegion (Q : ℝ → ℝ → ℝ) : Set (ℝ × ℝ) :=
   {p | 0 < p.2 ∧ 0 < Q p.1 p.2 ∧ radialLogDerivative Q p.1 p.2 < 0}
 
-/-- If failure of RH produces a point in an open negative-count region, then
+/-- If the negated input proposition gives a point in an open negative-count region, then
 it produces such a certificate at rational observation and scale parameters. -/
 theorem rational_negative_count_certificate
     (RH : Prop) (Q : ℝ → ℝ → ℝ)

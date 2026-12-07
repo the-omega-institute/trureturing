@@ -10,7 +10,7 @@ $$\forall V \in Type,\; \forall G \in \operatorname{SimpleGraph}\left(V\right),\
 
 *Formalization.* `D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51.markedCount` (`✓ std3`).
 
-*Citation.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. URL: <https://arxiv.org/abs/2612.00029v1>.
+*Citation.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
 
 *Commentary.*
 
@@ -22,7 +22,7 @@ $$\forall \ell,m: \mathbb{N}, \operatorname{gapMinimum}\left(\ell, m\right) = \o
 
 *Formalization.* `D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51.gapMinimum` (`✓ std3`).
 
-*Citation.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. URL: <https://arxiv.org/abs/2612.00029v1>.
+*Citation.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
 
 *Commentary.*
 
@@ -36,7 +36,7 @@ $$\forall V \in Type,\; \forall G \in \operatorname{SimpleGraph}\left(V\right),\
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. URL: <https://arxiv.org/abs/2612.00029v1>.
+*Acknowledgement.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
 
 *Acknowledgement.* Shimon Even, Robert Endre Tarjan (1976). *Computing an st-numbering*. DOI: [10.1016/0304-3975(76)90086-4](https://doi.org/10.1016/0304-3975(76)90086-4). URL: <https://doi.org/10.1016/0304-3975(76)90086-4>.
 
@@ -56,7 +56,7 @@ $$\forall V \in Type,\; \forall G \in \operatorname{SimpleGraph}\left(V\right),\
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. URL: <https://arxiv.org/abs/2612.00029v1>.
+*Acknowledgement.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
 
 *Acknowledgement.* Shimon Even, Robert Endre Tarjan (1976). *Computing an st-numbering*. DOI: [10.1016/0304-3975(76)90086-4](https://doi.org/10.1016/0304-3975(76)90086-4). URL: <https://doi.org/10.1016/0304-3975(76)90086-4>.
 

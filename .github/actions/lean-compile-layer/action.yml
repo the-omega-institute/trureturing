@@ -1,6 +1,9 @@
 name: Compile a Lean Release layer
 description: Build the shared imports or one independent branch at the checked-out revision
 inputs:
+  supervisor-profile:
+    description: Pinned compiler supervisor for this build
+    default: Meta/compiler-supervisor
   stage:
     description: common or the zero-based worker number
     required: true
@@ -12,9 +15,21 @@ runs:
         global-json-file: global.json
     - shell: bash
       run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+    - name: Install the compiler layer's cache key reader
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: 2026.11.12
+        working_directory: Meta/compile-layer-cache-keys
+        install_args: http:chrono-cache http:trureturing-dependency-cache
+        cache: false
+        env: false
     - id: keys
       shell: bash
-      run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+      env:
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+      run: |
+        mise -C Meta/compile-layer-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --check-project-paths
     - uses: actions/cache/restore@v5
       if: steps.keys.outputs.elan_key != ''
       continue-on-error: true
@@ -76,9 +91,11 @@ runs:
         read -ra targets <<< "${LEAN_LAYER_TARGETS:-}"
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
-        python3 tools/scripts/worktree/lean_compile_layers.py verify --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+        bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
     - name: Compile the assigned targets and persist finished outputs
       uses: ./.github/actions/lean-compile-checkpoint
+      with:
+        supervisor-profile: ${{ inputs.supervisor-profile }}
       env:
         GH_TOKEN: ${{ github.token }}
         STAGE: ${{ inputs.stage }}
