@@ -269,9 +269,9 @@ private theorem retain_combine (c : ℝ) (u v : Sector) :
     retain c (combineSectors u v) = combineSectors
       (retainSector c (occupation u v) u) (retainSector c (occupation u v) v) := by
   ext ⟨a,i⟩ ⟨b,j⟩
+  rw [retain_entries]
   by_cases hab : a=b <;> by_cases hij : i=j <;>
-    simp [retain, retainSector, combineSectors, occupation, Matrix.diagonal,
-      Matrix.diag, hab, hij] <;> ring
+    simp [retainSector, combineSectors, occupation, Matrix.diagonal, hab, hij] <;> ring
 
 private theorem combine_smul (c : ℝ) (u v : Sector) :
     c • combineSectors u v = combineSectors (c • u) (c • v) := by

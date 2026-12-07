@@ -314,9 +314,6 @@ def squareBeat {K : Type} [Field K] (q : Entries K) : Entries K :=
 def multiply {K : Type} [CommSemiring K] (c : K) (q : Entries K) : Entries K :=
   ((c*q.1.1,c*q.1.2.1,c*q.1.2.2),(c*q.2.1,c*q.2.2.1,c*q.2.2.2))
 
-abbrev sector_nonnegative (e : ℚ × ℚ × ℚ) : Prop :=
-  0≤e.1 ∧ 0≤e.2.1 ∧ 0≤e.1*e.2.1-e.2.2^2
-
 def rationalFrames : Fin 12 → Entries ℚ :=
   ![((0,1/4,0),(0,1/4,0)), ((1/4,0,0),(1/4,0,0)),
     ((0,3/4,0),(0,1/12,0)), ((3/4,0,0),(1/12,0,0)),
@@ -325,19 +322,6 @@ def rationalFrames : Fin 12 → Entries ℚ :=
     ((25/56,25/56,3/7),(1/56,1/56,0)), ((25/56,25/56,-3/7),(1/56,1/56,0)),
     ((3/8,3/8,0),(1/24,1/24,0)),
     ((3/40,3/40,0),(17/120,17/120,1/15)), ((3/40,3/40,0),(17/120,17/120,-1/15))]
-
-/-- The exact candidate set consists of twelve different rational fixed pairs. -/
-private theorem rationalFrames_valid (i : Fin 12) :
-    sector_nonnegative (rationalFrames i).1 ∧ sector_nonnegative (rationalFrames i).2 ∧
-      weight (rationalFrames i)=1 ∧ 0<weight (squareBeat (rationalFrames i)) ∧
-      squareBeat (rationalFrames i) = multiply (weight (squareBeat (rationalFrames i))) (rationalFrames i) := by
-  revert i
-  decide +kernel
-
-private theorem rationalFrames_distinct : Function.Injective rationalFrames := by
-  intro i j
-  revert j i
-  decide +kernel
 
 def castSector (e : ℚ × ℚ × ℚ) : ℝ × ℝ × ℝ :=
   (e.1, e.2.1, e.2.2)
@@ -450,47 +434,209 @@ theorem fixed_pair_in_table (q : Entries ℝ) (scale : ℝ)
     · linear_combination sq₃
 
 
-private theorem castSector_injective : Function.Injective castSector := by
-  intro q r h
-  exact Prod.ext (Rat.cast_injective (congrArg Prod.fst h))
-    (Prod.ext (Rat.cast_injective (congrArg (fun e : ℝ × ℝ × ℝ => e.2.1) h))
-      (Rat.cast_injective (congrArg (fun e : ℝ × ℝ × ℝ => e.2.2) h)))
+private def Valid (q : Entries ℝ) : Prop :=
+  (0 ≤ q.1.1 ∧ 0 ≤ q.1.2.1 ∧ 0 ≤ q.1.1*q.1.2.1-q.1.2.2^2) ∧
+  (0 ≤ q.2.1 ∧ 0 ≤ q.2.2.1 ∧ 0 ≤ q.2.1*q.2.2.1-q.2.2.2^2) ∧
+  weight q = 1 ∧ 0 < weight (squareBeat q) ∧
+  squareBeat q = multiply (weight (squareBeat q)) q
 
-theorem realFrames_injective : Function.Injective realFrames := by
-  intro i j h
-  apply rationalFrames_distinct
-  exact Prod.ext (castSector_injective (congrArg Prod.fst h))
-    (castSector_injective (congrArg Prod.snd h))
+private theorem weight_multiply (q : Entries ℝ) (s : ℝ) :
+    weight (multiply s q) = s * weight q := by
+  simp only [weight, multiply]
+  ring
 
+private theorem normalized_fixed (q : Entries ℝ) (s : ℝ)
+    (p : 0 ≤ q.1.1 ∧ 0 ≤ q.1.2.1 ∧ 0 ≤ q.1.1*q.1.2.1-q.1.2.2^2)
+    (r : 0 ≤ q.2.1 ∧ 0 ≤ q.2.2.1 ∧ 0 ≤ q.2.1*q.2.2.1-q.2.2.2^2)
+    (trace : weight q = 1) (scale : 0 < s) (law : squareBeat q = multiply s q) : Valid q := by
+  have total : weight (squareBeat q) = s := by
+    rw [law, weight_multiply, trace, mul_one]
+  exact ⟨p,r,trace,total.symm ▸ scale, total.symm ▸ law⟩
+
+private noncomputable def occupationColumn (s : ℝ) : Option Bool → ℝ × ℝ
+  | none => (0,0)
+  | some false => (s,s)
+  | some true => (9*s/4,s/4)
+
+private theorem diagonal_column_fixed (s : ℝ) (kind : Option Bool) :
+    let (u,v) := occupationColumn s kind
+    ((5*u+3*v)/8)^2 = s*u ∧ ((u+7*v)/8)^2 = s*v := by
+  cases kind with
+  | none => simp [occupationColumn]
+  | some mode => cases mode <;> simp [occupationColumn] <;> constructor <;> ring
+
+private theorem diagonal_column_nonneg {s : ℝ} (h : 0 ≤ s) (kind : Option Bool) :
+    0 ≤ (occupationColumn s kind).1 ∧ 0 ≤ (occupationColumn s kind).2 := by
+  cases kind with
+  | none => simp [occupationColumn]
+  | some mode => cases mode <;> simp [occupationColumn, h]; constructor <;> linarith
+
+private noncomputable def diagonalPair (s : ℝ) (a b : Option Bool) : Entries ℝ :=
+  let x := occupationColumn s a
+  let y := occupationColumn s b
+  ((x.1,y.1,0),(x.2,y.2,0))
+
+/-- Diagonal sector pairs are fixed for any two occupied-column patterns with total mass one. -/
+private theorem diagonal_pair_valid (s : ℝ) (a b : Option Bool) (scale : 0 < s)
+    (trace : weight (diagonalPair s a b) = 1) : Valid (diagonalPair s a b) := by
+  obtain ⟨au,av⟩ := diagonal_column_nonneg scale.le a
+  obtain ⟨bu,bv⟩ := diagonal_column_nonneg scale.le b
+  obtain ⟨au',av'⟩ := diagonal_column_fixed s a
+  obtain ⟨bu',bv'⟩ := diagonal_column_fixed s b
+  apply normalized_fixed _ s
+  · exact ⟨au,bu,by simpa [diagonalPair] using mul_nonneg au bu⟩
+  · exact ⟨av,bv,by simpa [diagonalPair] using mul_nonneg av bv⟩
+  · exact trace
+  · exact scale
+  · change ((5*(occupationColumn s a).1+3*(occupationColumn s a).2)/8)^2 =
+        s*(occupationColumn s a).1 at au'
+    change ((5*(occupationColumn s b).1+3*(occupationColumn s b).2)/8)^2 =
+        s*(occupationColumn s b).1 at bu'
+    change (((occupationColumn s a).1+7*(occupationColumn s a).2)/8)^2 =
+        s*(occupationColumn s a).2 at av'
+    change (((occupationColumn s b).1+7*(occupationColumn s b).2)/8)^2 =
+        s*(occupationColumn s b).2 at bv'
+    simp only [diagonalPair, squareBeat, multiply, diagonal0, diagonal1, halfAndSquare,
+      zero_div, mul_zero, add_zero, Prod.mk.injEq]
+    refine ⟨⟨?_,?_,True.intro⟩,⟨?_,?_,True.intro⟩⟩
+    · linear_combination au'
+    · linear_combination bu'
+    · linear_combination av'
+    · linear_combination bv'
+
+private noncomputable def symmetricSector (lo hi : ℝ) (mixture : Option Bool) : ℝ × ℝ × ℝ :=
+  match mixture with
+  | none => (lo,lo,0)
+  | some positive => ((hi+lo)/2,(hi+lo)/2, if positive then (hi-lo)/2 else (lo-hi)/2)
+
+private theorem spectral_sector_psd {lo hi : ℝ} (lo_nonneg : 0 ≤ lo) (hi_nonneg : 0 ≤ hi)
+    (kind : Option Bool) :
+    let e := symmetricSector lo hi kind
+    0 ≤ e.1 ∧ 0 ≤ e.2.1 ∧ 0 ≤ e.1*e.2.1-e.2.2^2 := by
+  cases kind with
+  | none =>
+    refine ⟨lo_nonneg,lo_nonneg,?_⟩
+    simp only [symmetricSector, zero_pow (by decide : 2 ≠ 0), sub_zero]
+    exact mul_nonneg lo_nonneg lo_nonneg
+  | some mode =>
+    cases mode <;> simp only [symmetricSector, ite_true, Bool.false_eq_true, ite_false] <;>
+      constructor <;> first | linarith | constructor <;>
+      first | linarith | nlinarith only [mul_nonneg hi_nonneg lo_nonneg]
+
+private theorem spectral_sector_fixed {lo hi : ℝ} (relation : hi*lo = 1/64) (kind : Option Bool) :
+    let e := symmetricSector lo hi kind
+    let s := (hi+lo+1/4)/4
+    halfAndSquare (1/8) (1/8) e = (s*e.1,s*e.2.1,s*e.2.2) := by
+  cases kind with
+  | none =>
+    simp only [symmetricSector, halfAndSquare, zero_div, mul_zero, add_zero, Prod.mk.injEq, and_true]
+    constructor <;> linear_combination -relation/4
+  | some mode =>
+    cases mode <;> simp only [symmetricSector, ite_true, Bool.false_eq_true, ite_false,
+      halfAndSquare, Prod.mk.injEq] <;> refine ⟨?_,?_,?_⟩ <;>
+      first | (linear_combination -relation/4) | ring
+
+private noncomputable def symmetricPair (lo hi : ℝ) (a b : Option Bool) : Entries ℝ :=
+  (symmetricSector lo hi a, symmetricSector lo hi b)
+
+/-- Equal occupation is preserved by the quadratic action on each pair of sector eigenvalues. -/
+private theorem symmetric_pair_valid {lo hi : ℝ} (lo_nonneg : 0 ≤ lo) (hi_nonneg : 0 ≤ hi)
+    (relation : hi*lo = 1/64) (a b : Option Bool) (trace : weight (symmetricPair lo hi a b) = 1) :
+    Valid (symmetricPair lo hi a b) := by
+  apply normalized_fixed _ ((hi+lo+1/4)/4)
+  · exact spectral_sector_psd lo_nonneg hi_nonneg a
+  · exact spectral_sector_psd lo_nonneg hi_nonneg b
+  · exact trace
+  · linarith
+  · have d0 : diagonal0 (symmetricPair lo hi a b) = 1/8 := by
+      cases a <;> cases b <;> simp [symmetricPair, symmetricSector, diagonal0, weight] at trace ⊢ <;> linarith
+    have d1 : diagonal1 (symmetricPair lo hi a b) = 1/8 := by
+      cases a <;> cases b <;> simp [symmetricPair, symmetricSector, diagonal1, weight] at trace ⊢ <;> linarith
+    unfold squareBeat
+    rw [d0,d1]
+    exact Prod.ext (spectral_sector_fixed relation a) (spectral_sector_fixed relation b)
+
+
+private theorem table_valid_via_families (i : Fin 12) : Valid (realFrames i) := by
+  fin_cases i
+  · have valid := diagonal_pair_valid (1/4) (none) (some false) (by norm_num)
+      (by norm_num [weight,diagonalPair,occupationColumn])
+    convert valid using 1
+    norm_num [realFrames,rationalFrames,castSector,diagonalPair,occupationColumn]
+  · have valid := diagonal_pair_valid (1/4) (some false) (none) (by norm_num)
+      (by norm_num [weight,diagonalPair,occupationColumn])
+    convert valid using 1
+    norm_num [realFrames,rationalFrames,castSector,diagonalPair,occupationColumn]
+  · have valid := diagonal_pair_valid (1/3) (none) (some true) (by norm_num)
+      (by norm_num [weight,diagonalPair,occupationColumn])
+    convert valid using 1
+    norm_num [realFrames,rationalFrames,castSector,diagonalPair,occupationColumn]
+  · have valid := diagonal_pair_valid (1/3) (some true) (none) (by norm_num)
+      (by norm_num [weight,diagonalPair,occupationColumn])
+    convert valid using 1
+    norm_num [realFrames,rationalFrames,castSector,diagonalPair,occupationColumn]
+  · have valid := diagonal_pair_valid (1/7) (some false) (some true) (by norm_num)
+      (by norm_num [weight,diagonalPair,occupationColumn])
+    convert valid using 1
+    norm_num [realFrames,rationalFrames,castSector,diagonalPair,occupationColumn]
+  · have valid := diagonal_pair_valid (1/7) (some true) (some false) (by norm_num)
+      (by norm_num [weight,diagonalPair,occupationColumn])
+    convert valid using 1
+    norm_num [realFrames,rationalFrames,castSector,diagonalPair,occupationColumn]
+  · have valid := diagonal_pair_valid (1/8) (some false) (some false) (by norm_num)
+      (by norm_num [weight,diagonalPair,occupationColumn])
+    convert valid using 1
+    norm_num [realFrames,rationalFrames,castSector,diagonalPair,occupationColumn]
+  · have valid := symmetric_pair_valid (lo := 1/56) (hi := 7/8) (by norm_num) (by norm_num)
+      (by norm_num) (some true) (none) (by norm_num [weight,symmetricPair,symmetricSector])
+    convert valid using 1
+    norm_num [realFrames,rationalFrames,castSector,symmetricPair,symmetricSector]
+  · have valid := symmetric_pair_valid (lo := 1/56) (hi := 7/8) (by norm_num) (by norm_num)
+      (by norm_num) (some false) (none) (by norm_num [weight,symmetricPair,symmetricSector])
+    convert valid using 1
+    norm_num [realFrames,rationalFrames,castSector,symmetricPair,symmetricSector]
+  · have valid := diagonal_pair_valid (1/6) (some true) (some true) (by norm_num)
+      (by norm_num [weight,diagonalPair,occupationColumn])
+    convert valid using 1
+    norm_num [realFrames,rationalFrames,castSector,diagonalPair,occupationColumn]
+  · have valid := symmetric_pair_valid (lo := 3/40) (hi := 5/24) (by norm_num) (by norm_num)
+      (by norm_num) (none) (some true) (by norm_num [weight,symmetricPair,symmetricSector])
+    convert valid using 1
+    norm_num [realFrames,rationalFrames,castSector,symmetricPair,symmetricSector]
+  · have valid := symmetric_pair_valid (lo := 3/40) (hi := 5/24) (by norm_num) (by norm_num)
+      (by norm_num) (none) (some false) (by norm_num [weight,symmetricPair,symmetricSector])
+    convert valid using 1
+    norm_num [realFrames,rationalFrames,castSector,symmetricPair,symmetricSector]
+
+
+/-- Recover orientation, occupied sectors and sign directly from the entry pattern. -/
+private noncomputable def familyIndex (q : Entries ℝ) : Fin 12 :=
+  if 0 < q.1.2.2 then 7
+  else if q.1.2.2 < 0 then 8
+  else if 0 < q.2.2.2 then 10
+  else if q.2.2.2 < 0 then 11
+  else if diagonal0 q = diagonal1 q then
+    if q.1.1 = q.2.1 then 6 else 9
+  else if diagonal0 q = 0 then
+    if q.1.2.1 = q.2.2.1 then 0 else 2
+  else if diagonal1 q = 0 then
+    if q.1.1 = q.2.1 then 1 else 3
+  else if diagonal0 q < diagonal1 q then 5 else 4
+
+private theorem index_of_family (i : Fin 12) : familyIndex (realFrames i) = i := by
+  fin_cases i <;> norm_num [familyIndex, realFrames, rationalFrames, castSector, diagonal0, diagonal1]
+
+/-- The occupations and signs recover the label of each physical frame. -/
+theorem realFrames_injective : Function.Injective realFrames :=
+  Function.LeftInverse.injective index_of_family
+
+/-- The symbolic families yield positive semidefinite fixed pairs with unit mass. -/
 theorem realFrames_valid (i : Fin 12) :
     let q := realFrames i
     (0≤q.1.1 ∧ 0≤q.1.2.1 ∧ 0≤q.1.1*q.1.2.1-q.1.2.2^2) ∧
     (0≤q.2.1 ∧ 0≤q.2.2.1 ∧ 0≤q.2.1*q.2.2.1-q.2.2.2^2) ∧
     weight q=1 ∧ 0<weight (squareBeat q) ∧
-      squareBeat q=multiply (weight (squareBeat q)) q := by
-  obtain ⟨⟨u0,u1,ud⟩,⟨v0,v1,vd⟩,trace,positive,fixed⟩ := rationalFrames_valid i
-  dsimp only
-  refine ⟨⟨?_,?_,?_⟩,⟨?_,?_,?_⟩,?_,?_,?_⟩
-  · change 0≤((rationalFrames i).1.1 : ℝ)
-    exact_mod_cast u0
-  · change 0≤((rationalFrames i).1.2.1 : ℝ)
-    exact_mod_cast u1
-  · change 0≤((rationalFrames i).1.1 : ℝ)*((rationalFrames i).1.2.1 : ℝ)-
-        ((rationalFrames i).1.2.2 : ℝ)^2
-    exact_mod_cast ud
-  · change 0≤((rationalFrames i).2.1 : ℝ)
-    exact_mod_cast v0
-  · change 0≤((rationalFrames i).2.2.1 : ℝ)
-    exact_mod_cast v1
-  · change 0≤((rationalFrames i).2.1 : ℝ)*((rationalFrames i).2.2.1 : ℝ)-
-        ((rationalFrames i).2.2.2 : ℝ)^2
-    exact_mod_cast vd
-  · simpa [realFrames, castSector, weight] using congrArg ((↑) : ℚ → ℝ) trace
-  · have h : (0 : ℝ) < ((↑(weight (squareBeat (rationalFrames i))) : ℝ)) := by
-      exact_mod_cast positive
-    simpa [realFrames,castSector,weight,squareBeat,diagonal0,diagonal1,halfAndSquare] using h
-  · have h := congrArg (fun q => (castSector q.1,castSector q.2)) fixed
-    simpa [realFrames,castSector,weight,squareBeat,diagonal0,diagonal1,halfAndSquare,multiply]
-      using h
+      squareBeat q=multiply (weight (squareBeat q)) q :=
+  table_valid_via_families i
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.Spectrum
