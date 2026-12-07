@@ -35,11 +35,12 @@ private def arena : Arena where
     let cost (z : ℝ × ℝ) := threeDesignCost 1 z.1 z.2
     ∃ a ∈ Ioo (2/3 : ℝ) 1,
       (∀ z : ℝ × ℝ, z ∈ legalRatios ∧ IsMinOn cost legalRatios z ↔ z = (a,1)) ∧
-      StrictConvexOn ℝ (Ioo 0 1) (quadraticGapQuotient profile a) ∧
-      ∃! b, b ∈ Ioo (0 : ℝ) a ∧ IsMinOn (quadraticGapQuotient profile a) (Ioo 0 1) b
+      (1491/2116 : ℝ) < a ∧ StrictConvexOn ℝ (Ioo 0 1) (quadraticGapQuotient profile a) ∧
+      ∃! b, b ∈ Ioo (0 : ℝ) (1491/2116) ∧ IsMinOn (quadraticGapQuotient profile a) (Ioo 0 1) b ∧
+        quadraticGapQuotient profile a b ∈ Ico (64 : ℝ) 69
 
 private theorem zero_rejected : ¬ arena.Law zeroReadout := by
-  rintro ⟨a, _, _, hstrict, _⟩
+  rintro ⟨a, _, _, _, hstrict, _⟩
   have hzero (r : ℝ) : quadraticGapQuotient (zeroReadout.readout () ()) a r = 0 := by
     change quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) a r = 0
     simp [quadraticGapQuotient, iteratedDeriv_const]
@@ -53,7 +54,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   intro i
   have hi : i = () := Subsingleton.elim _ _
   subst i
-  obtain ⟨a, ha, hdesign, _, _⟩ := endpoint_gap_quotient_unique
+  obtain ⟨a, ha, hdesign, _, _, _⟩ := endpoint_gap_quotient_unique
   have ht : (1 : ℝ) ∈ Ioc 0 1 := by norm_num
   have ha0 : a ∈ Ioo 0 1 := ⟨by linarith [ha.1], ha.2⟩
   have hr : (1/3 : ℝ) ∈ Ioo 0 1 := by norm_num

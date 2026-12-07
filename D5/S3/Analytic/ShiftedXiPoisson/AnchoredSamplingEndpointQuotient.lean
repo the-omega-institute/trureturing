@@ -124,7 +124,10 @@ private theorem endpointSecond_atV : (10 : ℝ) < endpointSecondDerivative (1491
   norm_num
 
 private theorem endpointSecond_large {a : ℝ} (ha : a ∈ Ioo (0 : ℝ) 1)
-    (hva : (1491/2116 : ℝ) < a) : 10 < endpointSecondDerivative a := by
+    (hva : (1491/2116 : ℝ) ≤ a) : 10 < endpointSecondDerivative a := by
+  rcases hva.eq_or_lt with h | hva
+  · rw [← h]
+    exact endpointSecond_atV
   have hv : (1491/2116 : ℝ) ∈ Ioo 0 1 := by norm_num
   have hmono : StrictMonoOn endpointSecondDerivative (Icc (1491/2116) a) := by
     have hsub : Icc (1491/2116 : ℝ) a ⊆ Ioo 0 1 :=
@@ -234,7 +237,7 @@ private theorem stationary_quotient_eq_integral {f : ℝ → ℝ} {a r : ℝ}
   exact (div_eq_iff (pow_ne_zero _ hn)).2 (by simpa [mul_comm] using ht)
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
-  (normalizedCost legalRatios normalize_minimizer endpoint_coefficient_69_fails)
+  (normalizedCost legalRatios normalize_minimizer endpoint_coefficient_69_fails three_design_uniform_quadratic_gap)
 open private endpointResidual endpointFirstDerivative hasDerivAt_endpointResidual
   hasDerivAt_endpointFirstDerivative samplingCost_normalize
   from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
@@ -340,7 +343,7 @@ private theorem testPoint_lt_minimizer {a : ℝ} (ha : a ∈ Ioo 0 1)
     exact hneg.ne hz
 
 private theorem gapQuotient_right {a r : ℝ} (ha : a ∈ Ioo 0 1) (hr : r ∈ Ioo 0 1)
-    (har : a ≤ r) (hmin : IsMinOn (normalizedCost 1) (Ioo 0 1) a) :
+    (hvr : (1491/2116 : ℝ) ≤ r) (hmin : IsMinOn (normalizedCost 1) (Ioo 0 1) a) :
     69 < gapQuotient a r := by
   rw [gapQuotient_eq_integral ha hr (hmin.isLocalMin (isOpen_Ioo.mem_nhds ha)).deriv_eq_zero]
   let z (s : ℝ) := (1-s)*a+s*r
@@ -348,10 +351,12 @@ private theorem gapQuotient_right {a r : ℝ} (ha : a ∈ Ioo 0 1) (hr : r ∈ I
   have harg {s : ℝ} (hs : s ∈ Icc 0 1) : z s ∈ Ioo 0 1 :=
     (convex_Ioo ..) ha hr (sub_nonneg.mpr hs.2) hs.1 (by ring)
   have hlarge {s : ℝ} (hs : s ∈ Icc 0 1) : 10 < endpointSecondDerivative (z s) := by
-    have haz : a ≤ z s := by
+    have hav := (testPoint_lt_minimizer ha hmin).le
+    have hvz : (1491/2116 : ℝ) ≤ z s := by
       dsimp [z]
-      nlinarith [mul_nonneg hs.1 (sub_nonneg.mpr har)]
-    exact endpointSecond_large (harg hs) ((testPoint_lt_minimizer ha hmin).trans_le haz)
+      nlinarith [mul_nonneg (sub_nonneg.mpr hs.2) (sub_nonneg.mpr hav),
+        mul_nonneg hs.1 (sub_nonneg.mpr hvr)]
+    exact endpointSecond_large (harg hs) hvz
   have hcont : ContinuousOn g (Icc 0 1) := by
     unfold g
     apply ContinuousOn.mul
@@ -399,7 +404,7 @@ private theorem F_endpoint_lower {x : ℝ} (hx : x ∈ Ioo 0 1) :
 private theorem gapQuotient_exists_unique_min {a : ℝ} (ha : a ∈ Ioo 0 1)
     (hmin : IsMinOn (normalizedCost 1) (Ioo 0 1) a)
     (hwitness : ∃ r ∈ Ioo 0 1, gapQuotient a r < 69) :
-    ∃! b, b ∈ Ioo (0:ℝ) a ∧ IsMinOn (gapQuotient a) (Ioo 0 1) b := by
+    ∃! b, b ∈ Ioo (0:ℝ) (1491/2116) ∧ IsMinOn (gapQuotient a) (Ioo 0 1) b ∧ gapQuotient a b < 69 := by
   let Q := gapQuotient a
   let M := max 4 (normalizedCost 1 a + 69)
   have hM : (0:ℝ) < M := (by norm_num : (0:ℝ) < 4).trans_le (le_max_left ..)
@@ -410,7 +415,7 @@ private theorem gapQuotient_exists_unique_min {a : ℝ} (ha : a ∈ Ioo 0 1)
     have hxa : x ≠ a := by
       intro heq
       subst x
-      exact (gapQuotient_right ha ha le_rfl hmin).not_ge hq
+      exact (gapQuotient_right ha ha (testPoint_lt_minimizer ha hmin).le hmin).not_ge hq
     have hdist : (x-a)^2 ≤ 1 := by
       have hl : -1 ≤ x-a := by linarith [hx.1, ha.2]
       have hu : x-a ≤ 1 := by linarith [hx.2, ha.1]
@@ -437,12 +442,12 @@ private theorem gapQuotient_exists_unique_min {a : ℝ} (ha : a ∈ Ioo 0 1)
     by_cases hqx : Q x ≤ 69
     · exact hbmin (hsub hx hqx)
     · exact hqb.le.trans (le_of_not_ge hqx)
-  have hba : b < a := by
+  have hba : b < (1491/2116 : ℝ) := by
     by_contra! h
     exact (gapQuotient_right ha hb0 h hmin).not_ge hqb.le
-  refine ⟨b, ⟨⟨hb0.1,hba⟩, hbmin'⟩, ?_⟩
+  refine ⟨b, ⟨⟨hb0.1,hba⟩, hbmin', hqb⟩, ?_⟩
   intro y hy
-  exact hcv.eq_of_isMinOn hy.2 hbmin' ⟨hy.1.1, hy.1.2.trans ha.2⟩ hb0
+  exact hcv.eq_of_isMinOn hy.2.1 hbmin' ⟨hy.1.1, hy.1.2.trans (by norm_num)⟩ hb0
 
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling (threeDesignCost)
@@ -453,8 +458,9 @@ theorem endpoint_gap_quotient_unique :
     let cost (z : ℝ × ℝ) := threeDesignCost 1 z.1 z.2
     ∃ a ∈ Ioo (2/3 : ℝ) 1,
       (∀ z : ℝ × ℝ, z ∈ legalRatios ∧ IsMinOn cost legalRatios z ↔ z = (a,1)) ∧
-      StrictConvexOn ℝ (Ioo 0 1) (quadraticGapQuotient profile a) ∧
-      ∃! b, b ∈ Ioo (0 : ℝ) a ∧ IsMinOn (quadraticGapQuotient profile a) (Ioo 0 1) b := by
+      (1491/2116 : ℝ) < a ∧ StrictConvexOn ℝ (Ioo 0 1) (quadraticGapQuotient profile a) ∧
+      ∃! b, b ∈ Ioo (0 : ℝ) (1491/2116) ∧ IsMinOn (quadraticGapQuotient profile a) (Ioo 0 1) b ∧
+        quadraticGapQuotient profile a b ∈ Ico (64 : ℝ) 69 := by
   obtain ⟨a, ha, hu, r, hr, hcost⟩ := endpoint_coefficient_69_fails
   have ht : (1 : ℝ) ∈ Ioc 0 1 := by norm_num
   have ha0 : a ∈ Ioo 0 1 := ⟨by linarith [ha.1], ha.2⟩
@@ -468,8 +474,24 @@ theorem endpoint_gap_quotient_unique :
     rw [samplingCost_normalize ht hr, samplingCost_normalize ht ha0] at hcost
     rw [gapQuotient, quadraticGapQuotient, ite_eq_right hra, div_lt_iff₀ (sq_pos_of_ne_zero (sub_ne_zero.mpr hra))]
     linarith
-  exact ⟨a, ha, hu,
+  have hva := testPoint_lt_minimizer ha0 hmin
+  obtain ⟨b, ⟨hb, hbmin, hbu⟩, huniq⟩ := gapQuotient_exists_unique_min ha0 hmin ⟨r, hr, hgap⟩
+  obtain ⟨a', _, hu', hlower⟩ := three_design_uniform_quadratic_gap ht
+  have hea : a = a' := congrArg Prod.fst ((hu' (a,1)).mp ((hu (a,1)).mpr rfl))
+  subst a'
+  have hb0 : b ∈ Ioo (0:ℝ) 1 := ⟨hb.1, hb.2.trans (by norm_num)⟩
+  have hba := hb.2.trans hva
+  have hlo : 64 ≤ gapQuotient a b := by
+    have h := hlower b 1 hb.1 hb0.2 le_rfl
+    change threeDesignCost 1 a 1 + 64*(8-2*1)*(b/1-a)^2 ≤ 1^3*threeDesignCost 1 b 1 at h
+    rw [samplingCost_normalize ht ha0, samplingCost_normalize ht hb0] at h
+    rw [gapQuotient, quadraticGapQuotient, ite_eq_right hba.ne, le_div_iff₀ (sq_pos_of_ne_zero (sub_ne_zero.mpr hba.ne))]
+    norm_num at h
+    linarith
+  refine ⟨a, ha, hu, hva,
     gapQuotient_strictConvex ha0 (hmin.isLocalMin (isOpen_Ioo.mem_nhds ha0)).deriv_eq_zero,
-    gapQuotient_exists_unique_min ha0 hmin ⟨r, hr, hgap⟩⟩
+    b, ⟨hb, hbmin, ⟨hlo,hbu⟩⟩, ?_⟩
+  intro y hy
+  exact huniq y ⟨hy.1, hy.2.1, hy.2.2.2⟩
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
