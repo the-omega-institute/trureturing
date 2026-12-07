@@ -2529,7 +2529,10 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "degenerate-memory and side-information assumptions "
                     + "stated for exact records. The simulation proof "
                     + "uses deterministic phase labels and supplies "
-                    + "no assertion about unobserved heat dynamics.")))))));
+                    + "no assertion about unobserved heat dynamics.")))),
+            new DocumentBlock.Section(H("Collective phase records for graph Schur channels"), Blocks(
+                Paragraph(Text("A real frame with a coordinate row for each vertex and a normalized sum row for each edge defines a Schur channel. The channel is mixed-unitary exactly when the connected graph is bipartite. Edge rows restrict phase steps to plus or minus i. Rows that use two edges force the product of the four signs on each two-coordinate square to be one. Consequently every admissible tensor-power phase factors across blocks, even for collective environment measurements. The law of the resulting sign tuples is constrained by a tensor identity moment.")),
+                Paragraph(Text("For a path on three vertices, the five-level channel has Choi rank 3^N and exact mixed-unitary rank 4^N on N copies. The merged law is uniquely uniform. Any perfectly correcting conditional instrument with only a classical environment outcome induces a scaled unitary branch, so this is also the exact record alphabet for full environment-assisted correction. With the uncorrected Choi output and its reference as side information, the minimum conditional entropy per copy is log 4 minus the entropy of (1/2, 3/10, 1/5). The isothermal reset interpretation uses a degenerate record memory and the prescribed preservation and endpoint conditions. The Library gives the general Hadamard bounds and proof.")))))));
 
     private static Formula Parenthesized(Formula formula) => Seq(Open, formula, Close);
 
