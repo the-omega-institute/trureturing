@@ -21,12 +21,11 @@ internal sealed class AnchoredSamplingEndpointQuotientDocument : IScribeDocument
                         + "multiplicity cap three at t = y = 1, write C(1,r,1) = 6F(r) + 1/2 "
                         + "and let a be the original cost-minimizing inner ratio. Divide F(r) − F(a) "
                         + "by (r − a)² and extend the quotient at a by F″(a)/2. Its strict convexity "
-                        + "on (0,1) implies uniqueness of its attained minimum, at a ratio b < 1491/2116 < a. The attained value belongs to [64,69).")),
+                        + "on (0,1) implies uniqueness of its attained minimum, at a ratio b < 1491/2116 < a. The attained value k belongs to [64,69). Hence C(1,r,1) ≥ C(1,a,1) + 6k(r − a)² on (0,1).")),
                     Paragraph(Text(
                         "The integral Taylor remainder represents the quotient as the integral "
-                        + "∫₀¹ (1 − s)F″((1 − s)a + sr) ds. The weight has total mass 1/2. Strict positivity "
-                        + "of F⁽⁴⁾ follows by writing the mixed derivative polynomial as a sum of "
-                        + "squares after multiplying by positive reciprocal factors. "
+                        + "∫₀¹ (1 − s)F″((1 − s)a + sr) ds. The weight has total mass 1/2. A sum of squares proves the mixed fourth derivative term nonnegative after clearing positive factors. "
+                        + "The remaining reciprocal terms have strictly positive fourth derivatives, so F⁽⁴⁾ > 0. "
                         + "This gives strict convexity of the quotient.")),
                     Paragraph(Text(
                         "The derivative signs at v = 1491/2116 put v below a and bound the "

@@ -22,8 +22,8 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
 
 open Set
 open scoped Interval
-open private reciprocal_derivatives_at endpointSecondDerivative
-  from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
+  (reciprocal_derivatives_at endpointSecondDerivative)
 
 private def third (x : ℝ) : ℝ :=
   let u := x⁻¹
@@ -238,9 +238,9 @@ private theorem stationary_quotient_eq_integral {f : ℝ → ℝ} {a r : ℝ}
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
   (normalizedCost legalRatios normalize_minimizer endpoint_coefficient_69_fails three_design_uniform_quadratic_gap)
-open private endpointResidual endpointFirstDerivative hasDerivAt_endpointResidual
-  hasDerivAt_endpointFirstDerivative samplingCost_normalize
-  from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
+  (endpointFirstDerivative hasDerivAt_endpointResidual
+    hasDerivAt_endpointFirstDerivative samplingCost_normalize)
 
 private theorem hasDerivAt_F {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt (normalizedCost 1) (endpointFirstDerivative x + 128*x) x := by
