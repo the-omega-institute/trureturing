@@ -124,11 +124,13 @@ private theorem twice_total (ts : List Piece) (b : ℕ) (h : ∀ t ∈ ts, 2*Fin
     have hr := ih (fun x hx => h x (List.mem_cons_of_mem _ hx))
     omega
 
-private def sampleCost (n : ℕ) := (n+1)*(n*(n+1)+4)
+/-- The sample list actually assembled at the root for one weighted input. -/
+noncomputable def pieces {n : ℕ} (A : Sq n) (weight : ℚ) : List Piece :=
+  (univ : Finset (Fin (n+1))).toList.map fun j => samplePiece A j (weight * coefficient j)
 
-private theorem signed_pieces {n : ℕ} (A : Sq n) (weight : ℚ) :
-    ∃ ts : List Piece, total ts = weight*A.permanent ∧
-      2*(ts.map fun t => Fintype.card t.graph.V).sum ≤ sampleCost n := by
+theorem pieces_spec {n : ℕ} (A : Sq n) (weight : ℚ) :
+    total (pieces A weight) = weight*A.permanent ∧
+      2*((pieces A weight).map fun t => Fintype.card t.graph.V).sum ≤ (n+1)*(n*(n+1)+4) := by
   classical
   let t (j : Fin (n+1)) := samplePiece A j (weight * coefficient j)
   have h (j : Fin (n+1)) := sample_spec A j (weight * coefficient j)
@@ -141,8 +143,8 @@ private theorem signed_pieces {n : ℕ} (A : Sq n) (weight : ℚ) :
     obtain ⟨j,_,rfl⟩ := List.mem_map.mp hx
     exact (h j).2.2)
   rw [root_dimension,Nat.mul_add] at cap
-  refine ⟨ts,sum,?_⟩
-  simpa [ts,sampleCost] using cap
+  refine ⟨sum,?_⟩
+  simpa [pieces,ts,t] using cap
 
 def Realization (target : ℚ) (bound : ℕ) : Prop :=
   ∃ (m : ℕ) (B : Sq m) (r : Fin m) (S : Finset (Fin m)) (K : ℚ),
@@ -163,18 +165,18 @@ private theorem realize_list (ts : List Piece) (target : ℚ) (bound : ℕ)
 rational weights. The output magnitudes are nonnegative. -/
 theorem signed_to_angular {n : ℕ} (A : Sq n) :
     Realization A.permanent ((n+1)*(n*(n+1)+4)) := by
-  obtain ⟨ts,h,cap⟩ := signed_pieces A 1
-  exact realize_list ts _ _ (by simpa using h) cap
+  obtain ⟨h,cap⟩ := pieces_spec A 1
+  exact realize_list (pieces A 1) _ _ (by simpa using h) cap
 
 /-- Compare independently scaled signed permanents, allowing different input
 orders. The same positive factor multiplies the whole difference. -/
 theorem comparison_to_angular {n k : ℕ} (A : Sq n) (B : Sq k) (u v : ℚ) :
     Realization (u*A.permanent-v*B.permanent)
       ((n+1)*(n*(n+1)+4) + (k+1)*(k*(k+1)+4)) := by
-  obtain ⟨xs,hx,cx⟩ := signed_pieces A u
-  obtain ⟨ys,hy,cy⟩ := signed_pieces B (-v)
-  apply realize_list (xs++ys)
+  obtain ⟨hx,cx⟩ := pieces_spec A u
+  obtain ⟨hy,cy⟩ := pieces_spec B (-v)
+  apply realize_list (pieces A u ++ pieces B (-v))
   · simpa [total,sub_eq_add_neg] using congrArg₂ (· + ·) hx hy
-  · simpa [Nat.mul_add,sampleCost] using Nat.add_le_add cx cy
+  · simpa [Nat.mul_add] using Nat.add_le_add cx cy
 
 end D5.S3.Geometry.AngularReadouts.SignedPermanentOneRow
