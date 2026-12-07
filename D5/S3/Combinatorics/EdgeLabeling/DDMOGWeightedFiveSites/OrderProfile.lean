@@ -30,7 +30,10 @@ open private label_injective from D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNod
 open private degree_saturation site_sizes from
   D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites.TwelveArcStructure
 open private ActualLabel label_bounds site_bounds TriplePacking triple_packing_exists
-  sum_minimum sum_Ico_offset ofArcs edgeCount_ofArcs from
+  sum_minimum sum_Ico_offset ofArcs edgeCount_ofArcs
+  TriplePacking.first TriplePacking.second TriplePacking.last TriplePacking.sign
+  TriplePacking.magnitude TriplePacking.first_weight TriplePacking.second_weight
+  TriplePacking.last_weight TriplePacking.ordered TriplePacking.add TriplePacking.cover from
   D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites.OrderProfile
 
 private structure Triple where
@@ -617,25 +620,25 @@ private theorem active_successor {H : Digraph W} {h : W → ℤ} {n : ℕ}
 private theorem signed_total {w : W → ℤ} {n k : ℕ} {e : W ≃ Fin k}
     (P : TriplePacking n e w ((magnitudes w).erase 0))
     (zero : ∑ x : ↥(active w), w x = 0) :
-    ∑ i, Packing.sign P i = 0 := by
+    ∑ i, TriplePacking.sign P i = 0 := by
   classical
   let T := (magnitudes w).erase 0
   let L := ActualLabel n e
-  have group_sum (i : T) : (∑ x ∈ group w i.val, w x) = Packing.sign P i := by
-    have cover : group w i.val = {Packing.first P i, Packing.second P i, Packing.last P i} := by
+  have group_sum (i : T) : (∑ x ∈ group w i.val, w x) = TriplePacking.sign P i := by
+    have cover : group w i.val = {TriplePacking.first P i, TriplePacking.second P i, TriplePacking.last P i} := by
       ext x
-      simp [Packing.cover P i x]
-    have h₁ : L (Packing.first P i) < L (Packing.second P i) := Packing.ordered P i
-    have h₂ : L (Packing.second P i) < L (Packing.last P i) := by
-      have := (label_bounds (n := n) e (Packing.first P i)).1
-      have := Packing.add P i
+      simp [TriplePacking.cover P i x]
+    have h₁ : L (TriplePacking.first P i) < L (TriplePacking.second P i) := TriplePacking.ordered P i
+    have h₂ : L (TriplePacking.second P i) < L (TriplePacking.last P i) := by
+      have := (label_bounds (n := n) e (TriplePacking.first P i)).1
+      have := TriplePacking.add P i
       dsimp [L] at *
       omega
-    have h₁₂ : Packing.first P i ≠ Packing.second P i := fun eq => h₁.ne (congrArg L eq)
-    have h₂₃ : Packing.second P i ≠ Packing.last P i := fun eq => h₂.ne (congrArg L eq)
-    have h₁₃ : Packing.first P i ≠ Packing.last P i := fun eq => (h₁.trans h₂).ne (congrArg L eq)
+    have h₁₂ : TriplePacking.first P i ≠ TriplePacking.second P i := fun eq => h₁.ne (congrArg L eq)
+    have h₂₃ : TriplePacking.second P i ≠ TriplePacking.last P i := fun eq => h₂.ne (congrArg L eq)
+    have h₁₃ : TriplePacking.first P i ≠ TriplePacking.last P i := fun eq => (h₁.trans h₂).ne (congrArg L eq)
     rw [cover, sum_insert (by simp [h₁₂, h₁₃]), sum_insert (by simp [h₂₃]), sum_singleton,
-      (Packing.first_weight P), (Packing.second_weight P), (Packing.last_weight P)]
+      (TriplePacking.first_weight P), (TriplePacking.second_weight P), (TriplePacking.last_weight P)]
     omega
   have group_active (i : T) : (active w).filter (fun x => (w x).natAbs = i.val) =
       group w i.val := by
@@ -671,10 +674,10 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
   have linj : Function.Injective L := label_injective n e
   have sameSite {i j : T} {v : W} (hi : v ∈ group w i.val) (hj : v ∈ group w j.val) : i = j :=
     Subtype.ext ((mem_filter.mp hi).2.symm.trans (mem_filter.mp hj).2)
-  have mf (i : T) := (Packing.cover P i (Packing.first P i)).mpr (Or.inl rfl)
-  have ms (i : T) := (Packing.cover P i (Packing.second P i)).mpr (Or.inr (Or.inl rfl))
-  have ml (i : T) := (Packing.cover P i (Packing.last P i)).mpr (Or.inr (Or.inr rfl))
-  let pair : T ⊕ T → W := Sum.elim (Packing.first P) (Packing.second P)
+  have mf (i : T) := (TriplePacking.cover P i (TriplePacking.first P i)).mpr (Or.inl rfl)
+  have ms (i : T) := (TriplePacking.cover P i (TriplePacking.second P i)).mpr (Or.inr (Or.inl rfl))
+  have ml (i : T) := (TriplePacking.cover P i (TriplePacking.last P i)).mpr (Or.inr (Or.inr rfl))
+  let pair : T ⊕ T → W := Sum.elim (TriplePacking.first P) (TriplePacking.second P)
   have pinj : Function.Injective (L ∘ pair) := by
     intro i j eq
     have h := linj eq
@@ -682,14 +685,14 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
       Sum.elim_inr] at h
     · exact congrArg Sum.inl (sameSite (mf i) (h ▸ mf j))
     · have ij := sameSite (mf i) (h ▸ ms j)
-      exact ((Packing.ordered P i).ne (congrArg L (h.trans (congrArg (Packing.second P) ij.symm)))).elim
+      exact ((TriplePacking.ordered P i).ne (congrArg L (h.trans (congrArg (TriplePacking.second P) ij.symm)))).elim
     · have ij := sameSite (ms i) (h ▸ mf j)
-      exact ((Packing.ordered P i).ne' (congrArg L (h.trans (congrArg (Packing.first P) ij.symm)))).elim
+      exact ((TriplePacking.ordered P i).ne' (congrArg L (h.trans (congrArg (TriplePacking.first P) ij.symm)))).elim
     · exact congrArg Sum.inr (sameSite (ms i) (h ▸ ms j))
-  have linjLast : Function.Injective (L ∘ (Packing.last P)) := fun i j eq =>
+  have linjLast : Function.Injective (L ∘ (TriplePacking.last P)) := fun i j eq =>
     sameSite (ml i) (linj eq ▸ ml j)
   let A := univ.image (L ∘ pair)
-  let B := univ.image (L ∘ (Packing.last P))
+  let B := univ.image (L ∘ (TriplePacking.last P))
   have cardA : A.card = 10 := by simp [A, T, card_image_of_injective _ pinj, sites]
   have cardB : B.card = 5 := by simp [B, card_image_of_injective _ linjLast, sites]
   have lower : ∀ a ∈ A, n + 1 ≤ a := by
@@ -699,13 +702,13 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
   have upper : ∀ b ∈ B, b ≤ n + k := by
     intro b hb
     obtain ⟨i, _, rfl⟩ := mem_image.mp hb
-    exact (label_bounds e (Packing.last P i)).2
+    exact (label_bounds e (TriplePacking.last P i)).2
   have sameSum : (∑ a ∈ A, a) = ∑ b ∈ B, b := by
     rw [sum_image pinj.injOn, sum_image linjLast.injOn, Fintype.sum_sum_type]
-    change (∑ i : T, L (Packing.first P i)) + (∑ i : T, L (Packing.second P i)) =
-      ∑ i : T, L (Packing.last P i)
+    change (∑ i : T, L (TriplePacking.first P i)) + (∑ i : T, L (TriplePacking.second P i)) =
+      ∑ i : T, L (TriplePacking.last P i)
     rw [← sum_add_distrib]
-    exact sum_congr rfl fun i _ => Packing.add P i
+    exact sum_congr rfl fun i _ => TriplePacking.add P i
   obtain ⟨order, lo, hi, pairBound, lastBound⟩ := packing_bounds cardA cardB lower upper sameSum
   have rangeOfSite (i : T) : i.val ∈ Icc 1 n := by
     apply mem_Icc.mpr
@@ -715,14 +718,14 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
     simpa [T, sites, Nat.card_Icc] using count
   have hT : T.Nonempty := card_pos.mp (sites.symm ▸ (by decide : 0 < 5))
   have : Nonempty T := ⟨⟨hT.choose, hT.choose_spec⟩⟩
-  let iOf := Function.invFun (L ∘ (Packing.last P))
-  have lastOf (b : ℕ) (hb : b ∈ B) : L (Packing.last P (iOf b)) = b := by
-    exact Function.invFun_eq (f := L ∘ (Packing.last P)) (by
+  let iOf := Function.invFun (L ∘ (TriplePacking.last P))
+  have lastOf (b : ℕ) (hb : b ∈ B) : L (TriplePacking.last P (iOf b)) = b := by
+    exact Function.invFun_eq (f := L ∘ (TriplePacking.last P)) (by
       simpa only [B, mem_image, mem_univ, true_and] using hb)
-  have inv (i : T) : iOf (L (Packing.last P i)) = i := Function.leftInverse_invFun linjLast i
-  let first (b : ℕ) := L (Packing.first P (iOf b))
-  let second (b : ℕ) := L (Packing.second P (iOf b))
-  let sign (b : ℕ) := Packing.sign P (iOf b)
+  have inv (i : T) : iOf (L (TriplePacking.last P i)) = i := Function.leftInverse_invFun linjLast i
+  let first (b : ℕ) := L (TriplePacking.first P (iOf b))
+  let second (b : ℕ) := L (TriplePacking.second P (iOf b))
+  let sign (b : ℕ) := TriplePacking.sign P (iOf b)
   let zs := B.sort
   have bz {b : ℕ} (hb : b ∈ zs) : b ∈ B := by simpa [zs] using hb
   have signsDistinct : (zs.map fun z => (sign z).natAbs).Nodup := by
@@ -730,11 +733,11 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
     intro a ha b hb eq
     have same : iOf a = iOf b := by
       apply Subtype.ext
-      simpa only [sign, (Packing.magnitude P)] using eq
+      simpa only [sign, (TriplePacking.magnitude P)] using eq
     rw [← lastOf a (bz ha), ← lastOf b (bz hb), same]
   have signsWithin (z : ℕ) (_ : z ∈ zs) : (sign z).natAbs ∈ List.range' 1 n := by
     have hz := mem_Icc.mp (rangeOfSite (iOf z))
-    simp only [sign, (Packing.magnitude P), List.mem_range'_1]
+    simp only [sign, (TriplePacking.magnitude P), List.mem_range'_1]
     omega
   have currentTotal : (∑ x : ↥(active w), w x) = 0 := by
     simp only [weight, sum_sub_distrib]
@@ -766,15 +769,15 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
           (mem_active w x).mpr fun h => (mem_erase.mp i.property).1
             (by simpa [h] using (mem_filter.mp hx).2.symm)
         rintro ⟨z, hz, he | he | he⟩
-        · exact ⟨⟨Packing.last P (iOf z), groupActive (ml (iOf z))⟩, (lastOf z (bz hz)).trans he.symm⟩
-        · exact ⟨⟨Packing.first P (iOf z), groupActive (mf (iOf z))⟩, he.symm⟩
-        · exact ⟨⟨Packing.second P (iOf z), groupActive (ms (iOf z))⟩, he.symm⟩
+        · exact ⟨⟨TriplePacking.last P (iOf z), groupActive (ml (iOf z))⟩, (lastOf z (bz hz)).trans he.symm⟩
+        · exact ⟨⟨TriplePacking.first P (iOf z), groupActive (mf (iOf z))⟩, he.symm⟩
+        · exact ⟨⟨TriplePacking.second P (iOf z), groupActive (ms (iOf z))⟩, he.symm⟩
       · rintro ⟨x, rfl⟩
         let i : T := ⟨(w x).natAbs, mem_erase.mpr ⟨by simpa using (mem_active w x).mp x.property,
           mem_image_of_mem _ (mem_univ x.val)⟩⟩
-        have iz : L (Packing.last P i) ∈ zs := by simp [zs, B]
-        refine ⟨L (Packing.last P i), iz, ?_⟩
-        have hc := (Packing.cover P i x).mp (mem_filter.mpr ⟨mem_univ _, rfl⟩)
+        have iz : L (TriplePacking.last P i) ∈ zs := by simp [zs, B]
+        refine ⟨L (TriplePacking.last P i), iz, ?_⟩
+        have hc := (TriplePacking.cover P i x).mp (mem_filter.mpr ⟨mem_univ _, rfl⟩)
         simp only [first, second, inv]
         exact hc.elim (fun eq => Or.inr (Or.inl (congrArg L eq))) (fun h =>
           h.elim (fun eq => Or.inr (Or.inr (congrArg L eq))) (fun eq => Or.inl (congrArg L eq)))
@@ -783,11 +786,11 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
       fixed digon weight labels
     · intro z hz
       have hs := mem_Icc.mp (rangeOfSite (iOf z))
-      have abs : (sign z).natAbs = (iOf z).val := Packing.magnitude P _
+      have abs : (sign z).natAbs = (iOf z).val := TriplePacking.magnitude P _
       have hl : 0 < first z :=
-        (Nat.succ_pos n).trans_le (label_bounds (n := n) e (Packing.first P (iOf z))).1
-      have hlt : first z < second z := Packing.ordered P _
-      have hadd : first z + second z = z := (Packing.add P _).trans (lastOf z (bz hz))
+        (Nat.succ_pos n).trans_le (label_bounds (n := n) e (TriplePacking.first P (iOf z))).1
+      have hlt : first z < second z := TriplePacking.ordered P _
+      have hadd : first z + second z = z := (TriplePacking.add P _).trans (lastOf z (bz hz))
       exact ⟨by omega, by simp [t, Triple.labels, show z ≠ first z by omega,
         show z ≠ second z by omega, hlt.ne]⟩
     · intro x z hz hx
@@ -796,14 +799,14 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
       simp only [beq_iff_eq, Bool.or_eq_true]
       split
       · rename_i eq
-        have hx' : x.val = Packing.last P (iOf z) := linj (eq.trans lastEq.symm)
+        have hx' : x.val = TriplePacking.last P (iOf z) := linj (eq.trans lastEq.symm)
         change -sign z = w x
-        rw [show w x = w (Packing.last P (iOf z)) from congrArg w hx', (Packing.last_weight P)]
+        rw [show w x = w (TriplePacking.last P (iOf z)) from congrArg w hx', (TriplePacking.last_weight P)]
       · split
         · rename_i eq
           rcases eq with eq | eq
-          · exact ((congrArg w (linj eq)).trans (Packing.first_weight P _)).symm
-          · exact ((congrArg w (linj eq)).trans (Packing.second_weight P _)).symm
+          · exact ((congrArg w (linj eq)).trans (TriplePacking.first_weight P _)).symm
+          · exact ((congrArg w (linj eq)).trans (TriplePacking.second_weight P _)).symm
         · rename_i noLast noPair
           simp only [t, Triple.labels, List.mem_cons, List.not_mem_nil, or_false] at hx
           exact (hx.elim noLast noPair).elim
@@ -815,7 +818,7 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
     · simpa only [List.map_id] using
         (sort_map_sum A id).trans (sameSum.trans (sort_map_sum B id).symm)
     · apply List.nodup_flatMap.mpr
-      refine ⟨fun z _ => by simpa [first, second] using (Packing.ordered P (iOf z)).ne, ?_⟩
+      refine ⟨fun z _ => by simpa [first, second] using (TriplePacking.ordered P (iOf z)).ne, ?_⟩
       refine (List.pairwise_iff_getElem.mpr fun i j hi hj ij => ?_)
       let a := zs[i]
       let b := zs[j]
@@ -837,8 +840,8 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
           (a₂ := Sum.inl (iOf b)) (hv.symm.trans hv')
         cases impossible
       · exact iaNe (Sum.inr.inj (pinj (hv.symm.trans hv')))
-    · exact fun z _ => Packing.ordered P (iOf z)
-    · exact fun z hz => (Packing.add P (iOf z)).trans (lastOf z (bz hz))
+    · exact fun z _ => TriplePacking.ordered P (iOf z)
+    · exact fun z hz => (TriplePacking.add P (iOf z)).trans (lastOf z (bz hz))
     · intro z _
       have f : first z ∈ A := mem_image_of_mem (L ∘ pair) (mem_univ (Sum.inl (iOf z)))
       have s : second z ∈ A := mem_image_of_mem (L ∘ pair) (mem_univ (Sum.inr (iOf z)))
