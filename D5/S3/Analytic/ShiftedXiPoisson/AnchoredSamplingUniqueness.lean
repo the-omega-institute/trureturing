@@ -543,6 +543,27 @@ private lemma sqrtConcave (t : ℝ) (ht : t ≤ 1) :
 private lemma radicand_pos (t : ℝ) (ht : t ≤ 1) {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     0 < 1 - t*r := sub_pos.mpr ((mul_le_of_le_one_left hr.1.le ht).trans_lt hr.2)
 
+private lemma normalizedCost_sub_endpoint_eq {t r : ℝ} (ht : t ≤ 1)
+    (hr : r ∈ Ioo 0 1) :
+    normalizedCost t r - normalizedCost 1 r =
+      (1 - t) * (r⁻¹ * (1 - r)⁻¹ * (Real.sqrt (1 - t * r) + Real.sqrt (1 - r))⁻¹) +
+        (1 - t) / 4 * r⁻¹ := by
+  let s := Real.sqrt (1 - t * r)
+  let q := Real.sqrt (1 - r)
+  have hs := radicand_pos t ht hr
+  have hq := sub_pos.mpr hr.2
+  have hsum : 0 < s + q := add_pos (Real.sqrt_pos.2 hs) (Real.sqrt_pos.2 hq)
+  have hsq : s ^ 2 = 1 - t * r := Real.sq_sqrt hs.le
+  have hqq : q ^ 2 = 1 - r := Real.sq_sqrt hq.le
+  unfold normalizedCost
+  simp only [one_mul]
+  symm
+  change (1 - t) * (r⁻¹ * (1 - r)⁻¹ * (s + q)⁻¹) + (1 - t) / 4 * r⁻¹ =
+    (1 + s) / (r ^ 2 * (1 - r)) - t / (4 * r) -
+      ((1 + q) / (r ^ 2 * (1 - r)) - 1 / (4 * r))
+  field_simp [hr.1.ne', hq.ne', hsum.ne']
+  linear_combination -4 * hsq + 4 * hqq
+
 private lemma deltaConvex {t : ℝ} (ht : t ≤ 1) :
     ConvexOn ℝ (Ioo (0 : ℝ) 1) (fun r => normalizedCost t r - normalizedCost 1 r) := by
   let s (r : ℝ) := Real.sqrt (1-t*r)
@@ -565,19 +586,9 @@ private lemma deltaConvex {t : ℝ} (ht : t ≤ 1) :
     (hi.smul (c := (1-t)/4) (by positivity))
   apply h.congr
   intro r hr
-  have hr0 := hr.1.ne'
-  have hr1 := (sub_pos.mpr hr.2).ne'
-  have hsq : s r ^ 2 = 1-t*r := Real.sq_sqrt (radicand_pos t ht hr).le
-  have hqq : q r ^ 2 = 1-r := Real.sq_sqrt (sub_pos.mpr hr.2).le
-  have hsum := (hadd r hr).ne'
-  simp only [Pi.add_apply, smul_eq_mul, f, Real.exp_add,
-    Real.exp_neg, Real.exp_log hr.1, Real.exp_log (sub_pos.mpr hr.2), Real.exp_log (hadd r hr)]
-  unfold normalizedCost
-  simp only [one_mul]
-  change (1-t) * (r⁻¹ * (1-r)⁻¹ * (s r + q r)⁻¹) + (1-t)/4 * r⁻¹ =
-    (1+s r)/(r^2*(1-r)) - t/(4*r) - ((1+q r)/(r^2*(1-r)) - 1/(4*r))
-  field_simp [hr0, hr1, hsum]
-  linear_combination -4 * hsq + 4 * hqq
+  simp only [Pi.add_apply, smul_eq_mul, f, Real.exp_add, Real.exp_neg,
+    Real.exp_log hr.1, Real.exp_log (sub_pos.mpr hr.2), Real.exp_log (hadd r hr)]
+  exact (normalizedCost_sub_endpoint_eq ht hr).symm
 
 private theorem normalizedCost_strongConvex_uniform {t : ℝ} (ht : t ≤ 1) :
     StrongConvexOn (Ioo (0 : ℝ) 1) 128 (normalizedCost t) := by
@@ -734,14 +745,14 @@ theorem endpoint_coefficient_69_fails :
 private lemma negLogPair_strongConvex :
     StrongConvexOn (Ioo (0 : ℝ) 1) 8 (fun x => -Real.log x - Real.log (1 - x)) := by
   rw [strongConvexOn_iff_convex]
-  have heq : ∀ x : ℝ, -Real.log x - Real.log (1 - x) - 8 / 2*‖x‖^2 =
-      -Real.log x - Real.log (1 - x) - 4 * x^2 := by
+  have heq : ∀ x : ℝ, -Real.log x - Real.log (1 - x) - 8 / 2 * ‖x‖ ^ 2 =
+      -Real.log x - Real.log (1 - x) - 4 * x ^ 2 := by
     intro x
     rw [Real.norm_eq_abs, sq_abs]
     ring
   apply ConvexOn.congr _ (fun x _ => (heq x).symm)
   have hderiv {x : ℝ} (hx : x ∈ Ioo 0 1) :
-      HasDerivAt (fun x : ℝ => -Real.log x - Real.log (1 - x) - 4 * x^2)
+      HasDerivAt (fun x : ℝ => -Real.log x - Real.log (1 - x) - 4 * x ^ 2)
         (-x⁻¹ + (1 - x)⁻¹ - 8 * x) x := by
     have hg : HasDerivAt (fun r : ℝ => 1 - r) (-1) x := by
       simpa using (hasDerivAt_const x (1 : ℝ)).fun_sub (hasDerivAt_id x)
@@ -754,14 +765,14 @@ private lemma negLogPair_strongConvex :
       ring
   have hderiv' {x : ℝ} (hx : x ∈ Ioo 0 1) :
       HasDerivAt (fun x : ℝ => -x⁻¹ + (1 - x)⁻¹ - 8 * x)
-        ((x⁻¹)^2 + ((1 - x)⁻¹)^2 - 8) x := by
+        ((x⁻¹) ^ 2 + ((1 - x)⁻¹) ^ 2 - 8) x := by
     rcases reciprocal_derivatives_at hx with ⟨hu, hv, _⟩
     convert (hu.neg.fun_add hv).fun_sub ((hasDerivAt_id x).const_mul (8 : ℝ)) using 1
     · ext r
       simp only [Pi.neg_apply, id]
     · ring
   apply convexOn_of_hasDerivWithinAt2_nonneg (f' := fun x : ℝ => -x⁻¹ + (1 - x)⁻¹ - 8 * x)
-    (f'' := fun x : ℝ => (x⁻¹)^2 + ((1 - x)⁻¹)^2 - 8) (convex_Ioo ..)
+    (f'' := fun x : ℝ => (x⁻¹) ^ 2 + ((1 - x)⁻¹) ^ 2 - 8) (convex_Ioo ..)
   · exact fun x hx => (hderiv hx).continuousAt.continuousWithinAt
   · exact fun x hx => (hderiv (interior_subset hx)).hasDerivWithinAt
   · exact fun x hx => (hderiv' (interior_subset hx)).hasDerivWithinAt
@@ -770,8 +781,8 @@ private lemma negLogPair_strongConvex :
     have h₁ : 0 < x := hx.1
     have h₂ : 0 < 1 - x := sub_pos.mpr hx.2
     have h :
-        (x⁻¹)^2 + ((1 - x)⁻¹)^2 - 8 =
-          ((2 * x - 1)^2 * (1 + 2 * x * (1 - x))) / (x^2 * (1 - x)^2) := by
+        (x⁻¹) ^ 2 + ((1 - x)⁻¹) ^ 2 - 8 =
+          ((2 * x - 1) ^ 2 * (1 + 2 * x * (1 - x))) / (x ^ 2 * (1 - x) ^ 2) := by
       field_simp [h₁.ne', h₂.ne']
       ring
     rw [h]
@@ -787,11 +798,11 @@ private lemma strongConvexOn_exp_of_lower_bound {f : ℝ → ℝ} (hf : StrongCo
   let u := p * f x + q * f y
   have hz : z ∈ Ioo 0 1 := hf.1 hx hy hp hq hpq
   have h := hf.2 hx hy hp hq hpq
-  change f z ≤ u - p * q * (8 / 2*‖x - y‖^2) at h
+  change f z ≤ u - p * q * (8 / 2 * ‖x - y‖ ^ 2) at h
   let d := u - f z
   have hnon : 0 ≤ d := by
     dsimp [d]
-    have hn : 0 ≤ p * q * (8 / 2*‖x - y‖^2) := by positivity
+    have hn : 0 ≤ p * q * (8 / 2 * ‖x - y‖ ^ 2) := by positivity
     linarith
   have hshift : Real.exp u = Real.exp (f z) * Real.exp d := by
     rw [← Real.exp_add]
@@ -803,10 +814,9 @@ private lemma strongConvexOn_exp_of_lower_bound {f : ℝ → ℝ} (hf : StrongCo
   have hm := mul_le_mul_of_nonneg_right (hl z hz) hnon
   have hj : Real.exp u ≤ p * Real.exp (f x) + q * Real.exp (f y) :=
     convexOn_exp.2 (mem_univ _) (mem_univ _) hp hq hpq
-  change Real.exp (f z) ≤ p * Real.exp (f x) + q * Real.exp (f y) - p * q * (16 / 2*‖x - y‖^2)
+  change Real.exp (f z) ≤ p * Real.exp (f x) + q * Real.exp (f y) - p * q * (16 / 2 * ‖x - y‖ ^ 2)
   dsimp [d] at hm hshiftLower
   linarith only [h, hm, hshiftLower, hj]
-
 
 private lemma normalizedCost_sub_endpoint_strongConvex {t : ℝ} (ht : t ∈ Icc 0 1) :
     StrongConvexOn (Ioo (0 : ℝ) 1) (16 * (1 - t))
@@ -856,18 +866,12 @@ private lemma normalizedCost_sub_endpoint_strongConvex {t : ℝ} (ht : t ∈ Icc
   apply h.congr
   intro r hr
   simp only [Pi.add_apply, smul_eq_mul, hexp hr, Real.exp_neg, Real.exp_log hr.1]
-  unfold normalizedCost
-  simp only [one_mul]
-  have hr0 := hr.1.ne'
-  have hr1 := (sub_pos.mpr hr.2).ne'
-  have hsq : s r ^ 2 = 1 - t * r := Real.sq_sqrt (radicand_pos t ht.2 hr).le
-  have hqq : q r ^ 2 = 1 - r := Real.sq_sqrt (sub_pos.mpr hr.2).le
-  have hsumNZ := (hsum r hr).ne'
-  change (1 - t) * (r⁻¹ * (1 - r)⁻¹ * (s r + q r)⁻¹ - 16 / 2*‖r‖^2) + (1 - t) / 4 * r⁻¹ =
-    (1 + s r) / (r^2 * (1 - r)) - t / (4 * r) - ((1 + q r) / (r^2 * (1 - r)) - 1 / (4 * r)) -
-      16 * (1 - t) / 2*‖r‖^2
-  field_simp [hr0, hr1, hsumNZ]
-  linear_combination -8 * hsq + 8 * hqq
+  change (1 - t) * (r⁻¹ * (1 - r)⁻¹ * (s r + q r)⁻¹ - 16 / 2 * ‖r‖ ^ 2) +
+      (1 - t) / 4 * r⁻¹ =
+    normalizedCost t r - normalizedCost 1 r - 16 * (1 - t) / 2 * ‖r‖ ^ 2
+  rw [normalizedCost_sub_endpoint_eq ht.2 hr]
+  dsimp [s, q]
+  ring
 
 /-- Strengthened quadratic cost gap at every positive scale, in the original three readings. -/
 theorem three_design_scale_dependent_quadratic_gap {t : ℝ} (ht : t ∈ Ioc 0 1) :
