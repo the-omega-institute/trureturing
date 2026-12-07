@@ -52,6 +52,22 @@ internal sealed class BinaryCubeKernelSupportDocument : IScribeDocumentDefinitio
                     Paragraph(Text("On a cube of dimension 4m with m positive, every binary adjacency-kernel word has support " +
                         "size divisible by four. The coordinate-subset equivalence preserves binary adjacency and " +
                         "transports the weight congruence from BinaryAdjacencyWeight."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("minimum-closed-kernel-support"),
+                DeclarationHandle.Create(Module + ".minimum_closed_kernel_support"),
+                H("Minimum supports in odd dimensions are closed neighborhoods"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("In odd dimension n at least five, a nonzero binary word fixed by adjacency " +
+                        "with support of size at most n + 1 has support exactly the closed neighborhood of a vertex.")),
+                    Paragraph(Text("Append each vertex's parity bit and extend the word by zero on the other " +
+                        "parity shore. The lift preserves the weight and lies in the even-dimensional adjacency " +
+                        "kernel. Dropping the new bit from its minimum neighbor shell adds the center to the " +
+                        "original coordinate neighbors.")),
+                    Paragraph(Text("In the separated 126 + 132 branch of Hong, Wu and Xia's Problem 2, " +
+                        "this identifies the eight odd Q2 fiber indices with one closed Q7 neighborhood " +
+                        "whenever the projected binary word attains minimum weight."))),
                 DescribeRole.Theorem)),
         []));
 }

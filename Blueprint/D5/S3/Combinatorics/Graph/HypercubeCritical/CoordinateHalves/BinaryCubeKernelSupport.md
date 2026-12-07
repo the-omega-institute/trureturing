@@ -54,11 +54,28 @@ Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/Bi
 
 On a cube of dimension 4m with m positive, every binary adjacency-kernel word has support size divisible by four. The coordinate-subset equivalence preserves binary adjacency and transports the weight congruence from BinaryAdjacencyWeight.
 
+**Theorem 1.5 (Minimum supports in odd dimensions are closed neighborhoods).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/BinaryCubeKernelSupport.minimum_closed_kernel_support`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/BinaryCubeKernelSupport.minimum_closed_kernel_support` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+In odd dimension n at least five, a nonzero binary word fixed by adjacency with support of size at most n + 1 has support exactly the closed neighborhood of a vertex.
+
+Append each vertex's parity bit and extend the word by zero on the other parity shore. The lift preserves the weight and lies in the even-dimensional adjacency kernel. Dropping the new bit from its minimum neighbor shell adds the center to the original coordinate neighbors.
+
+In the separated 126 + 132 branch of Hong, Wu and Xia's Problem 2, this identifies the eight odd Q2 fiber indices with one closed Q7 neighborhood whenever the projected binary word attains minimum weight.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/BinaryCubeKernelSupport.add_sites_card_add_twice_inter`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/BinaryCubeKernelSupport.binarySites`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/BinaryCubeKernelSupport.four_dvd_binarySites_card`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/BinaryCubeKernelSupport.minimum_closed_kernel_support`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/BinaryCubeKernelSupport.minimum_kernel_support`
 - Dependency: [D5/S3/Combinatorics/Graph/Hypercube/BinaryAdjacencyWeight](../../Hypercube/BinaryAdjacencyWeight.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Hypercube/BinaryKernelMinimum](../../Hypercube/BinaryKernelMinimum.md)
