@@ -56,6 +56,7 @@ jobs:
             Meta/benchmark-producer-inputs/mise.toml
             Meta/benchmark-consumers/mise.toml
             Meta/benchmark-round/mise.toml
+            Meta/benchmark-report-restore/mise.toml
             Meta/ci-unit-definition/mise.toml
             Meta/report-prepare/mise.toml
             Meta/report-prepare-workspace/mise.toml
@@ -368,14 +369,15 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
-      - name: Select the reviewed local request and scoped consumers
-        if: inputs.candidate_sha != '' && inputs.smoke && inputs.request_cgroup
+      - name: Select the reviewed benchmark request and scoped consumers
+        if: inputs.candidate_sha != ''
         env:
           MISE_CEILING_PATHS: ${{ runner.temp }}/benchmark-controller
           MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}/benchmark-controller
         run: |
           profiles="$RUNNER_TEMP/benchmark-controller/Meta"
           round=$(mise -C "$profiles/benchmark-round" exec http:trureturing-benchmark-round -- which trureturing-benchmark-round)
+          restore=$(mise -C "$profiles/benchmark-report-restore" exec http:trureturing-compiler-cache -- which trureturing-reference-seed)
           consumers=$(mise -C "$profiles/benchmark-consumers" exec http:trureturing-benchmark-consumers -- which trureturing-benchmark-consumers)
           scribe="$PWD/tools/StrataLint.Scribe/bin/Release/net10.0/StrataLint.Scribe.dll"
           admission="$PWD/tools/StrataLint.Cli/bin/Release/net10.0/StrataLint"
@@ -383,6 +385,7 @@ jobs:
           {
             echo "BENCH_REVIEWED_ROUND=$round"
             echo "BENCH_ROUND_CONSUMERS=$consumers"
+            echo "BENCH_ROUND_RESTORE=$restore"
             echo "BENCH_ROUND_DOTNET=$(command -v dotnet)"
             echo "BENCH_ROUND_SCRIBE_DLL=$scribe"
             echo "BENCH_ROUND_ADMISSION=$admission"
@@ -404,7 +407,11 @@ jobs:
           args=(round --area "$RUNNER_TEMP/bench" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
           if [[ -n "${BENCH_REVIEWED_ROUND:-}" ]]; then
             args[0]=reviewed-round
-            "${reader[@]}" "$BENCH_REVIEWED_ROUND" service measure-native "$BENCH_REVIEWED_ROUND" "${args[@]}"
+            if [[ "$REQUEST_CGROUP" == true ]]; then
+              "${reader[@]}" "$BENCH_REVIEWED_ROUND" service measure-native "$BENCH_REVIEWED_ROUND" "${args[@]}"
+            else
+              "${reader[@]}" "$BENCH_REVIEWED_ROUND" "${args[@]}"
+            fi
           elif [[ "$REQUEST_CGROUP" == true ]]; then
             "${reader[@]}" /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" measure tools/benchmarks/scoped_report.py "${args[@]}"
           else
