@@ -1,0 +1,112 @@
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
+import LeanInformationAuditInterface.Contract.Registration
+import Reg.Support.SingleDependentReadout
+
+/-! The endpoint quotient depends on the observed normalized cost profile. -/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+noncomputable section
+
+namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
+
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
+  (endpoint_gap_quotient_unique quadraticGapQuotient)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
+  (legalRatios normalizedCost normalize_minimizer normalizedCost_strictConvex)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling (threeDesignCost)
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open LeanInformationAudit Set
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ => normalizedCost 1) (fun e => nomatch e)
+
+private def zeroReadout : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private def arena : Arena where
+  signature := signature
+  Law R :=
+    let profile := R.readout () ()
+    let cost (z : ℝ × ℝ) := threeDesignCost 1 z.1 z.2
+    ∃ a ∈ Ioo (2/3 : ℝ) 1,
+      (∀ z : ℝ × ℝ, z ∈ legalRatios ∧ IsMinOn cost legalRatios z ↔ z = (a,1)) ∧
+      StrictConvexOn ℝ (Ioo 0 1) (quadraticGapQuotient profile a) ∧
+      ∃! b, b ∈ Ioo (0 : ℝ) a ∧ IsMinOn (quadraticGapQuotient profile a) (Ioo 0 1) b
+
+private theorem zero_rejected : ¬ arena.Law zeroReadout := by
+  rintro ⟨a, _, _, hstrict, _⟩
+  have hzero (r : ℝ) : quadraticGapQuotient (zeroReadout.readout () ()) a r = 0 := by
+    change quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) a r = 0
+    simp [quadraticGapQuotient, iteratedDeriv_const]
+  have hthird : (1/3 : ℝ) ∈ Ioo 0 1 := by norm_num
+  have htwoThird : (2/3 : ℝ) ∈ Ioo 0 1 := by norm_num
+  have hbad := hstrict.2 hthird htwoThird (by norm_num) (by norm_num : (0 : ℝ) < 1/2)
+    (by norm_num : (0 : ℝ) < 1/2) (by norm_num)
+  simp only [hzero, smul_zero, add_zero, lt_self_iff_false] at hbad
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  have hi : i = () := Subsingleton.elim _ _
+  subst i
+  obtain ⟨a, ha, hdesign, _, _⟩ := endpoint_gap_quotient_unique
+  have ht : (1 : ℝ) ∈ Ioc 0 1 := by norm_num
+  have ha0 : a ∈ Ioo 0 1 := ⟨by linarith [ha.1], ha.2⟩
+  have hr : (1/3 : ℝ) ∈ Ioo 0 1 := by norm_num
+  have hmin := normalize_minimizer ht ha0 ((hdesign (a,1)).2 rfl).2
+  refine ⟨(), a, 1/3, ?_⟩
+  intro he
+  change normalizedCost 1 a = normalizedCost 1 (1/3) at he
+  have hother : IsMinOn (normalizedCost 1) (Ioo 0 1) (1/3) := by
+    intro x hx
+    rw [← he]
+    exact hmin hx
+  have heq := (normalizedCost_strictConvex ht).eq_of_isMinOn hmin hother ha0 hr
+  linarith [ha.1]
+
+def endpointQuotientFamily : Registration arena (type_of% @endpoint_gap_quotient_unique) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨endpoint_gap_quotient_unique, zeroReadout, zero_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law
+    actual zeroReadout zero_rejected
+  dependence := dependence
+
+set_option linter.style.longLine false in
+def endpointQuotientAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@endpoint_gap_quotient_unique) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient.endpoint_gap_quotient_unique.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient.endpointQuotientFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨endpointQuotientFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
