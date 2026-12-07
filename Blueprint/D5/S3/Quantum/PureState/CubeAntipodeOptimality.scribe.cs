@@ -41,8 +41,7 @@ internal sealed class CubeAntipodeOptimalityDocument : IScribeDocumentDefinition
                 H("The pointwise four-copy upper bound"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Every trace-nonincreasing completely positive success map acts on the promised "
-                    + "input with trace at most two thirds after normalization. The overlap constraints "
+                Blocks(Paragraph(Text("Suppose a trace-nonincreasing completely positive success map sends each of the eight normalized four-copy inputs to a nonnegative multiple of its exact antipodal projector. Its success probability on each input is at most two thirds. The overlap constraints "
                     + "restrict each compressed Kraus operator to the same three-dimensional input "
                     + "support, whose probability on each promised ray is two thirds."))),
                 DescribeRole.Theorem),

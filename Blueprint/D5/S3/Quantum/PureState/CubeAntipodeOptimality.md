@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Quantum/PureState/CubeAntipodeOptimality.four_tensor_cp_u
 
 *Commentary.*
 
-Every trace-nonincreasing completely positive success map acts on the promised input with trace at most two thirds after normalization. The overlap constraints restrict each compressed Kraus operator to the same three-dimensional input support, whose probability on each promised ray is two thirds.
+Suppose a trace-nonincreasing completely positive success map sends each of the eight normalized four-copy inputs to a nonnegative multiple of its exact antipodal projector. Its success probability on each input is at most two thirds. The overlap constraints restrict each compressed Kraus operator to the same three-dimensional input support, whose probability on each promised ray is two thirds.
 
 **Theorem 1.4 (Two thirds are attained on every ray).**
 
