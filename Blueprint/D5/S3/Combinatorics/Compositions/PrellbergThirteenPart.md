@@ -78,5 +78,6 @@ Write G(N,k) for the Gaussian polynomial and let S(r,d) sum q^(jd) for 0≤j<r. 
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergThirteenPart.composition_identity`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergThirteenPart.statistic`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergThirteenPartDyck.orbitEquiv`
+- Dependency: [D5/S3/Combinatorics/Compositions/PrellbergElevenPart](PrellbergElevenPart.md)
 - Dependency: [D5/S3/Combinatorics/Compositions/PrellbergSevenPart](PrellbergSevenPart.md)
 - Dependency: [D5/S3/Combinatorics/Compositions/PrellbergThirteenPartDyck](PrellbergThirteenPartDyck.md)

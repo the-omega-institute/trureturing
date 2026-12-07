@@ -7,6 +7,7 @@
    digest: The thirteen-part composition statistic realizes the Gaussian quotient. -/
 
 import D5.S3.Combinatorics.Compositions.PrellbergSevenPart
+import D5.S3.Combinatorics.Compositions.PrellbergElevenPart
 import D5.S3.Combinatorics.Compositions.PrellbergThirteenPartDyck
 
 /-! A strict cut statistic for the noncoprime thirteen-part case of Prellberg's Problem 2. -/
@@ -22,6 +23,8 @@ open CylindricPartition.LiUncuDefs (gauss)
 open Polynomial
 open scoped BigOperators
 
+open PrellbergElevenPart
+  (takeWhile_lt dropWhile_ge split_append mem_dropWhile' mem_takeWhile' sum_shift)
 open PrellbergThirteenPartDyck
 
 private abbrev Vertex := List ℕ
@@ -139,46 +142,6 @@ private theorem gauss_cuts {n : ℕ} (hn : 13 ≤ n) :
 
 private def below (b : ℕ) (t : ℕ) : Bool := decide (t < b)
 
-private theorem takeWhile_lt {b : ℕ} {l : Vertex} {x : ℕ}
-    (hx : x ∈ l.takeWhile (below b)) : x < b := by
-  induction l with
-  | nil => simp at hx
-  | cons y ys ih =>
-    by_cases hy : y < b
-    · rw [List.takeWhile_cons_of_pos (by simpa [below] using hy)] at hx
-      rcases List.mem_cons.mp hx with rfl | hx
-      · exact hy
-      · exact ih hx
-    · simp [below, hy] at hx
-
-private theorem dropWhile_ge {b : ℕ} {l : Vertex} (hs : l.Pairwise (· < ·))
-    {x : ℕ} (hx : x ∈ l.dropWhile (below b)) : b ≤ x := by
-  induction l with
-  | nil => simp at hx
-  | cons y ys ih =>
-    obtain ⟨ht, hp⟩ := List.pairwise_cons.mp hs
-    by_cases hy : y < b
-    · rw [List.dropWhile_cons_of_pos (by simpa [below] using hy)] at hx
-      exact ih hp hx
-    · rw [List.dropWhile_cons_of_neg (by simpa [below] using hy)] at hx
-      rcases List.mem_cons.mp hx with rfl | hx
-      · omega
-      · have := ht _ hx
-        omega
-
-private theorem split_append {b : ℕ} {l r : Vertex}
-    (hl : ∀ x ∈ l, x < b) (hr : ∀ x ∈ r, b ≤ x) :
-    (l ++ r).takeWhile (below b) = l ∧ (l ++ r).dropWhile (below b) = r := by
-  have hl' : ∀ x ∈ l, below b x = true := fun x hx => by simp [below, hl x hx]
-  rw [List.takeWhile_append_of_pos hl', List.dropWhile_append_of_pos hl']
-  cases r with
-  | nil => simp
-  | cons r rs =>
-    have h : ¬ below b r = true := by
-      simp [below, not_lt.mpr (hr r (by simp))]
-    rw [List.takeWhile_cons_of_neg h, List.dropWhile_cons_of_neg h, List.append_nil]
-    exact ⟨rfl, rfl⟩
-
 private def blockStart (k : ℕ) : ℕ := 12 + 13 * k
 
 private def blockIndex (x : ℕ) : ℕ := (x - 12) / 13
@@ -238,16 +201,9 @@ private theorem block_from_join {b : Block} {v : Vertex}
   have hsecond := split_append hmid hr
   unfold block Block.join
   simp only [List.append_assoc]
-  rw [hfirst.1, hfirst.2, hindex, hsecond.1, hsecond.2]
+  -- The shared split lemma uses the definitionally equal eleven-part predicate.
+  erw [hfirst.1, hfirst.2, hindex, hsecond.1, hsecond.2]
   simp [List.map_map, Function.comp_def]
-
-private theorem mem_dropWhile' {p : ℕ → Bool} {c : Vertex} {x : ℕ}
-    (hx : x ∈ c.dropWhile p) : x ∈ c :=
-  (List.dropWhile_sublist p).subset hx
-
-private theorem mem_takeWhile' {p : ℕ → Bool} {c : Vertex} {x : ℕ}
-    (hx : x ∈ c.takeWhile p) : x ∈ c :=
-  (List.takeWhile_sublist p).subset hx
 
 private theorem block_spec {n : ℕ} (c : StrictCuts n)
     (hn : 26 ≤ n) (hd : 13 ∣ n)
@@ -326,14 +282,6 @@ private theorem block_spec {n : ℕ} (c : StrictCuts n)
       have hh : z < stop := takeWhile_lt hz
       dsimp [stop] at hh
       omega
-
-private theorem sum_shift (l : Vertex) (b : ℕ) :
-    (l.map (b + ·)).sum = b * l.length + l.sum := by
-  induction l with
-  | nil => simp
-  | cons x xs ih =>
-    simp only [List.map_cons, List.sum_cons, List.length_cons, ih, Nat.mul_succ]
-    omega
 
 private theorem cutSum_lower {n : ℕ} (hn : 13 ≤ n) (c : StrictCuts n) :
     66 ≤ c.val.sum := by
