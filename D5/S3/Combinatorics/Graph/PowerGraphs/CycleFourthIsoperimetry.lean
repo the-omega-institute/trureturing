@@ -208,7 +208,7 @@ private theorem noninterval_strict (U : Finset (V m)) (hlen : 11 ≤ m + 8)
   have hnonempty : U.Nonempty := card_pos.mp (by omega)
   have hpositive := b_pos U hnonempty (card_pos.mp (by omega))
   have hne : b U ≠ 1 := fun he => hnot ((interval_iff_b_eq_one U (by omega) hproper).mpr he)
-  have hcharge := cyclic_not_charge_le_ten (color U) hlen (by rwa [hzeros']) (by rwa [hones'])
+  have hcharge := cyclic_not_charge_le_ten (n := m + 7) (color U) hlen (by rwa [hzeros']) (by rwa [hones'])
     (by rw [hrises]; omega)
   have hbalance := edgeCount_add_charge (by omega) U
   change edgeCount U + (∑ i : V m, cyclicCharge (color U) i) = _ at hbalance

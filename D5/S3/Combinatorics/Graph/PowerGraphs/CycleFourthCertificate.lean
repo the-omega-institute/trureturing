@@ -341,21 +341,21 @@ private theorem sum_cast_range {n : Nat} [NeZero n] (f : Fin n → Nat) :
 
 /-- A cyclic word with two rises and at least five positions of each color
 has total charge at least eleven when its length is at least eleven. -/
-theorem cyclic_not_charge_le_ten {n : Nat} [NeZero n] (w : Fin n → Bool)
-    (hlen : 11 ≤ n)
-    (hzeros : 5 ≤ ∑ i : Fin n, (!w i).toNat)
-    (hones : 5 ≤ ∑ i : Fin n, (w i).toNat)
-    (hrises : 2 ≤ ∑ i : Fin n, (w i && !w (i - 1)).toNat) :
-    ¬ (∑ i : Fin n, cyclicCharge w i) ≤ 10 := by
-  obtain ⟨hword, hlength, hz, ho, hr, hc⟩ := run_prefix w n
-  rw [show (n : Fin n) = 0 by simp] at hword
+theorem cyclic_not_charge_le_ten {n : Nat} (w : Fin (n + 1) → Bool)
+    (hlen : 11 ≤ n + 1)
+    (hzeros : 5 ≤ ∑ i : Fin (n + 1), (!w i).toNat)
+    (hones : 5 ≤ ∑ i : Fin (n + 1), (w i).toNat)
+    (hrises : 2 ≤ ∑ i : Fin (n + 1), (w i && !w (i - 1)).toNat) :
+    ¬ (∑ i : Fin (n + 1), cyclicCharge w i) ≤ 10 := by
+  obtain ⟨hword, hlength, hz, ho, hr, hc⟩ := run_prefix w (n + 1)
+  rw [show (↑(n + 1 : Nat) : Fin (n + 1)) = 0 by simp] at hword
   simp only [digit_eq_toNat] at hz ho hr
   rw [sum_cast_range (fun i => (!w i).toNat)] at hz
   rw [sum_cast_range (fun i => (w i).toNat)] at ho
   rw [sum_cast_range (fun i => (w i && !w (i - 1)).toNat)] at hr
   rw [sum_cast_range (cyclicCharge w)] at hc
   intro hcost
-  refine closedWalk_not_cost_le_ten (history w 0) (inputs w n) hword ?_ ?_ ?_ ?_ ?_
+  refine closedWalk_not_cost_le_ten (history w 0) (inputs w (n + 1)) hword ?_ ?_ ?_ ?_ ?_
   · rw [hlength]
     exact hlen
   · rw [hz]
