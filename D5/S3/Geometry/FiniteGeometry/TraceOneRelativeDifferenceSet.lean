@@ -6,12 +6,17 @@
    utility: none
    digest: Relative trace-one fibers and their ordered unit ratios over arbitrary finite fields. -/
 
-import Mathlib.FieldTheory.Finite.GaloisField
-import Mathlib.FieldTheory.Finiteness
-import Mathlib.GroupTheory.Coset.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Prod
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.FieldTheory.Finiteness
+public import Mathlib.FieldTheory.Perfect
+public import Mathlib.RingTheory.Trace.Basic
+public import Mathlib.GroupTheory.Coset.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Prod
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section
