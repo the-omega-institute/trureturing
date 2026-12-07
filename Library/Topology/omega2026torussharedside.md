@@ -145,6 +145,25 @@ in this placement.
 
 [Proof, exact replay and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7481493274)
 
+### Exterior boundary rank at most eight with two active centres
+
+A free exterior edge with its triangle or a zero-period triangle
+with class independent of the common chart line raises boundary
+rank nine to ten. The original detecting classes extend, and
+naturality preserves their injectivity on nine-vertex restrictions.
+Exterior two-cycle vanishing survives and the one-cone comparison
+applies to the enlarged exterior.
+
+The exact signed exclusion covers 228,225 period lines in the
+single-circuit-line case and 62,407 circuit-generated planes in
+the finite case. The original four-chart equations allow the spare
+supplier except where every active group vetoes every closure face
+of a tested edge. No line or plane survives. The two-active-centre,
+two-matching placement therefore has exterior boundary rank at most
+eight.
+
+[Proof, replay and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7482201543)
+
 ## Two transverse bare edges in the three-edge path
 
 Suppose the two actual two-side triangles share a nonflat edge
