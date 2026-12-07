@@ -5,7 +5,7 @@ year: 2026
 title: Seven nonflat neighbour edges in the twenty-two-vertex cup-product problem
 doi: null
 url: https://github.com/the-omega-institute/trureturing-requests/issues/1120
-claim: In the marked-degree-fourteen shared-side branch with three active ordinary components, the exterior boundary rank is at least nine.
+claim: The marked-degree-fourteen shared-side branch with three active ordinary components requires exterior boundary rank nine on the complete seven-label graph.
 strata_touched: []
 license: citation-only
 triage: anchor
@@ -543,3 +543,29 @@ The proof and replay retain the spare neighbour and possible
 all-exterior tetrahedra.
 
 [Proof, exact replay and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7477638132)
+
+## Boundary rank ten with an incident ordinary pair
+
+The three-component shared-side branch also excludes rank ten
+when the third component consists of two incident ordinary edges.
+Keeping one representative per component gives the same six
+exterior boundary types. Adding the fourth chart of equal
+corrected area and imposing its actual shared-mate potential
+leaves 1,080 support states.
+
+A simple constituent of the occupied bare reverse link traverses
+the two incident ordinary edges consecutively. Both cyclic orders
+of the three components determine the relative matching potentials.
+The signed boundary equations and period compatibility on every
+supporting tetrahedron give 2,160 exact rational feasibility cases.
+Both Z3 and cvc5 exclude every case.
+
+Together with the earlier rank exclusions this leaves only
+exterior boundary rank nine on the complete seven-label graph.
+Adding a missing edge and its free face would raise the rank
+to ten with the same original signed charts. Adding a missing
+zero-period triangle whose class is independent of the common
+chart line would also raise the rank to ten. Every zero-period
+exterior triangle therefore has boundary class on that line.
+
+[Proof, exact replay and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7478002289)
