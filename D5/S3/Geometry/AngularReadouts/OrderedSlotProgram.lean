@@ -50,7 +50,7 @@ theorem relabel_run (f : ι → κ) (p : Program ι d) :
   congr 1
   exact List.map_congr_left (fun x _ => step x)
 
-private theorem split (p : Program ι d) (l r : List ι) (h : order p=l++r) :
+theorem split (p : Program ι d) (l r : List ι) (h : order p=l++r) :
     ∃ u v : Program ι d, p=u++v ∧ order u=l ∧ order v=r := by
   induction p generalizing l with
   | nil =>
@@ -70,7 +70,7 @@ private theorem split (p : Program ι d) (l r : List ι) (h : order p=l++r) :
         obtain ⟨u,v,eq,hu,hv⟩ := ih _ tail
         exact ⟨.read j m::u,v,congrArg _ eq,congrArg _ hu,hv⟩
 
-private theorem restrictFrames (f : ι → κ) (p : Program κ d)
+theorem restrictFrames (f : ι → κ) (p : Program κ d)
     (h : ∀ i ∈ order p, ∃ j, f j=i) : ∃ q : Program ι d, q.map (relabel f)=p := by
   induction p with
   | nil => exact ⟨[],rfl⟩

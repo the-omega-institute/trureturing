@@ -138,7 +138,7 @@ theorem tests_shells {k : ℕ} (cs : Fin k → Fin 3) (f : Fin (Length k) → Ga
     rw [score_suffix,target_suffix]
     rw [show (fun j => ∑ t, modNine (f (position k (j,t))))=fun j => residue (cs j) from funext h]
 
-private theorem local_tests (c : Fin 3) (f : Fin 8 → Gate) :
+theorem local_tests (c : Fin 3) (f : Fin 8 → Gate) :
     tests (List.ofFn f) [localWindow c] ↔ (∑ t, modNine (f t))=residue c := by
   rw [at_zero]
   simp only [List.mem_singleton,forall_eq]
