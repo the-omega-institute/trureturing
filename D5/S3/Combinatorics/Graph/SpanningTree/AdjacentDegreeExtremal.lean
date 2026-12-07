@@ -7,6 +7,7 @@
    digest: Extremal partial trees in the adjacent-degree spanning-tree problem. -/
 
 import D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
+import D5.S3.Combinatorics.Graph.Walks.HamiltonianClosure
 import Batteries.Tactic.OpenPrivate
 
 /-! # Extremal partial trees with bounded adjacent degree sums -/
@@ -397,31 +398,13 @@ private theorem leaf_chord_exchange_at_branch [Fintype V] {G : SimpleGraph V} {k
     Finset.one_lt_card.mpr ⟨a, haT, b, (Finset.mem_erase.mp hbT).2, hne⟩
   omega
 
-private theorem leaf_chord_path_spans [Fintype V] {G : SimpleGraph V} {k : ℕ}
-    (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
-    (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
-    (hmin : ∀ R : SimpleGraph (↑X : Type _), IsBoundedTreeOn G k X R →
-      #(leaves T) ≤ #(leaves R))
-    {a b : (↑X : Type _)} (ha : T.degree a = 1) (hb : T.degree b = 1)
-    (hab : G.Adj a.val b.val) {p : T.Walk a b} (hp : p.IsPath) :
-    (∀ v, v ∈ p.support) ∧ ∀ v, T.degree v ≤ 2 := by
-  have hne : a ≠ b := fun h => hab.ne (congrArg Subtype.val h)
+private theorem leaf_path_spans_of_degree_le_two [Fintype V]
+    {T : SimpleGraph V} (ht : T.IsTree) {a b : V} (hne : a ≠ b)
+    (ha : T.degree a = 1) (hb : T.degree b = 1) {p : T.Walk a b} (hp : p.IsPath)
+    (hpathDegree : ∀ v ∈ p.support, T.degree v ≤ 2) :
+    ∀ v, v ∈ p.support := by
   have hnil : ¬p.Nil := fun h => hne h.eq
-  have hpathDegree {v : (↑X : Type _)} (hv : v ∈ p.support) : T.degree v ≤ 2 := by
-    by_contra! hbranch
-    have hva : v ≠ a := by
-      rintro rfl
-      omega
-    obtain ⟨q, r, hqr⟩ := Walk.mem_support_iff_exists_append.mp hv
-    have hq : ¬q.Nil := fun h => hva h.eq.symm
-    have hpath : (q.dropLast.append (Walk.cons (q.adj_penultimate hq) r)).IsPath := by
-      rw [← Walk.concat_append, Walk.concat_dropLast, ← hqr]
-      exact hp
-    obtain ⟨hR, hless⟩ :=
-      leaf_chord_exchange_at_branch hk hT hdeg ha hb hab hbranch (q.adj_penultimate hq)
-        q.dropLast r hpath
-    exact (not_lt_of_ge (hmin _ hR)) hless
-  have hclosed {v z : (↑X : Type _)} (hv : v ∈ p.support) (hvz : T.Adj v z) :
+  have hclosed {v z : V} (hv : v ∈ p.support) (hvz : T.Adj v z) :
       z ∈ p.support := by
     by_cases hva : v = a
     · subst v
@@ -449,24 +432,50 @@ private theorem leaf_chord_path_spans [Fintype V] {G : SimpleGraph V} {k : ℕ}
       exact Or.inr hrmem
     have hqz : q.penultimate ≠ z := fun h => hz (h ▸ hqP)
     have hrz : r.snd ≠ z := fun h => hz (h ▸ hrP)
-    have hthree : #({q.penultimate, r.snd, z} : Finset (↑X : Type _)) = 3 := by
+    have hthree : #({q.penultimate, r.snd, z} : Finset V) = 3 := by
       rw [Finset.card_insert_of_notMem (by
           simpa only [Finset.mem_insert, Finset.mem_singleton] using (not_or.mpr ⟨hdistinct, hqz⟩)),
         Finset.card_insert_of_notMem (by simpa only [Finset.mem_singleton] using hrz),
         Finset.card_singleton]
-    have hsub : ({q.penultimate, r.snd, z} : Finset (↑X : Type _)) ⊆ T.neighborFinset v := by
+    have hsub : ({q.penultimate, r.snd, z} : Finset V) ⊆ T.neighborFinset v := by
       simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, mem_neighborFinset]
       exact ⟨hqp.symm, hrs, hvz⟩
     have hcard := Finset.card_le_card hsub
     rw [hthree, card_neighborFinset_eq_degree] at hcard
-    have hle := hpathDegree hv
+    have hle := hpathDegree v hv
     omega
-  have hspan (v : (↑X : Type _)) : v ∈ p.support := by
+  have hspan (v : V) : v ∈ p.support := by
     by_contra hv
-    obtain ⟨q⟩ := hT.2.1.connected.preconnected a v
+    obtain ⟨q⟩ := ht.connected.preconnected a v
     obtain ⟨d, _, hd, hdOut⟩ := q.exists_boundary_dart {v | v ∈ p.support} p.start_mem_support hv
     exact hdOut (hclosed hd d.adj)
-  exact ⟨hspan, fun v => hpathDegree (hspan v)⟩
+  exact hspan
+
+private theorem leaf_chord_path_spans [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
+    (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
+    (hmin : ∀ R : SimpleGraph (↑X : Type _), IsBoundedTreeOn G k X R →
+      #(leaves T) ≤ #(leaves R))
+    {a b : (↑X : Type _)} (ha : T.degree a = 1) (hb : T.degree b = 1)
+    (hab : G.Adj a.val b.val) {p : T.Walk a b} (hp : p.IsPath) :
+    (∀ v, v ∈ p.support) ∧ ∀ v, T.degree v ≤ 2 := by
+  have hne : a ≠ b := fun h => hab.ne (congrArg Subtype.val h)
+  have hpathDegree (v : (↑X : Type _)) (hv : v ∈ p.support) : T.degree v ≤ 2 := by
+    by_contra! hbranch
+    have hva : v ≠ a := by
+      rintro rfl
+      omega
+    obtain ⟨q, r, hqr⟩ := Walk.mem_support_iff_exists_append.mp hv
+    have hq : ¬q.Nil := fun h => hva h.eq.symm
+    have hpath : (q.dropLast.append (Walk.cons (q.adj_penultimate hq) r)).IsPath := by
+      rw [← Walk.concat_append, Walk.concat_dropLast, ← hqr]
+      exact hp
+    obtain ⟨hR, hless⟩ :=
+      leaf_chord_exchange_at_branch hk hT hdeg ha hb hab hbranch (q.adj_penultimate hq)
+        q.dropLast r hpath
+    exact (not_lt_of_ge (hmin _ hR)) hless
+  have hspan := leaf_path_spans_of_degree_le_two hT.2.1 hne ha hb hp hpathDegree
+  exact ⟨hspan, fun v => hpathDegree v (hspan v)⟩
 
 end LeafChordExchange
 
@@ -610,6 +619,117 @@ private theorem no_leaf_chord_of_extremal_tree [Fintype V] {G : SimpleGraph V} {
   have hj := hAll j
   omega
 
+
+-- A Hamiltonian cycle can be opened at the boundary vertex and extended by the
+-- outside edge, using a spanning path's actual edges and degrees.
+private theorem no_hamiltonian_cycle_at_boundary [Fintype V] {G : SimpleGraph V} {X : Finset V}
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
+      IsBoundedTreeOn G 2 Y R → #Y ≤ #X)
+    {w : V} (hw : w ∉ X) {y a : (↑X : Type _)} (hyw : G.Adj y.val w)
+    (c : (G.induce (X : Set V)).Walk a a) (hc : c.IsHamiltonianCycle) : False := by
+  let r := c.rotate y (hc.mem_support y)
+  have hr : r.IsHamiltonianCycle := hc.rotate _
+  let p := r.dropLast
+  have hp : p.IsHamiltonian := hr.isHamiltonian_dropLast
+  let R := p.toSubgraph.spanningCoe
+  have hle : R ≤ G.induce (X : Set V) := p.toSubgraph.spanningCoe_le
+  have hRspan : R.edgeSet = p.edgeSet := by
+    rw [SimpleGraph.Subgraph.edgeSet_spanningCoe, Walk.edgeSet_toSubgraph]
+  have hconn : R.Connected := by
+    have hes : ∀ e ∈ p.edges, e ∈ R.edgeSet := by
+      intro e he
+      rw [hRspan]
+      exact he
+    exact (hp.transfer hes).connected
+  have he : R.edgeFinset = p.edges.toFinset := by
+    ext e
+    rw [mem_edgeFinset, hRspan, List.mem_toFinset]
+    rfl
+  have hR : R.IsTree := by
+    refine isTree_iff_connected_and_card.mpr ⟨hconn, ?_⟩
+    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, ← edgeFinset_card,
+      he, List.toFinset_card_of_nodup hp.isPath.isTrail.edges_nodup, p.length_edges,
+      hp.length_eq]
+    have hpos := Fintype.card_pos_iff.mpr hconn.nonempty
+    omega
+  have hnil : ¬p.Nil := by
+    have hlen := hr.isCycle.three_le_length
+    have hpLen : p.length = r.length - 1 := r.length_dropLast
+    exact fun hn => by have := hn.length_eq_zero; omega
+  have hdegree (v : (↑X : Type _)) :
+      R.degree v = (p.toSubgraph.neighborSet v).ncard := by
+    rw [← ncard_neighborSet]
+    rfl
+  have hyR : R.degree y = 1 := by
+    rw [hdegree, hp.isPath.neighborSet_toSubgraph_startpoint hnil, Set.ncard_singleton]
+  have hdeg (v : (↑X : Type _)) : R.degree v ≤ 2 := by
+    obtain ⟨i, rfl, hi⟩ := Walk.mem_support_iff_exists_getVert.mp (hp.mem_support v)
+    rw [hdegree]
+    by_cases h0 : i = 0
+    · subst i
+      rw [p.getVert_zero, hp.isPath.neighborSet_toSubgraph_startpoint hnil, Set.ncard_singleton]
+      decide
+    by_cases hn : i = p.length
+    · rw [hn, p.getVert_length, hp.isPath.neighborSet_toSubgraph_endpoint hnil, Set.ncard_singleton]
+      decide
+    rw [hp.isPath.ncard_neighborSet_toSubgraph_internal_eq_two h0 (by omega)]
+  let H := G.comap (extendCarrier hw)
+  have hRH : R.map Function.Embedding.some ≤ H :=
+    (map_le_iff_le_comap (f := Function.Embedding.some)).mpr (fun _ _ h => hle h)
+  have hwy : H.Adj none (some y) := hyw.symm
+  let S := R.map Function.Embedding.some ⊔ edge none (some y)
+  apply maximal_tree_no_extension hw hmax
+  refine ⟨S, attach_le hRH hwy, isTree_attach R hR y, ?_⟩
+  have hSome (v : (↑X : Type _)) : S.degree (some v) ≤ 2 := by
+    change (R.map Function.Embedding.some ⊔ edge none (some y)).degree (some v) ≤ 2
+    rw [degree_attach_some]
+    split_ifs with hv
+    · subst v
+      omega
+    · have := hdeg v
+      omega
+  have hAll (v : Option (↑X : Type _)) : S.degree v ≤ 2 := by
+    cases v with
+    | none => exact (degree_attach_none R y).le.trans (by decide)
+    | some v => exact hSome v
+  intro i j _
+  have hi := hAll i
+  have hj := hAll j
+  omega
+
+private theorem extremal_path_endpoints [Fintype V] {G : SimpleGraph V} {X : Finset V}
+    {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G 2 X T)
+    (hdeg : ∀ v, T.degree v ≤ 2)
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
+      IsBoundedTreeOn G 2 Y R → #Y ≤ #X)
+    {w : V} (hw : w ∉ X) {y : (↑X : Type _)} (hyw : G.Adj y.val w)
+    (hcard : 4 ≤ #X) :
+    ∃ (a b : (↑X : Type _)), a ≠ b ∧ T.degree a = 1 ∧ T.degree b = 1 ∧
+      (∃ p : T.Walk a b, p.IsHamiltonian) ∧ G.degree a.val + G.degree b.val ≤ #X - 1 := by
+  have : Nontrivial (↑X : Type _) := Fintype.one_lt_card_iff_nontrivial.mp (by
+    rw [Fintype.card_coe]
+    omega)
+  obtain ⟨a, b, hab, ha, hb⟩ := hT.2.1.exists_ne_and_degree_eq_one
+  obtain ⟨p, hp, _⟩ := hT.2.1.existsUnique_path a b
+  have hspan := leaf_path_spans_of_degree_le_two hT.2.1 hab ha hb hp (fun v _ => hdeg v)
+  have hham := hp.isHamiltonian_of_mem hspan
+  refine ⟨a, b, hab, ha, hb, ⟨p, hham⟩, ?_⟩
+  by_contra hsum
+  have hcared : 3 ≤ Fintype.card (↑X : Type _) := by
+    rw [Fintype.card_coe]
+    omega
+  have hd {v : (↑X : Type _)} (hv : T.degree v = 1) :
+      (G.induce (X : Set V)).degree v = G.degree v.val := by
+    simpa only [← ncard_neighborSet] using
+      (degree_induce_of_neighborSet_subset (G := G) (s := (X : Set V)) (v := v)
+        (fun _ hz => leaves_confined_of_maximal_tree hT hdeg hmax hv hz))
+  obtain ⟨c, hc⟩ :=
+    D5.S3.Combinatorics.Graph.Walks.HamiltonianClosure.exists_hamiltonian_cycle_of_path
+      (V := (↑X : Type _)) (G.induce (X : Set V)) (p.mapLe hT.1) (hham.mapLe hT.1) hcared (by
+        rw [hd ha, hd hb, Fintype.card_coe]
+        omega)
+  exact no_hamiltonian_cycle_at_boundary hmax hw hyw c hc
+
 end LeafIndependence
 
 -- Count the same incidences by their endpoints in X, as required for the branch estimates.
@@ -682,7 +802,7 @@ private theorem sharp_witness_of_leaf_incidence [Fintype V] {G : SimpleGraph V} 
         Nat.add_le_add_left (hS.trans (by omega)) _
       _ = _ := by omega
 
-/-- A counterexample to the integer degree-sum bound has a maximum-order,
+/-- A counterexample to the integer degree-sum bound requires `3 ≤ k` and has a maximum-order,
 minimum-leaf proper tree of maximum degree at most `k`. Its leaves are independent
 in the ambient graph, and no `k` of them have ambient degree sum at most its order minus one. -/
 theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : ℕ}
@@ -690,7 +810,7 @@ theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : �
     (hno : ¬ ∃ T ≤ G, T.IsTree ∧ AdjacentDegreeBound k T)
     (hI : ¬ ∃ I : Finset V, G.IsIndepSet (I : Set V) ∧ #I = k + 1 ∧
       k * (∑ v ∈ I, G.degree v) ≤ (k + 1) * (Fintype.card V - 2)) :
-    ∃ (X : Finset V) (T : SimpleGraph (↑X : Type _)), IsBoundedTreeOn G k X T ∧
+    3 ≤ k ∧ ∃ (X : Finset V) (T : SimpleGraph (↑X : Type _)), IsBoundedTreeOn G k X T ∧
       #X < Fintype.card V ∧ (∀ a, T.degree a ≤ k) ∧
       (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X) ∧
       (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R →
@@ -724,7 +844,7 @@ theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : �
       simpa only [← ncard_neighborSet, Fintype.card_coe] using degree_starGraph_center (r := a)
     have hcard : #X = k + 2 := by omega
     exact hI (extremal_star_witness hk hX a hcard ht.1 hmin)
-  obtain ⟨w, y, x, hw, hyw, hyx, htight, _⟩ := boundary_of_maximal_tree hG ht hX hdeg hmax
+  obtain ⟨w, y, x, hw, hyw, hyx, htight, hcard⟩ := boundary_of_maximal_tree hG ht hX hdeg hmax
   have hy : 2 ≤ T.degree y := by
     have := hdeg x
     omega
@@ -734,14 +854,32 @@ theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : �
     obtain ⟨b, hbT, rfl⟩ := Finset.mem_image.mp hb
     exact no_leaf_chord_of_extremal_tree hk ht hdeg hmax (fun R hR => hmin X R hR rfl)
       hw hyw hyx hy (Finset.mem_filter.mp haT).2 (Finset.mem_filter.mp hbT).2
-  refine ⟨X, T, ht, hX, hdeg, hmax, hmin, hIndep, ?_⟩
+  have hleafWitness (U : Finset V) (hUc : #U = k)
+      (hleaf : ∀ u ∈ U, ∃ a : (↑X : Type _), a.val = u ∧ T.degree a = 1)
+      (hsum : ∑ v ∈ U, G.degree v ≤ #X - 1) : False := by
+    have hU : G.IsIndepSet (U : Set V) := by
+      apply hIndep.mono
+      intro u hu
+      obtain ⟨a, rfl, ha⟩ := hleaf u hu
+      exact Finset.mem_image.mpr ⟨a, by simp [ha], rfl⟩
+    rw [leaf_degree_sum_eq_incidence_count ht hdeg hmax hleaf] at hsum
+    exact hI (sharp_witness_of_leaf_incidence hG ht hX hdeg hmax U hU hUc hleaf hsum)
+  by_cases hk2 : k = 2
+  · subst k
+    obtain ⟨a, b, hab, ha, hb, _, hsum⟩ :=
+      extremal_path_endpoints ht hdeg hmax hw hyw hcard
+    have hab' : a.val ≠ b.val := fun h => hab (Subtype.ext h)
+    exfalso
+    apply hleafWitness {a.val, b.val}
+    · simp [hab']
+    · intro u hu
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hu
+      rcases hu with rfl | rfl
+      · exact ⟨a, rfl, ha⟩
+      · exact ⟨b, rfl, hb⟩
+    · simpa [Finset.sum_insert, hab'] using hsum
+  refine ⟨by omega, X, T, ht, hX, hdeg, hmax, hmin, hIndep, ?_⟩
   rintro ⟨U, hUc, hleaf, hsum⟩
-  have hU : G.IsIndepSet (U : Set V) := by
-    apply hIndep.mono
-    intro u hu
-    obtain ⟨a, rfl, ha⟩ := hleaf u hu
-    exact Finset.mem_image.mpr ⟨a, by simp [ha], rfl⟩
-  rw [leaf_degree_sum_eq_incidence_count ht hdeg hmax hleaf] at hsum
-  exact hI (sharp_witness_of_leaf_incidence hG ht hX hdeg hmax U hU hUc hleaf hsum)
+  exact hleafWitness U hUc hleaf hsum
 
 end D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
