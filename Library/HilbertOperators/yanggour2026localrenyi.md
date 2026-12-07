@@ -26,9 +26,9 @@ and Corollary 16 tensorize local quadratic growth at arbitrary rank for
 Section VI (Discussion), page 21 of the [PDF](https://arxiv.org/pdf/2612.06433v1),
 asks whether singular local minima without quadratic growth tensorize.
 
-The crossing-subspace theorem and the two criteria below are separate
+The crossing-subspace theorem and the additional sufficient cases below are separate
 results in the [formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1782). The general case where neither factor
-has quadratic growth remains open.
+has quadratic growth remains open beyond these sufficient cases.
 
 ## Quantitative crossing-subspace theorem
 
@@ -153,6 +153,69 @@ near `f_p(X)>0` preserves the local minimum and the stated growth scales;
 assumption and the Schur condition on `ker Q_i` delimit the crossing-subspace
 result. The full proof is available with the Lean formalization target.
 
+## A pure-output factor preserves local minimality at every order
+
+Paper theorem (independently reviewed). Let K_i be finite-dimensional
+complex-linear rectangular matrix spaces, with Hilbert–Schmidt unit X_i∈K_i and
+rank X_1=1. For each fixed order 0<α<∞, if X_2 is a local minimum of H_α(XX*) on
+the unit sphere of K_2, then X_1⊗X_2 is a local minimum at the same order on the
+unit sphere of K_1⊗K_2. At α=1 use von Neumann entropy. The same statement holds
+for min-entropy H_∞(ρ)=−log λ_max(ρ). Neither factor needs quadratic growth.
+[Independently reviewed proof and formalization
+target](https://github.com/the-omega-institute/trureturing-requests/issues/1782#issuecomment-7499558908)
+
+If X_2 is strict modulo phase, there is a neighborhood N of X_1⊗X_2 in the
+unit sphere of K_1⊗K_2 whose exact equality locus is {Ψ∈N :
+H_α(ΨΨ*)=H_α(X_2X_2*)}={Y⊗X_2∈N : Y∈K_1, ‖Y‖HS=1, rank Y=1}. This includes α=1
+and α=∞. Consequently, with a strict partner X_2, the product is strict modulo
+phase if and only if X_1 is isolated modulo phase among the nearby rank-one unit
+matrices in K_1.
+
+Represent matrices as vectors in output and environment registers A_i⊗E_i and
+write X_1=a_0⊗e_0 with both vectors unit. Fourier transforms of orthonormal
+bases containing a_0 and e_0 give bases (a_k) and (e_j) with squared overlaps
+1/d_A and 1/d_E, where d_A=dim A_1 and d_E=dim E_1; this includes dimension one.
+For unit Ψ near X_1⊗X_2, set Ψ_j=(⟨e_j|⊗I)Ψ∈A_1⊗K_2 and Ψ_jk=(⟨a_k|⊗I)Ψ_j∈K_2.
+These are contractions only in the first factor, so every doubly conditioned
+slice stays in the partner space K_2.
+
+The positive squared overlaps preserve locality: at the product each Ψ_jk is a
+scalar multiple of X_2 of norm c=1/√(d_A d_E). If ε=‖Ψ−X_1⊗X_2‖HS<c, each slice
+changes by at most ε and has norm at least c−ε>0. Its normalization lies within
+2ε/c=2√(d_A d_E)ε of the corresponding phase multiple of X_2. Given a
+local-minimum radius δ around the phase orbit of X_2, choose ε<min{c,δc/2}. All
+normalized slices then lie in that neighborhood simultaneously, and every
+mixture weight below is positive.
+
+For a nonzero pure vector u let ρ_S(u) denote its normalized marginal on S. Put
+ρ=ρ_{A_1A_2}(Ψ), λ_j=‖Ψ_j‖² and μ_{k|j}=‖Ψ_jk‖²/λ_j. Partial trace gives ρ=Σ_j
+λ_j ρ_{A_1A_2}(Ψ_j) and ρ_{E_2}(Ψ_j)=Σ_k μ_{k|j}ρ_{E_2}(Ψ_jk), with Σ_j λ_j=Σ_k
+μ_{k|j}=1. The complementary marginals of each pure slice share their nonzero
+eigenvalues: exchange A_1A_2 with E_2 for Ψ_j, and E_2 with A_2 for Ψ_jk.
+
+Use the concave spectral functional Φ(ρ)=Tr ρ^α for 0<α<1, Φ(ρ)=−Tr(ρ log ρ) at
+α=1, Φ(ρ)=−Tr ρ^α for 1<α<∞, and Φ(ρ)=−λ_max(ρ) at α=∞. Each is insensitive to
+extra zero eigenvalues and is a strictly increasing function of the chosen
+entropy. Concavity on the two finite mixtures and the complementary-marginal
+identities yield Φ(ρ)≥Σ_jk ‖Ψ_jk‖² Φ(ρ_{A_2}(Ψ_jk))≥Φ(X_2X_2*), using local
+minimality at every normalized slice. Since X_1 is rank one, the value at the
+base product is Φ(X_2X_2*), proving local minimality.
+
+If X_2 is strict modulo phase and the product entropy has equality, the
+positively weighted slice values must all equal the value at X_2. Hence every
+Ψ_jk is a scalar multiple of X_2. Recombining the slices gives Ψ=Y⊗X_2;
+contraction against the unit vector X_2 gives Y∈K_1 and ‖Y‖HS=1. Entropy
+additivity at this product makes equality equivalent to H_α(YY*)=0, which for
+every stated order is equivalent to rank Y=1. Conversely every such nearby
+product has equality, proving the exact locus and the strictness criterion.
+
+The formalization target uses finite orthogonal expansions for partial trace,
+complementary marginals of pure states, and concavity on two finite mixtures; it
+avoids differentiability at zero singular values. This settles the rank-one case
+of Yang–Gour's source question. The higher-rank case in which both ranks exceed
+one and neither factor has quadratic growth remains open beyond the separate
+sufficient cases described here.
+
 ## Mixed-form sufficient criterion for 2/3≤α<1
 
 For two normalized local minima, let the mixed tangent space be
@@ -182,6 +245,10 @@ the minimizing point. The diverging transverse modulus absorbs the
 remaining part of the mixed derivative.
 
 ## One-factor quadratic growth for every 1/2<α<1
+
+A [shorter independently derived fixed-factor
+proof](https://github.com/the-omega-institute/trureturing-requests/issues/1782#issuecomment-7499134951)
+gives the same one-factor theorem.
 
 **Paper theorem.** Fix `1<p=2α<2`. Let `X_i` be Hilbert–Schmidt unit
 local minima of `f_p(T)=Tr|T|^p` on the unit spheres of finite-dimensional
