@@ -144,13 +144,16 @@ private theorem cancellation_quadratic (beta a b c : ℝ)
     ((![a,b,c] : Fin 3 → ℝ) i) ((![a,b,c] : Fin 3 → ℝ) j)
     (by fin_cases i <;> assumption) (by fin_cases j <;> assumption)
   dsimp only
-  simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_succ, affineMirrorGram]
+  simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_succ, Fin.sum_univ_zero,
+    affineMirrorGram]
   simp_rw [he]
   simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_succ,
     Pi.star_apply, Complex.star_def, Complex.conj_ofReal]
-  simp [Complex.add_re, Complex.mul_re, Complex.add_im, Complex.mul_im]
+  simp only [Complex.add_re, Complex.mul_re, Complex.add_im, Complex.mul_im,
+    Complex.ofReal_re, Complex.ofReal_im, Complex.zero_re, Complex.zero_im,
+    zero_mul, mul_zero, sub_zero, add_zero, zero_add]
   field_simp [ha', hb', hc']
-  ring
+  norm_num only [Complex.zero_re] <;> ring
 
 /-- Three distinct heights above one always detect the pole pair, for every
 real affine slope. The witness cancels the entire affine background. -/

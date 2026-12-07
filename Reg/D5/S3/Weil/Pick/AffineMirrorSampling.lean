@@ -2,6 +2,8 @@ import D5.S3.Weil.Pick.AffineMirrorSampling
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
 
+/-! Source-bound families for affine masking and three-height detection. -/
+
 set_option autoImplicit false
 noncomputable section
 
@@ -74,7 +76,8 @@ def family : Registration arena (type_of% two_sample_posSemidef_iff) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨two_sample_posSemidef_iff, zeroed, rejected_law⟩
-  sensitivity := sensitive signature arena.Law actual zeroed inferInstance inferInstance rejected_law
+  sensitivity := sensitive signature arena.Law actual zeroed
+    inferInstance inferInstance rejected_law
   dependence := dependence
 
 def registration : Contract.Registration
@@ -100,8 +103,11 @@ def registration : Contract.Registration
     owner := `D5.S3.Weil.Pick.AffineMirrorSampling
     definition := none
     coordinates := #[0]
-    readouts := #[{ path := #["body", "fn", "arg", "arg"]
-      stateBinder := 0, functionOperand := false, stateOperand := none,
+    readouts := #[{
+      path := #["body", "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -136,7 +142,7 @@ abbrev arena : Arena where
 
 private theorem heights_injective : Function.Injective (![2, 3, 4] : Fin 3 → ℝ) := by
   intro i j h
-  fin_cases i <;> fin_cases j <;> norm_num at h ⊢
+  fin_cases i <;> fin_cases j <;> first | rfl | norm_num at h
 
 private theorem rejected_law : ¬ arena.Law zeroed := by
   intro h
@@ -158,7 +164,8 @@ def family : Registration arena (type_of% three_sample_not_posSemidef) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨three_sample_not_posSemidef, zeroed, rejected_law⟩
-  sensitivity := sensitive signature arena.Law actual zeroed inferInstance inferInstance rejected_law
+  sensitivity := sensitive signature arena.Law actual zeroed
+    inferInstance inferInstance rejected_law
   dependence := dependence
 
 def registration : Contract.Registration
@@ -184,8 +191,11 @@ def registration : Contract.Registration
     owner := `D5.S3.Weil.Pick.AffineMirrorSampling
     definition := none
     coordinates := #[0, 1]
-    readouts := #[{ path := #["body", "body", "body", "body", "arg", "arg"]
-      stateBinder := 1, functionOperand := false, stateOperand := none,
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
