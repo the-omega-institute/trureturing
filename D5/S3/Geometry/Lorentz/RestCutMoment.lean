@@ -1,5 +1,4 @@
-/- D5 metadata:
-   region: D5/S3/Geometry/Lorentz/RestCutMoment
+/- GID: D5/S3/Geometry/Lorentz/RestCutMoment
    generality: G
    mirror-B: D5/B/S3/Geometry/Lorentz/RestCutMoment
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
