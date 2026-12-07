@@ -121,6 +121,43 @@ perturbations in that direction give the physical separability
 collision after common scaling. The unrestricted minimum lies
 between 13 and 15. [Polar-factor lemma and exact example](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7462907117)
 
+For the entropy-only problem, any successful list with 13 settings
+must repeat an axis ray on one site. If both sites have pairwise
+distinct rays, a successful 14-setting design would have to include
+a dependent nine-set of product sensing matrices while every ten-set
+spans the real three-by-three matrix space. The proof combines a
+two-row polar-factor lemma with the classification of singular
+four- and five-form kernels for distinct rays.
+
+Every successful list of at most 14 settings must have at least
+seven entries outside each plane on either site. A rank-one direction
+detected by very few settings forces those settings to span a whole
+row or column sensing space. A two-row ambiguity completed by a
+common third row rules out the cases with only five or six entries
+outside a plane.
+[Proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7463856141)
+
+When a block of product settings matches the local axis rays by one
+invertible projective map and has sensing rank at most five, the
+orthogonal polar factors of invertible matrices in its kernel span
+the full real 3-by-3 matrix space. The two limits around a rank-two
+kernel matrix give opposite orthogonal completions of its partial
+polar factor. A successful entropy-only list must therefore have a
+spanning complement to every such block. In particular, six matched
+settings of rank at most five rule out a 14-setting list.
+[Proof and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7463955207)
+
+Suppose every triple of local axis rays is linearly independent at
+each site. A successful fourteen-setting entropy-only list must
+contain at least 24 linearly dependent nine-subsets of its sensing
+matrices. Every such list has an independent eight-subset with an
+invertible matrix in its kernel, and its six-setting complement is
+projectively matched. If one of the eight also obeys that
+correspondence, the determinant cubic forces a complete quadrilateral
+in the restricted measurement lines and gives at least 42 dependent
+nine-subsets.
+[Proof, exact cubic example and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7464384209)
+
 For an open dense set of lists with sixteen settings, the first
 eight forms have an invertible correlation kernel matrix Y. The
 remaining forms generically do not span its orthogonal polar

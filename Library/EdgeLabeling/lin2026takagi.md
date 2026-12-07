@@ -17,11 +17,15 @@ strata_touched:
   - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder19/Potential19
   - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder19/Witness19
   - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder19/Optimum19
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Profile21
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Arithmetic
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Witness21
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Optimum21
 license: citation-only
 triage: anchor
 ---
 
-# Maximum spans of interval edge colorings at orders 15 and 19
+# Maximum spans of interval edge colorings at orders 15, 19 and 21
 
 Section 1 considers finite simple graphs with at least one edge. An interval
 edge coloring uses every color from 1 to its span, gives distinct colors to
@@ -52,6 +56,8 @@ these cases of the odd-order equality question. The coloring carrier admits
 span zero for the empty graph. Every positive span requires an edge, so the
 maxima agree with the paper's convention.
 
+At order 21, Theorem 1.2 gives the bounds 34 and 35. Lin’s Theorem 11.1 caps the color count in an overlapping window by the minimum of the graph’s maximum degree and the bound from the two cuts. The Lean proof uses the order-only consequence with 20 in place of the maximum degree, which is at most 20 on 21 vertices. That bound and the triangular capacities exclude span 35 through fourteen kernel-checked integer boxes. The general four-clique attachment construction applied to a color-1 edge of the order-19 witness attains 34. Thus the equality question has a negative answer at order 21. [Order-21 question](https://github.com/the-omega-institute/trureturing/issues/41127)
+
 The paper is cited for the mathematical source. The Lean proof and edge
 lists are repository-derived under the repository's Apache-2.0 license.
 Yu-Chia Lin's companion verifier was used as an external check. Its source
@@ -69,4 +75,4 @@ license, Copyright (c) 2026 YU-CHIA LIN.
 - DOI: https://doi.org/10.48550/arXiv.2612.05310
 - URL: https://arxiv.org/abs/2612.05310v1
 - PDF: https://arxiv.org/pdf/2612.05310v1
-- Scope: §1, Theorems 1.1–1.2, Lemmas 2.1–2.2 and 3.3, Theorem 3.4, Lemma 3.6 and the concluding question in §11 on printed page 31.
+- Scope: §1, Theorems 1.1–1.2, Lemmas 2.1–2.2 and 3.3, Theorem 3.4, Lemma 3.6, Theorem 11.1 on printed page 30 and the concluding question in §11 on printed page 31.
