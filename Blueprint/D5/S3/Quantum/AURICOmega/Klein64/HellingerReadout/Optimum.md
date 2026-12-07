@@ -19,3 +19,6 @@ A probability law on the ordered slots gives a real symmetric array of averaged 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/Optimum.hellinger_minimum`
+- Dependency: [D5/S3/Quantum/GNSMatrix](../../../GNSMatrix.md)
+- Dependency: [D5/S3/Quantum/Matrix/CartesianVariance](../../../Matrix/CartesianVariance.md)
+- Dependency: [D5/S3/Zeros/GRH/Lib/General/LinearAlgebra/FramedCoefficient](../../../../Zeros/GRH/Lib/General/LinearAlgebra/FramedCoefficient.md)
