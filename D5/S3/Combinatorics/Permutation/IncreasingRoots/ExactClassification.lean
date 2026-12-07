@@ -430,7 +430,7 @@ private theorem block_permutation_equal_fibers_iff {r k t tail : ℕ} (w : Fin r
     simp only [Equiv.trans_apply, ← ha, Equiv.symm_apply_apply, he] at h
     exact hf x y h
 
-def properDivisors (n : ℕ) : List ℕ :=
+private def properDivisors (n : ℕ) : List ℕ :=
   (List.range n).filter fun k => decide (1 < k) && n % k == 0
 
 private def upsets (n : ℕ) : List (List ℕ) :=

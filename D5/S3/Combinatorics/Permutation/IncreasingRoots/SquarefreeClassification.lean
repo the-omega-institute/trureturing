@@ -26,7 +26,7 @@ namespace D5.S3.Combinatorics.Permutation.IncreasingRoots.SquarefreeClassificati
 
 open D5.S3.Combinatorics.Permutation.IncreasingRoots
 open D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
-  (ProperDivisorUpset Shape shapePermutation shape_profile properDivisors actual_upset
+  (ProperDivisorUpset Shape shapePermutation shape_profile proper_mem actual_upset
     realize_principal)
 open D5.S3.Combinatorics.Permutation.IncreasingRoots.ProfileAdditiveClosure
   (InPair root_profile_of_pair)
@@ -61,8 +61,8 @@ private theorem shape_witness {n : ℕ} (hn : 0 < n) (w : Shape) (hw : Shape.len
   have hc := ht.complement
   have hd := Nat.div_div_self ht.2.2 hn.ne'
   rw [shape_profile hn w hw]
-  simp [Shape.profile, Shape.cutCount, properDivisors, Nat.ceilDiv_eq_add_pred_div, hd,
-    hc.1, hc.2.1, Nat.mod_eq_zero_of_dvd hc.2.2]
+  simp [Shape.profile, Shape.cutCount, proper_mem, Nat.ceilDiv_eq_add_pred_div, hd,
+    hc.1, hc.2.1, hc.2.2]
 
 private theorem interval_witness {n x y : ℕ} (hn : 0 < n) (hxy : x ≤ y) (hy : y ≤ n) :
     SizeWitness n (fun t => ∃ z, x ≤ z ∧ z ≤ y ∧ t ∣ z) := by
