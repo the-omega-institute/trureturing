@@ -1,0 +1,350 @@
+/- GID: D5/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeExtremal
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeExtremal
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Star]
+   utility: none
+   digest: Extremal partial trees in the adjacent-degree spanning-tree problem. -/
+
+import D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
+
+/-! # Extremal partial trees with bounded adjacent degree sums -/
+
+set_option autoImplicit false
+
+namespace D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
+
+open SimpleGraph Finset
+open scoped Classical
+
+variable {V : Type*}
+
+noncomputable local instance (priority := 2000) (G : SimpleGraph V) :
+    DecidableRel G.Adj := Classical.decRel _
+
+private theorem eq_starGraph_of_large_degree [Fintype V] {T : SimpleGraph V} {k : ℕ}
+    (hk : 2 ≤ k) (ht : T.IsTree) (hb : AdjacentDegreeBound k T)
+    {c : V} (hc : k < T.degree c) : T = starGraph c ∧ T.degree c = k + 1 := by
+  have hleaf {v : V} (hv : T.Adj c v) : T.degree v = 1 := by
+    have hp := (T.degree_pos_iff_exists_adj v).mpr ⟨c, hv.symm⟩
+    have hh := hb hv
+    omega
+  obtain ⟨w, hw⟩ := (T.degree_pos_iff_exists_adj c).mp (by omega)
+  have hcd : T.degree c = k + 1 := by
+    have h1 := hleaf hw
+    have h2 := hb hw
+    omega
+  refine ⟨eq_starGraph_of_isUniversal_of_cliqueFree_three ?_ ht.isAcyclic.cliqueFree_three, hcd⟩
+  have closed {a b : V} (hab : T.Adj a b) (ha : a = c ∨ T.Adj c a) : b = c ∨ T.Adj c b := by
+    rcases ha with rfl | ha
+    · exact Or.inr hab
+    · exact Or.inl (((degree_eq_one_iff_existsUnique_adj.mp (hleaf ha)).unique hab ha.symm))
+  have dest {a b : V} (q : T.Walk a b) (ha : a = c ∨ T.Adj c a) : b = c ∨ T.Adj c b := by
+    induction q with
+    | nil => exact ha
+    | cons he _ ih => exact ih (closed he ha)
+  intro b hcb
+  obtain ⟨p⟩ := ht.connected.preconnected c b
+  exact (dest p (Or.inl rfl)).resolve_left hcb.symm
+
+/-- A tree on the selected vertices, using only ambient edges and satisfying the edge bound. -/
+abbrev IsBoundedTreeOn [Fintype V] (G : SimpleGraph V) (k : ℕ)
+    (X : Finset V) (T : SimpleGraph (↑X : Type _)) : Prop :=
+  T ≤ G.induce (X : Set V) ∧ T.IsTree ∧ AdjacentDegreeBound k T
+
+private theorem tree_on_image [Fintype V] {W : Type*} [Fintype W] {G : SimpleGraph V}
+    {k : ℕ} {T : SimpleGraph W} (f : W ↪ V) (hle : T ≤ G.comap f)
+    (ht : T.IsTree) (hb : AdjacentDegreeBound k T) :
+    ∃ X : Finset V, #X = Fintype.card W ∧
+      ∃ R : SimpleGraph (↑X : Type _), IsBoundedTreeOn G k X R ∧ #(leaves R) = #(leaves T) := by
+  let X := (Finset.univ : Finset W).map f
+  let g (w : W) : (↑X : Type _) := ⟨f w, Finset.mem_map.mpr ⟨w, Finset.mem_univ _, rfl⟩⟩
+  have hg : Function.Bijective g := by
+    refine ⟨fun _ _ he => f.injective (congrArg Subtype.val he), ?_⟩
+    intro x
+    obtain ⟨w, _, hw⟩ := Finset.mem_map.mp x.property
+    exact ⟨w, Subtype.ext hw⟩
+  let e := Equiv.ofBijective g hg
+  let R := T.map e.toEmbedding
+  have hr : R ≤ G.induce (X : Set V) :=
+    (map_le_iff_le_comap (f := e.toEmbedding)).mpr (fun _ _ hab => hle hab)
+  have hdeg (w : W) : R.degree (e w) = T.degree w := by
+    simpa only [← ncard_neighborSet, R, Equiv.coe_toEmbedding] using T.degree_map_apply e.toEmbedding w
+  have hR : AdjacentDegreeBound k R := by
+    intro a b hab
+    obtain ⟨a, rfl⟩ := e.surjective a
+    obtain ⟨b, rfl⟩ := e.surjective b
+    rw [hdeg, hdeg]
+    exact hb (map_adj_apply.mp hab)
+  have hgLeaves : (leaves T).map e.toEmbedding = leaves R := by
+    ext x
+    obtain ⟨w, rfl⟩ := e.surjective x
+    simp [hdeg]
+  exact ⟨X, by simp [X], R, ⟨hr, (Iso.map e T).isTree_iff.mp ht, hR⟩,
+    by rw [← hgLeaves, Finset.card_map]⟩
+
+private theorem exists_extremal_tree [Fintype V] [Nonempty V] (G : SimpleGraph V) (k : ℕ) :
+    ∃ (X : Finset V) (T : SimpleGraph (↑X : Type _)), IsBoundedTreeOn G k X T ∧
+      (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X) ∧
+      (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R →
+        #Y = #X → #(leaves T) ≤ #(leaves R)) := by
+  let P (p : ℕ) := ∃ (X : Finset V) (T : SimpleGraph (↑X : Type _)),
+    #X = p ∧ IsBoundedTreeOn G k X T
+  obtain ⟨v⟩ := ‹Nonempty V›
+  have hp : P 1 := by
+    let X : Finset V := {v}
+    have : Nonempty (↑X : Type _) := ⟨⟨v, by simp [X]⟩⟩
+    have hsub : Subsingleton (↑X : Type _) :=
+      ⟨fun a b => Subtype.ext (by simpa [X] using
+        (Finset.mem_singleton.mp a.property).trans (Finset.mem_singleton.mp b.property).symm)⟩
+    refine ⟨X, ⊥, Finset.card_singleton _, bot_le, ?_, ?_⟩
+    · refine ⟨⟨fun a b => ?_⟩, isAcyclic_bot⟩
+      rw [Subsingleton.elim b a]
+    · intro a b h
+      exact False.elim h
+  let p := Nat.findGreatest P (Fintype.card V)
+  obtain ⟨X, T, hXp, ht⟩ := Nat.findGreatest_spec (Fintype.card_pos (α := V)) hp
+  have hmax (Y : Finset V) (R : SimpleGraph (↑Y : Type _)) (h : IsBoundedTreeOn G k Y R) :
+      #Y ≤ p := Nat.le_findGreatest (Finset.card_le_univ _) ⟨Y, R, rfl, h⟩
+  let Q (l : ℕ) := ∃ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
+    #Y = p ∧ IsBoundedTreeOn G k Y R ∧ #(leaves R) = l
+  have hq : ∃ l, Q l := ⟨_, X, T, hXp, ht, rfl⟩
+  obtain ⟨Y, R, hYp, hR, hRl⟩ := Nat.find_spec hq
+  refine ⟨Y, R, hR, fun Z S h => hYp ▸ hmax Z S h, ?_⟩
+  intro Z S h hz
+  exact hRl.symm ▸ Nat.find_min' hq ⟨Z, S, hz.trans hYp, h, rfl⟩
+
+private noncomputable def extendCarrier {X : Finset V} {w : V} (hw : w ∉ X) :
+    Option (↑X : Type _) ↪ V where
+  toFun := fun a => a.elim w Subtype.val
+  inj' := by
+    rintro (_ | a) (_ | b) h
+    · rfl
+    · change w = b.val at h
+      exact (hw (h.symm ▸ b.property)).elim
+    · change a.val = w at h
+      exact (hw (h ▸ a.property)).elim
+    · exact congrArg some (Subtype.ext h)
+
+private theorem maximal_tree_no_extension [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    {X : Finset V} {w : V} (hw : w ∉ X)
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X) :
+    ¬ ∃ R ≤ G.comap (extendCarrier hw), R.IsTree ∧ AdjacentDegreeBound k R := by
+  rintro ⟨R, hRG, hR, hb⟩
+  obtain ⟨Y, hY, R', hR', _⟩ := tree_on_image (extendCarrier hw) hRG hR hb
+  have h := hmax Y R' hR'
+  simp [Fintype.card_option] at hY
+  omega
+
+private theorem extremal_star_witness [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hk : 2 ≤ k) {X : Finset V} (hX : #X < Fintype.card V) (c : (↑X : Type _))
+    (hcard : #X = k + 2) (hG : starGraph c ≤ G.induce (X : Set V))
+    (hmin : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R →
+      #Y = #X → #(leaves (starGraph c)) ≤ #(leaves R)) :
+    ∃ I : Finset V, G.IsIndepSet (I : Set V) ∧ #I = k + 1 ∧
+      k * (∑ v ∈ I, G.degree v) ≤ (k + 1) * (Fintype.card V - 2) := by
+  let I := X.erase c.val
+  have hci : c.val ∉ I := Finset.notMem_erase _ _
+  have hIc : #I = k + 1 := by rw [Finset.card_erase_of_mem c.property, hcard]; omega
+  have hcenter (a : (↑X : Type _)) (ha : a ≠ c) : G.Adj a.val c.val :=
+    hG (starGraph_center_adj' ha.symm)
+  have noChord {a b : (↑X : Type _)} (ha : a ≠ c) (hb : b ≠ c)
+      (hab : G.Adj a.val b.val) : False := by
+    obtain ⟨ht, hbd, hl⟩ := star_move_leaf hk (by simpa using hcard)
+      hb.symm ha.symm (fun eq => hab.ne (congrArg Subtype.val eq).symm)
+    let R := (starGraph c).deleteEdges {s(c, b)} ⊔ edge a b
+    have hle : R ≤ G.induce (X : Set V) := sup_le ((deleteEdges_le _).trans hG)
+      ((edge_le_iff (G := G.induce (X : Set V))).mpr (Or.inr hab))
+    exact (not_lt_of_ge (hmin X R ⟨hle, ht, hbd⟩ rfl)) hl
+  have noOutside {a : (↑X : Type _)} (ha : a ≠ c) {w : V} (hw : w ∉ X)
+      (haw : G.Adj a.val w) : False := by
+    have hex : #{a.val, c.val} < #X := by
+      have htwo := Finset.card_insert_le (s := ({c.val} : Finset V)) a.val
+      simp only [Finset.card_singleton] at htwo
+      omega
+    obtain ⟨r, hrX, hr⟩ := Finset.exists_mem_notMem_of_card_lt_card hex
+    let b : (↑X : Type _) := ⟨r, hrX⟩
+    have hba : b ≠ a := fun eq => hr (by simp [← congrArg Subtype.val eq, b])
+    have hbc : b ≠ c := fun eq => hr (by simp [← congrArg Subtype.val eq, b])
+    let f : (↑X : Type _) ↪ V := ⟨fun v => if v = b then w else v.val, by
+      intro i j hij
+      by_cases hi : i = b <;> by_cases hj : j = b
+      · exact hi.trans hj.symm
+      · simp only [hi, hj, ite_true, ite_false] at hij
+        exact (hw (hij.symm ▸ j.property)).elim
+      · simp only [hi, hj, ite_true, ite_false] at hij
+        exact (hw (hij ▸ i.property)).elim
+      · simp only [hi, hj, ite_false] at hij
+        exact Subtype.ext hij⟩
+    obtain ⟨ht, hbd, hl⟩ := star_move_leaf hk (by simpa using hcard) hbc.symm ha.symm hba
+    let R := (starGraph c).deleteEdges {s(c, b)} ⊔ edge a b
+    have hf (v : (↑X : Type _)) : f v = if v = b then w else v.val := rfl
+    have hle : R ≤ G.comap f := by
+      intro i j hij
+      change G.Adj (f i) (f j)
+      rcases hij with hij | hij
+      · obtain ⟨hold, hne⟩ := deleteEdges_adj.mp hij
+        have hi : i ≠ b := by
+          intro hib
+          subst i
+          obtain ⟨_, hic | hjc⟩ := starGraph_adj.mp hold
+          · exact hbc hic
+          · subst j
+            exact hne Sym2.eq_swap
+        have hj : j ≠ b := by
+          intro hjb
+          subst j
+          obtain ⟨_, hic | hjc⟩ := starGraph_adj.mp hold
+          · subst i
+            exact hne rfl
+          · exact hbc hjc
+        simpa [hf, hi, hj] using hG hold
+      · rcases (edge_adj ..).mp hij |>.1 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · simpa [hf, hba.symm] using haw
+        · simpa [hf, hba.symm] using haw.symm
+    obtain ⟨Y, hY, Q, hQ, hlQ⟩ := tree_on_image f hle ht hbd
+    have hTY : #Y = #X := by simpa using hY
+    have hminQ := hmin Y Q hQ hTY
+    rw [hlQ] at hminQ
+    exact (not_lt_of_ge hminQ) hl
+  have hneighbor {a b : V} (ha : a ∈ I) (hab : G.Adj a b) : b = c.val := by
+    obtain ⟨hac, haX⟩ := Finset.mem_erase.mp ha
+    let a' : (↑X : Type _) := ⟨a, haX⟩
+    have ha' : a' ≠ c := fun h => hac (congrArg Subtype.val h)
+    by_contra hbc
+    by_cases hbX : b ∈ X
+    · let b' : (↑X : Type _) := ⟨b, hbX⟩
+      exact noChord ha' (show b' ≠ c from fun h => hbc (congrArg Subtype.val h)) hab
+    · exact noOutside ha' hbX hab
+  have hd (a : V) (ha : a ∈ I) : G.degree a = 1 := by
+    obtain ⟨hac, haX⟩ := Finset.mem_erase.mp ha
+    rw [degree_eq_one_iff_existsUnique_adj]
+    exact ⟨c.val, hcenter (⟨a, haX⟩ : (↑X : Type _)) (fun h => hac (congrArg Subtype.val h)),
+      fun _ h => hneighbor ha h⟩
+  refine ⟨I, fun _ ha _ hb _ hab => hci (hneighbor ha hab ▸ hb), hIc, ?_⟩
+  rw [Finset.sum_const_nat hd, Nat.mul_one, hIc, Nat.mul_comm k (k + 1)]
+  exact Nat.mul_le_mul_left _ (by omega)
+
+private theorem old_neighbors_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    {X : Finset V} {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
+    (hdeg : ∀ a, T.degree a ≤ k)
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X)
+    {w : V} (hw : w ∉ X) :
+    k * #(X.filter fun a => G.Adj w a) ≤ #X - 1 ∧
+      ∀ a : (↑X : Type _), T.degree a = 1 → ¬G.Adj w a.val := by
+  let H := G.comap (extendCarrier hw)
+  have hle : T.map Function.Embedding.some ≤ H :=
+    (map_le_iff_le_comap (f := Function.Embedding.some)).mpr (fun _ _ h => hT.1 h)
+  have hno := maximal_tree_no_extension hw hmax
+  have hs := mul_card_neighbors_le_of_no_extension hT.2.1 hle hdeg hT.2.2 hno
+  have hcard : #((Finset.univ : Finset (↑X : Type _)).filter fun a => H.Adj none (some a)) =
+      #(X.filter fun a => G.Adj w a) := by
+    rw [← Finset.card_map (f := ⟨Subtype.val, Subtype.val_injective⟩)]
+    congr 1
+    ext a
+    simp [H, extendCarrier]
+    aesop
+  rw [hcard] at hs
+  refine ⟨by simpa using hs, ?_⟩
+  intro a ha hwa
+  obtain ⟨b, _, htight⟩ := attach_forces_tight hT.2.1 hle hdeg hT.2.2 hno
+    (s := a) hwa
+  have hb := hdeg b
+  omega
+
+private theorem sharp_witness_of_leaves [Fintype V] {G : SimpleGraph V} {k : ℕ} {X : Finset V}
+    {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ a, T.degree a ≤ k)
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X)
+    {w : V} (hw : w ∉ X) (U : Finset V) (hU : G.IsIndepSet (U : Set V))
+    (hUc : #U = k) (hu : ∀ u ∈ U, ∃ a : (↑X : Type _), a.val = u ∧ T.degree a = 1)
+    (hsum : ∑ v ∈ U, G.degree v ≤ #X - 1) :
+    ∃ I : Finset V, G.IsIndepSet (I : Set V) ∧ #I = k + 1 ∧
+      k * (∑ v ∈ I, G.degree v) ≤ (k + 1) * (Fintype.card V - 2) := by
+  obtain ⟨hS, hconfined⟩ := old_neighbors_of_maximal_tree hT hdeg hmax hw
+  have hwU : w ∉ U := fun h => by
+    obtain ⟨a, rfl, _⟩ := hu w h
+    exact hw a.property
+  have hno {a : V} (ha : a ∈ U) : ¬G.Adj w a := by
+    obtain ⟨a, rfl, hleaf⟩ := hu a ha
+    exact hconfined a hleaf
+  have hp : 1 ≤ #X := by
+    obtain ⟨a⟩ := hT.2.1.connected.nonempty
+    exact Finset.card_pos.mpr ⟨a.val, a.property⟩
+  have hsize := Finset.card_le_univ (insert w X)
+  rw [Finset.card_insert_of_notMem hw] at hsize
+  let S := X.filter fun a => G.Adj w a
+  have hdegw : G.degree w ≤ #S + (Fintype.card V - #X - 1) := by
+    have he : G.neighborFinset w ⊆ S ∪ (insert w X)ᶜ := by
+      intro v hv
+      have hv' := (G.mem_neighborFinset w v).mp hv
+      by_cases hvX : v ∈ X
+      · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hvX, hv'⟩)
+      · exact Finset.mem_union_right _ (by simp [hvX, hv'.ne.symm])
+    rw [← card_neighborFinset_eq_degree]
+    refine (Finset.card_le_card he).trans ((Finset.card_union_le _ _).trans ?_)
+    rw [Finset.card_compl, Finset.card_insert_of_notMem hw]
+    omega
+  refine ⟨insert w U, ?_, by rw [Finset.card_insert_of_notMem hwU, hUc], ?_⟩
+  · intro a ha b hb hab
+    rw [Finset.mem_coe, Finset.mem_insert] at ha hb
+    rcases ha with rfl | ha
+    · exact hno (hb.resolve_left hab.symm)
+    · rcases hb with rfl | hb
+      · exact fun h => hno ha h.symm
+      · exact hU ha hb hab
+  · rw [Finset.sum_insert hwU, Nat.add_mul]
+    have hsum' : G.degree w + ∑ v ∈ U, G.degree v ≤ (Fintype.card V - 2) + #S := by omega
+    calc
+      _ ≤ k * ((Fintype.card V - 2) + #S) := Nat.mul_le_mul_left k hsum'
+      _ = k * (Fintype.card V - 2) + k * #S := Nat.mul_add ..
+      _ ≤ k * (Fintype.card V - 2) + (Fintype.card V - 2) :=
+        Nat.add_le_add_left (hS.trans (by omega)) _
+      _ = _ := by omega
+
+/-- A counterexample to the integer degree-sum bound has a maximum-order,
+minimum-leaf proper tree of maximum degree at most `k`. Such a tree
+cannot have `k` independent leaves of ambient degree sum at most its order minus one. -/
+theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hk : 2 ≤ k) (hG : G.Connected)
+    (hno : ¬ ∃ T ≤ G, T.IsTree ∧ AdjacentDegreeBound k T)
+    (hI : ¬ ∃ I : Finset V, G.IsIndepSet (I : Set V) ∧ #I = k + 1 ∧
+      k * (∑ v ∈ I, G.degree v) ≤ (k + 1) * (Fintype.card V - 2)) :
+    ∃ (X : Finset V) (T : SimpleGraph (↑X : Type _)), IsBoundedTreeOn G k X T ∧
+      #X < Fintype.card V ∧ (∀ a, T.degree a ≤ k) ∧
+      (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X) ∧
+      (∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R →
+        #Y = #X → #(leaves T) ≤ #(leaves R)) ∧
+      ¬ ∃ U : Finset V, G.IsIndepSet (U : Set V) ∧ #U = k ∧
+        (∀ u ∈ U, ∃ a : (↑X : Type _), a.val = u ∧ T.degree a = 1) ∧
+        ∑ v ∈ U, G.degree v ≤ #X - 1 := by
+  have := hG.nonempty
+  obtain ⟨X, T, ht, hmax, hmin⟩ := exists_extremal_tree G k
+  have hX : #X < Fintype.card V := by
+    by_contra! h
+    have hXu : X = Finset.univ := Finset.eq_univ_of_card X (le_antisymm (Finset.card_le_univ _) h)
+    let e : (↑X : Type _) ≃ V := Equiv.ofBijective Subtype.val
+      ⟨Subtype.val_injective, fun v => ⟨⟨v, by simp [hXu]⟩, rfl⟩⟩
+    let R := T.map e.toEmbedding
+    refine hno ⟨R, (map_le_iff_le_comap (f := e.toEmbedding)).mpr (fun _ _ hab => ht.1 hab),
+      (Iso.map e T).isTree_iff.mp ht.2.1, ?_⟩
+    intro a b hab
+    obtain ⟨a, rfl⟩ := e.surjective a
+    obtain ⟨b, rfl⟩ := e.surjective b
+    have hd (x : (↑X : Type _)) : R.degree (e x) = T.degree x := by
+      simpa only [← ncard_neighborSet, R, Equiv.coe_toEmbedding] using T.degree_map_apply e.toEmbedding x
+    rw [hd, hd]
+    exact ht.2.2 (map_adj_apply.mp hab)
+  have hdeg (a : (↑X : Type _)) : T.degree a ≤ k := by
+    by_contra! hd
+    obtain ⟨hstar, hc⟩ := eq_starGraph_of_large_degree hk ht.2.1 ht.2.2 hd
+    subst T
+    have hdc : (starGraph a).degree a = #X - 1 := by
+      simpa only [← ncard_neighborSet, Fintype.card_coe] using degree_starGraph_center (r := a)
+    have hcard : #X = k + 2 := by omega
+    exact hI (extremal_star_witness hk hX a hcard ht.1 hmin)
+  refine ⟨X, T, ht, hX, hdeg, hmax, hmin, ?_⟩
+  rintro ⟨U, hU, hUc, hleaf, hsum⟩
+  obtain ⟨w, _, hw⟩ := Finset.exists_mem_notMem_of_card_lt_card (t := Finset.univ) hX
+  exact hI (sharp_witness_of_leaves ht hdeg hmax hw U hU hUc hleaf hsum)
+
+end D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
