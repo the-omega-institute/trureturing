@@ -8,18 +8,30 @@ permissions:
 jobs:
   compare:
     if: inputs.suite == 'reviewed-plan'
-    runs-on: ubuntu-24.04-arm
+    runs-on: ${{ matrix.platform }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {scope: 218, historical: 854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a, reviewed: 4f11a022a4a644e7e7dc744709b1a22d97f6eb94, layout: retired}
+          - {"scope": 218, "historical": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a", "reviewed": "fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d", "source": "2357651bf339ec2e691a62f4a8dc8445a09276d4", "layout": "retired", "platform": "ubuntu-24.04-arm"}
+          - {"scope": 218, "historical": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a", "reviewed": "9dd482305cfb678d79128e2a976febe9eedbe1e4", "source": "9ac89bad867d51780f634c2b4412424095164d31", "layout": "retired", "platform": "ubuntu-24.04-arm"}
+          - {"scope": 218, "historical": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a", "reviewed": "a795394d03b80cb34518e4f9521a49b97e7f0b84", "source": "0e7c945c19b5ff5344077d780494ce6c8d186ad3", "layout": "retired", "platform": "ubuntu-24.04-arm"}
+          - {"scope": 218, "historical": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a", "reviewed": "4f11a022a4a644e7e7dc744709b1a22d97f6eb94", "source": "1eb8ef6b2c7866df5754fa0e662f73fc0f3f2a44", "layout": "retired", "platform": "ubuntu-24.04-arm"}
+          - {"scope": 218, "historical": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a", "reviewed": "4f11a022a4a644e7e7dc744709b1a22d97f6eb94", "source": "1eb8ef6b2c7866df5754fa0e662f73fc0f3f2a44", "layout": "retired", "platform": "macos-15"}
+          - {"scope": 219, "historical": "9ecf1146bd2c24d35006b7901810539f5bb0e84e", "reviewed": "fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d", "source": "2357651bf339ec2e691a62f4a8dc8445a09276d4", "layout": "retired", "platform": "ubuntu-24.04-arm"}
+          - {"scope": 219, "historical": "9ecf1146bd2c24d35006b7901810539f5bb0e84e", "reviewed": "9dd482305cfb678d79128e2a976febe9eedbe1e4", "source": "9ac89bad867d51780f634c2b4412424095164d31", "layout": "retired", "platform": "ubuntu-24.04-arm"}
+          - {"scope": 219, "historical": "9ecf1146bd2c24d35006b7901810539f5bb0e84e", "reviewed": "a795394d03b80cb34518e4f9521a49b97e7f0b84", "source": "0e7c945c19b5ff5344077d780494ce6c8d186ad3", "layout": "retired", "platform": "ubuntu-24.04-arm"}
+          - {"scope": 219, "historical": "9ecf1146bd2c24d35006b7901810539f5bb0e84e", "reviewed": "4f11a022a4a644e7e7dc744709b1a22d97f6eb94", "source": "1eb8ef6b2c7866df5754fa0e662f73fc0f3f2a44", "layout": "retired", "platform": "ubuntu-24.04-arm"}
+          - {"scope": 373, "historical": "10e12f3e6aaba35d74ffe07bdd32586b50397dd2", "reviewed": "fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d", "source": "2357651bf339ec2e691a62f4a8dc8445a09276d4", "layout": "retired", "platform": "ubuntu-24.04-arm"}
+          - {"scope": 373, "historical": "10e12f3e6aaba35d74ffe07bdd32586b50397dd2", "reviewed": "9dd482305cfb678d79128e2a976febe9eedbe1e4", "source": "9ac89bad867d51780f634c2b4412424095164d31", "layout": "retired", "platform": "ubuntu-24.04-arm"}
+          - {"scope": 373, "historical": "10e12f3e6aaba35d74ffe07bdd32586b50397dd2", "reviewed": "a795394d03b80cb34518e4f9521a49b97e7f0b84", "source": "0e7c945c19b5ff5344077d780494ce6c8d186ad3", "layout": "retired", "platform": "ubuntu-24.04-arm"}
+          - {"scope": 373, "historical": "10e12f3e6aaba35d74ffe07bdd32586b50397dd2", "reviewed": "4f11a022a4a644e7e7dc744709b1a22d97f6eb94", "source": "1eb8ef6b2c7866df5754fa0e662f73fc0f3f2a44", "layout": "retired", "platform": "ubuntu-24.04-arm"}
     env:
       LAYOUT: ${{ matrix.layout }}
       SCOPE: ${{ matrix.scope }}
       HISTORY: ${{ matrix.historical }}
-      HOST: 4b52f9c597d0810545bf114b2fce276a0bf7b879
+      HOST: 39c801b388bf93ea32b7346da9b2526789d28913
       REVIEWED: ${{ matrix.reviewed }}
       DOTNET_CLI_USE_MSBUILD_SERVER: '0'
       MSBUILDDISABLENODEREUSE: '1'
@@ -38,7 +50,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           path: host
-          ref: 4b52f9c597d0810545bf114b2fce276a0bf7b879
+          ref: 39c801b388bf93ea32b7346da9b2526789d28913
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -50,7 +62,7 @@ jobs:
         with:
           repository: the-omega-institute/trureturing-tools
           path: historical-inspector
-          ref: 1eb8ef6b2c7866df5754fa0e662f73fc0f3f2a44
+          ref: ${{ matrix.source }}
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -105,6 +117,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: reviewed-${{ matrix.layout }}-${{ matrix.reviewed }}-${{ matrix.scope }}
+          name: reviewed-${{ matrix.platform }}-${{ matrix.layout }}-${{ matrix.reviewed }}-${{ matrix.scope }}
           path: evidence
           if-no-files-found: error

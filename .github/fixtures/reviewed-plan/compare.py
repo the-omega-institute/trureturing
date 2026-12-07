@@ -146,4 +146,24 @@ def compare(area):
 hashes=compare(output/'plan')
 result=dict(scope=scope,reviewed=issuer,layout=layout,source=pin['source_sha'],historical=history,
             archive_run=inputs['run'],outputs=hashes,targets=len(inputs['plan']['targets']))
+result['host'] = os.environ['HOST']
+result['binding'] = claims['files_sha256']
+if scope=='218' and issuer.startswith('4f11a022'):
+    selector_data=selector.read_bytes()
+    original_selector=(profile/'mise.toml').read_bytes()
+    assert selector_data!=original_selector
+    selector.write_bytes(original_selector)
+    try:
+        withdrawn=resolve_runtime(historical)
+        assert withdrawn.resolve()!=selected.resolve()
+        refused=subprocess.run([planner,'plan',scope,changed,scribe,output/'withdrawn'],cwd=historical,env=env,capture_output=True)
+        assert refused.returncode==2 and b'inspector report input checksum does not match' in refused.stderr,refused.stderr[-1500:]
+        assert not (output/'withdrawn/plan.json').exists()
+    finally:
+        selector.write_bytes(selector_data)
+    assert resolve_runtime(historical).resolve()==selected.resolve()
+    run(planner,'plan',scope,changed,scribe,output/'restored')
+    assert compare(output/'restored')==hashes
+    result['withdrawal_exit']=refused.returncode
+    result['restored']=True
 (output/'result.json').write_text(json.dumps(result,indent=2)+'\n')
