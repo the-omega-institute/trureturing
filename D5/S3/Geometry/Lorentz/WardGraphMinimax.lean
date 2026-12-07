@@ -7,13 +7,14 @@
    digest: The double-cover distance gives the optimal weighted error for recovering residuals from endpoint means. -/
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.List.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.List
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Ring.Abs
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Basic.Finite.Sum
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
 import Mathlib.Data.Set.Finite.Lemmas
 import Mathlib.Tactic.Linarith
@@ -171,7 +172,7 @@ private theorem weighted_ward_minimax [PseudoMetricSpace (V ⊕ V)]
   obtain ⟨estimate, hest⟩ := hr
   let residual := fun x : V => potential root (.inl x)
   have hroot : residual root = D := by
-    simp [residual, potential, D, dist_comm]
+    simpa [residual, potential, D] using (dist_comm (Sum.inr root) (Sum.inl root))
   obtain ⟨hpos, hneg⟩ := opposite_residuals_fit left right budget root hswap hedge
   have hp := hest residual (fun _ => 0) hpos
   have hn := hest (fun x => -residual x) (fun _ => 0) hneg
@@ -195,27 +196,15 @@ variable {V : Type u} (G : SimpleGraph V)
 noncomputable def walkCost (weight : Sym2 V → ℝ) {x y : V} (p : G.Walk x y) : ℝ :=
   (p.edges.map weight).sum
 
-private theorem sum_sublist_nonnegative {xs ys : List ℝ} (h : xs <+ ys)
-    (hn : ∀ a ∈ ys, 0 ≤ a) : xs.sum ≤ ys.sum := by
-  induction h with
-  | slnil => rfl
-  | cons a h ih =>
-      simp only [List.sum_cons]
-      exact le_trans (ih fun b hb => hn b (List.mem_cons_of_mem _ hb))
-        (le_add_of_nonneg_left (hn _ (List.mem_cons_self)))
-  | cons_cons a h ih =>
-      simp only [List.sum_cons]
-      exact add_le_add_right (ih fun b hb => hn b (List.mem_cons_of_mem _ hb)) _
-
-theorem bypass_cost_le [DecidableEq V] (weight : Sym2 V → ℝ)
+private theorem bypass_cost_le [DecidableEq V] (weight : Sym2 V → ℝ)
     (hn : ∀ e, 0 ≤ weight e) {x y : V} (p : G.Walk x y) :
     walkCost G weight (p.toPath : G.Walk x y) ≤ walkCost G weight p := by
-  apply sum_sublist_nonnegative (p.edges_bypass_sublist_edges.map weight)
+  apply (p.edges_bypass_sublist_edges.map weight).sum_le_sum
   intro a ha
   obtain ⟨e, _, rfl⟩ := List.mem_map.mp ha
   exact hn e
 
-theorem exists_shortest_walk [Finite V] (weight : Sym2 V → ℝ) (hn : ∀ e, 0 ≤ weight e)
+private theorem exists_shortest_walk [Finite V] (weight : Sym2 V → ℝ) (hn : ∀ e, 0 ≤ weight e)
     {x y : V} (h : G.Reachable x y) :
     ∃ p : G.Walk x y, ∀ q : G.Walk x y, walkCost G weight p ≤ walkCost G weight q := by
   classical
@@ -236,17 +225,17 @@ noncomputable def shortestWalk (x y : V) : G.Walk x y :=
 noncomputable def shortestDist (x y : V) : ℝ :=
   walkCost G weight (shortestWalk G weight hn hconn x y)
 
-theorem shortestDist_le {x y : V} (p : G.Walk x y) :
+private theorem shortestDist_le {x y : V} (p : G.Walk x y) :
     shortestDist G weight hn hconn x y ≤ walkCost G weight p :=
   Classical.choose_spec (exists_shortest_walk G weight hn (hconn x y)) p
 
 omit [Finite V] in
 include hn in
 private theorem walkCost_nonneg {x y : V} (p : G.Walk x y) : 0 ≤ walkCost G weight p := by
-  induction p with
-  | nil => simp [walkCost, Walk.edges]
-  | cons h p ih =>
-      simpa only [walkCost, Walk.edges_cons, List.map_cons, List.sum_cons] using add_nonneg (hn s(_, _)) ih
+  apply List.sum_nonneg
+  intro a ha
+  obtain ⟨e, _, rfl⟩ := List.mem_map.mp ha
+  exact hn e
 
 omit [Finite V] in
 private theorem walkCost_reverse {x y : V} (p : G.Walk x y) :
@@ -307,7 +296,7 @@ private theorem cover_reaches_some {x y : V} (p : G.Walk x y) (a : V ⊕ V)
 
 omit [Finite V] in
 /-- A connected nonbipartite graph has a connected bipartite double cover. -/
-theorem doubleCover_connected (hbase : G.Connected) (hnot : ¬G.IsBipartite) (root : V) :
+private theorem doubleCover_connected (hbase : G.Connected) (hnot : ¬G.IsBipartite) (root : V) :
     G.bipartiteDoubleCover.Connected := by
   classical
   let C := G.bipartiteDoubleCover
@@ -350,13 +339,9 @@ def coverWeight (e : Sym2 (V ⊕ V)) : ℝ :=
   weight (Sym2.map forgetSheet e)
 
 omit [Finite V] in
-theorem coverWeight_nonneg (hn : ∀ e, 0 ≤ weight e) (e : Sym2 (V ⊕ V)) :
+private theorem coverWeight_nonneg (hn : ∀ e, 0 ≤ weight e) (e : Sym2 (V ⊕ V)) :
     0 ≤ coverWeight weight e :=
   hn _
-
-omit [Finite V] in
-theorem coverWeight_inl_inr (weight : Sym2 V → ℝ) (x y : V) :
-    coverWeight weight s(Sum.inl x, Sum.inr y) = weight s(x, y) := rfl
 
 omit [Finite V] in
 private theorem coverWeight_flip (e : Sym2 (V ⊕ V)) :
@@ -375,7 +360,7 @@ private theorem coverCost_flip {a b : V ⊕ V} (p : G.bipartiteDoubleCover.Walk 
   intro e _
   exact coverWeight_flip weight e
 
-theorem coverMetric_flip
+private theorem coverMetric_flip
     (hcov : G.bipartiteDoubleCover.Connected) :
     letI := weightedWalkMetric G.bipartiteDoubleCover (coverWeight weight)
       (coverWeight_nonneg weight hn) hcov
@@ -400,31 +385,20 @@ theorem coverMetric_flip
       shortestDist C w hnon hcov (Sum.swap a) (Sum.swap b) at h
     simpa only [Sum.swap_swap] using h
 
-private def leftSheet : V ⊕ V → Prop
-  | .inl _ => True
-  | .inr _ => False
+private def sheetColor : V ⊕ V → Bool
+  | .inl _ => true
+  | .inr _ => false
 
 omit [Finite V] in
-private theorem cover_adj_sides {a b : V ⊕ V} (h : G.bipartiteDoubleCover.Adj a b) :
-    leftSheet a ↔ ¬ leftSheet b := by
-  cases a <;> cases b <;> simp_all [leftSheet]
-
-omit [Finite V] in
-private theorem cover_walk_even {a b : V ⊕ V} (p : G.bipartiteDoubleCover.Walk a b) :
-    Even p.length ↔ (leftSheet a ↔ leftSheet b) := by
-  induction p with
-  | nil => simp
-  | cons h p ih =>
-      rw [Walk.length_cons, Nat.even_add]
-      have hside := cover_adj_sides G h
-      simp only [Nat.not_even_one, iff_false, ih]
-      tauto
-
-omit [Finite V] in
-theorem cover_crossing_odd (root : V)
+private theorem cover_crossing_odd (root : V)
     (p : G.bipartiteDoubleCover.Walk (.inl root) (.inr root)) : Odd p.length := by
-  rw [← Nat.not_even_iff_odd, cover_walk_even G p]
-  simp [leftSheet]
+  let color : G.bipartiteDoubleCover.Coloring Bool :=
+    Coloring.mk sheetColor (by
+      intro x y h
+      cases x <;> cases y <;> first | exact Bool.noConfusion | cases h)
+  apply (color.odd_length_iff_not_congr p).2
+  change (¬ (true : Bool)) ↔ (false : Bool)
+  simp
 
 end D5.S3.Geometry.Lorentz.WardGraphMinimax
 
@@ -480,7 +454,7 @@ private theorem projectedEdge_spec {a b : V ⊕ V} (p : G.bipartiteDoubleCover.W
 set_option linter.style.haveILetI false
 /-- The optimal worst-case Ward error for a finite connected nonbipartite graph is the
 shortest weighted crossing between the two root lifts in its bipartite double cover. -/
-theorem weighted_graph_ward_minimax [Finite V] (weight : Sym2 V → ℝ) (hn : ∀ e, 0 ≤ weight e)
+private theorem weighted_graph_ward_minimax [Finite V] (weight : Sym2 V → ℝ) (hn : ∀ e, 0 ≤ weight e)
     (hconn : G.Connected) (hnot : ¬G.IsBipartite) (root : V) :
     let D := shortestDist G.bipartiteDoubleCover (coverWeight weight) (coverWeight_nonneg weight hn)
       (doubleCover_connected G hconn hnot root) (.inl root) (.inr root)
@@ -534,12 +508,255 @@ theorem weighted_graph_ward_minimax [Finite V] (weight : Sym2 V → ℝ) (hn : �
     change shortestDist C w hnon hcov (Sum.inl (left e)) (Sum.inr (right e)) ≤ weight e.val
     rw [← edgeEndpoints_spec G e]
     simpa only [walkCost, Walk.edges_cons, Walk.edges_nil, List.map_cons, List.map_nil,
-      List.sum_cons, List.sum_nil, add_zero, w, coverWeight_inl_inr] using
+      List.sum_cons, List.sum_nil, add_zero, w, coverWeight, Sym2.map_mk, forgetSheet, Sum.elim_inl, Sum.elim_inr, id_eq] using
       shortestDist_le C w hnon hcov (Walk.cons hadj Walk.nil)
   have hs := coverMetric_flip G weight hn hcov
   obtain ⟨hupper, hlower⟩ :=
     weighted_ward_minimax left right budget root hs hedge p.length vertices edges
       hodd hstart hclose hwalk hcost
   exact ⟨⟨p.length, vertices, edges, hodd, hstart, hclose, hwalk, hcost, hupper⟩, hlower⟩
+
+end D5.S3.Geometry.Lorentz.WardGraphMinimax
+
+namespace D5.S3.Geometry.Lorentz.WardGraphMinimax
+
+variable {V E : Type*}
+
+/-- The loopless graph of unordered endpoint pairs of the indexed observations. -/
+def endpointGraph (left right : E → V) : SimpleGraph V :=
+  SimpleGraph.fromEdgeSet (Set.range (fun e => s(left e, right e)))
+
+variable (left right : E → V)
+
+/-- The simple graph edge to which a reading belongs. -/
+def readingEdge (loopless : ∀ e, left e ≠ right e) (e : E) :
+    (endpointGraph left right).edgeSet :=
+  ⟨s(left e, right e), by
+    change (endpointGraph left right).Adj (left e) (right e)
+    exact ⟨⟨e, rfl⟩, loopless e⟩⟩
+
+variable [Finite E] (budget : E → ℝ)
+
+private theorem exists_min_budget_reading (edge : (endpointGraph left right).edgeSet) :
+    ∃ e : E, s(left e, right e) = edge.val ∧
+      ∀ other : E, s(left other, right other) = edge.val → budget e ≤ budget other := by
+  have h : edge.val ∈ Set.range (fun e => s(left e, right e)) := by
+    have he := edge.property
+    change edge.val ∈ (SimpleGraph.fromEdgeSet (Set.range fun e => s(left e, right e))).edgeSet at he
+    rw [SimpleGraph.edgeSet_fromEdgeSet] at he
+    exact he.1
+  let fiber : Set E := {e | s(left e, right e) = edge.val}
+  exact Set.exists_min_image fiber budget (Set.toFinite fiber) h
+
+/-- One minimum-budget reading in an unordered endpoint fiber. -/
+noncomputable def representative (edge : (endpointGraph left right).edgeSet) : E :=
+  Classical.choose (exists_min_budget_reading left right budget edge)
+
+private theorem representative_spec (edge : (endpointGraph left right).edgeSet) :
+    s(left (representative left right budget edge), right (representative left right budget edge)) =
+        edge.val ∧
+      ∀ e : E, s(left e, right e) = edge.val → budget (representative left right budget edge) ≤
+        budget e :=
+  Classical.choose_spec (exists_min_budget_reading left right budget edge)
+
+/-- Minimum fiber budget, extended by zero off the graph's edges. -/
+noncomputable def compressedWeight (edge : Sym2 V) : ℝ := by
+  classical
+  exact if h : edge ∈ (endpointGraph left right).edgeSet then
+    budget (representative left right budget ⟨edge, h⟩) else 0
+
+private theorem compressedWeight_nonneg (hbudget : ∀ e, 0 ≤ budget e) (edge : Sym2 V) :
+    0 ≤ compressedWeight left right budget edge := by
+  classical
+  unfold compressedWeight
+  split
+  · exact hbudget _
+  · exact le_rfl
+
+private theorem compressedWeight_edge (edge : (endpointGraph left right).edgeSet) :
+    compressedWeight left right budget edge.val = budget (representative left right budget edge) := by
+  classical
+  exact dite_eq_left edge.property
+
+/-- Restrict the transcript to the selected readings. -/
+noncomputable def compressReadings (observed : E → ℝ) :
+    (endpointGraph left right).edgeSet → ℝ :=
+  fun edge => observed (representative left right budget edge)
+
+/-- Copy the supplied simple-edge readings to all original indices in each fiber. -/
+def expandReadings (loopless : ∀ e, left e ≠ right e)
+    (observed : (endpointGraph left right).edgeSet → ℝ) : E → ℝ :=
+  fun e => observed (readingEdge left right loopless e)
+
+omit [Finite E] in
+private theorem edgeMean_eq_of_endpoints (edge : (endpointGraph left right).edgeSet) (e : E)
+    (h : s(left e, right e) = edge.val) (residual : V → ℝ) :
+    edgeMean left right residual e =
+      edgeMean (fun f => (edgeEndpoints (endpointGraph left right) f).1)
+        (fun f => (edgeEndpoints (endpointGraph left right) f).2) residual edge := by
+  have hedge := edgeEndpoints_spec (endpointGraph left right) edge
+  rcases Sym2.eq_iff.mp (h.trans hedge.symm) with ⟨hl, hr⟩ | ⟨hl, hr⟩
+  · simp only [edgeMean, hl, hr]
+  · simp only [edgeMean, hl, hr, add_comm]
+
+private theorem fits_compressReadings {residual : V → ℝ} {observed : E → ℝ}
+    (hfits : Fits left right budget residual observed) :
+    Fits (fun edge => (edgeEndpoints (endpointGraph left right) edge).1)
+      (fun edge => (edgeEndpoints (endpointGraph left right) edge).2)
+      (fun edge => compressedWeight left right budget edge.val)
+      residual (compressReadings left right budget observed) := by
+  intro edge
+  have hkey := (representative_spec left right budget edge).1
+  change _ ≤ compressedWeight left right budget edge.val
+  rw [← edgeMean_eq_of_endpoints left right edge _ hkey residual,
+    compressedWeight_edge, compressReadings]
+  exact hfits _
+
+private theorem fits_expandReadings (loopless : ∀ e, left e ≠ right e) {residual : V → ℝ}
+    {observed : (endpointGraph left right).edgeSet → ℝ}
+    (hfits : Fits (fun edge => (edgeEndpoints (endpointGraph left right) edge).1)
+      (fun edge => (edgeEndpoints (endpointGraph left right) edge).2)
+      (fun edge => compressedWeight left right budget edge.val) residual observed) :
+    Fits left right budget residual (expandReadings left right loopless observed) := by
+  intro e
+  let edge := readingEdge left right loopless e
+  change |observed edge - edgeMean left right residual e| ≤ budget e
+  rw [edgeMean_eq_of_endpoints left right edge e rfl residual]
+  have h := hfits edge
+  change _ ≤ compressedWeight left right budget edge.val at h
+  rw [compressedWeight_edge] at h
+  exact h.trans ((representative_spec left right budget edge).2 e rfl)
+
+/-- The uniform error bounds attainable from indexed and compressed readings are identical. -/
+private theorem indexed_readings_guaranteed_risks (loopless : ∀ e, left e ≠ right e) (root : V) :
+    {r : ℝ | ∃ estimate, Guarantees left right budget root estimate r} =
+      {r : ℝ | ∃ estimate, Guarantees
+        (fun edge => (edgeEndpoints (endpointGraph left right) edge).1)
+        (fun edge => (edgeEndpoints (endpointGraph left right) edge).2)
+        (fun edge => compressedWeight left right budget edge.val) root estimate r} := by
+  ext r
+  change (∃ estimate, Guarantees left right budget root estimate r) ↔ _
+  constructor
+  · rintro ⟨estimate, h⟩
+    exact ⟨fun observed => estimate (expandReadings left right loopless observed),
+      fun residual observed hfit => h residual _
+        (fits_expandReadings left right budget loopless hfit)⟩
+  · rintro ⟨estimate, h⟩
+    exact ⟨fun observed => estimate (compressReadings left right budget observed),
+      fun residual observed hfit => h residual _ (fits_compressReadings left right budget hfit)⟩
+
+end D5.S3.Geometry.Lorentz.WardGraphMinimax
+
+namespace D5.S3.Geometry.Lorentz.WardGraphMinimax
+
+/-- A two-coloring gives opposite arbitrarily large residuals with the same transcript. -/
+private theorem no_bipartite_ward_guarantee {V E : Type*} (left right : E → V)
+    (budget : E → ℝ) (hn : ∀ e, 0 ≤ budget e) (root : V)
+    (color : V → Fin 2) (hcolor : ∀ e, color (left e) ≠ color (right e))
+    (estimate : (E → ℝ) → ℝ) (radius : ℝ) :
+    ¬ Guarantees left right budget root estimate radius := by
+  intro guarantee
+  let size := |radius| + 1
+  let signed (v : V) : ℝ := if color v = 0 then size else -size
+  have zero_mean (e : E) : edgeMean left right signed e = 0 := by
+    have opposite := hcolor e
+    have left_bound := (color (left e)).isLt
+    have right_bound := (color (right e)).isLt
+    have values_ne : (color (left e)).val ≠ (color (right e)).val := fun h =>
+      opposite (Fin.ext h)
+    unfold edgeMean signed
+    by_cases h : color (left e) = 0
+    · have hr : color (right e) ≠ 0 := fun hr => opposite (h.trans hr.symm)
+      simp [h, hr]
+    · have hleft_val : (color (left e)).val ≠ 0 := fun hval => h (Fin.ext hval)
+      have hright_val : (color (right e)).val = 0 := by omega
+      have hr : color (right e) = 0 := Fin.ext hright_val
+      simp [h, hr]
+  have first_fit : Fits left right budget signed (fun _ => 0) := by
+    intro e
+    simpa only [zero_mean e, sub_zero, abs_zero] using hn e
+  have second_fit : Fits left right budget (fun v => -signed v) (fun _ => 0) := by
+    intro e
+    have hzero := zero_mean e
+    unfold edgeMean at hzero ⊢
+    have hsum : (-signed (left e) + -signed (right e)) / 2 = 0 := by linarith
+    simpa only [hsum, sub_zero, abs_zero] using hn e
+  have first := guarantee signed (fun _ => 0) first_fit
+  have second := guarantee (fun v => -signed v) (fun _ => 0) second_fit
+  have upper₁ := (le_abs_self (estimate (fun _ => 0) - signed root)).trans first
+  have lower₁ := (neg_le_abs (estimate (fun _ => 0) - signed root)).trans first
+  have upper₂ := (le_abs_self (estimate (fun _ => 0) - -signed root)).trans second
+  have lower₂ := (neg_le_abs (estimate (fun _ => 0) - -signed root)).trans second
+  have hsize : radius < size := by
+    dsimp [size]
+    linarith [le_abs_self radius]
+  by_cases h : color root = 0
+  · have hroot : signed root = size := by simp [signed, h]
+    rw [hroot] at lower₁ upper₂
+    linarith
+  · have hroot : signed root = -size := by simp [signed, h]
+    rw [hroot] at upper₁ lower₂
+    linarith
+
+end D5.S3.Geometry.Lorentz.WardGraphMinimax
+
+namespace D5.S3.Geometry.Lorentz.WardGraphMinimax
+
+variable {V E : Type*}
+
+/-- Weighted distance between the two lifts of the root after parallel readings have
+been compressed to their minimum budgets. -/
+noncomputable def indexedWalkRadius [Finite V] [Finite E] (left right : E → V)
+    (budget : E → ℝ) (hn : ∀ e, 0 ≤ budget e)
+    (hconn : (endpointGraph left right).Connected) (hnot : ¬ (endpointGraph left right).IsBipartite)
+    (root : V) : ℝ :=
+  let G := endpointGraph left right
+  let w := compressedWeight left right budget
+  shortestDist G.bipartiteDoubleCover (coverWeight w)
+    (coverWeight_nonneg w (compressedWeight_nonneg left right budget hn))
+    (doubleCover_connected G hconn hnot root) (.inl root) (.inr root)
+
+/-- On the nonbipartite branch the least attainable radius is realized by an odd walk
+using the minimum-budget readings from its unordered endpoint fibers. -/
+theorem indexed_ward_minimax [Finite V] [Finite E] (left right : E → V)
+    (budget : E → ℝ) (loopless : ∀ e, left e ≠ right e) (hn : ∀ e, 0 ≤ budget e)
+    (hconn : (endpointGraph left right).Connected) (hnot : ¬ (endpointGraph left right).IsBipartite)
+    (root : V) :
+    let D := indexedWalkRadius left right budget hn hconn hnot root
+    (∃ (n : ℕ) (vertices : ℕ → V) (edges : ℕ → E),
+      Odd n ∧ vertices 0 = root ∧ vertices n = root ∧
+      (∀ i < n, Traverses left right (edges i) (vertices i) (vertices (i + 1))) ∧
+      (∑ i ∈ Finset.range n, budget (edges i)) = D ∧
+      Guarantees left right budget root (walkEstimate n edges) D) ∧
+    IsLeast {radius : ℝ | ∃ estimate, Guarantees left right budget root estimate radius} D := by
+  let G := endpointGraph left right
+  let w := compressedWeight left right budget
+  obtain ⟨⟨n, vertices, edges, odd, start, close, traverses, cost, upper⟩, least⟩ :=
+    weighted_graph_ward_minimax G w (compressedWeight_nonneg left right budget hn) hconn hnot root
+  dsimp only [indexedWalkRadius]
+  let originalEdges := fun i => representative left right budget (edges i)
+  refine ⟨⟨n, vertices, originalEdges, odd, start, close, ?_, ?_, ?_⟩, ?_⟩
+  · intro i hi
+    have pair := (representative_spec left right budget (edges i)).1
+    have endpoints := edgeEndpoints_spec G (edges i)
+    exact Sym2.eq_iff.mp ((pair.trans endpoints.symm).trans (Sym2.eq_iff.mpr (traverses i hi)))
+  · rw [← cost]
+    exact Finset.sum_congr rfl (fun i _ => (compressedWeight_edge left right budget (edges i)).symm)
+  · intro residual observed hfits
+    exact upper residual _ (fits_compressReadings left right budget hfits)
+  · rwa [indexed_readings_guaranteed_risks left right budget loopless root]
+
+/-- A bipartite indexed endpoint graph leaves the size of the alternating residual
+unconstrained, so the set of finite uniform guarantees is empty. -/
+theorem indexed_ward_bipartite_risks_eq_empty (left right : E → V) (budget : E → ℝ)
+    (loopless : ∀ e, left e ≠ right e) (hn : ∀ e, 0 ≤ budget e)
+    (bipartite : (endpointGraph left right).IsBipartite) (root : V) :
+    {radius : ℝ | ∃ estimate, Guarantees left right budget root estimate radius} = ∅ := by
+  obtain ⟨color⟩ := bipartite
+  apply Set.eq_empty_iff_forall_notMem.mpr
+  rintro radius ⟨estimate, guarantee⟩
+  apply no_bipartite_ward_guarantee left right budget hn root color _ estimate radius guarantee
+  intro e
+  exact color.valid ⟨⟨e, rfl⟩, loopless e⟩
 
 end D5.S3.Geometry.Lorentz.WardGraphMinimax
