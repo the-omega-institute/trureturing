@@ -219,6 +219,21 @@ noncomputable def partition (X : Cell n → ℚ) : ℚ :=
   ∑ h : (↥(shared n) ⊕ Sigma (@Inner n)) → Address,
     weight (glue (part X)) (extend (fun u => h (.inl u))) (fun v => h (.inr v))
 
+abbrev Active (n : ℕ) := ↥(shared n) ⊕ Sigma (@Inner n)
+
+/-- Read a vertex assignment at the endpoint names of an exported edge record. -/
+noncomputable def addressAt (h : Active n → Address) : VertexName n → Address :=
+  Function.extend vertexName (Sum.elim (extend (fun u => h (.inl u))) (fun v => h (.inr v))) (fun _ => 0)
+
+theorem partition_records (X : Cell n → ℚ) : partition X =
+    ∑ h : Active n → Address, ∏ e : EdgeId n, coupling ((label e).elim id X)
+      (addressAt h (recordEnds e).1) (addressAt h (recordEnds e).2) := by
+  unfold partition
+  apply Finset.sum_congr rfl
+  intro h _
+  have R := record_weight X (addressAt h)
+  simpa only [addressAt,(vertexName_injective n).extend_apply,Sum.elim_inl,Sum.elim_inr] using R
+
 theorem partition_contract (X : Cell n → ℚ) :
     partition X = ∑ a : ↥(shared n) → Address,
       (∏ p : PortId n, value (GridIncidence.port p).matrix (a (activeTerminal p false)) (a (activeTerminal p true))) *
