@@ -36,8 +36,8 @@ internal sealed class WeightedTranslationSchurDocument : IScribeDocumentDefiniti
                     + "This is the scalar Schur method specialized to finitely many translations; "
                     + "no new general Schur principle or literature novelty is asserted."))),
                 DescribeRole.Theorem),
-            H("Application to the original prime functional"),
-            Paragraph(Text("Let f be a WeilTestFunction, N a natural number, e a real number, "
+            Paragraph(Text("For the original prime functional, let f be a WeilTestFunction, "
+                + "N a natural number, e a real number, "
                 + "and R real. Put A(N)=dyadicAddresses(N), S(N,e)=nCellSupport(N,e), and "
                 + "a(n)=vonMangoldt(n) times n to the power -1/2. Assume "
                 + "2e<1/(2^(N-1)+1), using natural subtraction N-1, and "

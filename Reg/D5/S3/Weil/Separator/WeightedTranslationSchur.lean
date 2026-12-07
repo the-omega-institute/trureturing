@@ -41,7 +41,7 @@ abbrev arena : Arena where
       R * ∫ x : ℝ, Complex.normSq (f x)
 
 theorem source_bridge :
-    (type_of% @finite_translation_schur) ↔ arena.Law actual := Iff.rfl
+    (type_of% @finite_translation_schur.{u}) ↔ (arena.{u}).Law actual := Iff.rfl
 
 theorem actual_law : (arena.{u}).Law actual := @finite_translation_schur.{u}
 
