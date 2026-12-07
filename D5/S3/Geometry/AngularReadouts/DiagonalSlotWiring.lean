@@ -43,17 +43,17 @@ def allowed (p : Path n) (ws : List Window) : Prop := p 0=1 ∧ ∀ w ∈ ws, en
 instance (p : Path n) (ws : List Window) : Decidable (allowed p ws) := by unfold allowed; infer_instance
 
 /-- The extra windows may pin distinguished colors, using the initial residue one. -/
-theorem contract [Fintype V] [DecidableEq V] (name : Fin (n+1) → V) (anchor : V → Fin (n+1))
-    (rep : ∀ v, name (anchor v)=v) (ws : List Window) (z : Fin n → R) :
-    (∑ p : Path n, if allowed p (ties name anchor ++ ws) then pathWeight z p else 0) =
-    ∑ c : V → Color, if allowed (c ∘ name) ws then pathWeight z (c ∘ name) else 0 := by
+theorem contract_weight [Fintype V] [DecidableEq V] (name : Fin (n+1) → V) (anchor : V → Fin (n+1))
+    (rep : ∀ v, name (anchor v)=v) (ws : List Window) (weight : Path n → R) :
+    (∑ p : Path n, if allowed p (ties name anchor ++ ws) then weight p else 0) =
+    ∑ c : V → Color, if allowed (c ∘ name) ws then weight (c ∘ name) else 0 := by
   classical
   let embed (c : V → Color) := c ∘ name
   have inverse (c : V → Color) : embed c ∘ anchor=c := funext (fun v => congrArg c (rep v))
   have inj : Function.Injective embed := fun _ _ h => by
     simpa only [inverse] using congrArg (fun p => p ∘ anchor) h
   have off (p : Path n) (_ : p ∈ Finset.univ) (out : p ∉ Finset.univ.image embed) :
-      (if allowed p (ties name anchor ++ ws) then pathWeight z p else 0)=0 := by
+      (if allowed p (ties name anchor ++ ws) then weight p else 0)=0 := by
     apply ite_eq_right
     rintro ⟨_,h⟩
     have valid := (consistent name anchor p).mp (fun w hw => h w (List.mem_append_left _ hw))
@@ -66,5 +66,11 @@ theorem contract [Fintype V] [DecidableEq V] (name : Fin (n+1) → V) (anchor : 
     simp only [allowed,List.forall_mem_append,consistent,inverse]
     simp [embed]
   simp only [joined,embed]
+
+theorem contract [Fintype V] [DecidableEq V] (name : Fin (n+1) → V) (anchor : V → Fin (n+1))
+    (rep : ∀ v, name (anchor v)=v) (ws : List Window) (z : Fin n → R) :
+    (∑ p : Path n, if allowed p (ties name anchor ++ ws) then pathWeight z p else 0) =
+    ∑ c : V → Color, if allowed (c ∘ name) ws then pathWeight z (c ∘ name) else 0 :=
+  contract_weight name anchor rep ws (pathWeight z)
 
 end D5.S3.Geometry.AngularReadouts.DiagonalSlotWiring
