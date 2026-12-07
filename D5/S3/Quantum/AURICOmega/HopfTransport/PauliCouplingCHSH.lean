@@ -23,14 +23,14 @@ namespace D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingCHSH
 namespace CharacterClip
 
 /-- The four facet inequalities of the even-parity sign tetrahedron. -/
-private def EvenTet (a b c : ℝ) : Prop :=
+def EvenTet (a b c : ℝ) : Prop :=
   0 ≤ 1 + a + b + c ∧ 0 ≤ 1 + a - b - c ∧
     0 ≤ 1 - a + b - c ∧ 0 ≤ 1 - a - b + c
 
 /-- The point nearest zero in the one-coordinate XOR compatibility interval. -/
 private def clip (x y : ℝ) : ℝ := max 0 (|x + y| - 1) - max 0 (|x - y| - 1)
 
-private theorem tet_bounds {a b c : ℝ} (h : EvenTet a b c) :
+theorem tet_bounds {a b c : ℝ} (h : EvenTet a b c) :
     |a| ≤ 1 ∧ |b| ≤ 1 ∧ |c| ≤ 1 := by
   rcases h with ⟨h₁, h₂, h₃, h₄⟩
   refine ⟨abs_le.mpr ⟨?_, ?_⟩, abs_le.mpr ⟨?_, ?_⟩, abs_le.mpr ⟨?_, ?_⟩⟩ <;> linarith
@@ -72,7 +72,7 @@ private theorem abs_clip_le_right {x y : ℝ} (hx : |x| ≤ 1) : |clip x y| ≤ 
 
 private def signed (flip : Bool) (x : ℝ) : ℝ := if flip then -x else x
 
-private theorem evenTet_signed (s t : Bool) (a b c : ℝ) :
+theorem evenTet_signed (s t : Bool) (a b c : ℝ) :
     EvenTet (signed s a) (signed t b) (signed (s ^^ t) c) ↔ EvenTet a b c := by
   cases s <;> cases t <;> simp only [Bool.xor_false, Bool.xor_true, Bool.not_false,
     Bool.not_true, signed, Bool.false_eq_true, ↓reduceIte, EvenTet] <;>
@@ -176,7 +176,7 @@ private theorem clip_mem_evenTet {a b c d e f : ℝ} (hx : EvenTet a b c) (hy : 
       exact (evenTet_signed (sx ^^ sy) (tx ^^ ty) _ _ _).mp h
 
 /-- The clipped value lies in the compatibility interval and minimizes absolute value there. -/
-private theorem clip_nearest_zero {x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1) :
+theorem clip_nearest_zero {x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1) :
     |x + y| - 1 ≤ clip x y ∧ clip x y ≤ 1 - |x - y| ∧
       ∀ z : ℝ, |x + y| - 1 ≤ z → z ≤ 1 - |x - y| → |clip x y| ≤ |z| := by
   have hx' := abs_le.mp hx
@@ -218,7 +218,7 @@ private theorem clip_nearest_zero {x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1) 
 
 end CharacterClip
 
-private theorem interval_cut_iff (x y z : ℝ) :
+theorem interval_cut_iff (x y z : ℝ) :
     (|(1-x)/2 - (1-y)/2| ≤ (1-z)/2 ∧
       (1-z)/2 ≤ min ((1-x)/2 + (1-y)/2) (2 - (1-x)/2 - (1-y)/2)) ↔
     (|x+y| - 1 ≤ z ∧ z ≤ 1 - |x-y|) := by
@@ -263,7 +263,7 @@ private theorem law_total (p : Law) :
     p.weights 0 + p.weights 1 + p.weights 2 + p.weights 3 = 1 := by
   simpa only [Fin.sum_univ_four] using p.total_of_fintype
 
-private theorem expectations_even (p : Law) :
+theorem expectations_even (p : Law) :
     EvenTet (characterExpectation p.weights 0) (characterExpectation p.weights 1)
       (characterExpectation p.weights 2) := by
   have ht := law_total p
@@ -287,7 +287,7 @@ private theorem expectation_bound (p : Law) (k : Fin 3) :
 private def inverseWeights (a b c : ℝ) : Fin 4 → ℝ :=
   ![(1+a+b+c)/4, (1+a-b-c)/4, (1-a+b-c)/4, (1-a-b+c)/4]
 
-private def inverseLaw {a b c : ℝ} (h : EvenTet a b c) : Law where
+def inverseLaw {a b c : ℝ} (h : EvenTet a b c) : Law where
   weights := Finsupp.equivFunOnFinite.symm (inverseWeights a b c)
   nonneg := by
     rcases h with ⟨h0,h1,h2,h3⟩
@@ -304,7 +304,7 @@ private def inverseLaw {a b c : ℝ} (h : EvenTet a b c) : Law where
     simp [inverseWeights, Fin.sum_univ_four]
     ring
 
-private theorem inverse_expectations {a b c : ℝ} (h : EvenTet a b c) (k : Fin 3) :
+theorem inverse_expectations {a b c : ℝ} (h : EvenTet a b c) (k : Fin 3) :
     characterExpectation (inverseLaw h).weights k = (![a,b,c] : Fin 3 → ℝ) k := by
   fin_cases k
   · change 2 * ((1+a+b+c)/4 + (1+a-b-c)/4) - 1 = a
@@ -349,7 +349,7 @@ private theorem score_clipped_eq (P R : Law) : pairScore (Clips P R) = pairScore
   exact le_antisymm (pairScore_mono (fun k => (h k).le))
     (pairScore_mono (fun k => (h k).ge))
 
-private theorem outside_as_character (p : Fin 4 → ℝ) (k : Fin 3) :
+theorem outside_as_character (p : Fin 4 → ℝ) (k : Fin 3) :
     1 - p 0 - p k.succ = (1 - characterExpectation p k) / 2 := by
   unfold characterExpectation
   ring
