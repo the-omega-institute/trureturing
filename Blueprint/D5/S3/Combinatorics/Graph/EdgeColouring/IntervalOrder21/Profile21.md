@@ -114,7 +114,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Profile
 
 *Commentary.*
 
-The constraints apply at every interior cut. A zero width imposes the step-one second difference 2, and a positive width imposes a second difference of at least that width. Adjacent widths differ by at most one. Every overlapping pair of cuts imposes the window inequality of Theorem 11.1, in potential coordinates.
+The constraints apply at every interior cut. A zero width imposes the step-one second difference 2, and a positive width imposes a second difference of at least that width. Adjacent widths differ by at most one. For 1 ≤ x ≤ y < 21 with y−x < b(x)+b(y), the order-only consequence of Lin’s Theorem 11.1 bounds the number of colors in [x,y] by min(20, y−x+b(x)+b(y)−1), since the maximum degree is at most 20. In potential coordinates this gives Z(x)−Z(x−1)+Z(y)−Z(y+1) ≥ 2(y−x+1)−min(20, y−x+b(x)+b(y)−1).
 
 **Definition 1.9 (The integral comparison table).**
 

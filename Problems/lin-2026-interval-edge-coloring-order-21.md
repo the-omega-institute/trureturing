@@ -30,7 +30,9 @@ Theorem 1.2 leaves the two possibilities 34 and 35 at order 21. The published §
 
 ## Route
 
-The refined even event cuts retain widths $0\le b_x\le\min(x,21-x)$. A vertex in the difference of the entered and exited sets is active throughout an overlapping window. Simplicity injects the window's colors into distinct neighbors, yielding both caps of Theorem 11.1. Integer comparison bounds the endpoint value $H=C(21)$ between 50 and 55. The potential $Z_x=2x-C(x)$ satisfies the scalar bounds, adjacent width inequalities, triangular second differences and window inequalities in the Lean profile.
+The refined even event cuts retain widths $0\le b_x\le\min(x,21-x)$. For $1\le x\le y<21$ with $y-x<b_x+b_y$, a vertex entered by cut $x$ and still present at cut $y$ is active in every color with coordinate in $[x,y]$. Simplicity injects those colors into distinct neighbors. Lin’s Theorem 11.1 bounds their number by $\min(\Delta(G),y-x+b_x+b_y-1)$, where $\Delta(G)$ is the maximum degree. Lean uses the order-only consequence $\min(20,y-x+b_x+b_y-1)$, since $\Delta(G)\le20$.
+
+Integer comparison bounds the endpoint value $H=C(21)$ between 50 and 55. The potential $Z_x=2x-C(x)$ satisfies the scalar bounds, adjacent width inequalities and triangular second differences. The order-only window cap gives the profile inequality $Z_x-Z_{x-1}+Z_y-Z_{y+1}\ge 2(y-x+1)-\min(20,y-x+b_x+b_y-1)$ for each such window.
 
 Fourteen boxes suffice to exclude all profiles. In each box the unit and triangular passes visit the cuts in the same direction within a sweep. The direction alternates between sweeps. The four windows are $[3,13],[4,14],[7,17],[8,18]$. Each equality between consecutive literal boxes is checked by kernel reduction, and a contradictory lower and upper bound is reached within four sweeps. The branch intervals cover all allowed widths, including zero.
 

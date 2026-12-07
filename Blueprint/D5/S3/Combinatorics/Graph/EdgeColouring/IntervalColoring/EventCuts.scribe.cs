@@ -23,7 +23,12 @@ internal sealed class EventCutsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("intervalcoloring-eventcuts-refined-window"),
                 DeclarationHandle.Create(Prefix + "exists_refined_cut_profile"), H("The overlapping-window inequality"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("The entered set at x has cardinality x+b(x) and the exited set at y has cardinality y−b(y). Strict overlap yields a vertex in their difference. For each color in the window the vertex has an incident edge. Ordered simple pairs inject these colors into distinct neighbors in the entered set at y minus the exited set at x, excluding the vertex itself. The cardinality gives both caps in Theorem 11.1."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text(
+                    "The entered set at x has cardinality x+b(x) and the exited set at y has cardinality y−b(y). " +
+                    "For 1 ≤ x ≤ y < n with y−x < b(x)+b(y), strict overlap yields a vertex in their difference. " +
+                    "For each color in the window the vertex has an incident edge. Ordered simple pairs inject these colors into distinct neighbors in the entered set at y minus the exited set at x, excluding the vertex itself. " +
+                    "This set of possible neighbors has cardinality y−x+b(x)+b(y)−1 and at most n−1 elements, giving the Lean bound min(n−1, y−x+b(x)+b(y)−1) on the number of colors with coordinates in [x,y]. " +
+                    "Lin’s Theorem 11.1 gives min(Δ(G), y−x+b(x)+b(y)−1), where Δ(G) is the maximum degree. The Lean bound is its order-only consequence since Δ(G) ≤ n−1."))), DescribeRole.Theorem))));
 
     private static Formula ExistsCutProfileStatement() =>
         All("n", V("Nat"), All("s", V("Nat"), All("G", Call("Coloring", V("n"), V("s")),

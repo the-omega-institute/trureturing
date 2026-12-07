@@ -36,7 +36,10 @@ internal sealed class Profile21Document : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("intervalorder21-profile21-profile"),
                 DeclarationHandle.Create(Prefix + "Profile"), H("Potential and width inequalities"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The constraints apply at every interior cut. A zero width imposes the step-one second difference 2, and a positive width imposes a second difference of at least that width. Adjacent widths differ by at most one. Every overlapping pair of cuts imposes the window inequality of Theorem 11.1, in potential coordinates."))), DescribeRole.Definition),
+                Blocks(Paragraph(Text(
+                    "The constraints apply at every interior cut. A zero width imposes the step-one second difference 2, and a positive width imposes a second difference of at least that width. Adjacent widths differ by at most one. " +
+                    "For 1 ≤ x ≤ y < 21 with y−x < b(x)+b(y), the order-only consequence of Lin’s Theorem 11.1 bounds the number of colors in [x,y] by min(20, y−x+b(x)+b(y)−1), since the maximum degree is at most 20. " +
+                    "In potential coordinates this gives Z(x)−Z(x−1)+Z(y)−Z(y+1) ≥ 2(y−x+1)−min(20, y−x+b(x)+b(y)−1)."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("intervalorder21-profile21-comparison"),
                 DeclarationHandle.Create(Prefix + "comparison"), H("The integral comparison table"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
