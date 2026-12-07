@@ -27,7 +27,7 @@ internal sealed class HymanDivisorSumAnalyticContinuationDocument : IScribeDocum
 
     private static Formula TheoremFormula()
     {
-        var frequency = F.Id("τ");
+        var frequency = Tau;
         var size = F.Id("N");
         var exponent = F.Id("k");
         var domain = F.Id("H");
@@ -36,7 +36,7 @@ internal sealed class HymanDivisorSumAnalyticContinuationDocument : IScribeDocum
         var realCoefficient = new Formula.Subscript(F.Id("R"), frequency);
         var real = Seq(Mathbb, Grp(F.Id("R")));
         var natural = Seq(Mathbb, Grp(F.Id("N")));
-        var phase = Apply(Exp, Seq(F.Id("i"), frequency, exponent, Sp, Log, Sp, size));
+        var phase = Apply(Exp, Seq(F.Id("i"), Sp, frequency, Sp, exponent, Sp, Log, Sp, size));
         var coefficientAgreement = Equal(Apply(coefficient, exponent), Apply(realCoefficient, exponent));
         var mainTermAgreement = Equal(Apply(mainTerm, exponent),
             Multiply(phase, Apply(realCoefficient, exponent)));
