@@ -14,14 +14,19 @@ triage: anchor
 
 # Signed weighted LGV on finite ranked quivers
 
-The supplier is Per Alexandersson's LeanLGV at commit
-`8a93de012a16f3429a28a7e54e13d693cfeb74e1`. The exact adopted theorem is
+## Verified locator
+
+The supplier is Per Alexandersson's LeanLGV at
+[commit 8a93de012a16f3429a28a7e54e13d693cfeb74e1](https://github.com/PerAlexandersson/LeanLGV/tree/8a93de012a16f3429a28a7e54e13d693cfeb74e1).
+The exact adopted theorem is
 `LGV.RankedQuiverNetwork.det_pathMatrix_eq_sum_signedVertexDisjoint`,
 from `LGV/Quiver/LGV.lean`. This is an attributed source-equivalent adoption of
 a known general theorem, with no originality or open-problem-resolution claim.
 The complete supplier license is retained at
 [LeanLGV-LICENSE.txt](../../docs/reports/lgv-suppliers/LeanLGV-LICENSE.txt).
 The supplier tree contains no NOTICE file.
+
+## Scope
 
 The receiver's `Finite`, `Determinant`, `Path`, `Network`, `Split`, `FamilySupport`, `Family`,
 `Collision` and `Signed` modules retain the selected live closure of supplier `LGV/Finite.lean`
