@@ -32,7 +32,7 @@ def valid (a : Label G) := ∀ v : V, cell (a (incidence L v 0)) (a (incidence L
 
 def toggle (a : Label G) : Label G := fun e => if L.low e then a e else !(a e)
 
-private theorem cancel (a : Label G) : toggle L (toggle L a) = a := by
+theorem toggle_twice (a : Label G) : toggle L (toggle L a) = a := by
   funext e
   cases h : L.low e <;> simp [toggle,h]
 
@@ -88,6 +88,12 @@ theorem valid_iff (a : Label G) :
     fin_cases i <;> simp [toggle,incidence,L.role]
   simp only [← bits]
 
+/-- All three incidences are read in the local ordering supplied by the layout. -/
+theorem valid_iff_one (a : Label G) :
+    valid L a ↔ ∀ v, ∃! i, toggle L a (incidence L v i) = true := by
+  rw [valid_iff, Subgraph.isPerfectMatching_iff]
+  exact forall_congr' (fun v => (unique_neighbor L (toggle L a) v).symm)
+
 open scoped Classical
 
 private noncomputable def indicator (M : G.Subgraph) : Label G :=
@@ -115,10 +121,10 @@ noncomputable def matchingEquiv :
     {a : Label G // valid L a} ≃ {M : G.Subgraph // M.IsPerfectMatching} where
   toFun a := ⟨selected (toggle L a.val),(valid_iff L _).1 a.property⟩
   invFun M := ⟨toggle L (indicator M.val),by
-    rw [valid_iff,cancel,selected_indicator _ M.property]
+    rw [valid_iff,toggle_twice,selected_indicator _ M.property]
     exact M.property⟩
-  left_inv a := Subtype.ext (by simp only [indicator_selected,cancel])
-  right_inv M := Subtype.ext (by simp only [cancel,selected_indicator _ M.property])
+  left_inv a := Subtype.ext (by simp only [indicator_selected,toggle_twice])
+  right_inv M := Subtype.ext (by simp only [toggle_twice,selected_indicator _ M.property])
 
 /-- A wall pin can be read directly from matching membership at that edge. -/
 theorem matching_bit (a : {x : Label G // valid L x}) (e : G.edgeSet) :
@@ -133,6 +139,6 @@ theorem weighted_sum {R : Type*} [CommSemiring R] [Fintype G.edgeSet]
       ∑ M : {H : G.Subgraph // H.IsPerfectMatching}, ∏ e, w e (toggle L (indicator M.val) e) := by
   let E := matchingEquiv L
   have h := E.sum_comp (fun M => ∏ e, w e (toggle L (indicator M.val) e))
-  simpa only [E, matchingEquiv, Equiv.coe_fn_mk, indicator_selected, cancel] using h
+  simpa only [E, matchingEquiv, Equiv.coe_fn_mk, indicator_selected, toggle_twice] using h
 
 end D5.S3.Geometry.AngularReadouts.BrightCapMatching
