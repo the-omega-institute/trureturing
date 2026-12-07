@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex]
    utility: none
-   digest: A gap of three and a bipartite deficit of two force a vertex of degree at most one. -/
+   digest: Let G be a finite simple graph and let a1 and a2 be natural numbers with a1 ≥ 4. If every inclusion-maximal independent set has at least a1 vertices, every inclusion-maximal vertex set inducing a bipartite subgraph has order a2 = a1 + 3 (first gap three), and G has order a2 + 2 (a two-vertex deficit), then G has a vertex of degree at most one. -/
 
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Order.Preorder.Finite

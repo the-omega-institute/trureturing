@@ -11,7 +11,10 @@ internal sealed class BoyerGapThreeDeficitTwoDocument : IScribeDocumentDefinitio
         LibraryNoteRef.Create("D5/L/GraphInvariants/boyerkuenzellylepellico2025wellhued");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A first gap of three and a bipartite deficit of two force a vertex of degree at most one.",
+        "Let G be a finite simple graph and let a1 and a2 be natural numbers with a1 ≥ 4. " +
+        "If every inclusion-maximal independent set has at least a1 vertices, every inclusion-maximal " +
+        "vertex set inducing a bipartite subgraph has order a2 = a1 + 3 (first gap three), " +
+        "and G has order a2 + 2 (a two-vertex deficit), then G has a vertex of degree at most one.",
         H("The two-vertex deficit at first gap three"),
         Blocks(Describe.Lean(DescribeId.Create("result"), DeclarationHandle.Create(Result),
             H("A vertex of degree at most one"), StatementSource.FromAuthor(Statement()),
