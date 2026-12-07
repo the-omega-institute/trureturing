@@ -20,9 +20,8 @@ For every odd natural number n with 67 ≤ n ≤ 75, every real α with 1 < α �
 
 The five complete certificate families use four contiguous fuel-eight batches for each degree. Their ranges contain 133, 137, 141, 145, and 149 rows, for 705 parameter rows in total. The shared packed support checks the signed radix identities, dense coefficient tables, Bernstein transforms, and midpoint subdivisions in the kernel.
 
-Each successful degree checker is transported by endpoint certificate soundness to the full real parameter and comparison intervals. This theorem covers this finite range and leaves the complete odd-degree conjecture to its receiver.
+Each successful degree checker is transported by endpoint certificate soundness to the full real parameter and comparison intervals. The theorem covers this finite range and leaves the complete odd-degree conjecture to its receiver.
 
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilEndpointFinite67To75.odd_endpoint_minimum_67_to_75`
-- Source: [Dencil's boundary modulus paper](https://doi.org/10.48550/arXiv.2612.04540)
