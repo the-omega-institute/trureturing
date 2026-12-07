@@ -15,7 +15,15 @@ internal sealed class EventCutsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("intervalcoloring-eventcuts-exists-cut-profile"),
                 DeclarationHandle.Create(Prefix + "exists_cut_profile"), H("A cut profile for every interval coloring"),
                 StatementSource.FromAuthor(Disp(ExistsCutProfileStatement())), AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("Rank two events per vertex by time and then by vertex and event kind. Empty spectra have entry and exit times span + 1 and span + 2. Every color prefix includes all events at that time. Its length is even because the active vertices are matching endpoints. Between two even cuts, every changed vertex uses a distinct intervening event. This gives the symmetric-difference bound for the matching capacity inequality. The zero-active cut has no color coordinate."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Rank two events per vertex by time and then by vertex and event kind. Empty spectra have entry and exit times span + 1 and span + 2. Every color prefix includes all events at that time. Its length is even because the active vertices are matching endpoints. Between two even cuts, every changed vertex uses a distinct intervening event. This gives the symmetric-difference bound for the matching capacity inequality. The zero-active cut has no color coordinate."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("intervalcoloring-eventcuts-refined-profile"),
+                DeclarationHandle.Create(Prefix + "RefinedCutProfile"), H("Refined widths and windows"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("The actual half-cardinality of every even cut is retained, together with adjacent width bounds and a count of distinct colors in overlapping windows."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("intervalcoloring-eventcuts-refined-window"),
+                DeclarationHandle.Create(Prefix + "exists_refined_cut_profile"), H("The overlapping-window inequality"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("The entered set at x has cardinality x+b(x) and the exited set at y has cardinality y−b(y). Strict overlap yields a vertex in their difference. For each color in the window the vertex has an incident edge. Ordered simple pairs inject these colors into distinct neighbors in the entered set at y minus the exited set at x, excluding the vertex itself. The cardinality gives both caps in Theorem 11.1."))), DescribeRole.Theorem))));
 
     private static Formula ExistsCutProfileStatement() =>
         All("n", V("Nat"), All("s", V("Nat"), All("G", Call("Coloring", V("n"), V("s")),
