@@ -41,7 +41,7 @@ def ratioFiber (g : Eˣ) :=
   {p : Eˣ × Eˣ // p.1 ∈ traceOne F E ∧ p.2 ∈ traceOne F E ∧ p.1 / p.2 = g}
 
 private theorem card_linear_fiber {V W : Type*} [AddCommGroup V] [Module F V]
-    [AddCommGroup W] [Module F W] [Finite V] [Module.Finite F V]
+    [AddCommGroup W] [Module F W] [Finite V]
     (L : V →ₗ[F] W) (hL : Function.Surjective L) (w : W) :
     Nat.card {v : V // L v = w} = Nat.card F ^ (finrank F V - finrank F W) := by
   have hc := Nat.card_congr (AddMonoidHom.fiberEquivKerOfSurjective
