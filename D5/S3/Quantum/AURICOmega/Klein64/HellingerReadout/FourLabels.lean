@@ -20,6 +20,8 @@ noncomputable section
 
 namespace D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.FourLabels
 
+attribute [local instance 102] instDecidableEqFin
+
 open RHLinalg
 
 open D5.S3.Quantum.Information.GramGeometry.FourStateCycleGram (cycleGram equal_modulus_iff)

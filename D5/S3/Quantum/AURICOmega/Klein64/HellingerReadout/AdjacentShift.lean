@@ -20,6 +20,8 @@ noncomputable section
 
 namespace D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.AdjacentShift
 
+attribute [local instance 102] instDecidableEqFin
+
 open RHLinalg
 
 open Optimum
@@ -103,8 +105,9 @@ private theorem adjacent_matrix_charpoly :
   have hp : C (adjacentPairLambda : ℂ) * C (adjacentPairPositiveRoot : ℂ) =
       (C (Real.sqrt 2 : ℂ) - C 2) * C (adjacentPairScale : ℂ) ^ 2 := by
     simpa [inc] using congrArg inc adjacent_root_product
-  norm_num [Matrix.charpoly, Matrix.charmatrix, Matrix.det_fin_three, Matrix.scalar_apply,
-    adjacentPairMatrix, RingHom.mapMatrix_apply, Matrix.smul_apply, smul_eq_mul]
+  rw [Matrix.charpoly, Matrix.charmatrix, Matrix.det_fin_three]
+  norm_num [Matrix.scalar_apply, adjacentPairMatrix, RingHom.mapMatrix_apply,
+    Matrix.smul_apply, smul_eq_mul]
   have hc : (C (2 : ℂ) : ℂ[X]) = 2 := map_ofNat C 2
   rw [hc] at hp
   linear_combination (X - C (adjacentPairScale : ℂ)) * (X * hs - hp)
@@ -115,8 +118,11 @@ private theorem adjacent_positive_norm_square :
   let h := adjacent_matrix_hermitian
   obtain ⟨hs, hp, hn⟩ := adjacent_roots_sign
   have roots := h.roots_charpoly_eq_eigenvalues
-  rw [adjacent_matrix_charpoly, Polynomial.roots_mul (by simp [X_sub_C_ne_zero]),
-    Polynomial.roots_mul (by simp [X_sub_C_ne_zero])] at roots
+  have hs₀ := X_sub_C_ne_zero (adjacentPairScale : ℂ)
+  have hp₀ := X_sub_C_ne_zero (adjacentPairPositiveRoot : ℂ)
+  have hn₀ := X_sub_C_ne_zero (adjacentPairLambda : ℂ)
+  rw [adjacent_matrix_charpoly, Polynomial.roots_mul (mul_ne_zero (mul_ne_zero hs₀ hn₀) hp₀),
+    Polynomial.roots_mul (mul_ne_zero hs₀ hn₀)] at roots
   simp only [roots_X_sub_C, RCLike.ofReal, Function.comp_def] at roots
   have mapped := congrArg (Multiset.map (fun z : ℂ => max z.re 0 ^ 2)) roots
   have sumEq := congrArg Multiset.sum mapped

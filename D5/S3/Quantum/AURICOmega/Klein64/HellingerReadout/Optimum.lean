@@ -8,6 +8,7 @@
 
 import D5.S3.Quantum.GNSMatrix
 import D5.S3.Quantum.Matrix.CartesianVariance
+import D5.S3.Zeros.GRH.Lib.General.LinearAlgebra.FramedCoefficient
 import D5.S3.Weil.ZetaLinear.HermitianPosPart
 import D5.S3.Weil.ZetaLinear.RankTrace
 import Mathlib.Analysis.Matrix.Order
@@ -61,10 +62,8 @@ theorem trace_pair_entry (A B : Matrix ι ι ℂ) :
   simp only [tracePair, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Complex.re_sum]
 
 theorem frobenius_sq (A : Matrix ι ι ℂ) :
-    ‖A‖ ^ 2 = ∑ i, ∑ j, ‖A i j‖ ^ 2 := by
-  rw [Matrix.frobenius_norm_def]
-  simp only [Real.rpow_two, ← Real.sqrt_eq_rpow]
-  exact Real.sq_sqrt (Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => sq_nonneg ‖A i j‖)
+    ‖A‖ ^ 2 = ∑ i, ∑ j, ‖A i j‖ ^ 2 :=
+  frobenius_norm_sq_eq_sum (X := A)
 
 theorem norm_diagonal_sum (A : Matrix ι ι ℂ) (h : A.IsHermitian) :
     tracePair A A = ‖A‖ ^ 2 := by

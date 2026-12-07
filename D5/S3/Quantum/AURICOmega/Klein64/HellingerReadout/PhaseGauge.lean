@@ -20,6 +20,8 @@ noncomputable section
 
 namespace D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.PhaseGauge
 
+attribute [local instance 102] instDecidableEqFin
+
 open RHLinalg
 
 open Optimum
@@ -204,6 +206,7 @@ theorem phase_forest_reduction (s : Matrix ι ι ℝ) (sym : sᵀ = s) :
   refine ⟨N, hn, conjugate_positive_norm _ hm.1 hn.1, fun i j e => ?_⟩
   exact (diagonal_gauge_entry u unit M j i).trans (by rw [gaugeEdge i j e, hm.2.1])
 
+attribute [-instance] Classical.decEq Classical.propDecidable in
 def freePhaseEdges : Finset (Fin 8 × Fin 8) :=
   Finset.univ.filter (fun ij => ij.1 ≠ 0 ∧ ij.1 < ij.2)
 
