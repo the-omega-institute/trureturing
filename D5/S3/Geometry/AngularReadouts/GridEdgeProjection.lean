@@ -52,4 +52,37 @@ theorem projection_eq_permanent (n : ℕ) :
   simpa only [Matrix.permanent,Matrix.of_apply,map_sum,map_prod,eval_X] using
     GridEdgePermanent.partition_eq_permanent (Matrix.of fun i j : Fin n => v (i,j))
 
+/-- Each shared site is a terminal or attachment. A port has at most 87 interior sites
+and a data leaf has one. Thus the six bits for each vertex have quadratic total length. -/
+theorem vertex_bound (n : ℕ) : Fintype.card (Active n) ≤ 89 * (9450*(10*n^2+6*n)) + 2*n^2 := by
+  classical
+  have pub : (shared n).card ≤ Fintype.card (PortId n) * 2 + Fintype.card (Cell n) := by
+    unfold shared
+    refine (Finset.card_union_le _ _).trans (Nat.add_le_add ?_ ?_)
+    · simpa only [Finset.card_univ,Fintype.card_prod,Fintype.card_bool] using
+        (Finset.card_image_le (f := fun q : PortId n × Bool => terminal q.1 q.2) (s := Finset.univ))
+    · exact Finset.card_image_le.trans_eq Finset.card_univ
+  have per (p : PortId n) : Fintype.card (Inner (.inl p)) ≤ 87 := by
+    change Fintype.card (LatticePortSites.Interior (RawBilinearPort.parameters (port p).matrix).1.length) ≤ 87
+    rw [Fintype.card_sum,Fintype.card_fin,Fintype.card_fin]
+    exact Nat.add_le_add_right (RawBilinearPort.parameters_spec _).2.1 11
+  have hidden := Finset.sum_le_sum (s := Finset.univ) (fun p _ => per p)
+  have leaf (c : Cell n) : Fintype.card (Inner (.inr c)) = 1 := Fintype.card_unit
+  simp only [Finset.sum_const,Finset.card_univ,smul_eq_mul] at hidden
+  change Fintype.card (↥(shared n) ⊕ Sigma (@Inner n)) ≤ _
+  rw [Fintype.card_sum,Fintype.card_sigma,Fintype.sum_sum_type,Fintype.card_coe]
+  simp only [leaf,Finset.sum_const,Finset.card_univ,smul_eq_mul,mul_one]
+  have cells : Fintype.card (Cell n) = n^2 := by simp [Cell,Fintype.card_prod,pow_two]
+  rw [cells] at pub
+  rw [← port_count,cells]
+  omega
+
+noncomputable def addressBits : Address ≃ (Fin 6 → Bool) :=
+  Fintype.equivOfCardEq (by simp [Address])
+
+theorem witness_length (n : ℕ) :
+    Fintype.card (Active n × Fin 6) ≤ 6*(89*(9450*(10*n^2+6*n))+2*n^2) := by
+  rw [Fintype.card_prod,Fintype.card_fin,mul_comm]
+  exact Nat.mul_le_mul_left _ (vertex_bound n)
+
 end D5.S3.Geometry.AngularReadouts.GridEdgeProjection
