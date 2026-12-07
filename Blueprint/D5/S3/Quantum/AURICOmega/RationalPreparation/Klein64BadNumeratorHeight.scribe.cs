@@ -16,7 +16,7 @@ internal sealed class Klein64BadNumeratorHeightDocument : IScribeDocumentDefinit
                 H("The signed cross-sheet matrix entry"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For equal tags, the actual off-diagonal entry is the signed output coordinate divided by eight."))),
+                Blocks(Paragraph(Text("For tag zero on each of the two sheets, the actual cross-sheet matrix entry is the signed horizontal output coordinate divided by eight."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("klein64-height-numerator-equivalence"),
@@ -24,15 +24,7 @@ internal sealed class Klein64BadNumeratorHeightDocument : IScribeDocumentDefinit
                 H("Height-preserving bijection for ramified and inert factors"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("If the removed factor is coprime to the retention denominator and supported on two and primes congruent to three modulo four, multiplication of the signed horizontal coordinate by that factor is a bijection between the specified least even payload two sets at every exact matrix-entry height. Division is its inverse, the vertical axis is fixed, and the signed coherence integer scales by the same factor. The open and closed cases are both included."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("klein64-height-closed-poles"),
-                DeclarationHandle.Create(Module + "closed_poles"),
-                H("The two closed-ellipse poles"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("At either pole the least even payload is two and the least matrix-entry denominator is four."))),
+                Blocks(Paragraph(Text("Let a, b and q be positive integers, with b coprime to q and supported on two and primes congruent to three modulo four. At each exact matrix-entry height, multiplication of the signed horizontal coordinate by b gives a bijection from the least-even-payload-two set at retention a/q to that at retention ba/q. Division by b is its inverse, the vertical axis is fixed, and the signed coherence integer scales by b. Both the open and closed ellipse are included."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("klein64-height-split-five"),
@@ -40,6 +32,15 @@ internal sealed class Klein64BadNumeratorHeightDocument : IScribeDocumentDefinit
                 H("A strict example for the split factor five"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("At retentions one sixth and five sixths, the respective open-ellipse points have signed coordinates one tenth and one half. Their exact matrix-entry heights are eighty and sixteen."))),
-                DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("At retentions one sixth and five sixths, the respective open-ellipse points have signed coordinates one tenth and one half. Both vertical coordinates are zero. Their exact matrix-entry heights are eighty and sixteen."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("klein64-height-split-five-refutation"),
+                DeclarationHandle.Create(Module + "split_five_refutation"),
+                H("Five does not preserve all matrix-entry heights"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The concrete pair refutes preservation of the same exact matrix-entry height when a positive retention is multiplied by five and the resulting retention is at most one."))),
+                DescribeRole.Theorem),
+            Paragraph(Text("The source is Removing inert and ramified numerator factors at every matrix height, in numerator-bad-factor-reduction.md at revision 4ea293cb64e95e1488cffada95ab3b104c3ef127. See formalization request 1621.")))));
 }

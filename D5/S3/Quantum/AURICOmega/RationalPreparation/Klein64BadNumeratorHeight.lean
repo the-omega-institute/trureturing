@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Quantum/AURICOmega/RationalPreparation/Klein64BadNumeratorHeight
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64BadNumeratorHeight.split_five_claim; result=D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64BadNumeratorHeight.split_five_refutation; claim=D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64BadNumeratorHeight.split_five_claim
    digest: Removing ramified and inert factors from the retention numerator preserves exact Klein64 matrix-entry height at payload two. -/
 
 import D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight
@@ -264,19 +264,6 @@ theorem numerator_height_equivalence {b a q H : ℕ} (hb : 0 < b) (ha : 0 < a) (
     change (H:ℚ)*((b:ℚ)*u.1.1)/8 = (b:ℚ)*j
     linear_combination (b:ℚ)*hj
 
-/-- Both closed-ellipse poles have least even payload two and height four. -/
-theorem closed_poles (m : ℚ) :
-    PayloadTwoAtHeight false m 4 0 1 ∧ PayloadTwoAtHeight false m 4 0 (-1) := by
-  have witness : ∀ z : ℤ, ∃ a b c : ℤ, 0*a+z*b+(1:ℤ)*c=1 :=
-    fun _ => ⟨0,0,1,by ring⟩
-  have plus := (exact_height 1 (by decide) 0 1 (witness 1)).1
-  have minus := (exact_height 1 (by decide) 0 (-1) (witness (-1))).1
-  constructor
-  · refine ⟨(least_even_payload_two _ _ _).2 ⟨0, by norm_num [deficit]⟩, by simp, ?_⟩
-    simpa [HasExactHeight,height] using plus
-  · refine ⟨(least_even_payload_two _ _ _).2 ⟨0, by norm_num [deficit]⟩, by simp, ?_⟩
-    simpa [HasExactHeight,height] using minus
-
 /-- A split factor can strictly decrease exact height in the open ellipse. -/
 theorem split_five_lowers_height :
     PayloadTwoAtHeight true (1/6) 80 (1/10) 0 ∧
@@ -293,5 +280,19 @@ theorem split_five_lowers_height :
   · intro _
     norm_num [deficit]
   · simpa [HasExactHeight,height] using after
+
+/-- The factor five would preserve every height in the open ellipse. -/
+def split_five_claim : Prop :=
+  ∀ (m X Z : ℚ) (H : ℕ), 0 < m → 5*m ≤ 1 →
+    PayloadTwoAtHeight true m H X Z → PayloadTwoAtHeight true (5*m) H (5*X) Z
+
+/-- The exact height decreases from eighty to sixteen for the source's example. -/
+theorem split_five_refutation : ¬ split_five_claim := by
+  intro preserves
+  obtain ⟨before, after, scale⟩ := split_five_lowers_height
+  have predicted := preserves (1/6) (1/10) 0 80 (by norm_num) (by norm_num) before
+  rw [show (5 : ℚ)*(1/6) = 5/6 by norm_num, scale] at predicted
+  have impossible : (80 : ℕ) ≤ 16 := predicted.2.2.2 after.2.2.1
+  omega
 
 end D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64BadNumeratorHeight
