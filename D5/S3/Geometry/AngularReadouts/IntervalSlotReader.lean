@@ -54,7 +54,7 @@ def modNine (g : Gate) : Fin 9 := ⟨g.val%9, Nat.mod_lt _ (by decide)⟩
 def accumulate (q : Fin 9) (g : Gate) : Fin 9 := 64*q+modNine g
 def prefixValue (gs : List Gate) (k : ℕ) := (gs.take k).foldl accumulate 1
 
-private theorem fold_add (q : Fin 9) (gs : List Gate) :
+theorem fold_add (q : Fin 9) (gs : List Gate) :
     gs.foldl accumulate q = q + (gs.map modNine).sum := by
   induction gs generalizing q with
   | nil => simp
