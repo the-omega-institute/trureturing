@@ -150,9 +150,7 @@ private theorem re_bounds {z : ℂ} (hz : ‖z‖ = 1) : -1 ≤ z.re ∧ z.re �
 
 private theorem eq_neg_one_iff {z : ℂ} (hz : ‖z‖ = 1) : z.re = -1 ↔ z = -1 := by
   refine ⟨fun hr => ?_, fun h => by simp [h]⟩
-  have hu := normSq_unit hz
-  rw [Complex.normSq_apply, hr] at hu
-  have hi : z.im = 0 := by nlinarith
+  have hi : z.im = 0 := Complex.abs_re_eq_norm.mp (by simp [hr, hz])
   exact Complex.ext (by simpa using hr) (by simpa using hi)
 
 /-- A phase can occur exactly when the determinant bound holds at phase `-1`. -/
@@ -642,26 +640,24 @@ theorem cycle_realization_iff {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 
     (∃ v : Fin 4 → EuclideanSpace ℂ (Fin n),
       let G := gram ℂ v
       (∀ i, ‖v i‖ = 1) ∧ G 0 1 = 0 ∧ G 2 3 = 0 ∧
-      ‖G 0 2‖ = a ∧ ‖G 2 1‖ = b ∧ ‖G 1 3‖ = c ∧ ‖G 3 0‖ = d ∧
+      ‖G 0 2‖ = a ∧ ‖G 2 1‖ = b ∧ ‖G 1 3‖ = c ∧
       cycleProduct G = (a : ℂ) * b * c * d * z) ↔
     (a ^ 2 + b ^ 2 ≤ 1 ∧ c ^ 2 + d ^ 2 ≤ 1 ∧ z.re ≤ phaseThreshold a b c d) ∧
       (cycleGram a b c d z).rank ≤ n := by
   rw [← phase_feasible_iff ha hb hc hd hz, ← normal_realization_iff]
   constructor
-  · rintro ⟨v, hv, h01, h23, h02, h21, h13, _, hprod⟩
+  · rintro ⟨v, hv, h01, h23, h02, h21, h13, hprod⟩
     obtain ⟨t, ht, hG⟩ := normalize ha hb hc hv h01 h23 h02 h21 h13 hprod
     exact ⟨fun i => star (t i) • v i, fun i => by simp [norm_smul, ht, hv], hG⟩
   · rintro ⟨v, hv, hG⟩
     refine ⟨v, hv, ?_⟩
     rw [hG]
-    refine ⟨rfl, rfl, ?_, ?_, ?_, ?_, cycle_entries _ _ _ _ _⟩
+    refine ⟨rfl, rfl, ?_, ?_, ?_, cycle_entries _ _ _ _ _⟩
     · change ‖(a : ℂ)‖ = a
       simp [Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha]
     · change ‖(b : ℂ)‖ = b
       simp [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hb]
     · change ‖(c : ℂ)‖ = c
       simp [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hc]
-    · change ‖(d : ℂ) * z‖ = d
-      simp [hz, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hd]
 
 end D5.S3.Quantum.Information.GramGeometry.FourStateCycleGram
