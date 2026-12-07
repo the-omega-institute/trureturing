@@ -55,6 +55,6 @@ Huber, König, and Tomamichel, Sections 4.2 and 4.3, impose individual energy ca
 - Truth anchor: `D5/S3/QuantumChannels/ContractionGeometry/AmplitudeDampingDistanceInterval.amplitude_damping_chord_iff`
 - Truth anchor: `D5/S3/QuantumChannels/ContractionGeometry/AmplitudeDampingDistanceInterval.amplitude_damping_distance_interval`
 - Truth anchor: `D5/S3/QuantumChannels/ContractionGeometry/AmplitudeDampingDistanceInterval.traceDistance_dampedState`
-- Dependency: [D5/S3/Quantum/Information/ActualQubitChordObstruction](../../Quantum/Information/ActualQubitChordObstruction.md)
+- Dependency: [D5/S3/Quantum/CommutingMidpoint](../../Quantum/CommutingMidpoint.md)
 - Dependency: [D5/S3/Quantum/Recovery/FlagPooling/PetzQubitFlagPoolingBasic](../../Quantum/Recovery/FlagPooling/PetzQubitFlagPoolingBasic.md)
 - Dependency: [D5/S3/QuantumChannels/ContractionGeometry/NorthPoleBallCriterion](NorthPoleBallCriterion.md)
