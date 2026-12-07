@@ -16,6 +16,9 @@ set_option autoImplicit false
 
 namespace D5.S3.Geometry.UnitQuaternions.Holonomy.InverseFrameReturn
 
+open D5.S3.Geometry.UnitQuaternions.Holonomy.SingularTangentContinuation.NativeRotations
+  (integerRepresentative)
+
 open D5.S3.Geometry.UnitQuaternions.Holonomy.OctantTraceFrame
   (Reference rotation column rowSign signed_axis_references)
 
@@ -253,10 +256,6 @@ private theorem pair_count_third :
     (fun ab => ab.1.1 = ab.2.1) (fun _ => Iff.rfl)).symm.trans pair_count_same_axis
 
 
-private def representative (k : Fin 5) : Frame :=
-  ![1, !![1,0,0;0,-1,0;0,0,-1], !![0,1,0;1,0,0;0,0,-1],
-    !![1,0,0;0,0,-1;0,1,0], !![0,0,1;1,0,0;0,1,0]] k
-
 private def fixesRepresentative (k : Fin 5) (s : Slip) : Prop :=
   if k = 0 then True else if k = 1 ∨ k = 3 then s.1 = 0 else False
 
@@ -277,14 +276,14 @@ private instance (k : Fin 5) (ab : Slip × Slip) : Decidable (sameConjugate k ab
 
 set_option maxRecDepth 30000 in
 private theorem representative_fixed (k : Fin 5) (s : Slip) :
-    outward (representative k) (slipFrame s) = representative k ↔ fixesRepresentative k s := by
+    outward (integerRepresentative k) (slipFrame s) = integerRepresentative k ↔ fixesRepresentative k s := by
   rcases s with ⟨a,b⟩
   fin_cases k <;> fin_cases a <;> cases b <;> decide +kernel
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 4000000 in
 private theorem representative_collisions (k : Fin 5) (a b : Slip) :
-    outward (representative k) (slipFrame a) = outward (representative k) (slipFrame b) ↔
+    outward (integerRepresentative k) (slipFrame a) = outward (integerRepresentative k) (slipFrame b) ↔
       sameConjugate k (a,b) := by
   rcases a with ⟨a,s⟩
   rcases b with ⟨b,t⟩
@@ -308,12 +307,12 @@ private theorem slips_on_axis (i : Fin 3) :
 private def shape (k : Fin 5) : Turn := ![.identity,.axisHalf,.edgeHalf,.quarter,.third] k
 
 private theorem representative_counts (k : Fin 5) :
-    (fixedSlips (representative k), equalSlipPairs (representative k)) = exactCounts (shape k) := by
-  have fixed : Finset.univ.filter (fun s : Slip => outward (representative k) (slipFrame s) =
-      representative k) = Finset.univ.filter (fixesRepresentative k) :=
+    (fixedSlips (integerRepresentative k), equalSlipPairs (integerRepresentative k)) = exactCounts (shape k) := by
+  have fixed : Finset.univ.filter (fun s : Slip => outward (integerRepresentative k) (slipFrame s) =
+      integerRepresentative k) = Finset.univ.filter (fixesRepresentative k) :=
     Finset.filter_congr (fun s _ => representative_fixed k s)
   have equal : Finset.univ.filter (fun ab : Slip × Slip =>
-        outward (representative k) (slipFrame ab.1) = outward (representative k) (slipFrame ab.2)) =
+        outward (integerRepresentative k) (slipFrame ab.1) = outward (integerRepresentative k) (slipFrame ab.2)) =
       Finset.univ.filter (sameConjugate k) :=
     Finset.filter_congr (fun ab _ => representative_collisions k ab.1 ab.2)
   rw [fixedSlips, equalSlipPairs, fixed, equal]
@@ -392,8 +391,8 @@ theorem exact_frame_counts (r : Reference) :
     (fixedSlips (rotation r), equalSlipPairs (rotation r)) = exactCounts (turnClass r) := by
   obtain ⟨k,u,h⟩ :=
     D5.S3.Geometry.UnitQuaternions.Holonomy.SingularTangentContinuation.NativeRotations.every_cube_rotation_has_representative r
-  have conj : rotation r = conjugateFrame u (representative k) := h
-  have kind : frameClass (representative k) = shape k := by
+  have conj : rotation r = conjugateFrame u (integerRepresentative k) := h
+  have kind : frameClass (integerRepresentative k) = shape k := by
     fin_cases k <;> decide +kernel
   change (fixedSlips (rotation r), equalSlipPairs (rotation r)) = exactCounts (frameClass (rotation r))
   rw [conj, counts_conjugate, frameClass_conjugation, kind]

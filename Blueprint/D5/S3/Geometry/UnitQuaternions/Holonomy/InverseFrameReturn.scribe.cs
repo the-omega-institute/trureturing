@@ -41,7 +41,7 @@ internal sealed class InverseFrameReturnDocument : IScribeDocumentDefinition
                 H("The full-record separation at the singular slip rate"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Manuscript),
-                Blocks(Paragraph(Text("For an edge half turn and a slip rate of three quarters the total variation is thirteen sixteenths. The identity event reaches that distance."))),
+                Blocks(Paragraph(Text("For the shared-frame and independent-frame product laws on the same reference rotation R, total variation is one minus the independent return probability c_R(t). At an edge half turn and slip rate three quarters this is thirteen sixteenths. The identity event attains the distance."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("inverse-frame-calibration-event"),
