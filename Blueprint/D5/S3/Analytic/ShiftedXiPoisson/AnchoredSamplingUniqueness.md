@@ -50,8 +50,23 @@ Keep the three original readings with a common absolute tolerance and multiplici
 
 Rationalizing the scale difference shows that the normalized cost at t minus the cost at t=1 is convex. At t=1, clear the positive denominator in the second derivative of the cost minus 64r² using u=√(1−r). Nonnegative Bernstein coefficients on four subintervals of [0,1] certify its sign. The quadratic gap follows at the minimizer and the exact scale identity restores the original cost. The greatest uniform coefficient remains open.
 
+**Theorem 1.4 (An upper bound from the endpoint scale).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.endpoint_coefficient_69_fails`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.endpoint_coefficient_69_fails` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For the original three readings with common absolute tolerance and multiplicity cap three, the coefficient 69 fails at t=y=1. The design r=369/625 gives a normalized cost increase strictly less than 69 times the squared distance from the unique minimizer.
+
+At v=1491/2116 the cost derivative is negative. Convexity puts the minimizer to the right of v. A supporting line to the normalized cost minus 64 times the squared ratio gives a lower bound for the minimum by completing a square. Both sample ratios have rational square roots of their complements, so the strict comparison uses rational arithmetic. The uniform lower bound confines the best coefficient to [64,69).
+
 ## References
 
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.endpoint_coefficient_69_fails`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_anchored_unique_optimum`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_uniform_quadratic_gap`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_unique_quadratic_gap`

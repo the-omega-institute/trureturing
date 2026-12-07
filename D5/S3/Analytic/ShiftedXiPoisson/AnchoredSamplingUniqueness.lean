@@ -652,4 +652,83 @@ theorem three_design_uniform_quadratic_gap {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1
   intro x y hx hxy hy
   exact three_design_quadratic_gap ht hconv ha0 ((hu (a, 1)).2 rfl).2 hx hxy hy
 
+/-- An explicit legal endpoint design rules out the normalized shape modulus 69. -/
+theorem endpoint_coefficient_69_fails :
+    let cost (z : ℝ × ℝ) := threeDesignCost 1 z.1 z.2
+    ∃ a ∈ Ioo (2 / 3 : ℝ) 1,
+      (∀ z : ℝ × ℝ, z ∈ legalRatios ∧ IsMinOn cost legalRatios z ↔ z = (a, 1)) ∧
+      ∃ r ∈ Ioo (0 : ℝ) 1, cost (r, 1) < cost (a, 1) + 69 * (8 - 2 * 1) * (r - a) ^ 2 := by
+  have ht : (1 : ℝ) ∈ Ioc 0 1 := by norm_num
+  obtain ⟨a, ha, hu, _⟩ := three_design_uniform_quadratic_gap ht
+  have ha0 : a ∈ Ioo 0 1 := ⟨by linarith [ha.1], ha.2⟩
+  have hmin := normalize_minimizer ht ha0 ((hu (a, 1)).2 rfl).2
+  let v : ℝ := 1491 / 2116
+  let r : ℝ := 369 / 625
+  have hv : v ∈ Ioo (0 : ℝ) 1 := by norm_num [v]
+  have hr : r ∈ Ioo (0 : ℝ) 1 := by norm_num [r]
+  have hrv : r < v := by norm_num [r, v]
+  have hvroot : Real.sqrt (1 - v) = 25 / 46 := by
+    rw [show 1 - v = (25/46 : ℝ)^2 by norm_num [v], Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 25/46)]
+  have hrroot : Real.sqrt (1 - r) = 16 / 25 := by
+    rw [show 1 - r = (16/25 : ℝ)^2 by norm_num [r], Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 16/25)]
+  let d := endpointFirstDerivative v + 128 * v
+  have hd : HasDerivAt (normalizedCost 1) d v := by
+    have h := (hasDerivAt_endpointResidual hv).fun_add (((hasDerivAt_id v).pow 2).const_mul (64 : ℝ))
+    convert h using 1
+    · ext x
+      change normalizedCost 1 x = normalizedCost 1 x - 64 * x ^ 2 + 64 * x ^ 2
+      ring
+    · change endpointFirstDerivative v + 128 * v = endpointFirstDerivative v + 64 * (2 * v ^ (2-1) * 1)
+      norm_num
+  have hdneg : d < 0 := by
+    dsimp [d, endpointFirstDerivative]
+    rw [hvroot]
+    norm_num [v]
+  have hva : v < a := by
+    by_contra! h
+    rcases h.lt_or_eq with hav | hav
+    · have hs := (normalizedCost_strictConvex ht).convexOn.slope_le_of_hasDerivAt ha0 hv hav hd
+      rw [slope_def_field] at hs
+      have hg : 0 ≤ (normalizedCost 1 v - normalizedCost 1 a) / (v-a) :=
+        div_nonneg (sub_nonneg.mpr (hmin hv)) (sub_nonneg.mpr h)
+      exact (not_le_of_gt hdneg) (hg.trans hs)
+    · have hz := (hmin.isLocalMin (isOpen_Ioo.mem_nhds ha0)).deriv_eq_zero
+      rw [hav, hd.deriv] at hz
+      exact hdneg.ne hz
+  have hs := endpointConvex.le_slope_of_hasDerivAt hv ha0 hva (hasDerivAt_endpointResidual hv)
+  rw [slope_def_field, le_div_iff₀ (sub_pos.mpr hva)] at hs
+  have hsplit : endpointFirstDerivative v = d - 128 * v := by dsimp [d]; ring
+  rw [hsplit] at hs
+  unfold endpointResidual at hs
+  have hlow : normalizedCost 1 v - d ^ 2 / 256 ≤ normalizedCost 1 a := by
+    apply sub_nonpos.mp
+    calc
+      normalizedCost 1 v - d ^ 2 / 256 - normalizedCost 1 a =
+        (d - 128 * v)*(a - v) - (normalizedCost 1 a - 64 * a ^ 2 - (normalizedCost 1 v - 64 * v ^ 2))
+          - (8 * (a - v) + d / 16)^2 := by ring
+      _ ≤ 0 := sub_nonpos.mpr ((sub_nonpos.mpr hs).trans (sq_nonneg _))
+  have hrat : normalizedCost 1 r <
+      normalizedCost 1 v - d ^ 2 / 256 + 69 * (v - r)^2 := by
+    unfold normalizedCost
+    simp only [one_mul]
+    dsimp [d, endpointFirstDerivative]
+    rw [hrroot, hvroot]
+    norm_num [r, v]
+  have hdist : (v - r)^2 ≤ (a-r)^2 :=
+    (sq_le_sq₀ (sub_nonneg.mpr hrv.le) (sub_nonneg.mpr (hrv.trans hva).le)).mpr (by linarith)
+  have hgap : normalizedCost 1 r < normalizedCost 1 a + 69 * (r - a)^2 := by
+    calc
+      _ < normalizedCost 1 v - d ^ 2 / 256 + 69 * (v - r)^2 := hrat
+      _ ≤ normalizedCost 1 a + 69 * (a-r)^2 :=
+        add_le_add hlow (mul_le_mul_of_nonneg_left hdist (by norm_num))
+      _ = _ := by ring
+  refine ⟨a, ha, hu, r, hr, ?_⟩
+  change threeDesignCost 1 r 1 < threeDesignCost 1 a 1 + 69 * (8 - 2 * 1) * (r - a)^2
+  rw [samplingCost_normalize ht hr, samplingCost_normalize ht ha0]
+  calc
+    _ < (8 - 2 * 1) * (normalizedCost 1 a + 69 * (r - a)^2) + 1 ^ 2 / 2 :=
+      add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left hgap (by norm_num : (0 : ℝ) < 8 - 2*1)) le_rfl
+    _ = _ := by ring
+
+
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness

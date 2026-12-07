@@ -84,6 +84,27 @@ internal sealed class AnchoredSamplingUniquenessDocument : IScribeDocumentDefini
                         + "coefficients on four subintervals of [0,1] certify its sign. The quadratic "
                         + "gap follows at the minimizer and the exact scale identity restores the "
                         + "original cost. The greatest uniform coefficient remains open."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("endpoint-coefficient-69-fails"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.endpoint_coefficient_69_fails"),
+                H("An upper bound from the endpoint scale"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For the original three readings with common absolute tolerance and "
+                        + "multiplicity cap three, the coefficient 69 fails at t=y=1. "
+                        + "The design r=369/625 gives a normalized cost increase strictly less "
+                        + "than 69 times the squared distance from the unique minimizer.")),
+                    Paragraph(Text(
+                        "At v=1491/2116 the cost derivative is negative. Convexity puts the "
+                        + "minimizer to the right of v. A supporting line to the normalized cost "
+                        + "minus 64 times the squared ratio gives a lower bound for the minimum "
+                        + "by completing a square. Both sample ratios have rational square roots "
+                        + "of their complements, so the strict comparison uses rational arithmetic. "
+                        + "The uniform lower bound confines the best coefficient to [64,69)."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
