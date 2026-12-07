@@ -65,6 +65,41 @@ private theorem entries_iff (H D : ℕ) (hd : 0<D) (a b : ℤ) :
     apply (eqn _ _).mpr
     cases s <;> cases t <;> by_cases e : k=l <;> simp_all
 
+/-- All three underlying rational entries become integral at a common multiplier. -/
+def IntegralEntries (H : ℕ) (X Z : ℚ) : Prop :=
+  ∃ s t k : ℤ, (H:ℚ)*(1+Z)/8 = s ∧ (H:ℚ)*(1-Z)/8 = t ∧ (H:ℚ)*X/8 = k
+
+theorem clears_iff_integral_entries (H : ℕ) (X Z : ℚ) : clears H (output X Z) ↔ IntegralEntries H X Z := by
+  let D := X.den * Z.den
+  let a := X.num * (Z.den : ℤ)
+  let b := Z.num * (X.den : ℤ)
+  have hD : 0 < D := Nat.mul_pos X.den_pos Z.den_pos
+  have hX : (a : ℚ) / (D : ℚ) = X := by
+    rw [← Rat.num_div_den X]
+    dsimp only [a, D]
+    push_cast
+    field_simp [show (Z.den : ℚ) ≠ 0 by exact_mod_cast Z.den_pos.ne']
+  have hZ : (b : ℚ) / (D : ℚ) = Z := by
+    rw [← Rat.num_div_den Z]
+    dsimp only [b, D]
+    push_cast
+    field_simp [show (X.den : ℚ) ≠ 0 by exact_mod_cast X.den_pos.ne']
+  rw [← hX, ← hZ, entries_iff H D hD a b]
+  have hd : (D : ℚ) ≠ 0 := by exact_mod_cast hD.ne'
+  have den : (8 * (D : ℤ)) ≠ 0 := by positivity
+  have addZ : (H : ℚ) * (1 + (b : ℚ) / D) / 8 = (H : ℚ) * (((D : ℤ) + b : ℤ) / ((8 * (D : ℤ) : ℤ) : ℚ)) := by
+    push_cast
+    field_simp
+  have subZ : (H : ℚ) * (1 - (b : ℚ) / D) / 8 = (H : ℚ) * (((D : ℤ) - b : ℤ) / ((8 * (D : ℤ) : ℤ) : ℚ)) := by
+    push_cast
+    field_simp
+  have crossX : (H : ℚ) * ((a : ℚ) / D) / 8 = (H : ℚ) * ((a : ℚ) / ((8 * (D : ℤ) : ℤ) : ℚ)) := by
+    push_cast
+    ring
+  simp only [triple, IntegralEntries, addZ, subZ, crossX, ← scaled _ _ _ den, exists_and_left,
+    exists_and_right]
+  rfl
+
 private theorem bezout (a b : ℤ) (D : ℕ) (prim : (a.gcd b).gcd D=1) :
     ∃ x y z : ℤ, a*x+b*y+(D:ℤ)*z=1 := by
   let g := a.gcd b

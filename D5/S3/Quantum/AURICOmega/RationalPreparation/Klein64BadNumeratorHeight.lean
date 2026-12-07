@@ -8,7 +8,8 @@
 
 import D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight
 import D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64PayloadGramImage
-import D5.S3.PrimeForms.ThreeModFourDescent
+import D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64CoherenceNumerator
+import D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64CoherenceResolution
 import Mathlib.Data.Rat.Cast.Lemmas
 import Mathlib.Tactic.LinearCombination
 
@@ -19,75 +20,52 @@ set_option relaxedAutoImplicit false
 
 def BadFactors (b : ℕ) : Prop := ∀ p : ℕ, p.Prime → p ∣ b → p = 2 ∨ p % 4 = 3
 
-private theorem inert_dvd_both (p : ℕ) (pr : p.Prime) (mod4 : p % 4 = 3)
-    (x y : ℤ) (h : (p : ℤ) ∣ x^2 + y^2) : (p : ℤ) ∣ x ∧ (p : ℤ) ∣ y := by
-  have cast : ((x.natAbs ^ 2 + y.natAbs ^ 2 : ℕ) : ℤ) = x^2+y^2 := by
-    simp only [Nat.cast_add, Nat.cast_pow, Int.natAbs_pow_two]
-  have natural : p ∣ x.natAbs ^ 2 + y.natAbs ^ 2 := by
-    apply Int.natCast_dvd_natCast.mp
-    rw [cast]
-    exact h
-  obtain ⟨dx, dy⟩ :=
-    D5.S3.PrimeForms.ThreeModFourDescent.prime_dvd_dvd_of_dvd_sq_add_sq p x.natAbs y.natAbs pr mod4 natural
-  exact ⟨Int.natAbs_dvd_natAbs.mp dx, Int.natAbs_dvd_natAbs.mp dy⟩
+open D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64CoherenceNumerator
+  (square_dvd_iff_root neg_one_square_reduced_iff)
+open D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64CoherenceResolution
+  (output_offDiagonal scaled_coherence_integral)
+open D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight
+  (IntegralEntries clears_iff_integral_entries)
 
-private theorem two_dvd_both (x y : ℤ) (h : (2 : ℤ)^2 ∣ x^2+y^2) : (2 : ℤ) ∣ x ∧ (2 : ℤ) ∣ y := by
-  obtain ⟨w,e⟩ := h
-  have mod4 := congrArg (· % (4:ℤ)) e
-  rw [Int.add_emod, Int.sq_emod_four, Int.sq_emod_four] at mod4
-  norm_num at mod4
+private theorem badFactors_positive {b : ℕ} (bad : BadFactors b) : 0 < b := by
+  by_contra! h
+  have hb : b = 0 := Nat.eq_zero_of_le_zero h
+  subst b
+  have impossible := bad 5 (by decide) (dvd_zero 5)
   omega
 
+private theorem first_divides {b : ℕ} (hb : 0 < b) (bad : BadFactors b) (x y : ℤ)
+    (h : (b : ℤ)^2 ∣ x^2+y^2) : (b : ℤ) ∣ x := by
+  by_cases hx : x.natAbs = 0
+  · simp [Int.natAbs_eq_zero.mp hx]
+  · have root := (square_dvd_iff_root (p := b) (q := 1) (k := x.natAbs) hb
+      (Nat.coprime_one_right b)).mp ⟨y, by
+        simpa only [Nat.cast_one, mul_one, Int.natCast_natAbs, sq_abs] using h⟩
+    have full := (neg_one_square_reduced_iff hb).mp root
+    have natDiv : b ∣ x.natAbs := (Nat.factorization_le_iff_dvd hb.ne' hx).mp (by
+      rw [Finsupp.le_def]
+      intro p
+      by_cases pp : p.Prime
+      · by_cases dp : p ∣ b
+        · have excluded : p % 4 ≠ 1 := by
+            rcases bad p pp dp with h2 | h3
+            · omega
+            · omega
+          exact (pp.pow_dvd_iff_le_factorization hx).mp (full p pp excluded)
+        · have ez : b.factorization p = 0 := (Nat.factorization_eq_zero_iff b p).mpr (Or.inr (Or.inl dp))
+          simp [ez]
+      · simp [Nat.factorization_eq_zero_of_not_prime b pp])
+    exact Int.dvd_natAbs.mp (Int.natCast_dvd_natCast.mpr natDiv)
+
 private theorem bad_factors_divide_each (b : ℕ) (hb : 0 < b) (bad : BadFactors b) (x y : ℤ)
-    (h : (b : ℤ)^2 ∣ x^2+y^2) : (b : ℤ) ∣ x ∧ (b : ℤ) ∣ y := by
-  induction b using Nat.strong_induction_on generalizing x y with
-  | h b ih =>
-    by_cases one : b = 1
-    · simp [one]
-    obtain ⟨p,pr,hpb⟩ := Nat.exists_prime_and_dvd one
-    obtain ⟨c,eq⟩ := hpb
-    have prov : (p : ℤ) ∣ b := by exact_mod_cast (show p ∣ b from ⟨c,eq⟩)
-    have hp2 : (p : ℤ)^2 ∣ x^2+y^2 := (pow_dvd_pow_of_dvd prov 2).trans h
-    have tentp : (p : ℤ) ∣ x ∧ (p : ℤ) ∣ y := by
-      rcases bad p pr ⟨c,eq⟩ with two | inert
-      · subst p
-        exact two_dvd_both x y hp2
-      · exact inert_dvd_both p pr inert x y ((dvd_pow_self _ (by decide : 2 ≠ 0)).trans hp2)
-    have hc : 0 < c := by
-      by_contra! zero
-      have : c = 0 := by omega
-      simp [eq,this] at hb
-    have smaller : c < b := by
-      rw [eq]
-      simpa only [one_mul] using Nat.mul_lt_mul_of_pos_right pr.one_lt hc
-    obtain ⟨⟨u,hx⟩,⟨v,hy⟩⟩ := tentp
-    obtain ⟨w,hw⟩ := h
-    have cancel : u^2+v^2 = (c:ℤ)^2*w := by
-      have e : (p:ℤ)^2*(u^2+v^2) = (p:ℤ)^2*((c:ℤ)^2*w) := by
-        rw [hx,hy,eq] at hw
-        push_cast at hw
-        linear_combination hw
-      have nzp : (p : ℤ) ≠ 0 := by exact_mod_cast pr.ne_zero
-      have nz : (p:ℤ)^2 ≠ 0 := pow_ne_zero _ nzp
-      exact mul_left_cancel₀ nz e
-    have cbad : BadFactors c := fun r hr dr =>
-      bad r hr (eq ▸ dvd_mul_of_dvd_right dr p)
-    obtain ⟨⟨d,hu⟩,⟨e,hv⟩⟩ := ih c smaller hc cbad u v ⟨w,cancel⟩
-    refine ⟨⟨d,?_⟩,⟨e,?_⟩⟩
-    · rw [hx,hu,eq]
-      push_cast
-      ring
-    · rw [hy,hv,eq]
-      push_cast
-      ring
+    (h : (b : ℤ)^2 ∣ x^2+y^2) : (b : ℤ) ∣ x ∧ (b : ℤ) ∣ y :=
+  ⟨first_divides hb bad x y h, first_divides hb bad y x (by simpa only [add_comm] using h)⟩
 
-def IntegralEntries (H : ℕ) (X Z : ℚ) : Prop :=
-  ∃ s t k : ℤ, (H:ℚ)*(1+Z)/8 = s ∧ (H:ℚ)*(1-Z)/8 = t ∧ (H:ℚ)*X/8 = k
-
-theorem exact_clearing_invariance {b a q H : ℕ} (hb : 0 < b) (cop : b.Coprime q)
+theorem exact_clearing_invariance {b a q H : ℕ} (cop : b.Coprime q)
     (bad : BadFactors b) {X Z w : ℚ}
     (square_deficit : (q*X)^2 + (a*w)^2 = (a:ℚ)^2*(1-Z^2)) :
     IntegralEntries H X Z ↔ IntegralEntries H ((b:ℚ)*X) Z := by
+  have hb := badFactors_positive bad
   constructor
   · rintro ⟨s,t,k,hs,ht,hk⟩
     refine ⟨s,t,(b:ℤ)*k,hs,ht,?_⟩
@@ -139,46 +117,8 @@ open D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64PayloadGramImage
   (PurePreparable deficit pure_image_classification)
 
 /-- The real cross-sheet entry with coinciding tags. -/
-theorem cross_entry (Z X : ℚ) : output X Z (false, 0) (true, 0) = X / 8 := by
-  simp [output, sheet]
-  ring
-
-private theorem clears_iff_integral_entries (H : ℕ) (X Z : ℚ) :
-    clears H (output X Z) ↔ IntegralEntries H X Z := by
-  have first : ∀ i : Index, i.1 = false →
-      (H:ℚ)*output X Z i i = (H:ℚ)*(1+Z)/8 := by
-    rintro ⟨flag,tag⟩ rfl
-    simp [output,sheet]
-    ring
-  have second : ∀ i : Index, i.1 = true →
-      (H:ℚ)*output X Z i i = (H:ℚ)*(1-Z)/8 := by
-    rintro ⟨flag,tag⟩ rfl
-    simp [output,sheet]
-    ring
-  have cross : ∀ i j : Index, i.1 ≠ j.1 → i.2 = j.2 →
-      (H:ℚ)*output X Z i j = (H:ℚ)*X/8 := by
-    intro i j cross same
-    simp [output,sheet,cross,same]
-    ring
-  constructor
-  · intro h
-    obtain ⟨s,hs⟩ := h (false,0) (false,0)
-    obtain ⟨t,ht⟩ := h (true,0) (true,0)
-    obtain ⟨k,hk⟩ := h (false,0) (true,0)
-    rw [first _ rfl] at hs
-    rw [second _ rfl] at ht
-    rw [cross_entry] at hk
-    have hk' : (H:ℚ)*X/8 = k := by linear_combination hk
-    exact ⟨s,t,k,hs,ht,hk'⟩
-  · rintro ⟨s,t,k,hs,ht,hk⟩ ⟨i,a⟩ ⟨j,b⟩
-    by_cases eq : a = b
-    · subst b
-      cases i <;> cases j
-      · exact ⟨s, (first _ rfl).trans hs⟩
-      · exact ⟨k, (cross (false, a) (true, a) (show false ≠ true by decide) rfl).trans hk⟩
-      · exact ⟨k, (cross (true, a) (false, a) (show true ≠ false by decide) rfl).trans hk⟩
-      · exact ⟨t, (second _ rfl).trans ht⟩
-    · exact ⟨0, by simp [output,eq]⟩
+theorem cross_entry (Z X : ℚ) : output X Z (false, 0) (true, 0) = X / 8 :=
+  output_offDiagonal X Z 0
 
 /-- All positive even payload dimensions supporting a rational Gram preparation. -/
 def EvenPreparations (m X Z : ℚ) : Set ℕ :=
@@ -231,7 +171,7 @@ private theorem numerator_height_invariance {b a q H : ℕ} (hb : 0 < b) (ha : 0
     ext D
     change (0<D ∧ clears D (output X Z)) ↔ (0<D ∧ clears D (output ((b:ℚ)*X) Z))
     rw [clears_iff_integral_entries, clears_iff_integral_entries,
-      exact_clearing_invariance hb cop bad hdet]
+      exact_clearing_invariance cop bad hdet]
   unfold HasExactHeight
   rw [hset]
 
@@ -247,7 +187,7 @@ private def heightEquivalence {b a q H : ℕ} (hb : 0 < b) (ha : 0 < a) (hq : 0 
   right_inv y := Subtype.ext (Prod.ext (mul_div_cancel₀ _ (by positivity : (b:ℚ)≠0)) rfl)
 
 /-- Removing the specified numerator factors preserves exact height, with a signed inverse. -/
-theorem numerator_height_equivalence {b a q H : ℕ} (hb : 0 < b) (ha : 0 < a) (hq : 0 < q)
+theorem numerator_height_equivalence {b a q H : ℕ} (ha : 0 < a) (hq : 0 < q)
     (cop : b.Coprime q) (bad : BadFactors b) (strict : Bool) :
     ∃ e : {u : ℚ × ℚ // PayloadTwoAtHeight strict ((a:ℚ)/q) H u.1 u.2} ≃
       {u : ℚ × ℚ // PayloadTwoAtHeight strict ((((b*a : ℕ):ℚ))/q) H u.1 u.2},
@@ -255,12 +195,13 @@ theorem numerator_height_equivalence {b a q H : ℕ} (hb : 0 < b) (ha : 0 < a) (
       (∀ v, (e.symm v).1 = (v.1.1/(b:ℚ),v.1.2)) ∧
       (∀ u, u.1.1 = 0 → (e u).1 = u.1) ∧
       (∀ u, ∃ j : ℤ, (H:ℚ)*u.1.1/8 = j ∧ (H:ℚ)*(e u).1.1/8 = (b:ℚ)*j) := by
+  have hb := badFactors_positive bad
   refine ⟨heightEquivalence hb ha hq cop bad strict, fun _ => rfl, fun _ => rfl, ?_, ?_⟩
   · intro u hz
     change ((b:ℚ)*u.1.1,u.1.2) = u.1
     exact Prod.ext (by simp [hz]) rfl
   · intro u
-    obtain ⟨_,_,j,_,_,hj⟩ := (clears_iff_integral_entries _ _ _).1 u.2.2.2.1.2
+    obtain ⟨j,hj⟩ := scaled_coherence_integral u.2.2.2.1.2
     refine ⟨j,hj,?_⟩
     change (H:ℚ)*((b:ℚ)*u.1.1)/8 = (b:ℚ)*j
     linear_combination (b:ℚ)*hj

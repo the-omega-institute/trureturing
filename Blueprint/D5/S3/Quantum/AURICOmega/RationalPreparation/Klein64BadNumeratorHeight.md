@@ -38,6 +38,7 @@ The source is Removing inert and ramified numerator factors at every matrix heig
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64BadNumeratorHeight.cross_entry`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64BadNumeratorHeight.numerator_height_equivalence`
-- Dependency: [D5/S3/PrimeForms/ThreeModFourDescent](../../../PrimeForms/ThreeModFourDescent.md)
+- Dependency: [D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64CoherenceNumerator](Klein64CoherenceNumerator.md)
+- Dependency: [D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64CoherenceResolution](Klein64CoherenceResolution.md)
 - Dependency: [D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64MatrixEntryHeight](Klein64MatrixEntryHeight.md)
 - Dependency: [D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64PayloadGramImage](Klein64PayloadGramImage.md)
