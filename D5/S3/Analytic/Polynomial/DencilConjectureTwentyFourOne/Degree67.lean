@@ -3,7 +3,7 @@
    mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Analytic/Polynomial/DencilEndpointFinite67To71.odd_endpoint_minimum_67_to_71; instance=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne/Degree67.degree_67_checked
+   utility: kind=checker; basis=consumer=D5/S3/Analytic/Polynomial/DencilEndpointFinite67.endpoint_minimum_degree_67; instance=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne/Degree67.degree_67_checked
    digest: Discharge the degree-67 checker obligation for Dencil Conjecture 24.1. -/
 import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree67.Batch1
 import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree67.Batch2

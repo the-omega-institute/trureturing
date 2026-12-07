@@ -28,10 +28,5 @@ internal sealed class DencilEndpointFinite67Document : IScribeDocumentDefinition
                 + "using scaled Bernstein coefficients and the shortened midpoint recurrence "
                 + "with subdivision depth at most eight. Endpoint certificate soundness gives "
                 + "the comparison on the full real intervals, including α = 2 and both "
-                + "comparison endpoints.")),
-            Paragraph(Text(
-                "The companion range reduction uses this degree-67 result directly and requires "
-                + "the fuel-eight checker result at either remaining odd degree, 69 or 71. "
-                + "Those two checker results complete the original odd-degree comparison "
-                + "on 67 ≤ n ≤ 71.")))));
+                + "comparison endpoints.")))));
 }
