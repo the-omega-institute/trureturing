@@ -732,6 +732,206 @@ private theorem extremal_path_endpoints [Fintype V] {G : SimpleGraph V} {X : Fin
 
 end LeafIndependence
 
+section BoundaryExchange
+
+open private degree_delete_edge degree_sup_edge reachable_of_replacement liftOld_adj_some
+  liftOld_not_adj_none attach_le isTree_attach degree_attach_some degree_attach_none from
+  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
+
+-- After deleting a tree edge, every vertex still reaches one of its endpoints.
+private theorem reaches_cut_endpoint {T : SimpleGraph V} (hT : T.IsTree) (y c v : V) :
+    (T.deleteEdges {s(y, c)}).Reachable v y ∨ (T.deleteEdges {s(y, c)}).Reachable v c := by
+  let D := T.deleteEdges {s(y, c)}
+  have along {u t : V} (p : T.Walk u t) (ht : t = y) :
+      D.Reachable u y ∨ D.Reachable u c := by
+    induction p with
+    | nil => exact Or.inl (ht ▸ Reachable.rfl)
+    | @cons i j _ hij _ ih =>
+      by_cases h : s(i, j) = s(y, c)
+      · rcases Sym2.eq_iff.mp h with ⟨rfl, _⟩ | ⟨rfl, _⟩
+        · exact Or.inl Reachable.rfl
+        · exact Or.inr Reachable.rfl
+      · have hij' : D.Adj i j := deleteEdges_adj.mpr ⟨hij, h⟩
+        exact (ih ht).imp (hij'.reachable.trans ·) (hij'.reachable.trans ·)
+  obtain ⟨p⟩ := hT.connected v y
+  exact along p rfl
+
+-- Replacing an edge by any edge crossing its cut gives a tree on the same vertices.
+private theorem isTree_swap_across_cut {T : SimpleGraph V} (hT : T.IsTree) {y c a z : V}
+    (hsep : ¬ (T.deleteEdges {s(y, c)}).Reachable a z) :
+    (T.deleteEdges {s(y, c)} ⊔ edge a z).IsTree := by
+  let D := T.deleteEdges {s(y, c)}
+  let R := D ⊔ edge a z
+  have haz : R.Adj a z := Or.inr ((edge_adj ..).mpr
+    ⟨Or.inl ⟨rfl, rfl⟩, fun h => hsep (h ▸ Reachable.rfl)⟩)
+  have across {u v : V} (hu : D.Reachable u y) (hv : D.Reachable v c)
+      (huv : R.Reachable u v) : R.Reachable y c :=
+    ((hu.symm.mono le_sup_left).trans huv).trans (hv.mono le_sup_left)
+  have hyc' : R.Reachable y c := by
+    rcases reaches_cut_endpoint hT y c a with ha | ha
+    · rcases reaches_cut_endpoint hT y c z with hz | hz
+      · exact (hsep (ha.trans hz.symm)).elim
+      · exact across ha hz haz.reachable
+    · rcases reaches_cut_endpoint hT y c z with hz | hz
+      · exact across hz ha haz.symm.reachable
+      · exact (hsep (ha.trans hz.symm)).elim
+  have hreplace : ∀ ⦃i j⦄, T.Adj i j → R.Reachable i j := by
+    intro i j hij
+    by_cases he : s(i, j) = s(y, c)
+    · rcases Sym2.eq_iff.mp he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact hyc'
+      · exact hyc'.symm
+    · exact (show R.Adj i j from Or.inl (deleteEdges_adj.mpr ⟨hij, he⟩)).reachable
+  exact {
+    preconnected := fun i j => reachable_of_replacement hreplace (hT.connected i j)
+    nonempty := ⟨y⟩
+    isAcyclic := (hT.isAcyclic.anti (deleteEdges_le _)).sup_edge_of_not_reachable hsep }
+
+-- The outside attachment compensates the deletion at y. Only the old leaf and,
+-- when it is different from c, the target can gain degree.
+private theorem no_boundary_leaf_swap [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
+    (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
+      IsBoundedTreeOn G k Y R → #Y ≤ #X)
+    {w : V} (hw : w ∉ X) {y c a z : (↑X : Type _)} (hyw : G.Adj y.val w)
+    (hyc : T.Adj y c) (ha : T.degree a = 1) (hay : a ≠ y) (hzy : z ≠ y)
+    (hsep : ¬ (T.deleteEdges {s(y, c)}).Reachable a z)
+    (hz : z = c ∨ (T.degree z < k ∧ ∀ v, T.Adj z v → T.degree z + T.degree v < k + 2)) :
+    ¬ G.Adj a.val z.val := by
+  intro haz
+  let D := T.deleteEdges {s(y, c)}
+  let R := D ⊔ edge a z
+  let S := R.map Function.Embedding.some ⊔ edge none (some y)
+  let H := G.comap (extendCarrier hw)
+  have hR : R.IsTree := isTree_swap_across_cut hT.2.1 hsep
+  have hRG : R ≤ G.induce (X : Set V) :=
+    sup_le ((deleteEdges_le _).trans hT.1)
+      ((edge_le_iff (G := G.induce (X : Set V))).mpr (Or.inr haz))
+  have hRH : R.map Function.Embedding.some ≤ H :=
+    (map_le_iff_le_comap (f := Function.Embedding.some)).mpr (fun _ _ h => hRG h)
+  apply maximal_tree_no_extension hw hmax
+  refine ⟨S, attach_le hRH hyw.symm, isTree_attach R hR y, ?_⟩
+  have haz' : a ≠ z := fun h => haz.ne (congrArg Subtype.val h)
+  have hd (v : (↑X : Type _)) :
+      S.degree (some v) + (if v = c then 1 else 0) =
+        T.degree v + (if v = a ∨ v = z then 1 else 0) := by
+    have hcut := degree_delete_edge T hyc v
+    have hadd := degree_sup_edge D haz' (fun h => hsep h.reachable) v
+    have hout := degree_attach_some R y v
+    change D.degree v + _ = _ at hcut
+    change R.degree v = _ at hadd
+    change S.degree (some v) = _ at hout
+    by_cases hv : v = y
+    · subst v
+      simp [hyc.ne, hay.symm, hzy.symm] at hcut hadd hout ⊢
+      omega
+    · simp only [hv, false_or] at hcut
+      rw [hout, ite_eq_right hv, Nat.add_zero, hadd, Nat.add_right_comm, hcut]
+      by_cases h : v = a ∨ v = z <;> simp [h]
+  have hleaf : S.degree (some a) ≤ 2 := by
+    have h := hd a
+    simp [ha] at h
+    omega
+  have hcap (v : (↑X : Type _)) : S.degree (some v) ≤ k := by
+    by_cases hva : v = a
+    · exact hva ▸ hleaf.trans hk
+    have h := hd v
+    by_cases hvz : v = z
+    · subst v
+      rcases hz with rfl | ⟨hlt, _⟩
+      · simp at h
+        exact h.trans_le (hdeg _)
+      · simp [hva] at h
+        omega
+    · simp [hva, hvz] at h
+      have := hdeg v
+      omega
+  have hstable {v : (↑X : Type _)} (hva : v ≠ a) (hvz : v ≠ z) :
+      S.degree (some v) ≤ T.degree v := by
+    have h := hd v
+    simp [hva, hvz] at h
+    omega
+  have htarget {v : (↑X : Type _)} (hv : v ≠ a) (hzv : T.Adj z v) :
+      S.degree (some z) + S.degree (some v) ≤ k + 2 := by
+    have hv' := hstable hv hzv.ne.symm
+    have h := hd z
+    rcases hz with rfl | ⟨_, hslack⟩
+    · simp at h
+      have := hT.2.2 hzv
+      omega
+    · simp at h
+      have := hslack v hzv
+      omega
+  have hold {i j : (↑X : Type _)} (hij : T.Adj i j) :
+      S.degree (some i) + S.degree (some j) ≤ k + 2 := by
+    by_cases hi : i = a
+    · subst i
+      have := hcap j
+      omega
+    by_cases hj : j = a
+    · subst j
+      have := hcap i
+      omega
+    by_cases hiz : i = z
+    · subst i
+      exact htarget hj hij
+    by_cases hjz : j = z
+    · subst j
+      simpa [Nat.add_comm] using htarget hi hij.symm
+    exact (Nat.add_le_add (hstable hi hiz) (hstable hj hjz)).trans (hT.2.2 hij)
+  have hnone : S.degree none = 1 := degree_attach_none R y
+  have hnew {i j : (↑X : Type _)} (hij : R.Adj i j) :
+      S.degree (some i) + S.degree (some j) ≤ k + 2 := by
+    rcases hij with hij | hij
+    · exact hold (deleteEdges_adj.mp hij).1
+    · have hchord : S.degree (some a) + S.degree (some z) ≤ k + 2 := by
+        have := hcap z
+        omega
+      rcases ((edge_adj ..).mp hij).1 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact hchord
+      · simpa [Nat.add_comm] using hchord
+  rintro (_ | i) (_ | j) hij
+  · exact (hij.ne rfl).elim
+  · have := hcap j
+    omega
+  · have := hcap i
+    omega
+  · apply hnew
+    rcases hij with hij | hij
+    · exact liftOld_adj_some.mp hij
+    · simp [edge_adj] at hij
+
+-- An edge with tight degree sum has two nonleaf endpoints. A vertex of degree k
+-- with only slack incident edges would have only leaf neighbors.
+private theorem degree_lt_of_slack_at_tight_edge [Fintype V] {T : SimpleGraph V} {k : ℕ}
+    (hT : T.IsTree) (hdeg : ∀ v, T.degree v ≤ k) {x y z : V} (hxy : T.Adj x y)
+    (htight : T.degree x + T.degree y = k + 2)
+    (hz : ∀ v, T.Adj z v → T.degree z + T.degree v < k + 2) : T.degree z < k := by
+  by_contra! hn
+  have hleaf {v : V} (hv : T.Adj z v) : T.degree v = 1 := by
+    have hp := (T.degree_pos_iff_exists_adj v).mpr ⟨z, hv.symm⟩
+    have hs := hz v hv
+    omega
+  have closed {u v : V} (huv : T.Adj u v) (hu : u = z ∨ T.Adj z u) :
+      v = z ∨ T.Adj z v := by
+    rcases hu with rfl | hu
+    · exact Or.inr huv
+    · exact Or.inl ((degree_eq_one_iff_existsUnique_adj.mp (hleaf hu)).unique huv hu.symm)
+  have along {u v : V} (p : T.Walk u v) (hu : u = z ∨ T.Adj z u) :
+      v = z ∨ T.Adj z v := by
+    induction p with
+    | nil => exact hu
+    | cons huv _ ih => exact ih (closed huv hu)
+  obtain ⟨p⟩ := hT.connected z x
+  rcases along p (Or.inl rfl) with rfl | hzx
+  · exact (Nat.lt_irrefl _ (htight ▸ hz y hxy))
+  · have := hleaf hzx
+    have := hdeg y
+    omega
+
+end BoundaryExchange
+
 section BranchDecomposition
 
 private abbrev awayFromEdge (x y : V) : Set V := {v | v ≠ x ∧ v ≠ y}
@@ -957,6 +1157,98 @@ private theorem exists_branch_leaves [Fintype V] {T : SimpleGraph V} (hT : T.IsT
   obtain ⟨hv, _⟩ := mem_branchVertices.mp (hu i)
   obtain ⟨b, _, hb⟩ := existsUnique_branch_of_ne hT hxy hv.1 hv.2
   exact (hb i (hu i)).trans (hb j (hij ▸ hu j)).symm
+
+-- The stem and the paths within a branch survive deletion of the central edge.
+private theorem branch_reachable_after_central_cut [Fintype V] {T : SimpleGraph V}
+    (hT : T.IsTree) {x y : V} (hyx : T.Adj y x) (i : BranchIndex T x y) {v : V}
+    (hv : v ∈ branchVertices (branchComponentEquiv hT hyx.symm i)) :
+    (T.deleteEdges {s(y, x)}).Reachable (branchHead i) v := by
+  let D := T.deleteEdges {s(y, x)}
+  let f : T.induce (awayFromEdge x y) →g D :=
+    ⟨Subtype.val, fun {a b} hab => deleteEdges_adj.mpr ⟨hab, by
+      intro he
+      rcases Sym2.eq_iff.mp (Set.mem_singleton_iff.mp he) with h | h
+      · exact a.property.2 h.1
+      · exact a.property.1 h.1⟩⟩
+  have hstem : D.Adj (branchHead i) (branchRoot i).val :=
+    deleteEdges_adj.mpr ⟨branchHead_adj_root i, by
+      intro he
+      rcases Sym2.eq_iff.mp (Set.mem_singleton_iff.mp he) with h | h
+      · exact (branchRoot i).property.1 h.2
+      · exact (branchRoot i).property.2 h.2⟩
+  obtain ⟨_, hv'⟩ := mem_branchVertices.mp hv
+  exact hstem.reachable.trans
+    (((branchComponentEquiv hT hyx.symm i).reachable_of_mem_supp rfl hv').map f)
+
+-- An external incidence into a y-side branch forces tightness and misses its root.
+private theorem boundary_incidence_y_branch [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
+    (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
+      IsBoundedTreeOn G k Y R → #Y ≤ #X)
+    {w : V} (hw : w ∉ X) {x y : (↑X : Type _)} (hyw : G.Adj y.val w)
+    (hxy : T.Adj x y) (htight : T.degree x + T.degree y = k + 2)
+    {i j : BranchIndex T x y} (hij : i ≠ j) (hj : branchHead j = y)
+    {a z : (↑X : Type _)} (ha : T.degree a = 1)
+    (hai : a ∈ branchVertices (branchComponentEquiv hT.2.1 hxy i))
+    (hzj : z ∈ branchVertices (branchComponentEquiv hT.2.1 hxy j))
+    (haz : G.Adj a.val z.val) :
+    z ≠ (branchRoot j).val ∧ ∃ v, T.Adj z v ∧ T.degree z + T.degree v = k + 2 := by
+  let B := branchVertices (branchComponentEquiv hT.2.1 hxy j)
+  let c := (branchRoot j).val
+  let D := T.deleteEdges {s(y, c)}
+  obtain ⟨ha', _⟩ := mem_branchVertices.mp hai
+  obtain ⟨hz', _⟩ := mem_branchVertices.mp hzj
+  have haB : a ∉ B := by
+    intro haB
+    obtain ⟨b, _, hb⟩ := existsUnique_branch_of_ne hT.2.1 hxy ha'.1 ha'.2
+    exact hij ((hb i hai).trans (hb j haB).symm)
+  have closed {u v : (↑X : Type _)} (huv : D.Adj u v) (hv : v ∈ B) : u ∈ B := by
+    by_contra hu
+    obtain ⟨rfl, rfl⟩ :=
+      (branch_crossing_iff hT.2.1 hxy j hv hu).mp (deleteEdges_adj.mp huv).1
+    exact (deleteEdges_adj.mp huv).2 (Set.mem_singleton_iff.mpr (by rw [hj]))
+  have along {u v : (↑X : Type _)} (p : D.Walk u v) (hv : v ∈ B) : u ∈ B := by
+    induction p with
+    | nil => exact hv
+    | cons huv _ ih => exact closed huv (ih hv)
+  have hsep : ¬ D.Reachable a z := fun ⟨p⟩ => haB (along p hzj)
+  have hyc : T.Adj y c := hj ▸ branchHead_adj_root j
+  have obstruction := no_boundary_leaf_swap hk hT hdeg hmax hw hyw hyc ha ha'.2 hz'.2 hsep
+  refine ⟨fun he => obstruction (Or.inl he) haz, ?_⟩
+  by_contra! hn
+  have hslack (v : (↑X : Type _)) (hzv : T.Adj z v) : T.degree z + T.degree v < k + 2 :=
+    lt_of_le_of_ne (hT.2.2 hzv) (hn v hzv)
+  exact obstruction (Or.inr ⟨degree_lt_of_slack_at_tight_edge hT.2.1 hdeg hxy htight hslack,
+    hslack⟩) haz
+
+-- An incidence from a y-side leaf into an x-side branch forces tightness.
+private theorem boundary_incidence_x_branch [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
+    (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
+      IsBoundedTreeOn G k Y R → #Y ≤ #X)
+    {w : V} (hw : w ∉ X) {x y : (↑X : Type _)} (hyw : G.Adj y.val w)
+    (hxy : T.Adj x y) (htight : T.degree x + T.degree y = k + 2)
+    {i j : BranchIndex T x y} (hi : branchHead i = y) (hj : branchHead j = x)
+    {a z : (↑X : Type _)} (ha : T.degree a = 1)
+    (hai : a ∈ branchVertices (branchComponentEquiv hT.2.1 hxy i))
+    (hzj : z ∈ branchVertices (branchComponentEquiv hT.2.1 hxy j))
+    (haz : G.Adj a.val z.val) :
+    ∃ v, T.Adj z v ∧ T.degree z + T.degree v = k + 2 := by
+  obtain ⟨ha', _⟩ := mem_branchVertices.mp hai
+  obtain ⟨hz', _⟩ := mem_branchVertices.mp hzj
+  let D := T.deleteEdges {s(y, x)}
+  have hya : D.Reachable y a := hi ▸ branch_reachable_after_central_cut hT.2.1 hxy.symm i hai
+  have hxz : D.Reachable x z := hj ▸ branch_reachable_after_central_cut hT.2.1 hxy.symm j hzj
+  have hbridge := isBridge_iff.mp
+    ((isAcyclic_iff_forall_adj_isBridge.mp hT.2.1.isAcyclic) hxy.symm)
+  have hsep : ¬ D.Reachable a z := fun h => hbridge (hya.trans (h.trans hxz.symm))
+  by_contra! hn
+  have hslack (v : (↑X : Type _)) (hzv : T.Adj z v) : T.degree z + T.degree v < k + 2 :=
+    lt_of_le_of_ne (hT.2.2 hzv) (hn v hzv)
+  exact no_boundary_leaf_swap hk hT hdeg hmax hw hyw hxy.symm ha ha'.2 hz'.2 hsep
+    (Or.inr ⟨degree_lt_of_slack_at_tight_edge hT.2.1 hdeg hxy htight hslack, hslack⟩) haz
 
 end BranchDecomposition
 
