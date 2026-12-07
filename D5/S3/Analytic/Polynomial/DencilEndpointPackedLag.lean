@@ -273,15 +273,20 @@ private theorem packedAt_packInputs (base : ℕ) (rows : Array (Array ℤ)) (i :
   simp only [packedAt, packInputs, List.getD_eq_getElem?_getD, List.getElem?_map]
   cases rows.toList[i]? <;> rfl
 
-def packedLagCheck (base n k : ℕ) (denominator : PackedRow)
-    (ratios normalized : List PackedRow) (row : List ℤ) : Bool :=
+def packedLag (n k : ℕ) (denominator : PackedRow)
+    (ratios normalized : List PackedRow) : PackedRow :=
   let initial := packedProduct denominator (packedAt normalized (k + 1))
   let sum := packedSum (fun i ↦ packedAt ratios (i + 2))
     (fun i ↦ packedAt normalized (i + 2 + k)) (n - (k + 1))
-  (row.length == max initial.length sum.length) &&
-    decide (2 * (initial.bound + sum.bound) < base) &&
+  ⟨max initial.length sum.length, initial.bound + sum.bound, initial.value - sum.value⟩
+
+def packedLagCheck (base n k : ℕ) (denominator : PackedRow)
+    (ratios normalized : List PackedRow) (row : List ℤ) : Bool :=
+  let packed := packedLag n k denominator ratios normalized
+  (row.length == packed.length) &&
+    decide (2 * packed.bound < base) &&
     row.all (fun x ↦ decide (2 * x.natAbs < base)) &&
-    (initial.value - sum.value == packRow base row)
+    (packed.value == packRow base row)
 
 theorem lagCoeffs_of_packed {width base n k : ℕ} {denominator : Array ℤ}
     {ratios normalized : Array (Array ℤ)} {row : List ℤ}
@@ -298,7 +303,7 @@ theorem lagCoeffs_of_packed {width base n k : ℕ} {denominator : Array ℤ}
   let q := fun i ↦ (lagRight normalized k i).toList
   let count := n - (k + 1)
   obtain ⟨hlen, hbound, hval⟩ := packedSum_spec base p q count
-  simp only [packedLagCheck, packedAt_packInputs, Bool.and_eq_true, beq_iff_eq,
+  simp only [packedLagCheck, packedLag, packedAt_packInputs, Bool.and_eq_true, beq_iff_eq,
     decide_eq_true_eq, List.all_eq_true] at h
   obtain ⟨⟨⟨hsize, hmass⟩, hrow⟩, heq⟩ := h
   change row.length = max (packedProduct (packedRow base denominator.toList)

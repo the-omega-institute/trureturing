@@ -12,13 +12,24 @@ open Finset
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 
+open private dotCoeffs from D5.S3.Analytic.Polynomial.DencilEndpointCoefficients
+
 private def dot (xs ys : Array ℤ) : ℤ :=
-  (xs.toList.zipWith (· * ·) ys.toList).sum
+  dotCoeffs xs.toList ys.toList
+
+private theorem dotCoeffs_eq_sum_zipWith (xs ys : List ℤ) :
+    dotCoeffs xs ys = (xs.zipWith (· * ·) ys).sum := by
+  induction xs generalizing ys with
+  | nil => rfl
+  | cons x xs ih =>
+    cases ys with
+    | nil => rfl
+    | cons y ys => simp only [dotCoeffs, List.zipWith_cons_cons, List.sum_cons, ih]
 
 private theorem dot_tabulate (count : ℕ) (f g : ℕ → ℤ) :
     dot (tabulate count f) (tabulate count g) = sumRange (fun i ↦ f i * g i) count := by
   unfold dot tabulate
-  simp only [List.zipWith_map, List.zipWith_self]
+  simp only [dotCoeffs_eq_sum_zipWith, List.zipWith_map, List.zipWith_self]
   induction count with
   | zero => rfl
   | succ count ih =>
@@ -357,6 +368,28 @@ private theorem normalized_eq {width n j : ℕ} {a b result : Array ℤ}
     clearedNormalizedCoeffs width n j = result := by
   simpa only [clearedNormalizedCoeffs, ha, hb] using hm
 
+private theorem mulLinear_of_eq {width : ℕ} {c d : ℤ} {source input result : Array ℤ}
+    (hinput : source = input) (hstep : mulLinear width c d input = result) :
+    mulLinear width c d source = result := by
+  rw [hinput, hstep]
+
+private theorem mulLinear_twice_of_eq {width : ℕ} {source input result : Array ℤ}
+    (hinput : source = input)
+    (hstep : mulLinear width 1 1 (mulLinear width 1 1 input) = result) :
+    mulLinear width 1 1 (mulLinear width 1 1 source) = result := by
+  rw [hinput, hstep]
+
+private theorem ratioFactor_of_normalized {width n j : ℕ} {row : Array ℤ} (hj : j ≠ 2)
+    (hrow : normalizedCoeffs width n (j - 3) = row) :
+    ratioFactor width n j = row := by
+  simpa only [ratioFactor, ite_eq_right hj] using hrow
+
+private theorem chebyshevPair_next {width k : ℕ} {previous current next : Array ℤ}
+    (h : chebyshevPair width k = (previous, current))
+    (hnext : subCoeffs width (mulLinear width (-2) 4 current) previous = next) :
+    chebyshevPair width (k + 1) = (current, next) := by
+  simp only [chebyshevPair, h, hnext]
+
 private meta def quotePackedRow (row : PackedRow) : Expr :=
   mkApp3 (mkConst ``PackedRow.mk) (toExpr (PackedRow.length row)) (toExpr (PackedRow.bound row)) (quoteInt (PackedRow.value row))
 
@@ -376,6 +409,18 @@ private meta def provePackedMul (width : ℕ) (p q : Array ℤ) (pe qe : Expr) :
 private meta def quotePackedList (rows : List PackedRow) : Expr :=
   .proj ``Array 0 (quoteArray (mkConst ``PackedRow) quotePackedRow rows.toArray)
 
+-- Propose balanced radix digits using the packed value already computed by the
+-- checker. The row is accepted only by the kernel proof of packedLagCheck.
+private meta def lagWitness (bits : ℕ) (packed : PackedRow) : Array ℤ := Id.run do
+  let half := (1 : ℤ) <<< (bits - 1)
+  let mut remaining := packed.value
+  let mut row := #[]
+  for _ in [:packed.length] do
+    let next := (remaining + half) >>> bits
+    row := row.push (remaining - (next <<< bits))
+    remaining := next
+  return row
+
 private meta def replayPackedTables (n : ℕ) : MetaM Expr := do
   let width := 2 * n - 1
   let ne := toExpr n
@@ -390,28 +435,38 @@ private meta def replayPackedTables (n : ℕ) : MetaM Expr := do
   let mut normProofs := #[]
   for j in [:n + 1] do
     let je := toExpr j
-    let a := mulLinear width 0 1 (scaleFactors width n j)
-    let b := ratioFactor width n j
+    let scale := scaleFactors width n j
+    let scaleExpr := mkApp3 (mkConst ``scaleFactors) w ne je
+    let scaleLit := quoteRow scale
+    let hScale ← proveEq scaleExpr scaleLit
+    let linearStep := fun (c d : ℤ) row ↦
+      mkApp4 (mkConst ``mulLinear) w (quoteInt c) (quoteInt d) row
+    let a := mulLinear width 0 1 scale
     let ae := quoteRow a
-    let be := quoteRow b
-    let ha ← proveEq (mkAppN (mkConst ``mulLinear)
-      #[w, quoteInt 0, quoteInt 1, mkApp3 (mkConst ``scaleFactors) w ne je]) ae
+    let hLinear ← proveEq (linearStep 0 1 scaleLit) ae
+    let ha := mkAppN (mkConst ``mulLinear_of_eq)
+      #[w, quoteInt 0, quoteInt 1, scaleExpr, scaleLit, ae, hScale, hLinear]
     let norm := normalizedCoeffs width n (j - 3)
     let normE := quoteRow norm
     let hn ← proveEq (mkApp3 (mkConst ``normalizedCoeffs) w ne (toExpr (j - 3))) normE
-    let hb ← proveEq (mkApp3 (mkConst ``ratioFactor) w ne je) be
+    let b := if j = 2 then constant width (n - 1 : ℕ) else norm
+    let be := quoteRow b
+    let hb ← if j = 2 then
+      proveEq (mkApp3 (mkConst ``ratioFactor) w ne je) be
+    else do
+      let hj ← mkDecideProof (← mkAppM ``Ne #[je, toExpr (2 : ℕ)])
+      pure (mkAppN (mkConst ``ratioFactor_of_normalized) #[w, ne, je, be, hj, hn])
     let (ratio, hp) ← provePackedMul width a b ae be
     let hRatio ← checkAux
       (← mkEq (mkApp3 (mkConst ``clearedRatioCoeffs) w ne je) (quoteRow ratio))
       (mkAppN (mkConst ``ratio_eq) #[w, ne, je, ae, be, quoteRow ratio, ha, hb, hp])
     ratios := ratios.push ratio
     ratioProofs := ratioProofs.push hRatio
-    let a := mulLinear width 1 1 (mulLinear width 1 1 (scaleFactors width n j))
+    let a := mulLinear width 1 1 (mulLinear width 1 1 scale)
     let ae := quoteRow a
-    let doubleLinear := mkAppN (mkConst ``mulLinear)
-      #[w, quoteInt 1, quoteInt 1, mkAppN (mkConst ``mulLinear)
-        #[w, quoteInt 1, quoteInt 1, mkApp3 (mkConst ``scaleFactors) w ne je]]
-    let ha ← proveEq doubleLinear ae
+    let hDouble ← proveEq (linearStep 1 1 (linearStep 1 1 scaleLit)) ae
+    let ha := mkAppN (mkConst ``mulLinear_twice_of_eq)
+      #[w, scaleExpr, scaleLit, ae, hScale, hDouble]
     let (norm, hp) ← provePackedMul width a norm ae normE
     let hNorm ← checkAux
       (← mkEq (mkApp3 (mkConst ``clearedNormalizedCoeffs) w ne je) (quoteRow norm))
@@ -433,11 +488,15 @@ private meta def replayPackedTables (n : ℕ) : MetaM Expr := do
   let masses := (ratios ++ normalized).foldl
     (fun bound row ↦ max bound (rowMass row.toList)) (rowMass denominator.toList)
   let bound := (n + 2) * masses ^ 2
-  let base := 2 ^ (bound.log2 + 2)
+  let bits := bound.log2 + 2
+  let base := 2 ^ bits
   let be := toExpr base
-  let packedDen ← shareTable `packedDen (quotePackedRow (packedRow base denominator.toList))
-  let packedRatios ← shareTable `packedRatios (quotePackedList (packInputs base ratios))
-  let packedNormalized ← shareTable `packedNormalized (quotePackedList (packInputs base normalized))
+  let denEncoding := packedRow base denominator.toList
+  let ratioEncodings := packInputs base ratios
+  let normEncodings := packInputs base normalized
+  let packedDen ← shareTable `packedDen (quotePackedRow denEncoding)
+  let packedRatios ← shareTable `packedRatios (quotePackedList ratioEncodings)
+  let packedNormalized ← shareTable `packedNormalized (quotePackedList normEncodings)
   let hd ← proveEq (mkApp2 (mkConst ``packedRow) be (.proj ``Array 0 de)) packedDen
   let hr ← proveEq (mkApp2 (mkConst ``packInputs) be re) packedRatios
   let hn ← proveEq (mkApp2 (mkConst ``packInputs) be nme) packedNormalized
@@ -445,22 +504,34 @@ private meta def replayPackedTables (n : ℕ) : MetaM Expr := do
   let mut termProofs := #[]
   let pair := mkApp2 (mkConst ``Prod.mk [.zero, .zero]) rowType rowType
   let weightAt := fun k ↦ mkAppN (mkConst ``weightCoeffs) #[w, ne, k, de, re, nme]
-  let chebAt := fun k ↦ Expr.proj ``Prod 0 (mkApp2 (mkConst ``chebyshevPair) ne k)
+  let chebPairAt := fun k ↦ mkApp2 (mkConst ``chebyshevPair) ne k
+  let chebAt := fun k ↦ Expr.proj ``Prod 0 (chebPairAt k)
+  let firstProjection := mkApp2 (mkConst ``Prod.fst [.zero, .zero]) rowType rowType
+  let mut chebPair := chebyshevPair n 0
+  let mut hChebPair ← proveEq (chebPairAt (toExpr (0 : ℕ))) (quotePair chebPair)
   for k in [:n - 1] do
     let ke := toExpr k
-    let cheb := (chebyshevPair n k).1
-    let ce := quoteRow cheb
-    let hc ← proveEq (chebAt ke) ce
+    let cheb := chebPair.1
+    let hc ← mkAppM ``congrArg #[firstProjection, hChebPair]
+    if k + 1 < n - 1 then
+      let next := subCoeffs n (mulLinear n (-2) 4 chebPair.2) cheb
+      let previous := quoteRow cheb
+      let current := quoteRow chebPair.2
+      let nextExpr := quoteRow next
+      let hNext ← proveEq (mkApp3 (mkConst ``subCoeffs) ne
+        (mkApp4 (mkConst ``mulLinear) ne (quoteInt (-2)) (quoteInt 4) current) previous) nextExpr
+      hChebPair ← checkAux
+        (← mkEq (chebPairAt (toExpr (k + 1))) (quotePair (chebPair.2, next)))
+        (mkAppN (mkConst ``chebyshevPair_next)
+          #[ne, ke, previous, current, nextExpr, hChebPair, hNext])
+      chebPair := (chebPair.2, next)
     let (weight, hw) ← if k = 0 then
       let value := constant width 0
       pure (value, ← proveEq (weightAt ke) (quoteRow value))
     else do
       let lag := k + 1
-      let initial := lagFirst normalized lag
-      let p := fun i ↦ (lagLeft ratios i).toList
-      let q := fun i ↦ (lagRight normalized lag i).toList
-      let raw := zipRows (· - ·) (mulRows initial denominator.toList) (rawSum p q (n - (lag + 1)))
-      let rawE := .proj ``Array 0 (quoteRow raw.toArray)
+      let raw := lagWitness bits (packedLag n lag denEncoding ratioEncodings normEncodings)
+      let rawE := .proj ``Array 0 (quoteRow raw)
       let hCheck ← proveEq (mkAppN (mkConst ``packedLagCheck)
         #[be, ne, toExpr lag, packedDen, packedRatios, packedNormalized, rawE]) (toExpr true)
       let lagRow := tabulate width (fun i ↦ raw.getD i 0)
