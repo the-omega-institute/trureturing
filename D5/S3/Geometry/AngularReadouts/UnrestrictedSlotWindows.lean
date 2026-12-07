@@ -16,6 +16,19 @@ private def representative (r : Fin 9) (t : Fin 7) : Gate := ⟨r.val+9*t.val,by
 private theorem residue_rep : ∀ r t, modNine (representative r t)=r := by decide
 private theorem distinct : ∀ r, Function.Injective (fun t => slot (representative r t)) := by decide
 
+/-- Each prescribed residue still has six different visible choices after one slot is marked. -/
+theorem six_representatives (r : Fin 9) (marked : Slot) :
+    ∃ f : Fin 6 → Gate, (∀ i, modNine (f i)=r ∧ slot (f i)≠marked) ∧
+      Function.Injective (fun i => slot (f i)) := by
+  classical
+  let skip : Fin 7 := if h : ∃ t, slot (representative r t)=marked then h.choose else 0
+  refine ⟨fun i => representative r (skip.succAbove i),fun i => ⟨residue_rep ..,?_⟩,
+    (distinct r).comp skip.succAbove_right_injective⟩
+  intro eq
+  have h : ∃ t, slot (representative r t)=marked := ⟨_,eq⟩
+  have skipped : slot (representative r skip)=marked := by simpa only [skip,dite_eq_left h] using h.choose_spec
+  exact Fin.succAbove_ne skip i ((distinct r) (eq.trans skipped.symm))
+
 private theorem acc (q : Fin 9) (g : Gate) : accumulate q g=q+modNine g := by
   rw [accumulate,show (64:Fin 9)=1 by decide,one_mul]
 
