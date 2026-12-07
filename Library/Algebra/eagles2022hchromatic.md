@@ -29,9 +29,8 @@ homomorphisms with fiber type $\mu$ times
 $(m-\ell(\mu))!\prod_{j\ge1}r_j(\mu)!$ for an $m$-vertex target.
 The first factorial corresponds to exponent zero. The other factors
 correspond to the multiplicities $r_j(\mu)$ of the positive exponents.
-The Lean declaration uses the same factor for the representative
-monomial at each degree at most the target order.
-The factor applies when $\ell(\mu)\le m$ regardless of the source degree.
+The Lean declaration uses this factor for the representative monomial
+whenever $\ell(\mu)\le m$, at any source degree.
 Partitions of length greater than $m$ have zero monomial coefficient in
 the lift.
 [Published paper, pp. 7–8](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v29i1p28/pdf#page=7)
@@ -59,8 +58,8 @@ original labeling sum. `EaglesStar.starPowerCoeff_expansion` and
 `EaglesStar.starPowerCoeff_unique` give the unique rational coordinates.
 `EaglesStar.edge_star_corrected` gives the bipartite sign formula, and
 `EaglesStar.eagles_conjecture79` proves the common weak sign across all
-partitions for each source and star in a scoped Lean check. The first
-freeze is pending.
+partitions for each source and star. Its compiled statement is recorded
+in the canonical first-freeze state.
 [Lin–Pierson, §3.1](https://arxiv.org/pdf/2511.08665v1#page=18) ·
 [Solution](../../Problems/eagles-et-al-2022-star-p-monotonicity.md) ·
 [Published proof](https://github.com/the-omega-institute/trureturing/issues/37466#issuecomment-7309542985) ·
