@@ -92,7 +92,7 @@ $$
 
 The same theorem allows a common eventual integer cutoff for all
 $\kappa\in\mathcal K$. Its reverse implication uses Robin's strict
-violations under RH failure; passing a strict inequality to a limit
+violations under the right-half-strip zero condition; passing a strict inequality to a limit
 alone would yield only a weak inequality and is not its proof.
 
 ## The bounded-parameter theorem is unconditional
@@ -445,7 +445,7 @@ $$
 
 The relevant quantitative input is the [CNS v2 oscillation on printed
 p.15](../Arith/caveney2012sacaga.md), citing Robin 1983, [15], p.241,
-not just Molnar's qualitative Theorem 3.4. Under RH failure it supplies
+not just Molnar's qualitative Theorem 3.4. Under the right-half-strip zero condition it supplies
 fixed $0<b<1/2$ and $c>0$ and arbitrarily large actual CA integers with
 
 $$
@@ -931,7 +931,7 @@ classical CA. The [existing prime-local bridge and source
 selection](../Analytic/mantovanelli2026primeworkload.md#the-existing-prime-local-bridge)
 supply it for the selected counterexample source. The
 [separate proper-GA1 power-excess family application](../Arith/caveney2012sacaga.md#the-same-power-excess-family-also-supplies-proper-ga1-sources)
-also supplies it on an unbounded family under RH failure, conditional
+also supplies it on an unbounded family under the right-half-strip zero condition, conditional
 on the cited source chain. Those selection arguments are reused;
 no unconditional unbounded self-tangent family is asserted here.
 

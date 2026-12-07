@@ -72,7 +72,7 @@ private def lastRows : Array (Array ℕ) :=
   #[120, 136, 118, 130, 112, 120, 102, 120, 88, 106, 122, 126, 142, 156, 156, 142, 126, 122, 106, 88, 120, 102, 120, 112, 130, 118, 136]
 ]
 
-private def last (r : ZMod 27) (f : ℕ) : ℕ :=
+def last (r : ZMod 27) (f : ℕ) : ℕ :=
   (lastRows.getD f #[]).getD r.val 1000
 
 def lastLocal (a b c : Fin 28) : ℕ :=
@@ -118,7 +118,7 @@ private theorem last_add (r t : ZMod 27) (f g : ℕ) (hfg : f + g ≤ 8) :
   have hle := of_decide_eq_true h hfg
   simpa only [ZMod.natCast_zmod_val] using hle
 
-private theorem last_sum {ι : Type*} (I : Finset ι) (a b c : ι → Fin 28)
+theorem last_sum {ι : Type*} (I : Finset ι) (a b c : ι → Fin 28)
     (hf : (∑ i ∈ I, spread (a i).val (b i).val (c i).val) ≤ 8) :
     last (∑ i ∈ I, tripleResidue (a i) (b i) (c i))
       (∑ i ∈ I, spread (a i).val (b i).val (c i).val) ≤

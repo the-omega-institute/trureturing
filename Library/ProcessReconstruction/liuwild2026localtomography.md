@@ -126,6 +126,33 @@ environment. Prepending one parallel layer of local input flips realizes
 the translated path family with the same ancilla count. The paper also
 gives an O(d)-call product-probe algorithm under the marked family promise.
 
+## Pure unitary Choi obstruction
+
+For at least three sites with local dimensions at least two and total
+dimension D, an output transposition of the product cyclic shift fixes
+the all-zero input. Reversing the phase on that input gives a second
+unitary. The distinguished Choi branch is locally orthogonal to the
+rest on every paired site, so every proper paired marginal agrees.
+The unhalved diamond distance is exactly two.
+
+The two pure Choi states have conditional mutual information at most
+8(1+log D)/D in nats for disjoint regions, which gives a uniform
+exponential bound in the buffer length. For any pair of unitary
+channels with exact matching proper paired marginals and unhalved
+diamond distance Δ, a full nonempty tripartition has conditional
+mutual information at least h((1−√(1−Δ²/4))/D). Here h is binary
+entropy in nats. This follows from the generalized Schmidt phase
+branches and the numerical range of the relative unitary. At distance
+two the lower bound is h(1/D), giving the same asymptotic order as
+the construction.
+
+The observation model gives the exact proper paired Choi marginals.
+Complete local-output maps that accept arbitrary full-register inputs
+are covered by the separate unitary reconstruction theorem. A bounded
+causal radius can connect these observation models by putting each full
+input cone inside the measured paired window.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1340) · [Generalized Schmidt classification](https://arxiv.org/abs/0808.2938) · [Complete local-output maps](../../Blueprint/D5/S3/Quantum/ProcessReconstruction/ExactConstantOne.md)
+
 ## Verified locator
 
 PRX Quantum 7, 043015, PDF p. 4, Eq. (3) and Definition 1,

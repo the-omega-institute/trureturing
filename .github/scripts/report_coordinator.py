@@ -61,7 +61,7 @@ def verify_worker(api, env):
     return helpers[0]
 
 
-def retry_observation(operation, *args, **options):
+def retry_observation(operation, *args, rate_limits_only=False, **options):
     delay = 60
     transient_attempt = 0
     while True:
@@ -69,8 +69,13 @@ def retry_observation(operation, *args, **options):
             return operation(*args, **options)
         except (RuntimeError, subprocess.CalledProcessError) as error:
             diagnostic = f"{error} {getattr(error, 'stderr', '')}".lower()
-            if ("http 429" not in diagnostic and "api rate limit exceeded" not in diagnostic
-                    and "secondary rate limit" not in diagnostic):
+            if rate_limits_only:
+                response = (getattr(error, "stderr", "") or "").strip().lower()
+                if not (response.endswith("(http 429)") or
+                        (response.endswith("(http 403)") and "rate limit" in response)):
+                    raise
+            elif ("http 429" not in diagnostic and "api rate limit exceeded" not in diagnostic
+                  and "secondary rate limit" not in diagnostic):
                 if (transient_attempt >= 5 or not (
                         re.search(r"\bhttp (408|500|502|503|504|618)\b", diagnostic)
                         or "github connection interrupted" in diagnostic)):

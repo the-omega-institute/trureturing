@@ -44,9 +44,39 @@ Equip the reading and weight spaces with their maximum norms. The induced matrix
 
 The result holds for a fixed finite support bound and fixed relative depths with arbitrary signed reading errors.
 
+**Theorem 1.4 (A lower bound independent of the choice of depths).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.eventually_lower_of_bounded_polynomial`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.eventually_lower_of_bounded_polynomial` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let P have degree at most M, zero linear coefficient, and magnitude at most one on the unit interval. Near scale zero, every admissible design has scaled amplification at least binom(M, floor(M/2)) times the absolute degree-M coefficient of P divided by the moment of order M, up to any prescribed positive error.
+
+Set the anchor reading to P(0). Choose the positive readings so that interpolation recovers (P(0) − P(X))/X + t P(0)/4 on every design. The reading norm is at most 1 + 3t. The central recovered weight, multiplied by tᴹ, is continuous in the scale and independent of the depths. At scale zero its magnitude is the claimed coefficient bound.
+
+**Theorem 1.5 (Exact noise amplification for three anchored samples).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.three_anchored_inverse_norm`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.three_anchored_inverse_norm` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let the depths be 0, tx, and ty with 0 < t ≤ 1 and 0 < x < y ≤ 1. For weights on multiplicities one through three, multiply the induced maximum norm of the inverse by πt³. The result is the sum of (8 − 2ty)(1 + √(1 − tx)) divided by x²(y − x) and (−2t + t²(x + y)/2) divided by xy.
+
+Interpolate the normalized readout by a quadratic and use the second and third Cauchy moments π/2 and 3π/8 to recover the original weights. The absolute row sum for the weight of multiplicity two achieves the matrix norm. The alternating signed original readings attain that row sum.
+
 ## References
 
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.eventually_lower_of_bounded_polynomial`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.inverse_norm_tendsto`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.limitingMatrix_rank`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.scaled_inverse_tendsto`
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.three_anchored_inverse_norm`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/PositiveMultiplicitySamples](PositiveMultiplicitySamples.md)

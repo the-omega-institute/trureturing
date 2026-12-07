@@ -8,7 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
-from host_lake import (COMMON_SRC, INSPECTOR, REFERENCE, ROOT, UPSTREAM, UPSTREAM_SRC,
+from host_lake import (COMMON_SRC, interface_layout, REFERENCE, ROOT, UPSTREAM, UPSTREAM_SRC,
                        lake_layout, upstream_portable)
 
 
@@ -46,11 +46,7 @@ def import_graph(lean, pathspecs=None, *, with_reg=False, official_basis=False):
                 name = file.removesuffix(".lean").replace("/", ".")
                 host_sources[name] = ROOT / file
     if with_reg:
-        if not (INSPECTOR / "lakefile.toml").is_file():
-            raise RuntimeError("Reg requires the pinned inspector interface; run make install-tools")
-        for path in [*INSPECTOR.glob("LeanInformationAuditInterface.lean"),
-                     *(INSPECTOR / "LeanInformationAuditInterface").rglob("*.lean")]:
-            host_sources[".".join(path.relative_to(INSPECTOR).with_suffix("").parts)] = path
+        host_sources.update((name, ROOT / path) for name, path in interface_layout()["source_files"].items())
     if sources.keys() & host_sources.keys():
         raise RuntimeError(f"host source shadows omegamath: {sorted(sources.keys() & host_sources.keys())}")
     graph.update(upstream.parse_import_graph(lean, host_sources, cwd=ROOT))
@@ -380,8 +376,8 @@ def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=
     tracked.update(directory / file for directory in (ROOT, UPSTREAM)
                    for file in ("lakefile.toml", "lake-manifest.json", "lean-toolchain"))
     if with_reg:
-        tracked.update(directory / file for directory in (ROOT / "Reg", INSPECTOR)
-                       for file in ("lakefile.toml", "lake-manifest.json"))
+        tracked.update(ROOT / "Reg" / file for file in ("lakefile.toml", "lake-manifest.json"))
+        tracked.update(ROOT / path for path in interface_layout()["configuration_inputs"])
     tracked.update([Path(__file__), Path(__file__).with_name("host_lake.py"),
                     UPSTREAM_SRC / "OmegaChecks/portable.py", UPSTREAM_SRC / "OmegaChecks/strict_lake.py",
                     UPSTREAM_SRC / "OmegaChecks/Portable/ArtifactHashes.lean"])

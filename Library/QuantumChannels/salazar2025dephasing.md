@@ -141,3 +141,10 @@ around a dense open portion of the independent locus. Rules there allow
 any sufficiently nearby prescribed node, including choices that yield
 an asymmetric rule with no conjugation-fixed atom.
 [Continuation proof and exact derivative certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1205#issuecomment-7357019901)
+
+Along the rank-one direction (1,2,−3), a positive Gauss–Radau rule
+has an invertible ten-even-moment Jacobian at every positive scale.
+Consequently a neighborhood of each compact positive scale interval
+has seven optimal paths for positive planar covariance. The fixed
+corner is (π,0,−π), with three conjugate pairs.
+[Scribe result](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-optimal-paths-near-the-rank-one-direction-123) · [Proof and exact certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1205#issuecomment-7365965185)

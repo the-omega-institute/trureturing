@@ -254,6 +254,33 @@ class ReportScheduleTest(unittest.TestCase):
                 schedule.wait_compiler_plan(42, 2)
             self.outputs.assert_not_called()
 
+    def test_gateway_fallback_keeps_the_effective_plan_across_attempts(self):
+        plan = dict(name="publish / plan", conclusion="success", run_id=42, run_attempt=1,
+                    started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
+        coordinator = dict(name="publish / coordinate", run_id=42, run_attempt=2, status="in_progress")
+        artifact = dict(name="module-plan-42", id=123, expired=False, created_at="2026-01-01T10:04:00Z",
+                        digest="sha256:" + "a" * 64)
+        history = [dict(jobs=[plan, dict(coordinator, run_attempt=1)]), dict(jobs=[coordinator])]
+
+        def list_jobs(path, *, pages):
+            self.assertTrue(pages)
+            if path == "actions/runs/42/jobs?filter=latest&per_page=100":
+                raise RuntimeError("gh: Server Error (HTTP 502)")
+            self.assertEqual(path, "actions/runs/42/jobs?filter=all&per_page=20")
+            return history
+
+        with (patch.object(schedule.pin, "api", side_effect=list_jobs),
+              patch.object(schedule, "run_artifacts", return_value=[artifact])):
+            self.assertEqual(schedule.effective_plan_artifact(42, 2)["artifact_id"], 123)
+            history[1]["jobs"].append(dict(plan, run_attempt=2, conclusion="failure"))
+            self.assertIsNone(schedule.effective_plan_artifact(42, 2))
+            history[1]["jobs"].append(dict(plan, run_attempt=2))
+            with self.assertRaisesRegex(ValueError, "single effective compiler plan"):
+                schedule.effective_plan_artifact(42, 2)
+            history[1]["jobs"] = [dict(plan, run_attempt=3)]
+            with self.assertRaisesRegex(ValueError, "later attempt"):
+                schedule.effective_plan_artifact(42, 2)
+
     def test_waiter_looks_up_resumed_or_replacement_run_by_pinned_source(self):
         with self.assertRaisesRegex(ValueError, "invalid report source"):
             schedule.compiler_session(None, 42)

@@ -151,3 +151,30 @@ moment supplies the final summation. The full signed conjecture
 still requires the high-denominator sector with small \(g\).
 [Proof and exact checks](https://github.com/the-omega-institute/trureturing-requests/issues/1217#issuecomment-7361790188)
 [Fu–Wan, Theorem 4.6](https://arxiv.org/html/1303.3650v3#S4.Thmtheorem6)
+
+## Selected high-denominator Farey rows over factorable squarefree moduli
+
+For $A=\lfloor\sqrt{Y}\rfloor$, consider reduced centers with
+$A/8\leq a\leq A/4$ and $g=1$. At each denominator select at most $S$
+signed nonzero offsets $|v|\leq 3A/4$ coprime to $a$, with fixed bounded
+weights independent of the squarefree modulus $m$. The exact CRT phase
+becomes an additive Fourier kernel on the inverse residue classes
+of two coprime factors of $m$. Additive orthogonality gives the bilinear
+operator bound for arbitrary composite denominators, and dyadic intervals
+handle the sharp product cutoff. All selected traces lie strictly inside
+their actual Farey arcs.
+
+For odd squarefree $m\in(Y,2Y]$ whose largest-prime cofactor satisfies
+$m/P^+(m)\geq L$, where $2\leq L$ and $L^3<Y$, the independently
+reviewed estimate is
+\[
+O_f\bigl(\tau(d)\sqrt{d\varphi(d)}\,S Y L^{-1/2}\log^2(2Y)\bigr).
+\]
+Here $d$ is the coprime repeated-prime-power and two-part cofactor. The
+bound retains its Kloosterman factor, Hecke coefficients, and all Jacobi
+symbol zeros. If $(a,d)=1$, the extra $\sqrt d$ factor can be omitted.
+Unique ordered factorization extends the estimate beyond semiprimes.
+The full offset aggregate, prime or small largest-prime cofactor, and
+nonunit small-$g$ denominator sectors remain open.
+
+[Analytic proof, independent review and extensions](https://github.com/the-omega-institute/trureturing-requests/issues/1217#issuecomment-7406500482)

@@ -757,7 +757,7 @@ class ReportProgressTests(unittest.TestCase):
 class ScopedReportEntryTests(unittest.TestCase):
     def test_make_passes_protected_selection_to_fact_aware_producer(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             scripts = root / "tools/scripts/report"
             scripts.mkdir(parents=True)
             shutil.copy2(reader.ROOT / "tools/scripts/report/lean-report-scoped.sh", scripts)
@@ -768,7 +768,7 @@ class ScopedReportEntryTests(unittest.TestCase):
             report, logs = str(root / "output report.json"), str(root / "work logs")
             result = subprocess.run(
                 ["make", "--no-print-directory", "-f", str(reader.ROOT / "Makefile"), "-o", "install-tools",
-                 "lean-report-scoped", "LEAN_TARGETS=Demo.Root Demo.Utility"],
+                 "-o", "install-reg-interface", "lean-report-scoped", "LEAN_TARGETS=Demo.Root Demo.Utility"],
                 cwd=root, env=dict(os.environ, STRATALINT_REPORT_FACT_SELECTION=selection,
                                    LEAN_REPORT=report, STRATALINT_LEAN_REPORT_LOG_DIR=logs),
                 text=True, capture_output=True, check=True)

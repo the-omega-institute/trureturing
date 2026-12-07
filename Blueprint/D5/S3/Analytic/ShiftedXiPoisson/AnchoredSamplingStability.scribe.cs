@@ -65,6 +65,44 @@ internal sealed class AnchoredSamplingStabilityDocument : IScribeDocumentDefinit
                     Paragraph(Text(
                         "The result holds for a fixed finite support bound and fixed relative "
                         + "depths with arbitrary signed reading errors."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("anchored-nyman-uniform-polynomial-bound"),
+                DeclarationHandle.Create(Module + ".eventually_lower_of_bounded_polynomial"),
+                H("A lower bound independent of the choice of depths"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Let P have degree at most M, zero linear coefficient, and magnitude "
+                        + "at most one on the unit interval. Near scale zero, every admissible "
+                        + "design has scaled amplification at least binom(M, floor(M/2)) "
+                        + "times the absolute degree-M coefficient of P divided by the moment "
+                        + "of order M, up to any prescribed positive error.")),
+                    Paragraph(Text(
+                        "Set the anchor reading to P(0). Choose the positive readings so that "
+                        + "interpolation recovers (P(0) − P(X))/X + t P(0)/4 on every design. "
+                        + "The reading norm is at most 1 + 3t. The central recovered weight, "
+                        + "multiplied by tᴹ, is continuous in the scale and independent of the depths. At "
+                        + "scale zero its magnitude is the claimed coefficient bound."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("three-anchored-finite-norm"),
+                DeclarationHandle.Create(Module + ".three_anchored_inverse_norm"),
+                H("Exact noise amplification for three anchored samples"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Let the depths be 0, tx, and ty with 0 < t ≤ 1 and 0 < x < y ≤ 1. For weights on"
+                        + " multiplicities one through three, multiply the induced maximum norm of the inverse"
+                        + " by πt³. The result is the sum of (8 − 2ty)(1 + √(1 − tx)) divided by x²(y − x) and"
+                        + " (−2t + t²(x + y)/2) divided by xy.")),
+                    Paragraph(Text(
+                        "Interpolate the normalized readout by a quadratic and use the second and third"
+                        + " Cauchy moments π/2 and 3π/8 to recover the original weights. The absolute row sum"
+                        + " for the weight of multiplicity two achieves the matrix norm. The alternating"
+                        + " signed original readings attain that row sum."))),
                 DescribeRole.Theorem)),
         []));
 }

@@ -26,7 +26,39 @@ At the listed extrema the readout values match the alternating signs of the posi
 
 The result concerns fixed relative depths as their common scale tends to zero, a known finite support bound, and arbitrary signed errors measured in the original coefficient readings.
 
+**Theorem 1.2 (Optimal leading amplification for scale-dependent designs).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.bestAnchoredAmplification_tendsto`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.bestAnchoredAmplification_tendsto` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+At each scale 0 < t ≤ 1, take the infimum of the scaled inverse norm over all distinct positive depth ratios in (0, 1], with the anchor at zero and the support bound fixed. As the scale tends to zero, this infimum converges to the same constant as the optimal fixed design.
+
+The shifted Chebyshev polynomial has zero linear term, so the uniform polynomial lower bound applies to every design at sufficiently small scales, even near collisions. The fixed optimal design supplies the upper limit. The minimizing ratios at positive scales are a separate problem.
+
+**Theorem 1.3 (Optimal ratios at a positive scale for three anchored samples).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.optimal_three_anchored_ratios`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.optimal_three_anchored_ratios` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For each fixed 0 < t ≤ 1, the scaled inverse norm attains its minimum over 0 < x < y ≤ 1. Every minimizing design satisfies y = 1 and x > 2/3.
+
+At a fixed ratio x/y, increasing the largest depth to t decreases the exact norm. With y = 1, the cost is continuous in x and diverges at zero and one, giving attainment. The cost decreases up to x = 2/3 and has a strictly negative derivative there, which excludes that entire interval from the set of minimizers.
+
+This is a statement about signed errors in the three original readings with the same absolute error bound. Uniqueness and the exact minimizing ratio within (2/3, 1) remain separate questions.
+
 ## References
 
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.bestAnchoredAmplification_tendsto`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.optimal_inverse_amplification`
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.optimal_three_anchored_ratios`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability](AnchoredSamplingStability.md)

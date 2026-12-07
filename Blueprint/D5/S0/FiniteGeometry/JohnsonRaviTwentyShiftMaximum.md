@@ -24,8 +24,21 @@ In rank three, the seven omitted cube shifts bound the score. Cyclic subadditivi
 
 For attainment, use the first twenty cube shifts in base-three order. Each full cube coset contributes twenty times its occupancy. The first r points of a further coset attain the residual contribution.
 
+**Theorem 1.2 (Nineteen-prefix deficit in a four-dimensional fiber).**
+
+$$\forall D: \operatorname{Finset}\left(Cube\right), \forall C: \operatorname{Finset}\left(Cube \times F\right), \operatorname{card}\left(D\right) = 19 \implies \operatorname{LastLocal}\left(\operatorname{SliceOccupancy}\left(C, 0\right), \operatorname{SliceOccupancy}\left(C, 1\right), \operatorname{SliceOccupancy}\left(C, 2\right)\right) \leq 19 \cdot \operatorname{card}\left(C\right) - \operatorname{CountTriples}\left(\operatorname{CubeHorizontal}\left(D\right), C\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviTwentyShiftMaximum.last_fiber` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+SliceOccupancy is the cardinality of a cube slice as a finite index below twenty-eight. CubeHorizontal embeds the shift set with zero final coordinate.
+
 ## References
 
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyShiftMaximum.last_fiber`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyShiftMaximum.result_twenty`
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviNineteenShiftMaximum](JohnsonRaviNineteenShiftMaximum.md)
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTwentyFiberReduction](JohnsonRaviTwentyFiberReduction.md)

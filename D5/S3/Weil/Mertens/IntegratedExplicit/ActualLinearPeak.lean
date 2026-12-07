@@ -631,8 +631,8 @@ theorem actual_kernel_affine_tail_implies_rh (tau a b : ℝ) (htau : 0 < tau)
 
 #print axioms actual_kernel_affine_tail_implies_rh
 
-/-- If RH fails, the literal complete arithmetic kernel exceeds the linear
-majorant at some logarithmic argument at least `log 10000`. -/
+/-- The contrapositive of the affine-tail criterion gives an excess over the linear
+majorant at a logarithmic argument at least `log 10000`. -/
 theorem actual_linear_peak_of_not_rh (hnot : ¬ RiemannHypothesis) :
     ∃ y : ℝ, Real.log 10000 ≤ y ∧ 4 * y + 9 <
       Real.exp (-y / 2) * (D5.S3.Arith.Robin.CompleteMertensPeak.U (Real.exp y) -
