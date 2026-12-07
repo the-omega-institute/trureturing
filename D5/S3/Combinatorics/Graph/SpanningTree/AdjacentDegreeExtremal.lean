@@ -2338,6 +2338,683 @@ private theorem branch_off_path_incidence_bounds [Fintype V]
   · exact (boundary_incidence_y_branch hk' hT hdeg hmax hw hyw hxy htight hij hj
       (hu i).2 (hu i).1 (hQ hv) hiv).2
 
+-- A tight predecessor takes priority over a tight successor.
+private noncomputable def tightPathGroup (k : ℕ) (d : ℕ → ℕ) (i : ℕ) : Finset ℕ :=
+  if d (i - 1) + d i = k + 2 then {i - 1, i}
+  else if d i + d (i + 1) = k + 2 then {i - 1, i, i + 1}
+  else {i}
+
+private theorem tightPathGroup_mem {k i a : ℕ} {d : ℕ → ℕ}
+    (ha : a ∈ tightPathGroup k d i) :
+    a = i - 1 ∨ a = i ∨ (a = i + 1 ∧ d (i - 1) + d i ≠ k + 2 ∧
+      d i + d (i + 1) = k + 2) := by
+  unfold tightPathGroup at ha
+  split at ha
+  · exact (show a = i - 1 ∨ a = i from by simpa using ha).imp_right Or.inl
+  · rename_i hl
+    split at ha
+    · rename_i hr
+      rcases (show a = i - 1 ∨ a = i ∨ a = i + 1 from by simpa using ha) with h | h | h
+      · exact Or.inl h
+      · exact Or.inr (Or.inl h)
+      · exact Or.inr (Or.inr ⟨h, hl, hr⟩)
+    · exact Or.inr (Or.inl (by simpa using ha))
+
+-- The path is indexed from 1, with its stem at index 0 and its leaf at n.
+-- Each b i is the sum of the scores of subtrees attached off the path at i.
+private theorem path_incidence_score {k n : ℕ} {d m : ℕ → ℕ} {b : ℕ → ℤ}
+    (_hk : 3 ≤ k) (hn : 1 ≤ n) (hfirst : m 1 ≤ 1) (hlast : m n = 0) (hdlast : d n = 1)
+    (hcap : ∀ i, d i ≤ k) (hmcap : ∀ i, m i ≤ k)
+    (hb : ∀ i ∈ Finset.Icc 1 n, 0 ≤ b i)
+    (hchildren : ∀ i ∈ Finset.Ico 1 n, (d i : ℤ) - 2 ≤ b i)
+    (hpred : ∀ i ∈ Finset.Ico 1 n, 2 ≤ m i → d (i - 1) = 2 ∧ m (i - 1) + m i ≤ k)
+    (hsucc : ∀ i ∈ Finset.Ico 1 n, 2 ≤ m i → m (i + 1) ≤ 1)
+    (hoff : ∀ i ∈ Finset.Ico 1 n, 2 ≤ m i →
+      d (i - 1) + d i ≠ k + 2 → d i + d (i + 1) ≠ k + 2 → (k : ℤ) - 1 ≤ b i) :
+    1 ≤ ∑ i ∈ Finset.Icc 1 n, (1 - (m i : ℤ) + b i) := by
+  let I := Finset.Ico 1 n
+  let H := I.filter fun i => 2 ≤ m i
+  let score (i : ℕ) : ℤ := 1 - (m i : ℤ) + b i
+  have hmem {i : ℕ} (hi : i ∈ H) : i ∈ I ∧ 2 ≤ m i := Finset.mem_filter.mp hi
+  have hlo {i : ℕ} (hi : i ∈ H) : 2 ≤ i := by
+    have hi₀ := Finset.mem_Ico.mp (hmem hi).1
+    have hi₁ := (hmem hi).2
+    by_contra! h
+    have he : i = 1 := by omega
+    rw [he] at hi₁
+    omega
+  have hI {i : ℕ} (hi : i ∈ H) : tightPathGroup k d i ⊆ I := by
+    intro a ha
+    obtain ⟨hi₀, hi₁⟩ := Finset.mem_Ico.mp (hmem hi).1
+    have hi₂ := hlo hi
+    rcases tightPathGroup_mem ha with h | h | ⟨h, _, hr⟩
+    · exact Finset.mem_Ico.mpr (by omega)
+    · exact h.symm ▸ (hmem hi).1
+    · have hdi := hcap i
+      have hlt : i + 1 < n := by
+        by_contra! hh
+        have he : i + 1 = n := by omega
+        rw [he, hdlast] at hr
+        omega
+      exact Finset.mem_Ico.mpr (by omega)
+  have hdisj : Set.PairwiseDisjoint (↑H : Set ℕ) (tightPathGroup k d) := by
+    have ordered {i j : ℕ} (hi : i ∈ H) (hj : j ∈ H) (hij : i < j) :
+        Disjoint (tightPathGroup k d i) (tightPathGroup k d j) := by
+      apply Finset.disjoint_left.mpr
+      intro a hai haj
+      have hp := hpred i (hmem hi).1 (hmem hi).2
+      have hq := hpred j (hmem hj).1 (hmem hj).2
+      have hs := hsucc i (hmem hi).1 (hmem hi).2
+      have hjm := (hmem hj).2
+      have hgap : i + 2 ≤ j := by
+        by_contra! h
+        have he : j = i + 1 := by omega
+        rw [he] at hjm
+        omega
+      have hlo' := hlo hj
+      have ha : i + 1 ≤ a := by rcases tightPathGroup_mem haj with h | h | ⟨h, _, _⟩ <;> omega
+      rcases tightPathGroup_mem hai with h | h | ⟨h, hl, hr⟩
+      · omega
+      · omega
+      · have he : j - 1 = i + 1 := by
+          rcases tightPathGroup_mem haj with h' | h' | ⟨h', _, _⟩ <;> omega
+        rw [he] at hq
+        omega
+    intro i hi j hj hij
+    rcases lt_or_gt_of_ne hij with h | h
+    · exact ordered hi hj h
+    · exact (ordered hj hi h).symm
+  have hgroup {i : ℕ} (hi : i ∈ H) : 0 ≤ ∑ a ∈ tightPathGroup k d i, score a := by
+    obtain ⟨hiI, him⟩ := hmem hi
+    obtain ⟨hi₀, hi₁⟩ := Finset.mem_Ico.mp hiI
+    have hleft := hlo hi
+    have hpa := hchildren (i - 1) (Finset.mem_Ico.mpr (by omega))
+    have hzi := hchildren i hiI
+    have hp := hpred i hiI him
+    have hmi := hmcap i
+    unfold tightPathGroup
+    split
+    · rename_i hl
+      rw [Finset.sum_insert (by simp; omega), Finset.sum_singleton]
+      dsimp [score]
+      omega
+    · rename_i hl
+      split
+      · rename_i hr
+        have hsuccm := hsucc i hiI him
+        have hsuccI : i + 1 < n := by
+          by_contra! hh
+          have he : i + 1 = n := by omega
+          have hd := hcap i
+          rw [he, hdlast] at hr
+          omega
+        have hbi := hchildren (i + 1) (Finset.mem_Ico.mpr (by omega))
+        rw [Finset.sum_insert (by simp; omega), Finset.sum_insert (by simp), Finset.sum_singleton]
+        dsimp [score]
+        omega
+      · rename_i hr
+        rw [Finset.sum_singleton]
+        dsimp [score]
+        have := hoff i hiI him hl hr
+        omega
+  let C := H.biUnion (tightPathGroup k d)
+  have hCI : C ⊆ I := by
+    intro a ha
+    obtain ⟨i, hi, hai⟩ := Finset.mem_biUnion.mp ha
+    exact hI hi hai
+  have hunused : ∀ i ∈ I, i ∉ C → 0 ≤ score i := by
+    intro i hi hni
+    have hmi : m i ≤ 1 := by
+      by_contra! h
+      apply hni
+      exact Finset.mem_biUnion.mpr ⟨i, Finset.mem_filter.mpr ⟨hi, h⟩, by
+        unfold tightPathGroup
+        split
+        · simp
+        · split <;> simp⟩
+    have hi' := Finset.mem_Ico.mp hi
+    have := hb i (Finset.mem_Icc.mpr (by omega))
+    dsimp [score]
+    omega
+  have hsum : 0 ≤ ∑ i ∈ I, score i := by
+    calc
+      0 ≤ ∑ i ∈ H, ∑ a ∈ tightPathGroup k d i, score a := Finset.sum_nonneg (fun _ => hgroup)
+      _ = ∑ i ∈ C, score i := (Finset.sum_biUnion hdisj).symm
+      _ ≤ ∑ i ∈ I, score i := Finset.sum_le_sum_of_subset_of_nonneg hCI hunused
+  have hend : n ∉ I := by simp [I]
+  have hsplit : Finset.Icc 1 n = insert n I := by
+    ext i
+    simp only [I, Finset.mem_Icc, Finset.mem_insert, Finset.mem_Ico]
+    omega
+  have hbn := hb n (Finset.mem_Icc.mpr ⟨hn, le_rfl⟩)
+  change 1 ≤ ∑ i ∈ Finset.Icc 1 n, score i
+  rw [hsplit, Finset.sum_insert hend]
+  dsimp [score] at *
+  omega
+
+-- Split a path at the edge following index i.
+private theorem path_step {T : SimpleGraph V} {a z : V} {P : T.Walk a z}
+    (hP : P.IsPath) {i : ℕ} (hi : i < P.length) :
+    ∃ q : T.Walk (P.getVert (i + 1)) z,
+      ((P.take i).append (Walk.cons (P.adj_getVert_succ hi) q)).IsPath := by
+  let R := P.drop i
+  have hn : ¬ R.Nil := by
+    rw [Walk.not_nil_iff_lt_length, Walk.drop_length]
+    omega
+  have hs : R.snd = P.getVert (i + 1) := by
+    exact P.drop_getVert i 1
+  let q := R.tail.copy hs rfl
+  refine ⟨q, ?_⟩
+  have he : Walk.cons (P.adj_getVert_succ hi) q = R := by
+    simpa [q, hs] using R.cons_tail_eq hn
+  rw [he, Walk.append_take_drop_eq]
+  exact hP
+
+private theorem path_leaf_mem_cutSubtree [Fintype V] {T : SimpleGraph V} {a z : V}
+    {P : T.Walk a z} (hP : P.IsPath) {i : ℕ} (hi : i < P.length) :
+    z ∈ cutSubtree T (P.getVert i) (P.getVert (i + 1)) := by
+  obtain ⟨q, hq⟩ := path_step hP hi
+  exact mem_cutSubtree.mpr (path_pieces_reachable_after_cut _ _ q hq).2
+
+-- The path's off-path subtree scores add to its entire descendant score.
+private theorem subtreeScore_ge_one_of_path [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hk : 3 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)} (hT : T.IsTree)
+    (U : Finset (↑X : Type _)) (hU : #U ≤ k) (hcap : ∀ v, T.degree v ≤ k)
+    {a z : (↑X : Type _)} (P : T.Walk a z) (hP : P.IsPath) (hn : 1 ≤ P.length)
+    (hz : T.degree z = 1) (hmz : leafIncidence G U z = 0)
+    (hfirst : leafIncidence G U (P.getVert 1) ≤ 1)
+    (hpred : ∀ i, 1 ≤ i → i < P.length → 2 ≤ leafIncidence G U (P.getVert i) →
+      T.degree (P.getVert (i - 1)) = 2 ∧
+      leafIncidence G U (P.getVert (i - 1)) + leafIncidence G U (P.getVert i) ≤ k)
+    (hsucc : ∀ i, 1 ≤ i → i < P.length → 2 ≤ leafIncidence G U (P.getVert i) →
+      leafIncidence G U (P.getVert (i + 1)) ≤ 1)
+    (htight : ∀ i, 1 ≤ i → i < P.length → 2 ≤ leafIncidence G U (P.getVert i) →
+      ∃ c, T.Adj (P.getVert i) c ∧ T.degree (P.getVert i) + T.degree c = k + 2)
+    (hoff : ∀ i, 1 ≤ i → i < P.length → ∀ c, T.Adj (P.getVert i) c →
+      c ≠ P.getVert (i - 1) → c ≠ P.getVert (i + 1) →
+      1 ≤ subtreeScore G T U (P.getVert i) c ∧
+        (3 ≤ T.degree c → (T.degree c : ℤ) ≤ subtreeScore G T U (P.getVert i) c)) :
+    1 ≤ subtreeScore G T U a (P.getVert 1) := by
+  let n := P.length
+  let v := P.getVert
+  let d := fun i => T.degree (v i)
+  let m := leafIncidence G U ∘ v
+  let C (i : ℕ) := ((T.neighborFinset (v i)).erase (v (i - 1))).erase (v (i + 1))
+  let F (i : ℕ) (c : (↑X : Type _)) := subtreeScore G T U (v i) c
+  let b (i : ℕ) : ℤ := ∑ c ∈ C i, F i c
+  have hend : v n = z := P.getVert_length
+  have hprev (i : ℕ) (hi : 1 ≤ i) (hin : i ≤ n) : T.Adj (v (i - 1)) (v i) := by
+    have he : i - 1 + 1 = i := by omega
+    simpa [v, he] using P.adj_getVert_succ (i := i - 1) (by omega)
+  have hnext (i : ℕ) (hi : i < n) : T.Adj (v i) (v (i + 1)) := P.adj_getVert_succ hi
+  have hne (i : ℕ) (hi : 1 ≤ i) (hin : i < n) : v (i + 1) ≠ v (i - 1) := by
+    intro he
+    have := hP.getVert_injOn (x₁ := i + 1) (x₂ := i - 1) (by change i + 1 ≤ n; omega)
+      (by change i - 1 ≤ n; omega) he
+    omega
+  have hnextMem (i : ℕ) (hi : 1 ≤ i) (hin : i < n) :
+      v (i + 1) ∈ (T.neighborFinset (v i)).erase (v (i - 1)) :=
+    Finset.mem_erase.mpr ⟨hne i hi hin, (T.mem_neighborFinset _ _).mpr (hnext i hin)⟩
+  have hcard (i : ℕ) (hi : 1 ≤ i) (hin : i < n) : #(C i) = d i - 2 := by
+    change #(((T.neighborFinset (v i)).erase (v (i - 1))).erase (v (i + 1))) = _
+    rw [Finset.card_erase_of_mem (hnextMem i hi hin), Finset.card_erase_of_mem
+      ((T.mem_neighborFinset _ _).mpr (hprev i hi hin.le).symm), card_neighborFinset_eq_degree]
+    rfl
+  have htwo (i : ℕ) (hi : 1 ≤ i) (hin : i < n) : 2 ≤ d i := by
+    have hd := Finset.card_pos.mpr ⟨_, hnextMem i hi hin⟩
+    rw [Finset.card_erase_of_mem ((T.mem_neighborFinset _ _).mpr (hprev i hi hin.le).symm),
+      card_neighborFinset_eq_degree] at hd
+    exact by change 2 ≤ T.degree (v i); omega
+  have hoff' (i : ℕ) (hi : 1 ≤ i) (hin : i < n) (c : (↑X : Type _)) (hc : c ∈ C i) :
+      1 ≤ F i c ∧ (3 ≤ T.degree c → (T.degree c : ℤ) ≤ F i c) := by
+    obtain ⟨hc₁, hc⟩ := Finset.mem_erase.mp hc
+    obtain ⟨hc₂, hc⟩ := Finset.mem_erase.mp hc
+    exact hoff i hi hin c ((T.mem_neighborFinset _ _).mp hc) hc₂ hc₁
+  have hsum (i : ℕ) (hi : 1 ≤ i) (hin : i < n) (S : Finset (↑X : Type _))
+      (hS : S ⊆ C i) : (#S : ℤ) ≤ ∑ c ∈ S, F i c := by
+    simpa using Finset.sum_le_sum (f := fun _ : (↑X : Type _) => (1 : ℤ))
+      (fun c hc => (hoff' i hi hin c (hS hc)).1)
+  have hempty : (T.neighborFinset (v n)).erase (v (n - 1)) = ∅ := by
+    apply Finset.card_eq_zero.mp
+    rw [Finset.card_erase_of_mem ((T.mem_neighborFinset _ _).mpr (hprev n hn le_rfl).symm),
+      card_neighborFinset_eq_degree, hend, hz]
+  have hbend : b n = 0 := by simp [b, C, hempty]
+  have hcount : 1 ≤ ∑ i ∈ Finset.Icc 1 n, (1 - (m i : ℤ) + b i) := by
+    refine path_incidence_score (d := d) (m := m) (b := b) hk hn hfirst
+      (by simpa [m, hend] using hmz)
+      (by change T.degree (v n) = 1; rwa [hend]) (fun i => hcap _) (fun _ =>
+      (Finset.card_filter_le _ _).trans hU) ?_ ?_ ?_ ?_ ?_
+    · intro i hi
+      obtain ⟨hi, hin⟩ := Finset.mem_Icc.mp hi
+      by_cases he : i = n
+      · simp [he, hbend]
+      · exact (Int.natCast_nonneg _).trans (hsum i hi (lt_of_le_of_ne hin he) _ Subset.rfl)
+    · intro i hi
+      obtain ⟨hi, hin⟩ := Finset.mem_Ico.mp hi
+      have hg := hsum i hi hin _ Subset.rfl
+      rw [hcard i hi hin] at hg
+      change ((d i - 2 : ℕ) : ℤ) ≤ b i at hg
+      have := htwo i hi hin
+      omega
+    · intro i hi hm
+      exact hpred i (Finset.mem_Ico.mp hi).1 (Finset.mem_Ico.mp hi).2 hm
+    · intro i hi hm
+      exact hsucc i (Finset.mem_Ico.mp hi).1 (Finset.mem_Ico.mp hi).2 hm
+    · intro i hi hm hl hr
+      obtain ⟨hi, hin⟩ := Finset.mem_Ico.mp hi
+      obtain ⟨c, hc, hct⟩ := htight i hi hin hm
+      change d i + T.degree c = k + 2 at hct
+      have hcp : c ≠ v (i - 1) := by
+        intro he
+        rw [he] at hct
+        exact hl (by rw [Nat.add_comm]; exact hct)
+      have hcs : c ≠ v (i + 1) := by
+        intro he
+        rw [he] at hct
+        exact hr hct
+      have hcC : c ∈ C i := Finset.mem_erase.mpr
+        ⟨hcs, Finset.mem_erase.mpr ⟨hcp, (T.mem_neighborFinset _ _).mpr hc⟩⟩
+      have hd : d i ≤ k := hcap (v i)
+      have hp : d (i - 1) = 2 := (hpred i hi hin hm).1
+      have hcr : 3 ≤ T.degree c := by
+        by_contra! h
+        apply hl
+        omega
+      have hbig := (hoff' i hi hin c hcC).2 hcr
+      have hs := hsum i hi hin ((C i).erase c) (Finset.erase_subset _ _)
+      rw [Finset.card_erase_of_mem hcC, hcard i hi hin] at hs
+      have he := Finset.sum_erase_add (s := C i) (F i) hcC
+      change _ + _ = b i at he
+      omega
+  have htel (j : ℕ) (hj : 1 ≤ j) (hjn : j ≤ n) :
+      subtreeScore G T U (v (j - 1)) (v j) =
+        ∑ i ∈ Finset.Icc j n, (1 - (m i : ℤ) + b i) := by
+    revert hj
+    induction hjn using Nat.decreasingInduction with
+    | of_succ j hjn ih =>
+      intro hj
+      have hI : Finset.Icc j n = insert j (Finset.Icc (j + 1) n) := by
+        ext i
+        simp only [Finset.mem_Icc, Finset.mem_insert]
+        omega
+      unfold subtreeScore at *
+      rw [cutSubtree_sum hT, hI, Finset.sum_insert (by simp)]
+      rw [← Finset.sum_erase_add (s := (T.neighborFinset (v j)).erase (v (j - 1))) (fun c =>
+        ∑ w ∈ cutSubtree T (v j) c, (1 - (leafIncidence G U w : ℤ))) (hnextMem j hj hjn)]
+      have he : j + 1 - 1 = j := by omega
+      rw [he] at ih
+      change 1 - (m j : ℤ) +
+        (b j + ∑ w ∈ cutSubtree T (v j) (v (j + 1)), (1 - (leafIncidence G U w : ℤ))) = _
+      rw [ih (by omega)]
+      omega
+    | self =>
+      intro _
+      have hI : Finset.Icc n n = {n} := Finset.Icc_self _
+      unfold subtreeScore
+      rw [cutSubtree_sum hT, hempty, Finset.sum_empty, hI, Finset.sum_singleton, hbend]
+      rfl
+  have h1 := htel 1 le_rfl hn
+  rw [← h1] at hcount
+  simpa [v] using hcount
+
+private theorem cutSubtree_eq_branch [Fintype V] {T : SimpleGraph V} (hT : T.IsTree)
+    {x y : V} (hxy : T.Adj x y) (j : BranchIndex T x y) :
+    cutSubtree T (branchHead j) (branchRoot j).val =
+      branchVertices (branchComponentEquiv hT hxy j) := by
+  let h := branchHead j
+  let r := (branchRoot j).val
+  have hr : r ∈ branchVertices (branchComponentEquiv hT hxy j) := by
+    exact mem_branchVertices.mpr ⟨(branchRoot j).property, rfl⟩
+  ext v
+  rw [mem_cutSubtree]
+  refine ⟨fun hv => by
+    by_contra hn
+    exact not_reachable_across_branch_stem hT hxy j hr hn hv, ?_⟩
+  intro hv
+  obtain ⟨hv, hvc⟩ := mem_branchVertices.mp hv
+  have hne (a : awayFromEdge x y) : a.val ≠ h :=
+    (branchHead_eq_or j).elim (fun hh => by simpa [h, hh] using a.property.1)
+      (fun hh => by simpa [h, hh] using a.property.2)
+  let f : T.induce (awayFromEdge x y) →g T.deleteEdges {s(h, r)} :=
+    ⟨Subtype.val, fun {a b} hab => deleteEdges_adj.mpr ⟨hab, fun he =>
+      (Sym2.eq_iff.mp (Set.mem_singleton_iff.mp he)).elim
+        (fun he => hne a he.1) (fun he => hne b he.2)⟩⟩
+  exact ((branchComponentEquiv hT hxy j).reachable_of_mem_supp rfl hvc).map f
+
+private theorem leafIncidence_image [Fintype V] {G : SimpleGraph V} {X : Finset V}
+    (U : Finset (↑X : Type _)) (v : (↑X : Type _)) :
+    leafIncidence G U v = #((U.image Subtype.val).filter fun u => G.Adj v.val u) := by
+  unfold leafIncidence
+  rw [← Finset.card_image_of_injective _ Subtype.val_injective]
+  congr 1
+  ext a
+  constructor
+  · intro ha
+    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp ha
+    obtain ⟨hu, huv⟩ := Finset.mem_filter.mp hu
+    exact Finset.mem_filter.mpr ⟨Finset.mem_image.mpr ⟨u, hu, rfl⟩, huv.symm⟩
+  · intro ha
+    obtain ⟨hu, hva⟩ := Finset.mem_filter.mp ha
+    obtain ⟨u, huU, he⟩ := Finset.mem_image.mp hu
+    exact Finset.mem_image.mpr ⟨u, Finset.mem_filter.mpr ⟨huU, he.symm ▸ hva.symm⟩, he⟩
+
+-- A predecessor can see only the same selected leaf as an external incidence at its successor.
+private theorem predecessor_incidence_count [Fintype V] {G : SimpleGraph V} {X : Finset V}
+    {J : Type*} [Fintype J] (u : J → (↑X : Type _)) (j : J)
+    {a z : (↑X : Type _)}
+    (hexchange : ∀ i t, i ≠ j → i ≠ t → G.Adj (u i).val z.val → ¬G.Adj (u t).val a.val)
+    (hm : 2 ≤ leafIncidence G (Finset.univ.image u) z) :
+    ∃ i, i ≠ j ∧ G.Adj (u i).val z.val ∧
+      leafIncidence G (Finset.univ.image u) a ≤ 1 ∧
+      leafIncidence G (Finset.univ.image u) a +
+        leafIncidence G (Finset.univ.image u) z ≤ max 3 #(Finset.univ.image u) := by
+  let U := Finset.univ.image u
+  let M (v : (↑X : Type _)) := U.filter fun b => G.Adj b.val v.val
+  change 2 ≤ #(M z) at hm
+  have hsource {v b : (↑X : Type _)} (hb : b ∈ M v) :
+      ∃ i, u i = b ∧ G.Adj (u i).val v.val := by
+    obtain ⟨hb, hadj⟩ := Finset.mem_filter.mp hb
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hb
+    exact ⟨i, rfl, hadj⟩
+  obtain ⟨i, hij, hiz⟩ : ∃ i, i ≠ j ∧ G.Adj (u i).val z.val := by
+    by_contra! hn
+    have hsub : M z ⊆ {u j} := by
+      intro b hb
+      obtain ⟨i, rfl, hi⟩ := hsource hb
+      have : i = j := by by_contra h; exact hn i h hi
+      simp [this]
+    have hc := Finset.card_le_card hsub
+    simp at hc
+    omega
+  refine ⟨i, hij, hiz, ?_⟩
+  change #(M a) ≤ 1 ∧ #(M a) + #(M z) ≤ max 3 #U
+  by_cases ha : M a = ∅
+  · have h := Finset.card_filter_le (s := U) (fun b => G.Adj b.val z.val)
+    exact ⟨by simp [ha], by simpa [ha, M] using h.trans (le_max_right 3 #U)⟩
+  · obtain ⟨b, hb⟩ := Finset.nonempty_iff_ne_empty.mpr ha
+    obtain ⟨t, rfl, hta⟩ := hsource hb
+    have hti : t = i := by
+      by_contra hn
+      exact hexchange i t hij (fun he => hn he.symm) hiz hta
+    rw [hti] at hta
+    have haSub : M a ⊆ {u i} := by
+      intro b hb
+      obtain ⟨t, rfl, ht⟩ := hsource hb
+      have : t = i := by by_contra hn; exact hexchange i t hij (fun he => hn he.symm) hiz ht
+      simp [this]
+    have hzSub : M z ⊆ {u i, u j} := by
+      intro b hb
+      obtain ⟨t, rfl, ht⟩ := hsource hb
+      by_cases htj : t = j
+      · simp [htj]
+      have : t = i := by by_contra hn; exact hexchange t i htj hn ht hta
+      simp [this]
+    have haCount := Finset.card_le_card haSub
+    have hzCount := (Finset.card_le_card hzSub).trans (Finset.card_insert_le _ _)
+    simp only [Finset.card_singleton] at haCount hzCount
+    have := le_max_left 3 #U
+    exact ⟨haCount, by omega⟩
+
+-- The exceptional branch counts x as its first path vertex.
+private theorem selected_branch_score [Fintype V]
+    {G : SimpleGraph V} {k : ℕ} (hk : 3 ≤ k) {X : Finset V}
+    {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
+    (hdeg : ∀ v, T.degree v ≤ k)
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
+      IsBoundedTreeOn G k Y R → #Y ≤ #X)
+    (hmin : ∀ R, IsBoundedTreeOn G k X R → #(leaves T) ≤ #(leaves R))
+    {w : V} (hw : w ∉ X) {x y : (↑X : Type _)} (hyw : G.Adj y.val w)
+    (hxy : T.Adj x y) (htight : T.degree x + T.degree y = k + 2)
+    (u : BranchIndex T x y → (↑X : Type _)) (hu : Function.Injective u)
+    (hbranch : ∀ i, u i ∈ branchVertices (branchComponentEquiv hT.2.1 hxy i) ∧
+      T.degree (u i) = 1)
+    (hindep : G.IsIndepSet (((leaves T).image Subtype.val : Finset V) : Set V))
+    (j : BranchIndex T x y)
+    (hxside : ∀ {i : BranchIndex T x y}, i ≠ j → branchHead i = x → branchHead j = x →
+      ∀ v ∈ branchVertices (branchComponentEquiv hT.2.1 hxy j), G.Adj (u i).val v.val →
+        ∃ c, T.Adj v c ∧ T.degree v + T.degree c = k + 2) :
+    let U := Finset.univ.image u
+    let m := leafIncidence G U
+    let exceptional := branchHead j = x ∧ T.degree x = 2 ∧ 2 ≤ m (branchRoot j).val
+    (if exceptional then 0 else 1) ≤ subtreeScore G T U (branchHead j) (branchRoot j).val := by
+  intro U m exceptional
+  let h := branchHead j
+  let r := (branchRoot j).val
+  let B := branchVertices (branchComponentEquiv hT.2.1 hxy j)
+  have hk' : 2 ≤ k := by omega
+  have hUc : #U = k := by
+    rw [Finset.card_image_of_injective _ hu, Finset.card_univ, card_branchIndex_of_tight hxy htight]
+  have hbound (v : (↑X : Type _)) : m v ≤ k := (Finset.card_filter_le _ _).trans_eq hUc
+  have hcut : cutSubtree T h r = B := cutSubtree_eq_branch hT.2.1 hxy j
+  have hrB : r ∈ B := hcut ▸ mem_cutSubtree.mpr Reachable.rfl
+  have hout {i : BranchIndex T x y} (hi : i ≠ j) : u i ∉ B := by
+    intro h
+    obtain ⟨hav, _⟩ := mem_branchVertices.mp h
+    obtain ⟨l, _, hl⟩ := existsUnique_branch_of_ne hT.2.1 hxy hav.1 hav.2
+    exact hi ((hl i (hbranch i).1).trans (hl j h).symm)
+  have hmleaf : m (u j) = 0 := by
+    apply Finset.card_eq_zero.mpr
+    apply Finset.eq_empty_iff_forall_notMem.mpr
+    intro a ha
+    obtain ⟨ha, hadj⟩ := Finset.mem_filter.mp ha
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp ha
+    exact hindep (Finset.mem_image.mpr ⟨u i, by simp [(hbranch i).2], rfl⟩)
+      (Finset.mem_image.mpr ⟨u j, by simp [(hbranch j).2], rfl⟩) hadj.ne hadj
+  have hexternal {v : (↑X : Type _)} (hm : 2 ≤ m v) :
+      ∃ i, i ≠ j ∧ G.Adj (u i).val v.val := by
+    by_contra! hn
+    have hsub : U.filter (fun a => G.Adj a.val v.val) ⊆ {u j} := by
+      intro a ha
+      obtain ⟨ha, hadj⟩ := Finset.mem_filter.mp ha
+      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp ha
+      have hi : i = j := by by_contra he; exact hn i he hadj
+      simp [hi]
+    have hc := Finset.card_le_card hsub
+    change 2 ≤ #(U.filter fun a => G.Adj a.val v.val) at hm
+    simp at hc
+    omega
+  have hRootLight (hn : ¬ exceptional) : m r ≤ 1 := by
+    by_contra! hm
+    obtain ⟨i, hi, hadj⟩ := hexternal hm
+    rcases branchHead_eq_or j with hj | hj
+    · have he := degree_eq_two_of_leaf_adj_to_child hk' hT hdeg hmin
+        (branchHead_adj_root j)
+        (fun he => ((mem_branchVertices.mp (hbranch i).1).choose).1 (he.trans hj))
+        (hbranch i).2 hadj
+        (fun he => hout hi (hcut ▸ mem_cutSubtree.mpr he))
+      exact hn ⟨hj, hj ▸ he, hm⟩
+    · exact (boundary_incidence_y_branch hk' hT hdeg hmax hw hyw hxy htight hi hj
+        (hbranch i).2 (hbranch i).1 hrB hadj).1 rfl
+  have hleafCut : u j ∈ cutSubtree T h r := by
+    rw [hcut]
+    exact (hbranch j).1
+  obtain ⟨q₀, hq₀⟩ := (mem_cutSubtree.mp hleafCut).exists_isPath
+  let q := q₀.mapLe (deleteEdges_le {s(h, r)})
+  have hq : q.IsPath := hq₀.mapLe _
+  have hqB (i : ℕ) : q.getVert i ∈ B := by
+    rw [← hcut]
+    exact mem_cutSubtree.mpr (by simpa [q] using (q₀.take i).reachable)
+  let R := q.cons (branchHead_adj_root j)
+  have hR : R.IsPath := by
+    apply (Walk.cons_isPath_iff _ _).mpr
+    refine ⟨hq, ?_⟩
+    intro hh
+    obtain ⟨i, hi, _⟩ := Walk.mem_support_iff_exists_getVert.mp hh
+    have hB := (mem_branchVertices.mp (hi ▸ hqB i)).choose
+    exact (branchHead_eq_or j).elim hB.1 hB.2
+  have hlocal (i : ℕ) (hi : i < q.length) (hm : 2 ≤ m (q.getVert (i + 1))) :
+      T.degree (q.getVert i) = 2 ∧ m (q.getVert i) ≤ 1 ∧
+        m (q.getVert i) + m (q.getVert (i + 1)) ≤ k := by
+    obtain ⟨tail, htail⟩ := path_step hq hi
+    obtain ⟨t, ht, hadj, ha, hsum⟩ := predecessor_incidence_count u j
+      (fun b c hb hc hadj => no_two_branch_predecessor_incidences hk' hT hdeg hmax hmin
+        hw hyw hxy htight u hu hbranch hb hc _ (hqB i) (hqB (i + 1)) _ tail htail hadj) hm
+    refine ⟨branch_predecessor_degree_eq_two hk' hT hdeg hmin hxy u hbranch ht
+      _ (hqB i) (hqB (i + 1)) _ tail htail hadj, ha, ?_⟩
+    change m (q.getVert i) + m (q.getVert (i + 1)) ≤ max 3 #U at hsum
+    rwa [hUc, max_eq_right hk] at hsum
+  have applyPath {a : (↑X : Type _)} (P : T.Walk a (u j)) (hP : P.IsPath)
+      (e : ℕ) (he : e = 1 ∨ e = 2) (hlen : P.length = e + q.length)
+      (hshift : ∀ i, P.getVert (e + i) = q.getVert i)
+      (hstem : P.getVert (e - 1) = h)
+      (hfirst : m (P.getVert 1) ≤ 1)
+      (hdegree : e = 2 → T.degree (P.getVert 1) = 2 ∧ m (P.getVert 1) = 0) :
+      1 ≤ subtreeScore G T U a (P.getVert 1) := by
+    let v := P.getVert
+    have hvroot : v e = r := by simpa [v] using hshift 0
+    have hprev (i : ℕ) (hi : 1 ≤ i) (hin : i ≤ P.length) :
+        T.Adj (v (i - 1)) (v i) := by
+      have he : i - 1 + 1 = i := by omega
+      simpa [v, he] using P.adj_getVert_succ (i := i - 1) (by omega)
+    have hsub (i : ℕ) (hi : e ≤ i) (hin : i ≤ P.length) :
+        cutSubtree T (v (i - 1)) (v i) ⊆ B := by
+      revert hin
+      induction hi with
+      | refl =>
+        intro _
+        simpa only [v, hvroot, hstem, hcut] using (Subset.rfl : B ⊆ B)
+      | @step i hi ih =>
+        intro hin
+        have hne : v (i + 1) ≠ v (i - 1) := by
+          intro h
+          have := hP.getVert_injOn (x₁ := i + 1) (x₂ := i - 1)
+            (by change i + 1 ≤ P.length; omega) (by change i - 1 ≤ P.length; omega) h
+          omega
+        simpa using (cutSubtree_child_subset hT.2.1 (P.adj_getVert_succ (i := i) (by omega)) hne).trans
+          (ih (by omega))
+    have hp (i : ℕ) (hi : 1 ≤ i) (hin : i ≤ P.length) (hm : 2 ≤ m (v i)) :
+        T.degree (v (i - 1)) = 2 ∧ m (v (i - 1)) ≤ 1 ∧ m (v (i - 1)) + m (v i) ≤ k := by
+      have hne : i ≠ 1 := by
+        intro h
+        rw [h] at hm
+        exact (not_le_of_gt hm) hfirst
+      by_cases hie : i ≤ e
+      · have hei : e = 2 := by omega
+        have h : i - 1 = 1 := by omega
+        rw [h, (hdegree hei).1, (hdegree hei).2, Nat.zero_add]
+        exact ⟨rfl, by omega, hbound _⟩
+      · let t := i - e - 1
+        have hEq : e + t + 1 = i := by dsimp [t]; omega
+        have hEq' : e + t = i - 1 := by omega
+        have hEq'' : e + (t + 1) = i := by omega
+        have ht : t < q.length := by omega
+        have hshift' := hshift (t + 1)
+        rw [hEq''] at hshift'
+        have hshift₀ := hshift t
+        rw [hEq'] at hshift₀
+        rw [show v i = q.getVert (t + 1) from hshift'] at hm
+        change T.degree (P.getVert (i - 1)) = 2 ∧
+          m (P.getVert (i - 1)) ≤ 1 ∧ m (P.getVert (i - 1)) + m (P.getVert i) ≤ k
+        rw [hshift₀, hshift']
+        exact hlocal t ht hm
+    refine subtreeScore_ge_one_of_path hk hT.2.1 U hUc.le hdeg P hP (by omega)
+      (hbranch j).2 hmleaf hfirst
+      (fun i hi hin hm => ⟨(hp i hi hin.le hm).1, (hp i hi hin.le hm).2.2⟩) ?_ ?_ ?_
+    · intro i hi hin hm
+      by_contra! h
+      exact (not_le_of_gt hm) (by simpa using (hp (i + 1) (by omega) (by omega) h).2.1)
+    · intro i hi hin hm
+      have hie : e ≤ i := by
+        by_contra! h
+        have heq : i = 1 := by omega
+        rw [heq] at hm
+        exact (not_le_of_gt hm) hfirst
+      have hiB : v i ∈ B := hsub i hie hin.le (mem_cutSubtree.mpr Reachable.rfl)
+      obtain ⟨t, ht, hadj⟩ := hexternal hm
+      rcases branchHead_eq_or j with hj | hj
+      · rcases branchHead_eq_or t with ht' | ht'
+        · exact hxside ht ht' hj _ hiB hadj
+        · exact boundary_incidence_x_branch hk' hT hdeg hmax hw hyw hxy htight ht' hj
+            (hbranch t).2 (hbranch t).1 hiB hadj
+      · exact (boundary_incidence_y_branch hk' hT hdeg hmax hw hyw hxy htight ht hj
+          (hbranch t).2 (hbranch t).1 hiB hadj).2
+    · intro i hi hin c hc hcp hcs
+      have hnext := P.adj_getVert_succ hin
+      have hne : v (i + 1) ≠ v (i - 1) := by
+        intro h
+        have := hP.getVert_injOn (x₁ := i + 1) (x₂ := i - 1)
+          (by change i + 1 ≤ P.length; omega) (by change i - 1 ≤ P.length; omega) h
+        omega
+      have hthree : 3 ≤ T.degree (v i) := by
+        have hsub : {c, v (i + 1), v (i - 1)} ⊆ T.neighborFinset (v i) := by
+          rw [Finset.insert_subset_iff, Finset.insert_subset_iff, Finset.singleton_subset_iff]
+          exact ⟨(T.mem_neighborFinset _ _).mpr hc, (T.mem_neighborFinset _ _).mpr hnext,
+            (T.mem_neighborFinset _ _).mpr (hprev i hi hin.le).symm⟩
+        have hcard := Finset.card_le_card hsub
+        rwa [Finset.card_insert_of_notMem (by
+          change c ∉ {v (i + 1), v (i - 1)}
+          exact fun hv => (Finset.mem_insert.mp hv).elim hcs
+            (fun hv => hcp (Finset.mem_singleton.mp hv))),
+          Finset.card_insert_of_notMem (by simp [hne]), Finset.card_singleton,
+          card_neighborFinset_eq_degree] at hcard
+      have hie : e ≤ i := by
+        by_contra! hh
+        have hei : e = 2 := by omega
+        have hi' : i = 1 := by omega
+        rw [hi', (hdegree hei).1] at hthree
+        omega
+      have hQ := (cutSubtree_child_subset hT.2.1 hc hcp).trans (hsub i hie hin.le)
+      have hoff (t : BranchIndex T x y) : u t ∉ cutSubtree T (v i) c := by
+        intro ht
+        by_cases htj : t = j
+        · subst t
+          have h := cutSubtree_child_subset hT.2.1 hnext hcs.symm
+            (path_leaf_mem_cutSubtree hP hin)
+          have hreach := mem_cutSubtree.mp h
+          rw [Sym2.eq_swap (a := c) (b := v i)] at hreach
+          exact not_reachable_across_tree_cut hT.2.1 hc hreach (mem_cutSubtree.mp ht) Reachable.rfl
+        · exact hout htj (hQ ht)
+      exact branch_off_path_incidence_bounds hk hT hdeg hmax hmin hw hyw hxy htight u hbranch
+        hindep hc hthree hQ hoff (fun hij hi hj z hz => hxside hij hi hj z (hQ hz))
+  by_cases he : exceptional
+  · have hj : h = x := he.1
+    have hyh : T.Adj y h := hj.symm ▸ hxy.symm
+    let P := R.cons hyh
+    have hp : P.IsPath := by
+      apply (Walk.cons_isPath_iff _ _).mpr
+      refine ⟨hR, ?_⟩
+      simp only [R, Walk.support_cons, List.mem_cons]
+      rintro (heq | heq)
+      · exact hyh.ne heq
+      · obtain ⟨i, hi, _⟩ := Walk.mem_support_iff_exists_getVert.mp heq
+        exact (mem_branchVertices.mp (hi ▸ hqB i)).choose.2 rfl
+    have hmX : m h = 0 := by
+      have hEq (a : (↑X : Type _)) : m a =
+          #((Finset.univ.image (fun i => (u i).val)).filter fun b => G.Adj a.val b) := by
+        change leafIncidence G U a = _
+        rw [leafIncidence_image]
+        have hImage : U.image Subtype.val = Finset.univ.image (fun i => (u i).val) := by
+          simp only [U, Finset.image_image, Function.comp_def]
+        rw [hImage]
+      have hh := (branch_leaves_head_incidence hT hdeg hmax hmin hw hyw hxy htight u hu hbranch).2.2
+      rw [hj, hEq]
+      exact (hh j he.1 he.2.1 (by simpa only [← hEq] using he.2.2)).1
+    have hdegH : T.degree h = 2 := hj ▸ he.2.1
+    have hs := applyPath P hp 2 (Or.inr rfl) (by simp [P, R]; omega)
+      (fun i => by simp [P, R, Walk.getVert_cons]) (by simp [P])
+      (by change m h ≤ 1; omega) (fun _ => ⟨hdegH, hmX⟩)
+    have hs' : 1 ≤ subtreeScore G T U y h := by simpa [P] using hs
+    have hsingle : (T.neighborFinset h).erase y = {r} := by
+      have hr : r ∈ (T.neighborFinset h).erase y := by
+        exact Finset.mem_erase.mpr ⟨(branchRoot j).property.2,
+          (T.mem_neighborFinset _ _).mpr (branchHead_adj_root j)⟩
+      have hc : #((T.neighborFinset h).erase y) = 1 := by
+        rw [Finset.card_erase_of_mem ((T.mem_neighborFinset _ _).mpr hyh.symm),
+          card_neighborFinset_eq_degree, hdegH]
+      exact Finset.eq_singleton_iff_unique_mem.mpr ⟨hr, fun z hz =>
+        Finset.card_le_one.mp hc.le z hz r hr⟩
+    unfold subtreeScore at hs'
+    rw [cutSubtree_sum hT.2.1, hsingle, Finset.sum_singleton] at hs'
+    change 1 ≤ 1 - (m h : ℤ) + subtreeScore G T U h r at hs'
+    rw [hmX] at hs'
+    rw [ite_eq_left he]
+    change 0 ≤ subtreeScore G T U h r
+    omega
+  · have hs := applyPath R hR 1 (Or.inl rfl) (by simp [R]; omega)
+      (fun i => by simp [R, Walk.getVert_cons]) rfl
+      (by simpa [R] using hRootLight he) (fun h => by omega)
+    simpa [R, he] using hs
+
 private noncomputable def tightNeighbors [Fintype V] (T : SimpleGraph V) (k : ℕ) (y : V) :
     Finset V :=
   (T.neighborFinset y).filter fun x => T.degree x + T.degree y = k + 2
