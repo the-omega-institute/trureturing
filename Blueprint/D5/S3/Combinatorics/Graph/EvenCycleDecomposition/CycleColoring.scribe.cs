@@ -12,13 +12,13 @@ internal sealed class CycleColoringDocument : IScribeDocumentDefinition
         H("Colored even cycle decompositions"),
         Blocks(
             Definition("cycle-word", "CycleWord", "Cyclic words",
-                "A word on the vertex set Fin n stores a vertex at every cyclic position. Its length is four plus a natural number. The edges join successive positions, including the last to the first, and store the smaller endpoint first."),
+                "A word stores a natural number and a map from cyclic positions to vertices in Fin n. The number of positions is the stored number plus four. The edges join successive positions, including the last to the first, with endpoints in nondecreasing order."),
             Definition("even-cycle", "IsEvenCycle", "Simple even cycles",
                 "A word represents a simple even cycle when its length is even and its vertex map is injective."),
             Theorem("unique-edge-position", "edgeAt_injective", "Unique position of each edge",
                 "In a simple even cycle, two distinct cyclic positions cannot give the same undirected edge. Equal pairs would identify either the starting positions or both positions after swapping the endpoints. The second possibility would make two successor steps return to their start."),
             Theorem("cycle-on-one-side", "internal_filter_eq_edges_or_empty", "Cycles inside closed vertex sets",
-                "If membership of a vertex set agrees at the endpoints of every edge of a simple even cycle, traversal around the word propagates membership from its first vertex. The internal edge set is then the whole cycle or empty."),
+                "If membership of a vertex set agrees at the endpoints of every edge of a cyclic word, traversal around the word propagates membership from its first vertex. The internal edge set is then the whole edge set of the word or empty."),
             Definition("colored-family", "IsDecomposition", "Exact colored partitions",
                 "The family must consist of simple even cycles. Their edge sets are pairwise disjoint and their union equals the specified graph edge set. Distinct cycles of the same color have disjoint vertex sets."),
             Theorem("unique-cycle", "mem_graph_iff_existsUnique_cycle", "The cycle containing an edge",
@@ -32,7 +32,7 @@ internal sealed class CycleColoringDocument : IScribeDocumentDefinition
 
     private static DocumentBlock Definition(string id, string declaration, string title, string prose) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + declaration), H(title),
-            StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
+            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
             Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
 
     private static DocumentBlock Theorem(string id, string declaration, string title, string prose) =>
