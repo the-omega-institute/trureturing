@@ -1,0 +1,496 @@
+/- GID: D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/Spectrum
+   generality: I
+   mirror-B: D5/B/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/Spectrum
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Two weighted retention sectors have exactly twelve rational half-retention fixed pairs. -/
+
+import Mathlib.Tactic
+
+/-!
+# Algebraic classification of half-retention sector pairs
+-/
+
+namespace D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.Spectrum
+
+/-- On one uncoupled four-slot orbit, the two half-retention spectral sectors
+have exactly the zero, flat, and constant-direction-dominant solutions. -/
+private theorem diagonal_orbit {u v scale : ℝ}
+    (uLaw : ((5*u+3*v)/8)^2 = scale*u)
+    (vLaw : ((u+7*v)/8)^2 = scale*v) :
+    (u = 0 ∧ v = 0) ∨ (u = scale ∧ v = scale) ∨
+      (u = 9*scale/4 ∧ v = scale/4) := by
+  by_cases same : u = v
+  · subst v
+    have factors : u * (u - scale) = 0 := by nlinarith only [uLaw]
+    rcases mul_eq_zero.mp factors with zero | flat
+    · exact Or.inl ⟨zero, zero⟩
+    · have eq := sub_eq_zero.mp flat
+      exact Or.inr (Or.inl ⟨eq, eq⟩)
+  · have weight : (u-v) * ((3*u+5*v)/8 - scale) = 0 := by
+      linear_combination uLaw - vLaw
+    have scale_eq : (3*u+5*v)/8 = scale :=
+      sub_eq_zero.mp ((mul_eq_zero.mp weight).resolve_left (sub_ne_zero.mpr same))
+    have ratio : (u-v) * (u-9*v) = 0 := by
+      linear_combination 64*uLaw - 64*u*scale_eq
+    have u_eq : u = 9*v :=
+      sub_eq_zero.mp ((mul_eq_zero.mp ratio).resolve_left (sub_ne_zero.mpr same))
+    exact Or.inr (Or.inr ⟨by linarith only [scale_eq,u_eq], by linarith only [scale_eq,u_eq]⟩)
+
+/-- A nonzero coupling at a fixed point requires equal starting occupations. -/
+private theorem coupling_implies_equal_occupation {u0 u1 d0 d1 x scale : ℝ} (positive : 0 < scale)
+    (coupled : x ≠ 0)
+    (first : ((u0+d0)/2)^2 + (x/2)^2 = scale*u0)
+    (second : ((u1+d1)/2)^2 + (x/2)^2 = scale*u1)
+    (off : ((u0+d0)/2 + (u1+d1)/2) * (x/2) = scale*x) : d0 = d1 := by
+  have prod : x * (((u0+d0)/2 + (u1+d1)/2)/2 - scale) = 0 := by
+    linear_combination off
+  have sum : ((u0+d0)/2 + (u1+d1)/2)/2 = scale :=
+    sub_eq_zero.mp ((mul_eq_zero.mp prod).resolve_left coupled)
+  have balance : scale * (d0-d1) = 0 := by
+    linear_combination first - second - ((u0+d0)-(u1+d1))*sum
+  exact sub_eq_zero.mp ((mul_eq_zero.mp balance).resolve_left positive.ne')
+
+/-- Distinct scalar eigenvalues of one common diagonal branch have product
+one sixty-fourth and rational values when their multiplicities are prescribed. -/
+private theorem equal_occupation_spectrum {h l k scale : ℝ}
+    (high : 1/8 < h) (different : h ≠ l) (kpos : 0 < k)
+    (hiLaw : (h/2+1/16)^2 = scale*h)
+    (loLaw : (l/2+1/16)^2 = scale*l)
+    (mass : k*h + (8-k)*l = 1) :
+    k < 4 ∧ h = (8-k)/(8*k) ∧ l = k/(8*(8-k)) := by
+  have prod : (h-l) * (h*l-1/64) = 0 := by
+    linear_combination 4*l*hiLaw - 4*h*loLaw
+  have hl : h*l = 1/64 :=
+    sub_eq_zero.mp ((mul_eq_zero.mp prod).resolve_left (sub_ne_zero.mpr different))
+  have factor : (h-1/8) * (k*h-(8-k)/8) = 0 := by
+    linear_combination h*mass - (8-k)*hl
+  have kh : k*h = (8-k)/8 :=
+    sub_eq_zero.mp ((mul_eq_zero.mp factor).resolve_left (sub_ne_zero.mpr (ne_of_gt high)))
+  have rank : k < 4 := by nlinarith [mul_pos kpos (sub_pos.mpr high)]
+  have one := (eq_div_iff (by positivity : 8*k ≠ 0)).2 (by nlinarith only [kh] : h*(8*k)=8-k)
+  have two : l * (8*(8-k)) = k := by
+    have e : (8-k)*l = 8*k*(h*l) := by linear_combination -8*l*kh
+    rw [hl] at e
+    nlinarith only [e]
+  exact ⟨rank,one,(eq_div_iff (by linarith : 8*(8-k) ≠ 0)).2 two⟩
+
+/-- A two-dimensional symmetric projection written by its two diagonal entries
+and the common off-diagonal entry. -/
+def ProjectionEntries (a b x : ℝ) : Prop :=
+  a*a+x*x=a ∧ b*b+x*x=b ∧ (a+b)*x=x
+
+private theorem zero_or_one {x : ℝ} (idempotent : x*x=x) : x=0 ∨ x=1 := by
+  have factor : x*(x-1)=0 := by linear_combination idempotent
+  exact (mul_eq_zero.mp factor).imp id sub_eq_zero.mp
+
+private theorem projection_trace_cases {a b x : ℝ} (p : ProjectionEntries a b x) :
+    (a=0 ∧ b=0 ∧ x=0) ∨ a+b=1 ∨ (a=1 ∧ b=1 ∧ x=0) := by
+  rcases p with ⟨ha,hb,hx⟩
+  by_cases x0 : x=0
+  · subst x
+    obtain (rfl | rfl) := zero_or_one (by simpa using ha)
+    all_goals
+      obtain (rfl | rfl) := zero_or_one (by simpa using hb)
+      all_goals norm_num
+  · have factor : (a+b-1)*x=0 := by linear_combination hx
+    exact Or.inr (Or.inl (sub_eq_zero.mp ((mul_eq_zero.mp factor).resolve_right x0)))
+
+private theorem balanced_rank_one {a b x : ℝ} (p : ProjectionEntries a b x)
+    (trace : a+b=1) (balanced : a=b) :
+    a=1/2 ∧ b=1/2 ∧ (x=1/2 ∨ x= -1/2) := by
+  have a_half : a=1/2 := by linarith
+  have b_half : b=1/2 := by linarith
+  have xSq := p.1
+  rw [a_half] at xSq
+  have factor : (x-1/2)*(x+1/2)=0 := by linear_combination xSq
+  exact ⟨a_half,b_half,(mul_eq_zero.mp factor).imp sub_eq_zero.mp (fun eq => by linarith only [eq])⟩
+
+/-- The equal-occupation high eigenspace is one of the five authored
+projection pairs. The tuple lists the two diagonal and one off-diagonal entry. -/
+private theorem invariant_projection_pairs {a b x c d y : ℝ}
+    (m : ProjectionEntries a b x) (n : ProjectionEntries c d y)
+    (equal : a+3*c=b+3*d) (positive : 0 < (a+b)+3*(c+d))
+    (lowRank : (a+b)+3*(c+d)<4) :
+    ((a,b,x),(c,d,y)) = ((1/2,1/2,1/2),(0,0,0)) ∨
+    ((a,b,x),(c,d,y)) = ((1/2,1/2,-1/2),(0,0,0)) ∨
+    ((a,b,x),(c,d,y)) = ((1,1,0),(0,0,0)) ∨
+    ((a,b,x),(c,d,y)) = ((0,0,0),(1/2,1/2,1/2)) ∨
+    ((a,b,x),(c,d,y)) = ((0,0,0),(1/2,1/2,-1/2)) := by
+  rcases projection_trace_cases m with ⟨rfl,rfl,rfl⟩ | mt | ⟨rfl,rfl,rfl⟩ <;>
+    rcases projection_trace_cases n with ⟨rfl,rfl,rfl⟩ | nt | ⟨rfl,rfl,rfl⟩
+  all_goals try linarith
+  · obtain ⟨rfl,rfl,rfl | rfl⟩ := balanced_rank_one n nt (by linarith)
+    · exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
+  · obtain ⟨rfl,rfl,rfl | rfl⟩ := balanced_rank_one m mt (by linarith)
+    · exact Or.inl rfl
+    · exact Or.inr (Or.inl rfl)
+  · exact Or.inr (Or.inr (Or.inl rfl))
+
+/-- The quadratic matrix equation in the three symmetric sector entries. -/
+def quadraticEntries (a b x sum product : ℝ) : Prop :=
+  a*a+x*x=sum*a-product ∧ b*b+x*x=sum*b-product ∧ (a+b)*x=sum*x
+
+/-- Subtracting the lower root and rescaling the spectral gap gives a
+symmetric idempotent. -/
+private theorem projection_of_quadratic {a b x hi lo : ℝ} (different : hi ≠ lo)
+    (law : quadraticEntries a b x (hi+lo) (hi*lo)) :
+    ProjectionEntries ((a-lo)/(hi-lo)) ((b-lo)/(hi-lo)) (x/(hi-lo)) := by
+  have denom := sub_ne_zero.mpr different
+  rcases law with ⟨first,second,off⟩
+  unfold ProjectionEntries
+  constructor
+  · field_simp [denom]
+    linear_combination first
+  constructor
+  · field_simp [denom]
+    linear_combination second
+  · field_simp [denom]
+    linear_combination off
+
+/-- A symmetric quadratic identity has a positive root discriminant if the
+matrix has unequal diagonal entries or a nonzero off-diagonal entry. -/
+private theorem positive_discriminant_of_nonscalar {a b x sum product : ℝ}
+    (law : quadraticEntries a b x sum product) (nonScalar : a ≠ b ∨ x ≠ 0) :
+    0 < sum^2-4*product := by
+  rcases law with ⟨first,second,off⟩
+  have trace : a+b=sum := by
+    rcases nonScalar with ab | x0
+    · have h : (a-b)*(a+b-sum)=0 := by linear_combination first-second
+      exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr ab))
+    · have h : (a+b-sum)*x=0 := by linear_combination off
+      exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_right x0)
+  have eq : sum^2-4*product=(a-b)^2+4*x^2 := by
+    linear_combination -4*first - (sum+a+b-4*a)*trace
+  rw [eq]
+  rcases nonScalar with h | h
+  · nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr h), sq_nonneg x]
+  · nlinarith [sq_pos_of_ne_zero h, sq_nonneg (a-b)]
+
+/-- Two different scalar solutions to the common quadratic force a positive
+root discriminant, including the case of two scalar sectors. -/
+private theorem positive_discriminant_of_distinct_scalars {a b sum product : ℝ} (different : a ≠ b)
+    (first : a*a = sum*a-product) (second : b*b=sum*b-product) : 0 < sum^2-4*product := by
+  apply positive_discriminant_of_nonscalar (a := a) (b := b) (x := 0) _ (Or.inl different)
+  exact ⟨by simpa using first,by simpa using second,by simp⟩
+
+private theorem projection_trace_range {a b x : ℝ} (p : ProjectionEntries a b x) :
+    0 ≤ a+b ∧ a+b ≤ 2 := by
+  rcases projection_trace_cases p with ⟨rfl,rfl,rfl⟩ | tr | ⟨rfl,rfl,rfl⟩ <;> norm_num [*]
+
+private theorem projection_trace_zero {a b x : ℝ} (p : ProjectionEntries a b x) (tr : a+b=0) :
+    a=0 ∧ b=0 ∧ x=0 := by
+  rcases projection_trace_cases p with k | k | ⟨rfl,rfl,rfl⟩
+  · exact k
+  · linarith
+  · norm_num at tr
+
+private theorem projection_trace_two {a b x : ℝ} (p : ProjectionEntries a b x) (tr : a+b=2) :
+    a=1 ∧ b=1 ∧ x=0 := by
+  rcases projection_trace_cases p with ⟨rfl,rfl,rfl⟩ | k | k
+  · norm_num at tr
+  · linarith
+  · exact k
+
+private theorem real_roots {s p : ℝ} (positive : 0 < s^2-4*p) :
+    ∃ hi lo : ℝ, lo < hi ∧ hi+lo=s ∧ hi*lo=p := by
+  let delta := Real.sqrt (s^2-4*p)
+  have pos : 0 < delta := Real.sqrt_pos.2 positive
+  have square : delta^2 = s^2-4*p := Real.sq_sqrt positive.le
+  refine ⟨(s+delta)/2,(s-delta)/2,by linarith,by ring,?_⟩
+  nlinarith only [square]
+
+/-- Any nonuniform equal-occupation solution has one of the five high
+projection pairs, with the two exact spectral values determined by its rank. -/
+private theorem equal_occupation_classification {a b x c d y s : ℝ}
+    (m : quadraticEntries a b x s (1/64)) (n : quadraticEntries c d y s (1/64))
+    (trace : (a+b)+3*(c+d)=1) (balanced : a+3*c=b+3*d) :
+    ((a,b,x),(c,d,y)) = ((1/8,1/8,0),(1/8,1/8,0)) ∨
+    ∃ hi lo k : ℝ, lo < hi ∧ 0 < k ∧ k < 4 ∧
+      hi=(8-k)/(8*k) ∧ lo=k/(8*(8-k)) ∧
+      let M := ((a-lo)/(hi-lo),(b-lo)/(hi-lo),x/(hi-lo))
+      let N := ((c-lo)/(hi-lo),(d-lo)/(hi-lo),y/(hi-lo))
+      k = M.1+M.2.1+3*(N.1+N.2.1) ∧
+      ((M,N) = ((1/2,1/2,1/2),(0,0,0)) ∨ (M,N) = ((1/2,1/2,-1/2),(0,0,0)) ∨
+       (M,N) = ((1,1,0),(0,0,0)) ∨ (M,N) = ((0,0,0),(1/2,1/2,1/2)) ∨
+       (M,N) = ((0,0,0),(1/2,1/2,-1/2))) := by
+  by_cases uniform : ((a,b,x),(c,d,y)) = ((1/8,1/8,0),(1/8,1/8,0))
+  · exact Or.inl uniform
+  have discr : 0 < s^2-4*(1/64) := by
+    by_cases M : a≠b ∨ x≠0
+    · exact positive_discriminant_of_nonscalar m M
+    by_cases N : c≠d ∨ y≠0
+    · exact positive_discriminant_of_nonscalar n N
+    push Not at M N
+    obtain ⟨rfl,rfl⟩ := M
+    obtain ⟨rfl,rfl⟩ := N
+    apply positive_discriminant_of_distinct_scalars (a := a) (b := c)
+    · intro eq
+      subst c
+      have h : a=1/8 := by linarith
+      exact uniform (by rw [h])
+    · simpa using m.1
+    · simpa using n.1
+  obtain ⟨hi,lo, ordered, rootSum, rootProd⟩ := real_roots discr
+  have gap : hi-lo ≠ 0 := sub_ne_zero.mpr (ne_of_gt ordered)
+  have M := projection_of_quadratic (ne_of_gt ordered) (show quadraticEntries a b x (hi+lo) (hi*lo) by simpa [rootSum,rootProd] using m)
+  have N := projection_of_quadratic (ne_of_gt ordered) (show quadraticEntries c d y (hi+lo) (hi*lo) by simpa [rootSum,rootProd] using n)
+  let u := (a-lo)/(hi-lo)+(b-lo)/(hi-lo)
+  let v := (c-lo)/(hi-lo)+(d-lo)/(hi-lo)
+  let k := u+3*v
+  obtain ⟨u0,u2⟩ := projection_trace_range M
+  obtain ⟨v0,v2⟩ := projection_trace_range N
+  change 0≤u at u0
+  change u≤2 at u2
+  change 0≤v at v0
+  change v≤2 at v2
+  have mass : k*hi+(8-k)*lo=1 := by
+    change (u+3*v)*hi+(8-(u+3*v))*lo=1
+    unfold u v
+    field_simp [gap]
+    linear_combination (hi-lo)*trace
+  have nonzero : 0 < k := by
+    by_contra! fail
+    have uz : u=0 := by dsimp [k] at fail; linarith
+    have vz : v=0 := by dsimp [k] at fail; linarith
+    obtain ⟨e1,e2,e3⟩ := projection_trace_zero M uz
+    obtain ⟨e4,e5,e6⟩ := projection_trace_zero N vz
+    rw [div_eq_zero_iff] at e1 e2 e3 e4 e5 e6
+    have aa := sub_eq_zero.mp (e1.resolve_right gap)
+    have bb := sub_eq_zero.mp (e2.resolve_right gap)
+    have cc := sub_eq_zero.mp (e4.resolve_right gap)
+    have dd := sub_eq_zero.mp (e5.resolve_right gap)
+    have l : lo=1/8 := by linarith
+    exact uniform (by simp [aa,bb,cc,dd,l,e3.resolve_right gap,e6.resolve_right gap])
+  have belowEight : k<8 := by
+    by_contra! fail
+    have uz : u=2 := by dsimp [k] at fail; linarith
+    have vz : v=2 := by dsimp [k] at fail; linarith
+    obtain ⟨e1,e2,e3⟩ := projection_trace_two M uz
+    obtain ⟨e4,e5,e6⟩ := projection_trace_two N vz
+    rw [div_eq_iff gap] at e1 e2 e4 e5
+    rw [div_eq_zero_iff] at e3 e6
+    have aa : a=hi := by linarith only [e1]
+    have bb : b=hi := by linarith only [e2]
+    have cc : c=hi := by linarith only [e4]
+    have dd : d=hi := by linarith only [e5]
+    have h : hi=1/8 := by linarith
+    exact uniform (by simp [aa,bb,cc,dd,h,e3.resolve_right gap,e6.resolve_right gap])
+  have high : 1/8 < hi := by
+    nlinarith only [mass, mul_pos (sub_pos.mpr belowEight) (sub_pos.mpr ordered)]
+  let q := (s+1/4)/4
+  have hiLaw : (hi/2+1/16)^2=q*hi := by
+    dsimp [q]
+    linear_combination hi/4*rootSum - rootProd/4
+  have loLaw : (lo/2+1/16)^2=q*lo := by
+    dsimp [q]
+    linear_combination lo/4*rootSum - rootProd/4
+  obtain ⟨kt,he,le⟩ := equal_occupation_spectrum high (ne_of_gt ordered) nonzero hiLaw loLaw mass
+  refine Or.inr ⟨hi,lo,k,ordered,nonzero,kt,he,le,rfl,?_⟩
+  refine invariant_projection_pairs M N ?_ nonzero kt
+  field_simp [gap]
+  linear_combination balanced
+
+abbrev Entries (R : Type) := (R × R × R) × (R × R × R)
+
+def weight {K : Type} [CommSemiring K] (q : Entries K) : K :=
+  q.1.1+q.1.2.1+3*(q.2.1+q.2.2.1)
+
+def diagonal0 {K : Type} [Field K] (q : Entries K) : K := (q.1.1+3*q.2.1)/4
+def diagonal1 {K : Type} [Field K] (q : Entries K) : K := (q.1.2.1+3*q.2.2.1)/4
+
+def halfAndSquare {K : Type} [Field K] (d0 d1 : K) (e : K × K × K) : K × K × K :=
+  let a := (e.1+d0)/2
+  let b := (e.2.1+d1)/2
+  let u := e.2.2/2
+  (a*a+u*u,b*b+u*u,(a+b)*u)
+
+def squareBeat {K : Type} [Field K] (q : Entries K) : Entries K :=
+  (halfAndSquare (diagonal0 q) (diagonal1 q) q.1,
+    halfAndSquare (diagonal0 q) (diagonal1 q) q.2)
+
+def multiply {K : Type} [CommSemiring K] (c : K) (q : Entries K) : Entries K :=
+  ((c*q.1.1,c*q.1.2.1,c*q.1.2.2),(c*q.2.1,c*q.2.2.1,c*q.2.2.2))
+
+abbrev sector_nonnegative (e : ℚ × ℚ × ℚ) : Prop :=
+  0≤e.1 ∧ 0≤e.2.1 ∧ 0≤e.1*e.2.1-e.2.2^2
+
+def rationalFrames : Fin 12 → Entries ℚ :=
+  ![((0,1/4,0),(0,1/4,0)), ((1/4,0,0),(1/4,0,0)),
+    ((0,3/4,0),(0,1/12,0)), ((3/4,0,0),(1/12,0,0)),
+    ((1/7,9/28,0),(1/7,1/28,0)), ((9/28,1/7,0),(1/28,1/7,0)),
+    ((1/8,1/8,0),(1/8,1/8,0)),
+    ((25/56,25/56,3/7),(1/56,1/56,0)), ((25/56,25/56,-3/7),(1/56,1/56,0)),
+    ((3/8,3/8,0),(1/24,1/24,0)),
+    ((3/40,3/40,0),(17/120,17/120,1/15)), ((3/40,3/40,0),(17/120,17/120,-1/15))]
+
+/-- The exact candidate set consists of twelve different rational fixed pairs. -/
+private theorem rationalFrames_valid (i : Fin 12) :
+    sector_nonnegative (rationalFrames i).1 ∧ sector_nonnegative (rationalFrames i).2 ∧
+      weight (rationalFrames i)=1 ∧ 0<weight (squareBeat (rationalFrames i)) ∧
+      squareBeat (rationalFrames i) = multiply (weight (squareBeat (rationalFrames i))) (rationalFrames i) := by
+  revert i
+  decide +kernel
+
+private theorem rationalFrames_distinct : Function.Injective rationalFrames := by
+  intro i j
+  revert j i
+  decide +kernel
+
+def castSector (e : ℚ × ℚ × ℚ) : ℝ × ℝ × ℝ :=
+  (e.1, e.2.1, e.2.2)
+
+def realFrames (i : Fin 12) : Entries ℝ :=
+  (castSector (rationalFrames i).1, castSector (rationalFrames i).2)
+
+private theorem equal_occupation_table {a b x c d y s : ℝ}
+    (u : quadraticEntries a b x s (1/64)) (v : quadraticEntries c d y s (1/64))
+    (trace : (a+b)+3*(c+d)=1) (same : a+3*c=b+3*d) :
+    ∃ i, ((a,b,x),(c,d,y)) = realFrames i := by
+  rcases equal_occupation_classification u v trace same with uniform | spectrum
+  · exact ⟨6, by simpa [realFrames, rationalFrames, castSector] using uniform⟩
+  obtain ⟨hi,lo,k,ordered,_,_,high,low,rank,projections⟩ := spectrum
+  dsimp only at rank projections
+  have gap : hi-lo ≠ 0 := sub_ne_zero.mpr (ne_of_gt ordered)
+  have diagonal {z p : ℝ} (h : (z-lo)/(hi-lo)=p) : z = lo+p*(hi-lo) := by
+    have := (div_eq_iff gap).mp h
+    linarith
+  have off {z p : ℝ} (h : z/(hi-lo)=p) : z = p*(hi-lo) :=
+    (div_eq_iff gap).mp h
+  rcases projections with projections | projections | projections | projections | projections
+  all_goals
+    simp only [Prod.mk.injEq] at projections
+    obtain ⟨⟨ha,hb,hx⟩,⟨hc,hd,hy⟩⟩ := projections
+    rw [ha,hb,hc,hd] at rank
+    norm_num at rank
+    rw [rank] at high low
+    rw [diagonal ha, diagonal hb, off hx, diagonal hc, diagonal hd, off hy, high, low]
+  · exact ⟨7, by norm_num [realFrames, rationalFrames, castSector]⟩
+  · exact ⟨8, by norm_num [realFrames, rationalFrames, castSector]⟩
+  · exact ⟨9, by norm_num [realFrames, rationalFrames, castSector]⟩
+  · exact ⟨10, by norm_num [realFrames, rationalFrames, castSector]⟩
+  · exact ⟨11, by norm_num [realFrames, rationalFrames, castSector]⟩
+
+private theorem unequal_occupation_table {a b c d scale : ℝ}
+    (ha : ((5*a+3*c)/8)^2 = scale*a) (hc : ((a+7*c)/8)^2 = scale*c)
+    (hb : ((5*b+3*d)/8)^2 = scale*b) (hd : ((b+7*d)/8)^2 = scale*d)
+    (trace : (a+b)+3*(c+d)=1) (different : a+3*c ≠ b+3*d) :
+    ∃ i, ((a,b,0),(c,d,0)) = realFrames i := by
+  obtain (⟨eu,ev⟩ | ⟨eu,ev⟩ | ⟨eu,ev⟩) := diagonal_orbit ha hc <;>
+    obtain (⟨fu,fv⟩ | ⟨fu,fv⟩ | ⟨fu,fv⟩) := diagonal_orbit hb hd
+  all_goals
+    rw [eu,ev,fu,fv] at trace different ⊢
+  all_goals try { exfalso; apply different; ring }
+  · have norm : scale=1/4 := by linarith
+    exact ⟨0, by norm_num [realFrames, rationalFrames, castSector, norm]⟩
+  · have norm : scale=1/3 := by linarith
+    exact ⟨2, by norm_num [realFrames, rationalFrames, castSector, norm]⟩
+  · have norm : scale=1/4 := by linarith
+    exact ⟨1, by norm_num [realFrames, rationalFrames, castSector, norm]⟩
+  · have norm : scale=1/7 := by linarith
+    exact ⟨4, by norm_num [realFrames, rationalFrames, castSector, norm]⟩
+  · have norm : scale=1/3 := by linarith
+    exact ⟨3, by norm_num [realFrames, rationalFrames, castSector, norm]⟩
+  · have norm : scale=1/7 := by linarith
+    exact ⟨5, by norm_num [realFrames, rationalFrames, castSector, norm]⟩
+
+/-- Every weighted trace-one fixed pair occurs in the exact table. -/
+theorem fixed_pair_in_table (q : Entries ℝ) (scale : ℝ)
+    (positive : 0 < scale) (trace : weight q=1)
+    (fixed : squareBeat q=multiply scale q) :
+    ∃ i, q=realFrames i := by
+  obtain ⟨⟨a,b,x⟩,⟨c,d,y⟩⟩ := q
+  let d₀ := (a+3*c)/4
+  let d₁ := (b+3*d)/4
+  change (a+b)+3*(c+d)=1 at trace
+  have sq₀ := congrArg (fun q : Entries ℝ => q.1.1) fixed
+  have sq₁ := congrArg (fun q : Entries ℝ => q.1.2.1) fixed
+  have crossU := congrArg (fun q : Entries ℝ => q.1.2.2) fixed
+  have sq₂ := congrArg (fun q : Entries ℝ => q.2.1) fixed
+  have sq₃ := congrArg (fun q : Entries ℝ => q.2.2.1) fixed
+  have crossV := congrArg (fun q : Entries ℝ => q.2.2.2) fixed
+  change ((a+d₀)/2)*((a+d₀)/2)+(x/2)*(x/2)=scale*a at sq₀
+  change ((b+d₁)/2)*((b+d₁)/2)+(x/2)*(x/2)=scale*b at sq₁
+  change ((a+d₀)/2+(b+d₁)/2)*(x/2)=scale*x at crossU
+  change ((c+d₀)/2)*((c+d₀)/2)+(y/2)*(y/2)=scale*c at sq₂
+  change ((d+d₁)/2)*((d+d₁)/2)+(y/2)*(y/2)=scale*d at sq₃
+  change ((c+d₀)/2+(d+d₁)/2)*(y/2)=scale*y at crossV
+  by_cases same : a+3*c=b+3*d
+  · have eight₀ : d₀=1/8 := by dsimp [d₀]; linarith
+    have eight₁ : d₁=1/8 := by dsimp [d₁]; linarith
+    rw [eight₀] at sq₀ sq₂
+    rw [eight₁] at sq₁ sq₃
+    rw [eight₀,eight₁] at crossU crossV
+    exact equal_occupation_table (s := 4*scale-1/4)
+      ⟨by linear_combination 4*sq₀, by linear_combination 4*sq₁, by linear_combination 4*crossU⟩
+      ⟨by linear_combination 4*sq₂, by linear_combination 4*sq₃, by linear_combination 4*crossV⟩
+      trace same
+  · have different : d₀≠d₁ := by
+      intro eq
+      apply same
+      dsimp [d₀,d₁] at eq
+      linarith
+    have x₀ : x=0 := by
+      by_contra nx
+      exact different (coupling_implies_equal_occupation positive nx
+        (by simpa only [pow_two] using sq₀) (by simpa only [pow_two] using sq₁) crossU)
+    have y₀ : y=0 := by
+      by_contra ny
+      exact different (coupling_implies_equal_occupation positive ny
+        (by simpa only [pow_two] using sq₂) (by simpa only [pow_two] using sq₃) crossV)
+    subst x
+    subst y
+    dsimp [d₀,d₁] at sq₀ sq₁ sq₂ sq₃
+    refine unequal_occupation_table (scale := scale) ?_ ?_ ?_ ?_ trace same
+    · linear_combination sq₀
+    · linear_combination sq₂
+    · linear_combination sq₁
+    · linear_combination sq₃
+
+
+private theorem castSector_injective : Function.Injective castSector := by
+  intro q r h
+  exact Prod.ext (Rat.cast_injective (congrArg Prod.fst h))
+    (Prod.ext (Rat.cast_injective (congrArg (fun e : ℝ × ℝ × ℝ => e.2.1) h))
+      (Rat.cast_injective (congrArg (fun e : ℝ × ℝ × ℝ => e.2.2) h)))
+
+theorem realFrames_injective : Function.Injective realFrames := by
+  intro i j h
+  apply rationalFrames_distinct
+  exact Prod.ext (castSector_injective (congrArg Prod.fst h))
+    (castSector_injective (congrArg Prod.snd h))
+
+theorem realFrames_valid (i : Fin 12) :
+    let q := realFrames i
+    (0≤q.1.1 ∧ 0≤q.1.2.1 ∧ 0≤q.1.1*q.1.2.1-q.1.2.2^2) ∧
+    (0≤q.2.1 ∧ 0≤q.2.2.1 ∧ 0≤q.2.1*q.2.2.1-q.2.2.2^2) ∧
+    weight q=1 ∧ 0<weight (squareBeat q) ∧
+      squareBeat q=multiply (weight (squareBeat q)) q := by
+  obtain ⟨⟨u0,u1,ud⟩,⟨v0,v1,vd⟩,trace,positive,fixed⟩ := rationalFrames_valid i
+  dsimp only
+  refine ⟨⟨?_,?_,?_⟩,⟨?_,?_,?_⟩,?_,?_,?_⟩
+  · change 0≤((rationalFrames i).1.1 : ℝ)
+    exact_mod_cast u0
+  · change 0≤((rationalFrames i).1.2.1 : ℝ)
+    exact_mod_cast u1
+  · change 0≤((rationalFrames i).1.1 : ℝ)*((rationalFrames i).1.2.1 : ℝ)-
+        ((rationalFrames i).1.2.2 : ℝ)^2
+    exact_mod_cast ud
+  · change 0≤((rationalFrames i).2.1 : ℝ)
+    exact_mod_cast v0
+  · change 0≤((rationalFrames i).2.2.1 : ℝ)
+    exact_mod_cast v1
+  · change 0≤((rationalFrames i).2.1 : ℝ)*((rationalFrames i).2.2.1 : ℝ)-
+        ((rationalFrames i).2.2.2 : ℝ)^2
+    exact_mod_cast vd
+  · simpa [realFrames, castSector, weight] using congrArg ((↑) : ℚ → ℝ) trace
+  · have h : (0 : ℝ) < ((↑(weight (squareBeat (rationalFrames i))) : ℝ)) := by
+      exact_mod_cast positive
+    simpa [realFrames,castSector,weight,squareBeat,diagonal0,diagonal1,halfAndSquare] using h
+  · have h := congrArg (fun q => (castSector q.1,castSector q.2)) fixed
+    simpa [realFrames,castSector,weight,squareBeat,diagonal0,diagonal1,halfAndSquare,multiply]
+      using h
+
+end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.Spectrum
