@@ -23,7 +23,8 @@ open Kernel Conditioning
 open D5.S3.Geometry.UnitQuaternions.Holonomy.OctantTraceFrame
   (Reference rotation column rowSign signed_axis_references)
 
-private def rep (k : Fin 5) : Matrix Axis Axis ℤ :=
+/-- The fixed integer representatives of the five native rotation classes. -/
+def integerRepresentative (k : Fin 5) : Matrix Axis Axis ℤ :=
   ![1, !![1,0,0;0,-1,0;0,0,-1], !![0,1,0;1,0,0;0,0,-1],
     !![1,0,0;0,0,-1;0,1,0], !![0,0,1;1,0,0;0,1,0]] k
 
@@ -58,7 +59,7 @@ set_option maxRecDepth 10000 in
 set_option maxHeartbeats 6000000 in
 theorem every_cube_rotation_has_representative :
     ∀ r : Reference, ∃ k : Fin 5, ∃ u : Reference,
-      rotation r = rotation u * rep k * (rotation u)ᵀ := by
+      rotation r = rotation u * integerRepresentative k * (rotation u)ᵀ := by
   intro r
   refine ⟨(classWitness r).1, (classWitness r).2, ?_⟩
   rcases r with ⟨odd, shift, a, b⟩
@@ -165,18 +166,18 @@ def representative (k : Fin 5) : Frame :=
 def kernelDimension (k : Fin 5) : ℕ := ![3,1,1,0,0] k
 
 private theorem representative_map (k : Fin 5) :
-    (rep k).map (Int.castRingHom ℝ) = representative k := by
+    (integerRepresentative k).map (Int.castRingHom ℝ) = representative k := by
   fin_cases k <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    norm_num [rep, representative, diagonalHalfTurn, edgeHalfTurn, quarterTurn, thirdTurn]
+    norm_num [integerRepresentative, representative, diagonalHalfTurn, edgeHalfTurn, quarterTurn, thirdTurn]
 
 theorem all_native_residual_dimensions (r : Reference) :
     ∃ (k : Fin 5) (u : Reference), realRotation r = conjugation u (representative k) ∧
       Module.finrank ℝ (residual (realRotation r)) = kernelDimension k := by
   obtain ⟨k,u,eq⟩ := every_cube_rotation_has_representative r
   let cast : Matrix Axis Axis ℤ →+* Frame := (Int.castRingHom ℝ).mapMatrix
-  have hcast : cast (rotation r) = cast (rotation u * rep k * (rotation u)ᵀ) := congrArg cast eq
+  have hcast : cast (rotation r) = cast (rotation u * integerRepresentative k * (rotation u)ᵀ) := congrArg cast eq
   rw [map_mul, map_mul] at hcast
-  change realRotation r = realRotation u * (rep k).map (Int.castRingHom ℝ) * (realRotation u)ᵀ at hcast
+  change realRotation r = realRotation u * (integerRepresentative k).map (Int.castRingHom ℝ) * (realRotation u)ᵀ at hcast
   rw [representative_map] at hcast
   refine ⟨k,u,hcast,?_⟩
   change realRotation r = conjugation u (representative k) at hcast
