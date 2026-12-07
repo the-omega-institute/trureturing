@@ -1,0 +1,301 @@
+{
+  "names": [
+    [
+      "mixed",
+      "clean missing"
+    ],
+    [
+      "ambiguous",
+      "ambiguous"
+    ],
+    [
+      "main",
+      "main"
+    ],
+    [
+      "empty",
+      ""
+    ],
+    [
+      "ordered",
+      "missing main missing"
+    ],
+    [
+      "clean",
+      "clean clean"
+    ]
+  ],
+  "expected": {
+    "released": {
+      "mixed": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=65 removed=0 failed=0 refused=2",
+        "items": [
+          {
+            "error": "another name in the batch was refused",
+            "name": "clean",
+            "outcome": "batch_refused",
+            "path": "$FIXTURE/clean",
+            "reason": "another name in the batch was refused"
+          },
+          {
+            "error": "no registered worktree has this directory name",
+            "name": "missing",
+            "outcome": "not_found",
+            "path": null,
+            "reason": "no registered worktree has this directory name"
+          }
+        ]
+      },
+      "ambiguous": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=66 removed=0 failed=0 refused=1",
+        "items": [
+          {
+            "error": "matches multiple registered paths: $FIXTURE/first/ambiguous, $FIXTURE/second/ambiguous",
+            "name": "ambiguous",
+            "outcome": "ambiguous",
+            "path": null,
+            "reason": "matches multiple registered paths: $FIXTURE/first/ambiguous, $FIXTURE/second/ambiguous"
+          }
+        ]
+      },
+      "main": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=67 removed=0 failed=0 refused=1",
+        "items": [
+          {
+            "error": "the main checkout cannot be removed",
+            "name": "main",
+            "outcome": "main_or_invoking_worktree",
+            "path": "$FIXTURE/main",
+            "reason": "the main checkout cannot be removed"
+          }
+        ]
+      },
+      "empty": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=64 removed=0 failed=0 refused=0",
+        "items": []
+      },
+      "ordered": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=65 removed=0 failed=0 refused=2",
+        "items": [
+          {
+            "error": "no registered worktree has this directory name",
+            "name": "missing",
+            "outcome": "not_found",
+            "path": null,
+            "reason": "no registered worktree has this directory name"
+          },
+          {
+            "error": "the main checkout cannot be removed",
+            "name": "main",
+            "outcome": "main_or_invoking_worktree",
+            "path": "$FIXTURE/main",
+            "reason": "the main checkout cannot be removed"
+          }
+        ]
+      },
+      "clean": {
+        "exit": 0,
+        "summary": "WORKTREE_REMOVE_RESULT exit=0 removed=1 failed=0 refused=0",
+        "items": [
+          {
+            "branch": "refs/heads/clean",
+            "error": null,
+            "name": "clean",
+            "outcome": "removed",
+            "path": "$FIXTURE/clean"
+          }
+        ]
+      }
+    },
+    "rollback": {
+      "mixed": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=65 removed=0 failed=0 refused=2",
+        "items": [
+          {
+            "error": null,
+            "name": "clean",
+            "outcome": "batch_refused",
+            "path": "$FIXTURE/clean"
+          },
+          {
+            "error": null,
+            "name": "missing",
+            "outcome": "not_found",
+            "path": null
+          }
+        ]
+      },
+      "ambiguous": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=66 removed=0 failed=0 refused=1",
+        "items": [
+          {
+            "error": null,
+            "name": "ambiguous",
+            "outcome": "ambiguous",
+            "path": null
+          }
+        ]
+      },
+      "main": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=67 removed=0 failed=0 refused=1",
+        "items": [
+          {
+            "error": null,
+            "name": "main",
+            "outcome": "main_or_invoking_worktree",
+            "path": "$FIXTURE/main"
+          }
+        ]
+      },
+      "empty": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=64 removed=0 failed=0 refused=0",
+        "items": []
+      },
+      "ordered": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=65 removed=0 failed=0 refused=2",
+        "items": [
+          {
+            "error": null,
+            "name": "missing",
+            "outcome": "not_found",
+            "path": null
+          },
+          {
+            "error": null,
+            "name": "main",
+            "outcome": "main_or_invoking_worktree",
+            "path": "$FIXTURE/main"
+          }
+        ]
+      },
+      "clean": {
+        "exit": 0,
+        "summary": "WORKTREE_REMOVE_RESULT exit=0 removed=1 failed=0 refused=0",
+        "items": [
+          {
+            "branch": "refs/heads/clean",
+            "error": null,
+            "name": "clean",
+            "outcome": "removed",
+            "path": "$FIXTURE/clean"
+          }
+        ]
+      }
+    },
+    "restored": {
+      "mixed": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=65 removed=0 failed=0 refused=2",
+        "items": [
+          {
+            "error": "another name in the batch was refused",
+            "name": "clean",
+            "outcome": "batch_refused",
+            "path": "$FIXTURE/clean",
+            "reason": "another name in the batch was refused"
+          },
+          {
+            "error": "no registered worktree has this directory name",
+            "name": "missing",
+            "outcome": "not_found",
+            "path": null,
+            "reason": "no registered worktree has this directory name"
+          }
+        ]
+      },
+      "ambiguous": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=66 removed=0 failed=0 refused=1",
+        "items": [
+          {
+            "error": "matches multiple registered paths: $FIXTURE/first/ambiguous, $FIXTURE/second/ambiguous",
+            "name": "ambiguous",
+            "outcome": "ambiguous",
+            "path": null,
+            "reason": "matches multiple registered paths: $FIXTURE/first/ambiguous, $FIXTURE/second/ambiguous"
+          }
+        ]
+      },
+      "main": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=67 removed=0 failed=0 refused=1",
+        "items": [
+          {
+            "error": "the main checkout cannot be removed",
+            "name": "main",
+            "outcome": "main_or_invoking_worktree",
+            "path": "$FIXTURE/main",
+            "reason": "the main checkout cannot be removed"
+          }
+        ]
+      },
+      "empty": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=64 removed=0 failed=0 refused=0",
+        "items": []
+      },
+      "ordered": {
+        "exit": 2,
+        "summary": "WORKTREE_REMOVE_RESULT exit=65 removed=0 failed=0 refused=2",
+        "items": [
+          {
+            "error": "no registered worktree has this directory name",
+            "name": "missing",
+            "outcome": "not_found",
+            "path": null,
+            "reason": "no registered worktree has this directory name"
+          },
+          {
+            "error": "the main checkout cannot be removed",
+            "name": "main",
+            "outcome": "main_or_invoking_worktree",
+            "path": "$FIXTURE/main",
+            "reason": "the main checkout cannot be removed"
+          }
+        ]
+      },
+      "clean": {
+        "exit": 0,
+        "summary": "WORKTREE_REMOVE_RESULT exit=0 removed=1 failed=0 refused=0",
+        "items": [
+          {
+            "branch": "refs/heads/clean",
+            "error": null,
+            "name": "clean",
+            "outcome": "removed",
+            "path": "$FIXTURE/clean"
+          }
+        ]
+      }
+    }
+  },
+  "files": [
+    ".chrono-harness/worktree-maintenance.json",
+    ".chrono-harness/worktree.json",
+    ".config/mise/conf.d/chrono-worktree.toml",
+    ".gitignore",
+    "Makefile",
+    "Meta/worktree-pending/mise.toml",
+    "Meta/worktree-remove/mise.toml",
+    "Meta/worktree-remove/source/mise.toml"
+  ],
+  "sources": {
+    "released": "df9fc0fd7977a3c31f3db98311a73c12e268257c",
+    "restored": "df9fc0fd7977a3c31f3db98311a73c12e268257c",
+    "rollback": "e986f220c9be946e21ed9fa759699b96b1b17a8a"
+  },
+  "head": "6b1855d5ff6704555b1133710994fca6debd8d87",
+  "withdrawal": "1bc6cd9061ceeb72ae19669af4d082860dde11eb",
+  "restored": "5712b9874f4e9d08a0e4313d3d6f75d9f8618e72",
+  "caller": "explicit"
+}
