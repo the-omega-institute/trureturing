@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Recovery/PivotDisk
+/- GID: D5/S3/Quantum/Recovery/ProjectiveTwist/PivotDisk
    generality: G
-   mirror-B: D5/B/S3/Quantum/Recovery/PivotDisk
+   mirror-B: D5/B/S3/Quantum/Recovery/ProjectiveTwist/PivotDisk
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
