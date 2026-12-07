@@ -31,7 +31,7 @@ private theorem row_at (i : Address) :
 private def u (b : Bool) : ℚ := (s₁/64 - b.toNat)/(s₁-s₀)
 private def v (b : Bool) : ℚ := (b.toNat - s₀/64)/(s₁-s₀)
 
-private def coeff (a z : ℚ) : ℚ :=
+def coeff (a z : ℚ) : ℚ :=
   if z = c then u (bit a) else if z = r then v (bit a)/6 else 0
 
 private noncomputable def reader (i j : Address) : ℚ :=

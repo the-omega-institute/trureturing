@@ -50,7 +50,7 @@ private theorem valid_iff (g : Grid n) :
     exact ⟨fun i => ⟨(h i).1,(h i).2,fun j => (cell j i).1⟩,
       fun j => ⟨(v j).1,(v j).2,fun i => (cell j i).2⟩⟩
 
-def incident (a : Wire n → Address) (i j : Fin n) : Fin 5 → Address :=
+def incident {α : Type*} (a : Wire n → α) (i j : Fin n) : Fin 5 → α :=
   ![a (.inr (.inl (i,j.castSucc))),a (.inr (.inr (j,i.castSucc))),
     a (.inr (.inl (i,j.succ))),a (.inr (.inr (j,i.succ))),a (.inl (i,j))]
 
@@ -59,9 +59,9 @@ private def decoded (a : Wire n → Address) := grid (fun v => bit (angle (a v))
 private def marked (X : Matrix (Fin n) (Fin n) ℚ) (g : Grid n) : ℚ :=
   ∏ j, ∏ i, if g.mark i j then X i j else 1
 
-private abbrev Boundary (n : ℕ) := Fin n × Bool × Bool
+abbrev Boundary (n : ℕ) := Fin n × Bool × Bool
 
-private def endpoint (q : Boundary n) : Wire n :=
+def endpoint (q : Boundary n) : Wire n :=
   let t := if q.2.2 then Fin.last n else 0
   if q.2.1 then .inr (.inr (q.1,t)) else .inr (.inl (q.1,t))
 

@@ -60,17 +60,17 @@ theorem sum_wires {ι : Type*} [Fintype ι] [DecidableEq ι] (weight : (ι → B
   simp [split,wire_fiber]
 
 /-- Four equally sized pass-through classes and one singleton marked class. -/
-private def state (z : ℚ) : Fin 5 :=
+def state (z : ℚ) : Fin 5 :=
   if z = 10/17 then 0 else if z = 22/27 then 1 else if z = 14/11 then 2
   else if z = 33/17 then 3 else 4
 
-private def tileWeight (z : ℚ) : ℚ :=
+def tileWeight (z : ℚ) : ℚ :=
   if state z ≠ 4 then 1/3 else if z = 2 then 1 else 0
 
 private def tileMass (i : Address) := tileWeight (angle i)
 
 /-- Slots are left, top, right, bottom, mark, in that order. -/
-private def signals : Fin 5 → Fin 5 → Bool :=
+def signals : Fin 5 → Fin 5 → Bool :=
   ![![false,false,false,false,false], ![false,true,false,true,false],
     ![true,false,true,false,false], ![true,true,true,true,false], ![false,false,true,true,true]]
 

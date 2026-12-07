@@ -47,7 +47,7 @@ private theorem gate_r (a x : ℚ) (hx : x ∈ values) :
   · simp only [e,ite_false]
     exact Finset.prod_eq_zero (mem_erase.mpr ⟨e,hx⟩) (by simp)
 
-private def others := (values.erase c).erase r
+def others := (values.erase c).erase r
 private def vanish (z : ℚ) : ℚ := ∏ s ∈ others, (z-s)
 private theorem vanish_c : vanish c ≠ 0 := Finset.prod_ne_zero_iff.mpr
   (fun _ hs => sub_ne_zero.mpr (Ne.symm (mem_erase.mp (mem_erase.mp hs).2).1))
@@ -107,10 +107,10 @@ open D5.S3.Geometry.AngularReadouts.RawBilinearPort (line line_eq)
 open D5.S3.Geometry.AngularReadouts
 
 /-- The corner differences give coefficients in the basis (1,x) × (1,z). -/
-private def coefficients (f : ℚ → ℚ → ℚ) : EvenAngularWords.Mat :=
+def coefficients (f : ℚ → ℚ → ℚ) : EvenAngularWords.Mat :=
   !![f 0 0, f 0 1 - f 0 0; f 1 0 - f 0 0, f 1 1 - f 1 0 - f 0 1 + f 0 0]
 
-private def factor (a s x z : ℚ) := (1-mix z)+mix z*((x-s)/(a-s))
+def factor (a s x z : ℚ) := (1-mix z)+mix z*((x-s)/(a-s))
 
 private noncomputable def rawGate (a : ℚ) (i u : Address) : ℚ :=
   ∏ s ∈ values.erase a, RawBilinearPort.port (coefficients (factor a s)) i u
@@ -123,7 +123,7 @@ private theorem rawGate_eq (a : ℚ) (i u : Address) : rawGate a i u = gate a (a
   simp [RawBilinearPort.value,coefficients,AffinePortGluing.form,factor,mix,div_eq_mul_inv]
   ring
 
-private def affineControl (h z : ℚ) := (1-mix z)/vanish c + mix z*((h-1)/(6*vanish r))
+def affineControl (h z : ℚ) := (1-mix z)/vanish c + mix z*((h-1)/(6*vanish r))
 
 private noncomputable def rawControl (h : ℚ) (i : Address) : ℚ :=
   (∏ s ∈ others, line (-s) 1 i) * line (affineControl h 0) (affineControl h 1-affineControl h 0) i
