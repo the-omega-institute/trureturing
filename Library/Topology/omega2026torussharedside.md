@@ -121,6 +121,35 @@ by eight in this placement.
 
 [Signed high-rank transfer](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7468504700)
 
+### Exclusion at every boundary rank with an inactive two-spoke chart
+
+When one specified centre and three disjoint ordinary matches are
+active, their available apices partition the seven neighbours. The
+two outward coefficients of the inactive chart contribute their
+signed sum in the independent period direction. The reverse-link
+and mixed-face equations keep the original cofaces, including
+all-exterior tetrahedra, with the same singleton and mate groups
+as signed Case 2C.
+
+At a used bare exterior edge, a simple reverse-link constituent
+through a matching edge uses all three matches and exactly one
+active spoke. Its inactive spokes could only occur as a cancelling
+pair. Their common centre already has a mandatory nonflat edge,
+so a simple circuit cannot use both. The seven-cycle supplies the
+full potentials at both endpoints. Their four levels have sizes
+one, two, two and two. The selected leaf is at the singleton
+level, and both inactive spokes have period outside the active
+three-plane. The entire compatible neighbour graph is the
+seven-cycle, so each endpoint has no coface with three neighbours.
+
+These full-potential identities transfer the signed Case 2C
+exclusions through rank eight. Together with the rank-nine and
+rank-ten exclusions, they rule out this placement. The local
+integer replay checks 420 incidence tables and confirms the
+compatible graph for all 3,024 productive seven-circuits.
+
+[Proof, independent review and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7486843562)
+
 ### Exterior boundary rank at most nine with two active centres
 
 Suppose both specified centres and two ordinary matching charts are
