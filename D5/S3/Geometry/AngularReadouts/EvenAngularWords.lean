@@ -25,22 +25,29 @@ def step (t : ℚ) : Mat := !![(t+2)/3*64,(t+2)/3*s;(t-1)/6*s,(t-1)/6*h]
 def word (ts : List ℚ) : Mat := (ts.map step).prod
 
 /-- Materialize four entries after each multiplication when replaying a long path. -/
-private def replay : List ℚ → Mat
-  | [] => 1
+private def replayRows : List ℚ → Vector (Vector ℚ 2) 2
+  | [] => Vector.ofFn fun i => Vector.ofFn ((1 : Mat) i)
   | t :: ts =>
-    let product := step t * replay ts
-    let rows := Vector.ofFn fun i => Vector.ofFn (product i)
-    fun i j => rows[i.val][j.val]
+    let rows := replayRows ts
+    let product := step t * Matrix.of (fun i j : Fin 2 => rows[i.val][j.val])
+    Vector.ofFn fun i => Vector.ofFn (product i)
+
+private def replay (ts : List ℚ) : Mat :=
+  let rows := replayRows ts
+  fun i j => rows[i.val][j.val]
 
 @[csimp] private theorem word_replay : @word = @replay := by
   funext ts
   induction ts with
-  | nil => rfl
+  | nil => ext i j; simp [word,replay,replayRows]
   | cons t ts ih =>
     change step t * word ts = _
     rw [ih]
     ext i j
-    simp [replay,Vector.getElem_ofFn]
+    simp [replay,replayRows,Matrix.mul_apply]
+    change (∑ k : Fin 2, step t i k * (replayRows ts)[k.val][j.val]) = _
+    rw [Fin.sum_univ_two]
+    rfl
 
 def Attains (A : Mat) (bound : ℕ) : Prop :=
   ∃ ts : List ℚ, Even ts.length ∧ ts.length ≤ bound ∧ ∃ k : ℚ, k ≠ 0 ∧ word ts = k • A
