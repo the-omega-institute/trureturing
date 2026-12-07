@@ -79,7 +79,7 @@ theorem series_exposed (A : Matrix α α ℚ) (B : Matrix β β ℚ) (r c : α) 
   rw [← permanent_permute_cols flip H,blocks,lower]
   rfl
 
-theorem relabel (e : β ≃ α) (A : Matrix α α ℚ) :
+theorem relabel {R : Type*} [CommSemiring R] (e : β ≃ α) (A : Matrix α α R) :
     (A.submatrix e e).permanent = A.permanent := by
   apply Fintype.sum_equiv e.permCongr
   intro p

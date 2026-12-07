@@ -14,25 +14,27 @@ set_option autoImplicit false
 universe u
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+variable {R : Type*} [CommSemiring R]
+
 /-- The new row and column have a private unit edge. Only row r can use
 the new column. Its edge weight is u, and the new row carries v. -/
-def extend (A : Matrix ι ι ℚ) (r : ι) (u : ℚ) (v : ι → ℚ) : Matrix (Option ι) (Option ι) ℚ
+def extend (A : Matrix ι ι R) (r : ι) (u : R) (v : ι → R) : Matrix (Option ι) (Option ι) R
   | none, none => 1
   | some i, none => if i = r then u else 0
   | none, some j => v j
   | some i, some j => A i j
 
-private def rest (A : Matrix ι ι ℚ) (p : Perm ι) (k : ι) :=
+private def rest (A : Matrix ι ι R) (p : Perm ι) (k : ι) :=
   ∏ j ∈ univ.erase k, A (p j) j
 
-private def term (B : Matrix (Option ι) (Option ι) ℚ) (q : Option ι) (p : Perm ι) :=
+private def term (B : Matrix (Option ι) (Option ι) R) (q : Option ι) (p : Perm ι) :=
   ∏ j, B (Perm.decomposeOption.symm (q,p) j) j
 
-private theorem at_none (A : Matrix ι ι ℚ) (r : ι) (u : ℚ) (v : ι → ℚ) (p : Perm ι) :
+private theorem at_none (A : Matrix ι ι R) (r : ι) (u : R) (v : ι → R) (p : Perm ι) :
     term (extend A r u v) none p = ∏ j, A (p j) j := by
   simp [term,Fintype.prod_option,extend]
 
-private theorem at_some (A : Matrix ι ι ℚ) (r : ι) (u : ℚ) (v : ι → ℚ) (p : Perm ι) (i : ι) :
+private theorem at_some (A : Matrix ι ι R) (r : ι) (u : R) (v : ι → R) (p : Perm ι) (i : ι) :
     term (extend A r u v) (some i) p = (if i = r then u else 0)*v (p.symm i)*rest A p (p.symm i) := by
   let k := p.symm i
   let q := Perm.decomposeOption.symm (some i,p)
@@ -56,7 +58,7 @@ private theorem at_some (A : Matrix ι ι ℚ) (r : ι) (u : ℚ) (v : ι → �
   rfl
 
 /-- Eliminating the private pair adds u times its row to the one incoming row. -/
-theorem permanent_extend (A : Matrix ι ι ℚ) (r : ι) (u : ℚ) (v : ι → ℚ) :
+theorem permanent_extend (A : Matrix ι ι R) (r : ι) (u : R) (v : ι → R) :
     (extend A r u v).permanent = (Matrix.of (fun i j => A i j + if i = r then u*v j else 0)).permanent := by
   classical
   let B := extend A r u v
