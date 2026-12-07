@@ -47,7 +47,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   have h1 : phaseDistance 1 1 = 2 := by
     unfold phaseDistance
     push_cast
-    simp only [Int.cast_one, mul_one, div_one, mul_comm Complex.I, Complex.exp_pi_mul_I]
+    simp only [mul_one, div_one, mul_comm Complex.I, Complex.exp_pi_mul_I]
     norm_num
   rw [h0, h1] at h
   norm_num at h
