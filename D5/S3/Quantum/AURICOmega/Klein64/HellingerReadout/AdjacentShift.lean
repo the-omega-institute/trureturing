@@ -19,6 +19,8 @@ noncomputable section
 
 namespace D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.AdjacentShift
 
+open RHLinalg
+
 open Optimum
 open ThreeLabels (inclusion hellinger_minimum_three)
 
@@ -108,7 +110,7 @@ private theorem adjacent_matrix_charpoly :
 
 open Polynomial in
 private theorem adjacent_positive_norm_square :
-    ‖matrixPos adjacent_matrix_hermitian‖ ^ 2 = 1 - adjacentPairLambda ^ 2 := by
+    ‖hermPosPart adjacent_matrix_hermitian‖ ^ 2 = 1 - adjacentPairLambda ^ 2 := by
   let h := adjacent_matrix_hermitian
   obtain ⟨hs, hp, hn⟩ := adjacent_roots_sign
   have roots := h.roots_charpoly_eq_eigenvalues
@@ -117,11 +119,12 @@ private theorem adjacent_positive_norm_square :
   simp only [roots_X_sub_C, RCLike.ofReal, Function.comp_def] at roots
   have mapped := congrArg (Multiset.map (fun z : ℂ => max z.re 0 ^ 2)) roots
   have sumEq := congrArg Multiset.sum mapped
-  rw [matrixPos, frobenius_spectral_part h _ (fun r => le_max_right r 0)]
+  rw [hermPosPart, frobenius_spectral_part h _]
   have formula : (∑ i, max (h.eigenvalues i) 0 ^ 2) =
       adjacentPairScale ^ 2 + adjacentPairPositiveRoot ^ 2 := by
     simpa [Multiset.map_map, Function.comp_def, Fin.sum_univ_succ, max_eq_left hs.le, max_eq_left hp.le,
       max_eq_right hn.le, add_comm, add_left_comm] using sumEq.symm
+  change (∑ i, max (h.eigenvalues i) 0 ^ 2) = _
   rw [formula]
   have sumSquares :
       adjacentPairLambda ^ 2 + adjacentPairPositiveRoot ^ 2 =
@@ -173,11 +176,11 @@ theorem adjacent_pair_three_minimum :
   obtain ⟨h, Y, hY, exactY, minimum⟩ :=
     hellinger_minimum_three (Function.Embedding.refl (Fin 3)) adjacentPairTarget hp total
       (fun i j outside => by simp at outside)
-  have normEq : ‖matrixPos h‖ = Real.sqrt (1 - adjacentPairLambda ^ 2) := by
-    have heq : ‖matrixPos h‖ ^ 2 = 1 - adjacentPairLambda ^ 2 := by
+  have normEq : ‖hermPosPart h‖ = Real.sqrt (1 - adjacentPairLambda ^ 2) := by
+    have heq : ‖hermPosPart h‖ ^ 2 = 1 - adjacentPairLambda ^ 2 := by
       have transport {A B : Matrix (Fin 3) (Fin 3) ℂ} (e : A = B)
           (ha : A.IsHermitian) (hb : B.IsHermitian) :
-          ‖matrixPos ha‖ = ‖matrixPos hb‖ := by subst e; rfl
+          ‖hermPosPart ha‖ = ‖hermPosPart hb‖ := by subst e; rfl
       rw [transport adjacent_matrix_entries h adjacent_matrix_hermitian]
       exact adjacent_positive_norm_square
     rw [← heq, Real.sqrt_sq (norm_nonneg _)]
@@ -380,7 +383,7 @@ theorem adjacent_pair_shift_minimum (e : Fin 3 ↪ ι) :
         (congrFun (congrFun hQ.1.isHermitian.eq (e j)) (e i)).symm
     simp [C, entryModulus, Matrix.submatrix_apply, hij,
       ← Complex.ofReal_mul]
-  have sqrtNorm : ‖matrixPos adjacent_matrix_hermitian‖ =
+  have sqrtNorm : ‖hermPosPart adjacent_matrix_hermitian‖ =
       Real.sqrt (1 - adjacentPairLambda ^ 2) := by
     rw [← adjacent_positive_norm_square, Real.sqrt_sq (norm_nonneg _)]
   have bound := spectral_bound_all adjacent_matrix_hermitian C Cpsd

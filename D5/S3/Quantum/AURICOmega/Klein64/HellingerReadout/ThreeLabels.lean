@@ -20,6 +20,8 @@ noncomputable section
 
 namespace D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.ThreeLabels
 
+open RHLinalg
+
 open Optimum
 
 open D5.S3.Quantum.Divergence.ThreeByThreeModulusEntropy (entryModulus entryModulus_posSemidef)
@@ -109,7 +111,7 @@ theorem hellinger_minimum_three (e : Fin 3 ↪ ι) (p : Matrix ι ι ℝ)
     (hp : ∀ i j, 0 ≤ p i j) (total : ∑ i, ∑ j, p i j = 1)
     (supported : ∀ i j, i ∉ Set.range e ∨ j ∉ Set.range e → p i j = 0) :
     ∃ (h : ((symmetricRoots p).map Complex.ofReal).IsHermitian) (Y : Matrix ι ι ℂ),
-      Density Y ∧ hellingerSq p (physicalReadout Y) = 1 - ‖matrixPos h‖ ∧
+      Density Y ∧ hellingerSq p (physicalReadout Y) = 1 - ‖hermPosPart h‖ ∧
       ∀ Z : Matrix ι ι ℂ, Density Z →
         hellingerSq p (physicalReadout Y) ≤ hellingerSq p (physicalReadout Z) := by
   let s := symmetricRoots p
@@ -123,15 +125,15 @@ theorem hellinger_minimum_three (e : Fin 3 ↪ ι) (p : Matrix ι ι ℝ)
     (symmetricRoots_ne_zero p hp total) lift
   obtain ⟨Y, yp, yn, value, _⟩ := spectral_support lift.1 nonzero tr
   have allBound (Z : Matrix ι ι ℂ) (hz : Z ∈ psdSphere) :
-      affinity s Z ≤ ‖matrixPos lift.1‖ := by
+      affinity s Z ≤ ‖hermPosPart lift.1‖ := by
     rw [← onThree_affinity e s rootSupport Z hz.1.isHermitian]
     calc
-      tracePair A (onThree e Z) ≤ ‖matrixPos lift.1‖ * ‖onThree e Z‖ :=
+      tracePair A (onThree e Z) ≤ ‖hermPosPart lift.1‖ * ‖onThree e Z‖ :=
         spectral_bound_all lift.1 _ (onThree_psd e Z hz.1)
-      _ ≤ ‖matrixPos lift.1‖ * ‖Z‖ :=
+      _ ≤ ‖hermPosPart lift.1‖ * ‖Z‖ :=
         mul_le_mul_of_nonneg_left (onThree_norm e Z) (norm_nonneg _)
-      _ = ‖matrixPos lift.1‖ := by rw [hz.2, mul_one]
-  have exactValue : affinity s Y = ‖matrixPos lift.1‖ := by
+      _ = ‖hermPosPart lift.1‖ := by rw [hz.2, mul_one]
+  have exactValue : affinity s Y = ‖hermPosPart lift.1‖ := by
     apply le_antisymm (allBound Y ⟨yp, yn⟩)
     rw [← value]
     exact phase_upper s A Y lift yp.isHermitian

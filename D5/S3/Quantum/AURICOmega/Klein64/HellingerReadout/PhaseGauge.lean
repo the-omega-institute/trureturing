@@ -20,6 +20,8 @@ noncomputable section
 
 namespace D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.PhaseGauge
 
+open RHLinalg
+
 open Optimum
 
 variable {ι : Type}
@@ -168,19 +170,19 @@ private theorem conjugate_lift {s : Matrix ι ι ℝ} {M : Matrix ι ι ℂ}
 
 private theorem conjugate_positive_norm (U : unitaryGroup ι ℂ) {M : Matrix ι ι ℂ}
     (h : M.IsHermitian) (hg : (conjStarAlgAut ℂ _ U M).IsHermitian) :
-    ‖matrixPos hg‖ = ‖matrixPos h‖ := by
+    ‖hermPosPart hg‖ = ‖hermPosPart h‖ := by
   have ch : (conjStarAlgAut ℂ _ U M).charpoly = M.charpoly := by
     rw [conjStarAlgAut_apply, Matrix.charpoly_mul_comm, ← mul_assoc,
       Unitary.coe_star_mul_self, one_mul]
   have roots := hg.roots_charpoly_eq_eigenvalues
   rw [ch, h.roots_charpoly_eq_eigenvalues] at roots
   have eq := congrArg (fun v : Multiset ℂ =>
-    (v.map fun z => max z.re 0 ^ 2).sum) roots
-  have e : ‖matrixPos h‖ ^ 2 = ‖matrixPos hg‖ ^ 2 := by
-    rw [matrixPos, matrixPos, frobenius_spectral_part h _ (fun r => le_max_right r 0),
-      frobenius_spectral_part hg _ (fun r => le_max_right r 0)]
+    (v.map fun z => posPart z.re ^ 2).sum) roots
+  have e : ‖hermPosPart h‖ ^ 2 = ‖hermPosPart hg‖ ^ 2 := by
+    rw [hermPosPart, hermPosPart, frobenius_spectral_part h _,
+      frobenius_spectral_part hg _]
     simpa [Multiset.map_map, Function.comp_def] using eq
-  nlinarith [norm_nonneg (matrixPos h), norm_nonneg (matrixPos hg)]
+  nlinarith [norm_nonneg (hermPosPart h), norm_nonneg (hermPosPart hg)]
 
 theorem phase_forest_reduction (s : Matrix ι ι ℝ) (sym : sᵀ = s) :
     ∃ (root : ι → ι) (parent : ι → Option ι) (height : ι → ℕ),
@@ -190,7 +192,7 @@ theorem phase_forest_reduction (s : Matrix ι ι ℝ) (sym : sᵀ = s) :
       (∀ i j, parent i = some j → i ≠ j ∧ s i j ≠ 0 ∧ height j < height i) ∧
       ∀ (M : Matrix ι ι ℂ) (hm : PhaseLift s M),
         ∃ (N : Matrix ι ι ℂ) (hn : PhaseLift s N),
-          ‖matrixPos hn.1‖ = ‖matrixPos hm.1‖ ∧
+          ‖hermPosPart hn.1‖ = ‖hermPosPart hm.1‖ ∧
           ∀ i j, parent i = some j → N j i = (s j i : ℂ) := by
   obtain ⟨root, parent, height, reach, same, noParent, prev⟩ := support_forest (supportGraph sym)
   refine ⟨root, parent, height, reach, same, noParent, ?_, fun M hm => ?_⟩
@@ -209,7 +211,7 @@ theorem eight_label_phase_bound (s : Matrix (Fin 8) (Fin 8) ℝ)
     (M : Matrix (Fin 8) (Fin 8) ℂ) (hm : PhaseLift s M) :
     freePhaseEdges.card = 21 ∧
       ∃ (N : Matrix (Fin 8) (Fin 8) ℂ) (hn : PhaseLift s N),
-        ‖matrixPos hn.1‖ = ‖matrixPos hm.1‖ ∧
+        ‖hermPosPart hn.1‖ = ‖hermPosPart hm.1‖ ∧
         ∀ i j, i < j → (i,j) ∉ freePhaseEdges → N i j = (s i j : ℂ) := by
   let parent (i : Fin 8) : Option (Fin 8) := if i = 0 then none else some 0
   let hgt (i : Fin 8) : ℕ := i.val

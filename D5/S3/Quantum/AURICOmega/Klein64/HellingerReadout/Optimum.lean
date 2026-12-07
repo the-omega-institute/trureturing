@@ -6,6 +6,7 @@
    utility: none
    digest: Squared Hellinger distance to physical density-matrix readouts has an attained spectral formula. -/
 
+import D5.S3.Weil.ZetaLinear.HermitianPosPart
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Normed
@@ -22,54 +23,12 @@ noncomputable section
 
 namespace D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.Optimum
 
+open RHLinalg
+
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
 def tracePair (A B : Matrix ι ι ℂ) : ℝ := (A * B).trace.re
-
-def spectralPart {A : Matrix ι ι ℂ} (h : A.IsHermitian) (part : ℝ → ℝ) : Matrix ι ι ℂ :=
-  conjStarAlgAut ℂ _ h.eigenvectorUnitary (diagonal fun i => (part (h.eigenvalues i) : ℂ))
-
-def matrixPos {A : Matrix ι ι ℂ} (h : A.IsHermitian) := spectralPart h (fun x => max x 0)
-
-def matrixNeg {A : Matrix ι ι ℂ} (h : A.IsHermitian) := spectralPart h (fun x => max (-x) 0)
-
-private theorem spectralPart_psd {A : Matrix ι ι ℂ} (h : A.IsHermitian) (part : ℝ → ℝ)
-    (partNonneg : ∀ x, 0 ≤ part x) : (spectralPart h part).PosSemidef := by
-  rw [spectralPart, conjStarAlgAut_apply]
-  apply Matrix.PosSemidef.mul_mul_conjTranspose_same
-  exact Matrix.posSemidef_diagonal_iff.mpr (fun i => by exact_mod_cast partNonneg (h.eigenvalues i))
-
-theorem matrixPos_psd {A : Matrix ι ι ℂ} (h : A.IsHermitian) : (matrixPos h).PosSemidef :=
-  spectralPart_psd h _ (fun _ => le_max_right _ _)
-
-theorem matrixNeg_psd {A : Matrix ι ι ℂ} (h : A.IsHermitian) : (matrixNeg h).PosSemidef :=
-  spectralPart_psd h _ (fun _ => le_max_right _ _)
-
-theorem pos_sub_neg {A : Matrix ι ι ℂ} (h : A.IsHermitian) : matrixPos h - matrixNeg h = A := by
-  rw [matrixPos, matrixNeg, spectralPart, spectralPart, ← map_sub]
-  conv_rhs => rw [h.spectral_theorem]
-  congr 1
-  rw [diagonal_sub]
-  congr 1
-  funext i
-  change (↑(max (h.eigenvalues i) 0) : ℂ) - ↑(max (-h.eigenvalues i) 0) = ↑(h.eigenvalues i)
-  exact_mod_cast (posPart_sub_negPart (h.eigenvalues i))
-
-theorem neg_mul_pos_zero {A : Matrix ι ι ℂ} (h : A.IsHermitian) : matrixNeg h * matrixPos h = 0 := by
-  rw [matrixPos, matrixNeg, spectralPart, spectralPart, ← map_mul, ← map_zero (conjStarAlgAut ℂ _ h.eigenvectorUnitary)]
-  congr 1
-  rw [diagonal_mul_diagonal]
-  ext i j
-  by_cases eq : i = j
-  · subst j
-    simp only [diagonal_apply_eq, Matrix.zero_apply]
-    let x := h.eigenvalues i
-    change (↑(max (-x) 0) : ℂ) * ↑(max x 0) = 0
-    by_cases hx : 0 ≤ x
-    · simp [max_eq_right (neg_nonpos.mpr hx)]
-    · simp [max_eq_right (le_of_not_ge hx)]
-  · simp [diagonal_apply_ne _ eq]
 
 theorem trace_pair_psd (A B : Matrix ι ι ℂ) (ha : A.PosSemidef) (hb : B.PosSemidef) :
     0 ≤ tracePair A B := by
@@ -79,16 +38,16 @@ theorem trace_pair_psd (A B : Matrix ι ι ℂ) (ha : A.PosSemidef) (hb : B.PosS
   exact (Complex.nonneg_iff.mp hp.trace_nonneg).1
 
 theorem positive_part_ne_zero {A : Matrix ι ι ℂ} (ha : A.IsHermitian) (hn : A ≠ 0)
-    (trace : 0 ≤ A.trace.re) : matrixPos ha ≠ 0 := by
+    (trace : 0 ≤ A.trace.re) : hermPosPart ha ≠ 0 := by
   intro zero
-  have e := pos_sub_neg ha
+  have e := hermPosPart_sub_hermNegPart ha
   rw [zero, zero_sub] at e
-  have hp := matrixNeg_psd ha
+  have hp := hermNegPart_posSemidef ha
   have nonneg := (Complex.nonneg_iff.mp hp.trace_nonneg).1
-  have realZero : (matrixNeg ha).trace.re = 0 := by
+  have realZero : (hermNegPart ha).trace.re = 0 := by
     rw [← e, Matrix.trace_neg, Complex.neg_re] at trace
     linarith
-  have cz : (matrixNeg ha).trace = 0 := by
+  have cz : (hermNegPart ha).trace = 0 := by
     apply Complex.ext
     · simpa using realZero
     · simpa using (Complex.nonneg_iff.mp hp.trace_nonneg).2.symm
@@ -136,19 +95,19 @@ private theorem frobenius_cauchy (A B : Matrix ι ι ℂ) :
 
 theorem spectral_support {A : Matrix ι ι ℂ} (h : A.IsHermitian)
     (nonzero : A ≠ 0) (trace : 0 ≤ A.trace.re) :
-    ∃ Y : Matrix ι ι ℂ, Y.PosSemidef ∧ ‖Y‖ = 1 ∧ tracePair A Y = ‖matrixPos h‖ ∧
-      ∀ Z : Matrix ι ι ℂ, Z.PosSemidef → ‖Z‖ = 1 → tracePair A Z ≤ ‖matrixPos h‖ := by
-  let P := matrixPos h
-  let N := matrixNeg h
-  have hp : P.PosSemidef := matrixPos_psd h
-  have hn : N.PosSemidef := matrixNeg_psd h
-  have d : A = P - N := (pos_sub_neg h).symm
+    ∃ Y : Matrix ι ι ℂ, Y.PosSemidef ∧ ‖Y‖ = 1 ∧ tracePair A Y = ‖hermPosPart h‖ ∧
+      ∀ Z : Matrix ι ι ℂ, Z.PosSemidef → ‖Z‖ = 1 → tracePair A Z ≤ ‖hermPosPart h‖ := by
+  let P := hermPosPart h
+  let N := hermNegPart h
+  have hp : P.PosSemidef := hermPosPart_posSemidef h
+  have hn : N.PosSemidef := hermNegPart_posSemidef h
+  have d : A = P - N := (hermPosPart_sub_hermNegPart h).symm
   have pn : 0 < ‖P‖ := norm_pos_iff.mpr (positive_part_ne_zero h nonzero trace)
   refine ⟨(‖P‖⁻¹ : ℝ) • P, ?_, ?_, ?_, fun Z hz normZ => ?_⟩
   · exact hp.smul (by positivity)
   · rw [norm_smul, Real.norm_of_nonneg (by positivity), inv_mul_cancel₀ pn.ne']
   · have pair : tracePair A P = ‖P‖ ^ 2 := by
-      rw [d, tracePair, sub_mul, neg_mul_pos_zero h, sub_zero]
+      rw [d, tracePair, sub_mul, hermNegPart_mul_hermPosPart h, sub_zero]
       exact norm_diagonal_sum P hp.isHermitian
     rw [tracePair, Matrix.mul_smul, Matrix.trace_smul, Complex.real_smul,
       Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
@@ -297,15 +256,15 @@ theorem phase_has_support {s : Matrix ι ι ℝ} (hs : ∀ i j, 0 ≤ s i j)
 theorem spectral_affinity_max [Nonempty ι] (s : Matrix ι ι ℝ)
     (hs : ∀ i j, 0 ≤ s i j) (sym : sᵀ = s) (nonzero : s ≠ 0) :
     ∃ (M : Matrix ι ι ℂ) (lift : PhaseLift s M) (Y : Matrix ι ι ℂ),
-      Y ∈ psdSphere ∧ affinity s Y = ‖matrixPos lift.1‖ ∧
+      Y ∈ psdSphere ∧ affinity s Y = ‖hermPosPart lift.1‖ ∧
       (∀ Z : Matrix ι ι ℂ, Z ∈ psdSphere → affinity s Z ≤ affinity s Y) ∧
-      ∀ (N : Matrix ι ι ℂ) (other : PhaseLift s N), ‖matrixPos other.1‖ ≤ ‖matrixPos lift.1‖ := by
+      ∀ (N : Matrix ι ι ℂ) (other : PhaseLift s N), ‖hermPosPart other.1‖ ≤ ‖hermPosPart lift.1‖ := by
   obtain ⟨Y, hy, maxY⟩ := affinity_max s
   obtain ⟨M, lift, align⟩ := matching_phase s hs sym Y hy.1
   obtain ⟨mn, mt⟩ := phase_has_support hs nonzero lift
   obtain ⟨W, wp, wn, pair, bound⟩ := spectral_support lift.1 mn mt
-  have fromY : affinity s Y ≤ ‖matrixPos lift.1‖ := align ▸ bound Y hy.1 hy.2
-  have toY : ‖matrixPos lift.1‖ ≤ affinity s Y :=
+  have fromY : affinity s Y ≤ ‖hermPosPart lift.1‖ := align ▸ bound Y hy.1 hy.2
+  have toY : ‖hermPosPart lift.1‖ ≤ affinity s Y :=
     pair ▸ (phase_upper s M W lift wp.isHermitian).trans (maxY W ⟨wp, wn⟩)
   have exactValue := le_antisymm fromY toY
   refine ⟨M, lift, Y, hy, exactValue, maxY, fun N other => ?_⟩
@@ -414,11 +373,11 @@ theorem density_to_psd_sphere (Y : Matrix ι ι ℂ) (hy : Density Y) :
 theorem hellinger_minimum [Nonempty ι] (p : Matrix ι ι ℝ)
     (hp : ∀ i j, 0 ≤ p i j) (total : ∑ i, ∑ j, p i j = 1) :
     ∃ (M : Matrix ι ι ℂ) (lift : PhaseLift (symmetricRoots p) M) (Y : Matrix ι ι ℂ),
-      Density Y ∧ hellingerSq p (physicalReadout Y) = 1 - ‖matrixPos lift.1‖ ∧
+      Density Y ∧ hellingerSq p (physicalReadout Y) = 1 - ‖hermPosPart lift.1‖ ∧
       (∀ Z : Matrix ι ι ℂ, Density Z →
         hellingerSq p (physicalReadout Y) ≤ hellingerSq p (physicalReadout Z)) ∧
       ∀ (N : Matrix ι ι ℂ) (other : PhaseLift (symmetricRoots p) N),
-        ‖matrixPos other.1‖ ≤ ‖matrixPos lift.1‖ := by
+        ‖hermPosPart other.1‖ ≤ ‖hermPosPart lift.1‖ := by
   obtain ⟨M, lift, Y, hy, value, best, maxM⟩ := spectral_affinity_max (symmetricRoots p)
     (symmetricRoots_nonneg p) (symmetricRoots_sym p) (symmetricRoots_ne_zero p hp total)
   obtain ⟨R, hr, same⟩ := psd_to_density Y hy
@@ -430,26 +389,26 @@ theorem hellinger_minimum [Nonempty ι] (p : Matrix ι ι ℝ)
 
 theorem spectral_bound_all {A : Matrix ι ι ℂ} (h : A.IsHermitian)
     (Z : Matrix ι ι ℂ) (hz : Z.PosSemidef) :
-    tracePair A Z ≤ ‖matrixPos h‖ * ‖Z‖ := by
-  have b := frobenius_cauchy (matrixPos h) Z
-  have n := trace_pair_psd (matrixNeg h) Z (matrixNeg_psd h) hz
-  have eq : tracePair A Z = tracePair (matrixPos h) Z - tracePair (matrixNeg h) Z := by
+    tracePair A Z ≤ ‖hermPosPart h‖ * ‖Z‖ := by
+  have b := frobenius_cauchy (hermPosPart h) Z
+  have n := trace_pair_psd (hermNegPart h) Z (hermNegPart_posSemidef h) hz
+  have eq : tracePair A Z = tracePair (hermPosPart h) Z - tracePair (hermNegPart h) Z := by
     change (A * Z).trace.re = _
-    conv_lhs => rw [← pos_sub_neg h, sub_mul, Matrix.trace_sub, Complex.sub_re]
+    conv_lhs => rw [← hermPosPart_sub_hermNegPart h, sub_mul, Matrix.trace_sub, Complex.sub_re]
     rfl
   rw [eq]
   linarith
 
 theorem frobenius_spectral_part {A : Matrix ι ι ℂ} (h : A.IsHermitian)
-    (part : ℝ → ℝ) (nonneg : ∀ r, 0 ≤ part r) :
-    ‖spectralPart h part‖ ^ 2 = ∑ i, (part (h.eigenvalues i)) ^ 2 := by
-  let d : ι → ℂ := fun i => part (h.eigenvalues i)
-  rw [← norm_diagonal_sum _ (spectralPart_psd h part nonneg).isHermitian, tracePair]
-  change (conjStarAlgAut ℂ _ h.eigenvectorUnitary (diagonal d) *
-    conjStarAlgAut ℂ _ h.eigenvectorUnitary (diagonal d)).trace.re = _
-  rw [← map_mul, diagonal_mul_diagonal, conjStarAlgAut_apply,
-    Matrix.trace_mul_cycle, Unitary.coe_star_mul_self, one_mul, Matrix.trace_diagonal,
-    Complex.re_sum]
-  simp [d, ← Complex.ofReal_mul, sq]
+    (part : ℝ → ℝ) :
+    ‖RHLinalg.specMap h part‖ ^ 2 = ∑ i, (part (h.eigenvalues i)) ^ 2 := by
+  rw [← norm_diagonal_sum _ (RHLinalg.specMap_isHermitian h part), tracePair]
+  have specHermitian := RHLinalg.specMap_isHermitian h part
+  have bridge : RHLinalg.frobSq (RHLinalg.specMap h part) =
+      ((RHLinalg.specMap h part) * (RHLinalg.specMap h part)).trace.re := by
+    unfold RHLinalg.frobSq
+    rw [specHermitian.eq]
+    rfl
+  exact bridge.symm.trans (RHLinalg.frobSq_specMap h part)
 
 end D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.Optimum

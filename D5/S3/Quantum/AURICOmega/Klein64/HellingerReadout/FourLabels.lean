@@ -20,6 +20,8 @@ noncomputable section
 
 namespace D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.FourLabels
 
+open RHLinalg
+
 open D5.S3.Quantum.Information.GramGeometry.FourStateCycleGram (cycleGram equal_modulus_iff)
 
 def fourLabelVectors : Matrix (Fin 4) (Fin 2) ℂ :=
@@ -85,18 +87,18 @@ theorem four_label_obstruction : fourLabelGram.PosSemidef ∧
 open D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.Optimum
 
 private theorem norm_matrixPos_lt {A : Matrix (Fin 4) (Fin 4) ℂ} (h : A.IsHermitian)
-    (indefinite : ¬ A.PosSemidef) : ‖matrixPos h‖ < ‖A‖ := by
-  let P := matrixPos h
-  let N := matrixNeg h
-  have difference : P - N = A := pos_sub_neg h
+    (indefinite : ¬ A.PosSemidef) : ‖hermPosPart h‖ < ‖A‖ := by
+  let P := hermPosPart h
+  let N := hermNegPart h
+  have difference : P - N = A := hermPosPart_sub_hermNegPart h
   have negative : N ≠ 0 := by
     intro zero
     rw [zero, sub_zero] at difference
-    exact indefinite (difference ▸ matrixPos_psd h)
-  have orthogonal : N * P = 0 := neg_mul_pos_zero h
+    exact indefinite (difference ▸ hermPosPart_posSemidef h)
+  have orthogonal : N * P = 0 := hermNegPart_mul_hermPosPart h
   have squares : ‖A‖ ^ 2 = ‖P‖ ^ 2 + ‖N‖ ^ 2 := by
-    rw [← norm_diagonal_sum A h, ← norm_diagonal_sum P (matrixPos_psd h).isHermitian,
-      ← norm_diagonal_sum N (matrixNeg_psd h).isHermitian]
+    rw [← norm_diagonal_sum A h, ← norm_diagonal_sum P (hermPosPart_posSemidef h).isHermitian,
+      ← norm_diagonal_sum N (hermNegPart_posSemidef h).isHermitian]
     have cross : (P * N).trace = 0 := by rw [Matrix.trace_mul_comm, orthogonal, Matrix.trace_zero]
     conv_lhs => rw [← difference]
     simp [tracePair, sub_mul, mul_sub, orthogonal, cross]
@@ -110,7 +112,7 @@ private theorem norm_matrixPos_lt {A : Matrix (Fin 4) (Fin 4) ℂ} (h : A.IsHerm
 def claim : Prop := ∀ p : Matrix (Fin 4) (Fin 4) ℝ,
   (∀ i j, 0 ≤ p i j) → (∑ i, ∑ j, p i j = 1) →
   ∀ (h : ((symmetricRoots p).map Complex.ofReal).IsHermitian) (R : Matrix (Fin 4) (Fin 4) ℂ),
-    Density R → 1 - ‖matrixPos h‖ ≤ hellingerSq p (physicalReadout R)
+    Density R → 1 - ‖hermPosPart h‖ ≤ hellingerSq p (physicalReadout R)
 
 /-- The signed four-label Gram readout is exact and its zero-phase spectral value is positive. -/
 theorem result : ¬ claim := by
@@ -166,7 +168,7 @@ theorem result : ¬ claim := by
   have positiveValue := norm_matrixPos_lt h indefinite
   rw [normA] at positiveValue
   have estimate := lowerBound p nonneg total h R density
-  change 1 - ‖matrixPos h‖ ≤ hellingerSq p (physicalReadout R) at estimate
+  change 1 - ‖hermPosPart h‖ ≤ hellingerSq p (physicalReadout R) at estimate
   rw [exactDistance] at estimate
   linarith
 
