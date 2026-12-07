@@ -6,13 +6,16 @@
    utility: none
    digest: Exact signed prime-power divisibility of a self-conjugate integral group-ring norm. -/
 
-import Mathlib.Algebra.MonoidAlgebra.MapDomain
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
-import Mathlib.Algebra.CharP.Algebra
-import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.Algebra.GroupWithZero.Divisibility
+module
+
+public import Mathlib.Algebra.MonoidAlgebra.MapDomain
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Algebra.CharP.Algebra
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.Algebra.GroupWithZero.Divisibility
+
 
 /-!
 The involution is `mapDomainRingHom _ invMonoidHom`: it inverts group
@@ -21,7 +24,8 @@ as inversion yields an exact integral norm-divisibility law. The group
 need not be finite and coefficients may have either sign.
 -/
 
-set_option maxHeartbeats 20000
+public section
+
 set_option maxRecDepth 128
 
 namespace D5.S3.FiniteGroups.GroupAlgebra.SelfConjugateNorm
@@ -31,14 +35,16 @@ open MonoidAlgebra
 universe u v
 variable {Q : Type u} [CommGroup Q]
 
+set_option maxHeartbeats 20000 in
+-- Bound elaboration of the Frobenius homomorphism identity.
 private theorem modular_norm_eq_zero {K : Type v} [CommRing K]
     (p j : ℕ) (hp : p.Prime) (hj : 0 < j) [CharP K p]
     (hcoeff : ∀ c : K, c ^ (p ^ j) = c)
     (hpower : ∀ g : Q, g ^ (p ^ j) = g⁻¹)
     (b : MonoidAlgebra K Q)
     (hb : b * mapDomainRingHom K invMonoidHom b = 0) : b = 0 := by
-  letI : Fact p.Prime := ⟨hp⟩
-  letI : CharP (MonoidAlgebra K Q) p :=
+  let : Fact p.Prime := ⟨hp⟩
+  let : CharP (MonoidAlgebra K Q) p :=
     charP_of_injective_ringHom (f := singleOneRingHom)
       (by
         intro a c h
@@ -79,11 +85,13 @@ private theorem modular_norm_eq_zero {K : Type v} [CommRing K]
       rw [← pow_mul, ← pow_succ, hexp]
     _ = 0 := by rw [hzero, zero_pow (by omega), zero_mul]
 
+set_option maxHeartbeats 2000 in
+-- Coefficient reduction needs only a small elaboration budget.
 private theorem prime_dvd_coeff_of_norm (p j : ℕ) (hp : p.Prime) (hj : 0 < j)
     (hpower : ∀ g : Q, g ^ (p ^ j) = g⁻¹) (T : MonoidAlgebra ℤ Q)
     (h : ∀ g, (p : ℤ) ∣ (T * mapDomainRingHom ℤ invMonoidHom T).coeff g) :
     ∀ g, (p : ℤ) ∣ T.coeff g := by
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   let rho := mapRingHom Q (Int.castRingHom (ZMod p))
   have hcomm (x : MonoidAlgebra ℤ Q) :
       rho (mapDomainRingHom ℤ invMonoidHom x) =
@@ -100,6 +108,8 @@ private theorem prime_dvd_coeff_of_norm (p j : ℕ) (hp : p.Prime) (hj : 0 < j)
   have hc := congrArg (fun x : MonoidAlgebra (ZMod p) Q => x.coeff g) hz
   simpa [rho] using hc
 
+set_option maxHeartbeats 2000 in
+-- The finite-support quotient construction is coefficientwise.
 private theorem scalar_factor (t : ℤ) (T : MonoidAlgebra ℤ Q)
     (h : ∀ g, t ∣ T.coeff g) :
     ∃ U : MonoidAlgebra ℤ Q, T = single 1 t * U := by
@@ -110,6 +120,8 @@ private theorem scalar_factor (t : ℤ) (T : MonoidAlgebra ℤ Q)
   change T.coeff g = t * (T.coeff g / t)
   exact (Int.mul_ediv_cancel' (h g)).symm
 
+set_option maxHeartbeats 6000 in
+-- Keep scalar-map and product regrouping elaboration bounded.
 private theorem norm_scalar_coeff (t : ℤ) (U : MonoidAlgebra ℤ Q) (g : Q) :
     ((single 1 t * U) * mapDomainRingHom ℤ invMonoidHom (single 1 t * U)).coeff g =
       t ^ 2 * (U * mapDomainRingHom ℤ invMonoidHom U).coeff g := by
@@ -118,10 +130,17 @@ private theorem norm_scalar_coeff (t : ℤ) (U : MonoidAlgebra ℤ Q) (g : Q) :
     simp only [map_mul]
     have hs : mapDomainRingHom ℤ (invMonoidHom : Q →* Q) (single 1 t) = single 1 t := by
       simp [mapDomainRingHom]
-    rw [hs, pow_two, ← single_mul_single, one_mul]
-    ring
+    have hss : (single (1 : Q) t : MonoidAlgebra ℤ Q) * single 1 t =
+        single 1 (t ^ 2) := by
+      simpa only [one_mul, pow_two] using (single_mul_single (1 : Q) 1 t t)
+    rw [hs]
+    exact (mul_mul_mul_comm _ _ _ _).trans
+      (congrArg (fun x : MonoidAlgebra ℤ Q =>
+        x * (U * mapDomainRingHom ℤ invMonoidHom U)) hss)
   rw [heq, coeff_single_one_mul]
 
+set_option maxHeartbeats 6000 in
+-- Bound the strong-induction and integer-cancellation proof.
 /-- Under a common positive Frobenius inversion power, divisibility of every
 norm coefficient by `p^n` is equivalent to divisibility of every signed
 coefficient by `p^((n+1)/2)`. No finite-group or nonzero premise is used. -/
