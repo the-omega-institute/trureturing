@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Five fixed heights detect a mirror pair through complete weighted backgrounds and correlated nodal errors. -/
+   digest: Five-height mirror detection with complete backgrounds and nodal errors. -/
 
 import D5.S3.Weil.Pick.AffineMirrorSampling
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -55,7 +55,8 @@ def nodalError (e : Fin 5 → ℂ) (j k : Fin 5) : ℂ :=
 /-- Complete real support, arbitrary affine drift, and actual nodal errors. -/
 def completeGram (beta : ℝ) (μ : Measure ℝ) (e : Fin 5 → ℂ) :
     Matrix (Fin 5) (Fin 5) ℂ :=
-  affineMirrorGram beta height + (fun j k => ∫ t, poleKernel t j k ∂μ) + nodalError e
+  affineMirrorGram beta height +
+    Matrix.of (fun j k => ∫ t, poleKernel t j k ∂μ) + Matrix.of (nodalError e)
 
 /-- The real quadratic value of the fixed direction. -/
 def quadratic (A : Matrix (Fin 5) (Fin 5) ℂ) : ℝ :=
@@ -68,6 +69,18 @@ private theorem denominator_pos (t : ℝ) (j : Fin 5) : 0 < t ^ 2 + height j ^ 2
   have := height_one j
   nlinarith [sq_nonneg t]
 
+private theorem pole_real (t : ℝ) (j k : Fin 5) :
+    (poleKernel t j k).re = (t ^ 2 + 1) * (t ^ 2 + height j * height k) /
+      ((t ^ 2 + height j ^ 2) * (t ^ 2 + height k ^ 2)) := by
+  simp only [poleKernel, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
+    Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, zero_mul, sub_zero, add_zero]
+
+private theorem pole_imag (t : ℝ) (j k : Fin 5) :
+    (poleKernel t j k).im = (t ^ 2 + 1) * t * (height j - height k) /
+      ((t ^ 2 + height j ^ 2) * (t ^ 2 + height k ^ 2)) := by
+  simp only [poleKernel, Complex.add_im, Complex.mul_im, Complex.ofReal_re,
+    Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, mul_one, add_zero, zero_add]
+
 private theorem pole_identity (t : ℝ) (j k : Fin 5) :
     poleKernel t j k = ((1 + t ^ 2 : ℝ) : ℂ) /
       (((t : ℂ) - (height j : ℂ) * Complex.I) *
@@ -79,7 +92,7 @@ private theorem pole_identity (t : ℝ) (j k : Fin 5) :
     have hh := congrArg Complex.im h
     simp only [Complex.sub_im, Complex.ofReal_im, Complex.mul_im,
       Complex.ofReal_re, Complex.I_im, Complex.I_re, mul_one, mul_zero,
-      zero_add, sub_zero, zero_sub, Complex.zero_im] at hh
+      zero_sub, Complex.zero_im] at hh
     linarith [height_one j]
   have hp : (t : ℂ) + (height k : ℂ) * Complex.I ≠ 0 := by
     intro h
@@ -89,10 +102,11 @@ private theorem pole_identity (t : ℝ) (j k : Fin 5) :
       zero_add, add_zero, Complex.zero_im] at hh
     linarith [height_one k]
   apply (eq_div_iff (mul_ne_zero hm hp)).2
-  unfold poleKernel
-  push_cast
   apply Complex.ext <;>
-    simp [Complex.mul_re, Complex.mul_im] <;>
+    simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
+      Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.I_re, Complex.I_im, pole_real, pole_imag,
+      mul_zero, mul_one, sub_zero, zero_sub, add_zero, zero_add] <;>
     field_simp [hj, hk] <;> ring
 
 private theorem pole_integrable (μ : Measure ℝ) [IsFiniteMeasure μ] (j k : Fin 5) :
@@ -108,8 +122,12 @@ private theorem pole_integrable (μ : Measure ℝ) [IsFiniteMeasure μ] (j k : F
   have hsq : Complex.normSq (poleKernel t j k) =
       (t ^ 2 + 1) ^ 2 / ((t ^ 2 + height j ^ 2) * (t ^ 2 + height k ^ 2)) := by
     rw [pole_identity, Complex.normSq_div, Complex.normSq_mul]
-    simp [Complex.normSq_apply]
-    <;> ring
+    rw [Complex.normSq_ofReal]
+    simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
+      Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
+      mul_zero, mul_one, sub_zero, zero_sub, add_zero, zero_add]
+    ring
   have hbound : ‖poleKernel t j k‖ ^ 2 ≤ 1 := by
     rw [Complex.sq_norm, hsq]
     apply (div_le_one (mul_pos hj hk)).2
@@ -151,10 +169,10 @@ private theorem pole_quadratic (t : ℝ) :
   have h25 : t ^ 2 + 25 / 4 ≠ 0 := by positivity
   have h121 : t ^ 2 + 121 / 16 ≠ 0 := by positivity
   have h9 : t ^ 2 + 9 ≠ 0 := by positivity
-  norm_num [quadratic, poleKernel, height, weight, Fin.sum_univ_succ,
-    numerator, denominator, Complex.mul_re]
+  simp only [quadratic, pole_real]
+  norm_num [height, weight, Fin.sum_univ_succ, numerator, denominator]
   field_simp [h4, h81, h25, h121, h9]
-  <;> ring
+  ring
 
 private theorem integral_quadratic (μ : Measure ℝ) [IsFiniteMeasure μ] :
     quadratic (fun j k => ∫ t, poleKernel t j k ∂μ) =
@@ -170,7 +188,9 @@ private theorem integral_quadratic (μ : Measure ℝ) [IsFiniteMeasure μ] :
   rw [integral_finsetSum _ (fun k _ => hi j k)]
   apply Finset.sum_congr rfl
   intro k _
-  rw [integral_const_mul, integral_re (pole_integrable μ j k)]
+  rw [integral_const_mul]
+  congr 1
+  exact (integral_re (pole_integrable μ j k)).symm
 
 private theorem background_bound (μ : Measure ℝ) [IsFiniteMeasure μ] :
     quadratic (fun j k => ∫ t, poleKernel t j k ∂μ) ≤ μ.real univ * (6241 / 1521) := by
@@ -184,14 +204,32 @@ private theorem background_bound (μ : Measure ℝ) [IsFiniteMeasure μ] :
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 800000 in
+private theorem source_entry (beta : ℝ) (j k : Fin 5) :
+    (affineMirrorGram beta height j k).re = beta +
+      2 * (height j * height k - 1) / ((height j ^ 2 - 1) * (height k ^ 2 - 1)) := by
+  fin_cases j <;> fin_cases k <;>
+    norm_num [height, affineMirrorGram, mirrorNevanlinnaBlock, mirrorResolvent,
+      Complex.star_def, Matrix.conjTranspose_apply, Matrix.add_apply, Matrix.sub_apply,
+      Matrix.smul_apply, Matrix.one_apply, Complex.inv_def, Complex.normSq_apply,
+      Complex.mul_re, Complex.mul_im, map_ofNat, map_div₀] <;> ring
+
+set_option maxRecDepth 8192 in
 private theorem source_quadratic (beta : ℝ) :
     quadratic (affineMirrorGram beta height) = -319321467 / 10765300 := by
-  norm_num [quadratic, weight, height, affineMirrorGram, mirrorNevanlinnaBlock,
-    mirrorResolvent, dotProduct, Fin.sum_univ_succ, Complex.star_def,
-    Matrix.conjTranspose_apply, Matrix.add_apply, Matrix.sub_apply,
-    Matrix.smul_apply, Matrix.one_apply, Complex.inv_def, Complex.normSq_apply,
-    Complex.mul_re, Complex.mul_im]
-  <;> ring
+  simp only [quadratic, source_entry]
+  norm_num [weight, height, Fin.sum_univ_succ]
+  ring
+
+private theorem error_real (e : Fin 5 → ℂ) (j k : Fin 5) :
+    (nodalError e j k).re = ((e j).im + (e k).im) / (height j + height k) := by
+  have hs : height j + height k ≠ 0 := by linarith [height_one j, height_one k]
+  simp only [nodalError, Complex.div_re, Complex.sub_re, Complex.sub_im,
+    Complex.star_def, Complex.conj_re, Complex.conj_im, Complex.normSq_apply,
+    Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.I_re, Complex.I_im, mul_zero, mul_one, sub_zero,
+    add_zero, zero_add, sub_neg_eq_add]
+  field_simp [hs]
+  ring
 
 set_option maxRecDepth 8192 in
 private theorem error_quadratic (e : Fin 5 → ℂ) :
@@ -199,10 +237,9 @@ private theorem error_quadratic (e : Fin 5 → ℂ) :
       -(2018750 / 507) * (e 0).im + (15212008 / 845) * (e 1).im -
       (107695610 / 3549) * (e 2).im + (133865336 / 5915) * (e 3).im -
       (3196655 / 507) * (e 4).im := by
-  norm_num [quadratic, weight, height, nodalError, Fin.sum_univ_succ,
-    Complex.star_def, Complex.div_re, Complex.normSq_apply,
-    Complex.mul_re, Complex.mul_im]
-  <;> ring
+  simp only [quadratic, error_real]
+  norm_num [weight, height, Fin.sum_univ_succ]
+  ring
 
 private theorem quadratic_add (A B : Matrix (Fin 5) (Fin 5) ℂ) :
     quadratic (A + B) = quadratic A + quadratic B := by
@@ -232,7 +269,10 @@ theorem five_height_complete_obstruction (beta : ℝ) (μ : Measure ℝ)
   have he3 := abs_le.mp (he 3)
   have he4 := abs_le.mp (he 4)
   have hq : quadratic (completeGram beta μ e) ≤ -57119188081 / 48443850000 := by
-    rw [completeGram, quadratic_add, quadratic_add, source_quadratic, error_quadratic]
+    rw [completeGram, quadratic_add, quadratic_add, source_quadratic]
+    change -319321467 / 10765300 +
+      quadratic (fun j k => ∫ t, poleKernel t j k ∂μ) + quadratic (nodalError e) ≤ _
+    rw [error_quadratic]
     linarith
   refine ⟨hq, ?_⟩
   intro h

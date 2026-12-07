@@ -49,6 +49,6 @@ internal sealed class CompleteFiveHeightMirrorDocument : IScribeDocumentDefiniti
             Paragraph(Text(
                 "An ordinary definite theta pairing gives a positive Gram in its own metric. It identifies this meromorphic Gram only through an additional equality of transfers, genuine adjoints, and the correct normalization. " +
                 "The negative direction supplies an obstruction to such an identification under the stated complete background and precision bounds; it does not acquire those bounds from arithmetic theta data. " +
-                "A de Branges or Krein interpretation also requires the same reflected scalar transfer, its nonvanishing Cayley gauges, and the identified mixed residue. " +
+                "Translation through a Cayley or de Branges kernel identity also requires the same reflected scalar transfer and nonvanishing gauges. A Krein realization must identify its fundamental symmetry and mixed residue. " +
                 "No RH assumption, completed-zeta identity, Petersson response certificate, or change of arithmetic target is part of this theorem.")))));
 }
