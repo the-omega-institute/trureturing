@@ -168,10 +168,29 @@ triangle. This contradiction excludes 48. Independent optimal
 one-block records give the upper bound 64.
 [Uniformity and two-block alphabet proof](https://github.com/the-omega-institute/trureturing-requests/issues/1779#issuecomment-7493746495)
 
-For arbitrary weighted three-block laws, positive two-point moment
-witnesses give the sharp probability bound p(x)+p(y) ≤ 1/112 when
-the two records differ in four signs in each block. A feasible law
-attains equality with both probabilities 1/224. The pair bounds and
+For two distinct records on $N$ blocks that differ in $k$ blocks,
+with $1\le k\le N$ and Hamming distance four in every differing block,
+their maximum combined probability, over all feasible weighted laws, is
+$6^{-(N-k)}\,2/(6^k+2^k)$. The upper bound factors a sum of two
+products of nonnegative measured functions in the differing blocks
+and a one-atom test in each common block. For equality, reduce each
+differing block to the count of minus signs among its four flipped
+coordinates. The target tensor moment admits a nonnegative mixture
+of these count words by the binomial theorem, with probability
+$1/(6^k+2^k)$ at each endpoint before the common blocks are added.
+[All-copy proof and exact moment check](https://github.com/the-omega-institute/trureturing-requests/issues/1779#issuecomment-7494557509)
+
+A single differing block at Hamming distance two gives the maximum
+$6^{-(N-1)}/4$, detected by a common triangle statistic. If at least
+two blocks differ and one has distance two, the maximum is $2/6^N$.
+Two rational two-block laws saturate the atom cap at both endpoints
+for distance patterns (2,2) and (4,2). Adding a feasible one-block
+law conditioned on the prefix preserves all measured tensor moments,
+so both records can retain saturation after any number of extensions.
+[Distance-two cases and exact certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1779#issuecomment-7494863798)
+
+When all three blocks differ at distance four, the sharp bound is
+1/112. The three-block pair bounds and
 a nonnegative Fourier coefficient certificate limit the number of
 atoms of mass above 1/224 to 176. Majorization within each of the
 64 uniform classes then strengthens the Shannon lower bound.
