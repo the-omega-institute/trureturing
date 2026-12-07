@@ -1,7 +1,7 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.Klein64;
 
 internal sealed class Klein64MarkedLiftFibersDocument : IScribeDocumentDefinition
 {
