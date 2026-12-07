@@ -40,6 +40,29 @@ internal sealed class AnchoredSamplingUniquenessDocument : IScribeDocumentDefini
                         + "known to occur at y = 1. Strict convexity then identifies all minimizers "
                         + "with the same ordered pair. The exact dependence of its inner ratio "
                         + "on the scale remains a separate question."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("three-design-unique-quadratic-gap"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_unique_quadratic_gap"),
+                H("Quadratic cost gap for three anchored readings"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Fix 0 < t ≤ 1. Use the original readings at depths 0, tx and ty with a common "
+                        + "absolute tolerance and a multiplicity cap of three. Let C(t,x,y) be πt³ "
+                        + "times the induced infinity norm of the inverse sampling matrix. The unique "
+                        + "minimizer is (xₜ,1), with 2/3 < xₜ < 1. For every 0 < x < y ≤ 1, "
+                        + "y³ C(t,x,y) ≥ C(t,xₜ,1) + (5−t/4)(8−2t)(x/y−xₜ)².")),
+                    Paragraph(Text(
+                        "The normalized unit-depth cost remains convex after subtracting (5−t/4)r². "
+                        + "The tangent remainder for r⁻²−3r² is nonnegative on (0,1), and the reciprocal terms 1/r and 1/(1−r) each retain convexity after subtracting r². "
+                        + "A segment from the minimizer "
+                        + "to r bounds the cost increase below by (5−t/4) times the squared distance. "
+                        + "The affine normalization restores 8−2t, and scale order compares the unit-depth "
+                        + "cost at r=x/y with y³ C(t,x,y). This gives a sufficient modulus on the full "
+                        + "scale interval, including t=1."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
