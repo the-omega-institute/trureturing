@@ -68,14 +68,14 @@ def select():
     with (out/"cache-targets.txt").open("wb") as stream:
         call(*mise("Meta/hosted-lean-cache-scope","http:trureturing-compiled-judge-runtime","--","/usr/bin/env","-C",host,
             "trureturing-compiled-judge-runtime","cache-scope",host,plan),env=env,stdout=stream)
-def execute():
+def execute(cases):
     assert git("rev-parse","HEAD")==head
     workflow=(host/".github/workflows/ci-current.yml").read_text()
     step=workflow.split("      - id: pr_lean\n",1)[1].split("\n      - ",1)[0]
     script=textwrap.dedent(step.split("        run: |\n",1)[1])
     (out/"step.sh").write_text(script)
     result=[]
-    for case in ("readme","blueprint","malformed"):
+    for case in cases:
         changed=out/(("readme" if case=="malformed" else case)+".paths")
         plan=out/(("readme" if case=="malformed" else case)+".plan.json")
         (tmp/"current-lean-plan.json").write_bytes(b"{invalid\n" if case=="malformed" else plan.read_bytes())
@@ -115,5 +115,55 @@ def execute():
         save("results.json",dict(mode=mode,head=head,rows=result))
     if mode in ("retired","retired-withdrawn","restored"):
         assert not (host/"tools/scripts/workflow/ci_pr_lean.py").exists() and not (host/"Meta/tools-release.json").exists()
+"""Run the archived production-step replay with only the material selector instrumented."""
+import tarfile
+import tomllib
+
+
+def trace_blueprint():
+    state = os.environ["MATERIAL_STATE"]
+    descriptor = host / "Meta/registered-check-materials/mise.toml"
+    assert descriptor.exists() == (state != "withdrawn")
+    if descriptor.exists():
+        selected = descriptor
+    else:
+        selected = tmp / "withdrawn-selector" / "mise.toml"
+        selected.parent.mkdir()
+        selected.write_bytes(subprocess.check_output(["git", "show", "HEAD^:Meta/registered-check-materials/mise.toml"]))
+    settings = env | {"MISE_TRUSTED_CONFIG_PATHS": str(host) + ":" + str(selected.parent)}
+    tool = tomllib.loads(selected.read_text())["tools"]["http:trureturing-ci-check"]
+    asset = tool["platforms"]["linux-arm64"]
+    archive = tmp / "material-selector.tar.gz"
+    call("curl", "--fail", "--silent", "--show-error", "--location", asset["url"], "-o", archive)
+    assert "sha256:" + hashlib.sha256(archive.read_bytes()).hexdigest() == asset["checksum"]
+    where = subprocess.check_output(mise(str(selected.parent), "http:trureturing-ci-check", "--",
+        "/usr/bin/which", "trureturing-ci-check"), env=settings, text=True).strip()
+    selector = Path(where).resolve(strict=True)
+    with tarfile.open(archive) as package:
+        binary = package.extractfile("trureturing-ci-check").read()
+    assert selector.read_bytes() == binary
+    trace = out / "selector-calls.jsonl"
+    trace.touch(exist_ok=False)
+    real = selector.with_name(selector.name + ".original")
+    assert not real.exists()
+    shim = ("#!" + sys.executable + "\nimport hashlib,json,subprocess,sys\n"
+            "payload=sys.stdin.buffer.read()\n"
+            "r=subprocess.run([" + repr(str(real)) + ",*sys.argv[1:]],input=payload,capture_output=True)\n"
+            "with open(" + repr(str(trace)) + ",'a') as f:\n"
+            "    f.write(json.dumps([*sys.argv[1:],r.returncode,hashlib.sha256(payload).hexdigest(),hashlib.sha256(r.stdout).hexdigest()])+'\\n')\n"
+            "sys.stdout.buffer.write(r.stdout)\nsys.stderr.buffer.write(r.stderr)\nsys.exit(r.returncode)\n")
+    selector.rename(real)
+    try:
+        selector.write_text(shim)
+        selector.chmod(0o755)
+        execute(("blueprint",))
+    finally:
+        real.replace(selector)
+    assert selector.read_bytes() == binary
+    calls = [json.loads(line) for line in trace.read_bytes().splitlines()]
+    assert all(len(row) == 5 and row[0] == "registered-check-materials" and row[2] == 0 for row in calls)
+    assert {row[1] for row in calls} == (set() if state == "withdrawn" else {"SL-003","SL-015"})
+    save("selector.json", dict(state=state, revision=head, selector=asset, calls=calls))
+
 if __name__=="__main__":
-    {"produce":produce,"select":select,"exercise":execute}[sys.argv[1]]()
+    {"produce":produce,"select":select,"exercise":trace_blueprint}[sys.argv[1]]()
