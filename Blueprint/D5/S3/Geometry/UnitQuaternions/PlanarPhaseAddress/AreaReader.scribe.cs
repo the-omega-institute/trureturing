@@ -16,7 +16,7 @@ internal sealed class AreaReaderDocument : IScribeDocumentDefinition
                 H("Area probability for arbitrary boundary assignments"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The cells cover the root triangle and different cells intersect only in measure-zero sets. Any assignment of shared boundary points yields the same normalized Lebesgue area for each decoded label."))),
+                Blocks(Paragraph(Text("The cells cover the root triangle and different cells intersect only in measure-zero sets. Every owner that assigns each root point to a depth-n cell containing it yields the same normalized area for each rational unit phase, regardless of the choices at shared boundary points."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("planar-phase-sharp-depth"),
@@ -32,6 +32,6 @@ internal sealed class AreaReaderDocument : IScribeDocumentDefinition
                 H("The central prefix must be refined"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("In every depth-four realization, each of the two phases of mass twenty-five over two hundred fifty-six receives an odd number of the four children of the central prefix three-three-three."))),
+                Blocks(Paragraph(Text("In every depth-four realization, each of the two phases of mass twenty-five over two hundred fifty-six receives an odd number of the four children of prefix 333. In particular two such children have different labels, so the prefix cannot return one constant label."))),
                 DescribeRole.Theorem))));
 }

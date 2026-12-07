@@ -3,13 +3,16 @@
    mirror-B: D5/B/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=terminal=gid:D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.exact_depth; instance=D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.table_checked
    digest: Exact phase masses force four planar address digits and distinguish the central prefix. -/
 
 import Mathlib.Data.Rat.Cast.Lemmas
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Vector.Basic
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -62,6 +65,98 @@ def cellArea {n : ℕ} (w : Address n) : ℚ := area (frameAt n w)
 def phaseMass {n : ℕ} (decode : Address n → Phase) (label : Phase) : ℚ :=
   ∑ w : Address n, if decode w = label then cellArea w else 0
 
+private theorem height_add (x y : Vertex) : height (x + y) = height x + height y := by
+  simp only [height, Pi.add_apply]
+  omega
+
+private theorem child_determinant (A : Frame) (d : Digit) :
+    determinant (child A d) = (if d = 3 then 2 else 1) * determinant A := by
+  fin_cases d <;>
+    norm_num [determinant, child, Pi.add_apply, Nat.cast_add] <;> ring
+
+private def childHeightVector (heights : Coordinate → ℕ) (d : Digit) : Coordinate → ℕ :=
+  let a := heights 0
+  let b := heights 1
+  let c := heights 2
+  ![![a,a+b,c+a], ![a+b,b,b+c], ![c+a,b+c,c], ![b+c,c+a,a+b]] d
+
+private theorem child_heights (A : Frame) (d : Digit) :
+    (fun i => height (child A d i)) = childHeightVector (fun i => height (A i)) d := by
+  fin_cases d <;> funext i <;> fin_cases i <;> simp [child, height_add, childHeightVector]
+
+private theorem central_heights (A : Frame) (a : ℕ) (heights : ∀ i, height (A i) = a) :
+    ∀ i, height (child A 3 i) = 2*a := by
+  intro i
+  have h := congrFun (child_heights A 3) i
+  fin_cases i <;> simp [childHeightVector, heights, two_mul] at h ⊢ <;> exact h
+
+private theorem equal_height_children_area (A : Frame) (a : ℕ) (heights : ∀ i, height (A i) = a)
+    (d : Digit) : area (child A d) = area A / 4 := by
+  unfold area
+  rw [child_determinant]
+  simp only [heights, Int.natAbs_mul]
+  fin_cases d <;> simp [child, height_add, heights, Nat.cast_add] <;> rw [div_div]
+  · congr 1
+    ring
+  · congr 1
+    ring
+  · congr 1
+    ring
+  · by_cases hzero : a = 0
+    · simp [hzero]
+    · have qa : (a : ℚ) ≠ 0 := by exact_mod_cast hzero
+      field_simp
+      ring
+
+private theorem root_heights (i : Coordinate) : height (root i) = 1 := by
+  fin_cases i <;> decide
+
+-- The determinant and heights suffice to check the area. No projective vertex
+-- coordinates have to be retained when checking a whole finite reader.
+private def areaState : ℕ → ℕ → (Coordinate → ℕ) × ℕ
+  | 0, _ => (fun _ => 1, 1)
+  | n + 1, i =>
+    let parent := areaState n (i / 4)
+    let d : Digit := ⟨i % 4, Nat.mod_lt _ (by decide)⟩
+    (childHeightVector parent.1 d, (if d = 3 then 2 else 1) * parent.2)
+
+private theorem areaState_correct (n i : ℕ) :
+    areaState n i = (fun j => height (frameAt n i j), (determinant (frameAt n i)).natAbs) := by
+  induction n generalizing i with
+  | zero =>
+    apply Prod.ext
+    · funext j
+      exact (root_heights j).symm
+    · change (1 : ℕ) = (determinant root).natAbs
+      decide +kernel
+  | succ n ih =>
+    unfold areaState frameAt
+    rw [ih, child_determinant, Int.natAbs_mul, child_heights]
+    simp only
+    split <;> rfl
+
+private def checkedCellArea {n : ℕ} (w : Address n) : ℚ :=
+  let state := areaState n w.val
+  (state.2 : ℚ) / ((state.1 0 : ℚ) * state.1 1 * state.1 2)
+
+private theorem checkedCellArea_eq {n : ℕ} (w : Address n) : checkedCellArea w = cellArea w := by
+  unfold checkedCellArea cellArea area
+  rw [areaState_correct]
+
+private def checkAddresses {n : ℕ} (accept : Address n → Bool) : Bool :=
+  (List.ofFn accept).all id
+
+private theorem checkAddresses_iff {n : ℕ} (accept : Address n → Bool) :
+    checkAddresses accept = true ↔ ∀ w, accept w = true := by
+  unfold checkAddresses
+  rw [List.all_eq_true]
+  constructor
+  · intro checked w
+    exact checked _ (List.mem_ofFn.mpr ⟨w, rfl⟩)
+  · intro checked value member
+    obtain ⟨w, rfl⟩ := List.mem_ofFn.mp member
+    exact checked w
+
 /-- The real and imaginary coordinates of the ten rational unit phases. -/
 def phaseCoordinates : Phase → ℚ × ℚ :=
   ![(1,0),(-1,0),(0,1),(0,-1),(3/5,4/5),(3/5,-4/5),
@@ -105,20 +200,71 @@ private def rows : Fin 16 → (Fin 16 → Phase) :=
 def tableReader (w : Address 4) : Phase :=
   rows ⟨w.val / 16, by omega⟩ ⟨w.val % 16, by omega⟩
 
+private def addCell (bins : Vector ℚ 10) (cell : Phase × ℚ) : Vector ℚ 10 :=
+  bins.set cell.1 (bins[cell.1.val] + cell.2)
+
+private theorem fold_read (cells : List (Phase × ℚ)) (bins : Vector ℚ 10) (p : Phase) :
+    (cells.foldl addCell bins)[p.val] =
+      bins[p.val] + (cells.map (fun cell => if cell.1 = p then cell.2 else 0)).sum := by
+  induction cells generalizing bins with
+  | nil => simp
+  | cons cell tail ih =>
+      simp only [List.foldl_cons, ih, List.map_cons, List.sum_cons, addCell]
+      by_cases same : cell.1 = p
+      · subst p
+        simp [add_assoc]
+      · have distinct : cell.1.val ≠ p.val := fun h => same (Fin.ext h)
+        simp [same, distinct]
+
+/-- Tally every decoded cell once, keeping one exact rational mass per label. -/
+private def histogram {n : ℕ} (decode : Address n → Phase) : Vector ℚ 10 :=
+  (List.ofFn fun w : Address n => (decode w, checkedCellArea w)).foldl addCell (Vector.replicate 10 0)
+
+private theorem histogram_correct {n : ℕ} (decode : Address n → Phase) (p : Phase) :
+    (histogram decode)[p.val] = phaseMass decode p := by
+  rw [histogram, fold_read, List.map_ofFn, List.sum_ofFn]
+  simp [phaseMass, checkedCellArea_eq]
+
+/-- Check all target masses using the single-pass tally. -/
+private def accepts {n : ℕ} (decode : Address n → Phase) (target : Phase → ℚ) : Bool :=
+  let bins := histogram decode
+  (List.ofFn fun p : Phase => decide (bins[p.val] = target p)).all id
+
+private theorem accepts_iff {n : ℕ} (decode : Address n → Phase) (target : Phase → ℚ) :
+    accepts decode target = true ↔ ∀ p, phaseMass decode p = target p := by
+  unfold accepts
+  rw [List.all_eq_true]
+  constructor
+  · intro checked p
+    have member : decide ((histogram decode)[p.val] = target p) ∈
+        List.ofFn (fun q : Phase => decide ((histogram decode)[q.val] = target q)) :=
+      List.mem_ofFn.mpr ⟨p, rfl⟩
+    have equal := of_decide_eq_true (checked _ member)
+    simpa only [histogram_correct] using equal
+  · intro exactMass answer member
+    obtain ⟨p,rfl⟩ := List.mem_ofFn.mp member
+    simp [histogram_correct, exactMass p]
+
 set_option maxRecDepth 40000 in
 set_option maxHeartbeats 9000000 in
-/-- The supplied four-digit table has exactly the ten prescribed planar masses. -/
-theorem table_mass (p : Phase) : phaseMass tableReader p = targetMass p := by
-  have h : ∀ i : Phase, phaseMass tableReader i = targetMass i := by decide +kernel
-  exact h p
+theorem table_checked : accepts tableReader targetMass = true := by
+  decide +kernel
+
+theorem table_mass (p : Phase) : phaseMass tableReader p = targetMass p :=
+  (accepts_iff tableReader targetMass).mp table_checked p
 
 theorem four_digit_reader : realizesTarget tableReader := table_mass
 
 set_option maxRecDepth 40000 in
 set_option maxHeartbeats 9000000 in
-private theorem first_three_denominator : ∀ (d : Fin 4) (w : Address d.1),
+private theorem first_three_denominator (d : Fin 4) (w : Address d.1) :
     (141120 * cellArea w).den = 1 := by
-  decide +kernel
+  let acceptsDenominator : Address d.1 → Bool := fun a =>
+    decide ((141120 * checkedCellArea a).den = 1)
+  have fits : checkAddresses acceptsDenominator = true := by
+    fin_cases d <;> decide +kernel
+  have exactDenominator := of_decide_eq_true ((checkAddresses_iff _).mp fits w)
+  simpa only [checkedCellArea_eq] using exactDenominator
 
 private theorem integer_of_den_one (r : ℚ) (h : r.den = 1) : (r.num : ℚ) = r := by
   have e := Rat.num_div_den r
@@ -161,15 +307,37 @@ private def areaWeight (w : Address 4) : ℕ := ((commonDenominator:ℚ) * cellA
 
 set_option maxRecDepth 40000 in
 set_option maxHeartbeats 9000000 in
-private theorem area_weight_certificate : ∀ w : Address 4,
+private theorem area_weight_certificate (w : Address 4) :
     ((areaWeight w : ℕ) : ℚ) = (commonDenominator:ℚ) * cellArea w ∧
       ((areaWeight w : ℕ) : ZMod 2) = if centralPrefix w then 1 else 0 := by
-  decide +kernel
+  let acceptable : Address 4 → Bool := fun a =>
+    let mass : ℚ := commonDenominator * checkedCellArea a
+    let weight := mass.num.natAbs
+    decide (((weight : ℕ) : ℚ) = mass ∧
+      ((weight : ℕ) : ZMod 2) = if centralPrefix a then 1 else 0)
+  have checked : checkAddresses acceptable = true := by decide +kernel
+  have exactWeight := of_decide_eq_true ((checkAddresses_iff _).mp checked w)
+  simpa only [checkedCellArea_eq, areaWeight] using exactWeight
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 9000000 in
 theorem central_descendant_mass : ∀ w : Address 4, centralPrefix w → cellArea w = 1/256 := by
-  decide +kernel
+  intro w central
+  have prefixValue : w.val / 4 = 63 := by
+    have bound : w.val < 256 := w.isLt
+    change 252 ≤ w.val at central
+    omega
+  change area (child (frameAt 3 (w.val / 4)) ⟨w.val % 4, _⟩) = _
+  rw [prefixValue]
+  let A : Frame := child (child (child root 3) 3) 3
+  change area (child A ⟨w.val % 4, _⟩) = _
+  have h1 : ∀ i, height (child root 3 i) = 2 := central_heights root 1 root_heights
+  have h2 : ∀ i, height (child (child root 3) 3 i) = 4 :=
+    central_heights (child root 3) 2 h1
+  have h3 : ∀ i, height (A i) = 8 := central_heights _ 4 h2
+  rw [equal_height_children_area A 8 h3, equal_height_children_area _ 4 h2,
+    equal_height_children_area _ 2 h1, equal_height_children_area _ 1 root_heights]
+  rw [show area root = 1 by decide +kernel]
+  norm_num
+
 
 def centralCount (decode : Address 4 → Phase) (p : Phase) : ℕ :=
   (Finset.univ.filter (fun w => centralPrefix w ∧ decode w = p)).card

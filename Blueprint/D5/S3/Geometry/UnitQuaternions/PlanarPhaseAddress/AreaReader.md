@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/AreaReader.an
 
 *Commentary.*
 
-The cells cover the root triangle and different cells intersect only in measure-zero sets. Any assignment of shared boundary points yields the same normalized Lebesgue area for each decoded label.
+The cells cover the root triangle and different cells intersect only in measure-zero sets. Every owner that assigns each root point to a depth-n cell containing it yields the same normalized area for each rational unit phase, regardless of the choices at shared boundary points.
 
 **Theorem 1.2 (The exact least worst-case depth).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/AreaReader.pl
 
 *Commentary.*
 
-In every depth-four realization, each of the two phases of mass twenty-five over two hundred fifty-six receives an odd number of the four children of the central prefix three-three-three.
+In every depth-four realization, each of the two phases of mass twenty-five over two hundred fifty-six receives an odd number of the four children of prefix 333. In particular two such children have different labels, so the prefix cannot return one constant label.
 
 ## References
 

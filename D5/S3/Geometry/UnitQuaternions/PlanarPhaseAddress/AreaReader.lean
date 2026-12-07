@@ -516,8 +516,15 @@ theorem areaLaw_exists (n : ℕ) : ∃ owner : Point → Address n, areaLaw owne
   intro p hp
   simpa [hp] using (locate p hp).choose_spec
 
+def unitPhase (p : Phase) : rationalUnitCircle :=
+  ⟨phaseCoordinates p, coordinates_on_unit_circle p⟩
+
+private theorem unitPhase_injective : Function.Injective unitPhase := by
+  intro a b samePoint
+  exact coordinates_distinct_and_unit.1 a b (congrArg Subtype.val samePoint)
+
 def decodedEvent {n : ℕ} (owner : Point → Address n) (decode : Address n → Phase) (p : Phase) :
-    Set Point := {x | x ∈ rootDomain ∧ decode (owner x) = p}
+    Set Point := {x | x ∈ rootDomain ∧ unitPhase (decode (owner x)) = unitPhase p}
 
 def labelCells {n : ℕ} (decode : Address n → Phase) (p : Phase) : Finset (Address n) :=
   Finset.univ.filter (fun w => decode w = p)
@@ -530,7 +537,7 @@ theorem any_tie_convention_probability {n : ℕ} (owner : Point → Address n) (
   have subset : decodedEvent owner decode p ⊆ named := by
     intro x hx
     exact Set.mem_iUnion.2 ⟨owner x, Set.mem_iUnion.2
-      ⟨Finset.mem_filter.2 ⟨Finset.mem_univ _,hx.2⟩, h x hx.1⟩⟩
+      ⟨Finset.mem_filter.2 ⟨Finset.mem_univ _,unitPhase_injective hx.2⟩, h x hx.1⟩⟩
   have null : volume (named \ decodedEvent owner decode p) = 0 := by
     apply measure_mono_null (t := ⋃ a : Address n, ⋃ b : Address n, ⋃ _ : a ≠ b, cell a ∩ cell b)
     · rintro x ⟨inside,outside⟩
@@ -542,7 +549,7 @@ theorem any_tie_convention_probability {n : ℕ} (owner : Point → Address n) (
       have sign := (Finset.mem_filter.1 hw').2
       have diff : w ≠ owner x := by
         intro same
-        exact outside ⟨rootMem,same ▸ sign⟩
+        exact outside ⟨rootMem,congrArg unitPhase (same ▸ sign)⟩
       exact Set.mem_iUnion.2 ⟨w,Set.mem_iUnion.2 ⟨owner x,Set.mem_iUnion.2 ⟨diff,hx,h x rootMem⟩⟩⟩
     · exact measure_iUnion_null_iff.2 (fun a => measure_iUnion_null_iff.2 (fun b =>
         measure_iUnion_null_iff.2 (fun diff => depth_intersections_null a b diff)))
