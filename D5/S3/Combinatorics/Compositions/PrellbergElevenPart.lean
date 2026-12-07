@@ -139,7 +139,7 @@ private theorem gauss_cuts {n : ℕ} (hn : 11 ≤ n) :
 
 private def below (b : ℕ) (t : ℕ) : Bool := decide (t < b)
 
-private theorem takeWhile_lt {b : ℕ} {l : Vertex} {x : ℕ}
+theorem takeWhile_lt {b : ℕ} {l : Vertex} {x : ℕ}
     (hx : x ∈ l.takeWhile (below b)) : x < b := by
   induction l with
   | nil => simp at hx
@@ -151,7 +151,7 @@ private theorem takeWhile_lt {b : ℕ} {l : Vertex} {x : ℕ}
       · exact ih hx
     · simp [below, hy] at hx
 
-private theorem dropWhile_ge {b : ℕ} {l : Vertex} (hs : l.Pairwise (· < ·))
+theorem dropWhile_ge {b : ℕ} {l : Vertex} (hs : l.Pairwise (· < ·))
     {x : ℕ} (hx : x ∈ l.dropWhile (below b)) : b ≤ x := by
   induction l with
   | nil => simp at hx
@@ -166,7 +166,7 @@ private theorem dropWhile_ge {b : ℕ} {l : Vertex} (hs : l.Pairwise (· < ·))
       · have := ht _ hx
         omega
 
-private theorem split_append {b : ℕ} {l r : Vertex}
+theorem split_append {b : ℕ} {l r : Vertex}
     (hl : ∀ x ∈ l, x < b) (hr : ∀ x ∈ r, b ≤ x) :
     (l ++ r).takeWhile (below b) = l ∧ (l ++ r).dropWhile (below b) = r := by
   have hl' : ∀ x ∈ l, below b x = true := fun x hx => by simp [below, hl x hx]
@@ -240,11 +240,11 @@ private theorem block_join {b : Block} {v : Vertex}
   rw [hfirst.1, hfirst.2, hindex, hsecond.1, hsecond.2]
   simp [List.map_map, Function.comp_def]
 
-private theorem mem_dropWhile' {p : ℕ → Bool} {c : Vertex} {x : ℕ}
+theorem mem_dropWhile' {p : ℕ → Bool} {c : Vertex} {x : ℕ}
     (hx : x ∈ c.dropWhile p) : x ∈ c :=
   (List.dropWhile_sublist p).subset hx
 
-private theorem mem_takeWhile' {p : ℕ → Bool} {c : Vertex} {x : ℕ}
+theorem mem_takeWhile' {p : ℕ → Bool} {c : Vertex} {x : ℕ}
     (hx : x ∈ c.takeWhile p) : x ∈ c :=
   (List.takeWhile_sublist p).subset hx
 
@@ -330,7 +330,7 @@ private def cutPath (c : Vertex) : List Vertex :=
   let b := block c
   (localPath b.localCuts).map b.join
 
-private theorem sum_shift (l : Vertex) (b : ℕ) :
+theorem sum_shift (l : Vertex) (b : ℕ) :
     (l.map (b + ·)).sum = b * l.length + l.sum := by
   induction l with
   | nil => simp

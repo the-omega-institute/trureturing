@@ -488,4 +488,183 @@ theorem weyl_decomposition [StarRing A] [StarModule ℂ A] (X Y : A) (ζ ν : �
   · exact (operator_coordinates X Y ζ ν hX hY uX uY hζ hXY hν).2.1
   · exact (operator_coordinates X Y ζ ν hX hY uX uY hζ hXY hν).2.2.1
 
+private theorem cubic_defect [StarRing A] [StarModule ℂ A] (U : A)
+    (hU : U ^ 3 = 1) (uU : U ∈ unitary A) :
+    star (1 - U) * (1 - U) = (3 : ℂ) • (1 - spectralProjection U 1) := by
+  have hs : star U = U ^ 2 := by
+    calc
+      star U = star U * U ^ 3 := by rw [hU, mul_one]
+      _ = (star U * U) * U ^ 2 := by noncomm_ring
+      _ = U ^ 2 := by rw [uU.1, one_mul]
+  simp only [star_sub, star_one, sub_mul, mul_sub, one_mul, mul_one, uU.1]
+  rw [hs]
+  simp only [spectralProjection, inv_one, one_smul]
+  module
+
+/-- The measured sum of two commuting cubic unitary defects recovers the joint
+fixed projection by an exact quadratic polynomial. The three orthogonal sectors
+have energies zero, three and six; both complementary gap remainders are single
+star squares. Sector eigenvector equations do not assert nonzero sectors. -/
+theorem joint_invariant_defect_spec [StarRing A] [StarModule ℂ A] (U V : A)
+    (hU : U ^ 3 = 1) (hV : V ^ 3 = 1)
+    (uU : U ∈ unitary A) (uV : V ∈ unitary A) (hUV : Commute U V) :
+    let E := spectralProjection U 1
+    let F := spectralProjection V 1
+    let P := E * F
+    let Q := (1 - E) * F + E * (1 - F)
+    let R := (1 - E) * (1 - F)
+    let D := star (1 - U) * (1 - U) + star (1 - V) * (1 - V)
+    Commute E F ∧
+    IsStarProjection P ∧ IsStarProjection Q ∧ IsStarProjection R ∧
+    P * Q = 0 ∧ P * R = 0 ∧ Q * R = 0 ∧ P + Q + R = 1 ∧
+    star (1 - U) * (1 - U) = (3 : ℂ) • (1 - E) ∧
+    star (1 - V) * (1 - V) = (3 : ℂ) • (1 - F) ∧
+    D = (3 : ℂ) • Q + (6 : ℂ) • R ∧
+    D ^ 2 = (9 : ℂ) • Q + (36 : ℂ) • R ∧
+    P = 1 - (1 / 2 : ℂ) • D + (1 / 18 : ℂ) • D ^ 2 ∧
+    D - (3 : ℂ) • (1 - P) = (3 : ℂ) • R ∧
+    (6 : ℂ) • (1 - P) - D = (3 : ℂ) • Q ∧
+    D - (3 : ℂ) • (1 - P) =
+      star ((Real.sqrt 3 : ℂ) • R) * ((Real.sqrt 3 : ℂ) • R) ∧
+    (6 : ℂ) • (1 - P) - D =
+      star ((Real.sqrt 3 : ℂ) • Q) * ((Real.sqrt 3 : ℂ) • Q) ∧
+    D * P = 0 ∧ D * Q = (3 : ℂ) • Q ∧ D * R = (6 : ℂ) • R ∧
+    (∀ a : A, P * a = a ↔ U * a = a ∧ V * a = a) ∧
+    (∀ a : A, D * a = 0 ↔ P * a = a) ∧
+    (∀ a : A, P * a = a → D * a = 0) ∧
+    (∀ a : A, Q * a = a → D * a = (3 : ℂ) • a) ∧
+    (∀ a : A, R * a = a → D * a = (6 : ℂ) • a) := by
+  dsimp only
+  let E := spectralProjection U 1
+  let F := spectralProjection V 1
+  let P := E * F
+  let Q := (1 - E) * F + E * (1 - F)
+  let R := (1 - E) * (1 - F)
+  let D := star (1 - U) * (1 - U) + star (1 - V) * (1 - V)
+  have he := spectralProjection_spec U 1 hU uU (by norm_num)
+  have hf := spectralProjection_spec V 1 hV uV (by norm_num)
+  have hE : IsStarProjection E := he.1
+  have hF : IsStarProjection F := hf.1
+  have hEF : Commute E F := by
+    have hc : Commute (1 + U + U ^ 2) V :=
+      ((Commute.one_left V).add_left hUV).add_left (hUV.pow_left 2)
+    have hd := ((Commute.one_right (1 + U + U ^ 2)).add_right hc).add_right
+      (hc.pow_right 2)
+    dsimp [E, F, spectralProjection]
+    simp only [inv_one, one_smul, Commute, SemiconjBy, smul_mul_assoc,
+      mul_smul_comm, smul_smul]
+    rw [hd.eq]
+  have hP : IsStarProjection P := hE.mul hF hEF
+  have hR : IsStarProjection R := hE.one_sub.mul hF.one_sub
+    ((Commute.one_right (1 - E)).sub_right ((Commute.one_left F).sub_left hEF))
+  have hidE : E * E = E := hE.isIdempotentElem.eq
+  have hidF : F * F = F := hF.isIdempotentElem.eq
+  have hFEc : Commute F (1 - E) := (Commute.one_right F).sub_right hEF.symm
+  have hFcEc : Commute (1 - F) (1 - E) :=
+    (Commute.one_left (1 - E)).sub_left hFEc
+  have hcross : ((1 - E) * F) * (E * (1 - F)) = 0 := by
+    rw [hEF.symm.mul_mul_mul_comm (1 - E) (1 - F), hE.one_sub_mul_self, zero_mul]
+  have hQ : IsStarProjection Q :=
+    (hE.one_sub.mul hF ((Commute.one_left F).sub_left hEF)).add
+      (hE.mul hF.one_sub ((Commute.one_right E).sub_right hEF)) hcross
+  have hpq : P * Q = 0 := by
+    dsimp only [P, Q]
+    rw [mul_add, hFEc.mul_mul_mul_comm E F, hEF.symm.mul_mul_mul_comm E (1 - F),
+      hE.mul_one_sub_self, hF.mul_one_sub_self, zero_mul, mul_zero, add_zero]
+  have hpr : P * R = 0 := by
+    dsimp only [P, R]
+    rw [hFEc.mul_mul_mul_comm E (1 - F), hE.mul_one_sub_self, zero_mul]
+  have hqr : Q * R = 0 := by
+    dsimp only [Q, R]
+    rw [add_mul, hFEc.mul_mul_mul_comm (1 - E) (1 - F),
+      hFcEc.mul_mul_mul_comm E (1 - F), hF.mul_one_sub_self, hE.mul_one_sub_self,
+      mul_zero, zero_mul, add_zero]
+  have hsum : P + Q + R = 1 := by dsimp [P, Q, R]; noncomm_ring
+  have hrq : R * Q = 0 := by
+    simpa only [star_mul, star_zero, hR.isSelfAdjoint.star_eq,
+      hQ.isSelfAdjoint.star_eq] using congrArg star hqr
+  have hqp : Q * P = 0 := by
+    simpa only [star_mul, star_zero, hP.isSelfAdjoint.star_eq,
+      hQ.isSelfAdjoint.star_eq] using congrArg star hpq
+  have hrp : R * P = 0 := by
+    simpa only [star_mul, star_zero, hP.isSelfAdjoint.star_eq,
+      hR.isSelfAdjoint.star_eq] using congrArg star hpr
+  have hdU := cubic_defect U hU uU
+  have hdV := cubic_defect V hV uV
+  have hd : D = (3 : ℂ) • Q + (6 : ℂ) • R := by
+    dsimp only [D]
+    rw [hdU, hdV]
+    change (3 : ℂ) • (1 - E) + (3 : ℂ) • (1 - F) = _
+    dsimp only [Q, R]
+    simp only [mul_sub, sub_mul, one_mul, mul_one]
+    module
+  have hd2 : D ^ 2 = (9 : ℂ) • Q + (36 : ℂ) • R := by
+    rw [hd, pow_two, add_mul, mul_add, mul_add]
+    simp only [smul_mul_assoc, mul_smul_comm, smul_smul,
+      hQ.isIdempotentElem.eq, hR.isIdempotentElem.eq, hqr, hrq, smul_zero, add_zero]
+    norm_num
+  have hcomp : 1 - P = Q + R := by rw [← hsum]; abel
+  have hpoly : P = 1 - (1 / 2 : ℂ) • D + (1 / 18 : ℂ) • D ^ 2 := by
+    rw [hd2, hd, ← hsum]
+    module
+  have hlo : D - (3 : ℂ) • (1 - P) = (3 : ℂ) • R := by
+    rw [hd, hcomp]; module
+  have hhi : (6 : ℂ) • (1 - P) - D = (3 : ℂ) • Q := by
+    rw [hd, hcomp]; module
+  have hsqrt : (Real.sqrt 3 : ℂ) * (Real.sqrt 3 : ℂ) = 3 := by
+    exact_mod_cast Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 3)
+  have hsquare (T : A) (hT : IsStarProjection T) :
+      star ((Real.sqrt 3 : ℂ) • T) * ((Real.sqrt 3 : ℂ) • T) = (3 : ℂ) • T := by
+    simp only [star_smul, hT.isSelfAdjoint.star_eq, Complex.star_def,
+      Complex.conj_ofReal, smul_mul_assoc, mul_smul_comm, smul_smul,
+      hsqrt, hT.isIdempotentElem.eq]
+  have hdp : D * P = 0 := by
+    rw [hd, add_mul, smul_mul_assoc, smul_mul_assoc, hqp, hrp]; simp
+  have hdq : D * Q = (3 : ℂ) • Q := by
+    rw [hd, add_mul, smul_mul_assoc, smul_mul_assoc, hQ.isIdempotentElem.eq, hrq]; simp
+  have hdr : D * R = (6 : ℂ) • R := by
+    rw [hd, add_mul, smul_mul_assoc, smul_mul_assoc, hqr, hR.isIdempotentElem.eq]; simp
+  have hker (a : A) : D * a = 0 ↔ P * a = a := by
+    constructor
+    · intro ha
+      simp only [hpoly, add_mul, sub_mul, one_mul, smul_mul_assoc,
+        pow_two, mul_assoc, ha, mul_zero, smul_zero, sub_zero, add_zero]
+    · intro ha
+      calc
+        D * a = D * (P * a) := by rw [ha]
+        _ = 0 := by rw [← mul_assoc, hdp, zero_mul]
+  refine ⟨hEF, hP, hQ, hR, hpq, hpr, hqr, hsum, hdU, hdV, hd, hd2,
+    hpoly, hlo, hhi, hlo.trans (hsquare R hR).symm,
+    hhi.trans (hsquare Q hQ).symm, hdp, hdq, hdr,
+    ?_, hker, fun a ha => (hker a).2 ha, ?_, ?_⟩
+  · intro a
+    have hEP : E * P = P := by dsimp [P]; rw [← mul_assoc, hidE]
+    have hFP : F * P = P := by
+      dsimp [P]; rw [← mul_assoc, ← hEF.eq, mul_assoc, hidF]
+    constructor
+    · intro ha
+      have hea : E * a = a := by
+        calc
+          E * a = E * (P * a) := by rw [ha]
+          _ = a := by rw [← mul_assoc, hEP, ha]
+      have hfa : F * a = a := by
+        calc
+          F * a = F * (P * a) := by rw [ha]
+          _ = a := by rw [← mul_assoc, hFP, ha]
+      exact ⟨by simpa only [one_smul] using (he.2.2.2 a).1 hea,
+        by simpa only [one_smul] using (hf.2.2.2 a).1 hfa⟩
+    · rintro ⟨hua, hva⟩
+      have hea : E * a = a := (he.2.2.2 a).2 (by simpa only [one_smul] using hua)
+      have hfa : F * a = a := (hf.2.2.2 a).2 (by simpa only [one_smul] using hva)
+      change (E * F) * a = a
+      rw [mul_assoc, hfa, hea]
+  · intro a ha
+    calc
+      D * a = D * (Q * a) := by rw [ha]
+      _ = (3 : ℂ) • a := by rw [← mul_assoc, hdq, smul_mul_assoc, ha]
+  · intro a ha
+    calc
+      D * a = D * (R * a) := by rw [ha]
+      _ = (6 : ℂ) • a := by rw [← mul_assoc, hdr, smul_mul_assoc, ha]
+
 end D5.S3.Quantum.Algebra.Weyl.CubicWeylProjectionContact
