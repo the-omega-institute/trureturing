@@ -111,6 +111,42 @@ every finite mixed-unitary decomposition of the channel. This settles
 the order-73 case. The conjecture for all positive dimensions remains open.
 [Girard et al., Theorem 19(1)](https://arxiv.org/pdf/2003.14405)
 
+## Tensor phase factorization for graph Schur channels
+
+For a connected simple graph on r vertices, use a real frame with
+one coordinate vector per vertex and the normalized sum of the two
+coordinate vectors per edge. Its Gram matrix defines a Schur channel
+of Choi rank r. A positive-weight unitary branch is diagonal, and
+its phase vector lies in the frame range. The edge sums force a
+phase step of plus or minus i. Thus mixed-unitarity is equivalent
+to bipartiteness, including for every tensor power.
+
+In a bipartite graph, divide out the two coloring phases. The
+remaining signs on vertex strings satisfy a multiplicative square
+identity when edge rows are used in two coordinates. Connectivity
+then makes every phase vector on every tensor power a product of
+one-block phases. A record can still correlate its choices across
+blocks. Its exact law is characterized by the tensor moment of the
+sign projectors being the identity.
+
+For odd r, each merged record atom on N blocks has probability
+at most 1/(r+1)^N. The test uses the squared inner product of two
+sign vectors, which is at least one and equals r² on the same
+sign class. A real Hadamard matrix of order r+1 supplies a law
+attaining the resulting entropy and alphabet bounds. In the
+three-vertex case the four sign projectors determine the entire
+law. The five-level path channel has Choi rank 3^N and mixed-unitary
+rank 4^N on N copies. Its merged record is uniquely uniform.
+The five-sign case has one-block minimum eight, with the
+regularized minimum entropy between log 6 and log 8 per block.
+
+Proposition 13 gives the toroidal characterization. Example 17
+exhibits a different Schur family with a strict loss of
+multiplicativity under tensoring. The graph proof gives
+factorization through the specific vertex and edge constraints.
+[Source, §5](https://arxiv.org/html/2003.14405#S5)
+[Proof, exact checks and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1779)
+
 ## Chirped construction in order 69
 
 Ma's *Symmetric Unitary Orthogonal Bases in Odd Dimensions*,
