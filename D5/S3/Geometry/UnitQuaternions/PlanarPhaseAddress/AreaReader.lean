@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/AreaReader
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [gid:D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader]
+   anchors: []
    utility: none
    digest: Actual planar area for the nested phase reader is independent of tie conventions and has sharp depth four. -/
 

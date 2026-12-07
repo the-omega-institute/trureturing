@@ -13,39 +13,40 @@ open _root_.Reg.Support
 open LeanInformationAudit
 
 private abbrev signature :=
-  SingleDependentReadout.signature Unit (fun _ => Phase) (fun _ => ℚ)
+  SingleDependentReadout.signature Unit (fun _ => Phase) (fun _ => ℚ × ℚ)
 
 private def actual : Realization signature :=
-  realize signature (fun _ _ phase => phaseMass tableReader phase) (fun e => nomatch e)
+  realize signature (fun _ _ phase => phaseCoordinates phase) (fun e => nomatch e)
 
 private def constantZero : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (0, 0)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
-  Law r := ∀ p : Phase, r.readout () () p = targetMass p
+  Law r := ∀ p : Phase, r.readout () () p ∈ rationalUnitCircle
 
 private theorem rejects_zero : ¬ arena.Law constantZero := by
   intro h
-  have impossible : (0 : ℚ) = targetMass 0 := h 0
-  exact (by decide +kernel : (0 : ℚ) ≠ targetMass 0) impossible
+  have impossible : ((0, 0) : ℚ × ℚ) ∈ rationalUnitCircle := h 0
+  norm_num [rationalUnitCircle] at impossible
 
-private theorem masses_differ : phaseMass tableReader 0 ≠ phaseMass tableReader 1 := by
-  rw [table_mass, table_mass]
-  decide +kernel
+private theorem readings_differ : phaseCoordinates 0 ≠ phaseCoordinates 1 := by
+  intro h
+  have eq := coordinates_distinct_and_unit.1 0 1 h
+  exact (by decide : (0 : Phase) ≠ 1) eq
 
-def family : Registration arena (type_of% (@table_mass)) where
+def family : Registration arena (type_of% (@coordinates_on_unit_circle)) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨table_mass, constantZero, rejects_zero⟩
+  variation := ⟨coordinates_on_unit_circle, constantZero, rejects_zero⟩
   sensitivity := SingleDependentReadout.sensitivity arena.Law actual constantZero rejects_zero
   dependence := by
     rintro ⟨⟩
-    exact ⟨(),0,1,masses_differ⟩
+    exact ⟨(), 0, 1, readings_differ⟩
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@table_mass) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Geometry.UnitQuaternions.PlanarPhaseAddress.FiniteReader.table_mass.audit
+    (@coordinates_on_unit_circle) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.PlanarPhaseAddress.FiniteReader.coordinates_on_unit_circle.audit
   realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.PlanarPhaseAddress.FiniteReader.family
   realizationSource := none
   generated := false
@@ -56,7 +57,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ phase => phaseMass tableReader phase) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ phase => phaseCoordinates phase) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -66,7 +67,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "fn", "arg"]
+      path := #["body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none

@@ -72,6 +72,12 @@ theorem coordinates_distinct_and_unit :
       ∀ a : Phase, (phaseCoordinates a).1^2 + (phaseCoordinates a).2^2 = 1 := by
   decide +kernel
 
+def rationalUnitCircle : Set (ℚ × ℚ) := {z | z.1^2 + z.2^2 = 1}
+
+/-- Each observed phase label represents a rational point on the unit circle. -/
+theorem coordinates_on_unit_circle (p : Phase) : phaseCoordinates p ∈ rationalUnitCircle :=
+  coordinates_distinct_and_unit.2 p
+
 def targetNumerator : Phase → ℕ := ![358,288,204,204,300,300,225,225,100,100]
 def targetMass (p : Phase) : ℚ := (targetNumerator p : ℚ) / 2304
 
