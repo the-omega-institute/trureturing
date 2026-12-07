@@ -200,6 +200,31 @@ private theorem eq_axial_iff {w x : ℍ[ℝ]} (hw : w.re = 0) (hx : IsUnitPure x
         ring
       rw [hd, mul_pow, pow_two (normSq w), ← mul_assoc, hn, one_mul]
 
+private theorem orderParameter_eq_one_iff (u v : ℍ[ℝ]) (α β : ℝ) :
+    orderParameter u v α β = 1 ↔
+      Real.sin (α / 2) ^ 2 = 1 ∧ Real.sin (β / 2) ^ 2 = 1 ∧ axisDot u v = 0 := by
+  let a := Real.sin (α / 2) ^ 2
+  let b := Real.sin (β / 2) ^ 2
+  let c := 1 - axisDot u v ^ 2
+  have ha0 : 0 ≤ a := sq_nonneg _
+  have hb0 : 0 ≤ b := sq_nonneg _
+  have ha1 : a ≤ 1 := Real.sin_sq_le_one _
+  have hb1 : b ≤ 1 := Real.sin_sq_le_one _
+  have hc1 : c ≤ 1 := by dsimp [c]; linarith [sq_nonneg (axisDot u v)]
+  change a * b * c = 1 ↔ a = 1 ∧ b = 1 ∧ axisDot u v = 0
+  constructor
+  · intro he
+    have hab_le_a : a * b ≤ a := mul_le_of_le_one_right ha0 hb1
+    have hab : a * b = 1 := by
+      have h := mul_le_of_le_one_right (mul_nonneg ha0 hb0) hc1
+      linarith
+    have ha : a = 1 := by linarith
+    have hb : b = 1 := by simpa [ha] using hab
+    have hc : c = 1 := by simpa [hab] using he
+    exact ⟨ha, hb, sq_eq_zero_iff.mp (by dsimp [c] at hc; linarith)⟩
+  · rintro ⟨ha, hb, hd⟩
+    simp [ha, hb, c, hd]
+
 /-- Exact pointwise comparison, sharp probe bound, axial zeros and both central phases. -/
 theorem order_geometry {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq v.im = 1) (α β : ℝ) :
     let C := relative u v α β
@@ -207,6 +232,9 @@ theorem order_geometry {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq v.im
     let t := orderParameter u v α β
     0 ≤ t ∧ t ≤ 1 ∧ C.re = 1 - 2 * t ∧ normSq w = 4 * t * (1 - t) ∧
     (C = 1 ↔ t = 0) ∧ (C = -1 ↔ t = 1) ∧
+    (C = 1 ↔ Real.sin (α / 2) = 0 ∨ Real.sin (β / 2) = 0 ∨ axisDot u v ^ 2 = 1) ∧
+    (C = -1 ↔
+      Real.sin (α / 2) ^ 2 = 1 ∧ Real.sin (β / 2) ^ 2 = 1 ∧ axisDot u v = 0) ∧
     (∃ x : ℍ[ℝ], IsUnitPure x ∧ chordSq u v α β x = 16 * t * (1 - t)) ∧
     ∀ x : ℍ[ℝ], IsUnitPure x →
       chordSq u v α β x = 4 * (normSq w - axisDot w x ^ 2) ∧
@@ -236,19 +264,25 @@ theorem order_geometry {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq v.im
     rw [chord_eq_commutator hu hv, commutator_normSq, hx.normSq_im, mul_one]
     change 4 * (normSq C.im - axisDot C x ^ 2) = _
     simp [axisDot]
-  refine ⟨ht0, ht1, hre, him, ?_, ?_, ?_, ?_⟩
-  · constructor
+  have hpos : C = 1 ↔ t = 0 := by
+    constructor
     · intro h
       rw [h, Quaternion.re_one] at hre
       linarith
     · intro h
       exact hcentral 1 (by linarith) (by simp [him, h])
-  · constructor
+  have hneg : C = -1 ↔ t = 1 := by
+    constructor
     · intro h
       rw [h, re_neg, Quaternion.re_one] at hre
       linarith
     · intro h
       simpa using hcentral (-1) (by linarith) (by simp [him, h])
+  refine ⟨ht0, ht1, hre, him, hpos, hneg, hpos.trans ?_,
+    hneg.trans (orderParameter_eq_one_iff u v α β), ?_, ?_⟩
+  · change Real.sin (α / 2) ^ 2 * Real.sin (β / 2) ^ 2 * (1 - axisDot u v ^ 2) = 0 ↔ _
+    simp only [mul_eq_zero, pow_eq_zero_iff (by decide : 2 ≠ 0),
+      sub_eq_zero, eq_comm (a := (1 : ℝ)), or_assoc]
   · obtain ⟨x, hx, hd⟩ := perpendicular_unit C.im
     exact ⟨x, hx, by rw [hpoint x hx, hd, him]; ring⟩
   · intro x hx
@@ -341,7 +375,7 @@ theorem fixed_area_optimum {u : ℍ[ℝ]} (hu : normSq u.im = 1) (α β : ℝ) :
     let bound := 16 * m * (1 - m)
     (∀ t : ℝ, (∃ v : ℍ[ℝ], IsUnitPure v ∧ orderParameter u v α β = t) ↔ 0 ≤ t ∧ t ≤ area) ∧
     (∃ v x : ℍ[ℝ], IsUnitPure v ∧ IsUnitPure x ∧ chordSq u v α β x = bound) ∧
-    ∀ v x : ℍ[ℝ], IsUnitPure v → IsUnitPure x →
+    ∀ v x : ℍ[ℝ], normSq v.im = 1 → IsUnitPure x →
       chordSq u v α β x ≤ bound ∧
       (chordSq u v α β x = bound ↔
         area = 0 ∨ (axisDot (relative u v α β).im x = 0 ∧
@@ -360,13 +394,13 @@ theorem fixed_area_optimum {u : ℍ[ℝ]} (hu : normSq u.im = 1) (α β : ℝ) :
       exact realize_parameter hu α β ht hle
   · obtain ⟨v, hv, ht⟩ := realize_parameter hu α β
       (le_min harea (by norm_num) : 0 ≤ m) (min_le_left area (1 / 2))
-    obtain ⟨x, hx, hmax⟩ := (order_geometry hu hv.normSq_im α β).2.2.2.2.2.2.1
+    obtain ⟨_, _, _, _, _, _, _, _, ⟨x, hx, hmax⟩, _⟩ := order_geometry hu hv.normSq_im α β
     exact ⟨v, x, hv, hx, by rwa [ht] at hmax⟩
   · intro v x hv hx
     set t := orderParameter u v α β
     have ht : t ≤ area := parameter_le_area u v α β
-    have hgeom := order_geometry hu hv.normSq_im α β
-    obtain ⟨_, hprobe, hmax, _⟩ := hgeom.2.2.2.2.2.2.2 x hx
+    obtain ⟨_, _, _, _, hpos, _, _, _, _, hprobes⟩ := order_geometry hu hv α β
+    obtain ⟨_, hprobe, hmax, _⟩ := hprobes x hx
     obtain ⟨hb, heq⟩ := parabola_optimum ht
     change t * (1 - t) ≤ m * (1 - m) at hb
     change (t * (1 - t) = m * (1 - m) ↔ t = m) at heq
@@ -386,7 +420,7 @@ theorem fixed_area_optimum {u : ℍ[ℝ]} (hu : normSq u.im = 1) (α β : ℝ) :
       have ht0 : t = 0 := by simp [t, orderParameter, show areaFactor α β = 0 from hzero]
       have hm0 : m = 0 := by norm_num [m, hzero]
       have hz : (relative u v α β).im = 0 := by
-        have hC := hgeom.2.2.2.2.1.mpr ht0
+        have hC := hpos.mpr ht0
         rw [hC, Quaternion.im_one]
       exact hpair.mpr ⟨by simp [hz, axisDot], ht0.trans hm0.symm⟩
     · rw [hpair]

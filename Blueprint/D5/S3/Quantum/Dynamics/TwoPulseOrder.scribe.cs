@@ -50,12 +50,18 @@ internal sealed class TwoPulseOrderDocument : IScribeDocumentDefinition
                         + "is 2 − 2 Re C. Thus Re C = 1 − 2t, with t in [0, 1]. "
                         + "The maximum squared chord is 16t(1 − t). Exactly the probes perpendicular to w attain it. "
                         + "For w nonzero, the two unit probes along w have zero chord. "
-                        + "At t = 0 the lift is +1 and at t = 1 it is −1. In both cases every chord is zero.")),
+                        + "The lift is +1 exactly when t = 0 and −1 exactly when t = 1. In both cases every chord is zero.")),
                     Paragraph(Text("Q − P 的模平方为 4t，其中 t 是两个半角的正弦平方与"
                         + "「一减两轴点积的平方」之积。C 是单位四元数，故同一模平方又等于 2 − 2 Re C。"
                         + "所以 Re C = 1 − 2t，且 t 在 [0, 1] 内。弦长平方的最大值为 16t(1 − t)，"
                         + "恰在探针垂直于 w 时达到。w 非零时，只有沿 w 正、反方向的两个单位探针使弦长为零。"
-                        + "t = 0 和 t = 1 分别对应提升 +1 和 −1，这两种情形下每个探针的弦长都为零。")),
+                        + "提升为 +1 当且仅当 t = 0，为 −1 当且仅当 t = 1。这两种情形下每个探针的弦长都为零。")),
+                    Paragraph(Text("In terms of the inputs, C = +1 exactly when sin(α/2) = 0, sin(β/2) = 0, "
+                        + "or the squared axis dot product is one. C = −1 exactly when sin²(α/2) = sin²(β/2) = 1 "
+                        + "and the axis dot product is zero. The latter case is two half-turns about perpendicular axes.")),
+                    Paragraph(Text("用输入量表示，C = +1 当且仅当 sin(α/2) = 0、sin(β/2) = 0 或两轴点积的平方为一。"
+                        + "C = −1 当且仅当 sin²(α/2) = sin²(β/2) = 1 且两轴点积为零，"
+                        + "即绕相互垂直的两条轴各转半圈。")),
                     Paragraph(Text("For the perpendicular quarter turns in the figure, the input-frame vector is "
                         + "(−i + j + k)/2. North reaches −j and +i, so its chord has length "),
                         Math(Seq(Sqrt, Grp(D(2)))), Text(". The input (i + j)/√2 is perpendicular to w "
@@ -88,14 +94,17 @@ internal sealed class TwoPulseOrderDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(Switch),
                 Blocks(
                     Paragraph(Text("Hold both areas and the first axis parameter u fixed. Its imaginary part u.im is a unit axis, "
-                        + "and its scalar part is arbitrary. The varying second axis v and the Bloch probe x are unit pure quaternions, "
-                        + "so the optimization ranges over two unit spheres. Let λ be the product of the "
+                        + "and its scalar part is arbitrary. The bound and equality conditions apply to every v with unit imaginary "
+                        + "part and arbitrary scalar part, and every unit pure probe x. The optimization thus ranges over the "
+                        + "two unit spheres of v.im and x. The feasibility and attainment witnesses can take v to be unit pure. "
+                        + "Let λ be the product of the "
                         + "two squared half-angle sines. For any dot value d in [−1, 1], take a unit vector z "
                         + "perpendicular to u.im and choose the second axis v = d(u.im) + √(1 − d²) z. "
                         + "This realizes every t in [0, λ]. The squared chord envelope is the parabola 16t(1 − t), "
                         + "so it peaks at m = min(λ, 1/2) on the feasible interval.")),
                     Paragraph(Text("固定两个脉冲面积和第一条轴的参数 u。其虚部 u.im 是单位轴，实部任意。"
-                        + "变化的第二条轴 v 和 Bloch 探针 x 都是单位纯四元数，因此联合优化在两个单位球面上进行。"
+                        + "上界及等号条件适用于虚部为单位向量且实部任意的每个 v，以及每个单位纯探针 x。"
+                        + "因此联合优化在 v.im 与 x 的两个单位球面上进行。可行性与最大值的存在性均可取单位纯四元数 v 作为见证。"
                         + "令 λ 为两个半角的正弦平方之积。对 [−1, 1] 内任意点积值 d，取垂直于 u.im 的单位向量 z，再令第二条轴"
                         + " v = d(u.im) + √(1 − d²) z，就能实现 [0, λ] 中的每个 t。弦长平方的上包络线"
                         + "是抛物线 16t(1 − t)，故在可行区间上取峰值的参数为 m = min(λ, 1/2)。")),
