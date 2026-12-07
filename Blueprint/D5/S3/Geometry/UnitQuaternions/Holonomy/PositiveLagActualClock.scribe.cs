@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.UnitQuaternions.Holonomy;
 internal sealed class PositiveLagActualClockDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/UnitQuaternions/Holonomy/PositiveLagActualClock.";
-    private static readonly LibraryNoteRef Manuscript = LibraryNoteRef.Create("D5/L/ReadoutGeometry/auriclexa2026positivelags");
+    private static readonly LibraryNoteRef Manuscript = LibraryNoteRef.Create("D5/L/ContinuousObservables/auriclexa2026positivelags");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Positive-lag conditioning of the actual width-one zero clock.",

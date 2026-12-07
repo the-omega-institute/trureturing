@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.UnitQuaternions.Holonomy;
 internal sealed class PositiveLagFrameDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/UnitQuaternions/Holonomy/PositiveLagFrame.";
-    private static readonly LibraryNoteRef Manuscript = LibraryNoteRef.Create("D5/L/ReadoutGeometry/auriclexa2026positivelags");
+    private static readonly LibraryNoteRef Manuscript = LibraryNoteRef.Create("D5/L/ContinuousObservables/auriclexa2026positivelags");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Frobenius gains and condition number of the native quarter-turn frame.",
