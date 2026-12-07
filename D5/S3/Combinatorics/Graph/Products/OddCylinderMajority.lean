@@ -6,10 +6,8 @@
    utility: none
    digest: The exact majority C-chromatic number of odd-height cylinders. -/
 
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import Mathlib.Combinatorics.SimpleGraph.Prod
+import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+import Mathlib.Combinatorics.SimpleGraph.Prod
 import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Data.Fintype.Option
 import Mathlib.Order.Lattice.Nat
@@ -28,8 +26,6 @@ The majority condition is Lu's same-class neighbour inequality
 The odd-row budget settles the remaining odd-height cases, including the
 nineteen-column, eleven-row instance in §7.
 -/
-
-public section
 
 set_option autoImplicit false
 
@@ -72,12 +68,12 @@ noncomputable def oddCylinderNumber (m t : ℕ) : ℕ :=
 
 private theorem path_degree_bounds {n : ℕ} (hn : 2 ≤ n) (y : Fin n) :
     1 ≤ (pathGraph n).degree y ∧ (pathGraph n).degree y ≤ 2 := by
+  rw [← SimpleGraph.ncard_neighborSet]
+  change 1 ≤ OneJoinedPathTrees.degree (pathGraph n) y ∧
+    OneJoinedPathTrees.degree (pathGraph n) y ≤ 2
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  constructor
-  · simpa only [OneJoinedPathTrees.degree, SimpleGraph.ncard_neighborSet] using
-      OneJoinedPathTrees.pathGraph_degree_pos (show 0 < k by omega) y
-  · simpa only [OneJoinedPathTrees.degree, SimpleGraph.ncard_neighborSet] using
-      OneJoinedPathTrees.pathGraph_degree_le_two y
+  exact ⟨Nat.succ_le_iff.mpr (OneJoinedPathTrees.pathGraph_degree_pos (by omega) y),
+    OneJoinedPathTrees.pathGraph_degree_le_two y⟩
 
 private theorem cycle_degree {m : ℕ} (hm : 4 ≤ m) (x : Fin m) :
     (cycleGraph m).degree x = 2 := by
@@ -356,8 +352,9 @@ private theorem majority_upper {t k : ℕ} (hm : 4 ≤ m) (ht : 1 ≤ t)
     omega
   · push Not at hfull
     have hl : k ≤ ∑ c : Fin k, budget f c (oddRows t) := by
-      simpa using (Finset.sum_le_sum (s := (univ : Finset (Fin k))) (f := fun _ => 1)
-        (g := fun c => budget f c (oddRows t)) (fun c _ => odd_budget_pos hm hd c (hs c) (hfull c)))
+      simpa using Finset.sum_le_sum (s := (univ : Finset (Fin k))) (f := fun _ => 1)
+        (g := fun c => budget f c (oddRows t))
+        (fun c _ => odd_budget_pos hm hd c (hs c) (hfull c))
     have hu := sum_budgets_le f (oddRows t)
     have hcard : (oddRows t).card = t := by
       simp [oddRows]
