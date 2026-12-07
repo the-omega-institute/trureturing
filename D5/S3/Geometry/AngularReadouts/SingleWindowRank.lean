@@ -205,6 +205,13 @@ private theorem native_table (color : Fin 3) :
     table (IntervalRayColoring.obs color-1)=table (if color=0 then 0 else 3) := by
   fin_cases color <;> first | rfl | exact conjugate
 
+/-- Native profile used for the corresponding row of the rational basis. -/
+def basisState (color : Fin 3) := (certificate color).pick
+
+theorem basisRow (c : Fin 3) (k : Fin (width c)) (u : State) :
+    rightFactor c k u=table (IntervalRayColoring.obs c-1) (basisState c k) u := by
+  rw [native_table]; rfl
+
 theorem native_minor (color : Fin 3) :
     ∃ (p : Fin (width color) → State) (m : Matrix (Fin (width color)) (Fin (width color)) ℚ),
       m*((table (IntervalRayColoring.obs color-1)).submatrix p p)=1 := by

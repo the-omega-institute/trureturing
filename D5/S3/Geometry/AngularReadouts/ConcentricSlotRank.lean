@@ -21,13 +21,13 @@ def count {k : ℕ} (cs : Fin k → Fin 3) := ∏ j, width (cs j)
 private theorem card {k : ℕ} (cs : Fin k → Fin 3) : Fintype.card (Index cs)=count cs := by
   simp [Index,count,Fintype.card_pi]
 
-private def localLeft {k : ℕ} (cs : Fin k → Fin 3) (s : Fin (Half k) → Name) (j : Fin k) :=
+def localLeft {k : ℕ} (cs : Fin k → Fin 3) (s : Fin (Half k) → Name) (j : Fin k) :=
   classify 0 (localWindow (cs j)) (List.ofFn fun t => s (left j t))
 
-private def localRight {k : ℕ} (cs : Fin k → Fin 3) (s : Fin (Half k) → Name) (j : Fin k) :=
+def localRight {k : ℕ} (cs : Fin k → Fin 3) (s : Fin (Half k) → Name) (j : Fin k) :=
   classify 4 (localWindow (cs j)) (List.ofFn fun t => s (right j t))
 
-private theorem entry {k : ℕ} (cs : Fin k → Fin 3) (l r : Fin (Half k) → Name) :
+theorem entry {k : ℕ} (cs : Fin k → Fin 3) (l r : Fin (Half k) → Name) :
     (if ConcentricSlotFormula.accepts cs (Fin.append l r) then (1:ℚ) else 0)=
       ∏ j, table (residue (cs j)) (localLeft cs l j) (localRight cs r j) := by
   simp only [ConcentricSlotFormula.accepts,decide_eq_true_eq,ConcentricSlotFormula.test,
@@ -47,15 +47,15 @@ theorem upper {k : ℕ} (cs : Fin k → Fin 3) :
   rw [entry,e.symm.sum_comp (fun b => L l b*R b r)]
   simp only [residue,SingleWindowRank.separated,Fintype.prod_sum,L,R,Finset.prod_mul_distrib]
 
-private def drawLeft {k : ℕ} (s : Fin k → State) (i : Fin (Half k)) :=
+def drawLeft {k : ℕ} (s : Fin k → State) (i : Fin (Half k)) :=
   let p := finProdFinEquiv.symm i
   representative (s p.1) p.2
 
-private def drawRight {k : ℕ} (s : Fin k → State) (i : Fin (Half k)) :=
+def drawRight {k : ℕ} (s : Fin k → State) (i : Fin (Half k)) :=
   let p := finProdFinEquiv.symm i
   representative (s p.1.rev) p.2
 
-private theorem realises {k : ℕ} (cs : Fin k → Fin 3) (s u : Fin k → State) :
+theorem realises {k : ℕ} (cs : Fin k → Fin 3) (s u : Fin k → State) :
     (if ConcentricSlotFormula.accepts cs (Fin.append (drawLeft s) (drawRight u)) then (1:ℚ) else 0)=
       ∏ j, table (residue (cs j)) (s j) (u j) := by
   have atLeft : ∀ c : Fin 3, ∀ q : State, classify 0 (localWindow c) (List.ofFn (representative q))=q := by decide

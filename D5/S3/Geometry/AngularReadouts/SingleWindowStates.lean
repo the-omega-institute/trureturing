@@ -33,7 +33,14 @@ private def direction (d : Fin 9) : Fin 5 := Fin.ofNat 5 (min d.val (9-d.val))
 private theorem update : ∀ (d : Fin 9) (s : State) (r : Fin 9),
     contains (advance s (direction d)) r = (contains s (r-d) || contains s (r+d)) := by decide
 
-private theorem initial : ∀ r : Fin 9, contains 0 r=true ↔ r=0 := by decide
+/-- Add the two possible orientations of one visible slot to a residue set. -/
+def readSlot (s : Name) (u : State) := advance u (direction (delta s))
+
+theorem read_contains (s : Name) (u : State) (r : Fin 9) :
+    contains (readSlot s u) r = (contains u (r-delta s) || contains u (r+delta s)) :=
+  update _ _ _
+
+theorem initial : ∀ r : Fin 9, contains 0 r=true ↔ r=0 := by decide
 
 theorem distinct : Function.Injective (fun s : State => contains s) := by decide
 
@@ -43,6 +50,16 @@ def classify (a : ℕ) (w : Window) : List Name → State
   | s::ss =>
     let tail := classify (a+1) w ss
     if w.first ≤ a ∧ a < w.last then advance tail (direction (delta s)) else tail
+
+theorem classify_full (a : ℕ) (w : Window) (ss : List Name)
+    (lo : w.first≤a) (hi : a+ss.length≤w.last) :
+    classify a w ss=ss.foldr readSlot 0 := by
+  induction ss generalizing a with
+  | nil => rfl
+  | cons s ss ih =>
+    simp only [List.length_cons] at hi
+    simp only [classify,show (w.first≤a ∧ a<w.last) by exact ⟨lo,by omega⟩,and_self,ite_true,List.foldr_cons,readSlot]
+    rw [ih (a+1) (by omega) (by omega)]
 
 theorem possible (a : ℕ) (w : Window) {n : ℕ} (s : Fin n → Name) (r : Fin 9) :
     contains (classify a w (List.ofFn s)) r=true ↔ ∃ f : Fin n → Gate,
