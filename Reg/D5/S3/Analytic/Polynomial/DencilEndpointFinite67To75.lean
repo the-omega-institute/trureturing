@@ -1,5 +1,8 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Analytic.Polynomial.DencilEndpointFinite67To75
+import D5.S3.Analytic.Polynomial.DencilLagAbel
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Order.Interval.Set.Infinite
 import Mathlib.Tactic.Linarith
 import Reg.Support.SingleDependentReadout
 
@@ -34,13 +37,50 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   change (Q 2 67).eval (-1) ≤ (Q 2 67).eval (-1) - 1 at hbad
   linarith
 
+private theorem last_lag_ne_zero : beta (3 / 2) 67 66 ≠ 0 := by
+  simp only [beta, show (67 - 66 : ℕ) = 1 by decide, Finset.sum_range_one,
+    Nat.zero_add, show (1 + 66 : ℕ) = 67 by decide, neg_ne_zero]
+  apply mul_ne_zero
+  · rw [coeff_one]
+    norm_num
+  · exact ne_of_gt (coeff_pos (by norm_num) (by norm_num) (by decide) le_rfl)
+
+private theorem top_coefficient_ne_zero {α : ℝ} {n k lag : ℕ}
+    (hsize : n - 1 = k + 1) (hlag : k + 1 = lag) (hbeta : beta α n lag ≠ 0) :
+    (Q α n).coeff k ≠ 0 := by
+  rw [Q, Polynomial.finsetSum_coeff, Finset.sum_eq_single_of_mem k]
+  · rw [Polynomial.coeff_C_mul]
+    have hU : (Chebyshev.U ℝ (k : ℤ)).coeff k = (2 : ℝ) ^ k := by
+      simpa only [Polynomial.leadingCoeff, Chebyshev.natDegree_U_natCast] using
+        (Chebyshev.leadingCoeff_U_natCast ℝ k)
+    rw [hU, hlag]
+    exact mul_ne_zero (mul_ne_zero (by positivity) hbeta) (pow_ne_zero _ two_ne_zero)
+  · rw [Finset.mem_range, hsize]
+    exact Nat.lt_succ_self k
+  · intro j hj hjne
+    rw [Polynomial.coeff_C_mul, Polynomial.coeff_eq_zero_of_natDegree_lt, mul_zero]
+    rw [Chebyshev.natDegree_U_natCast]
+    have hj' := Finset.mem_range.mp hj
+    omega
+
+private theorem eval_ne_on_Ioo (p : ℝ[X]) (k : ℕ) (hk : k ≠ 0) (hp : p.coeff k ≠ 0) :
+    ∃ x ∈ Set.Ioo (-1 : ℝ) 1, p.eval x ≠ p.eval (-1) := by
+  by_contra! h
+  have hconst : p = C (p.eval (-1)) := by
+    apply Polynomial.eq_of_infinite_eval_eq
+    refine (Set.Ioo_infinite (by norm_num : (-1 : ℝ) < 1)).mono ?_
+    intro x hx
+    simpa only [Set.mem_ofPred_eq, Polynomial.eval_C] using h x hx
+  apply hp
+  rw [hconst, Polynomial.coeff_C_of_ne_zero hk]
+
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨⟨67, (3 / 2 : ℝ)⟩, -1, 1, ?_⟩
-  intro he
-  change (Q (3 / 2) 67).eval (-1) = (Q (3 / 2) 67).eval 1 at he
-  norm_num [Q, beta, coeff, Finset.sum_range_succ, Polynomial.Chebyshev.U,
-    Polynomial.Chebyshev.U_eval_one, Polynomial.Chebyshev.U_eval_neg_one] at he
+  -- Both states lie in the interval of the law at degree 67 and parameter 3/2.
+  have htop : (Q (3 / 2) 67).coeff 65 ≠ 0 :=
+    top_coefficient_ne_zero (by decide) (by decide) last_lag_ne_zero
+  obtain ⟨x, _, hx⟩ := eval_ne_on_Ioo (Q (3 / 2) 67) 65 (by decide) htop
+  exact ⟨⟨67, (3 / 2 : ℝ)⟩, x, -1, hx⟩
 
 def family : Registration arena (type_of% @odd_endpoint_minimum_67_to_75) where
   actual := actual
