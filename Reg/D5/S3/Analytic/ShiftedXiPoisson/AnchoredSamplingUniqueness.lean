@@ -199,10 +199,10 @@ private def quadraticGapArena : Arena where
   signature := signature
   Law R := ∀ {t : ℝ}, t ∈ Ioc (0 : ℝ) 1 →
     let cost := R.readout () t
-    ∃ a ∈ Ioo (0 : ℝ) 1,
+    ∃ a ∈ Ioo (2 / 3 : ℝ) 1,
       (∀ z : ℝ × ℝ, z ∈ legalRatios ∧ IsMinOn cost legalRatios z ↔ z = (a, 1)) ∧
       ∀ x y : ℝ, 0 < x → x < y → y ≤ 1 →
-        cost (a, 1) + 3 * (8 - 2 * t) * (x / y - a) ^ 2 ≤ y ^ 3 * cost (x, y)
+        cost (a, 1) + (5 - t / 4) * (8 - 2 * t) * (x / y - a) ^ 2 ≤ y ^ 3 * cost (x, y)
 
 private theorem zeroGapRejected : ¬ quadraticGapArena.Law zeroReadout := by
   intro h

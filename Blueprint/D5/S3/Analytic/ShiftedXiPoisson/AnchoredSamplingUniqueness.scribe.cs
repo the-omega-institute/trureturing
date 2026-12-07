@@ -53,13 +53,13 @@ internal sealed class AnchoredSamplingUniquenessDocument : IScribeDocumentDefini
                         "Fix 0 < t ≤ 1. Use the original readings at depths 0, tx and ty with a common "
                         + "absolute tolerance and a multiplicity cap of three. Let C(t,x,y) be πt³ "
                         + "times the induced infinity norm of the inverse sampling matrix. The unique "
-                        + "minimizer is (xₜ,1). For every 0 < x < y ≤ 1, "
-                        + "y³ C(t,x,y) ≥ C(t,xₜ,1) + 3(8−2t)(x/y−xₜ)².")),
+                        + "minimizer is (xₜ,1), with 2/3 < xₜ < 1. For every 0 < x < y ≤ 1, "
+                        + "y³ C(t,x,y) ≥ C(t,xₜ,1) + (5−t/4)(8−2t)(x/y−xₜ)².")),
                     Paragraph(Text(
-                        "The normalized unit-depth cost remains convex after subtracting 3r². "
-                        + "The tangent remainder for r⁻²−3r² is nonnegative on (0,1), and the other "
-                        + "terms are convex with nonnegative coefficients. A segment from the minimizer "
-                        + "to r bounds the cost increase below by three times the squared distance. "
+                        "The normalized unit-depth cost remains convex after subtracting (5−t/4)r². "
+                        + "The tangent remainder for r⁻²−3r² is nonnegative on (0,1), and the reciprocal terms 1/r and 1/(1−r) each retain convexity after subtracting r². "
+                        + "A segment from the minimizer "
+                        + "to r bounds the cost increase below by (5−t/4) times the squared distance. "
                         + "The affine normalization restores 8−2t, and scale order compares the unit-depth "
                         + "cost at r=x/y with y³ C(t,x,y). This gives a sufficient modulus on the full "
                         + "scale interval, including t=1."))),
