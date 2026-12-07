@@ -266,7 +266,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'hosted-plan-fixed' &&
-      github.ref == 'refs/heads/integration-ci-hosted-plan-fixed-4a0869e770-c366cdecf2-archived'
+      github.ref == 'refs/heads/integration-ci-hosted-plan-fixed-4a0869e770-c366cdecf2-archived-89ed80cb1'
     permissions:
       contents: read
       actions: read
