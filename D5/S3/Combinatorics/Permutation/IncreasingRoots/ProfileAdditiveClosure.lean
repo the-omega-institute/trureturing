@@ -22,7 +22,8 @@ namespace D5.S3.Combinatorics.Permutation.IncreasingRoots.ProfileAdditiveClosure
 
 open D5.S3.Combinatorics.Permutation.IncreasingRoots
 open scoped BigOperators
-open ExactClassification (increasingRoot_iff_paper_fibers classSize)
+open _root_.D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
+  (increasingRoot_iff_paper_fibers classSize)
 
 /-- Membership in the nonnegative additive span of two natural numbers. -/
 def InPair (a b c : ℕ) : Prop :=
