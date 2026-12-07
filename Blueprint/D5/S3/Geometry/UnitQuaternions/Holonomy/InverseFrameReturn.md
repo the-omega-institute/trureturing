@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/Holonomy/InverseFrameReturn.obse
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/Holonomy/InverseFrameReturn.observed_inverse_product` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, inverse-route return and calibration*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/73cd6e0d8fb0f5789ee8a2ecd3fc8c913f6050ad/books/omega-unification/en/appendix-g-prototile-throat-readouts-part-2.md>.
 
 *Commentary.*
 
@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/Holonomy/InverseFrameReturn.nati
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/Holonomy/InverseFrameReturn.native_return_formula` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, inverse-route return and calibration*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/73cd6e0d8fb0f5789ee8a2ecd3fc8c913f6050ad/books/omega-unification/en/appendix-g-prototile-throat-readouts-part-2.md>.
 
 *Commentary.*
 
@@ -34,7 +34,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/Holonomy/InverseFrameReturn.edge
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/Holonomy/InverseFrameReturn.edge_best` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, inverse-route return and calibration*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/73cd6e0d8fb0f5789ee8a2ecd3fc8c913f6050ad/books/omega-unification/en/appendix-g-prototile-throat-readouts-part-2.md>.
 
 *Commentary.*
 
@@ -46,7 +46,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/Holonomy/InverseFrameReturn.edge
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/Holonomy/InverseFrameReturn.edge_total_variation_at_singular` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, inverse-route return and calibration*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/73cd6e0d8fb0f5789ee8a2ecd3fc8c913f6050ad/books/omega-unification/en/appendix-g-prototile-throat-readouts-part-2.md>.
 
 *Commentary.*
 
@@ -58,7 +58,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/Holonomy/InverseFrameReturn.mixt
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/Holonomy/InverseFrameReturn.mixture_nonreturn_calibration` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, inverse-route return and calibration*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/73cd6e0d8fb0f5789ee8a2ecd3fc8c913f6050ad/books/omega-unification/en/appendix-g-prototile-throat-readouts-part-2.md>.
 
 *Commentary.*
 
@@ -70,13 +70,13 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/Holonomy/InverseFrameReturn.cali
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/Holonomy/InverseFrameReturn.calibration` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, inverse-route return and calibration*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/73cd6e0d8fb0f5789ee8a2ecd3fc8c913f6050ad/books/omega-unification/en/appendix-g-prototile-throat-readouts-part-2.md>.
 
 *Commentary.*
 
 Use the same t and alpha, each in the unit interval, for both programs. Write e for the edge-half nonreturn rate and b for the third-turn rate. If d = e − b is positive, then t = 18d/(e + 11d) and 1 − alpha = (e + 11d)²/(36d). Zero difference occurs exactly at zero slip or certain sharing, and both rates vanish there.
 
-The original inverse-route proof is recorded in the source for formalization request 1623, book issue 6142 comment 7437719687.
+The collision and calibration statements come from Auric and Lexa's Omega Unification. This development formalizes the original finite transport and event laws. [Chinese manuscript](https://github.com/the-omega-institute/trureturing-books/blob/73cd6e0d8fb0f5789ee8a2ecd3fc8c913f6050ad/books/omega-unification/zh/appendix-g-prototile-throat-readouts-part-2.md?plain=1#L27) · [English manuscript](https://github.com/the-omega-institute/trureturing-books/blob/73cd6e0d8fb0f5789ee8a2ecd3fc8c913f6050ad/books/omega-unification/en/appendix-g-prototile-throat-readouts-part-2.md?plain=1#L27) · [Original proof](https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7437719687)
 
 ## References
 
