@@ -7,6 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic;
 internal sealed class DamascusViolationSetNestingDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Analytic/DamascusViolationSetNesting.";
+    private const string Slug = "sujsuntinukul-chesneau-2026-damascus-violation-set-question-iii";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Estimation/sujsuntinukulchesneau2026damascus");
 
@@ -40,7 +41,8 @@ internal sealed class DamascusViolationSetNestingDocument : IScribeDocumentDefin
                     + "The tuple therefore belongs to I(8,4) and fails to belong to I(9,4), refuting the inclusion required "
                     + "at m = 4 and n = 8. "
                     + "The separate three-coordinate Conjecture 5.5 concerns the case m = 3."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create(Slug), ResolutionKind.Refuted)))));
 
     private static Formula ClaimBody()
     {

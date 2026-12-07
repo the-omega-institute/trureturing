@@ -22,6 +22,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/DamascusViolationSetNesting.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/sujsuntinukul-chesneau-2026-damascus-violation-set-question-iii` (refuted) by `D5/S3/Analytic/DamascusViolationSetNesting.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"sujsuntinukul-chesneau-2026-damascus-violation-set-question-iii","declaration_gid":"D5/S3/Analytic/DamascusViolationSetNesting.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Chanatip Sujsuntinukul and Christophe Chesneau (2026). *Variants of the Damascus inequality*. DOI: [10.1007/s11139-026-01345-1](https://doi.org/10.1007/s11139-026-01345-1). URL: <https://arxiv.org/abs/2601.00916v4>.
