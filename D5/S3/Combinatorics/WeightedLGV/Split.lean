@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/WeightedLGV/Split
    mirror-E: none(waiver:source-equivalent-ranked-quiver-lgv)
-   anchors: [alexandersson2026leanlgv]
+   anchors: []
    utility: none
    digest: Source-equivalent concrete signed weighted LGV proof closure for finite ranked quivers. -/
 
