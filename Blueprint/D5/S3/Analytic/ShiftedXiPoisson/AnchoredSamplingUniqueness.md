@@ -36,9 +36,24 @@ Fix 0 < t ≤ 1. Use the original readings at depths 0, tx and ty with a common 
 
 The normalized unit-depth cost remains convex after subtracting (5−t/4)r². The tangent remainder for r⁻²−3r² is nonnegative on (0,1), and the reciprocal terms 1/r and 1/(1−r) each retain convexity after subtracting r². A segment from the minimizer to r bounds the cost increase below by (5−t/4) times the squared distance. The affine normalization restores 8−2t, and scale order compares the unit-depth cost at r=x/y with y³ C(t,x,y). This gives a sufficient modulus on the full scale interval, including t=1.
 
+**Theorem 1.3 (Scale-uniform quadratic cost gap).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_uniform_quadratic_gap`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_uniform_quadratic_gap` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Keep the three original readings with a common absolute tolerance and multiplicity cap three. For every 0 < t ≤ 1, the unique minimizing design is (xₜ,1) with 2/3 < xₜ < 1. At every 0 < x < y ≤ 1, the scaled inverse infinity norm satisfies y³ C(t,x,y) ≥ C(t,xₜ,1) + 64(8−2t)(x/y−xₜ)².
+
+Rationalizing the scale difference shows that the normalized cost at t minus the cost at t=1 is convex. At t=1, clear the positive denominator in the second derivative of the cost minus 64r² using u=√(1−r). Nonnegative Bernstein coefficients on four subintervals of [0,1] certify its sign. The quadratic gap follows at the minimizer and the exact scale identity restores the original cost. The greatest uniform coefficient remains open.
+
 ## References
 
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_anchored_unique_optimum`
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_uniform_quadratic_gap`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_design_unique_quadratic_gap`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling](AnchoredOptimalSampling.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability](AnchoredSamplingStability.md)
