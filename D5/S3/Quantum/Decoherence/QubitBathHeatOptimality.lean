@@ -8,6 +8,7 @@
 
 import D5.S3.Quantum.Decoherence.ExactQubitBathErasure
 import D5.S3.Quantum.Entanglement.AbsolutePPT.Bipartite
+import D5.S3.Quantum.Entanglement.AbsolutePPT.QuadbitMaximumPurity
 import D5.S3.Resource.CompositeCones
 
 /-! Exact heat and equality states on the doubled-spectrum qubit-bath orbit. -/
@@ -19,6 +20,8 @@ open scoped ComplexOrder Kronecker
 open D5.S3.Quantum.Information.PartialTraceMutualInformation
 open D5.S3.Resource.CompositeCones
 open D5.S3.Quantum.Entanglement.AbsolutePPT.Bipartite (partialTranspose)
+open D5.S3.Quantum.Entanglement.AbsolutePPT.QuadbitMaximumPurity
+  (separableCone_partialTranspose_posSemidef)
 
 noncomputable section
 
@@ -90,16 +93,6 @@ private lemma projection_row_norm {P : TwoQubits} (hP : IsRankTwoProjection P)
     mul_comm (P i e11) ((starRingEnd ℂ) (P i e11)), ← normSq_eq_conj_mul_self,
     Complex.add_re, Complex.ofReal_re, add_assoc] at h ⊢
   exact h
-
-private lemma projection_diagonal (P : TwoQubits) (hP : IsRankTwoProjection P) (i : Qubit × Qubit) :
-    0 ≤ (P i i).re ∧ (P i i).re ≤ 1 := by
-  have nonneg {T : TwoQubits} (hT : IsRankTwoProjection T) : 0 ≤ (T i i).re := by
-    rw [← projection_row_norm hT i]
-    exact add_nonneg (add_nonneg (add_nonneg (normSq_nonneg _) (normSq_nonneg _))
-      (normSq_nonneg _)) (normSq_nonneg _)
-  have hp := nonneg hP
-  have hq := nonneg (projection_complement hP)
-  exact ⟨hp, by simpa [Matrix.sub_apply, Matrix.one_apply, sub_nonneg] using hq⟩
 
 private lemma projection_trace {P : TwoQubits} (hP : IsRankTwoProjection P) :
     (P e00 e00).re + (P e01 e01).re + (P e10 e10).re + (P e11 e11).re = 2 := by
@@ -174,8 +167,8 @@ theorem unitary_heat_iff {r s Δ : ℝ} (hr : 0 ≤ r) (hΔ : 0 < Δ) (Q : ℝ) 
     have hb {a b : Qubit × Qubit} :
         -r ≤ r * ((P a a).re - (P b b).re) ∧
           r * ((P a a).re - (P b b).re) ≤ r := by
-      have ha := projection_diagonal P hP a
-      have hd := projection_diagonal P hP b
+      have ha := projection_diagonal_bounds hP.1 hP.2.1 a
+      have hd := projection_diagonal_bounds hP.1 hP.2.1 b
       constructor
       · have h : -1 ≤ (P a a).re - (P b b).re := by linarith [ha.1, hd.2]
         simpa using mul_le_mul_of_nonneg_left h hr
@@ -246,25 +239,27 @@ private lemma projection_zero_row {P : TwoQubits} (hP : IsRankTwoProjection P)
   · change P i e11 = 0
     exact normSq_eq_zero.mp (by linarith)
 
-private lemma optimal_projection {r s Δ : ℝ} (hr : 0 < r) (hΔ : 0 < Δ)
+private lemma optimal_projection {r s Δ : ℝ} (hr : r ≠ 0) (hΔ : Δ ≠ 0)
     {P : TwoQubits} (hP : IsRankTwoProjection P)
     (hS : partialTraceRight (thermalSpectrumState r P) = biasedQubit s)
     (hQ : bathHeat Δ r (thermalSpectrumState r P) = Δ * s / 2) :
     ∃ w : ℂ, normSq w = (s / r) * (1 - s / r) ∧
       P = parityMatrix 1 (↑(s / r : ℝ)) (1 - ↑(s / r : ℝ)) 0 0 w := by
   have hdeficit : bathHeat Δ r (thermalSpectrumState r P) - Δ * s / 2 =
-      Δ * r / 2 * (1 - (P e00 e00).re + (P e11 e11).re) := by
+      Δ * r / 2 * ((1 - (P e00 e00).re) + (P e11 e11).re) := by
     rw [heat_projection, record_bias hS]
     ring
   rw [hQ, sub_self] at hdeficit
-  have hsum := (mul_eq_zero.mp hdeficit.symm).resolve_left (by positivity)
+  have hsum := (mul_eq_zero.mp hdeficit.symm).resolve_left
+    (div_ne_zero (mul_ne_zero hΔ hr) (by norm_num))
   have ha : (P e00 e00).re = 1 := by
-    linarith [(projection_diagonal P hP e00).2, (projection_diagonal P hP e11).1]
+    linarith [(projection_diagonal_bounds hP.1 hP.2.1 e00).2,
+      (projection_diagonal_bounds hP.1 hP.2.1 e11).1]
   have hd : (P e11 e11).re = 0 := by linarith
   have hb : (P e01 e01).re = s / r := by
     have hs := record_bias hS
     rw [ha] at hs
-    apply (eq_div_iff hr.ne').2
+    apply (eq_div_iff hr).2
     linarith
   have hc : (P e10 e10).re = 1 - s / r := by linarith [projection_trace hP]
   have hfix (j : Qubit × Qubit) : P e00 j = (1 : TwoQubits) e00 j := by
@@ -327,12 +322,36 @@ private lemma scaled_coherence (r : ℝ) (w : ℂ) :
     normSq ((r : ℂ) / 2 * w) = (r / 2) ^ 2 * normSq w := by
   rw [normSq_mul, ← Complex.ofReal_ofNat, ← Complex.ofReal_div, normSq_ofReal, pow_two]
 
-/-- An output is reachable with the specified system marginal and minimum heat
-exactly when it is a member of the full middle-coherence family. -/
-theorem minimum_heat_output_iff {r s Δ : ℝ} (hr : 0 < r) (hΔ : 0 < Δ) (ρ : TwoQubits) :
+/-- The heat equality at `Δ * s / 2` on the orbit is equivalent to membership in the
+middle-coherence family. For `Δ > 0` and `0 ≤ s ≤ r ≤ 1` this is the minimum heat. -/
+theorem minimum_heat_output_iff {r s Δ : ℝ} (hΔ : Δ ≠ 0) (ρ : TwoQubits) :
     ((∃ U : unitary TwoQubits, conjStarAlgAut ℂ _ U (supportedInput r) = ρ) ∧
       partialTraceRight ρ = biasedQubit s ∧ bathHeat Δ r ρ = Δ * s / 2) ↔
     ∃ w : ℂ, normSq w = s * (r - s) / 4 ∧ ρ = minimumHeatState r s w := by
+  by_cases hr : r = 0
+  · subst r
+    have hzero : minimumHeatState 0 0 0 = (1 / 4 : ℂ) • (1 : TwoQubits) := by
+      ext ⟨i, j⟩ ⟨k, l⟩
+      fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
+        norm_num [minimumHeatState, parityMatrix, finProdFinEquiv,
+          Matrix.smul_apply, Matrix.one_apply]
+    constructor
+    · rintro ⟨hU, hS, _⟩
+      obtain ⟨P, _, rfl⟩ := (supported_unitary_orbit_iff 0 ρ).mp hU
+      have hs := record_bias hS
+      simp at hs
+      subst s
+      exact ⟨0, by simp, by simp [thermalSpectrumState, hzero]⟩
+    · rintro ⟨w, hw, rfl⟩
+      have hs : s = 0 := by nlinarith [normSq_nonneg w, sq_nonneg s]
+      subst s
+      have hw0 : w = 0 := normSq_eq_zero.mp (by simpa using hw)
+      subst w
+      obtain ⟨P, hP, hS, _, hQ⟩ := projection_heat_attained (r := 0) (s := 0) le_rfl le_rfl Δ
+      have hρ : thermalSpectrumState 0 P = minimumHeatState 0 0 0 := by
+        simp [thermalSpectrumState, hzero]
+      rw [← hρ]
+      exact ⟨(supported_unitary_orbit_iff 0 _).mpr ⟨P, hP, rfl⟩, hS, hQ⟩
   have hrv : r * (s / r) = s := by field_simp
   constructor
   · rintro ⟨hU, hS, hQ⟩
@@ -351,7 +370,7 @@ theorem minimum_heat_output_iff {r s Δ : ℝ} (hr : 0 < r) (hΔ : 0 < Δ) (ρ :
       field_simp
       ring
     have hzw : (r : ℂ) / 2 * z = w := by
-      have hrC : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
+      have hrC : (r : ℂ) ≠ 0 := by exact_mod_cast hr
       dsimp [z]
       push_cast
       field_simp
@@ -370,15 +389,6 @@ theorem minimum_heat_output_iff {r s Δ : ℝ} (hr : 0 < r) (hΔ : 0 < Δ) (ρ :
     rw [bathHeat, show partialTraceLeft (thermalSpectrumState r P) = biasedQubit (r - s) from hB]
     simp [biasedQubit]
     ring
-
-private lemma separable_ppt {ρ : TwoQubits} (hρ : separableCone ρ) :
-    (partialTranspose ρ).PosSemidef := by
-  obtain ⟨k, A, B, hAB, rfl⟩ := hρ
-  have hsum : partialTranspose (∑ i, A i ⊗ₖ B i) = ∑ i, A i ⊗ₖ (B i)ᵀ := by
-    ext ⟨a, b⟩ ⟨c, d⟩
-    simp [partialTranspose, Matrix.sum_apply]
-  rw [hsum]
-  exact Matrix.posSemidef_sum Finset.univ (fun i _ => (hAB i).1.kronecker (hAB i).2.transpose)
 
 private lemma ppt_corner {a b c d : ℝ} {w : ℂ}
     (h : (partialTranspose (parityMatrix a b c d 0 w)).PosSemidef) :
@@ -460,17 +470,18 @@ private lemma separable_middle {a b c d : ℝ} {w : ℂ} (ha : 0 < a) (hb : 0 < 
 
 /-- For every minimum-heat coherence, separability and positivity after bath transposition
 are equivalent, with a sharp real threshold independent of phase. -/
-theorem minimum_heat_separable_iff {r s : ℝ} (hs : 0 ≤ s) (hsr : s ≤ r) (hr₁ : r ≤ 1)
+theorem minimum_heat_separable_iff {r s : ℝ}
     {w : ℂ} (hw : normSq w = s * (r - s) / 4) :
     (separableCone (minimumHeatState r s w) ↔
       (partialTranspose (minimumHeatState r s w)).PosSemidef) ∧
     ((partialTranspose (minimumHeatState r s w)).PosSemidef ↔ 4 * s * (r - s) ≤ 1 - r ^ 2) := by
-  have hr := hs.trans hsr
   let a := (1 + r) / 4
   let b := (1 - r) / 4 + s / 2
   let c := (1 - r) / 4 + (r - s) / 2
   let d := (1 - r) / 4
-  have hsep := @separable_ppt (minimumHeatState r s w)
+  have hsep (hρ : separableCone (minimumHeatState r s w)) :
+      (partialTranspose (minimumHeatState r s w)).PosSemidef :=
+    separableCone_partialTranspose_posSemidef (m := 2) (n := 2) hρ
   have hpt (h : (partialTranspose (minimumHeatState r s w)).PosSemidef) :
       4 * s * (r - s) ≤ 1 - r ^ 2 := by
     have hdet := ppt_corner (a := a) (b := b) (c := c) (d := d) h
@@ -478,28 +489,40 @@ theorem minimum_heat_separable_iff {r s : ℝ} (hs : 0 ≤ s) (hsr : s ≤ r) (h
     nlinarith only [hdet, hw]
   have ht (h : 4 * s * (r - s) ≤ 1 - r ^ 2) :
       separableCone (minimumHeatState r s w) := by
-    have ha : 0 < a := by dsimp [a]; positivity
-    have hd : 0 ≤ d := by dsimp [d]; linarith
-    have hb : 0 ≤ b := by dsimp [b, d] at *; linarith
-    have hc : 0 ≤ c := by dsimp [c, d] at *; linarith
-    have hodd : normSq w ≤ b * c := by
-      dsimp [b, c]
-      nlinarith only [hw, sq_nonneg (1 - r), mul_nonneg (sub_nonneg.mpr hr₁) hr]
+    have hprod : 0 ≤ s * (r - s) := by linarith [normSq_nonneg w]
+    have hr : |r| ≤ 1 := by
+      rw [abs_le]
+      constructor <;> nlinarith [sq_nonneg (r + 1), sq_nonneg (r - 1)]
+    have ha : 0 ≤ a := by dsimp [a]; linarith [(abs_le.mp hr).1]
+    have hd : 0 ≤ d := by dsimp [d]; linarith [(abs_le.mp hr).2]
+    have hsegment : (0 ≤ s ∧ s ≤ r) ∨ (r ≤ s ∧ s ≤ 0) := by
+      rcases mul_nonneg_iff.mp hprod with ⟨hs, hrs⟩ | ⟨hs, hrs⟩
+      · exact Or.inl ⟨hs, sub_nonneg.mp hrs⟩
+      · exact Or.inr ⟨sub_nonpos.mp hrs, hs⟩
+    have hb : 0 ≤ b := by
+      rcases hsegment with ⟨hs, _⟩ | ⟨hrs, _⟩ <;> dsimp [a, b, d] at * <;> linarith
+    have hc : 0 ≤ c := by
+      rcases hsegment with ⟨_, hsr⟩ | ⟨_, hs⟩ <;> dsimp [a, c, d] at * <;> linarith
+    have hbc : b * c = a * d + normSq w := by dsimp [a, b, c, d]; nlinarith only [hw]
+    have hodd : normSq w ≤ b * c := by linarith [mul_nonneg ha hd]
     have heven : normSq w ≤ a * d := by dsimp [a, d]; nlinarith only [hw, h]
-    by_cases hb' : b = 0
-    · have hz : w = 0 := normSq_eq_zero.mp
-        (le_antisymm (by simpa [hb'] using hodd) (normSq_nonneg w))
+    by_cases hpivot : a * b = 0
+    · have hz : w = 0 := normSq_eq_zero.mp (le_antisymm (by
+        rcases mul_eq_zero.mp hpivot with ha' | hb'
+        · simpa [ha'] using heven
+        · simpa [hb'] using hodd) (normSq_nonneg w))
       subst w
       refine ⟨2, ![diagonal ![1, 0], diagonal ![0, 1]], ![diagonal ![(a : ℂ), b],
         diagonal ![(c : ℂ), d]], ?_, ?_⟩
       · intro i
         fin_cases i <;> constructor <;> apply posSemidef_diagonal_iff.mpr <;>
-          intro j <;> fin_cases j <;> simp [Complex.zero_le_real, ha.le, hb, hc, hd]
+          intro j <;> fin_cases j <;> simp [Complex.zero_le_real, ha, hb, hc, hd]
       · ext ⟨i, j⟩ ⟨k, l⟩
         fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
           norm_num [minimumHeatState, a, b, c, d, parityMatrix, finProdFinEquiv,
             Matrix.sum_apply, Fin.sum_univ_two, Matrix.kronecker_apply]
-    · exact separable_middle ha (lt_of_le_of_ne hb (Ne.symm hb')) hodd heven
+    · have hp : 0 < a * b := lt_of_le_of_ne (mul_nonneg ha hb) (Ne.symm hpivot)
+      exact separable_middle (pos_of_mul_pos_left hp hb) (pos_of_mul_pos_right hp ha) hodd heven
   exact ⟨⟨hsep, ht ∘ hpt⟩, ⟨hpt, hsep ∘ ht⟩⟩
 
 end
