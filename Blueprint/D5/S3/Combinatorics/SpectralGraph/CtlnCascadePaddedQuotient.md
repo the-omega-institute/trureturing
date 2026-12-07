@@ -50,9 +50,11 @@ $$
 \begin{aligned}Q\left(\varepsilon, \frac{\left(k - 1\right) \cdot \varepsilon}{1 - \varepsilon}\right) = \left(1 - \varepsilon\right) \cdot \mathbf{1} \cdot p^{T} + \varepsilon \cdot B_{\varepsilon}\\B_{\varepsilon} = I + c\left(\varepsilon\right) \cdot N_{+} \cdot D_{p}\\c\left(\varepsilon\right) = 1 + \frac{q}{1 - \varepsilon},\quad c\left(0\right) = k\end{aligned}
 $$
 
+For the real clone weight K, define the padding threshold by $\left(K_{0}\right)\left(k\right) = 10 \cdot 32^{k} \cdot \left(16 \cdot k^{2} \cdot U_{k - 1}\right)^{14}$. Here $U_{k - 1}$ is the top cascade weight at scale ratio 1024.
+
 **Theorem 1.4 (Positive stability for sufficiently large padding).**
 
-$$\exists r, 0 < r \leq 1 \land \forall \varepsilon, 0 < \varepsilon < r \longrightarrow \operatorname{PositiveStable}\left(Q\left(\varepsilon, \frac{\left(k - 1\right) \cdot \varepsilon}{1 - \varepsilon}\right)\right)$$
+$$k \geq 3 \land K \geq \left(K_{0}\right)\left(k\right) \longrightarrow \exists r, 0 < r \leq 1 \land \forall \varepsilon, 0 < \varepsilon < r \longrightarrow \operatorname{PositiveStable}\left(Q\left(\varepsilon, \frac{\left(k - 1\right) \cdot \varepsilon}{1 - \varepsilon}\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/CtlnCascadePaddedQuotient.positiveStable_paddedQuotient` (`✓ std3`). ∎
 
@@ -62,25 +64,25 @@ $$\exists r, 0 < r \leq 1 \land \forall \varepsilon, 0 < \varepsilon < r \longri
 
 *Commentary.*
 
-Assume $10 \cdot 32^{k} \cdot \left(16 \cdot k^{2} \cdot U_{k - 1}\right)^{14} \leq K$ for the real clone weight K. Here $U_{k - 1}$ is the top cascade weight at scale ratio 1024. Positive stability means that the determinant of the shifted quotient is nonzero at every complex z with nonpositive real part.
+Positive stability means that the determinant of the shifted quotient is nonzero at every complex z with nonpositive real part.
 
-For K positive, use the weighted mean and the core entries minus that mean as coordinates. A mean m and core difference vector u reconstruct the clone entry as $m - \frac{w^{T} \cdot u}{K}$ and the core as $m \cdot \mathbf{1} + u$. The leading term acts by the total weight on the mean coordinate and by zero on the difference coordinates. The lower-right block of the limiting perturbation in these coordinates is
+The padding bound makes K positive. Use the weighted mean and the core entries minus that mean as coordinates. A mean m and core difference vector u reconstruct the clone entry as $m - \frac{w^{T} \cdot u}{K}$ and the core as $m \cdot \mathbf{1} + u$. The leading term acts by the total weight on the mean coordinate and by zero on the difference coordinates. The lower-right block of the limiting perturbation in these coordinates is
 
 $$
 \begin{aligned}C_{K} = I + k \cdot \left(G_{K}\right)^{-1} \cdot T\\G_{K} = I + \frac{\mathbf{1} \cdot w^{T}}{K},\quad T = N \cdot D_{w} - \mathbf{1} \cdot \left(e_{0}\right)^{T}\end{aligned}
 $$
 
-Set $t = \frac{z - 1}{k}$. Multiplying the shifted compression by the padding metric on the left gives
+Set $t = \frac{z - 1}{k}$. The padding metric is invertible because K is positive and the core weights are nonnegative. Multiplying the shifted compression by the metric on the left gives
 
 $$
 G_{K} \cdot \left(z \cdot I - C_{K}\right) = k \cdot \left(t \cdot I - T + \frac{t}{K} \cdot \mathbf{1} \cdot w^{T}\right)
 $$
 
-If the real part of z is nonpositive, then the real part of t is at most minus one over k. The cascade resolvent bound makes the core shift invertible there. Its determinant acquires the factor $1 + \frac{s\left(t\right)}{K}$ from the rank-one update, with $s\left(t\right) = t \cdot w^{T} \cdot \left(t \cdot I - T\right)^{-1} \cdot \mathbf{1}$. The bound $\left\lVert s\left(t\right) \right\rVert < K$ keeps that factor nonzero. Positive stability of the compression and the positive total weight yield the small positive interval for the quotient.
+If $\Re z \leq 0$, then $\Re t \leq -\frac{1}{k}$. On this domain the cascade resolvent estimate gives an invertible core shift and $\left\lVert s\left(t\right) \right\rVert < K$, where $s\left(t\right) = t \cdot w^{T} \cdot \left(t \cdot I - T\right)^{-1} \cdot \mathbf{1}$. The bound keeps the rank-one determinant factor $1 + \frac{s\left(t\right)}{K}$ nonzero. Positive stability of the compression and the positive total weight yield the small positive interval for the quotient.
 
 **Theorem 1.5 (Positive solutions for nonnegative padding).**
 
-$$\exists r, 0 < r \leq 1 \land \forall \varepsilon, 0 < \varepsilon < r \longrightarrow \exists x > 0, Q\left(\varepsilon, \frac{\left(k - 1\right) \cdot \varepsilon}{1 - \varepsilon}\right) \cdot x = \mathbf{1}$$
+$$k \geq 3 \land K \geq 0 \longrightarrow \exists r, 0 < r \leq 1 \land \forall \varepsilon, 0 < \varepsilon < r \longrightarrow \exists x > 0, Q\left(\varepsilon, \frac{\left(k - 1\right) \cdot \varepsilon}{1 - \varepsilon}\right) \cdot x = \mathbf{1}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/CtlnCascadePaddedQuotient.exists_positive_paddedQuotient_solution` (`✓ std3`). ∎
 
@@ -90,7 +92,7 @@ $$\exists r, 0 < r \leq 1 \land \forall \varepsilon, 0 < \varepsilon < r \longri
 
 *Commentary.*
 
-This holds for each real K greater than or equal to zero. The vector x is real and strictly positive in every coordinate. The matrix acts on its complex embedding.
+The vector x is real and strictly positive in every coordinate. The matrix acts on its complex embedding.
 
 At epsilon zero, the perturbation has diagonal blocks 1 and $I + k \cdot N \cdot D_{w}$. Its lower-left block vanishes and its upper-right block is $k \cdot \left(e_{0}\right)^{T}$. The core block has integer entries and its determinant is one modulo k, hence nonzero. The positive core solution extends to the clone with entry $1 - k \cdot v_{0}$, which equals the core vertex-2 entry by that vertex's row equation.
 
