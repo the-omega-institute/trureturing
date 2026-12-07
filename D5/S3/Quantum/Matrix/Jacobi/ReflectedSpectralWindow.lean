@@ -32,7 +32,7 @@ open MeasureTheory
 private noncomputable def phase (freq t : ℝ) : ℂ := Complex.exp ((freq * t : ℝ) * Complex.I)
 
 /-- The signed spectral amplitude at time t. -/
-noncomputable def amplitude {ι : Type*} [Fintype ι] (freq c : ι → ℝ) (t : ℝ) : ℂ :=
+private noncomputable def amplitude {ι : Type*} [Fintype ι] (freq c : ι → ℝ) (t : ℝ) : ℂ :=
   ∑ j, (c j : ℂ) * phase (freq j) t
 
 private theorem pair_re (a b x y t : ℝ) :

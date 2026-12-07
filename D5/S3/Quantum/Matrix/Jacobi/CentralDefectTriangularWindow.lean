@@ -26,11 +26,19 @@ theorem reflected_triangular_average {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : _root_.Matrix ι ι ℝ} (hA : A.IsHermitian)
     (ρ : ι ≃ ι) (hinv : Function.Involutive ρ)
     (hρ : ∀ x y, A (ρ x) (ρ y) = A x y) (x : ι)
-    (T δ ε : ℝ) (hδ : 0 < δ) (hε : 0 < ε) (hε1 : ε < 1)
+    (T δ ε : ℝ) (hδ : 0 < δ) (hε : 0 < ε)
     (hgap : ∀ i j, i ≠ j → δ ≤ |hA.eigenvalues i - hA.eigenvalues j|)
     (hT : Real.pi / (δ * Real.sqrt ε) ≤ T) :
     (1-ε)/(Fintype.card ι : ℝ) ≤
       triangularMean T (fun t => ‖evolution A t (ρ x) x‖^2) := by
+  have hs : 0 < Real.sqrt ε := Real.sqrt_pos.mpr hε
+  have ht : 0 < T := (div_pos Real.pi_pos (mul_pos hδ hs)).trans_le hT
+  by_cases hε1 : ε < 1
+  swap
+  · apply (div_nonpos_of_nonpos_of_nonneg (by linarith) (by positivity)).trans
+    apply intervalIntegral.integral_nonneg ht.le
+    intro t htmem
+    exact mul_nonneg (div_nonneg (by linarith [htmem.2]) (sq_nonneg _)) (sq_nonneg _)
   let : Nonempty ι := ⟨x⟩
   have hinj : Function.Injective hA.eigenvalues := by
     intro i j hij
@@ -51,8 +59,6 @@ theorem reflected_triangular_average {ι : Type*} [Fintype ι] [DecidableEq ι]
     simpa [hc, sq_abs, D] using
       (sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun i => |c i|))
   have hdiag : 1/(Fintype.card ι : ℝ) ≤ D := (div_le_iff₀ hcard).2 (by simpa [mul_comm] using hcs)
-  have hs : 0 < Real.sqrt ε := Real.sqrt_pos.mpr hε
-  have ht : 0 < T := (div_pos Real.pi_pos (mul_pos hδ hs)).trans_le hT
   have hsquare : Real.pi^2 ≤ (δ*T)^2*ε := by
     have hh := (div_le_iff₀ (mul_pos hδ hs)).mp hT
     have hp : Real.pi ≤ (δ*T)*Real.sqrt ε := by linarith only [show T*(δ*Real.sqrt ε) = δ*T*Real.sqrt ε by ring, hh]
@@ -80,7 +86,7 @@ theorem reflected_triangular_average {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- The actual central-defect matrix has positive minimum spectral spacing
 and the triangular endpoint bound at horizon π/(δ√ε). The explicit
 inverse-cubic spacing is supplied by the frozen central gap theorem. -/
-theorem central_defect_triangular_average (n : ℕ) (T ε : ℝ) (hε : 0 < ε) (hε1 : ε < 1) :
+theorem central_defect_triangular_average (n : ℕ) (T ε : ℝ) (hε : 0 < ε) :
     letI : Nontrivial (Fin (2 * (n + 1) - 1 + 1)) := Fin.nontrivial_iff_two_le.mpr (by omega)
     let A := centralDefect (n+1) (by omega)
     let δ := actualGap (central_hermitian n).eigenvalues
@@ -114,7 +120,7 @@ theorem central_defect_triangular_average (n : ℕ) (T ε : ℝ) (hε : 0 < ε) 
     push_cast
     ring
   have result := reflected_triangular_average hA Fin.revPerm Fin.rev_rev
-    (central_reflection n) 0 T δ ε hδ hε hε1 hgap ht
+    (central_reflection n) 0 T δ ε hδ hε hgap ht
   rwa [hcard, show Fin.revPerm (0 : Fin (2*(n+1)-1+1)) = Fin.last _ from by
     apply Fin.ext
     simp] at result

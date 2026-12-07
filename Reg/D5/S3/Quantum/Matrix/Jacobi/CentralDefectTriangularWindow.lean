@@ -29,7 +29,7 @@ private def rejected : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (n : ℕ) (T ε : ℝ), 0 < ε → ε < 1 →
+  Law R := ∀ (n : ℕ) (T ε : ℝ), 0 < ε →
     letI : Nontrivial (Fin (2 * (n + 1) - 1 + 1)) := Fin.nontrivial_iff_two_le.mpr (by omega)
     let A := centralDefect (n + 1) (by omega)
     let δ := actualGap (central_hermitian n).eigenvalues
@@ -44,7 +44,7 @@ private def sampleGap : ℝ :=
 private def sampleHorizon : ℝ := Real.pi / (sampleGap * Real.sqrt (1/2))
 
 private theorem sample_bound : (1/4 : ℝ) ≤ observed 0 sampleHorizon := by
-  have h := central_defect_triangular_average 0 sampleHorizon (1/2) (by norm_num) (by norm_num)
+  have h := central_defect_triangular_average 0 sampleHorizon (1/2) (by norm_num)
   have h' := h.2.2 (by change sampleHorizon ≤ sampleHorizon; rfl)
   change (1-(1/2 : ℝ))/(2*((0 : ℕ) + (1 : ℝ))) ≤ observed 0 sampleHorizon at h'
   norm_num at h' ⊢
@@ -52,7 +52,7 @@ private theorem sample_bound : (1/4 : ℝ) ≤ observed 0 sampleHorizon := by
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hh := (h 0 sampleHorizon (1/2) (by norm_num) (by norm_num)).2.2
+  have hh := (h 0 sampleHorizon (1/2) (by norm_num)).2.2
     (by change sampleHorizon ≤ sampleHorizon; rfl)
   change (1-(1/2 : ℝ))/(2*((0 : ℕ) + (1 : ℝ))) ≤ -1 at hh
   norm_num at hh
@@ -98,7 +98,7 @@ def registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body",
         "arg", "arg", "body", "arg"]
       stateBinder := 1
       functionOperand := false

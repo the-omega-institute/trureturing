@@ -218,11 +218,11 @@ theorem triangular_coefficient_sharp (C : ℝ) (hC : C < Real.pi^2) :
       let freq (i : Fin (2*m)) : ℝ := i.val
       let c (i : Fin (2*m)) : ℝ := (-1)^i.val
       C * (∑ i, c i^2) <
-        Real.pi^2 * |triangularMean Real.pi
-          (fun t => ∑ i, ∑ j, c i*c j*Real.cos ((freq i-freq j)*t)) - ∑ i, c i^2| := by
+        Real.pi^2 * ((∑ i, c i^2) - triangularMean Real.pi
+          (fun t => ∑ i, ∑ j, c i*c j*Real.cos ((freq i-freq j)*t))) := by
   classical
   open Filter in
-  have hlim := SeparatedInverseSquareKernel.odd_reciprocal_squares.tendsto_sum_nat
+  have hlim := Analytic.WallisRemainder.Measure.odd_two.tendsto_sum_nat
   obtain ⟨K,hK⟩ := Filter.eventually_atTop.mp (hlim.eventually_const_lt (show C/8 < Real.pi^2/8 by linarith))
   let S := ∑ k ∈ range K, (1 : ℝ)/(2*(k:ℝ)+1)^2
   have hS : C < 8*S := by
@@ -247,82 +247,9 @@ theorem triangular_coefficient_sharp (C : ℝ) (hC : C < Real.pi^2) :
     ring
   let G (i j : ℕ) : ℝ :=
     if i = j then 0 else (1 - Real.cos (((i:ℝ)-(j:ℝ))*Real.pi))/((i:ℝ)-(j:ℝ))^2
-  have hGnonneg (i j : ℕ) : 0 ≤ G i j := by
-    unfold G
-    split_ifs
-    · exact le_rfl
-    · exact div_nonneg (sub_nonneg.mpr (Real.cos_le_one _)) (sq_nonneg _)
-  have hGsym (i j : ℕ) : G i j = G j i := by
-    by_cases h : i=j
-    · simp [h]
-    · simp only [G, ite_eq_right h, ite_eq_right (Ne.symm h)]
-      rw [show ((j:ℝ)-(i:ℝ))*Real.pi = -(((i:ℝ)-(j:ℝ))*Real.pi) by ring,
-        Real.cos_neg, show (j:ℝ)-(i:ℝ) = -((i:ℝ)-(j:ℝ)) by ring, neg_sq]
-  let B (i j : ℕ) := if i < j then G i j else 0
-  have hB (i j : ℕ) : 0 ≤ B i j := by
-    unfold B; split_ifs
-    · exact hGnonneg _ _
-    · exact le_rfl
-  have hsplit (i j : ℕ) : G i j = B i j + B j i := by
-    rcases lt_trichotomy i j with hij | h | hji
-    · simp [B, hij, not_lt.mpr hij.le]
-    · subst j; simp [G, B]
-    · simp [B, hji, not_lt.mpr hji.le, hGsym i j]
-  have hsumG : (∑ i ∈ range N, ∑ j ∈ range N, G i j) =
-      2*(∑ i ∈ range N, ∑ j ∈ range N, B i j) := by
-    simp_rw [hsplit, sum_add_distrib]
-    rw [sum_comm (f := fun i j => B j i)]
-    ring
-  have hstep (i k : ℕ) : B i (i+2*k+1) = 2*((1:ℝ)/(2*(k:ℝ)+1)^2) := by
-    have hlt : i < i+2*k+1 := by omega
-    simp only [B, ite_eq_left hlt, G, ite_eq_right hlt.ne]
-    rw [show (i:ℝ) - ((i+2*k+1 : ℕ):ℝ) = -(2*(k:ℝ)+1) by push_cast; ring,
-      neg_mul, Real.cos_neg, show (2*(k:ℝ)+1)*Real.pi = ((2*k+1:ℕ):ℝ)*Real.pi by push_cast; ring,
-      Real.cos_nat_mul_pi, (show Odd (2*k+1) from ⟨k, by omega⟩).neg_one_pow, neg_sq]
-    ring
-  have hrow (i : ℕ) (hi : i ∈ range (2*m)) :
-      2*S ≤ ∑ j ∈ range N, B i j := by
-    have hsub : (range K).image (fun k => i+2*k+1) ⊆ range N := by
-      intro j hj
-      obtain ⟨k,hk,rfl⟩ := mem_image.mp hj
-      simp only [mem_range] at hi hk ⊢
-      dsimp [N]
-      omega
-    calc
-      2*S = ∑ k ∈ range K, B i (i+2*k+1) := by dsimp [S]; rw [mul_sum]; exact sum_congr rfl (fun k _ => (hstep i k).symm)
-      _ = ∑ j ∈ (range K).image (fun k => i+2*k+1), B i j := by
-        symm
-        apply sum_image
-        intro a ha b hb hab
-        change i+2*a+1 = i+2*b+1 at hab
-        omega
-      _ ≤ _ := sum_le_sum_of_subset_of_nonneg hsub (fun j _ _ => hB i j)
-  have hsumB : (2*m:ℝ)* (2*S) ≤ ∑ i ∈ range N, ∑ j ∈ range N, B i j := by
-    have hsub : range (2*m) ⊆ range N := by apply range_mono; dsimp [N]; omega
-    calc
-      _ = ∑ _i ∈ range (2*m), 2*S := by simp
-      _ ≤ ∑ i ∈ range (2*m), ∑ j ∈ range N, B i j := sum_le_sum hrow
-      _ ≤ _ := sum_le_sum_of_subset_of_nonneg hsub (fun i _ _ => sum_nonneg fun j _ => hB i j)
-  have hmodal := integral_modal_sum f c Real.pi Real.pi_pos (by intro i j hij; exact Fin.ext (by change (i.val : ℝ) = j.val at hij; exact_mod_cast hij))
-  have hcross (i j : Fin N) :
-      (if i = j then 0 else (c i*c j - c i*c j*Real.cos ((f i-f j)*Real.pi))/(f i-f j)^2) =
-        -G i j := by
-    by_cases h : i=j
-    · subst j; simp [G]
-    · have hne : (i:ℕ) ≠ (j:ℕ) := fun hh => h (Fin.ext hh)
-      simp only [G, ite_eq_right h, ite_eq_right hne, f,c,hcos]
-      have hp : ((-1:ℝ)^i.val * (-1:ℝ)^j.val)^2 = 1 := by rw [mul_pow, hsq, hsq, one_mul]
-      rw [show (-1:ℝ)^i.val * (-1:ℝ)^j.val - (-1:ℝ)^i.val * (-1:ℝ)^j.val *
-        ((-1:ℝ)^i.val * (-1:ℝ)^j.val) = - (1 - (-1:ℝ)^i.val * (-1:ℝ)^j.val) by nlinarith only [hp]]
-      ring
-  simp_rw [hcross, sum_neg_distrib] at hmodal
-  rw [Fin.sum_univ_eq_sum_range (fun i => ∑ j : Fin N, G i j)] at hmodal
-  simp_rw [Fin.sum_univ_eq_sum_range] at hmodal
-  have hD : (∑ i : Fin N, c i^2) = (N:ℝ) := by simp [c,hsq]
-  have hGn : 0 ≤ ∑ i ∈ range N, ∑ j ∈ range N, G i j := sum_nonneg fun i _ => sum_nonneg fun j _ => hGnonneg i j
-  change C*(∑ i : Fin N, c i^2) < Real.pi^2 * |triangularMean Real.pi
-    (fun t => ∑ i, ∑ j, c i*c j*Real.cos ((f i-f j)*t)) - ∑ i, c i^2|
-  rw [hmodal, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2/Real.pi^2), abs_neg, abs_of_nonneg hGn, hD]
+  change C*(∑ i : Fin N, c i^2) < Real.pi^2 * ((∑ i : Fin N, c i^2) -
+    triangularMean Real.pi (fun t => ∑ i, ∑ j, c i*c j*Real.cos ((f i-f j)*t)))
+  rw [← neg_sub, hmodal, ← mul_neg, neg_neg, hD]
   rw [show Real.pi^2 * (2/Real.pi^2 * (∑ i ∈ range N, ∑ j ∈ range N, G i j)) =
     2*(∑ i ∈ range N, ∑ j ∈ range N, G i j) by field_simp]
   rw [hsumG]

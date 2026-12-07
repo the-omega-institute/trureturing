@@ -7,7 +7,7 @@
    digest: Spectral width of the inverse-square kernel for separated ordered real frequencies. -/
 
 import D5.S3.Quantum.Matrix.Jacobi.SeparatedExponentialKernel
-import Mathlib.NumberTheory.ZetaValues
+import D5.S3.Analytic.WallisRemainder.Measure
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -20,37 +20,12 @@ open scoped BigOperators
 open Finset MeasureTheory Set
 namespace D5.S3.Quantum.Matrix.Jacobi.SeparatedInverseSquareKernel
 
-theorem odd_reciprocal_squares :
-    HasSum (fun k : ℕ => (1 : ℝ) / (2 * (k : ℝ) + 1)^2) (Real.pi ^ 2 / 8) := by
-  let f (k : ℕ) := (1 : ℝ) / (k : ℝ)^2
-  have hf : HasSum f (Real.pi ^ 2 / 6) := hasSum_zeta_two
-  have he : Summable (fun k : ℕ => f (2 * k)) :=
-    hf.summable.comp_injective (by intro a b hab; change 2 * a = 2 * b at hab; omega)
-  have ho : Summable (fun k : ℕ => f (2 * k + 1)) :=
-    hf.summable.comp_injective (by intro a b hab; change 2 * a + 1 = 2 * b + 1 at hab; omega)
-  have heval : (∑' k : ℕ, f (2*k)) = Real.pi ^ 2 / 24 := by
-    calc
-      _ = ∑' k : ℕ, (1 / 4 : ℝ) * f k := by
-        congr 1; funext k; dsimp [f]; push_cast
-        rw [mul_pow]; norm_num; ring
-      _ = _ := by rw [hf.summable.tsum_mul_left, hf.tsum_eq]; ring
-  have h := tsum_even_add_odd he ho
-  rw [heval, hf.tsum_eq] at h
-  have hval : (∑' k : ℕ, f (2*k+1)) = Real.pi ^ 2 / 8 := by linarith
-  convert ho.hasSum using 1
-  · ext k; simp [f]
-  · exact hval.symm
-
 private theorem laplace_square (a : ℝ) (ha : 0 < a) :
     (∫ s : ℝ in Ioi 0, s * Real.exp (-a * s)) = 1 / a ^ 2 := by
-  have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 2) (r := a) (by norm_num) ha
-  have hG : Real.Gamma 2 = 1 := by
-    norm_num [show (2 : ℝ) = (1 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
-  rw [hG] at h
-  norm_num [Real.rpow_two] at h
-  convert h using 1
-  · congr 1; ext s; ring
-  · ring
+  have hGamma : Real.Gamma 2 = 1 := by
+    convert Real.Gamma_nat_eq_factorial 1 using 1 <;> norm_num
+  simpa [hGamma, Real.rpow_two, one_div, inv_pow, neg_mul] using
+    (Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 2) (by norm_num) ha)
 
 private theorem laplace_integrable (a : ℝ) (ha : 0 < a) :
     IntegrableOn (fun s : ℝ => s * Real.exp (-a * s)) (Ioi 0) :=
@@ -93,11 +68,11 @@ private theorem majorant_integral (δ : ℝ) (hδ : 0 < δ) :
     exact Real.norm_of_nonneg (mul_nonneg (le_of_lt hs) (Real.exp_nonneg _))
   have hsumm : Summable (fun k : ℕ => ∫ s, ‖F k s‖ ∂μ) := by
     simp_rw [hnorm, hv]
-    exact odd_reciprocal_squares.summable.mul_left _
+    exact WallisRemainder.Measure.odd_two.summable.mul_left _
   change (∫ s, ∑' k : ℕ, F k s ∂μ) = _
   rw [← integral_tsum_of_summable_integral_norm hi hsumm]
   simp_rw [hv]
-  rw [odd_reciprocal_squares.summable.tsum_mul_left, odd_reciprocal_squares.tsum_eq]
+  rw [WallisRemainder.Measure.odd_two.summable.tsum_mul_left, WallisRemainder.Measure.odd_two.tsum_eq]
   ring
 
 /-- Difference of quadratic forms of the inverse-square off-diagonal matrix
