@@ -17,7 +17,7 @@ triage: anchor
 
 ## Verified locator
 
-Source: https://arxiv.org/abs/2612.04540v1
+[DOI 10.48550/arXiv.2612.04540](https://doi.org/10.48550/arXiv.2612.04540) · [arXiv version 1](https://arxiv.org/abs/2612.04540v1)
 
 Conjecture 24.1, §24, p. 42, [versioned text](https://arxiv.org/html/2612.04540v1#S24.Thmtheorem1).
 Theorem 23.1 concerns the degree-dependent threshold parameter. Section 5
