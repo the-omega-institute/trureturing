@@ -21,9 +21,9 @@ internal sealed class Klein64HellingerFourLabelsDocument : IScribeDocumentDefini
             Describe.Lean(
                 DescribeId.Create("klein64-hellinger-four-label-refutation"),
                 DeclarationHandle.Create(Module + "result"),
-                H("Failure of positivity preservation on four labels"),
+                H("Failure of the zero-phase value on four labels"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The four-label example refutes the statement that entrywise modulus preserves positive semidefiniteness for every four-label Gram matrix."))),
+                Blocks(Paragraph(Text("The squared entry magnitudes of the normalized signed Gram matrix give a probability table realized by a density matrix with squared Hellinger distance zero. Its zero-phase matrix has Frobenius norm one and a nonzero negative part. The positive part has norm strictly below one, so the zero-phase formula gives a strictly positive value."))),
                 DescribeRole.Theorem))));
 }

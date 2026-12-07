@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/FourLabels.fo
 
 Take the Gram matrix of the four real unit vectors at angles zero, a quarter of pi, half pi, and three quarters of pi. Its entrywise modulus has eigenvalue one minus the square root of two on the alternating-sign vector.
 
-**Theorem 1.2 (Failure of positivity preservation on four labels).**
+**Theorem 1.2 (Failure of the zero-phase value on four labels).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/FourLabels.result`
 
@@ -26,10 +26,11 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/FourLabels.re
 
 *Commentary.*
 
-The four-label example refutes the statement that entrywise modulus preserves positive semidefiniteness for every four-label Gram matrix.
+The squared entry magnitudes of the normalized signed Gram matrix give a probability table realized by a density matrix with squared Hellinger distance zero. Its zero-phase matrix has Frobenius norm one and a nonzero negative part. The positive part has norm strictly below one, so the zero-phase formula gives a strictly positive value.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/FourLabels.four_label_obstruction`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/FourLabels.result`
+- Dependency: [D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/Optimum](Optimum.md)
 - Dependency: [D5/S3/Quantum/Information/GramGeometry/FourStateCycleGram](../../../Information/GramGeometry/FourStateCycleGram.md)

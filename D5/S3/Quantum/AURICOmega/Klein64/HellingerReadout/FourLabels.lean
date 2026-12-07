@@ -4,9 +4,10 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/FourLabels.claim; result=D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/FourLabels.result; claim=D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/FourLabels.claim
-   digest: The entrywise modulus of a positive Gram matrix on four labels need not be positive. -/
+   digest: On four labels the phase-free spectral formula can predict positive squared Hellinger distance to an exactly realizable table. -/
 
 import D5.S3.Quantum.Information.GramGeometry.FourStateCycleGram
+import D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.Optimum
 
 /-! A real rank-two positive Gram matrix on four labels with an indefinite entrywise modulus. -/
 
@@ -81,13 +82,92 @@ theorem four_label_obstruction : fourLabelGram.PosSemidef ∧
     have h0 := congrFun h 0
     norm_num [v] at h0
 
-/-- Entrywise modulus would preserve positivity on every four-label Gram matrix. -/
-def claim : Prop := ∀ A : Matrix (Fin 4) (Fin 4) ℂ, A.PosSemidef →
-  (A.map fun z => (‖z‖ : ℂ)).PosSemidef
+open D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.Optimum
 
-/-- The four equally spaced directions give a counterexample to the proposed extension. -/
+private theorem norm_matrixPos_lt {A : Matrix (Fin 4) (Fin 4) ℂ} (h : A.IsHermitian)
+    (indefinite : ¬ A.PosSemidef) : ‖matrixPos h‖ < ‖A‖ := by
+  let P := matrixPos h
+  let N := matrixNeg h
+  have difference : P - N = A := pos_sub_neg h
+  have negative : N ≠ 0 := by
+    intro zero
+    rw [zero, sub_zero] at difference
+    exact indefinite (difference ▸ matrixPos_psd h)
+  have orthogonal : N * P = 0 := neg_mul_pos_zero h
+  have squares : ‖A‖ ^ 2 = ‖P‖ ^ 2 + ‖N‖ ^ 2 := by
+    rw [← norm_diagonal_sum A h, ← norm_diagonal_sum P (matrixPos_psd h).isHermitian,
+      ← norm_diagonal_sum N (matrixNeg_psd h).isHermitian]
+    have cross : (P * N).trace = 0 := by rw [Matrix.trace_mul_comm, orthogonal, Matrix.trace_zero]
+    conv_lhs => rw [← difference]
+    simp [tracePair, sub_mul, mul_sub, orthogonal, cross]
+  have positive := norm_pos_iff.mpr negative
+  by_contra! reverse
+  have product := mul_nonneg (sub_nonneg.mpr reverse)
+    (add_nonneg (norm_nonneg P) (norm_nonneg A))
+  nlinarith [sq_pos_of_pos positive]
+
+/-- The zero-phase spectral value would lower-bound the distance to every physical readout. -/
+def claim : Prop := ∀ p : Matrix (Fin 4) (Fin 4) ℝ,
+  (∀ i j, 0 ≤ p i j) → (∑ i, ∑ j, p i j = 1) →
+  ∀ (h : ((symmetricRoots p).map Complex.ofReal).IsHermitian) (R : Matrix (Fin 4) (Fin 4) ℂ),
+    Density R → 1 - ‖matrixPos h‖ ≤ hellingerSq p (physicalReadout R)
+
+/-- The signed four-label Gram readout is exact and its zero-phase spectral value is positive. -/
 theorem result : ¬ claim := by
-  intro preserves
-  exact four_label_obstruction.2.1 (preserves _ four_label_obstruction.1)
+  intro lowerBound
+  obtain ⟨gramPositive, absIndefinite, _⟩ := four_label_obstruction
+  have gramNonzero : fourLabelGram ≠ 0 := by
+    intro zero
+    have entry := congrFun (congrFun zero 0) 0
+    norm_num [four_label_gram_entries] at entry
+  have scalePositive : 0 < ‖fourLabelGram‖ := norm_pos_iff.mpr gramNonzero
+  let Y : Matrix (Fin 4) (Fin 4) ℂ := ‖fourLabelGram‖⁻¹ • fourLabelGram
+  have hy : Y ∈ psdSphere := by
+    refine ⟨gramPositive.smul (by positivity), ?_⟩
+    dsimp [Y]
+    rw [norm_smul, Real.norm_of_nonneg (by positivity), inv_mul_cancel₀ scalePositive.ne']
+  let p := physicalReadout Y
+  have entries (i j : Fin 4) : p i j = ‖Y i j‖ ^ 2 := by
+    change ‖Y i j‖ ^ 2 / tracePair Y Y = _
+    rw [norm_diagonal_sum Y hy.1.isHermitian, hy.2, one_pow, div_one]
+  have nonneg (i j : Fin 4) : 0 ≤ p i j := by rw [entries]; positivity
+  have total : ∑ i, ∑ j, p i j = 1 := by
+    simp_rw [entries]
+    rw [← frobenius_sq, hy.2, one_pow]
+  let A := (symmetricRoots p).map Complex.ofReal
+  have modulus : A = Y.map (fun z => (‖z‖ : ℂ)) := by
+    ext i j
+    have conjugate := congrFun (congrFun hy.1.isHermitian.eq i) j
+    have normSym : ‖Y j i‖ = ‖Y i j‖ := by
+      simpa [Matrix.conjTranspose_apply, Complex.norm_conj] using congrArg norm conjugate
+    simp [A, symmetricRoots, entries, Real.sqrt_sq (norm_nonneg _), normSym]
+  have h : A.IsHermitian := by
+    rw [modulus]
+    exact hy.1.isHermitian.map _ (fun z => by simp)
+  have absScale : ‖fourLabelGram‖ • A = fourLabelGram.map (fun z => (‖z‖ : ℂ)) := by
+    ext i j
+    change (‖fourLabelGram‖ : ℝ) • A i j = _
+    rw [modulus]
+    simp only [Matrix.map_apply, Y, Matrix.smul_apply, Complex.real_smul, norm_mul,
+      Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr scalePositive.le), ← Complex.ofReal_mul]
+    rw [← mul_assoc, mul_inv_cancel₀ scalePositive.ne', one_mul]
+  have indefinite : ¬ A.PosSemidef := fun hp => absIndefinite (absScale ▸ hp.smul scalePositive.le)
+  have normA : ‖A‖ = 1 := by
+    have square : ‖A‖ ^ 2 = 1 := by
+      rw [modulus, frobenius_sq]
+      simp only [Matrix.map_apply, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _)]
+      rw [← frobenius_sq, hy.2, one_pow]
+    nlinarith [norm_nonneg A]
+  obtain ⟨R, density, readout⟩ := psd_to_density Y hy
+  have exactDistance : hellingerSq p (physicalReadout R) = 0 := by
+    rw [readout]
+    dsimp only [hellingerSq]
+    simp_rw [show physicalReadout Y = p from rfl, ← sq, Real.sqrt_sq (nonneg _ _), total, sub_self]
+  have positiveValue := norm_matrixPos_lt h indefinite
+  rw [normA] at positiveValue
+  have estimate := lowerBound p nonneg total h R density
+  change 1 - ‖matrixPos h‖ ≤ hellingerSq p (physicalReadout R) at estimate
+  rw [exactDistance] at estimate
+  linarith
 
 end D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.FourLabels
