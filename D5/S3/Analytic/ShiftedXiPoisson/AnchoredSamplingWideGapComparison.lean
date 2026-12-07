@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingWideGapComparison
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: [mathlib/module/Mathlib.Order.Monotone.Union]
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingWideGapComparison.gap_strictAntiOn_near_one; instance=D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingWideGapComparison.rows_check
    digest: The attained sharp quadratic gap coefficient strictly decreases on [99/100, 1]. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingNearUnitComparison
