@@ -27,14 +27,18 @@ def zeroDuration : Realization signature := realize signature (fun _ _ _ => 0) (
 abbrev arena : Arena where
   signature := signature
   Law q :=
-    ∃ r ∈ Ioo (1 : ℝ) 2,
+    (∃ r ∈ Ioo (1 : ℝ) 2,
       (∀ y > 0, 2 * (1 - Real.exp (-y)) = y ↔ y = r) ∧
       ∀ (a x : ℝ), 0 ≤ a → a < 1 → 0 < x →
         envelope a x ≤ ratio r / (1 - a) ^ 2 ∧
-        (envelope a (q.readout () () x) = ratio r / (1 - a) ^ 2 ↔ a = 0 ∧ x = r)
+        (envelope a (q.readout () () x) = ratio r / (1 - a) ^ 2 ↔ a = 0 ∧ x = r)) ∧
+    (∀ a : ℝ, a < 1 → ∃ t ∈ Ioo (1 / (1 - a)) (2 / (1 - a)),
+      (∀ x > 0, holdSlope x = 1 - a ↔ x = t) ∧
+      (∀ x > 0, envelope a x ≤ envelope a t ∧
+        (envelope a x = envelope a t ↔ x = t)))
 
 private theorem zeroDuration_fails : ¬ arena.Law zeroDuration := by
-  rintro ⟨r, hr, _, hmax⟩
+  rintro ⟨⟨r, hr, _, hmax⟩, _⟩
   have hrPos : 0 < r := lt_trans zero_lt_one hr.1
   have hratio : 0 < ratio r :=
     div_pos (sq_pos_of_pos hrPos) (sub_pos.mpr (Real.one_lt_exp_iff.mpr hrPos))
@@ -84,7 +88,7 @@ def timeRegistration :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["arg", "body", "arg", "arg", "body", "body", "body", "body", "body",
+      path := #["fn", "arg", "arg", "body", "arg", "arg", "body", "body", "body", "body", "body",
         "arg", "fn", "arg", "fn", "arg", "arg"]
       stateBinder := 2
       functionOperand := false
