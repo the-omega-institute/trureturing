@@ -8,7 +8,7 @@ Weighted boundary determinant at total order 258
 
 $$\operatorname{det}\left(B_C\right) \operatorname{det}\left(B_D\right) = \operatorname{det}\left(Z\right)^2$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9WeightedBoundaryTotal.separated_cubic_weighted_boundary_factorization_of_card_add` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/WeightedBoundary/Q9WeightedBoundaryTotal.separated_cubic_weighted_boundary_factorization_of_card_add` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -36,5 +36,5 @@ The problem reference is Zhen-Mu Hong, Zi-Yi Wu and Zheng-Jiang Xia, Graph Sensi
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9WeightedBoundaryTotal.separated_cubic_weighted_boundary_factorization_of_card_add`
-- Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9WeightedBoundaryGram](Q9WeightedBoundaryGram.md)
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/WeightedBoundary/Q9WeightedBoundaryTotal.separated_cubic_weighted_boundary_factorization_of_card_add`
+- Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9WeightedBoundaryGram](../Q9WeightedBoundaryGram.md)

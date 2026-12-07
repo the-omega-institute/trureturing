@@ -2,7 +2,7 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.WeightedBoundary;
 
 internal sealed class Q9WeightedBoundaryTotalDocument : IScribeDocumentDefinition
 {
@@ -13,7 +13,7 @@ internal sealed class Q9WeightedBoundaryTotalDocument : IScribeDocumentDefinitio
             Describe.Lean(
                 DescribeId.Create("q9-weighted-boundary-total-separated"),
                 DeclarationHandle.Create(
-                    "D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/"
+                    "D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/WeightedBoundary/"
                     + "Q9WeightedBoundaryTotal.separated_cubic_weighted_boundary_factorization_of_card_add"),
                 H("The rooted cofactor product is the square of the actual boundary determinant"),
                 StatementSource.FromAuthor(Disp(Seq(

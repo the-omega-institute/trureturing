@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9WeightedBoundaryTotal
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/WeightedBoundary/Q9WeightedBoundaryTotal
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9WeightedBoundaryTotal
+   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/WeightedBoundary/Q9WeightedBoundaryTotal
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Archive.Sensitivity]
    utility: none
@@ -10,7 +10,7 @@ import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9WeightedB
 
 set_option autoImplicit false
 
-namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9WeightedBoundaryTotal
+namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.WeightedBoundary.Q9WeightedBoundaryTotal
 
 open scoped BigOperators Matrix
 open D5.S3.Combinatorics.Graph.Hypercube
@@ -136,4 +136,4 @@ theorem separated_cubic_weighted_boundary_factorization_of_card_add
 
 #print axioms separated_cubic_weighted_boundary_factorization_of_card_add
 
-end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9WeightedBoundaryTotal
+end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.WeightedBoundary.Q9WeightedBoundaryTotal
