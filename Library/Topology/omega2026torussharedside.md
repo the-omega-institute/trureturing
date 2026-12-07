@@ -121,6 +121,30 @@ by eight in this placement.
 
 [Signed high-rank transfer](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7468504700)
 
+### Exterior boundary rank at most nine with two active centres
+
+Suppose both specified centres and two ordinary matching charts are
+active, and the remaining ordinary edge has an independent period.
+The rank-ten signed sieve uses the six active supplier labels and the
+seventh spare. When all four groups veto a possible exterior face, the
+face boundary kills the remaining spare coefficient. The exact test
+leaves six quartets from 36,545 area quartets over 4,022 exterior
+triangle closures.
+
+The complementary thirteen-label triple-product bound makes the
+four-dimensional detecting space inject on every nine-label induced
+restriction. In five quartets, every allocation has a matching chart
+containing six exterior labels with constant transverse spoke values.
+These labels, the two mates and the mark give an exact transverse
+direction on nine vertices. The same cut handles five allocations
+of the last quartet. In its remaining allocation, an occupied bare
+edge gives one transverse spoke value for all six active physical
+labels. The two mates, a suitable centre and the mark now give the
+same obstruction with five exterior labels. This excludes rank ten
+in this placement.
+
+[Proof, exact replay and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7481493274)
+
 ## Two transverse bare edges in the three-edge path
 
 Suppose the two actual two-side triangles share a nonflat edge
