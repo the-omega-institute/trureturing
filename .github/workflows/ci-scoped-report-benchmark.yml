@@ -54,6 +54,7 @@ jobs:
             Meta/analysis-toolchain/mise.toml
             Meta/benchmark-cache-keys/mise.toml
             Meta/benchmark-producer-inputs/mise.toml
+            Meta/benchmark-reference-seed/mise.toml
             Meta/report-prepare/mise.toml
             Meta/report-prepare-workspace/mise.toml
             .config/mise/conf.d/reg-interface.toml
@@ -334,7 +335,17 @@ jobs:
             echo "BENCHMARK_PREPARED_CONFIG_READER=$prepare" >> "$GITHUB_ENV"
           fi
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
+      - name: Produce reviewed immutable reference shards
+        if: inputs.candidate_sha != ''
+        env:
+          MISE_CEILING_PATHS: ${{ runner.temp }}/benchmark-controller
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}/benchmark-controller/Meta/benchmark-reference-seed
+        run: |
+          profile="$RUNNER_TEMP/benchmark-controller/Meta/benchmark-reference-seed"
+          mise -C "$profile" exec http:trureturing-compiler-cache -- \
+            trureturing-reference-seed reviewed-seed "$GITHUB_WORKSPACE" "$RUNNER_TEMP/bench" "$SCOPE"
       - name: Produce and validate immutable reference shards
+        if: inputs.candidate_sha == ''
         run: |
           reader=()
           if [[ -n "${BENCHMARK_PREPARED_CONFIG_READER:-}" ]]; then
