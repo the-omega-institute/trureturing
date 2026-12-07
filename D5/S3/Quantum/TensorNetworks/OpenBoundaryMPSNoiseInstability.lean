@@ -7,6 +7,7 @@
    digest: Exact normalized interior recovery and failure of uniform stability at GHZ. -/
 
 import D5.S3.Quantum.TensorNetworks.OpenBoundaryMPSInteriorGenericity
+import D5.S3.Quantum.TensorNetworks.OpenBoundaryMPSNormalizedC9
 import D5.S3.Quantum.Foundation.FiniteDiamondDistance
 import D5.S3.Quantum.Information.PartialTraceMutualInformation
 
@@ -25,94 +26,51 @@ namespace D5.S3.Quantum.TensorNetworks.OpenBoundaryMPSNoiseInstability
 open PeriodicMPSParentIntersection (Word Bond)
 open OpenBoundaryMPSMarginalBirationality (mpsState openBoundaryMPS)
 open OpenBoundaryMPSInteriorGenericity
-open OpenBoundaryMPSInteriorCommonCore (rawInterior interiorColumns)
+open OpenBoundaryMPSInteriorCommonCore (rawInterior)
 open OpenBoundaryMPSQ2PolynomialFiber (actualPrincipalLocus ObsIndex)
 open OpenBoundaryMPSDensityGenericity (realCoordinates)
+open OpenBoundaryMPSNormalizedC9 (physicalMass MassOne PositiveActual scaleActual
+  normalizingFactor normalize_continuous normalize_retract mass_pos_iff mass_scale raw_scale)
 open Foundation.FiniteStateChannel (DensityState)
 open Foundation.FiniteDiamondDistance (pureState)
 open Foundation.FiniteTraceDistance
 open Information.PartialTraceMutualInformation
 
-private def scale {n : ℕ} (z : ℂ) (ψ : openBoundaryMPS n) : openBoundaryMPS n :=
-  ⟨z • ψ.val, actual_phase n ψ z⟩
-
-private lemma right_scale (n : ℕ) (A B : Bond) (l r : Fin 2 → ℂ) (z : ℂ) :
-    mpsState n A B l (z • r) = z • mpsState n A B l r := by
-  funext w
-  simp only [mpsState, Matrix.mulVec_smul, dotProduct_smul, Pi.smul_apply, smul_eq_mul]
-
 private lemma continuous_scale {n : ℕ} (z : ℂ) :
-    Continuous (scale (n := n) z) := by
-  unfold scale
+    Continuous (scaleActual (n := n) z) := by
+  unfold scaleActual
   apply Continuous.subtype_mk
   exact (continuous_const (y := z)).smul continuous_subtype_val
 
-private lemma raw_scale (p k q : ℕ) (ψ : Word ((p + k) + q) → ℂ) (c : ℝ) :
-    rawInterior p k q ((c : ℂ) • ψ) = ((c ^ 2 : ℝ) : ℂ) • rawInterior p k q ψ := by
-  have h : interiorColumns p k q ((c : ℂ) • ψ) = (c : ℂ) • interiorColumns p k q ψ := rfl
-  rw [rawInterior, h, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-  simp [rawInterior, pow_two]
-
-def mass {n : ℕ} (ψ : Word n → ℂ) : ℝ := ∑ w, Complex.normSq (ψ w)
-
 private lemma mass_dot {n : ℕ} (ψ : Word n → ℂ) :
-    star ψ ⬝ᵥ ψ = (mass ψ : ℂ) := by
-  simp only [mass, dotProduct, Pi.star_apply, Complex.ofReal_sum]
+    star ψ ⬝ᵥ ψ = (physicalMass ψ : ℂ) := by
+  simp only [physicalMass, dotProduct, Pi.star_apply, Complex.ofReal_sum]
   exact Finset.sum_congr rfl fun w _ => by
     rw [mul_comm]
     exact Complex.mul_conj _
 
-private lemma mass_pos {n : ℕ} {ψ : Word n → ℂ} (h : ψ ≠ 0) : 0 < mass ψ := by
-  apply Finset.sum_pos'
-  · exact fun w _ => Complex.normSq_nonneg (ψ w)
-  · obtain ⟨w, hw⟩ : ∃ w, ψ w ≠ 0 := by
-      by_contra! hw
-      exact h (funext hw)
-    exact ⟨w, Finset.mem_univ _, Complex.normSq_pos.mpr hw⟩
-
-private lemma mass_smul {n : ℕ} (z : ℂ) (ψ : Word n → ℂ) :
-    mass (z • ψ) = Complex.normSq z * mass ψ := by
-  simp [mass, Complex.normSq_mul, Finset.mul_sum]
-
-/-- The actual state image with physical squared mass one. -/
-abbrev Normalized (n : ℕ) := {ψ : openBoundaryMPS n // mass ψ.val = 1}
-
 /-- Restrict the positive radial saturation of the actual principal locus to unit mass. -/
 def normalizedLocus (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ ObsIndex) ℝ) :
-    Set (Normalized (3 + m)) :=
-  {ψ | ∃ c : ℝ, 0 < c ∧ scale (c : ℂ) ψ.val ∈ actualPrincipalLocus m R}
-
-private def normalize {n : ℕ} (ψ : openBoundaryMPS n) (hψ : ψ.val ≠ 0) : Normalized n :=
-  ⟨scale ((Real.sqrt (mass ψ.val))⁻¹ : ℝ) ψ, by
-    change mass ((((Real.sqrt (mass ψ.val))⁻¹ : ℝ) : ℂ) • ψ.val) = 1
-    rw [mass_smul, Complex.normSq_ofReal, ← pow_two, inv_pow, Real.sq_sqrt (mass_pos hψ).le,
-      inv_mul_cancel₀ (mass_pos hψ).ne']⟩
+    Set (MassOne (3 + m)) :=
+  {ψ | ∃ c : ℝ, 0 < c ∧ scaleActual (c : ℂ) ψ.val ∈ actualPrincipalLocus m R}
 
 private lemma normalize_mem (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ ObsIndex) ℝ)
-    (ψ : openBoundaryMPS (3 + m)) (hψ : ψ.val ≠ 0) (h : ψ ∈ actualPrincipalLocus m R) :
-    normalize ψ hψ ∈ normalizedLocus m R := by
-  refine ⟨Real.sqrt (mass ψ.val), Real.sqrt_pos.mpr (mass_pos hψ), ?_⟩
+    (ψ : PositiveActual (3 + m)) (h : ψ.val ∈ actualPrincipalLocus m R) :
+    OpenBoundaryMPSNormalizedC9.normalize ψ ∈ normalizedLocus m R := by
+  refine ⟨Real.sqrt (physicalMass ψ.val.val), Real.sqrt_pos.mpr ψ.property, ?_⟩
   convert h using 1
   apply Subtype.ext
-  simp only [normalize, scale, smul_smul, ← Complex.ofReal_mul]
-  rw [mul_inv_cancel₀ (Real.sqrt_pos.mpr (mass_pos hψ)).ne', Complex.ofReal_one, one_smul]
+  simp only [OpenBoundaryMPSNormalizedC9.normalize, normalizingFactor, scaleActual,
+    smul_smul, ← Complex.ofReal_mul]
+  rw [mul_inv_cancel₀ (Real.sqrt_pos.mpr ψ.property).ne', Complex.ofReal_one, one_smul]
 
-private lemma normalize_fixed {n : ℕ} (ψ : Normalized n) (hψ : ψ.val.val ≠ 0) :
-    normalize ψ.val hψ = ψ := by
-  apply Subtype.ext
-  apply Subtype.ext
-  change (((Real.sqrt (mass ψ.val.val))⁻¹ : ℝ) : ℂ) • ψ.val.val = ψ.val.val
-  rw [ψ.property, Real.sqrt_one, inv_one, Complex.ofReal_one, one_smul]
-
-private lemma nonzero_of_unit {n : ℕ} (ψ : Normalized n) : ψ.val.val ≠ 0 := by
-  intro h
-  have hu := ψ.property
-  simp [h, mass] at hu
+private lemma nonzero_of_unit {n : ℕ} (ψ : MassOne n) : ψ.val.val ≠ 0 :=
+  (mass_pos_iff _).mp (ψ.property.symm ▸ zero_lt_one)
 
 private lemma normalized_open (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ ObsIndex) ℝ)
     (ho : IsOpen (actualPrincipalLocus m R)) : IsOpen (normalizedLocus m R) := by
   rw [show normalizedLocus m R = ⋃ c : {c : ℝ // 0 < c},
-      (fun ψ : Normalized (3 + m) => scale (c.val : ℂ) ψ.val) ⁻¹' actualPrincipalLocus m R by
+      (fun ψ : MassOne (3 + m) => scaleActual (c.val : ℂ) ψ.val) ⁻¹' actualPrincipalLocus m R by
     ext ψ
     simp only [normalizedLocus, mem_ofPred_eq, mem_iUnion, mem_preimage, Subtype.exists,
       exists_prop]]
@@ -120,75 +78,69 @@ private lemma normalized_open (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ ObsIndex
 
 private lemma continuous_normalize {n : ℕ} {X : Type*} [TopologicalSpace X]
     (p : X → openBoundaryMPS n) (hp : Continuous p) (hne : ∀ x, (p x).val ≠ 0) :
-    Continuous (fun x => normalize (p x) (hne x)) := by
-  let f : X → Word n → ℂ := fun x => (p x).val
-  have hf : Continuous f := continuous_subtype_val.comp hp
-  have hm : Continuous (fun x => mass (f x)) := by
-    unfold mass
-    fun_prop
-  have hc : Continuous (fun x => (Real.sqrt (mass (f x)))⁻¹) :=
-    hm.sqrt.inv₀ fun x => (Real.sqrt_pos.mpr (mass_pos (hne x))).ne'
-  exact (Complex.continuous_ofReal.comp hc |>.smul hf).subtype_mk _ |>.subtype_mk _
+    Continuous (fun x => OpenBoundaryMPSNormalizedC9.normalize ⟨p x, (mass_pos_iff _).mpr (hne x)⟩) := by
+  exact (normalize_continuous n).comp
+    (hp.subtype_mk fun x => (mass_pos_iff _).mpr (hne x))
 
 private lemma normalized_dense (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ ObsIndex) ℝ)
     (hd : Dense (actualPrincipalLocus m R)) : Dense (normalizedLocus m R) := by
-  let s : Set (openBoundaryMPS (3 + m)) := {ψ | ψ.val ≠ 0}
-  have hs : IsOpen s := isOpen_ne_fun continuous_subtype_val continuous_const
-  have hds : Dense (Subtype.val ⁻¹' actualPrincipalLocus m R : Set s) :=
+  have hs : IsOpen {ψ : openBoundaryMPS (3 + m) | 0 < physicalMass ψ.val} := by
+    simp only [mass_pos_iff]
+    exact isOpen_ne_fun continuous_subtype_val continuous_const
+  have hds : Dense (Subtype.val ⁻¹' actualPrincipalLocus m R : Set (PositiveActual (3 + m))) :=
     hd.preimage hs.isOpenMap_subtype_val
   intro ψ
-  have hcont : Continuous (fun x : s => normalize x.val x.property) :=
-    continuous_normalize Subtype.val continuous_subtype_val fun x => x.property
-  have hcl := mem_closure_image hcont.continuousAt
-    (hds ⟨ψ.val, nonzero_of_unit ψ⟩)
-  rw [normalize_fixed] at hcl
+  have hcl := mem_closure_image (normalize_continuous (3 + m)).continuousAt
+    (hds ⟨ψ.val, by rw [ψ.property]; norm_num⟩)
+  rw [normalize_retract] at hcl
   exact closure_mono (by
     rintro _ ⟨x, hx, rfl⟩
-    exact normalize_mem m R x.val x.property hx) hcl
+    exact normalize_mem m R x hx) hcl
 
-/-- The saturated locus is relatively open, dense, phase invariant and exactly recoverable. -/
+/-- The saturated unit-mass locus is open, dense, phase invariant and recoverable
+from a raw interior triple against every actual MPS competitor. -/
 theorem normalized_interior_recovery (m : ℕ) (hm : 2 ≤ m) :
     ∃ R : MvPolynomial (ObsIndex ⊕ ObsIndex) ℝ, R ≠ 0 ∧
       (actualPrincipalLocus m R).Nonempty ∧
       IsOpen (normalizedLocus m R) ∧ Dense (normalizedLocus m R) ∧
-      (∀ (ψ : Normalized (3 + m)) (z : ℂ), ‖z‖ = 1 →
-        ∃ φ : Normalized (3 + m), φ.val.val = z • ψ.val.val ∧
+      (∀ (ψ : MassOne (3 + m)) (z : ℂ), ‖z‖ = 1 →
+        ∃ φ : MassOne (3 + m), φ.val.val = z • ψ.val.val ∧
           (φ ∈ normalizedLocus m R ↔ ψ ∈ normalizedLocus m R)) ∧
       ∀ ψ ∈ normalizedLocus m R, ∀ p q : ℕ, 1 ≤ p → 1 ≤ q → p + q = m →
-        ∀ h : ((p + 3) + q) = 3 + m, ∀ φ : Normalized (3 + m),
-        rawInterior p 3 q (castState h φ.val.val) = rawInterior p 3 q (castState h ψ.val.val) ↔
-          ∃ z : ℂ, ‖z‖ = 1 ∧ φ.val.val = z • ψ.val.val := by
+        ∀ h : ((p + 3) + q) = 3 + m, ∀ φ : openBoundaryMPS (3 + m),
+        rawInterior p 3 q (castState h φ.val) = rawInterior p 3 q (castState h ψ.val.val) ↔
+          ∃ z : ℂ, ‖z‖ = 1 ∧ φ.val = z • ψ.val.val := by
   obtain ⟨R, hR, hw, ho, hd, _, hr⟩ := intrinsic_interior_recovery m hm
   refine ⟨R, hR, hw, normalized_open m R ho, normalized_dense m R hd, ?_, ?_⟩
   · intro ψ z hz
     have hz' : Complex.normSq z = 1 := by rw [Complex.normSq_eq_norm_sq, hz]; norm_num
-    let φ : Normalized (3 + m) := ⟨scale z ψ.val, by
-      change mass (z • ψ.val.val) = 1
-      rw [mass_smul, hz', ψ.property, mul_one]⟩
+    let φ : MassOne (3 + m) := ⟨scaleActual z ψ.val, by
+      change physicalMass (z • ψ.val.val) = 1
+      rw [mass_scale, hz', ψ.property, mul_one]⟩
     refine ⟨φ, rfl, ?_⟩
-    change (∃ c : ℝ, 0 < c ∧ scale (c : ℂ) φ.val ∈ actualPrincipalLocus m R) ↔ _
+    change (∃ c : ℝ, 0 < c ∧ scaleActual (c : ℂ) φ.val ∈ actualPrincipalLocus m R) ↔ _
     apply exists_congr
     intro c
-    have hc : scale (c : ℂ) φ.val = scale z (scale (c : ℂ) ψ.val) := by
+    have hc : scaleActual (c : ℂ) φ.val = scaleActual z (scaleActual (c : ℂ) ψ.val) := by
       apply Subtype.ext
       change (c : ℂ) • (z • ψ.val.val) = z • ((c : ℂ) • ψ.val.val)
       exact smul_comm _ _ _
     rw [hc]
     exact and_congr_right fun _ => locus_phase m R _ z hz
   · rintro ψ ⟨c, hc, hψ⟩ p q hp hq hpq h φ
-    have hrec := (hr _ hψ).2.2.2.2.2 p q hp hq hpq h (scale (c : ℂ) φ.val)
+    have hrec := (hr _ hψ).2.2.2.2.2 p q hp hq hpq h (scaleActual (c : ℂ) φ)
     constructor
     · intro he
-      have hraw : rawInterior p 3 q (castState h (scale (c : ℂ) φ.val).val) =
-          rawInterior p 3 q (castState h (scale (c : ℂ) ψ.val).val) := by
-        change rawInterior p 3 q ((c : ℂ) • castState h φ.val.val) =
+      have hraw : rawInterior p 3 q (castState h (scaleActual (c : ℂ) φ).val) =
+          rawInterior p 3 q (castState h (scaleActual (c : ℂ) ψ.val).val) := by
+        change rawInterior p 3 q ((c : ℂ) • castState h φ.val) =
           rawInterior p 3 q ((c : ℂ) • castState h ψ.val.val)
         rw [raw_scale, raw_scale, he]
       obtain ⟨z, hz, hφ⟩ := hrec.mp hraw
       refine ⟨z, hz, ?_⟩
       have hc' : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc.ne'
       have e := congrArg (fun f : Word (3 + m) → ℂ => (c : ℂ)⁻¹ • f) hφ
-      change (c : ℂ)⁻¹ • ((c : ℂ) • φ.val.val) =
+      change (c : ℂ)⁻¹ • ((c : ℂ) • φ.val) =
         (c : ℂ)⁻¹ • (z • ((c : ℂ) • ψ.val.val)) at e
       rw [smul_comm z (c : ℂ), smul_smul (c : ℂ)⁻¹ (c : ℂ),
         smul_smul (c : ℂ)⁻¹ (c : ℂ), inv_mul_cancel₀ hc', one_smul, one_smul] at e
@@ -269,7 +221,7 @@ private lemma ghz_dot {n : ℕ} (hn : 0 < n) (r s : Fin 2 → ℂ) :
   simp [dotProduct, Fin.sum_univ_two]
 
 /-- The two actual normalized GHZ amplitudes, with a repeated diagonal core. -/
-def ghz (n : ℕ) (hn : 0 < n) (positive : Bool) : Normalized n :=
+def ghz (n : ℕ) (hn : 0 < n) (positive : Bool) : MassOne n :=
   ⟨⟨ghzAmplitude n (ghzRight positive), ⟨_, _, 1, _, (ghz_mps n _).symm⟩⟩, by
     apply Complex.ofReal_injective
     rw [← mass_dot, ghz_dot hn]
@@ -277,13 +229,13 @@ def ghz (n : ℕ) (hn : 0 < n) (positive : Bool) : Normalized n :=
       norm_num [ghzRight, dotProduct, Fin.sum_univ_two, ghzWeight_conj, ghzWeight_sq]⟩
 
 /-- The physical density of an actual unit amplitude. -/
-def density {n : ℕ} (ψ : Normalized n) : DensityState (Word n) :=
+def density {n : ℕ} (ψ : MassOne n) : DensityState (Word n) :=
   pureState ψ.val.val (by rw [mass_dot, ψ.property, Complex.ofReal_one])
 
-private lemma density_matrix {n : ℕ} (ψ : Normalized n) :
+private lemma density_matrix {n : ℕ} (ψ : MassOne n) :
     CStarMatrix.ofMatrix.symm (density ψ).val = vecMulVec ψ.val.val (star ψ.val.val) := rfl
 
-private lemma orthogonal_distance {n : ℕ} (ψ φ : Normalized n)
+private lemma orthogonal_distance {n : ℕ} (ψ φ : MassOne n)
     (h : star ψ.val.val ⬝ᵥ φ.val.val = 0) :
     traceDistance (density ψ) (density φ) = 1 := by
   rw [traceDistance, density_matrix, density_matrix, traceNorm_sub_orthogonal
@@ -314,19 +266,19 @@ def measured {n : ℕ} (A : Matrix (Word n) (Word n) ℂ) : MarginalCoordinate n
            else (reduction c.1.1.val A c.1.2.1 c.1.2.2).im
 
 private lemma continuous_measured_density {n : ℕ} :
-    Continuous (fun ψ : Normalized n => measured (CStarMatrix.ofMatrix.symm (density ψ).val)) := by
+    Continuous (fun ψ : MassOne n => measured (CStarMatrix.ofMatrix.symm (density ψ).val)) := by
   simp only [density_matrix]
-  have h : Continuous (fun ψ : Normalized n => ψ.val.val) :=
+  have h : Continuous (fun ψ : MassOne n => ψ.val.val) :=
     continuous_subtype_val.comp continuous_subtype_val
   apply continuous_pi
   intro c
   let a := fun x => (wordSplit c.1.1.val).symm (c.1.2.1, x)
   let b := fun x => (wordSplit c.1.1.val).symm (c.1.2.2, x)
-  have hc : Continuous (fun ψ : Normalized n => ∑ x, ψ.val.val (a x) * star (ψ.val.val (b x))) := by
+  have hc : Continuous (fun ψ : MassOne n => ∑ x, ψ.val.val (a x) * star (ψ.val.val (b x))) := by
     apply continuous_finsetSum
     intro x _
     exact ((continuous_apply _).comp h).mul (((continuous_apply _).comp h).star)
-  change Continuous (fun ψ : Normalized n => if c.2 then
+  change Continuous (fun ψ : MassOne n => if c.2 then
     (∑ x, ψ.val.val (a x) * star (ψ.val.val (b x))).re
     else (∑ x, ψ.val.val (a x) * star (ψ.val.val (b x))).im)
   cases c.2
@@ -410,7 +362,8 @@ theorem ghz_dark (n : ℕ) (hn : 0 < n) :
 
 open OpenBoundaryMPSMarginalBirationality
   (parameterIndex parameterPolys parameter_image parameter_eval)
-open OpenBoundaryMPSQ2PolynomialFiber (ParamRealIndex complexParameters')
+open OpenBoundaryMPSQ2PolynomialFiber
+  (ParamRealIndex complexParameters' complexParameters'_complexRealCoordinates)
 open OpenBoundaryMPSDensityGenericity
   (realCoeff imagCoeff coefficient_eval polynomial_nonzero_dense)
 open OpenBoundaryMPSDensityRecovery (rawPrefix amplitudeColumns prefixMap state_formula)
@@ -536,10 +489,6 @@ private lemma variables_eval (a : Cartesian) (i : parameterIndex) :
     complexEval a (parameterVariables i) = complexParameters' a i := by
   simp [complexEval, parameterVariables, complexParameters']
 
-private lemma cartesian_section (x : Parameters) : complexParameters' (realCoordinates x) = x := by
-  funext i
-  apply Complex.ext <;> simp [complexParameters', realCoordinates]
-
 private def amplitudePoly (n : ℕ) (x : parameterIndex → CP) (w : Word n) : CP :=
   eval₂Hom C x (parameterPolys n w)
 
@@ -656,7 +605,7 @@ private lemma parameter_pair_dense (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ Obs
   obtain ⟨x, hx⟩ := hx
   have hf₀ : eval (realCoordinates x) f ≠ 0 := by
     apply (hf _).mpr
-    rw [cartesian_section, Subtype.ext hx]
+    rw [complexParameters'_complexRealCoordinates, Subtype.ext hx]
     exact hψ
   have hK : Continuous (fun a : Cartesian => gram n (complexParameters' a)) := by
     have hF : Continuous (fun a : Cartesian => rightMatrix n (complexParameters' a)) := by
@@ -673,13 +622,13 @@ private lemma parameter_pair_dense (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ Obs
       Set Cartesian).Nonempty := by
     refine ⟨realCoordinates (ghzParameters true), ?_⟩
     change (gram n (complexParameters' (realCoordinates _))).det ≠ 0
-    rw [cartesian_section, gram_ghz n (by dsimp [n]; omega), det_one]
+    rw [complexParameters'_complexRealCoordinates, gram_ghz n (by dsimp [n]; omega), det_one]
     exact one_ne_zero
   obtain ⟨a, hak, ha⟩ := (polynomial_nonzero_dense f _ hf₀).inter_open_nonempty _ ho hne
   obtain ⟨y, hy⟩ := fiber_surjective n (complexParameters' a) hak
   have hg₀ : eval (realCoordinates y) g ≠ 0 := by
     apply (hg _).mpr
-    rw [cartesian_section, hy]
+    rw [complexParameters'_complexRealCoordinates, hy]
     exact (hf a).mp ha
   have hprod : f * g ≠ 0 := mul_ne_zero
     (fun h => hf₀ (by rw [h, map_zero])) (fun h => hg₀ (by rw [h, map_zero]))
@@ -690,7 +639,7 @@ private lemma parameter_pair_dense (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ Obs
 
 
 /-- Complete proper marginal data of a normalized amplitude. -/
-def readout {n : ℕ} (ψ : Normalized n) : MarginalCoordinate n → ℝ :=
+def readout {n : ℕ} (ψ : MassOne n) : MarginalCoordinate n → ℝ :=
   measured (CStarMatrix.ofMatrix.symm (density ψ).val)
 
 private lemma ghz_readout (n : ℕ) (hn : 0 < n) (b : Bool) :
@@ -699,10 +648,11 @@ private lemma ghz_readout (n : ℕ) (hn : 0 < n) (b : Bool) :
   unfold readout measured
   rw [(ghz_dark n hn).2 b _ c.1.1.property]
 
-private lemma normalize_dot {n : ℕ} (x y : openBoundaryMPS n) (hx : x.val ≠ 0)
-    (hy : y.val ≠ 0) (h : star x.val ⬝ᵥ y.val = 0) :
-    star (normalize x hx).val.val ⬝ᵥ (normalize y hy).val.val = 0 := by
-  change star ((_ : ℂ) • x.val) ⬝ᵥ ((_ : ℂ) • y.val) = 0
+private lemma normalize_dot {n : ℕ} (x y : PositiveActual n)
+    (h : star x.val.val ⬝ᵥ y.val.val = 0) :
+    star (OpenBoundaryMPSNormalizedC9.normalize x).val.val ⬝ᵥ
+      (OpenBoundaryMPSNormalizedC9.normalize y).val.val = 0 := by
+  change star ((_ : ℂ) • x.val.val) ⬝ᵥ ((_ : ℂ) • y.val.val) = 0
   rw [star_smul, dotProduct_smul, smul_dotProduct, h, smul_zero, smul_zero]
 
 set_option maxHeartbeats 1000000 in
@@ -733,18 +683,20 @@ theorem orthogonal_near_dark (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ ObsIndex)
   let base := realCoordinates (ghzParameters true)
   have hA₀ : A base = (ghz n hn true).val := by
     unfold A base
-    rw [cartesian_section]
+    rw [complexParameters'_complexRealCoordinates]
     exact amplitude_ghz n hn true
   have hB₀ : B base = (ghz n hn false).val := by
     unfold B base
-    rw [cartesian_section, partner_ghz n hn]
+    rw [complexParameters'_complexRealCoordinates, partner_ghz n hn]
     exact amplitude_ghz n hn false
   have hbase : base ∈ s := by
     change (A base).val ≠ 0 ∧ (B base).val ≠ 0
     rw [hA₀, hB₀]
     exact ⟨nonzero_of_unit _, nonzero_of_unit _⟩
-  let u : s → Normalized n := fun a => normalize (A a) a.property.1
-  let v : s → Normalized n := fun a => normalize (B a) a.property.2
+  let u : s → MassOne n := fun a =>
+    OpenBoundaryMPSNormalizedC9.normalize ⟨A a, (mass_pos_iff _).mpr a.property.1⟩
+  let v : s → MassOne n := fun a =>
+    OpenBoundaryMPSNormalizedC9.normalize ⟨B a, (mass_pos_iff _).mpr a.property.2⟩
   have hsub : Continuous (Subtype.val : s → Cartesian) := continuous_subtype_val
   have hu : Continuous u :=
     continuous_normalize (fun a : s => A a.val) (hA.comp hsub) fun a => a.property.1
@@ -760,21 +712,22 @@ theorem orthogonal_near_dark (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ ObsIndex)
     refine ⟨⟨base, hbase⟩, ?_⟩
     have hu₀ : u ⟨base, hbase⟩ = ghz n hn true := by
       unfold u
-      simp only [hA₀, normalize_fixed]
+      simp only [hA₀, normalize_retract]
     have hv₀ : v ⟨base, hbase⟩ = ghz n hn false := by
       unfold v
-      simp only [hB₀, normalize_fixed]
+      simp only [hB₀, normalize_retract]
     change dist (readout (u _)) σ < ε / 2 ∧ dist (readout (v _)) σ < ε / 2
     rw [hu₀, hv₀, ghz_readout, ghz_readout, dist_self]
     exact ⟨half_pos hε, half_pos hε⟩
   have hd : Dense {a : s | A a ∈ actualPrincipalLocus m R ∧ B a ∈ actualPrincipalLocus m R} :=
     (parameter_pair_dense m R hw).preimage hs.isOpenMap_subtype_val
   obtain ⟨a, hao, ha⟩ := hd.inter_open_nonempty O hO hO₀
-  have hdot := normalize_dot (A a) (B a) a.property.1 a.property.2 (partner_dot n _)
+  have hdot := normalize_dot ⟨A a, (mass_pos_iff _).mpr a.property.1⟩
+    ⟨B a, (mass_pos_iff _).mpr a.property.2⟩ (partner_dot n _)
   have hunit := orthogonal_distance (u a) (v a) hdot
   have huε : dist (readout (u a)) σ < ε / 2 := hao.1
   have hvε : dist (readout (v a)) σ < ε / 2 := hao.2
-  refine ⟨u a, normalize_mem m R _ _ ha.1, v a, normalize_mem m R _ _ ha.2,
+  refine ⟨u a, normalize_mem m R _ ha.1, v a, normalize_mem m R _ ha.2,
     huε.trans (half_lt_self hε), hvε.trans (half_lt_self hε), ?_, hdot, hunit, ?_⟩
   · have h := dist_triangle_right (readout (u a)) (readout (v a)) σ
     linarith

@@ -29,8 +29,11 @@ internal sealed class OpenBoundaryMPSNoiseInstabilityDocument : IScribeDocumentD
                         + "saturation is a union of open preimages. Normalization is continuous off "
                         + "zero and fixes the unit section, so the saturated locus is dense in the "
                         + "unit section. The polynomial can have any degree pattern. At each interior "
-                        + "triple, equality with any normalized actual competitor is equivalent to "
-                        + "equality of amplitudes up to unit phase."))),
+                        + "triple, equality of raw marginals with any actual MPS competitor is equivalent "
+                        + "to equality of amplitudes up to unit phase. Equality of raw marginals already "
+                        + "forces the competitor to have unit mass because the trace equals the squared "
+                        + "amplitude norm. For recovery, apply the intrinsic theorem after scaling both "
+                        + "states by the same positive factor, then cancel that factor."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("dark-ghz"),
                 DeclarationHandle.Create(Module + ".ghz_dark"),
