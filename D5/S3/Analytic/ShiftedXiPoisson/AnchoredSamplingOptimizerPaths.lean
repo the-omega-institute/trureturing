@@ -591,4 +591,28 @@ theorem scale_optimizer_paths_at_one :
   refine ⟨A, B, hA, hB, hAs, hBs, hAe, hBe, ?_⟩
   rwa [F_second_eq ha]
 
+
+/-- Rational brackets for the two unit-scale square-root arguments. -/
+theorem endpoint_optimizer_sqrt_brackets :
+    let profile := normalizedCost 1
+    ∀ {a b : ℝ}, a ∈ Ioo 0 1 → b ∈ Ioo 0 1 →
+      IsMinOn profile (Ioo 0 1) a →
+      IsMinOn (quadraticGapQuotient profile a) (Ioo 0 1) b →
+      Real.sqrt (1 - a) ∈ Icc (54341393 / 100000000) (54341394 / 100000000) ∧
+      Real.sqrt (1 - b) ∈ Icc (64051 / 100000) (64052 / 100000) := by
+  dsimp only
+  intro a b ha hb ham hbm
+  obtain ⟨hAa, hAb⟩ := test_optimum_bracket ha ham
+  obtain ⟨hBa, hBb⟩ := test_gap_optimum_bracket ha hb ham hbm
+  change Real.sqrt (1 - a) ∈ Icc al ah ∧ Real.sqrt (1 - b) ∈ Icc bl bh
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+  · rw [Real.le_sqrt (by norm_num [al]) (sub_pos.mpr ha.2).le]
+    linarith
+  · rw [Real.sqrt_le_left (by norm_num [ah])]
+    linarith
+  · rw [Real.le_sqrt (by norm_num [bl]) (sub_pos.mpr hb.2).le]
+    linarith
+  · rw [Real.sqrt_le_left (by norm_num [bh])]
+    linarith
+
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingOptimizerPaths
