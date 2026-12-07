@@ -1,0 +1,81 @@
+using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Products;
+
+internal sealed class BoyerGapThreeDeficitTwoDocument : IScribeDocumentDefinition
+{
+    private const string Result = "D5/S3/Combinatorics/Graph/Products/BoyerGapThreeDeficitTwo.result";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/GraphInvariants/boyerkuenzellylepellico2025wellhued");
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "A first gap of three and a bipartite deficit of two force a vertex of degree at most one.",
+        H("The two-vertex deficit at first gap three"),
+        Blocks(Describe.Lean(DescribeId.Create("result"), DeclarationHandle.Create(Result),
+            H("A vertex of degree at most one"), StatementSource.FromAuthor(Statement()),
+            AssessedProvenance.FromRepo(Source),
+            Blocks(
+                Paragraph(Text("In the classification question at the end of Section 5 of arXiv:2506.04993v1, " +
+                    "take the order of the graph to be two more than the common maximal induced bipartite order. " +
+                    "The obstruction applies to any finite simple graph, including disconnected graphs. " +
+                    "Maximality is by inclusion, and bipartiteness is expressed by two-colorability of the induced graph.")),
+                Paragraph(Text("Assume every vertex has degree at least two. The complement of a maximal " +
+                    "bipartite set is a pair. Each color class of the nonisolated vertices, together with " +
+                    "the isolates, is maximal independent. An omitted vertex with no neighbor in that side " +
+                    "could be inserted after recoloring the isolates. The two maximal independent orders " +
+                    "force three nonisolates on each side and a1 minus three isolates. Each isolate has " +
+                    "open neighborhood equal to the omitted pair.")),
+                Paragraph(Text("A three-coloring supplies three disjoint omitted pairs by extending each " +
+                    "union of two color classes. The three sets of isolates are disjoint by their exact " +
+                    "neighborhoods, and they avoid all three pairs. If an isolate of one retained set " +
+                    "belonged to a second omitted pair, an isolate for that second pair could be inserted " +
+                    "into the first set by recoloring the first isolate to match the other neighbor. " +
+                    "Counting leaves one isolate per pair and covers every vertex. The three isolates " +
+                    "then form a maximal independent triple, contrary to the lower bound on a1.")),
+                Paragraph(Text("Every omitted pair must therefore be an edge, since an independent pair " +
+                    "would allow a third color. Extend one such edge to a maximal bipartite set. A vertex " +
+                    "whose neighborhood is that edge makes a triangle with it and must be omitted. Both of " +
+                    "its neighbors were retained, so the new omitted pair is independent, a contradiction.")),
+                Paragraph(Text("The hypotheses give at least nine vertices. In the connected case this " +
+                    "makes every degree positive, so the vertex furnished by the theorem has degree one. " +
+                    "The classification for general first-gap-three graphs remains open."))),
+            DescribeRole.Theorem)), []));
+
+    private static Formula Statement()
+    {
+        var vertices = F.Id("V");
+        var graph = F.Id("G");
+        var a1 = F.Id("a1");
+        var a2 = F.Id("a2");
+        var set = F.Id("S");
+        var candidate = F.Id("T");
+        var vertex = F.Id("v");
+        var nat = F.Id("Nat");
+        var finsets = Call("Finset", vertices);
+        var induced = Call("induce", graph, Seq(Open, candidate, Colon, Sp, Call("Set", vertices), Close));
+        Formula Maximal(Formula p) => Call("Maximal",
+            Seq(Open, LambdaLower, Sp, candidate, Colon, Sp, finsets, Sp, Mapsto, Sp, p, Close), set);
+        var independent = All("S", finsets,
+            Imp(Maximal(Call("IsIndepSet", graph, candidate)), Eq(Call("card", set), a1)));
+        var bipartite = All("S", finsets,
+            Imp(Maximal(Call("Colorable", induced, D(2))), Eq(Call("card", set), a2)));
+        var conclusion = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("v"),
+            vertices, Le(Call("degree", graph, vertex), D(1)));
+        var statement = All("G", Call("SimpleGraph", vertices), All("a1", nat, All("a2", nat,
+            Imp(Le(D(4), a1), Imp(Eq(a2, Add(a1, D(3))), Imp(Eq(Call("card", vertices), Add(a2, D(2))),
+                Imp(independent, Imp(bipartite, conclusion))))))));
+        return Disp(Seq(Forall, Sp, Open, vertices, Colon, Sp, F.Id("Type"), Close, Sp,
+            OpenBracket, Call("Fintype", vertices), CloseBracket, Comma, Sp, statement));
+    }
+
+    private static Formula Call(string name, params Formula[] args) =>
+        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
+    private static Formula All(string name, Formula type, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
+    private static Formula Imp(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.Implies, b);
+    private static Formula Eq(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.Equal, b);
+    private static Formula Le(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.LessThanOrEqual, b);
+    private static Formula Add(Formula a, Formula b) => new Formula.Binary(a, FormulaBinaryOperator.Add, b);
+}
