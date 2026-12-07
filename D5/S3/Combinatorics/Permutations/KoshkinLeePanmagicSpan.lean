@@ -605,7 +605,7 @@ private theorem good_eq_support_prime (hp : n.Prime) (h5 : 5 ≤ n) :
 theorem affine_span_rank_formula (hn : IsPolya n) :
     Module.finrank ℝ (affineSpan n) =
       ∏ p ∈ n.primeFactors, localFactor p (n.factorization p) :=
-  affine_span_finrank.trans (support_card_factorization (NeZero.ne n) hn.2.1 hn.2.2)
+  affine_span_finrank.trans (support_card_factorization hn.2.1 hn.2.2)
 
 omit [NeZero n] in
 private theorem good_nonzero (r s : ZMod n) :

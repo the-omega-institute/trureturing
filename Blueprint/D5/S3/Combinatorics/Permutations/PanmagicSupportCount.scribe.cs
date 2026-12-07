@@ -49,7 +49,7 @@ internal sealed class PanmagicSupportCountDocument : IScribeDocumentDefinition
     private static Formula Factorization()
     {
         Formula n = F.Id("n");
-        return All("n", Nat, Seq(Open, n, Sp, Neq, Sp, D(0), Sp, Land, Sp,
+        return All("n", Nat, Seq(Open,
             new Formula.Not(Seq(Open, D(2), Sp, Mid, Sp, n, Close)), Sp, Land, Sp,
             new Formula.Not(Seq(Open, D(3), Sp, Mid, Sp, n, Close)), Close, Sp, Implies, Sp,
             Call("card", Call("Support", Call("ZMod", n))), Sp, Eq, Sp,

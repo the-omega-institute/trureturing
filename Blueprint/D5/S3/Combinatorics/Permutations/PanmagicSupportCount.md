@@ -48,7 +48,7 @@ The expression uses natural-number subtraction. In the factorization theorem p i
 
 **Theorem 1.4 (The number of frequency pairs factors over prime powers).**
 
-$$\forall n \in \mathbb{N},\; (n \neq 0 \land \neg (2 \mid n) \land \neg (3 \mid n)) \implies \operatorname{card}\left(\operatorname{Support}\left(\operatorname{ZMod}\left(n\right)\right)\right) = \prod_{p \in \operatorname{primeFactors}\left(n\right)} \operatorname{localFactor}\left(p, \operatorname{factorization}\left(n, p\right)\right)$$
+$$\forall n \in \mathbb{N},\; (\neg (2 \mid n) \land \neg (3 \mid n)) \implies \operatorname{card}\left(\operatorname{Support}\left(\operatorname{ZMod}\left(n\right)\right)\right) = \prod_{p \in \operatorname{primeFactors}\left(n\right)} \operatorname{localFactor}\left(p, \operatorname{factorization}\left(n, p\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutations/PanmagicSupportCount.support_card_factorization` (`✓ std3`). ∎
 

@@ -373,9 +373,10 @@ private theorem support_card_prime_power {p e : ℕ} (hp : p.Prime) (h5 : 5 ≤ 
     simp only [localFactor, sum_range_succ, Nat.mul_add]
     ac_rfl
 
-theorem support_card_factorization {n : ℕ} (hn : n ≠ 0) (h2 : ¬ 2 ∣ n) (h3 : ¬ 3 ∣ n) :
+theorem support_card_factorization {n : ℕ} (h2 : ¬ 2 ∣ n) (h3 : ¬ 3 ∣ n) :
     Nat.card ↥(Support (ZMod n)) =
       ∏ p ∈ n.primeFactors, localFactor p (n.factorization p) := by
+  have hn : n ≠ 0 := fun hz => h2 (hz.symm ▸ dvd_zero 2)
   rw [Nat.multiplicative_factorization (fun m => Nat.card ↥(Support (ZMod m)))
     (fun _ _ h => support_card_mul h) support_card_one hn,
     Nat.prod_factorization_eq_prod_primeFactors]
