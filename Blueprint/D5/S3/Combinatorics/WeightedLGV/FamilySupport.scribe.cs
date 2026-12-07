@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.WeightedLGV;
 internal sealed class FamilySupportDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/WeightedLGV/FamilySupport.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/alexandersson2026leanlgv");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/LinearAlgebra/alexandersson2026leanlgv");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Sink-label casts preserve the underlying path data. The family tail swap exchanges two suffixes, and its component identities describe the resulting paths, weights and vertex membership.",

@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.WeightedLGV;
 internal sealed class NetworkDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/WeightedLGV/Network.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/alexandersson2026leanlgv");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/LinearAlgebra/alexandersson2026leanlgv");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A ranked weighted quiver supplies arbitrary source and sink maps and arbitrary edge weights. Complete vertex sets include both endpoints. No endpoint injectivity, nonzero-weight, positivity or nontrivial-ring assumption is imposed.",

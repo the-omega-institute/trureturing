@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.WeightedLGV;
 internal sealed class PathDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/WeightedLGV/Path.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/alexandersson2026leanlgv");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/LinearAlgebra/alexandersson2026leanlgv");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact-length paths are enumerated by their final arrow; a supplied strictly decreasing natural rank bounds every actual quiver path, including the trivial path. Finite hom types preserve parallel arrows.",

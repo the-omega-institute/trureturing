@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.WeightedLGV;
 internal sealed class CollisionDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/WeightedLGV/Collision.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/alexandersson2026leanlgv");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/LinearAlgebra/alexandersson2026leanlgv");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The canonical collision has maximum rank, then the least left and right indices. Its rank, indices and vertex are preserved by the tail swap. No ordering of the vertex type is imposed.",

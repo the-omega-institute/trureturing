@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.WeightedLGV;
 internal sealed class FiniteDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/WeightedLGV/Finite.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/alexandersson2026leanlgv");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/LinearAlgebra/alexandersson2026leanlgv");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Finite path-family data, signed weights and disjointness support the concrete path and collision construction. The terminal determinant algebra is owned by the Determinant module.",

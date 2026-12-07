@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.WeightedLGV;
 internal sealed class SignedDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/WeightedLGV/Signed.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/alexandersson2026leanlgv");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/LinearAlgebra/alexandersson2026leanlgv");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "For every finite vertex type with finite hom types, every n including zero, every supplied strictly rank-decreasing quiver and every commutative ring of edge weights, the determinant of the matrix summing all actual paths equals the sum of signed weights of endpoint-inclusive vertex-disjoint families. Repeated endpoints, parallel arrows, trivial paths, zero weights and the zero ring remain in scope. The proof uses the concrete canonical tail swap, not an assumed cancellation certificate. No rank-existence correspondence for all finite DAGs is asserted.",
