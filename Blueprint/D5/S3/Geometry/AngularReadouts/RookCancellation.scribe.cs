@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.AngularReadouts;
 internal sealed class RookCancellationDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef PartialPermanentSource =
-        LibraryNoteRef.Create("D5/L/Combinatorics/briquelkoiran2009dichotomy");
+        LibraryNoteRef.Create("D5/L/Algebra/briquelkoiran2009dichotomy");
 
     private static Formula Op(string name) => Seq(Operatorname, Grp(F.Id(name)));
     private static Formula At(Formula symbol, params Formula[] arguments) =>
