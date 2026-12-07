@@ -191,7 +191,7 @@ endif
 ifeq ($(wildcard Meta/tools-release.json),)
 gate: source_admission = TRURETURING_SOURCE_ADMISSION="$$admission"
 gate: resolve_topology_runtime = topology_runtime=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C "$(CURDIR)" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
-gate: bind_topology = TRURETURING_DELTA_ADMISSION="$$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$$scribe" TRURETURING_ENGINEERING_PROJECT_FILES="$${topology_runtime%/*}/engineering-project-files.txt"
+gate: bind_topology = TRURETURING_DELTA_ADMISSION="$$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$$scribe" TRURETURING_ENGINEERING_PROJECT_FILES="$${topology_runtime%/*}/engineering-project-files.txt:$${topology_runtime%/*}/historical-engineering-project-files.txt"
 ifneq ($(wildcard Meta/scoped-report-workspace/mise.toml),)
 gate: resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
 gate: bind_report_workspace = TRURETURING_ADMISSION_REPORT_WORKSPACE="$$report_workspace"
