@@ -153,3 +153,18 @@ compatible states have the same value before any such selection.
 [Annihilator criterion](https://arxiv.org/abs/1109.5478)
 [Coherence validation](https://arxiv.org/html/1708.05597)
 [Regularized tomography](https://arxiv.org/abs/2612.06411)
+
+For a unital qubit channel with Bloch matrix A, two copies
+suffice to measure the input and output squared Bloch radii
+through a three-outcome POVM. This alphabet is exact when
+AᵀA is nonscalar. A binary statistic on any fixed finite
+number of copies has polynomial probability. Along a generic
+Bloch ray the ratio of the two entropy derivatives diverges
+logarithmically at the pure-state endpoint. A polynomial
+binary statistic that determined the gain would instead
+force this ratio to be rational. For scalar AᵀA the exact
+minimum is two outcomes for a strict contraction and one
+for an isometry. A single copy requires four outcomes for
+every nonzero gain.
+[Proof and POVM construction](https://github.com/the-omega-institute/trureturing-requests/issues/1775#issuecomment-7488524130)
+[Collective measurement of state polynomials](https://arxiv.org/abs/quant-ph/0401067)
