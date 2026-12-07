@@ -68,9 +68,9 @@ Lean statement: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.minimum_heat_
 
 *Commentary.*
 
-Under the sole premise |w|² = s(r−s)/4, membership in the separable cone is equivalent to positive semidefiniteness after transposing the bath, and to 4s(r−s) ≤ 1−r². The implication from the separable cone uses `D5/S3/Quantum/Entanglement/AbsolutePPT/QuadbitMaximumPurity.separableCone_partialTranspose_posSemidef` at local dimensions two and two. The transposed 00–11 block gives the determinant bound. Together with the coherence equation, the bound gives |r| ≤ 1 and places s between 0 and r in either order. For the converse, a four-phase average of positive product matrices preserves the middle coherence and the remaining diagonal weights are nonnegative. A zero pivot forces zero coherence, so diagonal products suffice.
+Under the sole premise |w|² = s(r−s)/4, membership in the separable cone is equivalent to positive semidefiniteness after transposing the bath, and to 4s(r−s) ≤ 1−r². The implication from the separable cone uses `D5/S3/Quantum/Entanglement/AbsolutePPT/SeparablePartialTranspose.separableCone_partialTranspose_posSemidef` at local dimensions two and two. The transposed 00–11 block gives the determinant bound. Together with the coherence equation, the bound gives |r| ≤ 1 and places s between 0 and r in either order. For the converse, a four-phase average of positive product matrices preserves the middle coherence and the remaining diagonal weights are nonnegative. A zero pivot forces zero coherence, so diagonal products suffice.
 
-For Δ > 0 and ground-aligned 0 ≤ s ≤ r ≤ 1, all optimal outputs at a fixed bias share the same separability status. The endpoints s=0 and s=r give product outputs, and equality in the determinant bound is separable. For a pure bath, r=1, every strict interior target has entangled optimizers. The threshold for any entanglement on the doubled-spectrum orbit is r>1/√2 by the fixed-spectrum optimization of Verstraete, Audenaert and De Moor. The determinant condition specifies which prescribed biases attain entangled minimum-heat states.
+For Δ > 0 and ground-aligned 0 ≤ s ≤ r ≤ 1, all optimal outputs at a fixed bias share the same separability status. The endpoints s=0 and s=r give product outputs, and equality in the determinant bound is separable. For a pure bath, r=1, every strict interior target has entangled optimizers. For signed physical bath bias −1 ≤ r ≤ 1, the doubled-spectrum orbit contains entangled states exactly when |r| > 1/√2 by the fixed-spectrum optimization of Verstraete, Audenaert and De Moor. The determinant condition specifies which prescribed biases attain entangled minimum-heat states.
 
 ## References
 
@@ -81,8 +81,8 @@ For Δ > 0 and ground-aligned 0 ≤ s ≤ r ≤ 1, all optimal outputs at a fixe
 - Truth anchor: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.minimum_heat_output_iff`
 - Truth anchor: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.minimum_heat_separable_iff`
 - Truth anchor: `D5/S3/Quantum/Decoherence/QubitBathHeatOptimality.unitary_heat_iff`
-- Truth anchor: `D5/S3/Quantum/Entanglement/AbsolutePPT/QuadbitMaximumPurity.separableCone_partialTranspose_posSemidef`
+- Truth anchor: `D5/S3/Quantum/Entanglement/AbsolutePPT/SeparablePartialTranspose.separableCone_partialTranspose_posSemidef`
 - Dependency: [D5/S3/Quantum/Decoherence/ExactQubitBathErasure](ExactQubitBathErasure.md)
 - Dependency: [D5/S3/Quantum/Entanglement/AbsolutePPT/Bipartite](../Entanglement/AbsolutePPT/Bipartite.md)
-- Dependency: [D5/S3/Quantum/Entanglement/AbsolutePPT/QuadbitMaximumPurity](../Entanglement/AbsolutePPT/QuadbitMaximumPurity.md)
+- Dependency: [D5/S3/Quantum/Entanglement/AbsolutePPT/SeparablePartialTranspose](../Entanglement/AbsolutePPT/SeparablePartialTranspose.md)
 - Dependency: [D5/S3/Resource/CompositeCones](../../Resource/CompositeCones.md)
