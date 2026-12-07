@@ -3,12 +3,12 @@
    mirror-B: D5/B/S3/Quantum/AURICOmega/RationalPreparation/Klein64BadNumeratorHeight
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64BadNumeratorHeight.split_five_claim; result=D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64BadNumeratorHeight.split_five_refutation; claim=D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64BadNumeratorHeight.split_five_claim
+   utility: none
    digest: Removing ramified and inert factors from the retention numerator preserves exact Klein64 matrix-entry height at payload two. -/
 
 import D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight
 import D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64PayloadGramImage
-import Mathlib.NumberTheory.LegendreSymbol.Basic
+import D5.S3.PrimeForms.ThreeModFourDescent
 import Mathlib.Data.Rat.Cast.Lemmas
 import Mathlib.Tactic.LinearCombination
 
@@ -21,15 +21,15 @@ def BadFactors (b : ℕ) : Prop := ∀ p : ℕ, p.Prime → p ∣ b → p = 2 �
 
 private theorem inert_dvd_both (p : ℕ) (pr : p.Prime) (mod4 : p % 4 = 3)
     (x y : ℤ) (h : (p : ℤ) ∣ x^2 + y^2) : (p : ℤ) ∣ x ∧ (p : ℤ) ∣ y := by
-  let : Fact p.Prime := ⟨pr⟩
-  have z := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr h
-  have eq : (x : ZMod p)^2 = -(y : ZMod p)^2 := by
-    simpa only [Int.cast_add, Int.cast_pow, add_eq_zero_iff_eq_neg] using z
-  refine ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp ?_, (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp ?_⟩
-  · by_contra hn
-    exact ZMod.mod_four_ne_three_of_sq_eq_neg_sq hn eq mod4
-  · by_contra hn
-    exact ZMod.mod_four_ne_three_of_sq_eq_neg_sq' hn eq mod4
+  have cast : ((x.natAbs ^ 2 + y.natAbs ^ 2 : ℕ) : ℤ) = x^2+y^2 := by
+    simp only [Nat.cast_add, Nat.cast_pow, Int.natAbs_pow_two]
+  have natural : p ∣ x.natAbs ^ 2 + y.natAbs ^ 2 := by
+    apply Int.natCast_dvd_natCast.mp
+    rw [cast]
+    exact h
+  obtain ⟨dx, dy⟩ :=
+    D5.S3.PrimeForms.ThreeModFourDescent.prime_dvd_dvd_of_dvd_sq_add_sq p x.natAbs y.natAbs pr mod4 natural
+  exact ⟨Int.natAbs_dvd_natAbs.mp dx, Int.natAbs_dvd_natAbs.mp dy⟩
 
 private theorem two_dvd_both (x y : ℤ) (h : (2 : ℤ)^2 ∣ x^2+y^2) : (2 : ℤ) ∣ x ∧ (2 : ℤ) ∣ y := by
   obtain ⟨w,e⟩ := h
@@ -263,36 +263,5 @@ theorem numerator_height_equivalence {b a q H : ℕ} (hb : 0 < b) (ha : 0 < a) (
     refine ⟨j,hj,?_⟩
     change (H:ℚ)*((b:ℚ)*u.1.1)/8 = (b:ℚ)*j
     linear_combination (b:ℚ)*hj
-
-/-- A split factor can strictly decrease exact height in the open ellipse. -/
-theorem split_five_lowers_height :
-    PayloadTwoAtHeight true (1/6) 80 (1/10) 0 ∧
-      PayloadTwoAtHeight true (5/6) 16 (1/2) 0 ∧ (5:ℚ)*(1/10)=1/2 := by
-  have witness : ∀ D : ℕ, ∃ a b c : ℤ, 1*a+0*b+(D:ℤ)*c=1 :=
-    fun _ => ⟨1,0,0,by ring⟩
-  have before := (exact_height 10 (by decide) 1 0 (witness 10)).1
-  have after := (exact_height 2 (by decide) 1 0 (witness 2)).1
-  refine ⟨⟨(least_even_payload_two _ _ _).2 ⟨4/5, by norm_num [deficit]⟩, ?_, ?_⟩,
-    ⟨(least_even_payload_two _ _ _).2 ⟨4/5, by norm_num [deficit]⟩, ?_, ?_⟩, by norm_num⟩
-  · intro _
-    norm_num [deficit]
-  · simpa [HasExactHeight,height] using before
-  · intro _
-    norm_num [deficit]
-  · simpa [HasExactHeight,height] using after
-
-/-- The factor five would preserve every height in the open ellipse. -/
-def split_five_claim : Prop :=
-  ∀ (m X Z : ℚ) (H : ℕ), 0 < m → 5*m ≤ 1 →
-    PayloadTwoAtHeight true m H X Z → PayloadTwoAtHeight true (5*m) H (5*X) Z
-
-/-- The exact height decreases from eighty to sixteen for the source's example. -/
-theorem split_five_refutation : ¬ split_five_claim := by
-  intro preserves
-  obtain ⟨before, after, scale⟩ := split_five_lowers_height
-  have predicted := preserves (1/6) (1/10) 0 80 (by norm_num) (by norm_num) before
-  rw [show (5 : ℚ)*(1/6) = 5/6 by norm_num, scale] at predicted
-  have impossible : (80 : ℕ) ≤ 16 := predicted.2.2.2 after.2.2.1
-  omega
 
 end D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64BadNumeratorHeight
