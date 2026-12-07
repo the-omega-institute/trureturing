@@ -6,7 +6,8 @@ title: Robust Quantum Search with Uncertain Number of Target States
 doi: 10.3390/e23121649
 url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8700126/
 claim: A phase-adjusted Grover–Long search uses lower and upper marked-fraction bounds to select the iteration count and phase.
-strata_touched: [S3]
+strata_touched:
+  - D5/S3/Quantum/Dynamics/GroverBandMinimax
 license: citation-only
 triage: anchor
 ---

@@ -6,7 +6,8 @@ title: Tight Bounds on Quantum Searching
 doi: null
 url: https://arxiv.org/abs/quant-ph/9605034
 claim: Ordinary Grover search with marked fraction sin squared theta succeeds with probability sin squared of (2j+1) theta after j iterations.
-strata_touched: [S3]
+strata_touched:
+  - D5/S3/Quantum/Dynamics/GroverBandMinimax
 license: citation-only
 triage: anchor
 ---

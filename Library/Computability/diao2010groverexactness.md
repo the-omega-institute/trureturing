@@ -6,7 +6,8 @@ title: Exactness of the Original Grover Search Algorithm
 doi: 10.1103/PhysRevA.82.044301
 url: https://arxiv.org/abs/1010.3652
 claim: For a known strictly interior rational marked fraction, ordinary Grover search attains success one exactly at marked fraction one quarter.
-strata_touched: [S3]
+strata_touched:
+  - D5/S3/Quantum/Dynamics/GroverBandMinimax
 license: citation-only
 triage: anchor
 ---
