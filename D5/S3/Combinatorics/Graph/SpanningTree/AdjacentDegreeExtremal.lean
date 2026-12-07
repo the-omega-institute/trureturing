@@ -397,6 +397,77 @@ private theorem leaf_chord_exchange_at_branch [Fintype V] {G : SimpleGraph V} {k
     Finset.one_lt_card.mpr ⟨a, haT, b, (Finset.mem_erase.mp hbT).2, hne⟩
   omega
 
+private theorem leaf_chord_path_spans [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
+    (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
+    (hmin : ∀ R : SimpleGraph (↑X : Type _), IsBoundedTreeOn G k X R →
+      #(leaves T) ≤ #(leaves R))
+    {a b : (↑X : Type _)} (ha : T.degree a = 1) (hb : T.degree b = 1)
+    (hab : G.Adj a.val b.val) {p : T.Walk a b} (hp : p.IsPath) :
+    (∀ v, v ∈ p.support) ∧ ∀ v, T.degree v ≤ 2 := by
+  have hne : a ≠ b := fun h => hab.ne (congrArg Subtype.val h)
+  have hnil : ¬p.Nil := fun h => hne h.eq
+  have hpathDegree {v : (↑X : Type _)} (hv : v ∈ p.support) : T.degree v ≤ 2 := by
+    by_contra! hbranch
+    have hva : v ≠ a := by
+      rintro rfl
+      omega
+    obtain ⟨q, r, hqr⟩ := Walk.mem_support_iff_exists_append.mp hv
+    have hq : ¬q.Nil := fun h => hva h.eq.symm
+    have hpath : (q.dropLast.append (Walk.cons (q.adj_penultimate hq) r)).IsPath := by
+      rw [← Walk.concat_append, Walk.concat_dropLast, ← hqr]
+      exact hp
+    obtain ⟨hR, hless⟩ :=
+      leaf_chord_exchange_at_branch hk hT hdeg ha hb hab hbranch (q.adj_penultimate hq)
+        q.dropLast r hpath
+    exact (not_lt_of_ge (hmin _ hR)) hless
+  have hclosed {v z : (↑X : Type _)} (hv : v ∈ p.support) (hvz : T.Adj v z) :
+      z ∈ p.support := by
+    by_cases hva : v = a
+    · subst v
+      rw [(degree_eq_one_iff_existsUnique_adj.mp ha).unique hvz (p.adj_snd hnil)]
+      exact List.mem_of_mem_tail (p.snd_mem_tail_support hnil)
+    by_cases hvb : v = b
+    · subst v
+      rw [(degree_eq_one_iff_existsUnique_adj.mp hb).unique hvz (p.adj_penultimate hnil).symm]
+      exact List.mem_of_mem_dropLast (p.penultimate_mem_dropLast_support hnil)
+    obtain ⟨q, r, hqr⟩ := Walk.mem_support_iff_exists_append.mp hv
+    have hq : ¬q.Nil := fun h => hva h.eq.symm
+    have hr : ¬r.Nil := fun h => hvb h.eq
+    have hqp := q.adj_penultimate hq
+    have hrs := r.adj_snd hr
+    have hqmem := List.mem_of_mem_dropLast (q.penultimate_mem_dropLast_support hq)
+    have hrmem := List.mem_of_mem_tail (r.snd_mem_tail_support hr)
+    have hdistinct : q.penultimate ≠ r.snd :=
+      (hqr ▸ hp).ne_of_mem_support_of_append hrs.ne.symm hqmem hrmem
+    by_contra hz
+    have hqP : q.penultimate ∈ p.support := by
+      rw [hqr, Walk.mem_support_append_iff]
+      exact Or.inl hqmem
+    have hrP : r.snd ∈ p.support := by
+      rw [hqr, Walk.mem_support_append_iff]
+      exact Or.inr hrmem
+    have hqz : q.penultimate ≠ z := fun h => hz (h ▸ hqP)
+    have hrz : r.snd ≠ z := fun h => hz (h ▸ hrP)
+    have hthree : #({q.penultimate, r.snd, z} : Finset (↑X : Type _)) = 3 := by
+      rw [Finset.card_insert_of_notMem (by
+          simpa only [Finset.mem_insert, Finset.mem_singleton] using (not_or.mpr ⟨hdistinct, hqz⟩)),
+        Finset.card_insert_of_notMem (by simpa only [Finset.mem_singleton] using hrz),
+        Finset.card_singleton]
+    have hsub : ({q.penultimate, r.snd, z} : Finset (↑X : Type _)) ⊆ T.neighborFinset v := by
+      simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, mem_neighborFinset]
+      exact ⟨hqp.symm, hrs, hvz⟩
+    have hcard := Finset.card_le_card hsub
+    rw [hthree, card_neighborFinset_eq_degree] at hcard
+    have hle := hpathDegree hv
+    omega
+  have hspan (v : (↑X : Type _)) : v ∈ p.support := by
+    by_contra hv
+    obtain ⟨q⟩ := hT.2.1.connected.preconnected a v
+    obtain ⟨d, _, hd, hdOut⟩ := q.exists_boundary_dart {v | v ∈ p.support} p.start_mem_support hv
+    exact hdOut (hclosed hd d.adj)
+  exact ⟨hspan, fun v => hpathDegree (hspan v)⟩
+
 end LeafChordExchange
 
 -- The two full neighbor sets of a tight edge are disjoint by acyclicity.
