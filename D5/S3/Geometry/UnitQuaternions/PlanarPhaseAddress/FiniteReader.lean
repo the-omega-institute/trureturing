@@ -14,6 +14,7 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Vector.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -332,14 +333,12 @@ set_option maxRecDepth 40000 in
 set_option maxHeartbeats 9000000 in
 private theorem area_weight_certificate (w : Address 4) :
     ((areaWeight w : ℕ) : ℚ) = (commonDenominator:ℚ) * cellArea w ∧
-      ((areaWeight w : ℕ) : ZMod 2) = (if centralPrefix w then 1 else 0) ∧
-      (¬ centralPrefix w → ¬ 256 ∣ (cellArea w).den) := by
+      ((areaWeight w : ℕ) : ZMod 2) = if centralPrefix w then 1 else 0 := by
   let acceptable : Address 4 → Bool := fun a =>
     let mass : ℚ := commonDenominator * checkedCellArea a
     let weight := mass.num.natAbs
     decide (((weight : ℕ) : ℚ) = mass ∧
-      ((weight : ℕ) : ZMod 2) = (if centralPrefix a then 1 else 0) ∧
-      (¬ centralPrefix a → ¬ 256 ∣ (checkedCellArea a).den))
+      ((weight : ℕ) : ZMod 2) = if centralPrefix a then 1 else 0)
   have checked : checkAddresses acceptable = true := by decide +kernel
   have exactWeight := of_decide_eq_true ((checkAddresses_iff _).mp checked w)
   simpa only [checkedCellArea_eq, areaWeight] using exactWeight
@@ -366,8 +365,26 @@ theorem central_descendant_mass : ∀ w : Address 4, centralPrefix w → cellAre
 
 /-- The reduced denominator of an off-center cell has at most seven factors of two. -/
 theorem off_center_dyadic_bound (w : Address 4) (offCenter : ¬ centralPrefix w) :
-    ¬ 256 ∣ (cellArea w).den :=
-  (area_weight_certificate w).2.2 offCenter
+    ¬ 256 ∣ (cellArea w).den := by
+  obtain ⟨scaled, parity⟩ := area_weight_certificate w
+  rw [ite_eq_right offCenter] at parity
+  have evenWeight : Even (areaWeight w) := by
+    have residue := congrArg ZMod.val parity
+    rw [ZMod.val_natCast, ZMod.val_zero] at residue
+    exact Nat.even_iff.mpr residue
+  obtain ⟨k, halves⟩ := evenWeight
+  have halfMass : cellArea w = Rat.divInt (k : ℤ) (86572886400 : ℤ) := by
+    rw [Rat.divInt_eq_div]
+    push_cast
+    apply (eq_div_iff (by norm_num : (86572886400 : ℚ) ≠ 0)).mpr
+    rw [halves, Nat.cast_add] at scaled
+    norm_num [commonDenominator] at scaled
+    linarith
+  have denominator : (cellArea w).den ∣ 86572886400 := by
+    apply Int.natCast_dvd_natCast.mp
+    rw [halfMass]
+    exact Rat.den_dvd _ _
+  exact fun full => (by decide +kernel : ¬ (256 : ℕ) ∣ 86572886400) (full.trans denominator)
 
 def centralCount (decode : Address 4 → Phase) (p : Phase) : ℕ :=
   (Finset.univ.filter (fun w => centralPrefix w ∧ decode w = p)).card
@@ -385,7 +402,7 @@ theorem rare_class_odd (decode : Address 4 → Phase) (p : Phase)
     rw [sum, h]
     norm_num [commonDenominator]
   have castCount : (centralCount decode p : ZMod 2) = ∑ w ∈ selected, (areaWeight w : ZMod 2) := by
-    simp_rw [(area_weight_certificate _).2.1]
+    simp_rw [(area_weight_certificate _).2]
     rw [Finset.sum_boole]
     have filters : selected.filter centralPrefix =
         Finset.univ.filter (fun w => centralPrefix w ∧ decode w = p) := by

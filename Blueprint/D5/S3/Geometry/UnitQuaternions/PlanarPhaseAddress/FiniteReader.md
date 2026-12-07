@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.
 
 *Commentary.*
 
-Each descendant of the three-central-digit prefix has mass 1/256. The prefix is 333 in this numbering and 000 in the source numbering with center digit zero. Three central operations give equal heights, and the next child has one quarter of the parent area.
+Each of the four immediate children of the three-central-digit prefix has mass 1/256. The prefix is 333 in this numbering and 000 in the source numbering with center digit zero. Three central operations give equal heights, and the next child has one quarter of the parent area.
 
 **Theorem 1.6 (The denominator away from the central prefix).**
 
