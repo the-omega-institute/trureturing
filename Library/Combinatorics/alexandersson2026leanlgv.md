@@ -3,6 +3,7 @@ bibkey: alexandersson2026leanlgv
 authors: Per Alexandersson
 year: 2026
 title: "LeanLGV: signed weighted Lindström–Gessel–Viennot for ranked quivers"
+doi: null
 url: https://github.com/PerAlexandersson/LeanLGV/tree/8a93de012a16f3429a28a7e54e13d693cfeb74e1
 claim: "The determinant of the complete weighted path matrix equals the signed sum over vertex-disjoint path families."
 strata_touched:
