@@ -60,4 +60,5 @@ Match endpoints in each residue by rank and then by lexicographic label. At each
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.residual_divisibility`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.runVertices`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.statistic`
+- Dependency: [D5/S3/Combinatorics/Compositions/PrellbergFiveRowGaussian](PrellbergFiveRowGaussian.md)
 - Dependency: [D5/S3/Combinatorics/Compositions/PrellbergSixPartCorrection](PrellbergSixPartCorrection.md)

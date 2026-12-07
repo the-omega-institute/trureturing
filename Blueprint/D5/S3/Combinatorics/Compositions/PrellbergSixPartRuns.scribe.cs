@@ -37,23 +37,6 @@ internal sealed class PrellbergSixPartRunsDocument : IScribeDocumentDefinition
                     + "remaining geometric sums modulo 1+q+q² supplies the second factor. "
                     + "The reduced denominator is coprime to the divisor over the rationals, "
                     + "and monic division transfers divisibility to the integers.")))),
-            Describe.Lean(DescribeId.Create("six-part-residual-first-differences"),
-                DeclarationHandle.Create(Owner + "residual_positive_of_gaussian_first_differences"),
-                H("Reduction to Gaussian first differences"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "Write a=n−6. The polynomial obtained by extending each correction "
-                    + "chain to length 4a+1 is symmetric in degree 5a. Its difference "
-                    + "from the prescribed correction is a multiple of the six-term "
-                    + "geometric sum with a nonnegative quotient. In the lower half, "
-                    + "first differences of the extended correction occur exactly at "
-                    + "multiples of three through a. Increasing the last cut gives a "
-                    + "rank injection through a, and the cut (0,0,s,s,s) at rank 3s "
-                    + "is outside its image. It therefore suffices to prove nonnegative "
-                    + "Gaussian first differences at ranks t with a<t and 2t≤5a−5. "
-                    + "Division by the six-term sum accumulates these differences in "
-                    + "steps of six, and reflection supplies the upper half.")))),
             Describe.Lean(DescribeId.Create("six-part-residual-endpoint-prefix"),
                 DeclarationHandle.Create(Owner + "quotient_coeff_eq_endpoint_prefix"),
                 H("Quotient coefficients count endpoint differences"),
