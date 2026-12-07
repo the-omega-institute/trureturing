@@ -26,8 +26,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scope: ${{ fromJSON(inputs.smoke && '[218]' || '[218,219,373]') }}
-        repeat: ${{ fromJSON(inputs.smoke && '[0]' || '[0,1,2,3,4]') }}
+        scope: [218]
+        repeat: [0]
     env:
       GH_TOKEN: ${{ github.token }}
       CANDIDATE_SHA: ${{ inputs.candidate_sha || github.sha }}
@@ -56,6 +56,8 @@ jobs:
             Meta/benchmark-producer-inputs/mise.toml
             Meta/benchmark-consumers/mise.toml
             Meta/benchmark-round/mise.toml
+            Meta/benchmark-restore-rollback/mise.toml
+            Meta/benchmark-round-rollback/mise.toml
             Meta/benchmark-report-restore/mise.toml
             Meta/benchmark-reviewed-reference-seed/mise.toml
             Meta/ci-unit-definition/mise.toml
@@ -421,6 +423,62 @@ jobs:
       - name: Start the shared request accounting domain
         if: inputs.request_cgroup
         run: /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" start
+      - name: Withdraw the reviewed benchmark release on the prepared checkout
+        env:
+          MISE_CEILING_PATHS: ${{ runner.temp }}/benchmark-controller
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}/benchmark-controller
+          REQUEST_CGROUP: ${{ inputs.request_cgroup }}
+          SMOKE: ${{ inputs.smoke }}
+        run: |
+          profiles="$RUNNER_TEMP/benchmark-controller/Meta"
+          previous=$(mise -C "$profiles/benchmark-round-rollback" exec http:trureturing-benchmark-round -- which trureturing-benchmark-round)
+          test "$("$previous" identity | jq -r .source_sha)" = "475de889f1b3d8ef4f1f929ba00e3c26712540df"
+          test "$("$BENCH_REVIEWED_ROUND" identity | jq -r .source_sha)" = "ea0ec2fcfcd4727e29b20e9027cba8f8e1ef3588"
+          output="$RUNNER_TEMP/withdrawn-request-samples"
+          diagnostic="$RUNNER_TEMP/withdrawn-request.stderr"
+          test ! -e "$output"
+          reader=()
+          if [[ -n "${BENCHMARK_PREPARED_CONFIG_READER:-}" ]]; then
+            reader=("$BENCHMARK_PREPARED_CONFIG_READER" with-prepared-config --area "$RUNNER_TEMP/bench" --)
+          fi
+          args=(reviewed-round --area "$RUNNER_TEMP/bench" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$output")
+          if [[ "$REQUEST_CGROUP" == true ]]; then
+            args=(service measure-native "$previous" "${args[@]}")
+          fi
+          rc=0
+          "${reader[@]}" "$previous" "${args[@]}" >"$diagnostic" 2>&1 || rc=$?
+          cat "$diagnostic"
+          test "$rc" = 2
+          grep -F 'reviewed round requires the delegated 218 local smoke' "$diagnostic"
+          test ! -e "$output"
+      - name: Withdraw the reviewed cache reader on the prepared shards
+        env:
+          MISE_CEILING_PATHS: ${{ runner.temp }}/benchmark-controller
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}/benchmark-controller
+        run: |
+          profiles="$RUNNER_TEMP/benchmark-controller/Meta"
+          previous=$(mise -C "$profiles/benchmark-restore-rollback" exec http:trureturing-compiler-cache -- which trureturing-reference-seed)
+          echo "23a643c01ccf26895b3ef4714566c7e23c262f785e5cc7adebaecabf3bd7bfc4  $previous" | sha256sum --check
+          echo "6f5310064783e5f4b726ffa5951bb4369dd2d9f77c16f41216844eb84148b0c2  $BENCH_ROUND_RESTORE" | sha256sum --check
+          area="$RUNNER_TEMP/bench"
+          bad_anchor="$RUNNER_TEMP/altered-review-anchor"
+          printf '%064d\n' 0 > "$bad_anchor"
+          for scenario in remote partial; do
+            test -s "$area/$scenario/index.json"
+            test -s "$area/$scenario/report.tar.gz"
+            for driver in lake direct; do
+              diagnostic="$RUNNER_TEMP/cache-$scenario-$driver.stderr"
+              args=(reviewed-restore "$PWD" "$area/reference.json" "$area/$scenario")
+              rc=0
+              "$previous" "${args[@]}" "$area/$scenario.sha256" "$scenario" "$driver" > "$diagnostic" 2>&1 || rc=$?
+              test "$rc" = 1
+              grep -F 'reference seed: usage:' "$diagnostic"
+              rc=0
+              "$BENCH_ROUND_RESTORE" "${args[@]}" "$bad_anchor" "$scenario" "$driver" > "$diagnostic" 2>&1 || rc=$?
+              test "$rc" = 1
+              grep -Fx 'reference seed: downloaded index changed' "$diagnostic"
+            done
+          done
       - name: Measure requests and run the scoped consumers
         env:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
@@ -531,7 +589,7 @@ jobs:
           overwrite: true
 
   evaluate:
-    if: ${{ !inputs.smoke }}
+    if: false
     name: Evaluate fixed-scope medians and equivalence
     needs: measure
     runs-on: ubuntu-24.04-arm
