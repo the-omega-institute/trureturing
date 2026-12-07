@@ -177,4 +177,27 @@ theorem clause : ∀ a b c : Bool,
     satisfying [a] = a ∧ satisfying [a,b] = (a || b) ∧
     satisfying [a,b,c] = (a || b || c) := by decide +kernel
 
+/-- A noncentral reference in the three-address orbit enforces negation with
+two adjacent beta edges and an inequality edge, using only center-pinned leaves. -/
+theorem reference_negation : ∀ i j : Address, wire i = true → wire j = true →
+    ((∃ r : Address, wire r = true ∧ r ≠ center ∧
+      coupling (forbid beta) r i ≠ 0 ∧ coupling (forbid beta) r j ≠ 0 ∧
+      coupling 0 i j ≠ 0) ↔ (i = center ↔ j ≠ center)) := by
+  have ids : ∀ a : Address, wire a = true → a = 60 ∨ a = 61 ∨ a = 62 ∨ a = 63 := by
+    decide +kernel
+  intro i j hi hj
+  rcases ids i hi with rfl | rfl | rfl | rfl <;>
+    rcases ids j hj with rfl | rfl | rfl | rfl <;> decide +kernel
+
+/-- Each noncentral representative leaves every designated clause fiber available. -/
+theorem live_clause_port : ∀ p : Address, wire p = true → p ≠ center →
+    ∀ q : Address, (clauseLevels.all fun k => coupling (forbid k) p q != 0) = true := by
+  have ids : ∀ p : Address, wire p = true → p ≠ center → p = 60 ∨ p = 61 ∨ p = 62 := by
+    decide +kernel
+  intro p hp hc
+  rcases ids p hp hc with rfl | rfl | rfl <;> decide +kernel
+
+#print axioms reference_negation
+#print axioms live_clause_port
+
 end D5.S3.Geometry.AngularReadouts.SupportExtension
