@@ -21,7 +21,7 @@ open AnchoredSamplingUniqueness (legalRatios)
 open AnchoredSamplingRatioThreshold (threshold original_cost_threshold)
 open AnchoredSamplingSlope (displacement quotient_formula)
 
-private def OriginalMinimizer (t : ℝ) (z : ℝ × ℝ) : Prop :=
+def OriginalMinimizer (t : ℝ) (z : ℝ × ℝ) : Prop :=
   z ∈ legalRatios ∧ IsMinOn (fun p : ℝ × ℝ => threeDesignCost t p.1 p.2) legalRatios z
 
 private noncomputable def root (t x : ℝ) : ℝ := Real.sqrt (1 - t * x)
@@ -36,19 +36,19 @@ private noncomputable def linearFactor (x : ℝ) : ℝ :=
 private noncomputable def radicalTerm (x s : ℝ) : ℝ :=
   x ^ 2 * (x ^ 2 + 8 * x - 5) / (24 * (1 + s) ^ 2)
 
-private theorem scale_eventually_admissible :
+theorem scale_eventually_admissible :
     ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), t ∈ Ioc (0 : ℝ) 1 := by
   filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with t ht
   exact ⟨ht.1, ht.2.le⟩
 
-private theorem data {z : ℝ → ℝ × ℝ} {t : ℝ} (ht : t ∈ Ioc 0 1)
+theorem data {z : ℝ → ℝ × ℝ} {t : ℝ} (ht : t ∈ Ioc 0 1)
     (hz : ∀ t ∈ Ioc (0 : ℝ) 1, OriginalMinimizer t (z t)) :
     (z t).2 = 1 ∧ (z t).1 ∈ Ioo (2 / 3) (5 / 7) ∧ threshold (z t).1 = t := by
   obtain ⟨hy, hx, hcmp⟩ := original_cost_threshold ht (hz t ht).1 (hz t ht).2
   exact ⟨hy, hx, (hcmp _ ⟨hx.1.le, hx.2.le⟩).2.mp rfl⟩
 
 /-- The exact decomposition into two terms with controlled order. -/
-private theorem decomposition {z : ℝ → ℝ × ℝ} {t : ℝ}
+theorem decomposition {z : ℝ → ℝ × ℝ} {t : ℝ}
     (ht : t ∈ Ioc (0 : ℝ) 1)
     (hz : ∀ t ∈ Ioc (0 : ℝ) 1, OriginalMinimizer t (z t)) :
     quadraticDisplacement z t =
