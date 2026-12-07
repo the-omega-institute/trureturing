@@ -217,15 +217,18 @@ theorem gap_strictly_minimized_at_unit_scale :
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling (threeDesignCost)
 
 /-- The unit-scale quotient gives the greatest uniform coefficient for the original three-reading design cost. -/
-theorem sharp_uniform_three_design_quadratic_gap (a b : ℝ → ℝ)
-    (ha : ∀ t ∈ Ioc (0 : ℝ) 1,
-      a t ∈ Ioo 0 1 ∧ IsMinOn (normalizedCost t) (Ioo 0 1) (a t))
-    (hb : ∀ t ∈ Ioc (0 : ℝ) 1, b t ∈ Ioo 0 1 ∧
-      IsMinOn (quadraticGapQuotient (normalizedCost t) (a t)) (Ioo 0 1) (b t)) :
+theorem sharp_uniform_three_design_quadratic_gap :
+    let profile := normalizedCost
+    ∀ a b : ℝ → ℝ,
+      (∀ t ∈ Ioc (0 : ℝ) 1, a t ∈ Ioo 0 1 ∧ IsMinOn (profile t) (Ioo 0 1) (a t)) →
+      (∀ t ∈ Ioc (0 : ℝ) 1, b t ∈ Ioo 0 1 ∧
+        IsMinOn (quadraticGapQuotient (profile t) (a t)) (Ioo 0 1) (b t)) →
     IsGreatest {k : ℝ | ∀ t ∈ Ioc (0 : ℝ) 1, ∀ x y : ℝ, 0 < x → x < y → y ≤ 1 →
       threeDesignCost t (a t) 1 + k * (8 - 2 * t) * (x / y - a t) ^ 2 ≤
         y ^ 3 * threeDesignCost t x y}
-      (quadraticGapQuotient (normalizedCost 1) (a 1) (b 1)) := by
+      (quadraticGapQuotient (profile 1) (a 1) (b 1)) := by
+  dsimp only
+  intro a b ha hb
   let k := quadraticGapQuotient (normalizedCost 1) (a 1) (b 1)
   have hunit : (1 : ℝ) ∈ Ioc 0 1 := by norm_num
   refine ⟨?_, ?_⟩
