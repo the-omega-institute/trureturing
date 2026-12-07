@@ -74,7 +74,7 @@ For three bases, every finite pairwise-independent grid has a realization in the
 
 With many pairwise mutually unbiased local pinchings, the optimal joint loss gap is r times the single-record envelope intercept, up to a bounded correction. The intercept is about 0.179239390551 nats. An operator-valued variance bound controls the summed output tail and gives an additive upper bound tending to 0.132525437253 nats. Independent coordinates give a lower bound of about 0.077688473680 nats for the limit inferior of the correction. Thinning the dual lines of a finite maximal four-arc raises the lower bound along a subsequence to about 0.089986450488 nats.
 
-For commuting outputs the limiting additive upper bound improves by at least 1/25000 nats. Near equality would force the sum of the output spectral projections close to the input contact spectrum after an affine change. The projection sum has integer spectrum, and the positive input contact after the change stays separated from the integers.
+If the high spectral projections commute, the limiting additive upper bound improves by at least 1/5900 nats. A conditional second-moment estimate controls both the unresolved variance and the rounded projection sum. The integer spectrum of the projection sum gives the strict improvement.
 
 Odd-prime parity and a family of parabola tangents give noncommuting finite-dimensional examples. The new lower limit of the additive correction over all numbers of bases is at least 0.102282279786 nats. The construction uses the rank-one pinching of parity and the exact coverage count for any chosen number of tangents.
 
