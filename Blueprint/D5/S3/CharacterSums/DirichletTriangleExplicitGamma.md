@@ -146,7 +146,7 @@ Lean statement: `D5/S3/CharacterSums/DirichletTriangleExplicitGamma.parityCorrec
 
 *Commentary.*
 
-On the vertical line s=2+2 pi i t, for nonzero real t, the transform equals the difference digamma((s+a)/2)-digamma((2+a)/2), divided by 2s(s+1), where a is the parity index. The nonzero frequency assumption keeps both digamma arguments in the integer complement required by the series interface. No pole or endpoint finite part remains in the resulting expression.
+On the vertical line s=2+2 pi i t, for nonzero real t, the transform equals the difference digamma((s+a)/2)-digamma((2+a)/2), divided by 2s(s+1), where a is the parity index. The nonzero frequency assumption keeps the varying digamma argument in the integer complement required by the series interface; exact digamma values evaluate the fixed reference. No pole or endpoint finite part remains in the resulting expression.
 
 ## References
 

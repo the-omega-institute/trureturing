@@ -11,6 +11,17 @@ internal sealed class DirichletTriangleExplicitDocument : IScribeDocumentDefinit
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The centered Dirichlet triangular explicit formula",
         H("The centered Dirichlet triangular explicit formula"), Blocks(
+            Describe.Lean(DescribeId.Create("dirichlet-triangular-character-sum"),
+                DeclarationHandle.Create(Prefix + "characterTriangle"),
+                H("The triangular Mangoldt character sum"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For a complex Dirichlet character modulo q, characterTriangle is the " +
+                    "sum of Lambda(n) chi(n) (1-n/x) over 1<=n<=floor(x). All prime powers " +
+                    "are retained. The entering term at n=x has weight zero. Triangular " +
+                    "smoothing gives an absolutely convergent Perron integral for every " +
+                    "positive modulus, every x>=0 and every vertical line to the right of one."))),
+                DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("dirichlet-centered-zero-kernel"),
                 DeclarationHandle.Create(Prefix + "zeroKernel"), H("The centered zero kernel"),
                 StatementSource.FromAuthor(Disp(KernelDefinition())), AssessedProvenance.FromRepo(),
@@ -25,7 +36,7 @@ internal sealed class DirichletTriangleExplicitDocument : IScribeDocumentDefinit
                 Blocks(Paragraph(Text(
                     "The index consists of distinct zeros of the actual modulus-normalized " +
                     "completion. The coefficient m is its analytic order. Thus multiplicity is " +
-                    "counted exactly once. The three coefficient sums are absolutely convergent; " +
+                    "counted exactly once. For primitive nonprincipal characters, the three coefficient sums are absolutely convergent; " +
                     "no separate sum of reciprocal zeros is introduced."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("dirichlet-triangular-explicit-formula"),
@@ -43,7 +54,7 @@ internal sealed class DirichletTriangleExplicitDocument : IScribeDocumentDefinit
                     "The conductor and Euler constants " +
                     "cancel after centering the completed logarithmic derivative at two.")),
                     Paragraph(Text(
-                    "The arithmetic Perron formula comes from DirichletTrianglePerron. " +
+                    "Triangular smoothing supplies the arithmetic Perron representation. " +
                     "The two-point difference formula supplies the three convergent zero " +
                     "coefficients. Absolute domination justifies the spectral Laplace exchange. " +
                     "The centered zero transform is (H(s)-H(2))/(s(s+1)); the parity correction " +
