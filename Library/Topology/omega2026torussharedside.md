@@ -21,6 +21,41 @@ root with seven nonflat edges among its neighbours. The proofs
 use signed localization, rational exterior boundary rank and the
 corrected areas of coherent cone cycles. [Background on the vertex bound](leelimnevo2026minimumtorus.md)
 
+## Reverse cap when all actual neighbour triangles are flat
+
+Delete a set of bare exterior edges and write \(U\) for the
+retained period image. A scalar direction annihilating \(U\)
+gives weights on the deleted edges. The original forward
+localizations have zero period, so the weights annihilate
+the signed nonflat coefficient rows of the reverse links.
+The same weights sum their polygon areas to the contraction.
+Only differences of lifted circuit areas with the same total
+signed coefficients can contribute.
+
+At boundary rank eight on the complete exterior graph with
+localization homology rank three, four bare edges force the
+projected neighbour circuit space to have rank at least two.
+On a single signed unit word there are at most two cyclic
+orders of its nonflat paths. The cancellation leaves at most
+one area direction, while the contraction has rank at least two.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7496003079)
+
+If a period coloop has a coordinate direction outside the triple
+radical, deleting its endpoints leaves at least five nonflat
+neighbour edges. All four bare edges of its universal punctured
+torus are transverse to the puncture period plane. On three
+complementary nonflat edges the reverse cap cancels. On four,
+the polygon and puncture tables force a matching of three
+used bare edges. If the coloop period lies in the triple
+support, the nine-vertex restriction contradicts injectivity.
+Otherwise a second bounding chart has nonzero defect and
+supplies a third constant spoke family. All reverse links
+then lie on four labels, where the surviving circuit patterns
+have zero area.
+
+[Coloop proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7496037947)
+
 ## At most two actual nonflat neighbour triangles at seven edges
 
 At marked degree fourteen with exterior period rank four, let a
