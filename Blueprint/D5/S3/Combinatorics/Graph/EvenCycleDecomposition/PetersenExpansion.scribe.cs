@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.EvenCycleDecompo
 internal sealed class PetersenExpansionDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/EvenCycleDecomposition/PetersenExpansion.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/diko2026even");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/EdgeLabeling/diko2026even");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The expanded Petersen graph supplies a cubic coloring obstruction and an explicit five-color decomposition certificate.",
@@ -27,7 +27,7 @@ internal sealed class PetersenExpansionDocument : IScribeDocumentDefinition
             Node("edge-coverage", "edgeCoverageOK_iff", "Exact multiplicities from the band checks",
                 "Partition normalized edge pairs by the quotient of the first endpoint by twelve. The bands cover all 138 possible first endpoints. Checking list permutation separately in every band is equivalent to checking that the concatenated cycle-edge list is a permutation of the graph edge list.", DescribeRole.Theorem),
             Node("certificate-checked", "upperCertificateOK_checked", "The five-color certificate passes",
-                "The displayed lists pass the checks for 414 edges, normalized order, degree six, cycle length and distinct vertices, nonempty vertex-disjoint color classes, and exact edge multiplicities. The word and edge-set interpretation of these checks gives the colored decomposition of the witness.", DescribeRole.Theorem))));
+                "The displayed lists pass the checks for 414 edges, normalized order, degree six, cycle length and distinct vertices, and exact edge multiplicities. Each of the five colors occurs, and distinct cycles within each color are vertex-disjoint. The word and edge-set interpretation of these checks gives the colored decomposition of the witness.", DescribeRole.Theorem))));
 
     private static DocumentBlock Node(string id, string declaration, string title, string prose, DescribeRole role) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + declaration), H(title),

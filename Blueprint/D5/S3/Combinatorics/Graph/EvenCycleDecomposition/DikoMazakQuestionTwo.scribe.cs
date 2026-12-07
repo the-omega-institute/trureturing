@@ -7,7 +7,7 @@ internal sealed class DikoMazakQuestionTwoDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/Combinatorics/Graph/EvenCycleDecomposition/DikoMazakQuestionTwo.";
     private const string Question =
         "Does there exist a simple 4- or 6-regular graph admitting an ecd whose ecd index is at least 4 or 5, respectively?";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/diko2026even");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/EdgeLabeling/diko2026even");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A connected simple six-regular graph on 138 vertices has even cycle decomposition index five.",

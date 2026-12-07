@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.EvenCycleDecompo
 internal sealed class ColorParityDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/EvenCycleDecomposition/ColorParity.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/diko2026even");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/EdgeLabeling/diko2026even");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Cut parity forces distinct direct and attachment colors and gives a three-label rule at cubic vertices.",

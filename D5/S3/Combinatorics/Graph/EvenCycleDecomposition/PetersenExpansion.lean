@@ -2,12 +2,15 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/EvenCycleDecomposition/PetersenExpansion
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: []
+   anchors: [mathlib/module/Mathlib.Data.Finset.Basic, mathlib/module/Mathlib.Data.Finset.Card, mathlib/module/Mathlib.Data.Fintype.Basic, mathlib/module/Mathlib.Tactic.FinCases]
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/EvenCycleDecomposition/DikoMazakQuestionTwo.upperFamily_isDecomposition; instance=D5/S3/Combinatorics/Graph/EvenCycleDecomposition/PetersenExpansion.upperCertificateOK_checked
    digest: The triangle expansion of Petersen, its seven-vertex edge gadgets and a checked five-color certificate. -/
 
-import Lean
-import Mathlib
+import Lean.Elab.Tactic.Omega
+import Mathlib.Data.Finset.Basic
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Fintype.Basic
+import Mathlib.Tactic.FinCases
 
 namespace D5.S3.Combinatorics.Graph.EvenCycleDecomposition
 
@@ -26,12 +29,6 @@ def gadgetVertex (k : Fin 18) (v : Fin 7) : Fin 138 :=
     have hk := k.isLt
     have hv := v.isLt
     omega⟩
-
-/-- Base edges in lexicographic order. -/
-def baseEdges : List (Fin 12 × Fin 12) :=
-  [(0, 1), (0, 5), (0, 9), (1, 2), (1, 6), (2, 3), (2, 7),
-   (3, 8), (3, 10), (4, 6), (4, 7), (4, 11), (5, 7), (5, 8),
-   (6, 8), (9, 10), (9, 11), (10, 11)]
 
 /-- All graph edges with increasing endpoints, in lexicographic order. -/
 def edges : List (Fin 138 × Fin 138) :=
@@ -252,15 +249,6 @@ def baseEdges : List (Vertex × Vertex) :=
 def baseEdge (e : EdgeId) : Vertex × Vertex :=
   baseEdges.get ⟨e.val, e.isLt⟩
 
-theorem mem_baseEdges_iff (p : Vertex × Vertex) :
-    p ∈ baseEdges ↔ ∃ e : EdgeId, baseEdge e = p := by
-  constructor
-  · intro hp
-    obtain ⟨i, hi⟩ := List.mem_iff_get.mp hp
-    exact ⟨⟨i.val, i.isLt⟩, hi⟩
-  · rintro ⟨e, he⟩
-    exact List.mem_iff_get.mpr ⟨⟨e.val, e.isLt⟩, he⟩
-
 theorem baseEdge_injective : Function.Injective baseEdge := by
   change ∀ e f : EdgeId, baseEdge e = baseEdge f → e = f
   decide
@@ -408,7 +396,7 @@ end PetersenExpansion.Base
 
 namespace PetersenExpansion.Topology
 
-open PetersenExpansion.Data (baseVertex gadgetVertex orderedEdge)
+open PetersenExpansion.Data (baseVertex gadgetVertex)
 open PetersenExpansion.Base (baseEdge IncidentAt)
 
 abbrev Vertex := Fin 138
@@ -431,13 +419,6 @@ theorem edgeSet_normalized {e : Edge} (he : e ∈ edgeSet) :
     e.1.val < e.2.val :=
   of_decide_eq_true (List.all_eq_true.mp all_edges_increasing e ((mem_edgeSet e).mp he))
 
-theorem orderedEdge_eq_of_mem {e : Edge} (he : e ∈ edgeSet) :
-    orderedEdge e.1 e.2 = e := by
-  rcases e with ⟨u, v⟩
-  exact ite_eq_left (Nat.le_of_lt (edgeSet_normalized he))
-
-theorem baseEdges_eq : PetersenExpansion.Data.baseEdges = PetersenExpansion.Base.baseEdges := rfl
-
 theorem baseEdge_increasing (k : GadgetId) :
     (baseEdge k).1.val < (baseEdge k).2.val := by
   fin_cases k <;> decide +kernel
@@ -450,41 +431,10 @@ instance (k : GadgetId) (v : Vertex) : Decidable (InGadget k v) := by
   unfold InGadget
   infer_instance
 
-theorem gadgetVertex_mem (k : GadgetId) (i : Fin 7) :
-    InGadget k (gadgetVertex k i) := by
-  have hi := i.isLt
-  change 12 + 7 * k.val ≤ 12 + 7 * k.val + i.val ∧
-    12 + 7 * k.val + i.val < 12 + 7 * k.val + 7
-  omega
-
-theorem inGadget_iff (k : GadgetId) (v : Vertex) :
-    InGadget k v ↔ ∃ i : Fin 7, gadgetVertex k i = v := by
-  constructor
-  · intro hv
-    change 12 + 7 * k.val ≤ v.val ∧ v.val < 12 + 7 * k.val + 7 at hv
-    refine ⟨⟨v.val - (12 + 7 * k.val), by omega⟩, ?_⟩
-    apply Fin.ext
-    change 12 + 7 * k.val + (v.val - (12 + 7 * k.val)) = v.val
-    omega
-  · rintro ⟨i, rfl⟩
-    exact gadgetVertex_mem k i
-
 theorem baseVertex_not_inGadget (k : GadgetId) (v : BaseVertex) :
     ¬ InGadget k (baseVertex v) := by
   have hv := v.isLt
   change ¬ (12 + 7 * k.val ≤ v.val ∧ v.val < 12 + 7 * k.val + 7)
-  omega
-
-theorem gadgetVertex_ne_baseVertex (k : GadgetId) (i : Fin 7) (v : BaseVertex) :
-    gadgetVertex k i ≠ baseVertex v := by
-  intro h
-  exact baseVertex_not_inGadget k v (h ▸ gadgetVertex_mem k i)
-
-theorem gadget_disjoint {k l : GadgetId} (hkl : k ≠ l) (v : Vertex) :
-    InGadget k v → ¬ InGadget l v := by
-  intro hk hl
-  have hval : k.val ≠ l.val := fun h => hkl (Fin.ext h)
-  unfold InGadget at hk hl
   omega
 
 def directEdge (k : GadgetId) : Edge :=
@@ -534,10 +484,6 @@ def crossingEdges (k : GadgetId) : List Edge :=
 def closureEdges (k : GadgetId) : List Edge :=
   PetersenExpansion.Data.edges.filter (fun e => decide (InClosedGadget k e))
 
-theorem mem_insideEdges (k : GadgetId) (e : Edge) :
-    e ∈ insideEdges k ↔ e ∈ edgeSet ∧ Inside k e := by
-  simp only [insideEdges, List.mem_filter, decide_eq_true_eq, mem_edgeSet]
-
 theorem mem_crossingEdges (k : GadgetId) (e : Edge) :
     e ∈ crossingEdges k ↔ e ∈ edgeSet ∧ Crossing k e := by
   simp only [crossingEdges, List.mem_filter, decide_eq_true_eq, mem_edgeSet]
@@ -564,13 +510,6 @@ theorem closureEdges_eq (k : GadgetId) :
       [directEdge k, leftAttachment k, rightAttachment k] ++ insideEdges k := by
   fin_cases k <;> decide +kernel
 
-theorem closureEdges_nodup (k : GadgetId) : (closureEdges k).Nodup := by
-  fin_cases k <;> decide +kernel
-
-theorem crossingEdges_nodup (k : GadgetId) : (crossingEdges k).Nodup := by
-  rw [crossingEdges_eq]
-  fin_cases k <;> decide +kernel
-
 /-- Membership in the two-edge cut, with actual graph membership included. -/
 theorem crossing_iff (k : GadgetId) (e : Edge) :
     e ∈ edgeSet ∧ Crossing k e ↔ e = leftAttachment k ∨ e = rightAttachment k := by
@@ -591,22 +530,8 @@ theorem crossing_filter_eq (k : GadgetId) :
   simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
   exact crossing_iff k e
 
-theorem closure_filter_eq (k : GadgetId) :
-    edgeSet.filter (InClosedGadget k) =
-      insert (directEdge k) (insert (leftAttachment k)
-        (insert (rightAttachment k) (edgeSet.filter (Inside k)))) := by
-  ext e
-  simp only [Finset.mem_filter, Finset.mem_insert, ← mem_insideEdges]
-  exact closure_iff k e
-
 theorem directEdge_mem (k : GadgetId) : directEdge k ∈ edgeSet :=
   ((closure_iff k (directEdge k)).mpr (Or.inl rfl)).1
-
-theorem leftAttachment_mem (k : GadgetId) : leftAttachment k ∈ edgeSet :=
-  ((crossing_iff k (leftAttachment k)).mpr (Or.inl rfl)).1
-
-theorem rightAttachment_mem (k : GadgetId) : rightAttachment k ∈ edgeSet :=
-  ((crossing_iff k (rightAttachment k)).mpr (Or.inr rfl)).1
 
 theorem inside_card (k : GadgetId) :
     (edgeSet.filter (Inside k)).card = 20 := by
@@ -615,23 +540,6 @@ theorem inside_card (k : GadgetId) :
   change (insideEdges k).toFinset.card = 20
   rw [List.toFinset_card_of_nodup (insideEdges_spec k).2]
   exact (insideEdges_spec k).1
-
-theorem crossing_card (k : GadgetId) :
-    (edgeSet.filter (Crossing k)).card = 2 := by
-  change (PetersenExpansion.Data.edges.toFinset.filter (Crossing k)).card = 2
-  rw [List.filter_toFinset]
-  change (crossingEdges k).toFinset.card = 2
-  rw [List.toFinset_card_of_nodup (crossingEdges_nodup k), crossingEdges_eq]
-  rfl
-
-theorem closure_card (k : GadgetId) :
-    (edgeSet.filter (InClosedGadget k)).card = 23 := by
-  change (PetersenExpansion.Data.edges.toFinset.filter (InClosedGadget k)).card = 23
-  rw [List.filter_toFinset]
-  change (closureEdges k).toFinset.card = 23
-  rw [List.toFinset_card_of_nodup (closureEdges_nodup k), closureEdges_eq,
-    List.length_append, (insideEdges_spec k).1]
-  rfl
 
 def incidentEdgeIds (v : BaseVertex) : List GadgetId :=
   (List.finRange 18).filter (fun k => decide (IncidentAt v k))
@@ -647,19 +555,6 @@ theorem incidentEdgeIds_spec (v : BaseVertex) :
 /-- On an incident base edge, choose the attachment at the given endpoint. -/
 def attachmentAt (v : BaseVertex) (k : GadgetId) : Edge :=
   if (baseEdge k).1 = v then leftAttachment k else rightAttachment k
-
-theorem attachmentAt_left (k : GadgetId) :
-    attachmentAt (baseEdge k).1 k = leftAttachment k := by
-  simp [attachmentAt]
-
-theorem attachmentAt_right (k : GadgetId) :
-    attachmentAt (baseEdge k).2 k = rightAttachment k := by
-  have hne : (baseEdge k).1 ≠ (baseEdge k).2 := by
-    intro h
-    have hlt := baseEdge_increasing k
-    rw [h] at hlt
-    exact (Nat.lt_irrefl _ hlt)
-  simp [attachmentAt, hne]
 
 def AtVertex (v : Vertex) (e : Edge) : Prop :=
   e.1 = v ∨ e.2 = v
@@ -685,32 +580,6 @@ theorem incidentEdges_eq (v : BaseVertex) :
 theorem incidentEdges_nodup (v : BaseVertex) : (incidentEdges v).Nodup := by
   rw [incidentEdges_eq]
   fin_cases v <;> decide +kernel
-
-theorem incidentEdges_length (v : BaseVertex) : (incidentEdges v).length = 6 := by
-  simp only [incidentEdges_eq, expectedIncidentEdges, List.length_append,
-    List.length_map, (incidentEdgeIds_spec v).1]
-
-theorem incident_iff (v : BaseVertex) (e : Edge) :
-    e ∈ edgeSet ∧ AtVertex (baseVertex v) e ↔
-      ∃ k : GadgetId, IncidentAt v k ∧
-        (directEdge k = e ∨ attachmentAt v k = e) := by
-  rw [← mem_incidentEdges, incidentEdges_eq, expectedIncidentEdges, List.mem_append]
-  simp only [List.mem_map, mem_incidentEdgeIds]
-  constructor
-  · rintro (⟨k, hk, he⟩ | ⟨k, hk, he⟩)
-    · exact ⟨k, hk, Or.inl he⟩
-    · exact ⟨k, hk, Or.inr he⟩
-  · rintro ⟨k, hk, he | he⟩
-    · exact Or.inl ⟨k, hk, he⟩
-    · exact Or.inr ⟨k, hk, he⟩
-
-theorem incident_card (v : BaseVertex) :
-    (edgeSet.filter (AtVertex (baseVertex v))).card = 6 := by
-  change (PetersenExpansion.Data.edges.toFinset.filter (AtVertex (baseVertex v))).card = 6
-  rw [List.filter_toFinset]
-  change (incidentEdges v).toFinset.card = 6
-  rw [List.toFinset_card_of_nodup (incidentEdges_nodup v)]
-  exact incidentEdges_length v
 
 end PetersenExpansion.Topology
 

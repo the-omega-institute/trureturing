@@ -116,7 +116,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/EvenCycleDecomposition/PetersenExpans
 
 *Commentary.*
 
-The displayed lists pass the checks for 414 edges, normalized order, degree six, cycle length and distinct vertices, nonempty vertex-disjoint color classes, and exact edge multiplicities. The word and edge-set interpretation of these checks gives the colored decomposition of the witness.
+The displayed lists pass the checks for 414 edges, normalized order, degree six, cycle length and distinct vertices, and exact edge multiplicities. Each of the five colors occurs, and distinct cycles within each color are vertex-disjoint. The word and edge-set interpretation of these checks gives the colored decomposition of the witness.
 
 ## References
 
