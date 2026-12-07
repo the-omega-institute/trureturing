@@ -577,7 +577,8 @@ private def rectangleEquiv (k L : ℕ) :
     fun i => Nat.le_of_lt_succ (v.val i.rev).isLt⟩⟩
   left_inv p := Subtype.ext (funext fun i => by simp)
   right_inv v := Subtype.ext (funext fun i => Fin.ext (by simp))
-private theorem gauss_lattice (k L : ℕ) :
+/-- The Gaussian polynomial for a `k` by `L` rectangle counts bounded cut tuples by rank. -/
+theorem gauss_lattice (k L : ℕ) :
     gauss (L + k) k = ∑ p : Point k L, X ^ rank p.val := by
   rw [CylindricPartition.LiUncu.gauss_rectangle]
   rw [← (rectangleEquiv k L).sum_comp (fun v : {v : Fin k → Fin (L + 1) // Antitone v} =>
