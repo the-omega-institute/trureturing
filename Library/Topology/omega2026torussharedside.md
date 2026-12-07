@@ -164,6 +164,28 @@ eight.
 
 [Proof, replay and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7482201543)
 
+### Exclusion at every boundary rank with two active centres
+
+The signed lower-rank transfer excludes ranks through six.
+At the critical rank-six edge the active groups veto its unique
+exterior face, whose boundary forces the physical spare coefficient
+to vanish. The rank-eight computation excludes all saturated
+coherent support spans over the exact rational signed equations.
+
+At rank seven the saturated support images must span the full
+four-dimensional period kernel. Four five-face carrier overlays
+remain. The actual second-anchor potentials exclude the overlay
+with added faces 036 and 236. On the other three overlays the two
+anchor rims force the common exterior homology class onto the rim
+line. The exact terminal area test has zero survivors among
+3,064 kernels. Together with the rank-nine and rank-ten results
+this excludes the entire two-active-centre placement with two
+active matches and one independent inactive ordinary period.
+
+[Lower ranks](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7483717891)
+· [Rank eight](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7483801810)
+· [Final proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7485147996)
+
 ## Two transverse bare edges in the three-edge path
 
 Suppose the two actual two-side triangles share a nonflat edge
