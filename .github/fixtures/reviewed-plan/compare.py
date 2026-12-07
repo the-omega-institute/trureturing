@@ -113,6 +113,29 @@ evidence = dict(source=claims['source'],file_count=len(observed),scope=scope,
                 manifest_sha256=declaration['manifest_sha256'])
 (output/'historical-inputs.json').write_text(json.dumps(evidence,indent=2)+'\n')
 print('Scribe resolved the checked historical input binding',declaration['files_sha256'],flush=True)
+manifest = historical/'lean-report-inputs.json'
+original_registration = json.loads(manifest.read_bytes())
+deployed_registration = json.loads((baseline/'lean-report-inputs.json').read_bytes())
+assert run('git','show',os.environ['HOST']+':lean-report-inputs.json',cwd=baseline) == (baseline/'lean-report-inputs.json').read_bytes()
+effective = json.loads(manifest.read_bytes())
+# Use the installed owners' published bindings around the reviewed Inspector selection.
+historical_scope = original_registration['producer_scopes']['lean-report']['include']
+def inspector(rule):
+    return rule['pattern'].startswith('tools/lean-inspector/')
+members = [r for r in historical_scope if inspector(r)]
+assert len(members)==len(claims['files']) and all(not r['optional'] for r in members)
+assert {r['pattern'] for r in members}==set(claims['files'])
+deployed_scopes = deployed_registration['producer_scopes']
+effective['producer_scopes'] = dict(deployed_scopes)
+rules = deployed_scopes['lean-report']['include']
+effective['producer_scopes']['lean-report'] = dict(deployed_scopes['lean-report'],include=[r for r in rules if not inspector(r)]+members)
+assert original_registration['report_modules']==deployed_registration['report_modules']
+assert original_registration['inspector_sources']==deployed_registration['inspector_sources']
+manifest.write_text(json.dumps(effective,indent=2)+'\n')
+run('git','add','--',manifest)
+(output/'installed-producer-registrations.json').write_text(json.dumps(dict(host=os.environ['HOST'],
+    reviewed=issuer,preserved_inspector=[r['pattern'] for r in members],original_sha256=hashlib.sha256((reviewed/'lean-report-inputs.json').read_bytes()).hexdigest(),
+    effective_sha256=hashlib.sha256(manifest.read_bytes()).hexdigest()),indent=2)+'\n')
 run(planner,'plan',scope,changed,scribe,output/'plan')
 def compare(area):
     actual=json.loads((area/'plan.json').read_bytes())

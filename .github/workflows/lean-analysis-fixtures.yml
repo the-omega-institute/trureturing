@@ -45,6 +45,7 @@ jobs:
             /Meta/benchmark-producer-inputs/mise.toml
             /Meta/local-ci-paths/mise.toml
             /Meta/ci-unit-definition/mise.toml
+            /lean-report-inputs.json
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing-tools
