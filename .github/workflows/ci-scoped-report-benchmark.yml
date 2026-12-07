@@ -393,6 +393,17 @@ jobs:
       - name: Start the shared request accounting domain
         if: inputs.request_cgroup
         run: /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" start
+      - name: Run the archived candidate sampler against the prepared compiler
+        env:
+          SMOKE: 'true'
+          REQUEST_CGROUP: 'true'
+        run: |
+          area="$RUNNER_TEMP/bench"
+          mkdir "$RUNNER_TEMP/compiled-pair"
+          cp "$area/compiled.json" "$RUNNER_TEMP/compiled-pair/compiled.json"
+          /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" measure tools/benchmarks/scoped_report.py round --area "$area" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results"
+          mv "$RUNNER_TEMP/results" "$RUNNER_TEMP/compiled-pair/original"
+          cmp "$area/compiled.json" "$RUNNER_TEMP/compiled-pair/compiled.json"
       - name: Measure requests and run the scoped consumers
         env:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
@@ -417,6 +428,43 @@ jobs:
           else
             "${reader[@]}" python3 -B tools/benchmarks/scoped_report.py "${args[@]}"
           fi
+      - name: Compare the archived and selected requests on this compiler inventory
+        run: |
+          python3 -B - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          temp = Path(os.environ["RUNNER_TEMP"])
+          capture = temp / "compiled-pair"
+          observed = temp / "results"
+          sha = lambda buf: hashlib.sha256(buf).hexdigest()
+          compiler = (capture / "compiled.json").read_bytes()
+          assert compiler == (temp / "bench/compiled.json").read_bytes()
+          entries = json.loads(compiler)
+          assert entries and all(sha(Path(path).read_bytes()) == digest for path,digest in entries.items())
+          expected = {f"218-0-local-{mode}.json" for mode in ("direct-1","direct-2","lake-1")}
+          old = capture / "original"
+          assert {p.name for p in old.glob("*.json")} == {p.name for p in observed.glob("*.json")} == expected
+          proofs = {}
+          for name in sorted(expected):
+              prior = json.loads((old/name).read_bytes())
+              current = json.loads((observed/name).read_bytes())
+              assert prior["compiled_sha256"] == current["compiled_sha256"] == sha(compiler)
+              for k in ("scope","round","driver","scenario","workers","snapshot","pin","run","image","integration",
+                        "compiled_modules","input_scope_hash","source_inputs_sha256","production_origin","semantic_origins_sha256",
+                        "extracted","classified","restored","download_bytes","outputs","consumers","verdicts"):
+                  assert prior[k] == current[k], (name,k)
+              assert prior["request_cgroup"]["status"] == current["request_cgroup"]["status"] == 0
+              assert prior["request_cgroup"]["parent"] == current["request_cgroup"]["parent"]
+              assert prior["request_cgroup"]["name"] != current["request_cgroup"]["name"]
+              proofs[name] = {"archived_sha256": sha((old/name).read_bytes()), "selected_sha256": sha((observed/name).read_bytes())}
+          shutil.copytree(observed,capture / "selected")
+          (capture / "result.json").write_text(json.dumps({"products": len(entries),"manifest": sha(compiler),"samples":proofs}))
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: archived-and-selected-compiler-pair
+          path: ${{ runner.temp }}/compiled-pair
+          if-no-files-found: error
       - name: Fetch the selected measurement protocol for the historical tools
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
