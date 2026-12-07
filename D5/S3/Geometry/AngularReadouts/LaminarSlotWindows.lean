@@ -20,13 +20,13 @@ def Laminar (ws : List Window) := ∀ u ∈ ws, ∀ v ∈ ws, compatible u v
 private def cuts (ws : List Window) (a b : ℕ) : List ℕ :=
   (a+1) :: ((ws.filter (fun w => decide (w.first=a ∧ a < w.last ∧ w.last < b))).map Window.last)
 
-private def divider (ws : List Window) (a b : ℕ) := (cuts ws a b).max (by simp [cuts])
+def divider (ws : List Window) (a b : ℕ) := (cuts ws a b).max (by simp [cuts])
 
 private theorem cut_mem (ws : List Window) (a b j : ℕ) :
     j ∈ cuts ws a b ↔ j=a+1 ∨ ∃ w ∈ ws, w.first=a ∧ a < w.last ∧ w.last < b ∧ w.last=j := by
   simp [cuts,and_assoc]
 
-private theorem bounds (ws : List Window) {a b : ℕ} (h : a+1 < b) :
+theorem bounds (ws : List Window) {a b : ℕ} (h : a+1 < b) :
     a < divider ws a b ∧ divider ws a b < b := by
   have mem := (cut_mem ws a b (divider ws a b)).mp (List.max_mem (l:=cuts ws a b) (by simp [cuts]))
   rcases mem with eq|⟨w,_,_,lo,hi,eq⟩ <;> omega
@@ -51,14 +51,14 @@ private theorem separates (ws : List Window) (lam : Laminar ws) {a b : ℕ}
     omega
 
 private def target (w : Window) := obs w.color - 1
-private def whole (ws : List Window) (a b : ℕ) (r : Fin 9) : Bool :=
+def whole (ws : List Window) (a b : ℕ) (r : Fin 9) : Bool :=
   ws.all (fun w => decide (w.first=a ∧ w.last=b → r=target w))
 
 private theorem whole_iff (ws : List Window) (a b : ℕ) (r : Fin 9) :
     whole ws a b r = true ↔ ∀ w ∈ ws, w.first=a → w.last=b → r=target w := by
   simp only [whole,List.all_eq_true,decide_eq_true_eq,and_imp]
 
-private def digits : Option Name → Finset (Fin 9)
+def digits : Option Name → Finset (Fin 9)
   | none => Finset.univ
   | some s => {delta s,-delta s}
 
@@ -175,7 +175,7 @@ instance (u v : Window) : Decidable (compatible u v) := by unfold compatible; in
 instance (ws : List Window) : Decidable (Laminar ws) :=
   inferInstanceAs (Decidable (∀ u ∈ ws, ∀ v ∈ ws, compatible u v))
 
-private def inputs (n : ℕ) (ws : List Window) : Bool :=
+def inputs (n : ℕ) (ws : List Window) : Bool :=
   ws.all (fun w => decide (w.first ≤ w.last ∧ w.last ≤ n ∧ (w.first=w.last → target w=0)))
 
 /-- Explicit masks are indexed once per leaf. The input checks also cover zero-length windows. -/

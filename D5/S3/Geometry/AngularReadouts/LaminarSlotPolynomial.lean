@@ -85,7 +85,7 @@ variable {A B R : Type*} [Fintype A] [Fintype B] [CommSemiring R]
 def weight (key : A → State) (w : A → R) (t : State) : R :=
   ∑ a, if key a=t then w a else 0
 
-private theorem collect (k : A → State) (w : A → R) (f : State → R) :
+theorem collect (k : A → State) (w : A → R) (f : State → R) :
     ∑ x, weight k w x * f x = ∑ a, w a * f (k a) := by
   classical
   simp only [weight,Finset.sum_mul,ite_mul,zero_mul]
