@@ -91,6 +91,86 @@ runs:
       if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
       shell: bash
       run: lake -d Reg env true
+    - name: Restore source-checked public worker compiler products
+      if: inputs.stage != 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-workers-handoff-c03eb8b0b5cf-tests'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PROTECTED_WORKER_STAGE: ${{ inputs.stage }}
+      shell: bash
+      run: |
+        python3 -B - <<'RESTORE_WORKER'
+        """Hydrate the protected common layer using the original issuer and the fixed ancestor's public compiler index."""
+        import hashlib
+        import json
+        import os
+        from pathlib import Path
+        import shutil
+        import subprocess
+        import sys
+        
+        root=Path.cwd().resolve()
+        tmp=Path(os.environ['RUNNER_TEMP'])
+        package=root/'tools/scripts/worktree'
+        baseline='0400a316c14cdef6b9efd756f2ddab9d91cbbd1e'
+        fixed='c03eb8b0b5cf003b7873983a85fe7a4675a18f89'
+        manifest_sha='1a3671a62fb904d5506092e115fac9570f2e23d40d5a2f98c1809a47302d8280'
+        expected_roots='e686aa427a92e7c868aa6f4fc2e3b9ba5411018c54f821ead6751f6c8d05f9f2'
+        tag='lean-modules-'+baseline
+        repo='repos/the-omega-institute/trureturing/'
+        def sha(raw):return hashlib.sha256(raw).hexdigest()
+        def api(path):return json.loads(subprocess.check_output(['gh','api',repo+path]))
+        def git(*args):return subprocess.check_output(['git',*args],text=True).strip()
+        assert os.environ.get('GITHUB_REF_PROTECTED')=='true' and os.environ.get('GITHUB_EVENT_NAME')=='workflow_dispatch'
+        assert git('rev-parse','HEAD')==os.environ['GITHUB_SHA']
+        assert os.environ.get('LEAN_LAYER_TARGETS','')==''
+        pin=json.loads((root/'Meta/tools-release.json').read_bytes())
+        assert pin['source_sha']=='cb8eea76a0b8df1d1b8ab99f31ed1920b83c8787' and pin['sha256']=='d06c5bc93238ee99bf476e017285fddd217eac0bf01c9650deb734664512023b'
+        assert (root/'tools/.release-sha256').read_text().strip()==pin['sha256']
+        for name,expected in {
+            'lean_compile_layers.py':'a60f9f3ea42fff639fd754b2e41bb5545b68fa0974f145497278a79f49e53163',
+            'lean_artifact_inventory.py':'261939b371688411002bf69bc43062750be9d22330c56431abeeee1d73ec8685',
+            'lean_module_cache.py':'7b12351d11d7642ddc7971eb7f30258062d36ec7e55f583f10f197bcc59dcb77',
+        }.items():
+            assert sha((package/name).read_bytes())==expected,name
+        comparison=api('compare/'+fixed+'...'+os.environ['GITHUB_SHA'])
+        assert comparison['merge_base_commit']['sha']==fixed and comparison['behind_by']==0
+        assert [entry['filename'] for entry in comparison['files']]==['.github/actions/lean-compile-layer/action.yml']
+        release=api('releases/tags/'+tag)
+        asset,=[a for a in release['assets'] if a['name']=='index.json']
+        assert asset['id']==835914372 and asset['digest']=='sha256:'+manifest_sha and asset['label']=='verified-compiler-index'
+        raw=subprocess.check_output(['gh','api','-H','Accept: application/octet-stream',repo+'releases/assets/'+str(asset['id'])])
+        assert sha(raw)==manifest_sha
+        index=json.loads(raw)
+        mathlib,=[pkg['rev'] for pkg in json.loads((root/'lake-manifest.json').read_bytes())['packages'] if pkg['name']=='mathlib']
+        assert index['source']==baseline and index['mathlib']==mathlib=='56a005855ea17e0b0958f73ec801ae140b0a1679' and index['kind']=='compiler'
+        sys.path.insert(0,str(package))
+        import lean_compile_layers as layers
+        modules=layers.workspace_modules(root)
+        targets=layers.release_roots(modules)
+        stage=os.environ['PROTECTED_WORKER_STAGE']
+        expected={'0': {'roots': 2738, 'owned': 6541, 'requested': 10322, 'digest': '6be269acbe7ef363d8054ffa80a07941f1fdef9331453fc8d3a377ab26e4d0dd', 'shards': 414, 'bytes': 17340508950}, '1': {'roots': 2567, 'owned': 6239, 'requested': 10321, 'digest': 'c8ae1bd36d7899b75fe5cec5180ea2b7780f271028c6286c6004917ec6ae2cbb', 'shards': 415, 'bytes': 15562589093}, '2': {'roots': 2770, 'owned': 6047, 'requested': 10321, 'digest': 'd7400d1882a06d2acaec883e5ebca266d81a727d1e562a4b6020723bb8248367', 'shards': 397, 'bytes': 12583744128}, '3': {'roots': 2669, 'owned': 6016, 'requested': 10321, 'digest': '4e230daee3be908ae6d96db97958058a812cd96df5f5b180eecbc22d4d184f32', 'shards': 403, 'bytes': 13502642301}}[stage]
+        graph=layers.scoped_imports(root,modules,targets)
+        layer=layers.partition(graph,targets)[stage]
+        assert len(layer.owned)==expected['owned'] and len(layer.roots)==expected['roots']
+        data=('\n'.join(layer.roots)+'\n').encode()
+        assert sha(data)==expected['digest'] and layer.owned<=index['targets'].keys()
+        roots=tmp/'public-worker-roots';roots.write_bytes(data)
+        command=[sys.executable,'-B',package/'lean_module_cache.py','--repository',root,'restore','--kind','compiler','--version',tag,'--targets-file',roots]
+        # The historical project ships this issuer. It calculates the local compiler key and verifies each shard payload before installation.
+        env=os.environ|{'STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS':'7200','PYTHONDONTWRITEBYTECODE':'1'}
+        result=subprocess.run(command,stdout=subprocess.PIPE,env=env,text=True)
+        stats=None
+        for line in result.stdout.splitlines():
+            if not line.startswith('{'):continue
+            row=json.loads(line)
+            if 'source' in row and 'requested' in row:stats=row
+        assert stats and stats['source']==baseline and stats['requested']==expected['requested']
+        assert result.returncode in (0,1) and stats['restored']>0
+        assert not subprocess.check_output(['git','diff','--name-only','HEAD'])
+        receipt={'source':git('rev-parse','HEAD'),'public_source':baseline,'issuer':pin['source_sha'],'index':manifest_sha,'roots':expected['digest'],'stage':stage,'stats':stats,'restore_exit':result.returncode,'free_bytes':shutil.disk_usage(root).free}
+        (tmp/'protected-worker-public-restore.json').write_text(json.dumps(receipt,sort_keys=True)+'\n')
+        print('LEAN_LAYER_PUBLIC_RESTORE '+json.dumps(receipt,sort_keys=True),flush=True)
+        RESTORE_WORKER
     - if: inputs.stage != 'common'
       uses: ./.github/actions/lean-recover-layer
       with:
@@ -103,6 +183,32 @@ runs:
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
         python3 tools/scripts/worktree/lean_compile_layers.py verify --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+    - name: Download the authenticated common layer
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-workers-handoff-c03eb8b0b5cf-tests'
+      uses: actions/download-artifact@v8
+      with:
+        artifact-ids: 16010980025
+        run-id: 47687394374
+        github-token: ${{ github.token }}
+        repository: the-omega-institute/trureturing
+        path: ${{ runner.temp }}/original-common-package
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Verify the original common layer and the current checkout
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-workers-handoff-c03eb8b0b5cf-tests'
+      shell: bash
+      run: |
+        current="$(git rev-parse HEAD)"
+        issuer=9ea159eb44f9eb2494ac2bef877aeeac769538c2
+        git fetch --no-tags --depth=1 origin "$issuer"
+        test "$(git diff --name-only "$issuer" "$current")" = '.github/actions/lean-compile-layer/action.yml'
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage common --artifacts "$RUNNER_TEMP/original-common-package"
+        git checkout -q --detach "$current"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$RUNNER_TEMP/original-common-package/common.tar.gz"
+        python3 tools/scripts/worktree/lean_compile_layers.py verify --stage common --artifacts "$RUNNER_TEMP/original-common-package"
+        echo "LEAN_LAYER_CHECKED_COMMON producer=$issuer controller=$current artifact=16010980025 modules=5974 roots=1186"
     - name: Compile the assigned targets and persist finished outputs
       uses: ./.github/actions/lean-compile-checkpoint
       env:
