@@ -75,5 +75,8 @@ internal sealed class OboudiStarlikeTotalityRefutationDocument : IScribeDocument
                     + "placing both greatest real roots in (−1/4, −2/9). The polynomial of B minus "
                     + "that of A is −320/4782969 at −2/9 and 9/78125 at −1/5. These points refute "
                     + "GraphAtLeast(A, B) and GraphAtLeast(B, A), respectively."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("oboudi-2013-starlike-tree-totality"),
+                ResolutionKind.Refuted)))));
 }
