@@ -10,7 +10,7 @@ $$\forall A:\operatorname{Finset}\left(\mathbb{Z}\right), \operatorname{Complete
 
 *Formalization.* `D5/S3/Arith/AgamaCompleteSubsetCount/Families.Complete` (`✓ std3`).
 
-*Citation.* Theophilus Agama (2020). *Complete Sets*. DOI: [10.1007/s13226-020-0433-5](https://doi.org/10.1007/s13226-020-0433-5). URL: <https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf>.
+*Citation.* Theophilus Agama (2020). *Complete Sets*. DOI: [10.1007/s13226-020-0433-5](https://doi.org/10.1007/s13226-020-0433-5). URL: <https://arxiv.org/abs/1802.05124v2>.
 
 *Commentary.*
 
@@ -22,7 +22,7 @@ $$\forall N:\mathbb{N}, \operatorname{completeCount}\left(N\right) = \lvert \{ A
 
 *Formalization.* `D5/S3/Arith/AgamaCompleteSubsetCount/Families.completeCount` (`✓ std3`).
 
-*Citation.* Theophilus Agama (2020). *Complete Sets*. DOI: [10.1007/s13226-020-0433-5](https://doi.org/10.1007/s13226-020-0433-5). URL: <https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf>.
+*Citation.* Theophilus Agama (2020). *Complete Sets*. DOI: [10.1007/s13226-020-0433-5](https://doi.org/10.1007/s13226-020-0433-5). URL: <https://arxiv.org/abs/1802.05124v2>.
 
 *Commentary.*
 

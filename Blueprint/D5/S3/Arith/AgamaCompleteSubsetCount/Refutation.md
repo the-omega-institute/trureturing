@@ -10,7 +10,7 @@ $$claim \iff \operatorname{IsBigO}\left(atTop, \Lambda N:\mathbb{N}, \operatorna
 
 *Formalization.* `D5/S3/Arith/AgamaCompleteSubsetCount/Refutation.claim` (`✓ std3`).
 
-*Citation.* Theophilus Agama (2020). *Complete Sets*. DOI: [10.1007/s13226-020-0433-5](https://doi.org/10.1007/s13226-020-0433-5). URL: <https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf>.
+*Citation.* Theophilus Agama (2020). *Complete Sets*. DOI: [10.1007/s13226-020-0433-5](https://doi.org/10.1007/s13226-020-0433-5). URL: <https://arxiv.org/abs/1802.05124v2>.
 
 *Commentary.*
 
