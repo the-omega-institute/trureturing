@@ -34,7 +34,8 @@ def nearPairCount {n : ℕ} (M : ℕ) (γ : Fin n → ℝ) : ℕ :=
 private def phase (x : ℝ) : ℂ :=
   Complex.exp ((x : ℂ) * Complex.I)
 
-private def exponentialSum (M : ℕ) (t : ℝ) : ℂ :=
+/-- The unnormalized sum of the first `M` complex phases at angle `t`. -/
+def exponentialSum (M : ℕ) (t : ℝ) : ℂ :=
   ∑ r ∈ range M, phase ((r : ℝ) * t)
 
 private def pairedFejerKernel (M : ℕ) (t : ℝ) : ℝ :=
@@ -216,7 +217,8 @@ private theorem cross_term (n : ℕ) (t : ℝ) :
   rw [hidx, Nat.cast_sub (Nat.le_of_lt hrlt)]
   ring
 
-private theorem normSq_exponentialSum (M : ℕ) (t : ℝ) :
+/-- Pairing positive and negative lags gives the squared norm of the phase sum. -/
+theorem normSq_exponentialSum (M : ℕ) (t : ℝ) :
     Complex.normSq (exponentialSum M t) =
       (M : ℝ) + 2 * ∑ k ∈ range (M - 1),
         ((M : ℝ) - ((k + 1 : ℕ) : ℝ)) *

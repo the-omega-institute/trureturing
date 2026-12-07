@@ -78,7 +78,7 @@ private theorem recovers (A : Frame) : content 1 1 1 1 A = A := by
 private theorem nonnegativeEnergy (A : Frame) : 0 ≤ frameEnergy A :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
 
-/-- Sharp lower and upper Frobenius energy bounds for a nonsingular pooled response. -/
+/-- Sharp Frobenius energy bounds on the closed visibility range, including its singular endpoint. -/
 theorem pooled_energy_bounds (g : ℝ) (lower : -(1/2 : ℝ) ≤ g) (upper : g ≤ 1) (A : Frame) :
     ((1+2*g)/3)^2 * frameEnergy A ≤ frameEnergy (pooledResponse g A) ∧
     frameEnergy (pooledResponse g A) ≤ frameEnergy A := by

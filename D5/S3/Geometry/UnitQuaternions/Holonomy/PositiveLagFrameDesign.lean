@@ -6,6 +6,7 @@
    utility: none
    digest: Triangular positive-lag sampling uniquely minimizes worst-case clock conditioning. -/
 
+import D5.S3.Zeros.Repulsion.FejerNearCollisionBound
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Algebra.Order.Monoid.Unbundled.WithTop
@@ -127,60 +128,18 @@ noncomputable def phasorSum (n : ℕ) (θ : ℝ) : ℂ := ∑ j ∈ Finset.range
 noncomputable def harmonics (n : ℕ) (θ : ℝ) : ℝ :=
   ∑ k ∈ Finset.range n, ((n : ℝ) - k) * Real.cos ((k+1 : ℕ)*θ)
 
-private theorem harmonics_succ (n : ℕ) (θ : ℝ) :
-    harmonics (n+1) θ = harmonics n θ + ∑ k ∈ Finset.range (n+1), Real.cos ((k+1 : ℕ)*θ) := by
-  simp only [harmonics, Nat.cast_succ, Finset.sum_range_succ (n := n)]
-  have coeff : (n : ℝ) + 1 - n = 1 := by ring
-  rw [coeff, one_mul, ← add_assoc, ← Finset.sum_add_distrib]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro k _
-  ring
-
 private theorem phase_re (θ : ℝ) (j : ℕ) : (phase θ j).re = Real.cos (j*θ) := by
   exact Complex.exp_ofReal_mul_I_re _
 
-private theorem phase_im (θ : ℝ) (j : ℕ) : (phase θ j).im = Real.sin (j*θ) := by
-  exact Complex.exp_ofReal_mul_I_im _
-
-private theorem refl_sum (n : ℕ) (θ : ℝ) :
-    (∑ j ∈ Finset.range (n+1), Real.cos (((n+1 : ℕ) - (j:ℝ))*θ)) =
-      ∑ j ∈ Finset.range (n+1), Real.cos ((j+1 : ℕ)*θ) := by
-  rw [← Finset.sum_range_reflect (fun j : ℕ => Real.cos ((j+1 : ℕ)*θ)) (n+1)]
-  apply Finset.sum_congr rfl
-  intro j hj
-  have hj' : j ≤ n := by simpa [Finset.mem_range] using (Nat.le_of_lt_succ (Finset.mem_range.mp hj))
-  congr 2
-  have h : n+1-1-j = n-j := by omega
-  rw [h, Nat.cast_add (n-j) 1, Nat.cast_sub hj']
-  push_cast
-  ring
-
-/-- Fejér's nonnegative square, in the exact indexing of the permitted lags. -/
 private theorem normSq_fejer (n : ℕ) (θ : ℝ) :
     Complex.normSq (phasorSum n θ) = (n+1 : ℕ) + 2*harmonics n θ := by
-  induction n with
-  | zero => simp [phasorSum, phase, harmonics]
-  | succ n ih =>
-      have added : phasorSum (n+1) θ = phasorSum n θ + phase θ (n+1) := by
-        exact Finset.sum_range_succ _ _
-      have cross : (phasorSum n θ).re * (phase θ (n+1)).re +
-          (phasorSum n θ).im * (phase θ (n+1)).im =
-          ∑ k ∈ Finset.range (n+1), Real.cos ((k+1 : ℕ)*θ) := by
-        simp only [phasorSum, Complex.re_sum, Complex.im_sum, phase_re, phase_im,
-          Finset.sum_mul, ← Finset.sum_add_distrib]
-        rw [← refl_sum]
-        apply Finset.sum_congr rfl
-        intro j _
-        rw [show (((n+1 : ℕ) - (j:ℝ))*θ) = (n+1 : ℕ)*θ - j*θ by ring, Real.cos_sub]
-        ring
-      have unit : Complex.normSq (phase θ (n+1)) = 1 := by
-        rw [Complex.normSq_apply, phase_re, phase_im]
-        nlinarith [Real.sin_sq_add_cos_sq ((n+1 : ℕ)*θ)]
-      rw [added, harmonics_succ]
-      simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, Nat.cast_succ] at ih unit ⊢
-      push_cast at cross
-      nlinarith only [cross, unit, ih]
+  change Complex.normSq (D5.S3.Zeros.Repulsion.FejerNearCollisionBound.exponentialSum (n+1) θ) = _
+  rw [D5.S3.Zeros.Repulsion.FejerNearCollisionBound.normSq_exponentialSum, harmonics, Nat.add_sub_cancel]
+  congr 2
+  apply Finset.sum_congr rfl
+  intro k _
+  push_cast
+  ring
 
 noncomputable def triangle (n k : ℕ) : ℝ :=
   2 * ((n : ℝ) - k) / ((n : ℝ) * (n+1 : ℕ))
@@ -332,7 +291,7 @@ private theorem root_cos (n j k : ℕ) : ((root n ^ k)^j).re =
 
 /-- All the allowed positive harmonics average to the same value on the
 nonidentity roots of unity. -/
-theorem nonidentity_root_mean (n : ℕ) (_hn : 0 < n) (k : ℕ) (hk : 1 ≤ k) (hkn : k ≤ n) :
+theorem nonidentity_root_mean (n : ℕ) (k : ℕ) (hk : 1 ≤ k) (hkn : k ≤ n) :
     (∑ j ∈ Finset.range n, Real.cos ((k:ℝ)*((j+1 : ℕ)*seed n))) / n = -(1/(n:ℝ)) := by
   let p := root n ^ k
   have p1 : p ≠ 1 := (primitive n).pow_ne_one_of_pos_of_lt (by omega) (by omega)
@@ -531,7 +490,7 @@ private theorem clock_value (n : ℕ) (w : ℕ → ℝ)
       intro k hk
       rw [← Finset.mul_sum]
       have km := Finset.mem_range.mp hk
-      have e := nonidentity_root_mean n (by omega) (k+1) (by omega) (by omega)
+      have e := nonidentity_root_mean n (k+1) (by omega) (by omega)
       congr 1
       have hn : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
       apply (div_left_inj' hn).1
@@ -740,7 +699,7 @@ theorem rootClock_reads_floor (n : ℕ) (hn : 0 < n) (w : ℕ → ℝ)
       unfold rootClock
       rw [averagedPairs_cosine, mul_one]
       congr 1
-      have mean := nonidentity_root_mean n hn (k + 1) (by omega)
+      have mean := nonidentity_root_mean n (k + 1) (by omega)
         (by simpa using Nat.succ_le_of_lt (Finset.mem_range.mp hk))
       convert mean using 4 ; ring
     _ = -(1 / (n : ℝ)) := by rw [← Finset.sum_mul, hw, one_mul]

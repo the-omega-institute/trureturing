@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/Holonomy/PositiveLagFrameDesign.
 
 *Commentary.*
 
-Adding 1/n to the triangular average gives the squared modulus of the sum of the first n+1 phasors, divided by n(n+1).
+For positive n, adding 1/n to the triangular average gives the squared modulus of the sum of the first n+1 phasors, divided by n(n+1).
 
 **Theorem 1.2 (Uniqueness of the minimax distribution).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/Holonomy/PositiveLagFrameDesign.
 
 *Commentary.*
 
-Averaging the nonidentity roots of unity gives all of the first n cosine moments equal to -1/n. The resulting clock gives condition 3n/(n-2) at unit delay for every normalized distribution over those lags.
+For n at least three, averaging the nonidentity roots of unity gives all of the first n cosine moments equal to -1/n. The resulting clock gives condition 3n/(n-2) at unit delay for every normalized distribution over those lags.
 
 **Theorem 1.4 (One or two sampled lags can be singular).**
 
@@ -60,3 +60,4 @@ For one or two permitted positive lags every normalized distribution has a symme
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/Holonomy/PositiveLagFrameDesign.one_or_two_singular`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/Holonomy/PositiveLagFrameDesign.triangle_positive_square`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/Holonomy/PositiveLagFrameDesign.triangular_minimax_weights`
+- Dependency: [D5/S3/Zeros/Repulsion/FejerNearCollisionBound](../../../Zeros/Repulsion/FejerNearCollisionBound.md)

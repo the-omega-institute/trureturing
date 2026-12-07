@@ -16,7 +16,7 @@ internal sealed class PositiveLagFrameDesignDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + "triangle_positive_square"),
                 H("The triangular cosine law is a nonnegative square"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Manuscript),
-                Blocks(Paragraph(Text("Adding 1/n to the triangular average gives the squared modulus of the sum of the first n+1 phasors, divided by n(n+1)."))),
+                Blocks(Paragraph(Text("For positive n, adding 1/n to the triangular average gives the squared modulus of the sum of the first n+1 phasors, divided by n(n+1)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("positive-lag-minimax"),
@@ -30,7 +30,7 @@ internal sealed class PositiveLagFrameDesignDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + "minimax_attaining_clock"),
                 H("A finite symmetric clock attains the lower bound"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Manuscript),
-                Blocks(Paragraph(Text("Averaging the nonidentity roots of unity gives all of the first n cosine moments equal to -1/n. The resulting clock gives condition 3n/(n-2) at unit delay for every normalized distribution over those lags."))),
+                Blocks(Paragraph(Text("For n at least three, averaging the nonidentity roots of unity gives all of the first n cosine moments equal to -1/n. The resulting clock gives condition 3n/(n-2) at unit delay for every normalized distribution over those lags."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("positive-lag-degeneracy"),

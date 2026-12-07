@@ -26,15 +26,8 @@ noncomputable def threeLag (s : ℝ) : ℝ :=
 
 theorem actual_width_one_three_lag_bound (s : ℝ) (hs : s ≠ 0) :
     condition (threeLag s) < (9 : WithTop ℝ) := by
-  have pos (i : ℕ) : 0 < actualWeight 1 i := by unfold actualWeight; positivity
-  have sum : Summable (actualWeight 1) := by
-    have base := actualBase_summable fun t => Complex.hasSum_ofReal.mp
-      (ActualKernelGlobalStrictPositivity.actual_cosine_hasSum _root_.riemannHypothesis t)
-    apply base.of_nonneg_of_le (fun i => (pos i).le)
-    intro i
-    unfold actualWeight baseWeight
-    rw [div_le_div_iff₀ (by positivity) (by positivity)]
-    norm_num
+  have pos (i : ℕ) : 0 < actualWeight 1 i := actualWeight_pos (by norm_num) i
+  have sum : Summable (actualWeight 1) := actualWeight_summable (by norm_num)
   let M := ∑' j, actualWeight 1 j
   have Mpos : 0 < M := (pos 0).trans_le (sum.le_tsum 0 (fun i _ => (pos i).le))
   let mass := fun i : ℕ => actualWeight 1 i / M
