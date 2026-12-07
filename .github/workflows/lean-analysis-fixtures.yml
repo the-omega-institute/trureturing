@@ -256,8 +256,12 @@ jobs:
           if-no-files-found: error
 
   worktree-removal-names:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'worktree-removal-names' && github.ref == 'refs/heads/integration-ci-worktree-41021-linux-names-tests'
-    runs-on: ubuntu-24.04
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'worktree-removal-names' && github.ref == 'refs/heads/integration-ci-worktree-41021-protected-fixtures-tests'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -283,6 +287,6 @@ jobs:
         run: python3 -IB .github/fixtures/worktree-removal-names/measure.py "$RUNNER_TEMP/named-removal.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: worktree-removal-names-linux-x64
+          name: worktree-protected-${{ matrix.runner }}
           path: ${{ runner.temp }}/named-removal.json
           if-no-files-found: error
