@@ -246,6 +246,25 @@ private theorem sheet_of_pure {f : Index → ℚ} (hf : f ≠ 0) {x z : ℚ} (hc
   have ez : z' = z := by linarith
   simpa [ex,ez] using hs
 
+/-- The sheet partial traces of normalized nonzero rational outer products
+are exactly the two-by-two sheets with a three-square rational deficit. -/
+theorem rational_pure_sheet_marginal (x z : ℚ) :
+    (∃ f : Index → ℚ, f ≠ 0 ∧
+      sheetTrace ((∑ i, f i ^ 2)⁻¹ • Matrix.vecMulVec f f) = sheet x z) ↔
+      ∃ i j k : ℚ, 1 - x ^ 2 - z ^ 2 = i ^ 2 + j ^ 2 + k ^ 2 := by
+  change (∃ f : Index → ℚ, f ≠ 0 ∧ sheetTrace (density f) = sheet x z) ↔ _
+  constructor
+  · rintro ⟨f, hf, h⟩
+    have hc : carries (density f) x z := by
+      rw [carries, h]
+      constructor <;> simp [sheet] <;> ring
+    obtain ⟨i, j, k, hs⟩ := (PureMatrix.image_iff x z).mp ⟨f, hf, hc⟩
+    exact ⟨i, j, k, by linarith only [hs]⟩
+  · rintro ⟨i, j, k, hs⟩
+    obtain ⟨f, hf, hc⟩ := (PureMatrix.image_iff x z).mpr
+      ⟨i, j, k, by linarith only [hs]⟩
+    exact ⟨f, hf, sheet_of_pure hf hc⟩
+
 /-- Actual outputs from an arbitrary nonzero rational projective input at every positive depth. -/
 private theorem pure_reachability (r : ℚ) (k : ℕ) (N : State) :
     (∃ f : Index → ℚ, f ≠ 0 ∧ (step r)^[k+1] (density f) = N) ↔

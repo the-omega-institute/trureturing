@@ -59,7 +59,7 @@ private theorem normalizedBetaOscillatoryAtZero_lt_of_cos_ge_of_short_arc {t u :
       have h1 : (12 : ℝ) / n ≤ 12 / 113 := by gcongr
       have h2 : (5 / 2 : ℝ) / n ^ 3 ≤ (5 / 2) / 113 ^ 3 := by gcongr
       linarith
-  · have h := middle_arc_gain_ge_113 ht ht₁ hk hu huπ
+  · have h := middle_arc_gain ht ht₁ (by omega : 75 ≤ k) hu huπ
       (abs_le.mpr ⟨hc, le_of_not_ge hleft⟩)
     linarith only [h]
 
@@ -156,7 +156,7 @@ private theorem smooth_gain_on_left_middle {t u d margin endpointError middleSec
     · have hleft' : -(3 / 4) ≤ x := le_of_not_ge hleft
       by_cases hneg : x ≤ 0
       · obtain ⟨hC₁, hC₂⟩ :=
-          smooth_error_real_arc_bounds_ge_113 ht ht₁ hk hu huπ hleft' hneg
+          smooth_error_real_arc_bounds ht ht₁ (by omega : 75 ≤ k) hu huπ hleft' hneg
         by_cases hhalf : x ≤ -(1 / 2)
         · have hD := (abs_sub Δ Δ₀).trans (add_le_add (hC₁ hhalf).le hz)
           rw [← add_mul] at hD

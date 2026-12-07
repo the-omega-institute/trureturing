@@ -2460,25 +2460,25 @@ four-component case and the full 22-vertex obstruction remain open.
 [Additional triangle proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7457265522)
 
 
-### Boundary rank at least six in the four-component case
+### Boundary rank at least eight in the four-component case
 
-The four coherent exterior chains represent one normalized homology
-class. Their filling-corrected area differences must have rank three.
-A basis of actual exterior faces with at most four members cannot give
-this rank. In the two-pair overlap case, two components of the common
-outside chain fix the projected area through their signed divergences.
-With three components, reversing the transport order changes the
-exterior homology class. Exact periods on the exterior face-edge
-graph also rule out rank three.
+Four coherent chains in one homology class require three independent corrected
+area differences. Signed divergence and transport exclude ranks through four.
+At rank five a universal apex allows transfer of the extra triangular boundary.
+At rank six the remaining transverse edges are disjoint. At one of these edges
+the original reverse link has two independent nonzero periods and no exterior
+cofaces. At rank seven, the four-face carrier's three added triangles form a
+common seam, four labels, or a five-label strip. Signed reverse links exclude
+all three and the carriers with five through seven faces.
 
-[Signed area proof and rank-four exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7457885191)
+At rank eight, spanning carriers, seven-face carriers, five-face carriers with a
+universal anchor, and six-face carriers with first Betti number two are excluded.
+A four-face carrier must have one rank-four transverse component with a full
+primitive on its basis. No nonplanar face admits an original anchor coface.
+An all-exterior tetrahedron must contain a transverse edge. Without such a
+tetrahedron, the original face moments give a coherent filling on at most six labels.
 
-At rank five, a minimal two-cone comparison supplies a universal
-apex. Its exterior faces leave at most one extra actual triangle
-boundary. Coherent triangle deletion preserves the corrected areas,
-which vary along at most one line. Ranks six through ten remain open.
-
-[Two-cone comparison and rank-five exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7458074622)
+[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230) · [Six-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462145931) · [Four-face component proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462620420) · [Rank-four primitive proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7463026453) · [Rank-three exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7463385140) · [Independent face exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7463655321) · [Transverse tetrahedron necessity](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7464052583)
 
 ### Higher localization chain ranks with minimal apex supports
 

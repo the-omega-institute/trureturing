@@ -438,16 +438,20 @@ private def upsets (n : ℕ) : List (List ℕ) :=
   ds.sublists.filter fun u =>
     u.all fun a => ds.all fun b => b % a != 0 || u.contains b
 
-private structure Shape where
+/-- The widths of a skew sum of ascending blocks, together with the length of its higher ascending tail. -/
+structure Shape where
   widths : List ℕ
   tail : ℕ
 
-private def Shape.length (w : Shape) : ℕ := w.widths.sum + w.tail
+/-- The total length of the blocks and tail encoded by a shape. -/
+def Shape.length (w : Shape) : ℕ := w.widths.sum + w.tail
 
-private def Shape.cutCount (w : Shape) (size : ℕ) : ℕ :=
+/-- The sum over the block widths of the ceiling of each width divided by `size`. -/
+def Shape.cutCount (w : Shape) (size : ℕ) : ℕ :=
   (w.widths.map fun width => (width + size - 1) / size).sum
 
-private def Shape.profile (n : ℕ) (w : Shape) : List ℕ :=
+/-- The nontrivial proper divisors `k` of `n` whose cut count at size `n / k` is at most `k`. -/
+def Shape.profile (n : ℕ) (w : Shape) : List ℕ :=
   (properDivisors n).filter fun k => w.cutCount (n / k) ≤ k
 
 private def standard (n : ℕ) : List Shape :=
@@ -494,7 +498,8 @@ def ProperDivisorUpset (n : ℕ) (U : Set ℕ) : Prop :=
   U ⊆ { k | 1 < k ∧ k < n ∧ k ∣ n } ∧
     ∀ ⦃a b⦄, a ∈ U → b ∈ { k | 1 < k ∧ k < n ∧ k ∣ n } → a ∣ b → b ∈ U
 
-private theorem proper_mem (n k : ℕ) :
+/-- The scorer's divisor list contains exactly the divisors strictly between one and `n`. -/
+theorem proper_mem (n k : ℕ) :
     k ∈ properDivisors n ↔ 1 < k ∧ k < n ∧ k ∣ n := by
   simp [properDivisors, Nat.dvd_iff_mod_eq_zero, and_left_comm]
 
@@ -537,7 +542,7 @@ private theorem width_sum (ws : List ℕ) :
   rw [← List.sum_ofFn, List.ofFn_get]
 
 /-- The real permutation of the encoded widths and high tail, transported to length `n`. -/
-private def shapePermutation (n : ℕ) (w : Shape) (h : w.length = n) : Equiv.Perm (Fin n) :=
+def shapePermutation (n : ℕ) (w : Shape) (h : w.length = n) : Equiv.Perm (Fin n) :=
   transportPerm (by simpa [Shape.length, width_sum] using h)
     (blockPermutation w.widths.get w.tail)
 
@@ -548,7 +553,7 @@ private theorem ceiling_sum (w : Shape) (t : ℕ) :
   exact congrArg List.sum (List.ofFn_getElem_eq_map w.widths (fun a => (a + t - 1) / t))
 
 /-- The compressed integer scorer gives the full profile of the actual permutation. -/
-private theorem shape_profile {n : ℕ} (hn : 0 < n) (w : Shape) (hw : w.length = n) :
+theorem shape_profile {n : ℕ} (hn : 0 < n) (w : Shape) (hw : w.length = n) :
     RootProfile (shapePermutation n w hw) = {k | k ∈ w.profile n} := by
   have hn' : (∑ i : Fin w.widths.length, w.widths.get i) + w.tail = n := by
     rw [width_sum, ← Shape.length, hw]
@@ -581,6 +586,65 @@ private theorem shape_profile {n : ℕ} (hn : 0 < n) (w : Shape) (hw : w.length 
     have hx := (equalFibers_transport_iff hn'
       (blockPermutation w.widths.get w.tail)).mpr heq
     exact ⟨h₁, h₂, (increasingRoot_iff_paper_fibers hn _).mpr ⟨by omega, h₃, hx⟩⟩
+
+/-- Realize a proper-divisor profile from an exact shape score. -/
+theorem realize_shape {n : ℕ} (hn : 0 < n) (U : Set ℕ)
+    (hU : U ⊆ {k | 1 < k ∧ k < n ∧ k ∣ n}) (w : Shape) (hw : Shape.length w = n)
+    (hscore : ∀ k, (1 < k ∧ k < n ∧ k ∣ n) → (Shape.cutCount w (n / k) ≤ k ↔ k ∈ U)) :
+    ∃ π : Equiv.Perm (Fin n), RootProfile π = U := by
+  refine ⟨shapePermutation n w hw, ?_⟩
+  rw [shape_profile hn w hw]
+  ext k
+  change (k ∈ Shape.profile n w) ↔ k ∈ U
+  have hfilter : k ∈ Shape.profile n w ↔
+      (1 < k ∧ k < n ∧ k ∣ n) ∧ Shape.cutCount w (n / k) ≤ k := by
+    simp only [Shape.profile, List.mem_filter, decide_eq_true_eq, proper_mem]
+  rw [hfilter]
+  exact ⟨fun h => (hscore k h.1).mp h.2, fun h => ⟨hU h, (hscore k (hU h)).mpr h⟩⟩
+
+/-- Realize the proper divisors that are multiples of a fixed divisor. -/
+theorem realize_principal {n d : ℕ} (hn : 0 < n) (hd : 0 < d) (hdn : d ∣ n)
+    (U : Set ℕ) (hU : U ⊆ {k | 1 < k ∧ k < n ∧ k ∣ n})
+    (hprincipal : ∀ k, (1 < k ∧ k < n ∧ k ∣ n) → (d ∣ k ↔ k ∈ U)) :
+    ∃ π : Equiv.Perm (Fin n), RootProfile π = U := by
+  let w := Shape.mk (List.replicate d (n / d)) 0
+  have hwidth := Nat.mul_div_cancel' hdn
+  have hw : Shape.length w = n := by simpa [w, Shape.length] using hwidth
+  apply realize_shape hn U hU w hw
+  intro k hk
+  rw [← hprincipal k hk]
+  have ht := Nat.mul_div_cancel' hk.2.2
+  have htpos : 0 < n / k := by
+    apply Nat.pos_of_ne_zero
+    intro h
+    simp [h] at ht
+    exact hn.ne' ht.symm
+  let c := (n / d) ⌈/⌉ (n / k)
+  have hc : n / d ≤ (n / k) * c := (ceilDiv_le_iff_le_mul htpos).mp le_rfl
+  have hbound : k ≤ d * c := by
+    refine Nat.le_of_mul_le_mul_left ?_ htpos
+    calc
+        (n / k) * k = n := by simpa [Nat.mul_comm] using ht
+        _ = d * (n / d) := hwidth.symm
+        _ ≤ d * ((n / k) * c) := Nat.mul_le_mul_left d hc
+        _ = (n / k) * (d * c) := by ac_rfl
+  change Shape.cutCount w (n / k) ≤ k ↔ d ∣ k
+  simp only [Shape.cutCount, w, List.map_replicate, List.sum_replicate, nsmul_eq_mul]
+  change d * c ≤ k ↔ d ∣ k
+  constructor
+  · intro h
+    exact ⟨c, Nat.le_antisymm hbound h⟩
+  · rintro ⟨m, hm⟩
+    have hsize : n / d = (n / k) * m := by
+      apply Nat.eq_of_mul_eq_mul_left hd
+      calc
+        d * (n / d) = n := hwidth
+        _ = k * (n / k) := ht.symm
+        _ = (d * m) * (n / k) := congrArg (· * (n / k)) hm
+        _ = d * ((n / k) * m) := by ac_rfl
+    have hcm : c ≤ m := (ceilDiv_le_iff_le_mul htpos).mpr hsize.le
+    rw [hm]
+    exact Nat.mul_le_mul_left d hcm
 
 private theorem from_shapes {n : ℕ} (hn : 0 < n) {ws : List Shape} (hv : valid n ws = true)
     {U : Set ℕ} (hU : ProperDivisorUpset n U)
