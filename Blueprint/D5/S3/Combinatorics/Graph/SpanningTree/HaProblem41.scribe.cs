@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.SpanningTree;
 internal sealed class HaProblem41Document : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/SpanningTree/HaProblem41.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/SpanningTree/ha2026adjacentdegree");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/EdgeLabeling/ha2026adjacentdegree");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "An independent degree-sum condition guarantees a spanning tree with bounded adjacent degree sums.",

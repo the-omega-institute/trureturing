@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeIncidenceC
 
 *Commentary.*
 
-In a rooted subtree off the selected path under the stated incidence restrictions, the number of vertices is at least the total number of selected-leaf incidences. The induction also supplies a unit surplus when the parent edge is tight, the root has degree two, and the parent has multiple incidences.
+In a rooted subtree off the selected path under the stated incidence restrictions, the number of vertices is at least the total number of selected-leaf incidences. A local surplus of one holds if the root has at most one incidence or its degree is below k.
 
 **Theorem 1.2 (Grouping the selected path).**
 

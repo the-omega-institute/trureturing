@@ -12,9 +12,8 @@ internal sealed class AdjacentDegreeIncidenceCountingDocument : IScribeDocumentD
         Blocks(
             Node("off-path-subtree-incidence-bounds", "off_path_subtree_incidence_bounds", "Surplus off the selected path",
                 "In a rooted subtree off the selected path under the stated incidence restrictions, the number "
-                + "of vertices is at least the total number of selected-leaf incidences. The induction also "
-                + "supplies a unit surplus when the parent edge is tight, the root has degree two, and the "
-                + "parent has multiple incidences.",
+                + "of vertices is at least the total number of selected-leaf incidences. A local surplus of one holds if the root "
+                + "has at most one incidence or its degree is below k.",
                 DescribeRole.Theorem),
             Node("path-incidence-score", "path_incidence_score", "Grouping the selected path",
                 "The sum along the selected path is bounded by grouping each vertex with multiple incidences "
