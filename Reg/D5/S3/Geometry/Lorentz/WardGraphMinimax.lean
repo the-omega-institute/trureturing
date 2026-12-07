@@ -175,3 +175,124 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 end
 
 end Reg.D5.S3.Geometry.Lorentz.WardGraphMinimax
+
+namespace Reg.D5.S3.Geometry.Lorentz.WardGraphMinimax.BipartiteEndpoints
+
+noncomputable section
+
+universe u v
+
+set_option linter.checkUnivs false in
+private abbrev Inputs := Σ V : Type u, Σ E : Type v, E → V
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.UniverseSingleReadout.signature Inputs.{u,v}
+    (fun p => p.2.1 → p.1) (fun p => SimpleGraph p.1)
+
+private def actual : Realization signature.{u,v} :=
+  realize signature (fun _ p right => endpointGraph p.2.2 right) (fun a => nomatch a)
+
+private def erased : Realization signature.{u,v} :=
+  realize signature (fun _ _ _ => ⊥) (fun a => nomatch a)
+
+private def bipartiteLaw (A : Realization signature.{u,v}) : Prop :=
+  ∀ {V : Type u} {E : Type v} (left right : E → V) (budget : E → ℝ)
+    (_loopless : ∀ e, left e ≠ right e) (_hn : ∀ e, 0 ≤ budget e)
+    (_bipartite : (A.readout () ⟨V, E, left⟩ right).IsBipartite) (root : V),
+    {radius : ℝ | ∃ estimate, Guarantees left right budget root estimate radius} = ∅
+
+private abbrev arena : Arena := ⟨signature.{u,v}, bipartiteLaw.{u,v}⟩
+
+private abbrev Vertex := ULift.{u} (Fin 3)
+private abbrev Edge := ULift.{v} (Fin 3)
+
+private def left (e : Edge.{v}) : Vertex.{u} := ⟨e.down⟩
+private def right (e : Edge.{v}) : Vertex.{u} := ⟨e.down + 1⟩
+private def pathRight (e : Edge.{v}) : Vertex.{u} := if e.down = 1 then ⟨0⟩ else right e
+
+private theorem triangleLoopless (e : Edge.{v}) : left.{u,v} e ≠ right.{u,v} e := by
+  obtain ⟨i⟩ := e
+  fin_cases i <;> decide
+
+private def triangleEstimate (observed : Edge.{v} → ℝ) : ℝ :=
+  observed ⟨0⟩ - observed ⟨1⟩ + observed ⟨2⟩
+
+private theorem triangleGood :
+    Guarantees left.{u,v} right.{u,v} (fun _ => 0) ⟨0⟩ triangleEstimate 0 := by
+  intro residual observed hf
+  have fit (e : Edge.{v}) : observed e = edgeMean left right residual e := by
+    apply sub_eq_zero.mp
+    exact abs_eq_zero.mp (le_antisymm (hf e) (abs_nonneg _))
+  have h0 : observed ⟨0⟩ = (residual ⟨0⟩ + residual ⟨1⟩) / 2 := fit ⟨0⟩
+  have h1 : observed ⟨1⟩ = (residual ⟨1⟩ + residual ⟨2⟩) / 2 := fit ⟨1⟩
+  have h2 : observed ⟨2⟩ = (residual ⟨2⟩ + residual ⟨0⟩) / 2 := fit ⟨2⟩
+  have h : triangleEstimate observed = residual ⟨0⟩ := by
+    unfold triangleEstimate
+    linarith only [h0, h1, h2]
+  rw [h, sub_self, abs_zero]
+
+private theorem erased_fails : ¬ arena.{u,v}.Law erased.{u,v} := by
+  intro h
+  have hempty := h left.{u,v} right.{u,v} (fun _ => 0) triangleLoopless
+    (fun _ => le_rfl) (IsBipartite.bot _) ⟨0⟩
+  have hzero : (0 : ℝ) ∈ {radius : ℝ | ∃ estimate,
+      Guarantees left.{u,v} right.{u,v} (fun _ => 0) ⟨0⟩ estimate radius} :=
+    ⟨triangleEstimate, triangleGood⟩
+  rw [hempty] at hzero
+  exact hzero
+
+private theorem dependence : ObservationalDependence signature.{u,v} actual.{u,v} := by
+  intro _
+  refine ⟨⟨Vertex.{u}, Edge.{v}, left⟩, right, pathRight, ?_⟩
+  change endpointGraph left.{u,v} right.{u,v} ≠ endpointGraph left.{u,v} pathRight.{u,v}
+  intro h
+  have hadj : (endpointGraph left.{u,v} right.{u,v}).Adj ⟨1⟩ ⟨2⟩ :=
+    ⟨⟨⟨1⟩, rfl⟩, by decide⟩
+  rw [h] at hadj
+  obtain ⟨⟨⟨e⟩, he⟩, _⟩ := hadj
+  have hedge := Sym2.eq_iff.mp he
+  fin_cases e <;> simp [left, pathRight, right] at hedge
+
+def source : Registration arena.{u,v} (type_of% @indexed_ward_bipartite_risks_eq_empty.{u,v}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@indexed_ward_bipartite_risks_eq_empty, erased, erased_fails⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity _ _ _ erased_fails
+  dependence := dependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@indexed_ward_bipartite_risks_eq_empty.{u,v}) (Realization signature.{u,v}) Unit Unit where
+  unitName := `D5.S3.Geometry.Lorentz.WardGraphMinimax.indexed_ward_bipartite_risks_eq_empty.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.Lorentz.WardGraphMinimax.BipartiteEndpoints.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u,v}⟩
+  objectArena := .source ⟨arena.{u,v}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u,v} ⟨source.{u,v}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature
+    (fun _ p right => endpointGraph p.2.2 right) (fun a => nomatch a))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.Lorentz.WardGraphMinimax
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "domain", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+
+end Reg.D5.S3.Geometry.Lorentz.WardGraphMinimax.BipartiteEndpoints
