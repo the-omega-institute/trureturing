@@ -212,4 +212,22 @@ theorem size (s : Name) (es : List (V × V)) :
     simp [blocks,width,marks,hf,hw,Nat.mul_succ]
     omega
 
+omit [DecidableEq V] in
+private theorem mark_bound (bs : List (ℕ × V)) : ∀ p ∈ marks bs, p.2 ≤ width bs := by
+  induction bs with
+  | nil => simp [marks]
+  | cons b bs ih =>
+    obtain ⟨k,v⟩ := b
+    simp only [marks,width,List.forall_mem_cons,List.forall_mem_map]
+    exact ⟨by omega,fun p hp => Nat.add_le_add_left (ih p hp) k⟩
+
+theorem legal (s : Name) (es : List (V × V)) :
+    ∀ w ∈ compile s es, Fits (frameCount s es) w ∧ w.color = 0 := by
+  let bs := blocks (delta s) es
+  change ∀ w ∈ windows (marks bs), Fits (width bs) w ∧ w.color = 0
+  simp only [windows,List.forall_mem_map]
+  rintro ⟨v,i⟩ h
+  exact ⟨⟨(min_le_left ..).trans (le_max_left ..),
+    max_le (mark_bound bs _ h) (mark_bound bs _ (anchor_mem _ h))⟩,rfl⟩
+
 end D5.S3.Geometry.AngularReadouts.FixedSlotColoring
