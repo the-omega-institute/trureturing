@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.UnitQuaternions.PlanarPhase
 internal sealed class FiniteReaderDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader.";
-    private static readonly LibraryNoteRef Manuscript = LibraryNoteRef.Create("D5/L/Geometry/auriclexa2026planarphase");
+    private static readonly LibraryNoteRef Manuscript = LibraryNoteRef.Create("D5/L/Convexity/auriclexa2026planarphase");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The exact four-digit planar phase table.",

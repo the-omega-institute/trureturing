@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/AreaReader.pl
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/AreaReader.planar_reader_optimal_depth` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Prime Octant Records, optimal depth of a planar phase reader*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/d4b7ca48db31321066af356ca4d3080700396dfc/books/omega-unification/en/ch15-s05-s02-prime-octant-records.md>.
 
 *Commentary.*
 
@@ -34,7 +34,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/AreaReader.pl
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/AreaReader.planar_reader_central_refinement` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Prime Octant Records, optimal depth of a planar phase reader*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/d4b7ca48db31321066af356ca4d3080700396dfc/books/omega-unification/en/ch15-s05-s02-prime-octant-records.md>.
 
 *Commentary.*
 
