@@ -58,15 +58,17 @@ private def orderedEdges (k : ℕ) : List (Vars k × Vars k) :=
 private theorem ordered_count (k : ℕ) : (orderedEdges k).length=(boardEdges k).card := by
   simp [orderedEdges,Finset.card_image_of_injective _ finProdFinEquiv.injective]
 
+private def coreEdges (k : ℕ) : List (Edge k) :=
+  (List.finRange (Area k+k)).flatMap variableEdges ++ (orderedEdges k).flatMap exclusionEdges
+
 private def edges (k : ℕ) : List (Edge k) :=
-  (List.finRange (Area k+k)).flatMap variableEdges ++
-    (orderedEdges k).flatMap exclusionEdges ++
+  coreEdges k ++
     [(F,F,.inl (((7:ℚ)^exponent k)⁻¹-7))]
 
 private theorem edge_count (k : ℕ) : (edges k).length=interactions k := by
   have ten (i : Vars k) : (variableEdges i).length=10 := rfl
   have six (e : Vars k × Vars k) : (exclusionEdges e).length=6 := rfl
-  simp [edges,interactions,List.length_flatMap,ten,six,ordered_count,Nat.mul_comm]
+  simp [edges,coreEdges,interactions,List.length_flatMap,ten,six,ordered_count,Nat.mul_comm]
   omega
 
 private def names (k : ℕ) : List (Vertex k) :=
@@ -148,12 +150,19 @@ private theorem root_val (k : ℕ) :
 
 /-- The sum uses exactly the vertices named in the compiled tape, and only the
     two non-root pins that occur. Each listed interaction supplies one kernel. -/
-noncomputable def edgePartition {k : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
-    (A : Matrix (Fin k) (Fin k) R) : R :=
+private noncomputable def partition {k : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
+    (A : Matrix (Fin k) (Fin k) R) (es : List (Edge k)) : R :=
   ∑ c : DiagonalSlotOccurrences.Used (names k) → DiagonalSlotTransfer.Color,
     let s := siteColor k c
     if s F=1 ∧ (T ∈ names k → s T=4) ∧ (D ∈ names k → s D=7) then
-      ((edges k).map (fun (u,v,l) => DiagonalSlotTransfer.kernel (readLabel A l) (s u) (s v))).prod else 0
+      (es.map (fun (u,v,l) => DiagonalSlotTransfer.kernel (readLabel A l) (s u) (s v))).prod else 0
+
+noncomputable def edgePartition {k : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
+    (A : Matrix (Fin k) (Fin k) R) := partition A (edges k)
+
+/-- Drop only the final scalar edge; keep the coloring domain and all pins. -/
+noncomputable def corePartition {k : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
+    (A : Matrix (Fin k) (Fin k) R) := partition A (coreEdges k)
 
 theorem evaluate_edges {k : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
     (A : Matrix (Fin k) (Fin k) R) :
@@ -195,5 +204,40 @@ theorem evaluate_edges {k : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
     rw [atName,atName]
     exact congrArg₂ (DiagonalSlotTransfer.kernel (w i)) (congrArg s l) (congrArg s r)
   · exact fun _ => rfl
+
+private theorem remove_last {k : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
+    (A : Matrix (Fin k) (Fin k) R) : edgePartition A =
+      algebraMap ℚ R (((7:ℚ)^exponent k)⁻¹)*corePartition A := by
+  unfold edgePartition corePartition partition
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro c _
+  dsimp only
+  split
+  · simp [edges,List.prod_append,DiagonalSlotTransfer.kernel,readLabel,map_ofNat]
+    ring
+  · simp
+
+/-- Cancellation of both the tape scale and the scalar edge leaves exactly the
+    equality between the expanded and contracted color sums to verify. -/
+theorem permanent_iff_core {k : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
+    (A : Matrix (Fin k) (Fin k) R) :
+    MvPolynomial.aeval (project A) (family k)=A.permanent ↔
+      corePartition A=DiagonalSlotRooks.graph (boardEdges k) (ThreeLiteralReverseProjection.substitution A) := by
+  let j := 11*(Area k+k)+7*(boardEdges k).card
+  have exp : exponent k=5*interactions k+j := by simp [exponent,j,Nat.add_assoc]
+  have rscale : (7:ℚ)^(5*interactions k)*((7:ℚ)^exponent k)⁻¹=(7^j)⁻¹ := by
+    rw [exp,pow_add]; field_simp
+  have invscale : (((7:ℚ)^j)⁻¹)*(7^j)=1 := inv_mul_cancel₀ (by positivity)
+  have s := congrArg (algebraMap ℚ R) rscale
+  have inv := congrArg (algebraMap ℚ R) invscale
+  simp only [map_mul,map_pow,map_ofNat,map_one] at s inv
+  rw [evaluate_edges,remove_last,← mul_assoc,s,DiagonalSlotRooks.permanent]
+  change _ ↔ corePartition A=7^j*A.permanent
+  constructor
+  · intro h
+    rw [← h,← mul_assoc,mul_comm (7^j),inv,one_mul]
+  · intro h
+    rw [h,← mul_assoc,inv,one_mul]
 
 end D5.S3.Geometry.AngularReadouts.DiagonalSlotBoard
