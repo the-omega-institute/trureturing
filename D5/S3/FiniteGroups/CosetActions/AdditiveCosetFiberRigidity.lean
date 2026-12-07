@@ -6,10 +6,13 @@
    utility: none
    digest: Numerical multiplier rigidity for labelled cosets in finite abelian groups. -/
 
-import Mathlib.Data.ZMod.Basic
-import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.Tactic.Abel
+module
+
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.GroupTheory.OrderOfElement
 import Lean.Elab.Tactic.Omega
+
+public section
 
 /-!
 The labelled coset construction underlying Theorem 11 of arXiv:2612.07668v1.
@@ -49,7 +52,7 @@ private theorem mem_labelledCosets (h M : ℕ) (S : Finset (ZMod (h * M)))
   · rintro ⟨x, hx, j, v, hv, hu, hy⟩
     exact ⟨x, hx, j, hy.symm, by simpa [← hu] using hv⟩
   · rintro ⟨x, hx, j, hy, hu⟩
-    exact ⟨x, hx, j, u - a x j, hu, by abel, hy.symm⟩
+    exact ⟨x, hx, j, u - a x j, hu, by simp [sub_eq_add_neg, add_left_comm], hy.symm⟩
 
 private theorem scalar_inverse (s : ℤ)
     (hs : Nat.Coprime s.natAbs (Fintype.card V)) :
@@ -67,7 +70,7 @@ private def label (h M : ℕ) (x : ZMod (h * M)) (j : Fin (h - 1)) : ZMod (h * M
 
 private theorem reduction_label (h M : ℕ) (x : ZMod (h * M)) (j : Fin (h - 1)) :
     reduction h M (label h M x j) = reduction h M x := by
-  simp [label, reduction, Nat.cast_mul, ZMod.natCast_self]
+  simp [label, reduction, Nat.cast_mul]
 
 private theorem label_unique {h M : ℕ} (hh : 1 ≤ h) (hm : 0 < M)
     (S : Finset (ZMod (h * M)))
@@ -104,7 +107,8 @@ private theorem fibre_at_label {h M : ℕ} (hh : 1 ≤ h) (hm : 0 < M)
   · intro hu
     exact ⟨x, hx, j, rfl, hu⟩
 
-private theorem affine_mem {W : Type*} [AddCommGroup W]
+omit [Fintype V] in
+private theorem affine_mem [DecidableEq V] {W : Type*} [AddCommGroup W] [DecidableEq W]
     (D : Finset (V × W)) (s : ℤ) (w : V) (z : W)
     (hinj : Function.Injective (fun p : V × W => s • p))
     (he : D.image (fun p => s • p) = D.image (fun p => p + (w, z)))
@@ -127,6 +131,7 @@ private theorem affine_mem {W : Type*} [AddCommGroup W]
     have hq : q = s • y - z := eq_sub_of_add_eq (congrArg Prod.snd hep)
     simpa only [hv, hq] using hp
 
+omit [Fintype V] in
 private theorem recover_direction (H K : AddSubgroup V) (b c : V) (s t : ℤ)
     (ht : ∀ v : V, t • (s • v) = v)
     (hf : ∀ u : V, u - b ∈ H ↔ s • u - c ∈ K) : H = K := by
@@ -138,17 +143,21 @@ private theorem recover_direction (H K : AddSubgroup V) (b c : V) (s t : ℤ)
     have hbv := (hf (b + v)).mp (by simpa using hv)
     have hd : s • v ∈ K := by
       have hd := K.sub_mem hbv hb
-      simpa only [smul_add, add_sub_sub_cancel, add_sub_cancel_left] using hd
+      have hid : (s • (b + v) - c) - (s • b - c) = s • v := by
+        rw [sub_sub_sub_cancel_right, smul_add, add_sub_cancel_left]
+      exact hid ▸ hd
     simpa only [ht] using K.zsmul_mem hd t
   · intro v hv
     have hb := (hf (t • c)).mpr (by simpa only [hs, sub_self] using K.zero_mem)
     have hbv := (hf (t • (c + v))).mpr (by simpa only [hs, add_sub_cancel_left] using hv)
     have hd : t • v ∈ H := by
       have hd := H.sub_mem hbv hb
-      simpa only [smul_add, add_sub_sub_cancel, add_sub_cancel_left] using hd
+      have hid : (t • (c + v) - b) - (t • c - b) = t • v := by
+        rw [sub_sub_sub_cancel_right, smul_add, add_sub_cancel_left]
+      exact hid ▸ hd
     simpa only [hs] using H.zsmul_mem hd s
 
-private theorem recover_label {h M : ℕ} (hh : 1 ≤ h) (hm : 0 < M)
+private theorem recover_label [DecidableEq V] {h M : ℕ} (hh : 1 ≤ h) (hm : 0 < M)
     (S : Finset (ZMod (h * M)))
     (hS : Set.InjOn (reduction h M) (S : Set (ZMod (h * M))))
     (H : Fin (h - 1) → AddSubgroup V) (hH : Function.Injective H)
@@ -164,15 +173,74 @@ private theorem recover_label {h M : ℕ} (hh : 1 ≤ h) (hm : 0 < M)
     (fibre_at_label hh hm S hS H a hx j _).mpr (by simp)
   obtain ⟨x', hx', j', hy, _⟩ :=
     (mem_labelledCosets h M S H a _ _).mp ((hf _ _).mpr ha)
+  change s • label h M x j - z = label h M x' j' at hy
   have hdir : H j = H j' := by
     obtain ⟨t, ht⟩ := ht
     apply recover_direction (H j) (H j') (a x j) (w + a x' j') s t ht
     intro u
     rw [← fibre_at_label hh hm S hS H a hx j u, ← hf u (label h M x j), hy]
     rw [fibre_at_label hh hm S hS H a hx' j']
-    congr 1
-    abel
+    rw [sub_sub]
   have hj : j = j' := hH hdir
   exact ⟨x', hx', hj.symm ▸ hy⟩
+
+/-- A unit numerical multiplier of the whole labelled union is one modulo the
+number of cyclic slots. Subgroups may have different orders and all anchors
+are arbitrary. -/
+open scoped Classical in
+theorem numerical_multiplier_rigidity (h M : ℕ) (hh : 1 ≤ h) (hm : 0 < M)
+    (S : Finset (ZMod (h * M))) (hne : S.Nonempty)
+    (hS : Set.InjOn (reduction h M) (S : Set (ZMod (h * M))))
+    (H : Fin (h - 1) → AddSubgroup V) (hH : Function.Injective H)
+    (a : ZMod (h * M) → Fin (h - 1) → V)
+    (s : ℤ) (hs : Nat.Coprime s.natAbs (Fintype.card V * (h * M)))
+    (w : V) (z : ZMod (h * M))
+    (he : (labelledCosets h M S H a).image (fun p => s • p) =
+      (labelledCosets h M S H a).image (fun p => p + (w, z))) :
+    (h : ℤ) ∣ s - 1 := by
+  classical
+  by_cases h1 : h = 1
+  · subst h
+    exact one_dvd _
+  have hsV : Nat.Coprime s.natAbs (Fintype.card V) := hs.of_dvd_right (dvd_mul_right _ _)
+  have hsL : Nat.Coprime s.natAbs (h * M) := hs.of_dvd_right (dvd_mul_left _ _)
+  by_cases h2 : h = 2
+  · have hc : Nat.Coprime s.natAbs 2 := hsL.of_dvd_right (h2 ▸ dvd_mul_right h M)
+    have ho : Odd s := Int.natAbs_odd.mp (Nat.coprime_two_right.mp hc)
+    subst h
+    exact even_iff_two_dvd.mp (even_sub_one.mpr ho)
+  have h3 : 3 ≤ h := by omega
+  letI : NeZero (h * M) := ⟨Nat.ne_of_gt (Nat.mul_pos (by omega) hm)⟩
+  obtain ⟨t, ht⟩ := scalar_inverse (V := V) s hsV
+  obtain ⟨r, hr⟩ := scalar_inverse (V := ZMod (h * M)) s (by simpa [ZMod.card] using hsL)
+  have hinj : Function.Injective (fun p : V × ZMod (h * M) => s • p) := by
+    intro p q hpq
+    apply Prod.ext
+    · simpa only [ht] using congrArg (fun p : V × ZMod (h * M) => t • p.1) hpq
+    · simpa only [hr] using congrArg (fun p : V × ZMod (h * M) => r • p.2) hpq
+  obtain ⟨x, hx⟩ := hne
+  let j₁ : Fin (h - 1) := ⟨0, by omega⟩
+  let j₂ : Fin (h - 1) := ⟨1, by omega⟩
+  obtain ⟨x₁, hx₁, hy₁⟩ := recover_label hh hm S hS H hH a s w z ⟨t, ht⟩ hinj he hx j₁
+  obtain ⟨x₂, hx₂, hy₂⟩ := recover_label hh hm S hS H hH a s w z ⟨t, ht⟩ hinj he hx j₂
+  have hred₁ := congrArg (reduction h M) hy₁
+  have hred₂ := congrArg (reduction h M) hy₂
+  simp only [map_sub, map_zsmul, reduction_label] at hred₁ hred₂
+  have hxx : x₁ = x₂ := hS hx₁ hx₂ (hred₁.symm.trans hred₂)
+  subst x₂
+  have hy₁' : s • x + s • (M : ZMod (h * M)) - z = x₁ + (M : ZMod (h * M)) := by
+    simpa only [label, j₁, Nat.zero_add, Nat.one_mul, smul_add] using hy₁
+  have hy₂' : (s • x + s • (M : ZMod (h * M)) - z) + s • (M : ZMod (h * M)) =
+      (x₁ + (M : ZMod (h * M))) + (M : ZMod (h * M)) := by
+    simpa [label, j₂, Nat.cast_mul, two_mul, smul_add, sub_eq_add_neg,
+      add_assoc, add_comm, add_left_comm] using hy₂
+  rw [hy₁'] at hy₂'
+  have hfix : s • (M : ZMod (h * M)) = (M : ZMod (h * M)) := add_left_cancel hy₂'
+  have hzero : (((s - 1) * (M : ℤ) : ℤ) : ZMod (h * M)) = 0 := by
+    rw [Int.cast_mul, Int.cast_sub, Int.cast_one, Int.cast_natCast, sub_mul, one_mul,
+      ← zsmul_eq_mul, hfix, sub_self]
+  have hd := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hzero
+  rw [Nat.cast_mul] at hd
+  exact (mul_dvd_mul_iff_right (by exact_mod_cast (Nat.ne_of_gt hm))).mp hd
 
 end D5.S3.FiniteGroups.CosetActions.AdditiveCosetFiberRigidity
