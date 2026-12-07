@@ -138,6 +138,7 @@ jobs:
           working_directory: .config/mise/conf.d
           cache: false
       - name: Install the pinned tools release
+        if: hashFiles('Meta/tools-release.json') != ''
         run: python3 .github/scripts/install-tools.py
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -181,20 +182,27 @@ jobs:
         env:
           GENERATION_TESTS: ${{ steps.generation_tests.outputs.selected }}
         run: |
-          if [[ "$GENERATION_TESTS" == true ]]; then
+          if [[ "$GENERATION_TESTS" == true ]]; then (
+            fixture_path="$GITHUB_WORKSPACE/build/report-release-test-fixture/.github/scripts/worktree-tests:$GITHUB_WORKSPACE/.github/scripts"
+            if [[ ! -f Meta/tools-release.json ]]; then
+              workspace="$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/final-report-seed exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"
+              export STRATALINT_LEAN_PRODUCER_DLL="${workspace%/*}/managed/StrataLint.Lean.dll"
+              export PYTHONPATH="${workspace%/*}/tools/scripts/worktree${PYTHONPATH:+:$PYTHONPATH}"
+              fixture_path="$fixture_path:$PYTHONPATH"
+            fi
             node --test .github/actions/lean-cache-shards/test-generation.mjs
             node --test .github/actions/lean-report-cache/test.mjs
             python3 -B .github/scripts/test-read-module-reports.py
             python3 -B .github/scripts/test-compiler-release-coordinator.py
             python3 -B .github/scripts/test-report-backlog.py
-            PYTHONPATH="$GITHUB_WORKSPACE/build/report-release-test-fixture/.github/scripts/worktree-tests:$GITHUB_WORKSPACE/.github/scripts" python3 -B -c 'import test_lean_module_remote; from runpy import run_path; run_path(".github/scripts/test-report-cache-backfill.py", run_name="__main__")'
+            PYTHONPATH="$fixture_path" python3 -B -c 'import test_lean_module_remote; from runpy import run_path; run_path(".github/scripts/test-report-cache-backfill.py", run_name="__main__")'
             python3 -B .github/scripts/test-report-deployment.py
             python3 -B .github/scripts/test-report-coordinator.py
-            PYTHONPATH="$GITHUB_WORKSPACE/build/report-release-test-fixture/.github/scripts/worktree-tests:$GITHUB_WORKSPACE/.github/scripts" python3 -B -c 'import test_lean_module_remote; from runpy import run_path; run_path(".github/scripts/test-report-progress.py", run_name="__main__")'
+            PYTHONPATH="$fixture_path" python3 -B -c 'import test_lean_module_remote; from runpy import run_path; run_path(".github/scripts/test-report-progress.py", run_name="__main__")'
             python3 -B .github/scripts/test-report-scheduling.py
             python3 -B .github/scripts/test-restore-report-progress.py
             python3 -B .github/scripts/test-seed-final-reports.py
-          fi
+          ); fi
           if grep -zEq '^(Meta/(omega-product-(pack|restore)|lean-cache-ensure|analysis-toolchain)/mise\.toml|lean-toolchain|Meta/(ci-unit-definition|omega-plan-units|omega-worker-environment)/mise\.toml|Meta/omega-result-collection/mise\.toml|Meta/omega-official-report/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-prepare-allowance/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag|omega_test_selection)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-omega-audit-results.py
             /usr/bin/python3 -B .github/scripts/test-omega-consumer.py
@@ -210,6 +218,7 @@ jobs:
             python3 -B src/D5Checks/test_overlay_cache.py
           fi
       - name: Cache the tools used by the protected base snapshot
+        if: hashFiles('Meta/tools-release.json') != ''
         env:
           BASE: ${{ needs.detect.outputs.base }}
         run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
@@ -223,15 +232,18 @@ jobs:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
       - id: nuget
+        if: hashFiles('Meta/tools-release.json') != ''
         run: |
           packages="$(dotnet nuget locals global-packages --list --force-english-output)"
           echo "path=${packages#global-packages: }" >> "$GITHUB_OUTPUT"
       - name: Restore the NuGet packages read-only
+        if: hashFiles('Meta/tools-release.json') != ''
         uses: actions/cache/restore@v5
         with:
           path: ${{ steps.nuget.outputs.path }}
           key: dotnet-cache-${{ runner.os }}-${{ hashFiles(env.JUDGE_LOCKFILES) }}
       - name: Install the pinned Git index digest reader
+        if: hashFiles('Meta/tools-release.json') != ''
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
@@ -239,6 +251,7 @@ jobs:
           working_directory: Meta/judge-cache-index
           install_args: http:chrono-cache
       - id: judge_key
+        if: hashFiles('Meta/tools-release.json') != ''
         env:
           MISE_ACTIVATE_AGGRESSIVE: "1"
           JUDGE_INPUTS: |
@@ -262,6 +275,7 @@ jobs:
           inputs="$(chrono-cache index-digest --host-root "$GITHUB_WORKSPACE" "${specs[@]}")"
           echo "key=judge-${{ runner.os }}-${{ runner.arch }}-sdk$sdk-$recipe-$inputs" >> "$GITHUB_OUTPUT"
       - id: judge
+        if: hashFiles('Meta/tools-release.json') != ''
         continue-on-error: true
         uses: actions/cache/restore@v5
         with:
@@ -395,6 +409,7 @@ jobs:
           working_directory: .config/mise/conf.d
           cache: false
       - name: Install the pinned tools release
+        if: hashFiles('Meta/tools-release.json') != ''
         run: python3 .github/scripts/install-tools.py
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -414,6 +429,7 @@ jobs:
           mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
       - name: Cache the tools used by the protected base snapshot
+        if: hashFiles('Meta/tools-release.json') != ''
         env:
           BASE: ${{ needs.detect.outputs.base }}
         run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
@@ -427,16 +443,18 @@ jobs:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
       - id: nuget
+        if: hashFiles('Meta/tools-release.json') != ''
         run: |
           packages="$(dotnet nuget locals global-packages --list --force-english-output)"
           echo "path=${packages#global-packages: }" >> "$GITHUB_OUTPUT"
       - name: Restore the NuGet packages read-only
+        if: hashFiles('Meta/tools-release.json') != ''
         uses: actions/cache/restore@v5
         with:
           path: ${{ steps.nuget.outputs.path }}
           key: dotnet-cache-${{ runner.os }}-${{ hashFiles(env.JUDGE_LOCKFILES) }}
       - id: judge
-        if: needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted'
+        if: ${{ hashFiles('Meta/tools-release.json') != '' && (needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted') }}
         continue-on-error: true
         uses: actions/cache/restore@v5
         with:
@@ -460,14 +478,14 @@ jobs:
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
       - id: current_prepare
         name: Prepare judge dependencies
-        if: needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted'
+        if: ${{ hashFiles('Meta/tools-release.json') != '' && (needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted') }}
         env:
           JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current prepare
       - id: build_judge
         name: Build the judge
-        if: ${{ !cancelled() && (needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted') && steps.compute_budget.outcome == 'success' && steps.judge.outputs.cache-hit != 'true' }}
+        if: ${{ hashFiles('Meta/tools-release.json') != '' && (!cancelled() && (needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted') && steps.compute_budget.outcome == 'success' && steps.judge.outputs.cache-hit != 'true') }}
         env:
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current build-judge
