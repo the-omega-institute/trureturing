@@ -483,17 +483,20 @@ async function action() {
       '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-pr-reports', reportSelection],
       {...env, MISE_ACTIVATE_AGGRESSIVE: '1', LEAN_MODULE_ACTIONS_CACHE: '0'});
   }
-  if (op === 'restore' || op === 'restore-compilers') {
-    if (op === 'restore' && !env['INPUT_TARGETS-FILE']) throw Error('restore requires targets-file');
-    const args = ['--targets-file', env['INPUT_TARGETS-FILE']];
-    if (op === 'restore') args.push(env.GITHUB_EVENT_NAME === 'pull_request' ? '--actions-only' : '--with-published');
-    else {
-      args.push('--compilers-only');
-      if (env.GITHUB_EVENT_NAME === 'pull_request' && env.GITHUB_JOB === 'current') args.push('--lake-seed');
-    }
-    // Only the compiler reader also restores whole shards through Actions Cache.
-    const shardCache = op === 'restore-compilers' ? '1' : '0';
-    return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: shardCache});
+  if (op === 'restore-compilers') {
+    const targets = env['INPUT_TARGETS-FILE'];
+    if (!targets) throw Error('restore-compilers requires targets-file');
+    const root = resolve(helpers, '../..');
+    const runtime = 'trureturing-compiled-judge-runtime';
+    return runWorker('mise', ['-C', join(root, 'Meta/hosted-compiler-restore'), 'exec', 'http:' + runtime,
+      '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-compilers', targets],
+      {...env, MISE_ACTIVATE_AGGRESSIVE: '1'});
+  }
+  if (op === 'restore') {
+    if (!env['INPUT_TARGETS-FILE']) throw Error('restore requires targets-file');
+    const args = ['--targets-file', env['INPUT_TARGETS-FILE'],
+      env.GITHUB_EVENT_NAME === 'pull_request' ? '--actions-only' : '--with-published'];
+    return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: '0'});
   }
   requirePublisher(env);
   env.LEAN_MODULE_ACTIONS_CACHE = '1';
