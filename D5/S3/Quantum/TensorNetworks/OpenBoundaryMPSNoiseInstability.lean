@@ -664,7 +664,9 @@ private lemma density_midpoint_distances {ι : Type*} [Fintype ι] [DecidableEq 
       by
         change ((1 / 2 : ℝ) •
           (CStarMatrix.ofMatrix.symm ρ.val + CStarMatrix.ofMatrix.symm τ.val)).trace = 1
-        rw [trace_smul, trace_add, ρ.prop.2, τ.prop.2]
+        have hρ : (CStarMatrix.ofMatrix.symm ρ.val).trace = 1 := ρ.prop.2
+        have hτ : (CStarMatrix.ofMatrix.symm τ.val).trace = 1 := τ.prop.2
+        rw [trace_smul, trace_add, hρ, hτ]
         norm_num [Algebra.smul_def]⟩
   let A := CStarMatrix.ofMatrix.symm ρ.val
   let B := CStarMatrix.ofMatrix.symm τ.val
@@ -759,7 +761,8 @@ theorem orthogonal_near_dark (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ ObsIndex)
   have huε : dist (readout (u a)) σ < ε / 2 := hao.1
   have hvε : dist (readout (v a)) σ < ε / 2 := hao.2
   refine ⟨u a, normalize_mem m R _ ha.1, v a, normalize_mem m R _ ha.2,
-    huε.trans (half_lt_self hε), hvε.trans (half_lt_self hε), ?_, hdot, hunit, ?_, density_midpoint_distances _ _ hunit⟩
+    huε.trans (half_lt_self hε), hvε.trans (half_lt_self hε), ?_, hdot, hunit,
+    ?_, density_midpoint_distances _ _ hunit⟩
   · have h := dist_triangle_right (readout (u a)) (readout (v a)) σ
     linarith
   · intro estimate
