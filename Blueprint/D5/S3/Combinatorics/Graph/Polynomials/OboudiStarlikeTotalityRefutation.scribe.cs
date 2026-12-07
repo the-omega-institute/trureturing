@@ -32,7 +32,7 @@ internal sealed class OboudiStarlikeTotalityRefutationDocument : IScribeDocument
             new Formula.Relation(Num(2), FormulaRelationOperator.LessThanOrEqual, Call("b", i)));
         Formula premises = Conditions(Call("Antitone", a), Call("Antitone", b), Par(lowerA), Par(lowerB),
             Call("IsTree", g), Call("IsTree", h), Equal(Call("maxDegree", g), k),
-            Equal(Call("maxDegree", h), k), Call("HasArms", g, a), Call("HasArms", h, b));
+            Equal(Call("maxDegree", h), k), Call("HasEndpointArms", g, a), Call("HasEndpointArms", h, b));
         Formula comparable = new Formula.Logic(Call("GraphAtLeast", g, h), FormulaLogicOperator.Or,
             Call("GraphAtLeast", h, g));
         Formula implication = new Formula.Logic(Par(premises), FormulaLogicOperator.Implies, Par(comparable));
@@ -60,7 +60,8 @@ internal sealed class OboudiStarlikeTotalityRefutationDocument : IScribeDocument
                     + "The formula above uses n for vertex order, which is the tuple sum minus k plus "
                     + "one. For fixed k, the two indices give the same families. The frozen module "
                     + "OboudiStarlikeOrderRefutation supplies ArmVertex, HasArms and independencePolynomial. "
-                    + "HasArms records the labeling and induced adjacency of the remaining paths. "
+                    + "HasEndpointArms uses one labeling, requires center adjacency exactly at path position zero, "
+                    + "and records the induced adjacency of the remaining paths. "
                     + "The two tuples are weakly decreasing with all entries at least two.")),
                 Paragraph(Text("GraphAtLeast(G, H) is the weak order of §3. It requires the independence "
                     + "polynomial of G to be at most that of H throughout the closed interval from "

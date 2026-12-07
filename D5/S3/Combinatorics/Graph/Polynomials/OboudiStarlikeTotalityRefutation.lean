@@ -24,6 +24,15 @@ open D5.S3.Combinatorics.Graph.Polynomials.OboudiStarlikeOrderRefutation
   (ArmVertex HasArms independencePolynomial)
 open scoped Polynomial
 
+private def HasEndpointArms {n k : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (a : Fin k → ℕ) : Prop :=
+  ∃ label : Option (ArmVertex a) ≃ Fin n,
+    G.degree (label none) = k ∧
+    (∀ u : ArmVertex a, G.Adj (label none) (label (some u)) ↔ u.2.val = 0) ∧
+    ∀ u v : ArmVertex a,
+      G.Adj (label (some u)) (label (some v)) ↔
+        u.1 = v.1 ∧ (u.2.val + 1 = v.2.val ∨ v.2.val + 1 = u.2.val)
+
 /-- The interval clause of `GraphGreater` gives Oboudi's weak comparison.
 The greatest root belongs to the first tree. -/
 def GraphAtLeast {n : ℕ} (G H : SimpleGraph (Fin n))
@@ -37,7 +46,7 @@ def claim : Prop := by
   exact ∀ (n k : ℕ) (a b : Fin k → ℕ) (G H : SimpleGraph (Fin n)),
     Antitone a → Antitone b → (∀ i, 2 ≤ a i) → (∀ i, 2 ≤ b i) →
     G.IsTree → H.IsTree → G.maxDegree = k → H.maxDegree = k →
-    HasArms G a → HasArms H b → (GraphAtLeast G H ∨ GraphAtLeast H G)
+    HasEndpointArms G a → HasEndpointArms H b → (GraphAtLeast G H ∨ GraphAtLeast H G)
 
 private def a : Fin 4 → ℕ := ![8, 3, 3, 3]
 private def b : Fin 4 → ℕ := ![5, 5, 5, 2]
@@ -90,18 +99,22 @@ private def labelB : Option (ArmVertex b) → Fin 14
   | none => 0
   | some ⟨i, j⟩ => (![1, 5, 9, 13] : Fin 4 → Fin 14) i + Fin.ofNat 14 j.val
 
-private theorem armsA : HasArms (graph parentA) a := by
+private theorem endpointArmsA : HasEndpointArms (graph parentA) a := by
   have hlabel : Function.Bijective labelA := ⟨by decide, by decide⟩
-  refine ⟨Equiv.ofBijective labelA hlabel, ?_, ?_⟩
+  refine ⟨Equiv.ofBijective labelA hlabel, ?_, ?_, ?_⟩
   · change (graph parentA).degree 0 = 4
+    decide
+  · change ∀ u : ArmVertex a, (graph parentA).Adj 0 (labelA (some u)) ↔ u.2.val = 0
     decide
   · change ∀ u v : ArmVertex a, (graph parentA).Adj (labelA (some u)) (labelA (some v)) ↔ _
     decide
 
-private theorem armsB : HasArms (graph parentB) b := by
+private theorem endpointArmsB : HasEndpointArms (graph parentB) b := by
   have hlabel : Function.Bijective labelB := ⟨by decide, by decide⟩
-  refine ⟨Equiv.ofBijective labelB hlabel, ?_, ?_⟩
+  refine ⟨Equiv.ofBijective labelB hlabel, ?_, ?_, ?_⟩
   · change (graph parentB).degree 0 = 4
+    decide
+  · change ∀ u : ArmVertex b, (graph parentB).Adj 0 (labelB (some u)) ↔ u.2.val = 0
     decide
   · change ∀ u v : ArmVertex b, (graph parentB).Adj (labelB (some u)) (labelB (some v)) ↔ _
     decide
@@ -448,6 +461,6 @@ theorem result : ¬ claim := by
   have htotal := h 14 4 a b (graph parentA) (graph parentB)
   rw [ha, hb] at htotal
   exact (htotal (by decide) (by decide) (by decide) (by decide)
-    treeA treeB maxDegreeA maxDegreeB armsA armsB).elim hAB hBA
+    treeA treeB maxDegreeA maxDegreeB endpointArmsA endpointArmsB).elim hAB hBA
 
 end D5.S3.Combinatorics.Graph.Polynomials.OboudiStarlikeTotalityRefutation
