@@ -7,7 +7,7 @@
    digest: Exact signed prime-power divisibility of a self-conjugate integral group-ring norm. -/
 
 import Mathlib.Algebra.MonoidAlgebra.MapDomain
-import Mathlib.Tactic.Nlinarith
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 import Mathlib.Algebra.CharP.Algebra
@@ -21,38 +21,48 @@ as inversion yields an exact integral norm-divisibility law. The group
 need not be finite and coefficients may have either sign.
 -/
 
+set_option maxHeartbeats 20000
+set_option maxRecDepth 128
+
 namespace D5.S3.FiniteGroups.GroupAlgebra.SelfConjugateNorm
 
 open MonoidAlgebra
 
-universe u
+universe u v
 variable {Q : Type u} [CommGroup Q]
 
-private theorem modular_norm_eq_zero (p j : ℕ) (hp : p.Prime) (hj : 0 < j)
+private theorem modular_norm_eq_zero {K : Type v} [CommRing K]
+    (p j : ℕ) (hp : p.Prime) (hj : 0 < j) [CharP K p]
+    (hcoeff : ∀ c : K, c ^ (p ^ j) = c)
     (hpower : ∀ g : Q, g ^ (p ^ j) = g⁻¹)
-    (b : MonoidAlgebra (ZMod p) Q)
-    (hb : b * mapDomainRingHom (ZMod p) invMonoidHom b = 0) : b = 0 := by
+    (b : MonoidAlgebra K Q)
+    (hb : b * mapDomainRingHom K invMonoidHom b = 0) : b = 0 := by
   letI : Fact p.Prime := ⟨hp⟩
-  letI : CharP (MonoidAlgebra (ZMod p) Q) p :=
+  letI : CharP (MonoidAlgebra K Q) p :=
     charP_of_injective_ringHom (f := singleOneRingHom)
       (by
         intro a c h
-        simpa using congrArg (fun x : MonoidAlgebra (ZMod p) Q => x.coeff 1) h) p
-  let iota := mapDomainRingHom (ZMod p) (invMonoidHom : Q →* Q)
-  have hF : iterateFrobenius (MonoidAlgebra (ZMod p) Q) p j = iota := by
+        simpa using congrArg (fun x : MonoidAlgebra K Q => x.coeff 1) h) p
+  let iota := mapDomainRingHom K (invMonoidHom : Q →* Q)
+  have hF : iterateFrobenius (MonoidAlgebra K Q) p j = iota := by
     apply MonoidAlgebra.ringHom_ext
     · intro c
       change (single 1 c) ^ (p ^ j) = iota (single 1 c)
-      simp [iota, single_pow, mapDomainRingHom]
+      simp [iota, single_pow, mapDomainRingHom, hcoeff]
     · intro g
       change (single g 1) ^ (p ^ j) = iota (single g 1)
       simp [iota, single_pow, mapDomainRingHom, hpower]
-  have hf (x : MonoidAlgebra (ZMod p) Q) : x ^ (p ^ j) = iota x :=
+  have hf (x : MonoidAlgebra K Q) : x ^ (p ^ j) = iota x :=
     DFunLike.congr_fun hF x
-  have hi (x : MonoidAlgebra (ZMod p) Q) : iota (iota x) = x := by
-    have h := DFunLike.congr_fun
-      (mapDomainRingHom_comp (ZMod p) (invMonoidHom : Q →* Q) invMonoidHom) x
-    simpa [iota] using h.symm
+  have hi (x : MonoidAlgebra K Q) : iota (iota x) = x := by
+    have hcomp :
+        (mapDomainRingHom K (invMonoidHom : Q →* Q)).comp
+          (mapDomainRingHom K (invMonoidHom : Q →* Q)) =
+        RingHom.id (MonoidAlgebra K Q) := by
+      rw [← mapDomainRingHom_comp]
+      simp only [invMonoidHom_comp_invMonoidHom, mapDomainRingHom_id]
+    exact congrArg
+      (fun f : MonoidAlgebra K Q →+* MonoidAlgebra K Q => f x) hcomp
   have hr : 2 ≤ p ^ j := by
     calc
       2 ≤ p := hp.two_le
@@ -73,6 +83,7 @@ private theorem prime_dvd_coeff_of_norm (p j : ℕ) (hp : p.Prime) (hj : 0 < j)
     (hpower : ∀ g : Q, g ^ (p ^ j) = g⁻¹) (T : MonoidAlgebra ℤ Q)
     (h : ∀ g, (p : ℤ) ∣ (T * mapDomainRingHom ℤ invMonoidHom T).coeff g) :
     ∀ g, (p : ℤ) ∣ T.coeff g := by
+  letI : Fact p.Prime := ⟨hp⟩
   let rho := mapRingHom Q (Int.castRingHom (ZMod p))
   have hcomm (x : MonoidAlgebra ℤ Q) :
       rho (mapDomainRingHom ℤ invMonoidHom x) =
@@ -83,7 +94,7 @@ private theorem prime_dvd_coeff_of_norm (p j : ℕ) (hp : p.Prime) (hj : 0 < j)
     rw [← hcomm, ← map_mul]
     ext g
     exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr (h g)
-  have hz := modular_norm_eq_zero p j hp hj hpower (rho T) hn
+  have hz := modular_norm_eq_zero p j hp hj (fun c => ZMod.pow_card_pow c) hpower (rho T) hn
   intro g
   apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
   have hc := congrArg (fun x : MonoidAlgebra (ZMod p) Q => x.coeff g) hz
