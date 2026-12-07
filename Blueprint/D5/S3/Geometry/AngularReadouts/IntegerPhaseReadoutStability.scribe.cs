@@ -36,24 +36,24 @@ internal sealed class IntegerPhaseReadoutStabilityDocument : IScribeDocumentDefi
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Assume AB and BA are both the identity. Write K for the maximum absolute row "
-                        + "sum of B and n for the size of the index type. The first line states that K is the "
-                        + "least element of the displayed set. "
-                        + "In the second line, the observed distance to zero uses the zero observation. "
-                        + "That line gives an attaining tuple when the index type is nonempty. "
-                        + "All tuple variables range over the phase torus, and c ranges over the reals.")),
+                        "Assume BA is the identity. Finite square integer matrices are directly finite, so AB "
+                        + "is also the identity. Write K for the maximum absolute row sum of B and n for the "
+                        + "size of the index type. The first line states that K is the least element of the "
+                        + "displayed set. The second line gives exact attainment at each positive observed "
+                        + "distance in the displayed range about any reference tuple y when n is positive. "
+                        + "All tuple variables range over the phase torus, and c and t range over the reals.")),
                     Paragraph(Text(
                         "Lift each observed difference to its shortest real representative. Applying the integer "
                         + "inverse gives a lift of the input difference. The real matrix infinity norm bounds its "
                         + "maximum coordinate norm, and projection to the torus can only decrease that norm.")),
                     Paragraph(Text(
                         "In positive dimension, choose a row with maximal absolute sum and a vector of coordinate "
-                        + "signs for that row, taking the positive sign at zero entries. Multiply the vector by a "
-                        + "positive scalar small enough that it and its image under the inverse have all coordinates "
-                        + "in the closed interval from minus one half to one half. The chosen row attains the norm "
-                        + "bound. Applying the inverse to the projected vector gives an input whose observation is "
-                        + "the projected vector. This input and zero attain the recovery factor at positive observed "
-                        + "distance. In dimension zero the row supremum and the least nonnegative factor are zero."))),
+                        + "signs for that row, taking the positive sign at zero entries. Scale the vector by t. "
+                        + "The stated range keeps both the scaled vector and its image under the inverse in "
+                        + "the closed half-turn interval in every coordinate. The chosen row attains the norm "
+                        + "bound. Apply the inverse to the projected vector and add y to obtain x. Distances "
+                        + "are invariant under translation, and the readout preserves addition. In dimension "
+                        + "zero the row supremum and the least nonnegative factor are zero."))),
                 DescribeRole.Theorem))));
 
     private static Formula InverseStatement()
@@ -73,16 +73,17 @@ internal sealed class IntegerPhaseReadoutStabilityDocument : IScribeDocumentDefi
         var y = F.Id("y");
         var c = F.Id("c");
         var k = F.Id("K");
+        var t = F.Id("t");
         var zero = D(0);
         var constants = Seq(OpenBrace, c, Sp, Mid, Sp, zero, Leq, Sp, c, Sp, Land, Sp,
             Forall, Sp, x, Comma, y, Comma, Sp, Dist(x, y), Leq, Sp,
             c, Sp, Dist(Observed(x), Observed(y)), CloseBrace);
-        var observedDistance = Dist(Observed(x), zero);
+        var maxDistance = Seq(Frac, Grp(D(1)), Grp(D(2), Max, Open, D(1), Comma, Sp, k, Close));
         return Disp(Seq(Begin, Grp(F.Id("gathered")),
-            F.Id("K"), Sp, Eq, Sp, Min, Quad, Sp, constants, RowBreak,
+            k, Sp, Eq, Sp, Min, Quad, Sp, constants, RowBreak,
             zero, Lt, F.Id("n"), Sp, Rightarrow, Sp,
-            Open, Exists, Sp, x, Comma, Quad, zero, Lt, observedDistance, Sp, Land, Sp,
-            Dist(x, zero), Eq, k, Sp, observedDistance, Close,
+            Forall, Sp, y, Comma, Sp, t, Comma, Sp, zero, Lt, t, Leq, maxDistance, Sp, Rightarrow, Sp,
+            Exists, Sp, x, Comma, Sp, Dist(Observed(x), Observed(y)), Eq, t, Sp, Land, Sp, Dist(x, y), Eq, k, t,
             End, Grp(F.Id("gathered"))));
     }
 }

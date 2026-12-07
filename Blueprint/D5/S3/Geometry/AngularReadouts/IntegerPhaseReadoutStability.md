@@ -20,7 +20,7 @@ For integer square matrices A and B on the same finite index type, assume BA is 
 
 **Theorem 1.2 (The maximum absolute row sum is the least recovery factor).**
 
-$$\begin{gathered}K = \min\quad \{c \mid 0\leq c \land \forall x,y, d(x, y)\leq c d(Ax, Ay)\}\\0<n \Rightarrow (\exists x,\quad0<d(Ax, 0) \land d(x, 0)=K d(Ax, 0))\end{gathered}$$
+$$\begin{gathered}K = \min\quad \{c \mid 0\leq c \land \forall x,y, d(x, y)\leq c d(Ax, Ay)\}\\0<n \Rightarrow \forall y, t, 0<t\leq\frac{1}{2\max(1, K)} \Rightarrow \exists x, d(Ax, Ay)=t \land d(x, y)=Kt\end{gathered}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/AngularReadouts/IntegerPhaseReadoutStability.sharp_inverse_bound` (`✓ std3`). ∎
 
@@ -28,11 +28,11 @@ $$\begin{gathered}K = \min\quad \{c \mid 0\leq c \land \forall x,y, d(x, y)\leq 
 
 *Commentary.*
 
-Assume AB and BA are both the identity. Write K for the maximum absolute row sum of B and n for the size of the index type. The first line states that K is the least element of the displayed set. In the second line, the observed distance to zero uses the zero observation. That line gives an attaining tuple when the index type is nonempty. All tuple variables range over the phase torus, and c ranges over the reals.
+Assume BA is the identity. Finite square integer matrices are directly finite, so AB is also the identity. Write K for the maximum absolute row sum of B and n for the size of the index type. The first line states that K is the least element of the displayed set. The second line gives exact attainment at each positive observed distance in the displayed range about any reference tuple y when n is positive. All tuple variables range over the phase torus, and c and t range over the reals.
 
 Lift each observed difference to its shortest real representative. Applying the integer inverse gives a lift of the input difference. The real matrix infinity norm bounds its maximum coordinate norm, and projection to the torus can only decrease that norm.
 
-In positive dimension, choose a row with maximal absolute sum and a vector of coordinate signs for that row, taking the positive sign at zero entries. Multiply the vector by a positive scalar small enough that it and its image under the inverse have all coordinates in the closed interval from minus one half to one half. The chosen row attains the norm bound. Applying the inverse to the projected vector gives an input whose observation is the projected vector. This input and zero attain the recovery factor at positive observed distance. In dimension zero the row supremum and the least nonnegative factor are zero.
+In positive dimension, choose a row with maximal absolute sum and a vector of coordinate signs for that row, taking the positive sign at zero entries. Scale the vector by t. The stated range keeps both the scaled vector and its image under the inverse in the closed half-turn interval in every coordinate. The chosen row attains the norm bound. Apply the inverse to the projected vector and add y to obtain x. Distances are invariant under translation, and the readout preserves addition. In dimension zero the row supremum and the least nonnegative factor are zero.
 
 ## References
 
