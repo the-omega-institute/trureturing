@@ -13,7 +13,7 @@ namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
 
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
   (legalRatios normalizedCost normalizedCost_strictConvex three_anchored_unique_optimum
-    three_design_unique_quadratic_gap three_design_uniform_quadratic_gap)
+    three_design_unique_quadratic_gap three_design_uniform_quadratic_gap endpoint_coefficient_69_fails)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling
   (optimal_three_anchored_ratios)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability (samplingMatrix)
@@ -299,6 +299,97 @@ def uniformGapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev endpointSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ × ℝ) (fun _ => ℝ)
+
+private def endpointActual : Realization endpointSignature :=
+  realize endpointSignature (fun _ _ => actual.readout () 1) (fun e => nomatch e)
+
+private def endpointZero : Realization endpointSignature :=
+  realize endpointSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private def endpointUpperArena : Arena where
+  signature := endpointSignature
+  Law R :=
+    let cost := R.readout () ()
+    ∃ a ∈ Ioo (2 / 3 : ℝ) 1,
+      (∀ z : ℝ × ℝ, z ∈ legalRatios ∧ IsMinOn cost legalRatios z ↔ z = (a, 1)) ∧
+      ∃ r ∈ Ioo (0 : ℝ) 1, cost (r, 1) < cost (a, 1) + 69 * (8 - 2 * 1) * (r - a) ^ 2
+
+private theorem endpoint_zero_rejected : ¬ endpointUpperArena.Law endpointZero := by
+  intro h
+  obtain ⟨a, _, hmin, _⟩ := h
+  have isMin (x : ℝ) (hx : (x, 1) ∈ legalRatios) : (x, (1 : ℝ)) = (a, 1) := by
+    apply (hmin (x, 1)).mp
+    refine ⟨hx, ?_⟩
+    intro z hz
+    change (0 : ℝ) ≤ 0
+    exact le_rfl
+  have hthird := congrArg Prod.fst (isMin (1 / 3) (by norm_num [legalRatios]))
+  have hhalf := congrArg Prod.fst (isMin (1 / 2) (by norm_num [legalRatios]))
+  norm_num at hthird hhalf
+  linarith
+
+private theorem endpoint_dependence : ObservationalDependence endpointSignature endpointActual := by
+  intro i
+  have hi : i = () := Subsingleton.elim _ _
+  subst i
+  obtain ⟨a, ha, hmin, _⟩ := endpoint_coefficient_69_fails
+  refine ⟨(), (a, 1), (2 / 3, 1), ?_⟩
+  intro he
+  have hactual := ((hmin (a, 1)).mpr rfl).2
+  have hbase : IsMinOn (fun z => actual.readout () 1 z) legalRatios (2 / 3, 1) := by
+    intro z hz
+    change actual.readout () 1 (a, 1) = actual.readout () 1 (2 / 3, 1) at he
+    change actual.readout () 1 (2 / 3, 1) ≤ actual.readout () 1 z
+    rw [← he]
+    exact hactual hz
+  have heq := (hmin (2 / 3, 1)).mp ⟨by norm_num [legalRatios], hbase⟩
+  have hbound := congrArg Prod.fst heq
+  change (2 / 3 : ℝ) = a at hbound
+  linarith [ha.1]
+
+def endpointUpperFamily : Registration endpointUpperArena (type_of% @endpoint_coefficient_69_fails) where
+  actual := endpointActual
+  bridge := Iff.rfl
+  variation := ⟨endpoint_coefficient_69_fails, endpointZero, endpoint_zero_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity endpointUpperArena.Law
+    endpointActual endpointZero endpoint_zero_rejected
+  dependence := endpoint_dependence
+
+set_option linter.style.longLine false in
+def endpointUpperAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@endpoint_coefficient_69_fails) (Realization endpointSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness.endpoint_coefficient_69_fails.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness.endpointUpperFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨endpointUpperArena⟩
+  objectArena := .source ⟨endpointUpperArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source endpointUpperArena ⟨endpointUpperFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize endpointSignature endpointActual.readout endpointActual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["value"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
