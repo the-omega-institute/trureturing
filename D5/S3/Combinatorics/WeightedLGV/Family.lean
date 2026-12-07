@@ -59,12 +59,6 @@ sink indices. -/
   p.cast rfl (congrArg N.sink h)
 
 omit [Fintype V] [∀ a b : V, Fintype (a ⟶ b)] in
-@[simp] theorem castSinkPath_rfl
-    (N : RankedQuiverNetwork R V (Fin n))
-    {i j : Fin n} (p : Quiver.Path (N.source i) (N.sink j)) :
-    N.castSinkPath rfl p = p := by
-  simp [castSinkPath]
-
 omit [Fintype V] [∀ a b : V, Fintype (a ⟶ b)] in
 theorem castSinkPath_heq
     (N : RankedQuiverNetwork R V (Fin n))

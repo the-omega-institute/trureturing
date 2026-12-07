@@ -68,13 +68,6 @@ variable [Quiver V]
     Quiver.Path.fintypeOfRank N.rank N.rank_decreases (N.source i) (N.sink j)
   weight := Quiver.Path.weight N.edgeWeight
 
-@[simp] theorem toFinitePathNetwork_weight
-    [Monoid R] [Fintype V] [∀ a b : V, Fintype (a ⟶ b)]
-    (N : RankedQuiverNetwork R V ι) {i j : ι}
-    (p : Quiver.Path (N.source i) (N.sink j)) :
-    N.toFinitePathNetwork.weight p = Quiver.Path.weight N.edgeWeight p :=
-  rfl
-
 /-- The weighted path matrix of a ranked quiver network. -/
 def pathMatrix [Semiring R] [Fintype V]
     [∀ a b : V, Fintype (a ⟶ b)]
@@ -86,11 +79,6 @@ def pathMatrix [Semiring R] [Fintype V]
 def vertexFinset [DecidableEq V] {a b : V}
     (p : Quiver.Path a b) : Finset V :=
   p.vertices.toFinset
-
-@[simp] theorem mem_vertexFinset [DecidableEq V]
-    {a b : V} (p : Quiver.Path a b) (x : V) :
-    x ∈ vertexFinset p ↔ x ∈ p.vertices := by
-  simp [vertexFinset]
 
 /-- Two paths are vertex-disjoint when their complete vertex sets are disjoint. -/
 def VertexDisjoint [DecidableEq V] {a b c d : V}

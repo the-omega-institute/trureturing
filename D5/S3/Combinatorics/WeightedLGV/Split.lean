@@ -152,11 +152,6 @@ def splitAtVertex (_N : RankedQuiverNetwork R V ι)
   let p₂ := hsplit.choose_spec.choose
   ⟨p₁, p₂, hsplit.choose_spec.choose_spec.symm⟩
 
-@[simp] theorem splitAtVertex_comp (N : RankedQuiverNetwork R V ι)
-    {a b x : V} (p : Quiver.Path a b) (hx : x ∈ p.vertices) :
-    (N.splitAtVertex p hx).left.comp (N.splitAtVertex p hx).right = p :=
-  (N.splitAtVertex p hx).comp_eq
-
 /-- In a strictly ranked quiver, a decomposition at a fixed vertex is unique. -/
 private theorem get_split_vertex
     {a b x : V} {p : Quiver.Path a b}
