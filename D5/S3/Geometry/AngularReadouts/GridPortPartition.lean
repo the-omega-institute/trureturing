@@ -31,10 +31,10 @@ instance (k : Part n) : Fintype (Inner k) := by cases k <;> unfold Inner <;> inf
 instance (k : Part n) : DecidableEq (Inner k) := by cases k <;> unfold Inner <;> infer_instance
 instance (k : Part n) : Fintype (Edges k) := by cases k <;> unfold Edges <;> infer_instance
 
-private def terminal (p : PortId n) (b : Bool) : GridIncidence.Site n :=
+def terminal (p : PortId n) (b : Bool) : GridIncidence.Site n :=
   if b then (GridIncidence.port p).second else (GridIncidence.port p).first
 
-private def attach (c : Cell n) : GridIncidence.Site n := .inl (.reader c)
+def attach (c : Cell n) : GridIncidence.Site n := .inl (.reader c)
 
 def part (X : Cell n → ℚ) : (k : Part n) → Gadget (GridIncidence.Site n) (Inner k) (Edges k)
   | .inl p => {
@@ -205,11 +205,11 @@ private noncomputable def extend (a : ↥(shared n) → Address) (s : GridIncide
   classical
   exact if h : s ∈ shared n then a ⟨s,h⟩ else 0
 
-private def activeTerminal (p : PortId n) (b : Bool) : ↥(shared n) := by
+def activeTerminal (p : PortId n) (b : Bool) : ↥(shared n) := by
   refine ⟨terminal p b,Finset.mem_union_left _ ?_⟩
   exact Finset.mem_image.mpr ⟨(p,b),Finset.mem_univ _,rfl⟩
 
-private def activeAttachment (c : Cell n) : ↥(shared n) := by
+def activeAttachment (c : Cell n) : ↥(shared n) := by
   refine ⟨attach c,Finset.mem_union_right _ ?_⟩
   exact Finset.mem_image.mpr ⟨c,Finset.mem_univ _,rfl⟩
 

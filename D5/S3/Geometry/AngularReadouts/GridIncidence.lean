@@ -25,7 +25,7 @@ inductive MacroSite (n : ℕ)
   | reader (c : Cell n)
   | free (t : TableId n)
 
-private def tableEnds : (t : TableId n) → MacroSite n × MacroSite n
+def tableEnds : (t : TableId n) → MacroSite n × MacroSite n
   | .inl w => (.wire w,.free (.inl w))
   | .inr (.inl q) => (.wire (endpoint q),.free (.inr (.inl q)))
   | .inr (.inr (.inl c)) => (.tile c,.free (.inr (.inr (.inl c))))
