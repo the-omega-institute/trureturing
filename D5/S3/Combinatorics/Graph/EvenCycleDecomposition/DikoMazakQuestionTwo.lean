@@ -635,8 +635,8 @@ theorem result :
       HasColoredEvenCycleDecomposition edges 5 ∧
       ¬ HasColoredEvenCycleDecomposition edges 4 :=
   ⟨edgeSet, graph, graphDecidableAdj, fun _ he => edgeSet_normalized he, graph_adj_iff, graph_connected,
-    graph_neighborFinset_card, DikoMazakQuestionTwo.Upper.exists_five_color_decomposition,
-    DikoMazakQuestionTwo.Lower.no_four_color_decomposition⟩
+    graph_neighborFinset_card, (has_decomposition_iff 5).mpr (by decide),
+    fun h => (by decide : ¬ 5 ≤ 4) ((has_decomposition_iff 4).mp h)⟩
 
 end DikoMazakQuestionTwo
 
