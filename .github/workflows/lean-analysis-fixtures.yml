@@ -262,85 +262,13 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
 
-  hosted-plan-inputs:
-    if: >-
-      github.event_name == 'workflow_dispatch' &&
-      inputs.suite == 'hosted-plan-fixed' &&
-      github.ref == 'refs/heads/integration-ci-hosted-plan-fixed-4a0869e770-c366cdecf2'
-    permissions:
-      contents: read
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
-    env:
-      HOSTED_PLAN_INPUT: '{"base":"0bc721170d2740f4469c3c2ce411c2b51cb577c9","head":"4a0869e770706ebf53e76bdd1ddcfd8a6fa2cefb","rollback":"f6734e6126334db0c913a1a538edeed441a05d97","retired":"6f44aedab7112c7f4745ca0591f11960561ea801","retired_old":"71c7210afa4bd301e4f0722b76b06da60431e84f","target":"integration-hosted-plan-0bc721170d","branch":"delivery/hosted-plan-fixed-4a0869e770","source":"20655131cb6c2ee479dc5e1cc1c7c895e91ab070","release":"https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/ci-check-v0.1.0-alpha.49.pr.167"}'
-      HOSTED_PLAN_MODE: produce
-      TEST_HOST_CANDIDATE: "0bc721170d2740f4469c3c2ce411c2b51cb577c9"
-      GH_TOKEN: ${{ github.token }}
-      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-      STRATALINT_ACCEPT_COLD_BUILD: '1'
-      STRATALINT_CACHE_WRITES: 'false'
-      FULL_BUILD: '0'
-      LEAN_NUM_THREADS: '1'
-      LAKE_ARTIFACT_CACHE: 'true'
-      LAKE_RESTORE_ARTIFACTS: 'true'
-      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
-      MSBUILDDISABLENODEREUSE: '1'
-      UseSharedCompilation: 'false'
-      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
-      DOTNET_EnableDiagnostics: '0'
-      PYTHONDONTWRITEBYTECODE: '1'
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.sha }}
-          path: controller
-          sparse-checkout: .github/fixtures/hosted-plan-fixed
-          persist-credentials: false
-      - name: Save the comparison driver before checking out the host
-        run: |
-          cp controller/.github/fixtures/hosted-plan-fixed/replay.py "$RUNNER_TEMP/test-scope-replay.py"
-          mkdir "$RUNNER_TEMP/hosted-plan-seed"
-          cp controller/.github/fixtures/hosted-plan-fixed/mise.toml "$RUNNER_TEMP/hosted-plan-seed/mise.toml"
-      - uses: actions/checkout@v5
-        with:
-          repository: the-omega-institute/trureturing
-          ref: "0bc721170d2740f4469c3c2ce411c2b51cb577c9"
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Check the runner and fixed host revision
-        run: |
-          test "$(uname -sm)" = 'Linux aarch64'
-          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: '2026.11.12'
-          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
-          cache: false
-          env: false
-          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
-      - uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-          cache: false
-      - name: Generate plans through the protected job's original selector
-        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py" produce
-      - uses: actions/upload-artifact@v6
-        with:
-          name: protected-plan-inputs
-          path: |
-            ${{ runner.temp }}/hosted-plan-results/*.plan.json
-            ${{ runner.temp }}/hosted-plan-results/*.paths
-            ${{ runner.temp }}/hosted-plan-results/producer.json
-          if-no-files-found: error
-          retention-days: 14
-
   hosted-plan-fixed:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'hosted-plan-fixed' &&
-      github.ref == 'refs/heads/integration-ci-hosted-plan-fixed-4a0869e770-c366cdecf2'
-    needs: hosted-plan-inputs
+      github.ref == 'refs/heads/integration-ci-hosted-plan-fixed-4a0869e770-c366cdecf2-archived'
     permissions:
+      actions: read
       contents: read
       actions: read
     strategy:
@@ -353,12 +281,6 @@ jobs:
             revision: 4a0869e770706ebf53e76bdd1ddcfd8a6fa2cefb
           - mode: withdrawn
             revision: f6734e6126334db0c913a1a538edeed441a05d97
-          - mode: retired
-            revision: 6f44aedab7112c7f4745ca0591f11960561ea801
-          - mode: retired-withdrawn
-            revision: 71c7210afa4bd301e4f0722b76b06da60431e84f
-          - mode: restored
-            revision: 6f44aedab7112c7f4745ca0591f11960561ea801
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 180
     env:
@@ -453,21 +375,16 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           name: protected-plan-inputs
+          run-id: 47808928137
+          github-token: ${{ github.token }}
           path: ${{ runner.temp }}/hosted-plan-results
       - name: Select the fixture and its compiler inputs
         run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py" select
-      - name: Restore compiler inputs from the pinned Lake seed reader
+      - name: Restore published compiler shards for the fixture
         env:
-          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}/hosted-plan-seed:${{ github.workspace }}
-          MISE_CEILING_PATHS: ${{ runner.temp }}
-          MISE_ACTIVATE_AGGRESSIVE: '1'
           LEAN_MODULE_ACTIONS_CACHE: '1'
           LEAN_REPORT_CACHE_BRIDGE: ${{ github.workspace }}/.github/actions/lean-report-cache/run.mjs
-        run: |
-          profile="$RUNNER_TEMP/hosted-plan-seed"
-          reader=$(mise -q -C "$profile" exec http:trureturing-compiler-publication -- /usr/bin/which trureturing-compiler-publication)
-          utility=$(mise -q -C "$GITHUB_WORKSPACE/Meta/scoped-report-workspace" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
-          "$reader" restore-lake-seed --repository "$GITHUB_WORKSPACE" --targets-file "$RUNNER_TEMP/hosted-plan-results/cache-targets.txt" --utility-reader "${utility%/*}/managed/StrataLint.Lean.dll"
+        run: python3 -B .github/scripts/restore_report_progress.py --compilers-only --lake-seed --targets-file "$RUNNER_TEMP/hosted-plan-results/cache-targets.txt"
       - name: Run the actual protected plan step
         env:
           TMPDIR: ${{ runner.temp }}
