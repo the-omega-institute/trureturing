@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Compositions/PrellbergElevenPartRibbons
    mirror-E: none(waiver:explicit-weight-partition)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Compositions/PrellbergElevenPart.composition_identity; instance=D5/S3/Combinatorics/Compositions/PrellbergElevenPartRibbons.checked
    digest: Saturated ribbons partition the nonempty proper subsets of an eleven-slot block. -/
 
 import Mathlib.Tactic.IntervalCases

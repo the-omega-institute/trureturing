@@ -28,9 +28,12 @@ Lean statement: `D5/S3/Combinatorics/Compositions/PrellbergElevenPartRibbons.loc
 
 Each row records its initial cuts followed by the indices of ten unit increments. For subset sizes one through five, the five tables have 1, 5, 15, 30 and 42 paths. A subset of size six through ten uses the table for the complementary size, with all unchosen positions reflected by the map i↦10−i.
 
-Kernel replay compares the flattened rows with all increasing subsets of the given size, with multiplicities. It checks every row length and every adjacent pair for coordinatewise increase and a sum increase of one. These checks give total coverage, a unique ribbon through every vertex, and consecutive sums along each ribbon.
+`D5/S3/Combinatorics/Compositions/PrellbergElevenPartRibbons.checked` proves that the fixed table passes kernel replay for every subset size a with 1≤a≤10. After lexicographic sorting, the flattened vertices equal all length-a sublists of 0 through 10, with multiplicities. For every path, the checker verifies eleven vertices and requires every adjacent pair to be coordinatewise nondecreasing with a sum increase of one.
+
+The selected ribbon uses acceptance to give a unique path through each local vertex and consecutive sums along that path. The singleton table, whose path runs from [0] through [10], supplies the local validity used in the correction-axis proof. The uniform composition identity uses the ribbon laws to partition the cuts and transport their weights.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergElevenPartRibbons.Local`
+- Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergElevenPartRibbons.checked`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergElevenPartRibbons.localRibbon`

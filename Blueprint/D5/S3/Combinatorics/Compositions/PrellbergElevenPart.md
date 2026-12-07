@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/Compositions/PrellbergElevenPart.partitionE
 
 *Commentary.*
 
-The initial interval contains the ten cuts 0 through 9. The remaining alphabet consists of consecutive blocks of eleven. The first occupied full block and the cuts outside it are fixed throughout each local ribbon. Subtracting the block's lower endpoint gives a proper nonempty subset of the eleven local positions. Translating back adds the same amount to the cut sum at every phase. The local partition is supplied by `D5/S3/Combinatorics/Compositions/PrellbergElevenPartRibbons.localRibbon`.
+The initial interval contains the ten cuts 0 through 9. The remaining alphabet consists of consecutive blocks of eleven. The first occupied full block and the cuts outside it are fixed throughout each local ribbon. Subtracting the block's lower endpoint gives a proper nonempty subset of the eleven local positions. Translating back adds the same amount to the cut sum at every phase. The local partition is supplied by `D5/S3/Combinatorics/Compositions/PrellbergElevenPartRibbons.localRibbon`. The cut partition uses its membership, length, validity and stability laws. The weight comparison uses its consecutive ranks.
 
 The correction starts with the all-remainder tuple and the ribbons with initial cuts 0 through 8. Together they cover ranks 0 through n−11. For n≥33 the last correction ribbon fixes cuts 0 through 7 and n−3, and varies a single cut in the first full block. For n=22 the last correction ribbon fixes cuts 0 through 7 and varies two cuts in the only full block along the path from (10,19) to (19,20). In both cases the last ribbon covers ranks n−10 through n. Every other tuple has a unique residual ribbon and phase.
 

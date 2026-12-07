@@ -48,7 +48,8 @@ internal sealed class PrellbergElevenPartDocument : IScribeDocumentDefinition
                         + "the eleven local positions. Translating back adds the same amount to the "
                         + "cut sum at every phase. The local partition is supplied by "),
                         Ref("D5/S3/Combinatorics/Compositions/PrellbergElevenPartRibbons.localRibbon"),
-                        Text(".")),
+                        Text(". The cut partition uses its membership, length, validity and "
+                            + "stability laws. The weight comparison uses its consecutive ranks.")),
                     Paragraph(Text(
                         "The correction starts with the all-remainder tuple and the ribbons with "
                         + "initial cuts 0 through 8. Together they cover ranks 0 through n−11. "
