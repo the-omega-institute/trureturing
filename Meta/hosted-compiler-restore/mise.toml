@@ -1,17 +1,17 @@
-# Source 201a14b02858fb14c4138c7dfe5754b1465f7305
+# Source afb5200dd7884a6c5403601fd9cc3a43682a04ba
 [tools."http:trureturing-compiled-judge-runtime"]
-version = "0.1.0-alpha.21.pr.261"
+version = "0.1.0-alpha.20.pr.200"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.21.pr.261/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
-checksum = "sha256:9f6dbf7b900b290cd67850c862c80ae5d0ab4f3c650c2a4d10526a0b3b10991d"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.20.pr.200/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
+checksum = "sha256:da1b2a34c664a935da4d1b312e90b8e3cdb474b93989ad0e192fe3f855499c7e"
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.21.pr.261/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
-checksum = "sha256:be3de21db32b029e0402f7df08067b8a8dedd851ee3c03935b99797450253cf1"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.20.pr.200/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
+checksum = "sha256:32d72d3f4a488a8aa586faf60411d0dbfdd8d5c0823463349c6271d34fea1ad8"
 
 [tools."http:trureturing-compiled-judge-runtime".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.21.pr.261/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
-checksum = "sha256:340bb95e17fb821b1ada342b7b9854d85db5234f53044d575bff03ce7f568322"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.20.pr.200/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
+checksum = "sha256:156d55d5b259043c92428b425d2577ca6178b51a4caa9a7ddd9d248ea415d2c1"
