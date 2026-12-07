@@ -77,7 +77,8 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
   realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature (fun _ P k =>
+    2 * min (P.weights 0+P.weights k) (1-P.weights 0-P.weights k)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
