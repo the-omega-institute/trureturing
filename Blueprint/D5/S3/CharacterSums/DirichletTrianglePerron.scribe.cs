@@ -18,7 +18,11 @@ internal sealed class DirichletTrianglePerronDocument : IScribeDocumentDefinitio
                 + "requires neither primitivity nor a nonprincipal character.")),
             Entry("integer-endpoint", "characterTriangle_nat",
                 "Agreement with the character sieve at integer endpoints",
-                Eq(Call("Schi", F.Id("p")), Call("Mchi", F.Id("p"))),
+                All("p", F.Seq(F.Mathbb, F.Grp(F.Id("N"))),
+                    All("chi", Call("DirichletCharacter",
+                        F.Seq(F.Mathbb, F.Grp(F.Id("C"))), F.Id("p")),
+                        Eq(Call("characterTriangle", F.Id("chi"), F.Id("p")),
+                            Call("smoothedCharacterSum", F.Id("p"), F.Id("chi"))))),
                 "For every natural p and character χ modulo p, Sχ(p) equals "
                 + "smoothedCharacterSum p χ. The latter sums over n<p. The term at "
                 + "n=0 vanishes because Λ(0)=0. For p>0, the term at n=p has zero "
@@ -30,6 +34,9 @@ internal sealed class DirichletTrianglePerronDocument : IScribeDocumentDefinitio
             StatementSource.FromAuthor(F.Disp(statement)), AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(explanation))), DescribeRole.Theorem);
 
+    private static Formula All(string name, Formula type, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll,
+            FormulaIdentifier.Create(name), type, body);
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. arguments]);
     private static Formula Eq(Formula left, Formula right) =>
