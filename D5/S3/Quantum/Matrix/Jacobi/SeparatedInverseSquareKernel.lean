@@ -20,11 +20,14 @@ open scoped BigOperators
 open Finset MeasureTheory Set
 namespace D5.S3.Quantum.Matrix.Jacobi.SeparatedInverseSquareKernel
 
+open _root_.D5.S3.Analytic.WallisRemainder.Measure (odd_two)
+
 private theorem laplace_square (a : ℝ) (ha : 0 < a) :
     (∫ s : ℝ in Ioi 0, s * Real.exp (-a * s)) = 1 / a ^ 2 := by
   have hGamma : Real.Gamma 2 = 1 := by
     convert Real.Gamma_nat_eq_factorial 1 using 1 <;> norm_num
-  simpa [hGamma, Real.rpow_two, one_div, inv_pow, neg_mul] using
+  simpa [show (2 : ℝ) - 1 = 1 by norm_num, Real.rpow_one, hGamma, Real.rpow_two,
+    one_div, inv_pow, neg_mul] using
     (Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 2) (by norm_num) ha)
 
 private theorem laplace_integrable (a : ℝ) (ha : 0 < a) :
@@ -68,11 +71,11 @@ private theorem majorant_integral (δ : ℝ) (hδ : 0 < δ) :
     exact Real.norm_of_nonneg (mul_nonneg (le_of_lt hs) (Real.exp_nonneg _))
   have hsumm : Summable (fun k : ℕ => ∫ s, ‖F k s‖ ∂μ) := by
     simp_rw [hnorm, hv]
-    exact WallisRemainder.Measure.odd_two.summable.mul_left _
+    exact odd_two.summable.mul_left _
   change (∫ s, ∑' k : ℕ, F k s ∂μ) = _
   rw [← integral_tsum_of_summable_integral_norm hi hsumm]
   simp_rw [hv]
-  rw [WallisRemainder.Measure.odd_two.summable.tsum_mul_left, WallisRemainder.Measure.odd_two.tsum_eq]
+  rw [odd_two.summable.tsum_mul_left, odd_two.tsum_eq]
   ring
 
 /-- Difference of quadratic forms of the inverse-square off-diagonal matrix
