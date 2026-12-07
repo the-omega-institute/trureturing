@@ -32,10 +32,10 @@ noncomputable section
 
 namespace D5.S3.Analytic.Interpolation.ImaginaryRootJetBound
 
-def rootOperator (I : Set ℝ) (omega : ℝ) (f : ℝ → ℂ) : ℝ → ℂ :=
+@[expose] def rootOperator (I : Set ℝ) (omega : ℝ) (f : ℝ → ℂ) : ℝ → ℂ :=
   derivWithin f I - (Complex.I * omega) • f
 
-def rootPrefix (I : Set ℝ) : List ℝ → (ℝ → ℂ) → ℝ → ℂ
+@[expose] def rootPrefix (I : Set ℝ) : List ℝ → (ℝ → ℂ) → ℝ → ℂ
   | [], f => f
   | omega :: ws, f => rootPrefix I ws (rootOperator I omega f)
 
@@ -295,6 +295,8 @@ private lemma residual_within_bound
         jetEnvelope_zero, a, iteratedDerivWithin_zero]
       ring
 
+/-- An ordered imaginary-root residual controls a function by its ordinary initial jets.
+The smoothness hypothesis is local to the closed window. -/
 theorem factored_residual_jet_bound
     (T B ρ : ℝ) (w : List ℝ) (h : ℝ → ℂ)
     (hsmooth : ContDiffOn ℝ w.length h (Icc (-T) T))
@@ -334,6 +336,5 @@ theorem factored_residual_jet_bound
     | nil => simpa [rootPrefix] using hres 0 (by simp)
     | cons omega ws => simp [Finset.sum_range_succ', Nat.factorial_zero]
 
-#print axioms factored_residual_jet_bound
 
 end D5.S3.Analytic.Interpolation.ImaginaryRootJetBound
