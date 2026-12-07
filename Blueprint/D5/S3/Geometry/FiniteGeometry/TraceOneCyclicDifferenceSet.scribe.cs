@@ -164,7 +164,7 @@ internal sealed class TraceOneCyclicDifferenceSetDocument : IScribeDocumentDefin
             body = All(AA, Named("Type"), All(BB, Named("Type"),
                 Seq(OpenBracket, Call("AddCommGroup", AA), CloseBracket, Sp,
                     OpenBracket, Call("AddCommGroup", BB), CloseBracket, Comma, Sp,
-                    All(CC, Seq(Index, Sp, Equiv, Sp, Product(AA, BB)), body))));
+                    All(CC, Call("AddEquiv", Index, Product(AA, BB)), body))));
         if (declaration != "step")
             body = All(NN, Named("Nat"), All(EEq,
                 Seq(Call("Multiplicative", Index), Sp, Equiv, Star, Sp, Call("Units", EE)), body));
