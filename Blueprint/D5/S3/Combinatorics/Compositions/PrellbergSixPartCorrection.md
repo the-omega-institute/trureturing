@@ -26,9 +26,11 @@ Lean statement: `D5/S3/Combinatorics/Compositions/PrellbergSixPartCorrection.cor
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Thomas Prellberg (2026). *A positivity conjecture of Prellberg and Stanton*. DOI: [10.48550/arXiv.2610.26878](https://doi.org/10.48550/arXiv.2610.26878). URL: <https://arxiv.org/abs/2610.26878v1>.
+
 *Commentary.*
 
-The chains and the cuts outside their image partition the rectangle. The Gaussian polynomial for the rectangle counts every cut by rank. The correction sums q^(3s+j) over the anchors s and offsets 0≤j≤n. Its anchor factor is the divisor-three term in Thomas Prellberg’s A positivity conjecture of Prellberg and Stanton, arXiv:2610.26878v1, equation (2). The complementary sum counts the remaining cuts by rank.
+The chains and the cuts outside their image partition the rectangle. The Gaussian polynomial for the rectangle counts every cut by rank. The correction sums q^(3s+j) over the anchors s and offsets 0≤j≤n. Its anchor factor is the divisor-three term in Prellberg’s equation (2). The complementary sum counts the remaining cuts by rank.
 
 ## References
 

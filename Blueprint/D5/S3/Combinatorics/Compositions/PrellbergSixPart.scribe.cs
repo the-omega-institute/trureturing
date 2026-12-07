@@ -5,6 +5,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Compositions;
 internal sealed class PrellbergSixPartDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Compositions/PrellbergSixPart.";
+    private static readonly LibraryNoteRef Prellberg =
+        LibraryNoteRef.Create("D5/L/Algebra/prellberg2026positivity");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The rank-packet statistic for six ordered positive parts when the total has gcd three with six.",
@@ -38,7 +40,7 @@ internal sealed class PrellbergSixPartDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + "composition_identity"),
                 H("The generating polynomial and its Gaussian quotient"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(Prellberg),
                 Blocks(
                     Paragraph(Text(
                         "For every n≥9 with gcd(n,6)=3, write S(r,d) for the sum of q^(jd) "
@@ -57,8 +59,7 @@ internal sealed class PrellbergSixPartDocument : IScribeDocumentDefinition
                         + "that base census with H.")),
                     Paragraph(Text(
                         "The theorem gives S(6,1)P=G S(6,C), so P is the defining quotient "
-                        + "R_(n,6) in Thomas Prellberg's A positivity conjecture of Prellberg "
-                        + "and Stanton, arXiv:2610.26878v1. In equation (2), three is the only "
+                        + "R_(n,6) in Prellberg's paper. In equation (2), three is the only "
                         + "nontrivial divisor of the gcd and its Möbius value is −1, so A is "
                         + "the paper's correction. Theorem 2 proves positivity of H in this "
                         + "domain, and equation (3) gives the polynomial decomposition. "

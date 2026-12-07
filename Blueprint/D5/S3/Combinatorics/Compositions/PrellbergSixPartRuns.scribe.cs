@@ -6,7 +6,7 @@ internal sealed class PrellbergSixPartRunsDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.";
     private static readonly LibraryNoteRef Prellberg =
-        LibraryNoteRef.Create("D5/L/Combinatorics/prellberg2026positivity");
+        LibraryNoteRef.Create("D5/L/Algebra/prellberg2026positivity");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Maximal fifth-cut runs and the endpoint condition for the six-part statistic.",

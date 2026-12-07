@@ -5,6 +5,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Compositions;
 internal sealed class PrellbergSixPartCorrectionDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Compositions/PrellbergSixPartCorrection.";
+    private static readonly LibraryNoteRef Prellberg =
+        LibraryNoteRef.Create("D5/L/Algebra/prellberg2026positivity");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Disjoint correction chains reserve the divisor-three contribution in the five-cut rank census.",
@@ -34,13 +36,12 @@ internal sealed class PrellbergSixPartCorrectionDocument : IScribeDocumentDefini
                 DeclarationHandle.Create(Owner + "correctionPartition"),
                 H("Separate the Gaussian rank census"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(Prellberg),
                 Blocks(Paragraph(Text(
                     "The chains and the cuts outside their image partition the rectangle. "
                     + "The Gaussian polynomial for the rectangle counts every cut by rank. "
                     + "The correction sums q^(3s+j) over the anchors s and offsets 0≤j≤n. "
-                    + "Its anchor factor is the divisor-three term in Thomas Prellberg’s "
-                    + "A positivity conjecture of Prellberg and Stanton, arXiv:2610.26878v1, "
-                    + "equation (2). The complementary sum counts the remaining cuts by rank."))),
+                    + "Its anchor factor is the divisor-three term in Prellberg’s equation (2). "
+                    + "The complementary sum counts the remaining cuts by rank."))),
                 DescribeRole.Definition))));
 }

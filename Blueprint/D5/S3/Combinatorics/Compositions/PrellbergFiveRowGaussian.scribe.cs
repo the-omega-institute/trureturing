@@ -6,7 +6,7 @@ internal sealed class PrellbergFiveRowGaussianDocument : IScribeDocumentDefiniti
 {
     private const string Owner = "D5/S3/Combinatorics/Compositions/PrellbergFiveRowGaussian.";
     private static readonly LibraryNoteRef Zanello =
-        LibraryNoteRef.Create("D5/L/Combinatorics/zanello2014koh");
+        LibraryNoteRef.Create("D5/L/Algebra/zanello2014koh");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Centered interval decompositions of fixed-height Gaussian polynomials.",

@@ -6,7 +6,7 @@ internal sealed class PrellbergSixPartPositivityDocument : IScribeDocumentDefini
 {
     private const string Owner = "D5/S3/Combinatorics/Compositions/PrellbergSixPartPositivity.";
     private static readonly LibraryNoteRef Prellberg =
-        LibraryNoteRef.Create("D5/L/Combinatorics/prellberg2026positivity");
+        LibraryNoteRef.Create("D5/L/Algebra/prellberg2026positivity");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "First differences required for the corrected quotient of the six-part Gaussian census.",

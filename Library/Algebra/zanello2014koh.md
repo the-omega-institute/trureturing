@@ -12,13 +12,11 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/Combinatorics/zanello2014koh -->
+<!-- GID: D5/L/Algebra/zanello2014koh -->
 # Zeilberger's KOH identity and fixed-height Gaussian unimodality in Zanello
 
 ## Verified locator
 
-- DOI: https://doi.org/10.48550/arXiv.1311.4480
-- URL: https://arxiv.org/abs/1311.4480v2
 - Locator: the introduction's displayed finite-product formula for the Gaussian
   q-binomial coefficient and its discussion of symmetry and classical
   unimodality.
