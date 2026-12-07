@@ -455,3 +455,24 @@ The remaining projected bases are three triangles on four labels
 or a strip of three triangles on five labels.
 
 [Five-face projected configurations](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7474243971)
+
+Three projected faces on four labels are excluded by a cut of
+the four-label carrier. The signed reverse chains on the two
+sides have matching ordinary coefficients. The actual cofaces
+through the common edge calibrate the exceptional mate in both
+ordinary placements.
+
+[Four-label exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7474600294)
+
+The five-label strip leaves one central omitted-label geometry.
+The central opposite edge and the signed sum on the right
+terminal have the same mixed boundary and the same exceptional
+ordinary coefficient. A nonzero primitive discrepancy forces
+a route on the central opposite edge between the two mates of
+the second anchor through the exceptional ordinary edge. The
+original matching triangle gives a full-period equation
+incompatible with the independent ordinary periods. This
+excludes five-face minimum carriers at exterior boundary rank
+eight. The four-face alternative remains open.
+
+[Strip reduction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7474869193) · [Central omitted-label exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7475277041)
