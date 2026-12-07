@@ -86,15 +86,6 @@ theorem sum3_zero_iff (x y z : R) (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
   · rintro ⟨rfl,rfl,rfl⟩
     norm_num
 
-omit [LinearOrder R] [IsStrictOrderedRing R] in
-/-- One overlap row: determinant/phase tests retain both the real and imaginary DFT parts. -/
-theorem dft_split (m n o f g h x y z : R) :
-    ((m*n + n*o + o*m) + f*g*x*y + g*h*y*z + h*f*z*x =
-      (m*n+f*x*(g*y)) + (n*o+g*y*(h*z)) + (o*m+h*z*(f*x))) ∧
-    ((f*(n-o))*x + (g*(o-m))*y + (h*(m-n))*z =
-      (f*x*n-m*(g*y)) + (g*y*o-n*(h*z)) + (h*z*m-o*(f*x))) := by
-  constructor <;> ring
-
 structure DftRow (R : Type*) where
   a : R
   b : R
@@ -161,6 +152,5 @@ theorem threeRows_phase_elimination (E F G : DftRow R) (x y z p q r : R)
 #print axioms normPoly_zero_iff
 #print axioms residual_zero_iff
 #print axioms sum3_zero_iff
-#print axioms dft_split
 
 end MUB.CirclePhase
