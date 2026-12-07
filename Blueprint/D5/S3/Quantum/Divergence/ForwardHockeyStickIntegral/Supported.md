@@ -72,6 +72,8 @@ For two bases, classical product grids approach the joint optimum. The condition
 
 For three bases, every finite pairwise-independent grid has a realization in the limit with commuting pinching outputs. The row, column and symbol coordinates of a Latin square realize the grid law. Cyclic relabeling makes each fine line average equal its coarse conditional mean. Centering independent tensor copies gives both marginals exactly and keeps the outputs commuting. The entropy traces converge to the classical grid values. A correlated grid gives a finite-dimensional gap strictly above 0.6173784005 nats.
 
+With many pairwise mutually unbiased local pinchings, the optimal joint loss gap is r times the single-record envelope intercept, up to a bounded correction. The intercept is about 0.179239390551 nats. An operator-valued variance bound controls the summed output tail and gives an additive upper bound tending to 0.132525437253 nats. Independent coordinates give a lower bound of about 0.077688473680 nats for the limit inferior of the correction. Thinning the dual lines of a finite maximal four-arc raises the lower bound along a subsequence to about 0.089986450488 nats.
+
 The proofs use the supported integral above and the finite coordinate pinching model. The Library gives the exact constants and the formalization targets.
 
 ## References
