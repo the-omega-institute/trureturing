@@ -18,14 +18,9 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingCubic
 
 open AnchoredOptimalSampling (threeDesignCost)
 open AnchoredSamplingUniqueness (legalRatios)
-open AnchoredSamplingRatioThreshold (threshold original_cost_threshold)
 open AnchoredSamplingSlope (displacement quotient_formula)
-open AnchoredSamplingQuadratic (quadraticDisplacement)
-
-private def OriginalMinimizer (t : ℝ) (z : ℝ × ℝ) : Prop :=
-  z ∈ legalRatios ∧ IsMinOn (fun p : ℝ × ℝ => threeDesignCost t p.1 p.2) legalRatios z
-
-private noncomputable def root (t x : ℝ) : ℝ := Real.sqrt (1 - t * x)
+open AnchoredSamplingQuadratic
+  (OriginalMinimizer quadraticDisplacement scale_eventually_admissible data decomposition)
 
 /-- The displacement normalized after subtracting the sharp linear and quadratic terms. -/
 noncomputable def cubicDisplacement (z : ℝ → ℝ × ℝ) (t : ℝ) : ℝ :=
@@ -35,66 +30,6 @@ private noncomputable def N (x : ℝ) : ℝ := x ^ 2 * (x ^ 2 + 8 * x - 5)
 
 private noncomputable def P (d : ℝ) : ℝ :=
   140 / 27 + (41 / 3) * d + (32 / 3) * d ^ 2 + d ^ 3
-
-private noncomputable def linearFactor (x : ℝ) : ℝ :=
-  23 / 72 + (x - 2 / 3) * (10 - (x - 2 / 3)) / 24
-
-private noncomputable def radicalTerm (x s : ℝ) : ℝ :=
-  N x / (24 * (1 + s) ^ 2)
-
-private theorem scale_eventually_admissible :
-    ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), t ∈ Ioc (0 : ℝ) 1 := by
-  filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with t ht
-  exact ⟨ht.1, ht.2.le⟩
-
-private theorem data {z : ℝ → ℝ × ℝ} {t : ℝ} (ht : t ∈ Ioc 0 1)
-    (hz : ∀ t ∈ Ioc (0 : ℝ) 1, OriginalMinimizer t (z t)) :
-    (z t).2 = 1 ∧ (z t).1 ∈ Ioo (2 / 3) (5 / 7) ∧ threshold (z t).1 = t := by
-  obtain ⟨hy, hx, hcmp⟩ := original_cost_threshold ht (hz t ht).1 (hz t ht).2
-  exact ⟨hy, hx, (hcmp _ ⟨hx.1.le, hx.2.le⟩).2.mp rfl⟩
-
-private theorem quadratic_identity {z : ℝ → ℝ × ℝ} {t : ℝ}
-    (ht : t ∈ Ioc (0 : ℝ) 1)
-    (hz : ∀ t ∈ Ioc (0 : ℝ) 1, OriginalMinimizer t (z t)) :
-    quadraticDisplacement z t =
-      linearFactor (z t).1 * displacement z t +
-        radicalTerm (z t).1 (Real.sqrt (1 - t * (z t).1)) := by
-  obtain ⟨_, hx, heq⟩ := data ht hz
-  let x := (z t).1
-  let s := root t x
-  let q := displacement z t
-  have hq : q = x * (4 - 10 * (1 - x) - (1 - x) ^ 2 * s) / (12 * (1 + s)) :=
-    quotient_formula ht hx heq
-  have hx0 : 0 ≤ x := by linarith [hx.1]
-  have hs2 : s ^ 2 = 1 - t * x :=
-    Real.sq_sqrt (by linarith [mul_le_of_le_one_left hx0 ht.2, hx.2])
-  have hs0 : 0 ≤ s := Real.sqrt_nonneg _
-  have hspos : 0 < 1 + s := by linarith
-  have hxq : x - 2 / 3 = t * q := by
-    dsimp [q, displacement, x]
-    field_simp [ht.1.ne']
-  have hQ : quadraticDisplacement z t = (q - 5 / 324) / t := by
-    dsimp [quadraticDisplacement, q, displacement]
-    field_simp [ht.1.ne']
-  have hrat : (1 - s) / t = x / (1 + s) := by
-    apply (div_eq_div_iff ht.1.ne' hspos.ne').2
-    nlinarith only [hs2]
-  have hsplit : q - 5 / 324 = linearFactor x * (x - 2 / 3) +
-      x * (x ^ 2 + 8 * x - 5) * (1 - s) / (24 * (1 + s)) := by
-    rw [hq]
-    unfold linearFactor
-    field_simp [hspos.ne']
-    ring
-  change quadraticDisplacement z t = linearFactor x * q + radicalTerm x s
-  calc
-    quadraticDisplacement z t = (q - 5 / 324) / t := hQ
-    _ = linearFactor x * q + (x * (x ^ 2 + 8 * x - 5) / (24 * (1 + s))) * ((1 - s) / t) := by
-      rw [hsplit, hxq]
-      field_simp [ht.1.ne', hspos.ne']
-    _ = linearFactor x * q + radicalTerm x s := by
-      rw [hrat]
-      unfold radicalTerm N
-      field_simp [hspos.ne']
 
 private theorem cubic_identity_poly {z : ℝ → ℝ × ℝ} {t : ℝ}
     (ht : t ∈ Ioc 0 1)
@@ -138,8 +73,9 @@ private theorem cubic_identity_poly {z : ℝ → ℝ × ℝ} {t : ℝ}
         field_simp [hsp.ne']
         ring
       _ = _ := by rw [hrs]; field_simp [hsp.ne']
-  have hquad : quadraticDisplacement z t = linearFactor x * q + radicalTerm x s :=
-    quadratic_identity ht hz
+  have hquad : quadraticDisplacement z t =
+      (23 / 72 + d * (10 - d) / 24) * q + N x / (24 * (1 + s) ^ 2) :=
+    decomposition ht hz
   rw [hR]
   apply (div_eq_iff ht0).2
   calc
@@ -148,7 +84,6 @@ private theorem cubic_identity_poly {z : ℝ → ℝ × ℝ} {t : ℝ}
         P d * d / (24 * (1 + s) ^ 2) +
         N (2 / 3) * (1 / (24 * (1 + s) ^ 2) - 1 / 96) := by
       rw [hquad]
-      change (23 / 72 + d * (10 - d) / 24) * q + N x / (24 * (1 + s) ^ 2) - _ = _
       rw [hN]
       field_simp [hsp.ne']
       norm_num [N]
