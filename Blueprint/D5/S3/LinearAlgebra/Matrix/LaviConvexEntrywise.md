@@ -84,9 +84,9 @@ $$\begin{aligned}&\forall (n: \mathbb{N}) (r: \mathbb{N}) (p: \mathbb{R}), r \le
 
 For the real power p at least two, each occupied fiber of size s contributes s raised to 2−p. For two positive sizes a and b, replacing them by one and a+b−1 weakly increases their combined contribution. Iterating concentrates the excess above one in a single fiber. If the number of occupied fibers is below r, replacing that count by r weakly increases the resulting bound because the exponent 2−p is nonpositive.
 
-**Theorem 1.6 (A block labeling attaining the bound).**
+**Theorem 1.6 (The exact power sum of the block matrix).**
 
-$$\begin{aligned}&\forall (n: \mathbb{N}) (r: \mathbb{N}) (p: \mathbb{R}), 1 \le r \implies r \le n \implies 2 \le p \implies\\&\quad\exists (c: \operatorname{Fin}\left(n\right) \to \operatorname{Fin}\left(r\right)) (\ell: \operatorname{Fin}\left(r\right)), (\operatorname{fiberSize}\left(c, \ell\right) = n - r + 1\\&\quad\land (\forall (b: \operatorname{Fin}\left(r\right)), b \ne \ell \implies \operatorname{fiberSize}\left(c, b\right) = 1)\\&\quad\land \operatorname{blockMatrix}\left(c\right) \in \operatorname{doublyStochastic}\left(\mathbb{R}, \operatorname{Fin}\left(n\right)\right)\\&\quad\land \operatorname{rank}\left(\operatorname{blockMatrix}\left(c\right)\right) \le r\\&\quad\land \sum_{i \in \operatorname{Fin}\left(n\right)} \sum_{j \in \operatorname{Fin}\left(n\right)} \operatorname{blockMatrix}\left(c\right)\left(i, j\right)^{p} = (r: \mathbb{R}) - 1 + ((n: \mathbb{R}) - (r: \mathbb{R}) + 1)^{2 - p})\end{aligned}$$
+$$\begin{aligned}&\forall (n: \mathbb{N}) (r: \mathbb{N}) (p: \mathbb{R}), 1 \le r \implies r \le n \implies (p \ne 0 \lor r = 1) \implies\\&\quad\exists (c: \operatorname{Fin}\left(n\right) \to \operatorname{Fin}\left(r\right)) (\ell: \operatorname{Fin}\left(r\right)), (\operatorname{fiberSize}\left(c, \ell\right) = n - r + 1\\&\quad\land (\forall (b: \operatorname{Fin}\left(r\right)), b \ne \ell \implies \operatorname{fiberSize}\left(c, b\right) = 1)\\&\quad\land \operatorname{blockMatrix}\left(c\right) \in \operatorname{doublyStochastic}\left(\mathbb{R}, \operatorname{Fin}\left(n\right)\right)\\&\quad\land \operatorname{rank}\left(\operatorname{blockMatrix}\left(c\right)\right) \le r\\&\quad\land \sum_{i \in \operatorname{Fin}\left(n\right)} \sum_{j \in \operatorname{Fin}\left(n\right)} \operatorname{blockMatrix}\left(c\right)\left(i, j\right)^{p} = (r: \mathbb{R}) - 1 + ((n: \mathbb{R}) - (r: \mathbb{R}) + 1)^{2 - p})\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Matrix/LaviConvexEntrywise.exists_power_sum_eq` (`✓ std3`). ∎
 
@@ -96,7 +96,9 @@ $$\begin{aligned}&\forall (n: \mathbb{N}) (r: \mathbb{N}) (p: \mathbb{R}), 1 \le
 
 *Commentary.*
 
-Choose one fiber with the natural-number size n−r+1 and give every other label a singleton fiber. This uses exactly n indices when 1 ≤ r ≤ n. The singleton contributions are all one and the large fiber contributes its size raised to 2−p, yielding the stated equality.
+Choose one fiber with the natural-number size n−r+1 and give every other label a singleton fiber. This uses exactly n indices when 1 ≤ r ≤ n. For p ≠ 0, the off-block entries contribute zero, each singleton contributes one, and the large block contributes its size raised to 2−p.
+
+For p = 0, every real entry contributes one, including zero entries, so the sum is n². The stated expression also equals n² when r = 1. When r > 1 the expression counts the entries within the blocks, and at least one entry lies off the blocks, so it is strictly smaller than the sum. For p ≥ 2, the upper bound above makes the block sum a global maximum.
 
 ## References
 

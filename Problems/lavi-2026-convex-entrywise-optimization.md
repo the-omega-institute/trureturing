@@ -44,6 +44,8 @@ $$
 
 attained by $I_{r-1}\oplus J_{n-r+1}$, with zero singleton blocks when $r=1$. The same formula and witness hold at $p=2$, where the maximum is $r$.
 
+The designated block matrix has entrywise sum $r-1+(n-r+1)^{2-p}$ for every real $p\ne0$, since its off-block zeros contribute zero. At $p=0$, Lean's real power gives $x^0=1$ for every real $x$, including zero, so the sum over the whole matrix is $n^2$. When $r=1$ the displayed expression is $n^2$. When $r>1$ it counts the $r-1$ singleton entries and the $(n-r+1)^2$ entries of the large block, so the off-block entries make the actual sum strictly greater.
+
 ### Correspondence with the Lean statements
 
 The paper's size $n$ and rank cap $k$ correspond to Lean's natural numbers `n` and `r`. Its real matrices use `Matrix (Fin n) (Fin n) ℝ`, with `doublyStochastic ℝ (Fin n)` and `A.rank ≤ r`. A labeling `c : Fin n → Fin r` partitions the indices into its nonempty fibers. `LaviBlocks.fiberSize` counts the indices at each label and `LaviBlocks.blockMatrix` places the reciprocal fiber size in each same-fiber entry and zero elsewhere. `LaviResult.fiberObjective` is the centered block expression above, with a zero contribution from unused labels.
@@ -52,7 +54,7 @@ The paper's size $n$ and rank cap $k$ correspond to Lean's natural numbers `n` a
 | --- | --- |
 | `LaviResult.exists_convex_entrywise_maximizer` | Assumes `1 ≤ r` and `ConvexOn ℝ (Set.Icc 0 1) f` for `f : ℝ → ℝ`. It gives a labeling that maximizes `fiberObjective` over all labelings. Its block matrix is doubly stochastic, has rank at most `r`, attains that score, and dominates the objective of every feasible matrix. For $n\ge1$, passing from labelings to their positive fiber sizes gives the displayed partition maximum. The Lean statement places no upper bound on `r`. |
 | `LaviResult.power_sum_le` | Assumes `r ≤ n`, `2 ≤ p` for real `p`, and feasibility of `A`. It proves the power-sum upper bound for every such matrix. |
-| `LaviResult.exists_power_sum_eq` | Assumes `1 ≤ r`, `r ≤ n` and `2 ≤ p`. It supplies a labeling with one designated fiber of size `n - r + 1` and all other fibers of size one, and proves feasibility and exact equality for its block matrix. |
+| `LaviResult.exists_power_sum_eq` | Assumes `1 ≤ r`, `r ≤ n` and `p ≠ 0 ∨ r = 1`. It supplies a labeling with one designated fiber of size `n - r + 1` and all other fibers of size one, and proves feasibility and exact equality for its block matrix. |
 
 ## Motivation
 

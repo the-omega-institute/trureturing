@@ -76,11 +76,17 @@ internal sealed class LaviConvexEntrywiseDocument : IScribeDocumentDefinition
                     + "weakly increases their combined contribution. Iterating concentrates the excess above one "
                     + "in a single fiber. If the number of occupied fibers is below r, replacing that count by r "
                     + "weakly increases the resulting bound because the exponent 2−p is nonpositive.")))),
-            Theorem("lavi-power-sum-attainment", "exists_power_sum_eq", "A block labeling attaining the bound",
+            Theorem("lavi-power-sum-attainment", "exists_power_sum_eq", "The exact power sum of the block matrix",
                 PowerAttainmentFormula(),
                 Blocks(Paragraph(Text("Choose one fiber with the natural-number size n−r+1 and give every other label "
-                    + "a singleton fiber. This uses exactly n indices when 1 ≤ r ≤ n. The singleton contributions "
-                    + "are all one and the large fiber contributes its size raised to 2−p, yielding the stated equality.")))))));
+                    + "a singleton fiber. This uses exactly n indices when 1 ≤ r ≤ n. For p ≠ 0, the off-block entries "
+                    + "contribute zero, each singleton contributes one, and the large block contributes its size "
+                    + "raised to 2−p.")),
+                    Paragraph(Text("For p = 0, every real entry contributes one, including zero entries, so the sum "
+                        + "is n². The stated expression also equals n² when r = 1. When r > 1 the expression counts "
+                        + "the entries within the blocks, and at least one entry lies off the blocks, so it is "
+                        + "strictly smaller than the sum. For p ≥ 2, the upper bound above makes the block sum a "
+                        + "global maximum.")))))));
 
     private static DocumentBlock Definition(string id, string name, string title, Formula formula, string prose) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + "." + name), H(title),
@@ -190,12 +196,13 @@ internal sealed class LaviConvexEntrywiseDocument : IScribeDocumentDefinition
         var large = Ell;
         var b = F.Id("b");
         var block = BlockMatrix(c);
+        var exponentCondition = Round(Seq(NotEqual(p, D(0)), Sp, Lor, Sp, Equal(r, D(1))));
         var singletons = Quantify(Forall, Typed(b, Fin(r)),
             Seq(NotEqual(b, large), Sp, Implies, Sp, Equal(FiberSize(c, b), D(1))));
 
         return new Formula.Aligned([
             Seq(Amp, Forall, Sp, Dimensions(n, r), Sp, Typed(p, Reals), Comma, Sp,
-                AtMost(D(1), r), Sp, Implies, Sp, AtMost(r, n), Sp, Implies, Sp, AtMost(D(2), p), Sp, Implies),
+                AtMost(D(1), r), Sp, Implies, Sp, AtMost(r, n), Sp, Implies, Sp, exponentCondition, Sp, Implies),
             Seq(Amp, Quad, Exists, Sp, Typed(c, Labeling(n, r)), Sp, Typed(large, Fin(r)), Comma, Sp,
                 Open, Equal(FiberSize(c, large), Add(Subtract(n, r), D(1)))),
             Seq(Amp, Quad, Land, Sp, Round(singletons)),

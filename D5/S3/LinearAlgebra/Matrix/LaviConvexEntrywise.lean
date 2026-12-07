@@ -754,8 +754,9 @@ private theorem exists_labeling_with_fiber_sizes {n r : ℕ} (s : Fin r → ℕ)
       exact ⟨(e i).2, Finset.mem_univ _, e.symm_apply_apply i⟩
   exact hcard.symm.trans (Finset.card_fin (s b))
 
-/-- One block of size `n - r + 1` and `r - 1` singleton blocks attain the power bound. -/
-theorem exists_power_sum_eq {n r : ℕ} {p : ℝ} (hr : 1 ≤ r) (hrn : r ≤ n) (hp : 2 ≤ p) :
+/-- The exact power sum for one block of size `n - r + 1` and `r - 1` singleton blocks. -/
+theorem exists_power_sum_eq {n r : ℕ} {p : ℝ} (hr : 1 ≤ r) (hrn : r ≤ n)
+    (hp : p ≠ 0 ∨ r = 1) :
     ∃ (c : Fin n → Fin r) (large : Fin r),
       fiberSize c large = n - r + 1 ∧
       (∀ b : Fin r, b ≠ large → fiberSize c b = 1) ∧
@@ -766,7 +767,6 @@ theorem exists_power_sum_eq {n r : ℕ} {p : ℝ} (hr : 1 ≤ r) (hrn : r ≤ n)
   cases r with
   | zero => simp at hr
   | succ k =>
-    have hp0 : p ≠ 0 := by linarith only [hp]
     have hkn : k ≤ n := Nat.le_of_succ_le hrn
     have hlarge : 0 < n - k := Nat.sub_pos_of_lt (Nat.lt_of_succ_le hrn)
     let s : Fin (k + 1) → ℕ := Fin.cons (n - k) (fun _ => 1)
@@ -781,19 +781,27 @@ theorem exists_power_sum_eq {n r : ℕ} {p : ℝ} (hr : 1 ≤ r) (hrn : r ≤ n)
       · exact fun h => (h rfl).elim
       · intro a _
         simp only [hc, s, Fin.cons_succ]
-    · calc
-        (∑ i, ∑ j, blockMatrix c i j ^ p) = fiberObjective (fun x => x ^ p) c :=
-          blockMatrix_objective (fun x => x ^ p) c
-        _ = ∑ b, (s b : ℝ) ^ (2 : ℕ) * ((s b : ℝ)⁻¹) ^ p := by
-          simpa only [hc] using fiberObjective_rpow c hp0
-        _ = _ := by
-          rw [Fin.sum_univ_succ]
-          simp only [s, Fin.cons_zero, Fin.cons_succ, Nat.cast_one, one_pow, inv_one,
-            Real.one_rpow, mul_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-            nsmul_one]
-          rw [LaviPowerBound.block_rpow (Nat.cast_pos.mpr hlarge), Nat.cast_sub hkn, Nat.cast_succ]
-          have hbase : (n : ℝ) - ((k : ℝ) + 1) + 1 = (n : ℝ) - (k : ℝ) := by linarith
-          rw [hbase]
-          linarith
+    · by_cases hp0 : p = 0
+      · have hr1 : k + 1 = 1 := hp.resolve_left (fun h => h hp0)
+        have hk : k = 0 := by omega
+        subst p
+        subst k
+        simp only [Real.rpow_zero, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+          nsmul_eq_mul, mul_one, Nat.cast_one, sub_self, zero_add, sub_zero, sub_add_cancel,
+          Real.rpow_two, pow_two]
+      · calc
+          (∑ i, ∑ j, blockMatrix c i j ^ p) = fiberObjective (fun x => x ^ p) c :=
+            blockMatrix_objective (fun x => x ^ p) c
+          _ = ∑ b, (s b : ℝ) ^ (2 : ℕ) * ((s b : ℝ)⁻¹) ^ p := by
+            simpa only [hc] using fiberObjective_rpow c hp0
+          _ = _ := by
+            rw [Fin.sum_univ_succ]
+            simp only [s, Fin.cons_zero, Fin.cons_succ, Nat.cast_one, one_pow, inv_one,
+              Real.one_rpow, mul_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+              nsmul_one]
+            rw [LaviPowerBound.block_rpow (Nat.cast_pos.mpr hlarge), Nat.cast_sub hkn, Nat.cast_succ]
+            have hbase : (n : ℝ) - ((k : ℝ) + 1) + 1 = (n : ℝ) - (k : ℝ) := by linarith
+            rw [hbase]
+            linarith
 
 end LaviResult

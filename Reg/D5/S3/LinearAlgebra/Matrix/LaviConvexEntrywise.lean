@@ -178,7 +178,7 @@ namespace PowerAttainment
 
 private def arena : Arena where
   signature := powerSignature
-  Law R := ∀ {n r : ℕ} {p : ℝ} (_hr : 1 ≤ r) (_hrn : r ≤ n) (_hp : 2 ≤ p),
+  Law R := ∀ {n r : ℕ} {p : ℝ} (_hr : 1 ≤ r) (_hrn : r ≤ n) (_hp : p ≠ 0 ∨ r = 1),
     ∃ (c : Fin n → Fin r) (large : Fin r),
       fiberSize c large = n - r + 1 ∧
       (∀ b : Fin r, b ≠ large → fiberSize c b = 1) ∧
@@ -189,7 +189,8 @@ private def arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law powerRejected := by
   intro law
-  obtain ⟨_, _, _, _, _, _, bad⟩ := law (n := 1) (r := 1) (p := 2) le_rfl le_rfl le_rfl
+  obtain ⟨_, _, _, _, _, _, bad⟩ :=
+    law (n := 1) (r := 1) (p := 2) le_rfl le_rfl (Or.inl (by norm_num))
   norm_num [powerRejected, realize, Fin.sum_univ_one, Real.one_rpow, Real.rpow_zero] at bad
 
 def family : Registration arena (type_of% (@exists_power_sum_eq)) where
