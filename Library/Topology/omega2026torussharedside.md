@@ -243,6 +243,35 @@ rank-nine and rank-ten exclusions. The exact local replay checks
 
 [Proof, independent review and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7488660812)
 
+### Ordinary path in the five-active placement
+
+With two singletons, one mate pair and a three-neighbour path,
+the two path chains use one actual potential at their shared
+neighbour. Their corrected areas agree. The grouped cap keeps
+the sum of the two path periods, while the reverse link retains
+their coefficient difference along the independent period.
+
+At exterior boundary rank six choose both anchors outside the
+path. Each original path chain has the exceptional nonplanar
+area and supplies its own actual translation to its outer mate.
+Both translations exclude the mixed cofaces across the unique
+test face. The original reverse link then gives a contradiction
+using the full signed period relation. The same four representative
+areas give the lower-rank exclusions.
+
+At rank ten the five original fillings give 903,051 exact
+rational systems across 4,022 exterior closure orbits. All are
+inconsistent. A mixed face contributes in the path direction
+only when a single exterior witness supplies all required
+matching translations. At rank nine, if the zero-period simple
+circuits generate one homology line, passing to its quotient
+already fixes every relevant coherence veto. The 149,352 exact
+systems for this branch are inconsistent as well. Ranks seven
+and eight and the circuit-generated period plane at rank nine
+are separate cases of the ordinary-path placement.
+
+[Proof, independent audit and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7489960292)
+
 ## Two transverse bare edges in the three-edge path
 
 Suppose the two actual two-side triangles share a nonflat edge
