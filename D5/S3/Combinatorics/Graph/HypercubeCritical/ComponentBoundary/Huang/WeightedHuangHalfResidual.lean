@@ -1,4 +1,4 @@
-/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/WeightedHuangHalfResidual
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Huang/WeightedHuangHalfResidual
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/WeightedHuangHalfResidual
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
@@ -15,7 +15,7 @@ the cube problem of Hong–Wu–Xia, arXiv:2610.09483, Problem 2. -/
 
 set_option autoImplicit false
 
-namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.WeightedHuangHalfResidual
+namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Huang.WeightedHuangHalfResidual
 
 open scoped BigOperators
 open BalancedCriticalSpectrum (Q)
@@ -93,4 +93,4 @@ theorem shifted_eq_zero_iff_coordinate_half (w : Fin 9 → R) (s : R)
     rw [hhalf, map_zero] at he
     exact he.symm
 
-end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.WeightedHuangHalfResidual
+end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Huang.WeightedHuangHalfResidual

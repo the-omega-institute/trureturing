@@ -1,11 +1,11 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Huang;
 
 internal sealed class WeightedHuangHalfResidualDocument : IScribeDocumentDefinition
 {
     private const string Module =
-        "D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/WeightedHuangHalfResidual";
+        "D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Huang/WeightedHuangHalfResidual";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The shifted Huang operator on a coordinate half",
