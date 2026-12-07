@@ -93,7 +93,7 @@ theorem transfer (v : Fin n → Gate → R) (ws : List Window) :
   simp_rw [isolate]
   simp
 
-private theorem term_fn {m : ℕ} (v : Fin m → Slot → R) (s : Fin m → Slot) :
+theorem term_fn {m : ℕ} (v : Fin m → Slot → R) (s : Fin m → Slot) :
     term (List.ofFn v) (List.ofFn s)=∏ i, v i (s i) := by
   induction m with
   | zero => simp [term]

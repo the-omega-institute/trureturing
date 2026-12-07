@@ -21,7 +21,7 @@ def name (s : Slot) : Name :=
 def readName (s : Name) : Slot := (s.val.1.val,s.val.2.val)
 
 theorem names : Fintype.card Name = 36 := by decide
-private theorem native : ∀ g : Gate, readName (name (slot g))=slot g := by decide
+theorem native : ∀ g : Gate, readName (name (slot g))=slot g := by decide
 
 noncomputable def unrestricted (n : ℕ) (ws : List Window) : MvPolynomial (Fin n × Name) ℚ :=
   ∑ ss ∈ histories n ws, term (List.ofFn (fun j s => X (j,name s))) ss
