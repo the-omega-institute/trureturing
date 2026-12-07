@@ -1,6 +1,7 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
 
 const ref = 'refs/heads/dev';
@@ -67,7 +68,9 @@ function ownerMatches(seed, dev) {
 const selectionTool = '.github/actions/lean-cache-shards/legacy-seed-selection.py';
 
 function validateIndex(file) {
-  return execFileSync('python3', ['-B', selectionTool, 'validate', file], { encoding: 'utf8' }).trim();
+  const profile = fileURLToPath(new URL('../../../Meta/legacy-seed-index', import.meta.url));
+  return execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+    'trureturing-compiler-cache', 'legacy-seed-key', resolve(file)], { encoding: 'utf8' }).trim();
 }
 
 export function selectSeed(file, selected) {

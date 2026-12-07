@@ -1,0 +1,25 @@
+# Sharp transverse Schur slope bound
+
+## Abstract
+
+A positive two-source weighted variance controls the slope after the auxiliary variable is eliminated.
+
+**Theorem 1.1 (A lower slope bound independent of static mixing).**
+
+Lean statement: `D5/S3/Geometry/Lorentz/TransverseSchurSlope.sharp_schur_slope`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Lorentz/TransverseSchurSlope.sharp_schur_slope` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let a, b and d be differentiable at the specified real point and assume d is nonzero there. The derivative of a minus b squared divided by d equals the derivative quadratic form on the vector with coordinates one and minus b divided by d.
+
+Suppose the derivative quadratic form in a free second coordinate dominates a positive scale times the sum of two squared differences with positive weights. If the two comparison centers are distinct, the Schur derivative is at least the scale times the product of the weights and the squared separation, divided by the sum of the weights. This bound is positive.
+
+Completing the comparison square around the weighted average of the two centers gives its exact minimum. Applying the estimate to the constrained vector removes dependence on the static mixed entry. The spectral logarithm identifying the comparison matrix belongs to the separate matter calculation.
+
+## References
+
+- Truth anchor: `D5/S3/Geometry/Lorentz/TransverseSchurSlope.sharp_schur_slope`

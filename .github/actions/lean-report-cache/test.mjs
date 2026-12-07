@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {chmod, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {chmod, copyFile, mkdtemp, readFile, readdir, realpath, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
@@ -493,6 +493,7 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
     execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}), Buffer.alloc(1024 * 1024)
   ]));
   let lookups = 0, downloads = 0;
+  let matchedKey = key;
   let present = true;
   environment(t, async (url, options) => {
     if (url.host === 'blob.test') {
@@ -508,24 +509,30 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
     }
     const request = JSON.parse(options.body);
     assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
-    assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key});
+    assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key, restore_keys: [key + '-retry-']});
     if (++lookups === 1) return new Response(null, {status: 503, headers: {'retry-after': '0'}});
     if (!present) return json({ok: false});
-    return json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
+    return json({ok: true, matched_key: matchedKey, signed_download_url: 'https://blob.test/unit'});
   });
   assert.equal(await compilerUnit(id, sha, size, destination), true);
   assert.equal(lookups, 2);
   assert.equal(downloads, 3);
   assert.deepEqual(await readFile(destination), payload);
+  matchedKey = key + '-retry-0123456789abcdef';
+  assert.equal(await compilerUnit(id, sha, size, destination), true);
+  assert.deepEqual(await readFile(destination), payload);
+  matchedKey = key + '-retry-invalid';
+  assert.equal(await compilerUnit(id, sha, size, destination), false);
+  matchedKey = key;
   await writeFile(join(root, member), Buffer.from('broken'));
   archive = zstdCompressSync(execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}));
   await assert.rejects(compilerUnit(id, sha, size, destination), /digest or size/);
-  assert.equal(downloads, 4);
+  assert.equal(downloads, 5);
   assert.deepEqual(await readFile(destination), payload);
   present = false;
   assert.equal(await compilerUnit(id, sha, size, destination), false);
-  assert.equal(lookups, 4);
-  assert.equal(downloads, 4);
+  assert.equal(lookups, 6);
+  assert.equal(downloads, 5);
   const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
   const hit = JSON.stringify({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
   const corrupt = `url => url.host === 'blob.test' ? new Response(Buffer.from('${archive.toString('base64')}', 'base64')) :
@@ -566,4 +573,153 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner}});
     assert.equal((await readFile(calls, 'utf8')).trim(), expected);
   }
+});
+
+test('report restore streams complete worker output through a backpressured runner pipe', async t => {
+  const root = await realpath(await directory(t));
+  const actionDir = join(root, '.github/actions/lean-report-cache');
+  const scripts = join(root, '.github/scripts');
+  await mkdir(actionDir, {recursive: true});
+  await mkdir(scripts, {recursive: true});
+  const action = join(actionDir, 'run.mjs');
+  await copyFile(new URL('./run.mjs', import.meta.url), action);
+  await writeFile(join(scripts, 'restore_report_progress.py'), `
+import json
+import os
+import sys
+
+root = sys.argv[1]
+runtime = "trureturing-compiled-judge-runtime"
+assert sys.argv[2:] == ["-C", root + "/Meta/pr-report-restore", "exec", "http:" + runtime,
+                      "--", "/usr/bin/env", "-C", root, runtime, "--host-root", root,
+                      "restore-pr-reports", "fixture"]
+assert os.environ["LEAN_MODULE_ACTIONS_CACHE"] == "0"
+assert os.environ["MISE_ACTIVATE_AGGRESSIVE"] == "1"
+result = {"restored_module_names": [f"D5.Module{i:05d}" for i in range(65_536)]}
+print("worker started", flush=True)
+print("worker writing", file=sys.stderr, flush=True)
+sys.stdin.buffer.read(1)
+print(json.dumps(result, separators=(",", ":")), flush=True)
+print("worker finished", flush=True)
+sys.exit(int(os.environ["FIXTURE_WORKER_EXIT"]))
+`);
+  const mise = join(root, 'mise');
+  await writeFile(mise, '#!/bin/sh\n' +
+    'exec python3 -B "$FIXTURE_WORKER" "$FIXTURE_ROOT" "$@"\n');
+  await chmod(mise, 0o755);
+  const runner = `
+import os
+import shutil
+import subprocess
+import sys
+
+read_fd, write_fd = os.pipe()
+action = subprocess.Popen(sys.argv[1:], stdin=subprocess.PIPE, stdout=write_fd, stderr=subprocess.PIPE)
+sys.stderr.buffer.write(action.stderr.readline())
+# Set the runner descriptor after the worker has inherited its stdio.
+os.set_blocking(write_fd, False)
+os.close(write_fd)
+action.stdin.write(b"1")
+action.stdin.close()
+# Begin reading only after the worker has tried to write its large result.
+try:
+    action.wait(timeout=0.5)
+except subprocess.TimeoutExpired:
+    pass
+with os.fdopen(read_fd, "rb") as reader:
+    shutil.copyfileobj(reader, sys.stdout.buffer)
+sys.stderr.buffer.write(action.stderr.read())
+sys.exit(action.wait())
+`;
+  const names = Array.from({length: 65_536}, (_, i) => 'D5.Module' + String(i).padStart(5, '0'));
+  const expected = Buffer.from('worker started\n' + JSON.stringify({restored_module_names: names}) + '\nworker finished\n');
+  for (const [workerExit, actionExit] of [[0, 0], [7, 1]]) {
+    const restore = spawnSync('python3', ['-c', runner, process.execPath, action], {
+      env: {...process.env, PATH: root + ':' + process.env.PATH, INPUT_OPERATION: 'restore-pr-reports',
+        GITHUB_EVENT_NAME: 'pull_request', 'INPUT_REPORT-SELECTION': 'fixture',
+        FIXTURE_ROOT: root, FIXTURE_WORKER: join(scripts, 'restore_report_progress.py'),
+        FIXTURE_WORKER_EXIT: String(workerExit)},
+      timeout: 10_000,
+      maxBuffer: 2 * 1024 * 1024,
+    });
+    assert.ifError(restore.error);
+    assert.equal(restore.status, actionExit, `${restore.stdout.length} stdout bytes\n${restore.stderr}`);
+    assert.equal(restore.stderr.toString(), 'worker writing\n' +
+      (workerExit ? `Report cache operation failed: Report worker exited with ${workerExit}\n` : ''));
+    assert.equal(restore.stdout.length, expected.length);
+    assert.ok(restore.stdout.equals(expected), 'worker stdout bytes differ');
+  }
+});
+
+test('report restore uses explicit business inputs and the fixed PR runtime', async t => {
+  const root = await realpath(await directory(t));
+  const actionDir = join(root, '.github/actions/lean-report-cache');
+  await mkdir(actionDir, {recursive: true});
+  const action = join(actionDir, 'run.mjs');
+  await copyFile(new URL('./run.mjs', import.meta.url), action);
+  const fixture = join(root, 'worker.mjs');
+  await writeFile(fixture, `
+console.log(JSON.stringify({args: process.argv.slice(2), bridge: process.env.LEAN_REPORT_CACHE_BRIDGE,
+  shardCache: process.env.LEAN_MODULE_ACTIONS_CACHE, aggressive: process.env.MISE_ACTIVATE_AGGRESSIVE}));
+`);
+  for (const command of ['mise', 'python3']) {
+    const path = join(root, command);
+    await writeFile(path, '#!/bin/sh\nexec "$FIXTURE_NODE" "$FIXTURE_WORKER" "' + command + '" "$@"\n');
+    await chmod(path, 0o755);
+  }
+  const runtime = 'trureturing-compiled-judge-runtime';
+  const selection = join(root, 'PR selection.json');
+  const targets = join(root, 'targets');
+  const py = ['python3', '-B', join(root, '.github/scripts/restore_report_progress.py'), '--targets-file', targets];
+  const pr = ['mise', '-C', join(root, 'Meta/pr-report-restore'), 'exec', 'http:' + runtime,
+    '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-pr-reports', selection];
+  const compiler = ['mise', '-C', join(root, 'Meta/hosted-compiler-restore'), 'exec', 'http:' + runtime,
+    '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-compilers', targets];
+  const pushReports = ['mise', '-C', join(root, 'Meta/hosted-push-report-restore'), 'exec', 'http:' + runtime,
+    '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-published-reports', targets];
+  const cases = [
+    ['restore-pr-reports', 'pull_request', selection, '', '', pr, '0'],
+    ['restore-pr-reports', 'pull_request', selection, targets, 'invalid-profile', pr, '0'],
+    ['restore-pr-reports', 'pull_request', '', targets, '', null, '0'],
+    ['restore-pr-reports', 'push', selection, targets, '', null, '0'],
+    ['restore', 'pull_request', selection, targets, '', pr, '0'],
+    ['restore', 'pull_request', selection, targets, 'invalid-profile', pr, '0'],
+    ['restore', 'pull_request', '', targets, '', [...py, '--actions-only'], '0'],
+    ['restore', 'pull_request', '', '', '', null, '0'],
+    ['restore', 'push', selection, targets, '', pushReports, '0'],
+    ['restore', 'push', '', targets, '', pushReports, '0'],
+    ['restore', 'push', '', '', '', null, '0'],
+    ['restore-compilers', 'pull_request', selection, targets, '', compiler, process.env.LEAN_MODULE_ACTIONS_CACHE],
+    ['restore-compilers', 'push', '', targets, '', compiler, process.env.LEAN_MODULE_ACTIONS_CACHE],
+  ];
+  for (const [op, event, report, target, profile, args, shardCache] of cases) {
+    const result = spawnSync(process.execPath, [action], {encoding: 'utf8', env: {
+      ...process.env, PATH: root, FIXTURE_NODE: process.execPath, FIXTURE_WORKER: fixture,
+      INPUT_OPERATION: op, GITHUB_EVENT_NAME: event, GITHUB_JOB: 'current',
+      GITHUB_REPOSITORY: 'fork/trureturing', STRATALINT_CACHE_WRITES: 'false',
+      'INPUT_REPORT-SELECTION': report, 'INPUT_TARGETS-FILE': target, 'INPUT_REPORT-RUNTIME-PROFILE': profile,
+    }});
+    assert.ifError(result.error);
+    assert.equal(result.status, args ? 0 : 1, result.stderr);
+    if (!args) {
+      assert.equal(result.stdout, '');
+      assert.match(result.stderr, /requires/);
+      continue;
+    }
+    const observed = JSON.parse(result.stdout);
+    assert.deepEqual(observed.args, args);
+    assert.equal(observed.bridge, action);
+    assert.equal(observed.shardCache, shardCache);
+    if (args[0] === 'mise') assert.equal(observed.aggressive, '1');
+  }
+  await rm(join(root, 'mise'));
+  const unavailable = spawnSync(process.execPath, [action], {encoding: 'utf8', env: {
+    ...process.env, PATH: root, FIXTURE_NODE: process.execPath, FIXTURE_WORKER: fixture,
+    INPUT_OPERATION: 'restore-pr-reports', GITHUB_EVENT_NAME: 'pull_request',
+    'INPUT_REPORT-SELECTION': selection, 'INPUT_TARGETS-FILE': targets,
+  }});
+  assert.ifError(unavailable.error);
+  assert.equal(unavailable.status, 1);
+  assert.equal(unavailable.stdout, '');
+  assert.match(unavailable.stderr, /ENOENT/);
 });

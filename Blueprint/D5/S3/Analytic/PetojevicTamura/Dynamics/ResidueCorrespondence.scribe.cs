@@ -1,0 +1,76 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.PetojevicTamura.Dynamics;
+
+internal sealed class ResidueCorrespondenceDocument : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S3/Analytic/PetojevicTamura/Dynamics/ResidueCorrespondence.";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Asymptotics/petojevictamura2026collatzprimes");
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Dyadic residues and balanced Collatz paths.",
+        H("Dyadic residues and balanced Collatz paths"), Blocks(
+            Describe.Lean(DescribeId.Create("petojevic-tamura-parity"),
+                DeclarationHandle.Create(Prefix + "parity"), H("Parity label"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every integer x, parity x is the Boolean decision that x has remainder 1 modulo 2."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("petojevic-tamura-swap"),
+                DeclarationHandle.Create(Prefix + "swap"), H("Orientation swap"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every state s and Boolean b, swap s b is true exactly when s has level zero, its offset is odd, and b is true."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("petojevic-tamura-next-base"),
+                DeclarationHandle.Create(Prefix + "nextBase"), H("Base update"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every state s, Boolean b, and integer x, nextBase s b x is x/2 for false b. For true b it is x/2 plus (s.offset + 1)/2 when swap s b holds and 3 times (x/2) plus 2 otherwise. Divisions are integer divisions."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("petojevic-tamura-labels"),
+                DeclarationHandle.Create(Prefix + "labels"), H("Label word"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every natural n, state s, and integer x, labels n s x is empty at n = 0. The successor word is parity x followed by the labels at length n from the state step s (parity x) and the corresponding nextBase."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("petojevic-tamura-endpoint"),
+                DeclarationHandle.Create(Prefix + "endpoint"), H("Endpoint from an integer base"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every natural n, state s, and integer x, endpoint n s x is s at n = 0. The successor endpoint uses the n-step endpoint from step s (parity x) at the corresponding nextBase."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("petojevic-tamura-labels-modulus"),
+                DeclarationHandle.Create(Prefix + "labels_eq_iff"), H("Word equality and residue equality"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every length n, signed state s, and integers x and y, the label words from x and y at s coincide exactly when x and y are congruent modulo 2 to the power n."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("petojevic-tamura-residue-labels"),
+                DeclarationHandle.Create(Prefix + "residueLabels"), H("Labels from a residue"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every natural n, state s, and residue in Fin (2 to the power n), residueLabels evaluates labels at the integer representative of that residue."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("petojevic-tamura-residue-equivalence"),
+                DeclarationHandle.Create(Prefix + "residueEquiv"), H("Bijection from residues to words"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every natural n and state s, residueEquiv n s sends Fin (2 to the power n) bijectively to Boolean words indexed by Fin n, via residueLabels."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("petojevic-tamura-endpoint-iff-balanced"),
+                DeclarationHandle.Create(Prefix + "endpoint_absorbed_iff_balanced"), H("Absorption and balanced coalescence"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every natural n, signed integer d, and positive integers a and b with b = a + d, the n-step endpoint from state (0,d) and base a equals absorbed exactly when the nth shortcut iterates of a and b coincide and the two paths have equal odd-step counts."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("petojevic-tamura-follow"),
+                DeclarationHandle.Create(Prefix + "follow"), H("Endpoint from a label word"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every natural n, state s, and Boolean word w of length n, follow n s w returns s at length zero. At successor length it follows the tail of w from the state reached by its first Boolean label."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("petojevic-tamura-residue-of"),
+                DeclarationHandle.Create(Prefix + "residueOf"), H("Canonical dyadic representative"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every natural n and integer x, residueOf n x takes the nonnegative remainder of x modulo 2 to the power n as an element of Fin (2 to the power n)."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("petojevic-tamura-exceptional-residues"),
+                DeclarationHandle.Create(Prefix + "exceptionalResidues"), H("Exceptional residues for a signed shift"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every natural n and integer d, filter Fin (2 to the power n) to the representatives with a nonabsorbed n-step endpoint from state (0,d)."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("petojevic-tamura-exceptional-membership"),
+                DeclarationHandle.Create(Prefix + "mem_exceptionalResidues_iff"), H("Exceptional residues detect failed coalescence"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every natural n, signed integer d, and positive integers a and b with b = a + d, the residue of a belongs to exceptionalResidues n d exactly when the pair fails to be balanced at n."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("petojevic-tamura-residue-fraction"),
+                DeclarationHandle.Create(Prefix + "exceptional_fraction_eq_survival"), H("Exceptional fraction equals survival"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For all natural n and signed integer d, the cardinality of exceptionalResidues n d divided by 2 to the power n equals survival n (0,d).")),
+                    Paragraph(Text("The bijection with Boolean words of length n preserves the tested endpoint, so the fraction equals the binary path average."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("petojevic-tamura-common-depth"),
+                DeclarationHandle.Create(Prefix + "uniform_exceptional_fraction_of_state_tail"), H("One exceptional-fraction bound for all shifts"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("Given a real C at least zero satisfying the signed-state estimate in OriginalBridge for every state and t at least 1, and a positive real ε, there is a natural M at least 1 such that for every natural H and signed integer d of absolute value at most H, the exceptional residue fraction at n = b + M(b+1) is at most ε. Here b = 24 times Nat.clog 2 (H + 1).")),
+                    Paragraph(Text("Burn-in uses the same b for the entire signed interval. The exact residue fraction then transfers the common-depth survival estimate."))), DescribeRole.Theorem))));
+}

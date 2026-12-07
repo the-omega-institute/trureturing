@@ -255,7 +255,7 @@ def ActionIso {G : Type} [Group G] {n m : ℕ}
     (A : GraphAction G n) (B : GraphAction G m) : Prop :=
   ∃ e : graph A.edges ≃g graph B.edges, ∀ g v, e (A.action g v) = B.action g (e v)
 
-private def fixedCount {n : ℕ} (E : Finset (Edge (Fin n))) (g : Equiv.Perm (Fin n))
+def fixedCount {n : ℕ} (E : Finset (Edge (Fin n))) (g : Equiv.Perm (Fin n))
     (x y : ℕ) : ℕ :=
   (univ.filter fun f : Fin n → Fin x => Palette y E f ∧ ∀ v, f (g v) = f v).card
 
@@ -318,7 +318,7 @@ private theorem fixed_count_quotient {n m : ℕ} (E : Finset (Edge (Fin n)))
 /-- A polynomial in x with coefficients in the rational polynomial ring in y. -/
 abbrev Bivariate := Polynomial (Polynomial ℚ)
 
-private noncomputable def evaluate (x y : ℚ) : Bivariate →+* ℚ :=
+noncomputable def evaluate (x y : ℚ) : Bivariate →+* ℚ :=
   (Polynomial.evalRingHom x).comp (Polynomial.mapRingHom (Polynomial.evalRingHom y))
 
 private noncomputable def bivariate {n : ℕ} (E : Finset (Edge (Fin n))) : Bivariate :=
@@ -339,11 +339,11 @@ private noncomputable def cycleLabels {n : ℕ} (g : Equiv.Perm (Fin n)) :
   letI := Fintype.ofFinite (Quotient (cycleSetoid g))
   exact Fintype.equivFinOfCardEq (Nat.card_eq_fintype_card).symm
 
-private noncomputable def cyclePolynomial {n : ℕ} (E : Finset (Edge (Fin n)))
+noncomputable def cyclePolynomial {n : ℕ} (E : Finset (Edge (Fin n)))
     (g : Equiv.Perm (Fin n)) : Bivariate :=
   bivariate (quotientEdges E (cycleLabels g ∘ Quotient.mk _))
 
-private theorem evaluate_cyclePolynomial {n x y : ℕ} (E : Finset (Edge (Fin n)))
+theorem evaluate_cyclePolynomial {n x y : ℕ} (E : Finset (Edge (Fin n)))
     (g : Equiv.Perm (Fin n)) (hxy : y ≤ x) :
     evaluate x y (cyclePolynomial E g) = (fixedCount E g x y : ℚ) := by
   have surj : Function.Surjective (cycleLabels g ∘ Quotient.mk _) :=
@@ -372,7 +372,7 @@ def claim : Prop :=
     Function.Injective A.action → Function.Injective B.action →
     multiorbital A = multiorbital B → ActionIso A B
 
-private theorem evaluate_ext {p q : Bivariate}
+theorem evaluate_ext {p q : Bivariate}
     (h : ∀ x y : ℕ, y ≤ x → evaluate x y p = evaluate x y q) : p = q := by
   have fixedY (y : ℕ) :
       p.map (Polynomial.evalRingHom (y : ℚ)) = q.map (Polynomial.evalRingHom (y : ℚ)) := by

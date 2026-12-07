@@ -41,6 +41,7 @@ jobs:
       contents: read
       actions: read
     env:
+      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
       STRATALINT_CACHE_WRITES: 'false'
       CACHE_SCOPE: D5.S3.Quantum.AURICOmega.RationalBlochTetrahedron
       IMPORT_SCOPE: D5.S3.VertexAlgebra.TwistedGround.BinaryGauss
@@ -50,22 +51,53 @@ jobs:
           ref: ${{ inputs.source }}
           fetch-depth: 2
           persist-credentials: false
-      - if: inputs.exact
+      - if: inputs.exact || hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         uses: actions/checkout@v5
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.config/mise/conf.d/reg-interface.toml
+            /.config/mise/conf.d/reg-workspace.toml
             /Meta/omegamath-verifier/mise.toml
+            /Meta/source-tool-route/mise.toml
+            /Meta/analysis-toolchain/mise.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
           persist-credentials: false
-      - if: inputs.exact
-        run: bash release-workflow/.github/scripts/install-release-tools.sh
-      - if: ${{ !inputs.exact }}
-        run: python3 .github/scripts/install-tools.py
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('release-workflow/.config/mise/conf.d/reg-interface.toml', 'release-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow/.config/mise/conf.d
+          cache: false
+      - name: Check out the recovery runtime profile from the workflow revision
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: recovery-runtime
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Meta/publication-job-checkout/mise.toml
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: recovery-runtime/Meta/publication-job-checkout
+          install_args: http:trureturing-compiled-judge-runtime
+          cache: false
+          env: false
+      - name: Prepare recovery tools for the selected source
+        id: recovery_tools
+        env:
+          EXACT: ${{ inputs.exact }}
+        run: |
+          mise -C recovery-runtime/Meta/publication-job-checkout exec http:trureturing-compiled-judge-runtime -- \
+            trureturing-compiled-judge-runtime --host-root "$GITHUB_WORKSPACE" module-shard-recovery prepare release-workflow "$EXACT"
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: ${{ !inputs.exact }}
         with:
@@ -79,10 +111,17 @@ jobs:
         name: Validate source and select cache transport changes
         env:
           CI_HIT_PATHS: |
+            .config/mise/conf.d/reg-interface.toml
+            .config/mise/conf.d/reg-workspace.toml
+            Reg/lake-manifest.json
+            Reg/lakefile.toml
             Meta/publication-dependency-cache/mise.toml
             Meta/publication-job-checkout/mise.toml
+            Meta/source-tool-route/mise.toml
+            Meta/analysis-toolchain/mise.toml
             .github/actions/lean-cache-shards/*
             .github/actions/lean-publication-plan/*
+            Meta/compiler-release-catalog/mise.toml
             .github/workflows/ci-compiler-release-writer.yml
             .github/workflows/cache-release-publish.yml
             .github/workflows/report-release-publish.yml
@@ -98,9 +137,31 @@ jobs:
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "$CI_PUSH_BEFORE" "$CI_HIT_PATHS" >> "$GITHUB_OUTPUT"
       - if: steps.entry.outputs.hit == 'true'
         name: Check read-only cache requests on hits and misses
+        env:
+          LEAN_GENERATION_TEST_TOOLS: ${{ steps.recovery_tools.outputs.test_tools }}
         run: node --test .github/actions/lean-cache-shards/test-generation.mjs
+      - name: Install the publication tool selector
+        if: inputs.exact || steps.entry.outputs.hit == 'true'
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: ${{ inputs.exact && 'release-workflow/Meta/source-tool-route' || 'Meta/source-tool-route' }}
+          install_args: http:chrono-ci
+          cache: false
+          env: false
+      - name: Select the recovery source's dependency tools
+        id: source_tool
+        if: inputs.exact || steps.entry.outputs.hit == 'true'
+        env:
+          SELECTOR: ${{ inputs.exact && 'release-workflow/Meta/source-tool-route' || 'Meta/source-tool-route' }}
+          EXACT: ${{ inputs.exact }}
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C "$SELECTOR" exec http:chrono-ci -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci source-tool-route \
+            Meta/publication-dependency-cache/mise.toml --exact "$EXACT" >> "$GITHUB_OUTPUT"
       - name: Install the source-pinned dependency cache tools for exact recovery
-        if: inputs.exact && hashFiles('Meta/publication-dependency-cache/mise.toml') != ''
+        if: inputs.exact && steps.source_tool.outputs.route == 'pinned'
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
@@ -108,46 +169,56 @@ jobs:
           install_args: http:chrono-cache http:trureturing-dependency-cache
           cache: false
           env: false
-      - if: inputs.exact || steps.entry.outputs.hit == 'true'
+      - if: steps.source_tool.outputs.route == 'pinned'
         id: keys
         env:
-          HISTORICAL_SOURCE: ${{ inputs.exact && hashFiles('Meta/publication-dependency-cache/mise.toml') == '' }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
-          if [[ "$HISTORICAL_SOURCE" == true ]]; then
-            exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
-          fi
           mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+      - if: steps.source_tool.outputs.route == 'historical'
+        id: historical_keys
+        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
         uses: actions/cache/restore@v5
         with:
           path: ~/.elan
-          key: ${{ steps.keys.outputs.elan_key }}
+          key: ${{ (steps.keys.outputs.elan_key || steps.historical_keys.outputs.elan_key) }}
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
-        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+        env:
+          TOOLCHAIN_CONFIG: ${{ inputs.exact && 'release-workflow/Meta/analysis-toolchain' || 'Meta/analysis-toolchain' }}
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C "$TOOLCHAIN_CONFIG" exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
         id: dependency
         uses: actions/cache/restore@v5
         with:
-          path: ${{ steps.keys.outputs.dependency_archive_path }}
-          key: ${{ steps.keys.outputs.dependency_key }}
-          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
-      - if: inputs.exact || steps.entry.outputs.hit == 'true'
+          path: ${{ (steps.keys.outputs.dependency_archive_path || steps.historical_keys.outputs.dependency_archive_path) }}
+          key: ${{ (steps.keys.outputs.dependency_key || steps.historical_keys.outputs.dependency_key) }}
+          restore-keys: ${{ (steps.keys.outputs.dependency_restore_prefix || steps.historical_keys.outputs.dependency_restore_prefix) }}
+      - if: steps.source_tool.outputs.route == 'pinned'
         name: Restore Lean dependencies
         env:
-          HISTORICAL_SOURCE: ${{ inputs.exact && hashFiles('Meta/publication-dependency-cache/mise.toml') == '' }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
           STRATALINT_ACCEPT_COLD_BUILD: '1'
         run: |
-          if [[ "$HISTORICAL_SOURCE" == true ]]; then
-            exec python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-          fi
           mise -C Meta/publication-dependency-cache exec http:trureturing-dependency-cache -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" \
             --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - if: steps.source_tool.outputs.route == 'historical'
+        name: Restore historical Lean dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          STRATALINT_ACCEPT_COLD_BUILD: '1'
+        run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Resolve the Reg interface for the recovery source
+        if: (inputs.exact || steps.entry.outputs.hit == 'true') && hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        run: lake -d Reg env true
       - name: Install the pinned OmegaMath verifier and release transport
         if: inputs.exact && inputs.kind == 'compiler' && hashFiles('Meta/omegamath-release.json') != ''
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -180,9 +251,8 @@ jobs:
           case "$PUBLICATION_KIND" in
             compiler) printf '%s\n' "$CACHE_SCOPE" "$IMPORT_SCOPE" > "$RUNNER_TEMP/verification-compilers" ;;
             report)
-              make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
-              dotnet tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll \
-                lean-utility-input --modules --targets "$CACHE_SCOPE" |
+              mise -C recovery-runtime/Meta/publication-job-checkout exec http:trureturing-compiled-judge-runtime -- \
+                trureturing-compiled-judge-runtime --host-root "$GITHUB_WORKSPACE" module-shard-recovery utility-inputs "$CACHE_SCOPE" |
                 jq -er 'if length > 0 then .[] else error("empty compiler scope") end' > "$RUNNER_TEMP/verification-compilers"
               ;;
             *) exit 2 ;;
@@ -190,15 +260,13 @@ jobs:
       - if: inputs.exact
         id: restore_compilers
         name: Restore compilers from the exact source
-        uses: ./.github/actions/lean-cache-shards
         env:
           GH_TOKEN: ${{ github.token }}
-        with:
-          operation: restore-published
-          kind: compiler
-          staged: ${{ inputs.staged && inputs.kind == 'compiler' }}
-          version: ${{ format('lean-modules-{0}', inputs.source) }}
-          targets-file: ${{ runner.temp }}/verification-compilers
+          STAGED: ${{ inputs.staged && inputs.kind == 'compiler' }}
+          SHARD_RELEASE_TAG: ${{ format('lean-modules-{0}', inputs.source) }}
+        run: |
+          mise -C recovery-runtime/Meta/publication-job-checkout exec http:trureturing-compiled-judge-runtime -- \
+            trureturing-compiled-judge-runtime --host-root "$GITHUB_WORKSPACE" module-shard-recovery restore compiler "$STAGED" "$SHARD_RELEASE_TAG" targets-file "$RUNNER_TEMP/verification-compilers"
       - if: inputs.exact
         name: Verify the compiler delivered by the selected shard
         run: |
@@ -215,15 +283,14 @@ jobs:
         id: restore_reports
         name: Restore the selected module through the CI reader
         continue-on-error: ${{ !inputs.exact }}
-        uses: ./.github/actions/lean-cache-shards
         env:
           GH_TOKEN: ${{ github.token }}
-        with:
-          operation: restore-published
-          kind: ${{ inputs.kind }}
-          staged: ${{ inputs.staged }}
-          version: ${{ inputs.exact && format('lean-modules-{0}-report', inputs.source) || '' }}
-          targets: ${{ env.CACHE_SCOPE }}
+          PUBLICATION_KIND: ${{ inputs.kind }}
+          STAGED: ${{ inputs.staged }}
+          SHARD_RELEASE_TAG: ${{ inputs.exact && format('lean-modules-{0}-report', inputs.source) || '' }}
+        run: |
+          mise -C recovery-runtime/Meta/publication-job-checkout exec http:trureturing-compiled-judge-runtime -- \
+            trureturing-compiled-judge-runtime --host-root "$GITHUB_WORKSPACE" module-shard-recovery restore "$PUBLICATION_KIND" "$STAGED" "$SHARD_RELEASE_TAG" targets "$CACHE_SCOPE"
       - if: inputs.exact && inputs.kind == 'report'
         name: Verify the report delivered by the selected shard
         run: |
@@ -234,7 +301,7 @@ jobs:
           sha256sum --check "$RUNNER_TEMP/restored-compiler.sha256"
           sha256sum "$report" > "$RUNNER_TEMP/restored-report.sha256"
       - name: Install the pinned Lean Inspector
-        if: inputs.exact && inputs.kind == 'report'
+        if: inputs.exact && inputs.kind == 'report' && hashFiles('.config/mise/conf.d/lean-inspector.toml') != ''
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: '2026.11.12'

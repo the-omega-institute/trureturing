@@ -1,0 +1,1 @@
+{"statement_id":"sha256:562840e215ffa9c5c3e2d710ab296dccd67180a6c00fbf21b04457a09c8c8210","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(ns(n0,2:D5),2:S0),14:FiniteGeometry),28:JohnsonRaviSmallShiftMaximum),11:LowResidues),15:Distance26Mixed),12:checked_rows)","kind":"theorem","libraries":["Init","Mathlib"],"axioms":["Quot.sound","propext"]}]}

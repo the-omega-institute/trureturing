@@ -41,3 +41,22 @@ vacuum/high-Fock tomogram and the compact-interval Hermite estimates.
 Dense-angle informational completeness and this instability are
 compatible.
 [Proof](../../Blueprint/D5/S3/Quantum/Analysis/Wigner/GaussianPackets.md#instability-of-structured-pure-state-measurements) · [Formalization request #1247](https://github.com/the-omega-institute/trureturing-requests/issues/1247) · [Tomogram](https://arxiv.org/html/1101.1689v2#S0.E4) · [Hermite estimates](https://arxiv.org/abs/2102.01100) · [Informational completeness](https://arxiv.org/abs/0712.0291)
+
+## Uniform stability on the real form
+
+Three conjugation-preserving settings, one of which can be the identity,
+give uniform modulus stability for all wavefunctions that are real up
+to a global phase. The inverse Lipschitz constant is at most 2³³ on
+nonzero separable atomless L². Real Haar small-ball bounds give the
+finite-dimensional estimate. Uniform fourth moments and the lattice
+expressions with inverse operators preserve the estimate and
+surjectivity in the atomless limit.
+
+Two conjugation-preserving settings fail uniform stability even on
+real unit vectors, so three settings are optimal within that operator
+class. The constructed triple has no jointly localizing pair. It still
+has orthogonal complex conjugate inputs with equal data across all
+three settings, establishing a limitation of the localization
+criterion. The arbitrary complex three- and four-setting stability
+problem remains open.
+[Proof](https://github.com/the-omega-institute/trureturing-requests/issues/1247#issuecomment-7368512326)

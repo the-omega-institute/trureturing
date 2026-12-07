@@ -20,30 +20,58 @@ outputs:
 runs:
   using: composite
   steps:
+    - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      if: hashFiles('release-workflow/.config/mise/conf.d/reg-interface.toml', 'release-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
+      env:
+        MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+        MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
+      with:
+        version: 2026.11.12
+        working_directory: release-workflow/.config/mise/conf.d
+        cache: false
     - shell: bash
       run: bash release-workflow/.github/scripts/install-release-tools.sh
+    - name: Install the controller's pinned compiler Release catalog runtime
+      if: inputs.kind == 'compiler'
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      env:
+        MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/Meta
+      with:
+        version: 2026.11.12
+        working_directory: release-workflow/Meta/compiler-release-catalog
+        install_args: http:trureturing-compiler-cache
+        env: false
+        cache: false
     - name: Open the pinned compiler Release before computing the plan
       if: inputs.kind == 'compiler'
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+        MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/Meta
       run: |
-        python3 -B - <<'PY'
-        from pathlib import Path
-        import subprocess
-        import sys
-
-        sys.path.insert(0, "tools/scripts/worktree")
-        from lean_module_remote import Remote
-
-        source = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-        remote = Remote(Path.cwd())
-        tag = remote.version(source)
-        remote.catalog(tag, create=True, writing=True)
-        print(f"Opened compiler Release {tag} for the pinned plan.")
-        PY
+        mise -C "$GITHUB_WORKSPACE/release-workflow/Meta/compiler-release-catalog" exec http:trureturing-compiler-cache -- \
+          trureturing-compiler-publication open-release-catalog --repository "$GITHUB_WORKSPACE"
+    - name: Install the controller's source tool selector
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: 2026.11.12
+        working_directory: release-workflow/Meta/source-tool-route
+        install_args: http:chrono-ci
+        env: false
+        cache: false
+    - name: Select the tool from the publication source
+      id: source_tool
+      shell: bash
+      env:
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+        WORKFLOW_SHA: ${{ github.workflow_sha }}
+      run: |
+        mise -C release-workflow/Meta/source-tool-route exec http:chrono-ci -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci source-tool-route \
+          Meta/publication-dependency-cache/mise.toml --controller "$WORKFLOW_SHA" >> "$GITHUB_OUTPUT"
     - name: Install dependency cache tools selected by the source
-      if: hashFiles('Meta/publication-dependency-cache/mise.toml') != ''
+      if: steps.source_tool.outputs.route == 'pinned'
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
       with:
         version: 2026.11.12
@@ -52,25 +80,34 @@ runs:
         cache: false
         env: false
     - id: keys
+      if: steps.source_tool.outputs.route == 'pinned'
       shell: bash
       env:
-        WORKFLOW_SHA: ${{ github.workflow_sha }}
         MISE_ACTIVATE_AGGRESSIVE: "1"
       run: |
-        if [[ ! -f Meta/publication-dependency-cache/mise.toml && "$(git rev-parse HEAD)" != "$WORKFLOW_SHA" ]]; then
-          exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
-        fi
         mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
           /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+    - id: historical_keys
+      if: steps.source_tool.outputs.route == 'historical'
+      shell: bash
+      run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
     - name: Restore the pinned Lean toolchain
       uses: actions/cache@v5
       continue-on-error: true
       with:
         path: ~/.elan
-        key: ${{ steps.keys.outputs.elan_key }}
+        key: ${{ steps.keys.outputs.elan_key || steps.historical_keys.outputs.elan_key }}
     - name: Ensure the pinned Lean header parser is on PATH
       shell: bash
-      run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      env:
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+      run: |
+        mise -C release-workflow/Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+    - name: Materialize the source-pinned Reg interface
+      if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+      shell: bash
+      run: lake -d Reg env true
     - uses: actions/setup-dotnet@v5
       with:
         global-json-file: global.json
@@ -85,10 +122,29 @@ runs:
       with:
         kind: ${{ inputs.kind }}
         operation: module-plan
+    - name: Build the shared compiler cache reader
+      if: inputs.kind == 'compiler' && steps.shards.outputs.has_work == 'true'
+      shell: bash
+      run: |
+        # Historical sources with an older tools layout build their reader on each worker.
+        if [[ -f tools/scripts/workflow/judge-lean-producer.sh ]]; then
+          project=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          make -C tools dotnet DOTNET_PROJECT="$project"
+          producer="$(dotnet msbuild "$project" -p:Configuration=Release -getProperty:TargetPath)"
+          [[ "$producer" == "$GITHUB_WORKSPACE/"* && -f "$producer" ]]
+          bundle="$RUNNER_TEMP/compiler-producer"
+          cp -R "$(dirname "$producer")" "$bundle"
+          git rev-parse HEAD > "$bundle/source"
+          jq -er .sha256 Meta/tools-release.json > "$bundle/tools-pin"
+          echo "$GITHUB_RUN_ID" > "$bundle/parent-run"
+          (cd "$bundle" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+        fi
     - uses: actions/upload-artifact@v6
       with:
         name: module-plan-${{ inputs.artifact-suffix }}
-        path: ${{ runner.temp }}/module-plan.json
+        path: |
+          ${{ runner.temp }}/module-plan.json
+          ${{ runner.temp }}/compiler-producer/
         if-no-files-found: error
         overwrite: true
     - if: inputs.kind == 'compiler' && steps.shards.outputs.has_work == 'true'
@@ -97,4 +153,12 @@ runs:
       name: Check the staged compiler index against the saved plan
       env:
         GH_TOKEN: ${{ github.token }}
-      run: python3 -B release-workflow/.github/scripts/check-staged-compiler.py --plan "$RUNNER_TEMP/module-plan.json"
+        MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+        MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/Meta
+        MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/release-workflow/Meta/staged-compiler-check/mise.toml
+        MISE_ACTIVATE_AGGRESSIVE: '1'
+      run: |
+        mise -C release-workflow/Meta/staged-compiler-check install http:trureturing-compiler-cache
+        mise -C release-workflow/Meta/staged-compiler-check exec http:trureturing-compiler-cache -- \
+          trureturing-compiler-publication check-staged-compiler \
+            --repository "$GITHUB_WORKSPACE" --plan "$RUNNER_TEMP/module-plan.json"

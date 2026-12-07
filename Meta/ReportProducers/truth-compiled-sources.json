@@ -1,0 +1,14 @@
+{
+  "schema": "truth-compiled-sources-v1",
+  "sources_sha256": "edd0c8a44d8b4befa1884a44f70891dbfaf9d3d3cfc237a27fab176ebc51859a",
+  "symbols_sha256": {
+    "linux-arm64": "dccd1706e41d62045e4561db11fa54ade91abda88b6c32e73edef6beb119e788",
+    "linux-x64": "fce8443d52a958dd25c4be242f4da2f845ca1b4a1800cd6c4676d078e74038f7",
+    "macos-arm64": "0e82d149df74dcc8324a3b5d42f63ce01fdf8834b00f12e7cddfe524462fa3c6"
+  },
+  "assembly_sha256": {
+    "linux-arm64": "0f96d59d4a0e226f3a51f28f4100eb068670cf38977ef6db63dcd6d8016084eb",
+    "linux-x64": "35d57854d25ed23791a6b3738c4f7fd5f83ee9ac31ab0af1b4e998ebdec1e620",
+    "macos-arm64": "3f777e7108c7f66b6b0db8a443ae5e1c52b16d5a7ce31054882abc67f2fb849f"
+  }
+}

@@ -48,7 +48,7 @@ internal sealed class PrimePrefixOriginalADocument : IScribeDocumentDefinition
                         + "supplier PrimorialFirstOrderConcentrationCounterexample. The "
                         + "log-exponential integrability and Gamma integral retain the attribution "
                         + "to Mertens.Gamma. The original A estimate is the repository derivation "
-                        + "in actual-prefix theory section 444.1. The full Robin pairing and RH "
-                        + "remain separate mathematical obligations."))),
+                        + "in actual-prefix theory section 444.1. This estimate leaves the full Robin pairing to be proved on the prime-prefix route. "
+                        + "The repository proves RH independently in D5/S3/Zeros/GRH."))),
                 DescribeRole.Theorem))));
 }

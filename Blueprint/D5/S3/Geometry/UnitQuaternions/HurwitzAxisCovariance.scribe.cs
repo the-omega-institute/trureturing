@@ -47,6 +47,12 @@ internal sealed class HurwitzAxisCovarianceDocument : IScribeDocumentDefinition
             Definition("avg","average","Uniform address average","Sum the readout over all eight choices of the three independent sign bits and divide by eight."),
             Definition("iterate","steps","Independent repeated addresses","At zero steps evaluate the observable on the original axis. At each new step rotate by a fresh uniformly chosen address and average. C(n,v,i,j) denotes the resulting expected product of the two selected coordinates."),
             Definition("transfer","transfer","One-step coordinate-square transfer","For a diagonal input vector w the i-th output is half the sum of the other two entries."),
+            Describe.Lean(DescribeId.Create("native-average-constant"),DeclarationHandle.Create(Prefix+"avg_const"),H("A constant native observation"),
+                StatementSource.FromAuthor(Equal(Call("avgConst",Id("r")),Id("r"))),AssessedProvenance.FromRepo(),Blocks(
+                    Paragraph(Text("For every real r the mean of the constant address observation r equals r. Here avgConst(r) is the average of the eight identical entries."))),DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("native-average-scale"),DeclarationHandle.Create(Prefix+"avg_scale"),H("Scaling an address observation"),
+                StatementSource.FromAuthor(Equal(Call("scaledMean",Id("r"),Id("f")),Multiply(Id("r"),Call("avg",Id("f"))))),AssessedProvenance.FromRepo(),Blocks(
+                    Paragraph(Text("For any real r and address function f, scaledMean(r,f) averages the pointwise products r times f(a). Distributivity over the eight terms gives r times the average of f."))),DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("coordinates"),DeclarationHandle.Create(Prefix+"coordinate_moments"),H("The first two coordinate moments"),
                 StatementSource.FromAuthor(Coordinates()),AssessedProvenance.FromRepo(),Blocks(
                     Paragraph(Text("In the formula coordinateSquare(v,i) is vᵢ², delta is the Kronecker delta, and W(v,i) = (S(v)+vᵢ²)/4. Both steps give zero off-diagonal second products. After one step the diagonal entry is (S(v)−vᵢ²)/2. After two it is W(v,i).")),

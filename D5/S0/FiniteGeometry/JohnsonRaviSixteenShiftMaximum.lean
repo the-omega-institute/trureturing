@@ -182,7 +182,8 @@ private theorem horizontal_score_le (S : Finset Cube) :
   unfold horizontalScore sliceBasisDeficit
   omega
 
-private theorem shiftCount_translate (S : Finset Cube) (t a : Cube) :
+/-- Translating the entire set preserves each directional overlap count. -/
+theorem shiftCount_translate (S : Finset Cube) (t a : Cube) :
     shiftCount (S.map (Equiv.addRight t).toEmbedding) a = shiftCount S a := by
   rw [shiftCount, Finset.filter_map, Finset.card_map, shiftCount]
   congr 1
