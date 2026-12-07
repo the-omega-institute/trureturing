@@ -202,17 +202,12 @@ private theorem background_bound (μ : Measure ℝ) [IsFiniteMeasure μ] :
     integral_mono hi (integrable_const (6241 / 1521 : ℝ))
       (fun t => by rw [pole_quadratic]; exact profile_bound _ (sq_nonneg t))
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
--- The twenty-five exact source entries share one finite normalization budget.
 private theorem source_entry (beta : ℝ) (j k : Fin 5) :
     (affineMirrorGram beta height j k).re = beta +
       2 * (height j * height k - 1) / ((height j ^ 2 - 1) * (height k ^ 2 - 1)) := by
-  fin_cases j <;> fin_cases k <;>
-    norm_num [height, affineMirrorGram, mirrorNevanlinnaBlock, mirrorResolvent,
-      Complex.star_def, Matrix.conjTranspose_apply, Matrix.add_apply, Matrix.sub_apply,
-      Matrix.smul_apply, Matrix.one_apply, Complex.inv_def, Complex.normSq_apply,
-      Complex.mul_re, Complex.mul_im, map_ofNat, map_div₀] <;> ring
+  simpa only [affineMirrorGram, Complex.ofReal_re] using congrArg Complex.re
+    (_root_._private.D5.S3.Weil.Pick.AffineMirrorSampling.0.D5.S3.Weil.Pick.AffineMirrorSampling.imaginary_entry
+      beta (height j) (height k) (height_one j) (height_one k))
 
 set_option maxRecDepth 8192 in
 private theorem source_quadratic (beta : ℝ) :
