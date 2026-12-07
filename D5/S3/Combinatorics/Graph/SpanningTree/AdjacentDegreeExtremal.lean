@@ -732,6 +732,232 @@ private theorem extremal_path_endpoints [Fintype V] {G : SimpleGraph V} {X : Fin
 
 end LeafIndependence
 
+section BranchDecomposition
+
+private abbrev awayFromEdge (x y : V) : Set V := {v | v ≠ x ∧ v ≠ y}
+
+-- An index records the end of the central edge and its neighbor in the branch.
+private abbrev BranchIndex [Fintype V] (T : SimpleGraph V) (x y : V) :=
+  (↑((T.neighborFinset x).erase y) : Type _) ⊕ (↑((T.neighborFinset y).erase x) : Type _)
+
+private def branchHead [Fintype V] {T : SimpleGraph V} {x y : V} :
+    BranchIndex T x y → V
+  | .inl _ => x
+  | .inr _ => y
+
+private def branchRoot [Fintype V] {T : SimpleGraph V} {x y : V} :
+    BranchIndex T x y → awayFromEdge x y
+  | .inl u => ⟨u, ((T.mem_neighborFinset x u).mp (Finset.mem_erase.mp u.property).2).ne.symm,
+      (Finset.mem_erase.mp u.property).1⟩
+  | .inr u => ⟨u, (Finset.mem_erase.mp u.property).1,
+      ((T.mem_neighborFinset y u).mp (Finset.mem_erase.mp u.property).2).ne.symm⟩
+
+private theorem branchHead_eq_or [Fintype V] {T : SimpleGraph V} {x y : V}
+    (i : BranchIndex T x y) : branchHead i = x ∨ branchHead i = y := by
+  cases i
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+private theorem branchHead_adj_root [Fintype V] {T : SimpleGraph V} {x y : V}
+    (i : BranchIndex T x y) : T.Adj (branchHead i) (branchRoot i).val := by
+  rcases i with u | u
+  · exact (T.mem_neighborFinset x u).mp (Finset.mem_erase.mp u.property).2
+  · exact (T.mem_neighborFinset y u).mp (Finset.mem_erase.mp u.property).2
+
+-- Two different attachments would leave a route around one of the tree's bridges.
+private theorem branch_attachment_unique {T : SimpleGraph V} (hT : T.IsTree) {x y : V}
+    (hxy : T.Adj x y) {a b : V} (ha : a = x ∨ a = y) (hb : b = x ∨ b = y)
+    {u v : awayFromEdge x y} (hau : T.Adj a u.val) (hbv : T.Adj b v.val)
+    (hvu : (T.induce (awayFromEdge x y)).Reachable v u) : a = b ∧ u = v := by
+  have hnb {z : V} (hz : z ∈ awayFromEdge x y) : z ≠ a := by
+    rcases ha with rfl | rfl
+    · exact hz.1
+    · exact hz.2
+  have hub : u.val ≠ b := by
+    rcases hb with rfl | rfl
+    · exact u.property.1
+    · exact u.property.2
+  let D := T.deleteEdges ({s(a, u.val)} : Set (Sym2 V))
+  let hmap : T.induce (awayFromEdge x y) →g D :=
+    ⟨Subtype.val, fun {s t} hst => deleteEdges_adj.mpr ⟨hst, by
+      intro he
+      rcases Sym2.eq_iff.mp (Set.mem_singleton_iff.mp he) with h | h
+      · exact hnb s.property h.1
+      · exact hnb t.property h.2⟩⟩
+  have hab : D.Reachable a b := by
+    rcases eq_or_ne a b with rfl | hab
+    · exact Reachable.rfl
+    · have h : T.Adj a b := by
+        rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
+        · exact (hab rfl).elim
+        · exact hxy
+        · exact hxy.symm
+        · exact (hab rfl).elim
+      exact (deleteEdges_adj.mpr ⟨h, by
+        intro he
+        rcases Sym2.eq_iff.mp (Set.mem_singleton_iff.mp he) with h | h
+        · exact hub h.2.symm
+        · exact hnb u.property h.1.symm⟩ : D.Adj a b).reachable
+  by_contra hne
+  have hbv' : D.Adj b v.val := deleteEdges_adj.mpr ⟨hbv, by
+    intro he
+    rcases Sym2.eq_iff.mp (Set.mem_singleton_iff.mp he) with h | h
+    · exact hne ⟨h.1.symm, Subtype.ext h.2.symm⟩
+    · exact hnb v.property h.2⟩
+  have hbridge : T.IsBridge s(a, u.val) := isAcyclic_iff_forall_adj_isBridge.mp hT.isAcyclic hau
+  have hvu' : D.Reachable v.val u.val := hvu.map hmap
+  exact isBridge_iff.mp hbridge (hab.trans (hbv'.reachable.trans hvu'))
+
+private theorem branch_component_has_attachment {T : SimpleGraph V} (hT : T.IsTree)
+    {x y : V} (C : (T.induce (awayFromEdge x y)).ConnectedComponent) :
+    ∃ (a : V) (u : awayFromEdge x y), (a = x ∨ a = y) ∧ u ∈ C.supp ∧ T.Adj a u.val := by
+  have findAttachment {v w : V} (p : T.Walk v w) (hw : w = x) (hv : v ∈ awayFromEdge x y)
+      (hc : (⟨v, hv⟩ : awayFromEdge x y) ∈ C.supp) :
+      ∃ (a : V) (u : awayFromEdge x y), (a = x ∨ a = y) ∧ u ∈ C.supp ∧ T.Adj a u.val := by
+    induction p with
+    | nil => exact (hv.1 hw).elim
+    | @cons u v _ huv _ ih =>
+        by_cases hv' : v ∈ awayFromEdge x y
+        · have h : (T.induce (awayFromEdge x y)).Adj ⟨u, hv⟩ ⟨v, hv'⟩ := huv
+          exact ih hw hv' (C.mem_supp_of_adj_mem_supp hc h)
+        · have h : v = x ∨ v = y := by simpa only [awayFromEdge, Set.mem_ofPred_eq, not_and_or, not_not] using hv'
+          exact ⟨v, ⟨u, hv⟩, h, hc, huv.symm⟩
+  obtain ⟨u, hu⟩ := C.nonempty_supp
+  obtain ⟨p⟩ := hT.connected u.val x
+  exact findAttachment p rfl u.property hu
+
+-- The component map sends an attachment to the component containing its root.
+private noncomputable def branchComponentEquiv [Fintype V] {T : SimpleGraph V}
+    (hT : T.IsTree) {x y : V} (hxy : T.Adj x y) :
+    BranchIndex T x y ≃ (T.induce (awayFromEdge x y)).ConnectedComponent := by
+  let component (i : BranchIndex T x y) :=
+    (T.induce (awayFromEdge x y)).connectedComponentMk (branchRoot i)
+  apply Equiv.ofBijective component
+  constructor
+  · intro i j hij
+    obtain ⟨hh, hr⟩ := branch_attachment_unique hT hxy (branchHead_eq_or i) (branchHead_eq_or j)
+      (branchHead_adj_root i) (branchHead_adj_root j) (ConnectedComponent.exact hij.symm)
+    have he := congrArg Subtype.val hr
+    rcases i with a | a <;> rcases j with b | b
+    · exact congrArg Sum.inl (Subtype.ext he)
+    · exact (hxy.ne hh).elim
+    · exact (hxy.ne hh.symm).elim
+    · exact congrArg Sum.inr (Subtype.ext he)
+  · intro C
+    obtain ⟨a, u, ha, hu, hau⟩ := branch_component_has_attachment hT C
+    rcases ha with ha | ha
+    · subst a
+      let r : (↑((T.neighborFinset x).erase y) : Type _) :=
+        ⟨u.val, Finset.mem_erase.mpr ⟨u.property.2, (T.mem_neighborFinset x u).mpr hau⟩⟩
+      exact ⟨Sum.inl r, hu⟩
+    · subst a
+      let r : (↑((T.neighborFinset y).erase x) : Type _) :=
+        ⟨u.val, Finset.mem_erase.mpr ⟨u.property.1, (T.mem_neighborFinset y u).mpr hau⟩⟩
+      exact ⟨Sum.inr r, hu⟩
+
+private theorem card_branchIndex_of_tight [Fintype V] {T : SimpleGraph V} {x y : V}
+    (hxy : T.Adj x y) {k : ℕ} (htight : T.degree x + T.degree y = k + 2) :
+    Fintype.card (BranchIndex T x y) = k := by
+  unfold BranchIndex
+  rw [Fintype.card_sum, Fintype.card_coe, Fintype.card_coe,
+    Finset.card_erase_of_mem ((T.mem_neighborFinset x y).mpr hxy),
+    Finset.card_erase_of_mem ((T.mem_neighborFinset y x).mpr hxy.symm),
+    card_neighborFinset_eq_degree, card_neighborFinset_eq_degree]
+  have hx := (T.degree_pos_iff_exists_adj x).mpr ⟨y, hxy⟩
+  have hy := (T.degree_pos_iff_exists_adj y).mpr ⟨x, hxy.symm⟩
+  omega
+
+-- Use the original vertex type for finset arithmetic and edge exchanges.
+private noncomputable def branchVertices [Fintype V] {T : SimpleGraph V} {x y : V}
+    (C : (T.induce (awayFromEdge x y)).ConnectedComponent) : Finset V :=
+  Finset.univ.filter fun v => ∃ hv : v ∈ awayFromEdge x y, (⟨v, hv⟩ : awayFromEdge x y) ∈ C.supp
+
+private theorem mem_branchVertices [Fintype V] {T : SimpleGraph V} {x y : V}
+    {C : (T.induce (awayFromEdge x y)).ConnectedComponent} {v : V} :
+    v ∈ branchVertices C ↔ ∃ hv : v ∈ awayFromEdge x y, (⟨v, hv⟩ : awayFromEdge x y) ∈ C.supp := by
+  simp [branchVertices]
+
+-- Every remaining vertex belongs to exactly one of the indexed branch finsets.
+private theorem existsUnique_branch_of_ne [Fintype V] {T : SimpleGraph V}
+    (hT : T.IsTree) {x y : V} (hxy : T.Adj x y) {v : V} (hx : v ≠ x) (hy : v ≠ y) :
+    ∃! i : BranchIndex T x y, v ∈ branchVertices (branchComponentEquiv hT hxy i) := by
+  let u : awayFromEdge x y := ⟨v, hx, hy⟩
+  let C := (T.induce (awayFromEdge x y)).connectedComponentMk u
+  let e := branchComponentEquiv hT hxy
+  refine ⟨e.symm C, mem_branchVertices.mpr ⟨u.property, e.apply_symm_apply C |>.symm⟩, ?_⟩
+  intro j hj
+  obtain ⟨_, h⟩ := mem_branchVertices.mp hj
+  exact e.injective (h.symm.trans (e.apply_symm_apply C).symm)
+
+private theorem branch_crossing_iff [Fintype V] {T : SimpleGraph V} (hT : T.IsTree) {x y : V}
+    (hxy : T.Adj x y) (i : BranchIndex T x y) {a v : V}
+    (hv : v ∈ branchVertices (branchComponentEquiv hT hxy i))
+    (ha : a ∉ branchVertices (branchComponentEquiv hT hxy i)) :
+    T.Adj a v ↔ a = branchHead i ∧ v = (branchRoot i).val := by
+  obtain ⟨hv', hvC⟩ := mem_branchVertices.mp hv
+  constructor
+  · intro hav
+    have ha' : a = x ∨ a = y := by
+      by_contra h
+      push Not at h
+      have hadj : (T.induce (awayFromEdge x y)).Adj ⟨v, hv'⟩ ⟨a, h⟩ := hav.symm
+      exact ha (mem_branchVertices.mpr ⟨h, (branchComponentEquiv hT hxy i).mem_supp_of_adj_mem_supp hvC hadj⟩)
+    have hr : branchRoot i ∈ (branchComponentEquiv hT hxy i).supp := rfl
+    obtain ⟨he, hr'⟩ := branch_attachment_unique hT hxy ha' (branchHead_eq_or i)
+      hav (branchHead_adj_root i) ((branchComponentEquiv hT hxy i).reachable_of_mem_supp hr hvC)
+    exact ⟨he, congrArg Subtype.val hr'⟩
+  · rintro ⟨rfl, rfl⟩
+    exact branchHead_adj_root i
+
+private theorem branch_exists_leaf [Fintype V] {T : SimpleGraph V} (hT : T.IsTree) {x y : V}
+    (hxy : T.Adj x y) (i : BranchIndex T x y) :
+    ∃ u ∈ branchVertices (branchComponentEquiv hT hxy i), T.degree u = 1 := by
+  let C := branchComponentEquiv hT hxy i
+  let r : C := ⟨branchRoot i, rfl⟩
+  let : Fintype C := Fintype.ofFinite C
+  have memBranch (u : C) : u.val.val ∈ branchVertices C :=
+    mem_branchVertices.mpr ⟨u.val.property, u.property⟩
+  by_cases h : Nontrivial C
+  · let : Nontrivial C := h
+    have hC := (hT.isAcyclic.induce (awayFromEdge x y)).isTree_connectedComponent C
+    obtain ⟨a, b, hab, ha, hb⟩ := hC.exists_ne_and_degree_eq_one
+    obtain ⟨u, hur, hu⟩ : ∃ u : C, u ≠ r ∧ C.toSimpleGraph.degree u = 1 := by
+      by_cases h : a = r
+      · exact ⟨b, h ▸ hab.symm, hb⟩
+      · exact ⟨a, h, ha⟩
+    refine ⟨u.val.val, memBranch u, degree_eq_one_iff_existsUnique_adj.mpr ?_⟩
+    obtain ⟨v, huv, hv⟩ := degree_eq_one_iff_existsUnique_adj.mp hu
+    refine ⟨v.val.val, huv, fun w huw => ?_⟩
+    have hw : w ∈ branchVertices C := by
+      by_contra hw
+      have he := (branch_crossing_iff hT hxy i (memBranch u) hw).mp huw.symm
+      exact hur (Subtype.ext (Subtype.ext he.2))
+    obtain ⟨hw', hwC⟩ := mem_branchVertices.mp hw
+    exact congrArg (fun z : C => z.val.val) (hv ⟨⟨w, hw'⟩, hwC⟩ huw)
+  · have : Subsingleton C := not_nontrivial_iff_subsingleton.mp h
+    refine ⟨r.val.val, memBranch r, degree_eq_one_iff_existsUnique_adj.mpr
+      ⟨branchHead i, (branchHead_adj_root i).symm, ?_⟩⟩
+    intro w hrw
+    by_cases hw : w ∈ branchVertices C
+    · obtain ⟨hw', hwC⟩ := mem_branchVertices.mp hw
+      have he : (⟨⟨w, hw'⟩, hwC⟩ : C) = r := Subsingleton.elim _ _
+      exact (hrw.ne (congrArg (fun z : C => z.val.val) he).symm).elim
+    · exact ((branch_crossing_iff hT hxy i (memBranch r) hw).mp hrw.symm).1
+
+-- A choice of one original tree leaf in each branch gives distinct leaves.
+private theorem exists_branch_leaves [Fintype V] {T : SimpleGraph V} (hT : T.IsTree) {x y : V}
+    (hxy : T.Adj x y) :
+    ∃ u : BranchIndex T x y → V, Function.Injective u ∧
+      ∀ i, u i ∈ branchVertices (branchComponentEquiv hT hxy i) ∧ T.degree (u i) = 1 := by
+  choose u hu hleaf using branch_exists_leaf hT hxy
+  refine ⟨u, ?_, fun i => ⟨hu i, hleaf i⟩⟩
+  intro i j hij
+  obtain ⟨hv, _⟩ := mem_branchVertices.mp (hu i)
+  obtain ⟨b, _, hb⟩ := existsUnique_branch_of_ne hT hxy hv.1 hv.2
+  exact (hb i (hu i)).trans (hb j (hij ▸ hu j)).symm
+
+end BranchDecomposition
+
 -- Count the same incidences by their endpoints in X, as required for the branch estimates.
 private theorem leaf_degree_sum_eq_incidence_count [Fintype V] {G : SimpleGraph V} {k : ℕ}
     {X : Finset V} {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
