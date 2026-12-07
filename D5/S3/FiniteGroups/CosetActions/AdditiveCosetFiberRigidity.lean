@@ -9,7 +9,8 @@
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Algebra.Group.Subgroup.Finite
-import Mathlib.Tactic
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Omega
 
 /-!
 The labelled coset construction underlying Theorem 11 of arXiv:2612.07668v1.
