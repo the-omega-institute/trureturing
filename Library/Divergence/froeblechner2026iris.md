@@ -161,3 +161,35 @@ the spectral parameters would then make the envelope tangency point
 algebraic, in contradiction with the Hermite–Lindemann theorem.
 [Sharp general-output theorem and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7474547900)
 [Finite-dimensional nonattainment](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7474704648)
+
+## Strict many-basis loss budget
+
+Let 2v be the sharp two-basis value above. For r at least three
+pairwise mutually unbiased local pinchings and arbitrary input
+entropies, the sum of absolute loss gaps is at most r(v−1/10000)
+nats. Retaining the Fenchel defect for each pair and using trace strong
+convexity bounds the sum of the centered dual potentials' squared norms.
+The centered potentials are orthogonal for distinct bases. Clipping
+the original potential gives a uniform curvature bound, and an exact
+scalar certificate combines the surviving Fenchel defect with the
+original support slack. An opposite-sign pair has a smaller bound
+from the odd-entropy envelope. Averaging over triples gives the
+bound for all r.
+
+A three-coordinate product grid and a hidden spectral factor give
+finite examples above 0.6049 nats with maximally mixed marginals.
+The three-basis supremum lies between this lower bound and
+3(v−1/10000), approximately 0.6337454235 nats. These estimates also
+bound the minimax loss-vector error on the balanced record fiber,
+whose two compatible states are reflections. For orthogonal
+environment records the channel is the corresponding pinching.
+Work and heat depend on the implementation and the retained
+side information.
+[Proof, exact checks and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7475879852)
+
+The MUB outcome-entropy and collision bounds of Wu, Yu and Mølmer
+and the relative-entropy coherence relation of Cheng and Hall are
+related literature. The reflected-pair loss ambiguity estimate
+above is derived here.
+[Wu, Yu and Mølmer](https://doi.org/10.1103/PhysRevA.79.022104)
+[Cheng and Hall](https://doi.org/10.1103/PhysRevA.92.042101)
