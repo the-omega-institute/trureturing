@@ -673,6 +673,10 @@ console.log(JSON.stringify({args: process.argv.slice(2), bridge: process.env.LEA
   const py = ['python3', '-B', join(root, '.github/scripts/restore_report_progress.py'), '--targets-file', targets];
   const pr = ['mise', '-C', join(root, 'Meta/pr-report-restore'), 'exec', 'http:' + runtime,
     '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-pr-reports', selection];
+  const compiler = ['mise', '-C', join(root, 'Meta/hosted-compiler-restore'), 'exec', 'http:' + runtime,
+    '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-compilers', targets];
+  const pushReports = ['mise', '-C', join(root, 'Meta/hosted-push-report-restore'), 'exec', 'http:' + runtime,
+    '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-published-reports', targets];
   const cases = [
     ['restore-pr-reports', 'pull_request', selection, '', '', pr, '0'],
     ['restore-pr-reports', 'pull_request', selection, targets, 'invalid-profile', pr, '0'],
@@ -682,10 +686,11 @@ console.log(JSON.stringify({args: process.argv.slice(2), bridge: process.env.LEA
     ['restore', 'pull_request', selection, targets, 'invalid-profile', pr, '0'],
     ['restore', 'pull_request', '', targets, '', [...py, '--actions-only'], '0'],
     ['restore', 'pull_request', '', '', '', null, '0'],
-    ['restore', 'push', selection, targets, '', [...py, '--with-published'], '0'],
-    ['restore', 'push', '', targets, '', [...py, '--with-published'], '0'],
-    ['restore-compilers', 'pull_request', selection, targets, '', [...py, '--compilers-only', '--lake-seed'], '1'],
-    ['restore-compilers', 'push', '', targets, '', [...py, '--compilers-only'], '1'],
+    ['restore', 'push', selection, targets, '', pushReports, '0'],
+    ['restore', 'push', '', targets, '', pushReports, '0'],
+    ['restore', 'push', '', '', '', null, '0'],
+    ['restore-compilers', 'pull_request', selection, targets, '', compiler, process.env.LEAN_MODULE_ACTIONS_CACHE],
+    ['restore-compilers', 'push', '', targets, '', compiler, process.env.LEAN_MODULE_ACTIONS_CACHE],
   ];
   for (const [op, event, report, target, profile, args, shardCache] of cases) {
     const result = spawnSync(process.execPath, [action], {encoding: 'utf8', env: {
