@@ -8,7 +8,7 @@
 
 import D5.S3.Quantum.Decoherence.ExactQubitBathErasure
 import D5.S3.Quantum.Entanglement.AbsolutePPT.Bipartite
-import D5.S3.Quantum.Entanglement.AbsolutePPT.QuadbitMaximumPurity
+import D5.S3.Quantum.Entanglement.AbsolutePPT.SeparablePartialTranspose
 import D5.S3.Resource.CompositeCones
 
 /-! Exact heat and equality states on the doubled-spectrum qubit-bath orbit. -/
@@ -20,7 +20,7 @@ open scoped ComplexOrder Kronecker
 open D5.S3.Quantum.Information.PartialTraceMutualInformation
 open D5.S3.Resource.CompositeCones
 open D5.S3.Quantum.Entanglement.AbsolutePPT.Bipartite (partialTranspose)
-open D5.S3.Quantum.Entanglement.AbsolutePPT.QuadbitMaximumPurity
+open D5.S3.Quantum.Entanglement.AbsolutePPT.SeparablePartialTranspose
   (separableCone_partialTranspose_posSemidef)
 
 noncomputable section

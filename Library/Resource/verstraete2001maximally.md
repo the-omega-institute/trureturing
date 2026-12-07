@@ -14,7 +14,7 @@ triage: anchor
 
 # Fixed-spectrum two-qubit entanglement
 
-Theorem 1 gives the largest negativity over global unitaries. Substituting the two repeated eigenvalues (1+r)/4 and (1−r)/4 yields the entanglable range r > 1/√2. The heat-optimal classification also imposes a prescribed system marginal.
+Theorem 1 gives the largest negativity over global unitaries. For a signed physical bias −1 ≤ r ≤ 1, ordering the two repeated eigenvalues (1+r)/4 and (1−r)/4 gives the entanglable range |r| > 1/√2. The heat-optimal classification also imposes a prescribed system marginal.
 
 ## Verified locator
 
