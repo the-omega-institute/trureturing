@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.UnitQuaternions.Holonomy;
 internal sealed class InverseFrameReturnDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/UnitQuaternions/Holonomy/InverseFrameReturn.";
-    private static readonly LibraryNoteRef Manuscript = LibraryNoteRef.Create("D5/L/Geometry/auriclexa2026inverseframes");
+    private static readonly LibraryNoteRef Manuscript = LibraryNoteRef.Create("D5/L/ContinuousObservables/auriclexa2026inverseframes");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Inverse-route return and calibration of frame statistics.",
