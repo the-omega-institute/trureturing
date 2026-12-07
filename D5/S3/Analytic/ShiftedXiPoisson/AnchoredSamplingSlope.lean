@@ -73,9 +73,11 @@ private theorem stationarity {t x : ℝ} (ht : t ∈ Ioc 0 1)
     · linarith
   exact (comparison_sign hu ⟨hs0, root_le_one ht hx⟩).2.mpr hr
 
-private theorem quotient_formula {t x : ℝ} (ht : t ∈ Ioc 0 1)
+/-- The exact slope quotient at the scale selected by the stationarity threshold. -/
+theorem quotient_formula {t x : ℝ} (ht : t ∈ Ioc 0 1)
     (hx : x ∈ Ioo (2 / 3) (5 / 7)) (heq : threshold x = t) :
-    (x - 2 / 3) / t = x * factor x (root t x) / (12 * (1 + root t x)) := by
+    let s := Real.sqrt (1 - t * x)
+    (x - 2 / 3) / t = x * (4 - 10 * (1 - x) - (1 - x) ^ 2 * s) / (12 * (1 + s)) := by
   let s := root t x
   change (x - 2 / 3) / t = x * factor x s / (12 * (1 + s))
   have hs : 0 < 1 + s := by
