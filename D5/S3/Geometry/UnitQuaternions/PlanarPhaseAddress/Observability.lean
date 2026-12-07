@@ -52,8 +52,6 @@ private def inverseMinor : Matrix (Fin 9) (Fin 9) ℤ :=
      1,0,0,0,0,0,0,0,0;
      0,0,-1,0,0,0,0,0,0]
 
-private theorem axes_injective : ∀ i j, axes i = axes j → i = j := by decide +kernel
-
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 1000000 in
 private theorem inverse_certificate (i j : Fin 9) :

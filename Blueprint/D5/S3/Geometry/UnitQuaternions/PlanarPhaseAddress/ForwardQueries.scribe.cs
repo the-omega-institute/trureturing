@@ -25,7 +25,7 @@ internal sealed class ForwardQueriesDocument : IScribeDocumentDefinition
                 H("Four forward queries leave positive preparations indistinguishable"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Manuscript),
-                Blocks(Paragraph(Text("Every strictly positive probability table has an alternative strictly positive table with the same marginals and different phase probabilities that gives the same averaged output for every finite forward-query circuit of at most four calls."))),
+                Blocks(Paragraph(Text("Every strictly positive probability table has an alternative strictly positive table with the same marginals and different phase probabilities that gives the same averaged output for every circuit with finite ancillas, phase-independent preparation and controls, and at most four forward diag(1,z) calls to the same unmasked phase at zero delay."))),
                 DescribeRole.Theorem),
             Paragraph(Text("[Chinese manuscript](https://github.com/the-omega-institute/trureturing-books/blob/cad0cc139b42c8758b5f894b91b5db136a1b2fb4/books/omega-unification/zh/ch15-s05-s02-prime-octant-records.md?plain=1#L295) · "
                 + "[English manuscript](https://github.com/the-omega-institute/trureturing-books/blob/cad0cc139b42c8758b5f894b91b5db136a1b2fb4/books/omega-unification/en/ch15-s05-s02-prime-octant-records.md?plain=1#L295)")))));
