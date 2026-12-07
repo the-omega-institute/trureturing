@@ -2,8 +2,6 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import D5.S3.Observer.Hilbert.BalazardFiniteFactorization
 
-/-! Dependent-readout registration for the exact finite Gram factorization. -/
-
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 noncomputable section
@@ -60,8 +58,7 @@ def family : Registration arena (type_of% @gram_le_sixtyfour_fifteenths_of_recur
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@gram_le_sixtyfour_fifteenths_of_recurrence) (Realization signature) Unit Unit where
-  unitName :=
-    `D5.S3.Observer.Hilbert.BalazardFiniteFactorization.gram_le_sixtyfour_fifteenths_of_recurrence.audit
+  unitName := `D5.S3.Observer.Hilbert.BalazardFiniteFactorization.gram_le_sixtyfour_fifteenths_of_recurrence.audit
   realizationName := `Reg.D5.S3.Observer.Hilbert.BalazardFiniteFactorization.family
   realizationSource := none
   generated := false
