@@ -42,7 +42,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/OctantAddressAction.depth_parity
 
 At positive depth L, there is an addressing in which every coordinate permutation preserves or reverses arrow composition if and only if L is even. Composable arrows (i,j) and (j,k) have composite (i,k). Comparing their images with the identities at their ends shows that a composition-preserving permutation relabels both objects by the same permutation. In the reversing case it also swaps the endpoints.
 
-An order-three rotation cannot reverse composition, since its cube acts as the identity and the object set has at least two elements. It fixes just the all-center word. Consequently the number of objects is one modulo three, which forces L to be even. For even L, apply the existing two-digit encoder to successive blocks and concatenate the source and target strings independently.
+An order-three rotation cannot reverse composition, since its cube acts as the identity and the object set has at least two elements. It fixes just the all-center word. Consequently the number of objects is one modulo three, which forces L to be even. For even L, split the word into two equal halves and apply the two-digit encoder to corresponding positions. Collect the first and second outputs into the two endpoint strings.
 
 **Theorem 1.4 (Compatible subgroups at odd depth).**
 
@@ -54,7 +54,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/OctantAddressAction.odd_subgroup
 
 *Commentary.*
 
-At odd depth a compatible subgroup contains at most one nonidentity permutation. A subgroup of the three-label permutation group with two distinct nonidentity elements also contains the cyclic rotation, which violates the odd-depth condition.
+At odd depth a compatible subgroup contains at most one nonidentity permutation. A subgroup of the three-label permutation group with two distinct nonidentity elements also contains the cyclic rotation, which violates the odd-depth condition. The square of a nonidentity element must be the identity, so that element is a reflection.
 
 **Theorem 1.5 (The depth-three fixed-point obstruction).**
 

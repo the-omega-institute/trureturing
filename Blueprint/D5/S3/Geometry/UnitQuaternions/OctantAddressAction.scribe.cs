@@ -61,9 +61,10 @@ internal sealed class OctantAddressActionDocument : IScribeDocumentDefinition
                         + "since its cube acts as the identity and the object set has "
                         + "at least two elements. It fixes just the all-center word. "
                         + "Consequently the number of objects is one modulo three, "
-                        + "which forces L to be even. For even L, apply the existing "
-                        + "two-digit encoder to successive blocks and concatenate the "
-                        + "source and target strings independently."))),
+                        + "which forces L to be even. For even L, split the word "
+                        + "into two equal halves and apply the two-digit encoder to "
+                        + "corresponding positions. Collect the first and second "
+                        + "outputs into the two endpoint strings."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("octant-at-most-one-odd-symmetry"),
