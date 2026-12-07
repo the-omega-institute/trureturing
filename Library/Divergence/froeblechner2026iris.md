@@ -268,3 +268,41 @@ projection sum has integer spectrum. The upper contact of the
 input gives the value 1+1/a, separated from the integers, with
 nonzero limiting spectral mass.
 [Quantitative stability and commuting gap](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7479469133)
+
+## Parity and parabola tangents
+
+On the odd-prime Weyl bases, parity acts by negating the basis
+label. Its pinching is the rank-one projector at the fixed label.
+Combining the parity sector with independent flags gives an
+additive lower limit of at least 0.101828681528 nats. The flag
+can also come from the uncovered cells of selected parabola
+tangents. The exact coverage count fixes the input spectrum
+near the entropy contact, and line concentration controls the
+other output eigenvalues. This gives a lower limit of at least
+0.102282279786 nats over all numbers of bases, using primes
+asymptotic to the number of bases. Both constructions have exact
+maximally mixed marginals and noncommuting outputs.
+[Proof, rational certificate and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7481103746)
+[Weyl bases and finite phase space](https://doi.org/10.1103/PhysRevA.70.062101)
+
+## Permutation symmetry and the many-basis lower bound
+
+The standard isotypic sector on three retained tensor factors
+and the sign-twisted standard sector on four joint factors give
+a projection with scalar marginals. For measured dimension q
+its trace fraction is 3(q−2)/(8q). In any measured basis the
+conditional projection is 3/8 on retained words without the
+measured label. A multiset containing the measured label and
+two other distinct letters gives the eigenvalues zero and
+1/4 with equal multiplicity. Each exceptional value has weight
+asymptotic to 3/(2q).
+
+Independent flags tune the input to the two entropy contact
+values. The two rare output values tend to a and a/3. Using primes
+q asymptotic to the number of bases gives a lower limit
+of S_r−rC above 0.122452006720 nats. In the notation above the
+lower bound is (3/2)[f(a)+f(a/3)]+log(3/(8θ))f(a), where
+θ=a/(1+a). The finite constructions have both marginals
+exactly maximally mixed.
+[Proof, rational checks and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7482984542)
+[Keyl and Werner on permutation symmetry in quantum information](https://arxiv.org/abs/quant-ph/0102027)

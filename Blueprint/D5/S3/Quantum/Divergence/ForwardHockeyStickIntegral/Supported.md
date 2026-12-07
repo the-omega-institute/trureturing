@@ -76,6 +76,10 @@ With many pairwise mutually unbiased local pinchings, the optimal joint loss gap
 
 For commuting outputs the limiting additive upper bound improves by at least 1/25000 nats. Near equality would force the sum of the output spectral projections close to the input contact spectrum after an affine change. The projection sum has integer spectrum, and the positive input contact after the change stays separated from the integers.
 
+Odd-prime parity and a family of parabola tangents give noncommuting finite-dimensional examples. The new lower limit of the additive correction over all numbers of bases is at least 0.102282279786 nats. The construction uses the rank-one pinching of parity and the exact coverage count for any chosen number of tangents.
+
+A four-factor permutation construction raises the lower limit of the additive correction above 0.122452006720 nats. The standard S3 sector on the retained site and the sign-twisted standard S4 sector of the joint system give two rare conditional eigenvalues. Their weights are each asymptotic to three halves divided by the number of bases. Independent flags give the required input spectrum and preserve both maximally mixed marginals.
+
 The proofs use the supported integral above and the finite coordinate pinching model. The Library gives the exact constants and the formalization targets.
 
 ## References
