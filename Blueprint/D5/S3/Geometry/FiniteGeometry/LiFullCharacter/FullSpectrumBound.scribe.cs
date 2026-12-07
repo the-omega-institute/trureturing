@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.FiniteGeometry.LiFullCharac
 internal sealed class FullSpectrumBoundDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Geometry/FiniteGeometry/LiFullCharacter/FullSpectrumBound.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/FiniteGeometry/li2026extremal");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/LinearAlgebra/li2026extremal");
     private static readonly Formula K = FormulaDsl.Id("K");
     private static readonly Formula E = FormulaDsl.Id("E");
     private static readonly Formula I = FormulaDsl.Id("I");

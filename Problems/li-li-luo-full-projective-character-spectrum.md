@@ -236,7 +236,7 @@ budget statement in Conjecture 1.
 [Lean proof](../D5/S3/Geometry/FiniteGeometry/LiFullCharacter/FullSpectrumBound.lean) ·
 [Blueprint](../Blueprint/D5/S3/Geometry/FiniteGeometry/LiFullCharacter/FullSpectrumBound.md) ·
 [Theorem 1.2(i)](https://arxiv.org/html/2610.42006v1#S1.Thmtheorem2) ·
-[Literature note](../Library/FiniteGeometry/li2026extremal.md)
+[Literature note](../Library/LinearAlgebra/li2026extremal.md)
 
 ## ASSUMED-UNVERIFIED
 
