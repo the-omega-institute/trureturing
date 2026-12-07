@@ -231,3 +231,40 @@ by decomposing the retained coefficient algebras.
 [Proof, certificate and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7477694189)
 [Hilton's outline Latin squares](https://doi.org/10.1007/BFb0120908)
 [Wocjan and Beth's line construction](https://arxiv.org/abs/quant-ph/0407081)
+
+## Sharp linear scale for many complementary records
+
+Write S_r for the supremum of the joint absolute loss differences
+for r pairwise mutually unbiased local pinchings. The scaled
+quantity S_r/r tends to the envelope intercept C, approximately
+0.179239390551 nats, for reflected pairs with maximally mixed
+marginals and arbitrary input entropies. A conditional second-moment
+identity bounds the sum of the squared outputs as an operator on the
+retained site. This bounds the total high output spectral tail,
+even for noncommuting outputs. If a is the positive contact of the
+odd-entropy envelope and f(y)=2y−g(y), the resulting upper bound is
+rC+f(a)/a+O(1/r), with f(a)/a approximately 0.132525437253 nats.
+
+An independent coordinate construction gives a limit inferior of
+S_r−rC exceeding 0.077688473678 nats. The dual lines of a maximal
+four-arc raise the certified lower bound to 0.089986450485 nats for the
+limit superior. The construction retains lines until the covered
+fraction reaches the envelope-optimal input weight. On each
+noncandidate line a concentration estimate controls the output
+mean, so its cubic entropy contribution vanishes in the summed
+limit. The examples use both maximally mixed marginals, commuting
+outputs and finite equal even local dimensions. The exact
+additive asymptotic remains open.
+[Proof, rational constants and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7478976135)
+[Denniston's maximal arcs](https://doi.org/10.1016/S0021-9800(69)80095-5)
+
+The limit superior of the centered loss for commuting outputs is
+at most f(a)/a−1/25000 nats. The upper-bound deficit controls both
+the unobserved input variance and the total squared distance of
+the outputs from a times their high spectral projections. A
+conditional Cauchy–Schwarz estimate then bounds the distance of
+the projection sum from (W+I)/a. With commuting outputs the
+projection sum has integer spectrum. The upper contact of the
+input gives the value 1+1/a, separated from the integers, with
+nonzero limiting spectral mass.
+[Quantitative stability and commuting gap](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7479469133)
