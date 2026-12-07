@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - omega-plan-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'omega-plan-fixed' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,107 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  omega-plan-fixed:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'omega-plan-fixed' && github.ref_name == 'integration-ci-omega-plan-fixed-5c2ff63ff-3dae4d98ba-tests'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"mode": "historical", "rev": "964705c057bdd4da8df43bc09d2c4696841c617e"}, {"mode": "selected", "rev": "5c2ff63ff0bdcb7870b83242acc864cc71a0b1d2"}, {"mode": "retired", "rev": "952a4ba078ace4b2262562ae04807760197cfdb0"}, {"mode": "withdrawn", "rev": "ee50b46a85f6800a7ab922fef2da0d3a5d8e19c6"}, {"mode": "restored", "rev": "fd1d3b9bda7a7d28b7b2a674650efb7791501d48"}, {"mode": "inspector-previous", "rev": "2667afacefc3293b4ef28b404e3cb0210d4a1500"}, {"mode": "inspector-restored", "rev": "b972b3c9deaa7d8eec7a7afde72ce42b625e4cb8"}]
+    env:
+      OMEGA_INPUT: '{"base":"964705c057bdd4da8df43bc09d2c4696841c617e","head":"5c2ff63ff0bdcb7870b83242acc864cc71a0b1d2","retired":"952a4ba078ace4b2262562ae04807760197cfdb0","withdrawn":"ee50b46a85f6800a7ab922fef2da0d3a5d8e19c6","restored":"fd1d3b9bda7a7d28b7b2a674650efb7791501d48","branch":"delivery/hosted-omega-plan-fixed-952631ef15","target":"integration-hosted-omega-plan-964705c057"}'
+      HOST_REVISION: ${{ matrix.rev }}
+      OMEGA_MODE: ${{ matrix.mode }}
+      MISE_ACTIVATE_AGGRESSIVE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.rev }}
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/omega-plan-fixed/
+          persist-credentials: false
+      - name: Place the comparison outside the checkout
+        run: |
+          cp controller/.github/fixtures/omega-plan-fixed/replay.py "$RUNNER_TEMP/bootstrap-replay.py"
+          rm -rf controller
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/detected-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
+      - id: keys
+        if: matrix.mode != 'withdrawn'
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+      - id: elan
+        if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - id: toolchain
+        if: ${{ !cancelled() && steps.keys.outcome == 'success' }}
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.toolchain.outcome == 'success' && steps.keys.outputs.dependency_key != ''
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - id: lean_seeds
+        if: steps.toolchain.outcome == 'success'
+        name: Install the restored Lean dependencies
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+        run: |
+          mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          lake -d Reg env true
+      - name: Install mise for the release check selected by the plan
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          env: false
+          install: false
+      - name: Run the registered Omega planner on D5, Reg, documentation and malformed inputs
+        run: python3 -B "$RUNNER_TEMP/bootstrap-replay.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: omega-plan-fixed-${{ matrix.mode }}
+          path: ${{ runner.temp }}/omega-qualification
+          retention-days: 14
           if-no-files-found: error
