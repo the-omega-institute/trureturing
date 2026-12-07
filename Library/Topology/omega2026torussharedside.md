@@ -290,8 +290,8 @@ the same outside anchors.
 [Rank-seven proof and audit](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7491205483)
 
 At exterior rank eight with a complete exterior graph, the
-zero-period simple circuits must span at least two homology
-directions. If they span only the common chart line, the quotient
+zero-period simple circuits must span the full three-dimensional
+period kernel. If they span only the common chart line, the quotient
 by that line already determines all simple-circuit coherence
 and chord vetoes. The true period map factors through a further
 two-dimensional quotient. Equality of the two projected path
@@ -301,6 +301,18 @@ variables, yield 14,535 inconsistent rational systems over
 2,116 exterior closure orbits.
 
 [Rank-eight one-line proof, independent audit and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7491482053)
+
+If the zero-period simple circuits span a plane, quotient first by
+that plane. The true periods are a further line quotient. This
+preserves the coherence and chord vetoes of the five original
+supports and of the central path union. The four grouped corrected
+areas must have three independent differences supported on a
+three-plane after the final quotient. The two path areas agree
+there. Exact area screening leaves 38,365 of 21,783,247 circuit
+planes across 2,116 exterior closure orbits. The signed filling
+and line-quotient tests find zero witnesses in 2,409,804 systems.
+
+[Rank-eight plane proof, independent review and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7492743056)
 
 ## Two transverse bare edges in the three-edge path
 
