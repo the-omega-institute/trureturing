@@ -474,6 +474,15 @@ async function action() {
   const helpers = resolve(dirname(script), '../../scripts');
   const reportSelection = env['INPUT_REPORT-SELECTION'];
   const isPr = env.GITHUB_EVENT_NAME === 'pull_request';
+  if (op === 'restore' && !isPr) {
+    const targets = env['INPUT_TARGETS-FILE'];
+    if (!targets) throw Error('restore requires targets-file');
+    const root = resolve(helpers, '../..');
+    const runtime = 'trureturing-compiled-judge-runtime';
+    return runWorker('mise', ['-C', join(root, 'Meta/hosted-push-report-restore'), 'exec', 'http:' + runtime,
+      '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-published-reports', targets],
+      {...env, MISE_ACTIVATE_AGGRESSIVE: '1', LEAN_MODULE_ACTIONS_CACHE: '0'});
+  }
   // Existing restore callers may explicitly supply a PR selection or a target list.
   if (op === 'restore-pr-reports' || (op === 'restore' && isPr && reportSelection)) {
     if (!isPr || !reportSelection) throw Error('restore-pr-reports requires a PR report-selection');
@@ -495,7 +504,7 @@ async function action() {
   if (op === 'restore') {
     if (!env['INPUT_TARGETS-FILE']) throw Error('restore requires targets-file');
     const args = ['--targets-file', env['INPUT_TARGETS-FILE'],
-      env.GITHUB_EVENT_NAME === 'pull_request' ? '--actions-only' : '--with-published'];
+      '--actions-only'];
     return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: '0'});
   }
   requirePublisher(env);
