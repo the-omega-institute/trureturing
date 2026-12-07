@@ -131,23 +131,11 @@ instance {n : ℕ} (c : Coloring n) (es : List (Edge n)) : Decidable (Proper c e
 private theorem proper_extend {n : ℕ} (c : Coloring n) (es : List (Edge n)) :
     proper (extend c) es ↔ Proper c es := by simp [proper,Proper,extend]
 
-/-- Enumerate all accepted fixed-length Boolean records. -/
-noncomputable def accepted {n : ℕ} (es : List (Edge n)) : Finset (List Bool) := by
-  classical
-  exact ((Finset.univ : Finset (Fin (length es) → Bool)).image List.ofFn).filter (passes (compile es))
+noncomputable abbrev accepted {n : ℕ} (es : List (Edge n)) := records (length es) (compile es)
 
 theorem mem_accepted {n : ℕ} (es : List (Edge n)) (xs : List Bool) :
-    xs ∈ accepted es ↔ xs.length=length es ∧ passes (compile es) xs := by
-  classical
-  simp only [accepted,Finset.mem_filter,Finset.mem_image,Finset.mem_univ,true_and]
-  apply and_congr_left
-  intro _
-  constructor
-  · rintro ⟨v,rfl⟩
-    simp
-  · intro h
-    obtain ⟨v,hv⟩ := represent h
-    exact ⟨v,hv.symm⟩
+    xs ∈ accepted es ↔ xs.length=length es ∧ passes (compile es) xs :=
+  mem_records _ _ _
 
 /-- Summing the disjoint fibers counts each physical record once. -/
 theorem total_count {n : ℕ} (es : List (Edge n)) :

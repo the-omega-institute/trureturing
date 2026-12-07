@@ -61,4 +61,22 @@ theorem mem_single {xs : List Bool} {u v banned : Fin 3} :
   simp only [single,Finset.mem_image,Finset.mem_filter,Finset.mem_univ,true_and]
   exact exists_congr (fun b => and_congr_right (fun _ => eq_comm))
 
+/-- Enumerate all accepted fixed-length Boolean records. -/
+noncomputable def records (n : ℕ) (ws : List Window) : Finset (List Bool) := by
+  classical
+  exact ((Finset.univ : Finset (Fin n → Bool)).image List.ofFn).filter (passes ws)
+
+theorem mem_records (n : ℕ) (ws : List Window) (xs : List Bool) :
+    xs ∈ records n ws ↔ xs.length=n ∧ passes ws xs := by
+  classical
+  simp only [records,Finset.mem_filter,Finset.mem_image,Finset.mem_univ,true_and]
+  apply and_congr_left
+  intro _
+  constructor
+  · rintro ⟨v,rfl⟩
+    simp
+  · intro h
+    obtain ⟨v,hv⟩ := represent h
+    exact ⟨v,hv.symm⟩
+
 end D5.S3.Geometry.AngularReadouts.IntervalRecordCount

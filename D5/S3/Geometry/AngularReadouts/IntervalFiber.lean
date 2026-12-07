@@ -32,7 +32,8 @@ def start : Fiber 0 [] [] 0 1 where
 
 variable {n ways : ℕ} {ws : List Window} {ps : List Pin} {last : Fin 3}
 
-private def glue (f : Fiber n ws ps last ways) (m : ℕ) (extra : List Window)
+/-- Concatenate a fixed-length suffix family with an exact local membership test. -/
+def glue (f : Fiber n ws ps last ways) (m : ℕ) (extra : List Window)
     (pins : List Pin) (suffix : Finset (List Bool)) (target : Fin 3)
     (win_fit : ∀ w ∈ extra, Fits (n+m) w) (pin_fit : ∀ p ∈ pins, p.1 ≤ n+m)
     (size : ∀ y ∈ suffix, y.length=m)
