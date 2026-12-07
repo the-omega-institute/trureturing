@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Geometry/Lorentz/StaggeredUnequalMassBranch
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Geometry/Lorentz/StaggeredMassiveCubic]
+   anchors: []
    utility: none
    digest: A unique small staggered resonance at fixed unequal masses. -/
 
