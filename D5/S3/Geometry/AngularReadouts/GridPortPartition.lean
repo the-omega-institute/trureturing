@@ -225,6 +225,25 @@ abbrev Active (n : ℕ) := ↥(shared n) ⊕ Sigma (@Inner n)
 noncomputable def addressAt (h : Active n → Address) : VertexName n → Address :=
   Function.extend vertexName (Sum.elim (extend (fun u => h (.inl u))) (fun v => h (.inr v))) (fun _ => 0)
 
+/-- Resolve a record label to the single active coordinate it reads. Outside the
+active names, both the polynomial and the assignment use the fixed default address. -/
+noncomputable def coordinate (v : VertexName n) : Option (Active n) := by
+  classical
+  exact Function.extend vertexName
+    (Sum.elim (fun s => if hs : s ∈ shared n then some (.inl ⟨s,hs⟩) else none)
+      (fun t => some (.inr t))) (fun _ => none) v
+
+theorem addressAt_coordinate (h : Active n → Address) (v : VertexName n) :
+    addressAt h v = (coordinate v).elim 0 h := by
+  classical
+  by_cases hv : ∃ s, vertexName s = v
+  · obtain ⟨s,rfl⟩ := hv
+    simp only [addressAt,coordinate,(vertexName_injective n).extend_apply]
+    cases s with
+    | inl s => by_cases hs : s ∈ shared n <;> simp [extend,hs]
+    | inr t => rfl
+  · simp [addressAt,coordinate,hv]
+
 theorem partition_records (X : Cell n → ℚ) : partition X =
     ∑ h : Active n → Address, ∏ e : EdgeId n, coupling ((label e).elim id X)
       (addressAt h (recordEnds e).1) (addressAt h (recordEnds e).2) := by
