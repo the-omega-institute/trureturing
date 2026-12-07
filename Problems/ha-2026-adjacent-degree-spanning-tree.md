@@ -59,3 +59,8 @@ minimum independent $(k+1)$-set degree sum $(k+1)m$. All tree edges meet the
 $m$-side. A vertex of degree $k+1$ in a bounded tree would force every neighbor
 to be a leaf, so the tree would have order $k+2$. Here the order is larger,
 and the $m$-side can support at most $km$ of the required $km+1$ tree edges.
+
+## ASSUMED-UNVERIFIED
+
+Priority beyond the sources checked in the literature search is unverified.
+[Literature search](https://github.com/the-omega-institute/trureturing/issues/41369)
