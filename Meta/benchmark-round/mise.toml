@@ -1,0 +1,10 @@
+# Source 475de889f1b3d8ef4f1f929ba00e3c26712540df
+[tools."http:trureturing-benchmark-round"]
+version = "0.1.0-alpha.9.pr.159"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-benchmark-round".platforms]
+linux-arm64 = { url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/benchmark-round-v0.1.0-alpha.9.pr.159/trureturing-benchmark-round-linux-aarch64.tar.gz", checksum = "sha256:ba9b33bedcbafd3ec95c3fc6c1d04d4e930a773fd62b90a9d6c9a8262f3eca7a" }
+linux-x64 = { url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/benchmark-round-v0.1.0-alpha.9.pr.159/trureturing-benchmark-round-linux-x86_64.tar.gz", checksum = "sha256:76d84048f8fc39c8116c2c1a687bd432c12878876cae0e7e8ef62324098e838d" }
+macos-arm64 = { url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/benchmark-round-v0.1.0-alpha.9.pr.159/trureturing-benchmark-round-macos-aarch64.tar.gz", checksum = "sha256:b879ba2eeec8c421519b65762cc30687c2cffc6c0391d3c11011167d0298f57b" }
