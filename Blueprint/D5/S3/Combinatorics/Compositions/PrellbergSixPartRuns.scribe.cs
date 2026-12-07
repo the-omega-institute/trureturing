@@ -24,6 +24,19 @@ internal sealed class PrellbergSixPartRunsDocument : IScribeDocumentDefinition
                     + "label and rank, and the run contains one cut at every rank from its "
                     + "inclusive start up to its exclusive end."))),
                 DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("six-part-residual-divisibility"),
+                DeclarationHandle.Create(Owner + "residual_divisibility"),
+                H("Integral divisibility of the residual census"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For total n at least nine with gcd(n,6)=3, the exact residual "
+                    + "census is divisible by the six-term geometric sum over the integers. "
+                    + "The Gaussian hook identity gives a product identity whose even factors "
+                    + "cancel. The correction contributes the factor 1+q³. Reducing the "
+                    + "remaining geometric sums modulo 1+q+q² supplies the second factor. "
+                    + "The reduced denominator is coprime to the divisor over the rationals, "
+                    + "and monic division transfers divisibility to the integers.")))),
             Describe.Lean(DescribeId.Create("six-part-residual-endpoint-prefix"),
                 DeclarationHandle.Create(Owner + "quotient_coeff_eq_endpoint_prefix"),
                 H("Quotient coefficients count endpoint differences"),

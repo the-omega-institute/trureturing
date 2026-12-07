@@ -9,6 +9,7 @@
 import D5.S3.Combinatorics.Compositions.PrellbergSixPartCorrection
 import D5.S3.Combinatorics.Compositions.PrellbergRankPackets
 import Mathlib.Data.Nat.Find
+import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 /-! Maximal residual runs and their endpoint balance for six positive parts. -/
 
@@ -23,6 +24,7 @@ open PrellbergRankPackets
   (Vertices CutPartition active EndpointBalance offsetsEquiv sixPartStatistic)
 open PrellbergFourPart (series series_mul_step)
 open CylindricPartition.LiUncuDefs (gauss)
+open CylindricPartition.LiUncu (gauss_hook gauss_symmetry)
 open Polynomial
 
 variable {n : ℕ}
@@ -418,6 +420,218 @@ def ResidualQuotientPositive (n : ℕ) : Prop :=
       series ((n - 6) / 3 + 1) 3 * series (n + 1) 1 + H * series 6 1 ∧
     ∀ t, 0 ≤ H.coeff t
 
+private noncomputable abbrev step (d : ℕ) : ℤ[X] := X ^ d - 1
+
+private theorem step_ne_zero {d : ℕ} (hd : d ≠ 0) : step d ≠ 0 :=
+  (monic_X_pow_sub_one hd : (step d).Monic).ne_zero
+
+private theorem gauss_width_step (a b : ℕ) :
+    gauss (a + b + 1) (b + 1) * step (b + 1) = gauss (a + b) b * step (a + b + 1) := by
+  have h := gauss_hook (a + b + 1) a (by omega)
+  have h₁ := gauss_symmetry (a + b + 1) a (by omega)
+  have h₂ := gauss_symmetry (a + b) a (by omega)
+  rw [show a + b + 1 - a = b + 1 by omega] at h h₁
+  rw [show a + b - a = b by omega] at h₂
+  rw [show a + b + 1 - 1 = a + b by omega, h₁, h₂] at h
+  unfold step
+  linear_combination -h
+
+private theorem gauss_width_product (a b : ℕ) :
+    gauss (a + b) b * (∏ j ∈ Finset.range b, step (j + 1)) =
+      ∏ j ∈ Finset.range b, step (a + j + 1) := by
+  induction b with
+  | zero => simp [gauss]
+  | succ b ih =>
+    simp only [Finset.prod_range_succ, ← Nat.add_assoc]
+    rw [← mul_assoc, mul_right_comm, gauss_width_step, mul_right_comm, ih]
+
+private theorem series_add_length (r s d : ℕ) (hd : d ≠ 0) :
+    series (r + s) d = series r d + (X : ℤ[X]) ^ (r * d) * series s d := by
+  apply mul_right_cancel₀ (step_ne_zero hd)
+  rw [add_mul, mul_assoc]
+  unfold step
+  rw [series_mul_step, series_mul_step, series_mul_step, Nat.add_mul, pow_add]
+  ring
+
+private theorem gauss_five_reduced (k : ℕ) :
+    let a := 6 * k + 3
+    gauss (a + 5) 5 * ((1 + X ^ 2) * series 5 1) =
+      series (2 * k + 2) 3 *
+        (series (3 * k + 2) 2 * series (a + 2) 1 *
+          series (a + 4) 1 * series (3 * k + 4) 2) := by
+  dsimp only
+  let a := 6 * k + 3
+  change gauss (a + 5) 5 * _ = _ * (_ * series (a + 2) 1 * series (a + 4) 1 * _)
+  have h := gauss_width_product a 5
+  simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul] at h
+  norm_num only at h
+  have split_step (r d : ℕ) : step (r * d) = series r d * step d :=
+    (series_mul_step r d).symm
+  have numerator₁ : step (a + 1) = series (3 * k + 2) 2 * step 2 := by
+    rw [show a + 1 = (3 * k + 2) * 2 by dsimp [a]; omega, split_step]
+  have numerator₂ : step (a + 2) = series (a + 2) 1 * step 1 := by
+    simpa only [Nat.mul_one] using split_step (a + 2) 1
+  have numerator₃ : step (a + 3) = series (2 * k + 2) 3 * step 3 := by
+    rw [show a + 3 = (2 * k + 2) * 3 by dsimp [a]; omega, split_step]
+  have numerator₄ : step (a + 4) = series (a + 4) 1 * step 1 := by
+    simpa only [Nat.mul_one] using split_step (a + 4) 1
+  have numerator₅ : step (a + 5) = series (3 * k + 4) 2 * step 2 := by
+    rw [show a + 5 = (3 * k + 4) * 2 by dsimp [a]; omega, split_step]
+  have denominator₄ : step 4 = (1 + X ^ 2) * step 2 := by unfold step; ring
+  have denominator₅ : step 5 = series 5 1 * step 1 := by
+    simpa only [Nat.mul_one] using split_step 5 1
+  rw [show a + 0 + 1 = a + 1 by omega, show a + 1 + 1 = a + 2 by omega,
+    show a + 2 + 1 = a + 3 by omega, show a + 3 + 1 = a + 4 by omega,
+    show a + 4 + 1 = a + 5 by omega,
+    numerator₁, numerator₂, numerator₃, numerator₄, numerator₅,
+    denominator₄, denominator₅] at h
+  apply mul_right_cancel₀ (mul_ne_zero (pow_ne_zero 2 (step_ne_zero (by decide : 1 ≠ 0)))
+    (mul_ne_zero (pow_ne_zero 2 (step_ne_zero (by decide : 2 ≠ 0)))
+      (step_ne_zero (by decide : 3 ≠ 0))))
+  linear_combination h
+
+private theorem series_small₃ : series 3 1 = (1 + X + X ^ 2 : ℤ[X]) := by
+  simp [series, Fin.sum_univ_succ]
+  ring
+
+private theorem series_small₅ : series 5 1 = (1 + X + X ^ 2 + X ^ 3 + X ^ 4 : ℤ[X]) := by
+  simp [series, Fin.sum_univ_succ]
+  ring
+
+private theorem series_small₆ : series 6 1 =
+    (1 + X + X ^ 2 + X ^ 3 + X ^ 4 + X ^ 5 : ℤ[X]) := by
+  simp [series, Fin.sum_univ_succ]
+  ring
+
+private theorem series_three_period (d k r : ℕ) (hd : d = 1 ∨ d = 2) :
+    let f := Ideal.Quotient.mk (Ideal.span ({series 3 1} : Set ℤ[X]))
+    f (series (3 * k + r) d) = f (series r d) := by
+  dsimp only
+  let f := Ideal.Quotient.mk (Ideal.span ({series 3 1} : Set ℤ[X]))
+  change f _ = f _
+  have h₃ : f (series 3 1) = 0 := by
+    rw [Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton]
+  have hpow : f ((X : ℤ[X]) ^ 3) = 1 := by
+    have h := congrArg f (series_mul_step 3 1)
+    simpa only [map_mul, h₃, zero_mul, map_sub, map_one, Nat.mul_one, sub_eq_zero] using h.symm
+  have hblock : f (series 3 d) = 0 := by
+    rcases hd with rfl | rfl
+    · exact h₃
+    · have h : series 3 2 = series 3 1 * (1 - X + X ^ 2) := by
+        rw [series_small₃]
+        simp [series, Fin.sum_univ_succ]
+        ring
+      rw [h, map_mul, h₃, zero_mul]
+  have hzero : f (series (3 * k) d) = 0 := by
+    induction k with
+    | zero => rw [show series (3 * 0) d = 0 by simp [series], map_zero]
+    | succ k ih =>
+      rw [Nat.mul_succ, series_add_length _ _ _ (by omega), map_add, map_mul, ih, hblock]
+      simp
+  rw [series_add_length _ _ _ (by omega), map_add, map_mul, hzero, zero_add,
+    show 3 * k * d = 3 * (k * d) by ac_rfl, pow_mul, map_pow, hpow, one_pow, one_mul]
+
+private theorem series_six_monic : (series 6 1).Monic := by
+  rw [series_small₆, show (1 + X + X ^ 2 + X ^ 3 + X ^ 4 + X ^ 5 : ℤ[X]) =
+    X ^ 5 + (1 + X + X ^ 2 + X ^ 3 + X ^ 4) by ring]
+  apply monic_X_pow_add
+  exact lt_of_le_of_lt (degree_add_le _ _) (max_lt
+    (lt_of_le_of_lt (degree_add_le _ _) (max_lt
+      (lt_of_le_of_lt (degree_add_le _ _) (max_lt
+        (lt_of_le_of_lt (degree_add_le _ _) (max_lt (by simp) (by simp)))
+        (by norm_num))) (by norm_num))) (by norm_num))
+
+private theorem series_six_cancel_denominator (P : ℤ[X])
+    (h : series 6 1 ∣ P * ((1 + X ^ 2) * series 5 1)) : series 6 1 ∣ P := by
+  let f := Int.castRingHom ℚ
+  apply (map_dvd_map f Int.cast_injective series_six_monic).mp
+  have hc₁ : IsCoprime ((series 6 1).map f) (1 + X ^ 2) := by
+    rw [series_small₆]
+    simp only [Polynomial.map_add, Polynomial.map_one, Polynomial.map_pow, map_X]
+    refine ⟨C (1 / 2 : ℚ) * (1 - X), C (1 / 2 : ℚ) * (X ^ 4 - X ^ 2 + 1), ?_⟩
+    have hC : C (1 / 2 : ℚ) + C (1 / 2 : ℚ) = 1 := by
+      rw [← C_add]
+      norm_num
+    linear_combination hC
+  have hc₂ : IsCoprime ((series 6 1).map f) ((series 5 1).map f) := by
+    rw [series_small₆, series_small₅]
+    simp only [Polynomial.map_add, Polynomial.map_one, Polynomial.map_pow, map_X]
+    exact ⟨1, -X, by ring⟩
+  apply (hc₁.mul_right hc₂).dvd_of_dvd_mul_right
+  have hm := (Polynomial.mapRingHom f).map_dvd h
+  change (series 6 1).map f ∣ (P * ((1 + X ^ 2) * series 5 1)).map f at hm
+  simpa only [Polynomial.map_mul, Polynomial.map_add, Polynomial.map_one, Polynomial.map_pow,
+    map_X] using hm
+
+private theorem residual_divisibility_aux (k : ℕ) :
+    let a := 6 * k + 3
+    series 6 1 ∣ gauss (a + 5) 5 - series (2 * k + 2) 3 * series (a + 7) 1 := by
+  dsimp only
+  let a := 6 * k + 3
+  let A := series (2 * k + 2) 3
+  let D : ℤ[X] := (1 + X ^ 2) * series 5 1
+  let N : ℤ[X] :=
+    series (3 * k + 2) 2 * series (a + 2) 1 * series (a + 4) 1 * series (3 * k + 4) 2
+  change series 6 1 ∣ gauss (a + 5) 5 - A * series (a + 7) 1
+  apply series_six_cancel_denominator
+  have hG : gauss (a + 5) 5 * D = A * N := gauss_five_reduced k
+  change series 6 1 ∣ (gauss (a + 5) 5 - A * series (a + 7) 1) * D
+  rw [sub_mul, hG, mul_assoc, ← mul_sub]
+
+  have hA : (1 + X ^ 3 : ℤ[X]) ∣ A := by
+    have hs : A = series (k + 1) 6 * (1 + X ^ 3) := by
+      apply mul_right_cancel₀ (step_ne_zero (by decide : 3 ≠ 0))
+      change series (2 * k + 2) 3 * step 3 = _ * step 3
+      have hstep : (1 + X ^ 3 : ℤ[X]) * step 3 = step 6 := by unfold step; ring
+      rw [mul_assoc, hstep]
+      unfold step
+      rw [series_mul_step, series_mul_step, show (2 * k + 2) * 3 = (k + 1) * 6 by omega]
+    exact ⟨series (k + 1) 6, hs.trans (mul_comm _ _)⟩
+
+  have hN : series 3 1 ∣ N - series (a + 7) 1 * D := by
+    rw [← Ideal.mem_span_singleton, ← Ideal.Quotient.eq_zero_iff_mem]
+    let f := Ideal.Quotient.mk (Ideal.span ({series 3 1} : Set ℤ[X]))
+    change f (N - series (a + 7) 1 * D) = 0
+    change f (series (3 * k + 2) 2 * series (a + 2) 1 * series (a + 4) 1 *
+      series (3 * k + 4) 2 - series (a + 7) 1 * ((1 + X ^ 2) * series 5 1)) = 0
+    rw [map_sub, map_mul, map_mul, map_mul, map_mul, map_mul,
+      show a + 2 = 3 * (2 * k + 1) + 2 by dsimp [a]; omega,
+      show a + 4 = 3 * (2 * k + 2) + 1 by dsimp [a]; omega,
+      show 3 * k + 4 = 3 * (k + 1) + 1 by omega,
+      show a + 7 = 3 * (2 * k + 3) + 1 by dsimp [a]; omega,
+      show (5 : ℕ) = 3 * 1 + 2 by decide]
+    rw [series_three_period 2 k 2 (Or.inr rfl),
+      series_three_period 1 (2 * k + 1) 2 (Or.inl rfl),
+      series_three_period 1 (2 * k + 2) 1 (Or.inl rfl),
+      series_three_period 2 (k + 1) 1 (Or.inr rfl),
+      series_three_period 1 (2 * k + 3) 1 (Or.inl rfl),
+      series_three_period 1 1 2 (Or.inl rfl)]
+    have hs₂ : series 2 2 = (1 + X ^ 2 : ℤ[X]) := by simp [series, Fin.sum_univ_succ]
+    simp [f, hs₂, show series 1 1 = 1 by simp [series],
+      show series 1 2 = 1 by simp [series]]
+
+  have hf : series 6 1 = (1 + X ^ 3) * series 3 1 := by
+    rw [series_small₆, series_small₃]
+    ring
+  rw [hf]
+  exact mul_dvd_mul hA hN
+
+/-- The six-part residual census has an integral quotient by the six-term geometric sum. -/
+theorem residual_divisibility {n : ℕ} (hn : 9 ≤ n) (hg : Nat.gcd n 6 = 3) :
+    series 6 1 ∣ gauss (n - 1) 5 - series ((n - 6) / 3 + 1) 3 * series (n + 1) 1 := by
+  have h₃ : 3 ∣ n := hg ▸ Nat.gcd_dvd_left n 6
+  have h₂ : ¬ 2 ∣ n := by
+    intro h
+    have hd := Nat.dvd_gcd h (by decide : 2 ∣ 6)
+    rw [hg] at hd
+    omega
+  obtain ⟨k, rfl⟩ : ∃ k, n = 6 * k + 9 := ⟨(n - 9) / 6, by omega⟩
+  have h := residual_divisibility_aux k
+  dsimp only at h
+  rwa [show 6 * k + 9 - 1 = 6 * k + 3 + 5 by omega,
+    show (6 * k + 9 - 6) / 3 + 1 = 2 * k + 2 by omega,
+    show 6 * k + 9 + 1 = 6 * k + 3 + 7 by omega]
+
 private theorem quotient_matches_runs (hn : 9 ≤ n) (hg : Nat.gcd n 6 = 3)
     {H : ℤ[X]} (hH : gauss (n - 1) 5 =
       series ((n - 6) / 3 + 1) 3 * series (n + 1) 1 + H * series 6 1) :
@@ -470,6 +684,7 @@ def statistic (hn : 9 ≤ n) (hg : Nat.gcd n 6 = 3) (h : ResidualQuotientPositiv
   sixPartStatistic (by omega) (cutPartition (correctionChains n hn hg))
     start_le_stop (endpointBalance hn hg h)
 
+#print axioms residual_divisibility
 #print axioms quotient_coeff_eq_endpoint_prefix
 #print axioms statistic
 
