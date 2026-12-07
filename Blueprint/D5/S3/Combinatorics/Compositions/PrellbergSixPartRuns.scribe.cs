@@ -5,6 +5,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Compositions;
 internal sealed class PrellbergSixPartRunsDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.";
+    private static readonly LibraryNoteRef Prellberg =
+        LibraryNoteRef.Create("D5/L/Combinatorics/prellberg2026positivity");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Maximal fifth-cut runs and the endpoint condition for the six-part statistic.",
@@ -28,7 +30,7 @@ internal sealed class PrellbergSixPartRunsDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + "residual_divisibility"),
                 H("Integral divisibility of the residual census"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromLiterature(Prellberg),
                 Blocks(Paragraph(Text(
                     "For total n at least nine with gcd(n,6)=3, the exact residual "
                     + "census is divisible by the six-term geometric sum over the integers. "

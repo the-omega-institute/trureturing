@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.residual_
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.residual_divisibility` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Thomas Prellberg (2026). *A positivity conjecture of Prellberg and Stanton*. DOI: [10.48550/arXiv.2610.26878](https://doi.org/10.48550/arXiv.2610.26878). URL: <https://arxiv.org/abs/2610.26878v1>.
 
 *Commentary.*
 
