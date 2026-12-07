@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/Holonomy/SingularTangentContinua
 
 *Commentary.*
 
-Signed-axis conjugation preserves the observed Frobenius energies. Identity and both half-turn classes are singular.
+Signed-axis conjugation preserves the observed Frobenius energies. The squared condition number is infinite for the identity and both half-turn classes.
 
 **Theorem 1.3 (Optimality of the quarter turn).**
 

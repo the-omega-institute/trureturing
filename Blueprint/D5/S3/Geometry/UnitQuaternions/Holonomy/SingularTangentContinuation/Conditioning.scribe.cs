@@ -21,7 +21,7 @@ internal sealed class SingularTangentConditioningDocument : IScribeDocumentDefin
             Describe.Lean(
                 DescribeId.Create("singular-tangent-quarter-condition"),
                 DeclarationHandle.Create(Module + "quarter_condition_squared"),
-                H("Exact quarter-turn condition number"),
+                H("Exact squared quarter-turn condition number"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("An integer basis certificate reduces the characteristic polynomial to blocks and yields the extremal eigenvalue ratio."))),
@@ -29,7 +29,7 @@ internal sealed class SingularTangentConditioningDocument : IScribeDocumentDefin
             Describe.Lean(
                 DescribeId.Create("singular-tangent-third-condition"),
                 DeclarationHandle.Create(Module + "third_condition_squared"),
-                H("Exact third-turn condition number"),
+                H("Exact squared third-turn condition number"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("A second integer certificate checks the spectral ratio for a cyclic third turn."))),

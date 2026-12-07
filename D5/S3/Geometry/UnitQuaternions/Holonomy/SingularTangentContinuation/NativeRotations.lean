@@ -27,12 +27,44 @@ private def rep (k : Fin 5) : Matrix Axis Axis ℤ :=
   ![1, !![1,0,0;0,-1,0;0,0,-1], !![0,1,0;1,0,0;0,0,-1],
     !![1,0,0;0,0,-1;0,1,0], !![0,0,1;1,0,0;0,1,0]] k
 
+-- Choose a conjugator from the unsigned cycle and the row signs. A transposition
+-- is determined up to conjugacy by the sign on its fixed axis. Sign changes on
+-- that axis and one transposed axis correct the remaining paired signs.
+private def classWitness (r : Reference) : Fin 5 × Reference :=
+  let (odd, shift, a, b) := r
+  if odd then
+    let fixed := -shift
+    let half := rowSign true (a, b) fixed = -1
+    let sourceFixed : Axis := if half then 2 else 0
+    let move := shift + sourceFixed
+    let first := fixed + 1
+    let second := fixed + 2
+    let targetNegative := rowSign true (a, b) first = -1
+    let sourceNegative := ¬ half ∧ first + move = 1
+    let flip := ¬ (targetNegative ↔ sourceNegative)
+    (if half then 2 else 3,
+      (false, move, decide (flip ∧ (0 : Axis) ≠ second), decide (flip ∧ (1 : Axis) ≠ second)))
+  else if shift = 0 then
+    if a = false ∧ b = false then (0, false, 0, false, false)
+    else
+      let positiveAxis : Axis := if a then if b then 2 else 1 else 0
+      (1, false, -positiveAxis, false, false)
+  else
+    -- The sign on each conjugating axis is the sign of the opposite row of
+    -- the target cycle, multiplied by the sign of the conjugating permutation.
+    if shift = 1 then (4, true, 0, !b, !(Bool.xor a b)) else (4, false, 0, Bool.xor a b, a)
+
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
+set_option maxHeartbeats 6000000 in
 theorem every_cube_rotation_has_representative :
     ∀ r : Reference, ∃ k : Fin 5, ∃ u : Reference,
       rotation r = rotation u * rep k * (rotation u)ᵀ := by
-  decide +kernel
+  intro r
+  refine ⟨(classWitness r).1, (classWitness r).2, ?_⟩
+  rcases r with ⟨odd, shift, a, b⟩
+  ext i j
+  cases odd <;> fin_cases shift <;> cases a <;> cases b <;>
+    fin_cases i <;> fin_cases j <;> decide +kernel
 
 def realRotation (r : Reference) : Frame := (rotation r).map (Int.castRingHom ℝ)
 

@@ -24,7 +24,7 @@ internal sealed class SingularTangentNativeRotationsDocument : IScribeDocumentDe
                 H("Conditioning by native rotation class"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Signed-axis conjugation preserves the observed Frobenius energies. Identity and both half-turn classes are singular."))),
+                Blocks(Paragraph(Text("Signed-axis conjugation preserves the observed Frobenius energies. The squared condition number is infinite for the identity and both half-turn classes."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("singular-tangent-optimal-quarter"),

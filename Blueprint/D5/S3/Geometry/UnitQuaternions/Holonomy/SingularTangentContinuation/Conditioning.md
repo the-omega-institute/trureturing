@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/Holonomy/SingularTangentContinua
 
 In the coordinate matrix units, the scaled normal form is sixteen times the sum of the two squared Frobenius norms of the actual means.
 
-**Theorem 1.2 (Exact quarter-turn condition number).**
+**Theorem 1.2 (Exact squared quarter-turn condition number).**
 
 Lean statement: `D5/S3/Geometry/UnitQuaternions/Holonomy/SingularTangentContinuation/Conditioning.quarter_condition_squared`
 
@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/Holonomy/SingularTangentContinua
 
 An integer basis certificate reduces the characteristic polynomial to blocks and yields the extremal eigenvalue ratio.
 
-**Theorem 1.3 (Exact third-turn condition number).**
+**Theorem 1.3 (Exact squared third-turn condition number).**
 
 Lean statement: `D5/S3/Geometry/UnitQuaternions/Holonomy/SingularTangentContinuation/Conditioning.third_condition_squared`
 

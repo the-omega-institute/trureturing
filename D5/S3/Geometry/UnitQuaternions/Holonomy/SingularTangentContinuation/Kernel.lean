@@ -92,10 +92,6 @@ theorem read_eq_zero_iff (A : Frame) : singularRead A = 0 ↔ InKernel A := by
     ext i j
     by_cases eq : i = j <;> simp [singularRead, eq, tr0, h.1, hs]
 
-theorem read_sub (A B : Frame) : singularRead (A - B) = singularRead A - singularRead B := by
-  ext i j
-  by_cases h : i = j <;> simp [singularRead, h, Matrix.trace_sub] <;> ring
-
 def PreservesObservedEquality (L : Frame) : Prop :=
   ∀ A B : Frame, singularRead A = singularRead B → singularRead (L * A) = singularRead (L * B)
 
