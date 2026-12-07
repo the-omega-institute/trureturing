@@ -266,6 +266,29 @@ private theorem first_three_denominator (d : Fin 4) (w : Address d.1) :
   have exactDenominator := of_decide_eq_true ((checkAddresses_iff _).mp fits w)
   simpa only [checkedCellArea_eq] using exactDenominator
 
+/-- The least common denominator of the 64 depth-three areas is 141120. -/
+theorem depth_three_common_denominator (D : ℕ) :
+    (∀ w : Address 3, (cellArea w).den ∣ D) ↔ 141120 ∣ D := by
+  constructor
+  · intro common
+    have d330 := common (60 : Address 3)
+    have d030 := common (12 : Address 3)
+    have d001 := common (1 : Address 3)
+    have d010 := common (4 : Address 3)
+    rw [show (cellArea (60 : Address 3)).den = 64 by decide +kernel] at d330
+    rw [show (cellArea (12 : Address 3)).den = 98 by decide +kernel] at d030
+    rw [show (cellArea (1 : Address 3)).den = 72 by decide +kernel] at d001
+    rw [show (cellArea (4 : Address 3)).den = 105 by decide +kernel] at d010
+    have combined := Nat.lcm_dvd (Nat.lcm_dvd (Nat.lcm_dvd d330 d030) d001) d010
+    convert combined using 1
+    decide +kernel
+  · intro multiple w
+    let testDenominator : Address 3 → Bool := fun a => decide ((checkedCellArea a).den ∣ 141120)
+    have checked : checkAddresses testDenominator = true := by decide +kernel
+    have clears := of_decide_eq_true ((checkAddresses_iff _).mp checked w)
+    rw [checkedCellArea_eq] at clears
+    exact clears.trans multiple
+
 private theorem integer_of_den_one (r : ℚ) (h : r.den = 1) : (r.num : ℚ) = r := by
   have e := Rat.num_div_den r
   rw [h, Nat.cast_one, div_one] at e
@@ -309,12 +332,14 @@ set_option maxRecDepth 40000 in
 set_option maxHeartbeats 9000000 in
 private theorem area_weight_certificate (w : Address 4) :
     ((areaWeight w : ℕ) : ℚ) = (commonDenominator:ℚ) * cellArea w ∧
-      ((areaWeight w : ℕ) : ZMod 2) = if centralPrefix w then 1 else 0 := by
+      ((areaWeight w : ℕ) : ZMod 2) = (if centralPrefix w then 1 else 0) ∧
+      (¬ centralPrefix w → ¬ 256 ∣ (cellArea w).den) := by
   let acceptable : Address 4 → Bool := fun a =>
     let mass : ℚ := commonDenominator * checkedCellArea a
     let weight := mass.num.natAbs
     decide (((weight : ℕ) : ℚ) = mass ∧
-      ((weight : ℕ) : ZMod 2) = if centralPrefix a then 1 else 0)
+      ((weight : ℕ) : ZMod 2) = (if centralPrefix a then 1 else 0) ∧
+      (¬ centralPrefix a → ¬ 256 ∣ (checkedCellArea a).den))
   have checked : checkAddresses acceptable = true := by decide +kernel
   have exactWeight := of_decide_eq_true ((checkAddresses_iff _).mp checked w)
   simpa only [checkedCellArea_eq, areaWeight] using exactWeight
@@ -339,6 +364,11 @@ theorem central_descendant_mass : ∀ w : Address 4, centralPrefix w → cellAre
   norm_num
 
 
+/-- The reduced denominator of an off-center cell has at most seven factors of two. -/
+theorem off_center_dyadic_bound (w : Address 4) (offCenter : ¬ centralPrefix w) :
+    ¬ 256 ∣ (cellArea w).den :=
+  (area_weight_certificate w).2.2 offCenter
+
 def centralCount (decode : Address 4 → Phase) (p : Phase) : ℕ :=
   (Finset.univ.filter (fun w => centralPrefix w ∧ decode w = p)).card
 
@@ -355,7 +385,7 @@ theorem rare_class_odd (decode : Address 4 → Phase) (p : Phase)
     rw [sum, h]
     norm_num [commonDenominator]
   have castCount : (centralCount decode p : ZMod 2) = ∑ w ∈ selected, (areaWeight w : ZMod 2) := by
-    simp_rw [(area_weight_certificate _).2]
+    simp_rw [(area_weight_certificate _).2.1]
     rw [Finset.sum_boole]
     have filters : selected.filter centralPrefix =
         Finset.univ.filter (fun w => centralPrefix w ∧ decode w = p) := by
