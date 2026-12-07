@@ -197,7 +197,8 @@ private theorem mul_swap_mem_paritySubset_iff {n : ℕ} (p a b : Fin n)
 
 private theorem fullFiber_card_eq_two_mul {n k : ℕ} (p : Fin n) (hk : k + 3 ≤ n)
     (source target : Fin k ↪ Fin n) :
-    Nat.card (FullFiber source target) = 2 * Nat.card (TupleFiber (paritySubset p) source target) := by
+    Nat.card (FullFiber source target) =
+      2 * Nat.card (TupleFiber (paritySubset p) source target) := by
   classical
   obtain ⟨a, b, hab, ha, hb⟩ := exists_two_outside p source hk
   have hsa (i : Fin k) : source i ≠ a := fun h => ha (Or.inl ⟨i, h⟩)
