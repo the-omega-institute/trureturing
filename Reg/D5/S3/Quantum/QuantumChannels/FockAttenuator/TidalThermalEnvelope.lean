@@ -31,21 +31,23 @@ abbrev arena : Arena where
       (∀ y > 0, 2 * (1 - Real.exp (-y)) = y ↔ y = r) ∧
       ∀ (a x : ℝ), 0 ≤ a → a < 1 → 0 < x →
         envelope a x ≤ ratio r / (1 - a) ^ 2 ∧
-        (envelope a (q.readout () () x) = ratio r / (1 - a) ^ 2 ↔ a = 0 ∧ x = r)) ∧
+        (envelope a x = ratio r / (1 - a) ^ 2 ↔ a = 0 ∧ x = r)) ∧
     (∀ a : ℝ, a < 1 → ∃ t ∈ Ioo (1 / (1 - a)) (2 / (1 - a)),
       (∀ x > 0, holdSlope x = 1 - a ↔ x = t) ∧
       (∀ x > 0, envelope a x ≤ envelope a t ∧
-        (envelope a x = envelope a t ↔ x = t)))
+        (envelope a (q.readout () () x) = envelope a t ↔ x = t)))
 
 private theorem zeroDuration_fails : ¬ arena.Law zeroDuration := by
-  rintro ⟨⟨r, hr, _, hmax⟩, _⟩
-  have hrPos : 0 < r := lt_trans zero_lt_one hr.1
-  have hratio : 0 < ratio r :=
-    div_pos (sq_pos_of_pos hrPos) (sub_pos.mpr (Real.one_lt_exp_iff.mpr hrPos))
-  have hzero := ((hmax 0 r le_rfl zero_lt_one hrPos).2).2 ⟨rfl, rfl⟩
-  change envelope 0 0 = ratio r / (1 - 0) ^ 2 at hzero
-  simp [envelope] at hzero
-  exact hratio.ne' hzero.symm
+  rintro ⟨_, hmax⟩
+  obtain ⟨t, ht, _, htmax⟩ := hmax (1 / 2) (by norm_num)
+  have htPos : 0 < t := (by norm_num : (0 : ℝ) < 1 / (1 - 1 / 2)).trans ht.1
+  have hpositive : 0 < envelope (1 / 2) t :=
+    div_pos (mul_pos (sq_pos_of_pos htPos) (Real.exp_pos _))
+      (sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos htPos)))
+  have hzero := ((htmax t htPos).2).2 rfl
+  change envelope (1 / 2) 0 = envelope (1 / 2) t at hzero
+  have hzeroDuration : envelope (1 / 2) 0 = 0 := by simp [envelope]
+  exact hpositive.ne' (hzero.symm.trans hzeroDuration)
 
 def family : Registration arena (arena.Law actual) where
   actual := actual
@@ -88,7 +90,7 @@ def timeRegistration :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["fn", "arg", "arg", "body", "arg", "arg", "body", "body", "body", "body", "body",
+      path := #["arg", "body", "body", "arg", "body", "arg", "arg", "body", "body",
         "arg", "fn", "arg", "fn", "arg", "arg"]
       stateBinder := 2
       functionOperand := false

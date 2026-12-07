@@ -50,7 +50,7 @@ The inequality 2 sinh(x/2)>x bounds the derivative of H by −1/x². The bounds 
 
 For the reciprocal tidal model x=dt, a=|k|/d and d is the loaded energy linewidth. Positive material loss and the bound on collective radiative damping give a<1. For fixed a, the envelope at its maximizing hold gives the tightest bound from this factor. The rates come from the prescribed weak-field model.
 
-Reproducible calculation https://github.com/the-omega-institute/trureturing-experiments/blob/74eab1116970b4d369677afca0a7372cb7dfb384/experiments/quantum-geometry/interior-clock-mass/tt-reciprocal-tidal-link.md#what-the-receiver-can-observe Fixed-damping replay https://github.com/the-omega-institute/trureturing-experiments/pull/1515
+Reproducible calculation https://github.com/the-omega-institute/trureturing-experiments/blob/74eab1116970b4d369677afca0a7372cb7dfb384/experiments/quantum-geometry/interior-clock-mass/tt-reciprocal-tidal-link.md#what-the-receiver-can-observe Fixed-damping replay https://github.com/the-omega-institute/trureturing-experiments/blob/1542e48b73b0aaa13c035bbdfcc27c47bce8e984/experiments/quantum-geometry/interior-clock-mass/tt-reciprocal-tidal-link.md#maximizing-the-envelope-at-fixed-damping
 
 ## References
 
