@@ -83,6 +83,9 @@ jobs:
             Meta/ci-unit-definition/mise.toml
             Meta/report-prepare/mise.toml
             Meta/report-prepare-workspace/mise.toml
+            Meta/scoped-report-workspace/mise.toml
+            Meta/lean-report-slot/mise.toml
+            Meta/benchmark-reference-seed/mise.toml
             .config/mise/conf.d/reg-interface.toml
             .config/mise/conf.d/reg-workspace.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -320,7 +323,7 @@ jobs:
         run: |
           control="$RUNNER_TEMP/benchmark-controller"
           export MISE_CEILING_PATHS="$control"
-          profile="$control/Meta/report-prepare-workspace"
+          profile="$control/Meta/scoped-report-workspace"
           workspace=$(mise -C "$profile" exec http:trureturing-compiled-judge-runtime -- which trureturing-compiled-judge-runtime)
           test -x "$workspace"
           echo "BENCHMARK_PREPARE_WORKSPACE=$workspace" >> "$GITHUB_ENV"
@@ -371,23 +374,37 @@ jobs:
             echo "BENCHMARK_PREPARED_CONFIG_READER=$prepare" >> "$GITHUB_ENV"
           fi
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
-      - name: Produce reviewed immutable reference shards
-        if: inputs.candidate_sha != ''
-        env:
-          MISE_CEILING_PATHS: ${{ runner.temp }}/benchmark-controller
-          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}/benchmark-controller/Meta/benchmark-reviewed-reference-seed
-        run: |
-          profile="$RUNNER_TEMP/benchmark-controller/Meta/benchmark-reviewed-reference-seed"
-          mise -C "$profile" exec http:trureturing-compiler-cache -- \
-            trureturing-reference-seed reviewed-seed "$GITHUB_WORKSPACE" "$RUNNER_TEMP/bench" "$SCOPE"
       - name: Produce and validate immutable reference shards
-        if: inputs.candidate_sha == ''
+        env:
+          REQUESTED_SHA: ${{ inputs.candidate_sha }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
         run: |
-          reader=()
-          if [[ -n "${BENCHMARK_PREPARED_CONFIG_READER:-}" ]]; then
-            reader=("$BENCHMARK_PREPARED_CONFIG_READER" with-prepared-config --area "$RUNNER_TEMP/bench" --)
+          area="$RUNNER_TEMP/bench"
+          if [[ -n "$REQUESTED_SHA" ]]; then
+            profile="$RUNNER_TEMP/benchmark-controller/Meta/benchmark-reviewed-reference-seed"
+            mise -C "$profile" exec http:trureturing-compiler-cache -- \
+              trureturing-reference-seed reviewed-seed "$GITHUB_WORKSPACE" "$RUNNER_TEMP/bench" "$SCOPE"
+          else
+            (
+              control="$RUNNER_TEMP/benchmark-controller"
+              export MISE_CEILING_PATHS="$control"
+              profile="$control/Meta/benchmark-reference-seed"
+              tool=http:trureturing-compiler-cache
+              mise -C "$profile" install "$tool"
+              seed=$(mise -C "$profile" which trureturing-reference-seed --tool "$tool")
+              profile="$control/Meta/scoped-report-workspace"
+              tool=http:trureturing-compiled-judge-runtime
+              mise -C "$profile" install "$tool"
+              workspace=$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")
+              config="$PWD/.config/mise/conf.d"
+              inspector_mise=(env MISE_OVERRIDE_CONFIG_FILENAMES=lean-inspector.toml MISE_CEILING_PATHS="$PWD" mise -C "$config")
+              tool=http:trureturing-lean-report
+              "${inspector_mise[@]}" install "$tool"
+              inspector=$("${inspector_mise[@]}" which trureturing-lean-report --tool "$tool")
+              "$seed" seed-workspace "$PWD" "$area" "$SCOPE" "$workspace" "$inspector" "$control"
+            )
           fi
-          "${reader[@]}" python3 -B tools/benchmarks/scoped_report.py seed --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
       - uses: actions/upload-artifact@v6
         id: full
         with:
