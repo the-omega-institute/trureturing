@@ -1,0 +1,97 @@
+{
+  "artifact_id": 16088228724,
+  "artifact_sha256": "d99ccabbe53ce13ac5cde7faf1a7ce8319245f3fd9c72959c00a378037e6f6f0",
+  "base": "f32f178518e7f139f3104954a00dde68cc062c0a",
+  "head": "06f3ea9714612a36d412c8f01f2f47f7bcf62453",
+  "historical": "a474aa717d280dccb1781aed704aa472c8872084",
+  "merge_base": "1e9f08954778742561a4568b5e50c1b9caae8200",
+  "original": "958ddc3f71e342431d792ffddb128604bdc56a98",
+  "parent_attempt": 1,
+  "parent_run": 47880040704,
+  "release": {
+    "assets": {
+      "trureturing-compiler-cache-linux-aarch64.tar.gz": "e20adc7859a2e8d523b5f5396116ceffeed552248f9dd6673be56daff7c2a9f9",
+      "trureturing-compiler-cache-linux-x86_64.tar.gz": "bf2f95ce46db9520d4c01a6bc01728805b6953334e3ad8e9366293277b0b4b51",
+      "trureturing-compiler-cache-macos-aarch64.tar.gz": "6145e4144164722515b3a435c7172ff2fb8022357c09ba1ec84030c5fdbb1693"
+    },
+    "attempt": 1,
+    "checksum_manifest": "2c972ab67e375f45ca9229c6906f460e7793cf253810b6f158572df122da0117",
+    "issue": 265,
+    "jobs": [
+      {
+        "id": 146881321626,
+        "runner": "ubuntu-24.04",
+        "steps": {
+          "Build and exercise the adapter with the released planner": "success",
+          "Complete job": "success",
+          "Package the installed fetch command and admission inputs": "success",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Post Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+          "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Set up job": "success",
+          "Verify the production compiler and report entry points": "success"
+        },
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47891115714/job/146881321626"
+      },
+      {
+        "id": 146881321003,
+        "runner": "ubuntu-24.04-arm",
+        "steps": {
+          "Build and exercise the adapter with the released planner": "success",
+          "Complete job": "success",
+          "Package the installed fetch command and admission inputs": "success",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+          "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "skipped",
+          "Set up job": "success",
+          "Verify the production compiler and report entry points": "skipped"
+        },
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47891115714/job/146881321003"
+      },
+      {
+        "id": 146881321391,
+        "runner": "macos-15",
+        "steps": {
+          "Build and exercise the adapter with the released planner": "success",
+          "Complete job": "success",
+          "Package the installed fetch command and admission inputs": "success",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Post Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "success",
+          "Run jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78": "success",
+          "Set up job": "success",
+          "Verify the production compiler and report entry points": "success"
+        },
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47891115714/job/146881321391"
+      }
+    ],
+    "pr": 266,
+    "real_local_replays": [
+      {
+        "checkout": "ebde173d2c6de10d0f81eefcc3ed93aa170bfdf6",
+        "correct_attempt": "reuse",
+        "different_attempt": "declined",
+        "dll_sha256": "46803f136f90ff905a6b156aea3b3da2523c8293ad3dd218e856cb5cf6d8ffd7"
+      },
+      {
+        "checkout": "5ca58ad50c2c8d2c7dcc1b961358c5a3df940067",
+        "correct_attempt": "reuse",
+        "different_attempt": "declined",
+        "dll_sha256": "c25e4b8ab5100a81d91195c334371f11747d7d0fecdff6d4ba3a39f5bce663ea"
+      }
+    ],
+    "release_url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiler-cache-v0.1.0-alpha.31.pr.266",
+    "repo": "the-omega-institute/trureturing-harness-lean",
+    "run": 47891115714,
+    "source": "1b70a670f91db1615ca531995eb2836b20acaedd",
+    "suite": 129474653917,
+    "tag": "compiler-cache-v0.1.0-alpha.31.pr.266"
+  },
+  "restored": "c95937186cd837f698b492fe4b33050cc3c97b5a",
+  "retired": "fe9fe55c613f8a74b7f73fcef160237e859de378",
+  "withdrawn": "f492b0bea1849f96dbf526eab1216880a87d4e5e"
+}
