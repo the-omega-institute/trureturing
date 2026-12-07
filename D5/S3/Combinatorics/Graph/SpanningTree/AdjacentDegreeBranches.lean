@@ -3,7 +3,8 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeBranches
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [D5/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreePartialTrees]
-   utility: none -/
+   utility: none
+   digest: Branch decomposition around a tight edge of a bounded partial tree. -/
 
 import D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreePartialTrees
 

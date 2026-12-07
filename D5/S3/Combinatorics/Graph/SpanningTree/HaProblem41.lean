@@ -3,7 +3,8 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/SpanningTree/HaProblem41
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [D5/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeExtremal]
-   utility: none -/
+   utility: none
+   digest: Ha's adjacent-degree spanning-tree theorem and its rounded integer threshold. -/
 
 import D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtremal
 

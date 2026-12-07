@@ -3,7 +3,8 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreePartialTrees
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [D5/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeExtension]
-   utility: none -/
+   utility: none
+   digest: Extremal bounded partial trees and their star and path cases. -/
 
 import D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
 import D5.S3.Combinatorics.Graph.Walks.HamiltonianClosure

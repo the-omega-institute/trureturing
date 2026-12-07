@@ -3,7 +3,8 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeIncidenceExchanges
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [D5/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeBranches]
-   utility: none -/
+   utility: none
+   digest: Tree exchanges restricting cross-branch leaf incidences. -/
 
 import D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeBranches
 

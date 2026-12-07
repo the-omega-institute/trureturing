@@ -3,7 +3,8 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeIncidenceCounting
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [D5/S3/Combinatorics/Graph/SpanningTree/AdjacentDegreeIncidenceExchanges]
-   utility: none -/
+   utility: none
+   digest: Bounds for the number of leaf incidences in the branches of a partial tree. -/
 
 import D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeIncidenceExchanges
 
