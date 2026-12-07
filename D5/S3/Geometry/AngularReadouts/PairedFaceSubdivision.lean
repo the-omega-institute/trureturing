@@ -19,7 +19,7 @@ variable {C E : Type*}
     input pair and one among the output pair. -/
 def wire (a z : Bool) := cell a false z false
 
-private theorem wire_iff (a z : Bool) : wire a z ↔ a = z := by
+theorem wire_iff (a z : Bool) : wire a z ↔ a = z := by
   simp only [wire, cell, face_order_iff]
   cases a <;> cases z <;> decide
 
