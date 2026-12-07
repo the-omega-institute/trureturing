@@ -20,8 +20,6 @@ For every real α with 1 < α ≤ 2 and every real x with −1 ≤ x ≤ 1, Denc
 
 The packed replay checks the signed integer convolution and the coefficient tables. Four batches verify all 133 parameter rows, indexed 0 through 132, using scaled Bernstein coefficients and the shortened midpoint recurrence with subdivision depth at most eight. Endpoint certificate soundness gives the comparison on the full real intervals, including α = 2 and both comparison endpoints.
 
-The companion range reduction uses this degree-67 result directly and requires the fuel-eight checker result at either remaining odd degree, 69 or 71. Those two checker results complete the original odd-degree comparison on 67 ≤ n ≤ 71.
-
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilEndpointFinite67.endpoint_minimum_degree_67`
