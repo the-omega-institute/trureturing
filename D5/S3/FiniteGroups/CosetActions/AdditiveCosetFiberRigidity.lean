@@ -104,4 +104,75 @@ private theorem fibre_at_label {h M : ℕ} (hh : 1 ≤ h) (hm : 0 < M)
   · intro hu
     exact ⟨x, hx, j, rfl, hu⟩
 
+private theorem affine_mem {W : Type*} [AddCommGroup W]
+    (D : Finset (V × W)) (s : ℤ) (w : V) (z : W)
+    (hinj : Function.Injective (fun p : V × W => s • p))
+    (he : D.image (fun p => s • p) = D.image (fun p => p + (w, z)))
+    (u : V) (y : W) :
+    (s • u - w, s • y - z) ∈ D ↔ (u, y) ∈ D := by
+  classical
+  constructor
+  · intro hu
+    have hp : (s • (u, y)) ∈ D.image (fun p => p + (w, z)) := by
+      apply Finset.mem_image.mpr
+      exact ⟨(s • u - w, s • y - z), hu, by ext <;> simp⟩
+    rw [← he] at hp
+    obtain ⟨p, hp, hep⟩ := Finset.mem_image.mp hp
+    exact hinj hep ▸ hp
+  · intro hu
+    have hp : s • (u, y) ∈ D.image (fun p => s • p) := Finset.mem_image.mpr ⟨_, hu, rfl⟩
+    rw [he] at hp
+    obtain ⟨⟨v, q⟩, hp, hep⟩ := Finset.mem_image.mp hp
+    have hv : v = s • u - w := eq_sub_of_add_eq (congrArg Prod.fst hep)
+    have hq : q = s • y - z := eq_sub_of_add_eq (congrArg Prod.snd hep)
+    simpa only [hv, hq] using hp
+
+private theorem recover_direction (H K : AddSubgroup V) (b c : V) (s t : ℤ)
+    (ht : ∀ v : V, t • (s • v) = v)
+    (hf : ∀ u : V, u - b ∈ H ↔ s • u - c ∈ K) : H = K := by
+  have hs (v : V) : s • (t • v) = v := by
+    simpa only [smul_smul, mul_comm s t] using ht v
+  apply le_antisymm
+  · intro v hv
+    have hb := (hf b).mp (by simp)
+    have hbv := (hf (b + v)).mp (by simpa using hv)
+    have hd : s • v ∈ K := by
+      have hd := K.sub_mem hbv hb
+      simpa only [smul_add, add_sub_sub_cancel, add_sub_cancel_left] using hd
+    simpa only [ht] using K.zsmul_mem hd t
+  · intro v hv
+    have hb := (hf (t • c)).mpr (by simpa only [hs, sub_self] using K.zero_mem)
+    have hbv := (hf (t • (c + v))).mpr (by simpa only [hs, add_sub_cancel_left] using hv)
+    have hd : t • v ∈ H := by
+      have hd := H.sub_mem hbv hb
+      simpa only [smul_add, add_sub_sub_cancel, add_sub_cancel_left] using hd
+    simpa only [hs] using H.zsmul_mem hd s
+
+private theorem recover_label {h M : ℕ} (hh : 1 ≤ h) (hm : 0 < M)
+    (S : Finset (ZMod (h * M)))
+    (hS : Set.InjOn (reduction h M) (S : Set (ZMod (h * M))))
+    (H : Fin (h - 1) → AddSubgroup V) (hH : Function.Injective H)
+    (a : ZMod (h * M) → Fin (h - 1) → V) (s : ℤ) (w : V) (z : ZMod (h * M))
+    (ht : ∃ t : ℤ, ∀ v : V, t • (s • v) = v)
+    (hinj : Function.Injective (fun p : V × ZMod (h * M) => s • p))
+    (he : (labelledCosets h M S H a).image (fun p => s • p) =
+      (labelledCosets h M S H a).image (fun p => p + (w, z)))
+    {x : ZMod (h * M)} (hx : x ∈ S) (j : Fin (h - 1)) :
+    ∃ x' ∈ S, s • label h M x j - z = label h M x' j := by
+  have hf := affine_mem (labelledCosets h M S H a) s w z hinj he
+  have ha : (a x j, label h M x j) ∈ labelledCosets h M S H a :=
+    (fibre_at_label hh hm S hS H a hx j _).mpr (by simp)
+  obtain ⟨x', hx', j', hy, _⟩ :=
+    (mem_labelledCosets h M S H a _ _).mp ((hf _ _).mpr ha)
+  have hdir : H j = H j' := by
+    obtain ⟨t, ht⟩ := ht
+    apply recover_direction (H j) (H j') (a x j) (w + a x' j') s t ht
+    intro u
+    rw [← fibre_at_label hh hm S hS H a hx j u, ← hf u (label h M x j), hy]
+    rw [fibre_at_label hh hm S hS H a hx' j']
+    congr 1
+    abel
+  have hj : j = j' := hH hdir
+  exact ⟨x', hx', hj.symm ▸ hy⟩
+
 end D5.S3.FiniteGroups.CosetActions.AdditiveCosetFiberRigidity
