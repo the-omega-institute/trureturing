@@ -181,6 +181,8 @@ jobs:
             /.config/mise/conf.d/reg-workspace.toml
             /Meta/analysis-toolchain/mise.toml
             /Meta/compiler-producer/mise.toml
+            /Meta/compiler-worker-selection/mise.toml
+            /Meta/analysis-managed-lean-selector/mise.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: hashFiles('reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
@@ -217,21 +219,24 @@ jobs:
       - name: Select the producer built for this source and parent attempt
         id: producer
         if: inputs.kind != 'report' && steps.assignment.outputs.assemble_only != 'true'
+        shell: bash
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/reg-interface-workflow/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/reg-interface-workflow/Meta/compiler-worker-selection
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+          MISE_AUTO_INSTALL: "1"
         run: |
+          driver="$GITHUB_WORKSPACE/reg-interface-workflow/Meta/compiler-worker-selection"
+          profile="$GITHUB_WORKSPACE/reg-interface-workflow/Meta/compiler-producer"
           bundle="$RUNNER_TEMP/compiler-parent/compiler-resume-plan-$COMPILER_PARENT_ATTEMPT/compiler-producer"
-          if [[ -d "$bundle" ]] &&
-             [[ "$(cat "$bundle/source")" == "$(git rev-parse HEAD)" &&
-                "$(cat "$bundle/tools-pin")" == "$(jq -er .sha256 Meta/tools-release.json)" &&
-                "$(cat "$bundle/parent-run")" == "$COMPILER_PARENT_RUN" &&
-                "$(cat "$bundle/parent-attempt")" == "$COMPILER_PARENT_ATTEMPT" ]] &&
-             (cd "$bundle" && sha256sum --check --status SHA256SUMS); then
-            producer="$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C reg-interface-workflow/Meta/compiler-producer exec http:trureturing-compiler-producer -- trureturing-compiler-publication probe-producer "$bundle")"
-            if [[ -n "$producer" ]]; then
-              echo "STRATALINT_LEAN_PRODUCER_DLL=$producer" >> "$GITHUB_ENV"
-              echo 'ready=true' >> "$GITHUB_OUTPUT"
-            fi
+          producer="$(mise -C "$driver" exec http:trureturing-compiler-worker-selection -- /usr/bin/env -C "$GITHUB_WORKSPACE" \
+            trureturing-compiler-publication select-worker-parent "$profile" "$bundle" "$GITHUB_WORKSPACE" "$COMPILER_PARENT_RUN" "$COMPILER_PARENT_ATTEMPT")"
+          if [[ -n "$producer" ]]; then
+            printf 'STRATALINT_LEAN_PRODUCER_DLL=%s\n' "$producer" >> "$GITHUB_ENV"
+            printf 'ready=true\n' >> "$GITHUB_OUTPUT"
           fi
-      - if: steps.assignment.outputs.assemble_only != 'true' && steps.producer.outputs.ready != 'true'
+      - if: steps.assignment.outputs.assemble_only != 'true' && steps.producer.outputs.ready != 'true' && hashFiles('Meta/tools-release.json') != ''
         run: |
           project=tools/StrataLint.Lean/StrataLint.Lean.csproj
           make -C tools dotnet DOTNET_PROJECT="$project"
@@ -240,6 +245,22 @@ jobs:
              [[ "$producer" == "$GITHUB_WORKSPACE/"* && -f "$producer" ]]; then
             echo "STRATALINT_LEAN_PRODUCER_DLL=$producer" >> "$GITHUB_ENV"
           fi
+      - name: Select the published compiler producer for the retired source
+        if: inputs.kind != 'report' && steps.assignment.outputs.assemble_only != 'true' && steps.producer.outputs.ready != 'true' && hashFiles('Meta/tools-release.json') == ''
+        shell: bash
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/reg-interface-workflow/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/reg-interface-workflow/Meta/compiler-worker-selection
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+          MISE_AUTO_INSTALL: "1"
+        run: |
+          driver="$GITHUB_WORKSPACE/reg-interface-workflow/Meta/compiler-worker-selection"
+          profile="$GITHUB_WORKSPACE/Meta/lean-cache-ensure"
+          selector_profile="$GITHUB_WORKSPACE/reg-interface-workflow/Meta/analysis-managed-lean-selector"
+          producer="$(mise -C "$driver" exec http:trureturing-compiler-worker-selection -- /usr/bin/env -C "$GITHUB_WORKSPACE" \
+            trureturing-compiler-publication select-worker-managed "$profile" "$selector_profile")"
+          printf 'STRATALINT_LEAN_PRODUCER_DLL=%s\n' "$producer" >> "$GITHUB_ENV"
       - name: Install dependency cache tools from the selected Lean source
         if: hashFiles('Meta/publication-dependency-cache/mise.toml') != ''
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
