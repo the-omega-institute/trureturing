@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Geometry/UnitQuaternions/OctantAddressAction
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [gid:D5/S3/Geometry/UnitQuaternions/OctantEdgeSumFrame, gid:D5/S3/Geometry/UnitQuaternions/OctantSlotSymmetry]
+   anchors: []
    utility: none
    digest: Coordinate symmetry acts on the labeled octant mesh and respects pair-groupoid composition exactly at positive even depths. -/
 
