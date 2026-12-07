@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The endpoint graph determines the optimal root recovery error from finite indexed Ward readings.
+The endpoint graph with minimum-budget edge weights determines the optimal root recovery error.
 
 **Theorem 1.1 (The shortest odd walk attains the minimax error).**
 

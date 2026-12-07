@@ -7,7 +7,7 @@ internal sealed class WardGraphMinimaxDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Geometry/Lorentz/WardGraphMinimax.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The endpoint graph determines the optimal root recovery error from finite indexed Ward readings.",
+        "The endpoint graph with minimum-budget edge weights determines the optimal root recovery error.",
         H("Minimax recovery from indexed Ward readings"),
         Blocks(
             Describe.Lean(

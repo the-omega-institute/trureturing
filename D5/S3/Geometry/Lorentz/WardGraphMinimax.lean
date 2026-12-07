@@ -413,17 +413,12 @@ private theorem base_adj {a b : V ⊕ V} (h : G.bipartiteDoubleCover.Adj a b) :
     G.Adj (baseVertex a) (baseVertex b) := by
   cases a <;> cases b <;> first | exact h | cases h
 
-private theorem exists_endpoints (e : G.edgeSet) :
-    ∃ p : V × V, s(p.1, p.2) = e.val := by
-  refine Sym2.inductionOn e.val (fun a b => ?_)
-  exact ⟨(a, b), rfl⟩
-
 noncomputable def edgeEndpoints (e : G.edgeSet) : V × V :=
-  Classical.choose (exists_endpoints G e)
+  Classical.choose (Sym2.mk_surjective e.val)
 
 private theorem edgeEndpoints_spec (e : G.edgeSet) :
     s((edgeEndpoints G e).1, (edgeEndpoints G e).2) = e.val :=
-  Classical.choose_spec (exists_endpoints G e)
+  Classical.choose_spec (Sym2.mk_surjective e.val)
 
 private theorem walkCost_range (weight : Sym2 V → ℝ) {a b : V} (p : G.Walk a b) :
     walkCost G weight p = ∑ i ∈ Finset.range p.length, weight s(p.getVert i, p.getVert (i + 1)) := by
