@@ -522,3 +522,24 @@ Together with the earlier exclusions, this rules out exterior
 boundary rank eight in both ordinary placements.
 
 [Complete proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7476489217)
+
+## Boundary rank ten with three disjoint active ordinary edges
+
+Exterior boundary rank ten is impossible in the three-component
+shared-side branch when the active ordinary edges are disjoint.
+The period map on the complete seven-label exterior graph has a
+one-dimensional homology kernel. The exact circuit reduction over
+4,022 exterior boundary types leaves 28 circuit triples on six
+types. The actual normalized charts retain independent filling
+coefficients in these tests.
+
+Each retained case has an occupied exterior edge in no exterior
+triangle. A simple constituent of its signed reverse link uses
+each active matching edge once. The two cyclic orders calibrate
+the matching mates modulo the shared path period. The individual
+signed triangle boundaries and actual period equations give 300
+rational feasibility cases. Z3 and cvc5 both exclude every case.
+The proof and replay retain the spare neighbour and possible
+all-exterior tetrahedra.
+
+[Proof, exact replay and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7477638132)
