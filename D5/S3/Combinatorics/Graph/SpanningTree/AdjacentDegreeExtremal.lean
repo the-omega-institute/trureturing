@@ -231,6 +231,8 @@ private theorem old_neighbors_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k
     (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X)
     {w : V} (hw : w ∉ X) :
     k * #(X.filter fun a => G.Adj w a) ≤ #X - 1 ∧
+      (∀ y : (↑X : Type _), G.Adj w y.val →
+        ∃ x, T.Adj y x ∧ T.degree y + T.degree x = k + 2) ∧
       ∀ a : (↑X : Type _), T.degree a = 1 → ¬G.Adj w a.val := by
   let H := G.comap (extendCarrier hw)
   have hle : T.map Function.Embedding.some ≤ H :=
@@ -245,31 +247,64 @@ private theorem old_neighbors_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k
     simp [H, extendCarrier]
     aesop
   rw [hcard] at hs
-  refine ⟨by simpa using hs, ?_⟩
+  have htight (y : (↑X : Type _)) (hwy : G.Adj w y.val) :
+      ∃ x, T.Adj y x ∧ T.degree y + T.degree x = k + 2 :=
+    attach_forces_tight hT.2.1 hle hdeg hT.2.2 hno (s := y) hwy
+  refine ⟨by simpa using hs, htight, ?_⟩
   intro a ha hwa
-  obtain ⟨b, _, htight⟩ := attach_forces_tight hT.2.1 hle hdeg hT.2.2 hno
-    (s := a) hwa
+  obtain ⟨b, _, hab⟩ := htight a hwa
   have hb := hdeg b
   omega
 
-private theorem sharp_witness_of_leaves [Fintype V] {G : SimpleGraph V} {k : ℕ} {X : Finset V}
-    {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ a, T.degree a ≤ k)
+private theorem leaves_confined_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    {X : Finset V} {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
+    (hdeg : ∀ a, T.degree a ≤ k)
     (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X)
-    {w : V} (hw : w ∉ X) (U : Finset V) (hU : G.IsIndepSet (U : Set V))
+    {a : (↑X : Type _)} (ha : T.degree a = 1) {w : V} (haw : G.Adj a.val w) : w ∈ X := by
+  by_contra hw
+  exact (old_neighbors_of_maximal_tree hT hdeg hmax hw).2.2 a ha haw.symm
+
+-- The two full neighbor sets of a tight edge are disjoint by acyclicity.
+private theorem boundary_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hG : G.Connected) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
+    (hT : IsBoundedTreeOn G k X T) (hX : #X < Fintype.card V) (hdeg : ∀ a, T.degree a ≤ k)
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X) :
+    ∃ (w : V) (y x : (↑X : Type _)), w ∉ X ∧ G.Adj y.val w ∧ T.Adj y x ∧
+      T.degree y + T.degree x = k + 2 ∧ k + 2 ≤ #X := by
+  obtain ⟨w, _, hw⟩ := Finset.exists_mem_notMem_of_card_lt_card (t := Finset.univ) hX
+  obtain ⟨a⟩ := hT.2.1.connected.nonempty
+  obtain ⟨p⟩ := hG.preconnected a.val w
+  obtain ⟨d, _, hd, hOut⟩ := p.exists_boundary_dart (X : Set V) a.property hw
+  let y : (↑X : Type _) := ⟨d.fst, hd⟩
+  obtain ⟨x, hyx, htight⟩ := (old_neighbors_of_maximal_tree hT hdeg hmax hOut).2.1 y d.adj.symm
+  have hdisj : Disjoint (T.neighborFinset y) (T.neighborFinset x) := by
+    rw [Finset.disjoint_left]
+    intro z hz hzx
+    exact hT.2.1.isAcyclic.cliqueFree_three {y, x, z}
+      (is3Clique_triple_iff.mpr ⟨hyx, T.mem_neighborFinset _ _ |>.mp hz,
+        T.mem_neighborFinset _ _ |>.mp hzx⟩)
+  have hc := Finset.card_le_univ (T.neighborFinset y ∪ T.neighborFinset x)
+  rw [Finset.card_union_of_disjoint hdisj, card_neighborFinset_eq_degree,
+    card_neighborFinset_eq_degree, htight, Fintype.card_coe] at hc
+  exact ⟨d.snd, y, x, hOut, d.adj, hyx, htight, hc⟩
+
+private theorem sharp_witness_of_leaves [Fintype V] {G : SimpleGraph V} {k : ℕ} {X : Finset V}
+    {T : SimpleGraph (↑X : Type _)} (hG : G.Connected) (hT : IsBoundedTreeOn G k X T)
+    (hX : #X < Fintype.card V) (hdeg : ∀ a, T.degree a ≤ k)
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)), IsBoundedTreeOn G k Y R → #Y ≤ #X)
+    (U : Finset V) (hU : G.IsIndepSet (U : Set V))
     (hUc : #U = k) (hu : ∀ u ∈ U, ∃ a : (↑X : Type _), a.val = u ∧ T.degree a = 1)
     (hsum : ∑ v ∈ U, G.degree v ≤ #X - 1) :
     ∃ I : Finset V, G.IsIndepSet (I : Set V) ∧ #I = k + 1 ∧
       k * (∑ v ∈ I, G.degree v) ≤ (k + 1) * (Fintype.card V - 2) := by
-  obtain ⟨hS, hconfined⟩ := old_neighbors_of_maximal_tree hT hdeg hmax hw
+  obtain ⟨w, _, _, hw, _, _, _, hp⟩ := boundary_of_maximal_tree hG hT hX hdeg hmax
+  have hS := (old_neighbors_of_maximal_tree hT hdeg hmax hw).1
   have hwU : w ∉ U := fun h => by
     obtain ⟨a, rfl, _⟩ := hu w h
     exact hw a.property
   have hno {a : V} (ha : a ∈ U) : ¬G.Adj w a := by
     obtain ⟨a, rfl, hleaf⟩ := hu a ha
-    exact hconfined a hleaf
-  have hp : 1 ≤ #X := by
-    obtain ⟨a⟩ := hT.2.1.connected.nonempty
-    exact Finset.card_pos.mpr ⟨a.val, a.property⟩
+    exact fun h => hw (leaves_confined_of_maximal_tree hT hdeg hmax hleaf h.symm)
   have hsize := Finset.card_le_univ (insert w X)
   rw [Finset.card_insert_of_notMem hw] at hsize
   let S := X.filter fun a => G.Adj w a
@@ -344,7 +379,6 @@ theorem extremal_tree_of_no_sharp_witness [Fintype V] {G : SimpleGraph V} {k : �
     exact hI (extremal_star_witness hk hX a hcard ht.1 hmin)
   refine ⟨X, T, ht, hX, hdeg, hmax, hmin, ?_⟩
   rintro ⟨U, hU, hUc, hleaf, hsum⟩
-  obtain ⟨w, _, hw⟩ := Finset.exists_mem_notMem_of_card_lt_card (t := Finset.univ) hX
-  exact hI (sharp_witness_of_leaves ht hdeg hmax hw U hU hUc hleaf hsum)
+  exact hI (sharp_witness_of_leaves hG ht hX hdeg hmax U hU hUc hleaf hsum)
 
 end D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
