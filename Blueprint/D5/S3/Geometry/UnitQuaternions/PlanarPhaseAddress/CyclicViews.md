@@ -4,19 +4,7 @@
 
 Joint cyclic views of a four-digit angular lookup
 
-**Theorem 1.1 (Fixed-marginal readout matrix).**
-
-Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.incidence_is_readout`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.incidence_is_readout` (`✓ std3`). ∎
-
-*Citation.* Auric & Lexa (2026). *Omega Unification, Prime Octant Records, joint cyclic views of a four-digit angular lookup*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/5d7518a46a0da34550102a314d34ea617cc669b6/books/omega-unification/en/ch15-s05-s02-prime-octant-records.md>.
-
-*Commentary.*
-
-The indicator matrix computes the change in a joint class probability using the rectangle coordinates for fixed original marginals.
-
-**Theorem 1.2 (Separate cyclic histograms have rank 27).**
+**Theorem 1.1 (Separate cyclic histograms have rank 27).**
 
 Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.cyclic_separate_rank`
 
@@ -28,7 +16,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.c
 
 The three single-port histograms concatenate their label probabilities on the original fixed-marginal space.
 
-**Theorem 1.3 (Joint cyclic histograms have rank 66).**
+**Theorem 1.2 (Joint cyclic histograms have rank 66).**
 
 Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.cyclic_joint_rank`
 
@@ -38,9 +26,9 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.c
 
 *Commentary.*
 
-The three cyclic ports record the ordered phase-label tuple of the same ray.
+The three cyclic ports record the ordered phase-label tuple of the same ray. Changes in these class probabilities span a 66-dimensional space when the original row and column marginals are fixed.
 
-**Theorem 1.4 (The joint histogram of all six views has rank 66).**
+**Theorem 1.3 (The joint histogram of all six views has rank 66).**
 
 Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.all_raw_joint_rank`
 
@@ -52,7 +40,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.a
 
 All six coordinate permutations use the same center-last lookup on the permuted cell.
 
-**Theorem 1.5 (Two distinct views have rank at most 53).**
+**Theorem 1.4 (Two distinct views have rank at most 53).**
 
 Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.any_two_raw_joint_rank_upper`
 
@@ -63,6 +51,18 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.a
 *Commentary.*
 
 The upper bound holds for each ordered pair of distinct ports listed in increasing order.
+
+**Theorem 1.5 (Ports 0 and 3 attain the two-view bound).**
+
+Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.best_raw_pair_rank_lower`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.best_raw_pair_rank_lower` (`✓ std3`). ∎
+
+*Citation.* Auric & Lexa (2026). *Omega Unification, Prime Octant Records, joint cyclic views of a four-digit angular lookup*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/5d7518a46a0da34550102a314d34ea617cc669b6/books/omega-unification/en/ch15-s05-s02-prime-octant-records.md>.
+
+*Commentary.*
+
+The identity and the cyclic permutation in order y, z, x have joint rank at least 53.
 
 **Theorem 1.6 (Independent quarter-turn masks leave rank 65).**
 
@@ -104,9 +104,9 @@ Append the two-port imaginary quadrature row to the independently masked joint h
 
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.all_raw_joint_rank`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.any_two_raw_joint_rank_upper`
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.best_raw_pair_rank_lower`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.cyclic_joint_rank`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.cyclic_separate_rank`
-- Truth anchor: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.incidence_is_readout`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.masked_contrast_witness`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.masked_joint_rank`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.restored_joint_rank`

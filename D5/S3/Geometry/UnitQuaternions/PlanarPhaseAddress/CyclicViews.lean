@@ -1,3 +1,11 @@
+/- GID: D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews
+   generality: I
+   mirror-B: D5/B/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: kind=checker; basis=terminal=gid:D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.cyclic_joint_rank; instance=D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/CyclicViews.cyclic_joint_rank_lower
+   digest: Coordinate permutations give joint rank 66 on fixed-marginal perturbations. Independent phase masks lower the rank to 65, and one shared-reference quadrature restores it. -/
+
 import D5.S3.Geometry.UnitQuaternions.PlanarPhaseAddress.Observability
 import Mathlib.Logic.Equiv.Fin.Basic
 import D5.S3.Geometry.UnitQuaternions.PlanarPhaseAddress.FiniteReader
@@ -258,7 +266,7 @@ private theorem incidence_apply {Label : Type} [DecidableEq Label] (label : Cell
 
 set_option maxRecDepth 8000 in
 /-- The ranked matrix is the push-forward of a fixed-marginal cell perturbation. -/
-theorem incidence_is_readout {Label : Type} [DecidableEq Label] (label : Cell → Label)
+private theorem incidence_is_readout {Label : Type} [DecidableEq Label] (label : Cell → Label)
     (x : Perturbation) (i : Cell) :
     (((incidence label).map (Int.castRingHom ℝ)).mulVec
       (fun j => x (rectangleIndex.symm j))) i =
@@ -878,8 +886,7 @@ private theorem cyclic_constant_on_inactive (j : Rectangle) : j ∈ activeColumn
   revert j
   decide +kernel
 
-/-- Cyclic joint readings give the same fixed-marginal dimension as all six settings. -/
-theorem cyclic_joint_rank : ((incidence cyclicSignature).map (Int.castRingHom ℝ)).rank = 66 := by
+private theorem cyclic_incidence_rank : ((incidence cyclicSignature).map (Int.castRingHom ℝ)).rank = 66 := by
   apply le_antisymm _ cyclic_joint_rank_lower
   rw [← Matrix.rank_transpose]
   refine (Matrix.rank_le_card_of_support_subset _ activeColumns ?_).trans activeColumns_card
@@ -893,6 +900,41 @@ theorem cyclic_joint_rank : ((incidence cyclicSignature).map (Int.castRingHom �
   dsimp only at localConstant baseConstant ⊢
   rw [localConstant, baseConstant]
   norm_num
+
+/-- The changes in physical cyclic joint probabilities span a space of dimension 66. -/
+theorem cyclic_joint_rank :
+    Module.finrank ℝ (Submodule.span ℝ (Set.range (fun (x : Perturbation) (i : Cell) =>
+      ∑ g : Fin 64, ∑ h : Fin 4,
+        (if cyclicSignature (cellIndex (g, h)) = cyclicSignature i then (1 : ℝ) else 0) *
+          cellChange x g h))) = 66 := by
+  rw [← cyclic_incidence_rank, Matrix.rank]
+  let A := (incidence cyclicSignature).map (Int.castRingHom ℝ)
+  let probabilityChange (x : Perturbation) (i : Cell) : ℝ :=
+    ∑ g : Fin 64, ∑ h : Fin 4,
+      (if cyclicSignature (cellIndex (g, h)) = cyclicSignature i then (1 : ℝ) else 0) *
+        cellChange x g h
+  have changes : Set.range probabilityChange = (LinearMap.range A.mulVecLin : Set (Cell → ℝ)) := by
+    ext reading
+    constructor
+    · rintro ⟨x, rfl⟩
+      refine ⟨fun j => x (rectangleIndex.symm j), ?_⟩
+      exact funext (incidence_is_readout cyclicSignature x)
+    · rintro ⟨x, rfl⟩
+      refine ⟨fun j => x (rectangleIndex j), ?_⟩
+      funext i
+      let coords : Perturbation := fun j => x (rectangleIndex j)
+      have transfer := incidence_is_readout cyclicSignature coords i
+      change A.mulVec (fun j => coords (rectangleIndex.symm j)) i = probabilityChange coords i at transfer
+      have restore : (fun j => coords (rectangleIndex.symm j)) = x := by
+        funext j
+        exact congrArg x (rectangleIndex.apply_symm_apply j)
+      rw [restore] at transfer
+      exact transfer.symm
+  have spaces : Submodule.span ℝ (Set.range probabilityChange) = LinearMap.range A.mulVecLin := by
+    rw [changes, Submodule.span_eq]
+  change Module.finrank ℝ (Submodule.span ℝ (Set.range probabilityChange)) =
+    Module.finrank ℝ (LinearMap.range A.mulVecLin)
+  rw [spaces]
 
 /-- Separate histograms across the cyclic settings have rank 27. -/
 theorem cyclic_separate_rank : ((separateIncidence true).map (Int.castRingHom ℝ)).rank = 27 :=
