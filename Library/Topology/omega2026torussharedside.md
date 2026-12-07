@@ -41,6 +41,19 @@ one area direction, while the contraction has rank at least two.
 
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7496003079)
 
+Three bare edges already force rank at least two. The two cyclic
+orders of a single signed word require four different exterior
+endpoints. Four nonflat steps would confine all other charts to
+one triangle circuit and force their cap areas to cancel. With
+three nonflat steps the word is a matching. Its three localizations
+must each connect the endpoints of the two used bare edges by two
+paths. The two direct connections each work for one chart at most.
+Nine-label injectivity allows each exterior vertex outside the four
+endpoints to serve only one of the other paths. Four such paths
+are required, and only three vertices are available.
+
+[Three-edge proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7497068664)
+
 With five bare edges, the projected neighbour circuit space
 has rank three. A hypothetical relation plane would have to
 supply four distinct signed circuit and area pairs. The exact
@@ -50,6 +63,35 @@ period quotient retaining that rank. Four pairs would require
 eight exterior endpoints.
 
 [Five-edge proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7496305934)
+
+The nonbare exterior graph is connected. If it were disconnected,
+all eight independent actual triangle boundaries would lie on six
+labels. Their period image would lie in a plane, giving the one-label
+area cancellation. Connectedness leaves at most seven bare edges.
+At equality the nonbare cycle space consists of boundaries, so its
+edge periods can be gauged to zero. The forward cap then has zero
+exterior filling area. Its signed weights annihilate the bare words,
+so the exterior circuit lifts must supply a three-dimensional area
+fibre. The six-marked-edge test leaves 46 candidate planes, each with
+five mutually incompatible types. They would need ten neighbour
+labels. Thus all seven bare periods are nonzero, and the line and
+plane exclusions force full three-dimensional circuit-word spaces
+on both sides.
+
+[Seven-bare-edge proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7497160651)
+
+The seven-bare case is excluded. On each of its 38 connected
+exterior supports, three signed circuit words generate the full
+period kernel of the participating exterior circuits. The exact
+replay covers 4,709,182 kernels. The area-rank condition leaves
+14,350 and the actual endpoint incompatibilities leave 388.
+For each remaining set of circuit lifts the wedge annihilator
+of the zero-word area space requires four period directions.
+It therefore cannot be contained in the exterior square of the
+supporting three-plane of the triple. This leaves at most six
+bare edges at exterior boundary rank eight.
+
+[Complete seven-bare-edge exclusion and independent audit](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7497814935)
 
 If a period coloop has a coordinate direction outside the triple
 radical, deleting its endpoints leaves at least five nonflat
