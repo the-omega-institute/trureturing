@@ -7,6 +7,7 @@
    digest: Literal owned-mark inventory by physical exterior connector type for every nonempty exterior word. -/
 
 import D5.S3.Combinatorics.FacialRandomEmbeddings.LiteralDiamondMarkedExterior
+import Mathlib.Tactic.FinCases
 open Relation VisibleClosure DiamondExterior DiamondDirectedJoin DiamondLiteralPartition
 
 namespace DiamondLiteralMarkTable
@@ -630,15 +631,189 @@ private def parent (w : Fin 64) (k : Kind) (x : Node) : Node :=
 
 private def depth (w : Fin 64) (k : Kind) (x : Node) : Nat := entry depths w k x
 
-private theorem color_idem : ∀ w k x, color w k (color w k x) = color w k x := by decide
-private theorem color_step : ∀ w k x, x = color w k x ∨
-    (depth w k (parent w k x) < depth w k x ∧
-     (rawEdge w k (parent w k x) x ∨ rawEdge w k x (parent w k x))) := by decide
+private def codeAt (b s : Fin 8) : Fin 64 :=
+  ⟨b.val*8+s.val, by have := b.isLt; have := s.isLt; omega⟩
 
-private theorem color_inside : ∀ w k (i : Fin 20),
-    color w k (.inl ⟨i.val,by omega⟩) = color w k (.inl (advance (mask w) i)) := by decide
-private theorem color_wire : ∀ w k p,
-    color w k (.inl (tilePin w (across p))) = color w k (.inr (statePin k p)) := by decide
+private theorem codeAt_surj (w : Fin 64) : ∃ b s : Fin 8, codeAt b s = w := by
+  let b : Fin 8 := ⟨w.val/8, by have := w.isLt; omega⟩
+  let s : Fin 8 := ⟨w.val%8, by omega⟩
+  refine ⟨b,s,Fin.ext ?_⟩
+  dsimp [codeAt,b,s]
+  omega
+
+private def color_idemClaim (w : Fin 64) : Prop := ∀ (k : Kind) (x : Node),
+  color w k (color w k x) = color w k x
+
+private theorem color_idem0 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  color (codeAt 0 s) k (color (codeAt 0 s) k x) = color (codeAt 0 s) k x := by decide
+
+private theorem color_idem1 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  color (codeAt 1 s) k (color (codeAt 1 s) k x) = color (codeAt 1 s) k x := by decide
+
+private theorem color_idem2 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  color (codeAt 2 s) k (color (codeAt 2 s) k x) = color (codeAt 2 s) k x := by decide
+
+private theorem color_idem3 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  color (codeAt 3 s) k (color (codeAt 3 s) k x) = color (codeAt 3 s) k x := by decide
+
+private theorem color_idem4 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  color (codeAt 4 s) k (color (codeAt 4 s) k x) = color (codeAt 4 s) k x := by decide
+
+private theorem color_idem5 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  color (codeAt 5 s) k (color (codeAt 5 s) k x) = color (codeAt 5 s) k x := by decide
+
+private theorem color_idem6 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  color (codeAt 6 s) k (color (codeAt 6 s) k x) = color (codeAt 6 s) k x := by decide
+
+private theorem color_idem7 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  color (codeAt 7 s) k (color (codeAt 7 s) k x) = color (codeAt 7 s) k x := by decide
+
+private theorem color_idem (w : Fin 64) : color_idemClaim w := by
+  obtain ⟨b,s,rfl⟩ := codeAt_surj w
+  fin_cases b
+  · exact color_idem0 s
+  · exact color_idem1 s
+  · exact color_idem2 s
+  · exact color_idem3 s
+  · exact color_idem4 s
+  · exact color_idem5 s
+  · exact color_idem6 s
+  · exact color_idem7 s
+
+private def color_stepClaim (w : Fin 64) : Prop := ∀ (k : Kind) (x : Node),
+  x = color w k x ∨
+  (depth w k (parent w k x) < depth w k x ∧
+    (rawEdge w k (parent w k x) x ∨ rawEdge w k x (parent w k x)))
+
+private theorem color_step0 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  x = color (codeAt 0 s) k x ∨
+  (depth (codeAt 0 s) k (parent (codeAt 0 s) k x) < depth (codeAt 0 s) k x ∧
+    (rawEdge (codeAt 0 s) k (parent (codeAt 0 s) k x) x ∨ rawEdge (codeAt 0 s) k x (parent (codeAt 0 s) k x))) := by decide
+
+private theorem color_step1 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  x = color (codeAt 1 s) k x ∨
+  (depth (codeAt 1 s) k (parent (codeAt 1 s) k x) < depth (codeAt 1 s) k x ∧
+    (rawEdge (codeAt 1 s) k (parent (codeAt 1 s) k x) x ∨ rawEdge (codeAt 1 s) k x (parent (codeAt 1 s) k x))) := by decide
+
+private theorem color_step2 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  x = color (codeAt 2 s) k x ∨
+  (depth (codeAt 2 s) k (parent (codeAt 2 s) k x) < depth (codeAt 2 s) k x ∧
+    (rawEdge (codeAt 2 s) k (parent (codeAt 2 s) k x) x ∨ rawEdge (codeAt 2 s) k x (parent (codeAt 2 s) k x))) := by decide
+
+private theorem color_step3 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  x = color (codeAt 3 s) k x ∨
+  (depth (codeAt 3 s) k (parent (codeAt 3 s) k x) < depth (codeAt 3 s) k x ∧
+    (rawEdge (codeAt 3 s) k (parent (codeAt 3 s) k x) x ∨ rawEdge (codeAt 3 s) k x (parent (codeAt 3 s) k x))) := by decide
+
+private theorem color_step4 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  x = color (codeAt 4 s) k x ∨
+  (depth (codeAt 4 s) k (parent (codeAt 4 s) k x) < depth (codeAt 4 s) k x ∧
+    (rawEdge (codeAt 4 s) k (parent (codeAt 4 s) k x) x ∨ rawEdge (codeAt 4 s) k x (parent (codeAt 4 s) k x))) := by decide
+
+private theorem color_step5 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  x = color (codeAt 5 s) k x ∨
+  (depth (codeAt 5 s) k (parent (codeAt 5 s) k x) < depth (codeAt 5 s) k x ∧
+    (rawEdge (codeAt 5 s) k (parent (codeAt 5 s) k x) x ∨ rawEdge (codeAt 5 s) k x (parent (codeAt 5 s) k x))) := by decide
+
+private theorem color_step6 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  x = color (codeAt 6 s) k x ∨
+  (depth (codeAt 6 s) k (parent (codeAt 6 s) k x) < depth (codeAt 6 s) k x ∧
+    (rawEdge (codeAt 6 s) k (parent (codeAt 6 s) k x) x ∨ rawEdge (codeAt 6 s) k x (parent (codeAt 6 s) k x))) := by decide
+
+private theorem color_step7 : ∀ (s : Fin 8) (k : Kind) (x : Node),
+  x = color (codeAt 7 s) k x ∨
+  (depth (codeAt 7 s) k (parent (codeAt 7 s) k x) < depth (codeAt 7 s) k x ∧
+    (rawEdge (codeAt 7 s) k (parent (codeAt 7 s) k x) x ∨ rawEdge (codeAt 7 s) k x (parent (codeAt 7 s) k x))) := by decide
+
+private theorem color_step (w : Fin 64) : color_stepClaim w := by
+  obtain ⟨b,s,rfl⟩ := codeAt_surj w
+  fin_cases b
+  · exact color_step0 s
+  · exact color_step1 s
+  · exact color_step2 s
+  · exact color_step3 s
+  · exact color_step4 s
+  · exact color_step5 s
+  · exact color_step6 s
+  · exact color_step7 s
+
+private def color_insideClaim (w : Fin 64) : Prop := ∀ (k : Kind) (i : Fin 20),
+  color w k (.inl ⟨i.val,by omega⟩) = color w k (.inl (advance (mask w) i))
+
+private theorem color_inside0 : ∀ (s : Fin 8) (k : Kind) (i : Fin 20),
+  color (codeAt 0 s) k (.inl ⟨i.val,by omega⟩) = color (codeAt 0 s) k (.inl (advance (mask (codeAt 0 s)) i)) := by decide
+
+private theorem color_inside1 : ∀ (s : Fin 8) (k : Kind) (i : Fin 20),
+  color (codeAt 1 s) k (.inl ⟨i.val,by omega⟩) = color (codeAt 1 s) k (.inl (advance (mask (codeAt 1 s)) i)) := by decide
+
+private theorem color_inside2 : ∀ (s : Fin 8) (k : Kind) (i : Fin 20),
+  color (codeAt 2 s) k (.inl ⟨i.val,by omega⟩) = color (codeAt 2 s) k (.inl (advance (mask (codeAt 2 s)) i)) := by decide
+
+private theorem color_inside3 : ∀ (s : Fin 8) (k : Kind) (i : Fin 20),
+  color (codeAt 3 s) k (.inl ⟨i.val,by omega⟩) = color (codeAt 3 s) k (.inl (advance (mask (codeAt 3 s)) i)) := by decide
+
+private theorem color_inside4 : ∀ (s : Fin 8) (k : Kind) (i : Fin 20),
+  color (codeAt 4 s) k (.inl ⟨i.val,by omega⟩) = color (codeAt 4 s) k (.inl (advance (mask (codeAt 4 s)) i)) := by decide
+
+private theorem color_inside5 : ∀ (s : Fin 8) (k : Kind) (i : Fin 20),
+  color (codeAt 5 s) k (.inl ⟨i.val,by omega⟩) = color (codeAt 5 s) k (.inl (advance (mask (codeAt 5 s)) i)) := by decide
+
+private theorem color_inside6 : ∀ (s : Fin 8) (k : Kind) (i : Fin 20),
+  color (codeAt 6 s) k (.inl ⟨i.val,by omega⟩) = color (codeAt 6 s) k (.inl (advance (mask (codeAt 6 s)) i)) := by decide
+
+private theorem color_inside7 : ∀ (s : Fin 8) (k : Kind) (i : Fin 20),
+  color (codeAt 7 s) k (.inl ⟨i.val,by omega⟩) = color (codeAt 7 s) k (.inl (advance (mask (codeAt 7 s)) i)) := by decide
+
+private theorem color_inside (w : Fin 64) : color_insideClaim w := by
+  obtain ⟨b,s,rfl⟩ := codeAt_surj w
+  fin_cases b
+  · exact color_inside0 s
+  · exact color_inside1 s
+  · exact color_inside2 s
+  · exact color_inside3 s
+  · exact color_inside4 s
+  · exact color_inside5 s
+  · exact color_inside6 s
+  · exact color_inside7 s
+
+private def color_wireClaim (w : Fin 64) : Prop := ∀ (k : Kind) (p : DiamondExterior.Port),
+  color w k (.inl (tilePin w (across p))) = color w k (.inr (statePin k p))
+
+private theorem color_wire0 : ∀ (s : Fin 8) (k : Kind) (p : DiamondExterior.Port),
+  color (codeAt 0 s) k (.inl (tilePin (codeAt 0 s) (across p))) = color (codeAt 0 s) k (.inr (statePin k p)) := by decide
+
+private theorem color_wire1 : ∀ (s : Fin 8) (k : Kind) (p : DiamondExterior.Port),
+  color (codeAt 1 s) k (.inl (tilePin (codeAt 1 s) (across p))) = color (codeAt 1 s) k (.inr (statePin k p)) := by decide
+
+private theorem color_wire2 : ∀ (s : Fin 8) (k : Kind) (p : DiamondExterior.Port),
+  color (codeAt 2 s) k (.inl (tilePin (codeAt 2 s) (across p))) = color (codeAt 2 s) k (.inr (statePin k p)) := by decide
+
+private theorem color_wire3 : ∀ (s : Fin 8) (k : Kind) (p : DiamondExterior.Port),
+  color (codeAt 3 s) k (.inl (tilePin (codeAt 3 s) (across p))) = color (codeAt 3 s) k (.inr (statePin k p)) := by decide
+
+private theorem color_wire4 : ∀ (s : Fin 8) (k : Kind) (p : DiamondExterior.Port),
+  color (codeAt 4 s) k (.inl (tilePin (codeAt 4 s) (across p))) = color (codeAt 4 s) k (.inr (statePin k p)) := by decide
+
+private theorem color_wire5 : ∀ (s : Fin 8) (k : Kind) (p : DiamondExterior.Port),
+  color (codeAt 5 s) k (.inl (tilePin (codeAt 5 s) (across p))) = color (codeAt 5 s) k (.inr (statePin k p)) := by decide
+
+private theorem color_wire6 : ∀ (s : Fin 8) (k : Kind) (p : DiamondExterior.Port),
+  color (codeAt 6 s) k (.inl (tilePin (codeAt 6 s) (across p))) = color (codeAt 6 s) k (.inr (statePin k p)) := by decide
+
+private theorem color_wire7 : ∀ (s : Fin 8) (k : Kind) (p : DiamondExterior.Port),
+  color (codeAt 7 s) k (.inl (tilePin (codeAt 7 s) (across p))) = color (codeAt 7 s) k (.inr (statePin k p)) := by decide
+
+private theorem color_wire (w : Fin 64) : color_wireClaim w := by
+  obtain ⟨b,s,rfl⟩ := codeAt_surj w
+  fin_cases b
+  · exact color_wire0 s
+  · exact color_wire1 s
+  · exact color_wire2 s
+  · exact color_wire3 s
+  · exact color_wire4 s
+  · exact color_wire5 s
+  · exact color_wire6 s
+  · exact color_wire7 s
 
 private theorem color_edge (w : Fin 64) (k : Kind) (x y : Node) (h : rawEdge w k x y) :
     color w k x = color w k y := by
@@ -689,7 +864,9 @@ private def table : Kind → Kind → Fin 7 → Nat :=
     ![![2,5,8,8,0,0,0],![9,10,2,2,0,0,0],![0,7,4,8,0,0,4]],
     ![![0,3,5,10,0,0,0],![0,3,5,10,0,0,0],![0,18,0,0,0,0,0]]]
 
-private theorem table_check : ∀ t k b, actualInventory t k b = table t k b := by decide
+private theorem table_check : ∀ t k b, actualInventory t k b = table t k b := by
+  intro t k b
+  fin_cases t <;> fin_cases k <;> fin_cases b <;> decide
 
 /-- Exact literal joint census of center return type, exterior type and mark multiplicity. -/
 private theorem inventory (t k : Kind) (b : Fin 7) :
