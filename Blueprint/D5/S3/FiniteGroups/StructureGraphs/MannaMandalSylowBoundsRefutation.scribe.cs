@@ -9,7 +9,7 @@ internal sealed class MannaMandalSylowBoundsRefutationDocument : IScribeDocument
     private const string Module =
         "D5/S3/FiniteGroups/StructureGraphs/MannaMandalSylowBoundsRefutation";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGroups/mannamandal2026primeindexelements");
+        LibraryNoteRef.Create("D5/L/FiniteGroups/mannamandal2026primeindex");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The Sylow root bounds hold in an odd nilpotent group whose cyclic-child bound fails.",

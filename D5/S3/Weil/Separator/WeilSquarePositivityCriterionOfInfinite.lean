@@ -6,6 +6,7 @@
    digest: Under zero infinitude, RH iff Weil-square positivity for every or some ZeroData. -/
 
 import D5.S3.Weil.Separator.WeilSquarePositivityCriterion
+import D5.S3.Zeros.GRH
 import D5.S3.Weil.ZetaBridge.ZeroDataNonemptyIffInfinite
 
 /-!
@@ -71,6 +72,17 @@ theorem rh_iff_exists_zeroData_weilSquarePositivity
   · rintro ⟨Z, hPos⟩
     exact
       (Separator.WeilSquarePositivityCriterion.rh_iff_weilSquarePositivity Z).mpr hPos
+
+-- The zero-location bridge takes the frozen RH theorem alongside supplied zero data and an index.
+example (Z : ZeroData) (n : ℕ) :
+    RiemannHypothesis ∧ Nonempty ZeroData ∧ Nonempty ℕ :=
+  ⟨_root_.riemannHypothesis, ⟨Z⟩, ⟨n⟩⟩
+
+-- The Weil-positivity bridge combines the frozen RH theorem with the supplied convergence proof.
+example (Z : ZeroData) (g : WeilTestFunction)
+    (hZero : SymmetricConvergent Z (convolutionSquare g)) :
+    RiemannHypothesis ∧ SymmetricConvergent Z (convolutionSquare g) :=
+  ⟨_root_.riemannHypothesis, hZero⟩
 
 -- Any supplied ZeroData witnesses the infinitude hypothesis through M1-a.
 example (Z : ZeroData) : {rho : ℂ | IsNontrivialZero rho}.Infinite :=

@@ -1,0 +1,4 @@
+{
+  "provider": "chrono-worktree",
+  "pin": ".config/mise/conf.d/chrono-worktree.toml"
+}

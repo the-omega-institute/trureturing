@@ -54,8 +54,7 @@ internal sealed class FiniteMirrorCumulantOddOrderInvisibilityDocument
                             + "conditions, but the derivation does not use either one: the odd-order "
                             + "cancellation holds for arbitrary real weights and arbitrary real "
                             + "displacements, and the underscore prefixes on both binders record "
-                            + "that fact mechanically. No conjectural premise such as the Riemann "
-                            + "hypothesis occurs."))),
+                            + "that fact mechanically. The finite cancellation is independent of the Riemann hypothesis."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(

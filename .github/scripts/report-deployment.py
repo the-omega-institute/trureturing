@@ -9,11 +9,16 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tarfile
 import time
 from urllib.request import Request, urlopen
 import zlib
 import zipfile
+
+
+from report_progress_stats import artifact_stats
+from report_coordinator import retry_observation
 
 
 REPOSITORY = "the-omega-institute/trureturing"
@@ -33,9 +38,12 @@ def api(path, *, body=None, pages=False):
         command += ["--method", "POST", "--input", "-"]
     if pages:
         command += ["--paginate", "--slurp"]
-    raw = subprocess.check_output(command, input=json.dumps(body) if body is not None else None,
-                                  text=True, timeout=120)
-    return json.loads(raw)
+    result = subprocess.run(command, input=json.dumps(body) if body is not None else None,
+                            text=True, capture_output=True, timeout=120)
+    if result.stderr:
+        print(result.stderr, file=sys.stderr, end="")
+    result.check_returncode()
+    return json.loads(result.stdout)
 
 
 def authorized(row, run, attempt):
@@ -47,6 +55,20 @@ def authorized(row, run, attempt):
                      and all((row.get(key) or {}).get("login") == "loning" for key in ("actor", "triggering_actor")))))
 
 
+def attempt_jobs(run, attempt):
+    path = f"actions/runs/{run}"
+    try:
+        pages = api(f"{path}/attempts/{attempt}/jobs?per_page=100", pages=True)
+    except subprocess.CalledProcessError as error:
+        if not re.search(r"\(HTTP (500|502|503|504)\)\s*$", error.stderr or ""):
+            raise
+        # The run-level listing can still serve smaller pages during a gateway failure.
+        # Include earlier attempts so delayed completion events can find their own jobs.
+        pages = api(f"{path}/jobs?filter=all&per_page=20", pages=True)
+    return [job for page in pages for job in page["jobs"]
+            if job["run_id"] == run and job["run_attempt"] == attempt]
+
+
 def activation(run, attempt, row):
     path = f"actions/runs/{run}/attempts/{attempt}"
     while True:
@@ -54,19 +76,15 @@ def activation(run, attempt, row):
             return None
         if row["status"] not in ("in_progress", "completed"):
             return None
-        jobs = api(path + "/jobs?per_page=100", pages=True)
         # A scheduled job in the guarded publisher proves that it acquired its
         # slot. A run cancelled while waiting may have no jobs or only skipped ones.
-        for page in jobs:
-            for job in page["jobs"]:
-                if (job["run_id"] != run or job["run_attempt"] != attempt
-                        or job.get("conclusion") == "skipped"):
-                    continue
-                # Only an admitted reusable workflow expands to named child
-                # jobs. This lets the observer start while the pin is queued.
-                admitted = job["name"].startswith(("backlog / ", "current / "))
-                if (admitted and job["status"] in ("queued", "in_progress")) or job.get("runner_id"):
-                    return row
+        for job in attempt_jobs(run, attempt):
+            if job.get("conclusion") == "skipped":
+                continue
+            # Only an admitted reusable workflow expands to named child jobs.
+            admitted = job["name"].removeprefix("writer / ").startswith(("backlog / ", "current / "))
+            if (admitted and job["status"] in ("queued", "in_progress")) or job.get("runner_id"):
+                return row
         if row["status"] == "completed":
             return None
         time.sleep(5)
@@ -80,15 +98,15 @@ def download(path, *, release_asset=False):
 
 
 def progress_snapshot(run, attempt):
-    jobs = api(f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100", pages=True)
-    jobs = [job for page in jobs for job in page["jobs"] if job["run_id"] == run and job["run_attempt"] == attempt]
+    jobs = [dict(job, name=job["name"].removeprefix("writer / ")) for job in attempt_jobs(run, attempt)]
     active = [job["name"] for job in jobs if job["status"] in ("queued", "in_progress")]
     phase = next((p for p in ("current", "backlog") if any(n.startswith(p + " / ") for n in active)), None)
     if not phase:
         return None
     stages = {n.split(" / ")[1].split()[0] for n in active if n.startswith(phase + " / ")}
-    stage = next((s for s in ("confirm", "publish", "compiler-ready", "coordinate", "progress", "prepare", "pin")
-                  if s in stages), phase)
+    priority = ("confirm", "publish", "compiler-ready", "coordinate", "progress", "prepare", "pin",
+                "backfill-final-units", "cache-published-reports")
+    stage = next((s for s in priority if s in stages), phase)
     activity = f"{phase}/{stage}"
     attempt_url = f"https://github.com/{REPOSITORY}/actions/runs/{run}/attempts/{attempt}"
     name = f"report-pin-{phase}-{run}"
@@ -158,7 +176,21 @@ def progress_snapshot(run, attempt):
                            if r["display_title"].startswith(prefix) and r["actor"]["login"] == "github-actions[bot]"]
         running = sum(j["status"] == "in_progress" for j in workers)
         failed = sum(j.get("conclusion") in ("failure", "timed_out") for j in workers)
-        cached, newest = observed_module_cache(source, keys)
+        snapshot = observed_units(run, attempt, phase, source)
+        observation = ""
+        observation_detail = ""
+        if snapshot:
+            (ready_units, cached_units, cached, published), created = snapshot
+            cache_text = f"编译单元就绪 {ready_units} | 报告单元缓存 {cached_units} | 模块 {cached}/{len(keys)}"
+            observation = f" | 派工 {created[11:19]}Z"
+            observation_detail = f"最近观察到的编译单元派工记录生成于 {created}。"
+        else:
+            cached, newest = observed_module_cache(source, keys)
+            cache_text = f"CI 缓存已见 {cached}/{len(keys)}"
+            if newest:
+                created, module = newest
+                observation = f" | cache {created[11:19]}Z"
+                observation_detail = f"最近观察到的模块缓存：`{module}`（{created}）。"
         release_count = f"{'≥' if pending else ''}{len(seen)}"
         matrix = (f"worker 运行 {running} 排队 {sum(j['status'] not in ('completed', 'in_progress') for j in workers)}"
                   if stage == "coordinate" else f"matrix {running}/{len(workers)}" if workers else "")
@@ -166,17 +198,18 @@ def progress_snapshot(run, attempt):
             matrix += f" 失败 {failed}"
         if matrix:
             matrix += " | "
-        text += (f"{matrix}CI 缓存已见 {cached}/{len(keys)} | Release 已见 {release_count}/{len(keys)} | "
+        text += (f"{matrix}{cache_text} | Release 已见 {release_count}/{len(keys)} | "
                  f"{len(physical)} 分片")
+        if snapshot:
+            text += f" | 已核验 {published} 分片"
         last = max((last, *(r["created_at"] for r in physical)))
-        if newest:
-            text += f" | cache {newest[0][11:19]}Z"
+        text += observation
         if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
             with Path(summary).open("a") as out:
                 print(f"## Lean Report Release · `{source[:9]}`\n\n{text}\n", file=out)
                 print(f"[报告任务]({attempt_url}) · [报告分片]({release_url})\n", file=out)
-                if newest:
-                    print(f"最近观察到的模块缓存：`{newest[1]}`（{newest[0]}）。\n", file=out)
+                if observation_detail:
+                    print(observation_detail + "\n", file=out)
                 full = sum(g["members"].keys() <= seen for g in groups.values())
                 print(f"最近上传的报告分片：{last or '尚无'}。Release 已覆盖 {full}/{len(groups)} 个完整组。\n", file=out)
                 print("CI 缓存按本轮输入键累计去重，Release 按已观察到的分片成员去重。\n", file=out)
@@ -192,6 +225,21 @@ def progress_snapshot(run, attempt):
         total = sum(len(v) for v in old.values())
         text += f"{len(uploaded)}/{len(old)} early groups | {len(seen)}/{total} modules | last upload {last or 'none'}"
     return text, release_url
+
+
+def observed_units(run, attempt, phase, source):
+    listing = api(f"actions/runs/{run}/artifacts?per_page=100")
+    prefix = re.compile(rf"report-work-{phase}-{attempt}-([1-9][0-9]*)")
+    observations = []
+    for artifact in listing["artifacts"]:
+        label, pinned, counts = artifact_stats(artifact["name"])
+        match = prefix.fullmatch(label)
+        if (match and pinned == source and not artifact["expired"]
+                and artifact["workflow_run"]["id"] == run):
+            observations.append((int(match[1]), counts, artifact["created_at"]))
+    if observations:
+        _, counts, created = max(observations)
+        return counts, created
 
 
 def observed_module_cache(source, keys):
@@ -323,13 +371,18 @@ def release_assets(tag):
 
 def active_attempts():
     path = "actions/workflows/report-release-publish.yml/runs?branch=dev&status=in_progress&per_page=100"
-    for page in api(path, pages=True):
+    for page in retry_observation(api, path, pages=True):
         for row in page["workflow_runs"]:
             if authorized(row, row["id"], row["run_attempt"]):
                 yield row["id"], row["run_attempt"]
 
 
 def reconcile(run, attempt, *, sample=False):
+    # Re-read the publisher and deployment after quota recovery before deciding what to write.
+    return retry_observation(reconcile_once, run, attempt, sample=sample, rate_limits_only=True)
+
+
+def reconcile_once(run, attempt, *, sample):
     if os.environ.get("GITHUB_REPOSITORY") != REPOSITORY or run < 1 or attempt < 1:
         raise ValueError("invalid repository or publisher attempt")
     branch = api("branches/dev")
@@ -387,7 +440,10 @@ def reconcile(run, attempt, *, sample=False):
     changed = prior != state
     if state == "in_progress" and snapshot:
         description, environment_url = snapshot
-        changed = changed or (latest[0].get("description"), latest[0].get("environment_url")) != snapshot
+        # GitHub accepts up to 140 characters. The run summary carries the full snapshot.
+        if len(description) > 140:
+            description = description[:139] + "…"
+        changed = changed or latest[0].get("description") != description or latest[0].get("environment_url") != environment_url
     if changed and (prior not in TERMINAL or (prior == "inactive" and row["status"] == "completed")):
         api(statuses, body=dict(state=state, description=description, log_url=url,
                                 environment_url=environment_url, auto_inactive=False))

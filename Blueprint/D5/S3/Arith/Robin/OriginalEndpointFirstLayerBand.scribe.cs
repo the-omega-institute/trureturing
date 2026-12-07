@@ -103,8 +103,7 @@ internal sealed class OriginalEndpointFirstLayerBandDocument : IScribeDocumentDe
                     Paragraph(Text(
                         "The original residual remains margin(N)=E3(u)+T+log(log(log(N)))-log(log(u)). "
                         + "A positive quantitative lower bound for T does not establish the joint "
-                        + "sign of these terms. The full all-price original Robin endpoint sign "
-                        + "and the corresponding RH conclusion remain unpaid; none is a premise "
-                        + "or a conclusion of the tail estimates."))),
+                        + "sign of these terms. A derivation of RH along this route would still require the full all-price original "
+                        + "Robin endpoint sign. The tail estimates themselves concern only T."))),
                 DescribeRole.Theorem))));
 }

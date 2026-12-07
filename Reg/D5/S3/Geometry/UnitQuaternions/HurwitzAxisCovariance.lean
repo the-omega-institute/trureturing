@@ -3,6 +3,7 @@ import Reg.Support.SingleDependentReadout
 import D5.S3.Geometry.UnitQuaternions.HurwitzAxisCovariance
 
 noncomputable section
+open _root_.D5.S3.Geometry.UnitQuaternions
 open scoped Quaternion
 open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -156,5 +157,132 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   options := #[]
 
 end Bilateral
+
+namespace ConstantMean
+
+abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
+def actual : Realization signature := realize signature (fun _ _ r => avg (fun _ => r)) (fun e => nomatch e)
+def erased : Realization signature := realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ r : ℝ, R.readout () () r = r
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨(),(0:ℝ),1,?_⟩
+  change avg (fun _ => (0:ℝ)) ≠ avg (fun _ => (1:ℝ))
+  simp only [avg_const]; norm_num
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro h
+  have bad := h 1
+  change (0:ℝ)=1 at bad
+  norm_num at bad
+
+def source : Registration arena (type_of% (@avg_const)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@avg_const, erased, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := dependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@avg_const) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Geometry.UnitQuaternions.HurwitzAxisCovariance.ConstantMean.unit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.HurwitzAxisCovariance.ConstantMean.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ r => avg (fun _ => r)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.HurwitzAxisCovariance
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body","fn","arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ConstantMean
+
+namespace ScaledMean
+
+abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature ℝ (fun _ => (HurwitzEndpointMoment.Address → ℝ)) (fun _ => ℝ)
+def actual : Realization signature := realize signature (fun _ r f => avg (fun a => r*f a)) (fun e => nomatch e)
+def erased : Realization signature := realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (r : ℝ) (f : HurwitzEndpointMoment.Address → ℝ), R.readout () r f = r*avg f
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨(1:ℝ),fun _ => 0,fun _ => 1,?_⟩
+  change avg (fun _ => (1:ℝ)*0) ≠ avg (fun _ => (1:ℝ)*1)
+  simp only [mul_zero,mul_one,avg_const]; norm_num
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro h
+  have bad := h 1 (fun _ => 1)
+  change (0:ℝ)=1*avg (fun _ => (1:ℝ)) at bad
+  rw [avg_const] at bad
+  norm_num at bad
+
+def source : Registration arena (type_of% (@avg_scale)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@avg_scale, erased, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := dependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@avg_scale) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Geometry.UnitQuaternions.HurwitzAxisCovariance.ScaledMean.unit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.HurwitzAxisCovariance.ScaledMean.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ r f => avg (fun a => r*f a)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.HurwitzAxisCovariance
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body","body","fn","arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ScaledMean
 
 end Reg.D5.S3.Geometry.UnitQuaternions.HurwitzAxisCovariance

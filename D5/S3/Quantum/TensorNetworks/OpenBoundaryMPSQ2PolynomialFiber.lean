@@ -634,7 +634,7 @@ private lemma complexParameters'_realCoordinates (a : ParamRealIndex → ℝ) :
   funext i
   cases i <;> simp [complexParameters', OpenBoundaryMPSDensityGenericity.realCoordinates]
 
-private lemma complexParameters'_complexRealCoordinates
+lemma complexParameters'_complexRealCoordinates
     (x : OpenBoundaryMPSMarginalBirationality.parameterIndex → ℂ) :
     complexParameters' (OpenBoundaryMPSDensityGenericity.realCoordinates x) = x := by
   funext i

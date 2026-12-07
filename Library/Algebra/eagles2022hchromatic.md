@@ -29,6 +29,8 @@ homomorphisms with fiber type $\mu$ times
 $(m-\ell(\mu))!\prod_{j\ge1}r_j(\mu)!$ for an $m$-vertex target.
 The first factorial corresponds to exponent zero. The other factors
 correspond to the multiplicities $r_j(\mu)$ of the positive exponents.
+The Lean declaration uses the same factor for the representative
+monomial at each degree at most the target order.
 The factor applies when $\ell(\mu)\le m$ regardless of the source degree.
 Partitions of length greater than $m$ have zero monomial coefficient in
 the lift.
