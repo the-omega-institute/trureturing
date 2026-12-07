@@ -199,7 +199,7 @@ theorem normalizedCost_strictConvex {t : ℝ} (ht : t ∈ Ioc 0 1) :
 
 def legalRatios : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
 
-private theorem samplingCost_normalize {t x : ℝ} (ht : t ∈ Ioc 0 1) (hx : x ∈ Ioo 0 1) :
+theorem samplingCost_normalize {t x : ℝ} (ht : t ∈ Ioc 0 1) (hx : x ∈ Ioo 0 1) :
     threeDesignCost t x 1 = (8 - 2 * t) * normalizedCost t x + t ^ 2 / 2 := by
   unfold threeDesignCost normalizedCost
   rw [three_anchored_inverse_norm ht hx.1 hx.2 le_rfl]
@@ -414,20 +414,20 @@ private lemma endpointPolynomial_nonneg {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) :
   · exact endpointPolynomial_nonneg_on_3 k.le l
   exact endpointPolynomial_nonneg_on_4 l.le hu.2
 
-private def endpointResidual (x : ℝ) : ℝ := normalizedCost 1 x - 64 * x^2
+def endpointResidual (x : ℝ) : ℝ := normalizedCost 1 x - 64 * x^2
 
-private def endpointFirstDerivative (x : ℝ) : ℝ :=
+def endpointFirstDerivative (x : ℝ) : ℝ :=
   (-(2 * (x⁻¹)^3)) * (((1-x)⁻¹) + (Real.sqrt (1-x))⁻¹)
     + (x⁻¹)^2 * (((1-x)⁻¹)^2 + (Real.sqrt (1-x))⁻¹ ^ 3 / 2)
     + (x⁻¹)^2 / 4 - 128 * x
 
-private def endpointSecondDerivative (x : ℝ) : ℝ :=
+def endpointSecondDerivative (x : ℝ) : ℝ :=
   6 * (x⁻¹)^4 * (((1-x)⁻¹) + (Real.sqrt (1-x))⁻¹)
     - 4 * (x⁻¹)^3 * (((1-x)⁻¹)^2 + (Real.sqrt (1-x))⁻¹ ^ 3 / 2)
     + (x⁻¹)^2 * (2 * ((1-x)⁻¹)^3 + 3 * (Real.sqrt (1-x))⁻¹ ^ 5 / 4)
     - (x⁻¹)^3 / 2 - 128
 
-private lemma reciprocal_derivatives_at {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+lemma reciprocal_derivatives_at {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt (fun r : ℝ => r⁻¹) (-(x⁻¹)^2) x ∧
     HasDerivAt (fun r : ℝ => (1-r)⁻¹) (((1-x)⁻¹)^2) x ∧
     HasDerivAt (fun r : ℝ => (Real.sqrt (1-r))⁻¹) ((Real.sqrt (1-x))⁻¹ ^ 3 / 2) x := by
@@ -445,7 +445,7 @@ private lemma reciprocal_derivatives_at {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
   · convert (ha.sqrt h₂).inv hs using 1
     field_simp [hs]
 
-private lemma hasDerivAt_endpointResidual {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+lemma hasDerivAt_endpointResidual {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt endpointResidual (endpointFirstDerivative x) x := by
   rcases reciprocal_derivatives_at hx with ⟨hi, hj, hs⟩
   have hd := (((hi.pow 2).mul (hj.add hs)).sub (hi.div_const (4 : ℝ))).sub
@@ -470,7 +470,7 @@ private lemma hasDerivAt_endpointResidual {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1)
   simp only [id, Pi.pow_apply, Pi.add_apply, Nat.cast_ofNat]
   ring
 
-private lemma hasDerivAt_endpointFirstDerivative {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+lemma hasDerivAt_endpointFirstDerivative {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt endpointFirstDerivative (endpointSecondDerivative x) x := by
   rcases reciprocal_derivatives_at hx with ⟨hi, hj, hs⟩
   have hd₁ := ((hi.pow 3).const_mul (-2 : ℝ)).mul (hj.add hs)
