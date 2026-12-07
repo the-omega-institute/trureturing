@@ -22,9 +22,9 @@ internal sealed class TwoSquareTransferDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Geometry/AngularReadouts/TwoSquareTransfer.check_sound"),
                 H("Every accepted pair gives a nonsingular bilinear formula"),
                 StatementSource.FromAuthor(Disp(Seq(
-                    Operatorname, Grp(F.Id("accepts")), Open, F.Id("L"), Comma, F.Id("R"), Close, Sp, Rightarrow, Sp,
+                    Operatorname, Grp(F.Id("accepts")), Open, F.Id("L"), Comma, F.Id("R"), Close, Eq, Operatorname, Grp(F.Id("true")), Sp, Rightarrow, Sp,
                     Exists, Sp, F.Id("a"), Comma, F.Id("b"), Comma, F.Id("c"), Comma, F.Id("d"), Sp, Colon, Sp,
-                    F.Id("a"), F.Id("d"), Neq, F.Id("b"), F.Id("c"), Sp, Land, Sp, Forall, Sp, F.Id("i"), Comma, F.Id("j"), Sp,
+                    F.Id("a"), F.Id("d"), Neq, Sp, F.Id("b"), F.Id("c"), Sp, Land, Sp, Forall, Sp, F.Id("i"), Comma, F.Id("j"), Sp,
                     F.Id("T"), Underscore, Grp(F.Id("ij")), Eq, F.Id("a"), Plus, F.Id("b"), F.Id("f"), Underscore, Grp(F.Id("j")), Plus,
                     F.Id("c"), F.Id("f"), Underscore, Grp(F.Id("i")), Plus, F.Id("d"), F.Id("f"), Underscore, Grp(F.Id("i")), F.Id("f"), Underscore, Grp(F.Id("j"))))),
                 AssessedProvenance.FromRepo(), Blocks(
@@ -35,12 +35,12 @@ internal sealed class TwoSquareTransferDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Geometry/AngularReadouts/TwoSquareTransfer.raw_factor_and_minor"),
                 H("The terminal matrix for the specified words has rank two"),
                 StatementSource.FromAuthor(Disp(Seq(
-                    Exists, Sp, F.Id("a"), Comma, F.Id("b"), Comma, F.Id("c"), Comma, F.Id("d"), Sp, Colon, Sp,
-                    F.Id("a"), F.Id("d"), Neq, F.Id("b"), F.Id("c"), Sp, Land, Sp, Open, Forall, Sp, F.Id("i"), Comma, F.Id("j"), Sp,
+                    Open, Exists, Sp, F.Id("a"), Comma, F.Id("b"), Comma, F.Id("c"), Comma, F.Id("d"), Sp, Colon, Sp,
+                    F.Id("a"), F.Id("d"), Neq, Sp, F.Id("b"), F.Id("c"), Sp, Land, Sp, Open, Forall, Sp, F.Id("i"), Comma, F.Id("j"), Sp,
                     F.Id("T"), Underscore, Grp(F.Id("ij")), Eq, F.Id("a"), Plus, F.Id("b"), F.Id("f"), Underscore, Grp(F.Id("j")), Plus,
-                    F.Id("c"), F.Id("f"), Underscore, Grp(F.Id("i")), Plus, F.Id("d"), F.Id("f"), Underscore, Grp(F.Id("i")), F.Id("f"), Underscore, Grp(F.Id("j")), Close,
+                    F.Id("c"), F.Id("f"), Underscore, Grp(F.Id("i")), Plus, F.Id("d"), F.Id("f"), Underscore, Grp(F.Id("i")), F.Id("f"), Underscore, Grp(F.Id("j")), Close, Close,
                     Sp, Land, Sp, F.Id("T"), Underscore, Grp(D(6, 3), Comma, D(6, 3)), F.Id("T"), Underscore, Grp(D(6, 0), Comma, D(6, 0)),
-                    Neq, F.Id("T"), Underscore, Grp(D(6, 3), Comma, D(6, 0)), F.Id("T"), Underscore, Grp(D(6, 0), Comma, D(6, 3))))),
+                    Neq, Sp, F.Id("T"), Underscore, Grp(D(6, 3), Comma, D(6, 0)), F.Id("T"), Underscore, Grp(D(6, 0), Comma, D(6, 3))))),
                 AssessedProvenance.FromRepo(), Blocks(
                     Paragraph(Text("Use the checked left and right words in the preceding theorem. Substituting the four bilinear values into the determinant of the indicated physical minor gives (ad−bc)(f₆₃−f₆₀)². The two native addresses have distinct angular values, so this determinant is nonzero. The bilinear representation bounds the rational rank above by two, and the minor attains this bound."))),
                 DescribeRole.Theorem))));
