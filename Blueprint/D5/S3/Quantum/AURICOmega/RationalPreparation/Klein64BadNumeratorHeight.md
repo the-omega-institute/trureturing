@@ -52,6 +52,8 @@ Lean statement: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64BadNumerato
 
 The concrete pair refutes preservation of the same exact matrix-entry height when a positive retention is multiplied by five and the resulting retention is at most one.
 
+At each pole on the closed vertical axis, the frozen MatrixEntryHeight.exact_height gives height four at payload two. The coherence deficit is zero there, so the two poles are excluded from the open ellipse.
+
 The source is Removing inert and ramified numerator factors at every matrix height, in numerator-bad-factor-reduction.md at revision 4ea293cb64e95e1488cffada95ab3b104c3ef127. See formalization request 1621.
 
 ## References

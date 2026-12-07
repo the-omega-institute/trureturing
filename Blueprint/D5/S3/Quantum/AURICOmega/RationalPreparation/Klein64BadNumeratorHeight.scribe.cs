@@ -42,5 +42,6 @@ internal sealed class Klein64BadNumeratorHeightDocument : IScribeDocumentDefinit
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The concrete pair refutes preservation of the same exact matrix-entry height when a positive retention is multiplied by five and the resulting retention is at most one."))),
                 DescribeRole.Theorem),
+            Paragraph(Text("At each pole on the closed vertical axis, the frozen MatrixEntryHeight.exact_height gives height four at payload two. The coherence deficit is zero there, so the two poles are excluded from the open ellipse.")),
             Paragraph(Text("The source is Removing inert and ramified numerator factors at every matrix height, in numerator-bad-factor-reduction.md at revision 4ea293cb64e95e1488cffada95ab3b104c3ef127. See formalization request 1621.")))));
 }

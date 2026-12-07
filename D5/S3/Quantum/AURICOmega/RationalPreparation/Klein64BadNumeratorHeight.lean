@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Quantum/AURICOmega/RationalPreparation/Klein64BadNumeratorHeight
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64BadNumeratorHeight.split_five_claim; result=D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64BadNumeratorHeight.split_five_refutation; claim=D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64BadNumeratorHeight.split_five_claim
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64BadNumeratorHeight.split_five_claim; result=D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64BadNumeratorHeight.split_five_refutation; claim=D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64BadNumeratorHeight.split_five_claim
    digest: Removing ramified and inert factors from the retention numerator preserves exact Klein64 matrix-entry height at payload two. -/
 
 import D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight
