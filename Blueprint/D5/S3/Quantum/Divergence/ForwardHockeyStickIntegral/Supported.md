@@ -82,6 +82,8 @@ A four-factor permutation construction raises the lower limit of the additive co
 
 Young branching extends the conditional spectrum calculation to arbitrary fixed tensor order. The duplicated-letter stabilizer and the branching rule determine the rare eigenvalues and their multiplicities. The diagram (147,2,1) and its one-box extension (147,2,1,1) raise the lower limit above 0.122753065153 nats with both marginals exactly maximally mixed. Interlacing bounds the additive correction from the single-branch flag construction below 0.125387041227 nats.
 
+For an arbitrary selected set of Young branches, the interlacing variance identity fixes the second moment and a large positive amplitude forces concentration on one unit-gap branch. This bounds the fixed-shape additive coefficients below 0.129833165852 nats. A uniform estimate for the omitted multisets extends the bound to diagrams whose size is little-o of the cube root of the number of bases under the original flag prescriptions.
+
 The proofs use the supported integral above and the finite coordinate pinching model. The Library gives the exact constants and the formalization targets.
 
 ## References

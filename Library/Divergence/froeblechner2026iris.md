@@ -364,3 +364,32 @@ remains open.
 [Proof, rational certificate and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7485329004)
 [Young seminormal branching](https://doi.org/10.1017/CBO9781139192361.004)
 [Kerov on interlacing Young diagrams](https://doi.org/10.1007/BF02362775)
+
+### Uniform upper bound for selected Young branches
+
+The reciprocal Young interlacing function gives an exact weighted
+variance identity. For any real weights x_b on the addable boxes,
+
+```text
+Σ_c A_c (Σ_b p_b x_b/(b−c))² = Σ_b p_b x_b² − (Σ_b p_b x_b)².
+```
+
+For branch indicators it gives Σ_c A_c e_c²=m(1−m). If a
+normalized amplitude −e_c/m exceeds 123/125, at least 121/125 of
+the selected mass must come from the unit-gap branch. The interlacing
+residue then controls the weight of that corner whenever its branch
+mass exceeds one third, and limits every other positive amplitude.
+The resulting entropy envelopes bound F for every fixed diagram and
+selected branch set by f(123a/125)/((123/125)²a), strictly below
+0.129833165852 nats. The same bound holds for the fixed-shape
+coefficients obtained by first adding a hidden flag and then tuning
+with independent flags.
+
+For the two original flag prescriptions, let n be the diagram size
+and q the measured dimension before adding flags. Stabilizer
+multiplicities bound the omitted conditional spectral mass by
+O(n³/q²). When q/r tends to one and n=o(r^(1/3)), the additive
+correction equals F up to a uniformly vanishing error. Thus the
+same upper bound applies in this growing-order regime. The unrestricted
+additive optimum remains open.
+[Proof, rational certificate and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7485801250)
