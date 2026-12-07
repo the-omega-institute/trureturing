@@ -17,9 +17,9 @@ internal sealed class OddCylinderMajorityDocument : IScribeDocumentDefinition
                 H("The exact majority C-chromatic number"),
                 StatementSource.FromAuthor(Disp(Statement())),
                 AssessedProvenance.FromRepo(
-                    LibraryNoteRef.Create("D5/L/GraphInvariants/lu2026majorityc"),
+                    LibraryNoteRef.Create("D5/L/GraphColouring/lu2026majorityc"),
                     LibraryNoteRef.Create(
-                        "D5/L/GraphInvariants/bujtasdettlafffurmanczyklaskowska2026majorityc")),
+                        "D5/L/GraphColouring/bujtasdettlafffurmanczyklaskowska2026majorityc")),
                 Blocks(
                     Paragraph(Text("Take the Cartesian product of the cycle on m vertices and the path on "
                         + "2t+1 vertices, with m at least four and t at least one. The majority C-chromatic "
@@ -46,7 +46,7 @@ internal sealed class OddCylinderMajorityDocument : IScribeDocumentDefinition
                         + "vertical neighbour in its class, and the final row has the two cycle neighbours.")),
                     Paragraph(Text("For the cylinder formed by the nineteen-cycle and the eleven-vertex path, "
                         + "the five row pairs each supply nine classes and the final row supplies one. "
-                        + "This gives exactly 46 in Lu's Section 7."))),
+                        + "This resolves the case singled out in Lu's Section 7 with value 46."))),
                 DescribeRole.Theorem))));
 
     private static Formula Statement()

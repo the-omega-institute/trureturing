@@ -26,7 +26,7 @@ If any class contains a full row, that class uses at least half the cycle length
 
 The attaining colouring gives the final row one colour, pairs the other rows consecutively starting with rows zero and one, and uses a separate colour for each product of a row pair and a two-column interval. At odd width the last interval contains three columns. Each block vertex has a horizontal and a vertical neighbour in its class, and the final row has the two cycle neighbours.
 
-For the cylinder formed by the nineteen-cycle and the eleven-vertex path, the five row pairs each supply nine classes and the final row supplies one. This gives exactly 46 in Lu's Section 7.
+For the cylinder formed by the nineteen-cycle and the eleven-vertex path, the five row pairs each supply nine classes and the final row supplies one. This resolves the case singled out in Lu's Section 7 with value 46.
 
 ## References
 
