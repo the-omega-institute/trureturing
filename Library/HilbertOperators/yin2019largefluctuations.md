@@ -12,8 +12,11 @@ license: citation-only
 triage: anchor
 ---
 
-For two distinct occupied phases, the numerator has one nontrivial zero, the
-weighted average of the two reciprocal eigenvalues with the weights exchanged.
+For two distinct occupied phases, factoring out the forced `z` from the
+generating function numerator leaves a linear factor with one root counted
+with multiplicity. This root is the weighted average of the two reciprocal
+eigenvalues with the weights exchanged. It may be zero, in which case the
+numerator has a double zero at the origin.
 Its squared modulus is one minus the first-miss probability. Expanding the
 single denominator factor gives the geometric part of the first-return law.
 A single occupied phase gives return at the first probe. The deadline

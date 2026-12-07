@@ -152,7 +152,7 @@ internal sealed class MonitoredTwoPhaseDeadlineDocument : IScribeDocumentDefinit
         Formula root = Seq(Sqrt, Grp(D(1), Minus, Div(RStar, g)));
         Formula roots = Or(Equal(p, Div(Seq(D(1), Minus, root), D(2))),
             Equal(p, Div(Seq(D(1), Plus, root), D(2))));
-        return Disp(And(Prepared(And(Seq(S(N), Le, b),
+        return Disp(And(Prepared(And(Seq(S(N), Le, Sp, b),
                     And(BothWays(equal, Equal(R, RStar)),
                         If(Seq(D(0), Lt, g), BothWays(equal, roots)))), FormulaQuantifier.ForAll),
             Prepared(And(Equal(new Formula.Norm(V), D(1)), equal), FormulaQuantifier.Exists)));
@@ -165,12 +165,19 @@ internal sealed class MonitoredTwoPhaseDeadlineDocument : IScribeDocumentDefinit
         Formula map = Seq(Par(n, Colon, Naturals), Mapsto, Sp);
         Formula first = Call("HasSum", Seq(map, S(index)), x);
         Formula second = Call("HasSum", Seq(map, Par(Index(n, 1)), Cdot, P(Index(index, 1))), x);
-        Formula otherTail = Call("S", F.Id("vPrime"), index);
-        Formula order = If(And(Seq(D(2), Le, N), And(Seq(D(0), Lt, R), Seq(R, Lt, F.Id("rPrime")))),
+        Formula xPrime = F.Id("xPrime"), yPrime = F.Id("yPrime");
+        Formula vPrime = F.Id("vPrime"), rPrime = F.Id("rPrime");
+        Formula weight = NormSq(xPrime);
+        Formula preparation = Seq(xPrime, Sp, F.Id("e"), Plus, yPrime, Sp, F.Id("f"));
+        Formula miss = Seq(D(4), Sp, weight, Sp, Par(D(1), Minus, weight), Sp, F.Id("g"));
+        Formula otherTail = Call("S", vPrime, index);
+        Formula order = If(And(Seq(D(2), Le, Sp, N), And(Seq(D(0), Lt, R), Seq(R, Lt, rPrime))),
             Seq(Sum, Underscore, Grp(n, Eq, D(0)), Caret, Grp(Infty), Sp, otherTail, Lt, x));
-        Formula hxy = Equal(Seq(NormSq(F.Id("xPrime")), Plus, NormSq(F.Id("yPrime"))), D(1));
+        Formula comparison = Seq(Operatorname, Grp(F.Id("let")), Sp,
+            Equal(vPrime, preparation), Comma, Sp, Equal(rPrime, miss), Comma, Sp, order);
+        Formula hxy = Equal(Seq(weight, Plus, NormSq(yPrime)), D(1));
         return Disp(And(first, And(second,
             Bind(FormulaQuantifier.ForAll, "xPrime", Complexes,
-                Bind(FormulaQuantifier.ForAll, "yPrime", Complexes, If(hxy, order))))));
+                Bind(FormulaQuantifier.ForAll, "yPrime", Complexes, If(hxy, Par(comparison)))))));
     }
 }
