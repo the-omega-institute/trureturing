@@ -154,11 +154,16 @@ private theorem physical_fixed_in_table (frame : Frame) (h : PermutationInvarian
     ∃ i, frame=fromPair (realFrames i) := by
   let q := (sectorEntries (constantSector frame),sectorEntries (orthogonalSector frame))
   have reconstruct : fromPair q=frame := entries_recover_frame h positive
-  have z := normalization_positive (1/2) positive.isHermitian trace
+  have nonzero : retain (1/2) frame ≠ 0 := by
+    intro zero
+    have kept := (retain_trace (1/2) frame).trans trace
+    rw [zero, Matrix.trace_zero] at kept
+    norm_num at kept
+  have z := (normalization_positive (1/2) positive.isHermitian).2 nonzero
   rw [← reconstruct, (next_fromPair q).1] at z
   rw [← reconstruct, fromPair_trace] at trace
   rw [← reconstruct] at fixed ⊢
-  obtain ⟨i,hi⟩ := fixed_pair_in_table q _ trace ((nextPair_iff q z).1 fixed)
+  obtain ⟨i,hi,_⟩ := (fixed_pair_in_table q).1 ⟨trace, _, (nextPair_iff q z).1 fixed⟩
   exact ⟨i,congrArg fromPair hi⟩
 
 
@@ -206,11 +211,16 @@ theorem fixedFrame_rational (i : Fin 12) (x y : Slot) :
     norm_num [fixedFrame,fromPair,realFrames,castSector,rationalFrame,
       symmetricMatrix,symmetricMatrix,combineSectors,h]
 
-/-- Every physical fixed density has rational entries, obtained from the
-same unique table index as its two sectors. -/
-theorem all_fixed_frames_rational (frame : Frame) (h : FixedAtHalf frame) :
-    ∃ i, ∀ x y, frame x y = (rationalFrame i x y : ℝ) := by
-  obtain ⟨i,rfl,_⟩ := (twelve_fixed_frames frame).1 h
-  exact ⟨i,fixedFrame_rational i⟩
+/-- The unique rational table reconstruction characterizes physical fixed densities. -/
+theorem all_fixed_frames_rational (frame : Frame) :
+    FixedAtHalf frame ↔ ∃! i, ∀ x y, frame x y = (rationalFrame i x y : ℝ) := by
+  rw [twelve_fixed_frames]
+  refine existsUnique_congr fun i => ?_
+  constructor
+  · rintro rfl
+    exact fixedFrame_rational i
+  · intro entries
+    ext x y
+    exact (entries x y).trans (fixedFrame_rational i x y).symm
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.HalfRetention

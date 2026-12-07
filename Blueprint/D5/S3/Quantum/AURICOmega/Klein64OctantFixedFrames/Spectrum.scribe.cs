@@ -14,7 +14,7 @@ internal sealed class Klein64OctantSpectrumDocument : IScribeDocumentDefinition
                 H("All half-retention sector pairs"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Trace one makes the retained square trace positive. The half-retention fixed equations force the pair of symmetric sectors to lie among twelve exact rational pairs. Distinct occupations give six diagonal cases. Equal occupations give a uniform frame and five upper-projector cases."))),
+                Blocks(Paragraph(Text("A pair has weighted trace one and satisfies the half-retention square equation for some scale exactly when it equals a uniquely indexed table entry. Distinct occupations give six diagonal cases. Equal occupations give a uniform frame and five upper-projector cases."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("valid-sector-table"),

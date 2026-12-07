@@ -380,8 +380,7 @@ private theorem unequal_occupation_table {a b c d scale : ℝ}
   · have norm : scale=1/7 := by linarith
     exact ⟨5, by norm_num [realFrames, rationalFrames, castSector, norm]⟩
 
-/-- Every weighted trace-one fixed pair occurs in the exact table. -/
-theorem fixed_pair_in_table (q : Entries ℝ) (scale : ℝ)
+private theorem exists_fixed_pair_in_table (q : Entries ℝ) (scale : ℝ)
     (trace : weight q=1)
     (fixed : squareBeat q=multiply scale q) :
     ∃ i, q=realFrames i := by
@@ -769,5 +768,16 @@ theorem realFrames_valid (i : Fin 12) :
     weight q=1 ∧ 0<weight (squareBeat q) ∧
       squareBeat q=multiply (weight (squareBeat q)) q :=
   table_valid_via_families i
+
+/-- The weighted trace-one fixed pairs are exactly the uniquely labeled table entries. -/
+theorem fixed_pair_in_table (q : Entries ℝ) :
+    (weight q = 1 ∧ ∃ scale, squareBeat q = multiply scale q) ↔ ∃! i, q = realFrames i := by
+  constructor
+  · rintro ⟨trace, scale, fixed⟩
+    obtain ⟨i, hi⟩ := exists_fixed_pair_in_table q scale trace fixed
+    exact ⟨i, hi, fun j hj => realFrames_injective (hj.symm.trans hi)⟩
+  · rintro ⟨i, rfl, _⟩
+    obtain ⟨_, _, trace, _, fixed⟩ := realFrames_valid i
+    exact ⟨trace, _, fixed⟩
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.Spectrum

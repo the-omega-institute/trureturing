@@ -7,6 +7,7 @@
    digest: Simultaneous vertex permutations give two density sectors, a normalized beat and eight ordered address classes. -/
 
 import Mathlib.Tactic
+import Mathlib.Logic.Equiv.Fintype
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Algebra.Order.Star.Real
@@ -24,17 +25,15 @@ def PermutationInvariant (frame : Matrix Slot Slot ℝ) : Prop :=
   ∀ (p : Equiv.Perm (Fin 4)) (a b : Fin 2) (i j : Fin 4),
     frame (a,p i) (b,p j) = frame (a,i) (b,j)
 
-private theorem named_distinct_vertices {i j : Fin 4} (different : i ≠ j) :
-    ∃ p : Equiv.Perm (Fin 4), p i=0 ∧ p j=1 := by
-  let first := Equiv.swap i 0
-  have i0 : first i=0 := Equiv.swap_apply_left i 0
-  let k := first j
-  have k0 : k ≠ 0 := by
-    intro eq
-    exact different (first.injective (i0.trans eq.symm))
-  let second := Equiv.swap k 1
-  have second0 : second 0=0 := Equiv.swap_apply_of_ne_of_ne k0.symm (by decide)
-  exact ⟨first.trans second, by simp [i0,second0], Equiv.swap_apply_left k 1⟩
+private theorem transport_distinct_vertices {i j k l : Fin 4} (source : i ≠ j) (target : k ≠ l) :
+    ∃ p : Equiv.Perm (Fin 4), p i = k ∧ p j = l := by
+  have pair_injective {a b : Fin 4} (different : a ≠ b) :
+      Function.Injective (![a,b] : Fin 2 → Fin 4) := by
+    intro x y h
+    fin_cases x <;> fin_cases y <;> simp_all
+  obtain ⟨p, moves⟩ := Equiv.Perm.exists_extending_pair
+    (![i,j] : Fin 2 → Fin 4) ![k,l] (pair_injective source) (pair_injective target)
+  exact ⟨p, moves 0, moves 1⟩
 
 def constantSector (frame : Matrix Slot Slot ℝ) : Sector :=
   fun a b => frame (a,0) (b,0)+3*frame (a,0) (b,1)
@@ -61,7 +60,7 @@ theorem sectors_recover (frame : Matrix Slot Slot ℝ) (symmetry : PermutationIn
     simp only [combineSectors, constantSector, orthogonalSector, ite_true]
     rw [← eq]
     ring
-  · obtain ⟨p,hi,hj⟩ := named_distinct_vertices h
+  · obtain ⟨p,hi,hj⟩ := transport_distinct_vertices h (by decide : (0 : Fin 4) ≠ 1)
     have eq := symmetry p a b i j
     rw [hi,hj] at eq
     simp only [combineSectors, constantSector, orthogonalSector, ite_eq_right h, add_zero]
@@ -237,24 +236,25 @@ private theorem retain_hermitian (c : ℝ) {frame : Frame} (symmetric : frame.Is
     diagonal_conjTranspose]
   simp
 
-/-- The square normalization of a real symmetric trace-one frame is positive. -/
-theorem normalization_positive (c : ℝ) {frame : Frame} (symmetric : frame.IsHermitian)
-    (trace : frame.trace=1) : 0 < normalization c frame := by
+/-- Retention preserves trace exactly because it fixes each diagonal entry. -/
+theorem retain_trace (c : ℝ) (frame : Frame) : (retain c frame).trace = frame.trace := by
+  rw [Matrix.trace, retain_diagonal, ← Matrix.trace]
+
+/-- The square normalization of a real symmetric frame is positive exactly when retention is nonzero. -/
+theorem normalization_positive (c : ℝ) {frame : Frame} (symmetric : frame.IsHermitian) :
+    0 < normalization c frame ↔ retain c frame ≠ 0 := by
   let retained := retain c frame
-  have selfAdjoint : retainedᴴ=retained := (retain_hermitian c symmetric).eq
-  have nonzero : retained ≠ 0 := by
-    intro h
-    have tr : retained.trace=1 := by
-      change (retain c frame).trace=1
-      rw [Matrix.trace, retain_diagonal, ← Matrix.trace, trace]
-    rw [h, Matrix.trace_zero] at tr
-    norm_num at tr
-  change 0 < (retained * retained).trace
-  have nonneg := (Matrix.posSemidef_conjTranspose_mul_self retained).trace_nonneg
-  have neq : (retainedᴴ * retained).trace ≠ 0 :=
-    fun h => nonzero (Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp h)
-  rw [selfAdjoint] at nonneg neq
-  exact lt_of_le_of_ne nonneg (Ne.symm neq)
+  have selfAdjoint : retainedᴴ = retained := (retain_hermitian c symmetric).eq
+  constructor
+  · intro positive zero
+    simp [normalization, zero] at positive
+  · intro nonzero
+    change 0 < (retained * retained).trace
+    have nonneg := (Matrix.posSemidef_conjTranspose_mul_self retained).trace_nonneg
+    have neq : (retainedᴴ * retained).trace ≠ 0 :=
+      fun h => nonzero (Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp h)
+    rw [selfAdjoint] at nonneg neq
+    exact lt_of_le_of_ne nonneg (Ne.symm neq)
 
 /-- Retention leaves each diagonal entry fixed and multiplies every other entry by c. -/
 theorem retain_entries (c : ℝ) (i j : Slot) (frame : Frame) :
@@ -304,36 +304,43 @@ theorem ordered_address_probabilities (c : ℝ) (u v : Sector) (a b : Fin 2) (i 
     ring
   · simp [combineSectors,h]
 
-/-- A real symmetric invariant trace-one input gives an invariant density after the beat. -/
+/-- The normalized beat has unit trace and preserves positivity and invariance whenever the retained frame is nonzero. -/
 theorem normalized_beat_density (c : ℝ) (frame : Frame) (symmetry : PermutationInvariant frame)
-    (symmetric : frame.IsHermitian) (trace : frame.trace = 1) :
-    PermutationInvariant (nextFrame c frame) ∧ (nextFrame c frame).PosSemidef ∧
-      (nextFrame c frame).trace = 1 := by
-  have z := normalization_positive c symmetric trace
-  have square := Matrix.posSemidef_conjTranspose_mul_self (retain c frame)
-  rw [(retain_hermitian c symmetric).eq] at square
-  refine ⟨?_, square.smul (inv_nonneg.mpr z.le), ?_⟩
-  · rw [← sectors_recover frame symmetry, (normalized_sector_recurrence c _ _).2]
-    exact combined_invariant _ _
-  · rw [nextFrame, Matrix.trace_smul, smul_eq_mul]
-    exact inv_mul_cancel₀ z.ne'
+    (symmetric : frame.IsHermitian) :
+    (PermutationInvariant (nextFrame c frame) ∧ (nextFrame c frame).PosSemidef ∧
+      (nextFrame c frame).trace = 1) ↔ retain c frame ≠ 0 := by
+  constructor
+  · rintro ⟨_,_,trace⟩ zero
+    simp [nextFrame, normalization, zero] at trace
+  · intro nonzero
+    have z := (normalization_positive c symmetric).2 nonzero
+    have square := Matrix.posSemidef_conjTranspose_mul_self (retain c frame)
+    rw [(retain_hermitian c symmetric).eq] at square
+    refine ⟨?_, square.smul (inv_nonneg.mpr z.le), ?_⟩
+    · rw [← sectors_recover frame symmetry, (normalized_sector_recurrence c _ _).2]
+      exact combined_invariant _ _
+    · rw [nextFrame, Matrix.trace_smul, smul_eq_mul]
+      exact inv_mul_cancel₀ z.ne'
 
-/-- The squared-entry probabilities sum to one for a real symmetric trace-one frame. -/
-theorem address_probabilities_sum (c : ℝ) (frame : Frame)
-    (symmetric : frame.IsHermitian) (trace : frame.trace = 1) :
-    (∑ i, ∑ j, addressProbability c frame i j) = 1 := by
-  have z := normalization_positive c symmetric trace
-  have h (i j : Slot) : retain c frame j i = retain c frame i j := by
-    simpa using congr_fun (congr_fun (retain_hermitian c symmetric).eq i) j
-  have sq : normalization c frame = ∑ i, ∑ j, (retain c frame i j)^2 := by
-    simp only [normalization,Matrix.trace,Matrix.diag,Matrix.mul_apply,pow_two]
-    apply Finset.sum_congr rfl
-    intro i _
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [h i j]
-  simp_rw [addressProbability, ← Finset.sum_div]
-  rw [← sq, div_self z.ne']
+/-- For a real symmetric frame, ordered address probabilities have total one exactly for nonzero retention. -/
+theorem address_probabilities_sum (c : ℝ) (frame : Frame) (symmetric : frame.IsHermitian) :
+    (∑ i, ∑ j, addressProbability c frame i j) = 1 ↔ retain c frame ≠ 0 := by
+  constructor
+  · intro total zero
+    simp [addressProbability, zero] at total
+  · intro nonzero
+    have z := (normalization_positive c symmetric).2 nonzero
+    have h (i j : Slot) : retain c frame j i = retain c frame i j := by
+      simpa using congr_fun (congr_fun (retain_hermitian c symmetric).eq i) j
+    have sq : normalization c frame = ∑ i, ∑ j, (retain c frame i j)^2 := by
+      simp only [normalization,Matrix.trace,Matrix.diag,Matrix.mul_apply,pow_two]
+      apply Finset.sum_congr rfl
+      intro i _
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [h i j]
+    simp_rw [addressProbability, ← Finset.sum_div]
+    rw [← sq, div_self z.ne']
 
 def symmetricMatrix {𝕂 : Type*} (e : 𝕂 × 𝕂 × 𝕂) : Matrix (Fin 2) (Fin 2) 𝕂 :=
   !![e.1,e.2.2; e.2.2,e.2.1]
@@ -354,9 +361,7 @@ private theorem permute_pair {i j k l : Fin 4} (same : (i=j) ↔ (k=l)) :
     subst l
     exact ⟨Equiv.swap i k, Equiv.swap_apply_left i k,Equiv.swap_apply_left i k⟩
   · have different : k≠l := fun eq => equal (same.2 eq)
-    obtain ⟨p,hp,hq⟩ := named_distinct_vertices equal
-    obtain ⟨q,hq',hl⟩ := named_distinct_vertices different
-    exact ⟨p.trans q.symm, q.injective (by simp [hp,hq']), q.injective (by simp [hq,hl])⟩
+    exact transport_distinct_vertices equal different
 
 /-- Ordered addresses share an orbit exactly when their ordered sheet labels
 and their vertex match status agree. -/

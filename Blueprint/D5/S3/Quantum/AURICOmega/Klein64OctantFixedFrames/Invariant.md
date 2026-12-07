@@ -52,7 +52,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/Invariant.nor
 
 Both sectors are dephased toward the same matrix of physical occupations. Their squares act separately and are divided by the sum of the constant-sector square trace and three times the orthogonal-sector square trace.
 
-**Theorem 1.5 (An invariant symmetric trace-one input gives an invariant density).**
+**Theorem 1.5 (The normalized square is a density precisely for a nonzero retained matrix).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/Invariant.normalized_beat_density`
 
@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/Invariant.nor
 
 *Commentary.*
 
-An invariant real symmetric input of trace one has positive square trace after retention. Its normalized square is an invariant positive semidefinite matrix of trace one.
+For an invariant real symmetric input, the normalized square is invariant, positive semidefinite and of trace one exactly when the retained matrix is nonzero.
 
 **Theorem 1.6 (Classes of ordered addresses).**
 
@@ -110,7 +110,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/Invariant.add
 
 *Commentary.*
 
-The sum over all ordered addresses is one for a real symmetric trace-one frame. The square trace is the sum of squared retained entries.
+For a real symmetric frame, the sum over all ordered addresses is one exactly when the retained matrix is nonzero. The square trace is the sum of squared retained entries.
 
 ## References
 

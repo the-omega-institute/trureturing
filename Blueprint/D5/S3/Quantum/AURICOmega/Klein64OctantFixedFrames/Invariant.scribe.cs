@@ -43,10 +43,10 @@ internal sealed class Klein64OctantInvariantDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("density-closure"),
                 DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/Invariant.normalized_beat_density"),
-                H("An invariant symmetric trace-one input gives an invariant density"),
+                H("The normalized square is a density precisely for a nonzero retained matrix"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("An invariant real symmetric input of trace one has positive square trace after retention. Its normalized square is an invariant positive semidefinite matrix of trace one."))),
+                Blocks(Paragraph(Text("For an invariant real symmetric input, the normalized square is invariant, positive semidefinite and of trace one exactly when the retained matrix is nonzero."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("address-orbits"),
@@ -78,6 +78,6 @@ internal sealed class Klein64OctantInvariantDocument : IScribeDocumentDefinition
                 H("Total address probability"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The sum over all ordered addresses is one for a real symmetric trace-one frame. The square trace is the sum of squared retained entries."))),
+                Blocks(Paragraph(Text("For a real symmetric frame, the sum over all ordered addresses is one exactly when the retained matrix is nonzero. The square trace is the sum of squared retained entries."))),
                 DescribeRole.Theorem))));
 }

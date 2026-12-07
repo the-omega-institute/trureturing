@@ -10,23 +10,23 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/HalfRetention
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/HalfRetention.twelve_fixed_frames` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Quantum Geometry, twelve octant-invariant fixed densities at half retention*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/7351#issuecomment-7425268036>.
 
 *Commentary.*
 
 For retention one half, a real eight-slot matrix is a positive semidefinite invariant density fixed by the normalized square precisely when it is the physical reconstruction of one unique entry in the table of twelve pairs.
 
-**Theorem 1.2 (Every fixed density is rational).**
+**Theorem 1.2 (Unique rational reconstruction).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/HalfRetention.all_fixed_frames_rational`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/HalfRetention.all_fixed_frames_rational` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Quantum Geometry, twelve octant-invariant fixed densities at half retention*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/7351#issuecomment-7425268036>.
 
 *Commentary.*
 
-All entries of a fixed density are rational. The rational matrix is reconstructed directly from the same table entry and the constant and orthogonal vertex sectors.
+An eight-slot matrix is a fixed density at half retention exactly when its entries equal the real casts of the rational reconstruction at a unique table index.
 
 ## References
 
