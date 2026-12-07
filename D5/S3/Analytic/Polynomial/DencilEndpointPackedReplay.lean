@@ -6,13 +6,16 @@
    utility: kind=checker; basis=consumer=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne.dencil_conjecture_24_1; instance=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne/Degree25.degree_25_checked
    digest: Verify shared dense endpoint tables and contiguous Bernstein row batches using kernel equations. -/
 import D5.S3.Analytic.Polynomial.DencilEndpointPackedLag
+import Mathlib.Algebra.Polynomial.CoeffList
 import Mathlib.Data.List.Iterate
 
-open Finset
+open Finset Polynomial
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 
-open private dotCoeffs from D5.S3.Analytic.Polynomial.DencilEndpointCoefficients
+open private dotCoeffs linearProduct denominatorFactors mulLinearList
+  Matches matches_denominatorFactors matches_mulLinear matches_mul
+  from D5.S3.Analytic.Polynomial.DencilEndpointCoefficients
 
 private def dot (xs ys : Array ℤ) : ℤ :=
   dotCoeffs xs.toList ys.toList
@@ -353,31 +356,111 @@ private theorem weight_eq {width n k : ℕ} {denominator lag weight : Array ℤ}
 private def ratioFactor (width n j : ℕ) : Array ℤ :=
   if j = 2 then constant width (n - 1 : ℕ) else normalizedCoeffs width n (j - 3)
 
-private theorem ratio_eq {width n j : ℕ} {a b result : Array ℤ}
-    (ha : mulLinear width 0 1 (scaleFactors width n j) = a)
-    (hb : ratioFactor width n j = b)
-    (hm : mulCoeffs width a b = result) :
+private theorem mulLinear_size (width : ℕ) (c d : ℤ) (row : Array ℤ) :
+    (mulLinear width c d row).size = width := by
+  suffices ∀ (previous : ℤ) (row : List ℤ),
+      (mulLinearList c d width previous row).length = width by
+    exact this 0 row.toList
+  induction width with
+  | zero => intro previous row; rfl
+  | succ width ih => intro previous row; simp [mulLinearList, ih]
+
+private theorem denominatorFactors_size (width n start count : ℕ) :
+    (denominatorFactors width n start count).size = width := by
+  cases count with
+  | zero => simp [denominatorFactors, linearProduct, constant, tabulate_size]
+  | succ count => exact mulLinear_size ..
+
+private theorem denominatorFactors_prepend (width n start count : ℕ) :
+    let p : ℤ := (n - 1 - start : ℕ)
+    denominatorFactors width n start (count + 1) =
+      mulLinear width p (p + 1) (denominatorFactors width n (start + 1) count) := by
+  dsimp only
+  have hf : factors n start (count + 1) =
+      linearFactor (n - 1 - start) * factors n (start + 1) count := by
+    rw [factors, Finset.prod_range_succ', Nat.add_zero, mul_comm, factors]
+    congr 1
+    apply Finset.prod_congr rfl
+    intro i _
+    rw [Nat.add_assoc, Nat.add_comm 1 i]
+  apply Array.ext
+  · rw [denominatorFactors_size, mulLinear_size]
+  · intro i hi hi'
+    have hit : i < width := by rwa [denominatorFactors_size] at hi
+    have h₁ := matches_denominatorFactors width n start (count + 1) i hit
+    have h₂ := matches_mulLinear (matches_denominatorFactors width n (start + 1) count)
+      ((n - 1 - start : ℕ) : ℤ) (((n - 1 - start : ℕ) : ℤ) + 1) i hit
+    rw [hf, linearFactor, ← h₂] at h₁
+    simpa only [readCoeff_eq_getD, Array.getD_eq_getD_getElem?,
+      Array.getElem?_eq_getElem hi, Array.getElem?_eq_getElem hi', Option.getD_some] using h₁
+
+private def normalizedFactor (n i : ℕ) : ℤ × ℤ :=
+  let a : ℤ := (n - (i + 3) : ℕ)
+  (a * ((i : ℤ) + 2), a * ((i : ℤ) + 1))
+
+private theorem normalizedCore_next {width n k : ℕ} {input output : Array ℤ}
+    (hinput : linearProduct width (normalizedFactor n) k = input)
+    (hstep : mulLinear width (normalizedFactor n k).1 (normalizedFactor n k).2 input = output) :
+    linearProduct width (normalizedFactor n) (k + 1) = output := by
+  rw [linearProduct, hinput, hstep]
+
+private theorem normalizedCoeffs_of_core {width n m : ℕ} {input output : Array ℤ}
+    (hinput : linearProduct width (normalizedFactor n) m = input)
+    (hstep : scaleCoeffs width (((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ)) input = output) :
+    normalizedCoeffs width n m = output := by
+  change scaleCoeffs width _ (linearProduct width (normalizedFactor n) m) = output
+  rw [hinput, hstep]
+
+private theorem scaleCore_step {width n j : ℕ} {input output : Array ℤ}
+    (hj : 0 < j) (hjn : j < n)
+    (hinput : denominatorFactors width n j (n - (j + 1)) = input)
+    (hstep : mulLinear width (n - j : ℕ) ((n - j : ℕ) + (1 : ℤ)) input = output) :
+    denominatorFactors width n (j - 1) (n - j) = output := by
+  have h := denominatorFactors_prepend width n (j - 1) (n - (j + 1))
+  dsimp only at h
+  rw [show n - (j + 1) + 1 = n - j by omega,
+    show n - 1 - (j - 1) = n - j by omega,
+    show j - 1 + 1 = j by omega, hinput, hstep] at h
+  exact h
+
+private theorem scaleFactors_of_core {width n j : ℕ} {input output : Array ℤ}
+    (hinput : denominatorFactors width n (j - 1) (n - j) = input)
+    (hstep : scaleCoeffs width (n.factorial / j.factorial : ℕ) input = output) :
+    scaleFactors width n j = output := by
+  rw [scaleFactors, hinput, hstep]
+
+
+private theorem mulCoeffs_linear (width : ℕ) (c d : ℤ) (a b : Array ℤ) :
+    mulCoeffs width (mulLinear width c d a) b =
+      mulLinear width c d (mulCoeffs width a b) := by
+  have ha : Matches width a (ofCoeffList a.toList) := fun i _ ↦ (coeff_ofCoeffList _ _).symm
+  have hb : Matches width b (ofCoeffList b.toList) := fun i _ ↦ (coeff_ofCoeffList _ _).symm
+  apply Array.ext
+  · rw [mulCoeffs, tabulate_size, mulLinear_size]
+  · intro i hi hi'
+    have hit : i < width := by rwa [mulCoeffs, tabulate_size] at hi
+    have h₁ := matches_mul (matches_mulLinear ha c d) hb i hit
+    have h₂ := matches_mulLinear (matches_mul ha hb) c d i hit
+    rw [mul_assoc, ← h₂] at h₁
+    simpa only [readCoeff_eq_getD, Array.getD_eq_getD_getElem?,
+      Array.getElem?_eq_getElem hi, Array.getElem?_eq_getElem hi', Option.getD_some] using h₁
+
+private theorem ratio_from_product {width n j : ℕ} {scale norm product result : Array ℤ}
+    (ha : scaleFactors width n j = scale)
+    (hb : ratioFactor width n j = norm)
+    (hp : mulCoeffs width scale norm = product)
+    (hresult : mulLinear width 0 1 product = result) :
     clearedRatioCoeffs width n j = result := by
   unfold ratioFactor at hb
-  simpa only [clearedRatioCoeffs, ha, hb] using hm
+  rw [clearedRatioCoeffs, ha, hb, mulCoeffs_linear, hp, hresult]
 
-private theorem normalized_eq {width n j : ℕ} {a b result : Array ℤ}
-    (ha : mulLinear width 1 1 (mulLinear width 1 1 (scaleFactors width n j)) = a)
-    (hb : normalizedCoeffs width n (j - 3) = b)
-    (hm : mulCoeffs width a b = result) :
+private theorem normalized_from_product {width n j : ℕ} {scale norm product result : Array ℤ}
+    (ha : scaleFactors width n j = scale)
+    (hb : normalizedCoeffs width n (j - 3) = norm)
+    (hp : mulCoeffs width scale norm = product)
+    (hresult : mulLinear width 1 1 (mulLinear width 1 1 product) = result) :
     clearedNormalizedCoeffs width n j = result := by
-  simpa only [clearedNormalizedCoeffs, ha, hb] using hm
-
-private theorem mulLinear_of_eq {width : ℕ} {c d : ℤ} {source input result : Array ℤ}
-    (hinput : source = input) (hstep : mulLinear width c d input = result) :
-    mulLinear width c d source = result := by
-  rw [hinput, hstep]
-
-private theorem mulLinear_twice_of_eq {width : ℕ} {source input result : Array ℤ}
-    (hinput : source = input)
-    (hstep : mulLinear width 1 1 (mulLinear width 1 1 input) = result) :
-    mulLinear width 1 1 (mulLinear width 1 1 source) = result := by
-  rw [hinput, hstep]
+  rw [clearedNormalizedCoeffs, ha, hb, mulCoeffs_linear, mulCoeffs_linear, hp, hresult]
 
 private theorem ratioFactor_of_normalized {width n j : ℕ} {row : Array ℤ} (hj : j ≠ 2)
     (hrow : normalizedCoeffs width n (j - 3) = row) :
@@ -421,6 +504,41 @@ private meta def lagWitness (bits : ℕ) (packed : PackedRow) : Array ℤ := Id.
     remaining := next
   return row
 
+-- The positive-j scale factors share successive suffixes of the same product.
+private meta def replayScaleRows (width n : ℕ) : MetaM (Array (Array ℤ × Expr)) := do
+  let w := toExpr width
+  let ne := toExpr n
+  let coreAt := fun j ↦ mkAppN (mkConst ``denominatorFactors)
+    #[w, ne, toExpr (j - 1), toExpr (n - j)]
+  let mut core := constant width 1
+  let mut hCore ← proveEq (coreAt n) (quoteRow core)
+  let mut rows := #[]
+  for j in (List.range' 1 n).reverse do
+    let je := toExpr j
+    let factor := n.factorial / j.factorial
+    let value := scaleCoeffs width factor core
+    let coreExpr := quoteRow core
+    let valueExpr := quoteRow value
+    let hc ← proveEq (mkApp3 (mkConst ``scaleCoeffs) w (quoteInt factor) coreExpr) valueExpr
+    let hScale ← checkAux (← mkEq (mkApp3 (mkConst ``scaleFactors) w ne je) valueExpr)
+      (mkAppN (mkConst ``scaleFactors_of_core) #[w, ne, je, coreExpr, valueExpr, hCore, hc])
+    rows := rows.push (value, hScale)
+    if 1 < j then
+      let p := n - (j - 1)
+      let next := mulLinear width p ((p : ℤ) + 1) core
+      let nextExpr := quoteRow next
+      let previous := toExpr (j - 1)
+      let hs ← proveEq (mkApp4 (mkConst ``mulLinear)
+        w (quoteInt p) (quoteInt ((p : ℤ) + 1)) coreExpr) nextExpr
+      let hj ← mkDecideProof (← mkAppM ``LT.lt #[toExpr (0 : ℕ), previous])
+      let hjn ← mkDecideProof (← mkAppM ``LT.lt #[previous, ne])
+      hCore ← checkAux (← mkEq (coreAt (j - 1)) nextExpr)
+        (mkAppN (mkConst ``scaleCore_step) #[w, ne, previous, coreExpr, nextExpr, hj, hjn, hCore, hs])
+      core := next
+  let zero := scaleFactors width n 0
+  let hZero ← proveEq (mkApp3 (mkConst ``scaleFactors) w ne (toExpr (0 : ℕ))) (quoteRow zero)
+  return (rows.push (zero, hZero)).reverse
+
 private meta def replayPackedTables (n : ℕ) : MetaM Expr := do
   let width := 2 * n - 1
   let ne := toExpr n
@@ -433,46 +551,65 @@ private meta def replayPackedTables (n : ℕ) : MetaM Expr := do
   let mut normalized := #[]
   let mut ratioProofs := #[]
   let mut normProofs := #[]
+  let scales ← replayScaleRows width n
+  let normCoreAt := fun m ↦ mkApp3 (mkConst ``linearProduct)
+    w (mkApp (mkConst ``normalizedFactor) ne) (toExpr m)
+  let mut normCore := constant width 1
+  let mut hNormCore ← proveEq (normCoreAt 0) (quoteRow normCore)
+  let normScale := ((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ)
   for j in [:n + 1] do
     let je := toExpr j
-    let scale := scaleFactors width n j
+    let (scale, hScale) := scales[j]!
     let scaleExpr := mkApp3 (mkConst ``scaleFactors) w ne je
     let scaleLit := quoteRow scale
-    let hScale ← proveEq scaleExpr scaleLit
     let linearStep := fun (c d : ℤ) row ↦
       mkApp4 (mkConst ``mulLinear) w (quoteInt c) (quoteInt d) row
-    let a := mulLinear width 0 1 scale
-    let ae := quoteRow a
-    let hLinear ← proveEq (linearStep 0 1 scaleLit) ae
-    let ha := mkAppN (mkConst ``mulLinear_of_eq)
-      #[w, quoteInt 0, quoteInt 1, scaleExpr, scaleLit, ae, hScale, hLinear]
-    let norm := normalizedCoeffs width n (j - 3)
+    let m := j - 3
+    let norm := scaleCoeffs width normScale normCore
     let normE := quoteRow norm
-    let hn ← proveEq (mkApp3 (mkConst ``normalizedCoeffs) w ne (toExpr (j - 3))) normE
-    let b := if j = 2 then constant width (n - 1 : ℕ) else norm
-    let be := quoteRow b
-    let hb ← if j = 2 then
-      proveEq (mkApp3 (mkConst ``ratioFactor) w ne je) be
+    let coreExpr := quoteRow normCore
+    let hNorm ← proveEq (mkApp3 (mkConst ``scaleCoeffs) w (quoteInt normScale) coreExpr) normE
+    let hn := mkAppN (mkConst ``normalizedCoeffs_of_core)
+      #[w, ne, toExpr m, coreExpr, normE, hNormCore, hNorm]
+    let (product, hProduct) ← provePackedMul width scale norm scaleLit normE
+    let productExpr := quoteRow product
+    let (ratioOperand, hOperand, ratioProduct, hRatioProduct) ← if j = 2 then do
+      let b := constant width (n - 1 : ℕ)
+      let be := quoteRow b
+      let hb ← proveEq (mkApp3 (mkConst ``ratioFactor) w ne je) be
+      let (value, proof) ← provePackedMul width scale b scaleLit be
+      pure (be, hb, value, proof)
     else do
       let hj ← mkDecideProof (← mkAppM ``Ne #[je, toExpr (2 : ℕ)])
-      pure (mkAppN (mkConst ``ratioFactor_of_normalized) #[w, ne, je, be, hj, hn])
-    let (ratio, hp) ← provePackedMul width a b ae be
-    let hRatio ← checkAux
-      (← mkEq (mkApp3 (mkConst ``clearedRatioCoeffs) w ne je) (quoteRow ratio))
-      (mkAppN (mkConst ``ratio_eq) #[w, ne, je, ae, be, quoteRow ratio, ha, hb, hp])
+      let hb := mkAppN (mkConst ``ratioFactor_of_normalized) #[w, ne, je, normE, hj, hn]
+      pure (normE, hb, product, hProduct)
+    let ratio := mulLinear width 0 1 ratioProduct
+    let ratioExpr := quoteRow ratio
+    let ratioProductExpr := quoteRow ratioProduct
+    let hLinear ← proveEq (linearStep 0 1 ratioProductExpr) ratioExpr
+    let hRatio ← checkAux (← mkEq (mkApp3 (mkConst ``clearedRatioCoeffs) w ne je) ratioExpr)
+      (mkAppN (mkConst ``ratio_from_product)
+        #[w, ne, je, scaleLit, ratioOperand, ratioProductExpr, ratioExpr,
+          hScale, hOperand, hRatioProduct, hLinear])
     ratios := ratios.push ratio
     ratioProofs := ratioProofs.push hRatio
-    let a := mulLinear width 1 1 (mulLinear width 1 1 scale)
-    let ae := quoteRow a
-    let hDouble ← proveEq (linearStep 1 1 (linearStep 1 1 scaleLit)) ae
-    let ha := mkAppN (mkConst ``mulLinear_twice_of_eq)
-      #[w, scaleExpr, scaleLit, ae, hScale, hDouble]
-    let (norm, hp) ← provePackedMul width a norm ae normE
-    let hNorm ← checkAux
-      (← mkEq (mkApp3 (mkConst ``clearedNormalizedCoeffs) w ne je) (quoteRow norm))
-      (mkAppN (mkConst ``normalized_eq) #[w, ne, je, ae, normE, quoteRow norm, ha, hn, hp])
+    let norm := mulLinear width 1 1 (mulLinear width 1 1 product)
+    let normExpr := quoteRow norm
+    let hDouble ← proveEq (linearStep 1 1 (linearStep 1 1 productExpr)) normExpr
+    let hNorm ← checkAux (← mkEq (mkApp3 (mkConst ``clearedNormalizedCoeffs) w ne je) normExpr)
+      (mkAppN (mkConst ``normalized_from_product)
+        #[w, ne, je, scaleLit, normE, productExpr, normExpr, hScale, hn, hProduct, hDouble])
     normalized := normalized.push norm
     normProofs := normProofs.push hNorm
+    if 3 ≤ j && j < n then
+      let (c, d) := normalizedFactor n m
+      let next := mulLinear width c d normCore
+      let nextExpr := quoteRow next
+      let hs ← proveEq (linearStep c d coreExpr) nextExpr
+      hNormCore ← checkAux (← mkEq (normCoreAt (m + 1)) nextExpr)
+        (mkAppN (mkConst ``normalizedCore_next)
+          #[w, ne, toExpr m, coreExpr, nextExpr, hNormCore, hs])
+      normCore := next
   let re ← shareTable `ratios (quoteArray rowType quoteRow ratios)
   let nme ← shareTable `normalized (quoteArray rowType quoteRow normalized)
   let hRatios ← proveTableWith rowType (n + 1)
