@@ -81,15 +81,6 @@ private theorem bad_factors_divide_each (b : ℕ) (hb : 0 < b) (bad : BadFactors
       push_cast
       ring
 
-theorem integral_of_integral_square (u : ℚ) (k : ℤ) (square : u ^ 2 = k) :
-    ∃ c : ℤ, u = c := by
-  have den := congrArg Rat.den square
-  rw [Rat.den_pow, Rat.den_intCast] at den
-  have one : u.den = 1 := by
-    have hp := u.den_pos
-    nlinarith
-  exact ⟨u.num, (Rat.coe_int_num_of_den_eq_one one).symm⟩
-
 def IntegralEntries (H : ℕ) (X Z : ℚ) : Prop :=
   ∃ s t k : ℤ, (H:ℚ)*(1+Z)/8 = s ∧ (H:ℚ)*(1-Z)/8 = t ∧ (H:ℚ)*X/8 = k
 
@@ -110,7 +101,17 @@ theorem exact_clearing_invariance {b a q H : ℕ} (hb : 0 < b) (cop : b.Coprime 
       rw [← hs, ← ht, ← hk]
       unfold c
       linear_combination (((b:ℚ)*H/8)^2) * square_deficit
-    obtain ⟨j,ej⟩ := integral_of_integral_square c _ complement_eq
+    have completion_square : IsSquare ((((b : ℤ) * a) ^ 2 * s * t - (k * q) ^ 2 : ℤ) : ℚ) :=
+      ⟨c, by simpa [pow_two] using complement_eq.symm⟩
+    obtain ⟨root, hroot⟩ := Rat.isSquare_intCast_iff.mp completion_square
+    have cast_root :
+        ((((b : ℤ) * a) ^ 2 * s * t - (k * q) ^ 2 : ℤ) : ℚ) = (root : ℚ) ^ 2 := by
+      exact_mod_cast (show ((b : ℤ) * a) ^ 2 * s * t - (k * q) ^ 2 = root ^ 2 by
+        simpa [pow_two] using hroot)
+    obtain ⟨j, ej⟩ : ∃ j : ℤ, c = (j : ℚ) := by
+      rcases sq_eq_sq_iff_eq_or_eq_neg.mp (complement_eq.trans cast_root) with heq | heq
+      · exact ⟨root, heq⟩
+      · exact ⟨-root, by simpa only [Int.cast_neg] using heq⟩
     have integral_det : (k*q)^2+j^2 = ((b:ℤ)*a)^2*s*t := by
       rw [ej] at complement_eq
       exact_mod_cast (show ((k:ℚ)*q)^2+(j:ℚ)^2 = ((b:ℚ)*a)^2*s*t by
