@@ -13,12 +13,19 @@ set_option autoImplicit false
 
 abbrev Label := ℕ × Fin 9
 
-private def cache (t : ℕ) (f : ℕ → Label) : ℕ → Label :=
-  let v := Array.ofFn (fun i : Fin (t+1) => f i.val)
-  fun x => if h : x<t+1 then v[x]'(by simpa [v] using h) else f x
+private structure Layout where
+  entries : Array Label
+  outside : ℕ → Label
 
-@[simp] private theorem cache_apply (t : ℕ) (f : ℕ → Label) (x : ℕ) : cache t f x=f x := by
-  simp [cache]
+private def Layout.lookup (v : Layout) (x : ℕ) : Label :=
+  if h : x<v.entries.size then v.entries[x] else v.outside x
+
+private def tabulate (t : ℕ) (f : ℕ → Label) : Layout :=
+  ⟨Array.ofFn (fun i : Fin (t+1) => f i.val),f⟩
+
+@[simp] private theorem lookup_tabulate (t : ℕ) (f : ℕ → Label) (x : ℕ) :
+    (tabulate t f).lookup x=f x := by
+  simp [Layout.lookup,tabulate]
 
 def closed (t : ℕ) (w : Window) := decide (w.first<w.last ∧ w.last≤t)
 
@@ -27,22 +34,32 @@ private def merge (old : ℕ → Label) (w : Window) (x : ℕ) : Label :=
     ((old w.first).1,(old x).2 + (target w+(old w.first).2-(old w.last).2))
   else old x
 
-def labels (t : ℕ) : List Window → ℕ → Label
-  | [] => fun x => (x,0)
+/-- Materialize each prefix table before an endpoint query can access it. -/
+private def build (t : ℕ) : List Window → Layout
+  | [] => ⟨#[],fun x => (x,0)⟩
   | w::ws =>
-    let old := labels t ws
-    if closed t w then cache t (merge old w) else old
+    let old := build t ws
+    if closed t w then tabulate t (merge old.lookup w) else old
+
+def labels (t : ℕ) (ws : List Window) := (build t ws).lookup
+
+private theorem nil_label (t x : ℕ) : labels t [] x=(x,0) := by
+  simp [labels,build,Layout.lookup]
+
+private theorem cons_label (t : ℕ) (w : Window) (ws : List Window) (x : ℕ) :
+    labels t (w::ws) x = if closed t w then merge (labels t ws) w x else labels t ws x := by
+  by_cases h : closed t w=true <;> simp [labels,build,h]
 
 /-- A prefix satisfying every closed edge realizes its assigned offset from the component root. -/
 theorem offset (t : ℕ) (ws : List Window) (p : ℕ → Fin 9)
     (ok : ∀ w ∈ ws, closed t w=true → p w.last-p w.first=target w) (x : ℕ) :
     p x = p (labels t ws x).1 + (labels t ws x).2 := by
   induction ws generalizing x with
-  | nil => simp [labels]
+  | nil => simp [nil_label]
   | cons w ws ih =>
     have prev := ih (fun W h => ok W (List.mem_cons_of_mem _ h))
     by_cases hc : closed t w=true
-    · simp only [labels,hc,ite_true,cache_apply,merge]
+    · simp only [cons_label,hc,ite_true,merge]
       split
       · next eq =>
         have hx := prev x
@@ -54,7 +71,7 @@ theorem offset (t : ℕ) (ws : List Window) (p : ℕ → Fin 9)
         rw [hx,←edge,ha,hb]
         abel
       · exact prev x
-    · simpa [labels,hc] using prev x
+    · simpa [cons_label,hc] using prev x
 
 def Edge (t : ℕ) (ws : List Window) (x y : ℕ) :=
   ∃ w ∈ ws, closed t w=true ∧ w.first=x ∧ w.last=y
@@ -64,13 +81,13 @@ abbrev Connected (t : ℕ) (ws : List Window) := Relation.EqvGen (Edge t ws)
 private theorem root_path (t : ℕ) (ws : List Window) (x : ℕ) :
     Connected t ws x (labels t ws x).1 := by
   induction ws generalizing x with
-  | nil => exact .refl _
+  | nil => rw [nil_label]; exact .refl _
   | cons w ws ih =>
     have incl : Edge t ws ≤ Edge t (w::ws) := fun _ _ ⟨v,hv,h⟩ => ⟨v,List.mem_cons_of_mem _ hv,h⟩
     have prev (a : ℕ) : Connected t (w::ws) a (labels t ws a).1 :=
       Relation.EqvGen.mono incl _ _ (ih a)
     by_cases hc : closed t w=true
-    · simp only [labels,hc,ite_true,cache_apply,merge]
+    · simp only [cons_label,hc,ite_true,merge]
       split
       · next eq =>
         have first : Connected t (w::ws) w.first w.last := .rel _ _ ⟨w,List.mem_cons_self ..,hc,rfl,rfl⟩
@@ -78,7 +95,7 @@ private theorem root_path (t : ℕ) (ws : List Window) (x : ℕ) :
         rw [eq]
         exact .trans _ _ _ (.symm _ _ (prev w.last)) (.trans _ _ _ (.symm _ _ first) (prev w.first))
       · exact prev x
-    · simpa [labels,hc] using prev x
+    · simpa [cons_label,hc] using prev x
 
 private theorem edge_root (t : ℕ) (ws : List Window) (x y : ℕ) (edge : Edge t ws x y) :
     (labels t ws x).1=(labels t ws y).1 := by
@@ -88,16 +105,16 @@ private theorem edge_root (t : ℕ) (ws : List Window) (x y : ℕ) (edge : Edge 
   | cons w ws ih =>
     rcases List.mem_cons.mp hv with eq|hv
     · subst w
-      simp only [labels,closed_v,ite_true,cache_apply,merge]
+      simp only [cons_label,closed_v,ite_true,merge]
       split <;> simp_all
     · have old := ih hv
       by_cases h : closed t w=true
-      · simp only [labels,h,ite_true,cache_apply,merge]
+      · simp only [cons_label,h,ite_true,merge]
         rw [old]
         split
         · rfl
         · exact old
-      · simpa [labels,h] using old
+      · simpa [cons_label,h] using old
 
 theorem connected_iff (t : ℕ) (ws : List Window) (x y : ℕ) :
     Connected t ws x y ↔ (labels t ws x).1=(labels t ws y).1 := by
