@@ -80,6 +80,19 @@ on both sides.
 
 [Seven-bare-edge proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7497160651)
 
+The seven-bare case is excluded. On each of its 38 connected
+exterior supports, three signed circuit words generate the full
+period kernel of the participating exterior circuits. The exact
+replay covers 4,709,182 kernels. The area-rank condition leaves
+14,350 and the actual endpoint incompatibilities leave 388.
+For each remaining set of circuit lifts the wedge annihilator
+of the zero-word area space requires four period directions.
+It therefore cannot be contained in the exterior square of the
+supporting three-plane of the triple. This leaves at most six
+bare edges at exterior boundary rank eight.
+
+[Complete seven-bare-edge exclusion and independent audit](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7497814935)
+
 If a period coloop has a coordinate direction outside the triple
 radical, deleting its endpoints leaves at least five nonflat
 neighbour edges. All four bare edges of its universal punctured
