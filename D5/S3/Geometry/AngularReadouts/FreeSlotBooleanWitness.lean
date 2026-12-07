@@ -35,15 +35,11 @@ private def readBits (j : Fin (n+1)) (f : Nibble → Expr n) : Expr n :=
 private def readPair (i j : Fin (n+1)) (f : Nibble → Nibble → Expr n) : Expr n :=
   readBits i (fun a => readBits j (f a))
 
-private def addLeaves {σ : Type*} : List (Formula σ) → Formula σ
-  | [] => .scalar 0
-  | a :: as => .add a (addLeaves as)
-
 private def leaf (i : Fin n) (u v : Fin 9) (g : Gate) : Expr n :=
   if accumulate u g=v then .var (.inl (i,name (slot g))) else .scalar 0
 
 private def frame (i : Fin n) : Expr n :=
-  readPair i.castSucc i.succ (fun a b => addLeaves (List.ofFn (leaf i (residue a) (residue b))))
+  readPair i.castSucc i.succ (fun a b => Formula.sum (List.ofFn (leaf i (residue a) (residue b))))
 
 private def window (w : Window) : Expr n :=
   readPair (cut n w.first) (cut n (max w.last w.first)) fun a b =>
@@ -81,13 +77,8 @@ private theorem pair_bounds (i j : Fin (n+1)) (f : Nibble → Nibble → Expr n)
 
 private theorem add_bounds {σ : Type*} (xs : List (Formula σ))
     (h : ∀ x ∈ xs, x.gates=0 ∧ x.degree ≤ 1) :
-    (addLeaves xs).gates ≤ xs.length ∧ (addLeaves xs).degree ≤ 1 := by
-  induction xs with
-  | nil => simp [addLeaves,gates,degree]
-  | cons a xs ih =>
-    obtain ⟨ha,da⟩ := h a (by simp)
-    obtain ⟨hs,ds⟩ := ih (fun x hx => h x (List.mem_cons_of_mem _ hx))
-    simp [addLeaves,gates,degree,ha,hs,da,ds]
+    (Formula.sum xs).gates ≤ xs.length ∧ (Formula.sum xs).degree ≤ 1 := by
+  simpa using sum_bounds xs 0 1 (fun x hx => ⟨(h x hx).1.le,(h x hx).2⟩)
 
 theorem cost (n : ℕ) (ws : List Window) :
     (verifier n ws).gates ≤ 17466*n+1021*ws.length+63 ∧
@@ -108,7 +99,7 @@ theorem cost (n : ℕ) (ws : List Window) :
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hv
     unfold frame
     have h := pair_bounds i.castSucc i.succ
-      (fun a b => addLeaves (List.ofFn (leaf i (residue a) (residue b)))) 64 1 (fun a b => by
+      (fun a b => Formula.sum (List.ofFn (leaf i (residue a) (residue b)))) 64 1 (fun a b => by
         apply (by simpa only [List.length_ofFn] using add_bounds (List.ofFn (leaf i (residue a) (residue b))))
         intro x hx
         obtain ⟨g,rfl⟩ := List.mem_ofFn.mp hx
@@ -131,10 +122,7 @@ private theorem eval_pair (b : Bits n → Bool) (i j : Fin (n+1)) (f : Nibble �
   rw [readPair,eval_read,eval_read]
 
 private theorem eval_add (b : Bits n → Bool) (xs : List (Expr n)) :
-    (addLeaves xs).eval C (inputs b)=(xs.map (eval C (inputs b))).sum := by
-  induction xs with
-  | nil => simp [addLeaves,eval]
-  | cons a xs ih => simp [addLeaves,eval,ih]
+    (Formula.sum xs).eval C (inputs b)=(xs.map (eval C (inputs b))).sum := eval_sum _ _ _
 
 private theorem eval_frame (b : Bits n → Bool) (i : Fin n) :
     (frame i).eval C (inputs b)=stepWeight (fun t g => X (t,name (slot g))) (decode b) i := by

@@ -72,6 +72,10 @@ private theorem total_score {n : ℕ} (a : ℕ) (v : Window) (f : Fin n → Gate
       intro i _
       simp only [show a+(i.val+1)=a+1+i.val by omega]
 
+theorem score_eq_sum {n : ℕ} (a : ℕ) (w : Window) (f : Fin n → Gate) :
+    score a (List.ofFn f) w=∑ i, if inside w (a+i.val) then modNine (f i) else 0 :=
+  (total_score a w f).symm
+
 /-- Only the positions of this segment can affect its window score. -/
 theorem score_congr {n : ℕ} (a : ℕ) (u v : Window) (f : Fin n → Gate)
     (h : ∀ i : Fin n, inside u (a+i.val)=inside v (a+i.val)) :

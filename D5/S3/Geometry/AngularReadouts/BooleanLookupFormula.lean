@@ -61,6 +61,27 @@ theorem product_bounds (xs : List (Formula σ)) (g d : ℕ)
     simp only [product,gates,degree,List.length_cons,Nat.mul_add,Nat.mul_one]
     omega
 
+def sum : List (Formula σ) → Formula σ
+  | [] => .scalar 0
+  | a :: xs => .add a (sum xs)
+
+theorem eval_sum {R : Type*} [CommRing R] (c : ℚ →+* R) (v : σ → R) (xs : List (Formula σ)) :
+    (sum xs).eval c v = (xs.map (eval c v)).sum := by
+  induction xs with
+  | nil => simp [sum,eval]
+  | cons a xs ih => simp [sum,eval,ih]
+
+theorem sum_bounds (xs : List (Formula σ)) (g d : ℕ)
+    (h : ∀ x ∈ xs, x.gates ≤ g ∧ x.degree ≤ d) :
+    (sum xs).gates ≤ (g+1)*xs.length ∧ (sum xs).degree ≤ d := by
+  induction xs with
+  | nil => simp [sum,gates,degree]
+  | cons a xs ih =>
+    obtain ⟨ag,ad⟩ := h a (by simp)
+    obtain ⟨sg,sd⟩ := ih (fun q hq => h q (List.mem_cons_of_mem _ hq))
+    simp only [sum,gates,degree,List.length_cons,Nat.mul_add,Nat.mul_one,sup_le_iff]
+    omega
+
 /-- At each node the next bit selects the low or high half of the table. -/
 def lookup : (k : ℕ) → (Fin k → Formula σ) → ((Fin k → Bool) → Formula σ) → Formula σ
   | 0, _, f => f Fin.elim0
