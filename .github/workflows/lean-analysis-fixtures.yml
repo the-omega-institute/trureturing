@@ -268,7 +268,6 @@ jobs:
       inputs.suite == 'hosted-plan-fixed' &&
       github.ref == 'refs/heads/integration-ci-hosted-plan-fixed-4a0869e770-c366cdecf2-archived'
     permissions:
-      actions: read
       contents: read
       actions: read
     strategy:
