@@ -12,7 +12,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Per Alexandersson
 
 Modified for trureturing: source-equivalent adoption of the selected signed
-ranked-quiver proof closure; receiving import/module ownership and scope only.
+ranked-quiver proof closure; receiving import/module ownership, selected scope
+and synchronous elaboration. Mathematical statements and proof bodies are preserved.
 Source: PerAlexandersson/LeanLGV, commit
 8a93de012a16f3429a28a7e54e13d693cfeb74e1.
 Full supplier license: docs/reports/lgv-suppliers/LeanLGV-LICENSE.txt.
@@ -20,6 +21,8 @@ Full supplier license: docs/reports/lgv-suppliers/LeanLGV-LICENSE.txt.
 
 
 import D5.S3.Combinatorics.WeightedLGV.Family
+
+set_option Elab.async false
 
 /-!
 # Canonical collisions in ranked quiver path families
