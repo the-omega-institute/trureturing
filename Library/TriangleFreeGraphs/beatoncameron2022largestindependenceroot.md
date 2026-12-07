@@ -1,12 +1,15 @@
 ---
 bibkey: beatoncameron2022largestindependenceroot
-title: On the largest real root of the independence polynomial of a unicyclic graph
-authors:
-  - Iain Beaton
-  - Ben Cameron
+authors: "Iain Beaton and Ben Cameron"
 year: 2022
+title: On the largest real root of the independence polynomial of a unicyclic graph
 doi: 10.30538/psrp-odam2022.0077
 url: https://arxiv.org/abs/2006.05511v2
+claim: "Conjecture 5.5 in arXiv v2 states that every nonempty connected triangle-free simple graph G on n vertices satisfies P_n ≼ G ≼ K_{⌈n/2⌉,⌊n/2⌋} in the independence-polynomial order."
+strata_touched:
+  - D5/S3/Combinatorics/Graph/Polynomials/BeatonCameron
+license: citation-only
+triage: anchor
 ---
 
 # The independence order on triangle-free graphs
