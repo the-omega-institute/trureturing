@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - gate-scribe-history-pair230-229
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'gate-scribe-history-pair230-229' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -260,3 +261,64 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  gate-scribe-history-pair230-229:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'gate-scribe-history-pair230-229' && github.ref == 'refs/heads/integration-ci-gate-scribe-history-pair230-229-df0453e437-tests'
+    permissions:
+      contents: read
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    env:
+      GATE_READERS: '{"base":"df0453e437015bc61b08fcb18b808a90679ccb06","head":"df0453e437015bc61b08fcb18b808a90679ccb06","retired":"2ff4c8c1813ee8b99b51be0aaa5abba93fb2e5a6","scribe_previous":"52a4c026348e4fc1f5f8b0f1d3ed8be18057d063","source":"1ec7f7a04243d850617de1a58ffccccfe60010c7","previous_version":"0.1.0-alpha.27.pr.97","version":"0.1.0-alpha.32.pr.102"}'
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/gate-scribe-history-pair230-229
+          persist-credentials: false
+      - run: cp observer/.github/fixtures/gate-scribe-history-pair230-229/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.GATE_READERS).retired }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.GATE_READERS).base }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Run the installed gate plan and compare its released history reader
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: gate-scribe-history-pair230-229-${{ matrix.runner }}
+          path: ${{ runner.temp }}/gate-reader-evidence
+          if-no-files-found: error
+          retention-days: 14
