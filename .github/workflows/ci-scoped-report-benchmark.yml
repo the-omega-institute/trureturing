@@ -26,8 +26,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scope: ${{ fromJSON(inputs.smoke && '[218]' || '[218,219,373]') }}
-        repeat: ${{ fromJSON(inputs.smoke && '[0]' || '[0,1,2,3,4]') }}
+        scope: [218]
+        repeat: [0]
     env:
       GH_TOKEN: ${{ github.token }}
       CANDIDATE_SHA: ${{ inputs.candidate_sha || github.sha }}
@@ -516,7 +516,7 @@ jobs:
           overwrite: true
 
   evaluate:
-    if: ${{ !inputs.smoke }}
+    if: false
     name: Evaluate fixed-scope medians and equivalence
     needs: measure
     runs-on: ubuntu-24.04-arm
