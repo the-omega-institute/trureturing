@@ -129,6 +129,7 @@ theorem two_sample_posSemidef_iff (beta : ℝ) :
     rw [heq]
     exact hV.add hW
 
+set_option maxRecDepth 4096 in
 private theorem cancellation_quadratic (beta a b c : ℝ)
     (ha : 1 < a) (hb : 1 < b) (hc : 1 < c) :
     let v : Fin 3 → ℂ := ![((a * (b - c) : ℝ) : ℂ),
