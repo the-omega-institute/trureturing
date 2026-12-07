@@ -839,16 +839,8 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Provide the registered Omega compiler worker inputs
-        if: hashFiles('Meta/tools-release.json') == ''
-        shell: bash
-        run: |
-          worker=http:trureturing-compiled-judge-runtime
-          mise -C Meta/inspector-manifests install "$worker"
-          package=$(mise -C Meta/inspector-manifests where "$worker")
-          mkdir -p tools/scripts
-          ln -s "$package/tools/scripts/worktree" tools/scripts/worktree
-          ln -s "$package/tools/scripts/maintenance_log.py" tools/scripts/maintenance_log.py
+      - name: Install the pinned tools release
+        run: python3 .github/scripts/install-tools.py
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
