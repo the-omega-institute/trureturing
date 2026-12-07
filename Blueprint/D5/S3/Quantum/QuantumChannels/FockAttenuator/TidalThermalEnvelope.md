@@ -57,4 +57,5 @@ Reproducible calculation https://github.com/the-omega-institute/trureturing-expe
 - Truth anchor: `D5/S3/Quantum/QuantumChannels/FockAttenuator/TidalThermalEnvelope.classification`
 - Truth anchor: `D5/S3/Quantum/QuantumChannels/FockAttenuator/TidalThermalEnvelope.envelope`
 - Truth anchor: `D5/S3/Quantum/QuantumChannels/FockAttenuator/TidalThermalEnvelope.holdSlope`
+- Dependency: [D5/S3/Quantum/QuantumChannels/FockAttenuator/TidalNoiseRatio](TidalNoiseRatio.md)
 - Narrative reference: [D5/S3/Quantum/QuantumChannels/FockAttenuator/TidalNoiseRatio](TidalNoiseRatio.md)
