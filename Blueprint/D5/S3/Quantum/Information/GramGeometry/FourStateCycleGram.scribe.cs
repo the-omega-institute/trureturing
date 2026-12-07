@@ -9,7 +9,7 @@ internal sealed class FourStateCycleGramDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef CycleSource =
         LibraryNoteRef.Create("D5/L/HilbertOperators/chien2013projective");
     private static readonly LibraryNoteRef GainCycleSpectrum =
-        LibraryNoteRef.Create("D5/L/Combinatorics/reff2012spectral");
+        LibraryNoteRef.Create("D5/L/HilbertOperators/reff2012spectral");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Four unit states with orthogonal opposite pairs have a single cycle phase. The positive overlap moduli determine its feasible arc and the least complex dimension at each phase.",
