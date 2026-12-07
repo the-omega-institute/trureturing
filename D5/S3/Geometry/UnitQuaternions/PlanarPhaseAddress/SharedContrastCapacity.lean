@@ -88,18 +88,6 @@ private def signedRectangle (j : Rectangle) : ℤ :=
   (if j = 150 then 1 else 0) - (if j = 151 then 1 else 0) +
     (if j = 163 then 1 else 0) - (if j = 174 then 1 else 0)
 
-private theorem chart_coordinates (x : Perturbation) (r : Interior) :
-    cellChange x r.1.succ r.2.succ = x r := by
-  classical
-  unfold cellChange
-  have formula (u : Interior) :
-      x u * rectangle u r.1.succ r.2.succ = if u = r then x r else 0 := by
-    rcases r with ⟨a,b⟩
-    rcases u with ⟨c,d⟩
-    by_cases e : a = c <;> by_cases f : b = d <;> simp [rectangle,e,f,eq_comm]
-  simp_rw [formula]
-  simp
-
 private theorem signed_rows (g : Row) : ∑ h : Column, (signedCell g h : ℝ) = 0 := by
   have z : ∑ h : Column, signedCell g h = 0 := by
     revert g
@@ -118,7 +106,7 @@ private theorem direction_is_cycle (g : Row) (h : Column) :
   obtain ⟨x, hx, _⟩ := parameterization (fun g h => (signedCell g h : ℝ)) signed_rows signed_columns
   have coords : x = fun r => witnessedDirection (rectangleIndex r) := by
     funext r
-    rw [← chart_coordinates x r, hx]
+    rw [← Observability.inside_coefficient x r, hx]
     have values : signedCell r.1.succ r.2.succ = signedRectangle (rectangleIndex r) := by
       revert r
       decide +kernel
@@ -327,8 +315,8 @@ private theorem common_histogram_difference (P Q : Table)
       let r := (varyingRows i,j)
       change cellChange x r.1.succ r.2.succ = t * cellChange
         (fun r => witnessedDirection (rectangleIndex r)) r.1.succ r.2.succ
-      rw [chart_coordinates x r,
-        chart_coordinates _ r]
+      rw [Observability.inside_coefficient x r,
+        Observability.inside_coefficient _ r]
       have restricted := support (rectangleIndex r) ⟨activeIndex i j, named_rows_present i j⟩
       simpa only [Equiv.symm_apply_apply] using restricted
     have rowL := (fixed_marginals x).1 (varyingRows i).succ
@@ -401,9 +389,13 @@ private theorem step_same_histograms (P : Table) (t : ℝ) :
   exact delta.trans (bridge.symm.trans kernelRead)
 
 
-private theorem step_contrast (P : Table) (t : ℝ) :
-    weightRead (fun g h => (phaseWeight g h : ℝ)) (step P t) -
-      weightRead (fun g h => (phaseWeight g h : ℝ)) P = t * (16/5 : ℝ) := by
+abbrev phaseMean (P : Table) : ℝ := weightRead (fun g h => (phaseWeight g h : ℝ)) P
+
+/-- One unit of signed movement changes the actual two-port quadrature by sixteen fifths. -/
+theorem step_contrast (P : Table) (t : ℝ) :
+    phaseMean (step P t) - phaseMean P = t * (16/5 : ℝ) := by
+  change weightRead (fun g h => (phaseWeight g h : ℝ)) (step P t) -
+    weightRead (fun g h => (phaseWeight g h : ℝ)) P = _
   let localWeight : Table := fun g h => phaseWeight g h
   have delta := evaluate_difference localWeight
     (step P t) P (direction t) (step_chart P t)
@@ -425,7 +417,6 @@ private theorem step_contrast (P : Table) (t : ℝ) :
   exact mul_assoc _ _ _
 
 
-abbrev phaseMean (P : Table) : ℝ := weightRead (fun g h => (phaseWeight g h : ℝ)) P
 abbrev sameMasked (P Q : Table) : Prop :=
   ∀ i : Cell, weightRead (classIndicator i) P = weightRead (classIndicator i) Q
 

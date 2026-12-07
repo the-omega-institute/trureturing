@@ -216,7 +216,7 @@ theorem raw_signature_eq_iff (u v : Cell) : rawSignature u = rawSignature v ↔
   change encodeDigits (fun p : Port => observed p u) = encodeDigits (fun p : Port => observed p v) ↔ _
   exact digits_eq_iff (by decide) _ _
 
-private def incidence {Label : Type} [DecidableEq Label] (label : Cell → Label) :
+def incidence {Label : Type} [DecidableEq Label] (label : Cell → Label) :
     Matrix Cell Rectangle ℤ :=
   fun i j =>
     let g := j.val / 3 + 1
@@ -231,13 +231,13 @@ def cellIndex : Fin 64 × Fin 4 ≃ Cell := finProdFinEquiv
 
 def rectangleIndex : Fin 63 × Fin 3 ≃ Rectangle := finProdFinEquiv
 
-private theorem rectangleRow (g : Fin 63) (h : Fin 3) :
+theorem rectangleRow (g : Fin 63) (h : Fin 3) :
     (rectangleIndex (g,h)).val / 3 = g.val := by
   change (h.val + 3 * g.val) / 3 = g.val
   have lt := h.isLt
   omega
 
-private theorem rectangleColumn (g : Fin 63) (h : Fin 3) :
+theorem rectangleColumn (g : Fin 63) (h : Fin 3) :
     (rectangleIndex (g,h)).val % 3 = h.val := by
   change (h.val + 3 * g.val) % 3 = h.val
   have lt := h.isLt
@@ -266,7 +266,7 @@ private theorem incidence_apply {Label : Type} [DecidableEq Label] (label : Cell
 
 set_option maxRecDepth 8000 in
 /-- The ranked matrix is the push-forward of a fixed-marginal cell perturbation. -/
-private theorem incidence_is_readout {Label : Type} [DecidableEq Label] (label : Cell → Label)
+theorem incidence_is_readout {Label : Type} [DecidableEq Label] (label : Cell → Label)
     (x : Perturbation) (i : Cell) :
     (((incidence label).map (Int.castRingHom ℝ)).mulVec
       (fun j => x (rectangleIndex.symm j))) i =
@@ -292,7 +292,7 @@ private theorem incidence_is_readout {Label : Type} [DecidableEq Label] (label :
         (weight r.1.succ r.2.succ - weight 0 r.2.succ - weight r.1.succ 0 + weight 0 0) * x r)).symm
 
 private def rawRows : Fin 66 → Cell := ![16,17,18,32,33,34,68,69,70,100,101,102,136,137,138,152,153,154,192,193,194,196,197,198,200,201,202,204,205,206,208,209,210,212,213,214,216,217,218,220,221,222,224,225,226,228,229,230,232,233,234,236,237,238,240,241,242,244,245,246,248,249,250,252,253,254]
-private def rawColumns : Fin 66 → Rectangle := ![9,10,11,21,22,23,48,49,50,72,73,74,99,100,101,111,112,113,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188]
+def rawColumns : Fin 66 → Rectangle := ![9,10,11,21,22,23,48,49,50,72,73,74,99,100,101,111,112,113,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188]
 private def blockRow (j : Fin 66) (offset : Fin 3) : Fin 66 :=
   ⟨3 * (j.val / 3) + offset.val, by have a := j.isLt; have b := offset.isLt; omega⟩
 
@@ -326,9 +326,9 @@ theorem all_raw_joint_rank_lower :
   ext i j
   exact (product_is_sparse i j).trans (sparse_identity i j)
 
-private def activeColumns : Finset Rectangle := Finset.univ.image rawColumns
+def activeColumns : Finset Rectangle := Finset.univ.image rawColumns
 
-private def columnCells (j : Rectangle) : Cell × Cell × Cell :=
+def columnCells (j : Rectangle) : Cell × Cell × Cell :=
   let g := j.val / 3 + 1
   let h := j.val % 3 + 1
   (⟨4*g+h, by have b := j.isLt; omega⟩,
@@ -398,7 +398,7 @@ theorem sector_exact (p q : Phase) : sector p = sector q ↔
   decide +kernel
 
 
-private def maskedSignature (w : Cell) : ℕ :=
+def maskedSignature (w : Cell) : ℕ :=
   (sector (observed 0 w)).val + 3*((sector (observed 1 w)).val + 3*
     ((sector (observed 2 w)).val + 3*((sector (observed 3 w)).val + 3*
       ((sector (observed 4 w)).val + 3*(sector (observed 5 w)).val))))
@@ -719,7 +719,7 @@ private theorem masked_constant_on_inactive (j : Rectangle) : j ∈ activeColumn
   revert j
   decide +kernel
 
-private theorem masked_inactive_column_zero (i : Cell) (j : Rectangle) (h : j ∉ activeColumns) :
+theorem masked_inactive_column_zero (i : Cell) (j : Rectangle) (h : j ∉ activeColumns) :
     incidence maskedSignature i j = 0 := by
   obtain ⟨localConstant, baseConstant⟩ := (masked_constant_on_inactive j).resolve_left h
   unfold columnCells at localConstant baseConstant
@@ -805,7 +805,7 @@ private theorem append_row_rank_lt {m n : Type*} [Fintype m] [Fintype n] [Decida
   exact Submodule.finrank_lt_finrank_of_lt lt
 
 
-private def phaseContrast (cell : Cell) : ℚ :=
+def phaseContrast (cell : Cell) : ℚ :=
   let x := phaseCoordinates (observed 0 cell)
   let y := phaseCoordinates (observed 3 cell)
   x.2 * y.1 - x.1 * y.2
@@ -851,7 +851,7 @@ theorem masked_contrast_witness :
 
 set_option maxHeartbeats 3000000 in
 set_option maxRecDepth 12000 in
-private theorem zero_on_inactive (j : Rectangle) : j ∈ activeColumns ∨ contrastCoefficient j = 0 := by
+theorem zero_on_inactive (j : Rectangle) : j ∈ activeColumns ∨ contrastCoefficient j = 0 := by
   revert j
   decide +kernel
 
