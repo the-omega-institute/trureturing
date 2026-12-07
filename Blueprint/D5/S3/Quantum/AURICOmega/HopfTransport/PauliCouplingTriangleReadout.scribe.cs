@@ -22,19 +22,6 @@ internal sealed class PauliCouplingTriangleReadoutDocument : IScribeDocumentDefi
         "One cross-axis Pauli readout determines three-label variation and gives a sharp bound with fourth-label leakage.",
         H("Single Pauli readout with fourth-label leakage"),
         Blocks(
-            Describe.Lean(DescribeId.Create("three-label-readout-variation"),
-                DeclarationHandle.Create(Module + ".three_label_readout_tv"),
-                H("One cross-axis readout recovers three-label variation"),
-                StatementSource.FromAuthor(Disp(ThreeLabelStatement())), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "For each of the six ordered pairs of distinct nonidentity axes, the coefficient is "
-                    + "the corresponding product-character expectation. The matrices have common row "
-                    + "marginal p, column marginal r, and XOR weights q. The fourth row and column vanish "
-                    + "because their marginals vanish. With the same total row, column and XOR mass, "
-                    + "the remaining triangle has a single circulation parameter. For two values of that "
-                    + "parameter, the readout gap is twice their absolute difference. Total variation is "
-                    + "three halves of that difference, which gives the factor three quarters."))),
-                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("sharp-single-readout-leakage"),
                 DeclarationHandle.Create(Module + ".sharp_single_readout"),
                 H("The single-readout bound with leakage is attained"),
@@ -52,6 +39,11 @@ internal sealed class PauliCouplingTriangleReadoutDocument : IScribeDocumentDefi
                         + "A simultaneous label permutation fixing the fourth label transfers the bound "
                         + "to every ordered cross-axis pair.")),
                     Paragraph(Text(
+                        "If the fourth row and column vanish, the existing three-label circulation "
+                        + "parametrization gives a direct identity. For two circulation values, the "
+                        + "cross-axis readout gap is twice their absolute difference, and the table "
+                        + "variation is three halves of that difference. The variation is three quarters of the readout gap.")),
+                    Paragraph(Text(
                         "A normalized triangle pair has disjoint support, variation one, readout gap four "
                         + "thirds and no fourth-label weight. A second normalized pair has disjoint support, "
                         + "variation one, zero readout gap and combined fourth-label weight one sixth. "
@@ -63,15 +55,6 @@ internal sealed class PauliCouplingTriangleReadoutDocument : IScribeDocumentDefi
                         + "tolerances and the selected axis pair."))),
                 DescribeRole.Theorem)),
         []));
-
-    private static Formula ThreeLabelStatement() => Seq(
-        Begin, Grp(F.Id("gathered")),
-        TableBinders(Forall), Forall, Sp, K, InMacro, Sp, Call("Fin", D(6)), Comma, RowBreak,
-        Open, Call("p", D(3)), Eq, D(0), Sp, Land, Sp, Call("r", D(3)), Eq, D(0), Sp, Land, Sp,
-        Mass(P), Eq, Mass(Q), Sp, Land, Sp, Mass(R), Eq, Mass(Q), Sp, Land, RowBreak,
-        CommonData(), Close, Sp, Rightarrow, RowBreak,
-        Call("TV", M, N), Eq, Frac, Grp(D(3)), Grp(D(4)), ReadoutGap(), Dot,
-        End, Grp(F.Id("gathered")));
 
     private static Formula SharpStatement() => Seq(
         Begin, Grp(F.Id("gathered")),

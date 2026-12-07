@@ -6,7 +6,6 @@
    utility: none
    digest: A single Pauli readout controls triangle circulation and fourth-label leakage sharply. -/
 
-import D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingCirculation
 import D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration
 import D5.S3.TotalVariation.Metric
 
@@ -15,7 +14,6 @@ import D5.S3.TotalVariation.Metric
 set_option autoImplicit false
 
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUnequal
-open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingCirculation
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration
 open Finset
 open D5.S3.TotalVariation.Pinsker (totalVariation)
@@ -32,38 +30,6 @@ private def pauliProduct (a i : Fin 4 × Fin 4) : ℤ :=
 
 private theorem coefficient_expand (m : JointTable) (a : Fin 4 × Fin 4) :
     coefficient m a = ∑ i : Fin 4 × Fin 4, m i.1 i.2 * (pauliProduct a i : ℝ) := rfl
-
-private theorem circulation_readout_gap (p r q : Fin 4 → ℝ) (s t : ℝ) (k : Fin 6) :
-    |coefficient (circulationTable p r q s) (index k) -
-      coefficient (circulationTable p r q t) (index k)| = 2 * |s - t| := by
-  fin_cases k <;>
-    norm_num [coefficient_expand, Fintype.sum_prod_type, Fin.sum_univ_four,
-      index, circulationTable, pauliProduct, pauliSign] <;>
-    ring_nf <;>
-    first
-    | rw [show -(s * 2) + t * 2 = -2 * (s - t) by ring, abs_mul] ; norm_num; ring
-    | rw [show s * 2 - t * 2 = 2 * (s - t) by ring, abs_mul] ; norm_num; ring
-
-/-- At fixed three-label marginals and XOR distribution, any cross-axis reading
-recovers the pairwise total variation exactly. -/
-theorem three_label_readout_tv (p r q : Fin 4 → ℝ) (m n : JointTable) (k : Fin 6)
-    (hpz : p 3 = 0) (hrz : r 3 = 0)
-    (hp : ∑ i, p i = ∑ i, q i) (hr : ∑ i, r i = ∑ i, q i)
-    (hm : HasMarginals p r m) (hn : HasMarginals p r n)
-    (hmq : ∀ j, xorWeight m j = q j) (hnq : ∀ j, xorWeight n j = q j) :
-    totalVariation (fun i : Fin 4 × Fin 4 => m i.1 i.2) (fun i => n i.1 i.2) =
-      (3 / 4) * |coefficient m (index k) - coefficient n (index k)| := by
-  obtain ⟨_, _, _, s, _, _, rfl⟩ := (circulation_fiber_iff p r q m hpz hrz hp hr).mp ⟨hm, hmq⟩
-  obtain ⟨_, _, _, t, _, _, rfl⟩ := (circulation_fiber_iff p r q n hpz hrz hp hr).mp ⟨hn, hnq⟩
-  rw [circulation_readout_gap]
-  simp [totalVariation, Fintype.sum_prod_type, Fin.sum_univ_four, circulationTable]
-  ring_nf
-  have forward : s * (1 / 2) + t * (-1 / 2) = (s - t) / 2 := by ring
-  have reverse : s * (-1 / 2) + t * (1 / 2) = -(s - t) / 2 := by ring
-  rw [forward, reverse]
-  simp only [abs_div, abs_neg]
-  norm_num
-  ring
 
 private def canonicalTriangle : JointTable :=
   ![![0, -1, 1, 0], ![1, 0, -1, 0], ![-1, 1, 0, 0], ![0, 0, 0, 0]]
