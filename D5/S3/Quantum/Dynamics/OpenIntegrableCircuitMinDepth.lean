@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The minimum depth of the open-boundary integrable quantum circuits of Garcia Fernandez, Paletta and Retore with kappa sites carrying -kappa among N sites is floor(N/(kappa + 1)) + 1 whenever 1 <= kappa and 2 kappa <= N. -/
+   digest: The minimum depth of the open-boundary integrable quantum circuits of Garcia Fernandez, Paletta and Retore with kappa sites carrying -kappa among N sites is floor(N/(kappa + 1)) + 1 whenever 1 <= kappa and 2 kappa <= N. For every placement the exact layer cap bounds all constant-sign edge intervals, and the full-cardinality minimum is floor(N/(min(kappa,N-kappa)+1))+1. -/
 
 /-
 proof_shape: result: content
@@ -52,10 +52,11 @@ private def pathOrder (N : ℕ) (S : Finset ℕ) : List ℕ :=
 private def timeKey (N : ℕ) (S : Finset ℕ) (k : ℕ) : ℕ :=
   if k = 0 then N + 1 else if k ∈ S then N + 1 + k else N - k
 
-/-- For `1 ≤ κ` and `2κ ≤ N`, the least depth over the configurations of `κ` sites is
-`⌊N/(κ + 1)⌋ + 1`. -/
-theorem result (N κ : ℕ) (hκ : 1 ≤ κ) (hN : 2 * κ ≤ N) : minDepth N κ = N / (κ + 1) + 1 := by
-  have hN1 : 1 ≤ N := by omega
+/-- For a positive chain the actual gate list admits a schedule precisely when its
+path vertices admit a layer map respecting the orientation of every edge. -/
+theorem runsIn_iff_pathLayers (N : ℕ) (hN1 : 1 ≤ N) (S : Finset ℕ) (L : ℕ) :
+    RunsIn N (circuit N S) L ↔ ∃ g : ℕ → ℕ, (∀ k ≤ N, g k < L) ∧
+      ∀ k < N, if k + 1 ∈ S then g k < g (k + 1) else g (k + 1) < g k := by
   have mem_pathOrder : ∀ (S : Finset ℕ) (k : ℕ), k ∈ pathOrder N S ↔ k ≤ N := by
     intro S k
     simp only [pathOrder, List.mem_append, List.mem_reverse, List.mem_filter,
@@ -156,76 +157,77 @@ theorem result (N κ : ℕ) (hκ : 1 ≤ κ) (hN : 2 * κ ≤ N) : minDepth N κ
       omega
   -- a layering of the circuit is a labelling of the sites, increasing along each step `k → k + 1`
   -- into `S` and decreasing along each other step
-  have runsIn_iff_pathLayers : ∀ (S : Finset ℕ) (L : ℕ),
-      RunsIn N (circuit N S) L ↔ ∃ g : ℕ → ℕ, (∀ k ≤ N, g k < L) ∧
-        ∀ k < N, if k + 1 ∈ S then g k < g (k + 1) else g (k + 1) < g k := by
-    intro S L
-    rw [circuit_eq_pathOrder S]
-    have hget (i : ℕ) (hi : i < (pathOrder N S).length) :
-        ((pathOrder N S).map (pathGate N)).getD i Gate.K1 =
-          pathGate N (pathOrder N S)[i] := by
-      rw [← List.getElem_eq_getD (h := by simpa using hi)]
-      simp
-    constructor
-    · rintro ⟨f, hf, ho⟩
-      simp only [List.length_map] at hf ho
-      have hidx (k : ℕ) (hk : k ≤ N) :
-          (pathOrder N S).idxOf k < (pathOrder N S).length :=
-        List.idxOf_lt_length_of_mem ((mem_pathOrder S k).mpr hk)
-      have hg (k : ℕ) (hk : k ≤ N) :
-          ((pathOrder N S).map (pathGate N)).getD ((pathOrder N S).idxOf k) Gate.K1 =
-            pathGate N k := by
-        rw [hget _ (hidx k hk), List.getElem_idxOf]
-      refine ⟨fun k => f ((pathOrder N S).idxOf k), ?_, ?_⟩
-      · intro k hk
-        exact hf _ (hidx k hk)
-      · intro k hk
-        have hk' : k ≤ N := by omega
-        have hk1 : k + 1 ≤ N := by omega
-        have ht := timeKey_adjacent S k hk
-        have hov := adjacent_overlap k hk
-        by_cases hm : k + 1 ∈ S
-        · simp only [hm, ↓reduceIte] at ht ⊢
-          apply ho _ (hidx (k + 1) hk1) _ (pathOrder_index_lt S k (k + 1) hk' hk1 ht)
-          simpa only [hg k hk', hg (k + 1) hk1] using hov
-        · simp only [hm, ↓reduceIte] at ht ⊢
-          apply ho _ (hidx k hk') _ (pathOrder_index_lt S (k + 1) k hk1 hk' ht)
-          simpa only [hg k hk', hg (k + 1) hk1, Finset.inter_comm] using hov
-    · rintro ⟨g, hg⟩
-      refine ⟨fun i => g ((pathOrder N S).getD i 0), ?_, ?_⟩
-      · intro i hi
-        have hi' : i < (pathOrder N S).length := by simpa using hi
-        dsimp only
-        rw [← List.getElem_eq_getD (h := hi') 0]
-        exact hg.1 _ ((mem_pathOrder S _).mp (List.getElem_mem hi'))
-      · intro j hj i hij hov
-        have hj' : j < (pathOrder N S).length := by simpa using hj
-        have hi' : i < (pathOrder N S).length := by omega
-        rw [hget i hi', hget j hj'] at hov
-        dsimp only
-        rw [← List.getElem_eq_getD (h := hi') 0, ← List.getElem_eq_getD (h := hj') 0]
-        have ht := List.pairwise_iff_getElem.mp (pathOrder_sorted S) i j hi' hj' hij
-        have ha := (mem_pathOrder S _).mp (List.getElem_mem hi')
-        have hb := (mem_pathOrder S _).mp (List.getElem_mem hj')
-        have hne : (pathOrder N S)[i] ≠ (pathOrder N S)[j] := by
-          intro he
-          rw [he] at ht
-          exact Nat.lt_irrefl _ ht
-        rcases overlap_adjacent _ _ ha hb hne hov with he | he
-        · have hk : (pathOrder N S)[i] < N := by omega
-          have ht' := timeKey_adjacent S (pathOrder N S)[i] hk
-          have hh := hg.2 (pathOrder N S)[i] hk
-          rw [he] at ht' hh
-          split_ifs at ht' hh with hm
-          · exact hh
-          · omega
-        · have hk : (pathOrder N S)[j] < N := by omega
-          have ht' := timeKey_adjacent S (pathOrder N S)[j] hk
-          have hh := hg.2 (pathOrder N S)[j] hk
-          rw [he] at ht' hh
-          split_ifs at ht' hh with hm
-          · omega
-          · exact hh
+  rw [circuit_eq_pathOrder S]
+  have hget (i : ℕ) (hi : i < (pathOrder N S).length) :
+      ((pathOrder N S).map (pathGate N)).getD i Gate.K1 =
+        pathGate N (pathOrder N S)[i] := by
+    rw [← List.getElem_eq_getD (h := by simpa using hi)]
+    simp
+  constructor
+  · rintro ⟨f, hf, ho⟩
+    simp only [List.length_map] at hf ho
+    have hidx (k : ℕ) (hk : k ≤ N) :
+        (pathOrder N S).idxOf k < (pathOrder N S).length :=
+      List.idxOf_lt_length_of_mem ((mem_pathOrder S k).mpr hk)
+    have hg (k : ℕ) (hk : k ≤ N) :
+        ((pathOrder N S).map (pathGate N)).getD ((pathOrder N S).idxOf k) Gate.K1 =
+          pathGate N k := by
+      rw [hget _ (hidx k hk), List.getElem_idxOf]
+    refine ⟨fun k => f ((pathOrder N S).idxOf k), ?_, ?_⟩
+    · intro k hk
+      exact hf _ (hidx k hk)
+    · intro k hk
+      have hk' : k ≤ N := by omega
+      have hk1 : k + 1 ≤ N := by omega
+      have ht := timeKey_adjacent S k hk
+      have hov := adjacent_overlap k hk
+      by_cases hm : k + 1 ∈ S
+      · simp only [hm, ↓reduceIte] at ht ⊢
+        apply ho _ (hidx (k + 1) hk1) _ (pathOrder_index_lt S k (k + 1) hk' hk1 ht)
+        simpa only [hg k hk', hg (k + 1) hk1] using hov
+      · simp only [hm, ↓reduceIte] at ht ⊢
+        apply ho _ (hidx k hk') _ (pathOrder_index_lt S (k + 1) k hk1 hk' ht)
+        simpa only [hg k hk', hg (k + 1) hk1, Finset.inter_comm] using hov
+  · rintro ⟨g, hg⟩
+    refine ⟨fun i => g ((pathOrder N S).getD i 0), ?_, ?_⟩
+    · intro i hi
+      have hi' : i < (pathOrder N S).length := by simpa using hi
+      dsimp only
+      rw [← List.getElem_eq_getD (h := hi') 0]
+      exact hg.1 _ ((mem_pathOrder S _).mp (List.getElem_mem hi'))
+    · intro j hj i hij hov
+      have hj' : j < (pathOrder N S).length := by simpa using hj
+      have hi' : i < (pathOrder N S).length := by omega
+      rw [hget i hi', hget j hj'] at hov
+      dsimp only
+      rw [← List.getElem_eq_getD (h := hi') 0, ← List.getElem_eq_getD (h := hj') 0]
+      have ht := List.pairwise_iff_getElem.mp (pathOrder_sorted S) i j hi' hj' hij
+      have ha := (mem_pathOrder S _).mp (List.getElem_mem hi')
+      have hb := (mem_pathOrder S _).mp (List.getElem_mem hj')
+      have hne : (pathOrder N S)[i] ≠ (pathOrder N S)[j] := by
+        intro he
+        rw [he] at ht
+        exact Nat.lt_irrefl _ ht
+      rcases overlap_adjacent _ _ ha hb hne hov with he | he
+      · have hk : (pathOrder N S)[i] < N := by omega
+        have ht' := timeKey_adjacent S (pathOrder N S)[i] hk
+        have hh := hg.2 (pathOrder N S)[i] hk
+        rw [he] at ht' hh
+        split_ifs at ht' hh with hm
+        · exact hh
+        · omega
+      · have hk : (pathOrder N S)[j] < N := by omega
+        have ht' := timeKey_adjacent S (pathOrder N S)[j] hk
+        have hh := hg.2 (pathOrder N S)[j] hk
+        rw [he] at ht' hh
+        split_ifs at ht' hh with hm
+        · omega
+        · exact hh
+
+/-- For `1 ≤ κ` and `2κ ≤ N`, the least depth over the configurations of `κ` sites is
+`⌊N/(κ + 1)⌋ + 1`. -/
+theorem result (N κ : ℕ) (hκ : 1 ≤ κ) (hN : 2 * κ ≤ N) : minDepth N κ = N / (κ + 1) + 1 := by
+  have hN1 : 1 ≤ N := by omega
   -- lower bound: every labelling with values below `L` forces `N < (|S| + 1) L`
   have pathLayers_lower : ∀ (S : Finset ℕ) (L : ℕ) (g : ℕ → ℕ), S ⊆ Finset.Icc 1 N →
       ((∀ k ≤ N, g k < L) ∧ ∀ k < N, if k + 1 ∈ S then g k < g (k + 1) else g (k + 1) < g k) →
@@ -361,7 +363,7 @@ theorem result (N κ : ℕ) (hκ : 1 ≤ κ) (hN : 2 * κ ≤ N) : minDepth N κ
   have depth_lower : ∀ S : Finset ℕ, S ⊆ Finset.Icc 1 N →
       N / (S.card + 1) + 1 ≤ depth N (circuit N S) := by
     intro S hS
-    rcases (runsIn_iff_pathLayers S _).mp (runsIn_depth (circuit N S)) with ⟨g, hg⟩
+    rcases (runsIn_iff_pathLayers N hN1 S _).mp (runsIn_depth (circuit N S)) with ⟨g, hg⟩
     have h := pathLayers_lower S _ g hS hg
     have hdiv : N / (S.card + 1) < depth N (circuit N S) :=
       (Nat.div_lt_iff_lt_mul (by omega)).mpr (by simpa [Nat.mul_comm] using h)
@@ -373,7 +375,7 @@ theorem result (N κ : ℕ) (hκ : 1 ≤ κ) (hN : 2 * κ ≤ N) : minDepth N κ
   have hhi : N ≤ (κ + 1) * (N / (κ + 1)) + κ := by omega
   rcases exists_pathLayers (N / (κ + 1)) κ N hq hN hhi with ⟨S, hS, hc, g, hg, _⟩
   have hr : RunsIn N (circuit N S) (N / (κ + 1) + 1) :=
-    (runsIn_iff_pathLayers S _).mpr ⟨g, hg⟩
+    (runsIn_iff_pathLayers N hN1 S _).mpr ⟨g, hg⟩
   have hm : depth N (circuit N S) ∈
       {d | ∃ T : Finset ℕ, T ⊆ Finset.Icc 1 N ∧ T.card = κ ∧ depth N (circuit N T) = d} :=
     ⟨S, hS, hc, rfl⟩
@@ -382,5 +384,228 @@ theorem result (N κ : ℕ) (hκ : 1 ≤ κ) (hN : 2 * κ ≤ N) : minDepth N κ
   · apply le_csInf ⟨_, hm⟩
     rintro d ⟨T, hT, hcard, rfl⟩
     simpa only [hcard] using depth_lower T hT
+
+/-- Every constant-sign interval of edges has length strictly below the layer cap. -/
+def RunCap (N : ℕ) (S : Finset ℕ) (L : ℕ) : Prop :=
+  ∀ a b : ℕ, a ≤ b → b ≤ N →
+    ((∀ j, a < j → j ≤ b → j ∈ S) ∨ (∀ j, a < j → j ≤ b → j ∉ S)) →
+      b - a < L
+
+private def plusSuffix (S : Finset ℕ) : ℕ → ℕ
+  | 0 => 0
+  | i + 1 => if i + 1 ∈ S then plusSuffix S i + 1 else 0
+
+private def minusPrefix (S : Finset ℕ) (i : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => if i + 1 ∈ S then 0 else minusPrefix S (i + 1) n + 1
+
+private theorem plusSuffix_spec (S : Finset ℕ) (i : ℕ) :
+    plusSuffix S i ≤ i ∧
+    ∀ j, i - plusSuffix S i < j → j ≤ i → j ∈ S := by
+  induction i with
+  | zero => simp [plusSuffix]; omega
+  | succ i ih =>
+    simp only [plusSuffix]
+    split_ifs with h
+    · constructor
+      · omega
+      · intro j hj hj'
+        by_cases he : j = i + 1
+        · simpa [he] using h
+        · apply ih.2 j <;> omega
+    · simp; omega
+
+private theorem minusPrefix_spec (S : Finset ℕ) (i n : ℕ) :
+    minusPrefix S i n ≤ n ∧
+    ∀ j, i < j → j ≤ i + minusPrefix S i n → j ∉ S := by
+  induction n generalizing i with
+  | zero => simp [minusPrefix]; omega
+  | succ n ih =>
+    simp only [minusPrefix]
+    split_ifs with h
+    · simp; omega
+    · have hp := ih (i + 1)
+      constructor
+      · omega
+      · intro j hj hj'
+        by_cases he : j = i + 1
+        · simpa [he] using h
+        · apply hp.2 j <;> omega
+
+private theorem runCap_iff_pathLayers (N : ℕ) (S : Finset ℕ) (L : ℕ) :
+    RunCap N S L ↔ ∃ g : ℕ → ℕ, (∀ k ≤ N, g k < L) ∧
+      ∀ k < N, if k + 1 ∈ S then g k < g (k + 1) else g (k + 1) < g k := by
+  constructor
+  · intro h
+    refine ⟨fun i => max (plusSuffix S i) (minusPrefix S i (N - i)), ?_, ?_⟩
+    · intro i hi
+      have hp := plusSuffix_spec S i
+      have hm := minusPrefix_spec S i (N-i)
+      have hp' := h (i - plusSuffix S i) i (by omega) hi (Or.inl hp.2)
+      have hm' := h i (i + minusPrefix S i (N-i)) (by omega) (by omega) (Or.inr hm.2)
+      exact max_lt (by omega) (by omega)
+    · intro k hk
+      have he : N - k = (N - (k + 1)) + 1 := by omega
+      by_cases hs : k + 1 ∈ S
+      · simp only [hs, ↓reduceIte, plusSuffix, he, minusPrefix, max_eq_left (Nat.zero_le _)]
+        exact lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_left _ _)
+      · simp only [hs, ↓reduceIte, plusSuffix, he, minusPrefix, zero_max]
+        exact lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_right _ _)
+  · rintro ⟨g, hg, ho⟩ a b hab hb hr
+    rcases hr with hp | hm
+    · have chain : ∀ d, a + d ≤ b → g a + d ≤ g (a + d) := by
+        intro d
+        induction d with
+        | zero => simp
+        | succ d ih =>
+          intro hd
+          have he := ho (a + d) (by omega)
+          rw [if_pos (hp _ (by omega) (by omega))] at he
+          have hi := ih (by omega)
+          have heq : a + (d + 1) = a + d + 1 := by omega
+          rw [heq]
+          omega
+      have h := chain (b-a) (by omega)
+      have he : a + (b-a) = b := by omega
+      rw [he] at h
+      have := hg b hb
+      omega
+    · have chain : ∀ d, a + d ≤ b → g (a + d) + d ≤ g a := by
+        intro d
+        induction d with
+        | zero => simp
+        | succ d ih =>
+          intro hd
+          have he := ho (a + d) (by omega)
+          rw [if_neg (hm _ (by omega) (by omega))] at he
+          have hi := ih (by omega)
+          have heq : a + (d + 1) = a + d + 1 := by omega
+          rw [heq]
+          omega
+      have h := chain (b-a) (by omega)
+      have := hg a (by omega)
+      omega
+
+private theorem runsIn_zero (S : Finset ℕ) (L : ℕ) :
+    RunsIn 0 (circuit 0 S) L ↔ 0 < L := by
+  have aux (w : List Gate) (hw : w = [Gate.K1, Gate.KN] ∨ w = [Gate.KN, Gate.K1]) :
+      RunsIn 0 w L ↔ 0 < L := by
+    constructor
+    · rintro ⟨f, hf, _⟩
+      have h : 0 < w.length := by rcases hw with h|h <;> simp [h]
+      exact Nat.zero_lt_of_lt (hf 0 h)
+    · intro h
+      refine ⟨fun _ => 0, fun _ _ => h, ?_⟩
+      rcases hw with rfl | rfl <;> intro j hj i hij hov <;>
+        have hj' : j = 1 := by simp at hj; omega
+      all_goals have hi' : i = 0 := by omega
+      all_goals subst j; subst i; simp [Gate.sites] at hov
+  apply aux
+  by_cases h : 0 ∈ S <;> simp [circuit, h]
+
+/-- The fixed circuit fits in L layers exactly when every constant-sign interval of
+edges has length below L. The empty interval requires a positive layer count. -/
+theorem runsIn_iff_runCap (N : ℕ) (S : Finset ℕ) (L : ℕ) :
+    RunsIn N (circuit N S) L ↔ RunCap N S L := by
+  by_cases h : N = 0
+  · subst N
+    rw [runsIn_zero]
+    constructor
+    · intro h a b hab hb _
+      omega
+    · intro h
+      simpa using h 0 0 (by omega) (by omega) (Or.inl (by omega))
+  · exact (runsIn_iff_pathLayers N (by omega) S L).trans
+      (runCap_iff_pathLayers N S L).symm
+
+/-- Exact depth in terms of all constant-sign intervals, including the empty interval. -/
+theorem depth_le_iff_runCap (N : ℕ) (S : Finset ℕ) (L : ℕ) :
+    depth N (circuit N S) ≤ L ↔ RunCap N S L := by
+  constructor
+  · intro h
+    have hr : RunsIn N (circuit N S) (depth N (circuit N S)) := by
+      change sInf {l | RunsIn N (circuit N S) l} ∈ {l | RunsIn N (circuit N S) l}
+      exact Nat.sInf_mem ⟨_, id, fun _ h => h, fun _ _ _ h _ => h⟩
+    have hc := (runsIn_iff_runCap N S _).mp hr
+    intro a b hab hb hs
+    exact (hc a b hab hb hs).trans_le h
+  · intro h
+    exact Nat.sInf_le ((runsIn_iff_runCap N S L).mpr h)
+
+private theorem mem_complement_edge (N : ℕ) (S : Finset ℕ) (j : ℕ)
+    (hj : 1 ≤ j) (hjN : j ≤ N) :
+    j ∈ Finset.Icc 1 N \ S ↔ j ∉ S := by
+  simp [Finset.mem_sdiff, Finset.mem_Icc, hj, hjN]
+
+/-- Exchanging the two signs preserves the depth of the actual fixed schedule. -/
+theorem depth_complement (N : ℕ) (S : Finset ℕ) :
+    depth N (circuit N (Finset.Icc 1 N \ S)) = depth N (circuit N S) := by
+  have hc (L : ℕ) : RunCap N (Finset.Icc 1 N \ S) L ↔ RunCap N S L := by
+    constructor <;> intro h a b ha hb hs <;> apply h a b ha hb
+    · rcases hs with hs | hs
+      · exact Or.inr fun j hj hjb hm =>
+          (mem_complement_edge N S j (by omega) (by omega)).mp hm (hs j hj hjb)
+      · exact Or.inl fun j hj hjb =>
+          (mem_complement_edge N S j (by omega) (by omega)).mpr (hs j hj hjb)
+    · rcases hs with hs | hs
+      · exact Or.inr fun j hj hjb => (mem_complement_edge N S j (by omega) (by omega)).mp (hs j hj hjb)
+      · exact Or.inl fun j hj hjb => by
+          by_contra hn
+          exact hs j hj hjb ((mem_complement_edge N S j (by omega) (by omega)).mpr hn)
+  apply le_antisymm
+  · apply (depth_le_iff_runCap N _ _).mpr
+    exact (hc _).mpr ((depth_le_iff_runCap N _ _).mp le_rfl)
+  · apply (depth_le_iff_runCap N _ _).mpr
+    exact (hc _).mp ((depth_le_iff_runCap N _ _).mp le_rfl)
+
+private theorem card_complement (N : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.Icc 1 N) :
+    (Finset.Icc 1 N \ S).card = N - S.card := by
+  rw [Finset.card_sdiff_of_subset hS, Nat.card_Icc]
+  congr 1
+
+private theorem minDepth_complement (N κ : ℕ) (hκ : κ ≤ N) :
+    minDepth N (N - κ) = minDepth N κ := by
+  unfold minDepth
+  congr 1
+  ext d
+  constructor <;> rintro ⟨S, hS, hc, hd⟩
+  all_goals
+    refine ⟨Finset.Icc 1 N \ S, Finset.sdiff_subset, ?_, ?_⟩
+    · rw [card_complement N S hS, hc] <;> omega
+    · exact (depth_complement N S).trans hd
+
+private theorem depth_empty (N : ℕ) : depth N (circuit N ∅) = N + 1 := by
+  apply le_antisymm
+  · apply (depth_le_iff_runCap N _ _).mpr
+    intro a b hab hb _
+    omega
+  · have h := (depth_le_iff_runCap N ∅ _).mp le_rfl
+    have hh := h 0 N (by omega) le_rfl (Or.inr (by simp))
+    omega
+
+private theorem minDepth_zero (N : ℕ) : minDepth N 0 = N + 1 := by
+  have hm : N + 1 ∈ {d | ∃ S : Finset ℕ, S ⊆ Finset.Icc 1 N ∧
+      S.card = 0 ∧ depth N (circuit N S) = d} :=
+    ⟨∅, by simp, by simp, depth_empty N⟩
+  apply le_antisymm (Nat.sInf_le hm)
+  apply le_csInf ⟨_, hm⟩
+  rintro d ⟨S, _, hc, rfl⟩
+  rw [Finset.card_eq_zero.mp hc, depth_empty]
+
+/-- Minimum depth at every feasible cardinality, including either monochromatic chain
+and the zero-edge chain. -/
+theorem minDepth_all (N κ : ℕ) (hκ : κ ≤ N) :
+    minDepth N κ = N / (min κ (N - κ) + 1) + 1 := by
+  by_cases h : κ ≤ N - κ
+  · rw [min_eq_left h]
+    by_cases hz : κ = 0
+    · subst κ
+      simpa using minDepth_zero N
+    · exact result N κ (by omega) (by omega)
+  · rw [min_eq_right (by omega : N - κ ≤ κ), ← minDepth_complement N κ hκ]
+    by_cases hz : N - κ = 0
+    · rw [hz]
+      simpa using minDepth_zero N
+    · exact result N (N - κ) (by omega) (by omega)
 
 end D5.S3.Quantum.Dynamics.OpenIntegrableCircuitMinDepth
