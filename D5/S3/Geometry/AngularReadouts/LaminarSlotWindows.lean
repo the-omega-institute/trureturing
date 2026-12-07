@@ -31,7 +31,7 @@ theorem bounds (ws : List Window) {a b : ℕ} (h : a+1 < b) :
   have mem := (cut_mem ws a b (divider ws a b)).mp (List.max_mem (l:=cuts ws a b) (by simp [cuts]))
   rcases mem with eq|⟨w,_,_,lo,hi,eq⟩ <;> omega
 
-private theorem separates (ws : List Window) (lam : Laminar ws) {a b : ℕ}
+theorem separates (ws : List Window) (lam : Laminar ws) {a b : ℕ}
     {w : Window} (hw : w ∈ ws) (lo : a ≤ w.first) (hi : w.last ≤ b) :
     w.last ≤ divider ws a b ∨ divider ws a b ≤ w.first ∨ (w.first=a ∧ w.last=b) := by
   let m := divider ws a b
@@ -50,11 +50,11 @@ private theorem separates (ws : List Window) (lam : Laminar ws) {a b : ℕ}
     unfold compatible at rel
     omega
 
-private def target (w : Window) := obs w.color - 1
+def target (w : Window) := obs w.color - 1
 def whole (ws : List Window) (a b : ℕ) (r : Fin 9) : Bool :=
   ws.all (fun w => decide (w.first=a ∧ w.last=b → r=target w))
 
-private theorem whole_iff (ws : List Window) (a b : ℕ) (r : Fin 9) :
+theorem whole_iff (ws : List Window) (a b : ℕ) (r : Fin 9) :
     whole ws a b r = true ↔ ∀ w ∈ ws, w.first=a → w.last=b → r=target w := by
   simp only [whole,List.all_eq_true,decide_eq_true_eq,and_imp]
 
@@ -62,7 +62,7 @@ def digits : Option Name → Finset (Fin 9)
   | none => Finset.univ
   | some s => {delta s,-delta s}
 
-private theorem mem_digits (s : Option Name) (r : Fin 9) : r ∈ digits s ↔ step s r := by
+theorem mem_digits (s : Option Name) (r : Fin 9) : r ∈ digits s ↔ step s r := by
   cases s <;> simp [digits,step]
 
 /-- A state is the total displacement of a segment. -/
@@ -80,7 +80,7 @@ def values (mask : ℕ → Option Name) (ws : List Window) (a : ℕ) (len : ℕ)
 termination_by len
 decreasing_by all_goals dsimp [m,b] at hm; omega
 
-private def localPath (mask : ℕ → Option Name) (ws : List Window) (a b : ℕ) (p : ℕ → Fin 9) :=
+def localPath (mask : ℕ → Option Name) (ws : List Window) (a b : ℕ) (p : ℕ → Fin 9) :=
   (∀ i, a ≤ i → i < b → step (mask i) (p (i+1)-p i)) ∧
   ∀ w ∈ ws, a ≤ w.first → w.first < w.last → w.last ≤ b → p w.last-p w.first=target w
 
@@ -191,7 +191,7 @@ private theorem endpoint_eq {n : ℕ} (p : Path n) (w : Window) (fit : Fits n w)
   · intro h
     rw [show 1+p (cut n w.last)-p (cut n w.first) = 1+(p (cut n w.last)-p (cut n w.first)) by abel,h]; abel
 
-private theorem raw (mask : Array (Option Name)) (ws : List Window)
+theorem raw (mask : Array (Option Name)) (ws : List Window)
     (fit : ∀ w ∈ ws, Fits mask.size w) (empty : ∀ w ∈ ws, w.first=w.last → target w=0) :
     (∃ p, localPath (fun i => mask.getD i none) ws 0 mask.size p) ↔
     feasible (fun i : Fin mask.size => mask[i]) ws := by
