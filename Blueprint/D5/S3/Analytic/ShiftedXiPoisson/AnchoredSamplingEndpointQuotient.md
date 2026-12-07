@@ -1,0 +1,26 @@
+# A unique minimizing ratio for the endpoint quotient
+
+## Abstract
+
+The sharp endpoint quadratic cost gap
+
+**Theorem 1.1 (Strict convexity and attainment).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingEndpointQuotient.endpoint_gap_quotient_unique`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingEndpointQuotient.endpoint_gap_quotient_unique` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For the original three readings with common absolute tolerance and multiplicity cap three at t = y = 1, write C(1,r,1) = 6F(r) + 1/2 and let a be the original cost-minimizing inner ratio. Divide F(r) − F(a) by (r − a)² and extend the quotient at a by F″(a)/2. Its strict convexity on (0,1) implies uniqueness of its attained minimum, at a ratio b < 1491/2116 < a. The attained value k belongs to [64,69). Hence C(1,r,1) ≥ C(1,a,1) + 6k(r − a)² on (0,1).
+
+The integral Taylor remainder represents the quotient as the integral ∫₀¹ (1 − s)F″((1 − s)a + sr) ds. The weight has total mass 1/2. A sum of squares proves the mixed fourth derivative term nonnegative after clearing positive factors. The remaining reciprocal terms have strictly positive fourth derivatives, so F⁽⁴⁾ > 0. This gives strict convexity of the quotient.
+
+The derivative signs at v = 1491/2116 put v below a and bound the curvature by more than 138 at and to the right of v. The strict comparison at coefficient 69 gives a nonempty sublevel, contained in a compact subinterval by the reciprocal terms at both ends. The resulting minimum characterizes the coefficient at t = y = 1. The exact value and comparison with smaller scales remain open.
+
+## References
+
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingEndpointQuotient.endpoint_gap_quotient_unique`
+- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness](AnchoredSamplingUniqueness.md)

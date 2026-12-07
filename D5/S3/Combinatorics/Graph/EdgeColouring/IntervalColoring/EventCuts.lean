@@ -25,6 +25,7 @@ set_option autoImplicit false
 
 namespace IntervalColoring
 open Finset
+open scoped BigOperators
 
 private structure Event (n : ℕ) where
   vertex : Vertex n
@@ -276,5 +277,154 @@ theorem Coloring.exists_cut_profile (G : Coloring n span) : ∃ y : Fin span →
       omega
     · have hd := cut_distance_le G (2*coord G t) (2*x) (by omega)
       omega
+
+
+/-- The refined path retains the actual half-cardinality at every even cut, including
+empty cuts, and the number of colors in every overlapping window. -/
+structure RefinedCutProfile (n : Nat) (coord : Fin span → Nat) (b : Nat → Nat) : Prop where
+  coords : ∀ t, 1 ≤ coord t ∧ coord t < n
+  widths : ∀ x ≤ n, b x ≤ x ∧ x + b x ≤ n
+  zero : ∀ x, 0 < x → x < n → b x = 0 → ∀ t, coord t ≠ x
+  capacity : ∀ x, 0 < x → x < n → 0 < b x →
+    (∑ t, weight x (b x) (coord t)) ≤ (b x : Int) * (2 * (b x : Int)-1)
+  adjacent : ∀ x < n, b x ≤ b (x+1)+1 ∧ b (x+1) ≤ b x+1
+  window : ∀ x y, 0 < x → x ≤ y → y < n → y-x < b x+b y →
+    (univ.filter (fun t : Fin span => x ≤ coord t ∧ coord t ≤ y)).card ≤
+      min (n-1) (y-x+b x+b y-1)
+
+/-- Lin's overlapping-window bound on the actual refined event path. -/
+theorem Coloring.exists_refined_cut_profile (G : Coloring n span) :
+    ∃ c : Fin span → Nat, ∃ b : Nat → Nat, RefinedCutProfile n c b := by
+  classical
+  let b (x : Nat) := (atCut G (2*x)).card / 2
+  have shape (x : Nat) (hx : x ≤ n) :
+      (atCut G (2*x)).card = 2*b x ∧ b x ≤ x ∧ x+b x ≤ n := by
+    obtain ⟨w, hw, hl, hr⟩ := cut_shape G x hx
+    dsimp [b]
+    omega
+  have counts (x : Nat) (hx : x ≤ n) :
+      (entered G (2*x)).card = x+b x ∧ (exited G (2*x)).card = x-b x := by
+    have hp := prefix_card G (2*x) (by omega)
+    have ha := active_cut_card G (2*x) (by omega)
+    have hs := shape x hx
+    omega
+  have enteredMono {x y : Nat} (h : x ≤ y) : entered G (2*x) ⊆ entered G (2*y) := by
+    intro v hv
+    simp only [entered, mem_filter, mem_univ, true_and] at hv ⊢
+    omega
+  have exitedMono {x y : Nat} (h : x ≤ y) : exited G (2*x) ⊆ exited G (2*y) := by
+    intro v hv
+    simp only [exited, mem_filter, mem_univ, true_and] at hv ⊢
+    omega
+  refine ⟨coord G, b, ⟨coord_bounds G, fun x hx => (shape x hx).2, ?_, ?_, ?_, ?_⟩⟩
+  · intro x hx hx' hz t ht
+    have hp := active_positive G t
+    rw [← atCut_coord G t, ht, (shape x (by omega)).1, hz] at hp
+    omega
+  · intro x hx hx' hb
+    apply G.sum_weight_le_cap (coord G) x (b x) (atCut G (2*x)) (shape x (by omega)).1
+    intro t
+    rw [← atCut_coord G t]
+    by_cases h : x ≤ coord G t
+    · have hd := cut_distance_le G (2*x) (2*coord G t) (by omega)
+      omega
+    · have hd := cut_distance_le G (2*coord G t) (2*x) (by omega)
+      omega
+  · intro x hx
+    have h₁ := shape x (by omega)
+    have h₂ := shape (x+1) (by omega)
+    have hdist := cut_distance_le G (2*x) (2*(x+1)) (by omega)
+    have hsub₁ := Finset.card_sdiff_add_card_eq_card
+      (show atCut G (2*x) ∩ atCut G (2*(x+1)) ⊆ atCut G (2*x) from inter_subset_left)
+    have hsub₂ := Finset.card_sdiff_add_card_eq_card
+      (show atCut G (2*x) ∩ atCut G (2*(x+1)) ⊆ atCut G (2*(x+1)) from inter_subset_right)
+    rw [show atCut G (2*x) \ (atCut G (2*x) ∩ atCut G (2*(x+1))) =
+      atCut G (2*x) \ atCut G (2*(x+1)) by ext v; simp] at hsub₁
+    rw [show atCut G (2*(x+1)) \ (atCut G (2*x) ∩ atCut G (2*(x+1))) =
+      atCut G (2*(x+1)) \ atCut G (2*x) by ext v; simp] at hsub₂
+    omega
+  · intro x y hx hxy hy hover
+    have hc₁ := counts x (by omega)
+    have hc₂ := counts y (by omega)
+    have hlt : (exited G (2*y)).card < (entered G (2*x)).card := by omega
+    have hnsub : ¬ entered G (2*x) ⊆ exited G (2*y) :=
+      fun h => (not_le_of_gt hlt) (card_le_card h)
+    obtain ⟨v, hvx, hvy⟩ := not_subset.mp hnsub
+    let T : Finset (Fin span) := univ.filter (fun t => x ≤ coord G t ∧ coord G t ≤ y)
+    let S := entered G (2*y) \ exited G (2*x)
+    have hvS : v ∈ S := by
+      apply mem_sdiff.mpr
+      exact ⟨enteredMono hxy hvx, fun h => hvy (exitedMono hxy h)⟩
+    have hvActive (t : Fin span) (ht : t ∈ T) : v ∈ G.active (t.val+1) := by
+      have h := (mem_filter.mp ht).2
+      rw [← atCut_coord G t]
+      exact mem_sdiff.mpr ⟨enteredMono h.1 hvx, fun h' => hvy (exitedMono h.2 h')⟩
+    have edgeExists (t : Fin span) (ht : t ∈ T) :
+        ∃ e ∈ G.edges, G.color e = t.val+1 ∧ v ∈ ends e := by
+      exact (G.spectrum v (t.val+1)).mpr ((G.mem_active v (t.val+1)).mp (hvActive t ht))
+    let edge (t : Fin span) : Pair n :=
+      if ht : t ∈ T then (edgeExists t ht).choose else (v,v)
+    have he (t : Fin span) (ht : t ∈ T) :
+        edge t ∈ G.edges ∧ G.color (edge t) = t.val+1 ∧ v ∈ ends (edge t) := by
+      simpa [edge, dite_eq_left ht] using (edgeExists t ht).choose_spec
+    let neighbor (t : Fin span) : Vertex n :=
+      if (edge t).1 = v then (edge t).2 else (edge t).1
+    have hn (t : Fin span) (ht : t ∈ T) :
+        neighbor t ∈ ends (edge t) ∧ neighbor t ≠ v := by
+      have hev := (he t ht).2.2
+      have hord := G.ordered _ (he t ht).1
+      simp only [ends, mem_insert, mem_singleton] at hev ⊢
+      unfold neighbor
+      split <;> simp_all
+      · exact ne_of_gt hord
+    have hnmem (t : Fin span) (ht : t ∈ T) : neighbor t ∈ S.erase v := by
+      have hact : neighbor t ∈ G.active (t.val+1) :=
+        mem_biUnion.mpr ⟨edge t, mem_filter.mpr ⟨(he t ht).1, (he t ht).2.1⟩, (hn t ht).1⟩
+      rw [← atCut_coord G t] at hact
+      have h := (mem_filter.mp ht).2
+      obtain ⟨hen, hex⟩ := mem_sdiff.mp hact
+      exact mem_erase.mpr ⟨(hn t ht).2, mem_sdiff.mpr
+        ⟨enteredMono h.2 hen, fun hh => hex (exitedMono h.1 hh)⟩⟩
+    have hinj : Set.InjOn neighbor T := by
+      intro t ht u hu heq
+      have hte := (he t ht).2.2
+      have hue := (he u hu).2.2
+      have hto := G.ordered _ (he t ht).1
+      have huo := G.ordered _ (he u hu).1
+      simp only [ends, mem_insert, mem_singleton] at hte hue
+      have hedge : edge t = edge u := by
+        unfold neighbor at heq
+        by_cases ht₁ : (edge t).1 = v <;> by_cases hu₁ : (edge u).1 = v
+        · simp [ht₁, hu₁] at heq
+          exact Prod.ext (ht₁.trans hu₁.symm) heq
+        · simp [ht₁, hu₁] at heq
+          have hu₂ : (edge u).2 = v := hue.resolve_left (fun h => hu₁ h.symm) |>.symm
+          exfalso
+          rw [ht₁] at hto
+          rw [← heq, hu₂] at huo
+          exact (not_lt_of_ge huo.le) hto
+        · simp [ht₁, hu₁] at heq
+          have ht₂ : (edge t).2 = v := hte.resolve_left (fun h => ht₁ h.symm) |>.symm
+          exfalso
+          rw [hu₁] at huo
+          rw [heq, ht₂] at hto
+          exact (not_lt_of_ge hto.le) huo
+        · simp [ht₁, hu₁] at heq
+          have ht₂ : (edge t).2 = v := hte.resolve_left (fun h => ht₁ h.symm) |>.symm
+          have hu₂ : (edge u).2 = v := hue.resolve_left (fun h => hu₁ h.symm) |>.symm
+          exact Prod.ext heq (ht₂.trans hu₂.symm)
+      apply Fin.ext
+      have h₁ := (he t ht).2.1
+      have h₂ := (he u hu).2.1
+      rw [hedge, h₂] at h₁
+      omega
+    have hwindow : T.card ≤ (S.erase v).card := card_le_card_of_injOn neighbor hnmem hinj
+    have hS : S.card + (exited G (2*x)).card = (entered G (2*y)).card :=
+      card_sdiff_add_card_eq_card
+        ((exited_subset_entered G (2*x)).trans (enteredMono hxy))
+    have hcard : (S.erase v).card = S.card-1 := card_erase_of_mem hvS
+    have hSn : S.card ≤ n := by simpa using card_le_univ S
+    change T.card ≤ _
+    omega
 
 end IntervalColoring

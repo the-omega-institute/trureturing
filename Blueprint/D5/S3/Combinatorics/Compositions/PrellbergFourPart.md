@@ -60,11 +60,24 @@ The cut bijection represents all compositions by lattice points. The Gaussian re
 
 Write S(r,d) for the sum of q^(jd) over 0≤j<r. For a correction chain, the old rank polynomial is q^(2i)S(C,1) and the transported polynomial is q^(2i)S(C,4). For a residual path with initial rank r, the two polynomials are q^r S(4,1) and q^r S(4,C). The equality S(4,1)S(C,4)=S(C,1)S(4,C) follows from the geometric-series formula. Summing the cross-multiplied equalities over the disjoint covering proves the identity.
 
+**Theorem 1.5 (Geometric series with step d).**
+
+Lean statement: `D5/S3/Combinatorics/Compositions/PrellbergFourPart.series_mul_step`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Compositions/PrellbergFourPart.series_mul_step` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For natural r and d, write S(r,d) for the sum of q^(jd) over 0≤j<r. Multiplying S(r,d) by q^d−1 gives q^(rd)−1 by telescoping.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergFourPart.Composition`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergFourPart.compositionPolynomial`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergFourPart.composition_identity`
+- Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergFourPart.series_mul_step`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergFourPart.statistic`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergFourPartEven.composition_identity`
 - Dependency: [D5/S3/Combinatorics/Compositions/PrellbergFourPartClassifier](PrellbergFourPartClassifier.md)

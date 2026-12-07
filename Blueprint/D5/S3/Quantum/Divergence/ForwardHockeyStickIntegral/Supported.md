@@ -54,6 +54,22 @@ For the sharp lower bound, replace the output curve by its chord spline and the 
 
 The Library gives the exact observation model, the finite sizes, and the strict example. The finite-record bounds are a theory continuation of the support-aware integral identity.
 
+## Relative entropy loss from balanced binary records
+
+On finite bipartite states with maximally mixed marginals, the complete labeled Shannon entropies of balanced binary product projective measurements determine the centered state up to reflection through the maximally mixed state. The support-curve slope law of a signed perturbation gives both relative entropies of its reflection pair. Positive trace-preserving maps order the input and output slope laws in convex order.
+
+The sharp supremum of the difference in relative entropy loss is approximately 0.2363364626 nats over finite quantum channels. With equal input von Neumann entropy it is approximately 0.1792393906 nats. The output reference is the channel image of the maximally mixed input. Two scalar supporting lines give the upper bounds and finite local pinching constructions approach them.
+
+The minimum projective record arity for approaching the first gap is five. For the equal-entropy gap it is three with only entropy equality, four with full spectral equality, and seven for pairs given by a traceless Hermitian involution. The lower bounds hold for global pinching. Local constructions can have equal-rank record sectors, giving identical uniform environment outputs for both states.
+
+For two or more pairwise mutually unbiased bases on the measured site, the local pinching outputs share a second-moment budget. A scalar quadratic majorant bounds the sum of their loss ambiguities using the input purity. For two bases and equal input von Neumann entropy, the sharp supremum is 0.3241175689 nats. A conditional third-moment estimate and a cubic entropy majorant give the upper bound. Finite reflected involutions in complementary tensor product bases approach it.
+
+For arbitrary input entropies the exact joint two-basis supremum is about 0.422696948974 nats. The proof uses a positive exponential series, Golden–Thompson, and a sharp scalar affine bound after conditional expectation. Finite commuting examples approach the supremum, which is unattained in finite dimensions. For input spectrum minus one and four fifths, the exact joint value is 0.4177708327 nats, attained in equal local dimension 18.
+
+For commuting pinching outputs the full optimization equals a classical product-grid problem. The conditional row and column means give the measured spectra, and the concave envelope of the odd entropy gives the largest input contribution at each cell. A finite-dimensional construction realizes this envelope in the supremum. An additive dual kernel and certified saddle analysis give the exact commuting supremum of about 0.422696948974 nats. A symmetric two-by-two grid realizes this value in the classical optimization.
+
+The proofs use the supported integral above and the finite coordinate pinching model. The Library gives the exact constants and the formalization targets.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Divergence/ForwardHockeyStickIntegral/Supported.integral_forwardProfile_eq_umegaki_of_support`

@@ -1944,7 +1944,7 @@ in the 21, 41 and 65 seven-label graphs with five, six or seven
 nonflat edges. No graph passes the ordered rank bound. Hence at
 least eight internal nonflat neighbour edges are required.
 
-[Cap proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7445791201)
+[Cap proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7445791201) · [Seven-edge carrier analysis](omega2026torussharedside.md)
 
 ### The common defect line for arbitrary compatible cone cycles
 
@@ -2473,12 +2473,12 @@ all three and the carriers with five through seven faces.
 
 At rank eight, spanning carriers, seven-face carriers, five-face carriers with a
 universal anchor, and six-face carriers with first Betti number two are excluded.
-A four-face carrier must have one rank-four transverse component. The quotient
-area vanishes for ranks at most two and for a common-edge basis. For rank three,
-the strip's common omitted label forces incompatible original cofaces at the
-singleton anchor. At rank four the full periods admit a primitive on the basis.
+A four-face carrier must have one rank-four transverse component with a full
+primitive on its basis. No nonplanar face admits an original anchor coface.
+An all-exterior tetrahedron must contain a transverse edge. Without such a
+tetrahedron, the original face moments give a coherent filling on at most six labels.
 
-[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230) · [Six-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462145931) · [Four-face component proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462620420) · [Rank-four primitive proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7463026453) · [Rank-three exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7463385140)
+[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230) · [Six-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462145931) · [Four-face component proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462620420) · [Rank-four primitive proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7463026453) · [Rank-three exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7463385140) · [Independent face exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7463655321) · [Transverse tetrahedron necessity](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7464052583)
 
 ### Higher localization chain ranks with minimal apex supports
 
