@@ -268,3 +268,19 @@ projection sum has integer spectrum. The upper contact of the
 input gives the value 1+1/a, separated from the integers, with
 nonzero limiting spectral mass.
 [Quantitative stability and commuting gap](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7479469133)
+
+## Parity and parabola tangents
+
+On the odd-prime Weyl bases, parity acts by negating the basis
+label. Its pinching is the rank-one projector at the fixed label.
+Combining the parity sector with independent flags gives an
+additive lower limit of at least 0.101828681528 nats. The flag
+can also come from the uncovered cells of selected parabola
+tangents. The exact coverage count fixes the input spectrum
+near the entropy contact, and line concentration controls the
+other output eigenvalues. This gives a lower limit of at least
+0.102282279786 nats over all numbers of bases, using primes
+asymptotic to the number of bases. Both constructions have exact
+maximally mixed marginals and noncommuting outputs.
+[Proof, rational certificate and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7481103746)
+[Weyl bases and finite phase space](https://doi.org/10.1103/PhysRevA.70.062101)
