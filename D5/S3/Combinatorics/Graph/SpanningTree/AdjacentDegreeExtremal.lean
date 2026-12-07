@@ -1311,7 +1311,65 @@ private theorem degree_sum_le_after_leaf_exchange [Fintype V] {T : SimpleGraph V
   exact (Nat.add_le_add (hstable v hv) (hstable z hz)).trans
     (hT (he.resolve_right (not_or.mpr ⟨hv, hz⟩)))
 
--- Rerouting xy to an x-side leaf keeps y's degree and removes one leaf when x has degree ≥ 3.
+-- Replacing the edge az by a leaf incidence at z must turn a into a leaf.
+private theorem degree_eq_two_of_leaf_adj_across_cut [Fintype V]
+    {G : SimpleGraph V} {k : ℕ} (hk : 2 ≤ k) {X : Finset V}
+    {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
+    (hdeg : ∀ v, T.degree v ≤ k)
+    (hmin : ∀ R, IsBoundedTreeOn G k X R → #(leaves T) ≤ #(leaves R))
+    {a z u : (↑X : Type _)} (haz : T.Adj a z) (ha : 2 ≤ T.degree a)
+    (hu : T.degree u = 1) (huz : G.Adj u.val z.val)
+    (hsep : ¬ (T.deleteEdges {s(a, z)}).Reachable u z) :
+    T.degree a = 2 := by
+  let R := T.deleteEdges {s(a, z)} ⊔ edge u z
+  have hua : u ≠ a := fun h => by rw [h] at hu; omega
+  have huz' : u ≠ z := fun h => hsep (h ▸ Reachable.rfl)
+  have hdegree (v : (↑X : Type _)) :
+      R.degree v + (if v = a then 1 else 0) = T.degree v + (if v = u then 1 else 0) := by
+    have h := degree_swap_across_cut haz hsep v
+    change R.degree v + _ = _ at h
+    by_cases hv : v = z
+    · subst v
+      simp [haz.ne.symm, huz'.symm] at h ⊢
+      omega
+    · simpa [hv] using h
+  have huR : R.degree u = 2 := by simpa [hua, hu] using hdegree u
+  have hstable (v : (↑X : Type _)) (hv : v ≠ u) : R.degree v ≤ T.degree v := by
+    have h := hdegree v
+    simp [hv] at h
+    omega
+  have hcap (v : (↑X : Type _)) : R.degree v ≤ k := by
+    by_cases hv : v = u
+    · rwa [hv, huR]
+    · exact (hstable v hv).trans (hdeg v)
+  have hbound : AdjacentDegreeBound k R := by
+    intro v w hvw
+    apply degree_sum_le_after_leaf_exchange hT.2.2 (fun v => v = u) hcap
+      (fun v hv => hv ▸ huR.le) hstable
+    rcases hvw with hvw | hvw
+    · exact Or.inl (deleteEdges_adj.mp hvw).1
+    · rcases ((edge_adj ..).mp hvw).1 with h | h
+      · exact Or.inr (Or.inl h.1)
+      · exact Or.inr (Or.inr h.2)
+  have hR : IsBoundedTreeOn G k X R :=
+    ⟨sup_le ((deleteEdges_le _).trans hT.1)
+      ((edge_le_iff (G := G.induce (X : Set V))).mpr (Or.inr huz)),
+      isTree_swap_across_cut hT.2.1 hsep, hbound⟩
+  by_contra hne
+  have haR : 2 ≤ R.degree a := by
+    have h := hdegree a
+    simp [hua.symm] at h
+    omega
+  have hleaves : leaves R ⊆ (leaves T).erase u := by
+    intro v hv
+    have hvR := (Finset.mem_filter.mp hv).2
+    have hvu : v ≠ u := fun he => by rw [he, huR] at hvR; omega
+    have hva : v ≠ a := fun he => by rw [he] at hvR; omega
+    exact Finset.mem_erase.mpr ⟨hvu, by simpa [hva, hvu, hvR] using (hdegree v).symm⟩
+  exact (not_lt_of_ge (hmin R hR))
+    ((Finset.card_le_card hleaves).trans_lt (Finset.card_erase_lt_of_mem (by simp [hu])))
+
+-- Rerouting xy to an x-side leaf would force x to have degree two.
 private theorem no_x_side_leaf_adj_y_of_degree_ge_three [Fintype V]
     {G : SimpleGraph V} {k : ℕ} (hk : 2 ≤ k) {X : Finset V}
     {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
@@ -1323,57 +1381,12 @@ private theorem no_x_side_leaf_adj_y_of_degree_ge_three [Fintype V]
     (hai : a ∈ branchVertices (branchComponentEquiv hT.2.1 hxy i)) :
     ¬ G.Adj a.val y.val := by
   intro hay
-  obtain ⟨ha', _⟩ := mem_branchVertices.mp hai
-  let D := T.deleteEdges {s(y, x)}
-  let R := D ⊔ edge a y
-  have hreach : D.Reachable x a :=
-    hi ▸ branch_reachable_after_central_cut hT.2.1 hxy.symm i hai
-  have hsep : ¬ D.Reachable a y := fun h =>
-    not_reachable_across_tree_cut hT.2.1 hxy.symm Reachable.rfl hreach h.symm
-  have hdegree (v : (↑X : Type _)) :
-      R.degree v + (if v = x then 1 else 0) = T.degree v + (if v = a then 1 else 0) := by
-    have h := degree_swap_across_cut hxy.symm hsep v
-    change R.degree v + _ = _ at h
-    by_cases hv : v = y
-    · subst v
-      simp [hxy.ne.symm, ha'.2.symm] at h ⊢
-      omega
-    · simpa [hv] using h
-  have haR : R.degree a = 2 := by simpa [ha'.1, ha] using hdegree a
-  have hxR : 2 ≤ R.degree x := by
-    have h := hdegree x
-    simp [ha'.1.symm] at h
-    omega
-  have hstable (v : (↑X : Type _)) (hv : v ≠ a) : R.degree v ≤ T.degree v := by
-    have h := hdegree v
-    simp [hv] at h
-    omega
-  have hcap (v : (↑X : Type _)) : R.degree v ≤ k := by
-    by_cases hv : v = a
-    · rw [hv, haR]
-      exact hk
-    · exact (hstable v hv).trans (hdeg v)
-  have hbound : AdjacentDegreeBound k R := by
-    intro v z hvz
-    apply degree_sum_le_after_leaf_exchange hT.2.2 (fun v => v = a) hcap
-      (fun v hv => hv ▸ haR.le) hstable
-    rcases hvz with hvz | hvz
-    · exact Or.inl (deleteEdges_adj.mp hvz).1
-    · rcases ((edge_adj ..).mp hvz).1 with h | h
-      · exact Or.inr (Or.inl h.1)
-      · exact Or.inr (Or.inr h.2)
-  have hR : IsBoundedTreeOn G k X R :=
-    ⟨sup_le ((deleteEdges_le _).trans hT.1)
-      ((edge_le_iff (G := G.induce (X : Set V))).mpr (Or.inr hay)),
-      isTree_swap_across_cut hT.2.1 hsep, hbound⟩
-  have hleaves : leaves R ⊆ (leaves T).erase a := by
-    intro v hv
-    have hvR := (Finset.mem_filter.mp hv).2
-    have hva : v ≠ a := fun he => by rw [he, haR] at hvR; omega
-    have hvx : v ≠ x := fun he => by rw [he] at hvR; omega
-    exact Finset.mem_erase.mpr ⟨hva, by simpa [hvx, hva, hvR] using (hdegree v).symm⟩
-  exact (not_lt_of_ge (hmin R hR))
-    ((Finset.card_le_card hleaves).trans_lt (Finset.card_erase_lt_of_mem (by simp [ha])))
+  have hreach := hi ▸ branch_reachable_after_central_cut hT.2.1 hxy.symm i hai
+  have hsep : ¬ (T.deleteEdges {s(x, y)}).Reachable a y := by
+    rw [Sym2.eq_swap]
+    exact fun h => not_reachable_across_tree_cut hT.2.1 hxy.symm Reachable.rfl hreach h.symm
+  have := degree_eq_two_of_leaf_adj_across_cut hk hT hdeg hmin hxy (by omega) ha hay hsep
+  omega
 
 -- A y-side incidence at the x-side root makes the chord from x to its own leaf impossible.
 private theorem no_x_own_leaf_adj_of_y_side_incidence_at_root [Fintype V]
@@ -1604,6 +1617,103 @@ private theorem branch_leaves_head_incidence [Fintype V] {G : SimpleGraph V} {k 
       rw [hxUnique hx (hxSide i hxa) hj] at hxa
       exact hno hxa.symm
     exact ⟨hxCount, by simpa [hxCount] using hyCount⟩
+
+-- A walk stays available when the deleted edge is in a different component.
+private theorem reachable_delete_edge_of_not_reachable {T : SimpleGraph V} {u v a z : V}
+    (huv : T.Reachable u v) (hua : ¬ T.Reachable u a) :
+    (T.deleteEdges {s(a, z)}).Reachable u v := by
+  obtain ⟨p⟩ := huv
+  exact reachable_deleteEdges_iff_exists_walk.mpr
+    ⟨p, fun he => hua ⟨p.takeUntil a (p.fst_mem_support_of_mem_edges he)⟩⟩
+
+-- A selected leaf on the parent side can reattach the child. This also applies
+-- to edges in an off-path subtree when the selected leaf lies outside it.
+private theorem degree_eq_two_of_leaf_adj_to_child [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
+    (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
+    (hmin : ∀ R, IsBoundedTreeOn G k X R → #(leaves T) ≤ #(leaves R))
+    {a z u : (↑X : Type _)} (haz : T.Adj a z) (hua : u ≠ a) (hu : T.degree u = 1)
+    (huz : G.Adj u.val z.val)
+    (hreach : (T.deleteEdges {s(a, z)}).Reachable a u) :
+    T.degree a = 2 := by
+  have hd := degree_delete_edge T haz a
+  simp only [true_or, ite_true] at hd
+  have hpos := hreach.degree_pos_left hua.symm
+  exact degree_eq_two_of_leaf_adj_across_cut hk hT hdeg hmin haz (by omega) hu huz
+    (not_reachable_across_tree_cut hT.2.1 haz hreach Reachable.rfl)
+
+private theorem branch_outside_reachable_after_stem_cut [Fintype V] {T : SimpleGraph V}
+    (hT : T.IsTree) {x y : V} (hxy : T.Adj x y) (j : BranchIndex T x y) {u : V}
+    (hu : u ∉ branchVertices (branchComponentEquiv hT hxy j)) :
+    (T.deleteEdges {s(branchHead j, (branchRoot j).val)}).Reachable (branchHead j) u := by
+  have hc : (branchRoot j).val ∈ branchVertices (branchComponentEquiv hT hxy j) :=
+    mem_branchVertices.mpr ⟨(branchRoot j).property, rfl⟩
+  rcases reaches_cut_endpoint hT (branchHead j) (branchRoot j).val u with h | h
+  · exact h.symm
+  · exact (not_reachable_across_branch_stem hT hxy j hc hu h.symm).elim
+
+private theorem branch_predecessor_reaches_external_leaf [Fintype V] {T : SimpleGraph V}
+    (hT : T.IsTree) {x y : V} (hxy : T.Adj x y) (j : BranchIndex T x y)
+    {a z u : V} (haj : a ∈ branchVertices (branchComponentEquiv hT hxy j))
+    (hzj : z ∈ branchVertices (branchComponentEquiv hT hxy j))
+    (hu : u ∉ branchVertices (branchComponentEquiv hT hxy j))
+    (hprefix : (T.deleteEdges {s(a, z)}).Reachable (branchRoot j).val a) :
+    (T.deleteEdges {s(a, z)}).Reachable a u := by
+  let D := T.deleteEdges {s(a, z)}
+  have hhead : branchHead j ≠ a := by
+    obtain ⟨ha, _⟩ := mem_branchVertices.mp haj
+    rcases branchHead_eq_or j with h | h
+    · rw [h]
+      exact ha.1.symm
+    · rw [h]
+      exact ha.2.symm
+  have hhead' : branchHead j ≠ z := by
+    obtain ⟨hz, _⟩ := mem_branchVertices.mp hzj
+    rcases branchHead_eq_or j with h | h
+    · rw [h]
+      exact hz.1.symm
+    · rw [h]
+      exact hz.2.symm
+  have hstem : D.Adj (branchHead j) (branchRoot j).val := deleteEdges_adj.mpr
+    ⟨branchHead_adj_root j, fun h => (Sym2.eq_iff.mp (Set.mem_singleton_iff.mp h)).elim
+      (fun h => hhead h.1) (fun h => hhead' h.1)⟩
+  have hout := (branch_outside_reachable_after_stem_cut hT hxy j hu).symm
+  have hsep := not_reachable_across_branch_stem hT hxy j haj hu
+  have houter : D.Reachable u (branchHead j) :=
+    (reachable_delete_edge_of_not_reachable (z := z) hout (fun h => hsep h.symm)).mono
+      (deleteEdges_mono (deleteEdges_le _))
+  exact hprefix.symm.trans (hstem.reachable.symm.trans houter.symm)
+
+-- The predecessor on a chosen branch path has degree two at an external incidence.
+private theorem branch_predecessor_degree_eq_two [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
+    (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
+    (hmin : ∀ R, IsBoundedTreeOn G k X R → #(leaves T) ≤ #(leaves R))
+    {x y : (↑X : Type _)} (hxy : T.Adj x y)
+    (u : BranchIndex T x y → (↑X : Type _))
+    (hu : ∀ i, u i ∈ branchVertices (branchComponentEquiv hT.2.1 hxy i) ∧
+      T.degree (u i) = 1)
+    {i j : BranchIndex T x y} (hij : i ≠ j)
+    {a z : (↑X : Type _)} (haz : T.Adj a z)
+    (haj : a ∈ branchVertices (branchComponentEquiv hT.2.1 hxy j))
+    (hzj : z ∈ branchVertices (branchComponentEquiv hT.2.1 hxy j))
+    (p : T.Walk (branchRoot j).val a) (q : T.Walk z (u j))
+    (hp : (p.append (Walk.cons haz q)).IsPath)
+    (huz : G.Adj (u i).val z.val) :
+    T.degree a = 2 := by
+  have hui : u i ∉ branchVertices (branchComponentEquiv hT.2.1 hxy j) := by
+    intro h
+    obtain ⟨hv, _⟩ := mem_branchVertices.mp h
+    obtain ⟨b, _, hb⟩ := existsUnique_branch_of_ne hT.2.1 hxy hv.1 hv.2
+    exact hij ((hb i (hu i).1).trans (hb j h).symm)
+  have hprefix : (T.deleteEdges {s(a, z)}).Reachable (branchRoot j).val a := by
+    have hn := hp.isTrail.edges_nodup
+    rw [Walk.edges_append, Walk.edges_cons, List.nodup_append] at hn
+    exact reachable_deleteEdges_iff_exists_walk.mpr
+      ⟨p, fun h => hn.2.2 _ h _ List.mem_cons_self rfl⟩
+  have hne : u i ≠ a := fun h => hui (by rwa [h])
+  exact degree_eq_two_of_leaf_adj_to_child hk hT hdeg hmin haz hne (hu i).2 huz
+    (branch_predecessor_reaches_external_leaf hT.2.1 hxy j haj hzj hui hprefix)
 
 private noncomputable def tightNeighbors [Fintype V] (T : SimpleGraph V) (k : ℕ) (y : V) :
     Finset V :=
