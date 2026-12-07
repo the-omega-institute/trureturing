@@ -80,6 +80,8 @@ Odd-prime parity and a family of parabola tangents give noncommuting finite-dime
 
 A four-factor permutation construction raises the lower limit of the additive correction above 0.122452006720 nats. The standard S3 sector on the retained site and the sign-twisted standard S4 sector of the joint system give two rare conditional eigenvalues. Their weights are each asymptotic to three halves divided by the number of bases. Independent flags give the required input spectrum and preserve both maximally mixed marginals.
 
+Young branching extends the conditional spectrum calculation to arbitrary fixed tensor order. The duplicated-letter stabilizer and the branching rule determine the rare eigenvalues and their multiplicities. The diagram (147,2,1) and its one-box extension (147,2,1,1) raise the lower limit above 0.122753065153 nats with both marginals exactly maximally mixed. Interlacing bounds the additive correction from the single-branch flag construction below 0.125387041227 nats.
+
 The proofs use the supported integral above and the finite coordinate pinching model. The Library gives the exact constants and the formalization targets.
 
 ## References

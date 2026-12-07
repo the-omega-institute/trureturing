@@ -322,3 +322,45 @@ projection and M is the sum of the p_i, then p_i commutes with M and
 p_i squared equals (M−(c−1)I)p_i. An exact nonzero sum of this form
 requires M to differ from (c−1)I.
 [Proof and rational certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7483340783)
+
+## Young branching for many mutually unbiased records
+
+Fix a Young diagram λ with n boxes, and write d_λ for the dimension
+of its Specht module. The retained site is the λ-isotypic component
+of n tensor factors. On the joint site select the Young projections
+for a nonempty proper set T of one-box extensions λ+b. With
+column minus row as the content convention, define
+
+```text
+p_b = d_(λ+b) / ((n+1)d_λ),   A_c = n d_(λ−c)/d_λ
+m = Σ_(b∈T) p_b,             e_c = Σ_(b∈T) p_b/(b−c)
+```
+
+Here c ranges over removable boxes. In measured dimension q, both
+normalized partial traces of the joint projection equal the scalar
+Σ_(b∈T) p_b(1+b/q). Conditional on a measured letter x, the
+compression is m on retained multisets without x. On a multiset
+containing x once and n−1 other distinct letters, the compression
+has eigenvalues m+e_c with multiplicities d_λ d_(λ−c). The
+two-element stabilizer of the duplicated letter gives the extra
+term in the character kernel. Young branching makes this term
+diagonal on the removable-box summands simultaneously for all b.
+
+With the Weyl flags and θ=a/(1+a), the resulting lower bound for
+liminf(S_r−rC) is
+
+```text
+F(λ,T) = Σ_c A_c f(−min(a/m,1/(1−m)) e_c)
+         + max(0,log(m/θ)) f(a).
+```
+
+The choice λ=(147,2,1), T={−3} gives F above 0.122753065153 nats,
+with both marginals exactly maximally mixed in the finite
+constructions. For a single branch the interlacing identity
+Σ_c A_c/(b−c)²=1/p_b−1 and a bound on the weight at content gap
+one put F below 0.125387041227 nats. This upper bound applies to
+the single-branch flag construction. The unrestricted optimum
+remains open.
+[Proof, rational certificate and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7485329004)
+[Young seminormal branching](https://doi.org/10.1017/CBO9781139192361.004)
+[Kerov on interlacing Young diagrams](https://doi.org/10.1007/BF02362775)
