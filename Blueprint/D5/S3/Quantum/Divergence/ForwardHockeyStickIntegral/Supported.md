@@ -86,6 +86,10 @@ For an arbitrary selected set of Young branches, the interlacing variance identi
 
 The proofs use the supported integral above and the finite coordinate pinching model. The Library gives the exact constants and the formalization targets.
 
+## Exact channel entropy gain from linear records
+
+For a finite unital trace-preserving completely positive map, a linear record determines the entropy gain exactly when its hidden directions lie in the largest input ideal contained in the multiplicative domain. The quadratic term at the tracial identity detects the Hilbert–Schmidt defect. A mixed quartic term tests directions preserved to second order. For local postprocessing on full matrix Choi operators the same obstruction holds with either one or both marginals fixed. The worst local separation orders are four and three, respectively. On a restricted state plane, successive products of the hidden direction with powers of the background can delay the quadratic curvature to arbitrarily high order. The Library links the proofs and formalization targets.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Divergence/ForwardHockeyStickIntegral/Supported.integral_forwardProfile_eq_umegaki_of_support`
