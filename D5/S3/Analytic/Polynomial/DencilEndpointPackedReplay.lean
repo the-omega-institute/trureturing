@@ -533,7 +533,8 @@ private meta def replayScaleRows (width n : ℕ) : MetaM (Array (Array ℤ × Ex
       let hj ← mkDecideProof (← mkAppM ``LT.lt #[toExpr (0 : ℕ), previous])
       let hjn ← mkDecideProof (← mkAppM ``LT.lt #[previous, ne])
       hCore ← checkAux (← mkEq (coreAt (j - 1)) nextExpr)
-        (mkAppN (mkConst ``scaleCore_step) #[w, ne, previous, coreExpr, nextExpr, hj, hjn, hCore, hs])
+        (mkAppN (mkConst ``scaleCore_step)
+          #[w, ne, previous, coreExpr, nextExpr, hj, hjn, hCore, hs])
       core := next
   let zero := scaleFactors width n 0
   let hZero ← proveEq (mkApp3 (mkConst ``scaleFactors) w ne (toExpr (0 : ℕ))) (quoteRow zero)
@@ -560,7 +561,6 @@ private meta def replayPackedTables (n : ℕ) : MetaM Expr := do
   for j in [:n + 1] do
     let je := toExpr j
     let (scale, hScale) := scales[j]!
-    let scaleExpr := mkApp3 (mkConst ``scaleFactors) w ne je
     let scaleLit := quoteRow scale
     let linearStep := fun (c d : ℤ) row ↦
       mkApp4 (mkConst ``mulLinear) w (quoteInt c) (quoteInt d) row
