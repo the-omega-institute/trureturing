@@ -27,11 +27,11 @@ namespace D5.S3.FiniteGroups.CosetActions.AdditiveCosetFiberRigidity
 variable {V : Type*} [AddCommGroup V] [Fintype V]
 
 /-- Reduction along the concrete divisibility `M ∣ h * M`. -/
-def reduction (h M : ℕ) : ZMod (h * M) →+* ZMod M :=
+@[expose] def reduction (h M : ℕ) : ZMod (h * M) →+* ZMod M :=
   ZMod.castHom (dvd_mul_left M h) (ZMod M)
 
 /-- The finite union of the cosets at their prescribed cyclic labels. -/
-noncomputable def labelledCosets (h M : ℕ) (S : Finset (ZMod (h * M)))
+@[expose] noncomputable def labelledCosets (h M : ℕ) (S : Finset (ZMod (h * M)))
     (H : Fin (h - 1) → AddSubgroup V) (a : ZMod (h * M) → Fin (h - 1) → V) :
     Finset (V × ZMod (h * M)) := by
   classical
