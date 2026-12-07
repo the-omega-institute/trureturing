@@ -129,4 +129,126 @@ def signedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+namespace ConeChart
+
+open scoped ComplexConjugate
+
+abbrev signature := SingleDependentReadout.signature Unit (fun _ => Ray) (fun _ => ℂ)
+
+def actual : Realization signature :=
+  realize signature (fun _ _ r => angular r) (fun e => nomatch e)
+
+def zeroReadout : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private theorem dependent : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨(), onCone 1 (by simp), onCone (-1) (by simp), ?_⟩
+  change angular (onCone 1 _) ≠ angular (onCone (-1) _)
+  rw [angle_onCone, angle_onCone]
+  norm_num
+
+abbrev unitArena : Arena where
+  signature := signature
+  Law q := ∀ r : Ray, r.a ^ 2 = 1 / 5 →
+    q.readout () () r * conj (q.readout () () r) = 1
+
+private theorem zeroUnitFails : ¬unitArena.Law zeroReadout := by
+  intro law
+  let r := onCone 1 (by simp)
+  have lat : r.a ^ 2 = 1 / 5 := Real.sq_sqrt (by norm_num)
+  have bad := law r lat
+  change (0 : ℂ) * conj 0 = 1 at bad
+  norm_num at bad
+
+abbrev inverseArena : Arena where
+  signature := signature
+  Law q := ∀ (z : ℂ) (hz : z * conj z = 1), q.readout () () (onCone z hz) = z
+
+private theorem zeroInverseFails : ¬inverseArena.Law zeroReadout := by
+  intro law
+  have bad := law 1 (by simp)
+  change (0 : ℂ) = 1 at bad
+  norm_num at bad
+
+def unitEvidence : Registration unitArena (type_of% (@angle_unit)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@angle_unit, zeroReadout, zeroUnitFails⟩
+  sensitivity := SingleDependentReadout.sensitivity unitArena.Law actual zeroReadout zeroUnitFails
+  dependence := dependent
+
+def unitAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@angle_unit) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.DirectionalIntensityFrame.angle_unit.audit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.DirectionalIntensityFrame.ConeChart.unitEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨unitArena⟩
+  objectArena := .source ⟨unitArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source unitArena ⟨unitEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ r => angular r) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.DirectionalIntensityFrame
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg", "fn", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+def inverseEvidence : Registration inverseArena (type_of% (@angle_onCone)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@angle_onCone, zeroReadout, zeroInverseFails⟩
+  sensitivity := SingleDependentReadout.sensitivity inverseArena.Law actual zeroReadout zeroInverseFails
+  dependence := dependent
+
+def inverseAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@angle_onCone) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.DirectionalIntensityFrame.angle_onCone.audit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.DirectionalIntensityFrame.ConeChart.inverseEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨inverseArena⟩
+  objectArena := .source ⟨inverseArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source inverseArena ⟨inverseEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ r => angular r) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.DirectionalIntensityFrame
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ConeChart
+
 end Reg.D5.S3.Geometry.UnitQuaternions.DirectionalIntensityFrame

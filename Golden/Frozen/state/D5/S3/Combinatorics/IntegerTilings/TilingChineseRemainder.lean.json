@@ -1,0 +1,1 @@
+{"statement_id":"sha256:0f7aca1143e45db2a735a61d5a7bd776d261ac4538909475811a3e78581e2248","declarations":[{"declaration_name_key":"ns(ns(n0,9:BKTCyclic),22:prime_power_coordinate)","kind":"theorem","libraries":["Aesop","Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

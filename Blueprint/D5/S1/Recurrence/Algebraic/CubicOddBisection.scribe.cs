@@ -8,9 +8,9 @@ internal sealed class CubicOddBisectionDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S1/Recurrence/Algebraic/CubicOddBisection.";
     private static readonly LibraryNoteRef SourceA =
-        LibraryNoteRef.Create("D5/L/Recurrence/manyama2024a372018");
+        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/manyama2024a372018");
     private static readonly LibraryNoteRef SourceB =
-        LibraryNoteRef.Create("D5/L/Recurrence/manyama2024a371364");
+        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/manyama2024a371364");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The odd coefficients of A372018 are twice the coefficients of A371364.",

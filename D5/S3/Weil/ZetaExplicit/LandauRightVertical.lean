@@ -23,14 +23,14 @@ namespace D5.S3.Weil.ZetaExplicit.LandauRightVertical
 open Complex Finset MeasureTheory
 open scoped ArithmeticFunction
 
-private noncomputable def landauCoeff (x c : ℝ) (n : ℕ) : ℝ :=
+noncomputable def landauCoeff (x c : ℝ) (n : ℕ) : ℝ :=
   x ^ c * (Λ n / (n : ℝ) ^ c)
 
-private noncomputable def landauTerm (x c : ℝ) (n : ℕ) (t : ℝ) : ℂ :=
+noncomputable def landauTerm (x c : ℝ) (n : ℕ) (t : ℝ) : ℂ :=
   (landauCoeff x c n : ℂ) * Complex.exp
     ((((Real.log x - Real.log (n : ℝ) : ℝ) : ℂ) * I) * t)
 
-private lemma landauCoeff_nonneg {x c : ℝ} (hx : 0 ≤ x) (n : ℕ) :
+lemma landauCoeff_nonneg {x c : ℝ} (hx : 0 ≤ x) (n : ℕ) :
     0 ≤ landauCoeff x c n :=
   mul_nonneg (Real.rpow_nonneg hx _) (div_nonneg ArithmeticFunction.vonMangoldt_nonneg
     (Real.rpow_nonneg n.cast_nonneg _))
@@ -43,7 +43,7 @@ private lemma landauTerm_norm {x c : ℝ} (hx : 0 ≤ x) (n : ℕ) (t : ℝ) :
   rw [landauTerm, norm_mul, hphase, mul_one, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (landauCoeff_nonneg hx n)]
 
-private lemma coeff_summable (x : ℝ) {c : ℝ} (hc : 1 < c) :
+lemma coeff_summable (x : ℝ) {c : ℝ} (hc : 1 < c) :
     Summable (landauCoeff x c) := by
   apply Summable.mul_left
   have h : LSeriesSummable (fun n => (Λ n : ℂ)) (c : ℂ) :=
@@ -75,7 +75,7 @@ private lemma term_eq {x c : ℝ} (hx : 0 < x) (n : ℕ) (t : ℝ) :
     push_cast
     ring_nf
 
-private lemma integralExpansion {x c : ℝ} (hx : 0 < x) (hc : 1 < c) (V : ℝ) :
+lemma integralExpansion {x c : ℝ} (hx : 0 < x) (hc : 1 < c) (V : ℝ) :
     HasSum (fun n : ℕ => ∫ t in 1..V, landauTerm x c n t)
       (∫ t in 1..V, (x : ℂ) ^ ((c : ℂ) + (t : ℂ) * I) *
         (- deriv riemannZeta ((c : ℂ) + (t : ℂ) * I) / riemannZeta ((c : ℂ) + (t : ℂ) * I))) := by
@@ -99,7 +99,7 @@ private lemma phaseNorm (g t : ℝ) : ‖Complex.exp (((g : ℂ) * I) * t)‖ = 
   rw [Complex.norm_exp]
   simp
 
-private lemma oscillatoryBound {g V : ℝ} (hg : g ≠ 0) :
+lemma oscillatoryBound {g V : ℝ} (hg : g ≠ 0) :
     ‖∫ t in 1..V, Complex.exp (((g : ℂ) * I) * t)‖ ≤ 2 / |g| := by
   have hmode : (g : ℂ) * I ≠ 0 := mul_ne_zero (ofReal_ne_zero.mpr hg) I_ne_zero
   rw [integral_exp_mul_complex hmode, norm_div, norm_mul, norm_I, mul_one, Complex.norm_real,
@@ -107,7 +107,7 @@ private lemma oscillatoryBound {g V : ℝ} (hg : g ≠ 0) :
   apply div_le_div_of_nonneg_right _ (abs_nonneg g)
   exact (norm_sub_le _ _).trans (by rw [phaseNorm, phaseNorm]; norm_num)
 
-private lemma intervalLengthBound {g V : ℝ} (hV : 1 ≤ V) :
+lemma intervalLengthBound {g V : ℝ} (hV : 1 ≤ V) :
     ‖∫ t in 1..V, Complex.exp (((g : ℂ) * I) * t)‖ ≤ V - 1 := by
   simpa [abs_of_nonneg (sub_nonneg.mpr hV)] using
     (intervalIntegral.norm_integral_le_of_norm_le_const

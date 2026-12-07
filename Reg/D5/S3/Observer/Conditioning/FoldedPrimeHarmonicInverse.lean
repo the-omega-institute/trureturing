@@ -79,4 +79,140 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+namespace SecondOrder
+
+abbrev signature := SingleDependentReadout.signature (Σ _ : ℝ, ℝ) (fun _ => ℝ) (fun _ => ℝ)
+
+def measured : Realization signature :=
+  realize signature (fun _ p R => m p.1 p.2 R 2) (fun e => nomatch e)
+
+def erased : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ (B x R : ℝ), r.readout () ⟨B, x⟩ R = B * (2 * x ^ 2 - R)
+
+private theorem depends : ObservationalDependence signature measured := by
+  intro _
+  refine ⟨⟨1, 1⟩, 0, 1, ?_⟩
+  change m 1 1 0 2 ≠ m 1 1 1 2
+  norm_num [m_two]
+
+private theorem erased_fails : ¬arena.Law erased := by
+  intro law
+  have h := law 1 1 1
+  change (0 : ℝ) = 1 * (2 * 1 ^ 2 - 1) at h
+  norm_num at h
+
+def source : Registration arena (type_of% (@m_two)) where
+  actual := measured
+  bridge := Iff.rfl
+  variation := ⟨@m_two, erased, erased_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law measured erased erased_fails
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@m_two) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Observer.Conditioning.FoldedPrimeHarmonicInverse.m_two.audit
+  realizationName := `Reg.D5.S3.Observer.Conditioning.FoldedPrimeHarmonicInverse.SecondOrder.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p R => m p.1 p.2 R 2) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  -- The source selector measures the gain-weighted second recurrence value.
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Observer.Conditioning.FoldedPrimeHarmonicInverse
+    definition := none
+    coordinates := #[0,1]
+    readouts := #[{
+      path := #["body","body","body","fn","arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end SecondOrder
+
+namespace HarmonicOrder
+
+abbrev signature := SingleDependentReadout.signature (Σ _ : ℝ, Σ _ : ℝ, ℝ) (fun _ => ℕ) (fun _ => ℝ)
+
+def measured : Realization signature :=
+  realize signature (fun _ p x => m p.1 (p.2.1 * Real.cos p.2.2) (p.2.1 ^ 2) x) (fun e => nomatch e)
+
+def erased : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ (B r₀ θ : ℝ) (n : ℕ), r.readout () ⟨B, r₀, θ⟩ n = B * r₀ ^ n * Real.cos ((n : ℝ) * θ)
+
+private theorem depends : ObservationalDependence signature measured := by
+  intro _
+  refine ⟨⟨1, 2, 0⟩, 0, 1, ?_⟩
+  change m 1 (2 * Real.cos 0) (2 ^ 2) 0 ≠ m 1 (2 * Real.cos 0) (2 ^ 2) 1
+  norm_num [m, u]
+
+private theorem erased_fails : ¬arena.Law erased := by
+  intro law
+  have h := law 1 2 0 1
+  change (0 : ℝ) = (1 : ℝ) * (2 : ℝ) ^ (1 : ℕ) * Real.cos ((↑(1 : ℕ) : ℝ) * 0) at h
+  norm_num at h
+
+def source : Registration arena (type_of% (@m_eq_harmonic)) where
+  actual := measured
+  bridge := Iff.rfl
+  variation := ⟨@m_eq_harmonic, erased, erased_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law measured erased erased_fails
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@m_eq_harmonic) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Observer.Conditioning.FoldedPrimeHarmonicInverse.m_eq_harmonic.audit
+  realizationName := `Reg.D5.S3.Observer.Conditioning.FoldedPrimeHarmonicInverse.HarmonicOrder.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p x => m p.1 (p.2.1 * Real.cos p.2.2) (p.2.1 ^ 2) x) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  -- The source selector measures the recurrence evaluated at the observed harmonic order.
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Observer.Conditioning.FoldedPrimeHarmonicInverse
+    definition := none
+    coordinates := #[0,1,2]
+    readouts := #[{
+      path := #["body","body","body","body","fn","arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end HarmonicOrder
+
 end Reg.D5.S3.Observer.Conditioning.FoldedPrimeHarmonicInverse

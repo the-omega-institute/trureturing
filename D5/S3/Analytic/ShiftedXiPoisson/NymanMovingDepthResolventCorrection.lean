@@ -288,7 +288,7 @@ private theorem weighted_centered_remainder_limit (m : ℕ) {a₀ : ℝ}
 open NymanThreeEndpointThresholdScale (scaledIntegral scaledKernel shape_integral)
 open NymanZeroDepthResolventCorrection (nodeWeight nodeWeight_second_moment)
 
-private theorem movingDepth_integral_identity (k : ℕ) {p q x : ℝ}
+theorem movingDepth_integral_identity (k : ℕ) {p q x : ℝ}
     (hp : 0 < p) (hpq : p < q) (hx : x ≤ 1 / 2) :
     (p*q*(p+q) * scaledIntegral p q k (1,x) - 2 * smoothFactor (k+1) (1-x) 0 +
       2*p*q*firstFactor (k+1) (1-x) 0) / (p*q*(p+q)) =

@@ -9,5 +9,13 @@ if [[ "$mode" == verification ]]; then
 fi
 if [[ "${LEAN_CACHE_INDEXED:-0}" == 1 ]]; then args+=(--indexed); fi
 export FULL_BUILD=1 PYTHONUNBUFFERED=1 STRATALINT_ACCEPT_COLD_BUILD=1
+if [[ "$mode" == verification && "${LEAN_CACHE_INDEXED:-0}" == 1 && "$PWD" -ef "$driver" &&
+      -z "${LEAN_CACHE_SPARSE_PLAN:-}" && ! -e .lake/lean-release-sparse-plan.json &&
+      ! -L .lake/lean-release-sparse-plan.json && -f "$driver/Meta/verified-release-compiler/mise.toml" ]]; then
+  export MISE_ACTIVATE_AGGRESSIVE=1
+  exec bash "$driver/.github/actions/lean-compile-layer/measure.sh" --compile \
+    mise -C "$driver/Meta/verified-release-compiler" exec http:trureturing-compiled-judge-runtime -- \
+    /usr/bin/env -C "$PWD" trureturing-compiled-judge-runtime --host-root "$PWD" prepare-verified-release
+fi
 exec bash "$driver/.github/actions/lean-compile-layer/measure.sh" --compile \
   bash "$driver/tools/scripts/worktree/lean-cache-publish.sh" "${args[@]}"

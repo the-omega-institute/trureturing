@@ -31,3 +31,5 @@ Dao's Proposition 4.4 identifies the three minima in this ring setting.
 Swanson and Huneke give the parameter and fullness correspondence in
 Propositions 14.1.6–7 and product closure for full maximal-ideal-primary
 ideals in Theorem 14.1.10. [Integral Closure of Ideals, Rings, and Modules](https://www.math.purdue.edu/~iswanso/book/SwansonHunekeCUP06.pdf#page=276)
+
+Question 4.16 on printed page 23 asks whether the minimal number of generators goes up by one from exponent $d_{2,\mathfrak m}(I)$ to $d_{2,\mathfrak m}(I)+1$, under the hypotheses of Corollary 4.15. Dao's Proposition 4.4 makes both shifts $\mathfrak m$-full. Watanabe's Theorem 4 then gives the generator count as one plus the order. Multiplication by $\mathfrak m$ increases the order by one in a regular local ring. The same argument applies at every exponent at or above the full Dao number, including threshold zero. [Question 4.16](https://arxiv.org/pdf/2612.03737v1#page=23) · [Watanabe](watanabe1987mfullideals.md)
