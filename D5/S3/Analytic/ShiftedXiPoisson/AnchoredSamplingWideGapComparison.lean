@@ -17,7 +17,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWideGapComparison
 open Set Filter
 open scoped Topology ContDiff
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingNearUnitCertificate
-  (E Er Et Err Ert R Rr Rrr H F_radial F_scale F_radial_radial F_radial_scale normalizedCost_eq_profile)
+  (E Er Et Err Ert R Rr Rrr H F_radial F_scale F_radial_radial F_radial_scale normalizedCost_eq_profile box_mul)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingNearUnitComparison (minimizer_bracket_of_test_derivatives)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
   (normalizedCost normalizedCost_strictConvex normalize_minimizer)
@@ -60,25 +60,6 @@ private theorem holds_neg {p : RationalBox} {x : ℝ} (hx : p.Holds x) : p.neg.H
 private theorem holds_sub {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y) :
     (p.sub q).Holds (x-y) := by
   simpa only [sub,sub_eq_add_neg] using holds_add hx (holds_neg hy)
-
-private theorem box_fixed_mul {x l u c : ℝ} (hx : x ∈ Icc l u) :
-    c * x ∈ Icc (min (c * l) (c * u)) (max (c * l) (c * u)) := by
-  obtain hc | hc := le_total 0 c
-  · exact ⟨(min_le_left ..).trans (mul_le_mul_of_nonneg_left hx.1 hc),
-      (mul_le_mul_of_nonneg_left hx.2 hc).trans (le_max_right ..)⟩
-  · exact ⟨(min_le_right ..).trans (mul_le_mul_of_nonpos_left hx.2 hc),
-      (mul_le_mul_of_nonpos_left hx.1 hc).trans (le_max_left ..)⟩
-
-private theorem box_mul {x y l u p q : ℝ} (hx : x ∈ Icc l u) (hy : y ∈ Icc p q) :
-    x * y ∈ Icc (min (min (l * p) (l * q)) (min (u * p) (u * q)))
-      (max (max (l * p) (l * q)) (max (u * p) (u * q))) := by
-  have hleft := box_fixed_mul (c := l) hy
-  have hright := box_fixed_mul (c := u) hy
-  obtain h | h := le_total 0 y
-  · exact ⟨(min_le_left ..).trans (hleft.1.trans (mul_le_mul_of_nonneg_right hx.1 h)),
-      (mul_le_mul_of_nonneg_right hx.2 h).trans (hright.2.trans (le_max_right ..))⟩
-  · exact ⟨(min_le_right ..).trans (hright.1.trans (mul_le_mul_of_nonpos_right hx.2 h)),
-      (mul_le_mul_of_nonpos_right hx.1 h).trans (hleft.2.trans (le_max_left ..))⟩
 
 private theorem holds_mul {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y) :
     (p.mul q).Holds (x*y) := by

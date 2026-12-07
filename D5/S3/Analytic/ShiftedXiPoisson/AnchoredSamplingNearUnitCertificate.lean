@@ -182,7 +182,7 @@ private theorem box_fixed_mul {x l u c : ℝ} (hx : x ∈ Icc l u) :
   · exact ⟨(min_le_right ..).trans (mul_le_mul_of_nonpos_left hx.2 hc),
       (mul_le_mul_of_nonpos_left hx.1 hc).trans (le_max_left ..)⟩
 
-private theorem box_mul {x y l u p q : ℝ} (hx : x ∈ Icc l u) (hy : y ∈ Icc p q) :
+theorem box_mul {x y l u p q : ℝ} (hx : x ∈ Icc l u) (hy : y ∈ Icc p q) :
     x * y ∈ Icc (min (min (l * p) (l * q)) (min (u * p) (u * q)))
       (max (max (l * p) (l * q)) (max (u * p) (u * q))) := by
   have hleft := box_fixed_mul (c := l) hy
