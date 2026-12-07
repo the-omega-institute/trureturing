@@ -12,13 +12,13 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.OrderOfElement
 import Lean.Elab.Tactic.Omega
 
-public section
-
 /-!
 The labelled coset construction underlying Theorem 11 of arXiv:2612.07668v1.
 The ambient additive group is arbitrary and finite. The representatives need
 not be linear, and the distinct subgroup directions need not have equal sizes.
 -/
+
+public section
 
 set_option autoImplicit false
 
@@ -184,10 +184,10 @@ private theorem recover_label [DecidableEq V] {h M : ℕ} (hh : 1 ≤ h) (hm : 0
   have hj : j = j' := hH hdir
   exact ⟨x', hx', hj.symm ▸ hy⟩
 
+open scoped Classical in
 /-- A unit numerical multiplier of the whole labelled union is one modulo the
 number of cyclic slots. Subgroups may have different orders and all anchors
 are arbitrary. -/
-open scoped Classical in
 theorem numerical_multiplier_rigidity (h M : ℕ) (hh : 1 ≤ h) (hm : 0 < M)
     (S : Finset (ZMod (h * M))) (hne : S.Nonempty)
     (hS : Set.InjOn (reduction h M) (S : Set (ZMod (h * M))))
@@ -210,14 +210,18 @@ theorem numerical_multiplier_rigidity (h M : ℕ) (hh : 1 ≤ h) (hm : 0 < M)
     subst h
     exact even_iff_two_dvd.mp (even_sub_one.mpr ho)
   have h3 : 3 ≤ h := by omega
-  letI : NeZero (h * M) := ⟨Nat.ne_of_gt (Nat.mul_pos (by omega) hm)⟩
+  let : NeZero (h * M) := ⟨Nat.ne_of_gt (Nat.mul_pos (by omega) hm)⟩
   obtain ⟨t, ht⟩ := scalar_inverse (V := V) s hsV
   obtain ⟨r, hr⟩ := scalar_inverse (V := ZMod (h * M)) s (by simpa [ZMod.card] using hsL)
   have hinj : Function.Injective (fun p : V × ZMod (h * M) => s • p) := by
     intro p q hpq
     apply Prod.ext
-    · simpa only [ht] using congrArg (fun p : V × ZMod (h * M) => t • p.1) hpq
-    · simpa only [hr] using congrArg (fun p : V × ZMod (h * M) => r • p.2) hpq
+    · have hp := congrArg (fun p : V × ZMod (h * M) => t • p.1) hpq
+      change t • (s • p.1) = t • (s • q.1) at hp
+      simpa only [ht] using hp
+    · have hp := congrArg (fun p : V × ZMod (h * M) => r • p.2) hpq
+      change r • (s • p.2) = r • (s • q.2) at hp
+      simpa only [hr] using hp
   obtain ⟨x, hx⟩ := hne
   let j₁ : Fin (h - 1) := ⟨0, by omega⟩
   let j₂ : Fin (h - 1) := ⟨1, by omega⟩
