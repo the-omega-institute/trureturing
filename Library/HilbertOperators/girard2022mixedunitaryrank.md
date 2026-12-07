@@ -111,6 +111,56 @@ every finite mixed-unitary decomposition of the channel. This settles
 the order-73 case. The conjecture for all positive dimensions remains open.
 [Girard et al., Theorem 19(1)](https://arxiv.org/pdf/2003.14405)
 
+## Tensor phase factorization for graph Schur channels
+
+For a connected simple graph on r vertices, use a real frame with
+one coordinate vector per vertex and the normalized sum of the two
+coordinate vectors per edge. Its Gram matrix defines a Schur channel
+of Choi rank r. A positive-weight unitary branch is diagonal, and
+its phase vector lies in the frame range. The edge sums force a
+phase step of plus or minus i. Thus mixed-unitarity is equivalent
+to bipartiteness, including for every tensor power.
+
+In a bipartite graph, divide out the two coloring phases. The
+remaining signs on vertex strings satisfy a multiplicative square
+identity when edge rows are used in two coordinates. Connectivity
+then makes every phase vector on every tensor power a product of
+one-block phases. A record can still correlate its choices across
+blocks. Its exact law is characterized by the tensor moment of the
+sign projectors being the identity.
+
+For odd r, each merged record atom on N blocks has probability
+at most 1/(r+1)^N. The test uses the squared inner product of two
+sign vectors, which is at least one and equals r² on the same
+sign class. A real Hadamard matrix of order r+1 supplies a law
+attaining the resulting entropy and alphabet bounds. In the
+three-vertex case the four sign projectors determine the entire
+law. The five-level path channel has Choi rank 3^N and mixed-unitary
+rank 4^N on N copies. Its merged record is uniquely uniform.
+The five-sign case has one-block minimum eight. Three blocks
+have exact alphabet size 256, compared with 512 for independent
+optimal one-block records. Two pair characters in each block give
+64 equiprobable classes on three blocks. Each class needs at least
+four atoms by the mass bound. A cyclic construction driven by two
+independent even-parity sign vectors realizes the required 256
+atoms and has entropy eight bits. Thus the regularized minimum
+Shannon entropy per block is between log 6 and (8/3) log 2.
+The exact three-block entropy is bounded below by log 216 plus
+log(8/3)/9 and above by 8 log 2.
+[Three-block proof and integer certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1779#issuecomment-7491519598)
+
+Proposition 12 gives the toroidal characterization. The rank-three,
+four-outcome matrix in Example 16 is the principal submatrix of the
+three-vertex path formed by removing one edge row and permuting
+indices. Example 18 tensors that four-by-four matrix with an
+independent diagonal factor and exhibits a strict loss of
+multiplicativity. In the connected graph the added edge fixes the
+relative phase needed for the factorization. The one-block odd-order
+atom bound also appears in the pairwise-independent setting.
+[Source, §5](https://arxiv.org/html/2003.14405#S5)
+[Pairwise-independent atom bound](https://arxiv.org/abs/2006.00516)
+[Proof, exact checks and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1779)
+
 ## Chirped construction in order 69
 
 Ma's *Symmetric Unitary Orthogonal Bases in Odd Dimensions*,

@@ -839,8 +839,16 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
+      - name: Provide the registered Omega compiler worker inputs
+        if: hashFiles('Meta/tools-release.json') == ''
+        shell: bash
+        run: |
+          worker=http:trureturing-compiled-judge-runtime
+          mise -C Meta/inspector-manifests install "$worker"
+          package=$(mise -C Meta/inspector-manifests where "$worker")
+          mkdir -p tools/scripts
+          ln -s "$package/tools/scripts/worktree" tools/scripts/worktree
+          ln -s "$package/tools/scripts/maintenance_log.py" tools/scripts/maintenance_log.py
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
@@ -1168,13 +1176,24 @@ jobs:
             /Meta/ci-selected-jobs/mise.toml
             /.github/scripts/install-tools.py
             /Meta/tools-release.json
+            /Meta/tools-retirement/mise.toml
             /Meta/ci-units.json
           persist-credentials: false
-      - name: Verify the consumer dev tools pin
+      - name: Classify the checked-out tools pin
+        id: tools_retirement_pin
         if: needs.detect.outputs.tools_pin_changed == 'true' && (github.base_ref == 'dev' || github.ref == 'refs/heads/dev')
+        uses: the-omega-institute/trureturing-harness-ci/actions/classify-tools-pin@689044242cdcb47e01deef30eb4072c5e39cda1b
+      - name: Verify the consumer dev tools pin
+        if: steps.tools_retirement_pin.outputs.retired == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/install-tools.py --verify-adopted-source --adoption-event "$GITHUB_EVENT_NAME"
+      - name: Verify the consumer dev tools retirement
+        if: steps.tools_retirement_pin.outputs.retired == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKER: ${{ steps.tools_retirement_pin.outputs.checker }}
+        run: '"$CHECKER" current verify-tools-retirement --event "$GITHUB_EVENT_NAME"'
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -1187,7 +1206,7 @@ jobs:
           CHRONO_UNIT_SELECTION: ${{ needs.source.outputs.hits || needs.detect.outputs.hits }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: mise -C Meta/ci-selected-jobs exec http:chrono-ci -- chrono-ci check-selected-jobs
-      - name: Verify the selected jobs' receipts
+      - name: Verify the selected jobs' receipts${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/integration-') && github.ref_protected && ' on a protected integration push' || '' }}
         env:
           CHRONO_UNIT_BINDING: ${{ needs.source.outputs.binding || needs.detect.outputs.binding }}
           CHRONO_UNIT_SELECTION: ${{ needs.source.outputs.hits || needs.detect.outputs.hits }}

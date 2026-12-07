@@ -36,8 +36,8 @@ abbrev Nonhub (k : ℕ) := Fin 5 ⊕ (Fin (k - 2) × Fin 3)
 abbrev CoreIndex (k : ℕ) := Unit ⊕ Nonhub k
 
 def hub (k : ℕ) : CoreIndex k := .inl ()
-private def base (k : ℕ) (i : Fin 5) : CoreIndex k := .inr (.inl i)
-private def tower (k : ℕ) (i : Fin (k - 2)) (j : Fin 3) : CoreIndex k :=
+def base (k : ℕ) (i : Fin 5) : CoreIndex k := .inr (.inl i)
+def tower (k : ℕ) (i : Fin (k - 2)) (j : Fin 3) : CoreIndex k :=
   .inr (.inr (i, j))
 
 -- The order within the base is 2, 1, 5, 3, 4.
@@ -72,7 +72,7 @@ def weight (k : ℕ) : CoreIndex k → ℕ
     if j = 0 then (k - ℓ) * (U k ℓ / ℓ) else
     if j = 1 then 1 else U k ℓ
 
-private def hit {k : ℕ} (i j : CoreIndex k) : ℂ := if j = i then 1 else 0
+def hit {k : ℕ} (i j : CoreIndex k) : ℂ := if j = i then 1 else 0
 
 /-- Paper non-edge entries. The summands in each row have distinct columns. -/
 def nonedge (k : ℕ) : Matrix (CoreIndex k) (CoreIndex k) ℂ := Matrix.of fun i j =>
@@ -96,13 +96,13 @@ def cascadeT (k : ℕ) : Matrix (CoreIndex k) (CoreIndex k) ℂ :=
 def cascadeShift (k : ℕ) (t : ℂ) : Matrix (CoreIndex k) (CoreIndex k) ℂ :=
   Matrix.scalar (CoreIndex k) t - cascadeT k
 
-private theorem level_dvd_U (k ℓ : ℕ) (h₁ : 1 ≤ ℓ) (h₂ : ℓ < k) : ℓ ∣ U k ℓ := by
+theorem level_dvd_U (k ℓ : ℕ) (h₁ : 1 ≤ ℓ) (h₂ : ℓ < k) : ℓ ∣ U k ℓ := by
   have hd : ℓ ∣ Nat.lcmUpto (k - 1) := by
     unfold Nat.lcmUpto
     exact Finset.dvd_lcm (f := id) (mem_Icc.mpr ⟨h₁, by omega⟩)
   exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (dvd_mul_of_dvd_right hd R) (M k)) _
 
-private theorem weightP_cast (k : ℕ) (i : Fin (k - 2)) :
+theorem weightP_cast (k : ℕ) (i : Fin (k - 2)) :
     (weight k (tower k i 0) : ℂ) =
       ((k : ℂ) - (i.val + 2 : ℕ)) / (i.val + 2 : ℕ) * (U k (i.val + 2) : ℂ) := by
   have hle : i.val + 2 ≤ k := by have := i.isLt; omega
@@ -111,7 +111,7 @@ private theorem weightP_cast (k : ℕ) (i : Fin (k - 2)) :
   rw [Nat.cast_mul, Nat.cast_sub hle, Nat.cast_div_charZero hd]
   ring
 
-private def levelSum (k : ℕ) (x : CoreIndex k → ℂ) (ℓ : ℕ) : ℂ :=
+def levelSum (k : ℕ) (x : CoreIndex k → ℂ) (ℓ : ℕ) : ℂ :=
   (weight k (nodeA k ℓ) : ℂ) * x (nodeA k ℓ) +
     (weight k (nodeP k ℓ) : ℂ) * x (nodeP k ℓ)
 
@@ -134,13 +134,13 @@ private theorem mulVec_hit_add {k : ℕ} (a b : CoreIndex k) (v : CoreIndex k �
     (∑ j : CoreIndex k, (hit a j + hit b j) * v j) = v a + v b := by
   simp only [add_mul, Finset.sum_add_distrib, mulVec_hit]
 
-private theorem hub_row (k : ℕ) (t : ℂ) (x : CoreIndex k → ℂ) :
+theorem hub_row (k : ℕ) (t : ℂ) (x : CoreIndex k → ℂ) :
     (cascadeShift k t).mulVec x (hub k) = (t + 1) * x (hub k) - levelSum k x (k - 1) := by
   rw [shift_apply]
   simp only [Matrix.mulVec, dotProduct, hub, nonedge, Matrix.of_apply, mulVec_hit_add, levelSum]
   ring
 
-private theorem nonhub_base_rows (k : ℕ) (t r : ℂ) (x : CoreIndex k → ℂ)
+theorem nonhub_base_rows (k : ℕ) (t r : ℂ) (x : CoreIndex k → ℂ)
     (hx : ∀ i : Nonhub k, (cascadeShift k t).mulVec x (.inr i) = r) :
     t * x (nodeTwo k) = r ∧
     t * x (nodeOne k) + x (hub k) - x (nodeTwo k) = r ∧
@@ -160,7 +160,7 @@ private theorem nonhub_base_rows (k : ℕ) (t r : ℂ) (x : CoreIndex k → ℂ)
     at h₂ h₁ h₅ h₃ h₄ ⊢
   exact ⟨by linear_combination h₂, h₁, by linear_combination h₅, h₃, h₄⟩
 
-private theorem nonhub_tower_rows (k : ℕ) (t r : ℂ) (x : CoreIndex k → ℂ)
+theorem nonhub_tower_rows (k : ℕ) (t r : ℂ) (x : CoreIndex k → ℂ)
     (hx : ∀ i : Nonhub k, (cascadeShift k t).mulVec x (.inr i) = r)
     (i : Fin (k - 2)) :
     t * x (tower k i 0) + x (hub k) - x (nodeTwo k) = r ∧
@@ -176,22 +176,22 @@ private theorem nonhub_tower_rows (k : ℕ) (t r : ℂ) (x : CoreIndex k → ℂ
     at hP hB hA ⊢
   exact ⟨hP, hB, hA⟩
 
-private def H (t : ℂ) : ℂ := 1 + t⁻¹
+def H (t : ℂ) : ℂ := 1 + t⁻¹
 
-private theorem mul_H (t : ℂ) (ht : t ≠ 0) : t * H t = t + 1 := by
+theorem mul_H (t : ℂ) (ht : t ≠ 0) : t * H t = t + 1 := by
   rw [H, mul_add, mul_one, mul_inv_cancel₀ ht]
 
-private def shiftedSum (k : ℕ) (t r : ℂ) (x : CoreIndex k → ℂ) (ℓ : ℕ) : ℂ :=
+def shiftedSum (k : ℕ) (t r : ℂ) (x : CoreIndex k → ℂ) (ℓ : ℕ) : ℂ :=
   levelSum k x ℓ - r * H t
 
-private theorem hub_from_nonhub (k : ℕ) (t r : ℂ) (ht : t ≠ 0) (x : CoreIndex k → ℂ)
+theorem hub_from_nonhub (k : ℕ) (t r : ℂ) (ht : t ≠ 0) (x : CoreIndex k → ℂ)
     (hx : ∀ i : Nonhub k, (cascadeShift k t).mulVec x (.inr i) = r) :
     x (hub k) = r * H t - t * x (nodeOne k) := by
   obtain ⟨h₂, h₁, _⟩ := nonhub_base_rows k t r x hx
   apply mul_left_cancel₀ ht
   linear_combination t * h₁ + h₂ - r * (mul_H t ht)
 
-private theorem recurrence_base (k : ℕ) (hk : 3 ≤ k) (t r : ℂ) (ht : t ≠ 0)
+theorem recurrence_base (k : ℕ) (hk : 3 ≤ k) (t r : ℂ) (ht : t ≠ 0)
     (x : CoreIndex k → ℂ)
     (hx : ∀ i : Nonhub k, (cascadeShift k t).mulVec x (.inr i) = r) :
     shiftedSum k t r x 1 =
@@ -221,7 +221,7 @@ private theorem recurrence_base (k : ℕ) (hk : 3 ≤ k) (t r : ℂ) (ht : t ≠
   field_simp [ht]
   ring
 
-private theorem recurrence_step (k : ℕ) (t r : ℂ) (ht : t ≠ 0)
+theorem recurrence_step (k : ℕ) (t r : ℂ) (ht : t ≠ 0)
     (x : CoreIndex k → ℂ)
     (hx : ∀ i : Nonhub k, (cascadeShift k t).mulVec x (.inr i) = r)
     (ℓ : ℕ) (hℓ : 2 ≤ ℓ ∧ ℓ < k) :
@@ -344,7 +344,7 @@ def cascadeE (k : ℕ) : ℂ[X] :=
 def cascadeP (k : ℕ) : ℂ[X] :=
   cascadeE k + C ((2 * (k : ℂ))⁻¹) * (cascadeE k).derivative
 
-private theorem cascadeE_by_level (k : ℕ) :
+theorem cascadeE_by_level (k : ℕ) :
     cascadeE k =
       X ^ (2 * k) +
         (∑ ℓ ∈ Icc 1 (k - 1), C ((k : ℂ) / ℓ * A k (k - ℓ)) * X ^ (2 * ℓ)) +
@@ -481,7 +481,7 @@ private theorem hit_earlier {k : ℕ} {i j a : Nonhub k}
     omega
   simp [hit, hj]
 
-private theorem nonedge_lower (k : ℕ) {i j : Nonhub k}
+theorem nonedge_lower (k : ℕ) {i j : Nonhub k}
     (h : rank k i ≤ rank k j) : nonedge k (.inr i) (.inr j) = 0 := by
   rcases i with i | ⟨i, q⟩
   · have h₀ : hit (hub k) (.inr j) = 0 := by simp [hit, hub]

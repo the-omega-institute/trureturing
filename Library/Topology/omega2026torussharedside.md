@@ -121,6 +121,35 @@ by eight in this placement.
 
 [Signed high-rank transfer](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7468504700)
 
+### Exclusion at every boundary rank with an inactive two-spoke chart
+
+When one specified centre and three disjoint ordinary matches are
+active, their available apices partition the seven neighbours. The
+two outward coefficients of the inactive chart contribute their
+signed sum in the independent period direction. The reverse-link
+and mixed-face equations keep the original cofaces, including
+all-exterior tetrahedra, with the same singleton and mate groups
+as signed Case 2C.
+
+At a used bare exterior edge, a simple reverse-link constituent
+through a matching edge uses all three matches and exactly one
+active spoke. Its inactive spokes could only occur as a cancelling
+pair. Their common centre already has a mandatory nonflat edge,
+so a simple circuit cannot use both. The seven-cycle supplies the
+full potentials at both endpoints. Their four levels have sizes
+one, two, two and two. The selected leaf is at the singleton
+level, and both inactive spokes have period outside the active
+three-plane. The entire compatible neighbour graph is the
+seven-cycle, so each endpoint has no coface with three neighbours.
+
+These full-potential identities transfer the signed Case 2C
+exclusions through rank eight. Together with the rank-nine and
+rank-ten exclusions, they rule out this placement. The local
+integer replay checks 420 incidence tables and confirms the
+compatible graph for all 3,024 productive seven-circuits.
+
+[Proof, independent review and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7486843562)
+
 ### Exterior boundary rank at most nine with two active centres
 
 Suppose both specified centres and two ordinary matching charts are
@@ -185,6 +214,105 @@ active matches and one independent inactive ordinary period.
 [Lower ranks](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7483717891)
 · [Rank eight](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7483801810)
 · [Final proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7485147996)
+
+### Five active charts with one singleton and three mate pairs
+
+When all five charts are active, four apex components can have
+one singleton and three mate pairs in two ways. The two specified
+centres can coincide, or one specified centre can belong to an
+ordinary match. Both placements are excluded at every exterior
+boundary rank.
+
+The two charts in the shared component agree in corrected area.
+Use the sum of their periods in the cap and keep one original
+representative. The difference of the original coefficients
+multiplies an independent period in the reverse-link equation.
+For the merged matching component, the physical mate translation
+projects to the grouped direction in the signed moment equations.
+The full translation still controls actual compatibility.
+
+A used bare edge gives a unique compatible seven-cycle with five
+potential levels. The selected steps of the two overlapping charts
+are consecutive at the shared neighbour. At an incident exterior
+edge, their normalized coefficient difference equals the signed
+mixed boundary at that vertex. This identity and the full spoke
+potentials give the endpoint equations needed for the rank-eight
+carrier proof. The projected signed moments also retain the
+rank-nine and rank-ten exclusions. The exact local replay checks
+120 incidence tables and 616 productive seven-circuits.
+
+[Proof, independent review and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7488660812)
+
+### Ordinary path in the five-active placement
+
+With two singletons, one mate pair and a three-neighbour path,
+the two path chains use one actual potential at their shared
+neighbour. Their corrected areas agree. The grouped cap keeps
+the sum of the two path periods, while the reverse link retains
+their coefficient difference along the independent period.
+
+At exterior boundary rank six choose both anchors outside the
+path. Each original path chain has the exceptional nonplanar
+area and supplies its own actual translation to its outer mate.
+Both translations exclude the mixed cofaces across the unique
+test face. The original reverse link then gives a contradiction
+using the full signed period relation. The same four representative
+areas give the lower-rank exclusions.
+
+At rank ten the five original fillings give 903,051 exact
+rational systems across 4,022 exterior closure orbits. All are
+inconsistent. The sieve assigns a mixed face to the path direction
+when a single exterior witness supplies all required matching
+translations. At rank nine, if the zero-period simple
+circuits generate one homology line, passing to its quotient
+already fixes every relevant coherence veto. The 149,352 exact
+systems for this branch are inconsistent as well.
+
+[Proof, independent audit and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7489960292)
+
+Exterior boundary rank seven is also excluded. Choose both
+comparison anchors outside the path. In a five-face carrier,
+the first anchor vetoes both transverse ends. If the path is
+the only possible mixed supplier, the two original path supports
+have a common matched vertex on at least one terminal face.
+The zero-total moment at that face projects to the path direction.
+
+In a four-face carrier with a four-label transverse basis, both
+original path charts use the same disjoint pair of transverse
+edges. Their shared potential would connect the components if
+the pairs differed. For a five-label strip, a common witness on
+each tested face suffices. In the final two-outer-end geometry,
+subtracting the original reverse-link equations cancels their
+common terminal moment and exposes the nonzero middle filling
+coefficient. The six- and seven-face comparisons transfer with
+the same outside anchors.
+
+[Rank-seven proof and audit](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7491205483)
+
+At exterior rank eight with a complete exterior graph, the
+zero-period simple circuits must span the full three-dimensional
+period kernel. If they span only the common chart line, the quotient
+by that line already determines all simple-circuit coherence
+and chord vetoes. The true period map factors through a further
+two-dimensional quotient. Equality of the two projected path
+areas requires their prequotient difference to have skew rank
+at most four. These conditions, with the original five filling
+variables, yield 14,535 inconsistent rational systems over
+2,116 exterior closure orbits.
+
+[Rank-eight one-line proof, independent audit and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7491482053)
+
+If the zero-period simple circuits span a plane, quotient first by
+that plane. The true periods are a further line quotient. This
+preserves the coherence and chord vetoes of the five original
+supports and of the central path union. The four grouped corrected
+areas must have three independent differences supported on a
+three-plane after the final quotient. The two path areas agree
+there. Exact area screening leaves 38,365 of 21,783,247 circuit
+planes across 2,116 exterior closure orbits. The signed filling
+and line-quotient tests find zero witnesses in 2,409,804 systems.
+
+[Rank-eight plane proof, independent review and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7492743056)
 
 ## Two transverse bare edges in the three-edge path
 

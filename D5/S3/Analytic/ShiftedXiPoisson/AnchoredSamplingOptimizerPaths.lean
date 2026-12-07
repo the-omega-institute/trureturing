@@ -327,7 +327,7 @@ theorem costPair_smooth {p : ℝ × ℝ} (hr : p.2 ∈ Ioo 0 1)
   unfold costPair normalizedCost
   fun_prop
 
-private theorem costRadial_smooth {p : ℝ × ℝ} (hr : p.2 ∈ Ioo 0 1)
+theorem costRadial_smooth {p : ℝ × ℝ} (hr : p.2 ∈ Ioo 0 1)
     (hp : 0 < 1 - p.1 * p.2) :
     ContDiffAt ℝ 1 (fun q : ℝ × ℝ => deriv (normalizedCost q.1) q.2) p := by
   have hc := (costPair_smooth hr hp).fderiv_right (m := 1) (by norm_num)
@@ -372,7 +372,7 @@ theorem costCurvature_profile {r : ℝ} (hr : r ∈ Ioo 0 1) :
   ring
 
 
-private theorem implicit_branch_with_derivative
+theorem implicit_branch_with_derivative
     {equation : ℝ × ℝ → ℝ} {x y d : ℝ}
     (hsmooth : ContDiffAt ℝ 1 equation (x, y)) (hz : equation (x, y) = 0)
     (hd : HasDerivAt (fun w => equation (x, w)) d y) (hd0 : d ≠ 0) :
