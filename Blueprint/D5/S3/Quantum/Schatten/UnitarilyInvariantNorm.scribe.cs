@@ -123,5 +123,8 @@ internal sealed class UnitarilyInvariantNormDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "For channel outputs YY*, H_α(YY*)=log(f_p(Y))/(1−α), so the same local result and growth"
                     + " scales transfer through the coefficient-matrix dictionary. The general question for"
-                    + " singular local minima remains open.")))))));
+                    + " singular local minima remains open.")))),
+            new DocumentBlock.Section(H("One-factor quadratic growth and local Rényi additivity"), Blocks(
+                Paragraph(Text("For two local minima and 2/3≤α<1, the product remains a local minimum if its regular quadratic form is positive on all nonzero mixed directions with zero null–null compression. The product is strict modulo phase when both factors are strict. Yang–Gour's coefficient comparison supplies the mixed curvature when either factor has quadratic growth. The other factor can be an arbitrary singular local minimum with flatter growth.")),
+                Paragraph(Text("The proof uses strong convexity in the small singular cluster and Hölder descent for the factor gradients in moving Schmidt coordinates. At α=2/3 the projected gradients on the null-compression kernels have a vanishing Hölder coefficient, while the small cluster supplies arbitrarily large transverse curvature near the product. This gives uniform control of the mixed derivative. [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1782#issuecomment-7496912824)")))))));
 }
