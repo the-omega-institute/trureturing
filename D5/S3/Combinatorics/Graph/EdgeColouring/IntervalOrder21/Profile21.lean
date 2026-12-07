@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Profile21
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Optimum21.noColoring35; premises=D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Profile21.comparison_diff
    digest: Every order-21 span-35 coloring satisfies the normalized integer potential inequalities. -/
 
 import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalColoring.EventCuts
