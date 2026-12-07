@@ -46,7 +46,7 @@ private theorem allSides (m : Mask k) (b : Bool) :
 noncomputable def indices (m : Mask k) (b : Bool) (s : Side m b → Name) (j : Fin k) :
     States (Count m b j) := onSet (restrictSide m b s j)
 
-private theorem allIndices (m : Mask k) (b : Bool) : Function.Surjective (indices m b) := by
+theorem allIndices (m : Mask k) (b : Bool) : Function.Surjective (indices m b) := by
   intro qs
   choose s hs using fun j => onto_set (Side (slice m j) b) (qs j)
   obtain ⟨f,hf⟩ := allSides m b s
@@ -75,6 +75,15 @@ private theorem local_test {m : Fin 8 → Bool} (c : Fin 3) (l : Side m true →
     · rw [←sum]
       simp only [join_left,join_right,fx,gx]; abel
 
+theorem accepts_iff (cs : Fin k → Fin 3) (m : Mask k)
+    (l : Side m true → Name) (r : Side m false → Name) :
+    ConcentricSlotFormula.accepts cs (join m l r)=true ↔
+      ∀ j, hit (residue (cs j)) (indices m true l j).val (indices m false r j).val=true := by
+  have piece (j : Fin k) : (fun t => join m l r (position k (j,t))) =
+      join (slice m j) (restrictSide m true l j) (restrictSide m false r j) := by
+    funext t; by_cases h : m (position k (j,t))=true <;> simp [join,slice,restrictSide,h]
+  simp only [ConcentricSlotFormula.accepts,decide_eq_true_eq,piece,local_test,indices]
+
 /-- Entries select individual visible records from the original window polynomial. -/
 noncomputable def flatten (cs : Fin k → Fin 3) (m : Mask k) :
     Matrix (Side m true → Name) (Side m false → Name) ℚ := Matrix.of fun l r =>
@@ -86,14 +95,9 @@ private theorem entries (cs : Fin k → Fin 3) (m : Mask k) :
   classical
   apply Matrix.ext
   intro l r
-  have piece (j : Fin k) : (fun t => join m l r (position k (j,t))) =
-      join (slice m j) (restrictSide m true l j) (restrictSide m false r j) := by
-    funext t; by_cases h : m (position k (j,t))=true <;> simp [join,slice,restrictSide,h]
   simp only [flatten,Matrix.of_apply,SingleWindowFactors.select_record,←ConcentricSlotFormula.spec,
-    ConcentricSlotFormula.accepts,decide_eq_true_eq,piece,local_test,ShellProductRank.product,Matrix.submatrix_apply,
-    localTable,indices,table,Fintype.prod_ite_zero,Finset.prod_const_one]
-  by_cases h : ∀ j, hit (residue (cs j)) (onSet (restrictSide m true l j)).val (onSet (restrictSide m false r j)).val=true <;>
-    simp [h]
+    accepts_iff,ShellProductRank.product,Matrix.submatrix_apply,
+    localTable,table,Fintype.prod_ite_zero,Finset.prod_const_one]
 
 theorem rank (cs : Fin k → Fin 3) (m : Mask k) :
     (flatten cs m).rank=∏ j, (localTable (cs j) (Count m true j) (Count m false j)).rank := by

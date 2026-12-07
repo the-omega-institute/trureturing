@@ -17,6 +17,30 @@ def reached : ℕ → Finset State
   | 0 => {0}
   | n+1 => (reached n).biUnion fun q => Finset.univ.image (fun s => readSlot s q)
 
+/-- Short counts attain proper subsets. Four or more slots attain every state. -/
+def levels : ℕ → Finset State
+  | 0 => {0}
+  | 1 => {0,1,3,6,13}
+  | 2 => {0,1,2,3,4,5,6,7,8,10,13,14,15,17,20}
+  | 3 => Finset.univ.erase 26
+  | _+4 => Finset.univ
+
+theorem reached_levels (n : ℕ) : reached n = levels n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [reached,ih]
+    rcases n with _|n
+    · decide +kernel
+    rcases n with _|n
+    · decide +kernel
+    rcases n with _|n
+    · decide +kernel
+    rcases n with _|n
+    · decide +kernel
+    change Finset.univ.biUnion (fun q : State => Finset.univ.image (fun s => readSlot s q))=Finset.univ
+    decide +kernel
+
 theorem exact_length (n : ℕ) (q : State) : q ∈ reached n ↔ ∃ s : Fin n → Name, profile s=q := by
   induction n generalizing q with
   | zero =>
