@@ -91,7 +91,6 @@ private theorem thirdAtVPos : 0 < third (1491/2116 : ℝ) := by
     Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 25/46)]
   norm_num
 
-
 private theorem fourth_pos {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) : 0 < fourth x := by
   have hu : 0 < x⁻¹ := inv_pos.mpr hx.1
   have hj : 0 < (1-x)⁻¹ := inv_pos.mpr (sub_pos.mpr hx.2)
@@ -139,7 +138,6 @@ private theorem endpointSecond_large {a : ℝ} (ha : a ∈ Ioo (0 : ℝ) 1)
       rw [(hasDerivAt_second (hsub hx')).deriv]
       exact thirdAtVPos.trans_le (third_strictMono.monotoneOn hv (hsub hx') hx'.1)
   exact endpointSecond_atV.trans (hmono (left_mem_Icc.mpr hva.le) (right_mem_Icc.mpr hva.le) hva)
-
 
 private theorem weightedIntegral_strictConvex {g : ℝ → ℝ} {a : ℝ}
     (ha : a ∈ Ioo 0 1) (hg : StrictConvexOn ℝ (Ioo 0 1) g)
@@ -191,7 +189,6 @@ private theorem weightedIntegral_strictConvex {g : ℝ → ℝ} {a : ℝ}
     (((hf hy).const_mul q).intervalIntegrable_of_Icc zero_le_one),
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hstrict
   exact hstrict
-
 
 private theorem stationary_quotient_eq_integral {f : ℝ → ℝ} {a r : ℝ}
     (hneq : r ≠ a) (hreg : ∀ x ∈ [[a,r]], ContDiffAt ℝ 2 f x)
@@ -326,7 +323,6 @@ private theorem gapQuotient_strictConvex {a : ℝ} (ha : a ∈ Ioo 0 1)
     endpointSecond_strictConvex.add_const 128
   have hcont := hc.convexOn.continuousOn isOpen_Ioo
   exact (weightedIntegral_strictConvex ha hc hcont).congr (fun _ hr => (gapQuotient_eq_integral ha hr hstat).symm)
-
 
 private theorem testPoint_lt_minimizer {a : ℝ} (ha : a ∈ Ioo 0 1)
     (hmin : IsMinOn (normalizedCost 1) (Ioo 0 1) a) : (1491/2116 : ℝ) < a := by
@@ -558,8 +554,6 @@ private theorem affineReciprocalPower_fourthFactor_lower {ι : Type*}
       linarith
     _ = _ := by rw [hdecomp]; ring
 
-
-
 open Filter
 open scoped Topology
 
@@ -613,21 +607,18 @@ private theorem affineLog_hasDerivAt (indices : Finset ι) (weight constant slop
 private def affinePowerProduct (indices : Finset ι) (weight constant slope : ι → ℝ) (r : ℝ) :=
   Real.exp (affineLog indices weight constant slope r)
 
-private theorem affinePowerProduct_fourth_nonneg
+private theorem affinePowerProduct_third_eq
     (indices : Finset ι) (weight constant slope : ι → ℝ)
-    (hw : ∀ i ∈ indices, 0 ≤ weight i)
     (h : ∀ r ∈ Ioo (0 : ℝ) 1, ∀ i ∈ indices, 0 < constant i + slope i * r)
     {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
-    0 ≤ iteratedDeriv 4 (affinePowerProduct indices weight constant slope) r ∧
-    ((∃ i ∈ indices, 0 < weight i ∧ slope i ≠ 0) →
-      0 < iteratedDeriv 4 (affinePowerProduct indices weight constant slope) r) := by
+    let E := affinePowerProduct indices weight constant slope
+    let M := affineMoment indices weight constant slope
+    iteratedDeriv 3 E r = -(E r * (M 1 r ^ 3 + 3 * (M 1 r * M 2 r) + 2 * M 3 r)) := by
   let E := affinePowerProduct indices weight constant slope
   let M := affineMoment indices weight constant slope
   let d1 (x : ℝ) := -(E x * M 1 x)
   let d2 (x : ℝ) := E x * (M 1 x ^ 2 + M 2 x)
   let d3 (x : ℝ) := -(E x * (M 1 x ^ 3 + 3 * (M 1 x * M 2 x) + 2 * M 3 x))
-  let d4 (x : ℝ) := E x * (M 1 x ^ 4 + 6 * M 1 x ^ 2 * M 2 x +
-    8 * M 1 x * M 3 x + 3 * M 2 x ^ 2 + 6 * M 4 x)
   have h1 (x : ℝ) (hx : x ∈ Ioo 0 1) : HasDerivAt E (d1 x) x := by
     have hh := (affineLog_hasDerivAt indices weight constant slope (h x hx)).exp
     change HasDerivAt (fun y => Real.exp (affineLog indices weight constant slope y)) _ x
@@ -647,14 +638,6 @@ private theorem affinePowerProduct_fourth_nonneg
     dsimp [d1, d2, d3]
     norm_num
     ring
-  have h4 (x : ℝ) (hx : x ∈ Ioo 0 1) : HasDerivAt d3 (d4 x) x := by
-    have hp := (((hm 0 x hx).pow 3).fun_add
-      (((hm 0 x hx).fun_mul (hm 1 x hx)).const_mul 3)).fun_add ((hm 2 x hx).const_mul 2)
-    have hh := ((h1 x hx).fun_mul hp).neg
-    convert hh using 1
-    dsimp [d1, d3, d4]
-    norm_num
-    ring
   have e1 : EqOn (iteratedDeriv 1 E) d1 (Ioo 0 1) := by
     intro x hx
     rw [iteratedDeriv_one]
@@ -667,6 +650,38 @@ private theorem affinePowerProduct_fourth_nonneg
     intro x hx
     rw [iteratedDeriv_succ, (e2.eventuallyEq_of_mem (Ioo_mem_nhds hx.1 hx.2)).deriv_eq]
     exact (h3 x hx).deriv
+  exact e3 hr
+private theorem affinePowerProduct_fourth_nonneg
+    (indices : Finset ι) (weight constant slope : ι → ℝ)
+    (hw : ∀ i ∈ indices, 0 ≤ weight i)
+    (h : ∀ r ∈ Ioo (0 : ℝ) 1, ∀ i ∈ indices, 0 < constant i + slope i * r)
+    {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+    0 ≤ iteratedDeriv 4 (affinePowerProduct indices weight constant slope) r ∧
+    ((∃ i ∈ indices, 0 < weight i ∧ slope i ≠ 0) →
+      0 < iteratedDeriv 4 (affinePowerProduct indices weight constant slope) r) := by
+  let E := affinePowerProduct indices weight constant slope
+  let M := affineMoment indices weight constant slope
+  let d1 (x : ℝ) := -(E x * M 1 x)
+  let d3 (x : ℝ) := -(E x * (M 1 x ^ 3 + 3 * (M 1 x * M 2 x) + 2 * M 3 x))
+  let d4 (x : ℝ) := E x * (M 1 x ^ 4 + 6 * M 1 x ^ 2 * M 2 x +
+    8 * M 1 x * M 3 x + 3 * M 2 x ^ 2 + 6 * M 4 x)
+  have h1 (x : ℝ) (hx : x ∈ Ioo 0 1) : HasDerivAt E (d1 x) x := by
+    have hh := (affineLog_hasDerivAt indices weight constant slope (h x hx)).exp
+    change HasDerivAt (fun y => Real.exp (affineLog indices weight constant slope y)) _ x
+    simpa only [d1, E, M, affinePowerProduct, Function.comp_apply, neg_mul, mul_neg, mul_comm] using hh
+  have hm (n : ℕ) (x : ℝ) (hx : x ∈ Ioo 0 1) :
+      HasDerivAt (M (n + 1)) (-((n : ℝ) + 1) * M (n + 2) x) x :=
+    affineMoment_hasDerivAt indices weight constant slope n (h x hx)
+  have h4 (x : ℝ) (hx : x ∈ Ioo 0 1) : HasDerivAt d3 (d4 x) x := by
+    have hp := (((hm 0 x hx).pow 3).fun_add
+      (((hm 0 x hx).fun_mul (hm 1 x hx)).const_mul 3)).fun_add ((hm 2 x hx).const_mul 2)
+    have hh := ((h1 x hx).fun_mul hp).neg
+    convert hh using 1
+    dsimp [d1, d3, d4]
+    norm_num
+    ring
+  have e3 : EqOn (iteratedDeriv 3 E) d3 (Ioo 0 1) :=
+    fun _ hx => affinePowerProduct_third_eq indices weight constant slope h hx
   rw [iteratedDeriv_succ, (e3.eventuallyEq_of_mem (Ioo_mem_nhds hr.1 hr.2)).deriv_eq, (h4 r hr).deriv]
   have hE : 0 < E r := Real.exp_pos _
   have hFactor := affineReciprocalPower_fourthFactor_lower
@@ -685,7 +700,6 @@ private theorem affinePowerProduct_fourth_nonneg
     rw [show 4 = 2 * 2 by norm_num, pow_mul]
     exact sq_pos_of_ne_zero (pow_ne_zero 2 hratio)
   exact mul_pos hE ((mul_pos (by norm_num) hmoment).trans_le hFactor)
-
 private theorem affinePowerProduct_contDiffAt (indices : Finset ι) (weight constant slope : ι → ℝ)
     {r : ℝ} (h : ∀ i ∈ indices, 0 < constant i + slope i * r) :
     ContDiffAt ℝ 4 (affinePowerProduct indices weight constant slope) r := by
@@ -699,14 +713,12 @@ private theorem affinePowerProduct_contDiffAt (indices : Finset ι) (weight cons
 
 private def aff3 (t a b c : ℝ) := affinePowerProduct
   (Finset.univ : Finset (Fin 3)) ![a,b,c] ![(0 : ℝ),1,1] ![(1 : ℝ),-1,-t]
-
 private theorem aff3_base_pos {t : ℝ} (ht : t ≤ 1) {r : ℝ} (hr : r ∈ Ioo 0 1)
     (i : Fin 3) : 0 < (![0,1,1] : Fin 3 → ℝ) i + (![1,-1,-t] : Fin 3 → ℝ) i * r := by
   fin_cases i
   · simpa using hr.1
   · simpa using sub_pos.mpr hr.2
   · simpa using (sub_pos.mpr ((mul_le_of_le_one_left hr.1.le ht).trans_lt hr.2) : 0 < 1 - t * r)
-
 private theorem aff3_properties {t a b c : ℝ} (ht : t ≤ 1)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) {r : ℝ} (hr : r ∈ Ioo 0 1) :
     ContDiffAt ℝ 4 (aff3 t a b c) r ∧ 0 ≤ iteratedDeriv 4 (aff3 t a b c) r ∧
@@ -722,7 +734,6 @@ private theorem aff3_properties {t a b c : ℝ} (ht : t ≤ 1)
     ![(1 : ℝ),-1,-t] hw (fun x hx i _ => aff3_base_pos ht hx i) hr
   refine ⟨hs, hder.1, fun ha' => hder.2 ?_⟩
   exact ⟨0, Finset.mem_univ _, by simpa using ha', by simp⟩
-
 private theorem aff3_eval (t a b c r : ℝ) :
     aff3 t a b c r = Real.exp (-(a * Real.log r)) * Real.exp (-(b * Real.log (1 - r))) *
       Real.exp (-(c * Real.log (1 - t * r))) := by
@@ -735,7 +746,6 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (normalizedCost)
 private def positiveCostPieces (t r : ℝ) :=
   aff3 t 2 0 0 r + (1 - t / 4) * aff3 t 1 0 0 r + aff3 t 0 1 0 r +
     t * aff3 t 2 0 (1 / 2) r + (1 - t) * aff3 t 2 1 (1 / 2) r
-
 private theorem normalizedCost_eq_positiveCostPieces {t r : ℝ} (ht : t ≤ 1) (hr : r ∈ Ioo 0 1) :
     normalizedCost t r = positiveCostPieces t r := by
   have hb : 0 < 1 - t * r := sub_pos.mpr ((mul_le_of_le_one_left hr.1.le ht).trans_lt hr.2)
@@ -754,7 +764,6 @@ private theorem normalizedCost_eq_positiveCostPieces {t r : ℝ} (ht : t ≤ 1) 
   field_simp [hr.1.ne', (sub_pos.mpr hr.2).ne', hS.ne']
   have hinv : s * s⁻¹ = 1 := mul_inv_cancel₀ hS.ne'
   linear_combination 4 * s⁻¹ * hsq - 4 * s * hinv
-
 private theorem normalizedCost_smooth_fourth_pos {t r : ℝ}
     (ht : t ∈ Ioc 0 1) (hr : r ∈ Ioo 0 1) :
     ContDiffAt ℝ 4 (normalizedCost t) r ∧ 0 < iteratedDeriv 4 (normalizedCost t) r := by
@@ -784,8 +793,6 @@ private theorem normalizedCost_smooth_fourth_pos {t r : ℝ}
   have hn3 := mul_nonneg ht.1.le p3.2.1
   have hn4 := mul_nonneg (sub_nonneg.mpr ht.2) p4.2.1
   linarith only [hp0, hn1, p2.2.1, hn3, hn4]
-
-
 private theorem normalizedCost_second_strictConvex {t : ℝ} (ht : t ∈ Ioc 0 1) :
     StrictConvexOn ℝ (Ioo 0 1) (iteratedDeriv 2 (normalizedCost t)) := by
   have hDiff (x : ℝ) (hx : x ∈ Ioo 0 1) : ContDiffAt ℝ 4 (normalizedCost t) x :=
@@ -800,7 +807,6 @@ private theorem normalizedCost_second_strictConvex {t : ℝ} (ht : t ∈ Ioc 0 1
   · intro x hx
     rw [iteratedDeriv_eq_iterate, ← Function.iterate_add_apply, ← iteratedDeriv_eq_iterate]
     exact (normalizedCost_smooth_fourth_pos ht hx).2
-
 private theorem scaleGap_strictConvex {t a : ℝ} (ht : t ∈ Ioc 0 1)
     (ha : a ∈ Ioo 0 1) (hm : IsMinOn (normalizedCost t) (Ioo 0 1) a) :
     StrictConvexOn ℝ (Ioo 0 1) (quadraticGapQuotient (normalizedCost t) a) := by
@@ -825,5 +831,170 @@ theorem scale_gap_quotient_unique {t : ℝ} (ht : t ∈ Ioc 0 1) :
   have hm := normalize_minimizer ht ha0 ((hu (a, 1)).mpr rfl).2
   exact ⟨a,ha,hu,scaleGap_strictConvex ht ha0 hm,scaleGap_exists_unique ha0 (scaleGap_strictConvex ht ha0 hm)
     (fun _ hx => scaleCost_reciprocal_lower ht.2 hx)⟩
+private theorem aff3_third_at_two_thirds {t a b c : ℝ} (ht : t ≤ 1) :
+    let d := t / (1 - t * (2 / 3))
+    let m (n : ℕ) := a * (3 / 2 : ℝ)^n + b * (-3 : ℝ)^n + c * (-d)^n
+    iteratedDeriv 3 (aff3 t a b c) (2/3) =
+      -(aff3 t a b c (2/3) * (m 1 ^ 3 + 3 * (m 1 * m 2) + 2 * m 3)) := by
+  have h := affinePowerProduct_third_eq Finset.univ ![a,b,c] ![(0 : ℝ),1,1]
+    ![(1 : ℝ),-1,-t] (fun x hx i _ => aff3_base_pos ht hx i) (r := 2/3) (by norm_num)
+  change iteratedDeriv 3 (aff3 t a b c) _ = _ at h
+  dsimp only
+  rw [h]
+  simp [aff3, affineMoment, Fin.sum_univ_three, neg_div]
+  ring_nf
+  simp
+
+private theorem normalizedCost_third_at_two_thirds {t : ℝ} (ht : t ∈ Ioc 0 1) :
+    let s := Real.sqrt (1 - t * (2/3))
+    iteratedDeriv 3 (normalizedCost t) (2/3) =
+      729 * (s+1) * (s^4*(175*s-75-4*s^2) + 6*s^2*(1-s) + 3*s-3) / (256*s^5) := by
+  let r : ℝ := 2/3
+  let s := Real.sqrt (1 - t * r)
+  have hr : r ∈ Ioo 0 1 := by norm_num [r]
+  have hb : 0 < 1-t*r := sub_pos.mpr ((mul_le_of_le_one_left hr.1.le ht.2).trans_lt hr.2)
+  have hs : 0 < s := Real.sqrt_pos.2 hb
+  have hsq : s^2 = 1-t*r := Real.sq_sqrt hb.le
+  have smooth (a b c : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
+      ContDiffAt ℝ 3 (aff3 t a b c) r := (aff3_properties ht.2 ha hb hc hr).1.of_le (by norm_num)
+  have p0 := smooth 2 0 0 (by norm_num) le_rfl le_rfl
+  have p1 := smooth 1 0 0 (by norm_num) le_rfl le_rfl
+  have p2 := smooth 0 1 0 le_rfl (by norm_num) le_rfl
+  have p3 := smooth 2 0 (1/2) (by norm_num) le_rfl (by norm_num)
+  have p4 := smooth 2 1 (1/2) (by norm_num) (by norm_num) (by norm_num)
+  have s1 : ContDiffAt ℝ 3 (fun x => (1 - t / 4) * aff3 t 1 0 0 x) r := contDiffAt_const.mul p1
+  have s3 : ContDiffAt ℝ 3 (fun x => t * aff3 t 2 0 (1 / 2) x) r := contDiffAt_const.mul p3
+  have s4 : ContDiffAt ℝ 3 (fun x => (1 - t) * aff3 t 2 1 (1 / 2) x) r := contDiffAt_const.mul p4
+  have he : normalizedCost t =ᶠ[𝓝 r] positiveCostPieces t :=
+    (show EqOn (normalizedCost t) (positiveCostPieces t) (Ioo 0 1)
+      from fun _ hx => normalizedCost_eq_positiveCostPieces ht.2 hx).eventuallyEq_of_mem
+      (Ioo_mem_nhds hr.1 hr.2)
+  have e2 : Real.exp (-(2 * Real.log r)) = (r^2)⁻¹ := by
+    rw [Real.exp_neg, show (2 : ℝ) = ((2 : ℕ):ℝ) by norm_num, Real.exp_nat_mul, Real.exp_log hr.1]
+  have eS : Real.exp (-((1 / 2) * Real.log (1 - t * r))) = s⁻¹ := by
+    dsimp only [s]
+    rw [Real.exp_neg, mul_comm, ← Real.rpow_def_of_pos hb, Real.sqrt_eq_rpow]
+  change iteratedDeriv 3 (normalizedCost t) r = _
+  rw [(he.iteratedDeriv 3).eq_of_nhds]
+  unfold positiveCostPieces
+  rw [iteratedDeriv_fun_add (((p0.add s1).add p2).add s3) s4,
+    iteratedDeriv_fun_add ((p0.add s1).add p2) s3, iteratedDeriv_fun_add (p0.add s1) p2,
+    iteratedDeriv_fun_add p0 s1, iteratedDeriv_const_mul _ p1,
+    iteratedDeriv_const_mul _ p3, iteratedDeriv_const_mul _ p4]
+  simp only [show r = (2/3:ℝ) by rfl, aff3_third_at_two_thirds ht.2]
+  have htemp : t = 3/2 * (1-s^2) := by dsimp [r] at hsq; linarith
+  change _ = 729 * (s+1) * (s^4*(175*s-75-4*s^2) + 6*s^2*(1-s) + 3*s-3) / (256*s^5)
+  simp only [aff3_eval, ← show r = (2/3:ℝ) by rfl, e2, eS, zero_mul, neg_zero,
+    Real.exp_zero, mul_one, one_mul]
+  rw [show 1-t*r = s^2 from hsq.symm, htemp]
+  norm_num [r, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 1/3),
+    Real.exp_log (by norm_num : (0 : ℝ) < 2/3)]
+  field_simp [hs.ne']
+  ring
+
+private theorem normalizedCost_third_pos_at_two_thirds {t : ℝ} (ht : t ∈ Ioc 0 1) :
+    0 < iteratedDeriv 3 (normalizedCost t) (2/3) := by
+  rw [normalizedCost_third_at_two_thirds ht]
+  let s := Real.sqrt (1 - t * (2/3))
+  have harg : 0 ≤ 1-t*(2/3) := by linarith [ht.2]
+  have hs : 0 ≤ s := Real.sqrt_nonneg _
+  have hs2 : s^2 = 1-t*(2/3) := Real.sq_sqrt harg
+  have hl : (4/7 : ℝ) ≤ s := by
+    by_contra! hh
+    nlinarith [mul_pos (sub_pos.mpr hh) (show 0 < s+4/7 by positivity), ht.2]
+  have hu : s ≤ 1 := by
+    by_contra! hh
+    nlinarith [mul_pos (sub_pos.mpr hh) (show 0 < s+1 by positivity), ht.1]
+  have hsq : s^2 ≤ 1 := by nlinarith [mul_nonneg (sub_nonneg.mpr hu) (show 0 ≤ s+1 by positivity)]
+  have hf : 21 ≤ 175*s-75-4*s^2 := by linarith
+  have hp : (4/7 : ℝ)^4 ≤ s^4 := pow_le_pow_left₀ (by norm_num) hl 4
+  have hm : (4/7 : ℝ)^4 * 21 ≤ s^4*(175*s-75-4*s^2) :=
+    mul_le_mul hp hf (by norm_num) (by positivity)
+  have hn : 0 ≤ 6*s^2*(1-s) := mul_nonneg (by positivity) (sub_nonneg.mpr hu)
+  have hpoly : 0 < s^4*(175*s-75-4*s^2) + 6*s^2*(1-s) + 3*s-3 := by linarith
+  change 0 < 729 * (s+1) * _ / (256*s^5)
+  have hs' : 0 < s := by linarith
+  positivity
+
+private theorem normalizedCost_second_strictMono_from_two_thirds {t : ℝ} (ht : t ∈ Ioc 0 1) :
+    StrictMonoOn (iteratedDeriv 2 (normalizedCost t)) (Ico (2/3 : ℝ) 1) := by
+  have hs (x : ℝ) (hx : x ∈ Ioo (0:ℝ) 1) : ContDiffAt ℝ 4 (normalizedCost t) x :=
+    (normalizedCost_smooth_fourth_pos ht hx).1
+  have hc3 : ContinuousOn (iteratedDeriv 3 (normalizedCost t)) (Ioo 0 1) := by
+    have hd : ContDiffOn ℝ 4 (normalizedCost t) (Ioo 0 1) :=
+      fun x hx => (hs x hx).contDiffWithinAt
+    have hu : UniqueDiffOn ℝ (Ioo (0 : ℝ) 1) := isOpen_Ioo.uniqueDiffOn
+    exact (hd.continuousOn_iteratedDerivWithin (m := 3) (by norm_num) hu).congr
+      (fun x hx => (iteratedDerivWithin_eq_iteratedDeriv hu
+        ((hs x hx).of_le (by norm_num)) hx).symm)
+  have hm : StrictMonoOn (iteratedDeriv 3 (normalizedCost t)) (Ioo 0 1) := by
+    refine strictMonoOn_of_deriv_pos (convex_Ioo ..) hc3 ?_
+    intro x hx
+    rw [interior_Ioo] at hx
+    rw [← iteratedDeriv_succ]
+    exact (normalizedCost_smooth_fourth_pos ht hx).2
+  have hi : Ico (2/3 : ℝ) 1 ⊆ Ioo 0 1 := fun x hx =>
+    ⟨lt_of_lt_of_le (by norm_num) hx.1, hx.2⟩
+  refine strictMonoOn_of_deriv_pos (convex_Ico ..)
+    (((normalizedCost_second_strictConvex ht).convexOn.continuousOn isOpen_Ioo).mono hi) ?_
+  intro x hx
+  rw [← iteratedDeriv_succ]
+  exact (normalizedCost_third_pos_at_two_thirds ht).trans_le
+    (hm.monotoneOn (by norm_num) (hi (interior_subset hx)) (interior_subset hx).1)
+
+private theorem scaleGap_strictMono_from_two_thirds {t a : ℝ} (ht : t ∈ Ioc 0 1)
+    (ha : a ∈ Ico (2/3 : ℝ) 1) (hmin : IsMinOn (normalizedCost t) (Ioo 0 1) a) :
+    StrictMonoOn (quadraticGapQuotient (normalizedCost t) a) (Ico (2/3 : ℝ) 1) := by
+  have hi : Ico (2/3 : ℝ) 1 ⊆ Ioo 0 1 := fun x hx =>
+    ⟨lt_of_lt_of_le (by norm_num) hx.1, hx.2⟩
+  have hstat := (hmin.isLocalMin (isOpen_Ioo.mem_nhds (hi ha))).deriv_eq_zero
+  let g := iteratedDeriv 2 (normalizedCost t)
+  have hg : StrictMonoOn g (Ico (2/3 : ℝ) 1) := normalizedCost_second_strictMono_from_two_thirds ht
+  let f (r s : ℝ) := (1-s) * g ((1-s)*a+s*r)
+  have harg {r s : ℝ} (hr : r ∈ Ico (2/3 : ℝ) 1) (hs : s ∈ Icc 0 1) :
+      (1-s)*a+s*r ∈ Ico (2/3 : ℝ) 1 :=
+    (convex_Ico ..) ha hr (sub_nonneg.mpr hs.2) hs.1 (by ring)
+  have hf {r : ℝ} (hr : r ∈ Ico (2/3 : ℝ) 1) : ContinuousOn (f r) (Icc 0 1) := by
+    unfold f
+    apply ContinuousOn.mul
+    · fun_prop
+    exact ((normalizedCost_second_strictConvex ht).convexOn.continuousOn isOpen_Ioo).comp
+      (by fun_prop) (fun _ hs => hi (harg hr hs))
+  intro x hx y hy hxy
+  rw [quadraticGapQuotient_eq_integral (hi ha) (hi hx)
+    (fun z hz => (normalizedCost_smooth_fourth_pos ht hz).1.of_le (by norm_num)) hstat,
+    quadraticGapQuotient_eq_integral (hi ha) (hi hy)
+    (fun z hz => (normalizedCost_smooth_fourth_pos ht hz).1.of_le (by norm_num)) hstat]
+  change (∫ s in (0:ℝ)..1, f x s) < ∫ s in (0:ℝ)..1, f y s
+  have hcmp {s : ℝ} (hs : s ∈ Icc 0 1) (hs0 : 0 < s) :
+      g ((1-s)*a+s*x) < g ((1-s)*a+s*y) :=
+    hg (harg hx hs) (harg hy hs) (add_lt_add_right (mul_lt_mul_of_pos_left hxy hs0) _)
+  apply intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt zero_lt_one (hf hx) (hf hy)
+  · intro s hs
+    exact mul_le_mul_of_nonneg_left (hcmp (Ioc_subset_Icc_self hs) hs.1).le (sub_nonneg.mpr hs.2)
+  · refine ⟨1/2, by norm_num, ?_⟩
+    exact mul_lt_mul_of_pos_left (hcmp (by norm_num) (by norm_num)) (by norm_num)
+
+/-- The extended gap quotient is strictly increasing from two thirds, to the left of the cost optimum. -/
+theorem scale_gap_quotient_minimizer_left {t : ℝ} (ht : t ∈ Ioc 0 1) :
+    let profile := normalizedCost t
+    let cost (z : ℝ × ℝ) := threeDesignCost t z.1 z.2
+    ∃ a ∈ Ioo (2/3 : ℝ) 1,
+      (∀ z : ℝ × ℝ, z ∈ legalRatios ∧ IsMinOn cost legalRatios z ↔ z = (a,1)) ∧
+      let Q := quadraticGapQuotient profile a
+      StrictMonoOn Q (Ico (2/3 : ℝ) 1) ∧ (∃ b ∈ Ioo (0 : ℝ) 1, IsMinOn Q (Ioo 0 1) b) ∧
+      ∀ b ∈ Ioo (0 : ℝ) 1, IsMinOn Q (Ioo 0 1) b → b < a := by
+  obtain ⟨a, ha, hu, _, hex⟩ := scale_gap_quotient_unique ht
+  have ha0 : a ∈ Ioo (0:ℝ) 1 := ⟨lt_trans (by norm_num) ha.1, ha.2⟩
+  have hm := normalize_minimizer ht ha0 ((hu (a,1)).mpr rfl).2
+  have ham : a ∈ Ico (2/3 : ℝ) 1 := ⟨ha.1.le, ha.2⟩
+  have hg := scaleGap_strictMono_from_two_thirds ht ham hm
+  refine ⟨a, ha, hu, hg, hex.exists, ?_⟩
+  intro b hb hmin
+  by_contra! hab
+  have hb' : b ∈ Ico (2/3 : ℝ) 1 := ⟨ha.1.le.trans hab,hb.2⟩
+  have hc : (2/3 : ℝ) ∈ Ico (2/3 : ℝ) 1 := by norm_num
+  have hc' : (2/3 : ℝ) ∈ Ioo 0 1 := by norm_num
+  exact ((hg hc hb' (ha.1.trans_le hab)).not_ge (hmin hc'))
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
