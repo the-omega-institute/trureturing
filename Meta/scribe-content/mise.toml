@@ -1,0 +1,7 @@
+# Scribe source 60a89bad86458913407b842a5b6113a38b941531
+[tools."http:trureturing-scribe-content"]
+version = "0.1.0-alpha.3.pr.82"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-content-v0.1.0-alpha.3.pr.82/trureturing-scribe.tar.gz"
+checksum = "sha256:a20f4fe5b14c7af43f53fc763cbd87265898fd067bb2363c7ee37d4f967b53cb"
+strip_components = 1
+bin_path = "bin"

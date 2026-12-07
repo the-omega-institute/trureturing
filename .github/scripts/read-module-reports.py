@@ -138,7 +138,7 @@ def copy_base_bundle(archive, destination):
 
 def compatible_report(path):
     # Use the exact envelope produced by the source checkout's Inspector.
-    sys.path.insert(0, str(Path.cwd() / "tools/lean-inspector"))
+    sys.path.insert(0, os.environ.get("TRUTH_RELEASE_INSPECTOR") or str(Path.cwd() / "tools/lean-inspector"))
     import materials
 
     empty = materials.canonical_json({"modules": [], "schema": materials.REPORT_SCHEMA})

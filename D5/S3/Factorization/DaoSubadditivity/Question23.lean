@@ -20,7 +20,7 @@ open scoped BigOperators
 
 variable {R : Type*} [CommRing R]
 
-private theorem radical_mul_pow {m I : Ideal R} (hm : m.IsPrime) (hI : I.radical = m) (n : ℕ) :
+theorem radical_mul_pow {m I : Ideal R} (hm : m.IsPrime) (hI : I.radical = m) (n : ℕ) :
     (I * m ^ n).radical = m := by
   cases n with
   | zero => simpa using hI

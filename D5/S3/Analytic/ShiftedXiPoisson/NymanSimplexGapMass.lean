@@ -80,8 +80,11 @@ private lemma gaussian_profile (t : ℝ) (ht : 0 < t) :
   rw [Real.sqrt_div Real.pi_nonneg, Real.rpow_neg ht.le, ← Real.sqrt_eq_rpow]
   ring
 
-private theorem integral_deficit (y : ℝ) (hy : 0 ≤ y) :
-    (∫ u : ℝ in Ioi 0, (1 - Real.exp (-y / u ^ 2))) = √(Real.pi * y) := by
+theorem integral_deficit :
+    let M := fun y : ℝ => √(Real.pi * y)
+    ∀ (y : ℝ), 0 ≤ y → (∫ u : ℝ in Ioi 0, (1 - Real.exp (-y / u ^ 2))) = M y := by
+  dsimp only
+  intro y hy
   let mt := (volume : Measure ℝ).restrict (Ioc 0 y)
   let mu := (volume : Measure ℝ).restrict (Ioi 0)
   let f : ℝ × ℝ → ℝ := fun p => kernel p.1 p.2
@@ -181,15 +184,10 @@ private lemma laplace_exponential (a : ℝ) (ha : 0 ≤ a) :
 open D5.S3.Analytic.ShiftedXiPoisson.NymanQuantitativeGapError
 open D5.S3.Analytic.ShiftedXiPoisson.NymanMultipleGapCompensation (nodeFactor)
 
-private theorem mass_fractional_moment (r : ℕ) (p : Fin (r + 1) → ℝ) :
-    gapDefectMass p = (2 / √Real.pi) *
-      ∫ x : Fin (r + 1) → ℝ, √(∑ i, (p i)^2 * x i)
-        ∂Measure.pi (fun _ : Fin (r + 1) => expMeasure 1) := by
+theorem weighted_exp_ae_pos (r : ℕ) :
+    ∀ᵐ x : Fin (r + 1) → ℝ ∂Measure.pi (fun _ : Fin (r + 1) => expMeasure 1),
+      ∀ i, 0 < x i := by
   let μ := Measure.pi (fun _ : Fin (r + 1) => expMeasure 1)
-  have : IsProbabilityMeasure μ := inferInstanceAs (IsProbabilityMeasure (Measure.pi _))
-  let Y (x : Fin (r + 1) → ℝ) := ∑ i, (p i)^2 * x i
-  have hYm : Measurable Y :=
-    Finset.measurable_sum _ fun i _ => measurable_const.mul (measurable_pi_apply i)
   have hy (i : Fin (r + 1)) : ∀ᵐ x ∂μ, 0 < x i := by
     have hm : μ.map (fun x => x i) = expMeasure 1 :=
       (measurePreserving_eval (fun _ : Fin (r + 1) => expMeasure 1) i).map_eq
@@ -197,8 +195,22 @@ private theorem mass_fractional_moment (r : ℕ) (p : Fin (r + 1) → ℝ) :
       expMeasure_one_density]
     exact (withDensity_absolutelyContinuous _ _).ae_le
       (self_mem_ae_restrict measurableSet_Ioi)
+  exact ae_all_iff.mpr hy
+
+theorem weighted_exp_deficit (r : ℕ) :
+    let M := gapDefect (L := r + 1)
+    ∀ (p : Fin (r + 1) → ℝ) {u : ℝ}, 0 < u →
+      (∫ x : Fin (r + 1) → ℝ, (1 - Real.exp (-(∑ i, (p i) ^ 2 * x i) / u ^ 2))
+        ∂Measure.pi (fun _ : Fin (r + 1) => expMeasure 1)) = M p u := by
+  dsimp only
+  intro p u hu
+  let μ := Measure.pi (fun _ : Fin (r + 1) => expMeasure 1)
+  have : IsProbabilityMeasure μ := inferInstanceAs (IsProbabilityMeasure (Measure.pi _))
+  let Y (x : Fin (r + 1) → ℝ) := ∑ i, (p i)^2 * x i
+  have hYm : Measurable Y :=
+    Finset.measurable_sum _ fun i _ => measurable_const.mul (measurable_pi_apply i)
   have hY : ∀ᵐ x ∂μ, 0 ≤ Y x := by
-    filter_upwards [ae_all_iff.mpr hy] with x hx
+    filter_upwards [weighted_exp_ae_pos r] with x hx
     exact Finset.sum_nonneg fun i _ => mul_nonneg (sq_nonneg _) (hx i).le
   have hlap (u : ℝ) (hu : 0 < u) :
       (∫ x, Real.exp (-Y x / u ^ 2) ∂μ) = nodeFactor p u := by
@@ -233,10 +245,24 @@ private theorem mass_fractional_moment (r : ℕ) (p : Fin (r + 1) → ℝ) :
     rw [integral_sub (integrable_const _) hint, integral_const, probReal_univ,
       one_smul, hlap u hu]
     rfl
+  exact hdef u hu
+
+private theorem mass_fractional_moment (r : ℕ) (p : Fin (r + 1) → ℝ) :
+    gapDefectMass p = (2 / √Real.pi) *
+      ∫ x : Fin (r + 1) → ℝ, √(∑ i, (p i)^2 * x i)
+        ∂Measure.pi (fun _ : Fin (r + 1) => expMeasure 1) := by
+  let μ := Measure.pi (fun _ : Fin (r + 1) => expMeasure 1)
+  have : IsProbabilityMeasure μ := inferInstanceAs (IsProbabilityMeasure (Measure.pi _))
+  let Y (x : Fin (r + 1) → ℝ) := ∑ i, (p i)^2 * x i
+  have hYm : Measurable Y :=
+    Finset.measurable_sum _ fun i _ => measurable_const.mul (measurable_pi_apply i)
+  have hY : ∀ᵐ x ∂μ, 0 ≤ Y x := by
+    filter_upwards [weighted_exp_ae_pos r] with x hx
+    exact Finset.sum_nonneg fun i _ => mul_nonneg (sq_nonneg _) (hx i).le
   have heq : (fun u : ℝ => ∫ x, (1 - Real.exp (-Y x / u ^ 2)) ∂μ)
       =ᵐ[(volume : Measure ℝ).restrict (Ioi 0)] gapDefect p := by
     filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with u hu
-    exact hdef u hu
+    exact weighted_exp_deficit r p hu
   have hint := ((gap_defect_mass_properties r) p).1.congr heq.symm
   have hm := integrated_expectation μ Y hYm hY hint
   unfold gapDefectMass
@@ -268,31 +294,34 @@ private lemma gamma_positive_ae (n : ℕ) :
   unfold unnormalizedGammaMeasure
   exact (withDensity_absolutelyContinuous _ _).ae_le (self_mem_ae_restrict measurableSet_Ioi)
 
-private lemma weighted_exponential_sqrt (n : ℕ) (a : Fin (n + 1) → ℝ) :
-    (∫ x : Fin (n + 1) → ℝ, √(∑ i, a i * x i)
+/-- Positive radial homogeneity separates the exponential moment into two integrals. -/
+theorem weighted_exponential_integral_factorization (n : ℕ) (a : Fin (n + 1) → ℝ)
+    (profile radial : ℝ → ℝ) (hprofile : Continuous profile) (hradial : Continuous radial)
+    (hmul : ∀ (t : ℝ), 0 < t → ∀ z, profile (t * z) = radial t * profile z) :
+    (∫ x : Fin (n + 1) → ℝ, profile (∑ i, a i * x i)
       ∂Measure.pi (fun _ : Fin (n + 1) => expMeasure 1)) =
-      (∫ t : ℝ, √t ∂gammaMeasure (n + 1) 1) *
-        ∫ w, √(∑ i, a i * (chart (n := n + 1)) w i) ∂simplexMeasure (n + 1) := by
+      (∫ t : ℝ, radial t ∂gammaMeasure (n + 1) 1) *
+        ∫ w, profile (∑ i, a i * (chart (n := n + 1)) w i) ∂simplexMeasure (n + 1) := by
   let _ := normalizedGammaMeasure_probability n
   let _ := simplexMeasure_probability n
   let G (p : (Fin n → ℝ) × ℝ) : ℝ :=
-    √((∑ i : Fin n, a i.castSucc * p.1 i) + a (Fin.last n) * p.2)
+    profile ((∑ i : Fin n, a i.castSucc * p.1 i) + a (Fin.last n) * p.2)
   let L (w : Fin n → ℝ) : ℝ := ∑ i, a i * (chart (n := n + 1)) w i
-  let F (p : ℝ × (Fin n → ℝ)) : ℝ := √(p.1 * L p.2)
-  have hG : Continuous G := Real.continuous_sqrt.comp
+  let F (p : ℝ × (Fin n → ℝ)) : ℝ := profile (p.1 * L p.2)
+  have hG : Continuous G := hprofile.comp
     ((continuous_finsetSum _ fun i _ => continuous_const.mul ((continuous_apply i).comp
       continuous_fst)).add (continuous_const.mul continuous_snd))
   have hL : Continuous L :=
     continuous_finsetSum _ (fun i _ => continuous_const.mul (simplexPoint_continuous _ i))
   have hF : Measurable F :=
-    (Real.continuous_sqrt.comp (continuous_fst.mul (hL.comp continuous_snd))).measurable
-  have hsplit : (∫ x : Fin (n + 1) → ℝ, √(∑ i, a i * x i)
+    (hprofile.comp (continuous_fst.mul (hL.comp continuous_snd))).measurable
+  have hsplit : (∫ x : Fin (n + 1) → ℝ, profile (∑ i, a i * x i)
       ∂Measure.pi (fun _ : Fin (n + 1) => expMeasure 1)) = ∫ p, G p ∂exponentialTailMeasure n := by
     rw [← exponential_snoc_split_map n, integral_map (by fun_prop) hG.aestronglyMeasurable]
     apply integral_congr_ae (ae_of_all _ ?_)
     intro x
-    change √(∑ i, a i * x i) =
-      √((∑ i : Fin n, a i.castSucc * x i.castSucc) + a (Fin.last n) * x (Fin.last n))
+    change profile (∑ i, a i * x i) =
+      profile ((∑ i : Fin n, a i.castSucc * x i.castSucc) + a (Fin.last n) * x (Fin.last n))
     rw [Fin.sum_univ_castSucc]
   have hrad : (∫ p, G p ∂exponentialTailMeasure n) =
       ∫ p, F (radialCoordinateMap n p) ∂exponentialTailMeasure n := by
@@ -300,15 +329,23 @@ private lemma weighted_exponential_sqrt (n : ℕ) (a : Fin (n + 1) → ℝ) :
     filter_upwards [exponentialTail_ae_domain n] with p hp
     have ht : p.2 + ∑ i, p.1 i ≠ 0 :=
       (add_pos_of_pos_of_nonneg hp.2 (Finset.sum_nonneg fun i _ => hp.1 i)).ne'
-    exact (congrArg Real.sqrt
+    exact (congrArg profile
       (simplexLinear_radial_identity n a p.1 p.2 ht)).symm
   rw [hsplit, hrad, exponential_radial_integral n F hF, ← integral_prod_mul]
   apply integral_congr_ae
-  refine (Measure.ae_prod_iff_ae_ae (p := fun p => F p = √p.1 * √(L p.2))
-    (measurableSet_eq_fun hF (Real.continuous_sqrt.measurable.comp measurable_fst
-      |>.mul (Real.continuous_sqrt.measurable.comp (hL.measurable.comp measurable_snd))))).mpr ?_
+  refine (Measure.ae_prod_iff_ae_ae (p := fun p => F p = radial p.1 * profile (L p.2))
+    (measurableSet_eq_fun hF (hradial.measurable.comp measurable_fst
+      |>.mul (hprofile.measurable.comp (hL.measurable.comp measurable_snd))))).mpr ?_
   filter_upwards [gamma_positive_ae n] with t ht
-  exact ae_of_all _ (fun w => Real.sqrt_mul ht.le (L w))
+  exact ae_of_all _ (fun w => hmul t ht (L w))
+
+private lemma weighted_exponential_sqrt (n : ℕ) (a : Fin (n + 1) → ℝ) :
+    (∫ x : Fin (n + 1) → ℝ, √(∑ i, a i * x i)
+      ∂Measure.pi (fun _ : Fin (n + 1) => expMeasure 1)) =
+      (∫ t : ℝ, √t ∂gammaMeasure (n + 1) 1) *
+        ∫ w, √(∑ i, a i * (chart (n := n + 1)) w i) ∂simplexMeasure (n + 1) := by
+  exact weighted_exponential_integral_factorization n a Real.sqrt Real.sqrt
+    Real.continuous_sqrt Real.continuous_sqrt (fun t ht z => Real.sqrt_mul ht.le z)
 
 private theorem mass_eq_simplex_sqrt (n : ℕ) (p : Fin (n + 1) → ℝ) :
     gapDefectMass p =
@@ -343,37 +380,47 @@ private lemma hasDerivAt_clamped_rpow (p x : ℝ) (hp : 1 < p) :
     exact hasDerivWithinAt_univ.mp h
   · exact (hpos hx.le).hasDerivAt (mem_of_superset (Ioi_mem_nhds hx) Ioi_subset_Ici_self)
 
-private lemma iteratedDeriv_clamped_rpow (n : ℕ) :
-    iteratedDeriv n (fun t : ℝ => (max t 0) ^ ((n : ℝ) + 1 / 2)) =
-      fun t => (2 * Real.Gamma ((n : ℝ) + 3 / 2) / √Real.pi) * √(max t 0) := by
+theorem iteratedDeriv_clamped_rpow_add (n : ℕ) :
+    let D := fun q : ℝ => iteratedDeriv n (fun t : ℝ => (max t 0) ^ ((n : ℝ) + q))
+    ∀ {q : ℝ}, 0 < q → D q =
+      fun t => (Real.Gamma ((n : ℝ) + q + 1) / Real.Gamma (q + 1)) * (max t 0) ^ q := by
+  dsimp only
+  intro q hq
   induction n with
   | zero =>
-    funext x
-    have hg := Real.Gamma_add_one (s := (1 / 2 : ℝ)) (by norm_num)
-    rw [show (1 / 2 : ℝ) + 1 = 3 / 2 by norm_num, Real.Gamma_one_half_eq] at hg
-    simp only [iteratedDeriv_zero, Nat.cast_zero, zero_add, hg, Real.sqrt_eq_rpow]
-    have hs : (Real.pi ^ (1 / 2 : ℝ)) ≠ 0 := (Real.rpow_pos_of_pos Real.pi_pos _).ne'
-    field_simp
+    simp [div_self (Real.Gamma_pos_of_pos (by linarith : 0 < q + 1)).ne']
   | succ n ih =>
     rw [iteratedDeriv_succ']
     have hd :
-        deriv (fun t : ℝ => (max t 0) ^ (((n + 1 : ℕ) : ℝ) + 1 / 2)) =
-          fun t => ((n : ℝ) + 3 / 2) * (max t 0) ^ ((n : ℝ) + 1 / 2) := by
+        deriv (fun t : ℝ => (max t 0) ^ (((n + 1 : ℕ) : ℝ) + q)) =
+          fun t => ((n : ℝ) + q + 1) * (max t 0) ^ ((n : ℝ) + q) := by
       funext t
-      have hp : 1 < ((n + 1 : ℕ) : ℝ) + 1 / 2 := by
+      have hp : 1 < ((n + 1 : ℕ) : ℝ) + q := by
         push_cast
         linarith [show (0 : ℝ) ≤ n by positivity]
       rw [(hasDerivAt_clamped_rpow _ t hp).deriv]
       simp only [Nat.cast_add, Nat.cast_one]
-      rw [show (n : ℝ) + 1 + 1 / 2 = n + 3 / 2 by ring,
-        show (n : ℝ) + 3 / 2 - 1 = n + 1 / 2 by ring]
+      rw [show (n : ℝ) + 1 + q = n + q + 1 by ring,
+        show (n : ℝ) + q + 1 - 1 = n + q by ring]
     rw [hd]
     funext t
     rw [iteratedDeriv_const_mul_field, congrFun ih t]
     simp only [Nat.cast_add, Nat.cast_one]
-    rw [show (n : ℝ) + 1 + 3 / 2 = (n + 3 / 2) + 1 by ring,
-      Real.Gamma_add_one (by positivity : (n : ℝ) + 3 / 2 ≠ 0)]
+    rw [show (n : ℝ) + 1 + q + 1 = (n + q + 1) + 1 by ring,
+      Real.Gamma_add_one (by positivity : (n : ℝ) + q + 1 ≠ 0)]
     ring
+
+private lemma iteratedDeriv_clamped_rpow (n : ℕ) :
+    iteratedDeriv n (fun t : ℝ => (max t 0) ^ ((n : ℝ) + 1 / 2)) =
+      fun t => (2 * Real.Gamma ((n : ℝ) + 3 / 2) / √Real.pi) * √(max t 0) := by
+  have hd := iteratedDeriv_clamped_rpow_add n (q := 1 / 2) (by norm_num)
+  dsimp only at hd
+  rw [hd]
+  have hg := Real.Gamma_add_one (s := (1 / 2 : ℝ)) (by norm_num)
+  rw [Real.Gamma_one_half_eq] at hg
+  funext t
+  simp only [hg, show (n : ℝ) + 1 / 2 + 1 = n + 3 / 2 by ring, Real.sqrt_eq_rpow]
+  ring
 
 /-- The Genocchi–Hermite simplex integral for every nonempty family of real gaps. -/
 theorem mass_eq_simplex_integral (n : ℕ) :

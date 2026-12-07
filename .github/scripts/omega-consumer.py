@@ -11,13 +11,13 @@ import sys
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools/scripts/workflow"))
 from omega_consumer_dag import OMEGA_URL, host_pin_file, reachable
 
 CONSUMER_ROOTS = {"D5", "Reg", "Trureturing"}
 CURRENT_WORKFLOW = ".github/workflows/ci-current.yml"
 SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", ".github/scripts/omega_consumer_dag.py",
           "Meta/ci-units.json", "Meta/tools-release.json", CURRENT_WORKFLOW,
+          "Meta/omega-compiler-context/mise.toml",
           "Meta/analysis-toolchain/mise.toml", ".github/workflows/ci-omega-batch.yml",
           ".github/workflows/ci-omega-worker.yml", ".github/scripts/omega-ci-workers.py",
           ".github/scripts/compiler-release-coordinator.py",
@@ -32,8 +32,11 @@ REPORT = ".lake/build/omega-checks/selected-official-axioms.json"
 
 
 def read_changed(path):
-    from ci_detect import read_changed as read_manifest
-    return read_manifest(path)
+    return json.loads(subprocess.check_output(
+        ["mise", "-C", str(ROOT / "Meta/omega-changed-paths"), "exec", "http:chrono-ci", "--",
+         "chrono-ci", "read-changed-paths", path.absolute()],
+        env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+    ))
 
 
 def namespace(name):
@@ -190,29 +193,47 @@ def select(graph, consumers, paths, *, omega_modules=()):
     return sorted(eligible & affected)
 
 
-def activation(contract, paths):
-    """Refine host-source hits through the header preflight."""
-    from ci_contract import matches, parse
-    units = parse("\n".join(contract["CI_UNITS"]))
-    other_paths = [path for path in paths if not downstream_module(path)]
-    if matches(units, other_paths)["omega-consumer"]:
-        return "run"
-    return "headers" if matches(units, paths)["omega-consumer"] else "skip"
+def classify_manifest(manifest, flags=()):
+    result = subprocess.run(
+        ["mise", "-C", str(ROOT / "Meta/ci-path-selection"), "exec",
+         "http:trureturing-ci-detect", "http:chrono-ci", "--", "/usr/bin/env", "-C", str(ROOT),
+         "trureturing-ci-detect", "--omega-activation", *flags],
+        input=manifest, stdout=subprocess.PIPE, check=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+    )
+    return result.stdout.decode("utf-8").rstrip("\n")
 
 
-def host_source_impact(paths):
-    """Resolve package headers only when host headers leave consumer eligibility undecided."""
+def activation(paths):
+    return classify_manifest(b"".join(path.encode("utf-8") + b"\0" for path in paths))
+
+
+def host_header_graph():
+    profile = ROOT / "Meta/omega-host-headers"
+    if (profile / "mise.toml").is_file():
+        output = subprocess.check_output(
+            ["mise", "-C", str(profile), "exec", "http:trureturing-interface-inventory", "--",
+             "trureturing-interface-inventory", "--omega-host-headers", str(ROOT)],
+            cwd=ROOT, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+        )
+        return {name: set(imports) for name, imports in json.loads(output).items()}
+
     from lean_artifact_inventory import project_imports, workspace_modules
-    sys.path.insert(0, str(ROOT / "src/D5Checks"))
-    from host_lake import OMEGA_ROOTS
-    from pure_mathlib import LIBRARIES
-
     modules = {name: module for name, module in workspace_modules(ROOT).items()
                if namespace(name) in CONSUMER_ROOTS | {"LeanInformationAuditInterface"}}
     external = {}
     graph = project_imports(ROOT, modules, external=external)
     for name, imports in external.items():
         graph[name].update(imports)
+    return graph
+
+
+def host_source_impact(paths):
+    """Resolve package headers only when host headers leave consumer eligibility undecided."""
+    sys.path.insert(0, str(ROOT / "src/D5Checks"))
+    from host_lake import OMEGA_ROOTS
+    from pure_mathlib import LIBRARIES
+
+    graph = host_header_graph()
     # A changed prerequisite may itself be pure Mathlib. Inspect the prerequisites
     # of its reverse importers as well, including the pinned Reg interface.
     affected = select(graph, graph, paths)
@@ -258,9 +279,7 @@ def discover(changed, base=None, *, preflight=False):
                                   or any(downstream_module(path) for path in paths)):
         return scope, None, None
     if preflight and paths is not None and modules is None:
-        from ci_contract import load
-        contract, _ = load(ROOT)
-        if activation(contract, paths) == "headers" and not host_source_impact(paths):
+        if activation(paths) == "headers" and not host_source_impact(paths):
             return scope, None, None
     adapter, lean = portable_adapter()
     sources, graph = adapter.import_graph(lean, with_reg=True)
@@ -327,21 +346,14 @@ def main():
         flags = []
         if CURRENT_WORKFLOW.encode() in manifest.split(b"\0") and not effective_paths([CURRENT_WORKFLOW], args.base):
             flags.append("--unchanged-workflow")
-        subprocess.run(
-            ["mise", "-C", str(ROOT / "Meta/ci-path-selection"), "exec",
-             "http:trureturing-ci-detect", "http:chrono-ci", "--", "/usr/bin/env", "-C", str(ROOT),
-             "trureturing-ci-detect", "--omega-activation", *flags],
-            input=manifest, check=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
-        )
+        print(classify_manifest(manifest, flags))
         return
     if args.host_impact:
-        from ci_contract import load
         paths = read_changed(args.changed) if args.changed else None
         if paths is None:
             parser.error("activation requires a changed-path manifest")
-        contract, _ = load(ROOT)
         paths = effective_paths(paths, args.base)
-        route = activation(contract, paths)
+        route = activation(paths)
         if route == "headers":
             print(str(host_source_impact(paths)).lower())
         else:

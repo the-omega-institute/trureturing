@@ -573,14 +573,14 @@ theorem bestAnchoredAmplification_tendsto (n : ℕ) :
         exact mul_nonneg (pow_nonneg ht.1.le _) (norm_nonneg _)⟩
     · exact ⟨optimalDepth n, hopt, rfl⟩
 
-private def threeUnitCost (s x : ℝ) : ℝ :=
+def threeUnitCost (s x : ℝ) : ℝ :=
   (8 - 2 * s) * (1 + Real.sqrt (1 - s * x)) / (x ^ 2 * (1 - x)) +
     (-2 * s + s ^ 2 * (x + 1) / 2) / x
 
 def threeDesignCost (t x y : ℝ) : ℝ :=
   Real.pi * (t ^ 3 * ‖(samplingMatrix (![x, y] : Fin 2 → ℝ) t)⁻¹‖)
 
-private lemma threeDesignCost_eq {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+lemma threeDesignCost_eq {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
     threeDesignCost t x y = threeUnitCost (t * y) (x / y) / y ^ 3 := by
   have hy₀ := hx.trans hxy
@@ -622,7 +622,7 @@ private lemma threeUnitCost_lower {s x : ℝ} (hs : s ∈ Ioc (0 : ℝ) 1)
     _ ≤ threeUnitCost s x := by
       simpa only [sub_eq_add_neg, neg_div, threeUnitCost] using add_le_add h₁ h₂
 
-private lemma threeUnitCost_strictAnti_scale {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+lemma threeUnitCost_strictAnti_scale {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     StrictAntiOn (fun s => threeUnitCost s x) (Ioc (0 : ℝ) 1) := by
   intro a ha b hb hab
   have hgap : 0 < 1 - x := sub_pos.mpr hx.2
@@ -843,7 +843,7 @@ private lemma threeUnitCost_minimizer_right {s x : ℝ} (hs : s ∈ Ioc (0 : ℝ
   · obtain ⟨d, hneg, hd⟩ := threeUnitCost_derivative_at_boundary hs
     exact hneg.ne ((hmin.isLocalMin (isOpen_Ioo.mem_nhds hx)).hasDerivAt_eq_zero hd)
 
-private lemma threeDesignCost_unit {t x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+lemma threeDesignCost_unit {t x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hx : x ∈ Ioo (0 : ℝ) 1) : threeDesignCost t x 1 = threeUnitCost t x := by
   rw [threeDesignCost_eq ht hx.1 hx.2 le_rfl]
   simp

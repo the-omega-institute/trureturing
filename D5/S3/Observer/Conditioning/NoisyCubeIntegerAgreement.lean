@@ -29,7 +29,7 @@ def separated (n : ℕ) (z : Phase) (ε : ℝ) : Prop :=
     2 * ((((n+1)/2 : ℕ) : ℝ) + 1) * ε < ‖k • z‖
 
 open scoped symmDiff in
-private theorem edge {n} (t : Trial n) (ε : ℝ) (i : Fin n)
+theorem edge {n} (t : Trial n) (ε : ℝ) (i : Fin n)
     (many : Fintype.card (Word n) < 2 * noisyScore t ε) :
     ∃ x, i ∉ x ∧ x ∈ retained t ε ∧ insert i x ∈ retained t ε := by
   classical
@@ -184,11 +184,18 @@ private theorem small_cube {n} (hn : n ≤ 1) (t : Trial n) (ε : ℝ) :
     obtain ⟨i,rfl⟩ := Finset.card_eq_one.mp one
     simp [e]
 
-private theorem lift_majority {n} (hn : 2 ≤ n) (t : Trial n) (ε : ℝ) (nonneg : 0≤ε)
-    (reserve : separated n t.contrast ε) (many : Fintype.card (Word n)<2*noisyScore t ε) :
-    ∃ (c : ℤ) (e : Fin n→ℤ), (∀ i,|e i|≤1) ∧ noisyScore t ε ≤ integerScore t c e := by
+/-- On a retained strict majority, only integer label differences actually admitted by
+the chosen slopes and role table must clear the short-distance error budget. -/
+theorem majority_integer_offset {n} (t : Trial n) (ε : ℝ) (e : Fin n → ℤ)
+    (allowed : ℤ → Prop) (small : ∀ i, |e i| ≤ 1)
+    (close : ∀ i, ‖t.increments i-e i • t.contrast‖ ≤ 2*ε)
+    (admitted : ∀ x y : Word n, allowed
+      (((∑ i∈x,e i)-(∑ i∈y,e i))-(value (t.role x)-value (t.role y))))
+    (reserve : ∀ k : ℤ, k ≠ 0 → |k| ≤ (((n+1)/2 : ℕ) : ℤ) + 1 → allowed k →
+      2*((((n+1)/2 : ℕ) : ℝ)+1)*ε < ‖k • t.contrast‖)
+    (nonneg : 0 ≤ ε) (many : Fintype.card (Word n) < 2*(retained t ε).card) :
+    ∃ c : ℤ, noisyScore t ε ≤ integerScore t c e := by
   classical
-  choose e small close using steps t ε many
   let err := fun i => t.increments i-e i • t.contrast
   have expand (x : Word n) :
       (∑ i∈x,t.increments i) = (∑ i∈x,e i) • t.contrast + ∑ i∈x,err i := by
@@ -228,12 +235,12 @@ private theorem lift_majority {n} (hn : 2 ≤ n) (t : Trial n) (ε : ℝ) (nonne
       exact (norm_sub_le _ _).trans (by linarith)
     have zero : k=0 := by
       by_contra nk
-      exact (not_lt_of_ge norm) (reserve hn k nk size)
+      exact (not_lt_of_ge norm) (reserve k nk size (admitted x y))
     dsimp [label]
     dsimp [k] at zero
     omega
   have all_eq := constant_on_majority (retained t ε) bound label local_eq
-  refine ⟨label y, e, small, Finset.card_le_card ?_⟩
+  refine ⟨label y, Finset.card_le_card ?_⟩
   intro x hx
   apply Finset.mem_filter.mpr
   refine ⟨Finset.mem_univ _, ?_⟩
@@ -241,6 +248,15 @@ private theorem lift_majority {n} (hn : 2 ≤ n) (t : Trial n) (ε : ℝ) (nonne
   change label y + (∑ i ∈ x, e i) = value (t.role x)
   dsimp [label] at same ⊢
   omega
+
+private theorem lift_majority {n} (hn : 2 ≤ n) (t : Trial n) (ε : ℝ) (nonneg : 0≤ε)
+    (reserve : separated n t.contrast ε) (many : Fintype.card (Word n)<2*noisyScore t ε) :
+    ∃ (c : ℤ) (e : Fin n→ℤ), (∀ i,|e i|≤1) ∧ noisyScore t ε ≤ integerScore t c e := by
+  classical
+  choose e small close using steps t ε many
+  obtain ⟨c, bound⟩ := majority_integer_offset t ε e (fun _ => True) small close
+    (fun _ _ => trivial) (fun k nz cap _ => reserve hn k nz cap) nonneg many
+  exact ⟨c, e, small, bound⟩
 
 /-- A noisy fit cannot beat an exact integer fit with ternary slopes while the finite
 contrast gap exceeds the worst accumulated error. Every exact integer fit can be installed. -/

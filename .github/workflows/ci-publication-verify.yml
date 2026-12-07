@@ -142,6 +142,7 @@ jobs:
           CI_HIT_PATHS: |
             Meta/publication-job-checkout/mise.toml
             Meta/analysis-toolchain/mise.toml
+            Meta/analysis-cache-keys/mise.toml
             .config/mise/conf.d/chrono-cache.toml
             .config/mise/conf.d/trureturing-compiler-cache.toml
             .editorconfig
@@ -155,10 +156,13 @@ jobs:
             .github/actions/lean-cache-produce/action.yml
             Meta/publication-dependency-cache/mise.toml
             Meta/publication-project-handoff/mise.toml
+            Meta/release-checkpoint/mise.toml
+            Meta/checkpoint-workspace/mise.toml
             .github/actions/lean-cache-release-seed/*
             .github/actions/lean-compile-layer/*
             .github/actions/lean-compile-checkpoint/*
             .github/actions/lean-report-compile-checkpoint/progress.py
+            Meta/compile-progress/mise.toml
             .github/actions/lean-recover-layer/*
             Meta/verification-previous-base/mise.toml
             Meta/verification-selected-base/mise.toml
@@ -167,6 +171,7 @@ jobs:
             Meta/verification-sparse-base/mise.toml
             .github/actions/lean-release-base/*
             .github/workflows/ci-lean-release-compile.yml
+            Meta/cold-compiler-support/mise.toml
             .github/actions/lean-cache-shards/*
             .gitignore
             D5/*.lean
@@ -238,7 +243,12 @@ jobs:
         run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
       - if: steps.entry.outputs.hit == 'true'
         id: keys
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          test -f Meta/analysis-cache-keys/mise.toml
+          mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
       - id: elan
         if: steps.entry.outputs.hit == 'true' && steps.keys.outputs.elan_key != ''
         continue-on-error: true

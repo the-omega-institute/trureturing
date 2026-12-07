@@ -79,4 +79,56 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+abbrev wordArena : Arena where
+  signature := comparisonSignature
+  Law observer := nativeWordLaw (observer.readout () ())
+
+private theorem erased_word_fails : ¬wordArena.Law erased := by
+  intro law
+  obtain ⟨r,g₁,g₂,_,gain⟩ := law.2
+  have h := gain ex
+  change registeredGain*frob ex ≤ ∑ _i : Fin 6,(1/6:ℝ)*(0:ℝ)^2 at h
+  norm_num [registeredGain,frob,ex] at h
+
+def wordEvidence : Registration wordArena (type_of% (@registered_word_exposure)) where
+  actual := measured
+  bridge := Iff.rfl
+  variation := ⟨@registered_word_exposure, erased, erased_word_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity wordArena.Law measured erased erased_word_fails
+  dependence := depends
+
+def wordAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@registered_word_exposure) (Realization comparisonSignature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.NativePlaneExposure.registered_word_exposure.audit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.NativePlaneExposure.wordEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨wordArena⟩
+  objectArena := .source ⟨wordArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source wordArena ⟨wordEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize comparisonSignature (fun _ _ p => reading p) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  -- The source-bound producer derives escape_from from the source selection for the directional quadratic reading of a real symmetric contrast.
+  -- CompiledSourceContract.validate requires an empty fromObject and an open continuation.
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.NativePlaneExposure
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Geometry.UnitQuaternions.NativePlaneExposure

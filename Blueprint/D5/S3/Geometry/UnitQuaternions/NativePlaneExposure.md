@@ -22,7 +22,24 @@ Test the four coordinate contrasts. On each allowed ray, the squared responses o
 
 For h<1 put d=h(1−h) and let g be the smaller bound. Write a=√(1−h) and b=√h. Spend total exposure g/d equally over (a,±b,0) and (a,0,±b), and total g/(2d) equally over (0,b,±a). The remaining exposure sits on (0,1,0). Sign pairing cancels cross terms and the four diagonal contrast responses give the required gain. At h=1 the catalogue consists of coordinate axes and the zero guarantee is attained.
 
+**Theorem 1.2 (Six equally weighted two-gate settings attain the all-word bound).**
+
+$$nativeWordLaw(reading)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/NativePlaneExposure.registered_word_exposure` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Start at the registered unit Hopf quaternion (180−19i)/181. For each exposure choose a finite list of bilateral native gates and read the transported pole direction. With nonnegative weights of sum one and physical contrast readings nᵀHn, the greatest squared Frobenius gain is 32016868278998400/1151936657823500641. Every finite word length is included in this upper bound.
+
+Left and right signed frame actions preserve signed coordinate permutations. The mounted pole takes values in the coordinate-plane catalogue with parameter ((180/181)²−(19/181)²)². The preceding plane bound thus applies to every word menu. Six settings, each with exposure one sixth, attain the bound. Each setting has a witness using exactly two gates; the sign-paired construction cancels the cross terms.
+
 ## References
 
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/NativePlaneExposure.registered_word_exposure`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/NativePlaneExposure.sharp_native_plane_exposure`
 - Dependency: [D5/S3/Geometry/UnitQuaternions/DirectionalIntensityFrame](DirectionalIntensityFrame.md)
+- Dependency: [D5/S3/Geometry/UnitQuaternions/HurwitzComountedClick](HurwitzComountedClick.md)
+- Dependency: [D5/S3/Geometry/UnitQuaternions/PairedHopfSupport](PairedHopfSupport.md)

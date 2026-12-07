@@ -144,7 +144,7 @@ private theorem wrappedCases_complete {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 24
     exact WrappedPartitions.partitions_complete a
       (fun z hz => occupancy_le_cost hlo hhi (ha z hz).2) ha hsa (by omega) (by change partitionCost c a ≤ _; omega)
 
-private def occupancySquares (xs : List ℕ) : ℕ :=
+def occupancySquares (xs : List ℕ) : ℕ :=
   (xs.map (fun z => z ^ 2)).sum
 
 def totalPairs (a b : List ℕ) : ℕ :=
@@ -156,7 +156,7 @@ def crossPairs (a b : List ℕ) : ℕ :=
 def outsidePerShift (c : ℕ) (a b : List ℕ) : ℕ :=
   a.sum + b.sum - max c (topSpread a + topSpread b)
 
-private def horizontalBaseline (h : ℕ) (xs : List ℕ) : ℕ :=
+def horizontalBaseline (h : ℕ) (xs : List ℕ) : ℕ :=
   (xs.map (baselineBound h)).sum
 
 private def prefixRankBound (h c : ℕ) (a b : List ℕ) (i j : ℕ) : ℕ :=
@@ -172,7 +172,7 @@ def horizontalCap (h c : ℕ) (a b : List ℕ) : ℕ :=
     (List.range (b.length + 1)).map fun j => prefixRankBound h c a b i j
   bounds.foldl min (horizontalBaseline h (a ++ b))
 
-private theorem foldl_min_le (bounds : List ℕ) (start : ℕ) :
+theorem foldl_min_le (bounds : List ℕ) (start : ℕ) :
     bounds.foldl min start ≤ start := by
   induction bounds generalizing start with
   | nil => rfl
@@ -182,14 +182,14 @@ private theorem horizontalCap_le_baseline (h c : ℕ) (a b : List ℕ) :
     horizontalCap h c a b ≤ horizontalBaseline h (a ++ b) :=
   foldl_min_le _ _
 
-private theorem horizontalBaseline_le_squares (h : ℕ) (xs : List ℕ) :
+theorem horizontalBaseline_le_squares (h : ℕ) (xs : List ℕ) :
     horizontalBaseline h xs ≤ occupancySquares xs := by
   induction xs with
   | nil => exact Nat.le_refl 0
   | cons z zs ih =>
     exact Nat.add_le_add (min_le_left _ _) ih
 
-private theorem occupancySquares_le_sum_sq (xs : List ℕ) :
+theorem occupancySquares_le_sum_sq (xs : List ℕ) :
     occupancySquares xs ≤ xs.sum ^ 2 := by
   induction xs with
   | nil => decide
@@ -236,10 +236,10 @@ private def fiberSlope (t z : ℕ) : ℕ :=
 private def fiberOffset (t z : ℕ) : ℕ :=
   if z + modThreeDefect z ≤ t then z^2 else modThreeDefect z
 
-private def lineSlope (xs : List ℕ) (t : ℕ) : ℕ := (xs.map (fiberSlope t)).sum
-private def lineOffset (xs : List ℕ) (t : ℕ) : ℕ := (xs.map (fiberOffset t)).sum
+def lineSlope (xs : List ℕ) (t : ℕ) : ℕ := (xs.map (fiberSlope t)).sum
+def lineOffset (xs : List ℕ) (t : ℕ) : ℕ := (xs.map (fiberOffset t)).sum
 
-private theorem baseline_le_line (xs : List ℕ) (h t : ℕ) (hh : 1 ≤ h) :
+theorem baseline_le_line (xs : List ℕ) (h t : ℕ) (hh : 1 ≤ h) :
     horizontalBaseline h xs ≤ h * lineSlope xs t + lineOffset xs t := by
   induction xs with
   | nil => simp [horizontalBaseline, lineSlope, lineOffset]
@@ -264,7 +264,7 @@ private theorem baseline_le_line (xs : List ℕ) (h t : ℕ) (hh : 1 ≤ h) :
     rw [Nat.mul_add]
     omega
 
-private theorem transpose_outside {d u q k : ℕ} (hdu : d ≤ u) :
+theorem transpose_outside {d u q k : ℕ} (hdu : d ≤ u) :
     u * min (k*u) q ≤ u * (d*k) + (u-d)*q := by
   obtain ⟨δ, rfl⟩ := Nat.exists_eq_add_of_le hdu
   rw [Nat.add_sub_cancel_left]

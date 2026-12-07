@@ -4,7 +4,19 @@
 
 In a commutative Noetherian regular local ring of Krull dimension two with infinite residue field, all three Dao numbers are subadditive on finite nonempty products of maximal-ideal-primary ideals.
 
-**Definition 1.1 (Dao number).**
+**Theorem 1.1 (Radical of a shifted ideal).**
+
+Lean statement: `D5/S3/Factorization/DaoSubadditivity/Question23.radical_mul_pow`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Factorization/DaoSubadditivity/Question23.radical_mul_pow` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let R be a commutative ring, let m be a prime ideal, and let I have radical m. For every natural number n, the radical of I times m to the power n equals m.
+
+**Definition 1.2 (Dao number).**
 
 Lean statement: `D5/S3/Factorization/DaoSubadditivity/Question23.daoNumber`
 
@@ -16,7 +28,7 @@ Lean statement: `D5/S3/Factorization/DaoSubadditivity/Question23.daoNumber`
 
 For a maximal-ideal-primary ideal and a choice of fullness, the Dao number is the least nonnegative exponent from which every shift by a power of the maximal ideal has that fullness.
 
-**Theorem 1.2 (Dao numbers of a finite product).**
+**Theorem 1.3 (Dao numbers of a finite product).**
 
 $$\forall R \in \operatorname{RegLocalRing},\; (\operatorname{Infinite}(R/\operatorname{maxIdeal}(R)) \land \operatorname{dim}(R) = 2) \longrightarrow \forall T \in Type,\; \forall S \in \operatorname{Finset}(T),\; \forall I \in T \to \operatorname{Ideal}(R),\; \forall r \in \{1,2,3\},\; (S \neq \emptyset \land \left(\forall i \in S,\; \operatorname{rad}(I(i)) = \operatorname{maxIdeal}(R)\right)) \Rightarrow d_{r\operatorname{maxIdeal}(R)}(\prod_{i \in S}I(i)) \le \sum_{i \in S}d_{r\operatorname{maxIdeal}(R)}(I(i))$$
 
@@ -44,3 +56,5 @@ At any exponent k at least the sum of the individual thresholds, give each facto
 
 - Truth anchor: `D5/S3/Factorization/DaoSubadditivity/Question23.daoNumber`
 - Truth anchor: `D5/S3/Factorization/DaoSubadditivity/Question23.question23`
+- Truth anchor: `D5/S3/Factorization/DaoSubadditivity/Question23.radical_mul_pow`
+- Dependency: [D5/S3/Factorization/DaoSubadditivity/FullIdeals](FullIdeals.md)
