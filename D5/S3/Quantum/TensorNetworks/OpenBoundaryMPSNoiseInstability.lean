@@ -27,7 +27,7 @@ open PeriodicMPSParentIntersection (Word Bond)
 open OpenBoundaryMPSMarginalBirationality (mpsState openBoundaryMPS)
 open OpenBoundaryMPSInteriorGenericity
 open OpenBoundaryMPSInteriorCommonCore (rawInterior)
-open OpenBoundaryMPSQ2PolynomialFiber (actualPrincipalLocus ObsIndex)
+open OpenBoundaryMPSQ2PolynomialFiber (actualPrincipalLocus ObsIndex parameterVar)
 open OpenBoundaryMPSDensityGenericity (realCoordinates)
 open OpenBoundaryMPSNormalizedC9 (physicalMass MassOne PositiveActual scaleActual
   normalizingFactor normalize_continuous normalize_retract mass_pos_iff mass_scale raw_scale)
@@ -483,11 +483,9 @@ private lemma partner_ghz (n : ℕ) (hn : 0 < n) :
 
 private def complexEval (a : Cartesian) : CP →+* ℂ := eval (fun i => (a i : ℂ))
 
-private def parameterVariables (i : parameterIndex) : CP := X (.inl i) + C Complex.I * X (.inr i)
-
 private lemma variables_eval (a : Cartesian) (i : parameterIndex) :
-    complexEval a (parameterVariables i) = complexParameters' a i := by
-  simp [complexEval, parameterVariables, complexParameters']
+    complexEval a (parameterVar i) = complexParameters' a i := by
+  simp [complexEval, parameterVar, complexParameters']
 
 private def amplitudePoly (n : ℕ) (x : parameterIndex → CP) (w : Word n) : CP :=
   eval₂Hom C x (parameterPolys n w)
@@ -514,12 +512,12 @@ private lemma withRight_eval (a : Cartesian) (x : parameterIndex → CP) (r : Fi
   rcases i with i | (i | i) <;> rfl
 
 private def rightPoly (n : ℕ) (w : Word n) (i : Fin 2) : CP :=
-  amplitudePoly n (withRight parameterVariables (Pi.single i 1)) w
+  amplitudePoly n (withRight parameterVar (Pi.single i 1)) w
 
 private lemma rightPoly_eval (n : ℕ) (a : Cartesian) (w : Word n) (i : Fin 2) :
     complexEval a (rightPoly n w i) = rightMatrix n (complexParameters' a) w i := by
   rw [rightPoly, amplitudePoly_eval, withRight_eval]
-  have h : (complexEval a ∘ parameterVariables) = complexParameters' a := funext (variables_eval a)
+  have h : (complexEval a ∘ parameterVar) = complexParameters' a := funext (variables_eval a)
   have e : (complexEval a ∘ (Pi.single i 1 : Fin 2 → CP)) = Pi.single i 1 := by
     ext j
     simp only [Function.comp_apply, Pi.single_apply]
@@ -528,13 +526,13 @@ private lemma rightPoly_eval (n : ℕ) (a : Cartesian) (w : Word n) (i : Fin 2) 
   rfl
 
 private def partnerPoly (n : ℕ) : parameterIndex → CP :=
-  withRight parameterVariables (perpendicular (fun i => conjugate
+  withRight parameterVar (perpendicular (fun i => conjugate
     (((Matrix.of fun (i j : Fin 2) => ∑ w, conjugate (rightPoly n w i) * rightPoly n w j) *ᵥ
-      right parameterVariables) i)))
+      right parameterVar) i)))
 
 private lemma partnerPoly_eval (n : ℕ) (a : Cartesian) :
     complexEval a ∘ partnerPoly n = partner n (complexParameters' a) := by
-  have hx : complexEval a ∘ parameterVariables = complexParameters' a :=
+  have hx : complexEval a ∘ parameterVar = complexParameters' a :=
     funext (variables_eval a)
   rw [partnerPoly, withRight_eval, hx, partner]
   congr 1
@@ -587,13 +585,13 @@ private lemma parameter_pair_dense (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ Obs
     Dense {a : Cartesian | amplitude (3 + m) (complexParameters' a) ∈ actualPrincipalLocus m R ∧
       amplitude (3 + m) (partner (3 + m) (complexParameters' a)) ∈ actualPrincipalLocus m R} := by
   let n := 3 + m
-  let f := locusPoly m R parameterVariables
+  let f := locusPoly m R parameterVar
   let g := locusPoly m R (partnerPoly n)
   have hf (a : Cartesian) : eval a f ≠ 0 ↔ amplitude n (complexParameters' a) ∈
       actualPrincipalLocus m R := by
-    have h : complexEval a ∘ parameterVariables = complexParameters' a :=
+    have h : complexEval a ∘ parameterVar = complexParameters' a :=
       funext (variables_eval a)
-    simpa only [f, h] using locusPoly_iff m R parameterVariables a
+    simpa only [f, h] using locusPoly_iff m R parameterVar a
   have hg (a : Cartesian) : eval a g ≠ 0 ↔ amplitude n (partner n (complexParameters' a)) ∈
       actualPrincipalLocus m R := by
     simpa only [g, partnerPoly_eval] using locusPoly_iff m R (partnerPoly n) a
@@ -655,9 +653,39 @@ private lemma normalize_dot {n : ℕ} (x y : PositiveActual n)
   change star ((_ : ℂ) • x.val.val) ⬝ᵥ ((_ : ℂ) • y.val.val) = 0
   rw [star_smul, dotProduct_smul, smul_dotProduct, h, smul_zero, smul_zero]
 
+open scoped Matrix.Norms.L2Operator in
+private lemma density_midpoint_distances {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (ρ τ : DensityState ι) (h : traceDistance ρ τ = 1) :
+    ∃ estimate : DensityState ι, traceDistance ρ estimate = 1 / 2 ∧
+      traceDistance τ estimate = 1 / 2 := by
+  let estimate : DensityState ι :=
+    ⟨(1 / 2 : ℝ) • (ρ.val + τ.val),
+      smul_nonneg (by norm_num) (add_nonneg ρ.prop.1 τ.prop.1),
+      by
+        change ((1 / 2 : ℝ) •
+          (CStarMatrix.ofMatrix.symm ρ.val + CStarMatrix.ofMatrix.symm τ.val)).trace = 1
+        rw [trace_smul, trace_add, ρ.prop.2, τ.prop.2]
+        norm_num [Algebra.smul_def]⟩
+  let A := CStarMatrix.ofMatrix.symm ρ.val
+  let B := CStarMatrix.ofMatrix.symm τ.val
+  have hn : traceNorm ((1 / 2 : ℝ) • (A - B)) = (1 / 2 : ℝ) * traceNorm (A - B) := by
+    change (CFC.abs ((1 / 2 : ℝ) • (A - B))).trace.re =
+      (1 / 2 : ℝ) * (CFC.abs (A - B)).trace.re
+    rw [CFC.abs_smul, Real.norm_eq_abs, abs_of_nonneg (by norm_num), trace_smul]
+    simp [Complex.real_smul]
+  have hA : A - (1 / 2 : ℝ) • (A + B) = (1 / 2 : ℝ) • (A - B) := by module
+  have hB : B - (1 / 2 : ℝ) • (A + B) = -((1 / 2 : ℝ) • (A - B)) := by module
+  change traceNorm (A - B) / 2 = 1 at h
+  refine ⟨estimate, ?_, ?_⟩
+  · change traceNorm (A - (1 / 2 : ℝ) • (A + B)) / 2 = 1 / 2
+    rw [hA, hn, mul_div_assoc, h, mul_one]
+  · change traceNorm (B - (1 / 2 : ℝ) • (A + B)) / 2 = 1 / 2
+    rw [hB, traceNorm_neg, hn, mul_div_assoc, h, mul_one]
+
 set_option maxHeartbeats 1000000 in
 -- Elaborate the normalized coefficient readout over the dependent finite coordinate type.
-/-- Orthogonal generic inputs can have data arbitrarily close to the fixed physical GHZ datum. -/
+/-- Orthogonal generic inputs can have data arbitrarily close to the fixed physical GHZ datum.
+Their density midpoint attains the lower bound of one half for the two selected targets. -/
 theorem orthogonal_near_dark (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ ObsIndex) ℝ)
     (hw : (actualPrincipalLocus m R).Nonempty) (ε : ℝ) (hε : 0 < ε) :
     let σ := measured (CStarMatrix.ofMatrix.symm (darkDatum (3 + m)).val)
@@ -665,16 +693,19 @@ theorem orthogonal_near_dark (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ ObsIndex)
       dist (readout ψ) σ < ε ∧ dist (readout φ) σ < ε ∧
       dist (readout ψ) (readout φ) < ε ∧
       star ψ.val.val ⬝ᵥ φ.val.val = 0 ∧ traceDistance (density ψ) (density φ) = 1 ∧
-      ∀ estimate : DensityState (Word (3 + m)),
-        1 / 2 ≤ max (traceDistance (density ψ) estimate) (traceDistance (density φ) estimate) := by
+      (∀ estimate : DensityState (Word (3 + m)),
+        1 / 2 ≤ max (traceDistance (density ψ) estimate) (traceDistance (density φ) estimate)) ∧
+      (∃ estimate : DensityState (Word (3 + m)),
+        traceDistance (density ψ) estimate = 1 / 2 ∧
+        traceDistance (density φ) estimate = 1 / 2) := by
   let n := 3 + m
   have hn : 0 < n := by dsimp [n]; omega
   let A : Cartesian → openBoundaryMPS n := fun a => amplitude n (complexParameters' a)
   let B : Cartesian → openBoundaryMPS n := fun a => amplitude n (partner n (complexParameters' a))
   have hA : Continuous A := by
-    have h : (fun a : Cartesian => complexEval a ∘ parameterVariables) = complexParameters' :=
+    have h : (fun a : Cartesian => complexEval a ∘ parameterVar) = complexParameters' :=
       funext fun a => funext (variables_eval a)
-    simpa only [A, congrFun h] using continuous_amplitude n parameterVariables
+    simpa only [A, congrFun h] using continuous_amplitude n parameterVar
   have hB : Continuous B := by
     simpa only [B, partnerPoly_eval] using continuous_amplitude n (partnerPoly n)
   let s : Set Cartesian := {a | (A a).val ≠ 0 ∧ (B a).val ≠ 0}
@@ -728,7 +759,7 @@ theorem orthogonal_near_dark (m : ℕ) (R : MvPolynomial (ObsIndex ⊕ ObsIndex)
   have huε : dist (readout (u a)) σ < ε / 2 := hao.1
   have hvε : dist (readout (v a)) σ < ε / 2 := hao.2
   refine ⟨u a, normalize_mem m R _ ha.1, v a, normalize_mem m R _ ha.2,
-    huε.trans (half_lt_self hε), hvε.trans (half_lt_self hε), ?_, hdot, hunit, ?_⟩
+    huε.trans (half_lt_self hε), hvε.trans (half_lt_self hε), ?_, hdot, hunit, ?_, density_midpoint_distances _ _ hunit⟩
   · have h := dist_triangle_right (readout (u a)) (readout (v a)) σ
     linarith
   · intro estimate

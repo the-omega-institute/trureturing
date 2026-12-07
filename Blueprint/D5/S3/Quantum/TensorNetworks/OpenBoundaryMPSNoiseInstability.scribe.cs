@@ -62,8 +62,9 @@ internal sealed class OpenBoundaryMPSNoiseInstabilityDocument : IScribeDocumentD
                         + "inputs whose complete proper-marginal tuples lie within that tolerance "
                         + "of one another and of the same fixed physical datum. The global trace "
                         + "distance of the pure densities is one. The triangle inequality forces "
-                        + "at least one full-state error of one half for every density output at "
-                        + "the common datum.")),
+                        + "the larger full-state error to be at least one half for every density output "
+                        + "at the common datum. The density midpoint attains trace distance one half "
+                        + "to each of the two selected targets by homogeneity of the trace norm.")),
                     Paragraph(Text("With the core and left boundary held fixed, write F for the "
                         + "right-boundary amplitude matrix and K for its Gram matrix. Send the right "
                         + "boundary r to J times the conjugate of Kr, with J the alternating "
