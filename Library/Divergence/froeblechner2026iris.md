@@ -306,3 +306,19 @@ lower bound is (3/2)[f(a)+f(a/3)]+log(3/(8θ))f(a), where
 exactly maximally mixed.
 [Proof, rational checks and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7482984542)
 [Keyl and Werner on permutation symmetry in quantum information](https://arxiv.org/abs/quant-ph/0102027)
+
+## Stronger projection-sum stability
+
+Using the threshold 23a/40, one conditional positive block matrix
+controls the unobserved variance and the error from rounding each
+output to zero or a. The tracial squared distance of the resulting
+projection sum from the affine input spectrum then gives an additive
+upper limit of f(a)/a−1/5900 nats when the threshold projections
+commute. The same stability estimate allows arbitrary outputs.
+
+There is also an exact identity for a projection sum S=cQ with Q a
+projection. If p_i is the partial trace of the i-th threshold
+projection and M is the sum of the p_i, then p_i commutes with M and
+p_i squared equals (M−(c−1)I)p_i. An exact nonzero sum of this form
+requires M to differ from (c−1)I.
+[Proof and rational certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7483340783)
