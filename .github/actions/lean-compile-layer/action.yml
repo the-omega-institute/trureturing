@@ -89,12 +89,207 @@ runs:
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
         python3 tools/scripts/worktree/lean_compile_layers.py verify --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+    - name: Restore the ten original volume compiler checkpoints
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-pv217-21b6e9d2c0d23f9d94b5bad5a28f954a-tests'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        CHECKPOINT_CONTROLLER_REF: integration-ci-pv217-21b6e9d2c0d23f9d94b5bad5a28f954a-tests
+        CHECKPOINT_INVENTORY: '{"attempt":2,"branch":"integration-ci-pv217-21b6e9d2c0d23f9d94b5bad5a28f954a-tests","inputs":{"mode":"auto","sparse_release":"false","volume_test_id":"pv217-21b6e9d2c0d23f9d94b5bad5a28f954a"},"job":"https://github.com/the-omega-institute/trureturing/actions/runs/47518449996/job/145714880208","repo":"the-omega-institute/trureturing","repository_id":1296799024,"run":47518449996,"source":"aef70aee3cae61b5be270f07b5c4fcf7405f671e","source_log_sha256":"9e9e23135c58347d057e5590b6b5a264eea0d00a19a8c04fbfe71da748d8b87c","storage":[{"digest":"sha256:750751445dd57633c382392971aa163ca3975e0f14a7cdb51af113547a39f979","groups":323,"id":15938642011,"name":"lean-compile-progress-47518449996-common-2-1","payload_bytes":117250595,"round":1,"size_in_bytes":117251439},{"digest":"sha256:e8bc1ddf6830a7e21b61ec241880a71ec0283e90d4982376fdb4c9075d57afa8","groups":347,"id":15939123202,"name":"lean-compile-progress-47518449996-common-2-2","payload_bytes":117640312,"round":2,"size_in_bytes":117641156},{"digest":"sha256:c45e2d19dd3aec3b76546967cb1a7cae60e66992c5479543574ad9386de4d99a","groups":131,"id":15939639483,"name":"lean-compile-progress-47518449996-common-2-3","payload_bytes":68548210,"round":3,"size_in_bytes":68549054},{"digest":"sha256:9fb1a504e059a80146a59741d173b7126f56b295b14dddb76618373d6c78e5a5","groups":41,"id":15941081069,"name":"lean-compile-progress-47518449996-common-2-4","payload_bytes":15085702,"round":4,"size_in_bytes":15086544},{"digest":"sha256:ec6a46888615a322d3f43fb920834c00795a33436f5135842de18ff9a32a93ee","groups":49,"id":15941790139,"name":"lean-compile-progress-47518449996-common-2-5","payload_bytes":16993128,"round":5,"size_in_bytes":16993970},{"digest":"sha256:68f1ebad87fc18b83c98e2fbda4a547b9883e4088273916c6da2fa404e1a3092","groups":61,"id":15942446132,"name":"lean-compile-progress-47518449996-common-2-6","payload_bytes":19716377,"round":6,"size_in_bytes":19717219},{"digest":"sha256:bd0d512f85e4a2bfad63d02bc4e0c07a812f08dc23018a57e0fe1500d8c44596","groups":55,"id":15942003394,"name":"lean-compile-progress-47518449996-common-2-7","payload_bytes":18421932,"round":7,"size_in_bytes":18422774},{"digest":"sha256:3180c1ed9dc94a2fb6dc539dfee848d63038ca96d652d61a27645a0ac6641980","groups":36,"id":15943312336,"name":"lean-compile-progress-47518449996-common-2-8","payload_bytes":18973206,"round":8,"size_in_bytes":18974048},{"digest":"sha256:4f0bca15f1b5e9ebc5f6f65091b0e7130dc3e703880fc496062338f9ab1fc17f","groups":39,"id":15943044542,"name":"lean-compile-progress-47518449996-common-2-9","payload_bytes":15227148,"round":9,"size_in_bytes":15227990},{"digest":"sha256:0af5f8b80fc16eb55710c40b8f240396547ddf2f34d8fe3985b2012cc606e8cd","groups":43,"id":15944203097,"name":"lean-compile-progress-47518449996-common-2-10","payload_bytes":27349264,"round":10,"size_in_bytes":27350106}],"workflow":".github/workflows/ci-publication-verify.yml"}'
+      run: |
+        python3 -B - <<'SEED_PY'
+        """Restore a verified earlier common-layer job into the original native compiler reader."""
+        import gzip
+        import hashlib
+        import json
+        import os
+        from pathlib import Path
+        import runpy
+        import shutil
+        import subprocess
+        import tempfile
+        import zipfile
+
+
+        def check(fact, message):
+            if not fact:
+                raise ValueError(message)
+
+
+        def gh(path):
+            return json.loads(subprocess.check_output(['gh', 'api', 'repos/' + plan['repo'] + '/' + path]))
+
+
+        def sha(path):
+            with path.open('rb') as stream:
+                return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+        def validate_controller():
+            env = os.environ
+            check(env['GITHUB_EVENT_NAME'] == 'workflow_dispatch' and env['GITHUB_REF_PROTECTED'] == 'true' and
+                  (env['GITHUB_REPOSITORY'], env['GITHUB_REF_NAME'], env['RUNNER_OS'], env['RUNNER_ARCH']) ==
+                  (plan['repo'], branch, 'Linux', 'ARM64') and not env.get('LEAN_LAYER_TARGETS','').strip(),
+                  'unexpected recovery source, stage, architecture or protected ref')
+            head = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+            check(head == env['GITHUB_SHA'], 'workflow revision differs from the checked out compiler')
+            comparison = gh('compare/' + plan['source'] + '...' + head)
+            check(comparison['status'] == 'ahead' and comparison['ahead_by'] == 1 and comparison['behind_by'] == 0
+                  and comparison['commits'][0]['sha'] == head and [r['sha'] for r in comparison['commits'][0]['parents']] == [plan['source']]
+                  and [r['filename'] for r in comparison['files']] == ['.github/actions/lean-compile-layer/action.yml'],
+                  'the controller differs outside the common checkpoint entry')
+            return head
+
+
+        def restore_one(reader, stage, archive, row):
+            with zipfile.ZipFile(archive) as bundle:
+                check(sorted(bundle.namelist()) == ['manifest.json', 'outputs.tar.gz'], 'unexpected checkpoint ZIP members')
+                check(bundle.getinfo('manifest.json').file_size <= 65536 and
+                      bundle.getinfo('outputs.tar.gz').file_size == row['payload_bytes'], 'archive member sizes differ')
+                header = json.loads(bundle.read('manifest.json'))
+                sealed = stage / 'outputs.tar.gz'
+                with bundle.open('outputs.tar.gz') as source, sealed.open('xb') as out:
+                    shutil.copyfileobj(source,out)
+            check(header['identity'] == origin and header['seeds'] == seeds and header['groups'] == row['groups'],
+                  'checkpoint belongs to another compiler, native seed, run, ref or platform')
+            check(header['sha256'] == sha(sealed) and header['files'] > 0, 'checkpoint payload SHA or file count differs')
+            root = reader['ROOT']
+            allowed = [str(Path('.lake/build') / package / tree) for package in reader['PACKAGES'] for tree in ('bin','ir','lib/lean')]
+            paths = set()
+            with reader['cache_guard'](root), tempfile.TemporaryDirectory(dir=root / '.lake') as temp:
+                staging = Path(temp)
+                reader['extract_payload'](sealed, staging/'new', allowed, paths)
+                check(len(paths) == header['files'], 'native compiler payload inventory differs')
+                reader['install_continuation'](reader['BUILD'], staging/'new', paths, staging/'old')
+            return {'files':len(paths),'payload_sha256':header['sha256'],'groups':header['groups']}
+
+
+        def execute():
+            controller = validate_controller()
+            reader = runpy.run_path('.github/actions/lean-report-compile-checkpoint/progress.py')
+            for row in plan['storage']:
+                metadata = gh('actions/artifacts/' + str(row['id']))
+                owner = metadata['workflow_run']
+                check(all(metadata[key] == row[key] for key in ('id','name','size_in_bytes','digest')) and
+                      not metadata['expired'] and (owner['id'],owner['head_sha'],owner['head_branch']) ==
+                      (plan['run'],plan['source'],plan['branch']) and
+                      owner['repository_id'] == owner['head_repository_id'] == plan['repository_id'], 'artifact storage or producer changed')
+                with tempfile.TemporaryDirectory(dir=os.environ['RUNNER_TEMP']) as scratch:
+                    stage = Path(scratch)
+                    archive = stage / 'artifact.zip'
+                    with archive.open('xb') as output:
+                        subprocess.run(['gh','api','repos/'+plan['repo']+'/actions/artifacts/'+str(row['id'])+'/zip'],stdout=output,check=True)
+                    check(archive.stat().st_size == row['size_in_bytes'] and 'sha256:' + sha(archive) == row['digest'],
+                          'original checkpoint archive SHA or compressed size differs')
+                    result = restore_one(reader,stage,archive,row)
+                print('LEAN_LAYER_CROSS_RUN ' + json.dumps(dict(controller=controller,source=plan['source'],source_run=plan['run'],
+                    attempt=plan['attempt'],stage='common',artifact=row['id'],round=row['round'],size=row['size_in_bytes'],
+                    digest=row['digest'],**result),sort_keys=True),flush=True)
+
+
+        if __name__ == '__main__':
+            plan = json.loads(os.environ['CHECKPOINT_INVENTORY'])
+            branch = os.environ['CHECKPOINT_CONTROLLER_REF']
+            origin = {'GITHUB_REPOSITORY':plan['repo'],'GITHUB_REF':'refs/heads/'+plan['branch'],'GITHUB_SHA':plan['source'],
+                      'GITHUB_RUN_ID':str(plan['run']),'RUNNER_OS':'Linux','RUNNER_ARCH':'ARM64'}
+            pins = subprocess.check_output(['git','ls-tree','HEAD','--','lean-toolchain','lake-manifest.json'])
+            seeds = {'PROJECT_SEED':hashlib.sha256(json.dumps([plan['source'],'common',[]],separators=(',',':')).encode()).hexdigest(),
+                     'DEPENDENCY_SEED':hashlib.sha256(pins).hexdigest()}
+            execute()
+        SEED_PY
+    - name: Restore the published compiler products for the assigned layer
+      if: github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-pv217-21b6e9d2c0d23f9d94b5bad5a28f954a-tests'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RECOVERY_STAGE: ${{ inputs.stage }}
+        PROTECTED_PARTITIONS: '{"common":{"owned":6283,"roots":1293,"root_digest":"fa7c4d8b6e7e69b1ee9ca10dfbc2509a4f4deb3d26c025550609b7547ac15ec5","owned_digest":"81ab662ee855a50de1801157244aca6550c34af7a56cd1a1864700aff7eec872"},"0":{"owned":6280,"roots":2679,"root_digest":"42ae1a77b50037ffb36c29191c48d4ab079c2cc35a656fcdb125706fb0bec343","owned_digest":"d82481e16f80fc7754cf1d44ab3a956d4472081b89f8ae35747cc20b67800c43"},"1":{"owned":5984,"roots":2709,"root_digest":"a0318942877d473baf565fd473a7b3b03edc7c1cdb5db13a8a16e103c01a730a","owned_digest":"99a8a6b72832e925be331a1a4d8914f7ee7dce2b61cba2754b98a46def99fdef"},"2":{"owned":6248,"roots":2609,"root_digest":"ee8a02884442c641982d0120e69880273625c64bc820c5fb8586be784d97a7bb","owned_digest":"98ba6488fc3d92927c0c8b5a9b4727c84ad11ddb4cca975e51fe955946cc5d5f"},"3":{"owned":6054,"roots":2760,"root_digest":"a9c4fb55395f93cb45231542d4260105f1b01ae3ba353e6972da74f0a1dc4d87","owned_digest":"a8ecf753c6055b7ecf9012ef39d41113eaddcb69e16baf676694cf571a8364c6"}}'
+      run: |
+        python3 -B - <<'SEED_PY'
+        """Prime the genuine historical compiler on the protected #217 warmup."""
+        import hashlib
+        import json
+        import os
+        from pathlib import Path
+        import subprocess
+        import sys
+        import time
+
+        source = "aef70aee3cae61b5be270f07b5c4fcf7405f671e"
+        branch = "integration-ci-pv217-21b6e9d2c0d23f9d94b5bad5a28f954a-tests"
+        repository = "the-omega-institute/trureturing"
+        root = Path.cwd().resolve()
+        package = root / "tools/scripts/worktree"
+        stage = os.environ["RECOVERY_STAGE"]
+
+
+        def git(*args):
+            return subprocess.check_output(["git", *args], text=True).strip()
+
+
+        def api(path, *, asset=False):
+            accept = "application/octet-stream" if asset else "application/vnd.github+json"
+            data = subprocess.check_output(["gh", "api", "-H", "Accept: " + accept, f"repos/{repository}/{path}"])
+            return data if asset else json.loads(data)
+
+
+        def module_digest(names):
+            return hashlib.sha256(("\n".join(sorted(names)) + "\n").encode()).hexdigest()
+
+
+        assert os.environ["GITHUB_REPOSITORY"] == repository and os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
+        assert os.environ["GITHUB_REF_NAME"] == branch and os.environ["GITHUB_REF_PROTECTED"] == "true"
+        assert (os.environ["RUNNER_OS"], os.environ["RUNNER_ARCH"]) == ("Linux", "ARM64")
+        head = git("rev-parse", "HEAD")
+        assert head == os.environ["GITHUB_SHA"]
+        change = api(f"git/commits/{head}")
+        assert [p["sha"] for p in change["parents"]] == [source]
+        compare = api(f"compare/{source}...{head}")
+        assert compare["ahead_by"] == 1 and compare["behind_by"] == 0
+        assert [f["filename"] for f in compare["files"]] == [".github/actions/lean-compile-layer/action.yml"]
+        pin = json.loads((root / "Meta/tools-release.json").read_bytes())
+        assert pin["source_sha"] == "3965a19507e1736dfd1a6239cd9b0d0b4c12df32"
+        assert pin["sha256"] == (root / "tools/.release-sha256").read_text().strip()
+        assert not os.environ.get("LEAN_LAYER_TARGETS", "").strip()
+        index_digest = "0c50849534c00bc0a184f735dc338d6382c62a194159bd5a3e52b0d03b3997f2"
+        release = api("releases/tags/lean-modules-" + source)
+        assert release["id"] == 470244413 and release["target_commitish"] == source
+        asset, = [a for a in release["assets"] if a["name"] == "index.json"]
+        assert asset["id"] == 836392856 and asset["digest"] == "sha256:" + index_digest and asset["label"] == "verified-compiler-index"
+        raw_index = api("releases/assets/" + str(asset["id"]), asset=True)
+        assert hashlib.sha256(raw_index).hexdigest() == index_digest
+        index = json.loads(raw_index)
+        assert index["source"] == source and index["kind"] == "compiler"
+        mathlib, = [p["rev"] for p in json.loads((root / "lake-manifest.json").read_bytes())["packages"] if p["name"] == "mathlib"]
+        assert mathlib == index["mathlib"]
+        sys.path.insert(0, str(package))
+        import lean_compile_layers as layers
+        import lean_module_cache as cache
+        from lean_module_remote import Remote
+
+        modules = layers.workspace_modules(root)
+        roots = layers.release_roots(modules)
+        graph = layers.scoped_imports(root, modules, roots)
+        layer = layers.partition(graph, roots)[stage]
+        partition = json.loads(os.environ["PROTECTED_PARTITIONS"])[stage]
+        assert module_digest(layer.roots) == partition["root_digest"] and module_digest(layer.owned) == partition["owned_digest"]
+        scope = set(layer.roots)
+        current_modules, current_inputs = cache.checkout_targets(root, kind="compiler", requested=scope, restore_only=True, scope_roots=scope)
+        assert layer.owned <= current_inputs.keys() and layer.owned <= index["targets"].keys()
+        remote = Remote(root, time.monotonic() + 7200, kind="compiler")
+        received = cache.restore_artifacts(root, current_modules, current_inputs, index, layer.owned, remote, root / layers.PROJECT_BUILD, "compiler")
+        assert received <= layer.owned and received
+        # The genuine build following this step checks each target and fills any individual cache misses.
+        assert not git("diff", "--name-only", "HEAD")
+        print("PV217_PUBLIC_COMPILER " + json.dumps(dict(stage=stage, candidate=head, source=source, index=index_digest, requested=len(layer.owned), restored=len(received))), flush=True)
+        SEED_PY
     - name: Compile the assigned targets and persist finished outputs
       uses: ./.github/actions/lean-compile-checkpoint
       env:
         GH_TOKEN: ${{ github.token }}
         STAGE: ${{ inputs.stage }}
         STRATALINT_ACCEPT_COLD_BUILD: '1'
+        LEAN_NUM_THREADS: '1'
     - uses: actions/upload-artifact@v6
       with:
         name: lean-compile-${{ github.run_id }}-${{ inputs.stage }}
