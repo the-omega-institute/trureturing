@@ -152,3 +152,29 @@ near `f_p(X)>0` preserves the local minimum and the stated growth scales;
 `f_p(X)=∏_i q_i` also gives additivity at the product point. The crossing
 assumption and the Schur condition on `ker Q_i` delimit this paper result.
 The full proof is available with the Lean formalization target.
+
+## A one-factor quadratic-growth criterion
+
+For two normalized local minima, let the mixed tangent space be
+`(K_1∩X_1^⊥)⊗(K_2∩X_2^⊥)`. Suppose the regular quadratic form of
+the product is positive definite on mixed directions with zero
+null–null compression. Then the product remains a local minimum for
+`2/3≤α<1`. The product is strict modulo phase if both factors are
+strict. The curvature condition follows from Yang–Gour's coefficient
+comparison when either factor has quadratic growth. Thus one such
+factor suffices with an arbitrary local minimum in the other factor,
+including singular minima with flatter growth.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1782#issuecomment-7496912824)
+
+The positive singular cluster is smooth. The small cluster gives
+strong convexity transverse to the null-compression kernel, with a
+modulus that grows as its operator norm tends to zero. In moving
+Schmidt coordinates this gives a uniform quadratic bound in mixed
+directions. Hölder descent bounds the projective gradient of each
+factor by its objective increment to the power `(p−1)/p`. The mixed
+first derivative factors as the tensor product of these gradients.
+For `p>4/3` the squared product is higher order than the sum of the
+factor increments. At `p=4/3`, the gradient projected onto directions
+with zero null compression has a vanishing Hölder coefficient near
+the minimizing point. The diverging transverse modulus absorbs the
+remaining part of the mixed derivative.
