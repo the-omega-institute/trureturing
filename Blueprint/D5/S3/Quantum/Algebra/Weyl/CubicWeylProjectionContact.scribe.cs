@@ -227,5 +227,53 @@ internal sealed class CubicWeylProjectionContactDocument : IScribeDocumentDefini
                     "and completeness. This is a classical algebraic construction for the " +
                     "four-arc comparison; geometric incidence and ground ranks remain " +
                     "outside its conclusion."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("commuting-cubic-joint-invariant-defect"),
+                DeclarationHandle.Create(Owner + ".joint_invariant_defect_spec"),
+                H("Joint invariants recovered from measured cubic defects"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Let A be any complex unital star algebra, with Ring A, " +
+                        "Algebra C A, StarRing A and StarModule C A. Let U,V be unitary " +
+                        "elements with U cubed=V cubed=1 and UV=VU. Define " +
+                        "E=spectralProjection(U,1), F=spectralProjection(V,1), P=EF, " +
+                        "Q=(1-E)F+E(1-F), R=(1-E)(1-F), and the measured defect " +
+                        "D=star(1-U)(1-U)+star(1-V)(1-V). The hypotheses allow order " +
+                        "dividing three and zero sectors; exact order three is unnecessary.")),
+                    Paragraph(Text("E and F commute. P,Q,R are star projections with " +
+                        "PQ=PR=QR=0 and P+Q+R=1. The individual squared defects equal " +
+                        "3(1-E) and 3(1-F). Consequently D=3Q+6R, D squared=9Q+36R, " +
+                        "and P=1-D/2+D squared/18. Thus P is recovered from the measured " +
+                        "sum without access to the individual charge labels. For every a in A, " +
+                        "Pa=a if and only if Ua=a and Va=a, and Da=0 if and only if Pa=a. " +
+                        "The proof uses spectralProjection_spec at the actual mark one, " +
+                        "and derives star(U)=U squared from unitarity and the cubic relation.")),
+                    Paragraph(Text("Both sharp gap remainders have explicit single-star-square " +
+                        "certificates: D-3(1-P)=3R=star(sqrt(3)R)(sqrt(3)R), and " +
+                        "6(1-P)-D=3Q=star(sqrt(3)Q)(sqrt(3)Q). All scalars use the given " +
+                        "complex algebra action. These identities imply 3(1-P) <= D <= " +
+                        "6(1-P) in any star representation whose order makes star squares " +
+                        "nonnegative. The theorem itself assumes no order, norm or topology. " +
+                        "It includes Da=0, Da=3a and Da=6a for every a fixed by P,Q,R, " +
+                        "respectively. Hence a nonzero vector in the Q or R sector attains " +
+                        "the corresponding endpoint; existence of such a vector is a separate " +
+                        "condition, and sharpness in a particular representation is conditional " +
+                        "on the relevant sector being nonzero.")),
+                    Paragraph(Text("For the marked Leech-Monster comparison, use the actual " +
+                        "charge returns U_g=star(L(lambda_g)) R_cut(lambda_g) on the closed " +
+                        "neutral balance space. Cancellation of the left and opposite-right " +
+                        "cocycles must supply a unitary representation of the two-generator " +
+                        "group F_3 squared; its generators provide U,V here. This source " +
+                        "identity is an application hypothesis, not a consequence of the " +
+                        "algebraic theorem. If J denotes the prescribed Jones cap, a separate " +
+                        "geometric covariance identity " +
+                        "R_cut(lambda_g) J star(R_cut(lambda_g))=" +
+                        "L(lambda_g) J star(L(lambda_g)) for every g is sufficient to keep " +
+                        "the joint invariant average in the cap. The observable D detects " +
+                        "joint invariance, but does not supply that covariance, the primitive " +
+                        "mixed E/Q reflection identity, cutting compatibility, or physical " +
+                        "outgoing conjugation. No resolution of that original geometric " +
+                        "problem or literature novelty is claimed."))),
                 DescribeRole.Theorem))));
 }

@@ -37,9 +37,9 @@ noncomputable def gaps {p s : ℕ} (m : Mask p s) : Fin s →o Fin (p + 1) :=
   (maskEquiv p s).symm m
 
 /-- The minimum and old position maps are determined by the mask. -/
-noncomputable def oldPos {p s : ℕ} (m : Mask p s) : Fin p ↪o Fin (p + s) := keptPos m
+@[expose] noncomputable def oldPos {p s : ℕ} (m : Mask p s) : Fin p ↪o Fin (p + s) := keptPos m
 
-noncomputable def newPos {p s : ℕ} (m : Mask p s) : Fin s ↪o Fin (p + s) := minPos m
+@[expose] noncomputable def newPos {p s : ℕ} (m : Mask p s) : Fin s ↪o Fin (p + s) := minPos m
 
 /-- Attach minima according to a mask and increment the old alphabet. -/
 @[expose] noncomputable def insertMin {p s k : ℕ} (m : Mask p s) (v : Fin p → Fin k) :
@@ -204,19 +204,19 @@ theorem primitive_insertMin_iff {p s k : ℕ} (m : Mask p s) (v : Fin p → Fin 
     exact ⟨⟨hv, hb⟩, hg, fun i j hij he => ⟨a, (hf i j hij he).symm⟩⟩
 
 /-- Each cut pulls back to the number of old positions at or before it. -/
-noncomputable def oldCut {p s : ℕ} (m : Mask p s) (c : ℕ) : ℕ :=
+@[expose] noncomputable def oldCut {p s : ℕ} (m : Mask p s) (c : ℕ) : ℕ :=
   (Finset.univ.filter fun i : Fin p => (oldPos m i).val < c).card
 
-private theorem oldCut_iff {p s : ℕ} (m : Mask p s) (c : ℕ) (i : Fin p) :
+theorem oldCut_iff {p s : ℕ} (m : Mask p s) (c : ℕ) (i : Fin p) :
     i.val < oldCut m c ↔ (oldPos m i).val < c :=
   Fin.lt_card_filter_univ_iff_apply_of_imp _ fun _ _ h₁ h₂ =>
     lt_of_le_of_lt ((oldPos m).monotone h₁) h₂
 
 /-- Move a positive old position to its new position. The sentinel is fixed. -/
-noncomputable def relocate {p s : ℕ} (m : Mask p s) (x : ℕ) : ℕ :=
+@[expose] noncomputable def relocate {p s : ℕ} (m : Mask p s) (x : ℕ) : ℕ :=
   if h : 0 < x ∧ x ≤ p then (oldPos m ⟨x - 1, by omega⟩).val + 1 else 0
 
-private theorem relocate_pos {p s : ℕ} (m : Mask p s) (i : Fin p) :
+theorem relocate_pos {p s : ℕ} (m : Mask p s) (i : Fin p) :
     relocate m (i.val + 1) = (oldPos m i).val + 1 := by
   have hi := i.isLt
   unfold relocate

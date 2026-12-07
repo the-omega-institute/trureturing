@@ -48,12 +48,18 @@ jobs:
           path: benchmark-controller
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            .github/scripts/report-resource-service.py
+            Meta/benchmark-build-server-shutdown/mise.toml
+            Meta/benchmark-resource-service/mise.toml
             Meta/local-ci-paths/mise.toml
             Meta/publication-dependency-cache/mise.toml
             Meta/analysis-toolchain/mise.toml
             Meta/benchmark-cache-keys/mise.toml
             Meta/benchmark-producer-inputs/mise.toml
+            Meta/benchmark-consumers/mise.toml
+            Meta/benchmark-round/mise.toml
+            Meta/benchmark-report-restore/mise.toml
+            Meta/benchmark-reviewed-reference-seed/mise.toml
+            Meta/ci-unit-definition/mise.toml
             Meta/report-prepare/mise.toml
             Meta/report-prepare-workspace/mise.toml
             .config/mise/conf.d/reg-interface.toml
@@ -79,9 +85,25 @@ jobs:
           dependency=$(mise -C benchmark-controller/Meta/publication-dependency-cache which trureturing-dependency-cache)
           echo "BENCHMARK_DEPENDENCY_BIN=${dependency%/*}" >> "$GITHUB_ENV"
           mv benchmark-controller "$RUNNER_TEMP/benchmark-controller"
+      - name: Retain the SDK shutdown controller
+        env:
+          MISE_CEILING_PATHS: ${{ runner.temp }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
+        run: |
+          profile="$RUNNER_TEMP/benchmark-controller/Meta/benchmark-build-server-shutdown"
+          mise -C "$profile" install http:trureturing-benchmark-round
+          binary=$(mise -C "$profile" which trureturing-benchmark-round --tool http:trureturing-benchmark-round)
+          echo "BENCHMARK_SDK_SHUTDOWN=$binary" >> "$GITHUB_ENV"
       - name: Retain the request accounting controller
         if: inputs.request_cgroup
-        run: mv "$RUNNER_TEMP/benchmark-controller/.github/scripts/report-resource-service.py" "$RUNNER_TEMP/report-resource-service.py"
+        env:
+          MISE_CEILING_PATHS: ${{ runner.temp }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
+        run: |
+          profile="$RUNNER_TEMP/benchmark-controller/Meta/benchmark-resource-service"
+          mise -C "$profile" install http:trureturing-benchmark-round
+          binary=$(mise -C "$profile" which trureturing-benchmark-round --tool http:trureturing-benchmark-round)
+          echo "BENCHMARK_RESOURCE_SERVICE=$binary" >> "$GITHUB_ENV"
       - name: Select the reviewed candidate or the invoking branch
         env:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
@@ -135,8 +157,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
-      - name: Capture the historical content changes for the ordinary plan
-        if: inputs.candidate_sha == ''
+      - name: Capture the historical changes for benchmark planning
         run: '"$BENCHMARK_CHRONO_CI" worktree-paths "$(git rev-parse HEAD^1)" "$RUNNER_TEMP/benchmark-changed"'
       - name: Apply the selected benchmark inputs
         env:
@@ -209,54 +230,38 @@ jobs:
         env:
           CANDIDATE_AGGREGATE: ${{ steps.candidate_inputs.outputs.aggregate }}
         run: |
-          cat > "$RUNNER_TEMP/stop-build-servers.py" <<'PYTHON'
-          import json
-          import os
-          from pathlib import Path
-          import subprocess
-          import sys
-          import time
-
-          def servers():
-              rows = subprocess.check_output(["ps", "-u", str(os.getuid()), "-o", "pid=,comm=,args="], text=True)
-              found = {}
-              for row in rows.splitlines():
-                  fields = row.split(None, 2)
-                  if len(fields) != 3:
-                      continue
-                  pid, command, args = fields
-                  if command in ("dotnet", "MSBuild", "VBCSCompiler"):
-                      parts = args.lower().split()
-                      if any(Path(p).name in ("vbcscompiler", "vbcscompiler.dll") for p in parts):
-                          found[pid] = "VBCSCompiler"
-                      elif any("nodemode:" in p for p in parts) and any(Path(p).name == "msbuild.dll" for p in parts):
-                          found[pid] = "MSBuild"
-              return found
-
-          label = sys.argv[1]
-          before = servers()
-          start = time.monotonic()
-          result = subprocess.run(["dotnet", "build-server", "shutdown"])
-          seconds = time.monotonic() - start
-          after = servers()
-          while after and time.monotonic() - start - seconds < 10:
-              time.sleep(0.2)
-              after = servers()
-          data = dict(release=label, controller=os.environ["GITHUB_SHA"], candidate=os.environ["CANDIDATE_SHA"],
-                      command=["dotnet", "build-server", "shutdown"], exit_code=result.returncode,
-                      command_seconds=seconds, elapsed_seconds=time.monotonic() - start, before=before, after=after)
-          encoded = json.dumps(data, sort_keys=True)
-          print(encoded, flush=True)
-          (Path(os.environ["RUNNER_TEMP"]) / "bench" / f"build-server-{label}.json").write_text(encoded + "\n")
-          if result.returncode or after:
-              raise SystemExit(result.returncode or 1)
-          PYTHON
           if [[ "$CANDIDATE_AGGREGATE" == true ]]; then
-            python3 "$RUNNER_TEMP/stop-build-servers.py" candidate
+            "$BENCHMARK_SDK_SHUTDOWN" shutdown-build-servers candidate
           fi
-      - name: Reconstruct the reviewed candidate scope
+      - name: Fetch the selected measurement protocol for the historical tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: ${{ steps.candidate_inputs.outputs.historical_protocol }}
+          path: benchmark-historical-protocol
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/benchmarks/scoped_report.py
+            /tools/benchmarks/request_cgroup.py
+            /tools/benchmarks/cgroup_launch.c
+            ${{ inputs.candidate_sha != '' && '/tools/lean-inspector/' || '' }}
+      - name: Retain the pinned historical protocol outside the measured checkout
+        run: mv benchmark-historical-protocol "$RUNNER_TEMP/benchmark-historical-protocol"
+      - name: Plan the reviewed comparison with the published Scribe
         if: inputs.candidate_sha != ''
-        run: python3 -B tools/benchmarks/scoped_report.py plan --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
+        env:
+          MISE_CEILING_PATHS: ${{ runner.temp }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: |
+          profiles="$RUNNER_TEMP/benchmark-controller/Meta"
+          scribe=$(mise -C "$profiles/benchmark-producer-inputs" exec http:trureturing-scribe-lean-inputs -- which trureturing-scribe)
+          planner=$(mise -C "$profiles/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- which trureturing-benchmark-producer-inputs)
+          "$planner" reviewed-inputs-plan "$SCOPE" "$RUNNER_TEMP/benchmark-changed" "$scribe" "$RUNNER_TEMP/benchmark-plan" \
+            "$RUNNER_TEMP/benchmark-controller" "$GITHUB_SHA" "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" \
+            "$RUNNER_TEMP/benchmark-historical-protocol"
+          cp "$RUNNER_TEMP/benchmark-plan/"{changed,roots,documents,targets,plan.json} "$RUNNER_TEMP/bench/"
       - name: Select dependency cache keys
         id: keys
         env:
@@ -286,6 +291,14 @@ jobs:
         run: |
           mise -C "$RUNNER_TEMP/benchmark-controller/Meta/analysis-toolchain" exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Install the preparation driver for the reviewed candidate
+        if: inputs.candidate_sha != ''
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}
+        run: |
+          control="$RUNNER_TEMP/benchmark-controller"
+          MISE_CEILING_PATHS="$control" mise -C "$control/Meta/report-prepare" install http:trureturing-report-prepare
       - name: Install the independently released preparation workspace and driver
         if: inputs.candidate_sha == ''
         env:
@@ -326,7 +339,10 @@ jobs:
         run: |
           area="$RUNNER_TEMP/bench"
           if [[ -n "$REQUESTED_SHA" ]]; then
-            bash tools/scripts/worktree/lean-cache-run.sh python3 -B tools/benchmarks/scoped_report.py prepare --area "$area"
+            control="$RUNNER_TEMP/benchmark-controller"
+            prepare=$(MISE_CEILING_PATHS="$control" mise -C "$control/Meta/report-prepare" which trureturing-report-prepare --tool http:trureturing-report-prepare)
+            roots=$(cat "$area/targets")
+            bash tools/scripts/worktree/lean-cache-run.sh "$prepare" --measure-with-writer "$area" "$roots"
           else
             control="$RUNNER_TEMP/benchmark-controller"
             prepare=$(MISE_CEILING_PATHS="$control" mise -C "$control/Meta/report-prepare" which trureturing-report-prepare --tool http:trureturing-report-prepare)
@@ -334,7 +350,17 @@ jobs:
             echo "BENCHMARK_PREPARED_CONFIG_READER=$prepare" >> "$GITHUB_ENV"
           fi
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
+      - name: Produce reviewed immutable reference shards
+        if: inputs.candidate_sha != ''
+        env:
+          MISE_CEILING_PATHS: ${{ runner.temp }}/benchmark-controller
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}/benchmark-controller/Meta/benchmark-reviewed-reference-seed
+        run: |
+          profile="$RUNNER_TEMP/benchmark-controller/Meta/benchmark-reviewed-reference-seed"
+          mise -C "$profile" exec http:trureturing-compiler-cache -- \
+            trureturing-reference-seed reviewed-seed "$GITHUB_WORKSPACE" "$RUNNER_TEMP/bench" "$SCOPE"
       - name: Produce and validate immutable reference shards
+        if: inputs.candidate_sha == ''
         run: |
           reader=()
           if [[ -n "${BENCHMARK_PREPARED_CONFIG_READER:-}" ]]; then
@@ -357,9 +383,31 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
+      - name: Select the reviewed benchmark request and scoped consumers
+        if: inputs.candidate_sha != ''
+        env:
+          MISE_CEILING_PATHS: ${{ runner.temp }}/benchmark-controller
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}/benchmark-controller
+        run: |
+          profiles="$RUNNER_TEMP/benchmark-controller/Meta"
+          round=$(mise -C "$profiles/benchmark-round" exec http:trureturing-benchmark-round -- which trureturing-benchmark-round)
+          restore=$(mise -C "$profiles/benchmark-report-restore" exec http:trureturing-compiler-cache -- which trureturing-reference-seed)
+          consumers=$(mise -C "$profiles/benchmark-consumers" exec http:trureturing-benchmark-consumers -- which trureturing-benchmark-consumers)
+          scribe="$PWD/tools/StrataLint.Scribe/bin/Release/net10.0/StrataLint.Scribe.dll"
+          admission="$PWD/tools/StrataLint.Cli/bin/Release/net10.0/StrataLint"
+          test -f "$scribe" && test -x "$admission"
+          {
+            echo "BENCH_REVIEWED_ROUND=$round"
+            echo "BENCH_ROUND_CONSUMERS=$consumers"
+            echo "BENCH_ROUND_RESTORE=$restore"
+            echo "BENCH_ROUND_DOTNET=$(command -v dotnet)"
+            echo "BENCH_ROUND_SCRIBE_DLL=$scribe"
+            echo "BENCH_ROUND_ADMISSION=$admission"
+          } >> "$GITHUB_ENV"
       - name: Start the shared request accounting domain
         if: inputs.request_cgroup
-        run: /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" start
+        run: |
+          "$BENCHMARK_RESOURCE_SERVICE" service start
       - name: Measure requests and run the scoped consumers
         env:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
@@ -372,32 +420,26 @@ jobs:
             reader=("$BENCHMARK_PREPARED_CONFIG_READER" with-prepared-config --area "$RUNNER_TEMP/bench" --)
           fi
           args=(round --area "$RUNNER_TEMP/bench" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
-          if [[ "$REQUEST_CGROUP" == true ]]; then
-            "${reader[@]}" /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" measure tools/benchmarks/scoped_report.py "${args[@]}"
+          if [[ -n "${BENCH_REVIEWED_ROUND:-}" ]]; then
+            args[0]=reviewed-round
+            if [[ "$REQUEST_CGROUP" == true ]]; then
+              "${reader[@]}" "$BENCHMARK_RESOURCE_SERVICE" service measure-native "$BENCH_REVIEWED_ROUND" "${args[@]}"
+            else
+              "${reader[@]}" "$BENCH_REVIEWED_ROUND" "${args[@]}"
+            fi
+          elif [[ "$REQUEST_CGROUP" == true ]]; then
+            "${reader[@]}" "$BENCHMARK_RESOURCE_SERVICE" service measure tools/benchmarks/scoped_report.py "${args[@]}"
           else
             "${reader[@]}" python3 -B tools/benchmarks/scoped_report.py "${args[@]}"
           fi
-      - name: Fetch the selected measurement protocol for the historical tools
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: the-omega-institute/trureturing-tools
-          ref: ${{ steps.candidate_inputs.outputs.historical_protocol }}
-          path: benchmark-historical-protocol
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /tools/benchmarks/scoped_report.py
-            /tools/benchmarks/request_cgroup.py
-            /tools/benchmarks/cgroup_launch.c
       - name: Install the original published tools on the same runner
         env:
           HISTORICAL_PROTOCOL: ${{ steps.candidate_inputs.outputs.historical_protocol }}
         run: |
           protocol="$RUNNER_TEMP/benchmark-historical-protocol"
-          mv benchmark-historical-protocol "$protocol"
           test "$(git -C "$protocol" rev-parse HEAD)" = "$HISTORICAL_PROTOCOL"
           cp "$protocol/tools/benchmarks/scoped_report.py" "$RUNNER_TEMP/scoped_report.py"
-          if [[ -f "$RUNNER_TEMP/report-resource-service.py" ]]; then
+          if [[ -n "${BENCHMARK_RESOURCE_SERVICE:-}" ]]; then
             cp "$protocol"/tools/benchmarks/{request_cgroup.py,cgroup_launch.c} "$RUNNER_TEMP/"
           fi
           git restore --source=HEAD -- Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json
@@ -412,7 +454,7 @@ jobs:
           export STRATALINT_LEAN_PRODUCER_DLL="$PWD/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll"
           test -f "$STRATALINT_LEAN_PRODUCER_DLL"
           echo "STRATALINT_LEAN_PRODUCER_DLL=$STRATALINT_LEAN_PRODUCER_DLL" >> "$GITHUB_ENV"
-          python3 "$RUNNER_TEMP/stop-build-servers.py" historical
+          "$BENCHMARK_SDK_SHUTDOWN" shutdown-build-servers historical
           mkdir "$RUNNER_TEMP/historical"
           python3 -B "$RUNNER_TEMP/scoped_report.py" plan --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
           for manifest in changed roots documents targets; do
@@ -449,15 +491,15 @@ jobs:
         run: |
           args=(round --area "$RUNNER_TEMP/historical" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
           if [[ "$REQUEST_CGROUP" == true ]]; then
-            /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" measure "$RUNNER_TEMP/scoped_report.py" "${args[@]}"
+            "$BENCHMARK_RESOURCE_SERVICE" service measure "$RUNNER_TEMP/scoped_report.py" "${args[@]}"
           else
             python3 -B "$RUNNER_TEMP/scoped_report.py" "${args[@]}"
           fi
       - name: Stop the dedicated benchmark service
         if: always() && inputs.request_cgroup
         run: |
-          if [[ -f "$RUNNER_TEMP/report-resource-service.py" ]]; then
-            /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" stop
+          if [[ -n "${BENCHMARK_RESOURCE_SERVICE:-}" ]]; then
+            "$BENCHMARK_RESOURCE_SERVICE" service stop
           fi
       - uses: actions/upload-artifact@v6
         if: always()

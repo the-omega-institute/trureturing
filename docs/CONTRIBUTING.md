@@ -372,7 +372,9 @@ After joining the task's writers, use
 `make worktree-finalize HEAD=<task-branch> WRITERS_JOINED=1` to checkpoint
 and publish together. `make worktree-return` and `make worktree-stale` mark the
 linked checkout's current HEAD for reuse. These commands accept
-`WORKTREE_PROTOCOL=legacy` to select the previous implementation.
+`WORKTREE_PROTOCOL=legacy` to select their compatibility interface. With
+`worktree-checkpoint`, this mode writes the event, status, full branch ref,
+parent and commit to stdout on success. A refusal writes its reason to stderr.
 
 Use `make worktree-remove NAMES="DIR1 DIR2"` for exact registered directory names.
 Use `make worktree-clean` for linked checkouts whose HEAD commit is over six hours old.
@@ -387,14 +389,14 @@ files and checkout metadata. The failure receipt includes any saved ignored-file
 Other ignored files keep the checkout in place. Both commands accept
 `WORKTREE_CLEANUP=legacy` to run the previous forced-removal implementation.
 
-Install or refresh this clone's worker with `make -C tools worktree-maintenance-install`.
+Install or refresh this clone's worker with `make worktree-maintenance-install`.
 The release supplies macOS arm64 and Linux x86-64 workers. The installer
 verifies the executable against the main checkout's committed platform checksum and installs it in the Git common directory.
 From the checkout root, `make worktree-maintenance-notify` queues a request and
 `make worktree-maintenance-status` shows the installed provider and last result.
 Run one sweep with `make worktree-maintenance-run` from any checkout. To restore the previous worker use
-`make -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy`.
-Remove the service with `make -C tools worktree-maintenance-uninstall`.
+`make worktree-maintenance-install WORKTREE_CLEANUP=legacy`.
+Remove the service with `make worktree-maintenance-uninstall`.
 
 To reuse this worktree for the next independent task, finish delivery of the
 previous change and confirm the tree is clean, with no undelivered commits or
