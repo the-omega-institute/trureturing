@@ -60,5 +60,4 @@ The large-prime sieve uses the triangular sum at x=p and extracts a prime in its
 - Dependency: [D5/S3/Arith/PrimitiveRoot/SmallPrimes/FiniteRangeExtended](SmallPrimes/FiniteRangeExtended.md)
 - Dependency: [D5/S3/CharacterSums/DirichletTriangleBound](../../CharacterSums/DirichletTriangleBound.md)
 - Dependency: [D5/S3/CharacterSums/DirichletTrianglePerron](../../CharacterSums/DirichletTrianglePerron.md)
-- Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/Triangular/Principal](../../Weil/Mertens/IntegratedExplicit/Triangular/Principal.md)
 - Dependency: [D5/S3/Zeros/GRH](../../Zeros/GRH.md)
