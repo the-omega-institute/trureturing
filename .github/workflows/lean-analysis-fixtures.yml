@@ -6,6 +6,11 @@
 name: Lean analysis fixtures
 
 on:
+  pull_request:
+    types: [opened]
+    branches: [fixture/checked-pin-push-fixed-f884b270ab5b-restored]
+  push:
+    branches: [fixture/checked-pin-push-fixed-f884b270ab5b-restored]
   schedule:
     - cron: '17 4 * * 1'
   workflow_dispatch:
@@ -259,4 +264,238 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  tools-pin-native:
+    name: tools-pin-native (${{ matrix.control }})
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'feature/qualify-tools-pin-41383-fixed-f884b270ab5b-restored' && github.base_ref == 'fixture/checked-pin-push-fixed-f884b270ab5b-restored') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/fixture/checked-pin-push-fixed-f884b270ab5b-restored' && !github.event.created &&
+      !github.event.deleted && !github.event.forced)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    strategy:
+      fail-fast: false
+      matrix:
+        control: ["clean"]
+    env:
+      FIXTURE_PHASE: restored
+      FIXTURE_CONTROL: ${{ matrix.control }}
+      FIXTURE_BASE_REF: fixture/checked-pin-push-fixed-f884b270ab5b-restored
+      FIXTURE_TOPIC_REF: feature/qualify-tools-pin-41383-fixed-f884b270ab5b-restored
+      FIXTURE_WORKFLOW_REF: ${{ github.workflow_ref }}
+      FIXTURE_WORKFLOW_SHA: ${{ github.workflow_sha }}
+      FIXTURE_PROTECTED: ${{ github.ref_protected }}
+      FIXTURE_ACTION_SHA: '689044242cdcb47e01deef30eb4072c5e39cda1b'
+      FIXTURE_ARCHIVE_URL: https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.51.pr.172/trureturing-ci-check-linux-aarch64.tar.gz
+      FIXTURE_ARCHIVE_SHA: 'ec550bf30b81bd3df0d7bd158793ddae41e20d021c2fe6b47caa87804b5ded7c'
+      FIXTURE_BINARY_SHA: 'f4dfcc7eb40be393f66ac29c92ccb784b2025c1aeef954aeb0ca1ecf80f5cdc1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.config/mise/conf.d/chrono-ci.toml
+            /Meta/ci-selected-jobs/mise.toml
+            /.github/scripts/install-tools.py
+            /Meta/tools-release.json
+            /Meta/tools-retirement/mise.toml
+            /Meta/ci-units.json
+          persist-credentials: false
+      - name: Record native checkout and apply fixture
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/tools-pin-native.py" <<'NATIVE_DRIVER'
+          """Record the GitHub event, actual action outcomes and plain classifier controls on ARM."""
+
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import re
+          import subprocess
+          import sys
+          import tarfile
+          import urllib.request
+
+          PIN = Path("Meta/tools-release.json")
+          PROFILE = Path("Meta/tools-retirement/mise.toml")
+          PIN_CONTENT = b"untracked pin fixture\n"
+          REPO = "the-omega-institute/trureturing"
+
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+
+          def digest(path):
+              with Path(path).open("rb") as stream:
+                  return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+          def temp(name):
+              return Path(os.environ["RUNNER_TEMP"]) / ("tools-pin-native-" + name)
+
+
+          def require(ok, message):
+              if not ok:
+                  raise ValueError(message)
+
+
+          def event_identity(env, payload):
+              event = env["GITHUB_EVENT_NAME"]
+              branch = env["FIXTURE_BASE_REF"]
+              topic = env["FIXTURE_TOPIC_REF"]
+              sha = env["GITHUB_SHA"]
+              ref = env["GITHUB_REF"]
+              require(env["GITHUB_REPOSITORY"] == payload["repository"]["full_name"] == REPO, "unexpected repository")
+              if event == "pull_request":
+                  pr = payload["pull_request"]
+                  number = payload["number"]
+                  require(payload["action"] == "opened" and pr["number"] == number and
+                          ref == f"refs/pull/{number}/merge" and pr.get("merge_commit_sha") in (None, sha) and
+                          (pr["base"]["ref"], pr["head"]["ref"]) == (branch, topic) and
+                          pr["base"]["repo"]["full_name"] == pr["head"]["repo"]["full_name"] == REPO,
+                          "pull request is outside the fixture")
+                  return dict(event=event, ref=ref, sha=sha, before=pr["base"]["sha"], topic=pr["head"]["sha"], pr=number)
+              require(event == "push" and ref == payload["ref"] == "refs/heads/" + branch
+                      and payload["after"] == sha and not any(payload[k] for k in ("created", "deleted", "forced"))
+                      and env["FIXTURE_PROTECTED"] == "false", "push is outside the protected fixture")
+              return dict(event=event, ref=ref, sha=sha, before=payload["before"], topic=None, pr=None)
+
+
+          def snapshot():
+              if PIN.is_symlink():
+                  pin = "symlink:" + os.readlink(PIN)
+              elif PIN.is_file():
+                  pin = digest(PIN)
+              else:
+                  require(not PIN.exists(), "pin has an unexpected filesystem type")
+                  pin = "missing"
+              return dict(head=git("rev-parse", "HEAD"), pin=pin, profile=digest(PROFILE))
+
+
+          def mutate(control, before):
+              if control == "dirty-pin":
+                  PIN.write_bytes(PIN.read_bytes() + b"\n")
+              elif control == "wrong-head":
+                  git("update-ref", "--no-deref", "HEAD", before)
+              elif control in ("tracked-missing", "symlink"):
+                  PIN.unlink()
+                  if control == "symlink":
+                      PIN.symlink_to("FILEMAP.toml")
+              elif control == "untracked-pin":
+                  PIN.write_bytes(PIN_CONTENT)
+              elif control == "dangling-symlink":
+                  PIN.symlink_to("tools-pin-fixture-missing")
+              else:
+                  require(control == "clean", "unknown fixture control")
+
+
+          def prepare():
+              env = os.environ
+              payload = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_bytes())
+              identity = event_identity(env, payload)
+              require(git("rev-parse", "--show-toplevel") == env["GITHUB_WORKSPACE"]
+                      and git("rev-parse", "HEAD") == identity["sha"], "checkout differs from the native event")
+              parents = git("show", "-s", "--format=%P", "HEAD").split()
+              require(len(parents) == 2 and parents[0] == identity["before"]
+                      and identity["topic"] in (None, parents[1]), "checkout parents differ from the event")
+              require(platform.system() == "Linux" and platform.machine() == "aarch64", "expected Linux ARM64")
+              control = env["FIXTURE_CONTROL"]
+              original = snapshot()
+              mutate(control, identity["before"])
+              record = dict(identity=identity, parents=parents, original=original, mutation=snapshot(),
+                            control=control, phase=env["FIXTURE_PHASE"], action=env["FIXTURE_ACTION_SHA"],
+                            workflow_sha=env["FIXTURE_WORKFLOW_SHA"], workflow_ref=env["FIXTURE_WORKFLOW_REF"],
+                            platform="Linux/aarch64", ref_protected=env["FIXTURE_PROTECTED"],
+                            run=int(env["GITHUB_RUN_ID"]), attempt=int(env["GITHUB_RUN_ATTEMPT"]))
+              temp("input.json").write_text(json.dumps(record))
+
+
+          def plain_classifier():
+              # This comparator has independent package provenance and never stands in for the action.
+              env = os.environ
+              archive = temp("checker.tar.gz")
+              executable = temp("checker")
+              with urllib.request.urlopen(env["FIXTURE_ARCHIVE_URL"], timeout=60) as source, archive.open("wb") as out:
+                  while chunk := source.read(262144):
+                      out.write(chunk)
+              archive_hash = digest(archive)
+              require(archive_hash == env["FIXTURE_ARCHIVE_SHA"], "unexpected released archive digest")
+              with tarfile.open(archive, "r:gz") as tar:
+                  binaries = [member for member in tar.getmembers()
+                              if member.isfile() and Path(member.name).name == "trureturing-ci-check"]
+                  require(len(binaries) == 1, "archive must contain one checker")
+                  executable.write_bytes(tar.extractfile(binaries[0]).read())
+              binary_hash = digest(executable)
+              require(binary_hash == env["FIXTURE_BINARY_SHA"], "unexpected released checker digest")
+              executable.chmod(0o700)
+              result = subprocess.run([executable, "current", "classify-tools-pin"], capture_output=True, text=True)
+              return dict(archive=archive_hash, binary=binary_hash, exit=result.returncode,
+                          stdout=result.stdout, stderr=result.stderr.rstrip("\n"))
+
+
+          def record():
+              env = os.environ
+              data = json.loads(temp("input.json").read_bytes())
+              require(snapshot() == data["mutation"], "action changed the fixture checkout")
+              outcomes = {step: env[step.upper() + "_OUTCOME"] for step in ("classify", "present", "absent")}
+              require(outcomes["classify"] in ("success", "failure"), "classifier was not executed")
+              checker = env["CHECKER"]
+              actual = None
+              if checker:
+                  require(Path(checker).is_absolute() and os.access(checker, os.X_OK)
+                          and re.fullmatch(r"[^\r\n]+", checker), "checker output is not an executable path")
+                  actual = digest(checker)
+              data.update(retired=env["RETIRED"], checker_sha256=actual, outcomes=outcomes,
+                          plain=plain_classifier() if outcomes["classify"] == "failure" else None)
+              temp("result.json").write_text(json.dumps(data, sort_keys=True) + "\n")
+
+
+          if __name__ == "__main__":
+              {"prepare": prepare, "record": record}[sys.argv[1]]()
+          NATIVE_DRIVER
+          python3 -I -B "$RUNNER_TEMP/tools-pin-native.py" prepare
+      - name: Classify the checked-out tools pin
+        id: tools_retirement_pin
+        uses: the-omega-institute/trureturing-harness-ci/actions/classify-tools-pin@689044242cdcb47e01deef30eb4072c5e39cda1b
+      - name: Verify the consumer dev tools pin
+        id: present
+        if: steps.tools_retirement_pin.outputs.retired == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/install-tools.py --verify-adopted-source --adoption-event "$GITHUB_EVENT_NAME"
+      - name: Verify the consumer dev tools retirement
+        id: absent
+        if: steps.tools_retirement_pin.outputs.retired == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKER: ${{ steps.tools_retirement_pin.outputs.checker }}
+        run: '"$CHECKER" current verify-tools-retirement --event "$GITHUB_EVENT_NAME"'
+      - name: Record action outputs and native checkout
+        if: always()
+        shell: bash
+        env:
+          RETIRED: ${{ steps.tools_retirement_pin.outputs.retired }}
+          CHECKER: ${{ steps.tools_retirement_pin.outputs.checker }}
+          CLASSIFY_OUTCOME: ${{ steps.tools_retirement_pin.outcome }}
+          PRESENT_OUTCOME: ${{ steps.present.outcome }}
+          ABSENT_OUTCOME: ${{ steps.absent.outcome }}
+        run: python3 -I -B "$RUNNER_TEMP/tools-pin-native.py" record
+      - name: Upload native event evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tools-pin-native-restored-${{ matrix.control }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tools-pin-native-result.json
           if-no-files-found: error
