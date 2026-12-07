@@ -820,7 +820,8 @@ private theorem branch_component_has_attachment {T : SimpleGraph V} (hT : T.IsTr
         by_cases hv' : v ∈ awayFromEdge x y
         · have h : (T.induce (awayFromEdge x y)).Adj ⟨u, hv⟩ ⟨v, hv'⟩ := huv
           exact ih hw hv' (C.mem_supp_of_adj_mem_supp hc h)
-        · have h : v = x ∨ v = y := by simpa only [awayFromEdge, Set.mem_ofPred_eq, not_and_or, not_not] using hv'
+        · have h : v = x ∨ v = y := by
+            simpa only [awayFromEdge, Set.mem_ofPred_eq, not_and_or, not_not] using hv'
           exact ⟨v, ⟨u, hv⟩, h, hc, huv.symm⟩
   obtain ⟨u, hu⟩ := C.nonempty_supp
   obtain ⟨p⟩ := hT.connected u.val x
@@ -901,7 +902,8 @@ private theorem branch_crossing_iff [Fintype V] {T : SimpleGraph V} (hT : T.IsTr
       by_contra h
       push Not at h
       have hadj : (T.induce (awayFromEdge x y)).Adj ⟨v, hv'⟩ ⟨a, h⟩ := hav.symm
-      exact ha (mem_branchVertices.mpr ⟨h, (branchComponentEquiv hT hxy i).mem_supp_of_adj_mem_supp hvC hadj⟩)
+      exact ha (mem_branchVertices.mpr
+        ⟨h, (branchComponentEquiv hT hxy i).mem_supp_of_adj_mem_supp hvC hadj⟩)
     have hr : branchRoot i ∈ (branchComponentEquiv hT hxy i).supp := rfl
     obtain ⟨he, hr'⟩ := branch_attachment_unique hT hxy ha' (branchHead_eq_or i)
       hav (branchHead_adj_root i) ((branchComponentEquiv hT hxy i).reachable_of_mem_supp hr hvC)
