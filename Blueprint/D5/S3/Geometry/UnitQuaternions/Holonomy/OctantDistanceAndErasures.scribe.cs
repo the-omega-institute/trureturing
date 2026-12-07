@@ -9,7 +9,7 @@ internal sealed class OctantDistanceAndErasuresDocument : IScribeDocumentDefinit
         H("Distance and marked erasures for octant transport"),
         Blocks(
             Result("relative-distance", "fixed_relative_bound", "Upper bound at every fixed length",
-                "For either readout alphabet, every list of n proper cube-rotation references contains "
+                "For either readout alphabet and every list of n proper cube-rotation references, there are "
                 + "two distinct hidden rotations whose outcome words differ at no more than floor(5n/12) positions. "
                 + "Repetitions count as separate positions. Pairing each hidden rotation with its product by "
                 + "one fixed axial half-turn produces twelve pairs, of which each reference separates five."),
