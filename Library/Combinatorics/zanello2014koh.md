@@ -5,7 +5,7 @@ year: 2014
 title: "Zeilberger's KOH theorem and the strict unimodality of q-binomial coefficients"
 doi: 10.48550/arXiv.1311.4480
 url: https://arxiv.org/abs/1311.4480v2
-claim: "The introduction gives the classical finite-product Gaussian q-binomial formula, and Theorem 3 gives fixed-height strict unimodality for q-binomial coefficients with bottom index at least five, with its stated exceptions."
+claim: "The introduction gives the classical finite-product Gaussian q-binomial formula, and Theorem 3 gives fixed-height strict unimodality for q-binomial coefficients with top rectangle parameter at least the bottom rectangle parameter, which is at least five, with its stated exceptions."
 strata_touched:
   - D5/S3/Combinatorics/Compositions/PrellbergFiveRowGaussian
 license: citation-only
@@ -13,7 +13,7 @@ triage: anchor
 ---
 
 <!-- GID: D5/L/Combinatorics/zanello2014koh -->
-# Zanello's KOH theorem and fixed-height Gaussian unimodality
+# Zeilberger's KOH identity and fixed-height Gaussian unimodality in Zanello
 
 ## Verified locator
 
@@ -22,8 +22,9 @@ triage: anchor
 - Locator: the introduction's displayed finite-product formula for the Gaussian
   q-binomial coefficient and its discussion of symmetry and classical
   unimodality.
-- Locator: Theorem 3, which states strict unimodality for bottom index
-  `b >= 5` with the printed finite exception list.
+- Locator: Lemma 1, which states Zeilberger's KOH identity.
+- Locator: Theorem 3, which states strict unimodality for rectangle parameters
+  `a >= b >= 5`, with the printed finite exception list.
 
 ## Applicability
 
