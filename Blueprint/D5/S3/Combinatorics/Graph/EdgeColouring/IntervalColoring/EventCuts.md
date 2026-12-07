@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventC
 
 *Commentary.*
 
-The actual half-cardinality of every even cut is retained, together with adjacent width bounds and a count of distinct colors in overlapping windows.
+The predicate specifies coordinate bounds, zero-width exclusions, triangular capacities, adjacent width bounds and upper bounds on the number of colors in overlapping windows. The extraction theorem chooses the actual half-cardinalities of the even event cuts.
 
 **Theorem 1.3 (The overlapping-window inequality).**
 

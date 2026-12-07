@@ -48,7 +48,7 @@ $$\mathrm{IsGreatest}\left(\{s : Nat \mid \mathrm{Nonempty}\left(\mathrm{Colorin
 
 *Commentary.*
 
-The checked 157-edge coloring attains 34, and every attainable natural span is at most 34. Labeling any simple graph of order 21 by Fin 21 and sorting the endpoints preserves the coloring conditions. Lin asks in §11 which odd orders attain W*(n). At order 21 the published upper bound is W*(21)=35, so the equality fails.
+The general four-clique attachment construction applied to a color-1 edge of the order-19 witness attains 34. Every attainable natural span is at most 34. Labeling any simple graph of order 21 by Fin 21 and sorting the endpoints preserves the coloring conditions. Lin asks in §11 which odd orders attain W*(n). At order 21 the published upper bound is W*(21)=35, so the equality fails.
 
 ## References
 

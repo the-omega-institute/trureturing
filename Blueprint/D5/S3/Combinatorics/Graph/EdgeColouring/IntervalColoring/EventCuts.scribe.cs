@@ -19,7 +19,7 @@ internal sealed class EventCutsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("intervalcoloring-eventcuts-refined-profile"),
                 DeclarationHandle.Create(Prefix + "RefinedCutProfile"), H("Refined widths and windows"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("The actual half-cardinality of every even cut is retained, together with adjacent width bounds and a count of distinct colors in overlapping windows."))), DescribeRole.Definition),
+                Blocks(Paragraph(Text("The predicate specifies coordinate bounds, zero-width exclusions, triangular capacities, adjacent width bounds and upper bounds on the number of colors in overlapping windows. The extraction theorem chooses the actual half-cardinalities of the even event cuts."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("intervalcoloring-eventcuts-refined-window"),
                 DeclarationHandle.Create(Prefix + "exists_refined_cut_profile"), H("The overlapping-window inequality"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),

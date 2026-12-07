@@ -23,7 +23,7 @@ internal sealed class Optimum21Document : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("intervalorder21-optimum21-exactoptimum21"),
                 DeclarationHandle.Create(Prefix + "exactOptimum21"), H("The exact order-21 optimum"),
                 StatementSource.FromAuthor(Disp(Exactoptimum21Statement())), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The checked 157-edge coloring attains 34, and every attainable natural span is at most 34. Labeling any simple graph of order 21 by Fin 21 and sorting the endpoints preserves the coloring conditions. Lin asks in §11 which odd orders attain W*(n). At order 21 the published upper bound is W*(21)=35, so the equality fails."))), DescribeRole.Theorem,
+                Blocks(Paragraph(Text("The general four-clique attachment construction applied to a color-1 edge of the order-19 witness attains 34. Every attainable natural span is at most 34. Labeling any simple graph of order 21 by Fin 21 and sorting the endpoints preserves the coloring conditions. Lin asks in §11 which odd orders attain W*(n). At order 21 the published upper bound is W*(21)=35, so the equality fails."))), DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("lin-2026-interval-edge-coloring-order-21"), ResolutionKind.Proved)))));
 

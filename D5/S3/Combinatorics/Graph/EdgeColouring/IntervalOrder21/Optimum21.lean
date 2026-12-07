@@ -27,7 +27,7 @@ theorem span_le34 {s : Nat} (G : Coloring 21 s) : s ≤ 34 := by
 
 /-- The greatest attainable interval edge-coloring span on 21 vertices. -/
 theorem exactOptimum21 : IsGreatest {s : Nat | Nonempty (IntervalColoring.Coloring 21 s)} 34 := by
-  refine ⟨⟨witness34⟩, ?_⟩
+  refine ⟨witness34, ?_⟩
   rintro s ⟨G⟩
   exact span_le34 G
 

@@ -56,7 +56,7 @@ these cases of the odd-order equality question. The coloring carrier admits
 span zero for the empty graph. Every positive span requires an edge, so the
 maxima agree with the paper's convention.
 
-At order 21, Theorem 1.2 gives the bounds 34 and 35. The overlapping-window inequality of Theorem 11.1, together with triangular capacities, excludes the span 35 through fourteen kernel-checked integer boxes. The order-19 witness extended along its first edge attains 34. Thus the equality question has a negative answer at order 21. [Order-21 question](https://github.com/the-omega-institute/trureturing/issues/41127)
+At order 21, Theorem 1.2 gives the bounds 34 and 35. The overlapping-window inequality of Theorem 11.1, together with triangular capacities, excludes the span 35 through fourteen kernel-checked integer boxes. The general four-clique attachment construction applied to a color-1 edge of the order-19 witness attains 34. Thus the equality question has a negative answer at order 21. [Order-21 question](https://github.com/the-omega-institute/trureturing/issues/41127)
 
 The paper is cited for the mathematical source. The Lean proof and edge
 lists are repository-derived under the repository's Apache-2.0 license.
