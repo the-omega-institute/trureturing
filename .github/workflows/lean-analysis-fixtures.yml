@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - retirement-checker-real-entry
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retirement-checker-real-entry' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,322 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  retirement-checker-real-qualification:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retirement-checker-real-entry' && github.ref == 'refs/heads/integration-ci-tools-retirement-fixed-ad5e52af3c-tests-fix-47854777733'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - name: Load the qualification driver outside the worktree
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/verify-retirement-host.py" <<'PYTHON_DRIVER'
+          """Exercise the selected production workflow steps on clean, real ARM checkouts."""
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import subprocess
+          import sys
+          import tempfile
+
+          case, expected, event, head, checkout, negative = sys.argv[1:7]
+          fixed_rejections = json.loads(sys.argv[7])
+          assert platform.system() == "Linux" and platform.machine() == "aarch64"
+          scope = Path.cwd()
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          workflow = ".github/workflows/ci-current.yml"
+          profile = "Meta/tools-retirement/mise.toml"
+          pin = "Meta/tools-release.json"
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+          def clean():
+              assert not git("status", "--short", "--untracked-files=all")
+              assert git("rev-parse", "--is-shallow-repository") == "true"
+              assert git("rev-parse", "HEAD") == checkout
+          def digest(data):
+              return hashlib.sha256(data).hexdigest()
+          def workflow_steps():
+              # Ruby's bundled Psych reads the exact job with its original shell, env and action pins.
+              parser = 'require "yaml"; require "json"; j=YAML.safe_load(STDIN.read, aliases:true).fetch("jobs").fetch("required"); puts JSON.generate(j)'
+              raw = subprocess.check_output(["git", "show", f"HEAD:{workflow}"])
+              job = json.loads(subprocess.check_output(["ruby","-e",parser],input=raw))
+              assert job["runs-on"] == "ubuntu-24.04-arm"
+              return job["steps"], digest(raw)
+          def execute(script, env):
+              res=subprocess.run(["bash","--noprofile","--norc","-eo","pipefail","-c",script],env=env,capture_output=True,text=True)
+              return dict(exit=res.returncode,stdout=res.stdout,stderr=res.stderr,script_sha256=digest(script.encode()))
+          clean()
+          steps,workflow_hash=workflow_steps()
+          verify,=[s for s in steps if s.get("name")=="Verify the consumer dev tools pin"]
+          assert verify["env"]["GH_TOKEN"]=="$" + "{{ github.token }}"
+          guard="needs.detect.outputs.tools_pin_changed == 'true' && (github.base_ref == 'dev' || github.ref == 'refs/heads/dev')"
+          assert verify["if"]==guard
+          parents=[line.split()[1] for line in git("cat-file","-p","HEAD").split("\n\n",1)[0].splitlines() if line.startswith("parent ")]
+          env=os.environ|{"GITHUB_EVENT_NAME":event,"GITHUB_SHA":checkout,"GITHUB_WORKSPACE":str(scope),"MISE_TRUSTED_CONFIG_PATHS":str(scope/"Meta/tools-retirement"),"MISE_CEILING_PATHS":str(scope),"MISE_ACTIVATE_AGGRESSIVE":"1"}
+          row=dict(case=case,event=event,head=head,checkout=checkout,parents=parents,workflow_sha256=workflow_hash,platform="Linux/aarch64")
+          if case=="installer-tests":
+              reg=scope/".config/mise/conf.d"
+              assert git("rev-parse","HEAD:.config/mise/conf.d/reg-workspace.toml")==git("hash-object",str(reg/"reg-workspace.toml"))
+              pinned=env|{"REG_WORKSPACE_TEST_CONFIG_DIR":str(reg),"MISE_TRUSTED_CONFIG_PATHS":str(reg),"MISE_CEILING_PATHS":str(reg.parent)}
+              subprocess.run(["mise","--version"],check=True)
+              subprocess.run(["mise","-C",reg,"install","http:trureturing-reg-workspace"],
+                             env=pinned|{"MISE_OVERRIDE_CONFIG_FILENAMES":"reg-workspace.toml"},check=True)
+              proc=subprocess.run(["python3","-I","-B",".github/scripts/test-install-tools.py","-v"],env=pinned,capture_output=True,text=True)
+              row.update(exit=proc.returncode,stdout=proc.stdout,stderr=proc.stderr)
+          else:
+              classifier=[s for s in steps if s.get("id")=="tools_retirement_pin"]
+              if classifier:
+                  cls,=classifier
+                  assert cls["if"]==guard and cls["shell"]=="bash"
+                  with tempfile.NamedTemporaryFile(dir=tmp) as output:
+                      result=execute(cls["run"],env|{"GITHUB_OUTPUT":output.name})
+                      assert result["exit"]==0,result
+                      classification=output.read().decode().strip()
+                  retired=not (scope/pin).exists()
+                  assert classification=="retired="+str(retired).lower()
+                  assert len([s for s in steps if s.get("name")=="Set up mise for tools retirement"])==1
+                  if retired:
+                      assert len(parents)==2
+                      assert git("rev-parse", "HEAD:"+profile)==git("hash-object",profile)
+                      row["profile_sha256"]=digest((scope/profile).read_bytes())
+                  env["TOOLS_PIN_RETIRED"]=str(retired).lower()
+                  row["branch"]="released-checker" if retired else "historical-installer"
+              else:
+                  assert verify["run"]=='python3 .github/scripts/install-tools.py --verify-adopted-source --adoption-event "$GITHUB_EVENT_NAME"'
+                  row["branch"]="original-installer"
+              result=execute(verify["run"],env)
+              row.update(result)
+              if case=="original-negative":
+                  assert "missing Meta/tools-release.json at HEAD" in row["stderr"]
+              elif case in ("released","restored"):
+                  diagnostic=next((line for line in row["stderr"].splitlines() if "CI_CHECK_ERROR tools retirement:" in line),"")
+                  assert diagnostic and (diagnostic.removeprefix("CI_CHECK_ERROR tools retirement: ") in fixed_rejections or (event=="pull_request" and "consumer dev changed its pin" in diagnostic)),row
+                  row["diagnostic"]=diagnostic
+              elif case=="withdrawn":
+                  assert "usage: trureturing-ci-check" in row["stderr"] and "CI_CHECK_ERROR tools retirement:" not in row["stderr"],row
+          clean()
+          print(case,event,row["exit"],flush=True)
+          if row["exit"]!=int(expected):
+              print(row["stderr"][-2800:],file=sys.stderr)
+              raise SystemExit("unexpected exit")
+          out=tmp/"retirement-check-results"
+          out.mkdir(exist_ok=True)
+          (out/(case+"-"+event+".json")).write_text(json.dumps(row,indent=2)+"\n")
+          PYTHON_DRIVER
+      - uses: actions/checkout@v5
+        with:
+          ref: ed9b2f60c6b96047d7bfde85308c96b632544591
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/ci-current.yml
+            /.config/mise/conf.d/chrono-ci.toml
+            /Meta/ci-selected-jobs/mise.toml
+            /.github/scripts/install-tools.py
+            /Meta/tools-release.json
+            /Meta/tools-retirement/mise.toml
+            /Meta/ci-units.json
+          persist-credentials: false
+      - name: historical push
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B "$RUNNER_TEMP/verify-retirement-host.py" historical 0 push ad5e52af3c5c92c94aa0e8b7a55c5dbc2e112be3 ed9b2f60c6b96047d7bfde85308c96b632544591 ed9b2f60c6b96047d7bfde85308c96b632544591 '["missing eligible merged fixed retirement PR for this candidate"]'
+      - uses: actions/checkout@v5
+        with:
+          ref: ed9b2f60c6b96047d7bfde85308c96b632544591
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/ci-current.yml
+            /.github/scripts/test-install-tools.py
+            /.gitattributes
+            /.config/mise/conf.d/reg-interface.toml
+            /.config/mise/conf.d/reg-workspace.toml
+            /Reg/lake-manifest.json
+            /Reg/lakefile.toml
+            /lake-manifest.json
+            /.config/mise/conf.d/chrono-ci.toml
+            /Meta/ci-selected-jobs/mise.toml
+            /.github/scripts/install-tools.py
+            /Meta/tools-release.json
+            /Meta/tools-retirement/mise.toml
+            /Meta/ci-units.json
+          persist-credentials: false
+      - name: Set up mise for tools retirement
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
+          install: false
+          cache: false
+          env: false
+      - name: installer-tests push
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B "$RUNNER_TEMP/verify-retirement-host.py" installer-tests 0 push ad5e52af3c5c92c94aa0e8b7a55c5dbc2e112be3 ed9b2f60c6b96047d7bfde85308c96b632544591 ed9b2f60c6b96047d7bfde85308c96b632544591 '["missing eligible merged fixed retirement PR for this candidate"]'
+      - uses: actions/checkout@v5
+        with:
+          ref: 29ec79d1f1cff0296f229e4eeb5ea73b885c9d24
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/ci-current.yml
+            /.config/mise/conf.d/chrono-ci.toml
+            /Meta/ci-selected-jobs/mise.toml
+            /.github/scripts/install-tools.py
+            /Meta/tools-release.json
+            /Meta/tools-retirement/mise.toml
+            /Meta/ci-units.json
+          persist-credentials: false
+      - name: original-negative pull_request
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B "$RUNNER_TEMP/verify-retirement-host.py" original-negative 1 pull_request ad5e52af3c5c92c94aa0e8b7a55c5dbc2e112be3 29ec79d1f1cff0296f229e4eeb5ea73b885c9d24 fe9fe55c613f8a74b7f73fcef160237e859de378 '["missing eligible merged fixed retirement PR for this candidate"]'
+      - name: original-negative push
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B "$RUNNER_TEMP/verify-retirement-host.py" original-negative 1 push ad5e52af3c5c92c94aa0e8b7a55c5dbc2e112be3 29ec79d1f1cff0296f229e4eeb5ea73b885c9d24 fe9fe55c613f8a74b7f73fcef160237e859de378 '["missing eligible merged fixed retirement PR for this candidate"]'
+      - uses: actions/checkout@v5
+        with:
+          ref: 061ca66159970f26c262dc757cb232c89334807b
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/ci-current.yml
+            /.config/mise/conf.d/chrono-ci.toml
+            /Meta/ci-selected-jobs/mise.toml
+            /.github/scripts/install-tools.py
+            /Meta/tools-release.json
+            /Meta/tools-retirement/mise.toml
+            /Meta/ci-units.json
+          persist-credentials: false
+      - name: pin-present pull_request
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B "$RUNNER_TEMP/verify-retirement-host.py" pin-present 0 pull_request ad5e52af3c5c92c94aa0e8b7a55c5dbc2e112be3 061ca66159970f26c262dc757cb232c89334807b fa2ce9213442a9621e1f68414a167dde10a06cee '["missing eligible merged fixed retirement PR for this candidate"]'
+      - name: pin-present push
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B "$RUNNER_TEMP/verify-retirement-host.py" pin-present 0 push ad5e52af3c5c92c94aa0e8b7a55c5dbc2e112be3 061ca66159970f26c262dc757cb232c89334807b fa2ce9213442a9621e1f68414a167dde10a06cee '["missing eligible merged fixed retirement PR for this candidate"]'
+      - uses: actions/checkout@v5
+        with:
+          ref: a1eb3137e48d5d30704e86c308984e24a1fda312
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/ci-current.yml
+            /.config/mise/conf.d/chrono-ci.toml
+            /Meta/ci-selected-jobs/mise.toml
+            /.github/scripts/install-tools.py
+            /Meta/tools-release.json
+            /Meta/tools-retirement/mise.toml
+            /Meta/ci-units.json
+          persist-credentials: false
+      - name: Set up mise for tools retirement
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/tools-retirement
+          install: false
+          cache: false
+          env: false
+      - name: released pull_request
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B "$RUNNER_TEMP/verify-retirement-host.py" released 1 pull_request ad5e52af3c5c92c94aa0e8b7a55c5dbc2e112be3 a1eb3137e48d5d30704e86c308984e24a1fda312 040ab2d439b539dcb1e8261be39a3fb41c2c0860 '["missing eligible merged fixed retirement PR for this candidate"]'
+      - name: released push
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B "$RUNNER_TEMP/verify-retirement-host.py" released 1 push ad5e52af3c5c92c94aa0e8b7a55c5dbc2e112be3 a1eb3137e48d5d30704e86c308984e24a1fda312 040ab2d439b539dcb1e8261be39a3fb41c2c0860 '["missing eligible merged fixed retirement PR for this candidate"]'
+      - uses: actions/checkout@v5
+        with:
+          ref: ac5fdf6c5a9eb9cd062c09584d1d4d9cd959d4ac
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/ci-current.yml
+            /.config/mise/conf.d/chrono-ci.toml
+            /Meta/ci-selected-jobs/mise.toml
+            /.github/scripts/install-tools.py
+            /Meta/tools-release.json
+            /Meta/tools-retirement/mise.toml
+            /Meta/ci-units.json
+          persist-credentials: false
+      - name: Set up mise for tools retirement
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/tools-retirement
+          install: false
+          cache: false
+          env: false
+      - name: withdrawn pull_request
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B "$RUNNER_TEMP/verify-retirement-host.py" withdrawn 2 pull_request ad5e52af3c5c92c94aa0e8b7a55c5dbc2e112be3 ac5fdf6c5a9eb9cd062c09584d1d4d9cd959d4ac aa3f6cc7b68e8244b7ff742cebe148540a66d710 '["missing eligible merged fixed retirement PR for this candidate"]'
+      - name: withdrawn push
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B "$RUNNER_TEMP/verify-retirement-host.py" withdrawn 2 push ad5e52af3c5c92c94aa0e8b7a55c5dbc2e112be3 ac5fdf6c5a9eb9cd062c09584d1d4d9cd959d4ac aa3f6cc7b68e8244b7ff742cebe148540a66d710 '["missing eligible merged fixed retirement PR for this candidate"]'
+      - uses: actions/checkout@v5
+        with:
+          ref: d55e906c601dd3fb68c66ab8c38a586bf46233b5
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/ci-current.yml
+            /.config/mise/conf.d/chrono-ci.toml
+            /Meta/ci-selected-jobs/mise.toml
+            /.github/scripts/install-tools.py
+            /Meta/tools-release.json
+            /Meta/tools-retirement/mise.toml
+            /Meta/ci-units.json
+          persist-credentials: false
+      - name: Set up mise for tools retirement
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/tools-retirement
+          install: false
+          cache: false
+          env: false
+      - name: restored pull_request
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B "$RUNNER_TEMP/verify-retirement-host.py" restored 1 pull_request ad5e52af3c5c92c94aa0e8b7a55c5dbc2e112be3 d55e906c601dd3fb68c66ab8c38a586bf46233b5 e61c4f0fa66c379e945299742228688fffa50971 '["missing eligible merged fixed retirement PR for this candidate"]'
+      - name: restored push
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B "$RUNNER_TEMP/verify-retirement-host.py" restored 1 push ad5e52af3c5c92c94aa0e8b7a55c5dbc2e112be3 d55e906c601dd3fb68c66ab8c38a586bf46233b5 e61c4f0fa66c379e945299742228688fffa50971 '["missing eligible merged fixed retirement PR for this candidate"]'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retirement-checker-results
+          path: ${{ runner.temp }}/retirement-check-results/*.json
           if-no-files-found: error
