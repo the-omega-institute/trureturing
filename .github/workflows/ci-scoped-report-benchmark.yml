@@ -610,7 +610,6 @@ jobs:
 
   evaluate:
     if: ${{ false }}
-    if: ${{ !inputs.smoke }}
     name: Evaluate fixed-scope medians and equivalence
     needs: measure
     runs-on: ubuntu-24.04-arm
