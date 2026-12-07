@@ -35,6 +35,23 @@ internal sealed class AnchoredSamplingOptimizerPathsDocument : IScribeDocumentDe
                         "The extension concerns the optimizing ratios near unit scale. The "
                         + "sign of the derivative of the sharp coefficient and its ordering "
                         + "throughout the scale interval remain open here."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("endpoint-optimizer-sqrt-brackets"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingOptimizerPaths.endpoint_optimizer_sqrt_brackets"),
+                H("Rational brackets for the unit-scale ratios"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "At unit scale, write a and b for the interior minimizing ratios of the "
+                        + "cost and the extended gap quotient. Then √(1−a) belongs to "
+                        + "[0.54341393,0.54341394], and √(1−b) belongs to [0.64051,0.64052]. "
+                        + "Rational test points give opposite derivative signs on either side "
+                        + "of each minimizer. Strict convexity places the minima between them. "
+                        + "These enclosures apply to the unit-scale normalized cost of the "
+                        + "original three-reading design."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
