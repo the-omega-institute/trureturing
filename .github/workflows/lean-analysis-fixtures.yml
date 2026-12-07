@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - source-bootstrap-transport-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'source-bootstrap-transport-fixed' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,64 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  source-bootstrap-transport-fixed:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'source-bootstrap-transport-fixed' && github.ref_name == 'integration-ci-source-bootstrap-transport-fixed-420032986a15'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"mode": "historical", "rev": "f1abc2f28d6780333fbb0fc8deeef2bdd2675b8b"}, {"mode": "retired", "rev": "e86af03f86ac9ab4bcb05aeb5aa58b1b9b0b79d8"}]
+    env:
+      BOOTSTRAP_INPUT: '{"base":"0bc721170d2740f4469c3c2ce411c2b51cb577c9","head":"f1abc2f28d6780333fbb0fc8deeef2bdd2675b8b","retired":"e86af03f86ac9ab4bcb05aeb5aa58b1b9b0b79d8","withdrawn":"3d0c0a01d5cd4ce71a7dec1d22dc436a5f6f14ee","restored":"a225ec956c878b995b3730f89c8de96c6c3c07de","target":"integration-hosted-bootstrap-0bc721170d","branch":"delivery/hosted-bootstrap-fixed-ebfbbd9c81","protected_base":"0bc721170d2740f4469c3c2ce411c2b51cb577c9","test_suffix":"-f1abc2f28d"}'
+      BOOTSTRAP_MODE: ${{ matrix.mode }}
+      MISE_ACTIVATE_AGGRESSIVE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.rev }}
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/source-bootstrap-transport-fixed/
+          persist-credentials: false
+      - name: Place the comparison outside the checkout
+        run: |
+          cp controller/.github/fixtures/source-bootstrap-transport-fixed/replay.py "$RUNNER_TEMP/bootstrap-replay.py"
+          rm -rf controller
+          git fetch --depth=2 --no-tags origin 0bc721170d2740f4469c3c2ce411c2b51cb577c9
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: ddcebd49d549ca1d7069c7adcd13cf923ea6252f
+          path: build/report-release-test-fixture
+          sparse-checkout: |
+            /.github/scripts/worktree-tests/test_lean_module_remote.py
+            /.github/scripts/worktree-tests/lean_release_test_service.py
+            /LICENSE
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Exercise the protected bootstrap steps
+        run: python3 -B "$RUNNER_TEMP/bootstrap-replay.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-bootstrap-transport-fixed-${{ matrix.mode }}
+          path: ${{ runner.temp }}/bootstrap-results
+          retention-days: 14
           if-no-files-found: error
