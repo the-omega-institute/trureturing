@@ -166,7 +166,7 @@ algebraic, in contradiction with the Hermite–Lindemann theorem.
 
 Let 2v be the sharp two-basis value above. For r at least three
 pairwise mutually unbiased local pinchings and arbitrary input
-entropies, the sum of absolute loss gaps is at most r(v−1/10000)
+entropies, the sum of absolute loss gaps is at most r(v−1/3500)
 nats. Retaining the Fenchel defect for each pair and using trace strong
 convexity bounds the sum of the centered dual potentials' squared norms.
 The centered potentials are orthogonal for distinct bases. Clipping
@@ -176,16 +176,31 @@ original support slack. An opposite-sign pair has a smaller bound
 from the odd-entropy envelope. Averaging over triples gives the
 bound for all r.
 
-A three-coordinate product grid and a hidden spectral factor give
-finite examples above 0.6049 nats with maximally mixed marginals.
-The three-basis supremum lies between this lower bound and
-3(v−1/10000), approximately 0.6337454235 nats. These estimates also
+Three commuting coordinate projectors and three product bases give
+finite examples with maximally mixed marginals. In equal local
+dimension 64 the loss exceeds 0.61301859261677 nats. A rational grid
+in equal local dimension 262144000 raises the lower bound to
+0.61487078743058 nats. The upper bound is 3(v−1/3500),
+approximately 0.633188280605 nats. These estimates also
 bound the minimax loss-vector error on the balanced record fiber,
 whose two compatible states are reflections. For orthogonal
 environment records the channel is the corresponding pinching.
 Work and heat depend on the implementation and the retained
 side information.
 [Proof, exact checks and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7475879852)
+[Improved certificate and finite witnesses](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7476027947)
+
+Commuting outputs from three bases can have a pairwise-independent
+spectral law with a fixed parity. On two measured qubits set
+U=Z⊗Z and V=X⊗X, so UV=−Y⊗Y. The centered contraction
+W=−(U+V+UV)/3 has outputs −U/3, −V/3 and −UV/3 under the
+three Pauli product pinchings. The spectral signs are uniform
+on each coordinate and their product is always minus one.
+A Pauli-block lift gives both maximally mixed marginals.
+Every mean-zero product law with these two output levels is
+uniform on all eight sign triples. Thus even a mixture of
+mean-zero product grids with these supports misses the parity
+law. This is a boundary of the two-basis grid reduction.
 
 The MUB outcome-entropy and collision bounds of Wu, Yu and Mølmer
 and the relative-entropy coherence relation of Cheng and Hall are
