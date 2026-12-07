@@ -261,16 +261,34 @@ areas give the lower-rank exclusions.
 
 At rank ten the five original fillings give 903,051 exact
 rational systems across 4,022 exterior closure orbits. All are
-inconsistent. A mixed face contributes in the path direction
-only when a single exterior witness supplies all required
-matching translations. At rank nine, if the zero-period simple
+inconsistent. The sieve assigns a mixed face to the path direction
+when a single exterior witness supplies all required matching
+translations. At rank nine, if the zero-period simple
 circuits generate one homology line, passing to its quotient
 already fixes every relevant coherence veto. The 149,352 exact
-systems for this branch are inconsistent as well. Ranks seven
-and eight and the circuit-generated period plane at rank nine
-are separate cases of the ordinary-path placement.
+systems for this branch are inconsistent as well.
 
 [Proof, independent audit and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7489960292)
+
+Exterior boundary rank seven is also excluded. Choose both
+comparison anchors outside the path. In a five-face carrier,
+the first anchor vetoes both transverse ends. If the path is
+the only possible mixed supplier, the two original path supports
+have a common matched vertex on at least one terminal face.
+The zero-total moment at that face projects to the path direction.
+
+In a four-face carrier with a four-label transverse basis, both
+original path charts use the same disjoint pair of transverse
+edges. Their shared potential would connect the components if
+the pairs differed. For a five-label strip, a common witness on
+each tested face suffices. In the final two-outer-end geometry,
+subtracting the original reverse-link equations cancels their
+common terminal moment and exposes the nonzero middle filling
+coefficient. The six- and seven-face comparisons transfer with
+the same outside anchors. Exterior rank eight and the
+circuit-generated period plane at rank nine remain open here.
+
+[Rank-seven proof and audit](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7491205483)
 
 ## Two transverse bare edges in the three-edge path
 
