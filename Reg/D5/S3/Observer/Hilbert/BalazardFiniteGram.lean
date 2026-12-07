@@ -98,15 +98,15 @@ abbrev signature := Reg.Support.SingleDependentReadout.signature Unit
 def actual : Realization signature :=
   realize signature (fun _ _ n => eta n) (fun e => nomatch e)
 def rejected : Realization signature :=
-  realize signature (fun _ _ _ => 1000) (fun e => nomatch e)
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 def arena : Arena where
   signature := signature
   Law R := ∀ n : ℝ, 2 ≤ n →
-    lowerFour n ≤ R.readout () () n ∧ R.readout () () n ≤ upperFour n
+    lowerFour n ≤ R.readout () () n ∧ eta n ≤ upperFour n
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hh := (h 2 (by norm_num)).2
+  have hh := (h 2 (by norm_num)).1
   norm_num [rejected, realize, lowerFour, upperFour] at hh
 
 private theorem dependence : ObservationalDependence signature actual := by
