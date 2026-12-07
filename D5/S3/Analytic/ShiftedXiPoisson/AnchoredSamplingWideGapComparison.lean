@@ -27,15 +27,15 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingOptimizerPaths
   (costPair costPair_smooth cost_differentiableAt gapStationaryEquation
     hasDerivAt_gap_of_off_diagonal costRadial_smooth implicit_branch_with_derivative)
 
-private structure RationalBox where
+structure RationalBox where
   lo : ℚ
   hi : ℚ
 
 namespace RationalBox
 
-private def Holds (p : RationalBox) (x : ℝ) : Prop := (p.lo : ℝ) ≤ x ∧ x ≤ (p.hi : ℝ)
+def Holds (p : RationalBox) (x : ℝ) : Prop := (p.lo : ℝ) ≤ x ∧ x ≤ (p.hi : ℝ)
 
-private def point (q : ℚ) : RationalBox := ⟨q,q⟩
+def point (q : ℚ) : RationalBox := ⟨q,q⟩
 private def add (p q : RationalBox) : RationalBox := ⟨p.lo+q.lo,p.hi+q.hi⟩
 private def neg (p : RationalBox) : RationalBox := ⟨-p.hi,-p.lo⟩
 private def sub (p q : RationalBox) : RationalBox := add p (neg q)
@@ -46,7 +46,7 @@ private def recip (p : RationalBox) : RationalBox := ⟨1/p.hi,1/p.lo⟩
 private def div (p q : RationalBox) : RationalBox := mul p (recip q)
 private def pow (p : RationalBox) (n : ℕ) : RationalBox := ⟨p.lo^n,p.hi^n⟩
 
-private theorem holds_point (q : ℚ) : (point q).Holds q := ⟨le_rfl,le_rfl⟩
+theorem holds_point (q : ℚ) : (point q).Holds q := ⟨le_rfl,le_rfl⟩
 
 private theorem holds_add {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y) :
     (p.add q).Holds (x+y) := by
@@ -97,7 +97,7 @@ private theorem holds_sqrt {p q : RationalBox} {x : ℝ} (hx : p.Holds x)
 end RationalBox
 
 /-- Operations used to evaluate the normalized cost and its derivatives. -/
-private inductive ProfileExpr where
+inductive ProfileExpr where
   | var (index : Nat)
   | rat (q : ℚ)
   | add (a b : ProfileExpr)
@@ -111,7 +111,7 @@ private inductive ProfileExpr where
 namespace ProfileExpr
 open RationalBox
 
-private noncomputable def eval (x : Nat → ℝ) : ProfileExpr → ℝ
+noncomputable def eval (x : Nat → ℝ) : ProfileExpr → ℝ
   | .var i => x i
   | .rat q => q
   | .add a b => eval x a + eval x b
@@ -291,7 +291,7 @@ private def boxes (t a b : RationalBox) : Nat → RationalBox
   | 1 => a
   | _ => b
 
-private noncomputable def values (t a b : ℝ) : Nat → ℝ
+noncomputable def values (t a b : ℝ) : Nat → ℝ
   | 0 => t
   | 1 => a
   | _ => b
@@ -303,17 +303,17 @@ private theorem values_hold {T A B : RationalBox} {t a b : ℝ}
   | 1 => ha
   | _+2 => hb
 
-private def below (T A B : RationalBox) (e : ProfileExpr) (k : ℚ) : Bool :=
+def below (T A B : RationalBox) (e : ProfileExpr) (k : ℚ) : Bool :=
   match enclosure (boxes T A B) e with
   | some p => decide (p.hi ≤ k)
   | none => false
 
-private def above (T A B : RationalBox) (e : ProfileExpr) (k : ℚ) : Bool :=
+def above (T A B : RationalBox) (e : ProfileExpr) (k : ℚ) : Bool :=
   match enclosure (boxes T A B) e with
   | some p => decide (k ≤ p.lo)
   | none => false
 
-private theorem below_sound {T A B : RationalBox} {t a b : ℝ} {e : ProfileExpr} {k : ℚ}
+theorem below_sound {T A B : RationalBox} {t a b : ℝ} {e : ProfileExpr} {k : ℚ}
     (ht : T.Holds t) (ha : A.Holds a) (hb : B.Holds b) (h : below T A B e k = true) :
     eval (values t a b) e ≤ (k : ℝ) := by
   unfold below at h
@@ -323,7 +323,7 @@ private theorem below_sound {T A B : RationalBox} {t a b : ℝ} {e : ProfileExpr
       (by exact_mod_cast of_decide_eq_true h)
   next => contradiction
 
-private theorem above_sound {T A B : RationalBox} {t a b : ℝ} {e : ProfileExpr} {k : ℚ}
+theorem above_sound {T A B : RationalBox} {t a b : ℝ} {e : ProfileExpr} {k : ℚ}
     (ht : T.Holds t) (ha : A.Holds a) (hb : B.Holds b) (h : above T A B e k = true) :
     (k : ℝ) ≤ eval (values t a b) e := by
   unfold above at h
