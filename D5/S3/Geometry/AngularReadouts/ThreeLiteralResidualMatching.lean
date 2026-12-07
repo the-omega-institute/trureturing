@@ -8,6 +8,7 @@
 import D5.S3.Geometry.AngularReadouts.ThreeLiteralSourceMatrix
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Logic.Equiv.Set
 
 namespace D5.S3.Geometry.AngularReadouts.ThreeLiteralResidualMatching
 open Finset
@@ -68,6 +69,38 @@ theorem matching_card_ne [DecidableEq R] [DecidableEq C] (A : R → C → ℤ)
   let : IsEmpty (C ≃ R) := ⟨fun e => h (Fintype.card_congr e)⟩
   simp [matching]
 
+/-- Delete a set of columns whose unit entries prescribe a bijection to the occupied rows. -/
+theorem peel [DecidableEq C] [DecidableEq R] (s : Set C) (t : Set R) [DecidablePred (· ∈ s)] [DecidablePred (· ∈ t)]
+    (u : s ≃ t) (A : R → C → ℤ)
+    (cols : ∀ c : s, ∀ r, A r c.val = if r = (u c).val then 1 else 0) :
+    matching A = matching (fun (r : (tᶜ : Set R)) (c : (sᶜ : Set C)) => A r.val c.val) := by
+  classical
+  let agrees (p : C ≃ R) := ∀ c : s, p c.val = (u c).val
+  let w (p : C ≃ R) := ∏ c, A (p c) c
+  have restrict (p : C ≃ R) : w p = if agrees p then w p else 0 := by
+    by_cases hp : agrees p
+    · simp [hp]
+    · obtain ⟨c,hc⟩ := not_forall.mp hp
+      rw [ite_eq_right hp]
+      apply prod_eq_zero (mem_univ c.val)
+      rw [cols,ite_eq_right hc]
+  calc
+    matching A = ∑ p : C ≃ R, if agrees p then w p else 0 := sum_congr rfl fun p _ => restrict p
+    _ = ∑ p : {p : C ≃ R // agrees p}, w p.val := by
+      rw [← sum_filter, sum_subtype (p := agrees) (F := inferInstance) _ (fun _ => by simp)]
+    _ = _ := by
+      unfold matching
+      rw [← (Equiv.Set.compl u).sum_comp]
+      apply sum_congr rfl
+      intro p _
+      unfold w
+      rw [← (Equiv.Set.sumCompl s).prod_comp,Fintype.prod_sum_type]
+      have fixed : (∏ c : s, A (p.val c.val) c.val) = 1 :=
+        prod_eq_one fun c _ => (cols c _).trans (ite_eq_left (p.property c))
+      change (∏ c : s, A (p.val c.val) c.val) * _ = _
+      rw [fixed,one_mul]
+      rfl
+
 variable {n m : ℕ}
 
 /-- Variable vertices have no internal edges. Each clause keeps its own block. -/
@@ -91,5 +124,61 @@ theorem residual_factor (rows cols : Finset (Vertex n m)) :
     | inr j =>
       change (if i.1 = j.1 then _ else 0) = 0
       exact ite_eq_right (fun eq => h (congrArg some eq))
+
+abbrev Used (L : ThreeLiteralWireContraction.Layout n m) (x : ThreeLiteralWireContraction.Edges L) :=
+  {e : Wire L // x e.1 e.2 = true}
+
+def fromRow (L : ThreeLiteralWireContraction.Layout n m) (x : ThreeLiteralWireContraction.Edges L)
+    (e : Used L x) := src L e.val
+def toCol (L : ThreeLiteralWireContraction.Layout n m) (x : ThreeLiteralWireContraction.Edges L)
+    (e : Used L x) := dst L e.val
+
+/-- For a collision-free selection the forced edges disappear with weight one.
+Only internal entries on the unused rows and columns remain. -/
+theorem selected_peel (L : ThreeLiteralWireContraction.Layout n m) (x : ThreeLiteralWireContraction.Edges L)
+    (hr : Function.Injective (fromRow L x)) (hc : Function.Injective (toCol L x)) :
+    (selected L x).permanent = matching
+      (fun (r : ((Set.range (fromRow L x))ᶜ : Set _)) (c : ((Set.range (toCol L x))ᶜ : Set _)) =>
+        internal r.val c.val) := by
+  classical
+  let s := Set.range (toCol L x)
+  let t := Set.range (fromRow L x)
+  let u : s ≃ t := (Equiv.ofInjective _ hc).symm.trans (Equiv.ofInjective _ hr)
+  have forced (c : s) (i : Vertex n m) : selected L x i c.val =
+      if i = (u c).val then 1 else 0 := by
+    obtain ⟨j,⟨e,rfl⟩⟩ := c
+    let a : At L (toCol L x e) := ⟨e.val,rfl⟩
+    have singleton : byDestination L x (toCol L x e) = {a} := by
+      ext f
+      change f ∈ univ.filter _ ↔ _
+      simp only [mem_filter,mem_univ,true_and,mem_singleton]
+      constructor
+      · intro hf
+        let g : Used L x := ⟨f.val,hf⟩
+        have same : g = e := hc f.property
+        exact Subtype.ext (congrArg (fun j : Used L x => j.val) same)
+      · rintro rfl
+        exact e.property
+    have eq : (u ((Equiv.ofInjective _ hc) e)).val = fromRow L x e := by
+      change fromRow L x ((Equiv.ofInjective _ hc).symm ((Equiv.ofInjective _ hc) e)) = _
+      rw [Equiv.symm_apply_apply]
+    change column L i _ (byDestination L x _) = if i = (u ((Equiv.ofInjective _ hc) e)).val then 1 else 0
+    rw [singleton,column_singleton,eq]
+    change (if src L e.val = i then (1 : ℤ) else 0) = if i = src L e.val then 1 else 0
+    by_cases hi : src L e.val = i
+    · simp [hi]
+    · rw [ite_eq_right hi,ite_eq_right (Ne.symm hi)]
+  have empty (c : (sᶜ : Set _)) : byDestination L x c.val = ∅ := by
+    apply eq_empty_iff_forall_notMem.mpr
+    intro f hf
+    change f ∈ univ.filter _ at hf
+    exact c.property ⟨⟨f.val,(mem_filter.mp hf).2⟩,f.property⟩
+  calc
+    _ = matching (fun i j => selected L x i j) := rfl
+    _ = _ := (peel s t u (fun i j => selected L x i j) forced).trans (by
+      apply congrArg matching
+      funext r c
+      change column L r.val c.val (byDestination L x c.val) = _
+      simp [empty c,column])
 
 end D5.S3.Geometry.AngularReadouts.ThreeLiteralResidualMatching
