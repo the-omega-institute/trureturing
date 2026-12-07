@@ -206,10 +206,6 @@ private theorem box_pow {x l u : ℝ} (hx : x ∈ Icc l u) (hl : 0 ≤ l) (n : �
     x ^ n ∈ Icc (l ^ n) (u ^ n) :=
   ⟨pow_le_pow_left₀ hl hx.1 n, pow_le_pow_left₀ (hl.trans hx.1) hx.2 n⟩
 
-private theorem box_sq_nonpos {x l u : ℝ} (hx : x ∈ Icc l u) (hu : u ≤ 0) :
-    x ^ 2 ∈ Icc (u ^ 2) (l ^ 2) := by
-  simpa only [neg_sq] using box_pow (box_neg hx) (neg_nonneg.mpr hu) 2
-
 local macro "enclose " proof:term : tactic =>
   `(tactic| (refine box_widen ?_ ?_ $proof <;> norm_num [min_def, max_def]))
 
