@@ -23,18 +23,28 @@ internal sealed class TwoPulseOrderDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(ChordFormula()),
                 AssessedProvenance.FromRepo(Switch),
                 Blocks(
-                    Paragraph(Text("In the two paths above, choose unit axes u and v and real pulse areas α and β. "
-                        + "The Hamilton lifts A and B use the cosine and sine of the corresponding half-angles. "
+                    Paragraph(Text("In the two paths above, take quaternion axis parameters u and v and real pulse areas α and β. "
+                        + "The physical axes are their imaginary parts, each of squared norm one. "
+                        + "The lifts and axis dot products use only these parts, so the scalar parts of u and v are arbitrary. "
+                        + "The Hamilton lifts A and B use the cosine and sine of the corresponding half-angles, "
+                        + "and the unit imaginary axes make both lifts unit quaternions. "
                         + "The solid order acts by P = BA and the swapped order by Q = AB. "
                         + "The relative lift C = P̄Q acts in the input frame, and w is its imaginary part. "
                         + "To compare the endpoints, multiply the swapped-minus-solid output difference "
                         + "by P̄ on the left and Q on the right. This gives Cx − xC with the same norm. "
                         + "Its vector part is twice w cross x, which gives the displayed squared chord for every unit pure x.")),
-                    Paragraph(Text("在上面的两条路径中，取单位轴 u、v 和实数脉冲面积 α、β。"
-                        + "Hamilton 四元数提升 A、B 由相应半角的余弦和正弦给出。实线次序对应 P = BA，"
+                    Paragraph(Text("在上面的两条路径中，取四元数轴参数 u、v 和实数脉冲面积 α、β。"
+                        + "实际转轴是 u、v 的虚部，各自的模平方为一。提升和轴点积只用到这些虚部，因此 u、v 的实部任意。"
+                        + "Hamilton 四元数提升 A、B 由相应半角的余弦和正弦给出，单位虚部保证两者都是单位四元数。实线次序对应 P = BA，"
                         + "交换后的次序对应 Q = AB。相对提升 C = P̄Q 作用在输入坐标系中，w 是它的虚部。"
                         + "从交换次序的输出减去实线次序的输出，再左乘 P̄、右乘 Q，得到同样长度的 Cx − xC。"
                         + "它的向量部分是 w 与 x 的叉积的两倍，因此每个单位纯四元数 x 都满足上式。")),
+                    Paragraph(Text("A Bloch-sphere probe x is a pure quaternion of norm one. Its unit norm fixes the coefficient "
+                        + "of ‖w‖² in the chord formula. A scalar offset leaves the chord unchanged because scalars commute with both lifts. "
+                        + "Purity therefore matters for the exact identification of the zero-chord probes with the two Bloch poles when w is nonzero.")),
+                    Paragraph(Text("Bloch 球面上的探针 x 是模为一的纯四元数。单位模确定了弦长公式中 ‖w‖² 的系数。"
+                        + "给探针加上实标量不会改变弦长，因为标量与两个提升都可交换。"
+                        + "因此当 w 非零时，纯性是将零弦长探针恰好限定为两个 Bloch 轴极的条件。")),
                     Paragraph(Text("The squared norm of Q − P is 4t, where t is the product of the two squared half-angle "
                         + "sines and one minus the squared axis dot product. Since C is unit, the same norm "
                         + "is 2 − 2 Re C. Thus Re C = 1 − 2t, with t in [0, 1]. "
@@ -49,11 +59,15 @@ internal sealed class TwoPulseOrderDocument : IScribeDocumentDefinition
                     Paragraph(Text("For the perpendicular quarter turns in the figure, the input-frame vector is "
                         + "(−i + j + k)/2. North reaches −j and +i, so its chord has length "),
                         Math(Seq(Sqrt, Grp(D(2)))), Text(". The input (i + j)/√2 is perpendicular to w "
-                        + "and attains the maximum length "), Math(Seq(Sqrt, Grp(D(3)))), Text(".")),
+                        + "and attains the maximum length "), Math(Seq(Sqrt, Grp(D(3)))),
+                        Text(". At the zero quaternion x = 0 both outputs are zero, so the squared chord is 0. "
+                        + "Substituting x = 0 in the unit-probe formula would give 4(3/4 − 0) = 3.")),
                     Paragraph(Text("图中的两次正交四分之一转动给出输入坐标系中的向量 (−i + j + k)/2。"
                         + "北极分别到达 −j 和 +i，所以它的弦长为 "), Math(Seq(Sqrt, Grp(D(2)))),
                         Text("。输入 (i + j)/√2 垂直于 w，达到最大弦长 "),
-                        Math(Seq(Sqrt, Grp(D(3)))), Text("。")),
+                        Math(Seq(Sqrt, Grp(D(3)))),
+                        Text("。取零四元数 x = 0 时，两个输出均为零，弦长平方为 0。"
+                        + "若将 x = 0 代入单位探针公式，则得到 4(3/4 − 0) = 3。")),
                     Paragraph(Text("Equations (19)–(28), (A6) and (A10) of the cited paper give the relative Pauli "
                         + "coefficient, half-trace and corresponding probe dependence for switch concurrence. "
                         + "Its relative order is C̄ under the convention U = A and V = B. "
@@ -73,21 +87,24 @@ internal sealed class TwoPulseOrderDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(FixedAreaFormula()),
                 AssessedProvenance.FromRepo(Switch),
                 Blocks(
-                    Paragraph(Text("Hold both areas and the first unit axis u fixed. Let λ be the product of the "
+                    Paragraph(Text("Hold both areas and the first axis parameter u fixed. Its imaginary part u.im is a unit axis, "
+                        + "and its scalar part is arbitrary. The varying second axis v and the Bloch probe x are unit pure quaternions, "
+                        + "so the optimization ranges over two unit spheres. Let λ be the product of the "
                         + "two squared half-angle sines. For any dot value d in [−1, 1], take a unit vector z "
-                        + "perpendicular to u and choose the second axis v = du + √(1 − d²) z. "
+                        + "perpendicular to u.im and choose the second axis v = d(u.im) + √(1 − d²) z. "
                         + "This realizes every t in [0, λ]. The squared chord envelope is the parabola 16t(1 − t), "
                         + "so it peaks at m = min(λ, 1/2) on the feasible interval.")),
-                    Paragraph(Text("固定两个脉冲面积和第一条单位轴 u，令 λ 为两个半角的正弦平方之积。"
-                        + "对 [−1, 1] 内任意点积值 d，取垂直于 u 的单位向量 z，再令第二条轴"
-                        + " v = du + √(1 − d²) z，就能实现 [0, λ] 中的每个 t。弦长平方的上包络线"
+                    Paragraph(Text("固定两个脉冲面积和第一条轴的参数 u。其虚部 u.im 是单位轴，实部任意。"
+                        + "变化的第二条轴 v 和 Bloch 探针 x 都是单位纯四元数，因此联合优化在两个单位球面上进行。"
+                        + "令 λ 为两个半角的正弦平方之积。对 [−1, 1] 内任意点积值 d，取垂直于 u.im 的单位向量 z，再令第二条轴"
+                        + " v = d(u.im) + √(1 − d²) z，就能实现 [0, λ] 中的每个 t。弦长平方的上包络线"
                         + "是抛物线 16t(1 − t)，故在可行区间上取峰值的参数为 m = min(λ, 1/2)。")),
-                    Paragraph(Text("If λ is zero, all axes and probes are optimal. For 0 < λ ≤ 1/2, the second axis "
+                    Paragraph(Text("If λ is zero, all admissible axis–probe pairs are optimal. For 0 < λ ≤ 1/2, the second axis "
                         + "must be perpendicular to the first. For λ > 1/2, the squared axis dot product must "
                         + "equal 1 − 1/(2λ), and the joint maximum squared chord is 4. "
                         + "In either branch with positive λ, the probe must be perpendicular to the relative vector w "
                         + "of the chosen axis pair. These conditions are also sufficient.")),
-                    Paragraph(Text("λ 为零时，任意轴和探针均最优。0 < λ ≤ 1/2 时，第二条轴必须与第一条轴垂直。"
+                    Paragraph(Text("λ 为零时，所有允许的轴与探针对均最优。0 < λ ≤ 1/2 时，第二条轴必须与第一条轴垂直。"
                         + "λ > 1/2 时，两轴点积的平方必须等于 1 − 1/(2λ)，联合最大弦长平方为 4。"
                         + "在 λ 为正的两个分支中，探针还必须垂直于该轴对的相对向量 w。这些条件也是充分的。"))),
                 DescribeRole.Theorem))));

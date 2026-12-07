@@ -55,6 +55,9 @@ def orderParameter (u v : ℍ[ℝ]) (α β : ℝ) : ℝ :=
 private theorem im_normSq (q : ℍ[ℝ]) : normSq q = q.re ^ 2 + normSq q.im := by
   simp [normSq_def', add_assoc]
 
+private theorem IsUnitPure.normSq_im {q : ℍ[ℝ]} (hq : IsUnitPure q) : normSq q.im = 1 := by
+  simpa [im_normSq q, hq.1] using hq.2
+
 private theorem dot_self_of_pure {q : ℍ[ℝ]} (hq : q.re = 0) : axisDot q q = normSq q := by
   rw [normSq_def', hq]
   unfold axisDot
@@ -77,13 +80,12 @@ private theorem commutator_normSq (p q : ℍ[ℝ]) :
     imK_mul, re_im, imI_im, imJ_im, imK_im, axisDot]
   ring
 
-private theorem pulse_unit {u : ℍ[ℝ]} (hu : IsUnitPure u) (α : ℝ) :
+private theorem pulse_unit {u : ℍ[ℝ]} (hu : normSq u.im = 1) (α : ℝ) :
     normSq (pulse u α) = 1 := by
-  have him : normSq u.im = 1 := by simpa [im_normSq u, hu.1] using hu.2
-  rw [pulse, normSq_add, normSq_coe, normSq_smul, him]
+  rw [pulse, normSq_add, normSq_coe, normSq_smul, hu]
   simp [Real.cos_sq_add_sin_sq]
 
-private theorem relative_unit {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPure v)
+private theorem relative_unit {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq v.im = 1)
     (α β : ℝ) : normSq (relative u v α β) = 1 := by
   simp [relative, map_mul, pulse_unit hu, pulse_unit hv]
 
@@ -92,13 +94,12 @@ private theorem axisDot_pulse (u v : ℍ[ℝ]) (α β : ℝ) :
   simp [axisDot, pulse]
   ring
 
-private theorem pulse_im_normSq {u : ℍ[ℝ]} (hu : IsUnitPure u) (α : ℝ) :
+private theorem pulse_im_normSq {u : ℍ[ℝ]} (hu : normSq u.im = 1) (α : ℝ) :
     normSq (pulse u α).im = Real.sin (α / 2) ^ 2 := by
-  have him : normSq u.im = 1 := by simpa [im_normSq u, hu.1] using hu.2
   have hi : (pulse u α).im = Real.sin (α / 2) • u.im := by ext <;> simp [pulse]
-  rw [hi, normSq_smul, him, mul_one]
+  rw [hi, normSq_smul, hu, mul_one]
 
-private theorem relative_re {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPure v)
+private theorem relative_re {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq v.im = 1)
     (α β : ℝ) : (relative u v α β).re = 1 - 2 * orderParameter u v α β := by
   set A := pulse u α
   set B := pulse v β
@@ -120,7 +121,7 @@ private theorem relative_re {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPur
   unfold orderParameter areaFactor
   linear_combination -hdist / 2
 
-private theorem chord_eq_commutator {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPure v)
+private theorem chord_eq_commutator {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq v.im = 1)
     (α β : ℝ) (x : ℍ[ℝ]) :
     chordSq u v α β x = normSq (relative u v α β * x - x * relative u v α β) := by
   let P := pulse v β * pulse u α
@@ -200,7 +201,7 @@ private theorem eq_axial_iff {w x : ℍ[ℝ]} (hw : w.re = 0) (hx : IsUnitPure x
       rw [hd, mul_pow, pow_two (normSq w), ← mul_assoc, hn, one_mul]
 
 /-- Exact pointwise comparison, sharp probe bound, axial zeros and both central phases. -/
-theorem order_geometry {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPure v) (α β : ℝ) :
+theorem order_geometry {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq v.im = 1) (α β : ℝ) :
     let C := relative u v α β
     let w := C.im
     let t := orderParameter u v α β
@@ -232,8 +233,7 @@ theorem order_geometry {u v : ℍ[ℝ]} (hu : IsUnitPure u) (hv : IsUnitPure v) 
     rw [← C.re_add_im, ha, normSq_eq_zero.mp hw, add_zero]
   have hpoint (x : ℍ[ℝ]) (hx : IsUnitPure x) :
       chordSq u v α β x = 4 * (normSq C.im - axisDot C.im x ^ 2) := by
-    have hxim : normSq x.im = 1 := by simpa [im_normSq x, hx.1] using hx.2
-    rw [chord_eq_commutator hu hv, commutator_normSq, hxim, mul_one]
+    rw [chord_eq_commutator hu hv, commutator_normSq, hx.normSq_im, mul_one]
     change 4 * (normSq C.im - axisDot C x ^ 2) = _
     simp [axisDot]
   refine ⟨ht0, ht1, hre, him, ?_, ?_, ?_, ?_⟩
@@ -293,20 +293,21 @@ private theorem parameter_le_area (u v : ℍ[ℝ]) (α β : ℝ) :
     orderParameter u v α β ≤ areaFactor α β := by
   exact mul_le_of_le_one_right (areaFactor_nonneg α β) (by linarith [sq_nonneg (axisDot u v)])
 
-private theorem realize_parameter {u : ℍ[ℝ]} (hu : IsUnitPure u) (α β : ℝ) {t : ℝ}
+private theorem realize_parameter {u : ℍ[ℝ]} (hu : normSq u.im = 1) (α β : ℝ) {t : ℝ}
     (ht : 0 ≤ t) (harea : t ≤ areaFactor α β) :
     ∃ v : ℍ[ℝ], IsUnitPure v ∧ orderParameter u v α β = t := by
   set area := areaFactor α β
+  have hu' : IsUnitPure u.im := ⟨re_im u, hu⟩
   rcases (areaFactor_nonneg α β).eq_or_lt with h | h
   · have ht0 : t = 0 := by linarith
-    exact ⟨u, hu, by simp [orderParameter, ← h, ht0]⟩
+    exact ⟨u.im, hu', by simp [orderParameter, ← h, ht0]⟩
   · have hd0 : 0 ≤ 1 - t / area := by
       exact sub_nonneg.mpr ((div_le_iff₀ h).mpr (by simpa using harea))
     have hd1 : 1 - t / area ≤ 1 := by linarith [div_nonneg ht h.le]
-    obtain ⟨v, hv, hd⟩ := exists_axis_dot hu (d := Real.sqrt (1 - t / area))
+    obtain ⟨v, hv, hd⟩ := exists_axis_dot hu' (d := Real.sqrt (1 - t / area))
       (by rwa [Real.sq_sqrt hd0])
     refine ⟨v, hv, ?_⟩
-    change area * (1 - axisDot u v ^ 2) = t
+    change area * (1 - axisDot u.im v ^ 2) = t
     rw [hd, Real.sq_sqrt hd0]
     field_simp [show area ≠ 0 from h.ne']
     ring
@@ -334,7 +335,7 @@ private theorem parabola_optimum {area t : ℝ} (ht : t ≤ area) :
 
 /-- At fixed pulse areas every parameter in the feasible interval is realized. The joint
 maximum is attained, and the equality cases specify both the axis and the probe. -/
-theorem fixed_area_optimum {u : ℍ[ℝ]} (hu : IsUnitPure u) (α β : ℝ) :
+theorem fixed_area_optimum {u : ℍ[ℝ]} (hu : normSq u.im = 1) (α β : ℝ) :
     let area := areaFactor α β
     let m := min area (1 / 2)
     let bound := 16 * m * (1 - m)
@@ -354,17 +355,18 @@ theorem fixed_area_optimum {u : ℍ[ℝ]} (hu : IsUnitPure u) (α β : ℝ) :
   · intro t
     constructor
     · rintro ⟨v, hv, rfl⟩
-      exact ⟨(order_geometry hu hv α β).1, parameter_le_area u v α β⟩
+      exact ⟨(order_geometry hu hv.normSq_im α β).1, parameter_le_area u v α β⟩
     · rintro ⟨ht, hle⟩
       exact realize_parameter hu α β ht hle
   · obtain ⟨v, hv, ht⟩ := realize_parameter hu α β
       (le_min harea (by norm_num) : 0 ≤ m) (min_le_left area (1 / 2))
-    obtain ⟨x, hx, hmax⟩ := (order_geometry hu hv α β).2.2.2.2.2.2.1
+    obtain ⟨x, hx, hmax⟩ := (order_geometry hu hv.normSq_im α β).2.2.2.2.2.2.1
     exact ⟨v, x, hv, hx, by rwa [ht] at hmax⟩
   · intro v x hv hx
     set t := orderParameter u v α β
     have ht : t ≤ area := parameter_le_area u v α β
-    obtain ⟨_, hprobe, hmax, _⟩ := (order_geometry hu hv α β).2.2.2.2.2.2.2 x hx
+    have hgeom := order_geometry hu hv.normSq_im α β
+    obtain ⟨_, hprobe, hmax, _⟩ := hgeom.2.2.2.2.2.2.2 x hx
     obtain ⟨hb, heq⟩ := parabola_optimum ht
     change t * (1 - t) ≤ m * (1 - m) at hb
     change (t * (1 - t) = m * (1 - m) ↔ t = m) at heq
@@ -384,7 +386,7 @@ theorem fixed_area_optimum {u : ℍ[ℝ]} (hu : IsUnitPure u) (α β : ℝ) :
       have ht0 : t = 0 := by simp [t, orderParameter, show areaFactor α β = 0 from hzero]
       have hm0 : m = 0 := by norm_num [m, hzero]
       have hz : (relative u v α β).im = 0 := by
-        have hC := (order_geometry hu hv α β).2.2.2.2.1.mpr ht0
+        have hC := hgeom.2.2.2.2.1.mpr ht0
         rw [hC, Quaternion.im_one]
       exact hpair.mpr ⟨by simp [hz, axisDot], ht0.trans hm0.symm⟩
     · rw [hpair]
