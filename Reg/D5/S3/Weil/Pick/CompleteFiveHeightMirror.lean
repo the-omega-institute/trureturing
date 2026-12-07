@@ -12,6 +12,7 @@ namespace Reg.D5.S3.Weil.Pick.CompleteFiveHeightMirror
 open _root_.D5.S3.Weil.Pick.CompleteFiveHeightMirror
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit MeasureTheory Set
+open scoped ComplexOrder
 
 abbrev signature : Signature where
   Params := Σ _ : ℝ, Measure ℝ
@@ -60,7 +61,6 @@ private theorem dependence : ObservationalDependence signature actual := by
     norm_num [nodalError, weight, height, Fin.sum_univ_succ,
       Complex.star_def, Complex.div_re, Complex.normSq_apply,
       Complex.mul_re, Complex.mul_im]
-    <;> ring
   rw [h, sub_self] at hd
   norm_num at hd
 
@@ -113,9 +113,11 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
       stateBinder := 3
       functionOperand := false
       stateOperand := none
+      booleanPredicate := false
     }]
   }
   familyRecord := none
   continuation := .unknown
+  options := #[]
 
 end Reg.D5.S3.Weil.Pick.CompleteFiveHeightMirror

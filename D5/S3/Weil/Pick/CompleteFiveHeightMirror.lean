@@ -204,6 +204,7 @@ private theorem background_bound (μ : Measure ℝ) [IsFiniteMeasure μ] :
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 800000 in
+-- The twenty-five exact source entries share one finite normalization budget.
 private theorem source_entry (beta : ℝ) (j k : Fin 5) :
     (affineMirrorGram beta height j k).re = beta +
       2 * (height j * height k - 1) / ((height j ^ 2 - 1) * (height k ^ 2 - 1)) := by
