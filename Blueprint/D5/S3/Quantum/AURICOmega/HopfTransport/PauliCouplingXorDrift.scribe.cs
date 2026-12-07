@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.HopfTransport;
 internal sealed class PauliCouplingXorDriftDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "On one Bell-output line the unique joint tables are farther apart than their XOR laws.",
+        "For distinct points on one Bell-output line, the unique joint tables are farther apart than their XOR laws.",
         H("A sharp comparison of joint-table and XOR distances"),
         Blocks(
             Describe.Lean(DescribeId.Create("xor-lift-drift"),

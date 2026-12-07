@@ -2,7 +2,7 @@
 
 ## Abstract
 
-On one Bell-output line the unique joint tables are farther apart than their XOR laws.
+For distinct points on one Bell-output line, the unique joint tables are farther apart than their XOR laws.
 
 **Theorem 1.1 (Unique lifts with unequal distances).**
 
