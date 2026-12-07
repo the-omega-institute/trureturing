@@ -13,7 +13,18 @@ internal sealed class PrimePowerPrimeClassificationDocument : IScribeDocumentDef
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Every proper-divisor upset at a prime-power-times-prime length is an increasing-root profile.",
         H("Increasing-Root Profiles at Prime-Power-Times-Prime Lengths"),
-        Blocks(Describe.Lean(DescribeId.Create("all-upsets-prime-power-times-prime"),
+        Blocks(
+            Describe.Lean(DescribeId.Create("two-block-score-iff-interval"),
+                DeclarationHandle.Create(Module + ".two_block_score_iff_interval"),
+                H("Two-block ceiling score and interval criterion"),
+                StatementSource.FromAuthor(Disp(ScoreStatement())),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For a positive part size D and total length Dk, the sum of the "
+                    + "ceiling scores of blocks of widths x and y is at most k precisely when a "
+                    + "multiple of D lies between y and y + tail, inclusive. The tail contributes "
+                    + "to the total length."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("all-upsets-prime-power-times-prime"),
             DeclarationHandle.Create(Module + ".all_upsets_prime_pow_mul_prime"),
             H("Realization of every upset"),
             StatementSource.FromAuthor(Disp(Statement())),
@@ -42,6 +53,26 @@ internal sealed class PrimePowerPrimeClassificationDocument : IScribeDocumentDef
                     + "when h ≥ j. At levels h ≥ i in either chain, the part size divides the first "
                     + "block width, so the two blocks and the tail fit within the count."))),
             DescribeRole.Theorem))));
+
+    private static Formula ScoreStatement()
+    {
+        var x = F.Id("x");
+        var y = F.Id("y");
+        var tail = F.Id("tail");
+        var part = F.Id("D");
+        var k = F.Id("k");
+        var c = F.Id("c");
+        var nat = Seq(Mathbb, Grp(F.Id("N")));
+        return Seq(Forall, Sp, x, Comma, Sp, y, Comma, Sp, tail, Comma, Sp,
+            part, Comma, Sp, k, Colon, Sp, nat, Comma, Sp,
+            D(0), Sp, Lt, Sp, part, Sp, Implies, Sp,
+            x, Sp, Plus, Sp, y, Sp, Plus, Sp, tail, Sp, Eq, Sp, part, Sp, Cdot, Sp, k,
+            Sp, Implies, Sp, Open,
+                Call("ceilDiv", x, part), Sp, Plus, Sp, Call("ceilDiv", y, part), Sp, Le, Sp, k,
+                Sp, Iff, Sp, Exists, Sp, c, Colon, Sp, nat, Comma, Sp,
+                y, Sp, Le, Sp, part, Sp, Cdot, Sp, c, Sp, Land, Sp,
+                part, Sp, Cdot, Sp, c, Sp, Le, Sp, y, Sp, Plus, Sp, tail, Close);
+    }
 
     private static Formula Statement()
     {

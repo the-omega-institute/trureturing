@@ -2,7 +2,7 @@ import D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 
-/-! Source-bound profile readouts for the two shape realization theorems. -/
+/-! Source-bound profile readouts for realization and upward closure. -/
 
 namespace Reg.D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
 
@@ -184,6 +184,64 @@ def realizePrincipalRegistration :
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "fn", "arg"]
       stateBinder := 8
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def rejectedUpset : Realization signature :=
+  realize signature (fun _ _ _ => Set.univ) (fun a => nomatch a)
+
+private abbrev upsetArena : Arena where
+  signature := signature
+  Law R := ∀ {n : ℕ}, 0 < n → ∀ π : Equiv.Perm (Fin n),
+    ProperDivisorUpset n (R.readout () n π)
+
+private theorem upset_rejected_law : ¬ upsetArena.Law rejectedUpset := by
+  intro law
+  have h := (law (n := 1) (by decide) (Equiv.refl _)).1
+    (show 1 ∈ (Set.univ : Set ℕ) from trivial)
+  exact (Nat.lt_irrefl 1) h.1
+
+def upsetSourceRegistration : Registration upsetArena (type_of% @actual_upset) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@actual_upset, rejectedUpset, upset_rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity
+    upsetArena.Law actual rejectedUpset upset_rejected_law
+  dependence := profile_dependence
+
+def upsetRegistration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@actual_upset) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification.actual_upset.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification.upsetSourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨upsetArena⟩
+  objectArena := .source ⟨upsetArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source upsetArena ⟨upsetSourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ π => RootProfile π) (fun a => nomatch a))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  -- Match the conclusion on the raw compiled type before reporting the binding as validated.
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "arg"]
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

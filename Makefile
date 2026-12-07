@@ -427,11 +427,14 @@ worktree: export ALLOCATE_PATH := $(if $(DEST),$(value DEST),../trureturing-$(va
 worktree: export ALLOCATE_BASE := $(value BASE)
 worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
 worktree: export WORKTREE_SUBMAKE := $(MAKE)
+worktree: export CHRONO_WORKTREE_REFUSAL_ROUTES := Meta/worktree-allocator/contributors.json
+worktree: export CHRONO_WORKTREE_BASE_RECOVERY := rerun make worktree with the same KIND/NAME/DEST; or reclaim the registered target with make worktree-remove
 WORKTREE_PROFILE_SUFFIX := $(if $(filter Darwin-arm64 Linux-x86_64,$(shell uname -s)-$(shell uname -m)),,/source)
 worktree: export WORKTREE_COMPONENT_TOOL := $(if $(WORKTREE_PROFILE_SUFFIX),cargo:chrono-harness/chrono-harness-worktree,http:chrono-worktree)
 worktree: export WORKTREE_MATERIALIZED_PROFILE := Meta/worktree-allocator/materialized$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_FRESH_PROFILE := Meta/worktree-allocator/fresh$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_POOL_PROFILE := Meta/worktree-allocator/pool$(WORKTREE_PROFILE_SUFFIX)
+worktree: export WORKTREE_FIRST_PROFILE := Meta/worktree-allocator/first$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_REGISTERED_PROFILE := Meta/worktree-allocator/resume$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_REG_ARGUMENT := WORKTREE_REG_VERIFIER=$(if $(TRURETURING_REG_MANIFEST),$(value TRURETURING_REG_MANIFEST),trureturing-reg-manifest)
 worktree: export WORKTREE_REUSE_ANY := $(if $(DEST),0,1)
@@ -583,7 +586,10 @@ worktree_sweep = /bin/bash tools/scripts/clean-lanes.sh --base "$$WORKTREE_CLEAN
 worktree_remove = dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- worktree remove --names "$$WORKTREE_REMOVE_NAMES" $(if $(filter command line,$(origin FORCE)),$(if $(filter 1,$(value FORCE)),$(if $(word 2,$(value FORCE)),,--force),))
 else
 worktree_sweep = mise exec http:chrono-worktree -- chrono-worktree sweep-expired --host-root . --base "$$WORKTREE_CLEAN_BASE" --summary
-worktree_remove = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; mise exec http:chrono-worktree -- chrono-worktree remove-named --host-root . --names "$$WORKTREE_REMOVE_NAMES" --summary
+worktree_remove = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
+      Darwin/arm64|Linux/x86_64) profile=Meta/worktree-remove; tool=http:chrono-worktree ;; \
+      *) profile=Meta/worktree-remove/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+    esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree remove-named --host-root . --names "$$WORKTREE_REMOVE_NAMES" --summary
 endif
 worktree-clean:
 	@$(worktree_sweep)

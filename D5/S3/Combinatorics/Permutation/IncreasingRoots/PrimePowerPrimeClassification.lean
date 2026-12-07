@@ -150,7 +150,7 @@ private theorem exists_cut {p q i j : ℕ} (hp : p.Prime) (hq : q.Prime)
   rw [Nat.mod_eq_of_lt hrsmall, Nat.mod_eq_of_lt honesmall] at hbad
   omega
 
-private theorem two_block_score_iff_interval {x y tail D k : ℕ} (hD : 0 < D)
+theorem two_block_score_iff_interval {x y tail D k : ℕ} (hD : 0 < D)
     (hlen : x + y + tail = D * k) :
     (x ⌈/⌉ D) + (y ⌈/⌉ D) ≤ k ↔ ∃ c : ℕ, y ≤ D * c ∧ D * c ≤ y + tail := by
   constructor

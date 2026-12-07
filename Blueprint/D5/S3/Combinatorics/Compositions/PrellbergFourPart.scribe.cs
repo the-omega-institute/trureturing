@@ -84,6 +84,15 @@ internal sealed class PrellbergFourPartDocument : IScribeDocumentDefinition
                         + "q^r S(4,1) and q^r S(4,C). The equality "
                         + "S(4,1)S(C,4)=S(C,1)S(4,C) follows from the geometric-series formula. "
                         + "Summing the cross-multiplied equalities over the disjoint covering proves the identity."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("geometric-series-step"),
+                DeclarationHandle.Create(Owner + "series_mul_step"),
+                H("Geometric series with step d"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For natural r and d, write S(r,d) for the sum of q^(jd) over 0≤j<r. "
+                    + "Multiplying S(r,d) by q^d−1 gives q^(rd)−1 by telescoping."))),
                 DescribeRole.Theorem))));
 
     private static Formula Parenthesized(Formula value) => Seq(Open, value, Close);

@@ -4,7 +4,21 @@
 
 Every proper-divisor upset at a prime-power-times-prime length is an increasing-root profile.
 
-**Theorem 1.1 (Realization of every upset).**
+**Theorem 1.1 (Two-block ceiling score and interval criterion).**
+
+$$\forall x, y, tail, D, k: \mathbb{N}, 0 < D \implies x + y + tail = D \cdot k \implies (\operatorname{ceilDiv}\left(x, D\right) + \operatorname{ceilDiv}\left(y, D\right) \le k \iff \exists c: \mathbb{N}, y \le D \cdot c \land D \cdot c \le y + tail)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutation/IncreasingRoots/PrimePowerPrimeClassification.two_block_score_iff_interval` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Mathilde Bouvel, Guillaume Fertin, and Stéphane Vialette (2026). *Equitable Increasing Decompositions of Permutations*. DOI: [10.48550/arXiv.2612.05879](https://doi.org/10.48550/arXiv.2612.05879). URL: <https://arxiv.org/abs/2612.05879v1>.
+
+*Commentary.*
+
+For a positive part size D and total length Dk, the sum of the ceiling scores of blocks of widths x and y is at most k precisely when a multiple of D lies between y and y + tail, inclusive. The tail contributes to the total length.
+
+**Theorem 1.2 (Realization of every upset).**
 
 $$\forall p, q, a: \mathbb{N}, \operatorname{Prime}\left(p\right) \implies \operatorname{Prime}\left(q\right) \implies p \neq q \implies 1 \le a \implies \forall U: \operatorname{Set}\left(\mathbb{N}\right), \operatorname{ProperDivisorUpset}\left(p^{a} \cdot q, U\right) \implies \exists \pi: \operatorname{Perm}\left(\operatorname{Fin}\left(p^{a} \cdot q\right)\right), \operatorname{RootProfile}\left(\pi\right) = U$$
 
@@ -27,4 +41,5 @@ At a count k with part size sD, the sum of the two ceiling scores is at most k e
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Permutation/IncreasingRoots/PrimePowerPrimeClassification.all_upsets_prime_pow_mul_prime`
+- Truth anchor: `D5/S3/Combinatorics/Permutation/IncreasingRoots/PrimePowerPrimeClassification.two_block_score_iff_interval`
 - Dependency: [D5/S3/Combinatorics/Permutation/IncreasingRoots/ExactClassification](ExactClassification.md)

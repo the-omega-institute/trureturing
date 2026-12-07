@@ -100,6 +100,29 @@ internal sealed class InformationalCompletenessEquivalenceDocument : IScribeDocu
                 Paragraph(Text("Among fixed rectangular grids without an additional purity value, 15 pairs are necessary and sufficient. Use three orthonormal input axes and five full-spark output axes. The same observation criteria identify entanglement-breaking unital qubit channels via their normalized Choi states. The analytic proof and Lean target are in request #1463.")),
                 Paragraph(Text("Every rectangular entropy grid with at most four axes per side admits a separable and an entangled state with equal readouts. For full-spark four-axis sets, two disjoint cycle patterns in a balanced matrix frame give the same magnitudes. Averaging over the two cycle orientations separates their nuclear norms for arbitrary calibrated axes. The regular tetrahedral grid even admits such a pair of equal purity 7/20.")),
                 Paragraph(Text("For arbitrary fixed axis lists without separately supplied purity, at least 13 product settings are necessary. Four independent product forms can be selected so their common kernel realizes an open set of orthogonal polar factors. With at most 12 settings the remaining forms have a common kernel direction with nonzero nuclear-norm derivative at such a kernel matrix. The resulting pair has identical per-setting entropies and crosses the physical separability threshold after common scaling. The unrestricted minimum lies between 13 and 15.")),
+                Paragraph(Text(
+                    "Using only the entropy readings, 13 settings fail when the local axis rays are pairwise"
+                        + " distinct on each site. A successful 14-setting list under that same distinctness condition"
+                        + " must contain a linearly dependent subset of nine sensing matrices, while every ten sensing"
+                        + " matrices span the full real 3-by-3 matrix space. Any successful list of at most 14 settings"
+                        + " must also have at least seven entries outside every plane on either site, counting settings"
+                        + " with multiplicity."
+                        + " The analytic proofs in request #1463 use complementary sign kernels and rigidity of rank-one"
+                        + " directions detected by few settings.")),
+                Paragraph(Text(
+                    "When a block of product settings matches the local axis rays by one invertible projective"
+                        + " map and has sensing rank at most five, the orthogonal polar factors of invertible matrices"
+                        + " in its kernel span the full real 3-by-3 matrix space. The two limits around a rank-two"
+                        + " kernel matrix give opposite orthogonal completions of its partial polar factor. A successful"
+                        + " entropy-only list must therefore have a spanning complement to every such block. In"
+                        + " particular, six matched settings of rank at most five rule out a 14-setting list.")),
+                Paragraph(Text(
+                    "Suppose every triple of local axis rays is linearly independent at each site. A successful"
+                        + " fourteen-setting entropy-only list must contain at least 24 linearly dependent nine-subsets"
+                        + " of its sensing matrices. Every such list has an independent eight-subset with an invertible"
+                        + " matrix in its kernel, and its six-setting complement is projectively matched. If one of the"
+                        + " eight also obeys that correspondence, the determinant cubic forces a complete quadrilateral"
+                        + " in the restricted measurement lines and gives at least 42 dependent nine-subsets.")),
                 Paragraph(Text("For generic axis pairs, 17 settings are necessary and sufficient to decide separability. A partition into two sets of eight permits a sign ambiguity through an invertible kernel matrix. Its polar factor gives a nonzero nuclear-norm derivative in the complementary kernel, so the collision crosses the physical separability threshold after common scaling. With separately supplied global purity the generic threshold is 16. A direction perpendicular to the kernel matrix gives an equal-purity collision for generic lists of 15 settings. The generic statements hold on open dense sets of axis lists.")))))));
 
     private static Formula CompletenessFormula()

@@ -1,0 +1,16 @@
+# Source 33c840d78c016a41dc647a9b5a4322b8fd511132
+[tools."http:trureturing-contributor-restore"]
+version = "0.1.0-alpha.2.pr.155"
+bin = "trureturing-contributor-restore"
+
+[tools."http:trureturing-contributor-restore".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/contributor-restore-v0.1.0-alpha.2.pr.155/trureturing-contributor-restore-linux-x86_64"
+checksum = "sha256:6ddfdd3d3c1be32c3f138eba8086bbd8c6a7ce1220f60c07fc06f6bd68c44d89"
+
+[tools."http:trureturing-contributor-restore".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/contributor-restore-v0.1.0-alpha.2.pr.155/trureturing-contributor-restore-linux-aarch64"
+checksum = "sha256:924832a0c82d422904689404aeb55165bcec854cdd61405f0401f99948aea046"
+
+[tools."http:trureturing-contributor-restore".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/contributor-restore-v0.1.0-alpha.2.pr.155/trureturing-contributor-restore-macos-aarch64"
+checksum = "sha256:ac3b10e1119167336231d0f02b2724e16a789b9cc7914b16318e16c094e935f3"

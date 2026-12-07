@@ -345,4 +345,86 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end RankTwo
 
+
+namespace Marginal
+
+private abbrev signature :=
+  Reg.Support.SingleDependentReadout.signature (Σ _ : ℚ, ℚ)
+    (fun _ => Index → ℚ) (fun _ => Matrix Bool Bool ℚ)
+
+private abbrev marginal (f : Index → ℚ) : Matrix Bool Bool ℚ :=
+  sheetTrace ((∑ i, f i ^ 2)⁻¹ • Matrix.vecMulVec f f)
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ f => marginal f) (fun e => nomatch e)
+
+private def erased : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ x z : ℚ,
+    (∃ f : Index → ℚ, f ≠ 0 ∧ R.readout () ⟨x, z⟩ f = sheet x z) ↔
+      ∃ i j k : ℚ, 1 - x ^ 2 - z ^ 2 = i ^ 2 + j ^ 2 + k ^ 2
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro law
+  obtain ⟨_, _, equality⟩ := (law 0 0).mpr ⟨1, 0, 0, by norm_num⟩
+  change (0 : Matrix Bool Bool ℚ) = sheet 0 0 at equality
+  have entry := congrArg (fun matrix : Matrix Bool Bool ℚ => matrix false false) equality
+  norm_num [sheet] at entry
+
+private theorem depends_on_input : ObservationalDependence signature actual := by
+  intro role
+  cases role
+  obtain ⟨center, _, center_eq⟩ := (rational_pure_sheet_marginal 0 0).mpr
+    ⟨1, 0, 0, by norm_num⟩
+  obtain ⟨pole, _, pole_eq⟩ := (rational_pure_sheet_marginal 0 1).mpr
+    ⟨0, 0, 0, by norm_num⟩
+  refine ⟨⟨0, 0⟩, center, pole, ?_⟩
+  change marginal center ≠ marginal pole
+  rw [show marginal center = sheet 0 0 from center_eq, show marginal pole = sheet 0 1 from pole_eq]
+  intro equality
+  have entry := congrArg (fun matrix : Matrix Bool Bool ℚ => matrix false false) equality
+  norm_num [sheet] at entry
+
+def source : Registration arena (type_of% @rational_pure_sheet_marginal) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨rational_pure_sheet_marginal, erased, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := depends_on_input
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@rational_pure_sheet_marginal) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64RationalPureReachability.rational_pure_sheet_marginal.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64RationalPureReachability.Marginal.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ f => marginal f) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64RationalPureReachability
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg", "arg", "body", "arg", "fn", "arg"],
+      stateBinder := 2, functionOperand := false,
+      stateOperand := none, booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Marginal
+
 end Reg.D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64RationalPureReachability
