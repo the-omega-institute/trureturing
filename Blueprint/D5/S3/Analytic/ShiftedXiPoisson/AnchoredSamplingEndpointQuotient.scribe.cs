@@ -55,6 +55,28 @@ internal sealed class AnchoredSamplingEndpointQuotientDocument : IScribeDocument
                         + "the sign strict. The stationary Taylor integral transfers the curvature "
                         + "to the quotient, and reciprocal growth at both ends gives compact "
                         + "sublevels. Comparing the minima across scales remains open."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("scale-gap-quotient-minimizer-left"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingEndpointQuotient.scale_gap_quotient_minimizer_left"),
+                H("The quotient minimum lies before the cost optimum"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For the same three-reading design at every scale 0 < t ≤ 1, the extended "
+                        + "quadratic-gap quotient at the cost-optimal inner ratio aₜ is strictly "
+                        + "increasing on [2/3,1). It attains its minimum on (0,1), and every "
+                        + "minimizing ratio lies strictly below aₜ.")),
+                    Paragraph(Text(
+                        "At r = 2/3 the third derivative of the normalized cost has positive sign. "
+                        + "After setting s = √(1−2t/3), the sign comes from a polynomial bounded "
+                        + "below by 21(4/7)⁴ − 9/7 > 0 on 4/7 ≤ s ≤ 1. The positive fourth derivative "
+                        + "propagates the third-derivative sign to the right. For aₜ > 2/3, the "
+                        + "stationary Taylor integral transfers increasing curvature to the "
+                        + "quotient on [2/3,1). This leaves the ordering of the minimum values "
+                        + "across scales open."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
