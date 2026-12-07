@@ -54,6 +54,7 @@ jobs:
             Meta/publication-dependency-cache/mise.toml
             Meta/analysis-toolchain/mise.toml
             Meta/benchmark-cache-keys/mise.toml
+            Meta/benchmark-candidate-manifests/mise.toml
             Meta/benchmark-producer-inputs/mise.toml
             Meta/benchmark-consumers/mise.toml
             Meta/benchmark-round/mise.toml
@@ -129,26 +130,18 @@ jobs:
         id: candidate_inputs
         env:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
+          MISE_CEILING_PATHS: ${{ runner.temp }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
         run: |
           mv benchmark-candidate "$RUNNER_TEMP/benchmark-candidate"
-          cd "$RUNNER_TEMP/benchmark-candidate"
-          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
-          mkdir "$RUNNER_TEMP/bench"
-          overlay=(Meta/FILEMAP.toml lean-report-inputs.json)
-          if [[ -n "$REQUESTED_SHA" || -f Meta/tools-release.json ]]; then
-            overlay+=(Meta/tools-release.json)
-            echo "aggregate=true" >> "$GITHUB_OUTPUT"
-          fi
-          sha256sum "${overlay[@]}" > "$RUNNER_TEMP/bench/overlay.sha256"
-          cp "${overlay[@]}" "$RUNNER_TEMP/bench/"
+          profile="$RUNNER_TEMP/benchmark-controller/Meta/benchmark-candidate-manifests"
+          tool=http:trureturing-benchmark-producer-inputs
+          mise -C "$profile" install "$tool"
+          binary=$(mise -C "$profile" which trureturing-benchmark-producer-inputs --tool "$tool")
+          [[ "$binary" == /* && -x "$binary" ]]
           # The historical tools predate the benchmark. Keep their original measurement driver.
           protocol=a7985b1df1fda32edec2877343d7bd0494961163
-          lock_entry=$(git ls-tree HEAD -- Meta/tools-release.json)
-          if [[ -n "$lock_entry" ]]; then
-            protocol=$(git show HEAD:Meta/tools-release.json | jq -er '.source_sha')
-          fi
-          [[ "$protocol" =~ ^[a-f0-9]{40}$ ]]
-          echo "historical_protocol=$protocol" >> "$GITHUB_OUTPUT"
+          "$binary" retain-inputs "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$REQUESTED_SHA" "$RUNNER_TEMP/bench" "$protocol" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v5
         with:
           ref: ${{ matrix.scope == 218 && '854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a' || matrix.scope == 219 && '9ecf1146bd2c24d35006b7901810539f5bb0e84e' || '10e12f3e6aaba35d74ffe07bdd32586b50397dd2' }}

@@ -109,12 +109,9 @@ trace polynomials with asymmetric endpoints control the sum of both
 pinched cubic moments.
 [Unequal-input bounds and exact fixed-spectrum theorem](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7472636606)
 
-For commuting outputs in two mutually unbiased local bases, the exact
-supremum equals the supremum of a classical grid functional.
-The row and column labels are independent within each block of the
-finite-dimensional decomposition of the first-site algebra.
-The margins of the mean-zero grid are the two measured spectra.
-The input term uses the least concave majorant of the odd entropy.
+Classical product grids realize the sharp two-basis supremum in the
+limit. Their margins give the two measured spectra, and the input
+term uses the least concave majorant of the odd entropy.
 Both pinchings erase the hidden basis within each grid cell in the
 converse construction. For fixed margins the remaining concave
 optimization has an exact dual with additive row and column
@@ -208,3 +205,29 @@ related literature. The reflected-pair loss ambiguity estimate
 above is derived here.
 [Wu, Yu and Mølmer](https://doi.org/10.1103/PhysRevA.79.022104)
 [Cheng and Hall](https://doi.org/10.1103/PhysRevA.92.042101)
+
+## Realizing three pairwise-independent record coordinates
+
+Every finite pairwise-independent grid with a centered cell function
+\(F\) valued in [-1,1] gives joint losses that are approached by three
+mutually unbiased local pinchings with commuting outputs. The signed
+loss of the i-th coordinate is the expectation of the concave
+envelope of \(g\) at \(F\) minus the expectation of \(g\) at the
+conditional mean given that coordinate. Rational grid laws arise from
+amalgamated Latin squares. Rotating the labels inside enlarged
+row, column and symbol groups preserves the coarse law and gives
+the exact coarse means on every individual line. Fourier vectors
+on the lines supply the three mutually unbiased bases.
+
+An auxiliary factor realizes the concave envelope. Centering
+independent tensor copies gives the second maximally mixed
+marginal with a vanishing tracial error, preserving commuting
+outputs throughout. The realization can use equal even local
+dimensions. A grid with no all-high cell gives finite examples
+above 0.6173784005 nats. A matching upper bound remains open. The operators X tensor Z and
+Z tensor X commute, while their retained X and Z coefficients
+anticommute. This obstructs inferring a classical grid upper bound
+by decomposing the retained coefficient algebras.
+[Proof, certificate and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7477694189)
+[Hilton's outline Latin squares](https://doi.org/10.1007/BFb0120908)
+[Wocjan and Beth's line construction](https://arxiv.org/abs/quant-ph/0407081)
