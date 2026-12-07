@@ -17,9 +17,9 @@ set_option autoImplicit false
 
 namespace D5.S3.Quantum.PureState.CubeAntipodeHolonomy
 
-open CubeAntipodeOptimality (BitWords CubePromise fullAction tensorSpinor)
+open CubeAntipodeOptimality (BitWords CubePromise fullAction spinorProjector tensorSpinor)
 open CubeAntipodeInstruments.Four (target)
-open private pure from D5.S3.Quantum.PureState.CubeAntipodeOptimality
+open D5.S3.Quantum.Foundation.FiniteKrausChannel
 open private canonicalCPOfPhyslib from D5.S3.Quantum.Foundation.FiniteKrausChannel
 
 open OmegaMath.SU2EulerCover
@@ -85,7 +85,7 @@ private theorem antipode_bloch (z : ℂ) (u : ℝ) (h : CubePromise z u) :
   have hn : z.re * z.re + z.im * z.im = u := by
     have reEq := congrArg Complex.re h.2.1
     simpa [Complex.mul_re, sub_eq_add_neg] using reEq
-  change ((1 + (u : ℂ))⁻¹ : ℂ) • pure ![-conj z, (1 : ℂ)] = _
+  change ((1 + (u : ℂ))⁻¹ : ℂ) • spinorProjector ![-conj z, (1 : ℂ)] = _
   have denominator : ((1 + (u : ℂ))⁻¹ : ℂ) = (((1 + u)⁻¹ : ℝ) : ℂ) := by
     push_cast
     rfl
@@ -97,7 +97,7 @@ private theorem antipode_bloch (z : ℂ) (u : ℝ) (h : CubePromise z u) :
   ext i j
   rcases twoIndices i with rfl | rfl <;> rcases twoIndices j with rfl | rfl <;>
     apply Complex.ext <;>
-    simp only [pure, blochDensity, rayBloch, pauliHerm, withTime, Matrix.vecMulVec_apply,
+    simp only [spinorProjector, blochDensity, rayBloch, pauliHerm, withTime, Matrix.vecMulVec_apply,
       Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val', Matrix.cons_val,
       Pi.star_apply, Pi.neg_apply, Complex.star_def, Complex.neg_re, Complex.neg_im,
       Complex.ofReal_re, Complex.ofReal_im, Complex.conj_re, Complex.conj_im,
@@ -151,14 +151,14 @@ theorem improper_bloch_transport (R : R3) (orthogonal : Rᵀ * R = 1) (improper 
       (∀ M : Matrix (BitWords n) (BitWords n) ℂ, M.PosSemidef →
         (fullAction Φ M).trace.re ≤ M.trace.re) ∧
       (∀ z u, CubePromise z u → fullAction Φ
-        ((((1 + (u : ℂ)) ^ n)⁻¹ : ℂ) • pure (tensorSpinor n z)) =
+        ((((1 + (u : ℂ)) ^ n)⁻¹ : ℂ) • spinorProjector (tensorSpinor n z)) =
           (p z u : ℂ) • target z u)) ↔
     (∃ Φ : CompletelyPositiveMap (CStarMatrix (BitWords n) (BitWords n) ℂ)
         (CStarMatrix (Fin 2) (Fin 2) ℂ),
       (∀ M : Matrix (BitWords n) (BitWords n) ℂ, M.PosSemidef →
         (fullAction Φ M).trace.re ≤ M.trace.re) ∧
       (∀ z u, CubePromise z u → fullAction Φ
-        ((((1 + (u : ℂ)) ^ n)⁻¹ : ℂ) • pure (tensorSpinor n z)) =
+        ((((1 + (u : ℂ)) ^ n)⁻¹ : ℂ) • spinorProjector (tensorSpinor n z)) =
           (p z u : ℂ) • blochDensity (R *ᵥ rayBloch z u))) := by
   obtain ⟨U, unitary, sandwich⟩ := reverse_spinor R orthogonal improper
   have unitary' : U * Uᴴ = 1 := mul_eq_one_comm.mp unitary

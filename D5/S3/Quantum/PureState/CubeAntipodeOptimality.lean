@@ -247,11 +247,12 @@ private theorem four_copy_upper {ι : Type} [Fintype ι] (K : ι → Matrix (Fin
 
 open D5.S3.Quantum.Foundation.FiniteKrausChannel (krausRepresentation)
 
-private def pure {ι : Type} (v : ι → ℂ) : Matrix ι ι ℂ :=
+/-- The rank-one matrix of a spinor in its finite computational basis. -/
+def spinorProjector {ι : Type} (v : ι → ℂ) : Matrix ι ι ℂ :=
   vecMulVec v (star v)
 
 private theorem trace_pure {ι : Type} [Fintype ι] (v : ι → ℂ) :
-    (pure v).trace = (energy v : ℂ) := by
+    (spinorProjector v).trace = (energy v : ℂ) := by
   unfold energy
   push_cast
   apply Finset.sum_congr rfl
@@ -260,21 +261,21 @@ private theorem trace_pure {ι : Type} [Fintype ι] (v : ι → ℂ) :
   rw [Complex.normSq_eq_conj_mul_self, mul_comm]
 
 private theorem pure_kraus {α β : Type} [Fintype α] (K : Matrix β α ℂ) (v : α → ℂ) :
-    K * pure v * K.conjTranspose = pure (K.mulVec v) := by
-  rw [pure, mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
+    K * spinorProjector v * K.conjTranspose = spinorProjector (K.mulVec v) := by
+  rw [spinorProjector, mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
   rfl
 
 private def overlap (z : ℂ) (w : Fin 2 → ℂ) : ℂ := w 0 + conj z*w 1
 
 private theorem expect_pure (z : ℂ) (w : Fin 2 → ℂ) :
-    (star ![1,z]) ⬝ᵥ ((pure w).mulVec ![1,z]) = (Complex.normSq (overlap z w):ℂ) := by
+    (star ![1,z]) ⬝ᵥ ((spinorProjector w).mulVec ![1,z]) = (Complex.normSq (overlap z w):ℂ) := by
   rw [Complex.normSq_eq_conj_mul_self]
-  simp [pure, overlap, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.vecMulVec_apply,
+  simp [spinorProjector, overlap, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.vecMulVec_apply,
     Pi.star_apply, map_add, map_mul]
   ring
 
 private theorem no_cancellation {ι : Type} [Fintype ι] (z : ℂ) (w : ι → Fin 2 → ℂ)
-    (exactOutput : (∑ r, pure (w r)).mulVec ![1,z] = 0) :
+    (exactOutput : (∑ r, spinorProjector (w r)).mulVec ![1,z] = 0) :
     ∀ i, overlap z (w i) = 0 := by
   classical
   have h := congrArg (fun v : Fin 2 → ℂ => (star ![1,z]) ⬝ᵥ v) exactOutput
@@ -431,7 +432,7 @@ private theorem compressKraus {n : Nat}
     (Φ : CompletelyPositiveMap (CStarMatrix (BitWords n) (BitWords n) ℂ) (CStarMatrix (Fin 2) (Fin 2) ℂ)) :
     ∃ K : (Fin 2 × BitWords n) → Matrix (Fin 2) (Fin (n+1)) ℂ,
       ∀ v : Fin (n+1) → ℂ,
-        fullAction Φ (pure ((embedDicke n).mulVec v)) = ∑ r, pure ((K r).mulVec v) := by
+        fullAction Φ (spinorProjector ((embedDicke n).mulVec v)) = ∑ r, spinorProjector ((K r).mulVec v) := by
   obtain ⟨L,formula⟩ := krausRepresentation Φ
   refine ⟨fun r => L r * embedDicke n, fun v => ?_⟩
   rw [fullAction, formula]
@@ -444,17 +445,17 @@ theorem four_tensor_cp_upper
     (traceNonincreasing : ∀ M : Matrix (BitWords 4) (BitWords 4) ℂ,
       M.PosSemidef → (fullAction Φ M).trace.re ≤ M.trace.re)
     (exactOutput : ∀ z u, CubePromise z u →
-      (fullAction Φ (pure (tensorSpinor 4 z))).mulVec ![1,z] = 0)
+      (fullAction Φ (spinorProjector (tensorSpinor 4 z))).mulVec ![1,z] = 0)
     (z : ℂ) (u : ℝ) (h : CubePromise z u) :
-    (fullAction Φ (pure (tensorSpinor 4 z))).trace.re / (1+u)^4 ≤ (2/3 : ℝ) := by
+    (fullAction Φ (spinorProjector (tensorSpinor 4 z))).trace.re / (1+u)^4 ≤ (2/3 : ℝ) := by
   obtain ⟨K, formula⟩ := compressKraus Φ
   have tr (v : Fin 5 → ℂ) :
-      (fullAction Φ (pure ((embedDicke 4).mulVec v))).trace.re = ∑ r, energy ((K r).mulVec v) := by
+      (fullAction Φ (spinorProjector ((embedDicke 4).mulVec v))).trace.re = ∑ r, energy ((K r).mulVec v) := by
     rw [formula, Matrix.trace_sum]
     simp only [trace_pure, Complex.re_sum, Complex.ofReal_re]
   have contractive (v : Fin 5 → ℂ) : (∑ r, energy ((K r).mulVec v)) ≤ energy v := by
     let w := (embedDicke 4).mulVec v
-    have le := traceNonincreasing (pure w) (Matrix.posSemidef_vecMulVec_self_star w)
+    have le := traceNonincreasing (spinorProjector w) (Matrix.posSemidef_vecMulVec_self_star w)
     simpa only [w, tr, trace_pure, Complex.ofReal_re, energy_embedding] using le
   have each (i) (z : ℂ) (u : ℝ) (h : CubePromise z u) :
       overlap z ((K i).mulVec (dicke z)) = 0 := by
@@ -469,8 +470,8 @@ vanishes on all identical tensor-power inputs. -/
 theorem at_most_three_tensor_zero (n : Nat) (hn : n ≤ 3)
     (Φ : CompletelyPositiveMap (CStarMatrix (BitWords n) (BitWords n) ℂ) (CStarMatrix (Fin 2) (Fin 2) ℂ))
     (exactOutput : ∀ z u, CubePromise z u →
-      (fullAction Φ (pure (tensorSpinor n z))).mulVec ![1,z] = 0)
-    (z : ℂ) : fullAction Φ (pure (tensorSpinor n z)) = 0 := by
+      (fullAction Φ (spinorProjector (tensorSpinor n z))).mulVec ![1,z] = 0)
+    (z : ℂ) : fullAction Φ (spinorProjector (tensorSpinor n z)) = 0 := by
   obtain ⟨K, formula⟩ := compressKraus Φ
   have each (i) (z : ℂ) (u : ℝ) (h : CubePromise z u) :
       overlap z ((K i).mulVec (dickeDegree n z)) = 0 := by
@@ -479,7 +480,7 @@ theorem at_most_three_tensor_zero (n : Nat) (hn : n ≤ 3)
     exact no_cancellation z (fun r => (K r).mulVec (dickeDegree n z)) eq i
   rw [← embedDegree, formula]
   simp_rw [fun r => vanishes_before_four n hn (K r) (each r) z]
-  simp [pure]
+  simp [spinorProjector]
 
 private noncomputable def outsideDicke (n : Nat) : Matrix (BitWords n) (BitWords n) ℂ :=
   1 - embedDicke n * (embedDicke n).conjTranspose
@@ -566,12 +567,12 @@ private theorem extendedChannel_effect {κ : Type} [Fintype κ] (n : Nat)
 
 private theorem extendedChannel_input {κ : Type} [Fintype κ] (n : Nat)
     (K : κ → Matrix (Fin 2) (Fin (n+1)) ℂ) (v : Fin (n+1) → ℂ) :
-    (∑ r, (extendedChannel n K r) * pure ((embedDicke n).mulVec v) *
-      (extendedChannel n K r).conjTranspose) = ∑ r, pure ((K r).mulVec v) := by
+    (∑ r, (extendedChannel n K r) * spinorProjector ((embedDicke n).mulVec v) *
+      (extendedChannel n K r).conjTranspose) = ∑ r, spinorProjector ((K r).mulVec v) := by
   rw [Fintype.sum_sum_type]
   simp only [extendedChannel, Sum.elim_inl, Sum.elim_inr, pure_kraus, extend_on_input,
     outsideRows_zero]
-  simp [pure]
+  simp [spinorProjector]
 
 open private Five.complete from D5.S3.Quantum.PureState.CubeAntipodeInstruments
 
@@ -579,7 +580,7 @@ open CubeAntipodeInstruments.Five in
 private theorem five_tensor_channel :
     ∃ C : QuantumChannel (BitWords 5) (Fin 2),
       ∀ z u, CubePromise z u →
-        (fullAction C.toCompletelyPositiveMap (pure (tensorSpinor 5 z))).mulVec ![1,z] = 0 := by
+        (fullAction C.toCompletelyPositiveMap (spinorProjector (tensorSpinor 5 z))).mulVec ![1,z] = 0 := by
   obtain ⟨C, standard, exact⟩ := five_copy_channel
   have complete : (∑ r, (kraus r).conjTranspose * kraus r) = 1 := by
     exact Five.complete
@@ -591,7 +592,7 @@ private theorem five_tensor_channel :
   simp only [one_smul] at proof
   rw [standard] at proof
   rw [fullAction, formula, ← embedDegree, extendedChannel_input]
-  change (∑ r, kraus r * pure (dickeDegree 5 z) * (kraus r).conjTranspose).mulVec ![1,z] = 0 at proof
+  change (∑ r, kraus r * spinorProjector (dickeDegree 5 z) * (kraus r).conjTranspose).mulVec ![1,z] = 0 at proof
   simp_rw [pure_kraus] at proof
   exact proof
 
@@ -647,7 +648,7 @@ theorem four_tensor_attains :
       (∀ M : Matrix (BitWords 4) (BitWords 4) ℂ, M.PosSemidef →
         (fullAction Φ M).trace.re ≤ M.trace.re) ∧
       ∀ z u, CubePromise z u →
-        fullAction Φ ((((1+(u:ℂ))^4)⁻¹ : ℂ) • pure (tensorSpinor 4 z)) = (2/3 : ℂ) • target z u := by
+        fullAction Φ ((((1+(u:ℂ))^4)⁻¹ : ℂ) • spinorProjector (tensorSpinor 4 z)) = (2/3 : ℂ) • target z u := by
   refine ⟨fullFourCP, fullFour_nondecreasing_complement, ?_⟩
   intro z u h
   have original := four_copy_instrument.2 z u h.1 h.2.1 h.2.2.1 h.2.2.2
@@ -658,8 +659,8 @@ theorem four_tensor_attains :
   unfold input
   simp only [PhyslibLeaf.MatrixMap.of_kraus, LinearMap.sum_apply, LinearMap.coe_mk,
     AddHom.coe_mk, Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum]
-  change (((1+(u:ℂ))^4)⁻¹ : ℂ) • (∑ r, pure ((success r).mulVec (dicke z))) =
-    (((1+(u:ℂ))^4)⁻¹ : ℂ) • (∑ r, success r * pure (dicke z) * (success r).conjTranspose)
+  change (((1+(u:ℂ))^4)⁻¹ : ℂ) • (∑ r, spinorProjector ((success r).mulVec (dicke z))) =
+    (((1+(u:ℂ))^4)⁻¹ : ℂ) • (∑ r, success r * spinorProjector (dicke z) * (success r).conjTranspose)
   simp_rw [pure_kraus]
 
 private def wordSplit (k : Nat) : BitWords (5+k) ≃ BitWords 5 × BitWords k :=
@@ -701,9 +702,9 @@ private theorem discardRows_input (k : Nat) (r : BitWords k) (z : ℂ) :
   · simp
 
 private theorem pure_smul {ι : Type} (c : ℂ) (v : ι → ℂ) :
-    pure (c • v) = (c * conj c) • pure v := by
+    spinorProjector (c • v) = (c * conj c) • spinorProjector v := by
   ext i j
-  simp [pure, Matrix.smul_apply]
+  simp [spinorProjector, Matrix.smul_apply]
   ring
 
 /-- Discarding any extra copies gives one trace-preserving exact antipodal channel
@@ -711,15 +712,15 @@ on the full promised tensor powers at every copy count at least five. -/
 private theorem at_least_five_tensor_channel (n : Nat) (hn : 5 ≤ n) :
     ∃ C : QuantumChannel (BitWords n) (Fin 2),
       ∀ z u, CubePromise z u →
-        (fullAction C.toCompletelyPositiveMap (pure (tensorSpinor n z))).mulVec ![1,z] = 0 := by
+        (fullAction C.toCompletelyPositiveMap (spinorProjector (tensorSpinor n z))).mulVec ![1,z] = 0 := by
   obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le hn
   obtain ⟨C, exact⟩ := five_tensor_channel
   obtain ⟨D, formula⟩ := finite_kraus_quantum_channel (discardRows k) (discardRows_effect k)
   refine ⟨C.comp D, fun z u h => ?_⟩
-  let input := pure (tensorSpinor (5+k) z)
+  let input := spinorProjector (tensorSpinor (5+k) z)
   let scale : ℂ := ∑ r : BitWords k, z^r.card*conj (z^r.card)
   have discard : CStarMatrix.ofMatrix.symm (D.toCompletelyPositiveMap (CStarMatrix.ofMatrix input)) =
-      scale • pure (tensorSpinor 5 z) := by
+      scale • spinorProjector (tensorSpinor 5 z) := by
     rw [formula]
     unfold input scale
     simp_rw [pure_kraus, discardRows_input, pure_smul, Finset.sum_smul]
@@ -729,13 +730,14 @@ private theorem at_least_five_tensor_channel (n : Nat) (hn : 5 ≤ n) :
     (CStarMatrix.ofMatrix input))).mulVec ![1,z] = 0
   rw [QuantumChannel.comp_apply, raw]
   change ((CStarMatrix.ofMatrixₗ (R := ℂ)).symm
-    (C.toCompletelyPositiveMap (CStarMatrix.ofMatrixₗ (R := ℂ) (scale • pure (tensorSpinor 5 z))))).mulVec ![1,z] = 0
+    (C.toCompletelyPositiveMap (CStarMatrix.ofMatrixₗ (R := ℂ) (scale • spinorProjector (tensorSpinor 5 z))))).mulVec ![1,z] = 0
   rw [map_smul, map_smul, map_smul, Matrix.smul_mulVec]
-  change scale • (fullAction C.toCompletelyPositiveMap (pure (tensorSpinor 5 z))).mulVec ![1,z] = 0
+  change scale • (fullAction C.toCompletelyPositiveMap (spinorProjector (tensorSpinor 5 z))).mulVec ![1,z] = 0
   rw [exact z u h, smul_zero]
 
-private theorem input_trace (n : Nat) (z : ℂ) (u : ℝ) (h : CubePromise z u) :
-    (pure (tensorSpinor n z)).trace = (1 + (u : ℂ)) ^ n := by
+/-- The trace of the repeated input projector is its exact norm factor. -/
+theorem tensor_spinor_trace (n : Nat) (z : ℂ) (u : ℝ) (h : CubePromise z u) :
+    (spinorProjector (tensorSpinor n z)).trace = (1 + (u : ℂ)) ^ n := by
   have hnorm : Complex.normSq z = u := Complex.ofReal_injective (by
     rw [Complex.normSq_eq_conj_mul_self, h.2.1])
   rw [trace_pure]
@@ -752,7 +754,7 @@ private theorem input_trace (n : Nat) (z : ℂ) (u : ℝ) (h : CubePromise z u) 
 
 private theorem antipode_output (z : ℂ) (u : ℝ) (h : CubePromise z u) (M : Matrix (Fin 2) (Fin 2) ℂ)
     (hermitian : M.IsHermitian) (kernel : M.mulVec ![1, z] = 0) :
-    M = ((1 + (u : ℂ))⁻¹ * M.trace) • pure ![-conj z, 1] := by
+    M = ((1 + (u : ℂ))⁻¹ * M.trace) • spinorProjector ![-conj z, 1] := by
   have lower : M 1 0 = - (M 1 1 * z) := by
     have row := congrFun kernel 1
     simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two, eq_neg_iff_add_eq_zero] using row
@@ -779,7 +781,7 @@ private theorem antipode_output (z : ℂ) (u : ℝ) (h : CubePromise z u) (M : M
     exact hv.imp (fun x => Fin.ext x) (fun x => Fin.ext x)
   ext i j
   rcases twoIndices i with rfl | rfl <;> rcases twoIndices j with rfl | rfl <;>
-    simp only [pure, Matrix.vecMulVec_apply, Matrix.smul_apply, smul_eq_mul,
+    simp only [spinorProjector, Matrix.vecMulVec_apply, Matrix.smul_apply, smul_eq_mul,
       Matrix.cons_val_zero, Matrix.cons_val_one, Pi.star_apply, Complex.star_def,
       map_neg, Complex.conj_conj, map_one, mul_one, one_mul, neg_mul_neg, lower, upper, top] <;>
     try ring
@@ -790,10 +792,10 @@ antipodal output on every promised input. -/
 theorem at_least_five_exact (n : Nat) (hn : 5 ≤ n) :
     ∃ C : QuantumChannel (BitWords n) (Fin 2),
       ∀ z u, CubePromise z u → fullAction C.toCompletelyPositiveMap
-        ((((1 + (u : ℂ)) ^ n)⁻¹ : ℂ) • pure (tensorSpinor n z)) = target z u := by
+        ((((1 + (u : ℂ)) ^ n)⁻¹ : ℂ) • spinorProjector (tensorSpinor n z)) = target z u := by
   obtain ⟨C, action⟩ := at_least_five_tensor_channel n hn
   refine ⟨C, fun z u h => ?_⟩
-  let X := pure (tensorSpinor n z)
+  let X := spinorProjector (tensorSpinor n z)
   let Φ := C.toCompletelyPositiveMap
   have hX : X.PosSemidef := Matrix.posSemidef_vecMulVec_self_star _
   have positive : (fullAction Φ X).PosSemidef := by
@@ -803,7 +805,7 @@ theorem at_least_five_exact (n : Nat) (hn : 5 ≤ n) :
   have trace : (fullAction Φ X).trace = (1 + (u : ℂ)) ^ n := by
     change Matrix.trace (Φ (CStarMatrix.ofMatrix X)) = _
     rw [C.trace_preserving]
-    exact input_trace n z u h
+    exact tensor_spinor_trace n z u h
   have pos : (1 + (u : ℂ)) ^ n ≠ 0 := pow_ne_zero _ (by
     exact_mod_cast (show (1 + u) ≠ 0 by linarith [h.1]))
   change fullAction Φ (((1 + (u : ℂ)) ^ n)⁻¹ • X) = target z u
