@@ -12,10 +12,12 @@ open IntervalTape FreeSlotPolynomial LaminarSlotWindows LaminarSlotPolynomial Mv
 set_option autoImplicit false
 
 /-- At a fork each pair of child wires feeds one multiply gate and one accumulator. -/
-inductive Layer : ℕ → Type
-  | empty : Layer 0
-  | leaf (route : Name → State) : Layer 1
-  | fork {k l : ℕ} (left : Layer k) (right : Layer l) (route : State → State → State) : Layer (k+l)
+inductive Routed (G : Type) : ℕ → Type
+  | empty : Routed G 0
+  | leaf (route : Name → Finset G) : Routed G 1
+  | fork {k l : ℕ} (left : Routed G k) (right : Routed G l) (route : Finset G → Finset G → Finset G) : Routed G (k+l)
+
+abbrev Layer := Routed (Fin 9)
 
 def segment (ws : List Window) (a len : ℕ) : Layer len :=
   match len with
@@ -26,37 +28,40 @@ def segment (ws : List Window) (a len : ℕ) : Layer len :=
     let m := divider ws a b
     have hm : a < m ∧ m < b := bounds ws (by dsimp [b]; omega)
     have size : m-a+(b-m)=k+2 := by dsimp [b] at hm ⊢; omega
-    size ▸ Layer.fork (segment ws a (m-a)) (segment ws m (b-m))
+    size ▸ Routed.fork (segment ws a (m-a)) (segment ws m (b-m))
       (fun x y => (Finset.image₂ (·+·) x y).filter (fun r => whole ws a b r=true))
 termination_by len
 decreasing_by all_goals dsimp [m,b] at hm; omega
 
-def key {n : ℕ} (t : Layer n) (s : Fin n → Name) : State :=
+variable {G : Type} [Zero G] [DecidableEq G] [Fintype G]
+
+def key {n : ℕ} (t : Routed G n) (s : Fin n → Name) : Finset G :=
   match t with
   | .empty => {0}
   | .leaf f => f (s 0)
-  | @Layer.fork k m l r f =>
+  | @Routed.fork _ k m l r f =>
     f (key l (fun i => s (i.castAdd m))) (key r (fun j => s (j.natAdd k)))
 
 variable {R : Type*} [CommSemiring R]
 
 /-- Evaluation of the wires by layer. Child outputs are referenced by their residue-set index. -/
-def wires {n : ℕ} (t : Layer n) (v : Fin n → Name → R) : State → R :=
+def wires {n : ℕ} (t : Routed G n) (v : Fin n → Name → R) : Finset G → R :=
   match t with
   | .empty => fun t => if t={0} then 1 else 0
   | .leaf route => weight route (v 0)
-  | @Layer.fork k m l r route =>
+  | @Routed.fork _ k m l r route =>
     let x := wires l (fun i => v (i.castAdd m))
     let y := wires r (fun j => v (j.natAdd k))
-    fun t => ∑ i : State, ∑ j : State, if route i j=t then x i*y j else 0
+    fun t => ∑ i : Finset G, ∑ j : Finset G, if route i j=t then x i*y j else 0
 
+omit [Zero G] [Fintype G] in
 private theorem relabel {A B : Type*} [Fintype A] [Fintype B] (e : A ≃ B)
-    (ka : A → State) (kb : B → State) (wa : A → R) (wb : B → R)
-    (hk : ∀ a, ka a=kb (e a)) (hw : ∀ a, wa a=wb (e a)) (t : State) :
+    (ka : A → Finset G) (kb : B → Finset G) (wa : A → R) (wb : B → R)
+    (hk : ∀ a, ka a=kb (e a)) (hw : ∀ a, wa a=wb (e a)) (t : Finset G) :
     weight ka wa t=weight kb wb t :=
   Fintype.sum_equiv e _ _ (fun a => by rw [hk a,hw a])
 
-theorem distribution {n : ℕ} (t : Layer n) (v : Fin n → Name → R) (z : State) :
+theorem distribution {n : ℕ} (t : Routed G n) (v : Fin n → Name → R) (z : Finset G) :
     wires t v z = weight (key t) (fun s => ∏ i, v i (s i)) z := by
   induction t generalizing z with
   | empty => simp [wires,weight,key,eq_comm]
@@ -73,8 +78,9 @@ theorem distribution {n : ℕ} (t : Layer n) (v : Fin n → Name → R) (z : Sta
     · rintro ⟨a,b⟩; simp [key,Fin.appendEquiv]
     · rintro ⟨a,b⟩; simp [Fin.prod_univ_add,Fin.appendEquiv]
 
-private theorem key_cast {k n : ℕ} (eq : k=n) (t : Layer k) (s : Fin n → Name) :
-    key (eq ▸ t : Layer n) s = key t (fun i => s (i.cast eq)) := by
+omit [DecidableEq G] [Fintype G] in
+theorem key_cast {k n : ℕ} (eq : k=n) (t : Routed G k) (s : Fin n → Name) :
+    key (eq ▸ t : Routed G n) s = key t (fun i => s (i.cast eq)) := by
   subst n; rfl
 
 /-- The circuit routes a visible assignment to exactly the state of the native decision algorithm. -/
@@ -107,7 +113,7 @@ theorem key_segment (ws : List Window) (mask : ℕ → Option Name) (a n : ℕ)
           change mask (m+j.val) = some (s i)
           rw [eq]; exact h i
 
-private theorem pinned_read {n : ℕ} (s : Fin n → Name) (i : Fin n) :
+theorem pinned_read {n : ℕ} (s : Fin n → Name) (i : Fin n) :
     (pinned s).getD (0+i.val) none = some (s i) := by
   simp [pinned,Array.getD,Array.getElem_ofFn]
 

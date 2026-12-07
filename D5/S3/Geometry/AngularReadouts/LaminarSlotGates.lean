@@ -13,17 +13,21 @@ set_option autoImplicit false
 
 /-- A leaf entry adds an input to its destination wire. A fork entry multiplies
 two child wires and adds the product to its destination. Accumulators start at zero. -/
-inductive Net : ℕ → Type
-  | empty : Net 0
-  | leaf (entries : Finset (Name × State)) : Net 1
-  | fork {k l : ℕ} (left : Net k) (right : Net l) (entries : Finset ((State × State) × State)) : Net (k+l)
+inductive Network (G : Type) : ℕ → Type
+  | empty : Network G 0
+  | leaf (entries : Finset (Name × Finset G)) : Network G 1
+  | fork {k l : ℕ} (left : Network G k) (right : Network G l) (entries : Finset ((Finset G × Finset G) × Finset G)) : Network G (k+l)
 
-def outputs {n : ℕ} : Net n → Finset State
+abbrev Net := Network (Fin 9)
+
+variable {G : Type} [Zero G] [DecidableEq G] [Fintype G]
+
+def outputs {n : ℕ} : Network G n → Finset (Finset G)
   | .empty => {{0}}
   | .leaf es => es.image Prod.snd
   | .fork _ _ es => es.image Prod.snd
 
-def emit {n : ℕ} : Layer n → Net n
+def emit {n : ℕ} : Routed G n → Network G n
   | .empty => .empty
   | .leaf f => .leaf (Finset.univ.image (fun s => (s,f s)))
   | .fork l r f =>
@@ -33,16 +37,17 @@ def emit {n : ℕ} : Layer n → Net n
 
 variable {R : Type*} [CommSemiring R]
 
-def read {n : ℕ} (c : Net n) (v : Fin n → Name → R) : State → R :=
+def read {n : ℕ} (c : Network G n) (v : Fin n → Name → R) : Finset G → R :=
   match c with
   | .empty => fun t => if t={0} then 1 else 0
   | .leaf es => fun t => ∑ e ∈ es, if e.2=t then v 0 e.1 else 0
-  | @Net.fork k m l r es =>
+  | @Network.fork _ k m l r es =>
     let x := read l (fun i => v (i.castAdd m))
     let y := read r (fun j => v (j.natAdd k))
     fun t => ∑ e ∈ es, if e.2=t then x e.1.1*y e.1.2 else 0
 
-private theorem absent {n : ℕ} (c : Net n) (v : Fin n → Name → R) (t : State)
+omit [Fintype G] in
+theorem absent {n : ℕ} (c : Network G n) (v : Fin n → Name → R) (t : Finset G)
     (out : t ∉ outputs c) : read c v t=0 := by
   cases c with
   | empty => exact ite_eq_right (by simpa [outputs] using out)
@@ -51,11 +56,12 @@ private theorem absent {n : ℕ} (c : Net n) (v : Fin n → Name → R) (t : Sta
   | fork l r es =>
     exact Finset.sum_eq_zero (fun e he => ite_eq_right (fun eq => out (Finset.mem_image.mpr ⟨e,he,eq⟩)))
 
-private theorem extend (A B : Finset State) (x y : State → R) (f : State → State → State) (t : State)
+omit [Zero G] in
+private theorem extend (A B : Finset (Finset G)) (x y : Finset G → R) (f : Finset G → Finset G → Finset G) (t : Finset G)
     (hx : ∀ i ∉ A, x i=0) (hy : ∀ j ∉ B, y j=0) :
     (∑ p ∈ A ×ˢ B, if f p.1 p.2=t then x p.1*y p.2 else 0) =
-    ∑ i : State, ∑ j : State, if f i j=t then x i*y j else 0 := by
-  rw [← Fintype.sum_prod_type (fun p : State × State => if f p.1 p.2=t then x p.1*y p.2 else 0)]
+    ∑ i : Finset G, ∑ j : Finset G, if f i j=t then x i*y j else 0 := by
+  rw [← Fintype.sum_prod_type (fun p : Finset G × Finset G => if f p.1 p.2=t then x p.1*y p.2 else 0)]
   apply Finset.sum_subset (Finset.subset_univ _)
   intro p _ out
   by_cases h : p.1 ∈ A
@@ -63,7 +69,7 @@ private theorem extend (A B : Finset State) (x y : State → R) (f : State → S
     simp [hy _ bad]
   · simp [hx _ h]
 
-theorem read_emit {n : ℕ} (t : Layer n) (v : Fin n → Name → R) (z : State) :
+theorem read_emit {n : ℕ} (t : Routed G n) (v : Fin n → Name → R) (z : Finset G) :
     read (emit t) v z = wires t v z := by
   induction t generalizing z with
   | empty => rfl
@@ -101,7 +107,7 @@ theorem polynomial (n : ℕ) (ws : List Window) (lam : Laminar ws) (fit : ∀ w 
   unfold build output
   split <;> simp [run,evaluate_emit]
 
-def innerGates {n : ℕ} : Net n → ℕ
+def innerGates {n : ℕ} : Network G n → ℕ
   | .empty => 0
   | .leaf es => es.card
   | .fork l r es => innerGates l+innerGates r+2*es.card
@@ -154,13 +160,14 @@ theorem size (n : ℕ) (ws : List Window) :
   · exact Nat.zero_le _
 
 /-- Formal degrees follow each actual product wire, using maximum for additions. -/
-def wireDegree {n : ℕ} : Net n → State → ℕ
+def wireDegree {n : ℕ} : Network G n → Finset G → ℕ
   | .empty, _ => 0
   | .leaf es, t => es.sup (fun e => if e.2=t then 1 else 0)
   | .fork l r es, t => es.sup (fun e =>
       if e.2=t then wireDegree l e.1.1 + wireDegree r e.1.2 else 0)
 
-theorem wire_bound {n : ℕ} (t : Net n) (z : State) : wireDegree t z ≤ n := by
+omit [Zero G] [Fintype G] in
+theorem wire_bound {n : ℕ} (t : Network G n) (z : Finset G) : wireDegree t z ≤ n := by
   induction t generalizing z with
   | empty => rfl
   | leaf es =>
