@@ -285,10 +285,22 @@ each tested face suffices. In the final two-outer-end geometry,
 subtracting the original reverse-link equations cancels their
 common terminal moment and exposes the nonzero middle filling
 coefficient. The six- and seven-face comparisons transfer with
-the same outside anchors. Exterior rank eight and the
-circuit-generated period plane at rank nine remain open here.
+the same outside anchors.
 
 [Rank-seven proof and audit](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7491205483)
+
+At exterior rank eight with a complete exterior graph, the
+zero-period simple circuits must span at least two homology
+directions. If they span only the common chart line, the quotient
+by that line already determines all simple-circuit coherence
+and chord vetoes. The true period map factors through a further
+two-dimensional quotient. Equality of the two projected path
+areas requires their prequotient difference to have skew rank
+at most four. These conditions, with the original five filling
+variables, yield 14,535 inconsistent rational systems over
+2,116 exterior closure orbits.
+
+[Rank-eight one-line proof, independent audit and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7491482053)
 
 ## Two transverse bare edges in the three-edge path
 
