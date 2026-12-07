@@ -194,7 +194,7 @@ def FullObstructingPowersDivide (p k : ℕ) : Prop :=
   ∀ l : ℕ, l.Prime → l % 4 ≠ 1 → l ^ p.factorization l ∣ k
 
 /-- Gcd cancellation removes precisely the obstructing prime powers that divide k in full. -/
-private theorem neg_one_square_reduced_iff {p k : ℕ} (hp : 0 < p) :
+theorem neg_one_square_reduced_iff {p k : ℕ} (hp : 0 < p) :
     (∃ z : ℤ, z ^ 2 ≡ -1 [ZMOD ((p / p.gcd k : ℕ) : ℤ) ^ 2]) ↔
       FullObstructingPowersDivide p k := by
   have hg := Nat.gcd_dvd_left p k
@@ -214,7 +214,7 @@ private theorem neg_one_square_reduced_iff {p k : ℕ} (hp : 0 < p) :
     by_contra hl4
     exact (hpow l hl).mpr (h l hl hl4) hd
 
-private theorem square_dvd_iff_root {p q k : ℕ} (hp : 0 < p) (cop : p.Coprime q) :
+theorem square_dvd_iff_root {p q k : ℕ} (hp : 0 < p) (cop : p.Coprime q) :
     (∃ C : ℤ, (p : ℤ)^2 ∣ ((k : ℤ) * q)^2 + C^2) ↔
       ∃ z : ℤ, z^2 ≡ -1 [ZMOD ((p / p.gcd k : ℕ) : ℤ)^2] := by
   let g := p.gcd k
