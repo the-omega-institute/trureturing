@@ -12,6 +12,19 @@ internal sealed class UniformRelativeRetentionDocument : IScribeDocumentDefiniti
                 + "Choose a real m and a natural M with 1<M*m. This inequality already implies m>0. "
                 + "Set C=a^(M+1)*h*exp(-K*sqrt(1-tau)/(a*(1-sqrt(q)))). "
                 + "The same C works for all admissible real sequences H and t.")),
+            Describe.Lean(DescribeId.Create("contracting-tail-lower"),
+                DeclarationHandle.Create("D5/S1/Dynamics/UniformRelativeRetention.tail_lower"),
+                H("Lower bound after entry"),
+                StatementSource.FromAuthor(TailStatement()), AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("For a>0, 0<=q<1, tau<=1 and K>=0, suppose every H(n)>0, "
+                        + "a*H(n)<=H(n+1), and t(0)>=tau. Whenever t(n)>=tau assume "
+                        + "1-t(n+1)<=q*(1-t(n)) and "
+                        + "H(n)-H(n+1)<=K*sqrt(1-t(n))*H(n). Then "
+                        + "H(0)*exp(-K*sqrt(1-tau)/(a*(1-sqrt(q))))<=H(n) for every n. "
+                        + "Defect contraction preserves t>=tau, including overshoots. "
+                        + "The square-root defects are bounded by a geometric sequence, "
+                        + "and discrete Gronwall applied to reciprocal heights gives the estimate."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("uniform-relative-retention"),
                 DeclarationHandle.Create("D5/S1/Dynamics/UniformRelativeRetention.uniform_relative_retention"),
                 H("An explicit coefficient independent of the entrance time"),
@@ -58,6 +71,35 @@ internal sealed class UniformRelativeRetentionDocument : IScribeDocumentDefiniti
 
     private static Formula Implies(Formula premise, Formula conclusion) =>
         new Formula.Logic(premise, FormulaLogicOperator.Implies, conclusion);
+
+    private static Formula TailStatement()
+    {
+        var real = F.Seq(F.Mathbb, F.Grp(F.Id("R")));
+        var natural = F.Seq(F.Mathbb, F.Grp(F.Id("N")));
+        var n = F.Id("n"); var next = F.Seq(n, F.Plus, F.D(1));
+        var a = F.Id("a"); var q = F.Id("q"); var tau = F.Id("tau"); var k = F.Id("K");
+        var hn = Call("H", n); var hn1 = Call("H", next);
+        var tn = Call("t", n); var tn1 = Call("t", next);
+        var above = F.Seq(tau, F.Leq, F.Sp, tn);
+        var premises = And(F.Seq(F.D(0), F.Lt, a),
+            F.Seq(F.D(0), F.Leq, F.Sp, q, F.Lt, F.D(1)),
+            F.Seq(tau, F.Leq, F.Sp, F.D(1)), F.Seq(F.D(0), F.Leq, F.Sp, k),
+            All("n", natural, F.Seq(F.D(0), F.Lt, hn)),
+            All("n", natural, F.Seq(a, F.Sp, hn, F.Leq, F.Sp, hn1)),
+            All("n", natural, Implies(above, F.Seq(F.D(1), F.Minus, tn1, F.Leq, F.Sp,
+                q, F.Open, F.D(1), F.Minus, tn, F.Close))),
+            All("n", natural, Implies(above, F.Seq(hn, F.Minus, hn1, F.Leq, F.Sp,
+                k, F.Sp, F.Sqrt, F.Grp(F.D(1), F.Minus, tn), F.Sp, hn))),
+            F.Seq(tau, F.Leq, F.Sp, Call("t", F.D(0))));
+        var factor = F.Seq(F.Exp, F.Open,
+            new Formula.Fraction(F.Seq(F.Minus, k, F.Sp, F.Sqrt, F.Grp(F.D(1), F.Minus, tau)),
+                F.Seq(a, F.Open, F.D(1), F.Minus, F.Sqrt, F.Grp(q), F.Close)), F.Close);
+        var result = All("H", F.Seq(natural, F.To, real),
+            All("t", F.Seq(natural, F.To, real), Implies(premises,
+                All("n", natural, F.Seq(Call("H", F.D(0)), F.Sp, factor, F.Leq, F.Sp, hn)))));
+        foreach (var name in new[] { "K", "tau", "q", "a" }) result = All(name, real, result);
+        return F.Disp(result);
+    }
 
     private static Formula Statement()
     {

@@ -28,7 +28,7 @@ open FourthSegmentStoppedLaw NativeAcquiredPrefixState NativeAcquiredPrefixCylin
 open D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.NativeConditionalControl.Prefix D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.NativeConditionalControl.DepthLaw D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.NativeConditionalControl.Tail
 open D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.NativeConditionalControl.Stopping
 
-private theorem pending_permissions (c : AcquiredNativeState) (b : Letter)
+theorem pending_permissions (c : AcquiredNativeState) (b : Letter)
     (hc : c.source.finiteFields.control = .fourth (.pending b)) (ω : Stream) :
     nativeDrive c ω 0 = some ([],c,0) ∧
     nativeDrive c ω 1 = some ([.stop b],delivered c,0) ∧
@@ -121,7 +121,7 @@ private theorem infinite_p_prefix (j : ℕ) (s : ActivePhase) :
     rw [← loop_as_prefix]
     simp [infiniteTail]
 
-private theorem active_cut_execute (r : Registers) (S : ℕ) (C : Counts) (j : ℕ) (s : ActivePhase) :
+theorem active_cut_execute (r : Registers) (S : ℕ) (C : Counts) (j : ℕ) (s : ActivePhase) :
     execute (atPhase 3 r S C .p) (reads (loopWord j ++ phaseWord s)) =
       some (atPhase 3 r (S+j)
         ⟨C.alpha+j,C.beta+j+(match s with | .p => 0 | .beta => 1)⟩ s) := by
@@ -331,7 +331,7 @@ theorem xi_bounds (k : Depth) : (2/9:ℝ) ≤ xi k ∧ xi k ≤ 6/25 := by
   unfold xi
   constructor <;> nlinarith
 
-private theorem xi_injective : Function.Injective xi := by
+theorem xi_injective : Function.Injective xi := by
   intro k l he
   obtain ⟨_,hk⟩ := rate_bounds k
   obtain ⟨_,hl⟩ := rate_bounds l
@@ -367,7 +367,7 @@ private theorem actual_length_projection (μ : PMF Depth) (h : List Operation)
   exact (Measure.map_map (measurable_of_countable lengthProjection)
     ((measurable_stopped_read_word s).comp (by unfold rawTail; fun_prop))).symm
 
-private theorem posterior_length_law (μ : PMF Depth) (h : List Operation)
+theorem posterior_length_law (μ : PMF Depth) (h : List Operation)
     (c : AcquiredNativeState) (hc : run h = some c) (s : ActivePhase) :
     lengthLaw μ h c s = lengthMixture (posterior μ h c hc) s := by
   rw [actual_length_projection,posterior_word_law μ h c hc]
@@ -442,9 +442,9 @@ open D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws
 open FourthSegmentStoppedLaw
 open D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.NativeConditionalControl.DepthLaw D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.FourthSegmentLawRecovery.Rates D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.FourthSegmentLawRecovery.Length
 
-private theorem alpha_real (k : Depth) : (alphaMass (rate k)).toReal = (rate k:ℝ) := by
+theorem alpha_real (k : Depth) : (alphaMass (rate k)).toReal = (rate k:ℝ) := by
   simp [alphaMass]
-private theorem beta_real (k : Depth) : (betaMass (rate k)).toReal = 1-(rate k:ℝ) := by
+theorem beta_real (k : Depth) : (betaMass (rate k)).toReal = 1-(rate k:ℝ) := by
   simp [betaMass]
 private theorem mass_finite (k : Depth) : alphaMass (rate k) ≠ ∞ ∧ betaMass (rate k) ≠ ∞ := by
   simp [alphaMass,betaMass]
@@ -470,7 +470,7 @@ private theorem mean_bounds (ν : PMF Depth) : (1/3:ℝ) ≤ mean ν ∧ mean ν
   simp only [tsum_mul_right,pmf_real_sum,one_mul] at hlo hup
   exact ⟨hlo,hup⟩
 
-private theorem real_five_atoms (ν : PMF Depth) (j : ℕ) :
+theorem real_five_atoms (ν : PMF Depth) (j : ℕ) :
     (lengthMixture ν .p {some (2*j+1)}).toReal =
       (∑' k,(ν k).toReal*(rate k:ℝ)*xi k^j) ∧
     (lengthMixture ν .p {some (2*j+2)}).toReal =
@@ -726,7 +726,7 @@ theorem residual_renderer_all_paths (c : AcquiredNativeState) (s : ActivePhase)
     exact drive_control c (canonical s) (infiniteTail s) n hs
   | some w => exact stopped_transcript c s hs ω w hw
 
-private theorem transcript_measurable (c : AcquiredNativeState) : Measurable (transcript c) := by
+theorem transcript_measurable (c : AcquiredNativeState) : Measurable (transcript c) := by
   apply measurable_pi_lambda
   intro n
   exact (measurable_of_countable visible).comp (drive_measurable c n)
@@ -755,7 +755,7 @@ def transcriptCount (t : Transcript) : Option ℕ := by
 private theorem delivered_at_measurable (n : ℕ) : MeasurableSet {t : Transcript | deliveredAt t n} :=
   (show MeasurableSet {v : Visible | ∃ ops : List Operation,v = some (ops,.fourth .delivered)} from trivial).preimage (measurable_pi_apply n)
 
-private theorem transcript_count_measurable : Measurable transcriptCount := by
+theorem transcript_count_measurable : Measurable transcriptCount := by
   classical
   let H : Set Transcript := {t | complete t}
   have hH : MeasurableSet H := by
@@ -833,7 +833,7 @@ private theorem native_transcript_projection_all_paths (c : AcquiredNativeState)
       simpa [hω] using hd
     simp [lengthProjection,hw,transcriptCount,hc]
 
-private theorem transcript_read_projection (μ : PMF Depth) (h : List Operation)
+theorem transcript_read_projection (μ : PMF Depth) (h : List Operation)
     (c : AcquiredNativeState) (hc : run h = some c) (s : ActivePhase)
     (hs : c.source.finiteFields.control = .fourth (.active s)) :
     (transcriptLaw μ h c).map transcriptCount = lengthLaw μ h c s := by

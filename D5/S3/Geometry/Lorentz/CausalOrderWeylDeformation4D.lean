@@ -22,7 +22,7 @@ namespace D5.S3.Geometry.Lorentz.CausalOrderWeylDeformation4D
 
 open Matrix
 open WeylNullScreen
-open private ricci_symm lorentzTrace diagSum tidal_symm wedge pairBilinear
+open private ricci_symm lorentzTrace diagSum tidal_symm
   fromEM emBlock pairLeft pairRight electric contractions
   from D5.S3.Geometry.Lorentz.WeylNullScreen
 

@@ -429,18 +429,18 @@ private theorem fract_three_mul_golden_mechanical_slope :
     by linarith [golden_mechanical_slope_bounds.2.2.1], 1, ?_⟩
   norm_num
 
-private theorem golden_cylinder_rank_two_zero : goldenCylinderRank 2 1 = 0 := by
+theorem golden_cylinder_rank_two_zero : goldenCylinderRank 2 1 = 0 := by
   rw [golden_cylinder_rank_two_eq_zero_iff]
   simp [goldenPhase, fract_two_mul_golden_mechanical_slope]
   linarith [golden_mechanical_slope_bounds.2.2.1]
 
-private theorem golden_cylinder_rank_two_one : goldenCylinderRank 2 0 = 1 := by
+theorem golden_cylinder_rank_two_one : goldenCylinderRank 2 0 = 1 := by
   rw [golden_cylinder_rank_two_eq_one_iff]
   simp [goldenPhase, fract_golden_mechanical_slope]
   constructor <;> linarith [golden_mechanical_slope_bounds.2.1,
     golden_mechanical_slope_bounds.2.2.1]
 
-private theorem golden_cylinder_rank_two_two : goldenCylinderRank 2 2 = 2 := by
+theorem golden_cylinder_rank_two_two : goldenCylinderRank 2 2 = 2 := by
   rw [golden_cylinder_rank_two_eq_two_iff]
   simp [goldenPhase, fract_three_mul_golden_mechanical_slope]
   linarith [golden_mechanical_slope_bounds.2.2.2.1]

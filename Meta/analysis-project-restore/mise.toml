@@ -1,0 +1,16 @@
+# Lean cache source 2568d4680e13c64727683127ee4a0d537b510d09
+[tools."http:trureturing-dependency-cache"]
+version = "0.1.0-alpha.3"
+bin = "trureturing-dependency-cache"
+
+[tools."http:trureturing-dependency-cache".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.3/trureturing-dependency-cache-linux-aarch64"
+checksum = "sha256:c69ab86081c69b07f197515ba13f7393f1560d6d57f2212567e09de41b704167"
+
+[tools."http:trureturing-dependency-cache".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.3/trureturing-dependency-cache-linux-x86_64"
+checksum = "sha256:2d6d9ad48350195343a61ec07599fd354cd0c46d3b55b53154fe1825aae5df4f"
+
+[tools."http:trureturing-dependency-cache".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.3/trureturing-dependency-cache-macos-aarch64"
+checksum = "sha256:544477fee78cd241c9e1f32e24ce5fe9d083bb126fcec9e785d6a20621dd709c"

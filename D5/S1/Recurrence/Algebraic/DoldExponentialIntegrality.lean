@@ -136,13 +136,13 @@ theorem IsRIntegralRat.mul_coprime {r : ℕ} {q₁ q₂ : ℚ}
   simp only [IsRIntegralRat] at h₁ h₂ ⊢
   exact (h₁.mul_left h₂).coprime_dvd_left (Rat.mul_den_dvd q₁ q₂)
 
-private theorem IsRIntegralRat.sum {r : ℕ} {ι : Type*} {s : Finset ι} {f : ι → ℚ}
+theorem IsRIntegralRat.sum {r : ℕ} {ι : Type*} {s : Finset ι} {f : ι → ℚ}
     (hf : ∀ i ∈ s, IsRIntegralRat r (f i)) : IsRIntegralRat r (∑ i ∈ s, f i) :=
   Finset.sum_induction f _ (fun _ _ => IsRIntegralRat.add) (IsRIntegralRat.zero r) hf
 
 namespace IsRIntegralRat
 
-private noncomputable def toZMod {r : ℕ} (q : ℚ) (_h : IsRIntegralRat r q) : ZMod r :=
+noncomputable def toZMod {r : ℕ} (q : ℚ) (_h : IsRIntegralRat r q) : ZMod r :=
   (q.num : ZMod r) * (q.den : ZMod r)⁻¹
 
 @[simp]
@@ -210,7 +210,7 @@ private theorem toZMod_sub {r : ℕ} {q₁ q₂ : ℚ}
     toZMod (q₁ - q₂) (h₁.sub h₂) = toZMod q₁ h₁ - toZMod q₂ h₂ := by
   simpa [sub_eq_add_neg, toZMod_neg h₂] using toZMod_add h₁ h₂.neg
 
-private theorem toZMod_mul {r : ℕ} {q₁ q₂ : ℚ}
+theorem toZMod_mul {r : ℕ} {q₁ q₂ : ℚ}
     (h₁ : IsRIntegralRat r q₁) (h₂ : IsRIntegralRat r q₂) :
     toZMod (q₁ * q₂) (h₁.mul_coprime h₂) = toZMod q₁ h₁ * toZMod q₂ h₂ := by
   let d₁ : ZMod r := q₁.den
@@ -241,7 +241,7 @@ private theorem toZMod_mul {r : ℕ} {q₁ q₂ : ℚ}
       _ = N * (d₁ * d₂) := by rw [← hcross]; ring
       _ = (d₁ * d₂) * N := by ring
 
-private theorem toZMod_finset_sum {r : ℕ} {ι : Type*} (s : Finset ι)
+theorem toZMod_finset_sum {r : ℕ} {ι : Type*} (s : Finset ι)
     (f : ι → ℚ) (hf : ∀ i ∈ s, IsRIntegralRat r (f i))
     (hsum : IsRIntegralRat r (Finset.sum s f)) :
     toZMod (Finset.sum s f) hsum =
@@ -405,7 +405,7 @@ private theorem coeff_mul_left_multiple_pos_right_integral_lt {r n : ℕ} {F G :
 end IsRMultipleIntegralPS
 
 namespace IsRIntegralPS
-private noncomputable def toZModPS {r : ℕ} {F : PowerSeries ℚ} (hF : IsRIntegralPS r F) :
+noncomputable def toZModPS {r : ℕ} {F : PowerSeries ℚ} (hF : IsRIntegralPS r F) :
     PowerSeries (ZMod r) :=
   PowerSeries.mk fun n =>
     IsRIntegralRat.toZMod ((PowerSeries.coeff (R := ℚ) n) F) (hF n)
@@ -473,7 +473,7 @@ private theorem toZModPS_mul {r : ℕ} {F G : PowerSeries ℚ}
     _ = (PowerSeries.coeff (R := ZMod r) n) (hF.toZModPS * hG.toZModPS) := by
           simp [s, toZModPS, PowerSeries.coeff_mul]
 
-private theorem toZModPS_pow {r : ℕ} {F : PowerSeries ℚ} (hF : IsRIntegralPS r F)
+theorem toZModPS_pow {r : ℕ} {F : PowerSeries ℚ} (hF : IsRIntegralPS r F)
     (k : ℕ) :
     (hF.pow k).toZModPS = hF.toZModPS ^ k := by
   induction k with
@@ -720,7 +720,7 @@ theorem expSeries_coeff (h : PowerSeries ℚ) (hh : constantCoeff h = 0) (n : �
       X_pow_dvd_iff.mp (pow_dvd_pow_of_dvd (X_dvd_iff.mpr hh) j) n hlt
     exact hj (by simp [hz])
 
-private theorem expSeries_constant {h : PowerSeries ℚ} (hh : constantCoeff h = 0) :
+theorem expSeries_constant {h : PowerSeries ℚ} (hh : constantCoeff h = 0) :
     constantCoeff ((PowerSeries.subst h (exp ℚ))) = 1 := by
   change MvPowerSeries.constantCoeff _ = _
   rw [constantCoeff_subst_of_constantCoeff_zero hh]
@@ -764,7 +764,7 @@ private theorem expSeries_neg {f : PowerSeries ℚ} (hf : constantCoeff f = 0) :
   rw [← expSeries_add (by simp [hf]) hf, neg_add_cancel]
   simp [subst_zero_eq_C_constantCoeff]
 
-private theorem expSeries_subst (h : PowerSeries ℚ) (hh : constantCoeff h = 0)
+theorem expSeries_subst (h : PowerSeries ℚ) (hh : constantCoeff h = 0)
     (p : ℕ) (hp : p ≠ 0) :
     (PowerSeries.subst (h.subst ((X : PowerSeries ℚ) ^ p)) (exp ℚ)) = PowerSeries.subst ((X : PowerSeries ℚ) ^ p) (PowerSeries.subst h (exp ℚ)) := by
   exact (subst_comp_subst_apply (.of_constantCoeff_zero hh) (.X_pow hp) _).symm
@@ -805,7 +805,7 @@ private theorem exp_multiple (p : ℕ) (hp : p.Prime) (g : PowerSeries ℚ)
         omega
   · field_simp
 
-private theorem local_exp_of_log_difference (p : ℕ) (hp : p.Prime)
+theorem local_exp_of_log_difference (p : ℕ) (hp : p.Prime)
     (h : PowerSeries ℚ) (hh : constantCoeff h = 0)
     (hl : IsRIntegralPS p (h - C ((p : ℚ)⁻¹) * h.subst ((X : PowerSeries ℚ) ^ p))) :
     IsRIntegralPS p ((PowerSeries.subst h (exp ℚ))) := by
@@ -833,7 +833,7 @@ private theorem local_exp_of_log_difference (p : ℕ) (hp : p.Prime)
   rw [hexp] at hm
   exact hm
 
-private theorem local_int_div_nat (p : ℕ) (hp : p.Prime) (z : ℤ) (n : ℕ)
+theorem local_int_div_nat (p : ℕ) (hp : p.Prime) (z : ℤ) (n : ℕ)
     (hn : n ≠ 0) (hz : (p : ℤ) ^ padicValNat p n ∣ z) :
     IsRIntegralRat p ((z : ℚ) / n) := by
   letI : Fact p.Prime := ⟨hp⟩
@@ -853,7 +853,7 @@ def Dold (c : ℕ → ℤ) : Prop :=
 noncomputable def logInput (c : ℕ → ℤ) : PowerSeries ℚ :=
   mk fun n => (c n : ℚ) / n
 
-private theorem logInput_zero (c : ℕ → ℤ) : constantCoeff (logInput c) = 0 := by
+theorem logInput_zero (c : ℕ → ℤ) : constantCoeff (logInput c) = 0 := by
   simp [logInput]
 
 theorem integral_exp_of_dold (c : ℕ → ℤ) (hc : Dold c) :

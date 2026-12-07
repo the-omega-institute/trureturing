@@ -27,7 +27,7 @@ def PartialDomain (m k : ℕ) (v : Configuration m) : Prop :=
 /-- The actual full F2 union, including every concrete remaining contact star. -/
 def F2Domain (m : ℕ) : Configuration m → Prop := PartialDomain m (m - 2)
 
-private theorem contact_endpoints {m : ℕ} (hm : 4 ≤ m) (j : Fin (m - 2)) :
+theorem contact_endpoints {m : ℕ} (hm : 4 ≤ m) (j : Fin (m - 2)) :
     CoreDomain m (contactAnchor j) ∧ SupplierStar (contactAnchor j) (contactAnchor j) ∧
       CoreDomain m (contactAnchor j * b m) ∧
         SupplierStar (contactAnchor j) (contactAnchor j * b m) := by
@@ -37,7 +37,7 @@ private theorem contact_endpoints {m : ℕ} (hm : 4 ≤ m) (j : Fin (m - 2)) :
     ((hsupport _).mp w.end_mem_support)
   exact ⟨hs.1, hs.2, hb.1, hb.2⟩
 
-private theorem contact_edge_distinct {m : ℕ} (hm : 4 ≤ m) (i j : Fin (m - 2))
+theorem contact_edge_distinct {m : ℕ} (hm : 4 ≤ m) (i j : Fin (m - 2))
     (hij : i ≠ j) :
     s(contactAnchor i, contactAnchor i * b m) ≠
       s(contactAnchor j, contactAnchor j * b m) := by
@@ -48,7 +48,7 @@ private theorem contact_edge_distinct {m : ℕ} (hm : 4 ≤ m) (i j : Fin (m - 2
   · exact Set.disjoint_left.mp (contact_stars_pairwise_disjoint i j hij) hi (he.symm ▸ hj.2.1)
   · exact Set.disjoint_left.mp (contact_stars_pairwise_disjoint i j hij) hi (he.symm ▸ hj.2.2.2)
 
-private theorem partial_next_intersection {m : ℕ} (hm : 4 ≤ m) (j : Fin (m - 2))
+theorem partial_next_intersection {m : ℕ} (hm : 4 ≤ m) (j : Fin (m - 2))
     (v : Configuration m) :
     (PartialDomain m j.val v ∧ SupplierStar (contactAnchor j) v) ↔ Circle (contactAnchor j) v := by
   constructor
@@ -60,7 +60,7 @@ private theorem partial_next_intersection {m : ℕ} (hm : 4 ≤ m) (j : Fin (m -
     obtain ⟨hc, hs⟩ := (contact_star_core_intersection hm j v).mpr hv
     exact ⟨Or.inl hc, hs⟩
 
-private theorem partial_successor {m k : ℕ} (j : Fin (m - 2)) (hj : j.val = k) :
+theorem partial_successor {m k : ℕ} (j : Fin (m - 2)) (hj : j.val = k) :
     GraftDomain (PartialDomain m k) (contactAnchor j) = PartialDomain m (k + 1) := by
   funext v
   apply propext

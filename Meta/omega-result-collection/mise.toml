@@ -1,0 +1,35 @@
+# Source 1fa402ffa33879c821b7a355e9c72b174c37bf80
+[tools."http:trureturing-omega-audit-profile"]
+version = "0.1.0-alpha.11"
+bin = "trureturing-omega-audit-profile"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-omega-audit-profile".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.11/trureturing-omega-audit-profile-linux-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:4ae2de2db2d65114fdde738637f23e3e649c485dfd787fc424ac54910029949c"
+
+[tools."http:trureturing-omega-audit-profile".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.11/trureturing-omega-audit-profile-linux-x86_64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:cf7b2f2e08e2a06ebfd945b02c01bef5fc34ee166f4175baec0e79c44c5432f6"
+
+[tools."http:trureturing-omega-audit-profile".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.11/trureturing-omega-audit-profile-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:50dfef7f9e28aa254aca38388487d61b415d4cbde6e3db09b367a7af181b7d1c"
+
+# Source 334dc640e0e413b5758a551bf9598045441fb175
+[tools."http:chrono-ci"]
+version = "0.1.12-alpha.5"
+bin = "chrono-ci"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:chrono-ci".platforms.linux-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.5/chrono-ci-linux-aarch64?download={{ now() | date(format='%s') }}"
+checksum = "sha256:fd0891e8c2f75a89064177cb6895d0454d526a0b8714ba4b2a5f01f5d82be27a"
+
+[tools."http:chrono-ci".platforms.linux-x64]
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.5/chrono-ci-linux-x86_64?download={{ now() | date(format='%s') }}"
+checksum = "sha256:92181b168da618b87f0608cbc9236c23e299adec08e858cded582d76328fe5e7"
+
+[tools."http:chrono-ci".platforms.macos-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.5/chrono-ci-macos-aarch64?download={{ now() | date(format='%s') }}"
+checksum = "sha256:020799b298c17b15032d14622cc2aa5d47e090c5bad2633a57f6d06ec8f5d6f5"

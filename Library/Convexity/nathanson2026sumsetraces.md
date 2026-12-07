@@ -13,7 +13,7 @@ triage: anchor
 
 # Sumset size races for measurable sets
 
-## Verified locators
+## Verified locator
 
 [arXiv DOI](https://doi.org/10.48550/arXiv.2601.11490) · [Version 1](https://arxiv.org/abs/2601.11490v1) · [Problem 2, printed p. 3](https://arxiv.org/pdf/2601.11490v1#page=3)
 

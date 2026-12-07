@@ -22,7 +22,7 @@ private theorem cutGenerator_native {m : ℕ} (p : Fin m ⊕ Fin (m - 2)) :
   | inl i => simp only [cutGenerator]; split <;> simp
   | inr j => exact Or.inr rfl
 
-private theorem c_ne_native {m : ℕ} (hm : 4 ≤ m) (g : Configuration m)
+theorem c_ne_native {m : ℕ} (hm : 4 ≤ m) (g : Configuration m)
     (hg : g = a m ∨ g = b m) : c m ≠ g := by
   rcases hg with rfl | rfl
   · intro he
@@ -37,7 +37,7 @@ private theorem c_ne_native {m : ℕ} (hm : 4 ≤ m) (g : Configuration m)
     rw [if_pos (by omega : m - 1 < m)] at hv
     omega
 
-private theorem edge_generator_unique {m : ℕ} (x y g h : Configuration m)
+theorem edge_generator_unique {m : ℕ} (x y g h : Configuration m)
     (hg : g * g = 1) (he : s(x, x * g) = s(y, y * h)) : g = h := by
   rcases Sym2.eq_iff.mp he with ⟨hxy, hend⟩ | ⟨hxy, hend⟩
   · subst y

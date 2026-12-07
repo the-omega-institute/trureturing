@@ -10,6 +10,10 @@ A calorimetric trajectory requires a specified measurement schedule. For a finit
 
 Approximate conservation gives an error bound for a finite-width coherent energy-difference pointer. Each slot contributes its conservation defect times the pointer's root mean square momentum. Sharp intermediate bath projections require a separate spectral separation bound. Their effect on later heat transfer can survive coarse classical reporting.
 
+In a late syndrome check, the terminal readout and syndrome can have calibrated marginals with an unknown joint law. For a binary logical label, the worst jointly attainable Bayes error is the best single-record Bayes error when the joint law ranges over all such couplings. With calibrated joint marginals of the syndrome and all but one terminal bit, the highest-order parity correlation can still vary.
+
+The Bagunu Library entry gives exact three-bit examples with one-way relaxation. Their calibrated marginals and Gibbs-SWAP reset heat laws agree while their joint decoding gains differ. The heat law uses the physical syndrome register, the specified Hamiltonians, and independent Gibbs reset cells.
+
 **Theorem 1.1 (The local thermal identity).**
 
 $$\forall H, beta, sigma, \operatorname{D}\left(sigma, gamma\right) = beta \cdot (\operatorname{E}\left(H, sigma\right) - \operatorname{E}\left(H, gamma\right)) - (\operatorname{S}\left(sigma\right) - \operatorname{S}\left(gamma\right))$$

@@ -494,9 +494,11 @@ theorem finrank_algebraicCurvature4 : Module.finrank ℝ AlgebraicCurvature4 = 2
   let : Module.Free ℝ TracelessRicci4 := Module.Free.of_equiv tracelessRicciCoords.symm
   rw [curvature_ricci_split.finrank_eq, Module.finrank_prod, Module.finrank_prod,
     finrank_weyl4, finrank_tracelessRicci4, Module.finrank_self]
-private def wedge {K : Type*} [Ring K] (u v : Fin 4 → K) (i : PairIndex) : K :=
+/-- The oriented bivector of two four-vectors in the marked pair basis. -/
+def wedge {K : Type*} [Ring K] (u v : Fin 4 → K) (i : PairIndex) : K :=
   u (pairLeft i) * v (pairRight i) - u (pairRight i) * v (pairLeft i)
-private def pairBilinear {K ι : Type*} [CommRing K] [Fintype ι]
+/-- The bilinear pairing of two coordinate vectors through a matrix. -/
+def pairBilinear {K ι : Type*} [CommRing K] [Fintype ι]
     (C : Matrix ι ι K) (u v : ι → K) : K :=
   ∑ i, ∑ j, C i j * u i * v j
 

@@ -61,10 +61,10 @@ proves the literal Robin inequality unconditionally when `5040 < n` and
 `log n < 74500`. Exact startup certificates cover `5040 < n < 720720`;
 the remaining finite logarithmic interval is covered by certified tangents.
 [LargeHeightRobin.lean](https://github.com/kimihiro64/Robin1984/blob/acab1a31f31e0499518a4416b63281e0b4838f9c/Robin1984/Equivalence/LargeHeightRobin.lean)
-proves the large range under an explicit actual RH assumption. The reverse
+proves the large range when supplied with the frozen theorem [riemannHypothesis](../../D5/S3/Zeros/GRH.lean). The reverse
 proof in
 [NicolasLandauRobinBridge.lean](https://github.com/kimihiro64/Robin1984/blob/acab1a31f31e0499518a4416b63281e0b4838f9c/Robin1984/NicolasLandau/NicolasLandauRobinBridge.lean)
-uses the proved actual Nicolas negative oscillation under failure of RH.
+uses the Nicolas oscillation associated with a right-half-strip zero.
 
 The three public proved endpoints in
 [Solution.lean](https://github.com/kimihiro64/Robin1984/blob/acab1a31f31e0499518a4416b63281e0b4838f9c/Solution.lean)
