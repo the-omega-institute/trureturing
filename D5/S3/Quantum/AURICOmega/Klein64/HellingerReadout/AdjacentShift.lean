@@ -7,6 +7,7 @@
    digest: The balanced adjacent-pair mixture of shifts has an exact positive squared Hellinger gap. -/
 
 import D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.ThreeLabels
+import D5.S3.TotalVariation.Hellinger
 
 /-! Exact single-input loss for the equal mixture of two consecutive address shifts. -/
 
@@ -341,7 +342,7 @@ def adjacentPairShiftTarget (e : Fin 3 ↪ ι) : Matrix ι ι ℝ :=
     (physicalReadout (neighboringPairDensity false) +
       physicalReadout (neighboringPairDensity true)))
 
-theorem adjacent_pair_shift_minimum (e : Fin 3 ↪ ι) :
+private theorem adjacent_pair_shift_minimum_core (e : Fin 3 ↪ ι) :
     ∃ Y : Matrix ι ι ℂ, Density Y ∧
       hellingerSq (adjacentPairShiftTarget e) (physicalReadout Y) =
         1 - Real.sqrt (1 - adjacentPairLambda ^ 2) ∧
@@ -392,5 +393,74 @@ theorem adjacent_pair_shift_minimum (e : Fin 3 ↪ ι) :
     mul_le_mul_of_nonneg_left normC (Real.sqrt_nonneg (1 - adjacentPairLambda ^ 2))
   rw [mul_one] at mulBound
   linarith
+
+private theorem density_readout_probability (Y : Matrix ι ι ℂ) (hY : Density Y) :
+    (∀ i j, 0 ≤ physicalReadout Y i j) ∧ ∑ i, ∑ j, physicalReadout Y i j = 1 := by
+  obtain ⟨Q, hQ, hSame⟩ := density_to_psd_sphere Y hY
+  rw [← hSame]
+  have hDen : (Q * Q).trace.re = 1 := by
+    change tracePair Q Q = 1
+    rw [norm_diagonal_sum Q hQ.1.isHermitian, hQ.2, one_pow]
+  constructor
+  · intro i j
+    unfold physicalReadout
+    rw [hDen, div_one]
+    positivity
+  · simp only [physicalReadout, hDen, div_one, ← frobenius_sq, hQ.2, one_pow]
+
+private theorem adjacent_target_probability (e : Fin 3 ↪ ι) :
+    (∀ i j, 0 ≤ adjacentPairShiftTarget e i j) ∧
+      ∑ i, ∑ j, adjacentPairShiftTarget e i j = 1 := by
+  simp only [adjacentPairShiftTarget, ← adjacent_pair_mixture]
+  constructor
+  · intro i j
+    by_cases hi : i ∈ Set.range e
+    · by_cases hj : j ∈ Set.range e
+      · obtain ⟨a, rfl⟩ := hi
+        obtain ⟨b, rfl⟩ := hj
+        rw [extend_table_entry]
+        fin_cases a <;> fin_cases b <;> norm_num [adjacentPairTarget]
+      · rw [extend_table_zero _ _ _ _ (Or.inr hj)]
+    · rw [extend_table_zero _ _ _ _ (Or.inl hi)]
+  · rw [sum_matrix_range e _ (fun i j h => extend_table_zero e adjacentPairTarget i j h)]
+    simp only [extend_table_entry]
+    norm_num [Fin.sum_univ_three, adjacentPairTarget]
+
+omit [DecidableEq ι] in
+private theorem readout_hellinger_le_tv (p q : Matrix ι ι ℝ)
+    (hp : (∀ i j, 0 ≤ p i j) ∧ ∑ i, ∑ j, p i j = 1)
+    (hq : (∀ i j, 0 ≤ q i j) ∧ ∑ i, ∑ j, q i j = 1) :
+    hellingerSq p q ≤ D5.S3.TotalVariation.Pinsker.totalVariation
+      (fun a : ι × ι => p a.1 a.2) (fun a : ι × ι => q a.1 a.2) := by
+  let p' : ι × ι → ℝ := fun a => p a.1 a.2
+  let q' : ι × ι → ℝ := fun a => q a.1 a.2
+  have hp' : (∀ a, 0 ≤ p' a) ∧ ∑ a, p' a = 1 :=
+    ⟨fun a => hp.1 a.1 a.2, by simpa [p', Fintype.sum_prod_type] using hp.2⟩
+  have hq' : (∀ a, 0 ≤ q' a) ∧ ∑ a, q' a = 1 :=
+    ⟨fun a => hq.1 a.1 a.2, by simpa [q', Fintype.sum_prod_type] using hq.2⟩
+  have between := D5.S3.TotalVariation.Hellinger.hellinger_sq_div_two_le_total_variation p' q'
+  rw [D5.S3.TotalVariation.Hellinger.hellinger_sq_eq_two_sub p' q' hp' hq'] at between
+  have eq : 1 - D5.S3.TotalVariation.Bhattacharyya.bhattacharyya p' q' = hellingerSq p q := by
+    simp only [D5.S3.TotalVariation.Bhattacharyya.bhattacharyya, Fintype.sum_prod_type,
+      hellingerSq, p', q']
+  rw [mul_div_cancel_left₀ _ (by norm_num), eq] at between
+  exact between
+
+/-- The exact squared Hellinger optimum also bounds the total variation of every physical output. -/
+theorem adjacent_pair_shift_minimum (e : Fin 3 ↪ ι) :
+    ∃ Y : Matrix ι ι ℂ, Density Y ∧
+      hellingerSq (adjacentPairShiftTarget e) (physicalReadout Y) =
+        1 - Real.sqrt (1 - adjacentPairLambda ^ 2) ∧
+      ∀ Z : Matrix ι ι ℂ, Density Z →
+        1 - Real.sqrt (1 - adjacentPairLambda ^ 2) ≤
+          hellingerSq (adjacentPairShiftTarget e) (physicalReadout Z) ∧
+        1 - Real.sqrt (1 - adjacentPairLambda ^ 2) ≤
+          D5.S3.TotalVariation.Pinsker.totalVariation
+            (fun a : ι × ι => adjacentPairShiftTarget e a.1 a.2)
+            (fun a : ι × ι => physicalReadout Z a.1 a.2) := by
+  obtain ⟨Y, hY, value, lower⟩ := adjacent_pair_shift_minimum_core e
+  refine ⟨Y, hY, value, fun Z hZ => ⟨lower Z hZ, ?_⟩⟩
+  exact (lower Z hZ).trans (readout_hellinger_le_tv _ _ (adjacent_target_probability e)
+    (density_readout_probability Z hZ))
 
 end D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.AdjacentShift

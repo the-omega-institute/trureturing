@@ -16,6 +16,6 @@ internal sealed class Klein64HellingerAdjacentShiftDocument : IScribeDocumentDef
                 H("The exact distance in the parent system"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Average the actual readings of the two consecutive balanced pairs, then extend that target by zero to the whole parent system. The minimum squared Hellinger distance is one minus the square root of one minus the square of the unique negative eigenvalue of its square-root block. The bound is attained."))),
+                Blocks(Paragraph(Text("Average the actual readings of the two consecutive balanced pairs, then extend that target by zero to the whole parent system. The minimum squared Hellinger distance is one minus the square root of one minus the square of the unique negative eigenvalue of its square-root block. The minimum is attained. The same exact constant is a lower bound for the total variation of the target and every physical output distribution."))),
                 DescribeRole.Theorem))));
 }
