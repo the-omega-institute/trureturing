@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The family tail swap and its component identities transport sink labels, paths, weights and complete vertex membership without changing the underlying path data.
+Sink-label casts preserve the underlying path data. The family tail swap exchanges two suffixes, and its component identities describe the resulting paths, weights and vertex membership.
 
 **Definition 1.1 (castSinkPath).**
 
