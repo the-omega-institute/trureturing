@@ -63,11 +63,11 @@ def physical (ts : List ℚ) (v : ℚ) (i j : Address) : ℚ :=
   tail v i * prepend ts base i j
 
 theorem realize (A : Mat) :
-    ∃ (ts : List ℚ) (v : ℚ), Even ts.length ∧ ∀ i j, physical ts v i j = value A i j := by
+    ∃ (ts : List ℚ) (v : ℚ), Even ts.length ∧ ts.length ≤ 76 ∧ ∀ i j, physical ts v i j = value A i j := by
   obtain ⟨B,hb,eb⟩ := base_spec
-  obtain ⟨ts,he,k,hk,ew⟩ := attain (A*B⁻¹)
+  obtain ⟨ts,he,sz,k,hk,ew⟩ := attain (A*B⁻¹)
   obtain ⟨v,hv⟩ := tail_scalar k⁻¹
-  refine ⟨ts,v,he,?_⟩
+  refine ⟨ts,v,he,sz,?_⟩
   have mult : word ts * B = k • A := by
     rw [ew,Matrix.smul_mul,mul_assoc,Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hb),mul_one]
   intro i j
@@ -80,7 +80,7 @@ noncomputable def port (A : Mat) : Table :=
   physical (realize A).choose (realize A).choose_spec.choose
 
 theorem port_eq (A : Mat) (i j : Address) : port A i j = value A i j :=
-  (realize A).choose_spec.choose_spec.2 i j
+  (realize A).choose_spec.choose_spec.2.2 i j
 
 /-- An affine factor at a single terminal, with the second terminal free. -/
 noncomputable def line (a b : ℚ) (i : Address) : ℚ :=

@@ -24,19 +24,24 @@ private def U (b : ℚ) : Mat := !![1,b;0,1]
 def step (t : ℚ) : Mat := !![(t+2)/3*64,(t+2)/3*s;(t-1)/6*s,(t-1)/6*h]
 def word (ts : List ℚ) : Mat := (ts.map step).prod
 
-def Attains (A : Mat) : Prop := ∃ ts : List ℚ, Even ts.length ∧ ∃ k : ℚ, k ≠ 0 ∧ word ts = k • A
+def Attains (A : Mat) (bound : ℕ) : Prop :=
+  ∃ ts : List ℚ, Even ts.length ∧ ts.length ≤ bound ∧ ∃ k : ℚ, k ≠ 0 ∧ word ts = k • A
 
-private theorem unit : Attains 1 := ⟨[],⟨0,rfl⟩,1,one_ne_zero,by simp [word]⟩
+private theorem widen {A : Mat} {m n : ℕ} (p : Attains A m) (le : m ≤ n) : Attains A n := by
+  obtain ⟨xs,ev,sz,rest⟩ := p
+  exact ⟨xs,ev,sz.trans le,rest⟩
 
-private theorem compose {A B : Mat} (ha : Attains A) (hb : Attains B) : Attains (A*B) := by
-  obtain ⟨xs,hx,k,hk,ex⟩ := ha
-  obtain ⟨ys,hy,l,hl,ey⟩ := hb
-  refine ⟨xs++ys,by simpa using hx.add hy,k*l,mul_ne_zero hk hl,?_⟩
+private theorem unit : Attains 1 0 := ⟨[],⟨0,rfl⟩,by decide,1,one_ne_zero,by simp [word]⟩
+
+private theorem compose {A B : Mat} {m n : ℕ} (ha : Attains A m) (hb : Attains B n) : Attains (A*B) (m+n) := by
+  obtain ⟨xs,hx,sx,k,hk,ex⟩ := ha
+  obtain ⟨ys,hy,sy,l,hl,ey⟩ := hb
+  refine ⟨xs++ys,by simpa using hx.add hy,by simpa using Nat.add_le_add sx sy,k*l,mul_ne_zero hk hl,?_⟩
   rw [word,List.map_append,List.prod_append,← word,← word,ex,ey,Matrix.smul_mul,Matrix.mul_smul,smul_smul]
 
-private theorem scale {A : Mat} {k : ℚ} (ha : Attains A) (hk : k ≠ 0) : Attains (k • A) := by
-  obtain ⟨xs,hx,l,hl,eq⟩ := ha
-  refine ⟨xs,hx,l/k,div_ne_zero hl hk,?_⟩
+private theorem scale {A : Mat} {m : ℕ} {k : ℚ} (ha : Attains A m) (hk : k ≠ 0) : Attains (k • A) m := by
+  obtain ⟨xs,hx,sx,l,hl,eq⟩ := ha
+  refine ⟨xs,hx,sx,l/k,div_ne_zero hl hk,?_⟩
   rw [eq,smul_smul,div_mul_cancel₀ _ hk]
 
 private def g : ℚ := -64/h
@@ -58,19 +63,19 @@ private theorem edge (a : ℚ) (ha : 1-2*a ≠ 0) :
 private def κ : ℚ := 4096+g*s*s
 private theorem fixed : 1-2*g ≠ 0 ∧ 1-g ≠ 0 ∧ κ ≠ 0 ∧ h ≠ 0 := by decide +kernel
 
-private theorem two_diag (b : ℚ) (hb : 1-2*(b*g) ≠ 0) : Attains (D b) := by
+private theorem two_diag (b : ℚ) (hb : 1-2*(b*g) ≠ 0) : Attains (D b) 2 := by
   have he : (D (b*g)*gram)*(D g*gram) = κ • D b := by
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [D,gram,κ,g] <;> field_simp [fixed.2.2.2] <;> ring
-  refine ⟨[norm (b*g),norm g],⟨1,rfl⟩,fac (b*g)*fac g*κ,
+  refine ⟨[norm (b*g),norm g],⟨1,rfl⟩,by simp,fac (b*g)*fac g*κ,
     mul_ne_zero (mul_ne_zero (one_div_ne_zero hb) (one_div_ne_zero fixed.1)) fixed.2.2.1,?_⟩
   simp only [word,List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one,edge _ hb,edge _ fixed.1]
   rw [Matrix.smul_mul,Matrix.mul_smul,he,smul_smul,smul_smul,mul_assoc]
 
-private theorem diagonal (b : ℚ) : Attains (D b) := by
+private theorem diagonal (b : ℚ) : Attains (D b) 4 := by
   by_cases ok : 1-2*(b*g) ≠ 0
-  · exact two_diag b ok
+  · exact widen (two_diag b ok) (by decide)
   · have eq : 1-2*(b*g) = 0 := not_ne_iff.mp ok
     have first := two_diag (2*b) (by intro hbad; linarith)
     have second := two_diag (1/2) (by convert fixed.2.1 using 1; ring)
@@ -79,8 +84,8 @@ private theorem diagonal (b : ℚ) : Attains (D b) := by
     rwa [he] at joined
 
 private def P : Mat := gram*gram
-private theorem plain : Attains P := by
-  refine ⟨[-5,-5],⟨1,rfl⟩,1,one_ne_zero,?_⟩
+private theorem plain : Attains P 2 := by
+  refine ⟨[-5,-5],⟨1,rfl⟩,by decide,1,one_ne_zero,?_⟩
   decide +kernel
 
 private def S := P*P
@@ -94,20 +99,20 @@ private def d := lowerSeed 1 1
 private theorem seeds : lowerSeed = !![a,0;b,d] ∧ upperSeed = !![a,b;0,d] ∧
     a ≠ 0 ∧ b ≠ 0 ∧ d ≠ 0 := by decide +kernel
 
-private theorem shears (x : ℚ) : Attains (L x) ∧ Attains (U x) := by
+private theorem shears (x : ℚ) : Attains (L x) 18 ∧ Attains (U x) 18 := by
   by_cases hx : x = 0
   · subst x
     have hL : L 0 = 1 := by decide
     have hU : U 0 = 1 := by decide
-    exact ⟨hL ▸ unit,hU ▸ unit⟩
+    exact ⟨hL ▸ widen unit (by decide),hU ▸ widen unit (by decide)⟩
   let p := x*a/b
   let r := a/(p*d)
   obtain ⟨hl,hu,ha,hb,hd⟩ := seeds
   have hp : p ≠ 0 := div_ne_zero (mul_ne_zero hx ha) hb
   have left := compose (compose (diagonal p) (compose (compose (compose plain plain) (diagonal q)) plain)) (diagonal r)
   have right := compose (compose (diagonal r) (compose (compose plain (diagonal q)) (compose plain plain))) (diagonal p)
-  change Attains (D p * lowerSeed * D r) at left
-  change Attains (D r * upperSeed * D p) at right
+  change Attains (D p * lowerSeed * D r) 18 at left
+  change Attains (D r * upperSeed * D p) 18 at right
   have eL : D p * lowerSeed * D r = a • L x := by
     rw [hl]
     ext i j
@@ -120,7 +125,7 @@ private theorem shears (x : ℚ) : Attains (L x) ∧ Attains (U x) := by
   rw [eU] at right
   simpa [smul_smul,ha] using And.intro (scale left (inv_ne_zero ha)) (scale right (inv_ne_zero ha))
 
-private theorem pivot (A : Mat) (hp : A 0 0 ≠ 0) : Attains A := by
+private theorem pivot (A : Mat) (hp : A 0 0 ≠ 0) : Attains A 40 := by
   let p := A 0 0
   have known := scale (compose (compose (shears (A 1 0/p)).1 (diagonal (A.det/p^2)))
     (shears (A 0 1/p)).2) hp
@@ -130,9 +135,9 @@ private theorem pivot (A : Mat) (hp : A 0 0 ≠ 0) : Attains A := by
     ring
   rwa [eq] at known
 
-private theorem firstColumn (A : Mat) (hn : A 0 0 ≠ 0 ∨ A 1 0 ≠ 0) : Attains A := by
+private theorem firstColumn (A : Mat) (hn : A 0 0 ≠ 0 ∨ A 1 0 ≠ 0) : Attains A 58 := by
   by_cases good : A 0 0 ≠ 0
-  · exact pivot A good
+  · exact widen (pivot A good) (by decide)
   · have zero : A 0 0 = 0 := not_ne_iff.mp good
     have nonzero : (U 1*A) 0 0 ≠ 0 := by
       simpa [U,Matrix.mul_apply,Fin.sum_univ_two,zero] using hn.resolve_left good
@@ -142,9 +147,9 @@ private theorem firstColumn (A : Mat) (hn : A 0 0 ≠ 0 ∨ A 1 0 ≠ 0) : Attai
 
 /-- Singular matrices use the raw rank-one edge through D 0. This also
 covers the identically zero factor. All paths have even length. -/
-theorem attain (A : Mat) : Attains A := by
+theorem attain (A : Mat) : Attains A 76 := by
   by_cases first : A 0 0 ≠ 0 ∨ A 1 0 ≠ 0
-  · exact firstColumn A first
+  · exact widen (firstColumn A first) (by decide)
   push Not at first
   by_cases second : A 0 1 ≠ 0 ∨ A 1 1 ≠ 0
   · have shifted : (A*L 1) 0 0 ≠ 0 ∨ (A*L 1) 1 0 ≠ 0 := by
@@ -157,9 +162,9 @@ theorem attain (A : Mat) : Attains A := by
       ext i j
       fin_cases i <;> fin_cases j <;> simp [first.1,first.2,second.1,second.2]
     let swap : Mat := !![0,1;1,0]
-    have hs : Attains swap := firstColumn _ (Or.inr (by decide))
+    have hs : Attains swap 58 := firstColumn _ (Or.inr (by decide))
     have kill : D 0*swap*D 0 = 0 := by decide +kernel
     rw [z,← kill]
-    exact compose (compose (diagonal 0) hs) (diagonal 0)
+    exact widen (compose (compose (diagonal 0) hs) (diagonal 0)) (by decide)
 
 end D5.S3.Geometry.AngularReadouts.EvenAngularWords
