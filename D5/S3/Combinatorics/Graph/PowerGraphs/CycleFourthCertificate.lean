@@ -6,7 +6,10 @@
    utility: none
    digest: Excludes low-cost split runs in cyclic binary words with four-bit history. -/
 
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Data.Fintype.Fin
+import Mathlib.Tactic.Abel
 import Lean.Elab.Tactic.Omega
 
 /-! # A finite certificate for the fourth-power cycle deficit -/
@@ -19,6 +22,9 @@ abbrev Word := Fin 16
 
 private def digit (b : Bool) : Nat :=
   if b then 1 else 0
+
+private theorem digit_eq_toNat (b : Bool) : digit b = b.toNat := by
+  cases b <;> rfl
 
 private def bit (w : Word) (i : Nat) : Nat :=
   (w.val / 2 ^ i) % 2
@@ -253,5 +259,112 @@ theorem closedWalk_not_cost_le_ten (s : Word) (bs : List Bool)
   exact safe_sound s bs (start s) 48 hfuel (certificate s) hclosed hcost
     ⟨hclosed, Nat.min_eq_left hlen, Nat.min_eq_left hzeros,
       Nat.min_eq_left hones, Nat.min_eq_left hrises⟩
+
+
+open scoped BigOperators Fin.NatCast
+
+private def encode (a b c d : Bool) : Word :=
+  shift (shift (shift (shift 0 a) b) c) d
+
+private theorem encode_step : ∀ a b c d e : Bool,
+    shift (encode a b c d) e = encode b c d e := by decide
+
+private theorem encode_charge : ∀ a b c d e : Bool,
+    charge (encode a b c d) e =
+      digit (e && !d) + digit (e && !c) + digit (e && !b) + digit (e && !a) := by
+  decide
+
+private theorem encode_rise : ∀ a b c d e : Bool,
+    rise (encode a b c d) e = digit (e && !d) := by decide
+
+private def history {n : Nat} [NeZero n] (w : Fin n → Bool) (i : Fin n) : Word :=
+  encode (w (i - 4)) (w (i - 3)) (w (i - 2)) (w (i - 1))
+
+private theorem advance_history {n : Nat} [NeZero n] (w : Fin n → Bool) (i : Fin n) :
+    shift (history w i) (w i) = history w (i + 1) := by
+  rw [history, encode_step, history]
+  have h₄ : i + 1 - 4 = i - 3 := by
+    rw [show (4 : Fin n) = 1 + 3 from Nat.cast_add 1 3]
+    abel
+  have h₃ : i + 1 - 3 = i - 2 := by
+    rw [show (3 : Fin n) = 1 + 2 from Nat.cast_add 1 2]
+    abel
+  have h₂ : i + 1 - 2 = i - 1 := by
+    rw [show (2 : Fin n) = 1 + 1 from Nat.cast_add 1 1]
+    abel
+  rw [h₄, h₃, h₂, add_sub_cancel_right]
+
+/-- One unit for each of the four preceding cyclic positions colored zero
+when the current position is colored one. -/
+def cyclicCharge {n : Nat} [NeZero n] (w : Fin n → Bool) (i : Fin n) : Nat :=
+  (w i && !w (i - 1)).toNat + (w i && !w (i - 2)).toNat +
+    (w i && !w (i - 3)).toNat + (w i && !w (i - 4)).toNat
+
+private def inputs {n : Nat} [NeZero n] (w : Fin n → Bool) : Nat → List Bool
+  | 0 => []
+  | j + 1 => inputs w j ++ [w (j : Fin n)]
+
+private theorem run_append (p : State) (xs ys : List Bool) :
+    run p (xs ++ ys) = run (run p xs) ys := by
+  induction xs generalizing p with
+  | nil => rfl
+  | cons b bs ih => exact ih (advance p b)
+
+private theorem run_prefix {n : Nat} [NeZero n] (w : Fin n → Bool) (j : Nat) :
+    let p := run (start (history w 0)) (inputs w j)
+    p.word = history w (j : Fin n) ∧ p.len = j ∧
+      p.zeros = ∑ k ∈ Finset.range j, digit (!w (k : Fin n)) ∧
+      p.ones = ∑ k ∈ Finset.range j, digit (w (k : Fin n)) ∧
+      p.rises = ∑ k ∈ Finset.range j,
+        digit (w (k : Fin n) && !w ((k : Fin n) - 1)) ∧
+      p.cost = ∑ k ∈ Finset.range j, cyclicCharge w (k : Fin n) := by
+  induction j with
+  | zero => simp [run, start, inputs]
+  | succ j ih =>
+    dsimp only at ih ⊢
+    obtain ⟨hword, hlen, hzeros, hones, hrises, hcost⟩ := ih
+    rw [inputs, run_append]
+    simp only [run, advance, hword, hlen, hzeros, hones, hrises, hcost,
+      Finset.sum_range_succ, Nat.cast_add, Nat.cast_one, advance_history]
+    simp [history, encode_rise, encode_charge, cyclicCharge, digit_eq_toNat]
+
+private theorem sum_cast_range {n : Nat} [NeZero n] (f : Fin n → Nat) :
+    (∑ j ∈ Finset.range n, f (j : Fin n)) = ∑ i : Fin n, f i := by
+  rw [Finset.sum_fin_eq_sum_range]
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [dif_pos (Finset.mem_range.mp hj)]
+  congr 1
+  apply Fin.ext
+  rw [Fin.val_natCast]
+  exact Nat.mod_eq_of_lt (Finset.mem_range.mp hj)
+
+/-- A cyclic word with two rises and at least five positions of each color
+has total charge at least eleven when its length is at least eleven. -/
+theorem cyclic_not_charge_le_ten {n : Nat} [NeZero n] (w : Fin n → Bool)
+    (hlen : 11 ≤ n)
+    (hzeros : 5 ≤ ∑ i : Fin n, (!w i).toNat)
+    (hones : 5 ≤ ∑ i : Fin n, (w i).toNat)
+    (hrises : 2 ≤ ∑ i : Fin n, (w i && !w (i - 1)).toNat) :
+    ¬ (∑ i : Fin n, cyclicCharge w i) ≤ 10 := by
+  obtain ⟨hword, hlength, hz, ho, hr, hc⟩ := run_prefix w n
+  rw [show (n : Fin n) = 0 by simp] at hword
+  simp only [digit_eq_toNat] at hz ho hr
+  rw [sum_cast_range (fun i => (!w i).toNat)] at hz
+  rw [sum_cast_range (fun i => (w i).toNat)] at ho
+  rw [sum_cast_range (fun i => (w i && !w (i - 1)).toNat)] at hr
+  rw [sum_cast_range (cyclicCharge w)] at hc
+  intro hcost
+  refine closedWalk_not_cost_le_ten (history w 0) (inputs w n) hword ?_ ?_ ?_ ?_ ?_
+  · rw [hlength]
+    exact hlen
+  · rw [hz]
+    exact hzeros
+  · rw [ho]
+    exact hones
+  · rw [hr]
+    exact hrises
+  · rw [hc]
+    exact hcost
 
 end D5.S3.Combinatorics.Graph.PowerGraphs.CycleFourthCertificate

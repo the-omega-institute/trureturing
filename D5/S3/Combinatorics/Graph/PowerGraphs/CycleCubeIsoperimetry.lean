@@ -22,10 +22,11 @@ open CycleSquareIsoperimetry (IsInterval count count_add stepEdges edgeEmbedding
 open scoped Fin.NatCast
 
 
-private abbrev V (m : ℕ) := Fin (m + 8)
+abbrev V (m : ℕ) := Fin (m + 8)
 variable {m : ℕ}
 
-private theorem dist_eq_min (x y : V m) :
+/-- The distance is the smaller of the two oriented offsets around the cycle. -/
+theorem dist_eq_min (x y : V m) :
     (SimpleGraph.cycleGraph (m + 8)).dist x y = min (y - x).val (x - y).val := by
   rw [show (SimpleGraph.cycleGraph (m + 8)).dist x y =
     WellCoveredPowerCliqueProduct.cycleMetric (m + 8) x y from
@@ -43,7 +44,7 @@ private theorem dist_eq_min (x y : V m) :
     rw [Fin.coe_sub_iff_le.mpr h.le, Fin.coe_sub_iff_lt.mpr h, min_comm]
     omega
 
-private noncomputable abbrev cube (m : ℕ) := graphPower (SimpleGraph.cycleGraph (m + 8)) 3
+noncomputable abbrev cube (m : ℕ) := graphPower (SimpleGraph.cycleGraph (m + 8)) 3
 
 private theorem adj_iff_dist (x y : V m) :
     (cube m).Adj x y ↔ x ≠ y ∧ min (y - x).val (x - y).val ≤ 3 := by
@@ -82,8 +83,10 @@ private theorem adj_iff_steps (x y : V m) :
     fun h => h.elim (fun ⟨h₁, h₂⟩ => ⟨h₁, Or.inl h₂⟩)
     (fun ⟨h₁, h₂⟩ => ⟨h₁.symm, Or.inr h₂⟩)⟩
 
-private local instance instCubeAdj : DecidableRel (cube m).Adj :=
+@[instance_reducible] def instCubeAdj : DecidableRel (cube m).Adj :=
   fun x y => decidable_of_iff _ (adj_iff_steps x y).symm
+
+attribute [local instance] instCubeAdj
 
 /-- The number of undirected edges induced by a vertex set in the third power. -/
 noncomputable def edgeCount (U : Finset (Fin (m + 8))) : ℕ :=
@@ -126,7 +129,8 @@ private theorem edgeStarts_disjoint (U : Finset (V m)) {d e : ℕ}
     apply add_left_cancel (a := x)
     rw [← add_assoc, ← hxy, hyx, add_zero]
 
-private theorem edgeCount_eq_forward_counts (U : Finset (V m)) :
+/-- The three forward offsets count every induced edge in the cube once. -/
+theorem edgeCount_eq_forward_counts (U : Finset (V m)) :
     edgeCount U = stepEdges U 1 + stepEdges U 2 + stepEdges U 3 := by
   let S₁ := edgeStarts U 1 (by decide) (by decide)
   let S₂ := edgeStarts U 2 (by decide) (by decide)
