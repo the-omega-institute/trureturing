@@ -47,11 +47,9 @@ private theorem erased_fails : ¬ arena.{u, v}.Law erased := by
   let zeroX : ℕ → E := fun _ => 0
   let zeroY : ℕ → F := fun _ => 0
   have zeroLimitX : Tendsto (fun n => ‖zeroX n - ((0 : ℝ) : ℂ) • zeroX n‖)
-      atTop (𝓝 0) := by simpa [zeroX] using
-        (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0))
+      atTop (𝓝 0) := by simp [zeroX]
   have zeroLimitY : Tendsto (fun n => ‖zeroY n - ((0 : ℝ) : ℂ) • zeroY n‖)
-      atTop (𝓝 0) := by simpa [zeroY] using
-        (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0))
+      atTop (𝓝 0) := by simp [zeroY]
   have impossible := law (E := E) (F := F) (0 : E →L[ℂ] F)
     zeroX zeroX zeroY zeroY 0 1 1
     (by simp [zeroX]) (by simp [zeroY]) zeroLimitX zeroLimitY
