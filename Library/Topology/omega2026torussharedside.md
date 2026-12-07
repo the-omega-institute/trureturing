@@ -476,3 +476,27 @@ excludes five-face minimum carriers at exterior boundary rank
 eight. The four-face alternative remains open.
 
 [Strip reduction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7474869193) · [Central omitted-label exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7475277041)
+
+## Four-face minimum carriers at rank eight
+
+In the three-component shared-side branch both original anchors
+cover the common carrier exterior labels. A transverse edge
+between two covered labels excludes both original anchor pairs
+from its reverse link. For a defective chart the actual mixed
+cofaces exclude its two mates, leaving at most one neighbour at
+the boundary of the exterior part. Its weight vanishes by
+augmentation. The full period, including exterior-exterior
+edges, vanishes by integrating the actual spoke potential from
+an endpoint of the reverse-link edge.
+
+This excludes components of projected rank at most two,
+rank-three bases on four labels, and common-seam bases. The
+rank-three strip is excluded by the signed terminal sums and
+the opposite private edges. A surviving four-face carrier
+requires one connected rank-four transverse component without
+a common-seam basis. Gauging at the one possible outside label
+from a supplying anchor mate would make the supplied face a
+fifth independent planar row. Thus neither original anchor
+supplies a mixed coface over a nonplanar exterior triangle.
+
+[Four-face projection reduction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7476014402)
