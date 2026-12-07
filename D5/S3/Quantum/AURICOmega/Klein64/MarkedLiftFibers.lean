@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Quantum/AURICOmega/Klein64/MarkedLiftFibers
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [gid:D5/S3/Quantum/AURICOmega/Klein64MarkedOrbits, gid:D5/S3/Quantum/AURICOmega/Klein64ProjectiveMarkedOrbits]
+   anchors: []
    utility: none
    digest: Forgetting the two central signs has exact fibers on the marked native Klein64 orbit quotients. -/
 
