@@ -2068,6 +2068,210 @@ private theorem off_path_adjacent_incidence_le_one [Fintype V]
   exact ⟨Finset.card_le_one.mpr (fun _ hv _ hw => (same hv ht).trans (same hw ht).symm),
     Finset.card_le_one.mpr (fun _ hv _ hw => (same hu hv).symm.trans (same hu hw))⟩
 
+-- The descendant set of v consists of the vertices on its side of the parent edge.
+private noncomputable def cutSubtree [Fintype V] (T : SimpleGraph V) (p v : V) : Finset V :=
+  Finset.univ.filter fun w => (T.deleteEdges {s(p, v)}).Reachable v w
+
+private theorem mem_cutSubtree [Fintype V] {T : SimpleGraph V} {p v w : V} :
+    w ∈ cutSubtree T p v ↔ (T.deleteEdges {s(p, v)}).Reachable v w := by
+  simp [cutSubtree]
+
+private theorem cutSubtree_child_subset [Fintype V] {T : SimpleGraph V} (hT : T.IsTree)
+    {p v c : V} (hvc : T.Adj v c) (hcp : c ≠ p) : cutSubtree T v c ⊆ cutSubtree T p v := by
+  intro w hw
+  have hsep := not_reachable_across_tree_cut hT hvc Reachable.rfl Reachable.rfl
+  have hw' := reachable_delete_edge_of_not_reachable (z := p) (mem_cutSubtree.mp hw)
+    (fun h => hsep h.symm)
+  have hreach : (T.deleteEdges {s(p, v)}).Reachable c w := by
+    rw [Sym2.eq_swap (a := v) (b := p)] at hw'
+    exact hw'.mono (deleteEdges_mono (deleteEdges_le _))
+  have he : (T.deleteEdges {s(p, v)}).Adj v c := deleteEdges_adj.mpr
+    ⟨hvc, fun h => (Sym2.eq_iff.mp h).elim (fun h => hvc.ne h.2.symm) (fun h => hcp h.2)⟩
+  exact mem_cutSubtree.mpr (he.reachable.trans hreach)
+
+private theorem cutSubtree_sum [Fintype V] [DecidableEq V] {T : SimpleGraph V} (hT : T.IsTree)
+    {p v : V} (f : V → ℤ) :
+    (∑ w ∈ cutSubtree T p v, f w) =
+      f v + ∑ c ∈ (T.neighborFinset v).erase p, ∑ w ∈ cutSubtree T v c, f w := by
+  let C := (T.neighborFinset v).erase p
+  have hn {c : V} (hc : c ∈ C) : c ≠ p ∧ T.Adj v c := by simpa [C] using hc
+  have hroot {c : V} (hc : c ∈ C) : v ∉ cutSubtree T v c := fun h =>
+    not_reachable_across_tree_cut hT (hn hc).2 Reachable.rfl Reachable.rfl
+      (mem_cutSubtree.mp h).symm
+  have hdisj : Set.PairwiseDisjoint (↑C : Set V) (cutSubtree T v) := by
+    intro c hc d hd hcd
+    apply Finset.disjoint_left.mpr
+    intro w hwc hwd
+    have hw' := mem_cutSubtree.mp (cutSubtree_child_subset hT (hn hd).2 hcd.symm hwd)
+    rw [Sym2.eq_swap (a := c) (b := v)] at hw'
+    exact not_reachable_across_tree_cut hT (hn hc).2 hw' (mem_cutSubtree.mp hwc)
+      Reachable.rfl
+  have hpart : cutSubtree T p v = insert v (C.biUnion (cutSubtree T v)) := by
+    ext w
+    rw [Finset.mem_insert, Finset.mem_biUnion]
+    refine ⟨fun hw => ?_, fun hw => ?_⟩
+    · by_cases hwv : w = v
+      · exact Or.inl hwv
+      obtain ⟨q, hq⟩ := (mem_cutSubtree.mp hw).exists_isPath
+      have hqn : ¬q.Nil := fun h => hwv h.eq.symm
+      have he := deleteEdges_adj.mp (q.adj_snd hqn)
+      have hcp : q.snd ≠ p := fun h => he.2 (by
+        rw [h, Sym2.eq_swap (a := v) (b := p)]
+        exact Set.mem_singleton _)
+      let tail := q.tail.mapLe (deleteEdges_le {s(p, v)})
+      have htrail := hq.isTrail.edges_nodup
+      rw [← q.cons_tail_eq hqn, Walk.edges_cons, List.nodup_cons] at htrail
+      exact Or.inr ⟨q.snd, by simp [C, hcp, he.1], mem_cutSubtree.mpr
+        (reachable_deleteEdges_iff_exists_walk.mpr
+          ⟨tail, by simpa only [tail, Walk.edges_mapLe_eq_edges] using htrail.1⟩)⟩
+    · rcases hw with rfl | ⟨c, hc, hw⟩
+      · exact mem_cutSubtree.mpr Reachable.rfl
+      · exact cutSubtree_child_subset hT (hn hc).2 (hn hc).1 hw
+  rw [hpart, Finset.sum_insert (fun h => by
+    obtain ⟨c, hc, hv⟩ := Finset.mem_biUnion.mp h
+    exact hroot hc hv), Finset.sum_biUnion hdisj]
+
+private noncomputable def leafIncidence [Fintype V] (G : SimpleGraph V) {X : Finset V}
+    (U : Finset (↑X : Type _)) (v : (↑X : Type _)) : ℕ :=
+  #(U.filter fun u => G.Adj u.val v.val)
+
+private noncomputable def subtreeScore [Fintype V] (G : SimpleGraph V) {X : Finset V}
+    (T : SimpleGraph (↑X : Type _)) (U : Finset (↑X : Type _)) (p v : (↑X : Type _)) : ℤ :=
+  ∑ w ∈ cutSubtree T p v, (1 - (leafIncidence G U w : ℤ))
+
+-- The score of every descendant subtree, with the tight-edge premise at heavy vertices.
+private theorem off_path_subtree_incidence_bounds [Fintype V]
+    {G : SimpleGraph V} {k : ℕ} (hk : 3 ≤ k) {X : Finset V}
+    {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
+    (hdeg : ∀ v, T.degree v ≤ k)
+    (hmin : ∀ R, IsBoundedTreeOn G k X R → #(leaves T) ≤ #(leaves R))
+    {s r : (↑X : Type _)} (hsr : T.Adj s r) (hs : 3 ≤ T.degree s)
+    (U : Finset (↑X : Type _)) (hUc : #U ≤ k)
+    (hU : ∀ u ∈ U, T.degree u = 1 ∧ (T.deleteEdges {s(s, r)}).Reachable s u)
+    (hno : ∀ u ∈ U, ∀ v, T.degree v = 1 → ¬ G.Adj u.val v.val)
+    (htight : ∀ v ∈ cutSubtree T s r, 2 ≤ leafIncidence G U v → T.degree v < k →
+      ∃ c, T.Adj v c ∧ T.degree v + T.degree c = k + 2) :
+    let m := leafIncidence G U
+    let S := subtreeScore G T U
+    (1 ≤ S s r ∧ (3 ≤ T.degree r → (T.degree r : ℤ) ≤ S s r)) ∧
+      ∀ p v, T.Adj p v → (p = s ∨ p ∈ cutSubtree T s r) →
+        cutSubtree T p v ⊆ cutSubtree T s r →
+        0 ≤ S p v ∧ (m v < 2 ∨ T.degree v < k → 1 ≤ S p v) ∧
+          (m v = 0 → 3 ≤ T.degree v → (T.degree v : ℤ) ≤ S p v) := by
+  intro m S
+  let Q := cutSubtree T s r
+  have incidence {v : (↑X : Type _)} (hv : 0 < m v) : ∃ u ∈ U, G.Adj u.val v.val := by
+    obtain ⟨u, hu⟩ := Finset.card_pos.mp hv
+    exact ⟨u, Finset.mem_filter.mp hu⟩
+  have outside {u : (↑X : Type _)} (hu : u ∈ U) : u ∉ Q := fun h =>
+    not_reachable_across_tree_cut hT.2.1 hsr (hU u hu).2 (mem_cutSubtree.mp h) Reachable.rfl
+  have parent_two {p v : (↑X : Type _)} (hpv : T.Adj p v) (hp : p = s ∨ p ∈ Q)
+      (hsub : cutSubtree T p v ⊆ Q) (hm : 0 < m v) : T.degree p = 2 := by
+    obtain ⟨u, hu, huv⟩ := incidence hm
+    have hup : u ≠ p := by
+      rcases hp with rfl | hp
+      · intro h
+        have hd := (hU u hu).1
+        rw [h] at hd
+        omega
+      · exact fun h => outside hu (h.symm ▸ hp)
+    exact degree_eq_two_of_leaf_adj_to_child (by omega) hT hdeg hmin hpv hup
+      (hU u hu).1 huv (fun h => outside hu (hsub (mem_cutSubtree.mpr h)))
+  have bounds (n : ℕ) (p v : (↑X : Type _)) (hpv : T.Adj p v) (hp : p = s ∨ p ∈ Q)
+      (hsub : cutSubtree T p v ⊆ Q) (hn : #(cutSubtree T p v) = n) :
+      0 ≤ S p v ∧ (m v < 2 ∨ T.degree v < k → 1 ≤ S p v) ∧
+        (m v = 0 → 3 ≤ T.degree v → (T.degree v : ℤ) ≤ S p v) := by
+    induction n using Nat.strong_induction_on generalizing p v with
+    | h n ih =>
+      let C := (T.neighborFinset v).erase p
+      have hvc {c : (↑X : Type _)} (hc : c ∈ C) : c ≠ p ∧ T.Adj v c := by
+        simpa [C] using hc
+      have hvQ : v ∈ Q := hsub (mem_cutSubtree.mpr Reachable.rfl)
+      have child_sub {c : (↑X : Type _)} (hc : c ∈ C) :
+          cutSubtree T v c ⊆ cutSubtree T p v :=
+        cutSubtree_child_subset hT.2.1 (hvc hc).2 (hvc hc).1
+      have child_bounds {c : (↑X : Type _)} (hc : c ∈ C) := by
+        have hlt : #(cutSubtree T v c) < n := by
+          rw [← hn]
+          apply Finset.card_lt_card
+          refine Finset.ssubset_iff_subset_ne.mpr ⟨child_sub hc, ?_⟩
+          intro he
+          have hv : v ∈ cutSubtree T v c := he ▸ mem_cutSubtree.mpr Reachable.rfl
+          exact not_reachable_across_tree_cut hT.2.1 (hvc hc).2 Reachable.rfl Reachable.rfl
+            (mem_cutSubtree.mp hv).symm
+        exact ih _ hlt v c (hvc hc).2 (Or.inr hvQ) ((child_sub hc).trans hsub) rfl
+      have child_empty (hbranch : 3 ≤ T.degree v) {c : (↑X : Type _)} (hc : c ∈ C) :
+          m c = 0 := by
+        by_contra! h
+        have := parent_two (hvc hc).2 (Or.inr hvQ) ((child_sub hc).trans hsub) (by omega)
+        omega
+      have adjacent_light (hm : 0 < m v) {c : (↑X : Type _)} (hc : c ∈ C)
+          (hmc : 0 < m c) : m v ≤ 1 ∧ m c ≤ 1 :=
+        off_path_adjacent_incidence_le_one (by omega) hT hdeg hmin hsr hs (hvc hc).2
+          (mem_cutSubtree.mp hvQ)
+          (mem_cutSubtree.mp (hsub (child_sub hc (mem_cutSubtree.mpr Reachable.rfl))))
+          U hU (Finset.card_pos.mp hm) (Finset.card_pos.mp hmc)
+      have child_light (hm : 0 < m v) {c : (↑X : Type _)} (hc : c ∈ C) : m c < 2 := by
+        by_cases hmc : 0 < m c
+        · exact Nat.lt_succ_of_le (adjacent_light hm hc hmc).2
+        · omega
+      have hscore : S p v = 1 - (m v : ℤ) + ∑ c ∈ C, S v c := by
+        simpa only [S, C, m, subtreeScore] using
+          cutSubtree_sum hT.2.1 (p := p) (v := v) (fun w => 1 - (leafIncidence G U w : ℤ))
+      have hcard : #C = T.degree v - 1 := by
+        dsimp [C]
+        rw [Finset.card_erase_of_mem ((T.mem_neighborFinset v p).mpr hpv.symm),
+          card_neighborFinset_eq_degree]
+      have sum_ones {D : Finset (↑X : Type _)} (h : ∀ c ∈ D, 1 ≤ S v c) :
+          (#D : ℤ) ≤ ∑ c ∈ D, S v c := by
+        simpa using Finset.sum_le_sum h
+      have hmCap : m v ≤ k := (Finset.card_filter_le _ _).trans hUc
+      have hpos : 0 < T.degree v := (T.degree_pos_iff_exists_adj v).mpr ⟨p, hpv.symm⟩
+      by_cases hm : m v = 0
+      · have hsum : 0 ≤ ∑ c ∈ C, S v c := Finset.sum_nonneg fun c hc => (child_bounds hc).1
+        refine ⟨by omega, fun _ => by omega, fun _ hbranch => ?_⟩
+        have hsum := sum_ones (D := C) fun c hc =>
+          (child_bounds hc).2.1 (Or.inl (by rw [child_empty hbranch hc]; decide))
+        omega
+      have hmPos : 0 < m v := by omega
+      obtain ⟨u, hu, huv⟩ := incidence hmPos
+      have hvDeg : 2 ≤ T.degree v := by
+        have hne : T.degree v ≠ 1 := fun h => hno u hu v h huv
+        omega
+      by_cases hmOne : m v = 1
+      · have hsum := sum_ones (D := C) fun c hc =>
+          (child_bounds hc).2.1 (Or.inl (child_light hmPos hc))
+        exact ⟨by omega, fun _ => by omega, fun h => (hm h).elim⟩
+      by_cases hvMax : T.degree v = k
+      · have hbranch : 3 ≤ T.degree v := by omega
+        have hsum := sum_ones (D := C) fun c hc =>
+          (child_bounds hc).2.1 (Or.inl (by rw [child_empty hbranch hc]; decide))
+        exact ⟨by omega, fun h => by omega, fun h => (hm h).elim⟩
+      have hmHeavy : 2 ≤ m v := by omega
+      obtain ⟨c, he, htc⟩ := htight v hvQ hmHeavy (lt_of_le_of_ne (hdeg v) hvMax)
+      have hpTwo := parent_two hpv hp hsub hmPos
+      have hcDeg : 3 ≤ T.degree c := by have := hdeg v; omega
+      have hcp : c ≠ p := fun h => by rw [h] at hcDeg; omega
+      have hc : c ∈ C := Finset.mem_erase.mpr ⟨hcp, (T.mem_neighborFinset v c).mpr he⟩
+      have hmc : m c = 0 := by
+        by_contra! h
+        have := (adjacent_light hmPos hc (by omega)).1
+        omega
+      have hcScore := (child_bounds hc).2.2 hmc hcDeg
+      have hsum := sum_ones (D := C.erase c) fun b hb =>
+        (child_bounds (Finset.mem_of_mem_erase hb)).2.1
+          (Or.inl (child_light hmPos (Finset.mem_of_mem_erase hb)))
+      rw [Finset.card_erase_of_mem hc] at hsum
+      have hsplit := Finset.sum_erase_add C (S v) hc
+      exact ⟨by omega, fun _ => by omega, fun h => (hm h).elim⟩
+  have all p v hpv hp hsub := bounds #(cutSubtree T p v) p v hpv hp hsub rfl
+  have hrZero : m r = 0 := by
+    by_contra! h
+    have := parent_two hsr (Or.inl rfl) (Finset.Subset.refl _) (by omega)
+    omega
+  have hr := all s r hsr (Or.inl rfl) (Finset.Subset.refl _)
+  exact ⟨⟨hr.2.1 (Or.inl (by omega)), hr.2.2 hrZero⟩, all⟩
+
 private noncomputable def tightNeighbors [Fintype V] (T : SimpleGraph V) (k : ℕ) (y : V) :
     Finset V :=
   (T.neighborFinset y).filter fun x => T.degree x + T.degree y = k + 2
