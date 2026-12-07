@@ -8,6 +8,7 @@
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
 
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
 
