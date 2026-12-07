@@ -14,6 +14,14 @@ triage: anchor
 
 # The independence order on triangle-free graphs
 
+## Verified locator
+
+DOI: 10.30538/psrp-odam2022.0077
+
+Source: https://arxiv.org/abs/2006.05511v2
+
+In arXiv v2, Conjecture 5.5 appears in §5, printed p. 23, and the independence-polynomial order is defined in §2, printed p. 3.
+
 Beaton and Cameron state Conjecture 5.5 in §5, printed p. 23 of arXiv:2006.05511v2. For every nonempty connected triangle-free simple graph $G$ on $n$ vertices, it asks for $P_n\preceq G\preceq B_n$, where $P_n$ is the path and $B_n=K_{\lceil n/2\rceil,\lfloor n/2\rfloor}$. Write $I(H,x)$ for the independence polynomial of $H$ and $\xi(H)$ for its greatest real zero. The two inequalities are
 \[
 \begin{aligned}
