@@ -23,16 +23,16 @@ open Set Filter
 open scoped Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (normalizedCost)
 
-private def R (r : ℝ) : ℝ := 1 / (r^2*(1-r))
-private def H (r : ℝ) : ℝ := 1/(1-r)-2/r
-private def Rr (r : ℝ) : ℝ := R r * H r
-private def Rrr (r : ℝ) : ℝ := R r * (H r^2+1/(1-r)^2+2/r^2)
-private def E (t r s : ℝ) : ℝ := (1+s)*R r - t/(4*r)
-private def Er (t r s : ℝ) : ℝ := (1+s)*Rr r-t*R r/(2*s)+t/(4*r^2)
-private def Et (r s : ℝ) : ℝ := -r*R r/(2*s)-1/(4*r)
-private def Err (t r s : ℝ) : ℝ :=
+def R (r : ℝ) : ℝ := 1 / (r^2*(1-r))
+def H (r : ℝ) : ℝ := 1/(1-r)-2/r
+def Rr (r : ℝ) : ℝ := R r * H r
+def Rrr (r : ℝ) : ℝ := R r * (H r^2+1/(1-r)^2+2/r^2)
+def E (t r s : ℝ) : ℝ := (1+s)*R r - t/(4*r)
+def Er (t r s : ℝ) : ℝ := (1+s)*Rr r-t*R r/(2*s)+t/(4*r^2)
+def Et (r s : ℝ) : ℝ := -r*R r/(2*s)-1/(4*r)
+def Err (t r s : ℝ) : ℝ :=
   (1+s)*Rrr r-t*Rr r/s-t^2*R r/(4*s^3)-t/(2*r^3)
-private def Ert (t r s : ℝ) : ℝ :=
+def Ert (t r s : ℝ) : ℝ :=
   -(R r+r*Rr r)/(2*s)-t*r*R r/(4*s^3)+1/(4*r^2)
 
 private theorem root_r {t r : ℝ} (hs : 0 < 1-t*r) :
@@ -63,7 +63,7 @@ private theorem R_deriv {r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) :
     field_simp [hr.1.ne', (sub_pos.mpr hr.2).ne']
     ring
 
-private theorem F_radial {t r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) (hs : 0 < 1-t*r) :
+theorem F_radial {t r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) (hs : 0 < 1-t*r) :
     HasDerivAt (normalizedCost t) (Er t r (Real.sqrt (1-t*r))) r := by
   have h₁ := ((root_r hs).const_add 1).fun_mul (R_deriv hr)
   have h₂ := (hasDerivAt_const r t).fun_div ((hasDerivAt_id r).const_mul (4:ℝ))
@@ -77,7 +77,7 @@ private theorem F_radial {t r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) (hs : 0 < 1-t*r)
     field_simp [hr.1.ne', (sub_pos.mpr hr.2).ne', (Real.sqrt_pos.2 hs).ne']
     ring
 
-private theorem F_scale {t r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) (hs : 0 < 1-t*r) :
+theorem F_scale {t r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) (hs : 0 < 1-t*r) :
     HasDerivAt (fun u => normalizedCost u r) (Et r (Real.sqrt (1-t*r))) t := by
   have h₁ := ((root_t hs).const_add 1).mul_const (R r)
   have h₂ := (hasDerivAt_id t).div_const (4*r)
@@ -101,7 +101,7 @@ private theorem Rr_deriv {r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) :
     field_simp [hr.1.ne', (sub_pos.mpr hr.2).ne']
     ring
 
-private theorem F_radial_radial {t r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) (hs : 0 < 1-t*r) :
+theorem F_radial_radial {t r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) (hs : 0 < 1-t*r) :
     HasDerivAt (deriv (normalizedCost t)) (Err t r (Real.sqrt (1-t*r))) r := by
   have hsqr := root_r hs
   have h₁ := (hsqr.const_add 1).fun_mul (Rr_deriv hr)
@@ -123,7 +123,7 @@ private theorem F_radial_radial {t r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) (hs : 0 <
     field_simp [hr.1.ne', (Real.sqrt_pos.2 hs).ne']
     ring
 
-private theorem F_radial_scale {t r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) (hs : 0 < 1-t*r) :
+theorem F_radial_scale {t r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) (hs : 0 < 1-t*r) :
     HasDerivAt (fun u => deriv (normalizedCost u) r) (Ert t r (Real.sqrt (1-t*r))) t := by
   have hsqr := root_t hs
   have h₁ := (hsqr.const_add 1).mul_const (Rr r)
@@ -843,7 +843,7 @@ private theorem quotient_scale_bounds {t a b : ℝ} (ht : t ∈ Icc 0.9999 1)
   exact ⟨le_trans (by norm_num) hAErr.1,
     le_trans hScaleDerivative.2 (by norm_num)⟩
 
-private theorem normalizedCost_eq_profile (t r : ℝ) :
+theorem normalizedCost_eq_profile (t r : ℝ) :
     normalizedCost t r = E t r (Real.sqrt (1 - t * r)) := by
   simp [normalizedCost, E, R, div_eq_mul_inv]
 
