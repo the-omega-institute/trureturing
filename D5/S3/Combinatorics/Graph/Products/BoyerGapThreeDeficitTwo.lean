@@ -8,7 +8,7 @@
 
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Order.Preorder.Finite
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-! The two-vertex deficit in the first-gap-three slice of the well-hued graph classification. -/
 
@@ -265,7 +265,9 @@ private theorem no_three_coloring [Fintype V] {a₁ : ℕ} (ha₁ : 4 ≤ a₁)
     simp [hcardP]
   have hi : 3 * (a₁ - 3) ≤ I.card := by
     rw [card_biUnion (fun _ _ _ _ h => hdW h)]
-    simpa using (sum_le_sum (s := (univ : Finset (Fin 3))) fun i _ => hcardW i)
+    calc
+      3 * (a₁ - 3) = ∑ _i : Fin 3, (a₁ - 3) := by simp [Nat.mul_comm]
+      _ ≤ ∑ i : Fin 3, (W i).card := sum_le_sum fun i _ => hcardW i
   have hsum : (I ∪ pairs).card = I.card + pairs.card := card_union_of_disjoint hdp
   have hle := card_le_univ (I ∪ pairs)
   have ha₁eq : a₁ = 4 := by omega
