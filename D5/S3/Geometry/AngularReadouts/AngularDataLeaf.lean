@@ -7,6 +7,7 @@
    digest: An angular free leaf consumes the sole data parameter and a fixed readout table converts its affine response to one or the input. -/
 import D5.S3.Geometry.AngularReadouts.AngularTileStar
 import D5.S3.Geometry.AngularReadouts.CenterLeafFilter
+import Mathlib.Algebra.MvPolynomial.Eval
 
 namespace D5.S3.Geometry.AngularReadouts.AngularDataLeaf
 open D5.S3.Geometry.AngularReadouts.TwoSquareTransfer
@@ -33,10 +34,13 @@ private def v (b : Bool) : ℚ := (b.toNat - s₀/64)/(s₁-s₀)
 private def coeff (a z : ℚ) : ℚ :=
   if z = c then u (bit a) else if z = r then v (bit a)/6 else 0
 
+private def reader (i j : Address) : ℚ :=
+  ∏ a ∈ values, ∏ z ∈ values, cell a z (coeff a z) i j
+
 /-- The readout table is fixed. The parameter x occurs only on the edge
 from the private site j to the free site summed in leaf. -/
 def data (i : Address) (x : ℚ) : ℚ :=
-  ∑ j : Address, (∏ a ∈ values, ∏ z ∈ values, cell a z (coeff a z) i j) * leaf j x
+  ∑ j : Address, reader i j * leaf j x
 
 theorem data_eq (i : Address) (x : ℚ) :
     data i x = if bit (angle i) then x else 1 := by
@@ -49,9 +53,22 @@ theorem data_eq (i : Address) (x : ℚ) :
     · by_cases hr : angle j = r
       · simp [coeff,hr,Ne.symm native_counts.1,leaf_affine,(row_at j).2 hr,b]
       · simp [coeff,hc,hr]
-  simp only [data,table_eq,term,Finset.sum_add_distrib,Finset.sum_ite,Finset.sum_const,
+  simp only [data,reader,table_eq,term,Finset.sum_add_distrib,Finset.sum_ite,Finset.sum_const,
     nsmul_eq_mul,native_counts.2.2.1,native_counts.2.2.2]
   change _ = if b then x else 1
   cases b <;> simp [u,v] <;> field_simp [sub_ne_zero.mpr (Ne.symm slopes)] <;> ring
+
+/-- Symbolic weight of the same reader and its one data edge. -/
+noncomputable def dataPolynomial {σ : Type*} (i : Address) (x : MvPolynomial σ ℚ) :
+    MvPolynomial σ ℚ :=
+  ∑ j : Address, MvPolynomial.C (reader i j) *
+    ∑ k : Address, (1 + (x-1)*MvPolynomial.C (coupling 2 j k - 1))
+
+theorem eval_dataPolynomial {σ : Type*} (θ : σ → ℚ) (i : Address) (x : MvPolynomial σ ℚ) :
+    MvPolynomial.eval θ (dataPolynomial i x) = data i (MvPolynomial.eval θ x) := by
+  have edge (u : ℚ) (j k : Address) : 1+(u-1)*(coupling 2 j k-1) = coupling u j k := by
+    unfold coupling
+    ring
+  simp only [dataPolynomial,data,leaf,map_sum,map_mul,map_add,map_sub,map_one,MvPolynomial.eval_C,edge]
 
 end D5.S3.Geometry.AngularReadouts.AngularDataLeaf

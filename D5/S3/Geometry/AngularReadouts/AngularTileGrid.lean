@@ -7,6 +7,7 @@
    digest: The unrestricted sum of the angular readout-table network on a square grid equals the rational matrix permanent. -/
 import D5.S3.Geometry.AngularReadouts.PermutationTiles
 import D5.S3.Geometry.AngularReadouts.AngularDataLeaf
+import Mathlib.Algebra.MvPolynomial.Funext
 
 namespace D5.S3.Geometry.AngularReadouts.AngularTileGrid
 open D5.S3.Geometry.AngularReadouts.TwoSquareTransfer
@@ -135,5 +136,35 @@ theorem network_eq_permanent (X : Matrix (Fin n) (Fin n) ℚ) :
   rw [sub]
   let e : Subtype P ≃ Tiling n := grid.subtypeEquiv (fun _ => Iff.rfl)
   exact Fintype.sum_equiv e _ _ (fun _ => rfl)
+
+/-- The signed rational readout network, evaluated on a Boolean matrix,
+has exactly the nonnegative integer weight from the matching construction. -/
+theorem network_boolean (E : Fin n → Fin n → Bool) :
+    network (Matrix.of fun i j => ((E i j).toNat : ℚ)) =
+      (partition (Matrix.of fun i j => (E i j).toNat) : ℕ) := by
+  rw [network_eq_permanent,partition_eq_permanent]
+  simp [Matrix.permanent]
+
+theorem network_boolean_zero_iff (E : Fin n → Fin n → Bool) :
+    network (Matrix.of fun i j => ((E i j).toNat : ℚ)) = 0 ↔
+      ∃ s : Finset (Fin n), (s.biUnion (fun j => univ.filter (fun i => E i j))).card < s.card := by
+  rw [network_boolean,Nat.cast_eq_zero]
+  exact partition_boolean_zero_iff E
+
+/-- The polynomial has one indeterminate at the free data edge of each cell. -/
+noncomputable def polynomial (n : ℕ) : MvPolynomial (Fin n × Fin n) ℚ :=
+  ∑ a : Wire n → Address, MvPolynomial.C (∏ w, unary wireWeight (a w)) *
+    (MvPolynomial.C (boundaryWeight a) * (MvPolynomial.C (∏ j, ∏ i, star (incident a i j)) *
+      ∏ j, ∏ i, dataPolynomial (a (.inl (i,j))) (MvPolynomial.X (i,j))))
+
+theorem polynomial_eq_permanent (n : ℕ) :
+    polynomial n = (Matrix.of (fun i j : Fin n =>
+      (MvPolynomial.X (i,j) : MvPolynomial (Fin n × Fin n) ℚ))).permanent := by
+  let : Infinite ℚ := Infinite.of_injective (fun k : ℕ => (k : ℚ)) Nat.cast_injective
+  apply MvPolynomial.funext
+  intro θ
+  have result := network_eq_permanent (Matrix.of (fun i j : Fin n => θ (i,j)))
+  simpa only [polynomial,network,dataWeight,Matrix.permanent,Matrix.of_apply,
+    map_prod,map_sum,map_mul,MvPolynomial.eval_C,eval_dataPolynomial,MvPolynomial.eval_X] using result
 
 end D5.S3.Geometry.AngularReadouts.AngularTileGrid
