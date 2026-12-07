@@ -17,11 +17,15 @@ strata_touched:
   - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder19/Potential19
   - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder19/Witness19
   - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder19/Optimum19
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Profile21
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Arithmetic
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Witness21
+  - D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Optimum21
 license: citation-only
 triage: anchor
 ---
 
-# Maximum spans of interval edge colorings at orders 15 and 19
+# Maximum spans of interval edge colorings at orders 15, 19 and 21
 
 Section 1 considers finite simple graphs with at least one edge. An interval
 edge coloring uses every color from 1 to its span, gives distinct colors to
@@ -51,6 +55,8 @@ Initial palette truncation extends both bounds to every larger span. The
 these cases of the odd-order equality question. The coloring carrier admits
 span zero for the empty graph. Every positive span requires an edge, so the
 maxima agree with the paper's convention.
+
+At order 21, Theorem 1.2 gives the bounds 34 and 35. The overlapping-window inequality of Theorem 11.1, together with triangular capacities, excludes the span 35 through fourteen kernel-checked integer boxes. The order-19 witness extended along its first edge attains 34. Thus the equality question has a negative answer at order 21. [Order-21 question](https://github.com/the-omega-institute/trureturing/issues/41127)
 
 The paper is cited for the mathematical source. The Lean proof and edge
 lists are repository-derived under the repository's Apache-2.0 license.

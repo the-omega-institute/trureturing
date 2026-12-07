@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Witness21
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: kind=certified-instance; basis=consumer=D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Witness21.witness34; instance=D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Witness21.certificateAccepted_edges
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Optimum21.exactOptimum21; instance=D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder21/Witness21.certificateAccepted_edges
    digest: Gluing a four-clique along the first edge of the order-19 coloring attains span 34 at order 21. -/
 
 import D5.S3.Combinatorics.Graph.EdgeColouring.IntervalOrder19.Witness19

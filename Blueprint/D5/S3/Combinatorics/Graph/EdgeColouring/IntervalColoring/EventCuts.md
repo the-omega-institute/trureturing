@@ -16,7 +16,33 @@ $$\forall n \in Nat,\; \forall s \in Nat,\; \forall G \in \mathrm{Coloring}\left
 
 Rank two events per vertex by time and then by vertex and event kind. Empty spectra have entry and exit times span + 1 and span + 2. Every color prefix includes all events at that time. Its length is even because the active vertices are matching endpoints. Between two even cuts, every changed vertex uses a distinct intervening event. This gives the symmetric-difference bound for the matching capacity inequality. The zero-active cut has no color coordinate.
 
+**Definition 1.2 (Refined widths and windows).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts.RefinedCutProfile`
+
+*Formalization.* `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts.RefinedCutProfile` (`✓ std3`).
+
+*Citation.* Yu-Chia Lin (2026). *The Takagi Function and the Maximum Span of Interval Edge-Colorings*. DOI: [10.48550/arXiv.2612.05310](https://doi.org/10.48550/arXiv.2612.05310). URL: <https://arxiv.org/abs/2612.05310v1>.
+
+*Commentary.*
+
+The actual half-cardinality of every even cut is retained, together with adjacent width bounds and a count of distinct colors in overlapping windows.
+
+**Theorem 1.3 (The overlapping-window inequality).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts.exists_refined_cut_profile`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts.exists_refined_cut_profile` (`✓ std3`). ∎
+
+*Citation.* Yu-Chia Lin (2026). *The Takagi Function and the Maximum Span of Interval Edge-Colorings*. DOI: [10.48550/arXiv.2612.05310](https://doi.org/10.48550/arXiv.2612.05310). URL: <https://arxiv.org/abs/2612.05310v1>.
+
+*Commentary.*
+
+The entered set at x has cardinality x+b(x) and the exited set at y has cardinality y−b(y). Strict overlap yields a vertex in their difference. For each color in the window the vertex has an incident edge. Ordered simple pairs inject these colors into distinct neighbors in the entered set at y minus the exited set at x, excluding the vertex itself. The cardinality gives both caps in Theorem 11.1.
+
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts.RefinedCutProfile`
 - Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts.exists_cut_profile`
+- Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/EventCuts.exists_refined_cut_profile`
 - Dependency: [D5/S3/Combinatorics/Graph/EdgeColouring/IntervalColoring/Coloring](Coloring.md)
