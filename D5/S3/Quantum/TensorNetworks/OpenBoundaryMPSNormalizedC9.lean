@@ -12,8 +12,7 @@ import Mathlib.Algebra.Polynomial.Roots
 
 /-! Positive-ray saturation uses the homogeneous components of the raw supplier's
 full-amplitude polynomial. Physical mass is the sum of squared complex amplitudes.
-All private helpers are consumed by the normalized all-window result.
-proof_shape: bind-only for result and all 28 private lemmas.
+The normalized all-window result uses the physical mass and positive normalization lemmas.
 Candidate admission_basis: open-problem-resolution under pre-probe issue #30422,
 completing the same physical C9 reading with both states normalized.
 No escape witness, independent priority or additional solved-problem KPI is asserted.
@@ -113,11 +112,11 @@ private lemma mass_zero_iff {n : ℕ} (ψ : Word n → ℂ) : physicalMass ψ = 
   rw [physicalMass, Finset.sum_eq_zero_iff_of_nonneg (fun w _ => Complex.normSq_nonneg (ψ w))]
   simp [funext_iff]
 
-private lemma mass_pos_iff {n : ℕ} (ψ : Word n → ℂ) : 0 < physicalMass ψ ↔ ψ ≠ 0 := by
+lemma mass_pos_iff {n : ℕ} (ψ : Word n → ℂ) : 0 < physicalMass ψ ↔ ψ ≠ 0 := by
   have he : physicalMass ψ ≠ 0 ↔ ψ ≠ 0 := not_congr (mass_zero_iff ψ)
   exact ((mass_nonneg ψ).lt_iff_ne.trans ne_comm).trans he
 
-private lemma mass_scale {n : ℕ} (ψ : Word n → ℂ) (z : ℂ) :
+lemma mass_scale {n : ℕ} (ψ : Word n → ℂ) (z : ℂ) :
     physicalMass (z • ψ) = Complex.normSq z * physicalMass ψ := by
   simp [physicalMass, Complex.normSq_mul, Finset.mul_sum]
 
@@ -131,7 +130,7 @@ private lemma mass_continuous (n : ℕ) : Continuous (@physicalMass n) := by
   intro w hw
   exact Complex.continuous_normSq.comp (continuous_apply w)
 
-private lemma raw_scale (p k q : ℕ) (ψ : Word ((p + k) + q) → ℂ) (z : ℂ) :
+lemma raw_scale (p k q : ℕ) (ψ : Word ((p + k) + q) → ℂ) (z : ℂ) :
     rawInterior p k q (z • ψ) = (Complex.normSq z : ℂ) • rawInterior p k q ψ := by
   have hC : interiorColumns p k q (z • ψ) = z • interiorColumns p k q ψ := rfl
   rw [rawInterior, hC, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
@@ -174,7 +173,7 @@ private lemma equal_raw_mass {n : ℕ} (p k q : ℕ) (h : ((p + k) + q) = n)
   rw [raw_trace_mass, raw_trace_mass, mass_cast, mass_cast] at ht
   exact Complex.ofReal_injective ht
 
-private def scaleActual {n : ℕ} (z : ℂ) (ψ : openBoundaryMPS n) : openBoundaryMPS n :=
+def scaleActual {n : ℕ} (z : ℂ) (ψ : openBoundaryMPS n) : openBoundaryMPS n :=
   ⟨z • (ψ : Word n → ℂ), actual_phase n ψ z⟩
 
 private lemma realCoordinates_scale {n : ℕ} (ψ : Word n → ℂ) (t : ℝ) :
@@ -213,23 +212,23 @@ private lemma fullLocus_scale {n : ℕ} (P : MvPolynomial (Word n ⊕ Word n) �
     refine ⟨t / b, div_pos ht hb, ?_⟩
     rwa [hh, div_mul_cancel₀ t (ne_of_gt hb)]
 
-private abbrev PositiveActual (n : ℕ) :=
+abbrev PositiveActual (n : ℕ) :=
   {ψ : openBoundaryMPS n // 0 < physicalMass (ψ : Word n → ℂ)}
 
-private def normalizingFactor {n : ℕ} (ψ : PositiveActual n) : ℝ :=
+def normalizingFactor {n : ℕ} (ψ : PositiveActual n) : ℝ :=
   (Real.sqrt (physicalMass (ψ.1 : Word n → ℂ)))⁻¹
 
 private lemma normalizingFactor_pos {n : ℕ} (ψ : PositiveActual n) :
     0 < normalizingFactor ψ := inv_pos.mpr (Real.sqrt_pos.mpr ψ.property)
 
-private def normalize {n : ℕ} (ψ : PositiveActual n) : MassOne n :=
+def normalize {n : ℕ} (ψ : PositiveActual n) : MassOne n :=
   ⟨scaleActual (normalizingFactor ψ : ℂ) ψ.1, by
     change physicalMass ((normalizingFactor ψ : ℂ) • (ψ.1 : Word n → ℂ)) = 1
     rw [mass_real_scale]
     simp only [normalizingFactor, inv_pow, Real.sq_sqrt ψ.property.le]
     exact inv_mul_cancel₀ (ne_of_gt ψ.property)⟩
 
-private lemma normalize_continuous (n : ℕ) : Continuous (@normalize n) := by
+lemma normalize_continuous (n : ℕ) : Continuous (@normalize n) := by
   have hc : Continuous (fun ψ : PositiveActual n => physicalMass (ψ.1 : Word n → ℂ)) :=
     (mass_continuous n).comp (continuous_subtype_val.comp continuous_subtype_val)
   have hf : Continuous (@normalizingFactor n) :=
@@ -239,7 +238,7 @@ private lemma normalize_continuous (n : ℕ) : Continuous (@normalize n) := by
   exact (Complex.continuous_ofReal.comp hf).smul
     (continuous_subtype_val.comp continuous_subtype_val)
 
-private lemma normalize_retract {n : ℕ} (ψ : MassOne n) :
+lemma normalize_retract {n : ℕ} (ψ : MassOne n) :
     normalize (⟨ψ.1, by rw [ψ.property]; norm_num⟩ : PositiveActual n) = ψ := by
   apply Subtype.ext
   apply Subtype.ext
