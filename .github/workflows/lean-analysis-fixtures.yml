@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - push-report-restore-ordinary
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'push-report-restore-ordinary' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -260,3 +261,147 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  push-report-restore-ordinary:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'push-report-restore-ordinary' && github.ref_name == 'integration-ci-push-report-restore-ordinary-7d18b4d675-104880503e'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"mode": "historical", "rev": "39f178603075e8c6e93d8c6562ab419b2d7572d0"}, {"mode": "selected", "rev": "7d18b4d67527231655d3205bb7472eb9af4a6f87"}, {"mode": "retired", "rev": "8126e9ae4f10bdc93c72419ccc262a8cad739319"}, {"mode": "original", "rev": "e59b9ebfd637fbc443b1bf557c4f1f7fcdf0be9f"}, {"mode": "withdrawn", "rev": "a7223f13a02243181b0238f37bc674bf0fc283b0"}, {"mode": "restored", "rev": "bbb1a835d59ca0927dbb4accb08cce2b12cdf85c"}]
+    env:
+      REPORT_INPUT: '{"lane":"ordinary","base":"39f178603075e8c6e93d8c6562ab419b2d7572d0","head":"7d18b4d67527231655d3205bb7472eb9af4a6f87","branch":"delivery/push-report-ordinary-7d18b4d675","target":"dev","refs":{"historical":"39f178603075e8c6e93d8c6562ab419b2d7572d0","selected":"7d18b4d67527231655d3205bb7472eb9af4a6f87","retired":"8126e9ae4f10bdc93c72419ccc262a8cad739319","original":"e59b9ebfd637fbc443b1bf557c4f1f7fcdf0be9f","withdrawn":"a7223f13a02243181b0238f37bc674bf0fc283b0","restored":"bbb1a835d59ca0927dbb4accb08cce2b12cdf85c"},"source":"da7175038fc0270ffdeac9d1e33872f79d12e130","release":"https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiled-judge-runtime-v0.1.0-alpha.22.pr.263"}'
+      REPORT_MODE: ${{ matrix.mode }}
+      MISE_ACTIVATE_AGGRESSIVE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.rev }}
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/push-report-restore-ordinary/
+          persist-credentials: false
+      - name: Place the comparison outside the checkout
+        run: |
+          cp controller/.github/fixtures/push-report-restore-ordinary/replay.py "$RUNNER_TEMP/report-replay.py"
+          rm -rf controller
+          git fetch --depth=2 --no-tags origin 39f178603075e8c6e93d8c6562ab419b2d7572d0
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
+          cache: false
+          env: false
+          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_{"lane":"ordinary","base":"39f178603075e8c6e93d8c6562ab419b2d7572d0","head":"7d18b4d67527231655d3205bb7472eb9af4a6f87","branch":"delivery/push-report-ordinary-7d18b4d675","target":"dev","refs":{"historical":"39f178603075e8c6e93d8c6562ab419b2d7572d0","selected":"7d18b4d67527231655d3205bb7472eb9af4a6f87","retired":"8126e9ae4f10bdc93c72419ccc262a8cad739319","original":"e59b9ebfd637fbc443b1bf557c4f1f7fcdf0be9f","withdrawn":"a7223f13a02243181b0238f37bc674bf0fc283b0","restored":"bbb1a835d59ca0927dbb4accb08cce2b12cdf85c"},"source":"da7175038fc0270ffdeac9d1e33872f79d12e130","release":"https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiled-judge-runtime-v0.1.0-alpha.22.pr.263"}_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
+          cache: false
+      - id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$PWD"
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore pinned compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Resolve the pinned Reg interface
+        run: lake -d Reg env true
+      - name: Prepare exact report targets and host materials
+        run: python3 -B "$RUNNER_TEMP/report-replay.py" prepare
+      - name: Restore real report input
+        id: real
+        continue-on-error: true
+        uses: ./.github/actions/lean-report-cache
+        env:
+          STRATALINT_CACHE_WRITES: 'false'
+        with:
+          operation: restore
+          targets-file: ${{ runner.temp }}/report-results/real
+      - name: Record original report products
+        run: python3 -B "$RUNNER_TEMP/report-replay.py" products
+      - name: Restore warm report input
+        id: warm
+        if: matrix.mode != 'original' && matrix.mode != 'withdrawn'
+        continue-on-error: true
+        uses: ./.github/actions/lean-report-cache
+        env:
+          STRATALINT_CACHE_WRITES: 'false'
+        with:
+          operation: restore
+          targets-file: ${{ runner.temp }}/report-results/real
+      - name: Restore empty report input
+        id: empty
+        if: matrix.mode != 'original' && matrix.mode != 'withdrawn'
+        continue-on-error: true
+        uses: ./.github/actions/lean-report-cache
+        env:
+          STRATALINT_CACHE_WRITES: 'false'
+        with:
+          operation: restore
+          targets-file: ${{ runner.temp }}/report-results/empty
+      - name: Restore missing report input
+        id: missing
+        if: matrix.mode != 'original' && matrix.mode != 'withdrawn'
+        continue-on-error: true
+        uses: ./.github/actions/lean-report-cache
+        env:
+          STRATALINT_CACHE_WRITES: 'false'
+        with:
+          operation: restore
+          targets-file: ${{ runner.temp }}/report-results/absent
+      - name: Restore unknown report input
+        id: unknown
+        if: matrix.mode != 'original' && matrix.mode != 'withdrawn'
+        continue-on-error: true
+        uses: ./.github/actions/lean-report-cache
+        env:
+          STRATALINT_CACHE_WRITES: 'false'
+        with:
+          operation: restore
+          targets-file: ${{ runner.temp }}/report-results/unknown
+      - name: Compare action outcomes and report products
+        env:
+          STEP_RESULTS: '{"real":"${{ steps.real.outcome }}","warm":"${{ steps.warm.outcome }}","empty":"${{ steps.empty.outcome }}","missing":"${{ steps.missing.outcome }}","unknown":"${{ steps.unknown.outcome }}"}'
+        run: python3 -B "$RUNNER_TEMP/report-replay.py" verify
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: push-report-restore-ordinary-${{ matrix.mode }}
+          path: ${{ runner.temp }}/report-results
+          if-no-files-found: error
+          retention-days: 14
