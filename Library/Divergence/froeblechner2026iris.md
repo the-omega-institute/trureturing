@@ -91,9 +91,9 @@ increases the joint entropy by the pinching loss. A work calculation
 additionally specifies the thermal model and retained side information.
 [Sharp joint theorem and stability](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7472209887)
 
-With arbitrary input entropies, two complementary local pinchings
-have a joint upper bound of 2B−1/40, where B is the unrestricted
-single-channel constant above. Two fixed output spectral projections
+With arbitrary input entropies, the integrated spectral-tail estimate
+for two complementary local pinchings is 2B−1/40, where B is the
+unrestricted single-channel constant above. Two fixed output spectral projections
 control the integrated input spectral tail through their overlap.
 Diagonalizing the sum of their partial traces reduces the operator
 bound to centered two-atom scalar laws. The midpoint
@@ -142,3 +142,22 @@ one-variable objective. The resulting symmetric grid has two
 conditional means on each coordinate. The finite quantum grid
 construction approaches the supremum in the commuting class.
 [Exact sharp value and support theorem](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7473959824)
+
+
+The same sharp value holds for arbitrary outputs. The positive
+exponential expansion of the capped conjugate admits the trace
+Golden–Thompson inequality term by term. Complementarity turns the
+trace products into products of partial-trace expectations. Subtract
+the linear secants of the exponentials at the two optimal output
+means, then apply Kadison's inequality and the zero partial trace
+of each centered output. A scalar affine majorant touches at both
+optimal output means. An exact interval certificate establishes the
+majorant across the whole spectral domain. The commuting
+constructions give the matching lower bound, and the sharp minimax sum of absolute estimation errors is
+approximately 0.211348474487 nats.
+Finite attainment would force rational spectral multiplicities in
+the two optimal output levels and in the hidden cell. Eliminating
+the spectral parameters would then make the envelope tangency point
+algebraic, in contradiction with the Hermite–Lindemann theorem.
+[Sharp general-output theorem and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7474547900)
+[Finite-dimensional nonattainment](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7474704648)
