@@ -1,7 +1,7 @@
 /- GID: D5/S3/Quantum/Information/GramGeometry/FourStateCycleGram
    generality: I
    mirror-B: D5/B/S3/Quantum/Information/GramGeometry/FourStateCycleGram
-   mirror-E: none
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Exact phase feasibility and least realization dimension of the four-state overlap cycle. -/
@@ -17,8 +17,8 @@ Use the paired ordering `(0, 1, 2, 3)` with opposite pairs `(0, 1)` and `(2, 3)`
 The oriented cycle is `0 → 2 → 1 → 3 → 0`.
 
 Chien and Waldron (arXiv:1312.5393, Example 2.5 and Sections 3–4) give the
-cycle ambiguity, cycle-product invariants, and spanning-tree reconstruction. Reff (arXiv:1110.4554, Theorem 5.1)
-gives the spectrum of a unit gain cycle, which applies to the equal-modulus
+cycle ambiguity, cycle-product invariants, and spanning-tree reconstruction.
+Reff (Theorem 5.1) gives the spectrum of a unit gain cycle, which applies to the equal-modulus
 case after scaling and adding the identity. Here the weighted four-cycle
 is resolved jointly in its moduli, phase, and realization dimension.
 -/
@@ -295,13 +295,33 @@ theorem rank_cases {a b c d : ℝ} {z : ℂ} (hz : ‖z‖ = 1)
 
 /-- The rank-two boundary is exactly the alternating moduli with negative unit phase. -/
 theorem rank_two_iff {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
-    (hd : 0 < d) {z : ℂ} (hz : ‖z‖ = 1) (h : (cycleGram a b c d z).PosSemidef) :
+    (hd : 0 < d) {z : ℂ} (hz : ‖z‖ = 1) :
     (cycleGram a b c d z).rank = 2 ↔ a = c ∧ b = d ∧ a ^ 2 + b ^ 2 = 1 ∧ z = -1 := by
-  rw [(rank_cases hz h).2.2.1]
+  rw [rank_schur, schur_eq a b c d hz]
   constructor
-  · rintro ⟨hx, hy⟩
-    have hw := (gap_psd a b c d hz).mp h |>.2.2
-    rw [hx, hy, mul_zero, squared_offDiagonal _ _ hz] at hw
+  · intro hrank
+    let S := residual (1 - a ^ 2 - b ^ 2) (1 - c ^ 2 - d ^ 2)
+      (((a * d : ℝ) : ℂ) * star z + (b * c : ℝ))
+    have hrank₀ : S.rank = 0 := by
+      change 2 + S.rank = 2 at hrank
+      omega
+    have hrange : S.mulVecLin.range = ⊥ := Submodule.finrank_eq_zero.mp hrank₀
+    have hzero : S = 0 := by
+      apply Matrix.ext_of_mulVec_single
+      intro j
+      have hmem : S.mulVecLin (Pi.single j 1) ∈ S.mulVecLin.range := ⟨_, rfl⟩
+      rw [hrange, Submodule.mem_bot] at hmem
+      rw [Matrix.zero_mulVec]
+      exact hmem
+    have hx : 1 - a ^ 2 - b ^ 2 = 0 := by
+      exact_mod_cast (show ((1 - a ^ 2 - b ^ 2 : ℝ) : ℂ) = 0 from congr_fun₂ hzero 0 0)
+    have hy : 1 - c ^ 2 - d ^ 2 = 0 := by
+      exact_mod_cast (show ((1 - c ^ 2 - d ^ 2 : ℝ) : ℂ) = 0 from congr_fun₂ hzero 1 1)
+    have hoff : ((a * d : ℝ) : ℂ) * star z + (b * c : ℝ) = 0 := by
+      apply neg_eq_zero.mp
+      exact congr_fun₂ hzero 0 1
+    have hw := squared_offDiagonal (a * d) (b * c) hz
+    rw [hoff, norm_zero, zero_pow (by decide : 2 ≠ 0)] at hw
     have hm : 0 ≤ 2 * (a * d) * (b * c) * (z.re + 1) :=
       mul_nonneg (by positivity) (by linarith [(re_bounds hz).1])
     have happ : a * d = b * c := by nlinarith only [sq_nonneg (a * d - b * c), hw, hm]
@@ -321,14 +341,17 @@ theorem rank_two_iff {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     have hbd : b ^ 2 = d ^ 2 := by linarith
     exact ⟨(sq_eq_sq₀ ha.le hc.le).mp he, (sq_eq_sq₀ hb.le hd.le).mp hbd, hx',
       (eq_neg_one_iff hz).mp hr⟩
-  · rintro ⟨rfl, rfl, hn, _⟩
-    exact ⟨by linarith, by linarith⟩
+  · rintro ⟨rfl, rfl, hn, rfl⟩
+    have hdiag : 1 - a ^ 2 - b ^ 2 = 0 := by linarith
+    have hoff : ((a * b : ℝ) : ℂ) * star (-1 : ℂ) + (b * a : ℝ) = 0 := by
+      simp [mul_comm a b]
+    rw [hdiag, hoff, show residual 0 0 0 = 0 by ext i j; fin_cases i <;>
+      fin_cases j <;> simp [residual], rank_zero]
 
 private theorem gram_factor {n : ℕ} (V : Matrix (Fin n) (Fin 4) ℂ) :
     gram ℂ (fun j => WithLp.toLp 2 (V.col j)) = Vᴴ * V := by
-  ext i j
-  simp [gram_apply, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Matrix.mul_apply,
-    mul_comm]
+  rw [Matrix.gram_eq_conjTranspose_mul (EuclideanSpace.basisFun (Fin n) ℂ)]
+  congr 2
 
 private theorem gram_realization {G : Matrix (Fin 4) (Fin 4) ℂ} {n : ℕ} :
     (∃ v : Fin 4 → EuclideanSpace ℂ (Fin n), gram ℂ v = G) ↔ G.PosSemidef ∧ G.rank ≤ n := by
@@ -409,16 +432,17 @@ theorem phase_ranges {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd 
     have hc := Real.strictAntiOn_cos.le_iff_ge harg hacos
     rwa [Real.cos_abs, Complex.cos_arg hz0, hz, div_one, Real.cos_arccos h₁.le h₂.le] at hc
 
-private theorem equal_offDiagonal {r : ℝ} (hr : 0 < r) {z : ℂ} : ‖((r * r : ℝ) : ℂ) * star z + (r * r : ℝ)‖ = r ^ 2 * ‖1 + z‖ := by
+private theorem equal_offDiagonal {r : ℝ} {z : ℂ} :
+    ‖((r * r : ℝ) : ℂ) * star z + (r * r : ℝ)‖ = r ^ 2 * ‖1 + z‖ := by
   rw [← mul_add_one, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_nonneg (mul_nonneg hr.le hr.le),
+    abs_of_nonneg (mul_self_nonneg r),
     show star z + 1 = star (1 + z) by simp [add_comm], norm_star, pow_two]
 
-/-- Equal positive moduli reduce feasibility to a single circular norm inequality. -/
-theorem equal_modulus_iff {r : ℝ} (hr : 0 < r) {z : ℂ} (hz : ‖z‖ = 1) :
+/-- A common real edge parameter reduces feasibility to a single circular norm inequality. -/
+theorem equal_modulus_iff {r : ℝ} {z : ℂ} (hz : ‖z‖ = 1) :
     (cycleGram r r r r z).PosSemidef ↔ r ^ 2 * (2 + ‖1 + z‖) ≤ 1 := by
   rw [gap_psd r r r r hz]
-  rw [equal_offDiagonal hr]
+  rw [equal_offDiagonal]
   have hnn : 0 ≤ r ^ 2 * ‖1 + z‖ := by positivity
   constructor
   · rintro ⟨hx, _, he⟩
@@ -430,24 +454,19 @@ theorem equal_modulus_iff {r : ℝ} (hr : 0 < r) {z : ℂ} (hz : ‖z‖ = 1) :
     rw [← pow_two]
     exact (sq_le_sq₀ hnn hx).mpr (by nlinarith only [he])
 
-private theorem exp_re (θ : ℝ) : (Complex.exp ((θ : ℂ) * Complex.I)).re = Real.cos θ := by
-  rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
-  simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-    Complex.ofReal_im, Complex.I_im, mul_zero, zero_mul, sub_zero, add_zero]
-
 /-- The equal-modulus condition in angular coordinates, including both signs of the half angle. -/
-theorem equal_modulus_angle_iff {r : ℝ} (hr : 0 < r) (θ : ℝ) :
+theorem equal_modulus_angle_iff {r : ℝ} (θ : ℝ) :
     (cycleGram r r r r (Complex.exp ((θ : ℂ) * Complex.I))).PosSemidef ↔
       r ^ 2 * (2 + 2 * |Real.cos (θ / 2)|) ≤ 1 := by
   let z := Complex.exp ((θ : ℂ) * Complex.I)
   have hz : ‖z‖ = 1 := Complex.norm_exp_ofReal_mul_I θ
   change (cycleGram r r r r z).PosSemidef ↔ _
-  rw [equal_modulus_iff hr hz]
+  rw [equal_modulus_iff hz]
   have hnorm : ‖1 + z‖ = 2 * |Real.cos (θ / 2)| := by
     apply (sq_eq_sq₀ (norm_nonneg _) (by positivity)).mp
     have hs := squared_offDiagonal 1 1 hz
     have hp : z.re = 2 * Real.cos (θ / 2) ^ 2 - 1 := by
-      rw [show z.re = Real.cos θ from exp_re θ, ← Real.cos_two_mul]
+      rw [show z.re = Real.cos θ from Complex.exp_ofReal_mul_I_re θ, ← Real.cos_two_mul]
       congr 1
       ring
     have he : (1 : ℂ) * star z + 1 = star (1 + z) := by simp [add_comm]
@@ -457,39 +476,60 @@ theorem equal_modulus_angle_iff {r : ℝ} (hr : 0 < r) (θ : ℝ) :
     linarith only [hs]
   rw [hnorm]
 
-private theorem posDef_small_equal_modulus {r : ℝ} (hr : 0 < r) (hsmall : r < 1 / 2)
-    {z : ℂ} (hz : ‖z‖ = 1) : (cycleGram r r r r z).PosDef := by
-  have hnorm : ‖1 + z‖ ≤ 2 := by
-    simpa [hz, one_add_one_eq_two] using norm_add_le (1 : ℂ) z
-  have hbound : r ^ 2 * (2 + ‖1 + z‖) < 1 := by
-    have hs : r ^ 2 < (1 / 2 : ℝ) ^ 2 := (sq_lt_sq₀ hr.le (by norm_num)).mpr hsmall
+/-- At a fixed unit phase, strictness of the circular norm bound is equivalent to
+positive definiteness. -/
+theorem equal_modulus_posDef_iff {r : ℝ} {z : ℂ} (hz : ‖z‖ = 1) :
+    (cycleGram r r r r z).PosDef ↔ r ^ 2 * (2 + ‖1 + z‖) < 1 := by
+  constructor
+  · intro h
+    have hle := (equal_modulus_iff hz).mp h.posSemidef
+    apply lt_of_le_of_ne hle
+    intro he
+    have hdet := h.posSemidef.posDef_iff_det_ne_zero.mp h
+    rw [det_cycleGram _ _ _ _ hz, equal_offDiagonal, ← pow_two] at hdet
+    have hx : r ^ 2 * ‖1 + z‖ = 1 - r ^ 2 - r ^ 2 := by linarith only [he]
+    exact hdet (by simp [hx])
+  · intro h
+    have hpsd := (equal_modulus_iff hz).mpr h.le
+    have hx : r ^ 2 * ‖1 + z‖ < 1 - r ^ 2 - r ^ 2 := by linarith only [h]
+    have hn : 0 ≤ r ^ 2 * ‖1 + z‖ := by positivity
+    have hsq := (sq_lt_sq₀ hn (hn.trans hx.le)).mpr hx
+    apply hpsd.posDef_iff_det_ne_zero.mpr
+    rw [det_cycleGram _ _ _ _ hz, equal_offDiagonal, ← pow_two]
+    exact_mod_cast (sub_pos.mpr hsq).ne'
+
+/-- Positive definiteness at every unit phase holds exactly below modulus one half. -/
+theorem equal_modulus_forall_posDef_iff {r : ℝ} :
+    (∀ z : ℂ, ‖z‖ = 1 → (cycleGram r r r r z).PosDef) ↔ |r| < 1 / 2 := by
+  rw [← sq_lt_sq₀ (abs_nonneg r) (by norm_num), sq_abs]
+  constructor
+  · intro h
+    have hbound := (equal_modulus_posDef_iff (norm_one (α := ℂ))).mp (h 1 (by simp))
+    rw [one_add_one_eq_two, Complex.norm_two] at hbound
+    linarith
+  · intro hr z hz
+    apply (equal_modulus_posDef_iff hz).mpr
+    have hnorm : ‖1 + z‖ ≤ 2 := by
+      simpa [hz, one_add_one_eq_two] using norm_add_le (1 : ℂ) z
     calc
       _ ≤ r ^ 2 * 4 := mul_le_mul_of_nonneg_left (by linarith) (sq_nonneg _)
       _ < 1 := by linarith
-  have hG := (equal_modulus_iff hr hz).mpr hbound.le
-  have hx : r ^ 2 * ‖1 + z‖ < 1 - r ^ 2 - r ^ 2 := by linarith only [hbound]
-  have hh : (r ^ 2 * ‖1 + z‖) ^ 2 < (1 - r ^ 2 - r ^ 2) ^ 2 :=
-    (sq_lt_sq₀ (by positivity) (le_of_lt (lt_of_le_of_lt (by positivity) hx))).mpr hx
-  apply hG.posDef_iff_det_ne_zero.mpr
-  rw [det_cycleGram _ _ _ _ hz, equal_offDiagonal hr, ← pow_two]
-  exact_mod_cast (sub_pos.mpr hh).ne'
 
-/-- Below modulus one half all phases give positive definite Grams, while the pair and triple
-data are phase-independent and the cycle product distinguishes phases. -/
-theorem lower_degree_ambiguity {r : ℝ} (hr : 0 < r) (hsmall : r < 1 / 2)
+/-- At fixed weights the pair and ordered triple products are phase-independent.
+The oriented four-products distinguish phases whenever the weight product is nonzero. -/
+theorem lower_degree_ambiguity {a b c d : ℝ}
     {z w : ℂ} (hz : ‖z‖ = 1) (hw : ‖w‖ = 1) :
-    let G := cycleGram r r r r z
-    let H := cycleGram r r r r w
-    G.PosDef ∧ H.PosDef ∧
+    let G := cycleGram a b c d z
+    let H := cycleGram a b c d w
     (∀ i j, ‖G i j‖ ^ 2 = ‖H i j‖ ^ 2) ∧
     (∀ i j k, G i j * G j k * G k i = H i j * H j k * H k i) ∧
-    cycleProduct G = (r : ℂ) ^ 4 * z ∧ cycleProduct H = (r : ℂ) ^ 4 * w ∧
-    (cycleProduct G = cycleProduct H ↔ z = w) := by
+    cycleProduct G = (a : ℂ) * b * c * d * z ∧
+    cycleProduct H = (a : ℂ) * b * c * d * w ∧
+    (a * b * c * d ≠ 0 → (cycleProduct G ≠ cycleProduct H ↔ z ≠ w)) := by
   have hz' := mul_star_unit hz
   have hw' := mul_star_unit hw
   dsimp only
-  refine ⟨posDef_small_equal_modulus hr hsmall hz, posDef_small_equal_modulus hr hsmall hw,
-    ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, cycle_entries _ _ _ _ _, cycle_entries _ _ _ _ _, ?_⟩
   · intro i j
     fin_cases i <;> fin_cases j <;> simp [cycleGram, hz, hw]
   · intro i j k
@@ -497,14 +537,11 @@ theorem lower_degree_ambiguity {r : ℝ} (hr : 0 < r) (hsmall : r < 1 / 2)
       simp [cycleGram]
     all_goals
       simp only [Complex.star_def] at hz' hw'
-      linear_combination (r : ℂ)^2 * hz' - (r : ℂ)^2 * hw'
-  · rw [cycle_entries]
-    ring
-  · rw [cycle_entries]
-    ring
-  · rw [cycle_entries, cycle_entries]
-    have h : (r : ℂ) * r * r * r ≠ 0 := by exact_mod_cast (by positivity : 0 < r * r * r * r).ne'
-    exact ⟨mul_left_cancel₀ h, fun he => by rw [he]⟩
+      linear_combination (d : ℂ)^2 * hz' - (d : ℂ)^2 * hw'
+  · intro habcd
+    have h : (a : ℂ) * b * c * d ≠ 0 := by exact_mod_cast habcd
+    rw [cycle_entries, cycle_entries]
+    exact not_congr ⟨mul_left_cancel₀ h, congrArg _⟩
 
 private theorem rephase_entry {n : ℕ} (t : Fin 4 → ℂ)
     (v : Fin 4 → EuclideanSpace ℂ (Fin n)) (i j : Fin 4) :

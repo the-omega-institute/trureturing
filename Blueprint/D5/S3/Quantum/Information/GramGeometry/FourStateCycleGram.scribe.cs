@@ -8,6 +8,8 @@ internal sealed class FourStateCycleGramDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Quantum/Information/GramGeometry/FourStateCycleGram.";
     private static readonly LibraryNoteRef CycleSource =
         LibraryNoteRef.Create("D5/L/HilbertOperators/chien2013projective");
+    private static readonly LibraryNoteRef GainCycleSpectrum =
+        LibraryNoteRef.Create("D5/L/Combinatorics/reff2012spectral");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Four unit states with orthogonal opposite pairs have a single cycle phase. The positive overlap moduli determine its feasible arc and the least complex dimension at each phase.",
@@ -35,12 +37,14 @@ internal sealed class FourStateCycleGramDocument : IScribeDocumentDefinition
                     Par(IffOf(Equal(Rank(G()), Num(4)), Less(Sq(new Formula.Norm(V("w"))), Product("x", "y")))), Sp, Land, Sp,
                     Par(IffOf(Equal(Rank(G()), Num(3)), Conj(Equal(Sq(new Formula.Norm(V("w"))),
                         Product("x", "y")), Par(Seq(Less(Num(0), V("x")), Sp, Lor, Sp, Less(Num(0), V("y"))))))), Sp, Land, Sp,
-                    Par(IffOf(Equal(Rank(G()), Num(2)), Conj(Equal(V("x"), Num(0)), Equal(V("y"), Num(0)))))),
-                "On the feasible set an invertible triangular congruence eliminates the cross block. This gives two dimensions from the identity and the remaining rank from the Schur complement. The residual determinant and trace distinguish its two positive eigenvalues, its single positive eigenvalue, and the zero matrix."),
+                    Par(IffOf(Equal(Rank(G()), Num(2)), Conj(Equal(V("x"), Num(0)), Equal(V("y"), Num(0))))), Sp, Land, Sp,
+                    Par(Seq(Equal(Rank(G()), Num(4)), Sp, Lor, Sp, Equal(Rank(G()), Num(3)), Sp, Lor, Sp,
+                        Equal(Rank(G()), Num(2))))),
+                "Fix real a, b, c, d and a unit phase z for which G is positive semidefinite. An invertible triangular congruence eliminates the cross block. This gives two dimensions from the identity and the remaining rank from the Schur complement. The residual determinant and trace distinguish its two positive eigenvalues, its single positive eigenvalue, and the zero matrix."),
             Node("rank_two_iff", "The rank-two boundary",
                 IffOf(Equal(Rank(G()), Num(2)), Conj(Equal(V("a"), V("c")), Conj(Equal(V("b"), V("d")),
                     Conj(Equal(Add(Sq(V("a")), Sq(V("b"))), Num(1)), Equal(V("z"), MinusOne()))))),
-                "For positive moduli at a feasible unit phase, both residual diagonals vanish at rank two. The off-diagonal then vanishes, forcing ad = bc and z = −1. The two column norms give a = c and b = d."),
+                "Fix positive real a, b, c, d and a unit phase z. Rank two forces the Schur complement to have rank zero. Its vanishing off-diagonal gives ad = bc and z = −1, and its two vanishing diagonals give unit column norms. These imply a = c and b = d. Conversely, the alternating moduli, the unit column norm, and phase −1 make the Schur complement zero."),
             Node("normal_realization_iff", "The least dimension of the normal Gram",
                 IffOf(Call("NormalRealization", G(), V("n")), Conj(Psd(G()), LeqOf(Rank(G()), V("n")))),
                 "NormalRealization means that four unit vectors in complex dimension n have exactly the indicated Gram. A Gram factor has the rank of its column span. For sufficiency take a positive semidefinite factor, write its columns in orthonormal coordinates of that span, and pad by zero coordinates to reach n."),
@@ -50,22 +54,26 @@ internal sealed class FourStateCycleGramDocument : IScribeDocumentDefinition
                         LeqOf(Rank(G()), V("n")))),
                 "CycleRealization prescribes unit vectors, the two orthogonal opposite pairs, the four positive moduli in directed order, and the product abcdz. Rephase the first three directed edges to their positive moduli along the path from 0 to 3. The closing overlap becomes dz and its conjugate occupies entry (0,3). The rank of this normal Gram is the exact least dimension."),
             Node("equal_modulus_iff", "Equal adjacent moduli",
-                IffOf(Psd(EqualGram(V("z"))),
-                    LeqOf(Multiply(Sq(V("r")), Par(Add(Num(2), new Formula.Norm(Add(Num(1), V("z")))))), Num(1))),
-                "For r > 0 and a unit phase the residual diagonals coincide. Taking the nonnegative square root of the determinant bound gives the norm condition. Reff, Spectral Properties of Complex Unit Gain Graphs, Theorem 5.1, arXiv:1110.4554, supplies the equal-weight spectral antecedent. Scaling the gain adjacency by r and adding the identity gives this equal-modulus Gram."),
+                IffOf(Psd(EqualGram(V("z"))), LeqOf(EqualModulusBound(), Num(1))),
+                "Fix any real r and a unit phase z. The residual diagonals coincide, so taking the nonnegative square root of the determinant bound gives the norm condition. Positive r gives the nondegenerate common overlap modulus. In that scope, scaling the four-cycle gain adjacency of Theorem 5.1 by r and adding the identity gives this Gram and the same criterion from its least eigenvalue.",
+                provenance: AssessedProvenance.FromLiterature(GainCycleSpectrum)),
             Node("equal_modulus_angle_iff", "Equal moduli in angle coordinates",
                 IffOf(Psd(EqualGram(Call("exp", Multiply(V("i"), Theta)))),
                     LeqOf(Multiply(Sq(V("r")), Par(Add(Num(2), Multiply(Num(2),
                         new Formula.Absolute(Call("cos", new Formula.Fraction(Theta, Num(2)))))))), Num(1))),
-                "Writing z = exp(iθ) changes |1 + z| to 2|cos(θ/2)| by the double-angle identity."),
-            Node("lower_degree_ambiguity", "Strictly positive definite Grams with identical lower-degree data",
-                Seq(Call("PosDef", V("G")), Sp, Land, Sp, Call("PosDef", V("H")), Sp, Land, Sp,
-                    Call("PairAgreement", V("G"), V("H")), Sp, Land, Sp,
-                    Call("TripleAgreement", V("G"), V("H")), Sp, Land, Sp,
-                    Par(IffOf(Equal(Call("cycleProduct", V("G")), Call("cycleProduct", V("H"))),
-                        Equal(V("z"), V("w"))))),
-                "For 0 < r < 1/2 take G and H with the same modulus r and any two unit phases z and w. Both matrices are strictly positive definite. Every pair probability agrees. A triple on distinct vertices contains a zero opposite overlap, and repeated vertices give a diagonal or a squared modulus. The oriented products are r⁴z and r⁴w. In particular, r = 1/3 and phases 1 and −1 give products 1/81 and −1/81. Chien and Waldron's Example 2.5 gives the cycle ambiguity. The weighted phase threshold and its complete rank boundary are the results developed here.",
-                acknowledgements: [CycleSource]))));
+                "Fix any real r and θ. Writing z = exp(iθ) changes |1 + z| to 2|cos(θ/2)| by the double-angle identity. For positive r the same angular criterion follows from Theorem 5.1 by scaling and shifting the four-cycle gain spectrum.",
+                provenance: AssessedProvenance.FromLiterature(GainCycleSpectrum)),
+            Node("equal_modulus_posDef_iff", "Positive definiteness at a fixed phase",
+                IffOf(PosDef(EqualGram(V("z"))), Less(EqualModulusBound(), Num(1))),
+                "Fix any real r and a unit phase z. Equality in the semidefinite bound makes the Schur complement singular. The strict bound keeps its determinant positive."),
+            Node("equal_modulus_forall_posDef_iff", "Positive definiteness at every unit phase",
+                IffOf(Par(ForEach(V("z"), Imp(UnitPhase(V("z")), PosDef(EqualGram(V("z")))))),
+                    Less(new Formula.Absolute(V("r")), new Formula.Fraction(Num(1), Num(2)))),
+                "For any real r, the largest value of |1 + z| over unit phases is 2, attained at z = 1. The sharp bound for positive r is r < 1/2."),
+            Node("lower_degree_ambiguity", "Weighted cycles with identical lower-degree data",
+                LowerDegreeFormula(),
+                "Fix real a, b, c, d and unit phases z and w. Let G and H be the paired matrices at z and w, respectively. The indices range independently over the four labels. A triple of distinct labels contains a zero opposite overlap. With exactly two labels its product is a squared overlap modulus, and with one label its product is 1. The products agree at arbitrary weights. When abcd is nonzero the oriented four-products distinguish the phases. If both matrices pass the feasibility test, the same comparison holds for realizable states. At a = b = c = d = 1/3 and phases 1 and −1, both matrices are positive definite by the uniform criterion and the oriented products are 1/81 and −1/81. Chien and Waldron's Example 2.5 gives the cycle ambiguity.",
+                provenance: AssessedProvenance.FromRepo(CycleSource)))));
 
     private static DocumentBlock Definition(string name, string title, string prose) =>
         Describe.Lean(DescribeId.Create("four-cycle-" + name.ToLowerInvariant()),
@@ -73,16 +81,17 @@ internal sealed class FourStateCycleGramDocument : IScribeDocumentDefinition
             AssessedProvenance.FromRepo(CycleSource), Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
 
     private static DocumentBlock Node(string name, string title, Formula formula, string prose,
-        DescribeRole role = DescribeRole.Theorem, params LibraryNoteRef[] acknowledgements) =>
+        DescribeRole role = DescribeRole.Theorem, AssessedProvenance? provenance = null) =>
         Describe.Lean(DescribeId.Create("four-cycle-" + name.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + name), H(title), StatementSource.FromAuthor(Disp(formula)),
-            AssessedProvenance.FromRepo(acknowledgements), Blocks(Paragraph(Text(prose))), role);
+            provenance ?? AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(prose))), role);
 
     private static Formula V(string name) => StrataLint.Scribe.FormulaDsl.Id(name);
     private static Formula G() => Call("G", V("a"), V("b"), V("c"), V("d"), V("z"));
     private static Formula EqualGram(Formula z) => Call("G", V("r"), V("r"), V("r"), V("r"), z);
     private static Formula Threshold() => Call("T", V("a"), V("b"), V("c"), V("d"));
     private static Formula Psd(Formula x) => Call("PosSemidef", x);
+    private static Formula PosDef(Formula x) => Call("PosDef", x);
     private static Formula Rank(Formula x) => Call("rank", x);
     private static Formula Product(string x, string y) => Multiply(V(x), V(y));
     private static Formula Sq(Formula x) => new Formula.Power(x, Num(2));
@@ -93,6 +102,13 @@ internal sealed class FourStateCycleGramDocument : IScribeDocumentDefinition
     private static Formula Conj(Formula x, Formula y) => Seq(x, Sp, Land, Sp, y);
     private static Formula IffOf(Formula x, Formula y) => Seq(x, Sp, Leftrightarrow, Sp, y);
     private static Formula Imp(Formula x, Formula y) => Seq(x, Sp, Rightarrow, Sp, y);
+    private static Formula Neq(Formula x, Formula y) =>
+        new Formula.Relation(x, FormulaRelationOperator.NotEqual, y);
+    private static Formula ForEach(Formula variables, Formula body) =>
+        Seq(Forall, Sp, variables, Comma, Sp, body);
+    private static Formula UnitPhase(Formula z) => Equal(new Formula.Norm(z), Num(1));
+    private static Formula EqualModulusBound() =>
+        Multiply(Sq(V("r")), Par(Add(Num(2), new Formula.Norm(Add(Num(1), V("z"))))));
     private static Formula ColumnBounds(Formula last) =>
         Conj(LeqOf(Add(Sq(V("a")), Sq(V("b"))), Num(1)),
             Conj(LeqOf(Add(Sq(V("c")), Sq(V("d"))), Num(1)), last));
@@ -102,6 +118,23 @@ internal sealed class FourStateCycleGramDocument : IScribeDocumentDefinition
             Subtract(Subtract(Product("x", "y"), Sq(Par(Product("a", "d")))),
                 Sq(Par(Product("b", "c")))),
             Multiply(Num(2), Multiply(Product("a", "b"), Product("c", "d")))));
+
+    private static Formula LowerDegreeFormula()
+    {
+        Formula g = V("G"), h = V("H"), z = V("z"), w = V("w");
+        Formula i = V("i"), j = V("j"), k = V("k");
+        Formula weights = Multiply(Product("a", "b"), Product("c", "d"));
+        Formula Entry(Formula m, Formula row, Formula col) =>
+            new Formula.Subscript(m, Seq(row, Comma, col));
+        Formula Pair(Formula m) => Sq(new Formula.Norm(Entry(m, i, j)));
+        Formula Triple(Formula m) => Multiply(Multiply(Entry(m, i, j), Entry(m, j, k)), Entry(m, k, i));
+        Formula gCycle = Call("cycleProduct", g), hCycle = Call("cycleProduct", h);
+        return Conj(Par(ForEach(Seq(i, Sp, j), Equal(Pair(g), Pair(h)))),
+            Conj(Par(ForEach(Seq(i, Sp, j, Sp, k), Equal(Triple(g), Triple(h)))),
+                Conj(Equal(gCycle, Multiply(weights, z)),
+                    Conj(Equal(hCycle, Multiply(weights, w)),
+                        Par(Imp(Neq(weights, Num(0)), Par(IffOf(Neq(gCycle, hCycle), Neq(z, w)))))))));
+    }
 
     private static Formula RangeFormula()
     {
