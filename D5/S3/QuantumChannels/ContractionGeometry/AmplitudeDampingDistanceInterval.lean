@@ -7,7 +7,7 @@
    digest: Sharp output distances at fixed input distance and pair-average excitation. -/
 
 import D5.S3.QuantumChannels.ContractionGeometry.NorthPoleBallCriterion
-import D5.S3.Quantum.Information.ActualQubitChordObstruction
+import D5.S3.Quantum.CommutingMidpoint
 import D5.S3.Quantum.Recovery.FlagPooling.PetzQubitFlagPoolingBasic
 
 /-! # Exact amplitude-damping distance interval under a pair-average excitation cap -/
@@ -23,7 +23,6 @@ open D5.S3.Quantum.Foundation.FiniteStateChannel (DensityState)
 open D5.S3.Quantum.Foundation.FiniteTraceDistance
 open D5.S3.Quantum.Information.ActualPureQubitCostInfimum (bloch blochMatrix blochMatrix_trace
   bloch_blochMatrix bloch_geometry_of_isHermitian norm_bloch_le_trace_of_posSemidef)
-open D5.S3.Quantum.Information.ActualQubitChordObstruction (det_bloch)
 open D5.S3.Quantum.Recovery.PetzQubitFlagPooling (traceless_traceNorm)
 open scoped CStarAlgebra MatrixOrder ComplexOrder
 
@@ -288,32 +287,12 @@ private theorem state_ball (r : Qubit) : sq (coords r) ≤ 1 := by
 
 private def toState (v : Vec) (hv : sq v ≤ 1) : Qubit := by
   let M := blochMatrix 1 (WithLp.toLp 2 v)
-  have hH : M.IsHermitian := by
-    apply Matrix.IsHermitian.ext
-    intro i j
-    fin_cases i <;> fin_cases j <;> apply Complex.ext <;> simp [M, blochMatrix]
+  have hnorm : ‖WithLp.toLp 2 v‖ ≤ (1 : ℝ) := by
+    apply (sq_le_sq₀ (norm_nonneg _) (by norm_num : 0 ≤ (1 : ℝ))).mp
+    simpa only [norm_sq, one_pow] using hv
+  have hpsd : M.PosSemidef := D5.S3.Quantum.CommutingMidpoint.bloch_physical _ hnorm
   have htr : Matrix.trace M = 1 := by simp [M, blochMatrix_trace]
-  have hs : hH.eigenvalues 0 + hH.eigenvalues 1 = 1 := by
-    have h := congrArg Complex.re hH.trace_eq_sum_eigenvalues
-    rw [htr, Fin.sum_univ_two] at h
-    simpa using h.symm
-  have hp : 0 ≤ hH.eigenvalues 0 * hH.eigenvalues 1 := by
-    have h := congrArg Complex.re (hH.det_eq_prod_eigenvalues)
-    rw [Fin.prod_univ_two] at h
-    change (blochMatrix 1 (WithLp.toLp 2 v)).det.re = _ at h
-    rw [det_bloch, norm_sq] at h
-    simp [Complex.mul_re] at h
-    linarith
-  refine ⟨CStarMatrix.ofMatrix M, map_nonneg CStarMatrix.ofMatrixStarAlgEquiv
-    (hH.posSemidef_iff_eigenvalues_nonneg.mpr ?_).nonneg, htr⟩
-  have nonneg_of_sum_prod (x y : ℝ) (hsum : x + y = 1) (hprod : 0 ≤ x * y) : 0 ≤ x := by
-    by_contra! hn
-    exact (not_lt_of_ge hprod) (mul_neg_of_neg_of_pos hn (by linarith))
-  intro i
-  fin_cases i
-  · exact nonneg_of_sum_prod _ _ hs hp
-  · exact nonneg_of_sum_prod (hH.eigenvalues 1) (hH.eigenvalues 0)
-      (by simpa [add_comm] using hs) (by simpa [mul_comm] using hp)
+  exact ⟨CStarMatrix.ofMatrix M, map_nonneg CStarMatrix.ofMatrixStarAlgEquiv hpsd.nonneg, htr⟩
 
 private theorem coords_toState (v : Vec) (hv : sq v ≤ 1) : coords (toState v hv) = v := by
   change WithLp.ofLp (bloch (blochMatrix 1 (WithLp.toLp 2 v))) = v
