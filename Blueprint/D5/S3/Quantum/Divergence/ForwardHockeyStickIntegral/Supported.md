@@ -66,6 +66,8 @@ For two or more pairwise mutually unbiased bases on the measured site, the local
 
 For arbitrary input entropies the exact joint two-basis supremum is about 0.422696948974 nats. The proof uses a positive exponential series, Golden–Thompson, and a sharp scalar affine bound after conditional expectation. Finite commuting examples approach the supremum, which is unattained in finite dimensions. For input spectrum minus one and four fifths, the exact joint value is 0.4177708327 nats, attained in equal local dimension 18.
 
+For three or more pairwise mutually unbiased local pinchings, the average absolute loss gap is at most half the sharp two-basis value minus 0.0001 nats. The Fenchel defect retained for each pair gives a trace strong convexity penalty across a triple. Orthogonality of the centered potentials and a rational scalar certificate give the dimension-independent improvement. A finite product-grid construction gives a three-basis gap above 0.6049 nats. The three-basis supremum is at most about 0.6337454235 nats.
+
 For commuting pinching outputs the full optimization equals a classical product-grid problem. The conditional row and column means give the measured spectra, and the concave envelope of the odd entropy gives the largest input contribution at each cell. A finite-dimensional construction realizes this envelope in the supremum. An additive dual kernel and certified saddle analysis give the exact commuting supremum of about 0.422696948974 nats. A symmetric two-by-two grid realizes this value in the classical optimization.
 
 The proofs use the supported integral above and the finite coordinate pinching model. The Library gives the exact constants and the formalization targets.
