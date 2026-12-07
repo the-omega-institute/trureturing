@@ -21,6 +21,7 @@ Full supplier license: docs/reports/lgv-suppliers/LeanLGV-LICENSE.txt.
 
 
 import D5.S3.Combinatorics.WeightedLGV.Collision
+import D5.S3.Combinatorics.WeightedLGV.Determinant
 
 set_option Elab.async false
 
