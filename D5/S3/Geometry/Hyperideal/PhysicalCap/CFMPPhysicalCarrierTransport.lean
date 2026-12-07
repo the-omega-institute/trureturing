@@ -344,7 +344,6 @@ private theorem actual_degree_six_margin (x : Idx → ℝ) (i : Idx)
   exact hm
 
 #print axioms actual_owner_margin
-#print axioms actual_owner_least_guard_margin
 #print axioms actual_all_owners_margin
 #print axioms actual_degree_six_margin
 private theorem Total_cont {X : Type*} [TopologicalSpace X]
