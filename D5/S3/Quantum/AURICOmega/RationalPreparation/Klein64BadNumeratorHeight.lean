@@ -138,7 +138,7 @@ open D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64PayloadGramImage
   (PurePreparable deficit pure_image_classification)
 
 /-- The real cross-sheet entry with coinciding tags. -/
-theorem cross_entry (X Z : ℚ) : output X Z (false, 0) (true, 0) = X / 8 := by
+theorem cross_entry (Z X : ℚ) : output X Z (false, 0) (true, 0) = X / 8 := by
   simp [output, sheet]
   ring
 

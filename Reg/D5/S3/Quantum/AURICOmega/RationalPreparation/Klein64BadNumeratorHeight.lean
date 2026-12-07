@@ -24,11 +24,11 @@ private def constantZero : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law r := ∀ (x z : ℚ), r.readout () z x = x / 8
+  Law r := ∀ (z x : ℚ), r.readout () z x = x / 8
 
 private theorem rejects_zero : ¬ arena.Law constantZero := by
   intro h
-  have impossible : (0 : ℚ) = 1 / 8 := h 1 0
+  have impossible : (0 : ℚ) = 1 / 8 := h 0 1
   norm_num at impossible
 
 private theorem readings_differ :
@@ -66,10 +66,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64BadNumeratorHeight
     definition := none
-    coordinates := #[1]
+    coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 0
+      stateBinder := 1
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
