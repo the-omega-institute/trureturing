@@ -894,6 +894,8 @@ jobs:
           plan="$RUNNER_TEMP/omega-plan"
           mkdir -p "$plan"
           export STRATALINT_CI_COMPUTE_BUDGET="$RUNNER_TEMP/omega-compute-seconds"
+          TRURETURING_INTERFACE_INVENTORY=$(MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml MISE_CEILING_PATHS="$GITHUB_WORKSPACE/.config/mise" mise -C .config/mise/conf.d which trureturing-interface-inventory --tool http:trureturing-interface-inventory)
+          export TRURETURING_INTERFACE_INVENTORY
           mise -C Meta/ci-compute-run install http:chrono-ci
           compute=$(mise -C Meta/ci-compute-run which chrono-ci)
           "$compute" budget-seconds restore "$STRATALINT_CI_COMPUTE_BUDGET" 7200 7200.0 || exit 2
