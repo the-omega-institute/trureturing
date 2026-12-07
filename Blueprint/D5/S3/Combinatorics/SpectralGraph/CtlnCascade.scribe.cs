@@ -92,8 +92,7 @@ internal sealed class CtlnCascadeDocument : IScribeDocumentDefinition
                     AssessedProvenance.FromRepo(Source),
                     Blocks(Paragraph(Text("Read the non-hub rows with constant forcing one, subtract the same affine offset at every level, and unroll the resulting recurrence. The hub row fixes the top endpoint. The characteristic polynomial identifies the coefficient of the vertex-1 coordinate. An empty suffix product is one. The equation holds for every solution under the stated hypotheses.")),
                         Paragraph(Text("The quantitative padding argument uses this equation with the inverse of the shifted matrix applied to the all-ones vector in the region where that inverse exists. The numerator and polynomial lower bound contain the same product of level scales. Its cancellation bounds the vertex-1 coordinate before substitution through the other rows."))),
-                    DescribeRole.Theorem)),
-            anchors: [Source.Anchor]));
+                    DescribeRole.Theorem))));
     }
 
     private static Formula Sub(Formula symbol, Formula index) => new Formula.Subscript(symbol, index);
