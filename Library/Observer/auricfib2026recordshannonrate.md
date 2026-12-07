@@ -40,3 +40,12 @@ corrected Choi state, the conditional record entropy is the
 full log 4 per copy. The isothermal reset interpretation
 requires the matching side register and endpoint conditions.
 [Graph phase factorization and reset budget](https://github.com/the-omega-institute/trureturing-requests/issues/1779)
+
+For a connected bipartite graph with five vertices, one copy
+requires eight records and three bits of entropy. A collective
+record on three copies uses exactly 256 equiprobable outcomes.
+The three-block alphabet bound is sharp and this construction
+saves one bit of Shannon entropy relative to independent optimal
+one-copy records. The same saving holds for conditional entropy
+with the uncorrected Choi state as side information because both
+choices implement the same channel. [Three-block result](https://github.com/the-omega-institute/trureturing-requests/issues/1779#issuecomment-7491519598)

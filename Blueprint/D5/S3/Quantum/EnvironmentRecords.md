@@ -564,6 +564,8 @@ A real frame with a coordinate row for each vertex and a normalized sum row for 
 
 For a path on three vertices, the five-level channel has Choi rank 3^N and exact mixed-unitary rank 4^N on N copies. The merged law is uniquely uniform. Any perfectly correcting conditional instrument with only a classical environment outcome induces a scaled unitary branch, so this is also the exact record alphabet for full environment-assisted correction. With the uncorrected Choi output and its reference as side information, the minimum conditional entropy per copy is log 4 minus the entropy of (1/2, 3/10, 1/5). The isothermal reset interpretation uses a degenerate record memory and the prescribed preservation and endpoint conditions. The Library gives the general Hadamard bounds and proof.
 
+For a connected bipartite graph on five vertices, the one-block record minimum is eight outcomes. The exact three-block alphabet is 256. Two pair characters in each block give 64 equally probable classes, and the atom bound forces four or more records in each class. A cyclic law constructed from two independent even-parity sign vectors attains the alphabet with eight bits of Shannon entropy. This is one bit below the entropy of independent optimal one-block records, with the same saving for conditional entropy given the uncorrected Choi output.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/EnvironmentRecords.record_channel_fixed_iff_selected_blocks`

@@ -137,14 +137,28 @@ attaining the resulting entropy and alphabet bounds. In the
 three-vertex case the four sign projectors determine the entire
 law. The five-level path channel has Choi rank 3^N and mixed-unitary
 rank 4^N on N copies. Its merged record is uniquely uniform.
-The five-sign case has one-block minimum eight, with the
-regularized minimum entropy between log 6 and log 8 per block.
+The five-sign case has one-block minimum eight. Three blocks
+have exact alphabet size 256, compared with 512 for independent
+optimal one-block records. Two pair characters in each block give
+64 equiprobable classes on three blocks. Each class needs at least
+four atoms by the mass bound. A cyclic construction driven by two
+independent even-parity sign vectors realizes the required 256
+atoms and has entropy eight bits. Thus the regularized minimum
+Shannon entropy per block is between log 6 and (8/3) log 2.
+The exact three-block entropy is bounded below by log 216 plus
+log(8/3)/9 and above by 8 log 2.
+[Three-block proof and integer certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1779#issuecomment-7491519598)
 
-Proposition 12 gives the toroidal characterization. Example 17
-exhibits a different Schur family with a strict loss of
-multiplicativity under tensoring. The graph proof gives
-factorization through the specific vertex and edge constraints.
+Proposition 12 gives the toroidal characterization. The rank-three,
+four-outcome matrix in Example 16 is the principal submatrix of the
+three-vertex path formed by removing one edge row and permuting
+indices. Example 18 tensors that four-by-four matrix with an
+independent diagonal factor and exhibits a strict loss of
+multiplicativity. In the connected graph the added edge fixes the
+relative phase needed for the factorization. The one-block odd-order
+atom bound also appears in the pairwise-independent setting.
 [Source, §5](https://arxiv.org/html/2003.14405#S5)
+[Pairwise-independent atom bound](https://arxiv.org/abs/2006.00516)
 [Proof, exact checks and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1779)
 
 ## Chirped construction in order 69
