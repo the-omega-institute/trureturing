@@ -497,7 +497,7 @@ theorem conjecture49_of_conductor_le_three_mul (hc : P.conductor ≤ 3 * P.m) :
     simpa only [Nat.two_mul] using S.add_mem P.m_mem P.m_mem
   rcases (P.le_last hF hmem).lt_or_eq with hlast | hlast
   · exact P.conjecture49_of_two_mul_lt_conductor_of_two_mul_lt_last hc hlast
-  · exact P.conjecture49_of_two_mul_lt_conductor_of_last_eq_two_mul hlt hc hlast.symm
+  · exact P.conjecture49_of_two_mul_lt_conductor_of_last_eq_two_mul hc hlast.symm
 
 end Parameters
 

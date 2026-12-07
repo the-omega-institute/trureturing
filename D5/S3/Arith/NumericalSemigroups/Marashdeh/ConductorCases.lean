@@ -218,11 +218,14 @@ private theorem card_positiveApery : P.positiveApery.card = P.m - 1 := by
 /-- At zero offset, decomposable positive Apéry elements occupy an interval of
 length at most the multiplicity minus the conductor's offset from twice it. -/
 theorem conjecture49_of_two_mul_lt_conductor_of_last_eq_two_mul
-    (hlower : 2 * P.m < P.conductor) (hc : P.conductor ≤ 3 * P.m) (hlast : P.last = 2 * P.m) :
+    (hc : P.conductor ≤ 3 * P.m) (hlast : P.last = 2 * P.m) :
     P.Conjecture49 := by
   classical
   let d := P.conductor - 2 * P.m
   have hF := P.last_lt_F
+  have hlower : 2 * P.m < P.conductor := by
+    rw [← hlast, conductor]
+    exact hF.trans (Nat.lt_succ_self _)
   have hce : P.conductor = 2 * P.m + d := Nat.add_sub_of_le hlower.le |>.symm
   have hdm : d ≤ P.m := by omega
   have hapery_lower {n : ℕ} (hn : n ∈ apery S P.m) (hpos : 0 < n) : P.m + d ≤ n := by

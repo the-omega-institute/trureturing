@@ -20,7 +20,7 @@ Throughout, P contains the multiplicity and Frobenius data of S. Embedding carri
 
 **Theorem 1.2 (conjecture49 of two mul lt conductor of last eq two mul).**
 
-$$\forall ( S : AddSubmonoid ( \mathbb{N} ) ) ( P : Parameters ( S ) ) , ( 2 P.m < P.conductor \land P.conductor \le 3 P.m \land P.last = 2 P.m ) \Rightarrow P.type \le P.edim - 1 + P.sigma$$
+$$\forall ( S : AddSubmonoid ( \mathbb{N} ) ) ( P : Parameters ( S ) ) , ( P.conductor \le 3 P.m \land P.last = 2 P.m ) \Rightarrow P.type \le P.edim - 1 + P.sigma$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/NumericalSemigroups/Marashdeh/ConductorCases.conjecture49_of_two_mul_lt_conductor_of_last_eq_two_mul` (`✓ std3`). ∎
 
