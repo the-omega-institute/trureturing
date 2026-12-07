@@ -7,6 +7,7 @@
    digest: Squared Hellinger distance to physical density-matrix readouts has an attained spectral formula. -/
 
 import D5.S3.Quantum.GNSMatrix
+import D5.S3.Quantum.Matrix.CartesianVariance
 import D5.S3.Weil.ZetaLinear.HermitianPosPart
 import D5.S3.Weil.ZetaLinear.RankTrace
 import Mathlib.Analysis.Matrix.Order
@@ -73,21 +74,32 @@ theorem norm_diagonal_sum (A : Matrix ι ι ℂ) (h : A.IsHermitian) :
 
 private theorem frobenius_cauchy (A B : Matrix ι ι ℂ) :
     tracePair A B ≤ ‖A‖ * ‖B‖ := by
-  rw [trace_pair_entry]
-  calc
-    (∑ i, ∑ j, (A i j * B j i).re) ≤ ∑ i, ∑ j, ‖A i j‖ * ‖B j i‖ := by
-      apply Finset.sum_le_sum
-      intro i _
-      apply Finset.sum_le_sum
-      intro j _
-      rw [← norm_mul]
-      exact Complex.re_le_norm _
-    _ ≤ ‖A‖ * ‖B‖ := by
-      have cs := Real.sum_mul_le_sqrt_mul_sqrt (Finset.univ : Finset (ι × ι))
-        (fun p => ‖A p.1 p.2‖) (fun p => ‖B p.2 p.1‖)
-      rw [Fintype.sum_prod_type, Fintype.sum_prod_type, Fintype.sum_prod_type] at cs
-      rw [Finset.sum_comm (f := fun i j => ‖B j i‖ ^ 2)] at cs
-      simpa only [← frobenius_sq A, ← frobenius_sq B, Real.sqrt_sq (norm_nonneg _)] using cs
+  let e : Fin (Fintype.card ι) ≃ ι := (Fintype.equivFin ι).symm
+  have ht (M : Matrix ι ι ℂ) : (M.submatrix e e).trace = M.trace :=
+    e.sum_comp (fun i => M i i)
+  have hs := D5.S3.Quantum.Matrix.CartesianVariance.trace_product_cauchy
+    (A.submatrix e e) (B.submatrix e e)
+  simp only [RHLinalg.frobSq, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv,
+    ht, RCLike.re_eq_complex_re] at hs
+  have frob (M : Matrix ι ι ℂ) : (Mᴴ * M).trace.re = ‖M‖ ^ 2 :=
+    (congrArg Complex.re (D5.S3.Quantum.GNSMatrix.frobenius_norm_sq_eq_trace M)).symm
+  have hs' : ‖(A * B).trace‖ ^ 2 ≤ (‖A‖ * ‖B‖) ^ 2 := by
+    simpa only [Complex.normSq_eq_norm_sq, mul_pow, frob] using hs
+  exact (Complex.re_le_norm _).trans
+    ((sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg _) (norm_nonneg _))).mp hs')
+
+theorem spectral_bound_all {A : Matrix ι ι ℂ} (h : A.IsHermitian)
+    (Z : Matrix ι ι ℂ) (hz : Z.PosSemidef) :
+    tracePair A Z ≤ ‖hermPosPart h‖ * ‖Z‖ := by
+  have b := frobenius_cauchy (hermPosPart h) Z
+  have n := trace_pair_psd (hermNegPart h) Z (hermNegPart_posSemidef h) hz
+  have eq : tracePair A Z = tracePair (hermPosPart h) Z - tracePair (hermNegPart h) Z := by
+    change (A * Z).trace.re = _
+    conv_lhs => rw [← hermPosPart_sub_hermNegPart h, sub_mul, Matrix.trace_sub, Complex.sub_re]
+    rfl
+  rw [eq]
+  linarith
+
 
 theorem spectral_support {A : Matrix ι ι ℂ} (h : A.IsHermitian)
     (nonzero : A ≠ 0) (trace : 0 ≤ A.trace.re) :
@@ -111,14 +123,7 @@ theorem spectral_support {A : Matrix ι ι ℂ} (h : A.IsHermitian)
     rw [pair]
     field_simp
     rfl
-  · have bound := frobenius_cauchy P Z
-    rw [normZ, mul_one] at bound
-    have minus := trace_pair_psd N Z hn hz
-    have pair : tracePair A Z = tracePair P Z - tracePair N Z := by
-      rw [d]
-      simp [tracePair, sub_mul, Matrix.trace_sub, Complex.sub_re]
-    rw [pair]
-    linarith
+  · simpa [normZ, mul_one] using spectral_bound_all h Z hz
 
 
 def psdSphere : Set (Matrix ι ι ℂ) := {Y | Y.PosSemidef ∧ ‖Y‖ = 1}
@@ -382,18 +387,6 @@ theorem hellinger_minimum [Nonempty ι] (p : Matrix ι ι ℝ)
   · obtain ⟨W, hw, equal⟩ := density_to_psd_sphere Z hz
     rw [same, ← equal, normal_affinity p hp Y hy, normal_affinity p hp W hw]
     linarith [best W hw]
-
-theorem spectral_bound_all {A : Matrix ι ι ℂ} (h : A.IsHermitian)
-    (Z : Matrix ι ι ℂ) (hz : Z.PosSemidef) :
-    tracePair A Z ≤ ‖hermPosPart h‖ * ‖Z‖ := by
-  have b := frobenius_cauchy (hermPosPart h) Z
-  have n := trace_pair_psd (hermNegPart h) Z (hermNegPart_posSemidef h) hz
-  have eq : tracePair A Z = tracePair (hermPosPart h) Z - tracePair (hermNegPart h) Z := by
-    change (A * Z).trace.re = _
-    conv_lhs => rw [← hermPosPart_sub_hermNegPart h, sub_mul, Matrix.trace_sub, Complex.sub_re]
-    rfl
-  rw [eq]
-  linarith
 
 theorem frobenius_spectral_part {A : Matrix ι ι ℂ} (h : A.IsHermitian)
     (part : ℝ → ℝ) :
