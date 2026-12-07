@@ -13,7 +13,7 @@ open MvPolynomial
 set_option autoImplicit false
 variable {n : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
 
-private def assign (z : Fin n → R) (c : Fin n × Name) : R :=
+def assign (z : Fin n → R) (c : Fin n × Name) : R :=
   if c.2=name (0,0) then z c.1 else 1
 
 noncomputable def marked (n : ℕ) (ws : List Window) : MvPolynomial (Fin n) ℚ :=
