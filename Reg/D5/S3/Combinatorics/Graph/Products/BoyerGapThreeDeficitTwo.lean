@@ -61,13 +61,15 @@ private theorem colorable_iff_fiber_card (S : Finset (Model.{u})) (k : ℕ) :
   classical
   constructor
   · intro h i
-    let includeFiber (x : fiber S i) : (S : Set (Model.{u})) := ⟨x.val, (mem_filter.mp x.property).1⟩
+    let includeFiber (x : fiber S i) : (S : Set (Model.{u})) :=
+      ⟨x.val, (mem_filter.mp x.property).1⟩
     have hadj : Pairwise (fun x y =>
         (clusterGraph.induce (S : Set (Model.{u}))).Adj (includeFiber x) (includeFiber y)) := by
       intro x y hxy
       exact ⟨(mem_filter.mp x.property).2.trans (mem_filter.mp y.property).2.symm,
         fun h => hxy (Subtype.ext h)⟩
-    simpa only [Nat.card_eq_fintype_card, Fintype.card_coe] using h.card_le_of_pairwise_adj includeFiber hadj
+    simpa only [Nat.card_eq_fintype_card, Fintype.card_coe] using
+      h.card_le_of_pairwise_adj includeFiber hadj
   · intro h
     let index (i : Fin 4) : fiber S i ↪ Fin k :=
       (Fintype.equivFin (fiber S i)).toEmbedding.trans
@@ -115,7 +117,8 @@ private theorem maximal_colorable_card (k : ℕ) (S : Finset (Model.{u}))
     exact ⟨fun ⟨_, hx, _⟩ => hx, fun hx => ⟨group x, hx, rfl⟩⟩
   have hd : ((univ : Finset (Fin 4)) : Set (Fin 4)).PairwiseDisjoint (fiber S) := by
     intro i _ j _ hij
-    exact Finset.disjoint_left.mpr fun _ hi hj => hij ((mem_filter.mp hi).2.symm.trans (mem_filter.mp hj).2)
+    exact Finset.disjoint_left.mpr fun _ hi hj =>
+      hij ((mem_filter.mp hi).2.symm.trans (mem_filter.mp hj).2)
   rw [← hcover, card_biUnion hd]
   have h0 : (fiber (univ : Finset Model.{u}) 0).card = 4 := by decide
   have h1 : (fiber (univ : Finset Model.{u}) 1).card = 2 := by decide

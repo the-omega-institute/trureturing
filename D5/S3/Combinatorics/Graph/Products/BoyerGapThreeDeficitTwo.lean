@@ -13,6 +13,8 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 set_option autoImplicit false
 
+/-! The two-vertex deficit in the first-gap-three slice of the well-hued graph classification. -/
+
 namespace D5.S3.Combinatorics.Graph.Products.BoyerGapThreeDeficitTwo
 
 open Finset SimpleGraph
@@ -150,13 +152,12 @@ private theorem card_witnesses {S : Finset V} (hS : Maximal (Bipartite G) S)
   change W.card + 3 = a₁
   omega
 
-section
-open scoped Classical
-
+open scoped Classical in
 private theorem neighborFinset_eq_compl [Fintype V] {S : Finset V}
     (hpair : Sᶜ.card = 2) (hdeg : ∀ v, 2 ≤ G.degree v)
     {x : V} (hx : x ∈ witnesses G S) :
     G.neighborFinset x = Sᶜ := by
+  classical
   apply eq_of_subset_of_card_le
   · intro y hy
     exact mem_compl.mpr fun h => (mem_witnesses.mp hx).2 y h ((G.mem_neighborFinset x y).mp hy)
@@ -172,10 +173,12 @@ private theorem pair_eq_with_mem [DecidableEq V] {P : Finset V} {x : V}
     subst x
     exact ⟨u, by simp, huv, pair_comm _ _⟩
 
+open scoped Classical in
 private theorem witnesses_disjoint_other_pair [Fintype V] {S T : Finset V}
     (hS : Maximal (Bipartite G) S) (hpairS : Sᶜ.card = 2) (hpairT : Tᶜ.card = 2)
     (hdeg : ∀ v, 2 ≤ G.degree v) (hT : (witnesses G T).Nonempty) :
     Disjoint (witnesses G S) Tᶜ := by
+  classical
   apply Finset.disjoint_left.mpr
   intro z hz hzT
   obtain ⟨w, hw⟩ := hT
@@ -204,6 +207,7 @@ private theorem witnesses_disjoint_other_pair [Fintype V] {S T : Finset V}
   exact hwS (hS.2 (colorable_insert hwS hproper hnew) (subset_insert _ _) (mem_insert_self _ _))
 
 
+open scoped Classical in
 private theorem no_three_coloring [Fintype V] {a₁ : ℕ} (ha₁ : 4 ≤ a₁)
     (hn : Fintype.card V = a₁ + 5) (hdeg : ∀ v, 2 ≤ G.degree v)
     (h₁ : ∀ I : Finset V, Maximal (fun T : Finset V => G.IsIndepSet (T : Set V)) I →
@@ -286,6 +290,7 @@ private theorem no_three_coloring [Fintype V] {a₁ : ℕ} (ha₁ : 4 ≤ a₁)
   have := h₁ I hI
   omega
 
+open scoped Classical in
 private theorem colorable_three_of_indep_compl [Fintype V] {S : Finset V}
     (hS : Bipartite G S) (hP : G.IsIndepSet ((Sᶜ : Finset V) : Set V)) : G.Colorable 3 := by
   classical
@@ -300,6 +305,7 @@ private theorem colorable_three_of_indep_compl [Fintype V] {S : Finset V}
   · cases hvC : C v <;> simp [c, hu, hv, hvC]
   · exact (hP (mem_compl.mpr hu) (mem_compl.mpr hv) (G.ne_of_adj huv) huv).elim
 
+open scoped Classical in
 private theorem adj_of_compl_eq_pair [Fintype V] {S : Finset V} {u v : V}
     (h₃ : ¬ G.Colorable 3) (hS : Bipartite G S) (hP : Sᶜ = {u, v}) : G.Adj u v := by
   classical
@@ -316,6 +322,7 @@ private theorem adj_of_compl_eq_pair [Fintype V] {S : Finset V} {u v : V}
   · exact fun h => huv h.symm
   · exact (hxy rfl).elim
 
+open scoped Classical in
 /-- Uniform maximal independent and induced bipartite orders with a gap of three
 and a bipartite deficit of two force a vertex of degree at most one. -/
 theorem result [Fintype V] (G : SimpleGraph V) (a₁ a₂ : ℕ) (ha₁ : 4 ≤ a₁)
@@ -357,8 +364,10 @@ theorem result [Fintype V] (G : SimpleGraph V) (a₁ a₂ : ℕ) (ha₁ : 4 ≤ 
     obtain ⟨C, hC⟩ := exists_colors hT.1
     have huT : u ∈ T := hedgeT (by simp)
     have hvT : v ∈ T := hedgeT (by simp)
-    have hwu : G.Adj w u := (G.mem_neighborFinset w u).mp (hwN.symm ▸ (by simp : u ∈ ({u, v} : Finset V)))
-    have hwv : G.Adj w v := (G.mem_neighborFinset w v).mp (hwN.symm ▸ (by simp : v ∈ ({u, v} : Finset V)))
+    have hwu : G.Adj w u :=
+      (G.mem_neighborFinset w u).mp (hwN.symm ▸ (by simp : u ∈ ({u, v} : Finset V)))
+    have hwv : G.Adj w v :=
+      (G.mem_neighborFinset w v).mp (hwN.symm ▸ (by simp : v ∈ ({u, v} : Finset V)))
     have h₁' := hC huT hvT hadj
     have h₂' := hC hwT huT hwu
     have h₃' := hC hwT hvT hwv
@@ -370,7 +379,5 @@ theorem result [Fintype V] (G : SimpleGraph V) (a₁ a₂ : ℕ) (ha₁ : 4 ≤ 
   exact mem_compl.mp hzQ (hedgeT hzP)
 
 #print axioms result
-
-end
 
 end D5.S3.Combinatorics.Graph.Products.BoyerGapThreeDeficitTwo
