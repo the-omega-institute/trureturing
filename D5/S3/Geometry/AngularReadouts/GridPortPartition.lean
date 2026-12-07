@@ -71,6 +71,121 @@ private theorem leaf_conditional (X : Cell n → ℚ) (c : Cell n) (a : GridInci
   simp only [Equiv.funUnique_apply,D5.S3.Geometry.UnitQuaternions.OctantEdgeSumFrame.Vertex.dot]
   ac_rfl
 
+/-- Public labels place shared sites and private coordinates on the left, and data leaves
+on the right. The original dark-to-light edge orientation can be recovered up to swapping. -/
+abbrev VertexName (n : ℕ) := PortIncidence.LightSite (PortId n) (GridIncidence.Site n) ⊕ Cell n
+
+def vertexName : GridIncidence.Site n ⊕ Sigma (@Inner n) → VertexName n
+  | .inl s => .inl (.inl s)
+  | .inr ⟨.inl p,h⟩ => .inl (.inr (p,LatticePortSites.position _ (.inr h)))
+  | .inr ⟨.inr c,_⟩ => .inr c
+
+theorem vertexName_injective (n : ℕ) : Function.Injective (@vertexName n) := by
+  rintro (v|⟨p|c,h⟩) (w|⟨q|d,k⟩) eq <;> simp [vertexName] at eq
+  · rw [eq]
+  · obtain ⟨rfl,eq⟩ := eq
+    have ids := LatticePortSites.position_injective _ eq
+    obtain rfl := Sum.inr.inj ids
+    rfl
+  · subst d
+    rfl
+
+def edgeId : Sigma (@Edges n) ≃ EdgeId n where
+  toFun
+    | ⟨.inl p,k⟩ => .inl ⟨p,k⟩
+    | ⟨.inr c,_⟩ => .inr c
+  invFun
+    | .inl ⟨p,k⟩ => ⟨.inl p,k⟩
+    | .inr c => ⟨.inr c,()⟩
+  left_inv e := by rcases e with ⟨p|c,k⟩ <;> rfl
+  right_inv e := by rcases e with ⟨p,k⟩|c <;> rfl
+
+def recordEnds (e : EdgeId n) : VertexName n × VertexName n :=
+  let v := incidence e
+  (v.1.elim (fun x => .inl (.inr x)) Sum.inr,.inl v.2)
+
+private def localSite (p : PortId n) : LatticePortSites.Site (lengthOf p) → GridIncidence.Site n ⊕ Sigma (@Inner n)
+  | .inl b => .inl (terminal p b)
+  | .inr h => .inr ⟨.inl p,h⟩
+
+private theorem name_local (p : PortId n) (s : LatticePortSites.Site (lengthOf p)) :
+    vertexName (localSite p s) = .inl (PortIncidence.name GridIncidence.port p (LatticePortSites.position _ s)) := by
+  rcases s with b|h
+  · cases b <;> simp [localSite,vertexName,terminal,PortIncidence.name,LatticePortSites.position,source,sink]
+  · have hs : LatticePortSites.position (lengthOf p) (.inr h) ≠ source (lengthOf p) :=
+      fun eq => by have h := LatticePortSites.position_injective (lengthOf p) (a₁ := .inr h) (a₂ := .inl false) eq; cases h
+    have ht : LatticePortSites.position (lengthOf p) (.inr h) ≠ sink :=
+      fun eq => by have h := LatticePortSites.position_injective (lengthOf p) (a₁ := .inr h) (a₂ := .inl true) eq; cases h
+    simp [localSite,vertexName,PortIncidence.name,hs,ht]
+
+theorem record_parameter (X : Cell n → ℚ) (e : Sigma (@Edges n)) :
+    (glue (part X)).parameter e = (label (edgeId e)).elim id X := by
+  rcases e with ⟨p|c,k⟩ <;> rfl
+
+/-- The conditional graph and the indexed edge list have exactly the same
+unordered endpoints on each corresponding edge. -/
+theorem record_endpoints (X : Cell n → ℚ) (e : Sigma (@Edges n)) :
+    let G := glue (part X)
+    let q := recordEnds (edgeId e)
+    (vertexName (G.left e),vertexName (G.right e)) = q ∨
+      (vertexName (G.right e),vertexName (G.left e)) = q := by
+  rcases e with ⟨p|c,k⟩
+  · let b := key (lengthOf p) k
+    let s := LatticePortSites.endpoints (lengthOf p) k
+    have l : (glue (part X)).left ⟨.inl p,k⟩ = localSite p s.1 := by
+      dsimp [glue,part,s]
+      cases (LatticePortSites.endpoints (lengthOf p) k).1 <;> rfl
+    have r : (glue (part X)).right ⟨.inl p,k⟩ = localSite p s.2 := by
+      dsimp [glue,part,s]
+      cases (LatticePortSites.endpoints (lengthOf p) k).2 <;> rfl
+    have hl := congrArg Prod.fst (LatticePortSites.endpoints_key (lengthOf p) k)
+    have hr := congrArg Prod.snd (LatticePortSites.endpoints_key (lengthOf p) k)
+    change LatticePortSites.position _ s.1 = b.start at hl
+    change LatticePortSites.position _ s.2 = b.finish at hr
+    let name := PortIncidence.name GridIncidence.port p
+    have records : recordEnds (edgeId ⟨.inl p,k⟩) =
+        (.inl (name (PortIncidence.dark b)),.inl (name (PortIncidence.light b))) := by
+      dsimp only [name]
+      rw [PortIncidence.name_dark]
+      rfl
+    dsimp only
+    rw [l,r,name_local,name_local,hl,hr,records]
+    by_cases h : color b.start = 0
+    · right
+      simp [name,PortIncidence.dark,PortIncidence.light,h]
+    · left
+      simp [name,PortIncidence.dark,PortIncidence.light,h]
+  · exact Or.inl rfl
+
+/-- The product in the raw graph is exactly the product read from the exported
+edge IDs, unordered endpoint records and parameter labels. -/
+theorem record_weight (X : Cell n → ℚ) (a : VertexName n → Address) :
+    weight (glue (part X)) (fun v => a (vertexName (.inl v))) (fun h => a (vertexName (.inr h))) =
+      ∏ e : EdgeId n, coupling ((label e).elim id X) (a (recordEnds e).1) (a (recordEnds e).2) := by
+  apply Fintype.prod_equiv edgeId
+  intro e
+  let G := glue (part X)
+  have read (s : GridIncidence.Site n ⊕ Sigma (@Inner n)) :
+      Sum.elim (fun v => a (vertexName (.inl v))) (fun h => a (vertexName (.inr h))) s =
+      a (vertexName s) := by cases s <;> rfl
+  simp only [read,record_parameter]
+  obtain h|h := record_endpoints X e
+  · have l := congrArg Prod.fst h
+    have r := congrArg Prod.snd h
+    change vertexName (G.left e) = (recordEnds (edgeId e)).1 at l
+    change vertexName (G.right e) = (recordEnds (edgeId e)).2 at r
+    change coupling _ (a (vertexName (G.left e))) (a (vertexName (G.right e))) = _
+    rw [l,r]
+  · have l := congrArg Prod.fst h
+    have r := congrArg Prod.snd h
+    change vertexName (G.right e) = (recordEnds (edgeId e)).1 at l
+    change vertexName (G.left e) = (recordEnds (edgeId e)).2 at r
+    change coupling _ (a (vertexName (G.left e))) (a (vertexName (G.right e))) = _
+    rw [l,r]
+    unfold coupling
+    simp only [D5.S3.Geometry.UnitQuaternions.OctantEdgeSumFrame.Vertex.dot]
+    ac_rfl
+
 /-- Shared sites can be assigned arbitrarily, including sites that are terminals
 of many different ports. Data leaf endpoints and port interiors are all summed together. -/
 theorem conditional_grid (X : Cell n → ℚ) (a : GridIncidence.Site n → Address) :
@@ -79,5 +194,59 @@ theorem conditional_grid (X : Cell n → ℚ) (a : GridIncidence.Site n → Addr
       ∏ c : Cell n, CenterLeafFilter.leaf (a (attach c)) (X c) := by
   rw [conditional_glue,Fintype.prod_sum_type]
   simp only [port_conditional,leaf_conditional]
+
+/-- Only the shared labels encountered at a port terminal or a data attachment are summed. -/
+noncomputable def shared (n : ℕ) : Finset (GridIncidence.Site n) := by
+  classical
+  exact Finset.univ.image (fun q : PortId n × Bool => terminal q.1 q.2) ∪
+    Finset.univ.image (@attach n)
+
+private noncomputable def extend (a : ↥(shared n) → Address) (s : GridIncidence.Site n) : Address := by
+  classical
+  exact if h : s ∈ shared n then a ⟨s,h⟩ else 0
+
+private def activeTerminal (p : PortId n) (b : Bool) : ↥(shared n) := by
+  refine ⟨terminal p b,Finset.mem_union_left _ ?_⟩
+  exact Finset.mem_image.mpr ⟨(p,b),Finset.mem_univ _,rfl⟩
+
+private def activeAttachment (c : Cell n) : ↥(shared n) := by
+  refine ⟨attach c,Finset.mem_union_right _ ?_⟩
+  exact Finset.mem_image.mpr ⟨c,Finset.mem_univ _,rfl⟩
+
+/-- One simultaneous assignment to all active shared sites, all private port sites
+and all variable leaves. The standard assignment sum includes the empty grid. -/
+noncomputable def partition (X : Cell n → ℚ) : ℚ :=
+  ∑ h : (↥(shared n) ⊕ Sigma (@Inner n)) → Address,
+    weight (glue (part X)) (extend (fun u => h (.inl u))) (fun v => h (.inr v))
+
+theorem partition_contract (X : Cell n → ℚ) :
+    partition X = ∑ a : ↥(shared n) → Address,
+      (∏ p : PortId n, value (GridIncidence.port p).matrix (a (activeTerminal p false)) (a (activeTerminal p true))) *
+      ∏ c : Cell n, CenterLeafFilter.leaf (a (activeAttachment c)) (X c) := by
+  classical
+  let : Fintype (Sigma (@Inner n)) := inferInstance
+  let : Fintype ((Sigma (@Inner n)) → Address) := inferInstance
+  let : Fintype (↥(shared n) → Address) := inferInstance
+  let split := Equiv.sumPiEquivProdPi (fun _ : ↥(shared n) ⊕ Sigma (@Inner n) => Address)
+  have decompose : partition X =
+      ∑ a : ↥(shared n) → Address, conditional (glue (part X)) (extend a) := by
+    let F (q : (↥(shared n) → Address) × (Sigma (@Inner n) → Address)) :=
+      weight (glue (part X)) (extend q.1) q.2
+    exact (Fintype.sum_equiv split _ F (fun _ => rfl)).trans (Fintype.sum_prod_type F)
+  rw [decompose]
+  apply Finset.sum_congr rfl
+  intro a _
+  rw [conditional_grid]
+  have et (p : PortId n) (b : Bool) : extend a (terminal p b) = a (activeTerminal p b) := by
+    have h : terminal p b ∈ shared n := (activeTerminal p b).property
+    unfold extend
+    simp [h]
+    rfl
+  have ea (c : Cell n) : extend a (attach c) = a (activeAttachment c) := by
+    have h : attach c ∈ shared n := (activeAttachment c).property
+    unfold extend
+    simp [h]
+    rfl
+  simp only [et,ea]
 
 end D5.S3.Geometry.AngularReadouts.GridPortPartition
