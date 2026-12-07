@@ -72,6 +72,25 @@ private theorem total_score {n : ℕ} (a : ℕ) (v : Window) (f : Fin n → Gate
       intro i _
       simp only [show a+(i.val+1)=a+1+i.val by omega]
 
+/-- Only the positions of this segment can affect its window score. -/
+theorem score_congr {n : ℕ} (a : ℕ) (u v : Window) (f : Fin n → Gate)
+    (h : ∀ i : Fin n, inside u (a+i.val)=inside v (a+i.val)) :
+    score a (List.ofFn f) u=score a (List.ofFn f) v := by
+  simp only [←total_score,total]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [h i]
+
+theorem outer_congr {n : ℕ} (a : ℕ) (u v w : Window) (s : Fin n → Name)
+    (h : ∀ i : Fin n, inside u (a+i.val)=inside v (a+i.val)) :
+    classifyPair a u w s=classifyPair a v w s := by
+  refine Prod.ext ?_ rfl
+  apply distinct
+  funext x
+  apply Bool.eq_iff_iff.mpr
+  simp only [classifyPair,possible]
+  exact exists_congr fun f => and_congr_right fun _ => by rw [score_congr a u v f h]
+
 private def eraseInner {n : ℕ} (a : ℕ) (w : Window) (f : Fin n → Gate) (i : Fin n) : Gate :=
   if inside w (a+i.val) then 0 else f i
 
