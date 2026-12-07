@@ -32,14 +32,16 @@ internal sealed class AmplitudeDampingDistanceIntervalDocument : IScribeDocument
     private static Formula Square(Formula x) => Seq(x, Caret, D(2));
     private static Formula And(Formula x, Formula y) => Seq(x, Sp, Land, Sp, y);
     private static Formula IfAndOnlyIf(Formula x, Formula y) => Seq(Open, x, Sp, Iff, Sp, y, Close);
-    private static Formula Cap => Seq(Frac, Grp(D(1), Minus, C), Grp(D(2)));
+    private static Formula Excitation => Apply(F.Id("E"), R, Comma, S);
+    private static Formula Cap => Seq(F.Id("E"), Underscore, Grp(Mathrm, Grp(F.Id("cap"))));
+    private static Formula MidpointHeight => Seq(F.Id("m"), Underscore, F.Id("z"));
     private static Formula Prepared => And(Seq(Distance(R, S), Eq, Input),
-        Seq(Apply(F.Id("E"), R, Comma, S), Sp, Leq, Sp, Cap));
+        Seq(Excitation, Sp, Leq, Sp, Cap));
     private static Formula Feasible => And(Seq(D(0), Sp, Leq, Sp, Input),
         Seq(Square(Input), Plus, Square(C), Sp, Leq, Sp, D(1)));
     private static Formula ForPair => Seq(Forall, Sp, R, Comma, S, Comma, Sp);
     private static Formula PairExists(Formula body) =>
-        Seq(Exists, Sp, R, Comma, S, Comma, Sp, Open, And(Prepared, body), Close);
+        Seq(Open, Exists, Sp, R, Comma, S, Comma, Sp, Open, And(Prepared, body), Close, Close);
     private static Formula InRetention(Formula body) =>
         Seq(D(0), Sp, Leq, Sp, A, Sp, Leq, Sp, D(1), Sp, Rightarrow, Sp, body);
     private static Formula Joint => InRetention(Seq(D(0), Sp, Leq, Sp, C, Sp, Rightarrow, Sp,
@@ -68,8 +70,7 @@ internal sealed class AmplitudeDampingDistanceIntervalDocument : IScribeDocument
             Theorem("trace-distance-damped-state", "traceDistance_dampedState",
                 "Trace distance of the affine Bloch images", DistanceLaw, AssessedProvenance.FromRepo(),
                 Paragraph(Text("The pair variables range over qubit density states. Delta denotes "
-                    + "trace distance, E denotes pair-average excited-state population, t "
-                    + "denotes the absolute axial half-chord, and Q is the square root of "
+                    + "finite trace distance, t denotes the absolute axial half-chord, and Q is the square root of "
                     + "a times d squared minus a times one minus a times t squared.")),
                 Paragraph(Text("The book's affine map retains the two transverse coordinates by "
                     + "the square root of the retention parameter and its axial coordinate by "
@@ -79,9 +80,13 @@ internal sealed class AmplitudeDampingDistanceIntervalDocument : IScribeDocument
             Theorem("amplitude-damping-chord-iff", "amplitude_damping_chord_iff",
                 "Joint feasibility and attainment of the axial half-chord and output distance", Joint,
                 AssessedProvenance.FromRepo(),
-                Paragraph(Text("The pair-average population of the excited basis state is at most "
-                    + "the cap precisely when the midpoint height is at least c, with c equal "
-                    + "to one minus twice E. Averaging the two squared endpoint radii gives "
+                Paragraph(Text("The actual pair-average excited-state population is "),
+                    Math(Seq(Excitation, Eq, Frac, Grp(D(1), Minus, MidpointHeight), Grp(D(2)))),
+                    Text(", where "), Math(MidpointHeight), Text(" is the height of the Bloch midpoint. The given budget "),
+                    Math(Cap), Text(" sets "), Math(Seq(C, Eq, D(1), Minus, D(2), Cap)),
+                    Text(". The preparation condition "),
+                    Math(IfAndOnlyIf(Seq(Excitation, Sp, Leq, Sp, Cap), Seq(C, Sp, Leq, Sp, MidpointHeight))),
+                    Text(" applies to the pair. Averaging the two squared endpoint radii gives "
                     + "the preparation region. Every axial magnitude from zero to the piecewise "
                     + "limit is realized. The limit is d for c at most one minus d, "
                     + "one minus c for the remaining c at most one minus d squared, "
