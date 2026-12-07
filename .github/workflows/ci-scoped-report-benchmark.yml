@@ -263,7 +263,10 @@ jobs:
         run: |
           expected=$(jq -er '.sha256' Meta/tools-release.json)
           installed=$(cat tools/.release-sha256)
-          [[ "$installed" == "$expected" ]]
+          if [[ "$installed" != "$expected" ]]; then
+            echo 'Installed tools differ from the reviewed release' >&2
+            exit 1
+          fi
           profiles="$RUNNER_TEMP/benchmark-controller/Meta"
           scribe=$(mise -C "$profiles/ci-unit-definition" exec http:trureturing-scribe-lean-inputs -- which trureturing-scribe)
           planner=$(mise -C "$profiles/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- which trureturing-benchmark-producer-inputs)
