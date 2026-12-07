@@ -40,25 +40,24 @@ Lean statement: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.quotient_
 
 If the complementary rank polynomial equals (1+q+⋯+q⁵)H, multiplication by 1−q turns each run into its start monomial minus its exclusive-end monomial. The product also equals (1−q⁶)H. Comparing coefficients and summing in steps of six shows that the coefficient of q^t in H counts starts minus ends through rank t in the residue class of t. Above both the degree and all endpoints, the same formula gives equality of the endpoint totals in each residue.
 
-**Definition 1.4 (Statistic on positive compositions).**
+**Theorem 1.4 (Balance of the residual endpoints).**
 
-Lean statement: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.statistic`
+Lean statement: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.endpointBalance`
 
-*Formalization.* `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.statistic` (`✓ std3`).
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.endpointBalance` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-The quotient certificate requires an integral polynomial H with nonnegative coefficients for the Gaussian rank census after subtracting the divisor-three contribution. Prellberg's Theorem 2 in arXiv:2610.26878v1 supplies this positivity in the paper.
-
-Match endpoints in each residue by rank and then by lexicographic label. At each rank, match the active source labels to the active matched labels in lexicographic order. The matched runs split into six-vertex packets. A correction vertex at offset j from anchor 3s has weight 3s+6j. A residual vertex at offset j in a packet based at rank b has weight b+(n+1)j. The transport uses the full sets of active labels at each rank, so consecutive packet ranks need not form cover steps in the cut lattice.
+A coefficientwise nonnegative quotient implies that within each residue there are at least as many starts as ends through any rank. Together with equality of totals, this lets the rank-ordered pairing assign each start an end at or above its rank.
 
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.endpointBalance`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.quotient_coeff_eq_endpoint_prefix`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.residual_divisibility`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.runVertices`
-- Truth anchor: `D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.statistic`
 - Dependency: [D5/S3/Combinatorics/Compositions/PrellbergFiveRowGaussian](PrellbergFiveRowGaussian.md)
+- Dependency: [D5/S3/Combinatorics/Compositions/PrellbergRankPackets](PrellbergRankPackets.md)
 - Dependency: [D5/S3/Combinatorics/Compositions/PrellbergSixPartCorrection](PrellbergSixPartCorrection.md)
