@@ -1168,13 +1168,60 @@ jobs:
             /Meta/ci-selected-jobs/mise.toml
             /.github/scripts/install-tools.py
             /Meta/tools-release.json
+            /Meta/tools-retirement/mise.toml
             /Meta/ci-units.json
           persist-credentials: false
+      - name: Classify the checked-out tools pin
+        id: tools_retirement_pin
+        if: needs.detect.outputs.tools_pin_changed == 'true' && (github.base_ref == 'dev' || github.ref == 'refs/heads/dev')
+        shell: bash
+        run: |
+          test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
+          test "$(git rev-parse --verify HEAD)" = "$GITHUB_SHA"
+          test ! -L Meta
+          entry=$(git ls-tree HEAD -- Meta/tools-release.json)
+          pin=Meta/tools-release.json
+          if [[ -z "$entry" ]]; then
+            test ! -e "$pin" && test ! -L "$pin" || exit 2
+            echo 'retired=true' >> "$GITHUB_OUTPUT"
+          else
+            [[ "$entry" == '100644 blob '* || "$entry" == '100755 blob '* ]]
+            test -f "$pin" && test ! -L "$pin" || exit 2
+            test "$(git hash-object -- "$pin")" = "$(git rev-parse "HEAD:$pin")"
+            echo 'retired=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Set up mise for tools retirement
+        if: ${{ !cancelled() && steps.tools_retirement_pin.outputs.retired == 'true' }}
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/tools-retirement
+          install: false
+          cache: false
+          env: false
       - name: Verify the consumer dev tools pin
         if: needs.detect.outputs.tools_pin_changed == 'true' && (github.base_ref == 'dev' || github.ref == 'refs/heads/dev')
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/install-tools.py --verify-adopted-source --adoption-event "$GITHUB_EVENT_NAME"
+          TOOLS_PIN_RETIRED: ${{ steps.tools_retirement_pin.outputs.retired }}
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+          MISE_CEILING_PATHS: ${{ github.workspace }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/tools-retirement
+        run: |
+          case "$TOOLS_PIN_RETIRED" in
+            false)
+              python3 .github/scripts/install-tools.py --verify-adopted-source --adoption-event "$GITHUB_EVENT_NAME"
+              ;;
+            true)
+              test -f Meta/tools-retirement/mise.toml
+              test ! -L Meta/tools-retirement/mise.toml
+              mise -C Meta/tools-retirement install http:trureturing-ci-check
+              mise -C Meta/tools-retirement exec http:trureturing-ci-check -- \
+                /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current verify-tools-retirement --event "$GITHUB_EVENT_NAME"
+              ;;
+            *) exit 2 ;;
+          esac
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -1187,7 +1234,7 @@ jobs:
           CHRONO_UNIT_SELECTION: ${{ needs.source.outputs.hits || needs.detect.outputs.hits }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: mise -C Meta/ci-selected-jobs exec http:chrono-ci -- chrono-ci check-selected-jobs
-      - name: Verify the selected jobs' receipts
+      - name: Verify the selected jobs' receipts${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/integration-') && github.ref_protected && ' on a protected integration push' || '' }}
         env:
           CHRONO_UNIT_BINDING: ${{ needs.source.outputs.binding || needs.detect.outputs.binding }}
           CHRONO_UNIT_SELECTION: ${{ needs.source.outputs.hits || needs.detect.outputs.hits }}
