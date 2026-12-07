@@ -80,7 +80,7 @@ def family : Registration arena (type_of% two_sample_posSemidef_iff) where
     inferInstance inferInstance rejected_law
   dependence := dependence
 
-def registration : Contract.Registration
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     two_sample_posSemidef_iff (Realization signature) Unit Unit where
   unitName := `D5.S3.Weil.Pick.AffineMirrorSampling.two_sample_posSemidef_iff.__information_unit
   realizationName := `Reg.D5.S3.Weil.Pick.AffineMirrorSampling.Pair.family
@@ -102,7 +102,7 @@ def registration : Contract.Registration
   sourceSelection := some {
     owner := `D5.S3.Weil.Pick.AffineMirrorSampling
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
       path := #["body", "fn", "arg", "arg"]
       stateBinder := 0
@@ -168,7 +168,7 @@ def family : Registration arena (type_of% three_sample_not_posSemidef) where
     inferInstance inferInstance rejected_law
   dependence := dependence
 
-def registration : Contract.Registration
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     three_sample_not_posSemidef (Realization signature) Unit Unit where
   unitName := `D5.S3.Weil.Pick.AffineMirrorSampling.three_sample_not_posSemidef.__information_unit
   realizationName := `Reg.D5.S3.Weil.Pick.AffineMirrorSampling.Triple.family
@@ -190,7 +190,7 @@ def registration : Contract.Registration
   sourceSelection := some {
     owner := `D5.S3.Weil.Pick.AffineMirrorSampling
     definition := none
-    coordinates := #[0, 1]
+    coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "arg", "arg"]
       stateBinder := 1
