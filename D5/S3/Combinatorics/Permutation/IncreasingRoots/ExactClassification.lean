@@ -50,7 +50,7 @@ private theorem blockSum_tail_val {m n : ℕ} (skew : Bool)
     (blockSum skew α β (Fin.natAdd m i)).val = (if skew then 0 else m) + (β i).val := by
   cases skew <;> simp [blockSum, Equiv.sumCongr, Equiv.sumComm]
 
-private def classSize {n k : ℕ} (label : Fin n → Fin k) (c : Fin k) : ℕ :=
+def classSize {n k : ℕ} (label : Fin n → Fin k) (c : Fin k) : ℕ :=
   (Finset.univ.filter fun i => label i = c).card
 
 private theorem blockSum_increasingFibers_iff {m n k : ℕ} (skew : Bool)
@@ -159,7 +159,7 @@ private theorem increasingRoot_refine {n k t : ℕ} (π : Equiv.Perm (Fin n))
   rw [hdiv] at hf
   exact ⟨htpos, ht, equalFibers_refine π hf⟩
 
-private theorem increasingRoot_iff_paper_fibers {n k : ℕ} (hn : 0 < n) (π : Equiv.Perm (Fin n)) :
+theorem increasingRoot_iff_paper_fibers {n k : ℕ} (hn : 0 < n) (π : Equiv.Perm (Fin n)) :
     IncreasingRoot π k ↔ FiberRoot π k := by
   classical
   constructor
@@ -430,7 +430,7 @@ private theorem block_permutation_equal_fibers_iff {r k t tail : ℕ} (w : Fin r
     simp only [Equiv.trans_apply, ← ha, Equiv.symm_apply_apply, he] at h
     exact hf x y h
 
-private def properDivisors (n : ℕ) : List ℕ :=
+def properDivisors (n : ℕ) : List ℕ :=
   (List.range n).filter fun k => decide (1 < k) && n % k == 0
 
 private def upsets (n : ℕ) : List (List ℕ) :=
@@ -503,7 +503,7 @@ theorem proper_mem (n k : ℕ) :
     k ∈ properDivisors n ↔ 1 < k ∧ k < n ∧ k ∣ n := by
   simp [properDivisors, Nat.dvd_iff_mod_eq_zero, and_left_comm]
 
-private theorem actual_upset {n : ℕ} (hn : 0 < n) (π : Equiv.Perm (Fin n)) :
+theorem actual_upset {n : ℕ} (hn : 0 < n) (π : Equiv.Perm (Fin n)) :
     ProperDivisorUpset n (RootProfile π) := by
   constructor
   · intro k h

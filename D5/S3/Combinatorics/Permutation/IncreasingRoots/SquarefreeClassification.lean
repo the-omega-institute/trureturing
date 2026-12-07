@@ -7,7 +7,6 @@
    digest: Classifies universal squarefree lengths and excludes every length with four distinct prime factors. -/
 
 import D5.S3.Combinatorics.Permutation.IncreasingRoots.ProfileAdditiveClosure
-import Batteries.Tactic.OpenPrivate
 import Mathlib.Data.Nat.ChineseRemainder
 import Mathlib.NumberTheory.FrobeniusNumber
 import Mathlib.Data.Nat.Squarefree
@@ -25,10 +24,10 @@ realize the surviving patterns. Additive closure excludes a two-generator upset 
 namespace D5.S3.Combinatorics.Permutation.IncreasingRoots.SquarefreeClassification
 
 open D5.S3.Combinatorics.Permutation.IncreasingRoots
-open D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification (ProperDivisorUpset)
-open D5.S3.Combinatorics.Permutation.IncreasingRoots.ProfileAdditiveClosure (InPair root_profile_of_pair)
-open private Shape Shape.mk Shape.widths Shape.length Shape.profile Shape.cutCount properDivisors shapePermutation shape_profile
-  actual_upset from D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
+open D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
+  (ProperDivisorUpset Shape shapePermutation shape_profile properDivisors actual_upset)
+open D5.S3.Combinatorics.Permutation.IncreasingRoots.ProfileAdditiveClosure
+  (InPair root_profile_of_pair)
 
 private abbrev Proper (n k : ℕ) : Prop := 1 < k ∧ k < n ∧ k ∣ n
 

@@ -8,7 +8,6 @@
 
 import D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
 import D5.S3.Combinatorics.SetFamily.HereditaryAdditive
-import Batteries.Tactic.OpenPrivate
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -23,7 +22,7 @@ namespace D5.S3.Combinatorics.Permutation.IncreasingRoots.ProfileAdditiveClosure
 
 open D5.S3.Combinatorics.Permutation.IncreasingRoots
 open scoped BigOperators
-open private increasingRoot_iff_paper_fibers classSize from D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
+open ExactClassification (increasingRoot_iff_paper_fibers classSize)
 
 /-- Membership in the nonnegative additive span of two natural numbers. -/
 def InPair (a b c : ℕ) : Prop :=
