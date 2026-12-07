@@ -18,7 +18,7 @@ Take finitely many positive directional margins and real couplings. The directio
 
 For the necessity of the bound, take wave velocity one and each mediator velocity equal to its coupling divided by its margin. For sufficiency, the same shifted velocities give a sum of squares.
 
-A second family of positive denominators represents the squared masses. If each directional margin is at most a common nonnegative efficiency times its squared mass, the sum of the coupling squares divided by the squared masses is at most that efficiency times the wave margin. The field equations, flux and characteristic calculation belong to the companion linear model.
+A second family of positive denominators represents the squared masses. If the cone budget holds and each directional margin is at most a common nonnegative efficiency times its squared mass, the sum of the coupling squares divided by the squared masses is at most that efficiency times the wave margin. The field equations, flux and characteristic calculation belong to the companion linear model.
 
 ## References
 

@@ -17,7 +17,7 @@ internal sealed class TransverseMediatorBudgetDocument : IScribeDocumentDefiniti
                 Blocks(
                     Paragraph(Text("Take finitely many positive directional margins and real couplings. The directional energy quadratic is nonnegative for all real wave and mediator velocities exactly when the sum of the coupling squares divided by their margins is at most the wave margin.")),
                     Paragraph(Text("For the necessity of the bound, take wave velocity one and each mediator velocity equal to its coupling divided by its margin. For sufficiency, the same shifted velocities give a sum of squares.")),
-                    Paragraph(Text("A second family of positive denominators represents the squared masses. If each directional margin is at most a common nonnegative efficiency times its squared mass, the sum of the coupling squares divided by the squared masses is at most that efficiency times the wave margin. The field equations, flux and characteristic calculation belong to the companion linear model."))),
+                    Paragraph(Text("A second family of positive denominators represents the squared masses. If the cone budget holds and each directional margin is at most a common nonnegative efficiency times its squared mass, the sum of the coupling squares divided by the squared masses is at most that efficiency times the wave margin. The field equations, flux and characteristic calculation belong to the companion linear model."))),
                 DescribeRole.Theorem)
         ), []));
 }
