@@ -7,6 +7,7 @@
    digest: Extremal partial trees in the adjacent-degree spanning-tree problem. -/
 
 import D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
+import Batteries.Tactic.OpenPrivate
 
 /-! # Extremal partial trees with bounded adjacent degree sums -/
 
@@ -263,6 +264,140 @@ private theorem leaves_confined_of_maximal_tree [Fintype V] {G : SimpleGraph V} 
     {a : (↑X : Type _)} (ha : T.degree a = 1) {w : V} (haw : G.Adj a.val w) : w ∈ X := by
   by_contra hw
   exact (old_neighbors_of_maximal_tree hT hdeg hmax hw).2.2 a ha haw.symm
+
+section LeafChordExchange
+
+open private degree_delete_edge degree_sup_edge reachable_of_replacement from
+  D5.S3.Combinatorics.Graph.SpanningTree.AdjacentDegreeExtension
+
+-- Cut the arm edge `uc` on the path from leaf `a` to leaf `b`, where `c` is a branch vertex.
+-- If `u = a`, the cut and the chord leave the degree of `a` unchanged.
+private theorem leaf_chord_exchange_at_branch [Fintype V] {G : SimpleGraph V} {k : ℕ}
+    (hk : 2 ≤ k) {X : Finset V} {T : SimpleGraph (↑X : Type _)}
+    (hT : IsBoundedTreeOn G k X T) (hdeg : ∀ v, T.degree v ≤ k)
+    {a b u c : (↑X : Type _)} (ha : T.degree a = 1) (hb : T.degree b = 1)
+    (hab : G.Adj a.val b.val) (hc : 3 ≤ T.degree c)
+    (huc : T.Adj u c) (p : T.Walk a u) (q : T.Walk c b)
+    (hpath : (p.append (Walk.cons huc q)).IsPath) :
+    let R := T.deleteEdges {s(u, c)} ⊔ edge a b
+    IsBoundedTreeOn G k X R ∧ #(leaves R) < #(leaves T) := by
+  intro R
+  let D := T.deleteEdges {s(u, c)}
+  have hne : a ≠ b := fun h => hab.ne (congrArg Subtype.val h)
+  have hca : c ≠ a := by
+    intro h
+    rw [h, ha] at hc
+    omega
+  have hcb : c ≠ b := by
+    intro h
+    rw [h, hb] at hc
+    omega
+  have hnodup := hpath.isTrail.edges_nodup
+  rw [Walk.edges_append, Walk.edges_cons, List.nodup_append, List.nodup_cons] at hnodup
+  have hau : D.Reachable a u :=
+    reachable_deleteEdges_iff_exists_walk.mpr
+      ⟨p, fun h => hnodup.2.2 _ h _ (List.mem_cons_self) rfl⟩
+  have hcbReach : D.Reachable c b :=
+    reachable_deleteEdges_iff_exists_walk.mpr ⟨q, hnodup.2.1.1⟩
+  have hbridge := (isAcyclic_iff_forall_adj_isBridge.mp hT.2.1.isAcyclic) huc
+  have hsep : ¬D.Reachable a b :=
+    fun h => hbridge ((hau.symm.trans h).trans hcbReach.symm)
+  have hbu : b ≠ u := fun h => hsep (h ▸ hau)
+  have hnew : R.Adj a b := Or.inr ((edge_adj ..).mpr ⟨Or.inl ⟨rfl, rfl⟩, hne⟩)
+  have huc' : R.Reachable u c :=
+    ((hau.symm.mono le_sup_left).trans hnew.reachable).trans (hcbReach.symm.mono le_sup_left)
+  have hreplace : ∀ ⦃i j⦄, T.Adj i j → R.Reachable i j := by
+    intro i j hij
+    by_cases he : s(i, j) = s(u, c)
+    · rcases Sym2.eq_iff.mp he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact huc'
+      · exact huc'.symm
+    · exact (show R.Adj i j from Or.inl (deleteEdges_adj.mpr ⟨hij, he⟩)).reachable
+  have hR : R.IsTree :=
+    { preconnected := fun i j =>
+        reachable_of_replacement hreplace (hT.2.1.connected.preconnected i j)
+      nonempty := hT.2.1.connected.nonempty
+      isAcyclic := (hT.2.1.isAcyclic.anti (deleteEdges_le _)).sup_edge_of_not_reachable hsep }
+  have hRG : R ≤ G.induce (X : Set V) := sup_le ((deleteEdges_le _).trans hT.1)
+    ((edge_le_iff (G := G.induce (X : Set V))).mpr (Or.inr hab))
+  have hdiff (v : (↑X : Type _)) :
+      R.degree v + (if v = u ∨ v = c then 1 else 0) =
+        T.degree v + (if v = a ∨ v = b then 1 else 0) := by
+    change (D ⊔ edge a b).degree v + _ = _
+    rw [degree_sup_edge D hne (fun h => hsep h.reachable)]
+    have hd := degree_delete_edge T huc v
+    change D.degree v + _ = _ at hd
+    rw [Nat.add_right_comm]
+    split_ifs at hd ⊢ <;> omega
+  have hnonend {v : (↑X : Type _)} (hva : v ≠ a) (hvb : v ≠ b) :
+      R.degree v ≤ T.degree v := by
+    have hd := hdiff v
+    simp [hva, hvb] at hd
+    omega
+  have ha' : R.degree a ≤ 2 := by
+    have hd := hdiff a
+    simp [ha] at hd
+    omega
+  have hb' : R.degree b = 2 := by simpa [hne.symm, hbu, hcb.symm, hb] using hdiff b
+  have hend {v : (↑X : Type _)} (hv : v = a ∨ v = b) : R.degree v ≤ 2 :=
+    hv.elim (fun h => h ▸ ha') (fun h => h ▸ hb'.le)
+  have hdeg' (v : (↑X : Type _)) : R.degree v ≤ k := by
+    by_cases hva : v = a
+    · exact hva ▸ ha'.trans hk
+    by_cases hvb : v = b
+    · exact hvb ▸ hb'.le.trans hk
+    exact (hnonend hva hvb).trans (hdeg v)
+  have hbound : AdjacentDegreeBound k R := by
+    intro i j hij
+    rcases hij with hold | hchord
+    · by_cases hi : i = a ∨ i = b
+      · have hdi := hend hi
+        have hdj := hdeg' j
+        omega
+      by_cases hj : j = a ∨ j = b
+      · have hdj := hend hj
+        have hdi := hdeg' i
+        omega
+      exact (Nat.add_le_add (hnonend (fun h => hi (Or.inl h)) (fun h => hi (Or.inr h)))
+        (hnonend (fun h => hj (Or.inl h)) (fun h => hj (Or.inr h)))).trans
+          (hT.2.2 (deleteEdges_adj.mp hold).1)
+    · rcases ((edge_adj ..).mp hchord).1 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · omega
+      · omega
+  refine ⟨⟨hRG, hR, hbound⟩, ?_⟩
+  have hc' : 2 ≤ R.degree c := by
+    have hd := hdiff c
+    simp [hca, hcb] at hd
+    omega
+  have hsub : leaves R ⊆ insert u (((leaves T).erase a).erase b) := by
+    intro v hv
+    have hvR := (Finset.mem_filter.mp hv).2
+    by_cases hvu : v = u
+    · exact Finset.mem_insert.mpr (Or.inl hvu)
+    have hvc : v ≠ c := by
+      intro h
+      rw [h] at hvR
+      omega
+    have hva : v ≠ a := by
+      intro h
+      subst v
+      simpa [ha, hvu, hca.symm, hvR] using hdiff a
+    have hvb : v ≠ b := by
+      intro h
+      rw [h, hb'] at hvR
+      omega
+    have hvT : T.degree v = 1 := by simpa [hvu, hvc, hva, hvb, hvR] using (hdiff v).symm
+    exact Finset.mem_insert.mpr (Or.inr (Finset.mem_erase.mpr
+      ⟨hvb, Finset.mem_erase.mpr ⟨hva, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hvT⟩⟩⟩))
+  have haT : a ∈ leaves T := by simp [ha]
+  have hbT : b ∈ (leaves T).erase a := by simp [hne.symm, hb]
+  have hcard := (Finset.card_le_card hsub).trans (Finset.card_insert_le _ _)
+  rw [Finset.card_erase_of_mem hbT, Finset.card_erase_of_mem haT] at hcard
+  have htwo : 2 ≤ #(leaves T) :=
+    Finset.one_lt_card.mpr ⟨a, haT, b, (Finset.mem_erase.mp hbT).2, hne⟩
+  omega
+
+end LeafChordExchange
 
 -- The two full neighbor sets of a tight edge are disjoint by acyclicity.
 private theorem boundary_of_maximal_tree [Fintype V] {G : SimpleGraph V} {k : ℕ}
