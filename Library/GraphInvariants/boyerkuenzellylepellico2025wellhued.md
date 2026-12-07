@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2506.04993v1
 claim: "Section 3, Conjecture 2 proposes the unrestricted balanced multipartite characterization with independence number alpha(G)."
 strata_touched:
   - D5/S3/Combinatorics/Graph/Products/BoyerKuenzelLylePellicoConjectureTwoRefutation
+  - D5/S3/Combinatorics/Graph/Products/BoyerWellHuedFirstGap
 license: citation-only
 triage: anchor
 ---
@@ -48,3 +49,11 @@ The counterexample used here is the two-coordinate Hamming graph on alphabets of
 The arXiv version page identifies the article license as CC BY-NC-SA 4.0
 (https://creativecommons.org/licenses/by-nc-sa/4.0/). This note is an original
 summary for citation; no source code or proof text is copied.
+
+## Prescribed first gap
+
+The final question of Section 5 asks whether every gap $j$ with
+$4\leq j\leq a_1-2$ occurs in a connected well-hued graph.
+The corona of a clique with pendants realizes the range. For
+$a_1=a$, use a clique on $a-j+2$ vertices and $j-2$ base pendants.
+[Section 5](https://arxiv.org/html/2506.04993v1#S5.p1.1)
