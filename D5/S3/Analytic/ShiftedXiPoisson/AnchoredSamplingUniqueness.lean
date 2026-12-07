@@ -8,8 +8,11 @@
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling
 import Mathlib.Analysis.Convex.Continuous
+import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Convex.Strong
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-! The positive-scale three-reading cost has a unique optimal design. -/
 
@@ -295,11 +298,295 @@ private theorem quadratic_gap_at_isMinOn {f : ℝ → ℝ} {s : Set ℝ} {a b c 
   have hsplit : (1 - q) * d = d - q * d := by ring
   linarith only [hdle, hqd, hgd, hsplit]
 
-private theorem normalizedCost_gap {t a b : ℝ} (ht : t ∈ Ioc 0 1)
-    (ha : a ∈ Ioo 0 1) (hb : b ∈ Ioo 0 1)
-    (hmin : IsMinOn (normalizedCost t) (Ioo 0 1) a) :
-    normalizedCost t a + (5 - t / 4) * (b - a) ^ 2 ≤ normalizedCost t b := by
-  exact quadratic_gap_at_isMinOn (normalizedCost_strongConvex ht) ha hb hmin
+-- Clear the positive denominator 4u⁶r⁴ in the endpoint second derivative,
+-- with u = √(1 - r). The four interval identities below use nonnegative
+-- Bernstein coefficients after multiplying by a common positive denominator.
+private def endpointCurvaturePolynomial (u : ℝ) : ℝ :=
+  8 + 3*u - 32*u^2 - 14*u^3 + 48*u^4 + 35*u^5 - 514*u^6
+    + 2050*u^8 - 3072*u^10 + 2048*u^12 - 512*u^14
+
+private lemma endpointPolynomial_nonneg_on_1 {u : ℝ} (ha : 0 ≤ u) (hb : u ≤ (1 / 2)) :
+    0 ≤ endpointCurvaturePolynomial u := by
+  have hl : 0 ≤ u - 0 := sub_nonneg.mpr ha
+  have hr : 0 ≤ (1 / 2) - u := sub_nonneg.mpr hb
+  have hp : 0 ≤ 1 * endpointCurvaturePolynomial u := by
+    calc _ ≤
+      131072 * (u - 0)^0 * ((1 / 2) - u)^14 +
+      1859584 * (u - 0)^1 * ((1 / 2) - u)^13 +
+      12115968 * (u - 0)^2 * ((1 / 2) - u)^12 +
+      48025600 * (u - 0)^3 * ((1 / 2) - u)^11 +
+      129314816 * (u - 0)^4 * ((1 / 2) - u)^10 +
+      250074624 * (u - 0)^5 * ((1 / 2) - u)^9 +
+      357868544 * (u - 0)^6 * ((1 / 2) - u)^8 +
+      384231424 * (u - 0)^7 * ((1 / 2) - u)^7 +
+      309698688 * (u - 0)^8 * ((1 / 2) - u)^6 +
+      185042688 * (u - 0)^9 * ((1 / 2) - u)^5 +
+      79720320 * (u - 0)^10 * ((1 / 2) - u)^4 +
+      23634432 * (u - 0)^11 * ((1 / 2) - u)^3 +
+      4470656 * (u - 0)^12 * ((1 / 2) - u)^2 +
+      473344 * (u - 0)^13 * ((1 / 2) - u)^1 +
+      21120 * (u - 0)^14 * ((1 / 2) - u)^0
+          := by positivity
+      _ = 1 * endpointCurvaturePolynomial u := by unfold endpointCurvaturePolynomial; ring
+  exact nonneg_of_mul_nonneg_right hp (by norm_num)
+
+private lemma endpointPolynomial_nonneg_on_2 {u : ℝ} (ha : (1 / 2) ≤ u) (hb : u ≤ (5 / 8)) :
+    0 ≤ endpointCurvaturePolynomial u := by
+  have hl : 0 ≤ u - (1 / 2) := sub_nonneg.mpr ha
+  have hr : 0 ≤ (5 / 8) - u := sub_nonneg.mpr hb
+  have hp : 0 ≤ 1 * endpointCurvaturePolynomial u := by
+    calc _ ≤
+      5669356830720 * (u - (1 / 2))^0 * ((5 / 8) - u)^14 +
+      67448166416384 * (u - (1 / 2))^1 * ((5 / 8) - u)^13 +
+      364926191271936 * (u - (1 / 2))^2 * ((5 / 8) - u)^12 +
+      1185075966246912 * (u - (1 / 2))^3 * ((5 / 8) - u)^11 +
+      2566453681192960 * (u - (1 / 2))^4 * ((5 / 8) - u)^10 +
+      3893643001724928 * (u - (1 / 2))^5 * ((5 / 8) - u)^9 +
+      4232103705182208 * (u - (1 / 2))^6 * ((5 / 8) - u)^8 +
+      3322775091544064 * (u - (1 / 2))^7 * ((5 / 8) - u)^7 +
+      1900533458141184 * (u - (1 / 2))^8 * ((5 / 8) - u)^6 +
+      830750330978304 * (u - (1 / 2))^9 * ((5 / 8) - u)^5 +
+      326380767543296 * (u - (1 / 2))^10 * ((5 / 8) - u)^4 +
+      137495742382080 * (u - (1 / 2))^11 * ((5 / 8) - u)^3 +
+      52904673189888 * (u - (1 / 2))^12 * ((5 / 8) - u)^2 +
+      13271579152384 * (u - (1 / 2))^13 * ((5 / 8) - u)^1 +
+      1488045092352 * (u - (1 / 2))^14 * ((5 / 8) - u)^0
+          := by positivity
+      _ = 1 * endpointCurvaturePolynomial u := by unfold endpointCurvaturePolynomial; ring
+  exact nonneg_of_mul_nonneg_right hp (by norm_num)
+
+private lemma endpointPolynomial_nonneg_on_3 {u : ℝ} (ha : (5 / 8) ≤ u) (hb : u ≤ (3 / 4)) :
+    0 ≤ endpointCurvaturePolynomial u := by
+  have hl : 0 ≤ u - (5 / 8) := sub_nonneg.mpr ha
+  have hr : 0 ≤ (3 / 4) - u := sub_nonneg.mpr hb
+  have hp : 0 ≤ 1 * endpointCurvaturePolynomial u := by
+    calc _ ≤
+      1488045092352 * (u - (5 / 8))^0 * ((3 / 4) - u)^14 +
+      28393683433472 * (u - (5 / 8))^1 * ((3 / 4) - u)^13 +
+      249492028844032 * (u - (5 / 8))^2 * ((3 / 4) - u)^12 +
+      1324671027560448 * (u - (5 / 8))^3 * ((3 / 4) - u)^11 +
+      4735465255723008 * (u - (5 / 8))^4 * ((3 / 4) - u)^10 +
+      12063281803198464 * (u - (5 / 8))^5 * ((3 / 4) - u)^9 +
+      22619843955425280 * (u - (5 / 8))^6 * ((3 / 4) - u)^8 +
+      31776115024986112 * (u - (5 / 8))^7 * ((3 / 4) - u)^7 +
+      33667486538399744 * (u - (5 / 8))^8 * ((3 / 4) - u)^6 +
+      26817570028388352 * (u - (5 / 8))^9 * ((3 / 4) - u)^5 +
+      15831139779870720 * (u - (5 / 8))^10 * ((3 / 4) - u)^4 +
+      6724566185410560 * (u - (5 / 8))^11 * ((3 / 4) - u)^3 +
+      1944983080796160 * (u - (5 / 8))^12 * ((3 / 4) - u)^2 +
+      343196399828992 * (u - (5 / 8))^13 * ((3 / 4) - u)^1 +
+      27895468654592 * (u - (5 / 8))^14 * ((3 / 4) - u)^0
+          := by positivity
+      _ = 1 * endpointCurvaturePolynomial u := by unfold endpointCurvaturePolynomial; ring
+  exact nonneg_of_mul_nonneg_right hp (by norm_num)
+
+private lemma endpointPolynomial_nonneg_on_4 {u : ℝ} (ha : (3 / 4) ≤ u) (hb : u ≤ 1) :
+    0 ≤ endpointCurvaturePolynomial u := by
+  have hl : 0 ≤ u - (3 / 4) := sub_nonneg.mpr ha
+  have hr : 0 ≤ 1 - u := sub_nonneg.mpr hb
+  have hp : 0 ≤ 1 * endpointCurvaturePolynomial u := by
+    calc _ ≤
+      1702604288 * (u - (3 / 4))^0 * (1 - u)^14 +
+      29615288320 * (u - (3 / 4))^1 * (1 - u)^13 +
+      235412717568 * (u - (3 / 4))^2 * (1 - u)^12 +
+      1134640791552 * (u - (3 / 4))^3 * (1 - u)^11 +
+      3708487458816 * (u - (3 / 4))^4 * (1 - u)^10 +
+      8704634437632 * (u - (3 / 4))^5 * (1 - u)^9 +
+      15148854812672 * (u - (3 / 4))^6 * (1 - u)^8 +
+      19881524985856 * (u - (3 / 4))^7 * (1 - u)^7 +
+      19799158161408 * (u - (3 / 4))^8 * (1 - u)^6 +
+      14910180556800 * (u - (3 / 4))^9 * (1 - u)^5 +
+      8371408207872 * (u - (3 / 4))^10 * (1 - u)^4 +
+      3403526701056 * (u - (3 / 4))^11 * (1 - u)^3 +
+      948617347072 * (u - (3 / 4))^12 * (1 - u)^2 +
+      162403450880 * (u - (3 / 4))^13 * (1 - u)^1 +
+      12884901888 * (u - (3 / 4))^14 * (1 - u)^0
+          := by positivity
+      _ = 1 * endpointCurvaturePolynomial u := by unfold endpointCurvaturePolynomial; ring
+  exact nonneg_of_mul_nonneg_right hp (by norm_num)
+
+private lemma endpointPolynomial_nonneg {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) : 0 ≤ endpointCurvaturePolynomial u := by
+  rcases le_or_gt u (1/2) with h | h
+  · exact endpointPolynomial_nonneg_on_1 hu.1 h
+  rcases le_or_gt u (5/8) with k | k
+  · exact endpointPolynomial_nonneg_on_2 h.le k
+  rcases le_or_gt u (3/4) with l | l
+  · exact endpointPolynomial_nonneg_on_3 k.le l
+  exact endpointPolynomial_nonneg_on_4 l.le hu.2
+
+private def endpointResidual (x : ℝ) : ℝ := normalizedCost 1 x - 64 * x^2
+
+private def endpointFirstDerivative (x : ℝ) : ℝ :=
+  (-(2 * (x⁻¹)^3)) * (((1-x)⁻¹) + (Real.sqrt (1-x))⁻¹)
+    + (x⁻¹)^2 * (((1-x)⁻¹)^2 + (Real.sqrt (1-x))⁻¹ ^ 3 / 2)
+    + (x⁻¹)^2 / 4 - 128 * x
+
+private def endpointSecondDerivative (x : ℝ) : ℝ :=
+  6 * (x⁻¹)^4 * (((1-x)⁻¹) + (Real.sqrt (1-x))⁻¹)
+    - 4 * (x⁻¹)^3 * (((1-x)⁻¹)^2 + (Real.sqrt (1-x))⁻¹ ^ 3 / 2)
+    + (x⁻¹)^2 * (2 * ((1-x)⁻¹)^3 + 3 * (Real.sqrt (1-x))⁻¹ ^ 5 / 4)
+    - (x⁻¹)^3 / 2 - 128
+
+private lemma reciprocal_derivatives_at {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+    HasDerivAt (fun r : ℝ => r⁻¹) (-(x⁻¹)^2) x ∧
+    HasDerivAt (fun r : ℝ => (1-r)⁻¹) (((1-x)⁻¹)^2) x ∧
+    HasDerivAt (fun r : ℝ => (Real.sqrt (1-r))⁻¹) ((Real.sqrt (1-x))⁻¹ ^ 3 / 2) x := by
+  have hid : HasDerivAt (fun r : ℝ => r) 1 x := hasDerivAt_id x
+  have ha : HasDerivAt (fun r : ℝ => 1-r) (-1) x := by
+    simpa using (hasDerivAt_const x (1 : ℝ)).fun_sub hid
+  have h₁ := hx.1.ne'
+  have h₂ := (sub_pos.mpr hx.2).ne'
+  have hs := (Real.sqrt_pos.2 (sub_pos.mpr hx.2)).ne'
+  refine ⟨?_, ?_, ?_⟩
+  · convert hid.inv h₁ using 1
+    simp [inv_pow, div_eq_mul_inv]
+  · convert ha.inv h₂ using 1
+    simp [inv_pow]
+  · convert (ha.sqrt h₂).inv hs using 1
+    field_simp [hs]
+
+private lemma hasDerivAt_endpointResidual {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+    HasDerivAt endpointResidual (endpointFirstDerivative x) x := by
+  rcases reciprocal_derivatives_at hx with ⟨hi, hj, hs⟩
+  have hd := (((hi.pow 2).mul (hj.add hs)).sub (hi.div_const (4 : ℝ))).sub
+    (((hasDerivAt_id x).pow 2).const_mul (64 : ℝ))
+  have heq : EqOn endpointResidual
+      (fun r : ℝ => (r⁻¹)^2 * ((1-r)⁻¹ + (Real.sqrt (1-r))⁻¹) - r⁻¹ / 4 - 64 * r^2)
+      (Ioo 0 1) := by
+    intro r hr
+    have h₁ := (show 0 < r from hr.1).ne'
+    have h₂ := (sub_pos.mpr hr.2).ne'
+    have h₃ := (Real.sqrt_pos.2 (sub_pos.mpr hr.2)).ne'
+    unfold endpointResidual normalizedCost
+    have hsq := Real.sq_sqrt (sub_pos.mpr hr.2).le
+    simp only [one_mul]
+    field_simp [h₁,h₂,h₃]
+    linear_combination 4 * hsq
+  have hres := hd.congr_of_eventuallyEq (f₁ := endpointResidual) (by
+    filter_upwards [isOpen_Ioo.mem_nhds hx] with r hr
+    exact heq hr)
+  convert hres using 1
+  unfold endpointFirstDerivative
+  simp only [id, Pi.pow_apply, Pi.add_apply, Nat.cast_ofNat]
+  ring
+
+private lemma hasDerivAt_endpointFirstDerivative {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+    HasDerivAt endpointFirstDerivative (endpointSecondDerivative x) x := by
+  rcases reciprocal_derivatives_at hx with ⟨hi, hj, hs⟩
+  have hd₁ := ((hi.pow 3).const_mul (-2 : ℝ)).mul (hj.add hs)
+  have hd₂ := (hi.pow 2).mul ((hj.pow 2).add ((hs.pow 3).div_const (2 : ℝ)))
+  have hd₃ := (hi.pow 2).div_const (4 : ℝ)
+  have hd₄ := (hasDerivAt_id x).const_mul (128 : ℝ)
+  convert (((hd₁.add hd₂).add hd₃).sub hd₄) using 1
+  · ext r
+    unfold endpointFirstDerivative
+    simp only [id, Pi.mul_apply, Pi.pow_apply, Pi.add_apply, Pi.sub_apply]
+    ring
+  · unfold endpointSecondDerivative
+    simp only [Pi.pow_apply, Pi.add_apply, Nat.cast_ofNat]
+    ring
+
+private lemma endpointSecondDerivative_nonneg {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) : 0 ≤ endpointSecondDerivative x := by
+  let u := Real.sqrt (1-x)
+  have h1 : 0 < x := hx.1
+  have hu : 0 < u := Real.sqrt_pos.2 (sub_pos.mpr hx.2)
+  have husq : u^2 = 1-x := Real.sq_sqrt (sub_pos.mpr hx.2).le
+  have hu1 : u ≤ 1 := by nlinarith
+  have hcert := endpointPolynomial_nonneg ⟨hu.le, hu1⟩
+  have hmul : 4 * u^6 * x^4 * endpointSecondDerivative x = endpointCurvaturePolynomial u := by
+    unfold endpointSecondDerivative endpointCurvaturePolynomial
+    change 4 * u^6 * x^4 *
+      (6 * x⁻¹^4 * ((1-x)⁻¹ + u⁻¹) -
+      4 * x⁻¹^3 * ((1-x)⁻¹^2 + u⁻¹^3 / 2) +
+      x⁻¹^2 * (2 * (1-x)⁻¹^3 + 3 * u⁻¹^5 / 4) - x⁻¹^3 / 2 - 128) = _
+    rw [← husq]
+    field_simp [hu.ne', h1.ne']
+    have hx_eq : x = 1-u^2 := by linarith
+    rw [hx_eq]
+    ring
+  exact nonneg_of_mul_nonneg_right (hmul.symm ▸ hcert) (by positivity)
+
+private lemma endpointConvex : ConvexOn ℝ (Ioo (0 : ℝ) 1) endpointResidual := by
+  apply convexOn_of_hasDerivWithinAt2_nonneg (f' := endpointFirstDerivative) (f'' := endpointSecondDerivative) (convex_Ioo ..)
+  · exact fun x hx => (hasDerivAt_endpointResidual hx).continuousAt.continuousWithinAt
+  · exact fun x hx => (hasDerivAt_endpointResidual (interior_subset hx)).hasDerivWithinAt
+  · exact fun x hx => (hasDerivAt_endpointFirstDerivative (interior_subset hx)).hasDerivWithinAt
+  · exact fun x hx => endpointSecondDerivative_nonneg (interior_subset hx)
+
+private lemma negLogConcave {f : ℝ → ℝ} (hf : ConcaveOn ℝ (Ioo (0 : ℝ) 1) f)
+    (hpos : ∀ r ∈ Ioo (0 : ℝ) 1, 0 < f r) :
+    ConvexOn ℝ (Ioo (0 : ℝ) 1) (fun r => -Real.log (f r)) := by
+  have hsub : f '' Ioo (0 : ℝ) 1 ⊆ Ioi 0 := by
+    rintro _ ⟨r, hr, rfl⟩
+    exact hpos r hr
+  have hlog : ConvexOn ℝ (f '' Ioo (0 : ℝ) 1) (fun r => -Real.log r) := by
+    apply strictConcaveOn_log_Ioi.concaveOn.neg.subset hsub
+    exact hf.1.isPreconnected.image f (hf.continuousOn isOpen_Ioo) |>.convex
+  exact hlog.comp_concaveOn hf fun _ ha _ hb hab =>
+    neg_le_neg (Real.strictMonoOn_log.monotoneOn (hsub ha) (hsub hb) hab)
+
+private lemma sqrtConcave (t : ℝ) (ht : t ≤ 1) :
+    ConcaveOn ℝ (Ioo (0 : ℝ) 1) (fun r => Real.sqrt (1-t*r)) := by
+  let affine : ℝ →ᵃ[ℝ] ℝ := AffineMap.lineMap 1 (1-t)
+  have has (r : ℝ) : affine r = 1-t*r := by
+    dsimp only [affine]
+    rw [AffineMap.lineMap_apply_ring']
+    ring
+  have h := Real.strictConcaveOn_sqrt.concaveOn.comp_affineMap affine
+  have hsub : Ioo (0 : ℝ) 1 ⊆ affine ⁻¹' Ici 0 := by
+    intro r hr
+    change 0 ≤ affine r
+    rw [has]
+    exact sub_nonneg.mpr ((mul_le_of_le_one_left hr.1.le ht).trans hr.2.le)
+  exact (h.subset hsub (convex_Ioo ..)).congr (fun r _ => by simp [has])
+
+private lemma radicand_pos (t : ℝ) (ht : t ≤ 1) {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+    0 < 1 - t*r := sub_pos.mpr ((mul_le_of_le_one_left hr.1.le ht).trans_lt hr.2)
+
+private lemma deltaConvex {t : ℝ} (ht : t ≤ 1) :
+    ConvexOn ℝ (Ioo (0 : ℝ) 1) (fun r => normalizedCost t r - normalizedCost 1 r) := by
+  let s (r : ℝ) := Real.sqrt (1-t*r)
+  let q (r : ℝ) := Real.sqrt (1-r)
+  have hq : ConcaveOn ℝ (Ioo (0 : ℝ) 1) q := by simpa [q] using sqrtConcave 1 le_rfl
+  have hs : ConcaveOn ℝ (Ioo (0 : ℝ) 1) s := sqrtConcave t ht
+  have hadd (r : ℝ) (hr : r ∈ Ioo (0 : ℝ) 1) : 0 < s r + q r :=
+    add_pos (Real.sqrt_pos.2 (radicand_pos t ht hr)) (Real.sqrt_pos.2 (sub_pos.mpr hr.2))
+  have hA : ConvexOn ℝ (Ioo (0 : ℝ) 1) (fun r => -Real.log r) :=
+    negLogConcave (concaveOn_id (convex_Ioo ..)) (fun _ hr => hr.1)
+  have hB : ConvexOn ℝ (Ioo (0 : ℝ) 1) (fun r => -Real.log (1-r)) :=
+    negLogConcave ((concaveOn_const (c := (1 : ℝ)) (convex_Ioo ..)).sub
+      (convexOn_id (convex_Ioo ..))) (fun _ hr => sub_pos.mpr hr.2)
+  have hC := negLogConcave (hs.add hq) hadd
+  let f (r : ℝ) := -Real.log r + -Real.log (1-r) + -Real.log (s r + q r)
+  have hf : ConvexOn ℝ (Ioo (0 : ℝ) 1) f := (hA.add hB).add hC
+  have hx := convex_exp_convex hf
+  have hi := convex_exp_convex hA
+  have h := (hx.smul (c := 1-t) (sub_nonneg.mpr ht)).add
+    (hi.smul (c := (1-t)/4) (by positivity))
+  apply h.congr
+  intro r hr
+  have hr0 := hr.1.ne'
+  have hr1 := (sub_pos.mpr hr.2).ne'
+  have hsq : s r ^ 2 = 1-t*r := Real.sq_sqrt (radicand_pos t ht hr).le
+  have hqq : q r ^ 2 = 1-r := Real.sq_sqrt (sub_pos.mpr hr.2).le
+  have hsum := (hadd r hr).ne'
+  simp only [Pi.add_apply, smul_eq_mul, f, Real.exp_add,
+    Real.exp_neg, Real.exp_log hr.1, Real.exp_log (sub_pos.mpr hr.2), Real.exp_log (hadd r hr)]
+  unfold normalizedCost
+  simp only [one_mul]
+  change (1-t) * (r⁻¹ * (1-r)⁻¹ * (s r + q r)⁻¹) + (1-t)/4 * r⁻¹ =
+    (1+s r)/(r^2*(1-r)) - t/(4*r) - ((1+q r)/(r^2*(1-r)) - 1/(4*r))
+  field_simp [hr0, hr1, hsum]
+  linear_combination -4 * hsq + 4 * hqq
+
+private theorem normalizedCost_strongConvex_uniform {t : ℝ} (ht : t ≤ 1) :
+    StrongConvexOn (Ioo (0 : ℝ) 1) 128 (normalizedCost t) := by
+  rw [strongConvexOn_iff_convex]
+  apply ((deltaConvex ht).add endpointConvex).congr
+  intro r hr
+  unfold endpointResidual
+  simp only [Pi.add_apply, Real.norm_eq_abs, sq_abs]
+  ring
 
 private theorem threeDesignCost_scale_compare {t x y : ℝ} (ht : t ∈ Ioc 0 1)
     (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
@@ -312,15 +599,16 @@ private theorem threeDesignCost_scale_compare {t x y : ℝ} (ht : t ∈ Ioc 0 1)
     div_mul_cancel₀ _ (pow_ne_zero _ hy0.ne')]
   exact (threeUnitCost_strictAnti_scale hz).antitoneOn hty ht htyle
 
-private theorem three_design_quadratic_gap {t a x y : ℝ} (ht : t ∈ Ioc 0 1)
+private theorem three_design_quadratic_gap {t a x y c : ℝ} (ht : t ∈ Ioc 0 1)
+    (hconv : StrongConvexOn (Ioo (0 : ℝ) 1) (2 * c) (normalizedCost t))
     (ha : a ∈ Ioo 0 1)
     (hmin : IsMinOn (fun z : ℝ × ℝ => threeDesignCost t z.1 z.2) legalRatios (a, 1))
     (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
-    threeDesignCost t a 1 + (5 - t / 4) * (8 - 2 * t) * (x / y - a) ^ 2 ≤
+    threeDesignCost t a 1 + c * (8 - 2 * t) * (x / y - a) ^ 2 ≤
       y ^ 3 * threeDesignCost t x y := by
   have hy0 : 0 < y := hx.trans hxy
   have hz : x / y ∈ Ioo 0 1 := ⟨div_pos hx hy0, (div_lt_one hy0).2 hxy⟩
-  have hgap := normalizedCost_gap ht ha hz (normalize_minimizer ht ha hmin)
+  have hgap := quadratic_gap_at_isMinOn hconv ha hz (normalize_minimizer ht ha hmin)
   have hA : 0 ≤ 8 - 2 * t := by linarith [ht.2]
   have hscaled := mul_le_mul_of_nonneg_left hgap hA
   apply le_trans _ (threeDesignCost_scale_compare ht hx hxy hy)
@@ -347,6 +635,21 @@ theorem three_design_unique_quadratic_gap {t : ℝ} (ht : t ∈ Ioc 0 1) :
   · rintro rfl
     exact ⟨hlegal, hmin⟩
   · intro x y hx hxy hy
-    exact three_design_quadratic_gap ht ha hmin hx hxy hy
+    exact three_design_quadratic_gap ht (normalizedCost_strongConvex ht) ha hmin hx hxy hy
+
+/-- A scale-uniform quadratic cost gap for the original three anchored readings. -/
+theorem three_design_uniform_quadratic_gap {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
+    let cost (z : ℝ × ℝ) := threeDesignCost t z.1 z.2
+    ∃ a ∈ Ioo (2 / 3 : ℝ) 1,
+      (∀ z : ℝ × ℝ, z ∈ legalRatios ∧ IsMinOn cost legalRatios z ↔ z = (a, 1)) ∧
+      ∀ x y : ℝ, 0 < x → x < y → y ≤ 1 →
+        cost (a, 1) + 64 * (8 - 2 * t) * (x / y - a) ^ 2 ≤ y ^ 3 * cost (x, y) := by
+  obtain ⟨a, ha, hu, _⟩ := three_design_unique_quadratic_gap ht
+  refine ⟨a, ha, hu, ?_⟩
+  have ha0 : a ∈ Ioo 0 1 := ⟨by linarith [ha.1], ha.2⟩
+  have hconv : StrongConvexOn (Ioo (0 : ℝ) 1) (2 * 64) (normalizedCost t) := by
+    simpa only [show (2 : ℝ) * 64 = 128 by norm_num] using normalizedCost_strongConvex_uniform ht.2
+  intro x y hx hxy hy
+  exact three_design_quadratic_gap ht hconv ha0 ((hu (a, 1)).2 rfl).2 hx hxy hy
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness

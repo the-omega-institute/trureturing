@@ -13,7 +13,7 @@ namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
 
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
   (legalRatios normalizedCost normalizedCost_strictConvex three_anchored_unique_optimum
-    three_design_unique_quadratic_gap)
+    three_design_unique_quadratic_gap three_design_uniform_quadratic_gap)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling
   (optimal_three_anchored_ratios)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability (samplingMatrix)
@@ -195,16 +195,17 @@ def normalizedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 
-private def quadraticGapArena : Arena where
+private def gapArena (coefficient : ℝ → ℝ) : Arena where
   signature := signature
   Law R := ∀ {t : ℝ}, t ∈ Ioc (0 : ℝ) 1 →
     let cost := R.readout () t
     ∃ a ∈ Ioo (2 / 3 : ℝ) 1,
       (∀ z : ℝ × ℝ, z ∈ legalRatios ∧ IsMinOn cost legalRatios z ↔ z = (a, 1)) ∧
       ∀ x y : ℝ, 0 < x → x < y → y ≤ 1 →
-        cost (a, 1) + (5 - t / 4) * (8 - 2 * t) * (x / y - a) ^ 2 ≤ y ^ 3 * cost (x, y)
+        cost (a, 1) + coefficient t * (8 - 2 * t) * (x / y - a) ^ 2 ≤ y ^ 3 * cost (x, y)
 
-private theorem zeroGapRejected : ¬ quadraticGapArena.Law zeroReadout := by
+private theorem zeroGapRejected (coefficient : ℝ → ℝ) :
+    ¬ (gapArena coefficient).Law zeroReadout := by
   intro h
   obtain ⟨a, _, hmin, _⟩ := h (t := 1) (by norm_num)
   have isMin (x : ℝ) (hx : (x, 1) ∈ legalRatios) : (x, (1 : ℝ)) = (a, 1) := by
@@ -218,13 +219,15 @@ private theorem zeroGapRejected : ¬ quadraticGapArena.Law zeroReadout := by
   norm_num at hthird hhalf
   linarith
 
+private abbrev quadraticGapArena : Arena := gapArena (fun t => 5 - t / 4)
+
 def quadraticGapFamily : Registration quadraticGapArena
     (type_of% @three_design_unique_quadratic_gap) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@three_design_unique_quadratic_gap, zeroReadout, zeroGapRejected⟩
+  variation := ⟨@three_design_unique_quadratic_gap, zeroReadout, zeroGapRejected _⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity quadraticGapArena.Law
-    actual zeroReadout zeroGapRejected
+    actual zeroReadout (zeroGapRejected _)
   dependence := dependence
 
 set_option linter.style.longLine false in
@@ -239,6 +242,50 @@ def quadraticGapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
   catalog := Lean.Name.anonymous
   localNames := false
   realization := .source quadraticGapArena ⟨quadraticGapFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev uniformGapArena : Arena := gapArena (fun _ => 64)
+
+def uniformGapFamily : Registration uniformGapArena
+    (type_of% @three_design_uniform_quadratic_gap) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@three_design_uniform_quadratic_gap, zeroReadout, zeroGapRejected _⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity uniformGapArena.Law
+    actual zeroReadout (zeroGapRejected _)
+  dependence := dependence
+
+set_option linter.style.longLine false in
+def uniformGapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@three_design_uniform_quadratic_gap) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness.three_design_uniform_quadratic_gap.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness.uniformGapFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨uniformGapArena⟩
+  objectArena := .source ⟨uniformGapArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source uniformGapArena ⟨uniformGapFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature actual.readout actual.anchor)
