@@ -257,3 +257,14 @@ outputs and finite equal even local dimensions. The exact
 additive asymptotic remains open.
 [Proof, rational constants and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7478976135)
 [Denniston's maximal arcs](https://doi.org/10.1016/S0021-9800(69)80095-5)
+
+The limit superior of the centered loss for commuting outputs is
+at most f(a)/a−1/25000 nats. The upper-bound deficit controls both
+the unobserved input variance and the total squared distance of
+the outputs from a times their high spectral projections. A
+conditional Cauchy–Schwarz estimate then bounds the distance of
+the projection sum from (W+I)/a. With commuting outputs the
+projection sum has integer spectrum. The upper contact of the
+input gives the value 1+1/a, separated from the integers, with
+nonzero limiting spectral mass.
+[Quantitative stability and commuting gap](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7479469133)
