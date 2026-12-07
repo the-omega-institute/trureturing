@@ -57,7 +57,7 @@ def stepWeight (v : Fin n → Gate → R) (p : Path n) (i : Fin n) :=
 def score (v : Fin n → Gate → R) (ws : List Window) (p : Path n) : R :=
   (if p 0=1 ∧ ∀ w ∈ ws, endpoint p w then 1 else 0) * ∏ i, stepWeight v p i
 
-private theorem fixed_path (a : Fin n → Gate) (p : Path n) :
+theorem fixed_path (a : Fin n → Gate) (p : Path n) :
     p 0=1 ∧ (∀ i : Fin n, accumulate (p i.castSucc) (a i)=p i.succ) ↔ p=trace a := by
   constructor
   · rintro ⟨h,k⟩
