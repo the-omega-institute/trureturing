@@ -169,15 +169,6 @@ theorem edges_card (hword : w.IsEvenCycle) : w.edges.card = w.length := by
   rw [Finset.card_image_of_injective _ (w.edgeAt_injective hword)]
   simp
 
-theorem edge_increasing (hword : w.IsEvenCycle) {e : Edge n} (he : e ∈ w.edges) :
-    e.1 < e.2 := by
-  obtain ⟨i, rfl⟩ := w.mem_edges.mp he
-  have hne : w.vertex (w.next i) ≠ w.vertex i :=
-    fun h => w.next_ne i (hword.2 h)
-  by_cases h : w.vertex i ≤ w.vertex (w.next i)
-  · simpa only [edgeAt, orderedEdge, ite_eq_left h] using lt_of_le_of_ne h hne.symm
-  · simpa only [edgeAt, orderedEdge, ite_eq_right h] using lt_of_not_ge h
-
 theorem vertex_mem_of_incident {v : Fin n} {e : Edge n}
     (he : e ∈ w.edges) (hv : Incident v e) : v ∈ w.vertices := by
   obtain ⟨i, rfl⟩ := w.mem_edges.mp he
@@ -301,11 +292,6 @@ theorem mem_graph_iff_existsUnique_cycle (hD : D.IsDecomposition G) (e : Edge n)
     exact (Finset.disjoint_left.mp (hD.2.2.1 j i hne) hj) he
   · rintro ⟨i, he, _⟩
     exact ⟨i, Finset.mem_univ i, he⟩
-
-theorem graph_edge_increasing (hD : D.IsDecomposition G) {e : Edge n} (he : e ∈ G) :
-    e.1 < e.2 := by
-  obtain ⟨i, hei, _⟩ := (D.mem_graph_iff_existsUnique_cycle hD e).mp he
-  exact (D.cycle i).edge_increasing (hD.1 i) hei
 
 def cyclesOfColor (c : Fin k) : Finset (Fin D.count) :=
   Finset.univ.filter fun i => D.color i = c
