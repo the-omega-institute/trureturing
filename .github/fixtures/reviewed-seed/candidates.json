@@ -1,0 +1,26 @@
+{
+  "fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d": {
+    "version": "v0.1.1-pr.119.186.g2357651bf339",
+    "sha256": "ab54c25c1eba12e0504d78e1035bdcba464b4113902a47f083358222d0a8e6f0",
+    "source_sha": "2357651bf339ec2e691a62f4a8dc8445a09276d4",
+    "previous_pin": "2e52fa1d1bf57b85f47264263544e676a33f987f"
+  },
+  "9dd482305cfb678d79128e2a976febe9eedbe1e4": {
+    "version": "v0.1.1-pr.119.187.g9ac89bad867d",
+    "sha256": "06dbc29d5a0c7709c924bcfeaa8faed2d7cc8e4a513e246b714ce3d551285be5",
+    "source_sha": "9ac89bad867d51780f634c2b4412424095164d31",
+    "previous_pin": "2e52fa1d1bf57b85f47264263544e676a33f987f"
+  },
+  "a795394d03b80cb34518e4f9521a49b97e7f0b84": {
+    "version": "v0.1.1-pr.119.194.g0e7c945c19b5",
+    "sha256": "8e2ed0d7577f6555c32d21997b2b3ade75b0e6fc90e87ca7d5db26a54bf54d92",
+    "source_sha": "0e7c945c19b5ff5344077d780494ce6c8d186ad3",
+    "previous_pin": "54727bc747e456f245694ca61492dffc1fbdf3e5"
+  },
+  "4f11a022a4a644e7e7dc744709b1a22d97f6eb94": {
+    "version": "v0.1.1-pr.119.184.g1eb8ef6b2c78",
+    "sha256": "c9c74f99e2461ed99c4c3bf3bd39154ac6f9ca627f0f854ef5634cea754140e7",
+    "source_sha": "1eb8ef6b2c7866df5754fa0e662f73fc0f3f2a44",
+    "previous_pin": "2e52fa1d1bf57b85f47264263544e676a33f987f"
+  }
+}
