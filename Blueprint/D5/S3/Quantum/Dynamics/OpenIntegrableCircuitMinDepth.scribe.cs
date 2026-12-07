@@ -11,7 +11,7 @@ internal sealed class OpenIntegrableCircuitMinDepthDocument : IScribeDocumentDef
         LibraryNoteRef.Create("D5/L/Quantum/garciafernandez2026openqc");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "For the open-boundary integrable quantum circuits of Garcia Fernandez, Paletta and Retore, the least depth over the configurations with kappa of the N sites carrying -kappa is floor(N/(kappa + 1)) + 1 whenever 1 <= kappa and 2 kappa <= N. The depth of each fixed placement is one plus its longest constant-sign edge run, and the minimum for all feasible cardinalities is floor(N/(min(kappa,N-kappa)+1))+1.",
+        "For the open-boundary integrable quantum circuits of Garcia Fernandez, Paletta and Retore, the least depth over the configurations with kappa of the N sites carrying -kappa is floor(N/(kappa + 1)) + 1 whenever 1 <= kappa and 2 kappa <= N. The depth of each fixed placement is one plus its longest constant-sign edge run, the minimum for all feasible cardinalities is floor(N/(min(kappa,N-kappa)+1))+1, and the optimum is unique exactly when min(kappa,N-kappa)+1 divides N+1.",
         H("The minimum depth of open integrable circuits"),
         Blocks(
             Node("result", "Minimum depth", ResultFormula(),
@@ -31,7 +31,13 @@ internal sealed class OpenIntegrableCircuitMinDepthDocument : IScribeDocumentDef
                 "depth_complement", DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
             Node("all-cardinalities", "Minimum for all cardinalities", AllCardinalitiesFormula(),
                 "For kappa <= N, complementing the marked sites exchanges kappa and N-kappa. Apply the restricted minimum theorem to the smaller positive cardinality. When that cardinality is zero, the entire chain is a single constant-sign run of N edges.",
-                "minDepth_all", DescribeRole.Theorem, AssessedProvenance.FromRepo(Source))),
+                "minDepth_all", DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
+            Node("unique-optimizer", "Unique optimum criterion", UniqueFormula(),
+                "Put s = min(kappa,N-kappa) and q = floor(N/(s+1)). For the minority marked set, the saturated case N = s(q+1)+q forces equality in the cumulative layer bound at every vertex. Each marked edge then enters layer q, each unmarked edge lowers the layer by one, and the marked sites are exactly the positive multiples of q+1. If there is slack and q >= 2, balanced prefixes can be extended by a last marked edge followed by either q or q-1 unmarked edges. These choices yield distinct maximum marked sites and attain the same cap. If q = 1 with slack, the two sign counts tie, and complementing an optimizer gives a distinct optimizer. Complement exchanges the two cardinalities bijectively, and the zero minority case has a single placement.",
+                "unique_optimizer_iff", DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
+            Node("unique-placement", "Explicit unique placement", PlacementFormula(),
+                "OptimalPlacement(N,kappa,S) requires S to be a subset of 1 through N, to have cardinality kappa, and to attain minDepth(N,kappa). If s+1 divides N+1, let P be the set of positive multiples of q+1 within the chain. The unique placement is P when kappa <= N-kappa, and the chain complement of P otherwise. At N = 8 and kappa = 2 it is {3,6} of depth 3; at N = 11 and kappa = 2 it is {4,8} of depth 4. At N = 11 the clustered placement {2,3} has a longest unmarked run of 8 edges and depth 9.",
+                "optimizer_eq_of_dvd", DescribeRole.Theorem, AssessedProvenance.FromRepo(Source))),
         []));
 
     private static DocumentBlock Node(
@@ -91,6 +97,32 @@ internal sealed class OpenIntegrableCircuitMinDepthDocument : IScribeDocumentDef
             Equal(Call("minDepth", n, k), Add(new Formula.Floor(new Formula.Fraction(n, Add(minority, D(1)))), D(1)))))));
     }
 
+    private static Formula Dvd(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.Divides, right);
+    private static Formula Sub(Formula left, Formula right) =>
+        new Formula.Binary(left, FormulaBinaryOperator.Subtract, right);
+    private static Formula Exists(string variable, Formula domain, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create(variable), domain, body);
+    private static Formula UniqueFormula()
+    {
+        Formula n = F.Id("N"), k = F.Id("kappa"), s = F.Id("S"), t = F.Id("T");
+        Formula unique = Exists("S", ChainSets(), And(Call("OptimalPlacement", n, k, s),
+            All("T", ChainSets(), Implies(Call("OptimalPlacement", n, k, t), Equal(t, s)))));
+        return Disp(All("N", Naturals(), All("kappa", Naturals(), Implies(AtMost(k, n),
+            Iff(unique, Dvd(Add(Call("min", k, Sub(n, k)), D(1)), Add(n, D(1))))))));
+    }
+    private static Formula PlacementFormula()
+    {
+        Formula n = F.Id("N"), k = F.Id("kappa"), s = F.Id("S");
+        Formula minority = Call("min", k, Sub(n, k));
+        Formula p = Call("Multiples", n, Add(new Formula.Floor(new Formula.Fraction(n, Add(minority, D(1)))), D(1)));
+        Formula placement = And(Implies(AtMost(k, Sub(n, k)), Equal(s, p)),
+            Implies(new Formula.Relation(Sub(n, k), FormulaRelationOperator.LessThan, k),
+                Equal(s, Call("Complement", n, p))));
+        return Disp(All("N", Naturals(), All("kappa", Naturals(), All("S", ChainSets(),
+            Implies(And(AtMost(k, n), And(Call("OptimalPlacement", n, k, s),
+                Dvd(Add(minority, D(1)), Add(n, D(1))))), placement)))));
+    }
     private static Formula ResultFormula()
     {
         Formula n = F.Id("N"), k = F.Id("kappa");
