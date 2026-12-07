@@ -203,7 +203,8 @@ private def transport {start stop : ι → ℕ} (h : ∀ i, start i ≤ stop i)
     ((active start stop t).orderIsoOfFin rfl).toEquiv.symm.trans
       ((active start (stop ∘ e) t).orderIsoOfFin (card_active_eq h e he t).symm).toEquiv
 
-private def offsetsEquiv (start stop : ι → ℕ) :
+/-- Index every ranked vertex by its run label and its offset from the start. -/
+def offsetsEquiv (start stop : ι → ℕ) :
     Vertices start stop ≃ Σ i : ι, Fin (stop i - start i) where
   toFun x := ⟨x.2.val, ⟨x.1 - start x.2.val, by
     have hx := (Finset.mem_filter.mp x.2.property).2

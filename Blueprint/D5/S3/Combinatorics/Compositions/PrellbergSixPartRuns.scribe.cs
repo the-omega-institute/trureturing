@@ -1,0 +1,61 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Compositions;
+
+internal sealed class PrellbergSixPartRunsDocument : IScribeDocumentDefinition
+{
+    private const string Owner = "D5/S3/Combinatorics/Compositions/PrellbergSixPartRuns.";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Maximal fifth-cut runs and the endpoint condition for the six-part statistic.",
+        H("Residual runs for six positive parts"),
+        Blocks(
+            Describe.Lean(DescribeId.Create("six-part-residual-runs"),
+                DeclarationHandle.Create(Owner + "runVertices"),
+                H("Maximal runs of complementary cuts"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Fix the first four weak cuts and vary the fifth. A remaining cut begins "
+                    + "a run if its predecessor in that row is unavailable. The run ends "
+                    + "immediately before the first subsequent unavailable position, including "
+                    + "the sentinel beyond the rectangle. The first cut labels the run in "
+                    + "lexicographic order. Each available cut corresponds uniquely to its "
+                    + "label and rank, and the run contains one cut at every rank from its "
+                    + "inclusive start up to its exclusive end."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("six-part-residual-endpoint-prefix"),
+                DeclarationHandle.Create(Owner + "quotient_coeff_eq_endpoint_prefix"),
+                H("Quotient coefficients count endpoint differences"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "If the complementary rank polynomial equals (1+q+⋯+q⁵)H, "
+                    + "multiplication by 1−q turns each run into its start monomial minus "
+                    + "its exclusive-end monomial. The product also equals (1−q⁶)H. "
+                    + "Comparing coefficients and summing in steps of six shows that the "
+                    + "coefficient of q^t in H counts starts minus ends through rank t "
+                    + "in the residue class of t. Above both the degree and all endpoints, "
+                    + "the same formula gives equality of the endpoint totals in each residue.")))),
+            Describe.Lean(DescribeId.Create("six-part-residual-statistic"),
+                DeclarationHandle.Create(Owner + "statistic"),
+                H("Statistic on positive compositions"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "The quotient certificate requires an integral polynomial H with "
+                        + "nonnegative coefficients for the Gaussian rank census after "
+                        + "subtracting the divisor-three contribution. Prellberg's Theorem 2 "
+                        + "in arXiv:2610.26878v1 supplies this positivity in the paper.")),
+                    Paragraph(Text(
+                        "Match endpoints in each residue by rank and then by lexicographic "
+                        + "label. At each rank, match the active source labels to the active "
+                        + "matched labels in lexicographic order. The matched runs split into "
+                        + "six-vertex packets. A correction vertex at offset j from anchor 3s "
+                        + "has weight 3s+6j. A residual vertex at offset j in a packet based "
+                        + "at rank b has weight b+(n+1)j. The transport uses the full sets of "
+                        + "active labels at each rank, so consecutive packet ranks need "
+                        + "not form cover steps in the cut lattice."))),
+                DescribeRole.Definition))));
+}

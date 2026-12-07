@@ -120,12 +120,59 @@ abbrev CorrectionChains.Remaining {n : ℕ} (c : CorrectionChains n) :=
 noncomputable instance {n : ℕ} (c : CorrectionChains n) : Fintype c.Remaining :=
   Fintype.ofFinite _
 
-/-- Assemble all cuts from the indexed correction vertices and their complement. -/
-noncomputable def CorrectionChains.split {n : ℕ} (c : CorrectionChains n) :
-    ((Fin ((n - 6) / 3 + 1) × Fin (n + 1)) ⊕ c.Remaining) ≃ Point 5 (n - 6) := by
-  classical
-  exact (Equiv.sumCongr (Equiv.ofInjective c.point c.point.injective) (Equiv.refl _)).trans
-    (Equiv.Set.sumCompl (Set.range c.point))
+private abbrev CorrectionIndex (n : ℕ) := Fin ((n - 6) / 3 + 1) × Fin (n + 1)
+
+private def correctionIndex {n : ℕ} (c : CorrectionChains n) (p : Point 5 (n - 6)) :
+    Option (CorrectionIndex n) :=
+  (List.finRange _ |>.flatMap fun s => (List.finRange _).map fun j => (s, j)).find?
+    fun u => decide (∀ i, (c.point u).val i = p.val i)
+
+private theorem correctionIndex_some {n : ℕ} (c : CorrectionChains n) (p : Point 5 (n - 6))
+    {i : CorrectionIndex n} (hi : correctionIndex c p = some i) : c.point i = p := by
+  have hp := List.find?_some hi
+  exact Subtype.ext (funext (of_decide_eq_true hp))
+
+private theorem correctionIndex_none {n : ℕ} (c : CorrectionChains n) (p : Point 5 (n - 6)) :
+    correctionIndex c p = none ↔ p ∉ Set.range c.point := by
+  rw [correctionIndex, List.find?_eq_none]
+  constructor
+  · rintro h ⟨⟨s, j⟩, rfl⟩
+    exact h (s, j) (by simp) (by simp)
+  · intro h u _ hu
+    exact h ⟨u, Subtype.ext (funext (of_decide_eq_true hu))⟩
+
+/-- Assemble all cuts from the indexed correction vertices and their complement.
+The inverse searches the finite correction index set. -/
+def CorrectionChains.split {n : ℕ} (c : CorrectionChains n) :
+    (CorrectionIndex n ⊕ c.Remaining) ≃ Point 5 (n - 6) where
+  toFun := Sum.elim c.point Subtype.val
+  invFun p :=
+    match h : correctionIndex c p with
+    | some i => .inl i
+    | none => .inr ⟨p, (correctionIndex_none c p).mp h⟩
+  left_inv x := by
+    cases x with
+    | inl i =>
+      dsimp only [Sum.elim_inl]
+      split
+      · rename_i j hj
+        rw [c.point.injective (correctionIndex_some c _ hj)]
+      · rename_i h
+        exact ((correctionIndex_none c _).mp h ⟨i, rfl⟩).elim
+    | inr p =>
+      have hp := (correctionIndex_none c p.val).mpr p.property
+      dsimp only [Sum.elim_inr]
+      split
+      · rename_i j hj
+        rw [hp] at hj
+        contradiction
+      · rfl
+  right_inv p := by
+    dsimp
+    split
+    · rename_i i hi
+      exact correctionIndex_some c p hi
+    · rfl
 
 /-- The correction chains and the resulting decomposition of the Gaussian rank census. -/
 structure CorrectionPartition (n : ℕ) where
