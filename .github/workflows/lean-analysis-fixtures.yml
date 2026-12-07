@@ -51,6 +51,10 @@ jobs:
           install_args: http:trureturing-benchmark-round
           cache: false
           env: false
+      - name: Check the independent service release on the runner
+        run: |
+          binary=$(mise -C Meta/benchmark-resource-service which trureturing-benchmark-round --tool http:trureturing-benchmark-round)
+          test "$("$binary" identity | jq -r .source_sha)" = "5ea410d3c2094bee673e6242047be96d634902c9"
       - name: Check cgroup delegation and swap accounting
         env:
           PROBE_MODE: ${{ inputs.suite == 'delegated-resource-probe' && 'qualify' || 'probe' }}
