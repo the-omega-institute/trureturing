@@ -20,8 +20,12 @@ internal sealed class PrellbergFiveRowGaussianDocument : IScribeDocumentDefiniti
                 Blocks(Paragraph(Text(
                     "For height b and width a, multiply the Gaussian polynomial by the "
                     + "product of qᶦ−1 for 1≤i≤b. The result is the product of qᵃ⁺ᶦ−1 "
-                    + "over the same indices. The hook identity and symmetry of the "
-                    + "rectangle give the induction step.")))),
+                    + "over the same indices. Apply "),
+                    Ref("D5/S3/Combinatorics/GaussianQuotient/OkadaPreMergedNonPalindromic.factorial_identity"),
+                    Text(" at (a+b, b). Split the q-factorial at a and cancel the "
+                    + "initial factor, whose constant coefficient is one. Reversing "
+                    + "the sign of each of the b remaining factors on both sides "
+                    + "gives the displayed product identity.")))),
             Describe.Lean(DescribeId.Create("prellberg-five-row-first-differences"),
                 DeclarationHandle.Create(Owner + "gauss_five_first_differences"),
                 H("Nonnegative first differences through the center"),

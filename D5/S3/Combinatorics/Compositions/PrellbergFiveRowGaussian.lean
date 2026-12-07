@@ -7,6 +7,7 @@
    digest: Centered Gaussian interval decompositions in heights two, three, and five. -/
 
 import D5.S3.Combinatorics.Compositions.PrellbergSevenPart
+import D5.S3.Combinatorics.GaussianQuotient.OkadaPreMergedNonPalindromic
 import Mathlib.RingTheory.Localization.FractionRing
 
 /-! Fixed-height Gaussian recurrences checked by clearing the product denominators. -/
@@ -18,7 +19,7 @@ namespace D5.S3.Combinatorics.Compositions.PrellbergFiveRowGaussian
 
 open PrellbergFourPart (series series_mul_step)
 open CylindricPartition.LiUncuDefs (gauss)
-open CylindricPartition.LiUncu (gauss_hook gauss_symmetry)
+open GaussianQuotient.OkadaPreMergedNonPalindromic (factorial_identity qFactorial)
 open Polynomial
 
 private noncomputable abbrev step (d : ℕ) : ℤ[X] := X ^ d - 1
@@ -26,28 +27,26 @@ private noncomputable abbrev step (d : ℕ) : ℤ[X] := X ^ d - 1
 private theorem step_ne_zero {d : ℕ} (hd : d ≠ 0) : step d ≠ 0 :=
   (monic_X_pow_sub_one hd : (step d).Monic).ne_zero
 
-private theorem gauss_width_step (a b : ℕ) :
-    gauss (a + b + 1) (b + 1) * step (b + 1) = gauss (a + b) b * step (a + b + 1) := by
-  have h := gauss_hook (a + b + 1) a (by omega)
-  have h₁ := gauss_symmetry (a + b + 1) a (by omega)
-  have h₂ := gauss_symmetry (a + b) a (by omega)
-  rw [show a + b + 1 - a = b + 1 by omega] at h h₁
-  rw [show a + b - a = b by omega] at h₂
-  rw [show a + b + 1 - 1 = a + b by omega, h₁, h₂] at h
-  unfold step
-  linear_combination -h
-
-/-- The Gaussian product formula with its denominator cleared. -/
+/-- The width form of `factorial_identity`, with the denominator cleared. -/
 theorem gauss_width_product (a b : ℕ) :
     gauss (a + b) b * (∏ j ∈ Finset.range b, ((X : ℤ[X]) ^ (j + 1) - 1)) =
       ∏ j ∈ Finset.range b, ((X : ℤ[X]) ^ (a + j + 1) - 1) := by
-  change gauss (a + b) b * (∏ j ∈ Finset.range b, step (j + 1)) =
-    ∏ j ∈ Finset.range b, step (a + j + 1)
-  induction b with
-  | zero => simp [gauss]
-  | succ b ih =>
-    simp only [Finset.prod_range_succ, ← Nat.add_assoc]
-    rw [← mul_assoc, mul_right_comm, gauss_width_step, mul_right_comm, ih]
+  have h := factorial_identity (a + b) b (Nat.le_add_left b a)
+  have hsplit : qFactorial (a + b) =
+      qFactorial a * ∏ j ∈ Finset.range b, (1 - (X : ℤ[X]) ^ (a + j + 1)) :=
+    Finset.prod_range_add (fun j => 1 - (X : ℤ[X]) ^ (j + 1)) a b
+  rw [Nat.add_sub_cancel, hsplit, mul_comm (qFactorial a)] at h
+  have hcoeff : (qFactorial a).coeff 0 = 1 := by
+    simp [qFactorial, coeff_zero_prod, coeff_sub, coeff_X_pow]
+  have hne : qFactorial a ≠ 0 := by
+    intro hzero
+    simpa [hzero] using hcoeff
+  have hwidth := mul_right_cancel₀ hne h
+  change gauss (a + b) b * (∏ j ∈ Finset.range b, (1 - (X : ℤ[X]) ^ (j + 1))) =
+    ∏ j ∈ Finset.range b, (1 - (X : ℤ[X]) ^ (a + j + 1)) at hwidth
+  have hsign (d : ℕ) : (X : ℤ[X]) ^ d - 1 = -(1 - X ^ d) := (neg_sub _ _).symm
+  simp only [hsign, Finset.prod_neg, Finset.card_range]
+  rw [mul_left_comm, hwidth]
 
 private theorem gauss_two_decomposition (u : ℕ) :
     gauss (u + 4) 2 =

@@ -20,6 +20,8 @@ triage: anchor
 
 ## Verified locator
 
+- DOI: https://doi.org/10.48550/arXiv.2610.26878
+- URL: https://arxiv.org/abs/2610.26878v1
 - Locator: Section 1, equation (2), for `Q_d`, `G`, `A` and `H`.
 - Locator: Theorem 2, for `H in Z[q]` and the criterion
   `H in N[q] iff n is odd or m is not in {2,n-2}`.

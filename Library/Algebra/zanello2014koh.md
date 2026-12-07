@@ -17,6 +17,8 @@ triage: anchor
 
 ## Verified locator
 
+- DOI: https://doi.org/10.48550/arXiv.1311.4480
+- URL: https://arxiv.org/abs/1311.4480v2
 - Locator: the introduction's displayed finite-product formula for the Gaussian
   q-binomial coefficient and its discussion of symmetry and classical
   unimodality.
