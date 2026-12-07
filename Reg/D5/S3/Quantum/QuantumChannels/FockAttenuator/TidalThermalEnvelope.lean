@@ -92,7 +92,7 @@ def timeRegistration :
     readouts := #[{
       path := #["arg", "body", "body", "arg", "body", "arg", "arg", "body", "body",
         "arg", "fn", "arg", "fn", "arg", "arg"]
-      stateBinder := 2
+      stateBinder := 3
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
