@@ -14,6 +14,14 @@ triage: anchor
 
 # The odd-height cylinder clause of Conjecture 4
 
+## Verified locator
+
+[DOI 10.48550/arXiv.2608.27669](https://doi.org/10.48550/arXiv.2608.27669) ·
+[arXiv:2608.27669v1](https://arxiv.org/abs/2608.27669v1) ·
+[Section 4, Conjecture 4](https://arxiv.org/html/2608.27669v1#Thmopen4)
+
+## Cylinder formula
+
 Conjecture 4 in arXiv:2608.27669v1 asks for the value
 \(1+\lfloor m/2\rfloor\lfloor n/2\rfloor\) for both
 \(C_m\square P_n\) and \(C_m\square C_n\) when \(m,n\ge6\)

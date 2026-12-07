@@ -14,6 +14,17 @@ triage: anchor
 
 # Majority C-colouring of cylinders
 
+## Verified locator
+
+[DOI 10.48550/arXiv.2609.31674](https://doi.org/10.48550/arXiv.2609.31674) ·
+[arXiv:2609.31674v1](https://arxiv.org/abs/2609.31674v1)
+
+Section 1 and Theorem 2 appear on PDF pages 1–2. The row budget and
+paired-row construction are in Sections 5.1–5.2 on pages 6–8.
+Section 7 gives the numerical bounds on page 10.
+
+## Majority classes and the cylinder formula
+
 Section 1 defines a majority class as a nonempty vertex set in which every
 vertex has at least half of its graph neighbours in the set. The majority
 C-chromatic number is the largest number of parts in a partition into
