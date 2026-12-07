@@ -140,7 +140,7 @@ rank 4^N on N copies. Its merged record is uniquely uniform.
 The five-sign case has one-block minimum eight, with the
 regularized minimum entropy between log 6 and log 8 per block.
 
-Proposition 13 gives the toroidal characterization. Example 17
+Proposition 12 gives the toroidal characterization. Example 17
 exhibits a different Schur family with a strict loss of
 multiplicativity under tensoring. The graph proof gives
 factorization through the specific vertex and edge constraints.
