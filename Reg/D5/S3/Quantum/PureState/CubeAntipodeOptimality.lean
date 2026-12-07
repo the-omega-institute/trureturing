@@ -13,10 +13,10 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support
 open LeanInformationAudit
 
-private abbrev signature := SingleDependentReadout.signature Unit (fun _ => Nat × ℂ) (fun _ => ℂ)
+private abbrev signature := SingleDependentReadout.signature Nat (fun _ => ℂ) (fun _ => ℂ)
 
 private def actual : Realization signature :=
-  realize signature (fun _ _ input => (spinorProjector (tensorSpinor input.1 input.2)).trace)
+  realize signature (fun _ n z => (spinorProjector (tensorSpinor n z)).trace)
     (fun e => nomatch e)
 
 private def zeroTrace : Realization signature :=
@@ -25,7 +25,7 @@ private def zeroTrace : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law r := ∀ (n : Nat) (z : ℂ) (u : ℝ), CubePromise z u →
-    r.readout () () (n, z) = (1 + (u : ℂ)) ^ n
+    r.readout () n z = (1 + (u : ℂ)) ^ n
 
 private theorem witness : ∃ z u, CubePromise z u := by
   let u : ℝ := 2 - Real.sqrt 3
@@ -48,6 +48,15 @@ private theorem rejects_zero : ¬ arena.Law zeroTrace := by
   change (0 : ℂ) = (1 + (u : ℂ)) ^ 0 at zeroCopies
   norm_num at zeroCopies
 
+private theorem zero_spinor_trace : (spinorProjector (tensorSpinor 1 0)).trace = 1 := by
+  unfold Matrix.trace
+  rw [Finset.sum_eq_single (∅ : BitWords 1)]
+  · simp [Matrix.diag, spinorProjector, Matrix.vecMulVec, tensorSpinor]
+  · intro word _hne not_empty
+    have card_ne_zero : word.card ≠ 0 := by simpa using not_empty
+    simp [Matrix.diag, spinorProjector, Matrix.vecMulVec, tensorSpinor, zero_pow card_ne_zero]
+  · simp
+
 def family : Registration arena (type_of% (@tensor_spinor_trace)) where
   actual := actual
   bridge := Iff.rfl
@@ -56,11 +65,11 @@ def family : Registration arena (type_of% (@tensor_spinor_trace)) where
   dependence := by
     rintro ⟨⟩
     obtain ⟨z, u, promise⟩ := witness
-    refine ⟨(), (0,z), (1,z), ?_⟩
+    refine ⟨1, 0, z, ?_⟩
     intro same
-    change (spinorProjector (tensorSpinor 0 z)).trace =
+    change (spinorProjector (tensorSpinor 1 0)).trace =
       (spinorProjector (tensorSpinor 1 z)).trace at same
-    rw [tensor_spinor_trace 0 z u promise, tensor_spinor_trace 1 z u promise, pow_zero, pow_one] at same
+    rw [zero_spinor_trace, tensor_spinor_trace 1 z u promise, pow_one] at same
     have realPart := congrArg Complex.re same
     simp at realPart
     exact (ne_of_gt promise.1) realPart
@@ -78,7 +87,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ input => (spinorProjector (tensorSpinor input.1 input.2)).trace)
+  readout := some (realize signature (fun _ n z => (spinorProjector (tensorSpinor n z)).trace)
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
@@ -87,10 +96,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.PureState.CubeAntipodeOptimality
     definition := none
-    coordinates := #[]
+    coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 0
+      stateBinder := 1
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
