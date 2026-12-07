@@ -2272,6 +2272,72 @@ private theorem off_path_subtree_incidence_bounds [Fintype V]
   have hr := all s r hsr (Or.inl rfl) (Finset.Subset.refl _)
   exact ⟨⟨hr.2.1 (Or.inl (by omega)), hr.2.2 hrZero⟩, all⟩
 
+-- A heavy vertex sees an external branch leaf, so the boundary criteria supply its tight edge.
+private theorem branch_off_path_incidence_bounds [Fintype V]
+    {G : SimpleGraph V} {k : ℕ} (hk : 3 ≤ k) {X : Finset V}
+    {T : SimpleGraph (↑X : Type _)} (hT : IsBoundedTreeOn G k X T)
+    (hdeg : ∀ v, T.degree v ≤ k)
+    (hmax : ∀ (Y : Finset V) (R : SimpleGraph (↑Y : Type _)),
+      IsBoundedTreeOn G k Y R → #Y ≤ #X)
+    (hmin : ∀ R, IsBoundedTreeOn G k X R → #(leaves T) ≤ #(leaves R))
+    {w : V} (hw : w ∉ X) {x y : (↑X : Type _)} (hyw : G.Adj y.val w)
+    (hxy : T.Adj x y) (htight : T.degree x + T.degree y = k + 2)
+    (u : BranchIndex T x y → (↑X : Type _))
+    (hu : ∀ i, u i ∈ branchVertices (branchComponentEquiv hT.2.1 hxy i) ∧
+      T.degree (u i) = 1)
+    (hindep : G.IsIndepSet (((leaves T).image Subtype.val : Finset V) : Set V))
+    {j : BranchIndex T x y} {s r : (↑X : Type _)} (hsr : T.Adj s r) (hs : 3 ≤ T.degree s)
+    (hQ : cutSubtree T s r ⊆ branchVertices (branchComponentEquiv hT.2.1 hxy j))
+    (hoff : ∀ i, u i ∉ cutSubtree T s r)
+    (hxside : ∀ {i : BranchIndex T x y}, i ≠ j → branchHead i = x → branchHead j = x →
+      ∀ v ∈ cutSubtree T s r, G.Adj (u i).val v.val →
+        ∃ c, T.Adj v c ∧ T.degree v + T.degree c = k + 2) :
+    let U := Finset.univ.image u
+    1 ≤ subtreeScore G T U s r ∧
+      (3 ≤ T.degree r → (T.degree r : ℤ) ≤ subtreeScore G T U s r) := by
+  intro U
+  have hk' : 2 ≤ k := by omega
+  have hUc : #U ≤ k := by
+    calc
+      #U ≤ #(Finset.univ : Finset (BranchIndex T x y)) := Finset.card_image_le
+      _ = k := (Finset.card_univ).trans (card_branchIndex_of_tight hxy htight)
+  have hU {a : (↑X : Type _)} (ha : a ∈ U) :
+      T.degree a = 1 ∧ (T.deleteEdges {s(s, r)}).Reachable s a := by
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp ha
+    refine ⟨(hu i).2, ?_⟩
+    rcases reaches_cut_endpoint hT.2.1 s r (u i) with h | h
+    · exact h.symm
+    · exact (hoff i (mem_cutSubtree.mpr h.symm)).elim
+  have hno (a : (↑X : Type _)) (ha : a ∈ U) (v : (↑X : Type _)) (hv : T.degree v = 1) :
+      ¬ G.Adj a.val v.val := by
+    intro he
+    exact hindep (Finset.mem_image.mpr ⟨a, by simp [(hU ha).1], rfl⟩)
+      (Finset.mem_image.mpr ⟨v, by simp [hv], rfl⟩) he.ne he
+  have hexternal {v : (↑X : Type _)} (hm : 2 ≤ leafIncidence G U v) :
+      ∃ i, i ≠ j ∧ G.Adj (u i).val v.val := by
+    by_contra h
+    have hsingle : leafIncidence G U v ≤ 1 := by
+      apply Finset.card_le_one.mpr
+      have heq {a : (↑X : Type _)} (ha : a ∈ U.filter fun b => G.Adj b.val v.val) :
+          a = u j := by
+        obtain ⟨ha, hev⟩ := Finset.mem_filter.mp ha
+        obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp ha
+        have hij : i = j := Classical.not_not.mp (fun hn => h ⟨i, hn, hev⟩)
+        rw [hij]
+      exact fun _ ha _ hb => (heq ha).trans (heq hb).symm
+    omega
+  refine (off_path_subtree_incidence_bounds hk hT hdeg hmin hsr hs U hUc
+    (fun _ => hU) hno ?_).1
+  intro v hv hm _
+  obtain ⟨i, hij, hiv⟩ := hexternal hm
+  rcases branchHead_eq_or j with hj | hj
+  · rcases branchHead_eq_or i with hi | hi
+    · exact hxside hij hi hj v hv hiv
+    · exact boundary_incidence_x_branch hk' hT hdeg hmax hw hyw hxy htight hi hj
+        (hu i).2 (hu i).1 (hQ hv) hiv
+  · exact (boundary_incidence_y_branch hk' hT hdeg hmax hw hyw hxy htight hij hj
+      (hu i).2 (hu i).1 (hQ hv) hiv).2
+
 private noncomputable def tightNeighbors [Fintype V] (T : SimpleGraph V) (k : ℕ) (y : V) :
     Finset V :=
   (T.neighborFinset y).filter fun x => T.degree x + T.degree y = k + 2
