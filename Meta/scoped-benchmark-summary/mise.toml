@@ -1,0 +1,16 @@
+# Scoped benchmark evaluator source 32732030cc0b946de4c6453caeeddcc5802d5d92
+[tools."http:trureturing-scoped-benchmark-summary"]
+version = "0.1.0-alpha.1.pr.227"
+bin = "trureturing-scoped-benchmark-summary"
+
+[tools."http:trureturing-scoped-benchmark-summary".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/scoped-benchmark-summary-v0.1.0-alpha.1.pr.227/trureturing-scoped-benchmark-summary-linux-aarch64"
+checksum = "sha256:e98cefe719733dfea22d4f2ea6016f4d6754f2074a8b17888b3de8ad49648a77"
+
+[tools."http:trureturing-scoped-benchmark-summary".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/scoped-benchmark-summary-v0.1.0-alpha.1.pr.227/trureturing-scoped-benchmark-summary-linux-x86_64"
+checksum = "sha256:d321d8866f5048e6c75f9482b7f356570d818f0bb9de05359d199eff4933065c"
+
+[tools."http:trureturing-scoped-benchmark-summary".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/scoped-benchmark-summary-v0.1.0-alpha.1.pr.227/trureturing-scoped-benchmark-summary-macos-aarch64"
+checksum = "sha256:d223c54dffad848022eb358f2e6729457f1582cd1656df701456bc334709a92b"
