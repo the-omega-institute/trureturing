@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/QuantumChannels/ContractionGeometry/AmplitudeDampingDistanceInterval
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [huberkoenigtomamichel2020dobrushin, oleyniketal2024signalstates]
+   anchors: []
    utility: none
    digest: Sharp output distances at fixed input distance and pair-average excitation. -/
 
