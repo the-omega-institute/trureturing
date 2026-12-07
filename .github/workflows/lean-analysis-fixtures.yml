@@ -266,7 +266,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'compiler-restore-fixed' &&
-      github.ref == 'refs/heads/integration-ci-compiler-restore-fixed-68c19dd1c3-f75c05a3bc'
+      github.ref == 'refs/heads/integration-ci-compiler-restore-fixed-68c19dd1c3-f75c05a3bc-action'
     permissions:
       contents: read
       actions: read
@@ -276,17 +276,7 @@ jobs:
         include:
           - mode: original
             revision: 0bc721170d2740f4469c3c2ce411c2b51cb577c9
-          - mode: selected
-            revision: 68c19dd1c3089d9947a8bb572a1910d3b62ac828
-          - mode: withdrawn
-            revision: 211271815798f37bab358c14c670bc1c3b6ae03a
-          - mode: cold_original
-            revision: aa1e134e467cb1ff7bb47e4a3e84648e5c154654
           - mode: retired
-            revision: 656e667932160eed971daec36c6c3857bb855faa
-          - mode: retired_old
-            revision: 4d9874f99b40aa0de65e3b27105460075d265b02
-          - mode: restored
             revision: 656e667932160eed971daec36c6c3857bb855faa
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 180
@@ -377,12 +367,30 @@ jobs:
         run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - name: Resolve the pinned Reg interface
         run: lake -d Reg env true
-      - name: Run the registered compiler restore action
-        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Install the selected host inputs
+        shell: bash
+        run: |
+          if [[ -f Meta/tools-release.json ]]; then make install-tools; else make install-inspector-manifests; fi
+          mkdir -p "$RUNNER_TEMP/bridge-results"
+          echo D5.S0.Conventions.TotalCode > "$RUNNER_TEMP/requested"
+      - name: Restore through the registered GitHub Action
+        uses: ./.github/actions/lean-report-cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          operation: restore-compilers
+          targets-file: ${{ runner.temp }}/requested
+      - name: Record restored Lean products
+        shell: bash
+        run: |
+          test -f .lake/build/lib/lean/D5/S0/Conventions/TotalCode.olean
+          test -f .lake/build/lib/lean/D5/S0/Conventions/TotalCode.ilean
+          test ! -f .lake/build/lean-inspector/modules/D5.S0.Conventions.TotalCode.zip
+          sha256sum .lake/build/lib/lean/D5/S0/Conventions/TotalCode.{olean,ilean} > "$RUNNER_TEMP/bridge-results/products"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: compiler-restore-fixed-${{ matrix.mode }}
-          path: ${{ runner.temp }}/compiler-restore-results
+          name: actual-action-${{ matrix.mode }}
+          path: ${{ runner.temp }}/bridge-results
           if-no-files-found: error
           retention-days: 14
