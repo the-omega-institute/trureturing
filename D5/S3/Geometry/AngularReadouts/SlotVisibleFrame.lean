@@ -42,7 +42,7 @@ private theorem shift_slice {α : Type*} (xs ys : List α) (w : Window) :
   simp [slice,move,List.drop_append,List.drop_of_length_le (Nat.le_add_right xs.length w.first),
     show xs.length+w.last-(xs.length+w.first)=w.last-w.first by omega]
 
-private theorem local_steps (x y z : Gate) (tail : List Gate) (n : ℕ) :
+theorem local_steps (x y z : Gate) (tail : List Gate) (n : ℕ) :
     tests (x::y::z::tail) (guards (n+1)) ↔
       ([x,y].foldl accumulate 1=7 ∧ [y,z].foldl accumulate 1=1) ∧ tests tail (guards n) := by
   have shifted (w : Window) : slice (x::y::z::tail) (move 3 w)=slice tail w :=
