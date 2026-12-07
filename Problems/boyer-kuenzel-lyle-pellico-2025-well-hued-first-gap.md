@@ -2,7 +2,7 @@
 slug: boyer-kuenzel-lyle-pellico-2025-well-hued-first-gap
 bibkey: boyerkuenzellylepellico2025wellhued
 doi: 10.48550/arXiv.2506.04993
-url: https://arxiv.org/html/2506.04993v1#S5.p1.1
+url: https://arxiv.org/abs/2506.04993v1
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/Graph/Products/BoyerWellHuedFirstGap.result
@@ -78,10 +78,16 @@ different order would falsify the claimed profile.
 
 The settling declaration is
 `D5/S3/Combinatorics/Graph/Products/BoyerWellHuedFirstGap.result`.
-The source locator is the final question of §5 in version 1.
+The source locator is the first paragraph of §5 in version 1.
 [Boyer, Kuenzel, Lyle and Pellico, §5](https://arxiv.org/html/2506.04993v1#S5.p1.1)
 
 ## Triage
 
 The theorem establishes the existence answer and gives the full
 well-hued sequence of the specified family.
+
+## ASSUMED-UNVERIFIED
+
+The classification of connected well-hued graphs with first gap three is
+an adjacent question. The theorem describes the sequence of the explicit
+witness family for the existence question.
