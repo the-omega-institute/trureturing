@@ -31,3 +31,4 @@ For the cylinder formed by the nineteen-cycle and the eleven-vertex path, the fi
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Products/OddCylinderMajority.oddCylinderNumber_eq`
+- Dependency: [D5/S3/Combinatorics/Graph/LinearForests/TreePathCuts](../LinearForests/TreePathCuts.md)
