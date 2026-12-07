@@ -6,7 +6,10 @@
    utility: none
    digest: Exact signed prime-power divisibility of a self-conjugate integral group-ring norm. -/
 
-import D5.S3.FiniteGroups.GroupAlgebra.PGroupAugmentationPrimePower
+import Mathlib.Algebra.MonoidAlgebra.MapDomain
+import Mathlib.Tactic.Nlinarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Algebra.GroupWithZero.Divisibility
@@ -89,17 +92,12 @@ private theorem prime_dvd_coeff_of_norm (p j : ℕ) (hp : p.Prime) (hj : 0 < j)
 private theorem scalar_factor (t : ℤ) (T : MonoidAlgebra ℤ Q)
     (h : ∀ g, t ∣ T.coeff g) :
     ∃ U : MonoidAlgebra ℤ Q, T = single 1 t * U := by
-  let P : Ideal ℤ := Ideal.span {t}
-  have hz : mapRingHom Q (Ideal.Quotient.mk P) T = 0 := by
-    ext g
-    change Ideal.Quotient.mk P (T.coeff g) = 0
-    apply Ideal.Quotient.eq_zero_iff_mem.mpr
-    exact Ideal.mem_span_singleton.mpr (h g)
-  have hmem : T ∈ Ideal.span {single (1 : Q) t} := by
-    rw [← PGroupAugmentationPrimePower.coefficient_reduction_kernel t]
-    exact hz
-  obtain ⟨U, hU⟩ := Ideal.mem_span_singleton'.mp hmem
-  exact ⟨U, by simpa [mul_comm] using hU.symm⟩
+  let U : MonoidAlgebra ℤ Q := .ofCoeff (T.coeff.mapRange (fun z => z / t) (by simp))
+  refine ⟨U, ?_⟩
+  ext g
+  rw [coeff_single_one_mul]
+  change T.coeff g = t * (T.coeff g / t)
+  exact (Int.mul_ediv_cancel' (h g)).symm
 
 private theorem norm_scalar_coeff (t : ℤ) (U : MonoidAlgebra ℤ Q) (g : Q) :
     ((single 1 t * U) * mapDomainRingHom ℤ invMonoidHom (single 1 t * U)).coeff g =
