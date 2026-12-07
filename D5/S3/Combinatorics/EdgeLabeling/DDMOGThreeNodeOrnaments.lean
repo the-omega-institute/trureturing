@@ -861,10 +861,4 @@ theorem threeNode_minimum_lengths :
     ⟨mem_threeNodeLengths_iff.mpr ⟨3, three_ornament⟩, ?_⟩⟩ <;>
     intro L hL <;> have := lower hL <;> omega
 
-namespace LabelData
-
-export DDMOGThreeNodeOrnaments (label_injective)
-
-end LabelData
-
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments

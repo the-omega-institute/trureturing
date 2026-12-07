@@ -19,7 +19,6 @@ namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites
 open Finset AceskaLortRippergerSparsest14
 open DDMOGThreeNodeOrnaments (Balanced group positive negative magnitudes sum_label_group
   sum_groups group_card_ge_three edgeless_ddm)
-open DDMOGThreeNodeOrnaments.LabelData (label_injective)
 open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment unshiftedAttachment_iff)
 open DDMOGWeightedTwoSites.AttachmentBalance (balances)
 open DDMOGWeightedThreeSites.OrderBounds (active mem_active active_card_sum card_magnitudes
@@ -27,9 +26,12 @@ open DDMOGWeightedThreeSites.OrderBounds (active mem_active active_card_sum card
 open DDMOGWeightedThreeSites.Threshold.ActiveVertices (signed_triple)
 open DDMOGWeightedThreeSites.Threshold.CoreData (label label_bijOn)
 open DDMOGWeightedThreeSites.Threshold (pad pad_attachment)
-open Saturation (degree_saturation)
+open private degree_saturation from
+  D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites.TwelveArcStructure
 open private signedSites signedSite_mem from
   D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.Threshold
+
+open private label_injective from D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
 
 section Packing
 
@@ -962,21 +964,5 @@ theorem four_sites_order_profile :
       decide +kernel
 
 #print axioms four_sites_order_profile
-
-namespace Packing
-
-export DDMOGWeightedFourSites
-  (sum_minimum sum_Ico_offset ActualLabel label_bounds site_bounds TriplePacking triple_packing_exists)
-
-export DDMOGWeightedFourSites.TriplePacking
-  (first second last sign magnitude first_weight second_weight last_weight ordered add cover)
-
-end Packing
-
-namespace ArcData
-
-export DDMOGWeightedFourSites (ofArcs edgeCount_ofArcs)
-
-end ArcData
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites

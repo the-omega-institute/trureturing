@@ -6,6 +6,7 @@
    utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedFiveSites/OrderProfile.five_sites_order_profile; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedFiveSites/OrderProfile.check_residual_profiles
    digest: Exact five-site minima from ornament order eighteen onward. -/
 
+import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites.OrderProfile
 
 /-! The five-site minimum in the original unshifted join of Definition 1.5
@@ -18,7 +19,6 @@ namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFiveSites
 
 open Finset AceskaLortRippergerSparsest14
 open DDMOGThreeNodeOrnaments (Balanced group magnitudes edgeless_ddm)
-open DDMOGThreeNodeOrnaments.LabelData (label_injective)
 open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment unshiftedAttachment_iff)
 open DDMOGWeightedTwoSites.AttachmentBalance (balances)
 open DDMOGWeightedThreeSites.OrderBounds
@@ -26,11 +26,12 @@ open DDMOGWeightedThreeSites.OrderBounds
     weight_eq_neighbor_sums)
 open DDMOGWeightedThreeSites.Threshold (pad pad_attachment)
 open DDMOGWeightedThreeSites.Threshold.CoreData (label label_bijOn)
-open DDMOGWeightedFourSites
-open Saturation (degree_saturation site_sizes)
-open Packing (ActualLabel label_bounds site_bounds TriplePacking triple_packing_exists
-  sum_minimum sum_Ico_offset)
-open ArcData (ofArcs edgeCount_ofArcs)
+open private label_injective from D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
+open private degree_saturation site_sizes from
+  D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites.TwelveArcStructure
+open private ActualLabel label_bounds site_bounds TriplePacking triple_packing_exists
+  sum_minimum sum_Ico_offset ofArcs edgeCount_ofArcs from
+  D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites.OrderProfile
 
 private structure Triple where
   first : ℕ

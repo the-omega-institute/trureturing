@@ -520,10 +520,4 @@ theorem twelve_arc_structure {V : Type} [Fintype V] {G : Digraph V} {g : V â†’ â
 
 #print axioms twelve_arc_structure
 
-namespace Saturation
-
-export DDMOGWeightedFourSites (site_sizes degree_saturation)
-
-end Saturation
-
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites
