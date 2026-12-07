@@ -25,6 +25,6 @@ internal sealed class Klein64OctantHalfRetentionDocument : IScribeDocumentDefini
                 H("Unique rational reconstruction"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Manuscript),
-                Blocks(Paragraph(Text("An eight-slot matrix is a fixed density at half retention exactly when its entries equal the real casts of the rational reconstruction at a unique table index."))),
+                Blocks(Paragraph(Text("A real eight-slot matrix is a positive semidefinite density invariant under simultaneous vertex permutations and fixed by the half-retention square exactly when its entries equal the real casts of the rational reconstruction at a unique table index."))),
                 DescribeRole.Theorem))));
 }
