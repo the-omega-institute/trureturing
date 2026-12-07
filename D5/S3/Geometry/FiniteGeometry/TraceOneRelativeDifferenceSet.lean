@@ -29,8 +29,6 @@ open Module
 
 variable (F E : Type*) [Field F] [Field E] [Finite E] [Algebra F E]
 
-local instance : Finite F := Finite.of_injective _ (algebraMap F E).injective
-
 /-- The actual pair of relative trace forms, including zero targets. -/
 def jointTrace (a : E) : E →ₗ[F] F × F :=
   (Algebra.trace F E).prod ((Algebra.trace F E).comp (LinearMap.mulLeft F a))
@@ -59,6 +57,7 @@ private theorem card_linear_fiber {V W : Type*} [AddCommGroup V] [Module F V]
 The proof uses trace nondegeneracy, so it also covers characteristic dividing the degree. -/
 theorem jointTrace_surjective (a : E) (ha : a ∉ Set.range (algebraMap F E)) :
     Function.Surjective (jointTrace F E a) := by
+  letI : Finite F := Finite.of_injective _ (algebraMap F E).injective
   let T := Algebra.trace F E
   let U := T.comp (LinearMap.mulLeft F a)
   obtain ⟨t, ht⟩ := Algebra.trace_surjective F E 1
@@ -96,6 +95,7 @@ theorem card_jointTrace_fiber (a : E) (u v : F) :
         if v = h.choose * u then Nat.card F ^ (finrank F E - 1) else 0
       else Nat.card F ^ (finrank F E - 2) := by
   classical
+  letI : Finite F := Finite.of_injective _ (algebraMap F E).injective
   split_ifs with hb hv
   · have ha := hb.choose_spec
     have he : {y : E // jointTrace F E a y = (u, v)} ≃

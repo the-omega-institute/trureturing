@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.FiniteGeometry;
 
@@ -39,9 +41,6 @@ internal sealed class TraceOneCyclicDifferenceSetDocument : IScribeDocumentDefin
                 + "There is no restriction on characteristic and no lower bound on m. "
                 + "For m=1 the off-base branch is empty; the usual nondegenerate "
                 + "relative difference-set terminology applies when m>=2."),
-            Node("card_cyclicSet", "Size of the transported trace-one set", DescribeRole.Theorem,
-                "The set R has exactly q^(m-1) elements. The equivalence is the "
-                + "restriction of the same exponent equivalence to trace-one elements."),
             Node("reduction_injOn", "Reduction separates trace-one exponents", DescribeRole.Theorem,
                 "For a divisor M of N equal to the norm step, reduction from ZMod N "
                 + "to ZMod M is injective on R. Its kernel is exactly the multiples "
@@ -53,10 +52,6 @@ internal sealed class TraceOneCyclicDifferenceSetDocument : IScribeDocumentDefin
                 "The norm on units is surjective, so card(F)-1 divides card(E)-1. "
                 + "The given cyclic equivalence identifies N with card(E)-1. Natural "
                 + "division therefore gives M dividing N."),
-            Node("card_forbidden", "Order of the forbidden subgroup", DescribeRole.Theorem,
-                "The subgroup of M-multiples in ZMod N has card(F)-1 elements. "
-                + "Its image under e is exactly the image of the injective unit map "
-                + "from F to E, giving an equivalence with the actual base units."),
             Node("jointFiber", "Both quotient coordinates of one difference", DescribeRole.Definition,
                 "Given an additive equivalence c from ZMod N to A x B, jointFiber(s,t) "
                 + "consists of ordered pairs in R whose difference maps to (s,t)."),
@@ -75,6 +70,27 @@ internal sealed class TraceOneCyclicDifferenceSetDocument : IScribeDocumentDefin
                 + "actual second difference coordinate, and each joint fibre has "
                 + "the same off-base multiplicity. Separate attainability claims "
                 + "are never combined as though they came from one pair."),
+            Paragraph(Text("The generic cardinalities follow without companion bindings. "
+                + "The restriction of i mapped to e(ofAdd(i)) identifies R with the "
+                + "trace-one units, which identify with ratioFiber(1) by x mapped to "
+                + "(x,x). Thus card(R)=q^(m-1). For the forbidden subgroup, let u be "
+                + "Units.map(algebraMap F E). Its injectivity follows from that of the "
+                + "algebra map. A unit g belongs to its image exactly when its value "
+                + "belongs to the base-field image: a nonzero base preimage c is sent "
+                + "back to Units.mk0(c). The same exponent equivalence, restricted "
+                + "using forbidden_iff, identifies the M-multiples with range(u). "
+                + "MonoidHom.ofInjective and Nat.card_units then give card(F)-1. "
+                + "These arguments apply to every extension and every supplied e, "
+                + "including degree one. Natural division in step is exact because "
+                + "the onto norm implies card(F)-1 divides card(E)-1.")),
+            Paragraph(Text("Lukas Kölsch, arXiv:2612.07668v1, Section 2.2, Theorem 7 "
+                + "and equation (2), states the classical counts with Q=q and "
+                + "K=q^(m-1); Lemma 8 gives reduction injectivity. These source "
+                + "statements are known mathematics. The formulas here use the "
+                + "specified algebra map and one cyclic equivalence, with no "
+                + "assumed subgroup identification. The joint quotient formulas "
+                + "are repo-derived consequences of the same ordered differences. "
+                + "Source: https://arxiv.org/html/2612.07668v1")),
             Paragraph(Text("For the concrete application take F=GaloisField 2 4 and "
                 + "E=FiniteField.Extension F 2 2 with its supplied algebra structure. "
                 + "The existing Extension cardinality and dimension theorems give "
@@ -104,6 +120,92 @@ internal sealed class TraceOneCyclicDifferenceSetDocument : IScribeDocumentDefin
         Describe.Lean(
             DescribeId.Create("cyclic-trace-one-" + declaration.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + declaration), H(title),
-            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            StatementSource.FromAuthor(Statement(declaration)), AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(prose))), role);
+
+    private static Formula Statement(string declaration)
+    {
+        Formula i = F.Id("i"), j = F.Id("j"), s = F.Id("s"), t = F.Id("t"),
+            p = F.Id("p"), m = F.Id("M"), y = F.Id("y");
+        Formula body = declaration switch
+        {
+            "step" => Eqn(Step, Call("NatDiv", Sub(Card(EE), F.D(1)), Sub(Card(FF), F.D(1)))),
+            "cyclicSet" => All(i, Index, IffOf(Member(i, R),
+                Member(Exp(i), Call("traceOne", FF, EE)))),
+            "differenceFiber" => All(s, Index, Eqn(Difference(s), Subtype(p, Product(Index, Index),
+                And(Member(Fst(p), R), And(Member(Snd(p), R), Eqn(Sub(Fst(p), Snd(p)), s)))))),
+            "forbidden_iff" => All(i, Index, IffOf(
+                Member(Call("val", Exp(i)), Call("range", Call("algebraMap", FF, EE))), Forbidden(i))),
+            "card_differenceFiber" => All(s, Index,
+                And(Imp(Eqn(s, F.D(0)), Eqn(Card(Difference(s)), Count(1))),
+                    And(Imp(And(NotOf(Eqn(s, F.D(0))), Forbidden(s)), Eqn(Card(Difference(s)), F.D(0))),
+                        Imp(NotOf(Forbidden(s)), Eqn(Card(Difference(s)), Count(2)))))),
+            "step_dvd" => new Formula.Relation(Step, FormulaRelationOperator.Divides, NN),
+            "reduction_injOn" => All(m, Named("Nat"), Imp(Eqn(Step, m),
+                Call("InjOn", Call("reduce", NN, m), R))),
+            "jointFiber" => All(s, AA, All(t, BB, Eqn(Joint(s, t), Subtype(p, Product(Index, Index),
+                And(Member(Fst(p), R), And(Member(Snd(p), R),
+                    Eqn(Call("apply", CC, Sub(Fst(p), Snd(p))), Pair(s, t)))))))),
+            "projectionFiber" => All(s, AA, Eqn(Projection(s), Subtype(p, Product(Index, Index),
+                And(Member(Fst(p), R), And(Member(Snd(p), R),
+                    Eqn(Fst(Call("apply", CC, Sub(Fst(p), Snd(p)))), s)))))),
+            "card_jointFiber" => All(s, AA, All(t, BB,
+                Eqn(Card(Joint(s, t)), Card(Difference(Lift(s, t)))))),
+            "card_projectionFiber" => Seq(OpenBracket, Call("Finite", BB), CloseBracket, Comma, Sp,
+                All(s, AA, Imp(All(t, BB, NotOf(Forbidden(Lift(s, t)))),
+                    Eqn(Card(Projection(s)), Mul(Card(BB), Count(2)))))),
+            _ => throw new System.InvalidOperationException(declaration)
+        };
+        bool quotient = declaration is "jointFiber" or "projectionFiber" or "card_jointFiber" or "card_projectionFiber";
+        if (quotient)
+            body = All(AA, Named("Type"), All(BB, Named("Type"),
+                Seq(OpenBracket, Call("AddCommGroup", AA), CloseBracket, Sp,
+                    OpenBracket, Call("AddCommGroup", BB), CloseBracket, Comma, Sp,
+                    All(CC, Seq(Index, Sp, Equiv, Sp, Product(AA, BB)), body))));
+        if (declaration != "step")
+            body = All(NN, Named("Nat"), All(EEq,
+                Seq(Call("Multiplicative", Index), Sp, Equiv, Star, Sp, Call("Units", EE)), body));
+        return Disp(All(FF, Named("Type"), All(EE, Named("Type"),
+            Seq(OpenBracket, Call("Field", FF), CloseBracket, Sp,
+                OpenBracket, Call("Field", EE), CloseBracket, Sp,
+                OpenBracket, Call("Finite", EE), CloseBracket, Sp,
+                OpenBracket, Call("Algebra", FF, EE), CloseBracket, Comma, Sp, body))));
+    }
+    private static Formula FF => F.Id("F");
+    private static Formula EE => F.Id("E");
+    private static Formula NN => F.Id("N");
+    private static Formula EEq => F.Id("e");
+    private static Formula AA => F.Id("A");
+    private static Formula BB => F.Id("B");
+    private static Formula CC => F.Id("c");
+    private static Formula Index => Call("ZMod", NN);
+    private static Formula Step => Call("step", FF, EE);
+    private static Formula R => Call("cyclicSet", FF, EE, EEq);
+    private static Formula Exp(Formula i) => Call("apply", EEq, Call("ofAdd", i));
+    private static Formula Difference(Formula s) => Call("differenceFiber", FF, EE, EEq, s);
+    private static Formula Joint(Formula s, Formula t) => Call("jointFiber", FF, EE, EEq, CC, s, t);
+    private static Formula Projection(Formula s) => Call("projectionFiber", FF, EE, EEq, CC, s);
+    private static Formula Lift(Formula s, Formula t) => Call("apply", Call("symm", CC), Pair(s, t));
+    private static Formula Forbidden(Formula s) => Seq(Exists, Sp, F.Id("j"), Colon, Sp, Index, Comma, Sp,
+        Eqn(Mul(Call("cast", Step, Index), F.Id("j")), s));
+    private static Formula Count(byte k) => new Formula.Power(Card(FF), Sub(Call("finrank", FF, EE), F.D(k)));
+    private static Formula Named(string name) => Seq(Operatorname, Grp(F.Id(name)));
+    private static Formula Call(string name, params Formula[] args) => new Formula.Apply(Named(name), [.. args]);
+    private static Formula Eqn(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.Equal, b);
+    private static Formula Member(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.MemberOf, b);
+    private static Formula And(Formula a, Formula b) => new Formula.Logic(Paren(a), FormulaLogicOperator.And, Paren(b));
+    private static Formula Imp(Formula a, Formula b) => new Formula.Logic(Paren(a), FormulaLogicOperator.Implies, Paren(b));
+    private static Formula IffOf(Formula a, Formula b) => new Formula.Logic(Paren(a), FormulaLogicOperator.Iff, Paren(b));
+    private static Formula NotOf(Formula a) => new Formula.Not(Paren(a));
+    private static Formula All(Formula x, Formula type, Formula body) => Seq(Forall, Sp, x, Colon, Sp, type, Comma, Sp, body);
+    private static Formula Paren(Formula x) => Seq(Open, x, Close);
+    private static Formula Pair(Formula a, Formula b) => Paren(Seq(a, Comma, Sp, b));
+    private static Formula Product(Formula a, Formula b) => Seq(a, Sp, Times, Sp, b);
+    private static Formula Fst(Formula x) => Seq(Paren(x), Dot, F.D(1));
+    private static Formula Snd(Formula x) => Seq(Paren(x), Dot, F.D(2));
+    private static Formula Sub(Formula a, Formula b) => new Formula.Binary(a, FormulaBinaryOperator.Subtract, b);
+    private static Formula Mul(Formula a, Formula b) => new Formula.Binary(a, FormulaBinaryOperator.Multiply, b);
+    private static Formula Card(Formula x) => Call("NatCard", x);
+    private static Formula Subtype(Formula x, Formula type, Formula condition) => Call("Subtype",
+        Seq(Paren(Seq(x, Colon, Sp, type)), Sp, Mapsto, Sp, condition));
 }
