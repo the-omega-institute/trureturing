@@ -215,6 +215,34 @@ active matches and one independent inactive ordinary period.
 · [Rank eight](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7483801810)
 · [Final proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7485147996)
 
+### Five active charts with one singleton and three mate pairs
+
+When all five charts are active, four apex components can have
+one singleton and three mate pairs in two ways. The two specified
+centres can coincide, or one specified centre can belong to an
+ordinary match. Both placements are excluded at every exterior
+boundary rank.
+
+The two charts in the shared component agree in corrected area.
+Use the sum of their periods in the cap and keep one original
+representative. The difference of the original coefficients
+multiplies an independent period in the reverse-link equation.
+For the merged matching component, the physical mate translation
+projects to the grouped direction in the signed moment equations.
+The full translation still controls actual compatibility.
+
+A used bare edge gives a unique compatible seven-cycle with five
+potential levels. The selected steps of the two overlapping charts
+are consecutive at the shared neighbour. At an incident exterior
+edge, their normalized coefficient difference equals the signed
+mixed boundary at that vertex. This identity and the full spoke
+potentials give the endpoint equations needed for the rank-eight
+carrier proof. The projected signed moments also retain the
+rank-nine and rank-ten exclusions. The exact local replay checks
+120 incidence tables and 616 productive seven-circuits.
+
+[Proof, independent review and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7488660812)
+
 ## Two transverse bare edges in the three-edge path
 
 Suppose the two actual two-side triangles share a nonflat edge
