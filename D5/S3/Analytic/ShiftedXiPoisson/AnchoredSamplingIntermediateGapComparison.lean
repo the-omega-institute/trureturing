@@ -7,7 +7,6 @@
    digest: The attained sharp quadratic gap coefficient strictly decreases on [3/4, 1]. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWideGapComparison
-import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingNearUnitComparison
 import Mathlib.Order.Monotone.Union
 
 set_option autoImplicit false
@@ -70,44 +69,17 @@ open Set
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingNearUnitCertificate
   (E Er Et Err Ert R Rr Rrr H F_radial F_scale F_radial_radial F_radial_scale normalizedCost_eq_profile)
 
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingNearUnitComparison
-  (minimizer_bracket_of_test_derivatives)
-
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWideGapComparison (RationalBox ProfileExpr values below above below_sound above_sound)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWideGapComparison
+  (RationalBox ProfileExpr Cell values below above below_sound above_sound
+    scale anchor ratio radical invDen logDerivative invDenDerivative radial curvature mixed positiveRad eval_radial eval_curvature
+    eval_add eval_sub eval_mul eval_div eval_neg eval_pow eval_nat strictAntiOn_of_cell_signs)
+open scoped D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWideGapComparison
 
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingIntermediateGapComparison
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWideGapComparison.ProfileExpr
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWideGapComparison.RationalBox
-
-local instance (n : Nat) : OfNat ProfileExpr n := ⟨.rat n⟩
-local instance : Add ProfileExpr := ⟨.add⟩
-local instance : Sub ProfileExpr := ⟨.sub⟩
-local instance : Mul ProfileExpr := ⟨.mul⟩
-local instance : Div ProfileExpr := ⟨.div⟩
-local instance : Neg ProfileExpr := ⟨.neg⟩
-local instance : HPow ProfileExpr Nat ProfileExpr := ⟨.pow⟩
-
-private def scale : ProfileExpr := .var 0
-private def anchor : ProfileExpr := .var 1
-private def ratio : ProfileExpr := .var 2
-
-private def radical (r : ProfileExpr) := ProfileExpr.sqrt (1-scale*r)
-private def invDen (r : ProfileExpr) := 1/(r^2*(1-r))
-private def logDerivative (r : ProfileExpr) := 1/(1-r)-2/r
-private def invDenDerivative (r : ProfileExpr) := invDen r * logDerivative r
-
-private def radial (r : ProfileExpr) :=
-  (1+radical r)*invDenDerivative r-scale*invDen r/(2*radical r)+scale/(4*r^2)
-
-private def curvature (r : ProfileExpr) :=
-  (1+radical r)*(invDen r*((logDerivative r)^2+1/(1-r)^2+2/r^2)) -
-    scale*invDenDerivative r/(radical r) - scale^2*invDen r/(4*(radical r)^3) - scale/(2*r^3)
-
-private def mixed (r : ProfileExpr) :=
-  -(invDen r+r*invDenDerivative r)/(2*radical r) -
-    scale*r*invDen r/(4*(radical r)^3) + 1/(4*r^2)
 
 private def invCostDen (r : ProfileExpr) := r^2*(1-r)
 
@@ -173,82 +145,13 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingOptimizerPaths
   (costPair costPair_smooth cost_differentiableAt gapStationaryEquation
     hasDerivAt_gap_of_off_diagonal costRadial_smooth implicit_branch_with_derivative)
 
-private def Row.Valid (c : Row) : Prop :=
-  let T := c.scales
-  let A := c.anchors
-  let B := c.ratios
-  0 < T.lo ∧ T.hi ≤ 1 ∧ 0 < B.lo ∧ B.lo ≤ B.hi ∧
-    B.hi < A.lo ∧ A.lo ≤ A.hi ∧ A.hi < 1
+private def Row.cell (c : Row) : Cell := ⟨c.scales, c.anchors, c.ratios⟩
 
-private theorem valid_of_check {c : Row} (h : check c = true) : c.Valid := by
+private theorem valid_of_check {c : Row} (h : check c = true) : c.cell.Valid := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.1.1.1.1.1.1.1
 
-private theorem positiveRad {t r : ℝ} (ht : t ≤ 1) (hr : r ∈ Ioo (0:ℝ) 1) :
-    0 < 1-t*r := by
-  have h := mul_le_mul_of_nonneg_right ht hr.1.le
-  linarith [hr.2]
-
-private theorem Row.scale_mem {c : Row} (hc : c.Valid) {t : ℝ} (ht : c.scales.Holds t) :
-    t ∈ Ioc (0:ℝ) 1 :=
-  ⟨(show (0:ℝ) < c.scales.lo by exact_mod_cast hc.1).trans_le ht.1,
-    ht.2.trans (by exact_mod_cast hc.2.1)⟩
-
-private theorem Row.ratio_mem {c : Row} (hc : c.Valid) {b : ℝ} (hb : c.ratios.Holds b) :
-    b ∈ Ioo (0:ℝ) 1 := by
-  have h₁ : (0:ℝ) < c.ratios.lo := by exact_mod_cast hc.2.2.1
-  have h₂ : (c.ratios.hi:ℝ) < c.anchors.lo := by exact_mod_cast hc.2.2.2.2.1
-  have h₃ : (c.anchors.lo:ℝ) ≤ c.anchors.hi := by exact_mod_cast hc.2.2.2.2.2.1
-  have h₄ : (c.anchors.hi:ℝ) < 1 := by exact_mod_cast hc.2.2.2.2.2.2
-  exact ⟨h₁.trans_le hb.1, hb.2.trans_lt (h₂.trans (h₃.trans_lt h₄))⟩
-
-private theorem Row.anchor_mem {c : Row} (hc : c.Valid) {a : ℝ} (ha : c.anchors.Holds a) :
-    a ∈ Ioo (0:ℝ) 1 := by
-  have h₁ : (0:ℝ) < c.ratios.lo := by exact_mod_cast hc.2.2.1
-  have h₂ : (c.ratios.lo:ℝ) ≤ c.ratios.hi := by exact_mod_cast hc.2.2.2.1
-  have h₃ : (c.ratios.hi:ℝ) < c.anchors.lo := by exact_mod_cast hc.2.2.2.2.1
-  have h₄ : (c.anchors.hi:ℝ) < 1 := by exact_mod_cast hc.2.2.2.2.2.2
-  exact ⟨h₁.trans_le (h₂.trans (h₃.le.trans ha.1)), ha.2.trans_lt h₄⟩
-
-private theorem Row.ratio_lt_anchor {c : Row} (hc : c.Valid) {a b : ℝ}
-    (ha : c.anchors.Holds a) (hb : c.ratios.Holds b) : b < a :=
-  hb.2.trans_lt ((show (c.ratios.hi:ℝ) < c.anchors.lo by exact_mod_cast hc.2.2.2.2.1).trans_le ha.1)
-
-private theorem Row.anchorLo_holds {c : Row} (hc : c.Valid) : c.anchors.Holds c.anchors.lo :=
-  ⟨le_rfl, by exact_mod_cast hc.2.2.2.2.2.1⟩
-private theorem Row.anchorHi_holds {c : Row} (hc : c.Valid) : c.anchors.Holds c.anchors.hi :=
-  ⟨by exact_mod_cast hc.2.2.2.2.2.1, le_rfl⟩
-private theorem Row.ratioLo_holds {c : Row} (hc : c.Valid) : c.ratios.Holds c.ratios.lo :=
-  ⟨le_rfl, by exact_mod_cast hc.2.2.2.1⟩
-private theorem Row.ratioHi_holds {c : Row} (hc : c.Valid) : c.ratios.Holds c.ratios.hi :=
-  ⟨by exact_mod_cast hc.2.2.2.1, le_rfl⟩
-
-local instance (n : Nat) : OfNat ProfileExpr n := ⟨.rat n⟩
-local instance : Add ProfileExpr := ⟨.add⟩
-local instance : Sub ProfileExpr := ⟨.sub⟩
-local instance : Mul ProfileExpr := ⟨.mul⟩
-local instance : Div ProfileExpr := ⟨.div⟩
-local instance : Neg ProfileExpr := ⟨.neg⟩
-local instance : HPow ProfileExpr Nat ProfileExpr := ⟨.pow⟩
-
-private theorem eval_add (v) (a b : ProfileExpr) : eval v (a+b) = eval v a+eval v b := rfl
-private theorem eval_sub (v) (a b : ProfileExpr) : eval v (a-b) = eval v a-eval v b := rfl
-private theorem eval_mul (v) (a b : ProfileExpr) : eval v (a*b) = eval v a*eval v b := rfl
-private theorem eval_div (v) (a b : ProfileExpr) : eval v (a/b) = eval v a/eval v b := rfl
-private theorem eval_neg (v) (a : ProfileExpr) : eval v (-a) = -eval v a := rfl
-private theorem eval_pow (v) (a : ProfileExpr) (n : ℕ) : eval v (a^n) = eval v a^n := rfl
-private theorem eval_nat (v) (n : Nat) :
-    eval v (@OfNat.ofNat ProfileExpr n _) = (n:ℝ) := by
-  change ((n:ℚ):ℝ) = _
-  exact Rat.cast_natCast n
-
 attribute [local simp] eval_add eval_sub eval_mul eval_div eval_neg eval_pow eval_nat
-
-private theorem eval_radial {t a b : ℝ} (ht : t ≤ 1) (hb : b ∈ Ioo (0:ℝ) 1) :
-    eval (values t a b) (radial ratio) = deriv (normalizedCost t) b := by
-  rw [(F_radial hb (positiveRad ht hb)).deriv]
-  simp [radial, ratio, scale, radical, invDenDerivative, invDen, logDerivative, values,
-    ProfileExpr.eval, Er, Rr, R, H]
 
 private theorem eval_stationary {t a b : ℝ} (ht : t ≤ 1)
     (ha : a ∈ Ioo (0:ℝ) 1) (hb : b ∈ Ioo (0:ℝ) 1) :
@@ -268,12 +171,6 @@ private theorem eval_stationary {t a b : ℝ} (ht : t ≤ 1)
   simp only [stationary, eval_mul, eval_sub, eval_neg, eval_radial ht hb]
   simp [costDifference, ratio, anchor, scale, invCostDen, radical, values, ProfileExpr.eval]
   ring
-
-private theorem eval_curvature {t a b : ℝ} (ht : t ≤ 1) (ha : a ∈ Ioo (0:ℝ) 1) :
-    eval (values t a b) (curvature anchor) = deriv (deriv (normalizedCost t)) a := by
-  rw [(F_radial_radial ha (positiveRad ht ha)).deriv]
-  simp [curvature, anchor, scale, radical, invDenDerivative, invDen, logDerivative, values,
-    ProfileExpr.eval, Err, Rrr, Rr, R, H]
 
 private theorem eval_mixed {t a b : ℝ} (ht : t ≤ 1) (ha : a ∈ Ioo (0:ℝ) 1) :
     eval (values t a b) (mixed anchor) = deriv (fun u => deriv (normalizedCost u) a) t := by
@@ -317,14 +214,14 @@ private theorem margin_pos : (0:ℝ) < (minMargin : ℝ) := by norm_num [minMarg
 private theorem radial_signs {c : Row} (hc : check c = true) {t : ℝ} (ht : c.scales.Holds t) :
     deriv (normalizedCost t) c.anchors.lo < 0 ∧ 0 < deriv (normalizedCost t) c.anchors.hi := by
   have hv := valid_of_check hc
-  have hlo := (Row.anchorLo_holds hv)
-  have hhi := (Row.anchorHi_holds hv)
-  have ht' := (Row.scale_mem hv ht).2
+  have hlo := (show c.anchors.Holds (c.anchors.lo : ℝ) from Cell.anchorLo_holds hv)
+  have hhi := (show c.anchors.Holds (c.anchors.hi : ℝ) from Cell.anchorHi_holds hv)
+  have ht' := (Cell.scale_mem hv ht).2
   simp only [check, Bool.and_eq_true] at hc
   have hL := below_sound ht hlo (holds_point c.anchors.lo) hc.1.1.1.1.1.1.2
   have hH := above_sound ht hlo (holds_point c.anchors.hi) hc.1.1.1.1.1.2
-  rw [eval_radial ht' (Row.anchor_mem hv hlo)] at hL
-  rw [eval_radial ht' (Row.anchor_mem hv hhi)] at hH
+  rw [eval_radial ht' (Cell.anchor_mem hv hlo)] at hL
+  rw [eval_radial ht' (Cell.anchor_mem hv hhi)] at hH
   exact ⟨hL.trans_lt (by simpa only [Rat.cast_neg] using neg_neg_of_pos margin_pos),
     margin_pos.trans_le hH⟩
 
@@ -335,12 +232,12 @@ private theorem stationary_signs {c : Row} (hc : check c = true) {t a : ℝ} (ht
     deriv (normalizedCost t) c.ratios.hi * ((c.ratios.hi:ℝ)-a) -
       2 * (normalizedCost t c.ratios.hi-normalizedCost t a) < 0 := by
   have hv := valid_of_check hc
-  have ht' := (Row.scale_mem hv ht).2
+  have ht' := (Cell.scale_mem hv ht).2
   simp only [check, Bool.and_eq_true] at hc
   have hL := above_sound ht ha (holds_point c.ratios.lo) hc.1.1.1.1.2
   have hH := below_sound ht ha (holds_point c.ratios.hi) hc.1.1.1.2
-  rw [eval_stationary ht' (Row.anchor_mem hv ha) (Row.ratio_mem hv (Row.ratioLo_holds hv))] at hL
-  rw [eval_stationary ht' (Row.anchor_mem hv ha) (Row.ratio_mem hv (Row.ratioHi_holds hv))] at hH
+  rw [eval_stationary ht' (Cell.anchor_mem hv ha) (Cell.ratio_mem hv (show c.ratios.Holds (c.ratios.lo : ℝ) from Cell.ratioLo_holds hv))] at hL
+  rw [eval_stationary ht' (Cell.anchor_mem hv ha) (Cell.ratio_mem hv (show c.ratios.Holds (c.ratios.hi : ℝ) from Cell.ratioHi_holds hv))] at hH
   exact ⟨margin_pos.trans_le hL,
     hH.trans_lt (by simpa only [Rat.cast_neg] using neg_neg_of_pos margin_pos)⟩
 
@@ -353,15 +250,15 @@ private theorem reduced_slope_sign {c : Row} (hc : check c = true) {t a b : ℝ}
           deriv (fun u => deriv (normalizedCost u) a) t /
             ((a-b) * deriv (deriv (normalizedCost t)) a) < 0 := by
   have hv := valid_of_check hc
-  have ht' := (Row.scale_mem hv ht).2
+  have ht' := (Cell.scale_mem hv ht).2
   simp only [check, Bool.and_eq_true] at hc
   have hC := above_sound ht ha hb hc.1.1.2
   have hM := below_sound ht ha hb hc.1.2
   have hS := below_sound ht ha hb hc.2
-  rw [eval_curvature ht' (Row.anchor_mem hv ha)] at hC
-  rw [eval_mixed ht' (Row.anchor_mem hv ha)] at hM
-  have hba := Row.ratio_lt_anchor hv ha hb
-  rw [eval_slope ht' (Row.anchor_mem hv ha) (Row.ratio_mem hv hb) hba] at hS
+  rw [eval_curvature ht' (Cell.anchor_mem hv ha)] at hC
+  rw [eval_mixed ht' (Cell.anchor_mem hv ha)] at hM
+  have hba := Cell.ratio_lt_anchor hv ha hb
+  rw [eval_slope ht' (Cell.anchor_mem hv ha) (Cell.ratio_mem hv hb) hba] at hS
   have hCpos := (by norm_num : (0:ℝ) < ((1:ℚ):ℝ)).trans_le hC
   have hd := sub_pos.mpr hba
   refine ⟨hCpos, hM.trans_lt (by norm_num), ?_⟩
@@ -407,12 +304,12 @@ private theorem slope_sign {c : Row} (hc : check c = true) {t a b : ℝ} (ht : c
             ((a-b)^3 * deriv (deriv (normalizedCost t)) a) < 0 := by
   have hv := valid_of_check hc
   obtain ⟨hC,hM,hS⟩ := reduced_slope_sign hc ht ha hb
-  have hgap := normalized_gap_lower (Row.scale_mem hv ht) (Row.anchor_mem hv ha)
-    (Row.ratio_mem hv hb) hm
+  have hgap := normalized_gap_lower (Cell.scale_mem hv ht) (Cell.anchor_mem hv ha)
+    (Cell.ratio_mem hv hb) hm
   let d := a-b
   let C := deriv (deriv (normalizedCost t)) a
   let M := deriv (fun u => deriv (normalizedCost u) a) t
-  have hd : 0 < d := sub_pos.mpr (Row.ratio_lt_anchor hv ha hb)
+  have hd : 0 < d := sub_pos.mpr (Cell.ratio_lt_anchor hv ha hb)
   have hmul : 2*(normalizedCost t b-normalizedCost t a)*M ≤
       2*((64+8*(1-t))*d^2)*M :=
     mul_le_mul_of_nonpos_right (mul_le_mul_of_nonneg_left hgap (by norm_num)) hM.le
@@ -437,193 +334,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
   (quadraticGapQuotient scale_gap_quotient_unique scale_gap_quotient_minimizer_left)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingOptimizerPaths
-  (costPair costPair_smooth cost_differentiableAt gapStationaryEquation
-    hasDerivAt_gap_of_off_diagonal costRadial_smooth implicit_branch_with_derivative)
-
-noncomputable section
-
-private theorem bound_actual_a {c : Row} (hc : check c = true) {t a : ℝ} (ht : c.scales.Holds t) (ha : a ∈ Ioo (0:ℝ) 1)
-    (ham : IsMinOn (normalizedCost t) (Ioo (0:ℝ) 1) a) :
-    c.anchors.Holds a := by
-  have hv := valid_of_check hc
-  have hs := Row.scale_mem hv ht
-  have hl := Row.anchor_mem hv (Row.anchorLo_holds hv)
-  have hh := Row.anchor_mem hv (Row.anchorHi_holds hv)
-  obtain ⟨hlo,hhi⟩ := radial_signs hc ht
-  exact Ioo_subset_Icc_self (minimizer_bracket_of_test_derivatives
-    (normalizedCost_strictConvex hs) hl hh ha ham
-    (cost_differentiableAt ha (positiveRad hs.2 ha))
-    (cost_differentiableAt hl (positiveRad hs.2 hl)).hasDerivAt
-    (cost_differentiableAt hh (positiveRad hs.2 hh)).hasDerivAt
-    hlo hhi)
-
-private theorem bound_actual_b {c : Row} (hc : check c = true) {t a b : ℝ} (ht : c.scales.Holds t)
-    (ha : a ∈ Ioo (0:ℝ) 1) (hb : b ∈ Ioo (0:ℝ) 1)
-    (ham : IsMinOn (normalizedCost t) (Ioo (0:ℝ) 1) a)
-    (hbm : IsMinOn (quadraticGapQuotient (normalizedCost t) a) (Ioo (0:ℝ) 1) b) :
-    c.ratios.Holds b := by
-  have hv := valid_of_check hc
-  have ht' := Row.scale_mem hv ht
-  have hs := ht'
-  obtain ⟨a₀, ha₀, hu, hcv, _⟩ := scale_gap_quotient_unique ht'
-  have ha₀' : a₀ ∈ Ioo (0:ℝ) 1 := ⟨lt_trans (by norm_num) ha₀.1, ha₀.2⟩
-  have ha₀m := normalize_minimizer ht' ha₀' ((hu (a₀, 1)).mpr rfl).2
-  have hea := (normalizedCost_strictConvex ht').eq_of_isMinOn ham ha₀m ha ha₀'
-  have hconv : StrictConvexOn ℝ (Ioo (0:ℝ) 1) (quadraticGapQuotient (normalizedCost t) a) := by
-    rwa [hea]
-  obtain ⟨a₁, ha₁, hu₁, _, _, hleft⟩ := scale_gap_quotient_minimizer_left ht'
-  have ha₁' : a₁ ∈ Ioo (0:ℝ) 1 := ⟨lt_trans (by norm_num) ha₁.1, ha₁.2⟩
-  have ha₁m := normalize_minimizer ht' ha₁' ((hu₁ (a₁, 1)).mpr rfl).2
-  have hea₁ := (normalizedCost_strictConvex ht').eq_of_isMinOn ham ha₁m ha ha₁'
-  have hba : b < a := by
-    rw [hea₁]
-    exact hleft b hb (hea₁ ▸ hbm)
-  have haR := bound_actual_a hc ht ha ham
-  have hL := Row.ratioLo_holds hv
-  have hH := Row.ratioHi_holds hv
-  have hl := Row.ratio_mem hv hL
-  have hh := Row.ratio_mem hv hH
-  have hla := Row.ratio_lt_anchor hv haR hL
-  have hha := Row.ratio_lt_anchor hv haR hH
-  obtain ⟨hlo,hhi⟩ := stationary_signs hc ht haR
-  have hd (r : ℝ) (hr : r ∈ Ioo 0 1) (hra : r < a) :=
-    hasDerivAt_gap_of_off_diagonal hra.ne (cost_differentiableAt hr (positiveRad hs.2 hr))
-  have hLn : gapStationaryEquation (fun _ => a) (t, (c.ratios.lo:ℝ)) / ((c.ratios.lo:ℝ)-a)^3 < 0 := by
-    apply div_neg_of_pos_of_neg
-    · unfold gapStationaryEquation
-      exact hlo
-    · exact Odd.pow_neg (by decide) (sub_neg.mpr hla)
-  have hHp : 0 < gapStationaryEquation (fun _ => a) (t, (c.ratios.hi:ℝ)) / ((c.ratios.hi:ℝ)-a)^3 := by
-    apply div_pos_of_neg_of_neg
-    · unfold gapStationaryEquation
-      exact hhi
-    · exact Odd.pow_neg (by decide) (sub_neg.mpr hha)
-  exact Ioo_subset_Icc_self (minimizer_bracket_of_test_derivatives hconv hl hh hb hbm
-    (hd b hb hba).differentiableAt (hd _ hl hla) (hd _ hh hha) hLn hHp)
-
-private theorem actual_a_derivative {c : Row} (hc : check c = true) {a : ℝ → ℝ}
-    (hopt : ∀ t ∈ Ioc (0 : ℝ) 1, a t ∈ Ioo 0 1 ∧ IsMinOn (normalizedCost t) (Ioo 0 1) (a t))
-    {t : ℝ} (ht : c.scales.Holds t) :
-    HasDerivWithinAt a
-      (-deriv (fun u => deriv (normalizedCost u) (a t)) t / deriv (deriv (normalizedCost t)) (a t))
-      (Icc (c.scales.lo : ℝ) c.scales.hi) t := by
-  have hv := valid_of_check hc
-  have hs := Row.scale_mem hv ht
-  obtain ⟨ha,ham⟩ := hopt t hs
-  have hp := positiveRad hs.2 ha
-  have haR := bound_actual_a hc ht ha ham
-  have hstat := (ham.isLocalMin (isOpen_Ioo.mem_nhds ha)).deriv_eq_zero
-  have hdpos := (reduced_slope_sign hc ht haR (Row.ratioLo_holds hv)).1
-  have hSmooth := costRadial_smooth (p := (t,a t)) ha hp
-  have hDiff : DifferentiableAt ℝ (fun r => deriv (normalizedCost t) r) (a t) :=
-    (hSmooth.differentiableAt (by norm_num)).comp (a t)
-      (hasFDerivAt_prodMk_right (𝕜 := ℝ) t (a t)).differentiableAt
-  obtain ⟨A, hAt, hAs, hAz, hAd⟩ := implicit_branch_with_derivative
-    (equation := fun q => deriv (normalizedCost q.1) q.2)
-    hSmooth hstat hDiff.hasDerivAt hdpos.ne'
-  have hAm : ∀ᶠ u in 𝓝 t, A u ∈ Ioo 0 1 := by
-    apply hAs.continuousAt
-    rw [hAt]
-    exact isOpen_Ioo.mem_nhds ha
-  have hAe : A =ᶠ[𝓝[Icc (c.scales.lo : ℝ) c.scales.hi] t] a := by
-    have hmem : ∀ᶠ u in 𝓝[Icc (c.scales.lo : ℝ) c.scales.hi] t, c.scales.Holds u := self_mem_nhdsWithin
-    filter_upwards [hmem,hAm.filter_mono nhdsWithin_le_nhds,hAz.filter_mono nhdsWithin_le_nhds] with u hu hU hZ
-    have hU' := Row.scale_mem hv hu
-    obtain ⟨hau, hauM⟩ := hopt u hU'
-    have hc := normalizedCost_strictConvex hU'
-    have hmin : IsMinOn (normalizedCost u) (Ioo 0 1) (A u) := by
-      apply hc.convexOn.isMinOn_of_rightDeriv_eq_zero
-      · simpa only [interior_Ioo] using hU
-      · have hhd := (cost_differentiableAt hU (positiveRad hU'.2 hU)).hasDerivAt
-        rw [hZ] at hhd
-        exact hhd.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ioi _)
-    exact hc.eq_of_isMinOn hmin hauM hU hau
-  exact hAd.hasDerivWithinAt.congr_of_eventuallyEq hAe.symm hAt.symm
-
-
-private theorem fixed_b_slope {c : Row} (hc : check c = true) {a : ℝ → ℝ}
-    (hopt : ∀ t ∈ Ioc (0 : ℝ) 1, a t ∈ Ioo 0 1 ∧ IsMinOn (normalizedCost t) (Ioo 0 1) (a t))
-    {t b : ℝ} (ht : c.scales.Holds t) (hb : c.ratios.Holds b) :
-    ∃ m < 0, HasDerivWithinAt
-      (fun u => quadraticGapQuotient (normalizedCost u) (a u) b) m (Icc (c.scales.lo : ℝ) c.scales.hi) t := by
-  have hv := valid_of_check hc
-  have hs := Row.scale_mem hv ht
-  obtain ⟨ha,ham⟩ := hopt t hs
-  have haR := bound_actual_a hc ht ha ham
-  have hb' := Row.ratio_mem hv hb
-  let ap := -deriv (fun u => deriv (normalizedCost u) (a t)) t /
-    deriv (deriv (normalizedCost t)) (a t)
-  let ga := deriv (fun u => normalizedCost u (a t)) t
-  let gb := deriv (fun u => normalizedCost u b) t
-  have hA : HasDerivWithinAt a ap (Icc (c.scales.lo : ℝ) c.scales.hi) t := actual_a_derivative hc hopt ht
-  have hp := positiveRad hs.2 ha
-  have hfd := ((costPair_smooth (p := (t,a t)) ha hp).differentiableAt (by norm_num)).hasFDerivAt
-  let L := fderiv ℝ costPair (t,a t)
-  have h₁ : L (1,0) = ga := by
-    have hc := hfd.comp t (hasFDerivAt_prodMk_left (𝕜 := ℝ) t (a t))
-    exact hc.hasDerivAt.deriv.symm
-  have h₂ : L (0,1) = 0 := by
-    have hc := hfd.comp (a t) (hasFDerivAt_prodMk_right (𝕜 := ℝ) t (a t))
-    exact hc.hasDerivAt.deriv.symm.trans ((ham.isLocalMin (isOpen_Ioo.mem_nhds ha)).deriv_eq_zero)
-  have hDiffPairB : DifferentiableAt ℝ costPair (t,b) :=
-    (costPair_smooth hb' (positiveRad hs.2 hb')).differentiableAt (by norm_num)
-  have hDiffB : DifferentiableAt ℝ (fun u => normalizedCost u b) t := by
-    change DifferentiableAt ℝ (costPair ∘ (fun u : ℝ => (u,b))) t
-    exact hDiffPairB.comp t (hasFDerivAt_prodMk_left (𝕜 := ℝ) t b).differentiableAt
-  have hbv : HasDerivWithinAt (fun u => normalizedCost u b) gb (Icc (c.scales.lo : ℝ) c.scales.hi) t :=
-    hDiffB.hasDerivAt.hasDerivWithinAt
-  have hav : HasDerivWithinAt (fun u => normalizedCost u (a u)) ga (Icc (c.scales.lo : ℝ) c.scales.hi) t := by
-    have hpair := (hasDerivAt_id t).hasDerivWithinAt.prodMk hA
-    have hh := hfd.comp_hasDerivWithinAt t hpair
-    have hsplit : ((1,ap) : ℝ × ℝ) = ((1,0) : ℝ × ℝ) + ap • ((0,1) : ℝ × ℝ) := by
-      apply Prod.ext
-      · change (1:ℝ) = 1+ap*0
-        ring
-      · change ap = 0+ap*1
-        ring
-    change HasDerivWithinAt (fun u => normalizedCost u (a u)) (L (1,ap)) _ _ at hh
-    rwa [hsplit,map_add,map_smul,h₁,h₂,smul_zero,add_zero] at hh
-  have hba (u) (hu : u ∈ Icc (c.scales.lo : ℝ) c.scales.hi) : b < a u := by
-    obtain ⟨hau, hamu⟩ := hopt u (Row.scale_mem hv hu)
-    exact Row.ratio_lt_anchor hv (bound_actual_a hc hu hau hamu) hb
-  let d := a t - b
-  let m := (gb-ga)/d^2 - 2*(normalizedCost t b-normalizedCost t (a t))*ap/d^3
-  have hd : 0 < d := sub_pos.mpr (hba t ht)
-  have hexpr : m =
-      (gb-ga)/d^2 + 2*(normalizedCost t b-normalizedCost t (a t))*
-        deriv (fun u => deriv (normalizedCost u) (a t)) t /
-          (d^3 * deriv (deriv (normalizedCost t)) (a t)) := by
-    have hcurv := (slope_sign hc ht haR hb ham).1
-    dsimp only [m,ap]
-    field_simp [hcurv.ne',hd.ne']
-    ring
-  refine ⟨m, ?_, ?_⟩
-  · rw [hexpr]
-    exact (slope_sign hc ht haR hb ham).2
-  have hden := (hA.sub_const b).pow 2
-  have h := (hbv.fun_sub hav).fun_div hden (pow_ne_zero 2 hd.ne')
-  have hf : HasDerivWithinAt
-      (fun u => (normalizedCost u b-normalizedCost u (a u))/(a u-b)^2) m
-      (Icc (c.scales.lo : ℝ) c.scales.hi) t := by
-    convert h using 1
-    dsimp only [m,d]
-    simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one, Pi.pow_apply]
-    field_simp [show a t-b ≠ 0 from hd.ne']
-  apply hf.congr
-  · intro u hu
-    rw [quadraticGapQuotient,ite_eq_right (hba u hu).ne,show b-a u = -(a u-b) by ring,neg_sq]
-  · rw [quadraticGapQuotient,ite_eq_right (hba t ht).ne,show b-a t = -(a t-b) by ring,neg_sq]
-
-
-end
-end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingIntermediateGapComparison
-
-namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingIntermediateGapComparison
-
-open Set
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWideGapComparison.RationalBox
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (normalizedCost)
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient (quadraticGapQuotient)
+  (gapStationaryEquation)
 
 private theorem local_anti {c : Row} (hc : check c = true) {a b : ℝ → ℝ}
     (ha : ∀ t ∈ Ioc (0:ℝ) 1, a t ∈ Ioo 0 1 ∧ IsMinOn (normalizedCost t) (Ioo 0 1) (a t))
@@ -631,23 +342,10 @@ private theorem local_anti {c : Row} (hc : check c = true) {a b : ℝ → ℝ}
       IsMinOn (quadraticGapQuotient (normalizedCost t) (a t)) (Ioo 0 1) (b t)) :
     StrictAntiOn (fun t => quadraticGapQuotient (normalizedCost t) (a t) (b t))
       (Icc (c.scales.lo : ℝ) c.scales.hi) := by
-  have hv := valid_of_check hc
-  intro x hx y hy hxy
-  obtain ⟨hax,ham⟩ := ha x (Row.scale_mem hv hx)
-  obtain ⟨hbx,hbm⟩ := hb x (Row.scale_mem hv hx)
-  have hBox := bound_actual_b hc hx hax hbx ham hbm
-  have hanti : StrictAntiOn (fun u => quadraticGapQuotient (normalizedCost u) (a u) (b x))
-      (Icc (c.scales.lo : ℝ) c.scales.hi) := by
-    apply strictAntiOn_of_deriv_neg (convex_Icc _ _)
-    · intro u hu
-      obtain ⟨m,_,hm⟩ := fixed_b_slope hc ha hu hBox
-      exact hm.continuousWithinAt
-    · rw [interior_Icc]
-      intro u hu
-      obtain ⟨m,hn,hm⟩ := fixed_b_slope hc ha (Ioo_subset_Icc_self hu) hBox
-      rw [(hm.hasDerivAt (Icc_mem_nhds hu.1 hu.2)).deriv]
-      exact hn
-  exact lt_of_le_of_lt ((hb y (Row.scale_mem hv hy)).2 hbx) (hanti hx hy hxy)
+  exact strictAntiOn_of_cell_signs (valid_of_check hc)
+    (fun ht => radial_signs hc ht)
+    (fun ht ha => stationary_signs hc ht ha)
+    (fun ht ha hb hm => slope_sign hc ht ha hb hm) ha hb
 
 private def chainCheck (last : Nat) : Nat → List Row → Bool
   | start, [] => decide (start = last)

@@ -23,6 +23,5 @@ The attained value at the later scale is bounded above by the quotient at the ea
 ## References
 
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingIntermediateGapComparison.gap_strictAntiOn_from_three_quarters`
-- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingNearUnitComparison](AnchoredSamplingNearUnitComparison.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness](AnchoredSamplingUniqueness.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingWideGapComparison](AnchoredSamplingWideGapComparison.md)
