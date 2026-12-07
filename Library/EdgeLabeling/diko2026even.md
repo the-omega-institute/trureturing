@@ -19,3 +19,5 @@ index is the minimum number of colors with which the cycles can be colored so th
 sharing a vertex have different colors. The paper fixes connected graphs for its discussion.
 Section 4, Question 2 asks for the two degree and index thresholds listed above.
 [Definitions](https://arxiv.org/html/2611.41240v1#S1) · [Question 2](https://arxiv.org/html/2611.41240v1#Thmconjecture2)
+
+[arXiv abstract](https://arxiv.org/abs/2611.41240v1).
