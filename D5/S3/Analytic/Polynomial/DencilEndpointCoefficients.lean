@@ -14,15 +14,15 @@ open Finset Polynomial
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 
 /-- The coefficient at an index outside the stored prefix is read as zero. -/
-private def readCoeff (p : Array ℤ) (i : ℕ) : ℤ := p.toList.getD i 0
+def readCoeff (p : Array ℤ) (i : ℕ) : ℤ := p.toList.getD i 0
 
-private theorem readCoeff_eq_getD (p : Array ℤ) (i : ℕ) : readCoeff p i = p.getD i 0 := by
+theorem readCoeff_eq_getD (p : Array ℤ) (i : ℕ) : readCoeff p i = p.getD i 0 := by
   simp [readCoeff, List.getD_eq_getElem?_getD, Array.getD_eq_getD_getElem?]
 
 def tabulate {α : Type} (width : ℕ) (f : ℕ → α) : Array α :=
   ((List.range width).map f).toArray
 
-private theorem get_tabulate {α : Type} {width i : ℕ} (f : ℕ → α) (fallback : α)
+theorem get_tabulate {α : Type} {width i : ℕ} (f : ℕ → α) (fallback : α)
     (hi : i < width) : (tabulate width f).getD i fallback = f i := by
   simp [tabulate, Array.getD_eq_getD_getElem?, List.getElem?_range hi]
 
@@ -30,24 +30,24 @@ private theorem getList_tabulate {α : Type} {width i : ℕ} (f : ℕ → α) (f
     (hi : i < width) : (tabulate width f).toList.getD i fallback = f i := by
   simp [tabulate, List.getD_eq_getElem?_getD, List.getElem?_range hi]
 
-private theorem read_tabulate {width i : ℕ} (f : ℕ → ℤ) (hi : i < width) :
+theorem read_tabulate {width i : ℕ} (f : ℕ → ℤ) (hi : i < width) :
     readCoeff (tabulate width f) i = f i :=
   (readCoeff_eq_getD _ _).trans (get_tabulate f 0 hi)
 
 private def Matches (width : ℕ) (a : Array ℤ) (p : ℤ[X]) : Prop :=
   ∀ i < width, readCoeff a i = p.coeff i
 
-private def sumRange (f : ℕ → ℤ) : ℕ → ℤ
+def sumRange (f : ℕ → ℤ) : ℕ → ℤ
   | 0 => 0
   | count + 1 => sumRange f count + f count
 
-private theorem sumRange_eq (f : ℕ → ℤ) (count : ℕ) :
+theorem sumRange_eq (f : ℕ → ℤ) (count : ℕ) :
     sumRange f count = ∑ i ∈ range count, f i := by
   induction count with
   | zero => simp [sumRange]
   | succ count ih => rw [sumRange, ih, sum_range_succ]
 
-private def constant (width : ℕ) (c : ℤ) : Array ℤ :=
+def constant (width : ℕ) (c : ℤ) : Array ℤ :=
   tabulate width fun i ↦ if i = 0 then c else 0
 
 private theorem matches_constant (width : ℕ) (c : ℤ) :
@@ -55,7 +55,7 @@ private theorem matches_constant (width : ℕ) (c : ℤ) :
   intro i hi
   rw [constant, read_tabulate _ hi, coeff_C]
 
-private def scaleCoeffs (width : ℕ) (c : ℤ) (p : Array ℤ) : Array ℤ :=
+def scaleCoeffs (width : ℕ) (c : ℤ) (p : Array ℤ) : Array ℤ :=
   tabulate width fun i ↦ c * readCoeff p i
 
 private theorem matches_scale {width : ℕ} {a : Array ℤ} {p : ℤ[X]}
@@ -64,7 +64,7 @@ private theorem matches_scale {width : ℕ} {a : Array ℤ} {p : ℤ[X]}
   intro i hi
   rw [scaleCoeffs, read_tabulate _ hi, coeff_C_mul, h i hi]
 
-private def subCoeffs (width : ℕ) (p q : Array ℤ) : Array ℤ :=
+def subCoeffs (width : ℕ) (p q : Array ℤ) : Array ℤ :=
   tabulate width fun i ↦ readCoeff p i - readCoeff q i
 
 private theorem matches_sub {width : ℕ} {a b : Array ℤ} {p q : ℤ[X]}
@@ -82,7 +82,7 @@ private def dotCoeffs : List ℤ → List ℤ → ℤ
   | p :: ps, q :: qs => p * q + dotCoeffs ps qs
   | _, _ => 0
 
-private theorem dotCoeffs_reversed (p q : List ℤ) (count : ℕ) :
+theorem dotCoeffs_reversed (p q : List ℤ) (count : ℕ) :
     dotCoeffs p (reversedCoeffs q count) =
       ∑ j ∈ range count, p.getD j 0 * q.getD (count - 1 - j) 0 := by
   induction count generalizing p with
@@ -136,7 +136,7 @@ private theorem getD_mulLinearList (c d : ℤ) {width i : ℕ}
       rw [ih _ _ (by omega)]
       cases p <;> cases i <;> rfl
 
-private def mulLinear (width : ℕ) (c d : ℤ) (p : Array ℤ) : Array ℤ :=
+def mulLinear (width : ℕ) (c d : ℤ) (p : Array ℤ) : Array ℤ :=
   (mulLinearList c d width 0 p.toList).toArray
 
 private theorem matches_mulLinear {width : ℕ} {a : Array ℤ} {p : ℤ[X]}
@@ -181,7 +181,7 @@ private theorem matches_denominator (width n : ℕ) :
     Matches width (denominatorCoeffs width n) (commonDenominator n) :=
   matches_scale (matches_denominatorFactors width n 0 (n - 1)) _
 
-private def normalizedCoeffs (width n m : ℕ) : Array ℤ :=
+def normalizedCoeffs (width n m : ℕ) : Array ℤ :=
   scaleCoeffs width (((n - 1 : ℕ) : ℤ) * ((n - 2 : ℕ) : ℤ)) <|
     linearProduct width (fun i ↦
       let a : ℤ := (n - (i + 3) : ℕ)
@@ -202,7 +202,7 @@ private theorem matches_normalized (width n m : ℕ) :
     C (a * ((i : ℤ) + 2)) + C (a * ((i : ℤ) + 1)) * X
   rw [mul_add, ← mul_assoc (C a), ← C_mul, ← C_mul]
 
-private def scaleFactors (width n j : ℕ) : Array ℤ :=
+def scaleFactors (width n j : ℕ) : Array ℤ :=
   scaleCoeffs width (n.factorial / j.factorial : ℕ)
     (denominatorFactors width n (j - 1) (n - j))
 
@@ -235,7 +235,7 @@ private theorem matches_clearedRatio (width n j : ℕ) :
   · exact matches_constant _ _
   · exact matches_normalized _ _ _
 
-private def sumCoeffs (width : ℕ) (f : ℕ → Array ℤ) : ℕ → Array ℤ
+def sumCoeffs (width : ℕ) (f : ℕ → Array ℤ) : ℕ → Array ℤ
   | 0 => constant width 0
   | count + 1 =>
     let sum := sumCoeffs width f count
@@ -252,7 +252,7 @@ private theorem matches_sum {width count : ℕ} {f : ℕ → Array ℤ} {p : ℕ
     have hprev := ih (fun j hj ↦ h j (by omega)) i hi
     rw [sumCoeffs, read_tabulate _ hi, sum_range_succ, coeff_add, hprev, h count (by omega) i hi]
 
-private def lagCoeffs (width n k : ℕ) (denominator : Array ℤ)
+def lagCoeffs (width n k : ℕ) (denominator : Array ℤ)
     (ratios normalized : Array (Array ℤ)) : Array ℤ :=
   subCoeffs width (mulCoeffs width denominator (normalized.toList.getD (k + 1) #[]))
     (sumCoeffs width (fun j ↦
@@ -430,14 +430,14 @@ private theorem endpoint_minimum_of_dense_rows {n scale : ℕ} (hn : 3 ≤ n)
 /-! The de Casteljau triangle shares the intermediate sums between the two
 children. Only the entries with `i + level ≤ d` are used from each level. -/
 
-private def triangle (width : ℕ) (row : Array ℤ) : ℕ → Array (Array ℤ)
+def triangle (width : ℕ) (row : Array ℤ) : ℕ → Array (Array ℤ)
   | 0 => #[row]
   | level + 1 =>
     let levels := triangle width row level
     let previous := levels.getD level #[]
     levels.push (tabulate width fun i ↦ readCoeff previous i + readCoeff previous (i + 1))
 
-private theorem triangle_size (width : ℕ) (row : Array ℤ) (level : ℕ) :
+theorem triangle_size (width : ℕ) (row : Array ℤ) (level : ℕ) :
     (triangle width row level).size = level + 1 := by
   induction level with
   | zero => rfl
@@ -458,7 +458,7 @@ private theorem triangle_read {d level i : ℕ} {row : Array ℤ} {c : ℕ → �
       rfl
     rw [hget, read_tabulate _ (by omega), adjacentSumIterate, ih (by omega), ih (by omega)]
 
-private theorem triangle_read_of_le {width level last : ℕ} {row : Array ℤ} (h : level ≤ last) :
+theorem triangle_read_of_le {width level last : ℕ} {row : Array ℤ} (h : level ≤ last) :
     (triangle width row last).getD level #[] = (triangle width row level).getD level #[] := by
   induction last with
   | zero => obtain rfl := Nat.eq_zero_of_le_zero h; rfl
@@ -475,7 +475,7 @@ def splitRow (d : ℕ) (row : Array ℤ) : Array ℤ × Array ℤ :=
   (tabulate (d + 1) fun i ↦ 2^(d - i) * readCoeff (levels.getD i #[]) 0,
    tabulate (d + 1) fun i ↦ 2^i * readCoeff (levels.getD (d - i) #[]) i)
 
-private theorem splitRow_matches {d : ℕ} {row : Array ℤ} {c : ℕ → ℤ}
+theorem splitRow_matches {d : ℕ} {row : Array ℤ} {c : ℕ → ℤ}
     (hrow : ∀ j ≤ d, readCoeff row j = c j) :
     (∀ i ≤ d, readCoeff (splitRow d row).1 i = midpointRow d false c i) ∧
     (∀ i ≤ d, readCoeff (splitRow d row).2 i = midpointRow d true c i) := by
