@@ -243,6 +243,65 @@ rank-nine and rank-ten exclusions. The exact local replay checks
 
 [Proof, independent review and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7488660812)
 
+### Ordinary path in the five-active placement
+
+With two singletons, one mate pair and a three-neighbour path,
+the two path chains use one actual potential at their shared
+neighbour. Their corrected areas agree. The grouped cap keeps
+the sum of the two path periods, while the reverse link retains
+their coefficient difference along the independent period.
+
+At exterior boundary rank six choose both anchors outside the
+path. Each original path chain has the exceptional nonplanar
+area and supplies its own actual translation to its outer mate.
+Both translations exclude the mixed cofaces across the unique
+test face. The original reverse link then gives a contradiction
+using the full signed period relation. The same four representative
+areas give the lower-rank exclusions.
+
+At rank ten the five original fillings give 903,051 exact
+rational systems across 4,022 exterior closure orbits. All are
+inconsistent. The sieve assigns a mixed face to the path direction
+when a single exterior witness supplies all required matching
+translations. At rank nine, if the zero-period simple
+circuits generate one homology line, passing to its quotient
+already fixes every relevant coherence veto. The 149,352 exact
+systems for this branch are inconsistent as well.
+
+[Proof, independent audit and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7489960292)
+
+Exterior boundary rank seven is also excluded. Choose both
+comparison anchors outside the path. In a five-face carrier,
+the first anchor vetoes both transverse ends. If the path is
+the only possible mixed supplier, the two original path supports
+have a common matched vertex on at least one terminal face.
+The zero-total moment at that face projects to the path direction.
+
+In a four-face carrier with a four-label transverse basis, both
+original path charts use the same disjoint pair of transverse
+edges. Their shared potential would connect the components if
+the pairs differed. For a five-label strip, a common witness on
+each tested face suffices. In the final two-outer-end geometry,
+subtracting the original reverse-link equations cancels their
+common terminal moment and exposes the nonzero middle filling
+coefficient. The six- and seven-face comparisons transfer with
+the same outside anchors.
+
+[Rank-seven proof and audit](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7491205483)
+
+At exterior rank eight with a complete exterior graph, the
+zero-period simple circuits must span at least two homology
+directions. If they span only the common chart line, the quotient
+by that line already determines all simple-circuit coherence
+and chord vetoes. The true period map factors through a further
+two-dimensional quotient. Equality of the two projected path
+areas requires their prequotient difference to have skew rank
+at most four. These conditions, with the original five filling
+variables, yield 14,535 inconsistent rational systems over
+2,116 exterior closure orbits.
+
+[Rank-eight one-line proof, independent audit and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7491482053)
+
 ## Two transverse bare edges in the three-edge path
 
 Suppose the two actual two-side triangles share a nonflat edge

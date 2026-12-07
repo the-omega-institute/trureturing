@@ -839,8 +839,16 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
+      - name: Provide the registered Omega compiler worker inputs
+        if: hashFiles('Meta/tools-release.json') == ''
+        shell: bash
+        run: |
+          worker=http:trureturing-compiled-judge-runtime
+          mise -C Meta/inspector-manifests install "$worker"
+          package=$(mise -C Meta/inspector-manifests where "$worker")
+          mkdir -p tools/scripts
+          ln -s "$package/tools/scripts/worktree" tools/scripts/worktree
+          ln -s "$package/tools/scripts/maintenance_log.py" tools/scripts/maintenance_log.py
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
@@ -1174,54 +1182,18 @@ jobs:
       - name: Classify the checked-out tools pin
         id: tools_retirement_pin
         if: needs.detect.outputs.tools_pin_changed == 'true' && (github.base_ref == 'dev' || github.ref == 'refs/heads/dev')
-        shell: bash
-        run: |
-          test "$(git rev-parse --show-toplevel)" = "$GITHUB_WORKSPACE"
-          test "$(git rev-parse --verify HEAD)" = "$GITHUB_SHA"
-          test ! -L Meta
-          entry=$(git ls-tree HEAD -- Meta/tools-release.json)
-          pin=Meta/tools-release.json
-          if [[ -z "$entry" ]]; then
-            test ! -e "$pin" && test ! -L "$pin" || exit 2
-            echo 'retired=true' >> "$GITHUB_OUTPUT"
-          else
-            [[ "$entry" == '100644 blob '* || "$entry" == '100755 blob '* ]]
-            test -f "$pin" && test ! -L "$pin" || exit 2
-            test "$(git hash-object -- "$pin")" = "$(git rev-parse "HEAD:$pin")"
-            echo 'retired=false' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Set up mise for tools retirement
-        if: ${{ !cancelled() && steps.tools_retirement_pin.outputs.retired == 'true' }}
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          working_directory: Meta/tools-retirement
-          install: false
-          cache: false
-          env: false
+        uses: the-omega-institute/trureturing-harness-ci/actions/classify-tools-pin@689044242cdcb47e01deef30eb4072c5e39cda1b
       - name: Verify the consumer dev tools pin
-        if: needs.detect.outputs.tools_pin_changed == 'true' && (github.base_ref == 'dev' || github.ref == 'refs/heads/dev')
-        shell: bash
+        if: steps.tools_retirement_pin.outputs.retired == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
-          TOOLS_PIN_RETIRED: ${{ steps.tools_retirement_pin.outputs.retired }}
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          MISE_CEILING_PATHS: ${{ github.workspace }}
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/tools-retirement
-        run: |
-          case "$TOOLS_PIN_RETIRED" in
-            false)
-              python3 .github/scripts/install-tools.py --verify-adopted-source --adoption-event "$GITHUB_EVENT_NAME"
-              ;;
-            true)
-              test -f Meta/tools-retirement/mise.toml
-              test ! -L Meta/tools-retirement/mise.toml
-              mise -C Meta/tools-retirement install http:trureturing-ci-check
-              mise -C Meta/tools-retirement exec http:trureturing-ci-check -- \
-                /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current verify-tools-retirement --event "$GITHUB_EVENT_NAME"
-              ;;
-            *) exit 2 ;;
-          esac
+        run: python3 .github/scripts/install-tools.py --verify-adopted-source --adoption-event "$GITHUB_EVENT_NAME"
+      - name: Verify the consumer dev tools retirement
+        if: steps.tools_retirement_pin.outputs.retired == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKER: ${{ steps.tools_retirement_pin.outputs.checker }}
+        run: '"$CHECKER" current verify-tools-retirement --event "$GITHUB_EVENT_NAME"'
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
