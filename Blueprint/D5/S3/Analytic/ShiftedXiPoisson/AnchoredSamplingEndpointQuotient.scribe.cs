@@ -34,6 +34,27 @@ internal sealed class AnchoredSamplingEndpointQuotientDocument : IScribeDocument
                         + "subinterval by the reciprocal terms at both ends. The resulting "
                         + "minimum characterizes the coefficient at t = y = 1. The exact value "
                         + "and comparison with smaller scales remain open."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("scale-gap-quotient-unique"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingEndpointQuotient.scale_gap_quotient_unique"),
+                H("A unique minimizing ratio at every positive scale"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For every 0 < t ≤ 1, keep the original three readings with common "
+                        + "absolute tolerance and multiplicity cap three. Let a be the unique "
+                        + "minimizing inner ratio and Fₜ the normalized cost at outer ratio one. "
+                        + "The quotient (Fₜ(r) − Fₜ(a))/(r − a)², extended by Fₜ″(a)/2 at a, "
+                        + "is strictly convex on (0,1) and attains its minimum there at a unique ratio.")),
+                    Paragraph(Text(
+                        "A sum of squares preserves the sign of the fourth derivative of the "
+                        + "positive affine reciprocal powers in Fₜ. The reciprocal square makes "
+                        + "the sign strict. The stationary Taylor integral transfers the curvature "
+                        + "to the quotient, and reciprocal growth at both ends gives compact "
+                        + "sublevels. Comparing the minima across scales remains open."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
