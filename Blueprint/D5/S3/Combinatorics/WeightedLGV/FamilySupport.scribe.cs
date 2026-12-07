@@ -8,7 +8,7 @@ internal sealed class FamilySupportDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/alexandersson2026leanlgv");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The family tail swap and its component identities transport sink labels, paths, weights and complete vertex membership without changing the underlying path data.",
+        "Sink-label casts preserve the underlying path data. The family tail swap exchanges two suffixes, and its component identities describe the resulting paths, weights and vertex membership.",
         H("Signed Weighted LGV: Family support"),
         Blocks(
             Node("weighted-lgv-family-castsinkpath", "castSinkPath", "castSinkPath", "Change only the sink label of a quiver path along an equality of designated sink indices.", DescribeRole.Definition, "All universe levels are arbitrary. Names are interpreted in LGV.RankedQuiverNetwork. Section notation: variable {R : Type u} {V : Type v} {n : ℕ}; variable [Quiver V] [Fintype V]; variable [∀ a b : V, Fintype (a ⟶ b)]. Section variables and instances are included only where the displayed declaration depends on them; its parameters are universally quantified and its type classes are assumed. The exact source declaration telescope is: @[reducible] def castSinkPath (N : RankedQuiverNetwork R V (Fin n)) {i j k : Fin n} (h : j = k) (p : Quiver.Path (N.source i) (N.sink j)) : Quiver.Path (N.source i) (N.sink k)."),
