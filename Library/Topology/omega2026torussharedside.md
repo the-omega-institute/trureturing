@@ -64,6 +64,22 @@ eight exterior endpoints.
 
 [Five-edge proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7496305934)
 
+The nonbare exterior graph is connected. If it were disconnected,
+all eight independent actual triangle boundaries would lie on six
+labels. Their period image would lie in a plane, giving the one-label
+area cancellation. Connectedness leaves at most seven bare edges.
+At equality the nonbare cycle space consists of boundaries, so its
+edge periods can be gauged to zero. The forward cap then has zero
+exterior filling area. Its signed weights annihilate the bare words,
+so the exterior circuit lifts must supply a three-dimensional area
+fibre. The six-marked-edge test leaves 46 candidate planes, each with
+five mutually incompatible types. They would need ten neighbour
+labels. Thus all seven bare periods are nonzero, and the line and
+plane exclusions force full three-dimensional circuit-word spaces
+on both sides.
+
+[Seven-bare-edge proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7497160651)
+
 If a period coloop has a coordinate direction outside the triple
 radical, deleting its endpoints leaves at least five nonflat
 neighbour edges. All four bare edges of its universal punctured
