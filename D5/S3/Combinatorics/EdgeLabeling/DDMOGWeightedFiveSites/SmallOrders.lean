@@ -34,7 +34,8 @@ open private ActualLabel label_bounds site_bounds TriplePacking triple_packing_e
   TriplePacking.last_weight TriplePacking.ordered TriplePacking.add TriplePacking.cover
   ofArcs edgeCount_ofArcs from
   D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites.OrderProfile
-open private sum_lower sort_map_sum active_successor baseLabel seed_attachment Triple.mk from
+open private packing_bounds sum_lower sort_map_sum active_successor baseLabel seed_attachment
+  Triple.mk from
   D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFiveSites.OrderProfile
 open private sum_upper Packing.mk quartetBalanced entries tripleEntries smallPackings
   passesWalks_of_perm searchSmall
@@ -196,9 +197,7 @@ private theorem active_gt_fifteen {w : W → ℤ} {n k : ℕ} {e : W ≃ Fin k}
   obtain ⟨A, B, ca, cb, lo, hi, eq⟩ :=
     triple_sizes bal subset_rfl (exactSize (by omega))
   rw [sites] at ca cb
-  have low := sum_lower ca lo
-  have high := sum_upper cb hi
-  norm_num [Nat.mul_add] at low high
+  have order := (packing_bounds ca cb lo hi eq).1
   omega
 
 end Packing
