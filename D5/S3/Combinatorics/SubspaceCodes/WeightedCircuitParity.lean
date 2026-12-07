@@ -177,29 +177,6 @@ theorem discardTent_constraints (a b x : R) (hb : 0 ≤ b) (hab : b ≤ a) :
             max_eq_left (by linarith : 0 ≤ b-(|x|-a))]
         exact ⟨by linarith, by linarith, by linarith⟩
 
-/-- Sharp penalty clipping once the odd-parity bound on `-D+d` is established. -/
-theorem penalizedDiscard_bound (D d p B : R) (hd : 0 ≤ d)
-    (h : -D+d ≤ B) :
-    - min B ((B+p)/2) ≤ max D (-d-p) := by
-  have h₁ : D ≤ max D (-d-p) := le_max_left _ _
-  have h₂ : -d-p ≤ max D (-d-p) := le_max_right _ _
-  rcases le_total B ((B+p)/2) with h' | h'
-  · rw [min_eq_left h']
-    linarith
-  · rw [min_eq_right h']
-    linarith
-
-/-- The local saturation line when the two minimum weights equal b. -/
-theorem equalPair_saturation (b t : R) (ht : 0 ≤ t) (hb : t ≤ b) :
-    pairParity b b t = b-t/2 ∧ discardTent b b t = t/2 := by
-  rw [pairParity_trapezoid _ _ _ (by linarith) le_rfl]
-  unfold discardTent tent
-  rw [abs_of_nonneg ht, abs_of_nonpos (by linarith : t-b ≤ 0),
-      max_eq_left (by linarith : 0 ≤ b+b-t),
-      max_eq_left (by linarith : 0 ≤ b- -(t-b)),
-      min_eq_right (by linarith : (b+b-t)/2 ≤ b)]
-  exact ⟨by ring, by ring⟩
-
 /-- LYM on an arbitrary rank-restricted family. The rank cap can be the
 maximum binomial coefficient among just the even or just the odd ranks. -/
 theorem rankCap_card {ι : Type*} [Fintype ι] {S : Finset (Finset ι)} (M : ℕ)
