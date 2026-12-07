@@ -102,7 +102,7 @@ private theorem isTree_replace_edge {G : SimpleGraph V} (hG : G.IsTree) {a b c :
     nonempty := hG.connected.nonempty
     isAcyclic := (hG.isAcyclic.anti (deleteEdges_le _)).sup_edge_of_not_reachable hcb }
 
-private abbrev liftOld (T : SimpleGraph V) : SimpleGraph (Option V) :=
+abbrev liftOld (T : SimpleGraph V) : SimpleGraph (Option V) :=
   T.map Function.Embedding.some
 
 theorem liftOld_adj_some {T : SimpleGraph V} {a b : V} :
