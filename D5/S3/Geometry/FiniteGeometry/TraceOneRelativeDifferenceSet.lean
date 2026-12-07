@@ -27,7 +27,9 @@ namespace D5.S3.Geometry.FiniteGeometry.TraceOneRelativeDifferenceSet
 
 open Module
 
-variable (F E : Type*) [Field F] [Field E] [Finite F] [Finite E] [Algebra F E]
+variable (F E : Type*) [Field F] [Field E] [Finite E] [Algebra F E]
+
+local instance : Finite F := Finite.of_injective _ (algebraMap F E).injective
 
 /-- The actual pair of relative trace forms, including zero targets. -/
 def jointTrace (a : E) : E →ₗ[F] F × F :=
@@ -40,7 +42,6 @@ def traceOne : Set Eˣ := {x | Algebra.trace F E (x : E) = 1}
 def ratioFiber (g : Eˣ) :=
   {p : Eˣ × Eˣ // p.1 ∈ traceOne F E ∧ p.2 ∈ traceOne F E ∧ p.1 / p.2 = g}
 
-omit [Finite F] in
 private theorem card_linear_fiber {V W : Type*} [AddCommGroup V] [Module F V]
     [AddCommGroup W] [Module F W] [Finite V] [Module.Finite F V]
     (L : V →ₗ[F] W) (hL : Function.Surjective L) (w : W) :
@@ -123,17 +124,6 @@ theorem card_jointTrace_fiber (a : E) (u v : F) :
     exact Nat.card_of_isEmpty
   · rw [card_linear_fiber F _ (jointTrace_surjective F E a hb), finrank_prod,
       finrank_self]
-
-private def traceOneEquiv : traceOne F E ≃ {y : E // Algebra.trace F E y = 1} where
-  toFun x := ⟨x.val, x.property⟩
-  invFun y := ⟨Units.mk0 y.val (by intro h; simpa [h] using y.property), y.property⟩
-  left_inv x := by apply Subtype.ext; apply Units.ext; rfl
-  right_inv y := rfl
-
-/-- Every finite relative extension has exactly q^(m-1) trace-one units. -/
-theorem card_traceOne : Nat.card (traceOne F E) = Nat.card F ^ (finrank F E - 1) := by
-  rw [Nat.card_congr (traceOneEquiv F E),
-    card_linear_fiber F _ (Algebra.trace_surjective F E), finrank_self]
 
 private def ratioEquiv (g : Eˣ) : ratioFiber F E g ≃
     {y : E // jointTrace F E (g : E) y = (1, 1)} where

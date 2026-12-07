@@ -22,7 +22,7 @@ namespace D5.S3.Geometry.FiniteGeometry.TraceOneCyclicDifferenceSet
 
 open TraceOneRelativeDifferenceSet
 
-variable (F E : Type*) [Field F] [Field E] [Finite F] [Finite E] [Algebra F E]
+variable (F E : Type*) [Field F] [Field E] [Finite E] [Algebra F E]
 variable {N : ℕ} (e : Multiplicative (ZMod N) ≃* Eˣ)
 
 /-- The norm exponent, expressed using the actual field cardinalities. -/
@@ -42,7 +42,6 @@ private def expEquiv : ZMod N ≃ Eˣ where
   left_inv i := by simp
   right_inv x := by simp
 
-omit [Finite F] in
 private theorem norm_power_image (g : Eˣ) :
     (∃ y : Eˣ, y ^ step F E = g) ↔ (g : E) ∈ Set.range (algebraMap F E) := by
   constructor
@@ -99,14 +98,6 @@ theorem card_differenceFiber (s : ZMod N) :
     rfl
   simp only [hz, forbidden_iff F E e]
 
-/-- Cardinality is preserved by the same exponent equivalence. -/
-theorem card_cyclicSet : Nat.card (cyclicSet F E e) =
-    Nat.card F ^ (Module.finrank F E - 1) := by
-  have h := Nat.card_congr ((expEquiv E e).subtypeEquiv
-    (p := fun i => i ∈ cyclicSet F E e) (q := fun x => x ∈ traceOne F E)
-    (fun _ => Iff.rfl))
-  exact h.trans (card_traceOne F E)
-
 private theorem reduction_zero_iff {M : ℕ} (hMN : M ∣ N) (i : ZMod N) :
     ZMod.castHom hMN (ZMod M) i = 0 ↔ ∃ j : ZMod N, (M : ZMod N) * j = i := by
   obtain ⟨k, rfl⟩ := ZMod.intCast_surjective i
@@ -154,28 +145,6 @@ theorem reduction_injOn {M : ℕ} (hM : step F E = M) :
   have : 0 < Nat.card (differenceFiber F E e (i - j)) :=
     @Nat.card_pos _ hp inferInstance
   omega
-
-include e in
-/-- The forbidden subgroup has exactly as many elements as the base unit group. -/
-theorem card_forbidden :
-    Nat.card {i : ZMod N // ∃ j : ZMod N, (step F E : ZMod N) * j = i} =
-      Nat.card F - 1 := by
-  let u : Fˣ →* Eˣ := Units.map (algebraMap F E).toMonoidHom
-  have hu : Function.Injective u := Units.map_injective (algebraMap F E).injective
-  have hbase (g : Eˣ) : g ∈ u.range ↔ (g : E) ∈ Set.range (algebraMap F E) := by
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact ⟨x, rfl⟩
-    · rintro ⟨c, hc⟩
-      have hc0 : c ≠ 0 := by
-        intro hz
-        exact g.ne_zero (by simpa [hz] using hc.symm)
-      exact ⟨Units.mk0 c hc0, Units.ext hc⟩
-  have h := Nat.card_congr ((expEquiv E e).subtypeEquiv
-    (p := fun i => ∃ j : ZMod N, (step F E : ZMod N) * j = i)
-    (q := fun g => g ∈ u.range) (fun i => by
-      exact (forbidden_iff F E e i).symm.trans (hbase _).symm))
-  rw [h, ← Nat.card_congr (MonoidHom.ofInjective hu).toEquiv, Nat.card_units]
 
 variable {A B : Type*} [AddCommGroup A] [AddCommGroup B]
 variable (c : ZMod N ≃+ A × B)
