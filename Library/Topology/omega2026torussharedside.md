@@ -270,6 +270,21 @@ systems for this branch are inconsistent as well.
 
 [Proof, independent audit and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7489960292)
 
+For rank-nine circuit planes, each chart's vetoed edges can
+determine coefficients on other edges. If the filling row of
+an edge is in the span of a chart's veto rows, subtract the
+same combination of those edge evaluations from that edge
+evaluation. The resulting functional annihilates exterior
+boundaries and gives the chart's coefficient as a function
+of the common homology class. A signed equality between two
+determined coefficients therefore gives a homology equation.
+Across eleven exterior triangle closures, one such equation
+per closure excludes 755 residual planes and all 239,322
+corresponding signed assignments. The other rank-nine
+circuit planes remain subject to the full signed constraints.
+
+[Proof, scope of the scalar test and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7494198180)
+
 Exterior boundary rank seven is also excluded. Choose both
 comparison anchors outside the path. In a five-face carrier,
 the first anchor vetoes both transverse ends. If the path is
