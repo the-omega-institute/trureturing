@@ -69,7 +69,7 @@ internal sealed class CtlnCascadePositiveCoreDocument : IScribeDocumentDefinitio
                             Text(", use the hub equation to obtain the top A coordinate and the B rows to descend through the tower. Writing the A and B coordinates as a and b gives")),
                         new DocumentBlock.DisplayFormula(new Formula.Aligned([
                             Equal(Sub(a, top), topValue),
-                            Seq(Equal(Sub(a, ell), stepValue), Comma, Quad, D(2), Sp, Leq, Sp, ell, Sp, Lt, Sp, top),
+                            Seq(Equal(Sub(a, ell), stepValue), Comma, Quad, Sp, D(2), Sp, Leq, Sp, ell, Sp, Lt, Sp, top),
                             Equal(Sub(b, ell), new Formula.Fraction(Subtract(D(1), Sub(a, ell)), k)),
                             Equal(Sub(a, D(2)), Subtract(Multiply(bottomCoefficient, x), top))
                         ])),

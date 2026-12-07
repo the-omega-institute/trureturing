@@ -9,7 +9,6 @@
 import D5.S3.Combinatorics.SpectralGraph.CtlnCascade
 import D5.S3.Combinatorics.SpectralGraph.CtlnCascadeFactors
 import D5.S3.Zeros.SeparatedComplexProduct
-import Batteries.Tactic.OpenPrivate
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Normed.Field.Basic
@@ -462,8 +461,8 @@ namespace CtlnCascadeLevelSumBound
 open D5.S3.Combinatorics.SpectralGraph.CtlnCascade
   (CoreIndex Nonhub M R U W₀ cascadeShift hub nodeOne)
 
-open private H levelSum shiftedSum mul_H hub_from_nonhub hub_row recurrence_base recurrence_step
-  from D5.S3.Combinatorics.SpectralGraph.CtlnCascade
+open D5.S3.Combinatorics.SpectralGraph.CtlnCascade
+  (H levelSum shiftedSum mul_H hub_from_nonhub hub_row recurrence_base recurrence_step)
 
 /-- Uniform bound on the unshifted level sums of a unit-forced cascade solution. -/
 private theorem cascade_resolvent_levelSum_bound (k : ℕ) (hk : 3 ≤ k) (t : ℂ)
@@ -679,8 +678,8 @@ open D5.S3.Combinatorics.SpectralGraph.CtlnCascade
 
 section
 
-open private tower H levelSum nonhub_base_rows nonhub_tower_rows hub_from_nonhub
-  from D5.S3.Combinatorics.SpectralGraph.CtlnCascade
+open D5.S3.Combinatorics.SpectralGraph.CtlnCascade
+  (tower H levelSum nonhub_base_rows nonhub_tower_rows hub_from_nonhub)
 
 /-- Reconstruct and bound each coordinate from the unit-forced rows. -/
 private theorem cascade_coordinate_bound_of_levelSum_bound (k : ℕ) (hk : 3 ≤ k) (t : ℂ)

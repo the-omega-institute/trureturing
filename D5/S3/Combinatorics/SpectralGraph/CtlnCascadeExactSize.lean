@@ -6,7 +6,6 @@
    utility: none
    digest: Exact-size CTLN witnesses at the cascade ratio with a logarithmic lower bound. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.SpectralGraph.CtlnCascade
 import D5.S3.Combinatorics.SpectralGraph.CtlnCascadeBounds
 import D5.S3.Combinatorics.SpectralGraph.CtlnCascadePaddedQuotient
@@ -70,7 +69,7 @@ private theorem U_pos (k ℓ : ℕ) : 0 < U k ℓ :=
 
 section WeightPositivity
 
-open private level_dvd_U from D5.S3.Combinatorics.SpectralGraph.CtlnCascade
+open D5.S3.Combinatorics.SpectralGraph.CtlnCascade (level_dvd_U)
 
 private theorem weight_pos (k : ℕ) (hk : 3 ≤ k) (i : CoreIndex k) : 0 < weight k i := by
   have hM : 0 < M k := Nat.pow_pos (by decide : 0 < R)
@@ -110,7 +109,7 @@ private theorem paddedNonedge_binary (k : ℕ) (i j : PaddedIndex k) :
 
 section NonedgeEntries
 
-open private hit nonedge_lower from D5.S3.Combinatorics.SpectralGraph.CtlnCascade
+open D5.S3.Combinatorics.SpectralGraph.CtlnCascade (hit nonedge_lower)
 
 private theorem paddedNonedge_diag (k : ℕ) (i : PaddedIndex k) : paddedNonedge k i i = 0 := by
   rcases i with u | (u | i)

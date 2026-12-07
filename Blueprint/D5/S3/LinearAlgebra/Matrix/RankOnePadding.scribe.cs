@@ -53,13 +53,6 @@ internal sealed class RankOnePaddingDocument : IScribeDocumentDefinition
                 "Set t = (z − 1)/k. The resolvent inequality gives K > 0. The metric determinant is positive as a "
                 + "real scalar, and the scalar correction has the form 1 + u with ‖u‖ < 1. "
                 + "All factors on the right of `paddedCompression_pencil_det` are nonzero."),
-            Theorem("rank-one-padding-uniform-resolvent-test", "paddedCompression_det_ne_zero",
-                "A uniform resolvent test for the padded compression",
-                "Let T be a complex square matrix on ι, w from ι to ℝ, and k, K, B real with k > 0, ∑ᵢ w(i) ≥ 0, "
-                + "and B < K. Suppose det(tI − T) ≠ 0 and ‖resolventScalar(T, w, t)‖ ≤ B for every complex t "
-                + "with Re(t) ≤ −1/k. Then det(zI − paddedCompression(T, w, k, K)) ≠ 0 for every complex z "
-                + "with Re(z) ≤ 0.",
-                "Compose the bound by B with B < K and apply `paddedCompression_det_ne_zero_of_lt`."),
             Definition("rank-one-padding-positive-stability", "PositiveStable", "Positive stability",
                 "For a complex square matrix A on ι, PositiveStable(A) means det(zI − A) ≠ 0 "
                 + "for every complex z with Re(z) ≤ 0."),

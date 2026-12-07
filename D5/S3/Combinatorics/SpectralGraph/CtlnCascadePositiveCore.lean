@@ -7,7 +7,6 @@
    digest: Strict positivity of the weighted CTLN cascade core solve. -/
 
 import D5.S3.Combinatorics.SpectralGraph.CtlnCascade
-import Batteries.Tactic.OpenPrivate
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -296,7 +295,7 @@ private theorem exists_backwardCoefficients (k : ℕ) :
 
 section CoreSolve
 
-open private hit levelSum weightP_cast from D5.S3.Combinatorics.SpectralGraph.CtlnCascade
+open D5.S3.Combinatorics.SpectralGraph.CtlnCascade (hit levelSum weightP_cast)
 
 /-- At the cascade parameter `c = k`, the actual core system has a strictly positive
 real solution. The matrix acts on the real solution via the embedding into `ℂ`. -/

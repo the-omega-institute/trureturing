@@ -11,7 +11,6 @@ import D5.S3.Combinatorics.SpectralGraph.CtlnCascadeBounds
 import D5.S3.Combinatorics.SpectralGraph.CtlnCascadePositiveCore
 import D5.S3.Combinatorics.SpectralGraph.CtlnCliqueBlowup
 import D5.S3.LinearAlgebra.Matrix.RankOnePadding
-import Batteries.Tactic.OpenPrivate
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Topology.Instances.Matrix
@@ -269,7 +268,7 @@ private theorem weightedNonedge_blocks (k : ℕ) (K : ℝ) :
 
 section CoreDifference
 
-open private hit from D5.S3.Combinatorics.SpectralGraph.CtlnCascade
+open D5.S3.Combinatorics.SpectralGraph.CtlnCascade (hit)
 
 private theorem weightedNonedge_coreDifference (k : ℕ) (K : ℝ) (x : PaddedIndex k → ℂ) :
     (fun i : CoreIndex k => (weightedNonedge k K *ᵥ x) (.inr i) -

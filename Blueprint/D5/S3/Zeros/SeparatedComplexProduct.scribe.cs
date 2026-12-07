@@ -55,7 +55,7 @@ internal sealed class SeparatedComplexProductDocument : IScribeDocumentDefinitio
                 "For a positive natural k and c, t in ℂ with Re(c) = 0 and Re(t) ≤ −1/k, "
                 + "1/k ≤ ‖t − c‖, with k cast to ℝ.",
                 "The real part of t − c equals Re(t). Mathlib's `Complex.abs_re_le_norm` bounds its magnitude by "
-                + "the norm of the difference.", StatementSource.FromLean()),
+                + "the norm of the difference."),
             Theorem("separated-complex-reciprocal-sum-bound", "norm_sum_reciprocal_lt",
                 "A bound for the sum of reciprocal differences",
                 "Let k be a positive natural number and ι a type with a Fintype instance of cardinality 2k. "
@@ -64,7 +64,7 @@ internal sealed class SeparatedComplexProductDocument : IScribeDocumentDefinitio
                 "Choose a nearest center using Mathlib's `Finset.exists_min_image`. Its reciprocal contributes "
                 + "at most k by `one_div_le_distance`. Separation and the triangle inequality put every other "
                 + "center more than four away, so the triangle inequality bounds the sum by "
-                + "k + (2k − 1)/4 < 3k/2.", StatementSource.FromLean()),
+                + "k + (2k − 1)/4 < 3k/2."),
             Theorem("separated-complex-derivative-perturbation-bounds", "bounds",
                 "Logarithmic derivative and derivative perturbation bounds",
                 "Let k be a positive natural number and ι a type with a Fintype instance of cardinality 2k. "
@@ -75,9 +75,8 @@ internal sealed class SeparatedComplexProductDocument : IScribeDocumentDefinitio
                 + "`norm_sum_reciprocal_lt`. The resulting bound makes the perturbation smaller in norm than "
                 + "3‖E(t)‖/4. The reverse triangle inequality gives the claimed lower bound."))));
 
-    private static DocumentBlock Theorem(string id, string name, string title, string statement, string proof,
-        StatementSource? source = null) =>
+    private static DocumentBlock Theorem(string id, string name, string title, string statement, string proof) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(title),
-            source ?? StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(statement)), Paragraph(Text(proof))), DescribeRole.Theorem);
 }

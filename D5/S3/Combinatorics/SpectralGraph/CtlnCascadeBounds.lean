@@ -8,7 +8,6 @@
 
 import D5.S3.Combinatorics.SpectralGraph.CtlnCascadeCoordinateBounds
 import D5.S3.Combinatorics.SpectralGraph.CtlnCascade
-import Batteries.Tactic.OpenPrivate
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.Matrix.Mul
@@ -26,8 +25,6 @@ padding of every target size above the stated threshold.
 namespace CtlnCascadeRowWeightBounds
 open scoped BigOperators
 open D5.S3.Combinatorics.SpectralGraph.CtlnCascade
-
-open private base tower hit from D5.S3.Combinatorics.SpectralGraph.CtlnCascade
 
 private theorem hit_zero_or_one {k : ℕ} (a j : CoreIndex k) :
     hit a j = 0 ∨ hit a j = 1 := by

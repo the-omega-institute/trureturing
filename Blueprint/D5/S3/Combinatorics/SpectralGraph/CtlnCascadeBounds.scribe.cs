@@ -35,7 +35,7 @@ internal sealed class CtlnCascadeBoundsDocument : IScribeDocumentDefinition
         var weightedScalar = Multiply(Multiply(t, Pow(weights, Seq(Mathrm, Grp(F.Id("T"))))),
             Multiply(inverse, ones));
         var atLeastThree = Seq(D(3), Sp, Leq, Sp, k);
-        var halfPlane = Seq(Re, Sp, t, Sp, Leq, Sp, new Formula.Negate(Fraction(D(1), k)));
+        var halfPlane = Seq(Re, Sp, t, Sp, Leq, Sp, new Formula.Negate(new Formula.Fraction(D(1), k)));
 
         var entriesStatement = Seq(Bind(Forall, k, naturals),
             Bind(Forall, Seq(i, Comma, Sp, j), core), nonedge, Sp, InMacro, Sp,

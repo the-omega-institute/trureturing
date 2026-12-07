@@ -16,6 +16,9 @@ internal sealed class CtlnCliqueBlowupDocument : IScribeDocumentDefinition
         var n = F.Id("n");
         var m = F.Id("m");
         var sizes = F.Id("p");
+        var positiveSizes = Seq(Open, Forall, Sp, i, Comma, Sp,
+            new Formula.Subscript(sizes, i), Sp, Gt, Sp, D(0), Close);
+        var positiveEpsilon = Seq(Varepsilon, Sp, Gt, Sp, D(0));
         var nonedge = F.Id("N");
         var fullNonedge = new Formula.Power(nonedge, Star);
         var identity = F.Id("I");
@@ -79,23 +82,29 @@ internal sealed class CtlnCliqueBlowupDocument : IScribeDocumentDefinition
                     DescribeRole.Theorem),
                 Describe.Lean(DescribeId.Create("clique-blowup-solutions"),
                     DeclarationHandle.Create(Owner + "blowupMatrix_mulVec_one_iff"), H("Real solutions at uniform input"),
-                    StatementSource.FromAuthor(Disp(Seq(fullSolve, Sp, Iff, Sp, Exists, Sp, y, Comma, Sp,
-                        Open, quotientSolve, Sp, Land, Sp, lifted, Close))),
+                    StatementSource.FromAuthor(Disp(Seq(
+                        positiveSizes, Sp, Land, Sp, NotEqual(Varepsilon, D(0)), Sp, Longrightarrow, Sp,
+                        Open, fullSolve, Sp, Iff, Sp, Exists, Sp, y, Comma, Sp,
+                        Open, quotientSolve, Sp, Land, Sp, lifted, Close, Close))),
                     AssessedProvenance.FromLiterature(Source),
                     Blocks(Paragraph(Text("Assume every class size is positive and epsilon is nonzero. For each real vector x, subtracting two rows of the full equation in the same class gives epsilon times the difference of the corresponding entries. Thus every solution is class-constant. Taking one representative per class recovers the quotient equation."))),
                     DescribeRole.Theorem),
                 Describe.Lean(DescribeId.Create("clique-blowup-positive-solutions"),
                     DeclarationHandle.Create(Owner + "exists_positive_solution_iff"), H("Strict positivity transfers"),
                     StatementSource.FromAuthor(Disp(Seq(
+                        positiveSizes, Sp, Land, Sp, positiveEpsilon, Sp, Longrightarrow, Sp,
+                        Open,
                         Open, Exists, Sp, x, Sp, Gt, Sp, D(0), Comma, Sp, fullSolve, Close, Sp, Iff, Sp,
-                        Open, Exists, Sp, y, Sp, Gt, Sp, D(0), Comma, Sp, quotientSolve, Close))),
+                        Open, Exists, Sp, y, Sp, Gt, Sp, D(0), Comma, Sp, quotientSolve, Close,
+                        Close))),
                     AssessedProvenance.FromLiterature(Source),
                     Blocks(Paragraph(Text("The existence equivalence is over real vectors with coordinatewise strict positivity, positive class sizes, and strictly positive epsilon. The lift preserves positivity and representatives recover it in the quotient."))),
                     DescribeRole.Theorem),
                 Describe.Lean(DescribeId.Create("clique-blowup-stability"),
                     DeclarationHandle.Create(Owner + "positiveStable_blowupMatrix_iff"), H("Positive stability transfers"),
                     StatementSource.FromAuthor(Disp(Seq(
-                        Stable(full, z, identity), Sp, Iff, Sp, Stable(quotient, z, identity)))),
+                        positiveSizes, Sp, Land, Sp, positiveEpsilon, Sp, Longrightarrow, Sp,
+                        Open, Stable(full, z, identity), Sp, Iff, Sp, Stable(quotient, z, identity), Close))),
                     AssessedProvenance.FromLiterature(Source),
                     Blocks(
                         Paragraph(Text("Both matrices are complex, with real parameters cast into the complex numbers. Assume positive class sizes and strictly positive epsilon. A quotient eigenvector lifts to a full eigenvector. Class averages send a full eigenvector to a quotient eigenvector whenever its average is nonzero. In the zero-average case the only possible eigenvalue is epsilon.")),

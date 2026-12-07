@@ -17,7 +17,7 @@ namespace CtlnCascadeFactorization
 
 open scoped BigOperators Polynomial
 open Finset Polynomial
-open D5.S3.Combinatorics.SpectralGraph.CtlnCascade (A M R U W₀ cascadeE)
+open D5.S3.Combinatorics.SpectralGraph.CtlnCascade (A M R U W₀ cascadeE cascadeE_by_level)
 
 noncomputable section
 
@@ -190,30 +190,6 @@ private theorem ofReal_suffix (k j : ℕ) (hj : j ≤ k) :
     (suffix k j : ℂ) = A k (k - j) := by
   unfold suffix A
   simp only [show k - (k - j) = j by omega, Complex.ofReal_prod, Complex.ofReal_natCast]
-
-private theorem cascadeE_by_level (k : ℕ) :
-    cascadeE k =
-      X ^ (2 * k) +
-        (∑ j ∈ Icc 1 (k - 1), C ((k : ℂ) / j * A k (k - j)) * X ^ (2 * j)) +
-        C ((k : ℂ) * M k * A k (k - 1)) := by
-  unfold cascadeE
-  apply congrArg (fun tail : ℂ[X] => X ^ (2 * k) + tail + C ((k : ℂ) * M k * A k (k - 1)))
-  refine Finset.sum_bij' (fun j _ => k - j) (fun j _ => k - j) ?_ ?_ ?_ ?_ ?_
-  · intro j hj
-    have := mem_Icc.mp hj
-    exact mem_Icc.mpr ⟨by omega, by omega⟩
-  · intro j hj
-    have := mem_Icc.mp hj
-    exact mem_Icc.mpr ⟨by omega, by omega⟩
-  · intro j hj
-    have := mem_Icc.mp hj
-    omega
-  · intro j hj
-    have := mem_Icc.mp hj
-    omega
-  · intro j hj
-    have := mem_Icc.mp hj
-    rw [show k - (k - j) = j by omega, show 2 * k - 2 * j = 2 * (k - j) by omega]
 
 private theorem cascadeE_eq_even_lift (k : ℕ) (hk : 3 ≤ k) :
     cascadeE k = ((Q k).map Complex.ofRealHom).comp (X ^ 2) := by

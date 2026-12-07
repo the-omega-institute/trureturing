@@ -87,7 +87,7 @@ internal sealed class CtlnCascadePaddedQuotientDocument : IScribeDocumentDefinit
                 new DocumentBlock.DisplayFormula(new Formula.Aligned([
                     Equal(fixedQuotient, Add(Multiply(oneMinus, leading), Multiply(e, perturbation))),
                     Equal(perturbation, Add(identity, Multiply(coefficient, weightedNonedge))),
-                    Seq(Equal(coefficient, Add(D(1), new Formula.Fraction(q, oneMinus))), Comma, Quad,
+                    Seq(Equal(coefficient, Add(D(1), new Formula.Fraction(q, oneMinus))), Comma, Quad, Sp,
                         Equal(Apply(F.Id("c"), D(0)), k))
                 ])),
                 Describe.Lean(DescribeId.Create("ctln-padded-quotient-stability"),
@@ -106,7 +106,7 @@ internal sealed class CtlnCascadePaddedQuotientDocument : IScribeDocumentDefinit
                         new DocumentBlock.DisplayFormula(new Formula.Aligned([
                             Equal(compression, Add(identity, Multiply(k, Multiply(Inverse(metric), effective)))),
                             Seq(Equal(metric, Add(identity, new Formula.Fraction(Multiply(ones, Transpose(w)), padding))),
-                                Comma, Quad, Equal(effective, Subtract(weightedCore, Multiply(ones, hubRow))))
+                                Comma, Quad, Sp, Equal(effective, Subtract(weightedCore, Multiply(ones, hubRow))))
                         ])),
                         Paragraph(Text("Set "), Math(Equal(t, new Formula.Fraction(Subtract(z, D(1)), k))),
                             Text(". Multiplying the shifted compression by the padding metric on the left gives")),

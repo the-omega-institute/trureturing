@@ -68,10 +68,7 @@ internal sealed class CtlnCascadeExactSizeDocument : IScribeDocumentDefinition
                             Text(", with the natural logarithm. Each constructed ratio belongs to the set defining Liu's supremum "),
                             Math(Apply(Pow(q, Star), n)),
                             Text(". This proves the logarithmic lower bound asked for in Section 5 of arXiv:2612.00072v2."))),
-                    DescribeRole.Theorem,
-                    openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                        ProblemSlugRef.Create("liu-2026-ctln-logarithmic-lower-bound"),
-                        ResolutionKind.Proved)))));
+                    DescribeRole.Theorem))));
     }
 
     private static Formula WitnessFormula()

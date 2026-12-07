@@ -145,18 +145,6 @@ theorem paddedCompression_det_ne_zero_of_lt
   rw [hzero, mul_zero] at hproduct
   exact (mul_ne_zero (pow_ne_zero _ hk₀) (mul_ne_zero (hcore t ht) hcorrection)) hproduct.symm
 
-/-- A uniform left-half-plane resolvent bound strictly below the clone weight implies
-positive stability of the padded compression. -/
-theorem paddedCompression_det_ne_zero
-    (T : Matrix ι ι ℂ) (w : ι → ℝ) (k K B : ℝ)
-    (hk : 0 < k) (hw : 0 ≤ ∑ i, w i) (hBK : B < K)
-    (hcore : ∀ t : ℂ, t.re ≤ -(1 / k) → (t • (1 : Matrix ι ι ℂ) - T).det ≠ 0)
-    (hbound : ∀ t : ℂ, t.re ≤ -(1 / k) → ‖resolventScalar T w t‖ ≤ B)
-    (z : ℂ) (hz_nonpos : z.re ≤ 0) :
-    (z • (1 : Matrix ι ι ℂ) - paddedCompression T w k K).det ≠ 0 :=
-  paddedCompression_det_ne_zero_of_lt T w k K hk hw hcore
-    (fun t ht => (hbound t ht).trans_lt hBK) z hz_nonpos
-
 end CtlnCascadePadding
 
 namespace CtlnCascadeSmallParameter
