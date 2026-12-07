@@ -19,10 +19,10 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.Compositions.PrellbergSixPartRuns
 
-open PrellbergSevenPart (Cut Point Composition)
+open PrellbergSevenPart (Cut Point)
 open PrellbergSixPartCorrection (CorrectionChains correctionChains correctionPartition)
 open PrellbergRankPackets
-  (Vertices CutPartition active EndpointBalance offsetsEquiv sixPartStatistic)
+  (Vertices active EndpointBalance offsetsEquiv)
 open PrellbergFourPart (series series_mul_step)
 open CylindricPartition.LiUncuDefs (gauss)
 open PrellbergFiveRowGaussian (gauss_width_product)
@@ -310,6 +310,17 @@ def runVertices (c : CorrectionChains n) : c.Remaining ≃ Vertices (start (c :=
     rw [he]
     exact Fin.snoc_init_self _
 
+/-- The correction indices and ranked residual vertices, with their cut ranks. -/
+structure CutPartition (n : ℕ) {ι : Type*} [Fintype ι] [LinearOrder ι]
+    (start stop : ι → ℕ) where
+  classify : Point 5 (n - 6) ≃
+    ((Fin ((n - 6) / 3 + 1) × Fin (n + 1)) ⊕ Vertices start stop)
+  rank_eq : ∀ p, (∑ i, p.val i) =
+    match classify p with
+    | .inl (anchor, offset) => 3 * anchor.val + offset.val
+    | .inr v => v.1
+  ordered : ∀ i, start i ≤ stop i
+
 /-- Split the five-cut lattice into correction vertices and ranked maximal residual runs. -/
 def cutPartition (c : CorrectionChains n) : CutPartition n (start (c := c)) stop where
   classify := c.split.symm.trans (Equiv.sumCongr (Equiv.refl _) (runVertices c))
@@ -319,6 +330,7 @@ def cutPartition (c : CorrectionChains n) : CutPartition n (start (c := c)) stop
     cases v with
     | inl i => exact c.rank_eq i
     | inr v => rfl
+  ordered := start_le_stop
 
 private noncomputable def runPolynomial (c : CorrectionChains n) : ℤ[X] :=
   ∑ i : Run c, X ^ start i * series (stop i - start i) 1
@@ -664,15 +676,7 @@ theorem endpointBalance (hn : 9 ≤ n) (hg : Nat.gcd n 6 = 3) (h : ResidualQuoti
   · have hnmem (j : ℕ) : j % 6 ≠ r := by omega
     simp [hnmem]
 
-/-- Compute the six-part statistic by the rank-preserving packet transport on
-the concrete maximal runs. The quotient certificate is used only as a proof. -/
-def statistic (hn : 9 ≤ n) (hg : Nat.gcd n 6 = 3) (h : ResidualQuotientPositive n) :
-    Composition 5 n → ℕ :=
-  sixPartStatistic (by omega) (cutPartition (correctionChains n hn hg))
-    start_le_stop (endpointBalance hn hg h)
-
 #print axioms residual_divisibility
 #print axioms quotient_coeff_eq_endpoint_prefix
-#print axioms statistic
 
 end D5.S3.Combinatorics.Compositions.PrellbergSixPartRuns

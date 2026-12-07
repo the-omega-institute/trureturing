@@ -1,12 +1,11 @@
 /- GID: D5/S3/Combinatorics/Compositions/PrellbergRankPackets
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Compositions/PrellbergRankPackets
-   mirror-E: none(waiver:explicit-weight-partition)
-   anchors: [lake/module/D5.S3.Combinatorics.Compositions.PrellbergSevenPart]
+   mirror-E: none(waiver:explicit-endpoint-transport)
+   anchors: []
    utility: none
    digest: Ordered endpoint matching and rank-preserving packet transport for labeled intervals. -/
 
-import D5.S3.Combinatorics.Compositions.PrellbergSevenPart
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Logic.Equiv.Fin.Basic
@@ -260,146 +259,5 @@ theorem packetEquiv_rank {m : ℕ} {start stop : ι → ℕ} (hstart : ∀ i, st
   have hx : start w.1 ≤ x.1 := (Finset.mem_filter.mp z.2.property).2.1
   change x.1 = start w.1 + m * pair.1.val + pair.2.val
   omega
-
-section SixPart
-
-open Polynomial
-open PrellbergFourPart (series series_mul_step)
-open PrellbergSevenPart (Composition Point compositionEquiv gauss_lattice)
-open CylindricPartition.LiUncuDefs (gauss)
-
-variable {n : ℕ} {start stop : ι → ℕ}
-
-/-- The cut partition needed for the six-part statistic. The first summand
-indexes the correction by its anchor and offset. The second summand records
-the rank and label of a residual vertex. For maximal runs along the fifth
-cut, the intended labels are their first cut tuples in lexicographic order. -/
-structure CutPartition (n : ℕ) (start stop : ι → ℕ) where
-  classify : Point 5 (n - 6) ≃
-    ((Fin ((n - 6) / 3 + 1) × Fin (n + 1)) ⊕ Vertices start stop)
-  rank_eq : ∀ p, (∑ i, p.val i) =
-    match classify p with
-    | .inl (anchor, offset) => 3 * anchor.val + offset.val
-    | .inr v => v.1
-
-private abbrev PacketLabels {n : ℕ} (h : EndpointBalance 6 start stop) :=
-  (Fin ((n - 6) / 3 + 1) × Fin (n + 1)) ⊕ (Σ i : ι, Fin (packetCount h i) × Fin 6)
-
-private def packetize (cuts : CutPartition n start stop)
-    (hstart : ∀ i, start i ≤ stop i) (h : EndpointBalance 6 start stop) :
-    Point 5 (n - 6) ≃ PacketLabels (n := n) h :=
-  cuts.classify.trans (Equiv.sumCongr (Equiv.refl _) (packetEquiv hstart h))
-
-private def exponent {h : EndpointBalance 6 start stop} (a b : ℕ) :
-    PacketLabels (n := n) h → ℕ
-  | .inl (anchor, offset) => 3 * anchor.val + offset.val * a
-  | .inr ⟨label, packet, offset⟩ => start label + 6 * packet.val + offset.val * b
-
-/-- The statistic obtained from the correction offsets and re-paired residual
-packets. It acts on the ordered positive parts via their weak cuts. -/
-def sixPartStatistic (hn : 6 ≤ n) (cuts : CutPartition n start stop)
-    (hstart : ∀ i, start i ≤ stop i) (h : EndpointBalance 6 start stop) :
-    Composition 5 n → ℕ :=
-  fun p => exponent 6 (n + 1) (packetize cuts hstart h (compositionEquiv hn p))
-
-private theorem rank_packetize (cuts : CutPartition n start stop)
-    (hstart : ∀ i, start i ≤ stop i) (h : EndpointBalance 6 start stop)
-    (p : Point 5 (n - 6)) :
-    (∑ i, p.val i) = exponent 1 1 (packetize cuts hstart h p) := by
-  rw [cuts.rank_eq p]
-  cases hp : cuts.classify p with
-  | inl v => simp [packetize, hp, exponent]
-  | inr v =>
-    simpa [packetize, hp, exponent] using packetEquiv_rank hstart h v
-
-/-- The rank census of the first vertices of the residual packets. -/
-noncomputable def packetStarts (h : EndpointBalance 6 start stop) : ℤ[X] :=
-  ∑ i : ι, ∑ j : Fin (packetCount h i), X ^ (start i + 6 * j.val)
-
-private theorem sum_exponents (n : ℕ) (h : EndpointBalance 6 start stop) (a b : ℕ) :
-    (∑ v : PacketLabels (n := n) h, (X : ℤ[X]) ^ exponent a b v) =
-      series ((n - 6) / 3 + 1) 3 * series (n + 1) a +
-        packetStarts h * series 6 b := by
-  rw [Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_sigma]
-  congr 1
-  · simp only [series, Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro i _
-    simp only [exponent, Finset.mul_sum, pow_add, Nat.mul_comm 3]
-  · simp only [packetStarts, Finset.sum_mul, Fintype.sum_prod_type]
-    apply Finset.sum_congr rfl
-    intro i _
-    apply Finset.sum_congr rfl
-    intro j _
-    simp only [exponent, series, Finset.mul_sum, pow_add]
-
-private theorem transport_series (C : ℕ) :
-    series 6 1 * series C 6 = series C 1 * series 6 C := by
-  have hX : (X : ℤ[X]) ≠ 1 := by simpa only [C_1] using X_ne_C (1 : ℤ)
-  apply mul_right_cancel₀ (sub_ne_zero.mpr hX)
-  calc
-    _ = series C 6 * (series 6 1 * (X ^ 1 - 1)) := by rw [pow_one]; ac_rfl
-    _ = X ^ (C * 6) - 1 := by rw [series_mul_step, Nat.mul_one, series_mul_step]
-    _ = series 6 C * (series C 1 * (X ^ 1 - 1)) := by
-      rw [series_mul_step, Nat.mul_one, series_mul_step, Nat.mul_comm C]
-    _ = _ := by rw [pow_one]; ac_rfl
-
-private theorem gauss_one_series (j : ℕ) : gauss j 1 = series j 1 := by
-  induction j with
-  | zero => simp [gauss, series]
-  | succ j ih =>
-    rw [gauss, ih]
-    simp [gauss, series, Fin.sum_univ_castSucc]
-
-private theorem correction_series (hn : 6 ≤ n) :
-    (gauss (n / 3 - 1) 1).comp (X ^ 3) = series ((n - 6) / 3 + 1) 3 := by
-  rw [gauss_one_series, show n / 3 - 1 = (n - 6) / 3 + 1 by omega]
-  simp only [series, Nat.mul_one]
-  change (compRingHom ((X : ℤ[X]) ^ 3)) (∑ i : Fin ((n - 6) / 3 + 1), X ^ i.val) = _
-  simp only [map_sum, map_pow]
-  apply Finset.sum_congr rfl
-  intro i _
-  change ((X : ℤ[X]).comp (X ^ 3)) ^ i.val = X ^ (i.val * 3)
-  rw [X_comp, ← pow_mul, Nat.mul_comm]
-
-/-- Conditional on the cut partition and endpoint balance, the correction
-contributes `[C]_(q^6) A` and the residual packets contribute `[6]_(q^C) H`,
-with `C = n + 1`. When `Nat.gcd n 6 = 3`, the divisor-three Gaussian
-polynomial `A` is the Möbius correction in Prellberg's equation (2).
-The last equality gives the defining quotient for `R_(n,6)`. -/
-theorem sixPart_identity (hn : 6 ≤ n) (cuts : CutPartition n start stop)
-    (hstart : ∀ i, start i ≤ stop i) (h : EndpointBalance 6 start stop) :
-    let A := (gauss (n / 3 - 1) 1).comp (X ^ 3)
-    let H := packetStarts h
-    gauss (n - 1) 5 = A * series (n + 1) 1 + H * series 6 1 ∧
-    (∑ p : Composition 5 n, (X : ℤ[X]) ^ sixPartStatistic hn cuts hstart h p) =
-      A * series (n + 1) 6 + H * series 6 (n + 1) ∧
-    series 6 1 * (∑ p : Composition 5 n, (X : ℤ[X]) ^ sixPartStatistic hn cuts hstart h p) =
-      gauss (n - 1) 5 * series 6 (n + 1) := by
-  have hraw : gauss (n - 1) 5 =
-      series ((n - 6) / 3 + 1) 3 * series (n + 1) 1 + packetStarts h * series 6 1 := by
-    calc
-      _ = ∑ p : Point 5 (n - 6), (X : ℤ[X]) ^ (∑ i, p.val i) := by
-        rw [show n - 1 = (n - 6) + 5 by omega]
-        exact gauss_lattice 5 (n - 6)
-      _ = ∑ v : PacketLabels (n := n) h, (X : ℤ[X]) ^ exponent 1 1 v := by
-        simp_rw [rank_packetize cuts hstart h]
-        exact (packetize cuts hstart h).sum_comp (fun v => (X : ℤ[X]) ^ exponent 1 1 v)
-      _ = _ := sum_exponents n h 1 1
-  have hstat : (∑ p : Composition 5 n, (X : ℤ[X]) ^ sixPartStatistic hn cuts hstart h p) =
-      series ((n - 6) / 3 + 1) 3 * series (n + 1) 6 + packetStarts h * series 6 (n + 1) := by
-    exact (((compositionEquiv hn).trans (packetize cuts hstart h)).sum_comp
-      (fun v => (X : ℤ[X]) ^ exponent 6 (n + 1) v)).trans (sum_exponents n h 6 (n + 1))
-  have hcorrection := correction_series hn
-  dsimp only
-  rw [hcorrection]
-  refine ⟨hraw, hstat, ?_⟩
-  rw [hraw, hstat]
-  calc
-    _ = series ((n - 6) / 3 + 1) 3 * (series 6 1 * series (n + 1) 6) +
-        packetStarts h * series 6 1 * series 6 (n + 1) := by ring
-    _ = _ := by rw [transport_series]; ring
-
-end SixPart
 
 end D5.S3.Combinatorics.Compositions.PrellbergRankPackets
