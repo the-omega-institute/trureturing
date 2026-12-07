@@ -12,7 +12,7 @@ noncomputable section
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingOptimizerPaths
 
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingOptimizerPaths
-  (scale_optimizer_paths_at_one)
+  (scale_optimizer_paths_at_one endpoint_optimizer_sqrt_brackets)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient (quadraticGapQuotient)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (normalizedCost)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -114,6 +114,95 @@ def pathAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize pathSignature pathActual.readout pathActual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingOptimizerPaths
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
+private abbrev bracketSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
+
+private def bracketActual : Realization bracketSignature :=
+  realize bracketSignature (fun _ _ => normalizedCost 1) (fun e => nomatch e)
+
+private def bracketZero : Realization bracketSignature :=
+  realize bracketSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private def bracketArena : Arena where
+  signature := bracketSignature
+  Law R :=
+    let profile := R.readout () ()
+    ∀ {a b : ℝ}, a ∈ Ioo 0 1 → b ∈ Ioo 0 1 →
+      IsMinOn profile (Ioo 0 1) a →
+      IsMinOn (quadraticGapQuotient profile a) (Ioo 0 1) b →
+      Real.sqrt (1 - a) ∈ Icc (54341393 / 100000000) (54341394 / 100000000) ∧
+      Real.sqrt (1 - b) ∈ Icc (64051 / 100000) (64052 / 100000)
+
+private theorem bracketZero_rejected : ¬ bracketArena.Law bracketZero := by
+  intro law
+  let r : ℝ := 1 / 2
+  have hr : r ∈ Ioo 0 1 := by norm_num [r]
+  have hcost : IsMinOn (fun _ : ℝ => (0 : ℝ)) (Ioo 0 1) r := by
+    intro x _
+    change (0 : ℝ) ≤ 0
+    exact le_rfl
+  have hgap : IsMinOn (quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) r) (Ioo 0 1) r := by
+    intro x _
+    change quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) r r ≤
+      quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) r x
+    simp [quadraticGapQuotient]
+  have hu := (law hr hr hcost hgap).1.2
+  rw [Real.sqrt_le_left (by norm_num : (0 : ℝ) ≤ 54341394 / 100000000)] at hu
+  norm_num [r] at hu
+
+private theorem bracketDependence : ObservationalDependence bracketSignature bracketActual := by
+  intro i
+  have hi : i = () := Subsingleton.elim _ _
+  subst i
+  refine ⟨(), 3/4, 5/9, ?_⟩
+  intro h
+  change normalizedCost 1 (3/4) = normalizedCost 1 (5/9) at h
+  unfold normalizedCost at h
+  norm_num [show (1:ℝ) - 1*(3/4) = (1/2)^2 by norm_num,
+    show (1:ℝ) - 1*(5/9) = (2/3)^2 by norm_num] at h
+
+def bracketFamily : Registration bracketArena (type_of% @endpoint_optimizer_sqrt_brackets) where
+  actual := bracketActual
+  bridge := Iff.rfl
+  variation := ⟨endpoint_optimizer_sqrt_brackets, bracketZero, bracketZero_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity bracketArena.Law
+    bracketActual bracketZero bracketZero_rejected
+  dependence := bracketDependence
+
+set_option linter.style.longLine false in
+def bracketAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@endpoint_optimizer_sqrt_brackets) (Realization bracketSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingOptimizerPaths.endpoint_optimizer_sqrt_brackets.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingOptimizerPaths.bracketFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨bracketArena⟩
+  objectArena := .source ⟨bracketArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source bracketArena ⟨bracketFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize bracketSignature bracketActual.readout bracketActual.anchor)
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
