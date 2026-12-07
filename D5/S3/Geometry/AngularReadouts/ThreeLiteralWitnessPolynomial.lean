@@ -25,15 +25,11 @@ noncomputable def witnesses (F : Formula n m) : Poly n :=
 noncomputable def marked (L : Layout n m) : Poly n :=
   ∑ x : Edges L, (mass L x : Poly n) * mark (fun v => x (v,true) 0)
 
-private noncomputable def satEquiv (F : Formula n m) :
-    {x : Edges (arrange F) // active (arrange F) x} ≃
-      {a : Assignment n // (toCNF F).eval a = true} :=
-  (activeEquiv (arrange F)).trans <| Equiv.subtypeEquivRight fun a => (eval_iff F a).symm
-
-theorem marked_eq (F : Formula n m) :
-    marked (arrange F) = (12 : Poly n)^m * witnesses F := by
+theorem marked_layout (L : Layout n m) :
+    marked L = (12 : Poly n)^m * witnesses (fun o => (L.slot o).1) := by
   classical
-  let L := arrange F
+  let F : Formula n m := fun o => (L.slot o).1
+  let e := (activeEquiv L).trans (Equiv.subtypeEquivRight fun a => (eval_iff F a).symm)
   let weight (x : Edges L) := (12 : Poly n)^m * mark (fun v => x (v,true) 0)
   have summand (x : Edges L) :
       (mass L x : Poly n) * mark (fun v => x (v,true) 0) = if active L x then weight x else 0 := by
@@ -44,7 +40,10 @@ theorem marked_eq (F : Formula n m) :
   rw [← sum_filter, sum_subtype (p := active L) (F := inferInstance) _ (fun _ => by simp)]
   unfold witnesses
   rw [mul_sum]
-  exact (satEquiv F).sum_comp (fun a => (12 : Poly n)^m * mark a.val)
+  exact e.sum_comp (fun a => (12 : Poly n)^m * mark a.val)
+
+theorem marked_eq (F : Formula n m) :
+    marked (arrange F) = (12 : Poly n)^m * witnesses F := marked_layout _
 
 theorem eval_at_one (F : Formula n m) :
     MvPolynomial.eval (fun _ => (1 : ℚ)) (witnesses F) =
