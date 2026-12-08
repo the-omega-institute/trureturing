@@ -98,5 +98,79 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+open MeasureTheory
+open scoped ENNReal
+
+abbrev sliceAreaSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ≥0∞)
+
+def sliceArea : Realization sliceAreaSignature :=
+  realize sliceAreaSignature (fun _ _ c => volume (slice c)) (fun e => nomatch e)
+
+private def zeroSliceArea : Realization sliceAreaSignature :=
+  realize sliceAreaSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev sliceAreaArena : Arena where
+  signature := sliceAreaSignature
+  Law R := ∀ {c : ℝ}, c < 1 → R.readout () () c = ENNReal.ofReal ((1-c)^2 / 2)
+
+private theorem zero_slice_area_fails : ¬ sliceAreaArena.Law zeroSliceArea := by
+  intro h
+  have hz := h (c := 0) (by norm_num)
+  change (0 : ℝ≥0∞) = ENNReal.ofReal ((1-0)^2 / 2) at hz
+  rw [eq_comm, ENNReal.ofReal_eq_zero] at hz
+  norm_num at hz
+
+private theorem sliceAreaDependence : ObservationalDependence sliceAreaSignature sliceArea := by
+  intro i
+  have hi : i = () := Subsingleton.elim _ _
+  subst i
+  refine ⟨(), 0, 1/2, ?_⟩
+  change volume (slice 0) ≠ volume (slice (1/2))
+  rw [volume_slice (by norm_num : (0 : ℝ) < 1),
+    volume_slice (by norm_num : (1/2 : ℝ) < 1)]
+  exact ((ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr (by norm_num :
+    ((1-(1/2 : ℝ))^2 / 2) < (1-(0 : ℝ))^2 / 2)).ne'
+
+def sliceAreaSource : Registration sliceAreaArena (type_of% @volume_slice) where
+  actual := sliceArea
+  bridge := Iff.rfl
+  variation := ⟨volume_slice, zeroSliceArea, zero_slice_area_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity sliceAreaArena.Law
+    sliceArea zeroSliceArea zero_slice_area_fails
+  dependence := sliceAreaDependence
+
+def sliceAreaAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@volume_slice) (Realization sliceAreaSignature) Unit Unit where
+  unitName := `Reg.D5.S3.Quantum.Entanglement.BellDiagonalCHSH.Distribution.sliceAreaUnit
+  realizationName := `Reg.D5.S3.Quantum.Entanglement.BellDiagonalCHSH.Distribution.sliceAreaSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨sliceAreaArena⟩
+  objectArena := .source ⟨sliceAreaArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source sliceAreaArena ⟨sliceAreaSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize sliceAreaSignature (fun _ _ c => volume (slice c)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Entanglement.BellDiagonalCHSH.Distribution
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 end Reg.D5.S3.Quantum.Entanglement.BellDiagonalCHSH.Distribution
