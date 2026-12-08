@@ -1,9 +1,9 @@
-/- GID: D5/S3/Arith/BenfieldLippardPisanoInfiniteRangeRefutation
+/- GID: D5/S3/Arith/Pisano/BenfieldLippardPisanoInfiniteRangeRefutation
    generality: I
-   mirror-B: D5/B/S3/Arith/BenfieldLippardPisanoInfiniteRangeRefutation
+   mirror-B: D5/B/S3/Arith/Pisano/BenfieldLippardPisanoInfiniteRangeRefutation
    mirror-E: none(waiver:kernel-checked-refutation)
    anchors: []
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Arith/BenfieldLippardPisanoInfiniteRangeRefutation.claim; result=D5/S3/Arith/BenfieldLippardPisanoInfiniteRangeRefutation.result; claim=D5/S3/Arith/BenfieldLippardPisanoInfiniteRangeRefutation.claim
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Arith/Pisano/BenfieldLippardPisanoInfiniteRangeRefutation.claim; result=D5/S3/Arith/Pisano/BenfieldLippardPisanoInfiniteRangeRefutation.result; claim=D5/S3/Arith/Pisano/BenfieldLippardPisanoInfiniteRangeRefutation.claim
    digest: The (3, 4) sequence has at most two zeros per least eventual period for every m > 1. -/
 
 import Mathlib.Algebra.Ring.Units
@@ -13,7 +13,7 @@ import Mathlib.Tactic.Ring
 
 set_option autoImplicit false
 
-namespace D5.S3.Arith.BenfieldLippardPisanoInfiniteRangeRefutation
+namespace D5.S3.Arith.Pisano.BenfieldLippardPisanoInfiniteRangeRefutation
 
 /-- The integer sequence in Benfield and Lippard, arXiv:2407.20048v2, §4. -/
 def fib (a b : ℤ) : ℕ → ℤ
@@ -216,4 +216,4 @@ theorem result : ¬ claim := by
     hclaim 3 4 three_four_outside_printed_cases 2
   exact (not_lt_of_ge (zeroCount_le_two m start period hm hleast htail)) hcount
 
-end D5.S3.Arith.BenfieldLippardPisanoInfiniteRangeRefutation
+end D5.S3.Arith.Pisano.BenfieldLippardPisanoInfiniteRangeRefutation

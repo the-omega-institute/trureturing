@@ -2,12 +2,12 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Arith;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.Pisano;
 
 internal sealed class BenfieldLippardPisanoInfiniteRangeRefutationDocument
     : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Arith/BenfieldLippardPisanoInfiniteRangeRefutation.";
+    private const string Prefix = "D5/S3/Arith/Pisano/BenfieldLippardPisanoInfiniteRangeRefutation.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/ArithUnits/benfieldlippard2025pisanozeros");
 
@@ -63,10 +63,7 @@ internal sealed class BenfieldLippardPisanoInfiniteRangeRefutationDocument
                     + "most 2z. Every such block contains at most two multiples of z. The "
                     + "modulus 5m permits integer cancellation of the factor 5, including "
                     + "when 5 divides m. The bound B = 2 refutes the claim.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("benfield-lippard-2025-pisano-infinite-range"),
-                    ResolutionKind.Refuted))),
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
         []));
 
     private static DocumentBlock Node(string id, string title, string declaration,
