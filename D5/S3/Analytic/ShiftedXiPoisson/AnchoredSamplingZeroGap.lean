@@ -8,6 +8,8 @@
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
 
+import Mathlib.Analysis.Convex.Function
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
