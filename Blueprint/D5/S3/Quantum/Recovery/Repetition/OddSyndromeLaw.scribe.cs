@@ -28,7 +28,7 @@ internal sealed class OddSyndromeLawDocument : IScribeDocumentDefinition
                 H("Pair observables as adjacent-check paths"),
                 StatementSource.WithoutFormula(), Correlations,
                 Blocks(Paragraph(Text(
-                    "Accumulate adjacent checks from the first site. The XOR of the two endpoint prefixes "
+                    "Let sⱼ be the sign, +1 or −1, of the check between sites j and j+1. Accumulate adjacent checks from the first site. The XOR of the two endpoint prefixes "
                     + "is the bit for the product of the signs on the intervening path. On a physical word "
                     + "this product is the product of the two endpoint signs."))),
                 DescribeRole.Theorem),
@@ -64,8 +64,8 @@ internal sealed class OddSyndromeLawDocument : IScribeDocumentDefinition
                 H("Uniform pair moments with a nonzero four-site moment"),
                 StatementSource.WithoutFormula(), Correlations,
                 Blocks(Paragraph(Text(
-                    "For at least five sites the law 2^(−2r)(1 + s₁s₃/2) is positive and normalized. "
-                    + "Its four endpoints have moment 1/2 and all pair moments are zero. Orthogonality "
+                    "For at least five sites the law μ(s) = 2^(−2r)(1 + s₁s₃/2) on adjacent-check signs is positive and normalized. "
+                    + "The character on sites {1,2,3,4} has mean 1/2. All pair moments are zero, so their required product for these four sites is zero. Orthogonality "
                     + "follows because multiplication of endpoint characters is symmetric difference."))),
                 DescribeRole.Theorem))));
 }

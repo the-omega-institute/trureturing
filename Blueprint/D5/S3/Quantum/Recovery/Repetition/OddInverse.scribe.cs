@@ -11,7 +11,7 @@ internal sealed class OddInverseDocument : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/Observer/wagner2022syndromemoments"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The exact syndrome law determines the jointly attainable bias and signed coherence of the odd repetition round.",
+        "For n = 2r+1 ≥ 3, apply independent local rotations exp(−iθⱼX/2) with θⱼ ∈ [−π/2,π/2], then measure adjacent parities and correct the minimum-weight representative. Put b = choose(2r,r)/2^(2r).",
         H("Odd repetition syndrome-to-channel inverse"),
         Blocks(
             Describe.Lean(
@@ -32,14 +32,14 @@ internal sealed class OddInverseDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), PriorArt,
                 Blocks(
                     Paragraph(Text(
-                        "When the only possibly positive edge has value a, the exact conditions are "
+                        "Suppose every off-diagonal moment is zero except one unordered pair with value a in both orientations. The exact conditions are "
                         + "0 ≤ a ≤ 1, 2b√a ≤ τ ≤ b(1+a), and τ² + 4κ² = b²(1+a)². "
                         + "The same conditions at a = 0 apply to all-zero pair data.")),
                     Paragraph(Text(
                         "With at most two biased sites the difference between complementary masses "
                         + "keeps only linear terms. For either site the signed count of the low-weight "
                         + "representatives telescopes to choose(2r,r), giving τ = b(u+v). "
-                        + "Rescaling both channel coordinates by 2b gives the three-site singular fiber. "
+                        + "Dividing both odd-length channel coordinates by 2b gives the three-site singular fiber. "
                         + "The two biases are the roots of z² − (τ/b)z + a, and either coherent sign is attained."))),
                 DescribeRole.Theorem),
             Describe.Lean(
@@ -49,8 +49,7 @@ internal sealed class OddInverseDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), PriorArt,
                 Blocks(
                     Paragraph(Text(
-                        "For every odd length at least three, the full law must pass the exact "
-                        + "even-character test and the channel coordinates must pass one of the pair-data cases. "
+                        "The full law and the unconditional map ρ ↦ (1+τ)ρ/2 + (1−τ)XρX/2 + iκ(Xρ−ρX), on every complex 2×2 matrix, are jointly attained exactly when the law passes the even-character test and the coordinates pass one pair-data case. "
                         + "The positive edges of any attainable pair array form the clique on the positive biases, "
                         + "so multiple positive edges without a positive triangle are impossible.")),
                     Paragraph(Text(
