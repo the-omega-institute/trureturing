@@ -1,0 +1,6 @@
+# Source acc91d9e1c716b101e74b9c131f7e3a039dbd5cf
+[tools."http:trureturing-tools-help"]
+version = "0.1.0-alpha.1"
+bin = "trureturing-tools-help"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/tools-command-reference-v0.1.0-alpha.1/trureturing-tools-help"
+checksum = "sha256:b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2"
