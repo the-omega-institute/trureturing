@@ -93,7 +93,8 @@ def source : Registration arena (type_of% (@positive_triangle_channel_iff)) :=
     rejected_law dependence
 
 def registration :
-    Contract.Registration (@_root_.D5.S3.Quantum.Recovery.Repetition.OddInverse.positive_triangle_channel_iff)
+    Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+      (@_root_.D5.S3.Quantum.Recovery.Repetition.OddInverse.positive_triangle_channel_iff)
       (Realization signature) Unit Unit := {
   unitName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddInverse.TriangleReadout.unit
   realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddInverse.TriangleReadout.source
@@ -116,7 +117,8 @@ def registration :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "fn", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "body", "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 6
       functionOperand := false
       stateOperand := none
@@ -148,7 +150,8 @@ def source : Registration arena (type_of% (@sparse_channel_iff)) :=
     rejected_law dependence
 
 def registration :
-    Contract.Registration (@_root_.D5.S3.Quantum.Recovery.Repetition.OddInverse.sparse_channel_iff)
+    Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+      (@_root_.D5.S3.Quantum.Recovery.Repetition.OddInverse.sparse_channel_iff)
       (Realization signature) Unit Unit := {
   unitName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddInverse.SparseReadout.unit
   realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddInverse.SparseReadout.source
@@ -204,7 +207,8 @@ def source : Registration arena (type_of% (@uniform_channel_iff)) :=
     rejected_law dependence
 
 def registration :
-    Contract.Registration (@_root_.D5.S3.Quantum.Recovery.Repetition.OddInverse.uniform_channel_iff)
+    Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+      (@_root_.D5.S3.Quantum.Recovery.Repetition.OddInverse.uniform_channel_iff)
       (Realization signature) Unit Unit := {
   unitName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddInverse.UniformReadout.unit
   realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddInverse.UniformReadout.source
@@ -264,7 +268,8 @@ def source : Registration arena (type_of% (@syndrome_channel_iff)) :=
     rejected_law dependence
 
 def registration :
-    Contract.Registration (@_root_.D5.S3.Quantum.Recovery.Repetition.OddInverse.syndrome_channel_iff)
+    Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+      (@_root_.D5.S3.Quantum.Recovery.Repetition.OddInverse.syndrome_channel_iff)
       (Realization signature) Unit Unit := {
   unitName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddInverse.LawReadout.unit
   realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddInverse.LawReadout.source

@@ -89,7 +89,8 @@ def source : Registration arena (type_of% (@decoded_round_normal)) :=
     (fun _ => ⟨(), 0, 1, by simp [actual, realize]⟩)
 
 def registration :
-    Contract.Registration (@_root_.D5.S3.Quantum.Recovery.Repetition.OddRound.decoded_round_normal)
+    Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+      (@_root_.D5.S3.Quantum.Recovery.Repetition.OddRound.decoded_round_normal)
       (Realization signature) Unit Unit := {
   unitName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddRound.Decoded.unit
   realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddRound.Decoded.source
@@ -159,14 +160,15 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     Matrix.smul_apply, Matrix.add_apply, Fin.prod_univ_succ] at he
 
 def source : Registration arena (type_of% complementary_syndrome_recovery) :=
-  oneRoleSource (law := arena.Law) actual rejected Iff.rfl complementary_syndrome_recovery rejected_law
-    (fun _ => ⟨1, emptyError, oneError, by
+  oneRoleSource (law := arena.Law) actual rejected Iff.rfl complementary_syndrome_recovery
+    rejected_law (fun _ => ⟨1, emptyError, oneError, by
       intro h
       have he := congrArg Subtype.val h
       simp [actual, realize, emptyError, oneError] at he⟩)
 
 def registration :
-    Contract.Registration (@_root_.D5.S3.Quantum.Recovery.Repetition.OddRound.complementary_syndrome_recovery)
+    Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+      (@_root_.D5.S3.Quantum.Recovery.Repetition.OddRound.complementary_syndrome_recovery)
       (Realization signature) Unit Unit := {
   unitName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddRound.Branch.unit
   realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddRound.Branch.source

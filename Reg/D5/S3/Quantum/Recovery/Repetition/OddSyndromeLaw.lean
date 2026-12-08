@@ -57,7 +57,8 @@ def source : Registration arena (type_of% (@syndrome_law_iff)) :=
     rejected_law lawDependence
 
 def registration :
-    Contract.Registration (@_root_.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.syndrome_law_iff)
+    Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+      (@_root_.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.syndrome_law_iff)
       (Realization signature) Unit Unit := {
   unitName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.ExactLaw.unit
   realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.ExactLaw.source
@@ -118,7 +119,8 @@ def source : Registration arena (type_of% (@pair_moment_path)) :=
     rejected_law lawDependence
 
 def registration :
-    Contract.Registration (@_root_.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.pair_moment_path)
+    Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+      (@_root_.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.pair_moment_path)
       (Realization signature) Unit Unit := {
   unitName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.PairPath.unit
   realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.PairPath.source
@@ -188,7 +190,8 @@ def source : Registration arena (type_of% (@syndrome_law_moments)) :=
     rejected_law (fun _ => ⟨1, ∅, {0}, by simp [actual, realize]⟩)
 
 def registration :
-    Contract.Registration (@_root_.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.syndrome_law_moments)
+    Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+      (@_root_.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.syndrome_law_moments)
       (Realization signature) Unit Unit := {
   unitName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.Endpoints.unit
   realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.Endpoints.source
@@ -251,7 +254,8 @@ def source : Registration arena (type_of% (@uniform_syndrome)) :=
     rejected_law (fun _ => ⟨(), 0, 1, by simp [actual, realize]⟩)
 
 def registration :
-    Contract.Registration (@_root_.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.uniform_syndrome)
+    Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+      (@_root_.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.uniform_syndrome)
       (Realization signature) Unit Unit := {
   unitName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.UniformLaw.unit
   realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.UniformLaw.source
@@ -321,7 +325,8 @@ def source : Registration arena (type_of% perturbed_law_counterexample) :=
     rejected_law dependence
 
 def registration :
-    Contract.Registration (@_root_.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.perturbed_law_counterexample)
+    Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+      (@_root_.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.perturbed_law_counterexample)
       (Realization signature) Unit Unit := {
   unitName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.Perturbation.unit
   realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddSyndromeLaw.Perturbation.source
