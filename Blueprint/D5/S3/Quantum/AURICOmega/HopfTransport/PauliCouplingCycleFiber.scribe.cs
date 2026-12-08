@@ -43,7 +43,8 @@ internal sealed class PauliCouplingCycleFiberDocument : IScribeDocumentDefinitio
                         "Each of the row, column and XOR distributions has total mass one. Add their "
                         + "three contributions at a cell, divide by four and subtract one eighth. "
                         + "Add the three observed product characters weighted by their readings and "
-                        + "divided by sixteen. The signed table then has the prescribed laws and readings.")),
+                        + "divided by sixteen. The signed table then has the prescribed laws and readings. "
+                        + "Its three unmeasured cross-axis character coefficients are zero.")),
                     Paragraph(Text(
                         "Sum the smallest signed entry from each of the four hidden-character blocks. "
                         + "The record is compatible exactly when this sum is nonnegative. Every "
