@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - tool-headroom-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'tool-headroom-fixed' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -260,3 +261,55 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  tool-headroom-fixed:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'tool-headroom-fixed' && github.ref == 'refs/heads/integration-ci-tool-headroom-fixed-0370e00afe-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CAPACITY_MODE: 'fixed'
+      CAPACITY_STATES: '{"previous_checker":"c47db16870f94bcdc73de1b562b91dac15489eae","restored_checker":"bc000c8329209497b043f59f1100100906ca9b2c","corrupt":"4c99083e2a52430afd4c481daf944ee71be1b198","unrelated":"629e97b479a5578aba99fbfcf912defcc796dc6a","base":"b57250fab8bd99522dce0288ab9278322e916ae5","head":"0370e00afef181483b35bc74772d0b0e2a04a1fa","retired":"56b3756b7c81c6a6b260f72c2b284c57c09d13b5","rollback":"04e4d2fdb0fa427389a58f50df335498b8485829","restored":"dfef96d3e6185118fc1dce7068baa7f1d32c4115","stale":"3afe97cd48d727ef03f9bd339cec2a3047200a20","tracked":"0eef94604888fa53d0b2807270597027f20c5968"}'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          cp -R '.github/fixtures/tool-headroom-fixed' "$RUNNER_TEMP/capacity"
+          python3 - <<'PYTHON'
+          import json, os, subprocess
+          states = json.loads(os.environ["CAPACITY_STATES"])
+          subprocess.run(["git","fetch","--no-tags","--depth=2","origin",*states.values()],check=True)
+          subprocess.run(["git","update-ref","refs/remotes/origin/dev",states["base"]],check=True)
+          PYTHON
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Exercise the documented tool-source capacity survey
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          python3 -B "$RUNNER_TEMP/capacity/business.py"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tool-headroom-fixed-${{ matrix.runner }}
+          path: ${{ runner.temp }}/capacity-evidence
+          if-no-files-found: error
+          retention-days: 14
