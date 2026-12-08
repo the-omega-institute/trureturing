@@ -4,12 +4,14 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Compact coordinate operators on arbitrary lp sums are exactly compact blocks with cofinite norm decay. -/
+   digest: Compact block operators are characterized by compact blocks and cofinite norm decay. -/
 
-import Mathlib.Analysis.Normed.Lp.lpHolder
-import Mathlib.Analysis.Normed.Operator.Compact.Basic
-import Mathlib.Order.Filter.AtTopBot.Finset
-import Mathlib.Analysis.RCLike.Basic
+module
+
+public import Mathlib.Analysis.Normed.Lp.lpHolder
+public import Mathlib.Analysis.Normed.Operator.Compact.Basic
+public import Mathlib.Order.Filter.AtTopBot.Finset
+public import Mathlib.Analysis.RCLike.Basic
 
 /-!
 # Compact block operators on arbitrary `lp` sums
@@ -17,6 +19,8 @@ import Mathlib.Analysis.RCLike.Basic
 Finite coordinate truncations are sums of compact operators, without any finite-rank
 assumption. The argument uses coordinate norms and remains valid at the infinity exponent.
 -/
+
+public section
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -73,16 +77,18 @@ private theorem norm_decay (T : ∀ i, E i →L[𝕜] F i) {K : ℝ}
     have hlow : ε / 2 < dist (y i) (y j) := by
       have hb := lp.norm_apply_le_norm hp.ne' (y i - y j) i.val
       have heq : (y i - y j) i.val = T i.val (x i) := by
-        simp [y, S, lp.single_apply, hv, hv.symm]
+        change T i.val (lp.single p i.val (x i) i.val) -
+          T i.val (lp.single p j.val (x j) i.val) = T i.val (x i)
+        rw [lp.single_apply_self, lp.single_apply_ne p j.val (x j) hv]
+        simp only [map_zero, sub_zero]
       rw [heq] at hb
       exact (hTx i).trans_le (by simpa only [dist_eq_norm] using hb)
     have hu := dist_triangle (y i) (a i) (y j)
     have hj : dist (a i : lp F p) (y j) < ε / 4 := by
       simpa only [hij, dist_comm] using ha j
     linarith [ha i]
-  haveI : Finite c := hc.to_subtype
-  haveI : Finite J := Finite.of_injective a hai
-  exact Set.toFinite _
+  have : Finite c := hc.to_subtype
+  exact @Set.toFinite I {i : I | ε ≤ ‖T i‖} (Finite.of_injective a hai)
 
 /-- The coordinate assembly is compact exactly when every block is compact and the
 block operator norms tend to zero along the cofinite filter. -/
@@ -103,24 +109,28 @@ theorem isCompactOperator_mapCLM_iff [∀ i, CompleteSpace (F i)]
     have heq : (lp.evalCLM 𝕜 F p i) ∘ S ∘
         (lp.singleContinuousLinearMap 𝕜 E p i) = T i := by
       funext x
-      simp [S, Function.comp_def]
+      change T i (lp.single p i x i) = T i x
+      rw [lp.single_apply_self]
     rwa [← heq]
   · rintro ⟨hblocks, hdecay⟩
     let A (s : Finset I) : lp E p →L[𝕜] lp F p :=
       ∑ i ∈ s, (lp.singleContinuousLinearMap 𝕜 F p i).comp
         ((T i).comp (lp.evalCLM 𝕜 E p i))
     have hcompact (s : Finset I) : IsCompactOperator (A s) := by
-      apply Finset.induction_on s
-      · simpa [A] using (isCompactOperator_zero :
+      induction s using Finset.induction_on with
+      | empty => simpa [A] using (isCompactOperator_zero :
           IsCompactOperator (0 : lp E p → lp F p))
-      · intro i s hi hs
+      | @insert i s hi hs =>
         have hb := ((hblocks i).comp_clm (lp.evalCLM 𝕜 E p i)).clm_comp
           (lp.singleContinuousLinearMap 𝕜 F p i)
-        simpa [A, Finset.sum_insert hi, ContinuousLinearMap.coe_add,
+        simpa [A, Finset.sum_insert hi, ContinuousLinearMap.toLinearMap_add,
           ContinuousLinearMap.coe_comp] using hb.add hs
     have hcoord (s : Finset I) (x : lp E p) (i : I) :
         A s x i = if i ∈ s then T i (x i) else 0 := by
-      simp [A, lp.single_apply, Finset.sum_apply, eq_comm]
+      have heval (j : I) : (lp.evalCLM 𝕜 E p j) x = x j := rfl
+      simp only [A, sum_apply, ContinuousLinearMap.comp_apply,
+        heval, lp.singleContinuousLinearMap_apply, lp.coeFn_sum, Finset.sum_apply,
+        lp.coeFn_single, Finset.sum_pi_single]
     have hlim : Tendsto A atTop (𝓝 S) := by
       rw [Metric.tendsto_nhds]
       intro ε hε
@@ -132,20 +142,26 @@ theorem isCompactOperator_mapCLM_iff [∀ i, CompleteSpace (F i)]
       filter_upwards [eventually_finset_atTop_subset hfin.toFinset] with s hs
       have htail (i : I) (hi : i ∉ s) : ‖T i‖ ≤ ε / 2 := by
         by_contra hn
-        have : i ∈ hfin.toFinset := by simp only [Set.Finite.mem_toFinset, mem_setOf_eq]; linarith
+        have : i ∈ hfin.toFinset := by simp only [Set.Finite.mem_toFinset, mem_ofPred_eq]; linarith
         exact hi (hs this)
       have herr : ‖A s - S‖ ≤ ε / 2 := by
         let R (i : I) : E i →L[𝕜] F i := if i ∈ s then 0 else -T i
         have hR (i : I) : ‖R i‖ ≤ ε / 2 := by
           by_cases hi : i ∈ s
-          · simp [R, hi, hε.le]
+          · simpa only [R, ite_eq_left hi, norm_zero] using (show 0 ≤ ε / 2 by positivity)
           · simpa [R, hi] using htail i hi
         have heq : A s - S = lp.mapCLM p R (by positivity) hR := by
           ext x i
-          by_cases hi : i ∈ s <;> simp [hcoord, S, R, hi]
+          change A s x i - T i (x i) = R i (x i)
+          rw [hcoord]
+          by_cases hi : i ∈ s
+          · simp only [R, ite_eq_left hi, zero_apply, sub_self]
+          · simp only [R, ite_eq_right hi, neg_apply, zero_sub]
         rw [heq]
         exact lp.norm_mapCLM_le p R (by positivity) hR
-      exact (by simpa only [dist_eq_norm] using herr).trans_lt (by linarith)
+      have hd : dist (A s) S ≤ ε / 2 := by
+        simpa only [dist_eq_norm] using herr
+      exact hd.trans_lt (by linarith)
     exact isCompactOperator_of_tendsto hlim (Eventually.of_forall hcompact)
 
 end LpBlockCompactness
