@@ -123,12 +123,14 @@ theorem gateAt_exact (rs : List PackedRayFrames.GateRun) (i : ℕ) :
     · rw [ite_eq_right hi,List.getElem?_append_right (by simpa using Nat.le_of_not_gt hi)]
       simp [ih]
 
+def testRuns (ps : Pins n) (ws : List Window) (rs : List PackedRayFrames.GateRun) : Bool :=
+  ws.all (fun w => decide (PackedSlotQueries.windowValue rs w=obs w.color)) &&
+    ps.entries.all (fun x => decide ((gateAt rs x.1.val).map slot=some (readName x.2)))
+
 def verify (ps : Pins n) (ws : List Window) (c : Fin 3) (r : Ray) : Bool :=
   match (BinaryDepthReader.primitiveAt (3*n) r).bind (BinaryDepthWindows.gateRuns c) with
   | none => false
-  | some rs =>
-    ws.all (fun w => decide (PackedSlotQueries.windowValue rs w=obs w.color)) &&
-    ps.entries.all (fun x => decide ((gateAt rs x.1.val).map slot=some (readName x.2)))
+  | some rs => testRuns ps ws rs
 
 private theorem parse_iff (ds : BlueprintRayAddress.Word) (ks : List Block) :
     ds=word ks ↔ SortedRayRecords.parse ds=some ks :=
@@ -144,7 +146,7 @@ theorem verify_iff (ps : Pins n) (ws : List Window) (c : Fin 3) (r : Ray) :
     simp only [Option.map_some,Option.some.injEq,parse_iff]
     have eq := BinaryDepthWindows.gates_exact c o
     cases hr : BinaryDepthWindows.gateRuns c o <;> cases hk : SortedRayRecords.parse o.view.1 <;>
-      simp_all [verify,List.all_eq_true,gateAt_exact,PackedSlotQueries.tests_exact]
+      simp_all [verify,testRuns,List.all_eq_true,gateAt_exact,PackedSlotQueries.tests_exact]
 
 theorem feasible_of_verify (ps : Pins n) (ws : List Window) (c : Fin 3) (r : Ray)
     (ok : verify ps ws c r=true) : feasible ps.lookup ws := by
