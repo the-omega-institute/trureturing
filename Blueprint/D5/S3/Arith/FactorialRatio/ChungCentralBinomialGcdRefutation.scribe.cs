@@ -8,7 +8,7 @@ internal sealed class ChungCentralBinomialGcdRefutationDocument : IScribeDocumen
 {
     private const string Prefix = "D5/S3/Arith/FactorialRatio/ChungCentralBinomialGcdRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Factorization/chung2026centralbinomialgcd");
+        LibraryNoteRef.Create("D5/L/Digit/chung2026centralbinomialgcd");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The odd central coprime binomial gcd conjecture fails at 10460353935.",

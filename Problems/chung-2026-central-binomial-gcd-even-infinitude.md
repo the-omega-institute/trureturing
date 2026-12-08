@@ -38,7 +38,9 @@ The argument requires the maximal prime-power bound, the digit obstruction for e
 
 ## Evidence
 
-The declaration `result` proves `Set.Infinite` of the exact even exceptional set. Its unbounded construction proves existence of a larger row for every natural cutoff. The corresponding Scribe binds the result to this problem with resolution Proved. The source note is [chung2026centralbinomialgcd](../Library/Factorization/chung2026centralbinomialgcd.md).
+The declaration `result` proves `Set.Infinite` of the exact even exceptional set. Its unbounded construction proves existence of a larger row for every natural cutoff. The corresponding Scribe binds the result to this problem with resolution Proved. The source note is [chung2026centralbinomialgcd](../Library/Digit/chung2026centralbinomialgcd.md).
+
+The separate stronger proof for the same unbounded construction gives maximum existence and a nonempty band for every maximum, using $k=2\cdot 2^a+1$ and $5k-2n=1$.
 
 ## Triage
 
@@ -46,4 +48,4 @@ A theorem-level affirmative answer to the infinitude clause of the three-part Pr
 
 ## ASSUMED-UNVERIFIED
 
-Priority beyond the versioned source and the recorded repository and GitHub searches is unverified. Forward citation coverage was limited. The separate stronger proof for the same unbounded construction gives maximum existence and a nonempty band for every maximum, using $k=2\cdot 2^a+1$ and $5k-2n=1$. The published source question and the Lean result here assert infinitude of the exceptional set. [Search scope and stronger construction](https://github.com/the-omega-institute/trureturing/issues/41758)
+Priority beyond the versioned source and the recorded repository and GitHub searches is unverified. Forward citation coverage was limited. The proof gives a divisibility obstruction, leaving the exact gcds of the constructed rows and any uniform upper bound for their extra prime exponents undetermined. [Search scope and arithmetic evidence](https://github.com/the-omega-institute/trureturing/issues/41758)

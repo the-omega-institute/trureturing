@@ -8,7 +8,7 @@ internal sealed class ChungCentralBinomialBandDocument : IScribeDocumentDefiniti
 {
     private const string Prefix = "D5/S3/Arith/FactorialRatio/ChungCentralBinomialBand.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Factorization/chung2026centralbinomialgcd");
+        LibraryNoteRef.Create("D5/L/Digit/chung2026centralbinomialgcd");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Largest prime powers and membership in Chung's central coprime binomial band.",

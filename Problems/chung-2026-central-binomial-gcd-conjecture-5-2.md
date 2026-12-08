@@ -38,7 +38,7 @@ The argument requires the maximal prime-power bound, the digit obstruction for e
 
 ## Evidence
 
-The declaration `result : ¬ claim` gives the literal refutation. The corresponding Scribe binds the result to this problem with resolution Refuted. The source note is [chung2026centralbinomialgcd](../Library/Factorization/chung2026centralbinomialgcd.md).
+The declaration `result : ¬ claim` gives the literal refutation. The corresponding Scribe binds the result to this problem with resolution Refuted. The source note is [chung2026centralbinomialgcd](../Library/Digit/chung2026centralbinomialgcd.md).
 
 ## Triage
 

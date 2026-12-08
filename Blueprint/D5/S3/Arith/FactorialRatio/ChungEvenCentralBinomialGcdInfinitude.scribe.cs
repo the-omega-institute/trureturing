@@ -8,7 +8,7 @@ internal sealed class ChungEvenCentralBinomialGcdInfinitudeDocument : IScribeDoc
 {
     private const string Prefix = "D5/S3/Arith/FactorialRatio/ChungEvenCentralBinomialGcdInfinitude.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Factorization/chung2026centralbinomialgcd");
+        LibraryNoteRef.Create("D5/L/Digit/chung2026centralbinomialgcd");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Infinitely many even central coprime binomial gcd exceptions lie outside the family 2^s+2.",

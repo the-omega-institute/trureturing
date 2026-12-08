@@ -20,9 +20,9 @@ $$\operatorname{Set.Infinite}\left(\{n : \mathbb{N} \mid (2 \le n) \land (\opera
 
 *Commentary.*
 
-For every cutoff, take an odd t at least five and the first positive j for which three to the power 9j exceeds two to the power t+14j. The ratio at this crossing is less than five quarters. For r=t+14j and a=r-2, the even row n=5*2^a+2 has a maximal prime power larger than 2^r, whose base is odd. Binary Lucas congruences force every admissible predecessor coefficient to be even. The binomial multiplicative identity yields divisibility by four throughout the band, while the product np has only one factor of two. The index 2*2^a+1 is central and coprime by a Bezout identity. Arbitrarily large cutoffs give the asserted infinite set.
+For every cutoff, take an odd t at least five and the first positive j for which three to the power 9j exceeds two to the power t+14j. The ratio at this crossing is less than five quarters. For r=t+14j and a=r-2, the even row n=5*2^a+2 admits a power of three strictly between 2^r and n. Every maximal prime power lies above 2^r and below the next power of two, so its prime base is odd. Binary Lucas congruences force every admissible predecessor coefficient to be even. The binomial multiplicative identity yields divisibility by four throughout the band, while the product np has only one factor of two. Arbitrarily large cutoffs give the asserted infinite set.
 
 ## References
 
 - Truth anchor: `D5/S3/Arith/FactorialRatio/ChungEvenCentralBinomialGcdInfinitude.result`
-- Dependency: [D5/S3/Arith/FactorialRatio/ChungCentralBinomialGcdRefutation](ChungCentralBinomialGcdRefutation.md)
+- Dependency: [D5/S3/Arith/FactorialRatio/ChungCentralBinomialBand](ChungCentralBinomialBand.md)
