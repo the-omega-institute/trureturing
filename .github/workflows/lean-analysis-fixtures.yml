@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - documented-search-brief-ordinary
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'documented-search-brief-ordinary' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,61 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  documented-search-brief-ordinary:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'documented-search-brief-ordinary' && github.ref == 'refs/heads/integration-ci-documented-search-brief-ordinary-ece2ad414f-74f6622-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      issues: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Load the declared host from the immutable controller
+        run: |
+          cp '.github/fixtures/documented-search-brief-ordinary/qualify_brief.py' "$RUNNER_TEMP/qualify_brief.py"
+          git checkout --quiet --detach 'ece2ad414f4c4ed19a8b2a9dd8c3f8840509558c'
+          test "$(git rev-parse HEAD)" = 'ece2ad414f4c4ed19a8b2a9dd8c3f8840509558c'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/search-brief-dotnet
+        with:
+          global-json-file: global.json
+      - name: Compare GPT Pro and Codex Markdown, withdraw Scribe and restore the documented calls
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, runpy
+          from pathlib import Path
+          scratch = Path(os.environ["RUNNER_TEMP"])
+          output = scratch / "host-search-brief-evidence"
+          probe = runpy.run_path(str(scratch / "qualify_brief.py"))
+          payload = probe["qualify_host"](Path.cwd(), output=output)
+          (output / "result.json").write_text(json.dumps(payload, indent=2)+"\n")
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: documented-search-brief-ordinary-${{ matrix.runner }}
+          path: ${{ runner.temp }}/host-search-brief-evidence
+          include-hidden-files: true
           if-no-files-found: error
