@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/RationalPlanarHarmonics/DyadicOb
 
 *Commentary.*
 
-The normalized first two-power number of complex moments vanish. The lower bound applies to real weights and depends on a middle coefficient of a Gaussian-integer polynomial after reduction modulo two.
+Consider a probability law on distinct rational unit-circle phases. If its first m positive complex moments vanish and m is a power of two, the law has at least twice m support points.
 
 ## References
 

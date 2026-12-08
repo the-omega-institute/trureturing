@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/RationalPlanarHarmonics/EqualWei
 
 *Commentary.*
 
-Each real fourth power is one modulo one hundred twenty-eight over an odd denominator. The sixty-four terms can repeat. The resulting real sum is nonzero.
+The real part of each complex fourth power is one modulo one hundred twenty-eight over an odd denominator. The sixty-four terms can repeat. The resulting real sum is nonzero.
 
 ## References
 

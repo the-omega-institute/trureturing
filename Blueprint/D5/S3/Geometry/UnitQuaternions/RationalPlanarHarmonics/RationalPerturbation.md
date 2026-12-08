@@ -1,10 +1,10 @@
-# Positive solving weights survive a rational change of the interior nodes
+# A suitable rational perturbation has positive solving weights
 
 ## Abstract
 
-Positive solving weights survive a rational change of the interior nodes
+A suitable rational perturbation has positive solving weights
 
-**Theorem 1.1 (Positive solving weights survive a rational change of the interior nodes).**
+**Theorem 1.1 (A suitable rational perturbation has positive solving weights).**
 
 Lean statement: `D5/S3/Geometry/UnitQuaternions/RationalPlanarHarmonics/RationalPerturbation.rational_perturbation`
 
@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/RationalPlanarHarmonics/Rational
 
 *Commentary.*
 
-The real parts stay distinct and the interior tangent-half-angle coordinates stay positive. The endpoint phases remain one and minus one. The Chebyshev linear system has positive rational solving weights.
+There are rational interior parameters close to the regular-polygon parameters whose real parts remain distinct and whose interior tangent-half-angle coordinates are positive. The endpoint phases remain one and minus one. The Chebyshev linear system has positive rational solving weights.
 
 ## References
 
