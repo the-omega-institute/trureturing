@@ -402,7 +402,7 @@ Creation and continuation retain native registration, same-clone identity, sourc
 
 `make worktree-clean` runs `chrono-worktree sweep-expired` with the same removal checks and the six-hour HEAD age threshold. Both commands require matching native registration and leases. They retain pending source, hidden index entries, Git locks and unfinished operations. Declared ignored regular files under `tools/` and `build/` are saved in a local bare Git repository with their executable bit. Each retained tree has a recovery ref. Other ignored paths keep the checkout in place. Branch refs and locally unique detached tips remain accessible. The explicit `WORKTREE_CLEANUP=legacy` override selects the previous forced-removal implementation. Its named removal accepts `FORCE=1` to disable the 1800-second deadline.
 
-`make -C tools clean-all` previews artifacts; `FORCE=1` executes. Artifact and release-staging retention defaults to 24 hours; `CLEAN_MIN_AGE_HOURS` supplies the explicit cutoff. `CLEAN_TMP_ROOT` selects one temporary root, including paths with spaces, replacing `/tmp` and Python's current temporary directory defaults. Archived-system temporary locations require that explicit selection; cleanup performs no automatic archived-system search. Ownership, activity, symlink, mount and registered-tree boundaries remain enforced by the artifact owner. Qualified sibling remnants retain unknown/source/Git bytes and unrecoverable Blueprint; recognized `.lake/build`, compiled `.lake/config/<index>/lakefile.olean{,.trace,.lock}` and producer cache stamps can be reclaimed separately under the cache guard, including package builds alongside retained package repositories. Rollback backups remain excluded from release-staging cleanup. Item deletion failures fail the sweep after independent candidates continue, with retained-path/residue diagnostics; release fetch also reports staging cleanup failures as failures.
+`make clean-all` previews artifacts; `FORCE=1` executes. Artifact and release-staging retention defaults to 24 hours; `CLEAN_MIN_AGE_HOURS` supplies the explicit cutoff. `CLEAN_TMP_ROOT` selects one temporary root, including paths with spaces, replacing `/tmp` and Python's current temporary directory defaults. Archived-system temporary locations require that explicit selection; cleanup performs no automatic archived-system search. Ownership, activity, symlink, mount and registered-tree boundaries remain enforced by the artifact owner. Qualified sibling remnants retain unknown/source/Git bytes and unrecoverable Blueprint; recognized `.lake/build`, compiled `.lake/config/<index>/lakefile.olean{,.trace,.lock}` and producer cache stamps can be reclaimed separately under the cache guard, including package builds alongside retained package repositories. Rollback backups remain excluded from release-staging cleanup. Item deletion failures fail the sweep after independent candidates continue, with retained-path/residue diagnostics; release fetch also reports staging cleanup failures as failures.
 **A20.2 Clone-local agent attribution and pending reminders** Attribution is advisory current state, never lifecycle authority. The immutable creator identifies the caller that registered this native linked tree; the current allocation identifies the agent explicitly assigned its current branch. Neither establishes exclusive ownership, a lease, activity, delivery or permission to delete. All A20 age, stale, compatibility, expiry and removal rules remain unchanged.
 
 Identity precedence is the first **present** variable in `WORKTREE_AGENT_ID`, `CODEX_THREAD_ID`, `CODEX_SESSION_ID`, `CLAUDE_CODE_SESSION_ID`. The explicit override must be `<namespace>:<session>`; the host variables become `codex:<value>`, `codex:<value>`, `claude:<value>` respectively. Namespace syntax is `[a-z][a-z0-9-]{0,31}`; session syntax is `[A-Za-z0-9][A-Za-z0-9_.-]{0,159}`. Empty or malformed higher-precedence values yield explicit unknown without falling through. Missing identity is unknown. No user, Git author, model, path, PID or per-command UUID supplies identity. Existing initialization and embedded adapters propagate these environment variables. A session is a local recovery pointer, not proof of personal identity.
@@ -1002,16 +1002,16 @@ CONTEXT.md(1 页)→ 各地层 `INDEX.md`(CI 从文件头 digest 行聚合)→ �
 | 预览可回收 worktree | `make -C tools clean-lanes`（加 `FORCE=1` 执行；已登记 linked worktree 的 HEAD committer 时间严格大于 6 小时即选中；不依赖分配时间、合并状态、普通改动、进程活动或锁；未知和未来时间戳保留，删除保留分支引用并报告原生失败） |
 | 交付后无兼容后续工作时归还 worktree 并保留缓存 | `make worktree-stale` 或 `make worktree-return`（及时提交后写入当前 HEAD 的 native stale marker，无 PR、merge、remote、join、clean 或 branch-switch 前置条件；第 6.1 条） |
 | 显式删除指定 worktree | `make worktree-remove NAMES="<目录名>"`（第 6.1 条） |
-| 磁盘可用空间低于 5% 时回收 | `make -C tools clean-all FORCE=1`（AI 可直接执行，第 6.1 条） |
+| 磁盘可用空间低于 5% 时回收 | `make clean-all FORCE=1`（AI 可直接执行，第 6.1 条） |
 
 ### CLAUDE 常用独立脚本
 
 | 用途 | 命令 |
 |---|---|
-| 查指定修订的工具文件 / 目录容量余量 | `bash tools/scripts/agent/headroom.sh HEAD` |
+| 查指定修订的工具文件 / 目录容量余量 | `mise --quiet -C Meta/tool-source-headroom exec http:trureturing-tool-headroom -- /usr/bin/env -C "$PWD" trureturing-tool-headroom HEAD` |
 | 提取定理前的节级假设 | `mise --quiet exec http:trureturing-research-readouts -- trureturing-research-readouts section-context <源文件.md> <定理号>` |
-| Nyx 提问(oracle broker 单次流式调用) | `python3 tools/scripts/agent/nyx/nyx.py ask <brief文件> <输出文件>` |
-| 查看 Nyx 可用池 | `python3 tools/scripts/agent/nyx/nyx.py pools` |
+| Nyx 提问(oracle broker 单次流式调用) | `mise --quiet exec http:trureturing-nyx-broker -- trureturing-nyx-broker ask <brief文件> <输出文件>` |
+| 查看 Nyx 可用池 | `mise --quiet exec http:trureturing-nyx-broker -- trureturing-nyx-broker pools` |
 | 抓取网页或 PDF(可选 NyxID Firecrawl；文献读取路线见第 5.11 条) | `nyxid proxy request api-firecrawl v1/scrape -m POST -H "Content-Type:application/json" -d '{"url":"<地址>","formats":["markdown"]}' --output json` |
 
 ### CLAUDE §3.5 用途样本读数

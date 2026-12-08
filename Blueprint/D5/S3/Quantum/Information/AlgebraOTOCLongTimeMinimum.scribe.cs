@@ -72,6 +72,57 @@ internal sealed class AlgebraOTOCLongTimeMinimumDocument : IScribeDocumentDefini
                     + " n_j r_ij), with these row and column constraints. In Choi coordinates, the block Gram criterion of Kim"
                     + " et al. requires J_ij = (m_i m_j/D)I_(n_i n_j) for every pair for a quasi-orthogonal conjugate of A."
                     + " This forces m_i ≥ n_i for every sector. [Kim et al., Theorem 4.4](https://arxiv.org/abs/2504.18741v1)")))),
+            new DocumentBlock.Section(H("Universal inversion symmetry and fifth-order witnesses"), Blocks(
+                Paragraph(Text("Let r ≥ 1 count the minimal central sectors, put ω_i = m_i/n_i and define Δ_X(t) = f_A(exp(tX)) − "
+                    + "f_A(exp(−tX)) for X* = −X. Inversion symmetry for every U ∈ U(D) is equivalent to vanishing of the fifth "
+                    + "coefficient of Δ_X for every X. Both conditions hold exactly when all ω_i are equal or when r = 2 and "
+                    + "min(m_i,n_i) = 1 in both sectors. The statement about the full unitary orbit is static. The fifth "
+                    + "coefficient is evaluated along one-parameter unitary paths.")),
+                Paragraph(Text("Let P_i be the Hilbert–Schmidt orthogonal projection onto the i-th algebra summand and set τ_ij(U) = ‖P_i "
+                    + "Ad_U P_j‖HS², with Ad_U(Y) = UYU*. Zanardi–Lewis, Appendix D, equations (D1)–(D2), give the original "
+                    + "weighted-transfer identity D[f_A(U) − f_A(U*)] = Σ_ij (ω_i − ω_j)τ_ij(U). Diagonal terms cancel, so equal "
+                    + "weights suffice. For B = U_ij, set Φ_B(M) = Tr_(m_i)[B(I_(m_j) ⊗ M)B*]. The orthonormal bases I_(m_i) ⊗ "
+                    + "E_kl/√m_i give τ_ij(U) = ‖Φ_B‖HS²/(m_i m_j). For B = |v⟩⟨w| this equals Tr(ρ_v²)Tr(ρ_w²)/(m_i m_j), where "
+                    + "ρ_v = Tr_(m_i)|v⟩⟨v| and ρ_w = Tr_(m_j)|w⟩⟨w|, also for unnormalized vectors. In particular a block "
+                    + "α|v⟩⟨w| between unit product rays contributes |α|⁴/(m_i m_j).")),
+                Paragraph(Text("For two sectors with min(m_i,n_i) = 1, each summand is full matrix (m_i = 1) or scalar (n_i = 1). For "
+                    + "arbitrary rectangular B, two full summands give Φ_B(M) = BMB* and ‖Φ_B‖HS² = (Tr B*B)². Two scalar "
+                    + "summands give Φ_B(z) = z Tr B*B with the same squared norm. In a mixed pair the maps are z ↦ z BB* and M ↦ "
+                    + "Tr(B*B M), respectively, and their squared norms are Tr[(B*B)²]. Divide in every case by m_1 m_2. "
+                    + "Unitarity gives U_12 U_12* = I − U_11 U_11* and U_21* U_21 = I − U_11* U_11. Since U_11 is square, these "
+                    + "two Gram matrices have the same spectrum, so U_12 and U_21 have the same nonzero singular values with "
+                    + "multiplicities. Each of the preceding transfer rules is a symmetric function of those values. Thus τ_12 = "
+                    + "τ_21 and the weighted identity proves exact inversion symmetry for all relative sector sizes. A singleton "
+                    + "may be treated either way, since its cross block has rank at most one and the two rules coincide.")),
+                Paragraph(Text("For r ≥ 3 with unequal weights choose distinct sectors a,b,c containing an unequal-weight pair and a unit "
+                    + "product ray in each. On these rays take the real skew-symmetric generator X_ba = x, X_cb = y, X_ac = z, "
+                    + "with reversed entries negative and X zero elsewhere. Put c_ab = (ω_b − ω_a)/(m_a m_b), c_bc = (ω_c − "
+                    + "ω_b)/(m_b m_c) and c_ca = (ω_a − ω_c)/(m_c m_a). The exact fifth-order witness formula is Δ_X(t) = "
+                    + "(4xyz/D)(c_ab x² + c_bc y² + c_ca z²)t⁵ + O(t⁷). Indeed the forward and reverse edge amplitudes are xt + "
+                    + "yz t²/2 + O(t³) and −xt + yz t²/2 + O(t³). Their fourth powers give τ_ba − τ_ab = 4x³yz t⁵/(m_a m_b) + "
+                    + "O(t⁷), and cyclic summation gives the formula. At least one c is nonzero. Use (x,y,z) = (1,1,1) if c_ab + "
+                    + "c_bc + c_ca ≠ 0. If the sum vanishes, set an edge amplitude with nonzero c to 2 and keep the others 1, "
+                    + "making the bracket three times that c.")),
+                Paragraph(Text("For two unequal-weight sectors outside the full/scalar cases, relabel so m_1,n_1 ≥ 2. Choose orthonormal "
+                    + "pairs e_1,e_2 and f_1,f_2, put p = e_1 ⊗ f_1, q = e_2 ⊗ f_2, a = cos(θ)p + sin(θ)q with θ = π/8, and a "
+                    + "unit product ray b in sector 2. Let Kp = q, Kq = −p, with K zero on their orthogonal complement, set B = "
+                    + "|a⟩⟨b| and take X = [[K,B],[−B*,0]]. Then the second exact fifth-order witness formula is Δ_X(t) = −(ω_1 − "
+                    + "ω_2)t⁵/(D m_1 m_2) + O(t⁷), whose coefficient is nonzero.")),
+                Paragraph(Text("To check this coefficient, U_12(t) = tB + t²KB/2 + O(t³) and τ_21(U(t)) = τ_12(U(−t)) for U(t) = exp(tX). "
+                    + "The transfer is quartic in real block coordinates, so its fifth-order difference is the first variation "
+                    + "along KB. Since Ka = ∂_θa, the derivative at s = 0 of the reduced purity of a + sKa equals P′(θ), where "
+                    + "P(θ) = cos⁴(θ) + sin⁴(θ) and P′(π/8) = −sin(π/2) = −1. Subtracting the two opposite first variations "
+                    + "cancels the factors 1/2 and gives τ_12 − τ_21 = −t⁵/(m_1 m_2) + O(t⁷). Analyticity and oddness justify the "
+                    + "O(t⁷) remainders in both witnesses. The two witnesses show that vanishing of the fifth coefficient for "
+                    + "every X forces one of the symmetric types. Exact inversion symmetry makes the coefficient vanish along "
+                    + "every path.")),
+                Paragraph(Text("Appendix D proves universal cubic cancellation and exhibits fifth-order asymmetry. The classification "
+                    + "shows that fifth order detects every failure of universal inversion symmetry. Section III.C establishes "
+                    + "the full-block/scalar-block subfamily. The theorem answers the type-classification question in Section VI "
+                    + "over the full unitary group. [Proof and Lean "
+                    + "targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7510117227) "
+                    + "· [Appendix D](https://arxiv.org/html/2612.07803v1#A4) · [Section "
+                    + "VI](https://arxiv.org/html/2612.07803v1#S6)")))),
             new DocumentBlock.Section(H("A common-divisor construction"), Blocks(
                 Paragraph(Text("If every m_i has a common divisor h ≥ max_i n_i, write m_i = h k_i and N = Σ_i k_i n_i. Identify the"
                     + " space with C^h ⊗ C^N, apply a clock controlled by the input logical index, the normalized Fourier"
@@ -209,6 +260,24 @@ internal sealed class AlgebraOTOCLongTimeMinimumDocument : IScribeDocumentDefini
                     + " conditions](../../../../../Library/HilbertOperators/zanardilewis2026observableleakage.md#exact-maxima-with-a-scalar-sector)"
                     + " · [Reviewed proofs and Lean"
                     + " targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7504055940)")))),
+            new DocumentBlock.Section(H("Certified scalar-sector saturation in dimensions 4, 6 and 8"), Blocks(
+                Paragraph(Text("For d=4,6,8, the full-orbit maximum for A=(I_d ⊗ M_d) ⊕ C on C^(d²+1) is 1−1/(d²+1), giving 16/17, 36/37 and"
+                    + " 64/65. Use K=Z_d for d=4,6 and K=(Z_2)^3 for d=8, with G=K × K̂, N=d² and r=1/√(N+1). Certified phases satisfy"
+                    + " λ(0)=r, |λ(g)|=1 off zero and |(Wλ)_χ|=Nr for the unnormalized character matrix W. The unitary Fourier"
+                    + " normalization W/d therefore has modulus dr.")),
+                Paragraph(Text("The linked rational centers use z_j=s_j(1+ix_j)/(1−ix_j), with rational x_j and signs s_j. Let f(θ) collect"
+                    + " the nontrivial-row values |W(r,(z_j exp(iθ_j))_j)|²−N²/(N+1). With J′₀ the rational approximate center"
+                    + " Jacobian, enclosure bounds on ‖θ‖∞≤R=10^−7 and a rational preconditioner B certify ‖I−BJ′₀‖∞<1/100,"
+                    + " ‖Bf(0)‖∞<R/10 and sup ‖I−BDf(θ)‖∞<1/10. Thus θ↦θ−Bf(θ) contracts the cube into itself and has an exact zero."
+                    + " Parseval supplies the omitted trivial row. The independent audit reproduced all three certificates with a"
+                    + " separately computed preconditioner.")),
+                Paragraph(Text("With b_g=vec(W_g)/√d, take T=Σ_g λ(g)|b_g⟩⟨b_g| and pair b_0 with the scalar sector by [[r,dr],[dr,−r]]. The"
+                    + " Weyl regular representation and Bell marginals give all four unnormalized Choi targets J_11=d²r²I_(d²),"
+                    + " J_12=J_21=dr²I_d and J_22=r². These attain the dimension bound. The same Fourier vectors give bordered"
+                    + " group-developed complex Hadamard cores on G. Publication priority remains unestablished. Lean targets are the"
+                    + " reusable contraction criterion, finite rational comparisons and Weyl-to-Choi realization. [Exact certificates,"
+                    + " verifier and"
+                    + " proof](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7507510229)")))),
             new DocumentBlock.Section(H("Scalar-sector saturation from a Paley-type partial difference set"), Blocks(
                 Paragraph(Text("Let K be finite abelian of odd order d ≥ 3. If G = K × K̂ has a regular Paley-type partial difference set"
                     + " with parameters (d², (d² − 1)/2, (d² − 5)/4, (d² − 1)/4), then (I_d ⊗ M_d) ⊕ C has a quasi-orthogonal"

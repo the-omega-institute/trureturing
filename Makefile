@@ -191,7 +191,7 @@ endif
 ifeq ($(wildcard Meta/tools-release.json),)
 gate: source_admission = TRURETURING_SOURCE_ADMISSION="$$admission"
 gate: resolve_topology_runtime = topology_runtime=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C "$(CURDIR)" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
-gate: bind_topology = TRURETURING_DELTA_ADMISSION="$$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$$scribe" TRURETURING_ENGINEERING_PROJECT_FILES="$${topology_runtime%/*}/engineering-project-files.txt"
+gate: bind_topology = TRURETURING_DELTA_ADMISSION="$$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$$scribe" TRURETURING_ENGINEERING_PROJECT_FILES="$${topology_runtime%/*}/engineering-project-files.txt:$${topology_runtime%/*}/historical-engineering-project-files.txt"
 ifneq ($(wildcard Meta/scoped-report-workspace/mise.toml),)
 gate: resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
 gate: bind_report_workspace = TRURETURING_ADMISSION_REPORT_WORKSPACE="$$report_workspace"
@@ -652,3 +652,21 @@ else ifneq ($(wildcard .config/mise/conf.d/compiled-judge.toml),)
 else
 	@$(show_tool_make) $(MAKE) -C tools compiled-judge-test
 endif
+
+.PHONY: clean-all
+clean-all: export HOST_CLEAN_REPOSITORY := $(if $(filter undefined,$(origin REPOSITORY)),$(CURDIR),$(value REPOSITORY))
+clean-all: export HOST_CLEAN_BASE := $(value BASE)
+clean-all: export HOST_CLEAN_FORCE := $(if $(filter undefined,$(origin FORCE)),0,$(value FORCE))
+clean-all: export HOST_CLEAN_VERBOSE := $(if $(filter undefined,$(origin VERBOSE)),0,$(value VERBOSE))
+clean-all: export HOST_CLEAN_AGE := $(if $(filter undefined,$(origin CLEAN_MIN_AGE_HOURS)),24,$(value CLEAN_MIN_AGE_HOURS))
+clean-all: export HOST_CLEAN_CODEX := $(if $(filter undefined,$(origin CLEAN_CODEX_HOME)),$(or $(value CODEX_HOME),$(value HOME)/.codex),$(value CLEAN_CODEX_HOME))
+clean-all: export HOST_CLEAN_SSHX := $(if $(filter undefined,$(origin CLEAN_SSHX_HOME)),$(or $(value SSHX_HOME),$(value HOME)/.sshx),$(value CLEAN_SSHX_HOME))
+clean-all: export HOST_CLEAN_TMP := $(value CLEAN_TMP_ROOT)
+clean-all:
+	@args=(clean --repository "$$HOST_CLEAN_REPOSITORY" --base "$$HOST_CLEAN_BASE" --min-age-hours "$$HOST_CLEAN_AGE"); \
+	case "$$HOST_CLEAN_FORCE" in 0) ;; 1) args+=(--delete);; *) echo 'FORCE must be 0 or 1' >&2; exit 64;; esac; \
+	case "$$HOST_CLEAN_VERBOSE" in 0) ;; 1) args+=(--verbose);; *) echo 'VERBOSE must be 0 or 1' >&2; exit 64;; esac; \
+	args+=(--codex-home "$$HOST_CLEAN_CODEX"); \
+	args+=(--sshx-home "$$HOST_CLEAN_SSHX"); \
+	if test -n "$$HOST_CLEAN_TMP"; then args+=(--tmp-root "$$HOST_CLEAN_TMP"); fi; \
+	exec mise --quiet -C Meta/host-clean-all exec http:trureturing-host-cleanup cargo:chrono-harness/chrono-harness-worktree -- /usr/bin/env -C "$$PWD" trureturing-host-cleanup "$${args[@]}"
