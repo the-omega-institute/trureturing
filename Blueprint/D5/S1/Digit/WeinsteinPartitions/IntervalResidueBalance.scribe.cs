@@ -52,7 +52,10 @@ internal sealed class IntervalResidueBalanceDocument : IScribeDocumentDefinition
                         + "number of parts. This identifies each residue count with the corresponding "
                         + "weighted recognizer count. If there is no interval partition, all three "
                         + "counts are zero."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("weinstein-2023-interval-partition-balance"),
+                    ResolutionKind.Proved))),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(
                 "D5/S1/Digit/WeinsteinPartitions/WeightedRecognizer"))

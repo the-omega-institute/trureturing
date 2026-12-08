@@ -22,6 +22,10 @@ $$\begin{aligned}\forall a \in \mathbb{N}, b \in \mathbb{N}, n \in \mathbb{N},\;
 
 *Proof.* Machine-checked in Lean as `D5/S1/Digit/WeinsteinPartitions/IntervalResidueBalance.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/weinstein-2023-interval-partition-balance` (proved) by `D5/S1/Digit/WeinsteinPartitions/IntervalResidueBalance.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"weinstein-2023-interval-partition-balance","declaration_gid":"D5/S1/Digit/WeinsteinPartitions/IntervalResidueBalance.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* F. V. Weinstein (2023). *On a theorem of J. Shallit concerning Fibonacci partitions*. DOI: [10.46298/cm.10769](https://doi.org/10.46298/cm.10769). URL: <https://arxiv.org/abs/2009.03725v5>.
