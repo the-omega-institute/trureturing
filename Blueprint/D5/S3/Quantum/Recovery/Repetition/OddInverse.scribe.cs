@@ -66,7 +66,7 @@ internal sealed class OddInverseDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), PriorArt,
                 Blocks(Paragraph(Text(
                     "Uniform syndrome probabilities admit the entire a = 0 arc, including the three distinct "
-                    + "channels (0,−b/2), (0,b/2) and (b,0). At five sites, b = 3/8, so the endpoints "
-                    + "include (0,±3/16) and (3/8,0)."))),
+                    + "channels (0,−b/2), (0,b/2) and (b,0). At five sites, b = 3/8. The arc has endpoints (0,±3/16) "
+                    + "and passes through (3/8,0) at maximum τ."))),
                 DescribeRole.Theorem))));
 }
