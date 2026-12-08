@@ -18,7 +18,7 @@ Each natural number from 1 through n−1 has multiplicity s. The sum adds multis
 
 **Definition 1.2 (Admissible submultisets).**
 
-$$\forall s \in \mathbb{N}, p \in \mathbb{N}, q \in \mathbb{N}, n \in \mathbb{N},\; \operatorname{family}\left(s, p, q, n\right) = \left\{F \in \operatorname{Multiset}\left(\mathbb{N}\right) \mid F \subseteq \operatorname{ground}\left(s, n\right) \land n \in F \land p \cdot \left|F\right| \le q \cdot \min \operatorname{support}\left(F\right)\right\}$$
+$$\forall s \in \mathbb{N}, p \in \mathbb{N}, q \in \mathbb{N}, n \in \mathbb{N},\; \operatorname{family}\left(s, p, q, n\right) = \left\{F \in \operatorname{Multiset}\left(\mathbb{N}\right) \mid (\forall x \in \mathbb{N},\; \operatorname{count}\left(x, F\right) \le \operatorname{count}\left(x, \operatorname{ground}\left(s, n\right)\right)) \land n \in F \land p \cdot \left|F\right| \le q \cdot \min \operatorname{support}\left(F\right)\right\}$$
 
 *Formalization.* `D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.family` (`✓ std3`).
 

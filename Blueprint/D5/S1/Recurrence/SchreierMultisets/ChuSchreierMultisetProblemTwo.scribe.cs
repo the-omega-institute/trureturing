@@ -97,7 +97,16 @@ internal sealed class ChuSchreierMultisetProblemTwoDocument : IScribeDocumentDef
     private static Formula Family()
     {
         Formula s = F.Id("s"), p = F.Id("p"), q = F.Id("q"), n = F.Id("n"), f = F.Id("F");
-        Formula condition = Seq(f, Sp, Subseteq, Sp, Call("ground", s, n), Sp, Land, Sp,
+        Formula x = F.Id("x");
+        Formula multiplicityContainment = new Formula.Bind(
+            FormulaQuantifier.ForAll,
+            FormulaIdentifier.Create("x"),
+            Naturals,
+            new Formula.Relation(
+                Call("count", x, f),
+                FormulaRelationOperator.LessThanOrEqual,
+                Call("count", x, Call("ground", s, n))));
+        Formula condition = Seq(Parenthesized(multiplicityContainment), Sp, Land, Sp,
             Member(n, f), Sp, Land, Sp, Multiply(p, Cardinality(f)), Sp, Le, Sp,
             Multiply(q, Seq(Min, Sp, Call("support", f))));
         return All([Nat("s"), Nat("p"), Nat("q"), Nat("n")],
