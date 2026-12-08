@@ -229,7 +229,7 @@ private theorem productTest_coordinate (a b c : Fin 2) :
   split_ifs <;> simp_all
 
 /-- At zero retention the update is determined by the initial product statistics. -/
-theorem zero_of_same_product_statistics {A B : Frame} (h : sameProductStatistics A B) :
+private theorem zero_of_same_product_statistics {A B : Frame} (h : sameProductStatistics A B) :
     nextFrame 0 A = nextFrame 0 B := by
   have hd : A.diag = B.diag := by
     funext i
@@ -302,7 +302,7 @@ private theorem product_kernel (M : Joint) (hM : Mᵀ = M)
       hsym (0, 1) (1, 0), hsym (0, 1) (1, 1), hsym (1, 0) (1, 1)]
 
 /-- Positivity on two states supported on opposite corners controls the hiddenPair coefficient. -/
-theorem hiddenPair_coefficient_abs_le_one (u : ℝ)
+private theorem hiddenPair_coefficient_abs_le_one (u : ℝ)
     (hu : ((1 : Joint) + u • hiddenPair).PosSemidef) :
     |u| ≤ 1 := by
   let plus : PairIndex → ℝ := fun i => if i = (0, 0) ∨ i = (1, 1) then 1 else 0
@@ -589,5 +589,28 @@ theorem sharp_third_Z_tomography_diameter (c : ℝ) :
   obtain ⟨h0, h1, ht0, ht1, hf, hg⟩ := three_rebit_witness c
   exact ⟨witness 0, witness 1,
     ⟨h0, ht0, hf 0⟩, ⟨h1, ht1, hf 1⟩, hg⟩
+
+/-- Real local product statistics determine every next density frame exactly at zero retention. -/
+theorem nextFrame_factors_iff_zero (c : ℝ) :
+    let update := fun A : Frame => nextFrame c A
+    (∀ A B : Frame, A.PosSemidef → A.trace = 1 → B.PosSemidef → B.trace = 1 →
+      sameProductStatistics A B → update A = update B) ↔ c = 0 := by
+  constructor
+  · intro h
+    obtain ⟨hA, hB, htA, htB, hstats, hgap⟩ := three_rebit_witness c
+    have hsame : sameProductStatistics (witness 0) (witness 1) := by
+      intro A B C hAs hBs hCs
+      exact (hstats 0 A B C hAs hBs hCs).trans (hstats 1 A B C hAs hBs hCs).symm
+    have heq := h (witness 0) (witness 1) hA htA hB htB hsame
+    change nextFrame c (witness 0) = nextFrame c (witness 1) at heq
+    rw [heq, sub_self] at hgap
+    have hden : 2 + c^2 ≠ 0 := ne_of_gt (by positivity)
+    have hc : c^2 = 0 := by
+      have hnum := (div_eq_zero_iff.mp hgap.symm).resolve_right hden
+      linarith only [hnum]
+    by_contra hne
+    exact pow_ne_zero 2 hne hc
+  · rintro rfl A B _ _ _ _ h
+    exact zero_of_same_product_statistics h
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitTomography

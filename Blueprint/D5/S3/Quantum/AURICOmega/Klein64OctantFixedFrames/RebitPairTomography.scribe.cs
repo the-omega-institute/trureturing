@@ -21,8 +21,9 @@ internal sealed class RebitPairTomographyDocument : IScribeDocumentDefinition
                         + "agree for every product of two real symmetric observables.")),
                     Paragraph(Text(
                         "Retain the diagonal, multiply the other entries by c, and divide "
-                        + "the square by its trace. The Z⊗Z output expectation for the minus "
-                        + "input exceeds the one for the plus input by 2c²/(2+c²)."))),
+                        + "the square by its trace. Subtract the Z⊗Z expectation of the plus input "
+                        + "from that of the minus input to get 2c²/(2+c²). "
+                        + "The gap is positive when c is nonzero."))),
                 DescribeRole.Theorem)),
         []));
 }

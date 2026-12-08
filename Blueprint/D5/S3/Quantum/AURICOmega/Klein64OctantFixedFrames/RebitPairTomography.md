@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitPairTomo
 
 The two inputs are the identity plus half the sum or difference of the XX and YY Pauli words, divided by four. Both are real rational positive semidefinite matrices of trace one. Their expectations agree for every product of two real symmetric observables.
 
-Retain the diagonal, multiply the other entries by c, and divide the square by its trace. The Z⊗Z output expectation for the minus input exceeds the one for the plus input by 2c²/(2+c²).
+Retain the diagonal, multiply the other entries by c, and divide the square by its trace. Subtract the Z⊗Z expectation of the plus input from that of the minus input to get 2c²/(2+c²). The gap is positive when c is nonzero.
 
 ## References
 

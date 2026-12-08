@@ -29,17 +29,18 @@ internal sealed class RebitTomographyDocument : IScribeDocumentDefinition
                         + "each four-dimensional diagonal block to be a scalar identity plus a "
                         + "multiple of the tensor of two skew matrices. Positivity bounds both "
                         + "coefficients. In the square, the cross-block contribution is the same "
-                        + "in both block traces and increases the normalization."))),
+                        + "in both block traces and contributes a nonnegative term to the normalization."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("zero-of-same-product-statistics"),
+            Describe.Lean(DescribeId.Create("next-frame-factors-iff-zero"),
                 DeclarationHandle.Create(
-                    "D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitTomography.zero_of_same_product_statistics"),
-                H("At zero retention the product statistics determine the full next matrix"),
+                    "D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitTomography.nextFrame_factors_iff_zero"),
+                H("Product statistics determine the next density matrix exactly at zero retention"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Two real matrices with the same expectations of all symmetric local product "
-                    + "tests have the same computational diagonal. At zero retention the two "
-                    + "normalized squares therefore agree as matrices."))),
+                    "At zero retention the computational diagonal determines the full next density "
+                    + "matrix. Real local product projectors determine this diagonal. At any "
+                    + "nonzero retention the attaining pair gives equal input product "
+                    + "statistics and distinct third-site output expectations."))),
                 DescribeRole.Theorem)),
         []));
 }
