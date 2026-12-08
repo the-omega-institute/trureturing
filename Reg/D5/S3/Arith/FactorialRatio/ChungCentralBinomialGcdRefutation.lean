@@ -89,7 +89,7 @@ namespace MaximumExistence
 open Classical
 
 abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature (ℕ × ℕ × ℕ)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℕ, Σ _ : ℕ, ℕ)
     (fun _ => ℕ) (fun _ => Bool)
 
 def actual : Realization signature :=
@@ -102,7 +102,7 @@ def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ n : ℕ, 2 ≤ n → ∃ P p e : ℕ, R.readout () (n, P, p) e = true
+  Law R := ∀ n : ℕ, 2 ≤ n → ∃ P p e : ℕ, R.readout () ⟨n, P, p⟩ e = true
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
@@ -116,7 +116,7 @@ private theorem dependence : ObservationalDependence signature actual := by
     intro q f hq hf h
     exact h
   have hbad : ¬ MaxPrimePower 2 2 2 0 := fun h => (by decide : ¬ 0 < 0) h.2.1
-  refine ⟨(2, 2, 2), 1, 0, ?_⟩
+  refine ⟨⟨2, 2, 2⟩, 1, 0, ?_⟩
   change @decide (MaxPrimePower 2 2 2 1) (Classical.propDecidable _) ≠
     @decide (MaxPrimePower 2 2 2 0) (Classical.propDecidable _)
   simp [hgood, hbad]
