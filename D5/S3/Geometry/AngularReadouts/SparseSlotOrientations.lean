@@ -129,8 +129,22 @@ theorem sparse_paths (ps : Pins n) (ws : List Window) :
           change (1+p (i.val+1)-p 0)-(1+p i.val-p 0)=_; abel
         rwa [sub]
 
-def checkBits (ps : Pins n) (ws : List Window) (bs : List Bool) : Bool :=
-  ((oriented ps.entries bs).bind fun es => solve (es++windowEquations n ws)).isSome
+def solveBits (ps : Pins n) (ws : List Window) (bs : List Bool) :=
+  (oriented ps.entries bs).bind fun es => solve (es++windowEquations n ws)
+
+def checkBits (ps : Pins n) (ws : List Window) (bs : List Bool) := (solveBits ps ws bs).isSome
+
+theorem solved_bits (ps : Pins n) (ws : List Window) (bs : List Bool) (h : checkBits ps ws bs=true) :
+    ∃ p, solveBits ps ws bs=some p ∧ models p (windowEquations n ws) ∧
+      ∀ x ∈ ps.entries, step (some x.2) (p (x.1.val+1)-p x.1.val) := by
+  cases hr : oriented ps.entries bs with
+    | none => simp [checkBits,solveBits,hr] at h
+    | some es =>
+      obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp (by simpa [checkBits,solveBits,hr] using h :
+        (solve (es++windowEquations n ws)).isSome=true)
+      have ok := (specification _).1 _ hp
+      obtain ⟨he,hw⟩ : models p es ∧ models p (windowEquations n ws) := by simpa only [models,List.forall_mem_append] using ok
+      exact ⟨p,by simp [solveBits,hr,hp],hw,(signs ..).mp ⟨bs,es,hr,he⟩⟩
 
 theorem certificate (ps : Pins n) (ws : List Window) :
     feasible ps.lookup ws ↔ ∃ bs, bs.length=width ps.entries ∧ checkBits ps ws bs=true := by
@@ -140,16 +154,9 @@ theorem certificate (ps : Pins n) (ws : List Window) :
     obtain ⟨bs,es,hr,edges⟩ := (signs ..).mpr pins
     have ok := (specification (es++windowEquations n ws)).2
       ⟨p,by simpa only [models,List.forall_mem_append] using And.intro edges windows⟩
-    exact ⟨bs,bit_length _ _ _ hr,by simpa [checkBits,hr] using ok⟩
+    exact ⟨bs,bit_length _ _ _ hr,by simpa [checkBits,solveBits,hr] using ok⟩
   · rintro ⟨bs,_,h⟩
-    cases hr : oriented ps.entries bs with
-    | none => simp [checkBits,hr] at h
-    | some es =>
-      obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp (by simpa [checkBits,hr] using h :
-        (solve (es++windowEquations n ws)).isSome=true)
-      have ok := (specification _).1 _ hp
-      obtain ⟨he,hw⟩ : models p es ∧ models p (windowEquations n ws) := by simpa only [models,List.forall_mem_append] using ok
-      exact ⟨p,hw,(signs ..).mp ⟨bs,es,hr,he⟩⟩
+    exact (solved_bits ps ws bs h).imp fun p hp => ⟨hp.2.1,hp.2.2⟩
 
 private def search (check : List Bool → Bool) : ℕ → List Bool → Bool
   | 0,bs => check bs

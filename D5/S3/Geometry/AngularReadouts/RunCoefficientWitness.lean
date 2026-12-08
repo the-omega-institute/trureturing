@@ -36,9 +36,9 @@ theorem modular_exact (M : ℕ) (xs : Input v) : modular M xs=multiplicity xs%M 
     obtain ⟨f,g,n⟩ := r
     simp [modular,multiplicity,Nat.powMod_def,ih,Nat.mul_mod]
 
-private noncomputable def index (e : Fin v → ℕ) : Fin v →₀ ℕ := Finsupp.equivFunOnFinite.symm e
+noncomputable def index (e : Fin v → ℕ) : Fin v →₀ ℕ := Finsupp.equivFunOnFinite.symm e
 
-private noncomputable def asRows (xs : Input v) : RayWitnessDegree.Rows (Fin v) :=
+noncomputable def asRows (xs : Input v) : RayWitnessDegree.Rows (Fin v) :=
   xs.map fun r => (fun s => monomial (index (r.1 s).2) ((r.1 s).1 : ℚ),r.2)
 
 theorem monomial_exact (xs : Input v) :

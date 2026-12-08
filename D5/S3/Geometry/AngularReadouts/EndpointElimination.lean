@@ -127,12 +127,12 @@ private theorem complete_fit (n : ℕ) (ws : List Window) (c : Fin 3) (fit : ∀
 def clip (n : ℕ) (w : Window) : Window :=
   ⟨(FreeSlotPrefixSum.cut n w.first).val,(FreeSlotPrefixSum.cut n (max w.last w.first)).val,w.color⟩
 
-private theorem fit_clipped (n : ℕ) (ws : List Window) : ∀ w ∈ ws.map (clip n), Fits n w := by
+theorem fit_clipped (n : ℕ) (ws : List Window) : ∀ w ∈ ws.map (clip n), Fits n w := by
   rintro _ hw
   obtain ⟨w,_,rfl⟩ := List.mem_map.mp hw
   simp [Fits,clip,FreeSlotPrefixSum.cut]
 
-private theorem same_tests (n : ℕ) (ws : List Window) (gs : List Gate) (len : gs.length=n) :
+theorem same_tests (n : ℕ) (ws : List Window) (gs : List Gate) (len : gs.length=n) :
     tests gs (ws.map (clip n)) ↔ tests gs ws := by
   subst n
   let a := gs.get

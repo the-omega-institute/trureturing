@@ -20,7 +20,7 @@ def cuts (n : ℕ) (ws : List Window) :=
 def witness (n : ℕ) (ws : List Window) (c : Fin 3) (p : ℕ → Fin 9) : Ray :=
   primitive (coords (compile c p 0 (cuts n ws)))
 
-private theorem covers (ws : List Window) (n : ℕ) (j : ℕ) :
+theorem covers (ws : List Window) (n : ℕ) (j : ℕ) :
     j ∈ 0::cuts n ws ↔ j=0 ∨ j=n ∨ ∃ w ∈ ws, j=w.first ∨ j=w.last := by
   have endpoint : j ∈ OptimalWindowPartition.endpoints ws.get ↔ ∃ w ∈ ws, j=w.first ∨ j=w.last := by
     simp only [OptimalWindowPartition.endpoints,Finset.mem_union,Finset.mem_image,Finset.mem_univ,true_and]
@@ -36,7 +36,7 @@ private theorem covers (ws : List Window) (n : ℕ) (j : ℕ) :
   simp only [cuts,List.mem_cons,Finset.mem_sort,Finset.mem_erase,Finset.mem_insert,endpoint]
   by_cases h : j=0 <;> simp [h]
 
-private theorem ordered (ws : List Window) (n : ℕ) : (0::cuts n ws).Pairwise (·<·) := by
+theorem ordered (ws : List Window) (n : ℕ) : (0::cuts n ws).Pairwise (·<·) := by
   apply List.pairwise_cons.mpr
   constructor
   · intro j hj
@@ -58,14 +58,16 @@ private theorem within (ws : List Window) (n : ℕ) (fit : ∀ w ∈ ws, Fits n 
   · exact (fit w mem).1.trans (fit w mem).2
   · exact (fit w mem).2
 
-theorem accepted (n : ℕ) (ws : List Window) (c : Fin 3) (p : ℕ → Fin 9)
-    (fit : ∀ w ∈ ws, Fits n w) (start : p 0=1)
-    (labels : ∀ w ∈ ws, p w.last-p w.first=obs w.color-1) :
-    BinaryDepthWindows.verify (3*n) (witness n ws c p) c ws=true := by
-  let as := compile c p 0 (cuts n ws)
+theorem read_cuts (n : ℕ) (ws : List Window) (c : Fin 3) (p : ℕ → Fin 9)
+    (pick : Picker) (ok : Valid pick) (fit : ∀ w ∈ ws, Fits n w) (start : p 0=1) :
+    let as := compile c p 0 (cuts n ws) pick
+    let ks := blocks as
+    primitiveRead (3*n) (primitive (coords as))=some (word ks) ∧
+      ∀ j ∈ 0::cuts n ws, prefixValue (gates c ks) j=p j := by
+  let as := compile c p 0 (cuts n ws) pick
   let ks := blocks as
   let gs := gates c ks
-  have r := realize c p 0 n (cuts n ws) (ordered ws n) (within ws n fit)
+  have r := realize c p 0 n (cuts n ws) (ordered ws n) (within ws n fit) pick ok
   change 0+gs.length≤n ∧ _ at r
   have atCut (j : ℕ) (hj : j ∈ 0::cuts n ws) : j≤gs.length ∧ prefixValue gs j=p j := by
     simpa only [Nat.zero_add,Nat.sub_zero,start,prefixValue,gs,ks,as] using r.2 j hj
@@ -74,12 +76,21 @@ theorem accepted (n : ℕ) (ws : List Window) (c : Fin 3) (p : ℕ → Fin 9)
   have words : (word ks).length=3*n := by
     rw [← len,gates_length]
     exact SortedRayRecords.word_size _
+  exact ⟨(primitive_iff ..).mpr ⟨words,congrArg primitive (coords_exact as)⟩,
+    fun j hj => (atCut j hj).2⟩
+
+theorem accepted (n : ℕ) (ws : List Window) (c : Fin 3) (p : ℕ → Fin 9)
+    (fit : ∀ w ∈ ws, Fits n w) (start : p 0=1)
+    (labels : ∀ w ∈ ws, p w.last-p w.first=obs w.color-1) :
+    BinaryDepthWindows.verify (3*n) (witness n ws c p) c ws=true := by
+  let ks := blocks (compile c p 0 (cuts n ws))
+  let gs := gates c ks
+  obtain ⟨read,atCut⟩ := read_cuts n ws c p _ (by exact SparseEndpointRay.default_valid) fit start
   apply (BinaryDepthWindows.verify_iff ..).mpr
-  refine ⟨word ks,ks,(primitive_iff ..).mpr ⟨words,?_⟩,SortedRayRecords.parse_word _,?_⟩
-  · exact congrArg primitive (coords_exact as)
+  refine ⟨word ks,ks,read,SortedRayRecords.parse_word _,?_⟩
   · intro w hw
-    have first := (atCut _ ((covers ws n _).mpr (Or.inr (Or.inr ⟨w,hw,Or.inl rfl⟩)))).2
-    have last := (atCut _ ((covers ws n _).mpr (Or.inr (Or.inr ⟨w,hw,Or.inr rfl⟩)))).2
+    have first := atCut _ ((covers ws n _).mpr (Or.inr (Or.inr ⟨w,hw,Or.inl rfl⟩)))
+    have last := atCut _ ((covers ws n _).mpr (Or.inr (Or.inr ⟨w,hw,Or.inr rfl⟩)))
     change (slice gs w).foldl accumulate 1=obs w.color
     rw [slice,endpoint_difference _ _ _ (fit w hw).1,first,last]
     have h := labels w hw
@@ -89,12 +100,12 @@ theorem accepted (n : ℕ) (ws : List Window) (c : Fin 3) (p : ℕ → Fin 9)
 
 def bitBound (n m : ℕ) := 2+(2*m+1)*(n.size+5)
 
-theorem bits (n : ℕ) (ws : List Window) (c : Fin 3) (p : ℕ → Fin 9)
-    (fit : ∀ w ∈ ws, Fits n w) :
-    (mass (witness n ws c p)).size≤bitBound n ws.length := by
-  let as := compile c p 0 (cuts n ws)
-  have size : as.length≤2*ws.length+1 := (compile_count ..).le.trans (cut_count ..)
-  have cap := compile_cap c p 0 n (cuts n ws) (fun j h => within ws n fit j (by simp [h]))
+theorem picked_bits (n : ℕ) (ws : List Window) (c : Fin 3) (p : ℕ → Fin 9)
+    (fit : ∀ w ∈ ws, Fits n w) (pick : Picker) :
+    (mass (primitive (coords (compile c p 0 (cuts n ws) pick)))).size≤bitBound n ws.length := by
+  let as := compile c p 0 (cuts n ws) pick
+  have size : as.length≤2*ws.length+1 := (compile_count c p 0 _ pick).le.trans (cut_count ..)
+  have cap := compile_cap c p 0 n (cuts n ws) (fun j h => within ws n fit j (by simp [h])) pick
   have massLe := mass_bound as n cap
   have down : mass (primitive (coords as))≤mass (coords as) := by
     unfold mass primitive
@@ -111,6 +122,10 @@ theorem bits (n : ℕ) (ws : List Window) (c : Fin 3) (p : ℕ → Fin 9)
   have up := down.trans (massLe.trans (Nat.mul_le_mul_left 3 (powLe.trans monotone)))
   have pos := Nat.two_pow_pos ((2*ws.length+1)*(n.size+5))
   omega
+
+theorem bits (n : ℕ) (ws : List Window) (c : Fin 3) (p : ℕ → Fin 9)
+    (fit : ∀ w ∈ ws, Fits n w) :
+    (mass (witness n ws c p)).size≤bitBound n ws.length := picked_bits n ws c p fit _
 
 theorem short_witness (n : ℕ) (ws : List Window) (c : Fin 3) (fit : ∀ w ∈ ws, Fits n w)
     (feasible : ∃ gs : List Gate, gs.length=n ∧ tests gs ws) :
