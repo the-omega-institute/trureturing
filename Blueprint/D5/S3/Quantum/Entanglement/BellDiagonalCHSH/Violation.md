@@ -14,7 +14,7 @@ $$cstar\le c<1\implies P(c)=1$$
 
 *Commentary.*
 
-At c = c*, each corner has one nonviolating state, its centroid, which has zero slice area. For c* < c < 1 the nonviolating set is empty in each corner.
+The critical concurrence c* is (3/√2−1)/2. At c = c*, each corner has one nonviolating state, its centroid, which has zero slice area. For c* < c < 1 the nonviolating set is empty in each corner.
 
 **Theorem 1.2 (The unique threshold state).**
 

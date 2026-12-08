@@ -63,11 +63,16 @@ internal sealed class SliceDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Slice.volume_slice_inter"),
                 H("Permutation-invariant area"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(
-                    F.Id("V"), F.Open, F.Id("I"), F.Open, F.Id("S"), F.Comma,
-                    F.Id("E"), F.Close, F.Close, F.Eq, F.D(6), F.Id("V"), F.Open,
+                    F.Id("MeasurableSet"), F.Open, F.Id("E"), F.Close, F.Comma,
+                    F.Open, F.Forall, F.Sp, F.Id("j"), F.Comma, F.Id("p"), F.Comma,
+                    F.Id("permute"), F.Open, F.Id("c"), F.Comma, F.Id("j"),
+                    F.Comma, F.Id("p"), F.Close, F.InMacro, F.Sp, F.Id("E"),
+                    F.Iff, F.Sp, F.Id("p"), F.InMacro, F.Sp, F.Id("E"), F.Close,
+                    F.Implies, F.Sp, F.Id("V"), F.Open, F.Id("I"), F.Open,
+                    F.Id("S"), F.Comma, F.Id("E"), F.Close, F.Close, F.Eq, F.D(6), F.Id("V"), F.Open,
                     F.Id("I"), F.Open, F.Id("ordered"), F.Open, F.Id("c"), F.Close,
                     F.Comma, F.Id("E"), F.Close, F.Close))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Write I for set intersection. For permutation-invariant measurable E, the six coordinate orderings cover its intersection with the slice S. The affine permutations preserve planar area, and two sectors can intersect only on lines of measure zero."))),
+                Blocks(Paragraph(Text("Write I for set intersection and S for slice(c). The index j runs over the six permutations and p runs over the plane chart. For measurable E satisfying the displayed invariance, the six coordinate orderings cover the intersection. The affine permutations preserve planar area, and two sectors can intersect only on lines of measure zero."))),
                 DescribeRole.Theorem))));
 }

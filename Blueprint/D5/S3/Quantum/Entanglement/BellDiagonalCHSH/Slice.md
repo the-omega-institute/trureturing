@@ -46,7 +46,7 @@ The determinant of the orthogonal map has absolute value one. Integrating the li
 
 **Theorem 1.4 (Permutation-invariant area).**
 
-$$V(I(S,E))=6V(I(ordered(c),E))$$
+$$MeasurableSet(E),(\forall j,p,permute(c,j,p)\in E\iff p\in E)\implies V(I(S,E))=6V(I(ordered(c),E))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Slice.volume_slice_inter` (`✓ std3`). ∎
 
@@ -54,7 +54,7 @@ $$V(I(S,E))=6V(I(ordered(c),E))$$
 
 *Commentary.*
 
-Write I for set intersection. For permutation-invariant measurable E, the six coordinate orderings cover its intersection with the slice S. The affine permutations preserve planar area, and two sectors can intersect only on lines of measure zero.
+Write I for set intersection and S for slice(c). The index j runs over the six permutations and p runs over the plane chart. For measurable E satisfying the displayed invariance, the six coordinate orderings cover the intersection. The affine permutations preserve planar area, and two sectors can intersect only on lines of measure zero.
 
 ## References
 

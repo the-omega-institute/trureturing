@@ -6,7 +6,7 @@ Area of a triangle clipped by a disk.
 
 **Theorem 1.1 (Area from interval sections).**
 
-$$a\le b,f\ge0\implies V(G(a,b,f))=integral(a,b,f)$$
+$$a\le b,Continuous(f),(\forall x\in Icc(a,b),f(x)\ge0)\implies V(G(a,b,f))=ofReal(integral(a,b,f))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/BellDiagonalCHSH/DiskTriangle.volume_underGraph` (`✓ std3`). ∎
 
@@ -14,7 +14,7 @@ $$a\le b,f\ge0\implies V(G(a,b,f))=integral(a,b,f)$$
 
 *Commentary.*
 
-Fubini integrates the Lebesgue length of each vertical interval. The height is continuous and nonnegative on the base interval.
+Fubini integrates the Lebesgue length of each vertical interval. The height is continuous on ℝ and nonnegative on the closed base interval Icc(a,b). The measure V uses extended nonnegative reals, and ofReal is the map ENNReal.ofReal from the real interval integral.
 
 **Theorem 1.2 (Area of the triangle).**
 

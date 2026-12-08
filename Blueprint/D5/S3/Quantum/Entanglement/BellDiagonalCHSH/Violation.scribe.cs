@@ -17,7 +17,7 @@ internal sealed class ViolationDocument : IScribeDocumentDefinition
                     F.Id("cstar"), F.Le, F.Sp, F.Id("c"), F.Lt, F.D(1), F.Implies, F.Sp,
                     F.Id("P"), F.Open, F.Id("c"), F.Close, F.Eq, F.D(1)))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("At c = c*, each corner has one nonviolating state, its centroid, which has zero slice area. For c* < c < 1 the nonviolating set is empty in each corner."))),
+                Blocks(Paragraph(Text("The critical concurrence c* is (3/√2−1)/2. At c = c*, each corner has one nonviolating state, its centroid, which has zero slice area. For c* < c < 1 the nonviolating set is empty in each corner."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("threshold-sublevel"),

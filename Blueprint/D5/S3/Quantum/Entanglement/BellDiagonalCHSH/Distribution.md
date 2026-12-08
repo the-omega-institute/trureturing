@@ -36,9 +36,11 @@ $$0<c<1\implies F(c,R)=0(R\le A),1(U\le R),12(3(k-A)^2/2+J(m)-J(k))/(1-c)^2(A<R<
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Ryszard Horodecki, Paweł Horodecki, Michał Horodecki (1995). *Violating Bell inequality by mixed spin-1/2 states - necessary and sufficient condition*. DOI: [10.1016/0375-9601(95)00214-N](https://doi.org/10.1016/0375-9601(95)00214-N). URL: <https://www.sciencedirect.com/science/article/pii/037596019500214N>.
+
 *Commentary.*
 
-Below or at the lower support endpoint the sublevel area is zero. At or above the upper support endpoint it is full. Between the endpoints, k is the larger quadratic root (9A + sqrt(10R squared - 9A squared)) / 10 and m is min(B, R). J is the circular primitive from the triangle and disk construction. The Horodecki criterion identifies the spectral score with half of the optimized spin CHSH value.
+Set A = √2(1+2c)/3, B = (1+c)/√2 and U = √(1+c²). The radius R is real. Between the support endpoints, k = (9A + √(10R²−9A²))/10 and m = min(B,R). In the displayed formula J(u) = (u√(R²−u²) + R² arcsin(u/R))/2 on 0 ≤ u ≤ R. The cited Horodecki criterion identifies the spectral score with half of the optimized spin CHSH value.
 
 ## References
 

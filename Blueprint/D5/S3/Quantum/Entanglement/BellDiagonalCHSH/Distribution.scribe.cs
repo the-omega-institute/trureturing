@@ -47,7 +47,7 @@ internal sealed class DistributionDocument : IScribeDocumentDefinition
                     F.Close, F.Close, F.Slash, F.Open, F.D(1), F.Minus,
                     F.Id("c"), F.Close, F.Caret, F.D(2), F.Open, F.Id("A"),
                     F.Lt, F.Id("R"), F.Lt, F.Id("U"), F.Close))),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Below or at the lower support endpoint the sublevel area is zero. At or above the upper support endpoint it is full. Between the endpoints, k is the larger quadratic root (9A + sqrt(10R squared - 9A squared)) / 10 and m is min(B, R). J is the circular primitive from the triangle and disk construction. The Horodecki criterion identifies the spectral score with half of the optimized spin CHSH value."))),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/ProcessReconstruction/horodecki1995violating")),
+                Blocks(Paragraph(Text("Set A = √2(1+2c)/3, B = (1+c)/√2 and U = √(1+c²). The radius R is real. Between the support endpoints, k = (9A + √(10R²−9A²))/10 and m = min(B,R). In the displayed formula J(u) = (u√(R²−u²) + R² arcsin(u/R))/2 on 0 ≤ u ≤ R. The cited Horodecki criterion identifies the spectral score with half of the optimized spin CHSH value."))),
                 DescribeRole.Theorem))));
 }
