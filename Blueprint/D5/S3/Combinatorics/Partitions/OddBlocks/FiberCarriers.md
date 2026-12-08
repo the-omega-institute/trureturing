@@ -58,7 +58,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/OddBlocks/FiberCarriers.tail_iff
 
 *Commentary.*
 
-At positive block count the final minimum has the parity of the final block index. Subtracting its position from the ground-set size gives the excess parity.
+At positive block count the final minimum has the parity of the final block index. For a ground set of size n with final minimum at zero-based position p, the number of labels strictly after p is n − 1 − p and has the same parity as the excess m.
 
 ## References
 

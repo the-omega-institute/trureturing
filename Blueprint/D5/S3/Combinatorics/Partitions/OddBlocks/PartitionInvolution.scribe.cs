@@ -43,17 +43,22 @@ internal sealed class PartitionInvolutionDocument : IScribeDocumentDefinition
         var m = V("m");
         var r = V("r");
         var p = V("p");
+        var pairs = Call("PartitionPairs", r, m);
         var i = Call("partitionInvolute", p);
+        var forEachPair = Seq(Forall, Sp, p, Colon, Sp, pairs, Comma, Sp);
         Formula? formula = name switch
         {
-            "partitionInvolute" => Seq(Call("PartitionPairs", r, m), Sp, To, Sp, Call("PartitionPairs", r, m)),
-            "partitionInvolute_involutive" => Equal(Call("partitionInvolute", Call("partitionInvolute", p)), p),
-            "partitionInvolute_sign_flip" => Seq(NotEqual(i, p), Sp, To, Sp, Equal(Call("sign", i), Seq(Minus, Call("sign", p)))),
-            "partitionInvolute_fixed_sign" => Seq(Equal(i, p), Sp, To, Sp, Equal(Call("sign", p), D(1))),
+            "partitionInvolute" => Seq(pairs, Sp, To, Sp, pairs),
+            "partitionInvolute_involutive" => Seq(forEachPair, Equal(Call("partitionInvolute", i), p)),
+            "partitionInvolute_sign_flip" => Seq(forEachPair, NotEqual(i, p), Sp, To, Sp,
+                Equal(Call("sign", i), Seq(Minus, Call("sign", p)))),
+            "partitionInvolute_fixed_sign" => Seq(forEachPair, Equal(i, p), Sp, To, Sp,
+                Equal(Call("sign", p), D(1))),
             "partitionFixedEquiv" => Seq(Call("FixedPairs", r, m), Sp, Equiv, Sp, Call("EvenMinimumPartition", r, m)),
             _ => null
         };
-        return formula is null ? StatementSource.WithoutFormula() : StatementSource.FromAuthor(Disp(formula));
+        return formula is null ? StatementSource.WithoutFormula() : StatementSource.FromAuthor(
+            Disp(Seq(Forall, Sp, r, Comma, Sp, m, Colon, Sp, Mathbb, Grp(V("N")), Comma, Sp, formula)));
     }
 
     private static Formula V(string name) => StrataLint.Scribe.FormulaDsl.Id(name);

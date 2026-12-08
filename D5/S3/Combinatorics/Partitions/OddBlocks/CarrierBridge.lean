@@ -371,12 +371,6 @@ theorem literal_q94_iff (m r : ℕ) :
         have ht := Fibers.target_zero_blocks_empty m hm'
         exact ⟨fun Q => (hs.false Q).elim, fun P => (ht.false P).elim⟩
 
-theorem smallest_literal_fiber_card
-    (f : Fibers.Source 1 1 → Fibers.LiteralTarget 1 1) :
-    Nat.card {Q : Fibers.Source 1 1 // f Q = Fibers.smallestLiteralTarget} = 0 := by
-  have hs := Fibers.smallest_literal_counterexample.1
-  exact Nat.card_eq_zero.mpr (Or.inl ⟨fun Q => hs.false Q.val⟩)
-
 /-- The printed Q9.4 claim with minima parity alone. -/
 def literalClaim : Prop := ∀ m r : ℕ, Fibers.LiteralUniformFibers m r
 
@@ -384,7 +378,7 @@ def literalClaim : Prop := ∀ m r : ℕ, Fibers.LiteralUniformFibers m r
 theorem literal_q94_false : ¬ literalClaim := by
   intro H
   obtain ⟨f, hf⟩ := H 1 1
-  have hs := Fibers.odd_excess_empty 1 1 (by decide)
+  have hs := Fibers.smallest_literal_counterexample.1
   have he : IsEmpty {Q : Fibers.Source 1 1 // f Q = Fibers.smallestLiteralTarget} :=
     ⟨fun Q => hs.false Q.val⟩
   have h := hf Fibers.smallestLiteralTarget

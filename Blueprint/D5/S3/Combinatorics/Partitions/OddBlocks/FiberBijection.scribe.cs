@@ -35,14 +35,20 @@ internal sealed class FiberBijectionDocument : IScribeDocumentDefinition
         var r = V("r");
         var p = V("P");
         var f = V("f");
+        var q = V("Q");
+        var source = Call("Source", m, r);
+        var target = Call("Target", m, r);
+        var fiber = Seq(OpenBrace, q, Colon, Sp, source, Sp, Mid, Sp, Equal(Call("f", q), p), CloseBrace);
         var bits = Seq(Open, Call("Fin", m), Sp, To, Sp, V("Bool"), Close);
         Formula? formula = name switch
         {
-            "q94Equiv" => Seq(Call("Source", m, r), Sp, Equiv, Sp, Call("Target", m, r), Sp, Times, Sp, bits),
-            "q94_even_tail" => Seq(Exists, Sp, f, Colon, Sp, Call("Source", m, r), Sp, To, Sp, Call("Target", m, r), Comma, Sp, Forall, Sp, p, Colon, Sp, Call("Target", m, r), Comma, Sp, Equal(Call("card", Call("fiber", f, p)), new Formula.Power(D(2), m))),
+            "q94Equiv" => Seq(source, Sp, Equiv, Sp, target, Sp, Times, Sp, bits),
+            "q94_even_tail" => Seq(Exists, Sp, f, Colon, Sp, source, Sp, To, Sp, target, Comma, Sp,
+                Forall, Sp, p, Colon, Sp, target, Comma, Sp, Equal(Call("card", fiber), new Formula.Power(D(2), m))),
             _ => null
         };
-        return formula is null ? StatementSource.WithoutFormula() : StatementSource.FromAuthor(Disp(formula));
+        return formula is null ? StatementSource.WithoutFormula() : StatementSource.FromAuthor(
+            Disp(Seq(Forall, Sp, m, Comma, Sp, r, Colon, Sp, Mathbb, Grp(V("N")), Comma, Sp, formula)));
     }
 
     private static Formula V(string name) => StrataLint.Scribe.FormulaDsl.Id(name);
