@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - documented-check-fast-history
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'documented-check-fast-history' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,47 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  check-fast-original:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'documented-check-fast-history' && github.ref == 'refs/heads/integration-ci-documented-check-fast-history-d331179f0b'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 75
+    permissions: {contents: read}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {number: 226, revision: a8ae5a8cdd44d337585b0df1b9cb5a1ac9107413}
+          - {number: 229, revision: 85857ce8e90e3141aac4f78b7af74303c9209a1c}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with: {global-json-file: global.json}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - name: Measure the original published Make entry and every actual test result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_RESULTS_DIRECTORY: ${{ runner.temp }}/check-fast/trx
+          DOTNET_NOLOGO: '1'
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/check-fast"
+          python3 .github/scripts/install-tools.py --archive-only
+          cp Meta/tools-release.json "$RUNNER_TEMP/check-fast/pin.json"
+          git rev-parse HEAD > "$RUNNER_TEMP/check-fast/revision"
+          rc=0
+          make --no-print-directory -C tools check-fast > "$RUNNER_TEMP/check-fast/original.stdout" 2> "$RUNNER_TEMP/check-fast/original.stderr" || rc=$?
+          echo "$rc" > "$RUNNER_TEMP/check-fast/exit"
+          tail -20 "$RUNNER_TEMP/check-fast/original.stdout"
+          cat "$RUNNER_TEMP/check-fast/original.stderr"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: original-check-fast-${{ matrix.number }}
+          path: ${{ runner.temp }}/check-fast
           if-no-files-found: error
