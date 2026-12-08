@@ -7,7 +7,6 @@ doi: 10.48550/arXiv.2612.11603
 url: https://arxiv.org/abs/2612.11603v1
 claim: "Conjecture 5.2 asserts the central coprime binomial gcd equals np for every odd non-prime-power n > 2. The concluding Problem asks whether infinitely many even exceptions lie outside the form 2^r + 2."
 strata_touched:
-  - D5/S3/Arith/FactorialRatio/ChungCentralBinomialBand
   - D5/S3/Arith/FactorialRatio/ChungCentralBinomialGcdRefutation
   - D5/S3/Arith/FactorialRatio/ChungEvenCentralBinomialGcdInfinitude
 license: citation-only
@@ -27,6 +26,8 @@ https://arxiv.org/abs/2612.11603v1
 - The infinitude clause of the concluding Problem is in §5 on page 11. [arXiv v1, page 11](https://arxiv.org/pdf/2612.11603v1#page=11)
 
 ## Source statements
+
+The common definitions are formalized in `D5/S3/Arith/FactorialRatio/ChungEvenCentralBinomialGcdInfinitude`.
 
 Chung defines the central band in terms of the largest prime power $P=p^e\le n$ and the lower edge $b(n)=n-P$. On pages 2–3 the set $B_1(n)$ consists of the binomial coefficients $\binom{n}{k}$ for $b(n)<k<P$ and $\gcd(n,k)=1$.
 

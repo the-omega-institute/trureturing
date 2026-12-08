@@ -18,7 +18,7 @@ Chan-Liang Chung, arXiv:2612.11603v1, §5, [page 11](https://arxiv.org/pdf/2612.
 
 The set consists of natural n with `2 ≤ n`, `Even n`, `¬ IsPrimePow n`, `∀ s : ℕ, n ≠ 2 ^ s + 2`, and `∀ P p e, MaxPrimePower n P p e → (B1 n P).gcd id ≠ n * p`. The number two is itself a prime power, so the lower bound agrees with the original domain.
 
-The common `MaxPrimePower` predicate requires a prime base, positive exponent, power equality, upper bound by n, and maximality among all such prime powers. `B1` is the finite image of the binomial coefficient on the strict central band with indices coprime to n. The gcd is the natural-number finite gcd.
+In the [even infinitude module](../Blueprint/D5/S3/Arith/FactorialRatio/ChungEvenCentralBinomialGcdInfinitude.md), the common `MaxPrimePower` predicate requires a prime base, positive exponent, power equality, upper bound by n, and maximality among all such prime powers. `B1` is the finite image of the binomial coefficient on the strict central band with indices coprime to n. The gcd is the natural-number finite gcd.
 
 ## Motivation
 
@@ -40,7 +40,7 @@ The argument requires the maximal prime-power bound, the digit obstruction for e
 
 The declaration `result` proves `Set.Infinite` of the exact even exceptional set. Its unbounded construction proves existence of a larger row for every natural cutoff. The corresponding Scribe binds the result to this problem with resolution Proved. The source note is [chung2026centralbinomialgcd](../Library/Digit/chung2026centralbinomialgcd.md).
 
-The separate stronger proof for the same unbounded construction gives maximum existence and a nonempty band for every maximum, using $k=2\cdot 2^a+1$ and $5k-2n=1$.
+For each constructed row, `max_exists` supplies a maximal prime power. The index $k=2\cdot 2^a+1$ lies in the strict band for every maximum and is coprime to $n$ by $5k-2n=1$. The four-slot audit for `D5/S3/Arith/FactorialRatio/ChungEvenCentralBinomialGcdInfinitude.max_exists` is tracked in [#41781](https://github.com/the-omega-institute/trureturing/issues/41781).
 
 ## Triage
 

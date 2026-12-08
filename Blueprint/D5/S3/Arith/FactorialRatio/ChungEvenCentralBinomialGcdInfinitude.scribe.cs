@@ -13,10 +13,48 @@ internal sealed class ChungEvenCentralBinomialGcdInfinitudeDocument : IScribeDoc
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Infinitely many even central coprime binomial gcd exceptions lie outside the family 2^s+2.",
         H("Infinitely many even central binomial gcd exceptions"), Blocks(
+            Node("MaxPrimePower", "Largest prime power", MaxDefinition(),
+                "The paper writes P = p^e for the largest prime power at most n, with p prime and e positive. The lower edge of the central band is n-P.",
+                DescribeRole.Definition),
+            Node("B1", "Central coprime binomial coefficients", BandDefinition(),
+                "The finite set is the image of the admissible lower indices under the binomial coefficient. Both band inequalities are strict, and coprimality is with the row index.",
+                DescribeRole.Definition),
+            Node("mem_B1_iff", "Membership in the central band", BandMembership(),
+                "When P is at most n, a member of the finite image has exactly the indicated index description. The inequalities already imply the index lies in the natural range."),
+            Node("max_exists", "Existence of a maximal prime power",
+                All("n", Imp(Le(D(2), V("n")), Ex("P", Ex("p", Ex("e", MaxPower(V("n"), V("P"), V("p"), V("e"))))))),
+                "The finite set of prime powers at most n contains two. Its maximum supplies P and a prime base with positive exponent."),
             Node("result", "Infinitude of the other even exceptions", Infinitude(),
                 "For every cutoff, take an odd t at least five and the first positive j for which three to the power 9j exceeds two to the power t+14j. The ratio at this crossing is less than five quarters. For r=t+14j and a=r-2, the even row n=5*2^a+2 admits a power of three strictly between 2^r and n. Every maximal prime power lies above 2^r and below the next power of two, so its prime base is odd. Binary Lucas congruences force every admissible predecessor coefficient to be even. The binomial multiplicative identity yields divisibility by four throughout the band, while the product np has only one factor of two. Arbitrarily large cutoffs give the asserted infinite set.",
                 resolution: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("chung-2026-central-binomial-gcd-even-infinitude"), ResolutionKind.Proved)))));
+
+    private static Formula MaxDefinition()
+    {
+        var n = V("n"); var P = V("P"); var p = V("p"); var e = V("e");
+        var q = V("q"); var f = V("f");
+        return All("n", All("P", All("p", All("e", BiImp(MaxPower(n,P,p,e),
+            And(Call("Nat.Prime", p), Lt(D(0),e), Eq(P,Pow(p,e)), Le(P,n),
+                All("q", All("f", Imp(Call("Nat.Prime",q), Imp(Lt(D(0),f),
+                    Imp(Le(Pow(q,f),n), Le(Pow(q,f),P))))))))))));
+    }
+
+    private static Formula BandDefinition()
+    {
+        var n = V("n"); var p = V("P"); var k = V("k");
+        return All("n", All("P", Eq(Band(n,p),
+            Seq(OpenBrace, Call("Nat.choose",n,k), Sp, Mid, Sp,
+                k, Sp, InMacro, Sp, Call("Finset.range",Add(n,D(1))), Comma, Sp,
+                And(Lt(Sub(n,p),k), Lt(k,p), Call("Nat.Coprime",n,k)), CloseBrace))));
+    }
+
+    private static Formula BandMembership()
+    {
+        var n = V("n"); var p = V("P"); var a = V("a"); var k = V("k");
+        return All("n", All("P", All("a", Imp(Le(p,n), BiImp(Mem(a,Band(n,p)),
+            Ex("k", And(Lt(Sub(n,p),k), Lt(k,p), Call("Nat.Coprime",n,k),
+                Eq(Call("Nat.choose",n,k),a))))))));
+    }
 
     private static Formula Infinitude()
     {
@@ -29,7 +67,7 @@ internal sealed class ChungEvenCentralBinomialGcdInfinitudeDocument : IScribeDoc
 
     private static DocumentBlock Node(string name, string title, Formula formula, string prose,
         DescribeRole role = DescribeRole.Theorem, OpenProblemResolutionClaim? resolution = null) =>
-        Describe.Lean(DescribeId.Create("chung-even-" + name.Replace("_", "-").ToLowerInvariant()),
+        Describe.Lean(DescribeId.Create((name == "result" ? "chung-even-" : "chung-") + name.Replace("_", "-").ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + name), H(title), StatementSource.FromAuthor(Disp(formula)),
             AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(prose))), role,
             openProblemResolutionClaim: resolution);
@@ -68,6 +106,11 @@ internal sealed class ChungEvenCentralBinomialGcdInfinitudeDocument : IScribeDoc
     }
     private static Formula Imp(Formula x, Formula y) => Seq(P(x), Sp, Implies, Sp, P(y));
     private static Formula Not(Formula x) => Seq(Neg, P(x));
+    private static Formula Ex(string name, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create(name), Nat(), body);
+    private static Formula Sub(Formula x, Formula y) => new Formula.Binary(x, FormulaBinaryOperator.Subtract, y);
+    private static Formula BiImp(Formula x, Formula y) => Seq(P(x), Sp, F.Iff, Sp, P(y));
+    private static Formula Mem(Formula x, Formula y) => Seq(x, Sp, InMacro, Sp, y);
     private static Formula Band(Formula n, Formula p) => Call("B1", n, p);
     private static Formula MaxPower(Formula n, Formula P, Formula p, Formula e) =>
         Call("MaxPrimePower", n, P, p, e);

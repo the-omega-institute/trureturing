@@ -18,7 +18,7 @@ Chan-Liang Chung, arXiv:2612.11603v1, §5, [page 10](https://arxiv.org/pdf/2612.
 
 The universal quantifier ranges over natural n greater than two, odd and not a prime power. For every maximal triple `P p e`, the asserted equality is `(B1 n P).gcd id = n * p`.
 
-The common `MaxPrimePower` predicate requires a prime base, positive exponent, power equality, upper bound by n, and maximality among all such prime powers. `B1` is the finite image of the binomial coefficient on the strict central band with indices coprime to n. The gcd is the natural-number finite gcd.
+In the [even infinitude module](../Blueprint/D5/S3/Arith/FactorialRatio/ChungEvenCentralBinomialGcdInfinitude.md), the common `MaxPrimePower` predicate requires a prime base, positive exponent, power equality, upper bound by n, and maximality among all such prime powers. `B1` is the finite image of the binomial coefficient on the strict central band with indices coprime to n. The gcd is the natural-number finite gcd.
 
 ## Motivation
 
@@ -30,7 +30,7 @@ The literature screen and exact source clause are recorded in [#41757](https://g
 
 ## Route
 
-At $n=3^{21}+3^6+3=10460353935$, a certified prime $10460353697$ bounds the maximal power. The predecessor row has only twelve possible index digit tuples with binomial coefficient indivisible by three. They violate the central band or coprimality. The binomial multiplicative identity gives divisibility by nine across the entire band, while $9$ does not divide $np$.
+At $n=3^{21}+3^6+3=10460353935$, the certified prime $10460353697$ is a lower bound on the maximal power, and neither $n$ nor $n-1$ is a prime power. The predecessor row has only twelve possible index digit tuples with binomial coefficient indivisible by three. They violate the central band or coprimality. The binomial multiplicative identity gives divisibility by nine across the entire band, while $9$ does not divide $np$.
 
 ## Falsifier
 

@@ -17,7 +17,7 @@ internal sealed class ChungCentralBinomialGcdRefutationDocument : IScribeDocumen
                 "Chung's Conjecture 5.2 on page 10 asserts that for every odd integer n greater than two that is not a prime power, the gcd of B1 is np.",
                 DescribeRole.Definition),
             Node("result", "Counterexample to Conjecture 5.2", Not(OddClaim()),
-                "Put n = 10460353935. A Lucas primality certificate for 10460353697 bounds every maximal prime power below n-1 and forces its base away from three. The ternary digits of n-1 restrict indices with a predecessor coefficient indivisible by three to twelve possibilities. Every such index violates the strict band or coprimality. Consequently nine divides every central coprime coefficient by the binomial multiplicative identity, whereas nine does not divide np.",
+                "Put n = 10460353935. The Lucas primality certificate for Q = 10460353697 gives Q at most P by maximality. Both n and n-1 fail to be prime powers, so P is at most n-2. Since 3^21 < Q and n < 3^22, P cannot have base three. The ternary digits of n-1 restrict indices with a predecessor coefficient indivisible by three to twelve possibilities. Every such index violates the strict band or coprimality. Consequently nine divides every central coprime coefficient by the binomial multiplicative identity, whereas nine does not divide np.",
                 resolution: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("chung-2026-central-binomial-gcd-conjecture-5-2"), ResolutionKind.Refuted)))));
 

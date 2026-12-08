@@ -6,7 +6,7 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Arith/FactorialRatio/ChungCentralBinomialGcdRefutation.claim; result=D5/S3/Arith/FactorialRatio/ChungCentralBinomialGcdRefutation.result; claim=D5/S3/Arith/FactorialRatio/ChungCentralBinomialGcdRefutation.claim
    digest: The odd central coprime binomial gcd conjecture fails at 10460353935. -/
 
-import D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand
+import D5.S3.Arith.FactorialRatio.ChungEvenCentralBinomialGcdInfinitude
 import Mathlib.Algebra.GCDMonoid.Finset
 import Mathlib.Data.Nat.Choose.Lucas
 import Mathlib.NumberTheory.LucasPrimality
@@ -19,7 +19,7 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation
 
-open ChungCentralBinomialBand (MaxPrimePower B1 mem_B1_iff max_exists)
+open ChungEvenCentralBinomialGcdInfinitude (MaxPrimePower B1 mem_B1_iff max_exists)
 
 private abbrev N : ℕ := 10460353935
 private abbrev Q : ℕ := 10460353697
