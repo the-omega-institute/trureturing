@@ -22,11 +22,11 @@ private theorem attained (qs : List (Check (Fin n))) (r : Option (Fin n)) :
     r ∈ roots qs ↔ ∃ v, rootMap qs (some v)=some r := by simp [roots]
 
 private def indicator (q : Check (Option (Fin n))) : Factor (Option (Fin n)) R :=
-  ⟨q.src,q.dst,fun x y => if allows q.gap (y-x) then 1 else 0⟩
+  ⟨q.src,q.dst,.input (fun x y => if allows q.gap (y-x) then 1 else 0)⟩
 
 private def factors (qs : List (Check (Fin n))) (w : Fin n → Fin 9 → R) :=
   (residual qs).map indicator ++ List.ofFn (fun v : Fin n =>
-    (⟨none,rootMap qs (some v),fun _ x => w v x⟩ : Factor (Option (Fin n)) R))
+    (⟨none,rootMap qs (some v),.input (fun _ x => w v x)⟩ : Factor (Option (Fin n)) R))
 
 def compute (qs : List (Check (Fin n))) (w : Fin n → Fin 9 → R) :=
   StarWidthTwoSum.run (roots qs) (factors qs w)
@@ -41,8 +41,8 @@ private theorem checks_product (rows : List (Check (Option (Fin n)))) (c : Optio
     change evaluate (indicator q) c * product (rows.map indicator) c = _
     rw [ih]
     have entry : evaluate (indicator (R:=R) q) c = if passes c q then 1 else 0 := by
-      unfold evaluate indicator passes
-      split <;> simp_all
+      change (if allows q.gap _ then 1 else 0) = _
+      by_cases ok : passes c q <;> simp_all [passes,indicator]
     rw [entry]
     simp only [List.forall_mem_cons]
     by_cases left : passes c q <;> by_cases right : ∀ p ∈ rows, passes c p <;> simp [left,right]
@@ -55,7 +55,7 @@ private theorem factors_eval (qs : List (Check (Fin n))) (w : Fin n → Fin 9 �
   unfold factors
   rw [show ∀ (a b : List (Factor (Option (Fin n)) R)), product (a++b) c = product a c * product b c by
     intro a b; simp [product],checks_product]
-  split <;> simp_all [product,List.map_ofFn,List.prod_ofFn,evaluate,pullback]
+  split <;> simp_all [product,List.map_ofFn,List.prod_ofFn,evaluate,Table.read,pullback]
 
 private theorem indicator_sum {A : Type} [Fintype A] (P : A → Prop) [DecidablePred P] [Fintype {a // P a}] (F : A → R) :
     (∑ a, if P a then F a else 0) = ∑ s : {a // P a}, F s.val := by

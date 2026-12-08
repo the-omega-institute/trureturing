@@ -12,12 +12,27 @@ open MixedStarGaps
 set_option autoImplicit false
 variable {V R : Type} [DecidableEq V] [CommSemiring R]
 
+/-- Base factors may use a formula. Messages store their entries as first-order data,
+so looking up a value cannot rebuild the preceding message. -/
+inductive Table (R : Type) where
+  | input (f : Fin 9 → Fin 9 → R)
+  | scalar (s : R)
+  | unary (row : Vector R 9)
+  | binary (rows : Vector (Vector R 9) 9)
+
+def Table.read (t : Table R) (x y : Fin 9) : R :=
+  match t with
+  | .input f => f x y
+  | .scalar s => s
+  | .unary row => row[x.val]
+  | .binary rows => rows[x.val][y.val]
+
 structure Factor (V R : Type) where
   left : Option V
   right : Option V
-  table : Fin 9 → Fin 9 → R
+  table : Table R
 
-def evaluate (f : Factor V R) (c : V → Fin 9) := f.table (value c f.left) (value c f.right)
+def evaluate (f : Factor V R) (c : V → Fin 9) := f.table.read (value c f.left) (value c f.right)
 
 def product (fs : List (Factor V R)) (c : V → Fin 9) := (fs.map (fun f => evaluate f c)).prod
 
@@ -45,11 +60,11 @@ private theorem covered (v u : V) (fs : List (Factor V R)) (a b : Option V)
   grind
 
 /-- Materialize messages once. Unused endpoints always carry the fixed residue zero. -/
-private def cache (a b : Option V) (t : Fin 9 → Fin 9 → R) : Fin 9 → Fin 9 → R :=
+private def cache (a b : Option V) (t : Fin 9 → Fin 9 → R) : Table R :=
   match a,b with
-  | none,none => let s := t 0 0; fun _ _ => s
-  | some _,none => let row := Vector.ofFn (fun y => t y 0); fun y _ => row[y.val]
-  | _,_ => let rows := Vector.ofFn (fun y => Vector.ofFn (t y)); fun y z => rows[y.val][z.val]
+  | none,none => .scalar (t 0 0)
+  | some _,none => .unary (Vector.ofFn (fun y => t y 0))
+  | _,_ => .binary (Vector.ofFn (fun y => Vector.ofFn (t y)))
 
 private def probe (v : V) (a : Option V) (x y z : Fin 9) (u : V) :=
   if u=v then x else if some u=a then y else z
@@ -61,8 +76,8 @@ private theorem message_eval (v : V) (fs : List (Factor V R)) (a b : Option V)
     (h : boundary v fs = some (a,b)) (c : V → Fin 9) :
     evaluate (message v fs a b) c = ∑ x : Fin 9, product fs (Function.update c v x) := by
   have readCache (t : Fin 9 → Fin 9 → R) :
-      cache a b t (value c a) (value c b) = t (value c a) (value c b) := by
-    cases a <;> cases b <;> simp [cache,value]
+      (cache a b t).read (value c a) (value c b) = t (value c a) (value c b) := by
+    cases a <;> cases b <;> simp [cache,value,Table.read]
   simp only [evaluate,message,readCache]
   apply Finset.sum_congr rfl
   intro x _

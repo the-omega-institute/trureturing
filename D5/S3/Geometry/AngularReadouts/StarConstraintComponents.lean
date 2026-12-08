@@ -12,7 +12,7 @@ open MixedStarGaps GroupedStarRadii EdgeBlockPaths PartialSlotFeasibility FixedS
 set_option autoImplicit false
 variable {V K : Type} [DecidableEq V] [DecidableEq K]
 
-/-- Capture the two old labels now. A later lookup of a leaf evaluates its old label once. -/
+/-- The extensional action of joining two component labels. -/
 private def merge (g : V → V) (q : Check V) : V → V :=
   match q.src,q.dst with
   | some u,some v =>
@@ -21,9 +21,25 @@ private def merge (g : V → V) (q : Check V) : V → V :=
     fun w => let z := g w; if z=a then b else z
   | _,_ => g
 
-def labels : List (Check V) → V → V
-  | [] => id
-  | q::qs => merge (labels qs) q
+private def lookup (steps : List (V × V)) (v : V) :=
+  steps.foldr (fun (a,b) z => if z=a then b else z) v
+
+/-- Store old endpoint labels as values so future queries traverse a list of
+relabelings without recomputing the partitions from earlier edges. -/
+private def relabelings : List (Check V) → List (V × V)
+  | [] => []
+  | q::qs =>
+    let steps := relabelings qs
+    match q.src,q.dst with
+    | some u,some v => (lookup steps u,lookup steps v)::steps
+    | _,_ => steps
+
+def labels (qs : List (Check V)) : V → V := lookup (relabelings qs)
+
+private theorem labels_cons (q : Check V) (qs : List (Check V)) :
+    labels (q::qs) = merge (labels qs) q := by
+  obtain ⟨l,r,gap⟩ := q
+  cases l <;> cases r <;> rfl
 
 private theorem preserves (g : V → V) (q : Check V) {u v : V} (h : g u = g v) :
     merge g q u = merge g q v := by
@@ -44,8 +60,9 @@ theorem closed (qs : List (Check V)) : ∀ q ∈ qs, samePart (labels qs) q = tr
     rw [check_iff]
     intro u v hu hv
     rcases List.mem_cons.mp mem with rfl|tail
-    · simp [labels,merge,hu,hv]
-    · exact preserves _ _ ((check_iff _ _).mp (ih row tail) u v hu hv)
+    · simp [labels_cons,merge,hu,hv]
+    · rw [labels_cons]
+      exact preserves _ _ ((check_iff _ _).mp (ih row tail) u v hu hv)
 
 /-- Every closed grouping identifies any two leaves identified by this algorithm. -/
 theorem finest (qs : List (Check V)) (g : V → K) (h : ∀ q ∈ qs, samePart g q = true) (u v : V)
@@ -54,7 +71,7 @@ theorem finest (qs : List (Check V)) (g : V → K) (h : ∀ q ∈ qs, samePart g
   | nil => exact congrArg g joined
   | cons q qs ih =>
     have old := ih (fun row mem => h row (List.mem_cons_of_mem _ mem))
-    change merge (labels qs) q u = merge (labels qs) q v at joined
+    rw [labels_cons] at joined
     cases ha : q.src with
     | none => exact old u v (by simpa [merge,ha] using joined)
     | some a =>
