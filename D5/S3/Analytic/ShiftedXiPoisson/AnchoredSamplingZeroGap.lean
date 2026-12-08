@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingZeroGap
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: [mathlib/module/Mathlib.Analysis.Convex.Function]
-   utility: kind=none
+   utility: none
    digest: The optimal ratios and sharp normalized anchored gap have exact right limits at zero. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
