@@ -8,7 +8,7 @@
 
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Tactic
-import D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUnequal
+import D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUnequalCuts
 import D5.S3.TotalVariation.Metric
 
 /-! Omega original. -/
@@ -608,5 +608,388 @@ theorem cyclic_exact_readout_sharp (reverse : Bool) (η : ℝ) (hη : 0 ≤ η) 
     have hrmin := min_le_right (p 3) (r 3)
     linarith only [hweight, hpmin, hrmin]
   exact le_min (bound.trans (min_le_min_left 1 budget)) (bound.trans (min_le_right _ _))
+
+private theorem cycle_sum_in_block (rev : Bool) (d : JointTable) (f : ℝ → ℝ)
+    (shape : ∀ i j, d i j = d 3 (rareRowIndex rev i j)) :
+    (∀ i, (∑ j, f (d i j)) = ∑ j, f (d 3 j)) ∧
+    (∀ j, (∑ i, f (d i j)) = ∑ j, f (d 3 j)) ∧
+    (∀ k : Fin 4, (∑ i, f (d i (i ^^^ k))) = ∑ j, f (d 3 j)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro i
+    simp only [shape i]
+    cases rev <;> fin_cases i <;> norm_num [rareRowIndex, Fin.sum_univ_four] <;> ring
+  · intro j
+    simp only [fun i => shape i j]
+    cases rev <;> fin_cases j <;> norm_num [rareRowIndex, Fin.sum_univ_four] <;> ring
+  · intro k
+    simp only [fun i => shape i (i ^^^ k)]
+    cases rev <;> fin_cases k <;>
+      norm_num [rareRowIndex, xor_table, xorTable, Fin.sum_univ_four] <;> ring
+
+private noncomputable def cycleDifferenceTV (d : JointTable) : ℝ :=
+  totalVariation (fun i : Fin 4 × Fin 4 => d i.1 i.2) (fun _ => 0)
+
+private theorem cycle_positive_sums (rev : Bool) (d : JointTable)
+    (rows : ∀ i, ∑ j, d i j = 0) (cols : ∀ j, ∑ i, d i j = 0)
+    (xor : ∀ k, xorWeight d k = 0)
+    (gap : ∀ k, coefficient d (observedCycle rev k) = 0) :
+    let t := cycleDifferenceTV d / 4
+    (∀ i, (∑ j, max (d i j) 0) = t) ∧
+    (∀ j, (∑ i, max (d i j) 0) = t) ∧
+    (∀ k, xorWeight (fun i j => max (d i j) 0) k = t) := by
+  dsimp only
+  have shape := signed_cycle_table rev d rows cols xor gap
+  obtain ⟨hrow, hcol, hxor⟩ := cycle_sum_in_block rev d (fun x => max x 0) shape
+  have habs (x : ℝ) : |x| = 2 * max x 0 - x := by
+    rcases le_total x 0 with h | h
+    · rw [abs_of_nonpos h, max_eq_right h]
+      ring
+    · rw [abs_of_nonneg h, max_eq_left h]
+      ring
+  have hv : (∑ j, |d 3 j|) = 2 * (∑ j, max (d 3 j) 0) := by
+    simp only [habs, sum_sub_distrib, ← Finset.mul_sum, rows, sub_zero]
+  have h := (cycle_boundary_norm rev d rows cols xor gap).1
+  have hmass : cycleDifferenceTV d / 4 = ∑ j, max (d 3 j) 0 := by
+    simp only [cycleDifferenceTV, totalVariation, sub_zero]
+    linarith only [h, hv]
+  rw [hmass]
+  exact ⟨hrow, hcol, hxor⟩
+
+private theorem cycle_difference_realizable_iff_residual (rev : Bool) (p r q : Fin 4 → ℝ)
+    (d : JointTable)
+    (rows : ∀ i, ∑ j, d i j = 0) (cols : ∀ j, ∑ i, d i j = 0)
+    (xor : ∀ k, xorWeight d k = 0)
+    (gap : ∀ k, coefficient d (observedCycle rev k) = 0) :
+    let t := cycleDifferenceTV d / 4
+    (∃ m n : JointTable, HasMarginals p r m ∧ HasMarginals p r n ∧
+      (∀ k, xorWeight m k = q k) ∧ (∀ k, xorWeight n k = q k) ∧
+      (∀ k, coefficient m (observedCycle rev k) = coefficient n (observedCycle rev k)) ∧
+      (∀ i j, m i j - n i j = d i j)) ↔
+    ∃ b : JointTable, HasMarginals (fun i => p i - t) (fun i => r i - t) b ∧
+      ∀ k, xorWeight b k = q k - t := by
+  dsimp only
+  obtain ⟨hpr, hpc, hpx⟩ := cycle_positive_sums rev d rows cols xor gap
+  constructor
+  · rintro ⟨m, n, hm, hn, hmq, _, _, hd⟩
+    let b : JointTable := fun i j => m i j - max (d i j) 0
+    refine ⟨b, ⟨?_, ?_, ?_⟩, ?_⟩
+    · intro i j
+      apply sub_nonneg.mpr
+      exact max_le (by rw [← hd]; linarith only [hn.1 i j]) (hm.1 i j)
+    · intro i
+      simp only [b, sum_sub_distrib, hm.2.1, hpr]
+    · intro j
+      simp only [b, sum_sub_distrib, hm.2.2, hpc]
+    · intro k
+      simpa only [b, xorWeight, sum_sub_distrib] using
+        congrArg₂ (· - ·) (hmq k) (hpx k)
+  · rintro ⟨b, hb, hbx⟩
+    let m : JointTable := fun i j => b i j + max (d i j) 0
+    let n : JointTable := fun i j => m i j - d i j
+    have hd (i j : Fin 4) : m i j - n i j = d i j := by simp [n]
+    have hm : HasMarginals p r m := by
+      refine ⟨fun i j => add_nonneg (hb.1 i j) (le_max_right _ _), ?_, ?_⟩
+      · intro i
+        simp only [m, sum_add_distrib, hb.2.1, hpr, sub_add_cancel]
+      · intro j
+        simp only [m, sum_add_distrib, hb.2.2, hpc, sub_add_cancel]
+    have hmq (k : Fin 4) : xorWeight m k = q k := by
+      simpa only [m, xorWeight, sum_add_distrib, sub_add_cancel] using
+        congrArg₂ (· + ·) (hbx k) (hpx k)
+    refine ⟨m, n, hm, ⟨?_, ?_, ?_⟩, hmq, ?_, ?_, hd⟩
+    · intro i j
+      exact sub_nonneg.mpr ((le_max_left _ _).trans (le_add_of_nonneg_left (hb.1 i j)))
+    · intro i
+      simp [n, sum_sub_distrib, rows, hm.2.1]
+    · intro j
+      simp [n, sum_sub_distrib, cols, hm.2.2]
+    · intro k
+      simpa only [n, xorWeight, sum_sub_distrib, sub_zero] using
+        congrArg₂ (· - ·) (hmq k) (xor k)
+    · intro k
+      apply sub_eq_zero.mp
+      rw [← coefficient_sub, show (fun i j => m i j - n i j) = d from funext fun i => funext (hd i)]
+      exact gap k
+
+private theorem cycle_difference_constraints (rev : Bool) (p r q : Fin 4 → ℝ)
+    (m n : JointTable) (hm : HasMarginals p r m) (hn : HasMarginals p r n)
+    (hmq : ∀ k, xorWeight m k = q k) (hnq : ∀ k, xorWeight n k = q k)
+    (hc : ∀ k, coefficient m (observedCycle rev k) = coefficient n (observedCycle rev k)) :
+    let d : JointTable := fun i j => m i j - n i j
+    (∀ i, ∑ j, d i j = 0) ∧ (∀ j, ∑ i, d i j = 0) ∧
+      (∀ k, xorWeight d k = 0) ∧ (∀ k, coefficient d (observedCycle rev k) = 0) := by
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro i
+    rw [sum_sub_distrib, hm.2.1, hn.2.1, sub_self]
+  · intro j
+    rw [sum_sub_distrib, hm.2.2, hn.2.2, sub_self]
+  · intro k
+    rw [xorWeight, sum_sub_distrib, show (∑ i, m i (i ^^^ k)) = q k from hmq k,
+      show (∑ i, n i (i ^^^ k)) = q k from hnq k, sub_self]
+  · intro k
+    rw [coefficient_sub, hc, sub_self]
+
+open Convexity PauliCouplingUnequalCuts
+
+private abbrev Law := StdSimplex ℝ (Fin 4)
+
+private noncomputable def residualLaw (p : Law) (c : ℝ) (hc : 0 < 1 - 4 * c)
+    (ha : ∀ i, c ≤ p.weights i) : Law where
+  weights := Finsupp.equivFunOnFinite.symm (fun i => (p.weights i - c) / (1 - 4 * c))
+  nonneg := by
+    intro i
+    change 0 ≤ (p.weights i - c) / (1 - 4 * c)
+    exact div_nonneg (sub_nonneg.mpr (ha i)) hc.le
+  total := by
+    rw [Finsupp.sum_fintype _ _ (fun _ => rfl)]
+    change (∑ i, (p.weights i - c) / (1 - 4 * c)) = 1
+    rw [← sum_div, sum_sub_distrib, p.total_of_fintype]
+    simp [sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ne_of_gt hc]
+
+private theorem residualLaw_outside (p : Law) (c : ℝ) (hc : 0 < 1 - 4 * c)
+    (ha : ∀ i, c ≤ p.weights i) (k : Fin 4) :
+    1 - (residualLaw p c hc ha).weights 0 - (residualLaw p c hc ha).weights k =
+      ((1 - p.weights 0 - p.weights k) - 2 * c) / (1 - 4 * c) := by
+  change 1 - (p.weights 0 - c) / (1 - 4 * c) - (p.weights k - c) / (1 - 4 * c) = _
+  calc
+    _ = (1 - 4 * c) / (1 - 4 * c) - (p.weights 0 - c) / (1 - 4 * c) -
+        (p.weights k - c) / (1 - 4 * c) := by rw [div_self hc.ne']
+    _ = _ := by
+      rw [div_sub_div_same, div_sub_div_same]
+      congr 1
+      ring
+
+/-- Conditions on atomic and binary-cut cell mass for a uniform subtraction. -/
+private def LawRoom (p r q : Law) (c : ℝ) : Prop :=
+  (∀ i, c ≤ p.weights i ∧ c ≤ r.weights i ∧ c ≤ q.weights i) ∧
+    ∀ k : Fin 4, k ≠ 0 →
+      let s := 1 - p.weights 0 - p.weights k
+      let t := 1 - r.weights 0 - r.weights k
+      let u := 1 - q.weights 0 - q.weights k
+      2 * c ≤ t + u - s ∧ 2 * c ≤ s + u - t ∧
+      2 * c ≤ s + t - u ∧ 2 * c ≤ 2 - s - t - u
+
+private theorem uniform_of_atom_floor (p : Law) (ha : ∀ i, (1 / 4 : ℝ) ≤ p.weights i)
+    (i : Fin 4) : p.weights i = 1 / 4 := by
+  have hsum : (∑ j, (p.weights j - 1 / 4)) = 0 := by
+    rw [sum_sub_distrib, p.total_of_fintype]
+    norm_num [Fin.sum_univ_four]
+  exact sub_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg
+    (fun j _ => sub_nonneg.mpr (ha j))).1 hsum i (mem_univ i))
+
+private theorem residual_cut_iff (s t u c d : ℝ) (hd : 0 < d) (he : d = 1 - 4 * c) :
+    (|(s - 2 * c) / d - (t - 2 * c) / d| ≤ (u - 2 * c) / d ∧
+      (u - 2 * c) / d ≤ min ((s - 2 * c) / d + (t - 2 * c) / d)
+        (2 - (s - 2 * c) / d - (t - 2 * c) / d)) ↔
+    (2 * c ≤ t + u - s ∧ 2 * c ≤ s + u - t ∧
+      2 * c ≤ s + t - u ∧ 2 * c ≤ 2 - s - t - u) := by
+  have htwo : (2 : ℝ) = (2 * d) / d := by field_simp
+  have hlast : (2 : ℝ) - (s - 2 * c) / d - (t - 2 * c) / d =
+      (2 * d - (s - 2 * c) - (t - 2 * c)) / d := by
+    calc
+      _ = (2 * d) / d - (s - 2 * c) / d - (t - 2 * c) / d := by rw [← htwo]
+      _ = _ := by rw [div_sub_div_same, div_sub_div_same]
+  rw [abs_le, le_min_iff, hlast, ← add_div, ← sub_div, ← neg_div]
+  simp only [div_le_div_iff_of_pos_right hd]
+  constructor
+  · rintro ⟨⟨ha, hb⟩, hc, hlast'⟩
+    exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+  · rintro ⟨ha, hb, hc, hlast'⟩
+    exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
+
+private theorem residual_of_room (p r q : Law) (c : ℝ) (hu : c ≤ 1 / 4)
+    (hr : LawRoom p r q c) :
+    ∃ b, HasMarginals (fun i => p.weights i - c) (fun i => r.weights i - c) b ∧
+      ∀ k, xorWeight b k = q.weights k - c := by
+  by_cases he : c = 1 / 4
+  · subst c
+    have hp := uniform_of_atom_floor p (fun i => (hr.1 i).1)
+    have hr' := uniform_of_atom_floor r (fun i => (hr.1 i).2.1)
+    have hq := uniform_of_atom_floor q (fun i => (hr.1 i).2.2)
+    exact ⟨fun _ _ => 0, ⟨fun _ _ => le_rfl, by simp [hp], by simp [hr']⟩, by simp [xorWeight, hq]⟩
+  have hpos : 0 < 1 - 4 * c := by linarith [lt_of_le_of_ne hu he]
+  let P := residualLaw p c hpos (fun i => (hr.1 i).1)
+  let R := residualLaw r c hpos (fun i => (hr.1 i).2.1)
+  let Q := residualLaw q c hpos (fun i => (hr.1 i).2.2)
+  have hcuts := (exists_coupling_iff_cuts P R Q).2
+  obtain ⟨m, hm, hmq⟩ := hcuts (by
+    intro k hk
+    dsimp [P, R, Q]
+    rw [residualLaw_outside, residualLaw_outside, residualLaw_outside]
+    have h := hr.2 k hk
+    dsimp only at h
+    exact (residual_cut_iff _ _ _ _ _ hpos rfl).2 h)
+  have hscale (v : Law) (hv : ∀ i, c ≤ v.weights i) (i : Fin 4) :
+      (1 - 4 * c) * (residualLaw v c hpos hv).weights i = v.weights i - c := by
+    change (1 - 4 * c) * ((v.weights i - c) / (1 - 4 * c)) = _
+    field_simp [ne_of_gt hpos]
+  refine ⟨fun i j => (1 - 4 * c) * m i j,
+    ⟨fun i j => mul_nonneg hpos.le (hm.1 i j), ?_, ?_⟩, ?_⟩
+  · intro i
+    rw [← mul_sum, hm.2.1]
+    exact hscale p _ i
+  · intro j
+    rw [← mul_sum, hm.2.2]
+    exact hscale r _ j
+  · intro k
+    unfold xorWeight
+    rw [← mul_sum]
+    change (1 - 4 * c) * xorWeight m k = _
+    rw [hmq]
+    exact hscale q _ k
+
+private theorem atom_floor_le_quarter (p : Law) (c : ℝ) (ha : ∀ i, c ≤ p.weights i) :
+    c ≤ 1 / 4 := by
+  have h := Finset.sum_le_sum (fun i (_ : i ∈ (Finset.univ : Finset (Fin 4))) => ha i)
+  rw [p.total_of_fintype] at h
+  simp [sum_const, nsmul_eq_mul] at h
+  linarith
+
+private theorem room_of_residual (p r q : Law) (c : ℝ) (b : JointTable)
+    (hb : HasMarginals (fun i => p.weights i - c) (fun i => r.weights i - c) b)
+    (hqb : ∀ k, xorWeight b k = q.weights k - c) : LawRoom p r q c := by
+  have hpa (i) : c ≤ p.weights i := by
+    apply sub_nonneg.mp
+    have h : (∑ j, b i j) = p.weights i - c := hb.2.1 i
+    rw [← h]
+    exact sum_nonneg (fun j _ => hb.1 i j)
+  have hra (i) : c ≤ r.weights i := by
+    apply sub_nonneg.mp
+    have h : (∑ j, b j i) = r.weights i - c := hb.2.2 i
+    rw [← h]
+    exact sum_nonneg (fun j _ => hb.1 j i)
+  have hqa (i) : c ≤ q.weights i :=
+    sub_nonneg.mp (hqb i ▸ sum_nonneg (fun j _ => hb.1 j (j ^^^ i)))
+  refine ⟨fun i => ⟨hpa i, hra i, hqa i⟩, ?_⟩
+  by_cases he : c = 1 / 4
+  · subst c
+    intro k _
+    simp only [uniform_of_atom_floor p hpa, uniform_of_atom_floor r hra,
+      uniform_of_atom_floor q hqa]
+    norm_num
+  have hpos : 0 < 1 - 4 * c := by linarith [lt_of_le_of_ne (atom_floor_le_quarter p c hpa) he]
+  let P := residualLaw p c hpos hpa
+  let R := residualLaw r c hpos hra
+  let Q := residualLaw q c hpos hqa
+  let m : JointTable := fun i j => b i j / (1 - 4 * c)
+  have hm : HasMarginals P.weights R.weights m := by
+    refine ⟨fun i j => div_nonneg (hb.1 i j) hpos.le, ?_, ?_⟩
+    · intro i
+      change (∑ j, b i j / (1 - 4 * c)) = (p.weights i - c) / (1 - 4 * c)
+      rw [← sum_div, show (∑ j, b i j) = p.weights i - c from hb.2.1 i]
+    · intro j
+      change (∑ i, b i j / (1 - 4 * c)) = (r.weights j - c) / (1 - 4 * c)
+      rw [← sum_div, show (∑ i, b i j) = r.weights j - c from hb.2.2 j]
+  have hmq (k : Fin 4) : xorWeight m k = Q.weights k := by
+    change (∑ i, b i (i ^^^ k) / (1 - 4 * c)) = (q.weights k - c) / (1 - 4 * c)
+    rw [← sum_div, show (∑ i, b i (i ^^^ k)) = q.weights k - c from hqb k]
+  intro k hk
+  have hcuts := (exists_coupling_iff_cuts P R Q).1 ⟨m, hm, hmq⟩ k hk
+  dsimp [P, R, Q] at hcuts
+  rw [residualLaw_outside, residualLaw_outside, residualLaw_outside] at hcuts
+  exact (residual_cut_iff _ _ _ _ _ hpos rfl).1 hcuts
+
+private theorem residual_iff_room (p r q : Law) (c : ℝ) :
+    (∃ b, HasMarginals (fun i => p.weights i - c) (fun i => r.weights i - c) b ∧
+      ∀ k, xorWeight b k = q.weights k - c) ↔ LawRoom p r q c := by
+  constructor
+  · rintro ⟨b, hb, hqb⟩
+    exact room_of_residual p r q c b hb hqb
+  · intro h
+    exact residual_of_room p r q c (atom_floor_le_quarter p c (fun i => (h.1 i).1)) h
+
+private noncomputable def fixedLawMass (p r q : Law) : ℝ :=
+  min
+    ((univ : Finset (Fin 4)).inf' univ_nonempty fun i =>
+      min (p.weights i) (min (r.weights i) (q.weights i)))
+    ((univ : Finset (Fin 3)).inf' univ_nonempty fun i =>
+      let k := i.succ
+      let s := 1 - p.weights 0 - p.weights k
+      let t := 1 - r.weights 0 - r.weights k
+      let u := 1 - q.weights 0 - q.weights k
+      min ((t + u - s) / 2) (min ((s + u - t) / 2)
+        (min ((s + t - u) / 2) ((2 - s - t - u) / 2))))
+
+private theorem law_room_iff_le_mass (p r q : Law) (c : ℝ) :
+    LawRoom p r q c ↔ c ≤ fixedLawMass p r q := by
+  simp only [LawRoom, fixedLawMass, le_min_iff, le_inf'_iff, mem_univ, true_implies]
+  constructor
+  · rintro ⟨ha, hcut⟩
+    refine ⟨ha, fun i => ?_⟩
+    obtain ⟨h₁, h₂, h₃, h₄⟩ := hcut i.succ (Fin.succ_ne_zero i)
+    exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+  · rintro ⟨ha, hcut⟩
+    refine ⟨ha, fun k hk => ?_⟩
+    obtain ⟨i, rfl⟩ := Fin.exists_succ_eq_of_ne_zero hk
+    obtain ⟨h₁, h₂, h₃, h₄⟩ := hcut i
+    exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+
+/-- Four times the smallest single-label or binary cut cell probability.
+The triple contains the row, column and XOR distributions in that order. -/
+noncomputable def fixedLawCycleDiameter
+    (laws : StdSimplex ℝ (Fin 4) × StdSimplex ℝ (Fin 4) × StdSimplex ℝ (Fin 4)) : ℝ :=
+  4 * fixedLawMass laws.1 laws.2.1 laws.2.2
+
+private theorem cycle_difference_tv_eq (m n d : JointTable)
+    (hd : ∀ i j, m i j - n i j = d i j) :
+    totalVariation (fun ij : Cell => m ij.1 ij.2)
+      (fun ij : Cell => n ij.1 ij.2) = cycleDifferenceTV d := by
+  simp only [cycleDifferenceTV, totalVariation, sub_zero, hd]
+
+/-- The diameter of pairs sharing prescribed laws and agreeing on either
+directed cycle of three cross-axis readouts. The common readouts may vary
+between pairs. -/
+theorem cyclic_exact_fixed_law_diameter (reverse : Bool)
+    (laws : StdSimplex ℝ (Fin 4) × StdSimplex ℝ (Fin 4) × StdSimplex ℝ (Fin 4))
+    (feasible : ∃ a, HasMarginals laws.1.weights laws.2.1.weights a ∧
+      ∀ k, xorWeight a k = laws.2.2.weights k) :
+    let diameter := fixedLawCycleDiameter laws
+    let (p, r, q) := laws
+    IsGreatest {T : ℝ | ∃ m n, HasMarginals p.weights r.weights m ∧
+      HasMarginals p.weights r.weights n ∧
+      (∀ k, xorWeight m k = q.weights k) ∧ (∀ k, xorWeight n k = q.weights k) ∧
+      (∀ k, coefficient m (observedCycle reverse k) = coefficient n (observedCycle reverse k)) ∧
+      totalVariation (fun ij : Cell => m ij.1 ij.2)
+        (fun ij : Cell => n ij.1 ij.2) = T} diameter := by
+  rcases laws with ⟨p, r, q⟩
+  dsimp only
+  have hmass : 0 ≤ fixedLawMass p r q := by
+    apply (law_room_iff_le_mass p r q 0).1
+    apply (residual_iff_room p r q 0).1
+    simpa only [sub_zero] using feasible
+  constructor
+  · have hroom : LawRoom p r q (fixedLawMass p r q) :=
+      (law_room_iff_le_mass p r q _).2 le_rfl
+    have hquarter := atom_floor_le_quarter p _ (fun i => (hroom.1 i).1)
+    obtain ⟨p', r', q', a, b, _, ha, hb, haq, hbq, _, hread', htv⟩ :=
+      cyclic_attains reverse (2 * fixedLawMass p r q) (by positivity)
+    let d : JointTable := fun i j => a i j - b i j
+    obtain ⟨hrow, hcol, hxor, hread⟩ :=
+      cycle_difference_constraints reverse p' r' q' a b ha hb haq hbq hread'
+    have hdTV : cycleDifferenceTV d = fixedLawCycleDiameter (p, r, q) := by
+      rw [← cycle_difference_tv_eq a b d (fun _ _ => rfl), htv, fixedLawCycleDiameter]
+      change min 1 (2 * (2 * fixedLawMass p r q)) = 4 * fixedLawMass p r q
+      rw [min_eq_right (by linarith)]
+      ring
+    have hdRoom : LawRoom p r q (cycleDifferenceTV d / 4) := by
+      convert hroom using 1
+      rw [hdTV, fixedLawCycleDiameter]
+      change 4 * fixedLawMass p r q / 4 = fixedLawMass p r q
+      ring
+    obtain ⟨m, n, hm, hn, hmq, hnq, hread', hd⟩ :=
+      (cycle_difference_realizable_iff_residual reverse p.weights r.weights q.weights
+        d hrow hcol hxor hread).2 ((residual_iff_room p r q _).2 hdRoom)
+    exact ⟨m, n, hm, hn, hmq, hnq, hread', (cycle_difference_tv_eq m n d hd).trans hdTV⟩
+  · rintro T ⟨m, n, hm, hn, hmq, hnq, hread, htv⟩
+    let d : JointTable := fun i j => m i j - n i j
+    obtain ⟨hrow, hcol, hxor, hgap⟩ :=
+      cycle_difference_constraints reverse p.weights r.weights q.weights m n hm hn hmq hnq hread
+    have hb := (cycle_difference_realizable_iff_residual reverse p.weights r.weights
+      q.weights d hrow hcol hxor hgap).1 ⟨m, n, hm, hn, hmq, hnq, hread, fun _ _ => rfl⟩
+    have hl := (law_room_iff_le_mass p r q _).1 ((residual_iff_room p r q _).1 hb)
+    rw [← cycle_difference_tv_eq m n d (fun _ _ => rfl), htv] at hl
+    unfold fixedLawCycleDiameter
+    linarith
 
 end D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration

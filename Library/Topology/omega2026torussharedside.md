@@ -298,6 +298,46 @@ with flat actual neighbour triangles.
 
 [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7503732099)
 
+### Boundary rank six requires an apex of cycle-image rank at least three
+
+At exterior boundary rank six the homology has dimension nine.
+The universal area and endpoint tests exclude selected support
+spans of dimension two or three. Across the 366 exterior triangle
+closures they exclude all 1,979 plane candidates and all 832,952
+three-space candidates that pass the area test.
+
+If each apex has cycle-image rank at most two, the host count
+forces the selected support span to have dimension four. The
+independent chart slots form a triangle with two isolated edges
+or a pentagon with one isolated edge. The exact pentagon replay
+finds no five independent lifts of class rank three. The triangle
+replay leaves five class planes, and an independent rational
+replay excludes every isolated support extension on those planes.
+
+[Proof and exact replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7504301285)
+
+### Boundary rank six forces five-dimensional actual support span
+
+Let $S$ be the span in exterior homology of the cycle images of all
+actual apex supports. The period kernel has dimension five and
+contains $S$. If $S$ has dimension four, a spanning forest and
+three independent chords at a rank-three apex give a graph whose
+cycle image is a three-space in $S$. One simple circuit direction
+extends this image to $S$. Every actual apex support is coherent
+over the five-dimensional quotient $H/S$.
+
+The necessary area fibre has rank at least three in this quotient.
+Among the eligible lifts, four pairwise incompatible types would
+require eight distinct neighbour hosts on seven labels. The exact
+replay tests 10,269,462 extensions counting repeats over all 366
+exterior closures. The area screen retains 49,248 distinct
+four-spaces, and the endpoint search excludes them all. A separate
+rational implementation checks the first closure and all 52 area
+candidates of the three-closure pilot. The earlier smaller-span
+exclusions now force $S$ to equal the five-dimensional period kernel.
+
+[Proof, exact replay and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7504724788)
+
 If a period coloop has a coordinate direction outside the triple
 radical, deleting its endpoints leaves at least five nonflat
 neighbour edges. All four bare edges of its universal punctured
