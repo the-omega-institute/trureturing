@@ -77,7 +77,10 @@ internal sealed class MojallalQuestion61BoundedDegreeDocument : IScribeDocumentD
                         Text(" identifies the fractional value with the minimum in Equation (2.1). "
                             + "The least degree cap allowing an unbounded gap and the exact values "
                             + "of both parameters on this family remain undetermined here."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mojallal-2026-connected-fractional-zero-forcing-gap"),
+                    ResolutionKind.Proved))),
         []));
 
     private static DocumentBlock Node(string id, string declaration, string title, Formula statement, string prose) =>

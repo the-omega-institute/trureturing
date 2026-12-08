@@ -68,6 +68,10 @@ $$\forall L \in \mathbb{R},\; \exists r \in \mathbb{N},\; 0 < r \land \left(\ope
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Forts/MojallalQuestion61BoundedDegree.connected_bounded_degree_gap_unbounded` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mojallal-2026-connected-fractional-zero-forcing-gap` (proved) by `D5/S3/Combinatorics/Graph/Forts/MojallalQuestion61BoundedDegree.connected_bounded_degree_gap_unbounded`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mojallal-2026-connected-fractional-zero-forcing-gap","declaration_gid":"D5/S3/Combinatorics/Graph/Forts/MojallalQuestion61BoundedDegree.connected_bounded_degree_gap_unbounded","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Seyed Ahmad Mojallal (2026). *On two open problems concerning fractional zero forcing*. URL: <https://arxiv.org/abs/2612.08785v1>.
