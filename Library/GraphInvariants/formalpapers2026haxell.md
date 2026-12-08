@@ -3,6 +3,7 @@ bibkey: formalpapers2026haxell
 authors: Formal Papers Team
 year: 2026
 title: Lopsided independent transversals in formal-papers
+doi: null
 url: https://github.com/google-deepmind/formal-papers/blob/658b2fbcb57f796710fef90180ea45e5f169d282/PaperLib/Combinatorics/SimpleGraph/VertexStability/King.lean
 claim: Degree-sum bounds give an independent exact transversal of disjoint nonempty parts.
 strata_touched:
