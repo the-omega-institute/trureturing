@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - documented-test-project-history
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'documented-test-project-history' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,68 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  test-project-original:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'documented-test-project-history' && github.ref == 'refs/heads/integration-ci-documented-test-project-history-73e98a8370'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 75
+    permissions: {contents: read}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {number: 226, revision: a8ae5a8cdd44d337585b0df1b9cb5a1ac9107413}
+          - {number: 229, revision: 85857ce8e90e3141aac4f78b7af74303c9209a1c}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with: {global-json-file: global.json}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - name: Run the documented project selector against the installed historical package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+          DOTNET_NOLOGO: '1'
+        run: |
+          set -eu
+          output="$RUNNER_TEMP/test-project"
+          mkdir -p "$output"
+          python3 .github/scripts/install-tools.py --archive-only
+          cp Meta/tools-release.json "$output/pin.json"
+          git rev-parse HEAD > "$output/revision"
+          python3 - "$output" <<'PYTHON'
+          import json, pathlib, subprocess, sys, os
+          dest = pathlib.Path(sys.argv[1])
+          owners = ["StrataLint.TestEvidence.Tests", "StrataLint.Engineering.Tests"]
+          cases = [(owner, owner, None) for owner in owners]
+          cases.extend([
+              ("filtered", owners[0], "FullyQualifiedName~RequiredIdentityCannotBeReplacedByTrxSelfReporting"),
+              ("no-match", owners[0], "FullyQualifiedName=Documented.Missing.Scenario"),
+              ("missing", "UnknownProject", None),
+          ])
+          project_files = sorted(str(p) for p in pathlib.Path("tools/tests").glob("*/*.csproj"))
+          (dest/"available-projects.json").write_text(json.dumps(project_files, indent=2))
+          for name, owner, selector in cases:
+              folder = dest/name
+              folder.mkdir()
+              project = f"tools/tests/{owner}/{owner}.csproj"
+              argv = ["make", "--no-print-directory", "-C", "tools", "test", "TEST_PROJECT="+project]
+              if selector:
+                  argv.append("TEST_FILTER="+selector)
+              env = os.environ | {"TEST_RESULTS_DIRECTORY":str(folder/"trx")}
+              with (folder/"stdout").open("wb") as out, (folder/"stderr").open("wb") as err:
+                  command = subprocess.run(argv, env=env, stdout=out, stderr=err, timeout=900)
+              (folder/"command.json").write_text(json.dumps({"argv":argv,"exit":command.returncode}, indent=2))
+              print(name, command.returncode, flush=True)
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: original-test-project-${{ matrix.number }}
+          path: ${{ runner.temp }}/test-project
           if-no-files-found: error
