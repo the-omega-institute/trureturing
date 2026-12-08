@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - documented-admission-selftest-ordinary
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'documented-admission-selftest-ordinary' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,58 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  documented-admission-selftest-ordinary:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'documented-admission-selftest-ordinary' && github.ref == 'refs/heads/integration-ci-documented-admission-selftest-ordinary-5a7925877c-9b9e7ce-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Load the declared host from the immutable controller
+        run: |
+          cp '.github/fixtures/documented-admission-selftest-ordinary/verify_final.py' "$RUNNER_TEMP/verify_final.py"
+          git checkout --quiet --detach '5a7925877cfc7fc24b64ac86dbfadc295c821fe7'
+          test "$(git rev-parse HEAD)" = '5a7925877cfc7fc24b64ac86dbfadc295c821fe7'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/selftest-dotnet
+        with:
+          global-json-file: global.json
+      - name: Compare both Make entries, withdraw the old aggregate and verify the independent selftest
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, runpy
+          from pathlib import Path
+          scratch = Path(os.environ["RUNNER_TEMP"])
+          output = scratch / "host-selftest-evidence"
+          probe = runpy.run_path(str(scratch / "verify_final.py"))
+          payload = probe["qualify_host"](Path.cwd(), output=output)
+          (output / "result.json").write_text(json.dumps(payload, indent=2)+"\n")
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: documented-admission-selftest-ordinary-${{ matrix.runner }}
+          path: ${{ runner.temp }}/host-selftest-evidence
+          include-hidden-files: true
           if-no-files-found: error
