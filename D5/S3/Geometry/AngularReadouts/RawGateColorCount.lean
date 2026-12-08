@@ -56,6 +56,28 @@ theorem ties_positive (name : Fin (n+1) → V) (anchor : V → Fin (n+1)) : 0<ra
 def visit (hm : 0<m) (word : Fin m → V) (j : ℕ) := word ⟨j%m,Nat.mod_lt _ hm⟩
 def timeline (hm : 0<m) (word : Fin m → V) (r : ℕ) (j : Fin (r*m+1)) := visit hm word j.val
 
+omit [Fintype V] in
+private theorem first_lt (word : Fin m → V) (cover : Function.Surjective word) (v : V) :
+    (List.ofFn word).idxOf v < m := by
+  have mem : v∈List.ofFn word := List.mem_ofFn.mpr (cover v)
+  simpa only [List.length_ofFn] using List.idxOf_lt_length_of_mem mem
+
+/-- The representative lies in the first copy of a surjective finite word. -/
+def firstVisit (word : Fin m → V) (cover : Function.Surjective word) (hr : 0<r) (v : V) : Fin (r*m+1) :=
+  ⟨(List.ofFn word).idxOf v,by
+    have := first_lt word cover v
+    have lower := Nat.mul_le_mul_right m hr
+    omega⟩
+
+omit [Fintype V] in
+theorem first_rep (hm : 0<m) (word : Fin m → V) (cover : Function.Surjective word)
+    (hr : 0<r) (v : V) : timeline hm word r (firstVisit word cover hr v)=v := by
+  have hi := first_lt word cover v
+  have small : (List.ofFn word).idxOf v < (List.ofFn word).length := by simpa only [List.length_ofFn] using hi
+  trans word ⟨(List.ofFn word).idxOf v,hi⟩
+  · exact congrArg word (Fin.ext (Nat.mod_eq_of_lt hi))
+  · simpa only [List.get_eq_getElem,List.getElem_ofFn] using List.idxOf_get small
+
 def proper (hm : 0<m) (word : Fin m → V) (c : V → Color) : Prop :=
   ∀ j : Fin m, c (visit hm word j.val) ≠ c (visit hm word (j.val+1))
 

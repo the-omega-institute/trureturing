@@ -31,30 +31,13 @@ private theorem cover (es : Edges n) : Covers (innerEdges es).get := by
   obtain ⟨i,rfl⟩ := List.mem_iff_get.mp he
   exact ⟨i,h⟩
 
-private def names (es : Edges n) := List.ofFn (tour es)
+private theorem onto_tour (es : Edges n) : Function.Surjective (tour es) :=
+  onto (innerEdges es).get (nonempty es) (cover es)
 
-private theorem listed (es : Edges n) (v : Vertex n) : v ∈ names es := by
-  obtain ⟨i,hi⟩ := onto (innerEdges es).get (nonempty es) (cover es) v
-  exact List.mem_ofFn.mpr ⟨i,hi⟩
-
-/-- Use a first occurrence in the first period as the representative of each vertex. -/
-def anchor (es : Edges n) (v : Vertex n) : Fin (frames es+1) :=
-  ⟨(names es).idxOf v,by
-    have hi := List.idxOf_lt_length_of_mem (listed es v)
-    have len : (names es).length=period es := List.length_ofFn
-    have many := Nat.mul_le_mul_right (period es) (show 1≤repeats n by unfold repeats; omega)
-    unfold frames
-    omega⟩
+def anchor (es : Edges n) := firstVisit (tour es) (onto_tour es) (show 0<repeats n by unfold repeats; omega)
 
 private theorem represents (es : Edges n) (v : Vertex n) :
-    timeline (positive es) (tour es) (repeats n) (anchor es v)=v := by
-  have hi := List.idxOf_lt_length_of_mem (listed es v)
-  have len : (names es).length=period es := List.length_ofFn
-  have hit := List.idxOf_get hi
-  unfold timeline visit anchor
-  trans tour es ⟨(names es).idxOf v,hi.trans_le len.le⟩
-  · exact congrArg (tour es) (Fin.ext (Nat.mod_eq_of_lt (hi.trans_le len.le)))
-  simpa only [names,List.get_eq_getElem,List.getElem_ofFn] using hit
+    timeline (positive es) (tour es) (repeats n) (anchor es v)=v := first_rep ..
 
 def windows (es : Edges n) := ties (timeline (positive es) (tour es) (repeats n)) (anchor es)
 
