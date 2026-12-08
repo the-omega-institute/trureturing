@@ -182,24 +182,14 @@ private theorem assigned_strict (m : ℚ) (hpos : 0 < m) (hle : m ≤ 1) :
     ring
 
 
-private theorem rational_abscissa_filter (x y : ℚ)
-    (eqn : y^2 = x*(x-369)*(x-625)) :
-    x = 0 ∨ x = 225 ∨ x = 369 ∨ x = 625 ∨ x = 1025 :=
-  D5.S3.Algebra.EllipticCurves.Klein64SplitCubic.rational_abscissas x y eqn
-
-/-- The two named strict targets identify the prescribed retention, even among closed completions. -/
-private theorem two_targets_identify (m₀ m : ℚ) (hm₀ : 0 < m₀) (hm₀Bound : m₀ ≤ 1)
-    (hm : 0 < m) (hmBound : m ≤ 1) :
-    (attainable (25*m₀/33) (8/33) m ∧ attainable (3*m₀/5) 0 m) ↔ m = m₀ := by
-  constructor
-  · intro h
-    obtain ⟨y,z,hy,hz⟩ := (two_target_reduction m₀ m hm₀ hm hmBound).mp h
-    have ratio := physical_filter rational_abscissa_filter (div_pos hm₀ hm) hy hz
-    exact (div_eq_one_iff_eq hm.ne').mp ratio |>.symm
-  · intro same
-    subst m
-    obtain ⟨⟨hp,hb,u,-,hu⟩,⟨hq,hc,v,-,hv⟩⟩ := assigned_strict m₀ hm₀ hm₀Bound
-    exact ⟨⟨hp,hb,u,hu⟩,⟨hq,hc,v,hv⟩⟩
+private theorem two_targets_determine_retention (m₀ m : ℚ) (hm₀ : 0 < m₀)
+    (hm : 0 < m) (hmBound : m ≤ 1)
+    (h : attainable (25*m₀/33) (8/33) m ∧ attainable (3*m₀/5) 0 m) :
+    m = m₀ := by
+  obtain ⟨y, z, hy, hz⟩ := (two_target_reduction m₀ m hm₀ hm hmBound).mp h
+  have ratio := physical_filter D5.S3.Algebra.EllipticCurves.Klein64SplitCubic.rational_abscissas
+    (div_pos hm₀ hm) hy hz
+  exact ((div_eq_one_iff_eq hm.ne').mp ratio).symm
 
 private theorem preparable_iff (X Z m : ℚ) (positive : 0 < m) (allowed : m ≤ 1) :
     PurePreparable 2 (X/m) Z ↔ attainable X Z m := by
@@ -227,15 +217,6 @@ private theorem strict_preparable_iff (X Z m : ℚ) (positive : 0 < m) (allowed 
       unfold deficit
       linarith only [h,sq_pos_of_ne_zero nz]⟩
 
-/-- The two specified outputs determine a prescribed rational retention even when a
-rational preparation with zero deficit is permitted. -/
-theorem two_outputs_identify (m₀ m : ℚ) (positive₀ : 0 < m₀) (allowed₀ : m₀ ≤ 1)
-    (positive : 0 < m) (allowed : m ≤ 1) :
-    (PurePreparable 2 ((25*m₀/33)/m) (8/33) ∧ PurePreparable 2 ((3*m₀/5)/m) 0) ↔
-      m = m₀ := by
-  rw [preparable_iff _ _ m positive allowed, preparable_iff _ _ m positive allowed]
-  exact two_targets_identify m₀ m positive₀ allowed₀ positive allowed
-
 /-- The prescribed retention yields positive deficits for both outputs and admits the
 two rational Gram preparations. -/
 theorem prescribed_outputs_strict (m : ℚ) (positive : 0 < m) (allowed : m ≤ 1) :
@@ -243,6 +224,22 @@ theorem prescribed_outputs_strict (m : ℚ) (positive : 0 < m) (allowed : m ≤ 
       (PurePreparable 2 ((3*m/5)/m) 0 ∧ 0 < deficit ((3*m/5)/m) 0) := by
   rw [strict_preparable_iff _ _ _ positive allowed, strict_preparable_iff _ _ _ positive allowed]
   exact assigned_strict m positive allowed
+
+/-- The two specified outputs determine a prescribed rational retention even when a
+rational preparation with zero deficit is permitted. -/
+theorem two_outputs_identify (m₀ m : ℚ) (positive₀ : 0 < m₀) (allowed₀ : m₀ ≤ 1)
+    (positive : 0 < m) (allowed : m ≤ 1) :
+    (PurePreparable 2 ((25*m₀/33)/m) (8/33) ∧ PurePreparable 2 ((3*m₀/5)/m) 0) ↔
+      m = m₀ := by
+  constructor
+  · rintro ⟨first, second⟩
+    exact two_targets_determine_retention m₀ m positive₀ positive allowed
+      ⟨(preparable_iff _ _ m positive allowed).mp first,
+        (preparable_iff _ _ m positive allowed).mp second⟩
+  · intro identified
+    subst m
+    obtain ⟨first, second⟩ := prescribed_outputs_strict m₀ positive₀ allowed₀
+    exact ⟨first.1, second.1⟩
 
 /-- Each single output that has a strict preparation at one rational retention has
 strict preparations at infinitely many rational retentions. -/
