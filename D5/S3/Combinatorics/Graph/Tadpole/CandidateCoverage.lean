@@ -461,11 +461,6 @@ section ArithmeticContainment
 
 open TailPrefix
 
-private theorem prefixHeight_strictMono (a : ℕ) {s : ℕ} (hs : 0 < s) :
-    StrictMono (height a s) := by
-  intro i j hij
-  exact Nat.add_lt_add_left (Nat.mul_lt_mul_of_pos_right hij hs) a
-
 private def tailLabel {n h : ℕ} (hh : 1 ≤ h ∧ h ≤ n) : Fin n :=
   ⟨h - 1, by omega⟩
 
@@ -486,7 +481,7 @@ private theorem card_selectedTail {n a s L : ℕ} (hs : 0 < s)
       have hh := congrArg (fun v : Fin n => v.val + 1) hij
       change (label i).val + 1 = (label j).val + 1 at hh
       rw [hlabel i, hlabel j] at hh
-      exact Fin.ext ((prefixHeight_strictMono a hs).injective hh)⟩
+      exact Fin.ext ((TailPrefix.height_strictMono a hs).injective hh)⟩
   have hset : selectedTail n a s L = (Finset.univ : Finset (Fin L)).map e := by
     ext x
     rw [mem_selectedTail_iff, Finset.mem_map]
@@ -535,7 +530,7 @@ private theorem selectedTail_subset_iff {n a s L b t M : ℕ} (ht : 0 < t)
     have hstart : t ∣ a - b := hdvd hfirst'
     obtain ⟨last, hl, hlast⟩ := hindex (L - 1) (by omega)
     have hend : height a s (L - 1) ≤ height b t (M - 1) :=
-      hlast.trans_le ((prefixHeight_strictMono b ht).monotone (by omega))
+      hlast.trans_le ((TailPrefix.height_strictMono b ht).monotone (by omega))
     refine Or.inr ⟨by omega, hba, hend, hstart, ?_⟩
     by_cases hsingle : L = 1
     · exact Or.inl hsingle
@@ -567,7 +562,7 @@ private theorem selectedTail_subset_iff {n a s L b t M : ℕ} (ht : 0 < t)
       exact (Nat.add_le_add_left (Nat.mul_le_mul_right s (show k ≤ L - 1 by omega)) a).trans hend
     have hjlt : j < M := by
       by_contra h
-      exact ((prefixHeight_strictMono b ht) (show M - 1 < j by omega)).not_ge hle
+      exact ((TailPrefix.height_strictMono b ht) (show M - 1 < j by omega)).not_ge hle
     exact mem_selectedTail_iff.mpr ⟨j, hjlt, hheight.trans he⟩
 
 /-- Realize the cycle part and bounded progression of an index as native vertices. -/
