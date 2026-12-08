@@ -1,0 +1,431 @@
+{
+  "current": {
+    "tag": "current-admission-v0.1.0-alpha.40.pr.188",
+    "pr": 188,
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/current-admission-v0.1.0-alpha.40.pr.188",
+    "source": "f460e711403ce60ccb7aef010fcfa7cf9cd67c96",
+    "managed": "85a86f24a1d2073dd74ab88289e8fc8c25620c17",
+    "files": {
+      "trureturing-admission-linux-x86_64.tar.gz": "adf1a038a446c6a69f3ced594c900eb4335798f7ac90e326e4d1a140edddaf73",
+      "trureturing-admission-linux-aarch64.tar.gz": "76f9d0596b9fc4406ed4b62063ca7e683ade483718266d65d9dc2ef792f31996",
+      "trureturing-admission-macos-aarch64.tar.gz": "5c63ba01d7b3b8e502e60bcda6a86f2c87c513321d2a66cc659750702ea87a63"
+    },
+    "inventories": {
+      "0a658f91eff9817229c49edb17493205a8c4a109": "cc1ae7edd433ab0732fc90c789e9e75f469cbd108969a0179952ef82741213bc",
+      "ae0a5e284599a346f13c5322746dcb4fe832145b": "2379fb67406b5363688b835435ea00461ec21b2a4a3d667deeac886eb56f1529"
+    },
+    "jobs": {
+      "linux-x86_64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48038952681/job/147382898654",
+        "artifact": 16157008379,
+        "artifact_digest": "sha256:5135067601c9271dca72b9fc6304b3a5a7f1ff8aef1a8afef5a5fcdb5efb7064",
+        "proof": [
+          30,
+          3,
+          5
+        ]
+      },
+      "linux-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48038952681/job/147382897983",
+        "artifact": 16157797689,
+        "artifact_digest": "sha256:d79b78a3b885bb83d330bea25065e3ca2cea431fa4b5c03723c347b76d4f1e82",
+        "proof": []
+      },
+      "macos-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48038952681/job/147382898712",
+        "artifact": 16158396104,
+        "artifact_digest": "sha256:91b4035f4ca0abf7235fb815c8eb4c545e5938955b2a7f1ca2bb0854ad3da663",
+        "proof": [
+          30,
+          3,
+          5
+        ]
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48038952681",
+    "managed_build": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48025229912",
+    "selection": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48038952909",
+    "harness": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48038953020"
+  },
+  "prior": {
+    "tag": "current-admission-v0.1.0-alpha.39.pr.186",
+    "pr": 186,
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/current-admission-v0.1.0-alpha.39.pr.186",
+    "source": "b9d670879cb1e5a3bb254741519985322d798c6f",
+    "managed": "85a86f24a1d2073dd74ab88289e8fc8c25620c17",
+    "files": {
+      "trureturing-admission-linux-x86_64.tar.gz": "60daf04dd88adedb18709dba6162dd5f2a8b0f9f542fa98c1fdb06a52c0a68fb",
+      "trureturing-admission-linux-aarch64.tar.gz": "c0d9e30551c7fca1cd8ac67e44f6f30e49eb4b79da4922e486a7ea2129db7ebb",
+      "trureturing-admission-macos-aarch64.tar.gz": "e5d0b619b5d678ef44744c46ffe15da9d5fb43272f36662a768308930281c5db"
+    },
+    "inventories": {
+      "0a658f91eff9817229c49edb17493205a8c4a109": "cc1ae7edd433ab0732fc90c789e9e75f469cbd108969a0179952ef82741213bc",
+      "ae0a5e284599a346f13c5322746dcb4fe832145b": "2379fb67406b5363688b835435ea00461ec21b2a4a3d667deeac886eb56f1529"
+    },
+    "jobs": {
+      "linux-x86_64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48034758885/job/147368581271",
+        "artifact": 16154953359,
+        "artifact_digest": "sha256:20a885d9affcc4caf1b9507bdd155a1bab38fbcee18bebd5a5115389cacfd846",
+        "proof": [
+          25,
+          3,
+          5
+        ]
+      },
+      "linux-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48034758885/job/147368580705",
+        "artifact": 16156591192,
+        "artifact_digest": "sha256:b4a25b96a236ceadb63575c9b11f0b1aa17358491b50e52f7352e276fef3a8b6",
+        "proof": []
+      },
+      "macos-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48034758885/job/147368581186",
+        "artifact": 16156253820,
+        "artifact_digest": "sha256:344c7e84e5936554cde9f6bbcf93cce7ff7c8733f5cb9f30fb802736dd3ddef7",
+        "proof": [
+          25,
+          3,
+          5
+        ]
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48034758885",
+    "managed_build": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48025229912",
+    "selection": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48034758805",
+    "harness": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48034758818"
+  },
+  "historical": {
+    "evidence": {
+      "exit": 0,
+      "tests": [
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 0, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: False)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: False)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: False)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: False)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: True)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"Other.cs(13,9): error CS7036: missing metaClear\", accepted: False)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.EveryTrxMustSucceedAndEachRequiredAssemblyMustExecute(corruptSecondRun: False)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.EveryTrxMustSucceedAndEachRequiredAssemblyMustExecute(corruptSecondRun: True)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"compile-proof\", \"capability-proof\", \"extra\"])",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"compile-proof\", \"unknown\"])",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"compile-proof\"])",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"list-test-owner-assemblies\", \"--filtered\", \"yes\"])",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"list-test-owner-assemblies\", \"--target\"])",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"list-test-owner-assemblies\", \"--unknown\", \"value\"])",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"unknown\"])",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"verify-trx\", \"--results-directory\"])",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"verify-trx\", \"--unknown\", \"value\"])",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.RequiredIdentityCannotBeReplacedByTrxSelfReporting",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.SingleTargetUsesRegisteredIdentityWithUnrelatedProjectsAndSourcesUnavailable(filtered: False)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.SingleTargetUsesRegisteredIdentityWithUnrelatedProjectsAndSourcesUnavailable(filtered: True)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.SolutionFloorUsesOwnedTestRegistrationsAndPreservesFilteredSemantics(filtered: False)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.SolutionFloorUsesOwnedTestRegistrationsAndPreservesFilteredSemantics(filtered: True)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"duplicate-assembly\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"duplicate-field\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"duplicate-path\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"missing-identity\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"non-test\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"outside\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"unknown\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"duplicate-result\", expectedExit: 2)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"executed-mismatch\", expectedExit: 2)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"failed-counter\", expectedExit: 2)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"failed-summary\", expectedExit: 2)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"failed-test\", expectedExit: 2)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"hang-guard\", expectedExit: 2)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"invalid-root\", expectedExit: 2)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"missing\", expectedExit: 2)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"missing-definition\", expectedExit: 2)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"missing-storage\", expectedExit: 2)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"ordinary-skip\", expectedExit: 0)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"passed\", expectedExit: 0)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"passed-mismatch\", expectedExit: 2)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"summary-passed\", expectedExit: 0)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"unknown-outcome\", expectedExit: 2)",
+          "Passed"
+        ],
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"zero\", expectedExit: 2)",
+          "Passed"
+        ]
+      ],
+      "evidence": [
+        "TEST_ASSEMBLY_EVIDENCE_ACCEPTED assembly=StrataLint.TestEvidence.Tests evidence=trx executed=8"
+      ]
+    },
+    "engineering": {
+      "exit": 0,
+      "tests": [
+        [
+          "StrataLint.Engineering.Tests.dll",
+          "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.DuplicateAndUnknownWirePropertiesReject",
+          "Passed"
+        ],
+        [
+          "StrataLint.Engineering.Tests.dll",
+          "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.EveryRequiredWireFieldRemainsRequired(field: \"assembly\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Engineering.Tests.dll",
+          "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.EveryRequiredWireFieldRemainsRequired(field: \"references\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Engineering.Tests.dll",
+          "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.EveryRequiredWireFieldRemainsRequired(field: \"root_namespace\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Engineering.Tests.dll",
+          "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.HistoricalProjectionSkipsOnlyUnconsumedFields",
+          "Passed"
+        ],
+        [
+          "StrataLint.Engineering.Tests.dll",
+          "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.IdentityDecodeRequiresNoSourceInventoryOrDependencyGraph",
+          "Passed"
+        ],
+        [
+          "StrataLint.Engineering.Tests.dll",
+          "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"assembly\", value: \"\\\" \\\"\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Engineering.Tests.dll",
+          "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"assembly\", value: \"null\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Engineering.Tests.dll",
+          "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"owner\", value: \"{\\\"path\\\":\\\"p.csproj\\\",\\\"assembly\\\":\\\"P\\\"}\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Engineering.Tests.dll",
+          "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"path\", value: \"\\\"../Outside.csproj\\\"\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Engineering.Tests.dll",
+          "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"references\", value: \"[\\\"a.csproj\\\",\\\"a.csproj\\\"]\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Engineering.Tests.dll",
+          "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"role\", value: \"\\\"test\\\"\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Engineering.Tests.dll",
+          "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"test_partition\", value: \"null\")",
+          "Passed"
+        ]
+      ],
+      "evidence": [
+        "TEST_ASSEMBLY_EVIDENCE_ACCEPTED assembly=StrataLint.Engineering.Tests evidence=trx executed=5"
+      ]
+    },
+    "filtered": {
+      "exit": 0,
+      "tests": [
+        [
+          "StrataLint.TestEvidence.Tests.dll",
+          "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.RequiredIdentityCannotBeReplacedByTrxSelfReporting",
+          "Passed"
+        ]
+      ],
+      "evidence": [
+        "TEST_ASSEMBLY_EVIDENCE_ACCEPTED assembly=StrataLint.TestEvidence.Tests evidence=trx executed=1"
+      ]
+    },
+    "no-match": {
+      "exit": 2,
+      "tests": [],
+      "evidence": [
+        "TEST_EVIDENCE_FAILED dotnet test executed zero tests"
+      ]
+    },
+    "missing": {
+      "exit": 2,
+      "tests": [],
+      "evidence": []
+    }
+  }
+}
