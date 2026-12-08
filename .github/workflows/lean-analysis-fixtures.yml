@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - section-reader-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'section-reader-fixed' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -260,3 +261,55 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  section-reader-fixed:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'section-reader-fixed' && github.ref == 'refs/heads/integration-ci-section-reader-fixed-bc17786d8-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SECTION_MODE: 'fixed'
+      SECTION_STATES: '{"historical-before":"ae730907a652f2aa2eabd563a82c9a38e038b9d3","historical-after":"bc17786d880e4e7c1ef5bf91e8797161e0494568","retired-after":"eab90a9888a0b1498e79df3e7a5b24407284a6cf","withdrawn":"32aeb30a7816494dc619862ec8d58de52e81fcf2","restored":"a2e0adb7a4417132776b606d500e39ac49e4547c"}'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          cp '.github/fixtures/section-reader-fixed/compare.py' "$RUNNER_TEMP/section-compare.py"
+          python3 - <<'PYTHON'
+          import json, os, subprocess
+          states = json.loads(os.environ["SECTION_STATES"])
+          subprocess.run(["git","fetch","--no-tags","--depth=2","origin",*states.values()],check=True)
+          subprocess.run(["git","update-ref","refs/remotes/origin/dev",states["historical-before"]],check=True)
+          PYTHON
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Exercise the review brief and reference commands on original documents
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          python3 -I -B "$RUNNER_TEMP/section-compare.py"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: section-reader-fixed-${{ matrix.runner }}
+          path: ${{ runner.temp }}/section-evidence
+          if-no-files-found: error
+          retention-days: 14
