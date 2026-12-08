@@ -1,20 +1,20 @@
-# Source 4d4c897e9d8ad2d7cebfc20a3dc11afafa8118e5
+# Source 6fb375f513b10e6f687332ec060c9bdf0ada1de6
 [tools."http:trureturing-compiler-cache"]
-version = "0.1.0-alpha.36.pr.285"
+version = "0.1.0-alpha.37.pr.287"
 strip_components = 1
 bin_path = "bin"
 
 [tools."http:trureturing-compiler-cache".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.36.pr.285/trureturing-compiler-cache-macos-aarch64.tar.gz"
-checksum = "sha256:08721efd3c8bcf5b057b6b6a41b38d2c3f497cdcb3d16439df8b97ec8273ad0a"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.37.pr.287/trureturing-compiler-cache-macos-aarch64.tar.gz"
+checksum = "sha256:43c856f6c70ec334a1a4b8e281bce6d12c67122bb01eb97f3647c90b99ec85fb"
 
 [tools."http:trureturing-compiler-cache".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.36.pr.285/trureturing-compiler-cache-linux-x86_64.tar.gz"
-checksum = "sha256:9c6d90b024a5326aa5c0bcd2b9ff305eec74f530535d95d7661761999d4fe454"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.37.pr.287/trureturing-compiler-cache-linux-x86_64.tar.gz"
+checksum = "sha256:ed78b5d7cde337cdb910e877cefdd37624b7a90a37043de1bc67d0e2c81b7387"
 
 [tools."http:trureturing-compiler-cache".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.36.pr.285/trureturing-compiler-cache-linux-aarch64.tar.gz"
-checksum = "sha256:ea3a84178157390f3537e17abdcbd69ec91df263e3cb6bc7a6e5e68bf87c73a6"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.37.pr.287/trureturing-compiler-cache-linux-aarch64.tar.gz"
+checksum = "sha256:e929596cfe401a3d6e2edd98049cce87709aee4db61cbaeb0754f6fc57c193d0"
 
 # Source d7493aea72ce06d67e7b0d22e4dc4a00ad31d07a
 [tools."http:chrono-compiler-restore-cache"]
