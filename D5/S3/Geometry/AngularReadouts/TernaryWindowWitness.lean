@@ -108,10 +108,18 @@ def cost (c : Fin 3) (gs : List Gate) : ℕ :=
   let p := address c gs
   max p.1 (max p.2.1 p.2.2)
 
+def flat (x : Fin 6 → Fin 3) (j : Fin 6) : Prop :=
+  (Fin.cons (α:=fun _ => Fin 3) 0 x) j.castSucc=x j
+
+def twoFlat (x : Fin 6 → Fin 3) : Prop := ∃ i j, i≠j ∧ flat x i ∧ flat x j
+
+private instance (x : Fin 6 → Fin 3) : Decidable (twoFlat x) :=
+  by unfold twoFlat flat; infer_instance
+
 private def ValidCode (x : Fin 6 → Fin 3) (z : ℕ) : Prop :=
   let gs := List.ofFn (unpackGates z)
   ¬(labels gs).Nodup ∧ (∀ j : Fin 6, prefixValue gs j.succ.val=obs (x j)) ∧
-    ∀ c : Fin 3, cost c gs≤309
+    ∀ c : Fin 3, cost c gs≤(if twoFlat x then 275 else 309)
 
 private instance (x : Fin 6 → Fin 3) (z : ℕ) : Decidable (ValidCode x z) :=
   inferInstanceAs (Decidable (¬_ ∧ (∀ _ : Fin 6, _=_) ∧ ∀ _ : Fin 3, _≤_))
@@ -168,6 +176,12 @@ theorem covers (a : Fin 6 → Gate) (ws : List Window) (pass : tests (List.ofFn 
 
 theorem bounds (x : Fin 6 → Fin 3) (c : Fin 3) :
     ¬(labels (List.ofFn (gatesFor x))).Nodup ∧ cost c (List.ofFn (gatesFor x))≤309 :=
-  ⟨(validated x).1,(validated x).2.2 c⟩
+  ⟨(validated x).1,((validated x).2.2 c).trans (by split <;> decide)⟩
+
+/-- If two steps preserve the prefix color, a repeated-slot witness already
+    fits in the smaller coordinate box of cap 275. -/
+theorem pair_bound (x : Fin 6 → Fin 3) (h : twoFlat x) (c : Fin 3) :
+    cost c (List.ofFn (gatesFor x))≤275 := by
+  simpa only [gatesFor,ite_eq_left h] using (validated x).2.2 c
 
 end D5.S3.Geometry.AngularReadouts.TernaryWindowWitness

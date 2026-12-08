@@ -28,7 +28,7 @@ private theorem read_address (c : Fin 3) (a : WordIndex 5) :
     ⟨by simp [w,SortedRayRecords.size,gatesOf],rfl⟩
   simp [readLabels,read,unpack,w,SortedRayRecords.parse_word,SortedRayRecords.gates_blocksFor]
 
-private theorem occurrences (f : (Fin 1 × Name) ≃ Cell 6) (gs : List Gate) (s : Name) :
+theorem occurrences (f : (Fin 1 × Name) ≃ Cell 6) (gs : List Gate) (s : Name) :
     hist f (gs.map (fun g => (0,g,1))) (f (0,s))=(labels gs).count s := by
   induction gs with
   | nil => simp [hist,labels]
