@@ -1,0 +1,16 @@
+# Source ec8eb2736bb9b26278617f1de26b71803e516a40
+[tools."http:trureturing-tool-headroom"]
+version = "0.1.0-alpha.1.pr.258"
+bin = "trureturing-tool-headroom"
+
+[tools."http:trureturing-tool-headroom".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.1.pr.258/trureturing-tool-headroom-linux-aarch64.tar.gz"
+checksum = "sha256:968d180924e10990c7a85792eb7715e19e1072ef7b3f6b01eb274d24ddec7ce3"
+
+[tools."http:trureturing-tool-headroom".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.1.pr.258/trureturing-tool-headroom-linux-x86_64.tar.gz"
+checksum = "sha256:05759bab1f0286e1aaf5fc824079a18e58b51b752a6104cb2c24bcfbc1b00909"
+
+[tools."http:trureturing-tool-headroom".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.1.pr.258/trureturing-tool-headroom-macos-aarch64.tar.gz"
+checksum = "sha256:7c86bc53b20b5980df27d297b150a23fb46017cea5b881752b0ee7e3e118b303"
