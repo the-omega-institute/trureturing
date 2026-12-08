@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Forts/MojallalQuestion61Matrix.block_
 
 *Commentary.*
 
-For a finite family of real matrices on the seventeen seed vertices, indexed by any finite type with decidable equality, the rank of their block diagonal matrix is the sum of the block ranks. Multiplication acts within each block, so the full kernel is linearly equivalent to the product of the block kernels. Finite-dimensional rank–nullity then gives the rank equality.
+For a family of real square matrices on any finite vertex type with decidable equality, indexed by a finite type with decidable equality, the rank of their block diagonal matrix is the sum of the block ranks. Multiplication acts within each block, so the full kernel is linearly equivalent to the product of the block kernels. Finite-dimensional rank–nullity then gives the rank equality.
 
 ## References
 
