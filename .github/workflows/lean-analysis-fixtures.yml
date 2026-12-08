@@ -15,6 +15,7 @@ on:
         type: choice
         options:
           - fixtures
+          - documented-clean-all
           - scoped-report
           - scoped-report-cgroup-smoke
           - scoped-report-cgroup
@@ -260,3 +261,31 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  documented-clean-all:
+    name: Documented host cleanup (${{ matrix.runner }})
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'documented-clean-all'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, macos-15]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/fixtures/documented-clean-all
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: python3 .github/fixtures/documented-clean-all/baseline.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: documented-clean-all-${{ matrix.runner }}
+          path: ${{ runner.temp }}/documented-clean-all-results/
