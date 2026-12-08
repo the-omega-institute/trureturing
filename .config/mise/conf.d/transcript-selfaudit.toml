@@ -1,16 +1,16 @@
-# Source 605980cd15619608683f4926309512c1384cc727
+# Source 7e345d177807549933ef45cc110e65040cdedd3c
 [tools."http:trureturing-transcript-selfaudit"]
-version = "0.1.0-alpha.1.pr.285"
+version = "0.1.0-alpha.2.pr.288"
 bin = "trureturing-transcript-selfaudit"
 
 [tools."http:trureturing-transcript-selfaudit".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.1.pr.285/trureturing-transcript-selfaudit-linux-aarch64.tar.gz"
-checksum = "sha256:91eca9d81b3dd99ab57939efdd9fafcd5f8f4a04a78c6f86c03fdbd5da7d68f5"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.2.pr.288/trureturing-transcript-selfaudit-linux-aarch64.tar.gz"
+checksum = "sha256:d136473cbad1515b86b2c68236177707e880422218478256b653ff4d6d248582"
 
 [tools."http:trureturing-transcript-selfaudit".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.1.pr.285/trureturing-transcript-selfaudit-linux-x86_64.tar.gz"
-checksum = "sha256:52609a6ff4912b5e073df9c03303e2a22d9127adf00dc874b5f3f2ec3cd89382"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.2.pr.288/trureturing-transcript-selfaudit-linux-x86_64.tar.gz"
+checksum = "sha256:fff714de0689bbbbb14e89bc258db3baa8593d228e162efdf9331beae472b43f"
 
 [tools."http:trureturing-transcript-selfaudit".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.1.pr.285/trureturing-transcript-selfaudit-macos-aarch64.tar.gz"
-checksum = "sha256:1d3dfe9a3deb1a34102df86807e8258af5c560a9e891856d33e7788fae02c6b3"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.2.pr.288/trureturing-transcript-selfaudit-macos-aarch64.tar.gz"
+checksum = "sha256:90731e659463b5d0b1f0dcf9865586dbf374b185ce10c5af253f945c2c44fc3c"
