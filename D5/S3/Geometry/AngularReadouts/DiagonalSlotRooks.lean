@@ -127,11 +127,15 @@ private theorem board_ok (k : ℕ) (a : Fin (Area k+k) → Bool) :
     · exact ne (hc j i l hx hy)
     · simp [hm i j hx] at hy
 
+theorem independent_permanent [Algebra ℚ R] {k : ℕ} (A : Matrix (Fin k) (Fin k) R) :
+    (∑ a : {a : Fin (Area k+k) → Bool // independent (boardEdges k) a},
+      ∏ i, if a.val i then ThreeLiteralReverseProjection.substitution A i else 1) = A.permanent := by
+  rw [← ThreeLiteralReverseProjection.marked_permanent A,ThreeLiteralWitnessPolynomial.eval_witness]
+  exact Fintype.sum_equiv (Equiv.subtypeEquivRight (board_ok k)) _ _ (fun _ => rfl)
+
 theorem permanent [Algebra ℚ R] {k : ℕ} (A : Matrix (Fin k) (Fin k) R) :
     graph (boardEdges k) (ThreeLiteralReverseProjection.substitution A) =
       7^(11*(Area k+k)+7*(boardEdges k).card)*A.permanent := by
-  rw [graph_eq,← ThreeLiteralReverseProjection.marked_permanent A,ThreeLiteralWitnessPolynomial.eval_witness]
-  congr 1
-  exact Fintype.sum_equiv (Equiv.subtypeEquivRight (board_ok k)) _ _ (fun _ => rfl)
+  rw [graph_eq,independent_permanent]
 
 end D5.S3.Geometry.AngularReadouts.DiagonalSlotRooks
