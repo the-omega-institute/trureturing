@@ -26,7 +26,25 @@ internal sealed class DencilEndpointFinite69Document : IScribeDocumentDefinition
                 "The packed replay checks the signed integer convolution and the coefficient "
                 + "tables. Four batches verify all 137 parameter rows, indexed 0 through 136, "
                 + "using scaled Bernstein coefficients and the shortened midpoint recurrence "
-                + "with subdivision depth at most eight. Endpoint certificate soundness gives "
-                + "the comparison on the full real intervals, including α = 2 and both "
-                + "comparison endpoints.")))));
+                + "with subdivision depth at most eight. For 1 < α < 2, the substitution "
+                + "t = (α − 1)/(2 − α) gives t > 0. The bounds −1 ≤ x ≤ 1 put "
+                + "y = (x + 1)/2 in [0,1], where Bernstein soundness makes each row "
+                + "nonnegative. At α = 2, the constant-polynomial boundary theorem gives "
+                + "equality for every real x.")),
+            Paragraph(Text(
+                "Exact rational evaluation of Q(α,69)(x) − Q(α,69)(−1) gives a negative "
+                + "gap at (α,x) = (1/2,1) and (3/2,−2), and gives −3772368/176435 at "
+                + "(3,1). These examples rule out dropping the lower α bound, the lower x "
+                + "bound, or the upper α bound, respectively, with the other bounds in force.")),
+            Paragraph(Text(
+                "Two direct extensions await Lean verification. At α = 1, where t = 0, "
+                + "the coefficient recurrence gives c₂ = 0 and then cⱼ = 0 for "
+                + "2 ≤ j ≤ 69. Every positive lag therefore vanishes and Q(1,69) = 0. "
+                + "For x ≥ 1, start with U₀(x) = 1 and U₁(x) − U₀(x) ≥ 1. The Chebyshev "
+                + "recurrence adds 2(x − 1)Uⱼ(x) to the preceding difference, giving "
+                + "Uⱼ(x) ≥ j + 1 = Uⱼ(1) by induction. For 1 < α < 2, each lag βₖ is "
+                + "nonnegative by coeff_le_beta and coeff_pos for 1 ≤ k ≤ 68, so "
+                + "Q(α,69)(x) ≥ Q(α,69)(1) and the certified comparison at x = 1 applies. "
+                + "The cases α = 1 and α = 2 give equality there. A separate Lean proof of "
+                + "these extensions can reuse the certified comparison on the paper's interval.")))));
 }
