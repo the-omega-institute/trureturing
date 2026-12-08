@@ -130,6 +130,40 @@ each lift and includes subsets whose class span has lower rank.
 
 [Six-bare-edge exclusion, independent audit and portable replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7499093054)
 
+### Boundary rank eight with flat actual neighbour triangles
+
+Under the standing hypotheses, if all actual neighbour triangles
+are flat, the exterior triangle-boundary rank differs from eight.
+Complete the exterior graph by adding edges without triangles
+and extend the detecting cocycles by zero on the new edges.
+The original detecting cycle and chart classes embed, and the
+boundary and period ranks are preserved.
+
+Let \(K_0\) be the span of the zero-period simple exterior circuit
+classes. With the complete graph at boundary rank eight, the
+period kernel has dimension three and the original chart classes
+have rank at least two. If \(\dim K_0=2\), saturation gives a
+potential in the five-dimensional quotient by \(K_0\) on every
+union of circuits supported at one actual apex. The corrected
+area condition retains 38,365 of 21,783,247 planes. Every allowed
+type set with the required area has four pairwise incompatible
+types, requiring eight apex labels.
+
+If \(\dim K_0=3\), the area and endpoint screens leave five of
+562,228,771 kernels over closures with zero through five bare
+edges. The signed cap forces the span of the seven original
+chart lifts to have dimension at least the chart class rank
+plus three. Retaining distinct original chart slots and testing
+simultaneous potentials at their endpoints excludes all five
+kernels. The six-bare census applies to the full circuit kernel
+at either chart rank because the rank-eight one-apex comparison
+forces a zero corrected area on every bounding chain there.
+The seven-bare exclusion uses the participating constituent
+words, whose rank must be three. Together these cases exclude
+boundary rank eight at both original chart ranks.
+
+[Proof, independent reviews and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7500306849)
+
 If a period coloop has a coordinate direction outside the triple
 radical, deleting its endpoints leaves at least five nonflat
 neighbour edges. All four bare edges of its universal punctured
