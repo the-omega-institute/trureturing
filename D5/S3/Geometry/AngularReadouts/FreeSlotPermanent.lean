@@ -70,6 +70,22 @@ theorem assignment_cases (es : List (Ban n)) (v : Option (Fin n) → R) (c) :
     · exact Or.inr (Or.inr ⟨_,eq⟩)
     · exact Or.inr (Or.inl eq)
 
+omit [Algebra ℚ R] in
+theorem assignment_off (es : List (Ban n)) (v : Option (Fin n) → R) (c : Fin (3*(length es+1)) × Name)
+    (hz : readName c.2≠(0,0)) (ht : readName c.2≠(2,5)) : assignment es v c=0 := by
+  have row (ws : List R) (f) (hf : f ∈ rows ws) : f (readName c.2)=0 := by
+    induction ws with
+    | nil => simp [rows] at hf
+    | cons w ws ih =>
+      simp only [rows,List.mem_cons] at hf
+      rcases hf with rfl|rfl|rfl|hf
+      · simp [first,hz,ht]
+      · simp [companion,ht]
+      · simp [companion,ht]
+      · exact ih hf
+  apply row (List.ofFn (frameAt es v))
+  exact List.get_mem ..
+
 open ThreeLiteralRookClauses ThreeLiteralReverseProjection
 
 def boardBans (k : ℕ) := bans (markedBoard k)
