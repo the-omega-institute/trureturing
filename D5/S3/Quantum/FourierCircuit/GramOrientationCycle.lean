@@ -24,7 +24,7 @@ def normal (U : Sector R) (i : Fin 4) : R :=
 
 def gram (U : Sector R) : Matrix (Fin 4) (Fin 4) R := Uᵀ*U
 
-/-- The adjugate exactly recovers the oriented exterior-cube outer product of the 
+/-- The adjugate exactly recovers the oriented exterior-cube outer product of the
 3-row sector's oriented maximal-minor normal, even at deficient rank. -/
 theorem gram_adjugate (U : Sector R) :
     (gram U).adjugate = vecMulVec (normal U) (normal U) := by
