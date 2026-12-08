@@ -19,37 +19,51 @@ theorem distinct (m : Mask) (ss : List (Spoke V)) : (holes m ss).Nodup :=
   List.Nodup.filter _ (List.nodup_dedup _)
 
 def liftRadius (i : Fin 5) : Fin 9 := ⟨i.val,by omega⟩
-private def magnitude (x : Fin 9) : Fin 5 := ⟨min x.val (9-x.val),by omega⟩
+def magnitude (x : Fin 9) : Fin 5 := ⟨min x.val (9-x.val),by omega⟩
 
-private theorem representative : ∀ x : Fin 9,
+theorem representative : ∀ x : Fin 9,
     x = liftRadius (magnitude x) ∨ x = -liftRadius (magnitude x) := by decide
 
-def search (accept : (V → Fin 9) → Bool) : List V → (V → Fin 9) → Bool
+/-- At each leaf try exactly the radii allowed by its local constraints. -/
+def searchWith (accept : (V → Fin 9) → Bool) (domain : V → List (Fin 5)) :
+    List V → (V → Fin 9) → Bool
   | [],r => accept r
-  | v::vs,r => (List.finRange 5).any (fun d => search accept vs (Function.update r v (liftRadius d)))
+  | v::vs,r => (domain v).any (fun d => searchWith accept domain vs (Function.update r v (liftRadius d)))
 
-theorem sound (accept : (V → Fin 9) → Bool) (vs : List V) (r : V → Fin 9)
-    (ok : search accept vs r = true) : ∃ t, accept t = true := by
+theorem soundWith (accept : (V → Fin 9) → Bool) (domain : V → List (Fin 5)) (vs : List V) (r : V → Fin 9)
+    (ok : searchWith accept domain vs r = true) : ∃ t, accept t = true := by
   induction vs generalizing r with
   | nil => exact ⟨r,ok⟩
   | cons v vs ih =>
     obtain ⟨d,_,h⟩ := List.any_eq_true.mp ok
     exact ih _ h
 
-theorem reaches (accept : (V → Fin 9) → Bool) (vs : List V) (r t : V → Fin 9)
-    (digit : V → Fin 5) (inside : ∀ v ∈ vs, t v = liftRadius (digit v))
-    (outside : ∀ v ∉ vs, r v = t v) (ok : accept t = true) : search accept vs r = true := by
+theorem reachesWith (accept : (V → Fin 9) → Bool) (domain : V → List (Fin 5))
+    (vs : List V) (r t : V → Fin 9) (digit : V → Fin 5) (eligible : ∀ v, digit v ∈ domain v)
+    (inside : ∀ v ∈ vs, t v = liftRadius (digit v))
+    (outside : ∀ v ∉ vs, r v = t v) (ok : accept t = true) : searchWith accept domain vs r = true := by
   induction vs generalizing r with
   | nil =>
     have eq : r=t := funext (fun v => outside v (by simp))
-    simpa [search,eq] using ok
+    simpa [searchWith,eq] using ok
   | cons v vs ih =>
     apply List.any_eq_true.mpr
-    refine ⟨digit v,by simp,ih _ (fun u hu => inside u (List.mem_cons_of_mem _ hu)) ?_⟩
+    refine ⟨digit v,eligible v,ih _ (fun u hu => inside u (List.mem_cons_of_mem _ hu)) ?_⟩
     intro u hu
     by_cases h : u=v
     · subst u; simpa using (inside v (List.mem_cons_self ..)).symm
     · simpa [Function.update_of_ne h] using outside u (by simp [h,hu])
+
+abbrev search (accept : (V → Fin 9) → Bool) := searchWith accept (fun _ => List.finRange 5)
+
+theorem sound (accept : (V → Fin 9) → Bool) (vs : List V) (r : V → Fin 9)
+    (ok : search accept vs r = true) : ∃ t, accept t = true :=
+  soundWith accept _ vs r ok
+
+theorem reaches (accept : (V → Fin 9) → Bool) (vs : List V) (r t : V → Fin 9)
+    (digit : V → Fin 5) (inside : ∀ v ∈ vs, t v = liftRadius (digit v))
+    (outside : ∀ v ∉ vs, r v = t v) (ok : accept t = true) : search accept vs r = true :=
+  reachesWith accept _ vs r t digit (by simp) inside outside ok
 
 def test (m : Mask) (ss : List (Spoke V)) : Bool :=
   let qs := checks m ss 0 none
