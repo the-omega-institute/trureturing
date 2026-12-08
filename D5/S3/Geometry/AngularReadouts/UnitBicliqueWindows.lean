@@ -10,7 +10,7 @@ import D5.S3.Geometry.AngularReadouts.UnitBicliqueWeights
 namespace D5.S3.Geometry.AngularReadouts.UnitBicliqueWindows
 open UnitStarEdges MixedStarGaps StarQuotientWeights
 set_option autoImplicit false
-variable {R : Type} [CommRing R]
+variable {R : Type}
 
 abbrev Vertex (m n : ℕ) := Fin m ⊕ Fin n
 
@@ -26,20 +26,20 @@ private theorem valid {m n : ℕ} (c : Vertex m n → Fin 9) :
   simp [edges]
 
 open scoped Classical in
-private theorem select_witnesses {V : Type} [Fintype V] [DecidableEq V] (qs : List (Check V)) (W : (V → Fin 9) → R) :
+theorem select_witnesses [AddCommMonoid R] {V : Type} [Fintype V] [DecidableEq V] (qs : List (Check V)) (W : (V → Fin 9) → R) :
     (∑ c, if ∀ q ∈ qs, passes c q then W c else 0) = ∑ c : Original qs, W c.val := by
   rw [← Finset.sum_filter]
   apply Finset.sum_subtype
   simp
 
 open scoped Classical in
-private theorem split_sides {m n : ℕ} (f : (Fin m → Fin 9) → (Fin n → Fin 9) → R) :
+theorem split_sides [AddCommMonoid R] {m n : ℕ} (f : (Fin m → Fin 9) → (Fin n → Fin 9) → R) :
     (∑ a, ∑ b, f a b) = ∑ c : Vertex m n → Fin 9, f (c ∘ Sum.inl) (c ∘ Sum.inr) := by
   rw [← Fintype.sum_prod_type (fun p => f p.1 p.2)]
   exact Fintype.sum_equiv (Equiv.sumArrowEquivProdArrow (Fin m) (Fin n) (Fin 9)).symm _ _ (fun _ => rfl)
 
 open scoped Classical in
-theorem native {m n : ℕ} (i : Fin m) (j : Fin n) (w : Fin m → Fin 9 → R) (v : Fin n → Fin 9 → R) :
+theorem native [CommRing R] {m n : ℕ} (i : Fin m) (j : Fin n) (w : Fin m → Fin 9 → R) (v : Fin n → Fin 9 → R) :
     UnitBicliqueWeights.formula w v =
       ∑ c : Original (rows m n), (∏ l, w l (c.val (.inl l))) * ∏ r, v r (c.val (.inr r)) := by
   let W (c : Vertex m n → Fin 9) := (∏ l, w l (c (.inl l))) * ∏ r, v r (c (.inr r))
