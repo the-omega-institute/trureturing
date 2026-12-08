@@ -46,6 +46,47 @@ private theorem nonempty_fiber {κ : Type} (pool : Finset κ) (runs : κ → Sch
 private theorem fits_box {cap N : ℕ} {c : Fin 3} {ws : List Window} {a : WordIndex N}
     (h : a∈kept cap N c ws) : address c (gatesOf a)≤((cap,cap,cap) : Ray) := (Finset.mem_filter.mp h).2
 
+theorem kept_iff {cap N : ℕ} {c : Fin 3} {ws : List Window} {a : WordIndex N} :
+    a∈kept cap N c ws ↔ SlotCompletion.tests (gatesOf a) ws ∧ address c (gatesOf a)≤((cap,cap,cap) : Ray) := by
+  classical
+  unfold kept
+  rw [Finset.mem_filter]
+  unfold records
+  rw [Finset.mem_filter]
+  simp only [Finset.mem_univ,true_and,gatesOf]
+
+private theorem nodup_from_matching {N : ℕ} (f : (Fin 1 × Name) ≃ Cell 6) (a : WordIndex N)
+    (h : ∃ π, hist f (oneTable a)=matching π) : (labels (gatesOf a)).Nodup := by
+  obtain ⟨π,hπ⟩ := h
+  apply List.nodup_iff_count_le_one.mpr
+  intro s
+  rw [← occurrences f,← oneTable_gates,hπ]
+  obtain ⟨i,j⟩ := f (0,s)
+  rw [entry]; split <;> decide
+
+private theorem all_nodup {N : ℕ} (pool : Finset (WordIndex N)) (f : (Fin 1 × Name) ≃ Cell 6)
+    (all : ∀ a ∈ pool, ∃ π, hist f (oneTable a)=matching π) :
+    ∀ a ∈ pool, (labels (gatesOf a)).Nodup := fun a ha => nodup_from_matching f a (all a ha)
+
+theorem matching_records (cap : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
+    (e : Fin v → Cell 6 →₀ ℕ) (q : Fin v → ℚ)
+    (eq : aeval (fun j => monomial (e j) (q j)) (BoxCoefficientTickets.polynomial cap 18 c ws row)=
+      Statement.perm ℚ 6) :
+    ∃ f : (Fin 1 × Name) ≃ Cell 6,
+      (∀ π, ∃ a ∈ kept cap 5 c ws, hist f (oneTable a)=matching π) ∧
+      ∀ a ∈ kept cap 5 c ws, (labels (gatesOf a)).Nodup := by
+  classical
+  rw [show 18=3*(5+1) by decide,box_records] at eq
+  obtain ⟨f,normal,all⟩ := saturated (fun _ : Fin 1 => row) e q (kept cap 5 c ws) oneTable
+    (by decide) (by decide) eq
+  have pick (π : Equiv.Perm (Fin 6)) : ∃ a ∈ kept cap 5 c ws, hist f (oneTable a)=matching π := by
+    have norm := normal π
+    have pos : 0<count (kept cap 5 c ws) oneTable f (matching π) := by
+      by_contra! h
+      simp [Nat.eq_zero_of_le_zero h] at norm
+    exact nonempty_fiber _ _ _ _ pos
+  exact ⟨f,pick,all_nodup _ f all⟩
+
 /-- A single labeling of the 36 cells works for every permutation. Distinct
     permutations have distinct coordinate witnesses even after discarding windows. -/
 theorem representatives (cap : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
@@ -56,15 +97,7 @@ theorem representatives (cap : ℕ) (c : Fin 3) (ws : List Window) (row : Slot �
       ∀ π, p π≤(cap,cap,cap) ∧ ∃ ls, readLabels c (p π)=some ls ∧ ls.Nodup ∧
         ∀ s, ls.count s=matching π (f (0,s)) := by
   classical
-  rw [show 18=3*(5+1) by decide,box_records] at eq
-  obtain ⟨f,normal,_⟩ := saturated (fun _ : Fin 1 => row) e q (kept cap 5 c ws) oneTable
-    (by decide) (by decide) eq
-  have pick (π : Equiv.Perm (Fin 6)) : ∃ a ∈ kept cap 5 c ws, hist f (oneTable a)=matching π := by
-    have norm := normal π
-    have pos : 0<count (kept cap 5 c ws) oneTable f (matching π) := by
-      by_contra! h
-      simp [Nat.eq_zero_of_le_zero h] at norm
-    exact nonempty_fiber _ _ _ _ pos
+  obtain ⟨f,pick,_⟩ := matching_records cap c ws row e q eq
   choose a inBox matchingEq using pick
   let p := fun π => address c (gatesOf (a π))
   let ls := fun π => labels (gatesOf (a π))
@@ -111,6 +144,42 @@ private theorem through_injective (u : Cell 6) : Function.Injective (through u) 
     obtain ⟨j,rfl⟩ := (Equiv.swap u.2 0).surjective i
     exact DFunLike.congr_fun eq j
   exact congrArg Prod.snd (Equiv.Perm.decomposeFin.symm.injective same)
+
+/-- Any pool covering the accepted rays through one slot needs at least 120
+    distinct elements, even after removing records that windows cannot isolate. -/
+theorem required_pool (cap : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
+    (e : Fin v → Cell 6 →₀ ℕ) (q : Fin v → ℚ)
+    (eq : aeval (fun j => monomial (e j) (q j)) (BoxCoefficientTickets.polynomial cap 18 c ws row)=
+      Statement.perm ℚ 6) (s : Name) (pool : Finset Ray)
+    (cover : ∀ a ∈ kept cap 5 c ws, s ∈ labels (gatesOf a) → address c (gatesOf a)∈pool) :
+    120≤pool.card := by
+  classical
+  obtain ⟨f,pick,_⟩ := matching_records cap c ws row e q eq
+  choose a inside matchEq using pick
+  let p := fun π => address c (gatesOf (a π))
+  have counts (π) (j : Name) : (labels (gatesOf (a π))).count j=matching π (f (0,j)) := by
+    rw [← matchEq,oneTable_gates,occurrences]
+  have inj : Function.Injective p := by
+    intro π σ h
+    have same := congrArg (readLabels c) h
+    change readLabels c (address c (gatesOf (a π)))=readLabels c (address c (gatesOf (a σ))) at same
+    rw [read_address,read_address,Option.some.injEq] at same
+    apply matching_injective
+    ext u
+    obtain ⟨⟨i,j⟩,rfl⟩ := f.surjective u
+    obtain rfl : i=0 := Subsingleton.elim _ _
+    rw [← counts,← counts,same]
+  let u := f (0,s)
+  have mem (σ : Equiv.Perm (Fin 5)) : p (through u σ)∈pool := by
+    apply cover (a (through u σ))
+    · with_reducible exact inside _
+    have hit := counts (through u σ) s
+    change _=matching (through u σ) (u.1,u.2) at hit
+    rw [entry,ite_eq_left (show through u σ u.2=u.1 by simp [through])] at hit
+    exact List.count_pos_iff.mp (by rw [hit]; decide)
+  have bound := Finset.card_le_card_of_injOn (p ∘ through u) (s:=Finset.univ) (t:=pool)
+    (fun σ _ => mem σ) (inj.comp (through_injective u)).injOn
+  simpa [Fintype.card_perm,Nat.factorial] using bound
 
 theorem required (cap : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
     (e : Fin v → Cell 6 →₀ ℕ) (q : Fin v → ℚ)
