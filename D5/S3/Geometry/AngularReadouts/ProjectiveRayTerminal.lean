@@ -152,42 +152,58 @@ theorem primitive_iff (n : ℕ) (p : Ray) (w : Word) :
     refine ⟨rfl,content (encode w),1,content_pos _ pos,by decide,?_⟩
     rw [recover]; simp [scale]
 
-theorem primitive_box {R : Type*} [AddCommMonoid R] (n : ℕ) (weight : Word → R) :
-    let cap := 3*2^n
+theorem primitive_bound (w : Word) :
+    let cap := 3*2^w.length
+    primitive (encode w) ≤ ((cap,cap,cap) : Ray) := by
+  let p := encode w
+  have h := short_witness w
+  change p.1+p.2.1+p.2.2≤3*2^w.length at h
+  dsimp [p] at h
+  exact ⟨(Nat.div_le_self ..).trans (by dsimp; omega),(Nat.div_le_self ..).trans (by dsimp; omega),
+    (Nat.div_le_self ..).trans (by dsimp; omega)⟩
+
+/-- A smaller box keeps exactly the words whose unique primitive address fits. -/
+theorem primitive_box_bounded {R : Type*} [AddCommMonoid R] (cap n : ℕ) (weight : Word → R) :
     ∑ p ∈ Finset.Iic ((cap,cap,cap) : Ray), ((primitiveRead n p).map weight).getD 0 =
-      ∑ a : Fin n → Fin 4, weight (List.ofFn a) := by
+      ∑ a : Fin n → Fin 4, if primitive (encode (List.ofFn a))≤((cap,cap,cap) : Ray)
+        then weight (List.ofFn a) else 0 := by
   classical
-  let cap := 3*2^n
   let box := Finset.Iic ((cap,cap,cap) : Ray)
   let src := fun a : Fin n → Fin 4 => primitive (encode (List.ofFn a))
+  let kept := Finset.univ.filter (fun a => src a≤((cap,cap,cap) : Ray))
   have ok (a : Fin n → Fin 4) : primitiveRead n (src a)=some (List.ofFn a) :=
     (primitive_iff ..).mpr ⟨List.length_ofFn,rfl⟩
-  have inside : Finset.univ.image src ⊆ box := by
-    rintro _ mem
-    obtain ⟨a,_,rfl⟩ := Finset.mem_image.mp mem
-    let p := encode (List.ofFn a)
-    have h : mass p≤cap := by simpa [p,cap] using short_witness (List.ofFn a)
-    change p.1+p.2.1+p.2.2 ≤ cap at h
-    change src a ∈ Finset.Iic _
-    rw [Finset.mem_Iic]
-    change p.1/content p ≤ cap ∧ p.2.1/content p ≤ cap ∧ p.2.2/content p ≤ cap
-    exact ⟨(Nat.div_le_self ..).trans (by omega),(Nat.div_le_self ..).trans (by omega),
-      (Nat.div_le_self ..).trans (by omega)⟩
-  have off (p : Ray) (out : p ∉ Finset.univ.image src) : primitiveRead n p=none := by
+  have inside : kept.image src ⊆ box := by
+    rintro _ h
+    obtain ⟨a,ha,rfl⟩ := Finset.mem_image.mp h
+    exact Finset.mem_Iic.mpr (Finset.mem_filter.mp ha).2
+  have off (p : Ray) (hp : p∈box) (out : p ∉ kept.image src) : primitiveRead n p=none := by
     cases e : primitiveRead n p with
     | none => rfl
     | some w =>
       obtain ⟨len,rfl⟩ := (primitive_iff ..).mp e
       subst n
-      exact False.elim (out (Finset.mem_image.mpr ⟨w.get,Finset.mem_univ _,by simp [src]⟩))
-  change ∑ p ∈ box, _ = _
-  rw [← Finset.sum_subset inside (fun p _ hn => by simp [off p hn])]
+      have eq : src w.get=primitive (encode w) := by simp [src]
+      exact False.elim (out (Finset.mem_image.mpr ⟨w.get,
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _,eq ▸ Finset.mem_Iic.mp hp⟩,eq⟩))
   have inj : Function.Injective src := by
     intro a b e
     have same := congrArg (primitiveRead n) e
     rw [ok,ok] at same
     exact List.ofFn_injective (Option.some.inj same)
-  rw [Finset.sum_image inj.injOn]
-  simp [ok]
+  change ∑ p ∈ box, _ = _
+  rw [← Finset.sum_subset inside (fun p hp hn => by simp [off p hp hn]),Finset.sum_image inj.injOn]
+  simp only [ok,Option.map_some,Option.getD_some]
+  exact Finset.sum_filter ..
+
+theorem primitive_box {R : Type*} [AddCommMonoid R] (n : ℕ) (weight : Word → R) :
+    let cap := 3*2^n
+    ∑ p ∈ Finset.Iic ((cap,cap,cap) : Ray), ((primitiveRead n p).map weight).getD 0 =
+      ∑ a : Fin n → Fin 4, weight (List.ofFn a) := by
+  dsimp only
+  rw [primitive_box_bounded]
+  apply Finset.sum_congr rfl
+  intro a _
+  exact ite_eq_left (by simpa using primitive_bound (List.ofFn a))
 
 end D5.S3.Geometry.AngularReadouts.ProjectiveRayTerminal

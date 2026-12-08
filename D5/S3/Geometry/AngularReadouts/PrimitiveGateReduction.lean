@@ -43,17 +43,37 @@ private noncomputable def tapeEquiv (n : ℕ) (c : Fin 3) : (Fin n → Gate) ≃
 def value {R : Type*} [Zero R] (weight : List Gate → R) (c : Fin 3) (w : Word) :=
   ((unpack c w).map weight).getD 0
 
+def address (c : Fin 3) (gs : List Gate) : Ray := primitive (encode (word (blocksFor c gs)))
+
+theorem address_bound (c : Fin 3) (gs : List Gate) :
+    let cap := 3*2^(3*gs.length)
+    address c gs≤((cap,cap,cap) : Ray) := by
+  simpa only [address,size] using primitive_bound (word (blocksFor c gs))
+
+theorem sum_tapes_bounded {R : Type*} [AddCommMonoid R] (cap n : ℕ) (c : Fin 3)
+    (weight : List Gate → R) :
+    ∑ p ∈ Finset.Iic ((cap,cap,cap) : Ray), ((primitiveRead (3*n) p).map (value weight c)).getD 0 =
+      ∑ a : Fin n → Gate, if address c (List.ofFn a)≤((cap,cap,cap) : Ray)
+        then weight (List.ofFn a) else 0 := by
+  rw [primitive_box_bounded]
+  rw [← (tapeEquiv n c).sum_comp (fun b =>
+    if primitive (encode (List.ofFn b))≤((cap,cap,cap) : Ray) then value weight c (List.ofFn b) else 0)]
+  apply Finset.sum_congr rfl
+  intro a _
+  change (if primitive (encode (List.ofFn (digitsOf c a)))≤_ then
+    ((unpack c (List.ofFn (digitsOf c a))).map weight).getD 0 else 0)=_
+  rw [inverse,list_digits]
+  rfl
+
 theorem sum_tapes {R : Type*} [AddCommMonoid R] (n : ℕ) (c : Fin 3) (weight : List Gate → R) :
     let cap := 3*2^(3*n)
     ∑ p ∈ Finset.Iic ((cap,cap,cap) : Ray), ((primitiveRead (3*n) p).map (value weight c)).getD 0 =
       ∑ a : Fin n → Gate, weight (List.ofFn a) := by
   dsimp only
-  rw [primitive_box]
-  rw [← (tapeEquiv n c).sum_comp (fun b => value weight c (List.ofFn b))]
+  rw [sum_tapes_bounded]
   apply Finset.sum_congr rfl
   intro a _
-  change ((unpack c (List.ofFn (digitsOf c a))).map weight).getD 0=_
-  rw [inverse]; rfl
+  exact ite_eq_left (by simpa using address_bound c (List.ofFn a))
 
 open scoped Classical in
 /-- The family is defined by summing a product of frame variables at each

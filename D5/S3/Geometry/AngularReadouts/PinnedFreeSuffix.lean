@@ -82,21 +82,25 @@ theorem extend (k m : ℕ) (s : Name) (c : Fin 3) (p : Ray)
   · simpa only [word,List.flatMap_append,List.flatMap_cons,List.flatMap_nil,List.append_nil,digits,pad] using eq
   · rwa [prefix_slot _ _ _ (by omega)]
 
-private theorem last_zero (ks : List Block) (b : Block) (p : Ray) (big : potential p≤3*ks.length)
-    (eq : p=primitive (encode (word (ks++[b])))) : b=(0,0,0) := by
+private theorem block_zero (ks tail : List Block) (b : Block) (p : Ray)
+    (big : potential p≤3*ks.length)
+    (eq : p=primitive (encode (word (ks++b::tail)))) : b=(0,0,0) := by
   obtain ⟨a,b,c⟩ := b
-  have form : p=primitive (encode (word ks ++ [a,b,c])) := by simpa [word,digits] using eq
+  have form : p=primitive (encode (word ks ++ a::b::c::word tail)) := by
+    simpa [word,digits] using eq
   have length := SortedRayRecords.word_size ks
   have x : a=0 := by
-    by_contra ne; have := digit_bound (word ks) [b,c] a p ne form; omega
+    by_contra ne
+    have := digit_bound (word ks) _ a p ne form
+    omega
   have y : b=0 := by
     by_contra ne
-    have h := digit_bound (word ks++[a]) [c] b p ne (by simpa using form)
+    have h := digit_bound (word ks++[a]) (c::word tail) b p ne (by simpa using form)
     simp only [List.length_append,List.length_singleton] at h
     omega
   have z : c=0 := by
     by_contra ne
-    have h := digit_bound (word ks++[a,b]) [] c p ne (by simpa using form)
+    have h := digit_bound (word ks++[a,b]) (word tail) c p ne (by simpa using form)
     simp only [List.length_append,List.length_cons,List.length_nil] at h
     omega
   simp [x,y,z]
@@ -112,7 +116,7 @@ theorem stable_step (k m : ℕ) (s : Name) (c : Fin 3) (p : Ray) (deep : potenti
   | nil => simp at len
   | append_singleton ks b _ =>
     have count : ks.length=k+1+m := by simp at len; omega
-    obtain rfl := last_zero ks b p (by simpa [count] using deep) eq
+    obtain rfl := block_zero ks [] b p (by simpa [count] using deep) eq
     apply (spec ..).mpr
     refine ⟨ks,count,?_,?_⟩
     · simpa only [word,List.flatMap_append,List.flatMap_cons,List.flatMap_nil,List.append_nil,digits,pad] using eq
@@ -124,8 +128,10 @@ theorem stable (k m extra : ℕ) (s : Name) (c : Fin 3) (p : Ray) (deep : potent
   | zero => rfl
   | succ extra ih => exact (stable_step k (m+extra) s c p (by omega)).trans ih
 
-theorem corner_lower (k m B : ℕ) (c : Fin 3) (p : Ray) (box : p≤(B,B,B))
-    (accepted : verify (pin k m corner) [] c p=true) : 3*(k+1)≤6*B := by
+private theorem locate (k m : ℕ) (s : Name) (c : Fin 3) (p : Ray)
+    (accepted : verify (pin k m s) [] c p=true) :
+    ∃ pre b tail offset, pre.length=k ∧ p=primitive (encode (word (pre++b::tail))) ∧
+      slot (frameRead offset b).1=readName s := by
   obtain ⟨ks,len,eq,slotEq⟩ := (spec ..).mp accepted
   have lt : k<ks.length := by omega
   let pre := ks.take k
@@ -138,15 +144,101 @@ theorem corner_lower (k m B : ℕ) (c : Fin 3) (p : Ray) (box : p≤(B,B,B))
   obtain ⟨offset,g⟩ := last_block pre b c
   rw [size] at g
   rw [g] at slotEq
+  exact ⟨pre,b,tail,offset,size,by simpa [← split,List.append_assoc] using eq,Option.some.inj slotEq⟩
+
+theorem corner_lower (k m B : ℕ) (c : Fin 3) (p : Ray) (box : p≤(B,B,B))
+    (accepted : verify (pin k m corner) [] c p=true) : 3*(k+1)≤6*B := by
+  obtain ⟨pre,b,tail,offset,size,eq,slotEq⟩ := locate _ _ _ _ _ accepted
   have table : ∀ c b, slot (frameRead c b).1=(0,0) → b.2.2≠0 := by decide
-  have nz := table offset b (Option.some.inj slotEq)
+  have nz := table offset b slotEq
   have used := digit_bound (word pre++[b.1,b.2.1]) (word tail) b.2.2 p nz (by
-    rw [← split] at eq
     simpa [word,digits,List.append_assoc] using eq)
   simp only [List.length_append,List.length_cons,List.length_nil,SortedRayRecords.word_size,size] at used
   change p.1≤B ∧ p.2.1≤B ∧ p.2.2≤B at box
   unfold potential mass at used
   omega
+
+def center : Name := ⟨(7,7),by decide⟩
+
+/-- A noncentral slot after k free frames requires a linear numeric cap,
+    even if an arbitrarily long free suffix and all offsets are available. -/
+theorem noncentral_lower (k m B : ℕ) (s : Name) (c : Fin 3) (p : Ray)
+    (other : s≠center) (box : p≤(B,B,B)) (ok : verify (pin k m s) [] c p=true) :
+    3*k+1≤6*B := by
+  obtain ⟨pre,b,tail,offset,size,eq,label⟩ := locate _ _ _ _ _ ok
+  by_contra small
+  have deep : potential p≤3*pre.length := by
+    change p.1≤B ∧ p.2.1≤B ∧ p.2.2≤B at box
+    unfold potential mass
+    omega
+  obtain rfl := block_zero pre tail b p deep eq
+  have table : ∀ (c : Fin 3) (s : Name), slot (frameRead c (0,0,0)).1=readName s → s=center := by decide
+  exact other (table offset s label)
+
+theorem center_ray (k m : ℕ) (c : Fin 3) : verify (pin k m center) [] c (1,1,1)=true := by
+  let zeroBlock : Block := (0,0,0)
+  have point (n : ℕ) : primitive (encode (word (List.replicate n zeroBlock)))=(1,1,1) := by
+    induction n with
+    | zero => decide
+    | succ n ih =>
+      rw [List.replicate_succ']
+      simpa only [word,List.flatMap_append,List.flatMap_cons,List.flatMap_nil,List.append_nil,
+        zeroBlock,digits,pad] using ih
+  have read (n : ℕ) (d : Fin 3) : gates d (List.replicate n zeroBlock)=List.replicate n 63 := by
+    induction n generalizing d with
+    | zero => rfl
+    | succ n ih =>
+      have head : ∀ x : Fin 3, (frameRead x zeroBlock).1=63 := by decide
+      simp [List.replicate_succ,gates,head,ih]
+  apply (spec ..).mpr
+  exact ⟨_,List.length_replicate, (point (k+1+m)).symm,by simp [read,show k<k+1+m by omega]; rfl⟩
+
+/-- Even allowing each witness its own offset and suffix, the centre is the
+    only slot that can occur arbitrarily late in one fixed coordinate box. -/
+theorem bounded_iff_center (s : Name) :
+    (∃ B : ℕ, ∀ K : ℕ, ∃ k m c p, K≤k ∧ p≤((B,B,B) : Ray) ∧ verify (pin k m s) [] c p=true) ↔
+      s=center := by
+  constructor
+  · rintro ⟨B,late⟩
+    by_contra other
+    obtain ⟨k,m,c,p,depth,box,ok⟩ := late (2*B)
+    have bound := noncentral_lower k m B s c p other box ok
+    omega
+  · rintro rfl
+    exact ⟨1,fun K => ⟨K,0,0,(1,1,1),le_rfl,le_rfl,center_ray K 0 0⟩⟩
+
+/-- A single ray with O(log(k+2)) coordinate bits realizes the given slot
+    for all free suffix lengths. -/
+theorem linear_witness (k : ℕ) (s : Name) (c : Fin 3) :
+    ∃ p : Ray, p≤(72*(k+1),72*(k+1),72*(k+1)) ∧ ∀ m, verify (pin k m s) [] c p=true := by
+  have hits : ∀ (d : Fin 3) (s : Name), ∃ b : Block, slot (frameRead d b).1=readName s := by decide
+  obtain ⟨b,hb⟩ := hits c s
+  let gaps : List SparseEndpointRay.Gap := [⟨k,b⟩]
+  let ks := SparseEndpointRay.blocks gaps
+  let x := SparseEndpointRay.coords gaps
+  have limit := SparseEndpointRay.mass_bound gaps k (by simp [gaps])
+  change mass x≤_ at limit
+  change mass x≤3*(24*(k+1))^1 at limit
+  rw [pow_one] at limit
+  have atPin (i : ℕ) : (gates c (List.replicate i ((1,1,1) : Block)++[b]))[i]?=some (frameRead c b).1 := by
+    induction i with
+    | zero => rfl
+    | succ i ih =>
+      have reset : ∀ d : Fin 3, (frameRead d (1,1,1)).2=d := by decide
+      simpa only [List.replicate_succ,List.cons_append,gates,List.getElem?_cons_succ,reset] using ih
+  refine ⟨primitive x,?_,?_⟩
+  · unfold mass at limit
+    change _≤72*(k+1) ∧ _≤72*(k+1) ∧ _≤72*(k+1)
+    exact ⟨(Nat.div_le_self ..).trans (by omega),(Nat.div_le_self ..).trans (by omega),
+      (Nat.div_le_self ..).trans (by omega)⟩
+  intro m
+  induction m with
+  | zero =>
+    apply (spec ..).mpr
+    refine ⟨ks,by simp [ks,gaps,SparseEndpointRay.blocks],congrArg primitive (SparseEndpointRay.coords_exact gaps),?_⟩
+    change ((gates c (List.replicate k ((1,1,1) : Block)++[b]))[k]?).map slot=_
+    rw [atPin]; exact congrArg some hb
+  | succ m ih => exact extend _ _ _ _ _ ih
 
 theorem corner_upper (k m : ℕ) : verify (pin k m corner) [] 0 (ray k)=true := by
   induction m with
