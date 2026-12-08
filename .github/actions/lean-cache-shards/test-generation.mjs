@@ -176,6 +176,26 @@ exports.saveCache = async function(paths, key) {
   return { root, requests, run, env };
 }
 
+async function compilerUnitFixture(t) {
+  const workspace = await fixture(t);
+  await writeFile(join(workspace.root, 'bin', 'mise'), `#!/usr/bin/env node
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const args = process.argv.slice(2);
+const root = process.cwd();
+assert.deepEqual(args.slice(0, -4), [
+  '-C', 'Meta/compiler-assigned-units', 'exec', 'http:trureturing-compiled-judge-runtime',
+  '--', '/usr/bin/env', '-C', root, 'trureturing-compiled-judge-runtime', '--host-root', root, 'compiler-units',
+]);
+const [plan, assignment, receipts, output] = args.slice(-4);
+const child = spawnSync('python3', ['-B', 'tools/scripts/worktree/lean_module_cache.py', 'compiler-units',
+  '--plan', plan, '--assignment', assignment, '--receipts', receipts, '--output', output], { stdio: 'inherit' });
+if (child.error) throw child.error;
+process.exit(child.status ?? 1);
+`, { mode: 0o755 });
+  return workspace;
+}
+
 test('protected dev CI receives its Omega upload receipt before the bytes become visible to a PR', async t => {
   const { root, env, requests } = await fixture(t);
   const key = 'omega-overlay-' + digest;
@@ -335,7 +355,7 @@ test('publisher verifies compiler receipts once and waits for cache throttling o
 });
 
 test('assigned compiler workers read parent receipts and legacy workers discover their own', async t => {
-  const { root, env } = await fixture(t);
+  const { root, env } = await compilerUnitFixture(t);
   const key = '1'.repeat(64);
   const receipts = JSON.stringify({ [key]: { sha256: digest, bytes: 16, version: 'test-checkpoint' } });
   env.GITHUB_EVENT_PATH = join(root, 'dispatch-event.json');
@@ -1154,7 +1174,7 @@ Path("compiler-arguments.json").write_text(json.dumps(sys.argv[1:]))
 });
 
 test('matrix runners build only the pinned batch and its scoped receipts', async t => {
-  const {root, env, run} = await fixture(t);
+  const {root, env, run} = await compilerUnitFixture(t);
   const directory = join(root, 'tools/scripts/worktree');
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, 'lean_module_cache.py'), `
@@ -1222,7 +1242,7 @@ else:
 
 
 test('a dispatched compiler child builds only its units or final shard lanes', async t => {
-  const { root, env, run } = await fixture(t);
+  const { root, env, run } = await compilerUnitFixture(t);
   const directory = join(root, 'tools/scripts/worktree');
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, 'lean_module_cache.py'), `
