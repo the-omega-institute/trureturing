@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/NegativeGapCurvature
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: [mathlib/module/Mathlib.Analysis.Calculus.LocalExtr.Basic]
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/NegativeGapCurvature.attained_gap_deriv2_neg; premises=D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/NegativeGapCurvature.certificate_root_keys
    digest: The attained quadratic-gap coefficient has strictly negative ordinary second derivative at all interior scales. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate
@@ -12,6 +12,7 @@ import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingLowGapComparison
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.NegativeGapDerivative
 
 open Set Filter
 open scoped Topology ContDiff
@@ -21,6 +22,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.NegativeGapCurvature
 open AnchoredSamplingUniqueness (normalizedCost normalizedCost_strictConvex)
 open AnchoredSamplingEndpointQuotient (quadraticGapQuotient)
 open PositiveScaleAnalytic (optimizer_analytic_at_positive)
+open NegativeGapDerivative (chain_covers gridPoint grid_covers)
 open AnchoredSamplingWideGapComparison
   (Cell bound_actual_a bound_actual_b)
 
@@ -196,7 +198,7 @@ private def wideBox (c : AnchoredSamplingWideGapComparison.Row) : D5.S3.Analytic
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 30000 in
-private theorem root_keys :
+theorem certificate_root_keys :
     (D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate.allEntries.map Prod.fst).map boxKey =
       (baseChain.map (boxKey ∘ midBox)) ++
         (AnchoredSamplingWideGapComparison.rows.map (boxKey ∘ wideBox)) := by
@@ -205,14 +207,14 @@ private theorem root_keys :
 private theorem midBox_mem {r : Row} (hr : r ∈ baseChain) :
     midBox r ∈ D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate.allEntries.map Prod.fst := by
   apply (List.mem_map_of_injective boxKey_injective).mp
-  rw [root_keys]
+  rw [certificate_root_keys]
   exact List.mem_append_left _ (List.mem_map.mpr ⟨r, hr, rfl⟩)
 
 private theorem wideBox_mem {r : AnchoredSamplingWideGapComparison.Row}
     (hr : r ∈ AnchoredSamplingWideGapComparison.rows) :
     wideBox r ∈ D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate.allEntries.map Prod.fst := by
   apply (List.mem_map_of_injective boxKey_injective).mp
-  rw [root_keys]
+  rw [certificate_root_keys]
   exact List.mem_append_right _ (List.mem_map.mpr ⟨r, hr, rfl⟩)
 
 private theorem fixed_curvature_from_box {B : D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore.Box}
@@ -240,38 +242,6 @@ private theorem fixed_curvature_from_box {B : D5.S3.Analytic.ShiftedXiPoisson.An
   rw [← eval_toWide, same_profile, hvalues,
     D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedRatio.eval_curvatureNumerator ht ha hb] at hneg
   exact neg_of_mul_neg_right hneg (sq_nonneg _)
-
-private theorem chain_covers {first last : ℕ} {rows : List Row}
-    (hc : chainCheck last first rows = true) {t : ℝ}
-    (ht : t ∈ Ico ((first : ℝ) / 102400) ((last : ℝ) / 102400)) :
-    ∃ row ∈ rows, check row = true ∧ row.tLo < row.tHi ∧ row.scales.Holds t := by
-  induction rows generalizing first with
-  | nil =>
-    have he : first = last := by simpa [chainCheck] using hc
-    subst first
-    exact False.elim ((not_lt_of_ge ht.1) ht.2)
-  | cons row rest ih =>
-    simp only [chainCheck, Bool.and_eq_true, decide_eq_true_eq] at hc
-    obtain ⟨⟨⟨rfl, hlt⟩, hcheck⟩, hrest⟩ := hc
-    by_cases h : t ≤ (row.tHi : ℝ)/102400
-    · refine ⟨row, List.mem_cons_self, hcheck, hlt, ?_⟩
-      change (↑((row.tLo : ℚ)/102400) : ℝ) ≤ t ∧ t ≤ (↑((row.tHi : ℚ)/102400) : ℝ)
-      push_cast
-      exact ⟨ht.1, h⟩
-    · obtain ⟨r, hr, hcheck, hrow, hs⟩ := ih hrest ⟨(lt_of_not_ge h).le, ht.2⟩
-      exact ⟨r, List.mem_cons_of_mem _ hr, hcheck, hrow, hs⟩
-
-private def gridPoint (n : ℕ) : ℝ := (AnchoredSamplingWideGapComparison.endpoint n : ℝ)
-
-private theorem grid_covers {t : ℝ} {n : ℕ} (ht : t ∈ Ico (gridPoint 0) (gridPoint n)) :
-    ∃ i < n, t ∈ Icc (gridPoint i) (gridPoint (i + 1)) := by
-  induction n with
-  | zero => exact False.elim (not_lt_of_ge ht.1 ht.2)
-  | succ n ih =>
-    by_cases h : t < gridPoint n
-    · obtain ⟨i, hi, hit⟩ := ih ⟨ht.1, h⟩
-      exact ⟨i, hi.trans (Nat.lt_succ_self _), hit⟩
-    · exact ⟨n, Nat.lt_succ_self _, le_of_not_gt h, ht.2.le⟩
 
 private theorem attained_below_fixed {a b : ℝ → ℝ}
     (ha : ∀ u ∈ Ioc (0 : ℝ) 1, a u ∈ Ioo 0 1 ∧ IsMinOn (normalizedCost u) (Ioo 0 1) (a u))

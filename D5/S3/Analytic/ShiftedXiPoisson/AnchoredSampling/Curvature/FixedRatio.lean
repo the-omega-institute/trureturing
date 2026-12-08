@@ -14,6 +14,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingNearUnitCertificate
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWideGapComparison
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingIntermediateGapComparison
 
 open Set Filter
 open scoped Topology ContDiff
@@ -398,13 +399,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Stationarit
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (normalizedCost)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingNearUnitCertificate
-  (R Rr Rrr H Ert Err F_radial_scale F_radial_radial)
-
-private theorem root_scale {t r : ℝ} (h : 0 < 1 - t*r) :
-    HasDerivAt (fun u : ℝ => Real.sqrt (1-u*r)) (-r/(2*Real.sqrt (1 - t * r))) t := by
-  have hlin : HasDerivAt (fun u : ℝ => 1-u*r) (-r) t := by
-    simpa using (hasDerivAt_const t (1:ℝ)).fun_sub ((hasDerivAt_id t).mul_const r)
-  exact hlin.sqrt h.ne'
+  (R Rr Rrr H Ert Err F_radial_scale F_radial_radial root_t root_r R_deriv Rr_deriv)
 
 private theorem stationarity_scale_scale {t r : ℝ} (hr : r ∈ Ioo 0 1)
     (ht : 0 < 1 - t * r) :
@@ -412,7 +407,7 @@ private theorem stationarity_scale_scale {t r : ℝ} (hr : r ∈ Ioo 0 1)
     deriv (fun u => deriv (fun v => deriv (normalizedCost v) r) u) t =
       -1/(4*(1-r)^2*s^3)-3*t/(8*(1-r)*s^5) := by
   dsimp only
-  have hs := root_scale ht
+  have hs := root_t ht
   have hs0 := (Real.sqrt_pos.2 ht).ne'
   have he : (fun u => deriv (fun v => deriv (normalizedCost v) r) u) =ᶠ[𝓝 t]
       fun u => Ert u r (Real.sqrt (1-u*r)) := by
@@ -438,7 +433,7 @@ private theorem stationarity_radial_scale {t r : ℝ} (hr : r ∈ Ioo 0 1)
       -(r*Rrr r+2*Rr r)/(2*s)-t*(R r+r*Rr r)/(2*s^3)-
         3*t^2*r*R r/(8*s^5)-1/(2*r^3) := by
   dsimp only
-  have hs := root_scale ht
+  have hs := root_t ht
   have hs0 := (Real.sqrt_pos.2 ht).ne'
   have he : (fun u => deriv (deriv (normalizedCost u)) r) =ᶠ[𝓝 t]
       fun u => Err u r (Real.sqrt (1-u*r)) := by
@@ -457,39 +452,6 @@ private theorem stationarity_radial_scale {t r : ℝ} (hr : r ∈ Ioo 0 1)
   simp only [id_eq, Pi.pow_apply, Nat.reduceSub, Nat.cast_ofNat, pow_one]
   field_simp [hr.1.ne', hs0]
   ring
-
-private theorem root_ratio {t r : ℝ} (h : 0 < 1 - t*r) :
-    HasDerivAt (fun u : ℝ => Real.sqrt (1-t*u)) (-t/(2*Real.sqrt (1 - t * r))) r := by
-  have hlin : HasDerivAt (fun u : ℝ => 1-t*u) (-t) r := by
-    simpa using (hasDerivAt_const r (1:ℝ)).fun_sub ((hasDerivAt_id r).const_mul t)
-  exact hlin.sqrt h.ne'
-
-private theorem deriv_R {r : ℝ} (hr : r ∈ Ioo 0 1) : HasDerivAt R (Rr r) r := by
-  have h₁ := (hasDerivAt_id r).pow 2
-  have h₂ := (hasDerivAt_const r (1:ℝ)).fun_sub (hasDerivAt_id r)
-  have hd := (hasDerivAt_const r (1:ℝ)).fun_div (h₁.fun_mul h₂)
-    (mul_ne_zero (pow_ne_zero _ hr.1.ne') (sub_pos.mpr hr.2).ne')
-  convert hd using 1
-  · rfl
-  · simp only [id_eq, Nat.reduceSub, Nat.cast_ofNat, pow_one, Pi.pow_apply, Rr, R, H]
-    field_simp [hr.1.ne', (sub_pos.mpr hr.2).ne']
-    ring
-
-private theorem deriv_H {r : ℝ} (hr : r ∈ Ioo 0 1) :
-    HasDerivAt H (1/(1-r)^2 + 2/r^2) r := by
-  have h₁ := (hasDerivAt_const r (1:ℝ)).fun_sub (hasDerivAt_id r)
-  have h₂ := (hasDerivAt_const r (1:ℝ)).fun_div h₁ (sub_pos.mpr hr.2).ne'
-  have h₃ := (hasDerivAt_const r (2:ℝ)).fun_div (hasDerivAt_id r) hr.1.ne'
-  convert h₂.fun_sub h₃ using 1
-  · rfl
-  · simp only [id_eq]
-    ring
-
-private theorem deriv_Rr {r : ℝ} (hr : r ∈ Ioo 0 1) : HasDerivAt Rr (Rrr r) r := by
-  convert (deriv_R hr).fun_mul (deriv_H hr) using 1
-  · rfl
-  · unfold Rrr Rr
-    ring
 
 private noncomputable def Rrrr (r : ℝ) : ℝ := -6/r^4 - 24/r^5 + 6/(1-r)^4
 
@@ -520,7 +482,7 @@ private theorem stationarity_radial_radial {t r : ℝ} (hr : r ∈ Ioo 0 1)
       (1+s)*Rrrr r - 3*t*Rrr r/(2*s) - 3*t^2*Rr r/(4*s^3) -
         3*t^3*R r/(8*s^5) + 3*t/(2*r^4) := by
   dsimp only
-  have hs := root_ratio ht
+  have hs := root_r ht
   have hs0 := (Real.sqrt_pos.2 ht).ne'
   have he : deriv (deriv (normalizedCost t)) =ᶠ[𝓝 r]
       fun u => Err t u (Real.sqrt (1-t*u)) := by
@@ -529,8 +491,8 @@ private theorem stationarity_radial_radial {t r : ℝ} (hr : r ∈ Ioo 0 1)
     exact (F_radial_radial hu hv).deriv
   rw [he.deriv_eq]
   have h₁ := (hs.const_add 1).fun_mul (deriv_Rrr hr)
-  have h₂ := ((deriv_Rr hr).const_mul t).fun_div hs hs0
-  have h₃ := ((deriv_R hr).const_mul (t^2)).fun_div ((hs.pow 3).const_mul 4)
+  have h₂ := ((Rr_deriv hr).const_mul t).fun_div hs hs0
+  have h₃ := ((R_deriv hr).const_mul (t^2)).fun_div ((hs.pow 3).const_mul 4)
     (mul_ne_zero (by norm_num) (pow_ne_zero _ hs0))
   have h₄ := (hasDerivAt_const r t).fun_div (((hasDerivAt_id r).pow 3).const_mul 2)
     (mul_ne_zero (by norm_num) (pow_ne_zero _ hr.1.ne'))
@@ -602,58 +564,6 @@ private theorem scaleSecondPartial_difference {t a b sa sb : ℝ}
   field_simp [hb1, ha1, hbs, has]
   ring
 
-namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FactoredDifferences
-
-private theorem radical_difference {t a b sa sb : ℝ}
-    (ha : sa ^ 2 = 1 - t * a) (hb : sb ^ 2 = 1 - t * b) (h : sa + sb ≠ 0) :
-    sb - sa = t*(a-b)/(sa+sb) := by
-  apply (eq_div_iff h).2
-  linear_combination hb - ha
-
-private theorem normalizedCost_difference {t a b sa sb : ℝ}
-    (ha : sa ^ 2 = 1 - t * a) (hb : sb ^ 2 = 1 - t * b)
-    (h : sa + sb ≠ 0) (ha0 : a ≠ 0) (hb0 : b ≠ 0)
-    (ha1 : 1 - a ≠ 0) (hb1 : 1 - b ≠ 0) :
-    (1+sb)/(b^2*(1-b)) - t/(4*b) - ((1+sa)/(a^2*(1-a)) - t/(4*a)) =
-      (a-b)*((1+sa)*((a+b)-(a^2+a*b+b^2))/((a^2*(1-a))*(b^2*(1-b))) +
-        t/((sa+sb)*(b^2*(1-b))) - t/(4*a*b)) := by
-  have hrad := radical_difference ha hb h
-  calc
-    _ = (1+sa)*(1/(b^2*(1-b)) - 1/(a^2*(1-a))) +
-        (sb-sa)/(b^2*(1-b)) + t/(4*a) - t/(4*b) := by
-      field_simp [ha0, hb0, ha1, hb1]
-      ring
-    _ = _ := by
-      rw [hrad]
-      field_simp [h, ha0, hb0, ha1, hb1]
-      ring
-
-private theorem scalePartial_difference {t a b sa sb : ℝ}
-    (ha : sa ^ 2 = 1 - t * a) (hb : sb ^ 2 = 1 - t * b) (h : sa + sb ≠ 0)
-    (ha0 : a ≠ 0) (hb0 : b ≠ 0) (ha1 : 1 - a ≠ 0) (hb1 : 1 - b ≠ 0)
-    (hsa : sa ≠ 0) (hsb : sb ≠ 0) :
-    (-1/(2*b*(1-b)*sb) - 1/(4*b)) - (-1/(2*a*(1-a)*sa) - 1/(4*a)) =
-      (a-b)*((t * b*(1-b)/(sa+sb) + (a+b-1)*sa) /
-        (2*(a*(1-a)*sa)*(b*(1-b)*sb)) - 1/(4*a*b)) := by
-  have hdiff : b*(1-b)*sb - a*(1-a)*sa =
-      (a-b)*(t * b*(1-b)/(sa+sb)+(a+b-1)*sa) := by
-    calc
-      _ = b*(1-b)*(sb-sa) + (a-b)*(a+b-1)*sa := by ring
-      _ = _ := by
-        rw [radical_difference ha hb h]
-        ring
-  calc
-    _ = (b*(1-b)*sb-a*(1-a)*sa) / (2*(a*(1-a)*sa)*(b*(1-b)*sb)) +
-        (1/(4*a)-1/(4*b)) := by
-      field_simp [ha0, hb0, ha1, hb1, hsa, hsb]
-      ring
-    _ = _ := by
-      rw [hdiff]
-      field_simp [h, ha0, hb0, ha1, hb1, hsa, hsb]
-      ring
-
-end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FactoredDifferences
-    
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedRatio
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWideGapComparison
@@ -751,7 +661,7 @@ private theorem eval_first {t a b : ℝ} (ht : t ≤ 1) (ha : a ∈ Ioo 0 1) (hb
   have hB := positiveRad ht hb
   have hsa := Real.sqrt_pos.2 hA
   have hsb := Real.sqrt_pos.2 hB
-  have he := FactoredDifferences.scalePartial_difference (Real.sq_sqrt hA.le)
+  have he := FactoredSampling.scalePartial_difference (Real.sq_sqrt hA.le)
     (Real.sq_sqrt hB.le) (add_pos hsa hsb).ne' ha.1.ne' hb.1.ne'
     (sub_pos.mpr ha.2).ne' (sub_pos.mpr hb.2).ne' hsa.ne' hsb.ne'
   rw [(F_scale hb hB).deriv, (F_scale ha hA).deriv]
@@ -779,7 +689,7 @@ private theorem eval_positiveGap {t a b : ℝ} (ht : t ≤ 1) (ha : a ∈ Ioo 0 
     eval (values t a b) positiveGap = (normalizedCost t b - normalizedCost t a)/(a-b)^2 := by
   have hA := positiveRad ht ha
   have hB := positiveRad ht hb
-  have he := FactoredDifferences.normalizedCost_difference (Real.sq_sqrt hA.le)
+  have he := FactoredSampling.normalizedCost_difference (Real.sq_sqrt hA.le)
     (Real.sq_sqrt hB.le) (add_pos (Real.sqrt_pos.2 hA) (Real.sqrt_pos.2 hB)).ne'
     ha.1.ne' hb.1.ne' (sub_pos.mpr ha.2).ne' (sub_pos.mpr hb.2).ne'
   unfold normalizedCost

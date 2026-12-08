@@ -20,7 +20,7 @@ private theorem radical_difference {t a b sa sb : ℝ}
   apply (eq_div_iff h).2
   linear_combination hb - ha
 
-private theorem normalizedCost_difference {t a b sa sb : ℝ}
+theorem normalizedCost_difference {t a b sa sb : ℝ}
     (ha : sa ^ 2 = 1 - t*a) (hb : sb ^ 2 = 1 - t*b)
     (h : sa + sb ≠ 0) (ha0 : a ≠ 0) (hb0 : b ≠ 0)
     (ha1 : 1-a ≠ 0) (hb1 : 1-b ≠ 0) :
@@ -38,7 +38,7 @@ private theorem normalizedCost_difference {t a b sa sb : ℝ}
       field_simp [h, ha0, hb0, ha1, hb1]
       ring
 
-private theorem scalePartial_difference {t a b sa sb : ℝ}
+theorem scalePartial_difference {t a b sa sb : ℝ}
     (ha : sa ^ 2 = 1 - t*a) (hb : sb ^ 2 = 1 - t*b) (h : sa + sb ≠ 0)
     (ha0 : a ≠ 0) (hb0 : b ≠ 0) (ha1 : 1-a ≠ 0) (hb1 : 1-b ≠ 0)
     (hsa : sa ≠ 0) (hsb : sb ≠ 0) :

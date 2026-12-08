@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Certificate
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/NegativeGapCurvature.attained_gap_deriv2_neg; instance=D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/CertificateLow.entries_checked
    digest: Every point in the certified optimizer boxes has a strictly negative factored curvature numerator. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateLow
