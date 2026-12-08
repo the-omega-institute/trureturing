@@ -45,10 +45,10 @@ The equality criterion can fail already at two leaves, where the Catalan average
 Denote Smith's basis from equations (3)–(4) by $f_0,\dots,f_7$ and the D5 basis by $e_0,\dots,e_7$. The signed coordinate map sends
 $(f_0,f_1,f_2,f_3,f_4,f_5,f_6,f_7)$ to
 $(e_0,e_1,e_2,e_4,e_3,e_6,-e_7,e_5)$.
-The inverse maps the D5 product back to Smith's coordinates. The lemmas
-`fromD5_toD5`, `toD5_fromD5`, `toD5_basis`, `toD5_mul` and
-`octMul_eq_smith` verify the coordinate correspondence and agreement with
-the bilinear extension of Smith's signed table on arbitrary real vectors.
+The coordinate map `toD5` sends each factor to D5 coordinates, and `fromD5`
+maps the D5 product back to Smith's coordinates. The theorem `octMul_eq_smith`
+verifies that the resulting product agrees coordinatewise with the bilinear
+extension of Smith's signed table for every pair of real octonion vectors.
 
 Use the fourth Cayley–Dickson doubling with the ordering of equation (6),
 
