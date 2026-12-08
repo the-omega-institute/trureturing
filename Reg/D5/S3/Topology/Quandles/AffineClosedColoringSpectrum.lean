@@ -213,10 +213,8 @@ end CountEquality
 
 namespace SignedCountEquality
 
-open CountEquality (signature actual rejected dependence)
-
 abbrev arena : Arena where
-  signature := signature
+  signature := CountEquality.signature
   Law R := ∀ {K : Type u} {V : Type v} [Field K] [AddCommGroup V] [Module K V]
     [Finite K] [Module.Finite K V] (t : V ≃ₗ[K] V) (k : ℤ),
     letI := affineQuandle t
@@ -225,21 +223,20 @@ abbrev arena : Arena where
       (Nat.card K ^ (Module.finrank K V +
         Module.finrank K (LinearMap.ker (geometricSum t k.natAbs))))
 
-private theorem rejection : ¬ arena.{u,v}.Law rejected := by
+private theorem rejection : ¬ arena.{u,v}.Law CountEquality.rejected := by
   intro h
-  letI : Fact (Nat.Prime 2) := ⟨by decide⟩
-  exact h (LinearEquiv.refl (ULift.{u} (ZMod 2)) (ULift.{v} (ZMod 2))) 0
+  exact h probe.{u,v}.t 0
 
 def evidence : Registration arena.{u,v} (type_of% (@coloring_count_zpow.{u,v})) where
-  actual := actual
+  actual := CountEquality.actual
   bridge := Iff.rfl
-  variation := ⟨@coloring_count_zpow.{u,v}, rejected, rejection⟩
+  variation := ⟨@coloring_count_zpow.{u,v}, CountEquality.rejected, rejection⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.{u,v}.Law
-    actual rejected rejection
-  dependence := dependence
+    CountEquality.actual CountEquality.rejected rejection
+  dependence := CountEquality.dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@coloring_count_zpow.{u,v}) (Realization signature) Unit Unit where
+    (@coloring_count_zpow.{u,v}) (Realization CountEquality.signature) Unit Unit where
   unitName := `Reg.D5.S3.Topology.Quandles.AffineClosedColoringSpectrum.SignedCountEquality.unit
   realizationName := `Reg.D5.S3.Topology.Quandles.AffineClosedColoringSpectrum.SignedCountEquality.evidence
   realizationSource := none
@@ -251,7 +248,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena.{u,v} ⟨evidence.{u,v}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ n expected => n = expected) (fun e => nomatch e))
+  readout := some (realize CountEquality.signature (fun _ _ n expected => n = expected)
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
