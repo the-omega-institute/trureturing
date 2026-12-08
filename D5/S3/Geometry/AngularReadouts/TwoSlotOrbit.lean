@@ -40,7 +40,7 @@ private theorem letter (s : Name) (x y : Fin 9) (w : R) :
   split <;> simp
 
 omit [Algebra ℚ R] in
-private theorem step (a b : Name) (U : Fin n × Bool → R) (p : Path n) (j : Fin n) :
+theorem step (a b : Name) (U : Fin n × Bool → R) (p : Path n) (j : Fin n) :
     stepWeight (fun i g => labels a b U (i,name (slot g))) p j =
       (if admits a (p j.succ-p j.castSucc) then U (j,false) else 0)+
       (if admits b (p j.succ-p j.castSucc) then U (j,true) else 0) := by
