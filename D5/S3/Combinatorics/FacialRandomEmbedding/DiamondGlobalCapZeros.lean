@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/FacialRandomEmbedding/DiamondGlobalCapZeros
+   generality: I
+   mirror-B: D5/B/S3/Combinatorics/FacialRandomEmbedding/DiamondGlobalCapZeros
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: The literal signed diamond cap polynomial has a total collision and an exact affine root enclosure. -/
+
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
