@@ -18,8 +18,8 @@ internal sealed class MojallalQuestion61MatrixDocument : IScribeDocumentDefiniti
                 + "the same root and separated interiors, so the combined minor applies. This gives "
                 + "the lower-bound direction of Proposition 3.3."),
             Node("block-rank", "block_rank", "Rank of the block diagonal matrix",
-                "For a finite family of real matrices on the seventeen seed vertices, indexed by any "
-                + "finite type with decidable equality, the rank of their block diagonal matrix is the sum "
+                "For a family of real square matrices on any finite vertex type with decidable equality, "
+                + "indexed by a finite type with decidable equality, the rank of their block diagonal matrix is the sum "
                 + "of the block ranks. Multiplication acts within each block, so the full kernel is "
                 + "linearly equivalent to the product of the block kernels. Finite-dimensional "
                 + "rank–nullity then gives the rank equality.")),

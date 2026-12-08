@@ -22,7 +22,7 @@ namespace D5.S3.Combinatorics.Graph.Forts.MojallalQuestion61
 noncomputable section
 
 open D5.S3.Combinatorics.SpectralGraph.UnequalSpiderPowerZeroForcing
-  (SymGraphMatrices matrixNullity maxSymNullity)
+  (SymGraphMatrices)
 open scoped BigOperators Matrix
 
 /-! ## The rank bound on D -/
@@ -40,30 +40,22 @@ private instance (x y : MojallalRank.BranchVertex) : Decidable (MojallalRank.Bra
   inferInstanceAs (Decidable ((x, y) ∈ MojallalRank.branchEdges ∨
     (y, x) ∈ MojallalRank.branchEdges))
 
-private theorem branchEmbedding_adj :
-    ∀ (i : Fin 2) (x y : MojallalRank.BranchVertex),
-      D.Adj (branchEmbedding i x) (branchEmbedding i y) ↔ MojallalRank.BranchAdj x y := by
-  decide +kernel
-
-private theorem branchEmbedding_cross :
-    ∀ x y : Fin 8,
-      branchEmbedding 1 (some x) ≠ branchEmbedding 0 (some y) ∧
-        ¬ D.Adj (branchEmbedding 1 (some x)) (branchEmbedding 0 (some y)) := by
-  decide +kernel
-
 /-- Every allowed real symmetric realization of D has rank at least fourteen. -/
 theorem d_rank_lower (A : Matrix V17 V17 ℝ) (hA : A ∈ SymGraphMatrices D) :
-    14 ≤ A.rank :=
-  MojallalRank.rank_D_ge_fourteen D (branchEmbedding 0) (branchEmbedding 1)
-    (branchEmbedding_adj 0) (branchEmbedding_adj 1) branchEmbedding_cross A hA.1 hA.2
+    14 ≤ A.rank := by
+  have hadj : ∀ (i : Fin 2) (x y : MojallalRank.BranchVertex),
+      D.Adj (branchEmbedding i x) (branchEmbedding i y) ↔ MojallalRank.BranchAdj x y := by
+    decide +kernel
+  have hcross : ∀ x y : Fin 8,
+      branchEmbedding 1 (some x) ≠ branchEmbedding 0 (some y) ∧
+        ¬ D.Adj (branchEmbedding 1 (some x)) (branchEmbedding 0 (some y)) := by
+    decide +kernel
+  exact MojallalRank.rank_D_ge_fourteen D (branchEmbedding 0) (branchEmbedding 1)
+    (hadj 0) (hadj 1) hcross A hA.1 hA.2
 
-private theorem rank_add_nullity {V : Type} [Fintype V] [DecidableEq V]
-    (A : Matrix V V ℝ) : A.rank + matrixNullity A = Fintype.card V := by
-  simpa only [Matrix.rank, matrixNullity, Module.finrank_pi] using
-    A.mulVecLin.finrank_range_add_finrank_ker
-
-private theorem block_mulVec {ι : Type} [Fintype ι] [DecidableEq ι]
-    (B : ι → Matrix V17 V17 ℝ) (x : (Σ _ : ι, V17) → ℝ) (i : ι) (v : V17) :
+private theorem block_mulVec {ι : Type*} {V : Type*}
+    [Fintype ι] [DecidableEq ι] [Fintype V] [DecidableEq V]
+    (B : ι → Matrix V V ℝ) (x : (Σ _ : ι, V) → ℝ) (i : ι) (v : V) :
     (Matrix.blockDiagonal' B).mulVec x ⟨i, v⟩ =
       (B i).mulVec (fun w => x ⟨i, w⟩) v := by
   simp only [Matrix.mulVec, dotProduct, Fintype.sum_sigma]
@@ -75,8 +67,9 @@ private theorem block_mulVec {ι : Type} [Fintype ι] [DecidableEq ι]
     rw [Matrix.blockDiagonal'_apply_ne _ _ _ hji.symm, zero_mul]
   · simp
 
-private def blockKernelEquiv {ι : Type} [Fintype ι] [DecidableEq ι]
-    (B : ι → Matrix V17 V17 ℝ) :
+private def blockKernelEquiv {ι : Type*} {V : Type*}
+    [Fintype ι] [DecidableEq ι] [Fintype V] [DecidableEq V]
+    (B : ι → Matrix V V ℝ) :
     LinearMap.ker (Matrix.blockDiagonal' B).mulVecLin ≃ₗ[ℝ]
       ∀ i, LinearMap.ker (B i).mulVecLin where
   toFun x i := ⟨fun w => x.val ⟨i, w⟩, by
@@ -95,19 +88,27 @@ private def blockKernelEquiv {ι : Type} [Fintype ι] [DecidableEq ι]
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- Rank adds over a finite family of disjoint D-sized blocks. -/
-theorem block_rank {ι : Type} [Fintype ι] [DecidableEq ι]
-    (B : ι → Matrix V17 V17 ℝ) :
+/-- Rank adds over a finite family of square blocks on any finite vertex type. -/
+theorem block_rank {ι : Type*} {V : Type*}
+    [Fintype ι] [DecidableEq ι] [Fintype V] [DecidableEq V]
+    (B : ι → Matrix V V ℝ) :
     (Matrix.blockDiagonal' B).rank = ∑ i, (B i).rank := by
-  have hnull : matrixNullity (Matrix.blockDiagonal' B) =
-      ∑ i, matrixNullity (B i) :=
+  have hnull : Module.finrank ℝ (LinearMap.ker (Matrix.blockDiagonal' B).mulVecLin) =
+      ∑ i, Module.finrank ℝ (LinearMap.ker (B i).mulVecLin) :=
     (blockKernelEquiv B).finrank_eq.trans (Module.finrank_pi_fintype ℝ)
-  have htotal := rank_add_nullity (Matrix.blockDiagonal' B)
+  have htotal : (Matrix.blockDiagonal' B).rank +
+      Module.finrank ℝ (LinearMap.ker (Matrix.blockDiagonal' B).mulVecLin) =
+        Fintype.card (Σ _ : ι, V) := by
+    simpa only [Matrix.rank, Module.finrank_pi] using
+      (Matrix.blockDiagonal' B).mulVecLin.finrank_range_add_finrank_ker
   rw [hnull, Fintype.card_sigma] at htotal
   have hsum :
-      (∑ i, ((B i).rank + matrixNullity (B i))) =
-        ∑ _ : ι, Fintype.card V17 :=
-    Finset.sum_congr rfl (fun i _ => rank_add_nullity (B i))
+      (∑ i, ((B i).rank + Module.finrank ℝ (LinearMap.ker (B i).mulVecLin))) =
+        ∑ _ : ι, Fintype.card V := by
+    apply Finset.sum_congr rfl
+    intro i _
+    simpa only [Matrix.rank, Module.finrank_pi] using
+      (B i).mulVecLin.finrank_range_add_finrank_ker
   rw [Finset.sum_add_distrib] at hsum
   omega
 

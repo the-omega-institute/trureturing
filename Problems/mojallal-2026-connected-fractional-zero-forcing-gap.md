@@ -61,9 +61,11 @@ For a real $L$, choose a natural $n>3L$ and put $r=n+1$.
 
 ## Falsifier
 
-An outside vertex seeing exactly one lifted fort vertex, a seed incidence
-load above three, an allowed seed matrix of rank below fourteen, or a
-vertex of degree above seventy would invalidate the respective bound.
+An outside vertex seeing exactly one lifted fort vertex would invalidate the
+fort-lifting step. A seed incidence load above three would invalidate the
+counting step of this specific ten-support certificate. An allowed seed
+matrix of rank below fourteen or a vertex of degree above seventy would
+violate its stated bound.
 
 ## Evidence
 
