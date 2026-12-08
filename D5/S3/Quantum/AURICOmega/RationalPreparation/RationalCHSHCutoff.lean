@@ -190,7 +190,7 @@ private theorem params_good (k : ℕ) :
     simpa only [params, pell_step_delta, abs_neg, hdet, and_true] using
       (show 0 < (params k).1 ∧ (params k).1 < 2 * (params k).1 + (params k).2 by omega)
 
-theorem height_succ (k : ℕ) : height k < height (k + 1) := by
+private theorem height_succ (k : ℕ) : height k < height (k + 1) := by
   obtain ⟨hn, hmn, _⟩ := params_good k
   let m : ℤ := (params k).1
   let n : ℤ := (params k).2
@@ -217,7 +217,7 @@ noncomputable def cutoffRung (C : ℤ) : ℕ := by
   classical
   exact Nat.find (exists_exceeded C)
 
-theorem cutoffRung_spec (C : ℤ) (hC : 5 ≤ C) :
+private theorem cutoffRung_spec (C : ℤ) (hC : 5 ≤ C) :
     height (cutoffRung C) ≤ C ∧ C < height (cutoffRung C + 1) := by
   classical
   have last := Nat.find_spec (exists_exceeded C)

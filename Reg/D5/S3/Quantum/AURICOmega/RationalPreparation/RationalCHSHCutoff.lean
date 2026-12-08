@@ -7,7 +7,7 @@ noncomputable section
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Quantum.AURICOmega.RationalPreparation.RationalCHSHCutoff (positivePrimitive sharp_rational_chsh_cutoff squaredCHSH)
-open _root_.D5.S3.Quantum.AURICOmega.RationalPreparation.RationalCHSHCutoff (cutoffRung cutoffRung_spec cutoffValue height height_succ params)
+open _root_.D5.S3.Quantum.AURICOmega.RationalPreparation.RationalCHSHCutoff (cutoffRung cutoffValue height params)
 
 namespace Reg.D5.S3.Quantum.AURICOmega.RationalPreparation.RationalCHSHCutoff
 
@@ -26,26 +26,24 @@ abbrev cutoffArena : Arena where
     IsGreatest {s : ℝ | ∃ a b c : ℤ,
       positivePrimitive a b c ∧ c ≤ C ∧ squaredCHSH a b c = s} (model.readout () () C)
 
-private theorem cutoffRung_of_interval (C : ℤ) (k : ℕ) (hC : 5 ≤ C)
-    (hlo : height k ≤ C) (hhi : C < height (k + 1)) : cutoffRung C = k := by
-  have strictlyIncreasing : StrictMono height := strictMono_nat_of_lt_succ height_succ
-  obtain ⟨hl, hh⟩ := cutoffRung_spec C hC
-  apply le_antisymm
-  · by_contra! h
-    have hk : k + 1 ≤ cutoffRung C := by omega
-    exact (not_lt_of_ge ((strictlyIncreasing.monotone hk).trans hl)) hhi
-  · by_contra! h
-    have hk : cutoffRung C + 1 ≤ k := by omega
-    exact (not_lt_of_ge ((strictlyIncreasing.monotone hk).trans hlo)) hh
-
 private theorem cutoffValue_five : cutoffValue 5 = 196 / 25 := by
-  have h : cutoffRung 5 = 0 := cutoffRung_of_interval 5 0 (by norm_num)
-    (by norm_num [height, params]) (by norm_num [height, params])
+  have h : cutoffRung 5 = 0 := by
+    classical
+    unfold cutoffRung
+    apply (Nat.find_eq_zero _).2
+    norm_num [height, params]
   norm_num [cutoffValue, h, height, params]
 
 private theorem cutoffValue_twentyNine : cutoffValue 29 = 6724 / 841 := by
-  have h : cutoffRung 29 = 1 := cutoffRung_of_interval 29 1 (by norm_num)
-    (by norm_num [height, params]) (by norm_num [height, params])
+  have h : cutoffRung 29 = 1 := by
+    classical
+    unfold cutoffRung
+    refine (Nat.find_eq_iff _).2 ⟨?_, ?_⟩
+    · norm_num [height, params]
+    · intro k hk
+      have hzero : k = 0 := by omega
+      subst k
+      norm_num [height, params]
   norm_num [cutoffValue, h, height, params]
 
 private theorem cutoffRejectedLaw : ¬ cutoffArena.Law cutoffRejected := by
