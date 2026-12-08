@@ -18,11 +18,12 @@ Lean statement: `D5/S3/Analytic/Polynomial/DencilEndpointFinite67To75.odd_endpoi
 
 For every odd natural number n with 67 ≤ n ≤ 75, every real α with 1 < α ≤ 2, and every real x with −1 ≤ x ≤ 1, Dencil's sign polynomial satisfies Q(α,n)(−1) ≤ Q(α,n)(x). This is the finite degree range from Conjecture 24.1 in arXiv:2612.04540v1, §24, p. 42.
 
-For degrees 67, 69, and 71, the proof applies odd_endpoint_minimum_67_to_71, which uses 133, 137, and 141 certificate rows, respectively. Degrees 73 and 75 use 145 and 149 rows, respectively. The 411 rows from the prerequisite and the 294 rows for the remaining degrees give 705 parameter rows in total. Each degree uses four contiguous fuel-eight batches. The shared packed support checks the signed radix identities, dense coefficient tables, Bernstein transforms, and midpoint subdivisions in the kernel.
+For degrees 67, 69, and 71, the proof applies odd_endpoint_minimum_67_to_71, which uses 133, 137, and 141 certificate rows, respectively. For degree 73, the proof applies endpoint_minimum_degree_73, which uses 145 rows. The degree-75 checker contributes 149 rows, giving 705 parameter rows in total. Each degree uses four contiguous fuel-eight batches. The shared packed support checks the signed radix identities, dense coefficient tables, Bernstein transforms, and midpoint subdivisions in the kernel.
 
-For degrees 73 and 75, endpoint certificate soundness transports the result of each degree checker to the full real parameter and comparison intervals.
+For degree 75, endpoint certificate soundness transports degree_75_checked to the full real parameter and comparison intervals.
 
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilEndpointFinite67To75.odd_endpoint_minimum_67_to_75`
 - Dependency: [D5/S3/Analytic/Polynomial/DencilEndpointFinite67To71](DencilEndpointFinite67To71.md)
+- Dependency: [D5/S3/Analytic/Polynomial/DencilEndpointFinite73](DencilEndpointFinite73.md)
