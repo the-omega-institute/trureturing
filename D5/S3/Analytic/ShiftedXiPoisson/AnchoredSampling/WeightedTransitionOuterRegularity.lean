@@ -25,7 +25,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedTransitionOut
 open Filter Set
 open scoped Topology ContDiff
 
-private theorem analytic_root_hasDeriv {Q q : ℝ → ℝ} {C : ℝ}
+theorem analytic_root_hasDeriv {Q q : ℝ → ℝ} {C : ℝ}
     (hQ : DifferentiableAt ℝ Q 0) (hQ₀ : Q 0 = 0)
     (he : Q =ᶠ[𝓝[>] (0 : ℝ)] q)
     (hlimit : Tendsto (fun δ => q δ / δ) (𝓝[>] (0 : ℝ)) (𝓝 C)) :
@@ -57,7 +57,7 @@ private theorem squared_root_slope {Q : ℝ → ℝ} {C : ℝ}
   simp only [Nat.reduceSubDiff, Nat.cast_ofNat, pow_one]
   ring
 
-private theorem distinct_one_sided_derivatives {d : ℝ → ℝ} {L R : ℝ}
+theorem distinct_one_sided_derivatives {d : ℝ → ℝ} {L R : ℝ}
     (hl : HasDerivWithinAt d L (Iio 0) 0) (hr : HasDerivWithinAt d R (Ioi 0) 0)
     (hne : L ≠ R) :
     ¬ DifferentiableAt ℝ d 0 := by

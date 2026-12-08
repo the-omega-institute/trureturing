@@ -135,7 +135,7 @@ private theorem innerEquation_parameter_axis {α β x : ℝ} (hx : x ∈ Ioo (0 
   rw [he]
   exact endpointCost_parameter_axis hx.2 (baseline_signed_diff hx)
 
-private theorem left_branch {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
+theorem left_branch {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
     (opt : ℝ → ℝ × ℝ) (hopt : ∀ δ ≤ α, opt δ ∈ legalRatios ∧ IsMinOn
       (fun z : ℝ × ℝ => weightedCost α β (α - δ) 1 z.1 z.2) legalRatios (opt δ)) :
     ∃ Y : ℝ → ℝ, Y 0 = (opt 0).1 ∧ ContDiffAt ℝ ω Y 0 ∧
