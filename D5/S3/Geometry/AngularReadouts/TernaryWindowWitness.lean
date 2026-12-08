@@ -119,7 +119,7 @@ private instance (x : Fin 6 → Fin 3) : Decidable (twoFlat x) :=
 private def ValidCode (x : Fin 6 → Fin 3) (z : ℕ) : Prop :=
   let gs := List.ofFn (unpackGates z)
   ¬(labels gs).Nodup ∧ (∀ j : Fin 6, prefixValue gs j.succ.val=obs (x j)) ∧
-    ∀ c : Fin 3, cost c gs≤(if twoFlat x then 275 else 309)
+    ∀ c : Fin 3, cost c gs≤(if x 5=x 4 then 132 else if twoFlat x then 275 else 309)
 
 private instance (x : Fin 6 → Fin 3) (z : ℕ) : Decidable (ValidCode x z) :=
   inferInstanceAs (Decidable (¬_ ∧ (∀ _ : Fin 6, _=_) ∧ ∀ _ : Fin 3, _≤_))
@@ -181,12 +181,16 @@ theorem covers (a : Fin 6 → Gate) (ws : List Window) (pass : tests (List.ofFn 
 
 theorem bounds (x : Fin 6 → Fin 3) (c : Fin 3) :
     ¬(labels (List.ofFn (gatesFor x))).Nodup ∧ cost c (List.ofFn (gatesFor x))≤309 :=
-  ⟨(validated x).1,((validated x).2.2 c).trans (by split <;> decide)⟩
+  ⟨(validated x).1,((validated x).2.2 c).trans (by split_ifs <;> decide)⟩
 
 /-- If two steps preserve the prefix color, a repeated-slot witness already
     fits in the smaller coordinate box of cap 275. -/
 theorem pair_bound (x : Fin 6 → Fin 3) (h : twoFlat x) (c : Fin 3) :
     cost c (List.ofFn (gatesFor x))≤275 := by
+  exact ((validated x).2.2 c).trans (by simp only [ite_eq_left h]; split <;> decide)
+
+theorem terminal_bound (x : Fin 6 → Fin 3) (h : x 5=x 4) (c : Fin 3) :
+    cost c (List.ofFn (gatesFor x))≤132 := by
   simpa only [gatesFor,ite_eq_left h] using (validated x).2.2 c
 
 end D5.S3.Geometry.AngularReadouts.TernaryWindowWitness

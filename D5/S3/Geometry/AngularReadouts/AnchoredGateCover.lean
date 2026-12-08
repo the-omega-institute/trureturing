@@ -14,11 +14,11 @@ open SlotBoxIncidence TernaryBoxPermanent TernaryWindowWitness ShiftedPrefixWitn
 open BoundedSlotPermanent SortedRayRecords
 set_option autoImplicit false
 
-private def advance : Fin 3 → List Gate → Fin 3
+def advance : Fin 3 → List Gate → Fin 3
   | c,[] => c
   | c,g::gs => advance (frameRead c (fromGate c g)).2 gs
 
-private theorem append_blocks (xs ys : List Gate) (c : Fin 3) :
+theorem append_blocks (xs ys : List Gate) (c : Fin 3) :
     blocksFor c (xs++ys)=blocksFor c xs ++ blocksFor (advance c xs) ys := by
   induction xs generalizing c with
   | nil => rfl
