@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/Analysis/NullConeGravity/MarkedAcousticCurvature.
 
 *Commentary.*
 
-The input pair is a real oscillator in conformal time. The fixed equation-of-state parameter is greater than one half, the fixed reference sound frequency squared is positive, and the conformal expansion satisfies the Friedmann derivative law. A scale and two momentum coefficients define the new position and momentum.
+The input pair is a real oscillator in conformal time. The conformal Friedmann law sets the expansion derivative to minus a fixed coefficient times the expansion squared. That coefficient exceeds one half, and the fixed reference sound frequency squared is positive. A scale and two momentum coefficients define the new position and momentum.
 
 The denominator relating the two oscillator charts makes the map preserve the real canonical form. Differentiation includes the expansion dependence of both rows. The first row gives the transformed momentum, and the second row gives the curvature frequency, including the change in its expansion term.
 
