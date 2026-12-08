@@ -45,9 +45,14 @@ abbrev arena : DependentFamily.Arena where
       C.re = 1 - 2 * z ^ 2 ∧ C.imK = 2 * z * slotScalar s A B ∧
       IsAxial (bestPhase C) ∧ IsWorst P (word s A B (bestPhase C)) m ∧
       ∀ Z : ℍ[ℝ], IsAxial Z →
-        IsWorst P (word s A B Z) (4 * (1 - overlap C Z ^ 2)) ∧
-        (∀ d : ℝ, IsWorst P (word s A B Z) d → m ≤ d) ∧
-        (IsWorst P (word s A B Z) m ↔
+        let R := word s A B Z
+        let D := star P * R
+        IsWorst P R (4 * (1 - overlap C Z ^ 2)) ∧
+        (∀ x : ℍ[ℝ], IsUnitPure x →
+          blochChord P R x = 4 * (1 - D.re ^ 2 - axisDot D x ^ 2) ∧
+          (blochChord P R x = 4 * (1 - overlap C Z ^ 2) ↔ axisDot D x = 0)) ∧
+        (∀ d : ℝ, IsWorst P R d → m ≤ d) ∧
+        (IsWorst P R m ↔
           C.re ^ 2 + C.imK ^ 2 = 0 ∨ Z = bestPhase C ∨ Z = -bestPhase C)) ∧
     slotMinimum .output A B = slotMinimum .input A B ∧
     (z ≠ 0 →

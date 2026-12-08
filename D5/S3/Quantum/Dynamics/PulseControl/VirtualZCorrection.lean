@@ -93,11 +93,6 @@ private theorem star_unit_left {Q : ℍ[ℝ]} (h : normSq Q = 1) : star Q * Q = 
 private theorem star_unit_right {Q : ℍ[ℝ]} (h : normSq Q = 1) : Q * star Q = 1 := by
   rw [self_mul_star, h, coe_one]
 
-private theorem pulse_norm {u : ℍ[ℝ]} (hu : normSq u.im = 1) (α : ℝ) :
-    normSq (pulse u α) = 1 := by
-  rw [pulse, normSq_add, normSq_coe, normSq_smul, hu]
-  simp [Real.cos_sq_add_sin_sq]
-
 private theorem chord_comm {P R : ℍ[ℝ]} (hP : normSq P = 1) (hR : normSq R = 1)
     (x : ℍ[ℝ]) :
     blochChord P R x = normSq ((star P * R) * x - x * (star P * R)) := by
@@ -123,25 +118,9 @@ private theorem chord_point {P R x : ℍ[ℝ]} (hP : normSq P = 1) (hR : normSq 
   linear_combination
     4 * (C.imI ^ 2 + C.imJ ^ 2 + C.imK ^ 2) * hx' + 4 * hC
 
-private theorem orthogonal_input (C : ℍ[ℝ]) :
-    ∃ x : ℍ[ℝ], IsUnitPure x ∧ axisDot C x = 0 := by
-  let d := C.imI ^ 2 + C.imJ ^ 2
-  by_cases hd : d = 0
-  · have hi : C.imI = 0 := by dsimp [d] at hd; nlinarith [sq_nonneg C.imJ]
-    exact ⟨⟨0, 1, 0, 0⟩, ⟨rfl, by norm_num [normSq_def']⟩, by simp [axisDot, hi]⟩
-  · have hp : 0 < d := lt_of_le_of_ne (add_nonneg (sq_nonneg _) (sq_nonneg _)) (Ne.symm hd)
-    let u : ℍ[ℝ] := ⟨0, -C.imJ, C.imI, 0⟩
-    have hu : normSq u = d := by simp [u, d, normSq_def', add_comm]
-    refine ⟨(Real.sqrt d)⁻¹ • u, ⟨by simp [u], ?_⟩, by simp [axisDot, u]; ring⟩
-    have hs : d = (Real.sqrt d) ^ 2 := (Real.sq_sqrt hp.le).symm
-    rw [normSq_smul, hu]
-    conv_lhs => arg 2; rw [hs]
-    rw [← mul_pow,
-      inv_mul_cancel₀ (Real.sqrt_pos.2 hp).ne', one_pow]
-
 private theorem worst {P R : ℍ[ℝ]} (hP : normSq P = 1) (hR : normSq R = 1) :
     IsWorst P R (4 * (1 - (star P * R).re ^ 2)) := by
-  obtain ⟨x, hx, hd⟩ := orthogonal_input (star P * R)
+  obtain ⟨x, hx, hd⟩ := perpendicular_unit (star P * R)
   refine ⟨fun y hy => ?_, x, hx, ?_⟩
   · rw [chord_point hP hR hy]
     nlinarith [sq_nonneg (axisDot (star P * R) y)]
@@ -158,7 +137,7 @@ private theorem exact_iff_worst_zero {P R : ℍ[ℝ]} :
     Exact P R ↔ IsWorst P R 0 := by
   refine ⟨fun h => ⟨fun x hx => (h x hx).le, ?_⟩, fun h x hx =>
     le_antisymm (h.1 x hx) normSq_nonneg⟩
-  obtain ⟨x, hx, _⟩ := orthogonal_input P
+  obtain ⟨x, hx, _⟩ := perpendicular_unit P
   exact ⟨x, hx, h x hx⟩
 
 private theorem overlap_word (s : Slot) (A B : ℍ[ℝ]) {Z : ℍ[ℝ]} (hZ : IsAxial Z) :
@@ -405,7 +384,7 @@ private theorem slot_bounds (s : Slot) {A B : ℍ[ℝ]}
   change _ ≤ 4 * (1 - overlap C Z ^ 2)
   linarith only [hs.1]
 
-/-- The attained fixed-word residuals, all minimizing lifts, and the sharp exact insertion count. -/
+/-- The pointwise chord, maximizing inputs, attained slot minima, and sharp exact insertion count. -/
 theorem virtualZ_correction {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq v.im = 1)
     (huK : u.imK = 0) (hvK : v.imK = 0) (α β : ℝ) :
     let A := pulse u α
@@ -419,9 +398,14 @@ theorem virtualZ_correction {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq
       C.re = 1 - 2 * z ^ 2 ∧ C.imK = 2 * z * slotScalar s A B ∧
       IsAxial (bestPhase C) ∧ IsWorst P (word s A B (bestPhase C)) m ∧
       ∀ Z : ℍ[ℝ], IsAxial Z →
-        IsWorst P (word s A B Z) (4 * (1 - overlap C Z ^ 2)) ∧
-        (∀ d : ℝ, IsWorst P (word s A B Z) d → m ≤ d) ∧
-        (IsWorst P (word s A B Z) m ↔
+        let R := word s A B Z
+        let D := star P * R
+        IsWorst P R (4 * (1 - overlap C Z ^ 2)) ∧
+        (∀ x : ℍ[ℝ], IsUnitPure x →
+          blochChord P R x = 4 * (1 - D.re ^ 2 - axisDot D x ^ 2) ∧
+          (blochChord P R x = 4 * (1 - overlap C Z ^ 2) ↔ axisDot D x = 0)) ∧
+        (∀ d : ℝ, IsWorst P R d → m ≤ d) ∧
+        (IsWorst P R m ↔
           C.re ^ 2 + C.imK ^ 2 = 0 ∨ Z = bestPhase C ∨ Z = -bestPhase C)) ∧
     slotMinimum .output A B = slotMinimum .input A B ∧
     (z ≠ 0 →
@@ -435,8 +419,8 @@ theorem virtualZ_correction {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq
   let A := pulse u α
   let B := pulse v β
   let z := axialComm A B
-  have hA := pulse_norm hu α
-  have hB := pulse_norm hv β
+  have hA := pulse_unit hu α
+  have hB := pulse_unit hv β
   have hAk : A.imK = 0 := by simp [A, pulse, huK]
   have hBk : B.imK = 0 := by simp [B, pulse, hvK]
   have ha : A.re = Real.cos (α / 2) := by simp [A, pulse]
@@ -461,7 +445,19 @@ theorem virtualZ_correction {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq
   · intro s
     obtain ⟨hre, hk, _⟩ := relative_coords s hA hB hAk hBk
     obtain ⟨hw, hbound⟩ := slot_bounds s hA hB hAk hBk
-    exact ⟨hre, hk, phase_axial _, hw, fun Z hZ => ⟨slot_worst s hA hB hZ, hbound Z hZ⟩⟩
+    refine ⟨hre, hk, phase_axial _, hw, fun Z hZ => ⟨slot_worst s hA hB hZ, ?_, hbound Z hZ⟩⟩
+    intro x hx
+    have hP : normSq (B * A) = 1 := by simp [A, B, map_mul, hA, hB]
+    have hpoint := chord_point hP (norm_word s hA hB hZ) hx
+    refine ⟨hpoint, ?_⟩
+    rw [hpoint, overlap_word s A B hZ]
+    constructor
+    · intro he
+      have hs : axisDot (star (B * A) * word s A B Z) x ^ 2 = 0 := by linarith
+      exact sq_eq_zero_iff.mp hs
+    · intro hd
+      rw [hd]
+      ring
   · intro hz
     have hp : 0 < 64 * z ^ 2 := mul_pos (by norm_num) (sq_pos_of_ne_zero hz)
     have hdiff : slotMinimum .output A B - slotMinimum .middle A B =
