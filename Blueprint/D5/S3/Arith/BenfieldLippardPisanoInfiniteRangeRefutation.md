@@ -82,6 +82,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/BenfieldLippardPisanoInfiniteRangeRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/benfield-lippard-2025-pisano-infinite-range` (refuted) by `D5/S3/Arith/BenfieldLippardPisanoInfiniteRangeRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"benfield-lippard-2025-pisano-infinite-range","declaration_gid":"D5/S3/Arith/BenfieldLippardPisanoInfiniteRangeRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Brennan Benfield, Oliver Lippard (2025). *Connecting Zeros in Pisano Periods to Prime Factors of K-Fibonacci Numbers*. URL: <https://arxiv.org/abs/2407.20048v2>.

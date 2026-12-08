@@ -63,7 +63,10 @@ internal sealed class BenfieldLippardPisanoInfiniteRangeRefutationDocument
                     + "most 2z. Every such block contains at most two multiples of z. The "
                     + "modulus 5m permits integer cancellation of the factor 5, including "
                     + "when 5 divides m. The bound B = 2 refutes the claim.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source))),
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("benfield-lippard-2025-pisano-infinite-range"),
+                    ResolutionKind.Refuted))),
         []));
 
     private static DocumentBlock Node(string id, string title, string declaration,
