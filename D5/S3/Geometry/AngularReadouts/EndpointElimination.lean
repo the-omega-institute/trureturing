@@ -17,9 +17,9 @@ structure Equation where
   diff : Fin 9
   deriving Repr
 
-private abbrev Labels := ℕ → Fin 9
-private def holds (p : Labels) (e : Equation) := p e.dst-p e.src=e.diff
-private def models (p : Labels) (es : List Equation) := ∀ e ∈ es, holds p e
+abbrev Labels := ℕ → Fin 9
+def holds (p : Labels) (e : Equation) := p e.dst-p e.src=e.diff
+def models (p : Labels) (es : List Equation) := ∀ e ∈ es, holds p e
 
 private def rep (e : Equation) (k : ℕ) := if k=e.dst then e.src else k
 private def shift (e : Equation) (k : ℕ) : Fin 9 := if k=e.dst then e.diff else 0
@@ -58,7 +58,7 @@ private theorem contract_models (e : Equation) (es : List Equation) (p : Labels)
     models p (es.map (contract e)) ↔ models (restore e p) es := by
   simp [models,restored]
 
-private theorem specification (es : List Equation) :
+theorem specification (es : List Equation) :
     (∀ p, solve es=some p → models p es) ∧ ((∃ p, models p es) → (solve es).isSome=true) := by
   induction es using solve.induct with
   | case1 => simp [solve,models]
@@ -83,7 +83,7 @@ private theorem specification (es : List Equation) :
       have contracted := (contract_models e rest p).mpr (by rwa [fixed e p he])
       simpa [unfoldSolve] using ih.2 ⟨p,contracted⟩
 
-private def equations (ws : List Window) : List Equation :=
+def equations (ws : List Window) : List Equation :=
   ws.map fun w => ⟨w.first,w.last,obs w.color-1⟩
 
 /-- Translate the arbitrary origin of the solved endpoint component to sentinel one. -/
@@ -124,7 +124,7 @@ private theorem complete_fit (n : ℕ) (ws : List Window) (c : Fin 3) (fit : ∀
     obtain ⟨w,hw,rfl⟩ := List.mem_map.mp he
     exact hp w hw
 
-private def clip (n : ℕ) (w : Window) : Window :=
+def clip (n : ℕ) (w : Window) : Window :=
   ⟨(FreeSlotPrefixSum.cut n w.first).val,(FreeSlotPrefixSum.cut n (max w.last w.first)).val,w.color⟩
 
 private theorem fit_clipped (n : ℕ) (ws : List Window) : ∀ w ∈ ws.map (clip n), Fits n w := by
