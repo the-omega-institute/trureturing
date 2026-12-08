@@ -16,8 +16,8 @@ open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.NegativeGapDerivati
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient (quadraticGapQuotient)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (normalizedCost)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open LeanInformationAudit Set
-
+open LeanInformationAudit Set Filter
+open scoped Topology
 
 private abbrev scaleSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ → ℝ)
@@ -32,35 +32,35 @@ private def scaleArena : Arena where
   signature := scaleSignature
   Law R :=
     let profile := R.readout () ()
-    ∀ {a b : ℝ → ℝ},
-      (∀ t ∈ Ioc (0 : ℝ) 1, a t ∈ Ioo 0 1 ∧ IsMinOn (profile t) (Ioo 0 1) (a t)) →
-      (∀ t ∈ Ioc (0 : ℝ) 1, b t ∈ Ioo 0 1 ∧
-        IsMinOn (quadraticGapQuotient (profile t) (a t)) (Ioo 0 1) (b t)) →
-      ∀ {t : ℝ}, t ∈ Ioo 0 1 →
-        deriv (fun u => quadraticGapQuotient (profile u) (a u) (b u)) t < 0
+    ∀ {a b : ℝ → ℝ} {t : ℝ}, t ∈ Ioo 0 1 →
+      (∀ᶠ u in 𝓝 t,
+        (a u ∈ Ioo 0 1 ∧ IsMinOn (profile u) (Ioo 0 1) (a u)) ∧
+        (b u ∈ Ioo 0 1 ∧ IsMinOn (quadraticGapQuotient (profile u) (a u)) (Ioo 0 1) (b u))) →
+      deriv (fun u => quadraticGapQuotient (profile u) (a u) (b u)) t < 0
 
 private theorem scaleZero_rejected : ¬ scaleArena.Law scaleZero := by
   intro law
   let a : ℝ → ℝ := fun _ => 1 / 2
   let b : ℝ → ℝ := fun _ => 1 / 4
-  have ha : ∀ t ∈ Ioc (0 : ℝ) 1, a t ∈ Ioo 0 1 ∧
+  have ha : ∀ t : ℝ, a t ∈ Ioo 0 1 ∧
       IsMinOn (fun _ : ℝ => (0 : ℝ)) (Ioo 0 1) (a t) := by
-    intro t _
+    intro t
     refine ⟨by norm_num [a], ?_⟩
     intro r _
     exact (le_rfl : (0 : ℝ) ≤ 0)
   have hzero (x y : ℝ) :
       quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) x y = 0 := by
     simp [quadraticGapQuotient]
-  have hb : ∀ t ∈ Ioc (0 : ℝ) 1, b t ∈ Ioo 0 1 ∧
+  have hb : ∀ t : ℝ, b t ∈ Ioo 0 1 ∧
       IsMinOn (quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) (a t)) (Ioo 0 1) (b t) := by
-    intro t _
+    intro t
     refine ⟨by norm_num [b], ?_⟩
     intro r _
     change quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) (a t) (b t) ≤
       quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) (a t) r
     simp only [hzero, le_refl]
-  have h := law (a := a) (b := b) ha hb (t := 1 / 2) (by norm_num)
+  have h := law (a := a) (b := b) (t := 1 / 2) (by norm_num)
+    (Eventually.of_forall fun u => ⟨ha u, hb u⟩)
   change deriv (fun u => quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) (a u) (b u)) (1 / 2) < 0 at h
   simp only [hzero, deriv_const', lt_self_iff_false] at h
 

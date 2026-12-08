@@ -239,8 +239,7 @@ private theorem wide_derivative {a b : ℝ → ℝ}
     (fun hu hA => AnchoredSamplingWideGapComparison.stationary_signs hc hu hA)
     (fun hu hA hB _ => AnchoredSamplingWideGapComparison.slope_sign hc hu hA hB) ha hb ht hbox
 
-/-- The attained sharp coefficient has strictly negative derivative at every interior scale. -/
-theorem attained_gap_deriv_neg {a b : ℝ → ℝ}
+private theorem attained_gap_deriv_neg_of_global_minimizers {a b : ℝ → ℝ}
     (ha : ∀ t ∈ Ioc (0 : ℝ) 1, a t ∈ Ioo 0 1 ∧ IsMinOn (normalizedCost t) (Ioo 0 1) (a t))
     (hb : ∀ t ∈ Ioc (0 : ℝ) 1, b t ∈ Ioo 0 1 ∧
       IsMinOn (quadraticGapQuotient (normalizedCost t) (a t)) (Ioo 0 1) (b t))
@@ -255,5 +254,39 @@ theorem attained_gap_deriv_neg {a b : ℝ → ℝ}
       exact ⟨ht.1.le, by linarith⟩
     obtain ⟨r, _, hr, hlt, hrt⟩ := chain_covers hAll hmem
     exact middle_cell_derivative hr hlt ha hb ht hrt
+
+/-- The attained coefficient has strictly negative derivative at any interior scale
+where both paths select the respective minima throughout a neighborhood. -/
+theorem attained_gap_deriv_neg :
+    let profile := normalizedCost
+    ∀ {a b : ℝ → ℝ} {t : ℝ}, t ∈ Ioo 0 1 →
+      (∀ᶠ u in 𝓝 t,
+        (a u ∈ Ioo 0 1 ∧ IsMinOn (profile u) (Ioo 0 1) (a u)) ∧
+        (b u ∈ Ioo 0 1 ∧ IsMinOn (quadraticGapQuotient (profile u) (a u)) (Ioo 0 1) (b u))) →
+      deriv (fun u => quadraticGapQuotient (profile u) (a u) (b u)) t < 0 := by
+  dsimp only
+  intro a b t ht hlocal
+  have hchoices (u : ℝ) : ∃ x y : ℝ, u ∈ Ioc 0 1 →
+      (x ∈ Ioo 0 1 ∧ IsMinOn (normalizedCost u) (Ioo 0 1) x) ∧
+      (y ∈ Ioo 0 1 ∧ IsMinOn (quadraticGapQuotient (normalizedCost u) x) (Ioo 0 1) y) := by
+    by_cases hu : u ∈ Ioc 0 1
+    · obtain ⟨U, A, B, _, _, hU, _, _, _, hbranch⟩ := optimizer_analytic_at_positive u hu
+      obtain ⟨hA, hB, hminA, hminB⟩ := (hbranch u ⟨hU, hu⟩).1
+      exact ⟨A u, B u, fun _ => ⟨⟨hA, hminA⟩, ⟨hB, hminB⟩⟩⟩
+    · exact ⟨0, 0, fun h => (hu h).elim⟩
+  choose a₀ b₀ hmin using hchoices
+  have hglobal := attained_gap_deriv_neg_of_global_minimizers
+    (a := a₀) (b := b₀) (fun u hu => (hmin u hu).1) (fun u hu => (hmin u hu).2) ht
+  have hagree : (fun u => quadraticGapQuotient (normalizedCost u) (a₀ u) (b₀ u)) =ᶠ[𝓝 t]
+      (fun u => quadraticGapQuotient (normalizedCost u) (a u) (b u)) := by
+    filter_upwards [isOpen_Ioo.mem_nhds ht, hlocal] with u hu hopt
+    have hu' := Ioo_subset_Ioc_self hu
+    obtain ⟨U, A, B, _, _, hU, _, _, _, hbranch⟩ := optimizer_analytic_at_positive u hu'
+    have huUnique := (hbranch u ⟨hU, hu'⟩).2.1
+    obtain ⟨hA, hB⟩ := huUnique (a u) (b u) hopt.1.1 hopt.2.1 hopt.1.2 hopt.2.2
+    have hopt₀ := hmin u hu'
+    obtain ⟨hA₀, hB₀⟩ := huUnique (a₀ u) (b₀ u) hopt₀.1.1 hopt₀.2.1 hopt₀.1.2 hopt₀.2.2
+    rw [← hA, ← hB, ← hA₀, ← hB₀]
+  exact hagree.deriv_eq ▸ hglobal
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.NegativeGapDerivative
