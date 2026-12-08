@@ -1,0 +1,1 @@
+{"statement_id":"sha256:702ce2e751b099a701b87656418241631d9d577941ae3a450b9b7a21a3562141","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Geometry),7:Lorentz),20:OrbitalShearTransfer),17:orbital_shear_iff)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
