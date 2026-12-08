@@ -12,9 +12,11 @@ Lean statement: `D5/S3/Analysis/ExponentialRadialCoordinates/RadialKeplerCollisi
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Zachary Slepian; Oliver H. E. Philcox (2021). *A Uniform Spherical Goat (Problem): Explicit Solution for Homologous Collapse's Radial Evolution in Time*. URL: <https://arxiv.org/abs/2103.09823v2>.
+
 *Commentary.*
 
-In Quantum Geometry §24.6, ρ = r/r₀ and s = t/tff. The Lean radius and time have the same dimensionless functions after division by 2M and by cycloidalTime M π, respectively, for M > 0. Equation (2) of Slepian and Philcox uses the half-angle η/2. On 0 ≤ η ≤ π, arcsin √ρ is the complementary half-angle (π−η)/2 and √(ρ(1−ρ)) = sin η/2. Thus the remaining time fraction 1−s is (2/π)(arcsin √ρ−√(ρ(1−ρ))). This includes release at η = 0 and collision at η = π.
+In Quantum Geometry §24.6, ρ = r/r₀ and s = t/tff. The Lean radius and time have the same dimensionless functions after division by 2M and by cycloidalTime M π, respectively, for M > 0. Equation (2) of Slepian and Philcox uses the half-angle η/2. On 0 ≤ η ≤ π, arcsin √ρ is the complementary half-angle (π−η)/2 and √(ρ(1−ρ)) = (sin η)/2. Thus the remaining time fraction τ = 1−s is (2/π)(arcsin √ρ−√(ρ(1−ρ))). This includes release at η = 0 and collision at η = π.
 
 **Theorem 1.2 (The weighted central-binomial series).**
 

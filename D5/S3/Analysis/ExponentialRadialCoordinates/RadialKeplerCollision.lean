@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Analysis/ExponentialRadialCoordinates/RadialKeplerCollision
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [lit/slepianphilcox2021cycloidalcollapse]
+   anchors: []
    utility: none
    digest: The cycloidal remaining-time law and its sharp weighted binomial tails. -/
 
