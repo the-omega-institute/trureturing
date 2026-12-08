@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.MetricSparsification;
 
 internal sealed class PackingExpansionDocument : IScribeDocumentDefinition
 {
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Geometry/guolizhangzhu2026packing");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Analysis/guolizhangzhu2026packing");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Finite metric packing replacement and complement expansion",
