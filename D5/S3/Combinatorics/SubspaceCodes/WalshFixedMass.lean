@@ -278,4 +278,3 @@ theorem exact_fixed_mass_radius (U : Finset ι) (w : ι → ℝ) (S a r : ℝ)
       (shiftFeasible_iff_abs U k S a t y).mpr hya⟩
 
 end D5.S3.Combinatorics.SubspaceCodes.WalshFixedMass
-
