@@ -16,6 +16,6 @@ internal sealed class EqualWeightFourthDocument : IScribeDocumentDefinition
             H("Sixty-four equally weighted rational phases retain a fourth harmonic"),
             StatementSource.WithoutFormula(),
             AssessedProvenance.FromLiterature(Manuscript),
-            Blocks(Paragraph(Text("Each real fourth power is one modulo one hundred twenty-eight over an odd denominator. The sixty-four terms can repeat. The resulting real sum is nonzero."))),
+            Blocks(Paragraph(Text("The real part of each complex fourth power is one modulo one hundred twenty-eight over an odd denominator. The sixty-four terms can repeat. The resulting real sum is nonzero."))),
             DescribeRole.Theorem))));
 }

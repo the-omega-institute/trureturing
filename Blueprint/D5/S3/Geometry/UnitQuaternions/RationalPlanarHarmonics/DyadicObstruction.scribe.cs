@@ -16,6 +16,6 @@ internal sealed class DyadicObstructionDocument : IScribeDocumentDefinition
             H("A dyadic moment cancellation requires at least twice as many rational phases"),
             StatementSource.WithoutFormula(),
             AssessedProvenance.FromLiterature(Manuscript),
-            Blocks(Paragraph(Text("The normalized first two-power number of complex moments vanish. The lower bound applies to real weights and depends on a middle coefficient of a Gaussian-integer polynomial after reduction modulo two."))),
+            Blocks(Paragraph(Text("Consider a probability law on distinct rational unit-circle phases. If its first m positive complex moments vanish and m is a power of two, the law has at least twice m support points."))),
             DescribeRole.Theorem))));
 }

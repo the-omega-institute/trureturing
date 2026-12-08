@@ -318,11 +318,6 @@ private theorem first_cast {m : ℕ} (p : Fin (m+1) → ℚ) (j : Fin (m+1)) :
   unfold firstCoord
   split_ifs <;> push_cast <;> rfl
 
-private theorem second_cast {m : ℕ} (p : Fin (m+1) → ℚ) (j : Fin (m+1)) :
-    ((secondCoord p j : ℚ) : ℝ) = secondCoord (fun k => (p k : ℝ)) j := by
-  unfold secondCoord
-  split_ifs <;> push_cast <;> rfl
-
 theorem on_circle {m : ℕ} (p : Fin (m+1) → ℚ) (j : Fin (m+1)) :
     firstCoord p j ^ 2 + secondCoord p j ^ 2 = 1 := by
   unfold firstCoord secondCoord
