@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Local degree-sum bounds give an independent exact transversal of disjoint nonempty parts. -/
+   digest: Local degree-sum bounds give an independent exact transversal. -/
 
 /-
 Source: google-deepmind/formal-papers, revision 658b2fbcb57f796710fef90180ea45e5f169d282,
@@ -24,9 +24,16 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.SplitIfs
+
+/-! # Lopsided Haxell independent transversals
+
+Local degree bounds and part sizes give an independent exact transversal, including
+empty families and zero-degree parts.
+-/
 
 @[expose] public section
 
