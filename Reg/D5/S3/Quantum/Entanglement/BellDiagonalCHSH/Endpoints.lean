@@ -26,10 +26,10 @@ abbrev quarticArena : Arena where
 
 private theorem zero_quartic_limit : ¬ quarticArena.Law zeroViolation := by
   intro h
-  have hzero : Tendsto (fun c : ℝ => zeroViolation.readout () () c / c^4)
-      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    simpa [zeroViolation] using
-      (tendsto_const_nhds : Tendsto (fun _ : ℝ => (0 : ℝ)) (𝓝[>] (0 : ℝ)) (𝓝 0))
+  change Tendsto (fun c : ℝ => (0 : ℝ) / c^4) (𝓝[>] (0 : ℝ)) (𝓝 (3/4)) at h
+  simp only [zero_div] at h
+  have hzero : Tendsto (fun _ : ℝ => (0 : ℝ)) (𝓝[>] (0 : ℝ)) (𝓝 0) :=
+    tendsto_const_nhds
   have heq := tendsto_nhds_unique h hzero
   norm_num at heq
 
@@ -82,10 +82,11 @@ abbrev saturationArena : Arena where
 
 private theorem one_saturation_limit : ¬ saturationArena.Law oneViolation := by
   intro h
-  have hzero : Tendsto (fun c : ℝ => (1 - oneViolation.readout () () c) / (critical-c)^2)
-      (𝓝[<] critical) (𝓝 0) := by
-    simpa [oneViolation] using
-      (tendsto_const_nhds : Tendsto (fun _ : ℝ => (0 : ℝ)) (𝓝[<] critical) (𝓝 0))
+  change Tendsto (fun c : ℝ => ((1 : ℝ) - 1) / (critical-c)^2)
+    (𝓝[<] critical) (𝓝 (16/(1-critical)^2)) at h
+  simp only [sub_self, zero_div] at h
+  have hzero : Tendsto (fun _ : ℝ => (0 : ℝ)) (𝓝[<] critical) (𝓝 0) :=
+    tendsto_const_nhds
   have hpos : 0 < 16 / (1-critical)^2 :=
     div_pos (by norm_num) (pow_pos (sub_pos.mpr critical_mem.2) _)
   exact hpos.ne' (tendsto_nhds_unique h hzero)
