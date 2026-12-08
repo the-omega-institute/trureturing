@@ -868,4 +868,3 @@ theorem rational_abscissas (x y : ℚ) (equation : y^2 = x*(x-369)*(x-625)) :
   D5.S3.Algebra.EllipticCurves.SplitCubicReduction.abscissa_filter D5.S3.Algebra.EllipticCurves.SplitCubicDescent.rank_zero x y equation
 
 end D5.S3.Algebra.EllipticCurves.Klein64SplitCubic
-

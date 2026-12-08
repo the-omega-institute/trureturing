@@ -795,4 +795,3 @@ lemma finite_index_range_nsmulAddMonoidHom_two_iff :
   exact Subgroup.finiteIndex_iff_finite_quotient
 
 end WeierstrassCurve.Affine
-

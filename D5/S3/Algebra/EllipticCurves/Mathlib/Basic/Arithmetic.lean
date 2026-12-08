@@ -941,4 +941,3 @@ theorem comap_maximalIdeal_adicCompletionIntegers (v : HeightOneSpectrum R) :
 end IsDedekindDomain.HeightOneSpectrum
 
 end DedekindDomain
-
