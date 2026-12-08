@@ -279,7 +279,7 @@ theorem calibrated_pair_gate (S : QMat) (p : Fin 4 → ℝ) (q : Fin 4 → ℂ)
   let v := fun i => (p i:ℂ)*q i
   let R := subM S (outer P)
   let U := subM T (outer v)
-  change (PSD S ∧ PSD T) ↔ _ 
+  change (PSD S ∧ PSD T) ↔ _
   have hT : Herm T := dual_herm D S (diag_herm p) hS
   have hte (i : Fin 4) : act T ones i=0 := by simp [T,D,act_subM,act_diag,he,ones]
   have htq (i : Fin 4) : act T q i=v i := by simp [T,D,v,act_subM,act_diag,hq]
