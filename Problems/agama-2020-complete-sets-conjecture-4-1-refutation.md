@@ -2,9 +2,9 @@
 slug: agama-2020-complete-sets-conjecture-4-1-refutation
 bibkey: agama2020completesets
 doi: 10.1007/s13226-020-0433-5
-url: https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf
 triage: theorem
 motivation_gids:
+  - D5/S3/Arith/AgamaCompleteSubsetCount/Refutation.result
   - D5/S3/Combinatorics/CardinalitySumAvoidingSubsets
 ---
 

@@ -22,6 +22,10 @@ $$\neg \operatorname{IsBigO}\left(atTop, \Lambda N:\mathbb{N}, \operatorname{cas
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/AgamaCompleteSubsetCount/Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/agama-2020-complete-sets-conjecture-4-1-refutation` (refuted) by `D5/S3/Arith/AgamaCompleteSubsetCount/Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"agama-2020-complete-sets-conjecture-4-1-refutation","declaration_gid":"D5/S3/Arith/AgamaCompleteSubsetCount/Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Commentary.*

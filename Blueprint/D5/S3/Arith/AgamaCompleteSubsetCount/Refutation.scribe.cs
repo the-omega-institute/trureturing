@@ -46,7 +46,10 @@ internal sealed class AgamaCompleteSubsetCountRefutationDocument : IScribeDocume
                         + "unique maximum 2m and halving recovers B, giving C(2m) ≥ q(m)−1. "
                         + "GPT Pro proposed the complementary-pair "
                         + "construction. Historical priority for the complementary-pair bound remains unresolved."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("agama-2020-complete-sets-conjecture-4-1-refutation"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula Bound()
     {
