@@ -18,7 +18,7 @@ Fix an XOR label t and two nonnegative four-label marginals p and r with the sam
 
 Relabel the columns by XOR with t to bring the selected entries onto the diagonal. Each matched entry is bounded by both its row and column mass. Put the smaller mass on the diagonal and distribute the remaining mass by the product of the two residual marginals, divided by their common total. At every label at least one residual is zero, so this product adds no diagonal mass. When the residual total is zero, the matched diagonal alone supplies the table.
 
-For normalized marginals this is the classical maximal coupling bound after relabeling, as in Levin and Peres, Markov Chains and Mixing Times, second edition, Proposition 4.7, pp. 50–51. The formal statement also handles equal non-unit totals and the zero-mass case.
+For normalized marginals this is the classical maximal coupling bound after relabeling, as in Levin and Peres, Markov Chains and Mixing Times, second edition, Proposition 4.7, pp. 50–52. The formal statement also handles equal non-unit totals and the zero-mass case.
 
 ## References
 

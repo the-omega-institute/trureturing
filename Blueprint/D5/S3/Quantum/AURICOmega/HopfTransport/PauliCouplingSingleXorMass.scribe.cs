@@ -14,7 +14,7 @@ internal sealed class PauliCouplingSingleXorMassDocument : IScribeDocumentDefini
                 H("The sharp bound from the paired marginal masses"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(
-                    LibraryNoteRef.Create("D5/L/Asymptotics/levinperes2017markovmixing")),
+                    LibraryNoteRef.Create("D5/L/Convexity/levinperes2017markovmixing")),
                 Blocks(
                     Paragraph(Text(
                         "Fix an XOR label t and two nonnegative four-label marginals p and r " +
@@ -32,7 +32,7 @@ internal sealed class PauliCouplingSingleXorMassDocument : IScribeDocumentDefini
                     Paragraph(Text(
                         "For normalized marginals this is the classical maximal coupling " +
                         "bound after relabeling, as in Levin and Peres, Markov Chains and " +
-                        "Mixing Times, second edition, Proposition 4.7, pp. 50–51. The formal statement " +
+                        "Mixing Times, second edition, Proposition 4.7, pp. 50–52. The formal statement " +
                         "also handles equal non-unit totals and the zero-mass case."))),
                 DescribeRole.Theorem)),
         []));

@@ -20,7 +20,7 @@ DOI: https://doi.org/10.1090/mbk/107
 
 Source: https://pages.uoregon.edu/dlevin/MARKOV/markovmixing.pdf
 
-Chapter 4, Proposition 4.7 and its proof, printed pages 50–51 (PDF pages 66–67).
+Chapter 4, Proposition 4.7 and its proof, printed pages 50–52 (PDF pages 66–68).
 
 ## Cited result
 
