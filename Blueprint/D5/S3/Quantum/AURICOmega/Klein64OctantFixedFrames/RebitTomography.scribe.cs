@@ -35,13 +35,15 @@ internal sealed class RebitTomographyDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("next-frame-factors-iff-zero"),
                 DeclarationHandle.Create(
                     "D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitTomography.nextFrame_factors_iff_zero"),
-                H("Product statistics determine the next density matrix exactly at zero retention"),
+                H("Product statistics determine the next frame exactly at zero retention"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "At zero retention the computational diagonal determines the full next density "
+                    "At zero retention the computational diagonal determines the full next "
                     + "matrix. Real local product projectors determine this diagonal. At any "
                     + "nonzero retention the attaining pair gives equal input product "
-                    + "statistics and distinct third-site output expectations."))),
+                    + "statistics and distinct third-site output expectations. The identity uses "
+                    + "Lean's totalized update on all real matrices. For density inputs its "
+                    + "normalizing trace is positive."))),
                 DescribeRole.Theorem)),
         []));
 }

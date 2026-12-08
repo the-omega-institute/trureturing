@@ -20,7 +20,7 @@ The absolute output expectation of Z at the third site is at most c²/(2+c²). T
 
 Split the input by the third computational bit. Product tests force each four-dimensional diagonal block to be a scalar identity plus a multiple of the tensor of two skew matrices. Positivity bounds both coefficients. In the square, the cross-block contribution is the same in both block traces and contributes a nonnegative term to the normalization.
 
-**Theorem 1.2 (Product statistics determine the next density matrix exactly at zero retention).**
+**Theorem 1.2 (Product statistics determine the next frame exactly at zero retention).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitTomography.nextFrame_factors_iff_zero`
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitTomograp
 
 *Commentary.*
 
-At zero retention the computational diagonal determines the full next density matrix. Real local product projectors determine this diagonal. At any nonzero retention the attaining pair gives equal input product statistics and distinct third-site output expectations.
+At zero retention the computational diagonal determines the full next matrix. Real local product projectors determine this diagonal. At any nonzero retention the attaining pair gives equal input product statistics and distinct third-site output expectations. The identity uses Lean's totalized update on all real matrices. For density inputs its normalizing trace is positive.
 
 ## References
 

@@ -121,8 +121,7 @@ abbrev arena : Arena where
   signature := signature
   Law r := ∀ c : ℝ,
     let update := fun A : Frame => r.readout () c A
-    (∀ A B : Frame, A.PosSemidef → A.trace = 1 → B.PosSemidef →
-      sameProductStatistics A B → update A = update B) ↔ c = 0
+    (∀ A B : Frame, sameProductStatistics A B → update A = update B) ↔ c = 0
 
 private theorem rejects_zero : ¬ arena.Law rejected := by
   intro h

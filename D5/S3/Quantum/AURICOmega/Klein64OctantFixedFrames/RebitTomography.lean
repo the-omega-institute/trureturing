@@ -455,18 +455,11 @@ private theorem hiddenPair_diagonal (i : PairIndex) : hiddenPair i i = 0 := by
   obtain ⟨a,b⟩ := i
   fin_cases a <;> fin_cases b <;> norm_num [hiddenPair, J, Matrix.kronecker_apply]
 
-private theorem hiddenPair_trace : hiddenPair.trace = 0 := by
-  simp [Matrix.trace, Matrix.diag, hiddenPair_diagonal]
+private theorem hiddenPair_trace : hiddenPair.trace = 0 :=
+  two_rebit_hidden_orthogonal_states.2.2.1
 
-private theorem hiddenPair_square : hiddenPair * hiddenPair = 1 := by
-  rw [hiddenPair, ← Matrix.mul_kronecker_mul]
-  have h : J * J = -1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [J, Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two]
-  rw [h, ← Matrix.one_kronecker_one]
-  ext i j
-  simp
+private theorem hiddenPair_square : hiddenPair * hiddenPair = 1 :=
+  two_rebit_hidden_orthogonal_states.2.1
 
 private theorem sector_energy {A : Frame} (hA : Aᵀ = A) (bit : Site) :
     energy A bit bit = (sector A bit * sector A bit).trace := by
@@ -590,18 +583,17 @@ theorem sharp_third_Z_tomography_diameter (c : ℝ) :
   exact ⟨witness 0, witness 1,
     ⟨h0, hf 0⟩, ⟨h1, hf 1⟩, hg⟩
 
-/-- Real local product statistics determine every next density frame exactly at zero retention. -/
+/-- Real local product statistics determine every next frame exactly at zero retention. -/
 theorem nextFrame_factors_iff_zero (c : ℝ) :
     let update := fun A : Frame => nextFrame c A
-    (∀ A B : Frame, A.PosSemidef → A.trace = 1 → B.PosSemidef →
-      sameProductStatistics A B → update A = update B) ↔ c = 0 := by
+    (∀ A B : Frame, sameProductStatistics A B → update A = update B) ↔ c = 0 := by
   constructor
   · intro h
-    obtain ⟨hA, hB, htA, _, hstats, hgap⟩ := three_rebit_witness c
+    obtain ⟨_, _, _, _, hstats, hgap⟩ := three_rebit_witness c
     have hsame : sameProductStatistics (witness 0) (witness 1) := by
       intro A B C hAs hBs hCs
       exact (hstats 0 A B C hAs hBs hCs).trans (hstats 1 A B C hAs hBs hCs).symm
-    have heq := h (witness 0) (witness 1) hA htA hB hsame
+    have heq := h (witness 0) (witness 1) hsame
     change nextFrame c (witness 0) = nextFrame c (witness 1) at heq
     rw [heq, sub_self] at hgap
     have hden : 2 + c^2 ≠ 0 := ne_of_gt (by positivity)
@@ -610,7 +602,7 @@ theorem nextFrame_factors_iff_zero (c : ℝ) :
       linarith only [hnum]
     by_contra hne
     exact pow_ne_zero 2 hne hc
-  · rintro rfl A B _ _ _ h
+  · rintro rfl A B h
     exact zero_of_same_product_statistics h
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitTomography
