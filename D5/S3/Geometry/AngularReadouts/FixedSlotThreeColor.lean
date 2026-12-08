@@ -14,31 +14,50 @@ variable {V : Type*}
 
 def Colorable (q : ℕ) (es : List (V × V)) := ∃ c : V → Fin q, ∀ e ∈ es, c e.1 ≠ c e.2
 
-private def clique : List (Fin 6 × Fin 6) :=
-  ((List.finRange 6).product (List.finRange 6)).filter (fun e => decide (e.1 < e.2))
+private def clique (k : ℕ) : List (Fin k × Fin k) :=
+  ((List.finRange k).product (List.finRange k)).filter (fun e => decide (e.1 < e.2))
 
-private theorem clique_mem : ∀ i j : Fin 6, (i,j) ∈ clique ↔ i<j := by decide
-private theorem clique_size : clique.length=15 := by decide
+private theorem clique_mem {k : ℕ} (i j : Fin k) : (i,j) ∈ clique k ↔ i<j := by
+  simp [clique]
 
-private def original (e : V × V) : (V ⊕ Fin 6) × (V ⊕ Fin 6) := (.inl e.1,.inl e.2)
-private def crossEdge (e : V × Fin 6) : (V ⊕ Fin 6) × (V ⊕ Fin 6) := (.inl e.1,.inr e.2)
-private def freshEdge (e : Fin 6 × Fin 6) : (V ⊕ Fin 6) × (V ⊕ Fin 6) := (.inr e.1,.inr e.2)
+private def original {k : ℕ} (e : V × V) : (V ⊕ Fin k) × (V ⊕ Fin k) := (.inl e.1,.inl e.2)
+private def crossEdge {k : ℕ} (e : V × Fin k) : (V ⊕ Fin k) × (V ⊕ Fin k) := (.inl e.1,.inr e.2)
+private def freshEdge {k : ℕ} (e : Fin k × Fin k) : (V ⊕ Fin k) × (V ⊕ Fin k) := (.inr e.1,.inr e.2)
 
-def augment (vs : List V) (es : List (V × V)) : List ((V ⊕ Fin 6) × (V ⊕ Fin 6)) :=
-  es.map original ++ (vs ×ˢ List.finRange 6).map crossEdge ++ clique.map freshEdge
+def augmentWith (k : ℕ) (vs : List V) (es : List (V × V)) : List ((V ⊕ Fin k) × (V ⊕ Fin k)) :=
+  es.map original ++ (vs ×ˢ List.finRange k).map crossEdge ++ (clique k).map freshEdge
+
+abbrev augment := augmentWith (V:=V) 6
 
 theorem augmented_size (vs : List V) (es : List (V × V)) :
     (augment vs es).length = es.length + 6*vs.length + 15 := by
-  have len : (vs ×ˢ List.finRange 6).length = vs.length*6 := by
-    simpa using List.length_product vs (List.finRange 6)
-  simp [augment,len,clique_size,Nat.mul_comm,Nat.add_assoc]
+  have len : (vs ×ˢ List.finRange 6).length=vs.length*6 := by simpa using List.length_product vs (List.finRange 6)
+  simp [augment,augmentWith,show (clique 6).length=15 by decide,len,Nat.mul_comm,Nat.add_assoc]
 
-private theorem restrictions (vs : List V) (es : List (V × V)) (c : (V ⊕ Fin 6) → Fin 9) :
-    (∀ e ∈ augment vs es, c e.1 ≠ c e.2) ↔
+theorem five_size (vs : List V) (es : List (V × V)) :
+    (augmentWith 5 vs es).length = es.length + 5*vs.length + 10 := by
+  have len : (vs ×ˢ List.finRange 5).length=vs.length*5 := by simpa using List.length_product vs (List.finRange 5)
+  simp [augmentWith,show (clique 5).length=10 by decide,len,Nat.mul_comm,Nat.add_assoc]
+
+theorem five_cover (vs : List V) (es : List (V × V)) (listed : ∀ v, v ∈ vs)
+    (u : V ⊕ Fin 5) : ∃ e ∈ augmentWith 5 vs es, u=e.1 ∨ u=e.2 := by
+  cases u with
+  | inl v =>
+    refine ⟨crossEdge (v,0),?_,Or.inl rfl⟩
+    exact List.mem_append_left _ (List.mem_append_right _ (List.mem_map_of_mem
+      (List.mem_product.mpr ⟨listed v,List.mem_finRange (0 : Fin 5)⟩)))
+  | inr i =>
+    have all : ∀ j : Fin 5, ∃ e ∈ clique 5, j=e.1 ∨ j=e.2 := by decide
+    obtain ⟨e,he,h⟩ := all i
+    refine ⟨freshEdge e,List.mem_append_right _ (List.mem_map_of_mem he),?_⟩
+    rcases h with h|h <;> simp [freshEdge,h]
+
+theorem restrictions {C : Type*} {k : ℕ} (vs : List V) (es : List (V × V)) (c : (V ⊕ Fin k) → C) :
+    (∀ e ∈ augmentWith k vs es, c e.1 ≠ c e.2) ↔
       (∀ e ∈ es, c (.inl e.1) ≠ c (.inl e.2)) ∧
-      (∀ v ∈ vs, ∀ i : Fin 6, c (.inl v) ≠ c (.inr i)) ∧
-      Function.Injective (fun i : Fin 6 => c (.inr i)) := by
-  simp only [augment,List.forall_mem_append,List.forall_mem_map,original,crossEdge,freshEdge]
+      (∀ v ∈ vs, ∀ i : Fin k, c (.inl v) ≠ c (.inr i)) ∧
+      Function.Injective (fun i : Fin k => c (.inr i)) := by
+  simp only [augmentWith,List.forall_mem_append,List.forall_mem_map,original,crossEdge,freshEdge]
   constructor
   · rintro ⟨⟨old,cross⟩,inside⟩
     refine ⟨old,fun v hv i => cross (v,i) (List.mem_product.mpr ⟨hv,List.mem_finRange i⟩),?_⟩
