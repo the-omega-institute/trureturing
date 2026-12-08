@@ -821,6 +821,372 @@ cases with no productive isolated types.
 
 [Proof, independent reviews and exact replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7510736213)
 
+### Complete exclusion at exterior boundary rank six
+
+For nonbare homology dimension four with three-dimensional
+period image $N=W$, the nonbare detector kernel is a line.
+On eleven of the fifteen closures, the normalized corrected
+area on every circuit-generated kernel line is constant.
+In the two-productive case, each singleton carrier has class
+image of rank one or two. Rank two supplies a nonbare simple
+kernel generator in that very carrier. The adjusted area and
+full graph-cycle image tests handle all 184 lines of those
+eleven closures, including the common-class branch with two
+rank-one carriers.
+
+The other four closures have at most four normalized actual
+nonbare lift types on their exceptional line. Their circuits
+all contain a common six-vertex set. The omitted-step star
+constraint therefore excludes one productive isolated type
+and a two-step Q-only row. In the three-step zero-type case,
+the two isolated charts and the three actual common-host Q
+chart differences give five distinct normalized lifts on
+that line. Independence of the five selected lifts forces
+these distinctions. The bound of four gives a contradiction.
+The star-shaped bare graph cannot support two productive
+isolated types. On the remaining three masks, the exact
+carrier-dependent section test and a scalar potential
+constraint on the component of the singleton bare edge
+exclude every two-productive configuration.
+
+On the sole dimension-five closure, 13 of the 298
+circuit-generated nonbare kernel planes have positive
+corrected pure-area variation. None of their 2,329 independent
+circuit pairs has full graph-cycle image in the plane.
+Thus two actual bare-free coherent charts with proportional
+nonzero classes have proportional corrected lifts. This
+excludes zero and one productive type. For two productive
+types the singleton carrier test uses the actual two
+nonbare cycle images and their separate sections on the
+combined kernel span of dimension at most two. All 298
+plane cases and the lower-dimensional span cases are excluded.
+
+On the sole dimension-six closure, the bare graph is a
+triangle, allowing at most one productive isolated type.
+The same proportional-class lemma follows from full graph
+cycle-image containment and equality of the actual line
+and plane sections on shared classes. The exact check has
+5,360 independent circuit pairs on 50 positive planes, and
+1,050 positive three-spaces, of which 300 survive the
+coherent pair test. All 6,060 shared-class template
+comparisons agree and no independent coherent triple occurs.
+The two possible productive-type counts both contradict the
+proportional-class lemma.
+
+The unique three-sided nonflat neighbour triangle with
+planar exterior periods is therefore impossible at exterior
+boundary rank six on all 366 rational closure orbits.
+
+[Dimension-four line proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7511556309)
+[Exceptional lift types](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7511557107)
+[Final dimension-four exclusion and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7511557785)
+[Dimension-five proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7511558447)
+[Dimension-six proof, review and complete exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7511558964)
+
+### Two-apex toral area through eight exterior faces
+
+For a simplicial two-complex on at most nine vertices with
+two nonadjacent apices and at most eight faces avoiding both,
+the rational toral second homology image has dimension at
+most one. In a face-minimal rank-two carrier all nine labels
+occur and every edge has face degree at least two. A nonzero
+seven-vertex toral restriction would be the Csaszar torus,
+using one apex and all eight exterior faces. The remaining
+exterior vertex then has link $K_{2,k}$, and inverse stellar
+subdivision of the missing apex edge contradicts the
+eight-vertex toral image bound.
+
+With seven-vertex restrictions zero, the avoidable vertices
+form an independent set of size $k$. The graph edge bound,
+Euler inequality and link homology restrictions imply
+$\binom{k}{2}+2\delta+\epsilon\le k$, where $\delta$ counts
+extra vertices from splitting the links and $\epsilon=1$
+unless both apices are avoidable. Thus $\delta=0$ and at most
+two exterior vertices are avoidable. The sum of the apex
+link degrees forces at least nine exterior faces, a contradiction.
+
+For at most seven exterior faces the minimal one-area carrier
+period bound gives a decomposable image. Together with absolute
+one-apex vanishing, this transfers the five-slot normal form
+and the inclusion $W\subseteq N$ to boundary rank seven. The
+independently replayed catalogue of 982 rational closure orbits
+has 602 with nonbare homology dimension at most two, all excluded.
+At rank eight one-apex vanishing fails on the seven-vertex
+Csaszar torus with one apex. The two-apex image bound survives,
+and the class-to-lift comparison requires a separate argument.
+
+[Proofs, independent review and closure replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7511729309)
+
+### Rank-seven injective nonbare case
+
+If the detector is injective on nonbare homology, both isolated
+bare types occur. Their occupied exterior vertices leave at
+least two unused labels, so one type has a singleton bare edge.
+The corresponding actual ordinary or virtual outer triangle chart
+has the same normalized full class as that isolated chart and
+has a distinct corrected lift. Both actual carriers have cycle-image
+rank one, by injectivity on nonbare homology. The same-class simple
+circuit area and endpoint comparison leaves 41 of 264 dimension-three
+closures and one of the 99 injective dimension-four cases.
+
+When both supports are singletons, the two chart pair differences
+must remain independent after quotienting by their full class plane.
+The whole actual virtual union graph must have cycle image in its
+common class line. The resulting two-singleton comparison has 48
+remaining circuit assignments, with two exterior closure masks.
+In each assignment the entire span of the eligible middle chart
+simple circuit lifts, together with the four outer lifts, has rank
+four. The middle triangle slot requires a fifth independent lift.
+The sole remaining dimension-three closure has bare singleton
+$(3,5)$ and opposite bare support $\{(0,6),(1,6)\}$. All 99
+injective dimension-four closures and 263 of 264 dimension-three
+closures have therefore been excluded. A separate full-edge/path-tree
+rational replay checks every original circuit comparison and all
+48 middle rank certificates.
+
+[Proof, independent review and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7512051101)
+[Companion replay inputs](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7512051758)
+
+### The rank-eight single-apex exception
+
+Suppose every bare exterior edge meets a single vertex $c$.
+Gauge every nonbare period into its cycle period image $N$.
+Choose a complement $V=M\oplus N$ and write $F=m+n$ for
+a coherent chart potential. Put $d(F)=m\wedge n$ modulo
+$\bigwedge^2N$. On nonbare edges the area term telescopes
+as the endpoint difference of $d(F)$. On a closed chart,
+translate the entire potential to $F(c)=0$. The resulting
+doubled area modulo $\bigwedge^2N$ is
+$-\sum_x C(cx)d(p_{cx})$, a fixed linear functional of the
+signed bare coefficients. Actual exterior fillings vanish
+in this quotient, and the bare coefficients descend to the
+full exterior class. Thus every class relation has area in
+$\bigwedge^2N$. The original signed cap already supplies
+$\bigwedge^2W$, forcing $W\subseteq N$ without requiring
+absolute one-apex vanishing.
+
+A nonzero single-apex class-zero area at boundary rank eight
+forces the eight exterior faces of the seven-vertex Csaszar
+torus. This gives one rational closure orbit, with nonbare
+graph $K_6$ and one isolated vertex. Its nonbare homology
+dimension is two and its bare graph is a star, so the preceding
+argument excludes it. Every other rank-eight closure has
+absolute one-apex vanishing. The two-apex image-dimension
+bound then gives the basic planar five-slot normal form and
+$W\subseteq N$. The two nonzero virtual corrected lifts are
+equal and the third has zero corrected lift and full class.
+Its raw chain remains an actual exterior boundary.
+
+There are 2,116 rational rank-eight closure orbits, with
+1,037 of nonbare dimension at most two. All 1,037 are
+excluded, including the exceptional star. An independent
+full-edge rational replay confirms the marked torus and the
+complete closure catalogue.
+
+[Star proof, independent review and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7512343824)
+
+### Completion of the rank-seven dimension-three branch
+
+The remaining closure with bare supports $\{35\}$ and
+$\{06,16\}$ admits a joint actual coherent cycle-image
+space $S$ of dimension two or three, disjoint from nonbare
+homology. It is generated by simple circuit classes and
+contains the singleton class. The exact 51 planes and 634
+three-spaces reduce to six three-spaces by the necessary
+pure-area fibre rank test.
+
+Every coherent opposite productive support is contained in
+a potential-closed graph obtained from a spanning tree of
+the nonbare-plus-opposite-edge graph. The ordinary outer
+chart must avoid both singleton endpoints. Its class image
+cannot carry both opposite bare coefficients. When the
+outer chart is virtual, its two physical representatives
+have their common auxiliary potential and equal full class,
+and each singleton endpoint occurs in at most one of the
+representatives. Among 90,368 tested level/endpoint assignments,
+all 280 nonzero intersections are lines missing bare edge
+06. The independent audit also verifies the endpoint veto
+without the shared-host level restriction. The required
+opposite full class never occurs. This excludes the final
+mask and completes all 264 dimension-three closures.
+
+[Final proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7512471166)
+
+### Complete rank-eight injective nonbare branch
+
+For two singleton productive supports the three remaining
+closure masks have 277 candidate rows from the middle lift
+rank test. The physical middle chart must supply a simple
+constituent outside the four outer lift span. Its union with
+the outer constituent at each actual shared host must be
+coherent. For a virtual middle chart the two physical
+representatives must each supply such a constituent, and
+their common auxiliary union is coherent. All 277 rows fail
+the full union-cycle image tests.
+
+The remaining 20 opposite multi-edge rows generate 1,295
+planes and 20,517 three-spaces of joint coherent cycle
+images $S$. The necessary area fibre and support tests retain
+59 rows, all of dimension three. The rank-four detector
+then identifies $H/S$ with the actual detector space. Each
+actual coherent opposite support lies in a potential-closed
+spanning graph. For a virtual opposite outer chart, intersect
+the full corrected-lift spaces of its two physical reps with
+their actual omitted star and shared-host constraints. The
+resulting lift space must differ from that of the opposite
+isolated chart on their common full class carrying every
+opposite bare edge. The exact full-graph test leaves one
+mask with singleton $\{45\}$ and opposite $\{26,36\}$.
+Its opposite coherent full-support lifts lie on two lines
+with the same class image. Every one of the 84 possible
+four-outer lift sets has rank three. This contradicts the
+required five independent lifts.
+
+All 696 rank-eight dimension-three masks and all 312
+injective dimension-four subcases are excluded. An independent
+spoke-gauge, direct-edge, Pruefer-tree replay confirms the
+entire finite comparison and all final rank-three certificates.
+
+[Complete proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7512795000)
+
+### Complete rank-seven dimension-four branch
+
+For the noninjective case $N=W$, the nonbare detector
+kernel is a line. The exact 1,951 circuit-generated lines
+on the 99 closures contain 55 exceptional lines of positive
+normalized area variation. Each has at most four nonbare
+lift types. As at rank six, zero productive types would
+force too many types or an impossible omitted star. For
+one productive type the eight possible outside bare edges
+give 146 candidate lift spans, all of rank at most four.
+For two productive types, compare actual coherent singleton
+carriers of rank one or two at equal full class. On constant
+lift lines adjust by the common kernel lift. On exceptional
+lines retain the separate actual carrier lift maps. The
+remaining directed support comparisons on the 54 constant-line
+masks and 45 exceptional masks cannot satisfy the corresponding
+comparison on the other productive support. A separate exact
+Fraction and root-six replay confirms all line partitions,
+rank profiles, span obstructions and witness counts.
+
+Together with the injective case, all 99 rank-seven
+nonbare-dimension-four closures are excluded.
+
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7512928060)
+
+### Rank-eight dimension four with zero or one productive type
+
+For $N=W$ the nonbare detector kernel is a line. In the
+one-productive and the zero-productive two-step cases, the
+two used triangle charts have proportional bare coefficients
+and independent classes. Their normalized difference at the
+actual shared host gives a third independent nonbare lift on
+the kernel line. The omitted chart and inactive isolated
+chart supply the other two. The signed whole-star constraint
+forces all productive endpoints outside the common vertices
+of the omitted nonbare circuit type family.
+
+The exact 7,296-line census on 312 closures leaves only
+three four-type masks with any outside bare edge. Each
+has one available bare edge, and 80 joint class planes
+pass the necessary area test. An ordinary used chart
+must have rank-one cycle image, since an internal kernel
+line would identify the omitted lift and the distinct
+shared-host difference. At least one physical representative
+of a virtual used chart must likewise have rank one.
+All 47 remaining virtual-used assignments fail the actual
+whole-graph generator test for the rank-two representative.
+An independent root-six replay confirms every partition,
+quotient rank, physical host and generator comparison.
+Thus zero and one productive isolated types are excluded
+on every noninjective dimension-four rank-eight closure.
+
+[Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7513181894)
+
+### Two-apex toral area with nine exterior faces
+
+With nine exterior faces, a minimal rank-two carrier whose
+seven-vertex restrictions have zero toral area attains equality
+in the earlier incidence bounds. Two exterior vertices are
+avoidable. The graph has 34 edges, missing precisely the apex
+pair and the avoidable pair, and there are 25 faces. The two
+avoidable links are seven-cycles. There are three exterior
+faces at each avoidable label, three on the other five labels,
+and four further faces at each apex. The exact two-cycle-link
+and face-incidence enumeration gives 583,391 degree-valid
+complexes. Of the 6,273 with second Betti number two, 5,253
+have rational toral cup image rank zero and 1,020 rank one.
+
+If a seven-vertex Csaszar torus occurs, at most one further
+exterior triangle involves the unused exterior label $c$.
+The second-apex link on the six torus exterior labels is a
+forest. Each nontrivial tree must contain a vertex joined by
+both apex triangles through $c$. Otherwise its two leaves
+are the endpoints of the extra exterior triangle, and the
+path cone gives a forbidden null-image sphere. In the relative
+chain complex modulo the torus, all edge generators are then
+linear combinations of the two edges from $c$ to the apices,
+whose relative boundaries are independent. Hence relative
+first homology vanishes and the complex has first Betti number
+at most two. Its toral area image has dimension at most one.
+
+Both arguments prove the two-apex image-dimension bound for
+nine exterior faces. An independent full-edge rational replay
+confirms the entire equality census and forest Betti tests.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7513478715)
+
+
+### Higher-dimensional rank-seven closures
+
+The dimension-six closure with mask $34871428$ and the dimension-eight
+Fano closure with mask $412107265$ are excluded in both virtual
+placements under the same actual five-slot hypotheses. The exact screen
+uses the entire cycle images of coherent host graphs and the common
+actual-face filling. An independent replay reconstructs all $1172$
+unoriented simple circuits and obtains graph cycle images from
+vertex-edge incidence nullspaces before integrating areas in the final
+quotient. For the other dimension-six mask $39069824$, the all-bare-free,
+isolated-virtual and exactly-one-productive cases are excluded. This
+leaves its mixed virtual-on-$Q$ configurations with zero or two productive
+types. Together with the low-dimensional result, $967$ of the $982$
+rank-seven closure orbits are excluded.
+
+[Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7513930035)
+
+### One-apex defects at exterior boundary rank nine
+
+In a one-apex comparison with exterior boundary rank nine, choose a
+face-minimal carrier of nonzero toral area image. Its second Betti number
+is one and its first Betti number $t$ is at least two. If $n$ is the
+number of vertices and $r$ the number of exterior faces, total and
+exterior edge-face incidences give $n+2t\le r+3\le12$. Thus $t=2$ and
+the carrier has seven or eight vertices. In the seven-vertex case the
+carrier is a Császár torus. Its punctured complement has injective
+period map on first homology, so a ninth independent actual exterior
+triangle must meet the seventh exterior label. In the eight-vertex case
+equality forces $24$ edges, $16$ faces, a universal apex and every edge
+incident with exactly two faces. Splitting disconnected vertex links
+preserves the nonzero toral image and gives a connected orientable
+surface. Its Euler characteristic forces genus one and no splitting.
+The exterior faces therefore form a punctured eight-vertex torus.
+
+The exhaustive rational closure catalogue comprises $3467$ orbits with
+nonbare dimensions zero through six occurring respectively $32$, $352$,
+$1066$, $1243$, $641$, $115$ and $18$ times. Six punctured eight-vertex
+torus closure orbits and three Császár-extra orbits overlap in one orbit.
+Three of the eight possible defect orbits have a star of bare edges and
+are excluded directly by the signed cap. On the nondefective closures
+the rank-nine two-apex bound gives the five-slot normal form and
+$W\subseteq N$ with the actual coherent host and filling hypotheses.
+Hence $1445$ of the $1450$ closures of nonbare dimension at most two
+are excluded. The five possible nonstar defect masks still to be treated
+are $1903496$, $34473170$, $34824834$, $75613776$ and $346036261$.
+The one-apex classification and this conditional exclusion count were
+verified independently by exact full-edge rational replay.
+
+[Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7513930951)
+
 ## Alignment of a shared triangle period
 
 If the nonflat sides of all actual neighbour triangles consist of
