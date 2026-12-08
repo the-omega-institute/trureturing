@@ -1,4 +1,5 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Entanglement.BellDiagonalCHSH;
 
@@ -12,7 +13,9 @@ internal sealed class ViolationDocument : IScribeDocumentDefinition
                 DescribeId.Create("saturation"),
                 DeclarationHandle.Create("D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Violation.violation_saturated"),
                 H("The saturation plateau"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(F.Disp(F.Seq(
+                    F.Id("cstar"), F.Le, F.Id("c"), F.Lt, F.D(1), F.Implies,
+                    F.Id("P"), F.Open, F.Id("c"), F.Close, F.Eq, F.D(1)))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The minimum score reaches one at the threshold. A singleton sublevel has zero slice area."))),
                 DescribeRole.Theorem),
@@ -20,7 +23,10 @@ internal sealed class ViolationDocument : IScribeDocumentDefinition
                 DescribeId.Create("threshold-sublevel"),
                 DeclarationHandle.Create("D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Violation.threshold_sublevel"),
                 H("The unique threshold state"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(F.Disp(F.Seq(
+                    F.Id("sublevel"), F.Open, F.Id("cstar"), F.Comma, F.D(1), F.Close,
+                    F.Eq, F.OpenBrace, F.Id("centroid"), F.Open, F.Id("cstar"), F.Close,
+                    F.CloseBrace))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Each pair sum is bounded by twice the centroid coordinate. Since the three pair sums add to a fixed value, equality forces all three coordinates to agree."))),
                 DescribeRole.Theorem),
@@ -28,7 +34,9 @@ internal sealed class ViolationDocument : IScribeDocumentDefinition
                 DescribeId.Create("threshold-score"),
                 DeclarationHandle.Create("D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Violation.threshold_centroid_score"),
                 H("Equality at the centroid"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(F.Disp(F.Seq(
+                    F.Id("score"), F.Open, F.Id("centroid"), F.Open, F.Id("cstar"), F.Close,
+                    F.Close, F.Eq, F.D(1)))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The critical centroid has spectral score exactly one."))),
                 DescribeRole.Theorem),
@@ -36,7 +44,12 @@ internal sealed class ViolationDocument : IScribeDocumentDefinition
                 DescribeId.Create("simplex-coupling"),
                 DeclarationHandle.Create("D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Violation.simplex_score_strict"),
                 H("Strict pointwise increase on the coupled simplex"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(F.Disp(F.Seq(
+                    F.D(0), F.Lt, F.Id("c"), F.Lt, F.Id("d"), F.Lt,
+                    F.D(1), F.Comma, F.Id("p"), F.InMacro, F.Id("simplex"), F.Implies,
+                    F.Id("score"), F.Open, F.Id("c"), F.Comma, F.Id("p"), F.Close,
+                    F.Lt, F.Id("score"), F.Open, F.Id("d"), F.Comma, F.Id("p"),
+                    F.Close))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("At least one coordinate of each pair increases under common simplex coupling, and nonnegativity gives strict increase of the squared pair sum."))),
                 DescribeRole.Theorem),
@@ -44,7 +57,10 @@ internal sealed class ViolationDocument : IScribeDocumentDefinition
                 DescribeId.Create("strict-increase"),
                 DeclarationHandle.Create("D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Violation.violation_strictMono"),
                 H("Strict increase of the area fraction"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(F.Disp(F.Seq(
+                    F.D(0), F.Lt, F.Id("c"), F.Lt, F.Id("d"), F.Le,
+                    F.Id("cstar"), F.Implies, F.Id("P"), F.Open, F.Id("c"), F.Close,
+                    F.Lt, F.Id("P"), F.Open, F.Id("d"), F.Close))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("An interior point on the path from centroid to vertex crosses at an intermediate concurrence. Its open neighborhood has positive area and different outcomes at the two given concurrences."))),
                 DescribeRole.Theorem),
@@ -52,7 +68,10 @@ internal sealed class ViolationDocument : IScribeDocumentDefinition
                 DescribeId.Create("half-concurrence"),
                 DeclarationHandle.Create("D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Violation.violation_half"),
                 H("Exact fraction at concurrence one half"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(F.Disp(F.Seq(
+                    F.Id("P"), F.Open, F.D(1), F.Slash, F.D(2), F.Close,
+                    F.Eq, F.D(2, 1), F.Slash, F.D(5), F.Minus, F.D(2, 4),
+                    F.Id("arctan"), F.Open, F.D(1), F.Slash, F.D(7), F.Close))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("At concurrence one half the circular cutoff is one. Substituting the explicit crossing into the cumulative distribution and taking a complementary angle gives the arctangent expression."))),
                 DescribeRole.Theorem))));
