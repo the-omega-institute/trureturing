@@ -34,7 +34,7 @@ def assignment (w : Vertex n m → Z → R) : Vertex (n+9) (m+9) × Z → R
   | (.inl i,x) => Sum.elim (fun a => w (.inl a) x) (fun k => if enabled k x then 1 else 0) (finSumFinEquiv.symm i)
   | (.inr j,x) => Sum.elim (fun b => w (.inr b) x) (fun _ => 1) (finSumFinEquiv.symm j)
 
-private theorem mass (w : Vertex n m → Z → R) (f : Frame) (c : Vertex n m → Z) :
+theorem mass (w : Vertex n m → Z → R) (f : Frame) (c : Vertex n m → Z) :
     (∏ i, assignment w (i,lift f c i)) = if f=(0,true) then ∏ i, w i (c i) else 0 := by
   have pins : (∏ k : Z, if enabled k (act f k) then (1:R) else 0) =
       if f=(0,true) then 1 else 0 := by
