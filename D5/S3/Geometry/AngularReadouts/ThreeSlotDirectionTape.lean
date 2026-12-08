@@ -50,6 +50,11 @@ private theorem at_next (s : Fin (m+1) → V) (i : Fin m) (k : Fin 8) :
     have eq : (atStep i k).succ=(atStep i j).castSucc := Fin.ext (by simp [atStep,j,Nat.add_assoc])
     rw [eq,at_cut]; rfl
 
+/-- Steps one and five of each endpoint copy traverse the same private edge in opposite directions. -/
+theorem opposing (s : Fin (m+1) → V) (i : Fin m) :
+    ∃ j l : Fin (8*m), names s j.castSucc=names s l.succ ∧ names s j.succ=names s l.castSucc := by
+  refine ⟨atStep i 1,atStep i 5,?_,?_⟩ <;> rw [at_cut,at_next] <;> rfl
+
 def anchor (a : V → Fin (m+1)) : Sites V m → Fin (8*m+1)
   | .inl v => ⟨8*(a v).val,by have := (a v).isLt; omega⟩
   | .inr (i,k) => (atStep i (![1,2,3] k)).castSucc
