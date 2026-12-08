@@ -30,7 +30,7 @@ The powerset contains every finite subset of the inclusive integer interval from
 
 **Theorem 1.3 (A middle-binomial lower bound).**
 
-$$\forall k:\mathbb{N}, 1 \le k \Rightarrow \operatorname{choose}\left(2 k-3, k-2\right) \le \operatorname{completeCount}\left(4 k-1\right)$$
+$$\forall k:\mathbb{N}, 3 \le k \Rightarrow \operatorname{choose}\left(2 k-3, k-2\right) \le \operatorname{completeCount}\left(4 k\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/AgamaCompleteSubsetCount/Families.choose_le_completeCount` (`✓ std3`). ∎
 
@@ -38,9 +38,7 @@ $$\forall k:\mathbb{N}, 1 \le k \Rightarrow \operatorname{choose}\left(2 k-3, k-
 
 *Commentary.*
 
-For k at least three, use the pair {a, 4k−a} for each lower endpoint a from 1 to 2k−1. The pairs are disjoint, and their upper endpoints run from 2k+1 to 4k−1. Choose k lower endpoints, with 2 and k forced. The chosen pairs sum to 4k². Their forced pair products are 4(2k−1) and 3k², so their product is divisible by 4k². Intersecting the union with the lower-endpoint interval recovers the chosen endpoints. Removing 2 and k recovers the free choice of k−2 out of 2k−3 endpoints.
-
-The formula uses natural-number subtraction. At k = 1 and k = 2 the binomial coefficient is one and the complete singleton {1} supplies the bound. At k = 0 the coefficient is one and the interval has no complete subsets.
+For k at least three, use the pair {a, 4k−a} for each lower endpoint a from 1 to 2k−1. The pairs are disjoint, and their upper endpoints run from 2k+1 to 4k−1, so every pair lies in the interval from 1 to 4k. Choose k lower endpoints, with 2 and k forced. The chosen pairs sum to 4k². Their forced pair products are 4(2k−1) and 3k², so their product is divisible by 4k². Intersecting the union with the lower-endpoint interval recovers the chosen endpoints. Removing 2 and k recovers the free choice of k−2 out of 2k−3 endpoints.
 
 ## References
 

@@ -32,12 +32,12 @@ internal sealed class AgamaCompleteSubsetCountRefutationDocument : IScribeDocume
                 StatementSource.FromAuthor(Disp(Seq(Neg, Sp, Bound()))),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Along N = 4k−1 the complementary-pair lower bound is a middle "
+                    Paragraph(Text("Along N = 4k the complementary-pair lower bound is a middle "
                         + "binomial coefficient. For k at least six, it dominates the fourth binomial "
                         + "coefficient, which is at least k⁴/24. At large N each logarithm is nonnegative "
                         + "and at most N, so the proposed scale is at most N³. Given a positive big-O "
                         + "constant c, take k beyond its eventual threshold and greater than 1536c. "
-                        + "Since k ≤ N ≤ 4k, the lower and upper estimates contradict each other at N.")),
+                        + "The lower and upper estimates contradict each other at N = 4k.")),
                     Paragraph(Text("The classical asymptotic for the number q(m) of partitions into "
                         + "distinct parts (NIST DLMF 26.10.16) also implies that Agama's bound fails. "
                         + "For a distinct partition B of m with at least two parts, double the parts "
@@ -45,7 +45,7 @@ internal sealed class AgamaCompleteSubsetCountRefutationDocument : IScribeDocume
                         + "is (4m) times 2 raised to |B|−1 times the product of the parts. Removing the "
                         + "unique maximum 2m and halving recovers B, giving C(2m) ≥ q(m)−1. "
                         + "GPT Pro proposed the complementary-pair "
-                        + "construction. Historical priority for that stronger bound remains unresolved."))),
+                        + "construction. Historical priority for the complementary-pair bound remains unresolved."))),
                 DescribeRole.Theorem))));
 
     private static Formula Bound()

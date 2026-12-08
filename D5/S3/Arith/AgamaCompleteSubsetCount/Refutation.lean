@@ -4,7 +4,7 @@
    mirror-E: none(waiver:kernel-checked-refutation)
    anchors: [mathlib/module/Mathlib.Analysis.Asymptotics.Defs, mathlib/module/Mathlib.Analysis.SpecialFunctions.Log.Basic, mathlib/module/Mathlib.Data.Nat.Choose.Bounds]
    utility: kind=numeric-reduction; basis=refutes=gid:D5/S3/Arith/AgamaCompleteSubsetCount/Refutation.claim; result=D5/S3/Arith/AgamaCompleteSubsetCount/Refutation.result; claim=D5/S3/Arith/AgamaCompleteSubsetCount/Refutation.claim
-   digest: A fourth-degree lower bound along N = 4k-1 refutes the proposed complete-subset counting bound. -/
+   digest: A fourth-degree lower bound along N = 4k refutes the proposed complete-subset counting bound. -/
 
 import D5.S3.Arith.AgamaCompleteSubsetCount.Families
 import Mathlib.Analysis.Asymptotics.Defs
@@ -16,7 +16,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-! The original counting conjecture compares the complete-subset count to
-`N * log N * log (log N)`. A fourth-degree lower bound along `N = 4k - 1`
+`N * log N * log (log N)`. A fourth-degree lower bound along `N = 4k`
 contradicts the bound, since the proposed scale is at most cubic there. -/
 
 set_option autoImplicit false
@@ -39,10 +39,10 @@ private theorem quartic_le_middle_choose {k : ℕ} (hk : 6 ≤ k) :
     _ ≤ 24 * (Nat.choose (2 * k - 3) (k - 2) : ℝ) :=
       mul_le_mul_of_nonneg_left (by exact_mod_cast hchoose) (by norm_num)
 
-/-- A middle-binomial lower bound on the subsequence `4 * k - 1` rules out the
+/-- A middle-binomial lower bound on the subsequence `4 * k` rules out the
 scale `N * log N * log (log N)` in Agama's Conjecture 4.1. -/
 private theorem not_isBigO_of_choose_lower_bound (u : ℕ → ℕ)
-    (hlower : ∀ k : ℕ, 1 ≤ k → Nat.choose (2 * k - 3) (k - 2) ≤ u (4 * k - 1)) :
+    (hlower : ∀ k : ℕ, 3 ≤ k → Nat.choose (2 * k - 3) (k - 2) ≤ u (4 * k)) :
     ¬ Asymptotics.IsBigO Filter.atTop (fun N : ℕ => (u N : ℝ))
       (fun N : ℕ => (N : ℝ) * Real.log N * Real.log (Real.log N)) := by
   intro hbigO
@@ -57,16 +57,14 @@ private theorem not_isBigO_of_choose_lower_bound (u : ℕ → ℕ)
   have hkpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
   have hlarge : 1536 * c < (k : ℝ) := ((le_max_left _ _).trans_lt hm).trans_le hmk
   -- At this argument both logarithms are nonnegative and at most x.
-  let n := 4 * k - 1
+  let n := 4 * k
   let x : ℝ := (n : ℕ)
   have hkn : k ≤ n := by dsimp [n]; omega
   have hkx : (k : ℝ) ≤ x := by
     change (k : ℝ) ≤ (n : ℝ)
     exact_mod_cast hkn
   have hx : 0 < x := hkpos.trans_le hkx
-  have hx_upper : x ≤ 4 * (k : ℝ) := by
-    change (n : ℝ) ≤ 4 * (k : ℝ)
-    exact_mod_cast (Nat.sub_le (4 * k) 1)
+  have hx_upper : x ≤ 4 * (k : ℝ) := by simp [x, n]
   have hlog_one : 1 ≤ Real.log x :=
     (Real.le_log_iff_exp_le hx).2 <| (le_max_right _ _).trans (hm.le.trans (hmk.trans hkx))
   have hlog_pos : 0 < Real.log x := by linarith
