@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - transcript-selfaudit-nyx-ordinary
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'transcript-selfaudit-nyx-ordinary' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,60 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  transcript-selfaudit-nyx-ordinary:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'transcript-selfaudit-nyx-ordinary' && github.ref == 'refs/heads/integration-ci-transcript-selfaudit-nyx-ordinary-074e1b435f-56321d86'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Load the verifier from the immutable controller and check out the selector change
+        run: |
+          cp '.github/fixtures/transcript-selfaudit-nyx-ordinary/verify_transcript_upgrade.py' "$RUNNER_TEMP/verify_transcript_upgrade.py"
+          git checkout --quiet --detach '074e1b435f4bbeeeec16171dc25549cc6a5739cb'
+          test "$(git rev-parse HEAD)" = '074e1b435f4bbeeeec16171dc25549cc6a5739cb'
+          test "$(git rev-parse HEAD^{tree})" = '26b23fb8683d444d90603359f674e52b6bba4283'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Compare installed releases with the reviewed Tools 282 source and exercise the guide
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, runpy
+          from pathlib import Path
+
+          scratch = Path(os.environ["RUNNER_TEMP"])
+          probe = runpy.run_path(str(scratch / "verify_transcript_upgrade.py"))
+          bundle = probe["HOSTED_BUNDLE"]
+          probe["require"](probe["digest"](bundle["previous"]) == probe["ALPHA1_PIN"], "wrong original release pin")
+          probe["qualify_checkout"](
+              Path.cwd(), scratch / "transcript-upgrade-evidence",
+              selected=json.loads(bundle["selected"]), previous=json.loads(bundle["previous"]),
+              oracle_path=bundle["oracle"], golden_path=bundle["golden"],
+          )
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: transcript-selfaudit-nyx-ordinary-${{ matrix.runner }}
+          path: ${{ runner.temp }}/transcript-upgrade-evidence
           if-no-files-found: error
