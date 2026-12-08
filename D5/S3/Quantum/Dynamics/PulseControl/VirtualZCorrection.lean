@@ -419,6 +419,7 @@ theorem virtualZ_correction {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq
       C.re = 1 - 2 * z ^ 2 ∧ C.imK = 2 * z * slotScalar s A B ∧
       IsAxial (bestPhase C) ∧ IsWorst P (word s A B (bestPhase C)) m ∧
       ∀ Z : ℍ[ℝ], IsAxial Z →
+        IsWorst P (word s A B Z) (4 * (1 - overlap C Z ^ 2)) ∧
         (∀ d : ℝ, IsWorst P (word s A B Z) d → m ≤ d) ∧
         (IsWorst P (word s A B Z) m ↔
           C.re ^ 2 + C.imK ^ 2 = 0 ∨ Z = bestPhase C ∨ Z = -bestPhase C)) ∧
@@ -459,7 +460,8 @@ theorem virtualZ_correction {u v : ℍ[ℝ]} (hu : normSq u.im = 1) (hv : normSq
   refine ⟨hWorst, ?_, rfl, ?_, ?_, ?_, phase_axial _, two_ends A B hAk hBk⟩
   · intro s
     obtain ⟨hre, hk, _⟩ := relative_coords s hA hB hAk hBk
-    exact ⟨hre, hk, phase_axial _, slot_bounds s hA hB hAk hBk⟩
+    obtain ⟨hw, hbound⟩ := slot_bounds s hA hB hAk hBk
+    exact ⟨hre, hk, phase_axial _, hw, fun Z hZ => ⟨slot_worst s hA hB hZ, hbound Z hZ⟩⟩
   · intro hz
     have hp : 0 < 64 * z ^ 2 := mul_pos (by norm_num) (sq_pos_of_ne_zero hz)
     have hdiff : slotMinimum .output A B - slotMinimum .middle A B =
