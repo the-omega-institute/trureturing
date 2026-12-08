@@ -23,10 +23,10 @@ namespace D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration
 def index : Fin 6 → Fin 4 × Fin 4 :=
   ![(1,2), (1,3), (2,1), (2,3), (3,1), (3,2)]
 
-private def sign (a i : Fin 4) : ℤ :=
+def sign (a i : Fin 4) : ℤ :=
   if a = 0 ∨ i = 0 ∨ a = i then 1 else -1
 
-private def productSign (a i : Fin 4 × Fin 4) : ℤ :=
+def productSign (a i : Fin 4 × Fin 4) : ℤ :=
   sign a.1 i.1 * sign a.2 i.2
 
 private def basis (k : Fin 6) (i : Fin 4 × Fin 4) : ℤ :=
@@ -122,10 +122,10 @@ private theorem coeff_col (m : JointTable) (a : Fin 4) :
   simp only [coefficient, Fintype.sum_prod_type, productSign, sign_zero, one_mul, sum_mul]
   exact Finset.sum_comm
 
-private def xorTable : Fin 4 → Fin 4 → Fin 4 :=
+def xorTable : Fin 4 → Fin 4 → Fin 4 :=
   ![![0,1,2,3], ![1,0,3,2], ![2,3,0,1], ![3,2,1,0]]
 
-private theorem xor_table : ∀ i j : Fin 4, i ^^^ j = xorTable i j := by decide
+theorem xor_table : ∀ i j : Fin 4, i ^^^ j = xorTable i j := by decide
 
 private theorem coeff_xor (m : JointTable) (a : Fin 4) :
     coefficient m (a,a) = ∑ k, xorWeight m k * (sign a k : ℝ) := by

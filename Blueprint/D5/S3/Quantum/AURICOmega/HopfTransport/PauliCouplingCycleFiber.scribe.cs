@@ -32,6 +32,29 @@ internal sealed class PauliCouplingCycleFiberDocument : IScribeDocumentDefinitio
                         + "blocks. A table difference is constant on every block and has zero total "
                         + "offset. Nonnegativity in each block then depends only on its least entry. "
                         + "Every offset is repeated four times, which gives the factor four in total variation."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("pauli-cyclic-record-compatibility"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingCycleFiber.cyclic_record_compatibility"),
+                H("Compatibility and sharp diameter from the recorded values"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Each of the row, column and XOR distributions has total mass one. Add their "
+                        + "three contributions at a cell, divide by four and subtract one eighth. "
+                        + "Add the three observed product characters weighted by their readings and "
+                        + "divided by sixteen. The signed table then has the prescribed laws and readings.")),
+                    Paragraph(Text(
+                        "Sum the smallest signed entry from each of the four hidden-character blocks. "
+                        + "The record is compatible exactly when this sum is nonnegative. Every "
+                        + "compatible table is normalized, and four times the sum is their attained "
+                        + "total variation diameter.")),
+                    Paragraph(Text(
+                        "Each table with the given measurements differs from the signed table by "
+                        + "one constant per block, with the four constants adding to zero. To make "
+                        + "the entries nonnegative, each constant must be at least the negative of "
+                        + "its block minimum. The four inequalities admit such a zero-sum correction "
+                        + "exactly when the block minima have nonnegative sum."))),
                 DescribeRole.Theorem)),
         []));
 }
