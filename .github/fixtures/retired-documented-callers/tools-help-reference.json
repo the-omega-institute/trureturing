@@ -1,0 +1,67 @@
+{
+  "base": "04381babe019ea5fedd5b1f763512b3abfc10ef7",
+  "retired": "69eca3f7b80ab38e114132e8599f50953036e9fd",
+  "release": {
+    "source": "acc91d9e1c716b101e74b9c131f7e3a039dbd5cf",
+    "tag": "tools-command-reference-v0.1.0-alpha.1",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/tools-command-reference-v0.1.0-alpha.1",
+    "files": {
+      "trureturing-tools-help": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2"
+    },
+    "asset": 850248267,
+    "producer": 279,
+    "build": "https://github.com/the-omega-institute/trureturing/actions/runs/48054107957"
+  },
+  "inputs": {
+    "Meta/tools-help/mise.toml": "2226d95731aea3b3fb6d8cd2d9d6d983d23036b77e979dbbc789e73aecc843af",
+    "Makefile": "01fa90a1e22070dc1fc110c57a8bb4c6500085dfd30913b2e7c3644bb54100d3",
+    "CLAUDE.md": "1d450c59073c5986e29c4b19acc044f7f0062764c480d2f41ad55a11376ff55a",
+    "docs/CONTRIBUTING.md": "276a6e4aabf82d5ef08ce4cab3885052d05c05d31a9df907e44982b58183a11f"
+  },
+  "platforms": {
+    "macos-26": {
+      "historical": {
+        "id": 16164334393,
+        "digest": "sha256:f2575349ee61be46910d69674ec317a269cb542cf189f4ee908c595268a02919",
+        "workflow": "https://github.com/the-omega-institute/trureturing/actions/runs/48054107957"
+      },
+      "original_outputs": {
+        "226-help": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2",
+        "226-default": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2",
+        "229-help": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2",
+        "229-default": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2",
+        "producer-default": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2",
+        "trureturing-tools-help": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2"
+      },
+      "qualification": {
+        "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48054968889/job/147438038467",
+        "artifact": 16165336830,
+        "digest": "sha256:c14f509556cf458bfd877d9778fa79e0e9dcb2c866b51105d0738e51018ad402",
+        "conclusion": "success"
+      },
+      "qualified_stdout": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2"
+    },
+    "ubuntu-24.04-arm": {
+      "historical": {
+        "id": 16164067233,
+        "digest": "sha256:b0c659811681c99c2520296e9a281da880a98f1f99cb32ade3d0f195ef71be4c",
+        "workflow": "https://github.com/the-omega-institute/trureturing/actions/runs/48054107957"
+      },
+      "original_outputs": {
+        "226-help": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2",
+        "226-default": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2",
+        "229-help": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2",
+        "229-default": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2",
+        "producer-default": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2",
+        "trureturing-tools-help": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2"
+      },
+      "qualification": {
+        "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48054968889/job/147438038896",
+        "artifact": 16165660847,
+        "digest": "sha256:bdca8ee02c7b98c4f11e92447edd38d7f85a85f9d2d5799d9008ed04d4df3d2f",
+        "conclusion": "success"
+      },
+      "qualified_stdout": "b5621f49a85c3cae00b5d839f2634806e31c72d5a1046aad0b7a6d2f0a95bfa2"
+    }
+  }
+}
