@@ -38,7 +38,7 @@ theorem card_word (n : ℕ) : Fintype.card (Word n) = 2 ^ n := by
   | succ n ih =>
     change Fintype.card (Fin 2 × Word n) = 2 ^ (n + 1)
     rw [Fintype.card_prod, Fintype.card_fin, ih, pow_succ']
- 
+
 private def phase : (n : ℕ) → Word n → ℝ × ℝ
   | 0, _ => (1, 0)
   | n + 1, (b, w) =>
