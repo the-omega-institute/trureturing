@@ -126,18 +126,6 @@ private theorem sampledBellLaw_pair (μ : Fin 4 → ℝ) (C : QuantumChannel Qub
   rw [← reindex_born, pairToArrowChannel_matches, reindex_singletBell, reindex_singletBell]
   rfl
 
-private theorem outside_row_zero (t : Fin 4) (m : JointTable)
-    (hm : HasMarginals (twoPointMarginal t (1 / 2)) (twoPointMarginal t (1 / 2)) m)
-    (i j : Fin 4) (hi : ¬ (i = 0 ∨ i = t)) : m i j = 0 := by
-  have hsum : (∑ j, m i j) = 0 := by simp [hm.2.1, twoPointMarginal, not_or.mp hi]
-  exact (sum_eq_zero_iff_of_nonneg (fun j _ => hm.1 i j)).mp hsum j (mem_univ j)
-
-private theorem outside_column_zero (t : Fin 4) (m : JointTable)
-    (hm : HasMarginals (twoPointMarginal t (1 / 2)) (twoPointMarginal t (1 / 2)) m)
-    (i j : Fin 4) (hj : ¬ (j = 0 ∨ j = t)) : m i j = 0 := by
-  have hsum : (∑ i, m i j) = 0 := by simp [hm.2.2, twoPointMarginal, not_or.mp hj]
-  exact (sum_eq_zero_iff_of_nonneg (fun i _ => hm.1 i j)).mp hsum i (mem_univ i)
-
 private theorem sign_on_feasible_entry (t : Fin 4) (ht : t ≠ 0) (m : JointTable)
     (hm : HasMarginals (twoPointMarginal t (1 / 2)) (twoPointMarginal t (1 / 2)) m) (a b i j : Fin 4)
     (ha0 : a ≠ 0) (hb0 : b ≠ 0) (hat : a ≠ t) (hbt : b ≠ t) :
@@ -147,10 +135,14 @@ private theorem sign_on_feasible_entry (t : Fin 4) (ht : t ≠ 0) (m : JointTabl
   · by_cases hj : j = 0 ∨ j = t
     · rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;>
         simp [productSign, sign, ht, Ne.symm ht, ha0, hb0, hat, hbt] <;> ring
-    · rw [outside_column_zero t m hm i j hj]
-      simp
-  · rw [outside_row_zero t m hm i j hi]
-    simp
+    · have hsum : (∑ a, m a j) = 0 := by
+        simp [hm.2.2, twoPointMarginal, not_or.mp hj]
+      have hentry := (sum_eq_zero_iff_of_nonneg fun a _ => hm.1 a j).mp hsum i (mem_univ i)
+      simp [hentry]
+  · have hsum : (∑ b, m i b) = 0 := by
+      simp [hm.2.1, twoPointMarginal, not_or.mp hi]
+    have hentry := (sum_eq_zero_iff_of_nonneg fun b _ => hm.1 i b).mp hsum j (mem_univ j)
+    simp [hentry]
 
 private theorem coefficient_half_pair (t : Fin 4) (ht : t ≠ 0) (m : JointTable)
     (hm : HasMarginals (twoPointMarginal t (1 / 2)) (twoPointMarginal t (1 / 2)) m) (a b : Fin 4)

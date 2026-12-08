@@ -595,7 +595,7 @@ private theorem branch_bellXor (axis : Fin 4) (ht : axis ≠ 0)
     fin_cases axis
     · exact (ht rfl).elim
     all_goals fin_cases a <;> decide
-  rw [mix_bell_probability axis a _ ht, rotation_bell_probability axis a _ ht]
+  rw [reversed_angle_bell_probability axis a _ same ht c s h]
   by_cases ha : activePair axis a same <;> simp [ha, hne]
 
 /-- At fixed axis and active pair, the same observed gap for every rotation parameter. -/

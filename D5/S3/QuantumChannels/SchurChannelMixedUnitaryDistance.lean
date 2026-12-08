@@ -74,7 +74,6 @@
    D5.S3.Quantum.QuantumChannels.LogNegativityCapacityResourceDependence.Norm.traceNorm_submatrix_equiv.
    reference_reindex_error: proof_shape: bind-only; escape_witness: none; deps: F4,F7,F9,F11,F12,F24,F34; consumers: reference_error_le_diamond.
    reference_error_le_diamond: proof_shape: bind-only; escape_witness: none; deps: F1,F4,F7,F9,F11,F12,F21,F23,F24,F27,F34; consumers: Theta_pointwise_contract.
-   reindexChannel: proof_shape: bind-only; escape_witness: none; deps: F16; consumers: leftChannel.
    leftChannel: proof_shape: bind-only; escape_witness: none; deps: F5,F8,F12,F14,F16,F17,F18; consumers: Theta,Theta_entry,Theta_pointwise_contract,left_reference_state.
    Theta: proof_shape: bind-only; escape_witness: none; deps: F5,F8,F10,F12,F14,F16,F17,F18,F30,F31; consumers: Theta_diamond_contract,Theta_entry,Theta_fixes_schur,Theta_mixture_entries,Theta_pointwise_contract,Theta_preserves_mixed,Theta_schur,result.
    Theta_entry: proof_shape: bind-only; escape_witness: none; deps: F5,F8,F10,F12,F14,F16,F17,F18,F19,F30,F31,F32; consumers: Theta_fixes_schur,Theta_mixture_entries,Theta_schur.
@@ -481,18 +480,11 @@ private theorem reference_error_le_diamond {r a b : Type}
   rw [reference_reindex_error] at h
   exact h
 
-private def reindexChannel {a b : Type} [Fintype a] [DecidableEq a]
-    [Fintype b] [DecidableEq b] (e : a ≃ b) : QuantumChannel a b where
-  toCompletelyPositiveMap := (CStarMatrix.reindexₐ ℂ ℂ e).toStarAlgHom
-  trace_preserving X := by
-    change (∑ i : b, X (e.symm i) (e.symm i)) = ∑ i : a, X i i
-    exact e.symm.sum_comp (fun i : a => X i i)
-
 def leftChannel {a b r : Type} [Fintype a] [DecidableEq a]
     [Fintype b] [DecidableEq b] [Fintype r] [DecidableEq r]
     (T : QuantumChannel a b) : QuantumChannel (a × r) (b × r) :=
-  (reindexChannel (Equiv.prodComm r b)).comp
-    ((referenceChannel (r := r) T).comp (reindexChannel (Equiv.prodComm a r)))
+  (QuantumChannel.reindex (Equiv.prodComm r b)).comp
+    ((referenceChannel (r := r) T).comp (QuantumChannel.reindex (Equiv.prodComm a r)))
 
 private def Theta {d : ℕ} (T : QuantumChannel (Fin d) (Fin d)) :
     QuantumChannel (Fin d) (Fin d) :=
