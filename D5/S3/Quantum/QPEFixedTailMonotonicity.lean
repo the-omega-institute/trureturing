@@ -7,6 +7,7 @@
    digest: Strict increase of the fixed-count circular QPE tail from a grid point to a midpoint. -/
 
 import D5.S3.Quantum.QPECircularTailThreshold
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 

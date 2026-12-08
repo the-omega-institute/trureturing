@@ -7,6 +7,7 @@
    digest: Exact inclusive circular QPE thresholds for small windows and degenerate grids. -/
 
 import D5.S3.Quantum.QPECircularTail
+import Mathlib.Analysis.Normed.Group.AddCircle
 
 /-! # Exact inclusive circular thresholds -/
 

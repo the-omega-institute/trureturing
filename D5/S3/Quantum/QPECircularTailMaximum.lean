@@ -6,6 +6,7 @@
    utility: none
    digest: Exact phase maxima for the inclusive circular QPE tail across radius bands. -/
 import D5.S3.Quantum.QPEFixedTailMonotonicity
+import Mathlib.Topology.Order.IntermediateValue
 /-! The inclusive radius selects the strictly closer prefix of the ordered grid. -/
 
 noncomputable section

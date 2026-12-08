@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Quantum/QPECircularTailMaximum.circularTail_boundary_or_m
 
 *Commentary.*
 
-For 1/2 < s < 1 and m < M, the strict good count is 2m + 1 at 0 < a ≤ 1 − s and 2m + 2 at a > 1 − s. The equality a = 1 − s retains the rank at the radius in the inclusive tail. The maximum is the larger of F_(2m+1)(1 − s) and F_(2m+2)(1/2). Each candidate offset maximizes exactly when its value is at least the other value. If the latter tail is empty, the boundary alone maximizes.
+Let r = m + s with integer 0 ≤ m < M and 1/2 < s < 1. The strict good count is 2m + 1 at 0 < a ≤ 1 − s and 2m + 2 at a > 1 − s. The equality a = 1 − s retains the rank at the radius in the inclusive tail. The maximum is the larger of F_(2m+1)(1 − s) and F_(2m+2)(1/2). Each candidate offset maximizes exactly when its value is at least the other value. If the latter tail is empty, the boundary alone maximizes.
 
 **Theorem 1.3 (Unique switch between candidates).**
 
