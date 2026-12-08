@@ -455,6 +455,41 @@ is nonzero. This excludes the remaining graph.
 
 [Proof, exact replay and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7506632845)
 
+### Boundary rank five is excluded
+
+Use the same basis of five exterior faces in all two-apex
+comparisons. A face-minimal detecting carrier is a torus using
+four exterior faces, a torus with five exterior faces missing one apex spoke,
+or a carrier with five exterior faces and one spoke of face degree four.
+In the last case pair its face sides by the two cycles of the
+branching apex link and split vertices by link components.
+The resulting surface is connected, and its fundamental class
+maps to the original cycle. If the vertex count increases by
+\(k\), its Euler characteristic is \(k-1\). The branching apex
+splits and the nonzero toral image forces \(k=1\), so the surface
+is a torus and the other apex has connected link.
+
+For two carriers sharing an apex, quotient the exterior cycle
+space by the five face boundaries, all cycles of the union of
+the shared links and the cycles of each opposite link. The
+actual cochain kills all of these cycles. The ordinary cycle
+spaces surject onto the normalized carrier homologies after
+attaching their apex disks, so their projected two-planes
+determine the two area lines whenever both areas are nonzero.
+
+The exact rational check covers all 97 exterior closure orbits
+and 45,760 assignments of a shared apex to two distinct carriers
+whose exterior faces fit in a common independent basis. Independent
+boundary-matrix computations find 4,601 assignments in which both
+period planes have rank two. Their joint rank is two in every
+case, and identical carrier types already have the same period
+plane. Thus all nonzero two-star areas incident to one apex
+have a common line. The chart graph argument at rank four
+excludes such a line. This completes the exterior-boundary-rank
+exclusions in the seven-edge flat-neighbour branch.
+
+[Proof, independent replay and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7506815266)
+
 ### Boundary rank six is excluded
 
 The actual cycle images span the five-dimensional period kernel.
@@ -469,8 +504,8 @@ Across 366 exterior closures, the exact area screen checks
 distinct candidates counted per closure. All fail the two-host
 test, with zero arithmetic fallbacks. An independent rational
 replay verifies the graph witnesses, selected complete quotient
-extensions and their endpoint searches. Boundary rank five
-remains in the flat-neighbour branch.
+extensions and their endpoint searches. The boundary-rank-four and rank-five exclusions above
+complete the flat-neighbour branch.
 
 [Proof, exact replay and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7506046773)
 
