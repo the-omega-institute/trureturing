@@ -6,7 +6,6 @@
    utility: none
    digest: Exact latitude bands for prescribed chronological words in the full axis circles. -/
 
-import Batteries.Tactic.OpenPrivate
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
 import D5.S3.Geometry.TwoAxisFiniteRotation
 import D5.S3.QuadraticForms.CycleRankThreePsdCompletion
@@ -20,10 +19,8 @@ open scoped InnerProductSpace
 
 namespace D5.S3.Geometry.Rotations.AxisWordLatitude
 
-open D5.S3.Geometry.TwoAxisFiniteRotation (Space Orthogonal axisCircle)
--- The helpers retain the declaration identities pinned by their frozen modules.
-open private equal_latitude from D5.S3.Geometry.TwoAxisFiniteRotation
-open private insert_triangle from D5.S3.QuadraticForms.CycleRankThreePsdCompletion
+open D5.S3.Geometry.TwoAxisFiniteRotation (Space Orthogonal axisCircle equal_latitude)
+open D5.S3.QuadraticForms.CycleRankThreePsdCompletion (insert_triangle)
 
 /-- Each slot applies an actual orthogonal map in its assigned circle. -/
 def Reachable : List Space → Space → Space → Prop
