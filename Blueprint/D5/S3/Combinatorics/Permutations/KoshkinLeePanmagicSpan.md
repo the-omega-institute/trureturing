@@ -118,13 +118,17 @@ $$\forall n \in \mathbb{N},\; \operatorname{IsPolya}\left(n\right) \implies ((\f
 
 *Commentary.*
 
-The full space permits the zero pair and pairs for which both frequencies, their sum and their difference are nonzero. Over a prime residue field each allowed nonzero pair gives a slope with both neighbors invertible. In a composite order the frequency pair with row frequency 1 and column frequency the least prime divisor requires a nonunit slope.
+The full space permits the zero pair and pairs for which both frequencies, their sum and their difference are nonzero. Over a prime residue field each allowed nonzero pair gives a slope with both neighbors invertible. In composite orders the prime-power factors give strict affine rank loss against the full dimension.
 
 **Theorem 1.10 (Order 25 refutes the affine alternative).**
 
 $$\neg (\forall n \in \mathbb{N},\; (1 < n \land \neg (2 \mid n) \land \neg (3 \mid n)) \implies \forall M \in \operatorname{Matrix}\left(\operatorname{ZMod}\left(n\right), \operatorname{ZMod}\left(n\right), \mathbb{R}\right),\; (M \in \operatorname{affineSpan}\left(n\right) \iff \operatorname{IsPanmagic}\left(n, M\right)))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutations/KoshkinLeePanmagicSpan.result` (`✓ std3`). ∎
+
+*Resolves.* `Problems/koshkin-lee-affine-panmagic-span` (refuted) by `D5/S3/Combinatorics/Permutations/KoshkinLeePanmagicSpan.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"koshkin-lee-affine-panmagic-span","declaration_gid":"D5/S3/Combinatorics/Permutations/KoshkinLeePanmagicSpan.result","resolution_kind":"refuted"} -->
 
 *Source.* Repository-derived.
 

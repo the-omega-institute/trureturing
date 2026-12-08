@@ -58,10 +58,12 @@ internal sealed class KoshkinLeePanmagicSpanDocument : IScribeDocumentDefinition
             Node("affine_spans_iff_prime", "Prime-order characterization", DescribeRole.Theorem,
                 AssessedProvenance.FromRepo(Source),
                 AtPolyaOrder(Parens(Seq(Parens(Spanning), Sp, Iff, Sp, Call("Prime", N)))),
-                "The full space permits the zero pair and pairs for which both frequencies, their sum and their difference are nonzero. Over a prime residue field each allowed nonzero pair gives a slope with both neighbors invertible. In a composite order the frequency pair with row frequency 1 and column frequency the least prime divisor requires a nonunit slope."),
+                "The full space permits the zero pair and pairs for which both frequencies, their sum and their difference are nonzero. Over a prime residue field each allowed nonzero pair gives a slope with both neighbors invertible. In composite orders the prime-power factors give strict affine rank loss against the full dimension."),
             Node("result", "Order 25 refutes the affine alternative", DescribeRole.Theorem,
                 AssessedProvenance.FromRepo(Source), new Formula.Not(Parens(AffineAlternative)),
-                "Substituting order 25 into the prime-order characterization refutes the universal assertion. The uniform affine rank formula evaluates to 209. The full space has dimension 529 because the four forbidden frequency lines meet pairwise only at the origin. The span of all panmagic permutations at composite orders remains unresolved here.")),
+                "Substituting order 25 into the prime-order characterization refutes the universal assertion. The uniform affine rank formula evaluates to 209. The full space has dimension 529 because the four forbidden frequency lines meet pairwise only at the origin. The span of all panmagic permutations at composite orders remains unresolved here.",
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("koshkin-lee-affine-panmagic-span"), ResolutionKind.Refuted))),
         []));
 
     private static Formula N => F.Id("n");
@@ -123,8 +125,10 @@ internal sealed class KoshkinLeePanmagicSpanDocument : IScribeDocumentDefinition
         new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create(name), type, body);
 
     private static DocumentBlock Node(string declaration, string title, DescribeRole role,
-        AssessedProvenance provenance, Formula formula, string prose) =>
+        AssessedProvenance provenance, Formula formula, string prose,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("koshkin-lee-panmagic-" + declaration.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + declaration), H(title), StatementSource.FromAuthor(Disp(formula)),
-            provenance, Blocks(Paragraph(Text(prose))), role);
+            provenance, Blocks(Paragraph(Text(prose))), role,
+            openProblemResolutionClaim: resolution);
 }
