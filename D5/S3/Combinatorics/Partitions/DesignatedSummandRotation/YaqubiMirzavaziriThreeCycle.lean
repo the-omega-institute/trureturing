@@ -88,7 +88,7 @@ private theorem rotateRight_three {α : Type*} (columns : α × α × α) :
 private def totalWeight {α : Type*} (weight : α → ZMod 3) (columns : α × α × α) : ZMod 3 :=
   weight columns.1 + weight columns.2.1 + weight columns.2.2
 
-private def statistic {α : Type*} (weight : α → ZMod 3) (columns : α × α × α) : ZMod 3 :=
+private def residueStatistic {α : Type*} (weight : α → ZMod 3) (columns : α × α × α) : ZMod 3 :=
   weight columns.2.1 + 2 * weight columns.2.2
 
 private theorem totalWeight_rotateRight {α : Type*} (weight : α → ZMod 3) (columns : α × α × α) :
@@ -98,7 +98,8 @@ private theorem totalWeight_rotateRight {α : Type*} (weight : α → ZMod 3) (c
   ac_rfl
 
 private theorem statistic_rotateRight {α : Type*} (weight : α → ZMod 3) (columns : α × α × α) :
-    statistic weight (rotateRight columns) = statistic weight columns + totalWeight weight columns := by
+    residueStatistic weight (rotateRight columns) =
+      residueStatistic weight columns + totalWeight weight columns := by
   rcases columns with ⟨a, b, c⟩
   change weight a + 2 * weight b =
     (weight b + 2 * weight c) + (weight a + weight b + weight c)
@@ -110,8 +111,8 @@ private theorem statistic_rotateRight {α : Type*} (weight : α → ZMod 3) (col
 /-- Each turn adds the same total weight, so the shift after `n` turns is `n * W`. -/
 private theorem statistic_iterate_rotateRight {α : Type*} (weight : α → ZMod 3)
     (columns : α × α × α) (n : ℕ) :
-    statistic weight ((rotateRight^[n]) columns) =
-      statistic weight columns + (n : ZMod 3) * totalWeight weight columns := by
+    residueStatistic weight ((rotateRight^[n]) columns) =
+      residueStatistic weight columns + (n : ZMod 3) * totalWeight weight columns := by
   induction n generalizing columns with
   | zero => simp [Function.iterate_zero_apply]
   | succ n ih =>
@@ -128,8 +129,8 @@ private theorem nonzero_mul_self (w : ZMod 3) (hw : w ≠ 0) : w * w = 1 := by
 /-- Rotate by the least natural representative of the nonzero total weight. -/
 private theorem statistic_rotateRight_totalWeight {α : Type*} (weight : α → ZMod 3)
     (columns : α × α × α) (hweight : totalWeight weight columns ≠ 0) :
-    statistic weight ((rotateRight^[(totalWeight weight columns).val]) columns) =
-      statistic weight columns + 1 := by
+    residueStatistic weight ((rotateRight^[(totalWeight weight columns).val]) columns) =
+      residueStatistic weight columns + 1 := by
   rw [statistic_iterate_rotateRight, ZMod.natCast_zmod_val, nonzero_mul_self _ hweight]
 
 end MarkedTupleResidueRotation
@@ -309,16 +310,16 @@ private def statisticWeight (markedWeight : M → R) (auxWeight : E → R) (colu
   columnWeight markedWeight auxWeight columns.2.1 +
     2 • columnWeight markedWeight auxWeight columns.2.2
 
-private def statistic (markedWeight : M → R) (auxWeight : E → R) (residue : R →+ ZMod 3)
+private def columnResidueStatistic (markedWeight : M → R) (auxWeight : E → R) (residue : R →+ ZMod 3)
     (columns : Columns j M E) : ZMod 3 :=
-  MarkedTupleResidueRotation.statistic
+  MarkedTupleResidueRotation.residueStatistic
     (fun column => residue (columnWeight markedWeight auxWeight column)) columns
 
 private theorem statistic_eq_residue (markedWeight : M → R) (auxWeight : E → R) (residue : R →+ ZMod 3)
     (columns : Columns j M E) :
-    statistic markedWeight auxWeight residue columns =
+    columnResidueStatistic markedWeight auxWeight residue columns =
       residue (statisticWeight markedWeight auxWeight columns) := by
-  simp only [statistic, MarkedTupleResidueRotation.statistic, statisticWeight, map_add,
+  simp only [columnResidueStatistic, MarkedTupleResidueRotation.residueStatistic, statisticWeight, map_add,
     two_nsmul, two_mul]
 
 private theorem totalWeight_eq_residue (markedWeight : M → R) (auxWeight : E → R)
@@ -334,13 +335,13 @@ private abbrev WeightFiber (j : ℕ) (markedWeight : M → R) (auxWeight : E →
 variable {markedWeight : M → R} {auxWeight : E → R} {W : R}
 
 /-- Rotate right by the least natural representative of the residue of the exact weight. -/
-private def rotate (residue : R →+ ZMod 3) (x : WeightFiber j markedWeight auxWeight W) :
+private def rotateColumns (residue : R →+ ZMod 3) (x : WeightFiber j markedWeight auxWeight W) :
     WeightFiber j markedWeight auxWeight W :=
   ⟨(rotateRight^[(residue W).val]) x.val,
     (totalWeight_iterate_rotateRight markedWeight auxWeight x.val _).trans x.property⟩
 
 private theorem rotate_cube (residue : R →+ ZMod 3) (x : WeightFiber j markedWeight auxWeight W) :
-    rotate residue (rotate residue (rotate residue x)) = x := by
+    rotateColumns residue (rotateColumns residue (rotateColumns residue x)) = x := by
   apply Subtype.ext
   change ((rotateRight^[(residue W).val])^[3]) x.val = x.val
   have fullTurn : (rotateRight^[3] : Columns j M E → Columns j M E) = id :=
@@ -350,28 +351,28 @@ private theorem rotate_cube (residue : R →+ ZMod 3) (x : WeightFiber j markedW
 
 private theorem statistic_rotate (residue : R →+ ZMod 3) (hW : residue W ≠ 0)
     (x : WeightFiber j markedWeight auxWeight W) :
-    statistic markedWeight auxWeight residue (rotate residue x).val =
-      statistic markedWeight auxWeight residue x.val + 1 := by
+    columnResidueStatistic markedWeight auxWeight residue (rotateColumns residue x).val =
+      columnResidueStatistic markedWeight auxWeight residue x.val + 1 := by
   let weight : Column j M E → ZMod 3 := fun c => residue (columnWeight markedWeight auxWeight c)
   have htotal : MarkedTupleResidueRotation.totalWeight weight x.val = residue W :=
     (totalWeight_eq_residue markedWeight auxWeight residue x.val).trans
       (congrArg (fun w => residue w) x.property)
   have hnonzero : MarkedTupleResidueRotation.totalWeight weight x.val ≠ 0 := by
     rwa [htotal]
-  change MarkedTupleResidueRotation.statistic weight ((rotateRight^[(residue W).val]) x.val) =
-    MarkedTupleResidueRotation.statistic weight x.val + 1
+  change MarkedTupleResidueRotation.residueStatistic weight ((rotateRight^[(residue W).val]) x.val) =
+    MarkedTupleResidueRotation.residueStatistic weight x.val + 1
   simpa only [htotal] using
     MarkedTupleResidueRotation.statistic_rotateRight_totalWeight weight x.val hnonzero
 
 private def rotatePerm (residue : R →+ ZMod 3) : Equiv.Perm (WeightFiber j markedWeight auxWeight W) :=
-  MarkedTupleResidueRotation.permOfCube (rotate residue) (rotate_cube residue)
+  MarkedTupleResidueRotation.permOfCube (rotateColumns residue) (rotate_cube residue)
 
 end MarkedTupleWeightedColumns
 
 namespace MarkedTupleAuxFiber
 
 open MarkedTupleResidueRotation (rotateRight)
-open MarkedTupleWeightedColumns (Columns WeightFiber statistic)
+open MarkedTupleWeightedColumns (Columns WeightFiber columnResidueStatistic)
 
 variable {j : ℕ} {M E : Type*}
 
@@ -409,7 +410,7 @@ private def rotatePerm : Equiv.Perm (AuxFiber j markedWeight auxWeight W U) :=
 
 @[simp] private theorem rotatePerm_val (x : AuxFiber j markedWeight auxWeight W U) :
     (rotatePerm x).val =
-      MarkedTupleWeightedColumns.rotate (Int.castAddHom (ZMod 3)) x.val :=
+      MarkedTupleWeightedColumns.rotateColumns (Int.castAddHom (ZMod 3)) x.val :=
   rfl
 
 private theorem rotate_cube (x : AuxFiber j markedWeight auxWeight W U) :
@@ -419,8 +420,8 @@ private theorem rotate_cube (x : AuxFiber j markedWeight auxWeight W U) :
   exact MarkedTupleWeightedColumns.rotate_cube (Int.castAddHom (ZMod 3)) x.val
 
 private theorem statistic_rotate (hW : (W : ZMod 3) ≠ 0) (x : AuxFiber j markedWeight auxWeight W U) :
-    statistic markedWeight auxWeight (Int.castAddHom (ZMod 3)) (rotatePerm x).val.val =
-      statistic markedWeight auxWeight (Int.castAddHom (ZMod 3)) x.val.val + 1 := by
+    columnResidueStatistic markedWeight auxWeight (Int.castAddHom (ZMod 3)) (rotatePerm x).val.val =
+      columnResidueStatistic markedWeight auxWeight (Int.castAddHom (ZMod 3)) x.val.val + 1 := by
   rw [rotatePerm_val]
   exact MarkedTupleWeightedColumns.statistic_rotate (Int.castAddHom (ZMod 3)) hW x.val
 
@@ -690,7 +691,8 @@ private theorem cast_columnWeight {j : ℕ}
 
 private theorem cast_statistic {j N : ℕ} (x : MarkedTuple (3 * j + 1) N) :
     (statistic x : ZMod 3) =
-      MarkedTupleWeightedColumns.statistic markedWeight diagramWeight (Int.castAddHom (ZMod 3))
+      MarkedTupleWeightedColumns.columnResidueStatistic markedWeight diagramWeight
+        (Int.castAddHom (ZMod 3))
         (markedTupleColumnEquiv j N x).2.val.val := by
   rw [MarkedTupleWeightedColumns.statistic_eq_residue]
   have h : (statistic x : ℤ) =

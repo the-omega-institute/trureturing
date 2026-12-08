@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: A marked partition decomposes into three Young diagrams, a runner index and distinct multiples of three. -/
+   digest: Three Young diagrams, a runner index and distinct multiples of three. -/
 
 import Lean.Elab.Tactic.Omega
 import D5.S3.Combinatorics.Partitions.DesignatedSummandRotation.FiniteBetaSets
@@ -34,10 +34,10 @@ private def markIndex (b : Nat) : Nat :=
 
 private theorem movedCopies_le {m : Nat} (j : Fin m) : movedCopies j.val ≤ m := by
   have hj := j.isLt
-  by_cases h : j.val = 0 <;> simp [movedCopies, h] <;> omega
+  by_cases h : j.val = 0 <;> simp [movedCopies, h]
 
 private theorem movedCopies_ne_one (index : Nat) : movedCopies index ≠ 1 := by
-  by_cases h : index = 0 <;> simp [movedCopies, h] <;> omega
+  by_cases h : index = 0 <;> simp [movedCopies, h]
 
 private theorem markIndex_lt {b m : Nat} (hm : m ≠ 0) (hb : b ≤ m) :
     markIndex b < m := by
@@ -125,7 +125,6 @@ private theorem decode_encode : Function.LeftInverse decode encode := by
 
 private theorem encode_decode : Function.RightInverse decode encode := by
   rintro ⟨a, u, v⟩
-  change encode (decode (a, u, v)) = (a, u, v)
   by_cases hm : a + (2 * u + 3 * v.val) = 0
   · have ha : a = 0 := by omega
     have hu : u = 0 := by omega
@@ -221,7 +220,12 @@ private theorem markedLookup_injective (N : ℕ) :
     apply Nat.Partition.ext
     apply Multiset.ext'
     intro d
-    simpa only [markedLookup_multiplicity] using congrArg multiplicity (congrFun h d)
+    calc
+      p.parts.count d = multiplicity (markedLookup ⟨p, mark⟩ d) :=
+        (markedLookup_multiplicity (N := N) ⟨p, mark⟩ d).symm
+      _ = multiplicity (markedLookup ⟨q, mark'⟩ d) :=
+        congrArg multiplicity (congrFun h d)
+      _ = q.parts.count d := markedLookup_multiplicity (N := N) ⟨q, mark'⟩ d
   subst q
   congr 1
   funext i
@@ -522,9 +526,12 @@ private theorem markedLookup_decode {N : ℕ} (y : SplitPartitions N) (d : ℕ) 
 private theorem readPieces_encode {N : ℕ} (x : MarkedPartition N) :
     readPieces (encode x) = splitCounts x := by
   change packCounts
-    (pullCounts 1 (by decide) (pushCounts 1 (by decide) (ordinaryCounts (splitCounts x))).toMultiset)
-    (pullCounts 2 (by decide) (pushCounts 2 (by decide) (evenCounts (splitCounts x))).toMultiset)
-    (pullCounts 3 (by decide) (pushCounts 3 (by decide) (tripleCounts (splitCounts x))).toMultiset) =
+    (pullCounts 1 (by decide)
+      (pushCounts 1 (by decide) (ordinaryCounts (splitCounts x))).toMultiset)
+    (pullCounts 2 (by decide)
+      (pushCounts 2 (by decide) (evenCounts (splitCounts x))).toMultiset)
+    (pullCounts 3 (by decide)
+      (pushCounts 3 (by decide) (tripleCounts (splitCounts x))).toMultiset) =
       splitCounts x
   simp only [pull_push, pack_projections]
 
