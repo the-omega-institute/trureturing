@@ -448,7 +448,8 @@ private theorem induce_matching_map [Finite V] {S : Set V} {M : (H.induce S).Sub
     (M.map (Embedding.induce S).toHom).IsMatching ∧
     (M.map (Embedding.induce S).toHom).verts ⊆ S ∧
     (M.map (Embedding.induce S).toHom).edgeSet.ncard = M.edgeSet.ncard := by
-  refine ⟨hM.map (Embedding.induce S).toHom (Embedding.induce S).injective, ?_, ?_⟩
+  let f : H.induce S ↪g H := Embedding.induce S
+  refine ⟨hM.map f.toHom f.injective, ?_, ?_⟩
   · rintro _ ⟨x, _, rfl⟩
     exact x.property
   · exact map_matching_card (Embedding.induce S) M

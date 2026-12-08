@@ -12,11 +12,13 @@ internal sealed class WellHuedTutteExposureDocument : IScribeDocumentDefinition
         H("Tutte deletion and simultaneous exposure"),
         Blocks(
             Entry("matching_verts_ncard", "Counting matched vertices", MatchingCount(),
-                "Every vertex of the matching has degree one. Summing degrees on its vertex set " +
+                "Every vertex of the matching has degree one. Summing degrees on its finite vertex set " +
                 "gives twice the number of edges.", DescribeRole.Theorem),
             Entry("exists_tight_odd_components", "A deletion set attaining the odd-component bound",
                 TightCount(),
-                "If a maximum matching leaves d ≥ 2 exposed vertices, adjoin d − 2 universal vertices. " +
+                "When a maximum matching leaves d < 2 exposed vertices, take A empty. The matching " +
+                "bounds the number of odd components by d, and parity forces equality. For d ≥ 2, " +
+                "adjoin d − 2 universal vertices. " +
                 "A perfect matching would leave more than k original edges, so Mathlib's Tutte theorem " +
                 "gives a violating deletion. The violation forces all added vertices into the deletion. " +
                 "Parity raises the strict count to |A| + d, and accounting with the original matching " +
@@ -28,7 +30,11 @@ internal sealed class WellHuedTutteExposureDocument : IScribeDocumentDefinition
             Entry("exists_barrier_of_exposure", "A common barrier with an independent complement",
                 Barrier(),
                 "At equality each odd component has exactly one vertex exposed or matched to the " +
-                "deletion set. Even components are matched internally. The two exposure levels exclude " +
+                "deletion set. Even components are matched internally. Triple exposure implies pair exposure " +
+                "when the order is at least 2k + 1. A matching of size k outside the pair already witnesses " +
+                "pair exposure. A matching of size k − 1 leaves a vertex outside both its support and the pair. " +
+                "Adjoining that vertex allows the triple test, which exposes at least one vertex of the pair. " +
+                "The two tests exclude " +
                 "an internal matched edge in an even component and an internal matched edge paired " +
                 "with an exceptional vertex in an odd component. The remaining components are singletons. " +
                 "The same tight count applies to each size-k matching, giving coverage and crossing.",
@@ -42,8 +48,9 @@ internal sealed class WellHuedTutteExposureDocument : IScribeDocumentDefinition
     private static Formula MatchingCount()
     {
         var m = Ident("M");
-        return Scope("Finite", All("M", Call("Subgraph", Ident("H")), Imp(Call("IsMatching", m),
-            Eq(Call("ncard", Call("verts", m)), Mul(D(2), EdgeCount(m))))));
+        return Scope(null, All("M", Call("Subgraph", Ident("H")),
+            Seq(OpenBracket, Call("Finite", Call("verts", m)), CloseBracket, Sp,
+                Imp(Call("IsMatching", m), Eq(Call("ncard", Call("verts", m)), Mul(D(2), EdgeCount(m)))))));
     }
 
     private static Formula TightCount()
@@ -87,7 +94,7 @@ internal sealed class WellHuedTutteExposureDocument : IScribeDocumentDefinition
             Iff(Call("mem", x, a), Call("mem", y, b)))));
         var allMaximum = All("N", Call("Subgraph", h), Imp(Call("IsMatching", n),
             Imp(Eq(EdgeCount(n), k), And(Call("subset", a, Call("verts", n)), cross))));
-        return MatchingScope(Imp(Call("SimultaneousExposure", h, k, D(1)),
+        return MatchingScope(Imp(Le(D(2), Deficiency()),
             Imp(Call("SimultaneousExposure", h, k, D(2)),
                 Some("A", Call("Set", v), And(Eq(Call("ncard", a), k),
                     And(Call("IsIndepSet", h, b), allMaximum))))));
@@ -102,7 +109,7 @@ internal sealed class WellHuedTutteExposureDocument : IScribeDocumentDefinition
         var maximum = All("N", subgraph, Imp(Call("IsMatching", n), Le(EdgeCount(n), k)));
         return Scope("Fintype", All("k", Ident("Nat"), All("M", subgraph,
             Imp(Call("IsMatching", m), Imp(Eq(EdgeCount(m), k),
-                Imp(maximum, Imp(Le(D(2), Deficiency()), body)))))));
+                Imp(maximum, body))))));
     }
 
     private static Formula Scope(string? instance, Formula body)

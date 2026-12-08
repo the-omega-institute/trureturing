@@ -52,8 +52,9 @@ internal sealed class BoyerProblemOneDocument : IScribeDocumentDefinition
                         "on each induced subgraph. The uniform maximal orders force the complement to be " +
                         "triangle-free and its maximum matching size to be k.")),
                     Paragraph(Text(
-                        "The tight Tutte deletion count and simultaneous exposure on sets of two and three " +
-                        "vertices yield a barrier A of size k with independent complement. Applying the " +
+                        "The tight Tutte deletion count and triple exposure yield a barrier A of size k " +
+                        "with independent complement. The pair exposure used in the barrier argument follows " +
+                        "from triple exposure. Applying the " +
                         "k-color extension property to Y supplies a matching saturating A and Y.")),
                     Paragraph(Text(
                         "In the reverse direction, for j ≤ k every j-colorable set lies inside A together " +
@@ -63,8 +64,17 @@ internal sealed class BoyerProblemOneDocument : IScribeDocumentDefinition
                         "use a matching on a k-element subset. The resulting maximal orders are 2j through " +
                         "level k and j + k through the chromatic number n − k.")),
                     Paragraph(Text(
+                        "At the lower boundary, the connected cycle C₅ has k = 2 and n = 2k + 1. " +
+                        "Every maximal independent set has size two because no vertex dominates the cycle " +
+                        "and no three vertices are independent. Deleting any vertex gives a bipartite path, " +
+                        "and the whole odd cycle requires a third color, which can be used on the deleted vertex. " +
+                        "Thus the maximal orders are (2, 4, 5) and the chromatic number is three. " +
+                        "The complement is also a five-cycle, whose independence number is two, " +
+                        "so it has no independent side of size three as required by the Hall partition.")),
+                    Paragraph(Text(
                         "Boyer, Kuenzel, Lyle and Pellico posed Problem 1 and gave the Hall characterization " +
-                        "for n ≥ 3k in Theorem 6. The formal proof of the larger range uses Mathlib's Tutte " +
+                        "in Theorem 6 for connected graphs with k ≥ 2 and n ≥ 3k. " +
+                        "The formal proof of the larger range uses Mathlib's Tutte " +
                         "theorem and the construction developed in repository issue 41540."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(

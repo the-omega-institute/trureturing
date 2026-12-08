@@ -289,8 +289,7 @@ theorem exists_tight_odd_components [Fintype V] (H : SimpleGraph V) {k : ℕ}
   have hfree : M.vertsᶜ.ncard = d := by dsimp [d]; omega
   have hupper (A : Set V) : (delete H A).coe.oddComponents.ncard ≤ A.ncard + d := by
     simpa only [hfree] using odd_ncard_le_delete_add_exposed hM A
-  by_cases hd : 2 ≤ d
-  swap
+  by_cases hsmall : d < 2
   · refine ⟨∅, ?_⟩
     have hbound := hupper ∅
     have hparity := odd_ncard_delete H ∅
@@ -298,8 +297,9 @@ theorem exists_tight_odd_components [Fintype V] (H : SimpleGraph V) {k : ℕ}
       Nat.odd_iff] at hparity
     change (delete H ∅).coe.oddComponents.ncard = (∅ : Set V).ncard + d
     simp only [Set.ncard_empty, zero_add] at hbound ⊢
-    dsimp [d] at *
+    dsimp [d] at hsmall hbound ⊢
     omega
+  have hd : 2 ≤ d := by omega
   let W := Fin (d - 2)
   have hw : Fintype.card W = d - 2 := Fintype.card_fin _
   have hp : ¬ ∃ N : (addUniversal H W).Subgraph, N.IsPerfectMatching :=
