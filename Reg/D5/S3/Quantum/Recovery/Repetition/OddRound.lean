@@ -122,55 +122,48 @@ def registration :
 
 end Decoded
 
-namespace Branch
+namespace CheckFiber
 
-abbrev signature := readoutSignature ℕ Representative Representative
+abbrev signature := readoutSignature ℕ Word Word
 
 def actual : Realization signature :=
   realize signature (fun _ _ E => E) (fun e _ => nomatch e)
 
 def rejected : Realization signature :=
-  realize signature (fun _ _ _ => ⟨∅, by simp⟩) (fun e _ => nomatch e)
+  realize signature (fun _ _ _ => ∅) (fun e _ => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ r,
-    (∀ E F : Word r, checks E = checks F ↔ F = E ∨ F = Eᶜ) ∧
+    (∀ E F : Word r, checks (R.readout () r E) = checks F ↔ F = E ∨ F = Eᶜ) ∧
     OrthogonalSyndromeDecoding.OrthogonalSyndromes (frame (r := r)) ∧
     ∀ (θ : Fin (2 * r + 1) → ℝ) (E : Representative r),
-      branch θ (R.readout () r E) =
+      branch θ E =
         amplitude θ E.val • (1 : Matrix (Fin 2) (Fin 2) ℂ) +
         amplitude θ E.valᶜ • (Matrix.of fun i j : Fin 2 => if i = j then (0 : ℂ) else 1)
 
-private def emptyError : Representative 1 := ⟨∅, by simp⟩
-private def oneError : Representative 1 := ⟨{0}, by simp⟩
-
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  let θ : Fin (2 * 1 + 1) → ℝ := fun _ => 0
-  have h' := (h 1).2.2 θ oneError
-  change branch θ emptyError = _ at h'
-  rw [(complementary_syndrome_recovery 1).2.2 θ emptyError] at h'
-  have he := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 0 0) h'
-  norm_num [amplitude, localEntry, θ, emptyError, oneError, Matrix.one_apply,
-    Matrix.smul_apply, Matrix.add_apply, Fin.prod_univ_succ] at he
+  have h' := ((h 1).1 ({0} : Word 1) ∅).mp rfl
+  rcases h' with h' | h'
+  · simp at h'
+  · have hi : (1 : Fin (2 * 1 + 1)) ∈ ({0} : Word 1)ᶜ := by decide
+    rw [← h'] at hi
+    exact Finset.notMem_empty _ hi
 
 def source : Registration arena (type_of% complementary_syndrome_recovery) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨complementary_syndrome_recovery, rejected, rejected_law⟩
   sensitivity := oneRoleSensitivity (law := arena.Law) actual rejected rejected_law
-  dependence := (fun _ => ⟨1, emptyError, oneError, by
-      intro h
-      have he := congrArg Subtype.val h
-      simp [actual, realize, emptyError, oneError] at he⟩)
+  dependence := fun _ => ⟨1, ∅, {0}, by simp [actual, realize]⟩
 
 def registration :
     Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
       (@_root_.D5.S3.Quantum.Recovery.Repetition.OddRound.complementary_syndrome_recovery)
       (Realization signature) Unit Unit := {
-  unitName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddRound.Branch.unit
-  realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddRound.Branch.source
+  unitName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddRound.CheckFiber.unit
+  realizationName := `Reg.D5.S3.Quantum.Recovery.Repetition.OddRound.CheckFiber.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -190,8 +183,8 @@ def registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "arg", "arg", "body", "body", "fn", "arg", "arg"]
-      stateBinder := 2
+      path := #["body", "fn", "arg", "body", "body", "fn", "arg", "fn", "arg", "arg"]
+      stateBinder := 1
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -201,6 +194,6 @@ def registration :
 
 #print axioms registration
 
-end Branch
+end CheckFiber
 
 end Reg.D5.S3.Quantum.Recovery.Repetition.OddRound
