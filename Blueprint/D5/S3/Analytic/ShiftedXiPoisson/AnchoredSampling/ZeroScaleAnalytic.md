@@ -23,5 +23,7 @@ The power series describe the original minimizing selections near zero. The thre
 ## References
 
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/ZeroScaleAnalytic.optimizer_analytic_at_zero`
+- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/ZeroScaleQuadratic](ZeroScaleQuadratic.md)
+- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/ZeroScaleSlope](ZeroScaleSlope.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingOptimizerPaths](../AnchoredSamplingOptimizerPaths.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingZeroGap](../AnchoredSamplingZeroGap.md)

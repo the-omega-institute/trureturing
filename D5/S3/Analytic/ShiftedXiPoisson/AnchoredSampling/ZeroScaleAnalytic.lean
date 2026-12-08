@@ -159,6 +159,7 @@ private theorem gap_factorization {r : ℝ} (hr : r ∈ Ioo 0 1) (hne : r ≠ a�
   rw [quadraticGapQuotient, ite_eq_right hne, cost_endpoint_factor hr,
     mul_comm, mul_div_cancel_right₀ _ (pow_ne_zero 2 (sub_ne_zero.mpr hne))]
   have h := endpoint_remainder hr hne
+  change endpointFactor r - k₀ = (r - b₀) ^ 2 * endpointRemainderFactor r at h
   linarith
 
 private theorem gap_curvature :
