@@ -56,9 +56,9 @@ $$\neg claim$$
 
 *Commentary.*
 
-Use vertices 0 through 13 with edges {0,1}, {0,6}, {0,7}, {1,2}, {1,8}, {2,3}, {2,9}, {3,4}, {3,10}, {4,5}, {4,11}, {5,6}, {5,12}, {6,13}, {7,9}, {7,12}, {8,10}, {8,13}, {9,11}, {10,12}, {11,13}. These are the edges u_i u_(i+1), u_i v_i and v_i v_(i+2), with indices modulo seven and u_i=i, v_i=7+i. The explicit edge list fixes the labels.
+Use `D5/S3/Combinatorics/Graph/ComponentPacking/HausmannQuestion54Refutation.counterGraph` on vertices 0 through 13 with edges {0,1}, {0,6}, {0,7}, {1,2}, {1,8}, {2,3}, {2,9}, {3,4}, {3,10}, {4,5}, {4,11}, {5,6}, {5,12}, {6,13}, {7,9}, {7,12}, {8,10}, {8,13}, {9,11}, {10,12}, {11,13}. These are the edges u_i u_(i+1), u_i v_i and v_i v_(i+2), with indices modulo seven and u_i=i, v_i=7+i. The explicit edge list fixes the labels.
 
-The graph is simple, every degree is at most three, and no three vertices form a triangle. The closed walk 0,1,2,9,7,0 is a simple five-cycle. Mathlib's lower bound of three for a simple-cycle length and its equivalence between a three-cycle and a three-clique exclude every shorter odd cycle. These facts establish all the source input conditions on this one graph.
+The graph is simple. The theorem `D5/S3/Combinatorics/Graph/ComponentPacking/HausmannQuestion54Refutation.legal` gives degree at most three and odd girth exactly five, which excludes triangles. The closed walk 0,1,2,9,7,0 is a simple five-cycle. Mathlib's lower bound of three for a simple-cycle length and its equivalence between a three-cycle and a three-clique exclude every shorter odd cycle. These facts establish all the source input conditions on this one graph.
 
 For an arbitrary independent subset L, split on membership of the least undecided vertex. In the inclusion branch its neighbours cannot belong to L. In the exclusion branch that vertex lies outside L. Once four certified outside vertices span a connected tree, the branch terminates. The complete proof tree has 93 nodes and 47 leaves; no maximality or cardinality restriction on L is imposed. At every leaf the four labels are distinct, and the second, third and fourth each have an earlier neighbour. All concrete adjacency and distinctness facts are checked by kernel reduction.
 
@@ -71,4 +71,6 @@ This refutes the proposed component-order-three structural route. It makes no cl
 - Truth anchor: `D5/S3/Combinatorics/Graph/ComponentPacking/HausmannQuestion54Refutation.OddGirthFive`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ComponentPacking/HausmannQuestion54Refutation.SmallComponents`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ComponentPacking/HausmannQuestion54Refutation.claim`
+- Truth anchor: `D5/S3/Combinatorics/Graph/ComponentPacking/HausmannQuestion54Refutation.counterGraph`
+- Truth anchor: `D5/S3/Combinatorics/Graph/ComponentPacking/HausmannQuestion54Refutation.legal`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ComponentPacking/HausmannQuestion54Refutation.result`
