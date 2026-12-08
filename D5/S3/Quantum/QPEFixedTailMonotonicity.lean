@@ -7,8 +7,10 @@
    digest: Strict increase of the fixed-count circular QPE tail from a grid point to a midpoint. -/
 
 import D5.S3.Quantum.QPECircularTailThreshold
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+
+/-! The folded Fourier weights increase in retained pairs, with a singleton at an odd cutoff. -/
 
 noncomputable section
 
@@ -117,7 +119,8 @@ private lemma pairedSlope_bound {b c T t : ℝ} (hb : 0 < b)
     have hd₁ := hasDerivAt_cosecantSlope (sine_pos (hb.trans_le h₁.1) h₁.2).ne'
     have hd₂ := hasDerivAt_cosecantSlope (sine_pos (hb.trans_le h₂.1) h₂.2).ne'
     change HasDerivAt (fun v => -cosecantSlope (c - v) + cosecantSlope (c + v)) _ u
-    simpa only [curvature, Function.comp_def, Pi.add_def, Pi.neg_def, id_eq, mul_neg, mul_one, neg_neg] using
+    simpa only [curvature, Function.comp_def, Pi.add_def, Pi.neg_def, id_eq, mul_neg,
+      mul_one, neg_neg] using
       ((hd₁.comp u ((hasDerivAt_id u).const_sub c)).neg).add
         (hd₂.comp u ((hasDerivAt_id u).const_add c))
   obtain ⟨u, hu', hmv⟩ :=
@@ -134,7 +137,8 @@ private lemma pairedSlope_bound {b c T t : ℝ} (hb : 0 < b)
     exact mul_le_mul_of_nonneg_right (by linarith) (cosecantSq_pos hx₀ hx.2).le
   have hu'' := Ioo_subset_Icc_self hu'
   obtain ⟨h₁, h₂⟩ := hbounds u hu''
-  rw [(hder u hu'').deriv, show pairedSlope c 0 = 0 by simp [pairedSlope], sub_zero, sub_zero] at hmv
+  have hzero : pairedSlope c 0 = 0 := by simp [pairedSlope]
+  rw [(hder u hu'').deriv, hzero, sub_zero, sub_zero] at hmv
   have hsum := add_le_add (hcurv _ h₁) (hcurv _ h₂)
   have hm := paired_mono hb hl hu ⟨hu'.1.le, hu'.2.le.trans ht.2⟩ ht hu'.2.le
   rw [← mul_add] at hsum
@@ -283,7 +287,8 @@ private lemma even_pair_increases {M j : ℕ} (hj : 1 ≤ j) (hM : j < M) :
       ring
     rw [h', Real.cos_pi_div_two_sub]
     unfold pairedCosecant
-    congr 2 <;> dsimp [c, t] <;> try ring
+    rw [show c - t a = b * (j + a) by dsimp [c, t]; ring,
+      show c + t a = b * (j + 1 - a) by dsimp [c, t]; ring]
   intro a ha d hd had
   change Real.sin (Real.pi * a)^2 * _ < Real.sin (Real.pi * d)^2 * _
   rw [← he a, ← he d]
@@ -356,13 +361,15 @@ private lemma fixedRankWeight_last {M N : ℕ} (hN : N + 1 = 2 * M) :
       (show b * ((M : ℝ) - a) ∈ Icc (-(Real.pi / 2)) (Real.pi / 2) from
         ⟨by linarith [Real.pi_pos], hₐ'⟩)
       (mul_le_mul_of_nonneg_left (by linarith) hb.le)
-    exact inv_anti₀ (pow_pos (sine_pos h_d h_d') _) (pow_le_pow_left₀ (sine_pos h_d h_d').le hs _)
+    have hs₀ := sine_pos h_d h_d'
+    exact inv_anti₀ (pow_pos hs₀ _) (pow_le_pow_left₀ hs₀.le hs _)
   · intro a ha
     exact cosecantSq_pos (hbounds a ha).1 (hbounds a ha).2
 
 private lemma sum_retained_succ {M N : ℕ} (hN : N < 2 * M) (f : Fin (2 * M) → ℝ) :
     (∑ i ∈ Finset.univ.filter (fun i : Fin (2 * M) => N ≤ i.val), f i) =
-      f ⟨N, hN⟩ + ∑ i ∈ Finset.univ.filter (fun i : Fin (2 * M) => N + 1 ≤ i.val), f i := by
+      f ⟨N, hN⟩ +
+        ∑ i ∈ Finset.univ.filter (fun i : Fin (2 * M) => N + 1 ≤ i.val), f i := by
   have hf : Finset.univ.filter (fun i : Fin (2 * M) => N ≤ i.val) =
       insert (⟨N, hN⟩ : Fin (2 * M)) (Finset.univ.filter (fun i => N + 1 ≤ i.val)) := by
     ext i
@@ -401,7 +408,8 @@ private lemma fixedTail_eq_scaled_sum (n N : ℕ) (hN : 0 < N) {a : ℝ}
     let M := 2 ^ n
     evenGridFixedTail M N a =
       ((2 * (M : ℝ))^2)⁻¹ *
-        ∑ i ∈ Finset.univ.filter (fun i : Fin (2 * M) => N ≤ i.val), fixedRankWeight M i a := by
+        ∑ i ∈ Finset.univ.filter (fun i : Fin (2 * M) => N ≤ i.val),
+          fixedRankWeight M i a := by
   dsimp only
   rw [evenGridFixedTail_eq_kernel n N ha, Finset.mul_sum]
   apply Finset.sum_congr rfl
