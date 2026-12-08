@@ -298,6 +298,24 @@ with flat actual neighbour triangles.
 
 [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7503732099)
 
+### Boundary rank six requires an apex of cycle-image rank at least three
+
+At exterior boundary rank six the homology has dimension nine.
+The universal area and endpoint tests exclude selected support
+spans of dimension two or three. Across the 366 exterior triangle
+closures they exclude all 1,979 plane candidates and all 832,952
+three-space candidates that pass the area test.
+
+If each apex has cycle-image rank at most two, the host count
+forces the selected support span to have dimension four. The
+independent chart slots form a triangle with two isolated edges
+or a pentagon with one isolated edge. The exact pentagon replay
+finds no five independent lifts of class rank three. The triangle
+replay leaves five class planes, and an independent rational
+replay excludes every isolated support extension on those planes.
+
+[Proof and exact replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7504301285)
+
 If a period coloop has a coordinate direction outside the triple
 radical, deleting its endpoints leaves at least five nonflat
 neighbour edges. All four bare edges of its universal punctured
