@@ -96,7 +96,9 @@ internal sealed class BlecherRealRayDocument : IScribeDocumentDefinition
                     Paragraph(Text("The equality of the two numerators and the exact pair count "
                         + "identify the quotient with the lattice-count sequence. Its finite "
                         + "bounds squeeze the limit to 3/8 along the natural numbers."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("blecher-knopfmacher-mays-2025-conjecture-32"), ResolutionKind.Proved)))));
 
     private static Formula LimitFormula()
     {

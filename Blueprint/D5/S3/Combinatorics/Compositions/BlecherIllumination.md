@@ -406,21 +406,7 @@ Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.mem_litNod
 
 For j at most the composition length, membership says the height h is positive and at most the current height, and h + j exceeds the earlier skew maximum.
 
-**Theorem 1.30 (The two-corner visibility test).**
-
-Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.cellLit_iff_two_corners`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Compositions/BlecherIllumination.cellLit_iff_two_corners` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Aubrey Blecher, Arnold Knopfmacher, and Michael Mays (2025). *Casting light on integer compositions*. DOI: [10.1007/s00010-024-01094-w](https://doi.org/10.1007/s00010-024-01094-w). URL: <https://link.springer.com/content/pdf/10.1007/s00010-024-01094-w.pdf#page=18>.
-
-*Commentary.*
-
-For a valid square, the visibility test is equivalent to at least two of the four corners being lit. A lower-right corner cannot be lit on a valid square. An upper-right corner can be lit only on a top square. The first column is fully lit because its left edge has no preceding blocker.
-
-**Theorem 1.31 (Membership detects lit squares).**
+**Theorem 1.30 (Membership detects lit squares).**
 
 Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.mem_litCellBottoms`
 
@@ -434,7 +420,7 @@ Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.mem_litCel
 
 A bottom height belongs to the filtered set exactly when its square satisfies the visibility test.
 
-**Theorem 1.32 (The total node count telescopes).**
+**Theorem 1.31 (The total node count telescopes).**
 
 Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.nodeCount_eq_prefixMax`
 
@@ -448,7 +434,7 @@ Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.nodeCount_
 
 The total number of lit nodes in a composition is its maximum skew height. Each column contributes the increase in the running maximum.
 
-**Theorem 1.33 (Length bound for lit nodes).**
+**Theorem 1.32 (Length bound for lit nodes).**
 
 Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.length_le_nodeCount`
 
@@ -462,7 +448,7 @@ Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.length_le_
 
 The number of parts is at most the node count. For a nonempty composition the last skew height is at least the length.
 
-**Theorem 1.34 (Correction from nodes to cells).**
+**Theorem 1.33 (Correction from nodes to cells).**
 
 Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.cellCount_add_largeJumpCount`
 
@@ -476,7 +462,7 @@ Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.cellCount_
 
 In each composition the lit-square count plus the count of nonfirst jumps of size at least two equals the lit-node count. A first column contributes all its squares. In each later column a large jump leaves the lowest corresponding square with only one lit corner.
 
-**Theorem 1.35 (Length after replacing a part).**
+**Theorem 1.34 (Length after replacing a part).**
 
 Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.replacePart_length`
 
@@ -490,7 +476,7 @@ Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.replacePar
 
 Changing a valid part leaves the number of columns unchanged.
 
-**Theorem 1.36 (Height at the replaced position).**
+**Theorem 1.35 (Height at the replaced position).**
 
 Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.height_replacePart_self`
 
@@ -504,7 +490,7 @@ Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.height_rep
 
 The height at the changed index equals the replacement height.
 
-**Theorem 1.37 (Earlier maxima after replacing a part).**
+**Theorem 1.36 (Earlier maxima after replacing a part).**
 
 Lean statement: `D5/S3/Combinatorics/Compositions/BlecherIllumination.prefixMax_replacePart`
 
@@ -530,7 +516,6 @@ Replacing the part at index j preserves the skew maximum over the first k column
 - Truth anchor: `D5/S3/Combinatorics/Compositions/BlecherIllumination.StrictRecord`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/BlecherIllumination.cellCount`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/BlecherIllumination.cellCount_add_largeJumpCount`
-- Truth anchor: `D5/S3/Combinatorics/Compositions/BlecherIllumination.cellLit_iff_two_corners`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/BlecherIllumination.columnCount`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/BlecherIllumination.height`
 - Truth anchor: `D5/S3/Combinatorics/Compositions/BlecherIllumination.height_eq_getElem`
