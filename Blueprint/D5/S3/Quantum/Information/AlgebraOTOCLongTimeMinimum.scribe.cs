@@ -81,7 +81,7 @@ internal sealed class AlgebraOTOCLongTimeMinimumDocument : IScribeDocumentDefini
                     + " attained. This includes a single sector with m ≥ n and a common multiplicity at least max_i n_i. The"
                     + " construction uses the controlled Weyl and Fourier method. [Petz, Theorem 4 and Example"
                     + " 5](https://arxiv.org/abs/quant-ph/0610189)")))),
-            new DocumentBlock.Section(H("A five-dimensional obstruction and an attainable witness"), Blocks(
+            new DocumentBlock.Section(H("A five-dimensional obstruction and the exact orbit maximum"), Blocks(
                 Paragraph(Text("For A = (I_2 ⊗ M_2) ⊕ C on C^5, every sector satisfies m_i ≥ n_i and the orbit maximum is strictly"
                     + " below 4/5. At putative saturation, the scalar block has modulus 1/√5 and the normalized boundary"
                     + " vectors are maximally entangled. Local basis changes align them with one Bell vector. Unitarity makes"
@@ -91,13 +91,25 @@ internal sealed class AlgebraOTOCLongTimeMinimumDocument : IScribeDocumentDefini
                     + " conjugate(λ_j))| ≤ 1/√5 for distinct i,j ∈ {1,2,3}. Their real Gram matrix has rank at most two and"
                     + " squared Frobenius norm at least 9/2, while these bounds give at most 21/5. This contradiction and"
                     + " compactness give the strict orbit gap.")),
-                Paragraph(Text("An exact attainable leakage value is 1 − (21 − 8r − 6r² + 25r⁴)/80 ≈ 0.78693409, where r is the unique"
-                    + " positive root of 25r³ − 3r − 2 = 0. Use eigenvalues 1, i, −i on the three remaining Pauli vectors, and"
-                    + " the real orthogonal block [[r, √(1 − r²)], [√(1 − r²), −r]] on the Bell vector and scalar sector."
-                    + " Substitution in the retained-weight identity gives this lower bound for L_A. A two-qubit operator"
-                    + " Schmidt inequality gives the upper bound 4/5 − 4κ/[5(25 + 4κ)] ≈ 0.79465636 with κ = 3 − 2√2. The"
-                    + " exact maximum for this type remains open. [Quantitative upper"
-                    + " bound](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7503521647)")))),
+                Paragraph(Text("The exact unrestricted maximum is L_A = 1 − (21 − 8r_∗ − 6r_∗² + 25r_∗⁴)/80 = (59 + 6r_∗ + 3r_∗²)/80 ≈"
+                    + " 0.7869340924611455, where r_∗ is the unique positive root of 25r³ − 3r − 2 = 0. An attaining unitary uses"
+                    + " eigenvalues 1, i, −i on the three remaining Pauli vectors and the real orthogonal block [[r_∗, √(1 − r_∗²)],"
+                    + " [√(1 − r_∗²), −r_∗]] on the Bell vector and scalar sector. Every maximizer has scalar amplitude r_∗ and both"
+                    + " normalized defect vectors maximally entangled. [Full unrestricted proof, companion identity and Lean"
+                    + " targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505168628)")),
+                Paragraph(Text("For the variational proof, let r = |U_22|, c = 5[1 − f_A(U)], δ = 1 − r² and s = 2 − C_u² − C_v², with"
+                    + " C_u,C_v the two defect concurrences. The Choi identity is 4(c − 1) = (25/4)(r² − 1/5)² + F(T), where F(T) ="
+                    + " d_0(T) + δ²s and d_0 is the large-block realignment purity excess. Diagonalize the unitary polar factor V by"
+                    + " local SO(4) rotations in a magic basis, keeping the defect vector arbitrary, and compare T with its four"
+                    + " Bell coordinate defects T_j at the same V and r. Hodge-star mixed-determinant control and a trace covariance"
+                    + " estimate give F(T) ≥ min_j d_0(T_j) + (1 − r)²(3r − 1)(r + 3)s/4. For r ≥ 1/3 the comparison reduces the"
+                    + " optimum to the Bell class. The phase bound for r ≥ 7/20 and strict bounds for smaller amplitudes then"
+                    + " give the maximum. The"
+                    + " coefficient is positive at r_∗, forcing both defects to be Bell. The proof includes the polar extension at"
+                    + " r=0 and decoupled endpoint at r=1. [Library proof"
+                    + " outline](../../../../../Library/HilbertOperators/zanardilewis2026observableleakage.md#a-five-dimensional-obstruction-and-the-exact-orbit-maximum)"
+                    + " · [Bell-phase"
+                    + " proof](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505070430)")))),
             new DocumentBlock.Section(H("The reciprocal-sector orbit maximum"), Blocks(
                 Paragraph(Text("For k copies each of the sector types (p,q) and (q,p), with integers k ≥ 1 and 1 ≤ p ≤ q, D = 2kpq and"
                     + " the exact maximum is L_A = 1 − (p² + q²)/[kp²(p² + 3q²)]. In particular, (2,3),(3,2) on C^12 gives"
@@ -114,9 +126,9 @@ internal sealed class AlgebraOTOCLongTimeMinimumDocument : IScribeDocumentDefini
                     + " mn, the exact orbit maximum is L_A = 1 − (m²+b²)/D² − m³(n²+1)(n²−m²)_+/(D²L), where x_+ = max(x,0). The"
                     + " dimension bound is attained exactly when m ≥ n. The m=1 branch recovers the b ≥ n range of Zanardi–Lewis"
                     + " Proposition 3. Their Proposition 2 covers n=1 by abelian saturation.")),
-                Paragraph(Text("For m=n=2, the dimension bound is attained exactly for b ≥ 2, with L_A = 1 − (4+b²)/(4+b)². This gives"
-                    + " 7/9 for b=2 and 36/49 for b=3. For b=1 the maximum is strictly below 4/5 and its exact value remains"
-                    + " open.")),
+                Paragraph(Text("For m=n=2, the dimension bound is attained exactly for b ≥ 2, with L_A = 1 − (4+b²)/(4+b)². This gives 7/9"
+                    + " for b=2 and 36/49 for b=3. For b=1 the exact unrestricted maximum is L_A = (59 + 6r_∗ + 3r_∗²)/80 ≈"
+                    + " 0.7869340924611455 < 4/5, with r_∗ as above.")),
                 Paragraph(Text("The proofs optimize Choi purities over the full unitary orbit and attain the minima by sector rotations"
                     + " and Bell-mode constructions. The general classification of saturation and the general orbit maximum"
                     + " remain open. [Library proof and equality"
