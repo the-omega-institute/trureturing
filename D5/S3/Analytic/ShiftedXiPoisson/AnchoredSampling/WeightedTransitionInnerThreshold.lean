@@ -254,7 +254,7 @@ private theorem eventually_of_left_right {P : ℝ → Prop} (h₀ : P 0)
   · simpa only [h] using h₀
   · exact hx h
 
-private theorem eventually_local_eq_on_side {f g : ℝ → ℝ} {s : Set ℝ}
+theorem eventually_local_eq_on_side {f g : ℝ → ℝ} {s : Set ℝ}
     (hs : IsOpen s) (h : f =ᶠ[𝓝[s] (0 : ℝ)] g) :
     ∀ᶠ x in 𝓝[s] (0 : ℝ), f =ᶠ[𝓝 x] g := by
   obtain ⟨u, huo, hu, hsub⟩ := mem_nhdsWithin.mp h
@@ -264,7 +264,7 @@ private theorem eventually_local_eq_on_side {f g : ℝ → ℝ} {s : Set ℝ}
 
 set_option maxHeartbeats 2000000 in
 -- Elaborating the local Fréchet derivative identities uses several neighborhood filters.
-private theorem contDiffAt_one_of_sides {f left right : ℝ → ℝ}
+theorem contDiffAt_one_of_sides {f left right : ℝ → ℝ}
     (hl : f =ᶠ[𝓝[<] (0 : ℝ)] left)
     (hr : f =ᶠ[𝓝[>] (0 : ℝ)] right)
     (hl₀ : f 0 = left 0) (hr₀ : f 0 = right 0)
