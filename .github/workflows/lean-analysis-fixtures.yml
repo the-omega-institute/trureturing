@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - documented-compiled-judge-ordinary
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'documented-compiled-judge-ordinary' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,113 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  documented-compiled-judge-ordinary:
+    if: github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && inputs.suite == 'documented-compiled-judge-ordinary' && github.ref == 'refs/heads/integration-ci-documented-compiled-judge-ordinary-e0b7ed2bb9-bf0f4867-tests'
+    name: documented-compiled-judge-ordinary (${{ matrix.runner }}, ${{ matrix.mode }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.runner == 'macos-26' && 340 || 120 }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+        mode: [installed, cold]
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      MISE_ACTIVATE_AGGRESSIVE: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Select the host and its pinned SDK
+        id: sdk
+        shell: bash
+        run: |
+          cp -R '.github/fixtures/documented-compiled-judge-ordinary' "$RUNNER_TEMP/judge-verifier"
+          git checkout --quiet --detach 'e0b7ed2bb9b8ae7980b4bbd439a3b49ab2e532ba'
+          test "$(git rev-parse HEAD^{tree})" = 'de22d2b6cbdbe49db7d4577da48eee1c04844a26'
+          echo "version=$(jq -er '.sdk.version' global.json)" >> "$GITHUB_OUTPUT"
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ steps.sdk.outputs.version }}
+      - name: Resolve pinned compiler cache keys
+        id: keys
+        shell: bash
+        run: |
+          mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
+      - name: Install the pinned Lean toolchain
+        shell: bash
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore compiler dependencies
+        uses: actions/cache/restore@v5
+        id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        continue-on-error: true
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore the macOS Lean project objects
+        id: project
+        if: runner.os == 'macOS' && steps.keys.outputs.project_key != ''
+        uses: actions/cache/restore@v5
+        continue-on-error: true
+        with:
+          path: ${{ steps.keys.outputs.project_archive_path }}
+          key: ${{ steps.keys.outputs.project_key }}
+          restore-keys: ${{ steps.keys.outputs.project_restore_prefix }}
+      - name: Restore the validated dependency layer
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
+          PROJECT_OUTCOME: ${{ steps.project.outcome }}
+        shell: bash
+        run: |
+          mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" \
+            --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME" \
+            --project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME"
+      - name: Restore the pinned macOS Mathlib objects used by the compiled judge
+        if: runner.os == 'macOS'
+        env:
+          MATHLIB_NO_CACHE_ON_UPDATE: '1'
+        run: |
+          lake env true
+          revision=$(jq -er '.packages[] | select(.name == "mathlib") | .rev' lake-manifest.json)
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$revision"
+          if ! test -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean; then
+            lake exe cache get Mathlib
+          fi
+          test -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
+      - name: Compare the released judge with the historical Make route
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B "$RUNNER_TEMP/judge-verifier/verify_final.py" "$GITHUB_WORKSPACE" \
+            "$RUNNER_TEMP/judge-evidence" "$RUNNER_TEMP/judge-scratch" '${{ matrix.runner }}' '${{ matrix.mode }}'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: documented-compiled-judge-ordinary-${{ matrix.runner }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/judge-evidence
+          include-hidden-files: true
           if-no-files-found: error
