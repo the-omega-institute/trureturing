@@ -87,24 +87,44 @@ theorem nwRayVisible_iff_column_clearance (c : Composition n) {x y : ℝ} (hy : 
       linarith only [hcut, hright, htop, hRowTop]
     · linarith only [hbelow, ht, htop, hRowTop]
 
-/-- At an integral abscissa `x`, every reached column is wholly to the west. -/
-private theorem nwRayVisible_at_nat_x_iff (c : Composition n) {x : ℕ} (hx : x ≤ c.length)
-    {y : ℝ} (hy : 0 ≤ y) :
-    NwRayVisible c (x : ℝ) y ↔
-      ∀ i < x, ((skewHeight c i + 1 : ℕ) : ℝ) ≤ (x : ℝ) + y := by
-  rw [nwRayVisible_iff_column_clearance c hy]
+/-- A positive northwest ray from `(x,y)` hits the open unit square at `(i,b)`
+exactly when `i < x` and the ray has the same coordinate sum as the midpoint. -/
+private theorem nwRay_hits_open_square_iff (x y i b : ℤ) :
+    (∃ t : ℝ, 0 < t ∧
+      (i : ℝ) < (x : ℝ) - t ∧ (x : ℝ) - t < (i : ℝ) + 1 ∧
+      (b : ℝ) < (y : ℝ) + t ∧ (y : ℝ) + t < (b : ℝ) + 1) ↔
+      i < x ∧ x + y = i + b + 1 := by
   constructor
-  · intro h i hi
-    have hix : (i : ℝ) < (x : ℝ) := by exact_mod_cast hi
-    rcases h i (lt_of_lt_of_le hi hx) hix with hcut | htop
-    · exact hcut
-    · have hRight : (i : ℝ) + 1 ≤ (x : ℝ) := by
-        exact_mod_cast (show i + 1 ≤ x from hi)
-      simp only [skewHeight, Nat.cast_add, Nat.cast_one]
-      linarith only [hRight, htop]
-  · intro h i _ hix
-    have hi : i < x := by exact_mod_cast hix
-    exact Or.inl (h i hi)
+  · rintro ⟨t, ht, hleft, hright, hbottom, htop⟩
+    have hColumn : (i : ℝ) < (x : ℝ) := by linarith only [hleft, ht]
+    have hSumLower : ((i + b : ℤ) : ℝ) < ((x + y : ℤ) : ℝ) := by
+      simp only [Int.cast_add]
+      linarith only [hleft, hbottom]
+    have hSumUpper : ((x + y : ℤ) : ℝ) < ((i + b + 2 : ℤ) : ℝ) := by
+      simp only [Int.cast_add, Int.cast_ofNat]
+      linarith only [hright, htop]
+    have hLower : i + b < x + y := Int.cast_lt.mp hSumLower
+    have hUpper : x + y < i + b + 2 := Int.cast_lt.mp hSumUpper
+    exact ⟨Int.cast_lt.mp hColumn, by omega⟩
+  · rintro ⟨hix, hsum⟩
+    have hRight : (i : ℝ) + 1 ≤ (x : ℝ) := by
+      exact_mod_cast (show i + 1 ≤ x from hix)
+    have hSum : (x : ℝ) + (y : ℝ) = (i : ℝ) + (b : ℝ) + 1 := by
+      exact_mod_cast hsum
+    let t : ℝ := (x : ℝ) - (i : ℝ) - 1 / 2
+    have ht : 0 < t := by
+      dsimp only [t]
+      linarith only [hRight]
+    have hMidX : (x : ℝ) - t = (i : ℝ) + 1 / 2 := by
+      dsimp only [t]
+      linarith only []
+    have hMidY : (y : ℝ) + t = (b : ℝ) + 1 / 2 := by
+      dsimp only [t]
+      linarith only [hSum]
+    refine ⟨t, ht, ?_⟩
+    rw [hMidX, hMidY]
+    exact ⟨by linarith only [], by linarith only [],
+      by linarith only [], by linarith only []⟩
 
 /-- The lattice corner predicate expressed by the cutoff for each predecessor column. -/
 theorem cornerLit_iff_predecessor_cutoff (c : Composition n) (x y : ℕ) :
@@ -133,12 +153,32 @@ theorem cornerLit_iff_predecessor_cutoff (c : Composition n) (x y : ℕ) :
 /-- Real northwest visibility at every lattice corner of the bargraph. -/
 theorem nwRayVisible_iff_cornerLit (c : Composition n) (x y : ℕ) (hx : x ≤ c.length) :
     NwRayVisible c (x : ℝ) (y : ℝ) ↔ CornerLit c x y := by
-  rw [nwRayVisible_at_nat_x_iff c hx (Nat.cast_nonneg y),
-    cornerLit_iff_predecessor_cutoff c x y]
+  rw [cornerLit_iff_predecessor_cutoff c x y]
+  have squareHit (i b : ℕ) :=
+    nwRay_hits_open_square_iff (x : ℤ) (y : ℤ) (i : ℤ) (b : ℤ)
+  simp only [Int.cast_natCast] at squareHit
+  unfold NwRayVisible
   constructor
   · intro h i hi
-    exact_mod_cast h i hi
-  · intro h i hi
-    exact_mod_cast h i hi
+    by_contra hcut
+    let b := x + y - i - 1
+    have hsum : x + y = i + b + 1 := by
+      dsimp only [b]
+      omega
+    have hb : b < height c i := by
+      unfold skewHeight at hcut
+      omega
+    obtain ⟨t, ht, hleft, hright, hbottom, htop⟩ :=
+      (squareHit i b).mpr ⟨by exact_mod_cast hi, by exact_mod_cast hsum⟩
+    exact h ⟨i, b, t, lt_of_lt_of_le hi hx, hb, ht, hleft, hright, hbottom, htop⟩
+  · intro h
+    rintro ⟨i, b, t, _, hb, ht, hleft, hright, hbottom, htop⟩
+    obtain ⟨hix, hsum⟩ :=
+      (squareHit i b).mp ⟨t, ht, hleft, hright, hbottom, htop⟩
+    have hi : i < x := by exact_mod_cast hix
+    have hsumNat : x + y = i + b + 1 := by exact_mod_cast hsum
+    have hcut := h i hi
+    unfold skewHeight at hcut
+    omega
 
 end BlecherIllumination
