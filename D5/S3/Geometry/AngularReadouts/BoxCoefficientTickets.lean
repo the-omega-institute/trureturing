@@ -48,7 +48,7 @@ theorem unique_direction (b depth : ℕ) (c : Fin 3) (ws : List Window) (row : S
   have uy := unit_content depth c ws row _ hy
   simpa only [ProjectiveRayTerminal.primitive,ux,uy,Nat.div_one] using same
 
-private noncomputable def weight (xs : Option (Input v)) : MvPolynomial (Fin v) ℚ :=
+noncomputable def weight (xs : Option (Input v)) : MvPolynomial (Fin v) ℚ :=
   (xs.map (fun a => runProduct (asRows a))).getD 0
 
 noncomputable def polynomial (cap depth : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v) :=
