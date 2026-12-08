@@ -1,6 +1,6 @@
 /- GID: D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/CertificateLow
    generality: I
-   mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/CertificateLow
+   mirror-B: none(waiver:shared-proof-helper-documented-by-its-consumers)
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: []
    utility: kind=numeric-reduction; basis=consumer=D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Certificate.allRoots_negative; premises=D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/CertificateLow.entries_checked

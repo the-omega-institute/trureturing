@@ -1,6 +1,6 @@
 /- GID: D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/FixedRatio
    generality: G
-   mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/FixedRatio
+   mirror-B: none(waiver:shared-proof-helper-documented-by-its-consumers)
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: []
    utility: none

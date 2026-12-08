@@ -1,5 +1,5 @@
 /- GID: D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/NegativeGapCurvature
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/NegativeGapCurvature
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: [mathlib/module/Mathlib.Analysis.Calculus.LocalExtr.Basic]
