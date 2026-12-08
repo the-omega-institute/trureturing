@@ -214,6 +214,90 @@ circuit span at boundary rank seven thus has dimension three or four.
 
 [Proof, independent review and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7501414963)
 
+### Boundary rank seven forces the simple-circuit span to fill the period kernel
+
+If the zero-period simple circuit classes span a three-space,
+the quotient by that space already integrates the common potential
+at every actual neighbour apex. The rank-seven incidence bound
+makes the coherent lift graph inject into its class space there.
+The cap requires a zero-class area fibre of dimension at least
+three in the five-dimensional quotient.
+
+The exact area census checks 1,049,310,035 circuit-generated
+three-spaces over the 982 exterior closures. Every one of the
+2,392,384 area candidates fails the endpoint test. The independent
+replay retains every area-feasible subset without four pairwise
+incompatible types and finds zero survivors. With the plane
+exclusion, this forces the saturated simple-circuit span to have
+dimension four at boundary rank seven.
+
+[Proof, independent review and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7502034338)
+
+### Every coherent exterior support has cycle-image rank at most two
+
+At exterior boundary rank seven, a coherent graph with at least
+three independent cycle classes yields three independent fundamental
+circuits. Retaining their forest paths and chords and deleting
+bridges gives a witness on at most nine edges. One more simple circuit
+extends its class span to the four-dimensional period kernel.
+
+The census enumerates 408,447 witness three-spaces over the 982
+exterior triangle closures. Of the 6,859,151 triangle-free extensions
+counted with repeats, 81,662 distinct kernels pass the initial area
+rank test. Every area-feasible subset of their circuit lifts contains
+four pairwise incompatible types. Each type needs two actual hosts
+and four incompatible types need eight hosts. The replay retains all
+circuit representatives and has zero fallbacks. In particular, each
+actual neighbour apex has cycle-image rank at most two.
+
+[Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7502774326)
+
+### The original chart classes have rank three
+
+At exterior boundary rank seven, chart-class rank two would require
+five independent lifts on a triangle and two isolated edges. The
+one-apex lift planes at the two endpoints of each triangle slot
+intersect in its lift line. Thus each triangle lift has a single
+simple-circuit representative up to scale. The presieve leaves 24
+class planes. For any isolated support image \(S\), quotient
+the exterior homology by the sum of the triangle class plane and
+\(S\). Two coherent circuit lifts with independent classes in \(S\)
+determine the isolated lift line by cancelling their classes modulo
+the triangle plane. For each of the 15,726 coherent pairs in the
+replay, this line adds zero rank to every corresponding independent
+triangle triple. A separate rational replay rebuilds the exterior
+quotients and agrees on all 24 planes.
+
+The remaining rank-seven configuration would have six independent original
+lifts on a pentagon and one isolated edge. Every pentagon slot has
+support image of rank one by the same intersection of local lift
+planes. The isolated support has rank two.
+
+[Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7502972085)
+
+### The pentagon excludes exterior boundary rank seven
+
+Choose a simple circuit from each of the five rank-one pentagon
+supports. Their corrected lifts are independent. Consecutive
+circuits have independent classes and their union has homology
+image equal to the plane of those classes. Some consecutive
+triple spans the three-dimensional chart class space \(R\), since
+consecutive class planes would otherwise all coincide.
+
+Quotienting exterior homology by \(R\) already makes each
+consecutive union coherent. Independence of the five true lifts
+requires independence in this quotient. The complete enumeration
+of the 982 exterior triangle closures tests 12,314,288
+three-spaces seeded by consecutive compatible triples. It finds
+17,915 ways to close an independent four-circuit path and no
+five-cycle of class rank three and lift rank five.
+
+Together with the rank-eight and rank-nine exclusions, this gives
+exterior boundary rank at most six under the standing hypotheses
+with flat actual neighbour triangles.
+
+[Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7503732099)
+
 If a period coloop has a coordinate direction outside the triple
 radical, deleting its endpoints leaves at least five nonflat
 neighbour edges. All four bare edges of its universal punctured
