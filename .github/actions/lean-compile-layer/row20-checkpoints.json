@@ -1,0 +1,40 @@
+{
+  "origin": {
+    "GITHUB_REPOSITORY": "the-omega-institute/trureturing",
+    "GITHUB_REF": "refs/heads/integration-ci-publication-managed-lean-fixed-8226464f4522-tests",
+    "GITHUB_SHA": "8226464f45228479ecb1edaa6c57fb0eb655e464",
+    "GITHUB_RUN_ID": "47532281286",
+    "RUNNER_OS": "Linux",
+    "RUNNER_ARCH": "ARM64"
+  },
+  "seeds": {
+    "PROJECT_SEED": "f9921a57c94c33236d1035fd1778210d8fee02dcd9117c54f5f594f22c1203d4",
+    "DEPENDENCY_SEED": "314d0e4f49a4c69219e74e8a110b86c8f42849619c8bdd4da6c099a0f117c5e5"
+  },
+  "entries": [
+    {
+      "id": 15942373455,
+      "name": "lean-compile-progress-47532281286-common-2-1",
+      "payload_bytes": 170723852,
+      "groups": 482,
+      "zip_bytes": 170724701,
+      "digest": "sha256:4dceaf7b6e68c9a522511ea3f433382d6665035d984447935cd8b959c210801f"
+    },
+    {
+      "id": 15942709747,
+      "name": "lean-compile-progress-47532281286-common-2-2",
+      "payload_bytes": 141084380,
+      "groups": 336,
+      "zip_bytes": 141085229,
+      "digest": "sha256:62d2c13b9564fcfe3585b94ec53e873af820882e2dd2f9ad9bedf6beb0b02929"
+    },
+    {
+      "id": 15944217279,
+      "name": "lean-compile-progress-47532281286-common-2-3",
+      "payload_bytes": 54754759,
+      "groups": 119,
+      "zip_bytes": 54755607,
+      "digest": "sha256:e2a1a2467f7f30c72fe0f9ba6bb47f8c5fe49a0ce8b90ef7e8cc8353cf81059f"
+    }
+  ]
+}
