@@ -36,7 +36,10 @@ internal sealed class HausmannQuestion53RefutationDocument : IScribeDocumentDefi
                     Paragraph(Text("Write u_i = i and v_i = 7 + i, with subscripts taken modulo seven. For each i, the sequence u_i, u_(i+1), u_(i+2), v_(i+2), v_i closes to a pentagon. A pentagon meeting L at just one vertex has its other four vertices in one residual component. Adjoining that vertex restores an odd cycle. A pentagon missing L lies in one residual component. It violates the local test upon adjoining any vertex of a nonempty L, and it violates residual two-colorability directly when that condition is imposed.")),
                     Paragraph(Text("Independence permits at most two vertices from L in a pentagon, so each of the seven pentagons must contain exactly two. Each outer vertex occurs three times and each inner vertex twice. If a and b count the vertices of L in the two layers, then 3a + 2b = 14. Each layer is a seven-cycle, so a and b are at most three. The equality forces a to be even and hence at most two, which gives 3a + 2b at most twelve.")),
                     Paragraph(Text("Thus a single triangle-free subcubic graph excludes both readings. The weighted four-fifths inequality remains a separate question."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hausmann-2026-question-5-3-refutation"),
+                    ResolutionKind.Refuted))),
         [DocumentEdge.Dependency.Create(GidRef.Create(Supplier))]));
 
     private static Formula ClaimFormula()
