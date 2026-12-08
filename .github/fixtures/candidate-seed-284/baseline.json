@@ -1,0 +1,53 @@
+{
+  "binding": {
+    "base": "33308bbd19d06648b8d0adc7434cbed771d79c1b",
+    "retired": "79f278edd4c037c978bb9828977e7b1f43246bd3",
+    "tree": "89e4dca81e966ba4308cab26640b6f32f2fc7600"
+  },
+  "checkout": "clean sparse checkout of Makefile and component configuration",
+  "command": "mise exec http:trureturing-compiler-cache http:chrono-compiler-restore-cache http:trureturing-lean-report -- trureturing-lean-cache-fetch",
+  "makefile": "bc85571105f920529cafdb26e1dfbf49e8bcd05a36a2f3ea13c682577c1073eb",
+  "historical_tools": {
+    "version": "v0.1.1-pr.155.349.g2135d2cca4cc",
+    "sha256": "56754f49fb8c2fcb202b91fa117fa3444d62dcdc3ebca00458f442b512c4930d",
+    "source_sha": "2135d2cca4cccfeaee8f9901f84974b74722714e",
+    "previous_pin": "f7c6506e9f7b8f8206bd4fec2efb3705d9994356"
+  },
+  "observations": {
+    "historical": {
+      "make_exit": 0,
+      "stdout": "1095c351e7cd902f0b04b16b18e5c016cb8530b7b8973481cc23eab03e483430",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receipt": {
+        "status": "unpacked",
+        "mode": "partition",
+        "resolved": "lean-cache-v2-0123456789abcdef0123456789abcdef01234567-darwin-arm64-report-stratalint-raw-lean-report-v4-env-43c54620c14f-ci-123-1",
+        "installed": [
+          "build"
+        ],
+        "producer_commit_sha": "ef6cadf368715ca0f0392a9a2d3a928fefe354e3",
+        "publication_id": "ci-123-1",
+        "partition": "0123456789abcdef0123456789abcdef01234567/darwin-arm64",
+        "workflow_run_id": "123",
+        "workflow_run_attempt": "1",
+        "release_target": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "downloads": [
+        "lean-build.tgz",
+        "manifest.json"
+      ],
+      "artifact": "b6d2b640520dd5098ff98db5bb96187becd019dfd17492940847d3a8d60c8680"
+    },
+    "retired": {
+      "make_exit": 2,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "cae78089d987cdd36281fcecf7b7c9b5e0d4d4640d90d790051ded295f50a4ad",
+      "child_exit": 127,
+      "downloads": []
+    }
+  },
+  "fixture_release": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/cache-publish-contracts-v0.1.0-alpha.8.pr.291",
+  "fixture_release_sha256": "690cd509b1abc839230cea1c466c5a404c4b8c2e6b84d57b88877a5fbf3b87a2",
+  "transport": "local release fixture",
+  "platform": "macos-arm64"
+}
