@@ -14,7 +14,343 @@ For d > 0, form each powered partition by replacing a part ℓ by gcd(ℓ,d) par
 
 For j > 0 the signed Möbius transform Hₚ(j) sums μ(j/d) Bₚ(d) over the positive divisors d of j, and Hₚ(0) = 0. For every actual pair g and every natural j, H at p(g) equals L(g,j) as an integer. Write Hₚ⁺(j) for the conversion of Hₚ(j) to a natural number, which takes the maximum with zero. For j > 0 the number of j-cycles is Cₚ(j) = Hₚ⁺(j)/j in natural arithmetic, and Cₚ(j) = 0 for j > N. Let h(p) have entries Hₚ⁺(j) for 1 ≤ j ≤ N. An invariant subset chooses whole cycles, so for every natural k the predicted count fₖ(p) is the coefficient of uᵏ in the product over 1 ≤ j ≤ N of (1 + uʲ) raised to Cₚ(j). Write f(p) for the vector of these coefficients at 0 ≤ k ≤ N and J(p) = (h(p), f(p)).
 
-**Theorem 1.1 (Joint law, marginals, and exact counts).**
+**Definition 1.1 (Two-sided translation).**
+
+$$\operatorname{T}\left(a, b\right)\left(x\right) = a\,x\,b$$
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.translation` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any group G and elements a and b of G, T(a,b) is the permutation of G given by left multiplication by a followed by right multiplication by b. The display holds for every x in G.
+
+**Theorem 1.2 (Powers of a two-sided translation).**
+
+$$\operatorname{T}\left(a, b\right)^{d} = \operatorname{T}\left(a^{d}, b^{d}\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.translation_pow` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any group G, elements a and b of G, and natural d, this is an equality of permutations of G.
+
+**Theorem 1.3 (Fixed points form a left coset).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.fixedPoints_translation_eq_leftCoset`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.fixedPoints_translation_eq_leftCoset` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let a, b, and x₀ be elements of a group G with T(a,b)(x₀) = x₀. The set of all x in G with T(a,b)(x) = x equals the left coset obtained by multiplying the centralizer of b on the left by x₀.
+
+**Theorem 1.4 (Natural cardinality of the fixed points).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.nat_card_fixedPoints_translation`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.nat_card_fixedPoints_translation` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any group G and elements a and b, Nat.card of the subtype of x in G with T(a,b)(x) = x equals Nat.card of the subgroup centralizing b if b⁻¹ is conjugate to a, and equals zero otherwise. Nat.card assigns zero to an infinite type.
+
+**Definition 1.5 (Ordered permutation pairs).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.PermutationPair`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.PermutationPair` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any natural n, this is the product of Equiv.Perm (Fin n) with itself, with the two permutations in sample order.
+
+**Definition 1.6 (Ordered partition pairs).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.PartitionPair`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.PartitionPair` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any natural n, this is the product of Nat.Partition n with itself.
+
+**Definition 1.7 (Full cycle partitions of a pair).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionsOfPair`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionsOfPair` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any ordered pair g of permutations of Fin n, p(g) applies finPartition to its two components in order. Each component of the output is a partition of n including one-cycles.
+
+**Definition 1.8 (Uniform mass of a pair event).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.uniformPairMass`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.uniformPairMass` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any predicate on ordered pairs of permutations of Fin n, count the pairs in the universal finset satisfying the predicate and divide the count by (n!)² in ℚ.
+
+**Definition 1.9 (Weight of a full partition).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionWeight`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionWeight` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any partition q of n, its weight is 1 divided by centralizerFactor q after casting the factor to ℚ.
+
+**Definition 1.10 (Weight of an ordered partition pair).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionPairWeight`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionPairWeight` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any ordered pair p of partitions of n, w(p) is the rational product of the two partition weights.
+
+**Theorem 1.11 (Group an event by its partition pairs).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.uniformPairMass_eq_partitionSum`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.uniformPairMass_eq_partitionSum` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let an event on ordered permutation pairs on Fin n and a predicate on ordered pairs of partitions of n satisfy the following condition for every g. The event holds at g if and only if the predicate holds at p(g). The uniform mass of the event then equals the sum of w(p) over partition pairs p satisfying the predicate.
+
+**Theorem 1.12 (Events of a partition-determined outcome).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.uniformPairOutcome_eq_partitionSum`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.uniformPairOutcome_eq_partitionSum` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let an outcome map on ordered permutation pairs on Fin n and another map on ordered pairs of partitions of n take values in the same arbitrary type. Suppose that for each g the first outcome at g equals the second at p(g). For every predicate on the outcome type, the uniform mass of the pairs where the first outcome satisfies the predicate equals the sum of w(p) over partition pairs p where the second outcome satisfies it.
+
+**Theorem 1.13 (Total partition-pair weight).**
+
+$$\sum_{p \in P_{n}}\,\operatorname{w}\left(p\right) = 1$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.sum_partitionPairWeight` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every natural n, the sum ranges over all ordered pairs of partitions of n and is taken in ℚ.
+
+**Definition 1.14 (Fixed-point table from two partition families).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionFixedCount`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionFixedCount` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Given two functions from ℕ to Nat.Partition n and any natural d, compare their values at d. If these agree, return the natural centralizerFactor of the common partition. Otherwise return zero.
+
+**Definition 1.15 (Type of the two observed vectors).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.JointOutcome`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.JointOutcome` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any natural n and N = n!, this is the product of the function types from Fin N to ℕ and from Fin (N + 1) to ℕ, in that order.
+
+**Definition 1.16 (Observed joint statistics).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.jointStatistics`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.jointStatistics` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For an ordered pair g of permutations of Fin n, take the translation T(g₁,g₂) on Sₙ. With N = n!, the first vector at i in Fin N is the number of elements of least positive period i.val + 1. The second vector at k in Fin (N + 1) is Nat.card of the subtype of k.val-element subsets of Sₙ that this translation sends to themselves.
+
+**Definition 1.17 (Joint statistics from a supplied power operation).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionJointStatistics`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionJointStatistics` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Given a map Q taking a partition of n and a natural exponent to a partition of n, and an ordered partition pair p, form the table partitionFixedCount from the two functions Q(p₁,·) and Q(p₂,·). Let H be the signed Möbius transform periodInversion of that table and N = n!. The first vector at i in Fin N is H(i.val + 1).toNat. The second at k in Fin (N + 1) is the coefficient of degree k.val in the product in Polynomial ℕ of (1 + Xʲ) raised to H(j).toNat / j over 1 ≤ j ≤ N. Division is natural division.
+
+**Theorem 1.18 (The supplied power operation recovers both vectors).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.jointStatistics_eq_partitionJointStatistics`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.jointStatistics_eq_partitionJointStatistics` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let Q map a partition of n and a natural exponent to a partition of n. Suppose that Q(finPartition σ,d) = finPartition (σᵈ) for every permutation σ of Fin n and every positive natural d. For every ordered permutation pair g on Fin n, jointStatistics g equals partitionJointStatistics Q (p(g)) as a pair of vectors.
+
+**Theorem 1.19 (Joint law from a supplied power operation).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.uniformPairMass_joint_of_powerPartition`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.uniformPairMass_joint_of_powerPartition` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let Q map a partition of n and a natural exponent to a partition of n and satisfy Q(finPartition σ,d) = finPartition (σᵈ) for every permutation σ of Fin n and every positive natural d. For every predicate E on JointOutcome n, the uniform mass of permutation pairs g with E(jointStatistics g) equals the sum of w(p) over ordered partition pairs p with E(partitionJointStatistics Q p).
+
+**Definition 1.20 (The gcd-powered fixed-point table).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdFixedCount`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdFixedCount` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For each ordered partition pair p and every natural d, apply gcdPowerPartition at d to both components. Bₚ(d) is the natural centralizerFactor of the common powered partition when the partitions agree, and zero otherwise.
+
+**Definition 1.21 (Signed inversion of the gcd-powered table).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdPeriodInversion`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdPeriodInversion` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For each ordered partition pair p, Hₚ is the integer-valued periodInversion of Bₚ. For positive j, it sums μ(j/d) times the integer cast of Bₚ(d) over the positive divisors d of j. At j = 0 the divisor sum is empty and Hₚ(0) = 0.
+
+**Definition 1.22 (Cycle count from the signed table).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdCycleCount`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdCycleCount` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For each ordered partition pair p and every natural j, Cₚ(j) is Hₚ(j).toNat divided by j in ℕ, using the same expression at j = 0.
+
+**Definition 1.23 (The period vector from the signed table).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdPeriodVector`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdPeriodVector` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For each ordered partition pair p, the vector h(p) at i in Fin (n!) is Hₚ(i.val + 1).toNat.
+
+**Definition 1.24 (The invariant-subset coefficient).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdFixedSubsetCount`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdFixedSubsetCount` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For each ordered partition pair p and every natural k, fₖ(p) is the degree-k coefficient of the product in Polynomial ℕ of (1 + Xʲ) raised to Cₚ(j) over 1 ≤ j ≤ n!.
+
+**Definition 1.25 (Joint statistics for a partition pair).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdJointStatistics`
+
+*Formalization.* `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdJointStatistics` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For each ordered partition pair p, J(p) has first component h(p) on Fin (n!). The second component sends k in Fin (n! + 1) to gcdFixedSubsetCount p k.val.
+
+**Theorem 1.26 (The signed table gives the actual least-period count).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdPeriodInversion_eq_periodCount`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdPeriodInversion_eq_periodCount` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every ordered pair g of permutations of Fin n and every natural j, including zero, the entry of the signed table for p(g) at j equals the integer cast of L(g,j).
+
+**Theorem 1.27 (Nonnegativity, divisibility, cutoff, and total).**
+
+Lean statement: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdPeriodInversion_spec`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdPeriodInversion_spec` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let p be any ordered pair of partitions of n and N = n!. For every natural j, including zero, Hₚ(j) is nonnegative and divisible in ℤ by the integer cast of j. For every natural j > N, Hₚ(j) = 0. The sum of Hₚ(j) over 1 ≤ j ≤ N equals the integer cast of N.
+
+**Theorem 1.28 (The joint law from the gcd-powered table).**
+
+$$\mathbb{P}\left(E\left(A, F\right)\right) = \sum_{p \in P_{n} \mid E\left(\operatorname{h}\left(p\right), \operatorname{f}\left(p\right)\right)}\,\operatorname{w}\left(p\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.uniformPairMass_gcdJoint` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every predicate E on JointOutcome n, the uniform mass of pairs g with E(jointStatistics g) equals the sum of w(p) over partition pairs p with E(J(p)).
+
+**Theorem 1.29 (Joint law, marginals, and exact counts).**
 
 $$\mathbb{P}\left(E\left(A, F\right)\right) = \sum_{p \in P_{n} \mid E\left(\operatorname{h}\left(p\right), \operatorname{f}\left(p\right)\right)}\,\operatorname{w}\left(p\right)$$
 
@@ -82,6 +418,34 @@ Theorem 2.1 of the cited paper gives the pointwise binomial count. Corollary 2.3
 
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.JointOutcome`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.PartitionPair`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.PermutationPair`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.fixedPoints_translation_eq_leftCoset`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdCycleCount`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdFixedCount`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdFixedSubsetCount`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdJointStatistics`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdPeriodInversion`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdPeriodInversion_eq_periodCount`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdPeriodInversion_spec`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.gcdPeriodVector`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.jointStatistics`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.jointStatistics_eq_partitionJointStatistics`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.nat_card_fixedPoints_translation`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionFixedCount`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionJointStatistics`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionPairWeight`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionWeight`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.partitionsOfPair`
 - Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.result`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.sum_partitionPairWeight`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.translation`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.translation_pow`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.uniformPairMass`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.uniformPairMass_eq_partitionSum`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.uniformPairMass_gcdJoint`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.uniformPairMass_joint_of_powerPartition`
+- Truth anchor: `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.uniformPairOutcome_eq_partitionSum`
 - Dependency: [D5/S1/Dynamics/PeriodicOrbits/FinitePermutationStatistics](../../../S1/Dynamics/PeriodicOrbits/FinitePermutationStatistics.md)
 - Dependency: [D5/S3/FiniteGroups/PowerMaps/CyclePartitionPower](../../FiniteGroups/PowerMaps/CyclePartitionPower.md)
