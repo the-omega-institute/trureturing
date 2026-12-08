@@ -53,6 +53,63 @@ private theorem replay (depth : ℕ) (c : Fin 3) (ws : List Window) (row : Slot 
       · have no := (tests_exact rs ws).not.mpr pass
         simp [hr,List.all_eq_true,no,pass]
 
+/-- A single complete frame with no windows counts each ordered gate once. -/
+theorem one_frame (c : Fin 3) (row : Slot → Entry v) :
+    BoxCoefficientTickets.polynomial 24 3 c [] row =
+      ∑ g : Gate, monomial (index (row (slot g)).2) ((row (slot g)).1 : ℚ) := by
+  classical
+  let wt := fun gs => if SlotCompletion.tests gs [] then product row gs else 0
+  have bridge (n : ℕ) : BoxCoefficientTickets.polynomial (3*2^(3*n)) (3*n) c [] row =
+      ∑ a : Fin n → Gate, wt (List.ofFn a) := by
+    unfold BoxCoefficientTickets.polynomial
+    simp only [replay]
+    exact sum_tapes n c wt
+  refine (bridge 1).trans ?_
+  apply Fintype.sum_equiv (Equiv.funUnique (Fin 1) Gate)
+  intro f
+  simp [wt,product,List.ofFn_succ,SlotCompletion.tests,Equiv.funUnique_apply]
+
+/-- At depth zero, or at a depth that cannot be parsed into whole frames,
+    every coordinate contributes a constant. A nonconstant permanent image
+    therefore requires a positive multiple of three even for arbitrary substitutions. -/
+theorem positive_frames (cap depth : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
+    (f : Fin v → MvPolynomial (Cell 6) ℚ)
+    (eq : aeval f (BoxCoefficientTickets.polynomial cap depth c ws row)=Statement.perm ℚ 6) :
+    ∃ N : ℕ, depth=3*(N+1) := by
+  classical
+  by_contra none
+  have constant (p : Ray) : BoxCoefficientTickets.weight (BoxCoefficientTickets.rows depth c ws row p)=0 ∨
+      BoxCoefficientTickets.weight (BoxCoefficientTickets.rows depth c ws row p)=1 := by
+    rw [replay]
+    cases hr : primitiveRead depth p with
+    | none => exact Or.inl rfl
+    | some w =>
+      have len := ((primitive_iff ..).mp hr).1
+      simp only [Option.map_some,Option.getD_some,value,unpack]
+      cases hp : SortedRayRecords.parse w with
+      | none => exact Or.inl rfl
+      | some ks =>
+        rw [SortedRayRecords.parse_inverse w ks hp,SortedRayRecords.word_size] at len
+        cases ks with
+        | nil =>
+          by_cases good : SlotCompletion.tests [] ws
+          · right; simp [IntervalBlueprintSlots.gates,good,product]
+          · left; simp [IntervalBlueprintSlots.gates,good]
+        | cons k ks => exact (none ⟨ks.length,len.symm⟩).elim
+  let π : Equiv.Perm (Fin 6) := 1
+  have nz : (0 : Cell 6 →₀ ℕ)≠matching π := by
+    intro bad
+    have at0 := congrArg (fun e : Cell 6 →₀ ℕ => e (0,0)) bad
+    simp [entry,π] at at0
+  have coeff := matching_coeff π
+  rw [←eq,BoxCoefficientTickets.polynomial,map_sum,coeff_sum] at coeff
+  have vanishes (p : Ray) :
+      (aeval f (BoxCoefficientTickets.weight (BoxCoefficientTickets.rows depth c ws row p))).coeff (matching π)=0 := by
+    rcases constant p with z|one
+    · simp [z]
+    · simp [one,coeff_one,nz]
+  simp only [vanishes,Finset.sum_const_zero,zero_ne_one] at coeff
+
 def gatesOf (a : WordIndex N) := a.1::List.ofFn a.2
 noncomputable def kept (cap N : ℕ) (c : Fin 3) (ws : List Window) :=
   (records N ws).filter (fun a => address c (gatesOf a)≤((cap,cap,cap) : Ray))

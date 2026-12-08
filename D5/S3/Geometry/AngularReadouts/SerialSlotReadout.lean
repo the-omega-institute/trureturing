@@ -59,8 +59,8 @@ theorem measured (s : Fin n → Names) (l r : Fin n → V) (all : Covered l r) (
 def readout (l r : Fin n → V) (all : Covered l r) (w : V → Fin 5 → R) (t : Fin (6*n)) (o : Fin 5) :=
   ∏ v, if t=shot (select l r all v) then w v o else 1
 
-theorem entry (l r : Fin n → V) (all : Covered l r) (w : V → Fin 5 → R) (t : Fin (6*n)) (o : Fin 5) :
-    readout l r all w t o=1 ∨ ∃ v, readout l r all w t o=w v o := by
+theorem frame_weights (l r : Fin n → V) (all : Covered l r) (w : V → Fin 5 → R) (t : Fin (6*n)) :
+    (∀ o, readout l r all w t o=1) ∨ ∃ v, t=shot (select l r all v) ∧ ∀ o, readout l r all w t o=w v o := by
   classical
   by_cases on : ∃ v, t=shot (select l r all v)
   · obtain ⟨v,h⟩ := on
@@ -70,8 +70,14 @@ theorem entry (l r : Fin n → V) (all : Covered l r) (w : V → Fin 5 → R) (t
         have e := congrArg (leaf l r) (shot_injective (eq.symm.trans h))
         simpa [selected] using e
       · rintro rfl; exact h
-    exact Or.inr ⟨v,by simp [readout,same]⟩
-  · exact Or.inl (by simp [readout,not_exists.mp on])
+    exact Or.inr ⟨v,h,fun o => by simp [readout,same]⟩
+  · exact Or.inl (fun o => by simp [readout,not_exists.mp on])
+
+theorem entry (l r : Fin n → V) (all : Covered l r) (w : V → Fin 5 → R) (t : Fin (6*n)) (o : Fin 5) :
+    readout l r all w t o=1 ∨ ∃ v, readout l r all w t o=w v o := by
+  rcases frame_weights l r all w t with plain|⟨v,_,h⟩
+  · exact Or.inl (plain o)
+  · exact Or.inr ⟨v,h o⟩
 
 private noncomputable instance dataFintype (s : Fin n → Names) (l r : Fin n → V) : Fintype (Data s l r) :=
   inferInstanceAs (Fintype ((c : V → Z) × ((i : Fin n) → SixFrameResidueLifts.Middle (s i) (c (r i)-c (l i)))))

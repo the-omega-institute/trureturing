@@ -43,6 +43,24 @@ theorem projection_lower (p : MvPolynomial (Fin v) ℚ) (a : I → Fin v → ℕ
   exact PermutationGeneratorCount.lower _ large (projection_generates p a ha e q eq)
 
 /-- At most 36 entries per table, even if a table can be reused arbitrarily many times. -/
+theorem label_bound {T : Type} [Fintype T] (p : MvPolynomial (T × Name) ℚ)
+    (e : T × Name → (Fin n × Fin n) →₀ ℕ) (q : T × Name → ℚ) (large : 4≤n)
+    (eq : aeval (fun s => monomial (e s) (q s)) p=Statement.perm ℚ n) :
+    n*n≤36*Fintype.card T := by
+  classical
+  let u := Fintype.equivFin (T × Name)
+  let p' := rename u p
+  have uses : generated p' (fun a j => if a=j then 1 else 0) := by
+    intro m _
+    exact ⟨fun a => m a,fun j => by simp⟩
+  have same : aeval (fun j => monomial (e (u.symm j)) (q (u.symm j))) p'=Statement.perm ℚ n := by
+    rw [show p'=rename u p by rfl,aeval_rename]
+    simpa only [Function.comp_def,Equiv.symm_apply_apply] using eq
+  have h := projection_lower p' _ uses _ _ large same
+  simpa only [Fintype.card_fin,Fintype.card_prod,names,Nat.mul_comm (Fintype.card T)] using h
+
+/-- Source exponents built from these tables obey the same bound even
+    when the source uses a separate set of variables. -/
 theorem tables (p : MvPolynomial (Fin v) ℚ) (rows : Fin t → Slot → Entry v)
     (uses : generated p (fun s : Fin t × Name => (rows s.1 (readName s.2)).2))
     (e : Fin v → (Fin n × Fin n) →₀ ℕ) (q : Fin v → ℚ) (large : 4≤n)

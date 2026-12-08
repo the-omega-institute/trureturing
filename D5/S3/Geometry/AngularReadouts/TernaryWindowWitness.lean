@@ -134,15 +134,46 @@ private def laterLimit (x : Fin 6 → Fin 3) :=
   min (if x 5=x 4 then 132 else if twoFlat x then 275 else 309)
     (if x 4=x 3 then tailLimit (x 5-x 4) else 309)
 
+private def costs : Array ℕ := #[
+  1,4,5,16,7,11,9,11,7,22,51,21,17,10,23,22,23,32,34,30,37,21,17,20,26,19,14,
+  35,114,56,70,106,65,64,38,60,27,47,29,33,13,13,34,62,45,40,29,31,68,35,86,53,83,54,
+  49,97,50,91,51,45,72,59,88,24,79,20,50,23,52,26,50,46,45,59,73,50,31,84,45,23,13,
+  44,160,109,81,117,82,187,111,141,152,225,191,98,155,273,75,130,121,104,190,107,41,115,120,72,165,99,
+  44,97,54,115,75,92,88,67,69,22,83,62,20,16,67,46,34,34,103,111,122,117,99,147,67,111,71,
+  87,151,158,41,54,29,108,82,82,143,229,92,86,47,164,134,185,174,173,209,86,127,131,149,208,124,74,
+  67,178,148,124,140,132,115,119,177,57,229,167,80,72,130,59,93,92,275,237,240,100,121,172,116,135,100,
+  29,83,75,116,145,101,64,34,59,100,182,87,48,29,97,117,86,127,128,83,102,90,80,120,139,130,101,
+  89,256,184,118,140,53,154,79,145,115,197,84,90,43,129,123,135,174,55,101,74,43,41,64,37,34,23,
+  22,30,24,90,49,83,32,61,37,156,177,138,129,99,151,53,131,147,185,161,194,84,124,159,95,127,75,
+  51,225,171,192,184,216,194,77,114,144,98,116,74,65,144,142,123,162,65,61,86,110,97,168,197,109,65,
+  83,211,158,77,117,77,147,107,111,61,40,49,51,44,53,99,117,127,111,152,63,87,76,118,57,60,34,
+  25,28,29,62,66,61,44,62,51,105,106,59,26,49,57,18,64,49,59,69,42,10,32,60,39,46,35,
+  7,31,27,28,25,23,20,20,16,17,20,8,5,3,3,11,9,8,16,23,27,19,15,29,27,15,9,
+  47,61,80,31,59,20,43,39,59,40,75,30,28,21,61,76,95,84,40,81,45,31,26,52,13,24,17,
+  62,158,112,137,106,139,206,174,116,98,79,65,158,83,129,29,41,59,160,139,173,92,139,157,82,139,83,
+  81,157,129,106,132,147,95,47,103,114,111,145,89,27,95,151,163,167,88,111,108,100,149,201,143,212,176,
+  83,143,105,137,171,81,147,89,118,69,71,61,54,35,107,106,89,116,73,33,27,66,39,79,74,27,15,
+  33,68,20,59,42,43,79,53,44,103,116,98,102,40,89,100,105,111,96,99,83,49,59,89,78,61,44,
+  95,159,147,184,233,155,137,51,181,133,190,115,128,60,195,167,118,90,61,31,38,117,97,103,108,153,99,
+  149,205,196,121,168,74,198,132,151,112,168,39,88,79,141,115,148,112,121,108,134,104,112,140,102,87,49,
+  59,78,56,143,78,98,98,124,88,123,166,101,112,79,148,59,109,151,105,87,109,28,54,57,70,86,57,
+  71,228,114,101,226,143,110,89,126,82,111,43,59,17,37,59,62,55,115,77,159,138,86,173,148,177,107,
+  82,197,80,64,106,58,84,133,110,131,143,113,249,81,159,151,301,309,167,151,138,59,136,147,151,197,92,
+  17,21,17,45,28,51,27,36,22,40,127,68,62,45,52,10,51,61,55,81,92,24,67,64,33,63,37,
+  35,45,60,37,55,52,27,28,26,38,132,61,29,14,20,56,55,77,59,49,49,59,60,106,49,79,81,
+  21,16,17,43,30,21,19,29,25,12,29,15,34,11,26,32,39,33,4,15,12,8,8,18,7,5,2]
+
+def costAtKey (k : ℕ) := costs[k]!
+
 private def ValidCode (x : Fin 6 → Fin 3) (z : ℕ) : Prop :=
   let gs := List.ofFn (unpackGates z)
   ¬(labels gs).Nodup ∧ (∀ j : Fin 6, prefixValue gs j.succ.val=obs (x j)) ∧
     ∀ c : Fin 3, cost c gs ≤ min (laterLimit x)
       (min (if x 3=x 2 then fourthLimit (x 4-x 3) (x 5-x 4) else 309)
-        (if x 2=x 1 then thirdLimit (x 3-x 2) (x 4-x 3) (x 5-x 4) else 309))
+        (if x 2=x 1 then thirdLimit (x 3-x 2) (x 4-x 3) (x 5-x 4) else 309)) ∧ cost c gs=costAtKey (key x)
 
 private instance (x : Fin 6 → Fin 3) (z : ℕ) : Decidable (ValidCode x z) :=
-  inferInstanceAs (Decidable (¬_ ∧ (∀ _ : Fin 6, _=_) ∧ ∀ _ : Fin 3, _≤_))
+  inferInstanceAs (Decidable (¬_ ∧ (∀ _ : Fin 6, _=_) ∧ ∀ _ : Fin 3, _≤_ ∧ _=_))
 
 private def trits (i : ℕ) (j : Fin 6) : Fin 3 := ⟨(i/3^j.val)%3,Nat.mod_lt _ (by decide)⟩
 
@@ -199,9 +230,12 @@ theorem covers (a : Fin 6 → Gate) (ws : List Window) (pass : tests (List.ofFn 
     tests (List.ofFn (gatesFor (shadow (List.ofFn a)))) ws :=
   covers_map color (by decide) (by decide) a ws pass
 
+theorem recorded_cost (x : Fin 6 → Fin 3) (c : Fin 3) :
+    cost c (List.ofFn (gatesFor x))=costAtKey (key x) := ((validated x).2.2 c).2
+
 private theorem later_bound (x : Fin 6 → Fin 3) (c : Fin 3) :
     cost c (List.ofFn (gatesFor x))≤laterLimit x :=
-  ((validated x).2.2 c).trans (min_le_left ..)
+  ((validated x).2.2 c).1.trans (min_le_left ..)
 
 theorem bounds (x : Fin 6 → Fin 3) (c : Fin 3) :
     ¬(labels (List.ofFn (gatesFor x))).Nodup ∧ cost c (List.ofFn (gatesFor x))≤309 :=
@@ -223,11 +257,11 @@ theorem penultimate_bound (x : Fin 6 → Fin 3) (h : x 4=x 3) (c : Fin 3) :
 
 theorem fourth_bound (x : Fin 6 → Fin 3) (h : x 3=x 2) (c : Fin 3) :
     cost c (List.ofFn (gatesFor x))≤fourthLimit (x 4-x 3) (x 5-x 4) := by
-  simpa only [gatesFor,ite_eq_left h] using (((validated x).2.2 c).trans (min_le_right ..)).trans (min_le_left ..)
+  simpa only [gatesFor,ite_eq_left h] using (((validated x).2.2 c).1.trans (min_le_right ..)).trans (min_le_left ..)
 
 theorem third_bound (x : Fin 6 → Fin 3) (h : x 2=x 1) (c : Fin 3) :
     cost c (List.ofFn (gatesFor x))≤thirdLimit (x 3-x 2) (x 4-x 3) (x 5-x 4) := by
   simpa only [gatesFor,ite_eq_left h] using
-    (((validated x).2.2 c).trans (min_le_right ..)).trans (min_le_right ..)
+    (((validated x).2.2 c).1.trans (min_le_right ..)).trans (min_le_right ..)
 
 end D5.S3.Geometry.AngularReadouts.TernaryWindowWitness
