@@ -15,7 +15,7 @@ set_option autoImplicit false
 variable {n : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
 
 private def slotIndex (s : Name) : Fin 3 := if s.val.2=1 then 0 else if s.val.2=2 then 1 else 2
-private def digit (a b : Fin 9) : Fin 3 := ![0,0,1,0,2,2,0,1,0] (b-a)
+def digit (a b : Fin 9) : Fin 3 := ![0,0,1,0,2,2,0,1,0] (b-a)
 
 def assign (W : Fin 3 → R) (p : Fin n × Name) : R :=
   if ThreeSlotColoring.keep p.2 then W (slotIndex p.2) else 0
@@ -23,9 +23,12 @@ def assign (W : Fin 3 → R) (p : Fin n × Name) : R :=
 def weight (W : Fin 3 → R) (a b : Fin 9) : R :=
   if residue3 a=residue3 b then 0 else W (digit a b)
 
-private theorem eval_step (W : Fin 3 → R) (p : Path n) (i : Fin n) :
-    aeval (assign W) (stepWeight (fun j g => X (R:=ℚ) (j,name (slot g))) p i) =
-      weight W (p i.castSucc) (p i.succ) := by
+def atFrame (U : Fin n → Fin 3 → R) (p : Fin n × Name) := assign (U p.1) p
+
+private theorem eval_step (U : Fin n → Fin 3 → R) (p : Path n) (i : Fin n) :
+    aeval (atFrame U) (stepWeight (fun j g => X (R:=ℚ) (j,name (slot g))) p i) =
+      weight (U i) (p i.castSucc) (p i.succ) := by
+  let W := U i
   let a := p i.castSucc
   let b := p i.succ
   have matchSlot : ∀ x y : Fin 9, ∀ g : Gate, accumulate x g=y →
@@ -56,13 +59,16 @@ theorem pair (W : Fin 3 → R) (a b : Fin 9) (good : residue3 a ≠ residue3 b) 
   rw [eq]
   ring
 
-theorem paths (W : Fin 3 → R) (m : ℕ) (ws : List Window) :
-    aeval (assign W) (unrestricted (3*m) (compile m ws)) =
-      ∑ c : Path m, if allowed c ws then ∏ i : Fin m, triple W (c i.castSucc) (c i.succ) else 0 := by
+def interaction {m : ℕ} (U : Fin (3*m) → Fin 3 → R) (i : Fin m) (a b : Fin 9) :=
+  weight (U (frame i 0)) a b * weight (U (frame i 1)) b (a+6) * weight (U (frame i 2)) (a+6) b
+
+theorem frames (m : ℕ) (U : Fin (3*m) → Fin 3 → R) (ws : List Window) :
+    aeval (atFrame U) (unrestricted (3*m) (compile m ws)) =
+      ∑ c : Path m, if allowed c ws then ∏ i : Fin m, interaction U i (c i.castSucc) (c i.succ) else 0 := by
   classical
   rw [FreeSlotPrefixSum.polynomial,map_sum]
   trans ∑ p : Path (3*m), if allowed p (compile m ws) then
-    ∏ j : Fin (3*m), weight W (p j.castSucc) (p j.succ) else 0
+    ∏ j : Fin (3*m), weight (U j) (p j.castSucc) (p j.succ) else 0
   · apply Finset.sum_congr rfl
     intro p _
     unfold score allowed
@@ -71,12 +77,17 @@ theorem paths (W : Fin 3 → R) (m : ℕ) (ws : List Window) :
     apply Finset.sum_congr rfl
     intro c _
     split
-    · rw [frame_product (fun j => weight W (expand c j.castSucc) (expand c j.succ))]
+    · rw [frame_product (fun j => weight (U j) (expand c j.castSucc) (expand c j.succ))]
       apply Finset.prod_congr rfl
       intro i _
       simp only [Fin.prod_univ_three,(payload c i).1,(payload c i).2,(helpers c i).1,
-        (helpers c i).2.1,(helpers c i).2.2.1,(helpers c i).2.2.2,triple,mul_assoc]
+        (helpers c i).2.1,(helpers c i).2.2.1,(helpers c i).2.2.2,interaction,mul_assoc]
     · rfl
+
+theorem paths (W : Fin 3 → R) (m : ℕ) (ws : List Window) :
+    aeval (assign W) (unrestricted (3*m) (compile m ws)) =
+      ∑ c : Path m, if allowed c ws then ∏ i : Fin m, triple W (c i.castSucc) (c i.succ) else 0 :=
+  frames m (fun _ => W) ws
 
 theorem evaluation (W : Fin 3 → R) (es : Edges n) :
     aeval (assign W) (unrestricted (3*ThreeSlotColoring.logical es) (ThreeSlotColoring.checks es)) =
