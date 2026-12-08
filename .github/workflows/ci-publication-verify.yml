@@ -10,6 +10,10 @@ on:
         type: choice
         options: [complete, partial, none, legacy, auto, release, parallel, compile-only]
         required: true
+      pv217_recovery:
+        description: Resume the authenticated historical #217 compiler inputs
+        type: boolean
+        default: false
       volume_test_id:
         description: Shared identifier for two verification snapshots using reusable physical volumes
         type: string
@@ -55,7 +59,7 @@ jobs:
     uses: ./.github/workflows/ci-lean-release-compile.yml
     with:
       source: ${{ github.sha }}
-      strategy: ${{ inputs.mode }}
+      strategy: ${{ inputs.pv217_recovery && github.ref_name == 'integration-ci-pv217-21b6e9d2c0d23f9d94b5bad5a28f954a-tests' && 'parallel' || inputs.mode }}
       publication-mode: verification
       sparse-volume: ${{ inputs.sparse_release && inputs.volume_test_id || '' }}
       indexed: ${{ vars.LEAN_CACHE_SHARDS_REF == github.ref_name }}
