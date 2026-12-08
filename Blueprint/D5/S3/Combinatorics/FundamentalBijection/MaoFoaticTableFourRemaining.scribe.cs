@@ -7,6 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.FundamentalBijection;
 internal sealed class MaoFoaticTableFourRemainingDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.";
+    private const string Shared = "D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/PermutationPatterns/mao2026foatic");
 
@@ -15,7 +16,10 @@ internal sealed class MaoFoaticTableFourRemainingDocument : IScribeDocumentDefin
         H("Mao's remaining telescoping identities for inversion and rotation"),
         Blocks(
             Paragraph(Text("For every positive paper size N, Lean uses Fin (n + 1) with N = n + 1. Each paper label is its Lean index plus one. The canonical Foata map F begins each cycle at its maximum and concatenates all cycles, including fixed points, in increasing order of their maxima. Its inverse cuts the word at left-to-right maxima.")),
-            Paragraph(Text("Write I for permutation inversion and J for label reversal. Use MaoFoaticTableFour.rotation for the paper's half-turn Q², MaoFoaticTableFour.antidiagonal for D, and MaoFoaticTableFour.foatic for the ordered pair of actions. A and B are the first and last fixed-point indicators.")),
+            Paragraph(Text("Write I for permutation inversion and J for label reversal. The paper's half-turn Q² is "),
+                Ref(Shared + "rotation"), Text(", the antidiagonal reflection D is "),
+                Ref(Shared + "antidiagonal"), Text(", and the composition for an ordered pair of actions is "),
+                Ref(Shared + "foatic"), Text(". A and B are the first and last fixed-point indicators.")),
             Definition("conjugatedInversion", "Inverting the Foata word", "V applies F, then I, then the inverse of F."),
             Definition("conjugatedRotation", "Rotating the Foata word", "U applies F, then Q², then the inverse of F."),
             Definition("inversionDihedral", "The inversion–dihedral Foatic action", "T6 uses the ordered pair (I, D), applying V followed by D."),

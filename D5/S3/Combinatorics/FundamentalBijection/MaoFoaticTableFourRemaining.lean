@@ -22,7 +22,8 @@ namespace D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFourRemaining
 open Equiv Equiv.Perm
 open D5.S3.Combinatorics.FundamentalBijection
 open D5.S3.Combinatorics.FundamentalBijection.MaoFoatic
-open MaoFoaticTableFour (antidiagonal foatic rotation)
+open _root_.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour
+  (antidiagonal foatic rotation)
 
 variable {n : ℕ}
 
@@ -184,8 +185,10 @@ private theorem descending_edge_iff_adjacent (p : Perm (Fin (n + 1))) {a b : Fin
 @[simp] private theorem conjugatedRotation_involutive (p : Perm (Fin (n + 1))) :
     conjugatedRotation (conjugatedRotation p) = p := by
   simp only [conjugatedRotation, foataForward_foataInverse]
-  rw [show rotation (rotation (foataForward p)) = foataForward p by ext i; simp,
-    foataInverse_foataForward]
+  have h : rotation (rotation (foataForward p)) = foataForward p := by
+    ext i
+    simp
+  rw [h, foataInverse_foataForward]
 
 /-- Reverse-complement sends the descending edge `(a,b)` to `(J(b),J(a))`. -/
 private theorem descending_edge_conjugatedRotation (p : Perm (Fin (n + 1))) {a b : Fin (n + 1)}
