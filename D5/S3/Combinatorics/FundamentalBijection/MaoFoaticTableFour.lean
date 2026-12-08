@@ -2,9 +2,9 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour
    mirror-E: none(waiver:pointwise-foatic-telescoping-identities)
-   anchors: [mathlib/module/Mathlib.GroupTheory.Perm.Cycle.Concrete, mathlib/module/Mathlib.Data.Fin.Rev]
+   anchors: [mathlib/module/Mathlib.GroupTheory.Perm.Cycle.Concrete]
    utility: none
-   digest: Endpoint exchange, adjacent extreme letters, and the full cycle count give five of Mao's Foatic telescoping identities. -/
+   digest: Five Foatic telescoping identities follow from endpoint and cycle statistics. -/
 
 import D5.S3.Combinatorics.FundamentalBijection.MaoFoatic
 
@@ -35,8 +35,11 @@ def foatic (X Y : P → P) (p : P) : P := Y (foataInverse (X (foataForward p)))
 /-- The integer indicator of the maximum position having the minimum value. -/
 def lastToFirst (p : P) : ℤ := if p top = 0 then 1 else 0
 
+local instance (p : P) : DecidableRel (SameCycle.setoid p).r :=
+  inferInstanceAs (DecidableRel p.SameCycle)
+
 /-- The number of cycles, including singleton cycles, counted as classes of `SameCycle`. -/
-def cycleCount (p : P) : ℕ := Fintype.card (Quotient p.SameCycle.setoid)
+def cycleCount (p : P) : ℕ := Fintype.card (Quotient (SameCycle.setoid p))
 
 /-- The integer indicator of exactly one cycle. -/
 def oneCycle (p : P) : ℤ := if cycleCount p = 1 then 1 else 0
@@ -46,7 +49,7 @@ private theorem rotation_first_eq_first (w : P) : rotation w 0 = 0 ↔ w top = t
   rw [Fin.rev_zero, Fin.rev_eq_iff, Fin.rev_zero]
 
 private theorem rotation_last_eq_last (w : P) : rotation w top = top ↔ w 0 = 0 := by
-  change (w top.rev).rev = top ↔ _
+  change (w (top).rev).rev = top ↔ _
   rw [Fin.rev_last, Fin.rev_eq_iff, Fin.rev_last]
 
 private theorem inverse_first (w : P) : foataInverse w 0 = 0 ↔ w 0 = 0 := by
@@ -69,7 +72,7 @@ private theorem cycleMaxima_last (p : P) :
   obtain ⟨pre, post, hsplit⟩ := List.append_of_mem (mem_cycleMaxima.mpr hmax)
   have hs := cycleMaxima_sorted p
   rw [hsplit, List.pairwise_append, List.pairwise_cons] at hs
-  have hnil : post = [] := List.eq_nil_iff_forall_notMem.mpr fun y hy =>
+  have hnil : post = [] := List.eq_nil_iff_forall_not_mem.mpr fun y hy =>
     (not_lt_of_ge (Fin.le_last y)) (hs.2.1.1 y hy)
   exact ⟨pre, by simpa [hnil] using hsplit⟩
 
@@ -93,7 +96,7 @@ private theorem last_cycle_tail (p : P) (h : p top ≠ top) :
     have hnd := cycleWord_nodup p top
     rw [he] at hnd
     rw [List.formPerm_apply_head _ _ _ hnd] at happly
-    exact ⟨ys, by rw [happly]⟩
+    exact ⟨ys, he.trans (congrArg (fun x => top :: x :: ys) happly)⟩
 
 /-- Consecutive entries of a permutation word are indexed by successive natural positions. -/
 private def adjacent (w : P) (a b : Fin (n + 1)) : Prop :=
@@ -107,18 +110,16 @@ private theorem rotation_adjacent (w : P) (a b : Fin (n + 1)) :
     rintro ⟨i, hi, hx, hy⟩
     refine ⟨n - (i + 1), by omega, ?_, ?_⟩
     · change (v (⟨n - (i + 1), _⟩ : Fin (n + 1)).rev).rev = y.rev
-      congr 2
-      · exact hy
-      · apply Fin.ext
-        simp only [Fin.val_rev]
-        omega
+      rw [show (⟨n - (i + 1), by omega⟩ : Fin (n + 1)).rev =
+          ⟨i + 1, hi⟩ from Fin.ext (by simp only [Fin.val_rev]; omega), hy]
     · change (v (⟨n - (i + 1) + 1, _⟩ : Fin (n + 1)).rev).rev = x.rev
       rw [show (⟨n - (i + 1) + 1, by omega⟩ : Fin (n + 1)).rev =
           ⟨i, by omega⟩ from Fin.ext (by simp only [Fin.val_rev]; omega), hx]
   constructor
   · intro h
     have hr : rotation (rotation w) = w := by
-      ext i
+      apply Equiv.ext
+      intro i
       change ((w i.rev.rev).rev).rev = w i
       simp
     simpa only [hr, Fin.rev_rev] using transport (rotation w) b.rev a.rev h
@@ -154,7 +155,7 @@ private theorem canonical_adjacent_iff (p : P) (hn : 0 < n) :
     have hmax : foataForward p ⟨pre.length, by omega⟩ = top := by
       simp [forward_at, hw, List.getElem_append_right]
     have hnext : foataForward p ⟨pre.length + 1, by omega⟩ = p top := by
-      simp [forward_at, hw, List.getElem_append_right, Nat.add_sub_cancel_left]
+      simp [forward_at, hw, List.getElem_append_right]
     constructor
     · rintro ⟨i, hi, he, hz⟩
       have hi' := congrArg Fin.val ((foataForward p).injective (he.trans hmax.symm))
@@ -175,12 +176,12 @@ private theorem lastToFirst_foataRotation (p : P) :
     simp only [lastToFirst, h]
   · have hn' : n = 0 := by omega
     subst n
-    simp only [lastToFirst, Subsingleton.elim (_ : Fin 1) (0 : Fin 1), if_true]
+    simp only [lastToFirst, Subsingleton.elim (_ : Fin 1) (0 : Fin 1), ite_true]
 
 private theorem cycleCount_eq_one_iff (p : P) :
     cycleCount p = 1 ↔ ∀ y, p.SameCycle top y := by
   rw [cycleCount, Fintype.card_eq_one_iff]
-  let q : Fin (n + 1) → Quotient p.SameCycle.setoid := Quotient.mk _
+  let q : Fin (n + 1) → Quotient (SameCycle.setoid p) := Quotient.mk _
   constructor
   · rintro ⟨c, hc⟩ y
     exact Quotient.exact ((hc (q top)).trans (hc (q y)).symm)
@@ -189,6 +190,7 @@ private theorem cycleCount_eq_one_iff (p : P) :
 
 private theorem rotation_cycleCount (p : P) : cycleCount (rotation p) = cycleCount p := by
   have hconj : rotation p = Fin.revPerm * p * (Fin.revPerm : P)⁻¹ := rfl
+  unfold cycleCount
   apply Fintype.card_congr
   apply Quotient.congr (Fin.revPerm : P)
   intro x y
@@ -220,7 +222,7 @@ private theorem canonical_first_eq_max (p : P) :
     rw [hw, hempty, List.nil_append, ← htail] at hy
     exact mem_cycleWord.mp hy
   · intro h
-    have hnil : pre = [] := List.eq_nil_iff_forall_notMem.mpr fun x hx => by
+    have hnil : pre = [] := List.eq_nil_iff_forall_not_mem.mpr fun x hx => by
       have hmx := mem_cycleMaxima.mp (hpre ▸ List.mem_append_left [top] hx)
       have he := le_antisymm (Fin.le_last x) (hmx top (h x).symm)
       have hsorted := cycleMaxima_sorted p
@@ -241,7 +243,7 @@ theorem table4_row3 (p : P) :
     simp [fix, lastToFirst, complement, Fin.rev_eq_iff]
   have hK : lastToFirst (complement u) = fix p 0 := by
     simpa [lastToFirst, fix, complement, Fin.rev_eq_iff] using
-      (show fix u top = fix p 0 by simp only [fix, endpoints_foataRotation p |>.2])
+      (show fix u top = fix p 0 by simp only [fix, u, (endpoints_foataRotation p).2])
   change _ = (-fix p top - lastToFirst p) - (-fix (complement u) top - lastToFirst (complement u))
   rw [hB, hK, show lastToFirst u = lastToFirst p from lastToFirst_foataRotation p]
   omega
@@ -254,17 +256,17 @@ theorem table4_row4 (p : P) :
   let u := foataInverse (rotation (foataForward p))
   have hA : fix (reversal u) 0 = lastToFirst u := by simp [fix, lastToFirst, reversal]
   have hK : lastToFirst (reversal u) = fix p top := by
-    change (if u top.rev = 0 then 1 else 0) = _
+    change (if u (top).rev = 0 then 1 else 0) = _
     rw [Fin.rev_last]
-    simp only [u, endpoints_foataRotation p |>.1, fix]
+    simp only [u, (endpoints_foataRotation p).1, fix]
   change _ = (fix p 0 + lastToFirst p) - (fix (reversal u) 0 + lastToFirst (reversal u))
   rw [hA, hK, show lastToFirst u = lastToFirst p from lastToFirst_foataRotation p]
   omega
 
 /-- Table 4, row 7, with the published function `A`. -/
 theorem table4_row7 (p : P) :
-    fix p 0 - fix p top = fix p 0 - fix (foatic antidiagonal Perm.symm p) 0 := by
-  have h : (foatic antidiagonal Perm.symm p) 0 = 0 ↔ p top = top := by
+    fix p 0 - fix p top = fix p 0 - fix (foatic antidiagonal Equiv.symm p) 0 := by
+  have h : (foatic antidiagonal Equiv.symm p) 0 = 0 ↔ p top = top := by
     change (foataInverse (rotation (foataForward p).symm)).symm 0 = 0 ↔ _
     rw [inversion_fixed, inverse_first, rotation_first_eq_first, inversion_fixed,
       canonical_ends_max_iff_fixes_max]
@@ -273,8 +275,8 @@ theorem table4_row7 (p : P) :
 /-- Table 4's caption proposes `−B` as a second function for row 7. -/
 theorem table4_row7_alternate (p : P) :
     fix p 0 - fix p top =
-      -fix p top - (-fix (foatic antidiagonal Perm.symm p) top) := by
-  have h : (foatic antidiagonal Perm.symm p) top = top ↔ p 0 = 0 := by
+      -fix p top - (-fix (foatic antidiagonal Equiv.symm p) top) := by
+  have h : (foatic antidiagonal Equiv.symm p) top = top ↔ p 0 = 0 := by
     change (foataInverse (rotation (foataForward p).symm)).symm top = top ↔ _
     rw [inversion_fixed, inverse_last, rotation_last_eq_last, inversion_fixed,
       canonical_starts_first_iff_fixes_first]
@@ -312,7 +314,7 @@ theorem table4_row9 (p : P) :
   have hA : fix (rotation u) 0 = oneCycle p := by
     have h : rotation u 0 = 0 ↔ cycleCount p = 1 := by
       rw [rotation_first_eq_first, inverse_last]
-      change foataForward p top.rev = top ↔ _
+      change foataForward p (top).rev = top ↔ _
       rw [Fin.rev_last, canonical_first_eq_max]
     simp only [fix, oneCycle, h]
   have hE : oneCycle (rotation u) = fix p top := by
