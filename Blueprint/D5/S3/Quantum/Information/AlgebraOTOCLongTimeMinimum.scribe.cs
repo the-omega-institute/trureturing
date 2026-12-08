@@ -209,6 +209,24 @@ internal sealed class AlgebraOTOCLongTimeMinimumDocument : IScribeDocumentDefini
                     + " conditions](../../../../../Library/HilbertOperators/zanardilewis2026observableleakage.md#exact-maxima-with-a-scalar-sector)"
                     + " · [Reviewed proofs and Lean"
                     + " targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7504055940)")))),
+            new DocumentBlock.Section(H("Certified scalar-sector saturation in dimensions 4, 6 and 8"), Blocks(
+                Paragraph(Text("For d=4,6,8, the full-orbit maximum for A=(I_d ⊗ M_d) ⊕ C on C^(d²+1) is 1−1/(d²+1), giving 16/17, 36/37 and"
+                    + " 64/65. Use K=Z_d for d=4,6 and K=(Z_2)^3 for d=8, with G=K × K̂, N=d² and r=1/√(N+1). Certified phases satisfy"
+                    + " λ(0)=r, |λ(g)|=1 off zero and |(Wλ)_χ|=Nr for the unnormalized character matrix W. The unitary Fourier"
+                    + " normalization W/d therefore has modulus dr.")),
+                Paragraph(Text("The linked rational centers use z_j=s_j(1+ix_j)/(1−ix_j), with rational x_j and signs s_j. Let f(θ) collect"
+                    + " the nontrivial-row values |W(r,(z_j exp(iθ_j))_j)|²−N²/(N+1). With J′₀ the rational approximate center"
+                    + " Jacobian, enclosure bounds on ‖θ‖∞≤R=10^−7 and a rational preconditioner B certify ‖I−BJ′₀‖∞<1/100,"
+                    + " ‖Bf(0)‖∞<R/10 and sup ‖I−BDf(θ)‖∞<1/10. Thus θ↦θ−Bf(θ) contracts the cube into itself and has an exact zero."
+                    + " Parseval supplies the omitted trivial row. The independent audit reproduced all three certificates with a"
+                    + " separately computed preconditioner.")),
+                Paragraph(Text("With b_g=vec(W_g)/√d, take T=Σ_g λ(g)|b_g⟩⟨b_g| and pair b_0 with the scalar sector by [[r,dr],[dr,−r]]. The"
+                    + " Weyl regular representation and Bell marginals give all four unnormalized Choi targets J_11=d²r²I_(d²),"
+                    + " J_12=J_21=dr²I_d and J_22=r². These attain the dimension bound. The same Fourier vectors give bordered"
+                    + " group-developed complex Hadamard cores on G. Publication priority remains unestablished. Lean targets are the"
+                    + " reusable contraction criterion, finite rational comparisons and Weyl-to-Choi realization. [Exact certificates,"
+                    + " verifier and"
+                    + " proof](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7507510229)")))),
             new DocumentBlock.Section(H("Scalar-sector saturation from a Paley-type partial difference set"), Blocks(
                 Paragraph(Text("Let K be finite abelian of odd order d ≥ 3. If G = K × K̂ has a regular Paley-type partial difference set"
                     + " with parameters (d², (d² − 1)/2, (d² − 5)/4, (d² − 1)/4), then (I_d ⊗ M_d) ⊕ C has a quasi-orthogonal"
