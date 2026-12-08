@@ -8,7 +8,7 @@ internal sealed class AsgarliGhiocaCommonTargetRefutationDocument : IScribeDocum
 {
     private const string Module = "D5/S1/Dynamics/PeriodicOrbits/AsgarliGhiocaCommonTargetRefutation";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Dynamics/asgarlighioca2026collision");
+        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/asgarlighioca2026collision");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A degree-twelve polynomial in characteristic two has no common-target parameter.",
