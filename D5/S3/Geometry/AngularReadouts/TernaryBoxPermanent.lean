@@ -21,17 +21,13 @@ private def splitWord (a : Fin 6 → Gate) : WordIndex 5 := (a 0,fun i => a i.su
 private theorem split_gates (a : Fin 6 → Gate) : gatesOf (splitWord a)=List.ofFn a := by
   rw [List.ofFn_succ]; rfl
 
-/-- Every accepted six-frame record must be cheaper to admit than its
-    repeated-slot witness, for any permanent projection at capacity. -/
-theorem before_repeat (cap : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
+/-- Every repeating certificate that passes the windows must lie outside the box. -/
+theorem certificate_outside (cap : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
     (e : Fin v → Cell 6 →₀ ℕ) (q : Fin v → ℚ)
     (eq : aeval (fun j => monomial (e j) (q j)) (BoxCoefficientTickets.polynomial cap 18 c ws row)=
-      Statement.perm ℚ 6) (a : WordIndex 5) (ha : a∈kept cap 5 c ws) :
-    cap<cost c (List.ofFn (gatesFor (shadow (gatesOf a)))) := by
+      Statement.perm ℚ 6) (x : Fin 6 → Fin 3) (pass : tests (List.ofFn (gatesFor x)) ws) :
+    cap<cost c (List.ofFn (gatesFor x)) := by
   obtain ⟨_,_,clean⟩ := matching_records cap c ws row e q eq
-  let orig : Fin 6 → Gate := Fin.cons (α:=fun _ => Gate) a.1 a.2
-  have origGs : List.ofFn orig=gatesOf a := by simp [orig,gatesOf,List.ofFn_succ]
-  let x := shadow (gatesOf a)
   let b := splitWord (gatesFor x)
   have wrong := (bounds x c).1
   by_contra! fit
@@ -42,13 +38,25 @@ theorem before_repeat (cap : ℕ) (c : Fin 3) (ws : List Window) (row : Slot →
   change tests (gatesOf (splitWord (gatesFor x))) ws ∧ _
   simp only [b,split_gates]
   constructor
-  · have old := (kept_iff (cap:=cap) (N:=5) (c:=c) (ws:=ws) (a:=a) |>.mp (by with_reducible exact ha)).1
-    rw [← origGs] at old
-    simpa only [x,origGs] using covers orig ws old
+  · exact pass
   · let r := address c (List.ofFn (gatesFor x))
     change r.1≤cap ∧ r.2.1≤cap ∧ r.2.2≤cap
     change max r.1 (max r.2.1 r.2.2)≤cap at fit
     simpa only [max_le_iff] using fit
+
+/-- Every accepted six-frame record must be cheaper to admit than its
+    repeated-slot witness, for any permanent projection at capacity. -/
+theorem before_repeat (cap : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
+    (e : Fin v → Cell 6 →₀ ℕ) (q : Fin v → ℚ)
+    (eq : aeval (fun j => monomial (e j) (q j)) (BoxCoefficientTickets.polynomial cap 18 c ws row)=
+      Statement.perm ℚ 6) (a : WordIndex 5) (ha : a∈kept cap 5 c ws) :
+    cap<cost c (List.ofFn (gatesFor (shadow (gatesOf a)))) := by
+  apply certificate_outside cap c ws row e q eq
+  let orig : Fin 6 → Gate := Fin.cons (α:=fun _ => Gate) a.1 a.2
+  have origGs : List.ofFn orig=gatesOf a := by simp [orig,gatesOf,List.ofFn_succ]
+  have pass := (kept_iff (cap:=cap) (N:=5) (c:=c) (ws:=ws) (a:=a)).mp (by with_reducible exact ha)
+  rw [← origGs]
+  exact covers orig ws (origGs ▸ pass.1)
 
 /-- Such a projection at any positive frame depth would need cap below 309. -/
 theorem cap_bound (cap N : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)

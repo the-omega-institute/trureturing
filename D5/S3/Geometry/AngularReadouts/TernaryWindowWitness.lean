@@ -160,19 +160,24 @@ def color (u : Fin 9) : Fin 3 := ⟨(u-1).val/3,by omega⟩
 
 def shadow (gs : List Gate) (j : Fin 6) := color (prefixValue gs j.succ.val)
 
-theorem covers (a : Fin 6 → Gate) (ws : List Window) (pass : tests (List.ofFn a) ws) :
-    tests (List.ofFn (gatesFor (shadow (List.ofFn a)))) ws := by
-  let x := shadow (List.ofFn a)
+theorem covers_map (f : Fin 9 → Fin 3) (start : f 1=0)
+    (keep : ∀ u v k, 1+v-u=obs k → 1+obs (f v)-obs (f u)=obs k)
+    (a : Fin 6 → Gate) (ws : List Window) (pass : tests (List.ofFn a) ws) :
+    tests (List.ofFn (gatesFor (fun j : Fin 6 => f (prefixValue (List.ofFn a) j.succ.val)))) ws := by
+  let x := fun j : Fin 6 => f (prefixValue (List.ofFn a) j.succ.val)
   have good := validated x
-  have all (j : Fin 7) : trace (gatesFor x) j=obs (color (trace a j)) := by
+  have all (j : Fin 7) : trace (gatesFor x) j=obs (f (trace a j)) := by
     refine Fin.cases ?_ (fun i => good.2.1 i) j
-    simp only [trace,prefixValue,Fin.val_zero,List.take_zero,List.foldl_nil]
-    decide
-  have keep : ∀ (u v : Fin 9) (k : Fin 3), 1+v-u=obs k → 1+obs (color v)-obs (color u)=obs k := by decide
+    simp only [trace,prefixValue,Fin.val_zero,List.take_zero,List.foldl_nil,start]; decide
   apply (checked _ ws).mp
   intro w hw
+  change endpoint (trace (gatesFor x)) w
   rw [endpoint,all,all]
   exact keep _ _ _ ((checked _ ws).mpr pass w hw)
+
+theorem covers (a : Fin 6 → Gate) (ws : List Window) (pass : tests (List.ofFn a) ws) :
+    tests (List.ofFn (gatesFor (shadow (List.ofFn a)))) ws :=
+  covers_map color (by decide) (by decide) a ws pass
 
 theorem bounds (x : Fin 6 → Fin 3) (c : Fin 3) :
     ¬(labels (List.ofFn (gatesFor x))).Nodup ∧ cost c (List.ofFn (gatesFor x))≤309 :=
