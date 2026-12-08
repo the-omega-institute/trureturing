@@ -760,7 +760,7 @@ private theorem mix_stats {d : ℕ} {a b : Fin d → ℝ} {w : ℝ} (ha : simple
 /-- The possible scaled coordinate fourth moments are exactly the unit-simplex energy
 interval. Each of the three boundary formulas gives the greatest actual closed tail,
 attained by a mixture of two signed-permutation orbit laws on the unit sphere. -/
-theorem sharp_closed_tail {d : ℕ} (hd : 2 ≤ d) (i : Fin d) {t : ℝ} (ht : 0 < t)
+theorem sharp_closed_tail {d : ℕ} (i : Fin d) {t : ℝ} (ht : 0 < t)
     (ht₁ : t ≤ 1) (c : ℝ) :
     (∀ μ : Measure (Fin d → ℝ), SphereLaw μ →
       (d : ℝ)*(∫ x, (x i)^4 ∂μ) = c → c ∈ Icc (1/(d : ℝ)) 1) ∧
@@ -773,7 +773,7 @@ theorem sharp_closed_tail {d : ℕ} (hd : 2 ≤ d) (i : Fin d) {t : ℝ} (ht : 0
         let μ := orbitMix a b w
         SphereLaw μ ∧ SignInvariant μ ∧
           (d : ℝ)*(∫ x, (x i)^4 ∂μ) = c ∧ tail μ i t = r/(d : ℝ)) := by
-  have hd₀ : 0 < d := by omega
+  have hd₀ : 0 < d := i.pos
   have hd' : 0 < (d : ℝ) := by exact_mod_cast hd₀
   refine ⟨?_, boundary_exists hd₀, ?_⟩
   · intro μ hm hc

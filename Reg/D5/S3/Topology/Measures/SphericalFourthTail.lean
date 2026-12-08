@@ -26,7 +26,7 @@ def constantOne : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {d : ℕ}, 2 ≤ d → ∀ (i : Fin d) {t : ℝ}, 0 < t → t ≤ 1 → ∀ c : ℝ,
+  Law R := ∀ {d : ℕ} (i : Fin d) {t : ℝ}, 0 < t → t ≤ 1 → ∀ c : ℝ,
     (∀ μ : Measure (Fin d → ℝ), SphereLaw μ →
       (d : ℝ)*(∫ x, (x i)^4 ∂μ) = c → c ∈ Icc (1/(d : ℝ)) 1) ∧
     (c ∈ Icc (1/(d : ℝ)) 1 → ∃ r, Boundary d t c r) ∧
@@ -53,10 +53,10 @@ private theorem constantOne_fails : ¬ arena.Law constantOne := by
     right
     right
     norm_num [hK, upperEnergy]
-  have sharp := (sharp_closed_tail (by omega) (0 : Fin 2) (by norm_num : (0 : ℝ) < 1)
+  have sharp := (sharp_closed_tail (0 : Fin 2) (by norm_num : (0 : ℝ) < 1)
     le_rfl 1).2.2 1 boundary
   obtain ⟨a, b, w, _, _, _, hm, _, hc, _⟩ := sharp.2
-  have bad := ((h (d := 2) (by omega) (0 : Fin 2) (t := 1) (by norm_num) le_rfl 1).2.2
+  have bad := ((h (0 : Fin 2) (t := 1) (by norm_num) le_rfl 1).2.2
     1 boundary).1 _ hm hc
   change (1 : ℝ) ≤ 1 / (2 : ℕ) at bad
   norm_num at bad
@@ -100,11 +100,11 @@ def tailAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.Topology.Measures.SphericalFourthTail
     definition := none
-    coordinates := #[0, 2, 3]
+    coordinates := #[0, 1, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body",
         "arg", "arg", "body", "body", "fn", "arg", "body", "body", "body", "fn", "arg"]
-      stateBinder := 9
+      stateBinder := 8
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

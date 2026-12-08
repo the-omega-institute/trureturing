@@ -14,16 +14,18 @@ internal sealed class SphericalFourthTailDocument : IScribeDocumentDefinition
                 DescribeId.Create("spherical-fourth-tail-sharp-closed-tail"),
                 DeclarationHandle.Create(Owner + "sharp_closed_tail"),
                 H("The closed threshold bound and its attaining spherical laws"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Estimation/bertsimaspopescu2005optimal")),
                 Blocks(
                     Paragraph(Text(
-                        "Fix an integer d ≥ 2, a coordinate i, and a real threshold 0 < t ≤ 1. " +
+                        "Fix a coordinate i in positive dimension d and a real threshold 0 < t ≤ 1. " +
                         "Let μ be a Borel probability measure on real d-tuples, with squared coordinate sum one " +
                         "almost surely and invariant under every coordinate permutation. Write c = d Eμ[Xᵢ⁴]. " +
                         "Its possible values are exactly [1/d, 1]. For each c in that interval the greatest " +
                         "probability of the closed event Xᵢ² ≥ t is r/d, where r is given by any applicable " +
                         "branch below. A mixture of at most two finite signed-permutation orbit laws on the unit " +
-                        "sphere attains the value at the specified c. Each coordinate sign flip preserves this mixture.")),
+                        "sphere attains the value at the specified c. Each coordinate sign flip preserves this mixture. " +
+                        "In dimension one, c = r = 1 and the signed orbit of 1 attains tail one.")),
                     Paragraph(Text(
                         "Let K be the largest natural j ≤ d with jt ≤ 1, and put " +
                         "U = (1 − (K − 1)t)² + (K − 1)t². For t > 1/d put " +
@@ -53,13 +55,11 @@ internal sealed class SphericalFourthTailDocument : IScribeDocumentDefinition
                         "K = 2 and U = 1/2, so the sharp tail is 3/5. The mixture uses weight 4/5 on the orbit " +
                         "of the squared profile (1/2, 1/2, 0) and weight 1/5 on the axis orbit. Both coordinates " +
                         "at 1/2 count. The corresponding second- and fourth-moment Markov bounds are 2/3 and 4/5. " +
-                        "If the law also has individual sign-flip symmetry, the frozen " +
+                        "For two distinct coordinates and a law with individual sign-flip symmetry, " +
                         "SphericalFourthDefect.fourth_moment_correction converts the axis–bisector difference Δ " +
                         "to c = 3/(d + 2) + 2d(d − 1)Δ/(d + 2).")),
                     Paragraph(Text(
-                        "The spherical boundary is the derivation preregistered in trureturing issue #41707. " +
-                        "Bertsimas and Popescu, Optimal Inequalities in Probability Theory, §2 " +
-                        "(doi:10.1137/S1052623401399903), provide the general moment optimization context. " +
+                        "The Library reference gives the general prescribed-moment optimization framework in §2. " +
                         "The proof uses Mathlib's sq_sum_le_card_mul_sum_sq and " +
                         "Finset.sum_sq_le_sq_sum_of_nonneg for the finite squared-sum estimates."))),
                 DescribeRole.Theorem))));
