@@ -47,7 +47,7 @@ private theorem turn_block (k : Block) (hk : k≠(0,0,0)) (p : Ray) :
     · simp only [turn,ne_eq,not_true_eq_false,ite_false,b,not_false_eq_true,ite_true,applyBlock,corner y b,zero_cycle]
   · simp only [turn,ne_eq,a,not_false_eq_true,ite_true,applyBlock,corner x a]
 
-private theorem rotate_raw (gs : List Gate) (c : Fin 3) :
+theorem rotate_raw (gs : List Gate) (c : Fin 3) :
     encode (word (blocksFor (c+1) gs))=cycle (encode (word (blocksFor c gs))) := by
   induction gs generalizing c with
   | nil => rfl
