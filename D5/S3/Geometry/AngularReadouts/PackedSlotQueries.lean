@@ -12,10 +12,10 @@ namespace D5.S3.Geometry.AngularReadouts.PackedSlotQueries
 open IntervalSlotReader IntervalTape IntervalRayColoring PackedRayFrames
 set_option autoImplicit false
 
-private def repeatResidue (n : ℕ) (x : Fin 9) : Fin 9 :=
+def repeatResidue (n : ℕ) (x : Fin 9) : Fin 9 :=
   ⟨(n*x.val)%9,Nat.mod_lt _ (by decide)⟩
 
-private theorem repeatResidue_eq (n : ℕ) (x : Fin 9) : repeatResidue n x=n • x := by
+theorem repeatResidue_eq (n : ℕ) (x : Fin 9) : repeatResidue n x=n • x := by
   induction n with
   | zero => simp [repeatResidue]
   | succ n ih =>
