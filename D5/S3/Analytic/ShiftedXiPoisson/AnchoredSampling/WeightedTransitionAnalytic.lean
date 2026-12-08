@@ -121,7 +121,7 @@ private theorem baselineCost_eq_expansion {α β x : ℝ} (hα : 0 ≤ α) (hβ 
   rw [hx_eq, Real.sqrt_sq hroot.le]
   ring
 
-private theorem baselineCost_deriv2_pos {α β x : ℝ}
+theorem baselineCost_deriv2_pos {α β x : ℝ}
     (hα : 0 < α) (hβ : 0 < β) (hx : x ∈ Ioo (0 : ℝ) 1) :
     0 < deriv (deriv (fun y => weightedCost α β α 1 y 1)) x := by
   let g := fun y => weightedCost α β α 1 y 1
@@ -203,9 +203,9 @@ private theorem analytic_product_branch {F : ℝ × (ℝ × ℝ) → ℝ × ℝ}
   exact hδ.mp hδz
 
 
-private abbrev Param := ℝ × (ℝ × ℝ)
+abbrev Param := ℝ × (ℝ × ℝ)
 
-private def signedCost (α β : ℝ) (p : Param) : ℝ :=
+def signedCost (α β : ℝ) (p : Param) : ℝ :=
   let δ := p.1
   let x := p.2.1
   let q := p.2.2
@@ -214,7 +214,7 @@ private def signedCost (α β : ℝ) (p : Param) : ℝ :=
   (8 - 2 * x) * ((A + α / (4 * v) - δ * ((1 + q) / (2 * v ^ 2))) /
     (1 - x - q ^ 2)) - 2 * A
 
-private def innerEquation (α β : ℝ) (p : Param) : ℝ :=
+def innerEquation (α β : ℝ) (p : Param) : ℝ :=
   deriv (fun x => signedCost α β (p.1, (x, p.2.2))) p.2.1
 
 private def outerDenom (α β x q : ℝ) : ℝ :=
@@ -234,7 +234,7 @@ private theorem signedCost_eq_weighted {α β δ x q : ℝ}
     signedCost α β (δ, (x, q)) = weightedCost α β (α - δ) 1 x (1 - q ^ 2) := by
   exact (weightedCost_root_slice hα hβ hδ hx hq hgap).symm
 
-private theorem signedCost_analytic {α β : ℝ} {p : Param}
+theorem signedCost_analytic {α β : ℝ} {p : Param}
     (hx : 0 < p.2.1) (hx₁ : p.2.1 < 1) (hgap : p.2.1 < 1 - p.2.2 ^ 2) :
     ContDiffAt ℝ ω (signedCost α β) p := by
   have hv := (hx.trans hgap).ne'
@@ -245,7 +245,7 @@ private theorem signedCost_analytic {α β : ℝ} {p : Param}
   simp only [one_mul]
   fun_prop (disch := first | exact hg | positivity | exact fun h => hv h)
 
-private theorem innerEquation_analytic {α β : ℝ} {p : Param}
+theorem innerEquation_analytic {α β : ℝ} {p : Param}
     (hx : 0 < p.2.1) (hx₁ : p.2.1 < 1) (hgap : p.2.1 < 1 - p.2.2 ^ 2) :
     ContDiffAt ℝ ω (innerEquation α β) p := by
   let f : Param → ℝ → ℝ := fun z x => signedCost α β (z.1, (x, z.2.2))
@@ -291,14 +291,14 @@ private theorem even_deriv_zero {f : ℝ → ℝ} (he : Function.Even f) :
   rw [hf, neg_zero] at h
   linarith
 
-private theorem innerEquation_baseline {α β x : ℝ} (hα : 0 < α) (hβ : 0 < β)
+theorem innerEquation_baseline {α β x : ℝ} (hα : 0 < α) (hβ : 0 < β)
     (hx : x ∈ Ioo (0 : ℝ) 1) :
     innerEquation α β (0, (x, 0)) = deriv (fun y => weightedCost α β α 1 y 1) x := by
   apply Filter.EventuallyEq.deriv_eq
   filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy
   simpa using signedCost_eq_weighted hα.le hβ.le hα.le hy.1 le_rfl (by simpa using hy.2)
 
-private theorem stationary_inner_axis {α β x : ℝ} (hα : 0 < α) (hβ : 0 < β)
+theorem stationary_inner_axis {α β x : ℝ} (hα : 0 < α) (hβ : 0 < β)
     (hx : x ∈ Ioo (0 : ℝ) 1) :
     ∃ d : ℝ, 0 < d ∧ HasDerivAt (fun y : ℝ => stationary α β (0, (y, 0))) (d, 0) x := by
   have hd := baselineCost_deriv2_pos hα hβ hx
@@ -310,7 +310,7 @@ private theorem stationary_inner_axis {α β x : ℝ} (hα : 0 < α) (hβ : 0 < 
   exact ((differentiableAt_of_deriv_ne_zero hd.ne').hasDerivAt.prodMk
     (hasDerivAt_const x (0 : ℝ))).congr_of_eventuallyEq hm
 
-private theorem stationary_outer_axis {α β x : ℝ} (hα : 0 < α) (hβ : 0 < β)
+theorem stationary_outer_axis {α β x : ℝ} (hα : 0 < α) (hβ : 0 < β)
     (hx : x ∈ Ioo (0 : ℝ) 1) :
     ∃ d : ℝ, 0 < d ∧ HasDerivAt (fun q : ℝ => stationary α β (0, (x, q))) (0, d) 0 := by
   have hs := (innerEquation_analytic (α := α) (β := β) hx.1 hx.2
@@ -333,7 +333,7 @@ private theorem stationary_outer_axis {α β x : ℝ} (hα : 0 < α) (hβ : 0 < 
   refine ⟨_, hpos, ?_⟩
   simpa [stationary] using hdx.prodMk hd
 
-private theorem inner_minimizer_stationary {α β δ : ℝ}
+theorem inner_minimizer_stationary {α β δ : ℝ}
     (hα : 0 < α) (hβ : 0 < β) (hδ : δ ≤ α) {z : ℝ × ℝ}
     (hz : z ∈ legalRatios)
     (hm : IsMinOn (fun p : ℝ × ℝ => weightedCost α β (α - δ) 1 p.1 p.2) legalRatios z) :
