@@ -1,0 +1,248 @@
+---
+bibkey: zanardilewis2026observableleakage
+authors: Paolo Zanardi; J. Karson Lewis
+year: 2026
+title: "Leakage between quantum observable algebras"
+doi: null
+url: https://arxiv.org/abs/2612.07803v1
+claim: "For f_A(U) = K(A, U A U*), Proposition 2 bounds the maximum over the full unitary orbit by 1 - max{dim A, dim A'}/D^2. Equality holds exactly when the smaller-dimensional member of (A, A') admits a quasi-orthogonal unitary conjugate of itself; either member may be used when the dimensions coincide. The general classification of attaining types and the general orbit maximum are left open."
+strata_touched:
+  - D5/S3/Quantum/Information/AlgebraOTOCLongTimeMinimum
+license: citation-only
+triage: anchor
+---
+
+# Leakage between quantum observable algebras
+
+Paolo Zanardi and J. Karson Lewis, arXiv:2612.07803v1 (2026).
+
+## Source locator and proof scope
+
+- Source: https://arxiv.org/abs/2612.07803v1. The conditional expectation is `eq:CE`, canonical generators and leakage are `eq:kbasis` and `eq:Kcomm`, the unitary-orbit convention and commutant duality are `eq:fdef` and `eq:dual`, and Proposition 2 (`prop:extTau`) gives the orbit bound and saturation criterion. The Discussion asks for the general classification and orbit maximum.
+- The coupled Choi bound, common-divisor construction, five-dimensional obstruction and exact unrestricted maximum, reciprocal-sector maximum and scalar-sector families below have independently reviewed paper proofs and registered Lean targets. [Proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785)
+- Repository context: [the long-time algebra OTOC minimum](../../Blueprint/D5/S3/Quantum/Information/AlgebraOTOCLongTimeMinimum.md) supplies the existing sector convention and projections. The orbit problem below varies U over U(D) and imposes no Hamiltonian or non-resonance condition.
+
+## Orbit setup
+
+Write A = ⊕_i I_(m_i) ⊗ M_(n_i), where m_i is the multiplicity, n_i is the logical factor dimension and D = Σ_i m_i n_i. All sector dimensions are positive integers, and all traces and partial traces are unnormalized. Set f_A(U) = K(A, UAU*) and L_A = max_{U ∈ U(D)} f_A(U). This optimization is over the full unitary orbit and requires no Hamiltonian.
+
+## Orbit bound and coupled Choi traces
+
+Zanardi and Lewis give the bound L_A ≤ 1 − max{dim A, dim A′}/D² in Proposition 2. Equality holds exactly when the smaller-dimensional member of (A, A′) has a quasi-orthogonal unitary conjugate. Quasi-orthogonality means that conditional expectation onto the original algebra restricts on its conjugate to X ↦ Tr(X)I_D/D. [Source](https://arxiv.org/abs/2612.07803v1)
+
+For the block U_ij from sector j to sector i, define T_ij(B) = Tr_(m_i)[U_ij(I_(m_j) ⊗ B)U_ij*]. Its unnormalized Choi matrix J_ij has trace t_ij = ‖U_ij‖HS² and rank at most r_ij = min(m_i m_j, n_i n_j). The retained-weight identity is D[1 − f_A(U)] = Σ_ij ‖J_ij‖HS²/(m_i n_j). Since t_ij ≥ 0, Σ_j t_ij = m_i n_i and Σ_i t_ij = m_j n_j, the coupled trace bound is D(1 − L_A) ≥ min_t Σ_ij t_ij²/(m_i n_j r_ij), with these row and column constraints. In Choi coordinates, the block Gram criterion of Kim et al. requires J_ij = (m_i m_j/D)I_(n_i n_j) for every pair for a quasi-orthogonal conjugate of A. This forces m_i ≥ n_i for every sector. [Kim et al., Theorem 4.4](https://arxiv.org/abs/2504.18741v1)
+
+Explicitly, J_ij = Σ_pq E_pq ⊗ T_ij(E_pq). Expanding the squares and using the column trace margins gives the exact identity
+
+$$
+1-\frac{\dim A'}{D^2}-f_A(U)
+=\frac1D\sum_{i,j}\frac{\left\|J_{ij}-\frac{m_i m_j}{D}I_{n_i n_j}\right\|_{\mathrm{HS}}^2}{m_i n_j}.
+$$
+
+Thus, when dim A ≤ dim A′, saturation is equivalent to simultaneous equality with these scalar targets in every Choi block. The asymmetric weights m_i n_j are those of the source's canonical generators I_(m_j) ⊗ E_pq/√n_j.
+
+## A common-divisor construction
+
+If every m_i has a common divisor h ≥ max_i n_i, write m_i = h k_i and N = Σ_i k_i n_i. Identify the space with C^h ⊗ C^N, apply a clock controlled by the input logical index, the normalized Fourier matrix F_N on the second factor, then a shift controlled by the output logical index. In each sector pair, distinct Weyl labels make the realigned columns orthogonal with common squared norm k_i k_j h/N = m_i m_j/D. Thus all required Choi matrices are realized simultaneously and the dimension bound is attained. This includes a single sector with m ≥ n and a common multiplicity at least max_i n_i. The construction uses the controlled Weyl and Fourier method. [Petz, Theorem 4 and Example 5](https://arxiv.org/abs/quant-ph/0610189)
+
+## A five-dimensional obstruction and the exact orbit maximum
+
+For A = (I_2 ⊗ M_2) ⊕ C on C^5, every sector satisfies m_i ≥ n_i and the orbit maximum is strictly below 4/5. At putative saturation, the scalar block has modulus 1/√5 and the normalized boundary vectors are maximally entangled. Local basis changes align them with one Bell vector. Unitarity makes the 4-by-4 block scalar on that vector and unitary on its complement. Local rotations and a two-sided real orthogonal decomposition reduce it to Pauli-vector eigenvalues λ_0, λ_1, λ_2, λ_3 with |λ_0| = 1/√5 and |λ_1| = |λ_2| = |λ_3| = 1. Flatness of their four-character Fourier transform forces |Re(λ_i conjugate(λ_j))| ≤ 1/√5 for distinct i,j ∈ {1,2,3}. Their real Gram matrix has rank at most two and squared Frobenius norm at least 9/2, while these bounds give at most 21/5. This contradiction and compactness give the strict orbit gap.
+
+The exact unrestricted maximum is L_A = 1 − (21 − 8r_∗ − 6r_∗² + 25r_∗⁴)/80 = (59 + 6r_∗ + 3r_∗²)/80 ≈ 0.7869340924611455, where r_∗ is the unique positive root of 25r³ − 3r − 2 = 0 and lies in (1/2,3/5). An attaining unitary uses eigenvalues 1, i, −i on the three remaining Pauli vectors and the real orthogonal block [[r_∗, √(1 − r_∗²)], [√(1 − r_∗²), −r_∗]] on the Bell vector and scalar sector. Substitution in the retained-weight identity gives equality. [Full unrestricted proof, companion identity and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505168628)
+
+For an arbitrary U ∈ U(5), set c = 5[1 − f_A(U)] and r = |U_22|. For 0 ≤ r < 1, write the large block in a magic basis as T = V(I − (1 − r)vv*), with V unitary, v normalized and u = Vv. Put δ = 1 − r², C_v = |v^T v|, C_u = |u^T u| and s = (1 − C_v²) + (1 − C_u²). These are the pure-state concurrences and their squared deficits. Let R(T) mean realignment after returning T to the physical tensor basis, and define d_0 = ‖R(T)*R(T) − ((3 + r²)/4)I_4‖HS² and F(T) = d_0 + δ²s. The Choi decomposition gives
+
+$$
+4(c-1)=\frac{25}{4}\left(r^2-\frac15\right)^2+F(T).
+$$
+
+The decisive variational comparison keeps the polar unitary V fixed. Independent local SO(4) rotations put V in diagonal magic-basis form while leaving v arbitrary. For each of the four coordinate vectors e_j, take T_j = V(I − (1 − r)e_j e_j^T). Both defect vectors of every T_j are Bell vectors, and all four candidates have the same scalar amplitude r and polar unitary as T in these coordinates. The comparison is
+
+$$
+F(T)\ge\min_{1\le j\le4}d_0(T_j)
++\frac{(1-r)^2(3r-1)(r+3)}4\,s.
+$$
+
+Its concurrence-deficit coefficient is nonnegative for r ≥ 1/3. The comparison therefore covers arbitrary Schmidt spectra and polar factors. [Magic-basis normal form, Makhlin Theorems 1 and 2](https://arxiv.org/abs/quant-ph/0002045)
+
+The mechanism combines Hodge decomposition, a mixed determinant and a trace comparison. Set τ = tr(T^T T), and let B be the coefficient of x²y² in det(xT + y conjugate(T)). The Hodge-star expansion on the exterior square and the swap trace identity give
+
+$$
+F(T)=1+r^2-\frac{\delta^2}{4}+\frac{|\tau|^2}{4}+B+\frac32\delta^2s.
+$$
+
+Hodge conjugation cancels the mixed cross term in the exterior-square expansion and gives |B − rB_V| ≤ (1 − r)²s, where B_V is the same determinant coefficient for V. Each Bell coordinate defect has B(T_j) = rB_V. A covariance estimate for the defect phases and the weighted variance identity for τ_j = tr(T_j^T T_j) give |τ|² ≥ min_j |τ_j|² − [2δ² + (1 − r)²(3 + r²)]s. Combining these two losses with the positive (3/2)δ²s term gives exactly the coefficient above. The [full proof and mixed-determinant derivation](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505168628) provide the details.
+
+For r ≥ 7/20, the [Bell-phase bound](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505070430) gives d_0(T_j) ≥ (1 − r)², so c ≥ (21 − 8r − 6r² + 25r⁴)/16. The witness family attains this polynomial, whose unique minimum on this range is at r_∗. Strict rational bounds exclude smaller amplitudes. On 1/3 ≤ r < 7/20 the comparison reduces to the Bell small-amplitude estimate. For r ≤ 1/4, the earlier estimate d_0 ≥ κδ², κ = 3 − 2√2 > 17/100, gives 4(c − 1) ≥ 137/512 > 131/500. On 1/4 ≤ r < 1/3, the correction costs at most (117/1024)s. The Bell phase Lipschitz bound d_0(T_j) ≥ (19/40)² applies for s ≤ 1/10, and the κ estimate applies for s ≥ 1/10. Both give 4(c − 1) > 131/500. The witness at r = 13/25 already has 4(c − 1) = 4084/15625 < 131/500. The [earlier quantitative estimate](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7503521647) thus remains useful in closing the small-amplitude cases.
+
+At r=0 choose a unitary polar extension matching both kernels. At r=1 the cross blocks vanish and the large-block Choi trace and rank give c ≥ 2. Every maximizer therefore has r=r_∗, where the concurrence-deficit coefficient is strictly positive, forcing s=0 and hence maximal entanglement of both normalized defect vectors. The [Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505168628) are the magic-basis realignment identity, the Hodge-star mixed-determinant estimate under a rank-one singular-value defect, and the weighted trace comparison, combined with the Bell phase bound, exact small-amplitude exclusions and the orbit theorem covering every unitary completion. The general classification of saturation and the general represented-type orbit maximum remain open.
+
+## Observation fibers and record capacity at the five-dimensional maximum
+
+For A = (I_2 ⊗ M_2) ⊕ C, let B = UAU* at any global maximizer and use r_∗ from the exact maximum above. The independently reviewed Hilbert–Schmidt singular spectrum of E_A restricted to B is 1, (5r_∗² − 1)/4, (1 − r_∗)/2, 0, 0. In the orthonormal central basis I_4/2 and the scalar-sector unit, the overlap matrix is [[p, 2q], [2q, r_∗²]], where p = (3 + r_∗²)/4 and q = (1 − r_∗²)/4. Its eigenvalues are 1 and (5r_∗² − 1)/4. Equality in the Bell-phase bound leaves exactly one nonzero real Klein autocorrelation, of modulus 1 − r_∗. The logical Pauli overlaps are half these autocorrelations, giving a rank-one logical block. Independent local normalizers preserve the singular spectrum. [Observation proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7506020383)
+
+In the Bell normal form choose either hidden Pauli axis j. The states ρ_± = U[((I_2 ⊗ (I_2 ± σ_j))/4) ⊕ 0]U* have orthogonal supports and identical records (p I_4/4) ⊕ q. For the original coordinates transport the input axis back by the right local normalizer. The observation fiber has trace-distance diameter one, with trace distance defined as half the trace norm. For either state D(ρ_± ∥ E_Aρ_±) = h(q) + (1 − 2q) log 2 in nats, where h is binary entropy with natural logarithms. Indeed conditional expectation gives D = S(E_Aρ_±) − S(ρ_±), with entropies h(q) + p log 4 and log 2. [Observation proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7506020383)
+
+Restrict encoding to the large sector of B with maximally mixed multiplicity register, so ρ_x = U[((I_2/2) ⊗ (I_2 + x⋅σ)/2) ⊕ 0]U* for ‖x‖ ≤ 1. Orient the visible input and output Pauli axes to have positive gain γ = (1 − r_∗)/(2p). The record is E_Aρ_x = [p((I_2/2) ⊗ (I_2 + γ x_∥ σ_visible)/2)] ⊕ q. All outputs commute. This is a binary symmetric channel on the visible Pauli sign, with crossover (1 − γ)/2, followed by an input-independent erasure of probability q. [Observation proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7506020383)
+
+Its exact classical capacity is C = p[1 − h_2((1 − γ)/2)] ≈ 0.05097134 bits per use, where h_2 is binary entropy in bits. Joint encodings on tensor powers first induce a classical distribution on strings of Pauli signs. Data processing and the entropy chain rule bound the rate by C, while independent uniform signs and memoryless classical coding attain it. The capacity is a deduction from the audited spectrum for this encoding convention. Registered Lean targets are the maximizer-overlap singular spectrum and the induced logical observation channel. [Observation proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7506020383)
+
+## The reciprocal-sector orbit maximum
+
+For k copies each of the sector types (p,q) and (q,p), with integers k ≥ 1 and 1 ≤ p ≤ q, D = 2kpq and the exact maximum is L_A = 1 − (p² + q²)/[kp²(p² + 3q²)]. In particular, (2,3),(3,2) on C^12 gives 111/124. The dimension bound is attained exactly when p = q.
+
+The coupled trace problem reduces to minimizing 2(q/p)x² + (q/p + p/q)(1 − x)² on [0,1], with minimizer x = (p² + q²)/(p² + 3q²). Let S swap C^q ⊗ C^p with C^p ⊗ C^q, and choose W on C^q ⊗ C^p by the controlled-clock, Fourier and controlled-shift construction, with realigned Gram matrix (q/p)I. The two-sector unitary has diagonal blocks √x SWS* and √x W*, and off-diagonal blocks √(1 − x)S and −√(1 − x)S*. Its four Choi matrices have flat nonzero spectra at maximal rank and attain the trace bound. A Fourier matrix on the k-copy index spreads the traces uniformly while preserving equality. The general classification of orbit saturation and the general orbit maximum remain open.
+
+## Exact maxima with a scalar sector
+
+Let A = (I_m ⊗ M_n) ⊕ C I_b, with positive integers m,n,b, and put a = mn and D = a+b. The following are full-unitary-orbit paper proofs in the trace and generator conventions above. [Independently reviewed proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7504055940)
+
+### A scalar sector of dimension b ≥ mn
+
+Set L = nb(1+m²)+m³(n²+1) and x_+ = max(x,0). For b ≥ mn the exact maximum is
+
+$$
+L_A=1-\frac{m^2+b^2}{D^2}
+-\frac{m^3(n^2+1)(n^2-m^2)_+}{D^2L}.
+$$
+
+Here dim A = n²+1 ≤ m²+b² = dim A′, so the dimension bound is attained exactly when m ≥ n. There is no divisibility restriction on b.
+
+To obtain a bound for every unitary, put r = min(m,n) and s = t_11/a. The trace margins force
+
+$$
+(t_{11},t_{12},t_{21},t_{22})
+=(as,\ a(1-s),\ a(1-s),\ b-a+as),\qquad 0\le s\le1.
+$$
+
+The four Choi rank caps are r²,n,n,1, with the cross caps following from mb ≥ n. For a positive matrix of trace t and rank at most k, Tr(J²) ≥ t²/k, with equality at positive t exactly for rank k and equal nonzero eigenvalues. The retained-weight identity therefore gives f_A(U) ≤ 1−R(s)/D, where
+
+$$
+R(s)=\frac{a}{r^2}s^2+\left(a+\frac{m^2}{b}\right)(1-s)^2
++\frac{(b-a+as)^2}{b}.
+$$
+
+For n ≥ m, completing the square gives
+
+$$
+R(s)=\frac{m^2+b^2}{D}
++\frac{m^3(n^2+1)(n^2-m^2)}{DL}
++\frac{L}{mb}(s-s_*)^2,\qquad
+s_*=\frac{m^3(n^2+1)}{L}.
+$$
+
+For m ≥ n, the same quadratic has minimum (m²+b²)/D at s_0 = a/D and quadratic coefficient m/n+mn+m²(n²+1)/b. Both minimizing values lie strictly between zero and one, and the formulas agree at m=n.
+
+For simultaneous attainment, split C^b = C^a ⊕ C^(b−a) and use
+
+$$
+U_s=\begin{pmatrix}
+\sqrt{s}\,V&\sqrt{1-s}\,V&0\\
+-\sqrt{1-s}\,I_a&\sqrt{s}\,I_a&0\\
+0&0&I_{b-a}
+\end{pmatrix}.
+$$
+
+This is a unitary sector rotation, with the last summand omitted when b=a. Define (F_d)_jk = exp(2πi jk/d)/√d, X_d e_j = e_(j+1 mod d) and Z_d e_j = exp(2πi j/d)e_j. For n ≥ m choose the m-by-m array of n-by-n blocks V_αβ = (F_m)_αβ X_n^α Z_n^β, with 0 ≤ α,β < m. It factors as controlled X, F_m ⊗ I_n, controlled Z. Its m² blocks are Hilbert–Schmidt orthogonal with squared norm n/m, so J(T_V) has m² nonzero eigenvalues n/m. At s=s_* this gives
+
+$$
+\operatorname{spec}_{\ne0}(J_{11})=\{s_*n/m\}^{m^2},\qquad
+J_{12}=J_{21}=m(1-s_*)I_n,\qquad J_{22}=b-a+as_*.
+$$
+
+For m ≥ n, first use system-first coordinates and the n-by-n array of m-by-m blocks V′_pq = (F_n)_pq X_m^p Z_m^q, with 0 ≤ p,q < n, then permute to multiplicity-first coordinates. The same unitary factorization and orthogonality give J(T_V) = (m/n)I_(n²). At s=a/D the rotation realizes all four scalar targets displayed below.
+
+$$
+J_{11}=\frac{m^2}{D}I_{n^2},\qquad
+J_{12}=J_{21}=\frac{mb}{D}I_n,\qquad J_{22}=\frac{b^2}{D}.
+$$
+
+In both regimes the cross blocks follow from partial traces of the identity, and all four purity inequalities are attained by the same U_s. This proves the asserted maximum over all U(D).
+
+There is also an exact nonnegative remainder for every unitary in this b ≥ mn family. Define
+
+$$
+E_{11}=\operatorname{Tr}(J_{11}^2)-\frac{t_{11}^2}{r^2},\qquad
+E_{12}=\operatorname{Tr}(J_{12}^2)-\frac{t_{12}^2}{n},\qquad
+E_{21}=\operatorname{Tr}(J_{21}^2)-\frac{t_{21}^2}{n},
+$$
+$$
+P(U)=\frac1D\left(\frac{E_{11}}{mn}+\frac{E_{12}}m+\frac{E_{21}}{bn}\right)\ge0,\qquad
+C=\frac{a}{r^2}+a+\frac{m^2(n^2+1)}b.
+$$
+
+The scalar block has no purity remainder. Keeping the other three remainders gives D[1−f_A(U)] = R(s)+DP(U), hence
+
+$$
+L_A-f_A(U)=\frac{C}{D}(s-s_0)^2+P(U),\qquad
+s_0=\begin{cases}s_*&n\ge m,\\a/D&m\ge n.\end{cases}
+$$
+
+For n ≥ m, C = L/(mb). Consequently every maximizer, and only a maximizer, has s=s_0 and E_11=E_12=E_21=0. Equivalently J_11 has rank r² and equal nonzero eigenvalues as_0/r², J_12=J_21=m(1−s_0)I_n, and J_22=b−a+as_0. This characterizes the Choi data of all maximizers, without parametrizing all maximizing unitaries.
+
+For m=1, the maximum simplifies to 4n²b/[(n+b)(n²+2nb+1)], with s_*=(n²+1)/(n²+2nb+1) and gap (n⁴−1)/[(n+b)²(n²+2nb+1)]. This is precisely the b ≥ n range of Zanardi–Lewis Proposition 3 (equations (37)–(39)); that proposition also handles b<n in the unamplified case. For n=1 the algebra is abelian and dimension-bound saturation is already covered by their Proposition 2. [Primary source](https://arxiv.org/abs/2612.07803v1)
+
+For example, (m,n,b)=(1,2,2) gives L_A=8/13, (2,3,6) gives L_A=12/17 with gap 5/306, and (3,2,7) gives L_A=111/169 with zero gap.
+
+### The square qubit sector, including b=2 and b=3
+
+For A_b = (I_2 ⊗ M_2) ⊕ C I_b, the dimension bound is attained exactly for b ≥ 2, and then
+
+$$
+L_{A_b}=1-\frac{4+b^2}{(4+b)^2}.
+$$
+
+Here is an explicit construction for the two cases b<4. Put D=4+b, r=√(b/D), and e_μ=vec(σ_μ)/√2 for σ=(I,X,Y,Z). Take T=Σ_μ λ_μ |e_μ⟩⟨e_μ| on C^2 ⊗ C^2. Pair b of these Bell modes with an orthonormal basis of the scalar sector, choosing |λ_μ|=r on the paired modes and modulus one on the others. On each paired two-dimensional space use
+
+$$
+\begin{pmatrix}\lambda_\mu&\sqrt{1-r^2}\\
+\sqrt{1-r^2}&-\overline{\lambda_\mu}\end{pmatrix}.
+$$
+
+The two rows have norm one and zero inner product, so the direct sum with the unpaired phases is a unitary U with U_11=T. Normalize the Klein-four Fourier matrix by
+
+$$
+H=\frac12\begin{pmatrix}
+1&1&1&1\\1&1&-1&-1\\1&-1&1&-1\\1&-1&-1&1
+\end{pmatrix}.
+$$
+
+The realignment R(T) = (1/2)Σ_μ λ_μ σ_μ ⊗ conjugate(σ_μ) has eigenvalues Hλ, up to ordering, since the Pauli tensors give the Klein-group characters. Thus its squared singular values, and hence the eigenvalues of J_11, are |(Hλ)_ν|². For b=2 pair the last two modes and take λ=(1,i,r,−ir), with r²=1/3. Directly,
+
+$$
+H\lambda=\frac12\big((1+r)+i(1-r),\ (1-r)+i(1+r),\quad
+(1+r)-i(1-r),\ (1-r)-i(1+r)\big),
+$$
+
+whose squared moduli are all (1+r²)/2=2/3=4/D. For b=3 pair the last three modes, take z=(−√3+2i)/√7 and λ=(1,rz,rz,rz), with r²=3/7 and Re(z)=−r. Then
+
+$$
+H\lambda=\frac17\big(-1+3i\sqrt3,\ 5-i\sqrt3,\ 5-i\sqrt3,\ 5-i\sqrt3\big),
+$$
+
+whose squared moduli are all 4/7=4/D. Both reduced density matrices of every Bell mode are I_2/2. Therefore, for each of these two constructions, the four Choi matrices equal their scalar targets simultaneously.
+
+$$
+J_{11}=\frac4D I_4,\qquad
+J_{12}=J_{21}=\frac{b(1-r^2)}2 I_2=\frac{2b}{D}I_2,\qquad
+J_{22}=br^2=\frac{b^2}{D}.
+$$
+
+For b ≥ 4 the sector rotation above with V the factor swap on C^2 ⊗ C^2 and s=4/D gives J(T_V)=I_4. The corresponding Choi data are J_11=(4/D)I_4, J_12=J_21=2(1−s)I_2=(2b/D)I_2 and J_22=b−4+4s=b²/D. Since dim A_b=5 ≤ 4+b²=dim A_b′, the exact deficit identity proves saturation for all b ≥ 2. In particular L_(A_2)=7/9 and L_(A_3)=36/49.
+
+For b=1 the exact unrestricted maximum is L_(A_1) = (59 + 6r_∗ + 3r_∗²)/80 ≈ 0.7869340924611455, where r_∗ is the unique positive root of 25r³ − 3r − 2 = 0. The five-dimensional proof above gives a strict gap below 4/5 and a counterexample to sufficiency of m_i ≥ n_i. Every maximizer has two maximally entangled defect vectors. The classification of saturation and exact maxima for general represented types remain open. [Full proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505168628)
+
+### Scalar-sector saturation from a Paley-type partial difference set
+
+Let K be finite abelian of odd order d ≥ 3 and G = K × K̂ its Weyl phase space. If G has a regular Paley-type partial difference set P with parameters (d², (d² − 1)/2, (d² − 5)/4, (d² − 1)/4), then A = (I_d ⊗ M_d) ⊕ C on C^(d²+1) has a quasi-orthogonal unitary conjugate. Thus L_A = 1 − 1/(d² + 1), with value 9/10 at d = 3. This is an independently audited paper construction. [Scalar-sector proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505807886)
+
+Regularity means 0 ∉ P and P = −P. Set s(0) = 0, s = 1 on P and s = −1 on the other nonzero labels. The partial difference set identity gives η(P)² + η(P) = (d² − 1)/4 for every nonprincipal character η. Hence the principal sign sum is zero and the other sign sums are ±d. Put D = d² + 1 and r = 1/√D. The Bell eigenvalues λ(g) = r + i d r s(g) have modulus one off zero and λ(0) = r. Their Fourier transform, normalized by 1/d, has values dr at the principal character and ±i dr elsewhere. [Scalar-sector proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505807886)
+
+Choose Weyl operators W_g on C^K and Bell vectors b_g = vec(W_g)/√d. For T = Σ_g λ(g)|b_g⟩⟨b_g|, realignment with indices R(T)_(αβ,ij) = T_(αi,βj) gives R(T) = (1/d)Σ_g λ(g) W_g ⊗ conjugate(W_g). These Weyl tensors form the ordinary regular representation of G, so R(T)*R(T) = (d²/D)I_(d²). Pair b_0 with the scalar sector by [[r, dr], [dr, −r]], leaving the other Bell phases unchanged. The resulting unitary has all four unnormalized Choi targets J_11 = (d²/D)I_(d²), J_12 = J_21 = (d/D)I_d and J_22 = 1/D. The cross blocks use the maximally mixed marginals of b_0. This proves saturation of the dimension bound. [Scalar-sector proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505807886)
+
+For an odd prime power d = p^f, take K = (F_d,+) and mark half of the d + 1 field lines in F_d² positive. Use the trace-symplectic character exp(2πi Tr_(F_d/F_p)(κ(zu − vx))/p), with κ ≠ 0. Trace nondegeneracy makes each nonprincipal character trivial on exactly one full field line. Summing on lines gives the required ±d sign sums. These balanced-line designs are classical Peisert-type constructions. [Asgarli–Yip, Definition 1.1](https://arxiv.org/abs/2106.01522v2)
+
+Polhill supplies the additional family d = 3p^(2t), with p any odd prime and t ≥ 1. Take K = Z_3 × (Z_p)^(2t), whose Weyl double is exactly (Z_3)² × (Z_p)^(4t), the group in his Theorem 3.1. This includes non-prime-power dimensions such as d = 75. [Polhill, Theorem 3.1](https://doi.org/10.1007/s10623-009-9274-2)
+
+The balanced designs and normalized conference-Hadamard core are classical ingredients. The application here is their Weyl realization satisfying all four Choi conditions, with priority of this application unestablished. Registered Lean targets are the abstract Paley-type character-spectrum implication and the Weyl-to-Choi construction, followed by transfer of the existing designs. [Ikuta–Munemasa, Theorem 1(ii)(a)](https://arxiv.org/abs/2008.00609v4) · [Scalar-sector proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505807886)

@@ -30,19 +30,19 @@ private noncomputable abbrev a0 : ℝ := 2 / 3
 private noncomputable abbrev b0 : ℝ := 1 / Real.sqrt 3
 private noncomputable abbrev k0 : ℝ := 81 / 2 + 27 * Real.sqrt 3
 
-private noncomputable def endpointFactor (r : ℝ) : ℝ :=
+noncomputable def endpointFactor (r : ℝ) : ℝ :=
   9 * (3 * r + 1) / (2 * (r ^ 2 * (1 - r)))
 
-private noncomputable def scaleDifference (t r : ℝ) : ℝ :=
+noncomputable def scaleDifference (t r : ℝ) : ℝ :=
   -1 / ((1 + Real.sqrt (1 - t * r)) * r * (1 - r)) - 1 / (4 * r)
 
-private theorem cost_endpoint_factor {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+theorem cost_endpoint_factor {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     normalizedCost 0 r - normalizedCost 0 a0 = (r - a0) ^ 2 * endpointFactor r := by
   rw [cost_zero_sub_two_thirds hr]
   unfold endpointFactor a0
   ring
 
-private theorem cost_scale_difference {t r : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+theorem cost_scale_difference {t r : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hr : r ∈ Ioo (0 : ℝ) 1) :
     normalizedCost t r - normalizedCost 0 r = t * scaleDifference t r := by
   let s := Real.sqrt (1 - t * r)
@@ -59,7 +59,7 @@ private theorem cost_scale_difference {t r : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
   field_simp
   linear_combination 4 * hs
 
-private theorem endpoint_factor_sub {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (hne : r ≠ a0) :
+theorem endpoint_factor_sub {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (hne : r ≠ a0) :
     endpointFactor r - k0 =
       (Real.sqrt 3 * r - 1)^2 * ((27 + 18 * Real.sqrt 3) * r + 9) /
         (2 * (r^2 * (1 - r))) := by
@@ -77,14 +77,14 @@ private theorem endpoint_factor_lower {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (hn
   exact div_nonneg (mul_nonneg (sq_nonneg _) hfac)
     (mul_nonneg (by norm_num) (mul_nonneg (sq_nonneg _) (sub_nonneg.mpr hr.2.le)))
 
-private theorem endpoint_factor_continuous {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+theorem endpoint_factor_continuous {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     ContinuousAt endpointFactor r := by
   have h : 2 * (r ^ 2 * (1 - r)) ≠ 0 := by
     exact mul_ne_zero (by norm_num) (mul_ne_zero (pow_ne_zero 2 hr.1.ne') (sub_pos.mpr hr.2).ne')
   unfold endpointFactor
   fun_prop
 
-private theorem scale_difference_continuous {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+theorem scale_difference_continuous {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     ContinuousAt (fun p : ℝ × ℝ => scaleDifference p.1 p.2) (0, r) := by
   have hr1 : 1 - r ≠ 0 := (sub_pos.mpr hr.2).ne'
   have h₁ : (1 + Real.sqrt (1 - (0 : ℝ) * r)) * r * (1 - r) ≠ 0 := by
@@ -93,7 +93,7 @@ private theorem scale_difference_continuous {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 
   unfold scaleDifference
   fun_prop
 
-private theorem anchor_slope {a : ℝ → ℝ}
+theorem anchor_slope {a : ℝ → ℝ}
     (ha : ∀ t ∈ Ioc (0 : ℝ) 1, a t ∈ Ioo 0 1 ∧ IsMinOn (normalizedCost t) (Ioo 0 1) (a t)) :
     Tendsto (fun t => (a t - a0) / t) (𝓝[Ioc 0 1] 0) (𝓝 (5 / 324)) := by
   let z (t : ℝ) : ℝ × ℝ := (a t, 1)
