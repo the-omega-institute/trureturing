@@ -5,12 +5,12 @@ bin = "trureturing-nyx-broker"
 
 [tools."http:trureturing-nyx-broker".platforms.linux-arm64]
 url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.264/trureturing-nyx-broker-linux-aarch64.tar.gz"
-checksum = "sha256:85148745259562f6c06779f0be0f8a21661a7c14e39a2c317ebe9b8c4e41959e"
+checksum = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
 
 [tools."http:trureturing-nyx-broker".platforms.linux-x64]
 url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.264/trureturing-nyx-broker-linux-x86_64.tar.gz"
-checksum = "sha256:64335b6e56ce462e7c57e16c9b95bb80e8512bb7d23cb142330c3f98a2b8cdb5"
+checksum = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
 
 [tools."http:trureturing-nyx-broker".platforms.macos-arm64]
 url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.264/trureturing-nyx-broker-macos-aarch64.tar.gz"
-checksum = "sha256:5ce570670defeeef0937745f2e124b20b107d8def83220318996b5ba51b86ef6"
+checksum = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
