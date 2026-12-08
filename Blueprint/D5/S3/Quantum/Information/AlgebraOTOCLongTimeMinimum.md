@@ -146,6 +146,14 @@ For k copies each of the sector types (p,q) and (q,p), with integers k ≥ 1 and
 
 The coupled trace problem reduces to minimizing 2(q/p)x² + (q/p + p/q)(1 − x)² on [0,1], with minimizer x = (p² + q²)/(p² + 3q²). Let S swap C^q ⊗ C^p with C^p ⊗ C^q, and choose W on C^q ⊗ C^p by the controlled-clock, Fourier and controlled-shift construction, with realigned Gram matrix (q/p)I. The two-sector unitary has diagonal blocks √x SWS* and √x W*, and off-diagonal blocks √(1 − x)S and −√(1 − x)S*. Its four Choi matrices have flat nonzero spectra at maximal rank and attain the trace bound. A Fourier matrix on the k-copy index spreads the traces uniformly while preserving equality. The general classification of orbit saturation and the general orbit maximum remain open.
 
+### Exact maxima with a scalar sector
+
+For A = (I_m ⊗ M_n) ⊕ C I_b, put D = mn+b and L = nb(1+m²)+m³(n²+1). For positive integers m,n,b with b ≥ mn, the exact orbit maximum is L_A = 1 − (m²+b²)/D² − m³(n²+1)(n²−m²)_+/(D²L), where x_+ = max(x,0). The dimension bound is attained exactly when m ≥ n. The m=1 branch recovers the b ≥ n range of Zanardi–Lewis Proposition 3. Their Proposition 2 covers n=1 by abelian saturation.
+
+For m=n=2, the dimension bound is attained exactly for b ≥ 2, with L_A = 1 − (4+b²)/(4+b)². This gives 7/9 for b=2 and 36/49 for b=3. For b=1 the maximum is strictly below 4/5 and its exact value remains open.
+
+The proofs optimize Choi purities over the full unitary orbit and attain the minima by sector rotations and Bell-mode constructions. The general classification of saturation and the general orbit maximum remain open. [Library proof and equality conditions](../../../../../Library/HilbertOperators/zanardilewis2026observableleakage.md#exact-maxima-with-a-scalar-sector) · [Reviewed proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7504055940)
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Information/AlgebraOTOCLongTimeMinimum.R0`
