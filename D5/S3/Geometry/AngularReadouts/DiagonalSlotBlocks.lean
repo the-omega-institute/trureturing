@@ -106,6 +106,14 @@ theorem payload (c : Path m) (i : Fin m) :
   rw [left,mid]
   exact ⟨congrFun (inverse c) _,(expand_inner c i).1⟩
 
+theorem helpers (c : Path m) (i : Fin m) :
+    expand c (frame i 1).castSucc=c i.succ ∧ expand c (frame i 1).succ=c i.castSucc+6 ∧
+    expand c (frame i 2).castSucc=c i.castSucc+6 ∧ expand c (frame i 2).succ=c i.succ := by
+  have next : (frame i 1).succ=(frame i 2).castSucc := Fin.ext (by simp [frame])
+  have out : (frame i 2).succ=outer i.succ := Fin.ext (by simp [frame,outer,Nat.mul_succ])
+  rw [next,out]
+  exact ⟨(expand_inner c i).1,(expand_inner c i).2,(expand_inner c i).2,congrFun (inverse c) _⟩
+
 theorem frame_product {S : Type*} [CommMonoid S] (f : Fin (3*m) → S) :
     ∏ j, f j = ∏ i : Fin m, ∏ k : Fin 3, f (frame i k) := by
   rw [← (framesEquiv m).prod_comp f,Fintype.prod_prod_type]

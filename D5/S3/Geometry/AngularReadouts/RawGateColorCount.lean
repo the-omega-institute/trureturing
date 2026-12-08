@@ -19,7 +19,7 @@ noncomputable def raw (n : ℕ) (ws : List Window) : ℕ :=
 
 def factor (x y : Color) : ℕ := if x=y then 8 else 7
 
-private theorem raw_paths (ws : List Window) :
+theorem raw_paths (ws : List Window) :
     raw n ws = ∑ p : Path n, if allowed p ws then ∏ i : Fin n, factor (p i.castSucc) (p i.succ) else 0 := by
   classical
   have localCount : ∀ x y : Color,
@@ -64,14 +64,14 @@ noncomputable def rooted (hm : 0<m) (word : Fin m → V) := Fintype.card
   {c : V → Color // c (visit hm word 0)=1 ∧ proper hm word c}
 
 omit [Fintype V] [DecidableEq V] in
-private theorem periods (hm : 0<m) (word : Fin m → V) (c : V → Color) :
-    (∏ j : Fin (r*m), factor (c (timeline hm word r j.castSucc)) (c (timeline hm word r j.succ))) =
-      (∏ i : Fin m, factor (c (visit hm word i.val)) (c (visit hm word (i.val+1))))^r := by
-  let f (j : Fin (r*m)) := factor (c (timeline hm word r j.castSucc)) (c (timeline hm word r j.succ))
+theorem periods (weight : Color → Color → ℕ) (hm : 0<m) (word : Fin m → V) (c : V → Color) :
+    (∏ j : Fin (r*m), weight (c (timeline hm word r j.castSucc)) (c (timeline hm word r j.succ))) =
+      (∏ i : Fin m, weight (c (visit hm word i.val)) (c (visit hm word (i.val+1))))^r := by
+  let f (j : Fin (r*m)) := weight (c (timeline hm word r j.castSucc)) (c (timeline hm word r j.succ))
   change ∏ j, f j=_
   rw [← (finProdFinEquiv (m:=r) (n:=m)).prod_comp f,Fintype.prod_prod_type]
   have step (i : Fin r) (j : Fin m) : f (finProdFinEquiv (i,j)) =
-      factor (c (visit hm word j.val)) (c (visit hm word (j.val+1))) := by
+      weight (c (visit hm word j.val)) (c (visit hm word (j.val+1))) := by
     have offset : (finProdFinEquiv (i,j)).val=m*i.val+j.val := by simp [finProdFinEquiv,Nat.add_comm]
     simp [f,timeline,visit,offset,Nat.add_assoc]
   simp only [step,Finset.prod_const,Finset.card_univ,Fintype.card_fin]
@@ -88,7 +88,7 @@ theorem residue (hm : 0<m) (word : Fin m → V) (anchor : V → Fin (r*m+1))
   rw [counts,Finset.mul_sum]
   apply Nat.ModEq.sum
   intro c _
-  rw [periods]
+  rw [periods factor]
   by_cases root : c (visit hm word 0)=1
   · have start : c (timeline hm word r 0)=1 := root
     by_cases ok : proper hm word c
@@ -106,14 +106,17 @@ theorem residue (hm : 0<m) (word : Fin m → V) (anchor : V → Fin (r*m+1))
 def decode (frames repeats total : ℕ) : ℕ :=
   (((7^frames : ℕ) : ZMod (8^repeats))⁻¹ * (total : ZMod (8^repeats))).val
 
-theorem recover (hm : 0<m) (word : Fin m → V) (anchor : V → Fin (r*m+1))
-    (rep : ∀ v, timeline hm word r (anchor v)=v) (large : rooted hm word<8^r) :
-    decode (r*m) r (raw (r*m) (ties (timeline hm word r) anchor))=rooted hm word := by
-  have h := (ZMod.natCast_eq_natCast_iff ..).mpr (residue hm word anchor rep)
-  have cop : (7^(r*m)).Coprime (8^r) := ((by decide : Nat.Coprime 7 8).pow_left _).pow_right _
-  have unit : IsUnit ((7^(r*m) : ℕ) : ZMod (8^r)) := (ZMod.unitOfCoprime _ cop).isUnit
+theorem decode_eq {frames r total target : ℕ} (eq : total ≡ 7^frames*target [MOD 8^r])
+    (large : target<8^r) : decode frames r total=target := by
+  have h := (ZMod.natCast_eq_natCast_iff ..).mpr eq
+  have cop : (7^frames).Coprime (8^r) := ((by decide : Nat.Coprime 7 8).pow_left _).pow_right _
+  have unit : IsUnit ((7^frames : ℕ) : ZMod (8^r)) := (ZMod.unitOfCoprime _ cop).isUnit
   unfold decode
   rw [h,Nat.cast_mul,← mul_assoc,ZMod.inv_mul_of_unit _ unit,one_mul,ZMod.val_natCast_of_lt large]
+
+theorem recover (hm : 0<m) (word : Fin m → V) (anchor : V → Fin (r*m+1))
+    (rep : ∀ v, timeline hm word r (anchor v)=v) (large : rooted hm word<8^r) :
+    decode (r*m) r (raw (r*m) (ties (timeline hm word r) anchor))=rooted hm word := decode_eq (residue hm word anchor rep) large
 
 theorem enough (hm : 0<m) (word : Fin m → V) :
     rooted hm word < 8^(2*Fintype.card V+1) := by
