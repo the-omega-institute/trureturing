@@ -6,6 +6,7 @@
    utility: none
    digest: Ordinary external derivatives and full native affine row coefficients. -/
 
+import D5.S3.Analytic.Polynomial.CoordinateDerivative
 import D5.S3.VertexAlgebra.TwistedGround.NativeAffineTransport
 import D5.S3.VertexAlgebra.TwistedGround.OriginalGaussianOccupationCoefficients
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -52,19 +53,8 @@ private theorem jet_degree (l : List I) : (jetOccupation l).degree = l.length :=
 private theorem hasDerivAt_eval_update (p : MvPolynomial I ℂ) (x : I → ℂ) (i : I) :
     HasDerivAt (fun t => eval (Function.update x i t) p)
       (eval x (pderiv i p)) (x i) := by
-  induction p using MvPolynomial.induction_on with
-  | C c => simpa using hasDerivAt_const (x i) c
-  | add p q hp hq => simpa only [map_add, Pi.add_apply] using hp.fun_add hq
-  | mul_X p j hp =>
-    have hj : HasDerivAt (fun t => Function.update x i t j)
-        (if j = i then (1 : ℂ) else 0) (x i) := by
-      by_cases h : j = i
-      · subst j
-        simpa using hasDerivAt_id' (x i)
-      · simpa [Function.update_of_ne h, h] using hasDerivAt_const (x i) (x j)
-    convert hp.fun_mul hj using 1 <;>
-      simp [map_mul, pderiv_mul, pderiv_X, Pi.single_apply, eq_comm,
-        Function.update_eq_self, ite_mul, apply_ite] <;> split_ifs <;> simp_all <;> ring
+  simpa only [Function.update_eq_self] using
+    D5.S3.Analytic.Polynomial.CoordinateDerivative.has_deriv_at_eval_update p x i (x i)
 
 private theorem coordinateDerivative_eval (i : I) (p : MvPolynomial I ℂ) :
     coordinateDerivative i (fun x => eval x p) = fun x => eval x (pderiv i p) := by
