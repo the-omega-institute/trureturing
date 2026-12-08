@@ -23,5 +23,5 @@ Finite box duality reduces feasibility to row-stochastic cell weights. On each s
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingNonuniformTolerance.sharp_nonuniform_cyclic_tolerance`
-- Dependency: [D5/S3/Analytic/Convexity/FarkasAlternative](../../../Analytic/Convexity/FarkasAlternative.md)
+- Dependency: [D5/S3/Analytic/Convexity/FiniteBoxFeasibility](../../../Analytic/Convexity/FiniteBoxFeasibility.md)
 - Dependency: [D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingCycleFiber](PauliCouplingCycleFiber.md)
