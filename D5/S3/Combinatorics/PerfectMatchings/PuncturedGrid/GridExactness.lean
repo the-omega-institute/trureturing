@@ -533,17 +533,6 @@ private def restrictedRectangleExactness (S : Finset (Black p q)) :
     rw [faceBoundary_extendedPotential Sᶜ x]
     exact restrictBlack_extendBlack Sᶜ x.val
 
-@[simp]
-private theorem restrictedRectangleExactness_apply (S : Finset (Black p q)) (φ : FacePotentialKernel S)
-    (e : ↥(Sᶜ)) :
-    (restrictedRectangleExactness S φ).val e = faceBoundary φ.val e.val :=
-  rfl
-
-@[simp]
-private theorem restrictedRectangleExactness_symm_apply (S : Finset (Black p q)) (x : EvenEdgesOn Sᶜ) :
-    ((restrictedRectangleExactness S).symm x).val = prefixPotential (extendBlack Sᶜ x.val) :=
-  rfl
-
 theorem finrank_facePotentialKernel (S : Finset (Black p q)) :
     Module.finrank 𝔽₂ (FacePotentialKernel S) = Module.finrank 𝔽₂ (EvenEdgesOn Sᶜ) :=
   (restrictedRectangleExactness S).finrank_eq

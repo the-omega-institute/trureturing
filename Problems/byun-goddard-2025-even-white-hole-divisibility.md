@@ -13,7 +13,7 @@ motivation_gids:
 
 ## Problem
 
-Byun and Goddard state Conjecture 2 in §3, p. 11 of arXiv:2502.05918v2. The preregistration quotes this version and fixes the positive odd dimensions, the even white hole, and the exact modulo-eight target. [Pinned preprint](https://arxiv.org/pdf/2502.05918v2#page=11) · [Preregistration #41617](https://github.com/the-omega-institute/trureturing/issues/41617)
+Byun and Goddard state Conjecture 2 in §3, p. 11 of arXiv:2502.05918v2. [Pinned preprint](https://arxiv.org/pdf/2502.05918v2#page=11) · [Problem issue #41617](https://github.com/the-omega-institute/trureturing/issues/41617)
 
 > Except sometimes when $r$ and $c$ are both congruent to 3 modulo 4, the count $a(r, c; h)$ is a multiple of 4 for any even white hole $h$.
 
@@ -53,7 +53,9 @@ A positive odd board and an even white hole with count not divisible by $4$ when
 
 ## Evidence
 
-The canonical endpoint `ByunBoardResidue.card_boardMatching_modEq_eight` counts perfect matchings of `boardGraph z` for each `z : FaceCell p q`. The source hole $(2i,2j)$ corresponds to the zero-based index $(i-1,j-1)$. The saved exact-statement check reports the endpoint axiom closure `propext`, `Classical.choice`, and `Quot.sound` for the original source snapshot. The rank-one proof has a separate successful scratch check from before the helper removals and visibility changes. The composed Phase A sources await a scoped Lean check. [Lean endpoint](../D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/BoardResidue.lean#L209)
+The canonical endpoint `ByunBoardResidue.card_boardMatching_modEq_eight` proves the displayed congruence for the count of perfect matchings of `boardGraph z` for each `z : FaceCell p q`. The source hole $(2i,2j)$ corresponds to the zero-based index $(i-1,j-1)$. The scoped Lean build compiled all nine modules, including the exact endpoint. The endpoint and both rank-one lemmas have axiom closure `propext`, `Classical.choice`, and `Quot.sound`. The Scribe build compiled all nine corresponding sources and emitted their blueprints. [Lean endpoint](../D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/BoardResidue.lean#L209)
+
+The endpoint’s Reg mirror compiles. Its binding status is `declared_unresolved` at `Nat.gcd` (`IE-C050`, `source.unsafe_or_external`), with an empty certificate. The audit issue documents all 31 outstanding targets, covering the endpoint and 30 public support theorems. Repository freeze remains pending. [Reg audit issue #41770](https://github.com/the-omega-institute/trureturing/issues/41770)
 
 Small boards illustrate all three residues.
 
@@ -71,4 +73,4 @@ Theorem. The named open problem is Conjecture 2 of the pinned preprint. The exac
 
 ## ASSUMED-UNVERIFIED
 
-Publication priority and the current worldwide literature status remain unverified. The saved preregistration supplies the issue identity and the quoted preprint target. The journal article's internal numbering is reported by the saved literature review, and the bibliographic note distinguishes that report from the checked preprint. Repository freeze, Scribe emission and the Reg audit binding are pending. [Preregistration #41617](https://github.com/the-omega-institute/trureturing/issues/41617) · [Source note](../Library/LinearAlgebra/byungoddard2025onehole.md)
+Publication priority and the current worldwide literature status remain unverified. The source note records the journal article’s reported numbering. The citations here use the pinned preprint’s numbering. [Source note](../Library/LinearAlgebra/byungoddard2025onehole.md)
