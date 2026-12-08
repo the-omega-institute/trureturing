@@ -356,6 +356,10 @@ $$\mathbb{P}\left(E\left(A, F\right)\right) = \sum_{p \in P_{n} \mid E\left(\ope
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/bouthat-tripathi-random-pair-statistics` (proved) by `D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"bouthat-tripathi-random-pair-statistics","declaration_gid":"D5/S3/Combinatorics/GroupActions/BouthatTripathiRandomPairLaw.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ludovick Bouthat and Raghavendra Tripathi (2025). *Number of orbits of k-subsets of permutations*. DOI: [10.48550/arXiv.2508.07463](https://doi.org/10.48550/arXiv.2508.07463). URL: <https://arxiv.org/abs/2508.07463v1>.

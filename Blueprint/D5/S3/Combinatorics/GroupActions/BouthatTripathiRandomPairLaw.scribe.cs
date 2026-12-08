@@ -153,7 +153,10 @@ internal sealed class BouthatTripathiRandomPairLawDocument : IScribeDocumentDefi
                     Paragraph(Text("The weights sum to one over all ordered partition pairs. The actual joint point masses sum to one over the image J(Pₙ), where each distinct outcome is counted once.")),
                     new DocumentBlock.DisplayFormula(Normalizations()),
                     Paragraph(Text("Theorem 2.1 of the cited paper gives the pointwise binomial count. Corollary 2.3 gives the pointwise period formula and averages the fixed-subset count to obtain the orbit count. The joint law here groups the class weights by the full finite outcome."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("bouthat-tripathi-random-pair-statistics"),
+                    ResolutionKind.Proved)))));
 
     private static DocumentBlock.Describe Definition(string declaration, string title, string text, Formula? formula = null) =>
         DescribeDeclaration(declaration, title, text, DescribeRole.Definition, formula);
