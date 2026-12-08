@@ -8,6 +8,7 @@
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.PositiveScaleAnalytic
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingLowGapComparison
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
