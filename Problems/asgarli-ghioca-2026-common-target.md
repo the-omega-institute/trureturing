@@ -58,7 +58,7 @@ The canonical module address is `D5/S1/Dynamics/PeriodicOrbits/AsgarliGhiocaComm
 
 ## Triage
 
-Theorem, Tier 1, open-problem-resolution admission under #41668. The designated result GID is `D5/S1/Dynamics/PeriodicOrbits/AsgarliGhiocaCommonTargetRefutation.result`. The counterexample uses the certified-instance refutation of `claim` by `result`. [Issue #41668](https://github.com/the-omega-institute/trureturing/issues/41668)
+Theorem, Tier 1, with `escape-witness` admission. The designated result GID is `D5/S1/Dynamics/PeriodicOrbits/AsgarliGhiocaCommonTargetRefutation.result`. The counterexample uses the certified-instance refutation of `claim` by `result`. [Prospective escape witness](https://github.com/the-omega-institute/trureturing/issues/41668#issuecomment-7509768972)
 
 ## ASSUMED-UNVERIFIED
 
