@@ -4,7 +4,7 @@
    mirror-E: none(waiver:kernel-checked-refutation)
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Algebra/SmithSedenionRigidityRefutation.claim; result=D5/S3/Algebra/SmithSedenionRigidityRefutation.result; claim=D5/S3/Algebra/SmithSedenionRigidityRefutation.claim
-   digest: Two nonzero real sedenions attain Catalan norm equality and generate a nonassociative subalgebra. -/
+   digest: Two real sedenions attain Catalan norm equality and generate a nonassociative algebra. -/
 
 /-
 admission_basis: open-problem-resolution (#41590; Refuted)
@@ -19,8 +19,6 @@ The designated result is the external open-problem refutation.
 
 import D5.S3.VertexAlgebra.MonsterTwistedOctonionNorm
 
-set_option autoImplicit false
-
 /-!
 Terence R. Smith, arXiv:2611.38059v1 (26 November 2026), Open Problem 7.3,
 asks whether the rigidity equivalence of Theorem 4.2 fails in the real sedenions.
@@ -29,6 +27,8 @@ The octonion factor is the D5 product expressed in Smith's signed Fano basis
 The doubling extends the order of factors in equation (6) to octonion pairs.
 The uniform average follows equation (8) for every positive leaf count.
 -/
+
+set_option autoImplicit false
 
 namespace D5.S3.Algebra.SmithSedenionRigidityRefutation
 
@@ -262,3 +262,6 @@ theorem result : ¬ claim := by
   exact associator_ne (h hx hx hb)
 
 end D5.S3.Algebra.SmithSedenionRigidityRefutation
+
+-- The utility field in the import header holds three full GIDs on one line.
+set_option linter.style.longLine false
