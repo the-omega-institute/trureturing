@@ -284,6 +284,30 @@ the locked graph and builds the solution in Release with warnings treated as
 errors. The standalone and consumer-fixture jobs exercise the tests separately.
 [Tools build and release contract](https://github.com/the-omega-institute/trureturing-tools/blob/dev/README.md)
 
+From a fresh host checkout you can build the same solution directly from the
+published tools source. Run the following in the host root with
+`../trureturing-tools-build` available for a new checkout. The selected
+release (#229) has 51 C# projects. For the earlier 52-project release (#226),
+replace the first two assignments with the tag and commit in the table.
+
+```sh
+tools_tag=v0.1.1-pr.229.347.gae0a5e284599
+tools_commit=ae0a5e284599a346f13c5322746dcb4fe832145b
+git clone --quiet --depth 1 --branch "$tools_tag" https://github.com/the-omega-institute/trureturing-tools.git ../trureturing-tools-build &&
+  (cd ../trureturing-tools-build &&
+   test "$(git rev-parse HEAD)" = "$tools_commit" &&
+   make -C tools dotnet)
+```
+
+| Tools release | Git tag | Source commit | C# projects |
+| --- | --- | --- | --- |
+| #226 | `v0.1.1-pr.226.346.g0a658f91eff9` | `0a658f91eff9817229c49edb17493205a8c4a109` | 52 |
+| #229 | `v0.1.1-pr.229.347.gae0a5e284599` | `ae0a5e284599a346f13c5322746dcb4fe832145b` | 51 |
+
+The original host and standalone source checkouts both restored and built
+these solutions with SDK 10.0.404 on Linux ARM and macOS ARM.
+[Build records](https://github.com/the-omega-institute/trureturing/actions/runs/48055088900)
+
 To replay the 52-project solution build measured on macOS and Linux ARM, use a
 fresh worktree of the tools repository at the published source below. The ARM
 runs used .NET SDK 10.0.404. The project build uses C# 14 and targets .NET 10.
@@ -480,8 +504,9 @@ close it. These requirements apply to human and AI contributions alike.
 
 ## Check your change
 
-Use `make help` and `make -C tools help` for the current command list. Choose
-focused checks while editing:
+Use `make help` for host commands and `make tools-help` for the pinned tools
+command reference. The reference lists commands for a checkout of the tools
+repository. Choose focused checks while editing:
 
 ```sh
 git diff --check
@@ -489,7 +514,15 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 ```
 
 The second command is a targeted Lean build; use your changed module. For harness
-iteration use `make -C tools check-fast` and the affected test project:
+iteration use `make check-fast` and the affected test project:
+
+For `StrataLint.TestEvidence.Tests` or `StrataLint.Engineering.Tests`, use the published project from the repository root.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
+```
+
+Use an exact repository-relative path and pass `TEST_FILTER` to select cases. For other projects, absolute paths or solution selection, use the installed Tools command.
 
 ```sh
 make -C tools test TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
@@ -661,17 +694,18 @@ notices.
 
 ### Optional maintainer session queue
 
-Maintainers can take a read-only snapshot of external contributions with Python
-3 and an authenticated [GitHub CLI](https://cli.github.com/):
+Maintainers can take a read-only snapshot of external contributions with the
+pinned `chrono-pr` tool and an authenticated [GitHub CLI](https://cli.github.com/).
 
 ```sh
-python3 tools/scripts/agent/contribution_queue.py
-python3 tools/scripts/agent/contribution_queue.py --pr 123
+make contribution-queue
+make contribution-queue PR=123
 ```
 
 Run these from the checkout, replacing `123` with the PR number to inspect.
-From another directory, pass the script's absolute path. `--help` describes the
-options; `--repo ORGANIZATION/REPOSITORY` selects another repository using the
+From another directory, use `make -sC /path/to/checkout contribution-queue`.
+Add `HELP=1` to display the options. Use `REPO=ORGANIZATION/REPOSITORY`
+to select another repository using the
 same required-check policy adapter. The authenticated account must have active
 organization membership and visibility of all organization owners (Members
 read / `read:org`), plus read access to PRs, Issues, Actions, Checks, commit

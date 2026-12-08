@@ -261,14 +261,14 @@ private def slope :=
     2*(cost ratio-cost anchor)*mixed anchor/((anchor-ratio)^3*curvature anchor)
 
 /-- Scale endpoints are indexed on a common grid. Ratio endpoints are decimal numerators. -/
-private structure Row where
+structure Row where
   index : Nat
   aLo : Nat
   aHi : Nat
   bLo : Nat
   bHi : Nat
 
-private def endpoint (i : Nat) : ℚ := (12672 + (i : ℚ))/12800
+def endpoint (i : Nat) : ℚ := (12672 + (i : ℚ))/12800
 
 private def Row.scales (c : Row) : RationalBox := ⟨endpoint c.index, endpoint (c.index+1)⟩
 private def Row.anchors (c : Row) : RationalBox := ⟨(c.aLo : ℚ)/10^6, (c.aHi : ℚ)/10^6⟩
@@ -323,7 +323,7 @@ theorem above_sound {T A B : RationalBox} {t a b : ℝ} {e : ProfileExpr} {k : �
 
 private def minMargin : ℚ := 1/10^9
 
-private def check (c : Row) : Bool :=
+def check (c : Row) : Bool :=
   let T := c.scales
   let A := c.anchors
   let B := c.ratios
@@ -344,7 +344,7 @@ structure Cell where
   anchors : RationalBox
   ratios : RationalBox
 
-private def Row.cell (c : Row) : Cell := ⟨c.scales, c.anchors, c.ratios⟩
+def Row.cell (c : Row) : Cell := ⟨c.scales, c.anchors, c.ratios⟩
 
 def Cell.Valid (c : Cell) : Prop :=
   let T := c.scales
@@ -353,7 +353,7 @@ def Cell.Valid (c : Cell) : Prop :=
   0 < T.lo ∧ T.hi ≤ 1 ∧ 0 < B.lo ∧ B.lo ≤ B.hi ∧
     B.hi < A.lo ∧ A.lo ≤ A.hi ∧ A.hi < 1
 
-private theorem valid_of_check {c : Row} (h : check c = true) : c.cell.Valid := by
+theorem valid_of_check {c : Row} (h : check c = true) : c.cell.Valid := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.1.1.1.1.1.1
 
@@ -445,7 +445,7 @@ private theorem eval_slope {t a b : ℝ} (ht : t ≤ 1)
 
 private theorem margin_pos : (0:ℝ) < (minMargin : ℝ) := by norm_num [minMargin]
 
-private theorem radial_signs {c : Row} (hc : check c = true) {t : ℝ} (ht : c.scales.Holds t) :
+theorem radial_signs {c : Row} (hc : check c = true) {t : ℝ} (ht : c.scales.Holds t) :
     deriv (normalizedCost t) c.anchors.lo < 0 ∧ 0 < deriv (normalizedCost t) c.anchors.hi := by
   have hv := valid_of_check hc
   have hlo := (show c.anchors.Holds (c.anchors.lo : ℝ) from Cell.anchorLo_holds hv)
@@ -459,7 +459,7 @@ private theorem radial_signs {c : Row} (hc : check c = true) {t : ℝ} (ht : c.s
   exact ⟨hL.trans_lt (by simpa only [Rat.cast_neg] using neg_neg_of_pos margin_pos),
     margin_pos.trans_le hH⟩
 
-private theorem stationary_signs {c : Row} (hc : check c = true) {t a : ℝ} (ht : c.scales.Holds t)
+theorem stationary_signs {c : Row} (hc : check c = true) {t a : ℝ} (ht : c.scales.Holds t)
     (ha : c.anchors.Holds a) :
     0 < deriv (normalizedCost t) c.ratios.lo * ((c.ratios.lo:ℝ)-a) -
       2 * (normalizedCost t c.ratios.lo-normalizedCost t a) ∧
@@ -475,7 +475,7 @@ private theorem stationary_signs {c : Row} (hc : check c = true) {t a : ℝ} (ht
   exact ⟨margin_pos.trans_le hL,
     hH.trans_lt (by simpa only [Rat.cast_neg] using neg_neg_of_pos margin_pos)⟩
 
-private theorem slope_sign {c : Row} (hc : check c = true) {t a b : ℝ} (ht : c.scales.Holds t)
+theorem slope_sign {c : Row} (hc : check c = true) {t a b : ℝ} (ht : c.scales.Holds t)
     (ha : c.anchors.Holds a) (hb : c.ratios.Holds b) :
     0 < deriv (deriv (normalizedCost t)) a ∧
     (deriv (fun u => normalizedCost u b) t - deriv (fun u => normalizedCost u a) t) /
@@ -494,7 +494,7 @@ private theorem slope_sign {c : Row} (hc : check c = true) {t a b : ℝ} (ht : c
 
 noncomputable section
 
-private theorem bound_actual_a {c : Cell} (hv : c.Valid)
+theorem bound_actual_a {c : Cell} (hv : c.Valid)
     (hradial : ∀ {t : ℝ}, c.scales.Holds t →
       deriv (normalizedCost t) c.anchors.lo < 0 ∧ 0 < deriv (normalizedCost t) c.anchors.hi) {t a : ℝ} (ht : c.scales.Holds t) (ha : a ∈ Ioo (0:ℝ) 1)
     (ham : IsMinOn (normalizedCost t) (Ioo (0:ℝ) 1) a) :
@@ -510,7 +510,7 @@ private theorem bound_actual_a {c : Cell} (hv : c.Valid)
     (cost_differentiableAt hh (positiveRad hs.2 hh)).hasDerivAt
     hlo hhi)
 
-private theorem bound_actual_b {c : Cell} (hv : c.Valid)
+theorem bound_actual_b {c : Cell} (hv : c.Valid)
     (hradial : ∀ {t : ℝ}, c.scales.Holds t →
       deriv (normalizedCost t) c.anchors.lo < 0 ∧ 0 < deriv (normalizedCost t) c.anchors.hi)
     (hstationary : ∀ {t a : ℝ}, c.scales.Holds t → c.anchors.Holds a →
@@ -593,7 +593,7 @@ private theorem actual_a_derivative {c : Cell} (hv : c.Valid)
     exact hc.eq_of_isMinOn hmin hauM hU hau
   exact hAd.hasDerivWithinAt.congr_of_eventuallyEq hAe.symm hAt.symm
 
-private theorem fixed_b_slope {c : Cell} (hv : c.Valid)
+theorem fixed_b_slope {c : Cell} (hv : c.Valid)
     (hradial : ∀ {t : ℝ}, c.scales.Holds t →
       deriv (normalizedCost t) c.anchors.lo < 0 ∧ 0 < deriv (normalizedCost t) c.anchors.hi)
     (hslope : ∀ {t a b : ℝ}, c.scales.Holds t → c.anchors.Holds a → c.ratios.Holds b →
@@ -884,12 +884,12 @@ set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
 private theorem batch15_checks : batch15.all check = true := by decide +kernel
 
-private def rows : List Row := batch0 ++ batch1 ++ batch2 ++ batch3 ++ batch4 ++ batch5 ++ batch6 ++ batch7 ++ batch8 ++ batch9 ++ batch10 ++ batch11 ++ batch12 ++ batch13 ++ batch14 ++ batch15
-private theorem rows_check : rows.all check = true := by
+def rows : List Row := batch0 ++ batch1 ++ batch2 ++ batch3 ++ batch4 ++ batch5 ++ batch6 ++ batch7 ++ batch8 ++ batch9 ++ batch10 ++ batch11 ++ batch12 ++ batch13 ++ batch14 ++ batch15
+theorem rows_check : rows.all check = true := by
   simp only [rows, List.all_append, batch0_checks, batch1_checks, batch2_checks, batch3_checks, batch4_checks, batch5_checks, batch6_checks, batch7_checks, batch8_checks, batch9_checks, batch10_checks, batch11_checks, batch12_checks, batch13_checks, batch14_checks, batch15_checks, Bool.and_self]
 
 set_option maxRecDepth 30000 in
-private theorem rows_length : rows.length = 128 := by decide
+theorem rows_length : rows.length = 128 := by decide
 
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
@@ -950,7 +950,7 @@ private theorem real_endpoint_mono : Monotone (fun i => (endpoint i : ℝ)) := b
   apply div_le_div_of_nonneg_right _ (by norm_num)
   linarith
 
-private theorem get_row_index (i : ℕ) (hi : i < rows.length) : rows[i].index = i := by
+theorem get_row_index (i : ℕ) (hi : i < rows.length) : rows[i].index = i := by
   have hir : i < 128 := rows_length ▸ hi
   have hm := congrArg (fun l : List Nat => l[i]?) index_matches
   simpa [List.getElem?_eq_getElem, hi, hir] using hm

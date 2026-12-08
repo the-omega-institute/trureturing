@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingCycleFiber
 
-open Finset D5.S3.TotalVariation.Pinsker PauliCouplingUnequal PauliCouplingReadoutCalibration
+open Convexity Finset D5.S3.TotalVariation.Pinsker PauliCouplingUnequal PauliCouplingReadoutCalibration
 open scoped BigOperators
 
 abbrev Block := Fin 4
@@ -150,17 +150,11 @@ private theorem vertex_tv {ρ : ℝ} (hρ : 0 ≤ ρ) :
   ring
 
 private theorem blockFiber_diameter [Fintype Cell] (cells : BlockCell ≃ Cell)
-    (B : Cell → ℝ) (hB : ∀ i, 0 ≤ B i) (fiber : (Cell → ℝ) → Prop)
+    (B : Cell → ℝ) (hρ : 0 ≤ ∑ s, blockFloor cells B s) (fiber : (Cell → ℝ) → Prop)
     (hfiber : ∀ M, fiber M ↔ BlockShift cells B M ∧ ∀ i, 0 ≤ M i) :
     let ρ := ∑ s, blockFloor cells B s
     IsGreatest {D : ℝ | ∃ M N, fiber M ∧ fiber N ∧ totalVariation M N = D} (4 * ρ) := by
   let ρ := ∑ s, blockFloor cells B s
-  have hρ : 0 ≤ ρ := by
-    apply sum_nonneg
-    intro s _
-    obtain ⟨j, hj⟩ := blockFloor_attained cells B s
-    rw [← hj]
-    exact hB (cells (s, j))
   have hchar (M) : fiber M ↔
       ∃! y : Block → ℝ, y ∈ MassSimplex ρ ∧ M = blockTable cells B y :=
     (hfiber M).trans (shifted_nonneg_iff_existsUnique cells B M)
@@ -262,7 +256,12 @@ private theorem fixedCycleDiameter_at_readout (rev : Bool)
     IsGreatest {diameter : ℝ | ∃ m n, matchesFixedCycle rev base m ∧
       matchesFixedCycle rev base n ∧ totalVariation m n = diameter}
       (4 * ∑ s, blockFloor (fixedCycleBlocks rev) base s) :=
-  blockFiber_diameter (fixedCycleBlocks rev) base hbase
+  blockFiber_diameter (fixedCycleBlocks rev) base (by
+    apply sum_nonneg
+    intro s _
+    obtain ⟨j, hj⟩ := blockFloor_attained (fixedCycleBlocks rev) base s
+    rw [← hj]
+    exact hbase (fixedCycleBlocks rev (s, j)))
     (matchesFixedCycle rev base) (matchesFixedCycle_iff_blockShift rev base)
 
 /-- With fixed normalized row, column, XOR and directed-cycle readouts, the
@@ -290,5 +289,120 @@ theorem cyclic_at_record_simplex_diameter (reverse : Bool)
   · intro table h
     exact blockShift_invariant (fixedCycleBlocks reverse)
       ((matchesFixedCycle_iff_blockShift reverse base table).1 h).1
+
+/-- The signed table obtained by setting the three unseen joint coefficients to zero. -/
+noncomputable def signedCycleTable (rev : Bool)
+    (p r q : Fin 4 → ℝ) (g : Fin 3 → ℝ) (i j : Fin 4) : ℝ :=
+  (p i + r j + q (i ^^^ j)) / 4 - 1 / 8 +
+    (∑ k, g k * (productSign (observedCycle rev k) (i, j) : ℝ)) / 16
+
+private theorem signedCycleTable_marginals (rev : Bool)
+    (p r q : Fin 4 → ℝ) (g : Fin 3 → ℝ)
+    (hp : ∑ i, p i = 1) (hr : ∑ i, r i = 1) (hq : ∑ i, q i = 1) :
+    (∀ i, ∑ j, signedCycleTable rev p r q g i j = p i) ∧
+    (∀ j, ∑ i, signedCycleTable rev p r q g i j = r j) ∧
+    (∀ k, xorWeight (signedCycleTable rev p r q g) k = q k) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro i
+    cases rev <;> fin_cases i <;>
+      norm_num [signedCycleTable, observedCycle, productSign, sign, Fin.sum_univ_four, Fin.sum_univ_three,
+        xor_table, xorTable] at hp hr hq ⊢ <;> linarith
+  · intro j
+    cases rev <;> fin_cases j <;>
+      norm_num [signedCycleTable, observedCycle, productSign, sign, Fin.sum_univ_four, Fin.sum_univ_three,
+        xor_table, xorTable] at hp hr hq ⊢ <;> linarith
+  · intro k
+    cases rev <;> fin_cases k <;>
+      norm_num [xorWeight, signedCycleTable, observedCycle, productSign, sign, Fin.sum_univ_four, Fin.sum_univ_three,
+        xor_table, xorTable] at hp hr hq ⊢ <;> linarith
+
+set_option maxHeartbeats 1000000 in
+private theorem signedCycleTable_readout (rev : Bool)
+    (p r q : Fin 4 → ℝ) (g : Fin 3 → ℝ) (k : Fin 3) :
+    coefficient (signedCycleTable rev p r q g) (observedCycle rev k) = g k := by
+  rw [show coefficient (signedCycleTable rev p r q g) (observedCycle rev k) =
+    ∑ i : Fin 4 × Fin 4, signedCycleTable rev p r q g i.1 i.2 *
+      (productSign (observedCycle rev k) i : ℝ) by rfl, Fintype.sum_prod_type]
+  cases rev <;> fin_cases k <;>
+    norm_num [signedCycleTable, observedCycle, productSign, sign, Fin.sum_univ_four, Fin.sum_univ_three,
+      xor_table, xorTable] <;> ring
+
+set_option maxHeartbeats 1000000 in
+private theorem signedCycleTable_unmeasured (rev : Bool)
+    (p r q : Fin 4 → ℝ) (g : Fin 3 → ℝ) (k : Fin 6)
+    (h : ∀ a, index k ≠ observedCycle rev a) :
+    coefficient (signedCycleTable rev p r q g) (index k) = 0 := by
+  rw [coefficient, Fintype.sum_prod_type]
+  cases rev <;> fin_cases k <;>
+    norm_num [index, observedCycle, Fin.forall_fin_succ] at h <;>
+    norm_num [signedCycleTable, index, observedCycle, productSign, sign, Fin.sum_univ_four,
+      Fin.sum_univ_three, xor_table, xorTable] <;> ring
+
+/-- A signed joint table with the desired record has a nonnegative representative exactly when
+the sum of its four block minima is nonnegative. -/
+private theorem cyclic_record_feasible_iff (reverse : Bool) (base : PauliCell → ℝ) :
+    (∃ table, matchesFixedCycle reverse base table) ↔
+      0 ≤ ∑ s, blockFloor (fixedCycleBlocks reverse) base s := by
+  let cells := fixedCycleBlocks reverse
+  let ρ := ∑ s, blockFloor cells base s
+  have singleton (y : Fin 4 → ℝ) (hy : y ∈ MassSimplex ρ) :
+      matchesFixedCycle reverse base (blockTable cells base y) := by
+    apply (fixedCycleSimplex reverse base _).mpr
+    refine ⟨y, ⟨hy, rfl⟩, ?_⟩
+    intro z hz
+    funext s
+    have h := congrFun hz.2 (cells (s, 0))
+    change blockTable cells base y (cells (s, 0)) = blockTable cells base z (cells (s, 0)) at h
+    simp only [blockTable_apply] at h
+    linarith
+  constructor
+  · rintro ⟨table, htable⟩
+    obtain ⟨y, ⟨hy, _⟩, _⟩ := (fixedCycleSimplex reverse base table).mp htable
+    rw [← hy.2]
+    exact sum_nonneg fun s _ => hy.1 s
+  · intro hρ
+    exact ⟨_, singleton _ (vertex_mem hρ 0)⟩
+
+
+/-- A nonnegative joint table realizing the prescribed laws and exact cyclic readouts. -/
+def realizesCyclicRecord (reverse : Bool)
+    (p r q : Fin 4 → ℝ) (g : Fin 3 → ℝ) (table : PauliCell → ℝ) : Prop :=
+  let m : JointTable := fun i j => table (i, j)
+  HasMarginals p r m ∧ (∀ k, xorWeight m k = q k) ∧
+    ∀ k, coefficient m (observedCycle reverse k) = g k
+
+/-- The signed construction decides the compatibility of the measured record.
+When the block minima have nonnegative sum, four times their sum is the
+attained total variation diameter of the compatible normalized tables. -/
+theorem cyclic_record_compatibility (reverse : Bool)
+    (p r q : StdSimplex ℝ (Fin 4)) (g : Fin 3 → ℝ) :
+    let B : PauliCell → ℝ := fun ij => signedCycleTable reverse p.weights r.weights q.weights g ij.1 ij.2
+    let ρ := ∑ s, blockFloor (fixedCycleBlocks reverse) B s
+    let realizes := realizesCyclicRecord reverse p.weights r.weights q.weights g
+    ((∃ table, realizes table) ↔ 0 ≤ ρ) ∧
+    (∀ table, realizes table → (∑ ij, table ij) = 1) ∧
+    (0 ≤ ρ → IsGreatest {d : ℝ | ∃ m n, realizes m ∧ realizes n ∧ totalVariation m n = d} (4 * ρ)) ∧
+    (∀ k : Fin 6, (∀ a, index k ≠ observedCycle reverse a) →
+      coefficient (fun i j => B (i, j)) (index k) = 0) := by
+  let B : PauliCell → ℝ := fun ij => signedCycleTable reverse p.weights r.weights q.weights g ij.1 ij.2
+  have sumLaw (law : StdSimplex ℝ (Fin 4)) : ∑ i, law.weights i = 1 := by
+    rw [← law.total, Finsupp.sum_fintype]
+    simp
+  have ⟨hrow, hcol, hxor⟩ :=
+    signedCycleTable_marginals reverse p.weights r.weights q.weights g (sumLaw p) (sumLaw r) (sumLaw q)
+  have hread := signedCycleTable_readout reverse p.weights r.weights q.weights g
+  let realizes := realizesCyclicRecord reverse p.weights r.weights q.weights g
+  have hmatch (table : PauliCell → ℝ) : matchesFixedCycle reverse B table ↔ realizes table := by
+    simp only [matchesFixedCycle, realizes, realizesCyclicRecord, B, hrow, hcol, hxor, hread]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simpa only [hmatch] using cyclic_record_feasible_iff reverse B
+  · intro table htable
+    rw [Fintype.sum_prod_type]
+    simp only [realizesCyclicRecord] at htable
+    simpa only [htable.1.2.1] using sumLaw p
+  · intro hρ
+    exact blockFiber_diameter (fixedCycleBlocks reverse) B hρ realizes fun t =>
+      (hmatch t).symm.trans (matchesFixedCycle_iff_blockShift reverse B t)
+  · exact signedCycleTable_unmeasured reverse p.weights r.weights q.weights g
 
 end D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingCycleFiber

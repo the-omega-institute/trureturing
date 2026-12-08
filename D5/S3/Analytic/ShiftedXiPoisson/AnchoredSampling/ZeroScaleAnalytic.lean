@@ -56,7 +56,7 @@ private theorem b₀_lt_a₀ : b₀ < a₀ := by
 private theorem b₀_mem : b₀ ∈ Ioo 0 1 :=
   ⟨one_div_pos.mpr s_pos, b₀_lt_a₀.trans a₀_mem.2⟩
 
-private theorem costPair_analytic {p : ℝ × ℝ} (hr : p.2 ∈ Ioo 0 1)
+theorem costPair_analytic {p : ℝ × ℝ} (hr : p.2 ∈ Ioo 0 1)
     (hp : 0 < 1 - p.1 * p.2) : ContDiffAt ℝ ω costPair p := by
   have hr₀ := hr.1.ne'
   have hr₁ := (sub_pos.mpr hr.2).ne'
@@ -71,9 +71,9 @@ private theorem costPair_analytic {p : ℝ × ℝ} (hr : p.2 ∈ Ioo 0 1)
   unfold costPair normalizedCost
   fun_prop
 
-private def costStationary (p : ℝ × ℝ) : ℝ := deriv (normalizedCost p.1) p.2
+def costStationary (p : ℝ × ℝ) : ℝ := deriv (normalizedCost p.1) p.2
 
-private theorem costStationary_analytic {p : ℝ × ℝ} (hr : p.2 ∈ Ioo 0 1)
+theorem costStationary_analytic {p : ℝ × ℝ} (hr : p.2 ∈ Ioo 0 1)
     (hp : 0 < 1 - p.1 * p.2) : ContDiffAt ℝ ω costStationary p := by
   have hc := (costPair_analytic hr hp).fderiv_right (m := ω) (by simp)
   have he : (fun q : ℝ × ℝ => fderiv ℝ costPair q (0, 1)) =ᶠ[𝓝 p]

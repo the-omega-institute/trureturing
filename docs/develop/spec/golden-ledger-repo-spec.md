@@ -402,7 +402,7 @@ Creation and continuation retain native registration, same-clone identity, sourc
 
 `make worktree-clean` runs `chrono-worktree sweep-expired` with the same removal checks and the six-hour HEAD age threshold. Both commands require matching native registration and leases. They retain pending source, hidden index entries, Git locks and unfinished operations. Declared ignored regular files under `tools/` and `build/` are saved in a local bare Git repository with their executable bit. Each retained tree has a recovery ref. Other ignored paths keep the checkout in place. Branch refs and locally unique detached tips remain accessible. The explicit `WORKTREE_CLEANUP=legacy` override selects the previous forced-removal implementation. Its named removal accepts `FORCE=1` to disable the 1800-second deadline.
 
-`make -C tools clean-all` previews artifacts; `FORCE=1` executes. Artifact and release-staging retention defaults to 24 hours; `CLEAN_MIN_AGE_HOURS` supplies the explicit cutoff. `CLEAN_TMP_ROOT` selects one temporary root, including paths with spaces, replacing `/tmp` and Python's current temporary directory defaults. Archived-system temporary locations require that explicit selection; cleanup performs no automatic archived-system search. Ownership, activity, symlink, mount and registered-tree boundaries remain enforced by the artifact owner. Qualified sibling remnants retain unknown/source/Git bytes and unrecoverable Blueprint; recognized `.lake/build`, compiled `.lake/config/<index>/lakefile.olean{,.trace,.lock}` and producer cache stamps can be reclaimed separately under the cache guard, including package builds alongside retained package repositories. Rollback backups remain excluded from release-staging cleanup. Item deletion failures fail the sweep after independent candidates continue, with retained-path/residue diagnostics; release fetch also reports staging cleanup failures as failures.
+`make clean-all` previews artifacts; `FORCE=1` executes. Artifact and release-staging retention defaults to 24 hours; `CLEAN_MIN_AGE_HOURS` supplies the explicit cutoff. `CLEAN_TMP_ROOT` selects one temporary root, including paths with spaces, replacing `/tmp` and Python's current temporary directory defaults. Archived-system temporary locations require that explicit selection; cleanup performs no automatic archived-system search. Ownership, activity, symlink, mount and registered-tree boundaries remain enforced by the artifact owner. Qualified sibling remnants retain unknown/source/Git bytes and unrecoverable Blueprint; recognized `.lake/build`, compiled `.lake/config/<index>/lakefile.olean{,.trace,.lock}` and producer cache stamps can be reclaimed separately under the cache guard, including package builds alongside retained package repositories. Rollback backups remain excluded from release-staging cleanup. Item deletion failures fail the sweep after independent candidates continue, with retained-path/residue diagnostics; release fetch also reports staging cleanup failures as failures.
 **A20.2 Clone-local agent attribution and pending reminders** Attribution is advisory current state, never lifecycle authority. The immutable creator identifies the caller that registered this native linked tree; the current allocation identifies the agent explicitly assigned its current branch. Neither establishes exclusive ownership, a lease, activity, delivery or permission to delete. All A20 age, stale, compatibility, expiry and removal rules remain unchanged.
 
 Identity precedence is the first **present** variable in `WORKTREE_AGENT_ID`, `CODEX_THREAD_ID`, `CODEX_SESSION_ID`, `CLAUDE_CODE_SESSION_ID`. The explicit override must be `<namespace>:<session>`; the host variables become `codex:<value>`, `codex:<value>`, `claude:<value>` respectively. Namespace syntax is `[a-z][a-z0-9-]{0,31}`; session syntax is `[A-Za-z0-9][A-Za-z0-9_.-]{0,159}`. Empty or malformed higher-precedence values yield explicit unknown without falling through. Missing identity is unknown. No user, Git author, model, path, PID or per-command UUID supplies identity. Existing initialization and embedded adapters propagate these environment variables. A session is a local recovery pointer, not proof of personal identity.
@@ -427,9 +427,10 @@ PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触�
 
 | 入口 | 义务 |
 |---|---|
-| `make -C tools test TEST_PROJECT=tools/tests/<项目>/<项目>.csproj` | locked restore/build、该项目完整测试与 `StrataLint.TestEvidence` 的 owner 程序集及真实成功 TRX 校验；证据工具只引用 Engineering 与 Runtime；缺失结果、失败或 infrastructure hang guard 不能记成功。 |
-| `make -C tools selftest` | 执行 selftest 的放行与拒绝判据。 |
-| `make -C tools compile-proof PROOF=capability-proof` / `PROOF=banned-api-proof` | 构建并调用 `StrataLint.TestEvidence` 验证预期的编译拒绝及具名诊断，任意编译失败不替代反证；CLI 的同名入口复用该实现。 |
+| `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj [TEST_FILTER=…]` | 独立 Admission pin 仅接受 `StrataLint.TestEvidence.Tests` 与 `StrataLint.Engineering.Tests` 的完整仓库相对项目路径。运行发布的程序集，按 owner 校验实际 TRX。无测试匹配或项目不受支持时失败。 |
+| `make -C tools test TEST_PROJECT=tools/tests/<项目>/<项目>.csproj` | 其他注册项目、绝对路径和解决方案沿用 Tools 入口。locked restore/build、该项目完整测试与 `StrataLint.TestEvidence` 的 owner 程序集及真实成功 TRX 校验；证据工具只引用 Engineering 与 Runtime；缺失结果、失败或 infrastructure hang guard 不能记成功。 |
+| `make selftest` | 执行 selftest 的放行与拒绝判据。 |
+| `make compile-proof PROOF=capability-proof` / `make compile-proof PROOF=banned-api-proof` | 构建并调用 `StrataLint.TestEvidence` 验证预期的编译拒绝及具名诊断，任意编译失败不替代反证；CLI 的同名入口复用该实现。 |
 | `make lean-report-scoped LEAN_TARGETS="<点分模块名>"` | 生成指定模块及其编译依赖的报告。 |
 | `check-source --current [--protected-base <40-hex-sha>]` | 仅运行报告前的源码前置子集：SL-003 current 容量与 SL-015 路径/组合保护；显式 base 时另取原 delta affectedness 与容量核心。PR 与 push 在有可读基线且命中源码 delta 范围时传入 base。 |
 | `check-current --changed-paths-from FILE [--scoped-reports-from FILE] [--scope-base SHA]` | 根据变更路径选择 Lean 输入，验证当前树。 |
@@ -437,7 +438,9 @@ PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触�
 | `.github/scripts/scribe-content-checks.sh REPORT SCRIBE_DLL PATHS_FILE TARGETS_FILE` | 根据目标模块和变更路径读取定向报告，核验所选文档的 Describe 与 Markdown。 |
 | `filemap-conform` | 独立核对当前 FILEMAP、路径、producer/verifier 与生成物契约。 |
 
-`make test` 使用相对 BASE 的变更运行定向 check-current。`make gate BASE=<sha> [PURPOSE=pull-request|push]` 与 `local-harness-gate.sh --base <ref> [--purpose ...]` 消费 `Meta/ci-units.json` 中唯一的 `CI_UNITS` 与执行声明，通过同一个 `ci_checks.py` 运行所有适用单元、实际子检查、互补测试过滤器和 TRX 校验。默认 purpose 为 pull-request。两种 purpose 对相同路径选择相同单元、定向 Lean 检查与源码 delta 检查。`make gate-plan` 只输出选择与身份，不声称执行成功。`make -C tools check-fast` 只提供快速 .NET 结构反馈，不声称 Lean 或完整准入通过。不同程序仍可独立运行；本地检查不能替代远端 required checks。
+准入程序读取 `Meta/admission-selftest/source.json` 选择治理源码，并按其中的 `inventory_sha256` 核验清单。
+
+`make test` 使用相对 BASE 的变更运行定向 check-current。`make gate BASE=<sha> [PURPOSE=pull-request|push]` 与 `local-harness-gate.sh --base <ref> [--purpose ...]` 消费 `Meta/ci-units.json` 中唯一的 `CI_UNITS` 与执行声明，通过同一个 `ci_checks.py` 运行所有适用单元、实际子检查、互补测试过滤器和 TRX 校验。默认 purpose 为 pull-request。两种 purpose 对相同路径选择相同单元、定向 Lean 检查与源码 delta 检查。`make gate-plan` 只输出选择与身份，不声称执行成功。`make check-fast` 只提供快速 .NET 结构反馈，不声称 Lean 或完整准入通过。不同程序仍可独立运行；本地检查不能替代远端 required checks。
 
 **共用检查边界。** `ci_contract.py` 消费唯一声明，不解释 workflow、不建立影响图或通用调度器。current 的报告适用性、定向目标、源码 delta 范围及编译审计、Fourier source evidence 的选择取同一契约；单元的 project/command、dotnet、lean 与依赖恢复声明也在该契约内，不在本地或 workflow 维护副本。检查所有者输出实际 check id、原始 exit 与解释；普通检查保留实际退出码。超时、取消保留原始退出；前置拒绝门失败时，其守护的后继明确 blocked，不声称已执行，也不等同未适用；已进入阶段中前置满足的独立适用检查继续给出结果，保留原有可达性与退出语义。make 外层仍遵守其原有 0/2，分类诊断以检查所有者输出为准。
 
@@ -993,22 +996,23 @@ CONTEXT.md(1 页)→ 各地层 `INDEX.md`(CI 从文件头 digest 行聚合)→ �
 | 核对指定 Lean 模块、utility 输入及 imports / 发射所选 Scribe | `make lean-report-scoped LEAN_TARGETS="<点分模块名>"` / `make emit [PATHS=<NUL分隔路径文件>]` |
 | 构建并冻结形式化模块 | `make deposit GID=<gid>` |
 | 摄入、查阅、覆盖或退役理论 atom | 在[理论源仓](https://github.com/the-omega-institute/trureturing-source-theories/tree/dev)运行相应 Make 目标 |
-| 快速 .NET 结构检查 | `make -C tools check-fast`（不验证 Lean 或完整准入） |
+| 快速 .NET 结构检查 | `make check-fast`（不验证 Lean 或完整准入） |
 | 基线到当前工作树的完整增量检查 | `make gate BASE=<40位commit-SHA>` |
-| .NET 构建 / 全量测试 | `make -C tools dotnet` / `make -C tools test` |
+| 完整 .NET 解决方案构建 | 在独立工具仓的固定提交运行 `make -C tools dotnet`。[获取固定源码并构建](../../CONTRIBUTING.md#build-the-managed-tools-solution) |
+| 全量测试 | `make -C tools test` |
 | 数学门 / 本地 CI 准入流程 | `make test` / `make gate` |
 | 建 PR | `make pr HEAD=<分支> MESSAGE=<消息文件>`（首行为标题；默认自动合并并等 required CI；`AUTO_MERGE=0` 关闭自动合并；`DRAFT=1` 创建草稿后直接返回；`pr-open` 同义） |
 | 等指定 PR 提交的 CI | `make pr-watch PR=<编号> HEAD_SHA=<40位commit-SHA>` |
-| 预览可回收 worktree | `make -C tools clean-lanes`（加 `FORCE=1` 执行；已登记 linked worktree 的 HEAD committer 时间严格大于 6 小时即选中；不依赖分配时间、合并状态、普通改动、进程活动或锁；未知和未来时间戳保留，删除保留分支引用并报告原生失败） |
+| 预览可回收 worktree | `make clean-lanes`（显式执行使用 `make -C tools clean-lanes FORCE=1`；已登记 linked worktree 的 HEAD committer 时间严格大于 6 小时即选中；不依赖分配时间、合并状态、普通改动、进程活动或锁；未知和未来时间戳保留，删除保留分支引用并报告原生失败） |
 | 交付后无兼容后续工作时归还 worktree 并保留缓存 | `make worktree-stale` 或 `make worktree-return`（及时提交后写入当前 HEAD 的 native stale marker，无 PR、merge、remote、join、clean 或 branch-switch 前置条件；第 6.1 条） |
 | 显式删除指定 worktree | `make worktree-remove NAMES="<目录名>"`（第 6.1 条） |
-| 磁盘可用空间低于 5% 时回收 | `make -C tools clean-all FORCE=1`（AI 可直接执行，第 6.1 条） |
+| 磁盘可用空间低于 5% 时回收 | `make clean-all FORCE=1`（AI 可直接执行，第 6.1 条） |
 
 ### CLAUDE 常用独立脚本
 
 | 用途 | 命令 |
 |---|---|
-| 查指定修订的工具文件 / 目录容量余量 | `bash tools/scripts/agent/headroom.sh HEAD` |
+| 查指定修订的工具文件 / 目录容量余量 | `mise --quiet -C Meta/tool-source-headroom exec http:trureturing-tool-headroom -- /usr/bin/env -C "$PWD" trureturing-tool-headroom HEAD` |
 | 提取定理前的节级假设 | `mise --quiet exec http:trureturing-research-readouts -- trureturing-research-readouts section-context <源文件.md> <定理号>` |
 | Nyx 提问(oracle broker 单次流式调用) | `mise --quiet exec http:trureturing-nyx-broker -- trureturing-nyx-broker ask <brief文件> <输出文件>` |
 | 查看 Nyx 可用池 | `mise --quiet exec http:trureturing-nyx-broker -- trureturing-nyx-broker pools` |
