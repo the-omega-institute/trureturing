@@ -42,12 +42,8 @@ private theorem expand {I : Type} [Fintype I] [DecidableEq I] (w : I → R) (f :
     by_cases h : x=0
     · simp [leftWeight,leftState,h]
     · simp [leftWeight,leftState,h]
-  simp only [per,Fintype.prod_sum,Finset.prod_ite_zero,Finset.mem_univ,true_implies,Finset.sum_mul,ite_mul,zero_mul]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro a _
-  have cond (p : I → Z) : (∀ i, p i=leftState (a i)) ↔ p=leftState ∘ a := funext_iff.symm
-  simp only [cond,Finset.sum_ite_eq',Finset.mem_univ,ite_true]
+  simp only [per]
+  exact BicliqueSupportSum.expand leftState (fun i b => if b then w i else 1) f
 
 private theorem column (es : Fin n → Fin m × Fin m) (a : Fin m → Bool) (j : Fin n) :
     (∑ y : Z, if ∀ i, permits (labels es i j) (leftState (a i)) y then (rightWeight y : R) else 0) =
@@ -71,20 +67,6 @@ private theorem column (es : Fin n → Fin m × Fin m) (a : Fin m → Bool) (j :
   have h := congrArg (Int.castRingHom R) (z b c)
   simpa only [rightWeight,map_sum,apply_ite (Int.castRingHom R),map_one,map_zero,map_neg] using h
 
-open scoped Classical in
-private theorem by_columns (g : Labels m n) (w : Fin m → Z → R) (v : Fin n → Z → R) :
-    (∑ c : Original (windows g), (∏ i, w i (c.val (.inl i))) * ∏ j, v j (c.val (.inr j))) =
-    ∑ p : Fin m → Z, (∏ i, w i (p i)) * ∏ j, ∑ y : Z, if ∀ i, permits (g i j) (p i) y then v j y else 0 := by
-  let e := BicliqueGapProfiles.encode g
-  have fact : ∀ i x j y, e.ok (e.tag i x) j y=true ↔ permits (g i j) x y := BicliqueGapProfiles.encode_factors g
-  rw [← BicliqueSupportWindows.native g e.tag e.ok fact,BicliqueSupportSum.weighted]
-  simp only [fact,Fintype.prod_sum,Finset.prod_ite_zero,Finset.mem_univ,true_implies,Finset.mul_sum,mul_ite,mul_zero]
-  apply Finset.sum_congr rfl
-  intro p _
-  apply Finset.sum_congr rfl
-  intro b _
-  exact if_congr forall_comm rfl rfl
-
 def Independent (es : Fin n → Fin m × Fin m) (a : Fin m → Bool) :=
   ∀ j, ¬(a (es j).1 = true ∧ a (es j).2 = true)
 
@@ -93,7 +75,7 @@ theorem native (es : Fin n → Fin m × Fin m) (w : Fin m → R) :
     (∑ c : Original (windows (labels es)),
       (∏ i, leftWeight (w i) (c.val (.inl i))) * ∏ j, rightWeight (c.val (.inr j))) =
     ∑ a : {a : Fin m → Bool // Independent es a}, ∏ i, if a.val i then w i else 1 := by
-  rw [by_columns (labels es) (fun i => leftWeight (w i)) (fun _ => rightWeight),
+  rw [BicliqueGapProfiles.by_columns (labels es) (fun i => leftWeight (w i)) (fun _ => rightWeight),
     expand w (fun p => ∏ j, ∑ y : Z, if ∀ i, permits (labels es i j) (p i) y then rightWeight y else 0)]
   simp only [Function.comp_apply,column]
   let W (a : Fin m → Bool) := ∏ i, if a i then w i else 1

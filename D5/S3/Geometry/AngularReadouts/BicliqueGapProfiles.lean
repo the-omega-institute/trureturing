@@ -85,4 +85,20 @@ theorem native {R : Type} [CommSemiring R] (g : Labels m n) (w : Fin m → Fin 9
       (∏ i, w i (c.val (.inl i))) * ∏ j, v j (c.val (.inr j)) :=
   BicliqueSupportWindows.native g _ _ (encode_factors g) w v
 
+open StarQuotientWeights UnitBicliqueWindows
+
+open scoped Classical in
+theorem by_columns {R : Type} [CommSemiring R] (g : Labels m n) (w : Fin m → Fin 9 → R) (v : Fin n → Fin 9 → R) :
+    (∑ c : Original (windows g), (∏ i, w i (c.val (.inl i))) * ∏ j, v j (c.val (.inr j))) =
+    ∑ p : Fin m → Fin 9, (∏ i, w i (p i)) * ∏ j, ∑ y : Fin 9, if ∀ i, permits (g i j) (p i) y then v j y else 0 := by
+  let e := BicliqueGapProfiles.encode g
+  have fact : ∀ i x j y, e.ok (e.tag i x) j y=true ↔ permits (g i j) x y := BicliqueGapProfiles.encode_factors g
+  rw [← BicliqueSupportWindows.native g e.tag e.ok fact,BicliqueSupportSum.weighted]
+  simp only [fact,Fintype.prod_sum,Finset.prod_ite_zero,Finset.mem_univ,true_implies,Finset.mul_sum,mul_ite,mul_zero]
+  apply Finset.sum_congr rfl
+  intro p _
+  apply Finset.sum_congr rfl
+  intro b _
+  exact if_congr forall_comm rfl rfl
+
 end D5.S3.Geometry.AngularReadouts.BicliqueGapProfiles

@@ -83,4 +83,17 @@ theorem weighted (tag : Fin m → Z → Fin k) (ok : Fin k → Fin n → Z → B
     exact ⟨fun h i j => h j _ ⟨i,rfl⟩,fun h j _ ⟨i,hi⟩ => hi ▸ h i j⟩
   simp only [rule]
 
+/-- Specializing a leaf to a finite palette can be expanded before summing the other factors. -/
+theorem expand {I A : Type} [Fintype I] [Fintype A] [DecidableEq I] (encode : A → Z)
+    (w : I → A → R) (f : (I → Z) → R) :
+    (∑ p : I → Z, (∏ i, ∑ b : A, if p i=encode b then w i b else 0) * f p) =
+    ∑ a : I → A, (∏ i, w i (a i)) * f (encode ∘ a) := by
+  classical
+  simp only [Fintype.prod_sum,Finset.prod_ite_zero,Finset.mem_univ,true_implies,Finset.sum_mul,ite_mul,zero_mul]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro a _
+  have cond (p : I → Z) : (∀ i, p i=encode (a i)) ↔ p=encode ∘ a := funext_iff.symm
+  simp only [cond,Finset.sum_ite_eq',Finset.mem_univ,ite_true]
+
 end D5.S3.Geometry.AngularReadouts.BicliqueSupportSum
