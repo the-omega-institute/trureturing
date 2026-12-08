@@ -32,7 +32,7 @@ def ties (name : Fin (n+1) → V) (anchor : V → Fin (n+1)) : List Window :=
 theorem tie_count (name : Fin (n+1) → V) (anchor : V → Fin (n+1)) :
     (ties name anchor).length=n+1 := List.length_ofFn
 
-private theorem consistent (name : Fin (n+1) → V) (anchor : V → Fin (n+1)) (p : Path n) :
+theorem consistent (name : Fin (n+1) → V) (anchor : V → Fin (n+1)) (p : Path n) :
     (∀ w ∈ ties name anchor, endpoint p w) ↔ (p ∘ anchor) ∘ name=p := by
   simp only [ties,List.forall_mem_ofFn_iff,tie_eq,funext_iff,Function.comp_apply]
   exact forall_congr' (fun _ => eq_comm)
