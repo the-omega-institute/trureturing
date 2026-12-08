@@ -275,6 +275,42 @@ selected linked worktree. This installs the Lean build runtime and Reg interface
 inventory selected by that commit. Scoped builds and later operations resolve
 their own pins. [Formalization setup](../skills/codex-formalize/SKILL.md#0-establish-the-environment-and-isolation)
 
+### Test the full managed solution
+
+Run these commands from the root of the host checkout whose fixture inputs
+you want to test. The external checkout contains that revision's
+`Meta/` registry, instructions, Lean inputs and Git history. The setup copies staged and unstaged changes and untracked source files. The test command
+reads the full solution from the tools repository at the pinned source commit.
+The external checkout's Git index records the selected tools so the architecture
+tests can enumerate their source files. The nested report preparation uses that same
+source to build native Lean evidence for the selected host. Its revision is recorded
+inside this temporary Git checkout.
+
+```sh
+tools_tag=v0.1.1-pr.155.349.g2135d2cca4cc
+tools_revision=2135d2cca4cccfeaee8f9901f84974b74722714e
+host_revision=$(git rev-parse HEAD) &&
+  solution_checkout=$(mktemp -d "${TMPDIR:-/tmp}/trureturing-solution.XXXXXXXX") &&
+  git clone --quiet --local --no-checkout . "$solution_checkout" &&
+  git -C "$solution_checkout" checkout --quiet --detach "$host_revision" &&
+  git diff --cached --binary --no-ext-diff --no-textconv HEAD -- . > "$solution_checkout/.git/index.patch" &&
+  git -C "$solution_checkout" apply --allow-empty --index .git/index.patch &&
+  git diff --binary --no-ext-diff --no-textconv -- . > "$solution_checkout/.git/worktree.patch" &&
+  git -C "$solution_checkout" apply --allow-empty .git/worktree.patch &&
+  git ls-files --others --exclude-standard -z > "$solution_checkout/.git/untracked" &&
+  rsync -a --from0 --files-from="$solution_checkout/.git/untracked" ./ "$solution_checkout/" &&
+  git -C "$solution_checkout" fetch --quiet --depth=1 --no-tags https://github.com/the-omega-institute/trureturing-tools.git "refs/tags/$tools_tag" &&
+  test "$(git -C "$solution_checkout" rev-parse 'FETCH_HEAD^{commit}')" = "$tools_revision" &&
+  git -C "$solution_checkout" restore --source="$tools_revision" --staged --worktree -- tools &&
+  printf '%s\n' "$tools_revision" > "$solution_checkout/.git/trureturing-solution-source" &&
+  TEST_RESULTS_DIRECTORY="${TEST_RESULTS_DIRECTORY:-$solution_checkout/.git/test-results}" make -C "$solution_checkout/tools" test
+```
+
+The command passes its exit status through and retains TRX files under
+the caller’s `TEST_RESULTS_DIRECTORY` or `$solution_checkout/.git/test-results/invocation.*/`. The solution runs unfiltered.
+When the test processes succeed, TestEvidence checks the TRX output for the
+assemblies required by the selected host's engineering-project registry.
+
 ### Build the managed tools solution
 
 The tools repository owns the full solution build, standalone suites, consumer
