@@ -22,22 +22,22 @@ the rotor's quadratic energy. Two paths leave the same rotor and store
 exactly when their charge difference and store offset satisfy the two
 selection equations. -/
 theorem matching_recoil_iff (n₁ n₂ e₁ e₂ m₁ m₂ : ℤ) :
-    (n₁ - m₁ = n₂ - m₂ ∧ e₁ + n₁ ^ 2 - (n₁ - m₁) ^ 2 =
-      e₂ + n₂ ^ 2 - (n₂ - m₂) ^ 2) ↔
+    (n₁ - m₁ = n₂ - m₂ ∧ e₁ + n₁ * n₁ - (n₁ - m₁) * (n₁ - m₁) =
+      e₂ + n₂ * n₂ - (n₂ - m₂) * (n₂ - m₂)) ↔
     (n₁ - n₂ = m₁ - m₂ ∧ e₂ - e₁ = (m₁ - m₂) * (n₁ + n₂)) := by
   constructor
   · rintro ⟨hrotor, hstore⟩
     have hcharge : n₁ - n₂ = m₁ - m₂ := by omega
-    have hfinalEnergy : (n₁ - m₁) ^ 2 = (n₂ - m₂) ^ 2 := congrArg (· ^ 2) hrotor
+    have hfinalEnergy : (n₁ - m₁) * (n₁ - m₁) = (n₂ - m₂) * (n₂ - m₂) := congrArg (fun n : ℤ => n * n) hrotor
     refine ⟨hcharge, ?_⟩
     calc
-      e₂ - e₁ = n₁ ^ 2 - n₂ ^ 2 := by omega
+      e₂ - e₁ = n₁ * n₁ - n₂ * n₂ := by omega
       _ = (n₁ - n₂) * (n₁ + n₂) := by ring
       _ = (m₁ - m₂) * (n₁ + n₂) := by rw [hcharge]
   · rintro ⟨hcharge, hstore⟩
     have hrotor : n₁ - m₁ = n₂ - m₂ := by omega
-    have hfinalEnergy : (n₁ - m₁) ^ 2 = (n₂ - m₂) ^ 2 := congrArg (· ^ 2) hrotor
-    have hinitialEnergy : e₂ - e₁ = n₁ ^ 2 - n₂ ^ 2 := by
+    have hfinalEnergy : (n₁ - m₁) * (n₁ - m₁) = (n₂ - m₂) * (n₂ - m₂) := congrArg (fun n : ℤ => n * n) hrotor
+    have hinitialEnergy : e₂ - e₁ = n₁ * n₁ - n₂ * n₂ := by
       rw [hstore, ← hcharge]
       ring
     exact ⟨hrotor, by omega⟩

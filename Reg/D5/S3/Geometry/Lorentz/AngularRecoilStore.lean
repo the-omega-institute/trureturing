@@ -25,8 +25,8 @@ private def erased : Realization signature :=
 
 private def overlapLaw (R : Realization signature) : Prop :=
   ∀ (n₁ n₂ e₁ e₂ m₁ m₂ : ℤ),
-    (n₁ - m₁ = n₂ - m₂ ∧ e₁ + n₁ ^ 2 - (n₁ - m₁) ^ 2 =
-      e₂ + n₂ ^ 2 - (n₂ - m₂) ^ 2) ↔
+    (n₁ - m₁ = n₂ - m₂ ∧ e₁ + n₁ * n₁ - (n₁ - m₁) * (n₁ - m₁) =
+      e₂ + n₂ * n₂ - (n₂ - m₂) * (n₂ - m₂)) ↔
     (n₁ - n₂ = m₁ - m₂ ∧ e₂ - e₁ = (R.readout () () m₁ - m₂) * (n₁ + n₂))
 
 private abbrev arena : Arena := ⟨signature, overlapLaw⟩
