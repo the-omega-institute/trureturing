@@ -70,18 +70,22 @@ $011$ for $1+2$ has canonical target $100$.
 Berstel's transducer reads pairs of bits from most to least significant,
 with the input bit first. At the forced leading zero, the pair $(0,0)$
 takes the initial state $A$ to $A$, and $(0,1)$ takes it to $B$.
-The recognizer uses the signed input-minus-target prefix difference.
-When the next bit has weight $F_k$, it represents that difference as
-$pF_k+qF_{k-1}$. After reading a pair $(x,y)$, the coefficient update
-is $(p,q)\mapsto(p+q+x-y,p)$ in the next Fibonacci basis. The states
-$A,D$ have coefficients $(0,0)$, $B$ has $(-1,0)$, and $C$ has $(0,-1)$.
+Before reading the pair $(x,y)$ of weight $F_k$, the signed
+input-minus-target prefix difference is $pF_{k+1}+qF_k$. Reading the
+pair adds $(x-y)F_k$, so the outgoing difference is
+$(p+q+x-y)F_k+pF_{k-1}$. On a legal transition this gives the next
+state's coefficients $(p+q+x-y,p)$ for the weights $F_k,F_{k-1}$.
+The states $A,D$ have coefficients $(0,0)$, $B$ has $(-1,0)$, and $C$
+has $(0,-1)$.
 A rejected transition on a canonical target leaves a surplus of at
 least $F_k$ or a deficit of at least $F_{k+1}$. The remaining canonical
 target suffix has value less than $F_k$, and the remaining input suffix
-has value less than $F_{k+1}$, so neither discrepancy can be canceled.
-With no bits left, the residual is zero exactly at $A$ or $D$. For
-equal-length words with a canonical target, acceptance from $A$ is
-therefore equivalent to equality of shifted values.
+has value less than $F_{k+1}$, so neither suffix can cancel the
+corresponding discrepancy. With no bits left, the prefix difference
+must itself be zero, which holds exactly at $A$ or $D$. The initial
+state $A$ has zero prefix difference, so for equal-length words with
+a canonical target, acceptance from $A$ is equivalent to equality of
+shifted values.
 [Shallit, §3, Figure 1 and equation (1), p. 2](https://arxiv.org/pdf/2007.14930v2#page=2)
 
 The forced input zero has weight $1$ in the count by number of parts.
@@ -141,7 +145,10 @@ binding is `declared_validated` with a source-equivalence bridge.
 
 `theorem` covers both clauses for every positive interval and every
 positive target. The finite table certifies transitions used in an
-induction over arbitrary target words.
+induction over arbitrary target words. The bound of one is sharp.
+At the singleton interval and target $(a,b,n)=(1,1,1)$, the Reg proof
+gives $(r_0,r_1,r_2)=(0,1,0)$, so $r_1-r_0=1$.
+[Reg singleton counts](../Reg/D5/S1/Digit/WeinsteinPartitions/IntervalResidueBalance.lean#L38-L41)
 
 ## ASSUMED-UNVERIFIED
 
