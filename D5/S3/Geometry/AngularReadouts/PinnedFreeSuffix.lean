@@ -67,7 +67,7 @@ private theorem digit_bound (w tail : Word) (d : Fin 4) (p : Ray) (nz : d≠0)
   obtain ⟨q,seen⟩ := keep_word (w++[d]) tail p r h
   exact last_nonzero w d p q nz (by simpa using seen)
 
-private theorem pad (w : Word) : primitive (encode (w++[0,0,0]))=primitive (encode w) := by
+theorem pad (w : Word) : primitive (encode (w++[0,0,0]))=primitive (encode w) := by
   have eq (ds : Word) : encode (ds++[0,0,0])=scale 8 (encode ds) := by
     induction ds with
     | nil => rfl
@@ -82,7 +82,7 @@ theorem extend (k m : ℕ) (s : Name) (c : Fin 3) (p : Ray)
   · simpa only [word,List.flatMap_append,List.flatMap_cons,List.flatMap_nil,List.append_nil,digits,pad] using eq
   · rwa [prefix_slot _ _ _ (by omega)]
 
-private theorem block_zero (ks tail : List Block) (b : Block) (p : Ray)
+theorem block_zero (ks tail : List Block) (b : Block) (p : Ray)
     (big : potential p≤3*ks.length)
     (eq : p=primitive (encode (word (ks++b::tail)))) : b=(0,0,0) := by
   obtain ⟨a,b,c⟩ := b

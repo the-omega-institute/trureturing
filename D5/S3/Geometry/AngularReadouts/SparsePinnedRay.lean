@@ -107,11 +107,11 @@ theorem from_certificate (ps : Pins n) (ws : List Window) (c : Fin 3) (bs : List
     simp only [Nat.sub_zero,pick,inverse,dite_eq_left x.1.isLt,Fin.eta,key,delta] at hg
     exact (congrArg (Option.map slot) hg).trans (congrArg some (selected _ _ (pins x hx)))
 
-private def gateAt : List PackedRayFrames.GateRun → ℕ → Option Gate
+def gateAt : List PackedRayFrames.GateRun → ℕ → Option Gate
   | [],_ => none
   | (g,k)::rs,i => if i<k then some g else gateAt rs (i-k)
 
-private theorem gateAt_exact (rs : List PackedRayFrames.GateRun) (i : ℕ) :
+theorem gateAt_exact (rs : List PackedRayFrames.GateRun) (i : ℕ) :
     gateAt rs i=(PackedRayFrames.expand rs)[i]? := by
   induction rs generalizing i with
   | nil => rfl
