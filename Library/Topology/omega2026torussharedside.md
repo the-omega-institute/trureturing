@@ -775,6 +775,52 @@ with nonbare homology dimension four, five or six.
 
 [Proof, independent reviews and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7510372444)
 
+### The isolated-virtual placement is excluded at boundary rank six
+
+When all three selected triangle edges are ordinary, the
+three coefficients of their class relation are nonzero and
+sum to zero. The sum of their cyclic periods is nonzero by
+the single-cone comparison. A nonzero bare reverse constituent
+with no isolated slots uses exactly two or all three triangle
+steps. Two cyclic steps force the sum of the two corresponding
+class coefficients to be zero. Three steps force the cyclic
+period sum to be zero. Together with the productive isolated
+row exclusion, this makes every selected chart bare-free.
+
+For bare-free charts, their simple constituent classes span
+a subspace of the nonbare detector kernel. At nonbare homology
+dimension four this kernel has dimension at most one, below
+the selected class rank. At dimensions five and six the exact
+circuit-span area test excludes all relevant two- and
+three-dimensional subspaces. It checks 298 and 1,076 planes
+and 7,990 three-spaces. The corrected pure-area fibre has
+rank at most two throughout. Thus the isolated-virtual
+placement is excluded on every exterior closure orbit.
+
+### Nonbare dimension four with injective detector is excluded
+
+If the nonbare homology has dimension four and its detector
+image is four-dimensional, the map is injective. Both
+productive isolated types occur, and the two actual virtual
+triangle representatives require two unused exterior vertices.
+A singleton bare support is therefore mandatory. The two
+actual virtual representatives cannot both meet an endpoint
+of an opposite productive bare edge. The direct virtual side
+is vetoed on its entire star, and simultaneous incidence of
+both original transverse sides would integrate the omitted
+virtual period. The exact singleton circuit comparison retains
+each physical representative separately, with unequal area
+relative to the isolated lift and disjoint opposite-endpoint
+intersections. All fifteen closures give zero candidates.
+
+The remaining dimension-four cases have a one-dimensional
+nonbare detector kernel and three-dimensional nonbare period
+image. Their 253 circuit-generated nonbare kernel lines give
+four with nonzero normalized area variation, constraining the
+cases with no productive isolated types.
+
+[Proof, independent reviews and exact replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7510736213)
+
 ## Alignment of a shared triangle period
 
 If the nonflat sides of all actual neighbour triangles consist of
