@@ -1008,7 +1008,7 @@ CONTEXT.md(1 页)→ 各地层 `INDEX.md`(CI 从文件头 digest 行聚合)→ �
 
 | 用途 | 命令 |
 |---|---|
-| 查指定修订的工具文件 / 目录容量余量 | `bash tools/scripts/agent/headroom.sh HEAD` |
+| 查指定修订的工具文件 / 目录容量余量 | `mise --quiet -C Meta/tool-source-headroom exec http:trureturing-tool-headroom -- /usr/bin/env -C "$PWD" trureturing-tool-headroom HEAD` |
 | 提取定理前的节级假设 | `mise --quiet exec http:trureturing-research-readouts -- trureturing-research-readouts section-context <源文件.md> <定理号>` |
 | Nyx 提问(oracle broker 单次流式调用) | `python3 tools/scripts/agent/nyx/nyx.py ask <brief文件> <输出文件>` |
 | 查看 Nyx 可用池 | `python3 tools/scripts/agent/nyx/nyx.py pools` |
