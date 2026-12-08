@@ -63,6 +63,21 @@ noncomputable def projectVariable {n : ℕ} {R : Type*} [CommRing R] [Algebra �
   | none => algebraMap ℚ R (terminal n)
   | some i => weights (substitution A) i
 
+theorem project_image {k : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
+    (A : Matrix (Fin k) (Fin k) R) (i : Coordinate k) :
+    (∃ q : ℚ, projectVariable A i=algebraMap ℚ R q) ∨ ∃ x y, projectVariable A i=A x y := by
+  cases i with
+  | none => exact Or.inl ⟨_,rfl⟩
+  | some i =>
+    simp only [projectVariable,weights]
+    cases finSumFinEquiv.symm i with
+    | inr _ => exact Or.inl ⟨1,by simp⟩
+    | inl x =>
+      simp only [Sum.elim_inl,substitution]
+      cases finSumFinEquiv.symm x with
+      | inr _ => exact Or.inl ⟨-1,by simp⟩
+      | inl e => exact Or.inr ⟨_,_,rfl⟩
+
 /-- Ordinary substitution in the source polynomial itself. -/
 theorem aeval_family {n : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R] (A : Matrix (Fin n) (Fin n) R) :
     aeval (projectVariable A) (family n) = A.permanent := by

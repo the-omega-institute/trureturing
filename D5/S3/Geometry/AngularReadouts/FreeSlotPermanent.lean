@@ -105,17 +105,7 @@ theorem ordinary {k : ℕ} (A : Matrix (Fin k) (Fin k) R) (c) :
   · exact Or.inl ⟨0,by simpa using h⟩
   · exact Or.inl ⟨1,by simpa using h⟩
   rw [h]
-  cases i with
-  | none => exact Or.inl ⟨_,rfl⟩
-  | some i =>
-    simp only [IntervalRookPermanent.projectVariable,weights]
-    cases finSumFinEquiv.symm i with
-    | inr _ => exact Or.inl ⟨1,by simp⟩
-    | inl x =>
-      simp only [Sum.elim_inl,substitution]
-      cases finSumFinEquiv.symm x with
-      | inr _ => exact Or.inl ⟨-1,by simp⟩
-      | inl e => exact Or.inr ⟨_,_,rfl⟩
+  exact IntervalRookPermanent.project_image A i
 
 theorem variable_count (k : ℕ) : Fintype.card (Fin (frames k) × Name)=36*frames k := by
   simp only [Fintype.card_prod,Fintype.card_fin,names,Nat.mul_comm]
