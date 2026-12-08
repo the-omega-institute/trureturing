@@ -14,6 +14,16 @@ triage: anchor
 
 # Maximal coupling of finite probability laws
 
+## Verified locator
+
+DOI: https://doi.org/10.1090/mbk/107
+
+Source: https://pages.uoregon.edu/dlevin/MARKOV/markovmixing.pdf
+
+Chapter 4, Proposition 4.7 and its proof, printed pages 50–51 (PDF pages 66–67).
+
+## Cited result
+
 Proposition 4.7 in Chapter 4 identifies total variation distance with the least
 probability that a coupled pair with the prescribed probability marginals
 disagrees. The maximum agreement probability is therefore the sum of the
