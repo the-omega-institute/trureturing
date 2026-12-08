@@ -13,6 +13,7 @@ import Mathlib.Algebra.Polynomial.Degree.Domain
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Dynamics.PeriodicPts.Defs
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 /-!
 # Asgarli–Ghioca Question 9.9
@@ -149,44 +150,119 @@ private theorem iterate_add_shift (parameter c : K) (hc : c ^ 4 = c) (n : ℕ) (
     ac_rfl
   exact (hcommute.iterate_left n) x
 
-/-- A nonzero translation hit occurs halfway around the least-period orbit of zero. -/
-private theorem hit_index_is_half (f : K → K)
-    (hperiod : 0 < Function.minimalPeriod f 0) {c : K} (hc : c ≠ 0)
-    (htranslate : ∀ (n : ℕ) (x : K), f^[n] (x + c) = f^[n] x + c)
-    {n : ℕ} (hhit : f^[n] 0 = c) :
-    n % Function.minimalPeriod f 0 + n % Function.minimalPeriod f 0 =
-      Function.minimalPeriod f 0 := by
+/-- Translations that commute with every iterate and send zero into its orbit. -/
+private def translationHits (f : K → K) : AddSubgroup K where
+  carrier := {c | (∀ (n : ℕ) (x : K), f^[n] (x + c) = f^[n] x + c) ∧
+    (∃ n : ℕ, f^[n] 0 = c)}
+  zero_mem' := by
+    refine ⟨?_, 0, Function.iterate_zero_apply f 0⟩
+    intro n x
+    simp only [add_zero]
+  add_mem' := by
+    intro a b ha hb
+    change (∀ (n : ℕ) (x : K), f^[n] (x + a) = f^[n] x + a) ∧
+      (∃ n : ℕ, f^[n] 0 = a) at ha
+    change (∀ (n : ℕ) (x : K), f^[n] (x + b) = f^[n] x + b) ∧
+      (∃ n : ℕ, f^[n] 0 = b) at hb
+    obtain ⟨ha, i, hi⟩ := ha
+    obtain ⟨hb, j, hj⟩ := hb
+    refine ⟨?_, i + j, ?_⟩
+    · intro n x
+      rw [← add_assoc x a b, hb n (x + a), ha n x, add_assoc]
+    · rw [Function.iterate_add_apply, hj]
+      simpa only [zero_add, hi] using hb i (0 : K)
+  neg_mem' := by
+    intro c hc
+    simpa only [CharTwo.neg_eq] using hc
+
+private theorem mem_translationHits (f : K → K) (c : K) :
+    c ∈ translationHits f ↔
+      (∀ (n : ℕ) (x : K), f^[n] (x + c) = f^[n] x + c) ∧
+        (∃ n : ℕ, f^[n] 0 = c) :=
+  Iff.rfl
+
+private def firstHitTime (f : K → K) (c : translationHits f) : ℕ := by
+  classical
+  exact Nat.find ((mem_translationHits f (c : K)).mp c.property).2
+
+private theorem firstHitTime_spec (f : K → K) (c : translationHits f) :
+    f^[firstHitTime f c] 0 = (c : K) := by
+  classical
+  exact Nat.find_spec ((mem_translationHits f (c : K)).mp c.property).2
+
+private theorem natCast_eq_iff_orbit_eq (f : K → K)
+    (hperiod : 0 < Function.minimalPeriod f 0) (i j : ℕ) :
+    (i : ZMod (Function.minimalPeriod f 0)) = j ↔ f^[i] 0 = f^[j] 0 := by
+  rw [ZMod.natCast_eq_natCast_iff' i j (Function.minimalPeriod f 0)]
+  rw [← Function.iterate_mod_minimalPeriod_eq (f := f) (x := (0 : K)) (n := i),
+    ← Function.iterate_mod_minimalPeriod_eq (f := f) (x := (0 : K)) (n := j)]
+  exact (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod
+    (Nat.mod_lt i hperiod) (Nat.mod_lt j hperiod)).symm
+
+/-- The first hit time, taken modulo the least period, respects addition of translations. -/
+private def returnIndex (f : K → K) (hperiod : 0 < Function.minimalPeriod f 0) :
+    translationHits f →+ ZMod (Function.minimalPeriod f 0) where
+  toFun c := firstHitTime f c
+  map_zero' := by
+    have hzero := (natCast_eq_iff_orbit_eq f hperiod (firstHitTime f 0) 0).2
+      ((firstHitTime_spec f 0).trans (Function.iterate_zero_apply f (0 : K)).symm)
+    simpa only [Nat.cast_zero] using hzero
+  map_add' a b := by
+    change (firstHitTime f (a + b) : ZMod (Function.minimalPeriod f 0)) =
+      (firstHitTime f a : ZMod (Function.minimalPeriod f 0)) + firstHitTime f b
+    rw [← Nat.cast_add]
+    apply (natCast_eq_iff_orbit_eq f hperiod _ _).2
+    rw [firstHitTime_spec f (a + b), Function.iterate_add_apply, firstHitTime_spec f b]
+    change (a : K) + (b : K) = f^[firstHitTime f a] (b : K)
+    have hb := ((mem_translationHits f (b : K)).mp b.property).1
+    simpa only [zero_add, firstHitTime_spec f a] using (hb (firstHitTime f a) 0).symm
+
+private theorem returnIndex_injective (f : K → K)
+    (hperiod : 0 < Function.minimalPeriod f 0) :
+    Function.Injective (returnIndex f hperiod) := by
+  intro a b h
+  change (firstHitTime f a : ZMod (Function.minimalPeriod f 0)) = firstHitTime f b at h
+  apply Subtype.ext
+  exact (firstHitTime_spec f a).symm.trans
+    (((natCast_eq_iff_orbit_eq f hperiod _ _).1 h).trans (firstHitTime_spec f b))
+
+private theorem translationHits_finite (f : K → K)
+    (hperiod : 0 < Function.minimalPeriod f 0) : Finite (translationHits f) := by
+  let : NeZero (Function.minimalPeriod f (0 : K)) := ⟨hperiod.ne'⟩
+  exact Finite.of_injective (returnIndex f hperiod) (returnIndex_injective f hperiod)
+
+private def cyclicTwoTorsion (period : ℕ) : AddSubgroup (ZMod period) :=
+  (nsmulAddMonoidHom (α := ZMod period) 2).ker
+
+private theorem cyclicTwoTorsion_card_le (period : ℕ) [NeZero period] :
+    Nat.card (cyclicTwoTorsion period) ≤ 2 := by
+  classical
+  change Nat.card {z : ZMod period // (2 : ℕ) • z = 0} ≤ 2
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  exact IsAddCyclic.card_nsmul_eq_zero_le (α := ZMod period) (by decide : 0 < 2)
+
+private theorem translationHits_card_le_two (f : K → K)
+    (hperiod : 0 < Function.minimalPeriod f 0) : Nat.card (translationHits f) ≤ 2 := by
   let period := Function.minimalPeriod f (0 : K)
-  let index := n % period
-  change index + index = period
-  have hindexHit : f^[index] 0 = c :=
-    (Function.iterate_mod_minimalPeriod_eq (n := n)).trans hhit
-  have hindex_lt : index < period := Nat.mod_lt n hperiod
-  have hindex_pos : 0 < index := by
-    apply Nat.pos_of_ne_zero
-    intro hzero
-    apply hc
-    simpa only [hzero, Function.iterate_zero_apply] using hindexHit.symm
-  have hcomplement_lt : period - index < period := Nat.sub_lt hperiod hindex_pos
-  have hsum : period - index + index = period := Nat.sub_add_cancel hindex_lt.le
-  have hreturn : f^[period - index] c = 0 := calc
-    f^[period - index] c = f^[period - index] (f^[index] 0) :=
-      congrArg (f^[period - index]) hindexHit.symm
-    _ = f^[period - index + index] 0 := (Function.iterate_add_apply f _ _ _).symm
-    _ = 0 := by
-      rw [hsum]
-      exact Function.iterate_minimalPeriod
-  have hcomplementHit : f^[period - index] 0 = c := by
-    apply CharTwo.add_eq_zero.mp
-    calc
-      f^[period - index] 0 + c = f^[period - index] (0 + c) :=
-        (htranslate (period - index) 0).symm
-      _ = 0 := by simpa only [zero_add] using hreturn
-  have hsame : period - index = index :=
-    (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod hcomplement_lt hindex_lt).mp
-      (hcomplementHit.trans hindexHit.symm)
-  rw [hsame] at hsum
-  exact hsum
+  let : NeZero period := ⟨hperiod.ne'⟩
+  let : Finite (cyclicTwoTorsion period) := by
+    change Finite {z : ZMod period // (2 : ℕ) • z = 0}
+    infer_instance
+  let index := returnIndex f hperiod
+  let intoTorsion : translationHits f → cyclicTwoTorsion period := fun c =>
+    ⟨index c, by
+      change (2 : ℕ) • index c = 0
+      have htwo : (2 : ℕ) • c = 0 := by
+        rw [two_nsmul]
+        apply Subtype.ext
+        exact CharTwo.add_self_eq_zero (c : K)
+      rw [← map_nsmul, htwo, map_zero]⟩
+  have hinjective : Function.Injective intoTorsion := by
+    intro a b h
+    apply returnIndex_injective f hperiod
+    exact congrArg Subtype.val h
+  exact (Nat.card_le_card_of_injective intoTorsion hinjective).trans
+    (cyclicTwoTorsion_card_le period)
 
 private theorem no_common_target {ω : K} (hc : ω ^ 3 = 1) (hc' : (ω + 1) ^ 3 = 1)
     (parameter : K) (m n : ℕ) (hm : 0 < m)
@@ -212,22 +288,43 @@ private theorem no_common_target {ω : K} (hc : ω ^ 3 = 1) (hc' : (ω + 1) ^ 3 
       _ = 0 := by rw [hfirst, CharTwo.add_self_eq_zero]
   have hperiod : 0 < Function.minimalPeriod f 0 :=
     Function.IsPeriodicPt.minimalPeriod_pos (Nat.add_pos_left hm m) hperiodic
-  have hmHalf := hit_index_is_half f hperiod (ne_zero_of_cube_eq_one hc) htranslateOmega hfirst
-  have hnHalf := hit_index_is_half f hperiod (ne_zero_of_cube_eq_one hc') htranslateOmegaOne
-    htranslated
-  have hsame : m % Function.minimalPeriod f 0 = n % Function.minimalPeriod f 0 := by
-    apply Nat.mul_left_cancel (by decide : 0 < (2 : ℕ))
-    simpa only [two_mul] using hmHalf.trans hnHalf.symm
-  have hdistinct : ω ≠ ω + 1 := by
+  classical
+  let : Finite (translationHits f) := translationHits_finite f hperiod
+  let : Fintype (translationHits f) := Fintype.ofFinite _
+  let a : translationHits f := ⟨ω, (mem_translationHits f ω).2
+    ⟨htranslateOmega, m, hfirst⟩⟩
+  let b : translationHits f := ⟨ω + 1, (mem_translationHits f (ω + 1)).2
+    ⟨htranslateOmegaOne, n, htranslated⟩⟩
+  have ha0 : a ≠ 0 := fun h => ne_zero_of_cube_eq_one hc (congrArg Subtype.val h)
+  have hb0 : b ≠ 0 := fun h => ne_zero_of_cube_eq_one hc' (congrArg Subtype.val h)
+  have hab : a ≠ b := by
     intro h
-    have hone : (0 : K) = 1 := add_left_cancel ((add_zero ω).trans h)
-    exact zero_ne_one hone
-  apply hdistinct
-  calc
-    ω = f^[m % Function.minimalPeriod f 0] 0 :=
-      ((Function.iterate_mod_minimalPeriod_eq (n := m)).trans hfirst).symm
-    _ = f^[n % Function.minimalPeriod f 0] 0 := congrArg (fun k => f^[k] 0) hsame
-    _ = ω + 1 := (Function.iterate_mod_minimalPeriod_eq (n := n)).trans htranslated
+    have heq : ω = ω + 1 := congrArg Subtype.val h
+    exact zero_ne_one (add_left_cancel ((add_zero ω).trans heq))
+  have hsum : ((a + b : translationHits f) : K) = 1 :=
+    CharTwo.add_cancel_left ω 1
+  have hsum0 : a + b ≠ 0 := by
+    intro h
+    exact one_ne_zero (hsum.symm.trans (congrArg Subtype.val h))
+  have hsuma : a + b ≠ a := fun h => hb0 (add_left_cancel (h.trans (add_zero a).symm))
+  have hsumb : a + b ≠ b := fun h => ha0 (add_right_cancel (h.trans (zero_add b).symm))
+  let witnesses : Finset (translationHits f) := {a + b, a, b, 0}
+  have hcard : witnesses.card = 4 := by
+    have hbmem : b ∉ ({0} : Finset (translationHits f)) := by
+      simpa only [Finset.mem_singleton] using hb0
+    have hamem : a ∉ ({b, 0} : Finset (translationHits f)) := by
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+      exact ⟨hab, ha0⟩
+    have hsummem : a + b ∉ ({a, b, 0} : Finset (translationHits f)) := by
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+      exact ⟨hsuma, hsumb, hsum0⟩
+    change ({a + b, a, b, 0} : Finset (translationHits f)).card = 4
+    rw [Finset.card_insert_of_notMem hsummem, Finset.card_insert_of_notMem hamem,
+      Finset.card_insert_of_notMem hbmem, Finset.card_singleton]
+  have hfour : 4 ≤ Nat.card (translationHits f) := by
+    rw [Nat.card_eq_fintype_card, ← hcard]
+    exact witnesses.card_le_univ
+  exact (by decide : ¬ (4 : ℕ) ≤ 2) (hfour.trans (translationHits_card_le_two f hperiod))
 
 /-- The degree-twelve counterexample refutes the universal positive answer. -/
 theorem result : ¬ claim := by
