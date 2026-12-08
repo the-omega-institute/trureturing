@@ -14,7 +14,7 @@ variable {n : ℕ}
 abbrev Poly (n : ℕ) := MvPolynomial (Fin n × Fin 9) ℚ
 
 open scoped Classical in
-noncomputable def polynomial (qs : List (Check (Fin n))) : Poly n :=
+noncomputable def polynomial {V : Type} [Fintype V] [DecidableEq V] (qs : List (Check V)) : MvPolynomial (V × Fin 9) ℚ :=
   ∑ c : Original qs, ∏ i, X (i,c.val i)
 
 theorem degree (qs : List (Check (Fin n))) : (polynomial qs).totalDegree ≤ n := by
