@@ -258,7 +258,8 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git merge-base --is-ancestor '5daf2a6c36bb23f7e412067be63ee13aacc2bad6' HEAD
-          test "$(git diff --name-only 5daf2a6c36bb23f7e412067be63ee13aacc2bad6 HEAD)" = '.github/workflows/lean-analysis-fixtures.yml'
+          git diff --quiet 5daf2a6c36bb23f7e412067be63ee13aacc2bad6 HEAD -- . ':(exclude).github/workflows/lean-analysis-fixtures.yml' ':(exclude)Meta/FILEMAP.toml'
+          test "$(git rev-parse HEAD:Meta/FILEMAP.toml)" = 'cbb9eb79f8d9b261f5baf0d6065449f484cc86fe'
           test "$(git rev-parse HEAD:Meta/tools-release.json)" = "$(git rev-parse HEAD^:Meta/tools-release.json)"
           test "$(git rev-parse HEAD:Meta/omegamath-release.json)" = "$(git rev-parse HEAD^:Meta/omegamath-release.json)"
       - name: Check out the Reg installation configuration from the workflow revision
