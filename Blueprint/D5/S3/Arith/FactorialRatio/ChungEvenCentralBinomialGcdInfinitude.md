@@ -10,13 +10,11 @@ $$\forall n \in \mathbb{N},\; \forall P \in \mathbb{N},\; \forall p \in \mathbb{
 
 *Formalization.* `D5/S3/Arith/FactorialRatio/ChungEvenCentralBinomialGcdInfinitude.MaxPrimePower` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Chan-Liang Chung (2026). *On the greatest common divisor of central binomial coefficients with coprime lower and upper indices*. DOI: [10.48550/arXiv.2612.11603](https://doi.org/10.48550/arXiv.2612.11603). URL: <https://arxiv.org/abs/2612.11603v1>.
+*Citation.* Chan-Liang Chung (2026). *On the greatest common divisor of central binomial coefficients with coprime lower and upper indices*. DOI: [10.48550/arXiv.2612.11603](https://doi.org/10.48550/arXiv.2612.11603). URL: <https://arxiv.org/abs/2612.11603v1>.
 
 *Commentary.*
 
-The paper writes P = p^e for the largest prime power at most n, with p prime and e positive. The lower edge of the central band is n-P.
+On page 2, Chung writes P = p^e for the largest prime power at most n, with p prime and e positive. The formal predicate uses natural numbers. Since P is at most n, natural subtraction n-P gives Chung's lower endpoint b(n).
 
 **Definition 1.2 (Central coprime binomial coefficients).**
 
@@ -24,13 +22,11 @@ $$\forall n \in \mathbb{N},\; \forall P \in \mathbb{N},\; \operatorname{B1}\left
 
 *Formalization.* `D5/S3/Arith/FactorialRatio/ChungEvenCentralBinomialGcdInfinitude.B1` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Chan-Liang Chung (2026). *On the greatest common divisor of central binomial coefficients with coprime lower and upper indices*. DOI: [10.48550/arXiv.2612.11603](https://doi.org/10.48550/arXiv.2612.11603). URL: <https://arxiv.org/abs/2612.11603v1>.
+*Citation.* Chan-Liang Chung (2026). *On the greatest common divisor of central binomial coefficients with coprime lower and upper indices*. DOI: [10.48550/arXiv.2612.11603](https://doi.org/10.48550/arXiv.2612.11603). URL: <https://arxiv.org/abs/2612.11603v1>.
 
 *Commentary.*
 
-The finite set is the image of the admissible lower indices under the binomial coefficient. Both band inequalities are strict, and coprimality is with the row index.
+On pages 2–3, Chung defines B1 using the strict band n-P < k < P and gcd(n,k) = 1. For P at most n, the formal set uses natural subtraction and takes the image under Nat.choose n of the indices from zero through n satisfying the strict band and Nat.Coprime n k. The gcd of the empty set is zero, as in the paper.
 
 **Theorem 1.3 (Membership in the central band).**
 

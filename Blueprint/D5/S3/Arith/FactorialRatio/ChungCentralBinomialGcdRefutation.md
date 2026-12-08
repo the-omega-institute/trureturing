@@ -10,13 +10,11 @@ $$(\operatorname{claim}) \iff (\forall n \in \mathbb{N},\; (2 < n) \implies ((\o
 
 *Formalization.* `D5/S3/Arith/FactorialRatio/ChungCentralBinomialGcdRefutation.claim` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Chan-Liang Chung (2026). *On the greatest common divisor of central binomial coefficients with coprime lower and upper indices*. DOI: [10.48550/arXiv.2612.11603](https://doi.org/10.48550/arXiv.2612.11603). URL: <https://arxiv.org/abs/2612.11603v1>.
+*Citation.* Chan-Liang Chung (2026). *On the greatest common divisor of central binomial coefficients with coprime lower and upper indices*. DOI: [10.48550/arXiv.2612.11603](https://doi.org/10.48550/arXiv.2612.11603). URL: <https://arxiv.org/abs/2612.11603v1>.
 
 *Commentary.*
 
-Chung's Conjecture 5.2 on page 10 asserts that for every odd integer n greater than two that is not a prime power, the gcd of B1 is np.
+Chung's Conjecture 5.2 on page 10 asserts that for every odd integer n greater than two that is not a prime power, the gcd of B1 is np. The formal statement uses natural numbers and quantifies over every maximal prime power P = p^e at most n. The gcd of the empty set is zero.
 
 **Theorem 1.2 (Counterexample to Conjecture 5.2).**
 

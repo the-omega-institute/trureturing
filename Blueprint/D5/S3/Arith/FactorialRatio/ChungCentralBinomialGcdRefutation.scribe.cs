@@ -14,10 +14,12 @@ internal sealed class ChungCentralBinomialGcdRefutationDocument : IScribeDocumen
         "The odd central coprime binomial gcd conjecture fails at 10460353935.",
         H("Chung's odd central binomial gcd conjecture"), Blocks(
             Node("claim", "Conjecture 5.2", BiImp(Name("claim"), OddClaim()),
-                "Chung's Conjecture 5.2 on page 10 asserts that for every odd integer n greater than two that is not a prime power, the gcd of B1 is np.",
+                "Chung's Conjecture 5.2 on page 10 asserts that for every odd integer n greater than two that is not a prime power, the gcd of B1 is np. The formal statement uses natural numbers and quantifies over every maximal prime power P = p^e at most n. The gcd of the empty set is zero.",
+                AssessedProvenance.FromLiterature(Source),
                 DescribeRole.Definition),
             Node("result", "Counterexample to Conjecture 5.2", Not(OddClaim()),
                 "Put n = 10460353935. The Lucas primality certificate for Q = 10460353697 gives Q at most P by maximality. Both n and n-1 fail to be prime powers, so P is at most n-2. Since 3^21 < Q and n < 3^22, P cannot have base three. The ternary digits of n-1 restrict indices with a predecessor coefficient indivisible by three to twelve possibilities. Every such index violates the strict band or coprimality. Consequently nine divides every central coprime coefficient by the binomial multiplicative identity, whereas nine does not divide np.",
+                AssessedProvenance.FromRepo(Source),
                 resolution: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("chung-2026-central-binomial-gcd-conjecture-5-2"), ResolutionKind.Refuted)))));
 
@@ -29,10 +31,11 @@ internal sealed class ChungCentralBinomialGcdRefutationDocument : IScribeDocumen
     }
 
     private static DocumentBlock Node(string name, string title, Formula formula, string prose,
-        DescribeRole role = DescribeRole.Theorem, OpenProblemResolutionClaim? resolution = null) =>
+        AssessedProvenance provenance, DescribeRole role = DescribeRole.Theorem,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("chung-" + name.Replace("_", "-").ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + name), H(title), StatementSource.FromAuthor(Disp(formula)),
-            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(prose))), role,
+            provenance, Blocks(Paragraph(Text(prose))), role,
             openProblemResolutionClaim: resolution);
 
     private static Formula V(string name) => F.Id(name);
