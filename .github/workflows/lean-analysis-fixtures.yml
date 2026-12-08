@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - retired-documented-callers
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-documented-callers' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,76 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  retired-documented-callers:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-documented-callers' && github.ref == 'refs/heads/integration-ci-retired-callers-319f4b8593-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Load the declared host from the immutable controller
+        run: |
+          cp -R '.github/fixtures/retired-documented-callers' "$RUNNER_TEMP/caller-observers"
+          git checkout --quiet --detach '319f4b8593a107fa9f2a0d5174e205d444abf5dd'
+          test "$(git rev-parse HEAD)" = '319f4b8593a107fa9f2a0d5174e205d444abf5dd'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/selftest-dotnet
+        with:
+          global-json-file: global.json
+      - name: Run the documented Make command on disposable Git and artifact roots
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, runpy, sys, subprocess
+          from pathlib import Path
+          scratch = Path(os.environ["RUNNER_TEMP"])
+          output = scratch / "host-clean-all-evidence"
+          observers = scratch / "caller-observers"
+          sys.path.insert(0, str(observers))
+          assert subprocess.check_output(["git","rev-parse","HEAD^{tree}"],text=True).strip()=="312eacf4d64890683b62375d04de406b458ea1f7"
+          assert not subprocess.check_output(["git","status","--porcelain"])
+          headroom = runpy.run_path(str(observers / "cold_replay.py"))
+          reference = json.loads((observers / "reference.json").read_bytes())
+          capacity = headroom["replay"](Path.cwd(), output / "capacity", reference)
+          (output / "headroom.json").write_text(json.dumps(capacity, indent=2)+"\n")
+          probe = runpy.run_path(str(observers / "verify_final.py"))
+          payload = probe["qualify_checkout"](Path.cwd(), output=output)
+          (output / "result.json").write_text(json.dumps(payload, indent=2)+"\n")
+          implementation = runpy.run_path(str(observers / "cold_selftest.py"))
+          comparison = json.loads((observers / "selftest-reference.json").read_bytes())
+          implementation["qualify_checkout"](Path.cwd(), output / "selftest", comparison)
+          implementation = runpy.run_path(str(observers / "cold_compile_proof.py"))
+          comparison = json.loads((observers / "compile-proof-reference.json").read_bytes())
+          implementation["qualify_checkout"](Path.cwd(), output / "compile-proof", comparison)
+          preview = runpy.run_path(str(observers / "cold_clean_lanes.py"))
+          proof = preview["qualify_host"](Path.cwd(), output=output/"preview", require_retired=True, preview_only=True)
+          (output/"preview.json").write_text(json.dumps(proof))
+          assert not subprocess.check_output(["git","status","--porcelain"])
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: retired-documented-callers-${{ matrix.runner }}
+          path: ${{ runner.temp }}/host-clean-all-evidence
+          include-hidden-files: true
           if-no-files-found: error
