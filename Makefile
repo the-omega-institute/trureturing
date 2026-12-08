@@ -35,7 +35,7 @@ endif
 endif
 TOOLS_TARGETS := $(filter-out $(compiled_judge_without_installer) $(lean_build_workspace),$(TOOLS_TARGETS))
 ifeq ($(wildcard Meta/tools-release.json),)
-ifneq ($(wildcard Meta/lean-cache-prepare/mise.toml),)
+ifneq ($(wildcard Meta/lean-cache-prepare/mise.toml Meta/cache-build-work/mise.toml),)
 lean_cache_prepare_workspace := 1
 TOOLS_TARGETS := $(filter-out lean-cache-prepare,$(TOOLS_TARGETS))
 endif
@@ -333,7 +333,9 @@ else
 endif
 
 lean-cache-prepare: require-full-build
-ifneq ($(lean_cache_prepare_workspace),)
+ifneq ($(wildcard Meta/cache-build-work/mise.toml),)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/cache-build-work exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" TRURETURING_CACHE_PREPARE_INSTALLED=$(if $(wildcard Meta/tools-release.json),1,0) trureturing-compiled-judge-runtime --host-root "$(CURDIR)" prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
+else ifneq ($(lean_cache_prepare_workspace),)
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-prepare exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
 else
 	@python3 -B tools/lean-inspector/build_inputs.py prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)

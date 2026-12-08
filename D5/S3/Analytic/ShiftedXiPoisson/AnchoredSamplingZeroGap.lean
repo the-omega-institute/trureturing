@@ -74,7 +74,7 @@ private theorem normalizedCost_tendsto_zero
   exact (((c 1).add hs).div ((hr.pow 2).mul ((c 1).sub hr)) h₁).sub
     (ht.div ((c 4).mul hr) h₂)
 
-private theorem cost_zero_sub_two_thirds {r : ℝ} (hr : r ∈ Ioo 0 1) :
+theorem cost_zero_sub_two_thirds {r : ℝ} (hr : r ∈ Ioo 0 1) :
     normalizedCost 0 r - normalizedCost 0 (2 / 3) =
       (3 * r - 2)^2 * (3 * r + 1) / (2 * (r^2 * (1 - r))) := by
   have h₁ := hr.1.ne'
@@ -92,7 +92,7 @@ private theorem gap_zero_eq {r : ℝ} (hr : r ∈ Ioo 0 1) (hne : r ≠ 2 / 3) :
   rw [heq, mul_pow]
   ring
 
-private theorem gap_zero_sub_value {r : ℝ} (hr : r ∈ Ioo 0 1) (hne : r ≠ 2 / 3) :
+theorem gap_zero_sub_value {r : ℝ} (hr : r ∈ Ioo 0 1) (hne : r ≠ 2 / 3) :
     quadraticGapQuotient (normalizedCost 0) (2 / 3) r - (81 / 2 + 27 * Real.sqrt 3) =
       (Real.sqrt 3 * r - 1)^2 * ((27 + 18 * Real.sqrt 3) * r + 9) /
         (2 * (r^2 * (1 - r))) := by
