@@ -1,4 +1,4 @@
-/- GID: D5/S3/Combinatorics/Graph/ProductFiberDegree
+/- GID: D5/S3/Combinatorics/Graph/CartesianProduct/FiberDegree
    generality: G
    mirror-B: none(waiver:research-frontier-cartesian-fiber-degree)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
