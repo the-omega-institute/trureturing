@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - tower-registration-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'tower-registration-fixed' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -253,3 +254,55 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  tower-registration-fixed:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'tower-registration-fixed' && github.ref == 'refs/heads/integration-ci-tower-registration-fixed-125f34b82-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TOWER_MODE: 'retained'
+      TOWER_STATES: '{"historical-before":"82906e7a19eb23912216185242eca4e38709ac83","historical-after":"125f34b82439af9799c3ff408e7cbd834bd21b4e","retired-before":"bd99e5df59a43d6818332b02046b99246960b014","retired-after":"5fa51e54895819282f23ada119fd962e9ae29983"}'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          cp '.github/fixtures/tower-registration-fixed/compare.py' "$RUNNER_TEMP/tower-compare.py"
+          python3 - <<'PYTHON'
+          import json, os, subprocess
+          states = json.loads(os.environ["TOWER_STATES"])
+          subprocess.run(["git","fetch","--no-tags","--depth=2","origin",*states.values()],check=True)
+          subprocess.run(["git","update-ref","refs/remotes/origin/dev",states["historical-before"]],check=True)
+          PYTHON
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Run both production FILEMAP callers on the historical and retired hosts
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          python3 -I -B "$RUNNER_TEMP/tower-compare.py"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tower-registration-fixed-${{ matrix.runner }}
+          path: ${{ runner.temp }}/tower-evidence
+          if-no-files-found: error
+          retention-days: 14
