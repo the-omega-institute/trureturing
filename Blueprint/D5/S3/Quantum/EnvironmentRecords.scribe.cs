@@ -1922,6 +1922,29 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "maximum over the sorted block arrays of B(H(z))−B(H(s)). Interpolating "
                     + "a maximizing lift with its pinched state attains every value.")),
                 Paragraph(Text(
+                    "For a finite-dimensional trace-preserving conditional expectation E onto a unital *-subalgebra, write "
+                    + "the Wedderburn form H=⊕_j(A_j⊗B_j), A=⊕_j(I_(A_j)⊗End(B_j)), with a_j=dim A_j. Using ordinary matrix "
+                    + "trace, the observed density state is σ=⊕_j(I_(A_j)/a_j)⊗σ_j with Σ_j Tr σ_j=1. Sort each subnormalized "
+                    + "block spectrum λ_i^(j) in descending order and pad with zeros. Group the eigenvalues by multiplicity "
+                    + "to obtain g_k=Σ_j Σ_((k−1)a_j<i≤ka_j) λ_i^(j). Every compatible state satisfies λ(ρ)≺g, and one "
+                    + "compatible lift attains g. Hence min_(ρ:E(ρ)=σ) S(ρ)=H(g) and max_(ρ:E(ρ)=σ) Tr(ρ²)=Σ_k g_k². The case "
+                    + "a_j=1 recovers the fixed-output pinching comparison above.")),
+                Paragraph(Text(
+                    "Over all density-state estimates t, the exact minimax Hilbert–Schmidt radius is inf_t sup_(ρ:E(ρ)=σ) "
+                    + "||ρ−t||_HS=√(Σ_k g_k²−Tr(σ²)), where Tr(σ²)=Σ_j Tr(σ_j²)/a_j. The exact forward relative-entropy loss "
+                    + "is inf_t sup_(ρ:E(ρ)=σ) D(ρ||t)=S(σ)−H(g), with D(ρ||t)=Tr ρ(log ρ−log t) on compatible supports and "
+                    + "+∞ otherwise. Both have the unique center t=σ. Every compatible ρ satisfies supp ρ⊆supp σ, including "
+                    + "singular observed blocks. Use one common log base for S, H and D. A thermodynamic work interpretation "
+                    + "requires a specified protocol and side-information model.")),
+                Paragraph(Text(
+                    "The proof uses Rastegin's partial-trace Ky Fan inequality, an aligned purification attaining g, and "
+                    + "the commutant twirl with mean σ for both minimax lower bounds. Massey's conditional-expectation "
+                    + "Schur–Horn results give related spectral constraints. Section VII.2 of the recent tomography preprint "
+                    + "studies the unobserved degrees of freedom using a two-copy purity relaxation. Publication priority for "
+                    + "the combined formulas is unestablished. [Proof and Lean "
+                    + "targets](https://github.com/the-omega-institute/trureturing-requests/issues/1790) · [Tomography "
+                    + "preprint](https://arxiv.org/abs/2612.06411) · [Schur–Horn background](https://arxiv.org/abs/0712.2246)")),
+                Paragraph(Text(
                     "B is constant at the ground energy up to log g, for ground multiplicity g. "
                     + "On the positive-temperature branch its derivative is the temperature and is "
                     + "strictly increasing for a nonconstant Hamiltonian. For equal active block ranks m, "
@@ -2225,12 +2248,19 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + " overhead is at most log₂(n+1)+o(1). Type-graph edge coloring, Fourier phases and an injection residual give"
                     + " exact correction at every block length. Choi entropy and the orthogonal-range identity S(Y_k)=n log₂ ℓ+S(J_k)"
                     + " give the converses.")),
-                Paragraph(Text("At q=1/ℓ every correcting isometry contains the all-erasure vector in its range, since the averaged projection"
-                    + " entry there is (ℓq)^n=1. Orthogonal-range grouping is impossible and G_n=H_n for every n. When H₀≥log₂ ℓ,"
-                    + " integer rounding and residual injections prove the shared rate log₂ ℓ+H₀. For binary noise with retained-law"
-                    + " entropy h, this condition always holds and the rate at q=1/2 is 2+h/2. The grouped rate has limit 3/2+h/2 as q"
-                    + " increases to 1/2, giving a half-bit jump at fixed retained noise law. For q>1/ℓ the projection bound excludes"
-                    + " exact restoration.")),
+                Paragraph(Text(
+                    "At q=1/ℓ, with the finite collective environment measurements and conditional recovery on the retained "
+                    + "quantum system described above, every correcting isometry contains the all-erasure vector in its "
+                    + "range, since the averaged projection entry there is (ℓq)^n=1. Orthogonal-range grouping is impossible "
+                    + "and G_n=H_n for every n. The full shared rate is lim H_n/n=lim G_n/n=log₂ ℓ+H₀ for every "
+                    + "retained-noise law. For H₀<log₂ ℓ, coherent isometries on disjoint subcubes cover sparse columns, "
+                    + "local list edge-coloring fills the other inputs, and residual injections give exact finite-block "
+                    + "correction. The construction achieves entropy n(log₂ ℓ+H₀)+O(log n) in this regime. Keeping "
+                    + "ν_g=w_g/(1−q) fixed, the grouped rate jumps upward by −(1−1/ℓ)log₂(1−1/ℓ) at q=1/ℓ relative to its "
+                    + "limit from below. For binary noise with retained-law entropy h, the critical rate is 2+h/2 and the "
+                    + "limit from below is 3/2+h/2, a half-bit jump. For q>1/ℓ the projection bound excludes exact "
+                    + "restoration. [Full critical-rate "
+                    + "proof](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7508745346)")),
                 Paragraph(Text("At the five-dimensional orbit maximizer, discard the output multiplicity before specifying the dilation. The"
                     + " effective channel M_2 → M_3 has transition rows (a,b,q) and (b,a,q), with a+b+q=1. Quantum recovery requires"
                     + " the qutrit before irreversible classical readout, allowing coherent conditional outputs. The resolved rate is"
