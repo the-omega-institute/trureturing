@@ -20,7 +20,7 @@ theorem slots : (Finset.univ.filter (fun s => keep s=true)).card=3 := by decide
 
 def edge (a b : Fin 9) : ℕ := if residue3 a=residue3 b then 0 else 1
 
-private theorem local_count : ∀ a b : Fin 9,
+theorem local_count : ∀ a b : Fin 9,
     (Finset.univ.filter (fun g : Gate => accumulate a g=b ∧ keep (name (slot g))=true)).card=edge a b := by
   decide +kernel
 

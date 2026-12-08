@@ -77,24 +77,68 @@ private theorem each (es : Edges n) (P : VisibleColorConnector.Vertex n → Visi
     rw [eq,step]
     exact (at_point es b i) ▸ h _ (List.get_mem ..) i
 
-private def reverse (t : Tag n) : Fin 12 → Fin 12 :=
-  match t with
-  | .inl _ => fun i => i+1
-  | .inr (.inl _) => ![4,8,7,9,0,11,10,2,1,3,6,5]
-  | .inr (.inr _) => ![5,4,3,2,1,0,5,4,3,2,1,0]
+/-- The twelve directed transitions in each block admit six disjoint opposite pairs. -/
+private def pairTable : Fin 3 → Fin 6 → Fin 2 → Fin 12 := ![
+  ![![0,1],![2,3],![4,5],![6,7],![8,9],![10,11]],
+  ![![0,4],![1,8],![2,7],![3,9],![5,11],![6,10]],
+  ![![0,5],![1,4],![2,3],![6,11],![7,10],![8,9]]]
 
-private theorem backwards (t : Tag n) (i : Fin 12) :
-    block t (reverse t i)=block t (i+1) ∧ block t (reverse t i+1)=block t i := by
-  rcases t with _|v|e <;> fin_cases i <;> exact ⟨rfl,rfl⟩
+private def shape : Tag n → Fin 3
+  | .inl _ => 0
+  | .inr (.inl _) => 1
+  | .inr (.inr _) => 2
+
+private def pairs (t : Tag n) (j : Fin 6 × Fin 2) : Fin 12 := pairTable (shape t) j.1 j.2
+
+private noncomputable def pairEquiv (t : Tag n) : Fin 6 × Fin 2 ≃ Fin 12 :=
+  Equiv.ofBijective (pairs t)
+    ((show ∀ k : Fin 3, Function.Bijective (fun j : Fin 6 × Fin 2 => pairTable k j.1 j.2) by decide) (shape t))
+
+private theorem opposite (t : Tag n) (j : Fin 6) :
+    block t (pairs t (j,1))=block t (pairs t (j,0)+1) ∧
+    block t (pairs t (j,1)+1)=block t (pairs t (j,0)) := by
+  rcases t with _|v|e <;> fin_cases j <;> exact ⟨rfl,rfl⟩
 
 theorem reciprocal (es : Edges n) : Reciprocal (pos es) (tour es) := by
   apply (each es (fun u v => ∃ j : Fin (period es), visit (pos es) (tour es) j.val=v ∧
       visit (pos es) (tour es) (j.val+1)=u)).mpr
   intro t ht i
   obtain ⟨b,rfl⟩ := List.mem_iff_get.mp ht
-  refine ⟨point es b (reverse ((tags es).get b) i),?_,?_⟩
-  · exact (at_point ..).trans (backwards _ i).1
-  · exact (step ..).trans (backwards _ i).2
+  let t := (tags es).get b
+  obtain ⟨⟨k,j⟩,rfl⟩ := (pairEquiv t).surjective i
+  fin_cases j
+  · exact ⟨point es b (pairs t (k,1)),(at_point ..).trans (opposite t k).1,(step ..).trans (opposite t k).2⟩
+  · exact ⟨point es b (pairs t (k,0)),(at_point ..).trans (opposite t k).2.symm,(step ..).trans (opposite t k).1.symm⟩
+
+/-- Every opposite pair contributes the same factor, including repeated input edges. -/
+theorem paired_product {R : Type*} [CommMonoid R] (es : Edges n)
+    (weight : VisibleColorConnector.Vertex n → VisibleColorConnector.Vertex n → R) (k : R)
+    (h : ∀ i : Fin (period es),
+      let a := visit (pos es) (tour es) i.val
+      let b := visit (pos es) (tour es) (i.val+1)
+      weight a b * weight b a=k) :
+    (∏ i : Fin (period es), weight (visit (pos es) (tour es) i.val)
+      (visit (pos es) (tour es) (i.val+1)))=k^(6*(tags es).length) := by
+  let blocks : Fin (tags es).length × Fin 12 ≃ Fin (period es) :=
+    finProdFinEquiv.trans (finCongr (Nat.mul_comm ..))
+  let f (i : Fin (period es)) := weight (visit (pos es) (tour es) i.val) (visit (pos es) (tour es) (i.val+1))
+  let g (t : Tag n) (i : Fin 12) := weight (block t i) (block t (i+1))
+  have localPair := (each es (fun a b => weight a b * weight b a=k)).mp h
+  have chunk (t : Tag n) (ht : t ∈ tags es) : (∏ i : Fin 12, g t i)=k^6 := by
+    rw [← (pairEquiv t).prod_comp (g t),Fintype.prod_prod_type]
+    have onePair (j : Fin 6) : (∏ b : Fin 2, g t (pairEquiv t (j,b)))=k := by
+      rw [Fin.prod_univ_two]
+      change g t (pairs t (j,0)) * g t (pairs t (j,1))=k
+      simp only [g,(opposite t j).1,(opposite t j).2]
+      exact localPair t ht _
+    simp [onePair]
+  have ix (b : Fin (tags es).length) (i : Fin 12) : blocks (b,i)=point es b i :=
+    Fin.ext (by simp [blocks,point,finProdFinEquiv,Nat.add_comm])
+  have at_ix (b : Fin (tags es).length) (i : Fin 12) : f (blocks (b,i))=g ((tags es).get b) i := by
+    rw [ix]; unfold f g; rw [step]; exact congrArg (fun a => weight a _) (at_point ..)
+  change ∏ i, f i=_
+  rw [← blocks.prod_comp f,Fintype.prod_prod_type]
+  simp only [at_ix,chunk _ (List.get_mem ..),Finset.prod_const,Finset.card_univ,Fintype.card_fin,pow_mul]
 
 def Local (t : Tag n) (c : VisibleColorConnector.Vertex n → VisibleColorConnector.Color) :=
   ∀ i : Fin 12, c (block t i) ≠ c (block t (i+1))

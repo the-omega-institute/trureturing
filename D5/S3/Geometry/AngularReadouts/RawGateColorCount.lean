@@ -86,7 +86,7 @@ noncomputable def rooted (hm : 0<m) (word : Fin m → V) := Fintype.card
   {c : V → Color // c (visit hm word 0)=1 ∧ proper hm word c}
 
 omit [Fintype V] [DecidableEq V] in
-theorem periods (weight : Color → Color → ℕ) (hm : 0<m) (word : Fin m → V) (c : V → Color) :
+theorem periods {R : Type*} [CommMonoid R] (weight : Color → Color → R) (hm : 0<m) (word : Fin m → V) (c : V → Color) :
     (∏ j : Fin (r*m), weight (c (timeline hm word r j.castSucc)) (c (timeline hm word r j.succ))) =
       (∏ i : Fin m, weight (c (visit hm word i.val)) (c (visit hm word (i.val+1))))^r := by
   let f (j : Fin (r*m)) := weight (c (timeline hm word r j.castSucc)) (c (timeline hm word r j.succ))
