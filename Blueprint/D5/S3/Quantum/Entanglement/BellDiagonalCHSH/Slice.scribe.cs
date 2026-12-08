@@ -23,23 +23,16 @@ internal sealed class SliceDocument : IScribeDocumentDefinition
                     F.Id("z"), F.Eq, F.D(1), F.Plus, F.D(2), F.Id("c"),
                     F.Close))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The distinguished Bell weight exceeds one half. Its prescribed value fixes the sum of the reflected correlations, and nonnegativity of the remaining three weights gives the three side inequalities."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("corner-weights"),
-                DeclarationHandle.Create("D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Slice.corner_weights"),
-                H("The four weights on the plane"),
-                StatementSource.FromAuthor(F.Disp(F.Seq(
-                    F.Id("x"), F.Plus, F.Id("y"), F.Plus, F.Id("z"), F.Eq,
-                    F.D(1), F.Plus, F.D(2), F.Id("c"), F.Implies, F.Sp, F.Id("p"),
-                    F.Eq, F.Open, F.Open, F.D(1), F.Plus, F.Id("c"),
-                    F.Close, F.Slash, F.D(2), F.Comma, F.Open, F.Id("z"),
-                    F.Minus, F.Id("c"), F.Close, F.Slash, F.D(2), F.Comma,
-                    F.Open, F.Id("x"), F.Minus, F.Id("c"), F.Close, F.Slash,
-                    F.D(2), F.Comma, F.Open, F.Id("y"), F.Minus, F.Id("c"),
-                    F.Close, F.Slash, F.D(2), F.Close))),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Substitution of the fixed coordinate sum gives the individual weights in Bell order."))),
+                Blocks(
+                    Paragraph(Text("In the reference Φ⁺ corner, the signed triple is (x, −y, z). The distinguished Bell weight exceeds one half and fixes the sum of the unsigned coordinates. On this plane the signed triple gives the following weights in Bell order.")),
+                    Paragraph(Math(F.Disp(F.Seq(
+                        F.Id("p"), F.Eq, F.Open, F.Open, F.D(1), F.Plus, F.Id("c"),
+                        F.Close, F.Slash, F.D(2), F.Comma, F.Open, F.Id("z"),
+                        F.Minus, F.Id("c"), F.Close, F.Slash, F.D(2), F.Comma,
+                        F.Open, F.Id("x"), F.Minus, F.Id("c"), F.Close, F.Slash,
+                        F.D(2), F.Comma, F.Open, F.Id("y"), F.Minus, F.Id("c"),
+                        F.Close, F.Slash, F.D(2), F.Close)))),
+                    Paragraph(Text("Nonnegativity of the remaining three weights gives the three side inequalities."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("ordered-chart"),

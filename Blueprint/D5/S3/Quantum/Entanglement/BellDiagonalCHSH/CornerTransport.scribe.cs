@@ -23,7 +23,7 @@ internal sealed class CornerTransportDocument : IScribeDocumentDefinition
                     F.Id("z"), F.Eq, F.D(1), F.Plus, F.D(2), F.Id("c"),
                     F.Close))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The paired sign changes permute the Bell weights and carry the same unsigned triangle onto each signed corner."))),
+                Blocks(Paragraph(Text("To reach corner j, multiply the unsigned triple (x, y, z) componentwise by sign(j), whose entries have product −1. Relative to the signed Φ⁺ reference (x, −y, z), this preserves all signs or flips a pair and permutes the Bell weights. At c = 1/2 the unsigned centroid (2/3, 2/3, 2/3) gives a negative Bell weight of −1/4 if used directly as a signed triple. Its signed Φ⁺ reference gives weights (3/4, 1/12, 1/12, 1/12)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("intrinsic-distance"),
@@ -79,6 +79,6 @@ internal sealed class CornerTransportDocument : IScribeDocumentDefinition
                     F.Close, F.Slash, F.Id("V"), F.Open, F.Id("intrinsic"), F.Open,
                     F.Id("S"), F.Close, F.Close))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The constant Gram factor cancels in the normalized sublevel probability."))),
+                Blocks(Paragraph(Text("The constant Gram factor cancels in the totalized area ratios. For 0 < c < 1 the denominator is positive and the ratio is the normalized sublevel probability."))),
                 DescribeRole.Theorem))));
 }

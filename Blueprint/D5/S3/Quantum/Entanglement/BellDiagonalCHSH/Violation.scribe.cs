@@ -17,7 +17,7 @@ internal sealed class ViolationDocument : IScribeDocumentDefinition
                     F.Id("cstar"), F.Le, F.Sp, F.Id("c"), F.Lt, F.D(1), F.Implies, F.Sp,
                     F.Id("P"), F.Open, F.Id("c"), F.Close, F.Eq, F.D(1)))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The minimum score reaches one at the threshold. A singleton sublevel has zero slice area."))),
+                Blocks(Paragraph(Text("At c = c*, each corner has one nonviolating state, its centroid, which has zero slice area. For c* < c < 1 the nonviolating set is empty in each corner."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("threshold-sublevel"),
@@ -28,7 +28,7 @@ internal sealed class ViolationDocument : IScribeDocumentDefinition
                     F.Eq, F.OpenBrace, F.Id("centroid"), F.Open, F.Id("cstar"), F.Close,
                     F.CloseBrace))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Each pair sum is bounded by twice the centroid coordinate. Since the three pair sums add to a fixed value, equality forces all three coordinates to agree."))),
+                Blocks(Paragraph(Text("In the reference Φ⁺ corner, each pair sum is bounded by twice the centroid coordinate. Since the three pair sums add to a fixed value, equality forces all three coordinates to agree."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("threshold-score"),
@@ -38,7 +38,7 @@ internal sealed class ViolationDocument : IScribeDocumentDefinition
                     F.Id("score"), F.Open, F.Id("centroid"), F.Open, F.Id("cstar"), F.Close,
                     F.Close, F.Eq, F.D(1)))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The critical centroid has spectral score exactly one."))),
+                Blocks(Paragraph(Text("The centroid in the reference Φ⁺ corner at c = c* has spectral score exactly one."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("simplex-coupling"),
@@ -46,12 +46,14 @@ internal sealed class ViolationDocument : IScribeDocumentDefinition
                 H("Strict pointwise increase on the coupled simplex"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(
                     F.D(0), F.Lt, F.Id("c"), F.Lt, F.Id("d"), F.Lt,
-                    F.D(1), F.Comma, F.Id("p"), F.InMacro, F.Sp, F.Id("simplex"), F.Implies, F.Sp,
-                    F.Id("score"), F.Open, F.Id("c"), F.Comma, F.Id("p"), F.Close,
-                    F.Lt, F.Id("score"), F.Open, F.Id("d"), F.Comma, F.Id("p"),
-                    F.Close))),
+                    F.D(1), F.Comma, F.Id("p"), F.InMacro, F.Sp, F.Id("slice"), F.Open, F.D(0),
+                    F.Close, F.Implies, F.Sp, F.Id("score"), F.Open, F.Id("c"),
+                    F.Comma, F.Id("simplexChart"), F.Open, F.Id("c"), F.Comma,
+                    F.Id("p"), F.Close, F.Close, F.Lt, F.Id("score"), F.Open,
+                    F.Id("d"), F.Comma, F.Id("simplexChart"), F.Open, F.Id("d"),
+                    F.Comma, F.Id("p"), F.Close, F.Close))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("At least one coordinate of each pair increases under common simplex coupling, and nonnegativity gives strict increase of the squared pair sum."))),
+                Blocks(Paragraph(Text("The chart transports the same point of the reference slice at zero to the two concurrence slices in the Φ⁺ corner. At least one coordinate of each pair increases, and nonnegativity gives strict increase of the squared pair sum. At the untransported point (1/2, 1/2) the scores at c = 1/16 and d = 1/8 both equal the square root of 1/2."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("strict-increase"),

@@ -85,11 +85,6 @@ theorem corner_slice_iff {c x y z : ℝ} (hc : 0 < c) :
     intro i _
     fin_cases i <;> simp [weights] <;> linarith
 
-theorem corner_weights {c x y z : ℝ} (h : x + y + z = 1 + 2*c) :
-    weights x (-y) z = ![(1+c)/2, (z-c)/2, (x-c)/2, (y-c)/2] := by
-  funext i
-  fin_cases i <;> simp [weights] <;> linarith
-
 /-- Chart of the positive concurrence plane, using its first two unsigned coordinates. -/
 def third (c : ℝ) (p : ℝ × ℝ) : ℝ := 1 + 2*c - p.1 - p.2
 
