@@ -30,7 +30,10 @@ internal sealed class MoutsinasBalanceRefutationDocument : IScribeDocumentDefini
                     Paragraph(Text("Set g = (7,7,-14)/6. For B = A, the rows of M = lapT(B) are (6,-6,0), (-7,8,-1), (-1,0,1). For B equal to the transpose of A, the rows of M are (8,-7,-1), (-6,6,0), (0,-1,1). The residual vectors M g - d are respectively (-6,-9/2,-9/2) and (-9/2,-6,-9/2). In both cases M transposed times the residual is zero. Expanding the squares for any real vector x gives the squared residual at g plus the squared Euclidean norm of M(x-g), so g minimizes the residual for both matrices.")),
                     Paragraph(Text("For a residual minimizer x, the squared norm of M(x-g) is zero. The first and third rows in the forward case, or the second and third rows in the transposed case, force the coordinates of x-g to agree. Since the coordinates of g sum to zero, for x = g + c(1,1,1) the squared norm of x is the squared norm of g plus 3c squared. Hence g has least norm among residual minimizers in both orientations and supplies both sets of hierarchical levels.")),
                     Paragraph(Text("Each matrix has total arc weight 15. In A the nonzero weighted differences are -7/2 on 0 to 2 and 7/2 on 2 to 1, so their sum is zero. Transposition reverses their signs and again gives zero. Both democracy coefficients therefore equal 1 - 0/15 = 1. The unequal degrees at vertex 0 contradict the implication from both coefficients being one to balance."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("moutsinas-2021-democracy-balance-equivalence"),
+                    ResolutionKind.Refuted))),
         []));
 
     private static Formula Parenthesized(Formula value) => Seq(Open, value, Close);
