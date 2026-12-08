@@ -21,8 +21,10 @@ private instance (p : Ray) : Decidable (asc p) := inferInstanceAs (Decidable (_ 
 
 /-- A common coordinate order on the three columns of the integer linear
     prefix map certifies the same order on every nonnegative combination. -/
-def certificate (g : Gate) (i : Fin 6) :=
-  [((1,0,0) : Ray),(0,1,0),(0,0,1)].all (fun p => decide (asc (axes (embed (lead g) p) i)))
+def chamberTest (ds : Word) (i : Fin 6) :=
+  [((1,0,0) : Ray),(0,1,0),(0,0,1)].all (fun p => decide (asc (axes (embed ds p) i)))
+
+def certificate (g : Gate) := chamberTest (lead g)
 
 private def combine (p a b c : Ray) : Ray :=
   let f (x y z : ℕ) := p.1*x+p.2.1*y+p.2.2*z
@@ -49,14 +51,14 @@ private theorem combine_asc (p a b c : Ray) (ha : asc a) (hb : asc b) (hc : asc 
       (Nat.mul_le_mul_left _ h₃)
   exact ⟨add _ _ _ _ _ _ ha.1 hb.1 hc.1,add _ _ _ _ _ _ ha.2 hb.2 hc.2⟩
 
-private def undo : Fin 6 → Fin 6 := ![0,2,1,3,4,5]
+def undo : Fin 6 → Fin 6 := ![0,2,1,3,4,5]
 
-theorem restore_header (g : Gate) (i : Fin 6) (h : certificate g i=true) (p : Ray) :
-    axes (key (embed (lead g) p)) (undo i)=embed (lead g) p := by
+theorem restore_word (ds : Word) (i : Fin 6) (h : chamberTest ds i=true) (p : Ray) :
+    axes (key (embed ds p)) (undo i)=embed ds p := by
   have col := h
-  simp only [certificate,List.all_cons,List.all_nil,Bool.and_true,Bool.and_eq_true,decide_eq_true_eq] at col
+  simp only [chamberTest,List.all_cons,List.all_nil,Bool.and_true,Bool.and_eq_true,decide_eq_true_eq] at col
   have rep : p=combine p (1,0,0) (0,1,0) (0,0,1) := by simp [combine]
-  have ordered : asc (axes (embed (lead g) p) i) := by
+  have ordered : asc (axes (embed ds p) i) := by
     conv => arg 1; arg 1; arg 2; rw [rep]
     rw [embed_combine,axes_combine]
     exact combine_asc _ _ _ _ col.1 col.2.1 col.2.2
@@ -65,8 +67,11 @@ theorem restore_header (g : Gate) (i : Fin 6) (h : certificate g i=true) (p : Ra
     simp [asc] at hr
     simp [key,Prod.ext_iff]
     omega
-  rw [← key_invariant (embed (lead g) p) i,fixed _ ordered]
+  rw [← key_invariant (embed ds p) i,fixed _ ordered]
   fin_cases i <;> rfl
+
+theorem restore_header (g : Gate) (i : Fin 6) (h : certificate g i=true) (p : Ray) :
+    axes (key (embed (lead g) p)) (undo i)=embed (lead g) p := restore_word (lead g) i h p
 
 theorem same_slot_neutral : ∀ (g : Gate) (q : Fin 9),
     slot (transpose g)=slot g ∧ accumulate (accumulate q g) (transpose g)=q := by decide +kernel
@@ -87,7 +92,7 @@ theorem available : ∀ a b, isDirected a b=true →
   · exact ⟨_,(same a b).1,yes⟩
   · exact ⟨_,(same a b).2,yes⟩
 
-private theorem encode_append (u v : Word) : encode (u++v)=embed u (encode v) := by
+theorem encode_append (u v : Word) : encode (u++v)=embed u (encode v) := by
   induction u with
   | nil => rfl
   | cons d ds ih => change lift d (encode (ds++v))=_; rw [ih]; rfl

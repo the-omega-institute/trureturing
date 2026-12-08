@@ -11,15 +11,15 @@ namespace D5.S3.Geometry.AngularReadouts.FreeSlotUnique
 open IntervalSlotReader IntervalTape SlotCompletion SlotVisibleFrame
 set_option autoImplicit false
 
-private theorem options : ∀ g h : Gate, slot g=slot h →
+theorem options : ∀ g h : Gate, slot g=slot h →
     modNine h=modNine g ∨ modNine h= -modNine g := by decide
 
-private theorem resolve : ∀ g h : Gate, slot g=slot h → modNine g=modNine h → g=h := by decide
+theorem resolve : ∀ g h : Gate, slot g=slot h → modNine g=modNine h → g=h := by decide
 
 private theorem pair_order : ∀ a b x y : Fin 9, (x=a ∨ x= -a) → (y=b ∨ y= -b) →
     a+b=6 → x+y=6 → a=x ∧ b=y := by decide
 
-private theorem readPair (a b : Gate) : [a,b].foldl accumulate 1=1+(modNine a+modNine b) := by
+theorem readPair (a b : Gate) : [a,b].foldl accumulate 1=1+(modNine a+modNine b) := by
   change 64*(64*1+modNine a)+modNine b=_
   rw [show (64:Fin 9)=1 by decide]
   simp [add_assoc]
