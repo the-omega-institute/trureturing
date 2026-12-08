@@ -17,7 +17,7 @@ internal sealed class EndpointsDocument : IScribeDocumentDefinition
                     F.D(0), F.Lt, F.Id("c"), F.Le, F.D(1), F.Slash,
                     F.D(8), F.Implies, F.D(3), F.Id("c"), F.Caret, F.D(4),
                     F.Slash, F.Open, F.D(4), F.Open, F.D(1), F.Minus,
-                    F.Id("c"), F.Close, F.Caret, F.D(2), F.Close, F.Le,
+                    F.Id("c"), F.Close, F.Caret, F.D(2), F.Close, F.Le, F.Sp,
                     F.Id("P"), F.Open, F.Id("c"), F.Close, F.Le, F.D(3),
                     F.Id("c"), F.Caret, F.D(4), F.Slash, F.Open, F.D(4),
                     F.Open, F.D(1), F.Minus, F.Id("c"), F.Close, F.Caret,
@@ -32,7 +32,7 @@ internal sealed class EndpointsDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Endpoints.violation_quartic_limit"),
                 H("Quartic onset"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(
-                    F.Id("c"), F.To, F.D(0), F.Caret, F.Plus, F.Implies,
+                    F.Id("c"), F.To, F.D(0), F.Caret, F.Plus, F.Implies, F.Sp,
                     F.Id("P"), F.Open, F.Id("c"), F.Close, F.Slash, F.Id("c"),
                     F.Caret, F.D(4), F.To, F.D(3), F.Slash, F.D(4)))),
                 AssessedProvenance.FromRepo(),
@@ -43,8 +43,8 @@ internal sealed class EndpointsDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Endpoints.saturation_area_bounds"),
                 H("Cubic error in the centroid wedge"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(
-                    F.D(0), F.Le, F.Id("c"), F.Lt, F.D(1), F.Comma,
-                    F.D(1), F.Le, F.Id("B"), F.Comma, F.D(0), F.Le,
+                    F.D(0), F.Le, F.Sp, F.Id("c"), F.Lt, F.D(1), F.Comma,
+                    F.D(1), F.Le, F.Sp, F.Id("B"), F.Comma, F.D(0), F.Le, F.Sp,
                     F.Id("e"), F.Le, F.D(1), F.Slash, F.D(9), F.Implies,
                     F.D(3), F.Id("e"), F.Caret, F.D(2), F.Slash, F.D(2),
                     F.Minus, F.D(2, 7), F.Id("e"), F.Caret, F.D(3), F.Le,
@@ -60,7 +60,7 @@ internal sealed class EndpointsDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Endpoints.violation_saturation_limit"),
                 H("Quadratic approach to saturation"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(
-                    F.Id("c"), F.To, F.Id("cstar"), F.Caret, F.Minus, F.Implies,
+                    F.Id("c"), F.To, F.Sp, F.Id("cstar"), F.Caret, F.Minus, F.Implies,
                     F.Open, F.D(1), F.Minus, F.Id("P"), F.Open, F.Id("c"),
                     F.Close, F.Close, F.Slash, F.Open, F.Id("cstar"), F.Minus,
                     F.Id("c"), F.Close, F.Caret, F.D(2), F.To, F.D(1, 6),

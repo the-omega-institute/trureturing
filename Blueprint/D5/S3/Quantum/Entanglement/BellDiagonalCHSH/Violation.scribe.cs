@@ -14,7 +14,7 @@ internal sealed class ViolationDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Violation.violation_saturated"),
                 H("The saturation plateau"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(
-                    F.Id("cstar"), F.Le, F.Id("c"), F.Lt, F.D(1), F.Implies,
+                    F.Id("cstar"), F.Le, F.Sp, F.Id("c"), F.Lt, F.D(1), F.Implies, F.Sp,
                     F.Id("P"), F.Open, F.Id("c"), F.Close, F.Eq, F.D(1)))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The minimum score reaches one at the threshold. A singleton sublevel has zero slice area."))),
@@ -46,7 +46,7 @@ internal sealed class ViolationDocument : IScribeDocumentDefinition
                 H("Strict pointwise increase on the coupled simplex"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(
                     F.D(0), F.Lt, F.Id("c"), F.Lt, F.Id("d"), F.Lt,
-                    F.D(1), F.Comma, F.Id("p"), F.InMacro, F.Id("simplex"), F.Implies,
+                    F.D(1), F.Comma, F.Id("p"), F.InMacro, F.Sp, F.Id("simplex"), F.Implies, F.Sp,
                     F.Id("score"), F.Open, F.Id("c"), F.Comma, F.Id("p"), F.Close,
                     F.Lt, F.Id("score"), F.Open, F.Id("d"), F.Comma, F.Id("p"),
                     F.Close))),
@@ -58,8 +58,8 @@ internal sealed class ViolationDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Violation.violation_strictMono"),
                 H("Strict increase of the area fraction"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(
-                    F.D(0), F.Lt, F.Id("c"), F.Lt, F.Id("d"), F.Le,
-                    F.Id("cstar"), F.Implies, F.Id("P"), F.Open, F.Id("c"), F.Close,
+                    F.D(0), F.Lt, F.Id("c"), F.Lt, F.Id("d"), F.Le, F.Sp,
+                    F.Id("cstar"), F.Implies, F.Sp, F.Id("P"), F.Open, F.Id("c"), F.Close,
                     F.Lt, F.Id("P"), F.Open, F.Id("d"), F.Close))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("An interior point on the path from centroid to vertex crosses at an intermediate concurrence. Its open neighborhood has positive area and different outcomes at the two given concurrences."))),
