@@ -1,7 +1,7 @@
 /- GID: D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Violation
    generality: I
    mirror-B: D5/B/S3/Quantum/Entanglement/BellDiagonalCHSH/Violation
-   mirror-E: none
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Saturation threshold and strict increase of the conditional CHSH violation area. -/

@@ -1,7 +1,7 @@
 /- GID: D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Slice
    generality: I
    mirror-B: D5/B/S3/Quantum/Entanglement/BellDiagonalCHSH/Slice
-   mirror-E: none
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Affine Bell weights, concurrence slices and the ordered CHSH sector. -/

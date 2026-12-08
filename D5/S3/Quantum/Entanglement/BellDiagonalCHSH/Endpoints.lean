@@ -1,7 +1,7 @@
 /- GID: D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Endpoints
    generality: I
    mirror-B: D5/B/S3/Quantum/Entanglement/BellDiagonalCHSH/Endpoints
-   mirror-E: none
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Sharp onset and saturation limits for the Bell-diagonal CHSH area. -/
