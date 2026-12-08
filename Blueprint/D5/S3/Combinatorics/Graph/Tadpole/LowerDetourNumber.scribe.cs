@@ -77,10 +77,11 @@ internal sealed class LowerDetourNumberDocument : IScribeDocumentDefinition
                         + "at an earlier term of the progression.")),
                     Paragraph(DefinitionDsl.Text(
                         "The tail of candidate(n,i) contains the first candidateLength(n,i) terms of the "
-                        + "progression. candidateLength is zero for start zero and otherwise uses longestPrefix "
-                        + "with cycleDistance and cycleDepth. The theorem longestPrefix_eq_sum_prod computes "
-                        + "that prefix length by multiplying the MixedTests indicators through each index and "
-                        + "summing over the bounded progression.")),
+                        + "progression. candidateLength is zero for start zero. Otherwise it sums over "
+                        + "0 ≤ j < heightBound(n,a,s) the product of the MixedTests indicators for "
+                        + "0 ≤ k ≤ j at heights a + ks, using cycleDistance and cycleDepth. "
+                        + "TailPrefix.longestPrefix_eq_sum_prod identifies this sum with the first failing "
+                        + "index, or the bound when every term passes.")),
                     Paragraph(DefinitionDsl.Text(
                         "Every candidate is DDD. Every native DDD set with a nonempty cycle part is contained "
                         + "in the candidate with the same cycle part and tail parameters, using step 1 for a "
@@ -117,17 +118,22 @@ internal sealed class LowerDetourNumberDocument : IScribeDocumentDefinition
                         + "position (r + 1)/2 along that arc ties the added vertex and t₁. If r = 1, "
                         + "the vertex two steps from c₀ through the added vertex gives the tie. Both "
                         + "observers lie outside the proposed extension. Thus the outer sum counts all "
-                        + "positive integers below the minimum, within the inclusive range 1 through n.")))),
+                        + "positive integers below the minimum, within the inclusive range 1 through n."))),
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("alsinai-ahmed-tadpole-lower-detour-number"),
+                    ResolutionKind.Proved,
+                    [DeclarationHandle.Create(Owner + "isLeast_maximalOrders_lowerNumber"),
+                     DeclarationHandle.Create(Owner + "lowerNumber_eq_min")])),
             Paragraph(DefinitionDsl.Text(
                 "The tadpole(9,5) has lower detour different-distance number three by the minimum "
                 + "formula, since the index ({3},4,1) realizes {c₃,t₄,t₅} with zero strict extensions "
                 + "and every index of weight below three has a strict candidate extension.")))));
 
     private static DocumentBlock Theorem(string id, string title, string declaration,
-        Formula statement, BlockSequence narrative) =>
+        Formula statement, BlockSequence narrative, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + declaration), H(title),
             StatementSource.FromAuthor(Disp(statement)), AssessedProvenance.FromRepo(Source),
-            narrative, DescribeRole.Theorem);
+            narrative, DescribeRole.Theorem, resolution);
 
     private static DocumentBlock Definition(string id, string declaration, Formula formula, string description) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + declaration), H(declaration),

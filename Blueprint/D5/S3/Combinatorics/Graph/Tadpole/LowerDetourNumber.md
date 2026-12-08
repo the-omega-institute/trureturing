@@ -94,7 +94,7 @@ The family candidateIndices(m,n) consists of CandidateIndex records with fields 
 
 At height h, MixedTests requires cycleDistance(x,u) ≠ cycleDepth(x) + h for every selected cycle label u and every unselected cycle label x. When h exceeds cycleDepth(u) and has the same parity, the tail test requires h ≥ cycleDepth(u) + 2a and 2s to divide h − cycleDepth(u) − 2a. These conditions put the forced observer at an earlier term of the progression.
 
-The tail of candidate(n,i) contains the first candidateLength(n,i) terms of the progression. candidateLength is zero for start zero and otherwise uses longestPrefix with cycleDistance and cycleDepth. The theorem longestPrefix_eq_sum_prod computes that prefix length by multiplying the MixedTests indicators through each index and summing over the bounded progression.
+The tail of candidate(n,i) contains the first candidateLength(n,i) terms of the progression. candidateLength is zero for start zero. Otherwise it sums over 0 ≤ j < heightBound(n,a,s) the product of the MixedTests indicators for 0 ≤ k ≤ j at heights a + ks, using cycleDistance and cycleDepth. TailPrefix.longestPrefix_eq_sum_prod identifies this sum with the first failing index, or the bound when every term passes.
 
 Every candidate is DDD. Every native DDD set with a nonempty cycle part is contained in the candidate with the same cycle part and tail parameters, using step 1 for a singleton tail. Every tail-only DDD set is contained in the full attached path including c₀, which is the candidate indexed by ({0},1,1).
 
@@ -121,6 +121,14 @@ The least native maximal order belongs to retainedCandidateOrders(m,n).
 $$\forall (m: \mathbb{N}), \forall (n: \mathbb{N}), (3 \leq m \land 1 \leq n) \implies \operatorname{lowerNumber}\left(m, n\right) = 1 + \sum_{k \in \operatorname{Finset.Icc}\left(1, n\right)} \operatorname{zeroIndicator}\left(\sum_{i \in \operatorname{candidateIndices}\left(m, n\right)} \operatorname{ite}\left(\operatorname{candidateWeight}\left(n, i\right) \leq k, 1, 0\right) \cdot \operatorname{zeroIndicator}\left(\operatorname{candidateExtensionCount}\left(n, i\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Tadpole/LowerDetourNumber.lowerNumber_eq_indicatorSum` (`✓ std3`). ∎
+
+*Resolves.* `Problems/alsinai-ahmed-tadpole-lower-detour-number` (proved) by `D5/S3/Combinatorics/Graph/Tadpole/LowerDetourNumber.lowerNumber_eq_indicatorSum` and `D5/S3/Combinatorics/Graph/Tadpole/LowerDetourNumber.isLeast_maximalOrders_lowerNumber` and `D5/S3/Combinatorics/Graph/Tadpole/LowerDetourNumber.lowerNumber_eq_min`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"alsinai-ahmed-tadpole-lower-detour-number","declaration_gid":"D5/S3/Combinatorics/Graph/Tadpole/LowerDetourNumber.lowerNumber_eq_indicatorSum","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"alsinai-ahmed-tadpole-lower-detour-number","declaration_gid":"D5/S3/Combinatorics/Graph/Tadpole/LowerDetourNumber.isLeast_maximalOrders_lowerNumber","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"alsinai-ahmed-tadpole-lower-detour-number","declaration_gid":"D5/S3/Combinatorics/Graph/Tadpole/LowerDetourNumber.lowerNumber_eq_min","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 

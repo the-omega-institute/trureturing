@@ -174,3 +174,87 @@ end RetainedMinimum
 end
 
 end Reg.D5.S3.Combinatorics.Graph.Tadpole.LowerDetourNumber
+
+namespace Reg.D5.S3.Combinatorics.Graph.Tadpole.LowerDetourNumber.RetainedNonempty
+
+open LeanInformationAudit
+open _root_.AlsinaiAhmed.Tadpole
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
+
+noncomputable section
+
+private abbrev retainedSignature := signature ℕ (fun _ => ℕ) (fun _ => Finset ℕ)
+
+private def retainedActual : Realization retainedSignature :=
+  realize retainedSignature (fun _ n m => retainedCandidateOrders m n) (fun e => nomatch e)
+
+private def retainedRejected : Realization retainedSignature :=
+  realize retainedSignature (fun _ _ _ => ∅) (fun e => nomatch e)
+
+private def arena : Arena where
+  signature := retainedSignature
+  Law R := ∀ {m n : ℕ} (_hm : 3 ≤ m) (_hn : 1 ≤ n), (R.readout () n m).Nonempty
+
+private theorem rejected_law : ¬ arena.Law retainedRejected := by
+  intro law
+  exact Finset.not_nonempty_empty (law (m := 3) (n := 1) (by decide) (by decide))
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1000000 in
+private theorem retainedDependence : ObservationalDependence retainedSignature retainedActual := by
+  intro _
+  -- Order 3 separates two admissible cycle lengths in the tail-length-one fiber.
+  refine ⟨1, 3, 4, ?_⟩
+  change retainedCandidateOrders 3 1 ≠ retainedCandidateOrders 4 1
+  intro h
+  have hthree : 3 ∉ retainedCandidateOrders 3 1 := by decide +kernel
+  have hfour : 3 ∈ retainedCandidateOrders 4 1 := by decide +kernel
+  exact hthree (h.symm ▸ hfour)
+
+def family : Registration arena (type_of% (@retainedCandidateOrders_nonempty)) where
+  actual := retainedActual
+  bridge := Iff.rfl
+  variation := ⟨@retainedCandidateOrders_nonempty, retainedRejected, rejected_law⟩
+  sensitivity := sensitivity arena.Law retainedActual retainedRejected rejected_law
+  dependence := retainedDependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@retainedCandidateOrders_nonempty) (Realization retainedSignature) Unit Unit where
+  unitName := `AlsinaiAhmed.Tadpole.retainedCandidateOrders_nonempty.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Graph.Tadpole.LowerDetourNumber.RetainedNonempty.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize retainedSignature
+    (fun _ n m => retainedCandidateOrders m n) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.Tadpole.LowerDetourNumber
+    definition := none
+    coordinates := #[1]
+    readouts := #[{
+      -- Select the finset argument of Finset.Nonempty. The m binder precedes n,
+      -- so stateOperand abstracts m in the selected application with n fixed.
+      path := #["body", "body", "body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+
+end Reg.D5.S3.Combinatorics.Graph.Tadpole.LowerDetourNumber.RetainedNonempty
