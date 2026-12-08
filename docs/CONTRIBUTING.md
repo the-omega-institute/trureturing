@@ -669,17 +669,18 @@ notices.
 
 ### Optional maintainer session queue
 
-Maintainers can take a read-only snapshot of external contributions with Python
-3 and an authenticated [GitHub CLI](https://cli.github.com/):
+Maintainers can take a read-only snapshot of external contributions with the
+pinned `chrono-pr` tool and an authenticated [GitHub CLI](https://cli.github.com/).
 
 ```sh
-python3 tools/scripts/agent/contribution_queue.py
-python3 tools/scripts/agent/contribution_queue.py --pr 123
+make contribution-queue
+make contribution-queue PR=123
 ```
 
 Run these from the checkout, replacing `123` with the PR number to inspect.
-From another directory, pass the script's absolute path. `--help` describes the
-options; `--repo ORGANIZATION/REPOSITORY` selects another repository using the
+From another directory, use `make -sC /path/to/checkout contribution-queue`.
+Add `HELP=1` to display the options. Use `REPO=ORGANIZATION/REPOSITORY`
+to select another repository using the
 same required-check policy adapter. The authenticated account must have active
 organization membership and visibility of all organization owners (Members
 read / `read:org`), plus read access to PRs, Issues, Actions, Checks, commit
