@@ -44,7 +44,7 @@ theorem transition_length (r : Fin 3) (w : Word) :
   congr 2
   exact List.length_append.trans (by rw [List.length_replicate])
 
-private theorem observes {n : ℕ} (ps : Pins n) (ws : List Window) (c : Fin 3) {q : Ray}
+theorem observes {n : ℕ} (ps : Pins n) (ws : List Window) (c : Fin 3) {q : Ray}
     (pos : positive q) {w : Word} (found : seed q=some w) (r : Fin 3) (k : ℕ)
     (fit : 3*k+r.val+w.length≤3*n) :
     observed ps ws k (headGate c) (gates c (transition r w))=verify ps ws c (extend (3*k+r.val) q) := by
