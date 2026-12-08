@@ -46,6 +46,22 @@ private theorem at_point (es : Edges n) (b : Fin (tags es).length) (i : Fin 12) 
   change 12*b.val+i.val<period es at hi
   simp [visit,Nat.mod_eq_of_lt hi,tour,Nat.mul_add_div,Nat.div_eq_of_lt i.isLt,Nat.mod_eq_of_lt i.isLt]
 
+/-- The first forward traversal of each input edge has its own position, even for parallel edges. -/
+def edgeRead (es : Edges n) (i : Fin es.length) : Fin (period es) :=
+  ⟨12*(1+n+i.val)+2,by have := i.isLt; unfold period; rw [size]; omega⟩
+
+theorem read_endpoints (es : Edges n) (i : Fin es.length) :
+    visit (pos es) (tour es) (edgeRead es i).val=original (es.get i).1 ∧
+    visit (pos es) (tour es) ((edgeRead es i).val+1)=original (es.get i).2 := by
+  let b : Fin (tags es).length := ⟨1+n+i.val,by rw [size]; omega⟩
+  have tag : (tags es).get b=Sum.inr (Sum.inr (es.get i)) := by
+    simp only [tags,List.get_eq_getElem,b]
+    rw [List.getElem_append_right (by simp; omega)]
+    simp [show 1+n+i.val-(n+1)=i.val by omega]
+  constructor
+  · exact (at_point es b 2).trans (by rw [tag]; rfl)
+  · exact (at_point es b 3).trans (by rw [tag]; rfl)
+
 private theorem block_zero (t : Tag n) : block t 0=hub := by rcases t with _|v|e <;> rfl
 
 theorem home (es : Edges n) (b : ℕ) : visit (pos es) (tour es) (12*b)=hub := by
