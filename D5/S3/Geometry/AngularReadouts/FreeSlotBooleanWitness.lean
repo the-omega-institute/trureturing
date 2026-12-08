@@ -181,22 +181,25 @@ private theorem value (b : Bits n → Bool) (ws : List Window) :
   unfold score
   split_ifs <;> simp_all
 
-theorem boolean_sum (m : ℕ) (ws : List Window) :
-    unrestricted (3*m) (SlotVisibleFrame.compile m ws) =
-    ∑ b : Bits (3*m) → Bool, (verifier (3*m) (SlotVisibleFrame.compile m ws)).eval C (inputs b) := by
+theorem path_sum (n : ℕ) (ws : List Window) :
+    (∑ p : Path n, score (fun i g => X (i,name (slot g))) ws p) =
+      ∑ b : Bits n → Bool, (verifier n ws).eval C (inputs b) := by
   classical
-  rw [FreeSlotPrefixSum.polynomial]
-  let f : Path (3*m) → MvPolynomial (Fin (3*m) × Name) ℚ := fun p => score (fun i g => X (i,name (slot g))) (SlotVisibleFrame.compile m ws) p
+  let f : Path n → MvPolynomial (Fin n × Name) ℚ := fun p => score (fun i g => X (i,name (slot g))) ws p
   simp only [value]
   change ∑ p, f p = ∑ b, if encode (decode b)=b then f (decode b) else 0
   rw [← Finset.sum_filter]
-  have valid : Finset.univ.filter (fun b : Bits (3*m) → Bool => encode (decode b)=b) =
+  have valid : Finset.univ.filter (fun b : Bits n → Bool => encode (decode b)=b) =
       Finset.univ.image encode := by
     ext b
     simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_image]
     exact ⟨fun h => ⟨decode b,h⟩,fun ⟨p,h⟩ => h ▸ by rw [inverse]⟩
   rw [valid,Finset.sum_image (fun p _ q _ h => by simpa only [inverse] using congrArg decode h)]
   simp only [inverse]
+
+theorem boolean_sum (m : ℕ) (ws : List Window) :
+    unrestricted (3*m) (SlotVisibleFrame.compile m ws) =
+    ∑ b : Bits (3*m) → Bool, (verifier (3*m) (SlotVisibleFrame.compile m ws)).eval C (inputs b) := (FreeSlotPrefixSum.polynomial m ws).trans (path_sum _ _)
 
 /-- The same family admitting the ordinary permanent projection has this Boolean witness. -/
 theorem family_witness (k : ℕ) :

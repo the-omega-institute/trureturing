@@ -16,7 +16,7 @@ set_option autoImplicit false
 variable {σ τ : Type} {n : ℕ}
 
 /-- Count scalar and variable leaves. Each subtraction can be emitted with -1, a product and a sum. -/
-private theorem size (f : Formula σ) (ρ : σ → τ) :
+theorem formula_size (f : Formula σ) (ρ : σ → τ) :
     Nc.CSize (f.eval C (X ∘ ρ) : MvPolynomial τ ℚ) (4*f.gates+1) f.degree := by
   induction f with
   | var x => exact Nc.CSize.var _
@@ -41,9 +41,9 @@ noncomputable def summand (o : Recognizer n) : MvPolynomial (SlotVar n ⊕ Fin (
 theorem summand_size (o : Recognizer n) :
     Nc.CSize (summand o) (48*o.aig.decls.size+1012*n+13) (3*o.aig.decls.size+7*n+1) := by
   have h := SlotCircuitWitness.bounds o
-  exact (size (body o) (relabel o)).mono (by omega) h.2
+  exact (formula_size (body o) (relabel o)).mono (by omega) h.2
 
-private theorem subst (f : Formula σ) (ρ : σ → τ) {ι : Type} (v : τ → MvPolynomial ι ℚ) :
+theorem formula_subst (f : Formula σ) (ρ : σ → τ) {ι : Type} (v : τ → MvPolynomial ι ℚ) :
     aeval v (f.eval C (X ∘ ρ)) = f.eval C (v ∘ ρ) := by
   induction f with
   | scalar q => simp [Formula.eval]
@@ -60,7 +60,7 @@ theorem sum_fin (o : Recognizer n) (ws : List Window)
   let q := Fintype.equivFin (Guess o)
   apply Fintype.sum_equiv (q.arrowCongr (Equiv.refl Bool))
   intro b
-  rw [summand,subst]
+  rw [summand,formula_subst]
   apply congrArg ((body o).eval C)
   funext v
   cases v with
