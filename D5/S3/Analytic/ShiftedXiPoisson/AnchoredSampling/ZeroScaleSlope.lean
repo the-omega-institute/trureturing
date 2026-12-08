@@ -59,7 +59,7 @@ theorem cost_scale_difference {t r : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
   field_simp
   linear_combination 4 * hs
 
-private theorem endpoint_factor_sub {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (hne : r ≠ a0) :
+theorem endpoint_factor_sub {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (hne : r ≠ a0) :
     endpointFactor r - k0 =
       (Real.sqrt 3 * r - 1)^2 * ((27 + 18 * Real.sqrt 3) * r + 9) /
         (2 * (r^2 * (1 - r))) := by
