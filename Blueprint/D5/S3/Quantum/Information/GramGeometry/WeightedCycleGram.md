@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.invers
 
 *Commentary.*
 
-Let D be the determinant of the interior, L its leading minor of order n − 3, R its trailing minor of the same order, and C its edge product. The first and last diagonal inverse entries are R/D and L/D. The upper corner is σC/D with σ = (−1)^(n−1), since the cofactor minor is lower triangular with the interior weights on its diagonal. This is the endpoint case of Usmani's tridiagonal inverse formula.
+Let D be the determinant of the interior, L its leading minor of order n − 3, R its trailing minor of the same order, and C its edge product. When D ≠ 0, the ordinary inverse has first and last diagonal entries R/D and L/D and upper corner σC/D with σ = (−1)^(n−1). The corner cofactor minor is lower triangular with the interior weights on its diagonal. These ordinary inverse entries specialize the theorem on p. 413 of R. A. Usmani, Inversion of a Tridiagonal Jacobi Matrix, Linear Algebra and its Applications 212–213 (1994), 413–414, doi:10.1016/0024-3795(94)90414-6. The Lean theorem is the totalized identity. When D = 0, Lean's matrix inverse is the zero matrix and its divisions by D evaluate to zero.
 
 **Theorem 1.6 (Feasibility at a unit phase).**
 
@@ -194,7 +194,7 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.phase_
 
 *Commentary.*
 
-There exists a feasible unit phase exactly when B is positive definite, both residual diagonals are nonnegative, and st is at least (d − ρ)². Under the path and diagonal hypotheses, equality gives exactly the phase σ, including when both diagonals are positive.
+Assume every interior edge weight b(i) is positive, a > 0, c > 0, and d > 0. There exists a feasible unit phase exactly when B is positive definite, both residual diagonals are nonnegative, and st is at least (d − ρ)². With these positive weights, a positive definite B and nonnegative residual diagonals, equality gives exactly the phase σ, including when both diagonals are positive.
 
 Chien and Waldron (arXiv:1312.5393, Example 2.5 and Sections 3–4) give an equal-modulus cycle family and spanning-tree normalization. Reff (arXiv:1110.4554, Theorem 5.1) gives the unit-gain cycle spectrum, which also treats the equal-modulus Gram spectrum by shifting and scaling. Samanta and Kannan (arXiv:2101.11558, Theorem 4.1) give the weighted gain Sachs formula and thus the characteristic-polynomial phase term. The Schur analysis here gives exact feasibility with prescribed zero nonedges at arbitrary labelled moduli and constructs the full rank n − 2 family at every length.
 
@@ -216,3 +216,4 @@ Chien and Waldron (arXiv:1312.5393, Example 2.5 and Sections 3–4) give an equa
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.raw_cycle_invariants`
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.realization_iff`
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.unequal_five_state`
+- Dependency: [D5/S3/Quantum/Information/GramGeometry/FourStateCycleGram](FourStateCycleGram.md)
