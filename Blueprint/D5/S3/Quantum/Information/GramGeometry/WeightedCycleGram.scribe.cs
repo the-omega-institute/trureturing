@@ -10,7 +10,7 @@ internal sealed class WeightedCycleGramDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef GainCycleSpectrum =
         LibraryNoteRef.Create("D5/L/HilbertOperators/reff2012spectral");
     private static readonly LibraryNoteRef TridiagonalInverse =
-        LibraryNoteRef.Create("D5/L/HilbertOperators/usmani1994inversion");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/usmani1994inversion");
     private static readonly LibraryNoteRef WeightedGainSachs =
         LibraryNoteRef.Create("D5/L/HilbertOperators/samanta2021gain");
     private static readonly LibraryNoteRef FivePeriodJacobi =
