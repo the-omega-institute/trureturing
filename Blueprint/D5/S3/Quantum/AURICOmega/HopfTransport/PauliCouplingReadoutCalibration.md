@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCali
 
 *Commentary.*
 
-Choose the three cross-axis correlations from either directed cycle of Pauli axes. Two normalized tables agree on these correlations and share their row, column and XOR distributions. If the combined fourth-label marginal mass is at most eta, the greatest possible variation is the smaller of 1 and twice eta. Each cycle leaves three Fourier coefficients. Their distinct axes make each row and column of the table difference a permutation of the fourth row. A single remaining character yields an attaining difference after scaling its positive and negative parts.
+Choose the three cross-axis correlations from either directed cycle of Pauli axes. Two normalized tables agree on these correlations and share their row, column and XOR distributions. If the combined fourth-label marginal mass is at most eta, the greatest possible variation is the smaller of 1 and twice eta. At fixed marginals the variation is at most four times the smaller individual fourth-label marginal. Either side having zero fourth-label weight therefore forces the two tables to coincide. Each cycle leaves three Fourier coefficients. Their distinct axes make each row and column of the table difference a permutation of the fourth row. A single remaining character yields an attaining difference after scaling its positive and negative parts. Its combined fourth-label marginal mass is half the attained variation.
 
 **Theorem 1.3 (A variation witness for any pair of exact readouts).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCali
 
 *Commentary.*
 
-For any two selected cross-axis correlations there are tables agreeing on both and sharing row, column and XOR distributions, with fourth-label marginal mass at most eta and variation equal to the smaller of 1 and four times eta. Two unmeasured characters share an axis. Choosing their relative sign cancels the difference on one fourth-label slice and leaves a signed pair with the required variation.
+For any two selected cross-axis correlations there are tables agreeing on both and sharing row, column and XOR distributions, with fourth-label marginal mass at most eta and variation equal to the smaller of 1 and four times eta. Two unmeasured characters share an axis. Choosing their relative sign cancels the difference on one fourth-label slice and leaves a signed pair with the required variation. The witness uses combined fourth-label mass equal to a quarter of that variation.
 
 ## References
 
