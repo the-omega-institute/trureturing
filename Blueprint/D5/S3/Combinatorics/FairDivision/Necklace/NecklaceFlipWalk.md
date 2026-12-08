@@ -192,6 +192,10 @@ Lean statement: `D5/S3/Combinatorics/FairDivision/Necklace/NecklaceFlipWalk.exis
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FairDivision/Necklace/NecklaceFlipWalk.exists_fair_flip_walk` (`✓ std3`). ∎
 
+*Resolves.* `Problems/alon-grabarz-grytczuk-wieclawska-2026-conjecture-4-13` (proved) by `D5/S3/Combinatorics/FairDivision/Necklace/NecklaceFlipWalk.exists_fair_flip_walk`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"alon-grabarz-grytczuk-wieclawska-2026-conjecture-4-13","declaration_gid":"D5/S3/Combinatorics/FairDivision/Necklace/NecklaceFlipWalk.exists_fair_flip_walk","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Noga Alon, Zuzanna Grabarz, Jarosław Grytczuk, and Marta Więcławska (2026). *Fair splitting of necklaces with valued beads*. URL: <https://arxiv.org/abs/2612.09956v1>.

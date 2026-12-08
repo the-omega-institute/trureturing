@@ -113,5 +113,7 @@ internal sealed class NecklaceFlipWalkDocument : IScribeDocumentDefinition
                 H("Fair flip walk to the complementary bisection"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("For any colour map from Fin n to Fin k with even fibre sizes, some vertex of the fair flip graph with cut budget k+1 has a walk to its complement. The walk may flip the same bead more than once. This is Conjecture 4.13 of arXiv:2612.09956v1, §4.7, p. 16."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("alon-grabarz-grytczuk-wieclawska-2026-conjecture-4-13"), ResolutionKind.Proved)))));
 }

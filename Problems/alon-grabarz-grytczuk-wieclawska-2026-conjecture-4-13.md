@@ -51,6 +51,8 @@ A finite necklace with even colour multiplicities gives a counterexample if ever
 - `D5/S3/Combinatorics/FairDivision/Necklace/SignedChainLabels.successful_deletion_count_odd_iff` and `D5/S3/Combinatorics/FairDivision/Necklace/SignedChainInsertion.card_completions` supply the two counts. `D5/S3/Combinatorics/FairDivision/Necklace/OctahedralTucker.exists_complementary_pair` gives the contradiction.
 - The endpoint selector is `D5/S3/Combinatorics/FairDivision/Necklace/NecklaceFlipWalk.exists_fair_flip_walk`. It asserts the existence of a vertex and the nonemptiness of the walk type with the required endpoints.
 
+The endpoint complement readout, `complement A` in `exists_fair_flip_walk`, has a validated Reg binding. The 51 supporting audits remain pending. [Supporting audits #41828](https://github.com/the-omega-institute/trureturing/issues/41828)
+
 ## Triage
 
 This is a first-tier named external conjecture.
