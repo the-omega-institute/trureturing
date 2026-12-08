@@ -8,11 +8,12 @@
 
 module
 
-public import Mathlib.Analysis.Normed.Lp.lpHolder
+public import Mathlib.Analysis.Normed.Lp.lpSpace
+public import Mathlib.Analysis.Normed.Operator.Basic
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.Topology.MetricSpace.Equicontinuity
 public import Mathlib.Topology.UniformSpace.Ascoli
-public import Mathlib.Topology.MetricSpace.UniformConvergence
 
 /-!
 # Diagonal coordinate compressions of compact operators
@@ -51,14 +52,16 @@ private theorem norm_decay_finite (hp : p ≠ ∞)
   obtain ⟨C, hC, hKC⟩ := hK.image_closedBall_subset_compact (f := K.toLinearMap) 1
   let : CompactSpace C := isCompact_iff_compactSpace.mp hC
   let H : I → C → ℝ := fun i x ↦ ‖(x : lp F p) i‖
-  have heq : Equicontinuous H := by
-    apply UniformEquicontinuous.equicontinuous
-    apply LipschitzWith.uniformEquicontinuous H 1
-    intro i
+  have hLip (i : I) : LipschitzWith 1 (H i) := by
     have heval : LipschitzWith 1 (fun x : C ↦ (x : lp F p) i) := by
       simpa only [one_mul, Function.comp_def] using (lp.lipschitzWith_one_eval p i).comp
         isometry_subtype_coe.lipschitzWith
     simpa only [one_mul, Function.comp_def, H] using lipschitzWith_one_norm.comp heval
+  have heq : Equicontinuous H := by
+    apply UniformEquicontinuous.equicontinuous
+    refine Metric.uniformEquicontinuous_of_continuity_modulus (fun r ↦ r) tendsto_id H ?_
+    intro x y i
+    simpa only [NNReal.coe_one, one_mul] using (hLip i).dist_le_mul x y
   have hpoint : Tendsto H cofinite (𝓝 (fun _ ↦ 0)) := by
     rw [tendsto_pi_nhds]
     intro x
