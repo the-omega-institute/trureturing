@@ -71,13 +71,16 @@ private theorem endpointZero_rejected : ¬ endpointArena.Law endpointZero := by
   let k : ℝ := 81 / 2 + 27 * Real.sqrt 3
   have hk : 0 < k := by dsimp only [k]; positivity
   have hrate : Tendsto (fun t : ℝ => -k / t) l (𝓝 (-39 / 8 - 17 / 4 * Real.sqrt 3)) := by
-    simpa [endpointArena, endpointZero, quadraticGapQuotient, a, b, k] using law a b ha hb
+    have h := law a b ha hb
+    change Tendsto (fun t : ℝ =>
+      (quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) (a t) (b t) - k) / t)
+      l (𝓝 (-39 / 8 - 17 / 4 * Real.sqrt 3)) at h
+    simpa [quadraticGapQuotient, a, b] using h
   have hp := ht.mul hrate
   simp only [zero_mul] at hp
   have hc : Tendsto (fun _ : ℝ => -k) l (𝓝 0) := by
     apply hp.congr'
     filter_upwards [show ∀ᶠ t in l, t ∈ Ioc (0 : ℝ) 1 from self_mem_nhdsWithin] with t ht'
-    change t * (-k / t) = -k
     field_simp [ht'.1.ne']
   have h := tendsto_nhds_unique hc
     (show Tendsto (fun _ : ℝ => -k) l (𝓝 (-k)) from tendsto_const_nhds)
