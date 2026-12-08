@@ -608,6 +608,20 @@ worktree-clean:
 worktree-remove:
 	@$(worktree_remove)
 
+.PHONY: contribution-queue
+contribution-queue: export QUEUE_PR := $(value PR)
+contribution-queue: export QUEUE_HELP := $(value HELP)
+contribution-queue: export QUEUE_REPOSITORY := $(if $(value REPO),$(value REPO),the-omega-institute/trureturing)
+contribution-queue:
+	@case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/contribution-queue; tool=http:chrono-pr ;; \
+	  *) profile=Meta/contribution-queue/source; tool=cargo:chrono-harness/chrono-harness-pr ;; \
+	esac; \
+	set -- --repo "$$QUEUE_REPOSITORY"; \
+	if [ -n "$$QUEUE_PR" ]; then set -- "$$@" --pr "$$QUEUE_PR"; fi; \
+	if [ "$$QUEUE_HELP" = 1 ]; then set -- --help; fi; \
+	mise --quiet -C "$$profile" exec "$$tool" -- chrono-pr contribution-queue "$$@"
+
 pr: pr-open
 
 pr-open:
