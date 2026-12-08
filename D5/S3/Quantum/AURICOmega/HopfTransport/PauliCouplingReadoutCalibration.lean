@@ -655,25 +655,6 @@ private theorem cycle_positive_sums (rev : Bool) (d : JointTable)
   rw [hmass]
   exact ⟨hrow, hcol, hxor⟩
 
-private theorem cycle_negative_sums (rev : Bool) (d : JointTable)
-    (rows : ∀ i, ∑ j, d i j = 0) (cols : ∀ j, ∑ i, d i j = 0)
-    (xor : ∀ k, xorWeight d k = 0)
-    (gap : ∀ k, coefficient d (observedCycle rev k) = 0) :
-    let t := cycleDifferenceTV d / 4
-    (∀ i, (∑ j, max (-d i j) 0) = t) ∧
-    (∀ j, (∑ i, max (-d i j) 0) = t) ∧
-    (∀ k, xorWeight (fun i j => max (-d i j) 0) k = t) := by
-  have hv : cycleDifferenceTV (fun i j => - d i j) = cycleDifferenceTV d := by
-    simp [cycleDifferenceTV, totalVariation]
-  simpa only [hv] using cycle_positive_sums rev (fun i j => -d i j)
-    (fun i => by simp only [sum_neg_distrib, rows, neg_zero])
-    (fun j => by simp only [sum_neg_distrib, cols, neg_zero])
-    (fun k => by
-      simp only [xorWeight, sum_neg_distrib, show (∑ i, d i (i ^^^ k)) = 0 from xor k, neg_zero])
-    (fun k => by simp only [coefficient, neg_mul, sum_neg_distrib,
-      show (∑ i : Fin 4 × Fin 4, d i.1 i.2 * (productSign (observedCycle rev k) i : ℝ)) = 0
-        from gap k, neg_zero])
-
 private theorem cycle_difference_realizable_iff_residual (rev : Bool) (p r q : Fin 4 → ℝ)
     (d : JointTable)
     (rows : ∀ i, ∑ j, d i j = 0) (cols : ∀ j, ∑ i, d i j = 0)
@@ -688,7 +669,6 @@ private theorem cycle_difference_realizable_iff_residual (rev : Bool) (p r q : F
       ∀ k, xorWeight b k = q k - t := by
   dsimp only
   obtain ⟨hpr, hpc, hpx⟩ := cycle_positive_sums rev d rows cols xor gap
-  obtain ⟨hnr, hnc, hnx⟩ := cycle_negative_sums rev d rows cols xor gap
   constructor
   · rintro ⟨m, n, hm, hn, hmq, _, _, hd⟩
     let b : JointTable := fun i j => m i j - max (d i j) 0
@@ -705,33 +685,27 @@ private theorem cycle_difference_realizable_iff_residual (rev : Bool) (p r q : F
         congrArg₂ (· - ·) (hmq k) (hpx k)
   · rintro ⟨b, hb, hbx⟩
     let m : JointTable := fun i j => b i j + max (d i j) 0
-    let n : JointTable := fun i j => b i j + max (-d i j) 0
-    have hd (i j : Fin 4) : m i j - n i j = d i j := by
-      dsimp [m, n]
-      rcases le_total (d i j) 0 with h | h
-      · rw [max_eq_right h, max_eq_left (neg_nonneg.mpr h)]
-        ring
-      · rw [max_eq_left h, max_eq_right (neg_nonpos.mpr h)]
-        ring
-    refine ⟨m, n, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_, ?_, ?_, hd⟩
-    · intro i j
-      exact add_nonneg (hb.1 i j) (le_max_right _ _)
-    · intro i
-      simp only [m, sum_add_distrib, hb.2.1, hpr, sub_add_cancel]
-    · intro j
-      simp only [m, sum_add_distrib, hb.2.2, hpc, sub_add_cancel]
-    · intro i j
-      exact add_nonneg (hb.1 i j) (le_max_right _ _)
-    · intro i
-      simp only [n, sum_add_distrib, hb.2.1, hnr, sub_add_cancel]
-    · intro j
-      simp only [n, sum_add_distrib, hb.2.2, hnc, sub_add_cancel]
-    · intro k
+    let n : JointTable := fun i j => m i j - d i j
+    have hd (i j : Fin 4) : m i j - n i j = d i j := by simp [n]
+    have hm : HasMarginals p r m := by
+      refine ⟨fun i j => add_nonneg (hb.1 i j) (le_max_right _ _), ?_, ?_⟩
+      · intro i
+        simp only [m, sum_add_distrib, hb.2.1, hpr, sub_add_cancel]
+      · intro j
+        simp only [m, sum_add_distrib, hb.2.2, hpc, sub_add_cancel]
+    have hmq (k : Fin 4) : xorWeight m k = q k := by
       simpa only [m, xorWeight, sum_add_distrib, sub_add_cancel] using
         congrArg₂ (· + ·) (hbx k) (hpx k)
+    refine ⟨m, n, hm, ⟨?_, ?_, ?_⟩, hmq, ?_, ?_, hd⟩
+    · intro i j
+      exact sub_nonneg.mpr ((le_max_left _ _).trans (le_add_of_nonneg_left (hb.1 i j)))
+    · intro i
+      simp [n, sum_sub_distrib, rows, hm.2.1]
+    · intro j
+      simp [n, sum_sub_distrib, cols, hm.2.2]
     · intro k
-      simpa only [n, xorWeight, sum_add_distrib, sub_add_cancel] using
-        congrArg₂ (· + ·) (hbx k) (hnx k)
+      simpa only [n, xorWeight, sum_sub_distrib, sub_zero] using
+        congrArg₂ (· - ·) (hmq k) (xor k)
     · intro k
       apply sub_eq_zero.mp
       rw [← coefficient_sub, show (fun i j => m i j - n i j) = d from funext fun i => funext (hd i)]
@@ -755,32 +729,6 @@ private theorem cycle_difference_constraints (rev : Bool) (p r q : Fin 4 → ℝ
       show (∑ i, n i (i ^^^ k)) = q k from hnq k, sub_self]
   · intro k
     rw [coefficient_sub, hc, sub_self]
-
-private theorem cycle_difference_with_tv (rev : Bool) (T : ℝ) (hT : 0 ≤ T) :
-    ∃ d : JointTable, (∀ i, ∑ j, d i j = 0) ∧ (∀ j, ∑ i, d i j = 0) ∧
-      (∀ k, xorWeight d k = 0) ∧ (∀ k, coefficient d (observedCycle rev k) = 0) ∧
-      cycleDifferenceTV d = T := by
-  let d : JointTable := fun i j => T / 8 * (cycleDirection rev (i, j) : ℝ)
-  obtain ⟨⟨hrow, hcol, hxor⟩, _, hnorm, _⟩ := cyclic_certificate rev
-  refine ⟨d, ?_, ?_, ?_, ?_, ?_⟩
-  · intro i
-    have h : (∑ j : Fin 4, (cycleDirection rev (i, j) : ℝ)) = 0 := by exact_mod_cast hrow i
-    simp only [d, ← mul_sum, h, mul_zero]
-  · intro j
-    have h : (∑ i : Fin 4, (cycleDirection rev (i, j) : ℝ)) = 0 := by exact_mod_cast hcol j
-    simp only [d, ← mul_sum, h, mul_zero]
-  · intro k
-    have h : (∑ i : Fin 4, (cycleDirection rev (i, i ^^^ k) : ℝ)) = 0 := by
-      exact_mod_cast hxor k
-    simp only [xorWeight, d, ← mul_sum, h, mul_zero]
-  · intro k
-    have h : (∑ ij : Cell, (cycleDirection rev ij : ℝ) *
-        (productSign (observedCycle rev k) ij : ℝ)) = 0 := by exact_mod_cast cycle_zero_readout rev k
-    simp only [coefficient, d, mul_assoc, ← mul_sum, h, mul_zero]
-  · have h : (∑ ij : Cell, |(cycleDirection rev ij : ℝ)|) = 16 := by exact_mod_cast hnorm
-    simp only [cycleDifferenceTV, totalVariation, sub_zero, d, abs_mul,
-      abs_of_nonneg (show 0 ≤ T / 8 by positivity), ← mul_sum, h]
-    ring
 
 open Convexity PauliCouplingUnequalCuts
 
@@ -824,21 +772,11 @@ private def LawRoom (p r q : Law) (c : ℝ) : Prop :=
 
 private theorem uniform_of_atom_floor (p : Law) (ha : ∀ i, (1 / 4 : ℝ) ≤ p.weights i)
     (i : Fin 4) : p.weights i = 1 / 4 := by
-  have htotal := p.total_of_fintype
-  rw [Fin.sum_univ_four] at htotal
-  have h0 := ha 0
-  have h1 := ha 1
-  have h2 := ha 2
-  have h3 := ha 3
-  fin_cases i
-  · change p.weights 0 = 1 / 4
-    linarith
-  · change p.weights 1 = 1 / 4
-    linarith
-  · change p.weights 2 = 1 / 4
-    linarith
-  · change p.weights 3 = 1 / 4
-    linarith
+  have hsum : (∑ j, (p.weights j - 1 / 4)) = 0 := by
+    rw [sum_sub_distrib, p.total_of_fintype]
+    norm_num [Fin.sum_univ_four]
+  exact sub_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg
+    (fun j _ => sub_nonneg.mpr (ha j))).1 hsum i (mem_univ i))
 
 private theorem residual_cut_iff (s t u c d : ℝ) (hd : 0 < d) (he : d = 1 - 4 * c) :
     (|(s - 2 * c) / d - (t - 2 * c) / d| ≤ (u - 2 * c) / d ∧
@@ -1021,17 +959,28 @@ theorem cyclic_exact_fixed_law_diameter (reverse : Bool)
     apply (residual_iff_room p r q 0).1
     simpa only [sub_zero] using feasible
   constructor
-  · obtain ⟨d, hrow, hcol, hxor, hread, htv⟩ :=
-      cycle_difference_with_tv reverse (fixedLawCycleDiameter (p, r, q)) (by
-        unfold fixedLawCycleDiameter
-        positivity)
-    have hroom : LawRoom p r q (cycleDifferenceTV d / 4) := by
-      rw [htv, fixedLawCycleDiameter, mul_comm (4:ℝ), mul_div_cancel_right₀ _ (by norm_num)]
-      exact (law_room_iff_le_mass p r q _).2 le_rfl
+  · have hroom : LawRoom p r q (fixedLawMass p r q) :=
+      (law_room_iff_le_mass p r q _).2 le_rfl
+    have hquarter := atom_floor_le_quarter p _ (fun i => (hroom.1 i).1)
+    obtain ⟨p', r', q', a, b, _, ha, hb, haq, hbq, _, hread', htv⟩ :=
+      cyclic_attains reverse (2 * fixedLawMass p r q) (by positivity)
+    let d : JointTable := fun i j => a i j - b i j
+    obtain ⟨hrow, hcol, hxor, hread⟩ :=
+      cycle_difference_constraints reverse p' r' q' a b ha hb haq hbq hread'
+    have hdTV : cycleDifferenceTV d = fixedLawCycleDiameter (p, r, q) := by
+      rw [← cycle_difference_tv_eq a b d (fun _ _ => rfl), htv, fixedLawCycleDiameter]
+      change min 1 (2 * (2 * fixedLawMass p r q)) = 4 * fixedLawMass p r q
+      rw [min_eq_right (by linarith)]
+      ring
+    have hdRoom : LawRoom p r q (cycleDifferenceTV d / 4) := by
+      convert hroom using 1
+      rw [hdTV, fixedLawCycleDiameter]
+      change 4 * fixedLawMass p r q / 4 = fixedLawMass p r q
+      ring
     obtain ⟨m, n, hm, hn, hmq, hnq, hread', hd⟩ :=
       (cycle_difference_realizable_iff_residual reverse p.weights r.weights q.weights
-        d hrow hcol hxor hread).2 ((residual_iff_room p r q _).2 hroom)
-    exact ⟨m, n, hm, hn, hmq, hnq, hread', (cycle_difference_tv_eq m n d hd).trans htv⟩
+        d hrow hcol hxor hread).2 ((residual_iff_room p r q _).2 hdRoom)
+    exact ⟨m, n, hm, hn, hmq, hnq, hread', (cycle_difference_tv_eq m n d hd).trans hdTV⟩
   · rintro T ⟨m, n, hm, hn, hmq, hnq, hread, htv⟩
     let d : JointTable := fun i j => m i j - n i j
     obtain ⟨hrow, hcol, hxor, hgap⟩ :=
