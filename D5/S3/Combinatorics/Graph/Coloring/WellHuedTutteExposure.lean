@@ -521,14 +521,6 @@ private theorem tight_odd_internal [Finite V] (hM : M.IsMatching) (ht : Tight A 
   · exact he (M.edge_vert hxy.symm)
   · exact (mem_remaining.mp x.property) ((hM.eq_of_adj_left hxy.symm hza).symm ▸ ha)
 
-/-- Every exposed vertex survives deletion. -/
-private theorem tight_exposed_notMem [Finite V] (hM : M.IsMatching) (ht : Tight A M)
-    {x : V} (hx : x ∉ M.verts) : x ∉ A := by
-  intro hA
-  obtain ⟨f, hf⟩ := tight_cross_embedding hM ht
-  obtain ⟨y, _, hxy⟩ := hf ⟨x, hA⟩
-  exact hx (M.edge_vert hxy)
-
 /-- A nonsingleton component has an internal matching edge at equality. -/
 private theorem tight_internal_edge [Finite V] (hM : M.IsMatching) (ht : Tight A M)
     (c : Component H A) (hc : 1 < c.supp.ncard) :
