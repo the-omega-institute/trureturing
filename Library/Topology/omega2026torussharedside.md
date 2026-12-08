@@ -214,6 +214,25 @@ circuit span at boundary rank seven thus has dimension three or four.
 
 [Proof, independent review and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7501414963)
 
+### Boundary rank seven forces the simple-circuit span to fill the period kernel
+
+If the zero-period simple circuit classes span a three-space,
+the quotient by that space already integrates the common potential
+at every actual neighbour apex. The rank-seven incidence bound
+makes the coherent lift graph inject into its class space there.
+The cap requires a zero-class area fibre of dimension at least
+three in the five-dimensional quotient.
+
+The exact area census checks 1,049,310,035 circuit-generated
+three-spaces over the 982 exterior closures. Every one of the
+2,392,384 area candidates fails the endpoint test. The independent
+replay retains every area-feasible subset without four pairwise
+incompatible types and finds zero survivors. With the plane
+exclusion, this forces the saturated simple-circuit span to have
+dimension four at boundary rank seven.
+
+[Proof, independent review and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7502034338)
+
 If a period coloop has a coordinate direction outside the triple
 radical, deleting its endpoints leaves at least five nonflat
 neighbour edges. All four bare edges of its universal punctured
