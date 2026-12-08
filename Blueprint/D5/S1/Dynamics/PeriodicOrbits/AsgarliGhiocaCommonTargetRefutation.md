@@ -38,7 +38,11 @@ Over the algebraic closure of the field with two elements, put A(z) = z⁴ + z a
 
 Fourth powers are additive in characteristic two. For each c in the four-element subfield, c⁴ = c, so A(z + c) = A(z). Every iterate of gλ commutes with translation by c, for every parameter λ.
 
-If gλ iterated m times sends 0 to ω and gλ iterated n times sends 1 to ω, translation by 1 converts the second hit to a hit of ω + 1 from 0. Translation by ω makes 2m a positive return time of 0. Let D be its least positive period. If a nonzero translation c is hit at index r modulo D, then 0 < r < D and the complementary index D − r also hits c, since the iterate at D − r sends c to 0 and commutes with translation by c. Distinct indices below D give distinct points. Thus r = D − r, so both distinct targets would have to occur at the unique halfway position.
+Write f = gλ. If f iterated m times sends 0 to ω and f iterated n times sends 1 to ω, translation by 1 gives a hit of ω + 1 from 0 at time n. Translation by ω gives f iterated 2m times at 0 equal to ω + ω = 0. Since m is positive, the orbit of 0 has a positive least period D.
+
+Consider the translations by c that commute with every iterate of f and for which c lies on the orbit of 0. Their directions form an additive subgroup. Zero occurs at time zero. If a and b occur at times i and j, commutation for translation by b gives a + b at time i + j, and translations compose by addition. Each direction is its own negative in characteristic two.
+
+Send each direction to its first hit time modulo D. Two times reach the same orbit point exactly when they agree modulo D, so the return index is well defined and injective. The hit at i + j shows that the map is an additive homomorphism into the cyclic group ℤ/Dℤ (ZMod D in Lean). Every direction is killed by doubling, so its index lies in the two-torsion subgroup, which has at most two elements. The hypothesized hits put ω and ω + 1 in the subgroup, and their sum is 1. Since ω is neither 0 nor 1, these are four distinct directions counting 0, contradicting injectivity.
 
 The contradiction gives an empty parameter set for the marked triple (0, 1, ω) over the entire algebraic closure, for all positive m and n. For this polynomial, Question 9.10 therefore has minimum s = 2, the smallest value allowed by that question.
 
