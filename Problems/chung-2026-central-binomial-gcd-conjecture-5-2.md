@@ -39,3 +39,11 @@ The argument requires the maximal prime-power bound, the digit obstruction for e
 ## Evidence
 
 The declaration `result : ¬ claim` gives the literal refutation. The corresponding Scribe binds the result to this problem with resolution Refuted. The source note is [chung2026centralbinomialgcd](../Library/Factorization/chung2026centralbinomialgcd.md).
+
+## Triage
+
+A theorem-level refutation of the universal equality in Conjecture 5.2 on page 10. The proof uses the strict band and every maximal prime-power triple at the specified odd row. Which other odd rows are exceptions and what their exact prime valuations are remain beyond this refutation. Section 5 also asks separate questions about prime-power gaps and the family $2^r+2$ in Conjectures 5.1 and 5.3.
+
+## ASSUMED-UNVERIFIED
+
+Priority beyond the searched material is unverified. The recorded screen covered the versioned paper, related literature, repository definitions and frozen declarations, and GitHub issues and pull requests. OpenAlex and Semantic Scholar returned HTTP 429. The proof establishes a divisibility obstruction and does not determine the exact gcd at the counterexample. [Search scope and arithmetic evidence](https://github.com/the-omega-institute/trureturing/issues/41757)

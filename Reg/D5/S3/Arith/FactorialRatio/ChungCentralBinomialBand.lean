@@ -1,13 +1,13 @@
-import D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation
+import D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Reg.D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation
+namespace Reg.D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand
 
-open _root_.D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation
+open _root_.D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
@@ -51,9 +51,9 @@ def family : Registration arena (type_of% (@mem_B1_iff)) where
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@_root_.D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation.mem_B1_iff) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation.mem_B1_iff.audit
-  realizationName := `Reg.D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation.BandMembership.family
+    (@_root_.D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand.mem_B1_iff) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand.mem_B1_iff.audit
+  realizationName := `Reg.D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand.BandMembership.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -69,7 +69,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation
+    owner := `D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand
     definition := none
     coordinates := #[0]
     readouts := #[{
@@ -133,9 +133,9 @@ def family : Registration arena (type_of% (@max_exists)) where
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@_root_.D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation.max_exists) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation.max_exists.audit
-  realizationName := `Reg.D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation.MaximumExistence.family
+    (@_root_.D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand.max_exists) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand.max_exists.audit
+  realizationName := `Reg.D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand.MaximumExistence.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -152,7 +152,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation
+    owner := `D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand
     definition := none
     coordinates := #[0, 2, 3]
     readouts := #[{
@@ -169,4 +169,4 @@ end MaximumExistence
 
 end
 
-end Reg.D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation
+end Reg.D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand

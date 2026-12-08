@@ -6,7 +6,11 @@
    utility: none
    digest: Infinitely many even central coprime binomial gcd exceptions outside the family 2^s+2. -/
 
-import D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation
+import D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand
+import Mathlib.Algebra.GCDMonoid.Finset
+import Mathlib.Data.Nat.Choose.Lucas
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 
 /-!
 The infinitude question in Chung, arXiv:2612.11603v1, §5, p. 11.
@@ -18,7 +22,7 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Arith.FactorialRatio.ChungEvenCentralBinomialGcdInfinitude
 
-open D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation (MaxPrimePower B1 mem_B1_iff max_exists)
+open ChungCentralBinomialBand (MaxPrimePower B1 mem_B1_iff)
 
 private instance fact_prime_two : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
@@ -244,11 +248,11 @@ private theorem four_dvd_central_choose {a P k : ℕ} (ha : 2 ≤ a) (ha_odd : O
   rw [hident] at hdiv
   exact ((hc.of_dvd_left h2n).pow_left 2).dvd_of_dvd_mul_right hdiv
 
-/-- One prime power strictly above 2^(a+2) gives the required bounds for every maximum. -/
+/-- A prime power above 2^(a+2) forces every maximum below the row to have an odd base. -/
 private theorem max_bounds {a j P p e : ℕ} (ha : 2 ≤ a) (hj : 0 < j)
     (hlo : 2 ^ (a + 2) < 3 ^ (9 * j)) (hhi : 3 ^ (9 * j) < row a)
     (h : MaxPrimePower (row a) P p e) :
-    2 ^ (a + 2) < P ∧ P < row a ∧ Odd p ∧ 1 ≤ row a - P ∧ row a - P < 2 ^ a + 2 := by
+    P < row a ∧ Odd p := by
   obtain ⟨hp, he, hPe, hPn, hmax⟩ := h
   have hPow : 3 ^ (9 * j) ≤ P := hmax 3 (9 * j) Nat.prime_three (by omega) hhi.le
   have hPlow := hlo.trans_le hPow
@@ -273,39 +277,12 @@ private theorem max_bounds {a j P p e : ℕ} (ha : 2 ≤ a) (hj : 0 < j)
     have hforward := Nat.pow_le_pow_right (by decide : 0 < 2) (show a + 2 + 1 ≤ e by omega)
     rw [← hPe] at hforward
     omega
-  refine ⟨hPlow, hPstrict, hp.odd_of_ne_two hp2, by omega, ?_⟩
-  rw [hpow2] at hPlow
-  unfold row
-  unfold row at hPstrict
-  omega
+  exact ⟨hPstrict, hp.odd_of_ne_two hp2⟩
 
 private theorem four_not_dvd_row_mul {a p : ℕ} (ha : 2 ≤ a) (hp : Odd p) : ¬ 4 ∣ row a * p := by
   rw [Nat.dvd_iff_mod_eq_zero, Nat.mul_mod, row_mod_four ha]
   have hodd := Nat.odd_iff.mp hp
   omega
-
-/-- The index (2C+1) is in the band, with a Bézout identity for its coprimality. -/
-private theorem central_coprime_witness {a P : ℕ} (ha : 2 ≤ a)
-    (hlo : 4 * 2 ^ a < P) (hb : row a - P < 2 ^ a + 2) :
-    let k := 2 * 2 ^ a + 1
-    row a - P < k ∧ k < P ∧ (row a).Coprime k ∧ 5 * k - 2 * row a = 1 := by
-  dsimp only
-  let k := 2 * 2 ^ a + 1
-  change row a - P < k ∧ k < P ∧ (row a).Coprime k ∧ 5 * k - 2 * row a = 1
-  have hC : 4 ≤ (2 : ℕ) ^ a := Nat.pow_le_pow_right (by decide : 0 < 2) ha
-  have hidentity : 5 * k - 2 * row a = 1 := by dsimp [k, row]; omega
-  have hcoprime : (row a).Coprime k := by
-    rw [Nat.coprime_iff_gcd_eq_one, ← Nat.dvd_one, ← hidentity]
-    exact Nat.dvd_sub (dvd_mul_of_dvd_right (Nat.gcd_dvd_right _ _) _)
-      (dvd_mul_of_dvd_right (Nat.gcd_dvd_left _ _) _)
-  have hklo : row a - P < k := by dsimp [k]; omega
-  have hkhi : k < P := by dsimp [k]; omega
-  exact ⟨hklo, hkhi, hcoprime, hidentity⟩
-
-private theorem B1_nonempty_of_bounds {a P : ℕ} (ha : 2 ≤ a) (hP : P ≤ row a)
-    (hlo : 4 * 2 ^ a < P) (hb : row a - P < 2 ^ a + 2) : (B1 (row a) P).Nonempty := by
-  obtain ⟨hklo, hkhi, hcoprime, _⟩ := central_coprime_witness ha hlo hb
-  exact ⟨_, (mem_B1_iff hP).mpr ⟨2 * 2 ^ a + 1, hklo, hkhi, hcoprime, rfl⟩⟩
 
 private theorem four_dvd_central_gcd {a P : ℕ} (ha : 2 ≤ a) (ha_odd : Odd a)
     (hP : P < row a) : 4 ∣ (B1 (row a) P).gcd id := by
@@ -318,20 +295,16 @@ private theorem four_dvd_central_gcd {a P : ℕ} (ha : 2 ≤ a) (ha_odd : Odd a)
 private theorem row_exception {a j P p e : ℕ} (ha : 2 ≤ a) (ha_odd : Odd a) (hj : 0 < j)
     (hlo : 2 ^ (a + 2) < 3 ^ (9 * j)) (hhi : 3 ^ (9 * j) < row a)
     (h : MaxPrimePower (row a) P p e) :
-    (B1 (row a) P).Nonempty ∧ 4 ∣ (B1 (row a) P).gcd id ∧
-      ¬ 4 ∣ row a * p ∧ (B1 (row a) P).gcd id ≠ row a * p := by
-  obtain ⟨hPlow, hP, hp, _, hb⟩ := max_bounds ha hj hlo hhi h
-  rw [pow_add (2 : ℕ) a 2, Nat.mul_comm] at hPlow
+    (B1 (row a) P).gcd id ≠ row a * p := by
+  obtain ⟨hP, hp⟩ := max_bounds ha hj hlo hhi h
   have hdvd := four_dvd_central_gcd ha ha_odd hP
-  have hndvd := four_not_dvd_row_mul ha hp
-  exact ⟨B1_nonempty_of_bounds ha hP.le hPlow hb, hdvd, hndvd, fun heq => hndvd (heq ▸ hdvd)⟩
+  exact fun heq => four_not_dvd_row_mul ha hp (heq ▸ hdvd)
 
 /-- For every cutoff there is a strictly larger even exception outside (2^s+2). -/
 private theorem arbitrarily_large_even_exceptions (M : ℕ) :
     ∃ n : ℕ, M < n ∧ 2 < n ∧ Even n ∧ ¬ IsPrimePow n ∧
-      (∀ s : ℕ, n ≠ 2 ^ s + 2) ∧ (∃ P p e, MaxPrimePower n P p e) ∧
-      ∀ P p e : ℕ, MaxPrimePower n P p e →
-        (B1 n P).Nonempty ∧ (B1 n P).gcd id ≠ n * p := by
+      (∀ s : ℕ, n ≠ 2 ^ s + 2) ∧
+      ∀ P p e : ℕ, MaxPrimePower n P p e → (B1 n P).gcd id ≠ n * p := by
   obtain ⟨r, j, hrM, hr, hr_odd, hj, hlo, hhi⟩ := unbounded_crossing_exponents (M + 2)
   let a := r - 2
   have ha : 2 ≤ a := by dsimp [a]; omega
@@ -346,11 +319,10 @@ private theorem arbitrarily_large_even_exceptions (M : ℕ) :
     omega
   have hgt := row_gt_two a
   refine ⟨row a, hM, hgt, row_even ha, row_not_prime_power ha, row_not_two_pow_add_two a,
-    max_exists _ (by omega), ?_⟩
+    ?_⟩
   intro P p e h
   have heq : a + 2 = r := by dsimp [a]; omega
-  obtain ⟨hne, _, _, hneq⟩ := row_exception ha ha_odd hj (heq.symm ▸ hlo) hhi h
-  exact ⟨hne, hneq⟩
+  exact row_exception ha ha_odd hj (heq.symm ▸ hlo) hhi h
 
 /-- The infinitude clause of Chung's Problem in §5. -/
 theorem result :
@@ -358,7 +330,7 @@ theorem result :
       ∀ P p e : ℕ, MaxPrimePower n P p e → (B1 n P).gcd id ≠ n * p}.Infinite := by
   apply Set.infinite_of_forall_exists_gt
   intro M
-  obtain ⟨n, hM, hn, heven, hnp, hform, _, h⟩ := arbitrarily_large_even_exceptions M
-  exact ⟨n, ⟨by omega, heven, hnp, hform, fun P p e hmax => (h P p e hmax).2⟩, hM⟩
+  obtain ⟨n, hM, hn, heven, hnp, hform, h⟩ := arbitrarily_large_even_exceptions M
+  exact ⟨n, ⟨by omega, heven, hnp, hform, h⟩, hM⟩
 
 end D5.S3.Arith.FactorialRatio.ChungEvenCentralBinomialGcdInfinitude

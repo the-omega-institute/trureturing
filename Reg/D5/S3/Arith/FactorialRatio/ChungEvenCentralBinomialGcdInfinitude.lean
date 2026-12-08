@@ -1,4 +1,5 @@
 import D5.S3.Arith.FactorialRatio.ChungEvenCentralBinomialGcdInfinitude
+import D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
@@ -7,7 +8,7 @@ set_option relaxedAutoImplicit false
 
 namespace Reg.D5.S3.Arith.FactorialRatio.ChungEvenCentralBinomialGcdInfinitude
 
-open _root_.D5.S3.Arith.FactorialRatio.ChungCentralBinomialGcdRefutation
+open _root_.D5.S3.Arith.FactorialRatio.ChungCentralBinomialBand
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 

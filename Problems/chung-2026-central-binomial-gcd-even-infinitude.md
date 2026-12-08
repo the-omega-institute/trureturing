@@ -30,7 +30,7 @@ The literature screen and exact source clause are recorded in [#41758](https://g
 
 ## Route
 
-For each cutoff choose an odd exponent $t$ and the first positive $j$ with $3^{9j}>2^{t+14j}$. With $r=t+14j$ and $a=r-2$, the resulting row $n=5\cdot2^a+2$ has a maximal power larger than $2^r$. Its prime base is odd. The four possible odd indices with an odd predecessor coefficient violate the central band or share a factor of three with the row. The gcd is divisible by four, and $np$ is not. The construction is unbounded and all its rows have a nonempty central band.
+For each cutoff choose an odd exponent $t$ and the first positive $j$ with $3^{9j}>2^{t+14j}$. With $r=t+14j$ and $a=r-2$, the crossing power is strictly between $2^r$ and the resulting row $n=5\cdot2^a+2$. Since $n<2^{r+1}$, every maximal power has odd prime base. The four possible odd indices with an odd predecessor coefficient violate the central band or share a factor of three with the row. The gcd is divisible by four, whereas $np$ has exactly one factor of two. The construction is unbounded.
 
 ## Falsifier
 
@@ -39,3 +39,11 @@ The argument requires the maximal prime-power bound, the digit obstruction for e
 ## Evidence
 
 The declaration `result` proves `Set.Infinite` of the exact even exceptional set. Its unbounded construction proves existence of a larger row for every natural cutoff. The corresponding Scribe binds the result to this problem with resolution Proved. The source note is [chung2026centralbinomialgcd](../Library/Factorization/chung2026centralbinomialgcd.md).
+
+## Triage
+
+A theorem-level affirmative answer to the infinitude clause of the three-part Problem on page 11. The full classification of the even exceptions and the bound $\delta_q(n)\le 2$ for all such rows and primes remain open in this delivery.
+
+## ASSUMED-UNVERIFIED
+
+Priority beyond the versioned source and the recorded repository and GitHub searches is unverified. Forward citation coverage was limited. The separate stronger proof for the same unbounded construction gives maximum existence and a nonempty band for every maximum, using $k=2\cdot 2^a+1$ and $5k-2n=1$. The published source question and the Lean result here assert infinitude of the exceptional set. [Search scope and stronger construction](https://github.com/the-omega-institute/trureturing/issues/41758)
