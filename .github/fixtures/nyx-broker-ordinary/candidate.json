@@ -1,0 +1,156 @@
+{
+  "lane": "ordinary",
+  "base": "0019701b7bb3c7e50da1830f58b3f1e647734a98",
+  "head": "488677c39d75c176a0f21f1457884155614d0958",
+  "states": {
+    "historical": "d49d568a7ca457829398abfb5c1d430377f275e1",
+    "candidate": "488677c39d75c176a0f21f1457884155614d0958",
+    "no-lock": "7039be22aa4f01058cd4f9b401ed4f2b1bccef85",
+    "withdrawn": "4d2c509a031839d19c76e4277df353041e77b1a1",
+    "restored": "91a61a7f88e8f7068f3d900e284a3a365b969e2c",
+    "bad-digest": "b79686607c6577ed49a93dd72279c78bec0d0b4c"
+  },
+  "release": {
+    "source": "e4382649c5ed86d46299a9e5aeb5c885c3757ea1",
+    "tag": "nyx-broker-v0.1.0-alpha.1.pr.264",
+    "release": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/nyx-broker-v0.1.0-alpha.1.pr.264",
+    "files": {
+      "linux-x86_64": {
+        "asset": "trureturing-nyx-broker-linux-x86_64.tar.gz",
+        "sha256": "64335b6e56ce462e7c57e16c9b95bb80e8512bb7d23cb142330c3f98a2b8cdb5",
+        "executable_sha256": "6b6f5a45545bd24de984893304d43281ec6d85d6bccfb4d37bbf71ec9210a30a",
+        "archive": "sha256:ebd0b0dcb00dd6b6b4b43c220072524b60e0bdebaa5da665a4293d85f63fdfb7",
+        "artifact_id": 16139797841,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47997212383/job/147243396894",
+        "historical_cases": 26,
+        "differential_cases": 4,
+        "rust_tests": 9,
+        "proofs": [
+          [
+            "2",
+            "0"
+          ]
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.264/trureturing-nyx-broker-linux-x86_64.tar.gz",
+        "binary_sha256": "6b6f5a45545bd24de984893304d43281ec6d85d6bccfb4d37bbf71ec9210a30a"
+      },
+      "linux-aarch64": {
+        "asset": "trureturing-nyx-broker-linux-aarch64.tar.gz",
+        "sha256": "85148745259562f6c06779f0be0f8a21661a7c14e39a2c317ebe9b8c4e41959e",
+        "executable_sha256": "5bdb0d794b753c9f0c61dbf5cd7ed2c86b753fbb26804d6042c437f8a09f99b2",
+        "archive": "sha256:cf758a1ca87b1aa26be982c0a9de6e8e42307f0f0947a8c4f8294cdf57140b69",
+        "artifact_id": 16138823889,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47997212383/job/147243396869",
+        "historical_cases": 26,
+        "differential_cases": 4,
+        "rust_tests": 9,
+        "proofs": [],
+        "download": "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.264/trureturing-nyx-broker-linux-aarch64.tar.gz",
+        "binary_sha256": "5bdb0d794b753c9f0c61dbf5cd7ed2c86b753fbb26804d6042c437f8a09f99b2"
+      },
+      "macos-aarch64": {
+        "asset": "trureturing-nyx-broker-macos-aarch64.tar.gz",
+        "sha256": "5ce570670defeeef0937745f2e124b20b107d8def83220318996b5ba51b86ef6",
+        "executable_sha256": "e289325e3cb8e22d2d5b488b7557f4f535b2fbba32acd4862f4421eb1bc04ef6",
+        "archive": "sha256:3d0497b7d1bc586679c1c296ae1d851515e2c1ccef4633fa5722185f93981678",
+        "artifact_id": 16140081980,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47997212383/job/147243396542",
+        "historical_cases": 26,
+        "differential_cases": 4,
+        "rust_tests": 9,
+        "proofs": [
+          [
+            "2",
+            "0"
+          ]
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.264/trureturing-nyx-broker-macos-aarch64.tar.gz",
+        "binary_sha256": "e289325e3cb8e22d2d5b488b7557f4f535b2fbba32acd4862f4421eb1bc04ef6"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47997212383",
+    "repository": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47997212177"
+  },
+  "legacy_pin": {
+    "version": "v0.1.1-pr.226.346.g0a658f91eff9",
+    "sha256": "52225403dac10bdc180239ddd139fea5f1e82e6efff4ef2bf6fef929096b8a40",
+    "source_sha": "0a658f91eff9817229c49edb17493205a8c4a109",
+    "previous_pin": "f94ffae69f8115af5ffe8852b4308e24e834afdd"
+  },
+  "aggregate": {
+    "version": "v0.1.1-pr.226.346.g0a658f91eff9",
+    "sha256": "52225403dac10bdc180239ddd139fea5f1e82e6efff4ef2bf6fef929096b8a40",
+    "source_sha": "0a658f91eff9817229c49edb17493205a8c4a109",
+    "previous_pin": "f94ffae69f8115af5ffe8852b4308e24e834afdd"
+  },
+  "baseline": {
+    "host": "d49d568a7ca457829398abfb5c1d430377f275e1",
+    "retired": "ed17101ba1dec27fbda652ff733df5246a3915fd",
+    "callers": {
+      "CLAUDE.md": [
+        {
+          "line": 461,
+          "entry": "- **禁止旧 oracle CLI，统一走 broker**：禁止执行 `nyxid oracle` 及其任何子命令，不得通过脚本封装、sshx 席位或失败回退间接调用。独立提问统一执行 `python3 tools/scripts/agent/nyx/nyx.py ask <brief文件> <输出文件>`；sshx 的 `nyxid-oracle` 席统一使用其 broker runner。两者均通过 `nyxid proxy request oracle …` 访问 NyxID oracle broker——先读池列表，再发一次流式 `chat/completions` 并据流的终态判完成。池按列表现选在线 worker 最多的 active 池，用 `python3 tools/scripts/agent/nyx/nyx.py pools` 查看，`NYX_POOL` 可显式指定；不凭记忆写死 slug。broker 不可用或调用失败时显式报告失败，不得回退旧 CLI。"
+        }
+      ],
+      "docs/develop/spec/golden-ledger-repo-spec.md": [
+        {
+          "line": 1013,
+          "entry": "| Nyx 提问(oracle broker 单次流式调用) | `python3 tools/scripts/agent/nyx/nyx.py ask <brief文件> <输出文件>` |"
+        },
+        {
+          "line": 1014,
+          "entry": "| 查看 Nyx 可用池 | `python3 tools/scripts/agent/nyx/nyx.py pools` |"
+        }
+      ]
+    },
+    "tools_pin": {
+      "version": "v0.1.1-pr.226.346.g0a658f91eff9",
+      "sha256": "52225403dac10bdc180239ddd139fea5f1e82e6efff4ef2bf6fef929096b8a40",
+      "source_sha": "0a658f91eff9817229c49edb17493205a8c4a109",
+      "previous_pin": "f94ffae69f8115af5ffe8852b4308e24e834afdd"
+    },
+    "original_sha256": {
+      "tools/scripts/agent/nyx/nyx.py": "2202d49aabf4df58dfb3149d700207a780c73eaa590d2b69b3ea9826a98e2258",
+      "tools/scripts/agent/nyx/test_nyx.py": "ba9d5097e48eaa41dde3c005b2929d6a5b8aaad400be7bc3f23ad848e0e84929"
+    },
+    "cases": 26,
+    "original_names": [
+      "test_a_pre_dispatch_failure_removes_every_earlier_artifact (test_nyx.NyxContracts.test_a_pre_dispatch_failure_removes_every_earlier_artifact) ... ok",
+      "test_an_error_key_fails_even_when_its_value_is_null (test_nyx.NyxContracts.test_an_error_key_fails_even_when_its_value_is_null) ... ok",
+      "test_artifact_name_colliding_with_brief_is_rejected (test_nyx.NyxContracts.test_artifact_name_colliding_with_brief_is_rejected) ... ok",
+      "test_brief_named_like_a_temporary_file_survives (test_nyx.NyxContracts.test_brief_named_like_a_temporary_file_survives) ... ok",
+      "test_broker_error_detail_is_reported (test_nyx.NyxContracts.test_broker_error_detail_is_reported) ... ok",
+      "test_carrier_stderr_is_kept (test_nyx.NyxContracts.test_carrier_stderr_is_kept) ... ok",
+      "test_complete_answer_request_and_status (test_nyx.NyxContracts.test_complete_answer_request_and_status) ... ok",
+      "test_crlf_lines_and_unicode_separators_are_preserved (test_nyx.NyxContracts.test_crlf_lines_and_unicode_separators_are_preserved) ... ok",
+      "test_disconnect_reconnects_and_keeps_only_the_completed_answer (test_nyx.NyxContracts.test_disconnect_reconnects_and_keeps_only_the_completed_answer) ... ok",
+      "test_every_incomplete_shape_is_not_complete_and_leaves_no_answer (test_nyx.NyxContracts.test_every_incomplete_shape_is_not_complete_and_leaves_no_answer) ... ok",
+      "test_explicit_pool_must_be_listed_active_with_workers (test_nyx.NyxContracts.test_explicit_pool_must_be_listed_active_with_workers) ... ok",
+      "test_finish_reason_other_than_stop_and_quoted_done_are_not_terminal (test_nyx.NyxContracts.test_finish_reason_other_than_stop_and_quoted_done_are_not_terminal) ... ok",
+      "test_missing_cli_is_broker_unavailable (test_nyx.NyxContracts.test_missing_cli_is_broker_unavailable) ... ok",
+      "test_no_active_pool_with_workers_is_broker_unavailable (test_nyx.NyxContracts.test_no_active_pool_with_workers_is_broker_unavailable) ... ok",
+      "test_non_object_and_mistyped_chunks_are_malformed (test_nyx.NyxContracts.test_non_object_and_mistyped_chunks_are_malformed) ... ok",
+      "test_non_utf8_brief_is_not_sent (test_nyx.NyxContracts.test_non_utf8_brief_is_not_sent) ... ok",
+      "test_only_the_final_chunk_oracle_carries_the_task_id (test_nyx.NyxContracts.test_only_the_final_chunk_oracle_carries_the_task_id) ... ok",
+      "test_pool_with_most_online_workers_wins_and_ties_keep_listing_order (test_nyx.NyxContracts.test_pool_with_most_online_workers_wins_and_ties_keep_listing_order) ... ok",
+      "test_pools_verb_lists_pools_and_marks_the_chosen_one (test_nyx.NyxContracts.test_pools_verb_lists_pools_and_marks_the_chosen_one) ... ok",
+      "test_reason_precedence_follows_the_condition_order (test_nyx.NyxContracts.test_reason_precedence_follows_the_condition_order) ... ok",
+      "test_reconnect_limit_leaves_final_failed_attempt_without_an_answer (test_nyx.NyxContracts.test_reconnect_limit_leaves_final_failed_attempt_without_an_answer) ... ok",
+      "test_relative_cli_path_is_anchored_at_the_invocation_directory (test_nyx.NyxContracts.test_relative_cli_path_is_anchored_at_the_invocation_directory) ... ok",
+      "test_rerun_replaces_previous_artifacts (test_nyx.NyxContracts.test_rerun_replaces_previous_artifacts) ... ok",
+      "test_stream_flag_preserves_partial_sse_after_carrier_failure (test_nyx.NyxContracts.test_stream_flag_preserves_partial_sse_after_carrier_failure) ... ok",
+      "test_the_last_reported_finish_reason_decides (test_nyx.NyxContracts.test_the_last_reported_finish_reason_decides) ... ok",
+      "test_usage_errors_exit_two_without_any_call (test_nyx.NyxContracts.test_usage_errors_exit_two_without_any_call) ... ok"
+    ],
+    "missing_path_exit": 2,
+    "pools": {
+      "exit": 0,
+      "stdout_bytes": 148,
+      "stderr_bytes": 0,
+      "stdout_sha256": "f1051c2668d1062e5f60484f3a1d872f7da297178b3030f17ae1b866c0a4e837"
+    }
+  },
+  "local": false,
+  "historical_installer_sha256": "79ba3b481689a83b04efacef56907bf38b8fbeb8afa8dd6467316601faebb629"
+}
