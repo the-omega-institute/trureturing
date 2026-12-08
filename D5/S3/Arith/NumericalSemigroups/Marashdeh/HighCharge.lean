@@ -5,7 +5,7 @@
    anchors: []
    utility: none
    digest: The high-summand charge separates the remaining mixed lifts. -/
-import D5.S3.Arith.NumericalSemigroups.Marashdeh.Reduction
+import D5.S3.Arith.NumericalSemigroups.Marashdeh.ConductorCases
 
 set_option autoImplicit false
 
@@ -36,13 +36,13 @@ def IsLowTarget (d : ℕ) : (↥P.availablePrimitives ⊕ ↥P.dPrime) → Prop
 /-- The high+high lifts fit in an interval of size `m - d`. Each value
 in `[m + d, 2 * m)` supplies a distinct target, as a primitive if present
 and as a gap paired with `2 * m` otherwise. -/
-private theorem exists_highCharge {d : ℕ} (hce : P.conductor = 2 * P.m + d)
+private theorem exists_highCharge {d : ℕ} (hc : P.conductor ≤ 2 * P.m + d)
     (hlast : 2 * P.m < P.last) :
     Nonempty (↥(P.highLifts d) ↪
       {t : ↥P.availablePrimitives ⊕ ↥P.dPrime // ¬ P.IsLowTarget d t}) := by
   classical
   have hF := P.last_lt_F
-  unfold conductor at hce
+  unfold conductor at hc
   have hd : 0 < d := by omega
   let pool := Finset.Ico (P.m + d) (2 * P.m)
   have hband : P.highLifts d ⊆ Finset.Icc (2 * P.m + 2 * d) (P.F + P.m) := by
@@ -97,7 +97,6 @@ private theorem exists_highCharge {d : ℕ} (hce : P.conductor = 2 * P.m + d)
 /-- A terminal lift left after the high+high assignment has a mixed
 decomposition. Both offsets fit in the interval ending at the last offset. -/
 theorem remainingLift_mixed {d n : ℕ} (hce : P.conductor = 2 * P.m + d)
-    (hc : P.conductor ≤ 3 * P.m)
     (hn : n ∈ P.remainingLifts d) :
     ∃ i p q : ℕ, n = 3 * P.m + i ∧ P.last < 2 * P.m + i ∧ i < d ∧
       i = p + q ∧ P.m + p ∈ S ∧ 2 * P.m + q ∈ S ∧
@@ -105,7 +104,6 @@ theorem remainingLift_mixed {d n : ℕ} (hce : P.conductor = 2 * P.m + d)
   classical
   obtain ⟨hdecomp, hnotHigh⟩ := Finset.mem_sdiff.mp hn
   have hterm := P.mem_terminalLifts.mp (P.mem_decomposableLifts.mp hdecomp).1
-  have hdm : d ≤ P.m := by omega
   unfold conductor at hce
   obtain ⟨a, b, ha, hb, hapos, hbpos, he, _, _⟩ := P.decomposableLift_summands hdecomp
   have left_layer {x y : ℕ} (hx : x ∈ S) (hy : y < 2 * P.m)
@@ -137,14 +135,22 @@ theorem remainingLift_mixed {d n : ℕ} (hce : P.conductor = 2 * P.m + d)
   · exact mixed hb.1 ha.1 (P.m_le hbpos hb.1) haa (by omega)
   exact (hnotHigh (high_mem (Nat.lt_of_not_ge haa) (Nat.lt_of_not_ge hba))).elim
 
-/-- Combine the high+high route with a charge on just the remaining mixed lifts. -/
+/-- Combine the high+high route with a charge on just the remaining lifts,
+using the conductor cases when the last element is at most twice the multiplicity. -/
 theorem conjecture49_of_remainingCharge {d : ℕ}
-    (hce : P.conductor = 2 * P.m + d) (hlast : 2 * P.m < P.last)
+    (hc : P.conductor ≤ 2 * P.m + d)
     (low : ↥(P.remainingLifts d) ↪
       {t : ↥P.availablePrimitives ⊕ ↥P.dPrime // P.IsLowTarget d t}) :
     P.Conjecture49 := by
   classical
-  obtain ⟨high⟩ := P.exists_highCharge hce hlast
+  by_cases hlo : P.conductor ≤ 2 * P.m
+  · exact P.conjecture49_of_conductor_le_two_mul hlo
+  have hF : 2 * P.m ≤ P.F := by unfold conductor at hlo; omega
+  have hmem : 2 * P.m ∈ S := by
+    simpa only [Nat.two_mul] using S.add_mem P.m_mem P.m_mem
+  rcases eq_or_lt_of_le (P.le_last hF hmem) with hlast | hlast
+  · exact P.conjecture49_of_two_mul_lt_conductor_of_last_eq_two_mul hlast.symm
+  obtain ⟨high⟩ := P.exists_highCharge hc hlast
   let charge (n : ↥P.decomposableLifts) : ↥P.availablePrimitives ⊕ ↥P.dPrime :=
     if h : n.val ∈ P.highLifts d then (high ⟨n, h⟩).val
     else (low ⟨n, Finset.mem_sdiff.mpr ⟨n.property, h⟩⟩).val

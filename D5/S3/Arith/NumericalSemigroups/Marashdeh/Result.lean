@@ -457,7 +457,7 @@ private theorem exists_remainingCharge {d : ℕ} (hce : P.conductor = 2 * P.m + 
   have offset_spec (n : ↥(P.remainingLifts d)) :
       n.val = 3 * P.m + offset n ∧ M.Mixed (offset n) := by
     obtain ⟨i, p, q, hi, hil, hid, sum, hp, hq, hpl, hql⟩ :=
-      P.remainingLift_mixed hce hc n.property
+      P.remainingLift_mixed hce n.property
     have eq : offset n = i := by dsimp [offset]; omega
     rw [eq]
     refine ⟨hi, ?_⟩
@@ -481,7 +481,7 @@ private theorem conjecture49_of_two_mul_lt_conductor_of_two_mul_lt_last
     unfold conductor
     omega
   obtain ⟨charge⟩ := P.exists_remainingCharge hce hhi hlast
-  exact P.conjecture49_of_remainingCharge hce hlast charge
+  exact P.conjecture49_of_remainingCharge hce.le charge
 
 open Classical in
 /-- Marashdeh's Conjecture 4.9 for conductor at most three times the multiplicity. -/
@@ -497,7 +497,7 @@ theorem conjecture49_of_conductor_le_three_mul (hc : P.conductor ≤ 3 * P.m) :
     simpa only [Nat.two_mul] using S.add_mem P.m_mem P.m_mem
   rcases (P.le_last hF hmem).lt_or_eq with hlast | hlast
   · exact P.conjecture49_of_two_mul_lt_conductor_of_two_mul_lt_last hc hlast
-  · exact P.conjecture49_of_two_mul_lt_conductor_of_last_eq_two_mul hc hlast.symm
+  · exact P.conjecture49_of_two_mul_lt_conductor_of_last_eq_two_mul hlast.symm
 
 end Parameters
 
