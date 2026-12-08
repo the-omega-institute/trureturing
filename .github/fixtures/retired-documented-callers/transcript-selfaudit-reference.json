@@ -1,0 +1,74 @@
+{
+  "base": "f7dd4bf063b4a6460155178b45e0a74951cffd26",
+  "retired": "858d97fc1086a4326161c829e875fe0ad3867d3c",
+  "inputs": {
+    ".config/mise/conf.d/transcript-selfaudit.toml": "f899dd1dc3f200bc5bf969b68691cc4de12ca00128d6a8edb38344e9f3d27831",
+    "CLAUDE.md": "41048646978624e4e0ca0fdafb9cb9da74486014f0fb04c96150d01766fa6584"
+  },
+  "release": {
+    "source": "605980cd15619608683f4926309512c1384cc727",
+    "tag": "transcript-selfaudit-v0.1.0-alpha.1.pr.285",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/transcript-selfaudit-v0.1.0-alpha.1.pr.285",
+    "files": {
+      "linux-x86_64": {
+        "name": "trureturing-transcript-selfaudit-linux-x86_64.tar.gz",
+        "sha256": "52609a6ff4912b5e073df9c03303e2a22d9127adf00dc874b5f3f2ec3cd89382",
+        "binary": "3f4654f4efb66e99210e48815c61ee4d38422a422c9eb9ed733cb4bb32b615c4",
+        "artifact": 16168961619,
+        "zip_digest": "sha256:836d034fc90c43f90c387d19c7eca99124eb3730e19e319d12a097a94a59e68e",
+        "proofs": 4,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48063613363/job/147467783098",
+        "url": "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.1.pr.285/trureturing-transcript-selfaudit-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "name": "trureturing-transcript-selfaudit-linux-aarch64.tar.gz",
+        "sha256": "91eca9d81b3dd99ab57939efdd9fafcd5f8f4a04a78c6f86c03fdbd5da7d68f5",
+        "binary": "1bc515bc05623a9627a90585267728cd05c800359cdfde9f14033049a67d76f4",
+        "artifact": 16169031396,
+        "zip_digest": "sha256:64b2ff7e2712a8f2c4d75daff208f29c82e56a4567e6a03c8c4309696c85d574",
+        "proofs": 0,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48063613363/job/147467782568",
+        "url": "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.1.pr.285/trureturing-transcript-selfaudit-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "name": "trureturing-transcript-selfaudit-macos-aarch64.tar.gz",
+        "sha256": "1d3dfe9a3deb1a34102df86807e8258af5c560a9e891856d33e7788fae02c6b3",
+        "binary": "c5bb862bb7890ea96e42bf2ea74d05cd7ff9706d0503268a7fa3324ed1bdd651",
+        "artifact": 16168507907,
+        "zip_digest": "sha256:26df6e83a59d483527ed571781453c191db2c2541aba5a102624c6ee10c153ef",
+        "proofs": 4,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48063613363/job/147467783018",
+        "url": "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.1.pr.285/trureturing-transcript-selfaudit-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48063613363",
+    "repository": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48063612958"
+  },
+  "cases": {
+    "selftest": [
+      0,
+      "f90094556f17dfe8cff3919dc3ecaab2d457070ee14ca2bbe3a664ec0a11931a",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "explicit": [
+      0,
+      "83a8f5effd89f40ebcaadd1185ab37e587b2ccfd9832a6c8aed81e8c7434c6ba",
+      "e486f93bc225cb350414b132027b80a8cee84b23c9e734d2a90ca3b82dc15daf"
+    ],
+    "last-one": [
+      0,
+      "4bb85ac16f3d0ad53691f0b03f22f75b881c35ee31ccf936bbf331b1690dcbf3",
+      "7690d6fac14d9e9e94a6c991f44b34e6c4ed2957742cc5e3ab018e04768f87bf"
+    ],
+    "latest": [
+      0,
+      "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "missing": [
+      2,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "a6115346dcfb3bb452b35d7a84d547479873d1be04b3e6f51142069aedaca8c4"
+    ]
+  }
+}
