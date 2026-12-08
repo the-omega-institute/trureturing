@@ -36,7 +36,7 @@ def marking (p : Path n) := d1 group (edges p)
 def prefixRead (f : C2 (Vertex n) (Fin 9)) (i : Fin (n+1)) := f apex base (site i)
 def sideRead (f : C2 (Vertex n) (Fin 9)) (i j : Fin (n+1)) := f apex (site i) (site j)
 
-private theorem prefix_eq (p : Path n) (i : Fin (n+1)) :
+theorem prefix_eq (p : Path n) (i : Fin (n+1)) :
     prefixRead (marking p) i=p i := by
   change 0 + 0 + -(-p i) = p i
   abel
@@ -73,7 +73,7 @@ def reads (f : C2 (Vertex n) (Fin 9)) (a : Fin n → Gate) (ws : List Window) : 
   ∀ w ∈ ws, flatCell f (start w) (stop w) ∧
     1+sideRead f (start w) (stop w)=IntervalRayColoring.obs w.color
 
-private theorem advance : ∀ (q s : Fin 9) (g : Gate), accumulate q g=s ↔ s-q=modNine g := by
+theorem advance : ∀ (q s : Fin 9) (g : Gate), accumulate q g=s ↔ s-q=modNine g := by
   decide +kernel
 
 /-- The same global edge assignment serves every step and every window. -/
