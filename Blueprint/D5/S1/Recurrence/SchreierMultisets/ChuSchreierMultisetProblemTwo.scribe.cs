@@ -35,19 +35,24 @@ internal sealed class ChuSchreierMultisetProblemTwoDocument : IScribeDocumentDef
             Claim("problem2_positive", "Problem 2. The determinant recurrence", ProblemTwo(),
                 "For every positive s, p and q, the polynomial has constant coefficient one and degree at most d. At every n > d, each lag uses a positive source index. The zero extension gives the equation at n = d. The function int embeds natural counts and values into the integers. Subtraction on natural lag indices is natural subtraction. "
                 + "For an admissible F, set t = ceil(p times the cardinality of F divided by q) and r = qt − p times that cardinality. Reading each multiplicity j at t through n−1 as q + pj gives a list of total qn − p − r. In reverse, a list of length L places its digits starting at n−L and restores the single n. The total and 0 ≤ r < q recover t and ensure admissibility. "
-                + "The initial-value formula sums composition counts at qn − p − r over the tags. The empty list gives c(0) = 1. Deleting the first part gives the recurrence at positive m. The companion-vector identity, geometric matrix sum and adjugate give the polynomial divisibility. A degree bound then gives the recurrence by coefficient extraction."),
+                + "The initial-value formula sums composition counts at qn − p − r over the tags. The empty list gives c(0) = 1. Deleting the first part gives the recurrence at positive m. The companion-vector identity, geometric matrix sum and adjugate give the polynomial divisibility. A degree bound then gives the recurrence by coefficient extraction.",
+                "chu-2026-schreier-multiset-problem-two"),
             Claim("item2_positive", "Item 2. The (2, 1, 3) recurrence",
                 Item(1, 3, 6, 3, -3, 4, -2, 1),
-                "Printed page 19. For n ≥ 6, the lag coefficients in order are 3, −3, 4, −2, 1. The quotient in the polynomial certificate has degree at most 12."),
+                "Printed page 19. For n ≥ 6, the lag coefficients in order are 3, −3, 4, −2, 1. The quotient in the polynomial certificate has degree at most 12.",
+                "chu-2026-schreier-multiset-item-2"),
             Claim("item3_positive", "Item 3. The (2, 1, 4) recurrence",
                 Item(1, 4, 6, 3, -3, 3, 2, 1),
-                "Printed page 19. For n ≥ 6, the lag coefficients in order are 3, −3, 3, 2, 1. The quotient in the polynomial certificate has degree at most 17."),
+                "Printed page 19. For n ≥ 6, the lag coefficients in order are 3, −3, 3, 2, 1. The quotient in the polynomial certificate has degree at most 17.",
+                "chu-2026-schreier-multiset-item-3"),
             Claim("item4_positive", "Item 4. The (2, 1, 5) recurrence",
                 Item(1, 5, 8, 5, -10, 10, 0, -4, 1, 1),
-                "Printed page 20. For n ≥ 8, the lag coefficients in order are 5, −10, 10, 0, −4, 1, 1. The quotient in the polynomial certificate has degree at most 32."),
+                "Printed page 20. For n ≥ 8, the lag coefficients in order are 5, −10, 10, 0, −4, 1, 1. The quotient in the polynomial certificate has degree at most 32.",
+                "chu-2026-schreier-multiset-item-4"),
             Claim("item5_positive", "Item 5. The (2, 3, 2) recurrence",
                 Item(3, 2, 8, 1, 0, 0, 2, 1, 1, 1),
-                "Printed page 20. For n ≥ 8, the lag coefficients in order are 1, 0, 0, 2, 1, 1, 1. The quotient in the polynomial certificate has degree at most 7."),
+                "Printed page 20. For n ≥ 8, the lag coefficients in order are 1, 0, 0, 2, 1, 1, 1. The quotient in the polynomial certificate has degree at most 7.",
+                "chu-2026-schreier-multiset-item-5"),
             Paragraph(Text("Each printed equation starts where all displayed lags are in the positive-index sequence. In each certificate the lag polynomial evaluated at X^q times the tag polynomial is divisible over the integers by the composition denominator."))),
         []));
 
@@ -58,10 +63,12 @@ internal sealed class ChuSchreierMultisetProblemTwoDocument : IScribeDocumentDef
             fromLiterature ? AssessedProvenance.FromLiterature(Source) : AssessedProvenance.FromRepo(Source),
             Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
 
-    private static DocumentBlock Claim(string declaration, string title, Formula formula, string prose) =>
+    private static DocumentBlock Claim(string declaration, string title, Formula formula, string prose,
+        string problemSlug) =>
         Describe.Lean(DescribeId.Create("schreier-" + declaration.Replace('_', '-')),
             DeclarationHandle.Create(Prefix + declaration), H(title), StatementSource.FromAuthor(Disp(formula)),
-            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(prose))), DescribeRole.Theorem);
+            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(prose))), DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(ProblemSlugRef.Create(problemSlug), ResolutionKind.Proved));
 
     private static Formula DefinitionFormula(string declaration)
     {

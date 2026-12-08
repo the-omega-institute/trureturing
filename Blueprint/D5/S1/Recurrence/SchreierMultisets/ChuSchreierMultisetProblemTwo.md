@@ -118,6 +118,10 @@ $$\begin{aligned}&\forall s \in \mathbb{N}, p \in \mathbb{N}, q \in \mathbb{N},\
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.problem2_positive` (`✓ std3`). ∎
 
+*Resolves.* `Problems/chu-2026-schreier-multiset-problem-two` (proved) by `D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.problem2_positive`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chu-2026-schreier-multiset-problem-two","declaration_gid":"D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.problem2_positive","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Hùng Việt Chu; Yubo Geng; Julian King; Steven J. Miller; Garrett Tresch; Zachary Louis Vasseur (2026). *Linear Recurrences from Counting Schreier-Type Multisets*. DOI: [10.5281/zenodo.19949535](https://doi.org/10.5281/zenodo.19949535). URL: <https://math.colgate.edu/~integers/aa53/aa53.pdf>.
@@ -131,6 +135,10 @@ For every positive s, p and q, the polynomial has constant coefficient one and d
 $$\begin{aligned}&\forall n \in \mathbb{N},\; 6 \le n \implies \\&\quad\text{let} A = (m \in \mathbb{N} \mapsto \operatorname{int}\left(\left|\operatorname{family}\left(2, 1, 3, m\right)\right|\right)) \text{in}\\&\quad\operatorname{A}\left(n\right) = 3\cdot\operatorname{A}\left(n - 1\right) - 3\cdot\operatorname{A}\left(n - 2\right) + 4\cdot\operatorname{A}\left(n - 3\right) - 2\cdot\operatorname{A}\left(n - 4\right) + \operatorname{A}\left(n - 5\right)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.item2_positive` (`✓ std3`). ∎
+
+*Resolves.* `Problems/chu-2026-schreier-multiset-item-2` (proved) by `D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.item2_positive`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chu-2026-schreier-multiset-item-2","declaration_gid":"D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.item2_positive","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
@@ -146,6 +154,10 @@ $$\begin{aligned}&\forall n \in \mathbb{N},\; 6 \le n \implies \\&\quad\text{let
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.item3_positive` (`✓ std3`). ∎
 
+*Resolves.* `Problems/chu-2026-schreier-multiset-item-3` (proved) by `D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.item3_positive`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chu-2026-schreier-multiset-item-3","declaration_gid":"D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.item3_positive","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Hùng Việt Chu; Yubo Geng; Julian King; Steven J. Miller; Garrett Tresch; Zachary Louis Vasseur (2026). *Linear Recurrences from Counting Schreier-Type Multisets*. DOI: [10.5281/zenodo.19949535](https://doi.org/10.5281/zenodo.19949535). URL: <https://math.colgate.edu/~integers/aa53/aa53.pdf>.
@@ -160,6 +172,10 @@ $$\begin{aligned}&\forall n \in \mathbb{N},\; 8 \le n \implies \\&\quad\text{let
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.item4_positive` (`✓ std3`). ∎
 
+*Resolves.* `Problems/chu-2026-schreier-multiset-item-4` (proved) by `D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.item4_positive`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chu-2026-schreier-multiset-item-4","declaration_gid":"D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.item4_positive","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Hùng Việt Chu; Yubo Geng; Julian King; Steven J. Miller; Garrett Tresch; Zachary Louis Vasseur (2026). *Linear Recurrences from Counting Schreier-Type Multisets*. DOI: [10.5281/zenodo.19949535](https://doi.org/10.5281/zenodo.19949535). URL: <https://math.colgate.edu/~integers/aa53/aa53.pdf>.
@@ -173,6 +189,10 @@ Printed page 20. For n ≥ 8, the lag coefficients in order are 5, −10, 10, 0,
 $$\begin{aligned}&\forall n \in \mathbb{N},\; 8 \le n \implies \\&\quad\text{let} A = (m \in \mathbb{N} \mapsto \operatorname{int}\left(\left|\operatorname{family}\left(2, 3, 2, m\right)\right|\right)) \text{in}\\&\quad\operatorname{A}\left(n\right) = \operatorname{A}\left(n - 1\right) + 2\cdot\operatorname{A}\left(n - 4\right) + \operatorname{A}\left(n - 5\right) + \operatorname{A}\left(n - 6\right) + \operatorname{A}\left(n - 7\right)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.item5_positive` (`✓ std3`). ∎
+
+*Resolves.* `Problems/chu-2026-schreier-multiset-item-5` (proved) by `D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.item5_positive`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chu-2026-schreier-multiset-item-5","declaration_gid":"D5/S1/Recurrence/SchreierMultisets/ChuSchreierMultisetProblemTwo.item5_positive","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
