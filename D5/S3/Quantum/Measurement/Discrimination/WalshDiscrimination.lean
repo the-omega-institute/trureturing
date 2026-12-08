@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Measurement/WalshDiscrimination
+/- GID: D5/S3/Quantum/Measurement/Discrimination/WalshDiscrimination
    generality: G
-   mirror-B: D5/B/S3/Quantum/Measurement/WalshDiscrimination
+   mirror-B: D5/B/S3/Quantum/Measurement/Discrimination/WalshDiscrimination
    mirror-E: none(waiver:exact-marked-state-and-effect-proof)
    anchors: []
    utility: none
@@ -18,7 +18,7 @@ import D5.S3.Combinatorics.SubspaceCodes.WeightedCircuitParity
 open scoped ComplexOrder BigOperators
 open Matrix
 
-namespace D5.S3.Quantum.Measurement.WalshDiscrimination
+namespace D5.S3.Quantum.Measurement.Discrimination.WalshDiscrimination
 
 abbrev Op (ι : Type*) := Matrix ι ι ℂ
 
@@ -385,4 +385,4 @@ theorem equal_prior_success {ι : Type*} [Fintype ι] [DecidableEq ι] (μ f : �
 #print axioms marked_density
 #print axioms forgotten_density
 #print axioms optimal_flag_bias
-end D5.S3.Quantum.Measurement.WalshDiscrimination
+end D5.S3.Quantum.Measurement.Discrimination.WalshDiscrimination
