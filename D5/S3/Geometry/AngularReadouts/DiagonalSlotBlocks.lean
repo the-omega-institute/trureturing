@@ -16,7 +16,7 @@ def frame (i : Fin m) (k : Fin 3) : Fin (3*m) := ⟨3*i.val+k.val,by omega⟩
 private def outer (i : Fin (m+1)) : Fin (3*m+1) := ⟨3*i.val,by omega⟩
 def restrict (p : Path (3*m)) : Path m := p ∘ outer
 
-private def expand (c : Path m) (j : Fin (3*m+1)) : Color :=
+def expand (c : Path m) (j : Fin (3*m+1)) : Color :=
   if j.val%3=0 then c ⟨j.val/3,by omega⟩
   else if h : j.val%3=1 then c ⟨j.val/3+1,by omega⟩
   else c ⟨j.val/3,by omega⟩+6
@@ -99,42 +99,57 @@ private theorem admissible (p : Path (3*m)) (ws : List Window) :
 private def framesEquiv (m : ℕ) : Fin m × Fin 3 ≃ Fin (3*m) :=
   finProdFinEquiv.trans (finCongr (Nat.mul_comm ..))
 
+theorem payload (c : Path m) (i : Fin m) :
+    expand c (frame i 0).castSucc=c i.castSucc ∧ expand c (frame i 0).succ=c i.succ := by
+  have left : (frame i 0).castSucc=outer i.castSucc := Fin.ext (by simp [frame,outer])
+  have mid : (frame i 0).succ=(frame i 1).castSucc := Fin.ext (by simp [frame])
+  rw [left,mid]
+  exact ⟨congrFun (inverse c) _,(expand_inner c i).1⟩
+
+theorem frame_product {S : Type*} [CommMonoid S] (f : Fin (3*m) → S) :
+    ∏ j, f j = ∏ i : Fin m, ∏ k : Fin 3, f (frame i k) := by
+  rw [← (framesEquiv m).prod_comp f,Fintype.prod_prod_type]
+  have eq (i : Fin m) (k : Fin 3) : framesEquiv m (i,k)=frame i k :=
+    Fin.ext (by simp [framesEquiv,frame,finProdFinEquiv,Nat.add_comm])
+  simp only [eq]
+
 private theorem weight (z : Fin (3*m) → R) (w : Fin m → R)
     (h : ∀ i, z (frame i 0)=w i ∧ z (frame i 1)=0 ∧ z (frame i 2)=0)
     (c : Path m) : pathWeight z (expand c)=49^m*pathWeight w c := by
   let f (j : Fin (3*m)) := kernel (z j) (expand c j.castSucc) (expand c j.succ)
   have per (i : Fin m) : (∏ k : Fin 3, f (frame i k))=49*kernel (w i) (c i.castSucc) (c i.succ) := by
-    have left : (frame i 0).castSucc=outer i.castSucc := Fin.ext (by simp [frame,outer])
-    have mid : (frame i 0).succ=(frame i 1).castSucc := Fin.ext (by simp [frame])
     have flat (a b : Color) : kernel (0:R) a b=7 := by simp [kernel]
-    simp only [Fin.prod_univ_three,f,(h i).1,(h i).2.1,(h i).2.2,flat,left,mid,(expand_inner c i).1]
-    have start : expand c (outer i.castSucc)=c i.castSucc := congrFun (inverse c) _
-    rw [start]
+    simp only [Fin.prod_univ_three,f,(h i).1,(h i).2.1,(h i).2.2,flat,(payload c i).1,(payload c i).2]
     ring
   change ∏ j, f j=_
-  rw [← (framesEquiv m).prod_comp f,Fintype.prod_prod_type]
-  have eq (i : Fin m) (k : Fin 3) : framesEquiv m (i,k)=frame i k := Fin.ext (by simp [framesEquiv,frame,finProdFinEquiv,Nat.add_comm])
-  simp_rw [eq,per]
+  rw [frame_product f]
+  simp_rw [per]
   simp [Finset.prod_mul_distrib,pathWeight]
 
-theorem contract [Algebra ℚ R] (ws : List Window) (z : Fin (3*m) → R) (w : Fin m → R)
-    (h : ∀ i, z (frame i 0)=w i ∧ z (frame i 1)=0 ∧ z (frame i 2)=0) :
-    MvPolynomial.aeval z (DiagonalSlotPolynomial.marked (3*m) (compile m ws)) =
-      49^m*∑ c : Path m, if allowed c ws then pathWeight w c else 0 := by
+theorem sum_guarded {S : Type*} [AddCommMonoid S] (ws : List Window) (f : Path (3*m) → S) :
+    (∑ p : Path (3*m), if allowed p (compile m ws) then f p else 0) =
+      ∑ c : Path m, if allowed c ws then f (expand c) else 0 := by
   classical
-  rw [DiagonalSlotPolynomial.evaluate]
   have off (p : Path (3*m)) (_ : p ∈ Finset.univ) (out : p ∉ Finset.univ.image expand) :
-      (if allowed p (compile m ws) then pathWeight z p else 0)=0 := by
+      (if allowed p (compile m ws) then f p else 0)=0 := by
     apply ite_eq_right
     intro ok
     exact out (Finset.mem_image.mpr ⟨restrict p,Finset.mem_univ _,((admissible p ws).mp ok).1⟩)
   have inj : Function.Injective (expand (m:=m)) := fun _ _ eq => by
     simpa only [inverse] using congrArg restrict eq
   rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image expand)) off,
-    Finset.sum_image (fun _ _ _ _ eq => inj eq),Finset.mul_sum]
+    Finset.sum_image (fun _ _ _ _ eq => inj eq)]
+  simp only [admissible,inverse,true_and]
+
+theorem contract [Algebra ℚ R] (ws : List Window) (z : Fin (3*m) → R) (w : Fin m → R)
+    (h : ∀ i, z (frame i 0)=w i ∧ z (frame i 1)=0 ∧ z (frame i 2)=0) :
+    MvPolynomial.aeval z (DiagonalSlotPolynomial.marked (3*m) (compile m ws)) =
+      49^m*∑ c : Path m, if allowed c ws then pathWeight w c else 0 := by
+  classical
+  rw [DiagonalSlotPolynomial.evaluate,sum_guarded,Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro c _
-  simp only [admissible,inverse,true_and,weight z w h]
+  rw [weight z w h]
   split <;> simp
 
 end D5.S3.Geometry.AngularReadouts.DiagonalSlotBlocks
