@@ -21,7 +21,7 @@ private def gateAt (k : ℕ) (h : Gate) (mid : List Gate) (i : ℕ) :=
   if i<k then h else (mid[i-k]?).getD 63
 private def windowAt (k : ℕ) (h : Gate) (mid : List Gate) (w : Window) :=
   1+prefixAt k h mid (max w.first w.last)-prefixAt k h mid w.first
-private def observed (ps : Pins n) (ws : List Window) (k : ℕ) (h : Gate) (mid : List Gate) :=
+def observed (ps : Pins n) (ws : List Window) (k : ℕ) (h : Gate) (mid : List Gate) :=
   ws.all (fun w => decide (windowAt k h mid w=obs w.color)) &&
   ps.entries.all (fun t => decide (slot (gateAt k h mid t.1.val)=readName t.2))
 
@@ -51,28 +51,43 @@ private theorem window (n k : ℕ) (h : Gate) (mid : List Gate) (w : Window) :
   · rw [SlotCompletion.slice,endpoint_difference _ _ _ ordered,pref,pref,windowAt,max_eq_right ordered]; abel
   · simp [SlotCompletion.slice,show w.last-w.first=0 by omega,windowAt,max_eq_left (by omega : w.last≤w.first)]
 
-private theorem observed_exact (ps : Pins n) (ws : List Window) (k : ℕ) (h : Gate) (mid : List Gate)
+theorem observed_exact (ps : Pins n) (ws : List Window) (k : ℕ) (h : Gate) (mid : List Gate)
     (fit : k+mid.length≤n) : observed ps ws k h mid=true ↔ SlotCompletion.tests (tape n k h mid) ws ∧
       ∀ t∈ps.entries, ((tape n k h mid)[t.1.val]?).map slot=some (readName t.2) := by
   simp only [observed,Bool.and_eq_true,List.all_eq_true,decide_eq_true_eq,SlotCompletion.tests,window,
     visible k h mid fit,Option.map_some,Option.some.injEq]
 
-/-- If the transition starts at frame k, an observed frame j can meet it
-    only when k equals j or j-1. -/
-def positions (ps : Pins n) (ws : List Window) := (sites ps ws).flatMap fun j => [j,j-1]
+/-- Starts of a transition of length at most t that can cover an observed position. -/
+def shifted (t : ℕ) (ps : Pins n) (ws : List Window) :=
+  (sites ps ws).flatMap fun j => (List.range t).map fun d => j-d
 
-private theorem round_observed (ps : Pins n) (ws : List Window) (k : ℕ) :
-    ∃ l∈candidates (positions ps ws), l≤k ∧ ∀ (h : Gate) (mid : List Gate), mid.length≤2 →
-      observed ps ws l h mid=observed ps ws k h mid := by
-  obtain ⟨l,mem,le,res,sides⟩ := UnitWidthDecision.round_down (positions ps ws) k
-  refine ⟨l,mem,le,?_⟩
-  intro h mid short
+def positions (ps : Pins n) (ws : List Window) := shifted 2 ps ws
+
+theorem shift_count (t : ℕ) (ps : Pins n) (ws : List Window) :
+    (shifted t ps ws).length=t*(2*ws.length+ps.entries.length) := by
+  have count (xs : List ℕ) :
+      (xs.flatMap fun j => (List.range t).map fun d => j-d).length=t*xs.length := by
+    induction xs <;> simp_all [Nat.mul_succ,Nat.add_comm]
+  rw [shifted,count,UnitWidthDecision.site_count]
+
+theorem observed_agrees (t : ℕ) (positive : 0<t) (ps : Pins n) (ws : List Window) (l k : ℕ)
+    (le : l≤k) (res : l%9=k%9)
+    (sides : ∀ j∈shifted t ps ws, (j<l ↔ j<k) ∧ (j≤l ↔ j≤k))
+    (h : Gate) (mid : List Gate) (short : mid.length≤t) :
+    observed ps ws l h mid=observed ps ws k h mid := by
   by_cases eq : l=k
   · rw [eq]
-  have away (j : ℕ) (hj : j∈sites ps ws) : j<l ∨ k+2≤j := by
-    have atj := sides j (List.mem_flatMap.mpr ⟨j,hj,by simp⟩)
-    have prev := sides (j-1) (List.mem_flatMap.mpr ⟨j,hj,by simp⟩)
-    omega
+  have away (j : ℕ) (hj : j∈sites ps ws) : j<l ∨ k+t≤j := by
+    have site (d : ℕ) (hd : d<t) := sides (j-d) (List.mem_flatMap.mpr
+      ⟨j,hj,List.mem_map.mpr ⟨d,List.mem_range.mpr hd,rfl⟩⟩)
+    have atj := site 0 positive
+    simp only [Nat.sub_zero] at atj
+    by_cases before : j<k
+    · exact Or.inl (atj.1.mpr before)
+    · by_contra! near
+      have atStart := site (j-k) (by omega)
+      rw [show j-(j-k)=k by omega] at atStart
+      omega
   have prefixEq (j : ℕ) (hj : j∈sites ps ws) : prefixAt l h mid j=prefixAt k h mid j := by
     rcases away j hj with small|big
     · simp [prefixAt,min_eq_left small.le,min_eq_left (by omega : j≤k),
@@ -110,6 +125,12 @@ private theorem round_observed (ps : Pins n) (ws : List Window) (k : ℕ) :
     intro ht
     rw [gateEq _ (List.mem_append_right _ (List.mem_map.mpr ⟨t,ht,rfl⟩))]
 
+theorem round_observed (t : ℕ) (positive : 0<t) (ps : Pins n) (ws : List Window) (k : ℕ) :
+    ∃ l∈candidates (shifted t ps ws), l≤k ∧ ∀ (h : Gate) (mid : List Gate), mid.length≤t →
+      observed ps ws l h mid=observed ps ws k h mid := by
+  obtain ⟨l,mem,le,res,sides⟩ := UnitWidthDecision.round_down (shifted t ps ws) k
+  exact ⟨l,mem,le,observed_agrees t positive ps ws l k le res sides⟩
+
 def search (ps : Pins n) (ws : List Window) (X : ℕ) (c : Fin 3) : Bool :=
   (candidates (positions ps ws)).any fun k => bases.any fun q => (List.finRange 3).any fun r =>
     decide (3*k+r.val+(core q).length≤3*n ∧ (extend (3*k+r.val) q).1≤X) &&
@@ -129,7 +150,7 @@ theorem exact_search (ps : Pins n) (ws : List Window) (X : ℕ) (c : Fin 3) :
     let r : Fin 3 := ⟨s%3,Nat.mod_lt _ (by decide)⟩
     have decomp : 3*k+r.val=s := by dsimp [k,r]; omega
     rw [←decomp] at fit cap ok
-    obtain ⟨l,mem,le,reuse⟩ := round_observed ps ws k
+    obtain ⟨l,mem,le,reuse⟩ := round_observed 2 (by decide) ps ws k
     have fit' : 3*l+r.val+(core q).length≤3*n := by change 3*k+r.val+(core q).length≤3*n at fit; omega
     have cap' : (extend (3*l+r.val) q).1≤X :=
       (Nat.add_le_add_left (Nat.mul_le_mul_right _ (show 3*l+r.val≤3*k+r.val by omega)) _).trans cap
@@ -139,9 +160,7 @@ theorem exact_search (ps : Pins n) (ws : List Window) (X : ℕ) (c : Fin 3) :
 theorem candidate_count (ps : Pins n) (ws : List Window) :
     (candidates (positions ps ws)).length*bases.length*(List.finRange 3).length=
       135*(1+8*ws.length+4*ps.entries.length) := by
-  have double (xs : List ℕ) : (xs.flatMap (fun j => [j,j-1])).length=2*xs.length := by
-    induction xs <;> simp_all [Nat.mul_succ]
-  rw [UnitWidthDecision.count,positions,double,UnitWidthDecision.site_count]
+  rw [UnitWidthDecision.count,positions,shift_count]
   change _*5*3=_
   omega
 

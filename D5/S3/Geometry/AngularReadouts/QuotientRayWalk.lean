@@ -73,14 +73,17 @@ theorem corner_walk (p q : Ray) (d : Fin 4) (h : peel p=some (d,q)) :
     walk (ones q+1) p=some (d::List.replicate (ones q) 1,remainder q) := by
   simp [walk,h,ones_walk q (peel_positive p q d h)]
 
+theorem corner_mass (p q : Ray) (d : Fin 4) (h : peel p=some (d,q)) (corner : d≠0) :
+    mass p=mass q+(q.2.1+q.2.2) := by
+  obtain ⟨x,y,z⟩ := p
+  simp only [peel] at h
+  split_ifs at h
+  all_goals cases h
+  all_goals first | contradiction | (simp [mass]; omega)
+
 theorem corner_shrinks (p q : Ray) (d : Fin 4) (h : peel p=some (d,q)) (corner : d≠0) :
     3*mass (remainder q) ≤ 2*mass p := by
-  have rel : mass p=mass q+(q.2.1+q.2.2) := by
-    obtain ⟨x,y,z⟩ := p
-    simp only [peel] at h
-    split_ifs at h
-    all_goals cases h
-    all_goals first | contradiction | (simp [mass]; omega)
+  have rel := corner_mass p q d h corner
   have pos := peel_positive p q d h
   have endBound := (residual q pos).2
   have mono : (remainder q).1 ≤ q.1 := by
