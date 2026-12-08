@@ -1,0 +1,30 @@
+{
+  "profile": "b7081142bdf369237e3985c8cb58a4017971c760d9890b626857ff38a5b2428e",
+  "profile_path": ".config/mise/conf.d/compiled-judge-runtime.toml",
+  "reference": {
+    "base": "e1232e1d7d19b06c360ba2a2ced25cdf56be908e",
+    "retired": "e0463a194c90cc29cc930957f277753d17a0d80b",
+    "tree": "3462e055cf42448e80b6ce7473825cb8cfb66afb",
+    "selection": "ancestor",
+    "edition": "155",
+    "lock_archive": "56754f49fb8c2fcb202b91fa117fa3444d62dcdc3ebca00458f442b512c4930d",
+    "inputs": {
+      "Makefile": "bc85571105f920529cafdb26e1dfbf49e8bcd05a36a2f3ea13c682577c1073eb",
+      "CLAUDE.md": "a11e12afe70d0cff801d93de5e55f04aee044ae4f7060ae2572c2d45f45830a6",
+      ".config/mise/conf.d/compiled-judge.toml": "4214d4ce17e8a9712a630ccaa52f844fd3a015b2b958b0f7b42d947ce3716c67",
+      ".config/mise/conf.d/compiled-judge-runtime.toml": "b7081142bdf369237e3985c8cb58a4017971c760d9890b626857ff38a5b2428e"
+    },
+    "results_sha256": "fe9a68946f353bc997bcc1befa10178073a4e7ced7bc4d0e0544e66559e8160b",
+    "installed": {
+      "ubuntu-24.04-arm": {
+        "driver": "2721d6454b33e3f18a7982c33bb50346a35c3235edbc9517bae3603da3510d5f",
+        "ancestor": "ce4a2711a5bd9b092e39a9d058f25ba3688ef74709620fa85c26e4dd5eab62b4"
+      },
+      "macos-26": {
+        "driver": "70dbcb914771f0a1a343c1642051e72ac275098ecd3cc70bbd6b65c38089418a",
+        "ancestor": "5167803b13e75acb210222cb06f46edb094f2fd3124af87976f7f02e7cb6f8db"
+      }
+    }
+  },
+  "verifier_sha256": "7923f8355cb1c693d56accd6ac1768b18241c18d5cd607788510cfacdf78aaf9"
+}
