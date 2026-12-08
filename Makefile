@@ -16,14 +16,14 @@ export DOTNET_EnableDiagnostics ?= 0
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
 .PHONY: scribe-release-verify-publish filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
 # The scoped runtime prepares the four judge targets for its nested Lean build.
-ifeq ($(wildcard Meta/tools-release.json),)
-ifneq ($(and $(wildcard .config/mise/conf.d/compiled-judge.toml),$(wildcard .config/mise/conf.d/compiled-judge-runtime.toml)),)
+compiled_judge_standalone := $(and $(wildcard Meta/compiled-judge-test/mise.toml),$(wildcard .config/mise/conf.d/compiled-judge.toml))
+compiled_judge_ancestor := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard .config/mise/conf.d/compiled-judge.toml),$(wildcard .config/mise/conf.d/compiled-judge-runtime.toml)))
+ifneq ($(or $(compiled_judge_standalone),$(compiled_judge_ancestor)),)
 compiled_judge_without_installer := compiled-judge-test
 ifeq ($(value TRURETURING_COMPILED_JUDGE_RUNTIME),1)
 ifneq ($(filter-out 0,$(MAKELEVEL)),)
 ifeq ($(MAKECMDGOALS),lean)
 compiled_judge_without_installer += lean
-endif
 endif
 endif
 endif
@@ -676,7 +676,14 @@ ci-unit:
 ci-unit: export CI_UNIT := $(value UNIT)
 
 compiled-judge-test:
-ifneq ($(filter compiled-judge-test,$(compiled_judge_without_installer)),)
+ifneq ($(compiled_judge_standalone),)
+	@set -e; \
+	  MISE_OVERRIDE_CONFIG_FILENAMES=compiled-judge.toml MISE_CEILING_PATHS="$(CURDIR)/.config/mise" mise -C "$(CURDIR)/.config/mise/conf.d" install http:trureturing-compiled-judge; \
+	  driver="$$( MISE_OVERRIDE_CONFIG_FILENAMES=compiled-judge.toml MISE_CEILING_PATHS="$(CURDIR)/.config/mise" mise -C "$(CURDIR)/.config/mise/conf.d" which trureturing-compiled-judge --tool http:trureturing-compiled-judge)"; \
+	  MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$(CURDIR)/Meta" mise -C "$(CURDIR)/Meta/compiled-judge-test" install http:trureturing-compiled-judge-runtime; \
+	  runtime="$$( MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$(CURDIR)/Meta" mise -C "$(CURDIR)/Meta/compiled-judge-test" which trureturing-compiled-judge-runtime --tool http:trureturing-compiled-judge-runtime)"; \
+	  PATH="$${driver%/*}:$$PATH" "$$runtime" --host-root "$(CURDIR)" --standalone
+else ifneq ($(filter compiled-judge-test,$(compiled_judge_without_installer)),)
 	@mise exec http:trureturing-compiled-judge http:trureturing-compiled-judge-runtime -- trureturing-compiled-judge-runtime --host-root "$(CURDIR)"
 else ifneq ($(wildcard .config/mise/conf.d/compiled-judge.toml),)
 	@mise exec http:trureturing-compiled-judge -- trureturing-compiled-judge --host-root "$(CURDIR)"
