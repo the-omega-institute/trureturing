@@ -27,9 +27,9 @@ open AnchoredOptimalSampling (threeDesignCost)
 open AnchoredSamplingUniqueness (legalRatios normalizedCost normalizedCost_strictConvex
   normalize_minimizer)
 open AnchoredSamplingEndpointQuotient (quadraticGapQuotient scale_gap_quotient_unique)
-open AnchoredSamplingZeroGap (gap_zero_sub_value optimizer_limits_at_zero)
+open AnchoredSamplingZeroGap (optimizer_limits_at_zero)
 open AnchoredSampling.ZeroScaleSlope (endpointFactor scaleDifference cost_endpoint_factor cost_scale_difference
-  endpoint_factor_continuous anchor_slope)
+  endpoint_factor_continuous endpoint_factor_sub anchor_slope)
 open AnchoredSampling.QuotientMinimizerSlope (quotient_minimizer_right_slope)
 open AnchoredSamplingQuadratic (original_minimizer_sharp_quadratic)
 
@@ -85,13 +85,9 @@ private noncomputable def J (r u : ℝ) : ℝ :=
 
 private theorem endpoint_remainder {r : ℝ} (hr : r ∈ Ioo 0 1) (hne : r ≠ a₀) :
     endpointFactor r - k₀ = (r - b₀) ^ 2 * H r := by
-  have h := gap_zero_sub_value hr hne
-  change quadraticGapQuotient (normalizedCost 0) a₀ r - k₀ =
+  have h := endpoint_factor_sub hr hne
+  change endpointFactor r - k₀ =
     (s * r - 1) ^ 2 * ((27 + 18 * s) * r + 9) / (2 * (r ^ 2 * (1 - r))) at h
-  have hcost : normalizedCost 0 r - normalizedCost 0 a₀ =
-      (r - a₀) ^ 2 * endpointFactor r := cost_endpoint_factor hr
-  rw [quadraticGapQuotient, ite_eq_right hne, hcost,
-    mul_comm, mul_div_cancel_right₀ _ (pow_ne_zero 2 (sub_ne_zero.mpr hne))] at h
   have hs : s * b₀ = 1 := by
     unfold b₀
     field_simp [s_pos.ne']
