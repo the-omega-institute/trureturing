@@ -8,7 +8,7 @@ internal sealed class OctahedralTuckerDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Words/alonetal2026fairnecklaces");
     private static readonly LibraryNoteRef ClassicalLemmaSource =
-        LibraryNoteRef.Create("D5/L/Topology/chenvanderholstwang2026highchromatic");
+        LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/chenvanderholstwang2026highchromatic");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Odd labellings with fewer magnitudes than coordinates have a complementary comparable pair.",

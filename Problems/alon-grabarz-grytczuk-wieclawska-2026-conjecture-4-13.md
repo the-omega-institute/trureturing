@@ -63,4 +63,4 @@ The three label ranges combine the cut obstruction, the colour quotas and the co
 
 ## ASSUMED-UNVERIFIED
 
-Worldwide priority and any source revisions beyond v1 remain unverified. The canonical declarations and their Scribe bindings await verification against the canonical compiled artifacts.
+Worldwide priority and any source revisions beyond v1 remain unverified.

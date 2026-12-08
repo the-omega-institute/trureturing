@@ -51,8 +51,9 @@ private theorem consistent_insert {s : SignedWord d} (hs : Consistent s) {a : Fi
     Finset.card_insert_of_notMem (not_mem_of_fst_not_mem_support ha)]
   exact congrArg (· + 1) hs.rank_eq_card
 
-/-- The intermediate words one rank above `lower` are obtained by adding one signed
-coordinate from the difference of the endpoints. -/
+/-- Assume `Consistent upper` and `lower ⊆ upper`. A word `s` lies between the
+endpoints at rank `rank lower + 1` if and only if inserting one signed pair from
+`upper \ lower` into `lower` gives `s`. -/
 theorem gap_iff_exists_insert {lower upper s : SignedWord d}
     (hu : Consistent upper) (hlu : lower ⊆ upper) :
     (lower ⊆ s ∧ s ⊆ upper ∧ rank s = rank lower + 1) ↔
