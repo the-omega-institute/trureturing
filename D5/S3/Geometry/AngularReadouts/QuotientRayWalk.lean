@@ -11,7 +11,7 @@ namespace D5.S3.Geometry.AngularReadouts.QuotientRayWalk
 open BlueprintRayAddress CanonicalRayTerminal
 set_option autoImplicit false
 
-private def extend (n : ℕ) (q : Ray) : Ray := (q.1+n*(q.2.1+q.2.2),q.2.1,q.2.2)
+def extend (n : ℕ) (q : Ray) : Ray := (q.1+n*(q.2.1+q.2.2),q.2.1,q.2.2)
 def ones (q : Ray) := (q.1-1)/(q.2.1+q.2.2)
 def remainder (q : Ray) : Ray := ((q.1-1)%(q.2.1+q.2.2)+1,q.2.1,q.2.2)
 
@@ -46,6 +46,20 @@ private theorem first (n : ℕ) (q : Ray) (pos : positive q) :
 theorem ones_walk (q : Ray) (pos : positive q) :
     walk (ones q) q=some (List.replicate (ones q) 1,remainder q) := by
   simpa only [decomposition q pos] using first (ones q) (remainder q) (residual q pos).1
+
+/-- Stop inside the run and recover the exact intermediate integer triple. -/
+theorem ones_prefix (q : Ray) (pos : positive q) (k : ℕ) (bound : k≤ones q) :
+    walk k q=some (List.replicate k 1,extend (ones q-k) (remainder q)) := by
+  let r := remainder q
+  have pr := (residual q pos).1
+  have mid : positive (extend (ones q-k) r) := ⟨Nat.add_pos_left pr.1 _,pr.2⟩
+  have split : extend k (extend (ones q-k) r)=q := by
+    calc
+      _ = extend (ones q) r := by
+        simp only [extend,Prod.mk.injEq,and_true]
+        rw [Nat.add_assoc,← Nat.add_mul,Nat.sub_add_cancel bound]
+      _ = q := decomposition q pos
+  simpa only [split] using first k _ mid
 
 theorem peel_positive (p q : Ray) (d : Fin 4) (h : peel p=some (d,q)) : positive q := by
   obtain ⟨x,y,z⟩ := p

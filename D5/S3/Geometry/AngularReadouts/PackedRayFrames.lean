@@ -125,6 +125,29 @@ theorem pack_word (buf : Buffer) (bs : List BinaryRayTrace.Batch) :
         push_spec buf d 1]
     simp [BinaryRayTrace.digits,List.append_assoc]
 
+/-- Complete the ray record with its counted central suffix, including a frame
+    split across the last corner and the first central digit. -/
+def withZeros (bs : List BinaryRayTrace.Batch) (n : ℕ) : List Piece × Buffer :=
+  let (ps,buf) := pack .empty bs
+  let (tail,rest) := push buf 0 n
+  (ps++tail,rest)
+
+theorem withZeros_word (bs : List BinaryRayTrace.Batch) (n : ℕ) :
+    frameWord (withZeros bs n).1 ++ (withZeros bs n).2.word =
+      bs.flatMap BinaryRayTrace.digits ++ List.replicate n 0 := by
+  simp only [withZeros,frameWord,List.flatMap_append,word_append,List.append_assoc]
+  rw [show ∀ buf, word ((push buf 0 n).1.flatMap Piece.blocks) ++ (push buf 0 n).2.word =
+      buf.word ++ List.replicate n 0 from fun buf => push_spec buf 0 n]
+  rw [← List.append_assoc]
+  change (frameWord (pack .empty bs).1 ++ (pack .empty bs).2.word) ++ _=_
+  rw [pack_word]
+  rfl
+
+theorem withZeros_count (bs : List BinaryRayTrace.Batch) (n : ℕ) :
+    (withZeros bs n).1.length ≤ 4*bs.length+2 := by
+  simp only [withZeros,List.length_append]
+  exact Nat.add_le_add (pack_count _ _) (push_count _ _ _)
+
 abbrev GateRun := Gate × ℕ
 def expand (rs : List GateRun) := rs.flatMap (fun r => List.replicate r.2 r.1)
 

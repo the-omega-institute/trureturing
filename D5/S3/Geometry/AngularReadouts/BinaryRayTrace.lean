@@ -141,7 +141,7 @@ theorem trace_spec (fuel limit : ℕ) (p : Ray) (pos : positive p) (bounded : ma
 
 def budget (p : Ray) := (2*(mass p).size+1)*((mass p).size+1)
 
-private theorem rank_le_budget (p : Ray) : rank (mass p).size p ≤ budget p := by
+theorem rank_le_budget (p : Ray) : rank (mass p).size p ≤ budget p := by
   have powBound := Nat.lt_size_self (mass p)
   have square : (mass p^2).size ≤ 2*(mass p).size := by
     apply Nat.size_le.mpr
