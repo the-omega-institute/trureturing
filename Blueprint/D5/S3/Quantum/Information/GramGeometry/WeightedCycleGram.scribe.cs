@@ -24,7 +24,26 @@ internal sealed class WeightedCycleGramDocument : IScribeDocumentDefinition
             Node("feasible_iff", "Feasibility at a unit phase",
                 "For positive interior weights, positive a and a unit phase z, feasibility requires B positive definite, s and t nonnegative, and st at least d² + ρ² − 2σdρ Re(z). These conditions suffice. Here s = 1 − a²R/D, t = 1 − c²L/D, and ρ = acC/D. The quantity on the right is the squared modulus of d conjugate(z) − σρ."),
             Node("rank_cases", "Exact rank on the feasible set",
-                "The rank is n for strict inequality. At equality it is n − 1 if s or t is positive. It is n − 2 exactly when both residual diagonals vanish. These cases exhaust the feasible set."))));
+                "The rank is n for strict inequality. At equality it is n − 1 if s or t is positive. It is n − 2 exactly when both residual diagonals vanish. These cases exhaust the feasible set."),
+            Node("realization_iff", "Least complex realization dimension",
+                "A family of unit vectors in complex dimension k has the prescribed Gram matrix exactly when that matrix is positive semidefinite and has rank at most k. A Gram factor has the same rank as its Gram matrix. Choosing an orthonormal basis of the span of its columns attains the lower bound, and adding zero coordinates gives the larger dimensions."),
+            Node("phase_at_zero_diagonal", "A vanishing residual diagonal",
+                "For positive weights and a feasible unit phase, either zero residual diagonal forces the closing modulus to equal ρ and the phase to equal σ. The determinant inequality forces the off-diagonal to vanish."),
+            Node("corank_two_iff", "All corank-two cycles",
+                "For positive weights and a unit phase, the matrix is positive semidefinite of rank n − 2 exactly when B is positive definite, a = √(D/R), c = √(D/L), d = C/√(LR), and z = σ. The diagonal equations determine the positive square roots and the off-diagonal equation determines the closing modulus and phase."),
+            Node("complete_corank_two", "Completion of a positive definite interior",
+                "Every positive definite unit-diagonal interior with positive adjacent weights gives positive completed weights. At these weights the only feasible phase is σ and its rank is n − 2."),
+            Node("unequal_five_state", "Five distinct moduli",
+                "Take the two interior weights to be 1/3 and 1/2. Then D = 23/36, L = 8/9, and R = 3/4. The squared moduli around the cycle are 23/27, 1/9, 1/4, 23/32, and 1/24. The corresponding Gram matrix is realized by unit vectors exactly at phase +1 in dimensions at least three. Arroyo, Castro, and Fillman, Theorem 1.9(b), classify the related five-site closed-gap family up to scaling and cyclic shift."),
+            Node("normalized_product", "The oriented product in path gauge",
+                "Multiplying the oriented entries around the cycle gives aCcd times z. The modulus of the product is aCcd for positive weights and a unit phase. Division by that modulus recovers z."),
+            Node("gauge_raw", "Diagonal unitary normalization",
+                "Start with arbitrary nonzero complex entries on the oriented edges, their conjugates on reverse edges, ones on the diagonal, and zeros on every nonedge. Diagonal phases given by conjugates of successive normalized prefix products make all path entries positive. The closing phase is the original oriented product divided by its modulus."),
+            Node("raw_cycle_invariants", "Positivity and rank in any gauge",
+                "The diagonal unitary congruence preserves positive semidefiniteness and rank, so the path-gauge criterion applies to the original labelled cycle."),
+            Node("phase_exists_and_tight", "Existence and a singleton phase",
+                "A unit phase is feasible exactly when B is positive definite, both residual diagonals are nonnegative, and st is at least (d − ρ)². Under the path and diagonal hypotheses, equality gives exactly the phase σ, including when both diagonals are positive."),
+            Paragraph(Text("Chien and Waldron (arXiv:1312.5393, Example 2.5 and Sections 3–4) give an equal-modulus cycle family and spanning-tree normalization. Reff (arXiv:1110.4554, Theorem 5.1) gives the unit-gain cycle spectrum, which also treats the equal-modulus Gram spectrum by shifting and scaling. Samanta and Kannan (arXiv:2101.11558, Theorem 4.1) give the weighted gain Sachs formula and thus the characteristic-polynomial phase term. The Schur analysis here gives exact feasibility with prescribed zero nonedges at arbitrary labelled moduli and constructs the full rank n − 2 family at every length.")))));
 
     private static DocumentBlock Node(string name, string title, string prose,
         DescribeRole role = DescribeRole.Theorem) =>
