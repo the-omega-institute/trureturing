@@ -41,7 +41,10 @@ internal sealed class MaoFoaticTableFourRemainingDocument : IScribeDocumentDefin
                 Invariant("M"), true),
             Result("table4_row6", "Table 4 row 6, inversion–dihedral",
                 "The canonical word begins with label 1 exactly when its permutation fixes 1 and ends with N exactly when it fixes N. Word inversion preserves these endpoint conditions. D exchanges the two endpoints, so A(T6(p)) = B(p).",
-                Identity(6, "A", false, false)),
+                Identity(6, "A", false, false),
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mao-2026-foatic-table4-row6"),
+                    ResolutionKind.Proved, [DeclarationHandle.Create(Prefix + "table4_row6_caption")])),
             Result("table4_row6_caption", "Table 4 caption, alternate potential for row 6",
                 "The same endpoint exchange also gives B(T6(p)) = A(p), yielding the potential negative B.",
                 Identity(6, "B", true, false)),
@@ -50,16 +53,28 @@ internal sealed class MaoFoaticTableFourRemainingDocument : IScribeDocumentDefin
                 Identity(5, "B", true, false)),
             Result("table4_row10", "Table 4 row 10, rotation–inversion",
                 "By Mao Lemmas 5.1 and 5.2, E(I(U(p))) = H(U(p)) = H(p). Every position contributes to exactly one of H and W, so W(p) + H(p) = N.",
-                Identity(10, "E", false, true)),
+                Identity(10, "E", false, true),
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mao-2026-foatic-table4-row10"),
+                    ResolutionKind.Proved)),
             Result("table4_row11", "Table 4 row 11, rotation–rotation",
                 "By Mao Lemmas 5.1 and 5.2, E(Q²(U(p))) = H(U(p)) = H(p). The weak excedances and antiexcedances partition the positions, so W(p) + H(p) = N.",
-                Identity(11, "E", false, true)),
+                Identity(11, "E", false, true),
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mao-2026-foatic-table4-row11"),
+                    ResolutionKind.Proved)),
             Result("table4_row12", "Table 4 row 12, rotation–inversion",
                 "Transposing the permutation graph exchanges right-to-left minima with left-to-right maxima. Mao Proposition 5.8 gives M(U(p)) = M(p), so L(I(U(p))) = M(p).",
-                Identity(12, "L", false, false)),
+                Identity(12, "L", false, false),
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mao-2026-foatic-table4-row12"),
+                    ResolutionKind.Proved)),
             Result("table4_row13", "Table 4 row 13, rotation–rotation",
                 "Rotating the permutation graph exchanges right-to-left minima with left-to-right maxima. Mao Proposition 5.8 gives M(U(p)) = M(p), so L(Q²(U(p))) = M(p).",
-                Identity(13, "L", false, false)),
+                Identity(13, "L", false, false),
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mao-2026-foatic-table4-row13"),
+                    ResolutionKind.Proved)),
             Paragraph(Text("Each equality holds pointwise at every positive size. Its differences telescope on every orbit. The averages are N for rows 10 and 11, and zero for rows 6, 12 and 13. The earlier Foatic literature establishes orbit averages. Table 4 asks for the displayed pointwise potentials."))),
         []));
 
@@ -71,12 +86,12 @@ internal sealed class MaoFoaticTableFourRemainingDocument : IScribeDocumentDefin
             Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
 
     private static DocumentBlock Result(string declaration, string title, string prose,
-        Formula formula, bool literature = false) =>
+        Formula formula, bool literature = false, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("mao-table4-rest-" + declaration.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + declaration), H(title),
             StatementSource.FromAuthor(formula),
             literature ? AssessedProvenance.FromLiterature(Source) : AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(Text(prose))), DescribeRole.Theorem);
+            Blocks(Paragraph(Text(prose))), DescribeRole.Theorem, resolution);
 
     private static Formula At(string name, Formula p) => new Formula.Apply(F.Id(name), [p]);
     private static Formula Action(int row) =>
