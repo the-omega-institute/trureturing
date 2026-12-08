@@ -49,7 +49,7 @@ def source_registration : Registration arena (type_of% @circularTail_eq_one_iff)
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@circularTail_eq_one_iff) (Realization signature) Type Unit := {
+      (@circularTail_eq_one_iff) (Realization signature) Unit Unit := {
   unitName := `QuantumPhaseEstimationGeneral.circularTail_eq_one_iff.__information_unit
   realizationName := `Reg.D5.S3.Quantum.QPECircularTailThreshold.source_registration
   realizationSource := none
@@ -66,7 +66,7 @@ def registration :
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  escapeFrom := some ℝ
+  escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Quantum.QPECircularTailThreshold
     definition := none
