@@ -38,13 +38,17 @@ private theorem unary_radius (c : V → Fin 9) (q : Check V) (ok : passes c q)
   · exact (sign ..).mp (negative ▸ good)
 
 def localTest (qs : List (Check V)) : Bool :=
-  searchWith (fun r => MixedStarSolver.solve (qs.map (reduce r))) (domain qs) (active qs) (fun _ => 0)
+  let vs := active qs
+  let ds := domain qs
+  vs.all (fun v => !(ds v).isEmpty) &&
+    searchWith (fun r => MixedStarSolver.solve (qs.map (reduce r))) ds vs (fun _ => 0)
 
 theorem local_exact (qs : List (Check V)) : localTest qs = true ↔ Sat qs := by
   let accept (r : V → Fin 9) := MixedStarSolver.solve (qs.map (reduce r))
   constructor
   · intro yes
-    obtain ⟨r,hr⟩ := soundWith accept (domain qs) (active qs) _ yes
+    obtain ⟨_,found⟩ := Bool.and_eq_true_iff.mp yes
+    obtain ⟨r,hr⟩ := soundWith accept (domain qs) (active qs) _ found
     obtain ⟨f,hf⟩ := (at_radius _ r).mp hr
     exact ⟨_,hf⟩
   · rintro ⟨c,ok⟩
@@ -54,6 +58,10 @@ theorem local_exact (qs : List (Check V)) : localTest qs = true ↔ Sat qs := by
     have eligible (v : V) : digit v ∈ domain qs v := by
       simp only [domain,List.mem_filter,List.mem_finRange,true_and,List.all_eq_true,decide_eq_true_eq]
       exact fun q hq => unary_radius c q (ok q hq) v
+    apply Bool.and_eq_true_iff.mpr
+    refine ⟨List.all_eq_true.mpr (fun v _ => ?_),?_⟩
+    · have h := eligible v
+      cases eq : domain qs v <;> simp_all
     apply reachesWith accept (domain qs) (active qs) _ t digit eligible
       (fun v h => by simp [t,chooseRadii,h]) (fun v h => by simp [t,chooseRadii,h])
     refine (at_radius ..).mpr ⟨f,fun q hq => ?_⟩
