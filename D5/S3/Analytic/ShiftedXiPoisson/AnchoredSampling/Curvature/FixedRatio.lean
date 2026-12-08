@@ -463,7 +463,7 @@ private theorem Rrr_formula {a : ℝ} (ha : a ∈ Ioo 0 1) :
 
 private theorem deriv_Rrr {r : ℝ} (hr : r ∈ Ioo 0 1) : HasDerivAt Rrr (Rrrr r) r := by
   have hE : Rrr =ᶠ[𝓝 r] fun x => 2/x^3 + 6/x^4 + 2/(1-x)^3 :=
-    (isOpen_Ioo.mem_nhds hr).mono fun _ hx => Rrr_formula hx
+    Filter.Eventually.mono (isOpen_Ioo.mem_nhds hr) fun _ hx => Rrr_formula hx
   have h₁ := (hasDerivAt_const r (2:ℝ)).fun_div ((hasDerivAt_id r).pow 3)
     (pow_ne_zero _ hr.1.ne')
   have h₂ := (hasDerivAt_const r (6:ℝ)).fun_div ((hasDerivAt_id r).pow 4)
