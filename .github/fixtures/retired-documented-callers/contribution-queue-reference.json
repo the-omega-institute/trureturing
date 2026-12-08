@@ -1,0 +1,69 @@
+{
+  "base": "e1232e1d7d19b06c360ba2a2ced25cdf56be908e",
+  "retired": "e0463a194c90cc29cc930957f277753d17a0d80b",
+  "release": {
+    "tag": "v0.1.30-alpha.290",
+    "source": "470b3c5e3db6cd506f840fa5b6a4c5a4e5ebdfbf",
+    "url": "https://github.com/chrono-harness/chrono-harness-pr/releases/tag/v0.1.30-alpha.290",
+    "files": {
+      "chrono-pr-linux-x86_64": "079edad47c1624ba40eb75e423511007d9226036344eef5cc2d0f80369a54a4d",
+      "chrono-pr-macos-aarch64": "5d139a52263c1fe73d69503a3721e6b00381fc91a3be5293fe1278f52db2cbaa"
+    },
+    "upstream_pr": 179,
+    "ci": "https://github.com/chrono-harness/chrono-harness-pr/actions/runs/48046272625"
+  },
+  "inputs": {
+    "Makefile": "bc85571105f920529cafdb26e1dfbf49e8bcd05a36a2f3ea13c682577c1073eb",
+    "docs/CONTRIBUTING.md": "276a6e4aabf82d5ef08ce4cab3885052d05c05d31a9df907e44982b58183a11f",
+    "Meta/contribution-queue/mise.toml": "4530b25f9a7cbeae72924c25da67a956c9bf58d10d04b84886bb918a287e43d9",
+    "Meta/contribution-queue/source/mise.toml": "e3000f57e9b963857cd9b7be2610fe92f354bfdff0b73ce35ad51e64ee59e3b1"
+  },
+  "platforms": {
+    "macos-26": {
+      "history": {
+        "226": {
+          "revision": "a8ae5a8cdd44d337585b0df1b9cb5a1ac9107413",
+          "script": "1e031647fd03b1510bdb1f58aebce246f1c37867058fcd08728b19a3777bc331",
+          "contract": "fbaa96bec70b42cb8de3764dc773d564210682ddf5c768e7d95aefa3da787308",
+          "tapes": "f131739007dc27cd468739a595892aa44886597ac2959f905e5a0ea239e1f331",
+          "historical": "2843d6b78135b8d5943db24780f48388c7acb5c162c22f38f0254f3cd5d8e9d5"
+        },
+        "229": {
+          "revision": "85857ce8e90e3141aac4f78b7af74303c9209a1c",
+          "script": "1e031647fd03b1510bdb1f58aebce246f1c37867058fcd08728b19a3777bc331",
+          "contract": "fbaa96bec70b42cb8de3764dc773d564210682ddf5c768e7d95aefa3da787308",
+          "tapes": "f131739007dc27cd468739a595892aa44886597ac2959f905e5a0ea239e1f331",
+          "historical": "2843d6b78135b8d5943db24780f48388c7acb5c162c22f38f0254f3cd5d8e9d5"
+        }
+      },
+      "cold_sha256": "2843d6b78135b8d5943db24780f48388c7acb5c162c22f38f0254f3cd5d8e9d5",
+      "binary": "5d139a52263c1fe73d69503a3721e6b00381fc91a3be5293fe1278f52db2cbaa",
+      "profile": "4530b25f9a7cbeae72924c25da67a956c9bf58d10d04b84886bb918a287e43d9",
+      "artifact": 16160539135,
+      "digest": "sha256:81f46db926d3ee2f2b2aa02072cd3f81c4e5ae7cbef7b94a351b92a4ed13a69c"
+    },
+    "ubuntu-24.04-arm": {
+      "history": {
+        "226": {
+          "revision": "a8ae5a8cdd44d337585b0df1b9cb5a1ac9107413",
+          "script": "1e031647fd03b1510bdb1f58aebce246f1c37867058fcd08728b19a3777bc331",
+          "contract": "fbaa96bec70b42cb8de3764dc773d564210682ddf5c768e7d95aefa3da787308",
+          "tapes": "f131739007dc27cd468739a595892aa44886597ac2959f905e5a0ea239e1f331",
+          "historical": "2843d6b78135b8d5943db24780f48388c7acb5c162c22f38f0254f3cd5d8e9d5"
+        },
+        "229": {
+          "revision": "85857ce8e90e3141aac4f78b7af74303c9209a1c",
+          "script": "1e031647fd03b1510bdb1f58aebce246f1c37867058fcd08728b19a3777bc331",
+          "contract": "fbaa96bec70b42cb8de3764dc773d564210682ddf5c768e7d95aefa3da787308",
+          "tapes": "f131739007dc27cd468739a595892aa44886597ac2959f905e5a0ea239e1f331",
+          "historical": "2843d6b78135b8d5943db24780f48388c7acb5c162c22f38f0254f3cd5d8e9d5"
+        }
+      },
+      "cold_sha256": "2843d6b78135b8d5943db24780f48388c7acb5c162c22f38f0254f3cd5d8e9d5",
+      "binary": "d2a46a3e38ad99f4892726b728b84c6a6a419975ff67c35b56941002486e97d7",
+      "profile": "e3000f57e9b963857cd9b7be2610fe92f354bfdff0b73ce35ad51e64ee59e3b1",
+      "artifact": 16160748822,
+      "digest": "sha256:04bcd798e9c5769922ddece42e66bc8218cf452de5a321a7d6f52e6ac0b79339"
+    }
+  }
+}
