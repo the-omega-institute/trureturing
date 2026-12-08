@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - worktree-allocator-remedy-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'worktree-allocator-remedy-fixed' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,61 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  worktree-allocator-remedy-fixed:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'worktree-allocator-remedy-fixed' && github.ref == 'refs/heads/integration-ci-worktree-allocator-remedy-fixed-f0f7211f43-b83b24be-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Load the declared host from the immutable controller
+        run: |
+          cp '.github/fixtures/worktree-allocator-remedy-fixed/verify_remedy.py' '.github/fixtures/worktree-allocator-remedy-fixed/worktree_admission.py' '.github/fixtures/worktree-allocator-remedy-fixed/verify_final.py' "$RUNNER_TEMP/"
+          git checkout --quiet --detach 'f0f7211f43ad5178548ac4e6f538c232d2757a98'
+          test "$(git rev-parse HEAD)" = 'f0f7211f43ad5178548ac4e6f538c232d2757a98'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Run the documented Make command on disposable Git and artifact roots
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, runpy
+          from pathlib import Path
+          scratch = Path(os.environ["RUNNER_TEMP"])
+          output = scratch / "host-clean-all-evidence"
+          probe = runpy.run_path(str(scratch / "verify_final.py"))
+          import sys
+          sys.path.insert(0,str(scratch))
+          from worktree_admission import restricted_volume
+          from verify_remedy import verify
+          with restricted_volume() as point:
+              output.mkdir()
+              (output/"low-volume.json").write_text(json.dumps(str(point)))
+              payload = probe["qualify_host"](Path.cwd(), output=output)
+          verify(payload,output)
+          (output / "result.json").write_text(json.dumps(payload, indent=2)+"\n")
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: worktree-allocator-remedy-fixed-${{ matrix.runner }}
+          path: ${{ runner.temp }}/host-clean-all-evidence
+          include-hidden-files: true
           if-no-files-found: error
