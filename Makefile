@@ -212,6 +212,11 @@ compile-proof: export COMPILE_PROOF_CHOICE := $(PROOF)
 compile-proof:
 	@test "$$COMPILE_PROOF_CHOICE" = capability-proof -o "$$COMPILE_PROOF_CHOICE" = banned-api-proof || { echo "PROOF must be capability-proof or banned-api-proof" >&2; exit 2; }; mise --quiet -C Meta/admission-compile-proof exec http:trureturing-admission -- /usr/bin/env -C "$$PWD" trureturing-admission compile-proof "$$COMPILE_PROOF_CHOICE"
 
+.PHONY: check-fast
+CHECK_FAST_FILTER := FullyQualifiedName~StrataLint.Tests.CapacityAuditCommandTests|FullyQualifiedName~StrataLint.ArchitectureTests.RepositoryIoAccessPolicyTests|FullyQualifiedName~StrataLint.ArchitectureTests.BannedApiCoverageTests|FullyQualifiedName=StrataLint.WorkflowScript.Tests.MakeWorkflowTests.CheckFastFilterIsNonEmptyAndPinsRequiredRepositoryChecks
+check-fast:
+	@mise --quiet -C Meta/admission-check-fast exec http:trureturing-admission -- /usr/bin/env -C "$$PWD" trureturing-admission check-fast
+
 test: test_scribe = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/ci-unit-definition exec http:trureturing-scribe-lean-inputs --
 ifeq ($(and $(standalone_test),$(wildcard Meta/local-test-history/mise.toml)),)
 test: prefetch_test_history = python3 .github/scripts/install-tools.py --cache-revision "$$base"
