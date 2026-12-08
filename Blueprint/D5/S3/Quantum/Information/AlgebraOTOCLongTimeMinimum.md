@@ -122,7 +122,7 @@ Write the J block of phi_k as an n_J x d_J matrix C, its weight q = |C|^2 (squar
 
 Write A = ⊕_i I_(m_i) ⊗ M_(n_i), where m_i is the multiplicity, n_i is the logical factor dimension and D = Σ_i m_i n_i. The multiplicity and logical factor dimension correspond to n_J and d_J above. All sector dimensions are positive integers, and all traces and partial traces are unnormalized. Set f_A(U) = K(A, UAU*) and L_A = max_{U ∈ U(D)} f_A(U). This optimization is over the full unitary orbit and requires no Hamiltonian.
 
-The orbit results below have independently reviewed paper proofs and registered Lean targets. [Library reference](../../../../../Library/QuantumStates/zanardilewis2026observableleakage.md) · [Proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785)
+The orbit results below have independently reviewed paper proofs and registered Lean targets. [Library reference](../../../../../Library/HilbertOperators/zanardilewis2026observableleakage.md) · [Proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785)
 
 ### Orbit bound and coupled Choi traces
 

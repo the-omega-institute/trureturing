@@ -58,7 +58,7 @@ internal sealed class AlgebraOTOCLongTimeMinimumDocument : IScribeDocumentDefini
                     + " f_A(U) = K(A, UAU*) and L_A = max_{U ∈ U(D)} f_A(U). This optimization is over the full unitary orbit"
                     + " and requires no Hamiltonian.")),
             Paragraph(Text("The orbit results below have independently reviewed paper proofs and registered Lean targets. [Library"
-                    + " reference](../../../../../Library/QuantumStates/zanardilewis2026observableleakage.md) · [Proofs and"
+                    + " reference](../../../../../Library/HilbertOperators/zanardilewis2026observableleakage.md) · [Proofs and"
                     + " Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785)")),
             new DocumentBlock.Section(H("Orbit bound and coupled Choi traces"), Blocks(
                 Paragraph(Text("Zanardi and Lewis give the bound L_A ≤ 1 − max{dim A, dim A′}/D² in Proposition 2. Equality holds"
