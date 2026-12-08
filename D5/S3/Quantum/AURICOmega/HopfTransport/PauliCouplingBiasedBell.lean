@@ -222,16 +222,22 @@ private theorem rotationChannel_apply (a : Fin 4) (c s : ℝ) (h : c ^ 2 + s ^ 2
       productRotation a c s same * probe * (productRotation a c s same)ᴴ := by
   exact conjugation_apply _ _
 
-private theorem reversedAngleChannel_apply (a : Fin 4) (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1)
+/-- The averaged channel acts by the two opposite-angle unitary conjugations. -/
+theorem reversedAngleChannel_apply (a : Fin 4) (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1)
     (same : Bool) (probe : PairMatrix) :
     act (reversedAngleChannel a c s h same) probe =
-      (1 / 2 : ℂ) • (act (rotationChannel a c s h same) probe +
-      act (rotationChannel a c (-s) (by simpa using h) same) probe) := by
-  ext i j
-  rw [reversedAngleChannel, mix_entry]
-  simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, Complex.ofReal_div,
-    Complex.ofReal_one, Complex.ofReal_ofNat, Complex.ofReal_sub]
-  ring
+      (1 / 2 : ℂ) •
+        (productRotation a c s same * probe * (productRotation a c s same)ᴴ +
+          productRotation a c (-s) same * probe * (productRotation a c (-s) same)ᴴ) := by
+  calc
+    _ = (1 / 2 : ℂ) • (act (rotationChannel a c s h same) probe +
+          act (rotationChannel a c (-s) (by simpa using h) same) probe) := by
+      ext i j
+      rw [reversedAngleChannel, mix_entry]
+      simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, Complex.ofReal_div,
+        Complex.ofReal_one, Complex.ofReal_ofNat, Complex.ofReal_sub]
+      ring
+    _ = _ := by rw [rotationChannel_apply, rotationChannel_apply]
 
 def localAxis (left : Bool) (a : Fin 4) : PairMatrix :=
   if left then labelledPauli a ⊗ₖ (1 : OneQubitMatrix)
@@ -255,7 +261,7 @@ private theorem reversedAngleChannel_localAxis (a b : Fin 4) (c s : ℝ)
     act (reversedAngleChannel a c s h same) (localAxis left b) =
       (if a = 0 ∨ b = 0 ∨ a = b then (1 : ℂ) else 1 - 2 * (s : ℂ) ^ 2) • localAxis left b := by
   have hneg : c ^ 2 + (-s) ^ 2 = 1 := by simpa using h
-  rw [reversedAngleChannel_apply, rotationChannel_apply, rotationChannel_apply]
+  rw [reversedAngleChannel_apply]
   cases left <;> cases same <;>
     simp only [localAxis, productRotation, Bool.false_eq_true, ite_false, ite_true, neg_neg,
       conjTranspose_kronecker, ← mul_kronecker_mul, mul_one,
@@ -453,13 +459,6 @@ private theorem product_left_action (axis input : Fin 4) (ht : axis ≠ 0)
       ((c : ℂ) * (s : ℂ) * Complex.I * (leftPauli axis * singletBell input) i j) * he -
       ((s : ℂ)^2 * (angleSign same : ℂ) * (sign axis input : ℂ) * (singletBell input) i j) * hI
 
-private theorem rotation_action (axis : Fin 4) (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) (same : Bool)
-    (A : PairMatrix) :
-    act (rotationChannel axis c s h same) A =
-      productRotation axis c s same * A * (productRotation axis c s same)ᴴ := by
-  unfold rotationChannel act
-  rw [UnitaryReconstruction.conjugation_apply]
-
 private theorem rotation_bell_probability (axis input output : Fin 4) (ht : axis ≠ 0)
     (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) (same : Bool) :
     (bornProbability (act (rotationChannel axis c s h same) (singletBell input))
@@ -468,7 +467,7 @@ private theorem rotation_bell_probability (axis input output : Fin 4) (ht : axis
         if output = input ^^^ axis then 4 * s^2 * (1-s^2)
         else if output = input then 1 - 4 * s^2 * (1-s^2) else 0
       else if output = input then 1 else 0 := by
-  rw [rotation_action]
+  rw [rotationChannel_apply]
   let P := singletBell input
   let A := productRotation axis c s same
   let L := leftPauli axis
@@ -553,7 +552,8 @@ private theorem mix_bell_probability (axis input output : Fin 4) (ht : axis ≠ 
     (bornProbability (act (rotationChannel axis c s h same) (singletBell input))
       (singletBell output)).re := by
   have he := rotation_bell_probability_negate axis input output ht c s h same
-  rw [reversedAngleChannel_apply]
+  rw [reversedAngleChannel_apply, ← rotationChannel_apply axis c s h same,
+    ← rotationChannel_apply axis c (-s) (by simpa using h) same]
   unfold bornProbability at he ⊢
   rw [Matrix.smul_mul, Matrix.add_mul, Matrix.trace_smul, Matrix.trace_add]
   simp only [smul_eq_mul, Complex.mul_re, Complex.add_re]

@@ -21,8 +21,6 @@ open scoped BigOperators Kronecker ComplexOrder CStarAlgebra
 open D5.S3.Quantum.FiniteDimensional (bornProbability qubitX qubitZ)
 open D5.S3.Quantum.Foundation.FiniteStateChannel (QuantumChannel)
 open D5.S3.Quantum.Foundation.FiniteTraceDistance (act)
-open UnitaryReconstruction (conjugation_apply)
-open UnitaryReconstruction.GibbsHiddenProcess (mix_entry)
 open D5.S3.Quantum.Information.EntanglementDistanceBellDiagonalRefutation (bellProjector)
 open D5.S3.Quantum.Information.StabilizerPairLocalUnitaryInequivalence (pauliMatrix)
 open D5.S3.Quantum.QuantumChannels.SicKFidelity.SicKFidelityPauliWeight
@@ -32,8 +30,8 @@ open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell
     universal_pauli_calibration)
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingBiasedBell
   (QubitPair PairMatrix OneQubitMatrix labelledPauli rotation productRotation
-    rotationChannel reversedAngleChannel singletBell bellXorLaw activePair
-    reversed_angle_bell_probability exists_unbalanced_pair)
+    reversedAngleChannel singletBell bellXorLaw activePair twoPointMarginal
+    reversedAngleChannel_apply reversed_angle_bell_probability exists_unbalanced_pair)
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUnequal
   (JointTable HasMarginals xorWeight)
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration
@@ -84,12 +82,10 @@ private theorem reindex_pauliN (a b : Fin 4) :
   rw [Fin.prod_univ_two]
   rfl
 
-private theorem reindex_trace (A : Matrix (QubitIndex 2) (QubitIndex 2) ℂ) :
-    (toPairMatrix A).trace = A.trace := pairBasisIndex.symm.sum_comp fun i => A i i
-
 private theorem reindex_born (A B : Matrix (QubitIndex 2) (QubitIndex 2) ℂ) :
     bornProbability (toPairMatrix A) (toPairMatrix B) = bornProbability A B := by
-  rw [bornProbability, ← map_mul, reindex_trace, bornProbability]
+  rw [bornProbability, ← map_mul, bornProbability]
+  exact pairBasisIndex.symm.sum_comp fun i => (A * B) i i
 
 
 private theorem signed_readout_pair_transfer (Λ : QubitMap 2)
@@ -102,7 +98,9 @@ private theorem signed_readout_pair_transfer (Λ : QubitMap 2)
   rw [signed_readout_eq_transfer]
   let A := pauliN 2 ((finTwoArrowEquiv (Fin 4)).symm (a,b))
   change ((A * Λ A).trace / 4).re = _
-  rw [← reindex_trace (_ * _), map_mul, hP]
+  have htrace : (toPairMatrix (A * Λ A)).trace = (A * Λ A).trace :=
+    pairBasisIndex.symm.sum_comp fun i => (A * Λ A) i i
+  rw [← htrace, map_mul, hP]
   change ((toPairMatrix A * P (toPairMatrix A)).trace / 4).re = _
   dsimp only [A]
   rw [reindex_pauliN, trace_mul_comm]
@@ -128,23 +126,20 @@ private theorem sampledBellLaw_pair (μ : Fin 4 → ℝ) (C : QuantumChannel Qub
   rw [← reindex_born, pairToArrowChannel_matches, reindex_singletBell, reindex_singletBell]
   rfl
 
-noncomputable def halfPairLaw (t : Fin 4) (i : Fin 4) : ℝ :=
-  if i = 0 ∨ i = t then 1 / 2 else 0
-
 private theorem outside_row_zero (t : Fin 4) (m : JointTable)
-    (hm : HasMarginals (halfPairLaw t) (halfPairLaw t) m)
+    (hm : HasMarginals (twoPointMarginal t (1 / 2)) (twoPointMarginal t (1 / 2)) m)
     (i j : Fin 4) (hi : ¬ (i = 0 ∨ i = t)) : m i j = 0 := by
-  have hsum : (∑ j, m i j) = 0 := by simp only [hm.2.1, halfPairLaw, hi, ite_false]
+  have hsum : (∑ j, m i j) = 0 := by simp [hm.2.1, twoPointMarginal, not_or.mp hi]
   exact (sum_eq_zero_iff_of_nonneg (fun j _ => hm.1 i j)).mp hsum j (mem_univ j)
 
 private theorem outside_column_zero (t : Fin 4) (m : JointTable)
-    (hm : HasMarginals (halfPairLaw t) (halfPairLaw t) m)
+    (hm : HasMarginals (twoPointMarginal t (1 / 2)) (twoPointMarginal t (1 / 2)) m)
     (i j : Fin 4) (hj : ¬ (j = 0 ∨ j = t)) : m i j = 0 := by
-  have hsum : (∑ i, m i j) = 0 := by simp only [hm.2.2, halfPairLaw, hj, ite_false]
+  have hsum : (∑ i, m i j) = 0 := by simp [hm.2.2, twoPointMarginal, not_or.mp hj]
   exact (sum_eq_zero_iff_of_nonneg (fun i _ => hm.1 i j)).mp hsum i (mem_univ i)
 
 private theorem sign_on_feasible_entry (t : Fin 4) (ht : t ≠ 0) (m : JointTable)
-    (hm : HasMarginals (halfPairLaw t) (halfPairLaw t) m) (a b i j : Fin 4)
+    (hm : HasMarginals (twoPointMarginal t (1 / 2)) (twoPointMarginal t (1 / 2)) m) (a b i j : Fin 4)
     (ha0 : a ≠ 0) (hb0 : b ≠ 0) (hat : a ≠ t) (hbt : b ≠ t) :
     m i j * (productSign (a,b) (i,j) : ℝ) =
       2 * (if j = i then m i j else 0) - m i j := by
@@ -158,16 +153,16 @@ private theorem sign_on_feasible_entry (t : Fin 4) (ht : t ≠ 0) (m : JointTabl
     simp
 
 private theorem coefficient_half_pair (t : Fin 4) (ht : t ≠ 0) (m : JointTable)
-    (hm : HasMarginals (halfPairLaw t) (halfPairLaw t) m) (a b : Fin 4)
+    (hm : HasMarginals (twoPointMarginal t (1 / 2)) (twoPointMarginal t (1 / 2)) m) (a b : Fin 4)
     (ha0 : a ≠ 0) (hb0 : b ≠ 0) (hat : a ≠ t) (hbt : b ≠ t) :
     coefficient m (a,b) = 2 * xorWeight m 0 - 1 := by
   have total : (∑ i, ∑ j, m i j) = 1 := by
     simp_rw [hm.2.1]
     fin_cases t
     · exact (ht rfl).elim
-    · norm_num [halfPairLaw, Fin.sum_univ_four]
-    · norm_num [halfPairLaw, Fin.sum_univ_four]
-    · norm_num [halfPairLaw, Fin.sum_univ_four]
+    · norm_num [twoPointMarginal, Fin.sum_univ_four]
+    · norm_num [twoPointMarginal, Fin.sum_univ_four]
+    · norm_num [twoPointMarginal, Fin.sum_univ_four]
   have hdiag : (∑ i, m i i) = xorWeight m 0 := by
     norm_num [xorWeight, xor_table, xorTable, Fin.sum_univ_four]
   unfold coefficient
@@ -222,30 +217,16 @@ private theorem quarterRotation_eq (axis : Fin 4) (reverseAngle : Bool) :
   simp only [productRotation, ite_true, hfactor, quarterOperator, Matrix.smul_kronecker,
     Matrix.kronecker_smul, smul_smul, ← pow_two, hq]
 
-set_option maxHeartbeats 500000 in
 private theorem quarterChannel_apply (axis : Fin 4) (A : PairMatrix) :
     act (quarterRotationChannel axis) A =
       (1 / 2 : ℂ) • ((quarterOperator axis false * A * (quarterOperator axis false)ᴴ) +
         (quarterOperator axis true * A * (quarterOperator axis true)ᴴ)) := by
-  have hbranch (reverseAngle : Bool) (h :
-      quarter ^ 2 + (if reverseAngle then -quarter else quarter) ^ 2 = 1) :
-      act (rotationChannel axis quarter (if reverseAngle then -quarter else quarter) h true) A =
-        quarterOperator axis reverseAngle * A * (quarterOperator axis reverseAngle)ᴴ := by
-    calc
-      _ = productRotation axis quarter (if reverseAngle then -quarter else quarter) true *
-            A * (productRotation axis quarter (if reverseAngle then -quarter else quarter) true)ᴴ :=
-        by exact conjugation_apply _ _
-      _ = _ := by rw [quarterRotation_eq]
-  unfold quarterRotationChannel reversedAngleChannel
-  ext i j
-  rw [mix_entry]
-  have hpos := hbranch false quarter_circle
-  have hneg := hbranch true (by simpa using quarter_circle)
-  simp only [Bool.false_eq_true, ite_false, ite_true] at hpos hneg
+  rw [quarterRotationChannel, reversedAngleChannel_apply]
+  have hpos := quarterRotation_eq axis false
+  have hneg := quarterRotation_eq axis true
+  change productRotation axis quarter quarter true = quarterOperator axis false at hpos
+  change productRotation axis quarter (-quarter) true = quarterOperator axis true at hneg
   rw [hpos, hneg]
-  simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, Complex.ofReal_div,
-    Complex.ofReal_one, Complex.ofReal_ofNat, Complex.ofReal_sub]
-  ring
 
 private theorem quarterFactor_trace (axis a : Fin 4) (ht : axis ≠ 0) (reverseAngle : Bool) :
     ((quarterFactor axis reverseAngle * labelledPauli a * (quarterFactor axis reverseAngle)ᴴ) *
@@ -280,13 +261,13 @@ private theorem signed_quarter (axis a b : Fin 4) (ht : axis ≠ 0) :
 private theorem localLaw_quarter (axis : Fin 4) (ht : axis ≠ 0) (left : Bool) :
     tomographicLaw (fun a => if left then signedReadout (matrixOfChannel (pairToArrowChannel
       (quarterRotationChannel axis))) a 0 else signedReadout (matrixOfChannel (pairToArrowChannel
-      (quarterRotationChannel axis))) 0 a) = halfPairLaw axis := by
+      (quarterRotationChannel axis))) 0 a) = twoPointMarginal axis (1 / 2) := by
   funext i
   unfold tomographicLaw
   cases left <;> simp only [Bool.false_eq_true, ite_false, ite_true, signed_quarter axis _ _ ht,
     true_or, true_and, and_true] <;> rw [Fin.sum_univ_four]
   all_goals
-    fin_cases axis <;> fin_cases i <;> norm_num [halfPairLaw, sign, Fin.sum_univ_four] at *
+    fin_cases axis <;> fin_cases i <;> norm_num [twoPointMarginal, sign, Fin.sum_univ_four] at *
 
 private theorem signed_cross_quarter (axis a b : Fin 4)
     (ht : axis ≠ 0) (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) :
@@ -344,7 +325,7 @@ theorem uniform_bell_sampling_cycle_iff (μ : Fin 4 → ℝ) (total : ∑ a, μ 
       let Λ := matrixOfChannel (calibrationWitnessChannel axis)
       let p := tomographicLaw (fun a => signedReadout Λ a 0)
       let r := tomographicLaw (signedReadout Λ 0)
-      p = halfPairLaw axis ∧ r = halfPairLaw axis ∧ q0 axis ≠ 1 / 2 ∧
+      p = twoPointMarginal axis (1 / 2) ∧ r = twoPointMarginal axis (1 / 2) ∧ q0 axis ≠ 1 / 2 ∧
         ∀ reverse, ∃ k, avoidsAxis axis (observedCycle reverse k) ∧
           signedReadout Λ (observedCycle reverse k).1 (observedCycle reverse k).2 = 0 ∧
           ∀ m : JointTable, HasMarginals p r m → xorWeight m = sampledBellLaw μ Λ →
@@ -356,16 +337,16 @@ theorem uniform_bell_sampling_cycle_iff (μ : Fin 4 → ℝ) (total : ∑ a, μ 
         let Λ := matrixOfChannel (calibrationWitnessChannel axis)
         let p := tomographicLaw (fun a => signedReadout Λ a 0)
         let r := tomographicLaw (signedReadout Λ 0)
-        p = halfPairLaw axis ∧ r = halfPairLaw axis ∧ q0 axis ≠ 1 / 2 ∧
+        p = twoPointMarginal axis (1 / 2) ∧ r = twoPointMarginal axis (1 / 2) ∧ q0 axis ≠ 1 / 2 ∧
           ∀ reverse, ∃ k, avoidsAxis axis (observedCycle reverse k) ∧
             signedReadout Λ (observedCycle reverse k).1 (observedCycle reverse k).2 = 0 ∧
             ∀ m : JointTable, HasMarginals p r m → xorWeight m = sampledBellLaw μ Λ →
               coefficient m (observedCycle reverse k) = 2 * q0 axis - 1 := by
     obtain ⟨axis, ht, hcut⟩ := exists_unbalanced_pair μ total hn
     let Λ := matrixOfChannel (calibrationWitnessChannel axis)
-    have hp : tomographicLaw (fun a => signedReadout Λ a 0) = halfPairLaw axis :=
+    have hp : tomographicLaw (fun a => signedReadout Λ a 0) = twoPointMarginal axis (1 / 2) :=
       localLaw_quarter axis ht true
-    have hr : tomographicLaw (signedReadout Λ 0) = halfPairLaw axis :=
+    have hr : tomographicLaw (signedReadout Λ 0) = twoPointMarginal axis (1 / 2) :=
       localLaw_quarter axis ht false
     refine ⟨axis, ht, hp, hr, (hq axis ht).trans_ne hcut, ?_⟩
     intro reverse

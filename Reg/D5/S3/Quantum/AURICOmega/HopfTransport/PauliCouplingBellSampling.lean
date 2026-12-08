@@ -13,6 +13,7 @@ open _root_.D5.S3.Quantum.QuantumChannels.SicKFidelity.SicKFidelityPauliWeight (
 open _root_.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell
   (matrixOfChannel signedReadout tomographicLaw)
 open _root_.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingBellSampling
+open _root_.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingBiasedBell (twoPointMarginal)
 open _root_.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUnequal (JointTable HasMarginals xorWeight)
 open _root_.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration (coefficient observedCycle)
 
@@ -46,7 +47,7 @@ abbrev bellArena : Arena where
       let Λ := matrixOfChannel (calibrationWitnessChannel axis)
       let p := tomographicLaw (fun a => signedReadout Λ a 0)
       let r := tomographicLaw (signedReadout Λ 0)
-      p = halfPairLaw axis ∧ r = halfPairLaw axis ∧ q0 axis ≠ 1 / 2 ∧
+      p = twoPointMarginal axis (1 / 2) ∧ r = twoPointMarginal axis (1 / 2) ∧ q0 axis ≠ 1 / 2 ∧
         ∀ reverse, ∃ k, avoidsAxis axis (observedCycle reverse k) ∧
           signedReadout Λ (observedCycle reverse k).1 (observedCycle reverse k).2 = 0 ∧
           ∀ m : JointTable, HasMarginals p r m → xorWeight m = sampledBellLaw μ Λ →

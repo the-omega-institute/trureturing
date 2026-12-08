@@ -248,4 +248,104 @@ def transitionRegistration :
   familyRecord := none
   options := #[] }
 
+namespace ReversedAngleAction
+
+open Matrix
+
+private abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature
+    (Σ _ : Fin 4, Σ _ : ℝ, Σ _ : ℝ, Bool) (fun _ => PairMatrix) (fun _ => PairMatrix)
+
+private def averageConjugations (axis : Fin 4) (c s : ℝ) (same : Bool)
+    (probe : PairMatrix) : PairMatrix :=
+  (1 / 2 : ℂ) •
+    (productRotation axis c s same * probe * (productRotation axis c s same)ᴴ +
+      productRotation axis c (-s) same * probe * (productRotation axis c (-s) same)ᴴ)
+
+private def actual : Realization signature :=
+  realize signature (fun _ ⟨axis, c, s, same⟩ probe => averageConjugations axis c s same probe)
+    (fun e => nomatch e)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law model := ∀ (axis : Fin 4) (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1)
+      (same : Bool) (probe : PairMatrix),
+    act (reversedAngleChannel axis c s h same) probe =
+      model.readout () ⟨axis, c, s, same⟩ probe
+
+private theorem average_at_identity (probe : PairMatrix) :
+    averageConjugations 0 1 0 true probe = probe := by
+  rw [averageConjugations]
+  have hlocal : _root_.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingBiasedBell.rotation
+      0 1 0 = 1 := by
+    simp [_root_.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingBiasedBell.rotation]
+  have hrotation : productRotation 0 1 0 true = 1 := by
+    simp [productRotation, hlocal]
+  rw [neg_zero, hrotation]
+  simp only [conjTranspose_one, one_mul, mul_one]
+  module
+
+private theorem rejects_zero : ¬ arena.Law rejected := by
+  intro law
+  have hc : (1 : ℝ)^2 + 0^2 = 1 := by norm_num
+  have hz := law 0 1 0 hc true (1 : PairMatrix)
+  change act (reversedAngleChannel 0 1 0 hc true) (1 : PairMatrix) = 0 at hz
+  rw [reversedAngleChannel_apply] at hz
+  change averageConjugations 0 1 0 true (1 : PairMatrix) = 0 at hz
+  rw [average_at_identity] at hz
+  exact one_ne_zero hz
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨⟨0, 1, 0, true⟩, 0, 1, ?_⟩
+  change averageConjugations 0 1 0 true 0 ≠ averageConjugations 0 1 0 true 1
+  rw [average_at_identity, average_at_identity]
+  exact zero_ne_one
+
+def source : Registration arena (type_of% @reversedAngleChannel_apply) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@reversedAngleChannel_apply, rejected, rejects_zero⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejects_zero
+  dependence := dependence
+
+def audit :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@reversedAngleChannel_apply) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingBiasedBell.reversedAngleChannel_apply.audit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingBiasedBell.ReversedAngleAction.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature
+    (fun _ ⟨axis, c, s, same⟩ probe => averageConjugations axis c s same probe) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingBiasedBell
+    definition := none
+    coordinates := #[0, 1, 2, 4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "arg"]
+      stateBinder := 5
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ReversedAngleAction
+
 end Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingBiasedBell
