@@ -63,11 +63,13 @@ theorem cap_bound (cap N : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → E
 
 /-- The upper endpoint is exclusive. Zero denotes a rejected read or one
     that cannot realize a matching through the designated diagonal slot. -/
-def limit (c : Fin 3) (p : Ray) : ℕ :=
-  match (primitiveRead 18 p).bind (unpack c) with
+def wordLimit (c : Fin 3) (w : Word) : ℕ :=
+  match unpack c w with
   | none => 0
   | some gs =>
     if rare∈labels gs ∧ (labels gs).Nodup then cost c (List.ofFn (gatesFor (shadow gs))) else 0
+
+def limit (c : Fin 3) (p : Ray) : ℕ := ((primitiveRead 18 p).map (wordLimit c)).getD 0
 
 def pool (cap : ℕ) (c : Fin 3) :=
   (Finset.Iic ((cap,cap,cap) : Ray)).filter (fun p => cap<limit c p)
@@ -84,7 +86,7 @@ theorem required (cap : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entr
   let w := IntervalBlueprintSlots.word (SortedRayRecords.blocksFor c (gatesOf a))
   have read : primitiveRead 18 (address c (gatesOf a))=some w := (primitive_iff ..).mpr
     ⟨by simp [w,SortedRayRecords.size,gatesOf],rfl⟩
-  simpa [limit,read,w,unpack,SortedRayRecords.parse_word,SortedRayRecords.gates_blocksFor,contains,clean a (by with_reducible exact ha)]
+  simpa [limit,wordLimit,read,w,unpack,SortedRayRecords.parse_word,SortedRayRecords.gates_blocksFor,contains,clean a (by with_reducible exact ha)]
     using before_repeat cap c ws row e q eq a (by with_reducible exact ha)
 
 /-- A compact certificate can supply an upper bound for the number of live
