@@ -1,0 +1,18 @@
+/- GID: D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne/Degree73/Batch1
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Analytic/Polynomial/DencilEndpointFinite73.endpoint_minimum_degree_73; instance=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne/Degree73.degree_73_checked
+   digest: Check degree-73 parameter rows 0 through 36. -/
+import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree73.Tables
+import D5.S3.Analytic.Polynomial.DencilEndpointEntryBatch
+
+namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum.Degree73
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem batch_1_checked : endpointBatch 73 8 0 37 = true := by
+  dencil_packed_entry_batch tables 73 8 0 37
+
+end D5.S3.Analytic.Polynomial.DencilEndpointMinimum.Degree73
