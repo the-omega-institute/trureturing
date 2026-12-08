@@ -428,7 +428,7 @@ PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触�
 | 入口 | 义务 |
 |---|---|
 | `make -C tools test TEST_PROJECT=tools/tests/<项目>/<项目>.csproj` | locked restore/build、该项目完整测试与 `StrataLint.TestEvidence` 的 owner 程序集及真实成功 TRX 校验；证据工具只引用 Engineering 与 Runtime；缺失结果、失败或 infrastructure hang guard 不能记成功。 |
-| `make -C tools selftest` | 执行 selftest 的放行与拒绝判据。 |
+| `make selftest` | 执行 selftest 的放行与拒绝判据。 |
 | `make -C tools compile-proof PROOF=capability-proof` / `PROOF=banned-api-proof` | 构建并调用 `StrataLint.TestEvidence` 验证预期的编译拒绝及具名诊断，任意编译失败不替代反证；CLI 的同名入口复用该实现。 |
 | `make lean-report-scoped LEAN_TARGETS="<点分模块名>"` | 生成指定模块及其编译依赖的报告。 |
 | `check-source --current [--protected-base <40-hex-sha>]` | 仅运行报告前的源码前置子集：SL-003 current 容量与 SL-015 路径/组合保护；显式 base 时另取原 delta affectedness 与容量核心。PR 与 push 在有可读基线且命中源码 delta 范围时传入 base。 |
@@ -436,6 +436,8 @@ PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触�
 | `check-delta --protected-base SHA --changed-paths-from FILE [--scoped-reports-from FILE]` | 根据固定基线及变更范围验证跨树保护、首次冻结、棘轮及候选测试拓扑。 |
 | `.github/scripts/scribe-content-checks.sh REPORT SCRIBE_DLL PATHS_FILE TARGETS_FILE` | 根据目标模块和变更路径读取定向报告，核验所选文档的 Describe 与 Markdown。 |
 | `filemap-conform` | 独立核对当前 FILEMAP、路径、producer/verifier 与生成物契约。 |
+
+准入程序读取 `Meta/admission-selftest/source.json` 选择治理源码，并按其中的 `inventory_sha256` 核验清单。
 
 `make test` 使用相对 BASE 的变更运行定向 check-current。`make gate BASE=<sha> [PURPOSE=pull-request|push]` 与 `local-harness-gate.sh --base <ref> [--purpose ...]` 消费 `Meta/ci-units.json` 中唯一的 `CI_UNITS` 与执行声明，通过同一个 `ci_checks.py` 运行所有适用单元、实际子检查、互补测试过滤器和 TRX 校验。默认 purpose 为 pull-request。两种 purpose 对相同路径选择相同单元、定向 Lean 检查与源码 delta 检查。`make gate-plan` 只输出选择与身份，不声称执行成功。`make -C tools check-fast` 只提供快速 .NET 结构反馈，不声称 Lean 或完整准入通过。不同程序仍可独立运行；本地检查不能替代远端 required checks。
 
