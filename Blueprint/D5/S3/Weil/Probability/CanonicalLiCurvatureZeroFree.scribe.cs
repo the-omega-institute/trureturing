@@ -43,7 +43,7 @@ internal sealed class CanonicalLiCurvatureZeroFreeDocument : IScribeDocumentDefi
                 StatementSource.FromAuthor(Imp(AllPositive, RH)), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The sole arithmetic premise is positivity at every original Toeplitz order. No supplied Li criterion, arbitrary recurrence, representing measure or zero-measure identity is used."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("not-rh-forces-canonical-curvature-failure"),
-                DeclarationHandle.Create(Prefix + "not_rh_forces_canonical_curvature_failure"), H("A finite-order obstruction under failure of RH"),
+                DeclarationHandle.Create(Prefix + "not_rh_forces_canonical_curvature_failure"), H("A right-half-strip obstruction at finite order"),
                 StatementSource.FromAuthor(Imp(new Formula.Not(RH), Exists("N", Natural,
                     new Formula.Not(Positive)))), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The contrapositive guarantees a failing finite matrix order without supplying a cutoff or turning finite successful tests into a proof."))), DescribeRole.Theorem))));

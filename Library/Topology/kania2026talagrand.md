@@ -957,3 +957,26 @@ construction. In the pointwise-quotient problem it applies to the
 evaluation map on convergent block-average tests when its fibres are
 finite. Finiteness of the fibres of that specific evaluation map remains
 open.
+
+## The weak-star closure obstruction for pointwise quotients
+
+An infinite-dimensional Hausdorff metrizable quotient of the pointwise
+function space on the actual CH Talagrand compactum would give a
+countably infinite-dimensional relatively weak-star closed subspace $E$
+of its finitely supported signed measures. For each fixed support bound,
+the measures in $E$ satisfying that bound span a finite-dimensional
+space. The Grothendieck and Schur properties turn the weak-star compact
+bounded-support strata into norm-compact strata. An infinite delta system
+of supports would supply a norm-separated sequence in one such stratum.
+
+After thinning a disjointly supported norm-one sequence in $E$, every
+free-ultrafilter limit in the signed dual ball has infinite support.
+The absence of a copy of $\beta\mathbb N$ in that ball then forces two
+distinct free ultrafilters to have the same limit. These results leave
+open whether $E$ exists on the actual CH space. Kania–Kąkol obtain a
+point-mass difference in the closure of a candidate $E$ on their separate
+diamond compactum by constructing compatible limits localized to every
+clopen at the splitting stage.
+
+[Proofs and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1429)
+[Kania–Kąkol, Theorem A and Lemma 6.1](https://arxiv.org/abs/2609.19351v2)

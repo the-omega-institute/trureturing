@@ -34,7 +34,7 @@ private theorem increment : ∀ r : ZMod 27,
 private theorem deficit_even : ∀ r : ZMod 27, nineteenDeficit r % 2 = 0 := by
   decide +kernel
 
-private theorem formula (t : ℕ) :
+theorem formula (t : ℕ) :
     19 * t - nineteenDeficit (t : ZMod 27) =
       19 * (t - t % 27) + (t % 27) ^ 2 -
         8 * max 0 (max (t % 27 - 9) (2 * (t % 27) - 27)) := by
@@ -45,7 +45,7 @@ private theorem formula (t : ℕ) :
   have := Nat.mod_le t 27
   omega
 
-private theorem cube_upper (D C : Finset Cube) (hD : D.card = 19) :
+theorem cube_upper (D C : Finset Cube) (hD : D.card = 19) :
     shiftTripleCount D C + nineteenDeficit (C.card : ZMod 27) ≤ 19 * C.card := by
   have hC : C.card < 28 := (C.card_le_univ.trans_eq card_cube).trans_lt (by decide)
   have hOcc := (by decide +kernel : ∀ m : Fin 28,

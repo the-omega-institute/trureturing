@@ -731,6 +731,245 @@ even when the complementary domains themselves have
 nonvanishing diameters.
 [Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7359930391)
 
+## Universal realization by carpet homeomorphisms
+
+Every nonempty closed subset \(A\) of a Sierpiński carpet is
+the exact global Milnor attractor for every full-support Borel
+probability and the exact generic limit set of one homeomorphism.
+The homeomorphism fixes \(A\) pointwise and every omega-limit
+set is contained in \(A\). Every neighborhood of a point of
+\(A\) receives singleton limits from a nonempty relatively open
+set of starting points. The singleton can be chosen the same for
+all those starting points when the neighborhood misses the
+relative interior of \(A\). This settles the Sierpiński carpet case
+of the one-dimensional classification and homeomorphism questions
+in §6.5.
+
+In the Moore quotient by the unmarked disks, connect the
+peripheral saturation by minimum-distance bridges between nested
+finite clopen chain classes. Cut minimality keeps the open bridges
+disjoint. Exterior collar deformations route each bridge endpoint
+on a marked gap to an endpoint in \(A\). A relative Baire
+perturbation keeps all bridges away from the collapsed holes. The
+result is a continuum with locally isolated Jordan arcs outside
+\(A\) on its complementary boundaries.
+
+Each complementary domain has ideal boundary arcs over its regular
+sides. Prescribe the same physical flow on both sides of a bridge.
+A translation in half-plane coordinates produces strips with
+singleton physical limits. Angular limits on those strips suffice
+for the invariant null family of holes. One continuous time change
+controls the displacement near \(A\), including at nontrivial
+prime-end impressions. Relative Whyburn matching transfers the
+invariant model to the original carpet, fixing the boundary of every
+region. The matching uses Youngs approximation on compact annuli
+and the prescribed-boundary version of Whyburn's theorem on disk
+carpets inside the lifted triangles.
+[Iwaniec–Onninen, Theorem 2.1](https://arxiv.org/abs/1505.06439)
+[Dijkstra–Visser, Theorem 2.3](https://doi.org/10.4064/fm207-1-1)
+
+[Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7361103026)
+
+## Milnor attractors on the Menger curve
+
+For every prescribed finite nonempty subset \(A\) of a Menger
+curve, one homeomorphism fixes \(A\) pointwise and every forward
+orbit converges to a point of \(A\). Each point of \(A\) has a
+nonempty open basin. Thus \(A\) is both the exact global Milnor
+attractor for every full-support Borel probability and the exact
+generic limit set.
+
+Use a finite target in the invariant carpet model. Its ordinary
+peripheral disks are translated in doubly infinite null families
+and each witness strip contains one of the disks. Attach a null
+family of Menger copies to the ordinary peripheral circles and
+shift each copy along with its attaching circle. Each orbit in
+a copy stays asymptotic to a seam orbit, and the copy off its
+seam supplies an open witness. The attached space is a
+one-dimensional Peano continuum without local cut points or
+planar neighborhoods, so Anderson's characterization applies.
+Mayer–Oversteegen–Tymchatyn extension transports the fixed target
+by conjugacy.
+
+For a closed non-locally-separating set homeomorphic to a compact
+subset of a circle, use a copy of the target on the outer circle
+of the standard carpet. The outer circle is non-locally-separating,
+as seen by deleting its sides from the local grid skeletons. The
+action transfers by the same attachment, with every omega-limit
+contained in the target and an open singleton witness for every
+target neighborhood. The one-point case follows from Levitt's proper
+action on the complement of the point.
+[Finite targets](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7362128355)
+[Non-locally-separating circle targets](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7362326452)
+[Levitt, §4](https://www.mathnet.ru/eng/tm/v244/p305)
+
+### Zero-dimensional targets and boundaries
+
+Every nonempty closed zero-dimensional subset \(A\) of a Menger
+curve has the same global realization, even when its embedding
+separates the curve. Every forward orbit converges to an individual
+point of \(A\). In each neighborhood of a target point, there is a
+singleton approached from a nonempty open set of starting points.
+
+Replace each open component of the complement by its Freudenthal
+end compactification. It is a Menger curve with a zero-dimensional,
+non-locally-separating end set. Nested connected closures assign
+every end a single point of \(A\). The end dynamics fixes the end
+set pointwise, so it descends through this endpoint map. Distinct
+component closures are null, since any nondegenerate Hausdorff
+limit would be a continuum inside \(A\). This gives a global
+pasting, and the local open witnesses descend through the dense
+open complementary components. The same proof applies when the
+boundary of \(A\) is zero-dimensional. It uses the identity on the
+interior, where each starting point has its own singleton limit.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7362440149)
+
+### Graph-embeddable closed targets
+
+A nonempty closed non-locally-separating subset that embeds in a
+finite graph can be fixed pointwise and realized as the exact global
+Milnor attractor for every full-support measure and the exact generic
+limit set by the same Menger-curve homeomorphism. Every orbit converges
+to an individual target point in each time direction. The class
+includes disconnected targets and nonplanar finite graphs.
+
+Take a finite graph containing the target and a one-ended half-plane
+grid. The grid translation supplies the motion toward infinity. On
+edge gaps of the target, the graph coordinate flows toward an endpoint.
+A monotone staircase gives positive-width strips with shared limits
+at a dense set of target labels. Put a null family of moving holes
+inside the rectangular faces and attach Menger copies along their
+boundaries. Grid tails stay connected locally at infinity after path
+detours around the holes. This keeps the target non-locally-separating
+and lets the prescribed embedding be recovered by the
+Mayer–Oversteegen–Tymchatyn extension theorem.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7363586712)
+
+### Non-locally-separating Peano continua
+
+Every nonempty closed nowhere dense non-locally-separating Peano
+continuum in a Menger curve is a prescribed target for the same
+measure and category realization. The forward and backward limits
+of each orbit coincide at a point of the target.
+
+Choose geodesics consistently by lexicographic minimization of their
+arclength integrals. Their pairwise intersections are connected,
+so finite unions can be subdivided into graphs. An increasing
+sequence of such graphs approximates short paths near the target.
+Over each successive row of the half-plane grid, use its finite
+approximation. The staircase coordinates are the identity at grid
+vertices, allowing neighboring rows to use different graphs.
+The local paths persist after detours along the moving hole circles.
+The null Menger attachments then give the prescribed realization.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7363800891)
+
+### Arbitrary non-locally-separating closed targets
+
+Every nonempty closed nowhere dense non-locally-separating subset
+of a Menger curve is a prescribed target for the same simultaneous
+measure and category realization. The target can be disconnected
+or fail to be locally connected. Every point converges to a target
+point in each time direction, and the two limits can differ.
+
+Add short free edges between points of successive finite nets of
+the target. The path metric is comparable to the original metric
+on those net points, and its compact completion adds only their
+limits in the target. Move points of each extra edge toward its
+endpoint. Chosen geodesics between target points traverse each
+extra edge in full, so the finite graph approximations remain
+invariant under this motion. The staircase lifts the edge motion
+on all grid layers, and its quantile is the identity at the grid
+vertices. This gives compatible maps on neighboring grid layers
+and null disk orbits in either time direction. The original closed
+target remains non-locally-separating after the null Menger
+attachments and can be identified with the prescribed embedding.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7364048899)
+
+### Locally separating targets with finitely many local approaches
+
+Let a nonempty closed target have arbitrarily small ambient
+neighborhoods at every boundary point whose complements of the
+target have finitely many connected components. One homeomorphism
+of the Menger curve fixes the prescribed target pointwise and
+realizes it for every full-support probability and for category.
+Every orbit has a singleton limit in each time direction.
+
+For each complementary component use the Mazurkiewicz distance,
+defined by the infimum of diameters of connected sets joining
+two points within the component. The finite approach hypothesis
+gives a compact completion. Its resolved neighborhoods have
+connected complements of the added boundary, and the projection
+onto the original component closure has zero-dimensional fibers.
+Dimension lowering and Anderson's theorem identify the completion
+as a Menger curve. Its added boundary is non-locally-separating.
+The realizing dynamics descends through the projection and pastes
+over the finitely many component closures. The same argument applies
+to a null family of closures if each component is finitely connected
+at its boundary.
+
+Identifying two disjoint non-locally-separating copies of a
+nondegenerate Peano continuum in a Menger curve produces examples
+with a locally separating target and connected complement.
+[Björn–Björn–Shanmugalingam, Theorem 1.1](https://arxiv.org/abs/1311.5122)
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7365978166)
+
+### Exact obstruction to compact boundary resolution
+
+For a proper connected open domain of a Menger curve, Property S,
+the existence of finite connected covers of arbitrarily small
+ambient diameter, is equivalent to a compact Menger resolution with
+non-locally-separating remainder and a continuous map back to the
+original closure restricting to the identity on the domain.
+
+In the standard Menger cube, take the closed target given by
+the plane slices at first coordinate zero and the negative powers
+of three, restricted to second coordinate at least one half.
+It is nowhere dense, one-dimensional and locally separating.
+The complement component containing the bottom edge contains
+points at the top of infinitely many vertical segments. Any
+connected subset joining two such points must cross one of the
+slices below its target part, giving ambient diameter at least
+one half. This precludes every compact non-locally-separating
+boundary resolution over that component. The actual dynamics
+for this prescribed target remain an open question.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7366244387)
+
+### Winding obstruction to proper dynamics on the slit-comb
+
+For the preceding slit-comb target in the standard Menger cube,
+the loop around the deleted square \( (1/9,2/9)^2 \) in the
+bottom face gives a circle-valued winding map \(p\). The map has
+degree one on that loop, and its image on points with second
+coordinate greater than one third lies in an open semicircle.
+If a target-preserving homeomorphism has an iterate whose
+composition with \(p\) is homotopic to \(p\), infinitely many
+iterates of the compact loop meet the same compact subset of
+the complement. Thus every proper cyclic action on the
+complement has an infinite orbit of this homotopy class and
+uniform displacement at least one eighteenth for every
+nonzero iterate.
+
+The raw inner-diameter completion is itself not locally
+compact over the foot of the limiting slit, and the projection
+omits its upper part. The general Milnor realization question
+for the slit-comb remains open.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7367136141)
+
+## Nonplanar spaces with no singleton homeomorphism realization
+
+Attach \(k\ge 2\) carpets to a Menger core along disjoint embedded
+circles, using one peripheral circle from each carpet. The resulting
+one-dimensional Peano continuum has no local cut points. Its planar
+open locus has exactly \(k\) components, with closures the attached
+carpets. Every homeomorphism therefore permutes these compact
+regions. Each has nonempty interior, and a power preserves it.
+For a singleton outside one of the regions, every orbit starting in
+that region has an omega-limit point there. The singleton basin thus
+misses a nonempty open set for every homeomorphism. The Menger core
+itself can be realized by applying the peripheral-circle attraction
+inside each carpet and fixing the core.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7361744492)
+
 ## Smooth flow realization on closed manifolds
 
 On a closed connected smooth manifold of any dimension,

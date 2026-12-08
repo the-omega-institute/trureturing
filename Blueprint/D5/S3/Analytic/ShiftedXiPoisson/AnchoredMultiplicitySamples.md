@@ -32,8 +32,23 @@ At finite support the exact coefficient is linear in the M real weights. If the 
 
 This gives a lower bound for exact samples with a known support bound and unconstrained total mass. The matching upper bound uses the sample at zero. Quantitative bounds for inversion under observation error require estimates for the chosen sample locations.
 
+**Theorem 1.3 (Consecutive Cauchy moments).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredMultiplicitySamples.moment_succ_recurrence`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredMultiplicitySamples.moment_succ_recurrence` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every integer j at least one, let I(j) be the integral of (1 + u²)⁻ʲ over the real line. The identity 2j I(j + 1) = (2j − 1) I(j) determines all such moments from I(1) = π.
+
+The derivative of u(1 + u²)⁻ʲ is the difference of the two integrands with their stated coefficients. The primitive tends to zero at either end of the real line. The full-line fundamental theorem of calculus gives the recurrence.
+
 ## References
 
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredMultiplicitySamples.anchored_samples_identify`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredMultiplicitySamples.fewer_samples_collision`
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredMultiplicitySamples.moment_succ_recurrence`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/MultiplicityInversion](MultiplicityInversion.md)

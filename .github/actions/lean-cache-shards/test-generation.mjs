@@ -53,9 +53,9 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
     if (options?.lookupOnly) {
       assert.deepEqual(prefixes, [key]);
       if (process.env.LOOKUP_SERVICE_FAILURE) throw new Error('HTTP 503 Service Unavailable');
-      return process.env.LOOKUP_RESULT || fs.readdirSync(process.env.CHECKPOINT_STORE).find(candidate => candidate.startsWith(key));
+      return process.env.LOOKUP_RESULT || fs.readdirSync(process.env.CHECKPOINT_STORE).find(candidate => !candidate.includes(".") && candidate.startsWith(key));
     }
-    assert.deepEqual(prefixes, []);
+    assert.deepEqual(prefixes, key.includes("-retry-") ? [] : [key + "-retry-"]);
     if (throttleOnce(storage, "get")) return undefined;
     if (process.env.RESTORE_DIAGNOSTIC) {
       require("@actions/core")[process.env.RESTORE_DIAGNOSTIC]("cache service failure");
@@ -70,9 +70,11 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
       fs.renameSync(storage + ".reserved", storage);
       return undefined;
     }
-    if (!fs.existsSync(storage)) return undefined;
-    fs.copyFileSync(storage, paths[0]);
-    return key;
+    const matched = fs.existsSync(storage) ? key : fs.readdirSync(process.env.CHECKPOINT_STORE)
+      .find(candidate => prefixes.some(prefix => candidate.startsWith(prefix)));
+    if (!matched) return undefined;
+    fs.copyFileSync(checkpointStorage(paths, matched), paths[0]);
+    return matched;
   }
   if (paths[0].startsWith("build/lean-cache/modules/")) {
     const storage = key + "." + paths[0].split("/")[3];
@@ -109,6 +111,16 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
 exports.saveCache = async function(paths, key) {
   if (key.startsWith("lean-compiler-")) {
     const storage = checkpointStorage(paths, key);
+    if (key === process.env.ORPHAN_KEY) {
+      const core = require("@actions/core");
+      if (!fs.existsSync(storage + ".busy")) {
+        fs.writeFileSync(storage + ".busy", "");
+        core.warning("uploadCacheArchiveSDK: internal error uploading cache archive: The server is busy.");
+      } else {
+        core.warning("Unable to reserve cache: another job may be creating this cache.");
+      }
+      return -1;
+    }
     if (throttleOnce(storage, "put")) return -1;
     if (fs.existsSync(storage) || fs.existsSync(storage + ".reserved")) return -1;
     fs.copyFileSync(paths[0], storage, fs.constants.COPYFILE_EXCL);
@@ -162,6 +174,26 @@ exports.saveCache = async function(paths, key) {
       encoding: 'utf8', cwd: root, env: { ...env, GITHUB_EVENT_NAME: event },
     });
   return { root, requests, run, env };
+}
+
+async function compilerUnitFixture(t) {
+  const workspace = await fixture(t);
+  await writeFile(join(workspace.root, 'bin', 'mise'), `#!/usr/bin/env node
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const args = process.argv.slice(2);
+const root = process.cwd();
+assert.deepEqual(args.slice(0, -4), [
+  '-C', 'Meta/compiler-assigned-units', 'exec', 'http:trureturing-compiled-judge-runtime',
+  '--', '/usr/bin/env', '-C', root, 'trureturing-compiled-judge-runtime', '--host-root', root, 'compiler-units',
+]);
+const [plan, assignment, receipts, output] = args.slice(-4);
+const child = spawnSync('python3', ['-B', 'tools/scripts/worktree/lean_module_cache.py', 'compiler-units',
+  '--plan', plan, '--assignment', assignment, '--receipts', receipts, '--output', output], { stdio: 'inherit' });
+if (child.error) throw child.error;
+process.exit(child.status ?? 1);
+`, { mode: 0o755 });
+  return workspace;
 }
 
 test('protected dev CI receives its Omega upload receipt before the bytes become visible to a PR', async t => {
@@ -323,7 +355,7 @@ test('publisher verifies compiler receipts once and waits for cache throttling o
 });
 
 test('assigned compiler workers read parent receipts and legacy workers discover their own', async t => {
-  const { root, env } = await fixture(t);
+  const { root, env } = await compilerUnitFixture(t);
   const key = '1'.repeat(64);
   const receipts = JSON.stringify({ [key]: { sha256: digest, bytes: 16, version: 'test-checkpoint' } });
   env.GITHUB_EVENT_PATH = join(root, 'dispatch-event.json');
@@ -377,6 +409,26 @@ esac
     assert.ok(failed.stderr.includes(warning));
   }
   await assert.rejects(readFile(join(root, 'received-receipts.json')), { code: 'ENOENT' });
+});
+
+test('historical compiler jobs use the protected checkpoint CLI and the pinned assignment action', async t => {
+  const { root, env } = await fixture(t);
+  const dir = join(root, '.github/actions/lean-cache-shards');
+  await mkdir(dir, { recursive: true });
+  const entry = join(dir, 'run.mjs');
+  await writeFile(entry, "console.log('historical assignment');");
+  const install = fileURLToPath(new URL('../../scripts/install-release-tools.sh', import.meta.url));
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const setup = spawnSync('bash', [install, '--compiler-checkpoints-only'], { cwd: root, encoding: 'utf8' });
+    assert.equal(setup.status, 0, setup.stderr);
+  }
+  const invoke = args => spawnSync(process.execPath, [entry, ...args], {
+    cwd: root, env: { ...env, GITHUB_EVENT_NAME: 'pull_request' }, encoding: 'utf8',
+  });
+  assert.equal(invoke(['compiler-assigned']).stdout.trim(), 'historical assignment');
+  const denied = invoke(['compiler-cache-get']);
+  assert.equal(denied.status, 1);
+  assert.match(denied.stderr, /protected dev Release publisher/);
 });
 
 test('compiler checkpoints cross runners, verify reserved entries and rebuild only on eviction', async t => {
@@ -477,6 +529,28 @@ esac
     await writeFile(cacheFile + '.reserved', bytes);
     const race = invoke(publisher, put);
     assert.equal(race.status, 0, race.stderr);
+    if (kind === 'unit') {
+      await rm(cacheFile);
+      const recover = invoke(publisher, put, { ORPHAN_KEY: key });
+      assert.equal(recover.status, 0, recover.stderr);
+      assert.match(recover.stdout, /Retrying Actions Cache request/);
+      await rm(cacheFile + '.busy');
+      const retryKeys = (await readdir(storage)).filter(candidate => candidate.startsWith(key + '-retry-'));
+      assert.equal(retryKeys.length, 1);
+      assert.match(retryKeys[0].slice(key.length), /^-retry-[0-9a-f]{16}$/);
+      const retried = invoke(worker, get, child);
+      assert.equal(retried.status, 0, retried.stderr);
+      assert.equal(await readFile(output, 'utf8'), bytes);
+      const lookup = invoke(worker, ['compiler-cache-lookup', kind, id, join(worker.root, 'lookup.json')],
+        { ...child, GITHUB_EVENT_PATH: join(worker.root, 'event.json') });
+      assert.equal(lookup.status, 0, lookup.stderr);
+      assert.deepEqual(JSON.parse(await readFile(join(worker.root, 'lookup.json'))), { sha256: digest, bytes: size });
+      await writeFile(join(worker.root, 'inventory'), JSON.stringify({ actions_caches: [{ ...row, key: retryKeys[0] }] }));
+      assert.equal(invoke(worker, ['compiler-cache-list', kind, listFile]).status, 0);
+      assert.deepEqual(JSON.parse(await readFile(listFile)), [{ id, sha256: digest, bytes: size }]);
+      assert.equal(invoke(publisher, put, { ORPHAN_KEY: key }).status, 0);
+      assert.equal((await readdir(storage)).filter(candidate => candidate.startsWith(key + '-retry-')).length, 1);
+    }
   }
   const invalidCatalog = invoke(publisher, ['compiler-cache-put', 'catalog', 'a'.repeat(64), digest, String(size), input]);
   assert.match(invalidCatalog.stderr, /invalid compiler checkpoint address/);
@@ -1100,7 +1174,7 @@ Path("compiler-arguments.json").write_text(json.dumps(sys.argv[1:]))
 });
 
 test('matrix runners build only the pinned batch and its scoped receipts', async t => {
-  const {root, env, run} = await fixture(t);
+  const {root, env, run} = await compilerUnitFixture(t);
   const directory = join(root, 'tools/scripts/worktree');
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, 'lean_module_cache.py'), `
@@ -1168,7 +1242,7 @@ else:
 
 
 test('a dispatched compiler child builds only its units or final shard lanes', async t => {
-  const { root, env, run } = await fixture(t);
+  const { root, env, run } = await compilerUnitFixture(t);
   const directory = join(root, 'tools/scripts/worktree');
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, 'lean_module_cache.py'), `

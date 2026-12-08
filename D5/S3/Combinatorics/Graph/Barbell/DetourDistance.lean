@@ -15,8 +15,9 @@
 module
 
 public import D5.S3.Combinatorics.Graph.Barbell.Definitions
-import all D5.S3.Combinatorics.Graph.Lollipop.DetourDistance
-import Batteries.Tactic.OpenPrivate
+import D5.S3.Combinatorics.Graph.Lollipop.DetourDistance
+import Lean.Elab.Tactic.NormCast
+import Lean.Elab.Tactic.Omega
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Finset.Sum
 import Mathlib.Order.Interval.Finset.Fin
@@ -57,7 +58,7 @@ private theorem transition_index {P : ℕ → Prop} {i j : ℕ}
       obtain ⟨k, hk₁, hk₂, hk₃, hk₄⟩ := ih hij' h
       exact ⟨k, hk₁, by omega, hk₃, hk₄⟩
 
-private theorem support_on_side {V : Type*} {G : SimpleGraph V} {x y s : V}
+theorem support_on_side {V : Type*} {G : SimpleGraph V} {x y s : V}
     {P : V → Prop} (hs : P s)
     (hcut : ∀ ⦃a b⦄, G.Adj a b → P a → ¬ P b → a = s ∨ b = s)
     {p : G.Walk x y} (hp : p.IsPath) (hx : P x) (hy : P y) :
@@ -296,7 +297,7 @@ private theorem bridge_walk {d L : ℕ} (i j : Fin (L + 1)) :
     simpa [min_eq_right (show j.val ≤ i.val from h), max_eq_left (show j.val ≤ i.val from h)]
       using hl
 
-private theorem append_path {V : Type*} {G : SimpleGraph V} {x a y : V}
+theorem append_path {V : Type*} {G : SimpleGraph V} {x a y : V}
     {p : G.Walk x a} {q : G.Walk a y} (hp : p.IsPath) (hq : q.IsPath)
     (h : ∀ z ∈ p.support, z ∈ q.support → z = a) : (p.append q).IsPath := by
   refine (Walk.isPath_append p q).mpr ⟨hp, hq.tail, ?_⟩
@@ -439,7 +440,7 @@ private def MidpointClosed (T : Finset ℕ) : Prop :=
 
 section
 
-open private Feasible feasible_progression from D5.S3.Combinatorics.Graph.Lollipop.DetourDistance
+open Lollipop (Feasible feasible_progression)
 
 private theorem mem_bridgePointSets_of_midpoint {L : ℕ} {T : Finset ℕ}
     (hbound : ∀ t ∈ T, t ≤ L) (hmid : MidpointClosed T) : T ∈ bridgePointSets L := by

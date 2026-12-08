@@ -16,7 +16,7 @@ $$\begin{aligned}\operatorname{let} observationHalfPlane: \operatorname{Set}\lef
 
 The observation region is the open half-plane to the right of one half. Holomorphy means that the literal quotient agrees on each punctured neighborhood with a local analytic germ, so the value assigned at an apparent singularity cannot hide a pole.
 
-The Riemann hypothesis removes denominator zeros from the open half-plane, while the zeta residue factorization supplies an analytic germ at one. Conversely, an off-line zero contributes positive denominator multiplicity while the doubled numerator is nonzero, contradicting analyticity of the local germ.
+The frozen theorem riemannHypothesis rules out denominator zeros in the open half-plane, while the zeta residue factorization supplies an analytic germ at one. Conversely, an off-line zero contributes positive denominator multiplicity while the doubled numerator is nonzero, contradicting analyticity of the local germ.
 
 ## References
 

@@ -128,3 +128,53 @@ power of \(\log X\), the remaining weighted aggregate over
 larger Farey denominators is equivalent to the original
 logarithmic bound. Cancellation in that aggregate remains open.
 [Exact dissection, estimates and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1217#issuecomment-7339436540)
+
+## Completing the large common-divisor sector
+
+For each trace in the Farey partition, let \(a\) be the center
+denominator and \(g=\gcd(a,m)\). Uniformly over sharp subintervals
+of \((Y,2Y]\), the signed squarefree portion with \(g>G\) is
+\(O_{f,\varepsilon}(\tau(d)Y^{3/2+\varepsilon}G^{-3/2})\).
+This gives a power saving for \(G\ge Y^{1/3+\delta}\).
+For the rows \(a=g>G\), the sharper bound is
+\(O_{f,\varepsilon}(\tau(d)Y^{1+\varepsilon}G^{-1/2})\).
+
+For fixed \(a,g,k,v\), the center numerator lies in one class
+modulo \(a/g\). Write it as \(b=b_0+(a/g)s\). The relevant
+neighbor denominator is the lift of \(\pm b^{-1}\) to \((A-a,A]\).
+The sharp endpoint condition becomes a cyclic interval in the
+lift coordinate modulo \(g\). Complete that interval additively.
+The linear phase in \(s\) and the split Jacobi factor give a
+mixed-character Weil bound at every odd prime dividing \(g\),
+including primes dividing \(a/g\). The Rankin–Selberg second
+moment supplies the final summation. The full signed conjecture
+still requires the high-denominator sector with small \(g\).
+[Proof and exact checks](https://github.com/the-omega-institute/trureturing-requests/issues/1217#issuecomment-7361790188)
+[Fu–Wan, Theorem 4.6](https://arxiv.org/html/1303.3650v3#S4.Thmtheorem6)
+
+## Selected high-denominator Farey rows over factorable squarefree moduli
+
+For $A=\lfloor\sqrt{Y}\rfloor$, consider reduced centers with
+$A/8\leq a\leq A/4$ and $g=1$. At each denominator select at most $S$
+signed nonzero offsets $|v|\leq 3A/4$ coprime to $a$, with fixed bounded
+weights independent of the squarefree modulus $m$. The exact CRT phase
+becomes an additive Fourier kernel on the inverse residue classes
+of two coprime factors of $m$. Additive orthogonality gives the bilinear
+operator bound for arbitrary composite denominators, and dyadic intervals
+handle the sharp product cutoff. All selected traces lie strictly inside
+their actual Farey arcs.
+
+For odd squarefree $m\in(Y,2Y]$ whose largest-prime cofactor satisfies
+$m/P^+(m)\geq L$, where $2\leq L$ and $L^3<Y$, the independently
+reviewed estimate is
+\[
+O_f\bigl(\tau(d)\sqrt{d\varphi(d)}\,S Y L^{-1/2}\log^2(2Y)\bigr).
+\]
+Here $d$ is the coprime repeated-prime-power and two-part cofactor. The
+bound retains its Kloosterman factor, Hecke coefficients, and all Jacobi
+symbol zeros. If $(a,d)=1$, the extra $\sqrt d$ factor can be omitted.
+Unique ordered factorization extends the estimate beyond semiprimes.
+The full offset aggregate, prime or small largest-prime cofactor, and
+nonunit small-$g$ denominator sectors remain open.
+
+[Analytic proof, independent review and extensions](https://github.com/the-omega-institute/trureturing-requests/issues/1217#issuecomment-7406500482)

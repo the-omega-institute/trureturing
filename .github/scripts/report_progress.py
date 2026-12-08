@@ -21,6 +21,10 @@ import time
 
 ROOT = Path(os.environ.get("GITHUB_WORKSPACE") or Path(__file__).resolve().parents[2]).resolve()
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
+if producer := os.environ.get("STRATALINT_LEAN_PRODUCER_DLL"):
+    readers = Path(producer).parent.parent / "tools/scripts/worktree"
+    if (readers / "lean_generation_facets.py").is_file():
+        sys.path.insert(0, str(readers))
 
 from lean_artifact_inventory import PROJECT_BUILD, import_closure, lean_artifact_paths, project_imports
 from lean_cache import publication_mathlib
@@ -626,9 +630,16 @@ def current_compilers(plan, remote, *, physical_rows=None, unit_receipts=None):
         # A cache unit can unblock extraction. Only matched physical rows establish Release owners.
         previous = len(rows)
         for row in receipts.values():
-            if not row.get("physical"):
-                for name in row["members"]:
-                    rows.setdefault(name, row)
+            if row.get("physical"):
+                # A mixed shard may still be waiting for a sibling unit. The same
+                # compiler output can already be readable at its exact cache address.
+                address = entries.get(row["cache_id"])
+                if not address or any(address[k] != row[k] for k in ("version", "sha256", "bytes")):
+                    continue
+                row = row.copy()
+                del row["physical"]
+            for name in row["members"]:
+                rows.setdefault(name, row)
         remote.unit_count = len(rows) - previous
     return rows
 
@@ -977,6 +988,46 @@ def publish_ready(root, modules, targets, remote, plan, batch, inputs, base, pro
     return misses
 
 
+def publish_final_lane(root, plan, lane, remote, wanted):
+    compiler_remote = Remote(root)
+    output = Path(os.environ["RUNNER_TEMP"]) / "module-worker"
+    compiler_index = None
+    repaired = set()
+    while True:
+        try:
+            return publication_work(root, plan, lane, remote, output, compiler_remote=compiler_remote)
+        except ValueError as error:
+            reason, _, missing = str(error).partition(": ")
+            if reason != "published compiler prerequisite unavailable" or not NAME.fullmatch(missing):
+                raise
+            if compiler_index is None:
+                compiler_index = compiler_remote.published(plan["compiler_version"])
+                if (not compiler_index or compiler_index["source"] != plan["source"]
+                        or compiler_index["version"] != plan["compiler_version"]):
+                    raise
+                modules, targets = checkout_targets(root, kind="compiler")
+                graph = {n: row["deps"] for n, row in targets.items()}
+                required = import_closure(graph, {d for n in wanted for d in plan["targets"][n]["report_inputs"]})
+            if missing not in required or missing not in compiler_index["targets"]:
+                raise
+            group = compiler_index["targets"][missing]["shard"]
+            if group in repaired:
+                raise
+            row = compiler_index["shards"][group]
+            names = {n for n in required.intersection(row["members"])
+                     if compiler_index["targets"].get(n, {}).get("shard") == group}
+            if missing not in names:
+                raise
+            # Lake can build inspector dependencies between report shards. Verify the published
+            # keys against the checkout in both destinations before displacing local outputs.
+            index = dict(compiler_index, shards={group: row})
+            destination = root / PROJECT_BUILD
+            restored = restore_artifacts(root, modules, targets, index, names, compiler_remote, destination, "compiler")
+            if conflicts := names - restored:
+                replace_compiler_inputs(root, modules, targets, compiler_remote, index, conflicts, destination, {})
+            repaired.add(group)
+
+
 def cache_final_lane(root, plan, lane):
     from restore_report_progress import restore_actions
     publisher("report")
@@ -1007,8 +1058,7 @@ def cache_final_lane(root, plan, lane):
                 print(f"Final report lane {lane}: restored {len(hits)}/{len(wanted)} reports from CI Cache.", flush=True)
         except REPORT_READ_ERRORS as error:
             print(f"Existing report cache entries unavailable: {error}", file=sys.stderr, flush=True)
-    result = publication_work(root, plan, lane, remote, Path(os.environ["RUNNER_TEMP"]) / "module-worker",
-                              compiler_remote=Remote(root))
+    result = publish_final_lane(root, plan, lane, remote, wanted)
     print(json.dumps(result), flush=True)
 
 

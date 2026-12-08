@@ -1,0 +1,6 @@
+[tools."http:trureturing-restore-archive"]
+version = "0.1.0-alpha.1.pr.223"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/stratalint-restore-v0.1.0-alpha.1.pr.223/stratalint-restore-inputs.tar.gz"
+checksum = "sha256:515aa4969110b311615b46a545911fb70b09dd1e2034b6fec2590dd4276f8be7"
+format = "raw"
+bin = "stratalint-restore-inputs.tar.gz"

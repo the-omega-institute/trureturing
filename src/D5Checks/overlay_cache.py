@@ -9,9 +9,9 @@ import sys
 import tarfile
 import tempfile
 
-from host_lake import ROOT, UPSTREAM
+from host_lake import ROOT, UPSTREAM, bind_compiler_cache
 
-sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
+bind_compiler_cache()
 from lean_artifact_inventory import Module, PROJECT_BUILD, compiler_path, lean_artifact_paths
 from lean_cache import partition_path
 from lean_module_cache import compiler_environment

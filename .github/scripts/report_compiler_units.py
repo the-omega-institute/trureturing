@@ -23,7 +23,7 @@ UNIT_PREFIX = "lean-compiler-unit-v1-"
 UNIT_PATH = "build/lean-cache/shards/compiler-checkpoints/unit"
 # The Linux compiler's Actions SDK hashes its literal path, compression method and version salt.
 UNIT_VERSION = hashlib.sha256(f"{UNIT_PATH}|zstd-without-long|1.0".encode()).hexdigest()
-ADDRESS = re.compile(UNIT_PREFIX + r"([0-9a-f]{64})-([0-9a-f]{64})-([1-9][0-9]*)\Z")
+ADDRESS = re.compile(UNIT_PREFIX + r"([0-9a-f]{64})-([0-9a-f]{64})-([1-9][0-9]*)(?:-retry-[0-9a-f]{16})?\Z")
 ENDPOINT = ("actions/caches?ref=refs%2Fheads%2Fdev&key=" + UNIT_PREFIX
             + "&sort=created_at&direction=desc&per_page=100&page=")
 
