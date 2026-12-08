@@ -324,12 +324,6 @@ theorem Flat.local_conj {n : ℕ} {A : Matrix (Word (n + 1)) (Word (n + 1)) ℝ}
       dsimp only [u']
       rw [productNorm_cons, Fin.prod_univ_succ, transpose_preserves_norm O hO]
 
-theorem Flat.trace_eq_one {n : ℕ} {A : Matrix (Word n) (Word n) ℝ}
-    (hA : Flat n A) : A.trace = 1 := by
-  simp only [Matrix.trace, Matrix.diag_apply, hA.diag, Finset.sum_const, Finset.card_univ,
-    nsmul_eq_mul, card_word, Nat.cast_pow, Nat.cast_ofNat]
-  exact mul_inv_cancel₀ (by positivity)
-
 private theorem localLift_mul_transpose_classical (n : ℕ)
     (O : Matrix (Fin 2) (Fin 2) ℝ) (hO : O * Oᵀ = 1) :
     (by classical exact localLift n O * (localLift n O)ᵀ = 1) := by
@@ -346,77 +340,74 @@ theorem localLift_mul_transpose (n : ℕ) [DecidableEq (Word n)]
   simp only [Matrix.one_apply]
   split_ifs <;> rfl
 
-theorem Flat.local_conj_density {n : ℕ} {A : Matrix (Word (n + 1)) (Word (n + 1)) ℝ}
+theorem Flat.local_conj_posSemidef {n : ℕ} {A : Matrix (Word (n + 1)) (Word (n + 1)) ℝ}
     (hA : Flat (n + 1) A) (hPSD : A.PosSemidef)
     (O : Matrix (Fin 2) (Fin 2) ℝ) (hO : O * Oᵀ = 1) :
     let B := localLift n O * A * (localLift n O)ᵀ
-    Flat (n + 1) B ∧ B.PosSemidef ∧ B.trace = 1 := by
+    Flat (n + 1) B ∧ B.PosSemidef := by
   have h := hA.local_conj O hO
-  refine ⟨h, ?_, h.trace_eq_one⟩
+  refine ⟨h, ?_⟩
   simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
     hPSD.mul_mul_conjTranspose_same (localLift n O)
 
 private theorem pair_square_bound {n : Type*} [Fintype n]
-    (B : Matrix n n ℝ) (hB : B.PosSemidef) {a : ℝ} (ha : 0 < a)
-    (hdiag : ∀ x, B x x = a) (x u v : n) (horth : B u v = 0) :
-    B x u ^ 2 + B x v ^ 2 ≤ a ^ 2 := by
+    (B : Matrix n n ℝ) (hB : B.PosSemidef) (x u v : n)
+    (hdiag : B v v = B u u) (horth : B u v = 0) :
+    B x u ^ 2 + B x v ^ 2 ≤ B u u * B x x := by
   classical
-  have hsym (i j : n) : B j i = B i j := by
-    simpa using hB.isHermitian.apply i j
-  have horth' : B v u = 0 := (hsym u v).trans horth
-  have hp := hB.dotProduct_mulVec_nonneg
-    (Pi.single x a - Pi.single u (B x u) - Pi.single v (B x v))
-  rw [star_trivial] at hp
-  simp only [Matrix.mulVec_sub, Matrix.mulVec_single, sub_dotProduct, dotProduct_sub,
-    single_dotProduct, Pi.smul_apply, MulOpposite.smul_eq_mul_unop,
-    MulOpposite.unop_op, Matrix.col_apply, hdiag, horth, horth', hsym x u, hsym x v,
-    mul_zero, zero_mul, sub_zero] at hp
-  have hq : 0 ≤ a * (a ^ 2 - (B x u ^ 2 + B x v ^ 2)) := by
-    convert hp using 1
-    ring
-  exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hq ha)
+  by_cases hz : B u u = 0
+  · have zero_entry (k : n) (hk : B k k = 0) : B x k = 0 := by
+      have hv : B *ᵥ Pi.single k (1 : ℝ) = 0 :=
+        hB.dotProduct_mulVec_zero_iff.mp (by
+          simpa [Matrix.mulVec_single, Pi.star_single] using hk)
+      simpa [Matrix.mulVec_single] using congrFun hv x
+    simp [zero_entry u hz, zero_entry v (hdiag.trans hz), hz]
+  · have hpos : 0 < B u u := lt_of_le_of_ne hB.diag_nonneg (Ne.symm hz)
+    have hsym (i j : n) : B j i = B i j := by
+      simpa using hB.isHermitian.apply i j
+    have horth' : B v u = 0 := (hsym u v).trans horth
+    have hp := hB.dotProduct_mulVec_nonneg
+      (Pi.single x (B u u) - Pi.single u (B x u) - Pi.single v (B x v))
+    rw [star_trivial] at hp
+    simp only [Matrix.mulVec_sub, Matrix.mulVec_single, sub_dotProduct, dotProduct_sub,
+      single_dotProduct, Pi.smul_apply, MulOpposite.smul_eq_mul_unop,
+      MulOpposite.unop_op, Matrix.col_apply, hdiag, horth, horth', hsym x u, hsym x v,
+      mul_zero, zero_mul, sub_zero] at hp
+    have hq : 0 ≤ B u u * (B u u * B x x - (B x u ^ 2 + B x v ^ 2)) := by
+      convert hp using 1
+      ring
+    exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hq hpos)
 
-private theorem trace_mul_self_le_half_trace_sq_of_pos {n : Type*} [Fintype n]
+/-- For a positive semidefinite matrix with equal diagonal entries within each pair and
+zero entries between the paired coordinates, the purity is at most half the squared trace. -/
+theorem trace_mul_self_le_half_trace_sq {n : Type*} [Fintype n]
     (B : Matrix (Fin 2 × n) (Fin 2 × n) ℝ) (hB : B.PosSemidef)
-    {a : ℝ} (ha : 0 < a) (hdiag : ∀ x, B x x = a)
+    (hdiag : ∀ y, B (0, y) (0, y) = B (1, y) (1, y))
     (hpair : ∀ y, B (0, y) (1, y) = 0) :
     (B * B).trace ≤ B.trace ^ 2 / 2 := by
   classical
   have hsym (i j : Fin 2 × n) : B j i = B i j := by
     simpa using hB.isHermitian.apply i j
+  have htrace : (∑ y : n, B (0, y) (0, y)) = B.trace / 2 := by
+    simp only [Matrix.trace, Matrix.diag_apply, Fintype.sum_prod_type, Fin.sum_univ_two]
+    simp_rw [← hdiag]
+    ring
   have hrow (x : Fin 2 × n) :
-      ∑ y, B x y * B y x ≤ (Fintype.card n : ℝ) * a ^ 2 := by
+      ∑ y, B x y * B y x ≤ (B.trace / 2) * B x x := by
     simp_rw [hsym x]
     rw [Fintype.sum_prod_type, Fin.sum_univ_two, ← Finset.sum_add_distrib]
     calc
-      _ = ∑ y : n, (B x (0, y) ^ 2 + B x (1, y) ^ 2) := by
-        simp only [pow_two]
-      _ ≤ ∑ _ : n, a ^ 2 := Finset.sum_le_sum fun y _ =>
-        pair_square_bound B hB ha hdiag x (0, y) (1, y) (hpair y)
-      _ = _ := by simp [Finset.sum_const, nsmul_eq_mul]
+      _ = ∑ y : n, (B x (0, y) ^ 2 + B x (1, y) ^ 2) := by simp only [pow_two]
+      _ ≤ ∑ y : n, B (0, y) (0, y) * B x x := Finset.sum_le_sum fun y _ =>
+        pair_square_bound B hB x (0, y) (1, y) (hdiag y).symm (hpair y)
+      _ = _ := by rw [← Finset.sum_mul, htrace]
   calc
     (B * B).trace = ∑ x, ∑ y, B x y * B y x := by
       simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]
-    _ ≤ ∑ _ : Fin 2 × n, (Fintype.card n : ℝ) * a ^ 2 :=
-      Finset.sum_le_sum fun x _ => hrow x
+    _ ≤ ∑ x, (B.trace / 2) * B x x := Finset.sum_le_sum fun x _ => hrow x
     _ = B.trace ^ 2 / 2 := by
-      simp [Matrix.trace, Matrix.diag_apply, hdiag, nsmul_eq_mul, Fintype.card_prod]
+      rw [← Finset.mul_sum]
+      change B.trace / 2 * B.trace = _
       ring
-
-/-- For a positive semidefinite matrix with equal diagonal and vanishing entries on
-paired coordinates, the trace of its square is at most half its squared trace. -/
-theorem trace_mul_self_le_half_trace_sq {n : Type*} [Fintype n]
-    (B : Matrix (Fin 2 × n) (Fin 2 × n) ℝ) (hB : B.PosSemidef)
-    {a : ℝ} (hdiag : ∀ x, B x x = a)
-    (hpair : ∀ y, B (0, y) (1, y) = 0) :
-    (B * B).trace ≤ B.trace ^ 2 / 2 := by
-  by_cases hz : B.trace = 0
-  · simp [hB.trace_eq_zero_iff.mp hz]
-  · have htrace : B.trace = (Fintype.card (Fin 2 × n) : ℝ) * a := by
-      simp [Matrix.trace, Matrix.diag_apply, hdiag, nsmul_eq_mul]
-    have hpos : 0 < B.trace := lt_of_le_of_ne hB.trace_nonneg (Ne.symm hz)
-    rw [htrace] at hpos
-    exact trace_mul_self_le_half_trace_sq_of_pos B hB
-      (pos_of_mul_pos_right hpos (Nat.cast_nonneg _)) hdiag hpair
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics

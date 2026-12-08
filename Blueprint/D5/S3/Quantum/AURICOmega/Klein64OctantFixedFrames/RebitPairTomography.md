@@ -21,4 +21,5 @@ Retain the diagonal, multiply the other entries by c, and divide the square by i
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitPairTomography.two_rebit_exact_separation`
+- Dependency: [D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/Invariant](Invariant.md)
 - Dependency: [D5/S3/Quantum/Foundation/ComplexLocalTomography](../../Foundation/ComplexLocalTomography.md)

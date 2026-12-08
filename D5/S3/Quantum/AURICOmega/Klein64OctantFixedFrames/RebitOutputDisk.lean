@@ -173,7 +173,7 @@ private theorem abs_zReadout_le {n : Type*} [Fintype n] [Nonempty n] [DecidableE
     have htrace : (sector A b).trace = m * a := by
       simp [sector, Matrix.trace, Matrix.diag_apply, hdiag, m, nsmul_eq_mul]
     have hu := trace_mul_self_le_half_trace_sq (sector A b) hB
-      (fun i => hdiag (b, i)) (hpair b)
+      (fun y => (hdiag (b, (0, y))).trans (hdiag (b, (1, y))).symm) (hpair b)
     rw [htrace, sector_square_trace hsym hdiag] at hu
     change m * a ^ 2 + offEnergy A b ≤ (m * a) ^ 2 / 2 at hu
     calc
@@ -625,7 +625,7 @@ theorem reaches_iff_disk (n : ℕ) (c x z : ℝ) :
     let O := rotation s t
     have hO := rotation_orthogonal s t hn
     let B := localLift (n+1) O * A * (localLift (n+1) O)ᵀ
-    obtain ⟨hB,hBPSD,_⟩ := hA.local_conj_density hPSD O hO
+    obtain ⟨hB,hBPSD⟩ := hA.local_conj_posSemidef hPSD O hO
     have hbound := abs_zReadout_le_of_flat hB hBPSD c
     have hread : zReadout (nextMatrix c B) = r := by
       rw [← zComponent_contract (n+1)]
@@ -661,7 +661,7 @@ theorem reaches_iff_disk (n : ℕ) (c x z : ℝ) :
     let O := rotation s t
     have hO := rotation_orthogonal s t hn
     let B := localLift (n+1) O * A * (localLift (n+1) O)ᵀ
-    obtain ⟨hB,hBPSD,_⟩ := hA.local_conj_density hPSD O hO
+    obtain ⟨hB,hBPSD⟩ := hA.local_conj_posSemidef hPSD O hO
     refine ⟨B,hB,hBPSD,?_,?_⟩
     · dsimp only [B]
       rw [contract_nextFrame_local_conj c hA O hO]

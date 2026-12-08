@@ -6,6 +6,7 @@
    utility: none
    digest: The square of the retained two-rebit frame distinguishes equal real product statistics. -/
 
+import D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.Invariant
 import D5.S3.Quantum.Foundation.ComplexLocalTomography
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic
@@ -27,6 +28,8 @@ noncomputable section
 
 namespace D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitPairTomography
 
+open D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.Invariant (retainMatrix nextMatrix)
+
 private abbrev Local (R : Type*) := Matrix (Fin 2) (Fin 2) R
 private abbrev Joint (R : Type*) := Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) R
 
@@ -39,14 +42,6 @@ so its tensor square is the real matrix -J ⊗ J. -/
 private def rho {R : Type*} [Field R] (plusY : Bool) : Joint R :=
   (1 / 4 : R) •
     (1 + (1 / 2 : R) • (x ⊗ₖ x + (if plusY then -1 else 1 : R) • (j ⊗ₖ j)))
-
-private def retain (c : ℝ) (ρ : Joint ℝ) : Joint ℝ :=
-  c • ρ + (1 - c) • diagonal ρ.diag
-
-private def nextFrame (c : ℝ) (ρ : Joint ℝ) : Joint ℝ :=
-  let retained := retain c ρ
-  let squared := retained * retained
-  squared.trace⁻¹ • squared
 
 private def duplicateRow (plusY : Bool) : Fin 2 × Fin 2 :=
   if plusY then (1, 0) else (1, 1)
@@ -85,24 +80,24 @@ private theorem rho_same_product (A B : Local ℝ) (hA : Aᵀ = A) (hB : Bᵀ = 
   simp [rho, Matrix.add_mul, Matrix.trace_smul, Matrix.trace_add, h]
 
 private theorem tr_square (c : ℝ) (plusY : Bool) :
-    (retain c (rho plusY) * retain c (rho plusY)).trace = (2 + c ^ 2) / 8 := by
+    (retainMatrix c (rho plusY) * retainMatrix c (rho plusY)).trace = (2 + c ^ 2) / 8 := by
   cases plusY <;>
-    norm_num [retain, rho, x, j, Matrix.trace, Matrix.diag, Matrix.mul_apply,
+    norm_num [retainMatrix, rho, x, j, Matrix.trace, Matrix.diag, Matrix.mul_apply,
       Matrix.kronecker_apply, Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.one_apply,
       Matrix.diagonal_apply] <;> ring
 
 private theorem tr_weighted_square (c : ℝ) (plusY : Bool) :
-    ((retain c (rho plusY) * retain c (rho plusY)) * (z ⊗ₖ z)).trace =
+    ((retainMatrix c (rho plusY) * retainMatrix c (rho plusY)) * (z ⊗ₖ z)).trace =
       (if plusY then -1 else 1 : ℝ) * c ^ 2 / 8 := by
   cases plusY <;>
-    norm_num [retain, rho, x, j, z, Matrix.trace, Matrix.diag, Matrix.mul_apply,
+    norm_num [retainMatrix, rho, x, j, z, Matrix.trace, Matrix.diag, Matrix.mul_apply,
       Matrix.kronecker_apply, Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.one_apply,
       Matrix.diagonal_apply] <;> ring
 
 private theorem throat_readout (c : ℝ) (plusY : Bool) :
-    (nextFrame c (rho plusY) * (z ⊗ₖ z)).trace =
+    (nextMatrix c (rho plusY) * (z ⊗ₖ z)).trace =
       (if plusY then -1 else 1 : ℝ) * c ^ 2 / (2 + c ^ 2) := by
-  rw [nextFrame, Matrix.smul_mul, Matrix.trace_smul, tr_square, tr_weighted_square]
+  rw [nextMatrix, Matrix.smul_mul, Matrix.trace_smul, tr_square, tr_weighted_square]
   simp only [smul_eq_mul]
   have h : 2 + c ^ 2 ≠ 0 := by positivity
   field_simp
@@ -117,7 +112,7 @@ theorem two_rebit_exact_separation (c : ℝ) :
       ρ₁.map (fun a => (a : ℝ)) = ρplus ∧ ρ₂.map (fun a => (a : ℝ)) = ρminus) ∧
     (∀ A B : Local ℝ, Aᵀ = A → Bᵀ = B →
       (ρplus * (A ⊗ₖ B)).trace = (ρminus * (A ⊗ₖ B)).trace) ∧
-    (nextFrame c ρminus * (z ⊗ₖ z)).trace - (nextFrame c ρplus * (z ⊗ₖ z)).trace =
+    (nextMatrix c ρminus * (z ⊗ₖ z)).trace - (nextMatrix c ρplus * (z ⊗ₖ z)).trace =
       2 * c ^ 2 / (2 + c ^ 2) := by
   dsimp only
   refine ⟨rho_pos true, rho_pos false, rho_trace true, rho_trace false,

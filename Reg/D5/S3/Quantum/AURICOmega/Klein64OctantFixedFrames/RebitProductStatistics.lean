@@ -33,7 +33,7 @@ abbrev arena : Arena where
   signature := signature.{u}
   Law model := ∀ {n : Type u} [hn : Fintype n]
       (B : PairedMatrix n) (_hB : B.PosSemidef)
-      {a : ℝ} (_hdiag : ∀ x, B x x = a)
+      (_hdiag : ∀ y, B (0, y) (0, y) = B (1, y) (1, y))
       (_hpair : ∀ y, B (0, y) (1, y) = 0),
     model.readout () ⟨n, hn⟩ B ≤ B.trace ^ 2 / 2
 
@@ -47,7 +47,7 @@ private theorem rejects_three : ¬ arena.{u}.Law rejected := by
   have hpair (y : Singleton.{u}) : (1 : PairedMatrix Singleton.{u}) (0, y) (1, y) = 0 := by
     norm_num [Matrix.one_apply]
   have hb := law (1 : PairedMatrix Singleton.{u}) Matrix.PosSemidef.one
-    (a := 1) (fun _ => Matrix.one_apply_eq _) hpair
+    (fun _ => (Matrix.one_apply_eq _).trans (Matrix.one_apply_eq _).symm) hpair
   change (3 : ℝ) ≤ (1 : PairedMatrix Singleton.{u}).trace ^ 2 / 2 at hb
   norm_num [identity_trace] at hb
 
@@ -92,7 +92,7 @@ def audit :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
