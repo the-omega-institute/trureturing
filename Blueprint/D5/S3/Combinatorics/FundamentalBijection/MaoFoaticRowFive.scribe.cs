@@ -27,8 +27,7 @@ internal sealed class MaoFoaticRowFiveDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("mao-2026-foatic-table4-row5"),
-                    ResolutionKind.Proved,
-                    [DeclarationHandle.Create("D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row5_caption")]))),
+                    ResolutionKind.Proved))),
         []));
 
     private static Formula Quantified(Formula body) =>

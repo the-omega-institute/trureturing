@@ -15,14 +15,12 @@ internal sealed class MaoFoaticTableFourRemainingDocument : IScribeDocumentDefin
         H("Mao's remaining telescoping identities for inversion and rotation"),
         Blocks(
             Paragraph(Text("For every positive paper size N, Lean uses Fin (n + 1) with N = n + 1. Each paper label is its Lean index plus one. The canonical Foata map F begins each cycle at its maximum and concatenates all cycles, including fixed points, in increasing order of their maxima. Its inverse cuts the word at left-to-right maxima.")),
-            Paragraph(Text("Write I for permutation inversion, J for label reversal, Q for the rotation Q squared in the paper, and D for Q after I. A and B are the first and last fixed-point indicators.")),
-            Definition("rotation", "Rotation of a permutation", "Q sends a permutation p to J composed with p composed with J. In one-line notation this reverses positions and complements values."),
-            Definition("dihedral", "Reflection across the other diagonal", "D applies permutation inversion and then Q."),
+            Paragraph(Text("Write I for permutation inversion and J for label reversal. Use MaoFoaticTableFour.rotation for the paper's half-turn Q², MaoFoaticTableFour.antidiagonal for D, and MaoFoaticTableFour.foatic for the ordered pair of actions. A and B are the first and last fixed-point indicators.")),
             Definition("conjugatedInversion", "Inverting the Foata word", "V applies F, then I, then the inverse of F."),
-            Definition("conjugatedRotation", "Rotating the Foata word", "U applies F, then Q, then the inverse of F."),
-            Definition("inversionDihedral", "The inversion–dihedral Foatic action", "T6 applies V followed by D."),
-            Definition("rotationInversion", "The rotation–inversion Foatic action", "T10 and T12 apply U followed by I."),
-            Definition("rotationRotation", "The rotation–rotation Foatic action", "T11 and T13 apply U followed by Q."),
+            Definition("conjugatedRotation", "Rotating the Foata word", "U applies F, then Q², then the inverse of F."),
+            Definition("inversionDihedral", "The inversion–dihedral Foatic action", "T6 uses the ordered pair (I, D), applying V followed by D."),
+            Definition("rotationInversion", "The rotation–inversion Foatic action", "T10 and T12 use the ordered pair (Q², I), applying U followed by I."),
+            Definition("rotationRotation", "The rotation–rotation Foatic action", "T11 and T13 use the ordered pair (Q², Q²), applying U followed by Q²."),
             Definition("pointCount", "Counting a predicate on positions", "Count the positions satisfying the decidable predicate as an integer. This is the sum of its integer indicators.", false),
             Definition("excedances", "Strict excedances", "E counts positions i with i less than p(i)."),
             Definition("weakExcedances", "Weak excedances", "W counts positions i with i at most p(i)."),
@@ -39,10 +37,7 @@ internal sealed class MaoFoaticTableFourRemainingDocument : IScribeDocumentDefin
                 Invariant("M"), true),
             Result("table4_row6", "Table 4 row 6, inversion–dihedral",
                 "The canonical word begins with label 1 exactly when its permutation fixes 1 and ends with N exactly when it fixes N. Word inversion preserves these endpoint conditions. D exchanges the two endpoints, so A(T6(p)) = B(p).",
-                Identity(6, "A", false, false),
-                resolution: new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("mao-2026-foatic-table4-row6"),
-                    ResolutionKind.Proved, [DeclarationHandle.Create(Prefix + "table4_row6_caption")])),
+                Identity(6, "A", false, false)),
             Result("table4_row6_caption", "Table 4 caption, alternate potential for row 6",
                 "The same endpoint exchange also gives B(T6(p)) = A(p), yielding the potential negative B.",
                 Identity(6, "B", true, false)),
@@ -51,28 +46,16 @@ internal sealed class MaoFoaticTableFourRemainingDocument : IScribeDocumentDefin
                 Identity(5, "B", true, false)),
             Result("table4_row10", "Table 4 row 10, rotation–inversion",
                 "By Mao Lemmas 5.1 and 5.2, E(I(U(p))) = H(U(p)) = H(p). Every position contributes to exactly one of H and W, so W(p) + H(p) = N.",
-                Identity(10, "E", false, true),
-                resolution: new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("mao-2026-foatic-table4-row10"),
-                    ResolutionKind.Proved)),
+                Identity(10, "E", false, true)),
             Result("table4_row11", "Table 4 row 11, rotation–rotation",
-                "By Mao Lemmas 5.1 and 5.2, E(Q(U(p))) = H(U(p)) = H(p). The weak excedances and antiexcedances partition the positions, so W(p) + H(p) = N.",
-                Identity(11, "E", false, true),
-                resolution: new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("mao-2026-foatic-table4-row11"),
-                    ResolutionKind.Proved)),
+                "By Mao Lemmas 5.1 and 5.2, E(Q²(U(p))) = H(U(p)) = H(p). The weak excedances and antiexcedances partition the positions, so W(p) + H(p) = N.",
+                Identity(11, "E", false, true)),
             Result("table4_row12", "Table 4 row 12, rotation–inversion",
                 "Transposing the permutation graph exchanges right-to-left minima with left-to-right maxima. Mao Proposition 5.8 gives M(U(p)) = M(p), so L(I(U(p))) = M(p).",
-                Identity(12, "L", false, false),
-                resolution: new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("mao-2026-foatic-table4-row12"),
-                    ResolutionKind.Proved)),
+                Identity(12, "L", false, false)),
             Result("table4_row13", "Table 4 row 13, rotation–rotation",
-                "Rotating the permutation graph exchanges right-to-left minima with left-to-right maxima. Mao Proposition 5.8 gives M(U(p)) = M(p), so L(Q(U(p))) = M(p).",
-                Identity(13, "L", false, false),
-                resolution: new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("mao-2026-foatic-table4-row13"),
-                    ResolutionKind.Proved)),
+                "Rotating the permutation graph exchanges right-to-left minima with left-to-right maxima. Mao Proposition 5.8 gives M(U(p)) = M(p), so L(Q²(U(p))) = M(p).",
+                Identity(13, "L", false, false)),
             Paragraph(Text("Each equality holds pointwise at every positive size. Its differences telescope on every orbit. The averages are N for rows 10 and 11, and zero for rows 6, 12 and 13. The earlier Foatic literature establishes orbit averages. Table 4 asks for the displayed pointwise potentials."))),
         []));
 
@@ -84,12 +67,12 @@ internal sealed class MaoFoaticTableFourRemainingDocument : IScribeDocumentDefin
             Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
 
     private static DocumentBlock Result(string declaration, string title, string prose,
-        Formula formula, bool literature = false, OpenProblemResolutionClaim? resolution = null) =>
+        Formula formula, bool literature = false) =>
         Describe.Lean(DescribeId.Create("mao-table4-rest-" + declaration.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + declaration), H(title),
             StatementSource.FromAuthor(formula),
             literature ? AssessedProvenance.FromLiterature(Source) : AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(Text(prose))), DescribeRole.Theorem, openProblemResolutionClaim: resolution);
+            Blocks(Paragraph(Text(prose))), DescribeRole.Theorem);
 
     private static Formula At(string name, Formula p) => new Formula.Apply(F.Id(name), [p]);
     private static Formula Action(int row) =>

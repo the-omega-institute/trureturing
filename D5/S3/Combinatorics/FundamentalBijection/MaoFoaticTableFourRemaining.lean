@@ -7,6 +7,7 @@
    digest: The remaining five numbered pointwise telescoping identities in Mao Table 4 and two caption potentials follow from the Foata word and its reflected graph edges. -/
 
 import D5.S3.Combinatorics.FundamentalBijection.MaoFoaticRowFive
+import D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour
 
 /-!
 Peter Mao, *Foatic Homomesy*, arXiv:2610.40882v1, §7, Table 4.
@@ -21,16 +22,9 @@ namespace D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFourRemaining
 open Equiv Equiv.Perm
 open D5.S3.Combinatorics.FundamentalBijection
 open D5.S3.Combinatorics.FundamentalBijection.MaoFoatic
+open MaoFoaticTableFour (antidiagonal foatic rotation)
 
 variable {n : ℕ}
-
-/-- The paper's (Q²). -/
-def rotation (p : Perm (Fin (n + 1))) : Perm (Fin (n + 1)) :=
-  complement (reversal p)
-
-/-- The paper's (D). -/
-def dihedral (p : Perm (Fin (n + 1))) : Perm (Fin (n + 1)) :=
-  rotation p.symm
 
 def conjugatedInversion (p : Perm (Fin (n + 1))) : Perm (Fin (n + 1)) :=
   foataInverse (foataForward p).symm
@@ -39,49 +33,54 @@ def conjugatedRotation (p : Perm (Fin (n + 1))) : Perm (Fin (n + 1)) :=
   foataInverse (rotation (foataForward p))
 
 def inversionDihedral (p : Perm (Fin (n + 1))) : Perm (Fin (n + 1)) :=
-  dihedral (conjugatedInversion p)
+  foatic Equiv.symm antidiagonal p
 
 def rotationInversion (p : Perm (Fin (n + 1))) : Perm (Fin (n + 1)) :=
-  (conjugatedRotation p).symm
+  foatic rotation Equiv.symm p
 
 def rotationRotation (p : Perm (Fin (n + 1))) : Perm (Fin (n + 1)) :=
-  rotation (conjugatedRotation p)
+  foatic rotation rotation p
 
 @[simp] private theorem rotation_apply (p : Perm (Fin (n + 1))) (i : Fin (n + 1)) :
     rotation p i = (p i.rev).rev := rfl
 
-private theorem symm_fixes (p : Perm (Fin (n + 1))) (i : Fin (n + 1)) :
-    p.symm i = i ↔ p i = i := by
-  rw [Equiv.symm_apply_eq, eq_comm]
+private theorem rotation_symm_apply (w : Perm (Fin (n + 1))) (x : Fin (n + 1)) :
+    (rotation w).symm x = (w.symm x.rev).rev := rfl
 
 private theorem conjugatedInversion_fixes_first (p : Perm (Fin (n + 1))) :
     conjugatedInversion p 0 = 0 ↔ p 0 = 0 := by
   rw [← canonical_starts_first_iff_fixes_first (conjugatedInversion p),
-    conjugatedInversion, foataForward_foataInverse, symm_fixes,
-    canonical_starts_first_iff_fixes_first]
+    conjugatedInversion, foataForward_foataInverse, Equiv.symm_apply_eq,
+    eq_comm (a := (0 : Fin (n + 1))), canonical_starts_first_iff_fixes_first]
 
 private theorem conjugatedInversion_fixes_last (p : Perm (Fin (n + 1))) :
     conjugatedInversion p (Fin.last n) = Fin.last n ↔ p (Fin.last n) = Fin.last n := by
   rw [← canonical_ends_max_iff_fixes_max (conjugatedInversion p),
-    conjugatedInversion, foataForward_foataInverse, symm_fixes,
-    canonical_ends_max_iff_fixes_max]
+    conjugatedInversion, foataForward_foataInverse, Equiv.symm_apply_eq,
+    eq_comm (a := Fin.last n), canonical_ends_max_iff_fixes_max]
 
 private theorem rotation_fixes_rev (p : Perm (Fin (n + 1))) (i : Fin (n + 1)) :
     rotation p i = i ↔ p i.rev = i.rev := by
-  rw [rotation_apply, ← Fin.rev_rev i, Fin.rev_injective.eq_iff, Fin.rev_rev]
+  rw [rotation_apply, Fin.rev_eq_iff]
 
 /-- Table 4 row 6, with potential (A). -/
 theorem table4_row6 (p : Perm (Fin (n + 1))) :
     fix p 0 - fix p (Fin.last n) = fix p 0 - fix (inversionDihedral p) 0 := by
-  simp only [fix, inversionDihedral, dihedral, rotation_fixes_rev, Fin.rev_zero,
-    symm_fixes, conjugatedInversion_fixes_last]
+  have h : inversionDihedral p 0 = 0 ↔ p (Fin.last n) = Fin.last n := by
+    change rotation (conjugatedInversion p).symm 0 = 0 ↔ _
+    rw [rotation_fixes_rev, Fin.rev_zero, Equiv.symm_apply_eq,
+      eq_comm (a := Fin.last n), conjugatedInversion_fixes_last]
+  simp only [fix, h]
 
 /-- The caption's potential (-B) for row 6. -/
 theorem table4_row6_caption (p : Perm (Fin (n + 1))) :
     fix p 0 - fix p (Fin.last n) =
       -fix p (Fin.last n) - (-fix (inversionDihedral p) (Fin.last n)) := by
-  simp only [fix, inversionDihedral, dihedral, rotation_fixes_rev, Fin.rev_last,
-    symm_fixes, conjugatedInversion_fixes_first]
+  have h : inversionDihedral p (Fin.last n) = Fin.last n ↔ p 0 = 0 := by
+    change rotation (conjugatedInversion p).symm (Fin.last n) = Fin.last n ↔ _
+    rw [rotation_fixes_rev, Fin.rev_last, Equiv.symm_apply_eq,
+      eq_comm (a := (0 : Fin (n + 1))), conjugatedInversion_fixes_first]
+  simp only [fix, h]
   omega
 
 /-- The caption's potential (-B) for row 5. -/
@@ -92,10 +91,6 @@ theorem table4_row5_caption (p : Perm (Fin (n + 1))) :
   simp only [h, fix, rotation_fixes_rev, Fin.rev_last, conjugatedInversion_fixes_first]
   omega
 
-private theorem foataForward_getElem (p : Perm (Fin (n + 1))) (i : Fin (n + 1)) :
-    foataForward p i =
-      (canonicalWord p)[i.val]'(by simpa [length_canonicalWord] using i.isLt) := rfl
-
 private theorem getElem_block {α : Type*} (pre block post : List α) {i : ℕ}
     (hi : i < block.length) :
     ((pre ++ block) ++ post)[pre.length + i]'(by simp only [List.length_append]; omega) =
@@ -104,14 +99,11 @@ private theorem getElem_block {α : Type*} (pre block post : List α) {i : ℕ}
     List.getElem_append_right (by omega)]
   simp
 
-/-- A word adjacency uses consecutive zero-based positions, without wraparound. -/
-private def Adjacent (w : Perm (Fin (n + 1))) (a b : Fin (n + 1)) : Prop :=
-  ∃ i j, i.val + 1 = j.val ∧ w i = a ∧ w j = b
-
 /-- Mao Lemma 5.2 at the level of individual edges. The descending adjacent
 pairs of the canonical word are precisely the strict descending graph edges. -/
 private theorem descending_edge_iff_adjacent (p : Perm (Fin (n + 1))) {a b : Fin (n + 1)}
-    (hab : b < a) : p a = b ↔ Adjacent (foataForward p) a b := by
+    (hab : b < a) :
+    p a = b ↔ ((foataForward p).symm a).val + 1 = ((foataForward p).symm b).val := by
   obtain ⟨m, hm, ha⟩ := List.mem_flatMap.mp (mem_canonicalWord p a)
   obtain ⟨before, after, hsplit⟩ := List.append_of_mem hm
   let pre := before.flatMap (cycleWord p)
@@ -125,8 +117,10 @@ private theorem descending_edge_iff_adjacent (p : Perm (Fin (n + 1))) {a b : Fin
   let i : Fin (n + 1) := ⟨pre.length + k, by omega⟩
   have hletter (s : ℕ) (hs : s < block.length) :
       foataForward p ⟨pre.length + s, by omega⟩ = block[s] := by
-    simp only [foataForward_getElem, hw, getElem_block, hs]
+    change (canonicalWord p)[pre.length + s]'(by rw [hw]; simp only [List.length_append]; omega) = _
+    simp only [hw, getElem_block, hs]
   have hi : foataForward p i = a := (hletter k hk).trans hak
+  have hiPos : (foataForward p).symm a = i := by rw [← hi, Equiv.symm_apply_apply]
   have hmax : a ≤ m := (mem_cycleMaxima.mp hm) a (mem_cycleWord.mp ha)
   by_cases hnext : k + 1 < block.length
   · let j : Fin (n + 1) := ⟨pre.length + (k + 1), by omega⟩
@@ -139,12 +133,13 @@ private theorem descending_edge_iff_adjacent (p : Perm (Fin (n + 1))) {a b : Fin
     have hj : foataForward p j = p a := (hletter (k + 1) hnext).trans hstep.symm
     constructor
     · intro hp
-      exact ⟨i, j, by simp [i, j, Nat.add_assoc], hi, hj.trans hp⟩
-    · rintro ⟨i', j', hnext', hi', hj'⟩
-      have ei : i' = i := (foataForward p).injective (hi'.trans hi.symm)
-      subst i'
-      have ej : j' = j := Fin.ext (by dsimp [i, j] at hnext' ⊢; omega)
-      exact hj.symm.trans (ej ▸ hj')
+      rw [hiPos, ← hp, ← hj, Equiv.symm_apply_apply]
+      simp [i, j, Nat.add_assoc]
+    · intro h
+      rw [hiPos] at h
+      have ej : (foataForward p).symm b = j :=
+        Fin.ext (by simpa only [i, j, Nat.add_assoc] using h.symm)
+      rw [← hj, ← ej, Equiv.apply_symm_apply]
   · obtain ⟨tail, ht⟩ := cycleWord_cons p m
     have hblock : block = m :: tail := ht
     have hlast : k = tail.length := by
@@ -158,11 +153,12 @@ private theorem descending_edge_iff_adjacent (p : Perm (Fin (n + 1))) {a b : Fin
     constructor
     · intro h
       exact False.elim (hab.not_ge (h ▸ hclose ▸ hmax))
-    · rintro ⟨i', j, hj, hi', hb⟩
-      have ei : i' = i := (foataForward p).injective (hi'.trans hi.symm)
-      subst i'
+    · intro h
+      rw [hiPos] at h
+      let j := (foataForward p).symm b
+      have hb : foataForward p j = b := (foataForward p).apply_symm_apply b
       have hjval : j.val = (pre ++ block).length := by
-        have hj' : pre.length + k + 1 = j.val := hj
+        have hj' : pre.length + k + 1 = j.val := h
         simp only [List.length_append]
         omega
       have hp : 0 < post.length := by
@@ -180,31 +176,16 @@ private theorem descending_edge_iff_adjacent (p : Perm (Fin (n + 1))) {a b : Fin
         have hletter' : foataForward p j = m' := by
           have hpost : post = m' :: (tail' ++ rest.flatMap (cycleWord p)) := by
             simp [post, ht']
-          simp only [foataForward_getElem, hw, hjval, List.getElem_append_right
+          change (canonicalWord p)[j.val]'(by simpa [length_canonicalWord] using j.isLt) = m'
+          simp only [hw, hjval, List.getElem_append_right
             (Nat.le_refl _), Nat.sub_self, hpost, List.getElem_cons_zero]
         exact False.elim (hab.not_ge (hb.symm ▸ hletter' ▸ hmax.trans hm'.le))
 
-@[simp] private theorem rotation_involutive (p : Perm (Fin (n + 1))) :
-    rotation (rotation p) = p := by
-  ext i
-  simp
-
-@[simp] private theorem forward_conjugatedRotation (p : Perm (Fin (n + 1))) :
-    foataForward (conjugatedRotation p) = rotation (foataForward p) := by
-  simp [conjugatedRotation]
-
 @[simp] private theorem conjugatedRotation_involutive (p : Perm (Fin (n + 1))) :
     conjugatedRotation (conjugatedRotation p) = p := by
-  simp [conjugatedRotation]
-
-private theorem adjacent_reverse_complement (w : Perm (Fin (n + 1))) {a b : Fin (n + 1)}
-    (h : Adjacent w a b) : Adjacent (rotation w) b.rev a.rev := by
-  obtain ⟨i, j, hij, hi, hj⟩ := h
-  refine ⟨j.rev, i.rev, ?_, by simp [hj], by simp [hi]⟩
-  simp only [Fin.val_rev]
-  have := i.isLt
-  have := j.isLt
-  omega
+  simp only [conjugatedRotation, foataForward_foataInverse]
+  rw [show rotation (rotation (foataForward p)) = foataForward p by ext i; simp,
+    foataInverse_foataForward]
 
 /-- Reverse-complement sends the descending edge `(a,b)` to `(J(b),J(a))`. -/
 private theorem descending_edge_conjugatedRotation (p : Perm (Fin (n + 1))) {a b : Fin (n + 1)}
@@ -212,8 +193,12 @@ private theorem descending_edge_conjugatedRotation (p : Perm (Fin (n + 1))) {a b
   have forward (q : Perm (Fin (n + 1))) {x y : Fin (n + 1)} (hxy : y < x)
       (he : q x = y) : conjugatedRotation q y.rev = x.rev := by
     apply (descending_edge_iff_adjacent _ (Fin.rev_lt_rev.mpr hxy)).mpr
-    rw [forward_conjugatedRotation]
-    exact adjacent_reverse_complement _ ((descending_edge_iff_adjacent q hxy).mp he)
+    rw [conjugatedRotation, foataForward_foataInverse]
+    simp only [rotation_symm_apply, Fin.rev_rev, Fin.val_rev]
+    have h := (descending_edge_iff_adjacent q hxy).mp he
+    have hx := ((foataForward q).symm x).isLt
+    have hy := ((foataForward q).symm y).isLt
+    omega
   refine ⟨forward p hab, fun h => ?_⟩
   simpa using forward (conjugatedRotation p) (Fin.rev_lt_rev.mpr hab) h
 
@@ -289,7 +274,8 @@ private theorem excedances_rotation (p : Perm (Fin (n + 1))) :
 theorem table4_row10 (p : Perm (Fin (n + 1))) :
     weakExcedances p + excedances p =
       excedances p - excedances (rotationInversion p) + ((n + 1 : ℕ) : ℤ) := by
-  rw [rotationInversion, excedances_inverse, deficiencies_conjugatedRotation]
+  change _ = excedances p - excedances (conjugatedRotation p).symm + _
+  rw [excedances_inverse, deficiencies_conjugatedRotation]
   have h := weakExcedances_add_deficiencies p
   omega
 
@@ -297,7 +283,8 @@ theorem table4_row10 (p : Perm (Fin (n + 1))) :
 theorem table4_row11 (p : Perm (Fin (n + 1))) :
     weakExcedances p + excedances p =
       excedances p - excedances (rotationRotation p) + ((n + 1 : ℕ) : ℤ) := by
-  rw [rotationRotation, excedances_rotation, deficiencies_conjugatedRotation]
+  change _ = excedances p - excedances (rotation (conjugatedRotation p)) + _
+  rw [excedances_rotation, deficiencies_conjugatedRotation]
   have h := weakExcedances_add_deficiencies p
   omega
 
@@ -420,7 +407,8 @@ private theorem position_in_block (p : Perm (Fin (n + 1))) {pre block post : Lis
     simpa only [hw, List.length_append, Fintype.card_fin] using length_canonicalWord p
   let i : Fin (n + 1) := ⟨pre.length + k, by omega⟩
   have hi : foataForward p i = block[k] := by
-    simp only [i, foataForward_getElem, hw, getElem_block, hk]
+    change (canonicalWord p)[i.val]'(by simpa [length_canonicalWord] using i.isLt) = _
+    simp only [i, hw, getElem_block, hk]
   rw [← hi, Equiv.symm_apply_apply]
 
 private theorem positions_at_split (p : Perm (Fin (n + 1))) {a x : Fin (n + 1)}
@@ -554,9 +542,6 @@ private theorem diagonal_minimum_iff_wordSeparates (p : Perm (Fin (n + 1))) (a :
     (p a = a ∧ IsRightMinimum p a) ↔ WordSeparates (foataForward p) a :=
   ⟨fun h => wordSeparates_of_diagonal_minimum p h.1 h.2, diagonal_minimum_of_wordSeparates p⟩
 
-private theorem rotation_symm_apply (w : Perm (Fin (n + 1))) (x : Fin (n + 1)) :
-    (rotation w).symm x = (w.symm x.rev).rev := rfl
-
 private theorem wordSeparates_rotation (w : Perm (Fin (n + 1))) {a : Fin (n + 1)}
     (h : WordSeparates w a) : WordSeparates (rotation w) a.rev := by
   constructor
@@ -575,7 +560,7 @@ private theorem rightMinimum_reflected (p : Perm (Fin (n + 1))) {a : Fin (n + 1)
   rcases h.le_position.eq_or_lt with he | hlt
   · rw [he]
     apply (diagonal_minimum_iff_wordSeparates _ _).mpr
-    rw [forward_conjugatedRotation]
+    rw [conjugatedRotation, foataForward_foataInverse]
     exact wordSeparates_rotation _ ((diagonal_minimum_iff_wordSeparates p a).mp ⟨he, h⟩)
   · exact ⟨(descending_edge_conjugatedRotation p hlt).mp rfl,
       rightMinimum_conjugatedRotation_of_lt h hlt⟩
@@ -595,11 +580,13 @@ theorem rightMinima_conjugatedRotation (p : Perm (Fin (n + 1))) :
 /-- Table 4 row 12, with potential (L). -/
 theorem table4_row12 (p : Perm (Fin (n + 1))) :
     leftMaxima p - rightMinima p = leftMaxima p - leftMaxima (rotationInversion p) := by
-  rw [rotationInversion, leftMaxima_inverse, rightMinima_conjugatedRotation]
+  change _ = leftMaxima p - leftMaxima (conjugatedRotation p).symm
+  rw [leftMaxima_inverse, rightMinima_conjugatedRotation]
 
 /-- Table 4 row 13, with potential (L). -/
 theorem table4_row13 (p : Perm (Fin (n + 1))) :
     leftMaxima p - rightMinima p = leftMaxima p - leftMaxima (rotationRotation p) := by
-  rw [rotationRotation, leftMaxima_rotation, rightMinima_conjugatedRotation]
+  change _ = leftMaxima p - leftMaxima (rotation (conjugatedRotation p))
+  rw [leftMaxima_rotation, rightMinima_conjugatedRotation]
 
 end D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFourRemaining
