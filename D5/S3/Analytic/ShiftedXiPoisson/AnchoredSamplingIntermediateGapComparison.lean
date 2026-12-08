@@ -100,7 +100,7 @@ private def stationary :=
 private def slope :=
   curvature anchor*scaleDifference + 2*(64+8*(1-scale))*mixed anchor
 
-private structure Row where
+structure Row where
   tLo : Nat
   tHi : Nat
   aLo : Nat
@@ -120,7 +120,7 @@ private def check (c : Row) : Bool :=
   let T := c.scales
   let A := c.anchors
   let B := c.ratios
-  decide (0 < T.lo ∧ T.hi ≤ 1 ∧ 0 < B.lo ∧ B.lo ≤ B.hi ∧
+  decide (0 ≤ T.lo ∧ T.hi ≤ 1 ∧ 0 < B.lo ∧ B.lo ≤ B.hi ∧
     B.hi < A.lo ∧ A.lo ≤ A.hi ∧ A.hi < 1) &&
   below T A (point A.lo) (radial ratio) (-minMargin) &&
   above T A (point A.hi) (radial ratio) minMargin &&
@@ -145,11 +145,13 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingOptimizerPaths
   (costPair costPair_smooth cost_differentiableAt gapStationaryEquation
     hasDerivAt_gap_of_off_diagonal costRadial_smooth implicit_branch_with_derivative)
 
-private def Row.cell (c : Row) : Cell := ⟨c.scales, c.anchors, c.ratios⟩
+private def Row.cell (c : Row) (floor : ℚ) : Cell :=
+  ⟨⟨floor, c.scales.hi⟩, c.anchors, c.ratios⟩
 
-private theorem valid_of_check {c : Row} (h : check c = true) : c.cell.Valid := by
+private theorem valid_of_check {c : Row} (h : check c = true) {floor : ℚ}
+    (hf : 0 < floor) : (c.cell floor).Valid := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
-  exact h.1.1.1.1.1.1.1
+  exact ⟨hf, h.1.1.1.1.1.1.1.2⟩
 
 attribute [local simp] eval_add eval_sub eval_mul eval_div eval_neg eval_pow eval_nat
 
@@ -211,12 +213,12 @@ private theorem eval_slope {t a b : ℝ} (ht : t ≤ 1)
 
 private theorem margin_pos : (0:ℝ) < (minMargin : ℝ) := by norm_num [minMargin]
 
-private theorem radial_signs {c : Row} (hc : check c = true) {t : ℝ} (ht : c.scales.Holds t) :
+private theorem radial_signs {c : Row} (hc : check c = true) {floor : ℚ} (hf : 0 < floor) {t : ℝ} (ht : c.scales.Holds t) :
     deriv (normalizedCost t) c.anchors.lo < 0 ∧ 0 < deriv (normalizedCost t) c.anchors.hi := by
-  have hv := valid_of_check hc
+  have hv := valid_of_check hc hf
   have hlo := (show c.anchors.Holds (c.anchors.lo : ℝ) from Cell.anchorLo_holds hv)
   have hhi := (show c.anchors.Holds (c.anchors.hi : ℝ) from Cell.anchorHi_holds hv)
-  have ht' := (Cell.scale_mem hv ht).2
+  have ht' : t ≤ 1 := ht.2.trans (by exact_mod_cast hv.2.1)
   simp only [check, Bool.and_eq_true] at hc
   have hL := below_sound ht hlo (holds_point c.anchors.lo) hc.1.1.1.1.1.1.2
   have hH := above_sound ht hlo (holds_point c.anchors.hi) hc.1.1.1.1.1.2
@@ -225,14 +227,14 @@ private theorem radial_signs {c : Row} (hc : check c = true) {t : ℝ} (ht : c.s
   exact ⟨hL.trans_lt (by simpa only [Rat.cast_neg] using neg_neg_of_pos margin_pos),
     margin_pos.trans_le hH⟩
 
-private theorem stationary_signs {c : Row} (hc : check c = true) {t a : ℝ} (ht : c.scales.Holds t)
+private theorem stationary_signs {c : Row} (hc : check c = true) {floor : ℚ} (hf : 0 < floor) {t a : ℝ} (ht : c.scales.Holds t)
     (ha : c.anchors.Holds a) :
     0 < deriv (normalizedCost t) c.ratios.lo * ((c.ratios.lo:ℝ)-a) -
       2 * (normalizedCost t c.ratios.lo-normalizedCost t a) ∧
     deriv (normalizedCost t) c.ratios.hi * ((c.ratios.hi:ℝ)-a) -
       2 * (normalizedCost t c.ratios.hi-normalizedCost t a) < 0 := by
-  have hv := valid_of_check hc
-  have ht' := (Cell.scale_mem hv ht).2
+  have hv := valid_of_check hc hf
+  have ht' : t ≤ 1 := ht.2.trans (by exact_mod_cast hv.2.1)
   simp only [check, Bool.and_eq_true] at hc
   have hL := above_sound ht ha (holds_point c.ratios.lo) hc.1.1.1.1.2
   have hH := below_sound ht ha (holds_point c.ratios.hi) hc.1.1.1.2
@@ -241,7 +243,7 @@ private theorem stationary_signs {c : Row} (hc : check c = true) {t a : ℝ} (ht
   exact ⟨margin_pos.trans_le hL,
     hH.trans_lt (by simpa only [Rat.cast_neg] using neg_neg_of_pos margin_pos)⟩
 
-private theorem reduced_slope_sign {c : Row} (hc : check c = true) {t a b : ℝ} (ht : c.scales.Holds t)
+private theorem reduced_slope_sign {c : Row} (hc : check c = true) {floor : ℚ} (hf : 0 < floor) {t a b : ℝ} (ht : c.scales.Holds t)
     (ha : c.anchors.Holds a) (hb : c.ratios.Holds b) :
     0 < deriv (deriv (normalizedCost t)) a ∧
     deriv (fun u => deriv (normalizedCost u) a) t < 0 ∧
@@ -249,8 +251,8 @@ private theorem reduced_slope_sign {c : Row} (hc : check c = true) {t a b : ℝ}
         (a-b)^2 + 2*(64+8*(1-t)) *
           deriv (fun u => deriv (normalizedCost u) a) t /
             ((a-b) * deriv (deriv (normalizedCost t)) a) < 0 := by
-  have hv := valid_of_check hc
-  have ht' := (Cell.scale_mem hv ht).2
+  have hv := valid_of_check hc hf
+  have ht' : t ≤ 1 := ht.2.trans (by exact_mod_cast hv.2.1)
   simp only [check, Bool.and_eq_true] at hc
   have hC := above_sound ht ha hb hc.1.1.2
   have hM := below_sound ht ha hb hc.1.2
@@ -294,17 +296,17 @@ private theorem normalized_gap_lower {t a b : ℝ} (ht : t ∈ Ioc (0:ℝ) 1)
   apply (mul_le_mul_iff_right₀ hp).mp
   nlinarith only [hh]
 
-private theorem slope_sign {c : Row} (hc : check c = true) {t a b : ℝ} (ht : c.scales.Holds t)
+private theorem slope_sign {c : Row} (hc : check c = true) {floor : ℚ} (hf : 0 < floor) {t a b : ℝ} (ht : c.scales.Holds t)
     (ha : c.anchors.Holds a) (hb : c.ratios.Holds b)
-    (hm : IsMinOn (normalizedCost t) (Ioo 0 1) a) :
+    (htPos : 0 < t) (hm : IsMinOn (normalizedCost t) (Ioo 0 1) a) :
     0 < deriv (deriv (normalizedCost t)) a ∧
     (deriv (fun u => normalizedCost u b) t - deriv (fun u => normalizedCost u a) t) /
         (a-b)^2 + 2*(normalizedCost t b-normalizedCost t a) *
           deriv (fun u => deriv (normalizedCost u) a) t /
             ((a-b)^3 * deriv (deriv (normalizedCost t)) a) < 0 := by
-  have hv := valid_of_check hc
-  obtain ⟨hC,hM,hS⟩ := reduced_slope_sign hc ht ha hb
-  have hgap := normalized_gap_lower (Cell.scale_mem hv ht) (Cell.anchor_mem hv ha)
+  have hv := valid_of_check hc hf
+  obtain ⟨hC,hM,hS⟩ := reduced_slope_sign hc hf ht ha hb
+  have hgap := normalized_gap_lower ⟨htPos, ht.2.trans (by exact_mod_cast hv.2.1)⟩ (Cell.anchor_mem hv ha)
     (Cell.ratio_mem hv hb) hm
   let d := a-b
   let C := deriv (deriv (normalizedCost t)) a
@@ -341,16 +343,28 @@ private theorem local_anti {c : Row} (hc : check c = true) {a b : ℝ → ℝ}
     (hb : ∀ t ∈ Ioc (0:ℝ) 1, b t ∈ Ioo 0 1 ∧
       IsMinOn (quadraticGapQuotient (normalizedCost t) (a t)) (Ioo 0 1) (b t)) :
     StrictAntiOn (fun t => quadraticGapQuotient (normalizedCost t) (a t) (b t))
-      (Icc (c.scales.lo : ℝ) c.scales.hi) := by
-  exact strictAntiOn_of_cell_signs (valid_of_check hc)
-    (fun ht => radial_signs hc ht)
-    (fun ht ha => stationary_signs hc ht ha)
-    (fun ht ha hb hm => slope_sign hc ht ha hb hm) ha hb
+      (Icc (c.scales.lo : ℝ) c.scales.hi ∩ Ioi 0) := by
+  intro x hx y hy hxy
+  obtain ⟨q, hq0, hqx⟩ := exists_rat_btwn (show (0 : ℝ) < x from hx.2)
+  let floor := max q c.scales.lo
+  have hfloor : 0 < floor := (by exact_mod_cast hq0 : 0 < q).trans_le (le_max_left _ _)
+  have hfloor_ge : c.scales.lo ≤ floor := le_max_right _ _
+  have hfloor_le : (floor : ℝ) ≤ x := by
+    dsimp [floor]
+    exact_mod_cast (show max (q : ℝ) (c.scales.lo : ℝ) ≤ x from max_le hqx.le hx.1.1)
+  have hv := valid_of_check hc hfloor
+  have original {t : ℝ} (ht : (c.cell floor).scales.Holds t) : c.scales.Holds t := by
+    exact ⟨(show (c.scales.lo : ℝ) ≤ floor by exact_mod_cast hfloor_ge).trans ht.1, ht.2⟩
+  exact strictAntiOn_of_cell_signs hv
+    (fun ht => radial_signs hc hfloor (original ht))
+    (fun ht ha' => stationary_signs hc hfloor (original ht) ha')
+    (fun ht ha' hb' hm => slope_sign hc hfloor (original ht) ha' hb' (Cell.scale_mem hv ht).1 hm) ha hb
+      ⟨hfloor_le, hx.1.2⟩ ⟨hfloor_le.trans hxy.le, hy.1.2⟩ hxy
 
-private def chainCheck (last : Nat) : Nat → List Row → Bool
+def chainCheck (last : Nat) : Nat → List Row → Bool
   | start, [] => decide (start = last)
   | start, c :: rest =>
-    decide (start = c.tLo ∧ c.tLo ≤ c.tHi) && check c && chainCheck last c.tHi rest
+    decide (start = c.tLo ∧ c.tLo < c.tHi) && check c && chainCheck last c.tHi rest
 
 private theorem real_endpoint_mono : Monotone (fun i => (endpoint i : ℝ)) := by
   intro i j h
@@ -359,29 +373,33 @@ private theorem real_endpoint_mono : Monotone (fun i => (endpoint i : ℝ)) := b
 
 private theorem chain_sound {f : ℝ → ℝ} {last : Nat} (cells : List Row)
     (hcell : ∀ c : Row, check c = true → StrictAntiOn f
-      (Icc (c.scales.lo : ℝ) c.scales.hi))
+      (Icc (c.scales.lo : ℝ) c.scales.hi ∩ Ioi 0))
     {start : Nat} (hc : chainCheck last start cells = true) :
-    start ≤ last ∧ StrictAntiOn f (Icc (endpoint start : ℝ) (endpoint last : ℝ)) := by
+    start ≤ last ∧ StrictAntiOn f (Icc (endpoint start : ℝ) (endpoint last : ℝ) ∩ Ioi 0) := by
   induction cells generalizing start with
   | nil =>
     have h : start = last := by simpa [chainCheck] using hc
     subst start
     refine ⟨le_rfl, ?_⟩
     intro x hx y hy hlt
-    exact False.elim ((not_lt_of_ge (hy.2.trans hx.1)) hlt)
+    exact False.elim ((not_lt_of_ge (hy.1.2.trans hx.1.1)) hlt)
   | cons c rest ih =>
     have h := hc
     simp only [chainCheck, Bool.and_eq_true, decide_eq_true_eq] at h
     obtain ⟨⟨⟨rfl, h₀⟩, hC⟩, hR⟩ := h
     obtain ⟨h₁, hAnti⟩ := ih hR
-    have h₀' := real_endpoint_mono h₀
+    have h₀' := real_endpoint_mono h₀.le
     have h₁' := real_endpoint_mono h₁
-    refine ⟨h₀.trans h₁, ?_⟩
-    rw [← Icc_union_Icc_eq_Icc h₀' h₁']
+    refine ⟨h₀.le.trans h₁, ?_⟩
+    have hpositive : (0 : ℝ) < (endpoint c.tHi : ℝ) := by
+      simp only [endpoint, Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat]
+      exact div_pos (by exact_mod_cast (Nat.zero_lt_of_lt h₀)) (by norm_num)
+    rw [← Icc_union_Icc_eq_Icc h₀' h₁', union_inter_distrib_right]
     exact (hcell c hC).union hAnti
-      ⟨⟨h₀',le_rfl⟩,fun _ hx => hx.2⟩ ⟨⟨le_rfl,h₁'⟩,fun _ hx => hx.1⟩
+      ⟨⟨⟨h₀',le_rfl⟩,hpositive⟩,fun _ hx => hx.1.2⟩
+      ⟨⟨⟨le_rfl,h₁'⟩,hpositive⟩,fun _ hx => hx.1.1⟩
 
-private theorem chain_append {a b c : Nat} {xs ys : List Row}
+theorem chain_append {a b c : Nat} {xs ys : List Row}
     (hx : chainCheck b a xs = true) (hy : chainCheck c b ys = true) :
     chainCheck c a (xs ++ ys) = true := by
   induction xs generalizing a with
@@ -391,6 +409,17 @@ private theorem chain_append {a b c : Nat} {xs ys : List Row}
   | cons row rows ih =>
     simp only [chainCheck, Bool.and_eq_true, decide_eq_true_eq, List.cons_append] at hx ⊢
     exact ⟨hx.1,ih hx.2⟩
+
+/-- A chain of certified rational cells compares the actual minimizing quotients at positive scales. -/
+theorem chain_comparison {a b : ℝ → ℝ} {start last : Nat} {cells : List Row}
+    (hc : chainCheck last start cells = true)
+    (ha : ∀ t ∈ Ioc (0:ℝ) 1, a t ∈ Ioo 0 1 ∧ IsMinOn (normalizedCost t) (Ioo 0 1) (a t))
+    (hb : ∀ t ∈ Ioc (0:ℝ) 1, b t ∈ Ioo 0 1 ∧
+      IsMinOn (quadraticGapQuotient (normalizedCost t) (a t)) (Ioo 0 1) (b t)) :
+    StrictAntiOn (fun t => quadraticGapQuotient (normalizedCost t) (a t) (b t))
+      (Icc ((start : ℝ)/102400) ((last : ℝ)/102400) ∩ Ioi 0) := by
+  have h := (chain_sound cells (fun _ hc' => local_anti hc' ha hb) hc).2
+  simpa only [endpoint, Rat.cast_div, Rat.cast_natCast, Rat.cast_ofNat] using h
 
 private def batchLower0 : List Row := [
   ⟨76800, 77040, 686938, 687070, 5729, 5930⟩,
@@ -636,7 +665,8 @@ private theorem intermediate_gap_antitone {a b : ℝ → ℝ}
     (chain_append lowerRows_verified middleRows_verified)).2
   have hl : (endpoint 76800 : ℝ) = 3/4 := by norm_num [endpoint]
   have hh : (endpoint 101376 : ℝ) = 99/100 := by norm_num [endpoint]
-  simpa only [hl,hh] using h
+  rw [hl, hh] at h
+  exact h.mono (fun x hx => ⟨hx, (by norm_num : (0:ℝ)<3/4).trans_le hx.1⟩)
 
 
 /-- The attained sharp normalized gap coefficient strictly decreases on `[3/4, 1]`. -/

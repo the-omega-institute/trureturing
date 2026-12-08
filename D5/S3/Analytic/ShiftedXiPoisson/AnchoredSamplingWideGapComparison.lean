@@ -246,7 +246,7 @@ private def scalePartial (r : ProfileExpr) :=
   -r*invDen r/(2*radical r)-1/(4*r)
 
 def curvature (r : ProfileExpr) :=
-  (1+radical r)*(invDen r*((logDerivative r)^2+1/(1-r)^2+2/r^2)) -
+  (1+radical r)*(invDen r*(logDerivative r * logDerivative r+1/(1-r)^2+2/r^2)) -
     scale*invDenDerivative r/(radical r) - scale^2*invDen r/(4*(radical r)^3) - scale/(2*r^3)
 
 def mixed (r : ProfileExpr) :=
@@ -427,7 +427,7 @@ theorem eval_curvature {t a b : ℝ} (ht : t ≤ 1) (ha : a ∈ Ioo (0:ℝ) 1) :
     eval (values t a b) (curvature anchor) = deriv (deriv (normalizedCost t)) a := by
   rw [(F_radial_radial ha (positiveRad ht ha)).deriv]
   simp [curvature, anchor, scale, radical, invDenDerivative, invDen, logDerivative, values,
-    ProfileExpr.eval, Err, Rrr, Rr, R, H]
+    ProfileExpr.eval, pow_two, Err, Rrr, Rr, R, H]
 
 private theorem eval_slope {t a b : ℝ} (ht : t ≤ 1)
     (ha : a ∈ Ioo (0:ℝ) 1) (hb : b ∈ Ioo (0:ℝ) 1) :
@@ -441,7 +441,7 @@ private theorem eval_slope {t a b : ℝ} (ht : t ≤ 1)
   rw [(F_scale hb hB).deriv, (F_scale ha hA).deriv, (F_radial_scale ha hA).deriv,
     (F_radial_radial ha hA).deriv, normalizedCost_eq_profile t b, normalizedCost_eq_profile t a]
   simp [slope, scalePartial, cost, mixed, curvature, anchor, ratio, scale, radical,
-    invDenDerivative, invDen, logDerivative, values, ProfileExpr.eval, E, Et, Err, Ert, Rrr, Rr, R, H]
+    invDenDerivative, invDen, logDerivative, values, ProfileExpr.eval, pow_two, E, Et, Err, Ert, Rrr, Rr, R, H]
 
 private theorem margin_pos : (0:ℝ) < (minMargin : ℝ) := by norm_num [minMargin]
 
