@@ -29,7 +29,10 @@ internal sealed class HoneycombTrapeziumHuckelPermanentDocument : IScribeDocumen
                 Blocks(Paragraph(Text("The two permutation sums agree term by term. A permutation supported by the integer matrix "
                     + "with all boundary weights one has sign one by the layer criterion after comparison with the row rotations. "
                     + "The finite site set supplies the row bound used in the cycle argument. Any unsupported permutation has a zero weighted entry and "
-                    + "hence contributes zero to both sums. No division or cancellation of weights is needed."))), DescribeRole.Theorem)),
+                    + "hence contributes zero to both sums. No division or cancellation of weights is needed."))), DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("molinari-2022-honeycomb-trapezium-huckel-permanent"),
+                    ResolutionKind.Proved))),
         []));
 
     private static Formula ClaimFormula()
