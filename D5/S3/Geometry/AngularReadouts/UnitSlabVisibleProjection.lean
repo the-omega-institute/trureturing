@@ -188,6 +188,22 @@ theorem resources (k : ℕ) :
     ThreeLiteralRookClauses.Area
   constructor <;> ring
 
+/-- Any source giving the permanent under these ordinary labels transfers its circuit gate bound. -/
+theorem computes_of_labels {k s : ℕ}
+    (p : MvPolynomial (AxisFramePolynomial.Var (length (bans k)+1)) ℚ)
+    (eval : ∀ A : Matrix (Fin k) (Fin k) (MvPolynomial (Fin k × Fin k) ℚ),
+      MvPolynomial.aeval (labels A) p=A.permanent)
+    (c : Statement.Computes p s) : Statement.Computes (Statement.perm ℚ k) s := by
+  let A := Matrix.of fun i j : Fin k => (MvPolynomial.X (i,j) : MvPolynomial _ ℚ)
+  have choices (p) : ∃ v : (Fin k × Fin k) ⊕ ℚ, OmegaMatching.leaf v=labels A p := by
+    rcases ordinary A p with ⟨q,eq⟩|⟨i,j,eq⟩
+    · exact ⟨.inr q,eq.symm⟩
+    · exact ⟨.inl (i,j),eq.symm⟩
+  choose ρ eq using choices
+  have projected := OmegaMatching.computes_project ρ c
+  rw [show OmegaMatching.leaf ∘ ρ=labels A from funext eq,← MvPolynomial.aeval_eq_bind₁,eval] at projected
+  exact projected
+
 /-- Substitution changes only the labels of source leaves in the rational arithmetic circuit. -/
 theorem size_transfer (k s : ℕ) :
     let es := bans k
@@ -196,15 +212,7 @@ theorem size_transfer (k s : ℕ) :
       (compile es) 0 (box n)) s → Statement.Computes (Statement.perm ℚ k) s := by
   dsimp only
   intro c
-  let A := Matrix.of fun i j : Fin k => (MvPolynomial.X (i,j) : MvPolynomial _ ℚ)
-  have choices (p) : ∃ v : (Fin k × Fin k) ⊕ ℚ, OmegaMatching.leaf v=labels A p := by
-    rcases ordinary A p with ⟨q,eq⟩|⟨i,j,eq⟩
-    · exact ⟨.inr q,eq.symm⟩
-    · exact ⟨.inl (i,j),eq.symm⟩
-  choose ρ eq using choices
-  have projected := OmegaMatching.computes_project ρ c
-  rw [show OmegaMatching.leaf ∘ ρ=labels A from funext eq,← MvPolynomial.aeval_eq_bind₁,permanent] at projected
-  exact projected
+  exact computes_of_labels _ permanent c
 
 /-- Transfer the bound of the imported rational permanent theorem in its exact circuit model. -/
 theorem inherited_bound :

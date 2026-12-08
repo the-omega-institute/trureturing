@@ -18,16 +18,16 @@ noncomputable def family : Statement.Family ℚ :=
   RectangularRayVNP.family frames (fun _ => ∅) (fun k => compile (bans k)) (fun _ => 0)
     (fun k => UnitSlabRecords.box (frames k))
 
-theorem member : family ∈ Statement.VNP ℚ := by
-  apply RectangularRayVNP.member
+theorem observation_bound : ∃ a : ℕ, ∀ k, frames k+(compile (bans k)).length+0≤k^a+a := by
   refine ⟨max (8*(1+5)) ((1+5)^8),fun k => ?_⟩
   obtain ⟨f,w⟩ := resources k
-  change frames k+(compile (bans k)).length+0≤_
   rw [frames,f,w]
   have h := SharedSlotBoxVP.power_envelope 8 1 k (k+4) (by simp)
   apply le_trans _ h
   ring_nf
   omega
+
+theorem member : family ∈ Statement.VNP ℚ := RectangularRayVNP.member _ _ _ _ _ observation_bound
 
 /-- Apply the lower bound already transferred by the ordinary permanent projection. -/
 theorem not_vp : family ∉ Statement.VP ℚ := by

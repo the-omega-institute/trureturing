@@ -44,27 +44,36 @@ noncomputable def summand (ps : Pins n) (ws : List Window) (c₀ : Fin 3) (box :
   (accept ps ws c₀ box).eval C (X (R:=ℚ) ∘ label n ∘ Sum.inr) *
     (weights n).eval C (X ∘ label n)
 
-theorem sum_fin (ps : Pins n) (ws : List Window) (c₀ : Fin 3) (box : Ray) :
-    AxisFramePolynomial.polynomial ps ws c₀ box =
-      ∑ e : Fin (Fintype.card (Index n)) → Bool,
-        aeval (Sum.elim X (fun i => if e i then 1 else 0)) (summand ps ws c₀ box) := by
-  classical
-  rw [RectangularRayCertificate.polynomial]
+noncomputable def enumerate (n : ℕ) :=
+  (Fintype.equivFin (Index n)).arrowCongr (Equiv.refl Bool)
+
+theorem summand_value (ps : Pins n) (ws : List Window) (c₀ : Fin 3) (box : Ray) (b : Index n → Bool) :
+    aeval (Sum.elim X (fun i => if enumerate n b i then 1 else 0)) (summand ps ws c₀ box)=
+      if RectangularRayCertificate.Accept ps ws c₀ box b then
+        ∏ i, X (R:=ℚ) (i,name (slot (readGate b i))) else 0 := by
   let q := Fintype.equivFin (Index n)
-  apply Fintype.sum_equiv (q.arrowCongr (Equiv.refl Bool))
-  intro b
-  let e := (q.arrowCongr (Equiv.refl Bool)) b
+  let e := enumerate n b
   let v : AxisFramePolynomial.Var n ⊕ Fin (Fintype.card (Index n)) → MvPolynomial (AxisFramePolynomial.Var n) ℚ :=
     Sum.elim X (fun i => if e i then 1 else 0)
   have rel : v ∘ label n=Sum.elim X (assign b) := by
     funext i; cases i with
     | inl i => rfl
     | inr i => change (if b (q.symm (q i)) then 1 else 0)=_; rw [q.symm_apply_apply]; rfl
-  change _=aeval v (summand ps ws c₀ box)
+  change aeval v (summand ps ws c₀ box)=_
   rw [summand,map_mul,SlotCircuitVNP.formula_subst,SlotCircuitVNP.formula_subst,← Function.comp_assoc v,rel]
-  change _=(accept ps ws c₀ box).eval C (assign b)*(weights n).eval C (Sum.elim X (assign b))
+  change (accept ps ws c₀ box).eval C (assign b)*(weights n).eval C (Sum.elim X (assign b))=_
   rw [accept_eval,weight_eval]
   split <;> simp
+
+theorem sum_fin (ps : Pins n) (ws : List Window) (c₀ : Fin 3) (box : Ray) :
+    AxisFramePolynomial.polynomial ps ws c₀ box =
+      ∑ e : Fin (Fintype.card (Index n)) → Bool,
+        aeval (Sum.elim X (fun i => if e i then 1 else 0)) (summand ps ws c₀ box) := by
+  classical
+  rw [RectangularRayCertificate.polynomial]
+  apply Fintype.sum_equiv (enumerate n)
+  intro b
+  exact (summand_value ps ws c₀ box b).symm
 
 theorem size (ps : Pins n) (ws : List Window) (c₀ : Fin 3) (box : Ray) :
     Nc.CSize (summand ps ws c₀ box) (4*(gateBound n ws.length ps.entries.length+253*n)+3)
@@ -79,7 +88,7 @@ noncomputable def family (frames : ℕ → ℕ) (ps : ∀ k, Pins (frames k)) (w
   vars k := AxisFramePolynomial.Var (frames k)
   poly k := AxisFramePolynomial.polynomial (ps k) (ws k) (offset k) (box k)
 
-private theorem envelope (n w p m : ℕ) (hn : n ≤ m) (hw : w ≤ m) (hp : p ≤ m) :
+theorem envelope (n w p m : ℕ) (hn : n ≤ m) (hw : w ≤ m) (hp : p ≤ m) :
     4*(gateBound n w p+253*n)+3≤(m+4)^20 ∧ degreeBound n w p+7*n≤(m+4)^20 ∧
       36*n+(81*n^2+105*n+6)≤(m+4)^20 := by
   have g : gateBound n w p≤gateBound m m m := by

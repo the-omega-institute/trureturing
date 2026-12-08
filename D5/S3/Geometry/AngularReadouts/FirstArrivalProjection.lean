@@ -46,14 +46,7 @@ theorem size_transfer (r s : ℕ) :
       Statement.Computes (Statement.perm ℚ r) s := by
   dsimp only
   intro h
-  let A := Matrix.of fun i j : Fin r => (X (i,j) : MvPolynomial _ ℚ)
-  have choices (p) : ∃ v : (Fin r × Fin r) ⊕ ℚ, OmegaMatching.leaf v=labels A p := by
-    rcases ordinary A p with ⟨q,eq⟩|⟨i,j,eq⟩
-    · exact ⟨.inr q,eq.symm⟩
-    · exact ⟨.inl (i,j),eq.symm⟩
-  choose ρ eq using choices
-  have projected := OmegaMatching.computes_project ρ h
-  rwa [show OmegaMatching.leaf ∘ ρ=labels A from funext eq,← aeval_eq_bind₁,permanent] at projected
+  exact computes_of_labels _ permanent h
 
 /-- The final frame suffices for the two-slot support test on every nonempty compiled tape. -/
 theorem graph {v m : ℕ} (es : List (IntervalGraphCompiler.Edge v)) (frames : IntervalGraphCompiler.length es=m+1) :
