@@ -1,0 +1,52 @@
+{
+  "host": "9c75bcd6bd0b9347cf34acb24751e29e4f55c226",
+  "registry": "0f8549b3918566ffb4bc4038614579366698c1820951b2bc2f76a1b07006ae91",
+  "package": "a0ce0988b70c8cb59f8ef2bc398656ec95a6e60a43766758252a00197489e2c8",
+  "members": 1400,
+  "caller": "tools/tests/StrataLint.ReportSupervisor.Tests/RunnerDiagnosticsTests.cs",
+  "caller_sha256": "003a916983e14463088a3891cdd3b6785594dbec3d36a028f26f6372d4d6a88d",
+  "driver": "tools/tests/StrataLint.ReportSupervisor.Tests/Fixtures/runner_diagnostics_contract.py",
+  "ids": {
+    "956dc368-038a-d0b6-98e0-a395ee849968": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers(test: \"test_dispatch_adds_diagnostics_only_for_literal_tr\"\u00b7\u00b7\u00b7)",
+    "16b3bbea-e62d-ede7-d7f7-233ccf472db7": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers(test: \"test_true_enables_observation_and_preserves_busine\"\u00b7\u00b7\u00b7)",
+    "b4e20d1f-03ed-6e87-60d6-0294fb7d0e32": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers(test: \"test_linux_sudo_observer_detaches_without_signalli\"\u00b7\u00b7\u00b7)",
+    "61fd5e9c-6d55-930c-6d55-f7b1c321606c": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers(test: \"test_observer_failure_preserves_exit_and_redacts_e\"\u00b7\u00b7\u00b7)",
+    "9037f4be-73ef-91f9-54cc-b85f227e828b": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers(test: \"test_memory_uses_cgroup_current_limit_and_oom_even\"\u00b7\u00b7\u00b7)",
+    "85799e63-4127-03b2-40d0-77cdd0fd1baa": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers(test: \"test_nonlinux_is_explicit_and_transparent\")",
+    "b5f48205-4f7f-c9bb-3744-e8e669bddc8b": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers(test: \"test_cleanup_failure_is_redacted_and_keeps_busines\"\u00b7\u00b7\u00b7)",
+    "9d8c7e00-038b-60fd-3f69-23b389f49a0e": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers(test: \"test_disabled_exec_preserves_pid_argv_and_exit\")",
+    "383eda17-7306-6c4b-551e-8cbb4fe5f3a8": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers(test: \"test_stale_process_or_group_identity_cannot_receiv\"\u00b7\u00b7\u00b7)",
+    "3882561f-378e-610c-9a6c-99ee1febddd2": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers(test: \"test_partial_tracer_start_failure_still_reaps_real\"\u00b7\u00b7\u00b7)",
+    "1202b591-4a56-8a1b-ae7b-279a09ac1da1": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers(test: \"test_linux_signal_sender_and_term_join_entire_busi\"\u00b7\u00b7\u00b7)",
+    "9e8137e9-4646-413e-fba9-231be2aa7236": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers(test: \"test_console_failure_and_partial_writes_preserve_e\"\u00b7\u00b7\u00b7)",
+    "c63a5d5e-b1de-f050-23a6-293e023b5ebc": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers(test: \"test_missing_tool_permissions_and_early_observer_e\"\u00b7\u00b7\u00b7)"
+  },
+  "project": "tools/tests/StrataLint.ReportSupervisor.Tests/StrataLint.ReportSupervisor.Tests.csproj",
+  "method": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers",
+  "profiles": {
+    "selected": {
+      "data": "IyBTb3VyY2UgMWE4MjhhODgyNmY0NWUyM2JhOTAyOWZjNDBjNDQ1MzRkMGExMjRkYQpbdG9vbHMuImh0dHA6dHJ1cmV0dXJpbmctY2FjaGUtcHVibGlzaC1jb250cmFjdHMiXQp2ZXJzaW9uID0gIjAuMS4wLWFscGhhLjgucHIuMjkxIgp1cmwgPSAiaHR0cHM6Ly9naXRodWIuY29tL3RoZS1vbWVnYS1pbnN0aXR1dGUvdHJ1cmV0dXJpbmctdG9vbHMvcmVsZWFzZXMvZG93bmxvYWQvY2FjaGUtcHVibGlzaC1jb250cmFjdHMtdjAuMS4wLWFscGhhLjgucHIuMjkxL3RydXJldHVyaW5nLWNhY2hlLXB1Ymxpc2gtY29udHJhY3RzLnRhci5neiIKY2hlY2tzdW0gPSAic2hhMjU2OjY5MGNkNTA5YjFhYmM4MzkyMzBjZWExYzQ2NmM1YTQwNGM0YjhjMmU2Yjg0ZDU3Yjg4ODc3YTVmYmYzYjg3YTIiCnN0cmlwX2NvbXBvbmVudHMgPSAwCmJpbl9wYXRoID0gImJpbiIK",
+      "sha256": "2fc983de2a58f105bada4f9e97943ae65f559beacdab87384bbc3e1d26c1a4c9",
+      "asset": "https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.8.pr.291/trureturing-cache-publish-contracts.tar.gz",
+      "asset_sha256": "690cd509b1abc839230cea1c466c5a404c4b8c2e6b84d57b88877a5fbf3b87a2"
+    },
+    "prior-support": {
+      "data": "IyBTb3VyY2UgNTU4NTRkYTcyMjBlNGI4MjljZDQxZWU2NDBhMWQzYzk0ZGI4ODIwMwpbdG9vbHMuImh0dHA6dHJ1cmV0dXJpbmctY2FjaGUtcHVibGlzaC1jb250cmFjdHMiXQp2ZXJzaW9uID0gIjAuMS4wLWFscGhhLjcucHIuMjQ2Igp1cmwgPSAiaHR0cHM6Ly9naXRodWIuY29tL3RoZS1vbWVnYS1pbnN0aXR1dGUvdHJ1cmV0dXJpbmctdG9vbHMvcmVsZWFzZXMvZG93bmxvYWQvY2FjaGUtcHVibGlzaC1jb250cmFjdHMtdjAuMS4wLWFscGhhLjcucHIuMjQ2L3RydXJldHVyaW5nLWNhY2hlLXB1Ymxpc2gtY29udHJhY3RzLnRhci5neiIKY2hlY2tzdW0gPSAic2hhMjU2OmZjZjM2YmMyODcxYzlhY2I1MjhmNzJjZTE1Mjc5YTkwNGQ3MzIyNWVhOWRiNDQxZmExNzdlNjNiYWZiMGZjNjkiCnN0cmlwX2NvbXBvbmVudHMgPSAwCmJpbl9wYXRoID0gImJpbiIK",
+      "sha256": "176df209584451639790cdc9e8f1f0f698aa218734d822691f7453b1180270de",
+      "asset": "https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.7.pr.246/trureturing-cache-publish-contracts.tar.gz",
+      "asset_sha256": "fcf36bc2871c9acb528f72ce15279a904d73225ea9db441fa177e63bafb0fc69"
+    },
+    "withdrawn": {
+      "data": "IyBTb3VyY2UgNGExNzZmM2RkMzZlZDg2M2M1NDQ0NTVkMGNkNjI0ODdhMDFlMWI5NgpbdG9vbHMuImh0dHA6dHJ1cmV0dXJpbmctY2FjaGUtcHVibGlzaC1jb250cmFjdHMiXQp2ZXJzaW9uID0gIjAuMS4wLWFscGhhLjYucHIuMjQ1Igp1cmwgPSAiaHR0cHM6Ly9naXRodWIuY29tL3RoZS1vbWVnYS1pbnN0aXR1dGUvdHJ1cmV0dXJpbmctdG9vbHMvcmVsZWFzZXMvZG93bmxvYWQvY2FjaGUtcHVibGlzaC1jb250cmFjdHMtdjAuMS4wLWFscGhhLjYucHIuMjQ1L3RydXJldHVyaW5nLWNhY2hlLXB1Ymxpc2gtY29udHJhY3RzLnRhci5neiIKY2hlY2tzdW0gPSAic2hhMjU2OmIzMjIzYTdiYWIwOTA1OTdlMTU3NjYyNTcwNTkxNDdjN2I3MmMyZTM4NjcwZjQ4ZTE2NWVjNTBiZGQ4OGIxYjEiCnN0cmlwX2NvbXBvbmVudHMgPSAwCmJpbl9wYXRoID0gImJpbiIK",
+      "sha256": "a383dc1a4fdcb57f3f42d5f5e35d75819f791d152c632093a0edbbb19f73f924",
+      "asset": "https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.6.pr.245/trureturing-cache-publish-contracts.tar.gz",
+      "asset_sha256": "b3223a7bab090597e15766257059147c7b72c2e38670f48e165ec50bdd88b1b1"
+    },
+    "restored": {
+      "data": "IyBTb3VyY2UgMWE4MjhhODgyNmY0NWUyM2JhOTAyOWZjNDBjNDQ1MzRkMGExMjRkYQpbdG9vbHMuImh0dHA6dHJ1cmV0dXJpbmctY2FjaGUtcHVibGlzaC1jb250cmFjdHMiXQp2ZXJzaW9uID0gIjAuMS4wLWFscGhhLjgucHIuMjkxIgp1cmwgPSAiaHR0cHM6Ly9naXRodWIuY29tL3RoZS1vbWVnYS1pbnN0aXR1dGUvdHJ1cmV0dXJpbmctdG9vbHMvcmVsZWFzZXMvZG93bmxvYWQvY2FjaGUtcHVibGlzaC1jb250cmFjdHMtdjAuMS4wLWFscGhhLjgucHIuMjkxL3RydXJldHVyaW5nLWNhY2hlLXB1Ymxpc2gtY29udHJhY3RzLnRhci5neiIKY2hlY2tzdW0gPSAic2hhMjU2OjY5MGNkNTA5YjFhYmM4MzkyMzBjZWExYzQ2NmM1YTQwNGM0YjhjMmU2Yjg0ZDU3Yjg4ODc3YTVmYmYzYjg3YTIiCnN0cmlwX2NvbXBvbmVudHMgPSAwCmJpbl9wYXRoID0gImJpbiIK",
+      "sha256": "2fc983de2a58f105bada4f9e97943ae65f559beacdab87384bbc3e1d26c1a4c9",
+      "asset": "https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.8.pr.291/trureturing-cache-publish-contracts.tar.gz",
+      "asset_sha256": "690cd509b1abc839230cea1c466c5a404c4b8c2e6b84d57b88877a5fbf3b87a2"
+    }
+  }
+}
