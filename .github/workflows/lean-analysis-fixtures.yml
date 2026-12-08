@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - documented-managed-build-reference
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'documented-managed-build-reference' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,74 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  source-build-original:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'documented-managed-build-reference' && github.ref == 'refs/heads/integration-ci-documented-managed-build-reference-a1c8e83ea1'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions: {contents: read}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+        edition: [226, 229]
+        include:
+          - edition: 226
+            host: a8ae5a8cdd44d337585b0df1b9cb5a1ac9107413
+            owner: 0a658f91eff9817229c49edb17493205a8c4a109
+          - edition: 229
+            host: 85857ce8e90e3141aac4f78b7af74303c9209a1c
+            owner: ae0a5e284599a346f13c5322746dcb4fe832145b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.host }}
+          persist-credentials: false
+          path: host
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: ${{ matrix.owner }}
+          persist-credentials: false
+          path: owner
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with: {global-json-file: owner/global.json}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - name: Build each pinned solution from the host and the independent tools source checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOTNET_NOLOGO: '1'
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+        run: |
+          set -eu
+          dest="$RUNNER_TEMP/build-reference"
+          mkdir -p "$dest"
+          (cd host && python3 .github/scripts/install-tools.py --archive-only)
+          for root in host owner; do
+            git -C "$root" rev-parse HEAD > "$dest/$root-revision"
+            (cd "$root" && dotnet --version) > "$dest/$root-sdk"
+            cp "$root/tools/StrataLint.sln" "$dest/$root.sln"
+            result=0
+            (cd "$root" && make --no-print-directory -C tools dotnet) > "$dest/$root.stdout" 2> "$dest/$root.stderr" || result=$?
+            echo "$result" > "$dest/$root.exit"
+          done
+          mv host/tools "$RUNNER_TEMP/withdrawn-tools"
+          mv host/Meta/tools-release.json "$RUNNER_TEMP/withdrawn-lock"
+          result=0
+          (cd host && make --no-print-directory -C tools dotnet) > "$dest/withdrawn.stdout" 2> "$dest/withdrawn.stderr" || result=$?
+          echo "$result" > "$dest/withdrawn.exit"
+          result=0
+          (cd owner && make --no-print-directory -C tools dotnet DOTNET_PROJECT=tools/Missing-Project.csproj) > "$dest/missing.stdout" 2> "$dest/missing.stderr" || result=$?
+          echo "$result" > "$dest/missing.exit"
+          result=0
+          (cd owner && make --no-print-directory -C tools dotnet) > "$dest/restored.stdout" 2> "$dest/restored.stderr" || result=$?
+          echo "$result" > "$dest/restored.exit"
+          cat "$dest/"*.exit
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: managed-reference-${{ matrix.edition }}-${{ matrix.runner }}
+          path: ${{ runner.temp }}/build-reference
           if-no-files-found: error
