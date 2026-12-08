@@ -504,9 +504,11 @@ worktree-maintenance-status:
 
 .PHONY: worktree-maintenance-run
 ifeq ($(WORKTREE_CLEANUP),legacy)
-ifneq ($(filter Darwin-arm64 Linux-x86_64,$(shell uname -s)-$(shell uname -m)),)
+worktree_explicit_platform := $(shell uname -s)-$(shell uname -m)
+worktree_explicit_profile := $(if $(filter Linux-aarch64,$(worktree_explicit_platform)),Meta/worktree-explicit-linux-arm64,Meta/worktree-explicit)
+ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(worktree_explicit_platform)),)
 worktree-maintenance-run:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
 else
 worktree-maintenance-run: | install-tools
 	@$(MAKE) --no-print-directory -C tools worktree-maintenance-run WORKTREE_CLEANUP=legacy
@@ -518,9 +520,9 @@ endif
 
 .PHONY: worktree-maintenance-install
 ifeq ($(WORKTREE_CLEANUP),legacy)
-ifneq ($(filter Darwin-arm64 Linux-x86_64,$(shell uname -s)-$(shell uname -m)),)
+ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(worktree_explicit_platform)),)
 worktree-maintenance-install:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit exec http:chrono-worktree http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin Meta/worktree-explicit/mise.toml --legacy
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin $(worktree_explicit_profile)/mise.toml --legacy
 else
 worktree-maintenance-install: | install-tools
 	@$(MAKE) --no-print-directory -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy
