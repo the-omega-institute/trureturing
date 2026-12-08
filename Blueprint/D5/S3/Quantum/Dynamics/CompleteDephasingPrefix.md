@@ -24,7 +24,7 @@ Factor sigma as C C*, allowing C to be singular. At a computational-basis input,
 
 Through time N the reduced off-diagonal multiplier is the trace of the orbit of sigma under T(Y) = A Y B*. A linear relation among the first N + 1 iterates would give a nonzero trace after applying the inverse power of T indexed by its first nonzero coefficient. All later terms have zero trace. The resulting independent list lies in a space of dimension d*d.
 
-Quantum Geometry J.1 gives the arbitrary-density bound for geometric coherence with |lambda| < 1. This theorem formalizes the complete-dephasing case, lambda = 0. [J.1 dimension bound](https://github.com/the-omega-institute/trureturing-books/blob/66a7ae09494bb04804556ee7d07b3de70e96bffc/books/quantum-geometry/en/ch04-s02-s02-finite-environment-histories.md#L19-L104)
+For real lambda with -1 < lambda < 1, Quantum Geometry J.1 gives the arbitrary-density bound for geometric coherence with |lambda| < 1. This theorem formalizes the complete-dephasing case, lambda = 0. [J.1 dimension bound](https://github.com/the-omega-institute/trureturing-books/blob/66a7ae09494bb04804556ee7d07b3de70e96bffc/books/quantum-geometry/en/ch04-s02-s02-finite-environment-histories.md#L6-L104)
 
 **Theorem 1.2 (A maximal prefix forces global branch preservation and revival).**
 

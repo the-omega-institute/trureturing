@@ -40,9 +40,9 @@ internal sealed class CompleteDephasingPrefixDocument : IScribeDocumentDefinitio
                 + "iterates would give a nonzero trace after applying the inverse power of T "
                 + "indexed by its first nonzero coefficient. All later terms have zero trace. "
                 + "The resulting independent list lies in a space of dimension d*d.",
-                "Quantum Geometry J.1 gives the arbitrary-density bound for geometric "
+                "For real lambda with -1 < lambda < 1, Quantum Geometry J.1 gives the arbitrary-density bound for geometric "
                 + "coherence with |lambda| < 1. This theorem formalizes the complete-dephasing "
-                + "case, lambda = 0. [J.1 dimension bound](" + HistorySource + "#L19-L104)"),
+                + "case, lambda = 0. [J.1 dimension bound](" + HistorySource + "#L6-L104)"),
             Result(
                 "saturated-prefix-revival", "saturated_prefix_revival",
                 "A maximal prefix forces global branch preservation and revival",
