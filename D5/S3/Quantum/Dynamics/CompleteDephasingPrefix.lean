@@ -6,12 +6,15 @@
    utility: none
    digest: The sharp finite-environment qubit dephasing prefix and its physical revival. -/
 
+import D5.S0.Observation.PowerTraceCharacteristicPolynomialSaturation
+import D5.S3.Combinatorics.Graph.PrefixReversalZeroStarComplement
 import D5.S3.Quantum.Algebra.GramUnitaryExtension
 import D5.S3.Quantum.Information.PartialTraceMutualInformation
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.LinearAlgebra.Matrix.Permutation
+import Mathlib.LinearAlgebra.Matrix.Vec
 import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.RingTheory.RootsOfUnity.Complex
 
@@ -32,6 +35,9 @@ open scoped Matrix Kronecker BigOperators ComplexOrder
 open D5.S3.Quantum.Information.PartialTraceMutualInformation (partialTraceRight)
 open D5.S3.Quantum.Algebra.GramUnitaryExtension
   (exists_unitary_mul_eq_of_conjTranspose_mul_eq)
+open D5.S0.Observation.PowerTraceCharacteristicPolynomialSaturation
+  (power_trace_characteristic_polynomial_saturation)
+open D5.S3.Combinatorics.Graph.PrefixReversalZeroStarComplement (rotate_pow_eq_cycle)
 
 abbrev Qubit := Matrix (Fin 2) (Fin 2) ℂ
 abbrev Environment (d : ℕ) := Matrix (Fin d) (Fin d) ℂ
@@ -64,28 +70,28 @@ private theorem mul_controlled_adjoint {d : ℕ} (A : Fin 2 → Environment d) (
 
 private theorem controlled_mul {d : ℕ} (A B : Fin 2 → Environment d) :
     controlled A * controlled B = controlled (fun b => A b * B b) := by
-  ext ⟨a, i⟩ ⟨b, j⟩
-  rw [controlled_mul_left]
-  by_cases h : a = b <;> simp [controlled, h, Matrix.mul_apply]
+  let e := reindexAlgEquiv ℂ ℂ (Equiv.prodComm (Fin d) (Fin 2))
+  change e (blockDiagonal A) * e (blockDiagonal B) = e (blockDiagonal (A * B))
+  rw [← map_mul, ← blockDiagonal_mul]
+  rfl
 
 private theorem controlled_one {d : ℕ} :
     controlled (fun _ => (1 : Environment d)) = 1 := by
-  ext ⟨a, i⟩ ⟨b, j⟩
-  by_cases h : a = b <;> simp [controlled, Matrix.one_apply, h]
+  let e := reindexAlgEquiv ℂ ℂ (Equiv.prodComm (Fin d) (Fin 2))
+  change e (blockDiagonal (1 : Fin 2 → Environment d)) = 1
+  rw [blockDiagonal_one, map_one]
 
 private theorem controlled_pow {d : ℕ} (A : Fin 2 → Environment d) (k : ℕ) :
     controlled A ^ k = controlled (fun b => A b ^ k) := by
-  induction k with
-  | zero => simp [controlled_one]
-  | succ k ih => simp only [pow_succ, ih, controlled_mul]
+  let e := reindexAlgEquiv ℂ ℂ (Equiv.prodComm (Fin d) (Fin 2))
+  change e (blockDiagonal A) ^ k = e (blockDiagonal (A ^ k))
+  rw [← map_pow, ← blockDiagonal_pow]
 
 private theorem controlled_adjoint {d : ℕ} (A : Fin 2 → Environment d) :
     (controlled A)ᴴ = controlled (fun b => (A b)ᴴ) := by
-  ext ⟨a, i⟩ ⟨b, j⟩
-  by_cases h : a = b
-  · subst b
-    simp [controlled]
-  · simp [controlled, h, Ne.symm h]
+  let e := Equiv.prodComm (Fin d) (Fin 2)
+  change (reindex e e (blockDiagonal A))ᴴ = reindex e e (blockDiagonal fun b => (A b)ᴴ)
+  rw [conjTranspose_reindex, blockDiagonal_conjTranspose]
 
 private theorem controlled_unitary {d : ℕ} (A : Fin 2 → unitaryGroup (Fin d) ℂ) :
     controlled (fun b => (A b : Environment d)) ∈ unitaryGroup (JointIndex d) ℂ := by
@@ -259,15 +265,9 @@ private def diagonalSum {d : ℕ} : (Fin d × Fin d → ℂ) →ₗ[ℂ] ℂ whe
 
 private theorem transfer_mulVec {d : ℕ} (A B X : Environment d) :
     transfer A B *ᵥ flatten X = flatten (A * X * Bᴴ) := by
-  funext ⟨i, j⟩
-  simp only [transfer, flatten, mulVec, dotProduct, Fintype.sum_prod_type, kronecker_apply,
-    transpose_apply, Matrix.mul_apply, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro e _
-  apply Finset.sum_congr rfl
-  intro f _
-  ring
+  change (A ⊗ₖ Bᴴᵀ) *ᵥ Matrix.vec Xᵀ = Matrix.vec (A * X * Bᴴ)ᵀ
+  simpa only [transpose_mul, mul_assoc] using
+    (Matrix.kronecker_mulVec_vec Bᴴᵀ Xᵀ A)
 
 private theorem transfer_pow_mulVec {d : ℕ} (A B X : Environment d) (k : ℕ) :
     transfer A B ^ k *ᵥ flatten X = flatten (A ^ k * X * (B ^ k)ᴴ) := by
@@ -372,18 +372,12 @@ private theorem charpoly_recurrence {ι : Type*} [Fintype ι] [DecidableEq ι]
     (T : Matrix ι ι ℂ) :
     ∑ j ∈ Finset.range (Fintype.card ι), T.charpoly.coeff j • T ^ j +
       T ^ Fintype.card ι = 0 := by
-  have hlead : T.charpoly.coeff (Fintype.card ι) = 1 :=
-    T.charpoly_natDegree_eq_dim ▸ T.charpoly_monic.coeff_natDegree
-  have h := T.aeval_self_charpoly
-  rw [Polynomial.aeval_eq_sum_range, T.charpoly_natDegree_eq_dim, Finset.sum_range_succ,
-    hlead, one_smul] at h
-  exact h
-
-private theorem norm_eq_one_of_mul_star {z : ℂ} (h : z * star z = 1) : ‖z‖ = 1 := by
-  have hn := congrArg norm h
-  change ‖z * (starRingEnd ℂ) z‖ = ‖(1 : ℂ)‖ at hn
-  rw [norm_mul, Complex.norm_conj, norm_one, ← pow_two] at hn
-  exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp (hn.trans (by norm_num))
+  let e := reindexAlgEquiv ℂ ℂ (Fintype.equivFin ι)
+  have h := (power_trace_characteristic_polynomial_saturation (e T)).1
+  have hp : (e T).charpoly = T.charpoly := charpoly_reindex (Fintype.equivFin ι) T
+  apply e.injective
+  simpa only [map_add, map_sum, map_smul, map_pow, map_zero, hp] using
+    (add_comm _ _).trans (eq_neg_iff_add_eq_zero.mp h)
 
 private theorem next_moment {ι : Type*} [Fintype ι] [DecidableEq ι]
     (T : Matrix ι ι ℂ) (hT : T ∈ unitaryGroup ι ℂ) (v : ι → ℂ)
@@ -399,10 +393,8 @@ private theorem next_moment {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr hm)] at hrec
   · rw [pow_zero, one_mulVec, h0, mul_one, add_comm, ← eq_neg_iff_add_eq_zero] at hrec
     rw [hrec, norm_neg]
-    have hu : T * Tᴴ = 1 := Unitary.mul_star_self_of_mem hT
-    have hdet := congrArg Matrix.det hu
-    rw [det_mul, det_conjTranspose, det_one] at hdet
-    have hnorm := norm_eq_one_of_mul_star hdet
+    have hdet : T.det ∈ unitary ℂ := Matrix.det_of_mem_unitary hT
+    have hnorm : ‖T.det‖ = 1 := CStarRing.norm_of_mem_unitary hdet
     rwa [det_eq_sign_charpoly_coeff, norm_mul, norm_pow, norm_neg, norm_one,
       one_pow, one_mul] at hnorm
   · intro k hk hk0
@@ -412,32 +404,24 @@ private theorem all_power_columns {d : ℕ} (A C : Environment d)
     (S : Submodule ℂ (Fin d → ℂ))
     (hS : ∀ k, k < d → ∀ j, (A ^ k * C).col j ∈ S) (k : ℕ) (j : Fin d) :
     (A ^ k * C).col j ∈ S := by
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
-    by_cases hk : k < d
-    · exact hS k hk j
-    have he : A ^ d = -(∑ t ∈ Finset.range d, A.charpoly.coeff t • A ^ t) := by
-      apply eq_neg_of_add_eq_zero_left
-      simpa [add_comm] using charpoly_recurrence A
-    have hpow : A ^ k = A ^ d * A ^ (k - d) := by rw [← pow_add, Nat.add_sub_of_le (by omega)]
-    have hmat : A ^ k * C =
-        -(∑ t ∈ Finset.range d, A.charpoly.coeff t • (A ^ (t + (k - d)) * C)) := by
-      rw [hpow, he, neg_mul, neg_mul]
-      simp only [Matrix.sum_mul, Matrix.smul_mul, ← pow_add]
-    rw [hmat]
-    change -(∑ t ∈ Finset.range d, A.charpoly.coeff t •
-      (A ^ (t + (k - d)) * C)).col j ∈ S
-    apply S.neg_mem
-    let L : Environment d →ₗ[ℂ] (Fin d → ℂ) :=
-      { toFun := fun M => M.col j
-        map_add' := by intros; rfl
-        map_smul' := by intros; rfl }
-    change L (∑ t ∈ Finset.range d, A.charpoly.coeff t •
-      (A ^ (t + (k - d)) * C)) ∈ S
-    simp only [map_sum, map_smul]
-    exact S.sum_mem fun t ht => S.smul_mem _ (ih _ (by
-      have := Finset.mem_range.mp ht
-      omega))
+  let p : Polynomial ℂ := Polynomial.X ^ k %ₘ A.charpoly
+  have hd : A.charpoly.natDegree = d := by simp
+  have hp : p.natDegree < d := by
+    rw [← hd]
+    apply Polynomial.natDegree_modByMonic_lt _ A.charpoly_monic
+    intro h
+    rw [h, Polynomial.natDegree_one] at hd
+    exact (Nat.ne_of_gt (Nat.zero_lt_of_lt j.isLt)) hd.symm
+  let L : Environment d →ₗ[ℂ] (Fin d → ℂ) :=
+    { toFun := fun M => (M * C).col j
+      map_add' := by intros; rw [Matrix.add_mul]; rfl
+      map_smul' := by intros; rw [Matrix.smul_mul]; rfl }
+  change L (A ^ k) ∈ S
+  rw [A.pow_eq_aeval_mod_charpoly, Polynomial.aeval_eq_sum_range, map_sum]
+  apply S.sum_mem
+  intro t ht
+  rw [map_smul]
+  exact S.smul_mem _ (hS t (Nat.lt_of_le_of_lt (Nat.le_of_lt_succ (Finset.mem_range.mp ht)) hp) j)
 
 private theorem first_columns_span {d : ℕ} (A B C : Environment d)
     (htop : Submodule.span ℂ (Set.range fun k : Fin (d * d) =>
@@ -672,12 +656,11 @@ private theorem cyclicShift_unitary (d : ℕ) : cyclicShift d ∈ unitaryGroup (
   simp [cyclicShift, ← permMatrix_mul]
 
 open Fin.NatCast in
-private theorem rotate_pow_apply {d : ℕ} [NeZero d] (k : ℕ) (j : Fin d) :
+private theorem rotate_pow_apply {d : ℕ} (k : ℕ) (j : Fin d) [NeZero d] :
     (finRotate d ^ k) j = j + (k : Fin d) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ', Equiv.Perm.mul_apply, ih, finRotate_apply, Nat.cast_succ, add_assoc]
+  cases d with
+  | zero => exact Fin.elim0 j
+  | succ d => rw [rotate_pow_eq_cycle, finCycle_apply]
 
 open Fin.NatCast in
 private theorem rotate_pow_fixed {d : ℕ} [NeZero d] (k : ℕ) (j : Fin d) :

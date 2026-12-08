@@ -5,6 +5,10 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics;
 internal sealed class CompleteDephasingPrefixDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.";
+    private const string HistorySource =
+        "https://github.com/the-omega-institute/trureturing-books/blob/"
+        + "66a7ae09494bb04804556ee7d07b3de70e96bffc/books/quantum-geometry/en/"
+        + "ch04-s02-s02-finite-environment-histories.md";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The exact dephasing prefix and the next reduced map for one retained finite environment.",
@@ -35,7 +39,10 @@ internal sealed class CompleteDephasingPrefixDocument : IScribeDocumentDefinitio
                 + "of sigma under T(Y) = A Y B*. A linear relation among the first N + 1 "
                 + "iterates would give a nonzero trace after applying the inverse power of T "
                 + "indexed by its first nonzero coefficient. All later terms have zero trace. "
-                + "The resulting independent list lies in a space of dimension d*d."),
+                + "The resulting independent list lies in a space of dimension d*d.",
+                "Quantum Geometry J.1 gives the arbitrary-density bound for geometric "
+                + "coherence with |lambda| < 1. This theorem formalizes the complete-dephasing "
+                + "case, lambda = 0. [J.1 dimension bound](" + HistorySource + "#L19-L104)"),
             Result(
                 "saturated-prefix-revival", "saturated_prefix_revival",
                 "A maximal prefix forces global branch preservation and revival",
@@ -70,9 +77,15 @@ internal sealed class CompleteDephasingPrefixDocument : IScribeDocumentDefinitio
                 + "the shift power is the identity. The multiplier is then the normalized "
                 + "geometric sum of the powers of zeta^(d q). Its value is one when d "
                 + "divides q and zero otherwise.",
+                "Quantum Geometry J.1 gives the saturated complete-dephasing witness in every "
+                + "positive dimension using Fourier coordinates. With its chosen root omega, "
+                + "the Fourier conjugate of the diagonal with entries omega^(-d j) is the "
+                + "forward cyclic shift. [J.1 Fourier construction](" + HistorySource + "#L621-L657)",
                 "For the qutrit environment, take the ninth root exp(2 pi i / 9). "
                 + "The same W and sigma dephase at steps one through eight and give "
-                + "the identity at step nine."),
+                + "the identity at step nine. The four-step qutrit result treats every real "
+                + "lambda with |lambda| < 1. "
+                + "[Four-step qutrit construction](https://github.com/the-omega-institute/trureturing/issues/31054)"),
             Result(
                 "exact-prefix-threshold", "prefix_iff",
                 "The dimension bound is sufficient",

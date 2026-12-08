@@ -24,6 +24,8 @@ Factor sigma as C C*, allowing C to be singular. At a computational-basis input,
 
 Through time N the reduced off-diagonal multiplier is the trace of the orbit of sigma under T(Y) = A Y B*. A linear relation among the first N + 1 iterates would give a nonzero trace after applying the inverse power of T indexed by its first nonzero coefficient. All later terms have zero trace. The resulting independent list lies in a space of dimension d*d.
 
+Quantum Geometry J.1 gives the arbitrary-density bound for geometric coherence with |lambda| < 1. This theorem formalizes the complete-dephasing case, lambda = 0. [J.1 dimension bound](https://github.com/the-omega-institute/trureturing-books/blob/66a7ae09494bb04804556ee7d07b3de70e96bffc/books/quantum-geometry/en/ch04-s02-s02-finite-environment-histories.md#L19-L104)
+
 **Theorem 1.2 (A maximal prefix forces global branch preservation and revival).**
 
 Lean statement: `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.saturated_prefix_revival`
@@ -54,7 +56,9 @@ For d > 0 and every primitive root zeta of order d*d, take sigma = I/d and let W
 
 When d does not divide k the shift power has zero diagonal. For k = d q the shift power is the identity. The multiplier is then the normalized geometric sum of the powers of zeta^(d q). Its value is one when d divides q and zero otherwise.
 
-For the qutrit environment, take the ninth root exp(2 pi i / 9). The same W and sigma dephase at steps one through eight and give the identity at step nine.
+Quantum Geometry J.1 gives the saturated complete-dephasing witness in every positive dimension using Fourier coordinates. With its chosen root omega, the Fourier conjugate of the diagonal with entries omega^(-d j) is the forward cyclic shift. [J.1 Fourier construction](https://github.com/the-omega-institute/trureturing-books/blob/66a7ae09494bb04804556ee7d07b3de70e96bffc/books/quantum-geometry/en/ch04-s02-s02-finite-environment-histories.md#L621-L657)
+
+For the qutrit environment, take the ninth root exp(2 pi i / 9). The same W and sigma dephase at steps one through eight and give the identity at step nine. The four-step qutrit result treats every real lambda with |lambda| < 1. [Four-step qutrit construction](https://github.com/the-omega-institute/trureturing/issues/31054)
 
 **Theorem 1.4 (The dimension bound is sufficient).**
 
@@ -87,5 +91,7 @@ For every trace-one environment matrix in dimension one, a map F is the actual t
 - Truth anchor: `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.prefix_bound`
 - Truth anchor: `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.prefix_iff`
 - Truth anchor: `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.saturated_prefix_revival`
+- Dependency: [D5/S0/Observation/PowerTraceCharacteristicPolynomialSaturation](../../../S0/Observation/PowerTraceCharacteristicPolynomialSaturation.md)
+- Dependency: [D5/S3/Combinatorics/Graph/PrefixReversalZeroStarComplement](../../Combinatorics/Graph/PrefixReversalZeroStarComplement.md)
 - Dependency: [D5/S3/Quantum/Algebra/GramUnitaryExtension](../Algebra/GramUnitaryExtension.md)
 - Dependency: [D5/S3/Quantum/Information/PartialTraceMutualInformation](../Information/PartialTraceMutualInformation.md)
