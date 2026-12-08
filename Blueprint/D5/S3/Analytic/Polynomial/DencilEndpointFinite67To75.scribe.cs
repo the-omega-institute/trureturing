@@ -24,13 +24,13 @@ internal sealed class DencilEndpointFinite67To75Document : IScribeDocumentDefini
                 DescribeRole.Theorem),
             Paragraph(Text(
                 "For degrees 67, 69, and 71, the proof applies odd_endpoint_minimum_67_to_71, "
-                + "which uses 133, 137, and 141 certificate rows, respectively. Degrees 73 and 75 "
-                + "use 145 and 149 rows, respectively. The 411 rows from the prerequisite and "
-                + "the 294 rows for the remaining degrees give 705 parameter rows in total. "
+                + "which uses 133, 137, and 141 certificate rows, respectively. For degree 73, "
+                + "the proof applies endpoint_minimum_degree_73, which uses 145 rows. "
+                + "The degree-75 checker contributes 149 rows, giving 705 parameter rows in total. "
                 + "Each degree uses four contiguous fuel-eight batches. The shared packed support checks the signed "
                 + "radix identities, dense coefficient tables, Bernstein transforms, and midpoint "
                 + "subdivisions in the kernel.")),
             Paragraph(Text(
-                "For degrees 73 and 75, endpoint certificate soundness transports the result of "
-                + "each degree checker to the full real parameter and comparison intervals.")))));
+                "For degree 75, endpoint certificate soundness transports degree_75_checked "
+                + "to the full real parameter and comparison intervals.")))));
 }

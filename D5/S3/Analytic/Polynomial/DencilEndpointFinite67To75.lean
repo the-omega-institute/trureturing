@@ -3,10 +3,10 @@
    mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S3/Analytic/Polynomial/DencilEndpointFinite67To75.odd_endpoint_minimum_67_to_75; instance=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne/Degree73.degree_73_checked
+   utility: kind=checker; basis=terminal=gid:D5/S3/Analytic/Polynomial/DencilEndpointFinite67To75.odd_endpoint_minimum_67_to_75; instance=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne/Degree75.degree_75_checked
    digest: Certify Dencil's endpoint minimum for odd degrees 67 through 75. -/
 import D5.S3.Analytic.Polynomial.DencilEndpointFinite67To71
-import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree73
+import D5.S3.Analytic.Polynomial.DencilEndpointFinite73
 import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree75
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
@@ -21,7 +21,7 @@ theorem odd_endpoint_minimum_67_to_75 :
   · obtain ⟨k, hk⟩ := hodd
     have degrees : n = 73 ∨ n = 75 := by omega
     rcases degrees with rfl | rfl
-    · exact endpoint_minimum_of_check (by omega) degree_73_checked hα hα₂ hx₀ hx₁
+    · exact endpoint_minimum_degree_73 hα hα₂ hx₀ hx₁
     · exact endpoint_minimum_of_check (by omega) degree_75_checked hα hα₂ hx₀ hx₁
 
 end D5.S3.Analytic.Polynomial.DencilEndpointMinimum
