@@ -18,11 +18,11 @@ set_option autoImplicit false
 
 def unpack (c : Fin 3) (w : Word) := (SortedRayRecords.parse w).map (gates c)
 
-private def digitsOf {n : ℕ} (c : Fin 3) (a : Fin n → Gate) : Fin (3*n) → Fin 4 :=
+def digitsOf {n : ℕ} (c : Fin 3) (a : Fin n → Gate) : Fin (3*n) → Fin 4 :=
   let w := word (blocksFor c (List.ofFn a))
   fun j => w.get ⟨j.val,by simp [w,size]⟩
 
-private theorem list_digits {n : ℕ} (c : Fin 3) (a : Fin n → Gate) :
+theorem list_digits {n : ℕ} (c : Fin 3) (a : Fin n → Gate) :
     List.ofFn (digitsOf c a)=word (blocksFor c (List.ofFn a)) := by
   apply List.ext_get
   · simp [size]
