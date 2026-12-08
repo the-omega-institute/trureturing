@@ -129,26 +129,29 @@ private theorem backward (xs ys : List Gate) (h : isolated (address 0 ys)) :
     obtain ⟨slab,tail⟩ := ih.2 le
     exact ⟨slab,List.forall_mem_cons.mpr ⟨head,tail⟩⟩
 
+private def outer (i : Fin 7) : Gate := ⟨9*i.val+3,by have := i.isLt; omega⟩
+private def middle (i : Fin 8) : Gate := ⟨9*i.val,by have := i.isLt; omega⟩
+
+private theorem suffix_table : ∀ (i : Fin 7) (j : Fin 8) (k : Fin 7),
+    isolated (applyGate (outer i) (applyGate (middle j) (applyGate (outer k) (1,1,1)))) := by
+  unfold isolated positive
+  decide +kernel
+
 theorem forces_plane (xs : List Gate) (a b c : Gate)
     (ra : modNine a=3) (rb : modNine b=0) (rc : modNine c=3)
     (slab : (address 0 (xs++[a,b,c])).2.2≤1) : ∀ g ∈ xs, planeGate g := by
-  let outer (i : Fin 7) : Gate := ⟨9*i.val+3,by have := i.isLt; omega⟩
-  let middle (i : Fin 8) : Gate := ⟨9*i.val,by have := i.isLt; omega⟩
   have out (g : Gate) (r : modNine g=3) : ∃ i, g=outer i := by
     have h : g.val%9=3 := congrArg Fin.val r
     exact ⟨⟨g.val/9,by have := g.isLt; omega⟩,Fin.ext (by dsimp [outer]; omega)⟩
   have mid (g : Gate) (r : modNine g=0) : ∃ i, g=middle i := by
     have h : g.val%9=0 := congrArg Fin.val r
     exact ⟨⟨g.val/9,by have := g.isLt; omega⟩,Fin.ext (by dsimp [middle]; omega)⟩
-  obtain ⟨i,rfl⟩ := out a ra
-  obtain ⟨j,rfl⟩ := mid b rb
-  obtain ⟨k,rfl⟩ := out c rc
-  have tab : ∀ (i : Fin 7) (j : Fin 8) (k : Fin 7),
-      isolated (applyGate (outer i) (applyGate (middle j) (applyGate (outer k) (1,1,1)))) := by
-    dsimp only [outer,middle,isolated,positive]
-    decide +kernel
+  obtain ⟨i,ha⟩ := out a ra
+  obtain ⟨j,hb⟩ := mid b rb
+  obtain ⟨k,hc⟩ := out c rc
   apply ((backward xs _ ?_).2 slab).2
+  rw [ha,hb,hc]
   simp only [prepend]
-  exact tab i j k
+  exact suffix_table i j k
 
 end D5.S3.Geometry.AngularReadouts.UnitSlabWindowTail

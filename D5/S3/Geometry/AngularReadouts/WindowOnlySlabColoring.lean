@@ -23,13 +23,14 @@ private theorem tail_test (xs : List Gate) (a b c : Gate) :
   have d₂ := drop 2
   have h₂ : xs.length+2-(xs.length+1)=1 := by omega
   have h₃ : xs.length+3-(xs.length+2)=1 := by omega
-  simp only [tests,tail,List.forall_mem_cons,List.forall_mem_nil,and_true,SlotCompletion.slice,h₂,h₃,
+  simp only [tests,tail,List.forall_mem_cons,SlotCompletion.slice,h₂,h₃,
     List.drop_left,d₁,d₂,Nat.add_sub_cancel_left]
   change (accumulate 1 a=IntervalRayColoring.obs 1 ∧ accumulate 1 b=IntervalRayColoring.obs 0 ∧
-    accumulate 1 c=IntervalRayColoring.obs 1) ↔ _
+    accumulate 1 c=IntervalRayColoring.obs 1 ∧ tests (xs++[a,b,c]) []) ↔ _
   have zero : ∀ g : Gate, accumulate 1 g=IntervalRayColoring.obs 0 ↔ modNine g=0 := by decide
   have one : ∀ g : Gate, accumulate 1 g=IntervalRayColoring.obs 1 ↔ modNine g=3 := by decide
-  simp [zero,one]
+  have empty : tests (xs++[a,b,c]) [] := by simp [tests]
+  simp only [zero,one,empty,and_true]
 
 private theorem prefix_tests (xs ys : List Gate) (ws : List Window) (fit : ∀ w ∈ ws, Fits xs.length w) :
     tests (xs++ys) ws ↔ tests xs ws := by
