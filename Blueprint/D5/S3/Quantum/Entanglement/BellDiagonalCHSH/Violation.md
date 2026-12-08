@@ -14,7 +14,7 @@ $$cstar\le c<1\implies P(c)=1$$
 
 *Commentary.*
 
-The minimum score reaches one at the threshold. A singleton sublevel has zero slice area.
+At c = c*, each corner has one nonviolating state, its centroid, which has zero slice area. For c* < c < 1 the nonviolating set is empty in each corner.
 
 **Theorem 1.2 (The unique threshold state).**
 
@@ -26,7 +26,7 @@ $$sublevel(cstar,1)=\{centroid(cstar)\}$$
 
 *Commentary.*
 
-Each pair sum is bounded by twice the centroid coordinate. Since the three pair sums add to a fixed value, equality forces all three coordinates to agree.
+In the reference Φ⁺ corner, each pair sum is bounded by twice the centroid coordinate. Since the three pair sums add to a fixed value, equality forces all three coordinates to agree.
 
 **Theorem 1.3 (Equality at the centroid).**
 
@@ -38,11 +38,11 @@ $$score(centroid(cstar))=1$$
 
 *Commentary.*
 
-The critical centroid has spectral score exactly one.
+The centroid in the reference Φ⁺ corner at c = c* has spectral score exactly one.
 
 **Theorem 1.4 (Strict pointwise increase on the coupled simplex).**
 
-$$0<c<d<1,p\in simplex\implies score(c,p)<score(d,p)$$
+$$0<c<d<1,p\in slice(0)\implies score(c,simplexChart(c,p))<score(d,simplexChart(d,p))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Violation.simplex_score_strict` (`✓ std3`). ∎
 
@@ -50,7 +50,7 @@ $$0<c<d<1,p\in simplex\implies score(c,p)<score(d,p)$$
 
 *Commentary.*
 
-At least one coordinate of each pair increases under common simplex coupling, and nonnegativity gives strict increase of the squared pair sum.
+The chart transports the same point of the reference slice at zero to the two concurrence slices in the Φ⁺ corner. At least one coordinate of each pair increases, and nonnegativity gives strict increase of the squared pair sum. At the untransported point (1/2, 1/2) the scores at c = 1/16 and d = 1/8 both equal the square root of 1/2.
 
 **Theorem 1.5 (Strict increase of the area fraction).**
 

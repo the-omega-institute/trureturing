@@ -14,21 +14,13 @@ $$c>0\implies(physical\land C=c\land p(0)=maxWeight)\iff(x\ge c\land y\ge c\land
 
 *Commentary.*
 
-The distinguished Bell weight exceeds one half. Its prescribed value fixes the sum of the reflected correlations, and nonnegativity of the remaining three weights gives the three side inequalities.
+In the reference Φ⁺ corner, the signed triple is (x, −y, z). The distinguished Bell weight exceeds one half and fixes the sum of the unsigned coordinates. On this plane the signed triple gives the following weights in Bell order.
 
-**Theorem 1.2 (The four weights on the plane).**
+$p=((1+c)/2,(z-c)/2,(x-c)/2,(y-c)/2)$
 
-$$x+y+z=1+2c\implies p=((1+c)/2,(z-c)/2,(x-c)/2,(y-c)/2)$$
+Nonnegativity of the remaining three weights gives the three side inequalities.
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Slice.corner_weights` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Substitution of the fixed coordinate sum gives the individual weights in Bell order.
-
-**Theorem 1.3 (The ordered triangle).**
+**Theorem 1.2 (The ordered triangle).**
 
 $$p\in ordered(c)\iff A\le u\le B\land0\le v\le3(u-A)$$
 
@@ -40,7 +32,7 @@ $$p\in ordered(c)\iff A\le u\le B\land0\le v\le3(u-A)$$
 
 The orthogonal change of coordinates takes the three sides of the ordered region to the base, the sloping side and the vertical line at the right endpoint.
 
-**Theorem 1.4 (Area of the ordered sector).**
+**Theorem 1.3 (Area of the ordered sector).**
 
 $$c<1\implies V(ordered(c))=(1-c)^2/12$$
 
@@ -52,7 +44,7 @@ $$c<1\implies V(ordered(c))=(1-c)^2/12$$
 
 The determinant of the orthogonal map has absolute value one. Integrating the linear height gives the ordered area.
 
-**Theorem 1.5 (Permutation-invariant area).**
+**Theorem 1.4 (Permutation-invariant area).**
 
 $$V(I(S,E))=6V(I(ordered(c),E))$$
 
@@ -67,7 +59,6 @@ Write I for set intersection. For permutation-invariant measurable E, the six co
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Slice.corner_slice_iff`
-- Truth anchor: `D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Slice.corner_weights`
 - Truth anchor: `D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Slice.ordered_iff_rotate`
 - Truth anchor: `D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Slice.volume_ordered`
 - Truth anchor: `D5/S3/Quantum/Entanglement/BellDiagonalCHSH/Slice.volume_slice_inter`

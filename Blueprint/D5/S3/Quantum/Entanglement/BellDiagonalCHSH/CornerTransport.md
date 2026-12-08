@@ -14,7 +14,7 @@ $$c>0\implies(physical\land C=c\land p(j)=maxWeight)\iff(x\ge c\land y\ge c\land
 
 *Commentary.*
 
-The paired sign changes permute the Bell weights and carry the same unsigned triangle onto each signed corner.
+To reach corner j, multiply the unsigned triple (x, y, z) componentwise by sign(j), whose entries have product −1. Relative to the signed Φ⁺ reference (x, −y, z), this preserves all signs or flips a pair and permutes the Bell weights. At c = 1/2 the unsigned centroid (2/3, 2/3, 2/3) gives a negative Bell weight of −1/4 if used directly as a signed triple. Its signed Φ⁺ reference gives weights (3/4, 1/12, 1/12, 1/12).
 
 **Theorem 1.2 (Orthonormal coordinates).**
 
@@ -62,7 +62,7 @@ $$F(c,R)=V(intrinsic(sublevel(c,R)))/V(intrinsic(S))$$
 
 *Commentary.*
 
-The constant Gram factor cancels in the normalized sublevel probability.
+The constant Gram factor cancels in the totalized area ratios. For 0 < c < 1 the denominator is positive and the ratio is the normalized sublevel probability.
 
 ## References
 
