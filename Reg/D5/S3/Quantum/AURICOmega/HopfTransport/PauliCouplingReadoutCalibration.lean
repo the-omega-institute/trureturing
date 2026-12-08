@@ -98,4 +98,158 @@ def calibrationRegistration :
   familyRecord := none
   options := #[] }
 
+
+def cyclicActual : Realization calibrationSignature :=
+  realize calibrationSignature (fun _ _ η => min 1 (2 * η)) (fun e => nomatch e)
+
+abbrev cyclicArena : Arena where
+  signature := calibrationSignature
+  Law model := ∀ (reverse : Bool) (η : ℝ) (_ : 0 ≤ η),
+    let largest := model.readout () () η
+    (∀ (p r q : Fin 4 → ℝ) (m n : JointTable), (∑ i, p i) = 1 →
+      HasMarginals p r m → HasMarginals p r n →
+      (∀ k, xorWeight m k = q k) → (∀ k, xorWeight n k = q k) →
+      p 3 + r 3 ≤ η →
+      (∀ k, coefficient m (observedCycle reverse k) = coefficient n (observedCycle reverse k)) →
+      totalVariation (fun ij : Fin 4 × Fin 4 => m ij.1 ij.2)
+        (fun ij : Fin 4 × Fin 4 => n ij.1 ij.2) ≤ largest) ∧
+    (∃ (p r q : Fin 4 → ℝ) (m n : JointTable),
+      (∑ i, p i) = 1 ∧ HasMarginals p r m ∧ HasMarginals p r n ∧
+      (∀ k, xorWeight m k = q k) ∧ (∀ k, xorWeight n k = q k) ∧
+      p 3 + r 3 ≤ η ∧
+      (∀ k, coefficient m (observedCycle reverse k) = coefficient n (observedCycle reverse k)) ∧
+      totalVariation (fun ij : Fin 4 × Fin 4 => m ij.1 ij.2)
+        (fun ij : Fin 4 × Fin 4 => n ij.1 ij.2) = largest)
+
+private theorem cyclicRejectedLaw : ¬ cyclicArena.Law calibrationRejected := by
+  intro h
+  obtain ⟨_, _, _, m, n, _, _, _, _, _, _, _, hmn⟩ := (h false 0 le_rfl).2
+  change totalVariation (fun i : Fin 4 × Fin 4 => m i.1 i.2)
+    (fun i => n i.1 i.2) = -1 at hmn
+  have hnonneg : 0 ≤ totalVariation (fun i : Fin 4 × Fin 4 => m i.1 i.2)
+      (fun i => n i.1 i.2) := by
+    unfold totalVariation
+    positivity
+  linarith only [hmn, hnonneg]
+
+private theorem cyclicDependence : ObservationalDependence calibrationSignature cyclicActual := by
+  intro role
+  refine ⟨(), 0, 1, ?_⟩
+  change min (1 : ℝ) (2 * 0) ≠ min (1 : ℝ) (2 * 1)
+  norm_num [min_def]
+
+def cyclicSource : Registration cyclicArena (type_of% @cyclic_exact_readout_sharp) where
+  actual := cyclicActual
+  bridge := Iff.rfl
+  variation := ⟨@cyclic_exact_readout_sharp, calibrationRejected, cyclicRejectedLaw⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity cyclicArena.Law
+    cyclicActual calibrationRejected cyclicRejectedLaw
+  dependence := cyclicDependence
+
+def cyclicRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@cyclic_exact_readout_sharp) (Realization calibrationSignature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration.cyclicUnit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration.cyclicSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨cyclicArena⟩
+  objectArena := .source ⟨cyclicArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source cyclicArena ⟨cyclicSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some cyclicActual
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "value"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
+def twoExactActual : Realization calibrationSignature :=
+  realize calibrationSignature (fun _ _ η => min 1 (4 * η)) (fun e => nomatch e)
+
+abbrev twoExactArena : Arena where
+  signature := calibrationSignature
+  Law model := ∀ (k l : Fin 6) (η : ℝ) (_ : 0 ≤ η),
+    let witnessDistance := model.readout () () η
+    ∃ (p r q : Fin 4 → ℝ) (m n : JointTable),
+      (∑ i, p i) = 1 ∧ HasMarginals p r m ∧ HasMarginals p r n ∧
+      (∀ a, xorWeight m a = q a) ∧ (∀ a, xorWeight n a = q a) ∧
+      p 3 + r 3 ≤ η ∧ coefficient m (index k) = coefficient n (index k) ∧
+      coefficient m (index l) = coefficient n (index l) ∧
+      totalVariation (fun ij : Fin 4 × Fin 4 => m ij.1 ij.2) (fun ij : Fin 4 × Fin 4 => n ij.1 ij.2) =
+        witnessDistance
+
+private theorem twoExactRejectedLaw : ¬ twoExactArena.Law calibrationRejected := by
+  intro h
+  obtain ⟨_, _, _, m, n, _, _, _, _, _, _, _, _, hmn⟩ := h 0 1 0 le_rfl
+  change totalVariation (fun i : Fin 4 × Fin 4 => m i.1 i.2)
+    (fun i => n i.1 i.2) = -1 at hmn
+  have hnonneg : 0 ≤ totalVariation (fun i : Fin 4 × Fin 4 => m i.1 i.2)
+      (fun i => n i.1 i.2) := by
+    unfold totalVariation
+    positivity
+  linarith only [hmn, hnonneg]
+
+private theorem twoExactDependence : ObservationalDependence calibrationSignature twoExactActual := by
+  intro role
+  refine ⟨(), 0, 1, ?_⟩
+  change min (1 : ℝ) (4 * 0) ≠ min (1 : ℝ) (4 * 1)
+  norm_num [min_def]
+
+def twoExactSource : Registration twoExactArena (type_of% @two_exact_readouts_obstruction) where
+  actual := twoExactActual
+  bridge := Iff.rfl
+  variation := ⟨@two_exact_readouts_obstruction, calibrationRejected, twoExactRejectedLaw⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity twoExactArena.Law
+    twoExactActual calibrationRejected twoExactRejectedLaw
+  dependence := twoExactDependence
+
+def twoExactRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@two_exact_readouts_obstruction) (Realization calibrationSignature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration.twoExactUnit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration.twoExactSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨twoExactArena⟩
+  objectArena := .source ⟨twoExactArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source twoExactArena ⟨twoExactSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some twoExactActual
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "value"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
 end Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration

@@ -549,13 +549,14 @@ private theorem cyclic_attains (reverse : Bool) (η : ℝ) (hη : 0 ≤ η) :
 /-- Every pair of exact cross-axis readouts leaves an ambiguity of at least four times the
 fourth-label weight, up to the unit ceiling. -/
 theorem two_exact_readouts_obstruction (k l : Fin 6) (η : ℝ) (hη : 0 ≤ η) :
+    let witnessDistance := min 1 (4 * η)
     ∃ (p r q : Fin 4 → ℝ) (m n : JointTable),
       (∑ i, p i) = 1 ∧ HasMarginals p r m ∧ HasMarginals p r n ∧
       (∀ a, xorWeight m a = q a) ∧ (∀ a, xorWeight n a = q a) ∧
       p 3 + r 3 ≤ η ∧ coefficient m (index k) = coefficient n (index k) ∧
       coefficient m (index l) = coefficient n (index l) ∧
       totalVariation (fun ij : Cell => m ij.1 ij.2) (fun ij : Cell => n ij.1 ij.2) =
-        min 1 (4*η) := by
+        witnessDistance := by
   obtain ⟨edge, hk1, hk2, hl1, hl2⟩ := exists_unmeasured_edge k l
   let t := min 1 (4*η)
   have ht : 0 ≤ t := le_min (by norm_num) (by positivity)
