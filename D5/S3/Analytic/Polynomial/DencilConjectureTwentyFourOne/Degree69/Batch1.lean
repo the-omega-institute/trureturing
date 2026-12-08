@@ -6,13 +6,13 @@
    utility: kind=checker; basis=consumer=D5/S3/Analytic/Polynomial/DencilEndpointFinite69.endpoint_minimum_degree_69; instance=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne/Degree69.degree_69_checked
    digest: Check degree-69 parameter rows 0 through 34. -/
 import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree69.Tables
-import D5.S3.Analytic.Polynomial.DencilEndpointPackedBatch
+import D5.S3.Analytic.Polynomial.DencilEndpointEntryBatch
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum.Degree69
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem batch_1_checked : endpointBatch 69 8 0 35 = true := by
-  dencil_packed_short_batch tables 69 8 0 35
+  dencil_packed_entry_batch tables 69 8 0 35
 
 end D5.S3.Analytic.Polynomial.DencilEndpointMinimum.Degree69
