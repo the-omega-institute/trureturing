@@ -110,6 +110,28 @@ internal sealed class AlgebraOTOCLongTimeMinimumDocument : IScribeDocumentDefini
                     + " outline](../../../../../Library/HilbertOperators/zanardilewis2026observableleakage.md#a-five-dimensional-obstruction-and-the-exact-orbit-maximum)"
                     + " · [Bell-phase"
                     + " proof](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505070430)")))),
+            new DocumentBlock.Section(H("Observation fibers and record capacity at the five-dimensional maximum"), Blocks(
+                Paragraph(Text("For A = (I_2 ⊗ M_2) ⊕ C and B = UAU* at every global maximizer, E_A restricted to B has Hilbert–Schmidt"
+                    + " singular spectrum 1, (5r_∗² − 1)/4, (1 − r_∗)/2, 0, 0. Equality in the Bell-phase bound leaves one nonzero"
+                    + " logical overlap, so the logical block has rank one. Either hidden Pauli axis gives two orthogonal states"
+                    + " with the same A record and an observation fiber of trace-distance diameter one. The axes are those of the"
+                    + " Bell normal form and must be transported back by the right local normalizer for the original U. [Observation"
+                    + " proof and Lean"
+                    + " targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7506020383)")),
+                Paragraph(Text("For logical-qubit encoding in the large sector of B with maximally mixed multiplicity register, put p = (3 +"
+                    + " r_∗²)/4, q = 1 − p and γ = (1 − r_∗)/(2p). In visible Pauli coordinates the record is [p((I_2/2) ⊗ (I_2 + γ"
+                    + " x_∥ σ_visible)/2)] ⊕ q. The commuting outputs give a binary symmetric channel with crossover (1 − γ)/2 and"
+                    + " an independent erasure of probability q. Its exact classical capacity is p[1 − h_2((1 − γ)/2)] ≈ 0.05097134"
+                    + " bits per use, with h_2 the binary entropy in bits. Data processing bounds joint encodings on tensor powers,"
+                    + " and product uniform-sign codes attain the bound. [Observation proof and Lean"
+                    + " targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7506020383)")),
+                Paragraph(Text("For either hidden Pauli state, D(ρ ∥ E_Aρ) = h(q) + (1 − 2q) log 2 in nats, with h the binary entropy using"
+                    + " natural logarithms. The capacity is a deduction from the audited spectrum under the stated encoding"
+                    + " restriction. The registered Lean targets are the overlap spectrum and the induced logical observation"
+                    + " channel. [Library"
+                    + " derivation](../../../../../Library/HilbertOperators/zanardilewis2026observableleakage.md#observation-fibers-and-record-capacity-at-the-five-dimensional-maximum)"
+                    + " · [Observation proof and Lean"
+                    + " targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7506020383)")))),
             new DocumentBlock.Section(H("The reciprocal-sector orbit maximum"), Blocks(
                 Paragraph(Text("For k copies each of the sector types (p,q) and (q,p), with integers k ≥ 1 and 1 ≤ p ≤ q, D = 2kpq and"
                     + " the exact maximum is L_A = 1 − (p² + q²)/[kp²(p² + 3q²)]. In particular, (2,3),(3,2) on C^12 gives"
@@ -134,7 +156,27 @@ internal sealed class AlgebraOTOCLongTimeMinimumDocument : IScribeDocumentDefini
                     + " remain open. [Library proof and equality"
                     + " conditions](../../../../../Library/HilbertOperators/zanardilewis2026observableleakage.md#exact-maxima-with-a-scalar-sector)"
                     + " · [Reviewed proofs and Lean"
-                    + " targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7504055940)"))))));
+                    + " targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7504055940)")))),
+            new DocumentBlock.Section(H("Scalar-sector saturation from a Paley-type partial difference set"), Blocks(
+                Paragraph(Text("Let K be finite abelian of odd order d ≥ 3. If G = K × K̂ has a regular Paley-type partial difference set"
+                    + " with parameters (d², (d² − 1)/2, (d² − 5)/4, (d² − 1)/4), then (I_d ⊗ M_d) ⊕ C has a quasi-orthogonal"
+                    + " unitary conjugate and exact orbit maximum 1 − 1/(d² + 1). This gives 9/10 at d = 3. The sign function s has"
+                    + " principal character sum zero and other character sums ±d. For r = 1/√(d² + 1), the Bell phases r + i d r"
+                    + " s(g) have Fourier moduli dr with normalization 1/d. The ordinary regular representation W_g ⊗ conjugate(W_g)"
+                    + " turns this into flat realignment. Pairing the zero Bell mode with the scalar sector by [[r, dr], [dr, −r]]"
+                    + " realizes J_11 = d²r²I_(d²), J_12 = J_21 = dr²I_d and J_22 = r² simultaneously. [Scalar-sector proof and Lean"
+                    + " targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505807886)")),
+                Paragraph(Text("This applies to every odd prime power d by marking half of the field lines in F_d². Trace nondegeneracy"
+                    + " ensures that a nonprincipal trace-symplectic character is trivial on exactly one full line. Polhill’s"
+                    + " Theorem 3.1 also gives d = 3p^(2t) for odd primes p and t ≥ 1, using K = Z_3 × (Z_p)^(2t) and its Weyl"
+                    + " double (Z_3)² × (Z_p)^(4t). [Asgarli–Yip, Definition 1.1](https://arxiv.org/abs/2106.01522v2) · [Polhill,"
+                    + " Theorem 3.1](https://doi.org/10.1007/s10623-009-9274-2)")),
+                Paragraph(Text("The balanced-line designs and conference-Hadamard core are classical. The application is their Weyl"
+                    + " realization satisfying all four Choi targets, with priority unestablished. Registered Lean targets are the"
+                    + " Paley-type character-spectrum implication and the Weyl-to-Choi construction. [Library"
+                    + " construction](../../../../../Library/HilbertOperators/zanardilewis2026observableleakage.md#scalar-sector-saturation-from-a-paley-type-partial-difference-set)"
+                    + " · [Ikuta–Munemasa, Theorem 1(ii)(a)](https://arxiv.org/abs/2008.00609v4) · [Scalar-sector proof and Lean"
+                    + " targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505807886)"))))));
 
     private static DocumentBlock Node(
         string id, string title, Formula formula, string prose,
