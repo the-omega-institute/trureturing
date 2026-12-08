@@ -313,4 +313,338 @@ theorem circularTail_two_middle (θ ε : ℝ) (hl : 1 / 4 < ε) (hu : ε < 1 / 2
         hy (show 0 < 1 / 2 - ε by linarith)
     exact ⟨h.le, iff_of_false h.ne (by intro he; apply hb; linarith)⟩
 
+open scoped ComplexConjugate
+
+private lemma phase_mul_shift (m : ℕ) (x : ℝ) (z : ℤ) :
+    phase ((m : ℝ) * (x + z)) = phase ((m : ℝ) * x) := by
+  rw [mul_add]
+  simpa only [Int.cast_mul, Int.cast_natCast] using
+    phase_shift_int ((m : ℝ) * x) ((m : ℤ) * z)
+
+private lemma finEquiv_eq_cast (Q : ℕ) [NeZero Q] (i : Fin Q) :
+    ZMod.finEquiv Q i = (i.val : ZMod Q) := by
+  cases Q with
+  | zero => exact (NeZero.ne (0 : ℕ) rfl).elim
+  | succ n =>
+    exact (ZMod.natCast_zmod_val (ZMod.finEquiv (n + 1) i)).symm
+
+private def gridAffine (Q : ℕ) [NeZero Q] (k : ℤ) (reflect : Bool) : Equiv.Perm (Fin Q) :=
+  (ZMod.finEquiv Q).toEquiv.trans
+    (((if reflect then Equiv.neg (ZMod Q) else Equiv.refl (ZMod Q)).trans
+      (Equiv.addRight (k : ZMod Q))).trans (ZMod.finEquiv Q).symm.toEquiv)
+
+private lemma gridAffine_error (Q : ℕ) [NeZero Q] (k : ℤ) (reflect : Bool) (φ : ℝ)
+    (i : Fin Q) :
+    let θ := (k : ℝ) / Q + (if reflect then -φ else φ)
+    let j := gridAffine Q k reflect i
+    ∃ z : ℤ, θ - (j.val : ℝ) / Q =
+      (if reflect then -(φ - (i.val : ℝ) / Q) else φ - (i.val : ℝ) / Q) + z := by
+  dsimp only
+  let j := gridAffine Q k reflect i
+  let a : ℤ := (if reflect then -(i.val : ℤ) else i.val) + k
+  have hc : ((j.val : ℤ) : ZMod Q) = (a : ZMod Q) := by
+    rw [Int.cast_natCast, ← finEquiv_eq_cast]
+    change (ZMod.finEquiv Q) ((ZMod.finEquiv Q).symm _) = _
+    rw [RingEquiv.apply_symm_apply]
+    cases reflect <;> simp [a, finEquiv_eq_cast, Equiv.addRight, Equiv.neg]
+  obtain ⟨z, hz⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ Q).mp hc
+  have hr : (a : ℝ) - (j.val : ℝ) = Q * (z : ℝ) := by exact_mod_cast hz
+  have hQ : (Q : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne Q
+  refine ⟨z, ?_⟩
+  cases reflect <;> simp [a] at hr ⊢ <;> field_simp <;>
+    linarith [hr]
+
+private lemma gridAffine_preserves (Q : ℕ) [NeZero Q] (k : ℤ) (reflect : Bool) (φ : ℝ)
+    (i : Fin Q) :
+    let θ := (k : ℝ) / Q + (if reflect then -φ else φ)
+    let j := gridAffine Q k reflect i
+    circularDistance Q θ j = circularDistance Q φ i ∧
+      amplitude Q θ j = if reflect then conj (amplitude Q φ i) else amplitude Q φ i := by
+  obtain ⟨z, hz⟩ := gridAffine_error Q k reflect φ i
+  dsimp only at hz ⊢
+  constructor
+  · rw [circularDistance, hz, AddCircle.coe_add, circle_int, add_zero, circularDistance]
+    cases reflect
+    · rfl
+    · rw [ite_eq_left rfl, AddCircle.coe_neg, norm_neg]
+  · cases reflect <;> simp only [Bool.false_eq_true, ↓reduceIte] at hz ⊢
+    · simp only [amplitude, hz, phase_mul_shift]
+    · simp only [amplitude, hz, phase_mul_shift, map_mul, map_inv₀, map_natCast, map_sum,
+        phase_conj, mul_neg]
+
+/-- A rank in the even grid corresponds to residue zero, a positive residue at an odd
+rank, or a negative residue at a nonzero even rank. The last rank uses the antipode. -/
+private def evenGridLabel (M : ℕ) (i : Fin (2 * M)) : Fin (2 * M) :=
+  have hi := i.isLt
+  if h0 : i.val = 0 then ⟨0, by omega⟩
+  else if hodd : i.val % 2 = 1 then ⟨(i.val + 1) / 2, by omega⟩
+  else ⟨2 * M - i.val / 2, by omega⟩
+
+/-- The bijection from interlaced distance ranks to their residues. -/
+def evenGridOrder (M : ℕ) : Equiv.Perm (Fin (2 * M)) :=
+  Equiv.ofBijective (evenGridLabel M) <| by
+    have hi : Function.Injective (evenGridLabel M) := by
+      intro i j hij
+      apply Fin.ext
+      have hv := congrArg Fin.val hij
+      have hi := i.isLt
+      have hj := j.isLt
+      simp only [evenGridLabel] at hv
+      split_ifs at hv <;> simp only at hv <;> omega
+    exact ⟨hi, Finite.injective_iff_surjective.mp hi⟩
+
+/-- The circular distance in grid units at rank `i`, with ties retained. -/
+def evenGridDistance (M : ℕ) (a : ℝ) (i : Fin (2 * M)) : ℝ :=
+  if i.val % 2 = 1 then (((i.val + 1) / 2 : ℕ) : ℝ) - a
+  else ((i.val / 2 : ℕ) : ℝ) + a
+
+private lemma half_error_distance {Q : ℕ} {φ : ℝ} {i : Fin Q} {x : ℝ}
+    (hQ : 0 < Q) (hx : |x| ≤ (Q : ℝ) / 2) (z : ℤ)
+    (h : φ - (i.val : ℝ) / Q = x / Q + z) :
+    (Q : ℝ) * circularDistance Q φ i = |x| := by
+  have hQr : (0 : ℝ) < Q := by exact_mod_cast hQ
+  have hx' : |x / (Q : ℝ)| ≤ 1 / 2 := by
+    rw [abs_div, abs_of_pos hQr, div_le_iff₀ hQr]
+    linarith
+  rw [circularDistance, h, AddCircle.coe_add, circle_int, add_zero, norm_circle_eq_abs hx',
+    abs_div, abs_of_pos hQr, mul_div_cancel₀ _ hQr.ne']
+
+private lemma evenGridOrder_distance (M : ℕ) {a : ℝ} (ha : a ∈ Set.Icc 0 (1 / 2))
+    (i : Fin (2 * M)) :
+    (2 * M : ℕ) * circularDistance (2 * M) (a / (↑(2 * M : ℕ) : ℝ)) (evenGridOrder M i) =
+      evenGridDistance M a i := by
+  have hi := i.isLt
+  have hM : 0 < M := by omega
+  have hMr : (1 : ℝ) ≤ M := by exact_mod_cast hM
+  have hQ : 0 < 2 * M := by omega
+  have hQr : (↑(2 * M : ℕ) : ℝ) ≠ 0 := by positivity
+  obtain ⟨hl, hu⟩ := ha
+  change (↑(2 * M : ℕ) : ℝ) * circularDistance (2 * M) (a / (↑(2 * M : ℕ) : ℝ))
+    (evenGridLabel M i) = _
+  unfold evenGridLabel evenGridDistance
+  split_ifs with h0 hodd
+  · omega
+  · rw [half_error_distance hQ (x := a) (z := 0)]
+    · simp [h0, abs_of_nonneg hl]
+    · rw [abs_of_nonneg hl, Nat.cast_mul]
+      push_cast
+      linarith
+    · simp
+  · have hj : 1 ≤ (i.val + 1) / 2 ∧ (i.val + 1) / 2 ≤ M := by omega
+    have hjl : (1 : ℝ) ≤ ↑((i.val + 1) / 2) := by exact_mod_cast hj.1
+    have hju : (↑((i.val + 1) / 2) : ℝ) ≤ M := by exact_mod_cast hj.2
+    rw [half_error_distance hQ (x := a - ↑((i.val + 1) / 2)) (z := 0)]
+    · rw [abs_of_nonpos (by linarith)]
+      ring
+    · rw [abs_le, Nat.cast_mul]
+      push_cast
+      constructor <;> linarith
+    · simp [sub_div]
+  · have hj : i.val / 2 < M := by omega
+    have hjr : (↑(i.val / 2) : ℝ) < M := by exact_mod_cast hj
+    rw [half_error_distance hQ (x := a + ↑(i.val / 2)) (z := -1)]
+    · rw [abs_of_nonneg (by positivity)]
+      ring
+    · rw [abs_of_nonneg (by positivity), Nat.cast_mul]
+      push_cast
+      have hstep : i.val / 2 + 1 ≤ M := hj
+      have hstep' : (↑(i.val / 2) : ℝ) + 1 ≤ M := by exact_mod_cast hstep
+      linarith
+    · dsimp only
+      rw [Nat.cast_sub (show i.val / 2 ≤ 2 * M by omega)]
+      push_cast
+      field_simp
+      ring
+
+private lemma evenGridDistance_order (M : ℕ) {a : ℝ} (ha : a ∈ Set.Icc 0 (1 / 2))
+    (i j : Fin (2 * M)) (hij : i < j) :
+    evenGridDistance M a i ≤ evenGridDistance M a j ∧
+    (evenGridDistance M a i = evenGridDistance M a j ↔
+      j.val = i.val + 1 ∧ (if i.val % 2 = 1 then a = 0 else a = 1 / 2)) := by
+  obtain ⟨hl, hu⟩ := ha
+  have hv : i.val < j.val := hij
+  unfold evenGridDistance
+  split_ifs with hi hj hj
+  · have h : (i.val + 1) / 2 < (j.val + 1) / 2 := by omega
+    have hr : (↑((i.val + 1) / 2) : ℝ) < ↑((j.val + 1) / 2) := by exact_mod_cast h
+    exact ⟨by linarith, iff_of_false (by linarith) (by omega)⟩
+  · have h : (i.val + 1) / 2 ≤ j.val / 2 := by omega
+    have hr : (↑((i.val + 1) / 2) : ℝ) ≤ ↑(j.val / 2) := by exact_mod_cast h
+    refine ⟨by linarith, ?_⟩
+    constructor
+    · intro he
+      have hc : (↑((i.val + 1) / 2) : ℝ) = ↑(j.val / 2) := by linarith
+      have hn : (i.val + 1) / 2 = j.val / 2 := by exact_mod_cast hc
+      exact ⟨by omega, by linarith⟩
+    · rintro ⟨hs, rfl⟩
+      rw [hs]
+      ring
+  · have h : i.val / 2 + 1 ≤ (j.val + 1) / 2 := by omega
+    have hr : (↑(i.val / 2) : ℝ) + 1 ≤ ↑((j.val + 1) / 2) := by exact_mod_cast h
+    refine ⟨by linarith, ?_⟩
+    constructor
+    · intro he
+      have hc : (↑(i.val / 2) : ℝ) + 1 = ↑((j.val + 1) / 2) := by linarith
+      have hn : i.val / 2 + 1 = (j.val + 1) / 2 := by exact_mod_cast hc
+      exact ⟨by omega, by linarith⟩
+    · rintro ⟨hs, rfl⟩
+      have hn : i.val / 2 + 1 = (j.val + 1) / 2 := by omega
+      have hr' : (↑(i.val / 2) : ℝ) + 1 = ↑((j.val + 1) / 2) := by exact_mod_cast hn
+      linarith
+  · have h : i.val / 2 < j.val / 2 := by omega
+    have hr : (↑(i.val / 2) : ℝ) < ↑(j.val / 2) := by exact_mod_cast h
+    exact ⟨by linarith, iff_of_false (by linarith) (by omega)⟩
+
+/-- Sort the actual labels by distance after a grid translation and, when needed,
+reflection. Reflection conjugates the Fourier amplitudes. Distinct ranks tie only
+at adjacent pairs, with the parity of the first rank selecting the endpoint. -/
+theorem evenGrid_fold (M : ℕ) (hM : 0 < M) (θ : ℝ) :
+    let Q := 2 * M
+    let a := foldedOffset Q θ
+    ∃ (p : Equiv.Perm (Fin Q)) (reflect : Bool),
+      a ∈ Set.Icc 0 (1 / 2) ∧
+      (∀ i, (Q : ℝ) * circularDistance Q θ (p i) = evenGridDistance M a i ∧
+        amplitude Q θ (p i) = if reflect then
+          conj (amplitude Q (a / Q) (evenGridOrder M i))
+          else amplitude Q (a / Q) (evenGridOrder M i)) ∧
+      (∀ i j, i < j → evenGridDistance M a i ≤ evenGridDistance M a j ∧
+        (evenGridDistance M a i = evenGridDistance M a j ↔
+          j.val = i.val + 1 ∧ (if i.val % 2 = 1 then a = 0 else a = 1 / 2))) := by
+  dsimp only
+  let Q := 2 * M
+  have hQ : 0 < Q := by dsimp [Q]; omega
+  let : NeZero Q := ⟨hQ.ne'⟩
+  have hQr : (Q : ℝ) ≠ 0 := by exact_mod_cast hQ.ne'
+  let k := round ((Q : ℝ) * θ)
+  let u := (Q : ℝ) * θ - k
+  let a := foldedOffset Q θ
+  have ha : a = |u| := UnitAddCircle.norm_eq
+  have hb : a ∈ Set.Icc 0 (1 / 2) := by
+    rw [ha]
+    exact ⟨abs_nonneg u, abs_sub_round _⟩
+  let reflect := decide (u < 0)
+  have hsign : (if reflect then -(a / Q) else a / Q) = u / Q := by
+    rcases lt_or_ge u 0 with hn | hp
+    · simp [reflect, ha, hn, abs_of_neg hn, neg_div]
+    · simp [reflect, ha, hp.not_gt, abs_of_nonneg hp]
+  have hθ : (k : ℝ) / Q + (if reflect then -(a / Q) else a / Q) = θ := by
+    rw [hsign, ← add_div]
+    dsimp [u]
+    field_simp
+    ring
+  refine ⟨(evenGridOrder M).trans (gridAffine Q k reflect), reflect, hb, ?_, ?_⟩
+  · intro i
+    have h := gridAffine_preserves Q k reflect (a / Q) (evenGridOrder M i)
+    dsimp only at h
+    rw [hθ] at h
+    exact ⟨h.1 ▸ evenGridOrder_distance M hb i, h.2⟩
+  · exact fun i j => evenGridDistance_order M hb i j
+
+/-- The mass after discarding the first `N` ranks, using the actual Fourier weights. -/
+def evenGridFixedTail (M N : ℕ) (a : ℝ) : ℝ :=
+  ∑ i ∈ Finset.univ.filter (fun i : Fin (2 * M) => N ≤ i.val),
+    probability (2 * M) (a / (↑(2 * M : ℕ) : ℝ)) (evenGridOrder M i)
+
+private lemma distance_lt_iff_lt_count (M : ℕ) {a : ℝ} (ha : a ∈ Set.Icc 0 (1 / 2))
+    (r : ℝ) (i : Fin (2 * M)) :
+    let good := Finset.univ.filter (fun j => evenGridDistance M a j < r)
+    evenGridDistance M a i < r ↔ i.val < good.card := by
+  let good := Finset.univ.filter (fun j => evenGridDistance M a j < r)
+  have hmono : Monotone (evenGridDistance M a) := by
+    intro j k hjk
+    rcases lt_or_eq_of_le hjk with h | rfl
+    · exact (evenGridDistance_order M ha j k h).1
+    · rfl
+  change _ ↔ i.val < good.card
+  constructor
+  · intro hi
+    have hsub : Finset.Iic i ⊆ good := by
+      intro j hj
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hmono (Finset.mem_Iic.mp hj)).trans_lt hi⟩
+    have hc := Finset.card_le_card hsub
+    rw [Fin.card_Iic] at hc
+    omega
+  · contrapose!
+    intro hi
+    have hsub : good ⊆ Finset.Iio i := by
+      intro j hj
+      apply Finset.mem_Iio.mpr
+      by_contra! hji
+      exact ((hmono hji).trans_lt (Finset.mem_filter.mp hj).2).not_ge hi
+    simpa only [Fin.card_Iio] using Finset.card_le_card hsub
+
+/-- The inclusive window is the fixed-count tail with the count of strictly good ranks. -/
+theorem circularTail_eq_evenGridFixedTail (n : ℕ) (θ ε : ℝ) :
+    let M := 2 ^ n
+    let a := foldedOffset (2 * M) θ
+    let r := (↑(2 * M : ℕ) : ℝ) * ε
+    let N := (Finset.univ.filter (fun i : Fin (2 * M) => evenGridDistance M a i < r)).card
+    circularTail (n + 1) θ ε = evenGridFixedTail M N a := by
+  dsimp only
+  let M := 2 ^ n
+  have hM : 0 < M := by dsimp [M]; positivity
+  let a := foldedOffset (2 * M) θ
+  let r := (↑(2 * M : ℕ) : ℝ) * ε
+  let N := (Finset.univ.filter (fun i : Fin (2 * M) => evenGridDistance M a i < r)).card
+  have hQ : 2 ^ (n + 1) = 2 * M := pow_succ' 2 n
+  obtain ⟨p, reflect, ha, hp, _⟩ := evenGrid_fold M hM θ
+  let tail (Q : ℕ) : ℝ :=
+    ∑ j ∈ Finset.univ.filter (fun j : Fin Q => ε ≤ circularDistance Q θ j), probability Q θ j
+  change tail (2 ^ (n + 1)) = evenGridFixedTail M N a
+  rw [hQ]
+  dsimp only [tail]
+  unfold evenGridFixedTail
+  apply Finset.sum_equiv p.symm
+  · intro j
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    have hd := (hp (p.symm j)).1
+    rw [Equiv.apply_symm_apply] at hd
+    have hr : 0 < (↑(2 * M : ℕ) : ℝ) := by positivity
+    have he := not_congr (distance_lt_iff_lt_count M ha r (p.symm j))
+    rw [not_lt, not_lt, ← hd] at he
+    change (↑(2 * M : ℕ) : ℝ) * ε ≤ _ ↔ N ≤ _ at he
+    rwa [mul_le_mul_iff_right₀ hr] at he
+  · intro j _
+    have he := (hp (p.symm j)).2
+    rw [Equiv.apply_symm_apply] at he
+    cases reflect <;> simp [probability, a, he]
+
+/-- Sine-kernel expression for the fixed-count mass, with the coincident grid label handled
+at zero distance. -/
+theorem evenGridFixedTail_eq_kernel (n N : ℕ) {a : ℝ} (ha : a ∈ Set.Icc 0 (1 / 2)) :
+    let M := 2 ^ n
+    let Q := (↑(2 * M : ℕ) : ℝ)
+    evenGridFixedTail M N a =
+      ∑ i ∈ Finset.univ.filter (fun i : Fin (2 * M) => N ≤ i.val),
+        let d := evenGridDistance M a i / Q
+        if d = 0 then 1 else (Real.sin (Real.pi * a) / (Q * Real.sin (Real.pi * d))) ^ 2 := by
+  dsimp only
+  let M := 2 ^ n
+  let Q := (↑(2 * M : ℕ) : ℝ)
+  have hQ : Q ≠ 0 := by dsimp [Q, M]; positivity
+  have hQr : (2 : ℝ) ^ (n + 1) = Q := by simp [Q, M, pow_succ']
+  have hf : foldedOffset (2 * M) (a / Q) = a := by
+    have habs : |a| = a := abs_of_nonneg ha.1
+    have hhalf : |a| ≤ 1 / 2 := by rw [habs]; exact ha.2
+    rw [foldedOffset, mul_div_cancel₀ _ hQ, norm_circle_eq_abs hhalf, habs]
+  unfold evenGridFixedTail
+  apply Finset.sum_congr rfl
+  intro i _
+  have hd : circularDistance (2 * M) (a / Q) (evenGridOrder M i) =
+      evenGridDistance M a i / Q := by
+    rw [eq_div_iff hQ, mul_comm]
+    exact evenGridOrder_distance M ha i
+  let p (q : ℕ) (j : Fin q) (v : ℝ) : Prop :=
+    probability q (a / Q) j =
+      if circularDistance q (a / Q) j = 0 then 1 else
+      (Real.sin (Real.pi * foldedOffset q (a / Q)) /
+        (v * Real.sin (Real.pi * circularDistance q (a / Q) j))) ^ 2
+  have hp : p (2 * M) (evenGridOrder M i) Q := by
+    rw [← hQr]
+    have hk (j : Fin (2 ^ (n + 1))) : p (2 ^ (n + 1)) j ((2 : ℝ) ^ (n + 1)) :=
+      probability_circular_kernel (n + 1) (a / Q) j
+    rw [show 2 ^ (n + 1) = 2 * M from pow_succ' 2 n] at hk
+    exact hk (evenGridOrder M i)
+  simpa only [p, hf, hd] using hp
+
 end QuantumPhaseEstimationGeneral
