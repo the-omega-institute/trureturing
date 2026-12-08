@@ -20,20 +20,20 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open Filter LeanInformationAudit Set
 open scoped Topology
 
-private def interiorDesign : ℝ × ℝ := (1 / 3, 2 / 3)
+def interiorDesign : ℝ × ℝ := (1 / 3, 2 / 3)
 
-private theorem interiorDesign_mem : interiorDesign ∈ legalRatios := by
+theorem interiorDesign_mem : interiorDesign ∈ legalRatios := by
   norm_num [interiorDesign, legalRatios]
 
-private abbrev quadraticSignature : Signature :=
+abbrev quadraticSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, Σ _ : ℝ, ℝ)
     (fun _ => ℝ × ℝ) (fun _ => ℝ)
 
-private def quadraticActual : Realization quadraticSignature :=
+def quadraticActual : Realization quadraticSignature :=
   realize quadraticSignature (fun _ w p => weightedCost w.1 w.2.1 (w.1 - w.2.2) 1 p.1 p.2)
     (fun e => nomatch e)
 
-private def quadraticZero : Realization quadraticSignature :=
+def quadraticZero : Realization quadraticSignature :=
   realize quadraticSignature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private def quadraticArena : Arena where
@@ -98,7 +98,7 @@ private theorem inner_only_distinct :
   have h : 26 * P = 12 * P := hp.symm.trans (he.trans hq)
   linarith only [h, hP]
 
-private theorem quadratic_dependence : ObservationalDependence quadraticSignature quadraticActual := by
+theorem quadratic_dependence : ObservationalDependence quadraticSignature quadraticActual := by
   intro _
   refine ⟨⟨0, 1, 0⟩, (1 / 2, 3 / 4), (1 / 2, 1), ?_⟩
   change weightedCost 0 1 (0 - 0) 1 (1 / 2) (3 / 4) ≠
