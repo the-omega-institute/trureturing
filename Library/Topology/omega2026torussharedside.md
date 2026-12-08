@@ -676,6 +676,53 @@ at least eight.
 
 [Proof, independent review and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7508338527)
 
+### The planar full-side case requires three nonbare period directions
+
+In the planar rank-six five-slot form, a simple bare reverse
+circuit using one isolated slot uses exactly two consecutive
+triangle edges and omits the other isolated slot. The omitted
+triangle class is proportional to that other isolated class.
+If both isolated slots have nonempty bare support, orient the
+triangle cyclically and choose the isolated orientations so the
+five grouped periods are
+\[
+(q_1,q_2,q_3,q_1+q_2,q_2+q_3),
+\]
+with the three triangle periods independent. The two isolated
+bare supports cannot even share an exterior vertex. An actual
+endpoint potential at such a vertex would integrate the whole
+triangle circuit. In either virtual placement, each productive
+bare row has a fixed actual relative potential between its
+participating triangle and isolated hosts.
+
+Let $N$ be the detector period image of the cycles supported on
+the union of the actual exterior triangle edges, and let $W$ be
+the three-plane supporting the detecting trivector. Gauge the
+exterior increments into $N$ on the nonbare edges. For a coherent
+potential $F=m+n$ with $n$ in $N$ and $m$ in a fixed complement,
+its edge area modulo $\bigwedge^2 N$ on each nonbare edge is the
+endpoint difference of $m\wedge n$. The corrected area of a
+closed chart in this quotient is therefore a function of its
+bare coefficients and endpoint potentials. The fixed actual
+relative potentials on each isolated bare type make this area
+factor through the two-dimensional chart class space. When
+both isolated bare supports are empty, the remaining nonzero
+bare triangle chains are proportional and can be compared at
+their common physical host. Exterior fillings vanish in the
+same quotient. The pure area fibre $\bigwedge^2 W$ thus lies in
+$\bigwedge^2 N$, forcing $W\subseteq N$.
+
+Among the 366 rational exterior boundary-rank-six closure orbits,
+38, 111 and 130 have nonbare homology dimension zero, one and
+two, respectively. These 279 orbits are excluded in either
+virtual placement. On the 70 of the remaining 87 orbits with
+nonbare homology dimension three, the detector is injective on
+that subspace with image $W$. Both isolated slots must have
+nonempty bare support and hence the five-period form above.
+This reduction uses only the actual face boundaries.
+
+[Proof, independent review and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7509598450)
+
 ## Alignment of a shared triangle period
 
 If the nonflat sides of all actual neighbour triangles consist of
