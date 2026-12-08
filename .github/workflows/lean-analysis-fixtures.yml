@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - retired-public-make
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-public-make' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -260,3 +261,104 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  retired-public-make:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-retired-public-4c197bf8-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+        case: [test, gate-pull-request]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    env:
+      RETIREMENT_REFS: '{"base":"c8ba59360d0b49b09e24ddaea32da1ceff9cc956","retired":"4c197bf877f4b085a51c299917a05acd557ed490","tree":"2e04849c3e2655a25ffad3e02b98dd9f4392ec79"}'
+      RETIREMENT_CASE: ${{ matrix.case }}
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/retired-public-make
+          persist-credentials: false
+      - name: Save the observer outside the host checkout
+        run: cp -R controller/.github/fixtures/retired-public-make "$RUNNER_TEMP/retirement-observer"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: ${{ contains(fromJSON('["historical","rollback","restored"]'), matrix.case) && fromJSON(env.RETIREMENT_REFS)[matrix.case] || fromJSON(env.RETIREMENT_REFS).retired }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Restore the recorded ordinary comparison ref
+        env:
+          ACCEPTED_BASE: ${{ fromJSON(env.RETIREMENT_REFS).base }}
+        run: |
+          git fetch --quiet --no-tags --depth=2 origin "$ACCEPTED_BASE"
+          git update-ref refs/remotes/origin/dev "$ACCEPTED_BASE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Create empty mise directories for the retirement job
+        shell: bash
+        run: |
+          set -eu
+          component_store=$(mktemp -d "$RUNNER_TEMP/retirement-mise.XXXXXXXX")
+          mkdir "$component_store/data" "$component_store/cache" "$component_store/state"
+          {
+            echo "MISE_DATA_DIR=$component_store/data"
+            echo "MISE_CACHE_DIR=$component_store/cache"
+            echo "MISE_STATE_DIR=$component_store/state"
+          } >> "$GITHUB_ENV"
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Supply the time command used by the published CI budget
+        if: runner.os == 'macOS'
+        run: command -v gtimeout || brew install coreutils
+      - name: Prepare the pinned Rust toolchain for the source-only Linux ARM64 caller
+        if: matrix.case == 'worktree-protocol' && matrix.runner == 'ubuntu-24.04-arm'
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal
+          echo 'RUSTUP_TOOLCHAIN=1.100.0' >> "$GITHUB_ENV"
+          echo 'CARGO_NET_GIT_FETCH_WITH_CLI=true' >> "$GITHUB_ENV"
+      - name: Install the pinned current Lean toolchain
+        if: matrix.case != 'historical' && matrix.case != 'worktree-service' && matrix.case != 'worktree-protocol' && matrix.case != 'tool-source-headroom' && matrix.case != 'nyx-broker' && matrix.case != 'documented-clean-all' && matrix.case != 'documented-clean-lanes' && matrix.case != 'documented-selftest' && matrix.case != 'documented-compile-proof' && matrix.case != 'documented-check-fast' && matrix.case != 'documented-test-project' && matrix.case != 'documented-contribution-queue' && matrix.case != 'documented-tools-help' && matrix.case != 'documented-managed-build-reference'
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Run the public host command
+        run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py"
+      - name: Preserve receipts and raw outputs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: retired-public-make-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/retirement-results
+          if-no-files-found: error
+          retention-days: 14
+      - name: Check the public command's actual exit
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          r = json.loads((Path(os.environ['RUNNER_TEMP'])/'retirement-results/results.json').read_bytes())
+          assert r['revision'] == r['refs']['retired'] and r['tree'] == r['refs']['tree']
+          assert r['origin_dev'] == r['refs']['base'] and r['initial_clean']
+          command = 'test' if r['case'] == 'test' else 'gate'
+          assert r['commands'][command]['argv'] == ['make', command]
+          assert r['commands'][command]['exit'] == 0 and not r['commands'][command]['timed_out']
+          PY
