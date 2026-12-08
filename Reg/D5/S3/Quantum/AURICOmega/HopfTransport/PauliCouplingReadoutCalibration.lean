@@ -403,4 +403,156 @@ def fixedLawRegistration :
   familyRecord := none
   options := #[] }
 
+private abbrev blockSignature : Signature :=
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => Bool)
+    (fun _ => Fin 4 → Fin 4 → Fin 4)
+
+private def blockActual : Realization blockSignature :=
+  realize blockSignature (fun _ _ rev => cycleBlockIndex rev) (fun e => nomatch e)
+
+private def blockRejected : Realization blockSignature :=
+  realize blockSignature (fun _ _ _ _ _ => 0) (fun e => nomatch e)
+
+abbrev kernelArena : Arena where
+  signature := blockSignature
+  Law R := ∀ (rev : Bool) (d : JointTable),
+    ((∀ i, ∑ j, d i j = 0) ∧ (∀ j, ∑ i, d i j = 0) ∧
+      (∀ k, xorWeight d k = 0) ∧ (∀ k, coefficient d (observedCycle rev k) = 0)) ↔
+    ∃ x : Fin 4 → ℝ, (∑ s, x s) = 0 ∧ ∀ i j, d i j = x (R.readout () () rev i j)
+
+private theorem kernelRejectedLaw : ¬ kernelArena.Law blockRejected := by
+  intro h
+  let x : Fin 4 → ℝ := ![1, -1, 0, 0]
+  let d : JointTable := fun i j => x (cycleBlockIndex false i j)
+  have hx : ∑ s, x s = 0 := by norm_num [x, Fin.sum_univ_four]
+  have hd := (cyclic_readout_kernel_iff false d).2 ⟨x, hx, fun _ _ => rfl⟩
+  obtain ⟨y, _, hy⟩ := (h false d).1 hd
+  have h₀ := hy 3 0
+  have h₁ := hy 3 1
+  change (1 : ℝ) = y 0 at h₀
+  change (-1 : ℝ) = y 0 at h₁
+  linarith
+
+def kernelSource : Registration kernelArena (type_of% @cyclic_readout_kernel_iff) where
+  actual := blockActual
+  bridge := Iff.rfl
+  variation := ⟨@cyclic_readout_kernel_iff, blockRejected, kernelRejectedLaw⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity kernelArena.Law
+    blockActual blockRejected kernelRejectedLaw
+  dependence := fun _ => ⟨(), false, true, by
+    intro h
+    have hcell := congrFun (congrFun h (0 : Fin 4)) (0 : Fin 4)
+    change (2 : Fin 4) = 1 at hcell
+    exact (by decide : (2 : Fin 4) ≠ 1) hcell⟩
+
+def kernelRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@cyclic_readout_kernel_iff) (Realization blockSignature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration.kernelUnit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration.kernelSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨kernelArena⟩
+  objectArena := .source ⟨kernelArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source kernelArena ⟨kernelSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize blockSignature (fun _ _ rev => cycleBlockIndex rev) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "arg", "arg", "body", "arg", "body", "body",
+        "arg", "arg", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
+private abbrev coefficientSignature : Signature :=
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => JointTable)
+    (fun _ => (Fin 4 × Fin 4) → ℝ)
+
+private def coefficientActual : Realization coefficientSignature :=
+  realize coefficientSignature (fun _ _ m => coefficient m) (fun e => nomatch e)
+
+private def coefficientRejected : Realization coefficientSignature :=
+  realize coefficientSignature (fun _ _ _ _ => 0) (fun e => nomatch e)
+
+abbrev coefficientSubArena : Arena where
+  signature := coefficientSignature
+  Law R := ∀ (m n : JointTable) (a : Fin 4 × Fin 4),
+    coefficient (fun i j => m i j - n i j) a = R.readout () () m a - coefficient n a
+
+private def coefficientPoint : JointTable := fun i j => if i = 0 ∧ j = 0 then 1 else 0
+
+private theorem coefficient_point_identity : coefficient coefficientPoint (0, 0) = 1 := by
+  norm_num [coefficient, Fintype.sum_prod_type, Fin.sum_univ_four, coefficientPoint]
+  decide
+
+private theorem coefficientSubRejectedLaw : ¬ coefficientSubArena.Law coefficientRejected := by
+  intro h
+  have hp := h coefficientPoint coefficientPoint (0, 0)
+  change coefficient (fun i j => coefficientPoint i j - coefficientPoint i j) (0, 0) =
+    0 - coefficient coefficientPoint (0, 0) at hp
+  rw [coefficient_sub, coefficient_point_identity] at hp
+  norm_num at hp
+
+def coefficientSubSource : Registration coefficientSubArena (type_of% @coefficient_sub) where
+  actual := coefficientActual
+  bridge := Iff.rfl
+  variation := ⟨@coefficient_sub, coefficientRejected, coefficientSubRejectedLaw⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity coefficientSubArena.Law
+    coefficientActual coefficientRejected coefficientSubRejectedLaw
+  dependence := fun _ => ⟨(), (fun _ _ => 0), coefficientPoint, by
+    intro h
+    have he := congrFun h (0, 0)
+    change coefficient (fun _ _ => 0) (0, 0) = coefficient coefficientPoint (0, 0) at he
+    rw [coefficient_point_identity] at he
+    simp [coefficient] at he⟩
+
+def coefficientSubRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@coefficient_sub) (Realization coefficientSignature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration.coefficientSubUnit
+  realizationName :=
+    `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration.coefficientSubSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨coefficientSubArena⟩
+  objectArena := .source ⟨coefficientSubArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source coefficientSubArena ⟨coefficientSubSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize coefficientSignature (fun _ _ m => coefficient m) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "arg", "fn", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
 end Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration

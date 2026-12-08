@@ -86,6 +86,26 @@ internal sealed class PauliCouplingReadoutCalibrationDocument : IScribeDocumentD
                         + "single-label probability is at least 1/5, and the chosen cut cell has "
                         + "probability 1/10. The other cut cells have probabilities at least 1/10, so the "
                         + "maximum variation is 2/5."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("pauli-readout-difference"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.coefficient_sub"),
+                H("The coefficient of a table difference"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Subtract the two table coefficients to get the coefficient of the table difference. "
+                    + "This lets equal readouts become zero constraints on a signed table."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("pauli-cyclic-readout-kernel"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.cyclic_readout_kernel_iff"),
+                H("The nullspace of the prescribed cyclic measurements"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "A signed table has zero row, column, XOR and selected cyclic coefficients exactly "
+                    + "when it is constant on each of the four unmeasured-character blocks and the "
+                    + "sum of those four constants is zero. This identifies every displacement in a "
+                    + "fixed-record fiber."))),
                 DescribeRole.Theorem)),
         []));
 }
