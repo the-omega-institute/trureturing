@@ -66,7 +66,10 @@ internal sealed class MaoFoaticTableFourDocument : IScribeDocumentDefinition
             DeclarationHandle.Create(Prefix + declaration), H(title),
             StatementSource.FromAuthor(Identity(inner, outer, function)),
             AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(proof))),
-            DescribeRole.Theorem);
+            DescribeRole.Theorem, alternate ? null : new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("mao-2026-foatic-table4-row" + number),
+                ResolutionKind.Proved,
+                number == "7" ? [DeclarationHandle.Create(Prefix + "table4_row7_alternate")] : []));
 
     private static Formula Identity(Formula inner, Formula outer, Func<Formula, Formula> function)
     {

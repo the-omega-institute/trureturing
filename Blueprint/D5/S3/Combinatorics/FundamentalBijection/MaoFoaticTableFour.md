@@ -98,6 +98,10 @@ $$\forall N \ge 1, \forall \pi \in S_{N}, A\left(\pi\right) - B\left(\pi\right) 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row3` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mao-2026-foatic-table4-row3` (proved) by `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row3`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mao-2026-foatic-table4-row3","declaration_gid":"D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row3","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Peter Mao (2026). *Foatic Homomesy*. URL: <https://arxiv.org/abs/2610.40882v1>.
@@ -112,6 +116,10 @@ $$\forall N \ge 1, \forall \pi \in S_{N}, A\left(\pi\right) - B\left(\pi\right) 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row4` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mao-2026-foatic-table4-row4` (proved) by `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row4`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mao-2026-foatic-table4-row4","declaration_gid":"D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row4","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Peter Mao (2026). *Foatic Homomesy*. URL: <https://arxiv.org/abs/2610.40882v1>.
@@ -125,6 +133,12 @@ Reverse complementation preserves the N to 1 indicator through Foata, and exchan
 $$\forall N \ge 1, \forall \pi \in S_{N}, A\left(\pi\right) - B\left(\pi\right) = A\left(\pi\right) - A\left((I \circ F^{-1} \circ D \circ F)(\pi)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row7` (`✓ std3`). ∎
+
+*Resolves.* `Problems/mao-2026-foatic-table4-row7` (proved) by `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row7` and `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row7_alternate`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mao-2026-foatic-table4-row7","declaration_gid":"D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row7","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mao-2026-foatic-table4-row7","declaration_gid":"D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row7_alternate","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
@@ -154,6 +168,10 @@ $$\forall N \ge 1, \forall \pi \in S_{N}, A\left(\pi\right) - B\left(\pi\right) 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row8` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mao-2026-foatic-table4-row8` (proved) by `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row8`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mao-2026-foatic-table4-row8","declaration_gid":"D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row8","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Peter Mao (2026). *Foatic Homomesy*. URL: <https://arxiv.org/abs/2610.40882v1>.
@@ -167,6 +185,10 @@ The Foata word starts with N exactly when there is one cycle. Complement exchang
 $$\forall N \ge 1, \forall \pi \in S_{N}, A\left(\pi\right) - B\left(\pi\right) = (A\left(\pi\right) + E\left(\pi\right)) - (A\left((Q^{2} \circ F^{-1} \circ R \circ F)(\pi)\right) + E\left((Q^{2} \circ F^{-1} \circ R \circ F)(\pi)\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row9` (`✓ std3`). ∎
+
+*Resolves.* `Problems/mao-2026-foatic-table4-row9` (proved) by `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row9`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mao-2026-foatic-table4-row9","declaration_gid":"D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFour.table4_row9","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
