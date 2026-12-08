@@ -268,12 +268,35 @@ replay, this line adds zero rank to every corresponding independent
 triangle triple. A separate rational replay rebuilds the exterior
 quotients and agrees on all 24 planes.
 
-The remaining rank-seven configuration has six independent original
+The remaining rank-seven configuration would have six independent original
 lifts on a pentagon and one isolated edge. Every pentagon slot has
 support image of rank one by the same intersection of local lift
 planes. The isolated support has rank two.
 
 [Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7502972085)
+
+### The pentagon excludes exterior boundary rank seven
+
+Choose a simple circuit from each of the five rank-one pentagon
+supports. Their corrected lifts are independent. Consecutive
+circuits have independent classes and their union has homology
+image equal to the plane of those classes. Some consecutive
+triple spans the three-dimensional chart class space \(R\), since
+consecutive class planes would otherwise all coincide.
+
+Quotienting exterior homology by \(R\) already makes each
+consecutive union coherent. Independence of the five true lifts
+requires independence in this quotient. The complete enumeration
+of the 982 exterior triangle closures tests 12,314,288
+three-spaces seeded by consecutive compatible triples. It finds
+17,915 ways to close an independent four-circuit path and no
+five-cycle of class rank three and lift rank five.
+
+Together with the rank-eight and rank-nine exclusions, this gives
+exterior boundary rank at most six under the standing hypotheses
+with flat actual neighbour triangles.
+
+[Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7503732099)
 
 If a period coloop has a coordinate direction outside the triple
 radical, deleting its endpoints leaves at least five nonflat
