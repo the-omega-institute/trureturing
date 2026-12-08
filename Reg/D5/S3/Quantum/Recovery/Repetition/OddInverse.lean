@@ -88,9 +88,12 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     simp [majority, he, hd]
   linarith
 
-def source : Registration arena (type_of% (@positive_triangle_channel_iff)) :=
-  oneRoleSource (law := arena.Law) actual rejected Iff.rfl (@positive_triangle_channel_iff)
-    rejected_law dependence
+def source : Registration arena (type_of% (@positive_triangle_channel_iff)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨(@positive_triangle_channel_iff), rejected, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actual rejected rejected_law
+  dependence := dependence
 
 def registration :
     Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
@@ -145,9 +148,12 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hm : Sparse m 0 1 0 := by simp [Sparse, m]
   exact negative_bias ((h hm 0 (1 / 4)).1 ((sparse_channel_iff hm _ _).2 sparse_witness))
 
-def source : Registration arena (type_of% (@sparse_channel_iff)) :=
-  oneRoleSource (law := arena.Law) actual rejected Iff.rfl (@sparse_channel_iff)
-    rejected_law dependence
+def source : Registration arena (type_of% (@sparse_channel_iff)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨(@sparse_channel_iff), rejected, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actual rejected rejected_law
+  dependence := dependence
 
 def registration :
     Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
@@ -202,9 +208,12 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   exact negative_bias ((h (r := 1) (by decide) 0 (1 / 4)).1
     ((uniform_channel_iff (r := 1) (by decide) _ _).2 sparse_witness))
 
-def source : Registration arena (type_of% (@uniform_channel_iff)) :=
-  oneRoleSource (law := arena.Law) actual rejected Iff.rfl (@uniform_channel_iff)
-    rejected_law dependence
+def source : Registration arena (type_of% (@uniform_channel_iff)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨(@uniform_channel_iff), rejected, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actual rejected rejected_law
+  dependence := dependence
 
 def registration :
     Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
@@ -263,9 +272,12 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     exact (lt_irrefl 0) hp
   · exact negative_bias hs
 
-def source : Registration arena (type_of% (@syndrome_channel_iff)) :=
-  oneRoleSource (law := arena.Law) actual rejected Iff.rfl (@syndrome_channel_iff)
-    rejected_law dependence
+def source : Registration arena (type_of% (@syndrome_channel_iff)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨(@syndrome_channel_iff), rejected, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actual rejected rejected_law
+  dependence := dependence
 
 def registration :
     Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}

@@ -52,9 +52,12 @@ private theorem rejected_law : ¬ arena.Law zeroLaw := by
   rw [uniform_syndrome] at h'
   exact fair_ne_zero 1 h'.symm
 
-def source : Registration arena (type_of% (@syndrome_law_iff)) :=
-  oneRoleSource (law := arena.Law) actualLaw zeroLaw Iff.rfl (@syndrome_law_iff)
-    rejected_law lawDependence
+def source : Registration arena (type_of% (@syndrome_law_iff)) where
+  actual := actualLaw
+  bridge := Iff.rfl
+  variation := ⟨(@syndrome_law_iff), zeroLaw, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actualLaw zeroLaw rejected_law
+  dependence := lawDependence
 
 def registration :
     Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
@@ -114,9 +117,12 @@ private theorem rejected_law : ¬ arena.Law zeroLaw := by
   rw [hp] at h'
   norm_num [zeroLaw, realize, pairMoment, moment, x] at h'
 
-def source : Registration arena (type_of% (@pair_moment_path)) :=
-  oneRoleSource (law := arena.Law) actualLaw zeroLaw Iff.rfl (@pair_moment_path)
-    rejected_law lawDependence
+def source : Registration arena (type_of% (@pair_moment_path)) where
+  actual := actualLaw
+  bridge := Iff.rfl
+  variation := ⟨(@pair_moment_path), zeroLaw, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actualLaw zeroLaw rejected_law
+  dependence := lawDependence
 
 def registration :
     Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
@@ -185,9 +191,12 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   rw [(syndrome_law_moments θ).2 ∅ (by simp)] at h'
   norm_num [T, θ] at h'
 
-def source : Registration arena (type_of% (@syndrome_law_moments)) :=
-  oneRoleSource (law := arena.Law) actual rejected Iff.rfl (@syndrome_law_moments)
-    rejected_law (fun _ => ⟨1, ∅, {0}, by simp [actual, realize]⟩)
+def source : Registration arena (type_of% (@syndrome_law_moments)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨(@syndrome_law_moments), rejected, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actual rejected rejected_law
+  dependence := (fun _ => ⟨1, ∅, {0}, by simp [actual, realize]⟩)
 
 def registration :
     Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
@@ -249,9 +258,12 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   rw [uniform_syndrome] at he
   norm_num [rejected, realize] at he
 
-def source : Registration arena (type_of% (@uniform_syndrome)) :=
-  oneRoleSource (law := arena.Law) actual rejected Iff.rfl (@uniform_syndrome)
-    rejected_law (fun _ => ⟨(), 0, 1, by simp [actual, realize]⟩)
+def source : Registration arena (type_of% (@uniform_syndrome)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨(@uniform_syndrome), rejected, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actual rejected rejected_law
+  dependence := (fun _ => ⟨(), 0, 1, by simp [actual, realize]⟩)
 
 def registration :
     Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
@@ -320,9 +332,12 @@ private theorem dependence : ObservationalDependence signature actual := by
     (2 : ℝ)⁻¹ ^ (2 * 2) * (1 + (-1) * 1 / 2)
   norm_num
 
-def source : Registration arena (type_of% perturbed_law_counterexample) :=
-  oneRoleSource (law := arena.Law) actual rejected Iff.rfl perturbed_law_counterexample
-    rejected_law dependence
+def source : Registration arena (type_of% perturbed_law_counterexample) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨perturbed_law_counterexample, rejected, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actual rejected rejected_law
+  dependence := dependence
 
 def registration :
     Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}

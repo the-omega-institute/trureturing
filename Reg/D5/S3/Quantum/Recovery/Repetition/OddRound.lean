@@ -25,27 +25,20 @@ abbrev readoutSignature (P : Type) (S : P → Type) (O : P → Type) : Signature
   Anchor := Empty
   finiteAnchor := inferInstance
 
-/-- Form the source realization and its one-role sensitivity from a complete law contrast. -/
-def oneRoleSource {P : Type} {S O : P → Type}
-    {law : Realization (readoutSignature P S O) → Prop} {statement : Prop}
-    (actual rejected : Realization (readoutSignature P S O))
-    (bridge : statement ↔ law actual) (good : law actual) (bad : ¬ law rejected)
-    (dependence : ObservationalDependence (readoutSignature P S O) actual) :
-    Registration ⟨readoutSignature P S O, law⟩ statement where
-  actual := actual
-  bridge := bridge
-  variation := ⟨good, rejected, bad⟩
-  sensitivity := by
-    constructor
-    · intro i
-      refine ⟨rejected, ?_, ?_, bad⟩
-      · intro j hj
-        exact (hj (Subsingleton.elim _ _)).elim
-      · funext e
-        exact nomatch e
-    · intro e
+/-- Whole-family rejection witnesses sensitivity for the unique observation role. -/
+theorem oneRoleSensitivity {P : Type} {S O : P → Type}
+    {law : Realization (readoutSignature P S O) → Prop}
+    (actual rejected : Realization (readoutSignature P S O)) (bad : ¬ law rejected) :
+    Sensitivity ⟨readoutSignature P S O, law⟩ actual := by
+  constructor
+  · intro i
+    refine ⟨rejected, ?_, ?_, bad⟩
+    · intro j hj
+      exact (hj (Subsingleton.elim _ _)).elim
+    · funext e
       exact nomatch e
-  dependence := dependence
+  · intro e
+    exact nomatch e
 
 namespace Decoded
 
@@ -84,9 +77,12 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have he := congrArg (fun M : Logical => M 0 0) h'
   norm_num [normalChannel, rejected, realize, Matrix.one_apply] at he
 
-def source : Registration arena (type_of% (@decoded_round_normal)) :=
-  oneRoleSource (law := arena.Law) actual rejected Iff.rfl (@decoded_round_normal) rejected_law
-    (fun _ => ⟨(), 0, 1, by simp [actual, realize]⟩)
+def source : Registration arena (type_of% (@decoded_round_normal)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@decoded_round_normal, rejected, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actual rejected rejected_law
+  dependence := fun _ => ⟨(), 0, 1, by simp [actual, realize]⟩
 
 def registration :
     Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
@@ -159,9 +155,12 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   norm_num [amplitude, localEntry, θ, emptyError, oneError, Matrix.one_apply,
     Matrix.smul_apply, Matrix.add_apply, Fin.prod_univ_succ] at he
 
-def source : Registration arena (type_of% complementary_syndrome_recovery) :=
-  oneRoleSource (law := arena.Law) actual rejected Iff.rfl complementary_syndrome_recovery
-    rejected_law (fun _ => ⟨1, emptyError, oneError, by
+def source : Registration arena (type_of% complementary_syndrome_recovery) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨complementary_syndrome_recovery, rejected, rejected_law⟩
+  sensitivity := oneRoleSensitivity (law := arena.Law) actual rejected rejected_law
+  dependence := (fun _ => ⟨1, emptyError, oneError, by
       intro h
       have he := congrArg Subtype.val h
       simp [actual, realize, emptyError, oneError] at he⟩)
