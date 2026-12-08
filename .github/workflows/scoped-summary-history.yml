@@ -1,0 +1,50 @@
+name: Scoped summary historical qualification
+on:
+  push:
+    branches: ['integration-ci-summary-*-fixture-tests']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  replay:
+    name: Replay original summary (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            platform: linux-aarch64
+          - runner: macos-15
+            platform: macos-aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/ci-scoped-report-benchmark.yml
+            /Meta/scoped-benchmark-summary/mise.toml
+            /.github/summary-qualification/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/scoped-benchmark-summary
+          install_args: http:trureturing-scoped-benchmark-summary
+          env: false
+          cache: false
+      - name: Replay the authenticated samples and aggregate rollback
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BENCHMARK_SUMMARY_WORKFLOW: ${{ github.workspace }}/.github/workflows/ci-scoped-report-benchmark.yml
+        run: |
+          binary=$(mise -C Meta/scoped-benchmark-summary which trureturing-scoped-benchmark-summary)
+          python3 -B .github/summary-qualification/replay.py "$binary" "$RUNNER_TEMP/summary-replay.json"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: summary-replay-${{ matrix.platform }}
+          path: ${{ runner.temp }}/summary-replay.json
+          if-no-files-found: error
