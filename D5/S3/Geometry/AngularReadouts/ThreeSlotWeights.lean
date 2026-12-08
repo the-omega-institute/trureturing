@@ -14,7 +14,7 @@ open VisibleGraphWalk SharedColorConnector RawThreeColorPalette MvPolynomial
 set_option autoImplicit false
 variable {n : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
 
-private def slotIndex (s : Name) : Fin 3 := if s.val.2=1 then 0 else if s.val.2=2 then 1 else 2
+def slotIndex (s : Name) : Fin 3 := if s.val.2=1 then 0 else if s.val.2=2 then 1 else 2
 def digit (a b : Fin 9) : Fin 3 := ![0,0,1,0,2,2,0,1,0] (b-a)
 
 def assign (W : Fin 3 → R) (p : Fin n × Name) : R :=
