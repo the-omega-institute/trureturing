@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - retired-semantic-manifest-route
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-semantic-manifest-route' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,55 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  retired-semantic-manifest-route:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-semantic-manifest-route' && github.ref == 'refs/heads/integration-ci-retired-semantic-manifest-route-248c21a8d9-9a1ec23'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Load the declared host from the immutable controller
+        run: |
+          cp .github/fixtures/retired-semantic-manifest-route/{cold_manifest_route.py,reference.json} "$RUNNER_TEMP/"
+          git checkout --quiet --detach '248c21a8d944d17e9a99ca340c94c97c51c6a387'
+          test "$(git rev-parse HEAD)" = '248c21a8d944d17e9a99ca340c94c97c51c6a387'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Compare historical manifest routes and restore the native component
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, runpy
+          from pathlib import Path
+          scratch = Path(os.environ["RUNNER_TEMP"])
+          output = scratch / "host-manifest-route-evidence"
+          probe = runpy.run_path(str(scratch / "cold_manifest_route.py"))
+          probe["qualify_checkout"](Path.cwd(), output, json.loads((scratch / "reference.json").read_bytes()))
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: retired-semantic-manifest-route-${{ matrix.runner }}
+          path: ${{ runner.temp }}/host-manifest-route-evidence
+          include-hidden-files: true
           if-no-files-found: error
