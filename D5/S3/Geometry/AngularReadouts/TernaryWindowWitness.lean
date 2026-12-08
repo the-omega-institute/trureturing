@@ -123,6 +123,13 @@ def tailLimit (d : Fin 3) : ℕ := if d=0 then 51 else if d=1 then 256 else 171
 def fourthLimit : Fin 3 → Fin 3 → ℕ :=
   ![![20,111,83], ![132,182,187], ![81,197,209]]
 
+/-- When the third gate is flat, the last three increments index the
+    repeated-slot witness bound at all three starting offsets. -/
+def thirdLimit : Fin 3 → Fin 3 → Fin 3 → ℕ :=
+  ![![![7,59,74], ![45,97,160], ![33,197,208]],
+    ![![34,228,107], ![60,86,165], ![114,249,164]],
+    ![![27,256,143], ![97,211,273], ![83,197,158]]]
+
 private def laterLimit (x : Fin 6 → Fin 3) :=
   min (if x 5=x 4 then 132 else if twoFlat x then 275 else 309)
     (if x 4=x 3 then tailLimit (x 5-x 4) else 309)
@@ -131,7 +138,8 @@ private def ValidCode (x : Fin 6 → Fin 3) (z : ℕ) : Prop :=
   let gs := List.ofFn (unpackGates z)
   ¬(labels gs).Nodup ∧ (∀ j : Fin 6, prefixValue gs j.succ.val=obs (x j)) ∧
     ∀ c : Fin 3, cost c gs ≤ min (laterLimit x)
-      (if x 3=x 2 then fourthLimit (x 4-x 3) (x 5-x 4) else 309)
+      (min (if x 3=x 2 then fourthLimit (x 4-x 3) (x 5-x 4) else 309)
+        (if x 2=x 1 then thirdLimit (x 3-x 2) (x 4-x 3) (x 5-x 4) else 309))
 
 private instance (x : Fin 6 → Fin 3) (z : ℕ) : Decidable (ValidCode x z) :=
   inferInstanceAs (Decidable (¬_ ∧ (∀ _ : Fin 6, _=_) ∧ ∀ _ : Fin 3, _≤_))
@@ -215,6 +223,11 @@ theorem penultimate_bound (x : Fin 6 → Fin 3) (h : x 4=x 3) (c : Fin 3) :
 
 theorem fourth_bound (x : Fin 6 → Fin 3) (h : x 3=x 2) (c : Fin 3) :
     cost c (List.ofFn (gatesFor x))≤fourthLimit (x 4-x 3) (x 5-x 4) := by
-  simpa only [gatesFor,ite_eq_left h] using ((validated x).2.2 c).trans (min_le_right ..)
+  simpa only [gatesFor,ite_eq_left h] using (((validated x).2.2 c).trans (min_le_right ..)).trans (min_le_left ..)
+
+theorem third_bound (x : Fin 6 → Fin 3) (h : x 2=x 1) (c : Fin 3) :
+    cost c (List.ofFn (gatesFor x))≤thirdLimit (x 3-x 2) (x 4-x 3) (x 5-x 4) := by
+  simpa only [gatesFor,ite_eq_left h] using
+    (((validated x).2.2 c).trans (min_le_right ..)).trans (min_le_right ..)
 
 end D5.S3.Geometry.AngularReadouts.TernaryWindowWitness
