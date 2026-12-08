@@ -47,19 +47,6 @@ private theorem unique_blocks (ks : List Block) (n : ℕ) :
     | succ n =>
       by_cases h : k=(1,1,1) <;> simp [gates,List.replicate_succ,inv,h,reset,ih]
 
-private theorem parse_inverse (ds : Word) (ks : List Block)
-    (h : SortedRayRecords.parse ds=some ks) : ds=word ks := by
-  induction ds using SortedRayRecords.parse.induct generalizing ks with
-  | case1 => cases h; rfl
-  | case2 a b c ds ih =>
-    obtain ⟨tail,ok,rfl⟩ := Option.map_eq_some_iff.mp h
-    rw [ih tail ok]; rfl
-  | case3 ds nonempty short =>
-    match ds with
-    | [] => exact (nonempty rfl).elim
-    | [_] | [_,_] => contradiction
-    | a::b::c::rest => exact (short a b c rest rfl).elim
-
 private theorem selected (m : ℕ) (p : Ray) :
     primitiveRead (3*2^m) p=some (word (frames m)) ↔ p=ray m := by
   have witness : primitiveRead (3*2^m) (ray m)=some (word (frames m)) := by
@@ -84,7 +71,7 @@ theorem value_eq (m : ℕ) (p : Ray) :
         have other : ks≠frames m := by
           intro eq
           apply off
-          rw [raw,parse_inverse ds ks parsed,eq]
+          rw [raw,SortedRayRecords.parse_inverse ds ks parsed,eq]
         simp [value,raw,parsed,gate_term,unique_blocks,h,frames] at other ⊢
         exact other
 

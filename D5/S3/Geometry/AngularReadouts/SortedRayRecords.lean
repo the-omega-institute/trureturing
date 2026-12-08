@@ -49,7 +49,7 @@ theorem gates_blocksFor (c : Fin 3) (gs : List Gate) : gates c (blocksFor c gs)=
     have inverse : ∀ (c : Fin 3) (g : Gate), (frameRead c (fromGate c g)).1=g := by decide
     simp [blocksFor,gates,inverse,ih]
 
-private theorem word_size (ks : List Block) : (word ks).length=3*ks.length := by
+theorem word_size (ks : List Block) : (word ks).length=3*ks.length := by
   induction ks with
   | nil => rfl
   | cons k ks ih =>
@@ -67,6 +67,19 @@ theorem parse_word (ks : List Block) : parse (word ks)=some ks := by
   | cons k ks ih =>
     change (parse (word ks)).map (k :: ·)=some (k::ks)
     rw [ih]; rfl
+
+theorem parse_inverse (ds : Word) (ks : List Block)
+    (h : parse ds=some ks) : ds=word ks := by
+  induction ds using parse.induct generalizing ks with
+  | case1 => cases h; rfl
+  | case2 a b c ds ih =>
+    obtain ⟨tail,ok,rfl⟩ := Option.map_eq_some_iff.mp h
+    rw [ih tail ok]; rfl
+  | case3 ds nonempty short =>
+    match ds with
+    | [] => exact (nonempty rfl).elim
+    | [_] | [_,_] => contradiction
+    | a::b::c::rest => exact (short a b c rest rfl).elim
 
 def archive (c : Fin 3) (gs : List Gate) := sortedRay (encode (word (blocksFor c gs)))
 
