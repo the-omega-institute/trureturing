@@ -4,7 +4,7 @@
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: [mathlib/module/Mathlib.Analysis.Calculus.LocalExtr.Basic]
    utility: kind=numeric-reduction; basis=consumer=D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/NegativeGapCurvature.attained_gap_deriv2_neg; premises=D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/NegativeGapCurvature.certificate_root_keys
-   digest: The attained quadratic-gap coefficient has strictly negative ordinary second derivative at all interior scales. -/
+   digest: The attained quadratic-gap coefficient has ordinary second derivative at most minus one billionth at all interior scales. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedRatio
@@ -203,7 +203,7 @@ private theorem fixed_curvature_from_box {B : CertificateCore.Box}
     (ha : ∀ᶠ u in 𝓝 t, a u ∈ Ioo 0 1 ∧ IsMinOn (normalizedCost u) (Ioo 0 1) (a u))
     (hb : b ∈ Ioo 0 (a t)) (htB : (B 0).Holds t)
     (haB : (B 1).Holds (a t)) (hbB : (B 2).Holds b) :
-    deriv (deriv (fun u => (normalizedCost u b - normalizedCost u (a u)) / (a u-b)^2)) t < 0 := by
+    deriv (deriv (fun u => (normalizedCost u b - normalizedCost u (a u)) / (a u-b)^2)) t ≤ -(1 / 10^9 : ℝ) := by
   let x : Fin 3 → ℝ := ![t,a t,b]
   have hx : ∀ i, (B i).Holds (x i) := by
     intro i
@@ -213,9 +213,21 @@ private theorem fixed_curvature_from_box {B : CertificateCore.Box}
     · exact hbB
   have hneg := Certificate.allRoots_negative hB x hx
   change AnchoredSamplingWideGapComparison.ProfileExpr.eval
-    (AnchoredSamplingWideGapComparison.values t (a t) b) CertificateCore.curvatureNumerator < 0 at hneg
+    (AnchoredSamplingWideGapComparison.values t (a t) b) CertificateCore.curvatureNumerator ≤ -(1 / 10^9 : ℝ) at hneg
   rw [FixedRatio.eval_curvatureNumerator ht ha hb] at hneg
-  exact neg_of_mul_neg_right hneg (sq_nonneg _)
+  let curvature := deriv (deriv (fun u => (normalizedCost u b - normalizedCost u (a u)) /
+    (a u-b)^2)) t
+  change (a t - b)^2 * curvature ≤ -(1 / 10^9 : ℝ) at hneg
+  change curvature ≤ -(1 / 10^9 : ℝ)
+  have hnegative : curvature < 0 :=
+    neg_of_mul_neg_right (hneg.trans_lt (by norm_num)) (sq_nonneg _)
+  have hanchor := ha.self_of_nhds.1.2
+  have hsq : (a t - b)^2 ≤ 1 := by
+    nlinarith [sq_nonneg (1 - (a t - b)),
+      mul_nonneg (sub_nonneg.mpr hb.2.le) (show 0 ≤ 1 - (a t - b) by linarith [hb.1])]
+  exact (by
+    simpa only [one_mul] using mul_le_mul_of_nonpos_right hsq hnegative.le :
+      curvature ≤ (a t - b)^2 * curvature).trans hneg
 
 private theorem attained_below_fixed {a b : ℝ → ℝ}
     (ha : ∀ u ∈ Ioc (0 : ℝ) 1, a u ∈ Ioo 0 1 ∧ IsMinOn (normalizedCost u) (Ioo 0 1) (a u))
@@ -248,7 +260,7 @@ private theorem global_actual {a b : ℝ → ℝ}
     (hb : ∀ u ∈ Ioc (0 : ℝ) 1, b u ∈ Ioo 0 1 ∧
       IsMinOn (quadraticGapQuotient (normalizedCost u) (a u)) (Ioo 0 1) (b u))
     {t : ℝ} (ht : t ∈ Ioo 0 1) :
-    deriv (deriv (fun u => quadraticGapQuotient (normalizedCost u) (a u) (b u))) t < 0 := by
+    deriv (deriv (fun u => quadraticGapQuotient (normalizedCost u) (a u) (b u))) t ≤ -(1 / 10^9 : ℝ) := by
   have hn : ∀ᶠ u in 𝓝 t, u ∈ Ioo (0 : ℝ) 1 := isOpen_Ioo.mem_nhds ht
   have hlocal : ∀ᶠ u in 𝓝 t, a u ∈ Ioo 0 1 ∧ IsMinOn (normalizedCost u) (Ioo 0 1) (a u) :=
     hn.mono fun u hu => ha u (Ioo_subset_Ioc_self hu)
@@ -279,7 +291,7 @@ private theorem global_actual {a b : ℝ → ℝ}
     have haB := bound_actual_a hv hrad htB hat.1 hat.2
     have hbB := bound_actual_b hv hrad hstat htB hat.1 hbt.1 hat.2 hbt.2
     have hba := Cell.ratio_lt_anchor hv haB hbB
-    exact (attained_below_fixed ha hb ht hba).trans_lt
+    exact (attained_below_fixed ha hb ht hba).trans
       (fixed_curvature_from_box (wideBox_mem hmem) ht hlocal ⟨hbt.1.1, hba⟩ htB haB hbB)
   · have hint : t ∈ Ico ((0 : ℕ) / (102400 : ℝ)) ((101376 : ℕ) / (102400 : ℝ)) := by
       norm_num at ⊢
@@ -308,7 +320,7 @@ private theorem global_actual {a b : ℝ → ℝ}
     have haB := bound_actual_a hv hrad htB hat.1 hat.2
     have hbB := bound_actual_b hv hrad hstat htB hat.1 hbt.1 hat.2 hbt.2
     have hba := Cell.ratio_lt_anchor hv haB hbB
-    exact (attained_below_fixed ha hb ht hba).trans_lt
+    exact (attained_below_fixed ha hb ht hba).trans
       (fixed_curvature_from_box (midBox_mem hr) ht hlocal ⟨hbt.1.1, hba⟩ hrt haB hbB)
 
 theorem attained_gap_deriv2_neg :
@@ -317,7 +329,7 @@ theorem attained_gap_deriv2_neg :
       (∀ᶠ u in 𝓝 t,
         (a u ∈ Ioo 0 1 ∧ IsMinOn (profile u) (Ioo 0 1) (a u)) ∧
         (b u ∈ Ioo 0 1 ∧ IsMinOn (quadraticGapQuotient (profile u) (a u)) (Ioo 0 1) (b u))) →
-      deriv (deriv (fun u => quadraticGapQuotient (profile u) (a u) (b u))) t < 0 := by
+      deriv (deriv (fun u => quadraticGapQuotient (profile u) (a u) (b u))) t ≤ -(1 / 10^9 : ℝ) := by
   dsimp only
   intro a b t ht hlocal
   have hchoices (u : ℝ) : ∃ x y : ℝ, u ∈ Ioc 0 1 →

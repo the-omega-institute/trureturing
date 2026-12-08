@@ -147,7 +147,7 @@ private theorem curvature_partials {C : ℝ × ℝ → ℝ} {t r : ℝ}
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
   (normalizedCost normalizedCost_strictConvex)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.PositiveScaleAnalytic
-  (optimizer_analytic_at_positive)
+  (optimizer_analytic_at_positive cost_optimum_curvature)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.ZeroScaleAnalytic
   (costPair_analytic costStationary)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingOptimizerPaths (costPair)
@@ -263,12 +263,11 @@ private theorem stationary_curvatures {C : Pair → ℝ} {a : ℝ → ℝ} {t : 
     linear_combination -hzero
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
-  (normalizedCost normalizedCost_strictConvex normalize_minimizer
-    three_design_uniform_quadratic_gap samplingCost_normalize)
+  (normalizedCost normalizedCost_strictConvex normalize_minimizer)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingEndpointQuotient
-  (quadraticGapQuotient scale_gap_quotient_unique scale_gap_quotient_minimizer_left)
+  (scale_gap_quotient_minimizer_left)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.PositiveScaleAnalytic
-  (optimizer_analytic_at_positive)
+  (optimizer_analytic_at_positive cost_optimum_curvature)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.ZeroScaleAnalytic
   (costStationary costStationary_analytic)
 
@@ -324,29 +323,12 @@ private theorem anchor_curvatures {a : ℝ → ℝ} {t : ℝ} (ht : t ∈ Ioo 0 
       (normalize_minimizer ht' hz' ((hoptz (z,1)).2 rfl).2) ha.self_of_nhds.2 hz' har
     subst z
     exact (hleft (B t) hB hBmin).ne
-  obtain ⟨z, hz, hoptz, hbound⟩ := three_design_uniform_quadratic_gap ht'
-  have hz' : z ∈ Ioo (0 : ℝ) 1 := ⟨(by norm_num : (0 : ℝ) < 2/3).trans hz.1, hz.2⟩
-  have hez : z = a t := (normalizedCost_strictConvex ht').eq_of_isMinOn
-    (normalize_minimizer ht' hz' ((hoptz (z,1)).2 rfl).2) ha.self_of_nhds.2 hz' har
-  subst z
-  have hgap := hbound (B t) 1 hB.1 hB.2 le_rfl
-  simp only [div_one, one_pow, one_mul] at hgap
-  rw [samplingCost_normalize ht' har, samplingCost_normalize ht' hB] at hgap
-  have hp : 0 < 8 - 2 * t := by linarith [ht.2]
-  have hob : 64 * (B t - a t) ^ 2 ≤ normalizedCost t (B t) - normalizedCost t (a t) := by
-    apply (mul_le_mul_iff_right₀ hp).mp
-    linarith only [hgap]
-  have hk : 64 ≤ quadraticGapQuotient (normalizedCost t) (a t) (B t) := by
-    rw [quadraticGapQuotient, ite_eq_right hne]
-    exact (le_div_iff₀ (sq_pos_of_ne_zero (sub_ne_zero.mpr hne))).2 hob
-  have h := hk.trans (hBmin har)
-  rw [quadraticGapQuotient, ite_eq_left rfl] at h
   rw [ratio_partial (hC.differentiableAt (by norm_num))]
   change deriv (deriv (normalizedCost t)) (a t) ≠ 0
   rw [← show iteratedDeriv 2 (normalizedCost t) (a t) =
     deriv (deriv (normalizedCost t)) (a t) by
     simp [iteratedDeriv_eq_iterate, Function.iterate_succ_apply']]
-  exact (show 0 < iteratedDeriv 2 (normalizedCost t) (a t) by linarith only [h]).ne'
+  exact (cost_optimum_curvature ht' har hB ha.self_of_nhds.2 hBmin hne).ne'
 
 private theorem partial_fderiv {C : Pair → ℝ} {p e v : Pair}
     (hC : DifferentiableAt ℝ (fderiv ℝ C) p) :

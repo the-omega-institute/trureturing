@@ -36,7 +36,7 @@ private def scaleArena : Arena where
       (∀ᶠ u in 𝓝 t,
         (a u ∈ Ioo 0 1 ∧ IsMinOn (profile u) (Ioo 0 1) (a u)) ∧
         (b u ∈ Ioo 0 1 ∧ IsMinOn (quadraticGapQuotient (profile u) (a u)) (Ioo 0 1) (b u))) →
-      deriv (deriv (fun u => quadraticGapQuotient (profile u) (a u) (b u))) t < 0
+      deriv (deriv (fun u => quadraticGapQuotient (profile u) (a u) (b u))) t ≤ -(1 / 10^9 : ℝ)
 
 private theorem scaleZero_rejected : ¬ scaleArena.Law scaleZero := by
   intro law
@@ -61,8 +61,9 @@ private theorem scaleZero_rejected : ¬ scaleArena.Law scaleZero := by
     simp only [hzero, le_refl]
   have h := law (a := a) (b := b) (t := 1 / 2) (by norm_num)
     (Eventually.of_forall fun u => ⟨ha u, hb u⟩)
-  change deriv (deriv (fun u => quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) (a u) (b u))) (1 / 2) < 0 at h
-  simp only [hzero, deriv_const', lt_self_iff_false] at h
+  change deriv (deriv (fun u => quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) (a u) (b u))) (1 / 2) ≤ -(1 / 10^9 : ℝ) at h
+  simp only [hzero, deriv_const'] at h
+  norm_num at h
 
 private theorem scaleDependence : ObservationalDependence scaleSignature scaleActual := by
   intro i

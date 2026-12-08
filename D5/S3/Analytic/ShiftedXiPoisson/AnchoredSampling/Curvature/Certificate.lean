@@ -103,7 +103,7 @@ private theorem in_split {B : ι → RationalBox} {x : ι → ℝ}
 
 private theorem roundedLeaf_sound (B : Fin 3 → RationalBox) (x : Fin 3 → ℝ)
     (hb : roundedLeaf B = true) (hx : ∀ i, (B i).Holds (x i)) :
-    eval (values (x 0) (x 1) (x 2)) curvatureNumerator < 0 := by
+    eval (values (x 0) (x 1) (x 2)) curvatureNumerator ≤ -(1 / 10^9 : ℝ) := by
   let boxes : Nat → RationalBox := fun i => if i = 0 then B 0 else if i = 1 then B 1 else B 2
   have hv : ∀ i, (boxes i).Holds (values (x 0) (x 1) (x 2) i) := by
     intro i
@@ -124,12 +124,12 @@ private theorem roundedLeaf_sound (B : Fin 3 → RationalBox) (x : Fin 3 → ℝ
     have hi : (out.hi : ℝ) ≤ -(1/10^9 : ℝ) := by
       push_cast at hq
       exact hq
-    exact hout.2.trans_lt (hi.trans_lt (by norm_num))
+    exact hout.2.trans hi
 
 
 private theorem checkedTree_negative (tree : VerificationTree) (B : Box)
     (hcheck : tree.check B = true) (x : Fin 3 → ℝ) (hx : ∀ i, (B i).Holds (x i)) :
-    eval (values (x 0) (x 1) (x 2)) curvatureNumerator < 0 := by
+    eval (values (x 0) (x 1) (x 2)) curvatureNumerator ≤ -(1 / 10^9 : ℝ) := by
   induction tree generalizing B with
   | leaf => exact roundedLeaf_sound B x hcheck hx
   | split i lower upper il iu =>
@@ -149,7 +149,7 @@ private theorem allEntries_checked : allEntries.all entryCheck = true := by
 theorem allRoots_negative {B : Box}
     (hB : B ∈ allEntries.map Prod.fst) (x : Fin 3 → ℝ)
     (hx : ∀ i, (B i).Holds (x i)) :
-    eval (values (x 0) (x 1) (x 2)) curvatureNumerator < 0 := by
+    eval (values (x 0) (x 1) (x 2)) curvatureNumerator ≤ -(1 / 10^9 : ℝ) := by
   obtain ⟨⟨C, tree⟩, hentry, rfl⟩ := List.mem_map.mp hB
   have h := List.all_eq_true.mp allEntries_checked (C, tree) hentry
   exact checkedTree_negative tree C h x hx
