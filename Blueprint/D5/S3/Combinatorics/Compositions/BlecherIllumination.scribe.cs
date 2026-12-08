@@ -260,17 +260,6 @@ internal sealed class BlecherIlluminationDocument : IScribeDocumentDefinition
                     "For j at most the composition length, membership says the height h is positive "
                         + "and at most the current height, and h + j exceeds the earlier skew maximum."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("cell-lit-iff-two-corners"),
-                DeclarationHandle.Create(Owner + "cellLit_iff_two_corners"),
-                H("The two-corner visibility test"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text(
-                    "For a valid square, the visibility test is equivalent to at least two of the four "
-                        + "corners being lit. A lower-right corner cannot be lit on a valid square. An "
-                        + "upper-right corner can be lit only on a top square. The first column is fully lit "
-                        + "because its left edge has no preceding blocker."))),
-                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("mem-lit-cell-bottoms"),
                 DeclarationHandle.Create(Owner + "mem_litCellBottoms"),
                 H("Membership detects lit squares"),

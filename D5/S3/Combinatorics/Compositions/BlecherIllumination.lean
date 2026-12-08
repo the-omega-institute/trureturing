@@ -120,50 +120,6 @@ private def leftThreshold (c : Composition n) (x : ℕ) : ℕ :=
 abbrev CornerLit (c : Composition n) (x y : ℕ) : Prop :=
   leftThreshold c x ≤ y
 
-/-- Compare the ray intercept with the upper-right corners of all columns to its left. -/
-private theorem cornerLit_iff_forall (c : Composition n) (x y : ℕ) :
-    CornerLit c x y ↔ ∀ i < x, skewHeight c i + 1 ≤ x + y := by
-  by_cases hx : x = 0
-  · subst x
-    simp [leftThreshold]
-  · change leftThreshold c x ≤ y ↔ _
-    rw [leftThreshold, ite_eq_right hx]
-    have hsub : prefixMax c x + 1 - x ≤ y ↔ prefixMax c x + 1 ≤ x + y := by
-      omega
-    rw [hsub]
-    constructor
-    · intro h i hi
-      have hi' := skewHeight_le_prefixMax c hi
-      omega
-    · intro h
-      have hxy : 0 < x + y := by omega
-      have hmax : prefixMax c x ≤ x + y - 1 := by
-        unfold prefixMax
-        apply Finset.sup_le
-        intro i hi
-        have hi' := h i (mem_range.mp hi)
-        omega
-      omega
-
-private theorem cornerLit_right_iff (c : Composition n) (j y : ℕ) :
-    CornerLit c (j + 1) y ↔ CornerLit c j (y + 1) ∧ height c j ≤ y := by
-  rw [cornerLit_iff_forall c (j + 1) y, cornerLit_iff_forall c j (y + 1)]
-  constructor
-  · intro h
-    refine ⟨fun i hi => ?_, ?_⟩
-    · have hi' := h i (by omega)
-      omega
-    · have hj' := h j (by omega)
-      unfold skewHeight at hj'
-      omega
-  · rintro ⟨h, htop⟩ i hi
-    by_cases hij : i = j
-    · subst i
-      unfold skewHeight
-      omega
-    · have hi' := h i (by omega)
-      omega
-
 /-- Heights of visible nodes in column `j`, in the paper's skew nodal model. -/
 def litNodeHeights (c : Composition n) (j : ℕ) : Finset ℕ :=
   Ioc (prefixMax c j - j) (height c j)
@@ -180,54 +136,12 @@ private theorem litNodeHeights_card (c : Composition n) {j : ℕ} (hj : j ≤ c.
   have hmax := le_prefixMax c hj
   omega
 
-private theorem mem_litNodeHeights_iff_cornerLit (c : Composition n) {j h : ℕ}
-    (hj : j ≤ c.length) :
-    h ∈ litNodeHeights c j ↔ 0 < h ∧ h ≤ height c j ∧ CornerLit c j h := by
-  rw [mem_litNodeHeights c hj]
-  by_cases hfirst : j = 0
-  · subst j
-    simp [leftThreshold]
-    omega
-  · change (_ ∧ _ ∧ _) ↔ (_ ∧ _ ∧ leftThreshold c j ≤ h)
-    rw [leftThreshold, ite_eq_right hfirst]
-    omega
-
 /-- A valid square has a lit left edge, or belongs to the top of its column
 and has a lit top edge. The two alternatives use the lower-left and upper-left
 corner respectively. A lone tangent corner contributes no lit edge. -/
 abbrev CellLit (c : Composition n) (j b : ℕ) : Prop :=
   b < height c j ∧
     (CornerLit c j b ∨ (b + 1 = height c j ∧ CornerLit c j (b + 1)))
-
-/-- The edge test agrees with seeing at least two of the four corners. -/
-theorem cellLit_iff_two_corners (c : Composition n) {j b : ℕ} (hb : b < height c j) :
-    CellLit c j b ↔
-      2 ≤ (if CornerLit c j b then 1 else 0) +
-        (if CornerLit c j (b + 1) then 1 else 0) +
-        (if CornerLit c (j + 1) b then 1 else 0) +
-        (if CornerLit c (j + 1) (b + 1) then 1 else 0) := by
-  have hright : ¬ CornerLit c (j + 1) b := by
-    intro h
-    have htop := ((cornerLit_right_iff c j b).mp h).2
-    omega
-  by_cases hl : CornerLit c j b
-  · have hu : CornerLit c j (b + 1) := by
-      exact le_trans hl (Nat.le_succ b)
-    by_cases hr : CornerLit c (j + 1) (b + 1) <;>
-      simp [CellLit, hb, hl, hu, hright, hr]
-  · by_cases hu : CornerLit c j (b + 1)
-    · by_cases ht : b + 1 = height c j
-      · have hr : CornerLit c (j + 1) (b + 1) := by
-          apply (cornerLit_right_iff c j (b + 1)).mpr
-          exact ⟨le_trans hu (Nat.le_succ (b + 1)), ht.ge⟩
-        simpa [CellLit, hb, hl, hu, hright, hr] using ht
-      · have hr : ¬ CornerLit c (j + 1) (b + 1) := by
-          intro h
-          have htop := ((cornerLit_right_iff c j (b + 1)).mp h).2
-          omega
-        simp [CellLit, hb, hl, hu, hright, ht, hr]
-    · by_cases hr : CornerLit c (j + 1) (b + 1) <;>
-        simp [CellLit, hb, hl, hu, hright, hr]
 
 /-- The lit squares in a column, indexed by their bottom heights. -/
 def litCellBottoms (c : Composition n) (j : ℕ) : Finset ℕ :=
@@ -243,23 +157,6 @@ def litCellBottoms (c : Composition n) (j : ℕ) : Finset ℕ :=
     litCellBottoms c 0 = range (height c 0) := by
   ext b
   simp [CellLit, leftThreshold]
-
-/-- An illuminated column is exactly a column whose top square is lit. -/
-private theorem strictRecord_iff_top_cell (c : Composition n) {j : ℕ} (hj : j < c.length) :
-    StrictRecord c j ↔ CellLit c j (height c j - 1) := by
-  have hp := height_pos c hj
-  have htop : height c j - 1 + 1 = height c j := by omega
-  rw [strictRecord_iff, skewHeight]
-  change _ ↔ height c j - 1 < height c j ∧
-    (leftThreshold c j ≤ height c j - 1 ∨
-      (height c j - 1 + 1 = height c j ∧ leftThreshold c j ≤ height c j - 1 + 1))
-  rw [htop, leftThreshold]
-  by_cases hfirst : j = 0
-  · subst j
-    simp
-    omega
-  · rw [ite_eq_right hfirst]
-    omega
 
 private theorem litCellBottoms_eq_empty (c : Composition n) (j : ℕ)
     (h : height c j < leftThreshold c j) : litCellBottoms c j = ∅ := by

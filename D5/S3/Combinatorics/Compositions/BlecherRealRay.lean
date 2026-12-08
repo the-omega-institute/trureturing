@@ -8,14 +8,13 @@
 
 import D5.S3.Combinatorics.Compositions.BlecherRealRayCorner
 import D5.S3.Combinatorics.Compositions.BlecherIlluminationLimit
-import Mathlib.RingTheory.PowerSeries.Basic
 
 /-!
 # Real boundary illumination and the aggregate cell limit
 
 The two visible boundary points in Section 3 are modeled as distinct real
-points. For each occupied unit square this criterion is equivalent to having
-a fully visible edge and to having at least two visible corners.
+points. On each occupied unit square this criterion agrees with the arithmetic
+cell test, which supplies a visible west edge or exposed top edge.
 -/
 
 namespace BlecherIllumination
@@ -26,7 +25,7 @@ open scoped BigOperators Topology
 variable {n : ℕ}
 
 /-- Coordinates in this predicate are relative to the square's lower-left corner. -/
-def VisibleSquareBoundaryPoint (c : Composition n) (j b : ℕ) (p : ℝ × ℝ) : Prop :=
+private def VisibleSquareBoundaryPoint (c : Composition n) (j b : ℕ) (p : ℝ × ℝ) : Prop :=
   0 ≤ p.1 ∧ p.1 ≤ 1 ∧ 0 ≤ p.2 ∧ p.2 ≤ 1 ∧
     (p.1 = 0 ∨ p.1 = 1 ∨ p.2 = 0 ∨ p.2 = 1) ∧
     NwRayVisible c ((j : ℝ) + p.1) ((b : ℝ) + p.2)
@@ -38,7 +37,7 @@ def RealCellLit (c : Composition n) (j b : ℕ) : Prop :=
       VisibleSquareBoundaryPoint c j b p ∧ VisibleSquareBoundaryPoint c j b q
 
 /-- A vertical or horizontal unit edge, including its endpoints, is visible. -/
-def HasLitUnitEdge (c : Composition n) (j b : ℕ) : Prop :=
+private def HasLitUnitEdge (c : Composition n) (j b : ℕ) : Prop :=
   ∃ a : ℝ, (a = 0 ∨ a = 1) ∧
     ((∀ t ∈ Set.Icc (0 : ℝ) 1, NwRayVisible c ((j : ℝ) + a) ((b : ℝ) + t)) ∨
      (∀ t ∈ Set.Icc (0 : ℝ) 1, NwRayVisible c ((j : ℝ) + t) ((b : ℝ) + a)))
@@ -185,37 +184,8 @@ theorem realCellLit_iff_cellLit (c : Composition n) {j b : ℕ}
   · intro h
     exact hasLitUnitEdge_imp_realCellLit c hj hb (cellLit_imp_hasLitUnitEdge c hj h)
 
-theorem realCellLit_iff_hasLitUnitEdge (c : Composition n) {j b : ℕ}
-    (hj : j < c.length) (hb : b < height c j) :
-    RealCellLit c j b ↔ HasLitUnitEdge c j b :=
-  ⟨fun h => cellLit_imp_hasLitUnitEdge c hj ((realCellLit_iff_cellLit c hj hb).mp h),
-    hasLitUnitEdge_imp_realCellLit c hj hb⟩
-
-open scoped Classical in
-/-- Count the real-visible corners of a unit square. -/
-noncomputable def visibleCornerCount (c : Composition n) (j b : ℕ) : ℕ :=
-  (if NwRayVisible c (j : ℝ) (b : ℝ) then 1 else 0) +
-    (if NwRayVisible c (j : ℝ) ((b + 1 : ℕ) : ℝ) then 1 else 0) +
-    (if NwRayVisible c ((j + 1 : ℕ) : ℝ) (b : ℝ) then 1 else 0) +
-    (if NwRayVisible c ((j + 1 : ℕ) : ℝ) ((b + 1 : ℕ) : ℝ) then 1 else 0)
-
-open scoped Classical in
-theorem realCellLit_iff_two_visible_corners (c : Composition n) {j b : ℕ}
-    (hj : j < c.length) (hb : b < height c j) :
-    RealCellLit c j b ↔ 2 ≤ visibleCornerCount c j b := by
-  have indicator {p q : Prop} [Decidable p] [Decidable q] (h : p ↔ q) :
-      (if p then (1 : ℕ) else 0) = (if q then 1 else 0) := by
-    by_cases hp : p
-    · rw [ite_eq_left hp, ite_eq_left (h.mp hp)]
-    · rw [ite_eq_right hp, ite_eq_right (fun hq => hp (h.mpr hq))]
-  rw [realCellLit_iff_cellLit c hj hb, cellLit_iff_two_corners c hb, visibleCornerCount,
-    indicator (nwRayVisible_iff_cornerLit c j b hj.le),
-    indicator (nwRayVisible_iff_cornerLit c j (b + 1) hj.le),
-    indicator (nwRayVisible_iff_cornerLit c (j + 1) b hj),
-    indicator (nwRayVisible_iff_cornerLit c (j + 1) (b + 1) hj)]
-
 /-- The filter uses the real boundary predicate at each occupied square. -/
-noncomputable def realLitCellBottoms (c : Composition n) (j : ℕ) : Finset ℕ := by
+private noncomputable def realLitCellBottoms (c : Composition n) (j : ℕ) : Finset ℕ := by
   classical
   exact (Finset.range (height c j)).filter (RealCellLit c j)
 
@@ -239,13 +209,6 @@ theorem totalRealCells_eq_totalCells (n : ℕ) : totalRealCells n = totalCells n
   apply Finset.sum_congr rfl
   intro j hj
   rw [realLitCellBottoms_eq_litCellBottoms c (Finset.mem_range.mp hj)]
-
-/-- The coefficient of `q ^ n` uses physical squares in compositions of weight `n`. -/
-noncomputable def realCellSeries : PowerSeries ℕ := PowerSeries.mk totalRealCells
-
-theorem realCellSeries_coeff (n : ℕ) :
-    PowerSeries.coeff n realCellSeries = totalCells n := by
-  rw [realCellSeries, PowerSeries.coeff_mk, totalRealCells_eq_totalCells]
 
 /-- Number of composition–square pairs at the original weight. -/
 noncomputable def totalBargraphCells (n : ℕ) : ℕ :=

@@ -19,9 +19,11 @@ internal sealed class BlecherRealRayDocument : IScribeDocumentDefinition
                 H("Square-cell illumination"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Section 3, p. 161, calls an occupied square shaded when "
-                    + "at most one point on its boundary is lit. RealCellLit requires two distinct "
-                    + "points of the closed boundary whose northwest rays miss all open cell interiors."))),
+                Blocks(Paragraph(Text("For a composition of natural weight n, the square in column j "
+                    + "at bottom height b is occupied when j is below the composition length and b is "
+                    + "below the column height. RealCellLit requires an occupied square and two distinct "
+                    + "points of its closed boundary whose northwest rays miss all open cell interiors. "
+                    + "Section 3, p. 161, calls the square shaded when at most one boundary point is lit."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("real-cell-lit-iff-cell-lit"),
                 DeclarationHandle.Create(Owner + "realCellLit_iff_cellLit"),
@@ -37,25 +39,19 @@ internal sealed class BlecherRealRayDocument : IScribeDocumentDefinition
                     Paragraph(Text("When the arithmetic test fails, a clear point must be the "
                         + "upper-left corner or the upper-right corner, and the two cases are "
                         + "mutually exclusive. For example, the top square of the second column "
-                        + "in 3 + 2 has a single grazing upper-right corner and is shaded."))),
+                        + "in 3 + 2 has a single grazing upper-right corner and is shaded.")),
+                    Paragraph(Text("Conversely, the arithmetic test supplies a visible west edge or "
+                        + "a visible exposed top edge. Its endpoints give two distinct visible boundary points."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("real-cell-lit-iff-edge"),
-                DeclarationHandle.Create(Owner + "realCellLit_iff_hasLitUnitEdge"),
-                H("A fully visible unit edge"),
+            Describe.Lean(DescribeId.Create("total-real-cells"),
+                DeclarationHandle.Create(Owner + "totalRealCells"),
+                H("Total number of squares lit by real rays"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("For every occupied square, the two-point test is equivalent "
-                    + "to a visible closed unit edge, including both endpoints. The arithmetic "
-                    + "test supplies either the west edge or the exposed top edge."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("real-cell-lit-iff-two-corners"),
-                DeclarationHandle.Create(Owner + "realCellLit_iff_two_visible_corners"),
-                H("At least two visible corners"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Apply the real-ray lattice-corner criterion to each of the "
-                    + "four corners. The lattice cell theorem then gives the threshold of two."))),
-                DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For each ordered composition of natural weight n, count the "
+                    + "bottom heights from zero up to the height of each column, exclusive, that "
+                    + "satisfy RealCellLit. Sum these counts over all columns of all the compositions."))),
+                DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("total-real-cells-eq"),
                 DeclarationHandle.Create(Owner + "totalRealCells_eq_totalCells"),
                 H("Equality of the aggregate numerators"),
@@ -64,15 +60,15 @@ internal sealed class BlecherRealRayDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("At each weight, sum the pointwise equal counts over the "
                     + "occupied squares of every ordered composition."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("real-cell-series-coeff"),
-                DeclarationHandle.Create(Owner + "realCellSeries_coeff"),
-                H("The lit-square series at the original weight"),
+            Describe.Lean(DescribeId.Create("total-bargraph-cells-definition"),
+                DeclarationHandle.Create(Owner + "totalBargraphCells"),
+                H("Total number of squares in all bargraphs"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The coefficient of q to the power n counts illuminated "
-                    + "squares at the original weight n, as in the definition of G₂(q) in Theorem 7, "
-                    + "p. 163. The coefficient equals the corresponding lattice-model total."))),
-                DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For each ordered composition of natural weight n, count all "
+                    + "bottom heights from zero up to the height of each column, exclusive. "
+                    + "Sum these counts over all columns of all the compositions."))),
+                DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("total-bargraph-cells"),
                 DeclarationHandle.Create(Owner + "totalBargraphCells_eq"),
                 H("The denominator counts composition–square pairs"),
