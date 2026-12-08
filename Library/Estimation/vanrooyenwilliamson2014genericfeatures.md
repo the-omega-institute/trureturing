@@ -22,13 +22,15 @@ Fix a probability mass q on a finite data type and a stochastic encoder to a
 finite feature type. Universal quality compares optimal feature and data Bayes
 risks for every finite decision problem whose data marginal is q. The loss is
 real and signed, and the comparison is normalized by its maximum absolute value.
-Theorem 3 identifies this condition with the existence of one randomized decoder
-whose q-weighted mismatch probability is at most epsilon divided by two.
+For positive epsilon, Theorem 3 identifies this condition with the existence of
+one randomized decoder whose q-weighted mismatch probability is at most epsilon
+divided by two. The formal equivalence holds for every real epsilon.
 
 The factor two is witnessed directly by the signed reconstruction loss: minus
-one for a correct reconstruction and plus one for a mismatch. The data risk is
-minus one and the feature risk is twice its minimum mismatch probability minus
-one. The source appendix has displayed indicator and normalization inconsistencies;
+one for a correct reconstruction and plus one for a mismatch. Its maximum
+absolute loss is one because the data type is inhabited. The data risk is minus
+one and the feature risk is twice its minimum mismatch probability minus one.
+The source appendix has displayed indicator and normalization inconsistencies;
 the stated bound is interpreted through this signed-loss identity. No positivity
 of individual masses or deterministic-decoder condition is imposed.
 

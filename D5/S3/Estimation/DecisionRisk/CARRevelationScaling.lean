@@ -78,7 +78,13 @@ theorem result {A : Type u} [Fintype A] [DecidableEq A] [Nonempty A]
         0 ≤ finiteBayesCost p l X d.1 ∧
         ∀ k : FiniteMarkovKernel O D,
           finiteBayesCost p l X d.1 ≤ finiteBayesCost p l X k.1 := by
-    obtain ⟨d, hmin⟩ := finite_bayes_cost_minimizer p l X
+    obtain ⟨m, hmin⟩ := finite_bayes_cost_minimizer p l X
+    let d : FiniteMarkovKernel O D := ⟨deterministicPostprocess m, by
+      constructor
+      · intro a b
+        by_cases h : m a = b <;> simp [deterministicPostprocess, h]
+      · intro a
+        simp [deterministicPostprocess]⟩
     have hn : 0 ≤ finiteBayesCost p l X d.1 := by
       unfold finiteBayesCost channelOutput
       exact Finset.sum_nonneg fun i _ => mul_nonneg (hp i)
