@@ -30,7 +30,7 @@ private def matchedVertexRejected : Realization matchedVertexSignature.{u} :=
 
 abbrev matchedVertexArena : Arena where
   signature := matchedVertexSignature.{u}
-  Law R := ∀ {V : Type u} [Finite V] {H : SimpleGraph V} {M : H.Subgraph},
+  Law R := ∀ {V : Type u} {H : SimpleGraph V} {M : H.Subgraph} [Finite M.verts],
     M.IsMatching → R.readout () ⟨V, H⟩ M = 2 * M.edgeSet.ncard
 
 private theorem matchedVertexRejectedLaw : ¬ matchedVertexArena.{u}.Law matchedVertexRejected := by
@@ -38,7 +38,7 @@ private theorem matchedVertexRejectedLaw : ¬ matchedVertexArena.{u}.Law matched
   let V := ULift.{u} (Fin 1)
   let H : SimpleGraph V := ⊥
   have hm : (⊥ : H.Subgraph).IsMatching := by simp [Subgraph.IsMatching]
-  simpa [matchedVertexRejected, realize] using @h V inferInstance H ⊥ hm
+  simpa [matchedVertexRejected, realize] using @h V H ⊥ inferInstance hm
 
 private theorem matchedVertexDependence :
     ObservationalDependence matchedVertexSignature.{u} matchedVertexActual := by
@@ -95,7 +95,6 @@ abbrev tightCountArena : Arena where
   Law R := ∀ {V : Type u} [Fintype V] (H : SimpleGraph V) {k : ℕ}
     (M : H.Subgraph), M.IsMatching → M.edgeSet.ncard = k →
     (∀ N : H.Subgraph, N.IsMatching → N.edgeSet.ncard ≤ k) →
-    2 ≤ Fintype.card V - 2 * k →
     ∃ A : Set V, ((⊤ : H.Subgraph).deleteVerts A).coe.oddComponents.ncard =
       R.readout () V A + (Fintype.card V - 2 * k)
 
@@ -113,7 +112,7 @@ private theorem tightRejectedLaw : ¬ tightCountArena.{u}.Law (deletionSizeRejec
   have hm : (⊥ : (⊥ : SimpleGraph V).Subgraph).IsMatching := by
     simp [Subgraph.IsMatching]
   obtain ⟨A, hA⟩ := h (V := V) (k := 0) ⊥ ⊥ hm
-    (botMatchingEdgeCount _) (fun N _ => (botMatchingEdgeCount N).le) (by simp [V])
+    (botMatchingEdgeCount _) (fun N _ => (botMatchingEdgeCount N).le)
   let H := ((⊤ : (⊥ : SimpleGraph V).Subgraph).deleteVerts A).coe
   have hSurj : Function.Surjective H.connectedComponentMk := Quot.mk_surjective
   have hcount : H.oddComponents.ncard ≤ 2 := calc
@@ -142,7 +141,7 @@ abbrev barrierArena : Arena where
     (M : H.Subgraph), M.IsMatching → M.edgeSet.ncard = k →
     (∀ N : H.Subgraph, N.IsMatching → N.edgeSet.ncard ≤ k) →
     2 ≤ Fintype.card V - 2 * k →
-    SimultaneousExposure H k 1 → SimultaneousExposure H k 2 →
+    SimultaneousExposure H k 2 →
     ∃ A : Set V, R.readout () V A = k ∧ H.IsIndepSet Aᶜ ∧
       ∀ N : H.Subgraph, N.IsMatching → N.edgeSet.ncard = k →
         A ⊆ N.verts ∧ ∀ ⦃x y : V⦄, N.Adj x y → (x ∈ A ↔ y ∉ A)
@@ -152,11 +151,11 @@ private theorem barrierRejectedLaw : ¬ barrierArena.{u}.Law (deletionSizeReject
   let V := ULift.{u} (Fin 2)
   let H : SimpleGraph V := ⊥
   have hm : (⊥ : H.Subgraph).IsMatching := by simp [Subgraph.IsMatching]
-  have hexposure (r : ℕ) : SimultaneousExposure H 0 r := by
+  have hexposure : SimultaneousExposure H 0 2 := by
     intro T hT _
     exact ⟨⊥, hm, botMatchingEdgeCount _, by simp [hT]⟩
   obtain ⟨A, hA, _, _⟩ := h (V := V) (H := H) (k := 0) ⊥ hm (botMatchingEdgeCount _)
-    (fun N _ => (botMatchingEdgeCount N).le) (by simp [V]) (hexposure 1) (hexposure 2)
+    (fun N _ => (botMatchingEdgeCount N).le) (by simp [V]) hexposure
   simp [deletionSizeRejected, realize] at hA
 
 def barrierFamily :
@@ -190,10 +189,10 @@ def matchingCountRegistration :
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.Coloring.WellHuedTutteExposure
     definition := none
-    coordinates := #[0, 2]
+    coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 3
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -226,9 +225,9 @@ def tightCountRegistration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "arg",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg",
         "body", "arg", "fn", "arg"]
-      stateBinder := 9
+      stateBinder := 8
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -262,8 +261,8 @@ def barrierRegistration :
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "arg", "body", "fn", "arg", "fn", "arg"]
-      stateBinder := 11
+        "body", "arg", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 10
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

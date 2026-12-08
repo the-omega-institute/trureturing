@@ -138,7 +138,7 @@ private theorem ncard_of_all_added_mem [Finite V] [Finite W] (B : Set (V ⊕ W))
       exact Set.disjoint_left.mpr (by rintro a ⟨x, _, rfl⟩ ⟨w, h⟩; cases h)
 
 /-- For a matching, the matched vertex count is twice the edge count. -/
-theorem matching_verts_ncard [Finite V] {H : SimpleGraph V} {M : H.Subgraph}
+theorem matching_verts_ncard {H : SimpleGraph V} {M : H.Subgraph} [Finite M.verts]
     (hM : M.IsMatching) : M.verts.ncard = 2 * M.edgeSet.ncard := by
   classical
   let := Fintype.ofFinite M.verts
@@ -275,16 +275,31 @@ private theorem no_perfect_add_deficiency_sub_two [Fintype V] (H : SimpleGraph V
   rw [Nat.card_eq_fintype_card] at hpartition
   omega
 
-/-- An arbitrary finite simple graph with matching deficiency at least two
-has a deletion set attaining the exact odd-component count. -/
+/-- Every finite simple graph has a deletion set attaining the exact
+odd-component count for a maximum matching. -/
 theorem exists_tight_odd_components [Fintype V] (H : SimpleGraph V) {k : ℕ}
     (M : H.Subgraph) (hM : M.IsMatching) (hk : M.edgeSet.ncard = k)
-    (hmax : ∀ N : H.Subgraph, N.IsMatching → N.edgeSet.ncard ≤ k)
-    (hd : 2 ≤ Fintype.card V - 2 * k) :
+    (hmax : ∀ N : H.Subgraph, N.IsMatching → N.edgeSet.ncard ≤ k) :
     ∃ A : Set V, ((⊤ : H.Subgraph).deleteVerts A).coe.oddComponents.ncard =
       A.ncard + (Fintype.card V - 2 * k) := by
   classical
   let d := Fintype.card V - 2 * k
+  have hMpartition := Set.ncard_add_ncard_compl M.verts
+  rw [Nat.card_eq_fintype_card, matching_verts_ncard hM, hk] at hMpartition
+  have hfree : M.vertsᶜ.ncard = d := by dsimp [d]; omega
+  have hupper (A : Set V) : (delete H A).coe.oddComponents.ncard ≤ A.ncard + d := by
+    simpa only [hfree] using odd_ncard_le_delete_add_exposed hM A
+  by_cases hd : 2 ≤ d
+  swap
+  · refine ⟨∅, ?_⟩
+    have hbound := hupper ∅
+    have hparity := odd_ncard_delete H ∅
+    simp only [Set.compl_empty, Set.ncard_univ, Nat.card_eq_fintype_card,
+      Nat.odd_iff] at hparity
+    change (delete H ∅).coe.oddComponents.ncard = (∅ : Set V).ncard + d
+    simp only [Set.ncard_empty, zero_add] at hbound ⊢
+    dsimp [d] at *
+    omega
   let W := Fin (d - 2)
   have hw : Fintype.card W = d - 2 := Fintype.card_fin _
   have hp : ¬ ∃ N : (addUniversal H W).Subgraph, N.IsPerfectMatching :=
@@ -311,19 +326,9 @@ theorem exists_tight_odd_components [Fintype V] (H : SimpleGraph V) {k : ℕ}
   have hA := Set.ncard_add_ncard_compl A
   rw [Nat.card_eq_fintype_card] at hA
   have hlower : A.ncard + d ≤ (delete H A).coe.oddComponents.ncard := by
-    change 2 ≤ d at hd
     have hd' : Fintype.card V = 2 * k + d := by dsimp [d]; omega
     omega
-  have hupper := odd_ncard_le_delete_add_exposed hM A
-  have hMcount := matching_verts_ncard hM
-  rw [hk] at hMcount
-  have hMpartition := Set.ncard_add_ncard_compl M.verts
-  rw [Nat.card_eq_fintype_card] at hMpartition
-  have hfree : M.vertsᶜ.ncard = d := by
-    dsimp [d]
-    omega
-  rw [hfree] at hupper
-  exact ⟨A, le_antisymm hupper hlower⟩
+  exact ⟨A, le_antisymm (hupper A) hlower⟩
 
 end Tutte
 
@@ -620,6 +625,45 @@ def SimultaneousExposure (H : SimpleGraph V) (k r : ℕ) : Prop :=
     (∃ N : H.Subgraph, N.IsMatching ∧ N.verts ⊆ Tᶜ ∧ k ≤ N.edgeSet.ncard + 1) →
     ∃ N : H.Subgraph, N.IsMatching ∧ N.edgeSet.ncard = k ∧ r ≤ (T \ N.verts).ncard
 
+/-- One additional vertex turns the pair test into the triple test. -/
+private theorem pair_exposure_of_triple [Fintype V] {k : ℕ}
+    (hn : 2 * k + 1 ≤ Fintype.card V)
+    (hmax : ∀ N : H.Subgraph, N.IsMatching → N.edgeSet.ncard ≤ k)
+    (htriple : SimultaneousExposure H k 2) : SimultaneousExposure H k 1 := by
+  intro T hT
+  rintro ⟨N, hN, hsub, hcount⟩
+  have hle := hmax N hN
+  by_cases hNk : N.edgeSet.ncard = k
+  · refine ⟨N, hN, hNk, ?_⟩
+    have hdiff : T \ N.verts = T :=
+      sdiff_eq_left.mpr (Set.disjoint_left.mpr fun _ hx hy => hsub hy hx)
+    rw [hdiff, hT]
+    decide
+  · have hverts := matching_verts_ncard hN
+    have hunion := Set.ncard_union_le T N.verts
+    have huniv : (Set.univ : Set V).ncard = Fintype.card V := by
+      rw [Set.ncard_univ, Nat.card_eq_fintype_card]
+    obtain ⟨z, -, hz⟩ := Set.sdiff_nonempty_of_ncard_lt_ncard
+      (show (T ∪ N.verts).ncard < (Set.univ : Set V).ncard by omega)
+    have hzT : z ∉ T := fun hzT => hz (Or.inl hzT)
+    have hzN : z ∉ N.verts := fun hzN => hz (Or.inr hzN)
+    have hNsub : N.verts ⊆ (insert z T)ᶜ := by
+      intro v hv hmem
+      rcases Set.mem_insert_iff.mp hmem with rfl | hvT
+      · exact hzN hv
+      · exact hsub hv hvT
+    obtain ⟨P, hP, hPk, hexposed⟩ := htriple (insert z T)
+      (by rw [Set.ncard_insert_of_notMem hzT, hT])
+      ⟨N, hN, hNsub, hcount⟩
+    refine ⟨P, hP, hPk, ?_⟩
+    have hincl : insert z T \ P.verts ⊆ insert z (T \ P.verts) := by
+      rintro v ⟨hv, hvP⟩
+      rcases Set.mem_insert_iff.mp hv with rfl | hvT
+      · exact Set.mem_insert _ _
+      · exact Set.mem_insert_of_mem _ ⟨hvT, hvP⟩
+    have hbound := (Set.ncard_le_ncard hincl).trans (Set.ncard_insert_le z (T \ P.verts))
+    omega
+
 private theorem deleteVerts_subset_compl (M : H.Subgraph) (T : Set V) :
     (M.deleteVerts T).verts ⊆ Tᶜ :=
   fun _ hx => hx.2
@@ -747,17 +791,18 @@ private theorem tight_matching_adj_crosses [Finite V] (hM : M.IsMatching) (ht : 
     by_contra hx
     exact hind hx hy hxy.ne hxy.adj_sub
 
-/-- The matching-side structure from the two exposure levels and deficiency
+/-- The matching-side structure from triple exposure and deficiency
 at least two. The same deletion set is tight for every maximum matching. -/
 theorem exists_barrier_of_exposure [Fintype V] {k : ℕ}
     (M : H.Subgraph) (hM : M.IsMatching) (hk : M.edgeSet.ncard = k)
     (hmax : ∀ N : H.Subgraph, N.IsMatching → N.edgeSet.ncard ≤ k)
     (hd : 2 ≤ Fintype.card V - 2 * k)
-    (h1 : SimultaneousExposure H k 1) (h2 : SimultaneousExposure H k 2) :
+    (h2 : SimultaneousExposure H k 2) :
     ∃ A : Set V, A.ncard = k ∧ H.IsIndepSet Aᶜ ∧
       ∀ N : H.Subgraph, N.IsMatching → N.edgeSet.ncard = k →
         A ⊆ N.verts ∧ ∀ ⦃x y : V⦄, N.Adj x y → (x ∈ A ↔ y ∉ A) := by
-  obtain ⟨A, hA⟩ := exists_tight_odd_components H M hM hk hmax hd
+  obtain ⟨A, hA⟩ := exists_tight_odd_components H M hM hk hmax
+  have h1 := pair_exposure_of_triple (by omega) hmax h2
   have hs := components_subsingleton_of_exposure hM hk hA h1 h2
   have hsize := (singleton_components_barrier_card hM (tight_of_size hM hk hA) hs).trans hk
   have hind := singleton_components_indep hs

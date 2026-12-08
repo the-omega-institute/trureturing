@@ -435,18 +435,6 @@ private theorem profile_iff_extension : Profile G k ↔ ExtensionProfile G k := 
     exact hEq ▸ hc
 
 omit [Fintype V] in
-private theorem map_matching {W : Type*} {F : SimpleGraph W} (f : H ↪g F)
-    {M : H.Subgraph} (hM : M.IsMatching) : (M.map f.toHom).IsMatching := by
-  intro v hv
-  obtain ⟨x, hx, rfl⟩ := hv
-  obtain ⟨y, hxy, hy⟩ := hM hx
-  refine ⟨f y, ⟨x, y, hxy, rfl, rfl⟩, ?_⟩
-  rintro z ⟨x', y', h', hx', rfl⟩
-  have he : x' = x := f.injective hx'
-  subst x'
-  exact congrArg f (hy _ h')
-
-omit [Fintype V] in
 private theorem map_matching_card {W : Type*} [Finite W] {F : SimpleGraph W}
     (f : H ↪g F) (M : H.Subgraph) :
     (M.map f.toHom).edgeSet.ncard = M.edgeSet.ncard := by
@@ -460,7 +448,7 @@ private theorem induce_matching_map [Finite V] {S : Set V} {M : (H.induce S).Sub
     (M.map (Embedding.induce S).toHom).IsMatching ∧
     (M.map (Embedding.induce S).toHom).verts ⊆ S ∧
     (M.map (Embedding.induce S).toHom).edgeSet.ncard = M.edgeSet.ncard := by
-  refine ⟨map_matching (Embedding.induce S) hM, ?_, ?_⟩
+  refine ⟨hM.map (Embedding.induce S).toHom (Embedding.induce S).injective, ?_, ?_⟩
   · rintro _ ⟨x, _, rfl⟩
     exact x.property
   · exact map_matching_card (Embedding.induce S) M
@@ -569,19 +557,18 @@ private theorem matching_size_of_extension (hH : H.CliqueFree 3)
   have hmax := matching_le_of_extension hH hp hM
   exact ⟨M, hM, by omega⟩
 
-private theorem exposure_of_extension (hH : H.CliqueFree 3)
-    (hp : ExtensionProfile Hᶜ k) (hn : 2 * k + 2 ≤ Fintype.card V)
-    {r : ℕ} (hr : r ≤ 2) :
-    SimultaneousExposure H k r := by
+private theorem triple_exposure_of_extension (hH : H.CliqueFree 3)
+    (hp : ExtensionProfile Hᶜ k) (hn : 2 * k + 2 ≤ Fintype.card V) :
+    SimultaneousExposure H k 2 := by
   intro T hT
   rintro ⟨M, hM, hsub, hcard⟩
-  let j := Fintype.card V - k - r
+  let j := Fintype.card V - k - 2
   have hTc := Set.ncard_add_ncard_compl T
   rw [Nat.card_eq_fintype_card] at hTc
   have hc : (Hᶜ.induce Tᶜ).Colorable j :=
     (colorable_iff_supported_matching hH _ _).mpr ⟨M, hM, hsub, by dsimp [j]; omega⟩
   obtain ⟨_, U, hTU, hU, hUc⟩ := hp j Tᶜ hc
-  have hUcard : U.ncard = Fintype.card V - r := by dsimp [j] at hUc; omega
+  have hUcard : U.ncard = Fintype.card V - 2 := by dsimp [j] at hUc; omega
   obtain ⟨N, hN, hNU, hcN⟩ := (colorable_iff_supported_matching hH U j).mp hU
   have hmax := matching_le_of_extension hH hp hN
   have hNk : N.edgeSet.ncard = k := by dsimp [j] at hcN; omega
@@ -621,8 +608,7 @@ private theorem hall_of_profile (hn : 2 * k + 2 ≤ Fintype.card V)
   obtain ⟨M, hM, hk⟩ := matching_size_of_extension hH hp' hn
   obtain ⟨A, hA, hind, hbarrier⟩ := exists_barrier_of_exposure M hM hk
     (fun _ hN => matching_le_of_extension hH hp' hN) (by omega)
-    (exposure_of_extension hH hp' hn (by decide : 1 ≤ 2))
-    (exposure_of_extension hH hp' hn (by decide : 2 ≤ 2))
+    (triple_exposure_of_extension hH hp' hn)
   refine ⟨hH, A, hA, hind, ?_⟩
   intro Y hY hYcard
   obtain ⟨_, S, hYS, hc, hS⟩ := hp' k Y (indep_colorable_one_per_vertex k hYcard.le)
@@ -688,7 +674,7 @@ private theorem extend_one_inside_perfect_support [Finite V] (hH : H.CliqueFree 
       have hNM : (N.map f.toHom).verts ⊆ S := by
         rintro _ ⟨v, hv, rfl⟩
         exact hNS' hv
-      have hle := hmax _ (map_matching f hN) hNM
+      have hle := hmax _ (hN.map f.toHom f.injective) hNM
       rw [map_matching_card f N] at hle
       exact hM'card.symm ▸ hle
     have ha' : ∃ v ∈ S', v ∉ M'.verts :=
@@ -697,7 +683,7 @@ private theorem extend_one_inside_perfect_support [Finite V] (hH : H.CliqueFree 
       one_vertex_matching_augmentation S' hP' hM' hM'S' hM'max ha'
     have hxS : (x : V) ∉ S := hx
     refine ⟨(x : V), x.property, hxS, (colorable_iff_supported_matching hH _ _).mpr
-      ⟨N.map f.toHom, map_matching f hN, ?_, ?_⟩⟩
+      ⟨N.map f.toHom, hN.map f.toHom f.injective, ?_, ?_⟩⟩
     · rintro _ ⟨v, hv, rfl⟩
       rcases Set.mem_insert_iff.mp (hNS' hv) with he | hs
       · exact Set.mem_insert_iff.mpr (Or.inl (congrArg Subtype.val he))
