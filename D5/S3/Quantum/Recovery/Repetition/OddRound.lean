@@ -257,7 +257,8 @@ private theorem branch_expansion {r : ℕ} (θ : Fin (2 * r + 1) → ℝ) (E : R
 
 /-- The two classical error weights in a syndrome sum to its input-independent probability. -/
 def syndromeWeight {r : ℕ} (θ : Fin (2 * r + 1) → ℝ) (E : Representative r) : ℝ :=
-  weight (fun j => Real.cos (θ j)) E.val + weight (fun j => Real.cos (θ j)) E.valᶜ
+  let x := fun j => Real.cos (θ j)
+  weight x E.val + weight x E.valᶜ
 
 private theorem branch_gram {r : ℕ} (θ : Fin (2 * r + 1) → ℝ) (E : Representative r) :
     (branch θ E)ᴴ * branch θ E = (syndromeWeight θ E : ℂ) • 1 := by
