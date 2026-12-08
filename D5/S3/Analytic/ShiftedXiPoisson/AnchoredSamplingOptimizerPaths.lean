@@ -238,7 +238,7 @@ private theorem stationary_branch_matches
     · exact ht.2.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ioi _)
   exact hconv.eq_of_isMinOn hmin hoptMin ht.1 hoptMem
 
-private theorem scalar_map_invertible {L : ℝ →L[ℝ] ℝ} (h : L 1 ≠ 0) :
+theorem scalar_map_invertible {L : ℝ →L[ℝ] ℝ} (h : L 1 ≠ 0) :
     L.IsInvertible := by
   have he (x : ℝ) : L x = x * L 1 := by
     calc

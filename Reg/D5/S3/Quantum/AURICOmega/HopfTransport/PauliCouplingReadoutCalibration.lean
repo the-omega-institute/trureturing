@@ -555,4 +555,69 @@ def coefficientSubRegistration :
   familyRecord := none
   options := #[] }
 
+private abbrev xorTableSignature : Signature :=
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => Fin 4)
+    (fun _ => Fin 4 → Fin 4)
+
+private def xorTableActual : Realization xorTableSignature :=
+  realize xorTableSignature (fun _ _ i => xorTable i) (fun e => nomatch e)
+
+private def xorTableRejected : Realization xorTableSignature :=
+  realize xorTableSignature (fun _ _ _ _ => 0) (fun e => nomatch e)
+
+abbrev xorTableArena : Arena where
+  signature := xorTableSignature
+  Law R := ∀ i j : Fin 4, i ^^^ j = R.readout () () i j
+
+private theorem xorTableRejectedLaw : ¬ xorTableArena.Law xorTableRejected := by
+  intro h
+  have h₁ := h 1 0
+  change (1 : Fin 4) = 0 at h₁
+  exact (by decide : (1 : Fin 4) ≠ 0) h₁
+
+def xorTableSource : Registration xorTableArena (type_of% @xor_table) where
+  actual := xorTableActual
+  bridge := Iff.rfl
+  variation := ⟨@xor_table, xorTableRejected, xorTableRejectedLaw⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity xorTableArena.Law
+    xorTableActual xorTableRejected xorTableRejectedLaw
+  dependence := fun _ => ⟨(), 0, 1, by
+    intro h
+    have h₀ := congrFun h (0 : Fin 4)
+    change (0 : Fin 4) = 1 at h₀
+    exact (by decide : (0 : Fin 4) ≠ 1) h₀⟩
+
+def xorTableRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@xor_table) (Realization xorTableSignature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration.xorTableUnit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration.xorTableSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨xorTableArena⟩
+  objectArena := .source ⟨xorTableArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source xorTableArena ⟨xorTableSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize xorTableSignature (fun _ _ i => xorTable i) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
 end Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration

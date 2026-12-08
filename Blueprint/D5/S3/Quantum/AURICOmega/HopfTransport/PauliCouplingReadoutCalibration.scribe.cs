@@ -106,6 +106,15 @@ internal sealed class PauliCouplingReadoutCalibrationDocument : IScribeDocumentD
                     + "when it is constant on each of the four unmeasured-character blocks and the "
                     + "sum of those four constants is zero. This identifies every displacement in a "
                     + "fixed-record fiber."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("pauli-four-label-xor-table"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.xor_table"),
+                H("XOR addition on the four Pauli labels"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "The four-by-four lookup table agrees with bitwise XOR for every pair of labels. "
+                    + "The signed cycle reconstruction uses this identity for the XOR sums of its cells."))),
                 DescribeRole.Theorem)),
         []));
 }

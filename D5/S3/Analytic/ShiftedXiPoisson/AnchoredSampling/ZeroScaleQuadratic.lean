@@ -74,7 +74,7 @@ private theorem inv_one_sub_b₀ : (1 - b₀)⁻¹ = (3 + s) / 2 := by
   rw [b₀_eq]
   linear_combination (1 / 6 : ℝ) * s_sq
 
-private noncomputable def H (r : ℝ) : ℝ :=
+noncomputable def endpointRemainderFactor (r : ℝ) : ℝ :=
   3 * ((27 + 18 * s) * r + 9) / (2 * (r ^ 2 * (1 - r)))
 
 private noncomputable def V (t r : ℝ) : ℝ :=
@@ -83,8 +83,8 @@ private noncomputable def V (t r : ℝ) : ℝ :=
 private noncomputable def J (r u : ℝ) : ℝ :=
   3 / (4 * r * u) - 1 / (2 * (1 - r) * (1 - u))
 
-private theorem endpoint_remainder {r : ℝ} (hr : r ∈ Ioo 0 1) (hne : r ≠ a₀) :
-    endpointFactor r - k₀ = (r - b₀) ^ 2 * H r := by
+theorem endpoint_remainder {r : ℝ} (hr : r ∈ Ioo 0 1) (hne : r ≠ a₀) :
+    endpointFactor r - k₀ = (r - b₀) ^ 2 * endpointRemainderFactor r := by
   have h := endpoint_factor_sub hr hne
   change endpointFactor r - k₀ =
     (s * r - 1) ^ 2 * ((27 + 18 * s) * r + 9) / (2 * (r ^ 2 * (1 - r))) at h
@@ -93,7 +93,7 @@ private theorem endpoint_remainder {r : ℝ} (hr : r ∈ Ioo 0 1) (hne : r ≠ a
     field_simp [s_pos.ne']
   have hrad : s * r - 1 = s * (r - b₀) := by linear_combination hs
   rw [h, hrad, mul_pow, s_sq]
-  unfold H
+  unfold endpointRemainderFactor
   ring
 
 private theorem scale_remainder {t r : ℝ} (ht : t ∈ Ioc 0 1) (hr : r ∈ Ioo 0 1) :
@@ -131,7 +131,7 @@ private theorem first_order_cancellation :
   ring
 
 private noncomputable def numerator (t a b x y z : ℝ) : ℝ :=
-  (b - a₀) ^ 2 * y ^ 2 * H b - x ^ 2 * (k₀ + endpointFactor a) +
+  (b - a₀) ^ 2 * y ^ 2 * endpointRemainderFactor b - x ^ 2 * (k₀ + endpointFactor a) +
     2 * k₀ * (y * x + d₀ * z) + (V t b - V t a) +
     y * J b b₀ - x * J a a₀ - L * (y - x) * ((b - a) + d₀)
 
@@ -155,7 +155,7 @@ private theorem expansion {t a b : ℝ} (ht : t ∈ Ioc 0 1) (ha : a ∈ Ioo 0 1
     rw [quadraticGapQuotient, ite_eq_right hba, div_mul_cancel₀ _ hd₂]
   have hgap :
       (gap - k₀ - L * t) * d ^ 2 =
-        (b - a₀) ^ 2 * (b - b₀) ^ 2 * H b -
+        (b - a₀) ^ 2 * (b - b₀) ^ 2 * endpointRemainderFactor b -
           (a - a₀) ^ 2 * (k₀ + endpointFactor a) +
           2 * k₀ * (b - a₀) * (a - a₀) +
           t * (scaleDifference t b - scaleDifference t a) - L * t * d ^ 2 := by
@@ -192,10 +192,10 @@ private theorem expansion {t a b : ℝ} (ht : t ∈ Ioc 0 1) (ha : a ∈ Ioo 0 1
   simpa only [mul_comm (numerator t a b x y z)] using hnum
 
 private theorem H_continuous {r : ℝ} (hr : r ∈ Ioo 0 1) :
-    ContinuousAt H r := by
+    ContinuousAt endpointRemainderFactor r := by
   have h : 2 * (r ^ 2 * (1 - r)) ≠ 0 :=
     mul_ne_zero (by norm_num) (mul_ne_zero (pow_ne_zero 2 hr.1.ne') (sub_pos.mpr hr.2).ne')
-  unfold H
+  unfold endpointRemainderFactor
   fun_prop
 
 private theorem V_continuous {r : ℝ} (hr : r ∈ Ioo 0 1) :
@@ -213,8 +213,8 @@ private theorem J_continuous {u : ℝ} (hu : u ∈ Ioo 0 1) :
   unfold J
   fun_prop
 
-private theorem H_b₀ : H b₀ = 243 + 243 / 2 * s := by
-  simp only [H, div_eq_mul_inv, mul_inv_rev, ← inv_pow, inv_b₀, inv_one_sub_b₀]
+theorem endpoint_remainder_factor_at_minimum : endpointRemainderFactor b₀ = 243 + 243 / 2 * s := by
+  simp only [endpointRemainderFactor, div_eq_mul_inv, mul_inv_rev, ← inv_pow, inv_b₀, inv_one_sub_b₀]
   rw [b₀_eq]
   ring_nf
   simp only [s_fifth, s_fourth, s_cube, s_sq]
@@ -234,7 +234,7 @@ private theorem exact_coefficient : numerator 0 a₀ b₀ α β γ / d₀ ^ 2 = 
   have hd : d₀ ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.mpr b₀_lt_a₀.ne)
   rw [div_eq_iff hd]
   unfold numerator
-  rw [H_b₀, V_b₀, J_b₀]
+  rw [endpoint_remainder_factor_at_minimum, V_b₀, J_b₀]
   have hK : endpointFactor a₀ = 729 / 8 := by norm_num [endpointFactor, a₀]
   have hV : V 0 a₀ = -3 / 8 := by norm_num [V, a₀]
   have hJ : J a₀ a₀ = -45 / 16 := by norm_num [J, a₀]

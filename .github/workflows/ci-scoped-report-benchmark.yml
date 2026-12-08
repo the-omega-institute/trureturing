@@ -45,6 +45,26 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          path: benchmark-cache-profile
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Meta/benchmark-lake-seed/mise.toml
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: benchmark-cache-profile/Meta/benchmark-lake-seed
+          install_args: http:trureturing-compiler-publication
+          env: false
+          cache: false
+      - name: Resolve the pinned benchmark compiler cache
+        run: |
+          dir=benchmark-cache-profile/Meta/benchmark-lake-seed
+          binary=$(mise -C "$dir" which trureturing-compiler-publication)
+          echo "BENCHMARK_LAKE_SEED=$binary" >> "$GITHUB_ENV"
+          mv benchmark-cache-profile "$RUNNER_TEMP/benchmark-cache-profile"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
           path: benchmark-controller
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -323,7 +343,10 @@ jobs:
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: |
           PATH="$BENCHMARK_DEPENDENCY_BIN:$PATH" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-          python3 tools/scripts/worktree/lean_module_cache.py --repository "$PWD" restore --lake-seed --targets-file "$RUNNER_TEMP/bench/targets"
+          issuer=$(jq -er '.source_sha' Meta/tools-release.json)
+          "$BENCHMARK_LAKE_SEED" restore-lake-seed --repository "$PWD" \
+            --targets-file "$RUNNER_TEMP/bench/targets" --issuer "$issuer" \
+            --utility-reader "$STRATALINT_LEAN_PRODUCER_DLL"
       - name: Prepare shared compiler inputs and time the candidate report additions
         env:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
@@ -361,18 +384,18 @@ jobs:
           fi
           "${reader[@]}" python3 -B tools/benchmarks/scoped_report.py seed --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
       - uses: actions/upload-artifact@v6
-        id: full
+        id: first-archive
         with:
-          path: ${{ runner.temp }}/bench/remote/
-          name: full-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bench/${{ matrix.repeat == 2 && 'partial' || 'remote' }}/
+          name: ${{ matrix.repeat == 2 && 'partial' || 'full' }}-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
       - uses: actions/upload-artifact@v6
-        id: partial
+        id: second-archive
         with:
-          path: ${{ runner.temp }}/bench/partial/
-          name: partial-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bench/${{ matrix.repeat == 2 && 'remote' || 'partial' }}/
+          name: ${{ matrix.repeat == 2 && 'full' || 'partial' }}-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -405,8 +428,8 @@ jobs:
         env:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
           SMOKE: ${{ inputs.smoke }}
-          BENCH_REMOTE_ID: ${{ steps.full.outputs.artifact-id }}
-          BENCH_PARTIAL_ID: ${{ steps.partial.outputs.artifact-id }}
+          BENCH_REMOTE_ID: ${{ matrix.repeat == 2 && steps.second-archive.outputs.artifact-id || steps.first-archive.outputs.artifact-id }}
+          BENCH_PARTIAL_ID: ${{ matrix.repeat == 2 && steps.first-archive.outputs.artifact-id || steps.second-archive.outputs.artifact-id }}
         run: |
           reader=()
           if [[ -n "${BENCHMARK_PREPARED_CONFIG_READER:-}" ]]; then
@@ -460,34 +483,109 @@ jobs:
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/historical/build-finish"
           python3 -B "$RUNNER_TEMP/scoped_report.py" seed --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
       - uses: actions/upload-artifact@v6
-        id: old-full
+        id: old-first-archive
         with:
-          path: ${{ runner.temp }}/historical/remote/
-          name: original-full-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/historical/${{ matrix.repeat == 2 && 'partial' || 'remote' }}/
+          name: original-${{ matrix.repeat == 2 && 'partial' || 'full' }}-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
       - uses: actions/upload-artifact@v6
-        id: old-partial
+        id: old-second-archive
         with:
-          path: ${{ runner.temp }}/historical/partial/
-          name: original-partial-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/historical/${{ matrix.repeat == 2 && 'remote' || 'partial' }}/
+          name: original-${{ matrix.repeat == 2 && 'full' || 'partial' }}-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
       - name: Measure original Lake requests and run their pinned consumers
         env:
+          REQUESTED_SHA: ${{ inputs.candidate_sha }}
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
           SMOKE: ${{ inputs.smoke }}
-          BENCH_REMOTE_ID: ${{ steps.old-full.outputs.artifact-id }}
-          BENCH_PARTIAL_ID: ${{ steps.old-partial.outputs.artifact-id }}
+          BENCH_REMOTE_ID: ${{ matrix.repeat == 2 && steps.old-second-archive.outputs.artifact-id || steps.old-first-archive.outputs.artifact-id }}
+          BENCH_PARTIAL_ID: ${{ matrix.repeat == 2 && steps.old-first-archive.outputs.artifact-id || steps.old-second-archive.outputs.artifact-id }}
         run: |
-          args=(round --area "$RUNNER_TEMP/historical" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
+          evidence="$RUNNER_TEMP/results"
+          if [[ -z "$REQUESTED_SHA" ]]; then evidence="$RUNNER_TEMP/original-results"; fi
+          args=(round --area "$RUNNER_TEMP/historical" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$evidence")
           if [[ "$REQUEST_CGROUP" == true ]]; then
             "$BENCHMARK_RESOURCE_SERVICE" service measure "$RUNNER_TEMP/scoped_report.py" "${args[@]}"
           else
             python3 -B "$RUNNER_TEMP/scoped_report.py" "${args[@]}"
           fi
+      - name: Pair the historical report configurations and verify the three references
+        if: inputs.candidate_sha == ''
+        env:
+          HISTORICAL_HEAD: ${{ matrix.scope == 218 && '854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a' || matrix.scope == 219 && '9ecf1146bd2c24d35006b7901810539f5bb0e84e' || '10e12f3e6aaba35d74ffe07bdd32586b50397dd2' }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
+        run: |
+          previous="$RUNNER_TEMP/historical"
+          paired="$RUNNER_TEMP/historical-paired"
+          candidate="$RUNNER_TEMP/bench"
+          profile="$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs"
+          comparator=$(MISE_CEILING_PATHS="$RUNNER_TEMP/benchmark-controller" mise -C "$profile" which trureturing-benchmark-producer-inputs --tool http:trureturing-benchmark-producer-inputs)
+          [[ "$comparator" == /* && -x "$comparator" ]]
+          "$comparator" pair-reference-inputs "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" "$candidate"
+          mkdir "$paired"
+          python3 -B "$RUNNER_TEMP/scoped_report.py" plan --area "$paired" --scope "$SCOPE"
+          for manifest in changed documents roots targets plan.json; do
+            cmp "$previous/$manifest" "$paired/$manifest"
+          done
+          "$comparator" bind-reference-base "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" "$candidate" "$paired"
+          python3 -c 'import time; print(time.monotonic())' > "$paired/build-start"
+          make lean-report-prepare LEAN_TARGETS="$(cat "$paired/targets")"
+          python3 -c 'import time; print(time.monotonic())' > "$paired/build-finish"
+          python3 -B "$RUNNER_TEMP/scoped_report.py" seed --area "$paired" --scope "$SCOPE"
+          "$comparator" verify-reference-inputs "$candidate" "$previous" "$paired"
+      - uses: actions/upload-artifact@v6
+        if: inputs.candidate_sha == ''
+        id: paired-first-archive
+        with:
+          path: ${{ runner.temp }}/historical-paired/${{ matrix.repeat == 2 && 'partial' || 'remote' }}/
+          name: paired-${{ matrix.repeat == 2 && 'partial' || 'full' }}-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@v6
+        if: inputs.candidate_sha == ''
+        id: paired-second-archive
+        with:
+          path: ${{ runner.temp }}/historical-paired/${{ matrix.repeat == 2 && 'remote' || 'partial' }}/
+          name: paired-${{ matrix.repeat == 2 && 'full' || 'partial' }}-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+      - name: Measure paired historical Lake requests and run their pinned consumers
+        if: inputs.candidate_sha == ''
+        env:
+          REQUEST_CGROUP: ${{ inputs.request_cgroup }}
+          SMOKE: ${{ inputs.smoke }}
+          BENCH_REMOTE_ID: ${{ matrix.repeat == 2 && steps.paired-second-archive.outputs.artifact-id || steps.paired-first-archive.outputs.artifact-id }}
+          BENCH_PARTIAL_ID: ${{ matrix.repeat == 2 && steps.paired-first-archive.outputs.artifact-id || steps.paired-second-archive.outputs.artifact-id }}
+        run: |
+          args=(round --area "$RUNNER_TEMP/historical-paired" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
+          if [[ "$REQUEST_CGROUP" == true ]]; then
+            "$BENCHMARK_RESOURCE_SERVICE" service measure "$RUNNER_TEMP/scoped_report.py" "${args[@]}"
+          else
+            python3 -B "$RUNNER_TEMP/scoped_report.py" "${args[@]}"
+          fi
+      - uses: actions/upload-artifact@v6
+        if: ${{ always() && inputs.candidate_sha == '' }}
+        with:
+          name: untouched-reference-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/original-results/
+            ${{ runner.temp }}/historical/reference.json
+            ${{ runner.temp }}/historical/reference/scoped-lean-report.json*
+            ${{ runner.temp }}/bench/reference.json
+            ${{ runner.temp }}/bench/reference/scoped-lean-report.json*
+            ${{ runner.temp }}/bench/reference-input-pair.json
+            ${{ runner.temp }}/historical-paired/reference.json
+            ${{ runner.temp }}/historical-paired/reference/scoped-lean-report.json*
+            ${{ runner.temp }}/historical-paired/reference-input-verdict.json
+          if-no-files-found: warn
       - name: Stop the dedicated benchmark service
         if: always() && inputs.request_cgroup
         run: |
@@ -520,6 +618,12 @@ jobs:
         with:
           ref: ${{ inputs.candidate_sha || github.sha }}
           persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          env: false
+          cache: false
       - run: make install-tools
       - uses: actions/download-artifact@v8
         with:
