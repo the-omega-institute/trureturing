@@ -1,7 +1,7 @@
 /- GID: D5/S3/Arith/FactorialRatio/ChungEvenCentralBinomialGcdInfinitude
    generality: G
    mirror-B: D5/B/S3/Arith/FactorialRatio/ChungEvenCentralBinomialGcdInfinitude
-   mirror-E: Reg/D5/S3/Arith/FactorialRatio/ChungEvenCentralBinomialGcdInfinitude
+   mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
    digest: Infinitely many even central coprime binomial gcd exceptions outside the family 2^s+2. -/
