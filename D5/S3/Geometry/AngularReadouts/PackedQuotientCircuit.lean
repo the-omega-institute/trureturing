@@ -28,12 +28,12 @@ private theorem subtract_bit (a b c : Bool) (s : ℕ) :
     (subtractBit a b c).run s=(BitVec.adcb a (!b) c,s+6) := by
   cases a <;> cases b <;> cases c <;> rfl
 
-private def subtractWord (a b : BitVec w) (s : ℕ) :=
+def subtractWord (a b : BitVec w) (s : ℕ) :=
   BitVec.iunfoldr (fun (i : Fin w) (state : Bool × ℕ) =>
     let (out,cost) := (subtractBit a[i.val] b[i.val] state.1).run state.2
     ((out.1,cost),out.2)) (true,s)
 
-private theorem subtract_word (a b : BitVec w) (s : ℕ) :
+theorem subtract_word (a b : BitVec w) (s : ℕ) :
     subtractWord a b s=((b.ule a,s+6*w),a-b) := by
   let state (i : ℕ) := (BitVec.carry i a (~~~b) true,s+6*i)
   have e := BitVec.iunfoldr_replace (f:=fun (i : Fin w) (st : Bool × ℕ) =>
@@ -68,13 +68,13 @@ private theorem select_word (t : Bool) (x y : BitVec w) (s : ℕ) :
   · intro i; cases t <;> simp [select_bit,Nat.mul_add,Nat.add_assoc]
 
 /-- The two counters in DivModState index fixed wires at each unrolled layer. -/
-private def round (args : BitVec.DivModArgs w) (qr : BitVec.DivModState w) (s : ℕ) :=
+def round (args : BitVec.DivModArgs w) (qr : BitVec.DivModState w) (s : ℕ) :=
   let shifted := qr.r.shiftConcat (args.n.getLsbD (qr.wn-1))
   let ((take,z),diff) := subtractWord shifted args.d s
   let (z',r) := selectWord take diff shifted z
   (({q := qr.q.shiftConcat take, r, wn := qr.wn-1, wr := qr.wr+1} : BitVec.DivModState w),z')
 
-private theorem round_spec (args : BitVec.DivModArgs w) (qr : BitVec.DivModState w) (s : ℕ) :
+theorem round_spec (args : BitVec.DivModArgs w) (qr : BitVec.DivModState w) (s : ℕ) :
     round args qr s=(BitVec.divSubtractShift args qr,s+9*w) := by
   simp only [round,subtract_word,select_word]
   obtain ⟨n,d⟩ := args

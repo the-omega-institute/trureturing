@@ -13,29 +13,39 @@ open BlueprintRayAddress CanonicalRayTerminal QuotientRayWalk BinaryRayTrace Bin
 open PackedQuotientCircuit
 set_option autoImplicit false
 
-private def corner (w : ℕ) (d : Fin 4) (q : Ray) : (Batch × Ray) × ℕ :=
+abbrev Divider (w : ℕ) := BitVec w → BitVec w → BitVec w × BitVec w × ℕ
+
+def cornerUsing {w : ℕ} (divide : Divider w) (d : Fin 4) (q : Ray) : (Batch × Ray) × ℕ :=
   let (u,r,s) := divide (BitVec.ofNat w (q.1-1)) (BitVec.ofNat w (q.2.1+q.2.2))
   (((d,u.toNat),(r.toNat+1,q.2.1,q.2.2)),s)
 
-theorem corner_eq (w : ℕ) (d : Fin 4) (q : Ray) (good : positive q) (bound : mass q<2^w) :
-    corner w d q=(((d,ones q),remainder q),9*w^2) := by
+theorem corner_using {w : ℕ} (divide : Divider w) (charge : ℕ → ℕ)
+    (spec : ∀ x d, 0 < d → divide x d = (x/d,x%d,charge (x/d).toNat))
+    (d : Fin 4) (q : Ray) (good : positive q) (bound : mass q<2^w) :
+    cornerUsing divide d q=(((d,ones q),remainder q),charge (ones q)) := by
   have x : q.1-1<2^w := by unfold mass at bound; omega
   have yz : q.2.1+q.2.2<2^w := by unfold mass at bound; omega
   have pos : 0<(BitVec.ofNat w (q.2.1+q.2.2)) := by
     change 0 < (BitVec.ofNat w (q.2.1+q.2.2)).toNat
     rw [BitVec.toNat_ofNat,Nat.mod_eq_of_lt yz]
     exact Nat.add_pos_left good.2.1 _
-  simp only [corner,divide_spec _ _ pos,BitVec.toNat_udiv,BitVec.toNat_umod,BitVec.toNat_ofNat,
+  simp only [cornerUsing,spec _ _ pos,BitVec.toNat_udiv,BitVec.toNat_umod,BitVec.toNat_ofNat,
     Nat.mod_eq_of_lt x,Nat.mod_eq_of_lt yz,ones,remainder]
 
-def nextWithCost (w : ℕ) (p : Ray) : Option (Batch × Ray) × ℕ :=
+theorem corner_eq (w : ℕ) (d : Fin 4) (q : Ray) (good : positive q) (bound : mass q<2^w) :
+    cornerUsing (w:=w) divide d q=(((d,ones q),remainder q),9*w^2) :=
+  corner_using divide (fun _ => 9*w^2) divide_spec d q good bound
+
+def nextUsing {w : ℕ} (divide : Divider w) (p : Ray) : Option (Batch × Ray) × ℕ :=
   if spread p=0 then (none,0) else
     match peel p with
     | none => (none,0)
     | some (d,q) =>
       if d=0 then (some ((0,0),q),0) else
-        let (out,s) := corner w d q
+        let (out,s) := cornerUsing divide d q
         (some out,s)
+
+abbrev nextWithCost (w : ℕ) := nextUsing (w:=w) divide
 
 def potential (p : Ray) := (mass p^2).size
 
@@ -59,7 +69,7 @@ private theorem step_spec (w : ℕ) (p : Ray) (bound : mass p<2^w) :
     | none => (nextWithCost w p).2=0
     | some (_,r) => mass r ≤ mass p ∧
         (nextWithCost w p).2+9*w^2*potential r≤9*w^2*potential p := by
-  unfold nextWithCost BinaryRayTrace.next
+  unfold nextWithCost nextUsing BinaryRayTrace.next
   by_cases stop : spread p=0
   · simp [stop]
   rw [ite_eq_right stop,ite_eq_right stop]
@@ -80,32 +90,41 @@ private theorem step_spec (w : ℕ) (p : Ray) (bound : mass p<2^w) :
       exact ⟨by omega,by omega⟩
 
 /-- Run the same depth and fuel branches while accumulating the actual divider calls. -/
-def readSteps (w : ℕ) : ℕ → ℕ → Ray → Option Observation × ℕ
+def walkUsing (step : Ray → Option (Batch × Ray) × ℕ) : ℕ → ℕ → Ray → Option Observation × ℕ
   | 0,n,p => (finish n p,0)
   | _+1,0,p => (some ⟨[],0,p⟩,0)
   | fuel+1,k+1,p =>
-    let (out,s) := nextWithCost w p
+    let (out,s) := step p
     match out with
     | none => (finish (k+1) p,s)
     | some (b,r) =>
       if k≤b.2 then (some ⟨[(b.1,k)],0,extend (b.2-k) r⟩,s)
       else
-        let (o,t) := readSteps w fuel (k-b.2) r
+        let (o,t) := walkUsing step fuel (k-b.2) r
         (o.map (prepend b),s+t)
 
-theorem steps_spec (w fuel depth : ℕ) (p : Ray) (bound : mass p<2^w) :
-    (readSteps w fuel depth p).1=seek fuel depth p ∧ (readSteps w fuel depth p).2≤9*w^2*potential p := by
+abbrev readSteps (w : ℕ) := walkUsing (nextWithCost w)
+
+/-- Any per-step potential bound pays for full, truncated and rejecting paths. -/
+theorem walk_bound (step : Ray → Option (Batch × Ray) × ℕ) (w rate : ℕ)
+    (specification : ∀ p, mass p < 2^w →
+      (step p).1 = next p ∧ match (step p).1 with
+        | none => (step p).2 = 0
+        | some (_,r) => mass r ≤ mass p ∧ (step p).2+rate*potential r ≤ rate*potential p)
+    (fuel depth : ℕ) (p : Ray) (bound : mass p < 2^w) :
+    (walkUsing step fuel depth p).1=seek fuel depth p ∧
+      (walkUsing step fuel depth p).2 ≤ rate*potential p := by
   induction fuel generalizing depth p with
-  | zero => simp [readSteps,seek]
+  | zero => simp [walkUsing,seek]
   | succ fuel ih =>
     cases depth with
-    | zero => simp [readSteps,seek]
+    | zero => simp [walkUsing,seek]
     | succ k =>
-      obtain ⟨v,spec⟩ := step_spec w p bound
-      cases h : nextWithCost w p with
+      obtain ⟨v,spec⟩ := specification p bound
+      cases h : step p with
       | mk result s =>
         rw [h] at v spec
-        rw [readSteps,seek,h,← v]
+        rw [walkUsing,seek,h,← v]
         cases result with
         | none => simpa using spec.le.trans (Nat.zero_le _)
         | some pair =>
@@ -115,6 +134,10 @@ theorem steps_spec (w fuel depth : ℕ) (p : Ray) (bound : mass p<2^w) :
           · simp [cut]; omega
           · have tail := ih (k-b.2) r (le.trans_lt bound)
             simp [cut,tail.1]; omega
+
+theorem steps_spec (w fuel depth : ℕ) (p : Ray) (bound : mass p<2^w) :
+    (readSteps w fuel depth p).1=seek fuel depth p ∧ (readSteps w fuel depth p).2≤9*w^2*potential p :=
+  walk_bound (nextWithCost w) w (9*w^2) (step_spec w) fuel depth p bound
 
 def read (depth : ℕ) (p : Ray) := readSteps (mass p).size (budget p) depth p
 

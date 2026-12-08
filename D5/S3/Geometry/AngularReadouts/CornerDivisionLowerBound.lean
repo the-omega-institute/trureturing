@@ -30,30 +30,38 @@ private theorem unchanged (n : ℕ) : remainder (ray n)=ray n := by
 private theorem decreases (n : ℕ) : peel (ray (n+1))=some (2,ray n) := by
   simpa [step,scale] using peel_lift 2 (ray n) (pos n)
 
-private theorem next_value (w n : ℕ) (h : mass (ray n)<2^w) :
-    nextWithCost w (ray (n+1))=(some ((2,0),ray n),9*w^2) := by
+section Division
+variable {w : ℕ} (divide : Divider w) (charge : ℕ → ℕ)
+    (spec : ∀ x d, 0 < d → divide x d = (x/d,x%d,charge (x/d).toNat))
+
+include spec
+
+private theorem next_value (n : ℕ) (h : mass (ray n)<2^w) :
+    nextUsing divide (ray (n+1))=(some ((2,0),ray n),charge 0) := by
   have sp : spread (ray (n+1))≠0 := by
     intro zero
     obtain ⟨_,xy,_⟩ := (zero_spread _ (pos _)).mp zero
     simp only [step,lift,mass] at xy
     have good := (pos n).1
     omega
-  simp [nextWithCost,sp,decreases,corner_eq w _ _ (pos n) h,no_ones,unchanged]
+  simp [nextUsing,sp,decreases,corner_using divide charge spec _ _ (pos n) h,no_ones,unchanged]
 
-private theorem cost (w m fuel : ℕ) (h : mass (ray m)<2^w) (cap : m≤fuel) :
-    (readSteps w fuel m (ray m)).2=9*w^2*m := by
+theorem repeated_cost (m fuel : ℕ) (h : mass (ray m)<2^w) (cap : m≤fuel) :
+    (walkUsing (nextUsing divide) fuel m (ray m)).2=charge 0*m := by
   induction m generalizing fuel with
   | zero => cases fuel <;> rfl
   | succ m ih =>
     obtain ⟨f,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show fuel≠0 by omega)
     have small := (peel_mass _ _ _ (decreases m)).trans_lt h
-    rw [readSteps,next_value w m small]
+    rw [walkUsing,next_value divide charge spec m small]
     cases m with
     | zero => simp
     | succ m =>
       simp only [Nat.succ_pos,Nat.not_le_of_gt,ite_false,Nat.sub_zero]
       have t := ih f small (by omega)
-      rw [t, Nat.mul_succ (9*w^2) (m+1), Nat.add_comm]
+      rw [t, Nat.mul_succ (charge 0) (m+1), Nat.add_comm]
+
+end Division
 
 private theorem depth_le (m : ℕ) : m≤potential (ray m) := by
   induction m with
@@ -79,7 +87,7 @@ theorem attained (m : ℕ) :
     change mass (ray m)≤3*2^m at large
     have positive : 0<2^m := by positivity
     rw [pow_add]; omega
-  refine ⟨depth,size,cost w m (budget (ray m)) (Nat.lt_size_self _) ?_⟩
+  refine ⟨depth,size,repeated_cost (w:=w) PackedQuotientCircuit.divide (fun _ => 9*w^2) PackedQuotientCircuit.divide_spec m (budget (ray m)) (Nat.lt_size_self _) ?_⟩
   change m≤(2*w+1)*(w+1)
   nlinarith
 
@@ -103,7 +111,7 @@ private theorem frame_word (k : ℕ) :
     rw [List.replicate_succ,word,List.flatMap_cons,← word,ih,Nat.mul_succ]
     simp [IntervalBlueprintSlots.digits,List.replicate_succ]
 
-private theorem file_size (k : ℕ) :
+theorem file_size (k : ℕ) :
     (file (query k)).length ≤ 8*(mass (ray (3*k))).size+6 := by
   let p := ray (3*k)
   have depth := (attained (3*k)).1
