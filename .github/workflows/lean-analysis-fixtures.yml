@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - explicit-maintenance-sample
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'explicit-maintenance-sample' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -260,3 +261,71 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  explicit-maintenance-sample:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'explicit-maintenance-sample' && github.ref_name == 'integration-ci-explicit-service-7fb18aeea141-tests'
+    name: Isolated legacy service and one-shot commands (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 50
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, macos-15]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: '.github/fixtures/40778-explicit-maintenance'
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '51670c6e56dbdbfb2d96ab919d804367a7827c31'
+          path: consumer
+          sparse-checkout: |
+            .config/mise/conf.d
+            Meta/worktree-run
+            Meta/worktree-install
+            .github/scripts
+            Reg
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: chrono-harness/chrono-harness-worktree
+          ref: '18cef564ba36637115125c3bc2616366a898165f'
+          path: component
+          sparse-checkout: crates
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '41b373fbf4522d32c76f5ff7f42f7f23c0099620'
+          path: adoption
+          fetch-depth: 2
+          sparse-checkout: |
+            .config/mise/conf.d
+            .chrono-harness
+            Meta/worktree-explicit
+            Meta/worktree-run
+            Meta/worktree-install
+            .github/scripts
+            Reg
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          cache: false
+          env: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Exercise both Make entries in temporary clones
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B .github/fixtures/40778-explicit-maintenance/runner.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: explicit-maintenance-sample-${{ matrix.runner }}
+          path: ${{ runner.temp }}/explicit-maintenance-evidence
+          if-no-files-found: warn

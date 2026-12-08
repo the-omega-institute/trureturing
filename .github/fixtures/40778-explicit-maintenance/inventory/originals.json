@@ -1,0 +1,77 @@
+{
+  "issue": 40778,
+  "ordinary_source": "51670c6e56dbdbfb2d96ab919d804367a7827c31",
+  "blobs": {
+    "Makefile": "4647566dfd92826047020b7f6d77fe152b2d29b7",
+    "CLAUDE.md": "05fac37da69c94155d6d0213608b10f3be2f591b",
+    "docs/CONTRIBUTING.md": "8a41813672711df4a03dd6f9f02211262634b6b2",
+    "Meta/tools-release.json": "dddbbbffdf26227c012047f33f2c32aab4197393"
+  },
+  "pin": {
+    "version": "v0.1.1-pr.155.349.g2135d2cca4cc",
+    "sha256": "56754f49fb8c2fcb202b91fa117fa3444d62dcdc3ebca00458f442b512c4930d",
+    "source_sha": "2135d2cca4cccfeaee8f9901f84974b74722714e",
+    "previous_pin": "f7c6506e9f7b8f8206bd4fec2efb3705d9994356"
+  },
+  "retired": "875cbfbb0cffc0d664830d7e7164c1e7023b8a38",
+  "retired_tree": "86d66fd7401125b88244f521233bba62f6bae770",
+  "retired_base": "104be025cc4114a2f2dd9f7bb152fe53a5f841ab",
+  "run": "https://github.com/the-omega-institute/trureturing/actions/runs/47655990083",
+  "original_attempt": 1,
+  "platforms": {
+    "ubuntu-24.04": {
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/47655990083/job/146102381244",
+      "artifact": 15990685610,
+      "digest": "sha256:29e42d66da6762aea63ff1ba052b18cab239c2b4b41927b5644a815b9d9899e7",
+      "calls": {
+        "install": {
+          "argv": [
+            "make",
+            "worktree-maintenance-install",
+            "WORKTREE_CLEANUP=legacy"
+          ],
+          "exit": 2,
+          "timed_out": false,
+          "sha256": "2fa465886d7c4c24abc78cce74d9a27c1daf42fd755f1c1657a2945710122dda"
+        },
+        "run": {
+          "argv": [
+            "make",
+            "worktree-maintenance-run",
+            "WORKTREE_CLEANUP=legacy"
+          ],
+          "exit": 2,
+          "timed_out": false,
+          "sha256": "2fa465886d7c4c24abc78cce74d9a27c1daf42fd755f1c1657a2945710122dda"
+        }
+      }
+    },
+    "macos-26": {
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/47655990083/job/146102381011",
+      "artifact": 15989813853,
+      "digest": "sha256:34c89cf7d13971b39f104d5451699c4550511756c7dee460d5d1d07de5e6719d",
+      "calls": {
+        "install": {
+          "argv": [
+            "make",
+            "worktree-maintenance-install",
+            "WORKTREE_CLEANUP=legacy"
+          ],
+          "exit": 2,
+          "timed_out": false,
+          "sha256": "5d0145c5750694fa0c6d82d120cee6a04738abbbbed2d678ee687b9bc25b6cf7"
+        },
+        "run": {
+          "argv": [
+            "make",
+            "worktree-maintenance-run",
+            "WORKTREE_CLEANUP=legacy"
+          ],
+          "exit": 2,
+          "timed_out": false,
+          "sha256": "5d0145c5750694fa0c6d82d120cee6a04738abbbbed2d678ee687b9bc25b6cf7"
+        }
+      }
+    }
+  }
+}
