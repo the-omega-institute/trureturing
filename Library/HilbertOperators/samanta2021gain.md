@@ -14,7 +14,7 @@ triage: anchor
 
 # The characteristic-polynomial phase term of a weighted cycle
 
-In Section 4, Theorem 4.1, equation (2), the cycle factors in an elementary
+In Section 4, Theorem 4.1, equation (1), the cycle factors in an elementary
 subgraph include the real parts of its oriented gain products. For a
 chordless cycle with positive weights, its only cycle subgraph is the
 whole cycle. It contributes \(-2aCcd\operatorname{Re}z\) to the constant
