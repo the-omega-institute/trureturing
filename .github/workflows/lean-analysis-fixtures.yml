@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - solution-test-lean-prerequisites
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'solution-test-lean-prerequisites' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,80 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  solution-test-lean-prerequisites:
+    if: github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && inputs.suite == 'solution-test-lean-prerequisites' && github.ref == 'refs/heads/integration-ci-solution-test-lean-prerequisites-a82519872b'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 35
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 51670c6e56dbdbfb2d96ab919d804367a7827c31
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with: {global-json-file: global.json}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - name: Install the historical tools package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/diagnosis"
+          git rev-parse HEAD > "$RUNNER_TEMP/diagnosis/host"
+          cp Meta/tools-release.json "$RUNNER_TEMP/diagnosis/pin.json"
+          cp lean-toolchain "$RUNNER_TEMP/diagnosis/lean-toolchain"
+          cp Meta/analysis-toolchain/mise.toml "$RUNNER_TEMP/diagnosis/analysis-toolchain.toml"
+          python3 .github/scripts/install-tools.py --archive-only
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Install the checkout's pinned Lean toolchain
+        shell: bash
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Exercise four named regressions against the original package
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, os, platform, subprocess
+          import xml.etree.ElementTree as ET
+          out = Path(os.environ['RUNNER_TEMP']) / 'diagnosis'
+          versions = {name: subprocess.check_output([name,'--version'],text=True).strip() for name in ('dotnet','mise','elan','lake','lean')}
+          (out/'versions.json').write_text(json.dumps(versions,indent=2)+'\n')
+          tests = {
+              'StrataLint.Cache.Native.Tests': ['StrataLint.Cache.Native.Tests.NativeCacheReuseTests.MissingTransientSetupFilesDoNotInvalidateCompiledModules'],
+              'StrataLint.Tests': ['StrataLint.Tests.StandaloneLeanInspectorTests.DefinitionStatementMaterialChangesWhenItsBodyChangesAtTheSameType',
+                                   'StrataLint.Tests.StandaloneLeanInspectorTests.EncoderPreservesLargeSharedExpressionBytes'],
+              'StrataLint.RepositoryFileMap.Tests': ['StrataLint.RepositoryFileMap.Tests.FileMapPolicyTests.EmptyRegPackagePassesRepositoryFileMapConformance'],
+          }
+          observations = {}
+          for name, methods in tests.items():
+              results = out/name
+              results.mkdir()
+              project = Path('tools/tests') / name / (name+'.csproj')
+              assert project.is_file()
+              args = ['dotnet','test',str(project),'--filter','|'.join('FullyQualifiedName='+method for method in methods),
+                      '--logger','trx;LogFileName=selected.trx','--results-directory',str(results)]
+              with (results/'stdout').open('wb') as o,(results/'stderr').open('wb') as e:
+                  code = subprocess.run(args,stdout=o,stderr=e).returncode
+              raw = results/'selected.trx'
+              actual = {x.get('testName'):x.get('outcome') for x in ET.parse(raw).findall('.//{*}UnitTestResult')} if raw.is_file() else {}
+              observations[name] = {'command':args,'exit':code,'outcomes':actual}
+              (out/'observations.json').write_text(json.dumps(observations,indent=2)+'\n')
+              assert sorted(actual)==sorted(methods), observations[name]
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: solution-test-lean-prerequisites
+          path: ${{ runner.temp }}/diagnosis
           if-no-files-found: error
