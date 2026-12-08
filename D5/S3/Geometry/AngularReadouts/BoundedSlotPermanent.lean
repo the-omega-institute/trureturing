@@ -57,7 +57,10 @@ def gatesOf (a : WordIndex N) := a.1::List.ofFn a.2
 noncomputable def kept (cap N : ℕ) (c : Fin 3) (ws : List Window) :=
   (records N ws).filter (fun a => address c (gatesOf a)≤((cap,cap,cap) : Ray))
 
-private def oneTable (a : WordIndex N) := schedule (0 : Fin 1) (fun _ => 0) a
+def oneTable (a : WordIndex N) := schedule (0 : Fin 1) (fun _ => 0) a
+
+theorem oneTable_gates (a : WordIndex N) : oneTable a=(gatesOf a).map (fun g => (0,g,1)) := by
+  simp [oneTable,schedule,gatesOf,List.map_ofFn,Function.comp_def]
 
 private theorem single_product (a : WordIndex N) (row : Slot → Entry v) :
     runProduct (asRows (input (fun _ => row) (oneTable a)))=product row (gatesOf a) := by
@@ -128,9 +131,7 @@ theorem necessary_depth (cap N : ℕ) (c : Fin 3) (ws : List Window) (row : Slot
     simp [Nat.eq_zero_of_le_zero zero] at normalized
   obtain ⟨a,mem⟩ := Finset.card_pos.mp pos
   have matchId := (Finset.mem_filter.mp mem).2
-  have shape : oneTable a=(gatesOf a).map (fun g => (0,g,1)) := by
-    simp [oneTable,schedule,gatesOf,List.map_ofFn,Function.comp_def]
-  rw [shape] at matchId
+  rw [oneTable_gates] at matchId
   have length := histogram_size f (gatesOf a)
   rw [matchId,Fintype.sum_prod_type] at length
   have one (i : Fin 6) : (∑ j : Fin 6, matching (Equiv.refl _) (i,j))=1 := by

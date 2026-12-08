@@ -175,6 +175,53 @@ theorem noncentral_lower (k m B : ℕ) (s : Name) (c : Fin 3) (p : Ray)
   have table : ∀ (c : Fin 3) (s : Name), slot (frameRead c (0,0,0)).1=readName s → s=center := by decide
   exact other (table offset s label)
 
+/-- Once 2B frames are past, every successful read in the coordinate box
+    returns the central slot, regardless of other constraints. -/
+theorem center_after {n B : ℕ} (ks : List Block) (p : Ray) (c : Fin 3) (i : Fin n)
+    (read : primitiveRead (3*n) p=some (word ks)) (box : p≤(B,B,B)) (late : 2 * B ≤ i.val) :
+    ((gates c ks)[i.val]?).map slot=some (readName center) := by
+  obtain ⟨length,eq⟩ := (primitive_iff ..).mp read
+  rw [SortedRayRecords.word_size] at length
+  have lt : i.val<(gates c ks).length := by rw [gates_length]; omega
+  let g := (gates c ks)[i.val]
+  have atGate : (gates c ks)[i.val]?=some g := List.getElem?_eq_getElem lt
+  have atSlot : ((gates c ks)[i.val]?).map slot=some (readName (name (slot g))) := by rw [atGate,native]; rfl
+  have pinned := (spec i.val (n-(i.val+1)) (name (slot g)) c p).mpr ⟨ks,by omega,eq,atSlot⟩
+  have only : name (slot g)=center := by
+    by_contra other
+    have bound := noncentral_lower _ _ B _ c p other box pinned
+    omega
+  rw [← only]
+  exact atSlot
+
+def earlyPins {n : ℕ} (B : ℕ) (ps : Pins n) : Pins n where
+  entries := ps.entries.filter (fun x => x.1.val<2*B)
+  nodupKeys := List.NodupKeys.sublist (List.filter_sublist ..) ps.nodupKeys
+
+/-- At fixed coordinates all late pins reduce to checking their labels.
+    Arbitrary windows and any earlier prescribed slots may occur together. -/
+theorem reduce_pins {n B : ℕ} (ps : Pins n) (ws : List IntervalTape.Window) (c : Fin 3) (p : Ray)
+    (box : p≤(B,B,B)) :
+    verify ps ws c p=true ↔ verify (earlyPins B ps) ws c p=true ∧
+      ∀ x ∈ ps.entries, 2*B≤x.1.val → x.2=center := by
+  simp only [verify_iff,Reads]
+  constructor
+  · rintro ⟨ks,read,windows,pins⟩
+    refine ⟨⟨ks,read,windows,fun x hx => pins x (List.mem_filter.mp hx).1⟩,?_⟩
+    intro x hx late
+    have same := (pins x hx).symm.trans (center_after ks p c x.1 read box late)
+    have inj : Function.Injective readName := by
+      intro a b eq
+      exact Subtype.ext (Prod.ext (Fin.ext (congrArg Prod.fst eq)) (Fin.ext (congrArg Prod.snd eq)))
+    exact inj (Option.some.inj same)
+  · rintro ⟨⟨ks,read,windows,pins⟩,lateLabels⟩
+    refine ⟨ks,read,windows,?_⟩
+    intro x hx
+    by_cases early : x.1.val<2*B
+    · exact pins x (List.mem_filter.mpr ⟨hx,by simpa using early⟩)
+    · rw [lateLabels x hx (by omega)]
+      exact center_after ks p c x.1 read box (by omega)
+
 theorem center_ray (k m : ℕ) (c : Fin 3) : verify (pin k m center) [] c (1,1,1)=true := by
   let zeroBlock : Block := (0,0,0)
   have point (n : ℕ) : primitive (encode (word (List.replicate n zeroBlock)))=(1,1,1) := by

@@ -64,7 +64,7 @@ theorem entry (π : Equiv.Perm (Fin n)) (i j : Fin n) :
   · intro k _ ne; simp [ne]
   · simp
 
-private theorem matching_injective : Function.Injective (@matching n) := by
+theorem matching_injective : Function.Injective (@matching n) := by
   intro a b eq
   apply Equiv.ext
   intro i
