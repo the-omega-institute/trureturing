@@ -220,6 +220,12 @@ $$\forall N \ge 1, \forall \pi \in S_{N}, A\left(\pi\right) - B\left(\pi\right) 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row6` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mao-2026-foatic-table4-row6` (proved) by `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row6` and `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row6_caption`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mao-2026-foatic-table4-row6","declaration_gid":"D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row6","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mao-2026-foatic-table4-row6","declaration_gid":"D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row6_caption","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Peter Mao (2026). *Foatic Homomesy*. URL: <https://arxiv.org/abs/2610.40882v1>.
@@ -262,6 +268,10 @@ $$\forall N \ge 1, \forall \pi \in S_{N}, W\left(\pi\right) + E\left(\pi\right) 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row10` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mao-2026-foatic-table4-row10` (proved) by `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row10`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mao-2026-foatic-table4-row10","declaration_gid":"D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row10","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Peter Mao (2026). *Foatic Homomesy*. URL: <https://arxiv.org/abs/2610.40882v1>.
@@ -275,6 +285,10 @@ By Mao Lemmas 5.1 and 5.2, E(I(U(p))) = H(U(p)) = H(p). Every position contribut
 $$\forall N \ge 1, \forall \pi \in S_{N}, W\left(\pi\right) + E\left(\pi\right) = E\left(\pi\right) - E\left(\left(T_{11}\right)\left(\pi\right)\right) + N$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row11` (`✓ std3`). ∎
+
+*Resolves.* `Problems/mao-2026-foatic-table4-row11` (proved) by `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row11`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mao-2026-foatic-table4-row11","declaration_gid":"D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row11","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
@@ -290,6 +304,10 @@ $$\forall N \ge 1, \forall \pi \in S_{N}, L\left(\pi\right) - M\left(\pi\right) 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row12` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mao-2026-foatic-table4-row12` (proved) by `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row12`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mao-2026-foatic-table4-row12","declaration_gid":"D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row12","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Peter Mao (2026). *Foatic Homomesy*. URL: <https://arxiv.org/abs/2610.40882v1>.
@@ -303,6 +321,10 @@ Transposing the permutation graph exchanges right-to-left minima with left-to-ri
 $$\forall N \ge 1, \forall \pi \in S_{N}, L\left(\pi\right) - M\left(\pi\right) = L\left(\pi\right) - L\left(\left(T_{13}\right)\left(\pi\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row13` (`✓ std3`). ∎
+
+*Resolves.* `Problems/mao-2026-foatic-table4-row13` (proved) by `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row13`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mao-2026-foatic-table4-row13","declaration_gid":"D5/S3/Combinatorics/FundamentalBijection/MaoFoaticTableFourRemaining.table4_row13","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
