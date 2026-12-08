@@ -61,7 +61,7 @@ internal sealed class SignedChainInsertionDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + ".gap_iff_exists_insert"),
                 H("Gap iff exists insert"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("An intermediate word one rank above the lower endpoint adds exactly one signed pair from the difference of the endpoints."))),
+                Blocks(Paragraph(Text("Assume upper is consistent and lower is a subset of upper. Then lower is a subset of s, s is a subset of upper, and rank s equals rank lower plus one if and only if there exists a signed pair in upper outside lower whose insertion into lower gives s."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("signed-chain-insertion-partial-north-chain"),

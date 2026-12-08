@@ -104,7 +104,7 @@ Lean statement: `D5/S3/Combinatorics/FairDivision/Necklace/SignedChainInsertion.
 
 *Commentary.*
 
-An intermediate word one rank above the lower endpoint adds exactly one signed pair from the difference of the endpoints.
+Assume upper is consistent and lower is a subset of upper. Then lower is a subset of s, s is a subset of upper, and rank s equals rank lower plus one if and only if there exists a signed pair in upper outside lower whose insertion into lower gives s.
 
 **Definition 1.8 (Partial north chain).**
 
