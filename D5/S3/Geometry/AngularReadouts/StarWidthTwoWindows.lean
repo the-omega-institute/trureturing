@@ -24,7 +24,7 @@ private theorem attained (qs : List (Check (Fin n))) (r : Option (Fin n)) :
 private def indicator (q : Check (Option (Fin n))) : Factor (Option (Fin n)) R :=
   ⟨q.src,q.dst,.input (fun x y => if allows q.gap (y-x) then 1 else 0)⟩
 
-private def factors (qs : List (Check (Fin n))) (w : Fin n → Fin 9 → R) :=
+def factors (qs : List (Check (Fin n))) (w : Fin n → Fin 9 → R) :=
   (residual qs).map indicator ++ List.ofFn (fun v : Fin n =>
     (⟨none,rootMap qs (some v),.input (fun _ x => w v x)⟩ : Factor (Option (Fin n)) R))
 
@@ -87,12 +87,11 @@ private theorem reduced_sum (qs : List (Check (Fin n))) (f : (Root qs → Fin 9)
   simp
 
 open scoped Classical in
-theorem weighted (qs : List (Check (Fin n))) (w : Fin n → Fin 9 → R) (s : R)
-    (ok : compute qs w = some s) : s = ∑ c : Original qs, ∏ v, w v (c.val v) := by
-  have hs := StarWidthTwoSum.run_exact (roots qs) (List.nodup_dedup _) _ s ok
+theorem quotient_mass (qs : List (Check (Fin n))) (w : Fin n → Fin 9 → R) :
+    StarWidthTwoSum.mass (roots qs) (factors qs w) = ∑ c : Original qs, ∏ v, w v (c.val v) := by
   let outside (c : Option (Fin n) → Fin 9) := ∀ u ∉ roots qs, c u=0
-  have sub : s = ∑ c : {c // outside c}, product (factors qs w) c.val := by
-    refine hs.trans ((Eq.trans ?_ (indicator_sum outside (product (factors qs w)))))
+  have sub : StarWidthTwoSum.mass (roots qs) (factors qs w) = ∑ c : {c // outside c}, product (factors qs w) c.val := by
+    refine Eq.trans ?_ (indicator_sum outside (product (factors qs w)))
     apply Finset.sum_congr rfl
     intro c _
     by_cases h : outside c
@@ -106,6 +105,11 @@ theorem weighted (qs : List (Check (Fin n))) (w : Fin n → Fin 9 → R) (s : R)
     factors_eval qs w (extend qs d)
   simp only [eval] at sub
   exact sub.trans (reduced_sum qs (fun d => ∏ v, w v (pullback qs (extend qs d) v)))
+
+open scoped Classical in
+theorem weighted (qs : List (Check (Fin n))) (w : Fin n → Fin 9 → R) (s : R)
+    (ok : compute qs w = some s) : s = ∑ c : Original qs, ∏ v, w v (c.val v) :=
+  (StarWidthTwoSum.run_exact _ (List.nodup_dedup _) _ s ok).trans (quotient_mass qs w)
 
 theorem native_count (m : Mask) (ss : List (Spoke (Fin n))) (s : ℕ)
     (ok : compute (checks m ss 0 none) (fun _ _ => 1) = some s) :

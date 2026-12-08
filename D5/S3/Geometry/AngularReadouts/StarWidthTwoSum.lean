@@ -48,8 +48,11 @@ decreasing_by
   omega
 
 open scoped Classical in
-noncomputable def mass [Fintype V] (vs : List V) (fs : List (Factor V R)) : R :=
-  ∑ c : V → Fin 9, if ∀ u ∉ vs, c u=0 then product fs c else 0
+noncomputable def sumOn [Fintype V] (vs : List V) (f : (V → Fin 9) → R) : R :=
+  ∑ c : V → Fin 9, if ∀ u ∉ vs, c u=0 then f c else 0
+
+noncomputable abbrev mass [Fintype V] (vs : List V) (fs : List (Factor V R)) : R :=
+  sumOn vs (product fs)
 
 private theorem marginal [Fintype V] (v : V) (F : (V → Fin 9) → R) :
     (∑ c, F c) = ∑ c, if c v=0 then ∑ x : Fin 9, F (Function.update c v x) else 0 := by
@@ -70,11 +73,10 @@ private theorem marginal [Fintype V] (v : V) (F : (V → Fin 9) → R) :
   simp
   exact Finset.sum_comm
 
-private theorem mass_step [Fintype V] (vs : List V) (distinct : vs.Nodup) (v : V) (mem : v ∈ vs)
-    (fs : List (Factor V R)) (a b : Option V) (h : sites v fs = some (a,b)) :
-    mass vs fs = mass (vs.erase v) (step v fs a b) := by
+theorem sumOn_erase [Fintype V] (vs : List V) (distinct : vs.Nodup) (v : V) (mem : v ∈ vs)
+    (f : (V → Fin 9) → R) : sumOn vs f = sumOn (vs.erase v) (fun c => ∑ x : Fin 9, f (Function.update c v x)) := by
   classical
-  unfold mass
+  unfold sumOn
   rw [marginal v]
   apply Finset.sum_congr rfl
   intro c _
@@ -96,7 +98,13 @@ private theorem mass_step [Fintype V] (vs : List V) (distinct : vs.Nodup) (v : V
       · simpa [eq] using atV
       · exact rest u (fun inside => hu ⟨eq,inside⟩)
   by_cases atV : c v=0 <;> by_cases rest : ∀ u ∉ vs, c u=0 <;>
-    simp [outside,erased,atV,rest,step_exact v fs a b h]
+    simp [outside,erased,atV,rest]
+
+private theorem mass_step [Fintype V] (vs : List V) (distinct : vs.Nodup) (v : V) (mem : v ∈ vs)
+    (fs : List (Factor V R)) (a b : Option V) (h : sites v fs = some (a,b)) :
+    mass vs fs = mass (vs.erase v) (step v fs a b) := by
+  exact (sumOn_erase vs distinct v mem (product fs)).trans
+    (congrArg (sumOn (vs.erase v)) (funext (fun c => (step_exact v fs a b h c).symm)))
 
 theorem run_exact [Fintype V] (vs : List V) (distinct : vs.Nodup) (fs : List (Factor V R))
     (r : R) (ok : run vs fs = some r) :
@@ -111,7 +119,7 @@ theorem run_exact [Fintype V] (vs : List V) (distinct : vs.Nodup) (fs : List (Fa
       subst vs
       have eq : ∀ c : V → Fin 9, (∀ u, c u=0) ↔ c=(fun _ => 0) :=
         fun _ => ⟨funext,fun e u => congrFun e u⟩
-      simpa [mass,eq] using (Option.some.inj ok).symm
+      simpa [mass,sumOn,eq] using (Option.some.inj ok).symm
     · split at ok
       · contradiction
       · rename_i v hp
@@ -128,6 +136,6 @@ theorem run_exact [Fintype V] (vs : List V) (distinct : vs.Nodup) (fs : List (Fa
 open scoped Classical in
 theorem sum_exact [Fintype V] (vs : List V) (distinct : vs.Nodup) (all : ∀ v, v ∈ vs)
     (fs : List (Factor V R)) (r : R) (ok : run vs fs = some r) : r = ∑ c : V → Fin 9, product fs c := by
-  simpa [mass,all] using run_exact vs distinct fs r ok
+  simpa [mass,sumOn,all] using run_exact vs distinct fs r ok
 
 end D5.S3.Geometry.AngularReadouts.StarWidthTwoSum
