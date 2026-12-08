@@ -489,7 +489,7 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 ```
 
 The second command is a targeted Lean build; use your changed module. For harness
-iteration use `make -C tools check-fast` and the affected test project:
+iteration use `make check-fast` and the affected test project:
 
 ```sh
 make -C tools test TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
