@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - manifest-route-fixed-candidate
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'manifest-route-fixed-candidate' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,50 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  manifest-route-fixed-candidate:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'manifest-route-fixed-candidate' && github.ref == 'refs/heads/integration-ci-manifest-route-fixed-candidate-77a07d710383-8bf410b0-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          persist-credentials: false
+      - name: Bind the controller to the host revision
+        run: |
+          mkdir "$RUNNER_TEMP/manifest-route-driver"
+          cp '.github/fixtures/manifest-route-fixed-candidate/'* "$RUNNER_TEMP/manifest-route-driver/"
+          test "$(git rev-parse HEAD^)" = '77a07d710383a69a6aa2113963f2461a36a2470a'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+      - name: Compare the installed route with the original StrataLint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B "$RUNNER_TEMP/manifest-route-driver/qualify.py" \
+            '77a07d710383a69a6aa2113963f2461a36a2470a' 'candidate' "$RUNNER_TEMP/host-manifest-route-evidence"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: manifest-route-fixed-candidate-${{ matrix.runner }}
+          path: ${{ runner.temp }}/host-manifest-route-evidence
           if-no-files-found: error
