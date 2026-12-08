@@ -35,19 +35,19 @@ def Err (t r s : ℝ) : ℝ :=
 def Ert (t r s : ℝ) : ℝ :=
   -(R r+r*Rr r)/(2*s)-t*r*R r/(4*s^3)+1/(4*r^2)
 
-private theorem root_r {t r : ℝ} (hs : 0 < 1-t*r) :
+theorem root_r {t r : ℝ} (hs : 0 < 1-t*r) :
     HasDerivAt (fun x : ℝ => Real.sqrt (1-t*x)) (-t/(2*Real.sqrt (1-t*r))) r := by
   have hlin := (hasDerivAt_const r (1:ℝ)).fun_sub ((hasDerivAt_id r).const_mul t)
   simpa [Function.comp_def,id_eq,div_eq_mul_inv,mul_comm,neg_div] using
     (Real.hasDerivAt_sqrt hs.ne').comp r hlin
 
-private theorem root_t {t r : ℝ} (hs : 0 < 1-t*r) :
+theorem root_t {t r : ℝ} (hs : 0 < 1-t*r) :
     HasDerivAt (fun x : ℝ => Real.sqrt (1-x*r)) (-r/(2*Real.sqrt (1-t*r))) t := by
   have hlin := (hasDerivAt_const t (1:ℝ)).fun_sub ((hasDerivAt_id t).mul_const r)
   simpa [Function.comp_def,id_eq,div_eq_mul_inv,mul_comm,neg_div] using
     (Real.hasDerivAt_sqrt hs.ne').comp t hlin
 
-private theorem R_deriv {r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) :
+theorem R_deriv {r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) :
     HasDerivAt R (Rr r) r := by
   have hx := hasDerivAt_id r
   have hu := (hasDerivAt_const r (1:ℝ)).fun_sub hx
@@ -88,7 +88,7 @@ theorem F_scale {t r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) (hs : 0 < 1-t*r) :
     field_simp [hr.1.ne', (Real.sqrt_pos.2 hs).ne']
 
 
-private theorem Rr_deriv {r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) :
+theorem Rr_deriv {r : ℝ} (hr : r ∈ Ioo (0:ℝ) 1) :
     HasDerivAt Rr (Rrr r) r := by
   have hu := (hasDerivAt_const r (1:ℝ)).fun_sub (hasDerivAt_id r)
   have hi := (hasDerivAt_const r (1:ℝ)).fun_div hu (sub_pos.mpr hr.2).ne'

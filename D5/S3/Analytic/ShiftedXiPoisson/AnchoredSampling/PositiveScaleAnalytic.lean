@@ -76,7 +76,7 @@ private theorem local_minimum_of_stationarity {f : ℝ → ℝ} {x : ℝ}
   hconv.isMinOn_of_rightDeriv_eq_zero (by simpa only [interior_Ioo] using hx)
     (hd.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ioi _))
 
-private theorem cost_optimum_curvature {t a b : ℝ} (ht : t ∈ Ioc 0 1)
+theorem cost_optimum_curvature {t a b : ℝ} (ht : t ∈ Ioc 0 1)
     (ha : a ∈ Ioo 0 1) (hb : b ∈ Ioo 0 1)
     (ham : IsMinOn (normalizedCost t) (Ioo 0 1) a)
     (hbm : IsMinOn (quadraticGapQuotient (normalizedCost t) a) (Ioo 0 1) b)
