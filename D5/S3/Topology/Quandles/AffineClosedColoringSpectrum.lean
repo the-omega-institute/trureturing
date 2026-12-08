@@ -198,7 +198,7 @@ structure PrimaryDecomposition (t : V ≃ₗ[K] V) where
   size : Index → ℕ
   coordinates : Module.AEval' (-t.toLinearMap) ≃ₗ[K[X]]
     ((i : Index) → K[X] ⧸ Ideal.span {factor i ^ size i})
-    
+
 attribute [instance] PrimaryDecomposition.finiteIndex
 
 private theorem torsion (t : V ≃ₗ[K] V) :
