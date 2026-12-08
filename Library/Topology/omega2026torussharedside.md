@@ -420,6 +420,41 @@ graph violates this sharper bound.
 
 [Proof, independent review and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7505986095)
 
+### Boundary rank four is excluded
+
+Fix a common basis of four exterior triangles for the two-apex
+comparisons. Every nonzero comparison has an eight- or nine-vertex
+torus carrier using all four triangles, with a Hamiltonian link at
+each apex. Fix an apex shared by two carriers. The ordinary graph
+of either carrier is the union of its link at the shared apex and
+the edges of the four exterior triangles. Any other ordinary edge
+could occur in only one face, at the opposite apex.
+
+Subtract the coboundary of the shared spoke potential from the
+ordinary period cochain. This makes both links zero. Each edge of
+the four triangles closes to a cycle by a path in either link, so
+the two ordinary graphs have identical period spans. Attaching the
+two apex disks gives a surjection on torus first homology from the
+ordinary part. Each carrier therefore has the same two-dimensional
+period plane and the same area line. An independent exact replay of
+the nine face patterns and 30 labelled carrier types also verifies
+this common line property.
+
+An apex whose selected degree equals the chart class rank gives
+three independent areas by subtracting the class expression on
+its star from each of the three other slots. This contradicts the
+common line. The only remaining graph has six slots, class rank
+three and maximum degree two. At least five vertices have degree
+two, and the complement on those vertices is connected. Each
+complement edge gives a nonzero two-star area. Connectivity
+propagates one line through all such comparisons. Injectivity of
+the corrected area map on class relations forces that line's
+relation to be supported on the intersection of their two-star
+unions. The intersection contains at most one slot, whose class
+is nonzero. This excludes the remaining graph.
+
+[Proof, exact replay and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7506632845)
+
 ### Boundary rank six is excluded
 
 The actual cycle images span the five-dimensional period kernel.
@@ -434,8 +469,8 @@ Across 366 exterior closures, the exact area screen checks
 distinct candidates counted per closure. All fail the two-host
 test, with zero arithmetic fallbacks. An independent rational
 replay verifies the graph witnesses, selected complete quotient
-extensions and their endpoint searches. Boundary ranks four and
-five remain in the flat-neighbour branch.
+extensions and their endpoint searches. Boundary rank five
+remains in the flat-neighbour branch.
 
 [Proof, exact replay and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7506046773)
 
