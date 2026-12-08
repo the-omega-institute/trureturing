@@ -551,6 +551,45 @@ excluded by the signed area correction at the omitted label.
 
 [Complete proof and exact replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7467261683)
 
+### Boundary rank at least six at seven nonflat edges
+
+For one actual nonflat neighbour triangle, the cyclic side
+localizations have the same exterior boundary. Differences
+of two sides are closed and coherent at their common endpoint.
+The resulting six effective periods span rank four when the
+triangle has two nonflat sides or a rank-two period plane. The
+signed cap gives class rank at most two and at least three
+independent corrected areas. Each difference has one certified
+host, and each ordinary slot has two. If the class rank is two,
+five independent slots require at least eight host incidences
+on seven labels. Thus one star spans the class space. If the
+class rank is one, any occupied star spans it. This gives
+independent two-apex areas through the same apex, contrary to
+the shared-apex bound at exterior boundary rank at most five.
+For a collinear three-side triangle, restrict the cap to the
+annihilator of its line. The remaining ordinary slots have
+class rank at most one and generate at least two independent
+areas, giving the same contradiction.
+
+For two actual nonflat triangles sharing a nonflat edge, kill
+its period and place its endpoints first. Each triangle supplies
+at most one closed difference from its two unshared sides.
+The effective period rank is three with at most four slots.
+If the nonflat sides are disjoint, the compatible local orders
+and annihilator restrictions give five effective slots of rank
+four, or at most three of rank three after killing a collinear
+three-side triangle. In the case of a collinear three-side
+triangle with a disjoint two-side triangle, killing both lines
+already forces class rank zero and a nonzero corrected area.
+In every case the class rank is at most one and the correction
+forces the same one-apex or shared-apex contradiction.
+
+The at-most-two-triangle bound and the flat-neighbour exclusion
+therefore restrict the remaining seven-edge case to one or two
+actual nonflat triangles and exterior boundary rank at least six.
+
+[Proof, independent review and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7507135686)
+
 ## Alignment of a shared triangle period
 
 If the nonflat sides of all actual neighbour triangles consist of
