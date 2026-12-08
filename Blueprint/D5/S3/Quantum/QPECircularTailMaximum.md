@@ -42,36 +42,25 @@ Lean statement: `D5/S3/Quantum/QPECircularTailMaximum.evenGridFixedTail_unique_r
 
 When 2m + 2 < Q, the midpoint candidate is positive and strictly below F_(2m+1)(1/2), since the omitted midpoint rank has positive mass. Continuity and strict increase of F_(2m+1) from zero at the center give a unique offset b in (0, 1/2) where the candidates agree. The boundary wins for 1 − s > b and the midpoint wins for 1 − s < b. Both offsets maximize at equality.
 
-**Theorem 1.4 (One-label grid).**
+For Q = 1, put a = foldedOffset 1 θ. The sole label has probability one and circular distance a. At every real radius ε the tail equals one if ε ≤ a and zero otherwise. Every a in [0, 1/2] is realized. For ε ≤ 0 every phase maximizes with value one. For 0 < ε ≤ 1/2 the maximizing folded offsets are exactly a ≥ ε, with value one. For ε > 1/2 every phase maximizes with value zero.
 
-Lean statement: `D5/S3/Quantum/QPECircularTailMaximum.circularTail_one_label`
+**Theorem 1.4 (Antipodal and larger radii on all grids).**
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/QPECircularTailMaximum.circularTail_one_label` (`✓ std3`). ∎
+Lean statement: `D5/S3/Quantum/QPECircularTailMaximum.circularTail_large_radius`
 
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For Q = 1 the tail is the inclusive indicator of ε ≤ a. The maximum is one for ε ≤ 1/2 and zero for larger radii.
-
-**Theorem 1.5 (Antipodal and larger radii).**
-
-Lean statement: `D5/S3/Quantum/QPECircularTailMaximum.circularTail_even_large_radius`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/QPECircularTailMaximum.circularTail_even_large_radius` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/QPECircularTailMaximum.circularTail_large_radius` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-For even Q and ε ≥ 1/2 every phase has zero tail. At equality the only possible retained label lies at the antipode of a grid-center phase and has zero probability.
+For Q = 2^n and ε ≥ 1/2 the tail equals one precisely when n = 0, ε = 1/2 and foldedOffset 1 θ = 1/2. It equals zero in every other case. For positive even grids the only possible retained label at equality lies at the antipode of a grid-center phase and has zero probability. At the singleton equality radius only the antipodal phase maximizes. For ε > 1/2 on any grid, or ε ≥ 1/2 on a positive even grid, every phase maximizes with value zero.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/QPECircularTailMaximum.circularTail_boundary_or_midpoint_maximum`
-- Truth anchor: `D5/S3/Quantum/QPECircularTailMaximum.circularTail_even_large_radius`
+- Truth anchor: `D5/S3/Quantum/QPECircularTailMaximum.circularTail_large_radius`
 - Truth anchor: `D5/S3/Quantum/QPECircularTailMaximum.circularTail_midpoint_maximum`
-- Truth anchor: `D5/S3/Quantum/QPECircularTailMaximum.circularTail_one_label`
 - Truth anchor: `D5/S3/Quantum/QPECircularTailMaximum.evenGridFixedTail_unique_radius_switch`
 - Dependency: [D5/S3/Quantum/QPECircularTailThreshold](QPECircularTailThreshold.md)
 - Dependency: [D5/S3/Quantum/QPEFixedTailMonotonicity](QPEFixedTailMonotonicity.md)

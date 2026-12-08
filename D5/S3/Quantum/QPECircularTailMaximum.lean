@@ -360,7 +360,7 @@ theorem evenGridFixedTail_unique_radius_switch (n m : ℕ) (hm : 2 * m + 2 < 2 *
   exact ⟨b, ⟨hb', he⟩, fun c hc => h.1.injOn (Ioo_subset_Icc_self hc.1) hb (hc.2.trans he.symm)⟩
 
 /-- The one-label grid has unit mass exactly when its label enters the bad event. -/
-theorem circularTail_one_label (θ ε : ℝ) :
+private theorem circularTail_one_label (θ ε : ℝ) :
     circularTail 0 θ ε = if ε ≤ foldedOffset 1 θ then 1 else 0 := by
   split_ifs with h
   · exact (circularTail_eq_one_iff 0 θ ε).2 (by simpa using h)
@@ -372,7 +372,7 @@ theorem circularTail_one_label (θ ε : ℝ) :
     simp [h']
 
 /-- The inclusive antipodal radius has zero Fourier tail on a positive even grid. -/
-theorem circularTail_even_large_radius (n : ℕ) (θ ε : ℝ) (hε : 1 / 2 ≤ ε) :
+private theorem circularTail_even_large_radius (n : ℕ) (θ ε : ℝ) (hε : 1 / 2 ≤ ε) :
     circularTail (n + 1) θ ε = 0 := by
   let M := 2 ^ n
   let Q := 2 * M
@@ -401,5 +401,25 @@ theorem circularTail_even_large_radius (n : ℕ) (θ ε : ℝ) (hε : 1 / 2 ≤ 
   change evenGridFixedTail M _ a = _
   rw [hc]
   exact fixedTail_empty (by omega : 2 * M ≤ Q) a
+
+/-- At radius at least one half, only the singleton grid at the antipodal
+phase and exact endpoint has nonzero tail. -/
+theorem circularTail_large_radius (n : ℕ) (θ ε : ℝ) (hε : 1 / 2 ≤ ε) :
+    circularTail n θ ε =
+      if n = 0 ∧ ε = 1 / 2 ∧ foldedOffset 1 θ = 1 / 2 then 1 else 0 := by
+  cases n with
+  | zero =>
+    rw [circularTail_one_label]
+    have ha := (folded_mem 1 θ).2
+    have he : ε ≤ foldedOffset 1 θ ↔ ε = 1 / 2 ∧ foldedOffset 1 θ = 1 / 2 := by
+      constructor
+      · intro h
+        exact ⟨le_antisymm (h.trans ha) hε, le_antisymm ha (hε.trans h)⟩
+      · rintro ⟨h, h'⟩
+        rw [h, h']
+    simp only [true_and, he]
+  | succ n =>
+    rw [circularTail_even_large_radius n θ ε hε]
+    simp
 
 end QuantumPhaseEstimationGeneral

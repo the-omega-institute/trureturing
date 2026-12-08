@@ -102,6 +102,88 @@ def registration :
   familyRecord := none
   options := #[] }
 
+/-! Observe the tail across radii on the full power-of-two grid family. -/
+
+def endpointActual : Realization signature :=
+  realize signature (fun _ p ε => circularTail p.1 p.2 ε) (fun e => nomatch e)
+
+abbrev endpointArena : Arena where
+  signature := signature
+  Law R := ∀ (n : ℕ) (θ ε : ℝ), 1 / 2 ≤ ε →
+    R.readout () ⟨n, θ⟩ ε =
+      if n = 0 ∧ ε = 1 / 2 ∧ foldedOffset 1 θ = 1 / 2 then 1 else 0
+
+private def endpointRejected : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private theorem endpoint_rejected_law : ¬ endpointArena.Law endpointRejected := by
+  intro h
+  have ha : foldedOffset 1 (1 / 2) = 1 / 2 := by
+    rw [foldedOffset, Nat.cast_one, one_mul,
+      (AddCircle.norm_coe_eq_abs_iff 1 one_ne_zero).2]
+    all_goals norm_num
+  have he := h 0 (1 / 2) (1 / 2) le_rfl
+  change (0 : ℝ) = if (0 : ℕ) = 0 ∧ (1 / 2 : ℝ) = 1 / 2 ∧
+    foldedOffset 1 (1 / 2) = 1 / 2 then 1 else 0 at he
+  rw [if_pos ⟨rfl, rfl, ha⟩] at he
+  norm_num at he
+
+private theorem endpoint_dependence : ObservationalDependence signature endpointActual := by
+  intro i
+  cases i
+  refine ⟨⟨0, 1 / 2⟩, 1 / 2, 1, ?_⟩
+  change circularTail 0 (1 / 2) (1 / 2) ≠ circularTail 0 (1 / 2) 1
+  have ha : foldedOffset 1 (1 / 2) = 1 / 2 := by
+    rw [foldedOffset, Nat.cast_one, one_mul,
+      (AddCircle.norm_coe_eq_abs_iff 1 one_ne_zero).2]
+    all_goals norm_num
+  rw [circularTail_large_radius 0 (1 / 2) (1 / 2) le_rfl,
+    circularTail_large_radius 0 (1 / 2) 1 (by norm_num)]
+  norm_num [ha]
+
+def endpointSourceRegistration :
+    Registration endpointArena (type_of% @circularTail_large_radius) where
+  actual := endpointActual
+  bridge := Iff.rfl
+  variation := ⟨@circularTail_large_radius, endpointRejected, endpoint_rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity
+    endpointArena.Law endpointActual endpointRejected endpoint_rejected_law
+  dependence := endpoint_dependence
+
+def endpointRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@circularTail_large_radius) (Realization signature) Unit Unit := {
+  unitName := `QuantumPhaseEstimationGeneral.circularTail_large_radius.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.QPECircularTailMaximum.endpointSourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨endpointArena⟩
+  objectArena := .source ⟨endpointArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source endpointArena ⟨endpointSourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p ε => circularTail p.1 p.2 ε)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.QPECircularTailMaximum
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
 end
 
 end Reg.D5.S3.Quantum.QPECircularTailMaximum
