@@ -13,7 +13,7 @@ open _root_.D5.S3.Quantum.Foundation.FiniteStateChannel (QuantumChannel)
 open _root_.D5.S3.Quantum.Foundation.FiniteKrausChannel (finite_kraus_quantum_channel)
 open _root_.D5.S3.Quantum.FiniteDimensional (bornProbability)
 open _root_.D5.S3.Quantum.QuantumChannels.SicKFidelity.SicKFidelityPauliWeight
-  (QubitIndex)
+  (QubitIndex QubitMap pauliN pauli1)
 open _root_.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell
 open _root_.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUnequal
   (JointTable HasMarginals xorWeight)
@@ -173,6 +173,101 @@ def bellRegistration :
       stateBinder := 0
       functionOperand := false
       stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
+abbrev signedTransferSignature : Signature :=
+  Reg.Support.SingleDependentReadout.signature (Σ _ : Fin 4, Fin 4)
+    (fun _ => QubitMap 2) (fun _ => ℝ)
+
+def signedTransferActual : Realization signedTransferSignature :=
+  realize signedTransferSignature (fun _ axes Λ => signedReadout Λ axes.1 axes.2)
+    (fun e => nomatch e)
+
+def signedTransferRejected : Realization signedTransferSignature :=
+  realize signedTransferSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev signedTransferArena : Arena where
+  signature := signedTransferSignature
+  Law model := ∀ (Λ : QubitMap 2) (a b : Fin 4),
+    model.readout () ⟨a,b⟩ Λ =
+      ((pauliN 2 ((finTwoArrowEquiv (Fin 4)).symm (a,b)) *
+        Λ (pauliN 2 ((finTwoArrowEquiv (Fin 4)).symm (a,b)))).trace / 4).re
+
+private theorem identityPauliWord :
+    pauliN 2 ((finTwoArrowEquiv (Fin 4)).symm (0,0)) = (1 : Op) := by
+  ext i j
+  change (∏ k : Fin 2, (1 : Matrix (Fin 2) (Fin 2) ℂ) (i k) (j k)) = (1 : Op) i j
+  rw [Fin.prod_univ_two]
+  by_cases h0 : i 0 = j 0 <;> by_cases h1 : i 1 = j 1
+  · have hij : i = j := by funext k; fin_cases k; exact h0; exact h1
+    simp [Matrix.one_apply, hij]
+  · have hij : i ≠ j := fun h => h1 (congrFun h 1)
+    simp [Matrix.one_apply, h0, h1, hij]
+  · have hij : i ≠ j := fun h => h0 (congrFun h 0)
+    simp [Matrix.one_apply, h0, h1, hij]
+  · have hij : i ≠ j := fun h => h0 (congrFun h 0)
+    simp [h0, h1, hij]
+
+private theorem signedTransferRejectedLaw :
+    ¬ signedTransferArena.Law signedTransferRejected := by
+  intro h
+  have hz := h (LinearMap.id : QubitMap 2) 0 0
+  change (0 : ℝ) = ((pauliN 2 ((finTwoArrowEquiv (Fin 4)).symm (0,0)) *
+      pauliN 2 ((finTwoArrowEquiv (Fin 4)).symm (0,0))).trace / 4).re at hz
+  rw [identityPauliWord] at hz
+  norm_num [Matrix.trace_one, Fintype.card_fun] at hz
+
+private theorem signedTransferDependence :
+    ObservationalDependence signedTransferSignature signedTransferActual := by
+  intro role
+  refine ⟨⟨0,0⟩, (0 : QubitMap 2), (LinearMap.id : QubitMap 2), ?_⟩
+  change signedReadout (0 : QubitMap 2) 0 0 ≠ signedReadout (LinearMap.id : QubitMap 2) 0 0
+  rw [signed_readout_eq_transfer, signed_readout_eq_transfer]
+  change ((pauliN 2 ((finTwoArrowEquiv (Fin 4)).symm (0,0)) * 0).trace / 4).re ≠
+    ((pauliN 2 ((finTwoArrowEquiv (Fin 4)).symm (0,0)) *
+      pauliN 2 ((finTwoArrowEquiv (Fin 4)).symm (0,0))).trace / 4).re
+  rw [identityPauliWord]
+  norm_num [Matrix.trace_one, Fintype.card_fun]
+
+def signedTransferSource : Registration signedTransferArena (type_of% @signed_readout_eq_transfer) where
+  actual := signedTransferActual
+  bridge := Iff.rfl
+  variation := ⟨@signed_readout_eq_transfer, signedTransferRejected, signedTransferRejectedLaw⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity signedTransferArena.Law
+    signedTransferActual signedTransferRejected signedTransferRejectedLaw
+  dependence := signedTransferDependence
+
+def signedTransferRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@signed_readout_eq_transfer) (Realization signedTransferSignature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell.signedTransferUnit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell.signedTransferSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨signedTransferArena⟩
+  objectArena := .source ⟨signedTransferArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source signedTransferArena ⟨signedTransferSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signedTransferSignature (fun _ axes Λ => signedReadout Λ axes.1 axes.2) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell
+    definition := none
+    coordinates := #[1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

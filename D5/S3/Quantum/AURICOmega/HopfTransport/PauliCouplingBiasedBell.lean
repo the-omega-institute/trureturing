@@ -51,9 +51,12 @@ abbrev PairMatrix := Matrix QubitPair QubitPair ℂ
 
 def labelledPauli (a : Fin 4) : OneQubitMatrix := pauliMatrix (![Pauli.I,Pauli.X,Pauli.Y,Pauli.Z] a)
 
-private theorem exists_unbalanced_pair (μ : Fin 4 → ℝ) (total : ∑ i, μ i = 1)
+/-- A nonuniform normalized Bell input has an unbalanced nonidentity half-pair. -/
+theorem exists_unbalanced_pair (μ : Fin 4 → ℝ) (total : ∑ i, μ i = 1)
     (nonuniform : ¬ ∀ i, μ i = 1 / 4) :
-    ∃ t : Fin 4, t ≠ 0 ∧ μ 0 + μ t ≠ 1 / 2 := by
+    let halfMass := fun t : Fin 4 => μ 0 + μ t
+    ∃ t : Fin 4, t ≠ 0 ∧ halfMass t ≠ 1 / 2 := by
+  dsimp only
   by_contra! balanced
   have h1 := balanced 1 (by decide)
   have h2 := balanced 2 (by decide)
@@ -557,6 +560,19 @@ private theorem mix_bell_probability (axis input output : Fin 4) (ht : axis ≠ 
   norm_num
   rw [he]
   ring
+
+/-- The Bell transition probabilities of the averaged channel and either
+angle branch agree, with an explicit formula on the active input pair. -/
+theorem reversed_angle_bell_probability (axis input output : Fin 4) (same : Bool)
+    (ht : axis ≠ 0) (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) :
+    (bornProbability (act (reversedAngleChannel axis c s h same) (singletBell input))
+      (singletBell output)).re =
+      if activePair axis input same then
+        if output = input ^^^ axis then 4 * s^2 * (1-s^2)
+        else if output = input then 1 - 4 * s^2 * (1-s^2) else 0
+      else if output = input then 1 else 0 := by
+  rw [mix_bell_probability axis input output ht c s h same]
+  exact rotation_bell_probability axis input output ht c s h same
 
 private theorem branch_localLaw (axis : Fin 4) (ht : axis ≠ 0)
     (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) (same left : Bool) :

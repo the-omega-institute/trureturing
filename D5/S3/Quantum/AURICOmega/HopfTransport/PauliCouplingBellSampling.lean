@@ -18,7 +18,7 @@ namespace D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingBellSampling
 
 open Matrix Finset
 open scoped BigOperators Kronecker ComplexOrder CStarAlgebra
-open D5.S3.Quantum.FiniteDimensional (bornProbability qubitX qubitZ QubitMatrix)
+open D5.S3.Quantum.FiniteDimensional (bornProbability qubitX qubitZ)
 open D5.S3.Quantum.Foundation.FiniteStateChannel (QuantumChannel)
 open D5.S3.Quantum.Foundation.FiniteTraceDistance (act)
 open UnitaryReconstruction (conjugation_apply)
@@ -28,10 +28,12 @@ open D5.S3.Quantum.Information.StabilizerPairLocalUnitaryInequivalence (pauliMat
 open D5.S3.Quantum.QuantumChannels.SicKFidelity.SicKFidelityPauliWeight
   (QubitMap QubitIndex pauli1 pauliN)
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell
-  (matrixOfChannel signedReadout tomographicLaw bellDifferenceLaw universal_pauli_calibration)
+  (matrixOfChannel signedReadout signed_readout_eq_transfer tomographicLaw bellDifferenceLaw
+    universal_pauli_calibration)
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingBiasedBell
   (QubitPair PairMatrix OneQubitMatrix labelledPauli rotation productRotation
-    rotationChannel reversedAngleChannel singletBell bellXorLaw)
+    rotationChannel reversedAngleChannel singletBell bellXorLaw activePair
+    reversed_angle_bell_probability exists_unbalanced_pair)
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUnequal
   (JointTable HasMarginals xorWeight)
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration
@@ -90,52 +92,6 @@ private theorem reindex_born (A B : Matrix (QubitIndex 2) (QubitIndex 2) ℂ) :
   rw [bornProbability, ← map_mul, reindex_trace, bornProbability]
 
 
--- The signed sum of two preparations is the Pauli matrix, including the
--- identity spectator. Apply linearity before forming the transfer trace.
-private def preparationSign (positive : Bool) : ℂ := if positive then 1 else -1
-
-private def preparationScore (a : Fin 4) (positive : Bool) : ℂ :=
-  if a = 0 then 1 else preparationSign positive
-
-private def pauliPreparation (a : Fin 4) (positive : Bool) : QubitMatrix :=
-  if a = 0 then (1 / 2 : ℂ) • 1
-    else (1 / 2 : ℂ) • (1 + preparationSign positive • pauli1 a)
-
-private theorem one_site_signed_preparation (a : Fin 4) (i j : Fin 2) :
-    ∑ s : Bool, preparationScore a s * pauliPreparation a s i j = pauli1 a i j := by
-  by_cases ha : a = 0
-  · subst a
-    simp [preparationScore, pauliPreparation, pauli1, Matrix.smul_apply, smul_eq_mul]
-  · simp [preparationScore, pauliPreparation, preparationSign, ha, Matrix.smul_apply, smul_eq_mul]
-    ring
-
-private theorem signed_readout_trace (Λ : QubitMap 2) (a b : Fin 4) :
-    let A := pauliN 2 ((finTwoArrowEquiv (Fin 4)).symm (a,b))
-    signedReadout Λ a b = ((Λ A * A).trace / 4).re := by
-  let A := pauliN 2 ((finTwoArrowEquiv (Fin 4)).symm (a,b))
-  let prep (s t : Bool) :=
-    (pauliPreparation a s ⊗ₖ pauliPreparation b t).submatrix pairBasisIndex pairBasisIndex
-  have hsum : (∑ s : Bool, ∑ t : Bool, (preparationScore a s * preparationScore b t) • prep s t) = A := by
-    ext i j
-    change (∑ s : Bool, ∑ t : Bool, (preparationScore a s * preparationScore b t) *
-      (pauliPreparation a s (i 0) (j 0) * pauliPreparation b t (i 1) (j 1))) = _
-    simp only [A, pauliN, Fin.prod_univ_two]
-    change _ = pauli1 a (i 0) (j 0) * pauli1 b (i 1) (j 1)
-    rw [← one_site_signed_preparation a, ← one_site_signed_preparation b, Finset.sum_mul]
-    simp_rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-  have heq : (∑ s : Bool, ∑ t : Bool, (preparationScore a s * preparationScore b t) *
-      bornProbability (Λ (prep s t)) A) = (Λ A * A).trace := by
-    calc
-      _ = (Λ (∑ s : Bool, ∑ t : Bool,
-          (preparationScore a s * preparationScore b t) • prep s t) * A).trace := by
-        simp only [bornProbability, map_sum, map_smul, Matrix.sum_mul, Matrix.smul_mul,
-          Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
-      _ = _ := by rw [hsum]
-  change (((∑ s : Bool, ∑ t : Bool, (preparationScore a s * preparationScore b t) *
-    bornProbability (Λ (prep s t)) A) / 4)).re = ((Λ A * A).trace / 4).re
-  rw [heq]
-
 private theorem signed_readout_pair_transfer (Λ : QubitMap 2)
     (P : PairMatrix → PairMatrix)
     (hP : ∀ A : Matrix (QubitIndex 2) (QubitIndex 2) ℂ, toPairMatrix (Λ A) = P (toPairMatrix A))
@@ -143,20 +99,16 @@ private theorem signed_readout_pair_transfer (Λ : QubitMap 2)
     signedReadout Λ a b =
       ((P (labelledPauli a ⊗ₖ labelledPauli b) *
           (labelledPauli a ⊗ₖ labelledPauli b)).trace / 4).re := by
-  rw [signed_readout_trace]
-  rw [← reindex_trace (_ * _), map_mul, hP, reindex_pauliN]
-
-private def indexChannel {a b : Type} [Fintype a] [Fintype b] [DecidableEq a] [DecidableEq b]
-    [Nonempty a] [Nonempty b]
-    (relabel : a ≃ b) : QuantumChannel a b where
-  toCompletelyPositiveMap := CompletelyPositiveMapClass.toCompletelyPositiveLinearMap
-    (CStarMatrix.reindexₐ ℂ ℂ relabel)
-  trace_preserving := fun X => by
-    change (∑ i : b, X (relabel.symm i) (relabel.symm i)) = ∑ i : a, X i i
-    exact relabel.symm.sum_comp fun i => X i i
+  rw [signed_readout_eq_transfer]
+  let A := pauliN 2 ((finTwoArrowEquiv (Fin 4)).symm (a,b))
+  change ((A * Λ A).trace / 4).re = _
+  rw [← reindex_trace (_ * _), map_mul, hP]
+  change ((toPairMatrix A * P (toPairMatrix A)).trace / 4).re = _
+  dsimp only [A]
+  rw [reindex_pauliN, trace_mul_comm]
 
 private def pairToArrowChannel (C : QuantumChannel QubitPair QubitPair) : QuantumChannel (QubitIndex 2) (QubitIndex 2) :=
-  (indexChannel pairBasisIndex.symm).comp (C.comp (indexChannel pairBasisIndex))
+  (QuantumChannel.reindex pairBasisIndex.symm).comp (C.comp (QuantumChannel.reindex pairBasisIndex))
 
 private theorem pairToArrowChannel_matches (C : QuantumChannel QubitPair QubitPair)
     (A : Matrix (QubitIndex 2) (QubitIndex 2) ℂ) :
@@ -345,24 +297,6 @@ private theorem signed_cross_quarter (axis a b : Fin 4)
     simp [ha, hb, hb']
   · simp [ha, h]
 
-set_option maxHeartbeats 2500000 in
-private theorem quarterOperator_bell (axis a : Fin 4) (ht : axis ≠ 0) (reverseAngle : Bool) :
-    (bornProbability (quarterOperator axis reverseAngle * singletBell a *
-      (quarterOperator axis reverseAngle)ᴴ) (singletBell a)).re =
-      if a = 0 ∨ a = axis then 1 else 0 := by
-  fin_cases axis
-  · exact (ht rfl).elim
-  all_goals
-    fin_cases a <;> cases reverseAngle <;>
-      norm_num [bornProbability, quarterOperator, quarterFactor, singletBell, bellProjector,
-        D5.S3.QuantumBounds.CHSHWitness.bellDensity, D5.S3.QuantumBounds.CHSHWitness.bellVector,
-        D5.S3.QuantumBounds.CHSHWitness.complex_sqrt_two_inv_mul_self,
-        D5.S3.Quantum.QubitWitnesses.bellCoefficients, Matrix.vecMulVec, Matrix.trace,
-        Matrix.diag_apply, Matrix.conjTranspose_apply, Matrix.mul_apply, Matrix.add_apply,
-        Matrix.smul_apply, Matrix.one_apply, Matrix.kronecker_apply, Fintype.sum_prod_type,
-        Fin.sum_univ_two, labelledPauli, pauliMatrix, qubitX, qubitZ,
-        smul_eq_mul, Complex.I_mul_I, Complex.div_re]
-
 private theorem bellZero_quarter (μ : Fin 4 → ℝ) (axis : Fin 4) (ht : axis ≠ 0) :
     sampledBellLaw μ (matrixOfChannel (pairToArrowChannel (quarterRotationChannel axis))) 0 =
       μ 0 + μ axis := by
@@ -371,41 +305,15 @@ private theorem bellZero_quarter (μ : Fin 4 → ℝ) (axis : Fin 4) (ht : axis 
   have hentry (a : Fin 4) :
       (bornProbability (act (quarterRotationChannel axis) (singletBell a)) (singletBell a)).re =
         if a = 0 ∨ a = axis then 1 else 0 := by
-    rw [quarterChannel_apply]
-    unfold bornProbability
-    rw [Matrix.smul_mul, Matrix.add_mul, Matrix.trace_smul, Matrix.trace_add]
-    simp only [smul_eq_mul, Complex.mul_re, Complex.add_re]
-    norm_num
-    change (1 / 2) * ((bornProbability (quarterOperator axis false * singletBell a *
-      (quarterOperator axis false)ᴴ) (singletBell a)).re +
-      (bornProbability (quarterOperator axis true * singletBell a *
-      (quarterOperator axis true)ᴴ) (singletBell a)).re) = _
-    rw [quarterOperator_bell axis a ht false, quarterOperator_bell axis a ht true]
-    split <;> norm_num
+    rw [quarterRotationChannel, reversed_angle_bell_probability axis a a true ht]
+    have hne : ∀ a t : Fin 4, t ≠ 0 → a ≠ a ^^^ t := by decide
+    by_cases ha : a = 0 ∨ a = axis
+    · simp [activePair, ha]
+    · norm_num [activePair, ha, hne a axis ht, quarter_sq]
   unfold bellXorLaw
   simp_rw [hx, hentry]
   rw [Fin.sum_univ_four]
   fin_cases axis <;> norm_num at *
-
-private theorem exists_unbalanced_pair (μ : Fin 4 → ℝ) (total : ∑ i, μ i = 1)
-    (nonuniform : ¬ ∀ i, μ i = 1 / 4) :
-    ∃ t : Fin 4, t ≠ 0 ∧ μ 0 + μ t ≠ 1 / 2 := by
-  by_contra! balanced
-  have h1 := balanced 1 (by decide)
-  have h2 := balanced 2 (by decide)
-  have h3 := balanced 3 (by decide)
-  rw [Fin.sum_univ_four] at total
-  apply nonuniform
-  intro i
-  fin_cases i
-  · change μ 0 = 1 / 4
-    linarith
-  · change μ 1 = 1 / 4
-    linarith
-  · change μ 2 = 1 / 4
-    linarith
-  · change μ 3 = 1 / 4
-    linarith
 
 private theorem observed_axes_distinct :
     ∀ (reverse : Bool) (k : Fin 3),

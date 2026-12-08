@@ -431,14 +431,6 @@ private theorem actual_dilation_base {C : Type} [Fintype C] [DecidableEq C]
   simp_rw [hout]
   rfl
 
-private def reindexChannel {I J : Type*} [Fintype I] [DecidableEq I]
-    [Fintype J] [DecidableEq J] (e : I ≃ J) : QuantumChannel I J where
-  toCompletelyPositiveMap :=
-    CompletelyPositiveMapClass.toCompletelyPositiveLinearMap (CStarMatrix.reindexₐ ℂ ℂ e)
-  trace_preserving X := by
-    change (∑ j : J, X (e.symm j) (e.symm j)) = ∑ i : I, X i i
-    exact e.symm.sum_comp (fun i => X i i)
-
 theorem actual_dilation {C : Type*} [Fintype C] [DecidableEq C]
     (T : QuantumChannel (Fin 2) (Fin 2 × C)) :
     ∃ W : Matrix (Fin 2 × (C × ((Fin 2 × Fin (Fintype.card C)) × Fin 2))) (Fin 2) ℂ,
@@ -453,7 +445,7 @@ theorem actual_dilation {C : Type*} [Fintype C] [DecidableEq C]
           (T.toCompletelyPositiveMap (CStarMatrix.ofMatrix M)))) := by
   let e := Fintype.equivFin C
   let f := Equiv.prodCongr (Equiv.refl (Fin 2)) e
-  let TC := (reindexChannel f).comp T
+  let TC := (QuantumChannel.reindex f).comp T
   obtain ⟨V,hV,hout,hred⟩ := actual_dilation_base TC
   let q := Equiv.prodCongr (Equiv.refl (Fin 2))
     (Equiv.prodCongr e (Equiv.refl ((Fin 2 × Fin (Fintype.card C)) × Fin 2)))

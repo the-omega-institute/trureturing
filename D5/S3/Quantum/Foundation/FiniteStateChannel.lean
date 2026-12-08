@@ -130,6 +130,15 @@ theorem comp_mapState
   apply Subtype.ext
   rfl
 
+/-- Relabel the input matrix along an equivalence of the finite indices. -/
+def reindex {I J : Type*} [Fintype I] [DecidableEq I]
+    [Fintype J] [DecidableEq J] (e : I ≃ J) : QuantumChannel I J where
+  toCompletelyPositiveMap :=
+    CompletelyPositiveMapClass.toCompletelyPositiveLinearMap (CStarMatrix.reindexₐ ℂ ℂ e)
+  trace_preserving X := by
+    change (∑ j : J, X (e.symm j) (e.symm j)) = ∑ i : I, X i i
+    exact e.symm.sum_comp (fun i => X i i)
+
 end QuantumChannel
 
 /-- Top-level restatement: applying a composed channel to a density state is
