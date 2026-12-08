@@ -15,3 +15,20 @@ checksum = "sha256:d326be7d60a3e16f551f164685ee427025a305516da8c80a130830cae75ad
 [tools."http:trureturing-search-brief".platforms.macos-arm64]
 url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/search-brief-v0.1.0-alpha.1/trureturing-search-brief-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
 checksum = "sha256:787649bc0371dc47a55a7c7b45106b500d241f9f86b793238dde9b82c699afe9"
+
+# Source dc3dc3b6e03a2f4bb9197ec33f53c3301d033e17
+[tools."http:trureturing-scribe-search-brief"]
+version = "0.1.0-alpha.1.pr.109"
+bin = "trureturing-scribe"
+
+[tools."http:trureturing-scribe-search-brief".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-search-brief-v0.1.0-alpha.1.pr.109/trureturing-scribe-search-brief-linux-aarch64.tar.gz"
+checksum = "sha256:231c4335b17b9ec78d14305dc48821521d1077e2ebfcb68d7c2b7a4c0daada20"
+
+[tools."http:trureturing-scribe-search-brief".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-search-brief-v0.1.0-alpha.1.pr.109/trureturing-scribe-search-brief-linux-x86_64.tar.gz"
+checksum = "sha256:d9b11e78fe445094e1037bb93440c71435e73a17b37bb64c05435d429c06e104"
+
+[tools."http:trureturing-scribe-search-brief".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-search-brief-v0.1.0-alpha.1.pr.109/trureturing-scribe-search-brief-macos-aarch64.tar.gz"
+checksum = "sha256:7c94b6a64bc9a75f7d62e30d4540e22bad24e3fbc46582c8e606a77dac57fbee"
