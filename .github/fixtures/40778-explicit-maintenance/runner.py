@@ -1,0 +1,66 @@
+"""Replay the original Make entries and the component candidate on hosted service platforms."""
+import hashlib
+import json
+import os
+import platform
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import compare_providers as fixture
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def main():
+    scratch = Path(os.environ["RUNNER_TEMP"])
+    host = Path("consumer").resolve()
+    component = Path("component").resolve()
+    origin = json.loads((fixture.AREA / "inventory/originals.json").read_bytes())
+    inputs = json.loads((fixture.AREA / "draft.json").read_bytes())
+    for checkout, revision in ((host, origin["ordinary_source"]), (component, inputs["head"])):
+        assert subprocess.check_output(["git", "-C", checkout, "rev-parse", "HEAD"], text=True).strip() == revision
+    result = scratch / "explicit-maintenance-evidence"
+    result.mkdir()
+    archive = scratch / "trureturing-tools.tar.gz"
+    subprocess.run(["gh", "release", "download", origin["pin"]["version"], "-R",
+                    "the-omega-institute/trureturing-tools", "--pattern", archive.name, "--dir", scratch], check=True)
+    assert digest(archive) == origin["pin"]["sha256"]
+    # Use the host's own pins for the old CLI and distribution resolver.
+    config = host / ".config/mise/conf.d"
+    for filename in ("distribution.toml", "reg-workspace.toml", "reg-interface.toml", "chrono-pr.toml"):
+        subprocess.run(["mise", "-C", config, "install"], env={**os.environ,
+                       "MISE_TRUSTED_CONFIG_PATHS": str(host), "MISE_CEILING_PATHS": str(config.parent),
+                       "MISE_OVERRIDE_CONFIG_FILENAMES": filename}, check=True)
+    subprocess.run(["mise","-C",host/"Meta/worktree-run","install","http:chrono-worktree"], check=True,
+                   env={**os.environ, "MISE_TRUSTED_CONFIG_PATHS":str(host),"MISE_CEILING_PATHS":str(host/"Meta")})
+    target = scratch/"worker-target"
+    env = {**os.environ, "CARGO_TARGET_DIR": str(target)}
+    subprocess.run(["cargo","+stable","build","--release","--locked","--manifest-path",
+                    component/"crates/worktree/Cargo.toml"], env=env, check=True)
+    binary = target/"release/chrono-worktree"
+    fixture.BIN = binary
+    fixture.STORE = host
+    fixture.PACKAGE = archive
+    summaries = {}
+    for mode in ("archive", "guarded", "transition"):
+        output = result/mode
+        output.mkdir()
+        with tempfile.TemporaryDirectory(dir=scratch) as name:
+            fixture.exercise(Path(name).resolve(), mode, output)
+        data = json.loads((output/"verified.json").read_bytes())
+        summaries[mode] = {k: {n: obs.get(n) for n in ("status","requests_consumed")} for k,obs in data["reports"].items()}
+    assert summaries["archive"]["installed-run"] == summaries["transition"]["installed-run"]
+    assert summaries["transition"]["installed-run"]["requests_consumed"] == 3
+    assert summaries["transition"]["refusal"]["requests_consumed"] == 0
+    assert summaries["transition"]["restored"]["requests_consumed"] == 1
+    (result/"summary.json").write_text(json.dumps(dict(host=origin["ordinary_source"],component=inputs["head"],
+            system=platform.system(),machine=platform.machine(),worker_sha256=digest(binary),
+            old_archive=digest(archive),results=summaries),indent=2)+"\n")
+
+if __name__ == "__main__":
+    main()
