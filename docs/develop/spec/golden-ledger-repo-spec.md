@@ -998,7 +998,8 @@ CONTEXT.md(1 页)→ 各地层 `INDEX.md`(CI 从文件头 digest 行聚合)→ �
 | 摄入、查阅、覆盖或退役理论 atom | 在[理论源仓](https://github.com/the-omega-institute/trureturing-source-theories/tree/dev)运行相应 Make 目标 |
 | 快速 .NET 结构检查 | `make check-fast`（不验证 Lean 或完整准入） |
 | 基线到当前工作树的完整增量检查 | `make gate BASE=<40位commit-SHA>` |
-| .NET 构建 / 全量测试 | `make -C tools dotnet` / `make -C tools test` |
+| 完整 .NET 解决方案构建 | 在独立工具仓的固定提交运行 `make -C tools dotnet`。[获取固定源码并构建](../../CONTRIBUTING.md#build-the-managed-tools-solution) |
+| 全量测试 | `make -C tools test` |
 | 数学门 / 本地 CI 准入流程 | `make test` / `make gate` |
 | 建 PR | `make pr HEAD=<分支> MESSAGE=<消息文件>`（首行为标题；默认自动合并并等 required CI；`AUTO_MERGE=0` 关闭自动合并；`DRAFT=1` 创建草稿后直接返回；`pr-open` 同义） |
 | 等指定 PR 提交的 CI | `make pr-watch PR=<编号> HEAD_SHA=<40位commit-SHA>` |

@@ -284,6 +284,30 @@ the locked graph and builds the solution in Release with warnings treated as
 errors. The standalone and consumer-fixture jobs exercise the tests separately.
 [Tools build and release contract](https://github.com/the-omega-institute/trureturing-tools/blob/dev/README.md)
 
+From a fresh host checkout you can build the same solution directly from the
+published tools source. Run the following in the host root with
+`../trureturing-tools-build` available for a new checkout. The selected
+release (#229) has 51 C# projects. For the earlier 52-project release (#226),
+replace the first two assignments with the tag and commit in the table.
+
+```sh
+tools_tag=v0.1.1-pr.229.347.gae0a5e284599
+tools_commit=ae0a5e284599a346f13c5322746dcb4fe832145b
+git clone --quiet --depth 1 --branch "$tools_tag" https://github.com/the-omega-institute/trureturing-tools.git ../trureturing-tools-build &&
+  (cd ../trureturing-tools-build &&
+   test "$(git rev-parse HEAD)" = "$tools_commit" &&
+   make -C tools dotnet)
+```
+
+| Tools release | Git tag | Source commit | C# projects |
+| --- | --- | --- | --- |
+| #226 | `v0.1.1-pr.226.346.g0a658f91eff9` | `0a658f91eff9817229c49edb17493205a8c4a109` | 52 |
+| #229 | `v0.1.1-pr.229.347.gae0a5e284599` | `ae0a5e284599a346f13c5322746dcb4fe832145b` | 51 |
+
+The original host and standalone source checkouts both restored and built
+these solutions with SDK 10.0.404 on Linux ARM and macOS ARM.
+[Build records](https://github.com/the-omega-institute/trureturing/actions/runs/48055088900)
+
 To replay the 52-project solution build measured on macOS and Linux ARM, use a
 fresh worktree of the tools repository at the published source below. The ARM
 runs used .NET SDK 10.0.404. The project build uses C# 14 and targets .NET 10.
