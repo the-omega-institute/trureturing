@@ -106,5 +106,8 @@ internal sealed class BoxCounterexampleDocument : IScribeDocumentDefinition
                 H("Refutation of the family-wide power bound"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("The explicit family supplies every hypothesis of the closed specialization and rules out the required positive exponent. Applying the specialization to those hypotheses contradicts the negated big-O conclusion. The general assertion of Conjecture 3 implies the specialization, so the same family refutes it."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("baldi-kocvara-2026-conjecture-3"),
+                    ResolutionKind.Refuted)))));
 }

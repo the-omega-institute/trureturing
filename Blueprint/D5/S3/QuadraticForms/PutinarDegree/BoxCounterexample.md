@@ -216,6 +216,10 @@ Lean statement: `D5/S3/QuadraticForms/PutinarDegree/BoxCounterexample.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/PutinarDegree/BoxCounterexample.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/baldi-kocvara-2026-conjecture-3` (refuted) by `D5/S3/QuadraticForms/PutinarDegree/BoxCounterexample.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"baldi-kocvara-2026-conjecture-3","declaration_gid":"D5/S3/QuadraticForms/PutinarDegree/BoxCounterexample.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Lorenzo Baldi and Michal Kočvara (2026). *Conjectures in Real Algebra and Polynomial Optimization through High Precision Semidefinite Programming*. DOI: [10.48550/arXiv.2612.07255](https://doi.org/10.48550/arXiv.2612.07255). URL: <https://arxiv.org/abs/2612.07255v1>.

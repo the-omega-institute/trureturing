@@ -76,6 +76,8 @@ A single fixed family satisfying all hypotheses and the quantified strict violat
 - `D5/S3/QuadraticForms/PutinarDegree/BoxCounterexample.box_counterexample_exceeds_power` gives the strict violation with its three arbitrary positive bounds. The declaration `D5/S3/QuadraticForms/PutinarDegree/BoxCounterexample.exists_certificate_bound_of_is_big_o` derives an eventual certificate bound from the ordinary norm-based right-sided big-O.
 - `D5/S3/QuadraticForms/PutinarDegree/BoxCounterexample.baldi_kocvara_conjecture_3_counterexample` combines the hypotheses and the negated big-O conclusion in one theorem. The closed implication `D5/S3/QuadraticForms/PutinarDegree/BoxCounterexample.claim` specializes the published assertion to this fixed family, and `D5/S3/QuadraticForms/PutinarDegree/BoxCounterexample.result` proves its literal negation.
 
+The Reg binding for `box_kappa_eq_of_small` is validated. The designated result, `BoxCounterexample.result`, is exempt from the Reg audit. The remaining 50 support audits are recorded in [Reg audit issue #41801](https://github.com/the-omega-institute/trureturing/issues/41801).
+
 ## Triage
 
 The target is a first-tier named 2026 conjecture. The fixed-dimensional counterexample requires a parameter family and a substantive uniform bound exclusion at every finite degree cap.
