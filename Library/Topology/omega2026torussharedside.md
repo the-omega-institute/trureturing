@@ -373,6 +373,30 @@ the remaining five-dimensional support span with local maximum three.
 
 [Proof and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7504891865)
 
+### Exterior boundary rank at least three
+
+A comparison complex on seven ordinary labels and three pairwise
+nonadjacent apices, with at most two triangles avoiding the apices,
+has toral area image of rank at most one. With at most two apices,
+the image vanishes by Euler characteristic and edge incidences.
+For three apices, a face-minimal carrier of two independent areas
+would have ten vertices and twenty-six faces. The four avoidable
+ordinary labels have cyclic links. Repeated avoidance lines force
+exterior degree three by the sixteen-face lower bound on eight
+vertices, and singleton avoidance lines have at most three
+possible ordinary neighbours. Their cyclic links therefore
+alternate, forcing both exterior triangles onto the same three labels.
+
+At exterior boundary rank at most two, select independent chart
+lifts. The vanishing for two apices makes every union of two stars
+class independent. The area requirement forces seven independent
+lifts of class rank four, with graph a seven-cycle or a disjoint
+triangle and square. Three independent hosts cover six slots in
+either graph. Their class relations give two independent toral
+areas in the same three-apex comparison, a contradiction.
+
+[Proof, independent review and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7505639817)
+
 If a period coloop has a coordinate direction outside the triple
 radical, deleting its endpoints leaves at least five nonflat
 neighbour edges. All four bare edges of its universal punctured
