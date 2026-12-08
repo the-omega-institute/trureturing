@@ -43,73 +43,104 @@ private theorem rejected_law (rhs : Statistic) (good : (arena rhs).Law actual) :
   change (1 : ℤ) = fix (1 : Perm (Fin 1)) 0 - fix (1 : Perm (Fin 1)) 0 at bad
   omega
 
-private def family (rhs : Statistic) (good : (arena rhs).Law actual) :
-    Registration (arena rhs) (∀ {n : ℕ} (p : Perm (Fin (n + 1))),
-      fix p 0 - fix p (Fin.last n) = rhs p) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨good, rejected, rejected_law rhs good⟩
-  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
-    (arena rhs).Law actual rejected (rejected_law rhs good)
-  dependence := dependence
-
 private def rhs3 : Statistic := fun {n} p =>
   -fix p (Fin.last n) - lastToFirst p -
     (-fix (foatic rotation complement p) (Fin.last n) - lastToFirst (foatic rotation complement p))
 
-def family3 : Registration (arena rhs3) (type_of% @table4_row3) :=
-  family rhs3 @table4_row3
+private abbrev arena3 : Arena := arena rhs3
+
+def family3 : Registration arena3 (type_of% @table4_row3) where
+  actual := realize signature (fun _ n p => fix p 0 - fix p (Fin.last n)) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@table4_row3, rejected, rejected_law rhs3 @table4_row3⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena3.Law actual rejected (rejected_law rhs3 @table4_row3)
+  dependence := dependence
 
 private def rhs4 : Statistic := fun {n} p =>
   fix p 0 + lastToFirst p -
     (fix (foatic rotation reversal p) 0 + lastToFirst (foatic rotation reversal p))
 
-def family4 : Registration (arena rhs4) (type_of% @table4_row4) :=
-  family rhs4 @table4_row4
+private abbrev arena4 : Arena := arena rhs4
+
+def family4 : Registration arena4 (type_of% @table4_row4) where
+  actual := realize signature (fun _ n p => fix p 0 - fix p (Fin.last n)) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@table4_row4, rejected, rejected_law rhs4 @table4_row4⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena4.Law actual rejected (rejected_law rhs4 @table4_row4)
+  dependence := dependence
 
 private def rhs7 : Statistic := fun {n} p =>
   fix p 0 - fix (foatic antidiagonal Equiv.symm p) 0
 
-def family7 : Registration (arena rhs7) (type_of% @table4_row7) :=
-  family rhs7 @table4_row7
+private abbrev arena7 : Arena := arena rhs7
+
+def family7 : Registration arena7 (type_of% @table4_row7) where
+  actual := realize signature (fun _ n p => fix p 0 - fix p (Fin.last n)) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@table4_row7, rejected, rejected_law rhs7 @table4_row7⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena7.Law actual rejected (rejected_law rhs7 @table4_row7)
+  dependence := dependence
 
 private def rhs7_alternate : Statistic := fun {n} p =>
   -fix p (Fin.last n) - (-fix (foatic antidiagonal Equiv.symm p) (Fin.last n))
 
-def family7_alternate : Registration (arena rhs7_alternate) (type_of% @table4_row7_alternate) :=
-  family rhs7_alternate @table4_row7_alternate
+private abbrev arena7_alternate : Arena := arena rhs7_alternate
+
+def family7_alternate : Registration arena7_alternate (type_of% @table4_row7_alternate) where
+  actual := realize signature (fun _ n p => fix p 0 - fix p (Fin.last n)) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@table4_row7_alternate, rejected, rejected_law rhs7_alternate @table4_row7_alternate⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena7_alternate.Law actual rejected (rejected_law rhs7_alternate @table4_row7_alternate)
+  dependence := dependence
 
 private def rhs8 : Statistic := fun {n} p =>
   -fix p (Fin.last n) - oneCycle p -
     (-fix (foatic complement rotation p) (Fin.last n) - oneCycle (foatic complement rotation p))
 
-def family8 : Registration (arena rhs8) (type_of% @table4_row8) :=
-  family rhs8 @table4_row8
+private abbrev arena8 : Arena := arena rhs8
+
+def family8 : Registration arena8 (type_of% @table4_row8) where
+  actual := realize signature (fun _ n p => fix p 0 - fix p (Fin.last n)) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@table4_row8, rejected, rejected_law rhs8 @table4_row8⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena8.Law actual rejected (rejected_law rhs8 @table4_row8)
+  dependence := dependence
 
 private def rhs9 : Statistic := fun {n} p =>
   fix p 0 + oneCycle p -
     (fix (foatic reversal rotation p) 0 + oneCycle (foatic reversal rotation p))
 
-def family9 : Registration (arena rhs9) (type_of% @table4_row9) :=
-  family rhs9 @table4_row9
+private abbrev arena9 : Arena := arena rhs9
 
-private def attach (rhs : Statistic)
-    {claim : Prop} (proof : claim) (realized : Registration (arena rhs) claim)
-    (unitName realizationName : Lean.Name) :
-    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      proof (Realization signature) Unit Unit where
-  unitName := unitName
-  realizationName := realizationName
+def family9 : Registration arena9 (type_of% @table4_row9) where
+  actual := realize signature (fun _ n p => fix p 0 - fix p (Fin.last n)) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@table4_row9, rejected, rejected_law rhs9 @table4_row9⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena9.Law actual rejected (rejected_law rhs9 @table4_row9)
+  dependence := dependence
+
+def registration3 : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@table4_row3) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.unit3
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.family3
   realizationSource := none
   generated := false
-  arena := .source ⟨arena rhs⟩
-  objectArena := .source ⟨arena rhs⟩
+  arena := .source ⟨arena3⟩
+  objectArena := .source ⟨arena3⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source (arena rhs) ⟨realized⟩
+  realization := .source arena3 ⟨family3⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature actual.readout actual.anchor)
+  readout := some (realize signature (fun _ n p => fix p 0 - fix p (Fin.last n))
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -128,40 +159,174 @@ private def attach (rhs : Statistic)
   familyRecord := none
   options := #[]
 
-def registration3 : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@table4_row3) (Realization signature) Unit Unit :=
-  attach rhs3 (@table4_row3) family3
-    `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.unit3
-    `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.family3
-
 def registration4 : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@table4_row4) (Realization signature) Unit Unit :=
-  attach rhs4 (@table4_row4) family4
-    `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.unit4
+    (@table4_row4) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.unit4
+  realizationName :=
     `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.family4
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena4⟩
+  objectArena := .source ⟨arena4⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena4 ⟨family4⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ n p => fix p 0 - fix p (Fin.last n))
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 
 def registration7 : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@table4_row7) (Realization signature) Unit Unit :=
-  attach rhs7 (@table4_row7) family7
-    `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.unit7
+    (@table4_row7) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.unit7
+  realizationName :=
     `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.family7
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena7⟩
+  objectArena := .source ⟨arena7⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena7 ⟨family7⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ n p => fix p 0 - fix p (Fin.last n))
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 
 def registration7_alternate : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@table4_row7_alternate) (Realization signature) Unit Unit :=
-  attach rhs7_alternate (@table4_row7_alternate) family7_alternate
-    `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.unit7_alternate
+    (@table4_row7_alternate) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.unit7_alternate
+  realizationName :=
     `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.family7_alternate
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena7_alternate⟩
+  objectArena := .source ⟨arena7_alternate⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena7_alternate ⟨family7_alternate⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ n p => fix p 0 - fix p (Fin.last n))
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 
 def registration8 : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@table4_row8) (Realization signature) Unit Unit :=
-  attach rhs8 (@table4_row8) family8
-    `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.unit8
+    (@table4_row8) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.unit8
+  realizationName :=
     `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.family8
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena8⟩
+  objectArena := .source ⟨arena8⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena8 ⟨family8⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ n p => fix p 0 - fix p (Fin.last n))
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 
 def registration9 : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@table4_row9) (Realization signature) Unit Unit :=
-  attach rhs9 (@table4_row9) family9
-    `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.unit9
+    (@table4_row9) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.unit9
+  realizationName :=
     `Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour.family9
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena9⟩
+  objectArena := .source ⟨arena9⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena9 ⟨family9⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ n p => fix p 0 - fix p (Fin.last n))
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 
 end Reg.D5.S3.Combinatorics.FundamentalBijection.MaoFoaticTableFour

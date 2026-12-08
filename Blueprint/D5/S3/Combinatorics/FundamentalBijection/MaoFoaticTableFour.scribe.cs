@@ -23,7 +23,7 @@ internal sealed class MaoFoaticTableFourDocument : IScribeDocumentDefinition
             Row("7", "Rotated inverse–inversion", "table4_row7", F.Id("D"), F.Id("I"), A,
                 "Inversion preserves both fixed endpoints. Rotation of the inverted word exchanges them, and the Foata bijection preserves the two corresponding endpoint conditions."),
             Row("7", "Rotated inverse–inversion, alternate function", "table4_row7_alternate",
-                F.Id("D"), F.Id("I"), MinusB,
+                F.Id("D"), F.Id("I"), p => Paren(MinusB(p)),
                 "The same action exchanges both endpoint indicators, so the negative of the last indicator also gives the signed difference in the caption.", alternate: true),
             Row("8", "Complement–rotation", "table4_row8", F.Id("C"), Rotation(), MinusBE,
                 "The Foata word starts with N exactly when there is one cycle. Complement exchanges the first-letter conditions for 1 and N. The outer rotation sends the first fixed-point condition to the last and preserves the cycle count by conjugation."),
@@ -42,30 +42,32 @@ internal sealed class MaoFoaticTableFourDocument : IScribeDocumentDefinition
             AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(proof))),
             DescribeRole.Theorem, alternate ? null : new OpenProblemResolutionClaim(
                 ProblemSlugRef.Create("mao-2026-foatic-table4-row" + number),
-                ResolutionKind.Proved));
+                ResolutionKind.Proved,
+                number == "7" ? [DeclarationHandle.Create(Prefix + "table4_row7_alternate")] : []));
 
     private static Formula Identity(Formula inner, Formula outer, Func<Formula, Formula> function)
     {
         var inverseFoata = new Formula.Power(F.Id("F"), new Formula.Negate(D(1)));
-        var composition = Parenthesized(Seq(outer, Sp, Circ, Sp, inverseFoata, Sp, Circ, Sp,
+        var composition = Paren(Seq(outer, Sp, Circ, Sp, inverseFoata, Sp, Circ, Sp,
             inner, Sp, Circ, Sp, F.Id("F")));
-        var image = Seq(composition, Parenthesized(Pi));
+        var image = Seq(composition, Paren(Pi));
         var identity = new Formula.Relation(Subtract(A(Pi), B(Pi)),
             FormulaRelationOperator.Equal, Subtract(function(Pi), function(image)));
         return Disp(Seq(Forall, Sp, F.Id("N"), Sp, Ge, Sp, D(1), Comma, Sp, Forall, Sp,
             Pi, Sp, InMacro, Sp, new Formula.Subscript(F.Id("S"), F.Id("N")), Comma, Sp, identity));
     }
 
+    private static Formula Paren(Formula body) => Seq(Open, body, Close);
     private static Formula Rotation() => new Formula.Power(F.Id("Q"), D(2));
     private static Formula A(Formula p) => new Formula.Apply(F.Id("A"), [p]);
     private static Formula B(Formula p) => new Formula.Apply(F.Id("B"), [p]);
     private static Formula K(Formula p) => new Formula.Apply(F.Id("K"), [p]);
     private static Formula E(Formula p) => new Formula.Apply(F.Id("E"), [p]);
     private static Formula MinusB(Formula p) => new Formula.Negate(B(p));
-    private static Formula MinusBK(Formula p) => Parenthesized(Subtract(MinusB(p), K(p)));
-    private static Formula PlusAK(Formula p) => Parenthesized(Add(A(p), K(p)));
-    private static Formula MinusBE(Formula p) => Parenthesized(Subtract(MinusB(p), E(p)));
-    private static Formula PlusAE(Formula p) => Parenthesized(Add(A(p), E(p)));
+    private static Formula MinusBK(Formula p) => Paren(Subtract(MinusB(p), K(p)));
+    private static Formula PlusAK(Formula p) => Paren(Add(A(p), K(p)));
+    private static Formula MinusBE(Formula p) => Paren(Subtract(MinusB(p), E(p)));
+    private static Formula PlusAE(Formula p) => Paren(Add(A(p), E(p)));
     private static Formula Add(Formula a, Formula b) =>
         new Formula.Binary(a, FormulaBinaryOperator.Add, b);
     private static Formula Subtract(Formula a, Formula b) =>
