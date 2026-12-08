@@ -42,7 +42,7 @@ internal sealed class WeightedCycleGramDocument : IScribeDocumentDefinition
             Node("raw_cycle_invariants", "Positivity and rank in any gauge",
                 "The diagonal unitary congruence preserves positive semidefiniteness and rank, so the path-gauge criterion applies to the original labelled cycle."),
             Node("phase_exists_and_tight", "Existence and a singleton phase",
-                "A unit phase is feasible exactly when B is positive definite, both residual diagonals are nonnegative, and st is at least (d − ρ)². Under the path and diagonal hypotheses, equality gives exactly the phase σ, including when both diagonals are positive."),
+                "There exists a feasible unit phase exactly when B is positive definite, both residual diagonals are nonnegative, and st is at least (d − ρ)². Under the path and diagonal hypotheses, equality gives exactly the phase σ, including when both diagonals are positive."),
             Paragraph(Text("Chien and Waldron (arXiv:1312.5393, Example 2.5 and Sections 3–4) give an equal-modulus cycle family and spanning-tree normalization. Reff (arXiv:1110.4554, Theorem 5.1) gives the unit-gain cycle spectrum, which also treats the equal-modulus Gram spectrum by shifting and scaling. Samanta and Kannan (arXiv:2101.11558, Theorem 4.1) give the weighted gain Sachs formula and thus the characteristic-polynomial phase term. The Schur analysis here gives exact feasibility with prescribed zero nonedges at arbitrary labelled moduli and constructs the full rank n − 2 family at every length.")))));
 
     private static DocumentBlock Node(string name, string title, string prose,
