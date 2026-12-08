@@ -77,6 +77,52 @@ private theorem unique_at (ms : List (V × ℕ)) (sorted : ms.Pairwise (fun p q 
     · exact ((head _ hu).ne (by rw [←eq'])).elim
     · exact ih tail hu hv
 
+omit [DecidableEq V] in
+theorem mark_limit (es : List (V × V)) {v : V} {i : ℕ} (h : (v,i) ∈ schedule 0 es) :
+    i ≤ 3*es.length := by simpa using (range_marks 0 es h).2
+
+/-- Original vertex, if any, marked at the given prefix position. -/
+def site (es : List (V × V)) (i : ℕ) : Option V :=
+  ((schedule 0 es).find? (fun p => p.2 == i)).map Prod.fst
+
+omit [DecidableEq V] in
+theorem site_mark (es : List (V × V)) {v : V} {i : ℕ} (h : (v,i) ∈ schedule 0 es) :
+    site es i=some v := by
+  unfold site
+  cases eq : (schedule 0 es).find? (fun p => p.2 == i) with
+  | none => exact ((List.find?_eq_none.mp eq _ h) (by simp)).elim
+  | some q =>
+    obtain ⟨u,j⟩ := q
+    have same : j=i := by simpa using List.find?_some eq
+    subst j
+    simp [unique_at _ (ordered 0 es) (List.mem_of_find?_eq_some eq) h]
+
+omit [DecidableEq V] in
+theorem site_zero (es : List (V × V)) : site es 0=none := by
+  unfold site
+  rw [List.find?_eq_none.mpr (fun p h => by have := (range_marks 0 es h).1; simp; omega)]
+  rfl
+
+omit [DecidableEq V] in
+/-- The two vertex occurrences belonging to one edge of the input. -/
+theorem edge_sites (es : List (V × V)) {j : ℕ} (hj : j<es.length) :
+    (es[j].1,3*j+2) ∈ schedule 0 es ∧ (es[j].2,3*j+3) ∈ schedule 0 es := by
+  have aux (base : ℕ) (xs : List (V × V)) {k : ℕ} (hk : k<xs.length) :
+      (xs[k].1,base+3*k+2) ∈ schedule base xs ∧
+      (xs[k].2,base+3*k+3) ∈ schedule base xs := by
+    induction xs generalizing k base with
+    | nil => simp at hk
+    | cons e xs ih =>
+      obtain ⟨u,v⟩ := e
+      cases k with
+      | zero => simp [schedule]
+      | succ k =>
+        have tailMarks := ih (base+3) (k:=k) (by simpa using hk)
+        simpa [schedule, Nat.mul_succ, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
+          And.intro (List.mem_cons_of_mem (u,base+2) (List.mem_cons_of_mem (v,base+3) tailMarks.1))
+            (List.mem_cons_of_mem (u,base+2) (List.mem_cons_of_mem (v,base+3) tailMarks.2))
+  simpa using aux 0 es hj
+
 private theorem marked (base : ℕ) (es : List (V × V)) (v : V) :
     v ∈ vertices es ↔ ∃ i, (v,i) ∈ schedule base es := by
   induction es generalizing base with
