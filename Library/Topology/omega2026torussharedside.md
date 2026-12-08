@@ -64,6 +64,17 @@ eight exterior endpoints.
 
 [Five-edge proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7496305934)
 
+With exactly five bare edges and localization rank three,
+a retained period line is impossible. The rank-eight census
+checks all 13,850,146 circuit-generated kernels with that
+retained dimension. The area test leaves 19,088 candidates
+in 520 closure representatives. For every one, each circuit
+type set supplying the required area has four pairwise
+incompatible types. They need eight actual neighbour labels.
+The independent replay covers all raw area survivors.
+
+[Five-bare retained-line proof, independent review and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7499741679)
+
 The nonbare exterior graph is connected. If it were disconnected,
 all eight independent actual triangle boundaries would lie on six
 labels. Their period image would lie in a plane, giving the one-label
