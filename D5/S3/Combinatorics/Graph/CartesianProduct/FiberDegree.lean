@@ -106,7 +106,7 @@ theorem sum_card_selected_neighbors_boxProd_fiber (S : Finset (α × β)) (a : �
 /-- Inclusion–exclusion in the factor graph lower-bounds the cross-fiber degree
 contribution using just the sizes of the occupied fibers. -/
 theorem fiber_overlap_bound_of_degree_le (S : Finset (α × β)) (a : α) (d : ℕ)
-    (hdegree : ∀ b ∈ selectedFiber S a, ((G □ H).neighborFinset (a,b) ∩ S).card ≤ d) :
+    (hdegree : ∀ b ∈ selectedFiber S a, ((G □ H).neighborFinset (a, b) ∩ S).card ≤ d) :
     (∑ b ∈ selectedFiber S a, (H.neighborFinset b ∩ selectedFiber S a).card) +
       (∑ a' ∈ G.neighborFinset a,
         ((selectedFiber S a).card + (selectedFiber S a').card - Fintype.card β)) ≤
@@ -124,5 +124,56 @@ theorem fiber_overlap_bound_of_degree_le (S : Finset (α × β)) (a : α) (d : �
       (sum_card_selected_neighbors_boxProd_fiber G H S a).symm
     _ ≤ ∑ _b ∈ selectedFiber S a, d := Finset.sum_le_sum hdegree
     _ = _ := by simp
+
+/-- A regular selected region with even exterior degrees has an exact fiber
+degree budget. An exterior point of odd internal degree forces one external
+incidence, with all remaining exterior incidences occurring in pairs. -/
+theorem fiber_degree_sum_eq_of_exterior_even (S : Finset (α × β)) (a : α) (d : ℕ)
+    (hregular : ∀ b ∈ selectedFiber S a, ((G □ H).neighborFinset (a,b) ∩ S).card = d)
+    (heven : ∀ b ∉ selectedFiber S a, ((G □ H).neighborFinset (a,b) ∩ S).card % 2 = 0) :
+    let F := selectedFiber S a
+    let innerDegree := fun b => (H.neighborFinset b ∩ F).card
+    let outerDegree := fun b => ((G.neighborFinset a).filter fun a' => (a',b) ∈ S).card
+    let exterior := Finset.univ \ F
+    (∑ a' ∈ G.neighborFinset a, (selectedFiber S a').card) + (∑ b ∈ F, innerDegree b) =
+      F.card * d + (exterior.filter fun b => innerDegree b % 2 = 1).card +
+        2 * ∑ b ∈ exterior, outerDegree b / 2 := by
+  dsimp only
+  let F := selectedFiber S a
+  let innerDegree := fun b => (H.neighborFinset b ∩ F).card
+  let outerDegree := fun b => ((G.neighborFinset a).filter fun a' => (a',b) ∈ S).card
+  let exterior : Finset β := Finset.univ \ F
+  change (∑ a' ∈ G.neighborFinset a, (selectedFiber S a').card) +
+      (∑ b ∈ F, innerDegree b) =
+    F.card * d + (exterior.filter fun b => innerDegree b % 2 = 1).card +
+      2 * ∑ b ∈ exterior, outerDegree b / 2
+  have hcross : ∑ a' ∈ G.neighborFinset a, (selectedFiber S a').card =
+      ∑ b : β, outerDegree b := by
+    simp_rw [selectedFiber, outerDegree, Finset.card_filter]
+    rw [Finset.sum_comm]
+  have hpart : (∑ b ∈ exterior, outerDegree b) + (∑ b ∈ F, outerDegree b) =
+      ∑ b : β, outerDegree b :=
+    Finset.sum_sdiff (Finset.subset_univ F)
+  have hselected : (∑ b ∈ F, innerDegree b) + (∑ b ∈ F, outerDegree b) =
+      F.card * d := by
+    rw [← Finset.sum_add_distrib]
+    calc
+      _ = ∑ _b ∈ F, d := by
+        apply Finset.sum_congr rfl
+        intro b hb
+        exact (selected_neighbors_split G H S a b).symm.trans (hregular b hb)
+      _ = _ := by simp
+  have hexterior : ∑ b ∈ exterior, outerDegree b =
+      (exterior.filter fun b => innerDegree b % 2 = 1).card +
+        2 * ∑ b ∈ exterior, outerDegree b / 2 := by
+    rw [Finset.card_filter, two_mul, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro b hb
+    have hnot : b ∉ F := (Finset.mem_sdiff.mp hb).2
+    have hparity : (innerDegree b + outerDegree b) % 2 = 0 := by
+      rw [← selected_neighbors_split G H S a b]
+      exact heven b hnot
+    split_ifs <;> omega
+  omega
 
 end SimpleGraph
