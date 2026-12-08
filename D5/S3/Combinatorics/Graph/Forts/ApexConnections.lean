@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Graph/Forts/ApexConnections
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Forts/ApexConnections
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
