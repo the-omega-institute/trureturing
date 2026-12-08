@@ -74,8 +74,9 @@ internal sealed class BoyerProblemOneDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Boyer, Kuenzel, Lyle and Pellico posed Problem 1 and gave the Hall characterization " +
                         "in Theorem 6 for connected graphs with k ≥ 2 and n ≥ 3k. " +
-                        "The formal proof of the larger range uses Mathlib's Tutte " +
-                        "theorem and the construction developed in repository issue 41540."))),
+                        "The formal proof uses Mathlib's Tutte theorem to obtain a tight deletion set. " +
+                        "Simultaneous exposure of vertices by maximum matchings forces each remaining " +
+                        "component to be a singleton."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("boyer-kuenzel-lyle-pellico-2025-problem-one"), ResolutionKind.Proved)))));

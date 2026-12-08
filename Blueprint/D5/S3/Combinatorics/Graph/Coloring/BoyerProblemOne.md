@@ -60,7 +60,7 @@ In the reverse direction, for j ≤ k every j-colorable set lies inside A togeth
 
 At the lower boundary, the connected cycle C₅ has k = 2 and n = 2k + 1. Every maximal independent set has size two because no vertex dominates the cycle and no three vertices are independent. Deleting any vertex gives a bipartite path, and the whole odd cycle requires a third color, which can be used on the deleted vertex. Thus the maximal orders are (2, 4, 5) and the chromatic number is three. The complement is also a five-cycle, whose independence number is two, so it has no independent side of size three as required by the Hall partition.
 
-Boyer, Kuenzel, Lyle and Pellico posed Problem 1 and gave the Hall characterization in Theorem 6 for connected graphs with k ≥ 2 and n ≥ 3k. The formal proof of the larger range uses Mathlib's Tutte theorem and the construction developed in repository issue 41540.
+Boyer, Kuenzel, Lyle and Pellico posed Problem 1 and gave the Hall characterization in Theorem 6 for connected graphs with k ≥ 2 and n ≥ 3k. The formal proof uses Mathlib's Tutte theorem to obtain a tight deletion set. Simultaneous exposure of vertices by maximum matchings forces each remaining component to be a singleton.
 
 ## References
 
