@@ -56,10 +56,36 @@ For a difference of total variation T, its positive and negative parts each have
 
 For example, distribute 3/5 of the mass uniformly over the twelve entries outside one binary cut cell and 2/5 uniformly over all sixteen entries. Every single-label probability is at least 1/5, and the chosen cut cell has probability 1/10. The other cut cells have probabilities at least 1/10, so the maximum variation is 2/5.
 
+**Theorem 1.5 (The coefficient of a table difference).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.coefficient_sub`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.coefficient_sub` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Subtract the two table coefficients to get the coefficient of the table difference. This lets equal readouts become zero constraints on a signed table.
+
+**Theorem 1.6 (The nullspace of the prescribed cyclic measurements).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.cyclic_readout_kernel_iff`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.cyclic_readout_kernel_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A signed table has zero row, column, XOR and selected cyclic coefficients exactly when it is constant on each of the four unmeasured-character blocks and the sum of those four constants is zero. This identifies every displacement in a fixed-record fiber.
+
 ## References
 
+- Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.coefficient_sub`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.cyclic_exact_fixed_law_diameter`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.cyclic_exact_readout_sharp`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.cyclic_readout_kernel_iff`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.fixed_readout_sharp`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.two_exact_readouts_obstruction`
 - Dependency: [D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingUnequalCuts](PauliCouplingUnequalCuts.md)

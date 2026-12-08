@@ -397,6 +397,118 @@ areas in the same three-apex comparison, a contradiction.
 
 [Proof, independent review and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7505639817)
 
+### Four neighbour periods and exclusion of boundary rank three
+
+If the neighbour periods span at most three dimensions, a
+detecting direction vanishes on the mark together with its seven
+neighbours in the chosen block. The complementary block with the
+exterior carries a detecting triple. Its three independent
+matching periods make the associated localizations individually
+bounding, so the common-line bound for their corrected cone
+areas contradicts the rank-three contraction.
+
+Thus the neighbour periods span four dimensions. The signed
+boundary identity bounds the class rank by three, and the triple
+radical supplies a nonzero relation among the seven corrected
+lifts. With at most six independent lifts, the two-star bound
+leaves one chart graph with five lifts of class rank two and
+eight graphs with six lifts of class rank three. At exterior
+boundary rank at most three, the two-apex incidence bound makes
+the area difference vanish, so a union of two stars covers at
+most the class rank in independent slots. Every remaining chart
+graph violates this sharper bound.
+
+[Proof, independent review and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7505986095)
+
+### Boundary rank four is excluded
+
+Fix a common basis of four exterior triangles for the two-apex
+comparisons. Every nonzero comparison has an eight- or nine-vertex
+torus carrier using all four triangles, with a Hamiltonian link at
+each apex. Fix an apex shared by two carriers. The ordinary graph
+of either carrier is the union of its link at the shared apex and
+the edges of the four exterior triangles. Any other ordinary edge
+could occur in only one face, at the opposite apex.
+
+Subtract the coboundary of the shared spoke potential from the
+ordinary period cochain. This makes both links zero. Each edge of
+the four triangles closes to a cycle by a path in either link, so
+the two ordinary graphs have identical period spans. Attaching the
+two apex disks gives a surjection on torus first homology from the
+ordinary part. Each carrier therefore has the same two-dimensional
+period plane and the same area line. An independent exact replay of
+the nine face patterns and 30 labelled carrier types also verifies
+this common line property.
+
+An apex whose selected degree equals the chart class rank gives
+three independent areas by subtracting the class expression on
+its star from each of the three other slots. This contradicts the
+common line. The only remaining graph has six slots, class rank
+three and maximum degree two. At least five vertices have degree
+two, and the complement on those vertices is connected. Each
+complement edge gives a nonzero two-star area. Connectivity
+propagates one line through all such comparisons. Injectivity of
+the corrected area map on class relations forces that line's
+relation to be supported on the intersection of their two-star
+unions. The intersection contains at most one slot, whose class
+is nonzero. This excludes the remaining graph.
+
+[Proof, exact replay and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7506632845)
+
+### Boundary rank five is excluded
+
+Use the same basis of five exterior faces in all two-apex
+comparisons. A face-minimal detecting carrier is a torus using
+four exterior faces, a torus with five exterior faces missing one apex spoke,
+or a carrier with five exterior faces and one spoke of face degree four.
+In the last case pair its face sides by the two cycles of the
+branching apex link and split vertices by link components.
+The resulting surface is connected, and its fundamental class
+maps to the original cycle. If the vertex count increases by
+\(k\), its Euler characteristic is \(k-1\). The branching apex
+splits and the nonzero toral image forces \(k=1\), so the surface
+is a torus and the other apex has connected link.
+
+For two carriers sharing an apex, quotient the exterior cycle
+space by the five face boundaries, all cycles of the union of
+the shared links and the cycles of each opposite link. The
+actual cochain kills all of these cycles. The ordinary cycle
+spaces surject onto the normalized carrier homologies after
+attaching their apex disks, so their projected two-planes
+determine the two area lines whenever both areas are nonzero.
+
+The exact rational check covers all 97 exterior closure orbits
+and 45,760 assignments of a shared apex to two distinct carriers
+whose exterior faces fit in a common independent basis. Independent
+boundary-matrix computations find 4,601 assignments in which both
+period planes have rank two. Their joint rank is two in every
+case, and identical carrier types already have the same period
+plane. Thus all nonzero two-star areas incident to one apex
+have a common line. The chart graph argument at rank four
+excludes such a line. This completes the exterior-boundary-rank
+exclusions in the seven-edge flat-neighbour branch.
+
+[Proof, independent replay and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7506815266)
+
+### Boundary rank six is excluded
+
+The actual cycle images span the five-dimensional period kernel.
+A coherent rank-three apex support gives three independent
+fundamental circuits after bridge removal. Extend its image by
+every projective two-plane generated by quotient circuit
+directions. Each preimage gives every eligible circuit ray in
+that kernel, and the exact replay retains every representative.
+
+Across 366 exterior closures, the exact area screen checks
+500,318,706 extensions counting repeats and retains 8,136,766
+distinct candidates counted per closure. All fail the two-host
+test, with zero arithmetic fallbacks. An independent rational
+replay verifies the graph witnesses, selected complete quotient
+extensions and their endpoint searches. The boundary-rank-four and rank-five exclusions above
+complete the flat-neighbour branch.
+
+[Proof, exact replay and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7506046773)
+
 If a period coloop has a coordinate direction outside the triple
 radical, deleting its endpoints leaves at least five nonflat
 neighbour edges. All four bare edges of its universal punctured
@@ -438,6 +550,45 @@ independent exterior boundary. The six-label planar carrier is
 excluded by the signed area correction at the omitted label.
 
 [Complete proof and exact replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7467261683)
+
+### Boundary rank at least six at seven nonflat edges
+
+For one actual nonflat neighbour triangle, the cyclic side
+localizations have the same exterior boundary. Differences
+of two sides are closed and coherent at their common endpoint.
+The resulting six effective periods span rank four when the
+triangle has two nonflat sides or a rank-two period plane. The
+signed cap gives class rank at most two and at least three
+independent corrected areas. Each difference has one certified
+host, and each ordinary slot has two. If the class rank is two,
+five independent slots require at least eight host incidences
+on seven labels. Thus one star spans the class space. If the
+class rank is one, any occupied star spans it. This gives
+independent two-apex areas through the same apex, contrary to
+the shared-apex bound at exterior boundary rank at most five.
+For a collinear three-side triangle, restrict the cap to the
+annihilator of its line. The remaining ordinary slots have
+class rank at most one and generate at least two independent
+areas, giving the same contradiction.
+
+For two actual nonflat triangles sharing a nonflat edge, kill
+its period and place its endpoints first. Each triangle supplies
+at most one closed difference from its two unshared sides.
+The effective period rank is three with at most four slots.
+If the nonflat sides are disjoint, the compatible local orders
+and annihilator restrictions give five effective slots of rank
+four, or at most three of rank three after killing a collinear
+three-side triangle. In the case of a collinear three-side
+triangle with a disjoint two-side triangle, killing both lines
+already forces class rank zero and a nonzero corrected area.
+In every case the class rank is at most one and the correction
+forces the same one-apex or shared-apex contradiction.
+
+The at-most-two-triangle bound and the flat-neighbour exclusion
+therefore restrict the remaining seven-edge case to one or two
+actual nonflat triangles and exterior boundary rank at least six.
+
+[Proof, independent review and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7507135686)
 
 ## Alignment of a shared triangle period
 
