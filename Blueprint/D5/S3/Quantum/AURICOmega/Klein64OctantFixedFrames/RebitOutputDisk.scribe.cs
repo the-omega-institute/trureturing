@@ -12,7 +12,8 @@ internal sealed class RebitOutputDiskDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(
                     "D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitOutputDisk.reaches_iff_disk"),
                 H("The reachable X and Z components form a closed disk"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/QuantumStates/wootters2012entanglementsharing")),
                 Blocks(
                     Paragraph(Text(
                         "Take at least two rebits and fix all initial real rank-one product statistics "
@@ -30,9 +31,7 @@ internal sealed class RebitOutputDiskDocument : IScribeDocumentDefinition
                         + "The bound is attained by one rank-two Wootters block and one uniform block. "
                         + "Their product statistics agree with the uniform state. Mix the attaining "
                         + "state with the uniform state to fill the radii, and conjugate by a real "
-                        + "orthogonal matrix on the first site to obtain every direction. The Wootters "
-                        + "states are from Entanglement Sharing in Real-Vector-Space Quantum Theory, "
-                        + "equations (21)–(24), DOI 10.1007/s10701-010-9488-1."))),
+                        + "orthogonal matrix on the first site to obtain every direction."))),
                 DescribeRole.Theorem)),
         []));
 }

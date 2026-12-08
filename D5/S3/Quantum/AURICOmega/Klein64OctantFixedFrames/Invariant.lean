@@ -230,7 +230,10 @@ noncomputable def normalization (c : ℝ) (frame : Frame) : ℝ :=
   (retain c frame * retain c frame).trace
 
 noncomputable def nextFrame (c : ℝ) (frame : Frame) : Frame :=
-  (normalization c frame)⁻¹ • (retain c frame * retain c frame)
+  nextMatrix c frame
+
+private theorem nextFrame_eq (c : ℝ) (frame : Frame) :
+    nextFrame c frame = (normalization c frame)⁻¹ • (retain c frame * retain c frame) := rfl
 
 noncomputable def addressProbability (c : ℝ) (frame : Frame) (i j : Slot) : ℝ :=
   (retain c frame i j)^2 / normalization c frame
@@ -304,7 +307,7 @@ theorem normalized_sector_recurrence (c : ℝ) (u v : Sector) :
     normalization c (combineSectors u v) = z ∧
       nextFrame c (combineSectors u v) = combineSectors (z⁻¹ • (u₁*u₁)) (z⁻¹ • (v₁*v₁)) := by
   dsimp only
-  simp only [normalization,nextFrame,retain_combine,combine_mul,combine_trace,combine_smul,
+  simp only [nextFrame_eq,normalization,retain_combine,combine_mul,combine_trace,combine_smul,
     and_self]
 
 /-- The four ordered orbit pairs each have one probability for matching labels
@@ -329,7 +332,7 @@ theorem normalized_beat_density (c : ℝ) (frame : Frame) (symmetry : Permutatio
       (nextFrame c frame).trace = 1) ↔ retain c frame ≠ 0 := by
   constructor
   · rintro ⟨_,_,trace⟩ zero
-    simp [nextFrame, normalization, zero] at trace
+    simp [nextFrame_eq, normalization, zero] at trace
   · intro nonzero
     have z := (normalization_positive c symmetric).2 nonzero
     have square := Matrix.posSemidef_conjTranspose_mul_self (retain c frame)
@@ -337,7 +340,7 @@ theorem normalized_beat_density (c : ℝ) (frame : Frame) (symmetry : Permutatio
     refine ⟨?_, square.smul (inv_nonneg.mpr z.le), ?_⟩
     · rw [← sectors_recover frame symmetry, (normalized_sector_recurrence c _ _).2]
       exact combined_invariant _ _
-    · rw [nextFrame, Matrix.trace_smul, smul_eq_mul]
+    · rw [nextFrame_eq, Matrix.trace_smul, smul_eq_mul]
       exact inv_mul_cancel₀ z.ne'
 
 /-- For a real symmetric frame, ordered address probabilities have total one exactly for nonzero retention. -/

@@ -191,7 +191,9 @@ private theorem hidden_Z_trace (bit : Fin 2) : (hidden bit * thirdZ).trace = 0 :
 private theorem observation (c : ℝ) (bit : Fin 2) :
     (nextFrame c (witness bit) * thirdZ).trace =
       (if bit = 0 then c^2 else -c^2) / (2 + c^2) := by
-  rw [nextFrame, witness_normalization, retained_square]
+  change (((normalization c (witness bit))⁻¹ •
+    (retain c (witness bit) * retain c (witness bit))) * thirdZ).trace = _
+  rw [witness_normalization, retained_square]
   simp only [Matrix.smul_mul, Matrix.add_mul, one_mul, Matrix.trace_smul, Matrix.trace_add,
     thirdZ_trace, hidden_Z_trace, smul_eq_mul, mul_zero, add_zero, zero_add, block_Z_trace]
   have hn : (2 + c^2) ≠ 0 := by nlinarith [sq_nonneg c]
@@ -241,7 +243,9 @@ private theorem zero_of_same_product_statistics {A B : Frame} (h : sameProductSt
       simp [Matrix.trace, Matrix.diag, Matrix.mul_diagonal, Pi.single_apply]
     exact (ht A).symm.trans (htest.trans (ht B))
   have hr : retain 0 A = retain 0 B := by simp [retain, Invariant.retainMatrix, hd]
-  simp only [nextFrame, normalization, hr]
+  change (normalization 0 A)⁻¹ • (retain 0 A * retain 0 A) =
+    (normalization 0 B)⁻¹ • (retain 0 B * retain 0 B)
+  simp only [normalization, hr]
 
 abbrev Site := Fin 2
 abbrev PairIndex := Site × Site

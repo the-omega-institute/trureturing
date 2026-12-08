@@ -1,5 +1,6 @@
 import D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics
 import LeanInformationAuditInterface.Contract.Registration
+import Reg.Support.SingleDependentReadout
 import Reg.Support.UniverseSingleReadout
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics.HalfTraceSquare
@@ -106,3 +107,82 @@ def audit :
 
 end
 end Reg.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics.HalfTraceSquare
+
+namespace Reg.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics.WordCardinality
+
+open _root_.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics
+  (Word card_word)
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.Reg.Support.SingleDependentReadout
+
+private abbrev wordSignature : Signature := signature Unit (fun _ => ℕ) (fun _ => ℕ)
+
+private def actual : Realization wordSignature :=
+  realize wordSignature (fun _ _ n => Fintype.card (Word n)) (fun e => nomatch e)
+
+private def rejected : Realization wordSignature :=
+  realize wordSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := wordSignature
+  Law model := ∀ n : ℕ, model.readout () () n = 2 ^ n
+
+private theorem rejects_zero : ¬ arena.Law rejected := by
+  intro law
+  have bad := law 0
+  change (0 : ℕ) = 2 ^ 0 at bad
+  norm_num at bad
+
+private theorem dependence : ObservationalDependence wordSignature actual := by
+  intro _
+  refine ⟨(), 0, 1, ?_⟩
+  change Fintype.card (Word 0) ≠ Fintype.card (Word 1)
+  rw [card_word, card_word]
+  decide
+
+def source : Registration arena (type_of% @card_word) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨card_word, rejected, rejects_zero⟩
+  sensitivity := sensitivity arena.Law actual rejected rejects_zero
+  dependence := dependence
+
+def audit :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@card_word) (Realization wordSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics.card_word.audit
+  realizationName :=
+    `Reg.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics.WordCardinality.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize wordSignature (fun _ _ n => Fintype.card (Word n)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms source
+#print axioms audit
+
+end Reg.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics.WordCardinality
