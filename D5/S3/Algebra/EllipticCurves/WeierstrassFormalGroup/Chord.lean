@@ -3,6 +3,7 @@
    mirror-B: none(waiver:formal-unit-only)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
+   utility: none
    digest: Michael Stoll's formalization of Chord for elliptic curves. -/
 /- Michael Stoll, Apache 2.0. The complete license and port retirement rule are in Mathlib.Basic.Arithmetic. Source at e26c519963ec7809f873de0b7498052e806b1024.
    https://github.com/MichaelStollBayreuth/EllipticCurves/blob/e26c519963ec7809f873de0b7498052e806b1024/EllipticCurves/WeierstrassFormalGroup/Chord.lean -/
@@ -21,7 +22,6 @@ coefficient-ring maps.
 -/
 @[expose] public section
 open ChabautyColeman PowerSeries IsDedekindDomain
-
 namespace WeierstrassCurve
 
 section wSeries

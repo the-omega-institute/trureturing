@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/Algebra/EllipticCurves/Klein64SplitCubic
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
+   utility: kind=checker; basis=terminal=gid:D5/S3/Algebra/EllipticCurves/Klein64SplitCubic.rational_abscissas; instance=D5/S3/Algebra/EllipticCurves/Klein64SplitCubic.finite_signature_certificate
    digest: The split descent and rational abscissas used by the two-output experiment. -/
 import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.Data.Nat.Factorization.Basic
@@ -222,7 +223,7 @@ private def survivors : List (ℤ × ℤ × ℤ) :=
 
 set_option maxHeartbeats 3000000 in
 /-- Split descent leaves exactly four possible triples after the local tests. -/
-theorem four_classes :
+theorem _root_.D5.S3.Algebra.EllipticCurves.Klein64SplitCubic.finite_signature_certificate :
     survivors = [(1,1,1),(1,-1,-1),(41,41,1),(41,-41,-1)] := by
   decide +kernel
 
@@ -410,7 +411,7 @@ theorem primitive_four_signatures {a k z : ℤ} (primitive : IsCoprime a k)
   have good5 := compatible_primitive primitive hA hB hC
     (m := 5) (p := 5) (by decide) (by decide) (by decide)
   refine ⟨j,l,n,firstClass i,secondClass q,thirdClass r,hA,hB,hC,?_⟩
-  rw [← four_classes]
+  rw [← D5.S3.Algebra.EllipticCurves.Klein64SplitCubic.finite_signature_certificate]
   unfold survivors
   refine List.mem_flatMap.mpr ⟨i, by simp, List.mem_flatMap.mpr ⟨q, by simp, ?_⟩⟩
   exact List.mem_filterMap.mpr ⟨r, by simp, by simp [goodSquare,good32,good5]⟩
@@ -728,6 +729,8 @@ open IsDedekindDomain
 
 namespace D5.S3.Algebra.EllipticCurves.SplitCubicReduction
 
+open D5.S3.Algebra.EllipticCurves.SplitCubicDescent (curve)
+
 private lemma nonsingular_of_equation {R : Type*} [CommRing R] [Nontrivial R]
     {W : Affine R} [W.IsElliptic] {x y : R}
     (h : y ^ 2 + W.a₁ * x * y + W.a₃ * y = x ^ 3 + W.a₂ * x ^ 2 + W.a₄ * x + W.a₆) :
@@ -750,8 +753,6 @@ instance (p : ℕ) [Fact p.Prime] : DecidableEq (ℤ ⧸ (intPrime p).asIdeal) :
 
 
 private def integralModel : WeierstrassCurve ℤ := ⟨0, -994, 0, 230625, 0⟩
-
-def curve : WeierstrassCurve.Affine ℚ := ⟨0, -994, 0, 230625, 0⟩
 
 private theorem model_map : integralModel.map (algebraMap ℤ ℚ) = curve := by
   ext <;> norm_num [integralModel, curve]

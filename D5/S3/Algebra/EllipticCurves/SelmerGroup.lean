@@ -3,6 +3,7 @@
    mirror-B: none(waiver:formal-unit-only)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
+   utility: none
    digest: Point transport and the size of the elliptic-curve descent image. -/
 /-
 This file contains code from Michael Stoll's EllipticCurves project.

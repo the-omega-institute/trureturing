@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/Quantum/AURICOmega/RationalPreparation/Klein64SharpRetention
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
+   utility: none
    digest: Two strictly attainable outputs uniquely identify any prescribed rational retention. -/
 import D5.S3.Algebra.EllipticCurves.Klein64SplitCubic
 import D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64PayloadGramImage
