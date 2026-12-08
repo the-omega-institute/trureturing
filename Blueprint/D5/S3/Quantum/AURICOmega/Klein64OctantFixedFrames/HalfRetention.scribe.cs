@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.Klein64OctantFixe
 internal sealed class Klein64OctantHalfRetentionDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Manuscript =
-        LibraryNoteRef.Create("D5/L/QuantumStates/auriclexa2026klein64halffixedframes");
+        LibraryNoteRef.Create("D5/L/HilbertOperators/auriclexa2026klein64halffixedframes");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The two-sector classification enumerates the fixed points on the actual eight labeled slots.",
