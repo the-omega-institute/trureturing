@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - documented-tools-help-history
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'documented-tools-help-history' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,61 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  tools-help-original:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'documented-tools-help-history' && github.ref == 'refs/heads/integration-ci-documented-tools-help-history-b105fb5ddd'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions: {contents: read}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: acc91d9e1c716b101e74b9c131f7e3a039dbd5cf
+          path: source
+          persist-credentials: false
+          sparse-checkout: tools/Makefile
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a8ae5a8cdd44d337585b0df1b9cb5a1ac9107413
+          path: old226
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 85857ce8e90e3141aac4f78b7af74303c9209a1c
+          path: old229
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - name: Compare the command reference from each pinned source with both historical tools installations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          destination="$RUNNER_TEMP/tools-command-reference"
+          mkdir -p "$destination"
+          git -C source rev-parse HEAD > "$destination/source"
+          make --no-print-directory -C source/tools help > "$destination/trureturing-tools-help"
+          make --no-print-directory -C source/tools > "$destination/producer-default"
+          cmp "$destination/trureturing-tools-help" "$destination/producer-default"
+          for n in 226 229; do
+            (cd "old$n" && python3 .github/scripts/install-tools.py --archive-only)
+            git -C "old$n" rev-parse HEAD > "$destination/$n-revision"
+            cp "old$n/Meta/tools-release.json" "$destination/$n-lock.json"
+            make --no-print-directory -C "old$n/tools" > "$destination/$n-default"
+            make --no-print-directory -C "old$n/tools" help > "$destination/$n-help"
+            cmp "$destination/trureturing-tools-help" "$destination/$n-default"
+            cmp "$destination/trureturing-tools-help" "$destination/$n-help"
+          done
+          test "$(wc -l < "$destination/trureturing-tools-help")" -eq 31
+      - uses: actions/upload-artifact@v6
+        with:
+          name: original-tools-help-${{ matrix.runner }}
+          path: ${{ runner.temp }}/tools-command-reference
           if-no-files-found: error
