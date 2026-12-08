@@ -491,6 +491,14 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 The second command is a targeted Lean build; use your changed module. For harness
 iteration use `make check-fast` and the affected test project:
 
+For `StrataLint.TestEvidence.Tests` or `StrataLint.Engineering.Tests`, use the published project from the repository root.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
+```
+
+Use an exact repository-relative path and pass `TEST_FILTER` to select cases. For other projects, absolute paths or solution selection, use the installed Tools command.
+
 ```sh
 make -C tools test TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
 ```
