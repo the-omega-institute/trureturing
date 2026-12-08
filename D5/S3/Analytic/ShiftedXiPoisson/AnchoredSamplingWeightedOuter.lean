@@ -97,7 +97,7 @@ theorem weightedCost_eq_scalar {α β γ t x y : ℝ} (hα : 0 ≤ α) (hβ : 0 
   field_simp [hx.ne', (hx.trans hxy).ne', (sub_pos.mpr hxy).ne']
   ring
 
-private theorem weightedCost_lower {α β γ t x y : ℝ} (hα : 0 ≤ α) (hβ : 0 < β)
+theorem weightedCost_lower {α β γ t x y : ℝ} (hα : 0 ≤ α) (hβ : 0 < β)
     (hγ : 0 ≤ γ) (ht : t ∈ Ioc 0 1) (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
     3*β/(x^2*(y-x)) ≤ weightedCost α β γ t x y := by
   have hty : t*y ≤ 1 := (mul_le_mul_of_nonneg_right ht.2 (hx.trans hxy).le).trans (by simpa using hy)
@@ -322,7 +322,7 @@ private theorem interior_beats_boundary {α β γ x : ℝ}
   rw [he y hxy, he 1 hx₁]
   exact sub_lt_sub_right (mul_lt_mul_of_pos_left hlt (by linarith)) _
 
-private theorem weightedCost_continuousOn {α β γ t : ℝ}
+theorem weightedCost_continuousOn {α β γ t : ℝ}
     (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (ht : t ∈ Ioc 0 1) :
     ContinuousOn (fun z : ℝ × ℝ => weightedCost α β γ t z.1 z.2) legalRatios := by
   apply ContinuousOn.congr _ (fun z hz => weightedCost_eq_scalar hα hβ hγ ht hz.1 hz.2.1 hz.2.2)
