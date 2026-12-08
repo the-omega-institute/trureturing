@@ -723,6 +723,58 @@ This reduction uses only the actual face boundaries.
 
 [Proof, independent review and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7509598450)
 
+### Nonbare homology dimension three is excluded
+
+With all three selected triangle slots ordinary, their physical
+mate potentials glue after quotienting by the cyclic sum of
+those three periods. The signed cap and the one-apex area
+comparison then force the three nonzero coefficients of the
+triangle class relation to sum to zero. A productive isolated
+bare row uses exactly two cyclic triangle steps. Its class
+functional makes the corresponding two coefficients sum to
+zero, a contradiction. Hence both isolated classes are bare-free
+in the isolated-virtual placement. If the nonbare homology
+dimension is three, its detector map is injective, so both
+nonzero isolated classes require bare support.
+
+For the virtual-triangle placement with two productive isolated
+types, the triangle class-relation area remains nonzero modulo
+the cyclic period sum. One virtual representative is coherent
+at each of the two physical endpoints. Gluing each representative
+separately with the two ordinary triangle charts requires an
+unused exterior vertex at which only the opposite ordinary
+chart meets that representative with inconsistent potential.
+The two required vertices are distinct. Thus the two productive
+vertex sets together have at most five vertices, forcing one
+productive isolated bare support to have a single edge.
+
+When the nonbare detector map is injective, a coherent chart
+with one bare edge has homology image rank one. Its parallel
+outer triangle chart has the same class and bare coefficient.
+The selected independent lifts would give two simple circuits
+with equal full exterior class and unequal corrected area.
+The exact census checks 25,269 circuit occurrences in 3,762
+class families across the 70 closures. Only 175 circuit pairs
+have nonzero corrected area difference after killing their
+common class. Every such circuit uses at least five vertices.
+With an ordinary outer chart, its entire star avoids the
+opposite productive bare vertices. For a virtual outer chart,
+the actual transverse side calibrations give either the same
+avoidance or a closed representative subchain on one scalar
+level with unchanged corrected lift. The five-vertex bound
+forces omitted opposite stars of that subchain to vanish by
+its signed boundary equation. Exactly one of the 175 circuit
+pairs passes endpoint avoidance. Its only possible opposite
+bare edge meets an isolated nonbare vertex and cannot be the
+bare support of a closed chain.
+
+This excludes singleton isolated bare support in both virtual
+placements, and consequently all 70 dimension-three closures.
+The planar rank-six case retains the 17 exterior closure orbits
+with nonbare homology dimension four, five or six.
+
+[Proof, independent reviews and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7510372444)
+
 ## Alignment of a shared triangle period
 
 If the nonflat sides of all actual neighbour triangles consist of
