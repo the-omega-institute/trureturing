@@ -15,7 +15,7 @@ variable {R : Type*} [CommSemiring R]
 /-- One shared table can contain independent variables, signed constants or zeros. -/
 def product (row : Slot → R) (gs : List Gate) := (gs.map fun g => row (slot g)).prod
 
-private theorem term_eq (row : Slot → R) (gs : List Gate) :
+theorem term_eq (row : Slot → R) (gs : List Gate) :
     SlotWeightFilter.term (List.replicate gs.length row) (gs.map slot)=product row gs := by
   induction gs with
   | nil => rfl

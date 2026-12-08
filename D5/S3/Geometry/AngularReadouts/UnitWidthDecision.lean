@@ -77,7 +77,7 @@ private theorem matches_iff (ps : Pins n) (ws : List Window) (c : Fin 3) (k r : 
 def sites (ps : Pins n) (ws : List Window) :=
   ws.flatMap (fun w => [w.first,max w.first w.last]) ++ ps.entries.map (fun t => t.1.val)
 
-private def cuts (js : List ℕ) := 0 :: js.flatMap (fun j => [j,j+1])
+def cuts (js : List ℕ) := 0 :: js.flatMap (fun j => [j,j+1])
 def candidates (js : List ℕ) := (cuts js).flatMap (fun b => (List.range 9).map (b+·))
 
 theorem round_down (js : List ℕ) (k : ℕ) :
@@ -161,13 +161,15 @@ theorem search_exact (ps : Pins n) (ws : List Window) (X : ℕ) (c : Fin 3) :
     exact ⟨l,member,r,hr,⟨by omega,by omega⟩, (observed_agrees ps ws c k l r res sides).trans
       ((matches_iff ps ws c k r fit).mpr ok)⟩
 
-theorem count (js : List ℕ) : (candidates js).length=9*(1+2*js.length) := by
+theorem cuts_length (js : List ℕ) : (cuts js).length=1+2*js.length := by
   have doubled (xs : List ℕ) : (xs.flatMap (fun j => [j,j+1])).length=2*xs.length := by
     induction xs <;> simp_all [Nat.mul_succ]
+  simp [cuts,doubled,Nat.add_comm]
+
+theorem count (js : List ℕ) : (candidates js).length=9*(1+2*js.length) := by
   have nine (xs : List ℕ) : (xs.flatMap (fun b => (List.range 9).map (b+·))).length=9*xs.length := by
     induction xs <;> simp_all [Nat.mul_succ,Nat.add_comm]
-  simp only [candidates,nine,cuts,List.length_cons,doubled]
-  omega
+  rw [candidates,nine,cuts_length]
 
 theorem site_count (ps : Pins n) (ws : List Window) :
     (sites ps ws).length=2*ws.length+ps.entries.length := by

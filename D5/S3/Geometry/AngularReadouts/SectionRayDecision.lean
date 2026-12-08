@@ -44,10 +44,10 @@ theorem transition_length (r : Fin 3) (w : Word) :
   congr 2
   exact List.length_append.trans (by rw [List.length_replicate])
 
-theorem observes {n : ℕ} (ps : Pins n) (ws : List Window) (c : Fin 3) {q : Ray}
+theorem read_frames {n : ℕ} {q : Ray}
     (pos : positive q) {w : Word} (found : seed q=some w) (r : Fin 3) (k : ℕ)
     (fit : 3*k+r.val+w.length≤3*n) :
-    observed ps ws k (headGate c) (gates c (transition r w))=verify ps ws c (extend (3*k+r.val) q) := by
+    primitiveRead (3*n) (extend (3*k+r.val) q)=some (word (surround (transition r w) n k)) := by
   let b := transition r w
   have size : b.length=(r.val+w.length+2)/3 := transition_length ..
   have shape : word b=List.replicate r.val 1 ++ w ++ List.replicate (3*b.length-r.val-w.length) 0 := by
@@ -57,14 +57,19 @@ theorem observes {n : ℕ} (ps : Pins n) (ws : List Window) (c : Fin 3) {q : Ray
       List.length_append.trans (by rw [List.length_replicate])
     rw [len,Nat.sub_sub]
     rfl
-  have seen : primitiveRead (3*n) (extend (3*k+r.val) q)=some (word (surround b n k)) := by
-    rw [WidthTwoRays.translate _ pos,ite_eq_left (by omega),exact_read _ pos,found]
-    simp only [Option.bind_some,WidthTwoRays.pad,ite_eq_left (by omega : w.length≤3*n-(3*k+r.val)),
-      Option.map_some,Option.some.injEq]
-    exact surround_word _ _ _ _ _ size shape fit
+  rw [WidthTwoRays.translate _ pos,ite_eq_left (by omega),exact_read _ pos,found]
+  simp only [Option.bind_some,WidthTwoRays.pad,ite_eq_left (by omega : w.length≤3*n-(3*k+r.val)),
+    Option.map_some,Option.some.injEq]
+  exact surround_word _ _ _ _ _ size shape fit
+
+theorem observes {n : ℕ} (ps : Pins n) (ws : List Window) (c : Fin 3) {q : Ray}
+    (pos : positive q) {w : Word} (found : seed q=some w) (r : Fin 3) (k : ℕ)
+    (fit : 3*k+r.val+w.length≤3*n) :
+    observed ps ws k (headGate c) (gates c (transition r w))=verify ps ws c (extend (3*k+r.val) q) := by
+  have seen := read_frames pos found r k fit
   apply Bool.eq_iff_iff.mpr
   rw [tests_of_read ps ws c _ _ _ seen]
-  exact observed_exact ps ws k _ _ (by rw [gates_length]; change k+b.length≤n; omega)
+  exact observed_exact ps ws k _ _ (by rw [gates_length,transition_length]; omega)
 
 def width (Y Z : ℕ) := (fuel (2*(Y+Z))+4)/3+1
 

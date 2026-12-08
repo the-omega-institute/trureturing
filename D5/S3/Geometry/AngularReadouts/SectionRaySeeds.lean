@@ -135,6 +135,28 @@ theorem bounded {Y Z : ℕ} {q : Ray} (hq : q∈residuals Y Z) : mass q≤2*(Y+Z
   unfold mass
   omega
 
+open SparseSlotOrientations SparsePinnedRay IntervalTape in
+theorem verified_seed {n : ℕ} (ps : Pins n) (ws : List Window) (c : Fin 3) {X Y Z : ℕ}
+    {p : Ray} (box : p≤((X,Y,Z) : Ray)) (yes : verify ps ws c p=true) :
+    remainder p∈residuals Y Z ∧ ∃ w, seed (remainder p)=some w ∧
+      ones p+w.length≤3*n ∧ extend (ones p) (remainder p)=p := by
+  obtain ⟨ks,rd,_,_⟩ := (verify_iff ..).mp yes
+  have eq := ((primitive_iff ..).mp rd).2
+  have pos : positive p := eq ▸ primitive_positive _ (encode_positive _)
+  let q := remainder p
+  let s := ones p
+  have back : extend s q=p := decomposition p pos
+  obtain ⟨good,bx⟩ := residual p pos
+  have member : q∈residuals Y Z := (in_section ..).mpr ⟨good,bx,box.2⟩
+  rw [←back,translate q good] at rd
+  split at rd <;> try contradiction
+  rw [exact_read q good] at rd
+  cases se : seed q with
+  | none => simp [se] at rd
+  | some w =>
+    have bound : w.length≤3*n-s := by by_contra h; simp [se,pad,h] at rd
+    exact ⟨member,w,rfl,by omega,back⟩
+
 open SparseSlotOrientations SparsePinnedRay BoxWitnessSearch IntervalTape in
 theorem rectangle {n : ℕ} (ps : Pins n) (ws : List Window) (c : Fin 3) (X Y Z : ℕ) :
     rectangular ps ws c (X,Y,Z)=true ↔ ∃ q∈residuals Y Z, ∃ w : Word, seed q=some w ∧ ∃ s : ℕ,
@@ -142,22 +164,8 @@ theorem rectangle {n : ℕ} (ps : Pins n) (ws : List Window) (c : Fin 3) (X Y Z 
   rw [accepts]
   constructor
   · rintro ⟨p,box,yes⟩
-    obtain ⟨ks,rd,_,_⟩ := (verify_iff ..).mp yes
-    have eq := ((primitive_iff ..).mp rd).2
-    have pos : positive p := eq ▸ primitive_positive _ (encode_positive _)
-    let q := remainder p
-    let s := ones p
-    have back : extend s q=p := decomposition p pos
-    obtain ⟨good,bx⟩ := residual p pos
-    have member : q∈residuals Y Z := (in_section ..).mpr ⟨good,bx,box.2⟩
-    rw [←back,translate q good] at rd
-    split at rd <;> try contradiction
-    rw [exact_read q good] at rd
-    cases se : seed q with
-    | none => simp [se] at rd
-    | some w =>
-      have bound : w.length≤3*n-s := by by_contra h; simp [se,pad,h] at rd
-      exact ⟨q,member,w,se,s,by omega,back ▸ box.1,back ▸ yes⟩
+    obtain ⟨member,w,se,fit,back⟩ := verified_seed ps ws c box yes
+    exact ⟨_,member,w,se,_,fit,by rw [back]; exact box.1,by rw [back]; exact yes⟩
   · rintro ⟨q,hq,w,_,s,_,le,yes⟩
     exact ⟨_,⟨le,((in_section ..).mp hq).2.2⟩,yes⟩
 
