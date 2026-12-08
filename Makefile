@@ -203,6 +203,11 @@ endif
 endif
 test gate: admission_runner = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/current-admission exec http:trureturing-admission -- /bin/sh -ec 'admission=$$(mise -q which trureturing-admission --tool http:trureturing-admission); cd "$$1"; shift; scribe=$$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- sh -c "command -v trureturing-scribe"); $(resolve_program_workspace) $(resolve_topology_runtime) $(resolve_report_workspace) $(resolve_scribe_content) exec env $(bind_program_workspace) $(source_admission) $(bind_topology) $(bind_report_workspace) $(bind_scribe_content) TRURETURING_ADMISSION="$$admission" TRURETURING_SCRIBE_PROJECTION="$$scribe" "$$@"' sh "$(CURDIR)" env
 endif
+.PHONY: compile-proof
+compile-proof: export COMPILE_PROOF_CHOICE := $(PROOF)
+compile-proof:
+	@test "$$COMPILE_PROOF_CHOICE" = capability-proof -o "$$COMPILE_PROOF_CHOICE" = banned-api-proof || { echo "PROOF must be capability-proof or banned-api-proof" >&2; exit 2; }; mise --quiet -C Meta/admission-compile-proof exec http:trureturing-admission -- /usr/bin/env -C "$$PWD" trureturing-admission compile-proof "$$COMPILE_PROOF_CHOICE"
+
 test: test_scribe = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/ci-unit-definition exec http:trureturing-scribe-lean-inputs --
 ifeq ($(and $(standalone_test),$(wildcard Meta/local-test-history/mise.toml)),)
 test: prefetch_test_history = python3 .github/scripts/install-tools.py --cache-revision "$$base"
