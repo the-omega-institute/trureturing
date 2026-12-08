@@ -16,7 +16,7 @@ set_option autoImplicit false
     compensate for any loss of spread. -/
 def potential (p : Ray) := 2*mass p-spread p
 
-private theorem decreases (p q : Ray) (d : Fin 4) (h : peel p=some (d,q)) (active : ¬balanced p) :
+theorem decreases (p q : Ray) (d : Fin 4) (h : peel p=some (d,q)) (active : ¬balanced p) :
     potential q < potential p := by
   have hp : positive p := by
     by_contra bad

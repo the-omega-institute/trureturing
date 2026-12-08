@@ -87,7 +87,7 @@ theorem budget (ps : Pins n) (ws : List Window) (c : Fin 3) (p box : Ray) (insid
     ∀ v∈schedule ps ws rs, v.1.size≤n.size+endpointBits ws ∧ v.2.2.size≤n.size ∧
       ((min v.1 v.2.2)*(modNine v.2.1).val).size≤n.size+3 := by
   have rr : readAt (3*n) p=some o := by
-    unfold readProjective at hr
+    rw [read_at] at hr
     cases e : readAt (3*n) p with
     | none => simp [e] at hr
     | some u =>

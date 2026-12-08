@@ -49,7 +49,7 @@ private theorem body_spec (reader : Reader) (cap : ℕ → ℕ) (monotone : Mono
     have bits := (PackedRayBitBounds.mass_bits p q.box inside).trans (Nat.add_le_add_right axis 2)
     obtain ⟨out,charged⟩ := correct (3*q.frames) p
     refine ⟨?_,by simp [bodyUsing,inside]; exact charged.trans (monotone bits)⟩
-    simp only [bodyUsing,inside,ite_true,out,decide_true,Bool.true_and,ProjectiveBoxWitness.check,readProjective]
+    simp only [bodyUsing,inside,ite_true,out,decide_true,Bool.true_and,ProjectiveBoxWitness.check,read_at]
     cases readAt (3*q.frames) p with
     | none => rfl
     | some o =>

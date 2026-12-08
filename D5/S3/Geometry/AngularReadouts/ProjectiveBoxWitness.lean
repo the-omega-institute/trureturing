@@ -6,6 +6,7 @@
    utility: none
    digest: A projective existential verifier omits the gcd test for any rectangular query; each accepted primitive ray has exactly the box-clipped number of positive multiples. -/
 import D5.S3.Geometry.AngularReadouts.PackedRayBitBounds
+import D5.S3.Geometry.AngularReadouts.ProjectiveDepthProfile
 
 namespace D5.S3.Geometry.AngularReadouts.ProjectiveBoxWitness
 open BlueprintRayAddress CanonicalRayTerminal ProjectiveRayTerminal BinaryDepthReader BinaryDepthWindows
@@ -15,13 +16,16 @@ set_option autoImplicit false
 variable {n : ℕ}
 
 /-- Only the positive diagonal terminal is required of the compressed read. -/
-def readProjective (depth : ℕ) (p : Ray) : Option Observation := do
+def readProjective (depth : ℕ) (p : Ray) : Option Observation := ProjectiveDepthProfile.read depth p
+
+theorem read_at (depth : ℕ) (p : Ray) : readProjective depth p = (do
   let o ← readAt depth p
-  if balanced o.ray then some o else none
+  if balanced o.ray then some o else none) := ProjectiveDepthProfile.read_eq ..
 
 theorem read_spec (depth : ℕ) (p : Ray) :
     (readProjective depth p).map (fun o => o.view.1)=observe depth p := by
-  unfold readProjective observe
+  rw [read_at]
+  unfold observe
   rw [← exact_read]
   cases readAt depth p with
   | none => rfl

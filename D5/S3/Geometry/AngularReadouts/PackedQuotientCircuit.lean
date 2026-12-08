@@ -15,14 +15,36 @@ variable {w : ℕ}
 /-- NOT, AND, OR and XOR cost one. Constants, copying wires and fixed shifts are free. -/
 private def gate (v : Bool) : StateM ℕ Bool := fun s => (v,s+1)
 
-private def subtractBit (a b carry : Bool) : StateM ℕ (Bool × Bool) := do
-  let nb ← gate (!b)
-  let u ← gate (a ^^ nb)
-  let v ← gate (a && nb)
+private def addBit (a b carry : Bool) : StateM ℕ (Bool × Bool) := do
+  let u ← gate (a ^^ b)
+  let v ← gate (a && b)
   let t ← gate (u && carry)
   let c ← gate (v || t)
   let d ← gate (u ^^ carry)
   return (c,d)
+
+private theorem add_bit (a b c : Bool) (s : ℕ) :
+    (addBit a b c).run s=(BitVec.adcb a b c,s+5) := by
+  cases a <;> cases b <;> cases c <;> rfl
+
+def addWord (a b : BitVec w) (s : ℕ) :=
+  BitVec.iunfoldr (fun (i : Fin w) (state : Bool × ℕ) =>
+    let (out,cost) := (addBit a[i.val] b[i.val] state.1).run state.2
+    ((out.1,cost),out.2)) (false,s)
+
+theorem add_word (a b : BitVec w) (s : ℕ) :
+    addWord a b s=((BitVec.carry w a b false,s+5*w),a+b) := by
+  let state (i : ℕ) := (BitVec.carry i a b false,s+5*i)
+  apply BitVec.iunfoldr_replace state
+  · simp [state]
+  · intro i
+    simpa [state,add_bit,BitVec.adcb,BitVec.carry_succ,Nat.mul_add,Nat.add_assoc] using
+      congrArg (fun v : Bool => ((BitVec.carry (i.val+1) a b false,s+5*(i.val+1)),v))
+        (BitVec.getElem_add_add_bool (x:=a) (y:=b) (c:=false) (i:=i.val) (i_lt:=i.isLt)).symm
+
+private def subtractBit (a b carry : Bool) : StateM ℕ (Bool × Bool) := do
+  let nb ← gate (!b)
+  addBit a nb carry
 
 private theorem subtract_bit (a b c : Bool) (s : ℕ) :
     (subtractBit a b c).run s=(BitVec.adcb a (!b) c,s+6) := by
