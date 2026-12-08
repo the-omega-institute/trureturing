@@ -106,7 +106,7 @@ def canonicalRead (n : ℕ) (p : Ray) : Option Word := do
   let (w,r) ← walk n p
   if r=scale (factor w) (1,1,1) then some w else none
 
-private theorem word_length (n : ℕ) (p : Ray) (w : Word) (h : read n p=some w) : w.length=n := by
+theorem word_length (n : ℕ) (p : Ray) (w : Word) (h : read n p=some w) : w.length=n := by
   induction n generalizing p w with
   | zero => cases h; rfl
   | succ n ih =>

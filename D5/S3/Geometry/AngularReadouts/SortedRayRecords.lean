@@ -56,12 +56,12 @@ private theorem word_size (ks : List Block) : (word ks).length=3*ks.length := by
     change (digits k ++ word ks).length=3*(ks.length+1)
     rw [List.length_append,ih]; simp [digits]; omega
 
-private def parse : Word → Option (List Block)
+def parse : Word → Option (List Block)
   | [] => some []
   | a::b::c::ds => (parse ds).map ((a,b,c) :: ·)
   | _ => none
 
-private theorem parse_word (ks : List Block) : parse (word ks)=some ks := by
+theorem parse_word (ks : List Block) : parse (word ks)=some ks := by
   induction ks with
   | nil => rfl
   | cons k ks ih =>
@@ -77,7 +77,7 @@ def readGates (n : ℕ) (c : Fin 3) (p : Ray) : Option (List Gate) := do
 
 def replay (n : ℕ) (c : Fin 3) (s : Ray) := (removeHeader s).bind (readGates n c)
 
-private theorem size (c : Fin 3) (gs : List Gate) :
+theorem size (c : Fin 3) (gs : List Gate) :
     (word (blocksFor c gs)).length=3*gs.length := by
   rw [word_size,← gates_length (blocksFor c gs) c,gates_blocksFor]
 
