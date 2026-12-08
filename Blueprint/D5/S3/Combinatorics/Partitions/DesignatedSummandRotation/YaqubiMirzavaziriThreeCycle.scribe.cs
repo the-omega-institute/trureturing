@@ -76,7 +76,10 @@ internal sealed class YaqubiMirzavaziriThreeCycleDocument : IScribeDocumentDefin
                         + "of three. At size 3n + 2 the mobile residue w is therefore nonzero, so w turns "
                         + "add w² = 1 in ZMod 3. The rotation restricts to a bijection from each residue fiber "
                         + "to the next."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("yaqubi-mirzavaziri-designated-triplet-statistic"),
+                    ResolutionKind.Proved)))));
 
     private static Formula StatisticStatement()
     {
