@@ -17,20 +17,6 @@ open Finset
 open scoped BigOperators
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUnequal
 
-private def xorEquiv (k : Fin 4) : Fin 4 ≃ Fin 4 :=
-  Function.Involutive.toPerm (fun i => i ^^^ k) (by
-    intro i
-    fin_cases i <;> fin_cases k <;> decide)
-
-private theorem shift_columns {p r : Fin 4 → ℝ} {m : JointTable}
-    (h : HasMarginals p r m) (k : Fin 4) :
-    HasMarginals p (fun j => r (j ^^^ k)) (fun i j => m i (j ^^^ k)) := by
-  refine ⟨fun i j => h.1 i (j ^^^ k), ?_, fun j => h.2.2 (j ^^^ k)⟩
-  intro i
-  calc
-    (∑ j, m i (j ^^^ k)) = ∑ j, m i j := (xorEquiv k).sum_comp (m i)
-    _ = p i := h.2.1 i
-
 private theorem diagonal_upper (p r : Fin 4 → ℝ) (m : JointTable) (hm : HasMarginals p r m) :
     (∑ i, m i i) ≤ ∑ i, min (p i) (r i) := by
   apply Finset.sum_le_sum
