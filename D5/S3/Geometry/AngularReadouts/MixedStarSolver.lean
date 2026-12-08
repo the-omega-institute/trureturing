@@ -108,12 +108,16 @@ private theorem normalized (ps : List (Parity V)) :
     exact ⟨g,fun p h => by simpa only [holds,eq,inj,valid,acceptsPair] using (ok p h : acceptsPair p (f p.src) (f p.dst)=true)⟩
   · rintro ⟨f,ok⟩; exact ⟨bit f,ok⟩
 
+theorem solve_holds (ps : List (Parity V)) :
+    solve ps=true ↔ ∃ f : V → Bool, ∀ p ∈ ps, holds f p :=
+  (solve_sat ps).trans (normalized ps)
+
 def test (m : Mask) (ss : List (Spoke V)) :=
   solve ((checks m ss 0 none).map (reduce (radius m ss)))
 
 theorem correct (m : Mask) (ss : List (Spoke V)) (h : covered m ss) :
     test m ss=true ↔ feasible (n:=3*(ss.map ends).length) (fun i => m i.val) (compile threeSlot (ss.map ends)) := by
-  rw [test,solve_sat,normalized,reduction m ss h]
+  rw [test,solve_holds,reduction m ss h]
 
 theorem complete (w : ℕ → Name) (ss : List (Spoke V)) :
     test (fun j => some (w j)) ss=true ↔

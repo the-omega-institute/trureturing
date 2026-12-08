@@ -17,7 +17,7 @@ def pin (m : Mask) : List (Spoke V) → ℕ → V → Option Name
   | [], _, _ => none
   | e::es,t,v => if e.2=v then (m (t+2)).or (pin m es (t+3) v) else pin m es (t+3) v
 
-private theorem pin_ok (m : Mask) (c : V → Fin 9) (ss : List (Spoke V)) (t : ℕ)
+theorem pin_ok (m : Mask) (c : V → Fin 9) (ss : List (Spoke V)) (t : ℕ)
     (prev : Option (Option V)) (ok : ∀ q ∈ checks m ss t prev, passes c q) (v : V) (s : Name)
     (found : pin m ss t v=some s) : step (some s) (c v) := by
   induction ss generalizing t prev with
@@ -37,7 +37,7 @@ private theorem pin_ok (m : Mask) (c : V → Fin 9) (ss : List (Spoke V)) (t : �
     · exact ih _ _ split.2 (by simpa [pin,eq] using found)
 
 omit [DecidableEq V] in
-private theorem vertices (m : Mask) (ss : List (Spoke V)) (t : ℕ) (prev : Option (Option V)) (q : Check V)
+theorem vertices (m : Mask) (ss : List (Spoke V)) (t : ℕ) (prev : Option (Option V)) (q : Check V)
     (hq : q ∈ checks m ss t prev) (v : V) (hit : q.src=some v ∨ q.dst=some v) :
     prev=some (some v) ∨ v ∈ ss.map Prod.snd := by
   have endLeaf (e : Spoke V) (eq : (ends e).1=some v ∨ (ends e).2=some v) : v=e.2 := by
@@ -90,7 +90,7 @@ def holds (f : V → Bool) (p : Parity V) :=
   (if bit f p.src=bit f p.dst then p.equalOK else p.oppositeOK)=true
 
 omit [DecidableEq V] in
-private theorem readSign (r : V → Fin 9) (f : V → Bool) (q : Check V) :
+theorem readSign (r : V → Fin 9) (f : V → Bool) (q : Check V) :
     passes (fun v => signed (r v) (f v)) q ↔ holds f (reduce r q) := by
   have atEnd (o : Option V) : value (fun v => signed (r v) (f v)) o=signed (value r o) (bit f o) := by
     cases o <;> rfl
