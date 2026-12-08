@@ -209,3 +209,4 @@ Fix real a, b, c, d and unit phases z and w. Let G and H be the paired matrices 
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/FourStateCycleGram.phase_ranges`
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/FourStateCycleGram.rank_cases`
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/FourStateCycleGram.rank_two_iff`
+- Dependency: [D5/S3/Quantum/Information/GramGeometry/CycleGramSupport](CycleGramSupport.md)
