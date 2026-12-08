@@ -19,7 +19,7 @@ Paolo Zanardi and J. Karson Lewis, arXiv:2612.07803v1 (2026).
 ## Source locator and proof scope
 
 - Source: https://arxiv.org/abs/2612.07803v1. The conditional expectation is `eq:CE`, canonical generators and leakage are `eq:kbasis` and `eq:Kcomm`, the unitary-orbit convention and commutant duality are `eq:fdef` and `eq:dual`, and Proposition 2 (`prop:extTau`) gives the orbit bound and saturation criterion. The Discussion asks for the general classification and orbit maximum.
-- The coupled Choi bound, common-divisor construction, five-dimensional obstruction, reciprocal-sector maximum and scalar-sector families below have independently reviewed paper proofs and registered Lean targets. [Proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785)
+- The coupled Choi bound, common-divisor construction, five-dimensional obstruction and exact unrestricted maximum, reciprocal-sector maximum and scalar-sector families below have independently reviewed paper proofs and registered Lean targets. [Proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785)
 - Repository context: [the long-time algebra OTOC minimum](../../Blueprint/D5/S3/Quantum/Information/AlgebraOTOCLongTimeMinimum.md) supplies the existing sector convention and projections. The orbit problem below varies U over U(D) and imposes no Hamiltonian or non-resonance condition.
 
 ## Orbit setup
@@ -45,11 +45,38 @@ Thus, when dim A ≤ dim A′, saturation is equivalent to simultaneous equality
 
 If every m_i has a common divisor h ≥ max_i n_i, write m_i = h k_i and N = Σ_i k_i n_i. Identify the space with C^h ⊗ C^N, apply a clock controlled by the input logical index, the normalized Fourier matrix F_N on the second factor, then a shift controlled by the output logical index. In each sector pair, distinct Weyl labels make the realigned columns orthogonal with common squared norm k_i k_j h/N = m_i m_j/D. Thus all required Choi matrices are realized simultaneously and the dimension bound is attained. This includes a single sector with m ≥ n and a common multiplicity at least max_i n_i. The construction uses the controlled Weyl and Fourier method. [Petz, Theorem 4 and Example 5](https://arxiv.org/abs/quant-ph/0610189)
 
-## A five-dimensional obstruction and an attainable witness
+## A five-dimensional obstruction and the exact orbit maximum
 
 For A = (I_2 ⊗ M_2) ⊕ C on C^5, every sector satisfies m_i ≥ n_i and the orbit maximum is strictly below 4/5. At putative saturation, the scalar block has modulus 1/√5 and the normalized boundary vectors are maximally entangled. Local basis changes align them with one Bell vector. Unitarity makes the 4-by-4 block scalar on that vector and unitary on its complement. Local rotations and a two-sided real orthogonal decomposition reduce it to Pauli-vector eigenvalues λ_0, λ_1, λ_2, λ_3 with |λ_0| = 1/√5 and |λ_1| = |λ_2| = |λ_3| = 1. Flatness of their four-character Fourier transform forces |Re(λ_i conjugate(λ_j))| ≤ 1/√5 for distinct i,j ∈ {1,2,3}. Their real Gram matrix has rank at most two and squared Frobenius norm at least 9/2, while these bounds give at most 21/5. This contradiction and compactness give the strict orbit gap.
 
-An exact attainable leakage value is 1 − (21 − 8r − 6r² + 25r⁴)/80 ≈ 0.78693409, where r is the unique positive root of 25r³ − 3r − 2 = 0. Use eigenvalues 1, i, −i on the three remaining Pauli vectors, and the real orthogonal block [[r, √(1 − r²)], [√(1 − r²), −r]] on the Bell vector and scalar sector. Substitution in the retained-weight identity gives this lower bound for L_A. A two-qubit operator Schmidt inequality gives the upper bound 4/5 − 4κ/[5(25 + 4κ)] ≈ 0.79465636 with κ = 3 − 2√2. The exact maximum for this type remains open. [Quantitative upper bound](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7503521647)
+The exact unrestricted maximum is L_A = 1 − (21 − 8r_∗ − 6r_∗² + 25r_∗⁴)/80 = (59 + 6r_∗ + 3r_∗²)/80 ≈ 0.7869340924611455, where r_∗ is the unique positive root of 25r³ − 3r − 2 = 0 and lies in (1/2,3/5). An attaining unitary uses eigenvalues 1, i, −i on the three remaining Pauli vectors and the real orthogonal block [[r_∗, √(1 − r_∗²)], [√(1 − r_∗²), −r_∗]] on the Bell vector and scalar sector. Substitution in the retained-weight identity gives equality. [Full unrestricted proof, companion identity and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505168628)
+
+For an arbitrary U ∈ U(5), set c = 5[1 − f_A(U)] and r = |U_22|. For 0 ≤ r < 1, write the large block in a magic basis as T = V(I − (1 − r)vv*), with V unitary, v normalized and u = Vv. Put δ = 1 − r², C_v = |v^T v|, C_u = |u^T u| and s = (1 − C_v²) + (1 − C_u²). These are the pure-state concurrences and their squared deficits. Let R(T) mean realignment after returning T to the physical tensor basis, and define d_0 = ‖R(T)*R(T) − ((3 + r²)/4)I_4‖HS² and F(T) = d_0 + δ²s. The Choi decomposition gives
+
+$$
+4(c-1)=\frac{25}{4}\left(r^2-\frac15\right)^2+F(T).
+$$
+
+The decisive variational comparison keeps the polar unitary V fixed. Independent local SO(4) rotations put V in diagonal magic-basis form while leaving v arbitrary. For each of the four coordinate vectors e_j, take T_j = V(I − (1 − r)e_j e_j^T). Both defect vectors of every T_j are Bell vectors, and all four candidates have the same scalar amplitude r and polar unitary as T in these coordinates. The comparison is
+
+$$
+F(T)\ge\min_{1\le j\le4}d_0(T_j)
++\frac{(1-r)^2(3r-1)(r+3)}4\,s.
+$$
+
+Its concurrence-deficit coefficient is nonnegative for r ≥ 1/3. The comparison therefore covers arbitrary Schmidt spectra and polar factors. [Magic-basis normal form, Makhlin Theorems 1 and 2](https://arxiv.org/abs/quant-ph/0002045)
+
+The mechanism combines Hodge decomposition, a mixed determinant and a trace comparison. Set τ = tr(T^T T), and let B be the coefficient of x²y² in det(xT + y conjugate(T)). The Hodge-star expansion on the exterior square and the swap trace identity give
+
+$$
+F(T)=1+r^2-\frac{\delta^2}{4}+\frac{|\tau|^2}{4}+B+\frac32\delta^2s.
+$$
+
+Hodge conjugation cancels the mixed cross term in the exterior-square expansion and gives |B − rB_V| ≤ (1 − r)²s, where B_V is the same determinant coefficient for V. Each Bell coordinate defect has B(T_j) = rB_V. A covariance estimate for the defect phases and the weighted variance identity for τ_j = tr(T_j^T T_j) give |τ|² ≥ min_j |τ_j|² − [2δ² + (1 − r)²(3 + r²)]s. Combining these two losses with the positive (3/2)δ²s term gives exactly the coefficient above. The [full proof and mixed-determinant derivation](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505168628) provide the details.
+
+For r ≥ 7/20, the [Bell-phase bound](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505070430) gives d_0(T_j) ≥ (1 − r)², so c ≥ (21 − 8r − 6r² + 25r⁴)/16. The witness family attains this polynomial, whose unique minimum on this range is at r_∗. Strict rational bounds exclude smaller amplitudes. On 1/3 ≤ r < 7/20 the comparison reduces to the Bell small-amplitude estimate. For r ≤ 1/4, the earlier estimate d_0 ≥ κδ², κ = 3 − 2√2 > 17/100, gives 4(c − 1) ≥ 137/512 > 131/500. On 1/4 ≤ r < 1/3, the correction costs at most (117/1024)s. The Bell phase Lipschitz bound d_0(T_j) ≥ (19/40)² applies for s ≤ 1/10, and the κ estimate applies for s ≥ 1/10. Both give 4(c − 1) > 131/500. The witness at r = 13/25 already has 4(c − 1) = 4084/15625 < 131/500. The [earlier quantitative estimate](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7503521647) thus remains useful in closing the small-amplitude cases.
+
+At r=0 choose a unitary polar extension matching both kernels. At r=1 the cross blocks vanish and the large-block Choi trace and rank give c ≥ 2. Every maximizer therefore has r=r_∗, where the concurrence-deficit coefficient is strictly positive, forcing s=0 and hence maximal entanglement of both normalized defect vectors. The [Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505168628) are the magic-basis realignment identity, the Hodge-star mixed-determinant estimate under a rank-one singular-value defect, and the weighted trace comparison, combined with the Bell phase bound, exact small-amplitude exclusions and the orbit theorem covering every unitary completion. The general classification of saturation and the general represented-type orbit maximum remain open.
 
 ## The reciprocal-sector orbit maximum
 
@@ -194,4 +221,4 @@ $$
 
 For b ≥ 4 the sector rotation above with V the factor swap on C^2 ⊗ C^2 and s=4/D gives J(T_V)=I_4. The corresponding Choi data are J_11=(4/D)I_4, J_12=J_21=2(1−s)I_2=(2b/D)I_2 and J_22=b−4+4s=b²/D. Since dim A_b=5 ≤ 4+b²=dim A_b′, the exact deficit identity proves saturation for all b ≥ 2. In particular L_(A_2)=7/9 and L_(A_3)=36/49.
 
-For b=1 the five-dimensional example gives a strict gap below 4/5 and provides a counterexample to sufficiency of m_i ≥ n_i. Its exact maximum remains open, as do the classification of saturation and exact maxima for general represented types.
+For b=1 the exact unrestricted maximum is L_(A_1) = (59 + 6r_∗ + 3r_∗²)/80 ≈ 0.7869340924611455, where r_∗ is the unique positive root of 25r³ − 3r − 2 = 0. The five-dimensional proof above gives a strict gap below 4/5 and a counterexample to sufficiency of m_i ≥ n_i. Every maximizer has two maximally entangled defect vectors. The classification of saturation and exact maxima for general represented types remain open. [Full proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7505168628)
