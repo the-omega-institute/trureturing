@@ -4,7 +4,7 @@
 
 Fractional zero forcing minus maximum nullity is unbounded on connected graphs of degree at most seventy.
 
-Question 6.1 asks whether fractional zero forcing minus maximum nullity is unbounded over finite connected simple graphs. Section 5 establishes the disconnected case. The single-apex construction in issue 41847 gives a gap of at least t/3 − 1 on t copies of D, with apex degree 17t. The connector path gives unboundedness with a fixed degree cap of 70.
+Question 6.1 asks whether fractional zero forcing minus maximum nullity is unbounded over finite connected simple graphs. Section 5 establishes the disconnected case. The single-apex construction gives a gap of at least t/3 − 1 on t copies of D, with apex degree 17t. The connector path gives unboundedness with a fixed degree cap of 70.
 
 **Definition 1.1 (Four copies at each connector).**
 
