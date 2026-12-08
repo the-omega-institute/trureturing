@@ -1,7 +1,17 @@
+/- GID: D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingBiasedBell
+   generality: I
+   mirror-B: D5/B/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingBiasedBell
+   mirror-E: none(waiver:kernel-checked-four-label-coupling)
+   anchors: []
+   utility: none
+   digest: Biased Bell inputs give an attained strict calibration gap for actual paired rotations. -/
+
 import D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration
 import D5.S3.Quantum.Information.EntanglementDistanceBellDiagonalRefutation
 import D5.S3.Quantum.Information.Pauli.PauliMatrix
 import D5.S3.Quantum.ProcessReconstruction.HiddenProcessSemigroup
+
+/-! Omega original. -/
 
 set_option autoImplicit false
 
