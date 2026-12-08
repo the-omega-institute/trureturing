@@ -85,20 +85,6 @@ private theorem translate (m : Mask) (a b h q : Fin 9) (k l r : ℕ) (x y : Fin 
     · rintro ⟨z,u,v,w⟩
       exact ⟨z+q,(slide ..).mpr u,(slide ..).mpr v,(ih ..).mpr w⟩
 
-private theorem init (m : Mask) (d : Fin 9) :
-    (∃ a : Fin 9, block m 0 1 a (d+a)) ↔ step (m 2) d := by
-  constructor
-  · rintro ⟨a,_,endStep⟩
-    simpa using endStep
-  · intro ok
-    have choice (i : ℕ) : ∃ z : Fin 9, step (m i) z := by
-      cases eq : m i with
-      | none => exact ⟨0,trivial⟩
-      | some s => exact ⟨delta s,Or.inl rfl⟩
-    obtain ⟨u,hu⟩ := choice 0
-    obtain ⟨v,hv⟩ := choice 1
-    exact ⟨v+(u+1),⟨u+1,by simpa using hu,by simpa using hv⟩,by simpa using ok⟩
-
 /-- Exact column test, also for free slots and for the empty leaf list. -/
 theorem native (m : Mask) (k : ℕ) :
     feasible (n:=3*(grouped k).length) (fun i => m i.val) (compile threeSlot (grouped k)) ↔
@@ -106,11 +92,11 @@ theorem native (m : Mask) (k : ℕ) :
   rw [absolute]
   constructor
   · rintro ⟨a,b,h,first,col⟩
-    refine ⟨b-a,h-a,(init m _).mp ⟨a,by simpa using first⟩,?_⟩
+    refine ⟨b-a,h-a,(initial m _).mp ⟨a,by simpa using first⟩,?_⟩
     apply (translate m 0 (b-a) (h-a) a ..).mp
     simpa using col
   · rintro ⟨d,h,ok,col⟩
-    obtain ⟨a,ha⟩ := (init m d).mpr ok
+    obtain ⟨a,ha⟩ := (initial m d).mpr ok
     exact ⟨a,d+a,h+a,ha,by simpa using (translate m 0 d h a ..).mpr col⟩
 
 end D5.S3.Geometry.AngularReadouts.BookGraphColumns

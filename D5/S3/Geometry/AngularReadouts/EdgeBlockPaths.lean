@@ -27,6 +27,20 @@ theorem slide (m : Mask) (t : ℕ) (x a z b : Fin 9) :
   · rintro ⟨u,h,g⟩
     exact ⟨u+b,by simpa using h,by simpa using g⟩
 
+theorem initial (m : Mask) (d : Fin 9) :
+    (∃ a : Fin 9, block m 0 1 a (d+a)) ↔ step (m 2) d := by
+  constructor
+  · rintro ⟨a,_,endStep⟩
+    simpa using endStep
+  · intro ok
+    have choice (i : ℕ) : ∃ z : Fin 9, step (m i) z := by
+      cases eq : m i with
+      | none => exact ⟨0,trivial⟩
+      | some s => exact ⟨delta s,Or.inl rfl⟩
+    obtain ⟨u,hu⟩ := choice 0
+    obtain ⟨v,hv⟩ := choice 1
+    exact ⟨v+(u+1),⟨u+1,by simpa using hu,by simpa using hv⟩,by simpa using ok⟩
+
 def walk (m : Mask) (c : V → Fin 9) : List (V × V) → ℕ → Fin 9 → Fin 9 → Prop
   | [], _, x, y => x=y
   | (a,z)::es, t, x, y => block m t x (c a) (c z) ∧ walk m c es (t+3) (c z) y
