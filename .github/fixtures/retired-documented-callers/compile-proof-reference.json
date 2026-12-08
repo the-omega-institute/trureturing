@@ -1,0 +1,269 @@
+{
+  "base": "62c87cc17fa839c0e5b9619d6e634c30254f9775",
+  "retired": "11a39fb3b7468ae9bf11345ffe00ab82f726ac5f",
+  "inputs": {
+    "Meta/admission-compile-proof/mise.toml": "0123792065553614f168b66fd30f34aaccb83ef14ef33f68c6f09f9c4c84be0f",
+    "Meta/current-admission/mise.toml": "48f9273d10d5007aad019fc5de623ef90191bcd2ecf051a7158e4febf6d8cf21",
+    "docs/develop/spec/golden-ledger-repo-spec.md": "c11dca5f85811dc3eb81f99199784c2293c11f1f2994044b356f576374db48c6",
+    "Makefile": "bc85571105f920529cafdb26e1dfbf49e8bcd05a36a2f3ea13c682577c1073eb",
+    "Directory.Build.props": "11bb103431e3153593ded4b8cd0c2c44815f43fdc66f3039afbb402d9d911532",
+    "Directory.Packages.props": "5ceaec50530949854362b80885c170876671e34d3f8bd3d0e6844db279abb04f",
+    "global.json": "deac4d0f5e8f1dd066d7992c59194317ec7646374b6962cc51d8fbcca11ed3b9"
+  },
+  "platforms": {
+    "ubuntu-24.04-arm": {
+      "binary": "2494ba195c8bd2458f91f073030f1ff37350b10d0484b553b69af03b2f98acd7",
+      "sources": {
+        "capability-proof": "30e2293f6a144397bafbffe8a5398636603bacad6dc63ece306c7583a883af1b",
+        "banned-api-proof": "8058b068d4643da294a74865e5c3a472f20c019488b86c97a700dcf4d3b4b0a4"
+      },
+      "coordinates": {
+        "capability-proof": [
+          [
+            13,
+            27
+          ]
+        ],
+        "banned-api-proof": [
+          [
+            9,
+            9
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            11,
+            13
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            14,
+            13
+          ],
+          [
+            15,
+            13
+          ],
+          [
+            16,
+            13
+          ],
+          [
+            17,
+            13
+          ],
+          [
+            20,
+            9
+          ],
+          [
+            21,
+            9
+          ],
+          [
+            22,
+            9
+          ],
+          [
+            23,
+            9
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            26,
+            9
+          ],
+          [
+            27,
+            9
+          ],
+          [
+            28,
+            9
+          ],
+          [
+            29,
+            9
+          ],
+          [
+            30,
+            9
+          ],
+          [
+            31,
+            9
+          ],
+          [
+            32,
+            9
+          ],
+          [
+            33,
+            9
+          ],
+          [
+            34,
+            9
+          ],
+          [
+            35,
+            9
+          ],
+          [
+            36,
+            9
+          ],
+          [
+            37,
+            9
+          ]
+        ]
+      },
+      "artifact": 16151059736,
+      "artifact_digest": "sha256:816c6c025eb51e415843cd0e3e4d73fa262697b8a9041026da9aa9ec2d3e828f"
+    },
+    "macos-26": {
+      "binary": "6ab677ea0f21af1bc474a7db1a43cc90705e135c566014df4f48d9223318d145",
+      "sources": {
+        "capability-proof": "30e2293f6a144397bafbffe8a5398636603bacad6dc63ece306c7583a883af1b",
+        "banned-api-proof": "8058b068d4643da294a74865e5c3a472f20c019488b86c97a700dcf4d3b4b0a4"
+      },
+      "coordinates": {
+        "capability-proof": [
+          [
+            13,
+            27
+          ]
+        ],
+        "banned-api-proof": [
+          [
+            9,
+            9
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            11,
+            13
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            14,
+            13
+          ],
+          [
+            15,
+            13
+          ],
+          [
+            16,
+            13
+          ],
+          [
+            17,
+            13
+          ],
+          [
+            20,
+            9
+          ],
+          [
+            21,
+            9
+          ],
+          [
+            22,
+            9
+          ],
+          [
+            23,
+            9
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            25,
+            9
+          ],
+          [
+            26,
+            9
+          ],
+          [
+            27,
+            9
+          ],
+          [
+            28,
+            9
+          ],
+          [
+            29,
+            9
+          ],
+          [
+            30,
+            9
+          ],
+          [
+            31,
+            9
+          ],
+          [
+            32,
+            9
+          ],
+          [
+            33,
+            9
+          ],
+          [
+            34,
+            9
+          ],
+          [
+            35,
+            9
+          ],
+          [
+            36,
+            9
+          ],
+          [
+            37,
+            9
+          ]
+        ]
+      },
+      "artifact": 16152828160,
+      "artifact_digest": "sha256:6978c182ba9e418dc9bae266dba824f53a2d027da780220745cc0b286aa430ba"
+    }
+  }
+}
