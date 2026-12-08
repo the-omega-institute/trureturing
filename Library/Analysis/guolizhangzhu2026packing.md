@@ -47,11 +47,15 @@ argument, colored matching and nuclear-dimension conclusion are not proved
 by this finite theorem. No originality or exhaustive absence claim is made.
 
 For Lemma 2.8, the formal selection statement fixes an arbitrary metric
-space, a nonnegative real radius $R$ and a natural $N\geq1$. Every closed
+space, any real $R$ and a natural $N\geq1$. Every closed
 $R$-ball is finite with cardinality at most $N$. A finite family of pairwise
 disjoint finite lists of size at least $4N$ then has representatives at
 pairwise distance strictly greater than $R$. The source's elementary proof
 counts admissible partial choices and bounds the loss on extension by
 deleting a conflicting coordinate. The finite statement includes empty
 index types, empty ambient spaces whenever the hypotheses hold, and $R=0$.
-It does not formalize the sharper Haxell theorem mentioned in Remark 2.9.
+The source states $R\geq0$; the formal statement is stronger because its
+counting proof uses no sign assumption on $R$. For $R<0$, closed balls are
+empty and all metric distances exceed $R$. Restriction to nonnegative $R$
+recovers the source's range directly. The formalization does not prove the
+sharper Haxell theorem mentioned in Remark 2.9.

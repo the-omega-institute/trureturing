@@ -5,6 +5,32 @@
    anchors: [mathlib/module/Mathlib.Data.Finset.Pi]
    utility: none
    digest: Closed-ball bounds give separated representatives of disjoint finite lists. -/
+/- Admission judgment, with dependency expansion stopping at pinned upstream declarations.
+   Direct frozen dependencies: none. The module imports only Mathlib.
+   exists_separated_representatives: proof_shape: content;
+     admission_basis: escape-witness. The live extension_growth inequality
+     2*N*card(choices s) <= card(choices (insert l s)) is a finite-count
+     consequence not assumed by the endpoint; its positive counts construct y.
+   choices: finite data definition consumed by every counting lemma and the endpoint.
+   mem_choices: proof_shape: bind-only; admission_basis: consumed-helper;
+     consumers: fiber_bound, conflict counting in bad_bound, extension_card,
+     exists_separated_representatives.
+   fiber_bound: proof_shape: content; admission_basis: escape-witness;
+     coordinate deletion is injective on a fixed-value fiber; consumer: bad_bound.
+   conflict_bound: proof_shape: content; admission_basis: escape-witness;
+     disjointness makes conflict-pair projection injective; consumer: bad_bound.
+   bad_bound: proof_shape: content; admission_basis: escape-witness;
+     union counting and smaller-set growth give twice-bad <= all;
+     consumer: extension_growth.
+   extension_card: proof_shape: content; admission_basis: escape-witness;
+     Pi.cons is a bijection between good extension pairs and extended choices;
+     consumer: extension_growth.
+   extension_growth: proof_shape: content; admission_basis: escape-witness;
+     strong induction combines deletion, conflict and extension counts;
+     consumer: exists_separated_representatives.
+   The endpoint formalizes a known source argument, with every real R admitted.
+   Reg audit unfinished: https://github.com/the-omega-institute/trureturing/issues/41881.
+-/
 module
 
 public import Mathlib.Topology.MetricSpace.Defs
@@ -235,7 +261,7 @@ private theorem extension_growth (L : I → Finset X) (R : ℝ) (N : ℕ) (hN : 
 omit [DecidableEq I] in
 /-- Disjoint finite lists of size at least `4N` have representatives at
 pairwise distance strictly greater than `R`. -/
-theorem exists_separated_representatives [Finite I] (R : ℝ) (_hR : 0 ≤ R)
+theorem exists_separated_representatives [Finite I] (R : ℝ)
     (N : ℕ) (hN : 1 ≤ N)
     (hball : ∀ y : X, (Metric.closedBall y R).Finite ∧
       (Metric.closedBall y R).ncard ≤ N)
