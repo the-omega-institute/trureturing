@@ -18,7 +18,7 @@ private def frequency (s : Name) : List GateRun → ℕ
   | [] => 0
   | (g,n)::rs => (if name (slot g)=s then n else 0)+frequency s rs
 
-private def combine (row : Slot → Entry v) (h : Name → ℕ) (j : Fin v) :=
+def combine (row : Slot → Entry v) (h : Name → ℕ) (j : Fin v) :=
   ∑ s, h s * (row (readName s)).2 j
 
 private theorem exponent_counts (row : Slot → Entry v) (rs : List GateRun) (j : Fin v) :
@@ -31,7 +31,7 @@ private theorem exponent_counts (row : Slot → Entry v) (rs : List GateRun) (j 
     apply congrArg (· + _)
     simp only [ite_mul,zero_mul,Finset.sum_ite_eq,Finset.mem_univ,ite_true,native]
 
-private theorem generators (cap depth : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
+theorem generators (cap depth : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
     (m : Fin v →₀ ℕ) (hm : m ∈ (polynomial cap depth c ws row).support) :
     ∃ h : Name → ℕ, ∀ j, m j=combine row h j := by
   have nz := mem_support_iff.mp hm
