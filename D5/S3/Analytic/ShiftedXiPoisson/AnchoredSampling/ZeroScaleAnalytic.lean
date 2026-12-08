@@ -8,6 +8,7 @@
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingZeroGap
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingOptimizerPaths
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.ZeroScaleQuadratic
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
 /-! Omega original.
@@ -28,10 +29,13 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.ZeroScaleAnalytic
 
 open AnchoredSamplingUniqueness (normalizedCost normalizedCost_strictConvex normalize_minimizer)
 open AnchoredSamplingEndpointQuotient (quadraticGapQuotient scale_gap_quotient_unique)
-open AnchoredSamplingZeroGap
-  (optimizer_limits_at_zero cost_zero_sub_two_thirds gap_zero_sub_value)
+open AnchoredSamplingZeroGap (optimizer_limits_at_zero)
 open AnchoredSamplingOptimizerPaths
-  (costPair cost_differentiableAt gapStationaryEquation hasDerivAt_gap_of_off_diagonal)
+  (costPair cost_differentiableAt gapStationaryEquation hasDerivAt_gap_of_off_diagonal
+    scalar_map_invertible)
+open AnchoredSampling.ZeroScaleSlope (endpointFactor cost_endpoint_factor)
+open AnchoredSampling.ZeroScaleQuadratic
+  (endpointRemainderFactor endpoint_remainder endpoint_remainder_factor_at_minimum)
 
 private abbrev a₀ : ℝ := 2 / 3
 private abbrev s : ℝ := Real.sqrt 3
@@ -87,23 +91,6 @@ private theorem costStationary_analytic {p : ℝ × ℝ} (hr : p.2 ∈ Ioo 0 1)
     exact hcomp.hasDerivAt.deriv.symm
   exact (hc.clm_apply contDiffAt_const).congr_of_eventuallyEq he.symm
 
-private theorem scalar_map_invertible {L : ℝ →L[ℝ] ℝ} (h : L 1 ≠ 0) :
-    L.IsInvertible := by
-  have he (x : ℝ) : L x = x * L 1 := by
-    simpa only [smul_eq_mul, mul_one] using L.map_smul x (1 : ℝ)
-  let M := ContinuousLinearMap.toSpanSingleton ℝ (L 1)⁻¹
-  apply ContinuousLinearMap.IsInvertible.of_inverse (g := M)
-  · apply ContinuousLinearMap.ext
-    intro x
-    change L (x * (L 1)⁻¹) = x
-    rw [he]
-    field_simp [h]
-  · apply ContinuousLinearMap.ext
-    intro x
-    change L x * (L 1)⁻¹ = x
-    rw [he]
-    field_simp [h]
-
 private theorem analytic_branch_matches {equation : ℝ × ℝ → ℝ}
     {x y d : ℝ} {l : Filter ℝ} {u : ℝ → ℝ}
     (hsmooth : ContDiffAt ℝ ω equation (x, y)) (hz : equation (x, y) = 0)
@@ -147,66 +134,51 @@ private theorem curvature_of_square_factor {f R : ℝ → ℝ} {x c : ℝ}
   have hsum := (hlin.fun_add hquad).congr_of_eventuallyEq hd
   simpa using hsum
 
-private def costFactor (r : ℝ) : ℝ :=
-  9 * (3 * r + 1) / (2 * (r ^ 2 * (1 - r)))
-
 private theorem cost_curvature :
     costStationary (0, a₀) = 0 ∧
       HasDerivAt (fun r => costStationary (0, r)) (729 / 4) a₀ := by
   have hden : 2 * (a₀ ^ 2 * (1 - a₀)) ≠ 0 := by norm_num [a₀]
-  have hR : ContDiffAt ℝ 2 costFactor a₀ := by
-    unfold costFactor
+  have hR : ContDiffAt ℝ 2 endpointFactor a₀ := by
+    unfold endpointFactor
     fun_prop
   have he : normalizedCost 0 =ᶠ[𝓝 a₀]
-      fun r => normalizedCost 0 a₀ + (r - a₀) ^ 2 * costFactor r := by
+      fun r => normalizedCost 0 a₀ + (r - a₀) ^ 2 * endpointFactor r := by
     filter_upwards [isOpen_Ioo.mem_nhds a₀_mem] with r hr
-    have h := cost_zero_sub_two_thirds hr
-    have hm : 3 * r - 2 = 3 * (r - a₀) := by unfold a₀; ring
-    rw [hm, mul_pow] at h
-    unfold costFactor
-    linear_combination h
+    have h := cost_endpoint_factor hr
+    linarith
   have h := curvature_of_square_factor hR he
-  have hval : 2 * costFactor a₀ = 729 / 4 := by norm_num [costFactor, a₀]
+  have hval : 2 * endpointFactor a₀ = 729 / 4 := by norm_num [endpointFactor, a₀]
   rw [hval] at h
   exact h
 
 private def zeroGap : ℝ → ℝ := quadraticGapQuotient (normalizedCost 0) a₀
 
-private def gapFactor (r : ℝ) : ℝ :=
-  3 * ((27 + 18 * s) * r + 9) / (2 * (r ^ 2 * (1 - r)))
-
 private theorem gap_factorization {r : ℝ} (hr : r ∈ Ioo 0 1) (hne : r ≠ a₀) :
-    zeroGap r = k₀ + (r - b₀) ^ 2 * gapFactor r := by
-  have h := gap_zero_sub_value hr hne
-  change zeroGap r - k₀ =
-    (s * r - 1) ^ 2 * ((27 + 18 * s) * r + 9) / (2 * (r ^ 2 * (1 - r))) at h
-  have hs : s * b₀ = 1 := by
-    change s * (1 / s) = 1
-    field_simp [s_pos.ne']
-  have hm : s * r - 1 = s * (r - b₀) := by linear_combination hs
-  rw [hm, mul_pow, s_sq] at h
-  unfold gapFactor
-  linear_combination h
+    zeroGap r = k₀ + (r - b₀) ^ 2 * endpointRemainderFactor r := by
+  change quadraticGapQuotient (normalizedCost 0) a₀ r = _
+  rw [quadraticGapQuotient, ite_eq_right hne, cost_endpoint_factor hr,
+    mul_comm, mul_div_cancel_right₀ _ (pow_ne_zero 2 (sub_ne_zero.mpr hne))]
+  have h := endpoint_remainder hr hne
+  linarith
 
 private theorem gap_curvature :
     deriv zeroGap b₀ = 0 ∧ HasDerivAt (deriv zeroGap) (243 * (2 + s)) b₀ := by
   have hden : 2 * (b₀ ^ 2 * (1 - b₀)) ≠ 0 :=
     mul_ne_zero (by norm_num) (mul_ne_zero (pow_ne_zero 2 b₀_mem.1.ne')
       (sub_pos.mpr b₀_mem.2).ne')
-  have hR : ContDiffAt ℝ 2 gapFactor b₀ := by
-    unfold gapFactor
+  have hR : ContDiffAt ℝ 2 endpointRemainderFactor b₀ := by
+    unfold endpointRemainderFactor
     fun_prop
-  have he : zeroGap =ᶠ[𝓝 b₀] fun r => k₀ + (r - b₀) ^ 2 * gapFactor r := by
+  have he : zeroGap =ᶠ[𝓝 b₀] fun r => k₀ + (r - b₀) ^ 2 * endpointRemainderFactor r := by
     filter_upwards [isOpen_Ioo.mem_nhds b₀_mem, isOpen_ne.mem_nhds b₀_lt_a₀.ne]
       with r hr hne
     exact gap_factorization hr hne
   have h := curvature_of_square_factor hR he
-  have hval : 2 * gapFactor b₀ = 243 * (2 + s) := by
-    unfold gapFactor
-    rw [← mul_div_assoc]
-    apply (div_eq_iff hden).2
-    rw [b₀_eq]
-    linear_combination (18 * s ^ 2 - 18 * s - 18) * s_sq
+  have hval : 2 * endpointRemainderFactor b₀ = 243 * (2 + s) := by
+    have hEndpoint : endpointRemainderFactor b₀ = 243 + 243 / 2 * s :=
+      endpoint_remainder_factor_at_minimum
+    rw [hEndpoint]
+    ring
   rw [hval] at h
   exact h
 

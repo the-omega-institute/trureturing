@@ -24,6 +24,10 @@ internal sealed class ZeroScaleAnalyticDocument : IScribeDocumentDefinition
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingZeroGap")),
             DocumentEdge.Dependency.Create(
-                GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingOptimizerPaths"))
+                GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingOptimizerPaths")),
+            DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/ZeroScaleSlope")),
+            DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/ZeroScaleQuadratic"))
         ]));
 }
