@@ -124,17 +124,25 @@ theorem residue (hm : 0<m) (word : Fin m → V) (anchor : V → Fin (r*m+1))
   · have start : c (timeline hm word r 0)≠1 := root
     simp [start,root,Nat.ModEq]
 
-/-- Recover the count by modular multiplication and its least nonnegative residue. -/
-def decode (frames repeats total : ℕ) : ℕ :=
-  (((7^frames : ℕ) : ZMod (8^repeats))⁻¹ * (total : ZMod (8^repeats))).val
+/-- Cancel a known unit before taking the least nonnegative residue. -/
+def unscale (factor modulus total : ℕ) : ℕ :=
+  ((factor : ZMod modulus)⁻¹ * (total : ZMod modulus)).val
+
+theorem unscale_eq {factor modulus total target : ℕ} (cop : factor.Coprime modulus)
+    (eq : total ≡ factor*target [MOD modulus]) (large : target<modulus) :
+    unscale factor modulus total=target := by
+  have h := (ZMod.natCast_eq_natCast_iff ..).mpr eq
+  have unit : IsUnit (factor : ZMod modulus) := (ZMod.unitOfCoprime _ cop).isUnit
+  unfold unscale
+  let : NeZero modulus := ⟨by omega⟩
+  rw [h,Nat.cast_mul,← mul_assoc,ZMod.inv_mul_of_unit _ unit,one_mul,ZMod.val_natCast_of_lt large]
+
+/-- Decode the unrestricted ordered-gate count for a repeated walk. -/
+def decode (frames repeats total : ℕ) : ℕ := unscale (7^frames) (8^repeats) total
 
 theorem decode_eq {frames r total target : ℕ} (eq : total ≡ 7^frames*target [MOD 8^r])
-    (large : target<8^r) : decode frames r total=target := by
-  have h := (ZMod.natCast_eq_natCast_iff ..).mpr eq
-  have cop : (7^frames).Coprime (8^r) := ((by decide : Nat.Coprime 7 8).pow_left _).pow_right _
-  have unit : IsUnit ((7^frames : ℕ) : ZMod (8^r)) := (ZMod.unitOfCoprime _ cop).isUnit
-  unfold decode
-  rw [h,Nat.cast_mul,← mul_assoc,ZMod.inv_mul_of_unit _ unit,one_mul,ZMod.val_natCast_of_lt large]
+    (large : target<8^r) : decode frames r total=target :=
+  unscale_eq (((by decide : Nat.Coprime 7 8).pow_left _).pow_right _) eq large
 
 theorem recover (hm : 0<m) (word : Fin m → V) (anchor : V → Fin (r*m+1))
     (rep : ∀ v, timeline hm word r (anchor v)=v) (large : rooted hm word<8^r) :
