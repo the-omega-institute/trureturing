@@ -80,6 +80,18 @@ Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCali
 
 A signed table has zero row, column, XOR and selected cyclic coefficients exactly when it is constant on each of the four unmeasured-character blocks and the sum of those four constants is zero. This identifies every displacement in a fixed-record fiber.
 
+**Theorem 1.7 (XOR addition on the four Pauli labels).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.xor_table`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.xor_table` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The four-by-four lookup table agrees with bitwise XOR for every pair of labels. The signed cycle reconstruction uses this identity for the XOR sums of its cells.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.coefficient_sub`
@@ -88,5 +100,6 @@ A signed table has zero row, column, XOR and selected cyclic coefficients exactl
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.cyclic_readout_kernel_iff`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.fixed_readout_sharp`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.two_exact_readouts_obstruction`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingReadoutCalibration.xor_table`
 - Dependency: [D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingUnequalCuts](PauliCouplingUnequalCuts.md)
 - Dependency: [D5/S3/TotalVariation/Metric](../../../TotalVariation/Metric.md)

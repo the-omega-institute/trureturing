@@ -125,4 +125,157 @@ def fiberRegistration :
   familyRecord := none
   options := #[] }
 
+
+open Convexity
+open _root_.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration
+  (coefficient index observedCycle productSign sign)
+
+abbrev RecordLaw := StdSimplex ℝ (Fin 4)
+
+abbrev CompatibilityParams := Σ _ : Bool, Σ _ : RecordLaw, Σ _ : RecordLaw, RecordLaw
+
+abbrev compatibilitySignature : Signature :=
+  Reg.Support.SingleDependentReadout.signature CompatibilityParams
+    (fun _ => Fin 3 → ℝ) (fun _ => ℝ)
+
+def compatibilityActual : Realization compatibilitySignature :=
+  realize compatibilitySignature (fun _ params g => ∑ s,
+    blockFloor (fixedCycleBlocks params.1)
+      (fun ij => signedCycleTable params.1 params.2.1.weights params.2.2.1.weights
+        params.2.2.2.weights g ij.1 ij.2) s) (fun e => nomatch e)
+
+def compatibilityRejected : Realization compatibilitySignature :=
+  realize compatibilitySignature (fun _ _ _ => -1) (fun e => nomatch e)
+
+abbrev compatibilityArena : Arena where
+  signature := compatibilitySignature
+  Law model := ∀ (reverse : Bool) (p r q : RecordLaw) (g : Fin 3 → ℝ),
+    let B : PauliCell → ℝ := fun ij =>
+      signedCycleTable reverse p.weights r.weights q.weights g ij.1 ij.2
+    let ρ := model.readout () ⟨reverse, p, r, q⟩ g
+    let realizes := realizesCyclicRecord reverse p.weights r.weights q.weights g
+    ((∃ table, realizes table) ↔ 0 ≤ ρ) ∧
+    (∀ table, realizes table → (∑ ij, table ij) = 1) ∧
+    (0 ≤ ρ → IsGreatest {d : ℝ | ∃ m n, realizes m ∧ realizes n ∧ totalVariation m n = d} (4 * ρ)) ∧
+    (∀ k : Fin 6, (∀ a, index k ≠ observedCycle reverse a) →
+      coefficient (fun i j => B (i, j)) (index k) = 0)
+
+private def uniformLaw : RecordLaw where
+  weights := Finsupp.equivFunOnFinite.symm (fun _ => 1 / 4)
+  nonneg := fun _ => by norm_num
+  total := by
+    rw [Finsupp.sum_fintype _ _ (fun _ => rfl)]
+    norm_num [Fin.sum_univ_four]
+
+private theorem uniform_weight (i : Fin 4) : uniformLaw.weights i = 1 / 4 := rfl
+
+private theorem compatibility_zero :
+    compatibilityActual.readout () ⟨false, uniformLaw, uniformLaw, uniformLaw⟩ 0 = 1 / 4 := by
+  change (∑ s, blockFloor (fixedCycleBlocks false)
+    (fun ij => signedCycleTable false uniformLaw.weights uniformLaw.weights uniformLaw.weights
+      0 ij.1 ij.2) s) = 1 / 4
+  have huniform : (fun ij : PauliCell =>
+      signedCycleTable false uniformLaw.weights uniformLaw.weights uniformLaw.weights
+        0 ij.1 ij.2) = uniformTable.val := by
+    funext ij
+    norm_num [signedCycleTable, uniform_weight, uniformTable]
+  rw [huniform]
+  norm_num [uniform_floor, Fin.sum_univ_four]
+
+private def incompatibleReadouts : Fin 3 → ℝ := ![1, 1, -1]
+
+private def oppositeReadoutCell : Fin 4 → PauliCell := ![(3, 0), (2, 2), (1, 3), (0, 1)]
+
+private theorem incompatible_blockFloor (s : Fin 4) :
+    blockFloor (fixedCycleBlocks false)
+      (fun ij => signedCycleTable false uniformLaw.weights uniformLaw.weights uniformLaw.weights
+        incompatibleReadouts ij.1 ij.2) s ≤ -1 / 8 := by
+  let table : PauliCell → ℝ := fun ij =>
+    signedCycleTable false uniformLaw.weights uniformLaw.weights uniformLaw.weights
+      incompatibleReadouts ij.1 ij.2
+  have hcell : fixedCycleBlocks false (s, (oppositeReadoutCell s).1) = oppositeReadoutCell s := by
+    fin_cases s <;> rfl
+  have hentry : table (oppositeReadoutCell s) = -1 / 8 := by
+    fin_cases s <;>
+      norm_num [table, oppositeReadoutCell, signedCycleTable, uniform_weight,
+        incompatibleReadouts, observedCycle, productSign, sign, Fin.sum_univ_three]
+  change blockFloor (fixedCycleBlocks false) table s ≤ -1 / 8
+  unfold blockFloor
+  apply min'_le
+  exact mem_image.mpr ⟨(oppositeReadoutCell s).1, mem_univ _, by rwa [hcell]⟩
+
+private theorem compatibility_negative :
+    compatibilityActual.readout () ⟨false, uniformLaw, uniformLaw, uniformLaw⟩
+      incompatibleReadouts ≤ -1 / 2 := by
+  change (∑ s, blockFloor (fixedCycleBlocks false)
+    (fun ij => signedCycleTable false uniformLaw.weights uniformLaw.weights uniformLaw.weights
+      incompatibleReadouts ij.1 ij.2) s) ≤ -1 / 2
+  calc
+    _ ≤ ∑ _ : Fin 4, (-1 / 8 : ℝ) := sum_le_sum fun s _ => incompatible_blockFloor s
+    _ = -1 / 2 := by norm_num [Fin.sum_univ_four]
+
+private theorem compatibilityRejectedLaw : ¬ compatibilityArena.Law compatibilityRejected := by
+  intro h
+  have pos : 0 ≤ compatibilityActual.readout () ⟨false, uniformLaw, uniformLaw, uniformLaw⟩ 0 :=
+    compatibility_zero.symm ▸ (by norm_num : (0 : ℝ) ≤ 1 / 4)
+  have hfeasible := (cyclic_record_compatibility false uniformLaw uniformLaw uniformLaw 0).1.mpr pos
+  have hbad : (0 : ℝ) ≤ -1 := (h false uniformLaw uniformLaw uniformLaw 0).1.mp hfeasible
+  norm_num at hbad
+
+private theorem compatibilityDependence :
+    ObservationalDependence compatibilitySignature compatibilityActual := by
+  intro role
+  refine ⟨⟨false, uniformLaw, uniformLaw, uniformLaw⟩, 0, incompatibleReadouts, ?_⟩
+  have hzero := compatibility_zero
+  have hnegative := compatibility_negative
+  intro heq
+  change compatibilityActual.readout () ⟨false, uniformLaw, uniformLaw, uniformLaw⟩ 0 =
+    compatibilityActual.readout () ⟨false, uniformLaw, uniformLaw, uniformLaw⟩
+      incompatibleReadouts at heq
+  linarith only [hzero, hnegative, heq]
+
+def compatibilitySource : Registration compatibilityArena (type_of% @cyclic_record_compatibility) where
+  actual := compatibilityActual
+  bridge := Iff.rfl
+  variation := ⟨@cyclic_record_compatibility, compatibilityRejected, compatibilityRejectedLaw⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity compatibilityArena.Law
+    compatibilityActual compatibilityRejected compatibilityRejectedLaw
+  dependence := compatibilityDependence
+
+def compatibilityRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@cyclic_record_compatibility) (Realization compatibilitySignature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingCycleFiber.compatibilityUnit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingCycleFiber.compatibilitySource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨compatibilityArena⟩
+  objectArena := .source ⟨compatibilityArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source compatibilityArena ⟨compatibilitySource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize compatibilitySignature (fun _ params g => ∑ s,
+    blockFloor (fixedCycleBlocks params.1)
+      (fun ij => signedCycleTable params.1 params.2.1.weights params.2.2.1.weights
+        params.2.2.2.weights g ij.1 ij.2) s) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingCycleFiber
+    definition := none
+    coordinates := #[0, 1, 2, 3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "value"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
 end Reg.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingCycleFiber
