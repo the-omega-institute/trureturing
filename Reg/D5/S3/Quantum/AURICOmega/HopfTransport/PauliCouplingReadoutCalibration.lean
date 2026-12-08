@@ -160,7 +160,7 @@ def cyclicRegistration :
   realization := .source cyclicArena ⟨cyclicSource⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some cyclicActual
+  readout := some (realize calibrationSignature (fun _ _ η => min 1 (2 * η)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -233,7 +233,7 @@ def twoExactRegistration :
   realization := .source twoExactArena ⟨twoExactSource⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some twoExactActual
+  readout := some (realize calibrationSignature (fun _ _ η => min 1 (4 * η)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
