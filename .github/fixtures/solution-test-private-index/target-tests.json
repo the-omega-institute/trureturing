@@ -1,0 +1,57 @@
+[
+  {
+    "id": "03df5c62-d98c-e5f7-d4c6-b72a72040aff",
+    "display": "StrataLint.ArchitectureTests.TestProjectTopologyPolicyTests.CurrentRepositoryTopologyContainsKnownDebtAndOwnedPairs",
+    "assembly": "stratalint.architecturetests.dll"
+  },
+  {
+    "id": "13c72fc9-998a-ff41-3611-4a66c5939242",
+    "display": "StrataLint.ArchitectureTests.DependencyDirectionTests.RegisteredProgramCompileInputsExcludeBlueprintDefinitions",
+    "assembly": "stratalint.architecturetests.dll"
+  },
+  {
+    "id": "16dd256e-544b-6d8d-6be4-d3e931fa9a49",
+    "display": "StrataLint.ArchitectureTests.BoundedProcessRunnerBudgetTests.TestScratchWallClockBridgeHasOneExactLocationPerCapability",
+    "assembly": "stratalint.architecturetests.dll"
+  },
+  {
+    "id": "231cebf4-a82d-b9ca-a7dc-e4547918127c",
+    "display": "StrataLint.RepositoryFileMap.Tests.FileMapPolicyTests.RuntimeManifestIsAdmittedWithItsRuntimeVerifier(path: \"Meta/ci-checks.json\", verifier: \"RegisteredCheckMaterials\")",
+    "assembly": "stratalint.repositoryfilemap.tests.dll"
+  },
+  {
+    "id": "32dca3ad-29ce-953b-d5e3-331113ef3054",
+    "display": "StrataLint.ArchitectureTests.EngineeringProjectRegistrationTests.RepositoryRegistrationKeepsScriptCiExclusionAndBothProofProjects",
+    "assembly": "stratalint.architecturetests.dll"
+  },
+  {
+    "id": "48be99a4-083d-6755-88ed-37b7be6a4b44",
+    "display": "StrataLint.ArchitectureTests.RetiredLedgerSurfaceTests.TrackedDotnetExecutableEntryPointsAreEnumerated",
+    "assembly": "stratalint.architecturetests.dll"
+  },
+  {
+    "id": "91f56d77-ce55-3fdc-5d28-961b9b8f4df3",
+    "display": "StrataLint.ArchitectureTests.WorkflowTestProhibitionTests.TheScanSurfaceActuallyEnumeratesTheTestTree",
+    "assembly": "stratalint.architecturetests.dll"
+  },
+  {
+    "id": "9ebdeb86-f2d1-d53a-146a-13071f13be65",
+    "display": "StrataLint.ArchitectureTests.WorkflowTestProhibitionTests.EveryExemptionIsStillPresentAndStillNeedsIt",
+    "assembly": "stratalint.architecturetests.dll"
+  },
+  {
+    "id": "b38a9d1b-974e-6310-64cc-1d632f9cf1bf",
+    "display": "StrataLint.RepositoryTopology.Tests.ProductionEnvironmentTests.SelfTestIsByteStableAcrossTwoPasses",
+    "assembly": "stratalint.repositorytopology.tests.dll"
+  },
+  {
+    "id": "da2b7e3a-c377-db7a-f26e-144e67a38703",
+    "display": "StrataLint.RepositoryFileMap.Tests.FileMapPolicyTests.ComputationalProjectionsHaveCanonicalFileMapEntries",
+    "assembly": "stratalint.repositoryfilemap.tests.dll"
+  },
+  {
+    "id": "fdf61b4c-d533-4cc1-6844-4f9fdc7409fc",
+    "display": "StrataLint.RepositoryTopology.Tests.EngineeringProjectRegistrationTests.CurrentRepositoryCompileInputsExpandOnlyExplicitExistingMaterials",
+    "assembly": "stratalint.repositorytopology.tests.dll"
+  }
+]
