@@ -14,6 +14,9 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Algebra.Module.PID
 import Mathlib.Algebra.Polynomial.Module.AEval
 import Mathlib.LinearAlgebra.Charpoly.Basic
+import Mathlib.LinearAlgebra.Charpoly.ToMatrix
+import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+import Mathlib.LinearAlgebra.Eigenspace.Zero
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 import Mathlib.FieldTheory.Separable
 import Mathlib.Algebra.CharP.Algebra
@@ -187,7 +190,6 @@ theorem coloring_count_eq (t : V ≃ₗ[K] V) (k : ℕ) :
     Module.natCard_eq_pow_finrank (K := K) (V := V),
     Module.natCard_eq_pow_finrank (K := K) (V := LinearMap.ker (geometricSum t k)), pow_add]
 
-
 /-- An actual elementary-divisor representation of the signed transport, treated as a
 polynomial module and decomposed into cyclic prime-power quotients. -/
 structure PrimaryDecomposition (t : V ≃ₗ[K] V) where
@@ -222,6 +224,19 @@ theorem exists_primary_decomposition (t : V ≃ₗ[K] V) :
     fun i => hirr _, fun i => e ((Fintype.equivFin ι).symm i), ?_⟩⟩
   exact (L.trans (DirectSum.linearEquivFunOnFintype K[X] ι P)).trans
     (LinearEquiv.piCongrLeft' K[X] P (Fintype.equivFin ι))
+
+private theorem block_pow_dvd_of_aeval_eq_zero (t : V ≃ₗ[K] V) (D : PrimaryDecomposition t)
+    (g : K[X]) (hg : aeval (-t.toLinearMap) g = 0) (i : D.Index) :
+    D.factor i ^ D.size i ∣ g := by
+  let v := D.coordinates.symm (fun _ => 1)
+  have hz : g • v = 0 := by
+    apply (Module.AEval'.of (-t.toLinearMap)).symm.injective
+    rw [Module.AEval.of_symm_smul, hg, zero_smul, map_zero]
+  have hi := congrFun (D.coordinates.map_smul g v) i
+  rw [hz, map_zero, show D.coordinates v = (fun _ => 1) from D.coordinates.apply_symm_apply _] at hi
+  change 0 = Ideal.Quotient.mk _ g * 1 at hi
+  rw [mul_one] at hi
+  exact Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp hi.symm)
 
 private theorem primary_kernel_finrank (t : V ≃ₗ[K] V) (D : PrimaryDecomposition t)
     (S : K[X]) :
@@ -265,6 +280,10 @@ private theorem primary_kernel_finrank (t : V ≃ₗ[K] V) (D : PrimaryDecomposi
   rw [hprod, Finset.prod_pow_eq_pow_sum, Module.natCard_eq_pow_finrank (K := K)] at hcard
   exact Nat.pow_right_injective (Nat.succ_le_iff.mpr (Finite.one_lt_card (α := K))) hcard
 
+private theorem aeval_geometric_sum (t : V ≃ₗ[K] V) (k : ℕ) :
+    aeval (-t.toLinearMap) (∑ j ∈ Finset.range k, X ^ j : K[X]) = geometricSum t k := by
+  simp [geometricSum, map_sum, map_pow]
+
 /-- The closure count expressed by degrees of polynomial gcds on the actual cyclic blocks. -/
 theorem coloring_count_primary (t : V ≃ₗ[K] V)
     (D : PrimaryDecomposition t) (k : ℕ) :
@@ -272,9 +291,7 @@ theorem coloring_count_primary (t : V ≃ₗ[K] V)
       Nat.card K ^ (Module.finrank K V +
         ∑ i, (IsBezout.gcd (D.factor i ^ D.size i) (∑ j ∈ Finset.range k, X ^ j)).natDegree) := by
   rw [coloring_count_eq]
-  have hS : aeval (-t.toLinearMap) (∑ j ∈ Finset.range k, X ^ j : K[X]) = geometricSum t k := by
-    simp [geometricSum, map_sum, map_pow]
-  rw [← hS, primary_kernel_finrank t D]
+  rw [← aeval_geometric_sum, primary_kernel_finrank t D]
 
 
 private theorem gcd_degree_of_multiplicity (f g : K[X]) (hf : Irreducible f)
@@ -306,6 +323,44 @@ private theorem dvd_X_pow_sub_one_iff (f : K[X]) (u : ℕ) :
     map_sub, map_pow, map_one, AdjoinRoot.mk_X, sub_eq_zero]
 
 variable {p : ℕ} [Fact p.Prime] [CharP K p]
+
+private theorem order_prime_to_char {L : Type*} [Field L] [CharP L p] {x : L}
+    (hx : 0 < orderOf x) : ¬ p ∣ orderOf x := by
+  rintro ⟨m, hm⟩
+  have hpow : x ^ m = 1 := sub_eq_zero.mp (eq_zero_of_pow_eq_zero (n := p) (by
+    rw [sub_pow_char, one_pow, ← pow_mul, mul_comm m, ← hm, pow_orderOf_eq_one, sub_self]))
+  have hmpos : 0 < m := Nat.pos_of_mul_pos_left (hm ▸ hx)
+  have hle := Nat.le_of_dvd hmpos (orderOf_dvd_of_pow_eq_one hpow)
+  have hp := (Fact.out : p.Prime).two_le
+  nlinarith
+
+/-- Each positive-size factor of an actual decomposition has a nonzero root
+of positive multiplicative order prime to the characteristic. -/
+theorem primary_root_order (t : V ≃ₗ[K] V) (D : PrimaryDecomposition t)
+    (i : D.Index) (hi : 0 < D.size i) :
+    AdjoinRoot.root (D.factor i) ≠ 0 ∧ 0 < rootOrder (D.factor i) ∧
+      p.Coprime (rootOrder (D.factor i)) := by
+  letI : Finite V := Module.finite_of_finite K
+  letI : Finite (V ≃ₗ[K] V) := Finite.of_injective (fun e => e.toEquiv)
+    (fun _ _ h => LinearEquiv.ext fun v => congrFun (congrArg Equiv.toFun h) v)
+  let signed := t.trans (LinearEquiv.neg K)
+  obtain ⟨n, hn, hpow⟩ := (isOfFinOrder_of_finite signed).exists_pow_eq_one
+  have hann : aeval (-t.toLinearMap) (X ^ n - 1 : K[X]) = 0 := by
+    have hs : signed.toLinearMap = -t.toLinearMap := by ext v; rfl
+    have h := congrArg (LinearEquiv.automorphismGroup.toLinearMapMonoidHom (R := K) (M := V)) hpow
+    rw [map_pow, map_one] at h
+    change signed.toLinearMap ^ n = 1 at h
+    simpa only [map_pow, map_sub, map_one, aeval_X, sub_eq_zero, hs] using h
+  have hd := (dvd_pow_self _ hi.ne').trans (block_pow_dvd_of_aeval_eq_zero t D _ hann i)
+  letI : Fact (Irreducible (D.factor i)) := ⟨D.irreducible i⟩
+  letI : CharP (AdjoinRoot (D.factor i)) p := charP_of_injective_algebraMap' K p
+  have hr : AdjoinRoot.root (D.factor i) ^ n = 1 :=
+    orderOf_dvd_iff_pow_eq_one.mp ((dvd_X_pow_sub_one_iff _ _).mp hd)
+  have hpos := orderOf_pos_iff.mpr (isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, hr⟩)
+  refine ⟨?_, hpos, (Fact.out : p.Prime).coprime_iff_not_dvd.mpr (order_prime_to_char hpos)⟩
+  intro hz
+  rw [hz, zero_pow hn.ne'] at hr
+  exact zero_ne_one hr
 
 private theorem multiplicity_X_pow_sub_one (f : K[X]) (hf : Irreducible f)
     (u : ℕ) (hu : ¬ p ∣ u) :
@@ -483,6 +538,13 @@ def blockTransport (lambda : Kˣ) {ι : Type} (size : ι → ℕ) :
   LinearEquiv.piCongrRight fun i =>
     Units.mulLeftLinearEquiv K _ (-(block_X_unit lambda (size i)).unit)
 
+private theorem blockTransport_apply (lambda : Kˣ) {ι : Type} (size : ι → ℕ)
+    (v : BlockSpace lambda size) : blockTransport lambda size v = -(X : K[X]) • v := by
+  funext i
+  simp only [blockTransport, LinearEquiv.piCongrRight_apply, Units.mulLeftLinearEquiv_apply,
+    Units.val_neg, IsUnit.unit_spec, Pi.smul_apply, neg_smul, neg_mul]
+  rfl
+
 private def blockDecomposition (lambda : Kˣ) {ι : Type} [Fintype ι] (size : ι → ℕ) :
     PrimaryDecomposition (blockTransport lambda size) where
   Index := ι
@@ -557,6 +619,115 @@ private theorem block_kernel (lambda : Kˣ) {ι : Type} [Fintype ι] (size : ι 
 /-- Linear similarity is conjugacy by an invertible K-linear map. -/
 def LinearlySimilar (t : V ≃ₗ[K] V) (s : W ≃ₗ[K] W) : Prop :=
   ∃ e : V ≃ₗ[K] W, ∀ v, e (t v) = s (e v)
+
+/-- The signed transport has split characteristic polynomial with only the given
+scalar as a possible eigenvalue. The zero-dimensional transport is included. -/
+def FixedScalarSpectrum (lambda : Kˣ) (t : V ≃ₗ[K] V) : Prop :=
+  (-t.toLinearMap).charpoly.Splits ∧
+    ∀ μ, Module.End.HasEigenvalue (-t.toLinearMap) μ → μ = (lambda : K)
+
+private theorem fixedScalarSpectrum_iff_charpoly (lambda : Kˣ) (t : V ≃ₗ[K] V) :
+    FixedScalarSpectrum lambda t ↔
+      (-t.toLinearMap).charpoly = (X - C (lambda : K)) ^ Module.finrank K V := by
+  let T := -t.toLinearMap
+  constructor
+  · rintro ⟨hs, he⟩
+    have hr := Multiset.eq_replicate_card.mpr (fun μ hμ =>
+      he μ ((Module.End.hasEigenvalue_iff_isRoot_charpoly T μ).mpr (isRoot_of_mem_roots hμ)))
+    rw [hs.eq_prod_roots_of_monic T.charpoly_monic, hr, Multiset.map_replicate,
+      Multiset.prod_replicate, ← hs.natDegree_eq_card_roots, T.charpoly_natDegree]
+  · intro h
+    refine ⟨h ▸ (Splits.X_sub_C (lambda : K)).pow _, fun μ hμ => ?_⟩
+    have hz := (Module.End.hasEigenvalue_iff_isRoot_charpoly T μ).mp hμ
+    rw [Polynomial.IsRoot.def, h, eval_pow, eval_sub, eval_X, eval_C] at hz
+    exact sub_eq_zero.mp (eq_zero_of_pow_eq_zero hz)
+
+/-- Every actual cyclic block family at one scalar has the fixed scalar spectrum. -/
+theorem block_fixed_scalar_spectrum (lambda : Kˣ) {ι : Type} [Fintype ι] (size : ι → ℕ) :
+    FixedScalarSpectrum lambda (blockTransport lambda size) := by
+  classical
+  rw [fixedScalarSpectrum_iff_charpoly]
+  let g : K[X] := X - C (lambda : K)
+  let S := -(blockTransport lambda size).toLinearMap
+  have hann : aeval S (g ^ (∑ i, size i)) = 0 := by
+    let D := blockDecomposition lambda size
+    apply LinearMap.ext
+    intro v
+    apply D.coordinates.injective
+    change D.coordinates (Module.AEval'.of S ((aeval S (g ^ (∑ i, size i))) v)) =
+      D.coordinates (Module.AEval'.of S 0)
+    rw [← Module.End.smul_def, Module.AEval.of_aeval_smul, map_smul, map_zero, map_zero]
+    change _ = (0 : BlockSpace lambda size)
+    funext i
+    have hd : g ^ size i ∣ g ^ (∑ j, size j) :=
+      pow_dvd_pow _ (Finset.single_le_sum (fun j _ => Nat.zero_le (size j)) (Finset.mem_univ i))
+    have hz := Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr hd)
+    change Ideal.Quotient.mk (Ideal.span {g ^ size i}) _ * _ = 0
+    rw [hz]
+    exact zero_mul _
+  have hnil : IsNilpotent (S - (lambda : K) • 1) :=
+    ⟨_, by simpa [g, Algebra.algebraMap_eq_smul_one] using hann⟩
+  have hpoly := hnil.charpoly_eq_X_pow_finrank
+  rw [LinearMap.charpoly_sub_smul] at hpoly
+  have hshift := congrArg (fun f : K[X] => f.comp g) hpoly
+  simpa [g, Polynomial.comp_assoc, add_comp, X_comp, C_comp,
+    sub_add_cancel, pow_comp] using hshift
+
+/-- Exactly the transports with the fixed scalar spectrum have an actual
+positive-size cyclic-block presentation. -/
+theorem fixed_scalar_blocks (lambda : Kˣ) (t : V ≃ₗ[K] V) :
+    FixedScalarSpectrum lambda t ↔
+      ∃ (ι : Type) (_ : Fintype ι) (size : ι → ℕ),
+        (∀ i, 0 < size i) ∧ LinearlySimilar t (blockTransport lambda size) := by
+  classical
+  rw [fixedScalarSpectrum_iff_charpoly]
+  let g : K[X] := X - C (lambda : K)
+  constructor
+  · intro h
+    obtain ⟨D⟩ := exists_primary_decomposition t
+    let ι := { i : D.Index // 0 < D.size i }
+    let size (i : ι) := D.size i
+    let P (i : D.Index) := K[X] ⧸ Ideal.span {D.factor i ^ D.size i}
+    have hideal (i : ι) : Ideal.span {D.factor i ^ size i} = Ideal.span {g ^ size i} := by
+      have hf := (dvd_pow_self _ i.property.ne').trans
+        (block_pow_dvd_of_aeval_eq_zero t D _ (-t.toLinearMap).aeval_self_charpoly i)
+      rw [h] at hf
+      have hd := (D.irreducible i).prime.dvd_of_dvd_pow hf
+      exact Ideal.span_singleton_eq_span_singleton.mpr
+        (((D.irreducible i).associated_of_dvd (irreducible_X_sub_C (lambda : K)) hd).pow_pow)
+    let restrict : ((i : D.Index) → P i) →ₗ[K[X]] ((i : ι) → P i) :=
+      LinearMap.pi fun i => LinearMap.proj (↑i : D.Index)
+    let R := LinearEquiv.ofBijective restrict
+        ⟨fun v w hv => funext fun i => by
+          by_cases hi : 0 < D.size i
+          · exact congrFun hv (⟨i, hi⟩ : ι)
+          · have hz : D.size i = 0 := Nat.eq_zero_of_not_pos hi
+            haveI : Subsingleton (P i) := Ideal.Quotient.subsingleton_iff.mpr (by simp [hz])
+            exact Subsingleton.elim _ _,
+          fun v => ⟨fun i => if hi : 0 < D.size i then v ⟨i, hi⟩ else 0,
+            funext fun i => dite_eq_left i.property⟩⟩
+    let L : Module.AEval' (-t.toLinearMap) ≃ₗ[K[X]] BlockSpace lambda size :=
+      (D.coordinates.trans R).trans (LinearEquiv.piCongrRight fun i : ι =>
+      (Ideal.quotientEquivAlgOfEq K[X] (hideal i)).toLinearEquiv)
+    refine ⟨ι, inferInstance, size, Subtype.property, ⟨(Module.AEval'.of
+      (-t.toLinearMap)).trans (L.restrictScalars K), ?_⟩⟩
+    intro v
+    change L (Module.AEval'.of (-t.toLinearMap) (t v)) =
+      blockTransport lambda size (L (Module.AEval'.of (-t.toLinearMap) v))
+    rw [blockTransport_apply, ← L.map_smul, neg_smul, Module.AEval'.X_smul_of,
+      LinearMap.neg_apply, ← map_neg, neg_neg]
+    rfl
+  · rintro ⟨ι, _, size, _, e, he⟩
+    let S := -(blockTransport lambda size).toLinearMap
+    have hconj : e.conj (-t.toLinearMap) = S := by
+      apply LinearMap.ext
+      intro v
+      change e (-(t (e.symm v))) = -(blockTransport lambda size) v
+      rw [map_neg, he, e.apply_symm_apply]
+    have hblock := (fixedScalarSpectrum_iff_charpoly lambda _).mp
+      (block_fixed_scalar_spectrum lambda size)
+    rw [← e.charpoly_conj (-t.toLinearMap), hconj, e.finrank_eq]
+    exact hblock
 
 private theorem similar_kernel (t : V ≃ₗ[K] V) (s : W ≃ₗ[K] W)
     (h : LinearlySimilar t s) (g : K[X]) :
@@ -752,31 +923,12 @@ theorem fixed_scalar_similarity_below_gap (lambda : Kˣ) {ι κ : Type}
       · have hh := hdata.2.1 a
         rw [block_profile, block_profile] at hh
         simpa [hlam, ha hlam] using hh
-      · have ho : 1 < orderOf (lambda : K) := by
-          have hp : 0 < orderOf (lambda : K) := by
-            rw [orderOf_units]
-            exact orderOf_pos_iff.mpr (isOfFinOrder_of_finite lambda)
-          have hn : orderOf (lambda : K) ≠ 1 := mt orderOf_eq_one_iff.mp hlam
-          omega
-        have hcop : ¬ p ∣ orderOf (lambda : K) := by
-          intro hdiv
-          obtain ⟨m, hm⟩ := hdiv
-          have hz : ((lambda : K) ^ m - 1) ^ p = 0 := by
-            rw [sub_pow_char, one_pow, ← pow_mul,
-              mul_comm m, ← hm, pow_orderOf_eq_one, sub_self]
-          have hpow : (lambda : K) ^ m = 1 :=
-            sub_eq_zero.mp (eq_zero_of_pow_eq_zero hz)
-          have hdvd := orderOf_dvd_of_pow_eq_one hpow
-          have hmpos : 0 < m := by
-            by_contra! hh
-            have heq : m = 0 := by omega
-            have hpos : 0 < orderOf (lambda : K) := by omega
-            rw [heq, mul_zero] at hm
-            exact hpos.ne' hm
-          have hle := Nat.le_of_dvd hmpos hdvd
-          have hp := (Fact.out : p.Prime).two_le
-          nlinarith
-        have hh := hdata.2.2 a (orderOf (lambda : K)) ho hcop
+      · have hpos : 0 < orderOf (lambda : K) := by
+          rw [orderOf_units]
+          exact orderOf_pos_iff.mpr (isOfFinOrder_of_finite lambda)
+        have hn : orderOf (lambda : K) ≠ 1 := mt orderOf_eq_one_iff.mp hlam
+        have ho : 1 < orderOf (lambda : K) := by omega
+        have hh := hdata.2.2 a (orderOf (lambda : K)) ho (order_prime_to_char hpos)
         rw [block_profile, block_profile] at hh
         simpa [ha' hlam] using hh
     · have : r = 0 := by omega
@@ -793,18 +945,35 @@ theorem fixed_scalar_similarity_below_gap (lambda : Kˣ) {ι κ : Type}
           rw [← hA (A.symm j), A.apply_symm_apply])).toLinearEquiv)
   refine ⟨L.restrictScalars K, ?_⟩
   intro v
-  have h₁ : blockTransport lambda e v = -(X : K[X]) • v := by
-    funext i
-    simp only [blockTransport, LinearEquiv.piCongrRight_apply, Units.mulLeftLinearEquiv_apply,
-      Units.val_neg, IsUnit.unit_spec, Pi.smul_apply, neg_smul, neg_mul]
-    rfl
-  have h₂ : blockTransport lambda f (L v) = -(X : K[X]) • L v := by
-    funext i
-    simp only [blockTransport, LinearEquiv.piCongrRight_apply, Units.mulLeftLinearEquiv_apply,
-      Units.val_neg, IsUnit.unit_spec, Pi.smul_apply, neg_smul, neg_mul]
-    rfl
   change L (blockTransport lambda e v) = blockTransport lambda f (L v)
-  rw [h₁, h₂, map_smul]
+  rw [blockTransport_apply, blockTransport_apply, map_smul]
+
+private theorem similar_count (t : V ≃ₗ[K] V) (s : W ≃ₗ[K] W)
+    (h : LinearlySimilar t s) (k : ℕ) : closedCount t k = closedCount s k := by
+  obtain ⟨e, he⟩ := h
+  have hk := similar_kernel t s ⟨e, he⟩ (∑ j ∈ Finset.range k, X ^ j)
+  rw [aeval_geometric_sum t k, aeval_geometric_sum s k] at hk
+  simp only [coloring_count_eq, e.finrank_eq, hk]
+
+/-- The sharp reconstruction bound holds for arbitrary transports with a fixed scalar spectrum. -/
+theorem fixed_scalar_reconstruction (lambda : Kˣ) (t : V ≃ₗ[K] V) (s : W ≃ₗ[K] W)
+    (ht : FixedScalarSpectrum lambda t) (hs : FixedScalarSpectrum lambda s)
+    (b : ℕ) (hsamples : ∀ r, 0 < r → r ≤ b →
+      ∃ a : ℕ, ((lambda : K) = 1 → p ^ a - 1 = r) ∧
+        ((lambda : K) ≠ 1 → p ^ a = r))
+    (hb : Module.finrank K V < 2 * (b + 1))
+    (h : ∀ k > 0, closedCount t k = closedCount s k) :
+    LinearlySimilar t s := by
+  obtain ⟨ι, _, e, he, E, hE⟩ := (fixed_scalar_blocks lambda t).mp ht
+  obtain ⟨κ, _, f, hf, F, hF⟩ := (fixed_scalar_blocks lambda s).mp hs
+  have hB (k : ℕ) (hk : k > 0) :
+      closedCount (blockTransport lambda e) k = closedCount (blockTransport lambda f) k :=
+    (similar_count t _ ⟨E, hE⟩ k).symm.trans ((h k hk).trans (similar_count s _ ⟨F, hF⟩ k))
+  obtain ⟨G, hG⟩ := fixed_scalar_similarity_below_gap lambda e f he hf b hsamples
+    (E.finrank_eq ▸ hb) hB
+  refine ⟨(E.trans G).trans F.symm, fun v => F.injective ?_⟩
+  change F (F.symm (G (E (t v)))) = F (s (F.symm (G (E v))))
+  rw [hE, hG, hF, F.apply_symm_apply, F.apply_symm_apply]
 
 end
 end D5.S3.Topology.Quandles.AffineClosedColoringSpectrum

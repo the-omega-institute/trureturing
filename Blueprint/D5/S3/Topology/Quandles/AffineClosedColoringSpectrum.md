@@ -140,7 +140,21 @@ Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.rootOrder`
 
 The order is the multiplicative order of X in the quotient by the irreducible factor, where the residue of X is a root. A root order divides u precisely when the factor divides X^u−1.
 
-**Definition 1.11 (Truncated primary-size profile).**
+**Theorem 1.11 (Orders of positive-size primary factors).**
+
+Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.primary_root_order`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.primary_root_order` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Bernard Elspas (1959). *The Theory of Autonomous Linear Sequential Networks*. DOI: [10.1109/TCT.1959.1086506](https://doi.org/10.1109/TCT.1959.1086506). URL: <https://doi.org/10.1109/TCT.1959.1086506>.
+
+*Commentary.*
+
+For every block of positive size in an actual decomposition, the distinguished root is nonzero and has positive order coprime to the characteristic. The signed automorphism has a positive finite period n. Its annihilator X^n−1 kills the unit in every cyclic quotient, so each positive-size factor divides X^n−1. In characteristic p, a p-divisible root order would give a shorter period by Frobenius.
+
+**Definition 1.12 (Truncated primary-size profile).**
 
 Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.primarySize`
 
@@ -154,7 +168,7 @@ Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.primarySiz
 
 At order m and depth b, sum deg(f_i) times min(e_i,b) for blocks whose irreducible root has order m. The weight is the number of conjugate roots for the finite-field irreducible.
 
-**Theorem 1.12 (Sampled primary formula).**
+**Theorem 1.13 (Sampled primary formula).**
 
 Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.coloring_count_sampled`
 
@@ -168,7 +182,7 @@ Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.coloring_c
 
 For a prime characteristic p and u not divisible by p, the count at k=p^a u has exponent dim V + N_1(p^a−1) + the sum of N_m(p^a) over divisors m of u other than 1. Frobenius and separability give the multiplicities in X^k−1. Dividing by X−1 removes a single order-one factor.
 
-**Theorem 1.13 (Inverse classification of the sampled table).**
+**Theorem 1.14 (Inverse classification of the sampled table).**
 
 Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.closed_count_eq_iff`
 
@@ -182,7 +196,7 @@ Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.closed_cou
 
 For two transports over the same finite field and any actual primary coordinates, equality of counts at every positive power is equivalent to equality of dimensions, order-one entries at p^a−1, and entries at p^a for every m>1 prime to p. The k=1 count gives dimension. The powers p^a give order-one entries. Divisor Möbius inversion on the divisor-closed set of orders prime to p gives the remaining entries. Conversely every positive integer decomposes as p^a u with p not dividing u.
 
-**Definition 1.14 (Fixed scalar block space).**
+**Definition 1.15 (Fixed scalar block space).**
 
 Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.BlockSpace`
 
@@ -194,7 +208,7 @@ Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.BlockSpace
 
 For a nonzero scalar and a finite family of sizes e_i, the actual vector space is the product of cyclic quotients by (X−λ)^e_i. The dimension is the sum of sizes.
 
-**Definition 1.15 (Fixed scalar invertible transport).**
+**Definition 1.16 (Fixed scalar invertible transport).**
 
 Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.blockTransport`
 
@@ -206,7 +220,7 @@ Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.blockTrans
 
 The signed transport is multiplication by the residue of X in every cyclic quotient. Coprimality with X−λ makes X a unit, even for a size-zero quotient. The quandle transport is its negative.
 
-**Definition 1.16 (Linear similarity).**
+**Definition 1.17 (Linear similarity).**
 
 Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.LinearlySimilar`
 
@@ -218,7 +232,45 @@ Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.LinearlySi
 
 An invertible K-linear map must intertwine the transports on every vector. Negating both transports preserves this condition.
 
-**Theorem 1.17 (Collision across a missed sample depth).**
+**Definition 1.18 (Fixed scalar spectrum).**
+
+Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.FixedScalarSpectrum`
+
+*Formalization.* `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.FixedScalarSpectrum` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The characteristic polynomial of the signed transport splits over the base field, and every eigenvalue equals the chosen nonzero scalar. This includes dimension zero, where the characteristic polynomial is one.
+
+**Theorem 1.19 (Spectrum of the actual cyclic blocks).**
+
+Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.block_fixed_scalar_spectrum`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.block_fixed_scalar_spectrum` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A power of X−λ annihilates every coordinate of the cyclic model, including size-zero factors. The shifted signed transport is therefore nilpotent, so its characteristic polynomial is a power of X and shifting back gives the fixed scalar spectrum.
+
+**Theorem 1.20 (Characterization by positive-size cyclic blocks).**
+
+Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.fixed_scalar_blocks`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.fixed_scalar_blocks` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Bernard Elspas (1959). *The Theory of Autonomous Linear Sequential Networks*. DOI: [10.1109/TCT.1959.1086506](https://doi.org/10.1109/TCT.1959.1086506). URL: <https://doi.org/10.1109/TCT.1959.1086506>.
+
+*Commentary.*
+
+The fixed scalar spectrum is equivalent to linear similarity with an actual positive-size cyclic block model. Cayley–Hamilton makes every positive-size irreducible factor divide a power of X−λ, hence each such factor is associated to X−λ. Removing the trivial size-zero quotients and identifying equal principal ideals gives a polynomial-linear equivalence that intertwines the transports. Conversely, linear conjugacy preserves the characteristic polynomial of the signed operator.
+
+**Theorem 1.21 (Collision across a missed sample depth).**
 
 Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.missed_depth_collision`
 
@@ -230,7 +282,7 @@ Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.missed_dep
 
 If b+1 is never a sampled depth for a fixed scalar, the two block families (b+2,b) and (b+1,b+1) have dimension 2(b+1) and equal closure counts at every positive power. Their kernels at depth b+1 have different dimensions, so no linear conjugacy exists. A zero-size block can be omitted.
 
-**Theorem 1.18 (Reconstruction below the collision dimension).**
+**Theorem 1.22 (Reconstruction below the collision dimension).**
 
 Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.fixed_scalar_similarity_below_gap`
 
@@ -242,13 +294,27 @@ Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.fixed_scal
 
 For positive block sizes at a fixed nonzero scalar, if every positive depth through b occurs among the samples, identical closure counts in dimension below 2(b+1) force linear similarity. Successive truncated-sum differences count blocks exceeding each depth. Below the dimension threshold at most one block exceeds b, and its length is determined by the residual dimension. The recovered multiplicities give a size-preserving reindexing of the cyclic factors and hence an intertwining linear equivalence.
 
+**Theorem 1.23 (Reconstruction for arbitrary fixed-scalar transports).**
+
+Lean statement: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.fixed_scalar_reconstruction`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.fixed_scalar_reconstruction` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For arbitrary transports with this fixed scalar spectrum, the same samples and strict dimension bound force linear similarity. Their actual block presentations preserve dimension and every geometric-sum kernel, so the reconstructed block conjugacy transports back to the original operators. The collision families at dimension 2(b+1) themselves have the required fixed scalar spectrum.
+
 ## References
 
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.BlockSpace`
+- Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.FixedScalarSpectrum`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.LinearlySimilar`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.PrimaryDecomposition`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.affineQuandle`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.blockTransport`
+- Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.block_fixed_scalar_spectrum`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.closedColoringEquiv`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.closedCount`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.closed_count_eq_iff`
@@ -256,10 +322,13 @@ For positive block sizes at a fixed nonzero scalar, if every positive depth thro
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.coloring_count_primary`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.coloring_count_sampled`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.exists_primary_decomposition`
+- Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.fixed_scalar_blocks`
+- Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.fixed_scalar_reconstruction`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.fixed_scalar_similarity_below_gap`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.generator`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.geometricSum`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.missed_depth_collision`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.primarySize`
+- Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.primary_root_order`
 - Truth anchor: `D5/S3/Topology/Quandles/AffineClosedColoringSpectrum.rootOrder`
 - Dependency: [D5/S3/Topology/QuandleMarkovColoring](../QuandleMarkovColoring.md)

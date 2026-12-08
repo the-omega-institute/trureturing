@@ -1,5 +1,6 @@
 import D5.S3.Topology.Quandles.AffineClosedColoringSpectrum
 import Reg.Support.DependentFamily
+import Reg.Support.UniverseSingleReadout
 import LeanInformationAuditInterface.Contract.Registration
 import Mathlib.Algebra.Field.ULift
 import Mathlib.Algebra.Module.ULift
@@ -138,6 +139,76 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   continuation := .unknown
   familyRecord := none
   options := #[]
+
+namespace CountEquality
+
+abbrev signature : Signature :=
+  Reg.Support.UniverseSingleReadout.signature Unit (fun _ => ℕ) (fun _ => ℕ → Prop)
+
+def actual : Realization signature :=
+  realize signature (fun _ _ n expected => n = expected) (fun e => nomatch e)
+
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ _ => False) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {K : Type u} {V : Type v} [Field K] [AddCommGroup V] [Module K V]
+    [Finite K] [Module.Finite K V] (t : V ≃ₗ[K] V) (k : ℕ),
+    R.readout () () (closedCount t k)
+      (Nat.card K ^ (Module.finrank K V + Module.finrank K (LinearMap.ker (geometricSum t k))))
+
+private theorem rejection : ¬ arena.{u,v}.Law rejected := by
+  intro h
+  exact h probe.{u,v}.t 1
+
+theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  refine ⟨(), 0, 1, fun h => ?_⟩
+  have hzero : (1 : ℕ) = 0 := Eq.mp (congrFun h 0) rfl
+  exact Nat.one_ne_zero hzero
+
+def evidence : Registration arena.{u,v} (type_of% (@coloring_count_eq.{u,v})) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@coloring_count_eq.{u,v}, rejected, rejection⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.{u,v}.Law
+    actual rejected rejection
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@coloring_count_eq.{u,v}) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Topology.Quandles.AffineClosedColoringSpectrum.CountEquality.unit
+  realizationName := `Reg.D5.S3.Topology.Quandles.AffineClosedColoringSpectrum.CountEquality.evidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u,v}⟩
+  objectArena := .source ⟨arena.{u,v}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u,v} ⟨evidence.{u,v}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ n expected => n = expected) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Topology.Quandles.AffineClosedColoringSpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body","body","body","body","body","body","body","body","body","fn","fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end CountEquality
 
 end
 end Reg.D5.S3.Topology.Quandles.AffineClosedColoringSpectrum
