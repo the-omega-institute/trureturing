@@ -2213,6 +2213,37 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "physical record and its Shannon weights. Here the "
                     + "optimization ranges over exact deterministic simulators "
                     + "of the fixed process.")))),
+            new DocumentBlock.Section(H("Exact restoration record rates for additive noise and erasure"), Blocks(
+                Paragraph(Text("Let a finite group have order ℓ ≥ 2. The channel measures the logical input in its group basis, erases with"
+                    + " probability q, and outputs xg with probability w_g, where q+Σ_g w_g=1. Allow finite collective measurements of"
+                    + " a pure Stinespring environment and outcome-dependent CPTP recovery giving the identity on the entire"
+                    + " ℓ^n-dimensional input. Measure record entropy in bits on the maximally mixed input. Write H_n for its infimum"
+                    + " with one Kraus operator per reported outcome and G_n for the infimum allowing grouped Kraus branches. A"
+                    + " correctable grouped outcome decomposes into scaled isometries with orthogonal output ranges.")),
+                Paragraph(Text("For 0<q<1/ℓ, put H₀=H(q,(w_g)_g) and ν_g=w_g/(1−q). The exact rates are lim H_n/n=log₂ ℓ+H₀ and lim"
+                    + " G_n/n=(1+q)log₂ ℓ+(1−q)H(ν). The resolved total excess H_n−n(log₂ ℓ+H₀) tends to zero. The grouped upper"
+                    + " overhead is at most log₂(n+1)+o(1). Type-graph edge coloring, Fourier phases and an injection residual give"
+                    + " exact correction at every block length. Choi entropy and the orthogonal-range identity S(Y_k)=n log₂ ℓ+S(J_k)"
+                    + " give the converses.")),
+                Paragraph(Text("At q=1/ℓ every correcting isometry contains the all-erasure vector in its range, since the averaged projection"
+                    + " entry there is (ℓq)^n=1. Orthogonal-range grouping is impossible and G_n=H_n for every n. When H₀≥log₂ ℓ,"
+                    + " integer rounding and residual injections prove the shared rate log₂ ℓ+H₀. For binary noise with retained-law"
+                    + " entropy h, this condition always holds and the rate at q=1/2 is 2+h/2. The grouped rate has limit 3/2+h/2 as q"
+                    + " increases to 1/2, giving a half-bit jump at fixed retained noise law. For q>1/ℓ the projection bound excludes"
+                    + " exact restoration.")),
+                Paragraph(Text("At the five-dimensional orbit maximizer, discard the output multiplicity before specifying the dilation. The"
+                    + " effective channel M_2 → M_3 has transition rows (a,b,q) and (b,a,q), with a+b+q=1. Quantum recovery requires"
+                    + " the qutrit before irreversible classical readout, allowing coherent conditional outputs. The resolved rate is"
+                    + " 1+H(a,b,q)≈2.451143571959 bits and the grouped rate is 1+q+(1−q)h₂(b/(1−q))≈1.949028664432 bits. The"
+                    + " independently audited binary and critical proofs are paper results with Lean targets for correction, coloring"
+                    + " and entropy bounds.")),
+                Paragraph(Text("For the uncorrected reference–output side system A, normalized Choi state J and conditional Choi states J_k,"
+                    + " H(K|A)=H(K)+Σ_k p_k S(J_k)−nS(J). Resolved branches have S(J_k)=0. In the strict region the constructed"
+                    + " resolved and grouped records have H(K|A)→0. With only the perfectly corrected reference–logical pair as side"
+                    + " information, H(K|side)=H(K). Separately, an isothermal average-work reset of degenerate memory, preserving the"
+                    + " side marginal and Hamiltonian with vanishing endpoint interactions, gives W_reset≥k_B T ln(2)H(K|side). A heat"
+                    + " interpretation additionally needs an energy balance with zero memory-energy change. [Proofs and Lean"
+                    + " targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7507889517)")))),
             new DocumentBlock.Section(H("Three-use optimum for conjugate dephasing channels"), Blocks(
                 Paragraph(Text(
                     "Take three independent queries to a qubit dephasing channel. The two equal-prior "
