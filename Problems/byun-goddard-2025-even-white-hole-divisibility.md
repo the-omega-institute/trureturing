@@ -55,7 +55,7 @@ A positive odd board and an even white hole with count not divisible by $4$ when
 
 The canonical endpoint `ByunBoardResidue.card_boardMatching_modEq_eight` proves the displayed congruence for the count of perfect matchings of `boardGraph z` for each `z : FaceCell p q`. The source hole $(2i,2j)$ corresponds to the zero-based index $(i-1,j-1)$. The scoped Lean build compiled all nine modules, including the exact endpoint. The endpoint and both rank-one lemmas have axiom closure `propext`, `Classical.choice`, and `Quot.sound`. The Scribe build compiled all nine corresponding sources and emitted their blueprints. [Lean endpoint](../D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/BoardResidue.lean#L209)
 
-The endpoint’s Reg mirror compiles. Its binding status is `declared_unresolved` at `Nat.gcd` (`IE-C050`, `source.unsafe_or_external`), with an empty certificate. The audit issue documents all 31 outstanding targets, covering the endpoint and 30 public support theorems. [Reg audit issue #41770](https://github.com/the-omega-institute/trureturing/issues/41770)
+The endpoint’s Reg mirror compiles. Its binding status is `declared_unresolved` at `Nat.gcd` (`IE-C050`, `source.unsafe_or_external`), with an empty certificate. The audit issue documents all 32 outstanding targets, covering the endpoint and 31 public support theorems. [Reg audit issue #41770](https://github.com/the-omega-institute/trureturing/issues/41770)
 
 Small boards illustrate all three residues.
 

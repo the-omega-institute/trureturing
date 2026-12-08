@@ -40,31 +40,7 @@ Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongrue
 
 For a given hole z and finite set S of black labels, take the subtype of bijections from the labels in S onto the bounded faces other than z that send each label to one of its two dual endpoints.
 
-**Definition 1.4 (Label sets of a square dual minor).**
-
-Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.SquareLabels`
-
-*Formalization.* `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.SquareLabels` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For each z, take the finite subsets of black labels of cardinality equal to the number of bounded faces other than z.
-
-**Definition 1.5 (Grounded minor for a matching fiber).**
-
-Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.groundedMinor`
-
-*Formalization.* `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.groundedMinor` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For a square label set S and bijective enumerations of its labels and of the bounded faces other than z by the same initial finite ordinal, restrict the integer grounded incidence matrix to those rows and columns in the given orders.
-
-**Definition 1.6 (Primal nullity of a label set).**
+**Definition 1.4 (Primal nullity of a label set).**
 
 Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.primalNullity`
 
@@ -76,7 +52,7 @@ Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongrue
 
 For a square label set S, this is the dimension over the field with two elements of EvenEdgesOn on the complement of S.
 
-**Definition 1.7 (Dual nullity with the hole grounded).**
+**Definition 1.5 (Dual nullity with the hole grounded).**
 
 Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.dualNullity`
 
@@ -88,7 +64,7 @@ Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongrue
 
 For a square label set S and hole z, this is the dimension over the field with two elements of HoleFacePotentialKernel on S at z.
 
-**Definition 1.8 (Alternate primal endpoint).**
+**Definition 1.6 (Alternate primal endpoint).**
 
 Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.primalAlternate`
 
@@ -100,7 +76,7 @@ Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongrue
 
 Relative to a reference supported primal bijection on the complement of S, each label's alternate is the primal endpoint other than its reference value, encoded as an optional vertex.
 
-**Definition 1.9 (Alternate live dual endpoint).**
+**Definition 1.7 (Alternate live dual endpoint).**
 
 Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.dualAlternate`
 
@@ -112,7 +88,7 @@ Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongrue
 
 Relative to a reference supported dual bijection on S, take the other dual endpoint at each label when it is a bounded face distinct from z. The exterior or the deleted face gives none.
 
-**Definition 1.10 (Square binary primal incidence).**
+**Definition 1.8 (Square binary primal incidence).**
 
 Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.primalMatrix`
 
@@ -124,7 +100,19 @@ Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongrue
 
 Given a bijection from the primal index type to the complementary labels, index the rows by this bijection and the columns by primal vertices. Each entry is the sum over the field with two elements of the indicators that the column is the first or the second primal endpoint of its row's label.
 
-**Theorem 1.11 (Matching count from the grounded row minors).**
+**Theorem 1.9 (A nonzero grounded minor gives a supported dual bijection).**
+
+Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.dualSupported_of_det`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.dualSupported_of_det` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For each square label set S and each pair of row and live face enumerations, a nonzero integer determinant of the grounded incidence minor from GroundedGram implies that DualSupported z S is inhabited. A nonzero determinant term supplies a supported permutation, which the enumerations transport to the labels and live faces.
+
+**Theorem 1.10 (Matching count from the grounded row minors).**
 
 Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.card_boardMatching_modEq_two_sum_det_sq`
 
@@ -141,11 +129,10 @@ Fix a hole z. Choose a bijective enumeration for every square set of dual labels
 - Truth anchor: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.BoundedFacesExceptHole`
 - Truth anchor: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.DualSupported`
 - Truth anchor: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.PrimalSupported`
-- Truth anchor: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.SquareLabels`
 - Truth anchor: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.card_boardMatching_modEq_two_sum_det_sq`
 - Truth anchor: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.dualAlternate`
 - Truth anchor: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.dualNullity`
-- Truth anchor: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.groundedMinor`
+- Truth anchor: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.dualSupported_of_det`
 - Truth anchor: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.primalAlternate`
 - Truth anchor: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.primalMatrix`
 - Truth anchor: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/FiberCongruence.primalNullity`
