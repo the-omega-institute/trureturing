@@ -30,6 +30,18 @@ internal sealed class PauliCouplingFixedReplacementDocument : IScribeDocumentDef
                         "The construction uses the finite preparation channel with the same "
                         + "output state for every computational basis input. The local, Bell "
                         + "and cyclic measurements act on the actual output of this channel."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("fixed-replacement-no-shared-table"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingFixedReplacement.no_shared_table"),
+                H("No common Pauli table realizes the exact record"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "The refuted claim asks for a nonnegative joint Pauli table with the "
+                        + "three uniform calibrations and the actual cyclic means of the fixed "
+                        + "channel. Any such exact table would realize the record at zero error, "
+                        + "contradicting the attained two-thirds lower bound."))),
                 DescribeRole.Theorem)),
         []));
 }

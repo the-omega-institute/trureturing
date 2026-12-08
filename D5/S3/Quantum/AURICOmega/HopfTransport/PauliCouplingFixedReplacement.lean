@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingFixedReplacement
    mirror-E: none(waiver:kernel-checked-four-label-coupling)
    anchors: []
-   utility: none
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingFixedReplacement.sharedTableClaim; result=D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingFixedReplacement.no_shared_table; claim=D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingFixedReplacement.sharedTableClaim
    digest: A fixed quantum replacement channel separates cyclic Pauli data from a shared table. -/
 
 import D5.S3.Quantum.Foundation.FinitePreparationChannel
@@ -156,5 +156,32 @@ theorem fixed_replacement_cyclic_separation (p : StdSimplex ℝ (Fin 4))
     exact ⟨fixedReplacement_marginals.1, fixedReplacement_marginals.2,
       fun a => (fixedReplacement_bell a).trans (hp a).symm⟩
   · simpa only [htol] using ht.1
+
+/-- The fixed channel's measured positive-input record has a common classical
+Pauli table with the three uniform calibrations. -/
+def sharedTableClaim : Prop :=
+  ∃ table, realizesCyclicRecord false (fun _ => 1 / 4) (fun _ => 1 / 4) (fun _ => 1 / 4)
+    (positiveCycleReadout fixedReplacementChannel) table
+
+/-- No common classical Pauli table realizes the exact measured record. -/
+theorem no_shared_table : ¬ sharedTableClaim := by
+  rintro ⟨table, htable⟩
+  let p : StdSimplex ℝ (Fin 4) := {
+    weights := Finsupp.equivFunOnFinite.symm (fun _ => 1 / 4)
+    nonneg := fun _ => by
+      change 0 ≤ (1 / 4 : ℝ)
+      norm_num
+    total := by
+      rw [Finsupp.sum_fintype _ _ (fun _ => rfl)]
+      change (∑ _ : Fin 4, (1 / 4 : ℝ)) = 1
+      norm_num [Fin.sum_univ_four]
+  }
+  have hp (i : Fin 4) : p.weights i = 1 / 4 := rfl
+  have hw : (p.weights : Fin 4 → ℝ) = (fun _ => 1 / 4) := funext hp
+  have hleast := (fixed_replacement_cyclic_separation p hp 0).2.2.2
+  have impossible : (2 / 3 : ℝ) ≤ 0 :=
+    hleast.2 ⟨positiveCycleReadout fixedReplacementChannel, table, by simpa only [hw] using htable,
+      by simp⟩
+  norm_num at impossible
 
 end D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingFixedReplacement

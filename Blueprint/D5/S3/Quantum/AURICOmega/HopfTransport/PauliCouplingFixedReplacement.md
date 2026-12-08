@@ -20,9 +20,22 @@ For the three forward cyclic settings, input each chosen positive Pauli eigensta
 
 The construction uses the finite preparation channel with the same output state for every computational basis input. The local, Bell and cyclic measurements act on the actual output of this channel.
 
+**Theorem 1.2 (No common Pauli table realizes the exact record).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingFixedReplacement.no_shared_table`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingFixedReplacement.no_shared_table` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The refuted claim asks for a nonnegative joint Pauli table with the three uniform calibrations and the actual cyclic means of the fixed channel. Any such exact table would realize the record at zero error, contradicting the attained two-thirds lower bound.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingFixedReplacement.fixed_replacement_cyclic_separation`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingFixedReplacement.no_shared_table`
 - Dependency: [D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingCycleTolerance](PauliCouplingCycleTolerance.md)
 - Dependency: [D5/S3/Quantum/Foundation/FinitePreparationChannel](../../Foundation/FinitePreparationChannel.md)
 - Dependency: [D5/S3/Quantum/Information/EntanglementDistanceBellDiagonalRefutation](../../Information/EntanglementDistanceBellDiagonalRefutation.md)
