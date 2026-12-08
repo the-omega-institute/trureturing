@@ -504,8 +504,13 @@ worktree-maintenance-status:
 
 .PHONY: worktree-maintenance-run
 ifeq ($(WORKTREE_CLEANUP),legacy)
+ifneq ($(filter Darwin-arm64 Linux-x86_64,$(shell uname -s)-$(shell uname -m)),)
+worktree-maintenance-run:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
+else
 worktree-maintenance-run: | install-tools
 	@$(MAKE) --no-print-directory -C tools worktree-maintenance-run WORKTREE_CLEANUP=legacy
+endif
 else
 worktree-maintenance-run:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-run exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance --host-root . --summary
@@ -513,8 +518,13 @@ endif
 
 .PHONY: worktree-maintenance-install
 ifeq ($(WORKTREE_CLEANUP),legacy)
+ifneq ($(filter Darwin-arm64 Linux-x86_64,$(shell uname -s)-$(shell uname -m)),)
+worktree-maintenance-install:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-explicit exec http:chrono-worktree http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin Meta/worktree-explicit/mise.toml --legacy
+else
 worktree-maintenance-install: | install-tools
 	@$(MAKE) --no-print-directory -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy
+endif
 else
 worktree-maintenance-install:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-install exec http:chrono-worktree http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin .config/mise/conf.d/chrono-worktree.toml
