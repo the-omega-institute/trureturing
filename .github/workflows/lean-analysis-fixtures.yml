@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - documented-solution-test
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'documented-solution-test' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,90 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  full-solution-original:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'documented-solution-test' && github.ref == 'refs/heads/integration-ci-documented-solution-test-554b697e4c'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 140
+    permissions: {contents: read}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+        edition: [155, 226, 229]
+        include:
+          - edition: 155
+            host: 51670c6e56dbdbfb2d96ab919d804367a7827c31
+            owner: 2135d2cca4cccfeaee8f9901f84974b74722714e
+          - edition: 226
+            host: a8ae5a8cdd44d337585b0df1b9cb5a1ac9107413
+            owner: 0a658f91eff9817229c49edb17493205a8c4a109
+          - edition: 229
+            host: 85857ce8e90e3141aac4f78b7af74303c9209a1c
+            owner: ae0a5e284599a346f13c5322746dcb4fe832145b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {ref: "${{ matrix.host }}", path: host, persist-credentials: false}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: ${{ matrix.owner }}
+          path: owner
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with: {global-json-file: owner/global.json}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - name: Obtain the real pinned historical package
+        working-directory: host
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/solution-test"
+          python3 .github/scripts/install-tools.py --archive-only
+          cp Meta/tools-release.json "$RUNNER_TEMP/solution-test/installed-pin.json"
+      - name: Run the unfiltered solution from the installed host and from the independent source
+        env:
+          DOTNET_NOLOGO: '1'
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,platform,signal,subprocess,shutil,time
+          from pathlib import Path
+          root = Path.cwd()
+          out = Path(os.environ["RUNNER_TEMP"]) / "solution-test"
+          data = {}
+          for name in ("host","owner"):
+              target = root / name
+              place = out / name
+              place.mkdir()
+              def capture(*cmd): return subprocess.check_output(cmd,cwd=target,text=True).strip()
+              source = capture("git","rev-parse","HEAD")
+              sdk = capture("dotnet","--version")
+              for file in ["tools/StrataLint.sln","tools/Makefile","tools/scripts/dotnet-test.sh"]:
+                  shutil.copy2(target/file,place/Path(file).name)
+              env = dict(os.environ, TEST_RESULTS_DIRECTORY=str(place/"results"))
+              for opt in ["TEST_PROJECT","TEST_FILTER","CI_DOTNET_PREPARED","CI_DOTNET_EVIDENCE_PREPARED","MAKEFLAGS","MFLAGS"]:
+                  env.pop(opt,None)
+              cmd = ["make","-C","tools","test"]
+              with (place/"command.stdout").open("wb") as stdout,(place/"command.stderr").open("wb") as stderr:
+                  then = time.monotonic()
+                  p = subprocess.Popen(cmd,cwd=target,env=env,stdout=stdout,stderr=stderr,start_new_session=True)
+                  timed_out = False
+                  try: result=p.wait(timeout=3600)
+                  except subprocess.TimeoutExpired:
+                      timed_out = True
+                      os.killpg(p.pid,signal.SIGKILL)
+                      result=p.wait()
+              data[name] = dict(argv=cmd,source=source,sdk=sdk,exit=result,timed_out=timed_out,elapsed_seconds=round(time.monotonic()-then,1),
+                                trx=[str(t.relative_to(place)) for t in sorted(place.rglob("*.trx"))])
+              print(name,data[name],flush=True)
+              (out/"receipts.json").write_text(json.dumps(data,indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: full-solution-${{ matrix.edition }}-${{ matrix.runner }}
+          path: ${{ runner.temp }}/solution-test
           if-no-files-found: error
