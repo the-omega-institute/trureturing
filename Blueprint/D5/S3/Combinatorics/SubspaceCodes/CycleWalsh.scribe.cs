@@ -22,7 +22,8 @@ internal sealed class CycleWalshDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("cubic-fisher-port-matching"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/SubspaceCodes/CycleWalsh.portPair_unique"),
                 H("Match the uncovered ports of a Fisher triangle uniquely"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("An even number of uncovered ports in a triangle is zero or two, selecting either the empty internal matching or exactly one pair. The theorem is local; planar embedding and Pfaffian assembly are not part of the declaration."))),
+                AssessedProvenance.FromLiterature(
+                    LibraryNoteRef.Create("D5/L/SpinModels/fisher1966dimer")),
+                Blocks(Paragraph(Text("Section 3, page 1779, Figure 5 gives the degree-three case. A polygon bond leaves the corresponding external dimer bond unoccupied, so zero uncovered ports select the empty internal matching and two select the edge joining them. The declaration establishes this local completion rule."))),
                 DescribeRole.Theorem))));
 }

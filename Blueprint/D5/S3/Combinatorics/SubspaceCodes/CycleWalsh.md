@@ -34,11 +34,11 @@ Lean statement: `D5/S3/Combinatorics/SubspaceCodes/CycleWalsh.portPair_unique`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SubspaceCodes/CycleWalsh.portPair_unique` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Michael E. Fisher (1966). *On the Dimer Solution of Planar Ising Models*. DOI: [10.1063/1.1704825](https://doi.org/10.1063/1.1704825). URL: <https://electronicsandbooks.com/edt/manual/Magazine/J/Journal%20of%20Mathematical%20Physics/PDF/V07/JMP1966V07N10.pdf#page=31>.
 
 *Commentary.*
 
-An even number of uncovered ports in a triangle is zero or two, selecting either the empty internal matching or exactly one pair. The theorem is local; planar embedding and Pfaffian assembly are not part of the declaration.
+Section 3, page 1779, Figure 5 gives the degree-three case. A polygon bond leaves the corresponding external dimer bond unoccupied, so zero uncovered ports select the empty internal matching and two select the edge joining them. The declaration establishes this local completion rule.
 
 ## References
 
