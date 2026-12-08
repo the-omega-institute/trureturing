@@ -15,38 +15,38 @@ internal sealed class ChuSchreierMultisetProblemTwoDocument : IScribeDocumentDef
         H("Linear recurrences for fixed-multiplicity Schreier multisets"),
         Blocks(
             Definition("ground", "Ground multiset",
-                "Each integer from 1 through n−1 has multiplicity s. The entry n has multiplicity one.",
+                "Each natural number from 1 through n−1 has multiplicity s. The sum adds multisets, and the entry n is added once.",
                 fromLiterature: true),
             Definition("family", "Admissible submultisets",
-                "Choose a submultiset F of the ground multiset containing n and satisfying p times its multiset cardinality at most q times its minimum. The occurrence of n supplies nonemptiness. Taking the finite set of powerset entries makes equal submultisets count once.",
+                "Choose a submultiset F of the ground multiset containing n and satisfying p times its multiset cardinality at most q times the minimum of its support. The occurrence of n supplies nonemptiness. Taking the finite set of powerset entries makes equal submultisets count once.",
                 fromLiterature: true),
             Definition("a", "Counting sequence",
                 "At positive n the term is the cardinality of the admissible family at n. Its extension at n = 0 is zero."),
             Definition("weight", "Composition parts",
-                "The part associated to digit j is q + pj, where j ranges from 0 through s."),
+                "The digit j has natural value val(j) from 0 through s. Its weight is q + p times that value."),
             Definition("c", "Ordered composition counts",
-                "At a nonnegative integer m, count lists of digits whose associated parts sum to m. Positive p makes the parts distinct. The count at a negative integer is zero."),
+                "For q > 0 the set of digit lists at each nonnegative total is finite. Mapping the weights over a list preserves the order and each occurrence. When p > 0 the weights distinguish the digits, so the count then also counts ordered lists of weights with that total."),
             Definition("order", "Companion dimension",
                 "The dimension d = q + ps is the largest part and bounds the recurrence order."),
             Definition("companion", "Integer companion matrix",
-                "With zero-based row and column indices, the first row is one at column i exactly when i + 1 is a part. The subdiagonal is one. The other entries are zero."),
+                "With zero-based row and column indices, the first row is one at column j exactly when j + 1 is a part. The subdiagonal is one. The other entries are zero."),
             Definition("D", "Determinant polynomial",
-                "For the companion matrix M, the polynomial is det(I − X M^q) over the integers."),
+                "The determinant is a polynomial in X over the integers. Here I is the identity matrix of the companion dimension and C embeds integers as constant polynomials. The map applies C entrywise to the powered matrix."),
             Claim("problem2_positive", "Problem 2. The determinant recurrence", ProblemTwo(),
-                "For every positive s, p and q, the polynomial has constant coefficient one and degree at most d. At every n > d, each lag uses a positive source index. The zero extension gives the equation at n = d. "
+                "For every positive s, p and q, the polynomial has constant coefficient one and degree at most d. At every n > d, each lag uses a positive source index. The zero extension gives the equation at n = d. The function int embeds natural counts and values into the integers. Subtraction on natural lag indices is natural subtraction. "
                 + "For an admissible F, set t = ceil(p times the cardinality of F divided by q) and r = qt − p times that cardinality. Reading each multiplicity j at t through n−1 as q + pj gives a list of total qn − p − r. In reverse, a list of length L places its digits starting at n−L and restores the single n. The total and 0 ≤ r < q recover t and ensure admissibility. "
                 + "The initial-value formula sums composition counts at qn − p − r over the tags. The empty list gives c(0) = 1. Deleting the first part gives the recurrence at positive m. The companion-vector identity, geometric matrix sum and adjugate give the polynomial divisibility. A degree bound then gives the recurrence by coefficient extraction."),
             Claim("item2_positive", "Item 2. The (2, 1, 3) recurrence",
-                Item(6, 3, -3, 4, -2, 1),
+                Item(1, 3, 6, 3, -3, 4, -2, 1),
                 "Printed page 19. For n ≥ 6, the lag coefficients in order are 3, −3, 4, −2, 1. The quotient in the polynomial certificate has degree at most 12."),
             Claim("item3_positive", "Item 3. The (2, 1, 4) recurrence",
-                Item(6, 3, -3, 3, 2, 1),
+                Item(1, 4, 6, 3, -3, 3, 2, 1),
                 "Printed page 19. For n ≥ 6, the lag coefficients in order are 3, −3, 3, 2, 1. The quotient in the polynomial certificate has degree at most 17."),
             Claim("item4_positive", "Item 4. The (2, 1, 5) recurrence",
-                Item(8, 5, -10, 10, 0, -4, 1, 1),
+                Item(1, 5, 8, 5, -10, 10, 0, -4, 1, 1),
                 "Printed page 20. For n ≥ 8, the lag coefficients in order are 5, −10, 10, 0, −4, 1, 1. The quotient in the polynomial certificate has degree at most 32."),
             Claim("item5_positive", "Item 5. The (2, 3, 2) recurrence",
-                Item(8, 1, 0, 0, 2, 1, 1, 1),
+                Item(3, 2, 8, 1, 0, 0, 2, 1, 1, 1),
                 "Printed page 20. For n ≥ 8, the lag coefficients in order are 1, 0, 0, 2, 1, 1, 1. The quotient in the polynomial certificate has degree at most 7."),
             Paragraph(Text("Each printed equation starts where all displayed lags are in the positive-index sequence. In each certificate the lag polynomial evaluated at X^q times the tag polynomial is divisible over the integers by the composition denominator."))),
         []));
@@ -65,63 +65,125 @@ internal sealed class ChuSchreierMultisetProblemTwoDocument : IScribeDocumentDef
 
     private static Formula DefinitionFormula(string declaration)
     {
-        Formula s = F.Id("s"), p = F.Id("p"), q = F.Id("q"), n = F.Id("n"), m = F.Id("m");
-        Formula i = F.Id("i"), j = F.Id("j"), f = F.Id("F"), w = F.Id("w"), l = F.Id("L");
-        Formula lo = Seq(D(1), Sp, Le, Sp, i, Sp, Lt, Sp, n);
-        Formula occurrences = Seq(Sub(Sigma, lo), Sp, Call("replicate", s, i));
-        Formula family = Call("A", s, p, q, n);
-        Formula condition = Seq(f, Sp, Subseteq, Sp, Call("ground", s, n), Sp, Land, Sp,
-            n, Sp, InMacro, Sp, f, Sp, Land, Sp,
-            Seq(p, new Formula.Absolute(f)), Sp, Le, Sp, q, Thin, Min, Sp, f);
+        Formula s = F.Id("s"), p = F.Id("p"), q = F.Id("q"), n = F.Id("n");
         return declaration switch
         {
-            "ground" => Eqn(Call("ground", s, n), Seq(occurrences, Sp, Plus, Sp, OpenBrace, n, CloseBrace)),
-            "family" => Eqn(family, Seq(OpenBrace, f, Sp, Mid, Sp, condition, CloseBrace)),
-            "a" => new Formula.Aligned([
-                Seq(Eqn(Sub(F.Id("a"), n), new Formula.Absolute(family)), Quad, Sp, n, Sp, Gt, Sp, D(0)),
-                Eqn(Sub(F.Id("a"), D(0)), D(0))]),
-            "weight" => Seq(Eqn(Sub(w, j), Seq(q, Sp, Plus, Sp, p, j)), Quad,
-                D(0), Sp, Le, Sp, j, Sp, Le, Sp, s),
-            "c" => new Formula.Aligned([
-                Seq(Eqn(Sub(F.Id("c"), m), new Formula.Absolute(Seq(OpenBrace, l, Sp, Mid, Sp,
-                    Call("sum", l), Sp, Eq, Sp, m, Comma, Sp, Forall, Sp, w, Sp, InMacro, Sp, l,
-                    Comma, Sp, w, Sp, InMacro, Sp, Set(Sub(w, D(0)), Sub(w, s)), CloseBrace))),
-                    Quad, Sp, m, Sp, Ge, Sp, D(0)),
-                Seq(Eqn(Sub(F.Id("c"), m), D(0)), Quad, Sp, m, Sp, Lt, Sp, D(0))]),
-            "order" => Eqn(F.Id("d"), Seq(q, Sp, Plus, Sp, p, s)),
-            "companion" => new Formula.Aligned([
-                Seq(Sub(F.Id("M"), Seq(i, Comma, j)), Sp, InMacro, Sp, OpenBrace, D(0), Comma, D(1), CloseBrace),
-                Seq(Eqn(Sub(F.Id("M"), Seq(i, Comma, j)), D(1)), Quad, Sp, Iff, Quad,
-                    Open, i, Sp, Eq, Sp, D(0), Sp, Land, Sp, j, Sp, Plus, Sp, D(1),
-                    Sp, InMacro, Sp, Set(Sub(w, D(0)), Sub(w, s)), Close, Sp, Lor, Sp, i, Sp, Eq, Sp, j, Sp, Plus, Sp, D(1))]),
-            "D" => Determinant(),
+            "ground" => Ground(),
+            "family" => Family(),
+            "a" => All([Nat("s"), Nat("p"), Nat("q"), Nat("n")],
+                Eqn(At("a", s, p, q, n), Cases(
+                    (D(0), Eqn(n, D(0))),
+                    (Cardinality(Call("family", s, p, q, n)), Positive(n))))),
+            "weight" => All([Nat("p"), Nat("q"), Nat("s"), Bound("j", Digits(s))],
+                Eqn(At("w", s, p, q, F.Id("j")),
+                    Add(q, Multiply(p, Call("val", F.Id("j")))))),
+            "c" => CompositionCount(),
+            "order" => All(Parameters, Eqn(Call("order", s, p, q), Add(q, Multiply(p, s)))),
+            "companion" => Companion(),
+            "D" => All(Parameters, Eqn(Call("D", s, p, q), Determinant(s, p, q))),
             _ => throw new ArgumentOutOfRangeException(nameof(declaration)),
         };
+    }
+
+    private static Formula Ground()
+    {
+        Formula s = F.Id("s"), n = F.Id("n"), i = F.Id("i");
+        Formula interval = Call("Icc", D(1), Subtract(n, D(1)));
+        Formula occurrences = SumOver(Member(i, interval), Call("replicate", s, i));
+        return All([Nat("s"), Nat("n")],
+            Eqn(Call("ground", s, n), Add(occurrences, Seq(OpenBrace, n, CloseBrace))));
+    }
+
+    private static Formula Family()
+    {
+        Formula s = F.Id("s"), p = F.Id("p"), q = F.Id("q"), n = F.Id("n"), f = F.Id("F");
+        Formula condition = Seq(f, Sp, Subseteq, Sp, Call("ground", s, n), Sp, Land, Sp,
+            Member(n, f), Sp, Land, Sp, Multiply(p, Cardinality(f)), Sp, Le, Sp,
+            Multiply(q, Seq(Min, Sp, Call("support", f))));
+        return All([Nat("s"), Nat("p"), Nat("q"), Nat("n")],
+            Eqn(Call("family", s, p, q, n),
+                SetOf(f, Call("Multiset", Naturals), condition)));
+    }
+
+    private static Formula CompositionCount()
+    {
+        Formula s = F.Id("s"), p = F.Id("p"), q = F.Id("q"), m = F.Id("m");
+        Formula list = F.Id("L");
+        Formula weightMap = Sub(F.Id("w"), Seq(s, Comma, p, Comma, q));
+        Formula total = Call("sum", Call("map", weightMap, list));
+        Formula lists = SetOf(list, Call("List", Digits(s)), Eqn(total, Call("toNat", m)));
+        Formula count = Eqn(At("c", s, p, q, m), Cases(
+            (Cardinality(lists), Seq(D(0), Sp, Le, Sp, m)),
+            (D(0), Seq(m, Sp, Lt, Sp, D(0)))));
+        return All(Parameters, Implies(Positive(q), All([Bound("m", Integers)], count)));
+    }
+
+    private static Formula Companion()
+    {
+        Formula s = F.Id("s"), p = F.Id("p"), q = F.Id("q");
+        Formula i = F.Id("i"), j = F.Id("j"), k = F.Id("k");
+        Formula indices = Call("Fin", Call("order", s, p, q));
+        Formula row = Call("val", i);
+        Formula nextColumn = Add(Call("val", j), D(1));
+        Formula hasWeight = new Formula.Bind(FormulaQuantifier.Exists,
+            FormulaIdentifier.Create("k"), Digits(s), Eqn(nextColumn, At("w", s, p, q, k)));
+        Formula firstRow = Parenthesized(Seq(Eqn(row, D(0)), Sp, Land, Sp, Parenthesized(hasWeight)));
+        Formula subdiagonal = Eqn(row, nextColumn);
+        Formula entry = Sub(Call("M", s, p, q), Seq(i, Comma, j));
+        return All(Parameters, All([Bound("i", indices), Bound("j", indices)],
+            Eqn(entry, Cases(
+                (D(1), Seq(firstRow, Sp, Lor, Sp, subdiagonal)),
+                (D(0), Word("otherwise"))))));
     }
 
     private static Formula ProblemTwo()
     {
         Formula s = F.Id("s"), p = F.Id("p"), q = F.Id("q"), d = F.Id("d");
-        Formula a = F.Id("a"), c = F.Id("c"), n = F.Id("n"), m = F.Id("m"), i = F.Id("i");
-        Formula j = F.Id("j"), r = F.Id("r");
-        Formula Recurrence(Formula k) => Eqn(Sub(a, k), Seq(Minus, SumFromTo(i, d, D(1)),
-            Sp, Sub(F.Id("D"), i), Sp, Sub(a, Subtract(k, i))));
+        Formula polynomial = F.Id("P"), n = F.Id("n"), m = F.Id("m"), i = F.Id("i");
+        Formula j = F.Id("j"), r = F.Id("r"), zero = D(0), one = D(1);
+        Formula coefficient = Call("coeff", polynomial, i);
+        Formula lags = Member(i, Call("Icc", one, d));
+        Formula Count(Formula index) => At("a", s, p, q, index);
+        Formula Composition(Formula index) => At("c", s, p, q, index);
+        Formula SourceCount(Formula index) => IntCast(Cardinality(Call("family", s, p, q, index)));
+        Formula Recurrence(Formula current, Formula lagged) =>
+            Eqn(current, Seq(Minus, SumOver(lags, Multiply(coefficient, lagged))));
+
+        Formula positive = Seq(Positive(s), Sp, Land, Sp, Positive(p), Sp, Land, Sp, Positive(q));
+        Formula sourceRecurrence = All([Nat("n")], Implies(Seq(d, Sp, Lt, Sp, n),
+            Recurrence(SourceCount(n), SourceCount(Subtract(n, i)))));
+        Formula boundaryRecurrence = Recurrence(IntCast(Count(d)), IntCast(Count(Subtract(d, i))));
+        Formula sampleIndex = Subtract(Subtract(Multiply(IntCast(q), IntCast(n)), IntCast(p)),
+            IntCast(Call("val", r)));
+        Formula sampling = All([Nat("n")], Eqn(Count(n),
+            SumOver(Member(r, Call("Fin", q)), Composition(sampleIndex))));
+        Formula negative = All([Bound("m", Integers)], Implies(Seq(m, Sp, Lt, Sp, zero),
+            Eqn(Composition(m), zero)));
+        Formula compositionRecurrence = All([Nat("m")], Implies(Positive(m),
+            Eqn(Composition(IntCast(m)), SumOver(Member(j, Digits(s)),
+                Composition(Subtract(IntCast(m), IntCast(At("w", s, p, q, j))))))));
         return new Formula.Aligned([
-            Seq(Forall, Sp, s, Comma, p, Comma, q, Sp, Ge, Sp, D(1), Comma, Quad, Sp, Determinant()),
-            Seq(Eqn(Sub(F.Id("D"), D(0)), D(1)), Quad, Sp, Call("deg", F.Id("D")), Sp, Le, Sp, d),
-            Seq(Recurrence(n), Quad, Sp, Forall, Sp, n, Sp, Gt, Sp, d),
-            Seq(Eqn(Sub(a, D(0)), D(0)), Quad, Sp, Recurrence(d)),
-            Seq(Eqn(Sub(a, n), Seq(SumFromTo(r, Subtract(q, D(1))), Sp,
-                Sub(c, Subtract(Subtract(Multiply(q, n), p), r)))), Quad, Sp, Forall, Sp, n, Sp, Ge, Sp, D(0)),
-            Seq(Eqn(Sub(c, D(0)), D(1)), Quad, Sp, Eqn(Sub(c, m), D(0)), Quad, Sp, Forall, Sp, m, Sp, Lt, Sp, D(0)),
-            Seq(Eqn(Sub(c, m), Seq(SumFromTo(j, s), Sp,
-                Sub(c, Subtract(m, Sub(F.Id("w"), j))))), Quad, Sp, Forall, Sp, m, Sp, Gt, Sp, D(0)),
+            Seq(Amp, All(Parameters, Seq(Parenthesized(positive), Sp, F.Implies, Sp))),
+            Seq(Amp, Quad, Word("let"), Sp, Eqn(d, Call("order", s, p, q)), Comma, Sp,
+                Eqn(polynomial, Call("D", s, p, q)), Sp, Word("in")),
+            Seq(Amp, Quad, Left, Open, new Formula.Aligned([
+                Seq(Amp, Eqn(polynomial, Determinant(s, p, q))),
+                Conjunct(Eqn(Call("coeff", polynomial, zero), one)),
+                Conjunct(Seq(Call("natDegree", polynomial), Sp, Le, Sp, d)),
+                Conjunct(sourceRecurrence),
+                Conjunct(Eqn(Count(zero), zero)),
+                Conjunct(boundaryRecurrence),
+                Conjunct(sampling),
+                Conjunct(Eqn(Composition(zero), one)),
+                Conjunct(negative),
+                Conjunct(compositionRecurrence),
+            ]), Right, Close),
         ]);
     }
 
-    private static Formula Item(byte start, params int[] lags)
+    private static Formula Item(byte p, byte q, byte start, params int[] lags)
     {
-        Formula n = F.Id("n"), a = F.Id("a");
+        Formula n = F.Id("n"), m = F.Id("m");
         var right = new List<Formula>();
         for (int i = 0; i < lags.Length; i++)
         {
@@ -131,24 +193,59 @@ internal sealed class ChuSchreierMultisetProblemTwoDocument : IScribeDocumentDef
                 right.AddRange([Sp, coefficient < 0 ? Minus : Plus, Sp]);
             int magnitude = coefficient < 0 ? -coefficient : coefficient;
             if (magnitude > 1)
+            {
                 right.Add(magnitude == 10 ? D(1, 0) : D((byte)magnitude));
-            right.Add(Sub(a, Subtract(n, D((byte)(i + 1)))));
+                right.Add(Cdot);
+            }
+            right.Add(Call("A", Subtract(n, D((byte)(i + 1)))));
         }
-        return Seq(Eqn(Sub(a, n), Seq([.. right])), Quad, Sp, Forall, Sp, n, Sp, Ge, Sp, D(start));
+        Formula count = IntCast(Cardinality(Call("family", D(2), D(p), D(q), m)));
+        Formula recurrence = Eqn(Call("A", n), Seq([.. right]));
+        return new Formula.Aligned([
+            Seq(Amp, All([Nat("n")], Seq(D(start), Sp, Le, Sp, n, Sp, F.Implies, Sp))),
+            Seq(Amp, Quad, Word("let"), Sp, Eqn(F.Id("A"),
+                Parenthesized(Seq(Member(m, Naturals), Sp, Mapsto, Sp, count))), Sp, Word("in")),
+            Seq(Amp, Quad, recurrence),
+        ]);
     }
 
-    private static Formula Determinant() =>
-        Eqn(Call("D", F.Id("X")), Call("det", Subtract(F.Id("I"),
-            Multiply(F.Id("X"), new Formula.Power(F.Id("M"), F.Id("q"))))));
+    private static Formula Determinant(Formula s, Formula p, Formula q) =>
+        Call("det", Subtract(F.Id("I"), Multiply(F.Id("X"),
+            Call("map", F.Id("C"), new Formula.Power(Call("M", s, p, q), q)))));
 
+    private static Formula Naturals => Seq(Mathbb, Grp(F.Id("N")));
+    private static Formula Integers => Seq(Mathbb, Grp(F.Id("Z")));
+    private static Formula.BoundVariable[] Parameters => [Nat("s"), Nat("p"), Nat("q")];
+    private static Formula.BoundVariable Nat(string name) => Bound(name, Naturals);
+    private static Formula.BoundVariable Bound(string name, Formula type) =>
+        new(FormulaIdentifier.Create(name), type);
+    private static Formula All(Formula.BoundVariable[] variables, Formula body) =>
+        new Formula.BindMany(FormulaQuantifier.ForAll, [.. variables], body);
+
+    private static Formula Digits(Formula s) => Call("Fin", Add(s, D(1)));
+    private static Formula Positive(Formula value) => Seq(D(0), Sp, Lt, Sp, value);
+    private static Formula IntCast(Formula value) => Call("int", value);
+    private static Formula Cardinality(Formula value) => new Formula.Absolute(value);
+    private static Formula Parenthesized(Formula value) => Seq(Open, value, Close);
+    private static Formula Conjunct(Formula value) => Seq(Amp, Land, Sp, Parenthesized(value));
+    private static Formula Word(string word) => Seq(F.Text, Grp(F.Id(word)));
+    private static Formula Implies(Formula premise, Formula body) =>
+        Seq(Parenthesized(premise), Sp, F.Implies, Sp, Parenthesized(body));
+    private static Formula SetOf(Formula value, Formula domain, Formula condition) =>
+        Seq(Left, OpenBrace, Member(value, domain), Sp, Mid, Sp, condition, Right, CloseBrace);
+    private static Formula Cases(params (Formula value, Formula condition)[] cases) =>
+        Seq(Left, OpenBrace, new Formula.Aligned([.. cases.Select(branch =>
+            Seq(branch.value, Comma, Quad, Amp, branch.condition))]), Right, Dot);
+    private static Formula At(string name, Formula s, Formula p, Formula q, Formula index) =>
+        new Formula.Apply(Sub(F.Id(name), Seq(s, Comma, p, Comma, q)), [index]);
     private static Formula Sub(Formula value, Formula index) => new Formula.Subscript(value, index);
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
     private static Formula Eqn(Formula l, Formula r) => new Formula.Relation(l, FormulaRelationOperator.Equal, r);
+    private static Formula Member(Formula value, Formula set) =>
+        new Formula.Relation(value, FormulaRelationOperator.MemberOf, set);
+    private static Formula Add(Formula l, Formula r) => new Formula.Binary(l, FormulaBinaryOperator.Add, r);
     private static Formula Subtract(Formula l, Formula r) => new Formula.Binary(l, FormulaBinaryOperator.Subtract, r);
     private static Formula Multiply(Formula l, Formula r) => new Formula.Binary(l, FormulaBinaryOperator.Multiply, r);
-    private static Formula Set(Formula first, Formula last) =>
-        Seq(OpenBrace, first, Comma, Sp, Dot, Dot, Dot, Comma, Sp, last, CloseBrace);
-    private static Formula SumFromTo(Formula index, Formula end, Formula? start = null) =>
-        Seq(Sub(Sum, Eqn(index, start ?? D(0))), Caret, Grp(end));
+    private static Formula SumOver(Formula range, Formula body) => Seq(Sub(Sum, range), Sp, body);
 }
