@@ -251,18 +251,37 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 2
+          fetch-depth: 6
           persist-credentials: false
       - name: Authenticate the original compiler inputs
         shell: bash
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = '6d65146c6b1795c1415b666c013d5ee22de96b46'
-          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/lean-analysis-fixtures.yml'
+          git merge-base --is-ancestor '6d65146c6b1795c1415b666c013d5ee22de96b46' HEAD
+          test "$(git diff --name-only 6d65146c6b1795c1415b666c013d5ee22de96b46 HEAD)" = '.github/workflows/lean-analysis-fixtures.yml'
           test "$(git rev-parse HEAD:Meta/tools-release.json)" = "$(git rev-parse HEAD^:Meta/tools-release.json)"
           test "$(git rev-parse HEAD:Meta/omegamath-release.json)" = "$(git rev-parse HEAD^:Meta/omegamath-release.json)"
-      - run: python3 -I -B .github/scripts/install-tools.py
+      - name: Check out the Reg installation configuration from the workflow revision
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: reg-interface-workflow
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.config/mise/conf.d/reg-interface.toml
+            /.config/mise/conf.d/reg-workspace.toml
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/reg-interface-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: reg-interface-workflow/.config/mise/conf.d
+          cache: false
+      - run: python3 .github/scripts/install-tools.py
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
