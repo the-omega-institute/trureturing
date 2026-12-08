@@ -61,6 +61,8 @@ original labeling sum. `EaglesStar.starPowerCoeff_expansion` and
 `EaglesStar.edge_star_corrected` gives the bipartite sign formula, and
 `EaglesStar.eagles_conjecture79` proves the common weak sign across all
 partitions for each source and star.
+[Catalogued problem](../../Problems/eagles-et-al-2022-star-p-monotonicity.md) ·
+[Formal theorem](../../Blueprint/D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.md#eagles-conjecture79) ·
 [Lin–Pierson, §3.1](https://arxiv.org/pdf/2511.08665v1#page=18) ·
 [Published proof](https://github.com/the-omega-institute/trureturing/issues/37466#issuecomment-7309542985) ·
 [Registration](https://github.com/the-omega-institute/trureturing/issues/37466#issuecomment-7308808030)

@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.eagles_conjectur
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.eagles_conjecture79` (`✓ std3`). ∎
 
+*Resolves.* `Problems/eagles-et-al-2022-star-p-monotonicity` (proved) by `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.eagles_conjecture79`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"eagles-et-al-2022-star-p-monotonicity","declaration_gid":"D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.eagles_conjecture79","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Nancy Mae Eagles, Angèle M. Foley, Alice Huang, Elene Karangozishvili, and Annan Yu (2022). *H-Chromatic Symmetric Functions*. DOI: [10.37236/10011](https://doi.org/10.37236/10011). URL: <https://doi.org/10.37236/10011>.
