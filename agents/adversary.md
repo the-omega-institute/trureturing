@@ -75,7 +75,7 @@ Output: echoed statement, attacks run, findings, verdict, and permanent case IDs
   没给就**如实标为证据不足**,不要把「我看不到」直接等同于「它不存在」
   (否定性声明要与肯定性声明同等验证)。
 - **派席方**:投票/评审 brief **必须连同源卷该节的 standing clause 区间一起内联**。
-  器:`tools/scripts/agent/section-context.sh <source.md> <定理号>`,
+  器:`mise --quiet exec http:trureturing-research-readouts -- trureturing-research-readouts section-context <source.md> <定理号>`,
   输出节标题到该定理之间的逐字区间。
   **该器不完备**:它只覆盖**同节**的 clause;判例里另一条约束在更早的节,**它抓不到**。
   故它是**减少**假 reject 的手段,不是消除 —— 仍须人工向上追溯被引用符号的定义处。
