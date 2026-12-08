@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Dynamics/CompleteDephasingPrefix
+/- GID: D5/S3/Quantum/Decoherence/CompleteDephasingPrefix
    generality: G
-   mirror-B: D5/B/S3/Quantum/Dynamics/CompleteDephasingPrefix
+   mirror-B: D5/B/S3/Quantum/Decoherence/CompleteDephasingPrefix
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -28,7 +28,7 @@ actual joint unitary is controlled and the next reduced map is diagonal conjugat
 
 set_option autoImplicit false
 
-namespace D5.S3.Quantum.Dynamics.CompleteDephasingPrefix
+namespace D5.S3.Quantum.Decoherence.CompleteDephasingPrefix
 
 open Matrix
 open scoped Matrix Kronecker BigOperators ComplexOrder
@@ -824,4 +824,4 @@ theorem dimension_one_next_channel (σ : Environment 1) (hσ : trace σ = 1)
   · rintro ⟨U, hU⟩
     exact ⟨⟨e.symm (U : Qubit), (hu _).mpr U.property⟩, fun X => (hc _ X).trans (hU X)⟩
 
-end D5.S3.Quantum.Dynamics.CompleteDephasingPrefix
+end D5.S3.Quantum.Decoherence.CompleteDephasingPrefix

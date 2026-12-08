@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Decoherence;
 
 internal sealed class CompleteDephasingPrefixDocument : IScribeDocumentDefinition
 {
-    private const string Owner = "D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.";
+    private const string Owner = "D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.";
     private const string HistorySource =
         "https://github.com/the-omega-institute/trureturing-books/blob/"
         + "66a7ae09494bb04804556ee7d07b3de70e96bffc/books/quantum-geometry/en/"

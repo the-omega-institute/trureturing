@@ -1,12 +1,12 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Quantum.Dynamics.CompleteDephasingPrefix
+import D5.S3.Quantum.Decoherence.CompleteDephasingPrefix
 import Reg.Support.SingleDependentReadout
 
 /-! Source-bound audits of the dephasing and unitary channel laws. -/
 
-namespace Reg.D5.S3.Quantum.Dynamics.CompleteDephasingPrefix
+namespace Reg.D5.S3.Quantum.Decoherence.CompleteDephasingPrefix
 
-open _root_.D5.S3.Quantum.Dynamics.CompleteDephasingPrefix
+open _root_.D5.S3.Quantum.Decoherence.CompleteDephasingPrefix
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Matrix
 open scoped ComplexOrder Matrix
@@ -198,8 +198,8 @@ def dimensionOneFamily : Registration dimensionOneArena (type_of% @dimension_one
 
 def boundRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@prefix_bound) (Realization dephaseSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.CompleteDephasingPrefix.prefix_bound.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.CompleteDephasingPrefix.boundFamily
+  unitName := `D5.S3.Quantum.Decoherence.CompleteDephasingPrefix.prefix_bound.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Decoherence.CompleteDephasingPrefix.boundFamily
   realizationSource := none
   generated := false
   arena := .source ⟨boundArena⟩
@@ -215,7 +215,7 @@ def boundRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.CompleteDephasingPrefix
+    owner := `D5.S3.Quantum.Decoherence.CompleteDephasingPrefix
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -231,8 +231,8 @@ def boundRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
 
 def iffRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@prefix_iff) (Realization dephaseSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.CompleteDephasingPrefix.prefix_iff.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.CompleteDephasingPrefix.iffFamily
+  unitName := `D5.S3.Quantum.Decoherence.CompleteDephasingPrefix.prefix_iff.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Decoherence.CompleteDephasingPrefix.iffFamily
   realizationSource := none
   generated := false
   arena := .source ⟨iffArena⟩
@@ -248,7 +248,7 @@ def iffRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.CompleteDephasingPrefix
+    owner := `D5.S3.Quantum.Decoherence.CompleteDephasingPrefix
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -264,8 +264,8 @@ def iffRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 def clockRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@clock_step_periodic) (Realization dephaseSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.CompleteDephasingPrefix.clock_step_periodic.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.CompleteDephasingPrefix.clockFamily
+  unitName := `D5.S3.Quantum.Decoherence.CompleteDephasingPrefix.clock_step_periodic.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Decoherence.CompleteDephasingPrefix.clockFamily
   realizationSource := none
   generated := false
   arena := .source ⟨clockArena⟩
@@ -281,7 +281,7 @@ def clockRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.CompleteDephasingPrefix
+    owner := `D5.S3.Quantum.Decoherence.CompleteDephasingPrefix
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -297,8 +297,8 @@ def clockRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
 
 def revivalRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@saturated_prefix_revival) (Realization diagonalSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.CompleteDephasingPrefix.saturated_prefix_revival.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.CompleteDephasingPrefix.revivalFamily
+  unitName := `D5.S3.Quantum.Decoherence.CompleteDephasingPrefix.saturated_prefix_revival.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Decoherence.CompleteDephasingPrefix.revivalFamily
   realizationSource := none
   generated := false
   arena := .source ⟨revivalArena⟩
@@ -314,7 +314,7 @@ def revivalRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.CompleteDephasingPrefix
+    owner := `D5.S3.Quantum.Decoherence.CompleteDephasingPrefix
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -330,8 +330,8 @@ def revivalRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
 
 def dimensionOneRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@dimension_one_next_channel) (Realization mapSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.CompleteDephasingPrefix.dimension_one_next_channel.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.CompleteDephasingPrefix.dimensionOneFamily
+  unitName := `D5.S3.Quantum.Decoherence.CompleteDephasingPrefix.dimension_one_next_channel.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Decoherence.CompleteDephasingPrefix.dimensionOneFamily
   realizationSource := none
   generated := false
   arena := .source ⟨dimensionOneArena⟩
@@ -347,7 +347,7 @@ def dimensionOneRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _,
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.CompleteDephasingPrefix
+    owner := `D5.S3.Quantum.Decoherence.CompleteDephasingPrefix
     definition := none
     coordinates := #[2]
     readouts := #[{
@@ -361,4 +361,4 @@ def dimensionOneRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _,
   options := #[]
 
 end
-end Reg.D5.S3.Quantum.Dynamics.CompleteDephasingPrefix
+end Reg.D5.S3.Quantum.Decoherence.CompleteDephasingPrefix

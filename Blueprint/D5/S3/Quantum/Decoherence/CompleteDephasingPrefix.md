@@ -8,9 +8,9 @@ Let d be the environment dimension and W a fixed joint unitary on the qubit and 
 
 **Theorem 1.1 (Every realization satisfies the dimension bound).**
 
-Lean statement: `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.prefix_bound`
+Lean statement: `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.prefix_bound`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.prefix_bound` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.prefix_bound` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -28,9 +28,9 @@ For real lambda with -1 < lambda < 1, Quantum Geometry J.1 gives the arbitrary-d
 
 **Theorem 1.2 (A maximal prefix forces global branch preservation and revival).**
 
-Lean statement: `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.saturated_prefix_revival`
+Lean statement: `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.saturated_prefix_revival`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.saturated_prefix_revival` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.saturated_prefix_revival` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -44,9 +44,9 @@ On the matrix orbit space the transfer is unitary. Its characteristic recurrence
 
 **Theorem 1.3 (The clock and shift realize the exact periodic pattern).**
 
-Lean statement: `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.clock_step_periodic`
+Lean statement: `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.clock_step_periodic`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.clock_step_periodic` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.clock_step_periodic` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -62,9 +62,9 @@ For the qutrit environment, take the ninth root exp(2 pi i / 9). The same W and 
 
 **Theorem 1.4 (The dimension bound is sufficient).**
 
-Lean statement: `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.prefix_iff`
+Lean statement: `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.prefix_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.prefix_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.prefix_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -74,9 +74,9 @@ For each d > 0 and each natural N, a positive semidefinite trace-one environment
 
 **Theorem 1.5 (One environment dimension permits every qubit unitary).**
 
-Lean statement: `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.dimension_one_next_channel`
+Lean statement: `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.dimension_one_next_channel`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.dimension_one_next_channel` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.dimension_one_next_channel` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -86,11 +86,11 @@ For every trace-one environment matrix in dimension one, a map F is the actual t
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.clock_step_periodic`
-- Truth anchor: `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.dimension_one_next_channel`
-- Truth anchor: `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.prefix_bound`
-- Truth anchor: `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.prefix_iff`
-- Truth anchor: `D5/S3/Quantum/Dynamics/CompleteDephasingPrefix.saturated_prefix_revival`
+- Truth anchor: `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.clock_step_periodic`
+- Truth anchor: `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.dimension_one_next_channel`
+- Truth anchor: `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.prefix_bound`
+- Truth anchor: `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.prefix_iff`
+- Truth anchor: `D5/S3/Quantum/Decoherence/CompleteDephasingPrefix.saturated_prefix_revival`
 - Dependency: [D5/S0/Observation/PowerTraceCharacteristicPolynomialSaturation](../../../S0/Observation/PowerTraceCharacteristicPolynomialSaturation.md)
 - Dependency: [D5/S3/Combinatorics/Graph/PrefixReversalZeroStarComplement](../../Combinatorics/Graph/PrefixReversalZeroStarComplement.md)
 - Dependency: [D5/S3/Quantum/Algebra/GramUnitaryExtension](../Algebra/GramUnitaryExtension.md)
