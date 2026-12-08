@@ -11,7 +11,9 @@ internal sealed class AsgarliGhiocaCommonTargetRefutationDocument : IScribeDocum
         LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/asgarlighioca2026collision");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A degree-twelve polynomial in characteristic two has no common-target parameter.",
+        "Over the algebraic closure of the field with two elements, the degree-twelve polynomial "
+        + "g(z) = z + (z⁴ + z)³ has an empty common-target parameter set for the marked triple "
+        + "(0, 1, ω), where ω² + ω + 1 = 0, for independently chosen positive iterate times.",
         H("Asgarli–Ghioca Question 9.9"),
         Blocks(
             Describe.Lean(

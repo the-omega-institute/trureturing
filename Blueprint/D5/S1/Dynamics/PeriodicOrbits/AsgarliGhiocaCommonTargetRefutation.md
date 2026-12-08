@@ -2,7 +2,7 @@
 
 ## Abstract
 
-A degree-twelve polynomial in characteristic two has no common-target parameter.
+Over the algebraic closure of the field with two elements, the degree-twelve polynomial g(z) = z + (z⁴ + z)³ has an empty common-target parameter set for the marked triple (0, 1, ω), where ω² + ω + 1 = 0, for independently chosen positive iterate times.
 
 **Definition 1.1 (The universal common-target claim).**
 
