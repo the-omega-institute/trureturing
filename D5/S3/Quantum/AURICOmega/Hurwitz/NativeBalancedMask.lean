@@ -1,8 +1,16 @@
+/- GID: D5/S3/Quantum/AURICOmega/Hurwitz/NativeBalancedMask
+   generality: I
+   mirror-B: D5/B/S3/Quantum/AURICOmega/Hurwitz/NativeBalancedMask
+   mirror-E: none(waiver:exact-symbolic-proof)
+   anchors: []
+   utility: none
+   digest: Two native Hurwitz letters realize each signed coordinate half-turn and one common probe separates all single letters. -/
+
 import D5.S3.Quantum.AURICOmega.HurwitzGateRelation
 
 open scoped Quaternion
 
-namespace D5.S3.Quantum.AURICOmega.NativeBalancedMask
+namespace D5.S3.Quantum.AURICOmega.Hurwitz.NativeBalancedMask
 
 open HurwitzGateRelation (Gate action left right rotor)
 open NativeCyclicSpinObstruction (axisI axisJ axisK twoSided)
@@ -50,4 +58,4 @@ def reflectScalar (q : ℍ[ℚ]) : ℍ[ℚ] := -star q
 theorem reflect_left (b q : ℍ[ℚ]) : reflectScalar (b * reflectScalar q) = q * star b := by
   simp only [reflectScalar, star_mul, star_neg, star_star, neg_mul, neg_neg]
 
-end D5.S3.Quantum.AURICOmega.NativeBalancedMask
+end D5.S3.Quantum.AURICOmega.Hurwitz.NativeBalancedMask
