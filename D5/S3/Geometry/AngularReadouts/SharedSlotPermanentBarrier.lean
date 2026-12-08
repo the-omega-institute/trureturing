@@ -12,7 +12,7 @@ open MvPolynomial BoxCoefficientTickets IntervalSlotReader IntervalTape RunCoeff
 set_option autoImplicit false
 variable {ι τ : Type} {v n : ℕ}
 
-private theorem prod_terms (s : Finset ι) (e : ι → τ →₀ ℕ) (q : ι → ℚ) :
+theorem prod_terms (s : Finset ι) (e : ι → τ →₀ ℕ) (q : ι → ℚ) :
     ∏ i ∈ s, monomial (e i) (q i) = monomial (∑ i ∈ s, e i) (∏ i ∈ s, q i) := by
   classical
   induction s using Finset.induction_on with

@@ -53,6 +53,22 @@ private theorem replay (depth : ℕ) (c : Fin 3) (ws : List Window) (row : Slot 
       · have no := (tests_exact rs ws).not.mpr pass
         simp [hr,List.all_eq_true,no,pass]
 
+open scoped Classical in
+/-- Expand an arbitrary native coordinate cube at a whole frame depth.
+    Each retained ordered word contributes the product of its table entries. -/
+theorem frame_sum (B T : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v) :
+    BoxCoefficientTickets.polynomial B (3*T) c ws row =
+      ∑ a : Fin T → Gate, if address c (List.ofFn a)≤((B,B,B) : Ray) ∧
+        SlotCompletion.tests (List.ofFn a) ws then
+        ∏ i, monomial (index (row (slot (a i))).2) ((row (slot (a i))).1 : ℚ) else 0 := by
+  classical
+  simp only [BoxCoefficientTickets.polynomial,replay,sum_tapes_bounded]
+  apply Finset.sum_congr rfl
+  intro a _
+  by_cases box : address c (List.ofFn a)≤((B,B,B) : Ray) <;>
+    by_cases pass : SlotCompletion.tests (List.ofFn a) ws <;>
+    simp [box,pass,product,List.map_ofFn,Function.comp_def,List.prod_ofFn]
+
 /-- A single complete frame with no windows counts each ordered gate once. -/
 theorem one_frame (c : Fin 3) (row : Slot → Entry v) :
     BoxCoefficientTickets.polynomial 24 3 c [] row =
@@ -72,9 +88,9 @@ theorem one_frame (c : Fin 3) (row : Slot → Entry v) :
 /-- At depth zero, or at a depth that cannot be parsed into whole frames,
     every coordinate contributes a constant. A nonconstant permanent image
     therefore requires a positive multiple of three even for arbitrary substitutions. -/
-theorem positive_frames (cap depth : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
-    (f : Fin v → MvPolynomial (Cell 6) ℚ)
-    (eq : aeval f (BoxCoefficientTickets.polynomial cap depth c ws row)=Statement.perm ℚ 6) :
+theorem parsed_frames {d : ℕ} (cell : Fin d) (cap depth : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
+    (f : Fin v → MvPolynomial (Cell d) ℚ)
+    (eq : aeval f (BoxCoefficientTickets.polynomial cap depth c ws row)=Statement.perm ℚ d) :
     ∃ N : ℕ, depth=3*(N+1) := by
   classical
   by_contra none
@@ -96,10 +112,10 @@ theorem positive_frames (cap depth : ℕ) (c : Fin 3) (ws : List Window) (row : 
           · right; simp [IntervalBlueprintSlots.gates,good,product]
           · left; simp [IntervalBlueprintSlots.gates,good]
         | cons k ks => exact (none ⟨ks.length,len.symm⟩).elim
-  let π : Equiv.Perm (Fin 6) := 1
-  have nz : (0 : Cell 6 →₀ ℕ)≠matching π := by
+  let π : Equiv.Perm (Fin d) := 1
+  have nz : (0 : Cell d →₀ ℕ)≠matching π := by
     intro bad
-    have at0 := congrArg (fun e : Cell 6 →₀ ℕ => e (0,0)) bad
+    have at0 := congrArg (fun e : Cell d →₀ ℕ => e (cell,cell)) bad
     simp [entry,π] at at0
   have coeff := matching_coeff π
   rw [←eq,BoxCoefficientTickets.polynomial,map_sum,coeff_sum] at coeff
@@ -109,6 +125,12 @@ theorem positive_frames (cap depth : ℕ) (c : Fin 3) (ws : List Window) (row : 
     · simp [z]
     · simp [one,coeff_one,nz]
   simp only [vanishes,Finset.sum_const_zero,zero_ne_one] at coeff
+
+theorem positive_frames (cap depth : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
+    (f : Fin v → MvPolynomial (Cell 6) ℚ)
+    (eq : aeval f (BoxCoefficientTickets.polynomial cap depth c ws row)=Statement.perm ℚ 6) :
+    ∃ N : ℕ, depth=3*(N+1) :=
+  parsed_frames (0 : Fin 6) cap depth c ws row f eq
 
 def gatesOf (a : WordIndex N) := a.1::List.ofFn a.2
 noncomputable def kept (cap N : ℕ) (c : Fin 3) (ws : List Window) :=
