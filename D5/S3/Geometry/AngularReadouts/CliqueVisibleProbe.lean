@@ -145,8 +145,33 @@ theorem rank_of_splice {k t r d : ℕ} (es : List (V × V))
       simp only [ok]) fac
   simpa only [Matrix.rank_one,Fintype.card_fun,Fintype.card_fin] using bound
 
-private def assign {k : ℕ} (x : Fin k → Fin 5) : Fin (k+2) → Fin 5 :=
+def assign {k : ℕ} (x : Fin k → Fin 5) : Fin (k+2) → Fin 5 :=
   Fin.cases 0 (Fin.cases 0 x)
+
+/-- Two ordered stars suffice, even when other edges of the clique are omitted. -/
+theorem split_stars {k : ℕ} (l r : List (Fin (k+2) × Fin (k+2)))
+    (link : (0,(0 : Fin (k+1)).succ) ∈ l)
+    (left : ∀ i : Fin k, (0,i.succ.succ) ∈ l)
+    (right : ∀ i : Fin k, ((0 : Fin (k+1)).succ,i.succ.succ) ∈ r)
+    (x y : Fin k → Fin 5) :
+    feasible (n:=3*(l++r).length) (fun j => some (if j.val<3*l.length+1
+      then word (l++r) (assign x) j.val else word (l++r) (assign y) j.val))
+      (compile threeSlot (l++r)) ↔ x=y := by
+  have before {e : Fin (k+2) × Fin (k+2)} (mem : e ∈ l) :
+      ∃ j : Fin (l++r).length, (l++r)[j.val]=e ∧ (edgeFrame (l++r) j).val<3*l.length+1 := by
+    obtain ⟨i,hi,hit⟩ := List.mem_iff_getElem.mp mem
+    refine ⟨⟨i,by simp; omega⟩,?_,?_⟩
+    · simpa only [List.getElem_append_left hi] using hit
+    · simp only [edgeFrame]; omega
+  have after {e : Fin (k+2) × Fin (k+2)} (mem : e ∈ r) :
+      ∃ j : Fin (l++r).length, (l++r)[j.val]=e ∧ 3*l.length+1≤(edgeFrame (l++r) j).val := by
+    obtain ⟨i,hi,hit⟩ := List.mem_iff_getElem.mp mem
+    refine ⟨⟨l.length+i,by simp; omega⟩,?_,?_⟩
+    · simpa only [List.getElem_append_right (by omega : l.length≤l.length+i),Nat.add_sub_cancel_left] using hit
+    · simp only [edgeFrame]; omega
+  exact splice _ _ 0 (0 : Fin (k+1)).succ (fun i : Fin k => i.succ.succ) assign
+    (fun _ => ⟨rfl,rfl⟩) (fun _ _ => rfl) (before link) (fun i => before (left i))
+    (fun i => after (right i)) x y
 
 /-- In the star-first order of K_(k+2), mixing two canonical words succeeds exactly on the diagonal. -/
 theorem clique_splice (k : ℕ) (x y : Fin k → Fin 5) :
@@ -156,21 +181,7 @@ theorem clique_splice (k : ℕ) (x y : Fin k → Fin 5) :
   obtain ⟨l,r,he,hl,star,rest⟩ := CliqueConnectorWidth.probe_order k
   dsimp only
   rw [he]
-  have before {e : Fin (k+2) × Fin (k+2)} (mem : e ∈ l) :
-      ∃ j : Fin (l++r).length, (l++r)[j.val]=e ∧ (edgeFrame (l++r) j).val<3*(k+1)+1 := by
-    obtain ⟨i,hi,hit⟩ := List.mem_iff_getElem.mp mem
-    refine ⟨⟨i,by simp; omega⟩,?_,?_⟩
-    · simpa only [List.getElem_append_left hi] using hit
-    · simp only [edgeFrame]; omega
-  have after {e : Fin (k+2) × Fin (k+2)} (mem : e ∈ r) :
-      ∃ j : Fin (l++r).length, (l++r)[j.val]=e ∧ 3*(k+1)+1≤(edgeFrame (l++r) j).val := by
-    obtain ⟨i,hi,hit⟩ := List.mem_iff_getElem.mp mem
-    refine ⟨⟨l.length+i,by simp; omega⟩,?_,?_⟩
-    · simpa only [List.getElem_append_right (by omega : l.length≤l.length+i),Nat.add_sub_cancel_left] using hit
-    · simp only [edgeFrame]; omega
-  exact splice _ _ 0 (0 : Fin (k+1)).succ (fun i : Fin k => i.succ.succ) assign
-    (fun _ => ⟨rfl,rfl⟩) (fun _ _ => rfl) (before (star 0)) (fun i => before (star i.succ))
-    (fun i => after (rest i)) x y
+  simpa only [hl] using split_stars l r (star 0) (fun i => star i.succ) rest x y
 
 /-- Any rational separated factorization at the connector after the first star has at least 5^k terms. -/
 theorem clique_lower {k r d : ℕ} (len : 3*(k+1)+1+r=3*(CliqueConnectorWidth.edges (k+1)).length)
