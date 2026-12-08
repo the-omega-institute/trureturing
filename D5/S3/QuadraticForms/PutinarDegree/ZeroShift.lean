@@ -6,14 +6,13 @@
    utility: none
    digest: The mixed derivative obstruction for globally nonnegative square summands. -/
 
+import D5.S3.Analytic.Polynomial.CoordinateDerivative
 import Mathlib.Algebra.MvPolynomial.Degrees
-import Mathlib.Algebra.MvPolynomial.PDeriv
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Order.Interval.Set.Infinite
+import Mathlib.Analysis.Calculus.TangentCone.Real
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Topology.Order.DenselyOrdered
 
 namespace D5.S3.QuadraticForms.PutinarDegree.ZeroShift
 
@@ -38,57 +37,14 @@ def HasDegreeBoundedDecomposition (d : ℕ) (δ : ℝ) : Prop :=
     (sᵧ * generator 1).totalDegree ≤ d ∧
     squareShift δ = s₀ + sₓ * generator 0 + sᵧ * generator 1
 
-def FixedDegreeObstruction : Prop :=
-  ∀ d : ℕ, ∃ η : ℝ, 0 < η ∧
-    ∀ δ : ℝ, 0 < δ → δ < η → ¬ HasDegreeBoundedDecomposition d δ
-
 private def corner : Fin 2 → ℝ := fun _ => 1
-
-private def slice {σ : Type*} [DecidableEq σ] (i : σ) (a : σ → ℝ) :
-    MvPolynomial σ ℝ →+* Polynomial ℝ :=
-  eval₂Hom Polynomial.C fun j => if j = i then Polynomial.X else Polynomial.C (a j)
-
-private theorem eval_slice {σ : Type*} [DecidableEq σ] (i : σ) (a : σ → ℝ)
-    (p : MvPolynomial σ ℝ) (t : ℝ) :
-    (slice i a p).eval t = eval (Function.update a i t) p := by
-  change Polynomial.evalRingHom t (slice i a p) = _
-  rw [slice, MvPolynomial.map_eval₂Hom]
-  have hC : (Polynomial.evalRingHom t).comp Polynomial.C = RingHom.id ℝ := by
-    apply RingHom.ext
-    intro r
-    change (Polynomial.C r).eval t = r
-    exact Polynomial.eval_C
-  rw [hC]
-  have hvals :
-      (fun j : σ =>
-        (if j = i then Polynomial.X else Polynomial.C (a j)).eval t) =
-        Function.update a i t := by
-    funext j
-    by_cases h : j = i
-    · subst j
-      simp
-    · simp [h, Function.update_of_ne]
-  exact congrArg (fun v : σ → ℝ => eval v p) hvals
-
-private theorem derivative_slice {σ : Type*} [DecidableEq σ] (i : σ) (a : σ → ℝ)
-    (p : MvPolynomial σ ℝ) :
-    (slice i a p).derivative = slice i a (pderiv i p) := by
-  induction p using MvPolynomial.induction_on with
-  | C r => simp [slice]
-  | add p q hp hq => simp only [map_add, hp, hq]
-  | mul_X p j hp =>
-    simp only [pderiv_mul, map_mul, map_add, Polynomial.derivative_mul, hp]
-    by_cases h : j = i
-    · subst j
-      simp [slice]
-    · simp [slice, h, pderiv_X_of_ne h]
 
 /-- The derivative along one coordinate is evaluation of the formal partial derivative. -/
 theorem has_deriv_at_eval_update {σ : Type*} [DecidableEq σ]
     (p : MvPolynomial σ ℝ) (a : σ → ℝ) (i : σ) (t : ℝ) :
     HasDerivAt (fun s => eval (Function.update a i s) p)
-      (eval (Function.update a i t) (pderiv i p)) t := by
-  simpa only [derivative_slice, eval_slice] using (slice i a p).hasDerivAt t
+      (eval (Function.update a i t) (pderiv i p)) t :=
+  D5.S3.Analytic.Polynomial.CoordinateDerivative.has_deriv_at_eval_update p a i t
 
 private theorem eval_pderiv_eq_zero_of_nonnegative (p : SquarePoly) (i : Fin 2)
     (a : Fin 2 → ℝ) (hp : GloballyNonnegative p) (ha : eval a p = 0) :
@@ -105,22 +61,30 @@ private theorem normal_and_mixed_eq_zero (p : SquarePoly) (i j : Fin 2)
     (hp : GloballyNonnegative p)
     (hface : ∀ t ∈ Set.Ioo (-1 : ℝ) 1, eval (Function.update corner i t) p = 0) :
     eval corner (pderiv j p) = 0 ∧ eval corner (pderiv i (pderiv j p)) = 0 := by
-  have hs : slice i corner (pderiv j p) = 0 := by
-    apply Polynomial.eq_zero_of_infinite_isRoot
-    refine (Set.Ioo_infinite (by norm_num : (-1 : ℝ) < 1)).mono ?_
+  let f (t : ℝ) := eval (Function.update corner i t) (pderiv j p)
+  have hderiv (t : ℝ) :
+      HasDerivAt f (eval (Function.update corner i t) (pderiv i (pderiv j p))) t :=
+    has_deriv_at_eval_update (pderiv j p) corner i t
+  have hcont : Continuous f := continuous_iff_continuousAt.mpr fun t => (hderiv t).continuousAt
+  have hinterval : (-1 : ℝ) < 1 := by norm_num
+  have hzero : ∀ t ∈ Set.Icc (-1 : ℝ) 1, f t = 0 := by
+    have hclosed : IsClosed {t | f t = 0} := isClosed_eq hcont continuous_const
+    have hopen : Set.Ioo (-1 : ℝ) 1 ⊆ {t | f t = 0} :=
+      fun t ht => eval_pderiv_eq_zero_of_nonnegative p j _ hp (hface t ht)
     intro t ht
-    change (slice i corner (pderiv j p)).eval t = 0
-    rw [eval_slice]
-    exact eval_pderiv_eq_zero_of_nonnegative p j _ hp (hface t ht)
+    exact closure_minimal hopen hclosed (by rwa [closure_Ioo hinterval.ne])
+  have hright : (1 : ℝ) ∈ Set.Icc (-1 : ℝ) 1 := ⟨hinterval.le, le_rfl⟩
+  have hzero_deriv : HasDerivWithinAt f 0 (Set.Icc (-1 : ℝ) 1) 1 :=
+    (hasDerivWithinAt_const (1 : ℝ) (Set.Icc (-1 : ℝ) 1) (0 : ℝ)).congr_of_mem hzero hright
+  have hunique := (uniqueDiffOn_Icc hinterval).uniqueDiffWithinAt hright
+  have hmixed := UniqueDiffWithinAt.eq_deriv _ hunique
+    (hderiv 1).hasDerivWithinAt hzero_deriv
   have hpoint : Function.update corner i (1 : ℝ) = corner :=
     Function.update_eq_self i corner
-  constructor
-  · have hval := congrArg (Polynomial.eval 1) hs
-    simpa only [eval_slice, hpoint, Polynomial.eval_zero] using hval
-  · have hval := congrArg (fun q : Polynomial ℝ => q.derivative.eval 1) hs
-    simpa only [derivative_slice, eval_slice, hpoint, map_zero, Polynomial.eval_zero] using hval
+  exact ⟨by simpa only [f, hpoint] using hzero 1 hright,
+    by simpa only [hpoint] using hmixed⟩
 
-@[simp] private theorem eval_generator (a : Fin 2 → ℝ) (i : Fin 2) :
+@[simp] theorem eval_generator (a : Fin 2 → ℝ) (i : Fin 2) :
     eval a (generator i) = 1 - a i ^ 2 := by
   simp [generator]
 
@@ -160,18 +124,13 @@ private theorem vanish_on_face {i j : Fin 2} (hij : i ≠ j) {s₀ sᵢ sⱼ : S
   have hval : eval a sᵢ = 0 := (mul_eq_zero.mp hproduct).resolve_right htpos.ne'
   exact ⟨by linarith, hval⟩
 
-private theorem mixed_terms_eq_zero {i j : Fin 2} (hij : i ≠ j) {s₀ sᵢ sⱼ : SquarePoly}
-    (h₀ : GloballyNonnegative s₀) (hᵢ : GloballyNonnegative sᵢ)
-    (h : generator i * generator j = s₀ + sᵢ * generator i + sⱼ * generator j) :
-    eval corner (pderiv i (pderiv j s₀)) = 0 ∧
+private theorem weighted_mixed_eq_zero {i j : Fin 2} (hij : i ≠ j) {sᵢ : SquarePoly}
+    (hᵢ : GloballyNonnegative sᵢ)
+    (hface : ∀ t ∈ Set.Ioo (-1 : ℝ) 1, eval (Function.update corner i t) sᵢ = 0) :
     eval corner (pderiv i (pderiv j (sᵢ * generator i))) = 0 := by
-  have hs₀ := normal_and_mixed_eq_zero s₀ i j h₀
-    (fun t ht => (vanish_on_face hij h₀ hᵢ h t ht).1)
-  have hsᵢ := normal_and_mixed_eq_zero sᵢ i j hᵢ
-    (fun t ht => (vanish_on_face hij h₀ hᵢ h t ht).2)
-  refine ⟨hs₀.2, ?_⟩
+  have hnormal := (normal_and_mixed_eq_zero sᵢ i j hᵢ hface).1
   rw [pderiv_mul, pderiv_generator_of_ne hij, mul_zero, add_zero, pderiv_mul]
-  simp only [map_add, map_mul, eval_generator_corner, hsᵢ.1, mul_zero, zero_mul, add_zero]
+  simp only [map_add, map_mul, eval_generator_corner, hnormal, mul_zero, zero_mul, add_zero]
 
 /-- Global nonnegativity forces the three mixed partials to vanish at the corner. -/
 theorem no_square_product_decomposition (s₀ sₓ sᵧ : SquarePoly)
@@ -180,13 +139,16 @@ theorem no_square_product_decomposition (s₀ sₓ sᵧ : SquarePoly)
     generator 0 * generator 1 ≠ s₀ + sₓ * generator 0 + sᵧ * generator 1 := by
   intro h
   have hxy : (0 : Fin 2) ≠ 1 := by decide
-  have hx := mixed_terms_eq_zero hxy h₀ hₓ h
+  have hxface := vanish_on_face hxy h₀ hₓ h
+  have hbase := (normal_and_mixed_eq_zero s₀ 0 1 h₀ (fun t ht => (hxface t ht).1)).2
+  have hx := weighted_mixed_eq_zero hxy hₓ (fun t ht => (hxface t ht).2)
   have hswap : generator 1 * generator 0 = s₀ + sᵧ * generator 1 + sₓ * generator 0 := by
     calc
       generator 1 * generator 0 = generator 0 * generator 1 := mul_comm _ _
       _ = s₀ + sₓ * generator 0 + sᵧ * generator 1 := h
       _ = s₀ + sᵧ * generator 1 + sₓ * generator 0 := add_right_comm _ _ _
-  have hy := (mixed_terms_eq_zero hxy.symm h₀ hᵧ hswap).2
+  have hy := weighted_mixed_eq_zero hxy.symm hᵧ
+    (fun t ht => (vanish_on_face hxy.symm h₀ hᵧ hswap t ht).2)
   rw [pderiv_comm] at hy
   have hleft : eval corner (pderiv 0 (pderiv 1 (generator 0 * generator 1))) = 4 := by
     rw [pderiv_mul, pderiv_generator_of_ne hxy, zero_mul, zero_add, pderiv_mul]
@@ -195,7 +157,7 @@ theorem no_square_product_decomposition (s₀ sₓ sᵧ : SquarePoly)
   have hm := congrArg (fun p : SquarePoly => eval corner (pderiv 0 (pderiv 1 p))) h
   change eval corner (pderiv 0 (pderiv 1 (generator 0 * generator 1))) =
     eval corner (pderiv 0 (pderiv 1 (s₀ + sₓ * generator 0 + sᵧ * generator 1))) at hm
-  norm_num only [hleft, map_add, hx.1, hx.2, hy, add_zero] at hm
+  norm_num only [hleft, map_add, hbase, hx, hy, add_zero] at hm
 
 theorem no_zero_shift (d : ℕ) : ¬ HasDegreeBoundedDecomposition d 0 := by
   rintro ⟨s₀, sₓ, sᵧ, h₀, hₓ, hᵧ, _, _, _, h⟩

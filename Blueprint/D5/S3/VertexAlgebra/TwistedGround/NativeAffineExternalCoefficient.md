@@ -255,5 +255,6 @@ Each actual mixed occupation factor is entire in the external coordinates becaus
 - Truth anchor: `D5/S3/VertexAlgebra/TwistedGround/NativeAffineExternalCoefficient.native_affine_external_coefficient`
 - Truth anchor: `D5/S3/VertexAlgebra/TwistedGround/NativeAffineExternalCoefficient.native_affine_external_jet`
 - Truth anchor: `D5/S3/VertexAlgebra/TwistedGround/NativeAffineExternalCoefficient.native_mixed_external_coefficient`
+- Dependency: [D5/S3/Analytic/Polynomial/CoordinateDerivative](../../Analytic/Polynomial/CoordinateDerivative.md)
 - Dependency: [D5/S3/VertexAlgebra/TwistedGround/NativeAffineTransport](NativeAffineTransport.md)
 - Dependency: [D5/S3/VertexAlgebra/TwistedGround/OriginalGaussianOccupationCoefficients](OriginalGaussianOccupationCoefficients.md)

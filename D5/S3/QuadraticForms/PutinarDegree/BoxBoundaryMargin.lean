@@ -17,8 +17,9 @@ import Mathlib.Tactic.Ring
 
 Baldi–Kočvara, arXiv:2612.07255v1, §2.1, Definition 1 and the subsequent
 definition of the normalized margin. The spectral quantities use their
-Euclidean variational formulas. For this family all the sets in the margin
-formula are singletons, including the sets of values on the unit spheres.
+Euclidean variational formulas. For this family with `ε > 0` and `δ > 0`,
+the value sets used for the infima and supremum in the margin formula are
+singletons, including the sets of values on the unit spheres.
 -/
 
 namespace D5.S3.QuadraticForms.PutinarDegree.BoxBoundaryMargin

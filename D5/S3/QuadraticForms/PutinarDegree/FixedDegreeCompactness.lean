@@ -190,9 +190,7 @@ private theorem eval_generator_bounds {d : ℕ} (a : Grid d) (i : Fin 2) :
     (3 / 4 : ℝ) ≤ eval a.val (generator i) ∧ eval a.val (generator i) ≤ 1 := by
   have ha := grid_coordinate_mem a i
   have hsq := pow_le_pow_left₀ ha.1 ha.2.le 2
-  have heval : eval a.val (generator i) = 1 - a.val i ^ 2 := by
-    simp [generator]
-  rw [heval]
+  rw [ZeroShift.eval_generator]
   constructor
   · calc
       (3 / 4 : ℝ) = 1 - (1 / 2 : ℝ) ^ 2 := by norm_num
@@ -325,6 +323,10 @@ theorem degree_bounded_decomposition_zero_of_tendsto {d : ℕ} {δ : ℕ → ℝ
     globally_nonnegative_of_eval_tendsto (fun n => hᵧ (φ n)) hlimᵧ, hq₀, hqₓ, hqᵧ, ?_⟩
   exact square_shift_zero_eq_of_eval_tendsto (hδ.comp hφ.tendsto_atTop)
     (fun n => heq (φ n)) hlim₀ hlimₓ hlimᵧ
+
+def FixedDegreeObstruction : Prop :=
+  ∀ d : ℕ, ∃ η : ℝ, 0 < η ∧
+    ∀ δ : ℝ, 0 < δ → δ < η → ¬ HasDegreeBoundedDecomposition d δ
 
 /-- For each weighted degree cap, sufficiently small positive shifts rule out a decomposition. -/
 theorem fixed_degree_obstruction : FixedDegreeObstruction := by

@@ -32,7 +32,21 @@ Lean statement: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.generator`
 
 For each of the two indices i, the generator is 1 − Xᵢ².
 
-**Definition 1.3 (Shifted product).**
+**Theorem 1.3 (Generator evaluation).**
+
+Lean statement: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.eval_generator`
+
+*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.eval_generator` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Lorenzo Baldi and Michal Kočvara (2026). *Conjectures in Real Algebra and Polynomial Optimization through High Precision Semidefinite Programming*. DOI: [10.48550/arXiv.2612.07255](https://doi.org/10.48550/arXiv.2612.07255). URL: <https://arxiv.org/abs/2612.07255v1>.
+
+*Commentary.*
+
+At a real two-coordinate point a, generator i evaluates to 1 − aᵢ².
+
+**Definition 1.4 (Shifted product).**
 
 Lean statement: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.squareShift`
 
@@ -46,7 +60,7 @@ Lean statement: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.squareShift`
 
 The polynomial is (1 − X₀²)(1 − X₁²) + δ for real δ.
 
-**Definition 1.4 (Global polynomial nonnegativity).**
+**Definition 1.5 (Global polynomial nonnegativity).**
 
 Lean statement: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.GloballyNonnegative`
 
@@ -60,7 +74,7 @@ Lean statement: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.GloballyNonnegativ
 
 An arbitrary real bivariate polynomial is globally nonnegative when it has nonnegative evaluation at every real two-coordinate point.
 
-**Definition 1.5 (Relaxed weighted degree certificate).**
+**Definition 1.6 (Relaxed weighted degree certificate).**
 
 Lean statement: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.HasDegreeBoundedDecomposition`
 
@@ -73,20 +87,6 @@ Lean statement: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.HasDegreeBoundedDe
 *Commentary.*
 
 There exist three globally nonnegative polynomials s₀, sₓ, sᵧ with shifted product equal to s₀ + sₓgₓ + sᵧgᵧ. The total degrees of all three full summands are at most the natural cap d.
-
-**Definition 1.6 (Local exclusion at every degree cap).**
-
-Lean statement: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.FixedDegreeObstruction`
-
-*Formalization.* `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.FixedDegreeObstruction` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Lorenzo Baldi and Michal Kočvara (2026). *Conjectures in Real Algebra and Polynomial Optimization through High Precision Semidefinite Programming*. DOI: [10.48550/arXiv.2612.07255](https://doi.org/10.48550/arXiv.2612.07255). URL: <https://arxiv.org/abs/2612.07255v1>.
-
-*Commentary.*
-
-For every natural d there exists a real η > 0 such that for every real δ with 0 < δ < η the relaxed weighted degree certificate at cap d is impossible.
 
 **Theorem 1.7 (Analytic coordinate derivative of polynomial evaluation).**
 
@@ -114,7 +114,7 @@ Lean statement: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.no_square_product_
 
 *Commentary.*
 
-For every three globally nonnegative square polynomials, the unshifted product cannot equal their weighted sum s₀ + sₓgₓ + sᵧgᵧ. Along either open face the unweighted term and the term with the opposite generator vanish. A globally nonnegative polynomial has zero first derivative at a zero. The sliced derivative polynomial vanishes identically on that face, forcing the corresponding mixed derivative at (1,1) to vanish. The left side has mixed derivative 4 there while each right summand has mixed derivative zero.
+For every three globally nonnegative square polynomials, the unshifted product cannot equal their weighted sum s₀ + sₓgₓ + sᵧgᵧ. Along either open face the unweighted coefficient and the coefficient of the positive generator vanish. Global nonnegativity forces their normal derivatives to vanish there, and continuity extends the vanishing to the corner. Differentiating along one closed face gives zero mixed derivative for the unweighted term. The product rule gives zero mixed derivative for each weighted term, while the unshifted product has mixed derivative 4 at the corner.
 
 **Theorem 1.9 (No certificate at zero shift).**
 
@@ -132,12 +132,13 @@ For every natural d the relaxed certificate with shift zero fails by the mixed d
 
 ## References
 
-- Truth anchor: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.FixedDegreeObstruction`
 - Truth anchor: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.GloballyNonnegative`
 - Truth anchor: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.HasDegreeBoundedDecomposition`
 - Truth anchor: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.SquarePoly`
+- Truth anchor: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.eval_generator`
 - Truth anchor: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.generator`
 - Truth anchor: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.has_deriv_at_eval_update`
 - Truth anchor: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.no_square_product_decomposition`
 - Truth anchor: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.no_zero_shift`
 - Truth anchor: `D5/S3/QuadraticForms/PutinarDegree/ZeroShift.squareShift`
+- Dependency: [D5/S3/Analytic/Polynomial/CoordinateDerivative](../../Analytic/Polynomial/CoordinateDerivative.md)
