@@ -75,11 +75,11 @@ private theorem builds (s : Name) (c : V → Fin 9) (x : Fin 9) (bs : List (ℕ 
 
 variable [DecidableEq V]
 
-private def anchor (v : V) : List (V × ℕ) → ℕ
+def anchor (v : V) : List (V × ℕ) → ℕ
   | [] => 0
   | (w,i) :: ms => if w=v then i else anchor v ms
 
-private theorem anchor_mem (ms : List (V × ℕ)) {v : V} {j : ℕ} (h : (v,j) ∈ ms) :
+theorem anchor_mem (ms : List (V × ℕ)) {v : V} {j : ℕ} (h : (v,j) ∈ ms) :
     (v,anchor v ms) ∈ ms := by
   induction ms with
   | nil => simp at h
@@ -122,6 +122,37 @@ private def blocks (d : Fin 9) : List (V × V) → List (ℕ × V)
 def frameCount (s : Name) (es : List (V × V)) := width (blocks (delta s) es)
 
 def compile (s : Name) (es : List (V × V)) : List Window := windows (marks (blocks (delta s) es))
+
+/-- The three-color instance uses a two-frame connector and a one-frame inequality. -/
+def threeSlot : Name := ⟨(0,3),by decide⟩
+
+/-- Prefix positions of the original vertex marks after a given physical frame offset. -/
+def schedule (base : ℕ) : List (V × V) → List (V × ℕ)
+  | [] => []
+  | (u,v)::es => (u,base+2)::(v,base+3)::schedule (base+3) es
+
+omit [DecidableEq V] in
+private theorem scheduled_marks (es : List (V × V)) (base : ℕ) :
+    (marks (blocks (delta threeSlot) es)).map (fun p => (p.1,base+p.2)) = schedule base es := by
+  induction es generalizing base with
+  | nil => rfl
+  | cons e es ih =>
+    obtain ⟨u,v⟩ := e
+    have color : colors (delta threeSlot)=3 := by decide
+    simp only [blocks,marks,color,List.map_cons,List.map_map,schedule]
+    rw [←ih (base+3)]
+    simp [Function.comp_def,Nat.add_assoc,Nat.add_left_comm,Nat.add_comm]
+
+theorem three_windows (es : List (V × V)) : compile threeSlot es =
+    (schedule 0 es).map (fun p =>
+      let a := anchor p.1 (schedule 0 es)
+      (⟨min p.2 a,max p.2 a,0⟩ : Window)) := by
+  have eq := scheduled_marks es 0
+  simp only [Nat.zero_add,Prod.mk.eta] at eq
+  change (marks (blocks (delta threeSlot) es)).map id = _ at eq
+  rw [List.map_id] at eq
+  rw [←eq]
+  rfl
 
 /-- The actual prefix colors are in the translate of the subgroup by the initial residue one. -/
 def palette (d x : Fin 9) := available d (x-1) = true
