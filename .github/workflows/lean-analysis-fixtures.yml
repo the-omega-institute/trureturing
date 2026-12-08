@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - documented-serial-lean-ordinary
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'documented-serial-lean-ordinary' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,91 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  documented-serial-lean-ordinary:
+    if: github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && inputs.suite == 'documented-serial-lean-ordinary' && github.ref == 'refs/heads/integration-ci-documented-serial-lean-ordinary-f95ed34a3e-93b4844d-tests'
+    name: documented-serial-lean-ordinary (${{ matrix.runner }}, ${{ matrix.mode }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+        mode: [installed, locked-cold, retired]
+    env:
+      DOTNET_NOLOGO: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.config/mise/conf.d/
+            /.github/scripts/install-tools.py
+            /.github/fixtures/documented-serial-lean-ordinary/
+            /CLAUDE.md
+            /Directory.Build.props
+            /Directory.Packages.props
+            /docs/implementation-brief.md
+            /global.json
+            /lake-manifest.json
+            /lakefile.toml
+            /lean-toolchain
+            /Makefile
+            /Meta/
+            /Reg/lakefile.toml
+            /Reg/lake-manifest.json
+          persist-credentials: false
+      - name: Check out the exact projected host
+        shell: bash
+        run: |
+          cp -R '.github/fixtures/documented-serial-lean-ordinary' "$RUNNER_TEMP/serial-verifier"
+          git checkout --quiet --detach 'f95ed34a3e019bd40162e0e57c85539d61f4ad9a'
+          test "$(git rev-parse HEAD^{tree})" = '72ec4706aeb047a8510b3ea59e0a84daa1ed1076'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Install the pinned toolchain and timeout
+        shell: bash
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+          if [[ "$(uname -s)" == Darwin ]]; then
+            brew list coreutils >/dev/null || brew install coreutils
+            echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+            echo "$(brew --prefix coreutils)/bin" >> "$GITHUB_PATH"
+          else
+            command -v timeout
+          fi
+      - name: Exercise the documented invocation and original serial script
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}
+        run: |
+          python3 -B "$RUNNER_TEMP/serial-verifier/verify_final.py" "$GITHUB_WORKSPACE" \
+            "$RUNNER_TEMP/serial-evidence" "$RUNNER_TEMP/serial-scratch" '${{ matrix.runner }}' '${{ matrix.mode }}'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: documented-serial-lean-ordinary-${{ matrix.runner }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/serial-evidence
+          include-hidden-files: true
           if-no-files-found: error
