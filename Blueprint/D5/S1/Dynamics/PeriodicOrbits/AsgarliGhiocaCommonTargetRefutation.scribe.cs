@@ -63,7 +63,10 @@ internal sealed class AsgarliGhiocaCommonTargetRefutationDocument : IScribeDocum
                         + "(0, 1, ω) over the entire algebraic closure, for all positive m and n. "
                         + "For this polynomial, Question 9.10 therefore has minimum s = 2, "
                         + "the smallest value allowed by that question."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("asgarli-ghioca-2026-common-target"),
+                    ResolutionKind.Refuted))),
         []));
 
     private static Formula ClaimProposition()

@@ -24,6 +24,10 @@ $$\neg (\forall p\in \mathbb{N}, \operatorname{Prime}(p)\implies \forall g\in K_
 
 *Proof.* Machine-checked in Lean as `D5/S1/Dynamics/PeriodicOrbits/AsgarliGhiocaCommonTargetRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/asgarli-ghioca-2026-common-target` (refuted) by `D5/S1/Dynamics/PeriodicOrbits/AsgarliGhiocaCommonTargetRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"asgarli-ghioca-2026-common-target","declaration_gid":"D5/S1/Dynamics/PeriodicOrbits/AsgarliGhiocaCommonTargetRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Shamil Asgarli and Dragos Ghioca (2026). *Collision of orbits for families of polynomials defined over fields of positive characteristic*. DOI: [10.1007/s00209-026-04043-2](https://doi.org/10.1007/s00209-026-04043-2). URL: <https://arxiv.org/abs/2508.06279v2>.
