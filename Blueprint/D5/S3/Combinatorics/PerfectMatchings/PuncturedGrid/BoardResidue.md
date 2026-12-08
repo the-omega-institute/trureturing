@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/BoardResidue
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/BoardResidue.card_boardMatching_modEq_eight` (`✓ std3`). ∎
 
+*Resolves.* `Problems/byun-goddard-2025-even-white-hole-divisibility` (proved) by `D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/BoardResidue.card_boardMatching_modEq_eight`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"byun-goddard-2025-even-white-hole-divisibility","declaration_gid":"D5/S3/Combinatorics/PerfectMatchings/PuncturedGrid/BoardResidue.card_boardMatching_modEq_eight","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Seok Hyun Byun and Wayne Goddard (2025). *A Note on One-Hole Domino Tilings of Squares and Rectangles*. URL: <https://arxiv.org/abs/2502.05918v2>.

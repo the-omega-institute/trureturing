@@ -44,6 +44,9 @@ internal sealed class BoardResidueDocument : IScribeDocumentDefinition
                         + "Modulo four, bipartiteness reduces its determinant to zero for unequal color "
                         + "classes and to a signed square for equal classes. The deleted adjacency minor "
                         + "over the field with two elements decides whether the square is zero or one modulo four."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("byun-goddard-2025-even-white-hole-divisibility"),
+                    ResolutionKind.Proved))),
         []));
 }
