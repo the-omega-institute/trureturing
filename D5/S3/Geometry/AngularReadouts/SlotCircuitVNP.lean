@@ -16,10 +16,11 @@ set_option autoImplicit false
 variable {σ τ : Type} {n : ℕ}
 
 /-- Count scalar and variable leaves. Each subtraction can be emitted with -1, a product and a sum. -/
-theorem formula_size (f : Formula σ) (ρ : σ → τ) :
-    Nc.CSize (f.eval C (X ∘ ρ) : MvPolynomial τ ℚ) (4*f.gates+1) f.degree := by
+theorem formula_leaf_size (f : Formula σ) (v : σ → MvPolynomial τ ℚ)
+    (leaf : ∀ i, Nc.CSize (v i) 1 1) :
+    Nc.CSize (f.eval C v) (4*f.gates+1) f.degree := by
   induction f with
-  | var x => exact Nc.CSize.var _
+  | var x => exact leaf x
   | scalar q => exact Nc.CSize.const _
   | add a b ha hb =>
     have h := (ha.mono le_rfl (le_max_left _ b.degree)).add (hb.mono le_rfl (le_max_right a.degree _))
@@ -32,6 +33,10 @@ theorem formula_size (f : Formula σ) (ρ : σ → τ) :
     simpa [Formula.eval,Formula.degree,sub_eq_add_neg] using
       h.mono (s' := 4*(a.sub b).gates+1) (by simp [Formula.gates]; omega) le_rfl
 
+theorem formula_size (f : Formula σ) (ρ : σ → τ) :
+    Nc.CSize (f.eval C (X ∘ ρ) : MvPolynomial τ ℚ) (4*f.gates+1) f.degree :=
+  formula_leaf_size _ _ (fun _ => Nc.CSize.var _)
+
 private noncomputable def relabel (o : Recognizer n) : Variable o → SlotVar n ⊕ Fin (Fintype.card (Guess o)) :=
   Sum.map id (Fintype.equivFin (Guess o))
 
@@ -43,14 +48,18 @@ theorem summand_size (o : Recognizer n) :
   have h := SlotCircuitWitness.bounds o
   exact (formula_size (body o) (relabel o)).mono (by omega) h.2
 
-theorem formula_subst (f : Formula σ) (ρ : σ → τ) {ι : Type} (v : τ → MvPolynomial ι ℚ) :
-    aeval v (f.eval C (X ∘ ρ)) = f.eval C (v ∘ ρ) := by
+theorem formula_map (f : Formula σ) (w : σ → MvPolynomial τ ℚ) {ι : Type} (v : τ → MvPolynomial ι ℚ) :
+    aeval v (f.eval C w) = f.eval C (aeval v ∘ w) := by
   induction f with
   | scalar q => simp [Formula.eval]
-  | var p => simp [Formula.eval,Function.comp_apply]
+  | var p => rfl
   | add a b ha hb => simp only [Formula.eval,map_add,ha,hb]
   | sub a b ha hb => simp only [Formula.eval,map_sub,ha,hb]
   | mul a b ha hb => simp only [Formula.eval,map_mul,ha,hb]
+
+theorem formula_subst (f : Formula σ) (ρ : σ → τ) {ι : Type} (v : τ → MvPolynomial ι ℚ) :
+    aeval v (f.eval C (X ∘ ρ)) = f.eval C (v ∘ ρ) := by
+  simpa [Function.comp_def] using formula_map f (X ∘ ρ) v
 
 theorem sum_fin (o : Recognizer n) (ws : List Window)
     (ok : ∀ s, AIG.denote (encode s) o = true ↔ feasible (fun i => some (s i)) ws) :
