@@ -118,11 +118,20 @@ private instance (x : Fin 6 → Fin 3) : Decidable (twoFlat x) :=
 
 def tailLimit (d : Fin 3) : ℕ := if d=0 then 51 else if d=1 then 256 else 171
 
+/-- Repeated-slot certificate costs when the fourth gate preserves its
+    prefix color. Rows and columns index the last two color increments. -/
+def fourthLimit : Fin 3 → Fin 3 → ℕ :=
+  ![![20,111,83], ![132,182,187], ![81,197,209]]
+
+private def laterLimit (x : Fin 6 → Fin 3) :=
+  min (if x 5=x 4 then 132 else if twoFlat x then 275 else 309)
+    (if x 4=x 3 then tailLimit (x 5-x 4) else 309)
+
 private def ValidCode (x : Fin 6 → Fin 3) (z : ℕ) : Prop :=
   let gs := List.ofFn (unpackGates z)
   ¬(labels gs).Nodup ∧ (∀ j : Fin 6, prefixValue gs j.succ.val=obs (x j)) ∧
-    ∀ c : Fin 3, cost c gs ≤ min (if x 5=x 4 then 132 else if twoFlat x then 275 else 309)
-      (if x 4=x 3 then tailLimit (x 5-x 4) else 309)
+    ∀ c : Fin 3, cost c gs ≤ min (laterLimit x)
+      (if x 3=x 2 then fourthLimit (x 4-x 3) (x 5-x 4) else 309)
 
 private instance (x : Fin 6 → Fin 3) (z : ℕ) : Decidable (ValidCode x z) :=
   inferInstanceAs (Decidable (¬_ ∧ (∀ _ : Fin 6, _=_) ∧ ∀ _ : Fin 3, _≤_))
@@ -182,22 +191,30 @@ theorem covers (a : Fin 6 → Gate) (ws : List Window) (pass : tests (List.ofFn 
     tests (List.ofFn (gatesFor (shadow (List.ofFn a)))) ws :=
   covers_map color (by decide) (by decide) a ws pass
 
+private theorem later_bound (x : Fin 6 → Fin 3) (c : Fin 3) :
+    cost c (List.ofFn (gatesFor x))≤laterLimit x :=
+  ((validated x).2.2 c).trans (min_le_left ..)
+
 theorem bounds (x : Fin 6 → Fin 3) (c : Fin 3) :
     ¬(labels (List.ofFn (gatesFor x))).Nodup ∧ cost c (List.ofFn (gatesFor x))≤309 :=
-  ⟨(validated x).1,(((validated x).2.2 c).trans (min_le_left ..)).trans (by split_ifs <;> decide)⟩
+  ⟨(validated x).1,((later_bound x c).trans (min_le_left ..)).trans (by split_ifs <;> decide)⟩
 
 /-- If two steps preserve the prefix color, a repeated-slot witness already
     fits in the smaller coordinate box of cap 275. -/
 theorem pair_bound (x : Fin 6 → Fin 3) (h : twoFlat x) (c : Fin 3) :
     cost c (List.ofFn (gatesFor x))≤275 := by
-  exact (((validated x).2.2 c).trans (min_le_left ..)).trans (by simp only [ite_eq_left h]; split <;> decide)
+  exact ((later_bound x c).trans (min_le_left ..)).trans (by simp only [ite_eq_left h]; split <;> decide)
 
 theorem terminal_bound (x : Fin 6 → Fin 3) (h : x 5=x 4) (c : Fin 3) :
     cost c (List.ofFn (gatesFor x))≤132 := by
-  simpa only [gatesFor,ite_eq_left h] using ((validated x).2.2 c).trans (min_le_left ..)
+  simpa only [ite_eq_left h] using (later_bound x c).trans (min_le_left ..)
 
 theorem penultimate_bound (x : Fin 6 → Fin 3) (h : x 4=x 3) (c : Fin 3) :
     cost c (List.ofFn (gatesFor x))≤tailLimit (x 5-x 4) := by
+  simpa only [ite_eq_left h] using (later_bound x c).trans (min_le_right ..)
+
+theorem fourth_bound (x : Fin 6 → Fin 3) (h : x 3=x 2) (c : Fin 3) :
+    cost c (List.ofFn (gatesFor x))≤fourthLimit (x 4-x 3) (x 5-x 4) := by
   simpa only [gatesFor,ite_eq_left h] using ((validated x).2.2 c).trans (min_le_right ..)
 
 end D5.S3.Geometry.AngularReadouts.TernaryWindowWitness
