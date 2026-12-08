@@ -180,60 +180,62 @@ private theorem extension_growth (L : I → Finset X) (R : ℝ) (N : ℕ) (hN : 
       2 * N * (choices L R s).card ≤ (choices L R (insert l s)).card := by
   classical
   intro s
-  induction s using Finset.strongInductionOn with
-  | h s ih =>
-    intro l hl
-    have hdel (i : I) (hi : i ∈ s) :
-        2 * N * (choices L R (s.erase i)).card ≤ (choices L R s).card := by
-      simpa only [insert_erase hi] using
-        ih (s.erase i) (erase_ssubset hi) i (notMem_erase i s)
-    let A := choices L R s
-    let P := A.product (L l)
-    let good := fun p : (∀ i ∈ s, X) × X => ∀ i hi, R < dist (p.1 i hi) p.2
-    have heq : (P.filter good).card + (P.filter fun p => ¬ good p).card =
-        A.card * (L l).card := by
-      rw [card_filter_add_card_filter_not, card_product]
-    have hgood : (P.filter good).card = (choices L R (insert l s)).card :=
-      extension_card L R s l hl
-    have hbad : 2 * (P.filter fun p => ¬ good p).card ≤ (L l).card * A.card := by
-      have hfiber : (P.filter fun p => ¬ good p).card =
-          ∑ y ∈ L l, (A.filter fun f => ∃ i hi, dist (f i hi) y ≤ R).card := by
-        rw [card_eq_sum_card_fiberwise (f := Prod.snd) (t := L l)
-          (fun p hp => (mem_product.mp (mem_filter.mp hp).1).2)]
-        apply sum_congr rfl
+  refine Finset.strongInductionOn s ?_
+  intro s ih l hl
+  have hdel (i : I) (hi : i ∈ s) :
+      2 * N * (choices L R (s.erase i)).card ≤ (choices L R s).card := by
+    exact (ih (s.erase i) (erase_ssubset hi) i (notMem_erase i s)).trans_eq
+      (congrArg (fun t => (choices L R t).card) (Finset.insert_erase hi))
+  let A := choices L R s
+  let P := A.product (L l)
+  let good := fun p : (∀ i ∈ s, X) × X => ∀ i hi, R < dist (p.1 i hi) p.2
+  have heq : (P.filter good).card + (P.filter fun p => ¬ good p).card =
+      A.card * (L l).card := by
+    rw [card_filter_add_card_filter_not]
+    exact card_product A (L l)
+  have hgood : (P.filter good).card = (choices L R (insert l s)).card :=
+    extension_card L R s l hl
+  have hbad : 2 * (P.filter fun p => ¬ good p).card ≤ (L l).card * A.card := by
+    have hfiber : (P.filter fun p => ¬ good p).card =
+        ∑ y ∈ L l, (A.filter fun f => ∃ i hi, dist (f i hi) y ≤ R).card := by
+      rw [card_eq_sum_card_fiberwise (f := Prod.snd)
+        (s := P.filter fun p => ¬ good p) (t := L l)
+        (fun p hp => (mem_product.mp (show p ∈ A.product (L l) from
+          (mem_filter.mp hp).1)).2)]
+      apply sum_congr rfl
+      intro y hy
+      apply card_bij (fun p _ => p.1)
+      · intro p hp
+        simp only [mem_filter] at hp
+        obtain ⟨⟨hp, hnot⟩, hpy⟩ := hp
+        refine mem_filter.mpr ⟨(mem_product.mp hp).1, ?_⟩
+        change ¬ (∀ i hi, R < dist (p.1 i hi) p.2) at hnot
+        push Not at hnot
+        simpa only [hpy] using hnot
+      · intro p hp q hq he
+        exact Prod.ext he ((mem_filter.mp hp).2.trans (mem_filter.mp hq).2.symm)
+      · intro f hf
+        obtain ⟨hf, hb⟩ := mem_filter.mp hf
+        refine ⟨(f, y), mem_filter.mpr ⟨mem_filter.mpr
+          ⟨mem_product.mpr ⟨hf, hy⟩, ?_⟩, rfl⟩, rfl⟩
+        intro hg
+        obtain ⟨i, hi, hd⟩ := hb
+        exact (not_lt_of_ge hd) (hg i hi)
+    rw [hfiber, Finset.mul_sum]
+    calc
+      _ ≤ ∑ _y ∈ L l, A.card := by
+        apply sum_le_sum
         intro y hy
-        apply card_bij (fun p _ => p.1)
-        · intro p hp
-          simp only [mem_filter] at hp
-          obtain ⟨⟨hp, hnot⟩, hpy⟩ := hp
-          refine mem_filter.mpr ⟨(mem_product.mp hp).1, ?_⟩
-          change ¬ (∀ i hi, R < dist (p.1 i hi) p.2) at hnot
-          push Not at hnot
-          simpa only [hpy] using hnot
-        · intro p hp q hq he
-          exact Prod.ext he ((mem_filter.mp hp).2.trans (mem_filter.mp hq).2.symm)
-        · intro f hf
-          obtain ⟨hf, hb⟩ := mem_filter.mp hf
-          refine ⟨(f, y), mem_filter.mpr ⟨mem_filter.mpr
-            ⟨mem_product.mpr ⟨hf, hy⟩, ?_⟩, rfl⟩, rfl⟩
-          intro hg
-          obtain ⟨i, hi, hd⟩ := hb
-          exact (not_lt_of_ge hd) (hg i hi)
-      rw [hfiber, Finset.mul_sum]
-      calc
-        _ ≤ ∑ _y ∈ L l, A.card := by
-          apply sum_le_sum
-          intro y hy
-          exact bad_bound L R s hd N hN hdel y (hball y).1 (hball y).2
-        _ = _ := by simp
-    have hsz := Nat.mul_le_mul_right A.card (hsize l)
-    rw [hgood] at heq
-    nlinarith
+        exact bad_bound L R s hd N hN hdel y (hball y).1 (hball y).2
+      _ = _ := by simp
+  have hsz := Nat.mul_le_mul_right A.card (hsize l)
+  rw [hgood] at heq
+  nlinarith
 
+omit [DecidableEq I] in
 /-- Disjoint finite lists of size at least `4N` have representatives at
 pairwise distance strictly greater than `R`. -/
-omit [DecidableEq I] in
-theorem exists_separated_representatives [Finite I] (R : ℝ) (hR : 0 ≤ R)
+theorem exists_separated_representatives [Finite I] (R : ℝ) (_hR : 0 ≤ R)
     (N : ℕ) (hN : 1 ≤ N)
     (hball : ∀ y : X, (Metric.closedBall y R).Finite ∧
       (Metric.closedBall y R).ncard ≤ N)
