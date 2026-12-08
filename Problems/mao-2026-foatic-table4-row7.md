@@ -2,7 +2,7 @@
 slug: mao-2026-foatic-table4-row7
 bibkey: mao2026foatic
 doi: null
-url: https://arxiv.org/html/2610.40882v1#S7.T4
+url: https://arxiv.org/abs/2610.40882v1
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/FundamentalBijection/MaoFoatic.canonical_starts_first_iff_fixes_first

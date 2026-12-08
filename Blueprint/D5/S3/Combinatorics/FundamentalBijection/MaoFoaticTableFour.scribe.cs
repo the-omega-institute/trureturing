@@ -16,6 +16,27 @@ internal sealed class MaoFoaticTableFourDocument : IScribeDocumentDefinition
         Blocks(
             Paragraph(Text("For a permutation of the labels 1 through N, A and B indicate fixed points at 1 and N, K indicates that N maps to 1, and E indicates exactly one cycle. Cycles include fixed points as singletons. Lean represents N by n + 1 and each paper label by its Lean index plus one.")),
             Paragraph(Text("The Foata bijection F puts each cycle's maximum first, orders the cycles by increasing maxima, and reads the resulting word. The action for the ordered pair X–Y applies F, X, the inverse Foata map, and Y in that order. C complements values, R reverses positions, and I inverts. Q² applies reversal and complement, and D applies inversion followed by Q².")),
+            Definition("rotation", "Rotation by 180 degrees",
+                Equal(Apply(Rotation(), Pi), Apply(F.Id("C"), Apply(F.Id("R"), Pi))),
+                "Reverse the positions and then complement the values."),
+            Definition("antidiagonal", "Antidiagonal reflection",
+                Equal(Apply(F.Id("D"), Pi), Apply(Rotation(), Inverse(Pi))),
+                "Invert the permutation and then rotate it by 180 degrees."),
+            Definition("foatic", "Foatic action",
+                Equal(Apply(new Formula.Subscript(Tau, Seq(F.Id("X"), Minus, F.Id("Y"))), Pi),
+                    Apply(F.Id("Y"), Apply(Inverse(F.Id("F")), Apply(F.Id("X"), Apply(F.Id("F"), Pi))))),
+                "The actions X and Y are maps on permutations of the same size. Apply X to the Foata word and Y to the result of inverting the Foata bijection."),
+            Definition("lastToFirst", "Last-to-first indicator",
+                Equal(K(Pi), Indicator(Equal(Apply(Pi, F.Id("N")), D(1)))),
+                "The indicator is the integer 1 if the last label maps to the first and 0 otherwise."),
+            Definition("cycleCount", "Cycle count",
+                Equal(CycleCount(Pi), new Formula.Absolute(Seq(
+                    OpenBrace, D(1), Comma, Sp, Dot, Dot, Dot, Comma, Sp, F.Id("N"), CloseBrace,
+                    Sp, Slash, Sp, new Formula.Subscript(Sim, Pi)))),
+                "The quotient identifies two labels exactly when they lie in the same cycle of the permutation. Its cardinality is a natural number and includes the singleton classes of fixed points."),
+            Definition("oneCycle", "One-cycle indicator",
+                Equal(E(Pi), Indicator(Equal(CycleCount(Pi), D(1)))),
+                "The indicator is the integer 1 if the cycle count is 1 and 0 otherwise."),
             Row("3", "Rotation–complement", "table4_row3", Rotation(), F.Id("C"), MinusBK,
                 "Rotation of the Foata word exchanges the fixed endpoints under the inverse Foata map. The outgoing edge N to 1 is present exactly when the word contains adjacent N, 1 at sizes above one. The last canonical cycle starts at N and either continues with its image or is a terminal singleton. Reverse complementation preserves that ordered adjacent pair. At size one K is constant. The outer complement exchanges the last fixed-point indicator with K."),
             Row("4", "Rotation–reversal", "table4_row4", Rotation(), F.Id("R"), PlusAK,
@@ -32,6 +53,11 @@ internal sealed class MaoFoaticTableFourDocument : IScribeDocumentDefinition
             Paragraph(Text("Summing each pointwise identity around an orbit cancels the two contributions from the telescoping function. The orbit average of the difference of fixed-point indicators is zero."))),
         []));
 
+    private static DocumentBlock Definition(string declaration, string title, Formula formula, string prose) =>
+        Describe.Lean(DescribeId.Create("mao-foata-table4-" + declaration.ToLowerInvariant()),
+            DeclarationHandle.Create(Prefix + declaration), H(title), StatementSource.FromAuthor(Disp(formula)),
+            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
+
     private static DocumentBlock Row(string number, string title, string declaration,
         Formula inner, Formula outer, Func<Formula, Formula> function, string proof,
         bool alternate = false) =>
@@ -40,14 +66,11 @@ internal sealed class MaoFoaticTableFourDocument : IScribeDocumentDefinition
             DeclarationHandle.Create(Prefix + declaration), H(title),
             StatementSource.FromAuthor(Identity(inner, outer, function)),
             AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(proof))),
-            DescribeRole.Theorem, alternate ? null : new OpenProblemResolutionClaim(
-                ProblemSlugRef.Create("mao-2026-foatic-table4-row" + number),
-                ResolutionKind.Proved,
-                number == "7" ? [DeclarationHandle.Create(Prefix + "table4_row7_alternate")] : []));
+            DescribeRole.Theorem);
 
     private static Formula Identity(Formula inner, Formula outer, Func<Formula, Formula> function)
     {
-        var inverseFoata = new Formula.Power(F.Id("F"), new Formula.Negate(D(1)));
+        var inverseFoata = Inverse(F.Id("F"));
         var composition = Paren(Seq(outer, Sp, Circ, Sp, inverseFoata, Sp, Circ, Sp,
             inner, Sp, Circ, Sp, F.Id("F")));
         var image = Seq(composition, Paren(Pi));
@@ -58,6 +81,11 @@ internal sealed class MaoFoaticTableFourDocument : IScribeDocumentDefinition
     }
 
     private static Formula Paren(Formula body) => Seq(Open, body, Close);
+    private static Formula Apply(Formula function, Formula argument) => new Formula.Apply(function, [argument]);
+    private static Formula Equal(Formula left, Formula right) => new Formula.Relation(left, FormulaRelationOperator.Equal, right);
+    private static Formula Inverse(Formula function) => new Formula.Power(function, new Formula.Negate(D(1)));
+    private static Formula Indicator(Formula condition) => Seq(OpenBracket, condition, CloseBracket);
+    private static Formula CycleCount(Formula p) => Apply(Seq(Operatorname, Grp(F.Id("cyc"))), p);
     private static Formula Rotation() => new Formula.Power(F.Id("Q"), D(2));
     private static Formula A(Formula p) => new Formula.Apply(F.Id("A"), [p]);
     private static Formula B(Formula p) => new Formula.Apply(F.Id("B"), [p]);
