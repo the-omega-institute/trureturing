@@ -335,21 +335,24 @@ private theorem signed_cycle_table (rev : Bool) (d : JointTable)
         Fin.sum_univ_succ, g0, g1, g2]
 
 
-theorem cycle_boundary_norm (rev : Bool) (d : JointTable)
+private theorem cycle_boundary_norm (rev : Bool) (d : JointTable)
     (rows : ∀ i, ∑ j, d i j = 0) (cols : ∀ j, ∑ i, d i j = 0)
     (xor : ∀ k, xorWeight d k = 0)
     (gap : ∀ k, coefficient d (observedCycle rev k) = 0) :
-    (∑ i : Fin 4 × Fin 4, |d i.1 i.2|) = 2 * ((∑ j, |d 3 j|) + ∑ i, |d i 3|) := by
+    (∑ i : Fin 4 × Fin 4, |d i.1 i.2|) = 4 * (∑ j, |d 3 j|) ∧
+      (∑ i, |d i 3|) = ∑ j, |d 3 j| := by
   have h := signed_cycle_table rev d rows cols xor gap
-  have col : (∑ i, |d i 3|) = ∑ i, |d 3 (rareRowIndex rev i 3)| :=
-    Finset.sum_congr rfl fun i _ => congrArg abs (h i 3)
-  calc
-    _ = ∑ i : Fin 4, ∑ j : Fin 4, |d 3 (rareRowIndex rev i j)| := by
-      rw [Fintype.sum_prod_type]
-      exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => congrArg abs (h i j)
-    _ = _ := by
-      rw [col]
-      cases rev <;> norm_num [rareRowIndex, Fin.sum_univ_four] <;> ring
+  constructor
+  · calc
+      _ = ∑ i : Fin 4, ∑ j : Fin 4, |d 3 (rareRowIndex rev i j)| := by
+        rw [Fintype.sum_prod_type]
+        exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+          congrArg abs (h i j)
+      _ = _ := by cases rev <;> norm_num [rareRowIndex, Fin.sum_univ_four] <;> ring
+  · calc
+      _ = ∑ i, |d 3 (rareRowIndex rev i 3)| :=
+        Finset.sum_congr rfl fun i _ => congrArg abs (h i 3)
+      _ = _ := by cases rev <;> norm_num [rareRowIndex, Fin.sum_univ_four] <;> ring
 
 
 private theorem cyclic_exact_readout_bound (rev : Bool) (p r q : Fin 4 → ℝ) (m n : JointTable)
@@ -357,7 +360,7 @@ private theorem cyclic_exact_readout_bound (rev : Bool) (p r q : Fin 4 → ℝ) 
     (hmq : ∀ k, xorWeight m k = q k) (hnq : ∀ k, xorWeight n k = q k)
     (hc : ∀ k, coefficient m (observedCycle rev k) = coefficient n (observedCycle rev k)) :
     totalVariation (fun i : Fin 4 × Fin 4 => m i.1 i.2) (fun i => n i.1 i.2) ≤
-      min 1 (2 * (p 3 + r 3)) := by
+      min 1 (4 * min (p 3) (r 3)) := by
   refine le_min ?_ ?_
   · exact D5.S3.TotalVariation.Metric.total_variation_le_one
       (fun i : Fin 4 × Fin 4 => m i.1 i.2) (fun i => n i.1 i.2)
@@ -386,9 +389,13 @@ private theorem cyclic_exact_readout_bound (rev : Bool) (p r q : Fin 4 → ℝ) 
     calc
       _ ≤ ∑ i, (m i 3 + n i 3) := Finset.sum_le_sum fun i _ => point i 3
       _ = _ := by rw [Finset.sum_add_distrib, hm.2.2, hn.2.2]; ring
-  have norm := cycle_boundary_norm rev d rd cd xd gd
+  obtain ⟨norm, columns⟩ := cycle_boundary_norm rev d rd cd xd gd
   change (1 / 2 : ℝ) * (∑ i : Fin 4 × Fin 4, |d i.1 i.2|) ≤ _
-  linarith only [norm, extRow, extCol]
+  rcases le_total (p 3) (r 3) with h | h
+  · rw [min_eq_left h]
+    linarith only [norm, extRow]
+  · rw [min_eq_right h]
+    linarith only [norm, columns, extCol]
 
 
 private abbrev Cell := Fin 4 × Fin 4
@@ -530,7 +537,7 @@ private theorem cyclic_attains (reverse : Bool) (η : ℝ) (hη : 0 ≤ η) :
     ∃ (p r q : Fin 4 → ℝ) (m n : JointTable),
       (∑ i, p i) = 1 ∧ HasMarginals p r m ∧ HasMarginals p r n ∧
       (∀ k, xorWeight m k = q k) ∧ (∀ k, xorWeight n k = q k) ∧
-      p 3 + r 3 ≤ η ∧
+      p 3 + r 3 = min 1 (2 * η) / 2 ∧
       (∀ k, coefficient m (observedCycle reverse k) = coefficient n (observedCycle reverse k)) ∧
       totalVariation (fun ij : Cell => m ij.1 ij.2) (fun ij : Cell => n ij.1 ij.2) =
         min 1 (2*η) := by
@@ -539,9 +546,9 @@ private theorem cyclic_attains (reverse : Bool) (η : ℝ) (hη : 0 ≤ η) :
   obtain ⟨p, r, q, m, n, hp, hm, hn, hmq, hnq, he, hread, htv⟩ :=
     padded_witness (cycleDirection reverse) 4 t ht (min_le_left _ _) (cyclic_certificate reverse)
   refine ⟨p, r, q, m, n, hp, hm, hn, hmq, hnq, ?_, ?_, htv⟩
-  · have bound : t ≤ 2 * η := min_le_right _ _
+  · change p 3 + r 3 = t / 2
     norm_num at he
-    linarith only [he, bound]
+    linarith only [he]
   · intro k
     apply eq_of_sub_eq_zero
     simp [hread, cycle_zero_readout]
@@ -553,7 +560,7 @@ theorem two_exact_readouts_obstruction (k l : Fin 6) (η : ℝ) (hη : 0 ≤ η)
     ∃ (p r q : Fin 4 → ℝ) (m n : JointTable),
       (∑ i, p i) = 1 ∧ HasMarginals p r m ∧ HasMarginals p r n ∧
       (∀ a, xorWeight m a = q a) ∧ (∀ a, xorWeight n a = q a) ∧
-      p 3 + r 3 ≤ η ∧ coefficient m (index k) = coefficient n (index k) ∧
+      p 3 + r 3 = witnessDistance / 4 ∧ coefficient m (index k) = coefficient n (index k) ∧
       coefficient m (index l) = coefficient n (index l) ∧
       totalVariation (fun ij : Cell => m ij.1 ij.2) (fun ij : Cell => n ij.1 ij.2) =
         witnessDistance := by
@@ -563,9 +570,9 @@ theorem two_exact_readouts_obstruction (k l : Fin 6) (η : ℝ) (hη : 0 ≤ η)
   obtain ⟨p, r, q, m, n, hp, hm, hn, hmq, hnq, he, hread, htv⟩ :=
     padded_witness (sharedAxisDirection edge) 2 t ht (min_le_left _ _) (shared_axis_certificate edge)
   refine ⟨p, r, q, m, n, hp, hm, hn, hmq, hnq, ?_, ?_, ?_, htv⟩
-  · have bound : t ≤ 4 * η := min_le_right _ _
+  · change p 3 + r 3 = t / 4
     norm_num at he
-    linarith only [he, bound]
+    linarith only [he]
   · apply eq_of_sub_eq_zero
     rw [hread]
     change t / 8 * (signedReadout (sharedAxisDirection edge) k : ℝ) = 0
@@ -585,17 +592,21 @@ theorem cyclic_exact_readout_sharp (reverse : Bool) (η : ℝ) (hη : 0 ≤ η) 
       p 3 + r 3 ≤ η →
       (∀ k, coefficient m (observedCycle reverse k) = coefficient n (observedCycle reverse k)) →
       totalVariation (fun ij : Fin 4 × Fin 4 => m ij.1 ij.2)
-        (fun ij : Fin 4 × Fin 4 => n ij.1 ij.2) ≤ largest) ∧
+        (fun ij : Fin 4 × Fin 4 => n ij.1 ij.2) ≤ min largest (4 * min (p 3) (r 3))) ∧
     (∃ (p r q : Fin 4 → ℝ) (m n : JointTable),
       (∑ i, p i) = 1 ∧ HasMarginals p r m ∧ HasMarginals p r n ∧
       (∀ k, xorWeight m k = q k) ∧ (∀ k, xorWeight n k = q k) ∧
-      p 3 + r 3 ≤ η ∧
+      p 3 + r 3 = largest / 2 ∧
       (∀ k, coefficient m (observedCycle reverse k) = coefficient n (observedCycle reverse k)) ∧
       totalVariation (fun ij : Fin 4 × Fin 4 => m ij.1 ij.2)
         (fun ij : Fin 4 × Fin 4 => n ij.1 ij.2) = largest) := by
   refine ⟨?_, cyclic_attains reverse η hη⟩
   intro p r q m n hp hm hn hmq hnq hweight hcycle
-  exact (cyclic_exact_readout_bound reverse p r q m n hp hm hn hmq hnq hcycle).trans
-    (min_le_min_left 1 (mul_le_mul_of_nonneg_left hweight (by norm_num)))
+  have bound := cyclic_exact_readout_bound reverse p r q m n hp hm hn hmq hnq hcycle
+  have budget : 4 * min (p 3) (r 3) ≤ 2 * η := by
+    have hpmin := min_le_left (p 3) (r 3)
+    have hrmin := min_le_right (p 3) (r 3)
+    linarith only [hweight, hpmin, hrmin]
+  exact le_min (bound.trans (min_le_min_left 1 budget)) (bound.trans (min_le_right _ _))
 
 end D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration

@@ -112,11 +112,11 @@ abbrev cyclicArena : Arena where
       p 3 + r 3 ≤ η →
       (∀ k, coefficient m (observedCycle reverse k) = coefficient n (observedCycle reverse k)) →
       totalVariation (fun ij : Fin 4 × Fin 4 => m ij.1 ij.2)
-        (fun ij : Fin 4 × Fin 4 => n ij.1 ij.2) ≤ largest) ∧
+        (fun ij : Fin 4 × Fin 4 => n ij.1 ij.2) ≤ min largest (4 * min (p 3) (r 3))) ∧
     (∃ (p r q : Fin 4 → ℝ) (m n : JointTable),
       (∑ i, p i) = 1 ∧ HasMarginals p r m ∧ HasMarginals p r n ∧
       (∀ k, xorWeight m k = q k) ∧ (∀ k, xorWeight n k = q k) ∧
-      p 3 + r 3 ≤ η ∧
+      p 3 + r 3 = largest / 2 ∧
       (∀ k, coefficient m (observedCycle reverse k) = coefficient n (observedCycle reverse k)) ∧
       totalVariation (fun ij : Fin 4 × Fin 4 => m ij.1 ij.2)
         (fun ij : Fin 4 × Fin 4 => n ij.1 ij.2) = largest)
@@ -189,7 +189,7 @@ abbrev twoExactArena : Arena where
     ∃ (p r q : Fin 4 → ℝ) (m n : JointTable),
       (∑ i, p i) = 1 ∧ HasMarginals p r m ∧ HasMarginals p r n ∧
       (∀ a, xorWeight m a = q a) ∧ (∀ a, xorWeight n a = q a) ∧
-      p 3 + r 3 ≤ η ∧ coefficient m (index k) = coefficient n (index k) ∧
+      p 3 + r 3 = witnessDistance / 4 ∧ coefficient m (index k) = coefficient n (index k) ∧
       coefficient m (index l) = coefficient n (index l) ∧
       totalVariation (fun ij : Fin 4 × Fin 4 => m ij.1 ij.2) (fun ij : Fin 4 × Fin 4 => n ij.1 ij.2) =
         witnessDistance
