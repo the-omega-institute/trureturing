@@ -13,6 +13,7 @@ open FreeSlotPolynomial SlotCompletion BoundedSlotPermanent SaturatedSlotMultipl
 open TernaryWindowWitness SaturatedWindowObstruction RunCoefficientWitness MvPolynomial
 set_option autoImplicit false
 variable {v : ℕ}
+attribute [local irreducible] kept records gatesFor
 
 def rare : Name := ⟨(1,1),by decide⟩
 
@@ -28,7 +29,7 @@ theorem before_repeat (cap : ℕ) (c : Fin 3) (ws : List Window) (row : Slot →
       Statement.perm ℚ 6) (a : WordIndex 5) (ha : a∈kept cap 5 c ws) :
     cap<cost c (List.ofFn (gatesFor (shadow (gatesOf a)))) := by
   obtain ⟨_,_,clean⟩ := matching_records cap c ws row e q eq
-  let orig := Fin.cons a.1 a.2
+  let orig : Fin 6 → Gate := Fin.cons (α:=fun _ => Gate) a.1 a.2
   have origGs : List.ofFn orig=gatesOf a := by simp [orig,gatesOf,List.ofFn_succ]
   let x := shadow (gatesOf a)
   let b := splitWord (gatesFor x)
@@ -37,13 +38,17 @@ theorem before_repeat (cap : ℕ) (c : Fin 3) (ws : List Window) (row : Slot →
   apply wrong
   rw [← split_gates]
   apply clean b
-  apply kept_iff.mpr
-  rw [split_gates]
+  with_reducible apply (kept_iff (cap:=cap) (N:=5) (c:=c) (ws:=ws) (a:=b)).mpr
+  change tests (gatesOf (splitWord (gatesFor x))) ws ∧ _
+  simp only [b,split_gates]
   constructor
-  · have old := (kept_iff.mp ha).1
+  · have old := (kept_iff (cap:=cap) (N:=5) (c:=c) (ws:=ws) (a:=a) |>.mp (by with_reducible exact ha)).1
     rw [← origGs] at old
     simpa only [x,origGs] using covers orig ws old
-  · simpa only [cost,max_le_iff] using fit
+  · let r := address c (List.ofFn (gatesFor x))
+    change r.1≤cap ∧ r.2.1≤cap ∧ r.2.2≤cap
+    change max r.1 (max r.2.1 r.2.2)≤cap at fit
+    simpa only [max_le_iff] using fit
 
 /-- Such a projection at any positive frame depth would need cap below 309. -/
 theorem cap_bound (cap N : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
@@ -54,7 +59,7 @@ theorem cap_bound (cap N : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → E
   obtain rfl : N=5 := by omega
   obtain ⟨_,pick,_⟩ := matching_records cap c ws row e q eq
   obtain ⟨a,ha,_⟩ := pick (Equiv.refl _)
-  exact ⟨rfl,(before_repeat cap c ws row e q eq a ha).trans_le (bounds _ c).2⟩
+  exact ⟨rfl,(before_repeat cap c ws row e q eq a (by with_reducible exact ha)).trans_le (bounds _ c).2⟩
 
 /-- The upper endpoint is exclusive. Zero denotes a rejected read or one
     that cannot realize a matching through the designated diagonal slot. -/
@@ -75,12 +80,12 @@ theorem required (cap : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entr
   apply required_pool cap c ws row e q eq rare
   intro a ha contains
   apply Finset.mem_filter.mpr
-  refine ⟨Finset.mem_Iic.mpr (kept_iff.mp ha).2,?_⟩
+  refine ⟨Finset.mem_Iic.mpr (kept_iff (cap:=cap) (N:=5) (c:=c) (ws:=ws) (a:=a) |>.mp (by with_reducible exact ha)).2,?_⟩
   let w := IntervalBlueprintSlots.word (SortedRayRecords.blocksFor c (gatesOf a))
   have read : primitiveRead 18 (address c (gatesOf a))=some w := (primitive_iff ..).mpr
     ⟨by simp [w,SortedRayRecords.size,gatesOf],rfl⟩
-  simpa [limit,read,w,unpack,SortedRayRecords.parse_word,SortedRayRecords.gates_blocksFor,contains,clean a ha]
-    using before_repeat cap c ws row e q eq a ha
+  simpa [limit,read,w,unpack,SortedRayRecords.parse_word,SortedRayRecords.gates_blocksFor,contains,clean a (by with_reducible exact ha)]
+    using before_repeat cap c ws row e q eq a (by with_reducible exact ha)
 
 /-- A compact certificate can supply an upper bound for the number of live
     rays at every small cap. This proposition retains all three offsets. -/

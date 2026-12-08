@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 /-- Six base-64 gates per word, earliest gate in the least significant digit.
     The index holds the six successive ternary prefix colors in base three. -/
-private def words : Array ℕ := #[
+private def words : List ℕ := [
   68719476735, 68719473648, 68719472883, 68719276854, 68719276080, 68719389363, 68719413951, 68719227120, 68719226940,
   68713835967, 68706683550, 68706719100, 68706631935, 68706631728, 68706632700, 68713884342, 68713881840, 68713881660,
   68715458550, 68715455472, 68715454707, 68715405567, 68703498288, 68708293875, 68708391615, 68703486768, 68703486003,
@@ -100,26 +100,51 @@ private def words : Array ℕ := #[
 def key (x : Fin 6 → Fin 3) : ℕ :=
   (List.ofFn x).foldr (fun a z => a.val+3*z) 0
 
-def gatesFor (x : Fin 6 → Fin 3) (j : Fin 6) : Gate :=
-  ⟨(words[key x]! /64^j.val)%64,Nat.mod_lt _ (by decide)⟩
+private def unpackGates (z : ℕ) (j : Fin 6) : Gate := ⟨(z / 64^j.val)%64,Nat.mod_lt _ (by decide)⟩
+
+def gatesFor (x : Fin 6 → Fin 3) := unpackGates words[key x]!
 
 def cost (c : Fin 3) (gs : List Gate) : ℕ :=
   let p := address c gs
   max p.1 (max p.2.1 p.2.2)
 
-private def Valid (x : Fin 6 → Fin 3) : Prop :=
-  let gs := List.ofFn (gatesFor x)
+private def ValidCode (x : Fin 6 → Fin 3) (z : ℕ) : Prop :=
+  let gs := List.ofFn (unpackGates z)
   ¬(labels gs).Nodup ∧ (∀ j : Fin 6, prefixValue gs j.succ.val=obs (x j)) ∧
     ∀ c : Fin 3, cost c gs≤309
 
-private instance (x : Fin 6 → Fin 3) : Decidable (Valid x) :=
-  inferInstanceAs (Decidable (¬_ ∧ (∀ j : Fin 6, _=_) ∧ ∀ c : Fin 3, _≤_))
+private instance (x : Fin 6 → Fin 3) (z : ℕ) : Decidable (ValidCode x z) :=
+  inferInstanceAs (Decidable (¬_ ∧ (∀ _ : Fin 6, _=_) ∧ ∀ _ : Fin 3, _≤_))
 
-private theorem validated (x : Fin 6 → Fin 3) : Valid x := by
-  have cert : ∀ a b c d e f : Fin 3, Valid ![a,b,c,d,e,f] := by decide +kernel
-  have repr : x=![x 0,x 1,x 2,x 3,x 4,x 5] := by funext j; fin_cases j <;> rfl
-  rw [repr]
-  apply cert
+private def trits (i : ℕ) (j : Fin 6) : Fin 3 := ⟨(i/3^j.val)%3,Nat.mod_lt _ (by decide)⟩
+
+private def checkRows : ℕ → List ℕ → Bool
+  | _, [] => true
+  | i, z::zs => decide (ValidCode (trits i) z) && checkRows (i+1) zs
+
+private theorem row_checked (xs : List ℕ) (i j : ℕ) (h : j<xs.length) (ok : checkRows i xs=true) :
+    ValidCode (trits (i+j)) xs[j]! := by
+  induction xs generalizing i j with
+  | nil => simp at h
+  | cons z zs ih =>
+    obtain ⟨head,tail⟩ := Bool.and_eq_true_iff.mp ok
+    cases j with
+    | zero => simpa using of_decide_eq_true head
+    | succ j => simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using ih (i+1) j (by simpa using h) tail
+
+private theorem from_table (ok : checkRows 0 words=true) (x : Fin 6 → Fin 3) : ValidCode x words[key x]! := by
+  have codes : ∀ a b c d e f : Fin 3, let y := ![a,b,c,d,e,f]
+    key y<729 ∧ ∀ j : Fin 6, trits (key y) j=y j := by decide +kernel
+  have r : x=![x 0,x 1,x 2,x 3,x 4,x 5] := by funext i; fin_cases i <;> rfl
+  have h := codes (x 0) (x 1) (x 2) (x 3) (x 4) (x 5)
+  dsimp only at h
+  rw [← r] at h
+  have len : words.length=729 := by decide +kernel
+  have row := row_checked words 0 (key x) (len ▸ h.1) ok
+  simpa only [Nat.zero_add,funext h.2] using row
+
+private theorem validated (x : Fin 6 → Fin 3) : ValidCode x words[key x]! :=
+  from_table (by decide +kernel) x
 
 /-- A successful interval test has endpoint difference 0, 3 or 6 modulo
     nine. Removing the low ternary digit preserves every such difference. -/
@@ -133,7 +158,8 @@ theorem covers (a : Fin 6 → Gate) (ws : List Window) (pass : tests (List.ofFn 
   have good := validated x
   have all (j : Fin 7) : trace (gatesFor x) j=obs (color (trace a j)) := by
     refine Fin.cases ?_ (fun i => good.2.1 i) j
-    rfl
+    simp only [trace,prefixValue,Fin.val_zero,List.take_zero,List.foldl_nil]
+    decide
   have keep : ∀ (u v : Fin 9) (k : Fin 3), 1+v-u=obs k → 1+obs (color v)-obs (color u)=obs k := by decide
   apply (checked _ ws).mp
   intro w hw
