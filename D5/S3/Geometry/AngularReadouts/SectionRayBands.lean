@@ -24,6 +24,30 @@ private theorem stop_le (cs : Finset ℕ) (N b : ℕ) : stop cs N b≤N :=
 private theorem separated {cs : Finset ℕ} {N b j : ℕ} (member : j∈cs) (after : b<j) :
     stop cs N b≤j := Finset.min'_le _ _ (Finset.mem_insert_of_mem (Finset.mem_filter.mpr ⟨member,after⟩))
 
+theorem cell (js : List ℕ) (N k : ℕ) (lt : k<N) :
+    ∃! b, b∈starts js N ∧ b≤k ∧ k<stop (starts js N) N b := by
+  let cs := starts js N
+  let low := cs.filter (·≤k)
+  have nz : low.Nonempty := ⟨0,by simp [low,cs,starts,cuts,show 0<N by omega]⟩
+  let b := low.max' nz
+  obtain ⟨hb,bk⟩ := Finset.mem_filter.mp (Finset.max'_mem low nz)
+  refine ⟨b,⟨hb,bk,?_⟩,fun d hd => ?_⟩
+  · change k+1≤(later cs N b).min' _
+    apply Finset.le_min'
+    intro j hj
+    rcases Finset.mem_insert.mp hj with rfl|hj
+    · exact lt
+    · obtain ⟨mem,after⟩ := Finset.mem_filter.mp hj
+      by_contra! bad
+      have bound : j≤b := Finset.le_max' _ _ (Finset.mem_filter.mpr ⟨mem,by omega⟩)
+      omega
+  · obtain ⟨mem,lo,hi⟩ := hd
+    change k<stop cs N d at hi
+    have db : d≤b := Finset.le_max' low d (Finset.mem_filter.mpr ⟨mem,lo⟩)
+    by_contra ne
+    have := separated (N:=N) hb (show d<b by omega)
+    omega
+
 theorem intervals {R : Type*} [AddCommMonoid R] (js : List ℕ) (N : ℕ) (f : ℕ → R) :
     (∑ b ∈ starts js N, ∑ k ∈ Finset.Ico b (stop (starts js N) N b), f k) =
       ∑ k ∈ Finset.range N, f k := by
@@ -47,25 +71,16 @@ theorem intervals {R : Type*} [AddCommMonoid R] (js : List ℕ) (N : ℕ) (f : �
     subst d
     rfl
   · intro k hk
-    have lt := Finset.mem_range.mp hk
-    let low := cs.filter (·≤k)
-    have nz : low.Nonempty := ⟨0,by simp [low,cs,starts,cuts,show 0<N by omega]⟩
-    let b := low.max' nz
-    obtain ⟨hb,bk⟩ := Finset.mem_filter.mp (Finset.max'_mem low nz)
-    refine ⟨⟨b,k⟩,Finset.mem_sigma.mpr ⟨hb,Finset.mem_Ico.mpr ⟨bk,?_⟩⟩,rfl⟩
-    change k+1≤(later cs N b).min' _
-    apply Finset.le_min'
-    intro j hj
-    rcases Finset.mem_insert.mp hj with rfl|hj
-    · exact lt
-    · obtain ⟨mem,after⟩ := Finset.mem_filter.mp hj
-      by_contra! bad
-      have bound : j≤b := Finset.le_max' _ _ (Finset.mem_filter.mpr ⟨mem,by omega⟩)
-      omega
+    obtain ⟨b,⟨hb,bk,hi⟩,_⟩ := cell js N k (Finset.mem_range.mp hk)
+    exact ⟨⟨b,k⟩,Finset.mem_sigma.mpr ⟨hb,Finset.mem_Ico.mpr ⟨bk,hi⟩⟩,rfl⟩
   · intros; rfl
 
 /-- Number of offsets d+9i strictly below the length of the interval. -/
 def terms (b e d : ℕ) := (e-b+8-d)/9
+
+theorem inside_terms {b e d i : ℕ} (hd : d<9) (hi : i<terms b e d) : b+d+9*i<e := by
+  unfold terms at hi
+  omega
 
 theorem residues {R : Type*} [AddCommMonoid R] (b e : ℕ) (f : ℕ → R) :
     (∑ d ∈ Finset.range 9, ∑ i ∈ Finset.range (terms b e d), f (b+d+9*i)) =
@@ -75,8 +90,8 @@ theorem residues {R : Type*} [AddCommMonoid R] (b e : ℕ) (f : ℕ → R) :
   · rintro ⟨d,i⟩ hx
     obtain ⟨hd,hi⟩ := Finset.mem_sigma.mp hx
     dsimp only at hd hi ⊢
-    simp only [Finset.mem_range,terms] at hd hi
-    exact Finset.mem_Ico.mpr ⟨by omega,by omega⟩
+    simp only [Finset.mem_range] at hd hi
+    exact Finset.mem_Ico.mpr ⟨by omega,inside_terms hd hi⟩
   · rintro ⟨d,i⟩ hx ⟨r,j⟩ hy eq
     have hd := Finset.mem_range.mp (Finset.mem_sigma.mp hx).1
     have hr := Finset.mem_range.mp (Finset.mem_sigma.mp hy).1
@@ -94,7 +109,7 @@ theorem residues {R : Type*} [AddCommMonoid R] (b e : ℕ) (f : ℕ → R) :
     omega
   · intros; rfl
 
-private theorem comparisons (js : List ℕ) (N b u v : ℕ) (hu : b≤u) (uv : u≤v)
+theorem comparisons (js : List ℕ) (N b u v : ℕ) (hu : b≤u) (uv : u≤v)
     (end_ : v<stop (starts js N) N b) : ∀ j∈js, (j<u ↔ j<v) ∧ (j≤u ↔ j≤v) := by
   intro j hj
   have gap (z : ℕ) (hz : z∈[j,j+1]) : z≤b ∨ v<z := by

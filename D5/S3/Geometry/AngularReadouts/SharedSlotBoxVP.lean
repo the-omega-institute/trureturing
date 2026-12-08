@@ -65,6 +65,24 @@ private theorem envelope (v D : ℕ) : gates v D ≤ (v+D+4)^40 := by
   unfold gates
   omega
 
+/-- Absorb a fixed power of a polynomially bounded family parameter into the VP size convention. -/
+theorem power_envelope (e a k u : ℕ) (hk : u≤k^a+a+4) :
+    let K := max (e*(a+5)) ((a+5)^e)
+    u^e≤k^K+K := by
+  let K := max (e*(a+5)) ((a+5)^e)
+  by_cases small : k≤1
+  · have ka : k^a≤1 := (Nat.pow_le_pow_left small _).trans (by simp)
+    have hu : u≤a+5 := by omega
+    exact (Nat.pow_le_pow_left hu e).trans ((le_max_right _ _).trans (Nat.le_add_left _ _))
+  · have lo : 2≤k := by omega
+    have ha := (Nat.lt_two_pow_self (n := a)).trans_le (Nat.pow_le_pow_left lo a)
+    have five : 32≤k^5 := by simpa using Nat.pow_le_pow_left lo 5
+    have prod := Nat.mul_le_mul_left (k^a) five
+    have hu : u≤k^(a+5) := by rw [pow_add]; omega
+    have up := Nat.pow_le_pow_left hu e
+    rw [← pow_mul,Nat.mul_comm (a+5)] at up
+    exact up.trans ((Nat.pow_le_pow_right (by omega) (le_max_left _ _)).trans (Nat.le_add_right _ _))
+
 theorem sparse_family (F : Statement.Family ℚ)
     (card : ∀ k, (F.poly k).support.card≤((F.poly k).totalDegree+1)^36)
     (bounded : ∃ a : ℕ, ∀ k, Fintype.card (F.vars k)+(F.poly k).totalDegree≤k^a+a) :
@@ -75,19 +93,7 @@ theorem sparse_family (F : Statement.Family ℚ)
   let p := F.poly k
   let u := Fintype.card (F.vars k)+p.totalDegree+4
   have hk : Fintype.card (F.vars k)+p.totalDegree≤k^a+a := lim k
-  have major : u^40≤k^K+K := by
-    by_cases small : k≤1
-    · have ka : k^a≤1 := (Nat.pow_le_pow_left small _).trans (by simp)
-      have hu : u≤a+5 := by dsimp [u]; omega
-      exact (Nat.pow_le_pow_left hu 40).trans ((le_max_right _ _).trans (Nat.le_add_left _ _))
-    · have lo : 2≤k := by omega
-      have ha := (Nat.lt_two_pow_self (n := a)).trans_le (Nat.pow_le_pow_left lo a)
-      have five : 32≤k^5 := by simpa using Nat.pow_le_pow_left lo 5
-      have prod := Nat.mul_le_mul_left (k^a) five
-      have hu : u≤k^(a+5) := by rw [pow_add]; dsimp [u]; omega
-      have up := Nat.pow_le_pow_left hu 40
-      rw [← pow_mul,Nat.mul_comm (a+5)] at up
-      exact up.trans ((Nat.pow_le_pow_right (by omega) (le_max_left _ _)).trans (Nat.le_add_right _ _))
+  have major : u^40≤k^K+K := power_envelope 40 a k u (by dsimp [u]; omega)
   have small := (sparse_size p p.totalDegree le_rfl (card k)).1
   have base : u≤u^40 := by simpa using Nat.pow_le_pow_right (show 0<u by dsimp [u]; omega) (show 1≤40 by decide)
   have total := base.trans major
