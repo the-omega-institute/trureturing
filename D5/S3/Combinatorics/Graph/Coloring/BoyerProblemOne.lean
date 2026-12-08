@@ -1,8 +1,8 @@
 /- GID: D5/S3/Combinatorics/Graph/Coloring/BoyerProblemOne
    generality: G
-   mirror - B: D5/B/S3/Combinatorics/Graph/Coloring/BoyerProblemOne
-   mirror - E: none(waiver:evidence - not - specified - by - formal - manifest)
-   anchors: []
+   mirror-B: D5/B/S3/Combinatorics/Graph/Coloring/BoyerProblemOne
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: [lake/module/D5.S3.Combinatorics.Graph.Coloring.WellHuedTutteExposure, mathlib/module/Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex]
    utility: none
    digest: The finite well-hued sequence is equivalent to a triangle-free Hall partition. -/
 
@@ -528,7 +528,7 @@ private theorem exists_maximum_supported_matching [Finite V] (H : SimpleGraph V)
   refine ⟨M, hM.1, hM.2, fun N hn hns => hmax N ?_⟩
   simpa only [s, Set.Finite.mem_toFinset] using (show N ∈ C from ⟨hn, hns⟩)
 
-/-- The Hall condition stated as perfect cross matchings on every k - subset
+/-- The Hall condition stated as perfect cross matchings on every k-subset
 of the independent side of the complement. -/
 def HallPartition (H : SimpleGraph V) (k : ℕ) : Prop :=
   ∃ A : Set V, A.ncard = k ∧ H.IsIndepSet Aᶜ ∧

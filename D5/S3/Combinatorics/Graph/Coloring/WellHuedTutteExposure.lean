@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Coloring/WellHuedTutteExposure
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: []
+   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Tutte]
    utility: none
    digest: Tight Tutte deletion and simultaneous exposure give a matching barrier. -/
 
