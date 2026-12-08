@@ -1,0 +1,108 @@
+import D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics
+import LeanInformationAuditInterface.Contract.Registration
+import Reg.Support.UniverseSingleReadout
+
+namespace Reg.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics.HalfTraceSquare
+
+open _root_.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics
+  (trace_mul_self_le_half_trace_sq)
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open Matrix
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+noncomputable section
+universe u
+
+private abbrev PairedMatrix (n : Type u) := Matrix (Fin 2 × n) (Fin 2 × n) ℝ
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.UniverseSingleReadout.signature
+    (Σ n : Type u, Fintype n) (fun p => PairedMatrix p.1) (fun _ => ℝ)
+
+private def actual : Realization signature.{u} :=
+  realize signature (fun _ ⟨_, hn⟩ B =>
+    letI := hn
+    (B * B).trace) (fun e => nomatch e)
+
+private def rejected : Realization signature.{u} :=
+  realize signature (fun _ _ _ => 3) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature.{u}
+  Law model := ∀ {n : Type u} [hn : Fintype n]
+      (B : PairedMatrix n) (_hB : B.PosSemidef)
+      {a : ℝ} (_hdiag : ∀ x, B x x = a)
+      (_hpair : ∀ y, B (0, y) (1, y) = 0),
+    model.readout () ⟨n, hn⟩ B ≤ B.trace ^ 2 / 2
+
+private abbrev Singleton := ULift.{u} Unit
+
+private theorem identity_trace : (1 : PairedMatrix Singleton.{u}).trace = 2 := by
+  norm_num [Matrix.trace_one, Fintype.card_prod]
+
+private theorem rejects_three : ¬ arena.{u}.Law rejected := by
+  intro law
+  have hpair (y : Singleton.{u}) : (1 : PairedMatrix Singleton.{u}) (0, y) (1, y) = 0 := by
+    norm_num [Matrix.one_apply]
+  have hb := law (1 : PairedMatrix Singleton.{u}) Matrix.PosSemidef.one
+    (a := 1) (fun _ => Matrix.one_apply_eq _) hpair
+  change (3 : ℝ) ≤ (1 : PairedMatrix Singleton.{u}).trace ^ 2 / 2 at hb
+  norm_num [identity_trace] at hb
+
+private theorem dependence : ObservationalDependence signature.{u} actual := by
+  intro _
+  let I : PairedMatrix Singleton.{u} := 1
+  refine ⟨⟨Singleton.{u}, inferInstance⟩, I, (2 : ℝ) • I, ?_⟩
+  change (I * I).trace ≠ (((2 : ℝ) • I) * ((2 : ℝ) • I)).trace
+  norm_num [I, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, identity_trace]
+
+def source : Registration arena.{u} (type_of% @trace_mul_self_le_half_trace_sq.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@trace_mul_self_le_half_trace_sq.{u}, rejected, rejects_three⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
+    arena.{u}.Law actual rejected rejects_three
+  dependence := dependence
+
+def audit :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@trace_mul_self_le_half_trace_sq.{u}) (Realization signature.{u}) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics.trace_mul_self_le_half_trace_sq.audit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics.HalfTraceSquare.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ ⟨_, hn⟩ B =>
+    letI := hn
+    (B * B).trace) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms source
+#print axioms audit
+
+end
+end Reg.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics.HalfTraceSquare

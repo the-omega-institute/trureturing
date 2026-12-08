@@ -208,8 +208,20 @@ theorem combined_posSemidef (u v : Sector) :
 
 abbrev Frame := Matrix Slot Slot ℝ
 
-noncomputable def retain (c : ℝ) (frame : Frame) : Frame :=
+/-- Keep the computational diagonal and multiply all other entries by the retention. -/
+noncomputable def retainMatrix {ι : Type*} [DecidableEq ι]
+    (c : ℝ) (frame : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   c • frame + (1-c) • diagonal frame.diag
+
+/-- Square the retained matrix and use the trace as the totalized normalization. -/
+noncomputable def nextMatrix {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (c : ℝ) (frame : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
+  let retained := retainMatrix c frame
+  let square := retained * retained
+  square.trace⁻¹ • square
+
+noncomputable def retain (c : ℝ) (frame : Frame) : Frame :=
+  retainMatrix c frame
 
 noncomputable def retainSector (c : ℝ) (d : Fin 2 → ℝ) (block : Sector) : Sector :=
   c • block + (1-c) • diagonal d
@@ -226,13 +238,13 @@ noncomputable def addressProbability (c : ℝ) (frame : Frame) (i j : Slot) : �
 private theorem retain_diagonal (c : ℝ) (frame : Frame) :
     (retain c frame).diag = frame.diag := by
   funext i
-  simp [retain, Matrix.diag]
+  simp [retain, retainMatrix, Matrix.diag]
   ring
 
 private theorem retain_hermitian (c : ℝ) {frame : Frame} (symmetric : frame.IsHermitian) :
     (retain c frame).IsHermitian := by
   change (retain c frame)ᴴ = retain c frame
-  rw [retain, conjTranspose_add, conjTranspose_smul, conjTranspose_smul, symmetric.eq,
+  rw [retain, retainMatrix, conjTranspose_add, conjTranspose_smul, conjTranspose_smul, symmetric.eq,
     diagonal_conjTranspose]
   simp
 
@@ -256,14 +268,20 @@ theorem normalization_positive (c : ℝ) {frame : Frame} (symmetric : frame.IsHe
     rw [selfAdjoint] at nonneg neq
     exact lt_of_le_of_ne nonneg (Ne.symm neq)
 
-/-- Retention leaves each diagonal entry fixed and multiplies every other entry by c. -/
-theorem retain_entries (c : ℝ) (i j : Slot) (frame : Frame) :
-    retain c frame i j = if i=j then frame i i else c*frame i j := by
+/-- The entrywise rule for retention in any finite frame. -/
+theorem retainMatrix_apply {ι : Type*} [DecidableEq ι] (c : ℝ)
+    (frame : Matrix ι ι ℝ) (i j : ι) :
+    retainMatrix c frame i j = if i = j then frame i i else c * frame i j := by
   by_cases h : i=j
   · subst j
-    simp [retain, Matrix.diag]
+    simp [retainMatrix, Matrix.diag]
     ring
-  · simp [retain, Matrix.diagonal, h]
+  · simp [retainMatrix, Matrix.diagonal, h]
+
+/-- Retention leaves each diagonal entry fixed and multiplies every other entry by c. -/
+theorem retain_entries (c : ℝ) (i j : Slot) (frame : Frame) :
+    retain c frame i j = if i=j then frame i i else c*frame i j :=
+  retainMatrix_apply c frame i j
 
 private theorem retain_combine (c : ℝ) (u v : Sector) :
     retain c (combineSectors u v) = combineSectors
