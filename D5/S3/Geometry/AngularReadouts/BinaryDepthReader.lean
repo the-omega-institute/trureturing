@@ -20,12 +20,12 @@ structure Observation where
 def Observation.view (o : Observation) : Word × Ray :=
   (o.batches.flatMap digits ++ List.replicate o.zeros 0,o.ray)
 
-private def prepend (b : Batch) (o : Observation) := {o with batches := b::o.batches}
+def prepend (b : Batch) (o : Observation) := {o with batches := b::o.batches}
 
-private def finish (n : ℕ) (p : Ray) : Option Observation :=
+def finish (n : ℕ) (p : Ray) : Option Observation :=
   if n=0 ∨ ProjectiveRayTerminal.balanced p then some ⟨[],n,p⟩ else none
 
-private def seek : ℕ → ℕ → Ray → Option Observation
+def seek : ℕ → ℕ → Ray → Option Observation
   | 0,n,p => finish n p
   | _+1,0,p => some ⟨[],0,p⟩
   | fuel+1,k+1,p =>
