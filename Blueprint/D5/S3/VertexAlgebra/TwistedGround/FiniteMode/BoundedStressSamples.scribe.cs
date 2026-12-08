@@ -12,13 +12,6 @@ internal sealed class BoundedStressSamplesDocument : IScribeDocumentDefinition
         Blocks(
             Paragraph(Text("Let J be a positive natural number. The common table has indices (i,j,k,sigma,tau) in (Z/JZ)^3 times two Boolean signs. A true sign denotes the positive flow time and a false sign the negative time. The standard character is chi(j)=exp(2*pi*i*j/J). For real q, define a_e(j)=q^(-e) chi(-je)/J, with integer negative powers, and d_s(sigma)=sigma/(2*i*s). The readout weight is a_4(i) d_s(sigma) a_e(j) d_t(tau) a_4(k). Thus the selecting characters have negative sign and the ordered flow factors retain their literal order.")),
             Describe.Lean(
-                DescribeId.Create("filter-coefficient-budget"),
-                DeclarationHandle.Create(Module + "filter_weight_budget"),
-                H("One-filter absolute coefficient budget"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For every real q>0, every positive natural J and every natural e, the sum over j in Z/JZ of norm(a_e(j)) is exactly q^(-e). This coefficient statement does not require e<J or q<1; those additional conditions belong to the contraction and alias estimates of the Hilbert filter."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("shared-sample-count"),
                 DeclarationHandle.Create(Module + "sample_count"),
                 H("A single shared table of 4 J cubed samples"),
@@ -33,13 +26,6 @@ internal sealed class BoundedStressSamplesDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("For every q>0, positive natural J, natural e and positive real s,t, the sum of the absolute readout weights over the common table is exactly q^(-(8+e))/(s*t). Each weight has norm q^(-(8+e))/(4*s*t*J^3). At e=4+3*n this is q^(-(12+3*n))/(s*t). The coefficient accounting includes all three deheated filters and both centered differences."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("bounded-readout-operator"),
-                DeclarationHandle.Create(Module + "sample_readout_l_norm"),
-                H("Bounded linear readout on a Banach-valued table"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For every complex normed vector space E, q>0, positive natural J, natural e and positive real s,t, the weighted readout is a continuous complex-linear map from tables with the supremum norm into E. Its operator norm is at most q^(-(8+e))/(s*t). Completeness of E is unnecessary."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("shared-table-noise"),
                 DeclarationHandle.Create(Module + "sample_readout_noise"),
                 H("Propagation of a certified error at every table entry"),
@@ -51,7 +37,7 @@ internal sealed class BoundedStressSamplesDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + "three_readouts_noise"),
                 H("The modes two, three and four from one table"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Under the same q,J,s,t,E,V,Vprime,eta hypotheses and per-node error certificate, let r range over Fin 3, put n=r+2 and e=4+3*n, and read the same table with the shell-dependent middle character. Simultaneously for every r, the difference of these readouts has norm at most eta*q^(-(12+3*n))/(s*t). These are n=2,3,4 and middle shells 10,13,16; the two outer shells remain 4. The fourth mode is included with exactly the same measurement table."))),
+                Blocks(Paragraph(Text("Under the same q,J,s,t,E,V,Vprime,eta hypotheses and per-node error certificate, let r range over Fin 3, put n=r+2 and e=4+3*n, and read the same table with the shell-dependent middle selecting character and deheating factor q^(-e). Simultaneously for every r, the difference of these readouts has norm at most eta*q^(-(12+3*n))/(s*t). These are n=2,3,4 and middle shells 10,13,16; the two outer shells remain 4. The fourth mode is included with exactly the same measurement table."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("ordered-finite-expansion"),

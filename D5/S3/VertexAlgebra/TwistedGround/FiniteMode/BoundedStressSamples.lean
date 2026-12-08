@@ -37,25 +37,13 @@ def sampleWeight (q : ℝ) (J e : ℕ) [NeZero J] (s t : ℝ)
     filterWeight q J e p.2.1 * flowWeight t p.2.2.2.2 *
     filterWeight q J 4 p.2.2.1
 
-private lemma char_norm (J : ℕ) [NeZero J] (j : ZMod J) :
-    ‖ZMod.stdAddChar j‖ = 1 := by
-  simp [ZMod.stdAddChar_apply]
-
 private lemma flowSign_norm (b : Bool) : ‖flowSign b‖ = 1 := by
   cases b <;> norm_num [flowSign]
 
 private lemma filterWeight_norm (q : ℝ) (hq : 0 < q) (J e : ℕ) [NeZero J]
     (j : ZMod J) : ‖filterWeight q J e j‖ = q ^ (-(e : ℤ)) / J := by
-  simp [filterWeight, norm_mul, norm_div, norm_zpow, char_norm,
+  simp [filterWeight, norm_mul, norm_div, norm_zpow,
     Complex.norm_real, Real.norm_eq_abs, abs_of_pos hq]
-
-/-- The coefficient budget of one filter is independent of the number of nodes. -/
-theorem filter_weight_budget (q : ℝ) (hq : 0 < q) (J e : ℕ) [NeZero J] :
-    ∑ j : ZMod J, ‖filterWeight q J e j‖ = q ^ (-(e : ℤ)) := by
-  simp_rw [filterWeight_norm q hq]
-  simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
-  have hJ : (J : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne J
-  field_simp
 
 private lemma flowWeight_norm (s : ℝ) (hs : 0 < s) (b : Bool) :
     ‖flowWeight s b‖ = 1 / (2 * s) := by
@@ -102,37 +90,11 @@ theorem sample_weight_budget (q : ℝ) (hq : 0 < q) (J e : ℕ) [NeZero J]
 section Banach
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-/-- A shared table is read with a shell-dependent middle character only. -/
+/-- A shared table is read with a shell-dependent middle selecting character
+and deheating factor `q^(-e)`. -/
 def sampleReadout (q : ℝ) (J e : ℕ) [NeZero J] (s t : ℝ)
     (V : SampleIndex J → E) : E :=
   ∑ p, sampleWeight q J e s t p • V p
-
-
-/-- The bounded linear readout acts on the shared table with its supremum norm. -/
-def sampleReadoutL (q : ℝ) (J e : ℕ) [NeZero J] (s t : ℝ) :
-    (SampleIndex J → E) →L[ℂ] E :=
-  ∑ p, sampleWeight q J e s t p • ContinuousLinearMap.proj p
-
-/-- Its operator norm is controlled by the exact absolute coefficient budget. -/
-theorem sample_readout_l_norm (q : ℝ) (hq : 0 < q) (J e : ℕ) [NeZero J]
-    (s t : ℝ) (hs : 0 < s) (ht : 0 < t) :
-    ‖sampleReadoutL (E := E) q J e s t‖ ≤
-      q ^ (-((8 + e : ℕ) : ℤ)) / (s * t) := by
-  apply ContinuousLinearMap.opNorm_le_bound
-  · positivity
-  intro V
-  simp only [sampleReadoutL, sum_apply,
-    smul_apply, ContinuousLinearMap.proj_apply]
-  calc
-    _ ≤ ∑ p : SampleIndex J, ‖sampleWeight q J e s t p • V p‖ := norm_sum_le _ _
-    _ = ∑ p : SampleIndex J, ‖sampleWeight q J e s t p‖ * ‖V p‖ := by
-      simp only [norm_smul]
-    _ ≤ ∑ p : SampleIndex J, ‖sampleWeight q J e s t p‖ * ‖V‖ := by
-      apply Finset.sum_le_sum
-      intro p _
-      exact mul_le_mul_of_nonneg_left (norm_le_pi_norm V p) (norm_nonneg _)
-    _ = _ := by
-      rw [← Finset.sum_mul, sample_weight_budget q hq J e s t hs ht]
 
 /-- Entrywise error in any complex normed target, including matrix operator norm. -/
 theorem sample_readout_noise (q : ℝ) (hq : 0 < q) (J e : ℕ) [NeZero J]

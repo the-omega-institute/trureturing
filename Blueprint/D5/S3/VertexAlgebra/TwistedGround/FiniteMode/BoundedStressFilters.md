@@ -38,7 +38,7 @@ Lean statement: `D5/S3/VertexAlgebra/TwistedGround/FiniteMode/BoundedStressFilte
 
 *Commentary.*
 
-For 0<q<1, nonzero J and e<J, the exact DFT filter on the full Hilbert space is positive, has operator norm at most one, differs from the orthogonal energy-e projection by at most q^J in operator norm, and that shell map is a self-adjoint idempotent. On a surviving shell, congruence and e<J first imply energy≥e; only then is the exponent rewritten with natural subtraction. Every nontrivial surviving alias has energy-e≥J, giving a supremum bound independent of multiplicity. The coefficient l1 budget q^(-e) is proved in BoundedStressSamples and consumed by the common-table certificate. No physical spectral realization, marked collar or original source data is constructed.
+For 0<q<1, nonzero J and e<J, the exact DFT filter on the full Hilbert space is positive, has operator norm at most one, differs from the orthogonal energy-e projection by at most q^J in operator norm, and that shell map is a self-adjoint idempotent. On a surviving shell, congruence and e<J first imply energy≥e; only then is the exponent rewritten with natural subtraction. Every nontrivial surviving alias has energy-e≥J, giving a supremum bound independent of multiplicity. The ordered sample-weight l1 budget q^(-(8+e))/(s*t) is proved in BoundedStressSamples and consumed by the common-table noise certificate. No physical spectral realization, marked collar or original source data is constructed.
 
 ## References
 
