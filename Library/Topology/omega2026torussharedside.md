@@ -194,6 +194,26 @@ would otherwise raise the boundary rank to eight.
 
 [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7500942957)
 
+### A rank-seven exterior needs at least three independent zero-period circuit classes
+
+Suppose the classes of all zero-period simple exterior circuits
+span a plane. Every circuit in the union of charts at one actual
+apex has zero period. The quotient by that plane therefore already
+admits a common potential on the union. In its six-dimensional
+period space, the rank-seven one-apex incidence bound forces every
+bounding constituent to have zero corrected area. The forward
+cap requires a three-dimensional zero-class area fibre.
+
+Every nonzero triangle class has nonzero period at boundary rank
+seven. The exact area screen includes all 21,678,931 circuit planes
+on 982 exterior closures and takes this triangle restriction into
+account. Each of the 10,236 area survivors requires four mutually
+incompatible types with two different hosts per type. Seven
+neighbour labels cannot supply those eight hosts. The saturated
+circuit span at boundary rank seven thus has dimension three or four.
+
+[Proof, independent review and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7501414963)
+
 If a period coloop has a coordinate direction outside the triple
 radical, deleting its endpoints leaves at least five nonflat
 neighbour edges. All four bare edges of its universal punctured
