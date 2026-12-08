@@ -6,6 +6,12 @@
    utility: none
    digest: Classification of midpoint-closed subsets of the tadpole cycle. -/
 
+/- proof_shape: content
+   escape_witness: nontrivial_cycle_shape uses lifted midpoints across the wrap gap to
+   classify a linear odd-step progression as an opposite-parity pair or a full residue class.
+   consumer: cycleMidpointClosed_iff_cycleMidpointShape uses it for nonsingleton sets.
+   admission_basis: escape-witness -/
+
 module
 
 public import D5.S3.Combinatorics.Graph.Tadpole.NativeClosure

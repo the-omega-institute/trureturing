@@ -6,6 +6,12 @@
    utility: none
    digest: Native tadpole detours and observer closure for detour different-distance sets. -/
 
+/- proof_shape: content
+   escape_witness: mixed_paths cuts each mixed simple walk at the attachment and joins
+   extremal paths whose supports intersect only there, proving attainment and the upper bound.
+   consumer: isGreatest_pathLengths_formula uses mixed_paths for the mixed endpoint cases.
+   admission_basis: escape-witness -/
+
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
@@ -56,7 +62,7 @@ noncomputable def detourDistance {m n : ℕ} (x y : Vertex m n) : ℕ :=
 def cycleDistance {m : ℕ} (a b : Fin m) : ℕ :=
   max (a - b).val (b - a).val
 
-@[simp] theorem cycleDistance_self {m : ℕ} (a : Fin m) : cycleDistance a a = 0 := by
+@[simp] private theorem cycleDistance_self {m : ℕ} (a : Fin m) : cycleDistance a a = 0 := by
   let : NeZero m := ⟨Nat.ne_zero_of_lt a.isLt⟩
   simp [cycleDistance]
 
@@ -73,7 +79,7 @@ theorem cycleDistance_eq_of_ne {m : ℕ} {a b : Fin m} (hab : a ≠ b) :
   · have hsub := Fin.coe_sub_iff_le.mpr (show b ≤ a from h)
     omega
 
-def detourFormula {m n : ℕ} : Vertex m n → Vertex m n → ℕ
+private def detourFormula {m n : ℕ} : Vertex m n → Vertex m n → ℕ
   | .inl a, .inl b => cycleDistance a b
   | .inr i, .inr j => (i.val - j.val) + (j.val - i.val)
   | .inl a, .inr i | .inr i, .inl a =>
@@ -286,7 +292,7 @@ private theorem pathLengths_comm {m n : ℕ} (x y : Vertex m n) :
   constructor <;> rintro ⟨p, hp, rfl⟩ <;> exact ⟨p.reverse, hp.reverse, p.length_reverse⟩
 
 /-- Every case of the detour formula is attained by a simple path and bounds all such paths. -/
-theorem isGreatest_pathLengths_formula {m n : ℕ} (hm : 3 ≤ m) (x y : Vertex m n) :
+private theorem isGreatest_pathLengths_formula {m n : ℕ} (hm : 3 ≤ m) (x y : Vertex m n) :
     IsGreatest (pathLengths x y) (detourFormula x y) := by
   let : NeZero m := ⟨by omega⟩
   rcases x with a | i <;> rcases y with b | j
@@ -296,15 +302,7 @@ theorem isGreatest_pathLengths_formula {m n : ℕ} (hm : 3 ≤ m) (x y : Vertex 
     exact mixed_paths hm b i
   · simpa [detourFormula, Nat.succ_sub_succ_eq_sub] using tail_paths (m := m) i.succ j.succ
 
-/-- A tadpole with at least three cycle vertices is connected. -/
-theorem connected {m n : ℕ} (hm : 3 ≤ m) : (tadpole m n).Connected := by
-  have : Nonempty (Vertex m n) := ⟨Sum.inl ⟨0, by omega⟩⟩
-  refine ⟨?_⟩
-  intro x y
-  obtain ⟨p, _, _⟩ := (isGreatest_pathLengths_formula hm x y).1
-  exact ⟨p⟩
-
-theorem detourDistance_eq_formula {m n : ℕ} (hm : 3 ≤ m) (x y : Vertex m n) :
+private theorem detourDistance_eq_formula {m n : ℕ} (hm : 3 ≤ m) (x y : Vertex m n) :
     detourDistance x y = detourFormula x y :=
   (isGreatest_pathLengths_formula hm x y).csSup_eq
 
@@ -325,11 +323,11 @@ def maximalOrders (m n : ℕ) : Set ℕ :=
   {r | ∃ S : Finset (Vertex m n), Maximal IsDDD S ∧ S.card = r}
 
 /-- Every observer tying two distinct members belongs to the finset. -/
-def TieClosed {m n : ℕ} (S : Finset (Vertex m n)) : Prop :=
+private def TieClosed {m n : ℕ} (S : Finset (Vertex m n)) : Prop :=
   ∀ w, ∀ u ∈ S, ∀ v ∈ S, u ≠ v →
     detourDistance w u = detourDistance w v → w ∈ S
 
-theorem isDDD_iff_tieClosed {m n : ℕ} (S : Finset (Vertex m n)) :
+private theorem isDDD_iff_tieClosed {m n : ℕ} (S : Finset (Vertex m n)) :
     IsDDD S ↔ S.Nonempty ∧ S ≠ Finset.univ ∧ TieClosed S := by
   constructor
   · rintro ⟨hne, hproper, hdist⟩
@@ -379,7 +377,7 @@ theorem cycleDistance_eq_iff_add_eq {m : ℕ} [NeZero m] {x u v : Fin m} (huv : 
     rw [hxu, hux]
     exact max_comm _ _
 
-theorem cycle_observer_ties_cycle_pair_iff {m n : ℕ} (hm : 3 ≤ m)
+private theorem cycle_observer_ties_cycle_pair_iff {m n : ℕ} (hm : 3 ≤ m)
     {x u v : Fin m} (huv : u ≠ v) :
     detourDistance (n := n) (.inl x) (.inl u) =
       detourDistance (n := n) (.inl x) (.inl v) ↔
@@ -388,21 +386,21 @@ theorem cycle_observer_ties_cycle_pair_iff {m n : ℕ} (hm : 3 ≤ m)
   simpa only [detourDistance_eq_formula hm, detourFormula] using
     (cycleDistance_eq_iff_add_eq (x := x) huv)
 
-theorem tail_observer_ties_cycle_pair_iff {m n : ℕ} (hm : 3 ≤ m)
+private theorem tail_observer_ties_cycle_pair_iff {m n : ℕ} (hm : 3 ≤ m)
     (k : Fin n) (u v : Fin m) :
     detourDistance (.inr k) (.inl u) = detourDistance (.inr k) (.inl v) ↔
       cycleDepth u = cycleDepth v := by
   simp only [detourDistance_eq_formula hm, detourFormula, cycleDistance_to_attachment,
     Nat.add_right_cancel_iff]
 
-theorem cycle_observer_distinguishes_tail_pair {m n : ℕ} (hm : 3 ≤ m)
+private theorem cycle_observer_distinguishes_tail_pair {m n : ℕ} (hm : 3 ≤ m)
     (x : Fin m) {i j : Fin n} (hij : i ≠ j) :
     detourDistance (.inl x) (.inr i) ≠ detourDistance (.inl x) (.inr j) := by
   simp only [detourDistance_eq_formula hm, detourFormula]
   intro h
   exact hij (Fin.ext (by omega))
 
-theorem tail_observer_ties_tail_pair_iff {m n : ℕ} (hm : 3 ≤ m)
+private theorem tail_observer_ties_tail_pair_iff {m n : ℕ} (hm : 3 ≤ m)
     (k : Fin n) {i j : Fin n} (hij : i ≠ j) :
     detourDistance (m := m) (.inr k) (.inr i) =
       detourDistance (m := m) (.inr k) (.inr j) ↔
@@ -413,7 +411,7 @@ theorem tail_observer_ties_tail_pair_iff {m n : ℕ} (hm : 3 ≤ m)
     Nat.add_comm (k.val - j.val) (j.val - k.val), midpoint_collision_iff i.val j.val k.val hval]
   omega
 
-theorem cycle_observer_ties_mixed_pair_iff {m n : ℕ} (hm : 3 ≤ m)
+private theorem cycle_observer_ties_mixed_pair_iff {m n : ℕ} (hm : 3 ≤ m)
     (x u : Fin m) (i : Fin n) :
     detourDistance (n := n) (.inl x) (.inl u) = detourDistance (.inl x) (.inr i) ↔
       cycleDistance x u = cycleDepth x + tailHeight i := by
@@ -421,7 +419,7 @@ theorem cycle_observer_ties_mixed_pair_iff {m n : ℕ} (hm : 3 ≤ m)
     tailHeight]
 
 /-- A tail observer at height j ties a mixed pair exactly at tail height D(0,u) + 2*j. -/
-theorem tail_observer_ties_mixed_pair_iff {m n : ℕ} (hm : 3 ≤ m)
+private theorem tail_observer_ties_mixed_pair_iff {m n : ℕ} (hm : 3 ≤ m)
     (u : Fin m) (i j : Fin n) :
     detourDistance (.inr j) (.inl u) = detourDistance (m := m) (.inr j) (.inr i) ↔
       tailHeight i = cycleDepth u + 2 * tailHeight j := by
@@ -444,7 +442,7 @@ structure ObserverConditions {m n : ℕ} (C : Finset (Fin m)) (T : Finset (Fin n
   mixed_pair_tail : ∀ u ∈ C, ∀ i ∈ T, ∀ j : Fin n,
     tailHeight i = cycleDepth u + 2 * tailHeight j → j ∈ T
 
-theorem tieClosed_iff_observerConditions {m n : ℕ} (hm : 3 ≤ m)
+private theorem tieClosed_iff_observerConditions {m n : ℕ} (hm : 3 ≤ m)
     (S : Finset (Vertex m n)) : TieClosed S ↔ ObserverConditions S.toLeft S.toRight := by
   constructor
   · intro h

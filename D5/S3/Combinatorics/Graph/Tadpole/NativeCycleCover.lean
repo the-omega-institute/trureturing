@@ -6,6 +6,12 @@
    utility: none
    digest: Admissible tadpole cycle parts and maximality of the attached path. -/
 
+/- proof_shape: content
+   escape_witness: no_zero_residue forces the first tail vertex using equal attachment
+   depths, then constructs a mixed observer outside the zero residue class.
+   consumer: IsDDD.admissibleCyclePart uses no_zero_residue to establish a positive residue.
+   admission_basis: escape-witness -/
+
 module
 
 public import D5.S3.Combinatorics.Graph.Tadpole.CycleClassification
@@ -67,7 +73,7 @@ private theorem mixed_tie_at_height_one {m : ℕ} {x u : Fin m} {k : ℕ}
 
 /-- A full cycle forces every tail observer via the reflected pair at labels
 one and `m - 1`, contradicting properness. -/
-theorem IsDDD.cyclePart_ne_univ {m n : ℕ} (hm : 3 ≤ m)
+private theorem IsDDD.cyclePart_ne_univ {m n : ℕ} (hm : 3 ≤ m)
     {S : Finset (Vertex m n)} (hS : IsDDD S) : S.toLeft ≠ Finset.univ := by
   intro hfull
   have hobs := ((isDDD_iff_observerConditions hm S).mp hS).2.2
@@ -154,7 +160,7 @@ theorem IsDDD.admissibleCyclePart {m n : ℕ} (hm : 3 ≤ m) (hn : 1 ≤ n)
       exact no_zero_residue hn hobs hq hodd hdiv hsize (by simpa only [ha0] using hres)
     exact Or.inr (Or.inr ⟨a, q, hq, hodd, hdiv, hsize, ha, haq, hres⟩)
 
-theorem AdmissibleCyclePart.midpointShape {m : ℕ} {C : Finset (Fin m)}
+private theorem AdmissibleCyclePart.midpointShape {m : ℕ} {C : Finset (Fin m)}
     (hC : AdmissibleCyclePart C) : CycleMidpointShape C := by
   rcases hC with hsingle | hpair | ⟨a, q, _, hodd, hdiv, hsize, _, haq, hres⟩
   · exact Or.inl hsingle

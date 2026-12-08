@@ -6,6 +6,12 @@
    utility: none
    digest: A finite inclusion sieve and least-order formulas for tadpole candidates. -/
 
+/- proof_shape: content
+   escape_witness: selectedTail_subset_iff obtains the first-index alignment and
+   step divisibility from prefix inclusion, then constructs a containing index for each term.
+   consumer: extensionCount_eq_arithmetic_sum uses it in the tail-inclusion factor.
+   admission_basis: escape-witness -/
+
 module
 
 public import D5.S3.Combinatorics.Graph.Tadpole.NativeClosure
@@ -50,7 +56,7 @@ private theorem mem_maximalCandidates {S : Finset α} :
     exact hmax hST hT
 
 /-- Sound candidates that cover every admissible set recover all inclusion-maximal sets. -/
-theorem maximal_iff_mem_maximalCandidates {P : Finset α → Prop}
+private theorem maximal_iff_mem_maximalCandidates {P : Finset α → Prop}
     (hsound : ∀ i ∈ indices, P (candidate i))
     (hcover : ∀ S, P S → ∃ i ∈ indices, S ⊆ candidate i)
     {S : Finset α} : Maximal P S ↔ S ∈ maximalCandidates indices candidate := by
@@ -75,7 +81,7 @@ def extensionCount (i : ι) : ℕ :=
   ∑ j ∈ indices, if (candidate i).card < (candidate j).card ∧
     candidate i ⊆ candidate j then 1 else 0
 
-theorem extensionCount_eq_zero_iff {i : ι} (hi : i ∈ indices) :
+private theorem extensionCount_eq_zero_iff {i : ι} (hi : i ∈ indices) :
     extensionCount indices candidate i = 0 ↔ candidate i ∈ maximalCandidates indices candidate := by
   simp only [extensionCount, Finset.sum_boole, Nat.cast_id, Finset.card_eq_zero,
     Finset.filter_eq_empty_iff]
@@ -90,14 +96,6 @@ theorem extensionCount_eq_zero_iff {i : ι} (hi : i ∈ indices) :
     have hlt : candidate i < candidate j :=
       lt_of_le_not_ge hsub fun hrev => hc.not_ge (Finset.card_le_card hrev)
     exact hmax hlt (Finset.mem_image_of_mem _ hj)
-
-theorem extensionCount_eq_zero_iff_maximal {P : Finset α → Prop}
-    (hsound : ∀ i ∈ indices, P (candidate i))
-    (hcover : ∀ S, P S → ∃ i ∈ indices, S ⊆ candidate i)
-    {i : ι} (hi : i ∈ indices) :
-    extensionCount indices candidate i = 0 ↔ Maximal P (candidate i) :=
-  (extensionCount_eq_zero_iff indices candidate hi).trans
-    (maximal_iff_mem_maximalCandidates indices candidate hsound hcover).symm
 
 /-- Distinct cardinalities of the retained candidates. -/
 def candidateOrders : Finset ℕ :=
@@ -121,7 +119,7 @@ def arithmeticNumber : ℕ :=
     (candidateOrders indices candidate).min' h
   else 0
 
-theorem isLeast_candidateOrders (hne : indices.Nonempty) :
+private theorem isLeast_candidateOrders (hne : indices.Nonempty) :
     IsLeast (↑(candidateOrders indices candidate) : Set ℕ) (arithmeticNumber indices candidate) := by
   obtain ⟨S, hS, hcard⟩ :=
     Finset.exists_max_image (indices.image candidate) Finset.card (hne.image candidate)
@@ -138,7 +136,7 @@ theorem isLeast_candidateOrders (hne : indices.Nonempty) :
 /-- The zero indicator in the arithmetic formula. -/
 def zeroIndicator (b : ℕ) : ℕ := 1 / (1 + b)
 
-theorem zeroIndicator_eq_if (b : ℕ) : zeroIndicator b = if b = 0 then 1 else 0 := by
+private theorem zeroIndicator_eq_if (b : ℕ) : zeroIndicator b = if b = 0 then 1 else 0 := by
   by_cases hb : b = 0
   · simp [zeroIndicator, hb]
   · rw [zeroIndicator, if_neg hb, Nat.div_eq_of_lt (show 1 < 1 + b by omega)]
@@ -161,7 +159,7 @@ private theorem levelCount_eq_card_filter (k : ℕ) :
       simp only [zeroIndicator_eq_if, ite_zero_mul_ite_zero, Nat.one_mul]
     _ = _ := by simp only [Finset.sum_boole, Nat.cast_id]
 
-theorem levelCount_eq_zero_iff {d : ℕ}
+private theorem levelCount_eq_zero_iff {d : ℕ}
     (hd : IsLeast (↑(candidateOrders indices candidate) : Set ℕ) d) (k : ℕ) :
     levelCount indices candidate k = 0 ↔ k < d := by
   rw [levelCount_eq_card_filter, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
@@ -174,7 +172,7 @@ theorem levelCount_eq_zero_iff {d : ℕ}
     have hmem := (mem_candidateOrders_iff indices candidate).mpr ⟨i, hi, h.2, rfl⟩
     exact hk.not_ge ((hd.2 hmem).trans h.1)
 
-theorem zeroIndicator_levelCount {d : ℕ}
+private theorem zeroIndicator_levelCount {d : ℕ}
     (hd : IsLeast (↑(candidateOrders indices candidate) : Set ℕ) d) (k : ℕ) :
     zeroIndicator (levelCount indices candidate k) = if k < d then 1 else 0 := by
   simp only [zeroIndicator_eq_if, levelCount_eq_zero_iff indices candidate hd k]
@@ -183,7 +181,7 @@ theorem zeroIndicator_levelCount {d : ℕ}
 def outerFormula (n : ℕ) : ℕ :=
   1 + ∑ k ∈ Finset.Icc 1 n, zeroIndicator (levelCount indices candidate k)
 
-theorem outerFormula_eq_of_isLeast {d n : ℕ}
+private theorem outerFormula_eq_of_isLeast {d n : ℕ}
     (hd : IsLeast (↑(candidateOrders indices candidate) : Set ℕ) d)
     (hpos : 0 < d) (hbound : d ≤ n + 1) :
     outerFormula indices candidate n = d := by
@@ -215,7 +213,7 @@ private theorem tailLabel_height {n h : ℕ} (hh : 1 ≤ h ∧ h ≤ n) :
   change h - 1 + 1 = h
   omega
 
-theorem card_selectedTail {n a s L : ℕ} (hs : 0 < s)
+private theorem card_selectedTail {n a s L : ℕ} (hs : 0 < s)
     (hvalid : ∀ k < L, 1 ≤ height a s k ∧ height a s k ≤ n) :
     (selectedTail n a s L).card = L := by
   let label (k : Fin L) := tailLabel (hvalid k.val k.isLt)
@@ -248,7 +246,7 @@ instance (a s L b t M : ℕ) : Decidable (TailIncluded a s L b t M) := by
   unfold TailIncluded
   infer_instance
 
-theorem selectedTail_subset_iff {n a s L b t M : ℕ} (ht : 0 < t)
+private theorem selectedTail_subset_iff {n a s L b t M : ℕ} (ht : 0 < t)
     (hvalid : ∀ k < L, 1 ≤ height a s k ∧ height a s k ≤ n) :
     selectedTail n a s L ⊆ selectedTail n b t M ↔ TailIncluded a s L b t M := by
   by_cases hL : L = 0
@@ -368,12 +366,6 @@ theorem maximalOrders_eq_candidateOrders :
     obtain ⟨S, hS, rfl⟩ := Finset.mem_image.mp hk
     exact ⟨S, (maximal_iff_mem_maximalCandidates indices candidate hsound hcover).mpr hS, rfl⟩
 
-theorem mem_maximalOrders_iff {k : ℕ} :
-    k ∈ maximalOrders m n ↔
-      ∃ i ∈ indices, extensionCount indices candidate i = 0 ∧ (candidate i).card = k := by
-  rw [maximalOrders_eq_candidateOrders indices candidate hsound hcover]
-  exact mem_candidateOrders_iff indices candidate
-
 theorem isLeast_maximalOrders (hne : indices.Nonempty) :
     IsLeast (maximalOrders m n) (arithmeticNumber indices candidate) := by
   rw [maximalOrders_eq_candidateOrders indices candidate hsound hcover]
@@ -388,12 +380,6 @@ theorem arithmeticNumber_eq_outerFormula (hne : indices.Nonempty)
     (Finset.card_pos.mpr hS.1.1).trans_eq hcard
   exact (outerFormula_eq_of_isLeast indices candidate
     (isLeast_candidateOrders indices candidate hne) hpos hbound).symm
-
-theorem isLeast_maximalOrders_outerFormula (hne : indices.Nonempty)
-    (hbound : arithmeticNumber indices candidate ≤ n + 1) :
-    IsLeast (maximalOrders m n) (outerFormula indices candidate n) := by
-  rw [← arithmeticNumber_eq_outerFormula indices candidate hsound hcover hne hbound]
-  exact isLeast_maximalOrders indices candidate hsound hcover hne
 
 end Native
 

@@ -6,6 +6,12 @@
    utility: none
    digest: Arithmetic bounds and first failures for tadpole tail prefixes. -/
 
+/- proof_shape: content
+   escape_witness: mixedTests_on_prefix_iff converts the divisibility test into an
+   earlier progression index and reconstructs a bounded native tail label in the converse.
+   consumer: candidate_isDDD uses the forward direction for both mixed observer fields.
+   admission_basis: escape-witness -/
+
 module
 
 public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
@@ -66,7 +72,7 @@ theorem mem_selectedTail_iff {n a s L : ℕ} {i : Fin n} :
   ext i
   simp [mem_selectedTail_iff]
 
-theorem exists_mem_selectedTail_iff {n a s L : ℕ} (ha : 1 ≤ a) (han : a ≤ n)
+private theorem exists_mem_selectedTail_iff {n a s L : ℕ} (ha : 1 ≤ a) (han : a ≤ n)
     (hs : 0 < s) (hL : L ≤ heightBound n a s) {h : ℕ} :
     (∃ i ∈ selectedTail n a s L, i.val + 1 = h) ↔ ∃ k < L, h = height a s k := by
   constructor
@@ -99,7 +105,7 @@ instance {m : ℕ} (C : Finset (Fin m)) (D : Fin m → Fin m → ℕ)
   unfold MixedTests CycleTest TailTest
   infer_instance
 
-theorem tailTest_iff_exists_progression_term (a s R i : ℕ) :
+private theorem tailTest_iff_exists_progression_term (a s R i : ℕ) :
     TailTest a s R i ↔ ∀ j : ℕ, 1 ≤ j → i = R + 2 * j →
       ∃ r : ℕ, j = height a s r := by
   constructor
@@ -117,7 +123,7 @@ theorem tailTest_iff_exists_progression_term (a s R i : ℕ) :
     rw [Nat.mul_assoc 2 s r, Nat.mul_comm s r]
     omega
 
-theorem tailTest_at_index_iff_exists_earlier_term {a s : ℕ} (hs : 0 < s) (R k : ℕ) :
+private theorem tailTest_at_index_iff_exists_earlier_term {a s : ℕ} (hs : 0 < s) (R k : ℕ) :
     TailTest a s R (height a s k) ↔
       ∀ j : ℕ, 1 ≤ j → height a s k = R + 2 * j → ∃ r < k, j = height a s r := by
   rw [tailTest_iff_exists_progression_term]
@@ -178,7 +184,7 @@ def firstFailure (N : ℕ) (pass : ℕ → Prop) [DecidablePred pass] : ℕ :=
   (insert N ((Finset.range N).filter fun k => ¬ pass k)).min'
     ⟨N, Finset.mem_insert_self _ _⟩
 
-theorem firstFailure_spec (N : ℕ) (pass : ℕ → Prop) [DecidablePred pass] :
+private theorem firstFailure_spec (N : ℕ) (pass : ℕ → Prop) [DecidablePred pass] :
     firstFailure N pass ≤ N ∧
       (∀ k < firstFailure N pass, pass k) ∧
       (firstFailure N pass < N → ¬ pass (firstFailure N pass)) := by
@@ -199,7 +205,7 @@ theorem firstFailure_spec (N : ℕ) (pass : ℕ → Prop) [DecidablePred pass] :
     · exact (hlt.ne he).elim
     · exact (Finset.mem_filter.mp hf).2
 
-theorem le_firstFailure_iff (N L : ℕ) (pass : ℕ → Prop) [DecidablePred pass] :
+private theorem le_firstFailure_iff (N L : ℕ) (pass : ℕ → Prop) [DecidablePred pass] :
     L ≤ firstFailure N pass ↔ L ≤ N ∧ ∀ k < L, pass k := by
   obtain ⟨hbound, hpass, hfail⟩ := firstFailure_spec N pass
   constructor
@@ -228,22 +234,6 @@ theorem le_longestPrefix_iff {m : ℕ} (C : Finset (Fin m)) (D : Fin m → Fin m
     L ≤ longestPrefix C D R n a s ↔
       L ≤ heightBound n a s ∧ ∀ k < L, MixedTests C D R a s (height a s k) :=
   le_firstFailure_iff _ _ _
-
-theorem exists_mem_longestTail_iff {m n a s : ℕ} {C : Finset (Fin m)}
-    {D : Fin m → Fin m → ℕ} {R : Fin m → ℕ}
-    (ha : 1 ≤ a) (han : a ≤ n) (hs : 0 < s) {h : ℕ} :
-    (∃ i ∈ selectedTail n a s (longestPrefix C D R n a s), i.val + 1 = h) ↔
-      ∃ k < heightBound n a s, h = height a s k ∧
-        ∀ j ≤ k, MixedTests C D R a s (height a s j) := by
-  obtain ⟨hbound, hpass, _⟩ := longestPrefix_spec C D R n a s
-  rw [exists_mem_selectedTail_iff ha han hs hbound]
-  constructor
-  · rintro ⟨k, hk, he⟩
-    exact ⟨k, hk.trans_le hbound, he, fun j hj => hpass j (hj.trans_lt hk)⟩
-  · rintro ⟨k, hk, he, hp⟩
-    have hle := (le_longestPrefix_iff C D R n a s (k + 1)).mpr
-      ⟨by omega, fun j hj => hp j (by omega)⟩
-    exact ⟨k, by omega, he⟩
 
 /-- The finite sum of products in the issue draft counts exactly the passing prefix. -/
 theorem longestPrefix_eq_sum_prod {m : ℕ} (C : Finset (Fin m)) (D : Fin m → Fin m → ℕ)
@@ -281,214 +271,5 @@ theorem longestPrefix_eq_sum_prod {m : ℕ} (C : Finset (Fin m)) (D : Fin m → 
     _ = ∑ j ∈ Finset.range N, (if j < L then 1 else 0) :=
       Finset.sum_filter (s := Finset.range N) (· < L) (fun _ => 1)
     _ = _ := Finset.sum_congr rfl fun j hj => (hproduct j (Finset.mem_range.mp hj)).symm
-
-/-- First index at which the progression is strictly above R. -/
-def firstAbove (a s R : ℕ) : ℕ :=
-  if R < a then 0 else 1 + (R - a) / s
-
-/-- First index above R whose height has the same parity as R, for odd s. -/
-def firstTrigger (a s R : ℕ) : ℕ :=
-  let q := firstAbove a s R
-  q + (a + q + R) % 2
-
-private theorem depth_lt_height_iff {a s R : ℕ} (hs : 0 < s) (k : ℕ) :
-    R < height a s k ↔ firstAbove a s R ≤ k := by
-  by_cases h : R < a
-  · rw [firstAbove, ite_eq_left h]
-    unfold height
-    omega
-  · rw [firstAbove, ite_eq_right h]
-    have hdiv : k ≤ (R - a) / s ↔ k * s ≤ R - a := Nat.le_div_iff_mul_le hs
-    unfold height
-    constructor
-    · intro hgt
-      by_contra hk
-      have hmul := hdiv.mp (by omega)
-      omega
-    · intro hk
-      by_contra hgt
-      have hquot := hdiv.mpr (by omega)
-      omega
-
-private theorem height_mod_two {a s k : ℕ} (hodd : s % 2 = 1) :
-    height a s k % 2 = (a + k) % 2 := by
-  unfold height
-  calc
-    (a + k * s) % 2 = (a % 2 + (k * s) % 2) % 2 := Nat.add_mod _ _ _
-    _ = (a % 2 + k % 2) % 2 := by rw [Nat.mul_mod k s 2, hodd, Nat.mul_one, Nat.mod_mod]
-    _ = (a + k) % 2 := (Nat.add_mod _ _ _).symm
-
-theorem triggers_iff {a s R k : ℕ} (hodd : s % 2 = 1) :
-    (R < height a s k ∧ height a s k % 2 = R % 2) ↔
-      ∃ t : ℕ, k = firstTrigger a s R + 2 * t := by
-  have hs : 0 < s := by omega
-  rw [depth_lt_height_iff hs, height_mod_two hodd]
-  unfold firstTrigger
-  generalize firstAbove a s R = q
-  change (q ≤ k ∧ (a + k) % 2 = R % 2) ↔
-    ∃ t : ℕ, k = q + (a + q + R) % 2 + 2 * t
-  constructor
-  · rintro ⟨hq, hpar⟩
-    refine ⟨(k - q) / 2, ?_⟩
-    have hmod : (k - q) % 2 = (a + q + R) % 2 := by omega
-    omega
-  · rintro ⟨t, ht⟩
-    exact ⟨by omega, by omega⟩
-
-theorem tailTest_at_firstTrigger_iff {a s R : ℕ} (ha : 1 ≤ a) (hodd : s % 2 = 1) :
-    TailTest a s R (height a s (firstTrigger a s R)) ↔
-      height a s (firstTrigger a s R) = R + 2 * a := by
-  let p := firstTrigger a s R
-  have hs : 0 < s := by omega
-  have htrigger : R < height a s p ∧ height a s p % 2 = R % 2 :=
-    (triggers_iff hodd).mpr ⟨0, by simp [p]⟩
-  obtain ⟨hgt, hpar⟩ := htrigger
-  change TailTest a s R (height a s p) ↔ height a s p = R + 2 * a
-  constructor
-  · intro h
-    let j := (height a s p - R) / 2
-    have hj : 1 ≤ j := by dsimp [j]; omega
-    have he : height a s p = R + 2 * j := by dsimp [j]; omega
-    obtain ⟨r, hr, hterm⟩ :=
-      (tailTest_at_index_iff_exists_earlier_term hs R p).mp h j hj he
-    have hzero : r = 0 := by
-      by_cases hRa : R < a
-      · have hp : p < 2 := by
-          dsimp [p, firstTrigger, firstAbove]
-          rw [ite_eq_left hRa]
-          omega
-        omega
-      · have hp : p ≤ (R - a) / s + 2 := by
-          dsimp [p, firstTrigger, firstAbove]
-          rw [ite_eq_right hRa]
-          omega
-        have hmul := Nat.mul_le_mul_right s hp
-        rw [Nat.add_mul] at hmul
-        have hquot := Nat.div_mul_le_self (R - a) s
-        change a + p * s = R + 2 * j at he
-        have hjle : j ≤ s := by omega
-        by_contra hrzero
-        have hrmul : s ≤ r * s := by
-          simpa only [Nat.one_mul] using Nat.mul_le_mul_right s (show 1 ≤ r by omega)
-        change j = a + r * s at hterm
-        omega
-    have hja : j = a := by simpa [hzero, height] using hterm
-    exact he.trans (congrArg (fun h : ℕ => R + 2 * h) hja)
-  · intro he _ _
-    rw [he]
-    exact ⟨le_rfl, by simp⟩
-
-private theorem tailTest_before_firstTrigger {a s R k : ℕ} (hodd : s % 2 = 1)
-    (hk : k < firstTrigger a s R) : TailTest a s R (height a s k) := by
-  intro hgt hpar
-  obtain ⟨t, hindex⟩ := (triggers_iff hodd).mp ⟨hgt, hpar⟩
-  exact (not_lt_of_ge (show firstTrigger a s R ≤ k by omega) hk).elim
-
-theorem tailTest_all_of_firstTrigger_passes {a s R : ℕ} (hodd : s % 2 = 1)
-    (hfirst : height a s (firstTrigger a s R) = R + 2 * a) (k : ℕ) :
-    TailTest a s R (height a s k) := by
-  intro hgt hpar
-  obtain ⟨t, ht⟩ := (triggers_iff hodd).mp ⟨hgt, hpar⟩
-  have he : height a s k = R + 2 * height a s t := by
-    rw [ht]
-    unfold height at hfirst ⊢
-    rw [Nat.add_mul, Nat.mul_assoc 2 t s]
-    omega
-  have hmul : (2 * s) * t = 2 * (t * s) := by
-    rw [Nat.mul_assoc 2 s t, Nat.mul_comm s t]
-  unfold height at hfirst hgt hpar he ⊢
-  rw [he]
-  refine ⟨by omega, t, ?_⟩
-  rw [hmul]
-  omega
-
-private theorem cycleFailureAt_iff {a s d R k : ℕ} (ha : 1 ≤ a) (hs : 0 < s) :
-    (a ≤ d - R ∧ s ∣ d - R - a ∧ (d - R - a) / s = k) ↔ d = R + height a s k := by
-  constructor
-  · rintro ⟨hlo, hdvd, hidx⟩
-    have hmul := Nat.div_mul_cancel hdvd
-    rw [hidx] at hmul
-    unfold height
-    omega
-  · intro he
-    unfold height at he
-    have hdiff : d - R - a = k * s := by omega
-    refine ⟨by omega, ⟨k, hdiff.trans (Nat.mul_comm k s)⟩, ?_⟩
-    rw [hdiff, Nat.mul_div_left _ hs]
-
-def cycleFailureIndices {m : ℕ} (C : Finset (Fin m)) (D : Fin m → Fin m → ℕ)
-    (R : Fin m → ℕ) (a s : ℕ) : Finset ℕ :=
-  (((C ×ˢ (Finset.univ \ C)).filter fun ux =>
-      a ≤ D ux.2 ux.1 - R ux.2 ∧ s ∣ D ux.2 ux.1 - R ux.2 - a).image fun ux =>
-      (D ux.2 ux.1 - R ux.2 - a) / s)
-
-private theorem mem_cycleFailureIndices_iff {m a s k : ℕ} {C : Finset (Fin m)}
-    {D : Fin m → Fin m → ℕ} {R : Fin m → ℕ} (ha : 1 ≤ a) (hs : 0 < s) :
-    k ∈ cycleFailureIndices C D R a s ↔
-      ∃ u ∈ C, ∃ x : Fin m, x ∉ C ∧ D x u = R x + height a s k := by
-  unfold cycleFailureIndices
-  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_product,
-    Finset.mem_sdiff, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨⟨u, x⟩, ⟨⟨hu, hx⟩, hguard⟩, hidx⟩
-    exact ⟨u, hu, x, hx, (cycleFailureAt_iff ha hs).mp ⟨hguard.1, hguard.2, hidx⟩⟩
-  · rintro ⟨u, hu, x, hx, he⟩
-    obtain ⟨hlo, hdvd, hidx⟩ := (cycleFailureAt_iff ha hs).mpr he
-    exact ⟨(u, x), ⟨⟨hu, hx⟩, ⟨hlo, hdvd⟩⟩, hidx⟩
-
-def tailFailureIndices {m : ℕ} (C : Finset (Fin m)) (R : Fin m → ℕ)
-    (a s : ℕ) : Finset ℕ :=
-  (C.filter fun u => height a s (firstTrigger a s (R u)) ≠ R u + 2 * a).image
-    fun u => firstTrigger a s (R u)
-
-/-- Minimum of the height bound, the cycle failure indices and the failed first triggers. -/
-def arithmeticPrefixLength {m : ℕ} (C : Finset (Fin m)) (D : Fin m → Fin m → ℕ)
-    (R : Fin m → ℕ) (n a s : ℕ) : ℕ :=
-  (insert (heightBound n a s) (cycleFailureIndices C D R a s ∪ tailFailureIndices C R a s)).min'
-    ⟨heightBound n a s, Finset.mem_insert_self _ _⟩
-
-theorem longestPrefix_eq_arithmeticPrefixLength {m : ℕ} (C : Finset (Fin m))
-    (D : Fin m → Fin m → ℕ) (R : Fin m → ℕ) (n : ℕ)
-    {a s : ℕ} (ha : 1 ≤ a) (hodd : s % 2 = 1) :
-    longestPrefix C D R n a s = arithmeticPrefixLength C D R n a s := by
-  have hs : 0 < s := by omega
-  let N := heightBound n a s
-  let candidates := insert N (cycleFailureIndices C D R a s ∪ tailFailureIndices C R a s)
-  have hN : N ∈ candidates := Finset.mem_insert_self _ _
-  let A := arithmeticPrefixLength C D R n a s
-  have hle (k : ℕ) (hk : k ∈ candidates) : A ≤ k := Finset.min'_le candidates k hk
-  have hbound := hle N hN
-  obtain ⟨hlong, hpass, _⟩ := longestPrefix_spec C D R n a s
-  apply le_antisymm
-  · change longestPrefix C D R n a s ≤ candidates.min' ⟨N, hN⟩
-    apply Finset.le_min'
-    intro k hk
-    rcases Finset.mem_insert.mp hk with rfl | hk
-    · exact hlong
-    · have hfail : ¬ MixedTests C D R a s (height a s k) := by
-        intro h
-        rcases Finset.mem_union.mp hk with hc | ht
-        · obtain ⟨u, hu, x, hx, he⟩ := (mem_cycleFailureIndices_iff ha hs).mp hc
-          exact h.1 u hu x hx he
-        · obtain ⟨u, hmem, rfl⟩ := Finset.mem_image.mp ht
-          obtain ⟨hu, hbad⟩ := Finset.mem_filter.mp hmem
-          exact hbad ((tailTest_at_firstTrigger_iff ha hodd).mp (h.2 u hu))
-      exact Nat.le_of_not_gt fun hk' => hfail (hpass k hk')
-  · apply (le_longestPrefix_iff C D R n a s A).mpr
-    refine ⟨hbound, ?_⟩
-    intro k hk
-    constructor
-    · intro u hu x hx he
-      have hc : k ∈ cycleFailureIndices C D R a s :=
-        (mem_cycleFailureIndices_iff ha hs).mpr ⟨u, hu, x, hx, he⟩
-      exact (not_lt_of_ge (hle k (Finset.mem_insert_of_mem (Finset.mem_union_left _ hc)))) hk
-    · intro u hu
-      by_cases hfirst : height a s (firstTrigger a s (R u)) = R u + 2 * a
-      · exact tailTest_all_of_firstTrigger_passes hodd hfirst k
-      · have ht : firstTrigger a s (R u) ∈ tailFailureIndices C R a s :=
-          Finset.mem_image.mpr ⟨u, Finset.mem_filter.mpr ⟨hu, hfirst⟩, rfl⟩
-        have hp : A ≤ firstTrigger a s (R u) :=
-          hle _ (Finset.mem_insert_of_mem (Finset.mem_union_right _ ht))
-        exact tailTest_before_firstTrigger hodd (hk.trans_le hp)
 
 end AlsinaiAhmed.Tadpole.TailPrefix

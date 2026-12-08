@@ -6,6 +6,13 @@
    utility: none
    digest: Soundness and coverage of the finite family of native tadpole candidates. -/
 
+/- proof_shape: content
+   escape_witness: exists_exact_tail_prefix turns a nonempty midpoint-closed native tail
+   into an exact bounded prefix, constructing a valid step also for a singleton.
+   consumer: exists_candidate_superset uses that prefix and its bound to embed the
+   selected tail in the longest passing prefix with the same parameters.
+   admission_basis: escape-witness -/
+
 module
 
 public import D5.S3.Combinatorics.Graph.Tadpole.NativeCycleCover
@@ -38,7 +45,7 @@ def admissibleCycleParts (m : ℕ) : Finset (Finset (Fin m)) :=
           1 ≤ p.1.val ∧ p.1.val < p.2.val).image fun p =>
             cycleResiduePart m p.1.val p.2.val))
 
-theorem mem_admissibleCycleParts_iff {m : ℕ} {C : Finset (Fin m)} :
+private theorem mem_admissibleCycleParts_iff {m : ℕ} {C : Finset (Fin m)} :
     C ∈ admissibleCycleParts m ↔ AdmissibleCyclePart C := by
   simp only [admissibleCycleParts, Finset.mem_union, Finset.mem_image,
     Finset.mem_filter, Finset.mem_univ, true_and]
@@ -83,7 +90,7 @@ def candidateIndices (m n : ℕ) : Finset (CandidateIndex m) :=
   (admissibleCycleParts m ×ˢ candidateTailParameters n).image
     fun p => ⟨p.1, p.2.1, p.2.2⟩
 
-theorem mem_candidateIndices_iff {m n : ℕ} {i : CandidateIndex m} :
+private theorem mem_candidateIndices_iff {m n : ℕ} {i : CandidateIndex m} :
     i ∈ candidateIndices m n ↔ AdmissibleCyclePart i.cycle ∧
       ((i.start = 0 ∧ i.step = 1) ∨
         (1 ≤ i.start ∧ i.start ≤ n ∧ 1 ≤ i.step ∧ i.step ≤ n ∧ i.step % 2 = 1)) := by
@@ -198,7 +205,7 @@ private theorem le_longestPrefix_of_observers {m n a s L : ℕ} {C : Finset (Fin
     ⟨hobs.mixed_pair_cycle, hobs.mixed_pair_tail⟩⟩
 
 /-- The full attached path occurs at cycle index zero, start one, and step one. -/
-theorem attachedPath_mem_candidates {m n : ℕ} (hm : 3 ≤ m) (hn : 1 ≤ n) :
+private theorem attachedPath_mem_candidates {m n : ℕ} (hm : 3 ≤ m) (hn : 1 ≤ n) :
     ∃ i ∈ candidateIndices m n, candidate n i = attachedPath hm n := by
   let z : Fin m := ⟨0, by omega⟩
   let i : CandidateIndex m := ⟨{z}, 1, 1⟩
@@ -317,13 +324,6 @@ theorem exists_candidate_superset {m n : ℕ} (hm : 3 ≤ m) (hn : 1 ≤ n)
       rw [hprefix] at hj
       obtain ⟨k, hk, he⟩ := mem_selectedTail_iff.mp hj
       exact mem_selectedTail_iff.mpr ⟨k, hk.trans_le hle, he⟩
-
-/-- The maximal candidates recover exactly the inclusion-maximal native DDD sets. -/
-theorem maximal_isDDD_iff_mem_candidates {m n : ℕ} (hm : 3 ≤ m) (hn : 1 ≤ n)
-    {S : Finset (Vertex m n)} :
-    Maximal IsDDD S ↔ S ∈ FiniteCandidates.maximalCandidates (candidateIndices m n) (candidate n) :=
-  FiniteCandidates.maximal_iff_mem_maximalCandidates (candidateIndices m n) (candidate n)
-    (fun _ => candidate_isDDD hm) (exists_candidate_superset hm hn)
 
 /-- The full attached path is a retained candidate of order `n + 1`. -/
 theorem exists_maximal_candidate_card_tail_add_one {m n : ℕ} (hm : 3 ≤ m) (hn : 1 ≤ n) :
