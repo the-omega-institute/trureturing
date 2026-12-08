@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/Coloring/BoyerProblemOne
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/Coloring/BoyerProblemOne
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   mirror - B: D5/B/S3/Combinatorics/Graph/Coloring/BoyerProblemOne
+   mirror - E: none(waiver:evidence - not - specified - by - formal - manifest)
    anchors: []
    utility: none
    digest: The finite well-hued sequence is equivalent to a triangle-free Hall partition. -/
@@ -67,7 +67,7 @@ private theorem matching_label_card [Finite V] (M : H.Subgraph) (hM : M.IsMatchi
   have hparts := Set.ncard_add_ncard_compl M.verts
   change Nat.card M.verts + Nat.card (M.vertsᶜ : Set V) = Nat.card V at hparts
   rw [Nat.card_sum]
-  have hverts := matching_verts_ncard hM
+  have hverts : Nat.card M.verts = 2 * Nat.card M.edgeSet := matching_verts_ncard hM
   omega
 
 /-- Matchings give colorings of the complement, even without triangle-freeness. -/
@@ -189,7 +189,7 @@ private lemma path_internal_adj [Finite V] {a b : V} {p : H.Walk b a}
   have heq : p.toSubgraph.neighborSet (p.getVert i) = H.neighborSet (p.getVert i) :=
     Set.eq_of_subset_of_ncard_le (p.toSubgraph.neighborSet_subset _)
       (by rw [hp.ncard_neighborSet_toSubgraph_internal_eq_two hi₀ hi₁]; exact hdeg _)
-  show w ∈ p.toSubgraph.neighborSet (p.getVert i)
+  change w ∈ p.toSubgraph.neighborSet (p.getVert i)
   rw [heq]
   exact hvw
 
@@ -209,13 +209,14 @@ private lemma fresh_of_adj [Finite V] {a b y : V} {p : H.Walk b a}
   exact hy (hp.snd_of_toSubgraph_adj hpb.symm).symm
 
 /-- A longest path stopped at the boundary of S, written from its terminal vertex to a. -/
-private lemma exists_terminal_path [Fintype V] (S : Set V) {a : V}
+private lemma exists_terminal_path [Finite V] (S : Set V) {a : V}
     (haS : a ∈ S) (ha : ∃! v, H.Adj a v)
     (hdeg : ∀ v, (H.neighborSet v).ncard ≤ 2) :
     ∃ (b : V) (p : H.Walk b a), p.IsPath ∧ ¬ p.Nil ∧
       (∀ v ∈ p.support, v ≠ b → v ∈ S) ∧
       (b ∈ S → ∀ y, H.Adj b y → y = p.snd) := by
   classical
+  let := Fintype.ofFinite V
   let admissible (n : ℕ) : Prop :=
     ∃ (b : V) (p : H.Walk b a), p.IsPath ∧ ¬ p.Nil ∧
       (∀ v ∈ p.support, v ≠ b → v ∈ S) ∧ p.length = n
@@ -226,8 +227,8 @@ private lemma exists_terminal_path [Fintype V] (S : Set V) {a : V}
     refine ⟨hz.symm.toWalk.length, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hseed.length_lt, ?_⟩⟩
     refine ⟨z, hz.symm.toWalk, hseed, by simp, ?_, rfl⟩
     intro v hv hvz
-    simp [Adj.toWalk, hvz] at hv
-    exact hv ▸ haS
+    have hEq : v = a := by simpa [Adj.toWalk, hvz] using hv
+    exact hEq ▸ haS
   obtain ⟨n, hn, hmax⟩ := Finset.exists_max_image lengths id hnonempty
   obtain ⟨b, p, hp, hpn, hpS, hlen⟩ := (Finset.mem_filter.mp hn).2
   refine ⟨b, p, hp, hpn, hpS, ?_⟩
@@ -453,7 +454,8 @@ private theorem map_matching_card {W : Type*} [Finite W] {F : SimpleGraph W}
   apply Set.ncard_image_of_injective
   exact Sym2.map.injective f.injective
 
-private theorem induce_matching_map {S : Set V} {M : (H.induce S).Subgraph}
+omit [Fintype V] in
+private theorem induce_matching_map [Finite V] {S : Set V} {M : (H.induce S).Subgraph}
     (hM : M.IsMatching) :
     (M.map (Embedding.induce S).toHom).IsMatching ∧
     (M.map (Embedding.induce S).toHom).verts ⊆ S ∧
@@ -463,7 +465,8 @@ private theorem induce_matching_map {S : Set V} {M : (H.induce S).Subgraph}
     exact x.property
   · exact map_matching_card (Embedding.induce S) M
 
-private theorem induce_matching_comap {S : Set V} {M : H.Subgraph}
+omit [Fintype V] in
+private theorem induce_matching_comap [Finite V] {S : Set V} {M : H.Subgraph}
     (hM : M.IsMatching) (hMS : M.verts ⊆ S) :
     (M.comap (Embedding.induce S).toHom).IsMatching ∧
     (M.comap (Embedding.induce S).toHom).edgeSet.ncard = M.edgeSet.ncard := by
@@ -491,8 +494,10 @@ private theorem induce_matching_comap {S : Set V} {M : H.Subgraph}
           ⟨hvw.adj_sub, hvw⟩, rfl, rfl⟩
   exact ⟨hN, (map_matching_card f N).symm.trans (congrArg (fun M => M.edgeSet.ncard) hmap)⟩
 
+omit [Fintype V] in
 /-- Ambient supported form of the exact induced coloring and matching bridge. -/
-private theorem colorable_iff_supported_matching (hH : H.CliqueFree 3) (S : Set V) (j : ℕ) :
+private theorem colorable_iff_supported_matching [Finite V]
+    (hH : H.CliqueFree 3) (S : Set V) (j : ℕ) :
     (Hᶜ.induce S).Colorable j ↔
       ∃ M : H.Subgraph, M.IsMatching ∧ M.verts ⊆ S ∧ S.ncard ≤ j + M.edgeSet.ncard := by
   have hb := colorable_induce_iff_matching Hᶜ H rfl hH S j
@@ -503,9 +508,12 @@ private theorem colorable_iff_supported_matching (hH : H.CliqueFree 3) (S : Set 
     exact ⟨_, hm, hsub, hcard ▸ hn⟩
   · rintro ⟨M, hM, hsub, hcard⟩
     obtain ⟨hm, he⟩ := induce_matching_comap hM hsub
-    exact hb.mpr ⟨_, hm, by change S.ncard ≤ j + (M.comap (Embedding.induce S).toHom).edgeSet.ncard; rw [he]; exact hcard⟩
+    refine hb.mpr ⟨_, hm, ?_⟩
+    change S.ncard ≤ j + (M.comap (Embedding.induce S).toHom).edgeSet.ncard
+    rwa [he]
 
-private theorem exists_maximum_supported_matching (H : SimpleGraph V) (S : Set V) :
+omit [Fintype V] in
+private theorem exists_maximum_supported_matching [Finite V] (H : SimpleGraph V) (S : Set V) :
     ∃ M : H.Subgraph, M.IsMatching ∧ M.verts ⊆ S ∧
       ∀ N : H.Subgraph, N.IsMatching → N.verts ⊆ S → N.edgeSet.ncard ≤ M.edgeSet.ncard := by
   classical
@@ -517,9 +525,10 @@ private theorem exists_maximum_supported_matching (H : SimpleGraph V) (S : Set V
   obtain ⟨M, hm, hmax⟩ := Finset.exists_max_image s (fun M => M.edgeSet.ncard)
     ⟨⊥, by simpa only [s, Set.Finite.mem_toFinset] using hbot⟩
   have hM : M ∈ C := by simpa only [s, Set.Finite.mem_toFinset] using hm
-  exact ⟨M, hM.1, hM.2, fun N hn hns => hmax N (by simpa only [s, Set.Finite.mem_toFinset] using (show N ∈ C from ⟨hn, hns⟩))⟩
+  refine ⟨M, hM.1, hM.2, fun N hn hns => hmax N ?_⟩
+  simpa only [s, Set.Finite.mem_toFinset] using (show N ∈ C from ⟨hn, hns⟩)
 
-/-- The Hall condition stated as perfect cross matchings on every k-subset
+/-- The Hall condition stated as perfect cross matchings on every k - subset
 of the independent side of the complement. -/
 def HallPartition (H : SimpleGraph V) (k : ℕ) : Prop :=
   ∃ A : Set V, A.ncard = k ∧ H.IsIndepSet Aᶜ ∧
@@ -555,7 +564,7 @@ private theorem matching_size_of_extension (hH : H.CliqueFree 3)
     ∃ M : H.Subgraph, M.IsMatching ∧ M.edgeSet.ncard = k := by
   have he : (Hᶜ.induce (∅ : Set V)).Colorable k := Colorable.of_isEmpty _
   obtain ⟨_, S, _, hs, hcard⟩ := hp k ∅ he
-  have hs' : S.ncard = 2*k := by omega
+  have hs' : S.ncard = 2 * k := by omega
   obtain ⟨M, hM, _, hm⟩ := (colorable_iff_supported_matching hH S k).mp hs
   have hmax := matching_le_of_extension hH hp hM
   exact ⟨M, hM, by omega⟩
@@ -597,14 +606,15 @@ private theorem indep_card_le_colorable {A S : Set V} (hind : H.IsIndepSet A)
   exact (H.compl_adj _ _).mpr
     ⟨fun he => hne (Subtype.ext he), hind x.property y.property (fun he => hne (Subtype.ext he))⟩
 
-private theorem indep_colorable_one_per_vertex {Y : Set V} (j : ℕ) (hY : Y.ncard ≤ j) :
+omit [Fintype V] in
+private theorem indep_colorable_one_per_vertex [Finite V] {Y : Set V} (j : ℕ) (hY : Y.ncard ≤ j) :
     (Hᶜ.induce Y).Colorable j := by
   classical
   let := Fintype.ofFinite Y
   apply (Hᶜ.induce Y).colorable_of_fintype.mono
   simpa [Set.fintypeCard_eq_ncard] using hY
 
-private theorem hall_of_profile (hn : 2*k+2 ≤ Fintype.card V)
+private theorem hall_of_profile (hn : 2 * k + 2 ≤ Fintype.card V)
     (hp : Profile Hᶜ k) : H.CliqueFree 3 ∧ HallPartition H k := by
   have hp' := profile_iff_extension.mp hp
   have hH := triangleFree_of_extension hp'
@@ -616,7 +626,7 @@ private theorem hall_of_profile (hn : 2*k+2 ≤ Fintype.card V)
   refine ⟨hH, A, hA, hind, ?_⟩
   intro Y hY hYcard
   obtain ⟨_, S, hYS, hc, hS⟩ := hp' k Y (indep_colorable_one_per_vertex k hYcard.le)
-  have hSc : S.ncard = 2*k := by omega
+  have hSc : S.ncard = 2 * k := by omega
   obtain ⟨N, hN, hNS, hNc⟩ := (colorable_iff_supported_matching hH S k).mp hc
   have hmax := matching_le_of_extension hH hp' hN
   have hNk : N.edgeSet.ncard = k := by omega
@@ -638,12 +648,13 @@ private theorem hall_of_profile (hn : 2*k+2 ≤ Fintype.card V)
   · intro hy
     exact hxyCross.mpr (hY hy)
 
+omit [Fintype V] in
 /-- Inside the support of a perfect matching, any colorable set of order
 less than twice the number of colors can grow by one vertex. -/
-private theorem extend_one_inside_perfect_support (hH : H.CliqueFree 3)
+private theorem extend_one_inside_perfect_support [Finite V] (hH : H.CliqueFree 3)
     {P : H.Subgraph} (hP : P.IsMatching) {R S : Set V} (hPR : P.verts = R)
     (hSR : S ⊆ R) {j : ℕ} (hc : (Hᶜ.induce S).Colorable j)
-    (hsmall : S.ncard < 2*j) (hR : 2*j ≤ R.ncard) :
+    (hsmall : S.ncard < 2 * j) (hR : 2 * j ≤ R.ncard) :
     ∃ x ∈ R, x ∉ S ∧ (Hᶜ.induce (insert x S)).Colorable j := by
   classical
   obtain ⟨M, hM, hMS, hmax⟩ := exists_maximum_supported_matching H S
@@ -697,9 +708,10 @@ private theorem extend_one_inside_perfect_support (hH : H.CliqueFree 3)
       rw [hM'card]
       omega
 
-private theorem colorable_order_le_twice (hH : H.CliqueFree 3)
+omit [Fintype V] in
+private theorem colorable_order_le_twice [Finite V] (hH : H.CliqueFree 3)
     {S : Set V} {j : ℕ} (hc : (Hᶜ.induce S).Colorable j) :
-    S.ncard ≤ 2*j := by
+    S.ncard ≤ 2 * j := by
   obtain ⟨M, hM, hMS, hMc⟩ := (colorable_iff_supported_matching hH S j).mp hc
   have hle := Set.ncard_le_ncard hMS
   rw [matching_verts_ncard hM] at hle
@@ -713,20 +725,22 @@ private theorem subset_union_inter_compl (S A : Set V) :
   · exact Or.inl ha
   · exact Or.inr ⟨hv, ha⟩
 
-private theorem card_union_with_compl_subset {A Y : Set V} (hY : Y ⊆ Aᶜ) :
+omit [Fintype V] in
+private theorem card_union_with_compl_subset [Finite V] {A Y : Set V} (hY : Y ⊆ Aᶜ) :
     (A ∪ Y).ncard = A.ncard + Y.ncard :=
   Set.ncard_union_eq (Set.disjoint_left.mpr (fun _ ha hy => hY hy ha))
 
-private theorem union_card_and_matching {A Y : Set V} {P : H.Subgraph}
+omit [Fintype V] in
+private theorem union_card_and_matching [Finite V] {A Y : Set V} {P : H.Subgraph}
     (hY : Y ⊆ Aᶜ) (hA : A.ncard = k) (hYc : Y.ncard = k)
     (hP : P.IsMatching) (hPR : P.verts = A ∪ Y) :
-    (A ∪ Y).ncard = 2*k ∧ P.edgeSet.ncard = k := by
+    (A ∪ Y).ncard = 2 * k ∧ P.edgeSet.ncard = k := by
   have hc := card_union_with_compl_subset hY
   have hm := matching_verts_ncard hP
   rw [hPR] at hm
   omega
 
-private theorem profile_of_hall (hH : H.CliqueFree 3) (hn : 2*k+2 ≤ Fintype.card V)
+private theorem profile_of_hall (hH : H.CliqueFree 3) (hn : 2 * k + 2 ≤ Fintype.card V)
     (hh : HallPartition H k) : Profile Hᶜ k := by
   classical
   obtain ⟨A, hA, hind, hcross⟩ := hh
@@ -744,7 +758,7 @@ private theorem profile_of_hall (hH : H.CliqueFree 3) (hn : 2*k+2 ≤ Fintype.ca
     obtain ⟨P, hP, hPR, _⟩ := hcross Y hY hYc
     have hR := (union_card_and_matching hY hA hYc hP hPR).1
     have hSR := (subset_union_inter_compl S A).trans (Set.union_subset_union_right A hSY)
-    have hSc : S.ncard = 2*j := by
+    have hSc : S.ncard = 2 * j := by
       by_contra hne
       obtain ⟨x, _, hxS, hx⟩ := extend_one_inside_perfect_support hH hP hPR hSR hc
         (by omega) (by omega)
@@ -767,17 +781,18 @@ private theorem profile_of_hall (hH : H.CliqueFree 3) (hn : 2*k+2 ≤ Fintype.ca
     have hEq : S = A ∪ Y := Set.Subset.antisymm hSR (hS.2 hcolor hSR)
     rw [hEq, hR]
     dsimp [m] at hYc
+    omega
 
 /-- The finite published sequence, indexed from 1 to the chromatic number. -/
 def PaperSequence (G : SimpleGraph V) (k : ℕ) : Prop :=
   G.chromaticNumber = (↑(Fintype.card V - k) : ℕ∞) ∧
     ∀ (j : ℕ), 1 ≤ j → j ≤ Fintype.card V - k → ∀ S : Set V,
       Maximal (fun S => (G.induce S).Colorable j) S →
-        S.ncard = if j ≤ k then 2*j else j+k
+        S.ncard = if j ≤ k then 2 * j else j + k
 
 /-- The saturated profile and the paper's finite sequence express the same
 well-hued condition on the stated order range. -/
-private theorem profile_iff_paper_sequence (hn : 2*k+2 ≤ Fintype.card V) :
+private theorem profile_iff_paper_sequence (hn : 2 * k + 2 ≤ Fintype.card V) :
     Profile G k ↔ PaperSequence G k := by
   classical
   let n := Fintype.card V
@@ -787,23 +802,23 @@ private theorem profile_iff_paper_sequence (hn : 2*k+2 ≤ Fintype.card V) :
   constructor
   · intro hp
     have he := profile_iff_extension.mp hp
-    obtain ⟨_, S, _, hS, hc⟩ := he (n-k) ∅ (Colorable.of_isEmpty _)
+    obtain ⟨_, S, _, hS, hc⟩ := he (n - k) ∅ (Colorable.of_isEmpty _)
     have hc' : S.ncard = n := by dsimp [n] at *; omega
     have hS' : S = Set.univ := Set.eq_of_subset_of_ncard_le (Set.subset_univ S) (by omega)
-    have hfull : G.Colorable (n-k) :=
+    have hfull : G.Colorable (n - k) :=
       (colorable_congr G.induceUnivIso).mp (hS' ▸ hS)
-    have hnfull : ¬ G.Colorable (n-k-1) := by
+    have hnfull : ¬ G.Colorable (n - k - 1) := by
       intro hc
       have h := (he _ Set.univ ((colorable_congr G.induceUnivIso).mpr hc)).1
       dsimp [n] at *
       omega
-    have hchr := (chromaticNumber_eq_iff_colorable_not_colorable (G := G) (n := n-k-1)).mpr
+    have hchr := (chromaticNumber_eq_iff_colorable_not_colorable (G := G) (n := n - k - 1)).mpr
       ⟨hnk.symm ▸ hfull, hnfull⟩
     refine ⟨?_, ?_⟩
     · calc
-        G.chromaticNumber = (↑(n-k-1) : ℕ∞) + 1 := hchr
-        _ = ↑(n-k-1+1) := by norm_cast
-        _ = ↑(n-k) := congrArg (fun x : ℕ => (x : ℕ∞)) hnk
+        G.chromaticNumber = (↑(n - k - 1) : ℕ∞) + 1 := hchr
+        _ = ↑(n - k - 1 + 1) := by norm_cast
+        _ = ↑(n - k) := congrArg (fun x : ℕ => (x : ℕ∞)) hnk
     · intro j hj hjn T hT
       have h := hp j T hT
       split <;> dsimp [n] at * <;> omega
@@ -814,10 +829,10 @@ private theorem profile_iff_paper_sequence (hn : 2*k+2 ≤ Fintype.card V) :
       have hS' : S = ∅ := Set.eq_empty_iff_forall_notMem.mpr
         (fun v hv => hem.false ⟨v, hv⟩)
       simp [hS']
-    · by_cases hj : j ≤ n-k
+    · by_cases hj : j ≤ n - k
       · have h := hseq j (by omega) hj S hS
         split at h <;> dsimp [n] at * <;> omega
-      · have hfull : G.Colorable (n-k) :=
+      · have hfull : G.Colorable (n - k) :=
           chromaticNumber_le_iff_colorable.mp (by rw [hchr])
         have hU : (G.induce Set.univ).Colorable j :=
           (colorable_congr G.induceUnivIso).mpr (hfull.mono (by omega))
