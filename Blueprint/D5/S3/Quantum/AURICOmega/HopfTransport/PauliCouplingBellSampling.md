@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingBellSamplin
 
 *Commentary.*
 
-Consider a normalized law on the four Bell input labels relative to the singlet. For every fixed two-qubit channel and either directed Pauli cycle, one nonnegative table matches the two local laws, the Bell input-output XOR law, and the three signed readouts exactly when the Bell input law is uniform.
+Consider a normalized law on the four Bell input labels relative to the singlet. Uniformity is equivalent to a guarantee that holds for every two-qubit channel and each directed Pauli cycle. For every such channel and cycle, there exists a nonnegative table matching the two local laws, the Bell input-output XOR law, and all three signed readouts.
 
 For a nonuniform law, choose a nonidentity axis t for which the Bell half-pair {I,t} has mass different from one half. The fixed channel averages two same-axis product rotations with simultaneous angle reversal. Both local laws are uniform on {I,t}, and the Bell zero-difference mass q(0) equals the input mass of that half-pair.
 
