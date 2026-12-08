@@ -57,7 +57,7 @@ private theorem inside (p r : Ray) (b : Batch) (k : ℕ) (step : BinaryRayTrace.
       obtain ⟨rfl,rfl⟩ := step
       simp [walk,e,ones_prefix q (peel_positive p q d e) k bound]
 
-private theorem diagonal_walk (k : ℕ) (p : Ray) (h : ProjectiveRayTerminal.balanced p) :
+theorem diagonal_walk (k : ℕ) (p : Ray) (h : ProjectiveRayTerminal.balanced p) :
     walk k p=some (List.replicate k 0,p) := by
   induction k with
   | zero => rfl
@@ -73,7 +73,7 @@ private theorem finish_spec (n : ℕ) (p : Ray)
     · simp [finish,bal,Observation.view,diagonal_walk _ _ bal]
     · simp [finish,bal,walk,h.resolve_left bal]
 
-private theorem join (a n : ℕ) (p q : Ray) (w : Word) (h : walk a p=some (w,q)) :
+theorem join (a n : ℕ) (p q : Ray) (w : Word) (h : walk a p=some (w,q)) :
     walk (a+n) p=(walk n q).map (fun t => (w++t.1,t.2)) := by
   induction a generalizing p w with
   | zero => cases h; simp

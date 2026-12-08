@@ -13,7 +13,7 @@ open IntervalBlueprintSlots SortedRayRecords SparsePinnedRay IntervalSlotReader
 open SparseSlotOrientations IntervalTape BoxWitnessSearch FreeSlotPolynomial
 set_option autoImplicit false
 
-private theorem nextRead (n : ℕ) (p : Ray) :
+theorem nextRead (n : ℕ) (p : Ray) :
     observe (n+1) p=(peel p).bind (fun v => (observe n v.2).map (v.1 :: ·)) := by
   unfold observe
   rw [walk]
