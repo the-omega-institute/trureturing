@@ -41,47 +41,47 @@ internal sealed class WellHuedTutteExposureDocument : IScribeDocumentDefinition
 
     private static Formula MatchingCount()
     {
-        var m = Id("M");
-        return Scope("Finite", All("M", Call("Subgraph", Id("H")), Imp(Call("IsMatching", m),
+        var m = Ident("M");
+        return Scope("Finite", All("M", Call("Subgraph", Ident("H")), Imp(Call("IsMatching", m),
             Eq(Call("ncard", Call("verts", m)), Mul(D(2), EdgeCount(m))))));
     }
 
     private static Formula TightCount()
     {
-        var h = Id("H");
-        var a = Id("A");
+        var h = Ident("H");
+        var a = Ident("A");
         var deleted = Call("deleteVerts", Call("topSubgraph", h), a);
-        return MatchingScope(Some("A", Call("Set", Id("V")),
+        return MatchingScope(Some("A", Call("Set", Ident("V")),
             Eq(Call("ncard", Call("oddComponents", Call("coe", deleted))),
-                Add(Call("ncard", a), Deficiency()))));
+                Add(Call("ncard", a), P(Deficiency())))));
     }
 
     private static Formula Exposure()
     {
-        var h = Id("H");
-        var k = Id("k");
-        var r = Id("r");
-        var t = Id("T");
-        var m = Id("M");
-        var n = Id("N");
+        var h = Ident("H");
+        var k = Ident("k");
+        var r = Ident("r");
+        var t = Ident("T");
+        var m = Ident("M");
+        var n = Ident("N");
         var eligible = Some("M", Call("Subgraph", h), And(Call("IsMatching", m),
             And(Call("subset", Call("verts", m), Call("compl", t)), Le(k, Add(EdgeCount(m), D(1))))));
         var exposed = Some("N", Call("Subgraph", h), And(Call("IsMatching", n),
             And(Eq(EdgeCount(n), k), Le(r, Call("ncard", Call("diff", t, Call("verts", n)))))));
-        return Scope(null, All("k", Id("Nat"), All("r", Id("Nat"),
-            Iff(Call("SimultaneousExposure", h, k, r), All("T", Call("Set", Id("V")),
-                Imp(Eq(Call("ncard", t), Add(r, D(1))), Imp(eligible, exposed))))));
+        return Scope(null, All("k", Ident("Nat"), All("r", Ident("Nat"),
+            Iff(Call("SimultaneousExposure", h, k, r), All("T", Call("Set", Ident("V")),
+                Imp(Eq(Call("ncard", t), Add(r, D(1))), Imp(eligible, exposed)))))));
     }
 
     private static Formula Barrier()
     {
-        var v = Id("V");
-        var h = Id("H");
-        var k = Id("k");
-        var a = Id("A");
-        var n = Id("N");
-        var x = Id("x");
-        var y = Id("y");
+        var v = Ident("V");
+        var h = Ident("H");
+        var k = Ident("k");
+        var a = Ident("A");
+        var n = Ident("N");
+        var x = Ident("x");
+        var y = Ident("y");
         var b = Call("compl", a);
         var cross = All("x", v, All("y", v, Imp(Call("Adj", n, x, y),
             Iff(Call("mem", x, a), Call("mem", y, b)))));
@@ -95,26 +95,27 @@ internal sealed class WellHuedTutteExposureDocument : IScribeDocumentDefinition
 
     private static Formula MatchingScope(Formula body)
     {
-        var m = Id("M");
-        var n = Id("N");
-        var k = Id("k");
-        var subgraph = Call("Subgraph", Id("H"));
+        var m = Ident("M");
+        var n = Ident("N");
+        var k = Ident("k");
+        var subgraph = Call("Subgraph", Ident("H"));
         var maximum = All("N", subgraph, Imp(Call("IsMatching", n), Le(EdgeCount(n), k)));
-        return Scope("Fintype", All("k", Id("Nat"), All("M", subgraph,
+        return Scope("Fintype", All("k", Ident("Nat"), All("M", subgraph,
             Imp(Call("IsMatching", m), Imp(Eq(EdgeCount(m), k),
                 Imp(maximum, Imp(Le(D(2), Deficiency()), body)))))));
     }
 
     private static Formula Scope(string? instance, Formula body)
     {
-        var v = Id("V");
+        var v = Ident("V");
         var graph = All("H", Call("SimpleGraph", v), body);
-        return All("V", Id("Type"), instance is null ? graph :
+        return All("V", Ident("Type"), instance is null ? graph :
             Seq(OpenBracket, Call(instance, v), CloseBracket, Sp, graph));
     }
 
     private static Formula EdgeCount(Formula m) => Call("ncard", Call("edgeSet", m));
-    private static Formula Deficiency() => Sub(Call("card", Id("V")), Mul(D(2), Id("k")));
+    private static Formula Deficiency() => Sub(Call("card", Ident("V")), Mul(D(2), Ident("k")));
+    private static Formula Ident(string name) => FormulaDsl.Id(name);
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
     private static Formula All(string name, Formula type, Formula body) =>
