@@ -149,9 +149,9 @@ private theorem card_boardMatching_modEq_two_det (z : FaceCell p q) :
       2 * ((4 : ℤ) • (1 : Matrix (LiveFace z) (LiveFace z) ℤ) -
         (puncturedGrid z).adjMatrix ℤ).det [ZMOD 8] := by
   let faces := (Fintype.equivFin (LiveFace z)).symm
-  let rows (S : ByunFiberCongruence.SquareLabels z) :=
+  let rows (S : ByunGramCauchyBinet.SquareLabels z) :=
     (Finset.equivFinOfCardEq (s := S.val) S.property).symm
-  let primalRows (S : ByunFiberCongruence.SquareLabels z) :
+  let primalRows (S : ByunGramCauchyBinet.SquareLabels z) :
       Primal p q ≃ ↥(S.valᶜ : Finset (Black p q)) := by
     refine (Fintype.equivFin (Primal p q)).trans
       (Finset.equivFinOfCardEq (s := S.valᶜ) ?_).symm
@@ -166,8 +166,8 @@ private theorem card_boardMatching_modEq_two_det (z : FaceCell p q) :
     (fun S => ByunMinorConstantBridge.hPrimalConstant S (rows S) faces (primalRows S))
     (fun S => ByunMinorConstantBridge.hDualDet S (rows S) faces)
   have hsum :
-      (∑ S : ByunFiberCongruence.SquareLabels z,
-        (ByunFiberCongruence.groundedMinor S (rows S) faces).det ^ 2) =
+      (∑ S : ByunGramCauchyBinet.SquareLabels z,
+        (ByunGramCauchyBinet.groundedMinor S (rows S) faces).det ^ 2) =
       ∑ S : ByunGramCauchyBinet.SquareLabels z, ByunGramCauchyBinet.groundedMinorWeight S := by
     refine Finset.sum_congr rfl fun S _ => ?_
     exact ByunGramCauchyBinet.groundedMinor_det_sq_eq_weight S (rows S) faces

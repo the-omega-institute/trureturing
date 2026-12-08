@@ -16,6 +16,7 @@ namespace ByunMatchingIncidenceBridge
 set_option autoImplicit false
 
 open ByunAssignmentFibers ByunFiberCongruence ByunGridEncoding
+open ByunGramCauchyBinet (SquareLabels)
 open scoped BigOperators Matrix
 
 noncomputable section
@@ -273,6 +274,7 @@ namespace ByunMinorConstantBridge
 set_option autoImplicit false
 
 open ByunAssignmentFibers ByunFiberCongruence ByunGridEncoding
+open ByunGramCauchyBinet (SquareLabels groundedMinor)
 open scoped BigOperators Matrix
 
 noncomputable section
@@ -322,29 +324,29 @@ private theorem sum_faceIndicator (faces : FaceIndex z ≃ BoundedFacesExceptHol
       simp only [htest, ite_mul, one_mul, zero_mul, faceValue, extendHole, dite_eq_left hf]
       exact Finset.sum_ite_eq_of_mem Finset.univ k x (Finset.mem_univ k)
 
-private theorem binaryMinor_apply (S : ByunFiberCongruence.SquareLabels z) (rows : FaceIndex z ≃ ↥S.val)
+private theorem binaryMinor_apply (S : SquareLabels z) (rows : FaceIndex z ≃ ↥S.val)
     (faces : FaceIndex z ≃ BoundedFacesExceptHole z) (i j : FaceIndex z) :
-    (Int.castRingHom 𝔽₂).mapMatrix (ByunFiberCongruence.groundedMinor S rows faces) i j =
+    (Int.castRingHom 𝔽₂).mapMatrix (groundedMinor S rows faces) i j =
       (if (dualEnds (rows i).val).1 = some (faces j).val then 1 else 0) +
       (if (dualEnds (rows i).val).2 = some (faces j).val then 1 else 0) := by
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, ByunFiberCongruence.groundedMinor,
+  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, groundedMinor,
     Matrix.submatrix_apply, ByunGroundedGram.groundedIncidence, Matrix.of_apply,
     map_sub, apply_ite, map_one, map_zero, CharTwo.sub_eq_add]
   by_cases hr : (dualEnds (rows i).val).2 = some (faces j).val <;> simp [hr]
 
-private theorem binaryMinor_mulVec (S : ByunFiberCongruence.SquareLabels z) (rows : FaceIndex z ≃ ↥S.val)
+private theorem binaryMinor_mulVec (S : SquareLabels z) (rows : FaceIndex z ≃ ↥S.val)
     (faces : FaceIndex z ≃ BoundedFacesExceptHole z) (x : FaceIndex z → 𝔽₂)
     (i : FaceIndex z) :
-    ((Int.castRingHom 𝔽₂).mapMatrix (ByunFiberCongruence.groundedMinor S rows faces) *ᵥ x) i =
+    ((Int.castRingHom 𝔽₂).mapMatrix (groundedMinor S rows faces) *ᵥ x) i =
       faceBoundary (extendHole faces x) (rows i).val := by
   simp only [Matrix.mulVec_apply_eq_sum, binaryMinor_apply, add_mul, Finset.sum_add_distrib,
     faceBoundary_apply]
   exact congrArg₂ (· + ·) (sum_faceIndicator faces x (dualEnds (rows i).val).1)
     (sum_faceIndicator faces x (dualEnds (rows i).val).2)
 
-private theorem binaryMinor_kernel_iff (S : ByunFiberCongruence.SquareLabels z) (rows : FaceIndex z ≃ ↥S.val)
+private theorem binaryMinor_kernel_iff (S : SquareLabels z) (rows : FaceIndex z ≃ ↥S.val)
     (faces : FaceIndex z ≃ BoundedFacesExceptHole z) (x : FaceIndex z → 𝔽₂) :
-    (Int.castRingHom 𝔽₂).mapMatrix (ByunFiberCongruence.groundedMinor S rows faces) *ᵥ x = 0 ↔
+    (Int.castRingHom 𝔽₂).mapMatrix (groundedMinor S rows faces) *ᵥ x = 0 ↔
       extendHole faces x ∈ FacePotentialKernel S.val := by
   rw [mem_facePotentialKernel_iff]
   constructor
@@ -357,10 +359,10 @@ private theorem binaryMinor_kernel_iff (S : ByunFiberCongruence.SquareLabels z) 
     exact hx (rows i).val (rows i).property
 
 /-- The binary grounded minor is nonsingular exactly when the dual nullity is zero. -/
-theorem hDualDet (S : ByunFiberCongruence.SquareLabels z) (rows : FaceIndex z ≃ ↥S.val)
+theorem hDualDet (S : SquareLabels z) (rows : FaceIndex z ≃ ↥S.val)
     (faces : FaceIndex z ≃ BoundedFacesExceptHole z) :
     dualNullity S = 0 ↔
-      ((Int.castRingHom 𝔽₂).mapMatrix (ByunFiberCongruence.groundedMinor S rows faces)).det ≠ 0 := by
+      ((Int.castRingHom 𝔽₂).mapMatrix (groundedMinor S rows faces)).det ≠ 0 := by
   change Module.finrank 𝔽₂ (HoleFacePotentialKernel S.val z) = 0 ↔ _
   rw [Submodule.finrank_eq_zero, Submodule.eq_bot_iff]
   constructor
@@ -397,37 +399,12 @@ theorem hDualDet (S : ByunFiberCongruence.SquareLabels z) (rows : FaceIndex z �
     funext f
     simp [extendHole]
 
-private theorem dualSupported_of_det (S : ByunFiberCongruence.SquareLabels z) (rows : FaceIndex z ≃ ↥S.val)
-    (faces : FaceIndex z ≃ BoundedFacesExceptHole z)
-    (hdet : (ByunFiberCongruence.groundedMinor S rows faces).det ≠ 0) :
-    Nonempty (DualSupported z S.val) := by
-  classical
-  rw [Matrix.det_apply] at hdet
-  obtain ⟨σ, _, hσ⟩ := Finset.exists_ne_zero_of_sum_ne_zero hdet
-  have hentry (i : FaceIndex z) : ByunFiberCongruence.groundedMinor S rows faces i (σ.symm i) ≠ 0 := by
-    intro hi
-    have hzero : (∏ j, ByunFiberCongruence.groundedMinor S rows faces (σ j) j) = 0 :=
-      Finset.prod_eq_zero (Finset.mem_univ (σ.symm i)) (by
-        simpa only [σ.apply_symm_apply] using hi)
-    exact hσ (by rw [hzero, smul_zero])
-  let f := rows.symm.trans (σ.symm.trans faces)
-  refine ⟨⟨f, ?_⟩⟩
-  intro e
-  change (dualEnds e.val).1 = some (faces (σ.symm (rows.symm e))).val ∨
-    (dualEnds e.val).2 = some (faces (σ.symm (rows.symm e))).val
-  by_contra h
-  obtain ⟨hl, hr⟩ := not_or.mp h
-  apply hentry (rows.symm e)
-  simp only [ByunFiberCongruence.groundedMinor, Matrix.submatrix_apply,
-    ByunGroundedGram.groundedIncidence, Matrix.of_apply, Equiv.apply_symm_apply,
-    hl, hr, ite_false, sub_zero]
-
 private def edgeCoordinates {T : Finset (Black p q)} (rows : Primal p q ≃ ↥T) :
     (Primal p q → 𝔽₂) ≃ₗ[𝔽₂] (↥T →₀ 𝔽₂) :=
   (LinearEquiv.funCongrLeft 𝔽₂ 𝔽₂ rows.symm).trans
     (Finsupp.linearEquivFunOnFinite 𝔽₂ 𝔽₂ ↥T).symm
 
-private theorem primalTranspose_apply (S : ByunFiberCongruence.SquareLabels z)
+private theorem primalTranspose_apply (S : SquareLabels z)
     (rows : Primal p q ≃ ↥(S.valᶜ : Finset (Black p q))) (w : Primal p q → 𝔽₂) :
     ((primalMatrix S rows)ᵀ).mulVecLin w =
       restrictedPrimalDivergence S.valᶜ (edgeCoordinates rows w) := by
@@ -458,7 +435,7 @@ private theorem primalTranspose_apply (S : ByunFiberCongruence.SquareLabels z)
       intro e _ he
       simp only [term, extendBlack_apply_notMem T a e he, ite_self, add_zero]
 
-private theorem primalTranspose_finrank (S : ByunFiberCongruence.SquareLabels z)
+private theorem primalTranspose_finrank (S : SquareLabels z)
     (rows : Primal p q ≃ ↥(S.valᶜ : Finset (Black p q))) :
     Module.finrank 𝔽₂ (LinearMap.ker ((primalMatrix S rows)ᵀ).mulVecLin) =
       primalNullity S := by
@@ -473,29 +450,18 @@ private theorem primalTranspose_finrank (S : ByunFiberCongruence.SquareLabels z)
   have hdim := (e.ofSubmodule' (EvenEdgesOn S.valᶜ)).finrank_eq
   rwa [hker] at hdim
 
-private theorem square_ker_finrank_eq_transpose {ι : Type*} [Fintype ι]
-    (A : Matrix ι ι 𝔽₂) :
-    Module.finrank 𝔽₂ (LinearMap.ker A.mulVecLin) =
-      Module.finrank 𝔽₂ (LinearMap.ker (Aᵀ).mulVecLin) := by
-  have hA := A.mulVecLin.finrank_range_add_finrank_ker
-  have hAT := (Aᵀ).mulVecLin.finrank_range_add_finrank_ker
-  change A.rank + Module.finrank 𝔽₂ (LinearMap.ker A.mulVecLin) = _ at hA
-  change (Aᵀ).rank + Module.finrank 𝔽₂ (LinearMap.ker (Aᵀ).mulVecLin) = _ at hAT
-  rw [Matrix.rank_transpose] at hAT
-  exact Nat.add_left_cancel (hA.trans hAT.symm)
-
 /-- In the zero-dual-nullity case, the primal right kernel consists of constants. -/
-theorem hPrimalConstant (S : ByunFiberCongruence.SquareLabels z)
+theorem hPrimalConstant (S : SquareLabels z)
     (rows : FaceIndex z ≃ ↥S.val)
     (faces : FaceIndex z ≃ BoundedFacesExceptHole z)
     (primalRows : Primal p q ≃ ↥(S.valᶜ : Finset (Black p q)))
     (hd : dualNullity S = 0)
     (x : Primal p q → 𝔽₂) (hx : primalMatrix S primalRows *ᵥ x = 0) :
     ∀ i j, x i = x j := by
-  have hIntDet : (ByunFiberCongruence.groundedMinor S rows faces).det ≠ 0 := by
+  have hIntDet : (groundedMinor S rows faces).det ≠ 0 := by
     intro h
     apply (hDualDet S rows faces).1 hd
-    rw [← (Int.castRingHom 𝔽₂).map_det (ByunFiberCongruence.groundedMinor S rows faces),
+    rw [← (Int.castRingHom 𝔽₂).map_det (groundedMinor S rows faces),
       h, map_zero]
   obtain ⟨dual⟩ := dualSupported_of_det S rows faces hIntDet
   have hRoot :=
@@ -507,7 +473,8 @@ theorem hPrimalConstant (S : ByunFiberCongruence.SquareLabels z)
     exact hdim.symm
   let A := primalMatrix S primalRows
   have hdim : Module.finrank 𝔽₂ (LinearMap.ker A.mulVecLin) = 1 :=
-    (square_ker_finrank_eq_transpose A).trans ((primalTranspose_finrank S primalRows).trans hPrimal)
+    (ByunMatchingIncidenceBridge.finrank_transpose_ker_eq A (Equiv.refl _)).symm.trans
+      ((primalTranspose_finrank S primalRows).trans hPrimal)
   have hOne : (1 : Primal p q → 𝔽₂) ∈ LinearMap.ker A.mulVecLin := by
     apply LinearMap.mem_ker.mpr
     change primalMatrix S primalRows *ᵥ (1 : Primal p q → 𝔽₂) = 0

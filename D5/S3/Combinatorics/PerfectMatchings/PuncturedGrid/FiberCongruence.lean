@@ -313,26 +313,15 @@ private theorem card_modEq_two_sum_det_sq {ι Total : Type*} [Fintype ι]
   exact hsum
 
 open ByunAssignmentFibers ByunGridEncoding
+open ByunGramCauchyBinet (SquareLabels groundedMinor)
 
 variable {p q : ℕ}
-
-/-- The label sets indexing the square grounded incidence minors. -/
-abbrev SquareLabels (z : FaceCell p q) :=
-  {S : Finset (Black p q) // S.card = Fintype.card (BoundedFacesExceptHole z)}
 
 private noncomputable def assignmentPartition (z : FaceCell p q) :
     (Σ S : SquareLabels z, AssignmentFiber z S.val) ≃ TailAssignment z :=
   Equiv.sigmaSubtypeFiberEquiv (rightLabels (z := z))
     (fun S => S.card = Fintype.card (BoundedFacesExceptHole z)) fun a =>
       card_rightLabels_eq_faces (show AssignmentFiber z (rightLabels a) from ⟨a, rfl⟩)
-
-/-- Reindex a square grounded incidence minor by a common finite type. -/
-def groundedMinor {z : FaceCell p q} (S : SquareLabels z)
-    (rows : Fin (Fintype.card (BoundedFacesExceptHole z)) ≃ ↥S.val)
-    (faces : Fin (Fintype.card (BoundedFacesExceptHole z)) ≃ BoundedFacesExceptHole z) :
-    Matrix (Fin (Fintype.card (BoundedFacesExceptHole z)))
-      (Fin (Fintype.card (BoundedFacesExceptHole z))) ℤ :=
-  (ByunGroundedGram.groundedIncidence z).submatrix (fun i => (rows i).val) faces
 
 noncomputable abbrev primalNullity {z : FaceCell p q} (S : SquareLabels z) :=
   Module.finrank (ZMod 2) (EvenEdgesOn S.valᶜ)
@@ -418,6 +407,12 @@ private noncomputable def minorSupportEquiv :
     · intro h i
       apply (minor_entry S rows faces i (σ i)).1.mpr
       simpa only [Equiv.equivCongr_apply_apply, Equiv.symm_apply_apply] using h (rows i)
+
+/-- A grounded incidence minor with nonzero determinant supplies a supported dual bijection. -/
+theorem dualSupported_of_det (hdet : (groundedMinor S rows faces).det ≠ 0) :
+    Nonempty (DualSupported z S.val) := by
+  obtain ⟨σ⟩ := exists_supported_perm _ hdet
+  exact ⟨minorSupportEquiv S rows faces σ⟩
 
 end GridMinors
 
@@ -615,10 +610,9 @@ theorem card_boardMatching_modEq_two_sum_det_sq (z : FaceCell p q)
       intro h
       apply (hDualDet S).1 hd
       rw [← (Int.castRingHom (ZMod 2)).map_det (groundedMinor S (rows S) faces), h, map_zero]
-    obtain ⟨σ⟩ := exists_supported_perm _ hdet
-    obtain ⟨a⟩ := primal_nonempty_of_constant_kernel S (primalRows S) (hPrimalConstant S hd)
-    exact ⟨(fiberEquiv z S.val).symm
-      (a, minorSupportEquiv S (rows S) faces σ)⟩
+    obtain ⟨dual⟩ := dualSupported_of_det S (rows S) faces hdet
+    obtain ⟨primal⟩ := primal_nonempty_of_constant_kernel S (primalRows S) (hPrimalConstant S hd)
+    exact ⟨(fiberEquiv z S.val).symm (primal, dual)⟩
   have hDet (S : SquareLabels z) :
       (groundedMinor S (rows S) faces).det ^ 2 = if dualNullity S = 0 then 1 else 0 := by
     by_cases hd : dualNullity S = 0

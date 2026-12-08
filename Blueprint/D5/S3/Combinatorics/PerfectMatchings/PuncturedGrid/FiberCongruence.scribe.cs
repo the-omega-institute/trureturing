@@ -23,15 +23,6 @@ internal sealed class FiberCongruenceDocument : IScribeDocumentDefinition
                 + "labels in S onto the bounded faces other than z that send each label to one of its two dual "
                 + "endpoints.",
                 DescribeRole.Definition),
-            Node("square-labels", "Label sets of a square dual minor", "SquareLabels",
-                "For each z, take the finite subsets of black labels of cardinality equal to the number of "
-                + "bounded faces other than z.",
-                DescribeRole.Definition),
-            Node("grounded-minor", "Grounded minor for a matching fiber", "groundedMinor",
-                "For a square label set S and bijective enumerations of its labels and of the bounded faces "
-                + "other than z by the same initial finite ordinal, restrict the integer grounded incidence "
-                + "matrix to those rows and columns in the given orders.",
-                DescribeRole.Definition),
             Node("primal-nullity", "Primal nullity of a label set", "primalNullity",
                 "For a square label set S, this is the dimension over the field with two elements of "
                 + "EvenEdgesOn on the complement of S.",
@@ -55,6 +46,12 @@ internal sealed class FiberCongruenceDocument : IScribeDocumentDefinition
                 + "two elements of the indicators that the column is the first or the second primal endpoint of "
                 + "its row's label.",
                 DescribeRole.Definition),
+            Node("dual-supported-of-det", "A nonzero grounded minor gives a supported dual bijection", "dualSupported_of_det",
+                "For each square label set S and each pair of row and live face enumerations, a nonzero "
+                + "integer determinant of the grounded incidence minor from GroundedGram implies that "
+                + "DualSupported z S is inhabited. A nonzero determinant term supplies a supported "
+                + "permutation, which the enumerations transport to the labels and live faces.",
+                DescribeRole.Theorem),
             Node("card-board-matching-mod-eq-two-sum-det-sq", "Matching count from the grounded row minors", "card_boardMatching_modEq_two_sum_det_sq",
                 "Fix a hole z. Choose a bijective enumeration for every square set of dual labels S, one for "
                 + "the remaining bounded faces, and a bijection from the primal vertices to the complementary "

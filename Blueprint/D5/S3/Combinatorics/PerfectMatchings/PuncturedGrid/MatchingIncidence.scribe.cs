@@ -27,13 +27,15 @@ internal sealed class MatchingIncidenceDocument : IScribeDocumentDefinition
             Node("h-dual-det", "Dual nullity zero and an invertible binary minor", "hDualDet",
                 "For every square label set S and bijective enumerations of its labels and the remaining faces "
                 + "by the finite face index type, dualNullity S is zero exactly when the determinant of the "
-                + "entrywise reduction of groundedMinor modulo two is nonzero.",
+                + "entrywise reduction of GroundedGram's groundedMinor modulo two is nonzero.",
                 DescribeRole.Theorem),
             Node("h-primal-constant", "Dual nullity zero forces a constant primal kernel", "hPrimalConstant",
                 "For a square label set S, take any bijective row and face enumerations for the dual minor and "
                 + "any bijection from the primal vertices to the complementary labels for the primal matrix. If "
                 + "dualNullity S is zero, every binary vector killed by that primal matrix takes the same value "
-                + "at all primal vertices.",
+                + "at all primal vertices. The nonzero determinant gives a supported dual bijection "
+                + "by dualSupported_of_det. Equality of the transpose kernel dimensions then transfers "
+                + "the primal nullity to the right kernel.",
                 DescribeRole.Theorem)),
         []));
 
