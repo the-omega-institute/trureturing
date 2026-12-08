@@ -590,6 +590,53 @@ actual nonflat triangles and exterior boundary rank at least six.
 
 [Proof, independent review and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7507135686)
 
+### A unique full-side nonflat triangle at boundary rank six
+
+Suppose exactly one actual nonflat neighbour triangle has
+three nonflat sides. If its periods span a plane, the actual
+triangle cocycles give one common potential on the union of
+the three original open side localizations. Their three closed
+differences have a sum of zero and share an auxiliary coherent
+cone. The six effective slots have class rank at most two,
+lift rank at most five and pure-area rank at least three.
+
+If two triangle differences have independent classes, extend
+them to a lift basis by three ordinary slots. The two-apex
+bound applied with the auxiliary cone forces the ordinary
+slots to form a matching. This matching covers at least two
+vertices of the actual triangle. Two actual cones at those
+vertices then carry four independent lifts of class rank two,
+which violates the same bound.
+
+Thus the triangle contributes one corrected lift line, with
+at least two physical hosts. The class rank is two and the
+lift rank is five. Counting the ordinary incidences and the
+full-rank hosts leaves exactly two placements. The selected
+graph, with the virtual slot drawn between its two actual
+hosts, is a triangle and two isolated edges. The virtual slot
+is either a triangle edge or an isolated edge. Its third
+cyclic difference has zero corrected lift. All five grouped
+periods span the detecting triple plane, including the
+period of the side between the two nonzero hosts. The other
+two side periods have nonzero transverse components. Further
+constraints are needed on the two coherent representations
+of the virtual lift.
+
+If the three side periods lie on a line, restrict the signed
+cap to its annihilator. The ordinary slots have class rank
+one and exactly three independent lifts, on disjoint edges.
+Their corrected areas have affine rank two. The existing
+three-ordinary-component carrier argument gives an actual
+four-face torus comparison at rank six. The two anchors and
+the exceptional third ordinary chart veto the unique exterior
+coface over a transverse end at six physical neighbour labels.
+The signed boundary kills the seventh coefficient. Project
+the resulting closed reverse link modulo the triangle period
+line. It violates the unique projected ordinary relation.
+This excludes the collinear full-side case at boundary rank six.
+
+[Proof, independent review and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7508108682)
+
 ## Alignment of a shared triangle period
 
 If the nonflat sides of all actual neighbour triangles consist of
