@@ -1,3 +1,10 @@
+/- GID: D5/S3/Arith/CyclotomicFields/Tame4051
+   generality: G
+   mirror-B: D5/B/S3/Arith/CyclotomicFields/Tame4051
+   mirror-E: none(waiver:exact-tame-number-field-anchor-certificate)
+   anchors: []
+   utility: none
+   digest: Literal norm and residue certificates yield exact order three in the actual marked ideal class. -/
 import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 import Mathlib.RingTheory.ClassGroup.Basic
 import Mathlib.GroupTheory.OrderOfElement
