@@ -23,6 +23,13 @@ A(p)-B(p)=A(p)-A(T(p)).
 $$
 [Versioned Table 4](https://arxiv.org/html/2610.40882v1#S7.T4)
 
+The caption of Table 4 also conjectures the potential \(-B\) for rows
+5–7. For the same row 6 action, every positive size and every permutation,
+this gives
+$$
+A(p)-B(p)=-B(p)-(-B(T(p))).
+$$
+
 ## Motivation
 
 The first fixed-point indicator is the proposed potential and the constant is zero.
@@ -43,8 +50,9 @@ The canonical Foata word begins with 1 exactly when the permutation fixes 1, and
 
 ## Falsifier
 
-A permutation at any positive size violating the displayed identity
-under the specified composition would falsify the conjecture.
+A permutation at any positive size violating either displayed identity
+under the specified composition would falsify the corresponding potential
+conjecture.
 
 ## Evidence
 
