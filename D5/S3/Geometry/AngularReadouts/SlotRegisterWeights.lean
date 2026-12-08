@@ -43,7 +43,7 @@ theorem at_place (es : List (Ban n)) (v : Option (Fin n) → R) (i : Option (Fin
   · rename_i h
     exact False.elim (h ⟨i,rfl⟩)
 
-private theorem bit_product {m : ℕ} (w : Fin m → R) (a : Fin m → Bool) :
+theorem bit_product {m : ℕ} (w : Fin m → R) (a : Fin m → Bool) :
     bitTerm (List.ofFn w) (List.ofFn a) = ∏ i, if a i then w i else 1 := by
   induction m with
   | zero => simp [bitTerm]
