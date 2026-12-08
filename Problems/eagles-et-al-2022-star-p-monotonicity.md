@@ -14,10 +14,13 @@ motivation_gids:
 
 > Let $n\ge1$. Suppose $H=S_{n+1}$ is a star. Then, $\omega(X_G^H)$ is $p$-monotone for every graph $G$.
 
-This is Conjecture 79 in the journal and Conjecture 9.6 in arXiv v2. The
-star has $L=n+1\ge2$ vertices and a single center shared by all source
-components. Power-sum monotonicity means that all coefficients of
-$\omega(X_G^H)$ are weakly of one common sign for each pair $(G,H)$.
+This is Conjecture 79 in the journal and Conjecture 9.6 in arXiv v2.
+Both take $n\ge1$. The star has $L=n+1\ge2$ vertices and a single
+center shared by all source components. Power-sum monotonicity means
+that all coefficients of $\omega(X_G^H)$ are weakly of one common sign
+for each pair $(G,H)$.
+[Journal, §9.4, p. 38](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v29i1p28/pdf#page=38) ·
+[arXiv v2, §9.4, p. 36](https://arxiv.org/pdf/2011.06063v2#page=36)
 The Lean statement takes $G$ to be finite, undirected, and simple. The paper's coloring definition allows loops and parallel
 edges. A loop in $G$ makes the labeling sum zero because the target is
 loopless. Parallel edges repeat the same adjacency constraint on the
@@ -56,7 +59,7 @@ $$
 (-1)^{\max(r-1,N-L)}\,\omega(X)
 \quad\text{is $p$-positive.}
 $$
-If $G$ is edgeless, then $(-1)^{\max(0,N-L)}\omega(X)$ is $p$-positive. If $G$ is nonbipartite, then $X=0$. In particular, $\omega(X)$ is $p$-monotone, as asserted in Conjecture 9.6 of the preprint and Conjecture 79 of the published paper. [Published paper](https://doi.org/10.37236/10011)
+If $G$ is edgeless, then $(-1)^{\max(0,N-L)}\omega(X)$ is $p$-positive. If $G$ is nonbipartite, then $X=0$. In particular, $\omega(X)$ is $p$-monotone for $L\ge2$, proving journal Conjecture 79 and preprint Conjecture 9.6. [Published paper](https://doi.org/10.37236/10011)
 
 ### From the labeled sum to monomial truncation
 
@@ -213,14 +216,15 @@ The ratio counts set partitions of size type $\lambda$. Length $m>L$ gives zero.
 
 ### Attribution
 
-Eagles et al. posed the conjecture and established the large-star expansion for connected bipartite sources in Proposition 9.7 (journal Proposition 80). Their discussion extends the sign conclusion to sufficiently large targets when the two side sizes of each component have the same parity. Lin and Pierson established the large-star sign for edge-bearing bipartite sources without that parity condition. The condition $L-1\ge M$ means that $L-1$ bounds both sides in every bipartition, since the maximum possible side size is achieved by orienting all larger sides together. Lin and Pierson identify the additional change of basis required for smaller stars in §3.1. The small-target proof here uses the stable-partition refinement sum and the Stirling inequality from the Pro53 candidate. [Eagles et al., §9.4](https://arxiv.org/abs/2011.06063v2) · [Lin–Pierson, §3.1](https://arxiv.org/abs/2511.08665v1) · [Registered scope](https://github.com/the-omega-institute/trureturing/issues/37466#issuecomment-7308808030)
+Eagles et al. posed the conjecture and established the large-star expansion for connected bipartite sources in journal Proposition 80 and preprint Proposition 9.7, both under $n\ge k_1$ and $n\ge k_2$ for the two side sizes. Their discussion extends the sign conclusion to sufficiently large targets when the two side sizes of each component have the same parity. Lin and Pierson established the large-star sign for edge-bearing bipartite sources without that parity condition. The condition $L-1\ge M$ means that $L-1$ bounds both sides in every bipartition, since the maximum possible side size is achieved by orienting all larger sides together. Lin and Pierson identify the additional change of basis required for smaller stars in §3.1. The small-target proof here uses the stable-partition refinement sum and the Stirling inequality from the Pro53 candidate. [Eagles et al., §9.4](https://arxiv.org/abs/2011.06063v2) · [Lin–Pierson, §3.1](https://arxiv.org/abs/2511.08665v1) · [Registered scope](https://github.com/the-omega-institute/trureturing/issues/37466#issuecomment-7308808030)
 
 ## Falsifier
 
 Opposite-sign power-sum coefficients for the same source and target
-would refute Conjecture 79. A single negative sign-corrected
-coefficient, or a nonzero value for a nonbipartite source, would
-refute the corresponding clause of the stronger sign formula.
+with $L\ge2$ would refute journal Conjecture 79 and preprint
+Conjecture 9.6. A single negative sign-corrected coefficient, or a
+nonzero value for a nonbipartite source, would refute the corresponding
+clause of the stronger sign formula.
 [Registration](https://github.com/the-omega-institute/trureturing/issues/37466#issuecomment-7308808030)
 
 ## Evidence
@@ -247,16 +251,21 @@ cutoff. `EaglesStar.starPowerCoeff_expansion` and
 coordinates in $N$ variables for a source of order $N$. In `EaglesStar.lean`,
 `EaglesStar.edge_star_corrected` proves the stronger correction formula for
 edge-bearing bipartite sources. `EaglesStar.eagles_conjecture79` also uses
-the edgeless sign formula and nonbipartite vanishing to prove Conjecture 79
-with a common weak sign for each source and target.
+the edgeless sign formula and nonbipartite vanishing to prove journal
+Conjecture 79 and preprint Conjecture 9.6, with a common weak sign for each
+source and each target with $L\ge2$.
 [Coefficient bridge](../Blueprint/D5/S3/Combinatorics/Graph/Chromatic/EaglesStar/Coloring.md) ·
 [Common-sign theorem](../Blueprint/D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.md)
 
+The canonical first-freeze state records the compiled statement of
+`EaglesStar.eagles_conjecture79`.
+[Frozen state](../Golden/Frozen/state/D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.lean.json)
+
 ## ASSUMED-UNVERIFIED
 
-Hosted acceptance and first freeze are pending. The endpoint has a
-validated local registration. The helper registrations listed in the
-audit require their own typed realization and binding evidence.
+The endpoint's Reg mirror records its sign-correction witness. The
+helper registrations listed in the audit require their own typed
+realization and binding evidence.
 Literature priority beyond the sources cited in the attribution remains
 undetermined.
 [Registration audit](https://github.com/the-omega-institute/trureturing/issues/37466#39-registration-audit-for-the-conjecture-79-d5-draft)

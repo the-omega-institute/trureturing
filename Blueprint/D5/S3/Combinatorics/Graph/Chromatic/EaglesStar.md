@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.eagles_conjectur
 
 *Commentary.*
 
-For each finite simple graph G and each star on L ≥ 2 vertices, all rational power-sum coefficients of the involution of its H-chromatic symmetric function are nonnegative, or all are nonpositive. One weak sign works for every partition of N = |V(G)| for the fixed pair (G, L). Sum over homomorphisms and bijective target labelings in L variables. Lift the ordinary monomial coefficients, with zero for partitions of length greater than L, and recover the unique rational power-sum expansion in N variables. The involution multiplies the coefficient of a partition with m parts by (−1)^(N−m).
+Journal Conjecture 79 and arXiv v2 Conjecture 9.6 both take n ≥ 1, so the star has L = n + 1 ≥ 2 vertices. Journal Proposition 80 and arXiv v2 Proposition 9.7 assume n ≥ k₁ and n ≥ k₂ for the two side sizes of a connected bipartite graph. For each finite simple graph G and each star on L ≥ 2 vertices, all rational power-sum coefficients of the involution of its H-chromatic symmetric function are nonnegative, or all are nonpositive. One weak sign works for every partition of N = |V(G)| for the fixed pair (G, L). Sum over homomorphisms and bijective target labelings in L variables. Lift the ordinary monomial coefficients, with zero for partitions of length greater than L, and recover the unique rational power-sum expansion in N variables. The involution multiplies the coefficient of a partition with m parts by (−1)^(N−m).
 
 **Theorem 1.2 (Common sign for bipartite sources with an edge).**
 

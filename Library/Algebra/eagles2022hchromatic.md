@@ -42,8 +42,10 @@ about fixed noncomplete targets. [Preprint, §9.1](https://arxiv.org/pdf/2011.06
 
 Conjecture 79 (journal p. 38, Conjecture 9.6 in arXiv v2) asserts
 $p$-monotonicity of $\omega(X_G^{S_{n+1}})$ for every $G$ and every
-$n\ge1$. Proposition 80 (preprint Proposition 9.7) gives the
-connected bipartite expansion when $n$ bounds both side sizes.
+$n\ge1$, so the target has $L=n+1\ge2$ vertices. Proposition 80
+(journal p. 38, Proposition 9.7 in arXiv v2) gives the connected
+bipartite expansion under $n\ge k_1$ and $n\ge k_2$, where
+$k_1,k_2$ are the two side sizes.
 The subsequent paragraph discusses the large-target sign under a
 componentwise parity condition.
 [Journal, p. 38](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v29i1p28/pdf#page=38) ·
@@ -58,9 +60,9 @@ original labeling sum. `EaglesStar.starPowerCoeff_expansion` and
 `EaglesStar.starPowerCoeff_unique` give the unique rational coordinates.
 `EaglesStar.edge_star_corrected` gives the bipartite sign formula, and
 `EaglesStar.eagles_conjecture79` proves the common weak sign across all
-partitions for each source and star. Its compiled statement is recorded
-in the canonical first-freeze state.
+partitions for each source and star.
+[Catalogued problem](../../Problems/eagles-et-al-2022-star-p-monotonicity.md) ·
+[Formal theorem](../../Blueprint/D5/S3/Combinatorics/Graph/Chromatic/EaglesStar.md) ·
 [Lin–Pierson, §3.1](https://arxiv.org/pdf/2511.08665v1#page=18) ·
-[Solution](../../Problems/eagles-et-al-2022-star-p-monotonicity.md) ·
 [Published proof](https://github.com/the-omega-institute/trureturing/issues/37466#issuecomment-7309542985) ·
 [Registration](https://github.com/the-omega-institute/trureturing/issues/37466#issuecomment-7308808030)
