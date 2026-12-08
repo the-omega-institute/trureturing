@@ -12,9 +12,11 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.cycleG
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Nathan Reff (2012). *Spectral Properties of Complex Unit Gain Graphs*. DOI: [10.1016/j.laa.2011.10.021](https://doi.org/10.1016/j.laa.2011.10.021). URL: <https://arxiv.org/abs/1110.4554v2>.
+
 *Commentary.*
 
-Use n = m + 4 labels. In block order, the m + 2 consecutive interior vertices come first and the two endpoints come last. The diagonal is one. Successive interior edges have real weights b, the two path attachments have weights a and c, and the oriented edge from the last endpoint back to the first has entry dz. The reverse entry is d conjugate(z). Every nonedge entry is zero.
+Use n = m + 4 labels. In block order, the m + 2 consecutive interior vertices come first and the two endpoints come last. The diagonal is one. Successive interior edges have real weights b, the two path attachments have weights a and c, and the oriented edge from the last endpoint back to the first has entry dz. The reverse entry is d conjugate(z). Every nonedge entry is zero. At common positive modulus r, the unit-gain cycle spectrum gives the Gram spectrum by scaling by r and adding one to each eigenvalue.
 
 **Theorem 1.2 (Positive definiteness of the interior).**
 
@@ -60,9 +62,11 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.invers
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Riaz A. Usmani (1994). *Inversion of a Tridiagonal Jacobi Matrix*. DOI: [10.1016/0024-3795(94)90414-6](https://doi.org/10.1016/0024-3795(94)90414-6). URL: <https://www.sciencedirect.com/science/article/pii/0024379594904146>.
+
 *Commentary.*
 
-Let D be the determinant of the interior, L its leading minor of order n − 3, R its trailing minor of the same order, and C its edge product. When D ≠ 0, the ordinary inverse has first and last diagonal entries R/D and L/D and upper corner σC/D with σ = (−1)^(n−1). The corner cofactor minor is lower triangular with the interior weights on its diagonal. These ordinary inverse entries specialize the theorem on p. 413 of R. A. Usmani, Inversion of a Tridiagonal Jacobi Matrix, Linear Algebra and its Applications 212–213 (1994), 413–414, doi:10.1016/0024-3795(94)90414-6. The Lean theorem is the totalized identity. When D = 0, Lean's matrix inverse is the zero matrix and its divisions by D evaluate to zero.
+Let D be the determinant of the interior, L its leading minor of order n − 3, R its trailing minor of the same order, and C its edge product. When D ≠ 0, the ordinary inverse has first and last diagonal entries R/D and L/D and upper corner σC/D with σ = (−1)^(n−1). The corner cofactor minor is lower triangular with the interior weights on its diagonal. The endpoint specialization of the inverse theorem on p. 413 assumes D ≠ 0. The Lean identity also covers D = 0, when the totalized matrix inverse is zero and each quotient by D evaluates to zero.
 
 **Theorem 1.6 (Feasibility at a unit phase).**
 
@@ -72,9 +76,11 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.feasib
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Aniruddha Samanta, M. Rajesh Kannan (2021). *Gain distance matrices for complex unit gain graphs*. DOI: [10.1016/j.disc.2021.112634](https://doi.org/10.1016/j.disc.2021.112634). URL: <https://arxiv.org/abs/2101.11558v1>.
+
 *Commentary.*
 
-For positive interior weights, positive a and a unit phase z, feasibility requires B positive definite, s and t nonnegative, and st at least d² + ρ² − 2σdρ Re(z). These conditions suffice. Here s = 1 − a²R/D, t = 1 − c²L/D, and ρ = acC/D. The quantity on the right is the squared modulus of d conjugate(z) − σρ.
+For positive interior weights, positive a and a unit phase z, feasibility requires B positive definite, s and t nonnegative, and st at least d² + ρ² − 2σdρ Re(z). These conditions suffice. Here s = 1 − a²R/D, t = 1 − c²L/D, and ρ = acC/D. The quantity on the right is the squared modulus of d conjugate(z) − σρ. For positive weights, Section 4, Theorem 4.1 gives an independent spectral identity. The unique cycle contributes −2aCcd Re(z) to the constant coefficient of the characteristic polynomial of the weighted gain adjacency. The Gram characteristic polynomial is obtained by translating the argument by one.
 
 **Theorem 1.7 (Exact rank on the feasible set).**
 
@@ -144,9 +150,11 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.unequa
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Andrew Arroyo, Faye Castro, Jake Fillman (2023). *On the Number of Closed Gaps of Discrete Periodic One-Dimensional Operators*. DOI: [10.48550/arXiv.2308.12373](https://doi.org/10.48550/arXiv.2308.12373). URL: <https://arxiv.org/abs/2308.12373v1>.
+
 *Commentary.*
 
-Take the two interior weights to be 1/3 and 1/2. Then D = 23/36, L = 8/9, and R = 3/4. The squared moduli around the cycle are 23/27, 1/9, 1/4, 23/32, and 1/24. The corresponding Gram matrix is realized by unit vectors exactly at phase +1 in dimensions at least three. Arroyo, Castro, and Fillman, Theorem 1.9(b), classify the related five-site closed-gap family up to scaling and cyclic shift.
+Take the two interior weights to be 1/3 and 1/2. Then D = 23/36, L = 8/9, and R = 3/4. The squared moduli around the cycle are 23/27, 1/9, 1/4, 23/32, and 1/24. The corresponding Gram matrix is realized by unit vectors exactly at phase +1 in dimensions at least three. Theorem 1.9(b), equation (1.11), gives these positive edge weights in the purely off-diagonal five-period Jacobi family with two closed gaps. Setting α = 1/3 and β = 1/2 gives the same tuple starting at the first interior edge. The Gram phase and dimension follow from the Schur criterion.
 
 **Theorem 1.13 (The oriented product in path gauge).**
 
@@ -156,9 +164,11 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.normal
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Tuan-Yow Chien, Shayne Waldron (2013). *A characterisation of projective unitary equivalence of finite frames*. DOI: [10.1137/15M1042140](https://doi.org/10.1137/15M1042140). URL: <https://arxiv.org/abs/1312.5393v1>.
+
 *Commentary.*
 
-Multiplying the oriented entries around the cycle gives aCcd times z. The modulus of the product is aCcd for positive weights and a unit phase. Division by that modulus recovers z.
+Multiplying the oriented entries around the cycle gives aCcd times z. The modulus of the product is aCcd for positive weights and a unit phase. Division by that modulus recovers z. Example 2.5 exhibits the cycle product in an equal-modulus realization.
 
 **Theorem 1.14 (Diagonal unitary normalization).**
 
@@ -168,9 +178,11 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.gauge_
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Tuan-Yow Chien, Shayne Waldron (2013). *A characterisation of projective unitary equivalence of finite frames*. DOI: [10.1137/15M1042140](https://doi.org/10.1137/15M1042140). URL: <https://arxiv.org/abs/1312.5393v1>.
+
 *Commentary.*
 
-Start with arbitrary nonzero complex entries on the oriented edges, their conjugates on reverse edges, ones on the diagonal, and zeros on every nonedge. Diagonal phases given by conjugates of successive normalized prefix products make all path entries positive. The closing phase is the original oriented product divided by its modulus.
+Start with arbitrary nonzero complex entries on the oriented edges, their conjugates on reverse edges, ones on the diagonal, and zeros on every nonedge. Diagonal phases given by conjugates of successive normalized prefix products make all path entries positive. The closing phase is the original oriented product divided by its modulus. Theorem 3.2 uses the corresponding spanning-tree recovery of edge phases.
 
 **Theorem 1.15 (Positivity and rank in any gauge).**
 
@@ -196,8 +208,6 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.phase_
 
 Assume every interior edge weight b(i) is positive, a > 0, c > 0, and d > 0. There exists a feasible unit phase exactly when B is positive definite, both residual diagonals are nonnegative, and st is at least (d − ρ)². With these positive weights, a positive definite B and nonnegative residual diagonals, equality gives exactly the phase σ, including when both diagonals are positive.
 
-Chien and Waldron (arXiv:1312.5393, Example 2.5 and Sections 3–4) give an equal-modulus cycle family and spanning-tree normalization. Reff (arXiv:1110.4554, Theorem 5.1) gives the unit-gain cycle spectrum, which also treats the equal-modulus Gram spectrum by shifting and scaling. Samanta and Kannan (arXiv:2101.11558, Theorem 4.1) give the weighted gain Sachs formula and thus the characteristic-polynomial phase term. The Schur analysis here gives exact feasibility with prescribed zero nonedges at arbitrary labelled moduli and constructs the full rank n − 2 family at every length.
-
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.complete_corank_two`
@@ -216,4 +226,5 @@ Chien and Waldron (arXiv:1312.5393, Example 2.5 and Sections 3–4) give an equa
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.raw_cycle_invariants`
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.realization_iff`
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/WeightedCycleGram.unequal_five_state`
+- Dependency: [D5/S3/Quantum/Information/GramGeometry/CycleGramSupport](CycleGramSupport.md)
 - Dependency: [D5/S3/Quantum/Information/GramGeometry/FourStateCycleGram](FourStateCycleGram.md)

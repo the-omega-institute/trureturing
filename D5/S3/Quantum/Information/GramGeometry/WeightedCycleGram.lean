@@ -6,6 +6,7 @@
    utility: none
    digest: Feasibility and rank of weighted chordless Gram cycles. -/
 import D5.S3.Quantum.Information.GramGeometry.FourStateCycleGram
+import D5.S3.Quantum.Information.GramGeometry.CycleGramSupport
 
 /-! Omega original.
 
@@ -119,46 +120,16 @@ theorem posSemidef_iff_residual {b : Fin (m + 1) → ℝ} {a c d : ℝ} {z : ℂ
   exact ⟨fun h => have hB := interior_posDef hb ha h; ⟨hB, (schur hB).mp h⟩,
     fun ⟨hB, hS⟩ => (schur hB).mpr hS⟩
 
-private theorem rank_path_block (B : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)
-    (hB : B.PosDef) (S : Matrix (Fin 2) (Fin 2) ℂ) :
-    (fromBlocks B 0 0 S).rank = m + 2 + S.rank := by
-  let e := LinearEquiv.sumArrowLequivProdArrow (Fin (m + 2)) (Fin 2) ℂ ℂ
-  let A := (fromBlocks B 0 0 S).mulVecLin
-  have hmap : Submodule.map e.toLinearMap A.range = B.mulVecLin.range.prod
-      S.mulVecLin.range := by
-    have h : e.toLinearMap.comp A = (B.mulVecLin.prodMap S.mulVecLin).comp e.toLinearMap := by
-      apply LinearMap.ext
-      intro v
-      change e (fromBlocks B 0 0 S *ᵥ v) = (B *ᵥ (v ∘ Sum.inl), S *ᵥ (v ∘ Sum.inr))
-      simp only [fromBlocks_mulVec, zero_mulVec, add_zero, zero_add]
-      rfl
-    rw [← LinearMap.range_comp, h, LinearMap.range_comp_of_range_eq_top _ e.range,
-      LinearMap.range_prodMap]
-  change Module.finrank ℂ A.range = m + 2 + S.rank
-  rw [(e.ofSubmodules _ _ hmap).finrank_eq, (Submodule.prodEquiv _ _).finrank_eq,
-    Module.finrank_prod]
-  change B.rank + S.rank = _
-  rw [rank_of_det_ne_zero hB.det_pos.ne', Fintype.card_fin]
-
 /-- Invertible Schur elimination gives the exact rank contribution of the path. -/
 theorem rank_eq_add_residual {b : Fin (m + 1) → ℝ} {a c d : ℝ} {z : ℂ}
     (hB : (interior b).PosDef) :
     (cycleGram b a c d z).rank = m + 2 + (residual b a c d z).rank := by
-  classical
-  let B := interior b
   let E := links (m := m) a c
   let A : Matrix (Fin 2) (Fin 2) ℂ := !![1, (d : ℂ) * star z; (d : ℂ) * z, 1]
-  let := invertibleOfIsUnitDet B ((isUnit_iff_isUnit_det _).mp hB.isUnit)
-  let L := fromBlocks (1 : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ) 0 (Eᴴ * B⁻¹) (1 : Matrix (Fin 2) (Fin 2) ℂ)
-  let U := fromBlocks (1 : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ) (B⁻¹ * E) 0 (1 : Matrix (Fin 2) (Fin 2) ℂ)
-  have hL : L.det ≠ 0 := by simp [L]
-  have hU : U.det ≠ 0 := by simp [U]
-  change (fromBlocks B E Eᴴ A).rank = m + 2 + (A - Eᴴ * B⁻¹ * E).rank
-  rw [show fromBlocks B E Eᴴ A = L * fromBlocks B 0 0 (A - Eᴴ * B⁻¹ * E) * U
-      from fromBlocks_eq_of_invertible₁₁ B E Eᴴ A,
-    rank_mul_eq_left_of_det_ne_zero _ _ hU, rank_mul_eq_right_of_det_ne_zero _ _ hL,
-    rank_path_block B hB]
-
+  change (fromBlocks (interior b) E Eᴴ A).rank =
+    m + 2 + (A - Eᴴ * (interior b)⁻¹ * E).rank
+  simpa only [Fintype.card_fin] using
+    CycleGramSupport.rank_fromBlocks_schur (interior b) E Eᴴ A hB.isUnit
 
 /-- Determinant of the full interior path. -/
 noncomputable def D (b : Fin (m + 1) → ℝ) : ℝ := (path b).det
@@ -305,52 +276,13 @@ theorem rank_cases {b : Fin (m + 1) → ℝ} {a c d : ℝ} {z : ℂ}
     by rwa [show ∀ r : ℕ, m + 2 + r = m + 2 ↔ r = 0 by omega],
     by omega⟩
 
-private theorem gram_factor {ι κ : Type*} [Fintype κ] [DecidableEq κ] (V : Matrix κ ι ℂ) :
-    gram ℂ (fun j => WithLp.toLp 2 (V.col j)) = Vᴴ * V := by
-  rw [Matrix.gram_eq_conjTranspose_mul (EuclideanSpace.basisFun κ ℂ)]
-  congr 2
-
-private theorem gram_realization {ι : Type*} [Fintype ι] [DecidableEq ι] {G : Matrix ι ι ℂ} {n : ℕ} :
-    (∃ v : ι → EuclideanSpace ℂ (Fin n), gram ℂ v = G) ↔ G.PosSemidef ∧ G.rank ≤ n := by
-  classical
-  constructor
-  · rintro ⟨v, rfl⟩
-    refine ⟨posSemidef_gram ℂ v, ?_⟩
-    let basis := EuclideanSpace.basisFun (Fin n) ℂ
-    let V : Matrix (Fin n) ι ℂ := of fun i j => (basis.repr (v j)).ofLp i
-    have hV : gram ℂ v = Vᴴ * V := gram_eq_conjTranspose_mul basis v
-    rw [hV, rank_conjTranspose_mul_self]
-    simpa only [Fintype.card_fin] using rank_le_card_height V
-  · rintro ⟨hG, hn⟩
-    obtain ⟨A, hA⟩ := (CStarAlgebra.nonneg_iff_eq_star_mul_self (a := G)).mp hG.nonneg
-    change G = Aᴴ * A at hA
-    let S := Submodule.span ℂ (Set.range A.col)
-    let E := S.comap (WithLp.linearEquiv 2 ℂ (ι → ℂ)).toLinearMap
-    have hE : Module.finrank ℂ E = G.rank := by
-      rw [hA, rank_conjTranspose_mul_self, rank_eq_finrank_span_cols]
-      exact ((WithLp.linearEquiv 2 ℂ (ι → ℂ)).ofSubmodules E S
-        (Submodule.map_comap_eq_of_surjective
-          (WithLp.linearEquiv 2 ℂ (ι → ℂ)).surjective S)).finrank_eq
-    let v : ι → E := fun j => ⟨WithLp.toLp 2 (A.col j), Submodule.subset_span ⟨j, rfl⟩⟩
-    have hv : gram ℂ v = G := (gram_factor A).trans hA.symm
-    let b := (stdOrthonormalBasis ℂ E).reindex (finCongr hE)
-    let W : Matrix (Fin G.rank) (ι) ℂ := of fun i j => (b.repr (v j)).ofLp i
-    have hW : Wᴴ * W = G := (gram_eq_conjTranspose_mul b v).symm.trans hv
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hn
-    let U : Matrix (Fin (G.rank + k)) (ι) ℂ :=
-      of fun i j => Fin.addCases (W.col j) (fun _ => 0) i
-    refine ⟨fun j => WithLp.toLp 2 (U.col j), (gram_factor U).trans ?_⟩
-    refine Eq.trans (show Uᴴ * U = Wᴴ * W from ?_) hW
-    ext i j
-    simp [Matrix.mul_apply, U, Fin.sum_univ_add]
-
 /-- The fixed Gram matrix is realized by unit vectors exactly in the ambient
 dimensions at least its complex rank, provided it is positive semidefinite. -/
 theorem realization_iff {b : Fin (m + 1) → ℝ} {a c d : ℝ} {z : ℂ} {n : ℕ} :
     (∃ v : (Fin (m + 2) ⊕ Fin 2) → EuclideanSpace ℂ (Fin n),
       (∀ i, ‖v i‖ = 1) ∧ gram ℂ v = cycleGram b a c d z) ↔
     (cycleGram b a c d z).PosSemidef ∧ (cycleGram b a c d z).rank ≤ n := by
-  rw [← gram_realization]
+  rw [← CycleGramSupport.gram_realization]
   constructor
   · rintro ⟨v, _, hv⟩
     exact ⟨v, hv⟩
