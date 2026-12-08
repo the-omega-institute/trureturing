@@ -4,9 +4,10 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Layered permutation cycles have odd support, giving a positive sign criterion. -/
+   digest: Layered permutation cycles on finite carriers have odd support, giving a positive sign criterion. -/
 
 import Mathlib.Algebra.Ring.Int.Units
+import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Data.Nat.Find
 import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Order.Preorder.Finite
@@ -46,10 +47,6 @@ structure Layers (α : Type*) where
   row : α → ℕ
   slot : α → ℕ
   even : α → Prop
-  top : ℕ
-  row_le_top : ∀ a, row a ≤ top
-  even_bound : ∀ {a}, even a → slot a ≤ row a
-  odd_bound : ∀ {a}, ¬ even a → slot a < row a
   eq_of_coords : ∀ {a b}, (even a ↔ even b) → row a = row b → slot a = slot b → a = b
 
 /-- The four layer transitions for a moved site. -/
@@ -124,9 +121,12 @@ private theorem exists_odd_iterate (hstep : ∀ x ∈ c.support, D.Step x (c x))
     cases i with
     | zero => simpa only [orbit_zero] using he
     | succ i => exact not_not.mp (fun hi => h ⟨i, hi⟩)
-  have hlevel := even_level (D := D) (c := c) hstep ha (D.top + 1) (fun j _ => hall j)
-  have htop := D.row_le_top (orbit c (D.top + 1) a)
-  have hbound := D.even_bound he
+  let maxRow := Finset.univ.sup D.row
+  let i := maxRow + D.slot a + 1
+  have hlevel := even_level (D := D) (c := c) hstep ha i (fun j _ => hall j)
+  have hrow_le_max : D.row (orbit c i a) ≤ maxRow :=
+    Finset.le_sup (f := D.row) (Finset.mem_univ (orbit c i a))
+  dsimp only [i] at hlevel hrow_le_max
   omega
 
 private theorem odd_prefix (hstep : ∀ x ∈ c.support, D.Step x (c x))
@@ -285,16 +285,22 @@ private theorem Return.reverse_step (hstep : ∀ x ∈ c.support, D.Step x (c x)
     have hp := (r.odd_trace (i + 1) (by omega) (by omega)).1
     exact (hs.odd_odd hodd hp).1
 
-private theorem Return.reverse_bound {a : Start D c} (r : Return D c a) (i : ℕ)
+private theorem Return.reverse_bound (hstep : ∀ x ∈ c.support, D.Step x (c x))
+    {a : Start D c} (r : Return D c a) (i : ℕ)
     (hi : i ≤ r.exit) : i ≤ D.row (r.reverse i) := by
-  cases i with
-  | zero => exact Nat.zero_le _
-  | succ i =>
-    obtain ⟨ho, hslot⟩ := r.odd_trace (i + 1) hi (by omega)
-    have hbound := D.odd_bound ho
-    change D.slot (r.reverse (i + 1)) + 1 = i + 1 at hslot
-    change D.slot (r.reverse (i + 1)) < D.row (r.reverse (i + 1)) at hbound
-    omega
+  have hend : D.row (r.reverse r.exit) = r.exit := r.odd_end
+  have hbound (d : ℕ) (hd : d ≤ r.exit) :
+      r.exit - d ≤ D.row (r.reverse (r.exit - d)) := by
+    induction d with
+    | zero => simpa only [Nat.sub_zero, hend] using (le_rfl : r.exit ≤ r.exit)
+    | succ d ih =>
+      have hprev := ih (by omega)
+      have hrow := (Return.reverse_step hstep r (r.exit - (d + 1)) (by omega)).2
+      have hnext : r.exit - (d + 1) + 1 = r.exit - d := by omega
+      rw [hnext] at hrow
+      omega
+  have h := hbound (r.exit - i) (Nat.sub_le _ _)
+  rwa [show r.exit - (r.exit - i) = i by omega] at h
 
 private theorem return_injective (returns : ∀ a : Start D c, Return D c a) :
     Function.Injective (fun a => (returns a).target) := by
@@ -396,7 +402,8 @@ theorem odd_card_support_of_layered_cycle (hc : c.IsCycle)
     have h := terminal_row_lt_of_disjoint
       (f := fun i => D.row (ra.reverse i)) (g := fun i => D.row (rb.reverse i))
       (Return.reverse_step (D := D) (c := c) hstep ra)
-      (Return.reverse_step (D := D) (c := c) hstep rb) ra.reverse_bound hea heb hsep hstart
+      (Return.reverse_step (D := D) (c := c) hstep rb)
+      (Return.reverse_bound hstep ra) hea heb hsep hstart
     simpa only [hea, heb] using h
   have hmono : StrictMono (fun a : Start D c => (returns a).target) := by
     intro a b hab

@@ -20,13 +20,15 @@ internal sealed class HoneycombTrapeziumHuckelPermanentDocument : IScribeDocumen
                 Blocks(Paragraph(Text("“Conjecture 3. The permanent and the determinant of Hₙ(𝐱, 𝐲) coincide. "
                     + "The same is true for Hₖ,ₙ(𝐱, 𝐲).” Molinari, arXiv:2206.14428v2, section 6, page 10. "
                     + "The existing huckel gives the triangle at k = 0 and the trapezium for k at most n. "
-                    + "The formal statement extends the source’s free real and complex row weights to every commutative ring "
-                    + "and includes the empty matrix when k exceeds n."))), DescribeRole.Definition),
+                    + "Molinari introduces free row parameters on page 2. Both weight functions in the formal statement take values "
+                    + "in any commutative ring, including the real and complex numbers. The statement includes the empty matrix "
+                    + "when k exceeds n."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("huckel-permanent-result"), DeclarationHandle.Create(Prefix + "result"),
                 H("Equality of the permanent and determinant"), StatementSource.FromAuthor(Disp(F.Id("claim"))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("The two permutation sums agree term by term. A permutation supported by the integer matrix "
-                    + "with all boundary weights one has sign one. Any unsupported permutation has a zero weighted entry and "
+                    + "with all boundary weights one has sign one by the layer criterion after comparison with the row rotations. "
+                    + "The finite site set supplies the row bound used in the cycle argument. Any unsupported permutation has a zero weighted entry and "
                     + "hence contributes zero to both sums. No division or cancellation of weights is needed."))), DescribeRole.Theorem)),
         []));
 

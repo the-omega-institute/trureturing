@@ -9,24 +9,29 @@ internal sealed class LayeredCycleParityDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Combinatorics/PerfectMatchings/LayeredCycleParity.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A return map on the ordered rows of a finite layered cycle determines the parity of the cycle.",
+        "On a finite carrier, the row maximum forces an exit from the even layer, and the ordered return map gives odd cycle support.",
         H("Parity of layered permutation cycles"),
         Blocks(
             Node("layers", "Row and slot coordinates", "Layers", StatementSource.WithoutFormula(),
-                "For a type A, the data are natural-valued row and slot maps, a predicate for even sites, and a natural top row. "
-                + "Every row lies at or below the top. An even site's slot is at most its row, and an odd site's slot is strictly below its row. "
+                "For a type A, the data are natural-valued row and slot maps and a predicate for even sites. "
                 + "Sites with the same parity, row and slot are equal.", DescribeRole.Definition),
             Node("layer-steps", "Transitions between layers", "Step",
                 StatementSource.FromAuthor(StepFormula()),
                 "There are four conditions according to the parity of the endpoints. On the even layer the row can stay or rise by one "
-                + "while row minus slot increases by one. On the odd layer the row can stay or fall by one while slot decreases by one. "
-                + "An even-to-odd step goes from slot zero to the last odd slot of the same row. An odd-to-even step goes from slot zero "
+                + "while the integer difference between row and slot increases by one. "
+                + "On the odd layer the row can stay or fall by one while slot decreases by one. "
+                + "An even-to-odd step goes from slot zero to an odd site in the same row whose slot plus one equals that row. "
+                + "An odd-to-even step goes from slot zero "
                 + "to the diagonal of the same row or the previous row.", DescribeRole.Definition),
             Node("odd-cycle", "A layered cycle has odd support", "odd_card_support_of_layered_cycle",
                 StatementSource.FromAuthor(OddCycleFormula()),
                 "Let c be a cycle on a finite type with decidable equality. Require the step relation at every moved point of c. "
+                + "The maximum row over the finite carrier bounds the integer difference between row and slot. "
+                + "This forces a visit to an odd site within the maximum row plus the starting slot plus one steps. "
                 + "The first return to the even diagonal defines a map on starting sites. Compare forward even traces and backward odd traces "
-                + "at common levels. Their disjointness forces the return map to preserve the strict row order. It therefore fixes each start. "
+                + "at common levels. The backward trace ends at a row equal to the exit level and rises by at most one per step, "
+                + "so its row at each level is at least that level. Disjoint traces force the return map to preserve the strict row order. "
+                + "It therefore fixes each start. "
                 + "At a start, the first return has length twice the exit level plus one, giving the support cardinality.", DescribeRole.Theorem),
             Node("positive-sign", "Positive sign from the layer rules", "sign_eq_one_of_layered_support",
                 StatementSource.FromAuthor(SignFormula()),

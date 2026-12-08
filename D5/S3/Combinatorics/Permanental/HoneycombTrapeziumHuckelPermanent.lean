@@ -23,18 +23,6 @@ private def siteLayers (k n : ℕ) : Layers (Site k n) where
   row a := a.1.val + k
   slot a := a.2.val / 2
   even a := a.2.val % 2 = 0
-  top := n
-  row_le_top a := by
-    have h := a.1.isLt
-    omega
-  even_bound := by
-    intro a _
-    have h := a.2.isLt
-    omega
-  odd_bound := by
-    intro a ha
-    have h := a.2.isLt
-    omega
   eq_of_coords := by
     rintro ⟨r, i⟩ ⟨s, j⟩ hp hr ht
     change (i.val % 2 = 0 ↔ j.val % 2 = 0) at hp
