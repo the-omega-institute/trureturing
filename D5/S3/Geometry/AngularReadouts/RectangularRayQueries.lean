@@ -15,7 +15,7 @@ open IntervalTape GateOffsetRotation FreeSlotPolynomial
 set_option autoImplicit false
 variable {n : ℕ}
 
-private theorem inverse (ks : List Block) (c : Fin 3) : blocksFor c (gates c ks)=ks := by
+theorem inverse (ks : List Block) (c : Fin 3) : blocksFor c (gates c ks)=ks := by
   have undo : ∀ (c : Fin 3) (b : Block), fromGate c (frameRead c b).1=b := by decide
   induction ks generalizing c with
   | nil => rfl
