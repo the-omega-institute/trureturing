@@ -13,12 +13,18 @@ triage: anchor
 
 # Dimensionless cycloidal time and radius
 
-Equation (2) gives the radius ratio as `cos² θ` and the elapsed time
-fraction as `(2θ + sin(2θ))/π`. The release and collapse values are
-`θ = 0` and `θ = π/2`. Setting `η = 2θ` gives the dimensionless
-parametrization used in Quantum Geometry §24.6. In the Lean model the
-positive common scale cancels after division by the release radius
-and the terminal time. [Slepian and Philcox, eq. (2)](https://arxiv.org/pdf/2103.09823v2)
+## Verified locator
+
+Section 1, page 1, equation (2) gives the radius ratio as `cos² θ` and
+the elapsed time fraction as `(2θ + sin(2θ))/π`. The release and collapse
+values are `θ = 0` and `θ = π/2`. [arXiv v2](https://arxiv.org/abs/2103.09823v2) ·
+[Source PDF, page 1](https://arxiv.org/pdf/2103.09823v2#page=1)
+
+## Correspondence with the radial Kepler model
+
+Setting `η = 2θ` gives the dimensionless parametrization used in
+Quantum Geometry §24.6. In the Lean model the positive common scale
+cancels after division by the release radius and the terminal time.
 
 The elimination theorem obtains the remaining time from the radius
 by taking the complementary half-angle. The weighted series and sharp
