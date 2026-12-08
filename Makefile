@@ -354,7 +354,12 @@ lean-report-prepare: export STRATALINT_LEAN_SCOPE_SELECTOR := trureturing-scoped
 endif
 lean-report-prepare: export SCOPED_PREPARE_ROOTS := $(value LEAN_TARGETS)
 lean-report-prepare: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
-ifneq ($(report_prepare_workspace),)
+ifneq ($(strip $(TRURETURING_SOLUTION_TOOLS_REVISION)),)
+	@test "$$(git rev-parse --verify "$${TRURETURING_SOLUTION_TOOLS_REVISION}^{commit}")" = "$$TRURETURING_SOLUTION_TOOLS_REVISION" && \
+	  test "$$(git rev-parse --verify "$${TRURETURING_SOLUTION_TOOLS_REVISION}:tools")" = "$$(git write-tree --prefix=tools/)" && \
+	  git diff --quiet "$$TRURETURING_SOLUTION_TOOLS_REVISION" -- tools/lean-inspector/build_inputs.py && \
+	  $(prepare_runner) python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
+else ifneq ($(report_prepare_workspace),)
 	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/report-prepare-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  $(prepare_runner) "$$workspace" --host-root "$(CURDIR)" $(if $(strip $(LEAN_TARGETS)),prepare "$$SCOPED_PREPARE_ROOTS",prepare-full)
 else
