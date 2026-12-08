@@ -23,7 +23,7 @@ def check (m : ℕ) (ps : Pins n) (ws : List Window) (c : Fin 3) (p : Ray) : Boo
     ws.all (fun w => decide (PackedSlotQueries.windowValue rs w=obs w.color)) &&
       ps.entries.all (fun x => decide (slot ((gateAt rs x.1.val).getD 63)=readName x.2))
 
-private def good (ps : Pins n) (ws : List Window) (gs : List Gate) :=
+def good (ps : Pins n) (ws : List Window) (gs : List Gate) :=
   tests gs ws ∧ ∀ x ∈ ps.entries, slot (gs[x.1.val]?.getD 63)=readName x.2
 
 private theorem check_iff (m : ℕ) (ps : Pins n) (ws : List Window) (c : Fin 3) (p : Ray) :
@@ -62,7 +62,7 @@ private theorem ordinary (ps : Pins n) (ws : List Window) (c : Fin 3) (p : Ray) 
   rw [List.getElem?_eq_getElem inside]
   simp
 
-private theorem good_pad (ps : Pins n) (ws : List Window) (gs : List Gate) :
+theorem good_pad (ps : Pins n) (ws : List Window) (gs : List Gate) :
     good ps ws (gs++[63]) ↔ good ps ws gs := by
   have pref (j : ℕ) : prefixValue (gs++[63]) j=prefixValue gs j := by
     unfold prefixValue
@@ -85,13 +85,13 @@ private theorem good_pad (ps : Pins n) (ws : List Window) (gs : List Gate) :
       cases j-gs.length <;> rfl
   simp only [good,testsEq,lookup]
 
-private theorem pad_gates (ks : List Block) (c : Fin 3) :
+theorem pad_gates (ks : List Block) (c : Fin 3) :
     gates c (ks++[(0,0,0)])=gates c ks++[63] := by
   induction ks generalizing c with
   | nil => exact congrArg (fun g : Gate => [g]) ((by decide : ∀ d : Fin 3, (frameRead d (0,0,0)).1=63) c)
   | cons b ks ih => simp only [List.cons_append,gates,ih]
 
-private theorem pad_ray (ks : List Block) :
+theorem pad_ray (ks : List Block) :
     primitive (encode (word (ks++[(0,0,0)])))=primitive (encode (word ks)) := by
   simpa only [word,List.flatMap_append,List.flatMap_cons,List.flatMap_nil,List.append_nil,digits] using pad (word ks)
 
