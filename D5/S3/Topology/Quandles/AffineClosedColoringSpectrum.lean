@@ -179,16 +179,34 @@ def closedCount (t : V ≃ₗ[K] V) (k : ℕ) : ℕ :=
   letI : Finite V := Module.finite_of_finite K
   coloringCount V ⟨⟨2, by decide⟩, generator ^ k⟩
 
-/-- Exact count of actual closed two-strand colorings, including the identity. -/
+/-- Exact count of actual closed two-strand colorings at every integer Artin power. -/
+theorem coloring_count_zpow (t : V ≃ₗ[K] V) (k : ℤ) :
+    letI := affineQuandle t
+    letI : Finite V := Module.finite_of_finite K
+    coloringCount V ⟨⟨2, by decide⟩, generator ^ k⟩ =
+      Nat.card K ^ (Module.finrank K V + Module.finrank K (LinearMap.ker (geometricSum t k.natAbs))) := by
+  letI := affineQuandle t
+  letI : Finite V := Module.finite_of_finite K
+  have equiv : ClosedColorings V (generator ^ k) ≃ V × LinearMap.ker (geometricSum t k.natAbs) := by
+    refine ((Equiv.refl (Fin 2 → V)).subtypeEquiv ?_).trans (closedColoringEquiv t k.natAbs)
+    intro c
+    change braidAction V 2 (generator ^ k) c = c ↔
+      braidAction V 2 (generator ^ k.natAbs) c = c
+    cases k with
+    | ofNat n => rfl
+    | negSucc n =>
+      rw [zpow_negSucc, map_inv]
+      exact (braidAction V 2 (generator ^ (n + 1))).symm_apply_eq.trans eq_comm
+  unfold coloringCount
+  rw [Nat.card_congr equiv, Nat.card_prod,
+    Module.natCard_eq_pow_finrank (K := K) (V := V),
+    Module.natCard_eq_pow_finrank (K := K) (V := LinearMap.ker (geometricSum t k.natAbs)), pow_add]
+
+/-- Exact count at a natural power, used by the primary decomposition formula. -/
 theorem coloring_count_eq (t : V ≃ₗ[K] V) (k : ℕ) :
     closedCount t k =
       Nat.card K ^ (Module.finrank K V + Module.finrank K (LinearMap.ker (geometricSum t k))) := by
-  letI := affineQuandle t
-  letI : Finite V := Module.finite_of_finite K
-  unfold closedCount coloringCount
-  rw [Nat.card_congr (closedColoringEquiv t k), Nat.card_prod,
-    Module.natCard_eq_pow_finrank (K := K) (V := V),
-    Module.natCard_eq_pow_finrank (K := K) (V := LinearMap.ker (geometricSum t k)), pow_add]
+  simpa only [closedCount, zpow_natCast, Int.natAbs_natCast] using coloring_count_zpow t (k : ℤ)
 
 /-- An actual elementary-divisor representation of the signed transport, treated as a
 polynomial module and decomposed into cyclic prime-power quotients. -/
