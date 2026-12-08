@@ -64,6 +64,17 @@ eight exterior endpoints.
 
 [Five-edge proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7496305934)
 
+With exactly five bare edges and localization rank three,
+a retained period line is impossible. The rank-eight census
+checks all 13,850,146 circuit-generated kernels with that
+retained dimension. The area test leaves 19,088 candidates
+in 520 closure representatives. For every one, each circuit
+type set supplying the required area has four pairwise
+incompatible types. They need eight actual neighbour labels.
+The independent replay covers all raw area survivors.
+
+[Five-bare retained-line proof, independent review and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7499741679)
+
 The nonbare exterior graph is connected. If it were disconnected,
 all eight independent actual triangle boundaries would lie on six
 labels. Their period image would lie in a plane, giving the one-label
@@ -92,6 +103,66 @@ supporting three-plane of the triple. This leaves at most six
 bare edges at exterior boundary rank eight.
 
 [Complete seven-bare-edge exclusion and independent audit](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7497814935)
+
+With exactly six bare exterior edges, the retained period image
+\(U\) is a line contained in the supporting three-plane \(W\).
+A zero retained image would force a rank-three area fibre on at
+most six marks, which the forward-cap endpoint test excludes.
+If \(U\) were outside \(W\), projection to \(V/U\) would preserve
+the entire three-dimensional contraction image. The line and
+plane cases force six projected nonzero marks and three independent
+participating word directions. The exact three-plane test covers
+837,479 kernels on 41 marked graphs. The remaining 309 endpoint
+candidates have no allowed type set with the required area fibre.
+
+[Six-bare-edge period restriction and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7498469489)
+
+When the localization classes have rank three, the remaining
+six-bare case is excluded. The exact rational period census
+checks 67,640,349 circuit-generated kernels on 294 connected
+exterior closure representatives. Of these, 273,876 nonzero
+retained-line candidates pass the area test. Every possible
+circuit type set supplying the required area includes four
+pairwise incompatible types. Each type needs two actual
+neighbour endpoints, so the four require eight distinct labels.
+The endpoint test accounts for every circuit representative of
+each lift and includes subsets whose class span has lower rank.
+
+[Six-bare-edge exclusion, independent audit and portable replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7499093054)
+
+### Boundary rank eight with flat actual neighbour triangles
+
+Under the standing hypotheses, if all actual neighbour triangles
+are flat, the exterior triangle-boundary rank differs from eight.
+Complete the exterior graph by adding edges without triangles
+and extend the detecting cocycles by zero on the new edges.
+The original detecting cycle and chart classes embed, and the
+boundary and period ranks are preserved.
+
+Let \(K_0\) be the span of the zero-period simple exterior circuit
+classes. With the complete graph at boundary rank eight, the
+period kernel has dimension three and the original chart classes
+have rank at least two. If \(\dim K_0=2\), saturation gives a
+potential in the five-dimensional quotient by \(K_0\) on every
+union of circuits supported at one actual apex. The corrected
+area condition retains 38,365 of 21,783,247 planes. Every allowed
+type set with the required area has four pairwise incompatible
+types, requiring eight apex labels.
+
+If \(\dim K_0=3\), the area and endpoint screens leave five of
+562,228,771 kernels over closures with zero through five bare
+edges. The signed cap forces the span of the seven original
+chart lifts to have dimension at least the chart class rank
+plus three. Retaining distinct original chart slots and testing
+simultaneous potentials at their endpoints excludes all five
+kernels. The six-bare census applies to the full circuit kernel
+at either chart rank because the rank-eight one-apex comparison
+forces a zero corrected area on every bounding chain there.
+The seven-bare exclusion uses the participating constituent
+words, whose rank must be three. Together these cases exclude
+boundary rank eight at both original chart ranks.
+
+[Proof, independent reviews and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7500306849)
 
 If a period coloop has a coordinate direction outside the triple
 radical, deleting its endpoints leaves at least five nonflat
