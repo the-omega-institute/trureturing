@@ -189,4 +189,3 @@ theorem branch_quadrature (μ : Measure ℝ) [IsFiniteMeasure μ]
   simp [Complex.mul_im, mul_assoc]
 
 end D5.S3.Geometry.UnitQuaternions.PlanarPhaseAddress.ClockBranchLaw
-
