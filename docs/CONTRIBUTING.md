@@ -480,8 +480,9 @@ close it. These requirements apply to human and AI contributions alike.
 
 ## Check your change
 
-Use `make help` and `make -C tools help` for the current command list. Choose
-focused checks while editing:
+Use `make help` for host commands and `make tools-help` for the pinned tools
+command reference. The reference lists commands for a checkout of the tools
+repository. Choose focused checks while editing:
 
 ```sh
 git diff --check
