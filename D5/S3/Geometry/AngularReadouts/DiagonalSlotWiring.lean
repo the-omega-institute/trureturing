@@ -43,8 +43,8 @@ def allowed (p : Path n) (ws : List Window) : Prop := p 0=1 ∧ ∀ w ∈ ws, en
 instance (p : Path n) (ws : List Window) : Decidable (allowed p ws) := by unfold allowed; infer_instance
 
 /-- The extra windows may pin distinguished colors, using the initial residue one. -/
-theorem contract_weight [Fintype V] [DecidableEq V] (name : Fin (n+1) → V) (anchor : V → Fin (n+1))
-    (rep : ∀ v, name (anchor v)=v) (ws : List Window) (weight : Path n → R) :
+theorem contract_weight {S : Type*} [AddCommMonoid S] [Fintype V] [DecidableEq V] (name : Fin (n+1) → V) (anchor : V → Fin (n+1))
+    (rep : ∀ v, name (anchor v)=v) (ws : List Window) (weight : Path n → S) :
     (∑ p : Path n, if allowed p (ties name anchor ++ ws) then weight p else 0) =
     ∑ c : V → Color, if allowed (c ∘ name) ws then weight (c ∘ name) else 0 := by
   classical
