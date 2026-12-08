@@ -33,49 +33,34 @@ private def endpointZero : Realization endpointSignature :=
 private def endpointArena : Arena where
   signature := endpointSignature
   Law R :=
-    let profile := R.readout () ()
-    ∀ a b : ℝ → ℝ,
-      (∀ t ∈ Ioc (0 : ℝ) 1, a t ∈ Ioo 0 1 ∧
-        IsMinOn (profile t) (Ioo 0 1) (a t)) →
-      (∀ t ∈ Ioc (0 : ℝ) 1, b t ∈ Ioo 0 1 ∧
-        IsMinOn (quadraticGapQuotient (profile t) (a t)) (Ioo 0 1) (b t)) →
+      let profile := R.readout () ()
       ∃ A B K : ℝ → ℝ,
         AnalyticAt ℝ A 0 ∧ AnalyticAt ℝ B 0 ∧ AnalyticAt ℝ K 0 ∧
         A 0 = 2 / 3 ∧ B 0 = 1 / Real.sqrt 3 ∧ K 0 = 81 / 2 + 27 * Real.sqrt 3 ∧
-        A =ᶠ[𝓝[Ioc 0 1] 0] a ∧ B =ᶠ[𝓝[Ioc 0 1] 0] b ∧
-        K =ᶠ[𝓝[Ioc 0 1] 0] (fun t => quadraticGapQuotient (profile t) (a t) (b t))
+        ∀ᶠ t in 𝓝[Ioc 0 1] 0,
+          (A t ∈ Ioo 0 1 ∧ B t ∈ Ioo 0 1 ∧
+            IsMinOn (quadraticGapQuotient (profile t) (A t)) (Ioo 0 1) (B t)) ∧
+          (∀ a b : ℝ, a ∈ Ioo 0 1 → b ∈ Ioo 0 1 →
+            IsMinOn (quadraticGapQuotient (profile t) a) (Ioo 0 1) b →
+            A t = a ∧ B t = b) ∧
+          K t = quadraticGapQuotient (profile t) (A t) (B t)
 
 private theorem endpointZero_rejected : ¬ endpointArena.Law endpointZero := by
   intro law
-  let a (_ : ℝ) : ℝ := 1 / 2
-  let b (_ : ℝ) : ℝ := 1 / 4
-  have ha : ∀ t ∈ Ioc (0 : ℝ) 1, a t ∈ Ioo 0 1 ∧
-      IsMinOn (fun _ : ℝ => (0 : ℝ)) (Ioo 0 1) (a t) := by
-    intro t _
-    refine ⟨by norm_num [a], ?_⟩
-    intro x _
-    change (0 : ℝ) ≤ 0
-    exact le_rfl
-  have hb : ∀ t ∈ Ioc (0 : ℝ) 1, b t ∈ Ioo 0 1 ∧
-      IsMinOn (quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) (a t))
-        (Ioo 0 1) (b t) := by
-    intro t _
-    refine ⟨by norm_num [b], ?_⟩
-    intro x _
-    change quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) (a t) (b t) ≤
-      quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) (a t) x
-    simp [quadraticGapQuotient]
+  obtain ⟨A, B, K, _, _, _, _, _, _, he⟩ := law
   have : (𝓝[Ioc (0 : ℝ) 1] 0).NeBot := by
     rw [nhdsWithin_Ioc_eq_nhdsGT (by norm_num : (0 : ℝ) < 1)]
     infer_instance
-  obtain ⟨A, B, K, hA, _, _, hA0, _, _, hAe, _, _⟩ := law a b ha hb
-  have hlim : Tendsto A (𝓝[Ioc (0 : ℝ) 1] 0) (𝓝 (A 0)) :=
-    hA.continuousAt.mono_left nhdsWithin_le_nhds
-  have hconst : Tendsto a (𝓝[Ioc (0 : ℝ) 1] 0) (𝓝 (1 / 2 : ℝ)) :=
-    tendsto_const_nhds
-  have hEq := tendsto_nhds_unique hlim (hconst.congr' hAe.symm)
-  rw [hA0] at hEq
-  norm_num at hEq
+  obtain ⟨t, _, hunique, _⟩ := he.exists
+  have hmin (x y : ℝ) :
+      IsMinOn (quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) x) (Ioo 0 1) y := by
+    intro r _
+    change quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) x y ≤
+      quadraticGapQuotient (fun _ : ℝ => (0 : ℝ)) x r
+    simp [quadraticGapQuotient]
+  have h₁ := (hunique (1 / 2) (1 / 4) (by norm_num) (by norm_num) (hmin _ _)).1
+  have h₂ := (hunique (1 / 4) (1 / 2) (by norm_num) (by norm_num) (hmin _ _)).1
+  linarith
 
 private theorem endpointDependence : ObservationalDependence endpointSignature endpointActual := by
   intro i

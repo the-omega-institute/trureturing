@@ -26,8 +26,8 @@ open scoped Topology ContDiff
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.ZeroScaleAnalytic
 
-open AnchoredSamplingUniqueness (normalizedCost)
-open AnchoredSamplingEndpointQuotient (quadraticGapQuotient)
+open AnchoredSamplingUniqueness (normalizedCost normalizedCost_strictConvex normalize_minimizer)
+open AnchoredSamplingEndpointQuotient (quadraticGapQuotient scale_gap_quotient_unique)
 open AnchoredSamplingZeroGap
   (optimizer_limits_at_zero cost_zero_sub_two_thirds gap_zero_sub_value)
 open AnchoredSamplingOptimizerPaths
@@ -251,8 +251,7 @@ private theorem cost_along_analytic {U : ℝ → ℝ}
   change ContDiffAt ℝ ω (costPair ∘ fun t => (t, U t)) 0
   exact (costPair_analytic (p := (0, U 0)) hm (by simp)).comp 0 (contDiffAt_id.prodMk hU)
 
-/-- The two minimizing ratios and the attained normalized gap admit analytic extensions at zero. -/
-theorem optimizer_analytic_at_zero :
+private theorem optimizer_branches_at_zero :
     let profile := normalizedCost
     ∀ a b : ℝ → ℝ,
       (∀ t ∈ Ioc (0 : ℝ) 1, a t ∈ Ioo 0 1 ∧ IsMinOn (profile t) (Ioo 0 1) (a t)) →
@@ -310,5 +309,81 @@ theorem optimizer_analytic_at_zero :
   refine ⟨A, B, K, hAs.analyticAt, hBs.analyticAt, hKs.analyticAt, hA, hB, hK, hAe, hBe, ?_⟩
   filter_upwards [hAe, hBe, hsep] with t ha' hb' hlt
   simp only [K, ha', hb', quadraticGapQuotient, ite_eq_right hlt.ne]
+
+/-- The minimizing anchor follows from the finite minimum of the extended quotient. -/
+private theorem cost_minimum_of_gap_minimum {t a b : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+    (ha : a ∈ Ioo (0 : ℝ) 1)
+    (hb : IsMinOn (quadraticGapQuotient (normalizedCost t) a) (Ioo 0 1) b) :
+    IsMinOn (normalizedCost t) (Ioo 0 1) a := by
+  let k := quadraticGapQuotient (normalizedCost t) a b
+  let residual (r : ℝ) := normalizedCost t r - k * (r - a) ^ 2
+  have hmin : IsMinOn residual (Ioo 0 1) a := by
+    intro r hr
+    by_cases h : r = a
+    · subst r
+      change residual a ≤ residual a
+      exact le_rfl
+    have hbound := hb hr
+    change k ≤ quadraticGapQuotient (normalizedCost t) a r at hbound
+    rw [quadraticGapQuotient, ite_eq_right h] at hbound
+    have hquad := (le_div_iff₀ (sq_pos_of_ne_zero (sub_ne_zero.mpr h))).mp hbound
+    change residual a ≤ residual r
+    simp only [residual, sub_self, zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero, sub_zero]
+    linarith
+  have hs : 0 < 1 - t * a :=
+    sub_pos.mpr ((mul_le_of_le_one_left ha.1.le ht.2).trans_lt ha.2)
+  have hd := (cost_differentiableAt ha hs).hasDerivAt
+  have hquad : HasDerivAt (fun r : ℝ => k * (r - a) ^ 2) 0 a := by
+    simpa using (((hasDerivAt_id a).sub_const a).pow 2).const_mul k
+  have hres : HasDerivAt residual (deriv (normalizedCost t) a) a := by
+    simpa only [sub_zero] using hd.fun_sub hquad
+  have hstat := (hmin.isLocalMin (isOpen_Ioo.mem_nhds ha)).deriv_eq_zero
+  rw [hres.deriv] at hstat
+  apply (normalizedCost_strictConvex ht).convexOn.isMinOn_of_rightDeriv_eq_zero
+  · simpa only [interior_Ioo] using ha
+  · exact (hstat ▸ hd).hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ioi _)
+
+/-- One analytic triple describes the unique optimal ratios at small positive scales. -/
+theorem optimizer_analytic_at_zero :
+    let profile := normalizedCost
+    ∃ A B K : ℝ → ℝ,
+      AnalyticAt ℝ A 0 ∧ AnalyticAt ℝ B 0 ∧ AnalyticAt ℝ K 0 ∧
+      A 0 = 2 / 3 ∧ B 0 = 1 / Real.sqrt 3 ∧ K 0 = 81 / 2 + 27 * Real.sqrt 3 ∧
+      ∀ᶠ t in 𝓝[Ioc 0 1] 0,
+        (A t ∈ Ioo 0 1 ∧ B t ∈ Ioo 0 1 ∧
+          IsMinOn (quadraticGapQuotient (profile t) (A t)) (Ioo 0 1) (B t)) ∧
+        (∀ a b : ℝ, a ∈ Ioo 0 1 → b ∈ Ioo 0 1 →
+          IsMinOn (quadraticGapQuotient (profile t) a) (Ioo 0 1) b →
+          A t = a ∧ B t = b) ∧
+        K t = quadraticGapQuotient (profile t) (A t) (B t) := by
+  dsimp only
+  have hchoices (t : ℝ) : ∃ a b : ℝ, t ∈ Ioc 0 1 →
+      (a ∈ Ioo 0 1 ∧ IsMinOn (normalizedCost t) (Ioo 0 1) a) ∧
+      (b ∈ Ioo 0 1 ∧ IsMinOn (quadraticGapQuotient (normalizedCost t) a) (Ioo 0 1) b) := by
+    by_cases ht : t ∈ Ioc (0 : ℝ) 1
+    · obtain ⟨a, ha, hdesign, _, b, hb, _⟩ := scale_gap_quotient_unique ht
+      have ha' : a ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [ha.1], ha.2⟩
+      exact ⟨a, b, fun _ => ⟨⟨ha', normalize_minimizer ht ha' ((hdesign (a, 1)).2 rfl).2⟩, hb⟩⟩
+    · exact ⟨0, 0, fun h => (ht h).elim⟩
+  choose a b hmin using hchoices
+  obtain ⟨A, B, K, hA, hB, hK, hA0, hB0, hK0, hAe, hBe, hKe⟩ :=
+    optimizer_branches_at_zero a b (fun t ht => (hmin t ht).1) (fun t ht => (hmin t ht).2)
+  refine ⟨A, B, K, hA, hB, hK, hA0, hB0, hK0, ?_⟩
+  filter_upwards [self_mem_nhdsWithin, hAe, hBe, hKe] with t ht hAt hBt hKt
+  obtain ⟨⟨ha, ham⟩, hb, hbm⟩ := hmin t ht
+  rw [hAt, hBt]
+  refine ⟨⟨ha, hb, hbm⟩, ?_, hKt⟩
+  intro x y hx hy hym
+  have he : a t = x :=
+    (normalizedCost_strictConvex ht).eq_of_isMinOn ham
+      (cost_minimum_of_gap_minimum ht hx hym) ha hx
+  refine ⟨he, ?_⟩
+  obtain ⟨z, hz, hdesign, hQ, _⟩ := scale_gap_quotient_unique ht
+  have hz' : z ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [hz.1], hz.2⟩
+  have haz : a t = z := (normalizedCost_strictConvex ht).eq_of_isMinOn ham
+    (normalize_minimizer ht hz' ((hdesign (z, 1)).2 rfl).2) ha hz'
+  rw [← he, haz] at hym
+  rw [haz] at hbm
+  exact hQ.eq_of_isMinOn hbm hym hb hy
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.ZeroScaleAnalytic
