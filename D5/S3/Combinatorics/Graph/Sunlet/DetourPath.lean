@@ -133,7 +133,7 @@ private theorem backward_arc {n : ℕ} (i j : Fin (n + 3)) :
     exact ((cycleGraph.isCycle_cycle (n := n)).isPath_take (by simpa using hk)).map hinj
   · simp [p, take_length, k]
 
-private def cycleCore (n : ℕ) : cycleGraph n →g sunlet n where
+def cycleCore (n : ℕ) : cycleGraph n →g sunlet n where
   toFun i := (i, 0)
   map_rel' h := Or.inr ⟨rfl, rfl, h⟩
 
@@ -165,7 +165,7 @@ private theorem trim_start {n : ℕ} {i j : Fin n} {a b : Fin 2} (hij : i ≠ j)
       subst x
       exact ⟨p, hp.of_cons, by rfl⟩
 
-private theorem cycle_of_core_path {n : ℕ} {x y : Fin n × Fin 2}
+theorem cycle_of_core_path {n : ℕ} {x y : Fin n × Fin 2}
     (p : (sunlet n).Walk x y) (hp : p.IsPath) (hx : x.2 = 0) (hy : y.2 = 0) :
     ∃ q : (cycleGraph n).Walk x.1 y.1, q.IsPath ∧ q.length = p.length ∧
       q.support.map (cycleCore n) = p.support := by
@@ -295,7 +295,7 @@ private def cycleDistance {n : ℕ} (i j : Fin n) : ℕ :=
 private theorem arc_pos {n : ℕ} [NeZero n] {i j : Fin n} (hij : i ≠ j) : 0 < (i - j).val :=
   Nat.pos_of_ne_zero fun h ↦ hij (sub_eq_zero.mp (Fin.ext h))
 
-private theorem arc_add {n : ℕ} [NeZero n] {i j : Fin n} (hij : i ≠ j) :
+theorem arc_add {n : ℕ} [NeZero n] {i j : Fin n} (hij : i ≠ j) :
     (j - i).val + (i - j).val = n := by
   have hpos := arc_pos hij.symm
   have hlt := (j - i).isLt
