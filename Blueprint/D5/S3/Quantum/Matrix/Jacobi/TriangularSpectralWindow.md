@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Quantum/Matrix/Jacobi/TriangularSpectralWindow.triangular
 
 *Commentary.*
 
-For every C < π², some even dimension 2m with frequencies λᵢ = i, alternating coefficients cᵢ = (−1)ⁱ and T = π satisfies C times the diagonal weight strictly less than π² times the diagonal weight minus the triangular mean. Count both directions of odd index differences, use a finite partial sum of odd reciprocal squares exceeding C/8, and choose the dimension so that the boundary loss is sufficiently small.
+For every C < π², some even dimension 2m with frequencies λᵢ = i, alternating coefficients cᵢ = (−1)ⁱ and T = π satisfies C D < π²(D−M), where D is the diagonal weight and M is the triangular mean. Count both directions of odd index differences, use a finite partial sum of odd reciprocal squares exceeding C/8, and choose the dimension so that the boundary loss is sufficiently small.
 
 ## References
 

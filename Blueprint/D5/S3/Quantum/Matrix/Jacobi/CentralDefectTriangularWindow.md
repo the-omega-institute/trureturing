@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/Matrix/Jacobi/CentralDefectTriangularWindow.refle
 
 *Commentary.*
 
-For a finite real symmetric matrix with reflection symmetry and spectrum separated by δ > 0, the triangular mean squared norm of the actual matrix exponential entry between a coordinate and its reflection is at least (1−ε) divided by the dimension when ε > 0 and T ≥ π/(δ√ε). Real orthonormal eigenvectors supply coefficients with unit total absolute weight. Cauchy–Schwarz bounds the sum of their squares below by the reciprocal dimension.
+For a finite real symmetric matrix with involutive reflection symmetry and with |λᵢ−λⱼ| ≥ δ > 0 for every two distinct eigenvalue indices i and j, the triangular mean squared norm of the actual matrix exponential entry between a coordinate and its reflection is at least (1−ε) divided by the dimension when ε > 0 and T ≥ π/(δ√ε). Real orthonormal eigenvectors supply coefficients with unit total absolute weight. Cauchy–Schwarz bounds the sum of their squares below by the reciprocal dimension.
 
 **Theorem 1.2 (Sharpness for distinct coordinate states).**
 
