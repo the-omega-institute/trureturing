@@ -46,6 +46,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CartesianProduct/TepehLimitedDominationRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/tepeh-2026-cartesian-limited-domination` (refuted) by `D5/S3/Combinatorics/Graph/CartesianProduct/TepehLimitedDominationRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"tepeh-2026-cartesian-limited-domination","declaration_gid":"D5/S3/Combinatorics/Graph/CartesianProduct/TepehLimitedDominationRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Aleksandra Tepeh (2026). *On k-limited domination: complexity and Cartesian products*. URL: <https://arxiv.org/abs/2606.22428v2>.

@@ -94,7 +94,10 @@ internal sealed class TepehLimitedDominationRefutationDocument : IScribeDocument
                         + "for c ≥ 11 and grows without bound. The theorem uses u = 0 and "
                         + "the same connected factor twice. Both terms of the proposed minimum "
                         + "are 315, while D has size 313, so the claimed equality is impossible."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("tepeh-2026-cartesian-limited-domination"),
+                    ResolutionKind.Refuted))),
         []));
 
     private static Formula X(string name) => F.Id(name);
