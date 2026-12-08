@@ -53,7 +53,7 @@ internal sealed class AxisWordLatitudeDocument : IScribeDocumentDefinition
                         + "latitudes with the previous band gives the interval update.")),
                     Paragraph(Text("For short links, the update adds the new link to the sum and "
                         + "takes the maximum with it. The upper endpoint clips at π and the lower "
-                        + "endpoint is the excess of the largest link over the sum of the others. "
+                        + "endpoint is the positive part of the largest link minus the sum of the others. "
                         + "Supplementing a link reflects the band, and band reflection commutes with "
                         + "each update. Two reflections cancel.")),
                     Paragraph(Text("Two consecutive links of 30 degrees give the band from 0 to 60 "
