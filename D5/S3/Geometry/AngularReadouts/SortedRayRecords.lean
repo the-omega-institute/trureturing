@@ -70,24 +70,29 @@ private theorem parse_word (ks : List Block) : parse (word ks)=some ks := by
 
 def archive (c : Fin 3) (gs : List Gate) := sortedRay (encode (word (blocksFor c gs)))
 
-def replay (n : ℕ) (c : Fin 3) (s : Ray) : Option (List Gate) := do
-  let p ← removeHeader s
+def readGates (n : ℕ) (c : Fin 3) (p : Ray) : Option (List Gate) := do
   let ds ← read (3*n) p
   let ks ← parse ds
   return gates c ks
+
+def replay (n : ℕ) (c : Fin 3) (s : Ray) := (removeHeader s).bind (readGates n c)
 
 private theorem size (c : Fin 3) (gs : List Gate) :
     (word (blocksFor c gs)).length=3*gs.length := by
   rw [word_size,← gates_length (blocksFor c gs) c,gates_blocksFor]
 
-theorem roundtrip (c : Fin 3) (gs : List Gate) :
-    replay gs.length c (archive c gs)=some gs := by
+theorem read_encoded (c : Fin 3) (gs : List Gate) :
+    readGates gs.length c (encode (word (blocksFor c gs)))=some gs := by
   let ds := word (blocksFor c gs)
   have native : read (3*gs.length) (encode ds)=some ds := by
     rw [← size c gs]
     simpa [scale] using read_scaled ds 1 (by decide)
-  simp [replay,archive,remove_sorted _ (encode_positive _),← show ds = word (blocksFor c gs) from rfl,
+  simp [readGates,← show ds = word (blocksFor c gs) from rfl,
     native,ds,parse_word,gates_blocksFor]
+
+theorem roundtrip (c : Fin 3) (gs : List Gate) :
+    replay gs.length c (archive c gs)=some gs := by
+  simp [replay,archive,remove_sorted _ (encode_positive _),read_encoded]
 
 theorem size_bound (c : Fin 3) (gs : List Gate) :
     mass (archive c gs) ≤ 12*2^(3*gs.length) := by
