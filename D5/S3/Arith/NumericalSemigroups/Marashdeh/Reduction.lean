@@ -282,7 +282,8 @@ noncomputable def dPrime : Finset (ℕ × ℕ) :=
 /-- Transport the second-layer pair predicate used in the offset proof. -/
 theorem mem_dPrime_of_secondLayer {j s : ℕ}
     (hgap : 2 * P.m + j ∉ S) (hmem : 2 * P.m + s ∈ S)
-    (hjs : j < s) (hlast : 2 * P.m + s < P.last) (hc : P.conductor ≤ 3 * P.m) :
+    (hjs : j < s) (hlast : 2 * P.m + s < P.last)
+    (hc : P.conductor ≤ 3 * P.m + j) :
     (2 * P.m + j, 2 * P.m + s) ∈ P.dPrime :=
   P.mem_dPrime.mpr ⟨P.isPF_of_gap_of_conductor_le_add_m hgap (by omega),
     hmem, by omega, hlast⟩

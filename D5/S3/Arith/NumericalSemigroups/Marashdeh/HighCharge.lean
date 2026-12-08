@@ -16,7 +16,7 @@ namespace Marashdeh.Parameters
 variable {S : AddSubmonoid ℕ} (P : Parameters S)
 
 /-- Decomposable terminal lifts admitting two first-layer summands with
-offsets at least `d = c - 2 * m`. -/
+offsets at least `d`. -/
 noncomputable def highLifts (d : ℕ) : Finset ℕ := by
   classical
   exact P.decomposableLifts.filter (fun n =>
@@ -32,6 +32,29 @@ strictly above `2 * m`. -/
 def IsLowTarget (d : ℕ) : (↥P.availablePrimitives ⊕ ↥P.dPrime) → Prop
   | .inl p => p.val < P.m + d ∨ 2 * P.m < p.val
   | .inr pair => (pair.val.1 < P.m + d ∧ pair.val.2 = 2 * P.m) ∨ 2 * P.m < pair.val.2
+
+private theorem summand_ge_conductor_cutoff {x y : ℕ} (hx : x ∈ S) (hm : P.m ≤ x)
+    (hy : y < 2 * P.m) (hlift : P.last + P.m < x + y) :
+    P.m + (P.conductor - 2 * P.m) ≤ x := by
+  by_contra! hlo
+  have hxF : x + P.m ≤ P.F := by unfold conductor at hlo; omega
+  have := P.le_last hxF (S.add_mem hx P.m_mem)
+  omega
+
+private theorem highLifts_max_conductor_offset (d : ℕ) :
+    P.highLifts d = P.highLifts (max d (P.conductor - 2 * P.m)) := by
+  classical
+  ext n
+  constructor
+  · intro hn
+    obtain ⟨hdecomp, a, b, ha, hb, had, ha₂, hbd, hb₂, rfl⟩ := Finset.mem_filter.mp hn
+    have hband := P.mem_terminalLifts.mp (P.mem_decomposableLifts.mp hdecomp).1
+    have haCutoff := P.summand_ge_conductor_cutoff ha.1 (by omega) hb₂ hband.1
+    have hbCutoff := P.summand_ge_conductor_cutoff hb.1 (by omega) ha₂ (by omega)
+    exact Finset.mem_filter.mpr ⟨hdecomp, a, b, ha, hb, by omega, ha₂, by omega, hb₂, rfl⟩
+  · intro hn
+    obtain ⟨hdecomp, a, b, ha, hb, had, ha₂, hbd, hb₂, he⟩ := Finset.mem_filter.mp hn
+    exact Finset.mem_filter.mpr ⟨hdecomp, a, b, ha, hb, by omega, ha₂, by omega, hb₂, he⟩
 
 /-- The high+high lifts fit in an interval of size `m - d`. Each value
 in `[m + d, 2 * m)` supplies a distinct target, as a primitive if present
@@ -104,17 +127,14 @@ theorem remainingLift_mixed {d n : ℕ} (hce : P.conductor = 2 * P.m + d)
   classical
   obtain ⟨hdecomp, hnotHigh⟩ := Finset.mem_sdiff.mp hn
   have hterm := P.mem_terminalLifts.mp (P.mem_decomposableLifts.mp hdecomp).1
+  have hd : P.conductor - 2 * P.m = d := by omega
   unfold conductor at hce
   obtain ⟨a, b, ha, hb, hapos, hbpos, he, _, _⟩ := P.decomposableLift_summands hdecomp
-  have left_layer {x y : ℕ} (hx : x ∈ S) (hy : y < 2 * P.m)
-      (hsum : n = x + y) : P.m + d ≤ x := by
-    by_contra! hlo
-    have hxF : x + P.m ≤ P.F := by omega
-    have := P.le_last hxF (S.add_mem hx P.m_mem)
-    omega
   have high_mem (ha' : a < 2 * P.m) (hb' : b < 2 * P.m) : n ∈ P.highLifts d := by
-    refine Finset.mem_filter.mpr ⟨hdecomp, a, b, ha, hb, left_layer ha.1 hb' he, ha',
-      left_layer hb.1 ha' (by omega), hb', he⟩
+    have haCutoff := P.summand_ge_conductor_cutoff ha.1 (P.m_le hapos ha.1) hb' (by omega)
+    have hbCutoff := P.summand_ge_conductor_cutoff hb.1 (P.m_le hbpos hb.1) ha' (by omega)
+    exact Finset.mem_filter.mpr ⟨hdecomp, a, b, ha, hb, hd ▸ haCutoff, ha',
+      hd ▸ hbCutoff, hb', he⟩
   have mixed {x y : ℕ} (hx : x ∈ S) (hy : y ∈ S) (hm : P.m ≤ x)
       (hmy : 2 * P.m ≤ y) (hsum : n = x + y) :
       ∃ i p q : ℕ, n = 3 * P.m + i ∧ P.last < 2 * P.m + i ∧ i < d ∧
@@ -136,9 +156,9 @@ theorem remainingLift_mixed {d n : ℕ} (hce : P.conductor = 2 * P.m + d)
   exact (hnotHigh (high_mem (Nat.lt_of_not_ge haa) (Nat.lt_of_not_ge hba))).elim
 
 /-- Combine the high+high route with a charge on just the remaining lifts,
+raising the cutoff to at least the conductor offset,
 using the conductor cases when the last element is at most twice the multiplicity. -/
 theorem conjecture49_of_remainingCharge {d : ℕ}
-    (hc : P.conductor ≤ 2 * P.m + d)
     (low : ↥(P.remainingLifts d) ↪
       {t : ↥P.availablePrimitives ⊕ ↥P.dPrime // P.IsLowTarget d t}) :
     P.Conjecture49 := by
@@ -150,25 +170,37 @@ theorem conjecture49_of_remainingCharge {d : ℕ}
     simpa only [Nat.two_mul] using S.add_mem P.m_mem P.m_mem
   rcases eq_or_lt_of_le (P.le_last hF hmem) with hlast | hlast
   · exact P.conjecture49_of_two_mul_lt_conductor_of_last_eq_two_mul hlast.symm
+  let D := max d (P.conductor - 2 * P.m)
+  have hdD : d ≤ D := Nat.le_max_left _ _
+  have hconductorOffset : P.conductor - 2 * P.m ≤ D := Nat.le_max_right _ _
+  have hc : P.conductor ≤ 2 * P.m + D := by omega
+  have hremaining : P.remainingLifts d = P.remainingLifts D :=
+    congrArg (fun lifts => P.decomposableLifts \ lifts) (P.highLifts_max_conductor_offset d)
+  have lowAtCutoff : ↥(P.remainingLifts D) ↪
+      {t : ↥P.availablePrimitives ⊕ ↥P.dPrime // P.IsLowTarget D t} := by
+    rw [← hremaining]
+    refine low.trans (Subtype.impEmbedding _ _ ?_)
+    intro t ht
+    cases t <;> simp only [IsLowTarget] at ht ⊢ <;> omega
   obtain ⟨high⟩ := P.exists_highCharge hc hlast
   let charge (n : ↥P.decomposableLifts) : ↥P.availablePrimitives ⊕ ↥P.dPrime :=
-    if h : n.val ∈ P.highLifts d then (high ⟨n, h⟩).val
-    else (low ⟨n, Finset.mem_sdiff.mpr ⟨n.property, h⟩⟩).val
+    if h : n.val ∈ P.highLifts D then (high ⟨n, h⟩).val
+    else (lowAtCutoff ⟨n, Finset.mem_sdiff.mpr ⟨n.property, h⟩⟩).val
   apply P.conjecture49_of_decomposableCharge
   refine ⟨charge, ?_⟩
   intro a b he
-  by_cases ha : a.val ∈ P.highLifts d <;> by_cases hb : b.val ∈ P.highLifts d
+  by_cases ha : a.val ∈ P.highLifts D <;> by_cases hb : b.val ∈ P.highLifts D
   · simp only [charge, dite_eq_left ha, dite_eq_left hb] at he
-    exact Subtype.ext (congrArg (fun n : ↥(P.highLifts d) => n.val)
+    exact Subtype.ext (congrArg (fun n : ↥(P.highLifts D) => n.val)
       (high.injective (Subtype.ext he)))
   · simp only [charge, dite_eq_left ha, dite_eq_right hb] at he
-    exact ((high ⟨a, ha⟩).property (he ▸ (low ⟨b, Finset.mem_sdiff.mpr
+    exact ((high ⟨a, ha⟩).property (he ▸ (lowAtCutoff ⟨b, Finset.mem_sdiff.mpr
       ⟨b.property, hb⟩⟩).property)).elim
   · simp only [charge, dite_eq_right ha, dite_eq_left hb] at he
-    exact ((high ⟨b, hb⟩).property (he ▸ (low ⟨a, Finset.mem_sdiff.mpr
+    exact ((high ⟨b, hb⟩).property (he ▸ (lowAtCutoff ⟨a, Finset.mem_sdiff.mpr
       ⟨a.property, ha⟩⟩).property)).elim
   · simp only [charge, dite_eq_right ha, dite_eq_right hb] at he
-    exact Subtype.ext (congrArg (fun n : ↥(P.remainingLifts d) => n.val)
-      (low.injective (Subtype.ext he)))
+    exact Subtype.ext (congrArg (fun n : ↥(P.remainingLifts D) => n.val)
+      (lowAtCutoff.injective (Subtype.ext he)))
 
 end Marashdeh.Parameters

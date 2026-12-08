@@ -178,7 +178,8 @@ private theorem exists_realization :
       exact ⟨.inl ⟨_, M.second_primitive ht⟩, Or.inr (by change 2 * P.m < 2 * P.m + x; omega)⟩
     | pair j s =>
       obtain ⟨hj, hs, hjs, hsl⟩ := (show M.PairTarget j s from ht)
-      exact ⟨.inr ⟨_, P.mem_dPrime_of_secondLayer hj hs hjs (by omega) (by omega)⟩,
+      have hc : P.conductor ≤ 3 * P.m + j := by omega
+      exact ⟨.inr ⟨_, P.mem_dPrime_of_secondLayer hj hs hjs (by omega) hc⟩,
         Or.inr (by change 2 * P.m < 2 * P.m + s; omega)⟩
   let decode : (↥P.availablePrimitives ⊕ ↥P.dPrime) → OffsetTarget
     | .inl p => if p.val < 2 * P.m then .first (p.val - P.m)
@@ -481,7 +482,7 @@ private theorem conjecture49_of_two_mul_lt_conductor_of_two_mul_lt_last
     unfold conductor
     omega
   obtain ⟨charge⟩ := P.exists_remainingCharge hce hhi hlast
-  exact P.conjecture49_of_remainingCharge hce.le charge
+  exact P.conjecture49_of_remainingCharge charge
 
 open Classical in
 /-- Marashdeh's Conjecture 4.9 for conductor at most three times the multiplicity. -/
