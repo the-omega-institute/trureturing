@@ -20,7 +20,7 @@ Relabel each block by the natural value of its finite labels. The minimum and th
 
 **Theorem 1.2 (The printed target fails at one excess label).**
 
-$$\neg literalClaim$$
+$$\neg (\forall m, r: \mathbb{N}, \exists f: \operatorname{Source}\left(m, r\right) \to \operatorname{LiteralTarget}\left(m, r\right), \forall P: \operatorname{LiteralTarget}\left(m, r\right), \operatorname{card}\left(\{Q: \operatorname{Source}\left(m, r\right) \mid \operatorname{f}\left(Q\right) = P\}\right) = 2^{m})$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Partitions/OddBlocks/CarrierBridge.literal_q94_false` (`✓ std3`). ∎
 
@@ -30,11 +30,11 @@ $$\neg literalClaim$$
 
 *Commentary.*
 
-At m = r = 1, the paper’s target is the single block {1, 2}. Two odd blocks cannot cover three labels, so this fiber has size zero and the requested size is two.
+Source(m, r) partitions the zero-based ground set of size m + 2r into 2r odd blocks. LiteralTarget(m, r) partitions the zero-based ground set of size m + r into r blocks whose minima have the parity of their indices in increasing order of minima. At m = r = 1, the paper’s target is the single block {1, 2} in one-based labels. Two odd blocks cannot cover three labels, so this fiber has size zero and the requested size is two.
 
 **Theorem 1.3 (Exact domain of the printed fiber statement).**
 
-$$\operatorname{LiteralUniformFibers}\left(m, r\right) \iff \operatorname{Even}\left(m\right) \lor r = 0$$
+$$\forall m, r: \mathbb{N}, (\exists f: \operatorname{Source}\left(m, r\right) \to \operatorname{LiteralTarget}\left(m, r\right), \forall P: \operatorname{LiteralTarget}\left(m, r\right), \operatorname{card}\left(\{Q: \operatorname{Source}\left(m, r\right) \mid \operatorname{f}\left(Q\right) = P\}\right) = 2^{m}) \iff (\operatorname{Even}\left(m\right) \lor r = 0)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Partitions/OddBlocks/CarrierBridge.literal_q94_iff` (`✓ std3`). ∎
 
@@ -48,7 +48,7 @@ The literal uniform fiber property holds exactly when m is even or r is zero. Fo
 
 **Definition 1.4 (Odd partitions and decorated corrected targets).**
 
-$$\operatorname{OddPartitions}\left(r, m\right) \equiv (\operatorname{Fin}\left(m\right) \to Bool) \times \operatorname{EvenMinimumPartition}\left(r, m\right)$$
+$$\forall m, r: \mathbb{N}, \operatorname{OddPartitions}\left(r, m\right) \equiv (\operatorname{Fin}\left(m\right) \to Bool) \times \operatorname{EvenMinimumPartition}\left(r, m\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Partitions/OddBlocks/CarrierBridge.oddBlocksEquiv` (`✓ std3`).
 
@@ -62,7 +62,7 @@ Relabel to natural labels, apply the Q9.4 bijection, and relabel the corrected t
 
 **Definition 1.5 (Odd partitions and decorated actual fixed pairs).**
 
-$$\operatorname{OddPartitions}\left(r, m\right) \equiv (\operatorname{Fin}\left(m\right) \to Bool) \times \operatorname{FixedPairs}\left(r, m\right)$$
+$$\forall m, r: \mathbb{N}, \operatorname{OddPartitions}\left(r, m\right) \equiv (\operatorname{Fin}\left(m\right) \to Bool) \times \operatorname{FixedPairs}\left(r, m\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Partitions/OddBlocks/CarrierBridge.oddBlocksFixedPairEquiv` (`✓ std3`).
 
@@ -76,7 +76,7 @@ Compose the corrected bijection with the inverse fixed-point equivalence. Every 
 
 **Theorem 1.6 (Corollary 4.7 by sign reversal).**
 
-$$\operatorname{card}\left(\operatorname{OddPartitions}\left(r, m\right)\right) = 2^{m} \sum_{0 \leq k \leq m} (-1)^{k} \operatorname{S}\left(k + r, r\right) \operatorname{S}\left(m - k + r, r\right)$$
+$$\forall m, r: \mathbb{N}, \operatorname{card}\left(\operatorname{OddPartitions}\left(r, m\right)\right) = 2^{m} \sum_{0 \leq k \leq m} (-1)^{k} \operatorname{S}\left(k + r, r\right) \operatorname{S}\left(m - k + r, r\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Partitions/OddBlocks/CarrierBridge.corollary_4_7` (`✓ std3`). ∎
 

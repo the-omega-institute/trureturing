@@ -122,7 +122,9 @@ private theorem residual_ext {s : Finset ℕ} {k : ℕ} {M N : ResidualSplit s k
   exact congrArg (Sigma.mk u)
     (Prod.ext (Subtype.ext (Finpartition.ext hp)) (Split.ext ha hb))
 
-private theorem remove_attachEnds {s : Finset ℕ} {k x y : ℕ} (hx : x ∉ s) (hy : y ∉ s)
+/-- Adjoining and then deleting two fresh labels recovers the ordered even split
+and the odd partition of its complement. -/
+theorem remove_attachEnds {s : Finset ℕ} {k x y : ℕ} (hx : x ∉ s) (hy : y ∉ s)
     (hxy : x ≠ y) (F : ResidualSplit s k) :
     removeEnds hx hy (attachEnds hx hy hxy F) = F := by
   rcases F with ⟨⟨u, hu⟩, Q, E⟩

@@ -6,7 +6,7 @@ Two-label deletion gives the bit-decorated odd-block bijection.
 
 **Definition 1.1 (The corrected partition bijection).**
 
-$$\operatorname{Source}\left(m, r\right) \equiv \operatorname{Target}\left(m, r\right) \times (\operatorname{Fin}\left(m\right) \to Bool)$$
+$$\forall m, r: \mathbb{N}, \operatorname{Source}\left(m, r\right) \equiv \operatorname{Target}\left(m, r\right) \times (\operatorname{Fin}\left(m\right) \to Bool)$$
 
 *Formalization.* `D5/S3/Combinatorics/Partitions/OddBlocks/FiberBijection.q94Equiv` (`✓ std3`).
 
@@ -20,7 +20,7 @@ The two-singleton branch appends a record after recursion. The other branches ap
 
 **Theorem 1.2 (Uniform fibers over the corrected target).**
 
-$$\exists f: \operatorname{Source}\left(m, r\right) \to \operatorname{Target}\left(m, r\right), \forall P: \operatorname{Target}\left(m, r\right), \operatorname{card}\left(\operatorname{fiber}\left(f, P\right)\right) = 2^{m}$$
+$$\forall m, r: \mathbb{N}, \exists f: \operatorname{Source}\left(m, r\right) \to \operatorname{Target}\left(m, r\right), \forall P: \operatorname{Target}\left(m, r\right), \operatorname{card}\left(\{Q: \operatorname{Source}\left(m, r\right) \mid \operatorname{f}\left(Q\right) = P\}\right) = 2^{m}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Partitions/OddBlocks/FiberBijection.q94_even_tail` (`✓ std3`). ∎
 
