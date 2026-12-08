@@ -11,7 +11,7 @@ open _root_.D5.S3.Quantum.Information.GramGeometry.WeightedCycleGram
 open LeanInformationAudit
 open scoped ComplexOrder MatrixOrder
 
-private abbrev Parameters := Σ m : ℕ, (Fin (m + 1) → ℝ) × ℝ × ℝ × ℝ
+private abbrev Parameters := Σ m : ℕ, Σ _ : (Fin (m + 1) → ℝ), Σ _ : ℝ, Σ _ : ℝ, ℝ
 
 private abbrev signature : Signature :=
   Reg.Support.SingleDependentReadout.signature Parameters (fun _ => ℂ) (fun _ => ℝ)

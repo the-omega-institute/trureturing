@@ -47,7 +47,7 @@ noncomputable def phaseThreshold (a b c d : ℝ) : ℝ :=
   ((1 - a ^ 2 - b ^ 2) * (1 - c ^ 2 - d ^ 2) - (a * d) ^ 2 - (b * c) ^ 2) /
     (2 * a * b * c * d)
 
-private noncomputable def residual (x y : ℝ) (w : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
+noncomputable def residual (x y : ℝ) (w : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(x : ℂ), -w; -star w, (y : ℂ)]
 
 private theorem block_form (a b c d : ℝ) (z : ℂ) :
@@ -61,7 +61,7 @@ private theorem residual_det (x y : ℝ) (w : ℂ) :
     (residual x y w).det = ((x * y - ‖w‖ ^ 2 : ℝ) : ℂ) := by
   simp [residual, det_fin_two, Complex.mul_conj', pow_two]
 
-private theorem residual_psd (x y : ℝ) (w : ℂ) :
+theorem residual_psd (x y : ℝ) (w : ℂ) :
     (residual x y w).PosSemidef ↔ 0 ≤ x ∧ 0 ≤ y ∧ ‖w‖ ^ 2 ≤ x * y := by
   constructor
   · intro h
@@ -218,7 +218,7 @@ private theorem det_cycleGram (a b c d : ℝ) {z : ℂ} (hz : ‖z‖ = 1) :
   rw [← det_submatrix_equiv_self (finSumFinEquiv (m := 2) (n := 2)), block_form,
     det_fromBlocks_one₁₁, schur_eq a b c d hz, residual_det]
 
-private theorem rank_residual {x y : ℝ} {w : ℂ} (h : (residual x y w).PosSemidef) :
+theorem rank_residual {x y : ℝ} {w : ℂ} (h : (residual x y w).PosSemidef) :
     ((residual x y w).rank = 2 ↔ ‖w‖ ^ 2 < x * y) ∧
     ((residual x y w).rank = 1 ↔ ‖w‖ ^ 2 = x * y ∧ (0 < x ∨ 0 < y)) ∧
     ((residual x y w).rank = 0 ↔ x = 0 ∧ y = 0) := by

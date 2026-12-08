@@ -5,9 +5,7 @@
    anchors: []
    utility: none
    digest: Feasibility and rank of weighted chordless Gram cycles. -/
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.Notation
+import D5.S3.Quantum.Information.GramGeometry.FourStateCycleGram
 
 /-! Omega original.
 
@@ -243,9 +241,6 @@ noncomputable def coupling (b : Fin (m + 1) → ℝ) (a c : ℝ) : ℝ := a * c 
 noncomputable def phaseTerm (m : ℕ) (d ρ : ℝ) (z : ℂ) : ℝ :=
   d ^ 2 + ρ ^ 2 - 2 * sign m * d * ρ * z.re
 
-private noncomputable def twoBlock (s t : ℝ) (w : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
-  !![(s : ℂ), w; star w, (t : ℂ)]
-
 private theorem link_mul (a c : ℝ) (M : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)
     (i j : Fin 2) :
     ((links (m := m) a c)ᴴ * M * links (m := m) a c : Matrix (Fin 2) (Fin 2) ℂ) i j =
@@ -256,8 +251,8 @@ private theorem link_mul (a c : ℝ) (M : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ
 
 private theorem residual_formula {b : Fin (m + 1) → ℝ} (hB : (interior b).PosDef)
     (a c d : ℝ) (z : ℂ) :
-    residual b a c d z = twoBlock (leftGap b a) (rightGap b c)
-      ((d : ℂ) * star z - (sign m * coupling b a c : ℝ)) := by
+    residual b a c d z = FourStateCycleGram.residual (leftGap b a) (rightGap b c)
+      (-((d : ℂ) * star z - (sign m * coupling b a c : ℝ))) := by
   obtain ⟨h₀, h₁, h₂⟩ := inverse_entries b
   have hH := hB.isHermitian.inv
   have h₃ := hH.apply (Fin.last (m + 1)) 0
@@ -265,43 +260,7 @@ private theorem residual_formula {b : Fin (m + 1) → ℝ} (hB : (interior b).Po
   ext i j
   simp only [residual, Matrix.sub_apply, link_mul]
   fin_cases i <;> fin_cases j <;>
-    simp [twoBlock, leftGap, rightGap, coupling, h₀, h₁, h₂, ← h₃, div_eq_mul_inv] <;> ring
-
-private theorem twoBlock_det (s t : ℝ) (w : ℂ) :
-    (twoBlock s t w).det = ((s * t - ‖w‖ ^ 2 : ℝ) : ℂ) := by
-  simp [twoBlock, det_fin_two, Complex.mul_conj', pow_two]
-
-private theorem twoBlock_psd (s t : ℝ) (w : ℂ) :
-    (twoBlock s t w).PosSemidef ↔ 0 ≤ s ∧ 0 ≤ t ∧ ‖w‖ ^ 2 ≤ s * t := by
-  constructor
-  · intro h
-    have hs := h.diag_nonneg (i := 0)
-    have ht := h.diag_nonneg (i := 1)
-    have hd := h.det_nonneg
-    rw [twoBlock_det] at hd
-    exact ⟨by simpa [twoBlock] using hs, by simpa [twoBlock] using ht,
-      sub_nonneg.mp (by exact_mod_cast hd)⟩
-  · rintro ⟨hs, ht, hd⟩
-    have H : (twoBlock s t w).IsHermitian := by
-      apply IsHermitian.ext
-      intro i j
-      fin_cases i <;> fin_cases j <;> simp [twoBlock]
-    have hdet := H.det_eq_prod_eigenvalues
-    rw [twoBlock_det, Fin.prod_univ_two] at hdet
-    have htrace := H.trace_eq_sum_eigenvalues
-    rw [trace_fin_two, Fin.sum_univ_two] at htrace
-    have hsum : s + t = H.eigenvalues 0 + H.eigenvalues 1 :=
-      by simpa [twoBlock] using congrArg Complex.re htrace
-    have hprod : s * t - ‖w‖ ^ 2 = H.eigenvalues 0 * H.eigenvalues 1 :=
-      by simpa [← Complex.ofReal_pow, Complex.mul_re] using congrArg Complex.re hdet
-    have hp : 0 ≤ H.eigenvalues 0 * H.eigenvalues 1 := by linarith
-    apply H.posSemidef_iff_eigenvalues_nonneg.mpr
-    intro i
-    fin_cases i
-    · change 0 ≤ H.eigenvalues 0
-      exact le_of_not_gt fun hn => (not_lt_of_ge hp) (mul_neg_of_neg_of_pos hn (by linarith))
-    · change 0 ≤ H.eigenvalues 1
-      exact le_of_not_gt fun hn => (not_lt_of_ge hp) (mul_neg_of_pos_of_neg (by linarith) hn)
+    simp [FourStateCycleGram.residual, leftGap, rightGap, coupling, h₀, h₁, h₂, ← h₃, div_eq_mul_inv] <;> ring
 
 private theorem phaseTerm_eq (d ρ : ℝ) {z : ℂ} (hz : ‖z‖ = 1) :
     ‖(d : ℂ) * star z - (sign m * ρ : ℝ)‖ ^ 2 = phaseTerm m d ρ z := by
@@ -319,59 +278,7 @@ theorem feasible_iff {b : Fin (m + 1) → ℝ} {a c d : ℝ} {z : ℂ}
       phaseTerm m d (coupling b a c) z ≤ leftGap b a * rightGap b c := by
   rw [posSemidef_iff_residual (fun i => (hb i).ne') ha.ne']
   exact and_congr_right fun hB => by
-    rw [residual_formula hB, twoBlock_psd, phaseTerm_eq _ _ hz]
-
-private theorem rank_twoBlock {x y : ℝ} {w : ℂ} (h : (twoBlock x y w).PosSemidef) :
-    ((twoBlock x y w).rank = 2 ↔ ‖w‖ ^ 2 < x * y) ∧
-    ((twoBlock x y w).rank = 1 ↔ ‖w‖ ^ 2 = x * y ∧ (0 < x ∨ 0 < y)) ∧
-    ((twoBlock x y w).rank = 0 ↔ x = 0 ∧ y = 0) := by
-  classical
-  let S := twoBlock x y w
-  let E := h.1.eigenvalues
-  have hx := (twoBlock_psd x y w).mp h
-  have hdet := h.1.det_eq_prod_eigenvalues
-  rw [twoBlock_det, Fin.prod_univ_two] at hdet
-  have hp : x * y - ‖w‖ ^ 2 = E 0 * E 1 := by
-    simpa [E, ← Complex.ofReal_pow, Complex.mul_re] using congrArg Complex.re hdet
-  have htrace := h.1.trace_eq_sum_eigenvalues
-  rw [trace_fin_two, Fin.sum_univ_two] at htrace
-  have ht : x + y = E 0 + E 1 := by simpa [E, twoBlock] using congrArg Complex.re htrace
-  have h0 : 0 ≤ E 0 := h.eigenvalues_nonneg 0
-  have h1 : 0 ≤ E 1 := h.eigenvalues_nonneg 1
-  have hr : S.rank = (if E 0 = 0 then 0 else 1) + (if E 1 = 0 then 0 else 1) := by
-    change (twoBlock x y w).rank = _
-    rw [h.1.rank_eq_card_non_zero_eigs]
-    change Fintype.card {i // E i ≠ 0} = _
-    rw [Fintype.card_subtype]
-    rw [Finset.card_filter, Fin.sum_univ_two]
-    simp only [ne_eq, ite_not]
-  change (S.rank = 2 ↔ _) ∧ (S.rank = 1 ↔ _) ∧ (S.rank = 0 ↔ _)
-  rw [hr]
-  by_cases h0' : E 0 = 0 <;> by_cases h1' : E 1 = 0
-  · simp [h0', h1'] at hp ht
-    have hxy : x = 0 ∧ y = 0 := ⟨by linarith [hx.1, hx.2.1], by linarith [hx.1, hx.2.1]⟩
-    simp [h0', h1', hxy]
-  · have hp' : ‖w‖ ^ 2 = x * y := by simp [h0'] at hp; linarith
-    have ht' : 0 < x ∨ 0 < y := by
-      have : 0 < E 1 := lt_of_le_of_ne h1 (Ne.symm h1')
-      by_contra! hn
-      simp [h0'] at ht
-      linarith [hn.1, hn.2]
-    simp [h0', h1', hp', ht']
-    exact fun hx' hy' => by simp [h0', hx', hy'] at ht; exact h1' ht.symm
-  · have hp' : ‖w‖ ^ 2 = x * y := by simp [h1'] at hp; linarith
-    have ht' : 0 < x ∨ 0 < y := by
-      have : 0 < E 0 := lt_of_le_of_ne h0 (Ne.symm h0')
-      by_contra! hn
-      simp [h1'] at ht
-      linarith [hn.1, hn.2]
-    simp [h0', h1', hp', ht']
-    exact fun hx' hy' => by simp [h1', hx', hy'] at ht; exact h0' ht.symm
-  · have hp' : ‖w‖ ^ 2 < x * y := by
-      have := mul_pos (lt_of_le_of_ne h0 (Ne.symm h0')) (lt_of_le_of_ne h1 (Ne.symm h1'))
-      linarith
-    simp [h0', h1', hp', hp'.ne]
-    exact fun hx' hy' => by rw [hx', hy', zero_mul] at hp'; exact (not_lt_of_ge (sq_nonneg _)) hp'
+    rw [residual_formula hB, FourStateCycleGram.residual_psd, norm_neg, phaseTerm_eq _ _ hz]
 
 /-- The only feasible ranks are the full order and the two orders immediately below it. -/
 theorem rank_cases {b : Fin (m + 1) → ℝ} {a c d : ℝ} {z : ℂ}
@@ -388,11 +295,11 @@ theorem rank_cases {b : Fin (m + 1) → ℝ} {a c d : ℝ} {z : ℂ}
   dsimp only
   obtain ⟨hB, hS⟩ := (posSemidef_iff_residual (fun i => (hb i).ne') ha.ne').mp hG
   rw [residual_formula hB] at hS
-  obtain ⟨h₂, h₁, h₀⟩ := rank_twoBlock hS
-  rw [phaseTerm_eq _ _ hz] at h₂ h₁
+  obtain ⟨h₂, h₁, h₀⟩ := FourStateCycleGram.rank_residual hS
+  rw [norm_neg, phaseTerm_eq _ _ hz] at h₂ h₁
   rw [rank_eq_add_residual hB, residual_formula hB]
-  have hbound := rank_le_width (twoBlock (leftGap b a) (rightGap b c)
-      ((d : ℂ) * star z - (sign m * coupling b a c : ℝ)))
+  have hbound := rank_le_width (FourStateCycleGram.residual (leftGap b a) (rightGap b c)
+    (-((d : ℂ) * star z - (sign m * coupling b a c : ℝ))))
   exact ⟨by rwa [show ∀ r : ℕ, m + 2 + r = m + 4 ↔ r = 2 by omega],
     by rwa [show ∀ r : ℕ, m + 2 + r = m + 3 ↔ r = 1 by omega],
     by rwa [show ∀ r : ℕ, m + 2 + r = m + 2 ↔ r = 0 by omega],
@@ -492,7 +399,7 @@ theorem phase_at_zero_diagonal {b : Fin (m + 1) → ℝ} {a c d : ℝ} {z : ℂ}
     (hzero : leftGap b a = 0 ∨ rightGap b c = 0) :
     d = coupling b a c ∧ z = (sign m : ℂ) := by
   obtain ⟨hB, hS⟩ := (posSemidef_iff_residual (fun i => (hb i).ne') ha.ne').mp hG
-  rw [residual_formula hB, twoBlock_psd] at hS
+  rw [residual_formula hB, FourStateCycleGram.residual_psd, norm_neg] at hS
   have hprod : leftGap b a * rightGap b c = 0 := mul_eq_zero.mpr hzero
   rw [hprod] at hS
   apply phase_eq_of_zero hd (coupling_pos hb ha hc hB) hz
@@ -555,7 +462,7 @@ theorem corank_two_iff {b : Fin (m + 1) → ℝ} {a c d : ℝ} {z : ℂ}
         simp [mul_comm]
       rw [hzero]
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [twoBlock]
+      fin_cases i <;> fin_cases j <;> simp [FourStateCycleGram.residual]
     refine ⟨(posSemidef_iff_residual (fun i => (hb i).ne') ha.ne').mpr
       ⟨hB, hS ▸ PosSemidef.zero⟩, ?_⟩
     simp [rank_eq_add_residual hB, hS]
