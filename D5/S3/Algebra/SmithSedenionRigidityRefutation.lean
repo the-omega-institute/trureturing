@@ -53,25 +53,6 @@ private def axis (i : Fin 8) (a : ℝ) : Octonion := fun j => if j = i then a el
 
 private def f (i : Fin 8) : Octonion := axis i 1
 
-/-- The image of each Smith basis vector, in D5 coordinate order. -/
-private theorem toD5_basis (i : Fin 8) :
-    toD5 (f i) = ![f 0, f 1, f 2, f 4, f 3, f 6, -(f 7), f 5] i := by
-  funext j
-  fin_cases i <;> fin_cases j <;> simp [toD5, f, axis]
-
-private theorem fromD5_toD5 (a : Octonion) : fromD5 (toD5 a) = a := by
-  funext i
-  fin_cases i <;> simp [fromD5, toD5]
-
-private theorem toD5_fromD5 (a : Octonion) : toD5 (fromD5 a) = a := by
-  funext i
-  fin_cases i <;> simp [fromD5, toD5]
-
-/-- The change of coordinates intertwines multiplication on all real vectors. -/
-private theorem toD5_mul (a b : Octonion) :
-    toD5 (octMul a b) = MonsterTwistedOctonionNorm.mul (toD5 a) (toD5 b) :=
-  toD5_fromD5 _
-
 private def fanoLines : List (Fin 8 × Fin 8 × Fin 8) :=
   [(1, 2, 4), (2, 3, 5), (3, 4, 6), (4, 5, 7), (5, 6, 1), (6, 7, 2), (7, 1, 3)]
 
@@ -125,7 +106,7 @@ private theorem B_ne_zero : B ≠ 0 := by
 
 private theorem mul_XB : mul X B = (f 7, f 5) := by
   apply Prod.ext <;> funext i <;> fin_cases i <;>
-    simp [mul, X, B, f, axis, octConj, octMul, fromD5, toD5, MonsterTwistedOctonionNorm.mul]
+    simp [mul, X, B, f, axis, octConj, octMul_eq_smith, Fin.sum_univ_succ]
 
 private theorem mul_XX : mul X X = (axis 0 (-2), 0) := by
   apply Prod.ext <;> funext i <;> fin_cases i <;>
