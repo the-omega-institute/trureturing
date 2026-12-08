@@ -14,7 +14,7 @@ triage: anchor
 
 # A Note on One-Hole Domino Tilings of Squares and Rectangles
 
-## Preprint locator
+## Verified locator
 
 The cited version is arXiv:2502.05918v2, dated 3 June 2025 on the PDF. Section 3 defines $a(r,c;h)$ for odd dimensions as the number of near-perfect matchings leaving $h$ unmatched. White denotes the majority checkerboard color. In one-based coordinates, an even white cell has two even coordinates. Theorem 4 on p. 7 gives the parity criterion for white holes. [Preprint record](https://arxiv.org/abs/2502.05918v2) · [Section 3 and Theorem 4](https://arxiv.org/pdf/2502.05918v2#page=7)
 
