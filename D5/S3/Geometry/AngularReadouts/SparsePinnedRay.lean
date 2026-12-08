@@ -146,6 +146,28 @@ theorem verify_iff (ps : Pins n) (ws : List Window) (c : Fin 3) (r : Ray) :
     cases hr : BinaryDepthWindows.gateRuns c o <;> cases hk : SortedRayRecords.parse o.view.1 <;>
       simp_all [verify,List.all_eq_true,gateAt_exact,PackedSlotQueries.tests_exact]
 
+theorem feasible_of_verify (ps : Pins n) (ws : List Window) (c : Fin 3) (r : Ray)
+    (ok : verify ps ws c r=true) : feasible ps.lookup ws := by
+  obtain ⟨ks,read,windows,pins⟩ := (verify_iff ..).mp ok
+  have count := ((primitive_iff ..).mp read).1
+  rw [SortedRayRecords.word_size] at count
+  let gs := gates c ks
+  have len : gs.length=n := by rw [show gs.length=ks.length from gates_length ..]; omega
+  let a (i : Fin n) := gs[i.val]'(by rw [len]; exact i.isLt)
+  have same : List.ofFn a=gs := by
+    apply List.ext_getElem
+    · simpa using len.symm
+    · intros; simp [a]
+  refine ⟨a,?_,same ▸ windows⟩
+  intro i
+  change permits (ps.lookup i) (a i)
+  cases h : ps.lookup i with
+  | none => trivial
+  | some s =>
+    have wanted := pins ⟨i,s⟩ (AList.mem_lookup_iff.mp h)
+    change (gs[i.val]?).map slot=some (readName s) at wanted
+    simpa [permits,a,List.getElem?_eq_getElem (show i.val<gs.length by rw [len]; exact i.isLt)] using wanted
+
 theorem short_ray_iff (ps : Pins n) (ws : List Window) (c : Fin 3) :
     feasible ps.lookup ws ↔ ∃ r, (mass r).size≤bitBound n (ws.length+ps.entries.length) ∧
       verify ps ws c r=true := by
@@ -155,24 +177,6 @@ theorem short_ray_iff (ps : Pins n) (ws : List Window) (c : Fin 3) :
     obtain ⟨r,_,size,validRead⟩ := from_certificate ps ws c bs ok
     exact ⟨r,size,(verify_iff ..).mpr validRead⟩
   · rintro ⟨r,_,ok⟩
-    obtain ⟨ks,read,windows,pins⟩ := (verify_iff ..).mp ok
-    have count := ((primitive_iff ..).mp read).1
-    rw [SortedRayRecords.word_size] at count
-    let gs := gates c ks
-    have len : gs.length=n := by rw [show gs.length=ks.length from gates_length ..]; omega
-    let a (i : Fin n) := gs[i.val]'(by rw [len]; exact i.isLt)
-    have same : List.ofFn a=gs := by
-      apply List.ext_getElem
-      · simpa using len.symm
-      · intros; simp [a]
-    refine ⟨a,?_,same ▸ windows⟩
-    intro i
-    change permits (ps.lookup i) (a i)
-    cases h : ps.lookup i with
-    | none => trivial
-    | some s =>
-      have wanted := pins ⟨i,s⟩ (AList.mem_lookup_iff.mp h)
-      change (gs[i.val]?).map slot=some (readName s) at wanted
-      simpa [permits,a,List.getElem?_eq_getElem (show i.val<gs.length by rw [len]; exact i.isLt)] using wanted
+    exact feasible_of_verify ps ws c r ok
 
 end D5.S3.Geometry.AngularReadouts.SparsePinnedRay
