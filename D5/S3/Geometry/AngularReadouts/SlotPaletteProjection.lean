@@ -17,13 +17,14 @@ variable {v n t : ℕ} {I τ : Type} [Fintype I]
 def generated (p : MvPolynomial (Fin v) ℚ) (a : I → Fin v → ℕ) :=
   ∀ m ∈ p.support, ∃ h : I → ℕ, ∀ j, m j=∑ s, h s*a s j
 
-theorem projection_lower (p : MvPolynomial (Fin v) ℚ) (a : I → Fin v → ℕ) (ha : generated p a)
-    (e : Fin v → (Fin n × Fin n) →₀ ℕ) (q : Fin v → ℚ) (large : 4≤n)
+noncomputable def projected (a : I → Fin v → ℕ) (e : Fin v → τ →₀ ℕ) (s : I) :=
+  ∑ j, a s j • e j
+
+theorem projection_generates (p : MvPolynomial (Fin v) ℚ) (a : I → Fin v → ℕ) (ha : generated p a)
+    (e : Fin v → (Fin n × Fin n) →₀ ℕ) (q : Fin v → ℚ)
     (eq : aeval (fun i => monomial (e i) (q i)) p=Statement.perm ℚ n) :
-    n*n≤Fintype.card I := by
+    PermutationGeneratorCount.Generates (projected a e) := by
   classical
-  let g (s : I) := ∑ j, a s j • e j
-  apply PermutationGeneratorCount.lower g large
   intro π
   have hm : matching π ∈ (aeval (fun i => monomial (e i) (q i)) p).support := by
     rw [eq,permanent_support]; exact Finset.mem_image_of_mem _ (Finset.mem_univ _)
@@ -31,9 +32,15 @@ theorem projection_lower (p : MvPolynomial (Fin v) ℚ) (a : I → Fin v → ℕ
   obtain ⟨h,hj⟩ := ha m mem
   refine ⟨h,fun u => ?_⟩
   rw [← expEq]
-  simp only [dest,g,Finsupp.finsetSum_apply,Finsupp.smul_apply,nsmul_eq_mul,Nat.cast_id,hj,Finset.sum_mul,
+  simp only [dest,projected,Finsupp.finsetSum_apply,Finsupp.smul_apply,nsmul_eq_mul,Nat.cast_id,hj,Finset.sum_mul,
     Finset.mul_sum,mul_assoc]
   rw [Finset.sum_comm]
+
+theorem projection_lower (p : MvPolynomial (Fin v) ℚ) (a : I → Fin v → ℕ) (ha : generated p a)
+    (e : Fin v → (Fin n × Fin n) →₀ ℕ) (q : Fin v → ℚ) (large : 4≤n)
+    (eq : aeval (fun i => monomial (e i) (q i)) p=Statement.perm ℚ n) :
+    n*n≤Fintype.card I := by
+  exact PermutationGeneratorCount.lower _ large (projection_generates p a ha e q eq)
 
 /-- At most 36 entries per table, even if a table can be reused arbitrarily many times. -/
 theorem tables (p : MvPolynomial (Fin v) ℚ) (rows : Fin t → Slot → Entry v)
@@ -65,15 +72,10 @@ private theorem counts (tables : Fin t → Slot → Entry v) (rs : Scheduled t) 
     simp only [add_mul,Finset.sum_add_distrib,ite_mul,zero_mul,Finset.sum_ite_eq,
       Finset.mem_univ,ite_true,pos,native]
 
-/-- A finite sum of actual gate runs can reuse any of its t tables in any order.
-    Restrict the finite index set to the candidates accepted by the verifier. -/
-theorem scheduled_tables {κ : Type} (tables' : Fin t → Slot → Entry v)
-    (s : Finset κ) (runs : κ → Scheduled t)
-    (e : Fin v → (Fin n × Fin n) →₀ ℕ) (q : Fin v → ℚ) (large : 4≤n)
-    (eq : aeval (fun i => monomial (e i) (q i))
-      (RayWitnessDegree.witnessSum s (fun i => asRows (input tables' (runs i))))=Statement.perm ℚ n) :
-    n*n≤36*t := by
-  refine tables _ tables' ?_ e q large eq
+theorem scheduled_generated {κ : Type} (tables' : Fin t → Slot → Entry v)
+    (s : Finset κ) (runs : κ → Scheduled t) :
+    generated (RayWitnessDegree.witnessSum s (fun i => asRows (input tables' (runs i))))
+      (fun u : Fin t × Name => (tables' u.1 (readName u.2)).2) := by
   intro m hm
   have h := mem_support_iff.mp hm
   rw [RayWitnessDegree.witnessSum,coeff_sum] at h
@@ -84,6 +86,16 @@ theorem scheduled_tables {κ : Type} (tables' : Fin t → Slot → Entry v)
     subst m
     exact counts tables' (runs i)
   · contradiction
+
+/-- A finite sum of actual gate runs can reuse any of its t tables in any order.
+    Restrict the finite index set to the candidates accepted by the verifier. -/
+theorem scheduled_tables {κ : Type} (tables' : Fin t → Slot → Entry v)
+    (s : Finset κ) (runs : κ → Scheduled t)
+    (e : Fin v → (Fin n × Fin n) →₀ ℕ) (q : Fin v → ℚ) (large : 4≤n)
+    (eq : aeval (fun i => monomial (e i) (q i))
+      (RayWitnessDegree.witnessSum s (fun i => asRows (input tables' (runs i))))=Statement.perm ℚ n) :
+    n*n≤36*t := by
+  exact tables _ tables' (scheduled_generated tables' s runs) e q large eq
 
 theorem shared_box (cap depth : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
     (e : Fin v → (Fin n × Fin n) →₀ ℕ) (q : Fin v → ℚ) (large : 7≤n) :

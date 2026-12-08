@@ -22,23 +22,26 @@ private theorem prod_terms (s : Finset ι) (e : ι → τ →₀ ℕ) (q : ι �
 /-- Includes variables identified with each other, rational constants, and zero. -/
 noncomputable def dest (e : Fin v → τ →₀ ℕ) (m : Fin v →₀ ℕ) := ∑ i, m i • e i
 
+theorem substituted_term (e : Fin v → τ →₀ ℕ) (q : Fin v → ℚ) (m : Fin v →₀ ℕ) (a : ℚ) :
+    aeval (fun i => monomial (e i) (q i)) (monomial m a)=
+      monomial (dest e m) (a*∏ i, (q i)^(m i)) := by
+  classical
+  rw [aeval_monomial,Finsupp.prod_fintype _ _ (fun _ => pow_zero _)]
+  simp only [monomial_pow,prod_terms]
+  change C a * monomial (dest e m) _=_
+  rw [← monomial_zero',monomial_mul_monomial,zero_add]
+
 open scoped Classical in
 theorem projected_support [DecidableEq τ] (p : MvPolynomial (Fin v) ℚ) (e : Fin v → τ →₀ ℕ) (q : Fin v → ℚ) :
     (aeval (fun i => monomial (e i) (q i)) p).support ⊆ p.support.image (dest e) := by
   classical
   let sub : MvPolynomial (Fin v) ℚ →ₐ[ℚ] MvPolynomial τ ℚ := aeval (fun i => monomial (e i) (q i))
-  have form (m : Fin v →₀ ℕ) (a : ℚ) :
-      sub (monomial m a)=monomial (dest e m) (a*∏ i, (q i)^(m i)) := by
-    rw [show sub (monomial m a)=_ from aeval_monomial _ _ _,Finsupp.prod_fintype _ _ (fun _ => pow_zero _)]
-    simp only [monomial_pow,prod_terms]
-    change C a * monomial (dest e m) _=_
-    rw [← monomial_zero',monomial_mul_monomial,zero_add]
   intro m hm
   have ne := mem_support_iff.mp hm
   rw [p.as_sum] at ne
   rw [map_sum,coeff_sum] at ne
   obtain ⟨d,hd,h⟩ := Finset.exists_ne_zero_of_sum_ne_zero ne
-  rw [form,coeff_monomial] at h
+  rw [show sub (monomial d (p.coeff d))=_ from substituted_term e q d (p.coeff d),coeff_monomial] at h
   split at h
   · exact Finset.mem_image.mpr ⟨d,hd,by assumption⟩
   · contradiction
@@ -68,13 +71,22 @@ private theorem matching_injective : Function.Injective (@matching n) := by
   have h := congrArg (fun m : (Fin n × Fin n) →₀ ℕ => m (a i,i)) eq
   exact (show b i=a i by simpa [entry] using h).symm
 
-theorem permanent_support (n : ℕ) : (Statement.perm ℚ n).support=Finset.univ.image matching := by
+theorem permanent_sum (n : ℕ) :
+    Statement.perm ℚ n=∑ π : Equiv.Perm (Fin n), monomial (matching π) 1 := by
   classical
   have prod (π : Equiv.Perm (Fin n)) :
       (∏ i, X (π i,i) : MvPolynomial (Fin n × Fin n) ℚ)=monomial (matching π) 1 := by
     simpa [matching,X] using prod_terms Finset.univ (fun i => Finsupp.single (π i,i) 1) (fun _ => (1 : ℚ))
+  simp only [Statement.perm,prod]
+
+theorem matching_coeff (π : Equiv.Perm (Fin n)) : (Statement.perm ℚ n).coeff (matching π)=1 := by
+  classical
+  simp [permanent_sum,coeff_monomial,matching_injective.eq_iff]
+
+theorem permanent_support (n : ℕ) : (Statement.perm ℚ n).support=Finset.univ.image matching := by
+  classical
   ext m
-  simp only [mem_support_iff,Statement.perm,coeff_sum,prod,coeff_monomial]
+  simp only [mem_support_iff,permanent_sum,coeff_sum,coeff_monomial]
   constructor
   · intro h
     obtain ⟨π,hπ,h⟩ := Finset.exists_ne_zero_of_sum_ne_zero h

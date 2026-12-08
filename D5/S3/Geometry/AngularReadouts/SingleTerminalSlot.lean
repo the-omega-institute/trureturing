@@ -89,7 +89,7 @@ theorem last_nonzero (ds : Word) (d : Fin 4) (p r : Ray) (nonzero : d≠0)
 def corner : Name := ⟨(0,0),by decide⟩
 def terminal (n : ℕ) : Pins (n+1) := AList.singleton (Fin.last n) corner
 
-private theorem walk_of_read (n : ℕ) (p : Ray) (ds : Word) (h : primitiveRead n p=some ds) :
+theorem walk_of_read (n : ℕ) (p : Ray) (ds : Word) (h : primitiveRead n p=some ds) :
     ∃ r, walk n p=some (ds,r) := by
   unfold primitiveRead observe at h
   split at h
@@ -101,7 +101,7 @@ private theorem walk_of_read (n : ℕ) (p : Ray) (ds : Word) (h : primitiveRead 
       exact ⟨r,by rw [h]⟩
   · contradiction
 
-private theorem last_block (ks : List Block) (b : Block) (c : Fin 3) :
+theorem last_block (ks : List Block) (b : Block) (c : Fin 3) :
     ∃ offset, (gates c (ks++[b]))[ks.length]?=some (frameRead offset b).1 := by
   induction ks generalizing c with
   | nil => exact ⟨c,rfl⟩

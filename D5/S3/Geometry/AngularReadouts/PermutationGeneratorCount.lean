@@ -14,14 +14,14 @@ open scoped Classical
 variable {n : ℕ} {I : Type} [Fintype I]
 
 /-- Columns touched by an exponent generator. -/
-private noncomputable def cols (g : (Fin n × Fin n) →₀ ℕ) :=
+noncomputable def cols (g : (Fin n × Fin n) →₀ ℕ) :=
   Finset.univ.filter (fun j => ∃ i, 0<g (i,j))
 
-private def fits (g : (Fin n × Fin n) →₀ ℕ) (π : Equiv.Perm (Fin n)) :=
+def fits (g : (Fin n × Fin n) →₀ ℕ) (π : Equiv.Perm (Fin n)) :=
   ∀ i j, 0<g (i,j) → π j=i
 
 /-- Fixing a partial matching on k columns leaves at most (n-k)! permutations. -/
-private theorem completions (g : (Fin n × Fin n) →₀ ℕ) :
+theorem completions (g : (Fin n × Fin n) →₀ ℕ) :
     (Finset.univ.filter (fits g)).card≤(n-(cols g).card).factorial := by
   classical
   let S := cols g
@@ -55,7 +55,7 @@ private theorem completions (g : (Fin n × Fin n) →₀ ℕ) :
   have bound := Fintype.card_le_of_injective restrict inj
   simpa only [Fintype.card_coe,Fintype.card_perm,Fintype.card_subtype_compl,Fintype.card_fin] using bound
 
-private theorem capacity (g : (Fin n × Fin n) →₀ ℕ) (large : 4≤n) :
+theorem capacity (g : (Fin n × Fin n) →₀ ℕ) (large : 4≤n) :
     (cols g).card*(Finset.univ.filter (fits g)).card≤(n-1).factorial := by
   let k := (cols g).card
   have le : k≤n := by simpa [k] using Finset.card_le_univ (cols g)
@@ -73,12 +73,14 @@ private theorem capacity (g : (Fin n × Fin n) →₀ ℕ) (large : 4≤n) :
     (Nat.factorial_le (show n-k≤n-2 by omega))
   simpa only [show n-1=(n-2)+1 by omega,Nat.factorial_succ] using up
 
-/-- Every positive entry of a matching must be covered by a compatible
-    generator. The n! matchings have n incidences each, while one generator
-    covers at most (n-1)! incidences. -/
-theorem lower (g : I → (Fin n × Fin n) →₀ ℕ) (large : 4≤n)
-    (generate : ∀ π : Equiv.Perm (Fin n), ∃ h : I → ℕ, ∀ u, matching π u=∑ s, h s*g s u) :
-    n*n≤Fintype.card I := by
+noncomputable def score (g : (Fin n × Fin n) →₀ ℕ) :=
+  (cols g).card*(Finset.univ.filter (fits g)).card
+
+def Generates (g : I → (Fin n × Fin n) →₀ ℕ) :=
+  ∀ π : Equiv.Perm (Fin n), ∃ h : I → ℕ, ∀ u, matching π u=∑ s, h s*g s u
+
+theorem coverage (g : I → (Fin n × Fin n) →₀ ℕ) (generate : Generates g) :
+    n.factorial*n≤∑ s, score (g s) := by
   classical
   let served (π : Equiv.Perm (Fin n)) (s : I) := if fits (g s) π then cols (g s) else ∅
   have all (π : Equiv.Perm (Fin n)) : Finset.univ ⊆ Finset.univ.biUnion (served π) := by
@@ -101,17 +103,25 @@ theorem lower (g : I → (Fin n × Fin n) →₀ ℕ) (large : 4≤n)
     exact ⟨π j,Nat.pos_of_ne_zero cell⟩
   have per (π : Equiv.Perm (Fin n)) : n≤∑ s, (served π s).card := by
     simpa only [Finset.card_univ,Fintype.card_fin] using ((Finset.card_le_card (all π)).trans Finset.card_biUnion_le)
-  have bank (s : I) : (∑ π, (served π s).card)≤(n-1).factorial := by
+  have bank (s : I) : (∑ π, (served π s).card)=score (g s) := by
     have eq : (∑ π, (served π s).card)=(Finset.univ.filter (fits (g s))).card*(cols (g s)).card := by
       rw [← Finset.sum_const_nat (m := (cols (g s)).card) (s := Finset.univ.filter (fits (g s))) (f := fun _ => (cols (g s)).card) (by simp),Finset.sum_filter]
       apply Finset.sum_congr rfl
       intro π _
       by_cases ok : fits (g s) π <;> simp [served,ok]
-    rw [eq,Nat.mul_comm]; exact capacity _ large
+    rw [eq,Nat.mul_comm,score]
   have total := Finset.sum_le_sum (s := Finset.univ) (fun π _ => per π)
   rw [Finset.sum_comm] at total
-  have bound := total.trans (Finset.sum_le_sum (fun s _ => bank s))
-  simp only [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,Fintype.card_perm,Fintype.card_fin] at bound
+  simp only [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,Fintype.card_perm,Fintype.card_fin,bank] at total
+  exact total
+
+/-- Every positive entry of a matching must be covered by a compatible
+    generator. One generator covers at most (n-1)! incidences. -/
+theorem lower (g : I → (Fin n × Fin n) →₀ ℕ) (large : 4≤n) (generate : Generates g) :
+    n*n≤Fintype.card I := by
+  classical
+  have bound := (coverage g generate).trans (Finset.sum_le_sum (fun s _ => capacity (g s) large))
+  simp only [Finset.sum_const,Finset.card_univ,nsmul_eq_mul] at bound
   have fac : n.factorial=n*(n-1).factorial := by
     conv_lhs => rw [show n=n-1+1 by omega,Nat.factorial_succ]
     rw [Nat.sub_add_cancel (by omega : 1≤n)]
