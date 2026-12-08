@@ -24,7 +24,7 @@ open AnchoredOptimalSampling (threeDesignCost)
 open AnchoredSamplingUniqueness (legalRatios normalizedCost normalizedCost_strictConvex normalize_minimizer)
 open AnchoredSamplingEndpointQuotient (quadraticGapQuotient scale_gap_quotient_unique)
 open AnchoredSamplingSlope (displacement original_minimizer_sharp_slope)
-open AnchoredSamplingZeroGap (optimizer_limits_at_zero)
+open AnchoredSamplingZeroGap (cost_zero_sub_two_thirds gap_zero_sub_value optimizer_limits_at_zero)
 
 private noncomputable abbrev a0 : ℝ := 2 / 3
 private noncomputable abbrev b0 : ℝ := 1 / Real.sqrt 3
@@ -38,10 +38,8 @@ private noncomputable def scaleDifference (t r : ℝ) : ℝ :=
 
 private theorem cost_endpoint_factor {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     normalizedCost 0 r - normalizedCost 0 a0 = (r - a0) ^ 2 * endpointFactor r := by
-  have hr0 := hr.1.ne'
-  have hr1 := (sub_pos.mpr hr.2).ne'
-  norm_num [normalizedCost, endpointFactor, a0]
-  field_simp
+  rw [cost_zero_sub_two_thirds hr]
+  unfold endpointFactor a0
   ring
 
 private theorem cost_scale_difference {t r : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
@@ -61,23 +59,18 @@ private theorem cost_scale_difference {t r : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
   field_simp
   linear_combination 4 * hs
 
-private theorem endpoint_factor_sub {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+private theorem endpoint_factor_sub {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (hne : r ≠ a0) :
     endpointFactor r - k0 =
       (Real.sqrt 3 * r - 1)^2 * ((27 + 18 * Real.sqrt 3) * r + 9) /
         (2 * (r^2 * (1 - r))) := by
-  have hr0 := hr.1.ne'
-  have hr1 := (sub_pos.mpr hr.2).ne'
-  have hs : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  unfold endpointFactor k0
-  field_simp
-  have hs₃ : Real.sqrt 3 ^ 3 = 3 * Real.sqrt 3 := by rw [pow_succ, hs]
-  ring_nf
-  rw [hs₃, hs]
-  ring
+  have h := gap_zero_sub_value hr hne
+  change quadraticGapQuotient (normalizedCost 0) a0 r - k0 = _ at h
+  rw [quadraticGapQuotient, ite_eq_right hne, cost_endpoint_factor hr] at h
+  rwa [mul_comm, mul_div_cancel_right₀ _ (pow_ne_zero 2 (sub_ne_zero.mpr hne))] at h
 
-private theorem endpoint_factor_lower {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+private theorem endpoint_factor_lower {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (hne : r ≠ a0) :
     k0 ≤ endpointFactor r := by
-  rw [← sub_nonneg, endpoint_factor_sub hr]
+  rw [← sub_nonneg, endpoint_factor_sub hr hne]
   have hfac : 0 ≤ (27 + 18 * Real.sqrt 3) * r + 9 := by
     have := mul_nonneg (show 0 ≤ 27 + 18 * Real.sqrt 3 by positivity) hr.1.le
     linarith
@@ -184,7 +177,7 @@ theorem gap_coefficient_right_slope :
     linarith)
   have hb₀ : b0 ∈ Ioo (0 : ℝ) 1 := ⟨one_div_pos.mpr hs, hba.trans ha₀.2⟩
   have hK : endpointFactor b0 = k0 := by
-    have h := endpoint_factor_sub hb₀
+    have h := endpoint_factor_sub hb₀ hba.ne
     have hcancel : Real.sqrt 3 * b0 = 1 := by simp [b0, hs.ne']
     rw [hcancel, sub_self, zero_pow (by norm_num : (2 : ℕ) ≠ 0), zero_mul, zero_div] at h
     exact sub_eq_zero.mp h
@@ -213,9 +206,10 @@ theorem gap_coefficient_right_slope :
   have hBmem : ∀ᶠ t in l, b t ∈ Ioo (0 : ℝ) 1 :=
     hmem.mono (fun _ ht' => (hb _ ht').1)
   apply (hone hB hBmem).squeeze' (hone tendsto_const_nhds (Eventually.of_forall (fun _ => hb₀)))
-  · filter_upwards [hmem] with t htm
+  · have ha_const : Tendsto (fun _ : ℝ => a0) l (𝓝 a0) := tendsto_const_nhds
+    filter_upwards [hmem, hB.eventually_lt ha_const hba] with t htm hlt
     exact div_le_div_of_nonneg_right
-      (sub_le_sub_left (endpoint_factor_lower (hb t htm).1) _) htm.1.le
+      (sub_le_sub_left (endpoint_factor_lower (hb t htm).1 hlt.ne) _) htm.1.le
   · filter_upwards [hmem] with t htm
     rw [hK]
     exact div_le_div_of_nonneg_right (sub_le_sub_right ((hb t htm).2 hb₀) _) htm.1.le
