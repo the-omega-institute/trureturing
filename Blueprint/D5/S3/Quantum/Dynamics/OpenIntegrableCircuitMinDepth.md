@@ -30,7 +30,7 @@ $$\forall N \in \mathbb{N},\; \forall S \in \operatorname{Finset}\left(\mathbb{N
 
 *Commentary.*
 
-For positive N, the gate list is ordered by the path vertices 0 through N. The path label of a gate fits below L exactly when it increases across each edge j in S and decreases across each edge j outside S. This also applies to sets with elements outside the chain, since the gate list uses only membership on 1 through N.
+For positive N, index the spatial gate positions by the path vertices 0 through N. The gate list fits in L layers exactly when there is a labeling of these vertices with values below L that increases across each edge j in S and decreases across each edge j outside S. The gate list uses only membership on 1 through N, so the equivalence allows elements of S outside the chain.
 
 **Theorem 1.3 (Constant-sign interval cap).**
 
