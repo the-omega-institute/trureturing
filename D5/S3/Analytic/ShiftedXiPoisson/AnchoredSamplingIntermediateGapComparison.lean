@@ -14,7 +14,7 @@ set_option relaxedAutoImplicit false
 
 namespace FactoredSampling
 
-private theorem radical_difference {t a b sa sb : ℝ}
+theorem radical_difference {t a b sa sb : ℝ}
     (ha : sa ^ 2 = 1 - t*a) (hb : sb ^ 2 = 1 - t*b) (h : sa + sb ≠ 0) :
     sb - sa = t*(a-b)/(sa+sb) := by
   apply (eq_div_iff h).2

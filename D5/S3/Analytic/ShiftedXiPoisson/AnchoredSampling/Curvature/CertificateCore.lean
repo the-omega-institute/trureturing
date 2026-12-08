@@ -6,73 +6,15 @@
    utility: kind=checker; basis=consumer=D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/NegativeGapCurvature.attained_gap_deriv2_neg; instance=D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/CertificateLow.entries_checked
    digest: Outward-rounded rational boxes check the factored curvature expression on closed subdivisions. -/
 
-import Init.Data.Nat.Sqrt.Basic
 import Mathlib.Logic.Function.Basic
-import Mathlib.Data.Rat.Floor
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWideGapComparison
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore
 
-
-structure RationalBox where
-  lo : ℚ
-  hi : ℚ
-
-namespace RoundedBox
-
-def point (q : ℚ) : RationalBox := ⟨q,q⟩
-
-def add (p q : RationalBox) : RationalBox := ⟨p.lo+q.lo,p.hi+q.hi⟩
-def neg (p : RationalBox) : RationalBox := ⟨-p.hi,-p.lo⟩
-def sub (p q : RationalBox) : RationalBox := add p (neg q)
-def mul (p q : RationalBox) : RationalBox :=
-  ⟨min (min (p.lo*q.lo) (p.lo*q.hi)) (min (p.hi*q.lo) (p.hi*q.hi)),
-   max (max (p.lo*q.lo) (p.lo*q.hi)) (max (p.hi*q.lo) (p.hi*q.hi))⟩
-def recip (p : RationalBox) : RationalBox := ⟨1/p.hi,1/p.lo⟩
-def div (p q : RationalBox) : RationalBox := mul p (recip q)
-def pow (p : RationalBox) (n : ℕ) : RationalBox := ⟨p.lo^n,p.hi^n⟩
-
-
-end RoundedBox
-open RoundedBox
-
-inductive ProfileExpr where
-  | var (index : Nat)
-  | rat (q : ℚ)
-  | add (a b : ProfileExpr)
-  | sub (a b : ProfileExpr)
-  | mul (a b : ProfileExpr)
-  | div (a b : ProfileExpr)
-  | neg (a : ProfileExpr)
-  | pow (a : ProfileExpr) (n : Nat)
-  | sqrt (a : ProfileExpr)
-
-
-scoped instance (n : Nat) : OfNat ProfileExpr n := ⟨.rat n⟩
-scoped instance : Add ProfileExpr := ⟨.add⟩
-scoped instance : Sub ProfileExpr := ⟨.sub⟩
-scoped instance : Mul ProfileExpr := ⟨.mul⟩
-scoped instance : Div ProfileExpr := ⟨.div⟩
-scoped instance : Neg ProfileExpr := ⟨.neg⟩
-scoped instance : HPow ProfileExpr Nat ProfileExpr := ⟨.pow⟩
-
-def scale : ProfileExpr := .var 0
-def anchor : ProfileExpr := .var 1
-def ratio : ProfileExpr := .var 2
-
-def radical (r : ProfileExpr) := ProfileExpr.sqrt (1-scale*r)
-def invDen (r : ProfileExpr) := 1/(r^2*(1-r))
-def logDerivative (r : ProfileExpr) := 1/(1-r)-2/r
-def invDenDerivative (r : ProfileExpr) := invDen r * logDerivative r
-
-
-def curvature (r : ProfileExpr) :=
-  (1+radical r)*(invDen r*(logDerivative r * logDerivative r+1/(1-r)^2+2/r^2)) -
-    scale*invDenDerivative r/(radical r) - scale^2*invDen r/(4*(radical r)^3) - scale/(2*r^3)
-
-def mixed (r : ProfileExpr) :=
-  -(invDen r+r*invDenDerivative r)/(2*radical r) -
-    scale*r*invDen r/(4*(radical r)^3) + 1/(4*r^2)
-
+open AnchoredSamplingWideGapComparison
+  (RationalBox ProfileExpr scale anchor ratio radical invDen invDenDerivative curvature mixed)
+open AnchoredSamplingWideGapComparison.ProfileExpr (sqrtEnclosure)
+open scoped AnchoredSamplingWideGapComparison
 
 def grid : ℚ := 10 ^ 12
 
@@ -80,31 +22,20 @@ def roundBox (p : RationalBox) : RationalBox :=
   ⟨(⌊p.lo * grid⌋ : ℚ) / grid, (⌈p.hi * grid⌉ : ℚ) / grid⟩
 
 
-def sqrtGrid (q : ℚ) : ℕ :=
-  Nat.sqrt (Rat.floor (q * 10^18)).toNat
-
-def sqrtCandidate (p : RationalBox) : RationalBox :=
-  ⟨(sqrtGrid p.lo : ℚ) / 10^9, ((sqrtGrid p.hi + 1 : ℕ) : ℚ) / 10^9⟩
-
-def sqrtEnclosure (p : RationalBox) : Option RationalBox :=
-  let q := sqrtCandidate p
-  if 0 ≤ q.lo ∧ 0 ≤ q.hi ∧ q.lo^2 ≤ p.lo ∧ p.hi ≤ q.hi^2 then some q else none
-
-
 def enclosure (boxes : Nat → RationalBox) : ProfileExpr → Option RationalBox
   | .var i => some (roundBox (boxes i))
-  | .rat q => some (roundBox (point q))
-  | .add a b => do return roundBox (RoundedBox.add (← enclosure boxes a) (← enclosure boxes b))
-  | .sub a b => do return roundBox (RoundedBox.sub (← enclosure boxes a) (← enclosure boxes b))
-  | .mul a b => do return roundBox (RoundedBox.mul (← enclosure boxes a) (← enclosure boxes b))
+  | .rat q => some (roundBox (RationalBox.point q))
+  | .add a b => do return roundBox (RationalBox.add (← enclosure boxes a) (← enclosure boxes b))
+  | .sub a b => do return roundBox (RationalBox.sub (← enclosure boxes a) (← enclosure boxes b))
+  | .mul a b => do return roundBox (RationalBox.mul (← enclosure boxes a) (← enclosure boxes b))
   | .div a b => do
     let A ← enclosure boxes a
     let B ← enclosure boxes b
-    if 0 < B.lo then some (roundBox (RoundedBox.div A B)) else none
-  | .neg a => do return roundBox (RoundedBox.neg (← enclosure boxes a))
+    if 0 < B.lo then some (roundBox (RationalBox.div A B)) else none
+  | .neg a => do return roundBox (RationalBox.neg (← enclosure boxes a))
   | .pow a n => do
     let A ← enclosure boxes a
-    if 0 ≤ A.lo then some (roundBox (RoundedBox.pow A n)) else none
+    if 0 ≤ A.lo then some (roundBox (RationalBox.pow A n)) else none
   | .sqrt a => do return roundBox (← sqrtEnclosure (← enclosure boxes a))
 
 

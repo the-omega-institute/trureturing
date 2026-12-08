@@ -22,6 +22,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.NegativeGapCurvature
 open AnchoredSamplingUniqueness (normalizedCost normalizedCost_strictConvex)
 open AnchoredSamplingEndpointQuotient (quadraticGapQuotient)
 open PositiveScaleAnalytic (optimizer_analytic_at_positive)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open NegativeGapDerivative (chain_covers gridPoint grid_covers)
 open AnchoredSamplingWideGapComparison
   (Cell bound_actual_a bound_actual_b)
@@ -73,6 +74,7 @@ open AnchoredSamplingUniqueness (normalizedCost)
 open AnchoredSamplingEndpointQuotient (quadraticGapQuotient)
 open AnchoredSamplingOptimizerPaths (costPair)
 open PositiveScaleAnalytic (optimizer_analytic_at_positive)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open ZeroScaleAnalytic (costPair_analytic)
 
 private theorem attained_second_deriv_le_fixed {a b : ℝ → ℝ}
@@ -137,39 +139,17 @@ private theorem attained_second_deriv_le_fixed {a b : ℝ → ℝ}
     exact (hb u hu.2).2 hbm
   exact second_deriv_le_of_upper_contact hK hG rfl hle
 
-private def toWide : D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore.ProfileExpr → AnchoredSamplingWideGapComparison.ProfileExpr
-  | .var i => .var i
-  | .rat q => .rat q
-  | .add a b => .add (toWide a) (toWide b)
-  | .sub a b => .sub (toWide a) (toWide b)
-  | .mul a b => .mul (toWide a) (toWide b)
-  | .div a b => .div (toWide a) (toWide b)
-  | .neg a => .neg (toWide a)
-  | .pow a n => .pow (toWide a) n
-  | .sqrt a => .sqrt (toWide a)
+private def cellBox (C : Cell) : CertificateCore.Box :=
+  ![C.scales, C.anchors, C.ratios]
 
-private theorem eval_toWide (x : Nat → ℝ) (e : D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore.ProfileExpr) :
-    AnchoredSamplingWideGapComparison.ProfileExpr.eval x (toWide e) = D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate.eval x e := by
-  induction e <;> simp only [toWide, AnchoredSamplingWideGapComparison.ProfileExpr.eval,
-    D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate.eval, *]
-
-private theorem same_profile :
-    toWide D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore.curvatureNumerator = D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedRatio.curvatureNumerator := rfl
-
-private def fromWide (B : AnchoredSamplingWideGapComparison.RationalBox) : D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore.RationalBox :=
-  ⟨B.lo, B.hi⟩
-
-private def cellBox (C : Cell) : D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore.Box :=
-  ![fromWide C.scales, fromWide C.anchors, fromWide C.ratios]
-
-private def boxKey (B : D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore.Box) : List ℚ :=
+private def boxKey (B : CertificateCore.Box) : List ℚ :=
   [(B 0).lo, (B 0).hi, (B 1).lo, (B 1).hi, (B 2).lo, (B 2).hi]
 
 private theorem boxKey_injective : Function.Injective boxKey := by
   intro A B h
   simp only [boxKey, List.cons.injEq] at h
   obtain ⟨h0, h1, h2, h3, h4, h5⟩ := h
-  have eqBox {p q : D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore.RationalBox} (hl : p.lo = q.lo) (hh : p.hi = q.hi) :
+  have eqBox {p q : AnchoredSamplingWideGapComparison.RationalBox} (hl : p.lo = q.lo) (hh : p.hi = q.hi) :
       p = q := by cases p; cases q; congr
   funext i
   fin_cases i
@@ -191,34 +171,34 @@ private def baseChain : List Row :=
   rowsOfChain (chain_append AnchoredSamplingLowGapComparison.rows_verified
     (chain_append lowerRows_verified middleRows_verified))
 
-private def midBox (c : Row) : D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore.Box := cellBox (c.cell c.scales.lo)
+private def midBox (c : Row) : CertificateCore.Box := cellBox (c.cell c.scales.lo)
 
-private def wideBox (c : AnchoredSamplingWideGapComparison.Row) : D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore.Box :=
+private def wideBox (c : AnchoredSamplingWideGapComparison.Row) : CertificateCore.Box :=
   cellBox c.cell
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 30000 in
 theorem certificate_root_keys :
-    (D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate.allEntries.map Prod.fst).map boxKey =
+    (Certificate.allEntries.map Prod.fst).map boxKey =
       (baseChain.map (boxKey ∘ midBox)) ++
         (AnchoredSamplingWideGapComparison.rows.map (boxKey ∘ wideBox)) := by
   decide +kernel
 
 private theorem midBox_mem {r : Row} (hr : r ∈ baseChain) :
-    midBox r ∈ D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate.allEntries.map Prod.fst := by
+    midBox r ∈ Certificate.allEntries.map Prod.fst := by
   apply (List.mem_map_of_injective boxKey_injective).mp
   rw [certificate_root_keys]
   exact List.mem_append_left _ (List.mem_map.mpr ⟨r, hr, rfl⟩)
 
 private theorem wideBox_mem {r : AnchoredSamplingWideGapComparison.Row}
     (hr : r ∈ AnchoredSamplingWideGapComparison.rows) :
-    wideBox r ∈ D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate.allEntries.map Prod.fst := by
+    wideBox r ∈ Certificate.allEntries.map Prod.fst := by
   apply (List.mem_map_of_injective boxKey_injective).mp
   rw [certificate_root_keys]
   exact List.mem_append_right _ (List.mem_map.mpr ⟨r, hr, rfl⟩)
 
-private theorem fixed_curvature_from_box {B : D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore.Box}
-    (hB : B ∈ D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate.allEntries.map Prod.fst) {a : ℝ → ℝ} {t b : ℝ}
+private theorem fixed_curvature_from_box {B : CertificateCore.Box}
+    (hB : B ∈ Certificate.allEntries.map Prod.fst) {a : ℝ → ℝ} {t b : ℝ}
     (ht : t ∈ Ioo 0 1)
     (ha : ∀ᶠ u in 𝓝 t, a u ∈ Ioo 0 1 ∧ IsMinOn (normalizedCost u) (Ioo 0 1) (a u))
     (hb : b ∈ Ioo 0 (a t)) (htB : (B 0).Holds t)
@@ -231,16 +211,10 @@ private theorem fixed_curvature_from_box {B : D5.S3.Analytic.ShiftedXiPoisson.An
     · exact htB
     · exact haB
     · exact hbB
-  have hneg := D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate.allRoots_negative hB x hx
-  change D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate.eval (D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate.values t (a t) b)
-    D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore.curvatureNumerator < 0 at hneg
-  have hvalues : D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate.values t (a t) b =
-      AnchoredSamplingWideGapComparison.values t (a t) b := by
-    funext n
-    match n with
-    | 0 | 1 | _ + 2 => rfl
-  rw [← eval_toWide, same_profile, hvalues,
-    D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedRatio.eval_curvatureNumerator ht ha hb] at hneg
+  have hneg := Certificate.allRoots_negative hB x hx
+  change AnchoredSamplingWideGapComparison.ProfileExpr.eval
+    (AnchoredSamplingWideGapComparison.values t (a t) b) CertificateCore.curvatureNumerator < 0 at hneg
+  rw [FixedRatio.eval_curvatureNumerator ht ha hb] at hneg
   exact neg_of_mul_neg_right hneg (sq_nonneg _)
 
 private theorem attained_below_fixed {a b : ℝ → ℝ}

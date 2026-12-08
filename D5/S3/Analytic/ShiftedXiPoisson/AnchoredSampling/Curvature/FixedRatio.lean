@@ -13,7 +13,7 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingNearUnitCertificate
-import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWideGapComparison
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingIntermediateGapComparison
 
 open Set Filter
@@ -455,14 +455,15 @@ private theorem stationarity_radial_scale {t r : ℝ} (hr : r ∈ Ioo 0 1)
 
 private noncomputable def Rrrr (r : ℝ) : ℝ := -6/r^4 - 24/r^5 + 6/(1-r)^4
 
+private theorem Rrr_formula {a : ℝ} (ha : a ∈ Ioo 0 1) :
+    Rrr a = 2/a^3 + 6/a^4 + 2/(1-a)^3 := by
+  unfold Rrr R H
+  field_simp [ha.1.ne', (sub_pos.mpr ha.2).ne']
+  ring
+
 private theorem deriv_Rrr {r : ℝ} (hr : r ∈ Ioo 0 1) : HasDerivAt Rrr (Rrrr r) r := by
-  have hm (x : ℝ) (hx : x ∈ Ioo (0 : ℝ) 1) :
-      Rrr x = 2/x^3 + 6/x^4 + 2/(1-x)^3 := by
-    unfold Rrr R H
-    field_simp [hx.1.ne', (sub_pos.mpr hx.2).ne']
-    ring
   have hE : Rrr =ᶠ[𝓝 r] fun x => 2/x^3 + 6/x^4 + 2/(1-x)^3 :=
-    Filter.Eventually.mono (isOpen_Ioo.mem_nhds hr) (fun x hx => hm x hx)
+    (isOpen_Ioo.mem_nhds hr).mono fun _ hx => Rrr_formula hx
   have h₁ := (hasDerivAt_const r (2:ℝ)).fun_div ((hasDerivAt_id r).pow 3)
     (pow_ne_zero _ hr.1.ne')
   have h₂ := (hasDerivAt_const r (6:ℝ)).fun_div ((hasDerivAt_id r).pow 4)
@@ -545,11 +546,7 @@ private theorem scaleSecondPartial_difference {t a b sa sb : ℝ}
       (a - b) *
         (sa ^ 3 + (1 - b) * t * (sb ^ 2 + sa * sb + sa ^ 2) / (sa + sb)) /
           (4 * ((1 - a) * sa ^ 3) * ((1 - b) * sb ^ 3)) := by
-  have hdiff : sb - sa = t * (a - b) / (sa + sb) := by
-    apply (eq_div_iff hsum).2
-    calc
-      (sb - sa) * (sa + sb) = sb ^ 2 - sa ^ 2 := by ring
-      _ = t * (a - b) := by rw [ha, hb]; ring
+  have hdiff := FactoredSampling.radical_difference ha hb hsum
   have h₃ :
       sb ^ 3 - sa ^ 3 = t * (a - b) / (sa + sb) * (sb ^ 2 + sa * sb + sa ^ 2) := by
     rw [← hdiff]
@@ -569,63 +566,13 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedRatio
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWideGapComparison
 open scoped D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWideGapComparison
 open ProfileExpr
+open CertificateCore
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingNearUnitCertificate
   (Et Ert R Rr Rrr H F_scale F_radial_scale)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.ZeroScaleAnalytic
   (costStationary costStationary_analytic)
 open StationarityPartials
-  (stationarity_scale_scale stationarity_radial_scale stationarity_radial_radial)
-
-private def R₂ (r : ProfileExpr) : ProfileExpr :=
-  2/r^3 + 6/r^4 + 2/(1-r)^3
-
-private def R₃ (r : ProfileExpr) : ProfileExpr :=
-  -(6/r^4) - 24/r^5 + 6/(1-r)^4
-
-private def Ctt (r : ProfileExpr) : ProfileExpr :=
-  -(1/(4*(1-r)^2*(radical r)^3)) - 3*scale/(8*(1-r)*(radical r)^5)
-
-private def Crt (r : ProfileExpr) : ProfileExpr :=
-  -((r*R₂ r+2*invDenDerivative r)/(2*radical r)) -
-    scale*(invDen r+r*invDenDerivative r)/(2*(radical r)^3) -
-    3*scale^2*r*invDen r/(8*(radical r)^5)-1/(2*r^3)
-
-private def Crr (r : ProfileExpr) : ProfileExpr :=
-  (1+radical r)*R₃ r - 3*scale*R₂ r/(2*radical r) -
-    3*scale^2*invDenDerivative r/(4*(radical r)^3) -
-    3*scale^3*invDen r/(8*(radical r)^5)+3*scale/(2*r^4)
-
-private def aPrime : ProfileExpr := -mixed anchor / curvature anchor
-private def aSecond : ProfileExpr :=
-  -(Ctt anchor+2*Crt anchor*aPrime+Crr anchor*(aPrime*aPrime))/curvature anchor
-
-private def separation := anchor - ratio
-
-private def firstScaleDifference : ProfileExpr :=
-  let sa := radical anchor
-  let sb := radical ratio
-  let va := anchor*(1-anchor)*sa
-  let vb := ratio*(1-ratio)*sb
-  (scale*ratio*(1-ratio)/(sa+sb)+(anchor+ratio-1)*sa)/(2*va*vb) - 1/(4*anchor*ratio)
-
-private def secondScaleDifference : ProfileExpr :=
-  let sa := radical anchor
-  let sb := radical ratio
-  let va := (1-anchor)*sa^3
-  let vb := (1-ratio)*sb^3
-  (sa^3+(1-ratio)*scale*(sb^2+sa*sb+sa^2)/(sa+sb))/(4*va*vb)
-
-private def positiveGap : ProfileExpr :=
-  let sa := radical anchor
-  let sb := radical ratio
-  let va := anchor^2*(1-anchor)
-  let vb := ratio^2*(1-ratio)
-  ((1+sa)*(anchor+ratio-(anchor^2+anchor*ratio+ratio^2))/(va*vb) +
-    scale/((sa+sb)*vb) - scale/(4*anchor*ratio))/separation
-
-def curvatureNumerator : ProfileExpr :=
-  separation*secondScaleDifference - mixed anchor*aPrime -
-    4*firstScaleDifference*aPrime + (6*(aPrime*aPrime)-2*separation*aSecond)*positiveGap
+  (stationarity_scale_scale stationarity_radial_scale stationarity_radial_radial Rrr_formula)
 
 private theorem eval_sqrt (v : Nat → ℝ) (e : ProfileExpr) :
     eval v (.sqrt e) = Real.sqrt (eval v e) := rfl
@@ -711,12 +658,6 @@ private theorem eval_Ctt {t a b : ℝ} (ht : t ≤ 1) (ha : a ∈ Ioo 0 1) :
   change _ = deriv (fun u => deriv (fun v => deriv (normalizedCost v) a) u) t
   rw [stationarity_scale_scale ha (positiveRad ht ha)]
   simp [Ctt, radical, div_eq_mul_inv, mul_inv_rev]
-
-private theorem Rrr_formula {a : ℝ} (ha : a ∈ Ioo 0 1) :
-    Rrr a = 2/a^3 + 6/a^4 + 2/(1-a)^3 := by
-  unfold Rrr R H
-  field_simp [ha.1.ne', (sub_pos.mpr ha.2).ne']
-  ring
 
 private theorem eval_Crt {t a b : ℝ} (ht : t ≤ 1) (ha : a ∈ Ioo 0 1) :
     eval (values t a b) (Crt anchor) =

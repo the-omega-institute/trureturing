@@ -9,87 +9,14 @@
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateLow
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateMiddle
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateWide
-import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingNearUnitCertificate
-
-namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore.RationalBox
-def Holds (p : RationalBox) (x : ℝ) : Prop := (p.lo : ℝ) ≤ x ∧ x ≤ (p.hi : ℝ)
-
-private theorem holds_point (q : ℚ) : (RoundedBox.point q).Holds q := ⟨le_rfl,le_rfl⟩
-end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore.RationalBox
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.Certificate
 
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.CertificateCore
-open Set
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingNearUnitCertificate (box_mul)
-noncomputable def eval (x : Nat → ℝ) : ProfileExpr → ℝ
-  | .var i => x i
-  | .rat q => q
-  | .add a b => eval x a + eval x b
-  | .sub a b => eval x a - eval x b
-  | .mul a b => eval x a * eval x b
-  | .div a b => eval x a / eval x b
-  | .neg a => -eval x a
-  | .pow a n => eval x a ^ n
-  | .sqrt a => Real.sqrt (eval x a)
+open CertificateCore
+open AnchoredSamplingWideGapComparison (ProfileExpr RationalBox values)
+open AnchoredSamplingWideGapComparison.ProfileExpr (eval sqrtEnclosure sqrtEnclosure_sound enclosure_binary)
+open AnchoredSamplingWideGapComparison.RationalBox
 
-noncomputable def values (t a b : ℝ) : Nat → ℝ
-  | 0 => t
-  | 1 => a
-  | _ => b
-
-namespace BoxBounds
-open RoundedBox RationalBox
-private theorem holds_add {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y) :
-    (add p q).Holds (x+y) := by
-  simpa only [Holds,add,Rat.cast_add] using
-    And.intro (add_le_add hx.1 hy.1) (add_le_add hx.2 hy.2)
-
-private theorem holds_neg {p : RationalBox} {x : ℝ} (hx : p.Holds x) : (neg p).Holds (-x) := by
-  simpa only [Holds,neg,Rat.cast_neg] using
-    And.intro (neg_le_neg hx.2) (neg_le_neg hx.1)
-
-private theorem holds_sub {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y) :
-    (sub p q).Holds (x-y) := by
-  simpa only [sub,sub_eq_add_neg] using holds_add hx (holds_neg hy)
-
-private theorem holds_mul {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y) :
-    (mul p q).Holds (x*y) := by
-  unfold Holds mul
-  push_cast
-  exact box_mul hx hy
-
-private theorem holds_recip {p : RationalBox} {x : ℝ} (hx : p.Holds x) (hp : 0<p.lo) :
-    (recip p).Holds (1/x) := by
-  have h : (0:ℝ) < p.lo := by exact_mod_cast hp
-  simpa only [Holds,recip,Rat.cast_div,Rat.cast_one] using
-    And.intro (one_div_le_one_div_of_le (h.trans_le hx.1) hx.2)
-      (one_div_le_one_div_of_le h hx.1)
-
-private theorem holds_div {p q : RationalBox} {x y : ℝ} (hx : p.Holds x) (hy : q.Holds y)
-    (hq : 0<q.lo) : (div p q).Holds (x/y) := by
-  simpa only [div,div_eq_mul_inv,one_mul] using holds_mul hx (holds_recip hy hq)
-
-private theorem holds_pow {p : RationalBox} {x : ℝ} (hx : p.Holds x) (hp : 0≤p.lo) (n : ℕ) :
-    (pow p n).Holds (x^n) := by
-  have h : (0:ℝ) ≤ p.lo := by exact_mod_cast hp
-  simpa only [Holds,pow,Rat.cast_pow] using
-    And.intro (pow_le_pow_left₀ h hx.1 n) (pow_le_pow_left₀ (h.trans hx.1) hx.2 n)
-
-private theorem holds_sqrt {p q : RationalBox} {x : ℝ} (hx : p.Holds x)
-    (hqlo : 0 ≤ q.lo) (hqhi : 0 ≤ q.hi) (hl : q.lo^2 ≤ p.lo) (hh : p.hi ≤ q.hi^2) :
-    q.Holds (Real.sqrt x) := by
-  have hL : (0:ℝ) ≤ q.lo := by exact_mod_cast hqlo
-  have hH : (0:ℝ) ≤ q.hi := by exact_mod_cast hqhi
-  have hpl : (q.lo : ℝ)^2 ≤ p.lo := by exact_mod_cast hl
-  have hph : (p.hi : ℝ) ≤ (q.hi : ℝ)^2 := by exact_mod_cast hh
-  exact ⟨(Real.le_sqrt hL ((sq_nonneg _).trans (hpl.trans hx.1))).2 (hpl.trans hx.1),
-    (Real.sqrt_le_left hH).2 (hx.2.trans hph)⟩
-
-
-
-end BoxBounds
-open BoxBounds RationalBox RoundedBox
 private theorem roundBox_sound {p : RationalBox} {x : ℝ} (hx : p.Holds x) :
     (roundBox p).Holds x := by
   have hg : 0 < grid := by norm_num [grid]
@@ -98,21 +25,6 @@ private theorem roundBox_sound {p : RationalBox} {x : ℝ} (hx : p.Holds x) :
   have hhi : p.hi ≤ (⌈p.hi * grid⌉ : ℚ) / grid :=
     (le_div_iff₀ hg).2 (Int.le_ceil _)
   exact ⟨(Rat.cast_le.mpr hlo).trans hx.1, hx.2.trans (Rat.cast_le.mpr hhi)⟩
-
-private theorem sqrtEnclosure_sound {p q : RationalBox} {x : ℝ} (hx : p.Holds x)
-    (h : sqrtEnclosure p = some q) : q.Holds (Real.sqrt x) := by
-  dsimp only [sqrtEnclosure] at h
-  split at h
-  next hc =>
-    cases h
-    exact holds_sqrt hx hc.1 hc.2.1 hc.2.2.1 hc.2.2.2
-  next => contradiction
-
-private theorem enclosure_binary {u v : Option RationalBox} {b : RationalBox}
-    {op : RationalBox → RationalBox → RationalBox}
-    (h : (do return op (← u) (← v)) = some b) :
-    ∃ U V, u = some U ∧ v = some V ∧ b = op U V := by
-  cases u <;> cases v <;> simp_all
 
 private theorem eval_enclosed {boxes : Nat → RationalBox} {x : Nat → ℝ}
     (hx : ∀ i, (boxes i).Holds (x i)) :
@@ -126,13 +38,13 @@ private theorem eval_enclosed {boxes : Nat → RationalBox} {x : Nat → ℝ}
     cases h
     exact roundBox_sound (RationalBox.holds_point q)
   case add a b ha hb =>
-    obtain ⟨A,B,hA,hB,rfl⟩ := enclosure_binary (op := fun x y => roundBox (RoundedBox.add x y)) h
+    obtain ⟨A,B,hA,hB,rfl⟩ := enclosure_binary (op := fun x y => roundBox (RationalBox.add x y)) h
     exact roundBox_sound (holds_add (ha hA) (hb hB))
   case sub a b ha hb =>
-    obtain ⟨A,B,hA,hB,rfl⟩ := enclosure_binary (op := fun x y => roundBox (RoundedBox.sub x y)) h
+    obtain ⟨A,B,hA,hB,rfl⟩ := enclosure_binary (op := fun x y => roundBox (RationalBox.sub x y)) h
     exact roundBox_sound (holds_sub (ha hA) (hb hB))
   case mul a b ha hb =>
-    obtain ⟨A,B,hA,hB,rfl⟩ := enclosure_binary (op := fun x y => roundBox (RoundedBox.mul x y)) h
+    obtain ⟨A,B,hA,hB,rfl⟩ := enclosure_binary (op := fun x y => roundBox (RationalBox.mul x y)) h
     exact roundBox_sound (holds_mul (ha hA) (hb hB))
   case div a b ha hb =>
     cases hA : enclosure boxes a with
@@ -142,21 +54,21 @@ private theorem eval_enclosed {boxes : Nat → RationalBox} {x : Nat → ℝ}
       | none => simp [enclosure,hA,hB] at h
       | some B =>
         by_cases hpos : 0 < B.lo
-        · have he : roundBox (RoundedBox.div A B) = out := by simpa [enclosure,hA,hB,hpos] using h
+        · have he : roundBox (RationalBox.div A B) = out := by simpa [enclosure,hA,hB,hpos] using h
           exact he ▸ roundBox_sound (holds_div (ha hA) (hb hB) hpos)
         · simp [enclosure,hA,hB,hpos] at h
   case neg a ha =>
     cases hA : enclosure boxes a with
     | none => simp [enclosure,hA] at h
     | some A =>
-      have he : roundBox (RoundedBox.neg A) = out := by simpa [enclosure,hA] using h
+      have he : roundBox (RationalBox.neg A) = out := by simpa [enclosure,hA] using h
       exact he ▸ roundBox_sound (holds_neg (ha hA))
   case pow a n ha =>
     cases hA : enclosure boxes a with
     | none => simp [enclosure,hA] at h
     | some A =>
       by_cases hpos : 0 ≤ A.lo
-      · have he : roundBox (RoundedBox.pow A n) = out := by simpa [enclosure,hA,hpos] using h
+      · have he : roundBox (RationalBox.pow A n) = out := by simpa [enclosure,hA,hpos] using h
         exact he ▸ roundBox_sound (holds_pow (ha hA) hpos n)
       · simp [enclosure,hA,hpos] at h
   case sqrt a ha =>
@@ -168,9 +80,6 @@ private theorem eval_enclosed {boxes : Nat → RationalBox} {x : Nat → ℝ}
       | some S =>
         have he : roundBox S = out := by simpa [enclosure, hA, hS] using h
         exact he ▸ roundBox_sound (sqrtEnclosure_sound (ha hA) hS)
-
-variable {ι : Type} [DecidableEq ι]
-
 
 variable {ι : Type} [DecidableEq ι]
 
