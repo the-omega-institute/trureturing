@@ -12,7 +12,9 @@ internal sealed class PauliCouplingSingleXorMassDocument : IScribeDocumentDefini
                 DeclarationHandle.Create(
                     "D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingSingleXorMass.sharp_single_xor_mass"),
                 H("The sharp bound from the paired marginal masses"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(
+                    LibraryNoteRef.Create("D5/L/Probability/levinperes2017markovmixing")),
                 Blocks(
                     Paragraph(Text(
                         "Fix an XOR label t and two nonnegative four-label marginals p and r " +

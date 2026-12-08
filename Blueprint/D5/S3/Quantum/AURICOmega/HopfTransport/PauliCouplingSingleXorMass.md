@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingSingleXorMa
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingSingleXorMass.sharp_single_xor_mass` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* David A. Levin; Yuval Peres (2017). *Markov Chains and Mixing Times, Second Edition*. DOI: [10.1090/mbk/107](https://doi.org/10.1090/mbk/107). URL: <https://pages.uoregon.edu/dlevin/MARKOV/markovmixing.pdf>.
 
 *Commentary.*
 
