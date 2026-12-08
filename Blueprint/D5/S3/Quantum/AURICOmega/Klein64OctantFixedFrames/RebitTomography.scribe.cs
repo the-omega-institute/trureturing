@@ -15,9 +15,10 @@ internal sealed class RebitTomographyDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Consider real positive semidefinite trace-one matrices on three rebits "
-                        + "whose expectations of every product of symmetric local observables "
-                        + "equal those of I/8. The Klein64 beat retains the diagonal, multiplies "
+                        "Consider real positive semidefinite matrices on three rebits whose expectations "
+                        + "of every product of symmetric local observables equal those of I/8. "
+                        + "The all-identity product fixes their trace to one. The Klein64 beat "
+                        + "retains the diagonal, multiplies "
                         + "off-diagonal entries by c, and divides the matrix square by its trace.")),
                     Paragraph(Text(
                         "The absolute output expectation of Z at the third site is at most "

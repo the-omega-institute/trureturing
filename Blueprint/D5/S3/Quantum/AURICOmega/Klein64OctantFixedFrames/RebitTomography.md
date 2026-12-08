@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitTomograp
 
 *Commentary.*
 
-Consider real positive semidefinite trace-one matrices on three rebits whose expectations of every product of symmetric local observables equal those of I/8. The Klein64 beat retains the diagonal, multiplies off-diagonal entries by c, and divides the matrix square by its trace.
+Consider real positive semidefinite matrices on three rebits whose expectations of every product of symmetric local observables equal those of I/8. The all-identity product fixes their trace to one. The Klein64 beat retains the diagonal, multiplies off-diagonal entries by c, and divides the matrix square by its trace.
 
 The absolute output expectation of Z at the third site is at most c²/(2+c²). Two explicit members of the fiber have output expectations that differ by 2c²/(2+c²). The bound and attaining pair hold for every real c. In the retention model c lies between zero and one.
 

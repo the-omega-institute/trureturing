@@ -581,27 +581,27 @@ private theorem full_fiber_bound (c : ℝ) (A : Frame) (hPSD : A.PosSemidef)
 
 theorem sharp_third_Z_tomography_diameter (c : ℝ) :
     let readout := fun A : Frame => (nextFrame c A * thirdZ).trace
-    let fiber := fun A : Frame => A.PosSemidef ∧ A.trace = 1 ∧
+    let fiber := fun A : Frame => A.PosSemidef ∧
       sameProductStatistics A ((1/8 : ℝ) • (1 : Frame))
     (∀ A, fiber A → |readout A| ≤ c^2/(2+c^2)) ∧
     (∃ A B, fiber A ∧ fiber B ∧ readout A - readout B = 2*c^2/(2+c^2)) := by
-  refine ⟨fun A h => full_fiber_bound c A h.1 h.2.2, ?_⟩
-  obtain ⟨h0, h1, ht0, ht1, hf, hg⟩ := three_rebit_witness c
+  refine ⟨fun A h => full_fiber_bound c A h.1 h.2, ?_⟩
+  obtain ⟨h0, h1, _, _, hf, hg⟩ := three_rebit_witness c
   exact ⟨witness 0, witness 1,
-    ⟨h0, ht0, hf 0⟩, ⟨h1, ht1, hf 1⟩, hg⟩
+    ⟨h0, hf 0⟩, ⟨h1, hf 1⟩, hg⟩
 
 /-- Real local product statistics determine every next density frame exactly at zero retention. -/
 theorem nextFrame_factors_iff_zero (c : ℝ) :
     let update := fun A : Frame => nextFrame c A
-    (∀ A B : Frame, A.PosSemidef → A.trace = 1 → B.PosSemidef → B.trace = 1 →
+    (∀ A B : Frame, A.PosSemidef → A.trace = 1 → B.PosSemidef →
       sameProductStatistics A B → update A = update B) ↔ c = 0 := by
   constructor
   · intro h
-    obtain ⟨hA, hB, htA, htB, hstats, hgap⟩ := three_rebit_witness c
+    obtain ⟨hA, hB, htA, _, hstats, hgap⟩ := three_rebit_witness c
     have hsame : sameProductStatistics (witness 0) (witness 1) := by
       intro A B C hAs hBs hCs
       exact (hstats 0 A B C hAs hBs hCs).trans (hstats 1 A B C hAs hBs hCs).symm
-    have heq := h (witness 0) (witness 1) hA htA hB htB hsame
+    have heq := h (witness 0) (witness 1) hA htA hB hsame
     change nextFrame c (witness 0) = nextFrame c (witness 1) at heq
     rw [heq, sub_self] at hgap
     have hden : 2 + c^2 ≠ 0 := ne_of_gt (by positivity)
@@ -610,7 +610,7 @@ theorem nextFrame_factors_iff_zero (c : ℝ) :
       linarith only [hnum]
     by_contra hne
     exact pow_ne_zero 2 hne hc
-  · rintro rfl A B _ _ _ _ h
+  · rintro rfl A B _ _ _ h
     exact zero_of_same_product_statistics h
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitTomography

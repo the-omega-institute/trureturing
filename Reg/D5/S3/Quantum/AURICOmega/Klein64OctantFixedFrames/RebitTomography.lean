@@ -29,7 +29,7 @@ abbrev arena : Arena where
   Law r := ∀ c : ℝ,
     let readout := r.readout () c
     let fiber := fun A : Frame =>
-      A.PosSemidef ∧ A.trace = 1 ∧ sameProductStatistics A ((1 / 8 : ℝ) • (1 : Frame))
+      A.PosSemidef ∧ sameProductStatistics A ((1 / 8 : ℝ) • (1 : Frame))
     (∀ A, fiber A → |readout A| ≤ c^2 / (2 + c^2)) ∧
       (∃ A B, fiber A ∧ fiber B ∧ readout A - readout B = 2 * c^2 / (2 + c^2))
 
@@ -121,7 +121,7 @@ abbrev arena : Arena where
   signature := signature
   Law r := ∀ c : ℝ,
     let update := fun A : Frame => r.readout () c A
-    (∀ A B : Frame, A.PosSemidef → A.trace = 1 → B.PosSemidef → B.trace = 1 →
+    (∀ A B : Frame, A.PosSemidef → A.trace = 1 → B.PosSemidef →
       sameProductStatistics A B → update A = update B) ↔ c = 0
 
 private theorem rejects_zero : ¬ arena.Law rejected := by
