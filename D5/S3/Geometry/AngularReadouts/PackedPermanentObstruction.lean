@@ -79,13 +79,17 @@ private theorem label_derivative (z : Cell 5) (u : Remaining z) (l : Label) (b :
     · rw [eq]; exact ⟨b,by simp⟩
     · exact ⟨0,by simp [pderiv_monomial,eq]⟩
 
-/-- The exponent of the spare slot can use any of the 25 variables with
-    arbitrary powers. Slots may be reused and all scalars may have either sign. -/
-theorem excludes (T : ℕ) (ws : List Window) (weights : Name → Poly 5) (extra : Cell 5 →₀ ℕ)
+theorem specialize_filtered (T : ℕ) (ws : List Window) (weights : Name → Poly 5)
+    (keep : (Fin T → Gate) → Prop) (extra : Cell 5 →₀ ℕ)
     (table : ∀ s, ∃ (e : Cell 5 →₀ ℕ) (b : ℚ), weights s=monomial e b ∧
-      (e=extra ∨ ∃ l : Label, e=exponent l)) :
-    (∑ gs : Fin T → Gate, if SlotCompletion.tests (List.ofFn gs) ws then
-      ∏ j, weights (name (slot (gs j))) else 0)≠Statement.perm ℚ 5 := by
+      (e=extra ∨ ∃ l : Label, e=exponent l))
+    (equality : (∑ gs : Fin T → Gate, if keep gs ∧ SlotCompletion.tests (List.ofFn gs) ws then
+      ∏ j, weights (name (slot (gs j))) else 0)=Statement.perm ℚ 5) :
+    ∃ (I : Type) (_ : Fintype I) (cell : I ↪ Cell 5), 13<Fintype.card I ∧
+      ∃ (w : Name → Poly 5) (target : Poly 5), LinearIndependent ℚ (fun i => pderiv (cell i) target) ∧
+      (∀ i s, ∃ a : ℚ, pderiv (cell i) (w s)=C a) ∧
+      (∑ gs : Fin T → Gate, if keep gs ∧ SlotCompletion.tests (List.ofFn gs) ws then
+        ∏ j, w (name (slot (gs j))) else 0)=target := by
   classical
   obtain ⟨z,hz⟩ : ∃ z : Cell 5, extra=0 ∨ extra z≠0 := by
     by_cases h : extra=0
@@ -93,11 +97,12 @@ theorem excludes (T : ℕ) (ws : List Window) (weights : Name → Poly 5) (extra
     · obtain ⟨z,hz⟩ := Finsupp.support_nonempty_iff.mpr h
       exact ⟨z,Or.inr (Finsupp.mem_support_iff.mp hz)⟩
   let cell : Remaining z ↪ Cell 5 := Function.Embedding.subtype _
-  have size : ∀ z : Cell 5, 5<Fintype.card (Remaining z) := by decide
+  have size : ∀ z : Cell 5, 13<Fintype.card (Remaining z) := by decide
   have indep := partial_independent cell (allowed z) (cover z)
-  apply fun equality => complete cell (size z) _ indep T ws (fun s => eraseCell z (weights s)) ?_ ?_
+  refine ⟨Remaining z,inferInstance,cell,size z,fun s => eraseCell z (weights s),partialSum (allowed z),indep,?_,?_⟩
   · intro i s
     obtain ⟨e,b,row,hex⟩ := table s
+    change ∃ a : ℚ, pderiv (cell i) (eraseCell z (weights s))=C a
     rw [row,erase_term]
     split
     · rcases hex with rfl|⟨l,rfl⟩
@@ -111,6 +116,47 @@ theorem excludes (T : ℕ) (ws : List Window) (weights : Name → Poly 5) (extra
     intro gs _
     split <;> simp
 
+/-- The exponent of the spare slot can use any of the 25 variables with
+    arbitrary powers. Slots may be reused and all scalars may have either sign. -/
+theorem excludes_filtered (T : ℕ) (ws : List Window) (weights : Name → Poly 5) (extra : Cell 5 →₀ ℕ)
+    (keep : (Fin T → Gate) → Prop) (K : Finset Name) (small : K.card≤8)
+    (outside : ∀ gs, ¬keep gs → ∀ j, name (slot (gs j))∈K)
+    (table : ∀ s, ∃ (e : Cell 5 →₀ ℕ) (b : ℚ), weights s=monomial e b ∧
+      (e=extra ∨ ∃ l : Label, e=exponent l)) :
+    (∑ gs : Fin T → Gate, if keep gs ∧ SlotCompletion.tests (List.ofFn gs) ws then
+      ∏ j, weights (name (slot (gs j))) else 0)≠Statement.perm ℚ 5 := by
+  classical
+  intro eq
+  obtain ⟨I,inst,cell,large,w,target,indep,linear,same⟩ := specialize_filtered T ws weights keep extra table eq
+  exact truncated cell K (by omega) target indep T ws w keep outside linear same
+
+theorem excludes (T : ℕ) (ws : List Window) (weights : Name → Poly 5) (extra : Cell 5 →₀ ℕ)
+    (table : ∀ s, ∃ (e : Cell 5 →₀ ℕ) (b : ℚ), weights s=monomial e b ∧
+      (e=extra ∨ ∃ l : Label, e=exponent l)) :
+    (∑ gs : Fin T → Gate, if SlotCompletion.tests (List.ofFn gs) ws then
+      ∏ j, weights (name (slot (gs j))) else 0)≠Statement.perm ℚ 5 := by
+  classical
+  simpa only [true_and] using excludes_filtered T ws weights extra (fun _ => True) ∅ (by decide)
+    (fun _ h => (h trivial).elim) table
+
+open PrimitiveGateReduction BlueprintRayAddress RunCoefficientWitness in
+theorem native_cut {v : ℕ} (B T : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
+    (f : Fin v → Poly 5) (extra : Cell 5 →₀ ℕ)
+    (K : Finset Name) (small : K.card≤8)
+    (outside : ∀ gs : Fin T → Gate, ¬address c (List.ofFn gs)≤((B,B,B) : Ray) →
+      ∀ j, name (slot (gs j))∈K)
+    (table : ∀ s : Name, ∃ (e : Cell 5 →₀ ℕ) (b : ℚ),
+      aeval f (monomial (index (row (readName s)).2) ((row (readName s)).1 : ℚ))=monomial e b ∧
+      (e=extra ∨ ∃ l : Label, e=exponent l)) :
+    aeval f (BoxCoefficientTickets.polynomial B (3*T) c ws row)≠Statement.perm ℚ 5 := by
+  classical
+  rw [BoundedSlotPermanent.frame_sum,map_sum]
+  apply ne_of_eq_of_ne _ (excludes_filtered T ws _ extra _ K small outside table)
+  apply Finset.sum_congr rfl
+  intro gs _
+  simp only [native]
+  split <;> simp
+
 open PrimitiveGateReduction BlueprintRayAddress RunCoefficientWitness in
 theorem native_box {v : ℕ} (B T : ℕ) (c : Fin 3) (ws : List Window) (row : Slot → Entry v)
     (f : Fin v → Poly 5) (extra : Cell 5 →₀ ℕ)
@@ -119,12 +165,6 @@ theorem native_box {v : ℕ} (B T : ℕ) (c : Fin 3) (ws : List Window) (row : S
       aeval f (monomial (index (row (readName s)).2) ((row (readName s)).1 : ℚ))=monomial e b ∧
       (e=extra ∨ ∃ l : Label, e=exponent l)) :
     aeval f (BoxCoefficientTickets.polynomial B (3*T) c ws row)≠Statement.perm ℚ 5 := by
-  classical
-  rw [BoundedSlotPermanent.frame_sum,map_sum]
-  apply ne_of_eq_of_ne _ (excludes T ws _ extra table)
-  apply Finset.sum_congr rfl
-  intro gs _
-  simp only [fit,true_and,native]
-  split <;> simp
+  exact native_cut B T c ws row f extra ∅ (by decide) (fun gs h => (h (fit gs)).elim) table
 
 end D5.S3.Geometry.AngularReadouts.PackedPermanentObstruction

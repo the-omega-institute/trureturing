@@ -12,7 +12,7 @@ open BlueprintRayAddress ProjectiveRayTerminal PrimitiveGateReduction
 open IntervalSlotReader IntervalBlueprintSlots SortedRayRecords
 set_option autoImplicit false
 
-private def child (p : Ray) (d : Fin 4) := primitive (lift d p)
+def child (p : Ray) (d : Fin 4) := primitive (lift d p)
 def cube (B : ℕ) : Ray := (B,B,B)
 
 private theorem growth (p : Ray) (d : Fin 4) :
@@ -24,9 +24,9 @@ private theorem growth (p : Ray) (d : Fin 4) :
   have h := proj (lift d p)
   exact ⟨le_trans (Nat.add_le_add (Nat.add_le_add h.1 h.2.1) h.2.2) grow.1,h.trans grow.2⟩
 
-private theorem monotone_cube {a b : ℕ} (h : a≤b) : cube a≤cube b := ⟨h,h,h⟩
+theorem monotone_cube {a b : ℕ} (h : a≤b) : cube a≤cube b := ⟨h,h,h⟩
 
-private theorem coarse (p : Ray) (d : Fin 4) (ds : Word) :
+theorem coarse (p : Ray) (d : Fin 4) (ds : Word) :
     (d::ds).foldl child p≤cube (mass p*2^ds.length) := by
   induction ds generalizing p d with
   | nil => simpa using (growth p d).2
@@ -49,7 +49,7 @@ private theorem covers_sound (B : ℕ) (ds : Word) (p : Ray) (h : covers B ds.le
     · exact (coarse p d ds).trans (monotone_cube done)
     · exact ih (child p d) (more d (List.mem_finRange d))
 
-private theorem canonical (w : Word) : w.reverse.foldl child (1,1,1)=primitive (encode w) := by
+theorem canonical (w : Word) : w.reverse.foldl child (1,1,1)=primitive (encode w) := by
   induction w with
   | nil => rfl
   | cons d ds ih =>

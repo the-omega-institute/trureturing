@@ -82,7 +82,7 @@ def blocks (n k r : ℕ) : List Block :=
   List.replicate k (1,1,1) ++ (if r=0 then [] else [if r=1 then (1,0,0) else (1,1,0)]) ++
     List.replicate (n-k-(if r=0 then 0 else 1)) (0,0,0)
 
-private theorem copies (d : Fin 4) (n : ℕ) : word (List.replicate n (d,d,d))=List.replicate (3*n) d := by
+theorem copies (d : Fin 4) (n : ℕ) : word (List.replicate n (d,d,d))=List.replicate (3*n) d := by
   induction n with
   | zero => rfl
   | succ n ih =>

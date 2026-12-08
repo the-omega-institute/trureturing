@@ -66,18 +66,17 @@ private theorem apply_sum {I : Type} (s : Finset I) (g : I → ℚ) (cell : I �
   | empty => simp
   | insert i s h ih => simp [h,Derivation.smul_apply,ih]
 
-/-- Coefficients may have either sign. The other matrix entries can enter
-    the five generators with arbitrary degrees. -/
-theorem window_obstruction {I : Type} [Fintype I] (cell : I ↪ Cell n) (large : 5<Fintype.card I)
-    (target : Poly n) (indep : LinearIndependent ℚ (fun i => pderiv (cell i) target))
-    (T : ℕ) (ws : List Window) (forms : Fin 5 → Poly n) (a : I → Fin 5 → ℚ)
-    (constant : ∀ i j, pderiv (cell i) (forms j)=C (a i j)) :
-    windowSum T ws forms≠target := by
+theorem annihilator {I J : Type} [Fintype I] [Fintype J] (cell : I ↪ Cell n)
+    (large : Fintype.card J < Fintype.card I) (target : Poly n)
+    (indep : LinearIndependent ℚ (fun i => pderiv (cell i) target)) (forms : J → Poly n)
+    (constant : ∀ i j, ∃ a : ℚ, pderiv (cell i) (forms j)=C a) :
+    ∃ D : Derivation ℚ (Poly n) (Poly n), (∀ j, D (forms j)=0) ∧ D target≠0 := by
   classical
+  choose a constant using constant
   have dep : ¬LinearIndependent ℚ a := by
     intro lin
     have bound := lin.fintype_card_le_finrank
-    rw [Module.finrank_pi,Fintype.card_fin] at bound
+    rw [Module.finrank_pi] at bound
     omega
   obtain ⟨g,rel,i,nonzero⟩ := Fintype.not_linearIndependent_iff.mp dep
   let D : Derivation ℚ (Poly n) (Poly n) := ∑ i, g i • pderiv (cell i)
@@ -87,21 +86,43 @@ theorem window_obstruction {I : Type} [Fintype I] (cell : I ↪ Cell n) (large :
     change (∑ i, g i • pderiv (cell i)) (forms j)=0
     rw [apply_sum]
     simp only [constant,smul_eq_C_mul,←map_mul,←map_sum,val,map_zero]
-  have product {J : Type} (s : Finset J) (key : J → Fin 5) : D (∏ k ∈ s, forms (key k))=0 := by
-    induction s using Finset.induction_on with
-    | empty => simp
-    | insert x s h ih => simp [h,Derivation.leibniz,kill,ih]
-  have annihilates : D (windowSum T ws forms)=0 := by
-    unfold windowSum
-    rw [map_sum]
-    apply Finset.sum_eq_zero
-    intro u _
-    split <;> simp [product]
+  refine ⟨D,kill,fun zero => nonzero (Fintype.linearIndependent_iff.mp indep g ?_ i)⟩
+  change (∑ i, g i • pderiv (cell i)) _=0 at zero
+  rwa [apply_sum] at zero
+
+private theorem product_zero {J : Type} (D : Derivation ℚ (Poly n) (Poly n))
+    (s : Finset J) (term : J → Poly n) (zero : ∀ i ∈ s, D (term i)=0) :
+    D (∏ i ∈ s, term i)=0 := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert x s h ih =>
+    rw [Finset.prod_insert h,Derivation.leibniz,zero x (by simp),ih (fun i hi => zero i (by simp [hi]))]
+    simp
+
+theorem window_zero (D : Derivation ℚ (Poly n) (Poly n)) (T : ℕ) (ws : List Window)
+    (forms : Fin 5 → Poly n) (kill : ∀ j, D (forms j)=0) : D (windowSum T ws forms)=0 := by
+  classical
+  unfold windowSum
+  rw [map_sum]
+  apply Finset.sum_eq_zero
+  intro u _
+  split
+  · exact product_zero D _ _ (fun j _ => kill _)
+  · exact map_zero D
+
+/-- Coefficients may have either sign. The other matrix entries can enter
+    the five generators with arbitrary degrees. -/
+theorem window_obstruction {I : Type} [Fintype I] (cell : I ↪ Cell n) (large : 5<Fintype.card I)
+    (target : Poly n) (indep : LinearIndependent ℚ (fun i => pderiv (cell i) target))
+    (T : ℕ) (ws : List Window) (forms : Fin 5 → Poly n) (a : I → Fin 5 → ℚ)
+    (constant : ∀ i j, pderiv (cell i) (forms j)=C (a i j)) :
+    windowSum T ws forms≠target := by
+  classical
+  obtain ⟨D,kill,nonzero⟩ := annihilator cell (by simpa using large : Fintype.card (Fin 5)<_)
+    target indep forms (fun i j => ⟨a i j,constant i j⟩)
   intro equal
-  rw [equal] at annihilates
-  change (∑ i, g i • pderiv (cell i)) _=0 at annihilates
-  rw [apply_sum] at annihilates
-  exact nonzero (Fintype.linearIndependent_iff.mp indep g annihilates i)
+  exact nonzero (equal ▸ window_zero D T ws forms kill)
 
 theorem complete {I : Type} [Fintype I] (cell : I ↪ Cell n) (large : 5<Fintype.card I)
     (target : Poly n) (indep : LinearIndependent ℚ (fun i => pderiv (cell i) target))
@@ -118,5 +139,44 @@ theorem complete {I : Type} [Fintype I] (cell : I ↪ Cell n) (large : 5<Fintype
   apply Finset.sum_congr rfl
   intro s _
   split <;> simp [ha]
+
+/-- Deleting tapes over a small slot alphabet adds only those slot weights
+    to the five linear forms on which the surviving polynomial depends. -/
+theorem truncated {I : Type} [Fintype I] (cell : I ↪ Cell n) (K : Finset Name)
+    (large : 5+K.card < Fintype.card I) (target : Poly n)
+    (indep : LinearIndependent ℚ (fun i => pderiv (cell i) target))
+    (T : ℕ) (ws : List Window) (weights : Name → Poly n) (keep : (Fin T → Gate) → Prop)
+    (outside : ∀ gs, ¬keep gs → ∀ j, name (slot (gs j))∈K)
+    (constant : ∀ i s, ∃ a : ℚ, pderiv (cell i) (weights s)=C a) :
+    (∑ gs : Fin T → Gate, if keep gs ∧ SlotCompletion.tests (List.ofFn gs) ws then
+      ∏ j, weights (name (slot (gs j))) else 0)≠target := by
+  classical
+  let forms : Fin 5 ⊕ ↥K → Poly n := Sum.elim (aggregate weights) (fun s => weights s.val)
+  have linear (i : I) (j) : ∃ a : ℚ, pderiv (cell i) (forms j)=C a := by
+    cases j with
+    | inr s => exact constant i s
+    | inl j =>
+      choose a ha using constant i
+      refine ⟨∑ s, if gap s=j then a s else 0,?_⟩
+      change pderiv _ (aggregate weights j)=_
+      simp only [aggregate,map_sum]
+      apply Finset.sum_congr rfl
+      intro s _
+      split <;> simp [ha]
+  obtain ⟨D,kill,nonzero⟩ := annihilator cell (by simpa using large : Fintype.card (Fin 5 ⊕ ↥K)<_)
+    target indep forms linear
+  have full := window_zero D T ws (aggregate weights) (fun j => kill (.inl j))
+  rw [←group] at full
+  intro eq
+  apply nonzero
+  rw [←eq,map_sum]
+  rw [map_sum] at full
+  refine Eq.trans (Finset.sum_congr rfl fun gs _ => ?_) full
+  by_cases use : keep gs
+  · simp [use]
+  · by_cases pass : SlotCompletion.tests (List.ofFn gs) ws
+    · simp only [use,false_and,ite_false,pass,ite_true,map_zero]
+      exact (product_zero D _ _ (fun j _ => kill (.inr ⟨_,outside gs use j⟩))).symm
+    · simp [pass]
 
 end D5.S3.Geometry.AngularReadouts.FullBoxGradient

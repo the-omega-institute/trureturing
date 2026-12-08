@@ -74,13 +74,13 @@ private theorem matches_iff (ps : Pins n) (ws : List Window) (c : Fin 3) (k r : 
   refine and_congr_left (fun _ => forall_congr' fun _ => forall_congr' fun _ => ?_)
   exact ⟨of_decide_eq_true,decide_eq_true⟩
 
-private def sites (ps : Pins n) (ws : List Window) :=
+def sites (ps : Pins n) (ws : List Window) :=
   ws.flatMap (fun w => [w.first,max w.first w.last]) ++ ps.entries.map (fun t => t.1.val)
 
 private def cuts (js : List ℕ) := 0 :: js.flatMap (fun j => [j,j+1])
 def candidates (js : List ℕ) := (cuts js).flatMap (fun b => (List.range 9).map (b+·))
 
-private theorem round_down (js : List ℕ) (k : ℕ) :
+theorem round_down (js : List ℕ) (k : ℕ) :
     ∃ l∈candidates js, l≤k ∧ l%9=k%9 ∧
       ∀ j∈js, (j<l ↔ j<k) ∧ (j≤l ↔ j≤k) := by
   let bases := (cuts js).toFinset.filter (·≤k)
@@ -161,15 +161,23 @@ theorem search_exact (ps : Pins n) (ws : List Window) (X : ℕ) (c : Fin 3) :
     exact ⟨l,member,r,hr,⟨by omega,by omega⟩, (observed_agrees ps ws c k l r res sides).trans
       ((matches_iff ps ws c k r fit).mpr ok)⟩
 
-theorem candidate_count (ps : Pins n) (ws : List Window) :
-    (candidates (sites ps ws)).length=9*(1+4*ws.length+2*ps.entries.length) := by
+theorem count (js : List ℕ) : (candidates js).length=9*(1+2*js.length) := by
   have doubled (xs : List ℕ) : (xs.flatMap (fun j => [j,j+1])).length=2*xs.length := by
-    induction xs <;> simp_all [Nat.mul_succ]
-  have pairs (xs : List Window) : (xs.flatMap (fun w => [w.first,max w.first w.last])).length=2*xs.length := by
     induction xs <;> simp_all [Nat.mul_succ]
   have nine (xs : List ℕ) : (xs.flatMap (fun b => (List.range 9).map (b+·))).length=9*xs.length := by
     induction xs <;> simp_all [Nat.mul_succ,Nat.add_comm]
-  simp only [candidates,nine,cuts,List.length_cons,doubled,sites,List.length_append,pairs,List.length_map]
+  simp only [candidates,nine,cuts,List.length_cons,doubled]
+  omega
+
+theorem site_count (ps : Pins n) (ws : List Window) :
+    (sites ps ws).length=2*ws.length+ps.entries.length := by
+  have pairs (xs : List Window) : (xs.flatMap (fun w => [w.first,max w.first w.last])).length=2*xs.length := by
+    induction xs <;> simp_all [Nat.mul_succ]
+  simp [sites,pairs]
+
+theorem candidate_count (ps : Pins n) (ws : List Window) :
+    (candidates (sites ps ws)).length=9*(1+4*ws.length+2*ps.entries.length) := by
+  rw [count,site_count]
   omega
 
 end D5.S3.Geometry.AngularReadouts.UnitWidthDecision
