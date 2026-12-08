@@ -652,3 +652,18 @@ else ifneq ($(wildcard .config/mise/conf.d/compiled-judge.toml),)
 else
 	@$(show_tool_make) $(MAKE) -C tools compiled-judge-test
 endif
+
+clean_lanes_worktree = mise --quiet -C Meta/clean-lanes exec cargo:chrono-harness/chrono-harness-worktree -- /usr/bin/env -C "$$PWD" chrono-worktree
+
+.PHONY: clean-lanes
+clean-lanes: export CLEAN_LANES_BASE := $(value BASE)
+clean-lanes: export CLEAN_LANES_FORCE := $(if $(filter 1,$(value FORCE)),1,0)
+clean-lanes:
+	@args=(clean-lanes --host-root . --base refs/remotes/origin/dev --report-base "$$CLEAN_LANES_BASE"); \
+	if [[ "$$CLEAN_LANES_FORCE" == 1 ]]; then args+=(--force); fi; \
+	status=0; $(clean_lanes_worktree) "$${args[@]}" || status=$$?; \
+	$(clean_lanes_worktree) agent-pending --host-root . --stale-key worktreeStaleHead \
+	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
+	  --tree-hint 'maintain: cd {path}; make worktree-checkpoint MESSAGE=FILE; release: make worktree-stale WORKTREE_PATH={path}; remove: make worktree-remove NAMES={name}' \
+	  --incomplete-hint 'incomplete view: inspect unknown paths; maintain in the selected tree with make worktree-checkpoint MESSAGE=FILE; release with make worktree-stale WORKTREE_PATH=DIR; remove with make worktree-remove NAMES="DIR". Supply a supported session identity when unknown.' >/dev/null || :; \
+	exit "$$status"
