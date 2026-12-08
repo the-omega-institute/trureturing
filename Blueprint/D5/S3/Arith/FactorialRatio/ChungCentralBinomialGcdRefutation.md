@@ -34,10 +34,10 @@ $$\neg(\forall n \in \mathbb{N},\; (2 < n) \implies ((\operatorname{Odd}\left(n\
 
 *Commentary.*
 
-Put n = 10460353935. A Lucas primality certificate for 10460353697 bounds every maximal prime power below n-1 and forces its base away from three. The ternary digits of n-1 restrict indices with a predecessor coefficient indivisible by three to twelve possibilities. Every such index violates the strict band or coprimality. Consequently nine divides every central coprime coefficient by the binomial multiplicative identity, whereas nine does not divide np.
+Put n = 10460353935. The Lucas primality certificate for Q = 10460353697 gives Q at most P by maximality. Both n and n-1 fail to be prime powers, so P is at most n-2. Since 3^21 < Q and n < 3^22, P cannot have base three. The ternary digits of n-1 restrict indices with a predecessor coefficient indivisible by three to twelve possibilities. Every such index violates the strict band or coprimality. Consequently nine divides every central coprime coefficient by the binomial multiplicative identity, whereas nine does not divide np.
 
 ## References
 
 - Truth anchor: `D5/S3/Arith/FactorialRatio/ChungCentralBinomialGcdRefutation.claim`
 - Truth anchor: `D5/S3/Arith/FactorialRatio/ChungCentralBinomialGcdRefutation.result`
-- Dependency: [D5/S3/Arith/FactorialRatio/ChungCentralBinomialBand](ChungCentralBinomialBand.md)
+- Dependency: [D5/S3/Arith/FactorialRatio/ChungEvenCentralBinomialGcdInfinitude](ChungEvenCentralBinomialGcdInfinitude.md)
