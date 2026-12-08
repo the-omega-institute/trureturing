@@ -14,9 +14,9 @@ variable {k : ℕ}
 
 private abbrev Vertex (k : ℕ) := Fin (k+2)
 private abbrev Edge (k : ℕ) := Vertex k × Vertex k
-private def b (k : ℕ) : Vertex k := (0 : Fin (k+1)).succ
-private def leaf (i : Fin k) := i.succ.succ
-private def fan (a : Vertex k) (xs : List (Fin k)) : List (Edge k) :=
+def b (k : ℕ) : Vertex k := (0 : Fin (k+1)).succ
+def leaf (i : Fin k) := i.succ.succ
+def fan (a : Vertex k) (xs : List (Fin k)) : List (Edge k) :=
   xs.map fun i => (a,leaf i)
 private def pairs (xs : List (Fin k)) : List (Edge k) :=
   xs.flatMap fun i => [(0,leaf i),(b k,leaf i)]

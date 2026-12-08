@@ -27,7 +27,7 @@ private theorem append_marks (base : ℕ) (pre post : List (V × V)) :
     ring_nf
 
 omit [DecidableEq V] in
-private theorem range_marks (base : ℕ) (es : List (V × V)) {p : V × ℕ} (hp : p ∈ schedule base es) :
+theorem range_marks (base : ℕ) (es : List (V × V)) {p : V × ℕ} (hp : p ∈ schedule base es) :
     base+2 ≤ p.2 ∧ p.2 ≤ base+3*es.length := by
   induction es generalizing base with
   | nil => simp [schedule] at hp

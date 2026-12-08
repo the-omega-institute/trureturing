@@ -44,7 +44,7 @@ private theorem tie {n : ℕ} (p : Path n) (i j : ℕ) :
   · simp [endpoint,Nat.min_eq_left h,Nat.max_eq_right h,Nat.max_eq_left h,IntervalRayColoring.obs,cancel]
   · simp [endpoint,Nat.min_eq_right h,Nat.max_eq_left h,IntervalRayColoring.obs,cancel,eq_comm]
 
-private theorem ties {n : ℕ} (es : List (V × V)) (p : Path n) :
+theorem ties {n : ℕ} (es : List (V × V)) (p : Path n) :
     (∀ w ∈ compile threeSlot es, endpoint p w) ↔
       ∃ c : V → Fin 9, ∀ v i, (v,i) ∈ schedule 0 es → p (cut n i)=c v := by
   rw [three_windows]
