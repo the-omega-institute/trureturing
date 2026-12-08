@@ -9,13 +9,15 @@
 import D5.S3.ConceptDynamics.GraphColoring.GraphCoverDomination
 import Mathlib.Combinatorics.SimpleGraph.Prod
 import Mathlib.Data.Finset.Prod
+import Mathlib.Data.Fintype.Sum
 
 /-!
 # Tepeh's Cartesian product question for 1-limited domination
 
-A copy of the 11-vertex clique and a copy of the 10-vertex path joined by a
-single edge have 1-limited domination number 15. Their graph has a Cartesian
-square with a 1-limited dominating set of size 313, below 15 times 21.
+A clique of order `c ≥ 11` and a ten-vertex path joined by a single edge
+have 1-limited domination number `c + 4`. The Cartesian square has a 1-limited
+dominating set of size `c^2 + 12 * c + 60`, giving a deficit of at least
+`2 * (c - 10)` from the proposed value.
 <https://arxiv.org/html/2606.22428v2#Thmtheorem14>
 -/
 
@@ -82,152 +84,158 @@ private theorem gamma_attained {V : Type*} [Fintype V] (G : SimpleGraph V) :
     ⟨(Finset.univ : Finset V).card, Finset.univ, h, rfl⟩
   exact Nat.sInf_mem hne
 
-private abbrev Vertex := Fin 21
+private abbrev Vertex (u : ℕ) := Fin (u + 11) ⊕ Fin 10
 
-private def clique : Finset Vertex := Finset.univ.filter fun x => x.val < 11
-private def path : Finset Vertex := Finset.univ.filter fun x => 11 ≤ x.val
+variable {u : ℕ}
 
--- The labels of r and p₁ are 0 and 11 respectively.
-private abbrev factorAdj (x y : Vertex) : Prop :=
-  (x ∈ clique ∧ y ∈ clique ∧ x ≠ y) ∨
-  (x ∈ path ∧ y ∈ path ∧ (x.val + 1 = y.val ∨ y.val + 1 = x.val)) ∨
-  (x = 0 ∧ y = 11) ∨ (x = 11 ∧ y = 0)
+private def clique : Finset (Vertex u) := Finset.univ.disjSum ∅
+private def path : Finset (Vertex u) := (∅ : Finset (Fin (u + 11))).disjSum Finset.univ
 
-private def factor : SimpleGraph Vertex where
+private def pathAdj (i j : Fin 10) : Prop :=
+  i.val + 1 = j.val ∨ j.val + 1 = i.val
+
+private instance (i j : Fin 10) : Decidable (pathAdj i j) :=
+  inferInstanceAs (Decidable (i.val + 1 = j.val ∨ j.val + 1 = i.val))
+
+-- The bridge joins the zero vertices of the two summands.
+private def factorAdj : Vertex u → Vertex u → Prop
+  | .inl a, .inl b => a ≠ b
+  | .inr i, .inr j => pathAdj i j
+  | .inl a, .inr i => a = 0 ∧ i = 0
+  | .inr i, .inl a => a = 0 ∧ i = 0
+
+private def factor (u : ℕ) : SimpleGraph (Vertex u) where
   Adj := factorAdj
   symm := ⟨by
     intro x y h
-    rcases h with ⟨hx, hy, hne⟩ | ⟨hx, hy, hstep⟩ | ⟨hx, hy⟩ | ⟨hx, hy⟩
-    · exact Or.inl ⟨hy, hx, hne.symm⟩
-    · exact Or.inr (Or.inl ⟨hy, hx, hstep.symm⟩)
-    · exact Or.inr (Or.inr (Or.inr ⟨hy, hx⟩))
-    · exact Or.inr (Or.inr (Or.inl ⟨hy, hx⟩))⟩
+    cases x <;> cases y
+    · exact h.symm
+    · exact h
+    · exact h
+    · exact Or.symm h⟩
   loopless := ⟨by
     intro x
-    fin_cases x <;> decide⟩
+    cases x with
+    | inl a => exact fun h => h rfl
+    | inr i => change ¬ pathAdj i i; simp [pathAdj]⟩
 
-private instance : DecidableRel factor.Adj := fun x y =>
-  inferInstanceAs (Decidable (factorAdj x y))
+private instance : DecidableRel (factor u).Adj := fun x y => by
+  cases x <;> cases y
+  · exact inferInstanceAs (Decidable (_ ≠ _))
+  · exact inferInstanceAs (Decidable (_ = 0 ∧ _ = 0))
+  · exact inferInstanceAs (Decidable (_ = 0 ∧ _ = 0))
+  · exact inferInstanceAs (Decidable (pathAdj _ _))
 
-private theorem factor_connected : factor.Connected := by
-  apply (SimpleGraph.connected_iff_exists_forall_reachable factor).mpr
-  refine ⟨0, ?_⟩
+private theorem factor_connected (u : ℕ) : (factor u).Connected := by
+  apply (SimpleGraph.connected_iff_exists_forall_reachable (factor u)).mpr
+  refine ⟨.inl 0, ?_⟩
   intro x
-  have reachable (n : ℕ) : ∀ (hn : n < 21), factor.Reachable 0 ⟨n, hn⟩ := by
-    induction n with
-    | zero => intro hn; exact SimpleGraph.Reachable.rfl
-    | succ n ih =>
-      intro hn
-      by_cases hclique : n + 1 < 11
-      · have hne : (0 : Vertex) ≠ ⟨n + 1, hn⟩ := by
-          intro he
-          have he' := congrArg Fin.val he
-          change 0 = n + 1 at he'
-          omega
-        exact (show factor.Adj 0 ⟨n + 1, hn⟩ from
-          Or.inl ⟨by decide, by simp [clique, hclique], hne⟩).reachable
-      · by_cases hbridge : n + 1 = 11
-        · have he : (⟨n + 1, hn⟩ : Vertex) = 11 := Fin.ext hbridge
-          exact (show factor.Adj 0 ⟨n + 1, hn⟩ from
-            Or.inr (Or.inr (Or.inl ⟨rfl, he⟩))).reachable
-        · have hpath : 11 ≤ n := by omega
-          have hprev : n < 21 := by omega
-          have hedge : factor.Adj ⟨n, hprev⟩ ⟨n + 1, hn⟩ :=
-            Or.inr (Or.inl ⟨by simp [path, hpath],
-              by simp [path, show 11 ≤ n + 1 by omega], Or.inl rfl⟩)
-          exact (ih hprev).trans hedge.reachable
-  exact reachable x.val x.isLt
+  cases x with
+  | inl a =>
+    by_cases ha : a = 0
+    · subst a
+      exact SimpleGraph.Reachable.rfl
+    · exact (show (factor u).Adj (.inl 0) (.inl a) from Ne.symm ha).reachable
+  | inr i =>
+    have bridge : (factor u).Adj (.inl 0) (.inr 0) := ⟨rfl, rfl⟩
+    have reachable (n : ℕ) : ∀ (hn : n < 10),
+        (factor u).Reachable (.inr 0) (.inr ⟨n, hn⟩) := by
+      induction n with
+      | zero => intro hn; exact SimpleGraph.Reachable.rfl
+      | succ n ih =>
+        intro hn
+        have hprev : n < 10 := by omega
+        have hedge : (factor u).Adj (.inr ⟨n, hprev⟩) (.inr ⟨n + 1, hn⟩) :=
+          Or.inl rfl
+        exact (ih hprev).trans hedge.reachable
+    exact bridge.reachable.trans (reachable i.val i.isLt)
 
-private theorem clique_union_path : clique ∪ path = Finset.univ := by
-  ext x
-  simp only [clique, path, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
-    iff_true]
+private theorem clique_union_path : clique (u := u) ∪ path = Finset.univ := by
+  ext (a | i) <;> simp [clique, path]
+
+private theorem clique_disjoint_path : Disjoint (clique (u := u)) path := by
+  simpa [clique, path] using
+    Finset.disjoint_map_inl_map_inr (Finset.univ : Finset (Fin (u + 11)))
+      (Finset.univ : Finset (Fin 10))
+
+private theorem clique_one_ne_zero : (1 : Fin (u + 11)) ≠ 0 := by
+  intro h
+  have hval := congrArg Fin.val h
+  change 1 = 0 at hval
   omega
 
-private theorem clique_disjoint_path : Disjoint clique path := by
-  apply Finset.disjoint_left.mpr
-  intro x hx hy
-  have hc : x.val < 11 := (Finset.mem_filter.mp hx).2
-  have hp : 11 ≤ x.val := (Finset.mem_filter.mp hy).2
-  omega
-
-private theorem clique_omitted_le_one {D : Finset Vertex}
-    (hD : IsOneLimitedDominating factor D) : (clique \ D).card ≤ 1 := by
-  obtain ⟨hdom, hlimit⟩ := (oneLimited_iff factor D).mp hD
-  have retained : ∃ c ∈ D, c ∈ clique := by
+private theorem clique_omitted_le_one {D : Finset (Vertex u)}
+    (hD : IsOneLimitedDominating (factor u) D) : (clique \ D).card ≤ 1 := by
+  obtain ⟨hdom, hlimit⟩ := (oneLimited_iff (factor u) D).mp hD
+  have retained : ∃ a : Fin (u + 11), Sum.inl a ∈ D := by
     by_contra hnone
-    have hno (c : Vertex) (hc : c ∈ clique) : c ∉ D :=
-      fun h => hnone ⟨c, h, hc⟩
-    obtain ⟨c, hc, ha⟩ := hdom 1 (hno 1 (by decide))
-    have hc' : c ∈ clique := by
-      rcases ha with h | h | ⟨h, _⟩ | ⟨h, _⟩
-      · exact h.2.1
-      · exact ((show (1 : Vertex) ∉ path by decide) h.1).elim
-      · exact ((show (1 : Vertex) ≠ 0 by decide) h).elim
-      · exact ((show (1 : Vertex) ≠ 11 by decide) h).elim
-    exact hno c hc' hc
-  obtain ⟨c, hcD, hcC⟩ := retained
+    obtain ⟨y, hyD, ha⟩ := hdom (.inl 1) (fun h => hnone ⟨1, h⟩)
+    cases y with
+    | inl b => exact hnone ⟨b, hyD⟩
+    | inr i => exact clique_one_ne_zero ha.1
+  obtain ⟨a, haD⟩ := retained
   apply Finset.card_le_one.mpr
-  intro a ha b hb
-  obtain ⟨haC, haD⟩ := Finset.mem_sdiff.mp ha
-  obtain ⟨hbC, hbD⟩ := Finset.mem_sdiff.mp hb
-  exact hlimit c hcD a haD b hbD
-    (Or.inl ⟨hcC, haC, fun h => haD (h ▸ hcD)⟩)
-    (Or.inl ⟨hcC, hbC, fun h => hbD (h ▸ hcD)⟩)
+  rintro (b | i) hb (c | j) hc
+  · have hbD := (Finset.mem_sdiff.mp hb).2
+    have hcD := (Finset.mem_sdiff.mp hc).2
+    apply hlimit (.inl a) haD (.inl b) hbD (.inl c) hcD
+    · exact fun he => hbD (he ▸ haD)
+    · exact fun he => hcD (he ▸ haD)
+  · simpa [clique] using (Finset.mem_sdiff.mp hc).1
+  · simpa [clique] using (Finset.mem_sdiff.mp hb).1
+  · simpa [clique] using (Finset.mem_sdiff.mp hb).1
 
-private theorem path_omitted_le_retained_add_one {D : Finset Vertex}
-    (hD : IsOneLimitedDominating factor D) :
+private theorem path_omitted_le_retained_add_one {D : Finset (Vertex u)}
+    (hD : IsOneLimitedDominating (factor u) D) :
     (path \ D).card ≤ (D ∩ path).card + 1 := by
   classical
-  obtain ⟨hdom, hlimit⟩ := (oneLimited_iff factor D).mp hD
+  obtain ⟨hdom, hlimit⟩ := (oneLimited_iff (factor u) D).mp hD
   let omitted := path \ D
   let retained := D ∩ path
-  have neighbor (x : (omitted.erase 11 : Finset Vertex)) :
-      ∃ y ∈ retained, factor.Adj x.val y := by
-    obtain ⟨hx11, hx⟩ := Finset.mem_erase.mp x.property
+  have neighbor (x : (omitted.erase (Sum.inr 0))) :
+      ∃ y ∈ retained, (factor u).Adj x.val y := by
+    obtain ⟨hx0, hx⟩ := Finset.mem_erase.mp x.property
     obtain ⟨hxP, hxD⟩ := Finset.mem_sdiff.mp hx
     obtain ⟨y, hyD, ha⟩ := hdom x.val hxD
     have hyP : y ∈ path := by
-      rcases ha with h | h | ⟨h, _⟩ | ⟨h, _⟩
-      · exact ((Finset.disjoint_left.mp clique_disjoint_path h.1 hxP)).elim
-      · exact h.2.1
-      · exact ((show (0 : Vertex) ∉ path by decide) (h ▸ hxP)).elim
-      · exact (hx11 h).elim
+      rcases x with ⟨a | i, hx⟩
+      · simp [path] at hxP
+      · cases y with
+        | inl a =>
+          have hi : i = 0 := ha.2
+          exact (hx0 (congrArg Sum.inr hi)).elim
+        | inr j => simp [path]
     exact ⟨y, Finset.mem_inter.mpr ⟨hyD, hyP⟩, ha⟩
-  let chooseNeighbor (x : (omitted.erase 11 : Finset Vertex)) : retained :=
+  let chooseNeighbor (x : (omitted.erase (Sum.inr 0))) : retained :=
     ⟨Classical.choose (neighbor x), (Classical.choose_spec (neighbor x)).1⟩
-  have hcount : (omitted.erase 11).card ≤ retained.card := by
+  have hcount : (omitted.erase (Sum.inr 0)).card ≤ retained.card := by
     apply Finset.card_le_card_of_injective (f := chooseNeighbor)
     intro x z heq
     have hxout := (Finset.mem_sdiff.mp (Finset.mem_erase.mp x.property).2).2
     have hzout := (Finset.mem_sdiff.mp (Finset.mem_erase.mp z.property).2).2
-    have hxadj : factor.Adj x.val (chooseNeighbor x).val :=
+    have hxadj : (factor u).Adj x.val (chooseNeighbor x).val :=
       (Classical.choose_spec (neighbor x)).2
-    have hzadj : factor.Adj z.val (chooseNeighbor x).val := by
+    have hzadj : (factor u).Adj z.val (chooseNeighbor x).val := by
       rw [heq]
       exact (Classical.choose_spec (neighbor z)).2
     apply Subtype.ext
     exact hlimit _ (Finset.mem_inter.mp (chooseNeighbor x).property).1
       _ hxout _ hzout hxadj.symm hzadj.symm
   change omitted.card ≤ retained.card + 1
-  by_cases h : (11 : Vertex) ∈ omitted
+  by_cases h : Sum.inr 0 ∈ omitted
   · rw [← Finset.card_erase_add_one h]
     exact Nat.add_le_add_right hcount 1
   · rw [Finset.erase_eq_of_notMem h] at hcount
     omega
 
-private theorem factor_lower {D : Finset Vertex} (hD : IsOneLimitedDominating factor D) :
-    15 ≤ D.card := by
+private theorem factor_lower {D : Finset (Vertex u)}
+    (hD : IsOneLimitedDominating (factor u) D) : u + 11 + 4 ≤ D.card := by
   have hc := clique_omitted_le_one hD
   have hp := path_omitted_le_retained_add_one hD
-  have hcCard : clique.card = 11 := by decide
-  have hpCard : path.card = 10 := by decide
+  have hcCard : (clique (u := u)).card = u + 11 := by simp [clique]
+  have hpCard : (path (u := u)).card = 10 := by simp [path]
   rw [Finset.card_sdiff, hcCard] at hc
   rw [Finset.card_sdiff, hpCard] at hp
-  have hcc := Finset.card_le_card (Finset.inter_subset_right : D ∩ clique ⊆ clique)
-  have hpc := Finset.card_le_card (Finset.inter_subset_right : D ∩ path ⊆ path)
-  rw [hcCard] at hcc
-  rw [hpCard] at hpc
   have hdis : Disjoint (D ∩ clique) (D ∩ path) :=
     Finset.disjoint_left.mpr fun _ hx hy => Finset.disjoint_left.mp clique_disjoint_path
       (Finset.mem_inter.mp hx).2 (Finset.mem_inter.mp hy).2
@@ -237,68 +245,147 @@ private theorem factor_lower {D : Finset Vertex} (hD : IsOneLimitedDominating fa
     rw [← Finset.card_union_of_disjoint hdis, hsplit]
   omega
 
-private def neighborsIn (x : Vertex) (S : Finset Vertex) : Finset Vertex :=
-  S.filter (factor.Adj x)
+private def pathOmissions : Finset (Fin 10) := {0, 3, 4, 7, 8}
+private def factorOmissions : Finset (Vertex u) := ({0} : Finset (Fin (u + 11))).disjSum pathOmissions
+private def factorD : Finset (Vertex u) := Finset.univ \ factorOmissions
 
-private def factorOmissions : Finset Vertex := {0, 11, 14, 15, 18, 19}
-private def factorD : Finset Vertex := Finset.univ \ factorOmissions
+private theorem factorD_dom (x : Vertex u) :
+    x ∉ factorD → ∃ y ∈ factorD, (factor u).Adj x y := by
+  intro hx
+  cases x with
+  | inl a =>
+    have ha : a = 0 := by simpa [factorD, factorOmissions] using hx
+    subst a
+    exact ⟨.inl 1, by simp [factorD, factorOmissions],
+      Ne.symm clique_one_ne_zero⟩
+  | inr i =>
+    have hi : i ∈ pathOmissions := by simpa [factorD, factorOmissions] using hx
+    have pathDom : ∀ i ∈ pathOmissions, ∃ j ∉ pathOmissions, pathAdj i j := by decide
+    obtain ⟨j, hj, ha⟩ := pathDom i hi
+    exact ⟨.inr j, by simpa [factorD, factorOmissions] using hj, ha⟩
 
-private theorem factorD_dom (x : Vertex) :
-    x ∉ factorD → ∃ y ∈ factorD, factor.Adj x y := by
-  fin_cases x <;> decide
-
-private theorem factorD_neighbor_card (x : Vertex) :
-    x ∈ factorD → (neighborsIn x factorOmissions).card ≤ 1 := by
-  fin_cases x <;> decide
-
-private theorem factorD_feasible : IsOneLimitedDominating factor factorD := by
-  apply (oneLimited_iff factor factorD).mpr
+private theorem factorD_feasible : IsOneLimitedDominating (factor u) factorD := by
+  apply (oneLimited_iff (factor u) factorD).mpr
   refine ⟨factorD_dom, ?_⟩
-  intro x hx y hy z hz hxy hxz
-  have hyO : y ∈ factorOmissions := by simpa [factorD] using hy
-  have hzO : z ∈ factorOmissions := by simpa [factorD] using hz
-  exact (Finset.card_le_one.mp (factorD_neighbor_card x hx)) y
-    (Finset.mem_filter.mpr ⟨hyO, hxy⟩) z (Finset.mem_filter.mpr ⟨hzO, hxz⟩)
+  have pathLimit : ∀ i ∉ pathOmissions, ∀ j ∈ pathOmissions, ∀ k ∈ pathOmissions,
+      pathAdj i j → pathAdj i k → j = k := by decide
+  have outside (x : Vertex u) (hx : x ∈ factorD) (y : Vertex u)
+      (hy : y ∉ factorD) (ha : (factor u).Adj x y) :
+      match x, y with
+      | .inl _, .inl b => b = 0
+      | .inr _, .inr j => j ∈ pathOmissions
+      | _, _ => False := by
+    cases x <;> cases y
+    · simpa [factorD, factorOmissions] using hy
+    · simp [factorD, factorOmissions, ha.1] at hx
+    · have hzero : (0 : Fin 10) ∈ pathOmissions := by decide
+      simp [factorD, factorOmissions, ha.2, hzero] at hx
+    · simpa [factorD, factorOmissions] using hy
+  rintro (a | i) hx (b | j) hy (c | k) hz hxy hxz
+  · exact congrArg Sum.inl ((outside _ hx _ hy hxy).trans (outside _ hx _ hz hxz).symm)
+  · exact (outside _ hx _ hz hxz).elim
+  · exact (outside _ hx _ hy hxy).elim
+  · exact (outside _ hx _ hy hxy).elim
+  · exact (outside _ hx _ hy hxy).elim
+  · exact (outside _ hx _ hy hxy).elim
+  · exact (outside _ hx _ hz hxz).elim
+  · have hi : i ∉ pathOmissions := by simpa [factorD, factorOmissions] using hx
+    exact congrArg Sum.inr (pathLimit i hi j (outside _ hx _ hy hxy) k
+      (outside _ hx _ hz hxz) hxy hxz)
 
-private theorem gamma_factor : gamma factor = 15 := by
-  obtain ⟨D, hD, hcard⟩ := gamma_attained factor
+private theorem gamma_factor : gamma (factor u) = u + 11 + 4 := by
+  obtain ⟨D, hD, hcard⟩ := gamma_attained (factor u)
   have hlower := factor_lower hD
   rw [hcard] at hlower
-  have hupper := gamma_le factorD_feasible
-  rw [show factorD.card = 15 by decide] at hupper
+  have hupper := gamma_le (factorD_feasible (u := u))
+  have hcardD : (factorD (u := u)).card = u + 11 + 4 := by
+    rw [factorD, Finset.card_sdiff_of_subset (Finset.subset_univ _)]
+    have ho : (factorOmissions (u := u)).card = 6 := by
+      simp [factorOmissions, show pathOmissions.card = 5 by decide]
+    simp [ho]
+  rw [hcardD] at hupper
   exact le_antisymm hupper hlower
 
-private def stripe : Finset Vertex := {13, 16, 17, 20}
-private theorem stripe_disjoint_clique : Disjoint stripe clique := by decide
+private def pathStripe : Finset (Fin 10) := {2, 5, 6, 9}
+private def stripe : Finset (Vertex u) := (∅ : Finset (Fin (u + 11))).disjSum pathStripe
 
-private def firstRectangle : Finset (Vertex × Vertex) := stripe.product Finset.univ
-private def secondRectangle : Finset (Vertex × Vertex) := clique.product stripe
-private def productD : Finset (Vertex × Vertex) :=
+private theorem stripe_disjoint_clique : Disjoint (stripe (u := u)) clique := by
+  simpa [clique, stripe] using
+    (Finset.disjoint_map_inl_map_inr (Finset.univ : Finset (Fin (u + 11))) pathStripe).symm
+
+private def neighborsIn (x : Vertex u) (S : Finset (Vertex u)) : Finset (Vertex u) :=
+  S.filter ((factor u).Adj x)
+
+private def firstRectangle : Finset (Vertex u × Vertex u) := stripe.product Finset.univ
+private def secondRectangle : Finset (Vertex u × Vertex u) := clique.product stripe
+private def productD : Finset (Vertex u × Vertex u) :=
   Finset.univ \ (firstRectangle ∪ secondRectangle)
 
-private theorem mem_productD (x y : Vertex) :
+private theorem mem_productD (x y : Vertex u) :
     (x, y) ∈ productD ↔ ¬ (x ∈ stripe ∨ (x ∈ clique ∧ y ∈ stripe)) := by
   simp only [productD, firstRectangle, secondRectangle, Finset.mem_sdiff, Finset.mem_univ,
     Finset.mem_union, Finset.product_eq_sprod, Finset.mem_product, and_true, true_and]
 
-private theorem stripe_escape (x : Vertex) :
-    x ∈ stripe → ∃ z : Vertex, z ∉ stripe ∧ z ∉ clique ∧ factor.Adj x z := by
-  fin_cases x <;> decide
+private theorem stripe_escape (x : Vertex u) :
+    x ∈ stripe → ∃ z : Vertex u, z ∉ stripe ∧ z ∉ clique ∧ (factor u).Adj x z := by
+  intro hx
+  cases x with
+  | inl a => simp [stripe] at hx
+  | inr i =>
+    have escape : ∀ i ∈ pathStripe, ∃ j ∉ pathStripe, pathAdj i j := by decide
+    obtain ⟨j, hj, ha⟩ := escape i (by simpa [stripe] using hx)
+    exact ⟨.inr j, by simpa [stripe] using hj, by simp [clique], ha⟩
 
-private theorem clique_avoids_stripe (x : Vertex) :
-    x ∈ clique → ∀ z : Vertex, z ∈ stripe → ¬ factor.Adj x z := by
-  fin_cases x <;> decide
+private theorem clique_avoids_stripe (x : Vertex u) :
+    x ∈ clique → ∀ z : Vertex u, z ∈ stripe → ¬ (factor u).Adj x z := by
+  rintro hx (a | i) hz ha
+  · simp [stripe] at hz
+  · cases x with
+    | inl b =>
+      have hi : i = 0 := ha.2
+      have hzero : (0 : Fin 10) ∉ pathStripe := by decide
+      exact hzero (hi ▸ (by simpa [stripe] using hz))
+    | inr j => simp [clique] at hx
 
-private theorem stripe_neighbor_card (x : Vertex) :
-    x ∉ stripe → (neighborsIn x stripe).card ≤ 1 := by
-  fin_cases x <;> decide
-
-private theorem stripe_clique_neighbor_card (x : Vertex) :
+private theorem stripe_clique_neighbor_card (x : Vertex u) :
     x ∉ clique → x ∉ stripe → (neighborsIn x (stripe ∪ clique)).card ≤ 1 := by
-  fin_cases x <;> decide
+  intro hxC hxS
+  cases x with
+  | inl a => exact (hxC (by simp [clique])).elim
+  | inr i =>
+    let bridgeNeighbors : Finset (Fin (u + 11)) := if i = 0 then {0} else ∅
+    have hsplit : neighborsIn (.inr i) (stripe ∪ clique) =
+        bridgeNeighbors.disjSum (pathStripe.filter (pathAdj i)) := by
+      ext (a | j)
+      · change (Sum.inl a ∈ (stripe ∪ clique).filter ((factor u).Adj (.inr i))) ↔ _
+        simp only [Finset.mem_filter, Finset.mem_union, stripe, clique, Finset.inl_mem_disjSum,
+          Finset.notMem_empty, Finset.mem_univ, false_or, true_and]
+        change a = 0 ∧ i = 0 ↔ a ∈ bridgeNeighbors
+        by_cases hi : i = 0 <;> simp [bridgeNeighbors, hi]
+      · change (Sum.inr j ∈ (stripe ∪ clique).filter ((factor u).Adj (.inr i))) ↔ _
+        simp only [Finset.mem_filter, Finset.mem_union, stripe, clique, Finset.inr_mem_disjSum,
+          Finset.notMem_empty, or_false]
+        rfl
+    have hbridge : bridgeNeighbors.card = if i = 0 then 1 else 0 := by
+      by_cases hi : i = 0 <;> simp [bridgeNeighbors, hi]
+    have pathLimit : ∀ i ∉ pathStripe,
+        (if i = 0 then 1 else 0) + (pathStripe.filter (pathAdj i)).card ≤ 1 := by decide
+    rw [hsplit, Finset.card_disjSum, hbridge]
+    exact pathLimit i (by simpa [stripe] using hxS)
+
+private theorem stripe_neighbor_card (x : Vertex u) :
+    x ∉ stripe → (neighborsIn x stripe).card ≤ 1 := by
+  intro hxS
+  by_cases hxC : x ∈ clique
+  · have hnone : neighborsIn x stripe = ∅ :=
+      Finset.filter_eq_empty_iff.mpr fun _ hz => clique_avoids_stripe x hxC _ hz
+    simp [hnone]
+  · have hsub : neighborsIn x stripe ⊆ neighborsIn x (stripe ∪ clique) :=
+      Finset.filter_subset_filter ((factor u).Adj x) Finset.subset_union_left
+    exact (Finset.card_le_card hsub).trans (stripe_clique_neighbor_card x hxC hxS)
 
 private theorem productD_dominates :
-    ∀ p ∉ productD, ∃ q ∈ productD, (factor □ factor).Adj p q := by
+    ∀ p ∉ productD (u := u), ∃ q ∈ productD, (factor u □ factor u).Adj p q := by
   rintro ⟨x, y⟩ hp
   have hout : x ∈ stripe ∨ (x ∈ clique ∧ y ∈ stripe) :=
     Classical.not_not.mp (fun h => hp ((mem_productD x y).mpr h))
@@ -311,19 +398,19 @@ private theorem productD_dominates :
     exact ⟨(x, z), (mem_productD x z).mpr (fun h => h.elim hxS (fun h' => hzS h'.2)),
       SimpleGraph.boxProd_adj_right.mpr hyz⟩
 
-private theorem productD_feasible : IsOneLimitedDominating (factor □ factor) productD := by
-  apply (oneLimited_iff (factor □ factor) productD).mpr
+private theorem productD_feasible : IsOneLimitedDominating (factor u □ factor u) productD := by
+  apply (oneLimited_iff (factor u □ factor u) productD).mpr
   refine ⟨productD_dominates, ?_⟩
-  rintro ⟨x, y⟩ hxy u hu v hv hau hav
+  rintro ⟨x, y⟩ hxy p hp q hq hap haq
   have inside := (mem_productD x y).mp hxy
   have hxS : x ∉ stripe := fun hx => inside (Or.inl hx)
-  have outside (q : Vertex × Vertex) (hq : q ∉ productD) :
+  have outside (q : Vertex u × Vertex u) (hq : q ∉ productD) :
       q.1 ∈ stripe ∨ (q.1 ∈ clique ∧ q.2 ∈ stripe) :=
     Classical.not_not.mp (fun h => hq ((mem_productD q.1 q.2).mpr h))
   by_cases hxC : x ∈ clique
   · have hyS : y ∉ stripe := fun h => inside (Or.inr ⟨hxC, h⟩)
-    have column (q : Vertex × Vertex) (hq : q ∉ productD)
-        (ha : (factor □ factor).Adj (x, y) q) :
+    have column (q : Vertex u × Vertex u) (hq : q ∉ productD)
+        (ha : (factor u □ factor u).Adj (x, y) q) :
         q.1 = x ∧ q.2 ∈ neighborsIn y stripe := by
       rcases SimpleGraph.boxProd_adj.mp ha with ⟨ha, he⟩ | ⟨ha, he⟩
       · rcases outside q hq with hqS | ⟨_, hqS⟩
@@ -334,20 +421,20 @@ private theorem productD_feasible : IsOneLimitedDominating (factor □ factor) p
         have hqS : q.2 ∈ stripe := (outside q hq).elim
           (fun h => (hxS (hx.symm ▸ h)).elim) And.right
         exact ⟨hx.symm, Finset.mem_filter.mpr ⟨hqS, ha⟩⟩
-    have hcu := column u hu hau
-    have hcv := column v hv hav
+    have hcu := column p hp hap
+    have hcv := column q hq haq
     exact Prod.ext (hcu.1.trans hcv.1.symm)
       ((Finset.card_le_one.mp (stripe_neighbor_card y hyS)) _ hcu.2 _ hcv.2)
-  · let rowOmissions := if y ∈ stripe then stripe ∪ clique else stripe
+  · let rowOmissions : Finset (Vertex u) := if y ∈ stripe then stripe ∪ clique else stripe
     have hcard : (neighborsIn x rowOmissions).card ≤ 1 := by
       by_cases hyS : y ∈ stripe
       · simpa [rowOmissions, hyS] using stripe_clique_neighbor_card x hxC hxS
       · simpa [rowOmissions, hyS] using stripe_neighbor_card x hxS
-    have mem_row (z : Vertex) :
+    have mem_row (z : Vertex u) :
         z ∈ rowOmissions ↔ z ∈ stripe ∨ (z ∈ clique ∧ y ∈ stripe) := by
       by_cases hyS : y ∈ stripe <;> simp [rowOmissions, hyS]
-    have row (q : Vertex × Vertex) (hq : q ∉ productD)
-        (ha : (factor □ factor).Adj (x, y) q) :
+    have row (q : Vertex u × Vertex u) (hq : q ∉ productD)
+        (ha : (factor u □ factor u).Adj (x, y) q) :
         q.2 = y ∧ q.1 ∈ neighborsIn x rowOmissions := by
       rcases SimpleGraph.boxProd_adj.mp ha with ⟨ha, he⟩ | ⟨_, he⟩
       · have he' : q.2 = y := he.symm
@@ -358,36 +445,48 @@ private theorem productD_feasible : IsOneLimitedDominating (factor □ factor) p
         rcases outside q hq with hqS | ⟨hqC, _⟩
         · exact (hxS (hx.symm ▸ hqS)).elim
         · exact (hxC (hx.symm ▸ hqC)).elim
-    have hru := row u hu hau
-    have hrv := row v hv hav
+    have hru := row p hp hap
+    have hrv := row q hq haq
     exact Prod.ext ((Finset.card_le_one.mp hcard) _ hru.2 _ hrv.2)
       (hru.1.trans hrv.1.symm)
 
-private theorem productD_card : productD.card = 313 := by
-  have hdis : Disjoint firstRectangle secondRectangle := by
+private theorem vertex_card (u : ℕ) : Fintype.card (Vertex u) = u + 11 + 10 := by
+  simp [Vertex]
+
+private theorem productD_card : (productD (u := u)).card = (u + 11)^2 + 12 * (u + 11) + 60 := by
+  have hdis : Disjoint (firstRectangle (u := u)) secondRectangle := by
     apply Finset.disjoint_left.mpr
     intro x hx hy
     exact Finset.disjoint_left.mp stripe_disjoint_clique
       (Finset.mem_product.mp hx).1 (Finset.mem_product.mp hy).1
-  have hfirst : firstRectangle.card = 84 := by
-    rw [firstRectangle, Finset.product_eq_sprod, Finset.card_product]
-    decide
-  have hsecond : secondRectangle.card = 44 := by
-    rw [secondRectangle, Finset.product_eq_sprod, Finset.card_product]
-    decide
+  have hstripe : (stripe (u := u)).card = 4 := by
+    simp [stripe, show pathStripe.card = 4 by decide]
+  have hclique : (clique (u := u)).card = u + 11 := by simp [clique]
   rw [productD, Finset.card_sdiff_of_subset (Finset.subset_univ _),
-    Finset.card_union_of_disjoint hdis, hfirst, hsecond, Finset.card_univ, Fintype.card_prod]
-  have horder : Fintype.card Vertex = 21 := by decide
-  rw [horder]
+    Finset.card_union_of_disjoint hdis, firstRectangle, secondRectangle]
+  simp only [Finset.product_eq_sprod, Finset.card_product, Finset.card_univ,
+    Fintype.card_prod, vertex_card, hstripe, hclique]
+  apply Nat.sub_eq_of_eq_add
+  ring
 
-/-- The 313-vertex product witness makes the proposed equality false. -/
+private theorem product_deficit (u : ℕ) :
+    gamma (factor u □ factor u) + 2 * (u + 11 - 10) ≤
+      gamma (factor u) * Fintype.card (Vertex u) := by
+  calc
+    _ ≤ (productD (u := u)).card + 2 * (u + 11 - 10) :=
+      Nat.add_le_add_right (gamma_le (productD_feasible (u := u))) _
+    _ = gamma (factor u) * Fintype.card (Vertex u) := by
+      rw [productD_card, gamma_factor, vertex_card, show u + 11 - 10 = u + 1 by omega]
+      ring
+
+/-- The 11-vertex clique instance gives a deficit of at least two. -/
 theorem result : ¬ claim := by
   intro hclaim
-  have hformula := hclaim Vertex Vertex factor factor factor_connected factor_connected
-  have horder : Fintype.card Vertex = 21 := by decide
-  rw [gamma_factor, horder, min_self] at hformula
-  have hupper := gamma_le productD_feasible
-  rw [productD_card, hformula] at hupper
-  omega
+  have hformula := hclaim (Vertex 0) (Vertex 0) (factor 0) (factor 0)
+    (factor_connected 0) (factor_connected 0)
+  rw [min_self] at hformula
+  have hdeficit := product_deficit 0
+  rw [hformula] at hdeficit
+  exact (Nat.not_lt_of_ge hdeficit) (Nat.lt_add_of_pos_right (Nat.zero_lt_succ 1))
 
 end D5.S3.Combinatorics.Graph.CartesianProduct.TepehLimitedDominationRefutation
