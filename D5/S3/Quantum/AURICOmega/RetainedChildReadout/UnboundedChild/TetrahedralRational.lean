@@ -12,6 +12,7 @@ import D5.S3.Quantum.Gauge.FiniteSpectralTripleSM
 import Mathlib.Algebra.Quaternion
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import Mathlib.Tactic
+import D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational.RankTwoAxisObstruction
 
 section
 
@@ -307,6 +308,143 @@ theorem rational_three_level_tetrahedral :
   funext a b
   rw [densityReading,block_energy,purity]
   ring
+
+end D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
+
+end
+
+section
+
+open Matrix
+open Module.End
+open scoped ComplexOrder InnerProductSpace
+open D5.S3.Quantum.AURICOmega.RetainedChildReadout
+open D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild
+
+namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
+
+private theorem square_trace_nonzero (Y : TetraJoint (Fin 2) ℚ)
+    (symm : Yᵀ = Y) (normal : trace Y = 1) : trace (Y*Y) ≠ 0 := by
+  intro hz
+  have squares : trace (Y*Y) = ∑ a, ∑ b, Y a b^2 := by
+    unfold Matrix.trace Matrix.diag
+    simp only [Matrix.mul_apply]
+    congr with a
+    apply Finset.sum_congr rfl
+    intro b _
+    have transpose : Y b a = Y a b := congrFun₂ symm a b
+    rw [transpose,pow_two]
+  rw [squares] at hz
+  have zero : Y = 0 := by
+    ext a b
+    change Y a b = 0
+    have outer : (∑ j, Y a j^2) ≤ ∑ i, ∑ j, Y i j^2 :=
+      Finset.single_le_sum (f := fun i => ∑ j, Y i j^2)
+        (fun i _ => Finset.sum_nonneg (fun j _ => sq_nonneg (Y i j))) (Finset.mem_univ a)
+    have inner : Y a b^2 ≤ ∑ j, Y a j^2 :=
+      Finset.single_le_sum (fun j _ => sq_nonneg (Y a j)) (Finset.mem_univ b)
+    have zeroSq := (inner.trans outer).trans_eq hz
+    have eq : Y a b^2 = 0 := le_antisymm zeroSq (sq_nonneg _)
+    rw [pow_two,mul_eq_zero] at eq
+    exact eq.elim id id
+  simp [zero] at normal
+
+/-- No trace-one two-level density with rational real entries reads the tetrahedral endpoint. -/
+theorem real_two_level_obstruction (Y : TetraJoint (Fin 2) ℚ) (symm : Yᵀ = Y)
+    (positive : (RationalTetraRead Y).PosSemidef) (normal : trace Y = 1) :
+    densityReading (RationalTetraRead Y) ≠ parameterTable 0 := by
+  intro read
+  obtain ⟨P,hP,idem,py,yp,sameRank,capacity,prop,_,axioms,relations,moments⟩ :=
+    rational_tetrahedral_axes_with_rank Y symm positive read
+  have pp : P*P = P := by simpa only [pow_two] using idem
+  let E (a : CellLabel) : TetraJoint (Fin 2) ℚ := (4:ℚ) • (P*rationalParentSelector a*P)
+  let X (i : Fin 4) := tetraAxis P (fun i => E (i,false)) i
+  have px (i) : P*X i = X i := (axioms i).1
+  let axis (i : Fin 4) : AxisOp (realSupport P) := realOnSupport P (X i) (px i)
+  let A := axis 1
+  let B := axis 2
+  let C := axis 3
+  let T := realOnSupport P Y py
+  have pyy : P*(Y*Y) = Y*Y := by rw [← mul_assoc,py]
+  have traceT := support_trace P (Y*Y) pyy
+  rw [realOnSupport_mul] at traceT
+  change LinearMap.trace ℝ (realSupport P) (T*T) = _ at traceT
+  have nzT : LinearMap.trace ℝ (realSupport P) (T^2) ≠ 0 := by
+    rw [pow_two,traceT]
+    exact_mod_cast square_trace_nonzero Y symm normal
+  have hmoment (i : Fin 4) (hi : i ≠ 0) :
+      LinearMap.trace ℝ (realSupport P) (T^2*axis i) = 0 ∧
+      LinearMap.trace ℝ (realSupport P) (T^2*(axis i)^2) =
+        LinearMap.trace ℝ (realSupport P) (T^2)/3 := by
+    obtain ⟨mean,square⟩ := moments i hi
+    have m := support_trace P ((Y*Y)*X i) (by rw [← mul_assoc,pyy])
+    have n := support_trace P ((Y*Y)*(X i*X i)) (by rw [← mul_assoc,pyy])
+    have pxx : P*(X i*X i) = X i*X i := by rw [← mul_assoc,px]
+    rw [realOnSupport_mul P (Y*Y) (X i) pyy (px i), realOnSupport_mul P Y Y py py] at m
+    rw [realOnSupport_mul P (Y*Y) (X i*X i) pyy pxx, realOnSupport_mul P Y Y py py,
+      realOnSupport_mul P (X i) (X i) (px i) (px i)] at n
+    change trace (Y*Y*X i) = 0 at mean
+    rw [pow_two] at square
+    change trace (Y*Y*(X i*X i)) = trace (Y*Y)/3 at square
+    rw [mean] at m
+    rw [square] at n
+    push_cast at m n
+    exact ⟨by simpa only [T,axis,pow_two] using m,
+      by simpa only [T,axis,pow_two,traceT] using n⟩
+  have hsym (i) : (axis i).IsSymmetric :=
+    realOnSupport_symmetric P (X i) (px i) (axioms i).2.2.1
+  have hT := realOnSupport_symmetric P Y py symm
+  have tc (i) : Commute T (axis i) :=
+    realOnSupport_commutes P Y (X i) py (px i) (axioms i).2.2.2.symm
+  have dim : Module.finrank ℝ (realSupport P) ≤ 4 := by
+    rw [real_support_finrank P pp]
+    simpa only [Fintype.card_fin] using capacity
+  obtain ⟨_Q,qy,_yq⟩ := support_inverse Y P idem py yp sameRank
+  have tInj := real_support_injective P Y _Q pp py qy
+  obtain ⟨uv,uw,vw,_squares⟩ := relations
+  have ab : A*B+B*A=0 := realOnSupport_anticommutes P (X 1) (X 2) (px 1) (px 2) uv
+  have ac : A*C+C*A=0 := realOnSupport_anticommutes P (X 1) (X 3) (px 1) (px 3) uw
+  have bc : B*C+C*B=0 := realOnSupport_anticommutes P (X 2) (X 3) (px 2) (px 3) vw
+  have noFull (s : Fin 4 → ℝ) (ha : s 0 ≠ 0) (hb : s 1 ≠ 0) (hc : s 2 ≠ 0) :
+      jointAxisSpace A B C T s = ⊥ := by
+    let S := jointAxisSpace A B C T s
+    have stable : ∀ x ∈ S, A x ∈ S :=
+      axis_preserves_joint_space A B C T ab ac (tc 1) s
+    have data : ∀ x ∈ S,
+        A (A x) = s 0 • x ∧ B (B x) = s 1 • x ∧
+        C (C x) = s 2 • x ∧ T x = s 3 • x := by
+      intro x hx
+      change x ∈ (⨅ k, eigenspace (axisFamily A B C T k) (s k)) at hx
+      rw [Submodule.mem_iInf] at hx
+      exact ⟨mem_eigenspace_iff.mp (hx 0), mem_eigenspace_iff.mp (hx 1),
+        mem_eigenspace_iff.mp (hx 2), mem_eigenspace_iff.mp (hx 3)⟩
+    exact no_full_joint_axis Y P positive read normal hP pp py yp
+      (by simpa only [Fintype.card_fin] using capacity) E (fun _ => rfl) prop
+      (X 1) rfl (px 1) (axioms 1).2.1 B C (hsym 1) (hsym 2) (hsym 3)
+      ab ac bc (tc 2) (tc 3) (hmoment 1 (by decide)).2
+      S (s 0) (s 1) (s 2) (s 3) stable data ha hb hc
+  have zero : A*B*C = 0 :=
+    triple_vanishes_without_full_axis A B C T (hsym 1) (hsym 2) (hsym 3) hT
+      ab ac bc (tc 1) (tc 2) (tc 3) noFull
+  have sqNe (i : Fin 4) (hi : i ≠ 0) :
+      LinearMap.trace ℝ (realSupport P) (T^2*(axis i)^2) ≠ 0 := by
+    rw [(hmoment i hi).2]
+    exact div_ne_zero nzT (by norm_num)
+  have rankLower (i : Fin 4) (hi : i ≠ 0) : 2 ≤ Module.finrank ℝ (axis i).range := by
+    apply weighted_zero_rank_lower (axis i) T (hsym i) hT (tc i) tInj (hmoment i hi).1
+    intro dead
+    apply sqNe i hi
+    simp [dead]
+  have choiceRank := rank_two_axis_of_triple_zero A B C
+    (rankLower 1 (by decide)) (rankLower 2 (by decide)) (rankLower 3 (by decide)) dim zero
+  have eliminated (i : Fin 4) (hi : i ≠ 0) (rank : Module.finrank ℝ (axis i).range = 2) : False :=
+    physical_rank_two_axis_is_impossible Y P symm read hP pp py yp i hi E (fun _ => rfl) prop
+      (X i) rfl (px i) (axioms i).2.1 (axioms i).2.2.1 (axioms i).2.2.2
+      rank (hmoment i hi).1 (sqNe i hi)
+  rcases choiceRank with a | b | c
+  · exact eliminated 1 (by decide) a
+  · exact eliminated 2 (by decide) b
+  · exact eliminated 3 (by decide) c
 
 end D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
 
