@@ -1,19 +1,19 @@
-# CI adapter source 4708949fab91ef44c4df5c61723e2c743058ae3c
+# CI adapter source a19eb021f35d6c3a914e24b179e0574b467628d0
 [tools."http:trureturing-ci-check"]
-version = "0.1.0-alpha.88.pr.263"
+version = "0.1.0-alpha.89.pr.265"
 bin = "trureturing-ci-check"
 
 [tools."http:trureturing-ci-check".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.88.pr.263/trureturing-ci-check-macos-aarch64.tar.gz"
-checksum = "sha256:31d7faee8f9ccfd4c61180de7f09b465f01902cad46e3b176a1b776d6704e6ed"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.89.pr.265/trureturing-ci-check-macos-aarch64.tar.gz"
+checksum = "sha256:9526d54c9f14bd1150c3035e773f40b0b2ac1f4ada628ee14bb987fad1224f9b"
 
 [tools."http:trureturing-ci-check".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.88.pr.263/trureturing-ci-check-linux-aarch64.tar.gz"
-checksum = "sha256:c42c7b91437347e0f327ae3a0d0a6c39c15bf2da6b8a433017919a6d858b567e"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.89.pr.265/trureturing-ci-check-linux-aarch64.tar.gz"
+checksum = "sha256:b793227b93a9f374ff071c3b8302de0365b8333cf702858b681a71e060d97434"
 
 [tools."http:trureturing-ci-check".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.88.pr.263/trureturing-ci-check-linux-x86_64.tar.gz"
-checksum = "sha256:bf2653453e2bd28e22b0068fe63a98f36c83927f09770fe46ec94308a29bbbad"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.89.pr.265/trureturing-ci-check-linux-x86_64.tar.gz"
+checksum = "sha256:7bc9a90689fcfb0a9de4286494e8f0e4c7a787feea826d214602245c3ede1a43"
 
 # Chrono CI source ec6ab11d513a911629f0528f353f8cf108ba6c11
 [tools."http:chrono-ci"]
@@ -59,6 +59,7 @@ url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/
 checksum = "sha256:913a1d8e001015e5c940db4f452703b98c4b12133da708c7c16d599d2bee2ae6"
 
 [env]
+TRURETURING_FILEMAP_ACTIONS_SHARDS_SHA256 = "36e67905af904710893068c4d3f93a4b65b6bd78d741c3e9efd3b16d4479c934"
 TRURETURING_FILEMAP_INSPECTOR_CONTRACT_SHA256 = "23f0d03ff3af5bb3f2082554640ab2dbf1b4e961f9e95e6bf50349244cb1079c"
 TRURETURING_FILEMAP_INSPECTOR_PROVENANCE_SHA256 = "e3eeefd4707c99eda72e14ed76f2c892a3194f2231ca596b5de80c29f144bfe3"
 TRURETURING_FILEMAP_DEPENDENCY_READOUT_SHA256 = "592f172b056860a9b625ff750bc36b7857db0d3c9780284076fc1916550b5129"
