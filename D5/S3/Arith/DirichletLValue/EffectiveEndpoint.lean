@@ -248,7 +248,7 @@ private theorem logGamma_increment_even {δ : ℝ} (hδ : 0 < δ) :
       logGamma (1 / 2 + δ / 2) - logGamma (1 / 2) := by
   have hs := Real.convexOn_log_Gamma.slope_mono_adjacent
     (x := 1) (y := 3 / 2) (z := 3 / 2 + δ / 2)
-    (by norm_num) (by dsimp; linarith) (by norm_num) (by linarith)
+    (by norm_num) (by linarith) (by norm_num) (by linarith)
   change (logGamma (3 / 2) - logGamma 1) / (3 / 2 - 1) ≤
     (logGamma (3 / 2 + δ / 2) - logGamma (3 / 2)) /
       (3 / 2 + δ / 2 - 3 / 2) at hs
@@ -270,7 +270,7 @@ private theorem logGamma_increment_even {δ : ℝ} (hδ : 0 < δ) :
     congr 1
     ring
   have hlog := Real.log_le_sub_one_of_pos (by linarith : 0 < 1 + δ)
-  rw [logGamma_three_half] at hm
+  rw [logGamma_three_half] at hm hr0
   nlinarith only [hm, hr0, hr1, hlogs, hlog]
 
 private theorem logGamma_increment_odd {δ : ℝ} (hδ : 0 < δ) :
@@ -278,7 +278,7 @@ private theorem logGamma_increment_odd {δ : ℝ} (hδ : 0 < δ) :
       logGamma (1 + δ / 2) - logGamma 1 := by
   have hs := Real.convexOn_log_Gamma.slope_mono_adjacent
     (x := 3 / 2) (y := 2) (z := 2 + δ / 2)
-    (by norm_num) (by dsimp; linarith) (by norm_num) (by linarith)
+    (by norm_num) (by linarith) (by norm_num) (by linarith)
   change (logGamma 2 - logGamma (3 / 2)) / (2 - 3 / 2) ≤
     (logGamma (2 + δ / 2) - logGamma 2) / (2 + δ / 2 - 2) at hs
   rw [logGamma_two] at hs
@@ -535,8 +535,10 @@ private theorem euler_anchor {q : ℕ} [NeZero q]
       _ ≤ 1 + 1 / δ := h
       _ = (1 + δ) / δ := by field_simp [hδ.ne']; ring
   have hp : 1 ≤ ‖χ.LFunction ((1 + δ : ℝ) : ℂ)‖ * ((1 + δ) / δ) := by
-    rw [← hone]
-    exact mul_le_mul_of_nonneg_left hb (norm_nonneg _)
+    calc
+      1 = ‖χ.LFunction ((1 + δ : ℝ) : ℂ)‖ * ‖inverseSeries χ (1 + δ)‖ := hone.symm
+      _ ≤ _ := mul_le_mul_of_nonneg_left hb
+        (norm_nonneg (χ.LFunction ((1 + δ : ℝ) : ℂ)))
   apply (div_le_iff₀ (by linarith : 0 < 1 + δ)).mpr
   simpa only [one_mul] using (le_div_iff₀ hδ).mp
     (show 1 ≤ ‖χ.LFunction ((1 + δ : ℝ) : ℂ)‖ * (1 + δ) / δ by
@@ -742,7 +744,9 @@ private theorem level_euler_factor_log_increment {f p : ℕ}
   have hs := DirichletEndpointRecovery.real_euler_log_increment_le hp2 hδ.le
   calc
     _ ≤ Real.log ((1 - (p : ℝ) ^ (-(1 + δ))) /
-        (1 - (p : ℝ) ^ (-1 : ℝ))) := by linarith only [h]
+        (1 - (p : ℝ) ^ (-1 : ℝ))) := by
+      dsimp only [level_euler_factor]
+      linarith only [h]
     _ ≤ δ * (Real.log (p : ℝ) / ((p : ℝ) - 1)) := by
       simpa only [mul_div_assoc] using hs
 
@@ -827,7 +831,9 @@ private theorem nonprincipal_log_norm_increment_le {q : ℕ} [NeZero q]
     simpa only [ψ, χ.changeLevel_primitiveCharacter] using hi
   have hprim : ψ.IsPrimitive := χ.primitiveCharacter_isPrimitive
   have hp := primitive_log_norm_increment_le hprim hψ hδ hδ'
-  rw [hid (1 + δ) (by linarith), hid 1 le_rfl]
+  have hid1 := hid 1 le_rfl
+  simp only [Complex.ofReal_one] at hid1
+  rw [hid (1 + δ) (by linarith), hid1]
   calc
     _ = (Real.log ‖ψ.LFunction ((1 + δ : ℝ) : ℂ)‖ - Real.log ‖ψ.LFunction 1‖) +
         ∑ p ∈ extra_level_primes f q,
