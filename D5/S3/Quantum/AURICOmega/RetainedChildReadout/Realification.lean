@@ -7,6 +7,7 @@
    digest: Doubling the real child dimension preserves every normalized complex cell reading. -/
 
 import D5.S3.Quantum.AURICOmega.RetainedChildReadout.DensityReading
+import D5.S3.LinearAlgebra.Matrix.ComplexRealification
 
 open Matrix
 open scoped BigOperators ComplexOrder ComplexConjugate
@@ -30,47 +31,40 @@ private theorem two_entries {R : Type*} [AddCommMonoid R] (f : Bool → R) :
   · simp
   · decide
 
-theorem realify_transpose {A B : Type*} (M : Matrix A B ℂ) :
+private def coordinateSplit (A : Type*) : A × Bool ≃ A ⊕ A where
+  toFun := fun (a,b) => if b then .inr a else .inl a
+  invFun := fun
+    | .inl a => (a,false)
+    | .inr a => (a,true)
+  left_inv := by rintro ⟨a,b⟩; cases b <;> rfl
+  right_inv := by intro a; cases a <;> rfl
+
+private theorem realify_from_blocks {A : Type*} (M : Matrix A A ℂ) :
+    realify M =
+      (OmegaMath.ComplexRealification.realification M).submatrix
+        (coordinateSplit A) (coordinateSplit A) := by
+  ext i j
+  obtain ⟨a,bitA⟩ := i
+  obtain ⟨b,bitB⟩ := j
+  cases bitA <;> cases bitB <;> rfl
+
+private theorem realify_transpose {A : Type*} (M : Matrix A A ℂ) :
     realify Mᴴ = (realify M)ᵀ := by
-  ext bi aj
-  obtain ⟨b,i⟩ := bi
-  obtain ⟨a,j⟩ := aj
-  cases i <;> cases j <;>
-    simp [realify, scalarReal, Matrix.conjTranspose_apply, Matrix.transpose_apply]
+  rw [realify_from_blocks, OmegaMath.ComplexRealification.realification_conjTranspose,
+    realify_from_blocks, Matrix.transpose_submatrix]
 
-theorem realify_mul {A B C : Type*} [Fintype B]
-    (M : Matrix A B ℂ) (N : Matrix B C ℂ) :
+private theorem realify_mul {A : Type*} [Fintype A] (M N : Matrix A A ℂ) :
     realify (M*N) = realify M * realify N := by
-  ext ai cj
-  obtain ⟨a,i⟩ := ai
-  obtain ⟨c,j⟩ := cj
-  change scalarReal ((M*N) a c) i j =
-    ∑ p : B × Bool, scalarReal (M a p.1) i p.2 * scalarReal (N p.1 c) p.2 j
-  rw [Matrix.mul_apply, Fintype.sum_prod_type]
-  simp_rw [two_entries]
-  cases i <;> cases j <;>
-    simp only [scalarReal, Complex.re_sum, Complex.im_sum, Complex.mul_re, Complex.mul_im]
-  · apply Finset.sum_congr rfl
-    intro b _
-    ring
-  · rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro b _
-    ring
-  · apply Finset.sum_congr rfl
-    intro b _
-    ring
-  · apply Finset.sum_congr rfl
-    intro b _
-    ring
+  rw [realify_from_blocks, OmegaMath.ComplexRealification.realification_mul,
+    realify_from_blocks M, realify_from_blocks N, Matrix.submatrix_mul_equiv]
 
-theorem realify_trace {A : Type*} [Fintype A] (M : Matrix A A ℂ) :
+private theorem realify_trace {A : Type*} [Fintype A] (M : Matrix A A ℂ) :
     trace (realify M) = 2 * (trace M).re := by
   unfold trace Matrix.diag
   rw [Fintype.sum_prod_type]
   simp only [two_entries, realify, scalarReal, Complex.re_sum, two_mul, Finset.sum_add_distrib]
 
-theorem realify_energy {A B : Type*} [Fintype A] [Fintype B] (M : Matrix A B ℂ) :
+private theorem realify_energy {A B : Type*} [Fintype A] [Fintype B] (M : Matrix A B ℂ) :
     (∑ a, ∑ b, (realify M a b)^2) = 2 * frobeniusSquare M := by
   unfold frobeniusSquare
   simp only [Fintype.sum_prod_type]
@@ -84,7 +78,7 @@ theorem realify_energy {A B : Type*} [Fintype A] [Fintype B] (M : Matrix A B ℂ
   simp only [realify, scalarReal, Complex.normSq_apply]
   ring
 
-theorem realify_psd {A : Type*} [Fintype A] (M : Matrix A A ℂ) (positive : M.PosSemidef) :
+private theorem realify_psd {A : Type*} [Fintype A] (M : Matrix A A ℂ) (positive : M.PosSemidef) :
     (realify M).PosSemidef := by
   classical
   obtain ⟨B, hB⟩ := factor_at_rank (H := A) M positive (Matrix.rank_le_card_height M)

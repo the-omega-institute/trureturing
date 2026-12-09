@@ -26,7 +26,7 @@ def unitFactors (I H : Type*) [Fintype I] [Fintype H] :
     Set (Matrix (I × H) (I × H) ℂ) :=
   {B | frobeniusSquare (B*Bᴴ) = 1}
 
-theorem factor_image_eq :
+private theorem factor_image_eq :
     factorReading (I := I) (H := H) '' unitFactors I H =
       {p | DensityAttainable (H := H) p} := by
   ext p
@@ -95,7 +95,7 @@ private theorem continuous_gram :
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply]
   fun_prop
 
-theorem unit_factors_compact : IsCompact (unitFactors I H) := by
+private theorem unit_factors_compact : IsCompact (unitFactors I H) := by
   let box : Set (Matrix (I × H) (I × H) ℂ) :=
     Set.pi Set.univ fun _ => Set.pi Set.univ fun _ => Metric.closedBall 0 1
   have compactBox : IsCompact box := by
@@ -183,18 +183,18 @@ noncomputable def energyPolynomial : MvPolynomial (AllCoord I H) ℝ :=
 noncomputable def readingPolynomial (i j : I) : MvPolynomial (AllCoord I H) ℝ :=
   ∑ a : H, ∑ b : H, entrySquare (i,a) (j,b)
 
-theorem evaluate_energy (x : AllCoord I H → ℝ) :
+private theorem evaluate_energy (x : AllCoord I H → ℝ) :
     eval x energyPolynomial = frobeniusSquare (loadFactor x * (loadFactor x)ᴴ) := by
   simp only [energyPolynomial, map_sum, evaluate_square, frobeniusSquare]
 
-theorem evaluate_reading (x : AllCoord I H → ℝ) (i j : I) :
+private theorem evaluate_reading (x : AllCoord I H → ℝ) (i j : I) :
     eval x (readingPolynomial (H := H) i j) = factorReading (loadFactor x) i j := by
   simp only [readingPolynomial, map_sum, evaluate_square, factorReading, frobeniusSquare,
     block, submatrix_apply]
 
 /-- The graph of the normalized physical table uses one polynomial equation
 for the energy and one for every table entry. -/
-theorem graph_of_factor_polynomials (x : AllCoord I H → ℝ) :
+private theorem graph_of_factor_polynomials (x : AllCoord I H → ℝ) :
     (eval x energyPolynomial = 1 ∧
       ∀ ij : I × I, eval x (readingPolynomial (H := H) ij.1 ij.2) = x (.inr ij)) ↔
     loadFactor x ∈ unitFactors I H ∧ factorReading (loadFactor x) = loadTable x := by

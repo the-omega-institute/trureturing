@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Quantum/AURICOmega/RetainedChildReadout/FourLabelWitness
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/AURICOmega/RetainedChildReadout/FourLabelWitness.claim; result=D5/S3/Quantum/AURICOmega/RetainedChildReadout/FourLabelWitness.result; claim=D5/S3/Quantum/AURICOmega/RetainedChildReadout/FourLabelWitness.claim
    digest: A rational four-label cell table has a complex one-level realization and no real one-level realization. -/
 
 import D5.S3.Quantum.AURICOmega.RetainedChildReadout.DensityReading
@@ -155,5 +155,17 @@ theorem real_four_label_obstruction (Y : Matrix (Fin 4) (Fin 4) ℝ) (psd : Y.Po
   simp only [Matrix.smul_apply, smul_eq_mul, mul_pow]
   rw [sq, entry i j]
   field_simp
+
+/-- Every table attainable at one complex child level would be attainable at one real child level. -/
+def claim : Prop :=
+  ∀ p : Fin 4 → Fin 4 → ℝ, DensityAttainable (H := Fin 1) p →
+    ∃ Y : Matrix (Fin 4) (Fin 4) ℝ, Y.PosSemidef ∧
+      ∀ i j, (Y i j)^2 / trace (Y*Y) = p i j
+
+/-- Four labels refute the one-level inclusion, witnessed by the exact rational table. -/
+theorem result : ¬ claim := by
+  intro inclusion
+  obtain ⟨Y, positive, reading⟩ := inclusion fourTable complex_four_label_realization
+  exact real_four_label_obstruction Y positive reading
 
 end D5.S3.Quantum.AURICOmega.RetainedChildReadout

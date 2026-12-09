@@ -17,7 +17,7 @@ internal sealed class FourLabelWitnessDocument : IScribeDocumentDefinition
             DescribeRole.Theorem),
         Describe.Lean(
             DescribeId.Create("retained-gram-four-real"),
-            DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/RetainedChildReadout/FourLabelWitness.real_four_label_obstruction"),
+            DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/RetainedChildReadout/FourLabelWitness.result"),
             H("The same table has no real single-level realization"),
             StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(),
