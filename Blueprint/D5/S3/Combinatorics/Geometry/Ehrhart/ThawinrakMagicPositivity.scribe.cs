@@ -30,7 +30,7 @@ internal sealed class ThawinrakMagicPositivityDocument : IScribeDocumentDefiniti
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("negative-magic-coefficient"),
                 DeclarationHandle.Create(Owner + "result"),
-                H("The fifth magic coefficient is negative"),
+                H("The coefficient at index five is negative"),
                 StatementSource.FromAuthor(Disp(new Formula.Not(Seq(Open, ClaimBody(), Close)))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
