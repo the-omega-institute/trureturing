@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
    mirror-E: none(waiver:real-affine-geometry)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
-   utility: kind=checker; basis=consumer=D5/S3/Geometry/LineAllEvenTenPoint/Exclusion.markedEightSchedule_has_checked_certificate; instance=D5/S3/Geometry/LineAllEvenTenPoint/Certificates/Mark3/Certificates/Part01.cases0_checked
+   utility: kind=checker; basis=consumer=D5/S3/Geometry/LineAllEvenTenPoint/Certificates/Mark3/Binding.member_checked; instance=D5/S3/Geometry/LineAllEvenTenPoint/Certificates/Mark3/Paths.paths_eq
    digest: Exact search and correctness of the filtered marked sweep enumeration. -/
 import D5.S3.Geometry.LineAllEvenTenPoint.MarkedCoverage
 

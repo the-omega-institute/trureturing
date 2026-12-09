@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
    mirror-E: none(waiver:real-affine-geometry)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
-   utility: kind=none
+   utility: none
    digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Isolated Four Slice Event). -/
 import D5.S3.Geometry.LineAllEvenTenPoint.IsolatedFourSlice
 

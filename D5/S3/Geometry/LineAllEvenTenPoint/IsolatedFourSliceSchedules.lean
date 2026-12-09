@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
    mirror-E: none(waiver:real-affine-geometry)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
-   utility: kind=none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Geometry/LineAllEvenTenPoint/IsolatedFourSlicePlanar.sixPoint_planar_not_lineAllEven; premises=D5/S3/Geometry/LineAllEvenTenPoint/IsolatedFourSliceSchedules.realSchedule_not_mem_sliceSixSchedules
    digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Isolated Four Slice Schedules). -/
 import D5.S3.Geometry.LineAllEvenTenPoint.SixPointDeterminantRows
 
@@ -16,8 +16,6 @@ open scoped Classical
 
 def sliceSixSchedules : List Schedule :=
   sixSchedules.filter fun path => path.all fun event => lineDeficit event == 2
-
-theorem sliceSixSchedules_count : sliceSixSchedules.length = 28 := by decide +kernel
 
 private def edgeOccurs (path : Schedule) (index : ℕ) (e : Edge) : Bool :=
   decide (e.1 ≠ e.2) && decide (e.1 < 6) && decide (e.2 < 6) &&
@@ -203,6 +201,4 @@ theorem realSchedule_not_mem_sliceSixSchedules {x y : ℕ → ℝ}
 
 end LineAllEven42059.Sweep.RealSweep
 
-#check LineAllEven42059.Sweep.sixSchedules_count
-#print axioms LineAllEven42059.Sweep.RealSweep.sliceSixSchedules_count
 #print axioms LineAllEven42059.Sweep.RealSweep.realSchedule_not_mem_sliceSixSchedules

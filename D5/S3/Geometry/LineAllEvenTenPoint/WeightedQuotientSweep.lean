@@ -3,10 +3,10 @@
    mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
    mirror-E: none(waiver:real-affine-geometry)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
-   utility: kind=none
+   utility: none
    digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Weighted Quotient Sweep). -/
 import D5.S3.Geometry.LineAllEvenTenPoint.SimultaneousLiftSweep
-import D5.S3.Geometry.LineAllEvenTenPoint.SixPointSweepCounts
+import D5.S3.Geometry.LineAllEvenTenPoint.WeightedSixPointSweep
 import Mathlib.Order.Prod.Lex.Basic
 
 /-! The simultaneous lifts of a six-point quotient use its actual fiber sizes. -/
@@ -319,8 +319,3 @@ end LineAllEven42059.Sweep.RealSweep
 #print axioms LineAllEven42059.Sweep.RealSweep.ranked_spatial_mem_weightedSixSchedules
 #print axioms LineAllEven42059.Sweep.RealSweep.schedule_mem_paritySixSchedules_of_weighted
 #print axioms LineAllEven42059.Sweep.RealSweep.lineAllEven_quotient_mem_weightedSixSchedules
-
-#check LineAllEven42059.Sweep.weightedSixSchedules_count
-#check LineAllEven42059.Sweep.paritySixSchedules_count
-#print axioms LineAllEven42059.Sweep.weightedSixSchedules_count
-#print axioms LineAllEven42059.Sweep.paritySixSchedules_count

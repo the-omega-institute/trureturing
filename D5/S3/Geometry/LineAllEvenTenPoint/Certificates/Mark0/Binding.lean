@@ -18,10 +18,6 @@ set_option maxHeartbeats 0
 theorem paths_are_certificate_keys :
     MarkedDeterminantCoverage0.paths = cases.map Prod.fst := by decide +kernel
 
-theorem path_count : (markedEightSchedulesWithoutFourAt 0).length = 0 := by
-  simpa only [MarkedDeterminantCoverage0.paths_eq, paths_are_certificate_keys, List.length_map]
-    using cases_count
-
 theorem member_checked {s : Schedule} (h : s ∈ markedEightSchedulesWithoutFourAt 0) :
     ∃ c, checkCertificate 0 s c = true := by
   rw [MarkedDeterminantCoverage0.paths_eq, paths_are_certificate_keys] at h

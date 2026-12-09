@@ -80,6 +80,4 @@ def cases : List (Schedule × Certificate) := cases0 ++
 theorem cases_checked : cases.all (fun p => checkCertificate 3 p.1 p.2) = true :=
   by simp only [cases, List.all_append, cases0_checked, cases1_checked, cases2_checked, cases3_checked, cases4_checked, cases5_checked, cases6_checked, cases7_checked, cases8_checked, cases9_checked, cases10_checked, cases11_checked, cases12_checked, cases13_checked, cases14_checked, cases15_checked, cases16_checked, cases17_checked, cases18_checked, cases19_checked, cases20_checked, cases21_checked, cases22_checked, cases23_checked, cases24_checked, cases25_checked, cases26_checked, cases27_checked, cases28_checked, cases29_checked, cases30_checked, cases31_checked, cases32_checked, cases33_checked, cases34_checked, cases35_checked, cases36_checked, cases37_checked, cases38_checked, cases39_checked, cases40_checked, cases41_checked, cases42_checked, cases43_checked, cases44_checked, cases45_checked, cases46_checked, cases47_checked, cases48_checked, cases49_checked, cases50_checked, cases51_checked, cases52_checked, cases53_checked, cases54_checked, cases55_checked, cases56_checked, cases57_checked, cases58_checked, cases59_checked, cases60_checked, Bool.and_self, List.all_nil]
 
-theorem cases_count : cases.length = 1460 := by decide +kernel
-
 end MarkedDeterminantCertificates3

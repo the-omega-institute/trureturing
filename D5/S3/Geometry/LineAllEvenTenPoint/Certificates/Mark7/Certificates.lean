@@ -21,6 +21,4 @@ def cases : List (Schedule × Certificate) := []
 theorem cases_checked : cases.all (fun p => checkCertificate 7 p.1 p.2) = true :=
   rfl
 
-theorem cases_count : cases.length = 0 := by decide +kernel
-
 end MarkedDeterminantCertificates7

@@ -3,9 +3,9 @@
    mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
    mirror-E: none(waiver:real-affine-geometry)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
-   utility: kind=none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Geometry/LineAllEvenTenPoint/SixPointDeterminantExclusion.realSchedule_not_mem_paritySixSchedules; premises=D5/S3/Geometry/LineAllEvenTenPoint/SixPointDeterminantSchedules.paritySixSchedules_eq_determinantSchedules
    digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Six Point Determinant Schedules). -/
-import D5.S3.Geometry.LineAllEvenTenPoint.SixPointSweepCounts
+import D5.S3.Geometry.LineAllEvenTenPoint.WeightedSixPointSweep
 
 /-! The concrete schedules used by the determinant certificates. -/
 

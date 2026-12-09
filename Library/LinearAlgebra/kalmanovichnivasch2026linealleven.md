@@ -12,9 +12,13 @@ license: citation-only
 triage: anchor
 ---
 
-## Published question
+## Verified locator
 
-[Versioned paper](https://arxiv.org/html/2612.11566v1)
+Source: https://arxiv.org/html/2612.11566v1
+
+Section 1 defines line-all-even sets and gives the parity observation. Section 5 states the lower and upper bounds and poses Problem 5.1.
+
+## Published question
 
 > What is the smallest cardinality of a non-planar line-all-even set in ℝ³?
 

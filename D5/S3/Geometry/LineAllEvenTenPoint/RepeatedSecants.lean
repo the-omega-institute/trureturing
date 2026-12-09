@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
    mirror-E: none(waiver:real-affine-geometry)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
-   utility: kind=none
+   utility: none
    digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Repeated Secants). -/
 import D5.S3.Geometry.LineAllEvenTenPoint.IsolatedMarkedTriple
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
@@ -195,17 +195,6 @@ theorem repeatedNonverticalSecants_liftedConfiguration
 
 noncomputable local instance : Invertible (2 : ℝ) := invertibleOfNonzero two_ne_zero
 
-theorem isolatedMarkedTriple_affineMidpoint_of_lineAllEven
-    {q : Fin 8 → QuotientPoint} {M A B : Fin 8} {H : Finset ℝ} {z : Fin 8 → ℝ}
-    (hq : Function.Injective q) (hCard : H.card = 3)
-    (hMA : M ≠ A) (hMB : M ≠ B) (hAB : A ≠ B)
-    (hCollinear : ∃ m : ℝ, q M = q A + m • (q B - q A))
-    (hIsolated : IsolatedTripleDirection q M A B)
-    (hLines : LineAllEven (liftedFinset q M H z)) :
-    q M = midpoint ℝ (q A) (q B) :=
-  isolatedMarkedTriple_affineMidpoint hq hCard hMA hMB hAB hCollinear hIsolated
-    (repeatedNonverticalSecants_liftedConfiguration hq hCard hLines)
-
 theorem isolatedMarkedTriple_row_of_lineAllEven
     {q : Fin 8 → QuotientPoint} {M A B : Fin 8} {H : Finset ℝ} {z : Fin 8 → ℝ}
     (hq : Function.Injective q) (hCard : H.card = 3)
@@ -227,5 +216,4 @@ end LineAllEven42059
 #print axioms LineAllEven42059.coe_liftedFinset
 #print axioms LineAllEven42059.card_liftedFinset
 #print axioms LineAllEven42059.repeatedNonverticalSecants_liftedConfiguration
-#print axioms LineAllEven42059.isolatedMarkedTriple_affineMidpoint_of_lineAllEven
 #print axioms LineAllEven42059.isolatedMarkedTriple_row_of_lineAllEven

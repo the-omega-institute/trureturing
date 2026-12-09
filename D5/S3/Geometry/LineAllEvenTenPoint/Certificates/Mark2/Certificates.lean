@@ -57,6 +57,4 @@ def cases : List (Schedule × Certificate) := cases0
 theorem cases_checked : cases.all (fun p => checkCertificate 2 p.1 p.2) = true :=
   by simp only [cases, List.all_append, cases0_checked, Bool.and_self, List.all_nil]
 
-theorem cases_count : cases.length = 16 := by decide +kernel
-
 end MarkedDeterminantCertificates2

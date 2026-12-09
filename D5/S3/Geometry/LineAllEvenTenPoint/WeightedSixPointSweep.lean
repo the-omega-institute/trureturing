@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
    mirror-E: none(waiver:real-affine-geometry)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
-   utility: kind=none
+   utility: none
    digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Weighted Six Point Sweep). -/
 import D5.S3.Geometry.LineAllEvenTenPoint.SixPointSweep
 
@@ -60,8 +60,6 @@ theorem mem_positiveCompositions {weights : Weights} {n total : Nat} :
 def tenWeights : List Weights := positiveCompositions 6 10
 
 set_option maxRecDepth 100000 in
-theorem tenWeights_count : tenWeights.length = 126 := by decide
-
 /-- Expand one quotient line in increasing label order. Each fiber's points
 occupy consecutive positions in an initial word. -/
 def expandLine (weights : Weights) (line : Order) : Order :=
@@ -241,7 +239,6 @@ theorem mem_weightedSixSchedules {schedule : Schedule} {weights : Weights} :
 end LineAllEven42059.Sweep
 
 #print axioms LineAllEven42059.Sweep.mem_positiveCompositions
-#print axioms LineAllEven42059.Sweep.tenWeights_count
 #print axioms LineAllEven42059.Sweep.mem_liftPartitions
 #print axioms LineAllEven42059.Sweep.mem_liftEvents
 #print axioms LineAllEven42059.Sweep.hasLiftSchedule_iff_bounded

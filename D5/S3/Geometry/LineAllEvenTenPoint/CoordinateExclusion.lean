@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Geometry/LineAllEvenTenPoint/CoordinateExclusion
    mirror-E: none(waiver:real-affine-geometry)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
-   utility: kind=none
+   utility: none
    digest: An affinely spanning ten-point subset of coordinate real three-space cannot be line-all-even. -/
 import D5.S3.Geometry.LineAllEvenTenPoint.Exclusion
 

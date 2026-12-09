@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
    mirror-E: none(waiver:real-affine-geometry)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
-   utility: kind=none
+   utility: none
    digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Six Point Sweep). -/
 import Mathlib.Algebra.BigOperators.Group.List.Basic
 import Mathlib.Data.List.Basic
@@ -219,9 +219,6 @@ theorem length_bound_of_legalTo {target order : Order} {path : Schedule}
 def sixSchedules : List Schedule :=
   schedules [5, 4, 3, 2, 1, 0] 7 [0, 1, 2, 3, 4, 5]
 
-def fourSchedules : List Schedule :=
-  schedules [3, 2, 1, 0] 3 [0, 1, 2, 3]
-
 theorem mem_sixSchedules {path : Schedule} :
     path ∈ sixSchedules ↔ LegalTo [5, 4, 3, 2, 1, 0] [0, 1, 2, 3, 4, 5] path := by
   rw [sixSchedules, mem_schedules]
@@ -230,34 +227,11 @@ theorem mem_sixSchedules {path : Schedule} :
   change 2 * path.length ≤ 15 at hb
   omega
 
-theorem mem_fourSchedules {path : Schedule} :
-    path ∈ fourSchedules ↔ LegalTo [3, 2, 1, 0] [0, 1, 2, 3] path := by
-  rw [fourSchedules, mem_schedules]
-  refine ⟨And.left, fun h => ⟨h, ?_⟩⟩
-  have hb := length_bound_of_legalTo h
-  change 2 * path.length ≤ 6 at hb
-  omega
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-theorem sixSchedules_count : sixSchedules.length = 56 := by decide
-
-set_option maxRecDepth 100000 in
-theorem fourSchedules_empty : fourSchedules = [] := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
-theorem sixSchedules_nodup : sixSchedules.Nodup := by decide
-
 end LineAllEven42059.Sweep
 
 #print axioms LineAllEven42059.Sweep.mem_consecutivePartitions
 #print axioms LineAllEven42059.Sweep.mem_admissibleEvents
 #print axioms LineAllEven42059.Sweep.mem_schedules
-#print axioms LineAllEven42059.Sweep.sixSchedules_count
-#print axioms LineAllEven42059.Sweep.fourSchedules_empty
 #print axioms LineAllEven42059.Sweep.increasingPairs_eq_afterEvent_add_crossedPairs
 #print axioms LineAllEven42059.Sweep.length_bound_of_legalTo
 #print axioms LineAllEven42059.Sweep.mem_sixSchedules
-#print axioms LineAllEven42059.Sweep.mem_fourSchedules
-#print axioms LineAllEven42059.Sweep.sixSchedules_nodup
