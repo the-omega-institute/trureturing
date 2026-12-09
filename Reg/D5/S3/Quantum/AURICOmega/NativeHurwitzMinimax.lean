@@ -17,18 +17,18 @@ open LeanInformationAudit
 set_option autoImplicit false
 
 private abbrev signature :=
-  SingleDependentReadout.signature Unit (fun _ => List Gate) (fun _ => ℍ[ℚ] → ℚ)
+  SingleDependentReadout.signature ℍ[ℚ] (fun _ => List Gate) (fun _ => ℚ)
 
 private def actual : Realization signature :=
-  realize signature (fun _ _ word x => (star x * wordAction word (wordAction word x)).re)
+  realize signature (fun _ x word => (star x * wordAction word (wordAction word x)).re)
     (fun e => nomatch e)
 
 private def erased : Realization signature :=
-  realize signature (fun _ _ _ _ => 0) (fun e => nomatch e)
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
-  Law r := ∀ word : List Gate, ∃ x : ℍ[ℚ], r.readout () () word x ≠ 0
+  Law r := ∀ word : List Gate, ∃ x : ℍ[ℚ], r.readout () x word ≠ 0
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro law
@@ -42,12 +42,9 @@ def overlapSource : Registration arena (type_of% (@native_word_second_nonorthogo
   sensitivity := SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
   dependence := by
     rintro ⟨⟩
-    refine ⟨(), [], [1], ?_⟩
-    intro same
-    have point := congrFun same (1 : ℍ[ℚ])
+    refine ⟨1, [], [1], ?_⟩
     change (star (1 : ℍ[ℚ]) * wordAction [] (wordAction [] 1)).re =
-      (star (1 : ℍ[ℚ]) * wordAction [1] (wordAction [1] 1)).re at point
-    revert point
+      (star (1 : ℍ[ℚ]) * wordAction [1] (wordAction [1] 1)).re → False
     decide +kernel
 
 def fidelityAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -63,7 +60,7 @@ def fidelityAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨overlapSource⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ word x => (star x * wordAction word (wordAction word x)).re) (fun e => nomatch e))
+  readout := some (realize signature (fun _ x word => (star x * wordAction word (wordAction word x)).re) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -71,7 +68,7 @@ def fidelityAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.NativeHurwitzMinimax
     definition := none
-    coordinates := #[]
+    coordinates := #[1]
     readouts := #[{
       path := #["body", "arg", "body", "fn", "arg"]
       stateBinder := 0
