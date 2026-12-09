@@ -98,15 +98,16 @@ private theorem triangle_cycle : WeakGammaCycle triangle.{u} := by
     dsimp [triangleA] at hh
     omega
   · intro i hi
-    rcases (show i = 0 ∨ i = 1 ∨ i = 2 by omega) with rfl | rfl | rfl <;> decide
+    rcases (show i = 0 ∨ i = 1 ∨ i = 2 by omega) with rfl | rfl | rfl <;>
+      simp [triangleA, triangleY]
   · intro j hj hj0 hj1
     have : j = 2 := by omega
     subst j
-    decide
+    simp [triangleA, triangleY]
   · intro j hj hj1 hj2
     have : j = 0 := by omega
     subst j
-    decide
+    simp [triangleA, triangleY]
 
 private theorem dependence : DependentFamily.ObservationalDependence signature.{u} actual := by
   intro i
