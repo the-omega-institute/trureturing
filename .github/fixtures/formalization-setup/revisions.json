@@ -1,0 +1,12 @@
+{
+  "lane": "final",
+  "revisions": {
+    "base": "a52c6c2c1623112202b578fd5876b81cc4ab4a77",
+    "candidate": "a52c6c2c1623112202b578fd5876b81cc4ab4a77",
+    "retired_base": "e179266546b0e975ab17d7475d4a96716efb8a0c",
+    "retired": "850f023967bf86c2d317bfa5f10d5a81de869fca",
+    "rollback": "a8672ff53989f5318b6485ea65e528780aa8751d",
+    "restored": "481b1e69662201a0ee0083916a60ff2ce0edab01"
+  },
+  "retired_tree": "b1811211c8a562ed801fdf9a538d2b2d81f3932a"
+}
