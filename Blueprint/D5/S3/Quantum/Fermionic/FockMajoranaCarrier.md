@@ -18,6 +18,12 @@ $$\forall N \in \mathit{Nat},\; \forall j \in \mathrm{Fin}\left(N\right),\; \for
 
 From the creation and annihilation operators we define Hermitian Majorana operators by [page 4, equation (11)]: γ₂ⱼ₋₁ = cⱼ + cⱼ†, γ₂ⱼ = i(cⱼ − cⱼ†), j = 1, …, m. Here b=false denotes the first operator and b=true the second. The carrier uses N modes in the fixed increasing order.
 
+The even Majorana bilinears provide covariance coordinates for Gaussian state reconstruction. Rubin's highest-weight measurement recovers these coordinates without bias when its outcomes include the Weyl correction. For number-conserving Gaussian inputs, dual RSK identifies the highest-weight distribution of a block with the shape of a Bernoulli matrix. A chain count bounds the block Fisher information. For m modes and measurements on at most k fresh copies per round, a local inverse trace-distance estimate gives a sample lower bound of order m³ / (ε² min(k, √((1 + mc)k), m)) when the covariance gap satisfies 0 < c ≤ 1/2 and ε is at most an absolute constant divided by √(1 + mc). The Gaussian block-tomography Library entry gives the analytic proof and its scope.
+
+For cold Gaussian states with pairing, a constant-accuracy covariance estimate selects a pure Gaussian reference with vacuum probability bounded below when the sum of the canonical occupations is bounded. The vacuum-to-two-particle column and the one-particle block recover the two-form and positive operator in an exterior-power reconstruction. The resulting trace-distance sample order is m³ / (ε² min(√k, m)) on this class when it contains the cold number-conserving hard family.
+
+If the canonical occupations lie in [p, Cp] for fixed C, with 1/m ≤ p ≤ 1/(4C), a phase rotation and balanced mixing on pairs of copies remove the pairing in an estimated frame. Local one-particle readouts on disjoint mode groups then give a trace-distance sample upper bound of order m³ / (ε² min(√k, 1/p)).
+
 **Definition 1.2 (Number parity as an operator power).**
 
 $$\forall N \in \mathit{Nat},\; \mathrm{numberParity}\left(N\right) = \operatorname{NormedSpace}.\operatorname{exp}\left(\operatorname{SMul}.\operatorname{smul}\left(\operatorname{Real}.\operatorname{pi} \cdot \operatorname{Complex}.\operatorname{I}, \mathrm{numberOperator}\left(N\right)\right)\right)$$

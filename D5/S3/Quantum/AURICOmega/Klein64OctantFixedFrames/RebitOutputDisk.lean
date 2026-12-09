@@ -6,7 +6,7 @@
    utility: none
    digest: The attainable single-rebit output readings of a normalized-square beat form a sharp closed disk. -/
 
-import D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.Invariant
+import D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.ControlGeometry
 import D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics
 import Mathlib.Analysis.Real.Sqrt
 
@@ -30,6 +30,9 @@ noncomputable def radius (m c : ℝ) : ℝ := c ^ 2 * (m - 2) / (4 + c ^ 2 * (m 
 private def sector {ι : Type*} (A : Frame ι) (b : Fin 2) : Matrix ι ι ℝ :=
   A.submatrix (fun i => (b, i)) (fun i => (b, i))
 
+private noncomputable def diagEnergy {ι : Type*} [Fintype ι] (A : Frame ι) (b : Fin 2) : ℝ :=
+  ∑ i, A (b, i) (b, i) ^ 2
+
 private noncomputable def offEnergy {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Frame ι) (b : Fin 2) : ℝ :=
   ∑ i, ∑ j ∈ Finset.univ.erase i, A (b, i) (b, j) ^ 2
@@ -46,38 +49,46 @@ private theorem retain_symm {ι : Type*} [DecidableEq ι] (c : ℝ) {A : Frame �
     rfl
   · simp [h, Ne.symm h, hA i j]
 
+private theorem sector_square_trace_energy {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A : Frame ι} (hA : ∀ i j, A j i = A i j) (b : Fin 2) :
+    (sector A b * sector A b).trace = diagEnergy A b + offEnergy A b := by
+  have hs : (sector A b)ᵀ = sector A b := by
+    ext i j
+    exact hA (b, i) (b, j)
+  calc
+    (sector A b * sector A b).trace = (sector A b).vec ⬝ᵥ (sector A b).vec := by
+      rw [Matrix.vec_dotProduct_vec, hs]
+    _ = diagEnergy A b + offEnergy A b := by
+      simp only [Matrix.vec, dotProduct, Fintype.sum_prod_type, sector, Matrix.submatrix_apply,
+        ← pow_two, diagEnergy, offEnergy, ← Finset.sum_add_distrib]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun i _ => by
+        rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i), add_comm]
+
 private theorem sector_square_trace {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Frame ι} (hA : ∀ i j, A j i = A i j) {a : ℝ} (hdiag : ∀ i, A i i = a)
     (b : Fin 2) :
     (sector A b * sector A b).trace =
       (Fintype.card ι : ℝ) * a ^ 2 + offEnergy A b := by
-  calc
-    _ = ∑ i, ∑ j, A (b, i) (b, j) ^ 2 := by
-      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, sector, Matrix.submatrix_apply]
-      simp only [hA, ← pow_two]
-    _ = ∑ i, (a ^ 2 + ∑ j ∈ Finset.univ.erase i, A (b, i) (b, j) ^ 2) := by
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i), hdiag, add_comm]
-    _ = _ := by
-      simp only [offEnergy, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  simp [sector_square_trace_energy hA b, diagEnergy, hdiag]
+
+private theorem within_retained_energy {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (c : ℝ) (A : Frame ι) (b : Fin 2) :
+    (∑ i, ∑ j, retainMatrix c A (b, i) (b, j) ^ 2) =
+      diagEnergy A b + c ^ 2 * offEnergy A b := by
+  simp only [diagEnergy, offEnergy, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i), retainMatrix_apply, ite_eq_left rfl, add_comm]
+  refine congrArg (A (b, i) (b, i) ^ 2 + ·) (Finset.sum_congr rfl fun j hj => ?_)
+  have hij : (b, i) ≠ (b, j) :=
+    fun h => (Finset.mem_erase.mp hj).1 ((congrArg Prod.snd h).symm)
+  rw [retainMatrix_apply, ite_eq_right hij, mul_pow]
 
 private theorem within_retained {ι : Type*} [Fintype ι] [DecidableEq ι]
     (c : ℝ) (A : Frame ι) {a : ℝ} (hdiag : ∀ i, A i i = a) (b : Fin 2) :
     (∑ i, ∑ j, retainMatrix c A (b, i) (b, j) ^ 2) =
       (Fintype.card ι : ℝ) * a ^ 2 + c ^ 2 * offEnergy A b := by
-  calc
-    _ = ∑ i, (a ^ 2 + c ^ 2 * ∑ j ∈ Finset.univ.erase i, A (b, i) (b, j) ^ 2) := by
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i)]
-      rw [retainMatrix_apply, ite_eq_left rfl, hdiag, add_comm]
-      rw [Finset.mul_sum]
-      refine congrArg (a ^ 2 + ·) (Finset.sum_congr rfl fun j hj => ?_)
-      have hij : (b, i) ≠ (b, j) :=
-        fun h => (Finset.mem_erase.mp hj).1 ((congrArg Prod.snd h).symm)
-      rw [retainMatrix_apply, ite_eq_right hij, mul_pow]
-    _ = _ := by
-      simp only [offEnergy, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
-        nsmul_eq_mul, Finset.mul_sum]
+  simp [within_retained_energy c A b, diagEnergy, hdiag]
 
 private theorem cross_retained {ι : Type*} [Fintype ι] [DecidableEq ι]
     (c : ℝ) (A : Frame ι) :
@@ -88,12 +99,11 @@ private theorem cross_retained {ι : Type*} [Fintype ι] [DecidableEq ι]
     (by decide : (0 : Fin 2) ≠ 1) (congrArg Prod.fst h)
   rw [retainMatrix_apply, ite_eq_right hij, mul_pow]
 
-private theorem zReadout_nextFrame {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (c : ℝ) {A : Frame ι} (hA : ∀ i j, A j i = A i j)
-    {a : ℝ} (hdiag : ∀ i, A i i = a) :
+private theorem zReadout_nextFrame_energy {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (c : ℝ) {A : Frame ι} (hA : ∀ i j, A j i = A i j) :
     zReadout (nextMatrix c A) =
-      c ^ 2 * (offEnergy A 0 - offEnergy A 1) /
-        (2 * (Fintype.card ι : ℝ) * a ^ 2 +
+      (diagEnergy A 0 - diagEnergy A 1 + c ^ 2 * (offEnergy A 0 - offEnergy A 1)) /
+        (diagEnergy A 0 + diagEnergy A 1 +
           c ^ 2 * (offEnergy A 0 + offEnergy A 1 + 2 * crossEnergy A)) := by
   let R := retainMatrix c A
   let S := R * R
@@ -107,11 +117,11 @@ private theorem zReadout_nextFrame {ι : Type*} [Fintype ι] [DecidableEq ι]
     simp only [R, retain_symm c hA (0, _) (1, _)]
   have h0 := hsector 0
   have h1 := hsector 1
-  simp only [R, within_retained c A hdiag, cross_retained c A] at h0
+  simp only [R, within_retained_energy c A, cross_retained c A] at h0
   rw [hcross] at h1
-  simp only [R, within_retained c A hdiag, cross_retained c A] at h1
+  simp only [R, within_retained_energy c A, cross_retained c A] at h1
   have ht : S.trace =
-      2 * (Fintype.card ι : ℝ) * a ^ 2 +
+      diagEnergy A 0 + diagEnergy A 1 +
         c ^ 2 * (offEnergy A 0 + offEnergy A 1 + 2 * crossEnergy A) := by
     rw [Matrix.trace, Fintype.sum_prod_type, Fin.sum_univ_two]
     simp only [Matrix.diag_apply]
@@ -124,25 +134,144 @@ private theorem zReadout_nextFrame {ι : Type*} [Fintype ι] [DecidableEq ι]
   congr 1
   ring
 
+private theorem zReadout_nextFrame {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (c : ℝ) {A : Frame ι} (hA : ∀ i j, A j i = A i j)
+    {a : ℝ} (hdiag : ∀ i, A i i = a) :
+    zReadout (nextMatrix c A) =
+      c ^ 2 * (offEnergy A 0 - offEnergy A 1) /
+        (2 * (Fintype.card ι : ℝ) * a ^ 2 +
+          c ^ 2 * (offEnergy A 0 + offEnergy A 1 + 2 * crossEnergy A)) := by
+  rw [zReadout_nextFrame_energy c hA]
+  simp only [diagEnergy, hdiag, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, sub_self, zero_add]
+  congr 1
+  ring
+
+private theorem energy_balance_eq_one (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) :
+    (p - q) / (p + q) = 1 ↔ 0 < p ∧ q = 0 := by
+  by_cases hsum : p + q = 0
+  · have hpzero : p = 0 := by linarith
+    have hqzero : q = 0 := by linarith
+    simp [hpzero, hqzero]
+  rw [div_eq_one_iff_eq hsum]
+  constructor
+  · intro heq
+    have hqzero : q = 0 := by linarith
+    have hpos := lt_of_le_of_ne (add_nonneg hp hq) (Ne.symm hsum)
+    exact ⟨by simpa [hqzero] using hpos, hqzero⟩
+  · rintro ⟨_, rfl⟩
+    ring
+
+private noncomputable def effectiveDenominator (x : ℝ) : ℝ := if x = 0 then 1 else x
+
+private theorem totalized_quotient (numerator denominator : ℝ) (hd : 0 ≤ denominator)
+    (hz : denominator = 0 → numerator = 0) :
+    numerator / denominator = numerator / effectiveDenominator denominator ∧
+      0 < effectiveDenominator denominator := by
+  by_cases h : denominator = 0
+  · simp [effectiveDenominator, h, hz h]
+  · simp [effectiveDenominator, h, lt_of_le_of_ne hd (Ne.symm h)]
+
+/-- Exact absolute and signed comparisons using the cross product of the
+positive denominators that agree with the totalized readout and radius. -/
+def TotalizedComparisons (readout x y a b : ℝ) : Prop :=
+  let g := y * effectiveDenominator a - |x| * effectiveDenominator b
+  (|readout| ≤ y / b ↔ 0 ≤ g) ∧ (|readout| = y / b ↔ g = 0) ∧
+    (readout = y / b ↔ 0 ≤ x ∧ g = 0) ∧ (readout = -(y / b) ↔ x ≤ 0 ∧ g = 0)
+
+private theorem totalized_comparisons (x y a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hx : a = 0 → x = 0) (hzero : b = 0 → y = 0) (hy : 0 ≤ y) :
+    TotalizedComparisons (x / a) x y a b := by
+  unfold TotalizedComparisons
+  obtain ⟨haeff, hapos⟩ := totalized_quotient x a ha hx
+  obtain ⟨hbeff, hbpos⟩ := totalized_quotient y b hb hzero
+  rw [haeff, hbeff]
+  let z := x / effectiveDenominator a
+  let r := y / effectiveDenominator b
+  let g := y * effectiveDenominator a - |x| * effectiveDenominator b
+  have hr : 0 ≤ r := div_nonneg hy hbpos.le
+  have habs : |z| = |x| / effectiveDenominator a := by
+    rw [show z = x / effectiveDenominator a from rfl, abs_div, abs_of_pos hapos]
+  have hle : |z| ≤ r ↔ 0 ≤ g := by
+    rw [habs, show r = y / effectiveDenominator b from rfl, div_le_div_iff₀ hapos hbpos, sub_nonneg]
+  have heq : |z| = r ↔ g = 0 := by
+    rw [habs, show r = y / effectiveDenominator b from rfl,
+      div_eq_div_iff hapos.ne' hbpos.ne', sub_eq_zero, eq_comm]
+  change (|z| ≤ r ↔ 0 ≤ g) ∧ (|z| = r ↔ g = 0) ∧
+    (z = r ↔ 0 ≤ x ∧ g = 0) ∧ (z = -r ↔ x ≤ 0 ∧ g = 0)
+  refine ⟨hle, heq, ?_, ?_⟩
+  · have hs : 0 ≤ z ↔ 0 ≤ x := le_div_iff₀ hapos |>.trans (by simp)
+    constructor
+    · intro h
+      exact ⟨hs.mp (h ▸ hr), heq.mp (by rw [h, abs_of_nonneg hr])⟩
+    · rintro ⟨h, hg⟩
+      simpa only [abs_of_nonneg (hs.mpr h)] using heq.mpr hg
+  · have hs : z ≤ 0 ↔ x ≤ 0 := div_le_iff₀ hapos |>.trans (by simp)
+    constructor
+    · intro h
+      exact ⟨hs.mp (h ▸ neg_nonpos.mpr hr), heq.mp (by rw [h, abs_neg, abs_of_nonneg hr])⟩
+    · rintro ⟨h, hg⟩
+      exact neg_eq_iff_eq_neg.mp (by simpa only [abs_of_nonpos (hs.mpr h)] using heq.mpr hg)
+
+private theorem radius_comparisons (x a b : ℝ) (hx : 0 ≤ x) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    let R := x / (a + x)
+    let R₀ := x / (b + x)
+    (R = 0 ↔ x = 0) ∧ (R₀ = 0 ↔ x = 0) ∧ (R ≤ R₀ ↔ x = 0 ∨ b ≤ a) ∧
+      (R = R₀ ↔ x = 0 ∨ a = b) ∧ (R < R₀ ↔ 0 < x ∧ b < a) := by
+  by_cases hzero : x = 0
+  · simp [hzero]
+  have hpos := lt_of_le_of_ne hx (Ne.symm hzero)
+  have ha' : 0 < a + x := by positivity
+  have hb' : 0 < b + x := by positivity
+  dsimp only
+  rw [div_le_div_iff_of_pos_left hpos ha' hb', div_eq_div_iff ha'.ne' hb'.ne',
+    div_lt_div_iff_of_pos_left hpos ha' hb']
+  simp [div_eq_zero_iff, hzero, hpos, ha'.ne', hb'.ne', mul_right_inj' hzero, eq_comm]
+
+private theorem structural_gap (t B K p q : ℝ)
+    (ht : 0 < t) (hB : 0 < B) (hK : 0 < K) (hp : 0 ≤ p) (hq : 0 ≤ q) :
+    let d := |p - q|
+    let G := B * (K - d) + t * K * (p + q - d)
+    G = 0 ↔ (p = K ∧ q = 0) ∨ (p = 0 ∧ q = K) ∨
+      (K < d ∧ B * (d - K) = t * K * (p + q - d)) := by
+  dsimp only
+  have hs : |p - q| ≤ p + q := abs_le.mpr ⟨by linarith, by linarith⟩
+  constructor
+  · intro hg
+    by_cases h : |p - q| ≤ K
+    · have hgap := (add_eq_zero_iff_of_nonneg (mul_nonneg hB.le (sub_nonneg.mpr h))
+        (mul_nonneg (mul_pos ht hK).le (sub_nonneg.mpr hs))).mp hg
+      have hdK := (mul_eq_zero.mp hgap.1).resolve_left hB.ne'
+      have hsum := (mul_eq_zero.mp hgap.2).resolve_left (mul_pos ht hK).ne'
+      by_cases hpq : p ≤ q
+      · rw [abs_of_nonpos (sub_nonpos.mpr hpq)] at hdK hsum
+        exact Or.inr (Or.inl ⟨by linarith, by linarith⟩)
+      · rw [abs_of_pos (sub_pos.mpr (lt_of_not_ge hpq))] at hdK hsum
+        exact Or.inl ⟨by linarith, by linarith⟩
+    · exact Or.inr (Or.inr ⟨lt_of_not_ge h, by nlinarith only [hg]⟩)
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨_, h⟩)
+    · simp [abs_of_pos hK]
+    · simp [abs_of_pos hK]
+    · nlinarith only [h]
+
 private theorem abs_energy_ratio_le (c baseline cap p q e : ℝ)
     (hd : 0 < baseline) (hp : 0 ≤ p) (hq : 0 ≤ q) (he : 0 ≤ e)
     (hpmax : p ≤ cap) (hqmax : q ≤ cap) :
     |c ^ 2 * (p - q) / (baseline + c ^ 2 * (p + q + e))| ≤
       c ^ 2 * cap / (baseline + c ^ 2 * cap) := by
-  have hcap : 0 ≤ cap := hp.trans hpmax
-  have hpos : 0 < baseline + c ^ 2 * (p + q + e) := by positivity
-  have hpos' : 0 < baseline + c ^ 2 * cap := by positivity
-  have hmax : |p - q| ≤ cap := abs_le.mpr ⟨by linarith, by linarith⟩
-  have hsum : |p - q| ≤ p + q + e := abs_le.mpr ⟨by linarith, by linarith⟩
-  rw [abs_div, abs_of_pos hpos, abs_mul, abs_of_nonneg (sq_nonneg c)]
-  apply (div_le_div_iff₀ hpos hpos').2
-  calc
-    c ^ 2 * |p - q| * (baseline + c ^ 2 * cap) =
-        c ^ 2 * baseline * |p - q| + c ^ 2 * (c ^ 2 * cap) * |p - q| := by ring
-    _ ≤ c ^ 2 * baseline * cap + c ^ 2 * (c ^ 2 * cap) * (p + q + e) :=
-      add_le_add (mul_le_mul_of_nonneg_left hmax (by positivity))
-        (mul_le_mul_of_nonneg_left hsum (by positivity))
-    _ = _ := by ring
+  have hgap : |p - q| ≤ cap := abs_le.mpr ⟨by linarith, by linarith⟩
+  have hs : |p - q| ≤ p + q + e := abs_le.mpr ⟨by linarith, by linarith⟩
+  have hcap := (abs_nonneg (p - q)).trans hgap
+  have hd₁ : 0 < baseline + c ^ 2 * (p + q + e) := by positivity
+  have hd₂ : 0 < baseline + c ^ 2 * cap := by positivity
+  rw [abs_div, abs_of_pos hd₁, abs_mul, abs_of_nonneg (sq_nonneg c), div_le_div_iff₀ hd₁ hd₂,
+    ← sub_nonneg]
+  have h :
+      c ^ 2 * cap * (baseline + c ^ 2 * (p + q + e)) -
+        c ^ 2 * |p - q| * (baseline + c ^ 2 * cap) =
+      c ^ 2 * (baseline * (cap - |p - q|) + c ^ 2 * cap * (p + q + e - |p - q|)) := by ring
+  rw [h]
+  exact mul_nonneg (sq_nonneg c) (add_nonneg (mul_nonneg hd.le (sub_nonneg.mpr hgap))
+    (mul_nonneg (mul_nonneg (sq_nonneg c) hcap) (sub_nonneg.mpr hs)))
 
 /-- The paired-sector purity bounds imply the single-site absolute readout bound
 for every real retention. Cross-sector energy contributes only to the denominator. -/
@@ -492,73 +621,18 @@ end
 private theorem radial_attainment (m c r : ℝ) (hm : 2 ≤ m) (hr : 0 ≤ r)
     (hrmax : r ≤ radius m c) :
     ∃ t ∈ Set.Icc (0 : ℝ) 1, radius m (c*t) = r := by
-  let s := c^2 * (m-2)
-  have hs : 0 ≤ s := mul_nonneg (sq_nonneg c) (sub_nonneg.mpr hm)
-  change r ≤ s / (4 + s) at hrmax
-  have hdn : 0 < 4+s := by linarith
-  have hlt : r < 1 := hrmax.trans_lt ((div_lt_iff₀ hdn).2 (by linarith))
-  by_cases hz : s = 0
-  · have hr0 : r = 0 := le_antisymm (by simpa [hz] using hrmax) hr
-    exact ⟨0, ⟨le_rfl, zero_le_one⟩, by simp [radius, hr0]⟩
-  · have hs' : 0 < s := lt_of_le_of_ne hs (Ne.symm hz)
-    have hpos : 0 < s * (1-r) := mul_pos hs' (sub_pos.mpr hlt)
-    let q := 4*r/(s*(1-r))
-    have hq : 0 ≤ q := div_nonneg (mul_nonneg (by norm_num) hr) hpos.le
-    have hq1 : q ≤ 1 := by
-      have h := (le_div_iff₀ hdn).1 hrmax
-      apply (div_le_iff₀ hpos).2
-      nlinarith
-    let t := Real.sqrt q
-    have ht : t^2 = q := Real.sq_sqrt hq
-    have ht0 : 0 ≤ t := Real.sqrt_nonneg q
-    have ht1 : t ≤ 1 := by nlinarith
-    refine ⟨t, ⟨ht0,ht1⟩, ?_⟩
-    have hst : (c*t)^2*(m-2) = s*q := by
-      rw [mul_pow, ht]
-      dsimp [s]
-      ring
-    have hsq : s*q = 4*r / (1-r) := by
-      dsimp [q]
-      field_simp
-    unfold radius
-    rw [hst, hsq]
-    have hd' : 0 < 4 + 4*r/(1-r) := by positivity
-    apply (div_eq_iff hd'.ne').2
-    field_simp
-    ring
+  exact ControlGeometry.interpolated_ratio c 4 (m - 2) (by norm_num)
+    (sub_nonneg.mpr hm) r ⟨hr, hrmax⟩
 
 private def rotation (s t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![s, -t; t, s]
 
 private theorem rotation_orthogonal (s t : ℝ) (hn : s^2+t^2=1) :
     rotation s t * (rotation s t)ᵀ = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [rotation, Matrix.mul_apply, Fin.sum_univ_two] <;> nlinarith
+  exact ControlGeometry.rotation_orthogonal s t hn
 
 private theorem real_rotation_for_axis (x z : ℝ) (hzx : x^2+z^2=1) :
     ∃ s t : ℝ, s^2+t^2=1 ∧ 2*s*t=x ∧ s^2-t^2=z := by
-  have hzmin : -1 ≤ z := by nlinarith
-  by_cases h : z = -1
-  · have hx0 : x = 0 := by rw [h] at hzx; nlinarith
-    exact ⟨0, 1, by norm_num, by simp [hx0], by simp [h]⟩
-  · have hlt : 0 < (1+z)/2 := by
-      have hz' := lt_of_le_of_ne hzmin (Ne.symm h)
-      linarith
-    let s := Real.sqrt ((1+z)/2)
-    have hs2 : s^2=(1+z)/2 := Real.sq_sqrt hlt.le
-    have hs : 0<s := Real.sqrt_pos.2 hlt
-    let t := x/(2*s)
-    have hst : 2*s*t=x := by
-      dsimp [t]
-      field_simp
-    have ht2 : t^2=(1-z)/2 := by
-      have hd : (2*s)^2 ≠ 0 := by positivity
-      show (x/(2*s))^2 = _
-      rw [div_pow]
-      apply (div_eq_iff hd).2
-      rw [mul_pow, hs2]
-      nlinarith
-    exact ⟨s, t, by linarith, hst, by linarith⟩
+  exact ControlGeometry.real_rotation_for_axis x z hzx
 
 
 noncomputable section
@@ -569,14 +643,12 @@ def zComponent (M : Matrix (Fin 2) (Fin 2) ℝ) : ℝ := M 0 0 - M 1 1
 private theorem rotate_x (M : Matrix (Fin 2) (Fin 2) ℝ) (s t : ℝ) :
     xComponent (rotation s t * M * (rotation s t)ᵀ) =
       (s^2-t^2) * xComponent M + (2*s*t) * zComponent M := by
-  simp [rotation, xComponent, zComponent, Matrix.mul_apply, Matrix.vecMul_apply, dotProduct, Fin.sum_univ_two]
-  ring
+  exact ControlGeometry.rotate_x M s t
 
 private theorem rotate_z (M : Matrix (Fin 2) (Fin 2) ℝ) (s t : ℝ) :
     zComponent (rotation s t * M * (rotation s t)ᵀ) =
       (s^2-t^2) * zComponent M - (2*s*t) * xComponent M := by
-  simp [rotation, xComponent, zComponent, Matrix.mul_apply, Matrix.vecMul_apply, dotProduct, Fin.sum_univ_two]
-  ring
+  exact ControlGeometry.rotate_z M s t
 
 private theorem zComponent_contract (n : ℕ) (A : Frame (Word n)) :
     zComponent (contract n A) = zReadout A := contract_zReadout n A
@@ -682,5 +754,187 @@ theorem reaches_iff_disk (n : ℕ) (c x z : ℝ) :
       ring
 
 end
+
+/-- Exact radius tests, including both totalized signed comparisons and their
+polynomial form on balanced sectors with positive denominators. -/
+def SectorRadiusClassification (c D₀ D₁ p q cross capEnergy readout : ℝ) : Prop :=
+  let baseline := D₀ + D₁ + c ^ 2 * (2 * cross)
+  let radiusDen := baseline + c ^ 2 * capEnergy
+  let originalDen := 2 * D₀ + c ^ 2 * capEnergy
+  let num := D₀ - D₁ + c ^ 2 * (p - q)
+  let total := baseline + c ^ 2 * (p + q)
+  let mass := c ^ 2 * capEnergy
+  let R := mass / radiusDen
+  let R₀ := mass / originalDen
+  let delta := D₁ - D₀ + c ^ 2 * (2 * cross)
+  let d := |p - q|
+  let G := baseline * (capEnergy - d) + c ^ 2 * capEnergy * (p + q - d)
+  0 ≤ capEnergy →
+    (R = 0 ↔ c = 0 ∨ capEnergy = 0) ∧ (R₀ = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
+    (R ≤ R₀ ↔ mass = 0 ∨ 0 ≤ delta) ∧ (R = R₀ ↔ mass = 0 ∨ delta = 0) ∧
+    (R < R₀ ↔ 0 < mass ∧ 0 < delta) ∧
+    TotalizedComparisons readout num mass total radiusDen ∧
+    TotalizedComparisons readout num mass total originalDen ∧
+    (D₀ = D₁ →
+      (c ≠ 0 → capEnergy = 0 →
+        (readout = R ↔ p = q) ∧ (readout = -R ↔ p = q) ∧
+        (readout = R₀ ↔ p = q) ∧ (readout = -R₀ ↔ p = q)) ∧
+      (0 < total →
+        (0 < radiusDen → (|readout| ≤ R ↔ 0 ≤ c ^ 2 * G) ∧ (|readout| = R ↔ c ^ 2 * G = 0)) ∧
+        (0 < originalDen →
+          (|readout| ≤ R₀ ↔ 0 ≤ c ^ 2 * (G + 2 * c ^ 2 * cross * d)) ∧
+          (|readout| = R₀ ↔ c ^ 2 * (G + 2 * c ^ 2 * cross * d) = 0))) ∧
+      (c ≠ 0 → 0 < baseline → 0 < capEnergy →
+        (G = 0 ↔ (p = capEnergy ∧ q = 0) ∨ (p = 0 ∧ q = capEnergy) ∨
+          (capEnergy < d ∧ baseline * (d - capEnergy) = c ^ 2 * capEnergy * (p + q - d)))))
+
+private theorem classify_sector_radii (c D₀ D₁ p q cross capEnergy readout : ℝ)
+    (h0 : 0 ≤ D₀) (h1 : 0 ≤ D₁) (hp : 0 ≤ p) (hq : 0 ≤ q) (he : 0 ≤ c ^ 2 * (2 * cross))
+    (hz : readout = (D₀ - D₁ + c ^ 2 * (p - q)) /
+      (D₀ + D₁ + c ^ 2 * (2 * cross) + c ^ 2 * (p + q)))
+    (hcenter : readout = 0 ↔ D₀ - D₁ + c ^ 2 * (p - q) = 0)
+    (hnul : D₀ + D₁ + c ^ 2 * (2 * cross) + c ^ 2 * (p + q) = 0 →
+      D₀ - D₁ + c ^ 2 * (p - q) = 0) :
+    SectorRadiusClassification c D₀ D₁ p q cross capEnergy readout := by
+  unfold SectorRadiusClassification
+  intro baseline radiusDen originalDen num total mass R R₀ delta d G hK
+  have hb : 0 ≤ baseline := by dsimp only [baseline]; positivity
+  have hsums : 0 ≤ c ^ 2 * (p + q) := by positivity
+  have htotal : 0 ≤ total := add_nonneg hb hsums
+  change readout = num / total at hz
+  change readout = 0 ↔ num = 0 at hcenter
+  change total = 0 → num = 0 at hnul
+  have hm : 0 ≤ mass := mul_nonneg (sq_nonneg c) hK
+  have hd₀ : 0 ≤ 2 * D₀ := by positivity
+  have hDr : 0 ≤ radiusDen := add_nonneg hb hm
+  have hD₀ : 0 ≤ originalDen := add_nonneg hd₀ hm
+  have hmR (h : radiusDen = 0) : mass = 0 := by
+    change baseline + mass = 0 at h
+    linarith
+  have hmO (h : originalDen = 0) : mass = 0 := by
+    change 2 * D₀ + mass = 0 at h
+    linarith
+  have hgap : baseline - 2 * D₀ = delta := by dsimp only [baseline, delta]; ring
+  have hRad := radius_comparisons mass baseline (2 * D₀) hm hb hd₀
+  have hN : mass = 0 ↔ c = 0 ∨ capEnergy = 0 := by simp [mass, mul_eq_zero]
+  obtain ⟨hrZ, hoZ, hle, heq, hlt⟩ := hRad
+  have hrCompare : TotalizedComparisons readout num mass total radiusDen := by
+    rw [hz]
+    exact totalized_comparisons num mass total radiusDen htotal hDr hnul hmR hm
+  have hoCompare : TotalizedComparisons readout num mass total originalDen := by
+    rw [hz]
+    exact totalized_comparisons num mass total originalDen htotal hD₀ hnul hmO hm
+  refine ⟨hrZ.trans hN, hoZ.trans hN, ?_, ?_, ?_, hrCompare, hoCompare, ?_⟩
+  · simpa only [← hgap, sub_nonneg] using hle
+  · simpa only [← hgap, sub_eq_zero] using heq
+  · simpa only [← hgap, sub_pos] using hlt
+  intro hbal
+  have hnum : num = c ^ 2 * (p - q) := by simp [num, hbal]
+  refine ⟨?_, ?_, fun hc hB hK' => structural_gap _ _ _ _ _ (sq_pos_of_ne_zero hc) hB hK' hp hq⟩
+  · intro hc hzero
+    have hzr : R = 0 := hrZ.mpr (hN.mpr (Or.inr hzero))
+    have hzo : R₀ = 0 := hoZ.mpr (hN.mpr (Or.inr hzero))
+    have h : readout = 0 ↔ p = q := hcenter.trans (by simp [hnum, hc, sub_eq_zero])
+    simp only [hzr, hzo, neg_zero, h, and_self]
+  · intro htD
+    have habs : |num| = c ^ 2 * d := by rw [hnum, abs_mul, abs_of_nonneg (sq_nonneg c)]
+    have hgR : mass * total - |num| * radiusDen = c ^ 2 * G := by
+      rw [habs]
+      dsimp only [mass, total, radiusDen, G]
+      ring
+    have hgO : mass * total - |num| * originalDen = c ^ 2 * (G + 2 * c ^ 2 * cross * d) := by
+      rw [habs]
+      dsimp only [mass, total, originalDen, G, baseline]
+      rw [← hbal]
+      ring
+    refine ⟨?_, ?_⟩
+    · intro hRD
+      obtain ⟨hle, heq, _, _⟩ := show _ ∧ _ ∧ _ ∧ _ from hrCompare
+      simpa only [effectiveDenominator, ite_eq_right htD.ne', ite_eq_right hRD.ne', hgR] using And.intro hle heq
+    · intro hOD
+      obtain ⟨hle, heq, _, _⟩ := show _ ∧ _ ∧ _ ∧ _ from hoCompare
+      simpa only [effectiveDenominator, ite_eq_right htD.ne', ite_eq_right hOD.ne', hgO] using And.intro hle heq
+
+/-- The retained-square readout and exact comparisons to both radii for a symmetric
+frame, including unequal diagonal energies and zero denominators. -/
+theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (c : ℝ) {A : Frame ι} (hA : A.IsSymm) (U : ℝ) :
+    let slice (b : Fin 2) := A.submatrix (fun i => (b, i)) (fun i => (b, i))
+    let diagonal (b : Fin 2) := ∑ i, A (b, i) (b, i) ^ 2
+    let capEnergy := U - diagonal 0
+    let cross := ∑ i, ∑ j, A (0, i) (1, j) ^ 2
+    let baseline := diagonal 0 + diagonal 1 + c ^ 2 * (2 * cross)
+    let radiusDen := baseline + c ^ 2 * capEnergy
+    let originalDen := 2 * diagonal 0 + c ^ 2 * capEnergy
+    let readout := (∑ i, nextMatrix c A (0, i) (0, i)) - ∑ i, nextMatrix c A (1, i) (1, i)
+    let p := (slice 0 * slice 0).trace - diagonal 0
+    let q := (slice 1 * slice 1).trace - diagonal 1
+    let num := diagonal 0 - diagonal 1 + c ^ 2 * (p - q)
+    let total := baseline + c ^ 2 * (p + q)
+    let mass := c ^ 2 * capEnergy
+    let R := mass / radiusDen
+    let R₀ := mass / originalDen
+    readout = num / total ∧ (readout = 0 ↔ num = 0) ∧
+    (c = 0 → (readout = 0 ↔ diagonal 0 = diagonal 1)) ∧
+    (c ≠ 0 → baseline = 0 → readout = (p - q) / (p + q)) ∧
+    (c ≠ 0 → 0 < capEnergy → baseline = 0 →
+      R = 1 ∧ R₀ = 1 ∧ (readout = R ↔ 0 < p ∧ q = 0) ∧ (readout = -R ↔ p = 0 ∧ 0 < q)) ∧
+    SectorRadiusClassification c (diagonal 0) (diagonal 1) p q cross capEnergy readout := by
+  intro slice diagonal capEnergy cross baseline radiusDen originalDen readout p q num total mass
+    R R₀
+  have h0 : 0 ≤ diagonal 0 := by dsimp [diagonal]; positivity
+  have h1 : 0 ≤ diagonal 1 := by dsimp [diagonal]; positivity
+  have he : 0 ≤ c ^ 2 * (2 * cross) := by dsimp [cross]; positivity
+  have hs (i j : Fin 2 × ι) : A j i = A i j := hA.apply i j
+  have hEnergy (b : Fin 2) : (slice b * slice b).trace - diagonal b = offEnergy A b := by
+    change (sector A b * sector A b).trace - diagEnergy A b = offEnergy A b
+    rw [sector_square_trace_energy hs b, add_sub_cancel_left]
+  have hp : 0 ≤ p := by rw [show p = offEnergy A 0 from hEnergy 0]; unfold offEnergy; positivity
+  have hq : 0 ≤ q := by rw [show q = offEnergy A 1 from hEnergy 1]; unfold offEnergy; positivity
+  have hb : 0 ≤ baseline := by dsimp only [baseline]; positivity
+  have hsums : 0 ≤ c ^ 2 * (p + q) := by positivity
+  have htotal : 0 ≤ total := add_nonneg hb hsums
+  have hnul (hz : total = 0) : num = 0 := by
+    change baseline + c ^ 2 * (p + q) = 0 at hz
+    have hB : baseline = 0 := by linarith
+    dsimp only [baseline] at hB
+    have hbal : diagonal 0 = diagonal 1 := by linarith
+    have hpq : c ^ 2 * (p - q) = 0 := by
+      have hp' := mul_nonneg (sq_nonneg c) hp
+      have hq' := mul_nonneg (sq_nonneg c) hq
+      nlinarith only [hz, hb, hp', hq']
+    simp [num, hbal, hpq]
+  have hz : readout = num / total := by
+    change zReadout (nextMatrix c A) = _
+    rw [zReadout_nextFrame_energy c hs]
+    dsimp only [num, total, p, q]
+    rw [hEnergy 0, hEnergy 1]
+    congr 1
+    change _ = diagEnergy A 0 + diagEnergy A 1 + c ^ 2 * (2 * crossEnergy A) +
+      c ^ 2 * (offEnergy A 0 + offEnergy A 1)
+    ring
+  have hcenter : readout = 0 ↔ num = 0 := by
+    rw [hz, div_eq_zero_iff]
+    exact ⟨fun h => h.elim id hnul, Or.inl⟩
+  have hzeroBase (hc : c ≠ 0) (hbase : baseline = 0) : readout = (p - q) / (p + q) := by
+    have hsum : diagonal 0 + diagonal 1 + c ^ 2 * (2 * cross) = 0 := hbase
+    have hbal : diagonal 0 = diagonal 1 := by linarith
+    rw [hz]
+    simp only [num, total, hbal, sub_self, zero_add, hbase]
+    exact mul_div_mul_left (p - q) (p + q) (pow_ne_zero 2 hc)
+  refine ⟨hz, hcenter, fun hc => ?_, hzeroBase, ?_, ?_⟩
+  · simpa [num, hc, sub_eq_zero] using hcenter
+  · intro hc hK hbase
+    have hmass : mass ≠ 0 := (mul_pos (sq_pos_of_ne_zero hc) hK).ne'
+    have hsum : diagonal 0 + diagonal 1 + c ^ 2 * (2 * cross) = 0 := hbase
+    have hd₀ : diagonal 0 = 0 := by linarith
+    have hr : R = 1 := by simp [R, radiusDen, hbase, mass, hmass]
+    have ho : R₀ = 1 := by simp [R₀, originalDen, hd₀, mass, hmass]
+    refine ⟨hr, ho, ?_, ?_⟩
+    · rw [hr, hzeroBase hc hbase, energy_balance_eq_one p q hp hq]
+    · rw [hr, hzeroBase hc hbase, ← neg_inj, ← neg_div, neg_sub, neg_neg, add_comm p q,
+        energy_balance_eq_one q p hq hp, and_comm]
+  · exact classify_sector_radii c (diagonal 0) (diagonal 1) p q cross capEnergy readout
+      h0 h1 hp hq he hz hcenter hnul
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk
