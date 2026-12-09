@@ -1,0 +1,35 @@
+{
+  "lane": "ordinary",
+  "target": "dev",
+  "base": "8cdcee117274b27b2921d9016afb895fdd1f0d4e",
+  "predecessor": "9c75bcd6bd0b9347cf34acb24751e29e4f55c226",
+  "candidate": "14cec70f90853297d58da7996e59435fa5ce63e3",
+  "rollback": "5f832a9c1503c731454faae89dbbd7b6fe32c791",
+  "restored": "8d6283ec65471f81b51320695fcd1719e214a740",
+  "retired": "fb5f1ecfb4f8ac273a225562707825968a354131",
+  "profile": "Meta/worktree-explicit-linux-arm64/mise.toml",
+  "topic": "feature/worktree-explicit-arm64-ordinary-8cdcee117274",
+  "paths": [
+    "Makefile",
+    "Meta/FILEMAP.toml",
+    "Meta/worktree-explicit-linux-arm64/mise.toml"
+  ],
+  "pins": {
+    "selected": "70a91b307aafb0cda7dbd94d139456a197e42cdf918afa49c6b99cf0b8bf2047",
+    "rollback": "5736c39702f65274bf19947c8912783b2512826e7fcb0a069aae3f49c31fef66"
+  },
+  "make": "9531c44082ece976924cdbd261c96cad5045fb32f31745afca908ba527f1297a",
+  "release": {
+    "tag": "v0.1.27-alpha.27",
+    "head": "274e5202a73f15d4e975eaceb8bfcbca2eb9bfc5",
+    "landing": "d78635cb748ec8ecd50604cca555bef68454eac3",
+    "release": "https://github.com/chrono-harness/chrono-harness-worktree/releases/tag/v0.1.27-alpha.27",
+    "run": "https://github.com/chrono-harness/chrono-harness-worktree/actions/runs/48190643504",
+    "assets": {
+      "chrono-worktree-linux-aarch64": "sha256:d7cf8a6bba75353b1e038592dfaae63551a57faf86364b5411f063e3b1e29036",
+      "chrono-worktree-linux-x86_64": "sha256:57ec73e2486af54ab17d652d38a2d33e9268623e4f40abd6a6cf16bbc706280d",
+      "chrono-worktree-macos-aarch64": "sha256:69df863b905766e620523de7edba698ef40065ba4abc04248b21a33ace734589",
+      "SHA256SUMS": "sha256:1ad7b3904c7b341fc97962543208f39d348b8684f7b5335f6964fb5f498d9b1d"
+    }
+  }
+}
