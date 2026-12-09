@@ -86,8 +86,6 @@ theorem normalized_four_circuit (c : ForwardCircuit ι q) (queries : q ≤ 4)
 
 end CircuitMeasurement
 
-abbrev Arms := QuarticPhaseQuery.Arms
-
 /-- An admissible circuit has a normalized preparation and a norm-preserving
 control after every oracle call. -/
 def physical {ι : Type*} [Fintype ι] : {q : ℕ} → ForwardCircuit ι q → Prop
