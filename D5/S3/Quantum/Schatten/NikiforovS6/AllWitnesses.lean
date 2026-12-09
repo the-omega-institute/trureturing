@@ -71,13 +71,18 @@ theorem catalog_checked : catalog.all CatalogRow.check = true := by
     rowsB28_checked, rowsB29_checked, rowsB30_checked, rowsB31_checked,
     rowsB32_checked]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 /-- Each catalog row supplies a valid exclusion certificate. -/
 theorem catalog_evidence : catalog.all (fun r => r.evidence.check r.code) = true := by
-  simp only [catalog, List.all_append, Bool.and_eq_true]
-  repeat' apply And.intro
-  all_goals decide
+  simp only [catalog, List.all_append, Bool.true_and,
+    rowsB00_evidence, rowsB01_evidence, rowsB02_evidence, rowsB03_evidence,
+    rowsB04_evidence, rowsB05_evidence, rowsB06_evidence, rowsB07_evidence,
+    rowsB08_evidence, rowsB09_evidence, rowsB10_evidence, rowsB11_evidence,
+    rowsB12_evidence, rowsB13_evidence, rowsB14_evidence, rowsB15_evidence,
+    rowsB16_evidence, rowsB17_evidence, rowsB18_evidence, rowsB19_evidence,
+    rowsB20_evidence, rowsB21_evidence, rowsB22_evidence, rowsB23_evidence,
+    rowsB24_evidence, rowsB25_evidence, rowsB26_evidence, rowsB27_evidence,
+    rowsB28_evidence, rowsB29_evidence, rowsB30_evidence, rowsB31_evidence,
+    rowsB32_evidence]
 
 private theorem catalog_mask :
     codeMask (orbitCodes (catalog.map CatalogRow.code)) = (1 <<< 32768) - 1 := by
