@@ -29,6 +29,10 @@ internal sealed class CapitelliSommaAllOddNonconvergenceDocument : IScribeDocume
                 + "Subtraction of natural indices is truncated subtraction. The cardinality is cast to the reals, "
                 + "and the displayed quotient is real division. Recursion terminates because each legal subtraction is positive.",
                 AssessedProvenance.FromLiterature(Source)),
+            Node("winProb_eq", "Winning probability over legal moves", WinProbEqBody(),
+                "This equation sums over the legal moves themselves. It gives zero for an empty legal-move set "
+                + "and otherwise subtracts the average of the follower probabilities from one.",
+                AssessedProvenance.FromRepo(Source), DescribeRole.Lemma),
             Node("claim", "The all-odd conjecture", Equal(F.Id("claim"), Parenthesized(ClaimBody())),
                 "Section 3, p. 7: “However, we do not show that an all-odd subtraction set necesarily do not "
                 + "converge (although we conjeture it) nor we provide the exact limits of the even and odd "
@@ -37,8 +41,12 @@ internal sealed class CapitelliSommaAllOddNonconvergenceDocument : IScribeDocume
                 + "Odd natural numbers are positive, and nonconvergence means that no real limit exists.",
                 AssessedProvenance.FromLiterature(Source)),
             Node("b", "Alternating probability transform", BBody(),
-                "The private definition b uses real powers and real arithmetic.",
+                "The public definition b uses real powers and real arithmetic.",
                 AssessedProvenance.FromRepo(Source)),
+            Node("b_recurrence", "Recurrence for the alternating transform", BRecurrenceBody(),
+                "If every member of S is odd and the legal-move set at n is nonempty, "
+                + "the real-valued sum of the transformed follower probabilities equals b S n times the number of legal moves.",
+                AssessedProvenance.FromRepo(Source), DescribeRole.Lemma),
             Node("d", "Adjacent transformed probabilities", DBody(),
                 "The private definition d adds consecutive values of b.",
                 AssessedProvenance.FromRepo(Source)),
@@ -61,6 +69,10 @@ internal sealed class CapitelliSommaAllOddNonconvergenceDocument : IScribeDocume
                 "The private invariant definition sums over Finset.range s. "
                 + "The index N - s + r means truncated natural subtraction followed by addition.",
                 AssessedProvenance.FromRepo(Source)),
+            Node("window_step", "One-step difference of finite windows", WindowStepBody(),
+                "For any real-valued sequence on the natural numbers and s at most N, "
+                + "shifting the length-s window by one adds the value at N and removes the value at N - s.",
+                AssessedProvenance.FromRepo(Source), DescribeRole.Lemma),
             Node("invariant_step", "Conservation after all moves are legal", InvariantStepBody(),
                 "The private invariant_step theorem applies when N bounds every element of S.",
                 AssessedProvenance.FromRepo(Source), DescribeRole.Lemma),
@@ -136,6 +148,18 @@ internal sealed class CapitelliSommaAllOddNonconvergenceDocument : IScribeDocume
             Multiply(sign, Parenthesized(Subtract(D(1), Multiply(D(2), Prob(s, n))))))));
     }
 
+    private static Formula BRecurrenceBody()
+    {
+        var s = F.Id("S");
+        var n = F.Id("n");
+        var move = F.Id("s");
+        var legal = Legal(s, n);
+        var card = Parenthesized(Seq(App(Qualified("Finset", "card"), legal), Colon, Real));
+        var sum = SumOver("s", legal, Call("b", s, Parenthesized(Subtract(n, move))));
+        return All("S", SetType, Imp(Odds(s), All("n", Nat,
+            Imp(Nonempty(legal), Equal(Multiply(card, Call("b", s, n)), sum)))));
+    }
+
     private static Formula DBody()
     {
         var s = F.Id("S"); var n = F.Id("n");
@@ -184,6 +208,23 @@ internal sealed class CapitelliSommaAllOddNonconvergenceDocument : IScribeDocume
         var index = Parenthesized(Add(Parenthesized(Subtract(n, k)), r));
         return All("S", SetType, All("N", Nat, Equal(Call("invariant", s, n),
             SumOver("s", s, SumOver("r", App(Qualified("Finset", "range"), k), Call("d", s, index))))));
+    }
+
+    private static Formula WindowStepBody()
+    {
+        var n = F.Id("N");
+        var s = F.Id("s");
+        var r = F.Id("r");
+        var f = F.Id("f");
+        var range = App(Qualified("Finset", "range"), s);
+        var start = Subtract(n, s);
+        var nextStart = Subtract(Add(n, D(1)), s);
+        var current = SumOver("r", range, App(f, Parenthesized(Add(start, r))));
+        var next = SumOver("r", range, App(f, Parenthesized(Add(nextStart, r))));
+        var difference = Subtract(Parenthesized(next), Parenthesized(current));
+        var endpoints = Subtract(App(f, n), App(f, Parenthesized(start)));
+        return All("f", Seq(Nat, Sp, To, Sp, Real), All("N", Nat, All("s", Nat,
+            Imp(Leq(s, n), Equal(difference, endpoints)))));
     }
 
     private static Formula InvariantStepBody()
@@ -236,6 +277,19 @@ internal sealed class CapitelliSommaAllOddNonconvergenceDocument : IScribeDocume
             Prob(s, Parenthesized(Seq(n, Minus, Call("val", k)))));
         var denominator = Parenthesized(Seq(App(Qualified("Finset", "card"), legal), Colon, Real));
         var value = Seq(Named("if"), Sp, nonempty, Sp, Named("then"), Sp,
+            D(1), Minus, new Formula.Fraction(sum, denominator), Sp, Named("else"), Sp, D(0));
+        return All("S", SetType, All("n", Nat, Equal(Prob(s, n), value)));
+    }
+
+    private static Formula WinProbEqBody()
+    {
+        var s = F.Id("S");
+        var n = F.Id("n");
+        var move = F.Id("s");
+        var legal = Legal(s, n);
+        var sum = SumOver("s", legal, Prob(s, Parenthesized(Subtract(n, move))));
+        var denominator = Parenthesized(Seq(App(Qualified("Finset", "card"), legal), Colon, Real));
+        var value = Seq(Named("if"), Sp, Nonempty(legal), Sp, Named("then"), Sp,
             D(1), Minus, new Formula.Fraction(sum, denominator), Sp, Named("else"), Sp, D(0));
         return All("S", SetType, All("n", Nat, Equal(Prob(s, n), value)));
     }
