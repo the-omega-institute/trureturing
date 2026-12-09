@@ -77,7 +77,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "arg", "body", "arg", "fn", "arg", "arg"]
+        "body", "body", "body", "arg", "body", "arg", "fn", "arg", "arg"]
       stateBinder := 8
       functionOperand := false
       stateOperand := none
