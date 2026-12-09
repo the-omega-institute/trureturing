@@ -30,7 +30,7 @@ noncomputable section
 open Set
 open D5.S3.CharacterSums.DirichletTrivialZeros
 open D5.S3.Analytic.Boundary.LogNormDirectionalDerivative
-open scoped Classical BigOperators LSeries.notation ArithmeticFunction.Moebius
+open scoped Classical BigOperators ArithmeticFunction.Moebius
 
 namespace D5.S3.Arith.DirichletLValue
 
@@ -83,7 +83,7 @@ private theorem completion_resolvent_hasSum {q : ℕ} [NeZero q]
           ((σ - 1 / 2) / ((σ - 1 / 2) ^ 2 + ρ.1.im ^ 2)) := by
     rw [completion_zero_re_half hprim ρ]
     simp only [zero_sub, neg_sq, mul_div_assoc]
-  simpa only [he, zero_mul, add_zero] using hs
+  simpa only [he, Complex.ofReal_zero, zero_mul, add_zero] using hs
 
 private theorem completion_resolvent_nonneg {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hprim : χ.IsPrimitive) (hne : χ ≠ 1)
@@ -138,10 +138,10 @@ private theorem completion_resolvent_le_secant {q : ℕ} [NeZero q]
       HasDerivAt H (D t - D σ / (2 * t - 1)) t := by
     have hd : HasDerivAt G (D t) t := completion_log_norm_hasDerivAt hne ht
     have hl : HasDerivAt (fun u : ℝ => 2 * u - 1) 2 t := by
-      convert ((hasDerivAt_id t).const_mul 2).sub_const 1 using 1 <;> ring
+      simpa only [id_eq, mul_one] using ((hasDerivAt_id t).const_mul 2).sub_const 1
     have hn : 2 * t - 1 ≠ 0 := by linarith
-    convert hd.sub ((hl.log hn).const_mul (D σ / 2)) using 1 <;>
-      dsimp only [H] <;> ring
+    change HasDerivAt (fun u => G u - (D σ / 2) * Real.log (2 * u - 1)) _ t
+    convert hd.sub ((hl.log hn).const_mul (D σ / 2)) using 1 <;> ring
   have hmono : MonotoneOn H (Icc (7 / 6) (19 / 6)) := by
     apply monotoneOn_of_deriv_nonneg (convex_Icc _ _)
     · intro t ht
@@ -223,8 +223,11 @@ private theorem logGamma_three_half :
     logGamma (3 / 2) = Real.log Real.pi / 2 - Real.log 2 := by
   have h := logGamma_shift (x := 1 / 2) (by norm_num)
   rw [show (1 / 2 : ℝ) + 1 = 3 / 2 by norm_num] at h
-  simpa [logGamma, Real.Gamma_one_half_eq,
-    Real.log_sqrt Real.pi_pos.le, Real.log_div, sub_eq_add_neg, add_comm] using h
+  dsimp only [logGamma] at h ⊢
+  rw [Real.Gamma_one_half_eq, Real.log_sqrt Real.pi_pos.le,
+    Real.log_div (by norm_num : (1 : ℝ) ≠ 0) (by norm_num : (2 : ℝ) ≠ 0),
+    Real.log_one] at h
+  linarith only [h]
 
 private theorem logGamma_secant_even :
     logGamma (19 / 12) - logGamma (7 / 12) ≤ 0 := by
@@ -498,7 +501,7 @@ private theorem norm_series_le_majorant {f : ℕ → ℂ} {s : ℝ}
     (hn.tsum_le_tsum hb (majorant_summable hs))
 
 private def inverseSeries {q : ℕ} (χ : DirichletCharacter ℂ q) (s : ℝ) : ℂ :=
-  LSeries (↗χ * ↗μ) (s : ℂ)
+  LSeries ((fun n : ℕ => χ n) * (fun n : ℕ => (μ n : ℂ))) (s : ℂ)
 
 private theorem norm_inverse_le {q : ℕ} (χ : DirichletCharacter ℂ q)
     {s : ℝ} (hs : 1 < s) : ‖inverseSeries χ s‖ ≤ majorant s := by
@@ -546,14 +549,16 @@ private theorem euler_log_secant {q : ℕ} [NeZero q]
   have hInv := inverse_identity χ (s := 7 / 6) (by norm_num)
   have hL3 : χ.LFunction ((7 / 6 : ℝ) : ℂ) ≠ 0 := by
     intro hz
-    simp [hz] at hInv
+    rw [hz, zero_mul] at hInv
+    exact zero_ne_one hInv
   have hI3 : inverseSeries χ (7 / 6) ≠ 0 := by
     intro hz
     simp [hz] at hInv
   have hL5 : χ.LFunction ((19 / 6 : ℝ) : ℂ) ≠ 0 := by
     have h := inverse_identity χ (s := 19 / 6) (by norm_num)
     intro hz
-    simp [hz] at h
+    rw [hz, zero_mul] at h
+    exact zero_ne_one h
   have hNorm : ‖χ.LFunction ((7 / 6 : ℝ) : ℂ)‖ *
       ‖inverseSeries χ (7 / 6)‖ = 1 := by
     simpa only [norm_mul, norm_one] using congrArg norm hInv
