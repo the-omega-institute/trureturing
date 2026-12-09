@@ -37,7 +37,7 @@ theorem complex_multiplier_coeff (b : HilbertBasis ι ℂ H) (a : ι → ℂ) (M
     _ = ((a i).re + (a i).im * Complex.I) * b.repr x i := by ring
     _ = _ := by rw [Complex.re_add_im]
 
-private theorem coeff_norm_bound (b : HilbertBasis ι ℂ H) (A : H →L[ℂ] H)
+theorem coeff_norm_bound (b : HilbertBasis ι ℂ H) (A : H →L[ℂ] H)
     (a : ι → ℂ) (M : ℝ≥0) (hc : ∀ x i, b.repr (A x) i = a i * b.repr x i)
     (ha : ∀ i, ‖a i‖ ≤ M) : ‖A‖ ≤ M := by
   apply ContinuousLinearMap.opNorm_le_bound _ M.coe_nonneg

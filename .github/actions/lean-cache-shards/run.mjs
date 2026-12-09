@@ -1,7 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { latestSeed, migrateSeed, selectSeed } from './legacy-seed.mjs';
 import { createReadStream } from 'node:fs';
 import { appendFile, copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -34,6 +33,13 @@ const cacheWriteDenied = /cache write denied:|your cache is now read[ -]only/i;
 
 function preparationCommand(command, args) {
   execFileSync('python3', ['-B', preparationTool, command, '--repository', workspace, ...args], { stdio: 'inherit' });
+}
+
+function shardIdentity() {
+  const profile = join(workspace, 'Meta/actions-shard-identity');
+  const output = execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+    'trureturing-compiler-cache', 'actions-shard-identity', workspace, state], { encoding: 'utf8' });
+  return JSON.parse(output);
 }
 
 function python(command, extra = []) {
@@ -329,7 +335,7 @@ async function packPreparation(directory) {
   const args = ['--directory', directory, '--anchor', anchor];
   try {
     const { cache, cacheVersion } = await loadCacheClient();
-    if (await fetchIndex(cache, cacheVersion, python('identity'), true)) {
+    if (await fetchIndex(cache, cacheVersion, shardIdentity(), true)) {
       args.push('--previous-index', indexPath);
     }
   } catch (error) {
@@ -1085,25 +1091,6 @@ async function main() {
   if (['generation-get', 'generation-put', 'compiler-receipts-put'].includes(operation)) {
     return generationIndex(process.argv[3], process.argv[4]);
   }
-  if (['latest-seed', 'restore-seed', 'migrate-seed'].includes(operation)) {
-    const io = { ...await loadCacheClient(), visibleEntries, restoreIndex, payloadPath, indexPath, digestFile, paced };
-    const directory = join(process.env.RUNNER_TEMP, 'lean-generation-base');
-    if (operation === 'migrate-seed') return migrateSeed(io, directory);
-    if (operation === 'latest-seed') requirePublisher();
-    const seed = await latestSeed(io, directory, operation === 'latest-seed');
-    if (!seed) {
-      if (operation === 'latest-seed') throw new Error('no complete protected dev seed found');
-      console.log('LEAN_GENERATION_SEED no complete seed available');
-      return;
-    }
-    if (operation === 'latest-seed') {
-      await setOutputs({ key: seed.key, producer: seed.commit });
-      return;
-    }
-    const selected = join(directory, 'selected.json');
-    if (selectSeed(join(directory, 'index.json'), selected)) await restorePayloads(io.cache, io.cacheVersion, [seed.prefix], selected);
-    return;
-  }
   if (operation === 'save') requirePublisher();
   if (operation === 'save-continuation' && state === 'resume') return saveContinuation();
   if (resumeAfterAttempt && (operation !== 'restore' || state !== 'resume' || !/^(0|[1-9][0-9]*)$/.test(resumeAfterAttempt))) {
@@ -1125,7 +1112,7 @@ async function main() {
   if (operation === 'restore-preparation') {
     const directory = process.argv[3];
     const { cache, cacheVersion } = await loadCacheClient();
-    const identity = python('identity');
+    const identity = shardIdentity();
     const prefixes = [identity.prefix, identity.legacy_prefix].filter(Boolean);
     const result = await restorePayloads(cache, cacheVersion, prefixes, join(directory, 'project.json'), directory);
     if (!result.complete) process.exitCode = 3;
@@ -1136,7 +1123,7 @@ async function main() {
   }
   if (operation === 'save' && !anchor) throw new Error('Actions cache writes require a pinned history anchor');
   const { cache, cacheVersion, packageFile } = await loadCacheClient();
-  const identity = python('identity');
+  const identity = shardIdentity();
   await mkdir(stage, { recursive: true });
   if (operation === 'save') await save(cache, cacheVersion, identity, packageFile);
   else await restore(cache, cacheVersion, identity);
