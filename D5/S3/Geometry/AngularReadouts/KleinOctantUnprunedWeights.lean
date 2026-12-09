@@ -8,6 +8,7 @@
 import D5.S3.Geometry.AngularReadouts.KleinOctantUnprunedFormula
 import D5.S3.Geometry.AngularReadouts.KleinOctantPropagatedProjection
 import D5.S3.Geometry.AngularReadouts.KleinOctantPrefixPermanent
+import D5.S3.Geometry.AngularReadouts.KleinOctantOccurrenceWeights
 
 namespace D5.S3.Geometry.AngularReadouts.KleinOctantUnprunedWeights
 open ExactOneRookBlocks KleinOctantUnprunedFormula KleinOctantParityClosure KleinOctantPartialReadings
@@ -15,9 +16,8 @@ open KleinOctantUniformFormula KleinOctantMaskedAssignments KleinOctantPropagate
 set_option autoImplicit false
 variable {v m : ℕ} (F : Formula v m)
 
-def emptyTrace : Trace F := fun _ _ => []
-theorem domains (x : Fin v) (b : Bool) : unary F (emptyTrace F) x b := by
-  simp [unary,copyMask,winnerMask,localOK,emptyTrace]
+abbrev emptyTrace := KleinOctantOccurrenceWeights.emptyTrace F
+theorem domains (x : Fin v) (b : Bool) : unary F (emptyTrace F) x b := KleinOctantOccurrenceWeights.domains F x b
 
 theorem fixed_point (c : Fin (m+(m*3)*5)) :
     reduced (formula F) (emptyTrace (formula F)) c=none := by
@@ -27,33 +27,16 @@ theorem fixed_point (c : Fin (m+(m*3)*5)) :
   rw [eq,unpruned]
   simp
 
-def liftWeight {R : Type*} [One R] (W : Fin v → Bool → R) (i : Fin (v+(m*3)*6)) (b : Bool) :=
-  Sum.elim (fun x => W x b) (fun _ => 1) (index.symm i)
-
-private theorem product_weight {R : Type*} [CommMonoid R] (W : Fin v → Bool → R)
-    (a : Fin v → Bool) : (∏ i, liftWeight (m:=m) W i (fill F a i))=∏ x, W x (a x) := by
-  classical
-  rw [← index.prod_comp (fun i => liftWeight (m:=m) W i (fill F a i)), Fintype.prod_sum_type]
-  simp [liftWeight,fill,pack]
+abbrev liftWeight {R : Type*} [One R] (W : Fin v → Bool → R) :=
+  KleinOctantOccurrenceWeights.liftWeight (k:=6) (m:=m) W
 
 theorem preserved {R : Type*} [CommSemiring R] (W : Fin v → Bool → R) :
-    value (formula F) (liftWeight W)=value F W := by
-  classical
-  rw [KleinOctantUniformFormula.weighted,KleinOctantUniformFormula.weighted]
-  let _ := KleinOctantUniformFormula.assnType F
-  let _ := KleinOctantUniformFormula.assnType (formula F)
-  rw [← (solutions F).sum_comp (fun a => ∏ i, liftWeight W i (a.val i))]
-  exact Finset.sum_congr rfl (fun a _ => product_weight F W a.val)
+    value (formula F) (liftWeight W)=value F W :=
+  KleinOctantOccurrenceWeights.preserved F copyLink W
 
 theorem trace_preserved {R : Type*} [CommSemiring R] (W : Fin v → Bool → R) :
-    traceValue (formula F) (emptyTrace (formula F)) (liftWeight W)=value F W := by
-  classical
-  rw [specialize]
-  have src : sources (formula F) (emptyTrace (formula F)) := by simp [sources,localOK,emptyTrace]
-  simp only [ite_eq_left src]
-  have eq : masked (formula F) (emptyTrace (formula F)) (liftWeight W)=liftWeight (m:=m) W := by
-    funext i b; simp [masked,domains]
-  rw [eq,preserved]
+    traceValue (formula F) (emptyTrace (formula F)) (liftWeight W)=value F W :=
+  KleinOctantOccurrenceWeights.trace_preserved F copyLink W
 
 theorem permanent {n : ℕ} {R : Type*} [CommSemiring R] (A : Matrix (Fin n) (Fin n) R) :
     let F := ExactOnePermutationFormula.formula n
