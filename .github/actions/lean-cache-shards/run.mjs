@@ -1,7 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { latestSeed, migrateSeed, selectSeed } from './legacy-seed.mjs';
 import { createReadStream } from 'node:fs';
 import { appendFile, copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -1091,25 +1090,6 @@ async function main() {
   if (operation === 'module-get' || operation === 'module-put') return moduleCacheEntry(...process.argv.slice(3));
   if (['generation-get', 'generation-put', 'compiler-receipts-put'].includes(operation)) {
     return generationIndex(process.argv[3], process.argv[4]);
-  }
-  if (['latest-seed', 'restore-seed', 'migrate-seed'].includes(operation)) {
-    const io = { ...await loadCacheClient(), visibleEntries, restoreIndex, payloadPath, indexPath, digestFile, paced };
-    const directory = join(process.env.RUNNER_TEMP, 'lean-generation-base');
-    if (operation === 'migrate-seed') return migrateSeed(io, directory);
-    if (operation === 'latest-seed') requirePublisher();
-    const seed = await latestSeed(io, directory, operation === 'latest-seed');
-    if (!seed) {
-      if (operation === 'latest-seed') throw new Error('no complete protected dev seed found');
-      console.log('LEAN_GENERATION_SEED no complete seed available');
-      return;
-    }
-    if (operation === 'latest-seed') {
-      await setOutputs({ key: seed.key, producer: seed.commit });
-      return;
-    }
-    const selected = join(directory, 'selected.json');
-    if (selectSeed(join(directory, 'index.json'), selected)) await restorePayloads(io.cache, io.cacheVersion, [seed.prefix], selected);
-    return;
   }
   if (operation === 'save') requirePublisher();
   if (operation === 'save-continuation' && state === 'resume') return saveContinuation();
