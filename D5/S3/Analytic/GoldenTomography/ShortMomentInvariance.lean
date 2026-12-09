@@ -4,8 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A nonempty finite moment window shorter than its distinct node count has a kernel
-           vector that escapes under diagonal node multiplication. -/
+   digest: A short nonempty moment kernel escapes under diagonal node multiplication. -/
 
 
 import D5.S3.Analytic.GoldenTomography.FiniteVandermondeTomography
