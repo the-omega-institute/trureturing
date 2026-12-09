@@ -17,10 +17,10 @@ open LeanInformationAudit
 set_option autoImplicit false
 
 private abbrev signature :=
-  SingleDependentReadout.signature ℍ[ℚ] (fun _ => List Gate) (fun _ => ℚ)
+  SingleDependentReadout.signature ℍ[ℚ] (fun _ => ℍ[ℚ]) (fun _ => ℚ)
 
 private def actual : Realization signature :=
-  realize signature (fun _ x word => (star x * wordAction word (wordAction word x)).re)
+  realize signature (fun _ x image => (star x * image).re)
     (fun e => nomatch e)
 
 private def erased : Realization signature :=
@@ -28,7 +28,7 @@ private def erased : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law r := ∀ word : List Gate, ∃ x : ℍ[ℚ], r.readout () x word ≠ 0
+  Law r := ∀ word : List Gate, ∃ x : ℍ[ℚ], r.readout () x (wordAction word (wordAction word x)) ≠ 0
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro law
@@ -42,12 +42,11 @@ def overlapSource : Registration arena (type_of% (@native_word_second_nonorthogo
   sensitivity := SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
   dependence := by
     rintro ⟨⟩
-    refine ⟨1, [], [1], ?_⟩
-    change (star (1 : ℍ[ℚ]) * wordAction [] (wordAction [] 1)).re =
-      (star (1 : ℍ[ℚ]) * wordAction [1] (wordAction [1] 1)).re → False
+    refine ⟨1, 0, 1, ?_⟩
+    change (star (1 : ℍ[ℚ]) * 0).re = (star (1 : ℍ[ℚ]) * 1).re → False
     decide +kernel
 
-def fidelityAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+def overlapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@native_word_second_nonorthogonal) (Realization signature) Unit Unit where
   unitName := `D5.S3.Quantum.AURICOmega.NativeHurwitzMinimax.native_word_second_nonorthogonal.audit
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.NativeHurwitzMinimax.overlapSource
@@ -60,7 +59,7 @@ def fidelityAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨overlapSource⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ x word => (star x * wordAction word (wordAction word x)).re) (fun e => nomatch e))
+  readout := some (realize signature (fun _ x image => (star x * image).re) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -73,7 +72,7 @@ def fidelityAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       path := #["body", "arg", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["arg", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
