@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/FiniteGateOrbit/Covering.mem_orbit_iff`
 
 *Acknowledgement.* The Omega Institute (2026). *Quantum Geometry, §16.3, Finite Gate Words and Three-Dimensional Polytope Approximation*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/a26b31804da6167c59890a752a1be9d0d476d074/books/quantum-geometry/en/ch16-s08-finite-gate-polytopes.md>.
 
-*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834>.
+*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834v1>.
 
 *Acknowledgement.* Brett Giles and Peter Selinger (2019). *Remarks on Matsumoto and Amano's normal form for single-qubit Clifford+T operators*. DOI: [10.48550/arXiv.1312.6584](https://doi.org/10.48550/arXiv.1312.6584). URL: <https://arxiv.org/abs/1312.6584v2>.
 
@@ -32,7 +32,7 @@ Lean statement: `D5/S3/Geometry/FiniteGateOrbit/Covering.first_arrivals`
 
 *Acknowledgement.* The Omega Institute (2026). *Quantum Geometry, §16.3, Finite Gate Words and Three-Dimensional Polytope Approximation*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/a26b31804da6167c59890a752a1be9d0d476d074/books/quantum-geometry/en/ch16-s08-finite-gate-polytopes.md>.
 
-*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834>.
+*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834v1>.
 
 *Acknowledgement.* Brett Giles and Peter Selinger (2019). *Remarks on Matsumoto and Amano's normal form for single-qubit Clifford+T operators*. DOI: [10.48550/arXiv.1312.6584](https://doi.org/10.48550/arXiv.1312.6584). URL: <https://arxiv.org/abs/1312.6584v2>.
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Geometry/FiniteGateOrbit/Covering.orbit_count`
 
 *Acknowledgement.* The Omega Institute (2026). *Quantum Geometry, §16.3, Finite Gate Words and Three-Dimensional Polytope Approximation*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/a26b31804da6167c59890a752a1be9d0d476d074/books/quantum-geometry/en/ch16-s08-finite-gate-polytopes.md>.
 
-*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834>.
+*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834v1>.
 
 *Acknowledgement.* Brett Giles and Peter Selinger (2019). *Remarks on Matsumoto and Amano's normal form for single-qubit Clifford+T operators*. DOI: [10.48550/arXiv.1312.6584](https://doi.org/10.48550/arXiv.1312.6584). URL: <https://arxiv.org/abs/1312.6584v2>.
 
@@ -68,7 +68,7 @@ Lean statement: `D5/S3/Geometry/FiniteGateOrbit/Covering.coveringRadius_eq`
 
 *Acknowledgement.* The Omega Institute (2026). *Quantum Geometry, §16.3, Finite Gate Words and Three-Dimensional Polytope Approximation*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/a26b31804da6167c59890a752a1be9d0d476d074/books/quantum-geometry/en/ch16-s08-finite-gate-polytopes.md>.
 
-*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834>.
+*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834v1>.
 
 *Acknowledgement.* Brett Giles and Peter Selinger (2019). *Remarks on Matsumoto and Amano's normal form for single-qubit Clifford+T operators*. DOI: [10.48550/arXiv.1312.6584](https://doi.org/10.48550/arXiv.1312.6584). URL: <https://arxiv.org/abs/1312.6584v2>.
 
@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Geometry/FiniteGateOrbit/Covering.closedBall_subset_hull`
 
 *Acknowledgement.* The Omega Institute (2026). *Quantum Geometry, §16.3, Finite Gate Words and Three-Dimensional Polytope Approximation*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/a26b31804da6167c59890a752a1be9d0d476d074/books/quantum-geometry/en/ch16-s08-finite-gate-polytopes.md>.
 
-*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834>.
+*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834v1>.
 
 *Acknowledgement.* Brett Giles and Peter Selinger (2019). *Remarks on Matsumoto and Amano's normal form for single-qubit Clifford+T operators*. DOI: [10.48550/arXiv.1312.6584](https://doi.org/10.48550/arXiv.1312.6584). URL: <https://arxiv.org/abs/1312.6584v2>.
 
@@ -104,7 +104,7 @@ Lean statement: `D5/S3/Geometry/FiniteGateOrbit/Covering.exact_margins`
 
 *Acknowledgement.* The Omega Institute (2026). *Quantum Geometry, §16.3, Finite Gate Words and Three-Dimensional Polytope Approximation*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/a26b31804da6167c59890a752a1be9d0d476d074/books/quantum-geometry/en/ch16-s08-finite-gate-polytopes.md>.
 
-*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834>.
+*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834v1>.
 
 *Acknowledgement.* Brett Giles and Peter Selinger (2019). *Remarks on Matsumoto and Amano's normal form for single-qubit Clifford+T operators*. DOI: [10.48550/arXiv.1312.6584](https://doi.org/10.48550/arXiv.1312.6584). URL: <https://arxiv.org/abs/1312.6584v2>.
 
@@ -122,7 +122,7 @@ Lean statement: `D5/S3/Geometry/FiniteGateOrbit/Covering.wrapping_thresholds`
 
 *Acknowledgement.* The Omega Institute (2026). *Quantum Geometry, §16.3, Finite Gate Words and Three-Dimensional Polytope Approximation*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/a26b31804da6167c59890a752a1be9d0d476d074/books/quantum-geometry/en/ch16-s08-finite-gate-polytopes.md>.
 
-*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834>.
+*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834v1>.
 
 *Acknowledgement.* Brett Giles and Peter Selinger (2019). *Remarks on Matsumoto and Amano's normal form for single-qubit Clifford+T operators*. DOI: [10.48550/arXiv.1312.6584](https://doi.org/10.48550/arXiv.1312.6584). URL: <https://arxiv.org/abs/1312.6584v2>.
 

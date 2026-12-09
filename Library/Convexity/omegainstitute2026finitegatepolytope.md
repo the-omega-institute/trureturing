@@ -12,20 +12,28 @@ license: citation-only
 triage: anchor
 ---
 
+<!-- GID: D5/L/Convexity/omegainstitute2026finitegatepolytope -->
 # Fixed-state orbit and convex hull
 
-Section 16.3, items 1–4 and Figure 16 Panel II, supplies the alphabet, the
-north-pole initial condition, the budget convention, the Euclidean convex
-hull, and the worst closest-state angle. The (H) action exchanges the
-(X) and (Z) coordinates and negates (Y). The (T) action rotates (X,Y)
-through (pi/4) about (Z).
+## Verified locator
+
+Section 16.3, items 1–4, defines the alphabet, fixed initial state, word
+budget, Euclidean convex hull, and worst closest-state angle. Figure 16,
+Panel II, gives 19 reachable states and a covering radius of 47.27° in
+the length-six example.
+[Pinned section, items 1–4](https://github.com/the-omega-institute/trureturing-books/blob/a26b31804da6167c59890a752a1be9d0d476d074/books/quantum-geometry/en/ch16-s08-finite-gate-polytopes.md#L33-L60)
+
+## Correspondence with the finite gate orbit
+
+On Bloch coordinates, H exchanges X and Z and negates Y. The T action
+rotates (X,Y) through π/4 about Z.
 
 The exact signed support table and the two least wrapping budgets are
 derived from this orbit. The related cyclic six-axis margin treats a
 different family with absolute projections and a real axis parameter.
 
 Matsumoto and Amano establish an operator normal form and count unitaries
-by (T)-count in Section 4. Giles and Selinger give a (T)-optimal
-operator synthesis result in Sections 2–3 of their revised paper. The
-state orbit here identifies words by their action on the north pole and
-charges one step for each (H) and each (T).
+by T-count in Section 5. Giles and Selinger establish T-optimality in
+Section 3 and give an exact synthesis algorithm in Section 5 of their
+revised paper. The state orbit identifies words by their action on the
+north pole and charges one step for each H and each T.

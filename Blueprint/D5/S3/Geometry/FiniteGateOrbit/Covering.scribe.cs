@@ -6,11 +6,11 @@ internal sealed class CoveringDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/FiniteGateOrbit/Covering";
     private static readonly LibraryNoteRef Chapter =
-        LibraryNoteRef.Create("D5/L/Geometry/omegainstitute2026finitegatepolytope");
+        LibraryNoteRef.Create("D5/L/Convexity/omegainstitute2026finitegatepolytope");
     private static readonly LibraryNoteRef MatsumotoAmano =
-        LibraryNoteRef.Create("D5/L/Quantum/matsumotoamano2008cliffordt");
+        LibraryNoteRef.Create("D5/L/LieTheory/matsumotoamano2008cliffordt");
     private static readonly LibraryNoteRef GilesSelinger =
-        LibraryNoteRef.Create("D5/L/Quantum/gilesselinger2019normalform");
+        LibraryNoteRef.Create("D5/L/LieTheory/gilesselinger2019normalform");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact finite H,T state-orbit covering",
