@@ -6,16 +6,14 @@
    utility: none
    digest: Rank-preserving Gram factors of flat real product densities. -/
 
+import D5.S3.Quantum.Foundation.RealGramFeatureMap
 import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.LinearAlgebra.Matrix.Rank
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open Matrix
 
-open Module
 open scoped MatrixOrder RealInnerProductSpace
 
 namespace D5.S3.Quantum.Foundation.FlatRealCompositionGram
@@ -121,25 +119,23 @@ of that matrix, using orthonormal coordinates on its column range. -/
 theorem exists_rank_gram {ι ρ : Type*} [Fintype ι] [Fintype ρ] (G : Matrix ρ ι ℝ) :
     ∃ H : Matrix (Fin G.rank) ι ℝ, Hᵀ * H = Gᵀ * G := by
   classical
-  let toEuclidean := (WithLp.linearEquiv 2 ℝ (ρ → ℝ)).symm
-  let W := G.mulVecLin.range.map toEuclidean.toLinearMap
-  have hcard : finrank ℝ W = G.rank :=
-    (Submodule.equivMapOfInjective toEuclidean.toLinearMap toEuclidean.injective
-      G.mulVecLin.range).finrank_eq.symm
-  let basis : OrthonormalBasis (Fin G.rank) ℝ W :=
-    (stdOrthonormalBasis ℝ W).reindex (finCongr hcard)
-  let column (i : ι) : W := ⟨toEuclidean (G.col i), by
-    refine ⟨G.col i, ⟨Pi.single i 1, ?_⟩, rfl⟩
-    exact G.mulVec_single_one i⟩
-  let H : Matrix (Fin G.rank) ι ℝ := fun k i => basis.repr (column i) k
+  let column (i : ι) : EuclideanSpace ℝ ρ := WithLp.toLp 2 (G.col i)
+  have hRank (n : ℕ) (x : Fin n → ι) : (Matrix.gram ℝ (column ∘ x)).rank ≤ G.rank := by
+    have hGram : Matrix.gram ℝ (column ∘ x) = (Gᵀ * G).submatrix x x := by
+      ext i j
+      simp only [Matrix.gram_apply, Function.comp_apply, column, EuclideanSpace.inner_toLp_toLp,
+        star_trivial, Matrix.submatrix_apply, Matrix.mul_apply, Matrix.transpose_apply,
+        Matrix.col_apply, dotProduct]
+      exact Finset.sum_congr rfl (fun _ _ => mul_comm _ _)
+    rw [hGram, ← Matrix.rank_transpose_mul_self G]
+    exact Matrix.rank_submatrix_le _ x x
+  obtain ⟨φ, hφ⟩ := RealGramFeatureMap.exists_euclidean_of_gram_rank_le column G.rank hRank
+  let H : Matrix (Fin G.rank) ι ℝ := fun k i => φ i k
   refine ⟨H, ?_⟩
   ext i j
-  have he := basis.repr.inner_map_map (column j) (column i)
-  change ⟪basis.repr (column j), basis.repr (column i)⟫ =
-    ⟪toEuclidean (G.col j), toEuclidean (G.col i)⟫ at he
-  simp only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct] at he
-  simp only [Matrix.mul_apply, Matrix.transpose_apply]
-  exact he
+  change (∑ k, φ i k * φ j k) = ∑ k, G k i * G k j
+  simpa only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct, column,
+    Matrix.col_apply] using hφ j i
 
 /-- A flat positive semidefinite matrix has an exact Gram representation in its rank,
 with the original product norm identity. -/

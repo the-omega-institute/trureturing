@@ -7,7 +7,7 @@
    digest: Finite Gram rank at most r is equivalent to a feature map into Euclidean r-space. -/
 
 import D5.S3.Quantum.AURICOmega.TernaryComparisonGroup
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
+import D5.S3.Quantum.Foundation.RealGramFeatureMap
 import Mathlib.Analysis.InnerProductSpace.Reproducing
 
 /-! Finite-rank feature maps for the reading of a ternary comparison structure.
@@ -57,49 +57,6 @@ private theorem posSemidef_scalarKernel {M : Type*} (k : M → M → ℝ)
     rw [hsymm (x j) (x i)]
     ring
 
-/-- A map into Euclidean `e`-space is carried, with the same Gram kernel, into Euclidean
-`r`-space for any `r ≥ e` by appending zero coordinates. -/
-private theorem exists_euclidean_of_le {M : Type*} {e r : ℕ}
-    (v : M → EuclideanSpace ℝ (Fin e)) (h : e ≤ r) :
-    ∃ φ : M → EuclideanSpace ℝ (Fin r), ∀ x y : M, ⟪φ x, φ y⟫_ℝ = ⟪v x, v y⟫_ℝ := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le h
-  refine ⟨fun y => WithLp.toLp 2 (Fin.append (v y).ofLp 0), fun x y => ?_⟩
-  simp only [PiLp.inner_apply, Fin.sum_univ_add, Fin.append_left, Fin.append_right,
-    Pi.zero_apply, inner_zero_left, Finset.sum_const_zero, add_zero]
-
-/-- If all finite Gram matrices of a map into a real inner product space have rank at most `r`,
-the same Gram kernel is realized by a map into Euclidean `r`-space. -/
-private theorem exists_euclidean_of_gram_rank_le {M E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] (ψ : M → E) (r : ℕ)
-    (hrank : ∀ (n : ℕ) (x : Fin n → M), (Matrix.gram ℝ (ψ ∘ x)).rank ≤ r) :
-    ∃ φ : M → EuclideanSpace ℝ (Fin r), ∀ x y : M, ⟪φ x, φ y⟫_ℝ = ⟪ψ x, ψ y⟫_ℝ := by
-  classical
-  have hbound : ∀ (n : ℕ) (x : Fin n → M), LinearIndependent ℝ (ψ ∘ x) → n ≤ r := by
-    intro n x hx
-    have hdet := (Matrix.det_gram_ne_zero_iff_linearIndependent (𝕜 := ℝ)).mpr hx
-    have hunit : IsUnit (Matrix.gram ℝ (ψ ∘ x)) :=
-      (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hdet)
-    simpa [Matrix.rank_of_isUnit _ hunit] using hrank n x
-  let P : ℕ → Prop := fun d => ∃ x : Fin d → M, LinearIndependent ℝ (ψ ∘ x)
-  have hP0 : P 0 := ⟨Fin.elim0, linearIndependent_empty_type⟩
-  obtain ⟨xs, hxs⟩ : P (Nat.findGreatest P r) := Nat.findGreatest_spec (Nat.zero_le r) hP0
-  have hspan : ∀ y : M, ψ y ∈ Submodule.span ℝ (Set.range (ψ ∘ xs)) := by
-    intro y
-    by_contra hy
-    have hli : LinearIndependent ℝ (ψ ∘ Fin.snoc xs y) := by
-      rw [Fin.comp_snoc]
-      exact linearIndependent_finSnoc.mpr ⟨hxs, hy⟩
-    exact Nat.findGreatest_is_greatest (Nat.lt_succ_self _) (hbound _ _ hli) ⟨_, hli⟩
-  set U := Submodule.span ℝ (Set.range (ψ ∘ xs))
-  have : FiniteDimensional ℝ U := FiniteDimensional.span_of_finite ℝ (Set.finite_range _)
-  have hU : Module.finrank ℝ U ≤ r :=
-    (finrank_range_le_card (R := ℝ) (ψ ∘ xs)).trans
-      ((Fintype.card_fin _).trans_le (Nat.findGreatest_le r))
-  let b := stdOrthonormalBasis ℝ U
-  obtain ⟨φ, hφ⟩ := exists_euclidean_of_le (fun y => b.repr ⟨ψ y, hspan y⟩) hU
-  refine ⟨φ, fun x y => ?_⟩
-  rw [hφ, b.repr.inner_map_map, Submodule.coe_inner]
-
 /-- For the reading of a ternary comparison structure, every finite Gram matrix has rank at most
 `r` if and only if the reading is the Gram kernel of a map into Euclidean `r`-space. -/
 theorem gramRankLE_iff_hasFeatureRank {M : Type*} (C : TernaryComparison M) (r : ℕ) :
@@ -113,13 +70,14 @@ theorem gramRankLE_iff_hasFeatureRank {M : Type*} (C : TernaryComparison M) (r :
       intro x y
       rw [← RKHS.kernel_inner, RKHS.OfKernel.kernel_ofKernel]
       simp [scalarKernel, C.kappa_symm y x]
-    obtain ⟨φ, hφ⟩ := exists_euclidean_of_gram_rank_le ψ r fun n x => by
-      have hG : Matrix.gram ℝ (ψ ∘ x) = Matrix.of fun i j => C.kappa (x i) (x j) := by
-        ext i j
-        simp [Matrix.gram_apply, hψ]
-      rw [hG]
-      exact h n x
-    exact ⟨φ, fun x y => by rw [hφ, hψ]⟩
+    obtain ⟨φ, hφ⟩ := Foundation.RealGramFeatureMap.exists_euclidean_of_gram_rank_le ψ r
+      fun n x => by
+        have hG : Matrix.gram ℝ (ψ ∘ x) = Matrix.of fun i j => C.kappa (x i) (x j) := by
+          ext i j
+          simp [Matrix.gram_apply, hψ]
+        rw [hG]
+        exact h n x
+    exact ⟨φ, fun x y => ((hφ x y).trans (hψ x y)).symm⟩
   · rintro ⟨φ, hφ⟩ n x
     have hG : (Matrix.of fun i j : Fin n => C.kappa (x i) (x j)) = Matrix.gram ℝ (φ ∘ x) := by
       ext i j
