@@ -15,18 +15,15 @@ internal sealed class PositiveWeightConeCriterionDocument : IScribeDocumentDefin
                 H("Strict lifts throughout a positive cone"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("For a fixed matrix A and a finite family of vectors vᵢ, every "
-                        + "strictly positive combination of the vᵢ has a strictly positive lift through A "
-                        + "exactly when the unweighted sum has a strictly positive lift and each vᵢ has "
-                        + "a nonnegative lift.")),
+                    Paragraph(Text("Let A be a matrix with finite row and column sets over an "
+                        + "ordered field, and let the vectors vᵢ form a nonempty finite family. "
+                        + "Every strictly positive weighted sum of the vᵢ has a strictly positive "
+                        + "lift through A exactly when the unweighted sum has a strictly positive lift "
+                        + "and each vᵢ has a nonnegative lift.")),
                     Paragraph(Text("A Farkas separator for one vᵢ makes the pairing negative when "
                         + "its weight is sufficiently large and all other weights are one. Conversely, "
                         + "multiply the strict lift of the sum by the minimum weight and add the "
-                        + "nonnegative lifts of the remaining coordinate contributions.")),
-                    Paragraph(Text("In the weighted cube equations, rescaling the exterior basis turns "
-                        + "the squared axis weights into the parameters. This criterion reduces the "
-                        + "corresponding lower-layer check with a fixed one-dimensional closed space "
-                        + "to finitely many coordinate directions."))),
+                        + "nonnegative lifts of the remaining coordinate contributions."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(
