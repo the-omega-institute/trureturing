@@ -10,7 +10,7 @@ internal sealed class DoilyOptimalAssignmentsDocument : IScribeDocumentDefinitio
     private static readonly LibraryNoteRef Muller = LibraryNoteRef.Create(
         "D5/L/QuantumContext/mullersanigagiorgettideboutrayholweck2022doilies");
     private static readonly LibraryNoteRef Li = LibraryNoteRef.Create(
-        "D5/L/liguptaganesh2026hyperbolicquadric");
+        "D5/L/LinearAlgebra/liguptaganesh2026hyperbolicquadric");
 
     private static Formula ClassificationStatement
     {
