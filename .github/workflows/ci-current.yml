@@ -302,6 +302,7 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
+          mise -q -C Meta/inspector-manifests install http:trureturing-compiled-judge-runtime
           admission=$(mise -q -C Meta/current-admission exec http:trureturing-admission -- /usr/bin/which trureturing-admission)
           TRURETURING_SOURCE_ADMISSION="$admission" mise -C Meta/local-gate exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current prerequisite
       - id: omega_headers
@@ -611,6 +612,7 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
+          mise -q -C Meta/inspector-manifests install http:trureturing-compiled-judge-runtime
           admission=$(mise -q -C Meta/current-admission exec http:trureturing-admission -- /usr/bin/which trureturing-admission)
           scribe=$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- /usr/bin/which trureturing-scribe)
           program=$(mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
