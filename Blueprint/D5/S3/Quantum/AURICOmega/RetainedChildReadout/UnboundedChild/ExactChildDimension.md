@@ -20,3 +20,5 @@ Here k and h are natural numbers. The table p(k) is the real cast of rationalTab
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/ExactChildDimension.exact_child_dimension`
 - Dependency: [D5/S3/Quantum/AURICOmega/RetainedChildReadout/DensityReading](../DensityReading.md)
+- Dependency: [D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/RankLowerBound](RankLowerBound.md)
+- Dependency: [D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/SymmetricFamily](SymmetricFamily.md)
