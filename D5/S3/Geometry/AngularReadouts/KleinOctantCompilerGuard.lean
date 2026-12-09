@@ -92,6 +92,13 @@ private theorem encoded (a : Source) : List.ofFn a.data=fileBits (matrix a) := b
   simp only [List.flatten_flatten,List.map_ofFn]
   rfl
 
+/-- Physical occurrence bits are ordered by clause, variable, then negative and positive sign. -/
+theorem source_bits (f : Matrix c n) : List.ofFn (source f).data =
+    (List.ofFn fun i => (List.ofFn fun j => [f i j false,f i j true]).flatten).flatten := by
+  have e := encoded (source f)
+  rw [matrix_source] at e
+  exact e
+
 private theorem maskPositive {k : ℕ} (s : Mask k) : 0<full s ↔ ∃ j, s j=true := by
   constructor
   · intro pos

@@ -94,7 +94,7 @@ private theorem many_run (n : ℕ) (xs : Word) :
       change b=false at res
       subst b
       have e := exec_whileCounter_failure j item ctr (by rw [put]; exact run)
-      simp only [SAT.readMany,h] 
+      simp only [SAT.readMany,h]
       exact ⟨_,_,by change _+10*0≤_; change t+10*0≤_ at lim; omega,e,rfl⟩
     | some q =>
       obtain ⟨v,ys⟩ := q
