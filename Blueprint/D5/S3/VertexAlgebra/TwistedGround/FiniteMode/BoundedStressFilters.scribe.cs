@@ -8,6 +8,10 @@ internal sealed class BoundedStressFiltersDocument : IScribeDocumentDefinition
         "Shifted Hilbert Heat Shell Filters",
         H("Shifted Hilbert Heat Shell Filters"),
         Blocks(
+            Describe.Lean(DescribeId.Create("coeff-norm-bound"),
+                DeclarationHandle.Create("D5/S3/VertexAlgebra/TwistedGround/FiniteMode/BoundedStressFilters.coeff_norm_bound"),
+                H("Operator norm from diagonal coefficients"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A continuous linear operator with diagonal coefficients of absolute value at most M in a complex Hilbert basis has operator norm at most M. The proof applies coordinatewise norm monotonicity in the Hilbert basis representation."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("complex-multiplier-coeff"),
                 DeclarationHandle.Create("D5/S3/VertexAlgebra/TwistedGround/FiniteMode/BoundedStressFilters.complex_multiplier_coeff"),
                 H("Actual whole-space complex diagonal action"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
