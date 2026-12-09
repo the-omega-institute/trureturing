@@ -1,0 +1,166 @@
+{
+  "base": "d0367829bb5c83fe5c877fa6e459d789e72c7156",
+  "retired": "b532a6c6a5d4dde912c4334268a30a492f4871d4",
+  "selected": "0fe536d4a02894d7b69cd7ebd7fcf52b04273669",
+  "tree": "cd49e6e4244752166ea9297edb9dbbb830463fa8",
+  "source": "https://github.com/the-omega-institute/trureturing/actions/runs/48434775057/job/148770540383",
+  "first_push": "https://github.com/the-omega-institute/trureturing/actions/runs/48029113861/job/147352167907",
+  "profile": "0123792065553614f168b66fd30f34aaccb83ef14ef33f68c6f09f9c4c84be0f",
+  "pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "coordinates": {
+    "capability-proof": [
+      [
+        "CS7036",
+        13,
+        27
+      ]
+    ],
+    "banned-api-proof": [
+      [
+        "RS0030",
+        10,
+        9
+      ],
+      [
+        "RS0030",
+        11,
+        13
+      ],
+      [
+        "RS0030",
+        12,
+        13
+      ],
+      [
+        "RS0030",
+        13,
+        13
+      ],
+      [
+        "RS0030",
+        14,
+        13
+      ],
+      [
+        "RS0030",
+        15,
+        13
+      ],
+      [
+        "RS0030",
+        16,
+        13
+      ],
+      [
+        "RS0030",
+        17,
+        13
+      ],
+      [
+        "RS0030",
+        20,
+        9
+      ],
+      [
+        "RS0030",
+        21,
+        9
+      ],
+      [
+        "RS0030",
+        22,
+        9
+      ],
+      [
+        "RS0030",
+        23,
+        9
+      ],
+      [
+        "RS0030",
+        24,
+        9
+      ],
+      [
+        "RS0030",
+        25,
+        9
+      ],
+      [
+        "RS0030",
+        26,
+        9
+      ],
+      [
+        "RS0030",
+        27,
+        9
+      ],
+      [
+        "RS0030",
+        28,
+        9
+      ],
+      [
+        "RS0030",
+        29,
+        9
+      ],
+      [
+        "RS0030",
+        30,
+        9
+      ],
+      [
+        "RS0030",
+        31,
+        9
+      ],
+      [
+        "RS0030",
+        32,
+        9
+      ],
+      [
+        "RS0030",
+        33,
+        9
+      ],
+      [
+        "RS0030",
+        34,
+        9
+      ],
+      [
+        "RS0030",
+        35,
+        9
+      ],
+      [
+        "RS0030",
+        36,
+        9
+      ],
+      [
+        "RS0030",
+        37,
+        9
+      ],
+      [
+        "RS0030",
+        9,
+        9
+      ]
+    ]
+  },
+  "pattern": "tools/tests/CompileFailProof/**/*.json",
+  "path": "tools/tests/CompileFailProof/packages.lock.json",
+  "historical": "b4a851c0b2fe852856388ead447e16a9b8ba13f25389c89b261f1a1c4fd1ec01",
+  "generated_from": "tools/tests/BannedApiCompileFailProof/packages.lock.json",
+  "issued": "88a924ca40b4b0444dc1da500f960c91733807b1f6111067c21db5944cf83170"
+}
