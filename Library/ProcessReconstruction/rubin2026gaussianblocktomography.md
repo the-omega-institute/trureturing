@@ -73,3 +73,21 @@ The first coordinate uses single-copy measurements. The second
 uses the accepted one-particle states within each block.
 [Weyl covariance estimate](https://arxiv.org/html/2611.13428v3#S6)
 · [Bounded-block qudit tomography](https://arxiv.org/html/2609.10514v2)
+
+## Shrinking occupation bands
+
+When all canonical occupations lie in $[p,Cp]$ for fixed $C$ and
+$1/m\leq p\leq1/(4C)$, the copy bound for an unknown Bogoliubov basis is
+$O_C(m^3/(\epsilon^2\min\{\sqrt{k},1/p\}))$. For instance $p=m^{-3/4}$
+and $k=m$ give $O(m^{5/2}/\epsilon^2)$, improving the direct fixed-gap
+conversion on this band. The minimax rate for the band remains open.
+[Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1875)
+
+After choosing the reference frame, a phase rotation on one copy
+reverses its pairing matrix. Balanced mixing of the two copies
+retains the ordinary occupation matrix and cancels the pairing.
+The frame estimate makes the resulting state close in trace distance
+to the input. Each measurement setting acts on disjoint unions of
+mode groups. Their one-particle readout and the bounded-block qudit
+Frobenius estimate determine the assigned blocks of the ordinary
+occupation matrix. [Qudit second-moment bound](https://arxiv.org/html/2609.10514v2#S2)

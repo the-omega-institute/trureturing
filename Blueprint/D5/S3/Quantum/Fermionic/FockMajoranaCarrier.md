@@ -22,6 +22,8 @@ The even Majorana bilinears provide covariance coordinates for Gaussian state re
 
 For cold Gaussian states with pairing, a constant-accuracy covariance estimate selects a pure Gaussian reference with vacuum probability bounded below when the sum of the canonical occupations is bounded. The vacuum-to-two-particle column and the one-particle block recover the two-form and positive operator in an exterior-power reconstruction. The resulting trace-distance sample order is m³ / (ε² min(√k, m)) on this class when it contains the cold number-conserving hard family.
 
+If the canonical occupations lie in [p, Cp] for fixed C, with 1/m ≤ p ≤ 1/(4C), a phase rotation and balanced mixing on pairs of copies remove the pairing in an estimated frame. Local one-particle readouts on disjoint mode groups then give a trace-distance sample upper bound of order m³ / (ε² min(√k, 1/p)).
+
 **Definition 1.2 (Number parity as an operator power).**
 
 $$\forall N \in \mathit{Nat},\; \mathrm{numberParity}\left(N\right) = \operatorname{NormedSpace}.\operatorname{exp}\left(\operatorname{SMul}.\operatorname{smul}\left(\operatorname{Real}.\operatorname{pi} \cdot \operatorname{Complex}.\operatorname{I}, \mathrm{numberOperator}\left(N\right)\right)\right)$$
