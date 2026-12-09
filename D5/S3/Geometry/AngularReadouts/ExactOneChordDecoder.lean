@@ -29,32 +29,46 @@ theorem values_encode (E : Edges n) (p : Perm n) (ok : Supported E p) :
     have h : (extra E).idxOf e<rank E := List.idxOf_lt_length_of_mem he
     simp [guess,h,encode,hit]
 
-/-- For each column read the row of a recovered entry equal to one. A final check validates the whole candidate. -/
+/-- Read the first marked row in each column; a final validation handles malformed columns. -/
+def rowMap (marked : Cell n → Bool) (j : Fin n) : Fin n :=
+  ((List.finRange n).find? fun i => marked (i,j)).getD j
+
+theorem rowMap_exact (marked : Cell n → Bool) (q : Fin n → Fin n)
+    (correct : ∀ e, marked e=decide (q e.2=e.1)) : rowMap marked=q := by
+  funext j
+  simp only [rowMap,correct]
+  cases h : (List.finRange n).find? (fun i => decide (q j=i)) with
+  | none =>
+    have bad := List.find?_eq_none.mp h (q j) (List.mem_finRange _)
+    simp at bad
+  | some i =>
+    have selected : decide (q j=i)=true := List.find?_some (p := fun i : Fin n => decide (q j=i)) h
+    exact (of_decide_eq_true selected).symm
+
+/-- Read a Boolean matching entry from the ordered edge list and its aligned values. -/
+def markedAt {W : Type*} [One W] [BEq W] (es : List (Cell n)) (values : List W) (e : Cell n) : Bool :=
+  e∈es && values[es.idxOf e]?==some 1
+
+theorem markedAt_exact {W : Type*} [Semiring W] [Nontrivial W] [DecidableEq W] (es : List (Cell n))
+    (q : Fin n → Fin n) (e : Cell n) :
+    markedAt es (es.map fun d => (if q d.2=d.1 then (1:W) else 0)) e=decide (e∈es ∧ q e.2=e.1) := by
+  by_cases he : e∈es
+  · have hi := List.idxOf_lt_length_of_mem he
+    by_cases eq : q e.2=e.1 <;> simp [markedAt,he,eq,List.getElem?_eq_getElem hi,List.getElem_idxOf hi]
+  · simp [markedAt,he]
+
 def candidate (E : Edges n) (bits : Fin (rank E) → Bool) : Fin n → Fin n :=
-  let es := cells E
-  let zs := values E bits
-  fun j => ((List.finRange n).find? fun i => (i,j)∈es && zs[es.idxOf (i,j)]?==some 1).getD j
+  rowMap (markedAt (cells E) (values E bits))
 
 theorem candidate_encode (E : Edges n) (p : Perm n) (ok : Supported E p) :
     candidate E (encode E p)=p := by
-  funext j
   unfold candidate
   rw [values_encode E p ok]
-  have test (i : Fin n) : (decide ((i,j)∈cells E) && ((List.map (hit p) (cells E))[(cells E).idxOf (i,j)]?==some 1))
-      =decide (p j=i) := by
-    by_cases mem : (i,j)∈cells E
-    · have hi := List.idxOf_lt_length_of_mem mem
-      by_cases eq : p j=i <;> simp [mem,eq,hit,List.getElem?_eq_getElem hi,List.getElem_idxOf hi]
-    · have ne : p j≠i := by rintro rfl; exact mem ((mem_cells ..).mpr (ok j))
-      simp [mem,ne]
-  simp only [test]
-  cases h : (List.finRange n).find? (fun i => decide (p j=i)) with
-  | none =>
-    have bad := List.find?_eq_none.mp h (p j) (List.mem_finRange _)
-    simp at bad
-  | some i =>
-    have selected : decide (p j=i)=true := List.find?_some (p := fun i : Fin n => decide (p j=i)) h
-    exact (of_decide_eq_true selected).symm
+  apply rowMap_exact
+  intro e
+  rw [show (cells E).map (hit p)=(cells E).map (fun d => if p d.2=d.1 then (1:ℤ) else 0) from rfl,markedAt_exact]
+  apply decide_eq_decide.mpr
+  exact ⟨And.right,fun eq => ⟨(mem_cells ..).mpr (by simpa [eq] using ok e.2),eq⟩⟩
 
 def decode (E : Edges n) (bits : Fin (rank E) → Bool) : Option (Fin n → Fin n) :=
   let f := candidate E bits
