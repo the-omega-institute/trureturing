@@ -63,3 +63,11 @@ $$
 There are only eleven exterior labels, of which 4+d are already passive facet apices. The number of available actives is at most 7-d. The inequality 8+d > 7-d excludes every supported tetrahedron, contrary to the nonzero triple evaluations. The hypothetical 22-vertex detector does not exist.
 
 The final-branch proof, complete dependency-chain audit, and independent exact certificate replays are published in the research request. Lean formalization is a subsequent task.
+
+## The wheel obstruction at twenty-three vertices
+
+The possibility of a twenty-three-vertex detector remains open. In its rank-two flat-five branch, the rank-five double-cup complement has eleven labels and a two-dimensional restriction kernel (N) on each detecting torus. The ten-defect graph (G594) is the pentagonal wheel with an isolated label. It is excluded by combining four paired families of proper eight-vertex carriers. [Reduction to four families](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7552419714)
+
+Two proper torus graphs on a shared eight-label set have connected spanning intersection. Each graph omits four edges of the complete graph and has minimum degree four. These facts rule out both a disconnected partition with parts of size at least two and an isolated vertex. Along the path of paired families, a rim label omitted by the middle family is an exchanged endpoint of both neighboring families. It has at least four neighbors in their shared eight-label set in each graph, so the two neighbor sets intersect. The resulting common edge aligns the two primitives at the missing rim label, giving one gauge for (N) on the ten labels outside the isolate.
+
+Eight-label injectivity and the necessary coface constraints in this gauge reduce the 155 rational face profiles to ten. Exact checks on these ten use the old graph-cycle equations and the rational period constraints of all selected torus faces and forced source triangles. Every profile fails. [Common gauge proof, independent audit, and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7553150284)
