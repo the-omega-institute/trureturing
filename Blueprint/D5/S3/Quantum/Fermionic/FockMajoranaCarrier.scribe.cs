@@ -19,13 +19,14 @@ internal sealed class FockMajoranaCarrierDocument : IScribeDocumentDefinition
                 "The even Majorana bilinears provide covariance coordinates for Gaussian "
                 + "state reconstruction. Rubin's highest-weight measurement recovers these "
                 + "coordinates without bias when its outcomes include the Weyl correction. "
-                + "A fixed mixing channel with an isotropic Gaussian ancilla transports "
-                + "near-vacuum hard inputs to a family with covariance gap c. For m modes "
+                + "For number-conserving Gaussian inputs, dual RSK identifies the "
+                + "highest-weight distribution of a block with the shape of a Bernoulli "
+                + "matrix. A chain count bounds the block Fisher information. For m modes "
                 + "and measurements on at most k fresh copies per round, a local inverse "
-                + "trace-distance estimate then preserves a sample lower bound of order "
-                + "m³ / ((1 + mc) min(√k, m) ε²) when 0 < c ≤ 1/2 and ε is at most "
-                + "an absolute constant divided by √(1 + mc). The Gaussian block-tomography "
-                + "Library entry records the proof and its precision window.")),
+                + "trace-distance estimate gives a sample lower bound of order "
+                + "m³ / (ε² min(k, √((1 + mc)k), m)) when the covariance gap satisfies "
+                + "0 < c ≤ 1/2 and ε is at most an absolute constant divided by √(1 + mc). "
+                + "The Gaussian block-tomography Library entry gives the analytic proof and its scope.")),
             Paragraph(Text(
                 "For cold Gaussian states with pairing, a constant-accuracy covariance "
                 + "estimate selects a pure Gaussian reference with vacuum probability "

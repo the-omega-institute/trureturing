@@ -8,7 +8,7 @@ on:
       mode:
         description: Project seed for Release verification
         type: choice
-        options: [complete, partial, none, legacy, auto, release, parallel, compile-only]
+        options: [complete, partial, none, auto, release, parallel, compile-only]
         required: true
       volume_test_id:
         description: Shared identifier for two verification snapshots using reusable physical volumes
@@ -68,7 +68,7 @@ jobs:
       (github.ref_protected && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests') &&
        ((contains(fromJSON('["auto","release","parallel"]'), inputs.mode) && needs.parallel-compile.result == 'success' &&
          (inputs.mode == 'auto' || needs.parallel-compile.outputs.seed == inputs.mode)) ||
-        (!contains(fromJSON('["auto","release","parallel","compile-only"]'), inputs.mode) && vars.LEAN_CACHE_SHARDS_REF == github.ref_name && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != '')))
+        (contains(fromJSON('["complete","partial","none"]'), inputs.mode) && vars.LEAN_CACHE_SHARDS_REF == github.ref_name && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != '')))
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     outputs:
@@ -213,7 +213,7 @@ jobs:
         run: |
           [[ -z "$RETIRE_VOLUME_TAG" || -n "$VOLUME_TEST_ID" ]]
           case "$SHARD_HANDOFF" in
-            release|parallel|auto|complete|legacy) [[ -z "$CHECKPOINT_RUN" && "$CHECKPOINT_SECONDS" == 0 ]] ;;
+            release|parallel|auto|complete) [[ -z "$CHECKPOINT_RUN" && "$CHECKPOINT_SECONDS" == 0 ]] ;;
             none|partial)
               [[ "$CHECKPOINT_SECONDS" =~ ^(0|[1-9][0-9]{0,4})$ && "$CHECKPOINT_SECONDS" -lt 21600 ]]
               [[ -z "$CHECKPOINT_RUN" || ( "$CHECKPOINT_RUN" =~ ^[1-9][0-9]*$ && "$CHECKPOINT_RUN" != "$GITHUB_RUN_ID" ) ]]
@@ -247,7 +247,7 @@ jobs:
         run: |
           test -f Meta/analysis-cache-keys/mise.toml
           mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
       - id: elan
         if: steps.entry.outputs.hit == 'true' && steps.keys.outputs.elan_key != ''
         continue-on-error: true
@@ -325,24 +325,11 @@ jobs:
           TEST_ID: ${{ inputs.volume_test_id }}
         run: |
           set -o pipefail
-          gh release download "$CURRENT_TAG" --repo "$GITHUB_REPOSITORY" --pattern manifest.json --dir "$RUNNER_TEMP/retirement"
-          PYTHONPATH=tools/scripts/worktree python3 - <<'PYTHON' | tee "$RUNNER_TEMP/retirement/retry.log"
-          import json
-          import os
-          from pathlib import Path
-          import lean_cache_release as release
-          import lean_release_volume_remote as volumes
-
-          env = os.environ
-          current = json.loads((Path(env["RUNNER_TEMP"]) / "retirement/manifest.json").read_bytes())
-          expected = {"schema": "lean-release-seed-v6", "source_ref": env["GITHUB_REF"],
-                      "producer_commit_sha": env["GITHUB_SHA"], "volume_test_id": env["TEST_ID"],
-                      "workflow_run_id": env["GITHUB_RUN_ID"], "workflow_run_attempt": env["GITHUB_RUN_ATTEMPT"]}
-          if any(current.get(key) != value for key, value in expected.items()):
-              raise ValueError("successor manifest differs from this verification publication")
-          volumes.retire_verification(release, current["partition"], current["cache_key"], env["CURRENT_TAG"],
-                                      current, env["PREVIOUS_TAG"], release.operation_deadline())
-          PYTHON
+          mkdir -p "$RUNNER_TEMP/retirement"
+          MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
+            mise -C Meta/verification-indexed-runtime exec http:trureturing-compiler-cache -- \
+              /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication recheck-verification-retirement \
+              "$CURRENT_TAG" "$PREVIOUS_TAG" "$TEST_ID" | tee "$RUNNER_TEMP/retirement/retry.log"
           sed -n 's/^LEAN_CACHE_VOLUME-RETIRE //p' "$RUNNER_TEMP/retirement/retry.log" |
             jq -e -s --arg old "$PREVIOUS_TAG" --arg new "$CURRENT_TAG" \
               'length == 1 and (.[0] | .status == "already-retired" and .tag == $old and .retained_tag == $new and .reclaimed_payload_bytes == 0)'
@@ -381,8 +368,6 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
       - name: Install the pinned Lean toolchain installer and Elan
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -415,19 +400,26 @@ jobs:
           done
       - name: Install the pinned compiler cache tools
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
         with:
           version: '2026.11.12'
           sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
-          install_args: 'http:trureturing-compiler-cache http:chrono-cache'
+          working_directory: Meta/verification-indexed-runtime
+          install_args: http:trureturing-compiler-cache
+          env: false
           cache: false
       - name: Restore from Release assets
         run: |
           test ! -e .lake/build
+          targets=()
           if [[ "$RESTORE" == scoped ]]; then
-            export LEAN_CACHE_TARGETS=D5.S0.Tower.GoldenGapWord
+            targets+=(D5.S0.Tower.GoldenGapWord)
           fi
-          env -u GITHUB_ACTIONS -u ACTIONS_RUNTIME_TOKEN -u ACTIONS_CACHE_URL -u ACTIONS_RESULTS_URL \
-            make lean-cache-from-github-without-mathlib
+            MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
+            mise -C Meta/verification-indexed-runtime exec http:trureturing-compiler-cache -- \
+              /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication restore-workflow-indexed \
+              "$GITHUB_WORKSPACE" "$LEAN_CACHE_TAG" "${targets[@]}"
           test -s .lake/build/lib/lean/D5/S0/Tower/GoldenGapWord.olean
           test ! -e .lake/build/stratalint/raw-lean-report.json
           shopt -s nullglob dotglob
