@@ -28,11 +28,11 @@ internal sealed class SequentialRestrictionDocument : IScribeDocumentDefinition
         var one = D(1);
         var pair = All("i", Seq(Mathbb, Grp(V("N"))), Imp(Lt(i, n), All("k", Seq(Mathbb, Grp(V("N"))),
             Imp(And(Lt(k, n), Lt(i, k)), Eq(Res(Inter(X(i), X(k)), X(i), R(i)),
-                Res(Inter(X(i), X(k)), X(k), R(k))))));
+                Res(Inter(X(i), X(k)), X(k), R(k)))))));
         var attach = All("t", Seq(Mathbb, Grp(V("N"))), Imp(And(Le(one, t), Lt(Seq(t, Plus, one), n)),
             Seq(Inter(X(t), U(t)), Sp, Neq, Sp, Emptyset)));
         var preservation = All("j", Seq(Mathbb, Grp(V("N"))), Imp(And(Le(one, j), Le(j, n)),
-            All("i", Seq(Mathbb, Grp(V("N"))), Imp(Lt(i, j), Eq(Res(X(i), U(j), E(j)), R(i)))));
+            All("i", Seq(Mathbb, Grp(V("N"))), Imp(Lt(i, j), Eq(Res(X(i), U(j), E(j)), R(i))))));
         var overlap = All("j", Seq(Mathbb, Grp(V("N"))), Imp(And(Le(one, j), Lt(j, n)),
             Eq(Res(Inter(U(j), X(j)), U(j), E(j)), Res(Inter(U(j), X(j)), X(j), R(j)))));
         var statement = All("V", V("Type"), All("R", Call("RestrictionSystem", V("V")),
@@ -41,7 +41,7 @@ internal sealed class SequentialRestrictionDocument : IScribeDocumentDefinition
             All("r", Seq(Forall, Sp, i, Sp, F.Lt, Sp, n, Comma, Sp, Call("Data", V("R"), X(i))),
                 Imp(Seq(Neg, Sp, Call("WeakGammaCycle", V("H"))),
                 Imp(All("i", Seq(Mathbb, Grp(V("N"))), Imp(Lt(i, n), Seq(X(i), Sp, InMacro, Sp, V("H")))),
-                Imp(pair, Imp(attach, And(preservation, overlap))))))))));
+                Imp(pair, Imp(attach, And(preservation, overlap)))))))))));
         return DocumentDefinition.Create(ScribeNode.Create(
             "Conditional binary merging preserves all finite prefix marginals over gamma-acyclic scopes.",
             H("Sequential preservation in a restriction system"),
