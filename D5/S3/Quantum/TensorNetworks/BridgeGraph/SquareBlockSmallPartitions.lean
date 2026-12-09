@@ -4,9 +4,11 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Square Cartesian partitions through four blocks and the sharp five-by-six bound. -/
+   digest: Classify square Cartesian partitions through five nonempty blocks. -/
 
 module
+
+import D5.S3.Quantum.TensorNetworks.BridgeGraph.FiveSquareNonspanning
 
 public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 public import Mathlib.Data.Fin.SuccPred
@@ -141,53 +143,69 @@ private theorem full_short_side {X Y : Type*} {A : Finset X} {B : Finset Y}
   omega
 
 open scoped Classical in
+private theorem restrict_strip_right {X Y : Type*} {A : Finset X} {B : Finset Y} {k : ℕ}
+    {I : Fin (k + 1) → Finset X} {J : Fin (k + 1) → Finset Y}
+    (hI : ∀ t, I t ⊆ A) (hJ : ∀ t, J t ⊆ B)
+    (he : ∀ t, (I t).card = (J t).card)
+    (hc : ∀ x ∈ A, ∀ y ∈ B, ∃! t, x ∈ I t ∧ y ∈ J t)
+    (t : Fin (k + 1)) (ht : I t = A) :
+    ∃ C ⊆ B, C.card = A.card ∧ Tiles A (B \ C) k := by
+  classical
+  refine ⟨J t, hJ t, by rw [← he t, ht], I ∘ t.succAbove, J ∘ t.succAbove,
+    fun s => hI _, ?_, fun s => he _, ?_⟩
+  · intro s y hy
+    refine mem_sdiff.mpr ⟨hJ _ hy, ?_⟩
+    intro hyt
+    have hn : (I (t.succAbove s)).Nonempty := card_pos.mp (by rw [he]; exact card_pos.mpr ⟨y, hy⟩)
+    obtain ⟨x, hx⟩ := hn
+    exact Fin.succAbove_ne t s ((hc x (hI _ hx) y (hJ _ hy)).unique
+      ⟨hx, hy⟩ ⟨ht ▸ hI _ hx, hyt⟩)
+  · intro x hx y hy
+    obtain ⟨s, hs, hu⟩ := hc x hx y (mem_sdiff.mp hy).1
+    have hst : s ≠ t := fun e => (mem_sdiff.mp hy).2 (e ▸ hs.2)
+    obtain ⟨r, rfl⟩ := Fin.exists_succAbove_eq hst
+    exact ⟨r, hs, fun r' hr' => Fin.succAbove_right_injective (hu _ hr')⟩
+
+open scoped Classical in
+private theorem restore_strip_right {X Y : Type*} {A : Finset X} {B : Finset Y} {k : ℕ} :
+    (∃ C ⊆ B, C.card = A.card ∧ Tiles A (B \ C) k) → Tiles A B (k + 1) := by
+  classical
+  rintro ⟨C, hC, heq, I, J, hI, hJ, he, hc⟩
+  refine ⟨Fin.cases A I, Fin.cases C J, ?_, ?_, ?_, ?_⟩
+  · intro t
+    refine Fin.cases ?_ (fun s => ?_) t
+    · simp
+    · simpa using hI s
+  · intro t
+    refine Fin.cases ?_ (fun s => ?_) t
+    · simpa using hC
+    · simpa using (hJ s).trans (sdiff_subset (s := B) (t := C))
+  · intro t
+    refine Fin.cases ?_ (fun s => ?_) t
+    · simpa using heq.symm
+    · simpa using he s
+  · intro x hx y hy
+    by_cases h : y ∈ C
+    · refine ⟨0, by simpa using And.intro hx h, ?_⟩
+      intro t
+      refine Fin.cases (by simp) (fun s hs => ?_) t
+      exact ((mem_sdiff.mp (hJ s (by simpa using hs.2))).2 h).elim
+    · obtain ⟨s, hs, hu⟩ := hc x hx y (mem_sdiff.mpr ⟨hy, h⟩)
+      refine ⟨s.succ, by simpa using hs, ?_⟩
+      intro t
+      refine Fin.cases (fun ht => ?_) (fun r hr => ?_) t
+      · exact (h (by simpa using ht.2)).elim
+      · exact congrArg Fin.succ (hu r (by simpa using hr))
+
+open scoped Classical in
 private theorem strip_right {X Y : Type*} {A : Finset X} {B : Finset Y} {k : ℕ}
     (hk : k + 1 ≤ 4) (hA : A.Nonempty) (hlt : A.card < B.card) :
     Tiles A B (k + 1) ↔ ∃ C ⊆ B, C.card = A.card ∧ Tiles A (B \ C) k := by
   classical
-  constructor
-  · rintro ⟨I, J, hI, hJ, he, hc⟩
-    obtain ⟨t, ht⟩ := full_short_side hk hA hlt hI hJ he hc
-    refine ⟨J t, hJ t, by rw [← he t, ht], I ∘ t.succAbove, J ∘ t.succAbove,
-      fun s => hI _, ?_, fun s => he _, ?_⟩
-    · intro s y hy
-      refine mem_sdiff.mpr ⟨hJ _ hy, ?_⟩
-      intro hyt
-      have hn : (I (t.succAbove s)).Nonempty := card_pos.mp (by rw [he]; exact card_pos.mpr ⟨y, hy⟩)
-      obtain ⟨x, hx⟩ := hn
-      exact Fin.succAbove_ne t s ((hc x (hI _ hx) y (hJ _ hy)).unique
-        ⟨hx, hy⟩ ⟨ht ▸ hI _ hx, hyt⟩)
-    · intro x hx y hy
-      obtain ⟨s, hs, hu⟩ := hc x hx y (mem_sdiff.mp hy).1
-      have hst : s ≠ t := fun e => (mem_sdiff.mp hy).2 (e ▸ hs.2)
-      obtain ⟨r, rfl⟩ := Fin.exists_succAbove_eq hst
-      exact ⟨r, hs, fun r' hr' => Fin.succAbove_right_injective (hu _ hr')⟩
-  · rintro ⟨C, hC, heq, I, J, hI, hJ, he, hc⟩
-    refine ⟨Fin.cases A I, Fin.cases C J, ?_, ?_, ?_, ?_⟩
-    · intro t
-      refine Fin.cases ?_ (fun s => ?_) t
-      · simp
-      · simpa using hI s
-    · intro t
-      refine Fin.cases ?_ (fun s => ?_) t
-      · simpa using hC
-      · simpa using (hJ s).trans (sdiff_subset (s := B) (t := C))
-    · intro t
-      refine Fin.cases ?_ (fun s => ?_) t
-      · simpa using heq.symm
-      · simpa using he s
-    · intro x hx y hy
-      by_cases h : y ∈ C
-      · refine ⟨0, by simpa using And.intro hx h, ?_⟩
-        intro t
-        refine Fin.cases (by simp) (fun s hs => ?_) t
-        exact ((mem_sdiff.mp (hJ s (by simpa using hs.2))).2 h).elim
-      · obtain ⟨s, hs, hu⟩ := hc x hx y (mem_sdiff.mpr ⟨hy, h⟩)
-        refine ⟨s.succ, by simpa using hs, ?_⟩
-        intro t
-        refine Fin.cases (fun ht => ?_) (fun r hr => ?_) t
-        · exact (h (by simpa using ht.2)).elim
-        · exact congrArg Fin.succ (hu r (by simpa using hr))
+  refine ⟨?_, restore_strip_right⟩
+  rintro ⟨I, J, hI, hJ, he, hc⟩
+  obtain ⟨t, ht⟩ := full_short_side hk hA hlt hI hJ he hc
+  exact restrict_strip_right hI hJ he hc t ht
 
 private theorem tiles_square {X Y : Type*} {A : Finset X} {B : Finset Y}
     (he : A.card = B.card) (k : ℕ) : Tiles A B (k + 1) := by
@@ -329,6 +347,76 @@ public theorem small_budget_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y
         (max (Fintype.card X) (Fintype.card Y)) := by
   rw [← tiles_univ_iff, tiles_budget_iff k hfour _ _ univ_nonempty univ_nonempty]
   simp
+
+private theorem tiles_five_sorted {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
+    [Nonempty X] (hab : Fintype.card X ≤ Fintype.card Y) :
+    Tiles (univ : Finset X) (univ : Finset Y) 5 ↔
+      Fintype.card X = Fintype.card Y ∨
+      (Fintype.card X < Fintype.card Y ∧
+        BudgetFits 4 (min (Fintype.card X) (Fintype.card Y - Fintype.card X))
+          (max (Fintype.card X) (Fintype.card Y - Fintype.card X))) ∨
+      (∃ d > 0, (Fintype.card X = 5 * d ∧ Fintype.card Y = 6 * d) ∨
+        (Fintype.card X = 6 * d ∧ Fintype.card Y = 7 * d)) := by
+  classical
+  let A : Finset X := univ
+  let B : Finset Y := univ
+  have ha : 0 < Fintype.card X := Fintype.card_pos
+  by_cases heq : Fintype.card X = Fintype.card Y
+  · exact ⟨fun _ => Or.inl heq, fun _ => tiles_square (by simpa using heq) 4⟩
+  have hlt : Fintype.card X < Fintype.card Y := lt_of_le_of_ne hab heq
+  have remainder (C : Finset Y) (hC : C ⊆ B) (he : C.card = A.card) :
+      Tiles A (B \ C) 4 ↔
+        BudgetFits 4 (min (Fintype.card X) (Fintype.card Y - Fintype.card X))
+          (max (Fintype.card X) (Fintype.card Y - Fintype.card X)) := by
+    have hcard : (B \ C).card = Fintype.card Y - Fintype.card X := by
+      rw [card_sdiff_of_subset hC, he]
+      simp [A, B]
+    rw [tiles_budget_iff 4 (by decide) A (B \ C) (card_pos.mp (by simpa [A] using ha))
+      (card_pos.mp (by omega)), hcard]
+    simp [A]
+  constructor
+  · rintro ⟨I, J, hI, hJ, he, hc⟩
+    by_cases hspan : ∃ t, I t = A
+    · obtain ⟨t, ht⟩ := hspan
+      obtain ⟨C, hC, hsize, hp⟩ := restrict_strip_right hI hJ he hc t ht
+      exact Or.inr (Or.inl ⟨hlt, (remainder C hC hsize).1 hp⟩)
+    · let n := Fintype.card (RectangularBlockPartition.Active J)
+      have hn : n ≤ 5 := by
+        simpa [n] using Fintype.card_subtype_le (fun t : Fin 5 => (J t).Nonempty)
+      have hsize (t : Fin 5) : (I t).card < Fintype.card X := by
+        have hne : I t ≠ A := fun h => hspan ⟨t, h⟩
+        simpa [A] using card_lt_card (ssubset_of_subset_ne (hI t) hne)
+      have hcover (x : X) (y : Y) : ∃! t, x ∈ I t ∧ y ∈ J t :=
+        hc x (mem_univ _) y (mem_univ _)
+      have result := (FiveSquareNonspanning.nonspanning_iff (T := Fin 5) ha hlt n hn).1
+        ⟨I, J, fun t => ⟨he t, hsize t⟩, hcover, rfl⟩
+      exact Or.inr (Or.inr result.2.2)
+  · rintro (he | ⟨_, hp⟩ | hdims)
+    · exact (heq he).elim
+    · obtain ⟨C, hC, hsize⟩ := exists_subset_card_eq (show A.card ≤ B.card by simpa [A, B] using hab)
+      exact restore_strip_right ⟨C, hC, hsize, (remainder C hC hsize).2 hp⟩
+    · obtain ⟨I, J, hsize, hcover, _⟩ :=
+        (FiveSquareNonspanning.nonspanning_iff (T := Fin 5) ha hlt 5 (by decide)).2
+          ⟨rfl, by simp, hdims⟩
+      exact ⟨I, J, fun _ => subset_univ _, fun _ => subset_univ _, fun t => (hsize t).1,
+        fun x _ y _ => hcover x y⟩
+
+/-- At budget five, the sorted dimensions are equal, pass the four-block test after
+removing a full shorter-side square, or belong to one of the two nonspanning families. -/
+public theorem budget_five_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
+    [Nonempty X] [Nonempty Y] :
+    let a := min (Fintype.card X) (Fintype.card Y)
+    let b := max (Fintype.card X) (Fintype.card Y)
+    HasPartition.{u,v,w} X Y 5 ↔
+      a = b ∨ (a < b ∧ BudgetFits 4 (min a (b - a)) (max a (b - a))) ∨
+      (∃ d > 0, (a = 5 * d ∧ b = 6 * d) ∨ (a = 6 * d ∧ b = 7 * d)) := by
+  dsimp only
+  rw [← tiles_univ_iff]
+  rcases le_total (Fintype.card X) (Fintype.card Y) with h | h
+  · rw [min_eq_left h, max_eq_right h]
+    exact tiles_five_sorted h
+  · rw [min_eq_right h, max_eq_left h, tiles_swap]
+    exact tiles_five_sorted h
 
 /-- The book's five-by-six square-block routing partition attains the minimum of five. -/
 public theorem minimum_five {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
