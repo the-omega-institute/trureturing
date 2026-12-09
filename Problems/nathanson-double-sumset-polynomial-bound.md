@@ -27,7 +27,7 @@ The proposed public result is the conjunction of these two propositions, in orde
 
 ## Motivation
 
-The proposed settling GID is `D5/S3/Arith/Additive/NathansonDoubleSumsetPolynomialBound.result`, with admission as an open-problem resolution under #42067. The proposed primary bibliography note uses `nathanson2025sumsets` and Scribe reference `D5/L/ArithUnits/nathanson2025sumsets`. [Issue #42067](https://github.com/the-omega-institute/trureturing/issues/42067) · [Primary journal article](https://doi.org/10.1007/s10474-025-01559-7)
+The proposed settling GID is `D5/S3/Arith/Additive/NathansonDoubleSumsetPolynomialBound.result`, with admission as an open-problem resolution under #42067. The proposed primary bibliography note uses `nathanson2025sumsets` and Scribe reference `D5/L/Convexity/nathanson2025sumsets`. [Issue #42067](https://github.com/the-omega-institute/trureturing/issues/42067) · [Primary journal article](https://doi.org/10.1007/s10474-025-01559-7)
 
 ## Gap
 

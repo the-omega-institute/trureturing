@@ -9,7 +9,7 @@ internal sealed class NathansonDoubleSumsetPolynomialBoundDocument : IScribeDocu
     private const string Result = "D5/S3/Arith/Additive/NathansonDoubleSumsetPolynomialBound.result";
     private const string ProblemSlug = "nathanson-double-sumset-polynomial-bound";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/ArithUnits/nathanson2025sumsets");
+        LibraryNoteRef.Create("D5/L/Convexity/nathanson2025sumsets");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Every admissible ordinary and restricted double-sumset size has a realization in [0, 32k⁴].",
