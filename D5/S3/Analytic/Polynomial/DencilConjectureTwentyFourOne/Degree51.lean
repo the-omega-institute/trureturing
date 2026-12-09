@@ -5,13 +5,13 @@
    anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne.dencil_conjecture_24_1; instance=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne/Degree51.degree_51_checked
    digest: Discharge the degree-51 checker obligation for Dencil Conjecture 24.1. -/
-import D5.S3.Analytic.Polynomial.DencilEndpointPackedReplay
+import D5.S3.Analytic.Polynomial.DencilEndpointStagedBatch
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem degree_51_checked : checkEndpointMinimum 51 8 = true := by
-  dencil_packed_check 51 8
+  dencil_staged_check 51 8
 
 end D5.S3.Analytic.Polynomial.DencilEndpointMinimum
