@@ -276,27 +276,49 @@ section
 private def residualFactor (r : ℕ) (hr : r ≤ 4) : Matrix (Fin 4) (Fin 3 × Fin r) ℝ :=
   factor (by decide : 3 ≤ 4) hr
 
-private def residualPurity : ℕ → ℝ
-  | 0 => 0
-  | 1 => 3
-  | 2 => 10
-  | 3 => 21
-  | _ => 36
+private def residualPurity (r : ℕ) : ℝ := 2 * (r : ℝ)^2 + r
 
-private def rowCounts : ℕ → Fin 4 → ℝ
-  | 0 => ![0,0,0,0]
-  | 1 => ![1,1,1,0]
-  | 2 => ![2,2,1,1]
-  | 3 => ![3,2,2,2]
-  | _ => ![3,3,3,3]
+/-- The selected right coordinates omit distinct output rows under reversal. -/
+private def omittedRows (r : ℕ) (hr : r ≤ 4) : Finset (Fin 4) :=
+  Finset.univ.map ((Fin.castLEEmb hr).trans Fin.revPerm.toEmbedding)
+
+private def rowCounts (r : ℕ) (hr : r ≤ 4) (a : Fin 4) : ℝ :=
+  (r : ℝ) - if a ∈ omittedRows r hr then 1 else 0
+
+private def lastColumnSign (a : Fin 4) : ℝ :=
+  if a.val < 2 then -1 else 1
+
+/-- Left multiplication by the last quaternion unit reverses the coordinates,
+with minus signs on the scalar and first imaginary coordinates. -/
+private theorem last_left_unit_coordinates (q : ℍ[ℝ]) (a : Fin 4) :
+    coordinates (basisUnit (Fin.last 3) * q) a = lastColumnSign a * coordinates q a.rev := by
+  have hk : basisUnit (Fin.last 3) = (⟨0, 0, 0, 1⟩ : ℍ[ℝ]) := by
+    ext <;> norm_num [basisUnit, QuaternionAlgebra.equivTuple_symm_apply, Pi.single_apply, Fin.last]
+  rw [hk]
+  fin_cases a <;>
+    norm_num [coordinates, Quaternion.re_mul, Quaternion.imI_mul, Quaternion.imJ_mul,
+      Quaternion.imK_mul, lastColumnSign, Fin.rev]
 
 private theorem last_left_column_product (j a b : Fin 4) :
     rightSlice j a (Fin.last 3) * rightSlice j b (Fin.last 3) =
       if a = b then (if a = j.rev then 1 else 0) else 0 := by
-  fin_cases j <;> fin_cases a <;> fin_cases b <;>
-    norm_num [rightSlice, factor, QuaternionAlgebra.equivTuple_symm_apply, Pi.single_apply,
-      Quaternion.re_mul, Quaternion.imI_mul, Quaternion.imJ_mul, Quaternion.imK_mul,
-      Fin.last, Fin.rev]
+  have hcol (i : Fin 4) :
+      rightSlice j i (Fin.last 3) = lastColumnSign i * (Pi.single j (1 : ℝ) : Fin 4 → ℝ) i.rev := by
+    change coordinates (basisUnit (Fin.last 3) * basisUnit j) i = _
+    rw [last_left_unit_coordinates, coordinates.apply_symm_apply]
+  have heq (i : Fin 4) : i.rev = j ↔ i = j.rev := by
+    constructor <;> intro h <;> simpa using congrArg Fin.rev h
+  simp only [hcol, Pi.single_apply, heq]
+  by_cases hab : a = b
+  · subst b
+    by_cases ha : a = j.rev
+    · simp only [ite_true, ha, mul_one, lastColumnSign]
+      split <;> norm_num
+    · simp [ha]
+  · by_cases ha : a = j.rev
+    · have hb : b ≠ j.rev := fun h => hab (ha.trans h.symm)
+      simp [ha, hb, Ne.symm hb]
+    · simp [ha, hab]
 
 private theorem first_three_left_columns (j a b : Fin 4) :
     (∑ i : Fin 3, rightSlice j a i.castSucc * rightSlice j b i.castSucc) =
@@ -311,7 +333,7 @@ private theorem first_three_left_columns (j a b : Fin 4) :
 
 private theorem residual_row_gram (r : ℕ) (hr : r ≤ 4) :
     let G := residualFactor r hr
-    G * Gᵀ = Matrix.diagonal (rowCounts r) := by
+    G * Gᵀ = Matrix.diagonal (rowCounts r hr) := by
   dsimp only
   ext a b
   simp only [Matrix.mul_apply, Matrix.transpose_apply, Fintype.sum_prod_type]
@@ -321,11 +343,14 @@ private theorem residual_row_gram (r : ℕ) (hr : r ≤ 4) :
   simp only [first_three_left_columns]
   by_cases hab : a = b
   · subst b
-    simp only [ite_true, Matrix.diagonal_apply_eq]
-    interval_cases r <;>
-      simp only [Fin.sum_univ_zero, Fin.sum_univ_one, Fin.sum_univ_two,
-        Fin.sum_univ_three, Fin.sum_univ_four] <;>
-      fin_cases a <;> norm_num [Fin.rev, Fin.castLE, rowCounts]
+    simp only [ite_true, Matrix.diagonal_apply_eq, Finset.sum_sub_distrib, rowCounts]
+    have hindicator :
+        (∑ j : Fin r, if a = (Fin.castLE hr j).rev then (1 : ℝ) else 0) =
+          ∑ b ∈ omittedRows r hr, if a = b then 1 else 0 := by
+      rw [omittedRows, Finset.sum_map]
+      rfl
+    rw [hindicator]
+    simp
   · simp [hab]
 
 private theorem residual_gram_purity (r : ℕ) (hr : r ≤ 4) :
@@ -338,7 +363,21 @@ private theorem residual_gram_purity (r : ℕ) (hr : r ≤ 4) :
   rw [Matrix.mul_assoc, ← Matrix.mul_assoc G Gᵀ G, Matrix.trace_mul_comm,
     Matrix.mul_assoc (G * Gᵀ) G Gᵀ, residual_row_gram]
   simp only [Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal]
-  interval_cases r <;> norm_num [rowCounts, residualPurity, Fin.sum_univ_four]
+  let missing := omittedRows r hr
+  have hcard : missing.card = r := by simp [missing, omittedRows]
+  have hcount : (∑ a : Fin 4, if a ∈ missing then (1 : ℝ) else 0) = r := by
+    rw [← Finset.sum_filter]
+    simp [hcard]
+  have hsquare (a : Fin 4) :
+      rowCounts r hr a * rowCounts r hr a =
+        (r : ℝ)^2 + (1 - 2 * r) * (if a ∈ missing then 1 else 0) := by
+    by_cases ha : a ∈ missing <;> simp only [rowCounts, ← show missing = omittedRows r hr by rfl,
+      ha, ite_true, ite_false] <;> ring
+  change (∑ a : Fin 4, rowCounts r hr a * rowCounts r hr a) = residualPurity r
+  simp_rw [hsquare]
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, hcount]
+  simp [residualPurity]
+  ring
 
 private abbrev TripletState (ι : Type*) := Matrix (Fin 3 × ι) (Fin 3 × ι) ℝ
 

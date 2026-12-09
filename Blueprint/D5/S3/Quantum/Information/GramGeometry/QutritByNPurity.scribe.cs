@@ -24,8 +24,8 @@ internal sealed class QutritByNPurityDocument : IScribeDocumentDefinition
                     "After rescaling by 3n, each oriented two-plane of the first factor selects " +
                     "a real skew contraction. The squared Frobenius deficits form a positive " +
                     "semidefinite quadratic form on real three-space. In odd order the defect " +
-                    "is at least one on every unit direction. In order two modulo four, a signed " +
-                    "matching polynomial vanishes on the unit circle of each direction plane. " +
+                    "is at least one on every unit direction. When n is two modulo four, the signed " +
+                    "matching polynomial has at least one zero on the unit circle in every direction plane. " +
                     "Two orthogonal zero directions each lose at least two units.")),
                 Paragraph(Text(
                     "Write n = 4q + r. Use q full quaternion multiplication blocks and one " +
