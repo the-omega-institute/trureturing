@@ -330,19 +330,6 @@ public theorem small_budget_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y
   rw [← tiles_univ_iff, tiles_budget_iff k hfour _ _ univ_nonempty univ_nonempty]
   simp
 
-private def bookRows : Fin 5 → Finset (Fin 5) :=
-  ![{0, 1, 2}, {0, 1, 2}, {3, 4}, {3, 4}, {3, 4}]
-
-private def bookCols : Fin 5 → Finset (Fin 6) :=
-  ![{0, 1, 2}, {3, 4, 5}, {0, 1}, {2, 3}, {4, 5}]
-
-private theorem book_partition : Tiles (univ : Finset (Fin 5)) (univ : Finset (Fin 6)) 5 := by
-  refine ⟨bookRows, bookCols, fun _ => subset_univ _, fun _ => subset_univ _, by decide, ?_⟩
-  have covers : ∀ x y, ∃! t, x ∈ bookRows t ∧ y ∈ bookCols t := by
-    unfold ExistsUnique
-    decide
-  exact fun x _ y _ => covers x y
-
 /-- The book's five-by-six square-block routing partition attains the minimum of five. -/
 public theorem minimum_five {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
     (hX : Fintype.card X = 5) (hY : Fintype.card Y = 6) :
@@ -353,11 +340,19 @@ public theorem minimum_five {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
   · apply (tiles_univ_iff 5).1
     let ex : X ≃ Fin 5 := Fintype.equivFinOfCardEq hX
     let ey : Y ≃ Fin 6 := Fintype.equivFinOfCardEq hY
-    obtain ⟨I, J, _, _, he, hc⟩ := book_partition
-    refine ⟨fun t => (I t).map ex.symm.toEmbedding, fun t => (J t).map ey.symm.toEmbedding,
-      fun _ => subset_univ _, fun _ => subset_univ _, fun t => by simpa using he t, ?_⟩
+    let topRows : Finset (Fin 5) := {0, 1, 2}
+    let bottomRows : Finset (Fin 5) := {3, 4}
+    let rows : Fin 5 → Finset (Fin 5) := ![topRows, topRows, bottomRows, bottomRows, bottomRows]
+    let cols : Fin 5 → Finset (Fin 6) := ![{0, 1, 2}, {3, 4, 5}, {0, 1}, {2, 3}, {4, 5}]
+    have equalCards : ∀ t, (rows t).card = (cols t).card := by
+      decide +revert
+    have covers : ∀ x y, ∃! t, x ∈ rows t ∧ y ∈ cols t := by
+      unfold ExistsUnique
+      decide +revert
+    refine ⟨fun t => (rows t).map ex.symm.toEmbedding, fun t => (cols t).map ey.symm.toEmbedding,
+      fun _ => subset_univ _, fun _ => subset_univ _, fun t => by simpa using equalCards t, ?_⟩
     intro x _ y _
-    simpa using hc (ex x) (mem_univ _) (ey y) (mem_univ _)
+    simpa using covers (ex x) (ey y)
   · have : Nonempty X := Fintype.card_pos_iff.mp (by omega)
     have : Nonempty Y := Fintype.card_pos_iff.mp (by omega)
     intro k hp

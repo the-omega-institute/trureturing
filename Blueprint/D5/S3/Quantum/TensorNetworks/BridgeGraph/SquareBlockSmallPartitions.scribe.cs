@@ -22,9 +22,7 @@ internal sealed class SquareBlockSmallPartitionsDocument : IScribeDocumentDefini
                 DescribeId.Create("small-budget-iff"),
                 DeclarationHandle.Create(Owner + ".small_budget_iff"),
                 H("Classification through four blocks"),
-                StatementSource.FromAuthor(Disp(new Formula.Logic(
-                    Call("HasPartition", F.Id("X"), F.Id("Y"), F.Id("k")),
-                    FormulaLogicOperator.Iff, Call("BudgetFits", F.Id("k"), F.Id("a"), F.Id("b"))))),
+                StatementSource.FromAuthor(SmallBudgetFormula()),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
@@ -55,14 +53,7 @@ internal sealed class SquareBlockSmallPartitionsDocument : IScribeDocumentDefini
                 DescribeId.Create("minimum-five"),
                 DeclarationHandle.Create(Owner + ".minimum_five"),
                 H("The five-by-six minimum"),
-                StatementSource.FromAuthor(Disp(new Formula.Logic(
-                    Call("HasPartition", F.Id("X"), F.Id("Y"), F.D(5)),
-                    FormulaLogicOperator.And,
-                    new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("k"), F.Id("Nat"),
-                        new Formula.Logic(Call("HasPartition", F.Id("X"), F.Id("Y"), F.Id("k")),
-                            FormulaLogicOperator.Implies,
-                            new Formula.Relation(F.D(5), FormulaRelationOperator.LessThanOrEqual,
-                                F.Id("k"))))))),
+                StatementSource.FromAuthor(MinimumFiveFormula()),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
@@ -91,4 +82,52 @@ internal sealed class SquareBlockSmallPartitionsDocument : IScribeDocumentDefini
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
+
+    private static Formula SmallBudgetFormula()
+    {
+        var x = F.Id("X");
+        var y = F.Id("Y");
+        var k = F.Id("k");
+        var a = F.Id("a");
+        var b = F.Id("b");
+        var sorted = And(
+            new Formula.Relation(a, FormulaRelationOperator.Equal,
+                new Formula.Apply(Min, [Card(x), Card(y)])),
+            new Formula.Relation(b, FormulaRelationOperator.Equal,
+                new Formula.Apply(Max, [Card(x), Card(y)])));
+        var budget = new Formula.RelationChain(FormulaRelationOperator.LessThanOrEqual,
+            [F.D(1), k, F.D(4)]);
+        var assumptions = And(And(Call("Finite", x), Call("Finite", y)),
+            And(And(Call("Nonempty", x), Call("Nonempty", y)),
+                And(budget, sorted)));
+        var conclusion = new Formula.Logic(
+            Call("HasPartition", x, y, k), FormulaLogicOperator.Iff,
+            Call("BudgetFits", k, a, b));
+        var claim = new Formula.Logic(assumptions, FormulaLogicOperator.Implies, conclusion);
+        return Disp(All("X", F.Id("Type"), All("Y", F.Id("Type"),
+            All("k", F.Id("Nat"), All("a", F.Id("Nat"), All("b", F.Id("Nat"), claim))))));
+    }
+
+    private static Formula MinimumFiveFormula()
+    {
+        var x = F.Id("X");
+        var y = F.Id("Y");
+        var k = F.Id("k");
+        var assumptions = And(And(Call("Finite", x), Call("Finite", y)),
+            And(Equal(Card(x), F.D(5)), Equal(Card(y), F.D(6))));
+        var lowerBound = All("k", F.Id("Nat"), new Formula.Logic(
+            Call("HasPartition", x, y, k), FormulaLogicOperator.Implies,
+            new Formula.Relation(F.D(5), FormulaRelationOperator.LessThanOrEqual, k)));
+        var conclusion = And(Call("HasPartition", x, y, F.D(5)), lowerBound);
+        return Disp(All("X", F.Id("Type"), All("Y", F.Id("Type"),
+            new Formula.Logic(assumptions, FormulaLogicOperator.Implies, conclusion))));
+    }
+
+    private static Formula Card(Formula carrier) => Seq(Lvert, Sp, carrier, Rvert);
+
+    private static Formula And(Formula left, Formula right) =>
+        new Formula.Logic(left, FormulaLogicOperator.And, right);
+
+    private static Formula All(string name, Formula type, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
 }

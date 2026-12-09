@@ -8,7 +8,7 @@ For finite row and column sets X and Y, a partition consists of a finite label s
 
 **Theorem 1.1 (Classification through four blocks).**
 
-$$\operatorname{HasPartition}\left(X, Y, k\right) \Leftrightarrow \operatorname{BudgetFits}\left(k, a, b\right)$$
+$$\forall X \in Type,\; \forall Y \in Type,\; \forall k \in Nat,\; \forall a \in Nat,\; \forall b \in Nat,\; \left(\left(\operatorname{Finite}\left(X\right) \land \operatorname{Finite}\left(Y\right)\right) \land \left(\left(\operatorname{Nonempty}\left(X\right) \land \operatorname{Nonempty}\left(Y\right)\right) \land \left(1 \le k \le 4 \land \left(a = \min\left(\lvert X\rvert, \lvert Y\rvert\right) \land b = \max\left(\lvert X\rvert, \lvert Y\rvert\right)\right)\right)\right)\right) \Rightarrow \left(\operatorname{HasPartition}\left(X, Y, k\right) \Leftrightarrow \operatorname{BudgetFits}\left(k, a, b\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/TensorNetworks/BridgeGraph/SquareBlockSmallPartitions.small_budget_iff` (`✓ std3`). ∎
 
@@ -24,7 +24,7 @@ A block spanning all rows has a columns, disjoint from every other nonempty bloc
 
 **Theorem 1.2 (The five-by-six minimum).**
 
-$$\operatorname{HasPartition}\left(X, Y, 5\right) \land \left(\forall k \in Nat,\; \operatorname{HasPartition}\left(X, Y, k\right) \Rightarrow 5 \le k\right)$$
+$$\forall X \in Type,\; \forall Y \in Type,\; \left(\left(\operatorname{Finite}\left(X\right) \land \operatorname{Finite}\left(Y\right)\right) \land \left(\lvert X\rvert = 5 \land \lvert Y\rvert = 6\right)\right) \Rightarrow \left(\operatorname{HasPartition}\left(X, Y, 5\right) \land \left(\forall k \in Nat,\; \operatorname{HasPartition}\left(X, Y, k\right) \Rightarrow 5 \le k\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/TensorNetworks/BridgeGraph/SquareBlockSmallPartitions.minimum_five` (`✓ std3`). ∎
 
