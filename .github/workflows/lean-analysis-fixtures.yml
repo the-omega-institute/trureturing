@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - scoped-test-readers-dev
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'scoped-test-readers-dev' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -260,3 +261,118 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  scoped-test-readers-dev:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'scoped-test-readers-dev' &&
+      github.ref == 'refs/heads/integration-ci-scoped-test-readers-dev-d2967c97df-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [original, candidate, previous-content, previous-workspace, original-historical, candidate-historical]
+        runner: [ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 240
+    env:
+      SCOPED_TEST_CASE: ${{ matrix.variant }}
+      SCOPED_TEST_REFS: '{"base":"02bc76df98a0df5f92e9f9311ddda5a3dd7e9238","head":"d2967c97df2d9d1fc61218063f3fd4af1fbef28c","full":{"original":"02bc76df98a0df5f92e9f9311ddda5a3dd7e9238","candidate":"d2967c97df2d9d1fc61218063f3fd4af1fbef28c","previous-workspace":"6e95b8fc0f2e7bcce2a80f782c8b5bac82c8a07c","previous-content":"0f81e357bc75fd1a910e9999ca3ebccb22e235c3"},"cold":{"original":"589c465989b04f26bc7f978740e2b5b5e9e863df","candidate":"0ca8d714479598b086fa1abb8c97a2f78ca6264e","previous-workspace":"8ec84f125c0cc68ecac2556333a4eb8868b1d4f4","previous-content":"acfcec6d6c38cb2b8ee6f0e760bdc547e41f2f5d"}}'
+      TEST_HOST_CANDIDATE: '589c465989b04f26bc7f978740e2b5b5e9e863df'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/scoped-test-readers-dev
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/scoped-test-readers-dev/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '589c465989b04f26bc7f978740e2b5b5e9e863df'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check the runner and fixed host revision
+        run: |
+          case "$RUNNER_OS:$(uname -sm)" in
+            "Linux:Linux aarch64"|"macOS:Darwin arm64") ;;
+            *) exit 1 ;;
+          esac
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Supply GNU timeout on macOS
+        if: runner.os == 'macOS'
+        run: command -v gtimeout || brew install coreutils
+      - id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore pinned compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Fetch the four pinned hosts and prepare the actual Reg dependency
+        run: |
+          git fetch --no-tags --depth=2 origin 589c465989b04f26bc7f978740e2b5b5e9e863df 0ca8d714479598b086fa1abb8c97a2f78ca6264e 8ec84f125c0cc68ecac2556333a4eb8868b1d4f4 acfcec6d6c38cb2b8ee6f0e760bdc547e41f2f5d
+          lake -d Reg env true
+      - name: Run each real scoped Make test
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: scoped-test-readers-dev-${{ matrix.runner }}-${{ matrix.variant }}
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
