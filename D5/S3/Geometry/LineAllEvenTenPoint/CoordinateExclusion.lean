@@ -1,6 +1,6 @@
-/- GID: D5/S3/Geometry/LineAllEvenTenPoint
+/- GID: D5/S3/Geometry/LineAllEvenTenPoint/CoordinateExclusion
    generality: I
-   mirror-B: D5/B/S3/Geometry/LineAllEvenTenPoint
+   mirror-B: D5/B/S3/Geometry/LineAllEvenTenPoint/CoordinateExclusion
    mirror-E: none(waiver:real-affine-geometry)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
    utility: kind=none

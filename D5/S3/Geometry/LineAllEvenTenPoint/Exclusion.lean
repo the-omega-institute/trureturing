@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
    mirror-E: none(waiver:real-affine-geometry)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
-   utility: kind=numeric-reduction; basis=consumer=D5/S3/Geometry/LineAllEvenTenPoint.no_spanning_tenPoint_lineAllEven_fin3; premises=D5/S3/Geometry/LineAllEvenTenPoint/Exclusion.markedEightSchedule_has_checked_certificate
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Geometry/LineAllEvenTenPoint/CoordinateExclusion.no_spanning_tenPoint_lineAllEven_fin3; premises=D5/S3/Geometry/LineAllEvenTenPoint/Exclusion.markedEightSchedule_has_checked_certificate
    digest: Apply exact sweep coverage and determinant certificates to the product model of real three-space. -/
 import D5.S3.Geometry.LineAllEvenTenPoint.MarkedEightWithoutFour
 import D5.S3.Geometry.LineAllEvenTenPoint.MarkedRankedLift
