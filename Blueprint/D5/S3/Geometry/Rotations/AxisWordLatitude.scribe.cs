@@ -33,9 +33,9 @@ internal sealed class AxisWordLatitudeDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("exact-band"), DeclarationHandle.Create(
                 Prefix + "prescribed_axis_word"), H("Exact reachable colatitudes"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(
-                    LibraryNoteRef.Create("D5/L/Geometry/omegainstitute2026quantumgeometry"),
-                    LibraryNoteRef.Create("D5/L/Geometry/hamada2014twoaxisrotations"),
-                    LibraryNoteRef.Create("D5/L/Geometry/kapovichmillson1997sphericalpolygons")),
+                    LibraryNoteRef.Create("D5/L/LieTheory/omegainstitute2026quantumgeometry"),
+                    LibraryNoteRef.Create("D5/L/LieTheory/hamada2014twoaxisrotations"),
+                    LibraryNoteRef.Create("D5/L/Convexity/kapovichmillson1997sphericalpolygons")),
                 Blocks(
                     Paragraph(Text("For a unit input and a chronological list of unit axes, the "
                         + "recurrence and folded formula give the same ordered endpoint pair. Measure "

@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/Geometry/hamada2014twoaxisrotations -->
+<!-- GID: D5/L/LieTheory/hamada2014twoaxisrotations -->
 # Rotation factor counts for two axes
 
 The fixed-operator problem uses two axes and minimizes over factor lists. The

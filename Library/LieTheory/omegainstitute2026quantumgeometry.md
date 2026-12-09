@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/Geometry/omegainstitute2026quantumgeometry -->
+<!-- GID: D5/L/LieTheory/omegainstitute2026quantumgeometry -->
 # Quantum Geometry axis circles
 
 The prescribed-word theorem uses the same full axis circles and Euclidean

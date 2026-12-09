@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/Geometry/kapovichmillson1997sphericalpolygons -->
+<!-- GID: D5/L/Convexity/kapovichmillson1997sphericalpolygons -->
 # Spherical polygon side lengths
 
 Section 8 describes the side-length image for spherical polygons. This is the
