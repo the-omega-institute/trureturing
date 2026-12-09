@@ -40,6 +40,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CliquePolynomial/FaalStability.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/teimoori-faal-2026-b-restricted-clique-real-stability-necessity` (refuted) by `D5/S3/Combinatorics/Graph/CliquePolynomial/FaalStability.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"teimoori-faal-2026-b-restricted-clique-real-stability-necessity","declaration_gid":"D5/S3/Combinatorics/Graph/CliquePolynomial/FaalStability.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. DOI: [10.48550/arXiv.2602.24151](https://doi.org/10.48550/arXiv.2602.24151). URL: <https://arxiv.org/abs/2602.24151v1>.

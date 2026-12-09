@@ -77,7 +77,10 @@ internal sealed class FaalStabilityDocument : IScribeDocumentDefinition
                         + "on an r-connected, K_{r+3}-free, nonchordal graph. For every r ≥ 1 the join "
                         + "of a four-cycle with a complete graph on max(r − 2, 0) vertices gives such a "
                         + "graph when one cycle vertex is marked. See "), Ref(NonStable + "result"), Text("."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("teimoori-faal-2026-b-restricted-clique-real-stability-necessity"),
+                    ResolutionKind.Refuted))),
         []));
 
     private static Formula Classification()
