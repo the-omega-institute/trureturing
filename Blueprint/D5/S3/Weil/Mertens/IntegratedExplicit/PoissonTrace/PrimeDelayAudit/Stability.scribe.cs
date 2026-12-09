@@ -18,9 +18,9 @@ internal sealed class StabilityDocument : IScribeDocumentDefinition
         Describe.Lean(
             DescribeId.Create("prime-ordinal-stability-thirteen"),
             DeclarationHandle.Create("D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/PrimeDelayAudit/Stability.stable_at_thirteen"),
-            H("Sharper error bound at prime thirteen"),
+            H("Sharper uniform bound from prime thirteen"),
             StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(),
-            Blocks(Paragraph(Text("At prime thirteen the constant is 4.785."))),
+            Blocks(Paragraph(Text("The same constant 4.785 bounds the reconstruction error for every real parameter p at least thirteen. The residual bound decreases as the reciprocal square-root parameter decreases."))),
             DescribeRole.Theorem))));
 }

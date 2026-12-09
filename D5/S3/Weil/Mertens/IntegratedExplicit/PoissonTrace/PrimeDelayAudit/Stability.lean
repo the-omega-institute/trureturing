@@ -79,11 +79,13 @@ theorem eleven_uniform_constant (p : ℝ) (hp : 11 ≤ p) :
   refine ⟨bound.1, bound.2.trans_lt ?_⟩
   norm_num [inverseBound, residual, upper]
 
-theorem thirteen_uniform_constant :
-    residual (1 / Real.sqrt 13) < 1 ∧ inverseBound (1 / Real.sqrt 13) < 4785/1000 := by
+theorem thirteen_uniform_constant (p : ℝ) (hp : 13 ≤ p) :
+    residual (1 / Real.sqrt p) < 1 ∧ inverseBound (1 / Real.sqrt p) < 4785/1000 := by
   let upper : ℝ := 277350099/1000000000
-  have small := reciprocal_sqrt_bound 13 upper (by norm_num) (by norm_num [upper])
-    (by norm_num [upper])
+  have small : 1 / Real.sqrt p ≤ upper := by
+    apply reciprocal_sqrt_bound _ _ (by linarith) (by norm_num [upper])
+    have atThirteen : (1 : ℝ) ≤ upper^2 * 13 := by norm_num [upper]
+    exact atThirteen.trans (mul_le_mul_of_nonneg_left hp (sq_nonneg _))
   have bound := invBound_monotone (by positivity) small (by norm_num [upper])
     (by norm_num [residual, upper])
   refine ⟨bound.1, bound.2.trans_lt ?_⟩
@@ -168,14 +170,14 @@ theorem stable_from_eleven {p D : ℝ} (p_min : 11 ≤ p) (D₀ : 0 ≤ D)
   exact (finite_stability q₀ q₁ margin D₀ n x origin support reading i).trans
     (mul_le_mul_of_nonneg_right constant.le D₀)
 
-theorem stable_at_thirteen {D : ℝ} (D₀ : 0 ≤ D)
+theorem stable_at_thirteen {p D : ℝ} (p_min : 13 ≤ p) (D₀ : 0 ≤ D)
     (n : ℕ) (x : ℕ → ℝ) (origin : x 0 = 0)
     (support : ∀ i, n < i → x i = 0)
-    (reading : ∀ j, 0 < j → j ≤ n → |normalizedJump (1/Real.sqrt 13) x j| ≤ D)
+    (reading : ∀ j, 0 < j → j ≤ n → |normalizedJump (1/Real.sqrt p) x j| ≤ D)
     (i : ℕ) :
     |x i| ≤ (4785/1000)*D := by
-  have ⟨q₀,q₁⟩ := root_parameter (p := 13) (by norm_num)
-  have ⟨margin,constant⟩ := D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.PrimeDelayAudit.Constants.thirteen_uniform_constant
+  have ⟨q₀,q₁⟩ := root_parameter (by linarith : 11 ≤ p)
+  have ⟨margin,constant⟩ := D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.PrimeDelayAudit.Constants.thirteen_uniform_constant p p_min
   exact (finite_stability q₀ q₁ margin D₀ n x origin support reading i).trans
     (mul_le_mul_of_nonneg_right constant.le D₀)
 

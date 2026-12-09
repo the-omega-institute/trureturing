@@ -38,7 +38,9 @@ theorem small_prime_probability_instability {p : ℕ} (hp : p.Prime) (h : p < 11
       ∀ j, C * |normalizedJump (1/Real.sqrt p) (fun k => a k - b k) j| < |a 1-b 1| := by
   have low := low_prime_classification hp h
   obtain ⟨σ, σlow, _, zero⟩ := certified_character_root p low
-  have posRat : 0 < exponentLower p := (endpoint_sign_certificates p low).2.1.1
+  have valid : EndpointBracketValid p (exponentLower p) (exponentUpper p) :=
+    of_decide_eq_true (endpoint_sign_certificates p low)
+  have posRat : 0 < exponentLower p := valid.2.1.1
   have σpos : 0 < σ := (show (0:ℝ) < (exponentLower p:ℝ) by exact_mod_cast posRat).trans σlow
   obtain ⟨q0,q1⟩ := parameter_positive hp
   exact probability_instability q0 q1 σpos zero C

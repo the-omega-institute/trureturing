@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/PrimeDelayAudit/CharacterCertificate
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=terminal=gid:D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/PrimeDelayAudit/CharacterCertificate.certified_character_root; instance=D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/PrimeDelayAudit/CharacterCertificate.endpoint_sign_certificates
    digest: Rational interval arithmetic locates the four damped Liouville character zeros for low prime registers. -/
 
 import D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.PrimeDelayAudit.Coefficients
@@ -100,7 +100,7 @@ theorem character_summable {q σ : ℝ} (q0 : 0 ≤ q) (q1 : q < 1) (hs : 0 ≤ 
     (coefficient_sum (by rwa [abs_of_nonneg q0])).summable
 
 theorem characterValue_continuousOn {q : ℝ} (q0 : 0 ≤ q) (q1 : q < 1) :
-    ContinuousOn (characterValue q) (Icc 0 6) := by
+    ContinuousOn (characterValue q) (Ici 0) := by
   unfold characterValue
   apply continuousOn_tsum (u := coefficient q)
   · intro n
@@ -111,7 +111,7 @@ theorem characterValue_continuousOn {q : ℝ} (q0 : 0 ≤ q) (q1 : q < 1) :
         (by positivity) |>.comp continuous_neg))
   · exact (coefficient_sum (by rwa [abs_of_nonneg q0])).summable
   · intro n σ hσ
-    exact character_term_bound hσ.1 q0 n
+    exact character_term_bound hσ q0 n
 
 
 end D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.PrimeDelayAudit
@@ -323,14 +323,27 @@ def readingUpper (p : ℕ) (σ : ℚ) (n : ℕ) : ℚ :=
     (n+1:ℚ) * upperDyadic p ^ n * powerUpper σ (n+1)
   else -((n+1:ℚ) * lowerDyadic p ^ n * powerLower σ (n+1))
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 12000000 in
-theorem endpoint_sign_certificates (p : ℕ) (low : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7) :
+/-- A valid endpoint bracket has admissible dyadic and exponent bounds
+and finite signed sums that dominate the uniform infinite tail allowance. -/
+def EndpointBracketValid (p : ℕ) (lo hi : ℚ) : Prop :=
     (0 < lowerDyadic p ∧ upperDyadic p < 71/100 ∧
       lowerDyadic p^2*p ≤ 1 ∧ 1 ≤ upperDyadic p^2*p) ∧
-    (0 < exponentLower p ∧ exponentLower p < exponentUpper p ∧ exponentUpper p < 8/5) ∧
-    (∑ n ∈ range 96, readingUpper p (exponentLower p) n) < -(1/10000000) ∧
-      1/10000000 < ∑ n ∈ range 96, readingLower p (exponentUpper p) n := by
+    (0 < lo ∧ lo < hi ∧ hi < 8/5) ∧
+    (∑ n ∈ range 96, readingUpper p lo n) < -(1/10000000) ∧
+      1/10000000 < ∑ n ∈ range 96, readingLower p hi n
+
+instance (p : ℕ) (lo hi : ℚ) : Decidable (EndpointBracketValid p lo hi) := by
+  unfold EndpointBracketValid
+  infer_instance
+
+/-- Check a proposed rational bracket at any positive integral parameter. -/
+def checkEndpointBracket (p : ℕ) (lo hi : ℚ) : Bool := decide (EndpointBracketValid p lo hi)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 12000000 in
+/-- The four requested brackets pass the uniform rational checker. -/
+theorem endpoint_sign_certificates (p : ℕ) (low : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7) :
+    checkEndpointBracket p (exponentLower p) (exponentUpper p) = true := by
   rcases low with rfl|rfl|rfl|rfl <;> decide +kernel
 
 end D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.PrimeDelayAudit
@@ -397,16 +410,16 @@ private theorem tail_small {q σ : ℝ} (q0 : 0 ≤ q) (q1 : q ≤ 71/100) (σ0 
   rw [fixed_tail.tsum_eq]
   norm_num
 
-/-- Every low-prime character zero can be chosen inside the stated rational
-bracket. The certificate checks both signs and includes the infinite tail. -/
-theorem certified_character_root (p : ℕ) (low : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7) :
-    ∃ σ : ℝ, (exponentLower p : ℝ) < σ ∧ σ < (exponentUpper p : ℝ) ∧
+/-- If the rational endpoint checker accepts, the actual infinite character
+sum has a real zero strictly inside the checked bracket. -/
+theorem endpoint_checker_root (p : ℕ) (p_pos : 0 < p) (lo hi : ℚ)
+    (accepted : checkEndpointBracket p lo hi = true) :
+    ∃ σ : ℝ, (lo : ℝ) < σ ∧ σ < (hi : ℝ) ∧
       characterValue (1/Real.sqrt p) σ = 0 := by
-  obtain ⟨⟨l0, u1, pl, pu⟩,⟨sL,sOrder,sU⟩,left,right⟩ := endpoint_sign_certificates p low
+  have valid : EndpointBracketValid p lo hi := of_decide_eq_true accepted
+  obtain ⟨⟨l0, u1, pl, pu⟩,⟨sL,sOrder,sU⟩,left,right⟩ := valid
   let q := 1/Real.sqrt p
-  have p0 : (0:ℝ) < p := by
-    have hp : 0 < p := by rcases low with rfl|rfl|rfl|rfl <;> decide
-    exact_mod_cast hp
+  have p0 : (0:ℝ) < p := by exact_mod_cast p_pos
   have l0R : (0:ℝ) ≤ (lowerDyadic p : ℝ) := by exact_mod_cast l0.le
   have u0 : (0:ℝ) ≤ (upperDyadic p : ℝ) := by unfold upperDyadic; push_cast; positivity
   have u1R : (upperDyadic p : ℝ) < 71/100 := by
@@ -416,41 +429,40 @@ theorem certified_character_root (p : ℕ) (low : p = 2 ∨ p = 3 ∨ p = 5 ∨ 
   have q0 : 0 ≤ q := l0R.trans ql
   have q71 : q ≤ 71/100 := qu.trans u1R.le
   have q1 : q < 1 := by linarith
-  have s0R : (0:ℝ) < (exponentLower p : ℝ) := by exact_mod_cast sL
-  have sOrderR : (exponentLower p : ℝ) < (exponentUpper p : ℝ) := by exact_mod_cast sOrder
-  have sUR : (exponentUpper p : ℝ) < (8:ℝ)/5 := by
+  have s0R : (0:ℝ) < (lo : ℝ) := by exact_mod_cast sL
+  have sOrderR : (lo : ℝ) < (hi : ℝ) := by exact_mod_cast sOrder
+  have sUR : (hi : ℝ) < (8:ℝ)/5 := by
     simpa only [Rat.cast_div, Rat.cast_ofNat] using (Rat.cast_lt (K := ℝ)).mpr sU
   let f (s : ℝ) (n : ℕ) := coefficient q n * character s (n+1)
   have split (s : ℝ) (hs : 0 ≤ s) :
       characterValue q s = (∑ n ∈ range 96, f s n) + ∑' n, f s (n+96) := by
     simpa [characterValue, f] using ((character_summable q0 q1 hs).of_norm.sum_add_tsum_nat_add 96).symm
-  have first_sign : characterValue q (exponentLower p) < 0 := by
+  have first_sign : characterValue q (lo) < 0 := by
     rw [split _ s0R.le]
     have le_finite := sum_le_sum (fun n (hn : n ∈ range 96) =>
       (term_bounds rfl sL.le (sOrder.trans sU).le l0.le ql qu (mem_range.mp hn)).2)
-    have leftR : (∑ n ∈ range 96, (readingUpper p (exponentLower p) n : ℝ)) < -(1/10000000) := by
+    have leftR : (∑ n ∈ range 96, (readingUpper p (lo) n : ℝ)) < -(1/10000000) := by
       simpa only [Rat.cast_sum, Rat.cast_neg, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
         (Rat.cast_lt (K := ℝ)).mpr left
     have t := (abs_lt.mp (tail_small q0 q71 s0R.le)).2
-    change (∑ n ∈ range 96, f (exponentLower p) n) + (∑' n, f (exponentLower p) (n+96)) < 0
+    change (∑ n ∈ range 96, f (lo) n) + (∑' n, f (lo) (n+96)) < 0
     linarith only [le_finite.trans_lt leftR, t]
-  have second_sign : 0 < characterValue q (exponentUpper p) := by
-    have s0 : (0:ℝ) ≤ (exponentUpper p : ℝ) := (s0R.trans sOrderR).le
+  have second_sign : 0 < characterValue q (hi) := by
+    have s0 : (0:ℝ) ≤ (hi : ℝ) := (s0R.trans sOrderR).le
     rw [split _ s0]
     have le_finite := sum_le_sum (fun n (hn : n ∈ range 96) =>
       (term_bounds rfl (sL.trans sOrder).le sU.le l0.le ql qu (mem_range.mp hn)).1)
-    have rightR : (1/10000000:ℝ) < ∑ n ∈ range 96, (readingLower p (exponentUpper p) n : ℝ) := by
+    have rightR : (1/10000000:ℝ) < ∑ n ∈ range 96, (readingLower p (hi) n : ℝ) := by
       simpa only [Rat.cast_sum, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
         (Rat.cast_lt (K := ℝ)).mpr right
     have t := (abs_lt.mp (tail_small q0 q71 s0)).1
-    change 0 < (∑ n ∈ range 96, f (exponentUpper p) n) + ∑' n, f (exponentUpper p) (n+96)
+    change 0 < (∑ n ∈ range 96, f (hi) n) + ∑' n, f (hi) (n+96)
     linarith only [rightR.trans_le le_finite, t]
-  have restricted : Icc (exponentLower p : ℝ) (exponentUpper p : ℝ) ⊆ Icc (0:ℝ) 6 := by
-    intro t ht
-    exact ⟨s0R.le.trans ht.1, ht.2.trans (by linarith)⟩
+  have restricted : Icc (lo : ℝ) (hi : ℝ) ⊆ Ici (0:ℝ) :=
+    fun _ ht => s0R.le.trans ht.1
   obtain ⟨σ, inside, zero⟩ := intermediate_value_Icc sOrderR.le
     ((characterValue_continuousOn q0 q1).mono restricted)
-    (show 0 ∈ Icc (characterValue q (exponentLower p)) (characterValue q (exponentUpper p)) from
+    (show 0 ∈ Icc (characterValue q (lo)) (characterValue q (hi)) from
       ⟨first_sign.le, second_sign.le⟩)
   refine ⟨σ, lt_of_le_of_ne inside.1 ?_, lt_of_le_of_ne inside.2 ?_, zero⟩
   · intro eq
@@ -459,5 +471,13 @@ theorem certified_character_root (p : ℕ) (low : p = 2 ∨ p = 3 ∨ p = 5 ∨ 
   · intro eq
     rw [← eq, zero] at second_sign
     exact (lt_irrefl 0 second_sign)
+
+
+/-- The first four parameter instances give the requested real-root brackets. -/
+theorem certified_character_root (p : ℕ) (low : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7) :
+    ∃ σ : ℝ, (exponentLower p : ℝ) < σ ∧ σ < (exponentUpper p : ℝ) ∧
+      characterValue (1/Real.sqrt p) σ = 0 := by
+  have positive : 0 < p := by rcases low with rfl|rfl|rfl|rfl <;> decide
+  exact endpoint_checker_root p positive _ _ (endpoint_sign_certificates p low)
 
 end D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.PrimeDelayAudit
