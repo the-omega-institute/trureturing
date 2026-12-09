@@ -42,14 +42,16 @@ private theorem weights_cons {i : ℕ} {term : Array ℤ × Array ℤ}
     (term :: terms).map (weightFromTerm i) = weight :: weights :=
   congrArg₂ List.cons h hs
 
-private theorem linearWeights_of_map {i : ℕ} {terms : List (Array ℤ × Array ℤ)}
-    {weights : List ℤ} (h : terms.map (weightFromTerm i) = weights) :
-    linearWeights i terms.toArray = weights.toArray :=
-  congrArg List.toArray h
+private theorem linearWeights_of_map {i : ℕ} {table : Array (Array ℤ × Array ℤ)}
+    {terms : List (Array ℤ × Array ℤ)} {weights : List ℤ}
+    (ht : table = Array.mk terms) (h : terms.map (weightFromTerm i) = weights) :
+    linearWeights i table = Array.mk weights := by
+  rw [ht]
+  exact congrArg Array.mk h
 
--- Check each lookup in the original literal coefficient array, then
--- assemble the mapped weights and check the equality to the shared table.
-private meta def proveStagedWeights (i terms weights : Expr)
+-- Check each coefficient read, then assemble the weight row using the
+-- checked aliases for the original terms.
+private meta def proveStagedWeights (i terms hTerms weights : Expr)
     (entries : Array Expr) (values : Array ℤ) : MetaM Expr := do
   let termType := toTypeExpr (Array ℤ × Array ℤ)
   let intType := mkConst ``Int
@@ -67,7 +69,7 @@ private meta def proveStagedWeights (i terms weights : Expr)
     tailWeights := mkApp3 listCons intType literal tailWeights
   let statement ← mkEq (mkApp2 (mkConst ``linearWeights) i terms) weights
   checkAux statement <|
-    mkAppN (mkConst ``linearWeights_of_map) #[i, tailTerms, tailWeights, proof]
+    mkAppN (mkConst ``linearWeights_of_map) #[i, terms, tailTerms, tailWeights, hTerms, proof]
 
 private meta def replayDegree75Batch
     (value : Expr) (fuel start count : ℕ) : MetaM Expr := do
@@ -83,6 +85,12 @@ private meta def replayDegree75Batch
     throwError "degree does not match the checked tables"
   let square ← readTable squareExpr (readArray readInt)
   let termEntries ← readTable termsExpr (readArray some)
+  -- Verify the aliases against the coefficient table once per batch. The
+  -- row proofs can then reference names without embedding the arrays.
+  let termType := toTypeExpr (Array ℤ × Array ℤ)
+  let termConstants ← termEntries.mapM (shareTable `weightTerm)
+  let termsLiteral := quoteArray termType id termConstants
+  let hTerms ← proveEq termsExpr termsLiteral
   let some terms := termEntries.mapM readTerm
     | throwError "expected literal checked terms"
   let termsSize := mkApp2 (mkConst ``Array.size [.zero]) (toTypeExpr (Array ℤ × Array ℤ)) termsExpr
@@ -101,7 +109,7 @@ private meta def replayDegree75Batch
     let weights := weightsAt n i terms
     let weightsExpr := quoteRow weights
     let hWeights ← profileitM Exception "Replay weights" (← getOptions) do
-      let hMapped ← proveStagedWeights iExpr termsExpr weightsExpr termEntries weights
+      let hMapped ← proveStagedWeights iExpr termsExpr hTerms weightsExpr termConstants weights
       return mkAppN (mkConst ``weightsAt_of_linear)
         #[nExpr, iExpr, termsExpr, weightsExpr, hTermsSize, hMapped]
     let denominator := (square.getD i 0) * d.factorial
