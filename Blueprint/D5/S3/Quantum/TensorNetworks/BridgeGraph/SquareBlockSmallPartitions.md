@@ -38,7 +38,7 @@ The first three rows meet the column triples {0,1,2} and {3,4,5}. The last two r
 
 For this routing family, equal side cardinalities supply the block bijections in RectangularBlockPartition.unitary_exact_width. That theorem gives exact product rank equal to the number of nonempty blocks on the original local spaces. The minimum here is over the square-block routing family.
 
-The table and the incidence proof are derived in research issue #42159 for Quantum Geometry §19.4.1. Otsuki §1 defines balanced biclique edge partitions of general graphs. See Library/QuantumRouting/otsuki2013balancedbicliques.md. Kenyon Theorem 1 bounds the number of geometric square tiles needed for rectangles with coprime sides. See Library/QuantumRouting/kenyon1996fewestsquares.md. Brooks, Smith, Stone and Tutte §1 associate a polar net to each oriented geometric squared rectangle. See Library/QuantumRouting/brooks1940squaredrectangles.md.
+Otsuki §1 defines balanced biclique edge partitions of general graphs. See Library/QuantumRouting/otsuki2013balancedbicliques.md. Kenyon Theorem 1 bounds the number of geometric square tiles needed for rectangles with coprime sides. See Library/QuantumRouting/kenyon1996fewestsquares.md. Brooks, Smith, Stone and Tutte §1 associate a polar net to each oriented geometric squared rectangle. See Library/QuantumRouting/brooks1940squaredrectangles.md.
 
 ## References
 

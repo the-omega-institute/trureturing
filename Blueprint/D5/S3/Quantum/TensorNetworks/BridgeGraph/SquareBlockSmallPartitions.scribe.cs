@@ -72,8 +72,7 @@ internal sealed class SquareBlockSmallPartitionsDocument : IScribeDocumentDefini
                 "rank equal to the number of nonempty blocks on the original local spaces. " +
                 "The minimum here is over the square-block routing family.")),
             Paragraph(Text(
-                "The table and the incidence proof are derived in research issue #42159 for " +
-                "Quantum Geometry §19.4.1. Otsuki §1 defines balanced biclique edge partitions of " +
+                "Otsuki §1 defines balanced biclique edge partitions of " +
                 "general graphs. See Library/QuantumRouting/otsuki2013balancedbicliques.md. " +
                 "Kenyon Theorem 1 bounds the number of geometric square tiles needed for rectangles " +
                 "with coprime sides. See Library/QuantumRouting/kenyon1996fewestsquares.md. " +
