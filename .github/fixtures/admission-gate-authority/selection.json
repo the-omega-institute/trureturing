@@ -1,0 +1,66 @@
+{
+  "base": "d0367829bb5c83fe5c877fa6e459d789e72c7156",
+  "retired": "20f7f4b06beb4409e718d94a22e40fdbb9a5834a",
+  "selected": "0fe780cc9338a7c3eeabb5fd5131fc3cf1042143",
+  "pattern": "tools/StrataLint.Cli/GateAuthority/**/*.cs",
+  "pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "sources": {
+    "tools/StrataLint.Cli/GateAuthority/GateAuthorityCommand.cs": "b32f4d00ab5c5b4b511e1081b683b9594e5671065771aec6d4ed32812a0f9cda",
+    "tools/StrataLint.Cli/GateAuthority/GateAuthorityRootCatalogLoader.cs": "fa4b2814c97eac096288f6ebe1675616a4c01050758582c517a34cb1bdc33a4f"
+  },
+  "release": {
+    "version": "0.1.0-alpha.33.pr.163",
+    "release": "current-admission-v0.1.0-alpha.33.pr.163",
+    "platforms": {
+      "linux-arm64": {
+        "archive": "sha256:c9d59baec78faf9f3439fab94a7f72241fffaa2bd88ad293521314fd311663b4",
+        "asset": 844818366,
+        "assembly": "908a8c0a343910175badfefba05ed25feb598272e599e0701570285dba0e45fa",
+        "pdb": "b3075119d6a557e8312572373b07faecb4f938383b3a3a4a7cdb07984380eb9a",
+        "guid": "b58ca2a0-3fff-4267-88e3-962821646ded",
+        "stamp": 3336256257,
+        "sources": {
+          "tools/StrataLint.Cli/GateAuthority/GateAuthorityCommand.cs": "b32f4d00ab5c5b4b511e1081b683b9594e5671065771aec6d4ed32812a0f9cda",
+          "tools/StrataLint.Cli/GateAuthority/GateAuthorityRootCatalogLoader.cs": "fa4b2814c97eac096288f6ebe1675616a4c01050758582c517a34cb1bdc33a4f"
+        }
+      },
+      "linux-x64": {
+        "archive": "sha256:6f0500510d64a1856a740cd7fd8054b105bcb78e0d89b7edd790769d9d22b71f",
+        "asset": 844818363,
+        "assembly": "908a8c0a343910175badfefba05ed25feb598272e599e0701570285dba0e45fa",
+        "pdb": "b3075119d6a557e8312572373b07faecb4f938383b3a3a4a7cdb07984380eb9a",
+        "guid": "b58ca2a0-3fff-4267-88e3-962821646ded",
+        "stamp": 3336256257,
+        "sources": {
+          "tools/StrataLint.Cli/GateAuthority/GateAuthorityCommand.cs": "b32f4d00ab5c5b4b511e1081b683b9594e5671065771aec6d4ed32812a0f9cda",
+          "tools/StrataLint.Cli/GateAuthority/GateAuthorityRootCatalogLoader.cs": "fa4b2814c97eac096288f6ebe1675616a4c01050758582c517a34cb1bdc33a4f"
+        }
+      },
+      "macos-arm64": {
+        "archive": "sha256:1b53cb14a0bdf3e4e10d41450fcaf247c49edb057f3903c4928535786881ae84",
+        "asset": 844818365,
+        "assembly": "908a8c0a343910175badfefba05ed25feb598272e599e0701570285dba0e45fa",
+        "pdb": "b3075119d6a557e8312572373b07faecb4f938383b3a3a4a7cdb07984380eb9a",
+        "guid": "b58ca2a0-3fff-4267-88e3-962821646ded",
+        "stamp": 3336256257,
+        "sources": {
+          "tools/StrataLint.Cli/GateAuthority/GateAuthorityCommand.cs": "b32f4d00ab5c5b4b511e1081b683b9594e5671065771aec6d4ed32812a0f9cda",
+          "tools/StrataLint.Cli/GateAuthority/GateAuthorityRootCatalogLoader.cs": "fa4b2814c97eac096288f6ebe1675616a4c01050758582c517a34cb1bdc33a4f"
+        }
+      }
+    }
+  },
+  "inputs": {
+    "Golden/gate-authority-roots.toml": "a96c29db38c717767974e722b51ff150f8c25f374fb5f96bdd2ed73140e9e6f3",
+    ".github/workflows/ci-current.yml": "dda1d99b9903ab471e715ceaf8b51e5d6a6e6787d0511aeaf90c513da0f2fe65",
+    "Makefile": "ecf94cce2aaf22f6bd5cd2afb0f533e702e5ee5606b968cbc259b08a3aa0228a",
+    "Meta/local-gate/mise.toml": "e871db337a6d08a57320e0f8c940cd145972ad905ae85b2157373108163b5134"
+  },
+  "issued_stdout": "GATE_AUTHORITY_CHECK roots=6 authority_sha256=bcd1e7618b7301b06a3d7654e0482d818ea0308648d49ecf9d3acf6803dbd162\n",
+  "selected_tree": "f7219ab1db0774b3df3857f66a963218db268ac6"
+}
