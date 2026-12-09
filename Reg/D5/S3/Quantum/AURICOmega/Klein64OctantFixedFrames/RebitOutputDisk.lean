@@ -1,6 +1,7 @@
 import D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
+import Reg.Support.UniverseSingleReadout
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -8,10 +9,10 @@ set_option relaxedAutoImplicit false
 namespace Reg.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.Invariant (nextMatrix)
+open _root_.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.Invariant (nextMatrix retainMatrix)
 open _root_.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics (Word Flat)
 open _root_.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk
-  (Frame contract xComponent zComponent radius reaches_iff_disk)
+  (Frame contract xComponent zComponent radius reaches_iff_disk actual_cross_energy_endpoints)
 open _root_.Reg.Support
 
 noncomputable section
@@ -103,6 +104,120 @@ def audit :
   continuation := .unknown
   familyRecord := none
   options := #[]
+
+
+namespace ActualCrossEnergy
+
+open _root_.Reg.Support
+
+universe u
+
+private abbrev Params := Σ ι : Type u, Σ _ : Fintype ι, Σ _ : DecidableEq ι, ℝ
+
+private abbrev signature : Signature :=
+  UniverseSingleReadout.signature Params.{u} (fun p => Frame p.1) (fun _ => ℝ)
+
+private def actual : Realization signature.{u} :=
+  realize signature (fun _ p A =>
+    letI := p.2.1
+    letI := p.2.2.1
+    let B := nextMatrix p.2.2.2 A
+    (∑ i, B (0,i) (0,i)) - ∑ i, B (1,i) (1,i)) (fun e => nomatch e)
+
+private def rejected : Realization signature.{u} :=
+  realize signature (fun _ _ _ => 1) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature.{u}
+  Law model := ∀ {ι : Type u} [fi : Fintype ι] [Nonempty ι] [de : DecidableEq ι]
+    (c : ℝ) {A : Frame ι} (_hA : A.PosSemidef)
+    {a U : ℝ} (_ha : 0 < a) (_hdiag : ∀ i, A i i = a),
+    let slice (b : Fin 2) := A.submatrix (fun i => (b, i)) (fun i => (b, i))
+    ∀ (_hcap : ∀ b, (slice b * slice b).trace ≤ U),
+    let baseEnergy := (Fintype.card ι : ℝ) * a ^ 2
+    let capEnergy := U - baseEnergy
+    let cross := ∑ i, ∑ j, A (0, i) (1, j) ^ 2
+    let retained := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * (capEnergy + 2 * cross))
+    let original := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * capEnergy)
+    let readout := model.readout () ⟨ι, fi, de, c⟩ A
+    let first := (slice 0 * slice 0).trace = U ∧ slice 1 = a • (1 : Matrix ι ι ℝ)
+    let second := slice 0 = a • (1 : Matrix ι ι ℝ) ∧ (slice 1 * slice 1).trace = U
+    |readout| ≤ retained ∧ retained ≤ original ∧
+      (c ≠ 0 → baseEnergy < U →
+        (|readout| = retained ↔ first ∨ second) ∧
+        (|readout| = original ↔ (first ∨ second) ∧ (∀ i j, A (0, i) (1, j) = 0)) ∧
+        (readout = retained ↔ first) ∧ (readout = -retained ↔ second))
+
+private theorem rejected_law : ¬ arena.{u}.Law rejected := by
+  intro h
+  let ι := ULift.{u} Unit
+  have hdiag : ∀ i, (1 : Frame ι) i i = 1 := fun i => Matrix.one_apply_eq i
+  let slice (b : Fin 2) := (1 : Frame ι).submatrix (fun i => (b,i)) (fun i => (b,i))
+  have hcap (b : Fin 2) : (slice b * slice b).trace ≤ 1 := by
+    have hs : slice b = 1 := by
+      ext i j
+      simp [slice, Matrix.one_apply]
+    simp [hs]
+  have hr := (h (ι := ι) 0 (A := 1) (a := 1) (U := 1) Matrix.PosSemidef.one one_pos hdiag hcap).1
+  norm_num [rejected, realize] at hr
+
+private theorem dependence : ObservationalDependence signature.{u} actual := by
+  intro role
+  cases role
+  let ι := ULift.{u} Unit
+  let B : Frame ι := Matrix.diagonal fun i => if i.1 = 0 then 1 else 0
+  refine ⟨⟨ι, inferInstance, inferInstance, 0⟩, 0, B, ?_⟩
+  simp [actual, realize, nextMatrix, retainMatrix, B, Matrix.trace, Matrix.diag_apply,
+    Fintype.sum_prod_type, Fin.sum_univ_two]
+
+def source : Registration arena.{u} (type_of% @actual_cross_energy_endpoints.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@actual_cross_energy_endpoints.{u}, rejected, rejected_law⟩
+  sensitivity := UniverseSingleReadout.sensitivity arena.Law actual rejected rejected_law
+  dependence := dependence
+
+def audit :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@actual_cross_energy_endpoints.{u}) (Realization signature.{u}) Unit Unit where
+  unitName :=
+    `D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk.actual_cross_energy_endpoints.audit
+  realizationName :=
+    `Reg.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk.ActualCrossEnergy.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p A =>
+    letI := p.2.1
+    letI := p.2.2.1
+    let B := nextMatrix p.2.2.2 A
+    (∑ i, B (0,i) (0,i)) - ∑ i, B (1,i) (1,i)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk
+    definition := none
+    coordinates := #[0, 4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "value"]
+      stateBinder := 5
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ActualCrossEnergy
 
 end
 end Reg.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk

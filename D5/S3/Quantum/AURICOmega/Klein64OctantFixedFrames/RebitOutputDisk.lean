@@ -124,25 +124,140 @@ private theorem zReadout_nextFrame {ι : Type*} [Fintype ι] [DecidableEq ι]
   congr 1
   ring
 
+/-- The retained cross energy tightens the endpoint bound. For positive cap and
+nonzero retention, the signed endpoints distinguish the two saturated sectors. -/
+private theorem energy_ratio_endpoints (c D K p q e : ℝ)
+    (hD : 0 < D) (hp : 0 ≤ p) (hq : 0 ≤ q) (he : 0 ≤ e)
+    (hpK : p ≤ K) (hqK : q ≤ K) :
+    let z := c ^ 2 * (p - q) / (2 * D + c ^ 2 * (p + q + 2 * e))
+    let retained := c ^ 2 * K / (2 * D + c ^ 2 * (K + 2 * e))
+    let original := c ^ 2 * K / (2 * D + c ^ 2 * K)
+    let first := p = K ∧ q = 0
+    let second := p = 0 ∧ q = K
+    |z| ≤ retained ∧ retained ≤ original ∧
+      (c ≠ 0 → 0 < K →
+        (|z| = retained ↔ first ∨ second) ∧
+        (|z| = original ↔ (first ∨ second) ∧ e = 0) ∧
+        (z = retained ↔ first) ∧ (z = -retained ↔ second)) := by
+  let t := c ^ 2
+  let base := 2 * D + t * (2 * e)
+  let z := t * (p - q) / (base + t * (p + q))
+  let retained := t * K / (base + t * K)
+  let original := t * K / (2 * D + t * K)
+  let a := |p - q|
+  have ht : 0 ≤ t := sq_nonneg c
+  have hK : 0 ≤ K := hp.trans hpK
+  have hbase : 0 < base := by dsimp [base]; positivity
+  have hzdenom : 0 < base + t * (p + q) := by positivity
+  have hrdenom : 0 < base + t * K := by positivity
+  have hodenom : 0 < 2 * D + t * K := by positivity
+  have hmax : a ≤ K := abs_le.mpr ⟨by linarith, by linarith⟩
+  have hsum : a ≤ p + q := abs_le.mpr ⟨by linarith, by linarith⟩
+  have habs : |z| = t * a / (base + t * (p + q)) := by
+    dsimp only [z]
+    rw [abs_div, abs_of_pos hzdenom, abs_mul, abs_of_nonneg ht]
+  have hgap :
+      t*K * (base + t*(p+q)) - t*a * (base + t*K) =
+        t*base*(K-a) + t*t*K*(p+q-a) := by ring
+  have hb : |z| ≤ retained := by
+    rw [habs]
+    apply (div_le_div_iff₀ hzdenom hrdenom).mpr
+    apply sub_nonneg.mp
+    rw [hgap]
+    exact add_nonneg (mul_nonneg (mul_nonneg ht hbase.le) (sub_nonneg.mpr hmax))
+      (mul_nonneg (mul_nonneg (mul_nonneg ht ht) hK) (sub_nonneg.mpr hsum))
+  have hr : retained ≤ original := by
+    apply (div_le_div_iff₀ hrdenom hodenom).mpr
+    have hdenom : 2 * D + t * K ≤ base + t * K := by
+      dsimp only [base]
+      have hadd : 0 ≤ t * (2 * e) := by positivity
+      linarith only [hadd]
+    exact mul_le_mul_of_nonneg_left hdenom (mul_nonneg ht hK)
+  have hzident : z = c ^ 2 * (p - q) / (2 * D + c ^ 2 * (p + q + 2 * e)) := by
+    dsimp [z, t, base]
+    congr 1
+    ring
+  have hrident : retained = c ^ 2 * K / (2 * D + c ^ 2 * (K + 2 * e)) := by
+    dsimp [retained, t, base]
+    congr 1
+    ring
+  dsimp only
+  rw [← hzident, ← hrident]
+  refine ⟨hb, hr, fun hc hKpos => ?_⟩
+  have htpos : 0 < t := sq_pos_of_ne_zero hc
+  have hretpos : 0 < retained := div_pos (mul_pos htpos hKpos) hrdenom
+  have hfirst : p = K ∧ q = 0 → z = retained := by
+    rintro ⟨rfl, rfl⟩
+    simp [z, retained]
+  have hsecond : p = 0 ∧ q = K → z = -retained := by
+    rintro ⟨rfl, rfl⟩
+    simp [z, retained, neg_div]
+  have hret_eq : |z| = retained ↔ (p = K ∧ q = 0) ∨ (p = 0 ∧ q = K) := by
+    constructor
+    · intro h
+      rw [habs] at h
+      have hn := (div_eq_div_iff hzdenom.ne' hrdenom.ne').mp h
+      have hzero : t*base*(K-a) + t*t*K*(p+q-a) = 0 := by
+        rw [← hgap, hn, sub_self]
+      have hnonneg := mul_nonneg (mul_nonneg (mul_nonneg ht ht) hK) (sub_nonneg.mpr hsum)
+      have heq : a = K := by
+        by_contra! hne
+        have hlt := lt_of_le_of_ne hmax hne
+        have hpos := mul_pos (mul_pos htpos hbase) (sub_pos.mpr hlt)
+        linarith only [hzero, hpos, hnonneg]
+      dsimp [a] at heq
+      by_cases hpq : p ≤ q
+      · rw [abs_of_nonpos (sub_nonpos.mpr hpq)] at heq
+        exact Or.inr ⟨by linarith, by linarith⟩
+      · rw [abs_of_pos (sub_pos.mpr (lt_of_not_ge hpq))] at heq
+        exact Or.inl ⟨by linarith, by linarith⟩
+    · rintro (h|h)
+      · rw [hfirst h, abs_of_pos hretpos]
+      · rw [hsecond h, abs_neg, abs_of_pos hretpos]
+  have hcap_eq : retained = original ↔ e = 0 := by
+    constructor
+    · intro h
+      have heq := (div_eq_div_iff hrdenom.ne' hodenom.ne').mp h
+      change t*K * (2*D+t*K) = t*K * (base+t*K) at heq
+      have hdenom := (mul_left_cancel₀ (mul_pos htpos hKpos).ne' heq)
+      dsimp [base] at hdenom
+      have hz : t * (2 * e) = 0 := by linarith only [hdenom]
+      exact (mul_eq_zero.mp hz).resolve_left htpos.ne' |> (fun h => by linarith only [h])
+    · intro h
+      simp [retained, original, base, h]
+  refine ⟨hret_eq, ?_, ?_, ?_⟩
+  · constructor
+    · intro h
+      change |z| = original at h
+      have heq : retained = original := le_antisymm hr (h ▸ hb)
+      exact ⟨hret_eq.mp (h.trans heq.symm), hcap_eq.mp heq⟩
+    · rintro ⟨hend, he⟩
+      exact (hret_eq.mpr hend).trans (hcap_eq.mpr he)
+  · refine ⟨fun h => ?_, hfirst⟩
+    have ha := hret_eq.mp (by rw [h, abs_of_pos hretpos])
+    rcases ha with ha | ha
+    · exact ha
+    · have hs := hsecond ha
+      rw [h] at hs
+      linarith only [hs, hretpos]
+  · refine ⟨fun h => ?_, hsecond⟩
+    have ha := hret_eq.mp (by rw [h, abs_neg, abs_of_pos hretpos])
+    rcases ha with ha | ha
+    · have hs := hfirst ha
+      rw [h] at hs
+      linarith only [hs, hretpos]
+    · exact ha
+
 private theorem abs_energy_ratio_le (c baseline cap p q e : ℝ)
     (hd : 0 < baseline) (hp : 0 ≤ p) (hq : 0 ≤ q) (he : 0 ≤ e)
     (hpmax : p ≤ cap) (hqmax : q ≤ cap) :
     |c ^ 2 * (p - q) / (baseline + c ^ 2 * (p + q + e))| ≤
       c ^ 2 * cap / (baseline + c ^ 2 * cap) := by
-  have hcap : 0 ≤ cap := hp.trans hpmax
-  have hpos : 0 < baseline + c ^ 2 * (p + q + e) := by positivity
-  have hpos' : 0 < baseline + c ^ 2 * cap := by positivity
-  have hmax : |p - q| ≤ cap := abs_le.mpr ⟨by linarith, by linarith⟩
-  have hsum : |p - q| ≤ p + q + e := abs_le.mpr ⟨by linarith, by linarith⟩
-  rw [abs_div, abs_of_pos hpos, abs_mul, abs_of_nonneg (sq_nonneg c)]
-  apply (div_le_div_iff₀ hpos hpos').2
-  calc
-    c ^ 2 * |p - q| * (baseline + c ^ 2 * cap) =
-        c ^ 2 * baseline * |p - q| + c ^ 2 * (c ^ 2 * cap) * |p - q| := by ring
-    _ ≤ c ^ 2 * baseline * cap + c ^ 2 * (c ^ 2 * cap) * (p + q + e) :=
-      add_le_add (mul_le_mul_of_nonneg_left hmax (by positivity))
-        (mul_le_mul_of_nonneg_left hsum (by positivity))
-    _ = _ := by ring
+  have h := energy_ratio_endpoints c (baseline / 2) cap p q (e / 2)
+    (by positivity) hp hq (by positivity) hpmax hqmax
+  have hbase : 2 * (baseline / 2) = baseline := by ring
+  have hcross : 2 * (e / 2) = e := by ring
+  simpa only [hbase, hcross] using h.1.trans h.2.1
 
 /-- The paired-sector purity bounds imply the single-site absolute readout bound
 for every real retention. Cross-sector energy contributes only to the denominator. -/
@@ -682,5 +797,99 @@ theorem reaches_iff_disk (n : ℕ) (c x z : ℝ) :
       ring
 
 end
+
+private theorem offEnergy_eq_zero_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A : Frame ι) {a : ℝ} (hdiag : ∀ i, A i i = a) (b : Fin 2) :
+    offEnergy A b = 0 ↔ sector A b = a • (1 : Matrix ι ι ℝ) := by
+  have hnonneg (i : ι) :
+      0 ≤ ∑ j ∈ Finset.univ.erase i, A (b,i) (b,j) ^ 2 :=
+    Finset.sum_nonneg fun _ _ => sq_nonneg _
+  unfold offEnergy
+  rw [Finset.sum_eq_zero_iff_of_nonneg (fun i _ => hnonneg i)]
+  simp only [Finset.mem_univ, true_implies]
+  constructor
+  · intro h
+    ext i j
+    by_cases he : i = j
+    · subst j
+      simp [sector, hdiag]
+    · have hsquare := (Finset.sum_eq_zero_iff_of_nonneg
+        (fun (x : ι) _ => sq_nonneg (A (b,i) (b,x)))).mp (h i) j
+        (Finset.mem_erase.mpr ⟨Ne.symm he, Finset.mem_univ _⟩)
+      simpa [sector, Matrix.one_apply, he] using (sq_eq_zero_iff.mp hsquare)
+  · intro h i
+    apply Finset.sum_eq_zero
+    intro j hj
+    have hij : i ≠ j := (Finset.mem_erase.mp hj).1.symm
+    have hentry : A (b,i) (b,j) = 0 := by
+      simpa [sector, Matrix.one_apply, hij] using congrFun (congrFun h i) j
+    simp [hentry]
+
+private theorem crossEnergy_eq_zero_iff {ι : Type*} [Fintype ι] (A : Frame ι) :
+    crossEnergy A = 0 ↔ ∀ i j, A (0, i) (1, j) = 0 := by
+  unfold crossEnergy
+  rw [Finset.sum_eq_zero_iff_of_nonneg
+    (fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _)]
+  simp only [Finset.mem_univ, true_implies]
+  constructor
+  · intro h i j
+    have hsquare := (Finset.sum_eq_zero_iff_of_nonneg
+      (fun (x : ι) _ => sq_nonneg (A (0,i) (1,x)))).mp (h i) j (Finset.mem_univ j)
+    exact sq_eq_zero_iff.mp hsquare
+  · intro h i
+    simp [h i]
+
+/-- The actual upper cross-block energy tightens the absolute Z readout bound.
+At a positive cap and nonzero retention, the first or second saturated sector
+determines the signed endpoint. The radius with the cross term removed can
+be attained only when the cross block vanishes. -/
+theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
+    (c : ℝ) {A : Frame ι} (hA : A.PosSemidef)
+    {a U : ℝ} (ha : 0 < a) (hdiag : ∀ i, A i i = a) :
+    let slice (b : Fin 2) := A.submatrix (fun i => (b, i)) (fun i => (b, i))
+    ∀ (_hcap : ∀ b, (slice b * slice b).trace ≤ U),
+    let baseEnergy := (Fintype.card ι : ℝ) * a ^ 2
+    let capEnergy := U - baseEnergy
+    let cross := ∑ i, ∑ j, A (0, i) (1, j) ^ 2
+    let retained := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * (capEnergy + 2 * cross))
+    let original := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * capEnergy)
+    let readout := (∑ i, nextMatrix c A (0, i) (0, i)) - ∑ i, nextMatrix c A (1, i) (1, i)
+    let first := (slice 0 * slice 0).trace = U ∧ slice 1 = a • (1 : Matrix ι ι ℝ)
+    let second := slice 0 = a • (1 : Matrix ι ι ℝ) ∧ (slice 1 * slice 1).trace = U
+    |readout| ≤ retained ∧ retained ≤ original ∧
+      (c ≠ 0 → baseEnergy < U →
+        (|readout| = retained ↔ first ∨ second) ∧
+        (|readout| = original ↔ (first ∨ second) ∧ (∀ i j, A (0, i) (1, j) = 0)) ∧
+        (readout = retained ↔ first) ∧ (readout = -retained ↔ second)) := by
+  intro slice hcap
+  change ∀ b, (sector A b * sector A b).trace ≤ U at hcap
+  let baseEnergy := (Fintype.card ι : ℝ) * a ^ 2
+  have hb : 0 < baseEnergy := by positivity
+  have hs (i j : Fin 2 × ι) : A j i = A i j := by simpa using hA.isHermitian.apply i j
+  have hOff (b : Fin 2) : offEnergy A b ≤ U - baseEnergy := by
+    have h := hcap b
+    rw [sector_square_trace hs hdiag b] at h
+    exact le_sub_iff_add_le'.mpr h
+  have hOff_nonneg (b : Fin 2) : 0 ≤ offEnergy A b := by
+    unfold offEnergy
+    positivity
+  have hCross : 0 ≤ crossEnergy A := by unfold crossEnergy; positivity
+  have hSat (b : Fin 2) : offEnergy A b = U - baseEnergy ↔
+      (sector A b * sector A b).trace = U := by
+    rw [sector_square_trace hs hdiag b]
+    change offEnergy A b = U - baseEnergy ↔ baseEnergy + offEnergy A b = U
+    constructor <;> intro h <;> linarith only [h]
+  obtain ⟨hbound, hcompare, heq⟩ :=
+    energy_ratio_endpoints c baseEnergy (U - baseEnergy)
+      (offEnergy A 0) (offEnergy A 1) (crossEnergy A) hb
+      (hOff_nonneg 0) (hOff_nonneg 1) hCross (hOff 0) (hOff 1)
+  dsimp only
+  rw [show (∑ i, nextMatrix c A (0, i) (0, i)) - (∑ i, nextMatrix c A (1, i) (1, i)) =
+      zReadout (nextMatrix c A) from rfl,
+    zReadout_nextFrame c hs hdiag, mul_assoc 2 (Fintype.card ι : ℝ) (a ^ 2)]
+  refine ⟨hbound, hcompare, fun hc hU => ?_⟩
+  have h := heq hc (sub_pos.mpr hU)
+  simp only [hSat, offEnergy_eq_zero_iff A hdiag, crossEnergy_eq_zero_iff A] at h
+  simpa only [baseEnergy, crossEnergy, sector, slice] using h
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk

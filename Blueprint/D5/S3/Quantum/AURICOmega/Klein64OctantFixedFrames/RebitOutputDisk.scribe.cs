@@ -32,6 +32,26 @@ internal sealed class RebitOutputDiskDocument : IScribeDocumentDefinition
                         + "Their product statistics agree with the uniform state. Mix the attaining "
                         + "state with the uniform state to fill the radii, and conjugate by a real "
                         + "orthogonal matrix on the first site to obtain every direction."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("actual-cross-energy-endpoints"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitOutputDisk.actual_cross_energy_endpoints"),
+                H("The actual cross-block energy tightens the vertical endpoint"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Take a positive semidefinite real frame with two equally sized sectors and "
+                        + "constant positive diagonal a. Suppose U bounds the trace of the square of "
+                        + "either diagonal block. Let D be the sum of the squared diagonal entries "
+                        + "in one sector, K = U − D, and e the sum of squares in the upper cross block. "
+                        + "The absolute Z output after retention c and normalized squaring is at most "
+                        + "c²K/(2D+c²(K+2e)). This quantity is at most the radius obtained by setting e to zero.")),
+                    Paragraph(Text(
+                        "When c is nonzero and K is positive, equality at the bound using e holds "
+                        + "exactly when one sector has trace of the square U and the other is a times "
+                        + "the identity. Saturation in the first sector gives the positive endpoint, "
+                        + "and saturation in the second gives the negative endpoint. Equality at the "
+                        + "radius calculated with e set to zero also requires the cross block to vanish."))),
                 DescribeRole.Theorem)),
         []));
 }
