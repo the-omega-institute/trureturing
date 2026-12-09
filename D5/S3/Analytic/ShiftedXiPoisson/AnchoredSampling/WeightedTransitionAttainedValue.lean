@@ -175,12 +175,14 @@ private theorem globally_minimizing_value_curvature {α β : ℝ} (hα : 0 < α)
     let x := (opt 0).1
     let A := scaleOneInnerCost α β x
     let D := 4 * A + α * (2 - x)
-    let innerSlope := deriv (fun t => (opt t).1) 0
+    let H := deriv (deriv (fun y => weightedCost α β α 1 y 1)) x
+    let left := -(9 / ((1 - x) ^ 4 * H))
+    let right := left - (4 - x) / D
     let m := fun t => weightedCost α β (α - t) 1 (opt t).1 (opt t).2
     ContDiffAt ℝ 1 m 0 ∧ HasDerivAt m (-(4 - x) / (1 - x)) 0 ∧
-      HasDerivWithinAt (deriv m) (-(3 * innerSlope / (1 - x) ^ 2)) (Iio 0) 0 ∧
-      HasDerivWithinAt (deriv m) (-(3 * innerSlope / (1 - x) ^ 2) - (4 - x) / D)
-        (Ioi 0) 0 ∧ ¬ DifferentiableAt ℝ (deriv m) 0 := by
+      HasDerivWithinAt (deriv m) left (Iio 0) 0 ∧
+      HasDerivWithinAt (deriv m) right (Ioi 0) 0 ∧
+      right < left ∧ left < 0 ∧ ¬ DifferentiableAt ℝ (deriv m) 0 := by
   dsimp only
   let x := (opt 0).1
   let inner := fun t => (opt t).1
@@ -188,6 +190,7 @@ private theorem globally_minimizing_value_curvature {α β : ℝ} (hα : 0 < α)
   let D := 4 * scaleOneInnerCost α β x + α * (2 - x)
   let C := (1 - x) / D
   let a := deriv inner 0
+  let H := deriv (deriv (fun y => weightedCost α β α 1 y 1)) x
   have hm := (hopt 0 hα.le).1
   have hx : x ∈ Ioo (0 : ℝ) 1 := ⟨hm.1, hm.2.1.trans_le hm.2.2⟩
   have hf := fun t (ht : t ∈ Icc (0 : ℝ) α) => hopt t ht.2
@@ -216,7 +219,7 @@ private theorem globally_minimizing_value_curvature {α β : ℝ} (hα : 0 < α)
     simp [ht, hv, Z]
   obtain ⟨hC, hQlim, _⟩ := weighted_outer_quadratic_gap hα hβ opt hf
   have hQ' := analytic_root_hasDeriv (C := C) (hQ.differentiableAt (by simp)) hQ₀ hQR hQlim
-  obtain ⟨_, hInner, _⟩ := weighted_inner_threshold_contDiff hα hβ opt hopt
+  obtain ⟨_, hInner, hInnerPos⟩ := weighted_inner_threshold_contDiff hα hβ opt hopt
   have hY' : HasDerivAt Y a 0 := by
     have dY := (hY.differentiableAt (by simp)).hasDerivAt
     have h := dY.hasDerivWithinAt.congr_of_eventuallyEq hYL hY₀.symm
@@ -298,11 +301,24 @@ private theorem globally_minimizing_value_curvature {α β : ℝ} (hα : 0 < α)
   have hML := hpLd.hasDerivWithinAt.congr_of_eventuallyEq hEqL hMpL
   have hMR := hpRd.hasDerivWithinAt.congr_of_eventuallyEq hEqR hMpR
   rw [hCD] at hMR
-  have hne : -(3 * a / (1 - x) ^ 2) ≠ -(3 * a / (1 - x) ^ 2) - (4 - x) / D := by
-    have hpos : 0 < (4 - x) / D := div_pos (by linarith [hx.2]) hD
-    linarith
+  have hleft : -(3 * a / (1 - x) ^ 2) = -(9 / ((1 - x) ^ 4 * H)) := by
+    have ha : a = 3 / (1 - x) ^ 2 / H := hInner.deriv
+    have hH : H ≠ 0 := by
+      intro h
+      have hap : 0 < a := hInnerPos
+      rw [ha, h, div_zero] at hap
+      exact (lt_irrefl 0) hap
+    rw [ha]
+    field_simp [(sub_pos.mpr hx.2).ne', hH]
+    ring
+  have hleftNeg : -(3 * a / (1 - x) ^ 2) < 0 :=
+    neg_neg_of_pos (div_pos (mul_pos (by norm_num) hInnerPos) (pow_pos (sub_pos.mpr hx.2) 2))
+  rw [hleft] at hML hMR hleftNeg
+  have hpos : 0 < (4 - x) / D := div_pos (by linarith [hx.2]) hD
+  have hrightLt : -(9 / ((1 - x) ^ 4 * H)) - (4 - x) / D < -(9 / ((1 - x) ^ 4 * H)) :=
+    sub_lt_self _ hpos
   exact ⟨hMC, (hdL₀.trans hpL₀) ▸ hMd, hML, hMR,
-    distinct_one_sided_derivatives hML hMR hne⟩
+    hrightLt, hleftNeg, distinct_one_sided_derivatives hML hMR hrightLt.ne.symm⟩
 
 /-- The actual scale-one cost has matching first derivatives and distinct one-sided second
 derivatives at equal anchor and outer tolerances, for any locally optimal selection. -/
@@ -313,12 +329,14 @@ theorem weighted_attained_value_curvature {α β ε : ℝ} (hα : 0 < α) (hβ :
     let x := (opt 0).1
     let A := scaleOneInnerCost α β x
     let D := 4 * A + α * (2 - x)
-    let innerSlope := deriv (fun t => (opt t).1) 0
+    let H := deriv (deriv (fun y => weightedCost α β α 1 y 1)) x
+    let left := -(9 / ((1 - x) ^ 4 * H))
+    let right := left - (4 - x) / D
     let m := fun t => weightedCost α β (α - t) 1 (opt t).1 (opt t).2
     ContDiffAt ℝ 1 m 0 ∧ HasDerivAt m (-(4 - x) / (1 - x)) 0 ∧
-      HasDerivWithinAt (deriv m) (-(3 * innerSlope / (1 - x) ^ 2)) (Iio 0) 0 ∧
-      HasDerivWithinAt (deriv m) (-(3 * innerSlope / (1 - x) ^ 2) - (4 - x) / D)
-        (Ioi 0) 0 ∧ ¬ DifferentiableAt ℝ (deriv m) 0 := by
+      HasDerivWithinAt (deriv m) left (Iio 0) 0 ∧
+      HasDerivWithinAt (deriv m) right (Ioi 0) 0 ∧
+      right < left ∧ left < 0 ∧ ¬ DifferentiableAt ℝ (deriv m) 0 := by
   classical
   dsimp only
   let design (δ : ℝ) (z : ℝ × ℝ) : Prop :=
@@ -338,9 +356,6 @@ theorem weighted_attained_value_curvature {α β ε : ℝ} (hα : 0 < α) (hβ :
     filter_upwards [isOpen_Ioo.mem_nhds h₀] with δ hδ
     exact (show extended δ = opt δ from ite_eq_left hδ).symm
   have hBase := congrArg Prod.fst hAgree.eq_of_nhds
-  have hInner : (fun δ => (opt δ).1) =ᶠ[𝓝 (0 : ℝ)] fun δ => (extended δ).1 :=
-    hAgree.mono fun _ h => congrArg Prod.fst h
-  have hSlope := hInner.deriv_eq
   let m := fun δ => weightedCost α β (α - δ) 1 (opt δ).1 (opt δ).2
   let mExt := fun δ => weightedCost α β (α - δ) 1 (extended δ).1 (extended δ).2
   have hValue : m =ᶠ[𝓝 (0 : ℝ)] mExt := hAgree.mono fun δ h => by simp [m, mExt, h]
@@ -350,14 +365,17 @@ theorem weighted_attained_value_curvature {α β ε : ℝ} (hα : 0 < α) (hβ :
       filter_upwards [isOpen_Ioo.mem_nhds hδ] with t ht
       simp only [m, mExt, extended, ite_eq_left ht]
     exact he.deriv_eq
-  obtain ⟨hC, hFirst, hL, hR, hN⟩ := globally_minimizing_value_curvature hα hβ extended hExtended
+  obtain ⟨hC, hFirst, hL, hR, hOrder, hNeg, hN⟩ :=
+    globally_minimizing_value_curvature hα hβ extended hExtended
   change ContDiffAt ℝ 1 mExt 0 at hC
-  refine ⟨hC.congr_of_eventuallyEq hValue, ?_, ?_, ?_, ?_⟩
+  refine ⟨hC.congr_of_eventuallyEq hValue, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simpa only [← hBase] using hFirst.congr_of_eventuallyEq hValue
-  · simpa only [← hBase, ← hSlope] using
+  · simpa only [← hBase] using
       hL.congr_of_eventuallyEq (hDeriv.filter_mono nhdsWithin_le_nhds) hDeriv.eq_of_nhds
-  · simpa only [← hBase, ← hSlope] using
+  · simpa only [← hBase] using
       hR.congr_of_eventuallyEq (hDeriv.filter_mono nhdsWithin_le_nhds) hDeriv.eq_of_nhds
+  · simpa only [← hBase] using hOrder
+  · simpa only [← hBase] using hNeg
   · exact fun hd => hN (hd.congr_of_eventuallyEq hDeriv.symm)
 
 end

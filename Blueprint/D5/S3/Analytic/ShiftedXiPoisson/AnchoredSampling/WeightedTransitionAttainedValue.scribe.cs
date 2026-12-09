@@ -22,18 +22,20 @@ internal sealed class WeightedTransitionAttainedValueDocument : IScribeDocumentD
                         + "of a design that minimizes over 0 < x < v ≤ 1 for δ in a neighborhood "
                         + "of zero. The weighted outer endpoint criterion provides a minimizer at "
                         + "unit scale whenever δ ≤ α. Write x₀ for the baseline inner depth, "
-                        + "a for its derivative with respect to δ at zero, s = 1 − x₀, and "
-                        + "D = 4A(x₀) + α(2 − x₀), where A is the scale-one inner cost term. "
+                        + "s = 1 − x₀, and D = 4A(x₀) + α(2 − x₀), where A is the "
+                        + "scale-one inner cost term. Let H be the second derivative in the "
+                        + "inner depth at the baseline with the outer depth fixed at one. "
                         + "The attained cost is continuously differentiable near zero and "
-                        + "m′(0) = −(4 − x₀)/s. The derivative m′ has left derivative −3a/s² "
-                        + "and right derivative −3a/s² − (4 − x₀)/D at zero. "
+                        + "m′(0) = −(4 − x₀)/s. The derivative m′ has left derivative "
+                        + "−9/(s⁴H) and right derivative −9/(s⁴H) − (4 − x₀)/D at zero. "
+                        + "The right derivative is strictly smaller than the left, and both are negative. "
                         + "Thus the attained cost has no two-sided second derivative at zero.")),
                     Paragraph(Text(
                         "Along each analytic branch, freeze its current design while varying the "
                         + "tolerance. The frozen-design cost touches the attained cost from above, "
                         + "so their first derivatives agree. This reduces differentiation to the "
                         + "partial parameter slope of the signed cost. The two branches share "
-                        + "the inner-depth slope. The right branch also has signed-root slope "
+                        + "the inner-depth slope 3/(s²H). The right branch also has signed-root slope "
                         + "C = s/D, which contributes −(4 − x₀)/D to the right curvature."))),
                 DescribeRole.Theorem)),
         [
