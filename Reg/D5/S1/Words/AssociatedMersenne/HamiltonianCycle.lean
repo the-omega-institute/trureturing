@@ -18,8 +18,17 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 abbrev signature := Reg.Support.SingleDependentReadout.signature
   (Σ n : Nat, Vertex n) (fun q => (graph q.1).Walk q.2 q.2) (fun _ => Bool)
 
+private def decideLength : (length : Nat) → Decidable (3 ≤ length)
+  | 0 => .isFalse (Nat.not_succ_le_zero 2)
+  | 1 => .isFalse fun h => Nat.not_succ_le_zero 1 (Nat.le_of_succ_le_succ h)
+  | 2 => .isFalse fun h =>
+      Nat.not_succ_le_zero 0 (Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ h))
+  | length + 3 => .isTrue
+      (Nat.succ_le_succ (Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le length))))
+
 local instance {n : Nat} {v : Vertex n} (p : (graph n).Walk v v) : Decidable p.IsCycle := by
   letI : DecidableEq (Fin n → Bool) := Fintype.decidablePiFintype
+  letI : Decidable (3 ≤ p.length) := decideLength p.length
   exact decidable_of_iff (p.tail.IsPath ∧ 3 ≤ p.length)
     (SimpleGraph.Walk.isCycle_iff_isPath_tail_and_le_length (p := p)).symm
 

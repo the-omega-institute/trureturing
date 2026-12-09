@@ -27,7 +27,7 @@ A vertex is a labelled circular binary word of length $n$ in which every run of
 $r$ ones is followed by at least $r+1$ zeros. The all-zero word is included.
 Edges join words at Hamming distance one. Wei and Yang specify the empty word
 as the only vertex of $\mathcal{M}_0$, which therefore has no edges. A simple
-cycle has length at least three. [arXiv:2407.08237v1, §1, pp. 3–4](https://arxiv.org/pdf/2407.08237v1#page=3)
+cycle has length at least three. At length zero, the explicit graph definition in §1 gives one vertex, while Theorem 3.1 gives cardinality zero from the associated number sequence. These statements agree at positive lengths. [arXiv:2407.08237v1, §§1, 3.1](https://arxiv.org/pdf/2407.08237v1#page=3)
 
 ## Motivation
 
@@ -111,11 +111,10 @@ give readings `false` and `true`, respectively, at the zero word. The constant t
 fails at length one because the nil walk's tail visits the sole vertex
 exactly once.
 
-The scratch Lean 4.35.0 checks verify the singleton graph with no edges at
-length zero, the all-length walk equivalence, and the Reg registration term.
-The compiled Reg selector uses coordinates `#[0, 1]` for `n` and `v`,
-resolves the hypothesis `p.IsCycle` with `p` as the state binder, and
-reconstructs the theorem statement. The theorem and registration use `propext`,
+The scoped Lean builds, Blueprint content check, and freeze passed. The Reg
+report records `declared_validated` for the source binding to `p.IsCycle`.
+Its coordinates are `n` and `v`, its state binder is `p`, and the
+continuation is open. The theorem and registration use `propext`,
 `Classical.choice`, and `Quot.sound`.
 
 ## Triage
@@ -129,6 +128,5 @@ forced in a spanning cycle.
 
 ## ASSUMED-UNVERIFIED
 
-The source wording is from the arXiv v1 text. The full journal wording and
-publication priority remain unverified. Scribe resolution binding and
-repository admission, including the full Reg verdict, remain unverified.
+The source wording is from arXiv v1. The full journal wording and
+publication priority remain unverified.
