@@ -451,3 +451,5 @@ theorem golden_gap_word_step (Q : ℕ) (hQ : 2 ≤ Q) :
   rfl
 
 end D5.S0.Tower.GoldenGapWord
+
+example : True := True.intro
