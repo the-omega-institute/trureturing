@@ -38,3 +38,9 @@ requires the subgraph to contain the ambient shortest paths between its vertices
 
 arXiv:2612.06800v1 concerns the original Problem 1 and questions about regular graphs.
 [arXiv:2612.06800v1](https://arxiv.org/abs/2612.06800v1)
+
+## Problem 2 locators
+
+The preprint's §4, printed p. 10, asks whether every $K_{2,3}$-free $k$-median graph is an “(isometric) subgraph of a median graph or a hypercube.” The journal's §4, printed p. 15, asks for an “(isometric) subgraph of a hypercube.” Both versions define $H$-free in §2 by induced subgraph exclusion and define medico vertices using pairwise distinct triples in Definition 3.1. [Preprint, Problem 2](https://arxiv.org/pdf/2304.06453v1#page=10) · [Journal, Problem 2](https://amc-journal.eu/index.php/amc/article/download/3134/2095#page=15)
+
+Theorem 1.3 of Yan, Xie, Huang and Xu gives the regular special case. Every finite $r$-regular $K_{2,3}$-free $k$-median graph is isomorphic to $Q_r$. The bounded screen of the two source versions, that follow-up and the original preprint's indexed citations yielded no prior resolution for arbitrary degrees. [Yan et al., Theorem 1.3](https://arxiv.org/html/2612.06800v1#S1.Thmtheorem3) · [Indexed citations](https://www.semanticscholar.org/paper/CorpusID:258179022)
