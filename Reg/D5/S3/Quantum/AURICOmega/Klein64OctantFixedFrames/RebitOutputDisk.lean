@@ -133,43 +133,42 @@ abbrev arena : Arena where
     (c : ℝ) {A : Frame ι} (_hA : A.IsSymm)
     {a U : ℝ} (_hdiag : ∀ i, A i i = a),
     let slice (b : Fin 2) := A.submatrix (fun i => (b, i)) (fun i => (b, i))
-    ∀ (_hcap : ∀ b, (slice b * slice b).trace ≤ U),
     let baseEnergy := (Fintype.card ι : ℝ) * a ^ 2
     let capEnergy := U - baseEnergy
+    ∀ (_hK : 0 ≤ capEnergy),
     let cross := ∑ i, ∑ j, A (0, i) (1, j) ^ 2
     let baseline := 2 * baseEnergy + c ^ 2 * (2 * cross)
-    let retained := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * (capEnergy + 2 * cross))
+    let retained := c ^ 2 * capEnergy / (baseline + c ^ 2 * capEnergy)
     let original := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * capEnergy)
     let readout := model.readout () ⟨ι, fi, de, c⟩ A
     let p := (slice 0 * slice 0).trace - baseEnergy
     let q := (slice 1 * slice 1).trace - baseEnergy
-    let first := ((baseline = 0 ∧ 0 < p) ∨ (0 < baseline ∧ (slice 0 * slice 0).trace = U)) ∧
-      slice 1 = a • (1 : Matrix ι ι ℝ)
-    let second := slice 0 = a • (1 : Matrix ι ι ℝ) ∧
-      ((baseline = 0 ∧ 0 < q) ∨ (0 < baseline ∧ (slice 1 * slice 1).trace = U))
-    |readout| ≤ retained ∧ retained ≤ original ∧
+    let d := |p - q|
+    let gap := baseline * (capEnergy - d) + c ^ 2 * capEnergy * (p + q - d)
+    (|readout| ≤ retained ↔ c = 0 ∨ (capEnergy = 0 ∧ p = q) ∨ (0 < capEnergy ∧ 0 ≤ gap)) ∧
+      retained ≤ original ∧
       (retained = original ↔ c = 0 ∨ capEnergy = 0 ∨ (∀ i j, A (0, i) (1, j) = 0)) ∧
       (retained < original ↔ c ≠ 0 ∧ 0 < capEnergy ∧ (∃ i j, A (0, i) (1, j) ≠ 0)) ∧
       (retained = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
       (original = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
-      (c = 0 ∨ capEnergy = 0 → readout = 0) ∧
-      (c ≠ 0 → baseEnergy < U →
-        (|readout| = retained ↔ first ∨ second) ∧
-        (|readout| = original ↔ (first ∨ second) ∧ (∀ i j, A (0, i) (1, j) = 0)) ∧
-        (readout = retained ↔ first) ∧ (readout = -retained ↔ second) ∧
-        (baseline = 0 → retained = 1 ∧ original = 1 ∧ readout = (p - q) / (p + q)))
+      (c = 0 → readout = 0) ∧
+      (c ≠ 0 → 0 < capEnergy →
+        (baseline = 0 → retained = 1 ∧ original = 1 ∧ readout = (p - q) / (p + q) ∧
+          (readout = retained ↔ 0 < p ∧ q = 0) ∧ (readout = -retained ↔ p = 0 ∧ 0 < q)) ∧
+        (0 < baseline →
+          (|readout| = retained ↔ gap = 0) ∧
+          (|readout| = original ↔ gap + 2 * c ^ 2 * cross * d = 0) ∧
+          (readout = retained ↔ q < p ∧ gap = 0) ∧ (readout = -retained ↔ p < q ∧ gap = 0) ∧
+          (gap = 0 ↔ (p = capEnergy ∧ q = 0) ∨ (p = 0 ∧ q = capEnergy) ∨
+            (capEnergy < d ∧ baseline * (d - capEnergy) = c ^ 2 * capEnergy * (p + q - d)))))
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
   let ι := ULift.{u} Unit
   have hdiag : ∀ i, (1 : Frame ι) i i = 1 := fun i => Matrix.one_apply_eq i
-  let slice (b : Fin 2) := (1 : Frame ι).submatrix (fun i => (b,i)) (fun i => (b,i))
-  have hcap (b : Fin 2) : (slice b * slice b).trace ≤ 1 := by
-    have hs : slice b = 1 := by
-      ext i j
-      simp [slice, Matrix.one_apply]
-    simp [hs]
-  have hr := (h (ι := ι) 0 (A := 1) (a := 1) (U := 1) Matrix.isSymm_one hdiag hcap).1
+  have hK : 0 ≤ (1 : ℝ) - (Fintype.card ι : ℝ) * (1 : ℝ) ^ 2 := by simp
+  have hr := (h (ι := ι) 0 (A := 1) (a := 1) (U := 1) Matrix.isSymm_one hdiag hK).1.mpr
+    (Or.inl rfl)
   norm_num [rejected, realize] at hr
 
 private theorem dependence : ObservationalDependence signature.{u} actual := by

@@ -139,196 +139,227 @@ private theorem energy_balance_eq_one (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) 
   · rintro ⟨_, rfl⟩
     ring
 
-/-- The retained cross energy tightens the endpoint bound. For positive cap and
-nonzero retention, the signed endpoints distinguish the two saturated sectors. -/
+private theorem positive_baseline_ratio (t B K p q : ℝ)
+    (ht : 0 < t) (hB : 0 < B) (hK : 0 < K) (hp : 0 ≤ p) (hq : 0 ≤ q) :
+    let d := |p - q|
+    let z := t * (p - q) / (B + t * (p + q))
+    let r := t * K / (B + t * K)
+    let gap := B * (K - d) + t * K * (p + q - d)
+    (|z| ≤ r ↔ 0 ≤ gap) ∧ (|z| = r ↔ gap = 0) ∧
+    (z = r ↔ q < p ∧ gap = 0) ∧ (z = -r ↔ p < q ∧ gap = 0) ∧
+    (gap = 0 ↔ (p = K ∧ q = 0) ∨ (p = 0 ∧ q = K) ∨
+      (K < d ∧ B * (d - K) = t * K * (p + q - d))) := by
+  dsimp only
+  let d := |p - q|
+  let z := t * (p - q) / (B + t * (p + q))
+  let r := t * K / (B + t * K)
+  let gap := B * (K - d) + t * K * (p + q - d)
+  have hzd : 0 < B + t * (p + q) := by positivity
+  have hrd : 0 < B + t * K := by positivity
+  have hr : 0 < r := div_pos (mul_pos ht hK) hrd
+  have habs : |z| = t * d / (B + t * (p + q)) := by
+    rw [show z = _ from rfl, abs_div, abs_of_pos hzd, abs_mul, abs_of_pos ht]
+  have hfactor : t * K * (B + t * (p + q)) - t * d * (B + t * K) = t * gap := by
+    unfold gap
+    ring
+  have hle : |z| ≤ r ↔ 0 ≤ gap := by
+    rw [habs, show r = _ from rfl, div_le_div_iff₀ hzd hrd, ← sub_nonneg, hfactor]
+    simp [ht]
+  have heq : |z| = r ↔ gap = 0 := by
+    rw [habs, show r = _ from rfl, div_eq_div_iff hzd.ne' hrd.ne', ← sub_eq_zero,
+      ← neg_sub, neg_eq_zero, hfactor]
+    simp [ht.ne']
+  change (|z| ≤ r ↔ 0 ≤ gap) ∧ (|z| = r ↔ gap = 0) ∧
+    (z = r ↔ q < p ∧ gap = 0) ∧ (z = -r ↔ p < q ∧ gap = 0) ∧ _
+  refine ⟨hle, heq, ?_, ?_, ?_⟩
+  · have hpos : 0 < z ↔ q < p := by
+      rw [show z = _ from rfl, div_pos_iff_of_pos_right hzd, mul_pos_iff_of_pos_left ht, sub_pos]
+    constructor
+    · intro h
+      exact ⟨hpos.mp (h ▸ hr), heq.mp (by rw [h, abs_of_pos hr])⟩
+    · rintro ⟨h, hg⟩
+      simpa only [abs_of_pos (hpos.mpr h)] using heq.mpr hg
+  · have hneg : z < 0 ↔ p < q := by
+      rw [← neg_pos, show z = _ from rfl, ← neg_div, ← mul_neg,
+        div_pos_iff_of_pos_right hzd, mul_pos_iff_of_pos_left ht, neg_sub, sub_pos]
+    constructor
+    · intro h
+      exact ⟨hneg.mp (h ▸ neg_neg_of_pos hr), heq.mp (by rw [h, abs_neg, abs_of_pos hr])⟩
+    · rintro ⟨h, hg⟩
+      exact neg_eq_iff_eq_neg.mp (by simpa only [abs_of_neg (hneg.mpr h)] using heq.mpr hg)
+  · have hd : d ≤ p + q := abs_le.mpr ⟨by linarith, by linarith⟩
+    constructor
+    · intro hg
+      by_cases hdk : d ≤ K
+      · have hfirst : 0 ≤ B * (K - d) := mul_nonneg hB.le (sub_nonneg.mpr hdk)
+        have hsecond : 0 ≤ t * K * (p + q - d) :=
+          mul_nonneg (mul_pos ht hK).le (sub_nonneg.mpr hd)
+        have hsum := (add_eq_zero_iff_of_nonneg hfirst hsecond).mp hg
+        have hdK := (mul_eq_zero.mp hsum.1).resolve_left hB.ne'
+        have hs := (mul_eq_zero.mp hsum.2).resolve_left (mul_pos ht hK).ne'
+        dsimp only [d] at hdK hs
+        by_cases hpq : p ≤ q
+        · rw [abs_of_nonpos (sub_nonpos.mpr hpq)] at hdK hs
+          exact Or.inr (Or.inl ⟨by linarith, by linarith⟩)
+        · rw [abs_of_pos (sub_pos.mpr (lt_of_not_ge hpq))] at hdK hs
+          exact Or.inl ⟨by linarith, by linarith⟩
+      · refine Or.inr (Or.inr ⟨lt_of_not_ge hdk, ?_⟩)
+        nlinarith only [hg]
+    · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨_, h⟩)
+      · simp [abs_of_pos hK]
+      · simp [abs_of_pos hK]
+      · nlinarith only [h]
+
+/-- For a nonnegative radius parameter, the signed readout and both radii have
+exact comparisons. The positive-baseline endpoints use the balance of both
+sector energies in the numerator and denominator. -/
 private theorem energy_ratio_endpoints (c D K p q e : ℝ)
-    (hD : 0 ≤ D) (hp : 0 ≤ p) (hq : 0 ≤ q) (he : 0 ≤ e)
-    (hpK : p ≤ K) (hqK : q ≤ K) :
-    let z := c ^ 2 * (p - q) / (2 * D + c ^ 2 * (p + q + 2 * e))
-    let retained := c ^ 2 * K / (2 * D + c ^ 2 * (K + 2 * e))
-    let original := c ^ 2 * K / (2 * D + c ^ 2 * K)
-    let baseline := 2 * D + c ^ 2 * (2 * e)
-    let first := ((baseline = 0 ∧ 0 < p) ∨ (0 < baseline ∧ p = K)) ∧ q = 0
-    let second := p = 0 ∧ ((baseline = 0 ∧ 0 < q) ∨ (0 < baseline ∧ q = K))
-    |z| ≤ retained ∧ retained ≤ original ∧
+    (hD : 0 ≤ D) (hp : 0 ≤ p) (hq : 0 ≤ q) (he : 0 ≤ e) (hK : 0 ≤ K) :
+    let t := c ^ 2
+    let baseline := 2 * D + t * (2 * e)
+    let z := t * (p - q) / (baseline + t * (p + q))
+    let retained := t * K / (baseline + t * K)
+    let original := t * K / (2 * D + t * K)
+    let d := |p - q|
+    let gap := baseline * (K - d) + t * K * (p + q - d)
+    (|z| ≤ retained ↔ c = 0 ∨ (K = 0 ∧ p = q) ∨ (0 < K ∧ 0 ≤ gap)) ∧
+      retained ≤ original ∧
       (retained = original ↔ c = 0 ∨ K = 0 ∨ e = 0) ∧
       (retained < original ↔ c ≠ 0 ∧ 0 < K ∧ e ≠ 0) ∧
       (retained = 0 ↔ c = 0 ∨ K = 0) ∧
       (original = 0 ↔ c = 0 ∨ K = 0) ∧
-      (c = 0 ∨ K = 0 → z = 0) ∧
+      (c = 0 → z = 0) ∧
       (c ≠ 0 → 0 < K →
-        (|z| = retained ↔ first ∨ second) ∧
-        (|z| = original ↔ (first ∨ second) ∧ e = 0) ∧
-        (z = retained ↔ first) ∧ (z = -retained ↔ second) ∧
-        (baseline = 0 → retained = 1 ∧ original = 1 ∧ z = (p - q) / (p + q))) := by
+        (baseline = 0 → retained = 1 ∧ original = 1 ∧ z = (p - q) / (p + q) ∧
+          (z = retained ↔ 0 < p ∧ q = 0) ∧ (z = -retained ↔ p = 0 ∧ 0 < q)) ∧
+        (0 < baseline →
+          (|z| = retained ↔ gap = 0) ∧ (|z| = original ↔ gap + 2 * t * e * d = 0) ∧
+          (z = retained ↔ q < p ∧ gap = 0) ∧ (z = -retained ↔ p < q ∧ gap = 0) ∧
+          (gap = 0 ↔ (p = K ∧ q = 0) ∨ (p = 0 ∧ q = K) ∨
+            (K < d ∧ baseline * (d - K) = t * K * (p + q - d))))) := by
   dsimp only
   by_cases hc : c = 0
   · simp [hc]
-  by_cases hKzero : K = 0
-  · have hpzero := le_antisymm (hKzero ▸ hpK) hp
-    have hqzero := le_antisymm (hKzero ▸ hqK) hq
-    simp [hKzero, hpzero, hqzero]
   let t := c ^ 2
   let base := 2 * D + t * (2 * e)
   let z := t * (p - q) / (base + t * (p + q))
   let retained := t * K / (base + t * K)
   let original := t * K / (2 * D + t * K)
-  let a := |p - q|
-  have ht : 0 ≤ t := sq_nonneg c
-  have htpos : 0 < t := sq_pos_of_ne_zero hc
-  have hK : 0 ≤ K := hp.trans hpK
+  let d := |p - q|
+  let gap := base * (K - d) + t * K * (p + q - d)
+  have ht : 0 < t := sq_pos_of_ne_zero hc
+  have hbase₀ : 0 ≤ base := by dsimp [base]; positivity
+  by_cases hKzero : K = 0
+  · have hz : z = 0 ↔ p = q := by
+      by_cases heq : p = q
+      · simp [z, heq]
+      · have hsum : 0 < p + q := by
+          by_contra! hn
+          exact heq (by linarith)
+        have hdenom : 0 < base + t * (p + q) := by positivity
+        simp [z, div_eq_zero_iff, ht.ne', hdenom.ne', sub_eq_zero, heq]
+    simpa [hKzero, hc, z, t, base] using hz
   have hKpos : 0 < K := lt_of_le_of_ne hK (Ne.symm hKzero)
-  by_cases hbase_zero : base = 0
-  · have hcross : 0 ≤ t * (2 * e) := by positivity
-    have hDzero : D = 0 := by dsimp only [base] at hbase_zero; linarith
-    have hezero : e = 0 := by
-      have hz : t * (2 * e) = 0 := by simpa [base, hDzero] using hbase_zero
-      have := (mul_eq_zero.mp hz).resolve_left htpos.ne'
-      linarith
-    have hnum : c ^ 2 * K ≠ 0 := (mul_pos htpos hKpos).ne'
-    have hr : c ^ 2 * K / (2 * D + c ^ 2 * (K + 2 * e)) = 1 := by simp [hDzero, hezero, hnum]
-    have hr0 : c ^ 2 * K / (2 * D + c ^ 2 * K) = 1 := by simp [hDzero, hnum]
-    have hz : c ^ 2 * (p - q) / (2 * D + c ^ 2 * (p + q + 2 * e)) =
-        (p - q) / (p + q) := by
-      simpa only [hDzero, hezero, mul_zero, add_zero, zero_add] using
-        mul_div_mul_left (p - q) (p + q) (pow_ne_zero 2 hc)
-    have habs : |(p - q) / (p + q)| ≤ 1 := by
+  have hrdenom : 0 < base + t * K := by positivity
+  have hodenom : 0 < 2 * D + t * K := by positivity
+  have hn : 0 < t * K := mul_pos ht hKpos
+  have hrpos : 0 < retained := div_pos hn hrdenom
+  have hopos : 0 < original := div_pos hn hodenom
+  have hrle : retained ≤ original := by
+    apply (div_le_div_iff₀ hrdenom hodenom).2
+    apply mul_le_mul_of_nonneg_left _ hn.le
+    have hcros : 0 ≤ t * (2 * e) := by positivity
+    dsimp only [base]
+    linarith only [hcros]
+  have hreq : retained = original ↔ e = 0 := by
+    rw [show retained = _ from rfl, show original = _ from rfl,
+      div_eq_div_iff hrdenom.ne' hodenom.ne']
+    constructor
+    · intro h
+      have hdiff := mul_left_cancel₀ hn.ne' h
+      dsimp only [base] at hdiff
+      have hze : t * (2 * e) = 0 := by linarith only [hdiff]
+      exact (mul_eq_zero.mp ((mul_eq_zero.mp hze).resolve_left ht.ne')).resolve_left (by norm_num)
+    · intro h
+      simp [base, h]
+  have hrlt : retained < original ↔ e ≠ 0 := by simp [lt_iff_le_and_ne, hrle, hreq]
+  have hd : d ≤ p + q := abs_le.mpr ⟨by linarith, by linarith⟩
+  change (|z| ≤ retained ↔ c = 0 ∨ (K = 0 ∧ p = q) ∨ (0 < K ∧ 0 ≤ gap)) ∧
+    retained ≤ original ∧ (retained = original ↔ _) ∧ (retained < original ↔ _) ∧
+    (retained = 0 ↔ _) ∧ (original = 0 ↔ _) ∧ (c = 0 → z = 0) ∧ _
+  simp only [ne_eq, hc, hKzero, hKpos, false_and, true_and, false_or, not_false_eq_true, true_implies]
+  refine ⟨?_, hrle, hreq, hrlt, by simp [hrpos.ne'], by simp [hopos.ne'], by simp, ?_, ?_⟩
+  · by_cases hzero : base = 0
+    · have hgap : 0 ≤ gap := by simp [gap, hzero, mul_nonneg hn.le (sub_nonneg.mpr hd)]
+      simp only [z, retained, hzero, zero_add, div_self hn.ne', mul_div_mul_left _ _ ht.ne',
+        hgap, iff_true]
       by_cases hsum : p + q = 0
       · simp [hsum]
       rw [abs_div, abs_of_nonneg (add_nonneg hp hq),
         div_le_one (lt_of_le_of_ne (add_nonneg hp hq) (Ne.symm hsum))]
-      exact abs_le.mpr ⟨by linarith, by linarith⟩
+      exact hd
+    · exact (positive_baseline_ratio t base K p q ht
+        (lt_of_le_of_ne hbase₀ (Ne.symm hzero)) hKpos hp hq).1
+  · intro hzero
+    change base = 0 at hzero
+    have hDzero : D = 0 := by
+      have hx : 0 ≤ t * (2 * e) := by positivity
+      dsimp only [base] at hzero
+      linarith only [hD, hx, hzero]
+    have hr : retained = 1 := by simp [retained, hzero, hn.ne']
+    have ho : original = 1 := by simp [original, hDzero, hn.ne']
+    have hz : z = (p - q) / (p + q) := by
+      simpa only [z, hzero, zero_add] using mul_div_mul_left (p - q) (p + q) ht.ne'
     have hfirst := energy_balance_eq_one p q hp hq
     have hsecond : (p - q) / (p + q) = -1 ↔ p = 0 ∧ 0 < q := by
       rw [← neg_inj, ← neg_div, neg_sub, neg_neg, add_comm p q,
         energy_balance_eq_one q p hq hp, and_comm]
-    have heq : |(p - q) / (p + q)| = 1 ↔ (0 < p ∧ q = 0) ∨ (p = 0 ∧ 0 < q) := by
-      rw [show (1 : ℝ) = |1| by norm_num, abs_eq_abs, hfirst, hsecond]
-    rw [hr, hr0, hz]
-    simp [hDzero, hezero, hc, hKzero, hKpos, habs, heq, hfirst, hsecond]
-  have hbase_nonneg : 0 ≤ base := by dsimp [base]; positivity
-  have hbase : 0 < base := lt_of_le_of_ne hbase_nonneg (Ne.symm hbase_zero)
-  have hzdenom : 0 < base + t * (p + q) := by positivity
-  have hrdenom : 0 < base + t * K := by positivity
-  have hodenom : 0 < 2 * D + t * K := by positivity
-  have hmax : a ≤ K := abs_le.mpr ⟨by linarith, by linarith⟩
-  have hsum : a ≤ p + q := abs_le.mpr ⟨by linarith, by linarith⟩
-  have habs : |z| = t * a / (base + t * (p + q)) := by
-    dsimp only [z]
-    rw [abs_div, abs_of_pos hzdenom, abs_mul, abs_of_nonneg ht]
-  have hgap :
-      t*K * (base + t*(p+q)) - t*a * (base + t*K) =
-        t*base*(K-a) + t*t*K*(p+q-a) := by ring
-  have hb : |z| ≤ retained := by
-    rw [habs]
-    apply (div_le_div_iff₀ hzdenom hrdenom).mpr
-    apply sub_nonneg.mp
-    rw [hgap]
-    exact add_nonneg (mul_nonneg (mul_nonneg ht hbase.le) (sub_nonneg.mpr hmax))
-      (mul_nonneg (mul_nonneg (mul_nonneg ht ht) hK) (sub_nonneg.mpr hsum))
-  have hr : retained ≤ original := by
-    apply (div_le_div_iff₀ hrdenom hodenom).mpr
-    have hdenom : 2 * D + t * K ≤ base + t * K := by
-      dsimp only [base]
-      have hadd : 0 ≤ t * (2 * e) := by positivity
-      linarith only [hadd]
-    exact mul_le_mul_of_nonneg_left hdenom (mul_nonneg ht hK)
-  have hzident : z = c ^ 2 * (p - q) / (2 * D + c ^ 2 * (p + q + 2 * e)) := by
-    dsimp [z, t, base]
-    congr 1
-    ring
-  have hrident : retained = c ^ 2 * K / (2 * D + c ^ 2 * (K + 2 * e)) := by
-    dsimp [retained, t, base]
-    congr 1
-    ring
-  rw [← hzident, ← hrident]
-  have hbaseline : 2 * D + c ^ 2 * (2 * e) ≠ 0 := hbase_zero
-  have hbaseline_pos : 0 < 2 * D + c ^ 2 * (2 * e) := hbase
-  simp only [hbaseline, hbaseline_pos, false_and, true_and, false_or,
-    false_implies, and_true]
-  have hcap_eq : retained = original ↔ e = 0 := by
-    constructor
-    · intro h
-      have heq := (div_eq_div_iff hrdenom.ne' hodenom.ne').mp h
-      change t*K * (2*D+t*K) = t*K * (base+t*K) at heq
-      have hdenom := mul_left_cancel₀ (mul_pos htpos hKpos).ne' heq
-      dsimp [base] at hdenom
-      have hz : t * (2 * e) = 0 := by linarith only [hdenom]
-      exact (mul_eq_zero.mp hz).resolve_left htpos.ne' |> (fun h => by linarith only [h])
-    · intro h
-      simp [retained, original, base, h]
-  have hcap_lt : retained < original ↔ e ≠ 0 := by
-    simp only [lt_iff_le_and_ne, hr, true_and, ne_eq, hcap_eq]
-  have hretpos : 0 < retained := div_pos (mul_pos htpos hKpos) hrdenom
-  have horigpos : 0 < original := div_pos (mul_pos htpos hKpos) hodenom
-  refine ⟨hb, hr, ?_, ?_, ?_, ?_, ?_, fun _ _ => ?_⟩
-  · simpa only [hc, hKzero, false_or] using hcap_eq
-  · simpa only [ne_eq, hc, hKpos, not_false_eq_true, true_and] using hcap_lt
-  · simp [hretpos.ne', hc, hKzero]
-  · change original = 0 ↔ c = 0 ∨ K = 0
-    simp only [horigpos.ne', hc, hKzero, or_false]
-  · simp [hc, hKzero]
-  have hfirst : p = K ∧ q = 0 → z = retained := by
-    rintro ⟨rfl, rfl⟩
-    simp [z, retained]
-  have hsecond : p = 0 ∧ q = K → z = -retained := by
-    rintro ⟨rfl, rfl⟩
-    simp [z, retained, neg_div]
-  have hret_eq : |z| = retained ↔ (p = K ∧ q = 0) ∨ (p = 0 ∧ q = K) := by
-    constructor
-    · intro h
-      rw [habs] at h
-      have hn := (div_eq_div_iff hzdenom.ne' hrdenom.ne').mp h
-      have hzero : t*base*(K-a) + t*t*K*(p+q-a) = 0 := by
-        rw [← hgap, hn, sub_self]
-      have hnonneg := mul_nonneg (mul_nonneg (mul_nonneg ht ht) hK) (sub_nonneg.mpr hsum)
-      have heq : a = K := by
-        by_contra! hne
-        have hlt := lt_of_le_of_ne hmax hne
-        have hpos := mul_pos (mul_pos htpos hbase) (sub_pos.mpr hlt)
-        linarith only [hzero, hpos, hnonneg]
-      dsimp [a] at heq
-      by_cases hpq : p ≤ q
-      · rw [abs_of_nonpos (sub_nonpos.mpr hpq)] at heq
-        exact Or.inr ⟨by linarith, by linarith⟩
-      · rw [abs_of_pos (sub_pos.mpr (lt_of_not_ge hpq))] at heq
-        exact Or.inl ⟨by linarith, by linarith⟩
-    · rintro (h|h)
-      · rw [hfirst h, abs_of_pos hretpos]
-      · rw [hsecond h, abs_neg, abs_of_pos hretpos]
-  refine ⟨hret_eq, ?_, ?_, ?_⟩
-  · constructor
-    · intro h
-      change |z| = original at h
-      have heq : retained = original := le_antisymm hr (h ▸ hb)
-      exact ⟨hret_eq.mp (h.trans heq.symm), hcap_eq.mp heq⟩
-    · rintro ⟨hend, he⟩
-      exact (hret_eq.mpr hend).trans (hcap_eq.mpr he)
-  · refine ⟨fun h => ?_, hfirst⟩
-    have ha := hret_eq.mp (by rw [h, abs_of_pos hretpos])
-    rcases ha with ha | ha
-    · exact ha
-    · have hs := hsecond ha
-      rw [h] at hs
-      linarith only [hs, hretpos]
-  · refine ⟨fun h => ?_, hsecond⟩
-    have ha := hret_eq.mp (by rw [h, abs_neg, abs_of_pos hretpos])
-    rcases ha with ha | ha
-    · have hs := hfirst ha
-      rw [h] at hs
-      linarith only [hs, hretpos]
-    · exact ha
+    refine ⟨hr, ho, hz, ?_, ?_⟩
+    · change z = retained ↔ _
+      rwa [hr, hz]
+    · change z = -retained ↔ _
+      rwa [hr, hz]
+  · intro hbase
+    change 0 < base at hbase
+    have ⟨_, hae, hpos, hneg, hclass⟩ := positive_baseline_ratio t base K p q ht hbase hKpos hp hq
+    refine ⟨hae, ?_, hpos, hneg, hclass⟩
+    have hzdenom : 0 < base + t * (p + q) := by positivity
+    change |z| = original ↔ gap + 2 * t * e * d = 0
+    rw [show z = _ from rfl, abs_div, abs_of_pos hzdenom, abs_mul, abs_of_pos ht,
+      show original = _ from rfl, div_eq_div_iff hzdenom.ne' hodenom.ne', ← sub_eq_zero,
+      ← neg_sub, neg_eq_zero]
+    have hfactor : t * K * (base + t * (p + q)) -
+        t * d * (2 * D + t * K) = t * (gap + 2 * t * e * d) := by
+      dsimp only [gap, base]
+      ring
+    change _ - t * d * (2 * D + t * K) = 0 ↔ _
+    rw [hfactor]
+    simp [ht.ne']
 
 private theorem abs_energy_ratio_le (c baseline cap p q e : ℝ)
     (hd : 0 < baseline) (hp : 0 ≤ p) (hq : 0 ≤ q) (he : 0 ≤ e)
     (hpmax : p ≤ cap) (hqmax : q ≤ cap) :
     |c ^ 2 * (p - q) / (baseline + c ^ 2 * (p + q + e))| ≤
       c ^ 2 * cap / (baseline + c ^ 2 * cap) := by
+  have hgap : |p - q| ≤ cap := abs_le.mpr ⟨by linarith, by linarith⟩
+  have hcap := (abs_nonneg (p - q)).trans hgap
   have h := energy_ratio_endpoints c (baseline / 2) cap p q (e / 2)
-    (by positivity) hp hq (by positivity) hpmax hqmax
+    (by positivity) hp hq (by positivity) hcap
   have hbase : 2 * (baseline / 2) = baseline := by ring
   have hcross : 2 * (e / 2) = e := by ring
-  simpa only [hbase, hcross] using h.1.trans h.2.1
+  have hz := h.1.mpr (by
+    by_cases hc : c = 0
+    · exact Or.inl hc
+    by_cases hcz : cap = 0
+    · exact Or.inr (Or.inl ⟨hcz, sub_eq_zero.mp (abs_eq_zero.mp (le_antisymm (hcz ▸ hgap) (abs_nonneg _)))⟩)
+    apply Or.inr ∘ Or.inr
+    refine ⟨lt_of_le_of_ne hcap (Ne.symm hcz), ?_⟩
+    have hmass : |p - q| ≤ p + q := abs_le.mpr ⟨by linarith, by linarith⟩
+    exact add_nonneg (mul_nonneg (by positivity) (sub_nonneg.mpr hgap))
+      (mul_nonneg (by positivity) (sub_nonneg.mpr hmass)))
+  have hdenom : c ^ 2 * e + c ^ 2 * (p + q) = c ^ 2 * (p + q + e) := by ring
+  simpa only [hbase, hcross, add_assoc, hdenom] using hz.trans h.2.1
+
 
 /-- The paired-sector purity bounds imply the single-site absolute readout bound
 for every real retention. Cross-sector energy contributes only to the denominator. -/
@@ -869,33 +900,6 @@ theorem reaches_iff_disk (n : ℕ) (c x z : ℝ) :
 
 end
 
-private theorem offEnergy_eq_zero_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A : Frame ι) {a : ℝ} (hdiag : ∀ i, A i i = a) (b : Fin 2) :
-    offEnergy A b = 0 ↔ sector A b = a • (1 : Matrix ι ι ℝ) := by
-  have hnonneg (i : ι) :
-      0 ≤ ∑ j ∈ Finset.univ.erase i, A (b,i) (b,j) ^ 2 :=
-    Finset.sum_nonneg fun _ _ => sq_nonneg _
-  unfold offEnergy
-  rw [Finset.sum_eq_zero_iff_of_nonneg (fun i _ => hnonneg i)]
-  simp only [Finset.mem_univ, true_implies]
-  constructor
-  · intro h
-    ext i j
-    by_cases he : i = j
-    · subst j
-      simp [sector, hdiag]
-    · have hsquare := (Finset.sum_eq_zero_iff_of_nonneg
-        (fun (x : ι) _ => sq_nonneg (A (b,i) (b,x)))).mp (h i) j
-        (Finset.mem_erase.mpr ⟨Ne.symm he, Finset.mem_univ _⟩)
-      simpa [sector, Matrix.one_apply, he] using (sq_eq_zero_iff.mp hsquare)
-  · intro h i
-    apply Finset.sum_eq_zero
-    intro j hj
-    have hij : i ≠ j := (Finset.mem_erase.mp hj).1.symm
-    have hentry : A (b,i) (b,j) = 0 := by
-      simpa [sector, Matrix.one_apply, hij] using congrFun (congrFun h i) j
-    simp [hentry]
-
 private theorem crossEnergy_eq_zero_iff {ι : Type*} [Fintype ι] (A : Frame ι) :
     crossEnergy A = 0 ↔ ∀ i j, A (0, i) (1, j) = 0 := by
   unfold crossEnergy
@@ -910,74 +914,68 @@ private theorem crossEnergy_eq_zero_iff {ι : Type*} [Fintype ι] (A : Frame ι)
   · intro h i
     simp [h i]
 
-/-- The actual upper cross-block energy tightens the absolute Z readout bound.
-The radii agree at zero retention, zero cap energy, or a zero cross block.
-The first two cases give zero radii and zero readout. At positive radius,
-the signed endpoint criterion distinguishes positive and zero baseline energy. -/
+/-- The sector imbalance and the retained cross-block energy determine the exact
+absolute Z bound and signed endpoints for every nonnegative radius parameter. -/
 theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [DecidableEq ι]
     (c : ℝ) {A : Frame ι} (hA : A.IsSymm)
     {a U : ℝ} (hdiag : ∀ i, A i i = a) :
     let slice (b : Fin 2) := A.submatrix (fun i => (b, i)) (fun i => (b, i))
-    ∀ (_hcap : ∀ b, (slice b * slice b).trace ≤ U),
     let baseEnergy := (Fintype.card ι : ℝ) * a ^ 2
     let capEnergy := U - baseEnergy
+    ∀ (_hK : 0 ≤ capEnergy),
     let cross := ∑ i, ∑ j, A (0, i) (1, j) ^ 2
     let baseline := 2 * baseEnergy + c ^ 2 * (2 * cross)
-    let retained := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * (capEnergy + 2 * cross))
+    let retained := c ^ 2 * capEnergy / (baseline + c ^ 2 * capEnergy)
     let original := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * capEnergy)
     let readout := (∑ i, nextMatrix c A (0, i) (0, i)) - ∑ i, nextMatrix c A (1, i) (1, i)
     let p := (slice 0 * slice 0).trace - baseEnergy
     let q := (slice 1 * slice 1).trace - baseEnergy
-    let first := ((baseline = 0 ∧ 0 < p) ∨ (0 < baseline ∧ (slice 0 * slice 0).trace = U)) ∧
-      slice 1 = a • (1 : Matrix ι ι ℝ)
-    let second := slice 0 = a • (1 : Matrix ι ι ℝ) ∧
-      ((baseline = 0 ∧ 0 < q) ∨ (0 < baseline ∧ (slice 1 * slice 1).trace = U))
-    |readout| ≤ retained ∧ retained ≤ original ∧
+    let d := |p - q|
+    let gap := baseline * (capEnergy - d) + c ^ 2 * capEnergy * (p + q - d)
+    (|readout| ≤ retained ↔ c = 0 ∨ (capEnergy = 0 ∧ p = q) ∨ (0 < capEnergy ∧ 0 ≤ gap)) ∧
+      retained ≤ original ∧
       (retained = original ↔ c = 0 ∨ capEnergy = 0 ∨ (∀ i j, A (0, i) (1, j) = 0)) ∧
       (retained < original ↔ c ≠ 0 ∧ 0 < capEnergy ∧ (∃ i j, A (0, i) (1, j) ≠ 0)) ∧
       (retained = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
       (original = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
-      (c = 0 ∨ capEnergy = 0 → readout = 0) ∧
-      (c ≠ 0 → baseEnergy < U →
-        (|readout| = retained ↔ first ∨ second) ∧
-        (|readout| = original ↔ (first ∨ second) ∧ (∀ i j, A (0, i) (1, j) = 0)) ∧
-        (readout = retained ↔ first) ∧ (readout = -retained ↔ second) ∧
-        (baseline = 0 → retained = 1 ∧ original = 1 ∧ readout = (p - q) / (p + q))) := by
-  intro slice hcap baseEnergy capEnergy cross baseline
-  change ∀ b, (sector A b * sector A b).trace ≤ U at hcap
-  have hb : 0 ≤ baseEnergy := by dsimp [baseEnergy]; positivity
+      (c = 0 → readout = 0) ∧
+      (c ≠ 0 → 0 < capEnergy →
+        (baseline = 0 → retained = 1 ∧ original = 1 ∧ readout = (p - q) / (p + q) ∧
+          (readout = retained ↔ 0 < p ∧ q = 0) ∧ (readout = -retained ↔ p = 0 ∧ 0 < q)) ∧
+        (0 < baseline →
+          (|readout| = retained ↔ gap = 0) ∧
+          (|readout| = original ↔ gap + 2 * c ^ 2 * cross * d = 0) ∧
+          (readout = retained ↔ q < p ∧ gap = 0) ∧ (readout = -retained ↔ p < q ∧ gap = 0) ∧
+          (gap = 0 ↔ (p = capEnergy ∧ q = 0) ∨ (p = 0 ∧ q = capEnergy) ∨
+            (capEnergy < d ∧ baseline * (d - capEnergy) = c ^ 2 * capEnergy * (p + q - d))))) := by
+  intro slice baseEnergy capEnergy hK
   have hs (i j : Fin 2 × ι) : A j i = A i j := hA.apply i j
-  have hOff (b : Fin 2) : offEnergy A b ≤ U - baseEnergy := by
-    have h := hcap b
-    rw [sector_square_trace hs hdiag b] at h
-    exact le_sub_iff_add_le'.mpr h
-  have hOff_nonneg (b : Fin 2) : 0 ≤ offEnergy A b := by
-    unfold offEnergy
-    positivity
-  have hCross : 0 ≤ crossEnergy A := by unfold crossEnergy; positivity
   have hEnergy (b : Fin 2) : (sector A b * sector A b).trace - baseEnergy = offEnergy A b := by
     rw [sector_square_trace hs hdiag b]
     exact add_sub_cancel_left baseEnergy _
-  have hSat (b : Fin 2) : offEnergy A b = U - baseEnergy ↔
-      (sector A b * sector A b).trace = U := by
-    rw [← hEnergy, sub_left_inj]
-  obtain ⟨hbound, hcompare, hcap_eq, hcap_lt, hret_zero, horig_zero, hcenter, heq⟩ :=
-    energy_ratio_endpoints c baseEnergy (U - baseEnergy)
-      (offEnergy A 0) (offEnergy A 1) (crossEnergy A) hb
-      (hOff_nonneg 0) (hOff_nonneg 1) hCross (hOff 0) (hOff 1)
-  dsimp only [capEnergy, baseEnergy, cross, baseline]
-  rw [show (∑ i, nextMatrix c A (0, i) (0, i)) - (∑ i, nextMatrix c A (1, i) (1, i)) =
-      zReadout (nextMatrix c A) from rfl,
-    zReadout_nextFrame c hs hdiag, mul_assoc 2 (Fintype.card ι : ℝ) (a ^ 2)]
+  have hOff (b : Fin 2) : 0 ≤ offEnergy A b := by unfold offEnergy; positivity
+  have hb : 0 ≤ baseEnergy := by dsimp [baseEnergy]; positivity
+  have hCross : 0 ≤ crossEnergy A := by unfold crossEnergy; positivity
+  have hCore := energy_ratio_endpoints c baseEnergy capEnergy (offEnergy A 0) (offEnergy A 1)
+    (crossEnergy A) hb (hOff 0) (hOff 1) hCross hK
   have hCrossNe : crossEnergy A ≠ 0 ↔ ∃ i j, A (0, i) (1, j) ≠ 0 := by
     simp only [ne_eq, crossEnergy_eq_zero_iff A, not_forall]
-  rw [crossEnergy_eq_zero_iff A] at hcap_eq
-  rw [hCrossNe] at hcap_lt
-  refine ⟨hbound, hcompare, hcap_eq, hcap_lt, hret_zero, horig_zero, hcenter, fun hc hU => ?_⟩
-  have h := heq hc (sub_pos.mpr hU)
-  simp only [hSat, offEnergy_eq_zero_iff A hdiag, crossEnergy_eq_zero_iff A] at h
-  rw [show (slice 0 * slice 0).trace - (Fintype.card ι : ℝ) * a ^ 2 = offEnergy A 0 from hEnergy 0,
-    show (slice 1 * slice 1).trace - (Fintype.card ι : ℝ) * a ^ 2 = offEnergy A 1 from hEnergy 1]
-  simpa only [baseEnergy, crossEnergy, sector, slice] using h
+  simp only [hCrossNe, crossEnergy_eq_zero_iff A] at hCore
+  have hZ : zReadout (nextMatrix c A) =
+      c ^ 2 * (offEnergy A 0 - offEnergy A 1) /
+        (2 * baseEnergy + c ^ 2 * (2 * crossEnergy A) + c ^ 2 * (offEnergy A 0 + offEnergy A 1)) := by
+    rw [zReadout_nextFrame c hs hdiag]
+    dsimp only [baseEnergy]
+    congr 1
+    ring
+  dsimp only
+  have hZero := hEnergy 0
+  have hOne := hEnergy 1
+  change (slice 0 * slice 0).trace - baseEnergy = offEnergy A 0 at hZero
+  change (slice 1 * slice 1).trace - baseEnergy = offEnergy A 1 at hOne
+  simp only [hZero, hOne, show
+    (∑ i, nextMatrix c A (0, i) (0, i)) - (∑ i, nextMatrix c A (1, i) (1, i)) =
+      zReadout (nextMatrix c A) from rfl, hZ]
+  exact hCore
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk

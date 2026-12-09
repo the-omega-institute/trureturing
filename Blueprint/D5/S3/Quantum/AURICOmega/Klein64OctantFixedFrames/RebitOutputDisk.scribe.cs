@@ -41,56 +41,50 @@ internal sealed class RebitOutputDiskDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                         "Take a symmetric real frame with two equally sized finite sectors and "
-                        + "constant diagonal a. Suppose U bounds the trace of the square of "
-                        + "either diagonal block. Let D be the sum of the squared diagonal entries "
-                        + "in one sector, K = U − D, and e the sum of squares in the upper cross block. "
-                        + "Write p and q for the sums of squared off-diagonal entries in the two "
-                        + "sectors and B = 2D + 2c²e. Each sector trace is D plus its off-diagonal energy, "
-                        + "so the cap gives 0 ≤ p,q ≤ K. The absolute Z output after "
-                        + "retention c and normalized squaring is at most "
-                        + "c²K/(2D+c²(K+2e)). This quantity is at most the radius obtained by setting e to zero.")),
+                        + "constant diagonal a. Let D be the sum of the squared diagonal entries "
+                        + "in one sector, K = U − D ≥ 0, and e the sum of squares in the upper cross block. "
+                        + "Write p and q for the off-diagonal squared energies of the two diagonal blocks. "
+                        + "They equal the respective traces of the squared blocks minus D.")),
                     Paragraph(Text(
-                        "The two radii agree exactly when c = 0, K = 0, or the upper cross block "
-                        + "vanishes. The radius using e is strictly smaller exactly when c is nonzero, "
-                        + "K is positive, and the upper cross block has a nonzero entry. Each radius "
-                        + "is zero exactly when c = 0 or K = 0, and either case gives Z = 0.")),
+                        "Put t = c², B = 2D + 2te, d = |p−q| and G = B(K−d)+tK(p+q−d). "
+                        + "The actual radius is R = tK/(B+tK). The bound |Z| ≤ R holds exactly "
+                        + "when c = 0, when K = 0 and p = q, or when K > 0 and G ≥ 0. "
+                        + "The condition |p−q| ≤ K guarantees the bound. Shared energy in both "
+                        + "sectors can also give the bound with d > K.")),
                     Paragraph(Text(
-                        "When the radii are positive and B > 0, equality at the bound using e holds "
-                        + "exactly when one sector has trace of the square U and the other is a times "
-                        + "the identity. Saturation in the first sector gives the positive endpoint, "
-                        + "and saturation in the second gives the negative endpoint. At positive radius, "
-                        + "equality at the radius calculated with e set to zero requires equality at "
-                        + "the actual radius and a vanishing cross block.")),
+                        "The radius R is at most the radius R₀ = tK/(2D+tK) with the cross energy "
+                        + "set to zero. They agree exactly when c = 0, K = 0, or the upper cross block "
+                        + "vanishes. R < R₀ exactly when c is nonzero, K is positive, and the upper "
+                        + "cross block has a nonzero entry. Either radius is zero exactly when "
+                        + "c = 0 or K = 0. Zero retention gives Z = 0.")),
                     Paragraph(Text(
-                        "When the radii are positive and B = 0, both equal 1 and Z = (p−q)/(p+q). "
-                        + "The endpoints +1 and −1 occur exactly when p > 0 with q = 0 and q > 0 "
-                        + "with p = 0, respectively. The totalized quotient gives Z = 0 if p = q = 0.")),
+                        "When c and K are nonzero and B > 0, the equality |Z| = R holds exactly "
+                        + "when G = 0. The endpoint is positive for p > q and negative for q > p. "
+                        + "One sector can have off-diagonal energy K and the other zero, or "
+                        + "d > K and B(d−K) = tK(p+q−d). Equality |Z| = R₀ holds exactly "
+                        + "when G + 2ted = 0.")),
                     Paragraph(Text(
-                        "With empty sectors "
-                        + "the sums and the Z readout are zero, K = U, and each radius is c²U/(c²U). "
-                        + "Lean real division gives zero when c = 0 or U = 0, and one otherwise. "
-                        + "At radius one, neither sector trace reaches U and neither signed endpoint is attained.")),
+                        "When c and K are nonzero and B = 0, both radii equal 1 and Z = (p−q)/(p+q). "
+                        + "The endpoint +1 occurs exactly when p > 0 and q = 0, and −1 exactly "
+                        + "when p = 0 and q > 0. Lean real division gives Z = 0 when p = q = 0. "
+                        + "This covers empty sectors, where K = U and the radii are c²U/(c²U).")),
                     Paragraph(Text(
-                        "The following examples use exact rational arithmetic. Symmetry makes the "
-                        + "two cross blocks transposes, so their contributions to "
-                        + "the trace add as 2e. With diagonal blocks the all-ones 2 by 2 matrix and I₂, "
-                        + "upper cross block diag(1, 0), and lower cross block zero, c = 1 and U = 4 "
-                        + "give Z = 1/3 while the proposed bound gives 1/4.")),
+                        "With a = c = 1 and zero cross blocks, take two 2 by 2 blocks "
+                        + "with diagonal 1 and off-diagonal entries 2 and 1 respectively. "
+                        + "These give p = 8, q = 2, B = 4 and Z = 3/7. The choices "
+                        + "K = 5, 3 and 1 give R = 5/9, 3/7 and 1/5 respectively. The "
+                        + "bound can be strict, exact or false while the same imbalance exceeds K.")),
                     Paragraph(Text(
-                        "The zero-baseline branch needs only positive energy in one sector. At a = 0, take the two diagonal "
-                        + "blocks to be the 2 by 2 exchange matrix and the zero matrix, with both cross "
-                        + "blocks zero. With c = 1 and U = 3 the Z output and radius are both 1, "
-                        + "while the first sector has trace of the square 2.")),
+                        "If both diagonal blocks are the all-ones 2 by 2 matrix and the cross "
+                        + "blocks vanish, a = c = 1 and U = 3 give p = q = 2 > K = 1, "
+                        + "Z = 0 and R = 1/5. The imbalance bound permits this input with "
+                        + "both individual sector energies above K.")),
                     Paragraph(Text(
-                        "The common diagonal gives both sectors the same baseline D, which cancels "
-                        + "in the numerator. With singleton sectors and A = diag(1, 0), the choices "
-                        + "a = U = 1 and c = 0 satisfy both trace caps but give Z = 1 with both radii zero.")),
-                    Paragraph(Text(
-                        "The two caps bound the off-diagonal energy in each sector by K. With "
-                        + "diagonal blocks J₂ and I₂, where J₂ has all entries one, and zero cross "
-                        + "blocks, a = c = 1 and U = 2 satisfy only the second cap. "
-                        + "The trace of the first block squared is 4 and Z = 1/3 with both radii zero. "
-                        + "Swapping sectors gives Z = −1/3 when only the first cap holds."))),
+                        "Symmetry makes the cross blocks transposes. With diagonal blocks J₂ "
+                        + "and I₂, upper cross block diag(1,0), lower cross block zero, "
+                        + "a = c = 1 and U = 4 give Z = 1/3 and R = 1/4 even though "
+                        + "G = 0. The common diagonal also matters. With singleton sectors, "
+                        + "A = diag(1,0), a = U = 1 and c = 0 give Z = 1 and both radii zero."))),
                 DescribeRole.Theorem)),
         []));
 }
