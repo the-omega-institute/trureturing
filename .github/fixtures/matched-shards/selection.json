@@ -1,0 +1,23 @@
+{
+  "lane": "ordinary",
+  "base": "b6fe87a20a4c75f47eed59ae6d18b08952bd202e",
+  "installed": "80e5d1186835d861e18b400a29606ddbf159ab88",
+  "candidate": "0cd491eaaf49398ad2c772dd24af24d920167b42",
+  "retired": "86540b52c482cc924cec68ff27bb82032e76f7f8",
+  "entry": ".github/actions/lean-cache-shards/run.mjs",
+  "identity_profile": "Meta/actions-shard-identity/mise.toml",
+  "restore_profile": "Meta/actions-shard-restore/mise.toml",
+  "original_pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "release": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiler-cache-v0.1.0-alpha.41.pr.296",
+  "rollback": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiler-cache-v0.1.0-alpha.40.pr.295",
+  "trees": {
+    "b6fe87a20a4c75f47eed59ae6d18b08952bd202e": "e9efa1a61c2688eeae771b0f4b6a94706176f25a",
+    "0cd491eaaf49398ad2c772dd24af24d920167b42": "bef5d0ff483a31e806975a7affcdba67024012e1",
+    "86540b52c482cc924cec68ff27bb82032e76f7f8": "dd041fcba2114fa7a09d1e0e8a72eb5340ecaa4e"
+  }
+}
