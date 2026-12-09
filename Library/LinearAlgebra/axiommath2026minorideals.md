@@ -17,7 +17,7 @@ triage: anchor
 
 # Minor ideals and block diagonal convolution
 
-## Source and mathematical scope
+## Locator
 
 The immutable Lean source is
 https://github.com/AxiomMath/Stacks/blob/0fda22615cc667db43a1f335ab21abba659c976e/StacksFrontier/LinearAlgebra/Matrix/MinorIdeal.lean.
