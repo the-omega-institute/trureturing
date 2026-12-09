@@ -1,0 +1,98 @@
+{
+  "base": "d0367829bb5c83fe5c877fa6e459d789e72c7156",
+  "retired": "c51d1e4e01f7d0af4127ead38cf939b79cb170a6",
+  "selected": "1f579776a7f1596d441087149bd8d41279973de9",
+  "selected_tree": "0e4a798c30737d11d80e46ce223262a8fda0c02b",
+  "directory": "tools/tests/StrataLint.Engineering.Tests",
+  "project": "tools/tests/StrataLint.Engineering.Tests/StrataLint.Engineering.Tests.csproj",
+  "patterns": [
+    "tools/tests/StrataLint.Engineering.Tests/*.cs",
+    "tools/tests/StrataLint.Engineering.Tests/*.csproj",
+    "tools/tests/StrataLint.Engineering.Tests/*.json"
+  ],
+  "pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "members": {
+    "tools/tests/StrataLint.Engineering.Tests/EngineeringProjectSchemaTests.cs": "0a82ad239032bf141de70c5433abd7d153ac6fcf44442dc094dc8fb7aa863fc9",
+    "tools/tests/StrataLint.Engineering.Tests/StrataLint.Engineering.Tests.csproj": "69cc3c189b591f5377ba0cf7b888780148ce6013e9d803b53ac1d2c24aa7e836",
+    "tools/tests/StrataLint.Engineering.Tests/packages.lock.json": "51bcfa2233e2993d9e277ff2c966102559359ea0eb30c64ff505455988c72398"
+  },
+  "references": [
+    "../../StrataLint.Engineering/StrataLint.Engineering.csproj",
+    "../../TestSupport/StrataLint.TestSupport/StrataLint.TestSupport.csproj"
+  ],
+  "external_archive_references": {
+    "tools/StrataLint.sln": [
+      "StrataLint.Engineering.Tests.csproj"
+    ]
+  },
+  "identities": [
+    "0def17d6-9344-4745-667c-a9748dca3dd0",
+    "28cac2aa-fbc9-a174-ca0f-b079f0f14410",
+    "2afbe603-48b6-5404-8727-af3803e7e16c",
+    "5321e882-c450-24ab-12e6-3fb190a4c1f4",
+    "62b1c985-499f-79e2-2f24-f62ec2633195",
+    "726d3152-62e1-fb08-4e45-e6263f35dccf",
+    "78953a8f-d1d2-a12e-b702-c7d8542aa73f",
+    "794f9bc3-a574-5809-bf2d-0456992119fa",
+    "b9079116-7b9f-7009-b32e-a7196c711cbf",
+    "bf5f6730-41ae-50f3-5080-2faa7a74c8d2",
+    "cf5256a0-b151-61db-036b-d69a72414746",
+    "e404e6c4-2f0f-feab-e350-f6ae0e7bbf9b",
+    "f51ac711-99c1-0749-20e0-2a822edfe5d9"
+  ],
+  "downstream_originals": {
+    "macos-26-cold": {
+      "entry": "cold-StrataLint.Engineering.Tests/trx/invocation.ZDaJ8b/canonical.trx",
+      "sha256": "c9ebb16de94dfb5f17d05907949a71aace285ec2eeee7f4a3d9d1f6abfd0f004",
+      "artifact": "e5598dff5eb46b6737d4fb3f58c3d8ab6c6f5e49997ed432cbd9e9ec074b5642"
+    },
+    "macos-26-installed": {
+      "entry": "installed-StrataLint.Engineering.Tests/trx/invocation.XsIcoY/canonical.trx",
+      "sha256": "41ad3f762456c99fd5ebf13b9724b7cae977358c189e50629f0af6eceffbcf6f",
+      "artifact": "e5598dff5eb46b6737d4fb3f58c3d8ab6c6f5e49997ed432cbd9e9ec074b5642"
+    },
+    "ubuntu-24.04-arm-cold": {
+      "entry": "cold-StrataLint.Engineering.Tests/trx/invocation.mX5l6O/canonical.trx",
+      "sha256": "7feaf26b4eca906ad997551d56041c6a35a4c73e5c33630f6af286b9709326bc",
+      "artifact": "18eb6b60daa0d35c8c86d37a916a814e84cd53d25b78a48b92e12eabcf9690cd"
+    },
+    "ubuntu-24.04-arm-installed": {
+      "entry": "installed-StrataLint.Engineering.Tests/trx/invocation.xcKBJA/canonical.trx",
+      "sha256": "d6b81531a6fee12d530cb3ebfc8055b013a81f822cd3cdb1151c4c81520f3b5b",
+      "artifact": "18eb6b60daa0d35c8c86d37a916a814e84cd53d25b78a48b92e12eabcf9690cd"
+    },
+    "ubuntu-24.04-cold": {
+      "entry": "cold-StrataLint.Engineering.Tests/trx/invocation.Q5QaWw/canonical.trx",
+      "sha256": "d77b26c079f72ffb307777d884c319df55388da762be3cc6b93157ad9d7fd460",
+      "artifact": "f480e629380bd84d84fe279f33cba702ffc4c268ca7944de24f1ab632810b9a8"
+    },
+    "ubuntu-24.04-installed": {
+      "entry": "installed-StrataLint.Engineering.Tests/trx/invocation.aqOWM3/canonical.trx",
+      "sha256": "7a7b35c9e522774a3e000b730c037a5a2d007ef0e864732b09f3595116bf3fbc",
+      "artifact": "f480e629380bd84d84fe279f33cba702ffc4c268ca7944de24f1ab632810b9a8"
+    }
+  },
+  "ordinary_delivery": {
+    "pr": 41752,
+    "head": "dae83ab709884e0f281d09982fceb694ee41cc02",
+    "landing": "12cb367b3ccdbe6b367f9bfc20a4d0c5883cd1b3",
+    "first_push": {
+      "id": 48041854403,
+      "name": "CI",
+      "html_url": "https://github.com/the-omega-institute/trureturing/actions/runs/48041854403",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "required": {
+        "id": 147395460984,
+        "name": "required",
+        "html_url": "https://github.com/the-omega-institute/trureturing/actions/runs/48041854403/job/147395460984",
+        "conclusion": "success"
+      }
+    }
+  }
+}
