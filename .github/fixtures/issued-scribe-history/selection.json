@@ -1,0 +1,24 @@
+{
+  "lane": "landed",
+  "base": "23c1ba72f0240388e0e01f6c2a691495ed9e7024",
+  "candidate": "8f7c2ecfc2d7c693cc805b268f66e0f9170c3573",
+  "retired": "20e5180bdee5ceb754e52b0d0315fefb441ce759",
+  "archive": {
+    "version": "v0.1.1-pr.209.355.g61550dbef8f1",
+    "sha256": "15e18152e9964d4c00ce84ad50ea8ecf30a31bff5f0f2524101161eb4d1ee510",
+    "source_sha": "61550dbef8f1941100e7c80504ecb959b976b364",
+    "previous_pin": "48130b051caa3db43d1c26ba510f90b5e599b212"
+  },
+  "profiles": [
+    "Meta/ci-unit-definition/mise.toml",
+    "Meta/local-gate/mise.toml"
+  ],
+  "tree": "a3fb684fc5ca0ea69aca362e0e4fc98e33429661",
+  "paths": [
+    "Meta/FILEMAP.toml",
+    "Meta/headroom-input.json",
+    "Meta/headroom-input.rows.json",
+    "Meta/tools-release.json"
+  ],
+  "release": "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/tag/scribe-lean-inputs-v0.1.0-alpha.34.pr.102"
+}
