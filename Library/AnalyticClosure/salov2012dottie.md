@@ -27,4 +27,5 @@ composes the map x − (x − cos x)/(1 + sin x), given under “Second question
 in §24.5. The book gives the leading quadratic coefficient and illustrates
 the orbit starting at 1. The exact weighted factor on [0, 1], its strict order
 and the resulting optimal endpoint bounds are derived in `DottieNewton`.
-[Quantum Geometry §24.5](https://github.com/the-omega-institute/trureturing-books/blob/dd448829fced1c90556ca5e85e32eafdc2c56b05/books/quantum-geometry/en/ch24-s05-convergence-and-acceleration.md#L35-L45)
+[Quantum Geometry §24.5](https://github.com/the-omega-institute/trureturing-books/blob/dd448829fced1c90556ca5e85e32eafdc2c56b05/books/quantum-geometry/en/ch24-s05-convergence-and-acceleration.md#L46-L58) ·
+[Newton example starting at 1](https://github.com/the-omega-institute/trureturing-books/blob/dd448829fced1c90556ca5e85e32eafdc2c56b05/books/quantum-geometry/en/ch24-s05-convergence-and-acceleration.md#L105-L113)
