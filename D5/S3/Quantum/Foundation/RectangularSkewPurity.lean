@@ -6,6 +6,7 @@
    utility: none
    digest: The parity-dependent sharp purity and minimum rank on a real two-by-n product fiber. -/
 
+import D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds
 import D5.S3.Quantum.Information.GramGeometry.CycleGramSupport
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Algebra.Order.Star.Real
@@ -19,69 +20,8 @@ open scoped BigOperators
 
 namespace D5.S3.Quantum.Foundation.RectangularSkewPurity
 
-section
-
-private theorem det_skew_odd {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (K : Matrix ι ι ℝ) (hskew : Kᵀ = -K) (hodd : Odd (Fintype.card ι)) :
-    K.det = 0 := by
-  have h : K.det = -K.det := calc
-    K.det = Kᵀ.det := (Matrix.det_transpose K).symm
-    _ = (-K).det := congrArg Matrix.det hskew
-    _ = -K.det := by rw [Matrix.det_neg, hodd.neg_one_pow, neg_one_mul]
-  linarith
-
-private theorem gram_eigenvalues_le_one {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (K : Matrix ι ι ℝ) (hcontract : ((1 : Matrix ι ι ℝ) - Kᵀ * K).PosSemidef)
-    (hG : (Kᵀ * K).IsHermitian) (i : ι) :
-    hG.eigenvalues i ≤ 1 := by
-  let v : ι → ℝ := ⇑(hG.eigenvectorBasis i)
-  have hVV : v ⬝ᵥ v = 1 := by
-    have h := hG.eigenvectorBasis.orthonormal.1 i
-    have he : inner ℝ (hG.eigenvectorBasis i) (hG.eigenvectorBasis i) = 1 := by
-      rw [inner_self_eq_norm_sq_to_K, h]
-      norm_num
-    simpa only [v, EuclideanSpace.inner_eq_star_dotProduct, star_trivial] using he
-  have hvG : (Kᵀ * K) *ᵥ v = (hG.eigenvalues i) • v := hG.mulVec_eigenvectorBasis i
-  have h := hcontract.dotProduct_mulVec_nonneg v
-  simp only [star_trivial, Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub,
-    hvG, dotProduct_smul, smul_eq_mul, hVV, mul_one] at h
-  linarith
-
-private theorem gram_trace_le_card {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (K : Matrix ι ι ℝ) (hcontract : ((1 : Matrix ι ι ℝ) - Kᵀ * K).PosSemidef) :
-    (Kᵀ * K).trace ≤ Fintype.card ι := by
-  have hg : (Kᵀ * K).IsHermitian := by
-    simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
-      Matrix.isHermitian_conjTranspose_mul_self K
-  rw [hg.trace_eq_sum_eigenvalues]
-  calc
-    _ ≤ ∑ _ : ι, (1 : ℝ) :=
-      Finset.sum_le_sum fun j _ => gram_eigenvalues_le_one K hcontract hg j
-    _ = _ := by simp
-
-/-- Odd cardinality costs at least one unit of squared Frobenius norm. -/
-private theorem gram_trace_le_card_sub_one_of_odd_skew
-    {ι : Type*} [Fintype ι] [DecidableEq ι] (K : Matrix ι ι ℝ)
-    (hcontract : ((1 : Matrix ι ι ℝ) - Kᵀ * K).PosSemidef)
-    (hskew : Kᵀ = -K) (hodd : Odd (Fintype.card ι)) :
-    (Kᵀ * K).trace ≤ (Fintype.card ι : ℝ) - 1 := by
-  have hg : (Kᵀ * K).IsHermitian := by
-    simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
-      Matrix.isHermitian_conjTranspose_mul_self K
-  have hdet : (Kᵀ * K).det = 0 := by
-    rw [det_mul, det_skew_odd K hskew hodd, mul_zero]
-  rw [hg.det_eq_prod_eigenvalues] at hdet
-  obtain ⟨i, hi, hz⟩ := Finset.prod_eq_zero_iff.mp hdet
-  rw [hg.trace_eq_sum_eigenvalues, ← Finset.sum_erase_add _ _ hi, hz, add_zero]
-  calc
-    _ ≤ ∑ _ ∈ (Finset.univ : Finset ι).erase i, (1 : ℝ) :=
-      Finset.sum_le_sum fun j _ => gram_eigenvalues_le_one K hcontract hg j
-    _ = _ := by
-      simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
-      have hc := Finset.card_erase_add_one hi
-      exact sub_eq_of_eq_add (by exact_mod_cast hc.symm) |>.symm
-
-end
+open D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds
+  (det_skew_odd skew_trace_defect_lower trace_le_rank_of_complement_posSemidef)
 
 section
 
@@ -203,11 +143,13 @@ private theorem flat2_trace_square_bound [DecidableEq ι]
   rw [block_square_trace]
   by_cases h : Odd (Fintype.card ι)
   · have hn : Fintype.card ι % 2 = 1 := Nat.odd_iff.mp h
-    have hcap := gram_trace_le_card_sub_one_of_odd_skew K hc hk h
+    have hcap := (skew_trace_defect_lower K hc hk).1 h
     rw [hn, Nat.cast_one]
     linarith
   · have hn : Fintype.card ι % 2 = 0 := Nat.even_iff.mp (Nat.not_odd_iff_even.mp h)
-    have hcap := gram_trace_le_card K hc
+    have hcap : (Kᵀ * K).trace ≤ (Fintype.card ι : ℝ) :=
+      (trace_le_rank_of_complement_posSemidef (Kᵀ * K) hc).trans
+        (by exact_mod_cast Matrix.rank_le_card_width (Kᵀ * K))
     rw [hn, Nat.cast_zero, sub_zero]
     linarith
 
