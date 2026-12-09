@@ -516,7 +516,10 @@ worktree-pending:
 	  --incomplete-hint 'incomplete view: inspect unknown paths; maintain in the selected tree with make worktree-checkpoint MESSAGE=FILE; release with make worktree-stale WORKTREE_PATH=DIR; remove with make worktree-remove NAMES="DIR". Supply a supported session identity when unknown.'
 else
 worktree-pending:
-	@mise -C Meta/worktree-pending exec http:chrono-worktree -- chrono-worktree agent-pending --host-root "$$PWD" --stale-key worktreeStaleHead \
+	@case "$$(uname -s)/$$(uname -m)" in \
+	  Linux/aarch64) profile=Meta/worktree-pending/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	  *) profile=Meta/worktree-pending; tool=http:chrono-worktree ;; \
+	esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree agent-pending --host-root "$$PWD" --stale-key worktreeStaleHead \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
 	  --hint 'Maintain a reported path with make worktree-checkpoint MESSAGE=FILE. Release with make worktree-stale WORKTREE_PATH=DIR or remove with make worktree-remove NAMES=DIR.'
 endif
