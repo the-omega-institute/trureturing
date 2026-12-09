@@ -83,6 +83,77 @@ private theorem maskedWeight_bounds {xs : List ((ℕ × ℕ) × ℤ)} (small : w
       · omega
       · exact tail
 
+-- Set the low bit in each lane selected by this signed part of a split.
+private def spread (mask : ℕ) :=
+  packWeightDigits (fun i => if mask.testBit i then 1 else 0) 0 16
+
+private theorem packWeightDigits_mul (f : ℕ → ℕ) (start n k : ℕ) :
+    packWeightDigits f start n * k = packWeightDigits (fun i => f i * k) start n := by
+  induction n generalizing start with
+  | zero => simp [packWeightDigits]
+  | succ n ih =>
+    simp only [packWeightDigits, Nat.add_mul, Nat.mul_assoc, ih]
+
+private theorem weightDigit_spread (mask i k : ℕ) (hi : i < 16) (hk : k < 32) :
+    weightDigit (spread mask * k) i = if mask.testBit i then k else 0 := by
+  rw [spread, packWeightDigits_mul]
+  rw [weightDigit_pack _ (by intro b; split <;> simp_all) _ _ _ hi]
+  split <;> simp_all
+
+private theorem weightDigit_or (x y i : ℕ) :
+    weightDigit (x ||| y) i = weightDigit x i ||| weightDigit y i := by
+  simpa only [weightDigit, Nat.shiftRight_or_distrib] using
+    (Nat.or_mod_two_pow (a := x >>> (5 * i)) (b := y >>> (5 * i)) (n := 5))
+
+private theorem weightDigit_and (x y i : ℕ) :
+    weightDigit (x &&& y) i = weightDigit x i &&& weightDigit y i := by
+  simpa only [weightDigit, Nat.shiftRight_and_distrib] using
+    (Nat.and_mod_two_pow (a := x >>> (5 * i)) (b := y >>> (5 * i)) (n := 5))
+
+private theorem weightDigit_xor (x y i : ℕ) :
+    weightDigit (x ^^^ y) i = weightDigit x i ^^^ weightDigit y i := by
+  simpa only [weightDigit, Nat.shiftRight_xor_distrib] using
+    (Nat.xor_mod_two_pow (a := x >>> (5 * i)) (b := y >>> (5 * i)) (n := 5))
+
+-- Each original bit selects one five-bit lane. Clear that lane then write its weight.
+private def overlay (base mask k : ℕ) : ℕ :=
+  let bitmask := spread mask
+  (base ^^^ (base &&& (bitmask * 31))) ||| (bitmask * k)
+
+private theorem weightDigit_overlay (base mask k i : ℕ) (hi : i < 16) (hk : k < 32) :
+    weightDigit (overlay base mask k) i =
+      if mask.testBit i then k else weightDigit base i := by
+  unfold overlay
+  simp only [weightDigit_or, weightDigit_xor, weightDigit_and,
+    weightDigit_spread _ _ _ hi (by decide : 31 < 32), weightDigit_spread _ _ _ hi hk]
+  have bounded : weightDigit base i < 32 := Nat.mod_lt _ (by decide)
+  have trim : weightDigit base i &&& 31 = weightDigit base i := by
+    change weightDigit base i &&& (2 ^ 5 - 1) = _
+    rw [Nat.and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt bounded]
+  cases mask.testBit i <;> simp [trim]
+
+private def packedAssignments : List ((ℕ × ℕ) × ℤ) → ℕ
+  | [] => packWeightDigits (fun _ => 16) 0 16
+  | ((p, q), w) :: rest =>
+    overlay (overlay (packedAssignments rest) q (16 - w).toNat) p (w + 16).toNat
+
+private theorem packedAssignments_lookup {xs : List ((ℕ × ℕ) × ℤ)}
+    (small : weightsFitDigits xs = true) (i : ℕ) (hi : i < 16) :
+    weightDigit (packedAssignments xs) i = (maskedWeight xs i + 16).toNat := by
+  induction xs with
+  | nil =>
+    simp only [packedAssignments, maskedWeight, Int.zero_add]
+    exact weightDigit_pack _ (fun _ => by decide) _ _ _ hi
+  | cons x xs ih =>
+    rcases x with ⟨⟨p, q⟩, w⟩
+    simp only [weightsFitDigits, List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at small
+    have hp : (w + 16).toNat < 32 := by omega
+    have hm : (16 - w).toNat < 32 := by omega
+    simp only [packedAssignments, weightDigit_overlay _ _ _ _ hi hp,
+      weightDigit_overlay _ _ _ _ hi hm, ih small.2, maskedWeight]
+    cases p.testBit i <;> cases q.testBit i <;> simp
+    omega
+
 private def nextPacked (packed : ℕ) (w : ℕ → ℤ) (a b : ℕ) : ℕ :=
   if b < 16 then a + 16 - weightDigit packed b
   else ((a : ℤ) - w b).toNat
@@ -94,16 +165,16 @@ private def tracePacked (table : ℕ) (w : ℕ → ℤ) : ℕ → ℕ → ℕ �
     if unused.testBit next then tracePacked table w fuel b next (unused ^^^ (1 <<< next))
     else false
 
-private theorem tracePacked_eq (w : ℕ → ℤ) (h : ∀ b, -15 ≤ w b ∧ w b ≤ 15)
-    (fuel a b unused : ℕ) :
-    tracePacked (packWeightDigits (fun i => (w i + 16).toNat) 0 16) w fuel a b unused = traceBits w fuel a b unused := by
-  have hn (a b : ℕ) : nextPacked (packWeightDigits (fun i => (w i + 16).toNat) 0 16) w a b = ((a : ℤ) - w b).toNat := by
+private theorem tracePacked_eq (table : ℕ) (w : ℕ → ℤ)
+    (lookup : ∀ i, i < 16 → weightDigit table i = (w i + 16).toNat)
+    (bounds : ∀ b, -15 ≤ w b ∧ w b ≤ 15) (fuel a b unused : ℕ) :
+    tracePacked table w fuel a b unused = traceBits w fuel a b unused := by
+  have hn (a b : ℕ) : nextPacked table w a b = ((a : ℤ) - w b).toNat := by
     unfold nextPacked
     split
     · rename_i hb
-      rw [weightDigit_pack _ (fun i => by have := h i; omega) _ _ _ hb]
-      simp only [Nat.zero_add]
-      have := h b
+      rw [lookup b hb]
+      have := bounds b
       omega
     · rfl
   induction fuel generalizing a b unused with
@@ -115,7 +186,7 @@ private theorem tracePacked_eq (w : ℕ → ℤ) (h : ∀ b, -15 ≤ w b ∧ w b
 private def maskedTrace (assigned : List ((ℕ × ℕ) × ℤ)) : Bool :=
   if weightsFitDigits assigned then
     let w := maskedWeight assigned
-    let table := packWeightDigits (fun i => (w i + 16).toNat) 0 16
+    let table := packedAssignments assigned
     (List.range' 2 14).any fun b => tracePacked table w 13 1 b (65532 ^^^ (1 <<< b))
   else directMaskedTrace assigned
 
@@ -124,7 +195,7 @@ private theorem maskedTrace_eq_direct (assigned : List ((ℕ × ℕ) × ℤ)) :
   unfold maskedTrace
   split
   · rename_i h
-    simp only [directMaskedTrace, tracePacked_eq _ (maskedWeight_bounds h), Nat.shiftLeft_eq, Nat.one_mul]
+    simp only [directMaskedTrace, tracePacked_eq _ _ (packedAssignments_lookup h) (maskedWeight_bounds h), Nat.shiftLeft_eq, Nat.one_mul]
   · rfl
 
 -- The masks in the second list are precomputed in split order.
