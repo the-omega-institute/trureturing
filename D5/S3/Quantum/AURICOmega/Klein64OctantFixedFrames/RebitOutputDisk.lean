@@ -197,8 +197,13 @@ private theorem abs_zReadout_le_of_flat {n : ℕ} [DecidableEq (Word n)]
     (hA : Flat (n + 2) A) (hPSD : A.PosSemidef) (c : ℝ) :
     |zReadout (nextMatrix c A)| ≤ radius ((2 : ℝ) ^ (n + 1)) c := by
   let _ := word_nonempty n
+  have hpair (b : Fin 2) (w : Word n) : A (b, (0, w)) (b, (1, w)) = 0 := by
+    have hsum := hA.paired_sum_zero b w
+    have hsym : A (b, (1, w)) (b, (0, w)) = A (b, (0, w)) (b, (1, w)) := by
+      simpa using hPSD.isHermitian.apply (b, (0, w)) (b, (1, w))
+    linarith
   have h := abs_zReadout_le (n := Word n) c hPSD
-    (a := ((2 : ℝ) ^ (n + 2))⁻¹) (by positivity) hA.diag (hA.paired_zero hPSD)
+    (a := ((2 : ℝ) ^ (n + 2))⁻¹) (by positivity) hA.diag hpair
   have hcard : (Fintype.card (Fin 2 × Word n) : ℝ) = (2 : ℝ) ^ (n + 1) := by
     exact_mod_cast card_word (n + 1)
   rwa [hcard] at h

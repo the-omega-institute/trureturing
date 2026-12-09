@@ -250,18 +250,16 @@ private theorem productVector_pair (n : ℕ) (b : Fin 2) (w : Word n) :
   by_cases h : b = d <;> by_cases h' : w = v <;> fin_cases e <;>
     norm_num [Pi.single_apply, Prod.mk.injEq, h, h']
 
-theorem Flat.paired_zero {n : ℕ} {A : Matrix (Word (n + 2)) (Word (n + 2)) ℝ}
-    (hA : Flat (n + 2) A) (hPSD : A.PosSemidef) (b : Fin 2) (w : Word n) :
-    A (b, (0, w)) (b, (1, w)) = 0 := by
+theorem Flat.paired_sum_zero {n : ℕ} {A : Matrix (Word (n + 2)) (Word (n + 2)) ℝ}
+    (hA : Flat (n + 2) A) (b : Fin 2) (w : Word n) :
+    A (b, (0, w)) (b, (1, w)) + A (b, (1, w)) (b, (0, w)) = 0 := by
   have h := hA (Fin.cons (Pi.single b 1) (Fin.cons (fun _ => 1) (basisSites n w)))
   rw [productVector_pair, productNorm_cons, productNorm_cons, singleNorm,
     productNorm_basis] at h
   simp only [Matrix.mulVec_add, add_dotProduct, dotProduct_add, Matrix.mulVec_single,
     single_dotProduct, Pi.smul_apply, MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op,
     Matrix.col_apply, mul_one, one_mul, one_pow] at h
-  have hsym : A (b, (1, w)) (b, (0, w)) = A (b, (0, w)) (b, (1, w)) := by
-    simpa using hPSD.isHermitian.apply (b, (0, w)) (b, (1, w))
-  rw [hA.diag, hA.diag, hsym] at h
+  rw [hA.diag, hA.diag] at h
   linarith
 
 /-- First-site action in computational coordinates. -/

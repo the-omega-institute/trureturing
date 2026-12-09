@@ -13,7 +13,7 @@ internal sealed class RebitOutputDiskDocument : IScribeDocumentDefinition
                     "D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitOutputDisk.reaches_iff_disk"),
                 H("The reachable X and Z components form a closed disk"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(
-                    LibraryNoteRef.Create("D5/L/QuantumStates/wootters2012entanglementsharing")),
+                    LibraryNoteRef.Create("D5/L/LinearAlgebra/wootters2012entanglementsharing")),
                 Blocks(
                     Paragraph(Text(
                         "Take at least two rebits and fix all initial real rank-one product statistics "
