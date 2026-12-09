@@ -48,7 +48,7 @@ The settling declaration is `D5/S3/Geometry/Polygons/Roldan/Main.roldan_three_pi
 
 ## Triage
 
-The theorem supplies an attained minimum for every $n\ge2$ in the model of Conjecture 6.3. The scope is the three-piece exact-value question. [Project issue #42136](https://github.com/the-omega-institute/trureturing/issues/42136) · [Library citation](../Library/Geometry/roldan2026taeuberarp.md)
+The theorem supplies an attained minimum for every $n\ge2$ in the model of Conjecture 6.3. The scope is the three-piece exact-value question. [Project issue #42136](https://github.com/the-omega-institute/trureturing/issues/42136) · [Library citation](../Library/Convexity/roldan2026taeuberarp.md)
 
 ## ASSUMED-UNVERIFIED
 
