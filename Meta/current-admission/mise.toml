@@ -16,4 +16,4 @@ checksum = "sha256:d48a5e0be22348c940430441d9d151cca44e4bd35f2db25624da835f9cda9
 
 [vars]
 filemap_yaml_subset_parser_sha256 = "cd2dd2b4890fd59115ffae5d6d3fe26f4f29033138f084b8ed7997798b6f9b39"
-filemap_registered_check_materials_sha256 = "b26d9aa137149e204b0179274ba75714da9a2a1327bc841a0e18fa13158fbe45"
+filemap_registered_check_materials_sha256 = "4b9984c1adb1653711040c197b54b045f2e749f752d5d5feecb7b8ffb4939f89"
