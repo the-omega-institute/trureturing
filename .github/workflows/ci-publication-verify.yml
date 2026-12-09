@@ -112,11 +112,12 @@ jobs:
         run: |
           git fetch --quiet --no-tags --depth=1 origin 5daf2a6c36bb23f7e412067be63ee13aacc2bad6
           test "$(git rev-parse FETCH_HEAD)" = "5daf2a6c36bb23f7e412067be63ee13aacc2bad6"
-          test "$(git rev-parse HEAD:Meta/FILEMAP.toml)" = "cbb9eb79f8d9b261f5baf0d6065449f484cc86fe"
+          test "$(git rev-parse HEAD:Meta/FILEMAP.toml)" = "d2f4e525943a0f7af138ad68b8a7a61c4fa375eb"
           test "$(git rev-parse HEAD:.github/workflows/lean-analysis-fixtures.yml)" = "caf8ec71f30211c41826e232d4532f30573112e0"
-          git diff --name-only 5daf2a6c36bb23f7e412067be63ee13aacc2bad6 "$GITHUB_SHA" > "$RUNNER_TEMP/handoff-changes"
-          diff -u <(printf '%s\n' .github/actions/lean-cache-release-seed/action.yml .github/workflows/ci-lean-release-compile.yml .github/workflows/ci-publication-verify.yml .github/workflows/lean-analysis-fixtures.yml Meta/FILEMAP.toml) "$RUNNER_TEMP/handoff-changes"
+          git diff --name-only 5daf2a6c36bb23f7e412067be63ee13aacc2bad6 HEAD > "$RUNNER_TEMP/handoff-changes"
+          diff -u <(printf '%s\n' .github/actions/lean-cache-release-seed/action.yml .github/actions/lean-cache-release-seed/retained-layers.py .github/workflows/ci-lean-release-compile.yml .github/workflows/ci-publication-verify.yml .github/workflows/lean-analysis-fixtures.yml Meta/FILEMAP.toml) "$RUNNER_TEMP/handoff-changes"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          jq -n --arg source '5daf2a6c36bb23f7e412067be63ee13aacc2bad6' --arg candidate "$GITHUB_SHA" '{source:$source,candidate:$candidate}' > "$RUNNER_TEMP/retained-compiler-source.json"
       - name: Fetch the selected predecessor ancestry before disconnecting the checkout
         if: needs.parallel-compile.outputs.sparse == 'true'
         env:
