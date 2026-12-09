@@ -1,3 +1,75 @@
+def fixed_report_groups(plan):
+    result = [[]]
+    used = 0
+    for target in plan['targets']:
+        n = len(target) + 1
+        if used + n > 60000:
+            result.append([])
+            used = 0
+        result[-1].append(target)
+        used += n
+    assert len(result) == 8 and sum(map(len,result)) == 7143
+    return result
+
+def fixed_batch_identity(row, plan, index):
+    targets = fixed_report_groups(plan)[index]
+    return dict(source=row['revision'], case=row['case'], base=row['base'], plan=row['project_cache']['plan_sha256'],
+                head=os.environ['GITHUB_SHA'], run=os.environ['GITHUB_RUN_ID'], attempt=os.environ['GITHUB_RUN_ATTEMPT'],
+                system=row['platform'], arch=row['arch'], batch=index, count=len(targets),
+                roots=hashlib.sha256(('\n'.join(targets)+'\n').encode()).hexdigest())
+
+def fixed_native_part(row, plan, index):
+    out = Path(os.environ['RUNNER_TEMP'])/'prepared-native-batch'
+    out.mkdir()
+    identity = fixed_batch_identity(row,plan,index)
+    assert identity['system']=='Darwin' and identity['arch']=='arm64'
+    before = inventory()
+    targets = fixed_report_groups(plan)[index]
+    with (out/'prepare.log').open('wb') as log:
+        command=['make','lean-report-prepare','LEAN_TARGETS='+' '.join(targets)]
+        env=dict(os.environ,FULL_BUILD='0',LEAN_NUM_THREADS=str(min(4,os.cpu_count() or 1)))
+        job=subprocess.run(command,env=env,stdout=log,stderr=subprocess.STDOUT)
+    if job.returncode:
+        print((out/'prepare.log').read_text(errors='replace')[-1500:],flush=True)
+        job.check_returncode()
+    after=inventory()
+    changed=sorted(name for name,value in after.items() if value!=before.get(name))
+    print('MAC_NATIVE_PREPARED', index, len(targets), len(changed), flush=True)
+    packed=out/'outputs.tar.zst'
+    write_delta(packed,changed)
+    record=dict(identity=identity, files=changed, payload=disk_digest(packed), log=disk_digest(out/'prepare.log'))
+    (out/'manifest.json').write_text(json.dumps(record)+'\n')
+
+def install_fixed_native_parts(row, plan):
+    from zipfile import ZipFile
+    tmp = Path(os.environ['RUNNER_TEMP'])
+    repository=os.environ['GITHUB_REPOSITORY']
+    endpoint='repos/'+repository+'/actions'
+    listing=json.loads(subprocess.check_output(['gh','api',endpoint+'/runs/'+os.environ['GITHUB_RUN_ID']+'/artifacts?per_page=100']))['artifacts']
+    receipts=[]
+    for index in range(8):
+        identity=fixed_batch_identity(row,plan,index)
+        asset,=[a for a in listing if a['name']=='fixed-native-input-'+str(index)]
+        assert not asset['expired'] and asset['workflow_run']['head_sha']==identity['head']
+        assert asset['workflow_run']['id']==int(identity['run'])
+        file=tmp/'single-native-batch.zip'
+        with file.open('wb') as sink:
+            subprocess.run(['gh','api','--allow-escape-sequences',endpoint+'/artifacts/'+str(asset['id'])+'/zip'],stdout=sink,check=True)
+        assert 'sha256:'+disk_digest(file)==asset['digest']
+        with ZipFile(file) as package:
+            proof=json.loads(package.read('manifest.json'))
+            assert proof['identity']==identity and hashlib.sha256(package.read('prepare.log')).hexdigest()==proof['log']
+            target=tmp/'single-native-delta.tar.zst'
+            with package.open('outputs.tar.zst') as source,target.open('wb') as sink:
+                shutil.copyfileobj(source,sink)
+        file.unlink()
+        assert disk_digest(target)==proof['payload']
+        apply_delta(target,proof['files'])
+        target.unlink()
+        receipts.append(dict(batch=index,asset=asset['id'],zip=asset['digest'],payload=proof['payload'],files=len(proof['files']),roots=identity['roots']))
+        print('MAC_NATIVE_RESTORED',index,asset['id'],len(proof['files']),flush=True)
+    row['darwin_native_batches']=receipts
+
 
 def prepare_mathlib_archive(out,row):
     import re
@@ -659,6 +731,11 @@ def prepare(out, row, save):
     save()
     prepare_mathlib_archive(out,row)
     save()
+    if 'HISTORY_NATIVE_BATCH' in os.environ:
+        fixed_native_part(row, plan, int(os.environ['HISTORY_NATIVE_BATCH']))
+        raise SystemExit(0)
+    install_fixed_native_parts(row,plan)
+    save()
     produce_current_reports(out,row,plan,save)
     assert [b['sha256'] for b in row['direct_prewarm']] == expected_reports['reports']
     assert not any(Path(s).exists() for s in ('tools', 'Meta/tools-release.json', 'build/tools-releases'))
@@ -681,7 +758,7 @@ with (out/'make.log').open('wb') as log:
         value=line.decode(errors='replace').rstrip()
         if value.startswith('CI_TEST_HISTORY '):row['markers'].append(value.removeprefix('CI_TEST_HISTORY '))
         elif value.startswith(('CI_PR_LEAN ','CI_LEAN ','CI_PLAN ','CI_CURRENT ','CI_READ_LEAN_PLAN ')):row['downstream'].append(value)
-        if value.startswith(('CI_','COLD_BUILD_REFUSED','INFRASTRUCTURE_FAILURE','LEAN_CACHE ','make: ***','error:')):
+        if value.startswith(('CI_','Build completed successfully','RESOURCE_OBSERVATION ','SCOPED_LEAN_REPORT ','COLD_BUILD_REFUSED','INFRASTRUCTURE_FAILURE','LEAN_CACHE ','make: ***','error:')):
             print(value[:1150],flush=True);save()
     row['exit']=child.wait();signal.alarm(0)
 archive=Path('build/tools-releases')/(pin['sha256']+'.tar.gz')
