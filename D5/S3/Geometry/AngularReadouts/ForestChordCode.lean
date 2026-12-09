@@ -116,11 +116,13 @@ theorem length_eq [Fintype V] (es : List A) :
       change _=es.length+r.card at ih
       omega
 
-/-- Pair an integer edge flow with the gradient of any vertex potential. -/
-def pairing (es : List A) (w : A → ℤ) (f : V → ℤ) := (es.map fun e => w e*(f (src e)-f (dst e))).sum
+variable {W : Type*} [CommRing W]
+
+/-- Pair an edge flow with the gradient of any vertex potential. -/
+def pairing (es : List A) (w : A → W) (f : V → W) := (es.map fun e => w e*(f (src e)-f (dst e))).sum
 
 /-- Recover every edge value from the boundary functional and the supplied chord values. -/
-def recover : List A → ((V → ℤ) → ℤ) → (A → ℤ) → List ℤ
+def recover : List A → ((V → W) → W) → (A → W) → List W
   | [],_,_ => []
   | e::es,load,guess =>
     let t := tag src dst es
@@ -128,14 +130,14 @@ def recover : List A → ((V → ℤ) → ℤ) → (A → ℤ) → List ℤ
     let z := if a=t (dst e) then guess e else load (fun x => if t x=a then 1 else 0)
     z::recover es (fun f => load f-z*(f (src e)-f (dst e))) guess
 
-theorem recover_exact (es : List A) (w guess : A → ℤ) (load : (V → ℤ) → ℤ)
+theorem recover_exact (es : List A) (w guess : A → W) (load : (V → W) → W)
     (boundary : ∀ f, load f=pairing src dst es w f) (bits : ∀ e∈chords src dst es, guess e=w e) :
     recover src dst es load guess=es.map w := by
   induction es generalizing load with
   | nil => rfl
   | cons e es ih =>
     let t := tag src dst es
-    let f (v : V) : ℤ := if t v=t (src e) then 1 else 0
+    let f (v : V) : W := if t v=t (src e) then 1 else 0
     have head : (if t (src e)=t (dst e) then guess e else load f)=w e ∧
         ∀ d∈chords src dst es, guess d=w d := by
       by_cases eq : t (src e)=t (dst e)
@@ -162,9 +164,9 @@ theorem recover_exact (es : List A) (w guess : A → ℤ) (load : (V → ℤ) �
     rw [head.1,boundary v]
     simp [pairing]
 
-theorem determined (es : List A) (w : A → ℤ) (boundary : ∀ f, pairing src dst es w f=0)
+theorem determined (es : List A) (w : A → W) (boundary : ∀ f, pairing src dst es w f=0)
     (bits : ∀ e∈chords src dst es, w e=0) : ∀ e∈es, w e=0 := by
-  let z (_ : A) : ℤ := 0
+  let z (_ : A) : W := 0
   have hz := recover_exact src dst es z z (fun _ => 0) (fun _ => by simp [pairing,z]) (fun _ _ => rfl)
   have hw := recover_exact src dst es w z (fun _ => 0) (fun f => (boundary f).symm)
     (fun e he => (bits e he).symm)

@@ -23,7 +23,7 @@ theorem mem_cells (E : Edges n) (e : Cell n) : e∈cells E ↔ E e.1 e.2=true :=
   obtain ⟨i,j⟩ := e
   simp [cells]
 
-private theorem nodup (E : Edges n) : (cells E).Nodup :=
+theorem nodup (E : Edges n) : (cells E).Nodup :=
   List.Nodup.filter _ ((List.nodup_finRange n).product (List.nodup_finRange n))
 
 def extra (E : Edges n) := ForestChordCode.chords src dst (cells E)
@@ -36,12 +36,12 @@ def encode (E : Edges n) (q : Fin n → Fin n) (i : Fin (rank E)) : Bool :=
   let e := (extra E)[i.val]
   decide (q e.2=e.1)
 
-def hit (q : Fin n → Fin n) (e : Cell n) : ℤ := if q e.2=e.1 then 1 else 0
+def weight {W : Type*} [CommRing W] (q : Fin n → Fin n) (e : Cell n) : W := if q e.2=e.1 then 1 else 0
 
-theorem boundary (E : Edges n) (q : Perm n) (ok : Supported E q) (f : Vertex n → ℤ) :
-    ForestChordCode.pairing src dst (cells E) (hit q) f=(∑ i, f (.inl i))-(∑ j, f (.inr j)) := by
+theorem weighted_boundary {W : Type*} [CommRing W] (E : Edges n) (q : Perm n) (ok : Supported E q) (f : Vertex n → W) :
+    ForestChordCode.pairing src dst (cells E) (weight q) f=(∑ i, f (.inl i))-(∑ j, f (.inr j)) := by
   unfold ForestChordCode.pairing
-  let term (e : Cell n) := hit q e * (f (src e)-f (dst e))
+  let term (e : Cell n) := weight q e * (f (src e)-f (dst e))
   rw [←List.sum_toFinset term (nodup E)]
   change (∑ e ∈ (cells E).toFinset, term e)=_
   have allCells : (∑ e ∈ (cells E).toFinset, term e)=∑ e, term e := by
@@ -50,11 +50,17 @@ theorem boundary (E : Edges n) (q : Perm n) (ok : Supported E q) (f : Vertex n �
     have ne : q j≠i := by
       rintro rfl
       exact outside (List.mem_toFinset.mpr ((mem_cells E _).mpr (ok j)))
-    simp [term,hit,ne]
+    simp [term,weight,ne]
   rw [allCells,Fintype.sum_prod_type,sum_comm]
   have row (j : Fin n) : ∑ i, term (i,j)=f (.inl (q j))-f (.inr j) := by
-    simp [term,hit,src,dst,ite_mul]
+    simp [term,weight,src,dst,ite_mul]
   simp only [row,sum_sub_distrib,Equiv.sum_comp q (fun i => f (.inl i))]
+
+def hit (q : Fin n → Fin n) (e : Cell n) : ℤ := if q e.2=e.1 then 1 else 0
+
+theorem boundary (E : Edges n) (q : Perm n) (ok : Supported E q) (f : Vertex n → ℤ) :
+    ForestChordCode.pairing src dst (cells E) (hit q) f=(∑ i, f (.inl i))-(∑ j, f (.inr j)) :=
+  weighted_boundary E q ok f
 
 theorem injective (E : Edges n) : Function.Injective (fun q : {q : Perm n // Supported E q} => encode E q.val) := by
   rintro ⟨p,hp⟩ ⟨q,hq⟩ same
