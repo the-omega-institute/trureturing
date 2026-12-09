@@ -1,0 +1,29 @@
+# Signed successor-map fibres of finite forests
+
+## Abstract
+
+The signed sum of covered successor maps on a finite forest detects separated marks.
+
+**Theorem 1.1 (The signed fibre identity).**
+
+$$\forall V \in Type(),\; [Fintype(V)]\forall H \in SimpleGraph(V),\; \forall W \in Set(V),\; (IsAcyclic(H)) \Rightarrow (signedMass(H,W) = ite(\forall u \in W,\; \forall v \in W,\; (Reachable(H,u,v)) \Rightarrow (u = v),1,0))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ForestFibres/SignedForestFibre.signedMass_forest` (`✓ std3`). ∎
+
+*Citation.* Ying Cao, Houshan Fu (2026). *Negative edge correlation in complete bipartite graphs*. DOI: [10.48550/arXiv.2610.36749](https://doi.org/10.48550/arXiv.2610.36749). URL: <https://arxiv.org/abs/2610.36749v1>.
+
+*Commentary.*
+
+Let V be any finite vertex type, including the empty type, H an acyclic simple graph on V, and W any set of vertices. An assignment is an actual function f from V to Option V: every value some u is adjacent to its source, every marked vertex has value none, and every edge has at least one of its two orientations selected. Opposite arcs are allowed, indegree is unrestricted, and unmarked sinks are allowed.
+
+The mutual graph has adjacency f(u) = some v and f(v) = some u. Its unordered edge cardinality m(f) counts each opposite pair once. The sum over all actual assignments of the integer weight (-1)^m(f) is one exactly when no connected component contains two distinct marks, and is zero otherwise.
+
+Simple-path forcing reconstructs any covered map from a sink. Unique paths construct the vertex-rooted maps. If a tree map has no sink or mutual edge, its outgoing arcs inject vertices into unordered edges, contradicting the tree edge count. Erasing one arrow of a mutual pair creates a sink without losing coverage. This proves a genuine equivalence between unmarked tree assignments and the disjoint union of vertices and unordered edges; the two strata have weights one and minus one. The tree mass is therefore the Euler characteristic one.
+
+A mark fixes its component's unique sink. Incompatible marks make the actual fibre empty. Restriction and gluing are inverse on the original Option-valued functions. An explicit dependent-sum equivalence partitions the actual mutual edges over connected components, so their counts add and their signs multiply. Finite-sum reindexing and the product-of-sums identity then give the forest formula. On an empty carrier there is one empty function, no mutual edges, and an empty product equal to one.
+
+Ying Cao and Houshan Fu's Lemma 3.2 in arXiv:2610.36749v1 supplies the fixed-forest fibre argument. This theorem states that argument for arbitrary finite forests and arbitrary marked sets. It does not assert the paper's full bipartite graph count, negative correlation, a general c1 formula, or mathematical novelty.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Graph/ForestFibres/SignedForestFibre.signedMass_forest`
