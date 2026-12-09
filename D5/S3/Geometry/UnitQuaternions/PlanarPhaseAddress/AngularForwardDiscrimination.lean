@@ -88,6 +88,14 @@ end CircuitMeasurement
 
 abbrev Arms := QuarticPhaseQuery.Arms
 
+/-- An admissible circuit has a normalized preparation and a norm-preserving
+control after every oracle call. -/
+def physical {ι : Type*} [Fintype ι] : {q : ℕ} → ForwardCircuit ι q → Prop
+  | _, .prepare initial => (∑ i, normSq (initial i)) = 1
+  | _, .step prev _ control =>
+    physical prev ∧ ∀ v : ι → ℂ,
+      (∑ i, normSq (control.mulVec v i)) = ∑ i, normSq (v i)
+
 private noncomputable def equalArm : ℂ := ((Real.sqrt 2 : ℝ) : ℂ)⁻¹
 
 private noncomputable def identityProbe (initial : Fin 2 → ℂ) (sensitive : Fin 2 → Bool) :
@@ -161,6 +169,18 @@ private theorem normSq_equalArm : normSq equalArm = 1/2 := by
   rw [normSq_eq_norm_sq, equalArm, norm_inv, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (Real.sqrt_nonneg _), inv_pow, Real.sq_sqrt (by norm_num), one_div]
 
+private theorem identityProbe_physical (initial : Fin 2 → ℂ) (sensitive : Fin 2 → Bool)
+    (initial_unit : (∑ i, normSq (initial i)) = 1) (q : ℕ) :
+    physical (identityProbe initial sensitive q) := by
+  induction q with
+  | zero => exact initial_unit
+  | succ q ih =>
+    refine ⟨ih, fun v => ?_⟩
+    rw [Matrix.one_mulVec]
+
+private theorem ramsey_physical : physical ramseyCircuit :=
+  identityProbe_physical _ _ (by rw [Fin.sum_univ_two]; norm_num [normSq_equalArm]) 4
+
 private theorem unit (z : ℂ) (hz : ‖z‖=1) :
     (∑ i : Fin 2, normSq (ramseyCircuit.amplitudes z i)) = 1 := by
   rw [Fin.sum_univ_two, ramsey_amplitudes, ramsey_amplitudes]
@@ -170,11 +190,12 @@ private theorem unit (z : ℂ) (hz : ‖z‖=1) :
 /-- The canonical equal-arm forward circuit attains the optimal value at four queries. -/
 theorem physical_attainment (μ ν : Measure ℂ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (uμ : ∀ᵐ z ∂μ, ‖z‖=1) (uν : ∀ᵐ z ∂ν, ‖z‖=1) :
-    ∃ c : ForwardCircuit (Fin 2) 4, (∀ z : ℂ, ‖z‖=1 → (∑ i, normSq (c.amplitudes z i)) = 1) ∧
+    ∃ c : ForwardCircuit (Fin 2) 4, physical c ∧
+      (∀ z : ℂ, ‖z‖=1 → (∑ i, normSq (c.amplitudes z i)) = 1) ∧
       probability μ ν (coeff c)
         (QuarticPhaseQuery.readout (QuarticPhaseQuery.phaseFor (fourthMoment ν-fourthMoment μ))) =
       1/2 + ‖fourthMoment ν-fourthMoment μ‖/4 := by
-  refine ⟨ramseyCircuit, unit, ?_⟩
+  refine ⟨ramseyCircuit, ramsey_physical, unit, ?_⟩
   rw [exact_coeffs]
   exact QuarticPhaseQuery.attains μ ν uμ uν
 
@@ -199,6 +220,7 @@ theorem actual_optimal_forward_discrimination (t : ℝ) :
         (∀ x y, ⟪x, A y⟫_ℂ = ⟪A x,y⟫_ℂ) → ‖A‖ ≤ 1 →
         probability μ ν (coeff c) A ≤ best) ∧
     (∃ (c : ForwardCircuit (Fin 2) 4) (A : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)),
+      physical c ∧
       (∀ z : ℂ, ‖z‖=1 → ∑ i, normSq (c.amplitudes z i) = 1) ∧
       (∀ x y, ⟪x, A y⟫_ℂ = ⟪A x,y⟫_ℂ) ∧ ‖A‖ ≤ 1 ∧
       probability μ ν (coeff c) A = best) := by
@@ -213,9 +235,9 @@ theorem actual_optimal_forward_discrimination (t : ℝ) :
   · intro ι inst q circuit size normalize A symmetry norm
     rw [← actual_difference t]
     exact normalized_four_circuit circuit size normalize _ _ m n A symmetry norm
-  · obtain ⟨c,normC,value⟩ := physical_attainment _ _ m n
+  · obtain ⟨c,admissible,normC,value⟩ := physical_attainment _ _ m n
     let p := QuarticPhaseQuery.phaseFor (fourthMoment (law shuffled t)-fourthMoment (law held t))
-    refine ⟨c,QuarticPhaseQuery.readout p,normC,QuarticPhaseQuery.readout_symmetric p,?_,?_⟩
+    refine ⟨c,QuarticPhaseQuery.readout p,admissible,normC,QuarticPhaseQuery.readout_symmetric p,?_,?_⟩
     · exact QuarticPhaseQuery.readout_contraction p (QuarticPhaseQuery.phaseFor_norm _)
     · rw [← actual_difference t]
       exact value

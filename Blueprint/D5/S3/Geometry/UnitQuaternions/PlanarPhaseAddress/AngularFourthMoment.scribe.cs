@@ -12,6 +12,11 @@ internal sealed class AngularFourthMomentDocument : IScribeDocumentDefinition
         "Fourth angular moments and prime-power jumps",
         H("Fourth angular moments and prime-power jumps"),
         Blocks(
+            Paragraph(Text("The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis puts the nontrivial zero "
+                + "occurrences on the critical line. The width-one cosine identity uses this placement "
+                + "for the actual zero sum. At delay zero that identity makes the total weight equal "
+                + "to the real logarithmic derivative of completed zeta at three halves, which normalizes "
+                + "the signed clock law. "), Ref("D5/S3/Zeros/GRH")),
             Result("angular-actual-fourth-moments", "actual_fourth_moments", "The shared ray and independent marginals have different fourth moments",
                 "The same depth-four phase lookup is used in both preparations. The angular draw and the full signed width-one zero clock are independent. The held ray gives zero and the product of the marginals gives the exact complex coefficient times the clock visibility at four times the delay."),
             Result("angular-actual-prime-power-jump", "actual_prime_power_jump", "The fourth moment has an explicit prime-power jump",
