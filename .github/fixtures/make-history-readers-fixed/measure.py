@@ -116,6 +116,8 @@ def prepare_mac_reports(out,row,plan,save,producer):
     before = inventory() if phase < 8 else {}
     inherited, removed = set(), set()
     if phase:
+        assert phase == 8 and project['plan_sha256'] == 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f' and row['revision'] == '617fc856ef0185eb310ff707f8e52ffb99702008'
+        identity.update(run='48395833089',attempt='1',controller='7c563fd0324d3f70a979e2ffb7984ef6a73aa64a',plan_artifact=16330104779)
         inherited,removed = restore_checkpoint(tmp/'previous-preparation',identity,phase-1,out,row)
         save()
     if phase == 8:
