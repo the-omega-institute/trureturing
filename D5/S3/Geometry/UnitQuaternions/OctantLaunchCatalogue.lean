@@ -76,37 +76,25 @@ private theorem rows_disjoint (pivots : Finset V) (reflect : V → V) (key : V �
   exact different ((congrArg Prod.fst a).trans (congrArg Prod.fst b).symm)
 
 private theorem row_count (pivots : Finset V) (reflect : V → V) (key : V → K)
-    (closed : ∀ u ∈ pivots, key (reflect u) = key u → reflect u ∈ pivots) (u : V) (inside : u ∈ pivots) :
+    (u : V) (inside : u ∈ pivots) :
     (row pivots reflect key u).card =
       (fibre pivots key u).card - 1 -
-        (if reflect u ≠ u ∧ key (reflect u) = key u then 1 else 0) := by
+        (if reflect u ∈ (fibre pivots key u).erase u then 1 else 0) := by
   unfold row
   rw [Finset.card_image_of_injective _ (by intro a b eq; exact congrArg Prod.snd eq)]
   have own : u ∈ fibre pivots key u := Finset.mem_filter.mpr ⟨inside,rfl⟩
-  have equiv : reflect u ∈ (fibre pivots key u).erase u ↔
-      reflect u ≠ u ∧ key (reflect u) = key u := by
-    constructor
-    · intro member
-      obtain ⟨different, inFibre⟩ := Finset.mem_erase.mp member
-      exact ⟨different, (Finset.mem_filter.mp inFibre).2⟩
-    · rintro ⟨different, keepsKey⟩
-      exact Finset.mem_erase.mpr
-        ⟨different, Finset.mem_filter.mpr ⟨closed u inside keepsKey, keepsKey⟩⟩
-  by_cases duplicate : reflect u ≠ u ∧ key (reflect u) = key u
-  · rw [Finset.card_erase_of_mem (equiv.mpr duplicate), Finset.card_erase_of_mem own, ite_eq_left duplicate]
-  · rw [Finset.erase_eq_of_notMem (fun h => duplicate (equiv.mp h)),
-      Finset.card_erase_of_mem own, ite_eq_right duplicate, Nat.sub_zero]
+  by_cases excluded : reflect u ∈ (fibre pivots key u).erase u
+  · rw [Finset.card_erase_of_mem excluded, Finset.card_erase_of_mem own, ite_eq_left excluded]
+  · rw [Finset.erase_eq_of_notMem excluded, ite_eq_right excluded, Finset.card_erase_of_mem own, Nat.sub_zero]
 
-/-- The reflection-adjusted endpoint relation is counted by one fibre row
-per pivot. Each row excludes its own pivot and, when present, the separate
-reflection of that pivot. -/
-theorem equal_endpoint_count (pivots : Finset V) (reflect : V → V) (key : V → K)
-    (closed : ∀ u ∈ pivots, key (reflect u) = key u → reflect u ∈ pivots) :
+/-- One fibre row counts the departures from each pivot. A reflected pivot is excluded
+exactly when it lies in that row, independently of reflection closure. -/
+theorem equal_endpoint_count (pivots : Finset V) (reflect : V → V) (key : V → K) :
     (endpointPairs pivots reflect key).card =
-      ∑ u ∈ pivots, ((pivots.filter fun v => key v = key u).card - 1 -
-        (if reflect u ≠ u ∧ key (reflect u) = key u then 1 else 0)) := by
+      ∑ u ∈ pivots, ((fibre pivots key u).card - 1 -
+        (if reflect u ∈ (fibre pivots key u).erase u then 1 else 0)) := by
   rw [decomposes, Finset.card_biUnion (rows_disjoint pivots reflect key)]
-  exact Finset.sum_congr rfl fun u hu => row_count pivots reflect key closed u hu
+  exact Finset.sum_congr rfl fun u hu => row_count pivots reflect key u hu
 
 end
 
@@ -120,22 +108,21 @@ def earlierEndpointPairs (pivots : Finset V) (reflect : V → V) (key : V → K)
 
 omit [LinearOrder V] in
 private theorem mirrored_membership (pivots : Finset V) (reflect : V → V) (key : V → K)
-    (inv : Function.Involutive reflect) (p : V × V) :
-    p.swap ∈ endpointPairs pivots reflect key ↔ p ∈ endpointPairs pivots reflect key := by
+    (symmetric : ∀ u ∈ pivots, ∀ v ∈ pivots, key u = key v → u ≠ v →
+      (u = reflect v ↔ v = reflect u)) (p : V × V) (member : p ∈ endpointPairs pivots reflect key) :
+    p.swap ∈ endpointPairs pivots reflect key := by
   rcases p with ⟨u,v⟩
-  change (v,u) ∈ endpointPairs pivots reflect key ↔ (u,v) ∈ endpointPairs pivots reflect key
-  simp only [endpointPairs, Finset.mem_filter, Finset.mem_product]
-  have direction : u ≠ reflect v ↔ v ≠ reflect u := by
-    constructor <;> intro notEqual equal
-    · exact notEqual (by rw [equal, inv u])
-    · exact notEqual (by rw [equal, inv v])
-  simp only [direction, ne_comm]
-  tauto
+  obtain ⟨included, same, different, unreflected⟩ := Finset.mem_filter.mp member
+  obtain ⟨hu,hv⟩ := Finset.mem_product.mp included
+  exact Finset.mem_filter.mpr
+    ⟨Finset.mem_product.mpr ⟨hv,hu⟩, same.symm, different.symm,
+      fun eq => unreflected ((symmetric u hu v hv same different.symm).mp eq)⟩
 
 /-- Reflection pairs every admissible ordered pair with its reverse. The
 lexicographically earlier pairs represent each orbit once. -/
 theorem paired_endpoint_count (pivots : Finset V) (reflect : V → V) (key : V → K)
-    (inv : Function.Involutive reflect) :
+    (symmetric : ∀ u ∈ pivots, ∀ v ∈ pivots, key u = key v → u ≠ v →
+      (u = reflect v ↔ v = reflect u)) :
     (endpointPairs pivots reflect key).card = 2 * (earlierEndpointPairs pivots reflect key).card := by
   let earlier := earlierEndpointPairs pivots reflect key
   let later := earlier.image Prod.swap
@@ -150,12 +137,12 @@ theorem paired_endpoint_count (pivots : Finset V) (reflect : V → V) (key : V �
         have descending : p.2 < p.1 :=
           lt_of_le_of_ne (le_of_not_gt ascending) different
         have earlier_mirror : p.swap ∈ earlier :=
-          Finset.mem_filter.mpr ⟨(mirrored_membership pivots reflect key inv p).mpr member,descending⟩
+          Finset.mem_filter.mpr ⟨mirrored_membership pivots reflect key symmetric p member,descending⟩
         exact Or.inr (Finset.mem_image.mpr ⟨p.swap,earlier_mirror,Prod.swap_swap p⟩)
     · rintro (before | after)
       · exact (Finset.mem_filter.mp before).1
       · obtain ⟨q, included, rfl⟩ := Finset.mem_image.mp after
-        exact (mirrored_membership pivots reflect key inv q).mpr (Finset.mem_filter.mp included).1
+        exact mirrored_membership pivots reflect key symmetric q (Finset.mem_filter.mp included).1
   have no_overlap : Disjoint earlier later := by
     apply Finset.disjoint_left.mpr
     intro p before after
@@ -176,8 +163,8 @@ variable {V K : Type*} [LinearOrder V] [DecidableEq V] [DecidableEq K]
 /-- Count the endpoint fibres and remove the two excluded pivots locally
 instead of enumerating the admissible ordered endpoint pairs. -/
 def countByEndpointFibres (pivots : Finset V) (reflect : V → V) (key : V → K) : ℕ :=
-  ∑ u ∈ pivots, ((pivots.filter fun v => key v = key u).card - 1 -
-    (if reflect u ≠ u ∧ key (reflect u) = key u then 1 else 0))
+  ∑ u ∈ pivots, ((fibre pivots key u).card - 1 -
+    (if reflect u ∈ (fibre pivots key u).erase u then 1 else 0))
 
 /-- Verify a proposed pair of catalogue counts using only the pivot fibres
 and the two-orientation relation. -/
@@ -186,16 +173,16 @@ def checksEndpointCounts (pivots : Finset V) (reflect : V → V) (key : V → K)
   decide (countByEndpointFibres pivots reflect key = ordered ∧ ordered = 2 * paired)
 
 /-- The checker accepts precisely the actual ordered and paired counts for
-any reflection-closed finite catalogue. -/
+any finite catalogue with symmetric reflection exclusions on distinct, same-key pairs. -/
 theorem checksEndpointCounts_iff (pivots : Finset V) (reflect : V → V) (key : V → K)
-    (closed : ∀ u ∈ pivots, key (reflect u) = key u → reflect u ∈ pivots) (inv : Function.Involutive reflect)
-    (ordered paired : ℕ) :
+    (symmetric : ∀ u ∈ pivots, ∀ v ∈ pivots, key u = key v → u ≠ v →
+      (u = reflect v ↔ v = reflect u)) (ordered paired : ℕ) :
     checksEndpointCounts pivots reflect key ordered paired = true ↔
       (endpointPairs pivots reflect key).card = ordered ∧
       (earlierEndpointPairs pivots reflect key).card = paired := by
   unfold checksEndpointCounts countByEndpointFibres
-  rw [decide_eq_true_eq, ← equal_endpoint_count pivots reflect key closed]
-  have twice := paired_endpoint_count pivots reflect key inv
+  rw [decide_eq_true_eq, ← equal_endpoint_count pivots reflect key]
+  have twice := paired_endpoint_count pivots reflect key symmetric
   constructor
   · rintro ⟨h₁,h₂⟩
     exact ⟨h₁,by omega⟩
@@ -394,14 +381,16 @@ set_option maxHeartbeats 2000000 in
 representatives of reflected-reverse pairs. -/
 theorem native_counts :
     eligibleSchedules.toFinset.card = 60 ∧ canonicalSchedules.card = 30 := by
-  have exchangeClosure : ∀ u ∈ pivots.toFinset,
-      key (exchangeXY u) = key u → exchangeXY u ∈ pivots.toFinset :=
-    fun _ hu _ => List.mem_toFinset.mpr (exchangeClosed (List.mem_toFinset.mp hu))
   have exchangeInvolution : Function.Involutive exchangeXY := by
     rintro ⟨x,y,z⟩
     rfl
+  have symmetric (u : Vertex) (_hu : u ∈ pivots.toFinset) (v : Vertex) (_hv : v ∈ pivots.toFinset)
+      (_same : key u = key v) (_different : u ≠ v) : u = exchangeXY v ↔ v = exchangeXY u := by
+    constructor <;> intro eq
+    · rw [eq, exchangeInvolution v]
+    · rw [eq, exchangeInvolution u]
   obtain ⟨oriented,paired⟩ := (checksEndpointCounts_iff pivots.toFinset exchangeXY key
-    exchangeClosure exchangeInvolution 60 30).mp native_check
+    symmetric 60 30).mp native_check
   have first := congrArg Finset.card sameCatalogue
   have second := congrArg Finset.card canonical_image
   have firstImage := Finset.card_image_of_injective eligibleSchedules.toFinset targetInvolution.injective
