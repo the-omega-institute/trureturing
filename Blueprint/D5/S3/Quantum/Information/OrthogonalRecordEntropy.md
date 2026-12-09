@@ -36,6 +36,8 @@ A memory of dimension r restricts the Schmidt rank in each pure discarded branch
 
 For pure inputs, the maximum negative signed error is the Gibbs entropy envelope on one ground vector and the first r − 1 available discarded levels. If the discarded sector is nonempty and the energy budget is positive, a second retained eigenvector allows a rank-two input to exceed this maximum. With a fixed joint retained block of rank k, a mixed optimizer can be chosen with rank k and at most rk discarded system directions on the lowest discarded energies.
 
+A fixed retained block gives two spectral bounds for the negative signed error. Merging the discarded weight into the largest retained eigenvalue minimizes the input entropy. Raising the smallest memory eigenvalues to a common floor maximizes the memory entropy. Both bounds are attained exactly when the available tail energy can realize the resulting memory spectrum as a pure tail. With one accessible tail direction the two spectra are coupled by the same singular values, which give an exact optimization via a scalar equation.
+
 **Theorem 1.3 (The fragment carries all pointer information).**
 
 $$\operatorname{Orthogonal}\left(\rho\right) \Rightarrow \operatorname{quantumMutualInformation}\left(\operatorname{recordState}\left(p, \rho\right)\right) = \operatorname{H}\left(p\right)$$
