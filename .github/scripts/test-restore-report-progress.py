@@ -760,9 +760,7 @@ class ScopedReportEntryTests(unittest.TestCase):
             root = Path(directory).resolve()
             scripts = root / "tools/scripts/report"
             scripts.mkdir(parents=True)
-            # Exercise the shell shipped alongside the selected report readers.
-            reader_scripts = Path(reader.lean_module_shards.__file__).resolve().parents[1]
-            shutil.copy2(reader_scripts / "report/lean-report-scoped.sh", scripts)
+            shutil.copy2(reader.ROOT / "tools/scripts/report/lean-report-scoped.sh", scripts)
             supervisor = scripts / "report-supervisor.sh"
             supervisor.write_text('#!/bin/bash\nprintf "%s\\n" "$STRATALINT_REPORT_FACT_SELECTION" "$@"\n')
             supervisor.chmod(0o755)
