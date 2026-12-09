@@ -358,10 +358,11 @@ end Periods
 namespace Equilibrium
 
 abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature System (fun p => Ranks p.1) (fun _ => ℕ)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ k : ℕ, Ranks k)
+    (fun p => Edges p.1) (fun _ => ℕ)
 
 def actual : Realization signature :=
-  realize signature (fun _ p x => Nat.card (Equilibria x p.2)) (fun e => nomatch e)
+  realize signature (fun _ p f => Nat.card (Equilibria p.2 f)) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
@@ -371,7 +372,7 @@ abbrev arena : Arena where
   Law R := ∀ {k : ℕ} [NeZero k] (n : Ranks k) (f : Edges k)
     (seam : Fin k) (_hf : SingleSeam f seam)
     (_hb : ∀ i a, a < n i → f i a < n (i + 1)) (_hn : ∀ i, 0 < n i),
-    R.readout () ⟨k,f⟩ n = if Odd (periodicRanks n f (seam + 1)).card then 1 else 0
+    R.readout () ⟨k, n⟩ f = if Odd (periodicRanks n f (seam + 1)).card then 1 else 0
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
@@ -390,14 +391,19 @@ def family : Registration arena (type_of% @equilibrium_count) where
     arena.Law actual rejected rejected_law
   dependence := by
     rintro ⟨⟩
-    refine ⟨⟨1, fun _ _ => 0⟩, (fun _ => 1), (fun _ => 0), ?_⟩
+    refine ⟨⟨1, fun _ => 1⟩, (fun _ _ => 0), flipBit, ?_⟩
     change Nat.card (Equilibria (fun _ : Fin 1 => 1) (fun _ _ => 0)) ≠
-      Nat.card (Equilibria (fun _ : Fin 1 => 0) (fun _ _ => 0))
-    have he : IsEmpty (Equilibria (fun _ : Fin 1 => 0) (fun _ _ => 0)) :=
-      ⟨fun x => (Nat.not_lt_zero _ (x.property.1 0)).elim⟩
+      Nat.card (Equilibria (fun _ : Fin 1 => 1) flipBit)
+    have he : IsEmpty (Equilibria (fun _ : Fin 1 => 1) flipBit) := ⟨fun x => by
+      have hv := x.property.1 0
+      have hx := congrFun x.property.2 0
+      change x.val 0 < 1 at hv
+      change 1 - x.val 0 = x.val 0 at hx
+      omega⟩
     rw [Nat.card_eq_zero.mpr (Or.inl he),
       equilibrium_count _ _ 0 seam_zero zero_bounds (fun _ => Nat.one_pos), zero_ranks_card]
     decide
+
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     (@equilibrium_count) (Realization signature) Unit Unit where
@@ -421,12 +427,12 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   sourceSelection := some {
     owner := `D5.S1.FixedPoints.OddCyclicFiniteChains
     definition := none
-    coordinates := #[0, 3]
+    coordinates := #[0, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 2
+      stateBinder := 3
       functionOperand := false
-      stateOperand := some #["arg", "fn", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
