@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - hosted-bootstrap-landed-42052
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'hosted-bootstrap-landed-42052' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,53 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  hosted-bootstrap-landed-42052:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'hosted-bootstrap-landed-42052' && github.ref_name == 'integration-ci-hosted-bootstrap-landed-42052-dd8e12193b-87b2485dce'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"mode": "historical", "rev": "dd8e12193bc8a89a26ed7afc7c7b418391651b17"}, {"mode": "retired", "rev": "8a3126c77285f6bc7a14c8dbf3b904bd33da5784"}, {"mode": "withdrawn", "rev": "dd3140d6ad3fe8d298dcf3d5781b57c529a19e15"}, {"mode": "restored", "rev": "184d36afe0a1bd608fcc6e17e4afbd8b438431b7"}]
+    env:
+      BOOTSTRAP_INPUT: '{"base":"dd8e12193bc8a89a26ed7afc7c7b418391651b17","protected_base":"dd8e12193bc8a89a26ed7afc7c7b418391651b17","head":"dd8e12193bc8a89a26ed7afc7c7b418391651b17","retired":"8a3126c77285f6bc7a14c8dbf3b904bd33da5784","withdrawn":"dd3140d6ad3fe8d298dcf3d5781b57c529a19e15","restored":"184d36afe0a1bd608fcc6e17e4afbd8b438431b7","target":"dev","branch":"verification/retired-hosted-source-bootstrap-dd8e12193bc8","rollback_refs":{"withdrawn":"verification/hosted-source-bootstrap-withdrawn-dd8e12193bc8","restored":"verification/hosted-source-bootstrap-restored-dd8e12193bc8"},"landing":"dd8e12193bc8a89a26ed7afc7c7b418391651b17"}'
+      BOOTSTRAP_MODE: ${{ matrix.mode }}
+      MISE_ACTIVATE_AGGRESSIVE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.rev }}
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/hosted-bootstrap-landed-42052/
+          persist-credentials: false
+      - name: Place the comparison outside the checkout
+        run: |
+          cp controller/.github/fixtures/hosted-bootstrap-landed-42052/replay.py "$RUNNER_TEMP/bootstrap-replay.py"
+          rm -rf controller
+          git fetch --depth=2 --no-tags origin dd8e12193bc8a89a26ed7afc7c7b418391651b17
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - name: Exercise the protected bootstrap steps
+        run: python3 -B "$RUNNER_TEMP/bootstrap-replay.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hosted-bootstrap-landed-42052-${{ matrix.mode }}
+          path: ${{ runner.temp }}/bootstrap-results
+          retention-days: 14
           if-no-files-found: error
