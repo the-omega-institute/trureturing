@@ -250,7 +250,6 @@ section
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
   [Nonempty m] [Nonempty n]
 
-private abbrev Pair := m × n
 private abbrev Control := Frame (m × n)
 private abbrev State := Matrix (m × n) (m × n) ℝ
 
