@@ -39,7 +39,7 @@ The family preserves positivity and order and violates the first proposed bound 
 
 ## Gap
 
-The universal coordinate bound $x_n\le D(n)$ is proved for all $n\ge4$ by the [largest-coordinate result](miska-ulas-2022-conjecture-4-8-largest-coordinate.md). The displayed family attains equality. A degree-seven or larger replacement bound for all solutions remains open. The journal publication metadata is verified, but its full text and whether it retains Conjecture 4.8 are unverified. No publication-priority claim is made.
+The universal coordinate bound $x_n\le D(n)$ is proved for all $n\ge4$ by the [largest-coordinate result](miska-ulas-2022-conjecture-4-8-largest-coordinate.md). The displayed family attains equality. For every positive nondecreasing solution, $x_i\le x_n\le D(n)$, so each elementary triple product is at most $D(n)^3$. Summing the $\binom{n}{3}$ triple products gives the degree-15 universal upper bound $m\le\binom{n}{3}D(n)^3$, derived in prose. The attaining family has degree-seven growth, so any universal polynomial upper bound must have degree at least seven. These bounds leave the optimal degree undetermined. The journal publication metadata is verified, but its full text and whether it retains Conjecture 4.8 are unverified. No publication-priority claim is made.
 
 ## Route
 
@@ -71,7 +71,7 @@ A proof of the printed universal conjunction would apply to the positive nondecr
 | Degree-seven failure mechanism and interpolation | **Proved in prose:** the factorization below, also the internal identity `product_gap` | All $n\ge4$ on this family; no assertion about how the authors chose $Q$ |
 | Family attains the second bound | **Proved, kernel-checked internally:** `dval_cast` | $d=D(n)$ for this family |
 | Universal second bound | **Proved:** `D5.S3.Arith.SymmetricDiophantine.MiskaUlasLargestCoordinateBound.largest_coordinate_le` | Every positive nondecreasing solution with $n\ge4$ |
-| Universal replacement bound of degree at least seven | **Open** | This family imposes a growth constraint; it proves no universal upper bound |
+| Universal polynomial replacement bound | **Derived in prose:** $m\le\binom{n}{3}D(n)^3$ | Every positive nondecreasing solution with $n\ge4$. The coordinate bound gives $x_i\le x_n\le D(n)$, hence each triple product is at most $D(n)^3$. The attaining family gives a degree-seven lower limit and the universal upper bound has degree 15. The optimal degree remains undetermined |
 | Source's other results | **Literature reading:** Sections 1–4 as recorded in #19678 | The proved results about $\sigma_2=\sigma_n$ concern a different equation; this refutation supplies no counterexample to them. Extending those results to $\sigma_3$ remains open |
 | Publication priority; unchanged journal wording; independent general new content | **Open / unclaimed** | Literature completeness is `ASSUMED-UNVERIFIED`; no independent generic-content theorem is delivered |
 
