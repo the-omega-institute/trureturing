@@ -20,7 +20,7 @@ The i-th coordinate projector is the matrix unit Eᵢᵢ. A compression by it ke
 
 **Theorem 1.2 (A flat basis gives the scalar channel and optimal Kraus count).**
 
-$$\operatorname{F}\left(X\right) = \frac{\operatorname{tr}\left(X\right)}{d} \cdot I \land \left(\operatorname{Choi}\left(F\right) = \frac{1}{d} \cdot I \land \operatorname{rank}\left(\operatorname{Choi}\left(F\right)\right) = d^{2}\right)$$
+$$\left(\operatorname{positiveDimension}\left(d\right) \land \operatorname{flatUnitaryOfDimension}\left(W, d\right)\right) \Rightarrow \left(\left(\left(\forall X \in \operatorname{squareMatrices}\left(d\right),\; \operatorname{F}\left(X\right) = \frac{\operatorname{tr}\left(X\right)}{d} \cdot I\right) \land \left(\operatorname{Choi}\left(F\right) = \frac{1}{d} \cdot I \land \operatorname{rank}\left(\operatorname{Choi}\left(F\right)\right) = d^{2}\right)\right) \land \operatorname{minimumKrausCount}\left(F\right) = d^{2}\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Dephasing/UnreadProjectiveComposition.flat_channel_and_kraus` (`✓ std3`). ∎
 
@@ -32,7 +32,7 @@ Let d be the positive dimension and let the unitary W have entry modulus squared
 
 **Theorem 1.3 (The coordinate and eight-mode Walsh experiment).**
 
-$$\operatorname{F}\left(X\right) = \frac{\operatorname{tr}\left(X\right)}{8} \cdot I \land \left(\operatorname{Choi}\left(F\right) = \frac{1}{8} \cdot I \land \operatorname{rank}\left(\operatorname{Choi}\left(F\right)\right) = 8^{2}\right)$$
+$$\left(\forall X \in \operatorname{squareMatrices}\left(8\right),\; \operatorname{WalshChannel}\left(X\right) = \frac{\operatorname{tr}\left(X\right)}{8} \cdot I\right) \land \left(\operatorname{Choi}\left(\mathit{WalshChannel}\right) = \frac{1}{8} \cdot I \land \operatorname{rank}\left(\operatorname{Choi}\left(\mathit{WalshChannel}\right)\right) = 8^{2}\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Dephasing/UnreadProjectiveComposition.walsh_eight_channel_and_choi` (`✓ std3`). ∎
 
@@ -56,7 +56,7 @@ Every projective measurement has a nonzero port in positive dimension. A normali
 
 **Theorem 1.5 (Pure rays within one port).**
 
-$$\operatorname{unread}\left(R, \operatorname{ray}\left(v\right)\right) = \operatorname{ray}\left(v\right)$$
+$$\left(\operatorname{selfAdjoint}\left(\operatorname{R}\left(r\right)\right) \land \left(\operatorname{R}\left(r\right) \cdot \operatorname{R}\left(r\right) = \operatorname{R}\left(r\right) \land \operatorname{otherPortsLeftAnnihilate}\left(R, r\right)\right)\right) \Rightarrow \operatorname{unread}\left(R, \operatorname{ray}\left(\operatorname{applyToVector}\left(\operatorname{R}\left(r\right), w\right)\right)\right) = \operatorname{ray}\left(\operatorname{applyToVector}\left(\operatorname{R}\left(r\right), w\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Dephasing/UnreadProjectiveComposition.ray_of_port` (`✓ std3`). ∎
 
@@ -68,7 +68,7 @@ Take v in the range of the selected port Rᵣ. Only Rᵣ must be a self-adjoint 
 
 **Theorem 1.6 (Fixed normalized rays force commutation).**
 
-$$\forall i \in I,\; \forall j \in J,\; \operatorname{P}\left(i\right) \cdot \operatorname{Q}\left(j\right) = \operatorname{Q}\left(j\right) \cdot \operatorname{P}\left(i\right)$$
+$$\left(\left(\operatorname{projectiveMeasurement}\left(P\right) \land \operatorname{projectiveMeasurement}\left(Q\right)\right) \land \left(\operatorname{sumsToIdentity}\left(R\right) \land \operatorname{fixesNormalizedPortRays}\left(Q, P, R\right)\right)\right) \Rightarrow \left(\forall i \in I,\; \forall j \in J,\; \operatorname{P}\left(i\right) \cdot \operatorname{Q}\left(j\right) = \operatorname{Q}\left(j\right) \cdot \operatorname{P}\left(i\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Dephasing/UnreadProjectiveComposition.commute_if_normalized_port_rays_fixed` (`✓ std3`). ∎
 
@@ -80,7 +80,7 @@ The family R only needs to sum to the identity. Assume the composite fixes every
 
 **Theorem 1.7 (Single-cut realizability).**
 
-$$\operatorname{existsRealizingCutOnDensityStates}\left(P, Q\right) \Leftrightarrow \left(\forall i \in I,\; \forall j \in J,\; \operatorname{P}\left(i\right) \cdot \operatorname{Q}\left(j\right) = \operatorname{Q}\left(j\right) \cdot \operatorname{P}\left(i\right)\right)$$
+$$\left(\operatorname{projectiveMeasurement}\left(P\right) \land \operatorname{projectiveMeasurement}\left(Q\right)\right) \Rightarrow \left(\operatorname{existsRealizingCutOnDensityStates}\left(P, Q\right) \Leftrightarrow \left(\forall i \in I,\; \forall j \in J,\; \operatorname{P}\left(i\right) \cdot \operatorname{Q}\left(j\right) = \operatorname{Q}\left(j\right) \cdot \operatorname{P}\left(i\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Dephasing/UnreadProjectiveComposition.single_cut_iff` (`✓ std3`). ∎
 
@@ -92,7 +92,7 @@ A realizing cut fixes the normalized rays of its own port ranges. The preceding 
 
 **Theorem 1.8 (Equality of canonical quantum channels).**
 
-$$\operatorname{existsRealizingQuantumChannel}\left(P, Q\right) \Leftrightarrow \left(\forall i \in I,\; \forall j \in J,\; \operatorname{P}\left(i\right) \cdot \operatorname{Q}\left(j\right) = \operatorname{Q}\left(j\right) \cdot \operatorname{P}\left(i\right)\right)$$
+$$\left(\operatorname{projectiveMeasurement}\left(P\right) \land \operatorname{projectiveMeasurement}\left(Q\right)\right) \Rightarrow \left(\operatorname{existsRealizingQuantumChannel}\left(P, Q\right) \Leftrightarrow \left(\forall i \in I,\; \forall j \in J,\; \operatorname{P}\left(i\right) \cdot \operatorname{Q}\left(j\right) = \operatorname{Q}\left(j\right) \cdot \operatorname{P}\left(i\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Dephasing/UnreadProjectiveComposition.single_quantum_channel_iff` (`✓ std3`). ∎
 
@@ -116,7 +116,7 @@ Zero products contribute nothing to completeness or to the unread map. The restr
 
 **Theorem 1.10 (Classification of a fixed realizing measurement).**
 
-$$\operatorname{realizesOnDensityStates}\left(R, P, Q\right) \Leftrightarrow \left(\left(\forall i \in I,\; \forall j \in J,\; \operatorname{P}\left(i\right) \cdot \operatorname{Q}\left(j\right) = \operatorname{Q}\left(j\right) \cdot \operatorname{P}\left(i\right)\right) \land \operatorname{matchingNonzeroPorts}\left(R, P, Q\right)\right)$$
+$$\left(\left(\operatorname{projectiveMeasurement}\left(P\right) \land \operatorname{projectiveMeasurement}\left(Q\right)\right) \land \operatorname{projectiveMeasurement}\left(R\right)\right) \Rightarrow \left(\operatorname{realizesOnDensityStates}\left(R, P, Q\right) \Leftrightarrow \left(\left(\forall i \in I,\; \forall j \in J,\; \operatorname{P}\left(i\right) \cdot \operatorname{Q}\left(j\right) = \operatorname{Q}\left(j\right) \cdot \operatorname{P}\left(i\right)\right) \land \operatorname{matchingNonzeroPorts}\left(R, P, Q\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Dephasing/UnreadProjectiveComposition.every_realizing_port` (`✓ std3`). ∎
 
