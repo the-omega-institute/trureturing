@@ -104,7 +104,7 @@ private theorem actual_law : arena.Law actual := by
 
 def family : Registration arena (type_of% (@no_spanning_tenPoint_lineAllEven_fin3)) where
   actual := actual
-  bridge := by simp [arena, actual, realize, decide_eq_true_eq]
+  bridge := by simp [actual, realize, decide_eq_true_eq]
   variation := ⟨actual_law, rejected, rejected_not_law⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ rejected_not_law
   dependence := actual_dependence
