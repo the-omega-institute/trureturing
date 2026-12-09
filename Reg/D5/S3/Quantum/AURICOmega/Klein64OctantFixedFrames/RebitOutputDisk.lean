@@ -12,7 +12,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.Invariant (nextMatrix retainMatrix)
 open _root_.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics (Word Flat)
 open _root_.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk
-  (Frame contract xComponent zComponent radius reaches_iff_disk actual_cross_energy_endpoints)
+  (Frame contract xComponent zComponent radius reaches_iff_disk actual_cross_energy_endpoints SectorRadiusClassification)
 open _root_.Reg.Support
 
 noncomputable section
@@ -130,39 +130,28 @@ private def rejected : Realization signature.{u} :=
 abbrev arena : Arena where
   signature := signature.{u}
   Law model := ∀ {ι : Type u} [fi : Fintype ι] [de : DecidableEq ι]
-    (c : ℝ) {A : Frame ι} (_hA : A.IsSymm)
-    (U : ℝ),
+    (c : ℝ) {A : Frame ι} (_hA : A.IsSymm) (U : ℝ),
     let slice (b : Fin 2) := A.submatrix (fun i => (b, i)) (fun i => (b, i))
     let diagonal (b : Fin 2) := ∑ i, A (b, i) (b, i) ^ 2
     let capEnergy := U - diagonal 0
     let cross := ∑ i, ∑ j, A (0, i) (1, j) ^ 2
     let baseline := diagonal 0 + diagonal 1 + c ^ 2 * (2 * cross)
-    let retained := c ^ 2 * capEnergy / (baseline + c ^ 2 * capEnergy)
-    let original := c ^ 2 * capEnergy / (2 * diagonal 0 + c ^ 2 * capEnergy)
+    let radiusDen := baseline + c ^ 2 * capEnergy
+    let originalDen := 2 * diagonal 0 + c ^ 2 * capEnergy
     let readout := model.readout () ⟨ι, fi, de, c⟩ A
     let p := (slice 0 * slice 0).trace - diagonal 0
     let q := (slice 1 * slice 1).trace - diagonal 1
-    let d := |p - q|
-    let gap := baseline * (capEnergy - d) + c ^ 2 * capEnergy * (p + q - d)
-    readout = (diagonal 0 - diagonal 1 + c ^ 2 * (p - q)) / (baseline + c ^ 2 * (p + q)) ∧
+    let num := diagonal 0 - diagonal 1 + c ^ 2 * (p - q)
+    let total := baseline + c ^ 2 * (p + q)
+    let mass := c ^ 2 * capEnergy
+    let R := mass / radiusDen
+    let R₀ := mass / originalDen
+    readout = num / total ∧ (readout = 0 ↔ num = 0) ∧
     (c = 0 → (readout = 0 ↔ diagonal 0 = diagonal 1)) ∧
     (c ≠ 0 → baseline = 0 → readout = (p - q) / (p + q)) ∧
-    (diagonal 0 = diagonal 1 → 0 ≤ capEnergy →
-      (|readout| ≤ retained ↔ c = 0 ∨ (capEnergy = 0 ∧ p = q) ∨ (0 < capEnergy ∧ 0 ≤ gap)) ∧
-      retained ≤ original ∧
-      (retained = original ↔ c = 0 ∨ capEnergy = 0 ∨ (∀ i j, A (0, i) (1, j) = 0)) ∧
-      (retained < original ↔ c ≠ 0 ∧ 0 < capEnergy ∧ (∃ i j, A (0, i) (1, j) ≠ 0)) ∧
-      (retained = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
-      (original = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
-      (c ≠ 0 → 0 < capEnergy →
-        (baseline = 0 → retained = 1 ∧ original = 1 ∧
-          (readout = retained ↔ 0 < p ∧ q = 0) ∧ (readout = -retained ↔ p = 0 ∧ 0 < q)) ∧
-        (0 < baseline →
-          (|readout| = retained ↔ gap = 0) ∧
-          (|readout| = original ↔ gap + 2 * c ^ 2 * cross * d = 0) ∧
-          (readout = retained ↔ q < p ∧ gap = 0) ∧ (readout = -retained ↔ p < q ∧ gap = 0) ∧
-          (gap = 0 ↔ (p = capEnergy ∧ q = 0) ∨ (p = 0 ∧ q = capEnergy) ∨
-            (capEnergy < d ∧ baseline * (d - capEnergy) = c ^ 2 * capEnergy * (p + q - d))))))
+    (c ≠ 0 → 0 < capEnergy → baseline = 0 →
+      R = 1 ∧ R₀ = 1 ∧ (readout = R ↔ 0 < p ∧ q = 0) ∧ (readout = -R ↔ p = 0 ∧ 0 < q)) ∧
+    SectorRadiusClassification c (diagonal 0) (diagonal 1) p q cross capEnergy readout
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h

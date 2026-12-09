@@ -153,193 +153,96 @@ private theorem energy_balance_eq_one (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) 
   · rintro ⟨_, rfl⟩
     ring
 
-private theorem positive_baseline_ratio (t B K p q : ℝ)
+private noncomputable def effectiveDenominator (x : ℝ) : ℝ := if x = 0 then 1 else x
+
+private theorem totalized_quotient (numerator denominator : ℝ) (hd : 0 ≤ denominator)
+    (hz : denominator = 0 → numerator = 0) :
+    numerator / denominator = numerator / effectiveDenominator denominator ∧
+      0 < effectiveDenominator denominator := by
+  by_cases h : denominator = 0
+  · simp [effectiveDenominator, h, hz h]
+  · simp [effectiveDenominator, h, lt_of_le_of_ne hd (Ne.symm h)]
+
+/-- Exact absolute and signed comparisons using the cross product of the
+positive denominators that agree with the totalized readout and radius. -/
+def TotalizedComparisons (readout x y a b : ℝ) : Prop :=
+  let g := y * effectiveDenominator a - |x| * effectiveDenominator b
+  (|readout| ≤ y / b ↔ 0 ≤ g) ∧ (|readout| = y / b ↔ g = 0) ∧
+    (readout = y / b ↔ 0 ≤ x ∧ g = 0) ∧ (readout = -(y / b) ↔ x ≤ 0 ∧ g = 0)
+
+private theorem totalized_comparisons (x y a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hx : a = 0 → x = 0) (hzero : b = 0 → y = 0) (hy : 0 ≤ y) :
+    TotalizedComparisons (x / a) x y a b := by
+  unfold TotalizedComparisons
+  obtain ⟨haeff, hapos⟩ := totalized_quotient x a ha hx
+  obtain ⟨hbeff, hbpos⟩ := totalized_quotient y b hb hzero
+  rw [haeff, hbeff]
+  let z := x / effectiveDenominator a
+  let r := y / effectiveDenominator b
+  let g := y * effectiveDenominator a - |x| * effectiveDenominator b
+  have hr : 0 ≤ r := div_nonneg hy hbpos.le
+  have habs : |z| = |x| / effectiveDenominator a := by
+    rw [show z = x / effectiveDenominator a from rfl, abs_div, abs_of_pos hapos]
+  have hle : |z| ≤ r ↔ 0 ≤ g := by
+    rw [habs, show r = y / effectiveDenominator b from rfl, div_le_div_iff₀ hapos hbpos, sub_nonneg]
+  have heq : |z| = r ↔ g = 0 := by
+    rw [habs, show r = y / effectiveDenominator b from rfl,
+      div_eq_div_iff hapos.ne' hbpos.ne', sub_eq_zero, eq_comm]
+  change (|z| ≤ r ↔ 0 ≤ g) ∧ (|z| = r ↔ g = 0) ∧
+    (z = r ↔ 0 ≤ x ∧ g = 0) ∧ (z = -r ↔ x ≤ 0 ∧ g = 0)
+  refine ⟨hle, heq, ?_, ?_⟩
+  · have hs : 0 ≤ z ↔ 0 ≤ x := le_div_iff₀ hapos |>.trans (by simp)
+    constructor
+    · intro h
+      exact ⟨hs.mp (h ▸ hr), heq.mp (by rw [h, abs_of_nonneg hr])⟩
+    · rintro ⟨h, hg⟩
+      simpa only [abs_of_nonneg (hs.mpr h)] using heq.mpr hg
+  · have hs : z ≤ 0 ↔ x ≤ 0 := div_le_iff₀ hapos |>.trans (by simp)
+    constructor
+    · intro h
+      exact ⟨hs.mp (h ▸ neg_nonpos.mpr hr), heq.mp (by rw [h, abs_neg, abs_of_nonneg hr])⟩
+    · rintro ⟨h, hg⟩
+      exact neg_eq_iff_eq_neg.mp (by simpa only [abs_of_nonpos (hs.mpr h)] using heq.mpr hg)
+
+private theorem radius_comparisons (x a b : ℝ) (hx : 0 ≤ x) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    let R := x / (a + x)
+    let R₀ := x / (b + x)
+    (R = 0 ↔ x = 0) ∧ (R₀ = 0 ↔ x = 0) ∧ (R ≤ R₀ ↔ x = 0 ∨ b ≤ a) ∧
+      (R = R₀ ↔ x = 0 ∨ a = b) ∧ (R < R₀ ↔ 0 < x ∧ b < a) := by
+  by_cases hzero : x = 0
+  · simp [hzero]
+  have hpos := lt_of_le_of_ne hx (Ne.symm hzero)
+  have ha' : 0 < a + x := by positivity
+  have hb' : 0 < b + x := by positivity
+  dsimp only
+  rw [div_le_div_iff₀ ha' hb', div_eq_div_iff ha'.ne' hb'.ne', div_lt_div_iff₀ ha' hb']
+  simp [div_eq_zero_iff, hzero, hpos, ha'.ne', hb'.ne', mul_right_inj' hzero, eq_comm]
+
+private theorem structural_gap (t B K p q : ℝ)
     (ht : 0 < t) (hB : 0 < B) (hK : 0 < K) (hp : 0 ≤ p) (hq : 0 ≤ q) :
     let d := |p - q|
-    let z := t * (p - q) / (B + t * (p + q))
-    let r := t * K / (B + t * K)
-    let gap := B * (K - d) + t * K * (p + q - d)
-    (|z| ≤ r ↔ 0 ≤ gap) ∧ (|z| = r ↔ gap = 0) ∧
-    (z = r ↔ q < p ∧ gap = 0) ∧ (z = -r ↔ p < q ∧ gap = 0) ∧
-    (gap = 0 ↔ (p = K ∧ q = 0) ∨ (p = 0 ∧ q = K) ∨
-      (K < d ∧ B * (d - K) = t * K * (p + q - d))) := by
+    let G := B * (K - d) + t * K * (p + q - d)
+    G = 0 ↔ (p = K ∧ q = 0) ∨ (p = 0 ∧ q = K) ∨
+      (K < d ∧ B * (d - K) = t * K * (p + q - d)) := by
   dsimp only
-  let d := |p - q|
-  let z := t * (p - q) / (B + t * (p + q))
-  let r := t * K / (B + t * K)
-  let gap := B * (K - d) + t * K * (p + q - d)
-  have hzd : 0 < B + t * (p + q) := by positivity
-  have hrd : 0 < B + t * K := by positivity
-  have hr : 0 < r := div_pos (mul_pos ht hK) hrd
-  have habs : |z| = t * d / (B + t * (p + q)) := by
-    rw [show z = _ from rfl, abs_div, abs_of_pos hzd, abs_mul, abs_of_pos ht]
-  have hfactor : t * K * (B + t * (p + q)) - t * d * (B + t * K) = t * gap := by
-    unfold gap
-    ring
-  have hle : |z| ≤ r ↔ 0 ≤ gap := by
-    rw [habs, show r = _ from rfl, div_le_div_iff₀ hzd hrd, ← sub_nonneg, hfactor]
-    simp [ht]
-  have heq : |z| = r ↔ gap = 0 := by
-    rw [habs, show r = _ from rfl, div_eq_div_iff hzd.ne' hrd.ne', ← sub_eq_zero,
-      ← neg_sub, neg_eq_zero, hfactor]
-    simp [ht.ne']
-  change (|z| ≤ r ↔ 0 ≤ gap) ∧ (|z| = r ↔ gap = 0) ∧
-    (z = r ↔ q < p ∧ gap = 0) ∧ (z = -r ↔ p < q ∧ gap = 0) ∧ _
-  refine ⟨hle, heq, ?_, ?_, ?_⟩
-  · have hpos : 0 < z ↔ q < p := by
-      rw [show z = _ from rfl, div_pos_iff_of_pos_right hzd, mul_pos_iff_of_pos_left ht, sub_pos]
-    constructor
-    · intro h
-      exact ⟨hpos.mp (h ▸ hr), heq.mp (by rw [h, abs_of_pos hr])⟩
-    · rintro ⟨h, hg⟩
-      simpa only [abs_of_pos (hpos.mpr h)] using heq.mpr hg
-  · have hneg : z < 0 ↔ p < q := by
-      rw [← neg_pos, show z = _ from rfl, ← neg_div, ← mul_neg,
-        div_pos_iff_of_pos_right hzd, mul_pos_iff_of_pos_left ht, neg_sub, sub_pos]
-    constructor
-    · intro h
-      exact ⟨hneg.mp (h ▸ neg_neg_of_pos hr), heq.mp (by rw [h, abs_neg, abs_of_pos hr])⟩
-    · rintro ⟨h, hg⟩
-      exact neg_eq_iff_eq_neg.mp (by simpa only [abs_of_neg (hneg.mpr h)] using heq.mpr hg)
-  · have hd : d ≤ p + q := abs_le.mpr ⟨by linarith, by linarith⟩
-    constructor
-    · intro hg
-      by_cases hdk : d ≤ K
-      · have hfirst : 0 ≤ B * (K - d) := mul_nonneg hB.le (sub_nonneg.mpr hdk)
-        have hsecond : 0 ≤ t * K * (p + q - d) :=
-          mul_nonneg (mul_pos ht hK).le (sub_nonneg.mpr hd)
-        have hsum := (add_eq_zero_iff_of_nonneg hfirst hsecond).mp hg
-        have hdK := (mul_eq_zero.mp hsum.1).resolve_left hB.ne'
-        have hs := (mul_eq_zero.mp hsum.2).resolve_left (mul_pos ht hK).ne'
-        dsimp only [d] at hdK hs
-        by_cases hpq : p ≤ q
-        · rw [abs_of_nonpos (sub_nonpos.mpr hpq)] at hdK hs
-          exact Or.inr (Or.inl ⟨by linarith, by linarith⟩)
-        · rw [abs_of_pos (sub_pos.mpr (lt_of_not_ge hpq))] at hdK hs
-          exact Or.inl ⟨by linarith, by linarith⟩
-      · refine Or.inr (Or.inr ⟨lt_of_not_ge hdk, ?_⟩)
-        nlinarith only [hg]
-    · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨_, h⟩)
-      · simp [abs_of_pos hK]
-      · simp [abs_of_pos hK]
-      · nlinarith only [h]
-
-/-- For a nonnegative radius parameter, the signed readout and both radii have
-exact comparisons. The positive-baseline endpoints use the balance of both
-sector energies in the numerator and denominator. -/
-private theorem energy_ratio_endpoints (c D K p q e : ℝ)
-    (hD : 0 ≤ D) (hp : 0 ≤ p) (hq : 0 ≤ q) (he : 0 ≤ e) (hK : 0 ≤ K) :
-    let t := c ^ 2
-    let baseline := 2 * D + t * (2 * e)
-    let z := t * (p - q) / (baseline + t * (p + q))
-    let retained := t * K / (baseline + t * K)
-    let original := t * K / (2 * D + t * K)
-    let d := |p - q|
-    let gap := baseline * (K - d) + t * K * (p + q - d)
-    (|z| ≤ retained ↔ c = 0 ∨ (K = 0 ∧ p = q) ∨ (0 < K ∧ 0 ≤ gap)) ∧
-      retained ≤ original ∧
-      (retained = original ↔ c = 0 ∨ K = 0 ∨ e = 0) ∧
-      (retained < original ↔ c ≠ 0 ∧ 0 < K ∧ e ≠ 0) ∧
-      (retained = 0 ↔ c = 0 ∨ K = 0) ∧
-      (original = 0 ↔ c = 0 ∨ K = 0) ∧
-      (c ≠ 0 → 0 < K →
-        (baseline = 0 → retained = 1 ∧ original = 1 ∧
-          (z = retained ↔ 0 < p ∧ q = 0) ∧ (z = -retained ↔ p = 0 ∧ 0 < q)) ∧
-        (0 < baseline →
-          (|z| = retained ↔ gap = 0) ∧ (|z| = original ↔ gap + 2 * t * e * d = 0) ∧
-          (z = retained ↔ q < p ∧ gap = 0) ∧ (z = -retained ↔ p < q ∧ gap = 0) ∧
-          (gap = 0 ↔ (p = K ∧ q = 0) ∨ (p = 0 ∧ q = K) ∨
-            (K < d ∧ baseline * (d - K) = t * K * (p + q - d))))) := by
-  dsimp only
-  by_cases hc : c = 0
-  · simp [hc]
-  let t := c ^ 2
-  let base := 2 * D + t * (2 * e)
-  let z := t * (p - q) / (base + t * (p + q))
-  let retained := t * K / (base + t * K)
-  let original := t * K / (2 * D + t * K)
-  let d := |p - q|
-  let gap := base * (K - d) + t * K * (p + q - d)
-  have ht : 0 < t := sq_pos_of_ne_zero hc
-  have hbase₀ : 0 ≤ base := by dsimp [base]; positivity
-  by_cases hKzero : K = 0
-  · have hz : z = 0 ↔ p = q := by
-      simp only [z, div_eq_zero_iff, mul_eq_zero, ht.ne', false_or, sub_eq_zero]
-      exact ⟨fun h => h.elim id (fun hs => by
-        have hsum : 0 ≤ t * (p + q) := by positivity
-        have hzero : t * (p + q) = 0 := by linarith only [hbase₀, hsum, hs]
-        have := (mul_eq_zero.mp hzero).resolve_left ht.ne'
-        linarith), Or.inl⟩
-    simpa [hKzero, hc, z, t, base] using hz
-  have hKpos : 0 < K := lt_of_le_of_ne hK (Ne.symm hKzero)
-  have hrdenom : 0 < base + t * K := by positivity
-  have hodenom : 0 < 2 * D + t * K := by positivity
-  have hn : 0 < t * K := mul_pos ht hKpos
-  have hrpos : 0 < retained := div_pos hn hrdenom
-  have hopos : 0 < original := div_pos hn hodenom
-  have hrle : retained ≤ original := by
-    apply (div_le_div_iff₀ hrdenom hodenom).2
-    apply mul_le_mul_of_nonneg_left _ hn.le
-    have hcros : 0 ≤ t * (2 * e) := by positivity
-    dsimp only [base]
-    linarith only [hcros]
-  have hreq : retained = original ↔ e = 0 := by
-    change t * K / (base + t * K) = t * K / (2 * D + t * K) ↔ _
-    rw [div_eq_div_iff hrdenom.ne' hodenom.ne', mul_right_inj' hn.ne']
-    simp [base, ht.ne']
-  have hrlt : retained < original ↔ e ≠ 0 := by simp [lt_iff_le_and_ne, hrle, hreq]
-  have hd : d ≤ p + q := abs_le.mpr ⟨by linarith, by linarith⟩
-  change (|z| ≤ retained ↔ c = 0 ∨ (K = 0 ∧ p = q) ∨ (0 < K ∧ 0 ≤ gap)) ∧
-    retained ≤ original ∧ (retained = original ↔ _) ∧ (retained < original ↔ _) ∧
-    (retained = 0 ↔ _) ∧ (original = 0 ↔ _) ∧ _
-  simp only [ne_eq, hc, hKzero, hKpos, false_and, true_and, false_or, not_false_eq_true, true_implies]
-  refine ⟨?_, hrle, hreq, hrlt, by simp [hrpos.ne'], by simp [hopos.ne'], ?_, ?_⟩
-  · by_cases hzero : base = 0
-    · have hgap : 0 ≤ gap := by simp [gap, hzero, mul_nonneg hn.le (sub_nonneg.mpr hd)]
-      simp only [z, retained, hzero, zero_add, div_self hn.ne', mul_div_mul_left _ _ ht.ne',
-        hgap, iff_true]
-      by_cases hsum : p + q = 0
-      · simp [hsum]
-      rw [abs_div, abs_of_nonneg (add_nonneg hp hq),
-        div_le_one (lt_of_le_of_ne (add_nonneg hp hq) (Ne.symm hsum))]
-      exact hd
-    · exact (positive_baseline_ratio t base K p q ht
-        (lt_of_le_of_ne hbase₀ (Ne.symm hzero)) hKpos hp hq).1
-  · intro hzero
-    change base = 0 at hzero
-    have hDzero : D = 0 := by
-      have hx : 0 ≤ t * (2 * e) := by positivity
-      dsimp only [base] at hzero
-      linarith only [hD, hx, hzero]
-    have hr : retained = 1 := by simp [retained, hzero, hn.ne']
-    have ho : original = 1 := by simp [original, hDzero, hn.ne']
-    have hz : z = (p - q) / (p + q) := by
-      simpa only [z, hzero, zero_add] using mul_div_mul_left (p - q) (p + q) ht.ne'
-    have hfirst := energy_balance_eq_one p q hp hq
-    have hsecond : (p - q) / (p + q) = -1 ↔ p = 0 ∧ 0 < q := by
-      rw [← neg_inj, ← neg_div, neg_sub, neg_neg, add_comm p q,
-        energy_balance_eq_one q p hq hp, and_comm]
-    refine ⟨hr, ho, ?_, ?_⟩
-    · change z = retained ↔ _
-      rwa [hr, hz]
-    · change z = -retained ↔ _
-      rwa [hr, hz]
-  · intro hbase
-    change 0 < base at hbase
-    have ⟨_, hae, hpos, hneg, hclass⟩ := positive_baseline_ratio t base K p q ht hbase hKpos hp hq
-    refine ⟨hae, ?_, hpos, hneg, hclass⟩
-    have hzdenom : 0 < base + t * (p + q) := by positivity
-    change |z| = original ↔ gap + 2 * t * e * d = 0
-    rw [show z = _ from rfl, abs_div, abs_of_pos hzdenom, abs_mul, abs_of_pos ht,
-      show original = _ from rfl, div_eq_div_iff hzdenom.ne' hodenom.ne', ← sub_eq_zero,
-      ← neg_sub, neg_eq_zero]
-    have hfactor : t * K * (base + t * (p + q)) -
-        t * d * (2 * D + t * K) = t * (gap + 2 * t * e * d) := by
-      dsimp only [gap, base]
-      ring
-    change _ - t * d * (2 * D + t * K) = 0 ↔ _
-    rw [hfactor]
-    simp [ht.ne']
+  have hs : |p - q| ≤ p + q := abs_le.mpr ⟨by linarith, by linarith⟩
+  constructor
+  · intro hg
+    by_cases h : |p - q| ≤ K
+    · have hgap := (add_eq_zero_iff_of_nonneg (mul_nonneg hB.le (sub_nonneg.mpr h))
+        (mul_nonneg (mul_pos ht hK).le (sub_nonneg.mpr hs))).mp hg
+      have hdK := (mul_eq_zero.mp hgap.1).resolve_left hB.ne'
+      have hsum := (mul_eq_zero.mp hgap.2).resolve_left (mul_pos ht hK).ne'
+      by_cases hpq : p ≤ q
+      · rw [abs_of_nonpos (sub_nonpos.mpr hpq)] at hdK hsum
+        exact Or.inr (Or.inl ⟨by linarith, by linarith⟩)
+      · rw [abs_of_pos (sub_pos.mpr (lt_of_not_ge hpq))] at hdK hsum
+        exact Or.inl ⟨by linarith, by linarith⟩
+    · exact Or.inr (Or.inr ⟨lt_of_not_ge h, by nlinarith only [hg]⟩)
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨_, h⟩)
+    · simp [abs_of_pos hK]
+    · simp [abs_of_pos hK]
+    · nlinarith only [h]
 
 private theorem abs_energy_ratio_le (c baseline cap p q e : ℝ)
     (hd : 0 < baseline) (hp : 0 ≤ p) (hq : 0 ≤ q) (he : 0 ≤ e)
@@ -347,24 +250,19 @@ private theorem abs_energy_ratio_le (c baseline cap p q e : ℝ)
     |c ^ 2 * (p - q) / (baseline + c ^ 2 * (p + q + e))| ≤
       c ^ 2 * cap / (baseline + c ^ 2 * cap) := by
   have hgap : |p - q| ≤ cap := abs_le.mpr ⟨by linarith, by linarith⟩
+  have hs : |p - q| ≤ p + q + e := abs_le.mpr ⟨by linarith, by linarith⟩
   have hcap := (abs_nonneg (p - q)).trans hgap
-  have h := energy_ratio_endpoints c (baseline / 2) cap p q (e / 2)
-    (by positivity) hp hq (by positivity) hcap
-  have hbase : 2 * (baseline / 2) = baseline := by ring
-  have hcross : 2 * (e / 2) = e := by ring
-  have hz := h.1.mpr (by
-    by_cases hc : c = 0
-    · exact Or.inl hc
-    by_cases hcz : cap = 0
-    · exact Or.inr (Or.inl ⟨hcz, sub_eq_zero.mp (abs_eq_zero.mp (le_antisymm (hcz ▸ hgap) (abs_nonneg _)))⟩)
-    apply Or.inr ∘ Or.inr
-    refine ⟨lt_of_le_of_ne hcap (Ne.symm hcz), ?_⟩
-    have hmass : |p - q| ≤ p + q := abs_le.mpr ⟨by linarith, by linarith⟩
-    exact add_nonneg (mul_nonneg (by positivity) (sub_nonneg.mpr hgap))
-      (mul_nonneg (by positivity) (sub_nonneg.mpr hmass)))
-  have hdenom : c ^ 2 * e + c ^ 2 * (p + q) = c ^ 2 * (p + q + e) := by ring
-  simpa only [hbase, hcross, add_assoc, hdenom] using hz.trans h.2.1
-
+  have hd₁ : 0 < baseline + c ^ 2 * (p + q + e) := by positivity
+  have hd₂ : 0 < baseline + c ^ 2 * cap := by positivity
+  rw [abs_div, abs_of_pos hd₁, abs_mul, abs_of_nonneg (sq_nonneg c), div_le_div_iff₀ hd₁ hd₂,
+    ← sub_nonneg]
+  have h :
+      c ^ 2 * cap * (baseline + c ^ 2 * (p + q + e)) -
+        c ^ 2 * |p - q| * (baseline + c ^ 2 * cap) =
+      c ^ 2 * (baseline * (cap - |p - q|) + c ^ 2 * cap * (p + q + e - |p - q|)) := by ring
+  rw [h]
+  exact mul_nonneg (sq_nonneg c) (add_nonneg (mul_nonneg hd.le (sub_nonneg.mpr hgap))
+    (mul_nonneg (mul_nonneg (sq_nonneg c) hcap) (sub_nonneg.mpr hs)))
 
 /-- The paired-sector purity bounds imply the single-site absolute readout bound
 for every real retention. Cross-sector energy contributes only to the denominator. -/
@@ -912,8 +810,108 @@ private theorem crossEnergy_eq_zero_iff {ι : Type*} [Fintype ι] (A : Frame ι)
   simp only [Finset.mem_univ, true_implies,
     Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => sq_nonneg _), sq_eq_zero_iff]
 
-/-- The exact readout of a symmetric frame, with the radius and endpoint
-classification when the two sectors have equal diagonal energy. -/
+/-- Exact radius tests, including both totalized signed comparisons and their
+polynomial form on balanced sectors with positive denominators. -/
+def SectorRadiusClassification (c D₀ D₁ p q cross capEnergy readout : ℝ) : Prop :=
+  let baseline := D₀ + D₁ + c ^ 2 * (2 * cross)
+  let radiusDen := baseline + c ^ 2 * capEnergy
+  let originalDen := 2 * D₀ + c ^ 2 * capEnergy
+  let num := D₀ - D₁ + c ^ 2 * (p - q)
+  let total := baseline + c ^ 2 * (p + q)
+  let mass := c ^ 2 * capEnergy
+  let R := mass / radiusDen
+  let R₀ := mass / originalDen
+  let delta := D₁ - D₀ + c ^ 2 * (2 * cross)
+  let d := |p - q|
+  let G := baseline * (capEnergy - d) + c ^ 2 * capEnergy * (p + q - d)
+  0 ≤ capEnergy →
+    (R = 0 ↔ c = 0 ∨ capEnergy = 0) ∧ (R₀ = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
+    (R ≤ R₀ ↔ mass = 0 ∨ 0 ≤ delta) ∧ (R = R₀ ↔ mass = 0 ∨ delta = 0) ∧
+    (R < R₀ ↔ 0 < mass ∧ 0 < delta) ∧
+    TotalizedComparisons readout num mass total radiusDen ∧
+    TotalizedComparisons readout num mass total originalDen ∧
+    (D₀ = D₁ →
+      (c ≠ 0 → capEnergy = 0 →
+        (readout = R ↔ p = q) ∧ (readout = -R ↔ p = q) ∧
+        (readout = R₀ ↔ p = q) ∧ (readout = -R₀ ↔ p = q)) ∧
+      (0 < total →
+        (0 < radiusDen → (|readout| ≤ R ↔ 0 ≤ c ^ 2 * G) ∧ (|readout| = R ↔ c ^ 2 * G = 0)) ∧
+        (0 < originalDen →
+          (|readout| ≤ R₀ ↔ 0 ≤ c ^ 2 * (G + 2 * c ^ 2 * cross * d)) ∧
+          (|readout| = R₀ ↔ c ^ 2 * (G + 2 * c ^ 2 * cross * d) = 0))) ∧
+      (c ≠ 0 → 0 < baseline → 0 < capEnergy →
+        (G = 0 ↔ (p = capEnergy ∧ q = 0) ∨ (p = 0 ∧ q = capEnergy) ∨
+          (capEnergy < d ∧ baseline * (d - capEnergy) = c ^ 2 * capEnergy * (p + q - d)))))
+
+private theorem classify_sector_radii (c D₀ D₁ p q cross capEnergy readout : ℝ)
+    (h0 : 0 ≤ D₀) (h1 : 0 ≤ D₁) (hp : 0 ≤ p) (hq : 0 ≤ q) (he : 0 ≤ c ^ 2 * (2 * cross))
+    (hz : readout = (D₀ - D₁ + c ^ 2 * (p - q)) /
+      (D₀ + D₁ + c ^ 2 * (2 * cross) + c ^ 2 * (p + q)))
+    (hcenter : readout = 0 ↔ D₀ - D₁ + c ^ 2 * (p - q) = 0)
+    (hnul : D₀ + D₁ + c ^ 2 * (2 * cross) + c ^ 2 * (p + q) = 0 →
+      D₀ - D₁ + c ^ 2 * (p - q) = 0) :
+    SectorRadiusClassification c D₀ D₁ p q cross capEnergy readout := by
+  unfold SectorRadiusClassification
+  intro baseline radiusDen originalDen num total mass R R₀ delta d G hK
+  have hb : 0 ≤ baseline := by dsimp only [baseline]; positivity
+  have hsums : 0 ≤ c ^ 2 * (p + q) := by positivity
+  have htotal : 0 ≤ total := add_nonneg hb hsums
+  change readout = num / total at hz
+  change readout = 0 ↔ num = 0 at hcenter
+  change total = 0 → num = 0 at hnul
+  have hm : 0 ≤ mass := mul_nonneg (sq_nonneg c) hK
+  have hd₀ : 0 ≤ 2 * D₀ := by positivity
+  have hDr : 0 ≤ radiusDen := add_nonneg hb hm
+  have hD₀ : 0 ≤ originalDen := add_nonneg hd₀ hm
+  have hmR (h : radiusDen = 0) : mass = 0 := by
+    change baseline + mass = 0 at h
+    linarith
+  have hmO (h : originalDen = 0) : mass = 0 := by
+    change 2 * D₀ + mass = 0 at h
+    linarith
+  have hgap : baseline - 2 * D₀ = delta := by dsimp only [baseline, delta]; ring
+  have hRad := radius_comparisons mass baseline (2 * D₀) hm hb hd₀
+  have hN : mass = 0 ↔ c = 0 ∨ capEnergy = 0 := by simp [mass, mul_eq_zero]
+  obtain ⟨hrZ, hoZ, hle, heq, hlt⟩ := hRad
+  have hrCompare : TotalizedComparisons readout num mass total radiusDen := by
+    rw [hz]
+    exact totalized_comparisons num mass total radiusDen htotal hDr hnul hmR hm
+  have hoCompare : TotalizedComparisons readout num mass total originalDen := by
+    rw [hz]
+    exact totalized_comparisons num mass total originalDen htotal hD₀ hnul hmO hm
+  refine ⟨hrZ.trans hN, hoZ.trans hN, ?_, ?_, ?_, hrCompare, hoCompare, ?_⟩
+  · simpa only [← hgap, sub_nonneg] using hle
+  · simpa only [← hgap, sub_eq_zero] using heq
+  · simpa only [← hgap, sub_pos] using hlt
+  intro hbal
+  have hnum : num = c ^ 2 * (p - q) := by simp [num, hbal]
+  refine ⟨?_, ?_, fun hc hB hK' => structural_gap _ _ _ _ _ (sq_pos_of_ne_zero hc) hB hK' hp hq⟩
+  · intro hc hzero
+    have hzr : R = 0 := hrZ.mpr (hN.mpr (Or.inr hzero))
+    have hzo : R₀ = 0 := hoZ.mpr (hN.mpr (Or.inr hzero))
+    have h : readout = 0 ↔ p = q := hcenter.trans (by simp [hnum, hc, sub_eq_zero])
+    simp only [hzr, hzo, neg_zero, h, and_self]
+  · intro htD
+    have habs : |num| = c ^ 2 * d := by rw [hnum, abs_mul, abs_of_nonneg (sq_nonneg c)]
+    have hgR : mass * total - |num| * radiusDen = c ^ 2 * G := by
+      rw [habs]
+      dsimp only [mass, total, radiusDen, G]
+      ring
+    have hgO : mass * total - |num| * originalDen = c ^ 2 * (G + 2 * c ^ 2 * cross * d) := by
+      rw [habs]
+      dsimp only [mass, total, originalDen, G, baseline]
+      rw [← hbal]
+      ring
+    refine ⟨?_, ?_⟩
+    · intro hRD
+      obtain ⟨hle, heq, _, _⟩ := show _ ∧ _ ∧ _ ∧ _ from hrCompare
+      simpa only [effectiveDenominator, ite_eq_right htD.ne', ite_eq_right hRD.ne', hgR] using And.intro hle heq
+    · intro hOD
+      obtain ⟨hle, heq, _, _⟩ := show _ ∧ _ ∧ _ ∧ _ from hoCompare
+      simpa only [effectiveDenominator, ite_eq_right htD.ne', ite_eq_right hOD.ne', hgO] using And.intro hle heq
+
+/-- The retained-square readout and exact comparisons to both radii for a symmetric
+frame, including unequal diagonal energies and zero denominators. -/
 theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [DecidableEq ι]
     (c : ℝ) {A : Frame ι} (hA : A.IsSymm) (U : ℝ) :
     let slice (b : Fin 2) := A.submatrix (fun i => (b, i)) (fun i => (b, i))
@@ -921,75 +919,77 @@ theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [DecidableEq ι]
     let capEnergy := U - diagonal 0
     let cross := ∑ i, ∑ j, A (0, i) (1, j) ^ 2
     let baseline := diagonal 0 + diagonal 1 + c ^ 2 * (2 * cross)
-    let retained := c ^ 2 * capEnergy / (baseline + c ^ 2 * capEnergy)
-    let original := c ^ 2 * capEnergy / (2 * diagonal 0 + c ^ 2 * capEnergy)
+    let radiusDen := baseline + c ^ 2 * capEnergy
+    let originalDen := 2 * diagonal 0 + c ^ 2 * capEnergy
     let readout := (∑ i, nextMatrix c A (0, i) (0, i)) - ∑ i, nextMatrix c A (1, i) (1, i)
     let p := (slice 0 * slice 0).trace - diagonal 0
     let q := (slice 1 * slice 1).trace - diagonal 1
-    let d := |p - q|
-    let gap := baseline * (capEnergy - d) + c ^ 2 * capEnergy * (p + q - d)
-    readout = (diagonal 0 - diagonal 1 + c ^ 2 * (p - q)) / (baseline + c ^ 2 * (p + q)) ∧
+    let num := diagonal 0 - diagonal 1 + c ^ 2 * (p - q)
+    let total := baseline + c ^ 2 * (p + q)
+    let mass := c ^ 2 * capEnergy
+    let R := mass / radiusDen
+    let R₀ := mass / originalDen
+    readout = num / total ∧ (readout = 0 ↔ num = 0) ∧
     (c = 0 → (readout = 0 ↔ diagonal 0 = diagonal 1)) ∧
     (c ≠ 0 → baseline = 0 → readout = (p - q) / (p + q)) ∧
-    (diagonal 0 = diagonal 1 → 0 ≤ capEnergy →
-      (|readout| ≤ retained ↔ c = 0 ∨ (capEnergy = 0 ∧ p = q) ∨ (0 < capEnergy ∧ 0 ≤ gap)) ∧
-      retained ≤ original ∧
-      (retained = original ↔ c = 0 ∨ capEnergy = 0 ∨ (∀ i j, A (0, i) (1, j) = 0)) ∧
-      (retained < original ↔ c ≠ 0 ∧ 0 < capEnergy ∧ (∃ i j, A (0, i) (1, j) ≠ 0)) ∧
-      (retained = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
-      (original = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
-      (c ≠ 0 → 0 < capEnergy →
-        (baseline = 0 → retained = 1 ∧ original = 1 ∧
-          (readout = retained ↔ 0 < p ∧ q = 0) ∧ (readout = -retained ↔ p = 0 ∧ 0 < q)) ∧
-        (0 < baseline →
-          (|readout| = retained ↔ gap = 0) ∧
-          (|readout| = original ↔ gap + 2 * c ^ 2 * cross * d = 0) ∧
-          (readout = retained ↔ q < p ∧ gap = 0) ∧ (readout = -retained ↔ p < q ∧ gap = 0) ∧
-          (gap = 0 ↔ (p = capEnergy ∧ q = 0) ∨ (p = 0 ∧ q = capEnergy) ∨
-            (capEnergy < d ∧ baseline * (d - capEnergy) = c ^ 2 * capEnergy * (p + q - d)))))) := by
-  intro slice diagonal capEnergy cross baseline retained original readout p q d gap
+    (c ≠ 0 → 0 < capEnergy → baseline = 0 →
+      R = 1 ∧ R₀ = 1 ∧ (readout = R ↔ 0 < p ∧ q = 0) ∧ (readout = -R ↔ p = 0 ∧ 0 < q)) ∧
+    SectorRadiusClassification c (diagonal 0) (diagonal 1) p q cross capEnergy readout := by
+  intro slice diagonal capEnergy cross baseline radiusDen originalDen readout p q num total mass
+    R R₀
   have h0 : 0 ≤ diagonal 0 := by dsimp [diagonal]; positivity
   have h1 : 0 ≤ diagonal 1 := by dsimp [diagonal]; positivity
-  have he : 0 ≤ cross := by dsimp [cross]; positivity
+  have he : 0 ≤ c ^ 2 * (2 * cross) := by dsimp [cross]; positivity
   have hs (i j : Fin 2 × ι) : A j i = A i j := hA.apply i j
   have hEnergy (b : Fin 2) : (slice b * slice b).trace - diagonal b = offEnergy A b := by
     change (sector A b * sector A b).trace - diagEnergy A b = offEnergy A b
     rw [sector_square_trace_energy hs b, add_sub_cancel_left]
-  have hz : readout = (diagonal 0 - diagonal 1 + c ^ 2 * (p - q)) /
-      (baseline + c ^ 2 * (p + q)) := by
+  have hp : 0 ≤ p := by rw [show p = offEnergy A 0 from hEnergy 0]; unfold offEnergy; positivity
+  have hq : 0 ≤ q := by rw [show q = offEnergy A 1 from hEnergy 1]; unfold offEnergy; positivity
+  have hb : 0 ≤ baseline := by dsimp only [baseline]; positivity
+  have hsums : 0 ≤ c ^ 2 * (p + q) := by positivity
+  have htotal : 0 ≤ total := add_nonneg hb hsums
+  have hnul (hz : total = 0) : num = 0 := by
+    change baseline + c ^ 2 * (p + q) = 0 at hz
+    have hB : baseline = 0 := by linarith
+    dsimp only [baseline] at hB
+    have hbal : diagonal 0 = diagonal 1 := by linarith
+    have hpq : c ^ 2 * (p - q) = 0 := by
+      have hp' := mul_nonneg (sq_nonneg c) hp
+      have hq' := mul_nonneg (sq_nonneg c) hq
+      nlinarith only [hz, hb, hp', hq']
+    simp [num, hbal, hpq]
+  have hz : readout = num / total := by
     change zReadout (nextMatrix c A) = _
     rw [zReadout_nextFrame_energy c hs]
-    dsimp only [p, q]
+    dsimp only [num, total, p, q]
     rw [hEnergy 0, hEnergy 1]
-    change _ = _ / (diagEnergy A 0 + diagEnergy A 1 + c ^ 2 * (2 * crossEnergy A) +
-      c ^ 2 * (offEnergy A 0 + offEnergy A 1))
     congr 1
+    change _ = diagEnergy A 0 + diagEnergy A 1 + c ^ 2 * (2 * crossEnergy A) +
+      c ^ 2 * (offEnergy A 0 + offEnergy A 1)
     ring
-  refine ⟨hz, ?_, ?_, ?_⟩
-  · intro hc
-    rw [hz]
-    simp only [baseline, hc, zero_pow (by decide : 2 ≠ 0), zero_mul, add_zero, div_eq_zero_iff, sub_eq_zero]
-    exact ⟨fun h => h.elim id (fun hsum => by linarith), Or.inl⟩
-  · intro hc hbase
-    have hcross : 0 ≤ c ^ 2 * (2 * cross) := by positivity
+  have hcenter : readout = 0 ↔ num = 0 := by
+    rw [hz, div_eq_zero_iff]
+    exact ⟨fun h => h.elim id hnul, Or.inl⟩
+  have hzeroBase (hc : c ≠ 0) (hbase : baseline = 0) : readout = (p - q) / (p + q) := by
     have hsum : diagonal 0 + diagonal 1 + c ^ 2 * (2 * cross) = 0 := hbase
     have hbal : diagonal 0 = diagonal 1 := by linarith
-    rw [hz, hbal, sub_self, zero_add, hbase, zero_add]
+    rw [hz]
+    simp only [num, total, hbal, sub_self, zero_add, hbase]
     exact mul_div_mul_left (p - q) (p + q) (pow_ne_zero 2 hc)
-  · intro hbal hK
-    have hOff (b : Fin 2) : 0 ≤ offEnergy A b := by unfold offEnergy; positivity
-    have hCore := energy_ratio_endpoints c (diagonal 0) capEnergy (offEnergy A 0) (offEnergy A 1)
-      (crossEnergy A) h0 (hOff 0) (hOff 1) he hK
-    have hCrossNe : crossEnergy A ≠ 0 ↔ ∃ i j, A (0, i) (1, j) ≠ 0 := by
-      simp only [ne_eq, crossEnergy_eq_zero_iff A, not_forall]
-    simp only [hCrossNe, crossEnergy_eq_zero_iff A] at hCore
-    have hb : baseline = 2 * diagonal 0 + c ^ 2 * (2 * crossEnergy A) := by
-      change diagonal 0 + diagonal 1 + c ^ 2 * (2 * crossEnergy A) = _
-      rw [← hbal, two_mul (diagonal 0)]
-    have hp : p = offEnergy A 0 := hEnergy 0
-    have hq : q = offEnergy A 1 := hEnergy 1
-    have hc : cross = crossEnergy A := rfl
-    simpa only [hz, ← hbal, sub_self, zero_add, hb, hp, hq, retained, original, d, gap, hc]
-      using hCore
+  refine ⟨hz, hcenter, fun hc => ?_, hzeroBase, ?_, ?_⟩
+  · simpa [num, hc, sub_eq_zero] using hcenter
+  · intro hc hK hbase
+    have hmass : mass ≠ 0 := (mul_pos (sq_pos_of_ne_zero hc) hK).ne'
+    have hsum : diagonal 0 + diagonal 1 + c ^ 2 * (2 * cross) = 0 := hbase
+    have hd₀ : diagonal 0 = 0 := by linarith
+    have hr : R = 1 := by simp [R, radiusDen, hbase, mass, hmass]
+    have ho : R₀ = 1 := by simp [R₀, originalDen, hd₀, mass, hmass]
+    refine ⟨hr, ho, ?_, ?_⟩
+    · rw [hr, hzeroBase hc hbase, energy_balance_eq_one p q hp hq]
+    · rw [hr, hzeroBase hc hbase, ← neg_inj, ← neg_div, neg_sub, neg_neg, add_comm p q,
+        energy_balance_eq_one q p hq hp, and_comm]
+  · exact classify_sector_radii c (diagonal 0) (diagonal 1) p q cross capEnergy readout
+      h0 h1 hp hq he hz hcenter hnul
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk
