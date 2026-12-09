@@ -1,0 +1,20 @@
+{
+  "issued": {
+    "tag": "lean-modules-b04e9d409aab21e8be597ba50dbdae72cdef59cd",
+    "url": "https://github.com/the-omega-institute/trureturing/releases/download/lean-modules-b04e9d409aab21e8be597ba50dbdae72cdef59cd/compiler-plan-v2.json",
+    "id": 855880953,
+    "digest": "sha256:fc212802a96efe640c5e7bf6113d5aa5fef750036bcb66b7ac4a728813330a7f"
+  },
+  "base-index": {
+    "tag": "lean-modules-7c83673e6630386a5f5165d951bc3215fc02921c",
+    "url": "https://github.com/the-omega-institute/trureturing/releases/download/lean-modules-7c83673e6630386a5f5165d951bc3215fc02921c/index.json",
+    "id": 855838122,
+    "digest": "sha256:27546a2a4e444ec79cb95becf62794b7b277570258dac0b69de5206c06776b63"
+  },
+  "layout": {
+    "tag": "lean-modules-b04e9d409aab21e8be597ba50dbdae72cdef59cd",
+    "url": "https://github.com/the-omega-institute/trureturing/releases/download/lean-modules-b04e9d409aab21e8be597ba50dbdae72cdef59cd/publication-layout.json",
+    "id": 855880855,
+    "digest": "sha256:9da5a46ea6973d792c09a728669bde9e0bfbf054ba2066332ae9edc3023032ef"
+  }
+}

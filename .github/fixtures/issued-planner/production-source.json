@@ -1,0 +1,31 @@
+{
+  "run": 48329367703,
+  "head": "b04e9d409aab21e8be597ba50dbdae72cdef59cd",
+  "artifact": 16299860637,
+  "archive": "sha256:98556f0d7ef0431c8cdaf070ebf0a499d21d7393992590870200487e9ed19964",
+  "summary": {
+    "base_version": "lean-modules-7c83673e6630386a5f5165d951bc3215fc02921c",
+    "capacity": 268435456,
+    "combined_report_version": "lean-modules-687878cf845802aba2692eeb304cb960d1306431",
+    "compiler_dag": {
+      "coherent": true,
+      "environment": 3,
+      "files": 34,
+      "modules": 32474,
+      "names": 32474,
+      "seeds": 2,
+      "units": 18
+    },
+    "inherited": 545,
+    "kind": "compiler",
+    "lanes": 9,
+    "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+    "mathlib_version": "v4.35.0",
+    "schema": "lean-module-shards-v1",
+    "shards": 554,
+    "source": "b04e9d409aab21e8be597ba50dbdae72cdef59cd",
+    "source_only": true,
+    "targets": 32474,
+    "version": "lean-modules-b04e9d409aab21e8be597ba50dbdae72cdef59cd"
+  }
+}
