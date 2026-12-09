@@ -23,8 +23,10 @@ internal sealed class OctantLaunchCatalogueDocument : IScribeDocumentDefinition
                         + "of the same fibre. Membership in that row determines whether there "
                         + "is a second exclusion. These rows form a disjoint partition of the ordered pairs.")),
                     Paragraph(Text(
-                        "Reversing an eligible pair swaps its unequal endpoints. A linear order on "
-                        + "the pivots selects exactly one of the two orientations."))),
+                        "The pairing theorem assumes symmetric exclusions on distinct members of "
+                        + "the same endpoint fibre. One endpoint is the reflection of the other "
+                        + "exactly when the reverse exclusion also holds. Under this premise, "
+                        + "reversal preserves eligibility and a linear order selects one orientation."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("octant-launch-catalogue-counts"),

@@ -96,17 +96,6 @@ theorem equal_endpoint_count (pivots : Finset V) (reflect : V → V) (key : V �
   rw [decomposes, Finset.card_biUnion (rows_disjoint pivots reflect key)]
   exact Finset.sum_congr rfl fun u hu => row_count pivots reflect key u hu
 
-end
-
-section
-
-variable {V K : Type*} [LinearOrder V] [DecidableEq V] [DecidableEq K]
-
-def earlierEndpointPairs (pivots : Finset V) (reflect : V → V) (key : V → K) :
-    Finset (V × V) :=
-  (endpointPairs pivots reflect key).filter fun p => p.1 < p.2
-
-omit [LinearOrder V] in
 private theorem mirrored_membership (pivots : Finset V) (reflect : V → V) (key : V → K)
     (symmetric : ∀ u ∈ pivots, ∀ v ∈ pivots, key u = key v → u ≠ v →
       (u = reflect v ↔ v = reflect u)) (p : V × V) (member : p ∈ endpointPairs pivots reflect key) :
@@ -117,6 +106,16 @@ private theorem mirrored_membership (pivots : Finset V) (reflect : V → V) (key
   exact Finset.mem_filter.mpr
     ⟨Finset.mem_product.mpr ⟨hv,hu⟩, same.symm, different.symm,
       fun eq => unreflected ((symmetric u hu v hv same different.symm).mp eq)⟩
+
+end
+
+section
+
+variable {V K : Type*} [LinearOrder V] [DecidableEq K]
+
+def earlierEndpointPairs (pivots : Finset V) (reflect : V → V) (key : V → K) :
+    Finset (V × V) :=
+  (endpointPairs pivots reflect key).filter fun p => p.1 < p.2
 
 /-- Reflection pairs every admissible ordered pair with its reverse. The
 lexicographically earlier pairs represent each orbit once. -/
@@ -158,7 +157,7 @@ end
 
 section
 
-variable {V K : Type*} [LinearOrder V] [DecidableEq V] [DecidableEq K]
+variable {V K : Type*} [DecidableEq V] [DecidableEq K]
 
 /-- Count the endpoint fibres and remove the two excluded pivots locally
 instead of enumerating the admissible ordered endpoint pairs. -/
@@ -171,6 +170,12 @@ and the two-orientation relation. -/
 def checksEndpointCounts (pivots : Finset V) (reflect : V → V) (key : V → K)
     (ordered paired : ℕ) : Bool :=
   decide (countByEndpointFibres pivots reflect key = ordered ∧ ordered = 2 * paired)
+
+end
+
+section
+
+variable {V K : Type*} [LinearOrder V] [DecidableEq K]
 
 /-- The checker accepts precisely the actual ordered and paired counts for
 any finite catalogue with symmetric reflection exclusions on distinct, same-key pairs. -/
@@ -389,8 +394,13 @@ theorem native_counts :
     constructor <;> intro eq
     · rw [eq, exchangeInvolution v]
     · rw [eq, exchangeInvolution u]
+  have agreement : (inferInstance : DecidableEq Vertex) =
+      @LinearOrder.toDecidableEq Vertex vertexOrder := Subsingleton.elim _ _
+  have checked := native_check
+  change @checksEndpointCounts Vertex ℚ (inferInstance : DecidableEq Vertex) _ pivots.toFinset exchangeXY key 60 30 = true at checked
+  rw [agreement] at checked
   obtain ⟨oriented,paired⟩ := (checksEndpointCounts_iff pivots.toFinset exchangeXY key
-    symmetric 60 30).mp native_check
+    symmetric 60 30).mp checked
   have first := congrArg Finset.card sameCatalogue
   have second := congrArg Finset.card canonical_image
   have firstImage := Finset.card_image_of_injective eligibleSchedules.toFinset targetInvolution.injective
