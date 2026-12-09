@@ -6,6 +6,7 @@
    utility: none
    digest: The deterministic prefix tree attains all ten floor counts under uniform 64-way sampling. -/
 
+import D5.S3.Geometry.UnitQuaternions.PlanarPhaseAddress.FiniteReader
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Vector.Basic
@@ -18,7 +19,7 @@ open scoped BigOperators
 
 namespace D5.S3.Geometry.UnitQuaternions.RationalPlanarHarmonics.UniformFrameSampling
 
-def multiplicity : Fin 10 → ℕ := ![358,288,204,204,300,300,225,225,100,100]
+abbrev multiplicity := D5.S3.Geometry.UnitQuaternions.PlanarPhaseAddress.FiniteReader.targetNumerator
 
 abbrev denom : ℕ := 2304
 abbrev radix : ℕ := 64
@@ -27,7 +28,7 @@ def resolved (d : ℕ) (i : Fin 10) : ℕ := (radix^d * multiplicity i) / denom
 
 def remaining (d : ℕ) : ℕ := radix^d - ∑ i, resolved d i
 
-private theorem mass_count : (∑ i, multiplicity i) = denom := by decide
+theorem mass_count : (∑ i, multiplicity i) = denom := by decide
 
 private theorem remainder_identity (d : ℕ) :
     denom * remaining d = ∑ i, (radix^d * multiplicity i) % denom := by
@@ -73,7 +74,7 @@ open scoped BigOperators
 
 namespace D5.S3.Geometry.UnitQuaternions.RationalPlanarHarmonics.UniformFrameSampling
 
-private theorem resolved_sum_le (d : ℕ) : (∑ i, resolved d i) ≤ radix^d := by
+theorem resolved_sum_le (d : ℕ) : (∑ i, resolved d i) ≤ radix^d := by
   have each (i : Fin 10) : denom * resolved d i ≤ radix^d*multiplicity i := by
     unfold resolved
     simpa only [mul_comm denom] using Nat.div_mul_le_self (radix^d * multiplicity i) denom
