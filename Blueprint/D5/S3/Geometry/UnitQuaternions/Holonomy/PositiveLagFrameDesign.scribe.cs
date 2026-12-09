@@ -8,6 +8,8 @@ internal sealed class PositiveLagFrameDesignDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/UnitQuaternions/Holonomy/PositiveLagFrameDesign.";
     private static readonly LibraryNoteRef Manuscript = LibraryNoteRef.Create("D5/L/ContinuousObservables/auriclexa2026positivelags");
+    private static readonly Formula ExposureCount = Add(DefinitionDsl.Id("n"), Num(1));
+    private static readonly Formula ExposureIndex = DefinitionDsl.Id("k");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Optimal delay distributions for the pooled frame observation.",
@@ -47,7 +49,7 @@ internal sealed class PositiveLagFrameDesignDocument : IScribeDocumentDefinition
                 H("The least origin weight for equally timed exposures"),
                 StatementSource.FromAuthor(Disp(new Formula.Logic(Call("normalizedNonnegativeScore", DefinitionDsl.Id("A")),
                     FormulaLogicOperator.Implies,
-                    new Formula.Relation(new Formula.Fraction(Num(1), Add(DefinitionDsl.Id("n"), Num(1))),
+                    new Formula.Relation(new Formula.Fraction(Num(1), ExposureCount),
                         FormulaRelationOperator.LessThanOrEqual, Call("a", Num(0)))))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("A records n equally spaced positive delays and the origin. Its weights add to one, "
@@ -58,9 +60,12 @@ internal sealed class PositiveLagFrameDesignDocument : IScribeDocumentDefinition
                 DescribeId.Create("common-lift-origin-equality"),
                 DeclarationHandle.Create(Module + "common_lift_origin_equality"),
                 H("The unique weights that attain the origin bound"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.FromAuthor(Disp(Equal(new Formula.Subscript(DefinitionDsl.Id("a"), ExposureIndex),
+                    new Formula.Fraction(Multiply(Num(2), Subtract(ExposureCount, ExposureIndex)),
+                        new Formula.Power(ExposureCount, Num(2)))))),
+                AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Let n be positive and assume the weight sum is one and the origin weight is 1/(n+1). "
-                    + "The cosine score is nonnegative at every phase exactly when aₖ = 2(n+1−k)/(n+1)² for 1 ≤ k ≤ n. "
+                    + "The cosine score is nonnegative at every phase exactly when the displayed formula holds for every k from 1 through n. "
                     + "Rescaling the positive-lag weights gives the existing sharp cosine floor. "
                     + "Its double-root argument gives uniqueness, and the phasor square gives nonnegativity. "
                     + "For two positive delays the full record therefore has weights 1/3, 4/9, 2/9."))),
@@ -72,7 +77,10 @@ internal sealed class PositiveLagFrameDesignDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Use each ordered pair of labels from zero through seven once. "
                     + "The absolute difference schedules the reading. From difference zero through seven, "
-                    + "the counts are 8, 14, 12, 10, 8, 6, 4, 2. Dividing by 64 gives the bound-attaining weights."))),
+                    + "the counts are 8, 14, 12, 10, 8, 6, 4, 2. Dividing by 64 gives the bound-attaining weights.")),
+                    Paragraph(Text("[Chinese manuscript](https://github.com/the-omega-institute/trureturing-books/blob/550c329ac983ec3de18efa7090db6e02e5d8e243/books/omega-unification/zh/ch03-s04-s06-periodic-probes-and-rotation-axes.md?plain=1#L177) · "
+                        + "[English manuscript](https://github.com/the-omega-institute/trureturing-books/blob/550c329ac983ec3de18efa7090db6e02e5d8e243/books/omega-unification/en/ch03-s04-s06-periodic-probes-and-rotation-axes.md?plain=1#L177) · "
+                        + "[Formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1556)"))),
                 DescribeRole.Theorem),
             Paragraph(Text("[Chinese manuscript](https://github.com/the-omega-institute/trureturing-books/blob/abd4c37c2a4343e2aabe005f6f38c705138461e4/books/omega-unification/zh/appendix-g-octant-path-clock-readouts.md?plain=1#L143) · "
                 + "[English manuscript](https://github.com/the-omega-institute/trureturing-books/blob/abd4c37c2a4343e2aabe005f6f38c705138461e4/books/omega-unification/en/appendix-g-octant-path-clock-readouts.md?plain=1#L143) · "
