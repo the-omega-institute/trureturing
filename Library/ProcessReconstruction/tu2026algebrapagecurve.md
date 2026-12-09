@@ -81,3 +81,29 @@ $1/a$. The memory restriction specifies side information available
 at the observation. An erasure work calculation also requires a
 physical memory model.
 [Signed formulas and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1887)
+
+## Pure input optimum and finite spectral reduction
+
+For $0<E<L$, suppose the discarded sector is nonempty. The largest
+negative signed error over pure inputs is the maximum Shannon entropy
+at mean energy at most $E$ on one ground vector and the first $r-1$
+discarded levels, or all discarded levels if there are fewer.
+Rank-one interlacing bounds the energy of the passive rearrangement
+of the memory spectrum on this list. A pure state with those Schmidt
+weights attains the bound.
+
+When the retained sector has dimension at least two, a rank-two input
+gives strictly greater error than every pure input. Inserting a small
+probability $z$ in a second retained eigenvector adds an entropy term
+of order $z\log(1/z)$ while adjusting the tail probability costs
+order $z$. A singleton retained sector has a pure optimizer.
+
+For the mixed optimum, fixing the joint retained block of rank $k$
+allows a completion of rank $k$ by convex extremality. The discarded
+system marginal then needs only the first $rk$ discarded energies,
+with multiplicity. Thus if the retained system has dimension $m$,
+the mixed value is attained with at most $r^2m$ discarded system
+directions. This reduces the original optimization to a finite head
+matrix and a rectangular tail factor, preserving the off-diagonal
+coherence between them.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1889)

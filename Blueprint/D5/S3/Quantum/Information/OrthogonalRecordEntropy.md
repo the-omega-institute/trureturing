@@ -34,6 +34,8 @@ For a low-energy projection, the two sectors are orthogonal on the measured syst
 
 A memory of dimension r restricts the Schmidt rank in each pure discarded branch to r. Its maximum entropy per unit of energy is the Gibbs parameter at which the partition sum of the first r discarded levels equals one. This controls the negative signed conditional entropy error up to terms from the sector flag and the retained sector. The energy spectrum and the memory dimension are specified separately from the sector observation.
 
+For pure inputs, the maximum negative signed error is the Gibbs entropy envelope on one ground vector and the first r − 1 available discarded levels. If the discarded sector is nonempty and the energy budget is positive, a second retained eigenvector allows a rank-two input to exceed this maximum. With a fixed joint retained block of rank k, a mixed optimizer can be chosen with rank k and at most rk discarded system directions on the lowest discarded energies.
+
 **Theorem 1.3 (The fragment carries all pointer information).**
 
 $$\operatorname{Orthogonal}\left(\rho\right) \Rightarrow \operatorname{quantumMutualInformation}\left(\operatorname{recordState}\left(p, \rho\right)\right) = \operatorname{H}\left(p\right)$$
