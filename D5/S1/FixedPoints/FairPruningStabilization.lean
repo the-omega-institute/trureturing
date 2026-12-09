@@ -29,7 +29,9 @@ namespace D5.S1.FixedPoints.FairPruningStabilization
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-variable {X R : Type*}
+universe u v
+
+variable {X : Type u} {R : Type v}
 
 /-- Call index `n` maps the state after `n` calls to the state after `n + 1` calls. -/
 @[expose] public def states (U : R → Set X → Set X) (σ : ℕ → R) (A₀ : Set X) : ℕ → Set X
@@ -81,8 +83,9 @@ private theorem fixed_subset_states (hmono : ∀ r, Monotone (U r))
 /-- A fair schedule stabilizes at the greatest common fixed subset of the initial set. -/
 public theorem fair_stabilizes_at_core [Finite X]
     (hmono : ∀ r, Monotone (U r)) (hdel : ∀ r A, U r A ⊆ A) (hfair : Fair σ) :
-    IsGreatest {A | A ⊆ A₀ ∧ ∀ r, U r A = A} (core U A₀) ∧
-    ∃ N, ∀ n, N ≤ n → states U σ A₀ n = core U A₀ := by
+    let C := core U A₀
+    IsGreatest {A | A ⊆ A₀ ∧ ∀ r, U r A = A} C ∧
+    ∃ N, ∀ n, N ≤ n → states U σ A₀ n = C := by
   have hcore := core_greatest (A₀ := A₀) hmono hdel
   have hanti : Antitone (states U σ A₀) := states_antitone hdel
   obtain ⟨N, htail⟩ := WellFoundedLT.antitone_chain_condition hanti
@@ -156,18 +159,38 @@ private theorem bounded_core_by [Finite X]
     hzero _ (Nat.eq_zero_of_le_zero (by simpa using hcount (remaining 0)))
   exact Set.Subset.antisymm ((hanti hn).trans heq.le) (hinside n)
 
-/-- The uniform call bound is `d` with one rule and `B * d` with multiple rules. -/
-public theorem bounded_stabilizes_by
+/-- The exact worst-case call count for `d` deletions with a positive number of rules. -/
+@[expose] public def stabilizationCalls (m B d : ℕ) : ℕ :=
+  match m with
+  | 0 | 1 => d
+  | _ + 2 => B * d
+
+private def stabilizationPeriod (m B : ℕ) : ℕ := stabilizationCalls m B 1
+
+private theorem stabilizationCalls_mul (m B d : ℕ) :
+    stabilizationCalls m B d = stabilizationPeriod m B * d := by
+  match m with
+  | 0 | 1 | _ + 2 => simp [stabilizationCalls, stabilizationPeriod]
+
+private theorem stabilizationPeriod_eq (m B : ℕ) :
+    stabilizationPeriod m B = if m ≤ 1 then 1 else B := by
+  match m with
+  | 0 | 1 => rfl
+  | k + 2 => simp [stabilizationPeriod, stabilizationCalls]
+
+private theorem bounded_stabilizes_by
     {m B : ℕ} {U : Fin m → Set X → Set X} {σ : ℕ → Fin m} [Finite X]
     (hmono : ∀ r, Monotone (U r)) (hdel : ∀ r A, U r A ⊆ A) (hbound : Bounded B σ) :
-    ∀ n, (if m = 1 then (A₀ \ core U A₀).ncard else B * (A₀ \ core U A₀).ncard) ≤ n →
+    ∀ n, stabilizationCalls m B (A₀ \ core U A₀).ncard ≤ n →
       states U σ A₀ n = core U A₀ := by
-  by_cases hm : m = 1
-  · subst m
+  by_cases hm : m ≤ 1
+  · have : Subsingleton (Fin m) := ⟨fun a b => Fin.ext (by omega)⟩
     have hone : Bounded 1 σ := fun n r =>
       ⟨n, le_rfl, Nat.lt_succ_self n, Subsingleton.elim _ r⟩
-    simpa using bounded_core_by (A₀ := A₀) hmono hdel hone
-  · simpa only [ite_eq_right hm] using bounded_core_by (A₀ := A₀) hmono hdel hbound
+    simpa [stabilizationCalls_mul, stabilizationPeriod_eq, hm] using
+      bounded_core_by (A₀ := A₀) hmono hdel hone
+  · simpa [stabilizationCalls_mul, stabilizationPeriod_eq, hm] using
+      bounded_core_by (A₀ := A₀) hmono hdel hbound
 
 private theorem window_residue {P : ℕ} (hP : 0 < P) (n : ℕ) {r : ℕ} (hr : r < P) :
     ∃ k, n ≤ k ∧ k < n + P ∧ (k + 1) % P = r := by
@@ -196,8 +219,7 @@ private theorem periodic_bounded {m P B : ℕ} (hm : 0 < m) (hmP : m ≤ P) (hPB
   have hrm := r.isLt
   simp [periodicSchedule, hmod, Nat.min_eq_left (show r.val ≤ m - 1 by omega)]
 
-/-- A bounded schedule exists exactly when the window can hold every indexed label. -/
-public theorem bounded_schedule_exists_iff {m B : ℕ} (hm : 0 < m) :
+private theorem bounded_schedule_exists_iff {m B : ℕ} (hm : 0 < m) :
     (∃ σ : ℕ → Fin m, Bounded B σ) ↔ m ≤ B := by
   constructor
   · rintro ⟨σ, hσ⟩
@@ -226,19 +248,18 @@ private theorem dropLargest_segment {d t : ℕ} (ht : t ≤ d) :
     · change i.val < i.val + 1
       omega
 
-/-- Every feasible triple of label count, window length and deletion count attains the bound. -/
-public theorem sharp_stabilization_witness {m B : ℕ} (hm : 0 < m) (hB : m ≤ B) (d : ℕ) :
+private theorem sharp_stabilization_witness {m B : ℕ} (hm : 0 < m) (hB : m ≤ B) (d : ℕ) :
     ∃ (U : Fin m → Set (Fin d) → Set (Fin d)) (σ : ℕ → Fin m),
       (∀ r, Monotone (U r)) ∧ (∀ r A, U r A ⊆ A) ∧ Bounded B σ ∧
       core U Set.univ = ∅ ∧ (Set.univ \ core U Set.univ).ncard = d ∧
       ∀ n, states U σ Set.univ n = core U Set.univ ↔
-        (if m = 1 then d else B * d) ≤ n := by
-  let P := if m = 1 then 1 else B
+        stabilizationCalls m B d ≤ n := by
+  let P := stabilizationPeriod m B
   have hmP : m ≤ P := by
-    dsimp only [P]
+    rw [show P = stabilizationPeriod m B by rfl, stabilizationPeriod_eq]
     split <;> omega
   have hPB : P ≤ B := by
-    dsimp only [P]
+    rw [show P = stabilizationPeriod m B by rfl, stabilizationPeriod_eq]
     split <;> omega
   have hP := hm.trans_le hmP
   let σ := periodicSchedule hm P
@@ -259,7 +280,7 @@ public theorem sharp_stabilization_witness {m B : ℕ} (hm : 0 < m) (hB : m ≤ 
   have hactive (n : ℕ) : (σ n).val = 0 ↔ (n + 1) % P = 0 := by
     change min ((n + 1) % P) (m - 1) = 0 ↔ (n + 1) % P = 0
     by_cases h : m = 1
-    · have hp : P = 1 := ite_eq_left h
+    · have hp : P = 1 := by simp [P, h, stabilizationPeriod, stabilizationCalls]
       simp [h, hp, Nat.mod_one]
     · omega
   have horbit (n : ℕ) : states U σ Set.univ n = {i : Fin d | i.val < d - n / P} := by
@@ -300,11 +321,10 @@ public theorem sharp_stabilization_witness {m B : ℕ} (hm : 0 < m) (hB : m ≤ 
   refine ⟨U, σ, hmono, hdel, periodic_bounded hm hmP hPB, hcoreEmpty, ?_, ?_⟩
   · simp [hcoreEmpty]
   · intro n
-    rw [hcoreEmpty, hempty]
-    by_cases h : m = 1 <;> simp [P, h]
+    rw [hcoreEmpty]
+    simpa only [stabilizationCalls_mul] using hempty n
 
-/-- Arbitrary fairness permits delays of any length, even with just one deletion. -/
-public theorem fair_delay_unbounded {m : ℕ} (hm : 2 ≤ m) (T : ℕ) :
+private theorem fair_delay_unbounded {m : ℕ} (hm : 2 ≤ m) (T : ℕ) :
     ∃ (U : Fin m → Set (Fin 1) → Set (Fin 1)) (σ : ℕ → Fin m),
       (∀ r, Monotone (U r)) ∧ (∀ r A, U r A ⊆ A) ∧ Fair σ ∧
       (Set.univ \ core U Set.univ).ncard = 1 ∧
@@ -317,7 +337,24 @@ public theorem fair_delay_unbounded {m : ℕ} (hm : 2 ≤ m) (T : ℕ) :
     exact ⟨k, hnk, hkr⟩
   exact ⟨U, σ, hmono, hdel, hfair, hcard, fun h => by
     have hle := (htime T).mp h
-    simp [show m ≠ 1 by omega] at hle
+    simp [stabilizationCalls_mul, stabilizationPeriod_eq, show ¬ m ≤ 1 by omega] at hle
     omega⟩
+
+/-- Feasible windows, the attained worst-case call count, and unbounded delay under fairness. -/
+public theorem exact_stabilization_time {m B : ℕ} (hm : 0 < m) :
+    let calls := stabilizationCalls m B
+    ((∃ σ : ℕ → Fin m, Bounded B σ) ↔ m ≤ B) ∧
+    (∀ {X : Type u} [Finite X] {U : Fin m → Set X → Set X} {σ : ℕ → Fin m}
+      {A₀ : Set X}, (∀ r, Monotone (U r)) → (∀ r A, U r A ⊆ A) → Bounded B σ →
+      ∀ n, calls (A₀ \ core U A₀).ncard ≤ n → states U σ A₀ n = core U A₀) ∧
+    (m ≤ B → ∀ d, ∃ (U : Fin m → Set (Fin d) → Set (Fin d)) (σ : ℕ → Fin m),
+      (∀ r, Monotone (U r)) ∧ (∀ r A, U r A ⊆ A) ∧ Bounded B σ ∧
+      core U Set.univ = ∅ ∧ (Set.univ \ core U Set.univ).ncard = d ∧
+      ∀ n, states U σ Set.univ n = core U Set.univ ↔ calls d ≤ n) ∧
+    (2 ≤ m → ∀ T, ∃ (U : Fin m → Set (Fin 1) → Set (Fin 1)) (σ : ℕ → Fin m),
+      (∀ r, Monotone (U r)) ∧ (∀ r A, U r A ⊆ A) ∧ Fair σ ∧
+      (Set.univ \ core U Set.univ).ncard = 1 ∧ states U σ Set.univ T ≠ core U Set.univ) :=
+  ⟨bounded_schedule_exists_iff hm, fun hmono hdel hbound =>
+    bounded_stabilizes_by hmono hdel hbound, sharp_stabilization_witness hm, fair_delay_unbounded⟩
 
 end D5.S1.FixedPoints.FairPruningStabilization

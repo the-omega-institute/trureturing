@@ -4,11 +4,13 @@
 
 Fair pruning reaches the greatest common fixed subset with sharp call bounds.
 
-Quantum Geometry §24.1 treats one repeated deletion rule without assuming monotonicity. In the scheduled model, call n applies its indexed rule to the state after n calls. Different labels may carry the same rule.
+Quantum Geometry §24.1 treats one repeated deletion rule without assuming monotonicity. The existing Lean theorem bounds both the time to stabilization and the number of strict changes by the initial cardinality. Here call n applies its indexed rule to the state after n calls. Different labels may carry the same rule.
+
+Write S(n) for the state after n calls from A₀, and C for the union of common fixed subsets of A₀. Fairness means every label occurs arbitrarily late. Bounded(B, σ) means that every half-open window of B call indices contains every label.
 
 **Theorem 1.1 (Fair pruning reaches the greatest common fixed subset).**
 
-Lean statement: `D5/S1/FixedPoints/FairPruningStabilization.fair_stabilizes_at_core`
+$$\forall X,R, U: R \to \operatorname{Set}\left(X\right) \to \operatorname{Set}\left(X\right), \Sigma: \mathbb{N} \to R, A_{0}:\operatorname{Set}\left(X\right),\\\operatorname{Finite}\left(X\right) \land (\forall r\in R, \operatorname{Monotone}\left(U_{r}\right) \land \forall A:\operatorname{Set}\left(X\right), U_{r}(A) \subseteq A) \land \operatorname{Fair}\left(\Sigma\right) \Rightarrow\\\operatorname{IsGreatest}\left(\{A \mid A \subseteq A_{0} \land \forall r\in R, U_{r}(A)=A\}, C\right) \land (\exists N\in \mathbb{N}, \forall n \geq N, \operatorname{S}\left(n\right)=C)$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/FixedPoints/FairPruningStabilization.fair_stabilizes_at_core` (`✓ std3`). ∎
 
@@ -16,62 +18,27 @@ Lean statement: `D5/S1/FixedPoints/FairPruningStabilization.fair_stabilizes_at_c
 
 *Commentary.*
 
-For a finite ambient set, assume each rule preserves inclusion and only deletes elements, and every label is called arbitrarily late. The union C of all common fixed subsets of the initial set is itself their greatest member. Every state from some finite time onward equals C.
-
 Monotonicity preserves each common fixed subset under every call and makes their union fixed by every rule. The descending states have a constant tail, and fairness makes that tail common fixed. C is nonempty exactly when the initial set contains a nonempty common fixed subset. Because the empty initial set gives the empty core, all initial sets have the same core exactly when there is no nonempty common fixed set. Apt's Section 2.1, Theorem 7 and Corollary 8, give the qualitative stabilization under reverse inclusion.
 
-**Theorem 1.2 (A sharp upper bound on calls).**
+For m positive, let τ(m, B, d) be d if m is one and B times d if m is at least two. In the upper bound, d counts the initial elements outside C. In the witnesses the initial set is the full ambient set.
 
-Lean statement: `D5/S1/FixedPoints/FairPruningStabilization.bounded_stabilizes_by`
+**Theorem 1.2 (Exact stabilization time under bounded gaps).**
 
-*Proof.* Machine-checked in Lean as `D5/S1/FixedPoints/FairPruningStabilization.bounded_stabilizes_by` (`✓ std3`). ∎
+$$\forall m,B\in \mathbb{N}, 0<m \Rightarrow\\{}((\exists \Sigma: \mathbb{N} \to \operatorname{Fin}\left(m\right), \operatorname{Bounded}\left(B, \Sigma\right)) \Leftrightarrow m \leq B)\\\land (\forall X, U: \operatorname{Fin}\left(m\right) \to \operatorname{Set}\left(X\right) \to \operatorname{Set}\left(X\right), \Sigma: \mathbb{N} \to \operatorname{Fin}\left(m\right), A_{0}:\operatorname{Set}\left(X\right),\\{}\operatorname{Finite}\left(X\right) \land (\forall r\in \operatorname{Fin}\left(m\right), \operatorname{Monotone}\left(U_{r}\right) \land \forall A:\operatorname{Set}\left(X\right), U_{r}(A) \subseteq A) \land \operatorname{Bounded}\left(B, \Sigma\right) \Rightarrow\\{}\forall n \geq \tau(m,B,\lvert A_{0} \setminus C \rvert), \operatorname{S}\left(n\right)=C)\\\land (m \leq B \Rightarrow \forall d \in \mathbb{N}, \exists U: \operatorname{Fin}\left(m\right) \to \operatorname{Set}\left(\operatorname{Fin}\left(d\right)\right) \to \operatorname{Set}\left(\operatorname{Fin}\left(d\right)\right), \Sigma: \mathbb{N} \to \operatorname{Fin}\left(m\right),\\{}(\forall r\in \operatorname{Fin}\left(m\right), \operatorname{Monotone}\left(U_{r}\right) \land \forall A:\operatorname{Set}\left(\operatorname{Fin}\left(d\right)\right), U_{r}(A) \subseteq A) \land \operatorname{Bounded}\left(B, \Sigma\right) \land C=\emptyset \land \lvert \operatorname{Fin}\left(d\right) \setminus C \rvert=d \land\\{}(\forall n\in \mathbb{N}, \operatorname{S}\left(n\right)=C \Leftrightarrow \tau(m,B,d) \leq n))\\\land (2 \leq m \Rightarrow \forall T\in \mathbb{N}, \exists U: \operatorname{Fin}\left(m\right) \to \operatorname{Set}\left(\operatorname{Fin}\left(1\right)\right) \to \operatorname{Set}\left(\operatorname{Fin}\left(1\right)\right), \Sigma: \mathbb{N} \to \operatorname{Fin}\left(m\right),\\{}(\forall r\in \operatorname{Fin}\left(m\right), \operatorname{Monotone}\left(U_{r}\right) \land \forall A:\operatorname{Set}\left(\operatorname{Fin}\left(1\right)\right), U_{r}(A) \subseteq A) \land \operatorname{Fair}\left(\Sigma\right) \land \lvert \operatorname{Fin}\left(1\right) \setminus C \rvert=1 \land \operatorname{S}\left(T\right) \neq C)$$
 
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Let d count the initial elements outside C. Assume that each half-open window of B calls uses all m indexed labels. A window beginning before arrival at C strictly decreases the state. Indeed equal endpoints would make every intermediate state constant while all rules act. There are at most d strict decreases, so C holds at all times from B times d onward. With one rule, each single call is such a window and the bound is d. If d is zero, the initial state already equals C.
-
-**Theorem 1.3 (Feasible windows).**
-
-Lean statement: `D5/S1/FixedPoints/FairPruningStabilization.bounded_schedule_exists_iff`
-
-*Proof.* Machine-checked in Lean as `D5/S1/FixedPoints/FairPruningStabilization.bounded_schedule_exists_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S1/FixedPoints/FairPruningStabilization.exact_stabilization_time` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-For m positive, a B-bounded schedule exists exactly when m is at most B. The first window must have a distinct call for every label. Conversely, a periodic word of length B containing every label meets each label in every sliding window. In particular B equal to one allows just one label.
+The first bounded window must have a distinct call for every label. Conversely, a periodic word of length B containing every label meets each label in every sliding window.
 
-**Theorem 1.4 (Schedules attaining the bound).**
+A bounded window beginning before arrival at C strictly decreases the state. Equal endpoints would make every intermediate state constant while all rules act. Count successive disjoint windows from time zero. Each such window before arrival removes at least one of the d elements. With one label, every single call is such a window. If d is zero, the initial state is already C.
 
-Lean statement: `D5/S1/FixedPoints/FairPruningStabilization.sharp_stabilization_witness`
-
-*Proof.* Machine-checked in Lean as `D5/S1/FixedPoints/FairPruningStabilization.sharp_stabilization_witness` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For every positive m at most B and every d, start with the full set of d ordered elements. One rule keeps an element exactly when it belongs to the state and has a larger companion there. The other labels act by identity. The active rule deletes the largest element from each nonempty state. In the multiple-label schedule it is called last in each period of length B, yielding effective calls at state times B, 2B and so on through B times d. With one label it acts on every call. The core is empty and the state equals it exactly from the stated time.
-
-**Theorem 1.5 (Fairness alone allows arbitrary delay).**
-
-Lean statement: `D5/S1/FixedPoints/FairPruningStabilization.fair_delay_unbounded`
-
-*Proof.* Machine-checked in Lean as `D5/S1/FixedPoints/FairPruningStabilization.fair_delay_unbounded` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For every label count of at least two and every prescribed time, a fair schedule on a one-element ambient set can leave its single eventual deletion pending at that time.
+On the full set of d ordered elements, one rule keeps an element exactly when it belongs to the state and has a larger companion there. The other labels act by identity. The active rule deletes the largest element from each nonempty state. With multiple labels, place the active rule last in each period of length B. Its calls reach state times B, 2B and so on through B times d. With one label it acts on every call. Taking d equal to one and B greater than the prescribed time gives the fair delay witness.
 
 ## References
 
-- Truth anchor: `D5/S1/FixedPoints/FairPruningStabilization.bounded_schedule_exists_iff`
-- Truth anchor: `D5/S1/FixedPoints/FairPruningStabilization.bounded_stabilizes_by`
-- Truth anchor: `D5/S1/FixedPoints/FairPruningStabilization.fair_delay_unbounded`
+- Truth anchor: `D5/S1/FixedPoints/FairPruningStabilization.exact_stabilization_time`
 - Truth anchor: `D5/S1/FixedPoints/FairPruningStabilization.fair_stabilizes_at_core`
-- Truth anchor: `D5/S1/FixedPoints/FairPruningStabilization.sharp_stabilization_witness`
