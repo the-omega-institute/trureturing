@@ -92,7 +92,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedActualCapPena
 
 open WeightedTransitionAnalytic (signedCost signedCost_analytic innerEquation)
 open WeightedTransitionQuadratic (scaleOneInnerCost)
-open WeightedTransitionInnerCurvature (correctionU correctionV correction_analytic signed_cost_factor)
+open WeightedTransitionInnerCurvature (correctionU correctionV correction_analytic)
 
 private theorem reducedSlope {α β δ velocity : ℝ} {X : ℝ → ℝ}
     (hX : HasDerivAt X velocity 0)
@@ -135,17 +135,8 @@ private theorem reducedSlope {α β δ velocity : ℝ} {X : ℝ → ℝ}
   have he : (fun q : ℝ => signedCost α β (δ, (X q, 0)) + q ^ 2 * correctionU α β (P q) -
       δ * q * correctionV (P q)) =ᶠ[𝓝 (0 : ℝ)] fun q => signedCost α β (δ, (X q, q)) := by
     filter_upwards [hlegal, hpositive] with q hq hpos
-    have hs : 1 - X q ≠ 0 := by
-      show 1 - X q ≠ 0
-      change 0 < 1 - q ^ 2 - X q at hq
-      nlinarith only [hq, sq_nonneg q]
-    have hv : 1 - q ^ 2 ≠ 0 := by
-      change 0 < 1 - q ^ 2 - X q at hq
-      exact (show 0 < 1 - q ^ 2 by linarith only [hq, hpos]).ne'
-    have hd : 1 - X q - q ^ 2 ≠ 0 := by
-      change 0 < 1 - q ^ 2 - X q at hq
-      exact (show 0 < 1 - X q - q ^ 2 by linarith only [hq]).ne'
-    have h := signed_cost_factor α δ (scaleOneInnerCost α β (X q)) (X q) q hs hv hd
+    have h := WeightedMovingScalePenalty.signed_cost_shift
+      (α := α) (β := β) (δ := δ) hpos (sub_pos.mp hq)
     change signedCost α β (δ, (X q, q)) - signedCost α β (δ, (X q, 0)) =
       q ^ 2 * correctionU α β (P q) - δ * q * correctionV (P q) at h
     linarith only [h]
