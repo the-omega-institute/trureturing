@@ -1,4 +1,4 @@
-import D5.S3.Quantum.AURICOmega.NativeHurwitzMinimax
+import D5.S3.Quantum.AURICOmega.Hurwitz.NativeHurwitzMinimax
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
@@ -6,9 +6,9 @@ import Reg.Support.SingleDependentReadout
 
 open scoped Quaternion
 
-namespace Reg.D5.S3.Quantum.AURICOmega.NativeHurwitzMinimax
+namespace Reg.D5.S3.Quantum.AURICOmega.Hurwitz.NativeHurwitzMinimax
 
-open _root_.D5.S3.Quantum.AURICOmega.NativeHurwitzMinimax
+open _root_.D5.S3.Quantum.AURICOmega.Hurwitz.NativeHurwitzMinimax
 open _root_.D5.S3.Quantum.AURICOmega.HurwitzGateRelation (Gate)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support
@@ -48,8 +48,8 @@ def overlapSource : Registration arena (type_of% (@native_word_second_nonorthogo
 
 def overlapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@native_word_second_nonorthogonal) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.AURICOmega.NativeHurwitzMinimax.native_word_second_nonorthogonal.audit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.NativeHurwitzMinimax.overlapSource
+  unitName := `D5.S3.Quantum.AURICOmega.Hurwitz.NativeHurwitzMinimax.native_word_second_nonorthogonal.audit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Hurwitz.NativeHurwitzMinimax.overlapSource
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -65,7 +65,7 @@ def overlapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.NativeHurwitzMinimax
+    owner := `D5.S3.Quantum.AURICOmega.Hurwitz.NativeHurwitzMinimax
     definition := none
     coordinates := #[1]
     readouts := #[{
@@ -78,4 +78,4 @@ def overlapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.Quantum.AURICOmega.NativeHurwitzMinimax
+end Reg.D5.S3.Quantum.AURICOmega.Hurwitz.NativeHurwitzMinimax

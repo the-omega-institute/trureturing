@@ -8,7 +8,7 @@ Native Hurwitz words and the exact error of a data-only half-fidelity gate.
 
 $$\operatorname{minimumWorstCaseError}\left(\right) = \frac{1}{4}$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.native_minimax` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.native_minimax` (`✓ std3`). ∎
 
 *Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, the native Hurwitz half-fidelity gap*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/4ca80669d5468aafa967079991b507cf9a7ccad4/books/omega-unification/en/appendix-g-prototile-observer-readouts.md>.
 
@@ -18,9 +18,9 @@ Every data-only overlap quotient is rational, so its square differs from one hal
 
 **Theorem 1.2 (Exactly the one-sided half-real operators attain the optimum).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.optimal_native_operators`
+Lean statement: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.optimal_native_operators`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.optimal_native_operators` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.optimal_native_operators` (`✓ std3`). ∎
 
 *Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, the native Hurwitz half-fidelity gap*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/4ca80669d5468aafa967079991b507cf9a7ccad4/books/omega-unification/en/appendix-g-prototile-observer-readouts.md>.
 
@@ -30,9 +30,9 @@ The representatives are the sixteen left multipliers and sixteen conjugate right
 
 **Theorem 1.3 (The twelfth iterate of every native word is the identity).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.native_word_twelfth`
+Lean statement: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.native_word_twelfth`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.native_word_twelfth` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.native_word_twelfth` (`✓ std3`). ∎
 
 *Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, the native Hurwitz half-fidelity gap*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/4ca80669d5468aafa967079991b507cf9a7ccad4/books/omega-unification/en/appendix-g-prototile-observer-readouts.md>.
 
@@ -42,9 +42,9 @@ The two Hurwitz factors have orders dividing twelve. Their left and right action
 
 **Theorem 1.4 (The second iterate has nonzero signed overlap on some rational input).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.native_word_second_nonorthogonal`
+Lean statement: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.native_word_second_nonorthogonal`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.native_word_second_nonorthogonal` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.native_word_second_nonorthogonal` (`✓ std3`). ∎
 
 *Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, the native Hurwitz half-fidelity gap*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/4ca80669d5468aafa967079991b507cf9a7ccad4/books/omega-unification/en/appendix-g-prototile-observer-readouts.md>.
 
@@ -54,9 +54,9 @@ For each pair of squared Hurwitz factors, at least one of ten probes gives a non
 
 **Theorem 1.5 (Each of the 32 optimal signed operators takes two instructions).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.optimal_native_length_two`
+Lean statement: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.optimal_native_length_two`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.optimal_native_length_two` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.optimal_native_length_two` (`✓ std3`). ∎
 
 *Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, the native Hurwitz half-fidelity gap*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/4ca80669d5468aafa967079991b507cf9a7ccad4/books/omega-unification/en/appendix-g-prototile-observer-readouts.md>.
 
@@ -66,9 +66,9 @@ Two native instructions realize every representative. Comparing the images of th
 
 **Theorem 1.6 (Two noncentral factors give supremal error one half).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.noncentral_error_isLUB`
+Lean statement: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.noncentral_error_isLUB`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.noncentral_error_isLUB` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.noncentral_error_isLUB` (`✓ std3`). ∎
 
 *Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, the native Hurwitz half-fidelity gap*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/4ca80669d5468aafa967079991b507cf9a7ccad4/books/omega-unification/en/appendix-g-prototile-observer-readouts.md>.
 
@@ -78,9 +78,9 @@ For noncentral factors, rational probes on an affine line straddle a real zero o
 
 **Theorem 1.7 (Overall sign gives sixteen projective classes).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.projective_operator_iff`
+Lean statement: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.projective_operator_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.projective_operator_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.projective_operator_iff` (`✓ std3`). ∎
 
 *Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, the native Hurwitz half-fidelity gap*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/4ca80669d5468aafa967079991b507cf9a7ccad4/books/omega-unification/en/appendix-g-prototile-observer-readouts.md>.
 
@@ -92,11 +92,11 @@ Two signed representatives have the same class exactly when their actions agree 
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.native_minimax`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.native_word_second_nonorthogonal`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.native_word_twelfth`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.noncentral_error_isLUB`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.optimal_native_length_two`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.optimal_native_operators`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.projective_operator_iff`
-- Dependency: [D5/S3/Quantum/AURICOmega/HurwitzGateRelation](HurwitzGateRelation.md)
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.native_minimax`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.native_word_second_nonorthogonal`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.native_word_twelfth`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.noncentral_error_isLUB`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.optimal_native_length_two`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.optimal_native_operators`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.projective_operator_iff`
+- Dependency: [D5/S3/Quantum/AURICOmega/HurwitzGateRelation](../HurwitzGateRelation.md)

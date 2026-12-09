@@ -6,9 +6,9 @@ Signed real overlap under a bilateral unit-quaternion action.
 
 **Theorem 1.1 (Scalar products give the center and imaginary norms give the radius).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/NativeHurwitzRealOverlap.signed_overlap_interval`
+Lean statement: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzRealOverlap.signed_overlap_interval`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeHurwitzRealOverlap.signed_overlap_interval` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzRealOverlap.signed_overlap_interval` (`✓ std3`). ∎
 
 *Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, the native Hurwitz half-fidelity gap*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/4ca80669d5468aafa967079991b507cf9a7ccad4/books/omega-unification/en/appendix-g-prototile-observer-readouts.md>.
 
@@ -20,5 +20,5 @@ Let α and β be the scalar parts of the two unit factors. On the real unit sphe
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/AURICOmega/NativeHurwitzRealOverlap.signed_overlap_interval`
-- Dependency: [D5/S3/Quantum/AURICOmega/QuaternionTwoPointHomogeneity](QuaternionTwoPointHomogeneity.md)
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzRealOverlap.signed_overlap_interval`
+- Dependency: [D5/S3/Quantum/AURICOmega/QuaternionTwoPointHomogeneity](../QuaternionTwoPointHomogeneity.md)

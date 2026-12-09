@@ -1,9 +1,9 @@
-/- GID: D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax
+/- GID: D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax
    generality: I
-   mirror-B: D5/B/S3/Quantum/AURICOmega/NativeHurwitzMinimax
+   mirror-B: D5/B/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.optimal_operators_distinct; instance=D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.optimalOperator; result=D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.optimal_operators_distinct
+   utility: kind=none
    digest: Native Hurwitz words have optimal half-fidelity error one quarter with exactly 32 signed optimal operators. -/
 
 import D5.S3.Quantum.AURICOmega.HurwitzGateRelation
@@ -16,7 +16,7 @@ import Mathlib.Tactic
 open scoped Quaternion
 open D5.S3.Quantum.AURICOmega.NativeCyclicSpinObstruction (twoSided axisI axisJ axisK simultaneous_signs)
 
-namespace D5.S3.Quantum.AURICOmega.NativeHurwitzMinimax
+namespace D5.S3.Quantum.AURICOmega.Hurwitz.NativeHurwitzMinimax
 
 /-- The eight axis units, eight positive-real Hurwitz units, and their negatives. -/
 def unit (i : Fin 24) : ℍ[ℚ] :=
@@ -77,6 +77,7 @@ private theorem single_factor_attains :
   norm_num
 
 open HurwitzGateRelation (Gate Spin rotor left right action)
+open HurwitzChiralParity (doubledRotor)
 
 private theorem two_sided_comp (u₁ v₁ u₂ v₂ x : ℍ[ℚ]) :
     twoSided u₂ v₂ (twoSided u₁ v₁ x) = twoSided (u₂*u₁) (v₂*v₁) x := by
@@ -360,38 +361,171 @@ private theorem unit_pair_optimal_iff (i j : Fin 24) :
     · simpa only [hc] using (rightCase _ (origin_fidelity j)).mpr h
     · simpa only [hc, (fidelity_signs 1 _ _).1] using (rightCase _ (origin_fidelity j)).mpr h
 
+private theorem rotor_signed_re (a : Fin 8) : (rotor a).re = 1/2 := rfl
+
+private theorem rotor_noncentral (a : Fin 8) : (rotor a).imJ ≠ 0 := by
+  by_cases h : a.val / 2 % 2 = 0 <;> norm_num [rotor, doubledRotor, h]
+
+private theorem rotor_injective : Function.Injective rotor := by
+  intro a b h
+  have hi : (a.val / 4 == 0) = (b.val / 4 == 0) := by
+    have e := congrArg (fun q : ℍ[ℚ] => q.imI) h
+    cases ha : (a.val / 4 == 0) <;> cases hb : (b.val / 4 == 0) <;>
+      first | rfl | norm_num [rotor, doubledRotor, ha, hb] at e
+  have hj : (a.val / 2 % 2 == 0) = (b.val / 2 % 2 == 0) := by
+    have e := congrArg (fun q : ℍ[ℚ] => q.imJ) h
+    cases ha : (a.val / 2 % 2 == 0) <;> cases hb : (b.val / 2 % 2 == 0) <;>
+      first | rfl | norm_num [rotor, doubledRotor, ha, hb] at e
+  have hk : (a.val % 2 == 0) = (b.val % 2 == 0) := by
+    have e := congrArg (fun q : ℍ[ℚ] => q.imK) h
+    cases ha : (a.val % 2 == 0) <;> cases hb : (b.val % 2 == 0) <;>
+      first | rfl | norm_num [rotor, doubledRotor, ha, hb] at e
+  have h1 : (a.val / 4 = 0) = (b.val / 4 = 0) := by
+    simpa using congrArg (fun c : Bool => c = true) hi
+  have h2 : (a.val / 2 % 2 = 0) = (b.val / 2 % 2 = 0) := by
+    simpa using congrArg (fun c : Bool => c = true) hj
+  have h3 : (a.val % 2 = 0) = (b.val % 2 = 0) := by
+    simpa using congrArg (fun c : Bool => c = true) hk
+  apply Fin.ext
+  have ha := a.isLt
+  have hb := b.isLt
+  have eq1 : a.val / 4 = b.val / 4 := by
+    by_cases bit : a.val / 4 = 0
+    · have bit' := h1 ▸ bit
+      omega
+    · have bit' : b.val / 4 ≠ 0 := fun zero => bit (Eq.mpr h1 zero)
+      omega
+  have eq2 : a.val / 2 % 2 = b.val / 2 % 2 := by
+    by_cases bit : a.val / 2 % 2 = 0
+    · have bit' := h2 ▸ bit
+      omega
+    · have bit' : b.val / 2 % 2 ≠ 0 := fun zero => bit (Eq.mpr h2 zero)
+      omega
+  have eq3 : a.val % 2 = b.val % 2 := by
+    by_cases bit : a.val % 2 = 0
+    · have bit' := h3 ▸ bit
+      omega
+    · have bit' : b.val % 2 ≠ 0 := fun zero => bit (Eq.mpr h3 zero)
+      omega
+  omega
+
+private theorem left_right_separate (u v : ℍ[ℚ]) (noncentral : u.imJ ≠ 0)
+    (equal : ∀ x : ℍ[ℚ], u*x = x*v) : False := by
+  have same : u = v := by simpa using equal 1
+  have k := congrArg (fun q : ℍ[ℚ] => q.imK) (equal axisI)
+  rw [← same] at k
+  apply noncentral
+  simp [axisI] at k
+  linarith
+
+private def signedRotor (a : Fin 16) : ℍ[ℚ] :=
+  if a.val < 8 then rotor (Fin.ofNat 8 a.val) else -rotor (Fin.ofNat 8 a.val)
+
+private theorem signedRotor_noncentral (a : Fin 16) : (signedRotor a).imJ ≠ 0 := by
+  by_cases h : a.val < 8 <;> simp [signedRotor, h, rotor_noncentral]
+
+private theorem signedRotor_injective : Function.Injective signedRotor := by
+  intro a b h
+  have ha := a.isLt
+  have hb := b.isLt
+  by_cases sa : a.val < 8 <;> by_cases sb : b.val < 8
+  · have base : rotor (Fin.ofNat 8 a.val) = rotor (Fin.ofNat 8 b.val) := by
+      simpa [signedRotor, sa, sb] using h
+    have indices := rotor_injective base
+    have eq := congrArg (fun i : Fin 8 => i.val) indices
+    simp only [Fin.val_ofNat] at eq
+    apply Fin.ext
+    omega
+  · have re := congrArg (fun x : ℍ[ℚ] => x.re) h
+    norm_num [signedRotor,sa,sb,rotor_signed_re] at re
+  · have re := congrArg (fun x : ℍ[ℚ] => x.re) h
+    norm_num [signedRotor,sa,sb,rotor_signed_re] at re
+  · have base : rotor (Fin.ofNat 8 a.val) = rotor (Fin.ofNat 8 b.val) := by
+      simpa [signedRotor, sa, sb] using h
+    have eq := congrArg (fun i : Fin 8 => i.val) (rotor_injective base)
+    simp only [Fin.val_ofNat] at eq
+    apply Fin.ext
+    omega
+
+private theorem signedRotor_projective {a b : Fin 16}
+    (h : signedRotor a = -(signedRotor b)) : Fin.ofNat 8 a.val = Fin.ofNat 8 b.val := by
+  by_cases sa : a.val < 8 <;> by_cases sb : b.val < 8
+  · have re := congrArg (fun x : ℍ[ℚ] => x.re) h
+    norm_num [signedRotor,sa,sb,rotor_signed_re] at re
+  · apply rotor_injective
+    simpa [signedRotor, sa, sb] using h
+  · apply rotor_injective
+    simpa [signedRotor, sa, sb] using h
+  · have re := congrArg (fun x : ℍ[ℚ] => x.re) h
+    norm_num [signedRotor,sa,sb,rotor_signed_re] at re
+
+private def slot (i : Fin 16) : Fin 24 := ⟨8 + i.val, by omega⟩
+
+private theorem unit_slot (a : Fin 16) : unit (slot a) = signedRotor a := by
+  have notAxis : ¬ (slot a).val < 8 := by simp [slot]
+  have index : Fin.ofNat 8 (slot a).val = Fin.ofNat 8 a.val := by
+    apply Fin.ext
+    simp [slot]
+  by_cases h : a.val < 8
+  · have pos : (slot a).val < 16 := by dsimp [slot]; omega
+    simp only [unit, notAxis, ite_false, pos, ite_true, index, signedRotor, h]
+  · have neg : ¬ (slot a).val < 16 := by dsimp [slot]; omega
+    simp only [unit, notAxis, ite_false, neg, index, signedRotor, h]
+
 /-- First the sixteen left multipliers, then the sixteen right multipliers. -/
 def optimalOperator (i : Fin 2 × Fin 16) : ℍ[ℚ] → ℍ[ℚ] :=
-  let rotor := unit ⟨8+i.2.val, by omega⟩
+  let rotor := unit (slot i.2)
   if i.1 = 0 then twoSided rotor 1 else twoSided 1 rotor
 
-private def sample (i : Fin 4) : ℍ[ℚ] := ![1, axisI, axisJ, axisK] i
+private theorem operator_left {i : Fin 2 × Fin 16} (side : i.1 = 0) (x : ℍ[ℚ]) :
+    optimalOperator i x = signedRotor i.2 * x := by
+  simp [optimalOperator, side, unit_slot, twoSided]
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 8000000 in
-private theorem signs_separate :
-    Function.Injective (fun i : Fin 2 × Fin 16 => fun q => optimalOperator i (sample q)) := by
-  decide +kernel
+private theorem operator_right {i : Fin 2 × Fin 16} (side : i.1 ≠ 0) (x : ℍ[ℚ]) :
+    optimalOperator i x = x * star (signedRotor i.2) := by
+  simp [optimalOperator, side, unit_slot, twoSided]
+
+private theorem side_eq_of_nonzero {a b : Fin 2} (ha : a ≠ 0) (hb : b ≠ 0) :
+    a = b := by
+  have va : a.val ≠ 0 := fun h => ha (Fin.ext h)
+  have vb : b.val ≠ 0 := fun h => hb (Fin.ext h)
+  exact Fin.ext (by omega)
 
 theorem optimal_operators_distinct : Function.Injective optimalOperator := by
-  intro i j equiv
-  apply signs_separate
-  exact congrArg (fun f => f ∘ sample) equiv
+  intro i j equal
+  by_cases hi : i.1 = 0 <;> by_cases hj : j.1 = 0
+  · have same : signedRotor i.2 = signedRotor j.2 := by
+      simpa [operator_left hi, operator_left hj] using congrFun equal 1
+    exact Prod.ext (hi.trans hj.symm) (signedRotor_injective same)
+  · exact (left_right_separate _ _ (signedRotor_noncentral i.2) fun x => by
+      simpa [operator_left hi, operator_right hj] using congrFun equal x).elim
+  · exact (left_right_separate _ _ (signedRotor_noncentral j.2) fun x => by
+      simpa [operator_right hi, operator_left hj] using congrFun equal.symm x).elim
+  · have same : star (signedRotor i.2) = star (signedRotor j.2) := by
+      simpa [operator_right hi, operator_right hj] using congrFun equal 1
+    exact Prod.ext (side_eq_of_nonzero hi hj) (signedRotor_injective (star_injective same))
 
 def projectiveClass (i : Fin 2 × Fin 16) : Fin 2 × Fin 8 :=
   (i.1, Fin.ofNat 8 i.2.val)
 
-private theorem negative_half_rotor (i : Fin 8) :
-    unit ⟨16+i.val, by omega⟩ = -unit ⟨8+i.val, by omega⟩ := by fin_cases i <;> decide +kernel
-
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 8000000 in
-private theorem projective_samples :
-    ∀ i j : Fin 2 × Fin 16,
-      ((∀ q : Fin 4, optimalOperator i (sample q) = optimalOperator j (sample q)) ∨
-        (∀ q : Fin 4, optimalOperator i (sample q) = -(optimalOperator j (sample q)))) →
-      projectiveClass i = projectiveClass j := by
-  decide +kernel
+private theorem opposite_operator_class {i j : Fin 2 × Fin 16}
+    (opposite : ∀ x, optimalOperator i x = -(optimalOperator j x)) :
+    projectiveClass i = projectiveClass j := by
+  by_cases hi : i.1 = 0 <;> by_cases hj : j.1 = 0
+  · have same : signedRotor i.2 = -signedRotor j.2 := by
+      simpa [operator_left hi, operator_left hj] using opposite 1
+    exact Prod.ext (hi.trans hj.symm) (signedRotor_projective same)
+  · exact (left_right_separate _ (-star (signedRotor j.2)) (signedRotor_noncentral i.2) fun x => by
+      simpa only [operator_left hi, operator_right hj, mul_neg] using opposite x).elim
+  · have reversed (x : ℍ[ℚ]) : optimalOperator j x = -(optimalOperator i x) := by
+      rw [opposite x, neg_neg]
+    exact (left_right_separate _ (-star (signedRotor i.2)) (signedRotor_noncentral j.2) fun x => by
+      simpa only [operator_left hj, operator_right hi, mul_neg] using reversed x).elim
+  · have same : star (signedRotor i.2) = -(star (signedRotor j.2)) := by
+      simpa [operator_right hi, operator_right hj] using opposite 1
+    have signed : signedRotor i.2 = -signedRotor j.2 := by
+      simpa using congrArg star same
+    exact Prod.ext (side_eq_of_nonzero hi hj) (signedRotor_projective signed)
 
 /-- The sixteen projective classes identify exactly the opposite lifts. -/
 theorem projective_operator_iff (i j : Fin 2 × Fin 16) :
@@ -399,37 +533,41 @@ theorem projective_operator_iff (i j : Fin 2 × Fin 16) :
       (∀ x, optimalOperator i x = -(optimalOperator j x))) ↔
     projectiveClass i = projectiveClass j := by
   constructor
-  · intro same
-    rcases same with same | opposite
-    · exact projective_samples i j (.inl fun q => same _)
-    · exact projective_samples i j (.inr fun q => opposite _)
-  · rcases i with ⟨si,a⟩
-    rcases j with ⟨sj,b⟩
-    intro eq
+  · rintro (same | opposite)
+    · exact congrArg projectiveClass (optimal_operators_distinct (funext same))
+    · exact opposite_operator_class opposite
+  · rintro eq
+    obtain ⟨si,a⟩ := i
+    obtain ⟨sj,b⟩ := j
     have hs : si = sj := congrArg Prod.fst eq
     subst sj
-    have hn : a.val % 8 = b.val % 8 := congrArg (fun x => x.2.val) eq
-    have cases : a.val = b.val ∨ a.val = b.val+8 ∨ b.val = a.val+8 := by omega
-    rcases cases with same | forward | backward
-    · have e := Fin.ext same
+    have hn : Fin.ofNat 8 a.val = Fin.ofNat 8 b.val := congrArg Prod.snd eq
+    have hv : a.val % 8 = b.val % 8 := congrArg Fin.val hn
+    by_cases halves : (a.val < 8) = (b.val < 8)
+    · have same : a = b := Fin.ext (by
+        have av := a.isLt
+        have bv := b.isLt
+        have together := Iff.of_eq halves
+        omega)
       subst b
       exact .inl fun _ => rfl
-    · have bsmall : b.val < 8 := by omega
-      let c : Fin 8 := ⟨b.val,bsmall⟩
-      have ea : (⟨8 + a.val, by omega⟩ : Fin 24) = ⟨16+c.val, by omega⟩ := Fin.ext (by dsimp [c]; omega)
-      have eb : (⟨8 + b.val, by omega⟩ : Fin 24) = ⟨8+c.val, by omega⟩ := rfl
+    · have signed : signedRotor a = -signedRotor b := by
+        unfold signedRotor
+        by_cases ha : a.val < 8
+        · have hb : ¬b.val < 8 := fun hb => halves (Eq.propIntro (fun _ => hb) (fun _ => ha))
+          rw [ite_eq_left ha, ite_eq_right hb, neg_neg, hn]
+        · have hb : b.val < 8 := by
+            by_contra hb
+            exact halves (Eq.propIntro (fun impossible => (ha impossible).elim)
+              (fun impossible => (hb impossible).elim))
+          rw [ite_eq_right ha, ite_eq_left hb, hn]
       refine .inr fun x => ?_
-      simp only [optimalOperator, ea, eb, negative_half_rotor]
-      split <;> simp only [twoSided, star_neg, neg_mul, mul_neg]
-    · have asmall : a.val < 8 := by omega
-      let c : Fin 8 := ⟨a.val,asmall⟩
-      have ea : (⟨8 + a.val, by omega⟩ : Fin 24) = ⟨8+c.val, by omega⟩ := rfl
-      have eb : (⟨8 + b.val, by omega⟩ : Fin 24) = ⟨16+c.val, by omega⟩ := Fin.ext (by dsimp [c]; omega)
-      refine .inr fun x => ?_
-      simp only [optimalOperator, ea, eb, negative_half_rotor]
-      split <;> simp only [twoSided, star_neg, neg_mul, mul_neg, neg_neg]
+      by_cases side : si = 0
+      · rw [operator_left (i := (si,a)) side, operator_left (i := (si,b)) side, signed, neg_mul]
+      · rw [operator_right (i := (si,a)) side, operator_right (i := (si,b)) side, signed,
+          star_neg, mul_neg]
 
-private def slot (i : Fin 16) : Fin 24 := ⟨8 + i.val, by omega⟩
+private def sample (i : Fin 4) : ℍ[ℚ] := ![1, axisI, axisJ, axisK] i
 
 private theorem slot_half : ∀ i : Fin 16, (unit (slot i)).re^2 = 1/4 := by decide +kernel
 
@@ -597,4 +735,4 @@ theorem noncentral_error_isLUB (i j : Fin 24) (hi : (unit i).re^2 < 1)
     have h := hb ⟨x,hx,rfl⟩
     linarith
 
-end D5.S3.Quantum.AURICOmega.NativeHurwitzMinimax
+end D5.S3.Quantum.AURICOmega.Hurwitz.NativeHurwitzMinimax

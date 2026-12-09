@@ -2,14 +2,14 @@ using StrataLint.Scribe;
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.Hurwitz;
 
 internal sealed class NativeHurwitzMinimaxDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Manuscript =
         LibraryNoteRef.Create("D5/L/Geometry/auriclexa2026nativehurwitzhalfgap");
 
-    private const string Module = "D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.";
+    private const string Module = "D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Native Hurwitz words and the exact error of a data-only half-fidelity gate.",

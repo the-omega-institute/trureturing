@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/AURICOmega/NativeHurwitzRealOverlap
+/- GID: D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzRealOverlap
    generality: I
-   mirror-B: D5/B/S3/Quantum/AURICOmega/NativeHurwitzRealOverlap
+   mirror-B: D5/B/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzRealOverlap
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: kind=none
@@ -14,7 +14,7 @@ open D5.S3.Quantum.AURICOmega.QuaternionTwoPointHomogeneity
 
 noncomputable section
 
-namespace D5.S3.Quantum.AURICOmega.NativeHurwitzRealOverlap
+namespace D5.S3.Quantum.AURICOmega.Hurwitz.NativeHurwitzRealOverlap
 
 private theorem real_mul_swap (u v : ℍ[ℝ]) : (u*v).re = (v*u).re := by
   simp only [Quaternion.re_mul]
@@ -168,4 +168,4 @@ theorem signed_overlap_interval (u v : unitary ℍ[ℝ]) :
     have h : center = (u : ℍ[ℝ]).re*(v : ℍ[ℝ]).re := rfl
     linarith
 
-end D5.S3.Quantum.AURICOmega.NativeHurwitzRealOverlap
+end D5.S3.Quantum.AURICOmega.Hurwitz.NativeHurwitzRealOverlap
