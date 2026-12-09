@@ -78,10 +78,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       -- Enter the ordinary branch, the five forall bodies and the witness predicate.
-      -- Select the left operand of the first equality, with nonproof binders k, t, A.
+      -- Select the left operand of the first equality, after k, t, and the three hypotheses.
       path := #["fn", "arg", "body", "body", "body", "body", "body",
         "arg", "body", "fn", "arg", "fn", "arg"]
-      stateBinder := 2
+      stateBinder := 5
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

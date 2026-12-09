@@ -25,8 +25,7 @@ internal sealed class NathansonDoubleSumsetPolynomialBoundDocument : IScribeDocu
                 Paragraph(Text("The proof constructs explicit witnesses by choosing an interval and one extra point with the required deficit from the number of unordered summand pairs. The initial sets for ordinary k = 1 and restricted k = 2 are {0} and {0, 1}. The padding occupies separated ranges for sums of two base elements, mixed sums, and sums of two padding elements. Each new admissible unordered pair contributes a fresh sum, preserving the deficit within the quartic coordinate bound.")),
                 Paragraph(Text("The Lean statement certifies the witness sizes, coordinate bound, and exact sumset counts. With binary input length L, the construction gives an O(L)-bit descriptor in O(L³) bit operations. Emitting the sorted explicit list costs O(L³ + kL) bit operations and requires Ω(kL) output bits. These bit-complexity bounds are established by the algorithm analysis."))),
             DescribeRole.Theorem,
-            new OpenProblemResolutionClaim(ProblemSlugRef.Create(ProblemSlug), ResolutionKind.Proved))),
-        []);
+            new OpenProblemResolutionClaim(ProblemSlugRef.Create(ProblemSlug), ResolutionKind.Proved)))));
 
     private static Formula Endpoint(bool restricted)
     {
@@ -35,9 +34,9 @@ internal sealed class NathansonDoubleSumsetPolynomialBoundDocument : IScribeDocu
         var a = F.Id("A");
         var nat = Seq(Mathbb, Grp(F.Id("N")));
         var minimum = Qualified("Nat", "sub", Qualified("Nat", "mul", D(2), k),
-            D(restricted ? 3 : 1));
+            D((byte)(restricted ? 3 : 1)));
         var maximum = Qualified("Nat", "choose", restricted ? k : Add(k, D(1)), D(2));
-        var bound = Qualified("Nat", "mul", D(32), Qualified("Nat", "pow", k, D(4)));
+        var bound = Qualified("Nat", "mul", D(3, 2), Qualified("Nat", "pow", k, D(4)));
         var sums = restricted
             ? Qualified("NathansonP7", "restrictedDoubleSums", a)
             : Add(a, a);
@@ -47,7 +46,7 @@ internal sealed class NathansonDoubleSumsetPolynomialBoundDocument : IScribeDocu
                         Qualified("Finset", "Icc", D(0), bound)),
                     Equal(Qualified("Finset", "card", sums), t))));
         return Bind(Forall, "k", nat, Bind(Forall, "t", nat,
-            Imp(Le(D(restricted ? 2 : 1), k), Imp(Le(minimum, t), Imp(Le(t, maximum), witness)))));
+            Imp(Le(D((byte)(restricted ? 2 : 1)), k), Imp(Le(minimum, t), Imp(Le(t, maximum), witness)))));
     }
 
     private static Formula Named(string name) => Seq(Operatorname, Grp(F.Id(name)));
