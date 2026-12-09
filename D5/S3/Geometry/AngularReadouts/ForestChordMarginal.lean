@@ -67,6 +67,14 @@ def gain : List A → List A → ℕ
   | [],_ => 0
   | e::front,tail => redundant s t e (front++tail)+gain front tail
 
+theorem gain_le_length (front tail : List A) : gain s t front tail≤front.length := by
+  induction front with
+  | nil => simp [gain]
+  | cons e front ih =>
+    simp only [gain,List.length_cons]
+    unfold redundant
+    split <;> omega
+
 theorem append_length (front tail : List A) :
     (chords s t (front++tail)).length=(chords s t tail).length+gain s t front tail := by
   induction front with

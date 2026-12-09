@@ -80,12 +80,34 @@ theorem diminishing (H : Edges n) (p : Perm n) {S T : Finset (Vertex n)} (sub : 
   unfold dropRank
   omega
 
+/-- Deleting the remaining nonreference star edges can remove at most d−1 cycles. -/
+theorem drop_le (H : Edges n) (p : Perm n) (hp : Supported H p) (S : Finset (Vertex n)) (v : Vertex n) :
+    dropRank H p S v≤degree H v-1 := by
+  let front := (cells (graph H p S)).filter (cut p v)
+  have sub : front.toFinset⊆rest H p v := by
+    intro e he
+    obtain ⟨held,off⟩ := List.mem_filter.mp (List.mem_toFinset.mp he)
+    have original := (Bool.and_eq_true_iff.mp ((mem_cells ..).mp held)).1
+    have info := of_decide_eq_true off
+    apply mem_erase.mpr
+    refine ⟨fun eq => info.1 ((ExactOneJointChordDecoder.entry p v e).mp eq).2,?_⟩
+    exact mem_filter.mpr ⟨List.mem_toFinset.mpr ((mem_cells H e).mpr original),info.2⟩
+  have bound := card_le_card sub
+  rw [List.toFinset_card_of_nodup ((ExactOneMatchingChordCode.nodup _).filter _)] at bound
+  rw [rest,card_erase_of_mem (in_star H hp v),star_card] at bound
+  change front.length≤degree H v-1 at bound
+  have part := partition_rank H p S v
+  have cap := gain_le_length src dst front (cells (graph H p (insert v S)))
+  change rank _=rank _+gain src dst front _ at part
+  unfold dropRank
+  omega
+
 theorem update (H : Edges n) (p : Perm n) (S : Finset (Vertex n)) {v : Vertex n} (fresh : v∉S) :
     cost H p (insert v S)*2^dropRank H p S v=degree H v*cost H p S := by
   unfold cost
   rw [prod_insert fresh, mul_assoc, mul_assoc,←pow_add,drop_add]
 
-private theorem positive (H : Edges n) (p : Perm n) (hp : Supported H p) (S : Finset (Vertex n)) :
+theorem positive (H : Edges n) (p : Perm n) (hp : Supported H p) (S : Finset (Vertex n)) :
     0<cost H p S := by
   apply Nat.mul_pos _ (by positivity)
   apply Finset.prod_pos
