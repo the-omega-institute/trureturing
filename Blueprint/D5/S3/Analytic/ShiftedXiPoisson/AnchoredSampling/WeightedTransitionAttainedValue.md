@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedTransi
 
 *Commentary.*
 
-Fix positive anchor and inner tolerances α and β at scale one. With δ = α − γ, let m(δ) be the minimum original weighted cost over 0 < x < v ≤ 1 for each δ ≤ α. Write x₀ for the baseline inner depth, a for its derivative with respect to δ at zero, s = 1 − x₀, and D = 4A(x₀) + α(2 − x₀), where A is the scale-one inner cost term. The attained cost is continuously differentiable near zero and m′(0) = −(4 − x₀)/s. The derivative m′ has left derivative −3a/s² and right derivative −3a/s² − (4 − x₀)/D at zero. Thus the attained cost has no two-sided second derivative at zero.
+Fix positive anchor and inner tolerances α and β at scale one. With δ = α − γ, let m(δ) be the original weighted cost of a design that minimizes over 0 < x < v ≤ 1 for δ in a neighborhood of zero. The weighted outer endpoint criterion provides a minimizer at unit scale whenever δ ≤ α. Write x₀ for the baseline inner depth, a for its derivative with respect to δ at zero, s = 1 − x₀, and D = 4A(x₀) + α(2 − x₀), where A is the scale-one inner cost term. The attained cost is continuously differentiable near zero and m′(0) = −(4 − x₀)/s. The derivative m′ has left derivative −3a/s² and right derivative −3a/s² − (4 − x₀)/D at zero. Thus the attained cost has no two-sided second derivative at zero.
 
 Along each analytic branch, freeze its current design while varying the tolerance. The frozen-design cost touches the attained cost from above, so their first derivatives agree. This reduces differentiation to the partial parameter slope of the signed cost. The two branches share the inner-depth slope. The right branch also has signed-root slope C = s/D, which contributes −(4 − x₀)/D to the right curvature.
 
@@ -25,3 +25,4 @@ Along each analytic branch, freeze its current design while varying the toleranc
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedTransitionInnerThreshold](WeightedTransitionInnerThreshold.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedTransitionOuterRegularity](WeightedTransitionOuterRegularity.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedTransitionQuadratic](WeightedTransitionQuadratic.md)
+- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingWeightedOuter](../AnchoredSamplingWeightedOuter.md)

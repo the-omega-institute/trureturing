@@ -18,8 +18,10 @@ internal sealed class WeightedTransitionAttainedValueDocument : IScribeDocumentD
                 Blocks(
                     Paragraph(Text(
                         "Fix positive anchor and inner tolerances α and β at scale one. "
-                        + "With δ = α − γ, let m(δ) be the minimum original weighted cost "
-                        + "over 0 < x < v ≤ 1 for each δ ≤ α. Write x₀ for the baseline inner depth, "
+                        + "With δ = α − γ, let m(δ) be the original weighted cost "
+                        + "of a design that minimizes over 0 < x < v ≤ 1 for δ in a neighborhood "
+                        + "of zero. The weighted outer endpoint criterion provides a minimizer at "
+                        + "unit scale whenever δ ≤ α. Write x₀ for the baseline inner depth, "
                         + "a for its derivative with respect to δ at zero, s = 1 − x₀, and "
                         + "D = 4A(x₀) + α(2 − x₀), where A is the scale-one inner cost term. "
                         + "The attained cost is continuously differentiable near zero and "
@@ -35,6 +37,7 @@ internal sealed class WeightedTransitionAttainedValueDocument : IScribeDocumentD
                         + "C = s/D, which contributes −(4 − x₀)/D to the right curvature."))),
                 DescribeRole.Theorem)),
         [
+            DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingWeightedOuter")),
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedTransitionAnalytic")),
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedTransitionInnerThreshold")),
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedTransitionOuterRegularity")),

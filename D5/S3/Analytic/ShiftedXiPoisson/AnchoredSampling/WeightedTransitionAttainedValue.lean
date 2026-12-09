@@ -160,16 +160,15 @@ private theorem parameter_slope_at_zero {X Q : ℝ → ℝ} {x a b : ℝ}
   ring
 
 open AnchoredSampling.WeightedTransitionInnerThreshold
-  (left_branch weighted_inner_threshold_contDiff contDiffAt_one_of_sides eventually_local_eq_on_side)
+  (left_branch weighted_inner_threshold_contDiff contDiffAt_one_of_sides
+    eventually_local_eq_on_side)
 open AnchoredSampling.WeightedTransitionOuterRegularity
   (analytic_root_hasDeriv distinct_one_sided_derivatives)
 open AnchoredSampling.WeightedTransitionAnalytic
   (signedCost_analytic weighted_optimizer_root_analytic)
 open AnchoredSampling.WeightedTransitionQuadratic (weighted_outer_quadratic_gap scaleOneInnerCost)
 
-/-- The actual scale-one cost has matching first derivatives and distinct one-sided
-second derivatives at equal anchor and outer tolerances. -/
-theorem weighted_attained_value_curvature {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
+private theorem globally_minimizing_value_curvature {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
     (opt : ℝ → ℝ × ℝ)
     (hopt : ∀ t ≤ α, opt t ∈ legalRatios ∧ IsMinOn
       (fun z : ℝ × ℝ => weightedCost α β (α - t) 1 z.1 z.2) legalRatios (opt t)) :
@@ -304,6 +303,62 @@ theorem weighted_attained_value_curvature {α β : ℝ} (hα : 0 < α) (hβ : 0 
     linarith
   exact ⟨hMC, (hdL₀.trans hpL₀) ▸ hMd, hML, hMR,
     distinct_one_sided_derivatives hML hMR hne⟩
+
+/-- The actual scale-one cost has matching first derivatives and distinct one-sided second
+derivatives at equal anchor and outer tolerances, for any locally optimal selection. -/
+theorem weighted_attained_value_curvature {α β ε : ℝ} (hα : 0 < α) (hβ : 0 < β)
+    (hε : 0 < ε) (opt : ℝ → ℝ × ℝ)
+    (hopt : ∀ δ ∈ Ioo (-ε) ε, opt δ ∈ legalRatios ∧ IsMinOn
+      (fun z : ℝ × ℝ => weightedCost α β (α - δ) 1 z.1 z.2) legalRatios (opt δ)) :
+    let x := (opt 0).1
+    let A := scaleOneInnerCost α β x
+    let D := 4 * A + α * (2 - x)
+    let innerSlope := deriv (fun t => (opt t).1) 0
+    let m := fun t => weightedCost α β (α - t) 1 (opt t).1 (opt t).2
+    ContDiffAt ℝ 1 m 0 ∧ HasDerivAt m (-(4 - x) / (1 - x)) 0 ∧
+      HasDerivWithinAt (deriv m) (-(3 * innerSlope / (1 - x) ^ 2)) (Iio 0) 0 ∧
+      HasDerivWithinAt (deriv m) (-(3 * innerSlope / (1 - x) ^ 2) - (4 - x) / D)
+        (Ioi 0) 0 ∧ ¬ DifferentiableAt ℝ (deriv m) 0 := by
+  classical
+  dsimp only
+  let design (δ : ℝ) (z : ℝ × ℝ) : Prop :=
+    z ∈ legalRatios ∧ IsMinOn (fun p : ℝ × ℝ =>
+      weightedCost α β (α - δ) 1 p.1 p.2) legalRatios z
+  have hExist (δ : ℝ) : ∃ z, design (min δ α) z :=
+    (weighted_outer_endpoint_criterion hα.le hβ
+      (sub_nonneg.mpr (min_le_right δ α))).1 1 ⟨zero_lt_one, le_rfl⟩
+  choose fallback hFallback using hExist
+  let extended := fun δ => if δ ∈ Ioo (-ε) ε then opt δ else fallback δ
+  have hExtended (δ : ℝ) (hδ : δ ≤ α) : design δ (extended δ) := by
+    by_cases h : δ ∈ Ioo (-ε) ε
+    · simpa only [extended, ite_eq_left h] using hopt δ h
+    · simpa only [extended, ite_eq_right h, min_eq_left hδ] using hFallback δ
+  have h₀ : (0 : ℝ) ∈ Ioo (-ε) ε := ⟨neg_neg_of_pos hε, hε⟩
+  have hAgree : opt =ᶠ[𝓝 (0 : ℝ)] extended := by
+    filter_upwards [isOpen_Ioo.mem_nhds h₀] with δ hδ
+    exact (show extended δ = opt δ from ite_eq_left hδ).symm
+  have hBase := congrArg Prod.fst hAgree.eq_of_nhds
+  have hInner : (fun δ => (opt δ).1) =ᶠ[𝓝 (0 : ℝ)] fun δ => (extended δ).1 :=
+    hAgree.mono fun _ h => congrArg Prod.fst h
+  have hSlope := hInner.deriv_eq
+  let m := fun δ => weightedCost α β (α - δ) 1 (opt δ).1 (opt δ).2
+  let mExt := fun δ => weightedCost α β (α - δ) 1 (extended δ).1 (extended δ).2
+  have hValue : m =ᶠ[𝓝 (0 : ℝ)] mExt := hAgree.mono fun δ h => by simp [m, mExt, h]
+  have hDeriv : deriv m =ᶠ[𝓝 (0 : ℝ)] deriv mExt := by
+    filter_upwards [isOpen_Ioo.mem_nhds h₀] with δ hδ
+    have he : m =ᶠ[𝓝 δ] mExt := by
+      filter_upwards [isOpen_Ioo.mem_nhds hδ] with t ht
+      simp only [m, mExt, extended, ite_eq_left ht]
+    exact he.deriv_eq
+  obtain ⟨hC, hFirst, hL, hR, hN⟩ := globally_minimizing_value_curvature hα hβ extended hExtended
+  change ContDiffAt ℝ 1 mExt 0 at hC
+  refine ⟨hC.congr_of_eventuallyEq hValue, ?_, ?_, ?_, ?_⟩
+  · simpa only [← hBase] using hFirst.congr_of_eventuallyEq hValue
+  · simpa only [← hBase, ← hSlope] using
+      hL.congr_of_eventuallyEq (hDeriv.filter_mono nhdsWithin_le_nhds) hDeriv.eq_of_nhds
+  · simpa only [← hBase, ← hSlope] using
+      hR.congr_of_eventuallyEq (hDeriv.filter_mono nhdsWithin_le_nhds) hDeriv.eq_of_nhds
+  · exact fun hd => hN (hd.congr_of_eventuallyEq hDeriv.symm)
 
 end
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedTransitionAttainedValue

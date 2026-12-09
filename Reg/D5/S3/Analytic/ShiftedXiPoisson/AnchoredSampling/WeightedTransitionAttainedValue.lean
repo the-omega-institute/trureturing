@@ -26,8 +26,8 @@ open scoped ContDiff Topology
 
 private def attainedValueArena : Arena where
   signature := quadraticSignature
-  Law R := ∀ {α β : ℝ}, 0 < α → 0 < β → ∀ opt : ℝ → ℝ × ℝ,
-    (∀ δ ≤ α, opt δ ∈ legalRatios ∧
+  Law R := ∀ {α β ε : ℝ}, 0 < α → 0 < β → 0 < ε → ∀ opt : ℝ → ℝ × ℝ,
+    (∀ δ ∈ Ioo (-ε) ε, opt δ ∈ legalRatios ∧
       IsMinOn (fun p => R.readout () ⟨α, β, δ⟩ p) legalRatios (opt δ)) →
     let x := (opt 0).1
     let A := scaleOneInnerCost α β x
@@ -41,7 +41,8 @@ private def attainedValueArena : Arena where
 
 private theorem attainedValue_zero_rejected : ¬ attainedValueArena.Law quadraticZero := by
   intro h
-  have result := h (α := 1) (β := 1) (by norm_num) (by norm_num) (fun _ => interiorDesign)
+  have result := h (α := 1) (β := 1) (ε := 1) (by norm_num) (by norm_num) (by norm_num)
+    (fun _ => interiorDesign)
     (fun _ _ => ⟨interiorDesign_mem, fun _ _ => by
       change (0 : ℝ) ≤ 0
       exact le_rfl⟩)
@@ -81,9 +82,9 @@ def attainedValueAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
   sourceSelection := some {
     owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedTransitionAttainedValue
     definition := none
-    coordinates := #[0, 1, 5]
+    coordinates := #[0, 1, 7]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "domain", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "domain", "body", "body",
         "arg", "fn", "fn", "arg"]
       stateBinder := 0
       functionOperand := true
