@@ -18,7 +18,7 @@ Use orthonormal coordinates with four core coordinates and one unit normal in ea
 
 Polarizing in the two normal coordinates gives the mixed Gram block. Each unit core slice is an isometry onto the same four-dimensional range. The output covariance yields the trace of the square. A Schur complement of the joint frame Gram gives the rank.
 
-The ordinary tensor-product factor preserves product norms and has core rank sixteen. A factor with four independent unit core columns and all other columns zero has core rank four and raw squared trace four. These cases test the two hypotheses individually. Quaternion multiplication on the core with separate mixed outputs gives a model satisfying both hypotheses at θ = 0.
+The ordinary tensor-product factor preserves product norms and has core rank sixteen. A factor with four orthonormal core columns and all other columns zero has core rank four and raw squared trace four. A nonzero input basis product maps to zero, so the factor fails norm preservation. Quaternion multiplication on the core with separate mixed outputs gives a model satisfying both hypotheses at θ = 0.
 
 ## References
 

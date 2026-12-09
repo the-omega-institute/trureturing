@@ -28,8 +28,9 @@ internal sealed class FourPlaneNormCompositionDocument : IScribeDocumentDefiniti
                     "of the joint frame Gram gives the rank.")),
                 Paragraph(Text(
                     "The ordinary tensor-product factor preserves product norms and has core rank sixteen. " +
-                    "A factor with four independent unit core columns and all other columns zero has " +
-                    "core rank four and raw squared trace four. These cases test the two hypotheses individually. " +
+                    "A factor with four orthonormal core columns and all other columns zero has " +
+                    "core rank four and raw squared trace four. A nonzero input basis product " +
+                    "maps to zero, so the factor fails norm preservation. " +
                     "Quaternion multiplication on the core with separate mixed outputs gives a model " +
                     "satisfying both hypotheses at θ = 0."))),
             DescribeRole.Theorem))));
