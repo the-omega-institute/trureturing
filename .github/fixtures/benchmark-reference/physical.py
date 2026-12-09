@@ -45,7 +45,10 @@ assert call('git','rev-parse','HEAD^1')==expected['base']
 (temp/'benchmark-controller').symlink_to(controller)
 env['BENCHMARK_CHRONO_CI']=call('mise','-C',controller/'Meta/local-ci-paths','exec','http:chrono-ci','--','which','chrono-ci')
 step('Retain the candidate tools pin and input manifests',root)
-step('Capture the historical content changes for the ordinary plan')
+capture_steps = ('Capture the historical content changes for the ordinary plan',
+                 'Capture the historical changes for benchmark planning')
+capture, = [name for name in capture_steps if '      - name: '+name+'\n' in workflow]
+step(capture)
 step('Apply the selected benchmark inputs')
 step('Plan the ordinary comparison with the published Scribe')
 bind_step='Bind the ordinary candidate and its comparison base'
