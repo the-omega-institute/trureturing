@@ -4,11 +4,11 @@
    mirror-E: none(waiver:general-structural-theorem)
    anchors: []
    utility: none
-   digest: Weak gamma cycles are exactly the finite connected intersection-cover obstructions.
-   escape_witness: maximal projected intersection plus a shortest graph path constructs the cycle.
+   digest: Weak gamma cycles are exactly the finite connected intersection-cover obstructions. -/
+
+/- escape_witness: maximal projected intersection plus a shortest graph path constructs the cycle.
    source: Atserias--Kolaitis, ICDT 2026, Theorem 15 and Section 6.
-   license: CC BY 4.0 (paper); repository source under repository license.
- -/
+   license: CC BY 4.0 (paper); repository source under repository license. -/
 
 module
 
