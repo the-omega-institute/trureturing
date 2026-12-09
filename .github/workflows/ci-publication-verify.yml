@@ -151,7 +151,6 @@ jobs:
             Meta/tools-release.json
             .github/workflows/ci-publication-verify.yml
             .github/workflows/lean-analysis-fixtures.yml
-            .github/workflows/lean-cache-publish.yml
             .github/workflows/cache-release-publish.yml
             Meta/publication-dependency-cache/mise.toml
             Meta/publication-project-handoff/mise.toml
