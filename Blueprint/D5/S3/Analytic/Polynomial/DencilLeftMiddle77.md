@@ -36,3 +36,6 @@ Put m = n+t. On 0 < mu ≤ 2 the quadratic oscillatory lower bound has coefficie
 
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilLeftMiddle77.endpoint_minimum_left_middle_from_67`
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilLeftMiddle77.endpoint_minimum_left_middle_of_odd_degree_ge_77`
+- Dependency: [D5/S3/Analytic/Polynomial/DencilLimitingSecant](DencilLimitingSecant.md)
+- Dependency: [D5/S3/Analytic/Polynomial/DencilNormalizedCorrelation](DencilNormalizedCorrelation.md)
+- Dependency: [D5/S3/Analytic/Polynomial/DencilSmoothCorrelation](DencilSmoothCorrelation.md)
