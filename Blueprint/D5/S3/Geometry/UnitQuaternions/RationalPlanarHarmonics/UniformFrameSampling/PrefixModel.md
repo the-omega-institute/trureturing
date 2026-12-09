@@ -32,3 +32,4 @@ The finite bijection sends each assigned prefix to one slot of its label, with t
 
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/RationalPlanarHarmonics/UniformFrameSampling/PrefixModel.attaining_resolved_count`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/RationalPlanarHarmonics/UniformFrameSampling/PrefixModel.decode_persistent`
+- Dependency: [D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/FiniteReader](../../PlanarPhaseAddress/FiniteReader.md)
