@@ -14,6 +14,16 @@ variable {v m : ℕ} (F : Formula v m) (T : Trace F)
 
 abbrev Plan (m : ℕ) := Fin m → Option (Fin 3)
 def Sound (p : Plan m) := ∀ c j, p c=some j → ¬winnerMask F T c j
+/-- A globally forbidden winner may follow from several clauses and readings. -/
+def Excluded (p : Plan m) := ∀ a, Satisfies F a → sources F T → (∀ x, unary F T x (a x)) →
+  ∀ c j, p c=some j → a (F c j)=false
+
+theorem Sound.excluded {p : Plan m} (h : Sound F T p) : Excluded F T p := by
+  intro a _ _ mask c j pick
+  cases hv : a (F c j) with
+  | false => rfl
+  | true => exact False.elim ((h c j pick) ((mask (F c j)).2 c j rfl hv))
+
 noncomputable def plan : Plan m := open scoped Classical in
   fun c => (List.finRange 3).find? (fun j => decide (¬winnerMask F T c j))
 
@@ -50,7 +60,7 @@ def residual (p : Plan m) (b : Branch p) (a : Fin v → Bool) :=
 
 def winners (p : Plan m) (a : Fin v → Bool) : Branch p := fun c => hit (a ∘ F c.val)
 
-theorem residual_iff (p : Plan m) (sound : Sound F T p) (b : Branch p) (a : Fin v → Bool) :
+theorem residual_of_excluded (p : Plan m) (excluded : Excluded F T p) (b : Branch p) (a : Fin v → Bool) :
     residual F T p b a ↔
       (Satisfies F a ∧ sources F T ∧ ∀ x, unary F T x (a x)) ∧ winners F p a=b := by
   constructor
@@ -63,11 +73,12 @@ theorem residual_iff (p : Plan m) (sound : Sound F T p) (b : Branch p) (a : Fin 
     refine ⟨⟨hs,mask⟩,fun c => (row_iff ..).mpr ⟨ha c,?_⟩⟩
     cases h : p c with
     | none => simp [atClause,h,winners]
-    | some j =>
-      change a (F c j)=false
-      cases hv : a (F c j) with
-      | false => rfl
-      | true => exact False.elim ((sound c j h) ((mask (F c j)).2 c j rfl hv))
+    | some j => exact excluded a ha hs mask c j h
+
+theorem residual_iff (p : Plan m) (sound : Sound F T p) (b : Branch p) (a : Fin v → Bool) :
+    residual F T p b a ↔
+      (Satisfies F a ∧ sources F T ∧ ∀ x, unary F T x (a x)) ∧ winners F p a=b :=
+  residual_of_excluded F T p (Sound.excluded F T sound) b a
 
 theorem branch_count (p : Plan m) : Nat.card (Branch p) = 3 ^ Nat.card (Open p) := by
   rw [Nat.card_fun,Nat.card_fin]

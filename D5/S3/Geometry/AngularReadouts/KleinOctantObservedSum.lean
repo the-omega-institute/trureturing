@@ -24,7 +24,7 @@ noncomputable local instance branches : Fintype (Branch p) := Fintype.ofFinite _
 noncomputable def term (b : Branch p) : R := open scoped Classical in
   ∑ a : Fin v → Bool, if residual F T p b a then ∏ x, W x (a x) else 0
 
-theorem partition (sound : Sound F T p) : traceValue F T W = ∑ b, term F T p W b := by
+theorem partition_of_excluded (sound : Excluded F T p) : traceValue F T W = ∑ b, term F T p W b := by
   classical
   let _ := KleinOctantUniformFormula.assnType F
   let _ := KleinOctantUniformFormula.chartType F
@@ -37,13 +37,16 @@ theorem partition (sound : Sound F T p) : traceValue F T W = ∑ b, term F T p W
     then ∏ x, W x (a x) else 0)]
   apply Finset.sum_congr rfl
   intro a _
-  simp only [residual_iff F T p sound]
+  simp only [residual_of_excluded F T p sound]
   by_cases h : Satisfies F a ∧ sources F T ∧ ∀ x, unary F T x (a x)
   · simp [h]
   · simp only [h,false_and,ite_false,Finset.sum_const_zero]
     by_cases ok : Satisfies F a
     · simp [ok,show ¬(sources F T ∧ ∀ x, unary F T x (a x)) from fun v => h ⟨ok,v⟩]
     · simp [ok]
+
+theorem partition (sound : Sound F T p) : traceValue F T W = ∑ b, term F T p W b :=
+  partition_of_excluded F T p W (Sound.excluded F T sound)
 
 noncomputable def literal (b : Branch p) (x : Fin v) (d : Bool) : R :=
   open scoped Classical in if pins F p T b x d then W x d else 0

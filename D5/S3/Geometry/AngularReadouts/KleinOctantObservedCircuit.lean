@@ -19,7 +19,7 @@ attribute [local instance] KleinOctantParityFactors.componentType KleinOctantObs
 def branchCost (v s : ℕ) := v*(2*(v*(s+1)+1)+2)+1
 def budget (v s q : ℕ) := 3^q*(branchCost v s+1)+1
 
-theorem size (s : ℕ) (pos : 1 ≤ s) (cost : ∀ x d, CSize (W x d) s 1) (p : Plan m) (safe : Sound F T p) :
+theorem size_of_excluded (s : ℕ) (pos : 1 ≤ s) (cost : ∀ x d, CSize (W x d) s 1) (p : Plan m) (safe : Excluded F T p) :
     CSize (traceValue F T W) (budget v s (Nat.card (Open p))) v := by
   classical
   have zero := (CSize.const (X:=V) (0:ℚ)).mono pos (Nat.zero_le 1)
@@ -59,10 +59,14 @@ theorem size (s : ℕ) (pos : 1 ≤ s) (cost : ∀ x d, CSize (W x d) s 1) (p : 
     · rw [impossible F T p W b (Or.inl src)]
       simpa [branchCost] using (CSize.const (X:=V) (0:ℚ)).mono
         (s' := branchCost v s) (Nat.le_add_left 1 _) (Nat.zero_le v)
-  rw [partition F T p W safe]
+  rw [partition_of_excluded F T p W safe]
   have bc : Fintype.card (Branch p)=3^Nat.card (Open p) := by
     rw [←Nat.card_eq_fintype_card,branch_count]
   simpa only [card_univ,bc,budget] using CSize.sum univ (fun b _ => termCost b)
+
+theorem size (s : ℕ) (pos : 1 ≤ s) (cost : ∀ x d, CSize (W x d) s 1) (p : Plan m) (safe : Sound F T p) :
+    CSize (traceValue F T W) (budget v s (Nat.card (Open p))) v :=
+  size_of_excluded F T W s pos cost p (Sound.excluded F T safe)
 
 theorem permanent_obstruction : ∃ n₀ : ℕ, ∀ n≥n₀, ∀ {v m : ℕ} (F : Formula v m) (T : Trace F)
     {V : Type} (W : Fin v → Bool → MvPolynomial V ℚ) (σ : V → (Fin n × Fin n) ⊕ ℚ),
