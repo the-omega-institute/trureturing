@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Topology/Antipodal/HopfStiefelLowDimensions.product_zero_
 
 *Proof.* Machine-checked in Lean as `D5/S3/Topology/Antipodal/HopfStiefelLowDimensions.product_zero_obstruction_3_5_6` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Heinz Hopf (1940). *Ein topologischer Beitrag zur reellen Algebra*. DOI: [10.1007/BF01378062](https://doi.org/10.1007/BF01378062). URL: <https://webhomes.maths.ed.ac.uk/~v1ranick/papers/hopf4.pdf#page=4>.
 
 *Commentary.*
 
@@ -24,7 +24,7 @@ Lean statement: `D5/S3/Topology/Antipodal/HopfStiefelLowDimensions.product_zero_
 
 *Proof.* Machine-checked in Lean as `D5/S3/Topology/Antipodal/HopfStiefelLowDimensions.product_zero_obstruction_4_5_7` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Heinz Hopf (1940). *Ein topologischer Beitrag zur reellen Algebra*. DOI: [10.1007/BF01378062](https://doi.org/10.1007/BF01378062). URL: <https://webhomes.maths.ed.ac.uk/~v1ranick/papers/hopf4.pdf#page=4>.
 
 *Commentary.*
 

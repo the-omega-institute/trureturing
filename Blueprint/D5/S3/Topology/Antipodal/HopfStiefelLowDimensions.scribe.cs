@@ -4,6 +4,9 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Topology.Antipodal;
 
 internal sealed class HopfStiefelLowDimensionsDocument : IScribeDocumentDefinition
 {
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Topology/hopf1940realalgebra");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Bilinear product zeros in two dimension triples used in the five-by-five spectrum bound.",
         H("Two Hopf–Stiefel obstructions"),
@@ -13,7 +16,7 @@ internal sealed class HopfStiefelLowDimensionsDocument : IScribeDocumentDefiniti
                 DeclarationHandle.Create(
                     "D5/S3/Topology/Antipodal/HopfStiefelLowDimensions.product_zero_obstruction_3_5_6"),
                 H("Three and five input dimensions, six output dimensions"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
                 Blocks(
                     Paragraph(Text(
                         "For every real bilinear map from ℝ³ × ℝ⁵ to ℝ⁶, there are nonzero vectors " +
@@ -30,7 +33,7 @@ internal sealed class HopfStiefelLowDimensionsDocument : IScribeDocumentDefiniti
                 DeclarationHandle.Create(
                     "D5/S3/Topology/Antipodal/HopfStiefelLowDimensions.product_zero_obstruction_4_5_7"),
                 H("Four and five input dimensions, seven output dimensions"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
                 Blocks(
                     Paragraph(Text(
                         "For every real bilinear map from ℝ⁴ × ℝ⁵ to ℝ⁷, there are nonzero vectors " +
