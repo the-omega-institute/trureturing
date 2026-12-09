@@ -39,7 +39,7 @@ The family preserves positivity and order and violates the first proposed bound 
 
 ## Gap
 
-The universal coordinate bound $x_n\le D(n)$ remains open: the displayed family attains equality. A degree-seven or larger replacement bound for all solutions is also open. The journal publication metadata is verified, but its full text and whether it retains Conjecture 4.8 are unverified. No publication-priority claim is made.
+The universal coordinate bound $x_n\le D(n)$ is proved for all $n\ge4$ by the [largest-coordinate result](miska-ulas-2022-conjecture-4-8-largest-coordinate.md). The displayed family attains equality. A degree-seven or larger replacement bound for all solutions remains open. The journal publication metadata is verified, but its full text and whether it retains Conjecture 4.8 are unverified. No publication-priority claim is made.
 
 ## Route
 
@@ -49,7 +49,7 @@ The form is `deposit-uncovered` (no atom), settling `D5/S3/Arith/MiskaUlasSigmaT
 
 ## Falsifier
 
-A proof of the printed universal conjunction would apply to the positive nondecreasing tuple at $n=11$ and force $40766040\le40732020$, contradicting `result`. The refutation concerns the quoted conjunction, not the universal truth or falsity of its second conjunct.
+A proof of the printed universal conjunction would apply to the positive nondecreasing tuple at $n=11$ and force $40766040\le40732020$, contradicting `result`. The product counterexample refutes the conjunction. The linked coordinate result settles the second conjunct.
 
 ## Evidence
 
@@ -70,14 +70,14 @@ A proof of the printed universal conjunction would apply to the positive nondecr
 | Explicit tuple and exact values | **Computed:** the experiment above | $X_{11}=(1,1,1,1,1,1,1,2,10,126,16177)$; $\sigma_3=\sigma_{11}=40766040$, $Q(11)=40732020$, difference $34020$ |
 | Degree-seven failure mechanism and interpolation | **Proved in prose:** the factorization below, also the internal identity `product_gap` | All $n\ge4$ on this family; no assertion about how the authors chose $Q$ |
 | Family attains the second bound | **Proved, kernel-checked internally:** `dval_cast` | $d=D(n)$ for this family |
-| Universal second bound | **Open** | The family does not refute $x_n\le D(n)$ for all solutions |
+| Universal second bound | **Proved:** `D5.S3.Arith.SymmetricDiophantine.MiskaUlasLargestCoordinateBound.largest_coordinate_le` | Every positive nondecreasing solution with $n\ge4$ |
 | Universal replacement bound of degree at least seven | **Open** | This family imposes a growth constraint; it proves no universal upper bound |
 | Source's other results | **Literature reading:** Sections 1–4 as recorded in #19678 | The proved results about $\sigma_2=\sigma_n$ concern a different equation; this refutation supplies no counterexample to them. Extending those results to $\sigma_3$ remains open |
 | Publication priority; unchanged journal wording; independent general new content | **Open / unclaimed** | Literature completeness is `ASSUMED-UNVERIFIED`; no independent generic-content theorem is delivered |
 
 The factored gap is
 $$m_n-Q(n)=\frac{27}{4}\prod_{j=4}^{10}(n-j).$$
-Its seven factors show positivity for $n\ge11$ and vanishing at the seven distinct integers $4,\ldots,10$. Since $m_n=2(n-1)cD(n)$ has degree seven with leading coefficient $27/4$, while $Q$ has degree at most six, $Q$ is the unique degree-at-most-six interpolant of this family's values at those seven points. This algebraic explanation does not identify the authors' numerical search range or their method of choosing $Q$. The family is compatible with a sharp universal second bound, whose proof remains open.
+Its seven factors show positivity for $n\ge11$ and vanishing at the seven distinct integers $4,\ldots,10$. Since $m_n=2(n-1)cD(n)$ has degree seven with leading coefficient $27/4$, while $Q$ has degree at most six, $Q$ is the unique degree-at-most-six interpolant of this family's values at those seven points. This algebraic explanation does not identify the authors' numerical search range or their method of choosing $Q$. The family attains the universal second bound proved in the linked largest-coordinate dossier.
 
 ### Declaration judgement
 
