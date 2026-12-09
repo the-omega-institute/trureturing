@@ -8,6 +8,7 @@
 
 import D5.S3.Observer.Conditioning.UnreadStateOrthogonalProjection
 import D5.S3.Quantum.Foundation.FiniteKrausChannel
+import D5.S3.Quantum.Foundation.FiniteKrausRepresentation
 import D5.S3.Quantum.Foundation.FiniteStateChannel
 import D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination
 import Mathlib.LinearAlgebra.Center
@@ -192,21 +193,19 @@ private theorem agrees_on_ray
   have hne : scale ≠ 0 := inv_ne_zero (by exact_mod_cast positive.ne')
   exact (smul_right_injective (Matrix n n ℂ) hne) eq
 
-/-- The unread sum fixes every pure ray in the range of an idempotent port
-orthogonal to the other self-adjoint ports. -/
-theorem ray_of_port (r : ir) (w : n → ℂ) (selfAdjoint : ∀ j, (R j)ᴴ = R j)
+/-- The unread sum fixes a ray in a self-adjoint idempotent port when
+the remaining ports annihilate its range on the left. -/
+theorem ray_of_port (r : ir) (w : n → ℂ) (selfAdjoint : (R r)ᴴ = R r)
     (idempotent : R r * R r = R r) (orthogonal : ∀ j, j ≠ r → R j * R r = 0) :
     unreadState R (ray (R r *ᵥ w)) = ray (R r *ᵥ w) := by
   classical
   unfold unreadState
-  simp_rw [fun j => ray_multiplication (R j) (R r *ᵥ w) (selfAdjoint j)]
-  trans ray (R r *ᵥ (R r *ᵥ w))
+  trans R r * ray (R r *ᵥ w) * R r
   · apply Finset.sum_eq_single_of_mem r (Finset.mem_univ r)
     intro j _ different
-    rw [Matrix.mulVec_mulVec, orthogonal j different, Matrix.zero_mulVec]
-    ext u v
-    simp [ray, Matrix.vecMulVec]
-  · rw [Matrix.mulVec_mulVec, idempotent]
+    rw [ray, Matrix.mul_vecMulVec, Matrix.mulVec_mulVec, orthogonal j different, Matrix.zero_mulVec]
+    simp
+  · rw [ray_multiplication (R r) _ selfAdjoint, Matrix.mulVec_mulVec, idempotent]
 
 private theorem cut_fixes_eigen (hP : IsRecordMeasurement P) (X : Matrix n n ℂ)
     (v : n → ℂ) (rayEq : X = ray v) (fixed : unreadState P X = X) (i : ip) :
@@ -223,27 +222,61 @@ private theorem individual_vectors_commute
   obtain ⟨d,hd⟩ := cut_fixes_eigen hQ _ v rfl q j
   simp only [← Matrix.mulVec_mulVec, hc, hd, Matrix.mulVec_smul, smul_smul, mul_comm c d]
 
-/-- A composition equal to one unread PVM on every density matrix
-has pairwise commuting port projections. -/
-private theorem single_cut_necessary (hP : IsRecordMeasurement P) (hQ : IsRecordMeasurement Q)
-    (hR : IsRecordMeasurement R)
-    (equal : ∀ X : DensityState n, unreadState Q (unreadState P (CStarMatrix.ofMatrix.symm X.1)) = unreadState R (CStarMatrix.ofMatrix.symm X.1)) :
+/-- It suffices for the composition to fix the normalized rays in
+each member range of a family of ports that sums to the identity. -/
+theorem commute_if_normalized_port_rays_fixed (hP : IsRecordMeasurement P)
+    (hQ : IsRecordMeasurement Q) (complete : (∑ r, R r) = 1)
+    (fixed : ∀ (r : ir) (w : n → ℂ), (ray (R r *ᵥ w)).trace = 1 →
+      unreadState Q (unreadState P (ray (R r *ᵥ w))) = ray (R r *ᵥ w)) :
     ∀ i j, P i * Q j = Q j * P i := by
   classical
   intro i j
   apply Matrix.mulVec_injective
   funext w
   have column (r : ir) : (P i * Q j) *ᵥ (R r *ᵥ w) = (Q j * P i) *ᵥ (R r *ᵥ w) := by
-    have eq := agrees_on_ray equal (R r *ᵥ w)
-    rw [ray_of_port r w hR.selfAdjoint (hR.idempotent r) (fun j => hR.orthogonal j r)] at eq
-    exact individual_vectors_commute hP hQ _ eq i j
+    let v := R r *ᵥ w
+    by_cases hv : v = 0
+    · change (P i * Q j) *ᵥ v = (Q j * P i) *ᵥ v
+      simp [hv]
+    let t : ℝ := ∑ k, Complex.normSq (v k)
+    let c : ℝ := (Real.sqrt t)⁻¹
+    have ht : 0 < t := positive_ray_trace v hv
+    have hc : c ≠ 0 := inv_ne_zero ((Real.sqrt_pos.mpr ht).ne')
+    have scale : ray ((c : ℂ) • v) = ((c*c : ℝ) : ℂ) • ray v := by
+      ext a b
+      simp [ray,Matrix.vecMulVec_apply,Matrix.smul_apply,Complex.ofReal_mul,Pi.smul_apply]
+      ring
+    have normalized : (ray ((c : ℂ) • v)).trace = 1 := by
+      rw [scale,Matrix.trace_smul,ray_trace]
+      change ((c*c : ℝ) : ℂ) * (t : ℂ) = 1
+      norm_cast
+      change (√t)⁻¹ * (√t)⁻¹ * t = 1
+      have h : (√t)⁻¹ * (√t)⁻¹ * (√t)^2 = 1 := by field_simp
+      rwa [Real.sq_sqrt ht.le] at h
+    have same := fixed r ((c : ℂ) • w) (by rw [Matrix.mulVec_smul]; exact normalized)
+    rw [Matrix.mulVec_smul,scale,unread_smul,unread_smul] at same
+    have scalar_ne : ((c*c : ℝ) : ℂ) ≠ 0 := by exact_mod_cast mul_ne_zero hc hc
+    exact individual_vectors_commute hP hQ v
+      ((smul_right_injective (Matrix n n ℂ) scalar_ne) same) i j
   have sumColumns : (∑ r, (P i * Q j) *ᵥ (R r *ᵥ w)) =
     (∑ r, (Q j * P i) *ᵥ (R r *ᵥ w)) := by
     exact Finset.sum_congr rfl fun r _ => column r
   simp only [Matrix.mulVec_mulVec] at sumColumns
   rw [← Matrix.sum_mulVec, ← Matrix.sum_mulVec,
-    ← Matrix.mul_sum, ← Matrix.mul_sum, hR.complete, mul_one, mul_one] at sumColumns
+    ← Matrix.mul_sum, ← Matrix.mul_sum, complete, mul_one, mul_one] at sumColumns
   exact sumColumns
+
+/-- A composition equal to one unread PVM on every density matrix
+has pairwise commuting port projections. -/
+private theorem single_cut_necessary (hP : IsRecordMeasurement P) (hQ : IsRecordMeasurement Q)
+    (hR : IsRecordMeasurement R)
+    (equal : ∀ X : DensityState n, unreadState Q (unreadState P (CStarMatrix.ofMatrix.symm X.1)) =
+      unreadState R (CStarMatrix.ofMatrix.symm X.1)) : ∀ i j, P i * Q j = Q j * P i := by
+  apply commute_if_normalized_port_rays_fixed hP hQ hR.complete
+  intro r w _
+  have eq := agrees_on_ray equal (R r *ᵥ w)
+  rw [ray_of_port r w (hR.selfAdjoint r) (hR.idempotent r) (fun j => hR.orthogonal j r)] at eq
+  exact eq
 
 end
 
@@ -409,7 +442,8 @@ def coordinatePort (i : n) : Matrix n n ℂ := Matrix.single i i 1
 
 def basisPort (W : Matrix n n ℂ) (j : n) : Matrix n n ℂ := ray fun k => W k j
 
-private theorem coordinate_cut (X : Matrix n n ℂ) :
+/-- The computational projectors keep exactly the coordinate diagonal. -/
+theorem coordinate_cut (X : Matrix n n ℂ) :
     unreadState (coordinatePort (n := n)) X = Matrix.diagonal (fun i => X i i) := by
   classical
   ext i j
@@ -645,7 +679,7 @@ private theorem scalar_on_port (hR : IsRecordMeasurement R) (hS : IsRecordMeasur
     obtain ⟨w,rfl⟩ := hv
     apply ray_eigen
     apply fixed_commutes hS (ray (R i *ᵥ w)) _ j
-    rw [← same, ray_of_port i w hR.selfAdjoint (hR.idempotent i) (fun q => hR.orthogonal q i)]
+    rw [← same, ray_of_port i w (hR.selfAdjoint i) (hR.idempotent i) (fun q => hR.orthogonal q i)]
   let T : V →ₗ[ℂ] V := (S j).mulVecLin.restrict fun v hv => by
     obtain ⟨c,hc⟩ := eigen v hv
     change S j *ᵥ v ∈ V
@@ -810,22 +844,146 @@ theorem single_quantum_channel_iff (p : IsRecordMeasurement P) (q : IsRecordMeas
     unfold unreadState R
     exact (Equiv.sum_comp numbering.symm _).symm
 
-/-- Every realization of the composite has exactly the nonzero product
-projectors, regardless of its indexing or its zero ports. -/
+/-- A fixed projective measurement realizes the composition exactly
+when the original cuts commute and its nonzero ports are the nonzero products. -/
 theorem every_realizing_port (p : IsRecordMeasurement P) (q : IsRecordMeasurement Q)
-    (r : IsRecordMeasurement R)
-    (equal : ∀ X : DensityState n, unreadState Q (unreadState P (CStarMatrix.ofMatrix.symm X.1)) =
-      unreadState R (CStarMatrix.ofMatrix.symm X.1)) :
-    ∃ e : {i : ir // R i ≠ 0} ≃ NonzeroPort P Q, ∀ i, jointNonzero P Q (e i) = R i.1 := by
+    (r : IsRecordMeasurement R) :
+    (∀ X : DensityState n, unreadState Q (unreadState P (CStarMatrix.ofMatrix.symm X.1)) =
+      unreadState R (CStarMatrix.ofMatrix.symm X.1)) ↔
+      (∀ i j, P i * Q j = Q j * P i) ∧
+      ∃ e : {i : ir // R i ≠ 0} ≃ NonzeroPort P Q, ∀ i, jointNonzero P Q (e i) = R i.1 := by
   classical
-  have comm := single_cut_necessary p q r equal
-  obtain ⟨s, action⟩ := nonzero_joint_realizes p q comm
-  have pure_eq (v : n → ℂ) : unreadState R (ray v) = unreadState (jointNonzero P Q) (ray v) :=
-    (agrees_on_ray equal v).symm.trans (action (ray v))
-  obtain ⟨e, emits⟩ := match_nonzero_ports r s pure_eq
-  let forget : {j : NonzeroPort P Q // jointNonzero P Q j ≠ 0} ≃ NonzeroPort P Q :=
-    ⟨Subtype.val, fun j => ⟨j,j.2⟩, fun j => Subtype.ext rfl, fun _ => rfl⟩
-  exact ⟨e.trans forget, emits⟩
+  constructor
+  · intro equal
+    have comm := single_cut_necessary p q r equal
+    obtain ⟨s, action⟩ := nonzero_joint_realizes p q comm
+    have pure_eq (v : n → ℂ) : unreadState R (ray v) = unreadState (jointNonzero P Q) (ray v) :=
+      (agrees_on_ray equal v).symm.trans (action (ray v))
+    obtain ⟨e, emits⟩ := match_nonzero_ports r s pure_eq
+    let forget : {j : NonzeroPort P Q // jointNonzero P Q j ≠ 0} ≃ NonzeroPort P Q :=
+      ⟨Subtype.val, fun j => ⟨j,j.2⟩, fun j => Subtype.ext rfl, fun _ => rfl⟩
+    exact ⟨comm,e.trans forget,emits⟩
+  · rintro ⟨comm,e,emits⟩ X
+    let A := CStarMatrix.ofMatrix.symm X.1
+    rw [(nonzero_joint_realizes p q comm).2 A]
+    unfold unreadState
+    have zeroTerms : (∑ i : {j : ir // ¬R j ≠ 0}, R i.1*A*R i.1) = 0 := by
+      apply Finset.sum_eq_zero
+      intro i _
+      simp [not_not.mp i.property]
+    have joined := Fintype.sum_subtype_add_sum_subtype (fun i : ir => R i ≠ 0)
+      (fun i : ir => R i*A*R i)
+    rw [zeroTerms,add_zero] at joined
+    rw [← joined]
+    simpa only [emits] using (Equiv.sum_comp e (fun i => jointNonzero P Q i * A * jointNonzero P Q i)).symm
+
+end
+
+section
+
+open D5.S3.Observer.Conditioning
+open D5.S3.Quantum.Foundation.FiniteKrausChannel.PhyslibLeaf
+
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+private theorem flat_branch_sum (W X : Matrix n n ℂ) :
+    unreadState (basisPort W) (unreadState (coordinatePort (n := n)) X) =
+      ∑ ij : n × n, branch W ij.1 ij.2 * X * (branch W ij.1 ij.2)ᴴ := by
+  classical
+  simp only [unreadState, Matrix.mul_sum, Matrix.sum_mul, Fintype.sum_prod_type]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  have C : (coordinatePort (n := n) i)ᴴ = coordinatePort i := by
+    simp [coordinatePort,Matrix.conjTranspose_single]
+  have Wj : (basisPort W j)ᴴ = basisPort W j := by
+    exact (Matrix.posSemidef_vecMulVec_self_star (fun k => W k j)).isHermitian.eq
+  simp only [branch, Matrix.conjTranspose_mul, C, Wj, mul_assoc]
+
+private theorem choi_rank_kraus_le {κ : Type*} [Fintype κ]
+    (F : Matrix n n ℂ → Matrix n n ℂ) (K : κ → Matrix n n ℂ)
+    (action : ∀ X, F X = ∑ k, K k * X * (K k)ᴴ) :
+    (choi F).rank ≤ Fintype.card κ := by
+  classical
+  let columns : Matrix (n × n) κ ℂ := fun i k => K k i.2 i.1
+  have factor : choi F = columns * columnsᴴ := by
+    ext i j
+    have h := congrFun (congrFun (MatrixMap.choi_of_kraus K) i.swap) j.swap
+    change (MatrixMap.of_kraus K K (Matrix.single i.1 j.1 1)) i.2 j.2 =
+      (∑ k, Matrix.vecMulVec (fun x : n × n => K k x.1 x.2)
+        (fun x : n × n => star (K k x.1 x.2))) i.swap j.swap at h
+    change F (Matrix.single i.1 j.1 1) i.2 j.2 = _
+    rw [action]
+    simp only [MatrixMap.of_kraus, LinearMap.sum_apply, LinearMap.coe_mk, AddHom.coe_mk] at h
+    rw [h,Matrix.sum_apply,Matrix.mul_apply]
+    rfl
+  rw [factor]
+  exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_le_card_width _)
+
+/-- A flat orthonormal basis following coordinate dephasing gives the
+scalar identity action, its full Choi matrix and an optimal Kraus family. -/
+theorem flat_channel_and_kraus [Nonempty n] (W : Matrix n n ℂ)
+    (unitary : W * Wᴴ = 1)
+    (flat : ∀ i j : n, W i j * star (W i j) = (Fintype.card n : ℂ)⁻¹) :
+    let F := fun X => unreadState (basisPort W) (unreadState (coordinatePort (n := n)) X)
+    (∀ X, F X = ((Fintype.card n : ℂ)⁻¹ * X.trace) • (1 : Matrix n n ℂ)) ∧
+    choi F = (Fintype.card n : ℂ)⁻¹ • 1 ∧
+    (choi F).rank = (Fintype.card n)^2 ∧
+    (∀ X, F X = ∑ ij : n × n, branch W ij.1 ij.2 * X * (branch W ij.1 ij.2)ᴴ) ∧
+    ∀ {κ : Type*} [Fintype κ] (K : κ → Matrix n n ℂ),
+      (∀ X, F X = ∑ k, K k * X * (K k)ᴴ) → (Fintype.card n)^2 ≤ Fintype.card κ := by
+  let F := fun X => unreadState (basisPort W) (unreadState (coordinatePort (n := n)) X)
+  have f : ∀ X, F X = ((Fintype.card n : ℂ)⁻¹ * X.trace) • (1 : Matrix n n ℂ) :=
+    flat_composition W unitary flat
+  have choiExact : choi F = (Fintype.card n : ℂ)⁻¹ • 1 := by
+    have law : F = fun X => ((Fintype.card n : ℂ)⁻¹ * X.trace) • 1 := funext f
+    rw [law,identity_choi]
+  have rank : (choi F).rank = (Fintype.card n)^2 := flat_choi_rank W unitary flat
+  refine ⟨f,choiExact,rank,flat_branch_sum W,?_⟩
+  intro κ _ K h
+  exact rank ▸ choi_rank_kraus_le F K h
+
+/-- In dimension greater than one, the flat-basis composite cannot be
+an unread projective measurement on all density states. -/
+theorem flat_not_single_cut (W : Matrix n n ℂ) (dimension : 1 < Fintype.card n)
+    (unitary : W * Wᴴ = 1)
+    (flat : ∀ i j : n, W i j * star (W i j) = (Fintype.card n : ℂ)⁻¹)
+    {ir : Type*} [Fintype ir] {R : ir → Matrix n n ℂ} (r : IsRecordMeasurement R) :
+    ¬ (∀ X : DensityState n,
+      unreadState (basisPort W) (unreadState (coordinatePort (n := n)) (CStarMatrix.ofMatrix.symm X.1)) =
+        unreadState R (CStarMatrix.ofMatrix.symm X.1)) := by
+  classical
+  let _ : Nonempty n := Fintype.card_pos_iff.mp (by omega)
+  intro equal
+  have port : ∃ k, R k ≠ 0 := by
+    by_contra! all_zero
+    have h : (1 : Matrix n n ℂ) = 0 := by rw [← r.complete]; simp [all_zero]
+    exact one_ne_zero h
+  obtain ⟨k,hk⟩ := port
+  have a : ∃ w : n → ℂ, R k *ᵥ w ≠ 0 := by
+    by_contra! h
+    apply hk
+    ext i j
+    have eq := congrFun (h (Pi.single j 1)) i
+    simpa using eq
+  obtain ⟨w,hw⟩ := a
+  have e := agrees_on_ray equal (R k *ᵥ w)
+  rw [ray_of_port k w (r.selfAdjoint k) (r.idempotent k) (fun j => r.orthogonal j k),
+    flat_composition W unitary flat] at e
+  have inv : ((Fintype.card n : ℂ)⁻¹) ≠ 0 := by
+    exact inv_ne_zero (by exact_mod_cast (show Fintype.card n ≠ 0 by omega))
+  have trace : (ray (R k *ᵥ w)).trace ≠ 0 := by
+    rw [ray_trace]
+    exact_mod_cast (positive_ray_trace (R k *ᵥ w) hw).ne'
+  have coeff := mul_ne_zero inv trace
+  have matrixRanks := congrArg Matrix.rank e
+  rw [Matrix.rank_smul_of_mem_nonZeroDivisors _ (mem_nonZeroDivisors_iff_ne_zero.mpr coeff),
+    Matrix.rank_one] at matrixRanks
+  have rankOne := Matrix.rank_vecMulVec_le (R k *ᵥ w) (star (R k *ᵥ w))
+  change (ray (R k *ᵥ w)).rank ≤ 1 at rankOne
+  exact (not_le_of_gt dimension) (matrixRanks.trans_le rankOne)
 
 end
 
