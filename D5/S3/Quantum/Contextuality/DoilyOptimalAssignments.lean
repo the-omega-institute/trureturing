@@ -1,7 +1,7 @@
 /- GID: D5/S3/Quantum/Contextuality/DoilyOptimalAssignments
    generality: I
    mirror-B: D5/B/S3/Quantum/Contextuality/DoilyOptimalAssignments
-   mirror-E: none
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: The grid parity checks classify all mismatch vectors and all optimal valuations. -/
