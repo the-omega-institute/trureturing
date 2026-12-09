@@ -263,7 +263,7 @@ jobs:
           if-no-files-found: error
 
   history-project-plan:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-report-seed-admission-1c607bcf-native-prepare-park-configured-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-report-seed-admission-1c607bcf-native-prepare-park-configured-interfaces-tests'
     permissions:
       contents: read
     outputs:
@@ -346,7 +346,7 @@ jobs:
 
   history-arm-make:
     name: make-history-readers-fixed (${{ matrix.runner }}, ${{ matrix.case }})
-    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-report-seed-admission-1c607bcf-native-prepare-park-configured-tests'
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-report-seed-admission-1c607bcf-native-prepare-park-configured-interfaces-tests'
     permissions:
       contents: read
       actions: read
