@@ -4,6 +4,8 @@ import json
 import os
 import platform
 import re
+import resource
+import runpy
 import shutil
 import signal
 import subprocess
@@ -68,6 +70,18 @@ subprocess.run(["mise", "-C", "Meta/local-ci-paths", "exec", "http:chrono-ci", "
                 "-C", os.getcwd(), "chrono-ci", "worktree-paths", base, paths], check=True, env=env)
 assert sorted(p.decode() for p in paths.read_bytes().split(b"\0") if p) == sorted(expected["paths"])
 os.environ.update(CI_EXPECTED_BASE=base, CI_CHANGED_PATHS_FILE=str(paths))
+assert os.environ['LEAN_NUM_THREADS'] == '1'
+result['worker_environment'] = {'LEAN_NUM_THREADS': os.environ['LEAN_NUM_THREADS']}
+def machine():
+    readings = {}
+    for field in ('hw.logicalcpu', 'hw.memsize', 'vm.swapusage'):
+        readings[field] = subprocess.check_output(['sysctl','-n',field],text=True).strip()
+    readings['vm_stat'] = subprocess.check_output(['vm_stat'],text=True)
+    readings['child_maxrss'] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    return readings
+result['machine_before'] = machine()
+material = runpy.run_path(str(Path(__file__).with_name('materials.py')))
+watcher = material['begin'](Path.cwd(), out)
 start = time.monotonic()
 deadline = start + budget
 try:
@@ -78,14 +92,14 @@ try:
     assert result["after_prepare"]["mathlib"] > 0
     assert result["after_prepare"]["host"] == result["after_prepare"]["reg"] == 0
     code = run("consumer", original)
-    if code:
-        raise SystemExit(code)
     combined = "\n".join((out / ("consumer." + suffix)).read_text(errors="replace") for suffix in ("stdout", "stderr"))
     matches = re.findall(r"(?m)^Portable consumer targets \((\d+)\): (.+?)$", combined)
     assert len(matches) == 1
     n, names = matches[0]
     assert int(n) == len(expected["targets"]) == 138 and names.split() == expected["targets"]
     result["targets"] = names.split()
+    if code:
+        raise SystemExit(code)
     result["audited_modules"] = int(re.search(r"Dual compilation and exported declarations checked: (\d+) modules", combined)[1])
     result["declaration_audits"] = [int(s) for s in re.findall(r"Measured official axiom dependencies for (\d+) declarations", combined)]
     source = Path(".lake/build/omega-checks/selected-official-axioms.json")
@@ -95,6 +109,7 @@ try:
 finally:
     result["elapsed_seconds"] = time.monotonic() - start
     result["final_status"] = git("status", "--porcelain")
-    result["monolith_materials"] = [p for p in ("tools","Meta/tools-release.json","build/tools-releases") if Path(p).exists()]
+    result['machine_after'] = machine()
+    result['material_failures'] = material['finish'](watcher, out, expected['aggregate_digests'])
     record()
-    assert not result["final_status"] and not result["monolith_materials"]
+    assert not result["final_status"] and not result["material_failures"]

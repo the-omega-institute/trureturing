@@ -1,4 +1,4 @@
-name: Retired Omega consumer dependency recovery
+name: Measure the retired macOS Omega consumer with its production Lean thread setting
 on: workflow_dispatch
 permissions:
   contents: read
@@ -10,11 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: ubuntu-24.04-arm
-            cache: natural
           - runner: macos-26
-            cache: natural
-          - runner: ubuntu-24.04-arm
             cache: empty
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 145
@@ -89,6 +85,7 @@ jobs:
           CACHE_MODE: ${{ matrix.cache }}
           MATCHED_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          LEAN_NUM_THREADS: '1'
           STRATALINT_ACCEPT_COLD_BUILD: '1'
           MISE_ACTIVATE_AGGRESSIVE: '1'
         run: python3 -I -B "$RUNNER_TEMP/omega-cold-probe/measure.py"
