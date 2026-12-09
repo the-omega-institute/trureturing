@@ -26,6 +26,17 @@ def restore_report_triplets(out, row, folder, expected):
     missing_file = '.lake/build/reg/lib/lean/Reg/D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedActualCapPenalty.olean'
     assert missing_file in interfaces
     assert len(interfaces) > 0 and all(safe_output(path).suffix not in ('.so','.dylib','.o') for path in interfaces)
+    checkpoint_files = set(checkpoint['files'])
+    stems = {path.removesuffix('.olean') for path in interfaces if path.endswith('.olean')}
+    # Read the native classifier's full compiler provenance from the same source and batch as each extra interface.
+    traces = {stem+'.trace' for stem in stems if stem+'.trace' in checkpoint_files}
+    assert '.lake/build/reg/lib/lean/Reg/D5/S3/Analytic/WalshVarianceTradeoff.trace' in traces
+    # Other compiler traces can come from the installed published cache. Never replace those without their interface.
+    input_hashes = {path+'.hash' for path in interfaces if path+'.hash' in checkpoint_files}
+    row['compiler_trace_inputs'] = dict(count=len(traces), hashes=len(input_hashes), missing='.lake/build/reg/lib/lean/Reg/D5/S3/Analytic/WalshVarianceTradeoff.trace',
+        paths_sha256=hashlib.sha256(('\n'.join(sorted(traces | input_hashes))+'\n').encode()).hexdigest(),
+        source=origin)
+    selected.update(traces | input_hashes)
     selected.update(interfaces)
     row['lean_interface_inputs'] = dict(count=len(interfaces), missing=missing_file,
         source=origin, paths_sha256=hashlib.sha256(('\n'.join(sorted(interfaces))+'\n').encode()).hexdigest())
@@ -46,6 +57,7 @@ def restore_report_triplets(out, row, folder, expected):
         while process.stdout.read(1024 * 1024):
             pass
         assert process.wait() == 0 and not pending
+    assert safe_output('.lake/build/reg/lib/lean/Reg/D5/S3/Analytic/WalshVarianceTradeoff.trace').is_file()
     assert safe_output(missing_file).is_file()
     packed.unlink()
     row["report_triplets"] = dict(artifact=expected["artifact"], zip_sha256=expected["digest"],
