@@ -11,8 +11,9 @@ internal sealed class ConeAddressCharacterGramDocument : IScribeDocumentDefiniti
         H("The character Gram and its physical adjoints"),
         Blocks(
             Entry("orthogonal-character-basis", "The rational character basis", "character_basis_orthogonal",
-                "Use the same four sign characters on both antipodally matched copies of the "
-                + "tetrahedron. Their half-weighted sign columns form an orthogonal rational basis."),
+                "Label the even-sign tetrahedron by (u,v,u+v) in binary sign coordinates. Add the "
+                + "side label to all three signs for its antipode. The four half-weighted sign "
+                + "characters on each side form an orthogonal rational basis."),
             Entry("matched-character-pairing", "Pairings of all four characters", "phase_fixed_character_pairing",
                 "Use the twelve-copy rational code Gram with entries 1, 64/729, 1/729, and 0 "
                 + "at Hamming distances zero through three. Distinct characters pair to zero. "
@@ -20,10 +21,18 @@ internal sealed class ConeAddressCharacterGramDocument : IScribeDocumentDefiniti
             Entry("two-gram-blocks", "Trivial and nontrivial blocks", "twelve_copy_blocks",
                 "The trivial block has diagonal 732 and off-diagonal 192. Each nontrivial block "
                 + "has diagonal 728 and off-diagonal minus 64, with the same overall factor 1/729."),
-            Entry("physical-gram-adjoint", "Adjoints on the character blocks", "phase_fixed_adjoint",
-                "If H is the unscaled two-by-two block, the pairing determines the adjoint as "
-                + "the inverse of H times the transpose of the operator times H. The factor 1/729 "
-                + "cancels. This is the Gram-adjoint part of "
+            Entry("cone-translation-character-blocks", "Character blocks of the cone commutant",
+                "commutant_fourier_blocks_iff",
+                "Each translation of the two corner bits acts by its character signs. The four "
+                + "characters are distinct, so commuting with every translation is equivalent to "
+                + "having no entries between different characters."),
+            Entry("physical-gram-adjoint", "The physical adjoint on the cone commutant",
+                "commutant_adjoint_iff",
+                "The physical Gram becomes the four blocks above, with common factor 1/729. "
+                + "The determinants of the two unscaled block types are 498960 and 525888. For "
+                + "commutant operators the adjoint equation holds exactly when each corresponding "
+                + "block is the inverse Gram times the transposed operator block times the Gram. "
+                + "This gives the adjoint criterion in "
                 + "https://github.com/the-omega-institute/trureturing-requests/issues/1536."))));
 
     private static DocumentBlock Entry(string id, string title, string name, string explanation) =>
