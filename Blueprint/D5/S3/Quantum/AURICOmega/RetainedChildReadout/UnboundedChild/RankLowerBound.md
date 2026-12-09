@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/Ra
 
 *Commentary.*
 
-The source factors have a common nonzero pair sum, a plus sum scaled by 4k/(2k+1), and zero trace between paired factors. A positive semidefinite family with the same Gram data and individual ranks at most h then satisfies k+1 ≤ h. The trace identity on the support forces its dimension to be a positive multiple of 2k+1.
+The Hermitian source factors have a common nonzero pair sum, a plus sum equal to 4k/(2k+1) times that pair sum, and zero trace pairing within each pair. A positive semidefinite family with the same Gram data and individual ranks at most h then satisfies k+1 ≤ h. The trace identity on the support forces its dimension to be a positive multiple of 2k+1.
 
 ## References
 
