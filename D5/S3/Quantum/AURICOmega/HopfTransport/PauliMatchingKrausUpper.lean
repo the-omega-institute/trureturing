@@ -58,14 +58,59 @@ private theorem pointwise_minimum_cut (p r : Fin 4 → ℝ) (axis : Fin 4) :
 private def wordCost (cut : Finset (Fin 4)) (shiftDifference left : Fin 4) : ℕ :=
   (if left ∈ cut then 1 else 0) + (if left ^^^ shiftDifference ∈ cut then 0 else 1)
 
+private theorem xor_eq_iff_eq_xor (i e x : Fin 4) :
+    i ^^^ e = x ↔ i = x ^^^ e := by
+  constructor
+  · intro h
+    rw [← h, xor_involutive]
+  · intro h
+    rw [h, xor_involutive]
+
+private theorem xor_ne_self {e : Fin 4} (he : e ≠ 0) (i : Fin 4) :
+    i ^^^ e ≠ i := by
+  intro h
+  apply he
+  rw [← xor_left_inv i e, h, Fin.xor_self]
+
 private theorem target_word_cost : ∀ (cut : Finset (Fin 4)) (i : Fin 4),
-    wordCost cut 0 i = 1 := by decide
+    wordCost cut 0 i = 1 := by
+  intro cut i
+  by_cases hi : i ∈ cut <;> simp [wordCost, hi]
 
 private theorem singleton_or_complement_cost :
     ∀ (cut : Finset (Fin 4)), (cut.card = 1 ∨ cut.card = 3) →
     ∀ e : Fin 4, e ≠ 0 → ∃ free : Fin 4,
       ∀ i : Fin 4, wordCost cut e i =
-        if i = free then 0 else if i = (free ^^^ e) then 2 else 1 := by decide
+        if i = free then 0 else if i = (free ^^^ e) then 2 else 1 := by
+  intro cut hcard e he
+  rcases hcard with hsingle | hcomplement
+  · obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp hsingle
+    refine ⟨a ^^^ e, fun i => ?_⟩
+    simp only [wordCost, Finset.mem_singleton, xor_eq_iff_eq_xor, xor_involutive]
+    by_cases hfree : i = a ^^^ e
+    · subst i
+      simp [xor_ne_self he a]
+    · by_cases hi : i = a
+      · subst i
+        simp [Ne.symm (xor_ne_self he a)]
+      · simp [hfree, hi]
+  · have hsingle : cutᶜ.card = 1 := by
+      rw [Finset.card_compl, hcomplement, Fintype.card_fin]
+    obtain ⟨a, ha⟩ := Finset.card_eq_one.mp hsingle
+    have hmem (i : Fin 4) : i ∈ cut ↔ i ≠ a := by
+      have h := Finset.ext_iff.mp ha i
+      simpa only [Finset.mem_compl, Finset.mem_singleton, not_not] using not_congr h
+    refine ⟨a, fun i => ?_⟩
+    have htrans : i ^^^ e ∈ cut ↔ i ≠ a ^^^ e :=
+      (hmem (i ^^^ e)).trans (not_congr (xor_eq_iff_eq_xor i e a))
+    simp only [wordCost, hmem i, htrans]
+    by_cases hfree : i = a
+    · subst i
+      simp [Ne.symm (xor_ne_self he a)]
+    · by_cases hi : i = a ^^^ e
+      · subst i
+        simp [xor_ne_self he a]
+      · simp [hfree, hi]
 
 private theorem two_element_cut_cost :
     ∀ (cut : Finset (Fin 4)), cut.card = 2 →
@@ -73,7 +118,65 @@ private theorem two_element_cut_cost :
       (∀ i : Fin 4, wordCost cut v i = 1) ∧
       ∀ e : Fin 4, e ≠ 0 → e ≠ v → ∃ free : Fin 4,
         ∀ i : Fin 4, wordCost cut e i =
-          if i = free ∨ i = (free ^^^ v) then 0 else 2 := by decide
+          if i = free ∨ i = (free ^^^ v) then 0 else 2 := by
+  intro cut hcard
+  obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp hcard
+  let cut : Finset (Fin 4) := {a,b}
+  let v := a ^^^ b
+  have hav : a ^^^ v = b := xor_left_inv a b
+  have hbv : b ^^^ v = a := by rw [← hav, xor_involutive]
+  have hv : v ≠ 0 := by
+    intro h
+    rw [h, Fin.xor_zero] at hav
+    exact hab hav
+  have hinvariant (i : Fin 4) : i ^^^ v ∈ cut ↔ i ∈ cut := by
+    simp only [cut, Finset.mem_insert, Finset.mem_singleton, xor_eq_iff_eq_xor, hav, hbv, or_comm]
+  refine ⟨v, hv, ?_, ?_⟩
+  · intro i
+    change wordCost cut v i = 1
+    by_cases hi : i ∈ cut <;> simp [wordCost, hinvariant i, hi]
+  · intro e he hev
+    have hdisplace (i : Fin 4) (hi : i ∈ cut) : i ^^^ e ∉ cut := by
+      simp only [cut, Finset.mem_insert, Finset.mem_singleton] at hi ⊢
+      rcases hi with hi | hi
+      · rw [hi]
+        rintro (h | h)
+        · exact xor_ne_self he a h
+        · exact hev ((xor_left_inv a e).symm.trans (congrArg (fun x => a ^^^ x) h))
+      · rw [hi]
+        rintro (h | h)
+        · have hab' : a ^^^ e = b := ((xor_eq_iff_eq_xor b e a).mp h).symm
+          exact hev ((xor_left_inv a e).symm.trans (congrArg (fun x => a ^^^ x) hab'))
+        · exact xor_ne_self he b h
+    have htranslated : cut.map (xorOrder e).toEmbedding = cutᶜ := by
+      apply Finset.eq_of_subset_of_card_le
+      · intro i hi
+        obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hi
+        exact Finset.mem_compl.mpr (hdisplace j hj)
+      · rw [Finset.card_map, Finset.card_compl, Fintype.card_fin]
+        simp only [cut, Finset.card_pair hab]
+        omega
+    have hflip (i : Fin 4) : i ∉ cut ↔ i ^^^ e ∈ cut := by
+      rw [← Finset.mem_compl, ← htranslated, Finset.mem_map]
+      constructor
+      · rintro ⟨j, hj, rfl⟩
+        simpa only [show ∀ j : Fin 4, (xorOrder e).toEmbedding j = j ^^^ e from fun _ => rfl,
+          xor_involutive] using hj
+      · intro hi
+        exact ⟨i ^^^ e, hi, xor_involutive e i⟩
+    have hpair : (a ^^^ e) ^^^ v = b ^^^ e := by
+      have hpow : (4 : ℕ) = 2 ^ 2 := rfl
+      rw [Fin.xor_assoc hpow, Fin.xor_comm e v, ← Fin.xor_assoc hpow, hav]
+    refine ⟨a ^^^ e, fun i => ?_⟩
+    have hfree : i ∉ cut ↔ i = a ^^^ e ∨ i = (a ^^^ e) ^^^ v := by
+      rw [hflip, hpair]
+      simp only [cut, Finset.mem_insert, Finset.mem_singleton, xor_eq_iff_eq_xor]
+    change wordCost cut e i = if i = a ^^^ e ∨ i = (a ^^^ e) ^^^ v then 0 else 2
+    simp only [wordCost, ← hfree]
+    by_cases hi : i ∈ cut
+    · have hj : i ^^^ e ∉ cut := hdisplace i hi
+      simp [hi, hj]
+    · simp [hi, (hflip i).mp hi]
 
 private theorem xor_cancel_middle : ∀ a b t : Fin 4,
     a ^^^ ((a ^^^ b) ^^^ t) = b ^^^ t := by decide

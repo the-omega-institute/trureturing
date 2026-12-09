@@ -226,8 +226,9 @@ private theorem matchingCap_le_cut (p r : Fin 4 → ℝ) (t : Fin 4) (hr : (∑ 
       simp
       ring
 
-/-- An actual canonical CPTP channel reaches the singleton radical lower bound
-against the cap for its exact measured signed local laws. -/
+/-- For any supplied CPTP channel, the canonical Pauli table supplies the
+marginals of its Kraus weights. The same Kraus representation gives the
+channel's measured singlet Born scores. -/
 private theorem canonical_matching_data (channel : QuantumChannel (QubitIndex 2) (QubitIndex 2)) :
     let Λ := matrixOfChannel channel
     ∃ K : (QubitIndex 2 × QubitIndex 2) → PairMatrix,

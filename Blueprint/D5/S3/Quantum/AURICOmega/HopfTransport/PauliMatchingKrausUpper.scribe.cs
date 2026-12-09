@@ -22,7 +22,7 @@ internal sealed class PauliMatchingKrausUpperDocument : IScribeDocumentDefinitio
                     Paragraph(Text(
                         "Select the smaller marginal at each label and split the resulting cut penalty "
                         + "by Bell displacement. Singleton cuts and their complements reduce to the "
-                        + "sharp scalar ellipse bound. Two-element cuts give 9/16, and empty or full "
+                        + "sharp scalar ellipse bound. Two-element cuts give an upper bound of 9/16. Empty or full "
                         + "cuts give a nonpositive difference."))),
                 DescribeRole.Theorem)),
         []));
