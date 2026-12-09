@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Quantum/Measurement/Dephasing/PellMixedMemoryGate/Station
 
 *Commentary.*
 
-When b squared minus twice a squared equals one, the entropy of the state with t = a/b is exactly one over twice b squared.
+When b squared minus twice a squared equals one, the state with t = a/b is a positive semidefinite trace-one matrix. Its entropy is exactly one over twice b squared.
 
 [Book proof in English](https://books.trureturing.org/omega-unification/en/appendix-g-prototile-observer-readouts.html#mirror-arc-qomega-half-catalyst) · [Book proof in Chinese](https://books.trureturing.org/omega-unification/zh/appendix-g-prototile-observer-readouts.html#mirror-arc-qomega-half-catalyst) · [Formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1432#issuecomment-7407822096)
 
