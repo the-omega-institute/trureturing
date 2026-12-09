@@ -33,15 +33,11 @@ private theorem first (x : A) (i : ℕ) : (iter x i).1=iter x.1 i := by
   | zero => rfl
   | succ i ih => change 4*(iter x i).1-1=4*iter x.1 i-1; rw [ih]
 
-theorem collision {m : ℕ} {f g : Chain m} (c : Fin m) (hf : fits f) (hg : fits g)
-    (ok : projects (splice c (read f) (read g))) : (mass (f 0)).1=(mass (g 0)).1 := by
-  obtain ⟨q,hq,eq⟩ := ok
-  have link := congrArg Prod.fst (hq.2.1 c)
-  change (q c.castSucc (slack 47)).1+(q c.succ (coord 0 2)).1=1 at link
+theorem glue_collision {m : ℕ} {f g : Chain m} (c : Fin m) (hf : fits f) (hg : fits g)
+    (link : (f c.castSucc (slack 47)).1+(g c.succ (coord 0 2)).1=1) :
+    (mass (f 0)).1=(mass (g 0)).1 := by
   have right := congrArg Prod.fst (hg.2.1 c)
   change (g c.castSucc (slack 47)).1+(g c.succ (coord 0 2)).1=1 at right
-  rw [eq,eq] at link
-  simp [splice,read] at link
   have p := congrArg Prod.fst (ports (hf.1 c.castSucc)).2.2.2
   have q := congrArg Prod.fst (ports (hg.1 c.castSucc)).2.2.2
   change (f c.castSucc (slack 47)).1=4*(mass (f c.castSucc)).1-1 at p
@@ -52,6 +48,15 @@ theorem collision {m : ℕ} {f g : Chain m} (c : Fin m) (hf : fits f) (hg : fits
   change iter (mass (f 0)).1 c.val=iter (mass (g 0)).1 c.val
   simp only [Fin.val_castSucc] at p q
   linarith only [link,right,p,q]
+
+theorem collision {m : ℕ} {f g : Chain m} (c : Fin m) (hf : fits f) (hg : fits g)
+    (ok : projects (splice c (read f) (read g))) : (mass (f 0)).1=(mass (g 0)).1 := by
+  obtain ⟨q,hq,eq⟩ := ok
+  apply glue_collision c hf hg
+  have link := congrArg Prod.fst (hq.2.1 c)
+  change (q c.castSucc (slack 47)).1+(q c.succ (coord 0 2)).1=1 at link
+  rw [eq,eq] at link
+  simpa [splice,read] using link
 
 open scoped Classical in
 theorem identity_minor {m D N : ℕ} (c : Fin m) (k : Fin N → ℤ)
