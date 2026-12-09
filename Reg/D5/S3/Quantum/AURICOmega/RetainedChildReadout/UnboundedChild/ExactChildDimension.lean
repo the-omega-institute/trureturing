@@ -47,4 +47,37 @@ noncomputable def source : Registration arena (type_of% (@no_uniform_child_dimen
     rintro ⟨⟩
     exact ⟨(), 0, 1, budgets_change_reading⟩
 
+noncomputable def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@no_uniform_child_dimension) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.no_uniform_child_dimension.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.ExactChildDimension.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ h k =>
+    DensityAttainable (H := Fin h) (fun a b => (rationalTable k a b : ℝ))) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.ExactChildDimension
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["arg", "arg", "body", "body"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.ExactChildDimension
