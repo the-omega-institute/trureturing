@@ -6,13 +6,6 @@
    utility: none
    digest: Infinitely many pairs of integer polynomials have fixed Legendre character-sum difference one at every odd prime. -/
 
-/-
-proof_shape: result: content
-escape_witness: The injective powers-of-two construction in result, using the
-nonzero-shift identity shift_pair on its membership proof path.
-admission_basis: open-problem-resolution (#13770, Proved)
--/
-
 import D5.S3.ArithSums.ZhangCharacterSumDifferenceRefutation
 
 /-! Zhang's Question (B) appears in equation (2) on printed page 3.
