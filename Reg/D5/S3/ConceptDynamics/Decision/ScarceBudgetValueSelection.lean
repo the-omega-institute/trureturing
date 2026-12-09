@@ -227,46 +227,53 @@ def scarcePair_audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 #print axioms scarcePair_family
 #print axioms scarcePair_audit
 
-abbrev miss_arena : Arena where
+abbrev result_arena : Arena where
   signature := signature
   Law R := ∀ {T : Type u} (cost : T → ℕ) (budget : ℕ),
-    R.readout () ()
-      (∀ valuations : Set (T → ℕ), valuations.Finite →
-        {bundle : Finset T |
-          (∃ value, UniqueBest (Affordable cost budget) value bundle) ∧
-            ∀ value ∈ valuations,
-              ¬UniqueBest (Affordable cost budget) value bundle}.Infinite)
-      ({target | cost target = 0}.Finite ∧ {target | cost target ≤ budget}.Infinite)
+    (∀ bundle : Finset T, Maximal (Affordable cost budget) bundle ↔
+        UniqueBest (Affordable cost budget) (indicatorValue bundle) bundle) ∧
+      (∀ panel : Finset (T → ℕ),
+        {bundle : Finset T | ∃ value ∈ panel,
+            UniqueBest (Affordable cost budget) value bundle}.Finite ∧
+          {bundle : Finset T | ∃ value ∈ panel,
+            UniqueBest (Affordable cost budget) value bundle}.ncard ≤ panel.card) ∧
+      R.readout () ()
+        (∃ left right : Finset T, left ≠ right ∧
+          Maximal (Affordable cost budget) left ∧ Maximal (Affordable cost budget) right)
+        ({t | cost t = 0}.Finite ∧
+          ¬∃ bundle : Finset T, Affordable cost budget bundle ∧
+            ∀ t, cost t ≤ budget → t ∈ bundle) ∧
+      ((∀ panel : Finset (T → ℕ), ∃ bundle : Finset T,
+          UniqueBest (Affordable cost budget) (indicatorValue bundle) bundle ∧
+            ∀ value ∈ panel, ¬UniqueBest (Affordable cost budget) value bundle) ↔
+        {t | cost t = 0}.Finite ∧ ∀ listed : Finset T, ∃ t, t ∉ listed ∧ cost t ≤ budget)
 
-private theorem miss_rejected_law : ¬ miss_arena.{u}.Law rejected := by
+private theorem result_rejected_law : ¬ result_arena.{u}.Law rejected := by
   intro h
-  exact h (T := PUnit) (fun _ => 0) 0
+  exact (h (T := PUnit) (fun _ => 0) 0).2.2.1
 
-def miss_family :
-    Registration miss_arena.{u}
-      (type_of% @finite_valuations_miss_infinitely_many_uniqueBest_iff.{u}) where
+def result_family :
+    Registration result_arena.{u} (type_of% @result.{u}) where
   actual := actual
   bridge := Iff.rfl
-  variation :=
-    ⟨@finite_valuations_miss_infinitely_many_uniqueBest_iff.{u}, rejected, miss_rejected_law⟩
+  variation := ⟨@result.{u}, rejected, result_rejected_law⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
-    miss_arena.Law actual rejected miss_rejected_law
+    result_arena.Law actual rejected result_rejected_law
   dependence := dependence
 
-def miss_audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@finite_valuations_miss_infinitely_many_uniqueBest_iff.{u})
-    (Realization signature) Type Unit where
+def result_audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@result.{u}) (Realization signature) Type Unit where
   unitName :=
-    .str (.str `D5.S3.ConceptDynamics.Decision.ScarceBudgetValueSelection
-      "finite_valuations_miss_infinitely_many_uniqueBest_iff") "__information_unit"
-  realizationName := `Reg.D5.S3.ConceptDynamics.Decision.ScarceBudgetValueSelection.miss_family
+    .str (.str `D5.S3.ConceptDynamics.Decision.ScarceBudgetValueSelection "result")
+      "__information_unit"
+  realizationName := `Reg.D5.S3.ConceptDynamics.Decision.ScarceBudgetValueSelection.result_family
   realizationSource := none
   generated := false
-  arena := .source ⟨miss_arena⟩
-  objectArena := .source ⟨miss_arena⟩
+  arena := .source ⟨result_arena⟩
+  objectArena := .source ⟨result_arena⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source miss_arena ⟨miss_family⟩
+  realization := .source result_arena ⟨result_family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature (fun _ _ left right => left ↔ right) (fun e => nomatch e))
@@ -279,7 +286,7 @@ def miss_audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "fn", "fn"]
+      path := #["body", "body", "body", "arg", "arg", "fn", "arg", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -288,7 +295,7 @@ def miss_audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   familyRecord := none
   options := #[]
 
-#print axioms miss_family
-#print axioms miss_audit
+#print axioms result_family
+#print axioms result_audit
 
 end Reg.D5.S3.ConceptDynamics.Decision.ScarceBudgetValueSelection

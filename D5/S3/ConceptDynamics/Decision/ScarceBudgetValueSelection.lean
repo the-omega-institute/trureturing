@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Maximal bundles are exactly unique valuation optima, never exhausted by finitely many. -/
+   digest: Maximal bundles are indicator optima; finite panels miss one iff targets escape. -/
 
 module
 
@@ -12,6 +12,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Set.Card
 public import Mathlib.Data.Set.Finite.Lattice
 public import Mathlib.Order.Preorder.Finite
 
@@ -27,7 +28,8 @@ Library-search audit trail:
 * Pinned Mathlib has no knapsack, revealed-preference or weighted-optimum packaging.
   It supplies `Maximal`, `Set.Finite.exists_maximalFor'` (used for the maximal
   extension), `Finset.sum_le_sum_of_subset`, `Finset.sum_ite_mem`, `Finset.sum_pair`,
-  `Set.Infinite.exists_notMem_finset`, `Set.Finite.biUnion` and `Set.Infinite.sdiff`.
+  `Set.Infinite.exists_notMem_finset`, `Set.Finite.biUnion`, `Set.ncard_le_ncard`,
+  `Set.ncard_image_le` and `Set.ncard_coe_finset`.
 -/
 
 set_option autoImplicit false
@@ -248,61 +250,135 @@ private theorem uniqueBest_unique {Feasible : Finset T → Prop} {value : T → 
     lt_asymm (leftBest.2 right rightBest.1 (Ne.symm distinct))
       (rightBest.2 left leftBest.1 distinct)
 
-/-- Every finite set of valuations misses infinitely many bundles that are the
-unique best affordable bundle of some valuation exactly when free targets are
-finite and infinitely many targets are affordable on their own. -/
-theorem finite_valuations_miss_infinitely_many_uniqueBest_iff
-    (cost : T → ℕ) (budget : ℕ) :
-    (∀ valuations : Set (T → ℕ), valuations.Finite →
-        {bundle : Finset T |
-          (∃ value, UniqueBest (Affordable cost budget) value bundle) ∧
-            ∀ value ∈ valuations,
-              ¬UniqueBest (Affordable cost budget) value bundle}.Infinite) ↔
-      {target | cost target = 0}.Finite ∧ {target | cost target ≤ budget}.Infinite := by
+/-- A finite panel of valuations selects finitely many unique best bundles, at most
+one per valuation. -/
+private theorem selected_finite_ncard_le (Feasible : Finset T → Prop)
+    (panel : Finset (T → ℕ)) :
+    {bundle : Finset T | ∃ value ∈ panel, UniqueBest Feasible value bundle}.Finite ∧
+      {bundle : Finset T | ∃ value ∈ panel, UniqueBest Feasible value bundle}.ncard ≤
+        panel.card := by
   classical
-  constructor
-  · intro miss
-    have bestInfinite := miss ∅ Set.finite_empty
-    refine ⟨Set.not_infinite.mp fun freeInfinite => ?_, fun frontierFinite => ?_⟩
-    · refine bestInfinite (Set.finite_empty.subset ?_)
-      rintro bundle ⟨⟨value, best⟩, _⟩
-      exact not_maximal_affordable_of_free_infinite cost budget freeInfinite bundle
-        ((maximal_iff_uniqueBest_indicatorValue _ bundle).2.mpr ⟨value, best⟩)
-    · refine bestInfinite
-        ((frontierFinite.toFinset.powerset : Set (Finset T)).toFinite.subset ?_)
-      rintro bundle ⟨⟨_, best⟩, _⟩
-      refine Finset.mem_coe.mpr (Finset.mem_powerset.mpr fun target mem => ?_)
-      exact frontierFinite.mem_toFinset.mpr
-        (le_trans (Finset.single_le_sum_of_canonicallyOrdered mem) best.1)
-  · rintro ⟨freeFinite, frontierInfinite⟩ valuations valuationsFinite
-    have pickedFinite :
-        (⋃ value ∈ valuations,
-          {bundle | UniqueBest (Affordable cost budget) value bundle}).Finite :=
-      valuationsFinite.biUnion fun _ _ =>
-        Set.Subsingleton.finite fun _ leftBest _ rightBest =>
-          uniqueBest_unique leftBest rightBest
-    have bestInfinite :
-        {bundle : Finset T |
-          ∃ value, UniqueBest (Affordable cost budget) value bundle}.Infinite := by
-      intro bestFinite
-      refine frontierInfinite
-        ((bestFinite.biUnion fun bundle _ => bundle.finite_toSet).subset ?_)
-      intro target affordableTarget
+  let pick : (T → ℕ) → Finset T := fun value =>
+    if exists_best : ∃ bundle, UniqueBest Feasible value bundle then
+      exists_best.choose
+    else ∅
+  have cover :
+      {bundle : Finset T | ∃ value ∈ panel, UniqueBest Feasible value bundle} ⊆
+        pick '' (panel : Set (T → ℕ)) := by
+    rintro bundle ⟨value, mem, best⟩
+    have exists_best : ∃ bundle, UniqueBest Feasible value bundle := ⟨bundle, best⟩
+    refine ⟨value, mem, ?_⟩
+    simp only [pick, exists_best, ↓reduceDIte]
+    exact uniqueBest_unique exists_best.choose_spec best
+  have imageFinite := panel.finite_toSet.image pick
+  refine ⟨imageFinite.subset cover, ?_⟩
+  calc _ ≤ (pick '' (panel : Set (T → ℕ))).ncard := Set.ncard_le_ncard cover imageFinite
+    _ ≤ (panel : Set (T → ℕ)).ncard := Set.ncard_image_le panel.finite_toSet
+    _ = panel.card := Set.ncard_coe_finset panel
+
+/-- Valuation selection under a budget. A bundle is maximal affordable exactly when
+its indicator valuation makes it the unique best affordable bundle; a finite panel of
+valuations selects finitely many bundles, at most one per valuation; two distinct
+maximal affordable bundles exist exactly when free targets are finite and no
+affordable bundle holds every target affordable on its own; and every finite panel
+misses some bundle selected by its own indicator valuation exactly when free targets
+are finite and every finite list omits some target affordable on its own. -/
+theorem result (cost : T → ℕ) (budget : ℕ) :
+    (∀ bundle : Finset T, Maximal (Affordable cost budget) bundle ↔
+        UniqueBest (Affordable cost budget) (indicatorValue bundle) bundle) ∧
+      (∀ panel : Finset (T → ℕ),
+        {bundle : Finset T | ∃ value ∈ panel,
+            UniqueBest (Affordable cost budget) value bundle}.Finite ∧
+          {bundle : Finset T | ∃ value ∈ panel,
+            UniqueBest (Affordable cost budget) value bundle}.ncard ≤ panel.card) ∧
+      ((∃ left right : Finset T, left ≠ right ∧
+          Maximal (Affordable cost budget) left ∧ Maximal (Affordable cost budget) right) ↔
+        {t | cost t = 0}.Finite ∧
+          ¬∃ bundle : Finset T, Affordable cost budget bundle ∧
+            ∀ t, cost t ≤ budget → t ∈ bundle) ∧
+      ((∀ panel : Finset (T → ℕ), ∃ bundle : Finset T,
+          UniqueBest (Affordable cost budget) (indicatorValue bundle) bundle ∧
+            ∀ value ∈ panel, ¬UniqueBest (Affordable cost budget) value bundle) ↔
+        {t | cost t = 0}.Finite ∧ ∀ listed : Finset T, ∃ t, t ∉ listed ∧ cost t ≤ budget) := by
+  classical
+  refine ⟨fun bundle => (maximal_iff_uniqueBest_indicatorValue _ bundle).1,
+    selected_finite_ncard_le _, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+  · rintro ⟨left, right, distinct, leftMaximal, rightMaximal⟩
+    refine ⟨Set.not_infinite.mp fun freeInfinite =>
+      not_maximal_affordable_of_free_infinite cost budget freeInfinite left leftMaximal, ?_⟩
+    rintro ⟨bundle, affordable, covers⟩
+    have contains : ∀ other, Affordable cost budget other → other ⊆ bundle :=
+      fun other otherAffordable target mem =>
+        covers target
+          (le_trans (Finset.single_le_sum_of_canonicallyOrdered mem) otherAffordable)
+    have leftEq : left = bundle :=
+      le_antisymm (contains left leftMaximal.1)
+        (leftMaximal.2 affordable (contains left leftMaximal.1))
+    have rightEq : right = bundle :=
+      le_antisymm (contains right rightMaximal.1)
+        (rightMaximal.2 affordable (contains right rightMaximal.1))
+    exact distinct (leftEq.trans rightEq.symm)
+  · rintro ⟨freeFinite, noCover⟩
+    obtain ⟨first, -, firstMaximal⟩ :=
+      exists_maximal_affordable_superset cost budget freeFinite (bundle := ∅)
+        (by simp [Affordable])
+    obtain ⟨t, tAffordable, notMem⟩ : ∃ t, cost t ≤ budget ∧ t ∉ first :=
+      Classical.byContradiction fun none =>
+        noCover ⟨first, firstMaximal.1, fun t tAffordable =>
+          Classical.byContradiction fun notMem => none ⟨t, tAffordable, notMem⟩⟩
+    obtain ⟨second, subset, secondMaximal⟩ :=
+      exists_maximal_affordable_superset cost budget freeFinite (bundle := {t})
+        (by simpa [Affordable] using tAffordable)
+    refine ⟨first, second, fun same => notMem ?_, firstMaximal, secondMaximal⟩
+    rw [same]
+    exact subset (Finset.mem_singleton_self t)
+  · intro escape
+    obtain ⟨someBundle, someBest, -⟩ := escape ∅
+    refine ⟨Set.not_infinite.mp fun freeInfinite =>
+      not_maximal_affordable_of_free_infinite cost budget freeInfinite someBundle
+        ((maximal_iff_uniqueBest_indicatorValue _ someBundle).1.mpr someBest),
+      fun listed => Classical.byContradiction fun noEscape => ?_⟩
+    have contains : ∀ other, Affordable cost budget other → other ⊆ listed :=
+      fun other otherAffordable target mem => Classical.byContradiction fun notMem =>
+        noEscape ⟨target, notMem,
+          le_trans (Finset.single_le_sum_of_canonicallyOrdered mem) otherAffordable⟩
+    obtain ⟨bundle, best, avoids⟩ := escape (listed.powerset.image indicatorValue)
+    exact avoids _ (Finset.mem_image.mpr
+      ⟨bundle, Finset.mem_powerset.mpr (contains bundle best.1), rfl⟩) best
+  · rintro ⟨freeFinite, unlisted⟩ panel
+    have selectedFinite := (selected_finite_ncard_le (Affordable cost budget) panel).1
+    obtain ⟨bundle, isMaximal, avoids⟩ :
+        ∃ bundle : Finset T, Maximal (Affordable cost budget) bundle ∧
+          ∀ value ∈ panel, ¬UniqueBest (Affordable cost budget) value bundle := by
+      refine Classical.byContradiction fun allSelected => ?_
+      have maximalSelected : ∀ bundle : Finset T, Maximal (Affordable cost budget) bundle →
+          bundle ∈ {bundle : Finset T | ∃ value ∈ panel,
+            UniqueBest (Affordable cost budget) value bundle} :=
+        fun bundle isMaximal => Classical.byContradiction fun notSelected =>
+          allSelected ⟨bundle, isMaximal, fun value mem best =>
+            notSelected ⟨value, mem, best⟩⟩
+      obtain ⟨t, notMem, tAffordable⟩ :=
+        unlisted (selectedFinite.biUnion fun bundle _ => bundle.finite_toSet).toFinset
       obtain ⟨maximal, subset, isMaximal⟩ :=
-        exists_maximal_affordable_superset cost budget freeFinite (bundle := {target})
-          (by simpa [Affordable] using affordableTarget)
-      exact Set.mem_iUnion₂.mpr
-        ⟨maximal, (maximal_iff_uniqueBest_indicatorValue _ maximal).2.mp isMaximal,
-          subset (Finset.mem_singleton_self target)⟩
-    refine (bestInfinite.sdiff pickedFinite).mono ?_
-    rintro bundle ⟨best, notPicked⟩
-    exact ⟨best, fun value valueMem valueBest =>
-      notPicked (Set.mem_iUnion₂.mpr ⟨value, valueMem, valueBest⟩)⟩
+        exists_maximal_affordable_superset cost budget freeFinite (bundle := {t})
+          (by simpa [Affordable] using tAffordable)
+      exact notMem (Set.Finite.mem_toFinset _ |>.mpr (Set.mem_iUnion₂.mpr
+        ⟨maximal, maximalSelected maximal isMaximal, subset (Finset.mem_singleton_self t)⟩))
+    exact ⟨bundle, (maximal_iff_uniqueBest_indicatorValue _ bundle).1.mp isMaximal, avoids⟩
+
+/-- Unit costs on the natural numbers with budget one satisfy the right-hand side of the
+last clause of `result`, so every finite panel misses some indicator-selected bundle. -/
+example : ∀ panel : Finset (ℕ → ℕ), ∃ bundle : Finset ℕ,
+    UniqueBest (Affordable (fun _ => 1) 1) (indicatorValue bundle) bundle ∧
+      ∀ value ∈ panel, ¬UniqueBest (Affordable (fun _ => 1) 1) value bundle :=
+  (result (fun _ => 1) 1).2.2.2.mpr ⟨by simp, fun listed =>
+    let ⟨t, notMem⟩ := Infinite.exists_notMem_finset listed
+    ⟨t, notMem, le_refl 1⟩⟩
 
 #print axioms maximal_iff_uniqueBest_indicatorValue
 #print axioms free_finite_iff_affordable_extends_to_uniqueBest
 #print axioms scarce_pair_exclusion_and_opposite_uniqueBest
-#print axioms finite_valuations_miss_infinitely_many_uniqueBest_iff
+#print axioms result
 
 end D5.S3.ConceptDynamics.Decision.ScarceBudgetValueSelection
 

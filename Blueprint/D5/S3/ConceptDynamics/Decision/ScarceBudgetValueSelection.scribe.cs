@@ -11,7 +11,7 @@ internal sealed class ScarceBudgetValueSelectionDocument
         "D5/S3/ConceptDynamics/Decision/ScarceBudgetValueSelection.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Maximal bundles are exactly unique valuation optima, never exhausted by finitely many.",
+        "Maximal bundles are indicator optima; finite panels miss one iff targets escape.",
         H("Scarce Budgets and Value Selection"),
         Blocks(
             Describe.Lean(
@@ -56,6 +56,60 @@ internal sealed class ScarceBudgetValueSelectionDocument
                     "The indicator valuation gives one unit to each target of the bundle and "
                         + "nothing to any other target. Membership is decided classically."))),
                 DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("result"),
+                DeclarationHandle.Create(DeclarationPrefix + "result"),
+                H("Valuation selection under a budget"),
+                StatementSource.FromAuthor(ResultFormula()),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "This is the headline theorem of the module. It holds for every cost "
+                            + "function and every budget, with no further hypothesis.")),
+                    Paragraph(Text(
+                        "First clause: a bundle is maximal among affordable bundles exactly when "
+                            + "its own indicator valuation makes it the unique best affordable "
+                            + "bundle.")),
+                    Paragraph(Text(
+                        "Second clause: a finite panel of valuations selects only finitely many "
+                            + "unique best affordable bundles, and at most as many as the panel "
+                            + "has valuations, because one valuation has at most one unique "
+                            + "best.")),
+                    Paragraph(Text(
+                        "Third clause: two distinct maximal affordable bundles exist exactly "
+                            + "when free targets are finite and no single affordable bundle "
+                            + "contains every target that is affordable on its own.")),
+                    Paragraph(Text(
+                        "Fourth clause: every finite panel of valuations misses some bundle "
+                            + "that is the unique best of its own indicator valuation exactly "
+                            + "when free targets are finite and every finite list of targets "
+                            + "omits some target that is affordable on its own.")),
+                    Paragraph(Text(
+                        "For the fourth clause, a finite list containing every target "
+                            + "affordable on its own confines all affordable bundles to its "
+                            + "subsets, and the panel of indicator valuations of those subsets "
+                            + "then misses nothing. In the other direction, the panel selects "
+                            + "finitely many bundles by the second clause; a target outside "
+                            + "their union extends to a maximal affordable bundle that the panel "
+                            + "does not select, and the first clause makes it the unique best "
+                            + "of its indicator valuation. With unit costs on the natural "
+                            + "numbers and budget one, the right-hand side holds; this instance "
+                            + "is compiled in the module.")),
+                    Paragraph(
+                        Text("Related results: "),
+                        Ref("D5/S3/ConceptDynamics/Reversibility/WaitingValueReversibility."
+                            + "waiting_value_from_information_and_option_preservation"),
+                        Text(", "),
+                        Ref("D5/S3/ConceptDynamics/Governance/FiniteAcyclicJudgingGraphRoot."
+                            + "finite_acyclic_judging_graph_has_root"),
+                        Text(", "),
+                        Ref("D5/S3/ConceptDynamics/Decision/ArbitraryPredictionOppositeOptima."
+                            + "arbitrary_prediction_opposite_unique_optima"),
+                        Text(" and "),
+                        Ref("D5/S3/Quantum/AURICOmega/OmegaArithmeticHorizon."
+                            + "euclid_prime_escape"),
+                        Text("."))),
+                DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("maximal-iff-unique-best"),
                 DeclarationHandle.Create(
@@ -135,31 +189,6 @@ internal sealed class ScarceBudgetValueSelectionDocument
                             + "them with the cost-two target are maximal and are unique bests "
                             + "that keep one and drop the other. This example has not been "
                             + "compiled."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("finite-valuations-miss"),
-                DeclarationHandle.Create(
-                    DeclarationPrefix + "finite_valuations_miss_infinitely_many_uniqueBest_iff"),
-                H("Finitely many valuations miss infinitely many unique bests exactly when the "
-                    + "affordable frontier is infinite"),
-                StatementSource.FromAuthor(MissFormula()),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "One valuation has at most one unique best bundle, since two would "
-                            + "each have to beat the other. A finite set of valuations therefore "
-                            + "singles out only finitely many bundles. If free targets are "
-                            + "finite and infinitely many targets are affordable on their own, "
-                            + "each such target lies in a maximal affordable bundle; finitely "
-                            + "many maximal bundles, each finite, cannot cover infinitely many "
-                            + "targets, so there are infinitely many unique bests and all but "
-                            + "finitely many are missed.")),
-                    Paragraph(Text(
-                        "Conversely, taking no valuations at all, infinitely many unique bests "
-                            + "must exist. Infinitely many free targets leave none, and a finite "
-                            + "set of targets affordable on their own confines every affordable "
-                            + "bundle to its finitely many subsets. The equivalence therefore "
-                            + "needs no hypothesis."))),
                 DescribeRole.Theorem))));
 
     private static Formula Apply(Formula function, params Formula[] arguments) =>
@@ -211,12 +240,6 @@ internal sealed class ScarceBudgetValueSelectionDocument
 
     private static Formula FreeTargets => new Formula.SetBuilder(
         Relation(Apply(F.Id("c"), F.Id("t")), FormulaRelationOperator.Equal, D(0)),
-        F.Id("t"),
-        Carrier);
-
-    private static Formula FrontierTargets => new Formula.SetBuilder(
-        Relation(Apply(F.Id("c"), F.Id("t")), FormulaRelationOperator.LessThanOrEqual,
-            F.Id("B")),
         F.Id("t"),
         Carrier);
 
@@ -381,23 +404,69 @@ internal sealed class ScarceBudgetValueSelectionDocument
             Bound("b", Carrier)));
     }
 
-    private static Formula MissFormula()
+    private static Formula ResultFormula()
     {
+        Formula cost = F.Id("c");
+        Formula budget = F.Id("B");
         Formula bundle = F.Id("S");
-        Formula valuations = F.Id("V");
-        Formula selected = Exists(
-            UniqueBest(AffordableFamily, F.Id("v"), bundle), Bound("v", Valuations));
+        Formula panel = F.Id("W");
+        Formula target = F.Id("t");
+        Formula Maximal(Formula subject) => Call("Maximal", AffordableFamily, subject);
+        Formula IndicatorBest(Formula subject) =>
+            UniqueBest(AffordableFamily, Call("indicatorValue", subject), subject);
+        Formula affordableAlone =
+            Relation(Apply(cost, target), FormulaRelationOperator.LessThanOrEqual, budget);
+        Formula selected = new Formula.SetBuilder(
+            Exists(
+                And(
+                    Relation(F.Id("v"), FormulaRelationOperator.MemberOf, panel),
+                    UniqueBest(AffordableFamily, F.Id("v"), bundle)),
+                Bound("v", Valuations)),
+            bundle,
+            Bundles);
+        Formula characterization = ForAll(Iff(Maximal(bundle), IndicatorBest(bundle)),
+            Bound("S", Bundles));
+        Formula selection = ForAll(
+            And(
+                Call("Finite", selected),
+                Relation(Call("ncard", selected), FormulaRelationOperator.LessThanOrEqual,
+                    Call("card", panel))),
+            Bound("W", Call("Finset", Valuations)));
+        Formula twoMaximal = Exists(
+            And(
+                Relation(F.Id("L"), FormulaRelationOperator.NotEqual, F.Id("R")),
+                And(Maximal(F.Id("L")), Maximal(F.Id("R")))),
+            Bound("L", Bundles),
+            Bound("R", Bundles));
+        Formula covering = Exists(
+            And(
+                Call("Affordable", cost, budget, bundle),
+                ForAll(
+                    Implies(affordableAlone,
+                        Relation(target, FormulaRelationOperator.MemberOf, bundle)),
+                    Bound("t", Carrier))),
+            Bound("S", Bundles));
+        Formula plurality = Iff(twoMaximal,
+            And(Call("Finite", FreeTargets), new Formula.Not(covering)));
         Formula missed = new Formula.Bind(
             FormulaQuantifier.ForAll,
-            FormulaIdentifier.Create("u"),
-            valuations,
-            new Formula.Not(UniqueBest(AffordableFamily, F.Id("u"), bundle)));
-        Formula missedBundles = new Formula.SetBuilder(And(selected, missed), bundle, Bundles);
-        Formula left = ForAll(
-            Implies(Call("Finite", valuations), Call("Infinite", missedBundles)),
-            Bound("V", Call("Set", Valuations)));
+            FormulaIdentifier.Create("v"),
+            panel,
+            new Formula.Not(UniqueBest(AffordableFamily, F.Id("v"), bundle)));
+        Formula escapes = ForAll(
+            Exists(And(IndicatorBest(bundle), missed), Bound("S", Bundles)),
+            Bound("W", Call("Finset", Valuations)));
+        Formula unlisted = ForAll(
+            Exists(
+                And(
+                    new Formula.Not(
+                        Relation(target, FormulaRelationOperator.MemberOf, F.Id("L"))),
+                    affordableAlone),
+                Bound("t", Carrier)),
+            Bound("L", Bundles));
+        Formula escape = Iff(escapes, And(Call("Finite", FreeTargets), unlisted));
         return Disp(ForAll(
-            Iff(left, And(Call("Finite", FreeTargets), Call("Infinite", FrontierTargets))),
+            And(characterization, And(selection, And(plurality, escape))),
             Bound("T", F.Id("Type")),
             Bound("c", Valuations),
             Bound("B", Naturals)));
