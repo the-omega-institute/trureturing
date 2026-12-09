@@ -1,0 +1,2489 @@
+{
+  "binding": {
+    "base": "780a0667dd08f5c8c192a3aac162200c3af08b9a",
+    "retired": "221819d8bcddf9368fdf4a44a3420a0e392387d6",
+    "tree": "1a501824ce779c54a96c1b78b0fb9bba8c24baa2"
+  },
+  "members": {
+    "tools/StrataLint.Engine/Authorization/HeartsAuthorizationLedger.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "d8bfd52f75219bb9f1ea47d0f01f2628790003d731e25157aa2240e1cad4f84c",
+        "size": 3241
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "d8bfd52f75219bb9f1ea47d0f01f2628790003d731e25157aa2240e1cad4f84c",
+          "size": 3241
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "d8bfd52f75219bb9f1ea47d0f01f2628790003d731e25157aa2240e1cad4f84c",
+          "size": 3241
+        }
+      },
+      "checker_set": "FROZEN",
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/FrozenState/FrozenStatePath.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "2c8a1d1d2f61d27fd80dca8ca3cfaa9546c051196dd400c0e5ad7be982de827b",
+        "size": 2657
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "2c8a1d1d2f61d27fd80dca8ca3cfaa9546c051196dd400c0e5ad7be982de827b",
+          "size": 2657
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "2c8a1d1d2f61d27fd80dca8ca3cfaa9546c051196dd400c0e5ad7be982de827b",
+          "size": 2657
+        }
+      },
+      "checker_set": "FROZEN",
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/FrozenState/FrozenStateRecord.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "8063e46975132906f468cb4bd9271ca447720f682c314c885ce03554ebdfc999",
+        "size": 12546
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "8063e46975132906f468cb4bd9271ca447720f682c314c885ce03554ebdfc999",
+          "size": 12546
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "8063e46975132906f468cb4bd9271ca447720f682c314c885ce03554ebdfc999",
+          "size": 12546
+        }
+      },
+      "checker_set": "FROZEN",
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/FrozenState/FrozenStateWriter.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "ba6b6c1c8dd8ca3f41f5db16868fec7d084eb92d420708240d42f2542acf9c71",
+        "size": 3658
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "ba6b6c1c8dd8ca3f41f5db16868fec7d084eb92d420708240d42f2542acf9c71",
+          "size": 3658
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "ba6b6c1c8dd8ca3f41f5db16868fec7d084eb92d420708240d42f2542acf9c71",
+          "size": 3658
+        }
+      },
+      "checker_set": "FROZEN",
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/Ledger/Admission/FrozenLedgerDeltaPredicate.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "05b0d8f24b6b6ae9f848b23b23d5969d53f87091ac4c6e13cc78607da3d1753a",
+        "size": 1728
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "05b0d8f24b6b6ae9f848b23b23d5969d53f87091ac4c6e13cc78607da3d1753a",
+          "size": 1728
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "05b0d8f24b6b6ae9f848b23b23d5969d53f87091ac4c6e13cc78607da3d1753a",
+          "size": 1728
+        }
+      },
+      "checker_set": "FROZEN",
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/Ledger/Admission/LeanPropositionSourceExtractor.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "a880a1ac34076f7e0ee8c653a2d81d8348d437cba5c53697328f4157ba6effc2",
+        "size": 2268
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "a880a1ac34076f7e0ee8c653a2d81d8348d437cba5c53697328f4157ba6effc2",
+          "size": 2268
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "a880a1ac34076f7e0ee8c653a2d81d8348d437cba5c53697328f4157ba6effc2",
+          "size": 2268
+        }
+      },
+      "checker_set": "FROZEN",
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/Ledger/Admission/LeanSourceTokenizer.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "0c2b60381f58b2eb598f0cc6d5a8046679d252357a27aed8fb062753b30efcbf",
+        "size": 6867
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "0c2b60381f58b2eb598f0cc6d5a8046679d252357a27aed8fb062753b30efcbf",
+          "size": 6867
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "0c2b60381f58b2eb598f0cc6d5a8046679d252357a27aed8fb062753b30efcbf",
+          "size": 6867
+        }
+      },
+      "checker_set": "FROZEN",
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/Ledger/FrozenContentAddress.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "20bcf4bc1fa31390a7f1fffe74e4d4f5dfc260f897d6d3e3cd1151f800677769",
+        "size": 10301
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "20bcf4bc1fa31390a7f1fffe74e4d4f5dfc260f897d6d3e3cd1151f800677769",
+          "size": 10301
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "20bcf4bc1fa31390a7f1fffe74e4d4f5dfc260f897d6d3e3cd1151f800677769",
+          "size": 10301
+        }
+      },
+      "checker_set": "FROZEN",
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/Ledger/FrozenContentModels.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "760b5b58279f3a9de6a8883fbb48ab1b2ebc8e1b29e41af10b610dddcd0c9701",
+        "size": 5418
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "760b5b58279f3a9de6a8883fbb48ab1b2ebc8e1b29e41af10b610dddcd0c9701",
+          "size": 5418
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "760b5b58279f3a9de6a8883fbb48ab1b2ebc8e1b29e41af10b610dddcd0c9701",
+          "size": 5418
+        }
+      },
+      "checker_set": "FROZEN",
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/Ledger/FrozenStatementIndex.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "9282a9ffdf0ee2eb6c9d5d178e9c6dd1b36472cb70780d9c170238e39f1ddebc",
+        "size": 4204
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "9282a9ffdf0ee2eb6c9d5d178e9c6dd1b36472cb70780d9c170238e39f1ddebc",
+          "size": 4204
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "9282a9ffdf0ee2eb6c9d5d178e9c6dd1b36472cb70780d9c170238e39f1ddebc",
+          "size": 4204
+        }
+      },
+      "checker_set": "FROZEN",
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/AdmissionPlanePolicy.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "5df3db8a26e64c9dfbfaeffe589ccad195e2354ed87ed17e2f5aa382cb3959cf",
+        "size": 12159
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "5df3db8a26e64c9dfbfaeffe589ccad195e2354ed87ed17e2f5aa382cb3959cf",
+          "size": 12159
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "5df3db8a26e64c9dfbfaeffe589ccad195e2354ed87ed17e2f5aa382cb3959cf",
+          "size": 12159
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/EngineeringProjectRegistry.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "7146debeea901aadf68306f850ef74b34c81f39c1fb168a1ca76d9758a52c981",
+        "size": 16103
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "ebc06e2647031ca9b23f7c625493c27bbfd1a20d6884aa6790b452c60e4b1e5a",
+          "size": 16300
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "7146debeea901aadf68306f850ef74b34c81f39c1fb168a1ca76d9758a52c981",
+          "size": 16103
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/FileMapCanonicalWriter.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "c72d1f193584d44521ebc71707de12f7dec06b629824f024d116dd6b7fef7630",
+        "size": 3300
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "c72d1f193584d44521ebc71707de12f7dec06b629824f024d116dd6b7fef7630",
+          "size": 3300
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "c72d1f193584d44521ebc71707de12f7dec06b629824f024d116dd6b7fef7630",
+          "size": 3300
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/FileMapDocuments.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "9c938b9d7c2c48a7710e6841987b195806e12b271fc4f4bee7c51c5056e9c5bb",
+        "size": 5035
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "9c938b9d7c2c48a7710e6841987b195806e12b271fc4f4bee7c51c5056e9c5bb",
+          "size": 5035
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "9c938b9d7c2c48a7710e6841987b195806e12b271fc4f4bee7c51c5056e9c5bb",
+          "size": 5035
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/FileMapEvidence.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "a535a17a9109522463542d6cd22768c75d7f8137ae59f26ef0c23894e8f5ea96",
+        "size": 2983
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "a535a17a9109522463542d6cd22768c75d7f8137ae59f26ef0c23894e8f5ea96",
+          "size": 2983
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "a535a17a9109522463542d6cd22768c75d7f8137ae59f26ef0c23894e8f5ea96",
+          "size": 2983
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/FileMapGlob.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "3522a3b8a00e4da39f053ec7e2dd209f4e5bdd82b66d4956bb4d234a60bd0180",
+        "size": 4634
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "3522a3b8a00e4da39f053ec7e2dd209f4e5bdd82b66d4956bb4d234a60bd0180",
+          "size": 4634
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "3522a3b8a00e4da39f053ec7e2dd209f4e5bdd82b66d4956bb4d234a60bd0180",
+          "size": 4634
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/FileMapManifest.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "f9f3308609e82be16745e8480c5203991567c4da0be8af540a201f2e95cc7a57",
+        "size": 20359
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "f9f3308609e82be16745e8480c5203991567c4da0be8af540a201f2e95cc7a57",
+          "size": 20359
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "f9f3308609e82be16745e8480c5203991567c4da0be8af540a201f2e95cc7a57",
+          "size": 20359
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/FileMapSymlinkPolicy.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "86dbec2b0a7b5cd8a652a31f0d41e04182b8e0b20f85ebfda948061a595fe97b",
+        "size": 9836
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "86dbec2b0a7b5cd8a652a31f0d41e04182b8e0b20f85ebfda948061a595fe97b",
+          "size": 9836
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "86dbec2b0a7b5cd8a652a31f0d41e04182b8e0b20f85ebfda948061a595fe97b",
+          "size": 9836
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/InformationTemplateDefinitionReference.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "5be7bab05ad29d9d613b143b9ca3d89f8abdbd343693f08f7186d6dff31c1e49",
+        "size": 6879
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "5be7bab05ad29d9d613b143b9ca3d89f8abdbd343693f08f7186d6dff31c1e49",
+          "size": 6879
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "5be7bab05ad29d9d613b143b9ca3d89f8abdbd343693f08f7186d6dff31c1e49",
+          "size": 6879
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/InformationTemplateEvidence.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "acafe5f9775bb9b96be4a819eb9df896c018a3a167ed767fc6f80d4a54895271",
+        "size": 30357
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "acafe5f9775bb9b96be4a819eb9df896c018a3a167ed767fc6f80d4a54895271",
+          "size": 30357
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "acafe5f9775bb9b96be4a819eb9df896c018a3a167ed767fc6f80d4a54895271",
+          "size": 30357
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/InformationTemplateJson.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "fcd04490f69b4bdbec9e2152d18dbc9f2e753a8efa5bc1f78e684e18d3ef4f0f",
+        "size": 5066
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "fcd04490f69b4bdbec9e2152d18dbc9f2e753a8efa5bc1f78e684e18d3ef4f0f",
+          "size": 5066
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "fcd04490f69b4bdbec9e2152d18dbc9f2e753a8efa5bc1f78e684e18d3ef4f0f",
+          "size": 5066
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/InformationTemplateSelection.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "b4d1a73cbb3c1c6e9489873c8d057dc2a5fb73c668f5ad0b8113904aed2523a3",
+        "size": 5124
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "b4d1a73cbb3c1c6e9489873c8d057dc2a5fb73c668f5ad0b8113904aed2523a3",
+          "size": 5124
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "b4d1a73cbb3c1c6e9489873c8d057dc2a5fb73c668f5ad0b8113904aed2523a3",
+          "size": 5124
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/InformationTemplateTheoremSelection.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "59912d007db6b88d30599cf596074dccfed20ea4f028e060d29b77888cd159dc",
+        "size": 1912
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "59912d007db6b88d30599cf596074dccfed20ea4f028e060d29b77888cd159dc",
+          "size": 1912
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "59912d007db6b88d30599cf596074dccfed20ea4f028e060d29b77888cd159dc",
+          "size": 1912
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/LeanReportDependencySources.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "a6a6f08f23df2359f0ec3d623daf809ac8ad08a15a663f84cc8f2a4225166ded",
+        "size": 2666
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "a6a6f08f23df2359f0ec3d623daf809ac8ad08a15a663f84cc8f2a4225166ded",
+          "size": 2666
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "a6a6f08f23df2359f0ec3d623daf809ac8ad08a15a663f84cc8f2a4225166ded",
+          "size": 2666
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/RegisteredCheckMaterials.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "c8ca26bc5aa9cc7121e12b00d7a8fba77a69927f73de073a54357e3f59ab96b4",
+        "size": 2599
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "c8ca26bc5aa9cc7121e12b00d7a8fba77a69927f73de073a54357e3f59ab96b4",
+          "size": 2599
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "c8ca26bc5aa9cc7121e12b00d7a8fba77a69927f73de073a54357e3f59ab96b4",
+          "size": 2599
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/ReportProducerScope.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "0663d34a7134e6efa47303ad7917cd28dac83e778cb157c344d1771c73957f86",
+        "size": 5664
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "cac852d27df946cd3d6f9bcaf8e46f244d6d0d498d7943665725ed4d7eb8b55b",
+          "size": 6675
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "0663d34a7134e6efa47303ad7917cd28dac83e778cb157c344d1771c73957f86",
+          "size": 5664
+        }
+      },
+      "checker_set": "REPORT_PRODUCER",
+      "identical_to_aggregate": [
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Engine/RepositoryIo/TestProjectTopologyPolicy.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "c00ebeda91a8f7b36ecabbec894f65d1d7ae54ad54f44c53501e4607adbc9bab",
+        "size": 18678
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "c00ebeda91a8f7b36ecabbec894f65d1d7ae54ad54f44c53501e4607adbc9bab",
+          "size": 18678
+        },
+        "workspace": {
+          "mode": "100644",
+          "sha256": "c00ebeda91a8f7b36ecabbec894f65d1d7ae54ad54f44c53501e4607adbc9bab",
+          "size": 18678
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe",
+        "workspace"
+      ]
+    },
+    "tools/StrataLint.Scribe/AssemblyInfo.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "826868d3e239864bc23fe8540131822e6bd20fc9bce4351467c925a862eb613f",
+        "size": 513
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "826868d3e239864bc23fe8540131822e6bd20fc9bce4351467c925a862eb613f",
+          "size": 513
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Ast/DefinitionDsl.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "bfa5ad46b79c6e95b5e700b908a11521025cead2d9c08eed0765f90f95b861d3",
+        "size": 3866
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "bfa5ad46b79c6e95b5e700b908a11521025cead2d9c08eed0765f90f95b861d3",
+          "size": 3866
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Ast/Describe.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "d557764d667409460aded4d946267810c566b254b53cd006780f41050ec64d72",
+        "size": 15489
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "d557764d667409460aded4d946267810c566b254b53cd006780f41050ec64d72",
+          "size": 15489
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Ast/DocumentAst.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "bf72128d25769f3655e5c5452b15e0f41d92b4de2277be493c75875b1e0eb6d4",
+        "size": 15112
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "bf72128d25769f3655e5c5452b15e0f41d92b4de2277be493c75875b1e0eb6d4",
+          "size": 15112
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Ast/DocumentEdge.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "534ca0561a0e21f95a9710213efd95573e7dbebe2a969a232ee0b2d13f05f8aa",
+        "size": 2969
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "534ca0561a0e21f95a9710213efd95573e7dbebe2a969a232ee0b2d13f05f8aa",
+          "size": 2969
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Ast/DocumentHeader.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "0c02333771a62fdcabb8a3c6d15f59c62ae0e6d518276144cfbaf0d2edb35f43",
+        "size": 4437
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "0c02333771a62fdcabb8a3c6d15f59c62ae0e6d518276144cfbaf0d2edb35f43",
+          "size": 4437
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Ast/Formula.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "721781f52cfebeee904ae1ab79a9e9774ac9dc4cab5f7b133c4ee668006f6b0e",
+        "size": 16762
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "721781f52cfebeee904ae1ab79a9e9774ac9dc4cab5f7b133c4ee668006f6b0e",
+          "size": 16762
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Ast/FormulaDsl.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "323063e038c82fe8991136dd356916459f6aacb10536177e6fc03452000c1712",
+        "size": 10012
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "323063e038c82fe8991136dd356916459f6aacb10536177e6fc03452000c1712",
+          "size": 10012
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Ast/FormulaLatexRules.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "117be4ea7d9d1b74d2aa0bcb0346b60e457588a3f497726ae4b04e4d9c9e2ce2",
+        "size": 7735
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "117be4ea7d9d1b74d2aa0bcb0346b60e457588a3f497726ae4b04e4d9c9e2ce2",
+          "size": 7735
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Ast/FormulaScriptAtom.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "7e70344847ca1ce5d75ae2c4bc77764d9fd8743fed8e351783dea65a584353e4",
+        "size": 8763
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "7e70344847ca1ce5d75ae2c4bc77764d9fd8743fed8e351783dea65a584353e4",
+          "size": 8763
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Ast/GidRef.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "f315e8f5b293fa6694f98cf65841b5a3afc472022cdd99b6e8112150dc3d913b",
+        "size": 4048
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "f315e8f5b293fa6694f98cf65841b5a3afc472022cdd99b6e8112150dc3d913b",
+          "size": 4048
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Ast/LibraryNoteRef.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "047d2fc67c5e33d46ec0609ed48eac94e4da8e71e601e5bf28ce80861763c0c6",
+        "size": 1011
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "047d2fc67c5e33d46ec0609ed48eac94e4da8e71e601e5bf28ce80861763c0c6",
+          "size": 1011
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Ast/LiteratureCitation.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "830ec953de9ffe04401c4e821c0efcba29c2d0dd68922b2cc6db39c63cf0eedd",
+        "size": 2416
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "830ec953de9ffe04401c4e821c0efcba29c2d0dd68922b2cc6db39c63cf0eedd",
+          "size": 2416
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Emission/DocumentDefinitions.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "625d5a658c93b08c775d4b3ef932f9eafaa89f5ed026e241d2e369f4b5ce43d6",
+        "size": 2682
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "625d5a658c93b08c775d4b3ef932f9eafaa89f5ed026e241d2e369f4b5ce43d6",
+          "size": 2682
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Emission/FileMapEmitter.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "bcd83809e9cebfce45ad08e02fbbfb4a7a6e3c6e762096abdc7ac4ff4ddccd60",
+        "size": 2127
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "a58dcdf137cfc3625d07adcc77908add7033c8cc40f0cbfda2f28f01df534b0f",
+          "size": 3301
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": []
+    },
+    "tools/StrataLint.Scribe/Emission/PullRequestLeanChecks.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "f0df032e560296bae2cbeb089e9b71380a2fba5eac4d8086a7e126cddecc2117",
+        "size": 11547
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "f0df032e560296bae2cbeb089e9b71380a2fba5eac4d8086a7e126cddecc2117",
+          "size": 11547
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Emission/ScribeCli.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "ed3e0f0e7f87e2116f427bf87b87edf321d5fc5dc2313b2d69cd809ea799ea42",
+        "size": 8771
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "50e95b202468db65f7674aebafd2b982b43cdb13cbd1aed50df2335ebe9d67cf",
+          "size": 10825
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": []
+    },
+    "tools/StrataLint.Scribe/Emission/ScribeContentChecks.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "b6bdaffd710647d20699ac5aa3f0f9918a612e0a01e5d88822a85777560a879c",
+        "size": 3007
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "b6bdaffd710647d20699ac5aa3f0f9918a612e0a01e5d88822a85777560a879c",
+          "size": 3007
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Emission/ScribeDefinitionSelection.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "d2d94e46838f3f554f037063d3266c86abbd1a1d5cca559f23b97cb71fdda4c8",
+        "size": 4587
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "d2d94e46838f3f554f037063d3266c86abbd1a1d5cca559f23b97cb71fdda4c8",
+          "size": 4587
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Emission/ScribeEmitter.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "a00edeef996d94f758984a0c84a47da189c8b4c39920e3da41b2a5758d51789c",
+        "size": 19265
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "a00edeef996d94f758984a0c84a47da189c8b4c39920e3da41b2a5758d51789c",
+          "size": 19265
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Emission/ScribeLeanInputs.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "d55197163e56544e22376483ca66458bc3b404dfc5e4601d7a70680dbf87bc4c",
+        "size": 1944
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "d55197163e56544e22376483ca66458bc3b404dfc5e4601d7a70680dbf87bc4c",
+          "size": 1944
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Emission/ScribeScriptVerifyCommands.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "87bb1482d8cd28a592ca0bc14f9b84cf47e5e6b99b87f7e84bad85c05bf36163",
+        "size": 3665
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "87bb1482d8cd28a592ca0bc14f9b84cf47e5e6b99b87f7e84bad85c05bf36163",
+          "size": 3665
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/FileMap/FileMapProjectionWriter.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "b403099962d0142eb040125247529ff47025e86da2a791f80a6916aeb24c3247",
+        "size": 2363
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "b403099962d0142eb040125247529ff47025e86da2a791f80a6916aeb24c3247",
+          "size": 2363
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Library/LibraryNoteCatalog.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "a8eebff16a45da2b8cb308f696c94e2b418bcd3022b841cbc7dbc1e380119d5f",
+        "size": 10639
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "a8eebff16a45da2b8cb308f696c94e2b418bcd3022b841cbc7dbc1e380119d5f",
+          "size": 10639
+        }
+      },
+      "checker_set": "RENDERER",
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Problems/ProblemCandidateCatalog.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "085046e268a3694a3ff68aefdce35dd06525502ae000852feab6bd307ec6115f",
+        "size": 10336
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "085046e268a3694a3ff68aefdce35dd06525502ae000852feab6bd307ec6115f",
+          "size": 10336
+        }
+      },
+      "checker_set": "RENDERER",
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Program.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "fc8acd4def109fe8b0373be64f0525f4b2c26e6f52b8f6aaba0ef69a608592b6",
+        "size": 206
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "fc8acd4def109fe8b0373be64f0525f4b2c26e6f52b8f6aaba0ef69a608592b6",
+          "size": 206
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Projection/StatementProjection.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "39f96f0d6bc25be10f0e0298e0f63404a0bc56c28b27ba9b406c5fcd95994ad8",
+        "size": 48656
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "39f96f0d6bc25be10f0e0298e0f63404a0bc56c28b27ba9b406c5fcd95994ad8",
+          "size": 48656
+        }
+      },
+      "checker_set": "RENDERER",
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Projection/StatementProjectionReconciliation.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "f63eef496c4cc747b1cd7d7205118a99f0717ab87775cc7357c3775d13b7fc8e",
+        "size": 2783
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "a865471aae57ae1c5522837b1fd7d64868246401ebd07c67bc3dca68373554c9",
+          "size": 2869
+        }
+      },
+      "checker_set": "RENDERER",
+      "identical_to_aggregate": []
+    },
+    "tools/StrataLint.Scribe/Projection/TruthDagProjection.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "2265996ddfe5ae426aa186f7cc943e07d4e057ff04668a52e3ad83156884caca",
+        "size": 9777
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "2265996ddfe5ae426aa186f7cc943e07d4e057ff04668a52e3ad83156884caca",
+          "size": 9777
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Reporting/DescribeReport.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "725ede1bf00486e3692d0854e934191315bbf6ae7d9951a696156d6c5907c5db",
+        "size": 15232
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "725ede1bf00486e3692d0854e934191315bbf6ae7d9951a696156d6c5907c5db",
+          "size": 15232
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Resources/IncrementalScribeResources.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "95963bb60a2193e9af9c2802244ee2604e0caf0e5a0200a7b0d55e8aa4387f19",
+        "size": 3690
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "95963bb60a2193e9af9c2802244ee2604e0caf0e5a0200a7b0d55e8aa4387f19",
+          "size": 3690
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Resources/ScribeReleaseCommands.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "e6995c2bd3268f238c7bf26c118cf14b5bd1783dfa9d7df48d66812853af1f94",
+        "size": 7068
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "674ba663fd652001cd8bd70d71fe8b955b614f5124e9c2de2358a724073df39f",
+          "size": 7341
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": []
+    },
+    "tools/StrataLint.Scribe/Resources/ScribeResourceBundle.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "b7575d27fcbeb91a6a61ec9571459a786df62382730a1e020305a7d851186e69",
+        "size": 4729
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "b7575d27fcbeb91a6a61ec9571459a786df62382730a1e020305a7d851186e69",
+          "size": 4729
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Resources/ScribeResourceCodec.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "eda98342d72ac6e72906f26ae2d299cdbc84aba029e6ab6ddf828561ba1a69b9",
+        "size": 38935
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "eda98342d72ac6e72906f26ae2d299cdbc84aba029e6ab6ddf828561ba1a69b9",
+          "size": 38935
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Resources/ScribeResourceCommands.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "ab362364bf0c5652413f290c7f33abd4643e50fa83e69111d84b86970926f87f",
+        "size": 2967
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "ab362364bf0c5652413f290c7f33abd4643e50fa83e69111d84b86970926f87f",
+          "size": 2967
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Resources/ScribeResourceDescribeCodec.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "f84351bda222c4f839049a3e321225157cc28fbd170194104d117e0494339a1c",
+        "size": 5648
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "f84351bda222c4f839049a3e321225157cc28fbd170194104d117e0494339a1c",
+          "size": 5648
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Resources/ScribeResourcePack.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "a63eae4e9dadb1e43e0d36c3229486e5f8babbe23c714de43a59f2370d21fc04",
+        "size": 7960
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "ee4102bfbe940e84a78a23036a0bf475a9789182af50df52753fb7d9e1fed85b",
+          "size": 10415
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": []
+    },
+    "tools/StrataLint.Scribe/Resources/ScribeResourcePackManifestCodec.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "4e22084fd018ef10b8583aa10c8a3cf548d88b54b9de6f5b552cd524e41dfaf5",
+        "size": 5143
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "4e22084fd018ef10b8583aa10c8a3cf548d88b54b9de6f5b552cd524e41dfaf5",
+          "size": 5143
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Resources/ScribeResourceScriptPacker.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "7ff7252bce2ec92a07575ef8cf8e04cde33985e2062fd9e48c50d7e80365243f",
+        "size": 2563
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "7ff7252bce2ec92a07575ef8cf8e04cde33985e2062fd9e48c50d7e80365243f",
+          "size": 2563
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Scripting/ScribeScriptAdmission.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "f1c6262170a8924e2b9cea19d74ae6ea13477ede2f562b98ded6059e7fb61314",
+        "size": 30574
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "f1c6262170a8924e2b9cea19d74ae6ea13477ede2f562b98ded6059e7fb61314",
+          "size": 30574
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Scripting/ScribeScriptAllowlist.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "9bd729e708e0bc8b86eb3d2a04d62c56a1b75d8764f740095f93648de188db01",
+        "size": 8415
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "9bd729e708e0bc8b86eb3d2a04d62c56a1b75d8764f740095f93648de188db01",
+          "size": 8415
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Scripting/ScribeScriptHost.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "13ef2e901e27f16a83790a412b81b964121450d01afb53c5fb4d102588a9e22c",
+        "size": 18722
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "83f46809ea33daaeac0c05d1a667f14a0525d592f581e5b752aa44bc7eeac8e9",
+          "size": 18857
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": []
+    },
+    "tools/StrataLint.Scribe/Scripting/ScribeSdkAdmission.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "46247647f2afe6cb825e9f670a9cd979ec1231ff0343f7158267f5b37694098b",
+        "size": 3798
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "46247647f2afe6cb825e9f670a9cd979ec1231ff0343f7158267f5b37694098b",
+          "size": 3798
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Scripting/ScribeSdkBatch.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "1f23a7a9ae6b12d394217d8e7cf633c5617574b3f4eb33cafd50316916d130a3",
+        "size": 9072
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "a8662aec16e38bd18bf601caa57a1e07293b8b7f1dd30ece1862966eef307fd4",
+          "size": 9094
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": []
+    },
+    "tools/StrataLint.Scribe/Verification/DeclarationCatalog.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "10801bba6fb9abee15eb0a5be407a74977e639b5d8d7049c19dde73ed21df01e",
+        "size": 7169
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "10801bba6fb9abee15eb0a5be407a74977e639b5d8d7049c19dde73ed21df01e",
+          "size": 7169
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Verification/DescribeContentGovernance.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "9d7901e7daddd011d5a953e69f91c5fa507d2a2c08dd3a8257df9ea2eefe0603",
+        "size": 10584
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "9d7901e7daddd011d5a953e69f91c5fa507d2a2c08dd3a8257df9ea2eefe0603",
+          "size": 10584
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Verification/DescribeRepositoryValidator.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "b9f08b04a08207641287301f9180bdc545eaecafde54f1988123e049469369e2",
+        "size": 25002
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "b9f08b04a08207641287301f9180bdc545eaecafde54f1988123e049469369e2",
+          "size": 25002
+        }
+      },
+      "checker_set": "RENDERER",
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Verification/DocumentGraphAssembler.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "e87bcefbe4efc152113d7c98bed725d7b48d41f46585afe4fa9b88efd7e46410",
+        "size": 13850
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "e87bcefbe4efc152113d7c98bed725d7b48d41f46585afe4fa9b88efd7e46410",
+          "size": 13850
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Verification/KatexParser.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "cdaf7b96182a046e080cc86307ae6520fad190547b790ce7c8371168e60b3925",
+        "size": 3083
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "cdaf7b96182a046e080cc86307ae6520fad190547b790ce7c8371168e60b3925",
+          "size": 3083
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Verification/LeanReferenceResolver.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "d3cd3e2564257547d4b1f819a974151ebf544237d3fffa4ed899a6e042b8e3a8",
+        "size": 3477
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "d3cd3e2564257547d4b1f819a974151ebf544237d3fffa4ed899a6e042b8e3a8",
+          "size": 3477
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Verification/MarkdownFormulaScope.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "67002460cbb8b962e9cba1f6363dfd29d980d21b00f1c21b5eb1c43386832fb0",
+        "size": 6588
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "67002460cbb8b962e9cba1f6363dfd29d980d21b00f1c21b5eb1c43386832fb0",
+          "size": 6588
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Verification/MarkdownMath.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "dc39fd55ed1f96015d693e2e0bd966c1f1c442337bc7d6a88fc6342bb0ea6cd5",
+        "size": 5657
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "dc39fd55ed1f96015d693e2e0bd966c1f1c442337bc7d6a88fc6342bb0ea6cd5",
+          "size": 5657
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Verification/ReceiptFreeDocumentCatalog.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "589748e50a48d947b4a184b470d0758b78510bfcb5432400771efb09b2967fdf",
+        "size": 1742
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "589748e50a48d947b4a184b470d0758b78510bfcb5432400771efb09b2967fdf",
+          "size": 1742
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Writers/CanonicalDagWriter.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "d9fb283c33dcc2aa63b8973a823c52d2fcc22e350f468a554c528283d176c63a",
+        "size": 13201
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "d9fb283c33dcc2aa63b8973a823c52d2fcc22e350f468a554c528283d176c63a",
+          "size": 13201
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Writers/CanonicalMarkdownWriter.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "d86c3bb0c666a2cddf35c5329823133f3805e95c5c5ce38ddb9485e800b13598",
+        "size": 15635
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "d86c3bb0c666a2cddf35c5329823133f3805e95c5c5ce38ddb9485e800b13598",
+          "size": 15635
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Writers/LatexWriter.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "72bdc296b78e3eb92a0434764078d1a4f2f350dc9f7c23133235842ae3d2a4e3",
+        "size": 27020
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "72bdc296b78e3eb92a0434764078d1a4f2f350dc9f7c23133235842ae3d2a4e3",
+          "size": 27020
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Writers/QuestPdfWriter.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "5569c35220c83f92c28023895e34f28ec1a91a667993ddb727dd4b22e582d491",
+        "size": 11431
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "5569c35220c83f92c28023895e34f28ec1a91a667993ddb727dd4b22e582d491",
+          "size": 11431
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Writers/SnapshotContentDigest.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "e9f2c7ad50f679c7f91284ee8ee57709653a6056fc6df75ceffb1557b7119f57",
+        "size": 2065
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "e9f2c7ad50f679c7f91284ee8ee57709653a6056fc6df75ceffb1557b7119f57",
+          "size": 2065
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Writers/TruthExportProjection.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "39453f03dc804141b88b1e944669a6c795c35efafdf8ad75888e664da25beaca",
+        "size": 2935
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "39453f03dc804141b88b1e944669a6c795c35efafdf8ad75888e664da25beaca",
+          "size": 2935
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/StrataLint.Scribe/Writers/TruthGraphModelBuilder.cs": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "cea0fe50dd8042ba26de858b4718595c6788b545b1d75369d0e7a865fb87e77d",
+        "size": 13565
+      },
+      "available": {
+        "scribe": {
+          "mode": "100644",
+          "sha256": "cea0fe50dd8042ba26de858b4718595c6788b545b1d75369d0e7a865fb87e77d",
+          "size": 13565
+        }
+      },
+      "checker_set": null,
+      "identical_to_aggregate": [
+        "scribe"
+      ]
+    },
+    "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Analysis/Source.lean": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "2c93efb167651ec3e3087d87885733abbb1e97daf0c01a824109645840bca68e",
+        "size": 1671
+      },
+      "available": {
+        "workspace": {
+          "mode": "100644",
+          "sha256": "2c93efb167651ec3e3087d87885733abbb1e97daf0c01a824109645840bca68e",
+          "size": 1671
+        }
+      },
+      "checker_set": "INTERFACE",
+      "identical_to_aggregate": [
+        "workspace"
+      ]
+    },
+    "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Catalog.lean": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "ed42dc91a4ac6075fdbe3450bf8036f2f6edda52052bd9e4777471ebd4cb5210",
+        "size": 2945
+      },
+      "available": {
+        "workspace": {
+          "mode": "100644",
+          "sha256": "ed42dc91a4ac6075fdbe3450bf8036f2f6edda52052bd9e4777471ebd4cb5210",
+          "size": 2945
+        }
+      },
+      "checker_set": "INTERFACE",
+      "identical_to_aggregate": [
+        "workspace"
+      ]
+    },
+    "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Core.lean": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "ed49c3c95fb453b270ddb32d14bc3160f474d9db2b254d492ab78cda5f872efa",
+        "size": 1868
+      },
+      "available": {
+        "workspace": {
+          "mode": "100644",
+          "sha256": "ed49c3c95fb453b270ddb32d14bc3160f474d9db2b254d492ab78cda5f872efa",
+          "size": 1868
+        }
+      },
+      "checker_set": "INTERFACE",
+      "identical_to_aggregate": [
+        "workspace"
+      ]
+    },
+    "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Implementation.lean": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "06f2fd408fc12c3e3973de2893460aac2da48dc2c37b7be972eabb1c6b646a44",
+        "size": 7943
+      },
+      "available": {
+        "workspace": {
+          "mode": "100644",
+          "sha256": "06f2fd408fc12c3e3973de2893460aac2da48dc2c37b7be972eabb1c6b646a44",
+          "size": 7943
+        }
+      },
+      "checker_set": "INTERFACE",
+      "identical_to_aggregate": [
+        "workspace"
+      ]
+    },
+    "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Registration.lean": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "70d1ce9bb15cb27c9d823c1cfe7801c159dcd44e2ede8396b298e08544220a45",
+        "size": 1377
+      },
+      "available": {
+        "workspace": {
+          "mode": "100644",
+          "sha256": "70d1ce9bb15cb27c9d823c1cfe7801c159dcd44e2ede8396b298e08544220a45",
+          "size": 1377
+        }
+      },
+      "checker_set": "INTERFACE",
+      "identical_to_aggregate": [
+        "workspace"
+      ]
+    },
+    "tools/lean-inspector-interface/lake-manifest.json": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "3400c0935784e08f9af982682e941201f43bf584eacdc86ad4876050c5d8abdb",
+        "size": 3417
+      },
+      "available": {
+        "workspace": {
+          "mode": "100644",
+          "sha256": "3400c0935784e08f9af982682e941201f43bf584eacdc86ad4876050c5d8abdb",
+          "size": 3417
+        }
+      },
+      "checker_set": "INTERFACE",
+      "identical_to_aggregate": [
+        "workspace"
+      ]
+    },
+    "tools/lean-inspector-interface/lakefile.toml": {
+      "aggregate": {
+        "mode": "100644",
+        "sha256": "7644a650886c46b723e2c5121bc02f90312aefa435e51d098e3a9c922f0f17d7",
+        "size": 405
+      },
+      "available": {
+        "workspace": {
+          "mode": "100644",
+          "sha256": "7644a650886c46b723e2c5121bc02f90312aefa435e51d098e3a9c922f0f17d7",
+          "size": 405
+        }
+      },
+      "checker_set": "INTERFACE",
+      "identical_to_aggregate": [
+        "workspace"
+      ]
+    }
+  },
+  "original_hosted": {
+    "artifact": 16232419765,
+    "digest": "sha256:6bc92138c8e36ca35a3e65775c6df4c7c449a5f291d7edcb10dd6f68f637361a",
+    "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48197191764/job/147939947737",
+    "run": {
+      "branch": "integration-ci-filemap-full-221819d8bc-2a7c7356-tests",
+      "head": "d787b08bacab2c71d528660e58c3e520c5d8d943",
+      "id": 48197191764,
+      "url": "https://github.com/the-omega-institute/trureturing/actions/runs/48197191764"
+    }
+  },
+  "parent_inventory_sha256": "d450dee7a3274529d679725db329b7219e0727832ba880298cd464a76e8f4ae9",
+  "pins": {
+    "checker": {
+      "checksum": "sha256:56ecc1f9ac9233fa3a6649d38c6bc2129c61c12e62a3a503c391d87077a80273",
+      "profile": "Meta/filemap-producer/mise.toml",
+      "source": "f97cd0d21fe0b1a54a6df1abef8cb66ad5f9b3bf",
+      "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.53.pr.180/trureturing-ci-check-macos-aarch64.tar.gz",
+      "version": "0.1.0-alpha.53.pr.180"
+    },
+    "historical": {
+      "pin": {
+        "previous_pin": "dddbbbffdf26227c012047f33f2c32aab4197393",
+        "sha256": "dcc168c34529be43682e40cd08e3387b1c7d7ca0e52c65044676e2f790d7b85b",
+        "source_sha": "e05d9a3e5a36391bab83f69dbb7e416fd0dd58ea",
+        "version": "v0.1.1-pr.207.354.ge05d9a3e5a36"
+      },
+      "url": "https://github.com/the-omega-institute/trureturing-tools/releases/download/v0.1.1-pr.207.354.ge05d9a3e5a36/trureturing-tools.tar.gz"
+    },
+    "scribe": {
+      "profile": "Meta/filemap-producer/mise.toml",
+      "sha256": "8062b52bed09ca36225e38778b4581969ee3b965e700a89ed4914296a0b34461",
+      "url": "https://codeload.github.com/the-omega-institute/trureturing-harness-scribe/tar.gz/f38d85d2696d6e07cd23faf747bb1edbc6db2c3c",
+      "version": "source-f38d85d2696d"
+    },
+    "workspace": {
+      "checksum": "sha256:b37f508540f2893456935aca20caa370e3b25335e66d82e65cac81e7ed5fbfd2",
+      "platform": "macos-arm64",
+      "profile": "Meta/scoped-report-workspace/mise.toml",
+      "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.8.pr.236/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz",
+      "version": "0.1.0-alpha.8.pr.236"
+    }
+  },
+  "rows": {
+    "tools/StrataLint.Engine/Authorization/**": {
+      "declaration": {
+        "admission_plane": "judge",
+        "artifact_id": "none",
+        "consumed_by": [
+          "dotnet"
+        ],
+        "kind": "program",
+        "pattern": "tools/StrataLint.Engine/Authorization/**",
+        "produced_by": "none",
+        "runtime_disposition": "committed-source",
+        "verified_by": [
+          "dotnet-test"
+        ]
+      },
+      "different_available": [],
+      "equal_available": [
+        "tools/StrataLint.Engine/Authorization/HeartsAuthorizationLedger.cs"
+      ],
+      "equal_from_any_package": [
+        "tools/StrataLint.Engine/Authorization/HeartsAuthorizationLedger.cs"
+      ],
+      "selected": [
+        "tools/StrataLint.Engine/Authorization/HeartsAuthorizationLedger.cs"
+      ],
+      "sets": [
+        "FROZEN"
+      ],
+      "supplier": "scribe",
+      "tools": [
+        "tools/StrataLint.Engine/Authorization/HeartsAuthorizationLedger.cs"
+      ],
+      "unavailable": []
+    },
+    "tools/StrataLint.Engine/FrozenState/**": {
+      "declaration": {
+        "admission_plane": "judge",
+        "artifact_id": "none",
+        "consumed_by": [
+          "dotnet"
+        ],
+        "kind": "program",
+        "pattern": "tools/StrataLint.Engine/FrozenState/**",
+        "produced_by": "none",
+        "runtime_disposition": "committed-source",
+        "verified_by": [
+          "dotnet-test"
+        ]
+      },
+      "different_available": [],
+      "equal_available": [
+        "tools/StrataLint.Engine/FrozenState/FrozenStatePath.cs",
+        "tools/StrataLint.Engine/FrozenState/FrozenStateRecord.cs",
+        "tools/StrataLint.Engine/FrozenState/FrozenStateWriter.cs"
+      ],
+      "equal_from_any_package": [
+        "tools/StrataLint.Engine/FrozenState/FrozenStatePath.cs",
+        "tools/StrataLint.Engine/FrozenState/FrozenStateRecord.cs",
+        "tools/StrataLint.Engine/FrozenState/FrozenStateWriter.cs"
+      ],
+      "selected": [
+        "tools/StrataLint.Engine/FrozenState/FrozenStatePath.cs",
+        "tools/StrataLint.Engine/FrozenState/FrozenStateRecord.cs",
+        "tools/StrataLint.Engine/FrozenState/FrozenStateWriter.cs"
+      ],
+      "sets": [
+        "FROZEN"
+      ],
+      "supplier": "scribe",
+      "tools": [
+        "tools/StrataLint.Engine/FrozenState/FrozenStatePath.cs",
+        "tools/StrataLint.Engine/FrozenState/FrozenStateRecord.cs",
+        "tools/StrataLint.Engine/FrozenState/FrozenStateWriter.cs"
+      ],
+      "unavailable": []
+    },
+    "tools/StrataLint.Engine/Ledger/**": {
+      "declaration": {
+        "admission_plane": "judge",
+        "artifact_id": "none",
+        "consumed_by": [
+          "dotnet"
+        ],
+        "kind": "program",
+        "pattern": "tools/StrataLint.Engine/Ledger/**",
+        "produced_by": "none",
+        "runtime_disposition": "committed-source",
+        "verified_by": [
+          "dotnet-test"
+        ]
+      },
+      "different_available": [],
+      "equal_available": [
+        "tools/StrataLint.Engine/Ledger/Admission/FrozenLedgerDeltaPredicate.cs",
+        "tools/StrataLint.Engine/Ledger/Admission/LeanPropositionSourceExtractor.cs",
+        "tools/StrataLint.Engine/Ledger/Admission/LeanSourceTokenizer.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenContentAddress.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenContentModels.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenStatementIndex.cs"
+      ],
+      "equal_from_any_package": [
+        "tools/StrataLint.Engine/Ledger/Admission/FrozenLedgerDeltaPredicate.cs",
+        "tools/StrataLint.Engine/Ledger/Admission/LeanPropositionSourceExtractor.cs",
+        "tools/StrataLint.Engine/Ledger/Admission/LeanSourceTokenizer.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenContentAddress.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenContentModels.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenStatementIndex.cs"
+      ],
+      "selected": [
+        "tools/StrataLint.Engine/Ledger/Admission/FrozenLedgerDeltaPredicate.cs",
+        "tools/StrataLint.Engine/Ledger/Admission/LeanPropositionSourceExtractor.cs",
+        "tools/StrataLint.Engine/Ledger/Admission/LeanSourceTokenizer.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenContentAddress.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenContentModels.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenStatementIndex.cs"
+      ],
+      "sets": [
+        "FROZEN"
+      ],
+      "supplier": "scribe",
+      "tools": [
+        "tools/StrataLint.Engine/Ledger/Admission/FrozenLedgerDeltaPredicate.cs",
+        "tools/StrataLint.Engine/Ledger/Admission/LeanPropositionSourceExtractor.cs",
+        "tools/StrataLint.Engine/Ledger/Admission/LeanSourceTokenizer.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenContentAddress.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenContentModels.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenStatementIndex.cs"
+      ],
+      "unavailable": []
+    },
+    "tools/StrataLint.Engine/RepositoryIo/**": {
+      "declaration": {
+        "admission_plane": "judge",
+        "artifact_id": "none",
+        "consumed_by": [
+          "dotnet"
+        ],
+        "kind": "program",
+        "pattern": "tools/StrataLint.Engine/RepositoryIo/**",
+        "produced_by": "none",
+        "runtime_disposition": "committed-source",
+        "verified_by": [
+          "dotnet-test"
+        ]
+      },
+      "different_available": [
+        "tools/StrataLint.Engine/RepositoryIo/EngineeringProjectRegistry.cs",
+        "tools/StrataLint.Engine/RepositoryIo/ReportProducerScope.cs"
+      ],
+      "equal_available": [
+        "tools/StrataLint.Engine/RepositoryIo/AdmissionPlanePolicy.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapCanonicalWriter.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapDocuments.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapEvidence.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapGlob.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapManifest.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapSymlinkPolicy.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateDefinitionReference.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateEvidence.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateJson.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateSelection.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateTheoremSelection.cs",
+        "tools/StrataLint.Engine/RepositoryIo/LeanReportDependencySources.cs",
+        "tools/StrataLint.Engine/RepositoryIo/RegisteredCheckMaterials.cs",
+        "tools/StrataLint.Engine/RepositoryIo/TestProjectTopologyPolicy.cs"
+      ],
+      "equal_from_any_package": [
+        "tools/StrataLint.Engine/RepositoryIo/AdmissionPlanePolicy.cs",
+        "tools/StrataLint.Engine/RepositoryIo/EngineeringProjectRegistry.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapCanonicalWriter.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapDocuments.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapEvidence.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapGlob.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapManifest.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapSymlinkPolicy.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateDefinitionReference.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateEvidence.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateJson.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateSelection.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateTheoremSelection.cs",
+        "tools/StrataLint.Engine/RepositoryIo/LeanReportDependencySources.cs",
+        "tools/StrataLint.Engine/RepositoryIo/RegisteredCheckMaterials.cs",
+        "tools/StrataLint.Engine/RepositoryIo/ReportProducerScope.cs",
+        "tools/StrataLint.Engine/RepositoryIo/TestProjectTopologyPolicy.cs"
+      ],
+      "selected": [
+        "tools/StrataLint.Engine/RepositoryIo/ReportProducerScope.cs"
+      ],
+      "sets": [
+        "REPORT_PRODUCER"
+      ],
+      "supplier": "scribe",
+      "tools": [
+        "tools/StrataLint.Engine/RepositoryIo/AdmissionPlanePolicy.cs",
+        "tools/StrataLint.Engine/RepositoryIo/EngineeringProjectRegistry.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapCanonicalWriter.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapDocuments.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapEvidence.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapGlob.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapManifest.cs",
+        "tools/StrataLint.Engine/RepositoryIo/FileMapSymlinkPolicy.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateDefinitionReference.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateEvidence.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateJson.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateSelection.cs",
+        "tools/StrataLint.Engine/RepositoryIo/InformationTemplateTheoremSelection.cs",
+        "tools/StrataLint.Engine/RepositoryIo/LeanReportDependencySources.cs",
+        "tools/StrataLint.Engine/RepositoryIo/RegisteredCheckMaterials.cs",
+        "tools/StrataLint.Engine/RepositoryIo/ReportProducerScope.cs",
+        "tools/StrataLint.Engine/RepositoryIo/TestProjectTopologyPolicy.cs"
+      ],
+      "unavailable": []
+    },
+    "tools/StrataLint.Scribe/**/*.cs": {
+      "declaration": {
+        "admission_plane": "judge",
+        "artifact_id": "none",
+        "consumed_by": [
+          "dotnet"
+        ],
+        "kind": "program",
+        "pattern": "tools/StrataLint.Scribe/**/*.cs",
+        "produced_by": "none",
+        "runtime_disposition": "committed-source",
+        "verified_by": [
+          "dotnet-test"
+        ]
+      },
+      "different_available": [
+        "tools/StrataLint.Scribe/Emission/FileMapEmitter.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeCli.cs",
+        "tools/StrataLint.Scribe/Projection/StatementProjectionReconciliation.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeReleaseCommands.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourcePack.cs",
+        "tools/StrataLint.Scribe/Scripting/ScribeScriptHost.cs",
+        "tools/StrataLint.Scribe/Scripting/ScribeSdkBatch.cs"
+      ],
+      "equal_available": [
+        "tools/StrataLint.Scribe/AssemblyInfo.cs",
+        "tools/StrataLint.Scribe/Ast/DefinitionDsl.cs",
+        "tools/StrataLint.Scribe/Ast/Describe.cs",
+        "tools/StrataLint.Scribe/Ast/DocumentAst.cs",
+        "tools/StrataLint.Scribe/Ast/DocumentEdge.cs",
+        "tools/StrataLint.Scribe/Ast/DocumentHeader.cs",
+        "tools/StrataLint.Scribe/Ast/Formula.cs",
+        "tools/StrataLint.Scribe/Ast/FormulaDsl.cs",
+        "tools/StrataLint.Scribe/Ast/FormulaLatexRules.cs",
+        "tools/StrataLint.Scribe/Ast/FormulaScriptAtom.cs",
+        "tools/StrataLint.Scribe/Ast/GidRef.cs",
+        "tools/StrataLint.Scribe/Ast/LibraryNoteRef.cs",
+        "tools/StrataLint.Scribe/Ast/LiteratureCitation.cs",
+        "tools/StrataLint.Scribe/Emission/DocumentDefinitions.cs",
+        "tools/StrataLint.Scribe/Emission/PullRequestLeanChecks.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeContentChecks.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeDefinitionSelection.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeEmitter.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeLeanInputs.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeScriptVerifyCommands.cs",
+        "tools/StrataLint.Scribe/FileMap/FileMapProjectionWriter.cs",
+        "tools/StrataLint.Scribe/Library/LibraryNoteCatalog.cs",
+        "tools/StrataLint.Scribe/Problems/ProblemCandidateCatalog.cs",
+        "tools/StrataLint.Scribe/Program.cs",
+        "tools/StrataLint.Scribe/Projection/StatementProjection.cs",
+        "tools/StrataLint.Scribe/Projection/TruthDagProjection.cs",
+        "tools/StrataLint.Scribe/Reporting/DescribeReport.cs",
+        "tools/StrataLint.Scribe/Resources/IncrementalScribeResources.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceBundle.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceCodec.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceCommands.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceDescribeCodec.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourcePackManifestCodec.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceScriptPacker.cs",
+        "tools/StrataLint.Scribe/Scripting/ScribeScriptAdmission.cs",
+        "tools/StrataLint.Scribe/Scripting/ScribeScriptAllowlist.cs",
+        "tools/StrataLint.Scribe/Scripting/ScribeSdkAdmission.cs",
+        "tools/StrataLint.Scribe/Verification/DeclarationCatalog.cs",
+        "tools/StrataLint.Scribe/Verification/DescribeContentGovernance.cs",
+        "tools/StrataLint.Scribe/Verification/DescribeRepositoryValidator.cs",
+        "tools/StrataLint.Scribe/Verification/DocumentGraphAssembler.cs",
+        "tools/StrataLint.Scribe/Verification/KatexParser.cs",
+        "tools/StrataLint.Scribe/Verification/LeanReferenceResolver.cs",
+        "tools/StrataLint.Scribe/Verification/MarkdownFormulaScope.cs",
+        "tools/StrataLint.Scribe/Verification/MarkdownMath.cs",
+        "tools/StrataLint.Scribe/Verification/ReceiptFreeDocumentCatalog.cs",
+        "tools/StrataLint.Scribe/Writers/CanonicalDagWriter.cs",
+        "tools/StrataLint.Scribe/Writers/CanonicalMarkdownWriter.cs",
+        "tools/StrataLint.Scribe/Writers/LatexWriter.cs",
+        "tools/StrataLint.Scribe/Writers/QuestPdfWriter.cs",
+        "tools/StrataLint.Scribe/Writers/SnapshotContentDigest.cs",
+        "tools/StrataLint.Scribe/Writers/TruthExportProjection.cs",
+        "tools/StrataLint.Scribe/Writers/TruthGraphModelBuilder.cs"
+      ],
+      "equal_from_any_package": [
+        "tools/StrataLint.Scribe/AssemblyInfo.cs",
+        "tools/StrataLint.Scribe/Ast/DefinitionDsl.cs",
+        "tools/StrataLint.Scribe/Ast/Describe.cs",
+        "tools/StrataLint.Scribe/Ast/DocumentAst.cs",
+        "tools/StrataLint.Scribe/Ast/DocumentEdge.cs",
+        "tools/StrataLint.Scribe/Ast/DocumentHeader.cs",
+        "tools/StrataLint.Scribe/Ast/Formula.cs",
+        "tools/StrataLint.Scribe/Ast/FormulaDsl.cs",
+        "tools/StrataLint.Scribe/Ast/FormulaLatexRules.cs",
+        "tools/StrataLint.Scribe/Ast/FormulaScriptAtom.cs",
+        "tools/StrataLint.Scribe/Ast/GidRef.cs",
+        "tools/StrataLint.Scribe/Ast/LibraryNoteRef.cs",
+        "tools/StrataLint.Scribe/Ast/LiteratureCitation.cs",
+        "tools/StrataLint.Scribe/Emission/DocumentDefinitions.cs",
+        "tools/StrataLint.Scribe/Emission/PullRequestLeanChecks.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeContentChecks.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeDefinitionSelection.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeEmitter.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeLeanInputs.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeScriptVerifyCommands.cs",
+        "tools/StrataLint.Scribe/FileMap/FileMapProjectionWriter.cs",
+        "tools/StrataLint.Scribe/Library/LibraryNoteCatalog.cs",
+        "tools/StrataLint.Scribe/Problems/ProblemCandidateCatalog.cs",
+        "tools/StrataLint.Scribe/Program.cs",
+        "tools/StrataLint.Scribe/Projection/StatementProjection.cs",
+        "tools/StrataLint.Scribe/Projection/TruthDagProjection.cs",
+        "tools/StrataLint.Scribe/Reporting/DescribeReport.cs",
+        "tools/StrataLint.Scribe/Resources/IncrementalScribeResources.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceBundle.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceCodec.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceCommands.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceDescribeCodec.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourcePackManifestCodec.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceScriptPacker.cs",
+        "tools/StrataLint.Scribe/Scripting/ScribeScriptAdmission.cs",
+        "tools/StrataLint.Scribe/Scripting/ScribeScriptAllowlist.cs",
+        "tools/StrataLint.Scribe/Scripting/ScribeSdkAdmission.cs",
+        "tools/StrataLint.Scribe/Verification/DeclarationCatalog.cs",
+        "tools/StrataLint.Scribe/Verification/DescribeContentGovernance.cs",
+        "tools/StrataLint.Scribe/Verification/DescribeRepositoryValidator.cs",
+        "tools/StrataLint.Scribe/Verification/DocumentGraphAssembler.cs",
+        "tools/StrataLint.Scribe/Verification/KatexParser.cs",
+        "tools/StrataLint.Scribe/Verification/LeanReferenceResolver.cs",
+        "tools/StrataLint.Scribe/Verification/MarkdownFormulaScope.cs",
+        "tools/StrataLint.Scribe/Verification/MarkdownMath.cs",
+        "tools/StrataLint.Scribe/Verification/ReceiptFreeDocumentCatalog.cs",
+        "tools/StrataLint.Scribe/Writers/CanonicalDagWriter.cs",
+        "tools/StrataLint.Scribe/Writers/CanonicalMarkdownWriter.cs",
+        "tools/StrataLint.Scribe/Writers/LatexWriter.cs",
+        "tools/StrataLint.Scribe/Writers/QuestPdfWriter.cs",
+        "tools/StrataLint.Scribe/Writers/SnapshotContentDigest.cs",
+        "tools/StrataLint.Scribe/Writers/TruthExportProjection.cs",
+        "tools/StrataLint.Scribe/Writers/TruthGraphModelBuilder.cs"
+      ],
+      "selected": [
+        "tools/StrataLint.Scribe/Library/LibraryNoteCatalog.cs",
+        "tools/StrataLint.Scribe/Problems/ProblemCandidateCatalog.cs",
+        "tools/StrataLint.Scribe/Projection/StatementProjection.cs",
+        "tools/StrataLint.Scribe/Projection/StatementProjectionReconciliation.cs",
+        "tools/StrataLint.Scribe/Verification/DescribeRepositoryValidator.cs"
+      ],
+      "sets": [
+        "RENDERER"
+      ],
+      "supplier": "scribe",
+      "tools": [
+        "tools/StrataLint.Scribe/AssemblyInfo.cs",
+        "tools/StrataLint.Scribe/Ast/DefinitionDsl.cs",
+        "tools/StrataLint.Scribe/Ast/Describe.cs",
+        "tools/StrataLint.Scribe/Ast/DocumentAst.cs",
+        "tools/StrataLint.Scribe/Ast/DocumentEdge.cs",
+        "tools/StrataLint.Scribe/Ast/DocumentHeader.cs",
+        "tools/StrataLint.Scribe/Ast/Formula.cs",
+        "tools/StrataLint.Scribe/Ast/FormulaDsl.cs",
+        "tools/StrataLint.Scribe/Ast/FormulaLatexRules.cs",
+        "tools/StrataLint.Scribe/Ast/FormulaScriptAtom.cs",
+        "tools/StrataLint.Scribe/Ast/GidRef.cs",
+        "tools/StrataLint.Scribe/Ast/LibraryNoteRef.cs",
+        "tools/StrataLint.Scribe/Ast/LiteratureCitation.cs",
+        "tools/StrataLint.Scribe/Emission/DocumentDefinitions.cs",
+        "tools/StrataLint.Scribe/Emission/FileMapEmitter.cs",
+        "tools/StrataLint.Scribe/Emission/PullRequestLeanChecks.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeCli.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeContentChecks.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeDefinitionSelection.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeEmitter.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeLeanInputs.cs",
+        "tools/StrataLint.Scribe/Emission/ScribeScriptVerifyCommands.cs",
+        "tools/StrataLint.Scribe/FileMap/FileMapProjectionWriter.cs",
+        "tools/StrataLint.Scribe/Library/LibraryNoteCatalog.cs",
+        "tools/StrataLint.Scribe/Problems/ProblemCandidateCatalog.cs",
+        "tools/StrataLint.Scribe/Program.cs",
+        "tools/StrataLint.Scribe/Projection/StatementProjection.cs",
+        "tools/StrataLint.Scribe/Projection/StatementProjectionReconciliation.cs",
+        "tools/StrataLint.Scribe/Projection/TruthDagProjection.cs",
+        "tools/StrataLint.Scribe/Reporting/DescribeReport.cs",
+        "tools/StrataLint.Scribe/Resources/IncrementalScribeResources.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeReleaseCommands.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceBundle.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceCodec.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceCommands.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceDescribeCodec.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourcePack.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourcePackManifestCodec.cs",
+        "tools/StrataLint.Scribe/Resources/ScribeResourceScriptPacker.cs",
+        "tools/StrataLint.Scribe/Scripting/ScribeScriptAdmission.cs",
+        "tools/StrataLint.Scribe/Scripting/ScribeScriptAllowlist.cs",
+        "tools/StrataLint.Scribe/Scripting/ScribeScriptHost.cs",
+        "tools/StrataLint.Scribe/Scripting/ScribeSdkAdmission.cs",
+        "tools/StrataLint.Scribe/Scripting/ScribeSdkBatch.cs",
+        "tools/StrataLint.Scribe/Verification/DeclarationCatalog.cs",
+        "tools/StrataLint.Scribe/Verification/DescribeContentGovernance.cs",
+        "tools/StrataLint.Scribe/Verification/DescribeRepositoryValidator.cs",
+        "tools/StrataLint.Scribe/Verification/DocumentGraphAssembler.cs",
+        "tools/StrataLint.Scribe/Verification/KatexParser.cs",
+        "tools/StrataLint.Scribe/Verification/LeanReferenceResolver.cs",
+        "tools/StrataLint.Scribe/Verification/MarkdownFormulaScope.cs",
+        "tools/StrataLint.Scribe/Verification/MarkdownMath.cs",
+        "tools/StrataLint.Scribe/Verification/ReceiptFreeDocumentCatalog.cs",
+        "tools/StrataLint.Scribe/Writers/CanonicalDagWriter.cs",
+        "tools/StrataLint.Scribe/Writers/CanonicalMarkdownWriter.cs",
+        "tools/StrataLint.Scribe/Writers/LatexWriter.cs",
+        "tools/StrataLint.Scribe/Writers/QuestPdfWriter.cs",
+        "tools/StrataLint.Scribe/Writers/SnapshotContentDigest.cs",
+        "tools/StrataLint.Scribe/Writers/TruthExportProjection.cs",
+        "tools/StrataLint.Scribe/Writers/TruthGraphModelBuilder.cs"
+      ],
+      "unavailable": []
+    },
+    "tools/lean-inspector-interface/**/*.lean": {
+      "declaration": {
+        "admission_plane": "judge",
+        "artifact_id": "none",
+        "consumed_by": [
+          "Lean"
+        ],
+        "kind": "program",
+        "pattern": "tools/lean-inspector-interface/**/*.lean",
+        "produced_by": "none",
+        "runtime_disposition": "committed-source",
+        "verified_by": [
+          "lean-inspector"
+        ]
+      },
+      "different_available": [],
+      "equal_available": [
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Analysis/Source.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Catalog.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Core.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Implementation.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Registration.lean"
+      ],
+      "equal_from_any_package": [
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Analysis/Source.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Catalog.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Core.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Implementation.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Registration.lean"
+      ],
+      "selected": [
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Analysis/Source.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Catalog.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Core.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Implementation.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Registration.lean"
+      ],
+      "sets": [
+        "INTERFACE"
+      ],
+      "supplier": "workspace",
+      "tools": [
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Analysis/Source.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Catalog.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Core.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Implementation.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Registration.lean"
+      ],
+      "unavailable": []
+    },
+    "tools/lean-inspector-interface/lake-manifest.json": {
+      "declaration": {
+        "admission_plane": "judge",
+        "artifact_id": "none",
+        "consumed_by": [
+          "Lean"
+        ],
+        "kind": "program",
+        "pattern": "tools/lean-inspector-interface/lake-manifest.json",
+        "produced_by": "none",
+        "runtime_disposition": "committed-source",
+        "verified_by": [
+          "lean-inspector"
+        ]
+      },
+      "different_available": [],
+      "equal_available": [
+        "tools/lean-inspector-interface/lake-manifest.json"
+      ],
+      "equal_from_any_package": [
+        "tools/lean-inspector-interface/lake-manifest.json"
+      ],
+      "selected": [
+        "tools/lean-inspector-interface/lake-manifest.json"
+      ],
+      "sets": [
+        "INTERFACE"
+      ],
+      "supplier": "workspace",
+      "tools": [
+        "tools/lean-inspector-interface/lake-manifest.json"
+      ],
+      "unavailable": []
+    },
+    "tools/lean-inspector-interface/lakefile.toml": {
+      "declaration": {
+        "admission_plane": "judge",
+        "artifact_id": "none",
+        "consumed_by": [
+          "Lean"
+        ],
+        "kind": "program",
+        "pattern": "tools/lean-inspector-interface/lakefile.toml",
+        "produced_by": "none",
+        "runtime_disposition": "committed-source",
+        "verified_by": [
+          "lean-inspector"
+        ]
+      },
+      "different_available": [],
+      "equal_available": [
+        "tools/lean-inspector-interface/lakefile.toml"
+      ],
+      "equal_from_any_package": [
+        "tools/lean-inspector-interface/lakefile.toml"
+      ],
+      "selected": [
+        "tools/lean-inspector-interface/lakefile.toml"
+      ],
+      "sets": [
+        "INTERFACE"
+      ],
+      "supplier": "workspace",
+      "tools": [
+        "tools/lean-inspector-interface/lakefile.toml"
+      ],
+      "unavailable": []
+    }
+  },
+  "sets": {
+    "FROZEN": {
+      "expected": "4db69ba3486a96e81e3df6bb4f4ddb5dfc6ec1fafa3ec05f3a2d57a661f38fe3",
+      "key": "TRURETURING_FILEMAP_FROZEN_SOURCES_SHA256",
+      "observed": "4db69ba3486a96e81e3df6bb4f4ddb5dfc6ec1fafa3ec05f3a2d57a661f38fe3",
+      "owner": "scribe",
+      "paths": [
+        "tools/StrataLint.Engine/Authorization/HeartsAuthorizationLedger.cs",
+        "tools/StrataLint.Engine/FrozenState/FrozenStatePath.cs",
+        "tools/StrataLint.Engine/FrozenState/FrozenStateRecord.cs",
+        "tools/StrataLint.Engine/FrozenState/FrozenStateWriter.cs",
+        "tools/StrataLint.Engine/Ledger/Admission/FrozenLedgerDeltaPredicate.cs",
+        "tools/StrataLint.Engine/Ledger/Admission/LeanPropositionSourceExtractor.cs",
+        "tools/StrataLint.Engine/Ledger/Admission/LeanSourceTokenizer.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenContentAddress.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenContentModels.cs",
+        "tools/StrataLint.Engine/Ledger/FrozenStatementIndex.cs"
+      ]
+    },
+    "INTERFACE": {
+      "expected": "cf62c30743d0ff9817ecbd13a91bff192b3c34a40e8a8c91d9fafb7ef2a75248",
+      "key": "TRURETURING_FILEMAP_INSPECTOR_INTERFACE_SHA256",
+      "observed": "cf62c30743d0ff9817ecbd13a91bff192b3c34a40e8a8c91d9fafb7ef2a75248",
+      "owner": "workspace",
+      "paths": [
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Analysis/Source.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Catalog.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Core.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Implementation.lean",
+        "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Registration.lean",
+        "tools/lean-inspector-interface/lake-manifest.json",
+        "tools/lean-inspector-interface/lakefile.toml"
+      ]
+    },
+    "RENDERER": {
+      "expected": "904b34eb9797903b34246061088b426f3761437f0102edf0850986ffcb193d07",
+      "key": "TRURETURING_FILEMAP_RENDERER_SOURCES_SHA256",
+      "observed": "904b34eb9797903b34246061088b426f3761437f0102edf0850986ffcb193d07",
+      "owner": "scribe",
+      "paths": [
+        "tools/StrataLint.Scribe/Library/LibraryNoteCatalog.cs",
+        "tools/StrataLint.Scribe/Problems/ProblemCandidateCatalog.cs",
+        "tools/StrataLint.Scribe/Projection/StatementProjection.cs",
+        "tools/StrataLint.Scribe/Projection/StatementProjectionReconciliation.cs",
+        "tools/StrataLint.Scribe/Verification/DescribeRepositoryValidator.cs"
+      ]
+    },
+    "REPORT_PRODUCER": {
+      "expected": "cc899541eb94050466f51ce1bd9b3ad38e8884fba8c4e78a64a82371d50549b3",
+      "key": "TRURETURING_FILEMAP_REPORT_PRODUCER_SHA256",
+      "observed": "cc899541eb94050466f51ce1bd9b3ad38e8884fba8c4e78a64a82371d50549b3",
+      "owner": "scribe",
+      "paths": [
+        "tools/StrataLint.Engine/RepositoryIo/ReportProducerScope.cs"
+      ]
+    }
+  }
+}
