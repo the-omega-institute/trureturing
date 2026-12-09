@@ -91,4 +91,6 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
 
 #print axioms registration
 
+end
+
 end Reg.D5.S3.Quantum.Contextuality.DoilyOptimalAssignments

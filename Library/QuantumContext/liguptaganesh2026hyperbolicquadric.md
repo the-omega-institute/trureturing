@@ -3,6 +3,7 @@ bibkey: liguptaganesh2026hyperbolicquadric
 authors: Zhengyu Li; Amandeep Gupta; Vijay Ganesh
 year: 2026
 title: "The Four-Qubit Hyperbolic Quadric Has Contextuality Degree 315"
+doi: 10.48550/arXiv.2610.26465
 url: https://arxiv.org/html/2610.26465v1
 claim: "Section 4 proves odd grid parity from Pauli products, counts the Sylvester grid incidences, and constrains a three-violation pattern to one ruling."
 strata_touched:

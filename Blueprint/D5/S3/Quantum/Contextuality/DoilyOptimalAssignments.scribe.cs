@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Contextuality;
 
@@ -10,13 +12,25 @@ internal sealed class DoilyOptimalAssignmentsDocument : IScribeDocumentDefinitio
     private static readonly LibraryNoteRef Li = LibraryNoteRef.Create(
         "D5/L/QuantumContext/liguptaganesh2026hyperbolicquadric");
 
+    private static Formula ClassificationStatement
+    {
+        get
+        {
+            var s = F.Id("s");
+            var bits = new Formula.Apply(F.Id("Bits"), [D(1, 5)]);
+            var mismatch = new Formula.Apply(F.Id("mismatch"), [s]);
+            var claim = new Formula.Apply(F.Id("Classification"), [s, mismatch]);
+            return Seq(Forall, Sp, Open, s, Colon, Sp, bits, Close, Comma, Sp, claim);
+        }
+    }
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Every ruling is the exact violated set of 32 labeled assignments in the single Pauli doily.",
         H("Quantum Geometry §10.4.2. Optimal assignments in the Pauli doily"),
         Blocks(
             Describe.Lean(DescribeId.Create("result"), DeclarationHandle.Create(Module + ".result"),
                 H("Attainable mismatch patterns and optimal labeled valuations"),
-                StatementSource.FromLean(), AssessedProvenance.FromRepo(Muller, Li),
+                StatementSource.FromAuthor(Disp(ClassificationStatement)), AssessedProvenance.FromRepo(Muller, Li),
                 Blocks(
                     Paragraph(Text(
                         "Label the points by the fifteen edges of K6 and the contexts by its "
