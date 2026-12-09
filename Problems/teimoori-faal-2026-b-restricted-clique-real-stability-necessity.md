@@ -16,7 +16,7 @@ H. Teimoori Faal asks in Section 7, Open Problem 1, of *A Bivariate B-Restricted
 
 > Necessity of Conditions: Are the conditions of r-connectivity and chordality also necessary?
 
-The question is interpreted for stability at a specified mark $B$, with the $K_{r+3}$ exclusion retained. The two proposed universal implications are that, for every positive $r$, every finite simple $K_{r+3}$-free graph with a real-stable $C_B$ is $r$-connected, or that it is chordal.
+The question is interpreted for stability at a specified mark $B$, with the $K_{r+3}$ exclusion retained. The claim is the disjunction of two universal implications, each ranging over all positive $r$, finite simple $K_{r+3}$-free graphs, and marks $B$ for which $C_B$ is real stable, with one asserting that $r$-connectivity implies chordality and the other asserting that chordality implies $r$-connectivity.
 
 The polynomial is the literal clique sum
 
