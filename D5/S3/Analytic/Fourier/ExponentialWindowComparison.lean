@@ -469,10 +469,10 @@ private theorem phase_add (t u x : ℝ) : phase (t + u) x = phase t x * phase u 
   push_cast
   ring
 
-private theorem window_integrable (f : WindowL2) : Integrable f windowMeasure :=
+theorem window_integrable (f : WindowL2) : Integrable f windowMeasure :=
   (Lp.memLp f).integrable (by norm_num)
 
-private theorem window_l1_bound (f : WindowL2) :
+theorem window_l1_bound (f : WindowL2) :
     (∫ x, ‖f x‖ ∂windowMeasure) ≤ ‖f‖ := by
   rw [integral_norm_eq_lintegral_enorm (Lp.aestronglyMeasurable f),
     ← eLpNorm_one_eq_lintegral_enorm (Lp.aestronglyMeasurable f), Lp.norm_def]
@@ -714,7 +714,7 @@ private theorem windowKernel_continuous (A : ℝ) :
 private def kernelApply (A : ℝ) (f : WindowL2) (x : ℝ) : ℂ :=
   ∫ y, windowKernel A x y * f y ∂windowMeasure
 
-private theorem windowKernel_integrable (A x : ℝ) (f : WindowL2) :
+theorem windowKernel_integrable (A x : ℝ) (f : WindowL2) :
     Integrable (fun y => windowKernel A x y * f y) windowMeasure := by
   refine (window_integrable f).norm.mono' ?_ (Eventually.of_forall fun y => ?_)
   · exact ((windowKernel_continuous A).comp
