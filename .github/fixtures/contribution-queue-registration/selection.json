@@ -1,0 +1,90 @@
+{
+  "pattern": "tools/scripts/agent/contribution_queue.py",
+  "previous": {
+    "base": "b3326b88faf1adab44719eb382588f3d5ccb00ef",
+    "retired": "f7438af138c2a41cd9591eb7c815b31d0c9a579d",
+    "tree": "f0e9dfec680b7e85e08d1ae9ade3ab0149cec1d8"
+  },
+  "base": "b3326b88faf1adab44719eb382588f3d5ccb00ef",
+  "binding": {
+    "base": "b3326b88faf1adab44719eb382588f3d5ccb00ef",
+    "retired": "f036ad8b19dda4de0bca00f0263e83cc795a42ea",
+    "tree": "f0d7ab334ff30d9fd67dc37a4c196f2baf768868"
+  },
+  "legacy_sha256": "1e031647fd03b1510bdb1f58aebce246f1c37867058fcd08728b19a3777bc331",
+  "pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "queue": {
+    "base": "b3326b88faf1adab44719eb382588f3d5ccb00ef",
+    "retired": "f036ad8b19dda4de0bca00f0263e83cc795a42ea",
+    "release": {
+      "tag": "v0.1.30-alpha.290",
+      "source": "470b3c5e3db6cd506f840fa5b6a4c5a4e5ebdfbf",
+      "url": "https://github.com/chrono-harness/chrono-harness-pr/releases/tag/v0.1.30-alpha.290",
+      "files": {
+        "chrono-pr-linux-x86_64": "079edad47c1624ba40eb75e423511007d9226036344eef5cc2d0f80369a54a4d",
+        "chrono-pr-macos-aarch64": "5d139a52263c1fe73d69503a3721e6b00381fc91a3be5293fe1278f52db2cbaa"
+      },
+      "upstream_pr": 179,
+      "ci": "https://github.com/chrono-harness/chrono-harness-pr/actions/runs/48046272625"
+    },
+    "inputs": {
+      "Makefile": "ecf94cce2aaf22f6bd5cd2afb0f533e702e5ee5606b968cbc259b08a3aa0228a",
+      "docs/CONTRIBUTING.md": "a8221a0df9eac12d8fa5d0104a131a9292ff5bd271f2858ca5729595fe253380",
+      "Meta/contribution-queue/mise.toml": "4530b25f9a7cbeae72924c25da67a956c9bf58d10d04b84886bb918a287e43d9",
+      "Meta/contribution-queue/source/mise.toml": "e3000f57e9b963857cd9b7be2610fe92f354bfdff0b73ce35ad51e64ee59e3b1"
+    },
+    "platforms": {
+      "macos-26": {
+        "history": {
+          "226": {
+            "revision": "a8ae5a8cdd44d337585b0df1b9cb5a1ac9107413",
+            "script": "1e031647fd03b1510bdb1f58aebce246f1c37867058fcd08728b19a3777bc331",
+            "contract": "fbaa96bec70b42cb8de3764dc773d564210682ddf5c768e7d95aefa3da787308",
+            "tapes": "f131739007dc27cd468739a595892aa44886597ac2959f905e5a0ea239e1f331",
+            "historical": "2843d6b78135b8d5943db24780f48388c7acb5c162c22f38f0254f3cd5d8e9d5"
+          },
+          "229": {
+            "revision": "85857ce8e90e3141aac4f78b7af74303c9209a1c",
+            "script": "1e031647fd03b1510bdb1f58aebce246f1c37867058fcd08728b19a3777bc331",
+            "contract": "fbaa96bec70b42cb8de3764dc773d564210682ddf5c768e7d95aefa3da787308",
+            "tapes": "f131739007dc27cd468739a595892aa44886597ac2959f905e5a0ea239e1f331",
+            "historical": "2843d6b78135b8d5943db24780f48388c7acb5c162c22f38f0254f3cd5d8e9d5"
+          }
+        },
+        "cold_sha256": "2843d6b78135b8d5943db24780f48388c7acb5c162c22f38f0254f3cd5d8e9d5",
+        "binary": "5d139a52263c1fe73d69503a3721e6b00381fc91a3be5293fe1278f52db2cbaa",
+        "profile": "4530b25f9a7cbeae72924c25da67a956c9bf58d10d04b84886bb918a287e43d9",
+        "artifact": 16160539135,
+        "digest": "sha256:81f46db926d3ee2f2b2aa02072cd3f81c4e5ae7cbef7b94a351b92a4ed13a69c"
+      },
+      "ubuntu-24.04-arm": {
+        "history": {
+          "226": {
+            "revision": "a8ae5a8cdd44d337585b0df1b9cb5a1ac9107413",
+            "script": "1e031647fd03b1510bdb1f58aebce246f1c37867058fcd08728b19a3777bc331",
+            "contract": "fbaa96bec70b42cb8de3764dc773d564210682ddf5c768e7d95aefa3da787308",
+            "tapes": "f131739007dc27cd468739a595892aa44886597ac2959f905e5a0ea239e1f331",
+            "historical": "2843d6b78135b8d5943db24780f48388c7acb5c162c22f38f0254f3cd5d8e9d5"
+          },
+          "229": {
+            "revision": "85857ce8e90e3141aac4f78b7af74303c9209a1c",
+            "script": "1e031647fd03b1510bdb1f58aebce246f1c37867058fcd08728b19a3777bc331",
+            "contract": "fbaa96bec70b42cb8de3764dc773d564210682ddf5c768e7d95aefa3da787308",
+            "tapes": "f131739007dc27cd468739a595892aa44886597ac2959f905e5a0ea239e1f331",
+            "historical": "2843d6b78135b8d5943db24780f48388c7acb5c162c22f38f0254f3cd5d8e9d5"
+          }
+        },
+        "cold_sha256": "2843d6b78135b8d5943db24780f48388c7acb5c162c22f38f0254f3cd5d8e9d5",
+        "binary": "d2a46a3e38ad99f4892726b728b84c6a6a419975ff67c35b56941002486e97d7",
+        "profile": "e3000f57e9b963857cd9b7be2610fe92f354bfdff0b73ce35ad51e64ee59e3b1",
+        "artifact": 16160748822,
+        "digest": "sha256:04bcd798e9c5769922ddece42e66bc8218cf452de5a321a7d6f52e6ac0b79339"
+      }
+    }
+  }
+}
