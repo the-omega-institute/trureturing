@@ -25,5 +25,5 @@ Apply the paired purity bound to the two conditional blocks. Squared cross-block
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitOutputDisk.reaches_iff_disk`
-- Dependency: [D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/Invariant](Invariant.md)
 - Dependency: [D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitProductStatistics](RebitProductStatistics.md)
+- Dependency: [D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/TwoLevelNormalizedSquareControl](TwoLevelNormalizedSquareControl.md)

@@ -6,6 +6,7 @@
    utility: none
    digest: Real product statistics determine paired matrix entries and bound the purity of positive matrices. -/
 
+import D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.TwoLevelNormalizedSquareControl
 import Mathlib.Tactic
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Algebra.Order.Star.Real
@@ -271,8 +272,7 @@ noncomputable def localLift (n : ℕ) (O : Matrix (Fin 2) (Fin 2) ℝ) :
 theorem localLift_transpose (n : ℕ) (O : Matrix (Fin 2) (Fin 2) ℝ) :
     (localLift n O)ᵀ = localLift n Oᵀ := by
   classical
-  unfold localLift
-  rw [← Matrix.kroneckerMap_transpose, Matrix.transpose_one]
+  exact TwoLevelNormalizedSquareControl.localLift_transpose (ι := Word n) O
 
 private theorem localLift_productVector (n : ℕ) (O : Matrix (Fin 2) (Fin 2) ℝ)
     (u : Fin (n + 1) → Fin 2 → ℝ) :
@@ -326,9 +326,7 @@ private theorem localLift_mul_transpose_classical (n : ℕ)
     (O : Matrix (Fin 2) (Fin 2) ℝ) (hO : O * Oᵀ = 1) :
     (by classical exact localLift n O * (localLift n O)ᵀ = 1) := by
   classical
-  rw [localLift_transpose]
-  unfold localLift
-  rw [← Matrix.mul_kronecker_mul, hO, Matrix.mul_one, Matrix.one_kronecker_one]
+  exact TwoLevelNormalizedSquareControl.localLift_mul_transpose (ι := Word n) O hO
 
 theorem localLift_mul_transpose (n : ℕ) [DecidableEq (Word n)]
     (O : Matrix (Fin 2) (Fin 2) ℝ) (hO : O * Oᵀ = 1) :
