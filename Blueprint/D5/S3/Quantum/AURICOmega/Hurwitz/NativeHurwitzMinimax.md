@@ -99,4 +99,5 @@ Two signed representatives have the same class exactly when their actions agree 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.optimal_native_length_two`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.optimal_native_operators`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.projective_operator_iff`
+- Dependency: [D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzRealOverlap](NativeHurwitzRealOverlap.md)
 - Dependency: [D5/S3/Quantum/AURICOmega/HurwitzGateRelation](../HurwitzGateRelation.md)

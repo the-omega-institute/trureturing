@@ -7,6 +7,7 @@
    digest: Native Hurwitz words have optimal half-fidelity error one quarter with exactly 32 signed optimal operators. -/
 
 import D5.S3.Quantum.AURICOmega.HurwitzGateRelation
+import D5.S3.Quantum.AURICOmega.Hurwitz.NativeHurwitzRealOverlap
 import Mathlib.Analysis.Quaternion
 import Mathlib.Topology.Instances.Rat
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
@@ -146,44 +147,8 @@ theorem native_word_twelfth (w : List Gate) : (wordAction w)^[12] = id := by
   rw [h, iterate_factors, units_exponent, units_exponent]
   simp [twoSided]
 
-private theorem half_rotor_two_steps :
-    ∀ i : Fin 24, (unit i).re ^ 2 = 1/4 →
-      ∃ a b : Spin, rotor b * rotor a = unit i := by decide +kernel
-
-private theorem one_two_steps : ∃ a b : Spin, rotor b * rotor a = 1 := by
-  exact ⟨0, 7, by decide +kernel⟩
-
-/-- Every left one-sided half-real Hurwitz unit has a two-instruction native realization. -/
-private theorem realize_left_half_rotor (i : Fin 24) (hi : (unit i).re ^ 2 = 1/4) :
-    ∃ a b : Gate, wordAction [b,a] = twoSided (unit i) 1 := by
-  obtain ⟨a,b,rot⟩ := half_rotor_two_steps i hi
-  obtain ⟨c,d,one⟩ := one_two_steps
-  refine ⟨gatePair a c, gatePair b d, ?_⟩
-  funext x
-  change action (gatePair b d) (action (gatePair a c) x) = _
-  rw [gate_at_pair, gate_at_pair, two_sided_comp, rot, one]
-
-/-- Every right one-sided half-real Hurwitz unit has a two-instruction native realization. -/
-private theorem realize_right_half_rotor (i : Fin 24) (hi : (unit i).re ^ 2 = 1/4) :
-    ∃ a b : Gate, wordAction [b,a] = twoSided 1 (unit i) := by
-  obtain ⟨a,b,rot⟩ := half_rotor_two_steps i hi
-  obtain ⟨c,d,one⟩ := one_two_steps
-  refine ⟨gatePair c a, gatePair d b, ?_⟩
-  funext x
-  change action (gatePair d b) (action (gatePair c a) x) = _
-  rw [gate_at_pair, gate_at_pair, two_sided_comp, rot, one]
-
-private def phaseProbe (i : Fin 3) : ℍ[ℚ] :=
-  ![⟨1, 1, 1, 1⟩, ⟨1, 0, 0, -1⟩, ⟨1, -1, -1, 1⟩] i
-
 private def overlapNumerator (u v x : ℍ[ℚ]) : ℚ :=
   (star x * twoSided u v x).re
-
-private theorem opposing_overlap_probes :
-    ∀ i j : Fin 24, (unit i).re ^ 2 < 1 → (unit j).re ^ 2 < 1 →
-      (∃ l : Fin 3, overlapNumerator (unit i) (unit j) (phaseProbe l) ≤ 0) ∧
-      (∃ r : Fin 3, 0 ≤ overlapNumerator (unit i) (unit j) (phaseProbe r)) := by
-  decide +kernel
 
 private def realify (x : ℍ[ℚ]) : ℍ[ℝ] := ⟨x.re, x.imI, x.imJ, x.imK⟩
 
@@ -196,81 +161,107 @@ private theorem realify_star (x : ℍ[ℚ]) : realify (star x) = star (realify x
 private theorem realify_normSq (x : ℍ[ℚ]) : Quaternion.normSq (realify x) = ((Quaternion.normSq x : ℚ) : ℝ) := by
   simp [Quaternion.normSq_def', realify]
 
-private def interpolate {R : Type*} [CommRing R] (x y : ℍ[R]) (t : R) : ℍ[R] :=
-  (1-t) • x + t • y
-
-private theorem realify_interpolate (x y : ℍ[ℚ]) (t : ℚ) :
-    realify (interpolate x y t) = interpolate (realify x) (realify y) (t : ℝ) := by
-  ext <;> simp [realify, interpolate]
-
-private theorem phaseProbe_re : ∀ i : Fin 3, (phaseProbe i).re = 1 := by decide +kernel
-
 private theorem overlap_cast (u v x : ℍ[ℚ]) :
     (overlapNumerator u v x : ℝ) = (star (realify x) * (realify u * realify x * star (realify v))).re := by
   change (realify (star x * (u * x * star v))).re = _
   rw [realify_mul, realify_mul, realify_mul, realify_star, realify_star]
 
-/-- If neither factor is central, rational inputs can approach the maximal possible error, 1/2. -/
+private theorem realify_dense : DenseRange realify := by
+  let toQ : (Fin 4 → ℝ) → ℍ[ℝ] :=
+    Quaternion.linearIsometryEquivTuple.symm ∘ WithLp.toLp 2
+  have dense : DenseRange (Pi.map fun _ : Fin 4 => (fun q : ℚ => (q : ℝ))) :=
+    DenseRange.piMap fun _ => Rat.denseRange_cast
+  have surj : Function.Surjective toQ :=
+    Quaternion.linearIsometryEquivTuple.symm.surjective.comp (WithLp.equiv 2 (Fin 4 → ℝ)).symm.surjective
+  have cont : Continuous toQ :=
+    Quaternion.linearIsometryEquivTuple.symm.continuous.comp (PiLp.continuous_toLp 2 _)
+  intro q
+  apply closure_mono ?_ ((surj.denseRange.comp dense cont) q)
+  rintro _ ⟨v,rfl⟩
+  exact ⟨⟨v 0,v 1,v 2,v 3⟩,rfl⟩
+
+private def realUnit (i : Fin 24) : unitary ℍ[ℝ] :=
+  ⟨realify (unit i), Unitary.mem_iff.mpr (by
+    have norm : Quaternion.normSq (realify (unit i)) = 1 := by rw [realify_normSq,units_norm]; norm_num
+    exact ⟨by rw [Quaternion.star_mul_self,norm,Quaternion.coe_one],
+      by rw [Quaternion.self_mul_star,norm,Quaternion.coe_one]⟩)⟩
+
+private theorem noncentral_quarter (i : Fin 24) (hi : (unit i).re^2 < 1) :
+    ((realUnit i : ℍ[ℝ]).re)^2 ≤ 1/4 := by
+  change (((unit i).re : ℚ) : ℝ)^2 ≤ 1/4
+  have bound : (unit i).re^2 ≤ 1/4 := by
+    rcases origin_fidelity i with h | h | h <;> linarith
+  have castBound : ((((unit i).re)^2 : ℚ) : ℝ) ≤ ((1/4 : ℚ) : ℝ) := by
+    exact_mod_cast bound
+  simpa only [Rat.cast_pow, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using castBound
+
+private theorem real_zero_overlap (i j : Fin 24) (hi : (unit i).re^2 < 1)
+    (hj : (unit j).re^2 < 1) :
+    ∃ x : unitary ℍ[ℝ], (star (x : ℍ[ℝ]) * (realify (unit i) * x * star (realify (unit j)))).re = 0 := by
+  let a := (realUnit i : ℍ[ℝ]).re
+  let b := (realUnit j : ℍ[ℝ]).re
+  have ha : a^2 ≤ 1/4 := noncentral_quarter i hi
+  have hb : b^2 ≤ 1/4 := noncentral_quarter j hj
+  have absa : |a| ≤ 1/2 := by rw [abs_le]; constructor <;> nlinarith
+  have absb : |b| ≤ 1/2 := by rw [abs_le]; constructor <;> nlinarith
+  have center : |a*b| ≤ 1/4 := by
+    rw [abs_mul]
+    nlinarith [mul_le_mul absa absb (abs_nonneg b) (by norm_num : (0:ℝ) ≤ 1/2)]
+  have la : Real.sqrt (3/4) ≤ Real.sqrt (1-a^2) := Real.sqrt_le_sqrt (by linarith)
+  have lb : Real.sqrt (3/4) ≤ Real.sqrt (1-b^2) := Real.sqrt_le_sqrt (by linarith)
+  have radius : (3/4 : ℝ) ≤ Real.sqrt (1-a^2) * Real.sqrt (1-b^2) := by
+    have h := mul_le_mul la lb (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+    rw [← pow_two, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3/4)] at h
+    exact h
+  have witness : (0:ℝ) ∈ Set.range (fun x : unitary ℍ[ℝ] =>
+      (star (x : ℍ[ℝ]) * (realUnit i : ℍ[ℝ]) * x * star (realUnit j : ℍ[ℝ])).re) := by
+    rw [NativeHurwitzRealOverlap.signed_overlap_interval]
+    change a*b-Real.sqrt (1-a^2)*Real.sqrt (1-b^2) ≤ 0 ∧
+      0 ≤ a*b+Real.sqrt (1-a^2)*Real.sqrt (1-b^2)
+    rw [abs_le] at center
+    constructor <;> linarith
+  obtain ⟨x, hx⟩ := witness
+  change (star (x : ℍ[ℝ]) * realify (unit i) * x * star (realify (unit j))).re = 0 at hx
+  exact ⟨x,by simpa only [mul_assoc] using hx⟩
+
+/-- If both factors are noncentral, the real overlap interval contains zero.
+Density of rational inputs gives approximate equality in the error bound. -/
 private theorem noncentral_approaches_half (i j : Fin 24) (hi : (unit i).re^2 < 1)
     (hj : (unit j).re^2 < 1) (ε : ℝ) (pos : 0 < ε) :
     ∃ x : ℍ[ℚ], Quaternion.normSq x ≠ 0 ∧
       (1 : ℝ)/2 - ε < ((|fidelity (unit i) (unit j) x - 1/2| : ℚ) : ℝ) := by
-  obtain ⟨⟨l, hl⟩,⟨r, hr⟩⟩ := opposing_overlap_probes i j hi hj
-  let X : ℝ → ℍ[ℝ] := interpolate (realify (phaseProbe l)) (realify (phaseProbe r))
-  let F : ℝ → ℝ := fun t =>
-    (star (X t) * (realify (unit i) * X t * star (realify (unit j)))).re
-  have hx : Continuous X := by
-    exact ((continuous_const.sub continuous_id).smul continuous_const).add
-      (continuous_id.smul continuous_const)
-  have hf : Continuous F := Quaternion.continuous_re.comp
-    (hx.star.mul ((continuous_const.mul hx).mul continuous_const))
-  have atZero : X 0 = realify (phaseProbe l) := by simp [X, interpolate]
-  have atOne : X 1 = realify (phaseProbe r) := by simp [X, interpolate]
-  have leftNonpos : F 0 ≤ 0 := by
-    simpa only [F, atZero, ← overlap_cast, Rat.cast_nonpos] using hl
-  have rightNonneg : 0 ≤ F 1 := by
-    simpa only [F, atOne, ← overlap_cast, Rat.cast_nonneg] using hr
-  obtain ⟨t,_,root⟩ := intermediate_value_Icc (zero_le_one : (0:ℝ) ≤ 1) hf.continuousOn
-    (show (0:ℝ) ∈ Set.Icc (F 0) (F 1) from ⟨leftNonpos,rightNonneg⟩)
-  have realPart (v : ℝ) : (X v).re = 1 := by
-    simp [X, interpolate, realify, phaseProbe_re]
-  have nonzero (v : ℝ) : Quaternion.normSq (X v) ≠ 0 := by
-    rw [Quaternion.normSq_ne_zero]
+  obtain ⟨z, hz⟩ := real_zero_overlap i j hi hj
+  let F (x : ℍ[ℝ]) := (star x * (realify (unit i)*x*star (realify (unit j)))).re
+  have hF : Continuous F := Quaternion.continuous_re.comp
+    (continuous_id.star.mul ((continuous_const.mul continuous_id).mul continuous_const))
+  let near := {x : ℍ[ℝ] | (F x)^2 < ε * (Quaternion.normSq x)^2}
+  have openNear : IsOpen near :=
+    isOpen_lt (hF.pow 2) (continuous_const.mul (Quaternion.continuous_normSq.pow 2))
+  have normZ : Quaternion.normSq (z : ℍ[ℝ]) = 1 := by
+    rw [Quaternion.normSq_eq_norm_mul_self, CStarRing.norm_coe_unitary, mul_one]
+  have witness : (z : ℍ[ℝ]) ∈ near := by
+    change (F z)^2 < ε * (Quaternion.normSq (z : ℍ[ℝ]))^2
+    have fz : F z = 0 := hz
+    rw [fz,normZ]
+    simpa using pos
+  obtain ⟨_, close, ⟨x,rfl⟩⟩ := realify_dense.inter_open_nonempty near openNear ⟨z,witness⟩
+  have estimate : (overlapNumerator (unit i) (unit j) x : ℝ)^2 <
+      ε * ((Quaternion.normSq x : ℚ) : ℝ)^2 := by
+    change (F (realify x))^2 < ε * (Quaternion.normSq (realify x))^2 at close
+    simpa only [F, ← overlap_cast, realify_normSq] using close
+  have nonzero : Quaternion.normSq x ≠ 0 := by
     intro zero
-    have h := realPart v
-    rw [zero] at h
-    norm_num at h
-  let error : ℝ → ℝ := fun v => |(F v / Quaternion.normSq (X v))^2 - 1/2|
-  have continuousError : Continuous error :=
-    ((hf.div (Quaternion.continuous_normSq.comp hx) nonzero).pow 2 |>.sub continuous_const).abs
-  have atRoot : error t = 1/2 := by simp [error, root, abs_of_nonpos]
-  have near : t ∈ {u | (1 : ℝ)/2 - ε < error u} := by
-    change (1 : ℝ)/2 - ε < error t
-    rw [atRoot]
-    linarith
-  obtain ⟨_, qNear, ⟨q,rfl⟩⟩ :=
-    ((Rat.denseRange_cast : DenseRange (fun q : ℚ => (q : ℝ))).inter_open_nonempty
-      _ (isOpen_lt continuous_const continuousError) ⟨t, near⟩)
-  let x := interpolate (phaseProbe l) (phaseProbe r) q
-  have hxq : realify x = X q := realify_interpolate _ _ _
-  refine ⟨x, ?_, ?_⟩
-  · intro zero
-    have contradiction := nonzero (q : ℝ)
-    rw [← hxq, realify_normSq, zero, Rat.cast_zero] at contradiction
-    exact contradiction rfl
-  · change (1 : ℝ)/2 - ε < error (q : ℝ) at qNear
-    have phase : F (q : ℝ) = (overlapNumerator (unit i) (unit j) x : ℝ) := by
-      simp only [F, ← hxq, overlap_cast]
-    have norm : Quaternion.normSq (X (q : ℝ)) = ((Quaternion.normSq x : ℚ) : ℝ) := by
-      rw [← hxq, realify_normSq]
-    have castError : ((|fidelity (unit i) (unit j) x - 1/2| : ℚ) : ℝ) = error (q : ℝ) := by
-      change ((|((overlapNumerator (unit i) (unit j) x) / Quaternion.normSq x)^2 - 1/2| : ℚ) : ℝ) = _
-      rw [Rat.cast_abs, Rat.cast_sub, Rat.cast_pow, Rat.cast_div, Rat.cast_div]
-      rw [show error (q : ℝ) = |(F (q : ℝ) / Quaternion.normSq (X (q : ℝ)))^2 - 1/2| from rfl]
-      rw [phase, norm]
-      norm_num
-    rw [← castError] at qNear
-    exact qNear
+    rw [zero,Rat.cast_zero,zero_pow (by decide : 2 ≠ 0),mul_zero] at estimate
+    exact (sq_nonneg _).not_gt estimate
+  refine ⟨x,nonzero,?_⟩
+  have hv : (fidelity (unit i) (unit j) x : ℝ) < ε := by
+    change (((overlapNumerator (unit i) (unit j) x / Quaternion.normSq x)^2 : ℚ) : ℝ) < ε
+    rw [Rat.cast_pow,Rat.cast_div,div_pow,div_lt_iff₀ (sq_pos_of_ne_zero (by exact_mod_cast nonzero))]
+    exact estimate
+  rw [Rat.cast_abs,Rat.cast_sub]
+  norm_num
+  have h := neg_le_abs ((fidelity (unit i) (unit j) x : ℝ) - 1/2)
+  linarith
 
 private theorem right_sided_fidelity {v x : ℍ[ℚ]} (hne : Quaternion.normSq x ≠ 0) :
     fidelity 1 v x = v.re^2 := by
@@ -567,8 +558,6 @@ theorem projective_operator_iff (i j : Fin 2 × Fin 16) :
       · rw [operator_right (i := (si,a)) side, operator_right (i := (si,b)) side, signed,
           star_neg, mul_neg]
 
-private def sample (i : Fin 4) : ℍ[ℚ] := ![1, axisI, axisJ, axisK] i
-
 private theorem slot_half : ∀ i : Fin 16, (unit (slot i)).re^2 = 1/4 := by decide +kernel
 
 private theorem half_slots : ∀ i : Fin 24, (unit i).re^2 = 1/4 → ∃ k, slot k = i := by
@@ -577,6 +566,141 @@ private theorem half_slots : ∀ i : Fin 24, (unit i).re^2 = 1/4 → ∃ k, slot
 private theorem half_neg : ∀ i : Fin 24, (unit i).re^2 = 1/4 →
     ∃ k : Fin 16, unit (slot k) = -unit i := by
   decide +kernel
+
+private def rotorSign (s : Bool) : ℚ := if s then 1 else -1
+
+private def rotorCode (s t u : Bool) : Spin :=
+  ⟨(if s then 0 else 4) + (if t then 0 else 2) + (if u then 0 else 1), by
+    cases s <;> cases t <;> cases u <;> decide⟩
+
+private theorem rotor_code (s t u : Bool) :
+    rotor (rotorCode s t u) = ⟨1/2, rotorSign s/2, rotorSign t/2, rotorSign u/2⟩ := by
+  have si : (rotorCode s t u).val / 4 == 0 ↔ s = true := by
+    cases s <;> cases t <;> cases u <;> decide
+  have sj : ((rotorCode s t u).val / 2 % 2 == 0) = t := by
+    cases s <;> cases t <;> cases u <;> decide
+  have sk : ((rotorCode s t u).val % 2 == 0) = u := by
+    cases s <;> cases t <;> cases u <;> decide
+  have si' : ((rotorCode s t u).val / 4 == 0) = s := Bool.eq_iff_iff.mpr si
+  simp only [rotor, si', sj, sk]
+  cases s <;> cases t <;> cases u <;> rfl
+
+private theorem rotor_bits (i : Spin) :
+    rotor i = ⟨1/2, rotorSign (i.val / 4 == 0)/2,
+      rotorSign (i.val / 2 % 2 == 0)/2, rotorSign (i.val % 2 == 0)/2⟩ := by
+  have local_eq (s t u : Bool) :
+      (⟨((doubledRotor s t u).re : ℚ)/2, ((doubledRotor s t u).imI : ℚ)/2,
+        ((doubledRotor s t u).imJ : ℚ)/2, ((doubledRotor s t u).imK : ℚ)/2⟩ : ℍ[ℚ]) =
+        ⟨1/2, rotorSign s/2, rotorSign t/2, rotorSign u/2⟩ := by
+    cases s <;> cases t <;> cases u <;> rfl
+  exact local_eq _ _ _
+
+private theorem sign_sq (s : Bool) : rotorSign s^2 = 1 := by cases s <;> norm_num [rotorSign]
+private theorem sign_not (s : Bool) : rotorSign (!s) = -rotorSign s := by cases s <;> norm_num [rotorSign]
+private theorem sign_beq (s t : Bool) : rotorSign (s == t) = rotorSign s * rotorSign t := by
+  cases s <;> cases t <;> norm_num [rotorSign]
+
+/-- Two alternating signed spin rotors multiply to the prescribed positive lift. -/
+private theorem positive_lift_is_product (i : Spin) : ∃ a b : Spin, rotor b * rotor a = rotor i := by
+  let x := i.val / 4 == 0
+  let y := i.val / 2 % 2 == 0
+  let z := i.val % 2 == 0
+  refine ⟨rotorCode x (x == z) (!(x == y)), rotorCode x (!(x == z)) (x == y), ?_⟩
+  rw [rotor_code,rotor_code,rotor_bits i]
+  change _ = (⟨1/2,rotorSign x/2,rotorSign y/2,rotorSign z/2⟩ : ℍ[ℚ])
+  simp only [sign_not,sign_beq]
+  have hx := sign_sq x
+  have hy := sign_sq y
+  have hz := sign_sq z
+  have xy : (rotorSign x * rotorSign y)^2 = 1 := by rw [mul_pow,hx,hy,mul_one]
+  have xz : (rotorSign x * rotorSign z)^2 = 1 := by rw [mul_pow,hx,hz,mul_one]
+  refine Quaternion.ext _ _ ?_ ?_ ?_ ?_
+  · simp
+    nlinarith
+  · simp
+    ring
+  · simp
+    nlinarith [show rotorSign x^2 * rotorSign y = rotorSign y by rw [hx,one_mul]]
+  · simp
+    nlinarith [show rotorSign x^2 * rotorSign z = rotorSign z by rw [hx,one_mul]]
+
+private theorem negative_lift_is_product (i : Spin) : ∃ a b : Spin, rotor b * rotor a = -rotor i := by
+  let x := i.val / 4 == 0
+  let y := i.val / 2 % 2 == 0
+  let z := i.val % 2 == 0
+  let k := rotorCode (!x) (!y) (!z)
+  refine ⟨k,k,?_⟩
+  rw [rotor_code (!x) (!y) (!z), rotor_bits i]
+  change _ = -(⟨1/2,rotorSign x/2,rotorSign y/2,rotorSign z/2⟩ : ℍ[ℚ])
+  simp only [sign_not]
+  have hx := sign_sq x
+  have hy := sign_sq y
+  have hz := sign_sq z
+  refine Quaternion.ext _ _ ?_ ?_ ?_ ?_
+  · simp
+    nlinarith
+  · simp
+    ring
+  · simp
+    ring
+  · simp
+    ring
+
+private theorem rotor_unit_norm (a : Spin) : Quaternion.normSq (rotor a) = 1 := by
+  have upper : a.val < 8 := a.isLt
+  have e : Fin.ofNat 8 a.val = a := by
+    apply Fin.ext
+    simp
+  have u : unit (slot ⟨a.val, by omega⟩) = rotor a := by
+    rw [unit_slot]
+    change (if a.val < 8 then rotor (Fin.ofNat 8 a.val) else -rotor (Fin.ofNat 8 a.val)) = rotor a
+    rw [ite_eq_left upper, e]
+  rw [← u]
+  exact units_norm _
+
+private theorem half_rotor_two_steps (i : Fin 24) (hi : (unit i).re^2 = 1/4) :
+    ∃ a b : Spin, rotor b * rotor a = unit i := by
+  obtain ⟨k,rfl⟩ := half_slots i hi
+  rw [unit_slot,signedRotor]
+  by_cases h : k.val < 8
+  · rw [ite_eq_left h]
+    exact positive_lift_is_product _
+  · rw [ite_eq_right h]
+    exact negative_lift_is_product _
+
+private theorem one_two_steps : ∃ a b : Spin, rotor b * rotor a = 1 := by
+  let i : Spin := 0
+  let x := i.val / 4 == 0
+  let y := i.val / 2 % 2 == 0
+  let z := i.val % 2 == 0
+  let j := rotorCode (!x) (!y) (!z)
+  have conjugate : rotor j = star (rotor i) := by
+    rw [rotor_code (!x) (!y) (!z), rotor_bits i]
+    change (⟨1/2,rotorSign (!x)/2,rotorSign (!y)/2,rotorSign (!z)/2⟩ : ℍ[ℚ]) =
+      star ⟨1/2,rotorSign x/2,rotorSign y/2,rotorSign z/2⟩
+    ext <;> simp [sign_not,neg_div]
+  refine ⟨i,j,?_⟩
+  rw [conjugate,Quaternion.star_mul_self,rotor_unit_norm,Quaternion.coe_one]
+
+/-- Every left one-sided half-real Hurwitz unit has a two-instruction native realization. -/
+private theorem realize_left_half_rotor (i : Fin 24) (hi : (unit i).re ^ 2 = 1/4) :
+    ∃ a b : Gate, wordAction [b,a] = twoSided (unit i) 1 := by
+  obtain ⟨a,b,rot⟩ := half_rotor_two_steps i hi
+  obtain ⟨c,d,one⟩ := one_two_steps
+  refine ⟨gatePair a c, gatePair b d, ?_⟩
+  funext x
+  change action (gatePair b d) (action (gatePair a c) x) = _
+  rw [gate_at_pair, gate_at_pair, two_sided_comp, rot, one]
+
+/-- Every right one-sided half-real Hurwitz unit has a two-instruction native realization. -/
+private theorem realize_right_half_rotor (i : Fin 24) (hi : (unit i).re ^ 2 = 1/4) :
+    ∃ a b : Gate, wordAction [b,a] = twoSided 1 (unit i) := by
+  obtain ⟨a,b,rot⟩ := half_rotor_two_steps i hi
+  obtain ⟨c,d,one⟩ := one_two_steps
+  refine ⟨gatePair c a, gatePair d b, ?_⟩
+  funext x
+  change action (gatePair d b) (action (gatePair c a) x) = _
+  rw [gate_at_pair, gate_at_pair, two_sided_comp, rot, one]
 
 def operatorFidelity (f : ℍ[ℚ] → ℍ[ℚ]) (x : ℍ[ℚ]) : ℚ :=
   (((star x * f x).re) / Quaternion.normSq x)^2
@@ -625,13 +749,48 @@ theorem optimal_native_operators (f : ℍ[ℚ] → ℍ[ℚ]) :
       rw [← massOne]
       exact (unit_pair_optimal_iff _ _).mpr (.inr ⟨slot_half k, .inl massOne⟩)
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 8000000 in
-private theorem too_short :
-    (∀ i : Fin 2 × Fin 16, ∃ k : Fin 4, optimalOperator i (sample k) ≠ sample k) ∧
-      ∀ i : Fin 2 × Fin 16, ∀ g : Gate, ∃ k : Fin 4,
-        optimalOperator i (sample k) ≠ action g (sample k) := by
-  decide +kernel
+private theorem optimal_operator_ne_identity (i : Fin 2 × Fin 16) :
+    optimalOperator i ≠ id := by
+  intro equal
+  have atOne := congrFun equal 1
+  have noncentral := signedRotor_noncentral i.2
+  by_cases side : i.1 = 0
+  · rw [operator_left side, mul_one] at atOne
+    exact noncentral (congrArg (fun q : ℍ[ℚ] => q.imJ) atOne)
+  · rw [operator_right side, one_mul] at atOne
+    have unstar : signedRotor i.2 = 1 := by simpa using congrArg star atOne
+    exact noncentral (congrArg (fun q : ℍ[ℚ] => q.imJ) unstar)
+
+private theorem optimal_operator_ne_native (i : Fin 2 × Fin 16) (g : Gate) :
+    optimalOperator i ≠ action g := by
+  intro equal
+  let a := rotor (left g)
+  let b := rotor (right g)
+  let u := signedRotor i.2
+  have anorm : star a * a = 1 := by
+    rw [Quaternion.star_mul_self, rotor_unit_norm (left g)]
+    norm_num
+  have bnorm : star b * b = 1 := by
+    rw [Quaternion.star_mul_self, rotor_unit_norm (right g)]
+    norm_num
+  by_cases side : i.1 = 0
+  · have reduced (x : ℍ[ℚ]) : (star a*u)*x = x*star b := by
+      have e : u*x = a*x*star b := by
+        simpa [operator_left side, action, twoSided, a,b,u] using congrFun equal x
+      calc
+        _ = star a*(u*x) := by rw [mul_assoc]
+        _ = x*star b := by rw [e, ← mul_assoc, ← mul_assoc, anorm, one_mul]
+    have same : star a * u = star b := by simpa using reduced 1
+    have imaginary : (star b).imJ ≠ 0 := by
+      simpa [b] using rotor_noncentral (right g)
+    exact left_right_separate _ _ (same ▸ imaginary) reduced
+  · have reduced (x : ℍ[ℚ]) : a*x = x*(star u*b) := by
+      have e : x*star u = a*x*star b := by
+        simpa [operator_right side, action, twoSided, a,b,u] using congrFun equal x
+      calc
+        _ = (a*x*star b)*b := by rw [mul_assoc (a*x), bnorm, mul_one]
+        _ = _ := by rw [← e, mul_assoc]
+    exact left_right_separate _ _ (rotor_noncentral (left g)) reduced
 
 theorem optimal_native_length_two (i : Fin 2 × Fin 16) :
     (∃ word : List Gate, word.length = 2 ∧ wordAction word = optimalOperator i) ∧
@@ -645,14 +804,10 @@ theorem optimal_native_length_two (i : Fin 2 × Fin 16) :
       exact ⟨[b,a], rfl, eq⟩
   · intro word short equal
     cases word with
-    | nil =>
-      obtain ⟨k, distinct⟩ := too_short.1 i
-      exact distinct (congrFun equal.symm _)
+    | nil => exact optimal_operator_ne_identity i equal.symm
     | cons g tail =>
       cases tail with
-      | nil =>
-        obtain ⟨k, distinct⟩ := too_short.2 i g
-        exact distinct (congrFun equal.symm _)
+      | nil => exact optimal_operator_ne_native i g (by simpa [wordAction] using equal.symm)
       | cons a tail => simp at short
 
 /-- No nonzero rational input has exactly half fidelity, for any rational bilateral gate. -/
@@ -668,26 +823,51 @@ private theorem rational_fidelity_ne_half (u v x : ℍ[ℚ]) : fidelity u v x �
   rw [padicValRat.pow, half] at obstruction
   omega
 
-private def secondStepProbe (i : Fin 10) : ℍ[ℚ] :=
-  ![1, axisI, axisJ, axisK, 1+axisI, 1+axisJ, 1+axisK,
-    axisI+axisJ, axisI+axisK, axisJ+axisK] i
-
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 5000000 in
-private theorem detects_second_step :
-    ∀ i j : Fin 24, ∃ k : Fin 10,
-      overlapNumerator ((unit i)^2) ((unit j)^2) (secondStepProbe k) ≠ 0 := by
-  decide +kernel
+private theorem norm_one_real_neg_one {q : ℍ[ℚ]} (normalized : Quaternion.normSq q = 1)
+    (real : q.re = -1) : q = -1 := by
+  have length := normalized
+  rw [Quaternion.normSq_def', real] at length
+  have hi : q.imI = 0 := by nlinarith [sq_nonneg q.imJ, sq_nonneg q.imK]
+  have hj : q.imJ = 0 := by nlinarith [sq_nonneg q.imI, sq_nonneg q.imK]
+  have hk : q.imK = 0 := by nlinarith [sq_nonneg q.imI, sq_nonneg q.imJ]
+  ext <;> simp [real,hi,hj,hk]
 
 /-- Some rational input has nonzero signed overlap with the twice-applied native word. -/
 theorem native_word_second_nonorthogonal (word : List Gate) :
     ∃ x : ℍ[ℚ], (star x * wordAction word (wordAction word x)).re ≠ 0 := by
-  obtain ⟨i,j, factors⟩ := native_word_factors word
-  obtain ⟨k,witness⟩ := detects_second_step i j
-  refine ⟨secondStepProbe k, ?_⟩
-  rw [factors,two_sided_comp]
-  simpa only [overlapNumerator, pow_two] using witness
-
+  by_contra! vanishes
+  let F := wordAction word
+  let Q (x : ℍ[ℚ]) := F (F x)
+  let P (x : ℍ[ℚ]) := Q (Q x)
+  change ∀ x, (star x * Q x).re = 0 at vanishes
+  obtain ⟨i,j,wordEq⟩ := native_word_factors word
+  have factor (x : ℍ[ℚ]) : F x = twoSided (unit i) (unit j) x := congrFun wordEq x
+  have add (x y : ℍ[ℚ]) : F (x+y) = F x + F y := by
+    simp only [factor,twoSided,mul_add,add_mul]
+  have neg (x : ℍ[ℚ]) : F (-x) = -(F x) := by
+    simp only [factor,twoSided,mul_neg,neg_mul]
+  have norm (x : ℍ[ℚ]) : Quaternion.normSq (F x) = Quaternion.normSq x := by
+    simp [factor,twoSided,map_mul,Quaternion.normSq_star,units_norm]
+  have qAdd (x y : ℍ[ℚ]) : Q (x+y) = Q x + Q y := by simp only [Q,add]
+  have pNeg (x : ℍ[ℚ]) : P (-x) = -(P x) := by simp only [P,Q,neg]
+  have qOne : Quaternion.normSq (Q 1) = 1 := by simp [Q,norm]
+  have pNorm : Quaternion.normSq (P 1) = 1 := by simp [P,Q,norm]
+  have weighted : (star (Q 1) * Q 1).re = 1 := by
+    rw [Quaternion.star_mul_self,qOne]
+    norm_num
+  have cross := vanishes (1 + Q 1)
+  rw [qAdd,star_add,add_mul,mul_add,mul_add,
+    QuaternionAlgebra.re_add,QuaternionAlgebra.re_add,QuaternionAlgebra.re_add,
+    vanishes 1,vanishes (Q 1),weighted] at cross
+  have real : (P 1).re = -1 := by
+    change (Q (Q 1)).re = -1
+    simpa [star_one,one_mul,add_comm] using (eq_neg_of_add_eq_zero_left cross)
+  have pOne : P 1 = -1 := norm_one_real_neg_one pNorm real
+  have twice : P (P 1) = 1 := by rw [pOne,pNeg,pOne,neg_neg]
+  have period : P (P (P 1)) = 1 := congrFun (native_word_twelfth word) 1
+  rw [twice,pOne] at period
+  have contradiction := congrArg (fun q : ℍ[ℚ] => q.re) period
+  norm_num at contradiction
 
 /-- Every native word has an input with error at least one quarter, and a native word
 attains that bound on every nonzero rational input. -/

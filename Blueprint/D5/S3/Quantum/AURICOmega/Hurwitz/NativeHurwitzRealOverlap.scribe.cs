@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.Hurwitz;
 internal sealed class NativeHurwitzRealOverlapDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Manuscript =
-        LibraryNoteRef.Create("D5/L/Geometry/auriclexa2026nativehurwitzhalfgap");
+        LibraryNoteRef.Create("D5/L/SpinModels/auriclexa2026nativehurwitzhalfgap");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Signed real overlap under a bilateral unit-quaternion action.",
