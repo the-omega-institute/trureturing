@@ -1,0 +1,15 @@
+{
+  "key": "006ae508ded4192911c02a05e402d541b15664676176a0a0465209aa9d3dc70e",
+  "payload": "85ab905dd3666b724c6b1935fb804bc963b6f447c2dedf8d66b1431162355efb",
+  "source": "0394e7b5eff3c5f42a8a7b87ebae5936ede99aff7506005b1a962d31dc48247b",
+  "compiler": "44b03999f6f2204a9d32520dff5bc69fe068c96d37841507c2747df984117fc7",
+  "plan": {
+    "006ae508ded4192911c02a05e402d541b15664676176a0a0465209aa9d3dc70e": "85ab905dd3666b724c6b1935fb804bc963b6f447c2dedf8d66b1431162355efb"
+  },
+  "install": {
+    "available": 1,
+    "missing": [],
+    "requested": 1,
+    "complete": true
+  }
+}
