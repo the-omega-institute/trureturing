@@ -551,6 +551,16 @@ def prepare(out, row, save):
     save()
     assert 'HISTORY_PREPARE_PHASE' not in os.environ
     restore_report_triplets(out, row, tmp/'previous-preparation', expected_reports)
+    target = 'D5.S0.Conventions.TotalCode'
+    assert target in plan['targets']
+    environment = dict(os.environ, FULL_BUILD='0', LEAN_NUM_THREADS=str(min(4, os.cpu_count() or 1)))
+    with (out/'prepare-native.log').open('w') as stream:
+        subprocess.run(['make','lean-report-prepare','LEAN_TARGETS='+target],env=environment,stdout=stream,stderr=subprocess.STDOUT,check=True)
+    workspace = Path('.lake/build/lean-inspector/producer/bin/reportWorkspace')
+    description = subprocess.check_output(['file','-b',workspace],text=True).strip()
+    assert workspace.is_file() and os.access(workspace,os.X_OK) and 'Mach-O' in description and 'arm64' in description
+    row['native_report_workspace'] = dict(root=target,sha256=hashlib.sha256(workspace.read_bytes()).hexdigest(),file=description)
+    save()
     produce_current_reports(out,row,plan,save)
     assert [b['sha256'] for b in row['direct_prewarm']] == expected_reports['reports']
     assert not any(Path(s).exists() for s in ('tools', 'Meta/tools-release.json', 'build/tools-releases'))
