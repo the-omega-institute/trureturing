@@ -20,15 +20,15 @@ open D5.S3.Analytic.Fourier.CauchyWindowOperator
 
 namespace D5.S3.Analytic.Fourier.CauchyWindowShort
 
-private theorem ae_window : ∀ᵐ x ∂windowMeasure, x ∈ Icc (-1 : ℝ) 1 :=
+theorem ae_window : ∀ᵐ x ∂windowMeasure, x ∈ Icc (-1 : ℝ) 1 :=
   Measure.ae_smul_measure (ae_restrict_mem measurableSet_Icc) _
 
-private theorem integral_window {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem integral_window {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : ℝ → E) : (∫ x, f x ∂windowMeasure) = (1 / 2 : ℝ) • ∫ x in -1..1, f x := by
   rw [windowMeasure, integral_smul_measure, ENNReal.toReal_ofReal (by norm_num),
     integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by norm_num)]
 
-private theorem window_contIntegrable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem window_contIntegrable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : ℝ → E} (hf : Continuous f) : Integrable f windowMeasure := by
   exact (hf.continuousOn.integrableOn_compact isCompact_Icc).smul_measure (by simp)
 
@@ -40,7 +40,7 @@ private theorem window_odd {f : ℝ → ℝ} (hf : ∀ x, f (-x) = -f x) :
   rw [intervalIntegral.integral_neg, neg_neg] at h
   rw [show (∫ x in (-1 : ℝ)..1, f x) = 0 by linarith, smul_zero]
 
-private def coord (A x : ℝ) : ℝ := A * x / 2
+def coord (A x : ℝ) : ℝ := A * x / 2
 
 private theorem coord_bound {A x : ℝ} (hA : 0 ≤ A) (hx : x ∈ Icc (-1 : ℝ) 1) :
     |coord A x| ≤ A / 2 := by
@@ -48,7 +48,7 @@ private theorem coord_bound {A x : ℝ} (hA : 0 ≤ A) (hx : x ∈ Icc (-1 : ℝ
   exact div_le_div_of_nonneg_right
     (by simpa using mul_le_mul_of_nonneg_left (abs_le.mpr hx) hA) (by norm_num)
 
-private theorem moment (A : ℝ) (n : ℕ) :
+theorem moment (A : ℝ) (n : ℕ) :
     (∫ x, coord A x ^ n ∂windowMeasure) =
       (A / 2) ^ n * ((1 : ℝ) - (-1) ^ (n + 1)) / (2 * (n + 1)) := by
   simp_rw [show ∀ x, coord A x = A / 2 * x by intro x; unfold coord; ring, mul_pow]

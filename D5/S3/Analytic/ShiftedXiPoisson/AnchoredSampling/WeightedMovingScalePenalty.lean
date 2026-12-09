@@ -88,7 +88,7 @@ private theorem physical_minimum_of_scaled {α β γ t : ℝ}
       mul_div_cancel₀ _ ht.1.ne', mul_div_cancel₀ _ ht.1.ne'] at h
     exact le_of_mul_le_mul_left h (pow_pos ht.1 3)
 
-private theorem optimal_root_with_cap {α β γ t : ℝ}
+theorem optimal_root_with_cap {α β γ t : ℝ}
     (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ) (ht : t ∈ Ioc 0 1)
     {z₁ z : ℝ × ℝ}
     (h₁ : z₁ ∈ legalRatios ∧ IsMinOn
@@ -104,7 +104,7 @@ private theorem optimal_root_with_cap {α β γ t : ℝ}
   · rw [min_eq_left hle, max_eq_left (Real.sqrt_le_sqrt (sub_le_sub_left hle 1))]
   · rw [min_eq_right hle, max_eq_right (Real.sqrt_le_sqrt (sub_le_sub_left hle 1))]
 
-private theorem analytic_inner_slice {α β x : ℝ} (hα : 0 < α) (hβ : 0 < β)
+theorem analytic_inner_slice {α β x : ℝ} (hα : 0 < α) (hβ : 0 < β)
     (hx : x ∈ Ioo (0 : ℝ) 1) (hzero : innerEquation α β (0, (x, 0)) = 0) :
     ∃ X : ℝ × ℝ → ℝ, X (0, 0) = x ∧ ContDiffAt ℝ ω X (0, 0) ∧
       ∀ᶠ p in 𝓝 ((0, 0) : ℝ × ℝ),
@@ -216,7 +216,7 @@ private theorem stationary_inner_minimum {α β δ q x : ℝ}
 
 attribute [local irreducible] weightedCost
 
-private theorem reduced_cost_of_capped_minimum {α β δ t x q : ℝ}
+theorem reduced_cost_of_capped_minimum {α β δ t x q : ℝ}
     (hα : 0 ≤ α) (hβ : 0 < β) (hδ : δ ≤ α) (ht : t ∈ Ioc 0 1)
     {z : ℝ × ℝ} (hz : z ∈ legalRatios)
     (hmin : IsMinOn (fun p : ℝ × ℝ => weightedCost α β (α - δ) t p.1 p.2) legalRatios z)
@@ -269,7 +269,7 @@ private theorem signed_cost_shift {α β δ x q : ℝ} (hx : 0 < x)
   have hgap : 1 - x - q ^ 2 ≠ 0 := by linarith
   exact signed_cost_factor α δ (scaleOneInnerCost α β x) x q hs hv hgap
 
-private theorem correction_value_at_origin {α β x : ℝ} (hx : x < 1) :
+theorem correction_value_at_origin {α β x : ℝ} (hx : x < 1) :
     let D := 4 * scaleOneInnerCost α β x + α * (2 - x)
     correctionU α β (0, (x, 0)) = (4 - x) * D / (2 * (1 - x) ^ 2) ∧
     correctionV (0, (x, 0)) = (4 - x) / (1 - x) := by
@@ -357,7 +357,7 @@ private theorem optimal_inner_difference_error {α β δ x y a b U V η : ℝ}
   exact abs_le.mpr ⟨hex.1.trans (sub_le_sub_right (sub_le_sub_left hmin _) _),
     (sub_le_sub_right (sub_le_sub_right hmax _) _).trans hey.2⟩
 
-private theorem unit_outer_root_approximation {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
+theorem unit_outer_root_approximation {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
     {opt : ℝ → ℝ × ℝ} (hopt : ∀ δ ≤ α, opt δ ∈ legalRatios ∧ IsMinOn
       (fun z : ℝ × ℝ => weightedCost α β (α - δ) 1 z.1 z.2) legalRatios (opt δ)) :
     let x := (opt 0).1
@@ -400,7 +400,7 @@ private theorem unit_outer_root_approximation {α β : ℝ} (hα : 0 < α) (hβ 
   · rw [max_eq_left (mul_nonneg hC.le hpos.le), ← hmatch hpos]
     exact hδ
 
-private theorem reduced_cost_joint_remainder {ι : Type*} {l : Filter ι}
+theorem reduced_cost_joint_remainder {ι : Type*} {l : Filter ι}
     {α β x U V : ℝ} {d a b radius : ι → ℝ}
     (hα : 0 < α) (hβ : 0 < β) (hx : x ∈ Ioo (0 : ℝ) 1)
     (hU : correctionU α β (0, (x, 0)) = U) (hV : correctionV (0, (x, 0)) = V)

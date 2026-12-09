@@ -223,7 +223,7 @@ theorem intervalMean_sum {I E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
   rw [intervalIntegral.integral_finsetSum (fun i hi => (hf i hi).intervalIntegrable _ _),
     smul_sum]
 
-private theorem intervalMean_mode {a : ℝ} (ha : 0 < a) (v : ℝ) :
+theorem intervalMean_mode {a : ℝ} (ha : 0 < a) (v : ℝ) :
     intervalMean a (fun t : ℝ => Complex.exp (Complex.I * (v : ℂ) * (t : ℂ))) =
       (Real.sinc (a * v) : ℂ) := by
   have hac : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha.ne'

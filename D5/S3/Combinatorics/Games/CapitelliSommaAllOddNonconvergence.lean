@@ -83,7 +83,7 @@ namespace D5.S3.Combinatorics.Games.CapitelliSommaAllOddNonconvergence
 open Filter Topology
 set_option maxHeartbeats 800000
 
-private theorem winProb_eq (S : Finset ℕ) (n : ℕ) :
+theorem winProb_eq (S : Finset ℕ) (n : ℕ) :
     winProb S n = if (legalMoves S n).Nonempty then
       1 - (∑ s ∈ legalMoves S n, winProb S (n-s)) / (legalMoves S n).card else 0 := by
   rw [winProb]
@@ -120,7 +120,7 @@ private theorem winProb_bounds (S : Finset ℕ) (n : ℕ) : 0 ≤ winProb S n �
         linarith
     · norm_num
 
-private noncomputable def b (S : Finset ℕ) (n : ℕ) : ℝ := (-1)^n * (1 - 2 * winProb S n)
+noncomputable def b (S : Finset ℕ) (n : ℕ) : ℝ := (-1)^n * (1 - 2 * winProb S n)
 private noncomputable def d (S : Finset ℕ) (n : ℕ) : ℝ := b S n + b S (n+1)
 
 private theorem sign_sub {n s : ℕ} (hs : s ≤ n) (ho : Odd s) :
@@ -145,7 +145,7 @@ private theorem b_zero (S : Finset ℕ) : b S 0 = 1 := by
     omega)).trans
   simp
 
-private theorem b_recurrence {S : Finset ℕ} (ho : ∀ s ∈ S, Odd s) {n : ℕ}
+theorem b_recurrence {S : Finset ℕ} (ho : ∀ s ∈ S, Odd s) {n : ℕ}
     (hn : (legalMoves S n).Nonempty) :
     (legalMoves S n).card * b S n = ∑ s ∈ legalMoves S n, b S (n-s) := by
   have hc : (legalMoves S n).card ≠ (0 : ℝ) := by
@@ -301,7 +301,7 @@ private theorem d_full {S : Finset ℕ} (ho : ∀ s ∈ S, Odd s) (hne : S.Nonem
 private noncomputable def invariant (S : Finset ℕ) (N : ℕ) : ℝ :=
   ∑ s ∈ S, ∑ r ∈ Finset.range s, d S (N-s+r)
 
-private theorem window_step (f : ℕ → ℝ) {N s : ℕ} (hs : s ≤ N) :
+theorem window_step (f : ℕ → ℝ) {N s : ℕ} (hs : s ≤ N) :
     (∑ r ∈ Finset.range s, f (N+1-s+r)) -
       (∑ r ∈ Finset.range s, f (N-s+r)) = f N - f (N-s) := by
   rw [← Finset.sum_sub_distrib]

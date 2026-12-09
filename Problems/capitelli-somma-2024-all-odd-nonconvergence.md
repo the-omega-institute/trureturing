@@ -79,7 +79,7 @@ A finite nonempty all-odd set with a convergent literal winning-probability sequ
 
 ## Evidence
 
-The Lean module is `D5/S3/Combinatorics/Games/CapitelliSommaAllOddNonconvergence.lean`; its sole public theorem is `D5.S3.Combinatorics.Games.CapitelliSommaAllOddNonconvergence.result`. Its private helpers prove the stronger no-gcd theorem, the threshold identity, positivity, seed value, conservation and limiting contradiction. Its only direct import is `Mathlib.Topology.Instances.Real.Lemmas`; it imports no D5 owner.
+The Lean module `D5/S3/Combinatorics/Games/CapitelliSommaAllOddNonconvergence.lean` exposes `result`, the helper theorems `winProb_eq`, `b_recurrence`, and `window_step`, and the signed transform definition `b`. Its private helpers prove the stronger no-gcd theorem, the threshold identity, positivity, seed value, conservation and limiting contradiction. Its only direct import is `Mathlib.Topology.Instances.Real.Lemmas`. It imports no D5 owner.
 
 The source note is [Capitelli–Somma](../Library/RecurrenceComposition/capitellisomma2024subtraction.md). The Scribe result displays the complete public claim and acknowledges that note.
 
@@ -104,14 +104,14 @@ For coprime odd pairs with $k\in\{1,3,\ldots,15\}$ and $k<l<30$, the source's tw
 | First legal move gives $d_{m-1}=2$; full-move averaging conserves a positive finite window | Proved; kernel-checked private `d_seed`, `d_full`, `invariant_step`, `invariant_constant`, `invariant_positive` | $m=\min S$, and $J_{M+n}=J_M\ge2$ for $M=\max S$. |
 | Exact-rational checker passes 162 all-odd sets | Computed; experiment entry above, exit 0 and stated script SHA-256 | The 162 sets and finite index ranges specified above. |
 | Five coefficient examples; 57 disagreeing and 14 agreeing source-formula pairs | Computed; same experiment entry | Only the five listed sets and tested coprime pairs. Numerical agreement is not a limit theorem. |
-| Question 3.4 coefficient formula and even/odd subsequence limits | Open in this formalization; not formalized | The proposed $\alpha_1=-I/(4\sum_{s\in S}s)$ and the corresponding limits have only the stated finite computational evidence here. |
+| Exact coefficient of $(-1)^n$ and even/odd subsequence limits | Settled in the [parity-limits dossier](capitelli-somma-2024-parity-limits.md) | All finite all-odd sets with gcd one. This dossier records the finite computations above. |
 | Source erratum beyond checker output | Open in this delivery; not formalized | No uniform correction or source theorem replacement is asserted. |
 | Conjecture 3.3, simplicity of characteristic roots | Open; outside this settlement | Neither needed nor proved by the nonconvergence argument. |
 
-The decisive mechanism is the positive seed that survives changes of averaging denominator and is retained by a conserved finite window. The proved extension removes the gcd assumption. The settlement supplies the qualitative all-odd half of the source's convergence discussion. It does not certify its quantitative two-move formulas or replace results relying on those formulas; the finite coefficient comparisons above delimit that separate issue.
+The decisive mechanism is the positive seed that survives changes of averaging denominator and is retained by a conserved finite window. The proved extension removes the gcd assumption. The settlement supplies the qualitative all-odd half of the source's convergence discussion. Its comparisons with the paper's quantitative two-move formula cover the finite range stated above.
 
-The four-slot escape audit for the sole public theorem `result` is unfinished: [#19292](https://github.com/the-omega-institute/trureturing/issues/19292). No Reg mirror is delivered. The available enrolled equality/order/iff templates do not directly read its universal negated-convergence statement, and a dependent-family encoding lacks compiled reconstruction, bridge and variation/sensitivity evidence. This is no claim of `declared_validated` registration.
+The four-slot escape audit for `result` is unfinished. The available enrolled equality/order/iff templates do not directly read its universal negated-convergence statement, and a dependent-family encoding lacks compiled reconstruction, bridge and variation/sensitivity evidence. This is no claim of `declared_validated` registration. [#19292](https://github.com/the-omega-institute/trureturing/issues/19292)
 
 ## ASSUMED-UNVERIFIED
 
-Literature completeness and worldwide priority remain `ASSUMED-UNVERIFIED`; the bounded source/literature screen is identified above. Coefficient and subsequence-limit formulas outside the exact tested scope are unproved here. The unfinished four-slot registration is tracked by #19292 and is distinct from the kernel proof of nonconvergence.
+Literature completeness and worldwide priority remain `ASSUMED-UNVERIFIED`. The bounded source/literature screen is identified above. The unfinished four-slot registration is tracked by #19292 and is distinct from the kernel proof of nonconvergence.
