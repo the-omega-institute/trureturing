@@ -21,7 +21,10 @@ internal sealed class UnreadProjectiveCompositionDocument : IScribeDocumentDefin
                 "The i-th coordinate projector is the matrix unit Eᵢᵢ. A compression by it keeps only Xᵢᵢ "
                 + "at position (i,i). Summing over i yields the diagonal of X."),
             Entry("flat-basis", "A flat basis gives the scalar channel and optimal Kraus count",
-                "flat_channel_and_kraus", FlatChannel(Symbol("d")),
+                "flat_channel_and_kraus",
+                Implies(And(Call("positiveDimension", Symbol("d")), Call("flatUnitaryOfDimension", Symbol("W"), Symbol("d"))),
+                    And(FlatChannel("F", Symbol("d")), Equal(Call("minimumKrausCount", Symbol("F")),
+                        new Formula.Power(Symbol("d"), Num(2))))),
                 "Let d be the positive dimension and let the unitary W have entry modulus squared 1/d. "
                 + "The j-th projector is the ray of its j-th column. Take F to be that cut after the "
                 + "coordinate cut. Each such projector compresses the remaining diagonal by tr(X)/d, "
@@ -31,7 +34,7 @@ internal sealed class UnreadProjectiveCompositionDocument : IScribeDocumentDefin
                 + "finite Kraus representation is a sum of rank-at-most-one outer products of "
                 + "vectorized operators. Its rank therefore forces at least d² operators."),
             Entry("walsh-eight", "The coordinate and eight-mode Walsh experiment", "walsh_eight_channel_and_choi",
-                FlatChannel(Num(8)),
+                FlatChannel("WalshChannel", Num(8)),
                 "The normalized Walsh entries have squared modulus 1/8. The resulting composition "
                 + "has Choi rank 64. For Bᵢⱼ = QⱼEᵢᵢ, the trace of Bᵢⱼ†Bₖₗ is 1/8 "
                 + "when (i,j) = (k,l) and zero otherwise. Summing the Walsh columns uses unitarity "
@@ -42,12 +45,14 @@ internal sealed class UnreadProjectiveCompositionDocument : IScribeDocumentDefin
                 + "ray in that port is fixed by its unread cut. The flat composite sends that input "
                 + "to I/d, of rank d, whereas the ray has rank one."),
             Entry("port-ray", "Pure rays within one port", "ray_of_port",
-                Equal(Cut(Symbol("R"), Call("ray", Symbol("v"))), Call("ray", Symbol("v"))),
+                PortRayFixation(),
                 "Take v in the range of the selected port Rᵣ. Only Rᵣ must be a self-adjoint "
                 + "idempotent. The hypothesis RⱼRᵣ = 0 for j ≠ r kills every other term on the left. "
                 + "The selected term then reproduces the ray by self-adjointness and idempotence."),
             Entry("normalized-port-rays", "Fixed normalized rays force commutation",
-                "commute_if_normalized_port_rays_fixed", Commutation(),
+                "commute_if_normalized_port_rays_fixed",
+                Implies(And(Measurements(), And(Call("sumsToIdentity", Symbol("R")),
+                    Call("fixesNormalizedPortRays", Symbol("Q"), Symbol("P"), Symbol("R")))), Commutation()),
                 "The family R only needs to sum to the identity. Assume the composite fixes every "
                 + "trace-one ray in each range of R. A nonzero vector in such a range can be rescaled "
                 + "to trace one. Since the two unread maps are orthogonal projections in Hilbert–Schmidt "
@@ -55,12 +60,12 @@ internal sealed class UnreadProjectiveCompositionDocument : IScribeDocumentDefin
                 + "then preserves the line of the original vector. Their products agree on these "
                 + "lines and hence on all vectors by the sum of R."),
             Entry("classification", "Single-cut realizability", "single_cut_iff",
-                Iff(Call("existsRealizingCutOnDensityStates", Symbol("P"), Symbol("Q")), Commutation()),
+                Implies(Measurements(), Iff(Call("existsRealizingCutOnDensityStates", Symbol("P"), Symbol("Q")), Commutation())),
                 "A realizing cut fixes the normalized rays of its own port ranges. The preceding "
                 + "criterion gives pairwise commutation. Conversely, the products PᵢQⱼ of commuting "
                 + "projectors form a complete measurement and give the same unread map."),
             Entry("canonical-channel", "Equality of canonical quantum channels", "single_quantum_channel_iff",
-                Iff(Call("existsRealizingQuantumChannel", Symbol("P"), Symbol("Q")), Commutation()),
+                Implies(Measurements(), Iff(Call("existsRealizingQuantumChannel", Symbol("P"), Symbol("Q")), Commutation())),
                 "The complete port family supplies finite Kraus operators for a completely positive "
                 + "trace-preserving map. Its action is the same sum of compressions on every matrix. "
                 + "Equality of these canonical channels gives equality on density states. Commuting "
@@ -69,8 +74,9 @@ internal sealed class UnreadProjectiveCompositionDocument : IScribeDocumentDefin
                 "Zero products contribute nothing to completeness or to the unread map. The "
                 + "restriction to the nonzero products is still a complete projective measurement."),
             Entry("ports-unique", "Classification of a fixed realizing measurement", "every_realizing_port",
-                Iff(Call("realizesOnDensityStates", Symbol("R"), Symbol("P"), Symbol("Q")),
-                    And(Commutation(), Call("matchingNonzeroPorts", Symbol("R"), Symbol("P"), Symbol("Q")))),
+                Implies(And(Measurements(), Call("projectiveMeasurement", Symbol("R"))),
+                    Iff(Call("realizesOnDensityStates", Symbol("R"), Symbol("P"), Symbol("Q")),
+                        And(Commutation(), Call("matchingNonzeroPorts", Symbol("R"), Symbol("P"), Symbol("Q"))))),
                 "A fixed projective family R realizes the composition exactly when P and Q commute "
                 + "and the nonzero ports of R correspond bijectively to the nonzero products PᵢQⱼ, "
                 + "with equality of matched projectors. On the range of one family’s port, each "
@@ -89,6 +95,20 @@ internal sealed class UnreadProjectiveCompositionDocument : IScribeDocumentDefin
     private static Formula Cut(Formula ports, Formula input) => Call("unread", ports, input);
     private static Formula Iff(Formula left, Formula right) => new Formula.Logic(left, FormulaLogicOperator.Iff, right);
     private static Formula And(Formula left, Formula right) => new Formula.Logic(left, FormulaLogicOperator.And, right);
+    private static Formula Implies(Formula left, Formula right) =>
+        new Formula.Logic(left, FormulaLogicOperator.Implies, right);
+
+    private static Formula Measurements() =>
+        And(Call("projectiveMeasurement", Symbol("P")), Call("projectiveMeasurement", Symbol("Q")));
+
+    private static Formula PortRayFixation()
+    {
+        var port = Call("R", Symbol("r"));
+        var ray = Call("ray", Call("applyToVector", port, Symbol("w")));
+        var premise = And(Call("selfAdjoint", port),
+            And(Equal(Multiply(port, port), port), Call("otherPortsLeftAnnihilate", Symbol("R"), Symbol("r"))));
+        return Implies(premise, Equal(Cut(Symbol("R"), ray), ray));
+    }
 
     private static Formula Commutation()
     {
@@ -99,14 +119,17 @@ internal sealed class UnreadProjectiveCompositionDocument : IScribeDocumentDefin
         return new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("i"), Symbol("I"), allJ);
     }
 
-    private static Formula FlatChannel(Formula dimension)
+    private static Formula FlatChannel(string channel, Formula dimension)
     {
-        var f = Symbol("F");
+        var f = Symbol(channel);
         var x = Symbol("X");
         var identity = Symbol("I");
         var scale = new Formula.Fraction(Num(1), dimension);
         var choi = Call("Choi", f);
-        return And(Equal(Call("F", x), Multiply(new Formula.Fraction(Call("tr", x), dimension), identity)),
-            And(Equal(choi, Multiply(scale, identity)), Equal(Call("rank", choi), new Formula.Power(dimension, Num(2)))));
+        var action = Equal(Call(channel, x), Multiply(new Formula.Fraction(Call("tr", x), dimension), identity));
+        var allInputs = new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("X"),
+            Call("squareMatrices", dimension), action);
+        return And(allInputs, And(Equal(choi, Multiply(scale, identity)),
+            Equal(Call("rank", choi), new Formula.Power(dimension, Num(2)))));
     }
 }
