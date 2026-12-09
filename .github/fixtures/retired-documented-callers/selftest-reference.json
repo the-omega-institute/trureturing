@@ -1,0 +1,45 @@
+{
+  "retired": "10bb51cd05a64d0edf94550b63879253e93d7fbd",
+  "base": "be0029c96d50397081c076538b7e4c99489bea44",
+  "selection": {
+    "source": "ae0a5e284599a346f13c5322746dcb4fe832145b",
+    "inventory_sha256": "2379fb67406b5363688b835435ea00461ec21b2a4a3d667deeac886eb56f1529"
+  },
+  "inputs": {
+    "Meta/admission-selftest/mise.toml": "0633fab9d99e91668f3e8fffbe0116fef021316558937175afb434cd9409a553",
+    "Meta/admission-selftest/source.json": "30467a689b64085b6fd6f032e66abb079b7eb1b5477d40ff93daceddfd6736b6",
+    "Meta/current-admission/mise.toml": "48f9273d10d5007aad019fc5de623ef90191bcd2ecf051a7158e4febf6d8cf21",
+    "docs/develop/spec/golden-ledger-repo-spec.md": "c11dca5f85811dc3eb81f99199784c2293c11f1f2994044b356f576374db48c6",
+    "Makefile": "9531c44082ece976924cdbd261c96cad5045fb32f31745afca908ba527f1297a",
+    "Meta/engineering-projects.json": "0f8549b3918566ffb4bc4038614579366698c1820951b2bc2f76a1b07006ae91",
+    "Directory.Packages.props": "5ceaec50530949854362b80885c170876671e34d3f8bd3d0e6844db279abb04f",
+    "Meta/FILEMAP.toml": "de447d0a6fb92faef1b9993b70fcc3904fac5c7569220ffad4f7bf0aba6b29b8",
+    "Meta/domains.yaml": "9075646e12369d0c11acdd218b40c990271684dd8c94ae1d829141c66bd90210",
+    "Meta/FILEMAP.docs.reports.toml": "f2767997fa64408de38275bf14bf6ca39f14098096062a6919aebd005710afed"
+  },
+  "platforms": {
+    "macos-26": {
+      "legacy": "SELFTEST PASS\nCANONICAL_FILEMAP ef68f87d908d22a82e7c75d20ee49221ee1dca0688d58fdcb414fbc3a3da88fe\nCANONICAL_DOMAINS 9075646e12369d0c11acdd218b40c990271684dd8c94ae1d829141c66bd90210\nGOVERNANCE tower=pass banned-api=pass banned-symbols=pass tools-namespace=pass\nRULES SL-001,SL-002,SL-003,SL-004,SL-006,SL-007,SL-008,SL-009,SL-010,SL-011,SL-012,SL-013,SL-014,SL-015,SL-017,SL-019,SL-020,SL-021,SL-022,SL-023,SL-025,SL-026,SL-028,SL-030,SL-031,SL-032,SL-034\nDEFERRED SL-007:D5-T0011,SL-009:D5-T0012,SL-013:D5-T0013,SL-014:D5-T0010\n",
+      "binary": "48e31aa4a35631d6df0a6fa86c5f225b32f5d11bdad2a22b0e368807e9520c13",
+      "artifact": 16151209186,
+      "artifact_digest": "sha256:caacae2d0ed21a18aa18b16113e66678bf8c51227a453e4a5d6ad6c13650c8d6"
+    },
+    "ubuntu-24.04-arm": {
+      "legacy": "SELFTEST PASS\nCANONICAL_FILEMAP ef68f87d908d22a82e7c75d20ee49221ee1dca0688d58fdcb414fbc3a3da88fe\nCANONICAL_DOMAINS 9075646e12369d0c11acdd218b40c990271684dd8c94ae1d829141c66bd90210\nGOVERNANCE tower=pass banned-api=pass banned-symbols=pass tools-namespace=pass\nRULES SL-001,SL-002,SL-003,SL-004,SL-006,SL-007,SL-008,SL-009,SL-010,SL-011,SL-012,SL-013,SL-014,SL-015,SL-017,SL-019,SL-020,SL-021,SL-022,SL-023,SL-025,SL-026,SL-028,SL-030,SL-031,SL-032,SL-034\nDEFERRED SL-007:D5-T0011,SL-009:D5-T0012,SL-013:D5-T0013,SL-014:D5-T0010\n",
+      "binary": "fa41a0aaabdf3e28a331bf02f4cb29d7cb09f2bf24620a279df32b4bd325e498",
+      "artifact": 16152441746,
+      "artifact_digest": "sha256:7a841cb70bf14e34097bda44974b314471e82e6ff7ae60e00d45befdb58a3580"
+    }
+  },
+  "oracle": {
+    "output": "SELFTEST PASS\nCANONICAL_FILEMAP 00eb15cc91523c7df5a2542107fc36571c8e1e1d9f3b6c35cd7dda02c0f4d6f3\nCANONICAL_DOMAINS 9075646e12369d0c11acdd218b40c990271684dd8c94ae1d829141c66bd90210\nGOVERNANCE tower=pass banned-api=pass banned-symbols=pass tools-namespace=pass\nRULES SL-001,SL-002,SL-003,SL-004,SL-006,SL-007,SL-008,SL-009,SL-010,SL-011,SL-012,SL-013,SL-014,SL-015,SL-017,SL-019,SL-020,SL-021,SL-022,SL-023,SL-025,SL-026,SL-028,SL-030,SL-031,SL-032,SL-034\nDEFERRED SL-007:D5-T0011,SL-009:D5-T0012,SL-013:D5-T0013,SL-014:D5-T0010\n",
+    "inputs": {
+      "Meta/FILEMAP.toml": "de447d0a6fb92faef1b9993b70fcc3904fac5c7569220ffad4f7bf0aba6b29b8",
+      "Meta/domains.yaml": "9075646e12369d0c11acdd218b40c990271684dd8c94ae1d829141c66bd90210",
+      "Meta/FILEMAP.docs.reports.toml": "f2767997fa64408de38275bf14bf6ca39f14098096062a6919aebd005710afed"
+    },
+    "component_sha256": "addd7641107e23ebb53784da132ae3fea67d1282512d3647231fd6257a217263",
+    "archive": "0e9dee83bcc8a134be601e34d3eb8ad2df94bbf68c206de55a52f442e4205b52",
+    "source": "ae0a5e284599a346f13c5322746dcb4fe832145b"
+  }
+}
