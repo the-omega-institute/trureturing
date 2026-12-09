@@ -124,17 +124,32 @@ private theorem zReadout_nextFrame {ι : Type*} [Fintype ι] [DecidableEq ι]
   congr 1
   ring
 
+private theorem energy_balance_eq_one (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) :
+    (p - q) / (p + q) = 1 ↔ 0 < p ∧ q = 0 := by
+  by_cases hsum : p + q = 0
+  · have hpzero : p = 0 := by linarith
+    have hqzero : q = 0 := by linarith
+    simp [hpzero, hqzero]
+  rw [div_eq_iff hsum]
+  constructor
+  · intro heq
+    have hqzero : q = 0 := by linarith
+    have hpos := lt_of_le_of_ne (add_nonneg hp hq) (Ne.symm hsum)
+    exact ⟨by simpa [hqzero] using hpos, hqzero⟩
+  · rintro ⟨_, rfl⟩
+    ring
+
 /-- The retained cross energy tightens the endpoint bound. For positive cap and
 nonzero retention, the signed endpoints distinguish the two saturated sectors. -/
 private theorem energy_ratio_endpoints (c D K p q e : ℝ)
     (hD : 0 ≤ D) (hp : 0 ≤ p) (hq : 0 ≤ q) (he : 0 ≤ e)
-    (hpK : p ≤ K) (hqK : q ≤ K)
-    (hbase_pos : c ≠ 0 → 0 < K → 0 < 2 * D + c ^ 2 * (2 * e)) :
+    (hpK : p ≤ K) (hqK : q ≤ K) :
     let z := c ^ 2 * (p - q) / (2 * D + c ^ 2 * (p + q + 2 * e))
     let retained := c ^ 2 * K / (2 * D + c ^ 2 * (K + 2 * e))
     let original := c ^ 2 * K / (2 * D + c ^ 2 * K)
-    let first := p = K ∧ q = 0
-    let second := p = 0 ∧ q = K
+    let baseline := 2 * D + c ^ 2 * (2 * e)
+    let first := ((baseline = 0 ∧ 0 < p) ∨ (0 < baseline ∧ p = K)) ∧ q = 0
+    let second := p = 0 ∧ ((baseline = 0 ∧ 0 < q) ∨ (0 < baseline ∧ q = K))
     |z| ≤ retained ∧ retained ≤ original ∧
       (retained = original ↔ c = 0 ∨ K = 0 ∨ e = 0) ∧
       (retained < original ↔ c ≠ 0 ∧ 0 < K ∧ e ≠ 0) ∧
@@ -144,7 +159,8 @@ private theorem energy_ratio_endpoints (c D K p q e : ℝ)
       (c ≠ 0 → 0 < K →
         (|z| = retained ↔ first ∨ second) ∧
         (|z| = original ↔ (first ∨ second) ∧ e = 0) ∧
-        (z = retained ↔ first) ∧ (z = -retained ↔ second)) := by
+        (z = retained ↔ first) ∧ (z = -retained ↔ second) ∧
+        (baseline = 0 → retained = 1 ∧ original = 1 ∧ z = (p - q) / (p + q))) := by
   dsimp only
   by_cases hc : c = 0
   · simp [hc]
@@ -162,7 +178,36 @@ private theorem energy_ratio_endpoints (c D K p q e : ℝ)
   have htpos : 0 < t := sq_pos_of_ne_zero hc
   have hK : 0 ≤ K := hp.trans hpK
   have hKpos : 0 < K := lt_of_le_of_ne hK (Ne.symm hKzero)
-  have hbase : 0 < base := hbase_pos hc hKpos
+  by_cases hbase_zero : base = 0
+  · have hcross : 0 ≤ t * (2 * e) := by positivity
+    have hDzero : D = 0 := by dsimp only [base] at hbase_zero; linarith
+    have hezero : e = 0 := by
+      have hz : t * (2 * e) = 0 := by simpa [base, hDzero] using hbase_zero
+      have := (mul_eq_zero.mp hz).resolve_left htpos.ne'
+      linarith
+    have hnum : c ^ 2 * K ≠ 0 := (mul_pos htpos hKpos).ne'
+    have hr : c ^ 2 * K / (2 * D + c ^ 2 * (K + 2 * e)) = 1 := by simp [hDzero, hezero, hnum]
+    have hr0 : c ^ 2 * K / (2 * D + c ^ 2 * K) = 1 := by simp [hDzero, hnum]
+    have hz : c ^ 2 * (p - q) / (2 * D + c ^ 2 * (p + q + 2 * e)) =
+        (p - q) / (p + q) := by
+      simpa only [hDzero, hezero, mul_zero, add_zero, zero_add] using
+        mul_div_mul_left (p - q) (p + q) (pow_ne_zero 2 hc)
+    have habs : |(p - q) / (p + q)| ≤ 1 := by
+      by_cases hsum : p + q = 0
+      · simp [hsum]
+      rw [abs_div, abs_of_nonneg (add_nonneg hp hq),
+        div_le_one (lt_of_le_of_ne (add_nonneg hp hq) (Ne.symm hsum))]
+      exact abs_le.mpr ⟨by linarith, by linarith⟩
+    have hfirst := energy_balance_eq_one p q hp hq
+    have hsecond : (p - q) / (p + q) = -1 ↔ p = 0 ∧ 0 < q := by
+      rw [← neg_inj, ← neg_div, neg_sub, neg_neg, add_comm p q,
+        energy_balance_eq_one q p hq hp, and_comm]
+    have heq : |(p - q) / (p + q)| = 1 ↔ (0 < p ∧ q = 0) ∨ (p = 0 ∧ 0 < q) := by
+      rw [show (1 : ℝ) = |1| by norm_num, abs_eq_abs, hfirst, hsecond]
+    rw [hr, hr0, hz]
+    simp [hDzero, hezero, hc, hKzero, hKpos, habs, heq, hfirst, hsecond]
+  have hbase_nonneg : 0 ≤ base := by dsimp [base]; positivity
+  have hbase : 0 < base := lt_of_le_of_ne hbase_nonneg (Ne.symm hbase_zero)
   have hzdenom : 0 < base + t * (p + q) := by positivity
   have hrdenom : 0 < base + t * K := by positivity
   have hodenom : 0 < 2 * D + t * K := by positivity
@@ -197,6 +242,10 @@ private theorem energy_ratio_endpoints (c D K p q e : ℝ)
     congr 1
     ring
   rw [← hzident, ← hrident]
+  have hbaseline : 2 * D + c ^ 2 * (2 * e) ≠ 0 := hbase_zero
+  have hbaseline_pos : 0 < 2 * D + c ^ 2 * (2 * e) := hbase
+  simp only [hbaseline, hbaseline_pos, false_and, true_and, false_or,
+    false_implies, and_true]
   have hcap_eq : retained = original ↔ e = 0 := by
     constructor
     · intro h
@@ -275,9 +324,8 @@ private theorem abs_energy_ratio_le (c baseline cap p q e : ℝ)
     (hpmax : p ≤ cap) (hqmax : q ≤ cap) :
     |c ^ 2 * (p - q) / (baseline + c ^ 2 * (p + q + e))| ≤
       c ^ 2 * cap / (baseline + c ^ 2 * cap) := by
-  have hb : 0 < baseline / 2 := by positivity
   have h := energy_ratio_endpoints c (baseline / 2) cap p q (e / 2)
-    hb.le hp hq (by positivity) hpmax hqmax (fun _ _ => by positivity)
+    (by positivity) hp hq (by positivity) hpmax hqmax
   have hbase : 2 * (baseline / 2) = baseline := by ring
   have hcross : 2 * (e / 2) = e := by ring
   simpa only [hbase, hcross] using h.1.trans h.2.1
@@ -864,10 +912,8 @@ private theorem crossEnergy_eq_zero_iff {ι : Type*} [Fintype ι] (A : Frame ι)
 
 /-- The actual upper cross-block energy tightens the absolute Z readout bound.
 The radii agree at zero retention, zero cap energy, or a zero cross block.
-The first two cases give zero radii and zero readout. With both radii positive,
-the first or second saturated sector determines the signed endpoint.
-For empty sectors the readout is zero and both radii equal the totalized
-quotient of the cap numerator by itself. -/
+The first two cases give zero radii and zero readout. At positive radius,
+the signed endpoint criterion distinguishes positive and zero baseline energy. -/
 theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [DecidableEq ι]
     (c : ℝ) {A : Frame ι} (hA : A.IsSymm)
     {a U : ℝ} (hdiag : ∀ i, A i i = a) :
@@ -876,13 +922,16 @@ theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [DecidableEq ι]
     let baseEnergy := (Fintype.card ι : ℝ) * a ^ 2
     let capEnergy := U - baseEnergy
     let cross := ∑ i, ∑ j, A (0, i) (1, j) ^ 2
-    ∀ (_hbase : Nonempty ι → c ≠ 0 → 0 < capEnergy →
-      0 < 2 * baseEnergy + c ^ 2 * (2 * cross)),
+    let baseline := 2 * baseEnergy + c ^ 2 * (2 * cross)
     let retained := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * (capEnergy + 2 * cross))
     let original := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * capEnergy)
     let readout := (∑ i, nextMatrix c A (0, i) (0, i)) - ∑ i, nextMatrix c A (1, i) (1, i)
-    let first := (slice 0 * slice 0).trace = U ∧ slice 1 = a • (1 : Matrix ι ι ℝ)
-    let second := slice 0 = a • (1 : Matrix ι ι ℝ) ∧ (slice 1 * slice 1).trace = U
+    let p := (slice 0 * slice 0).trace - baseEnergy
+    let q := (slice 1 * slice 1).trace - baseEnergy
+    let first := ((baseline = 0 ∧ 0 < p) ∨ (0 < baseline ∧ (slice 0 * slice 0).trace = U)) ∧
+      slice 1 = a • (1 : Matrix ι ι ℝ)
+    let second := slice 0 = a • (1 : Matrix ι ι ℝ) ∧
+      ((baseline = 0 ∧ 0 < q) ∨ (0 < baseline ∧ (slice 1 * slice 1).trace = U))
     |readout| ≤ retained ∧ retained ≤ original ∧
       (retained = original ↔ c = 0 ∨ capEnergy = 0 ∨ (∀ i j, A (0, i) (1, j) = 0)) ∧
       (retained < original ↔ c ≠ 0 ∧ 0 < capEnergy ∧ (∃ i j, A (0, i) (1, j) ≠ 0)) ∧
@@ -892,18 +941,9 @@ theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [DecidableEq ι]
       (c ≠ 0 → baseEnergy < U →
         (|readout| = retained ↔ first ∨ second) ∧
         (|readout| = original ↔ (first ∨ second) ∧ (∀ i j, A (0, i) (1, j) = 0)) ∧
-        (readout = retained ↔ first) ∧ (readout = -retained ↔ second)) := by
-  intro slice hcap baseEnergy capEnergy cross hbase
-  rcases isEmpty_or_nonempty ι with hEmpty | hNonempty
-  · let _ : IsEmpty ι := hEmpty
-    have hU : 0 ≤ U := by simpa [Matrix.trace] using hcap 0
-    by_cases hc : c = 0
-    · simp [hc, capEnergy, baseEnergy, cross]
-    by_cases hzero : U = 0
-    · simp [hzero, capEnergy, baseEnergy, cross]
-    have hpositive : 0 < U := lt_of_le_of_ne hU (Ne.symm hzero)
-    have hnum : c ^ 2 * U ≠ 0 := mul_ne_zero (pow_ne_zero 2 hc) hzero
-    simp [Matrix.trace, hc, hpositive, hzero, Ne.symm hzero, hnum, capEnergy, baseEnergy, cross]
+        (readout = retained ↔ first) ∧ (readout = -retained ↔ second) ∧
+        (baseline = 0 → retained = 1 ∧ original = 1 ∧ readout = (p - q) / (p + q))) := by
+  intro slice hcap baseEnergy capEnergy cross baseline
   change ∀ b, (sector A b * sector A b).trace ≤ U at hcap
   have hb : 0 ≤ baseEnergy := by dsimp [baseEnergy]; positivity
   have hs (i j : Fin 2 × ι) : A j i = A i j := hA.apply i j
@@ -915,16 +955,17 @@ theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [DecidableEq ι]
     unfold offEnergy
     positivity
   have hCross : 0 ≤ crossEnergy A := by unfold crossEnergy; positivity
+  have hEnergy (b : Fin 2) : (sector A b * sector A b).trace - baseEnergy = offEnergy A b := by
+    rw [sector_square_trace hs hdiag b]
+    exact add_sub_cancel_left baseEnergy _
   have hSat (b : Fin 2) : offEnergy A b = U - baseEnergy ↔
       (sector A b * sector A b).trace = U := by
-    rw [sector_square_trace hs hdiag b]
-    change offEnergy A b = U - baseEnergy ↔ baseEnergy + offEnergy A b = U
-    constructor <;> intro h <;> linarith only [h]
+    rw [← hEnergy, sub_left_inj]
   obtain ⟨hbound, hcompare, hcap_eq, hcap_lt, hret_zero, horig_zero, hcenter, heq⟩ :=
     energy_ratio_endpoints c baseEnergy (U - baseEnergy)
       (offEnergy A 0) (offEnergy A 1) (crossEnergy A) hb
-      (hOff_nonneg 0) (hOff_nonneg 1) hCross (hOff 0) (hOff 1) (hbase hNonempty)
-  dsimp only [capEnergy, baseEnergy, cross]
+      (hOff_nonneg 0) (hOff_nonneg 1) hCross (hOff 0) (hOff 1)
+  dsimp only [capEnergy, baseEnergy, cross, baseline]
   rw [show (∑ i, nextMatrix c A (0, i) (0, i)) - (∑ i, nextMatrix c A (1, i) (1, i)) =
       zReadout (nextMatrix c A) from rfl,
     zReadout_nextFrame c hs hdiag, mul_assoc 2 (Fintype.card ι : ℝ) (a ^ 2)]
@@ -935,6 +976,8 @@ theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [DecidableEq ι]
   refine ⟨hbound, hcompare, hcap_eq, hcap_lt, hret_zero, horig_zero, hcenter, fun hc hU => ?_⟩
   have h := heq hc (sub_pos.mpr hU)
   simp only [hSat, offEnergy_eq_zero_iff A hdiag, crossEnergy_eq_zero_iff A] at h
+  rw [show (slice 0 * slice 0).trace - (Fintype.card ι : ℝ) * a ^ 2 = offEnergy A 0 from hEnergy 0,
+    show (slice 1 * slice 1).trace - (Fintype.card ι : ℝ) * a ^ 2 = offEnergy A 1 from hEnergy 1]
   simpa only [baseEnergy, crossEnergy, sector, slice] using h
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk

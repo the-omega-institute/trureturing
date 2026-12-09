@@ -137,13 +137,16 @@ abbrev arena : Arena where
     let baseEnergy := (Fintype.card ι : ℝ) * a ^ 2
     let capEnergy := U - baseEnergy
     let cross := ∑ i, ∑ j, A (0, i) (1, j) ^ 2
-    ∀ (_hbase : Nonempty ι → c ≠ 0 → 0 < capEnergy →
-      0 < 2 * baseEnergy + c ^ 2 * (2 * cross)),
+    let baseline := 2 * baseEnergy + c ^ 2 * (2 * cross)
     let retained := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * (capEnergy + 2 * cross))
     let original := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * capEnergy)
     let readout := model.readout () ⟨ι, fi, de, c⟩ A
-    let first := (slice 0 * slice 0).trace = U ∧ slice 1 = a • (1 : Matrix ι ι ℝ)
-    let second := slice 0 = a • (1 : Matrix ι ι ℝ) ∧ (slice 1 * slice 1).trace = U
+    let p := (slice 0 * slice 0).trace - baseEnergy
+    let q := (slice 1 * slice 1).trace - baseEnergy
+    let first := ((baseline = 0 ∧ 0 < p) ∨ (0 < baseline ∧ (slice 0 * slice 0).trace = U)) ∧
+      slice 1 = a • (1 : Matrix ι ι ℝ)
+    let second := slice 0 = a • (1 : Matrix ι ι ℝ) ∧
+      ((baseline = 0 ∧ 0 < q) ∨ (0 < baseline ∧ (slice 1 * slice 1).trace = U))
     |readout| ≤ retained ∧ retained ≤ original ∧
       (retained = original ↔ c = 0 ∨ capEnergy = 0 ∨ (∀ i j, A (0, i) (1, j) = 0)) ∧
       (retained < original ↔ c ≠ 0 ∧ 0 < capEnergy ∧ (∃ i j, A (0, i) (1, j) ≠ 0)) ∧
@@ -153,7 +156,8 @@ abbrev arena : Arena where
       (c ≠ 0 → baseEnergy < U →
         (|readout| = retained ↔ first ∨ second) ∧
         (|readout| = original ↔ (first ∨ second) ∧ (∀ i j, A (0, i) (1, j) = 0)) ∧
-        (readout = retained ↔ first) ∧ (readout = -retained ↔ second))
+        (readout = retained ↔ first) ∧ (readout = -retained ↔ second) ∧
+        (baseline = 0 → retained = 1 ∧ original = 1 ∧ readout = (p - q) / (p + q)))
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
@@ -165,8 +169,7 @@ private theorem rejected_law : ¬ arena.{u}.Law rejected := by
       ext i j
       simp [slice, Matrix.one_apply]
     simp [hs]
-  have hr := (h (ι := ι) 0 (A := 1) (a := 1) (U := 1) Matrix.isSymm_one hdiag hcap
-    (fun _ hc _ => (hc rfl).elim)).1
+  have hr := (h (ι := ι) 0 (A := 1) (a := 1) (U := 1) Matrix.isSymm_one hdiag hcap).1
   norm_num [rejected, realize] at hr
 
 private theorem dependence : ObservationalDependence signature.{u} actual := by
