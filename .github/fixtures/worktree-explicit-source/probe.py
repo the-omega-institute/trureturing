@@ -6,6 +6,7 @@ from pathlib import Path
 import platform
 import subprocess
 import sys
+import tomllib
 
 host=Path(sys.argv[1]).resolve()
 plan=json.loads(Path(sys.argv[2]).read_bytes())
@@ -40,12 +41,14 @@ for case,source in [('selected',plan['source']),('rollback',plan['previous']),('
     (out/(case+'.stdout')).write_text(proc.stdout)
     (out/(case+'.stderr')).write_text(proc.stderr)
     binary=Path(success(['mise','-C',str(profile.parent),'which','chrono-worktree','--tool',plan['tool']]))
-    assert source in binary.as_posix(),binary
+    installed=tomllib.loads((binary.parent.parent/'.crates.toml').read_text())['v1']
+    package,=[k for k,items in installed.items() if k.startswith('chrono-worktree ') and 'chrono-worktree' in items]
+    assert package.endswith('#'+source+')'),package
     with binary.open('rb') as f:digest=hashlib.file_digest(f,'sha256').hexdigest()
     if case=='rollback':
         assert proc.returncode!=0 and event.read_bytes()==b'queued\n'
         reason=(proc.stdout+proc.stderr).lower()
-        assert '--legacy' in reason or 'expected' in reason or 'usage' in reason,reason
+        assert proc.returncode==2 and 'e_worktree: invalid host cleanup arguments' in reason,reason
     else:
         assert proc.returncode==0,(proc.stdout,proc.stderr)
         result=json.loads(proc.stdout.strip().splitlines()[-1])
