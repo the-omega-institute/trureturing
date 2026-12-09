@@ -137,23 +137,168 @@ runs:
       env:
         FOUND: ${{ steps.previous.outputs.found }}
       run: '[[ "$FOUND" == true ]]'
-    - if: inputs.mode == 'parallel'
+    - name: Select the original compiler revision and verified Lake wrapper
+      if: inputs.mode == 'parallel' && (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+      shell: bash
+      run: |
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        git -c advice.detachedHead=false checkout --quiet --detach 5daf2a6c36bb23f7e412067be63ee13aacc2bad6
+        test "$(git rev-parse HEAD)" = "5daf2a6c36bb23f7e412067be63ee13aacc2bad6"
+        bin="$RUNNER_TEMP/handoff-lake"
+        mkdir -p "$bin" "$RUNNER_TEMP/lean-compile"
+        command -v lake | sed 's/^/SPARSE_ORIGINAL_LAKE=/' >> "$GITHUB_ENV"
+        printf 'SPARSE_LAKE_ROUTE_FILE=%s\n' "$RUNNER_TEMP/handoff-lake-routes" >> "$GITHUB_ENV"
+        cat > "$bin/lake" <<'ORIGINAL_QUIET_WRAPPER'
+        #!/bin/sh
+        # Scope the installed Lake log option to the original release compiler batch.
+        if [ "$1" = "-d" ] && [ "$2" = "tools/lean-inspector-reg" ]; then
+            case "$3" in
+                build) target=$4 ;;
+                --no-build) [ "$4" = build ] && target=$5 || target='' ;;
+                *) target='' ;;
+            esac
+            case "$target" in
+                @*/+*:olean)
+                    if [ -n "${SPARSE_LAKE_ROUTE_FILE:-}" ]; then
+                        printf '%s\t%s\t%s\n' "$3" "$target" "$#" >> "$SPARSE_LAKE_ROUTE_FILE"
+                    fi
+                    exec "$SPARSE_ORIGINAL_LAKE" --log-level=error "$@"
+                    ;;
+            esac
+        fi
+        exec "$SPARSE_ORIGINAL_LAKE" "$@"
+        ORIGINAL_QUIET_WRAPPER
+        chmod 755 "$bin/lake"
+        printf '%s\n' "$bin" >> "$GITHUB_PATH"
+    - name: Download original common layer by immutable ID
+      if: inputs.mode == 'parallel' && (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+      uses: actions/download-artifact@v8
+      with:
+        artifact-ids: '16137977168'
+        github-token: ${{ github.token }}
+        run-id: '47991180393'
+        path: ${{ runner.temp }}/lean-compile
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Verify and install original common layer
+      if: inputs.mode == 'parallel' && (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+      shell: bash
+      run: |
+        test "$(git rev-parse HEAD)" = "5daf2a6c36bb23f7e412067be63ee13aacc2bad6"
+        directory="$RUNNER_TEMP/lean-compile"
+        test -f "$directory/common.tar.gz"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage common --artifacts "$directory"
+        rm -- "$directory/common.tar.gz"
+        printf '%s\n' 'HANDOFF_LAYER_RECOVERED common 16137977168 sha256:c3eb964f53fb02b4b968552442f028fe3795f0bb9636ea39985cb47a6e54d484 5daf2a6c36bb23f7e412067be63ee13aacc2bad6'
+    - name: Download original 0 layer by immutable ID
+      if: inputs.mode == 'parallel' && (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+      uses: actions/download-artifact@v8
+      with:
+        artifact-ids: '16217660248'
+        github-token: ${{ github.token }}
+        run-id: '47991180393'
+        path: ${{ runner.temp }}/lean-compile
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Verify and install original 0 layer
+      if: inputs.mode == 'parallel' && (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+      shell: bash
+      run: |
+        test "$(git rev-parse HEAD)" = "5daf2a6c36bb23f7e412067be63ee13aacc2bad6"
+        directory="$RUNNER_TEMP/lean-compile"
+        test -f "$directory/0.tar.gz"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 0 --artifacts "$directory"
+        rm -- "$directory/0.tar.gz"
+        printf '%s\n' 'HANDOFF_LAYER_RECOVERED 0 16217660248 sha256:d5fada8f9b8418136f52e0d3e6e907025fc87ab8daae32011c120aaa33642ae6 5daf2a6c36bb23f7e412067be63ee13aacc2bad6'
+    - name: Download original 1 layer by immutable ID
+      if: inputs.mode == 'parallel' && (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+      uses: actions/download-artifact@v8
+      with:
+        artifact-ids: '16184205933'
+        github-token: ${{ github.token }}
+        run-id: '47991180393'
+        path: ${{ runner.temp }}/lean-compile
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Verify and install original 1 layer
+      if: inputs.mode == 'parallel' && (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+      shell: bash
+      run: |
+        test "$(git rev-parse HEAD)" = "5daf2a6c36bb23f7e412067be63ee13aacc2bad6"
+        directory="$RUNNER_TEMP/lean-compile"
+        test -f "$directory/1.tar.gz"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 1 --artifacts "$directory"
+        rm -- "$directory/1.tar.gz"
+        printf '%s\n' 'HANDOFF_LAYER_RECOVERED 1 16184205933 sha256:d1009f89b2ff236ea945eaa01c03b77d9683bcab7fd0e0ab713b14bf1a47dadb 5daf2a6c36bb23f7e412067be63ee13aacc2bad6'
+    - name: Download original 2 layer by immutable ID
+      if: inputs.mode == 'parallel' && (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+      uses: actions/download-artifact@v8
+      with:
+        artifact-ids: '16160416215'
+        github-token: ${{ github.token }}
+        run-id: '47991180393'
+        path: ${{ runner.temp }}/lean-compile
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Verify and install original 2 layer
+      if: inputs.mode == 'parallel' && (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+      shell: bash
+      run: |
+        test "$(git rev-parse HEAD)" = "5daf2a6c36bb23f7e412067be63ee13aacc2bad6"
+        directory="$RUNNER_TEMP/lean-compile"
+        test -f "$directory/2.tar.gz"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 2 --artifacts "$directory"
+        rm -- "$directory/2.tar.gz"
+        printf '%s\n' 'HANDOFF_LAYER_RECOVERED 2 16160416215 sha256:548537ab7373ab61e3cad8c9f0b70cf15f0e9be356dc198d2f6a4da7512ffee6 5daf2a6c36bb23f7e412067be63ee13aacc2bad6'
+    - name: Download original 3 layer by immutable ID
+      if: inputs.mode == 'parallel' && (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+      uses: actions/download-artifact@v8
+      with:
+        artifact-ids: '16144660748'
+        github-token: ${{ github.token }}
+        run-id: '47991180393'
+        path: ${{ runner.temp }}/lean-compile
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Verify and install original 3 layer
+      if: inputs.mode == 'parallel' && (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+      shell: bash
+      run: |
+        test "$(git rev-parse HEAD)" = "5daf2a6c36bb23f7e412067be63ee13aacc2bad6"
+        directory="$RUNNER_TEMP/lean-compile"
+        test -f "$directory/3.tar.gz"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage 3 --artifacts "$directory"
+        rm -- "$directory/3.tar.gz"
+        printf '%s\n' 'HANDOFF_LAYER_RECOVERED 3 16144660748 sha256:ad06b342db583331c54828098425426e3a5fa071f91e17b87ce5111fbacbdf68 5daf2a6c36bb23f7e412067be63ee13aacc2bad6'
+    - name: Verify every original root without building and return to the publisher
+      if: inputs.mode == 'parallel' && (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+      shell: bash
+      run: |
+        test "$(git rev-parse HEAD)" = "5daf2a6c36bb23f7e412067be63ee13aacc2bad6"
+        python3 tools/scripts/worktree/lean_compile_layers.py verify --artifacts "$RUNNER_TEMP/lean-compile"
+        test -s "$SPARSE_LAKE_ROUTE_FILE"
+        awk -F '\t' '$1 != "--no-build" { exit 1 }' "$SPARSE_LAKE_ROUTE_FILE"
+        sed 's/^/HANDOFF_ORIGINAL_LAKE /' "$SPARSE_LAKE_ROUTE_FILE"
+        : > "$SPARSE_LAKE_ROUTE_FILE"
+        git -c advice.detachedHead=false checkout --quiet --detach "$GITHUB_SHA"
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+    - if: inputs.mode == 'parallel' && !(github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
       uses: ./.github/actions/lean-recover-layer
       with:
         stage: 'common'
-    - if: inputs.mode == 'parallel'
+    - if: inputs.mode == 'parallel' && !(github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
       uses: ./.github/actions/lean-recover-layer
       with:
         stage: '0'
-    - if: inputs.mode == 'parallel'
+    - if: inputs.mode == 'parallel' && !(github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
       uses: ./.github/actions/lean-recover-layer
       with:
         stage: '1'
-    - if: inputs.mode == 'parallel'
+    - if: inputs.mode == 'parallel' && !(github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
       uses: ./.github/actions/lean-recover-layer
       with:
         stage: '2'
-    - if: inputs.mode == 'parallel'
+    - if: inputs.mode == 'parallel' && !(github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
       uses: ./.github/actions/lean-recover-layer
       with:
         stage: '3'
@@ -162,6 +307,14 @@ runs:
       if: inputs.mode == 'parallel'
       shell: bash
       run: python3 tools/scripts/worktree/lean_compile_layers.py verify --artifacts "$RUNNER_TEMP/lean-compile"
+    - name: Record the successor no-build check on the verified layers
+      if: inputs.mode == 'parallel' && (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+      shell: bash
+      run: |
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        test -s "$SPARSE_LAKE_ROUTE_FILE"
+        awk -F '\t' '$1 != "--no-build" { exit 1 }' "$SPARSE_LAKE_ROUTE_FILE"
+        sed 's/^/HANDOFF_SUCCESSOR_LAKE /' "$SPARSE_LAKE_ROUTE_FILE"
     - id: cold_build
       name: Build and validate a slice of the cold Release
       if: inputs.checkpoint-seconds != '0'

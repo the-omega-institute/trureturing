@@ -106,6 +106,17 @@ jobs:
           cache: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
+      - name: Bind the original compiler tree before isolating the remote
+        if: github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf'
+        shell: bash
+        run: |
+          git fetch --quiet --no-tags --depth=1 origin 5daf2a6c36bb23f7e412067be63ee13aacc2bad6
+          test "$(git rev-parse FETCH_HEAD)" = "5daf2a6c36bb23f7e412067be63ee13aacc2bad6"
+          test "$(git rev-parse HEAD:Meta/FILEMAP.toml)" = "cbb9eb79f8d9b261f5baf0d6065449f484cc86fe"
+          test "$(git rev-parse HEAD:.github/workflows/lean-analysis-fixtures.yml)" = "caf8ec71f30211c41826e232d4532f30573112e0"
+          git diff --name-only 5daf2a6c36bb23f7e412067be63ee13aacc2bad6 "$GITHUB_SHA" > "$RUNNER_TEMP/handoff-changes"
+          diff -u <(printf '%s\n' .github/actions/lean-cache-release-seed/action.yml .github/workflows/ci-lean-release-compile.yml .github/workflows/ci-publication-verify.yml .github/workflows/lean-analysis-fixtures.yml Meta/FILEMAP.toml) "$RUNNER_TEMP/handoff-changes"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Fetch the selected predecessor ancestry before disconnecting the checkout
         if: needs.parallel-compile.outputs.sparse == 'true'
         env:
