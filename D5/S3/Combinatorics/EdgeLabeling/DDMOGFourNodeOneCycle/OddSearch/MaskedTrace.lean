@@ -404,7 +404,7 @@ elab "check_order_four_slice" first:(ppSpace term)? : tactic => withMainContext 
        rw [check_slice_covers])))
   else
     evalTactic (← `(tactic|
-      (unfold checkSlice
+      ((first | unfold checkSlice | unfold checkGroups)
        first
        | change List.any _ checkGroupBits = false; rw [check_bits_first_slice_covers]
        | change List.any _ checkGroup = false; rw [check_first_slice_covers])))
