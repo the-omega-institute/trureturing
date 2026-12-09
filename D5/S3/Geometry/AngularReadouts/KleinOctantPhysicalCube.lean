@@ -43,7 +43,7 @@ private theorem below (k top : ℕ) (x : Bits n) {j : ℕ} (h : j<k) :
     (padded k top x).testBit j=false := by
   simp [padded,Nat.testBit_two_pow_mul,Nat.not_le_of_lt h]
 
-private theorem middle (k top : ℕ) (x : Bits n) (i : Fin n) :
+theorem middle (k top : ℕ) (x : Bits n) (i : Fin n) :
     (padded k top x).testBit (k+i.val)=decide ((x i).val=1) := by
   simp only [padded,Nat.testBit_two_pow_mul,Nat.le_add_right,decide_true,Bool.true_and,Nat.add_sub_cancel_left]
   rw [Nat.testBit_two_pow_mul_add top (bound x)]

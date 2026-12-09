@@ -41,22 +41,45 @@ theorem rows_ok (p d y q k : ℤ) : equations (3*p) (data p d y q) ∧ equations
     · unfold signed; linear_combination (1-k)*L.1 r+k*R.1 r
     · simp [signed,L.2 e he,R.2 e he]
 
+/-- Common vanishing coordinates of the two corners carrying positive weights. -/
+def zeroCoords : Finset (Fin 107) := Finset.univ.filter fun j => a j=0 ∧ b j=0
+
+theorem zero_count : zeroCoords.card=21 := by decide +kernel
+
+theorem data_zero_iff {p d y q : ℤ} (margin : 4*d+4*q<p) (lt : y<d) (hy : 0≤y) (hq : 0≤q)
+    (j : Fin 107) : data p d y q j=0 ↔ j∈zeroCoords := by
+  obtain ⟨_,_,_,_,_,_,h⟩ := table
+  obtain ⟨A,B,C,T,_⟩ := h j
+  have common : ∀ k : Fin 107, a k=0 → b k=0 → c k=0 ∧ t k=0 := by decide +kernel
+  simp only [zeroCoords,Finset.mem_filter,Finset.mem_univ,true_and,data]
+  constructor
+  · intro eq
+    have ha : 0<p-4*d-4*q := by omega
+    have hb : 0<d-y := by omega
+    have la := mul_nonneg ha.le A
+    have lb := mul_nonneg hb.le B
+    have lc := mul_nonneg hy C
+    have ld := mul_nonneg hq T
+    constructor
+    · by_contra! nz; have := mul_pos ha (show 0<a j by omega); omega
+    · by_contra! nz; have := mul_pos hb (show 0<b j by omega); omega
+  · rintro ⟨ha,hb⟩
+    obtain ⟨hc,ht⟩ := common j ha hb
+    simp [ha,hb,hc,ht]
+
 theorem support {p d y q : ℤ} (margin : 4*d+4*q<p) (lt : y<d) (hy : 0≤y) (hq : 0≤q)
     (k : ℤ) (j : Fin 107) : 0≤data p d y q j ∧ (data p d y q j=0 → signed k j=0) := by
   obtain ⟨_,_,_,_,_,_,h⟩ := table
   obtain ⟨A,B,C,T,Z⟩ := h j
-  have ha : 0<p-4*d-4*q := by omega
-  have hb : 0<d-y := by omega
-  have la := mul_nonneg ha.le A
-  have lb := mul_nonneg hb.le B
-  have lc := mul_nonneg hy C
-  have ld := mul_nonneg hq T
-  unfold data
-  refine ⟨by omega,fun zero => ?_⟩
-  have az : a j=0 := by by_contra! nz; have := mul_pos ha (show 0<a j by omega); omega
-  have bz : b j=0 := by by_contra! nz; have := mul_pos hb (show 0<b j by omega); omega
-  obtain ⟨l,r⟩ := Z az bz
-  simp [signed,l,r]
+  constructor
+  · unfold data
+    exact add_nonneg (add_nonneg (add_nonneg (mul_nonneg (by omega) A) (mul_nonneg (by omega) B))
+      (mul_nonneg hy C)) (mul_nonneg hq T)
+  · intro hz
+    have e := (data_zero_iff margin lt hy hq j).mp hz
+    obtain ⟨ha,hb⟩ := (Finset.mem_filter.mp e).2
+    obtain ⟨l,r⟩ := Z ha hb
+    simp [signed,l,r]
 
 def probes : Fin 7 → Fin 107 := ![coord 0 2,slack 47,coord 4 2,coord 3 0,coord 3 1,coord 3 2,slack 34]
 private theorem probes_ok : ∀ i : Fin 7,

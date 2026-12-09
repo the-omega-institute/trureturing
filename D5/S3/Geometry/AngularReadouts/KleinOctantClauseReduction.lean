@@ -110,4 +110,17 @@ theorem bijection (s : Clauses m n) (pos : Fin (m+1) → Bool) (ne : ∀ i, 0<fu
     exact sufficient (by unfold scale; positivity) (by positivity) (s i) (pos i) (ne i) x (ok i) _
 
 
+/-- The entire canonical family, including unsatisfied Boolean words, has one
+zero pattern in every block. This is independent of the clause polarity and mask. -/
+theorem zero_profile (s : Clauses m n) (pos : Fin (m+1) → Bool) (x : Bits n)
+    (i : Fin (m+1)) (j : Fin 107) : encode s pos x i j=0 ↔ j∈zeroCoords := by
+  obtain ⟨margin,lt⟩ := bounds (s i) (pos i) x i
+  have hp : 0<scale m n := by unfold scale; positivity
+  simp only [encode,point,div_eq_zero_iff,show (3*(scale m n:ℚ))≠0 by positivity,or_false,Int.cast_eq_zero]
+  apply data_zero_iff
+  · exact_mod_cast margin
+  · exact_mod_cast lt
+  · positivity
+  · positivity
+
 end D5.S3.Geometry.AngularReadouts.KleinOctantClauseReduction
