@@ -6,7 +6,6 @@
    utility: none
    digest: Mirror-pair balance characterizes equality in the circular coin bound. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Quantum.Walks.SymmetricCoinMaximalWalkEntanglement
 
 /-! Exact equality in the finite-cycle Hadamard walk's full-mode entanglement bound. -/
@@ -21,11 +20,6 @@ namespace D5.S3.Quantum.Walks.SymmetricCoinWalkEntanglementEquality
 
 open SymmetricCoinMaximalWalkEntanglement
 open D5.S3.Quantum.Recovery.FiniteLocalLatitudeGeometry (UnitSpinor)
-
--- Reuse the original proofs with their frozen declaration identities.
-open private positiveOverlap overlap_real overlap_bounded positive_max phase_invariance
-  pair_slice two_factor_max pair_balancing walk_pair_probabilities walk_linearity
-  walk_reflection walk_succ from D5.S3.Quantum.Walks.SymmetricCoinMaximalWalkEntanglement
 
 private lemma positive_overlap_le {ι : Type*} [Fintype ι]
     (a : ι → ℝ) (z : ι → Fin 2 → ℝ) (hz : ∀ k, z k 0 ^ 2 + z k 1 ^ 2 = 1) :

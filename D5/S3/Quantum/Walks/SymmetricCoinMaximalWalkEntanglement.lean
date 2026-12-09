@@ -84,7 +84,7 @@ private lemma overlap_expansion {ι : Type*} [Fintype ι] (lam : ι → ℂ)
     rw [Function.update_of_ne (Finset.ne_of_mem_erase hl)]
     rfl
 
-private lemma overlap_bounded {ι : Type*} [Fintype ι] (lam : ι → ℂ) :
+lemma overlap_bounded {ι : Type*} [Fintype ι] (lam : ι → ℂ) :
     BddAbove {t | ∃ z : ι → Fin 2 → ℂ,
       unitFactors z ∧ t = Complex.normSq (overlap lam z)} := by
   classical
@@ -196,7 +196,7 @@ private lemma phase_transport {ι : Type*} [Fintype ι] (lam μ : ι → ℂ)
           (lam k * conj (z k 1) * conj (∏ l ∈ Finset.univ.erase k, z l 0)) := by ring
       _ = _ := by rw [he, one_mul]; ring
 
-private lemma phase_invariance {ι : Type*} [Fintype ι] (lam μ : ι → ℂ)
+lemma phase_invariance {ι : Type*} [Fintype ι] (lam μ : ι → ℂ)
     (h : ∀ k, Complex.normSq (lam k) = Complex.normSq (μ k)) : gMax lam = gMax μ := by
   unfold gMax
   congr 1
@@ -209,12 +209,12 @@ private lemma phase_invariance {ι : Type*} [Fintype ι] (lam μ : ι → ℂ)
     obtain ⟨w, hw, he⟩ := phase_transport μ lam (fun k => (h k).symm) z hz
     exact ⟨w, hw, he.symm ▸ ht⟩
 
-private def positiveOverlap {ι : Type*} [Fintype ι] (a : ι → ℝ)
+def positiveOverlap {ι : Type*} [Fintype ι] (a : ι → ℝ)
     (z : ι → Fin 2 → ℝ) : ℝ := by
   classical
   exact ∑ k, a k * z k 1 * ∏ l ∈ Finset.univ.erase k, z l 0
 
-private lemma overlap_real {ι : Type*} [Fintype ι] (a : ι → ℝ)
+lemma overlap_real {ι : Type*} [Fintype ι] (a : ι → ℝ)
     (z : ι → Fin 2 → ℝ) :
     overlap (fun k => (a k : ℂ)) (fun k b => (z k b : ℂ)) = (positiveOverlap a z : ℂ) := by
   classical
@@ -242,7 +242,7 @@ private lemma overlap_modulus_bound {ι : Type*} [Fintype ι] (a : ι → ℝ)
         Real.norm_eq_abs, abs_of_nonneg (ha k)]
       ring
 
-private lemma positive_max {ι : Type*} [Fintype ι] (a : ι → ℝ) (ha : ∀ k, 0 ≤ a k) :
+lemma positive_max {ι : Type*} [Fintype ι] (a : ι → ℝ) (ha : ∀ k, 0 ≤ a k) :
     ∃ z : ι → Fin 2 → ℝ, (∀ k b, 0 ≤ z k b) ∧
       (∀ k, z k 0 ^ 2 + z k 1 ^ 2 = 1) ∧
       gMax (fun k => (a k : ℂ)) = positiveOverlap a z ^ 2 := by
@@ -332,7 +332,7 @@ private lemma quadratic_max (d e f : ℝ) (hf : 0 ≤ f) :
       rw [hks]
       linear_combination -(t - e) * hroot
 
-private lemma two_factor_max (a b r s : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
+lemma two_factor_max (a b r s : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hr : 0 ≤ r) (hs : 0 ≤ s) :
     ∃ x y : Fin 2 → ℝ,
       (∀ k, 0 ≤ x k) ∧ (∀ k, 0 ≤ y k) ∧
@@ -413,7 +413,7 @@ private lemma two_factor_max (a b r s : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
       rw [he, hvs, div_pow, hks, pow_two, mul_div_cancel_right₀ _ hz]
 
 open Classical in
-private lemma pair_slice {ι : Type*} [Fintype ι]
+lemma pair_slice {ι : Type*} [Fintype ι]
     (a : ι → ℝ) (z : ι → Fin 2 → ℝ) (i j : ι) (hij : i ≠ j) :
     let s := (Finset.univ.erase i).erase j
     positiveOverlap a z =
@@ -535,7 +535,7 @@ private lemma positive_pair_balancing {ι : Type*} [Fintype ι]
     _ = positiveOverlap a w ^ 2 := congrArg (· ^ 2) hwp.symm
     _ ≤ _ := by unfold gMax; simpa only [pow_two] using hsup
 
-private lemma pair_balancing {ι : Type*} [Fintype ι] (lam μ : ι → ℂ) (i j : ι)
+lemma pair_balancing {ι : Type*} [Fintype ι] (lam μ : ι → ℂ) (i j : ι)
     (hij : i ≠ j)
     (hrest : ∀ k, k ≠ i → k ≠ j → Complex.normSq (μ k) = Complex.normSq (lam k))
     (hsum : Complex.normSq (μ i) + Complex.normSq (μ j) =
@@ -555,12 +555,12 @@ private lemma pair_balancing {ι : Type*} [Fintype ι] (lam μ : ι → ℂ) (i 
   · simpa only [Complex.normSq_eq_norm_sq] using hsum
   · simpa only [Complex.normSq_eq_norm_sq] using hprod
 
-private lemma walk_succ (p n : ℕ) (c : Fin 2 → ℂ) :
+lemma walk_succ (p n : ℕ) (c : Fin 2 → ℂ) :
     walkState p (n + 1) c = hadamardStep p (walkState p n c) := by
   delta walkState
   rw [Function.iterate_succ_apply']
 
-private lemma walk_linearity (p n : ℕ) (c : Fin 2 → ℂ) (j : Fin 2 × ZMod p) :
+lemma walk_linearity (p n : ℕ) (c : Fin 2 → ℂ) (j : Fin 2 × ZMod p) :
     walkState p n c j = c 0 * walkState p n ![1, 0] j +
       c 1 * walkState p n ![0, 1] j := by
   induction n generalizing j with
@@ -572,7 +572,7 @@ private lemma walk_linearity (p n : ℕ) (c : Fin 2 → ℂ) (j : Fin 2 × ZMod 
       delta hadamardStep
       split_ifs <;> rw [ih, ih] <;> ring
 
-private lemma walk_reflection (p n : ℕ) :
+lemma walk_reflection (p n : ℕ) :
     (∀ j, (walkState p n ![1, 0] j).im = 0 ∧ (walkState p n ![0, 1] j).im = 0) ∧
     (∀ x : ZMod p,
       walkState p n ![1, 0] (1, -x) =
@@ -618,7 +618,7 @@ private lemma walk_reflection (p n : ℕ) :
           rw [hn, (hback (x + 1)).2, (ih.2 (x + 1)).2, pow_succ]
           ring
 
-private lemma walk_pair_probabilities (p n : ℕ) (c : Fin 2 → ℂ) (hc : D5.S3.Quantum.Recovery.FiniteLocalLatitudeGeometry.UnitSpinor c) :
+lemma walk_pair_probabilities (p n : ℕ) (c : Fin 2 → ℂ) (hc : D5.S3.Quantum.Recovery.FiniteLocalLatitudeGeometry.UnitSpinor c) :
     ∀ x : ZMod p,
       Complex.normSq (walkState p n cStar (0, x)) =
         Complex.normSq (walkState p n cStar (1, -x)) ∧
