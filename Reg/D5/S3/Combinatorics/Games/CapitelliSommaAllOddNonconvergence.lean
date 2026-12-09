@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-private theorem winProb_of_no_moves {S : Finset ℕ} {n : ℕ} (h : legalMoves S n = ∅) :
+theorem winProb_of_no_moves {S : Finset ℕ} {n : ℕ} (h : legalMoves S n = ∅) :
     winProb S n = 0 := by
   simpa only [h, Finset.not_nonempty_empty, ite_false] using
     _root_.D5.S3.Combinatorics.Games.CapitelliSommaAllOddNonconvergence.winProb_eq S n

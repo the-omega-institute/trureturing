@@ -1,5 +1,6 @@
 import D5.S3.Combinatorics.Games.CapitelliSommaParityLimits
 import LeanInformationAuditInterface.Contract.Registration
+import Reg.D5.S3.Combinatorics.Games.CapitelliSommaAllOddNonconvergence
 import Reg.Support.UniverseSingleReadout
 
 namespace Reg.D5.S3.Combinatorics.Games.CapitelliSommaParityLimits
@@ -9,6 +10,8 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Combinatorics.Games.CapitelliSommaAllOddNonconvergence (legalMoves winProb)
 open _root_.D5.S3.Combinatorics.Games.CapitelliSommaParityLimits
   (parityLimits_and_rational_prefix signedPrefixMean signedPrefixMeanRat)
+open _root_.Reg.D5.S3.Combinatorics.Games.CapitelliSommaAllOddNonconvergence
+  (winProb_of_no_moves)
 
 set_option autoImplicit false
 
@@ -35,11 +38,6 @@ abbrev arena : Arena where
 abbrev sourceStatement := type_of% (@parityLimits_and_rational_prefix)
 
 private theorem bridge : sourceStatement ↔ arena.Law actual := Iff.rfl
-
-private theorem winProb_of_no_moves {S : Finset ℕ} {n : ℕ} (h : legalMoves S n = ∅) :
-    winProb S n = 0 := by
-  rw [winProb]
-  simp [h]
 
 private theorem winProb_zero (S : Finset ℕ) : winProb S 0 = 0 := by
   apply winProb_of_no_moves
