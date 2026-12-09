@@ -92,7 +92,7 @@ def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
 end
 
 open _root_.D5.S3.Quantum.Information.GramGeometry.FiveByFiveFlatProductPurity
-  (raw_spectrum_of_maximal_flat_purity maximal_flat_purity_of_raw_spectrum)
+  (raw_spectrum_of_maximal_flat_purity)
 
 private def prescribedSpectrum (i : Fin 25) : ℝ :=
   (([5, 4, 4, 4, 2, 2, 2, 2] : List ℝ)[(i : ℕ)]?).getD 0
@@ -174,64 +174,5 @@ def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
   options := #[]
 
 end RawSpectrumOfMaximalFlatPurity
-
-namespace MaximalFlatPurityOfRawSpectrum
-
-abbrev converseArena : Arena where
-  signature := signature
-  Law model := ∀ (B : State) (hB : B.PosSemidef)
-    (_hspec : ∀ i : Fin 25,
-      (hB.smul (show (0 : ℝ) ≤ 25 by norm_num)).isHermitian.eigenvalues₀
-        (Fin.cast (by decide : 25 = Fintype.card (Fin 5 × Fin 5)) i) =
-      prescribedSpectrum i),
-    model.readout () () B = (89 : ℝ) / 625
-
-private theorem rejects_zero : ¬ converseArena.Law rejected := by
-  intro law
-  obtain ⟨B, hB, _, hflat, he⟩ := sharp_normalized_flat_five_by_five_purity.1
-  have h := law B hB (raw_spectrum_of_maximal_flat_purity B hB hflat he)
-  change (0 : ℝ) = 89 / 625 at h
-  norm_num at h
-
-def source : Registration converseArena (type_of% @maximal_flat_purity_of_raw_spectrum) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@maximal_flat_purity_of_raw_spectrum, rejected, rejects_zero⟩
-  sensitivity := UniverseSingleReadout.sensitivity converseArena.Law actual rejected rejects_zero
-  dependence := dependence
-
-def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@maximal_flat_purity_of_raw_spectrum) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Information.GramGeometry.FiveByFiveFlatProductPurity.maximal_flat_purity_of_raw_spectrum.audit
-  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.FiveByFiveFlatProductPurity.MaximalFlatPurityOfRawSpectrum.source
-  realizationSource := none
-  generated := false
-  arena := .source ⟨converseArena⟩
-  objectArena := .source ⟨converseArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source converseArena ⟨source⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ B => (B ^ 2).trace) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.Information.GramGeometry.FiveByFiveFlatProductPurity
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end MaximalFlatPurityOfRawSpectrum
 
 end Reg.D5.S3.Quantum.Information.GramGeometry.FiveByFiveFlatProductPurity

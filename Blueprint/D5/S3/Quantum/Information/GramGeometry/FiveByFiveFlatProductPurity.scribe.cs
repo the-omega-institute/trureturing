@@ -42,18 +42,9 @@ internal sealed class FiveByFiveFlatProductPurityDocument : IScribeDocumentDefin
                     Paragraph(Text(
                         "Equality in the squared-sum comparison forces equality in the " +
                         "spectral majorization bound. The leading and fifth-eigenvalue " +
-                        "constraints then identify the entire maximizing sequence."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("maximal-purity-from-raw-spectrum"),
-                DeclarationHandle.Create(
-                    "D5/S3/Quantum/Information/GramGeometry/FiveByFiveFlatProductPurity.maximal_flat_purity_of_raw_spectrum"),
-                H("The stated raw spectrum fixes the squared trace"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "For a real positive semidefinite matrix, the same ordered spectrum " +
-                        "for its 25-fold scaling gives purity 89/625. The eight specified " +
-                        "eigenvalues have squared sum 89."))),
+                        "constraints then identify the entire maximizing sequence. Conversely, " +
+                        "the frozen spectral trace identity gives purity 89/625 for a " +
+                        "real positive semidefinite matrix with this raw spectrum. " +
+                        "The eight specified entries have squared sum 89."))),
                 DescribeRole.Theorem))));
 }

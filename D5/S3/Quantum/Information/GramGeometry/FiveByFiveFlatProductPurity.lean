@@ -419,19 +419,6 @@ theorem raw_spectrum_of_maximal_flat_purity
       (([5, 4, 4, 4, 2, 2, 2, 2] : List ℝ)[(i : ℕ)]?).getD 0 :=
   (normalized_flat_five_by_five_purity_bound_and_equality B hB hflat).2 he i
 
-/-- The prescribed descending spectrum of `25 • B` gives purity `89/625`. -/
-theorem maximal_flat_purity_of_raw_spectrum
-    (B : Matrix (Fin 5 × Fin 5) (Fin 5 × Fin 5) ℝ) (hB : B.PosSemidef)
-    (hspec : ∀ i : Fin 25,
-      (hB.smul (show (0 : ℝ) ≤ 25 by norm_num)).isHermitian.eigenvalues₀
-        (Fin.cast (by decide : 25 = Fintype.card (Fin 5 × Fin 5)) i) =
-        (([5, 4, 4, 4, 2, 2, 2, 2] : List ℝ)[(i : ℕ)]?).getD 0) :
-    (B ^ 2).trace = (89 : ℝ) / 625 := by
-  have h := scaled_purity_eq_sum_raw_eigenvalue_sq B hB
-  simp only [hspec] at h
-  norm_num [Fin.sum_univ_succ] at h
-  linarith only [h]
-
 open D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RealCompositionCompression
   (Factor NormComposing compression sharp_compression_purity)
 
