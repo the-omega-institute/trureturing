@@ -9,6 +9,16 @@ internal sealed class DencilLeftMiddle77Document : IScribeDocumentDefinition
         H("Dencil's left and middle interval comparison from degree 77"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("dencil-left-middle-odd-degree-ge-67"),
+                DeclarationHandle.Create("D5/S3/Analytic/Polynomial/DencilLeftMiddle77."
+                    + "endpoint_minimum_left_middle_from_67"),
+                H("Quantitative comparison through x = 3/4"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "For odd n ≥ 67, 1 < α < 2, and −1 ≤ x ≤ 3/4, the endpoint gap is at least "
+                    + "normalizer(α,n)² (α−1)(2−α)(x+1)/10000. The gap is positive for x > −1. "
+                    + "The Lean statement uses t = α−1 and odd k = n−2 ≥ 75."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("dencil-left-middle-odd-degree-ge-77"),
                 DeclarationHandle.Create("D5/S3/Analytic/Polynomial/DencilLeftMiddle77."
                     + "endpoint_minimum_left_middle_of_odd_degree_ge_77"),

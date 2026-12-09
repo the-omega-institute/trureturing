@@ -9,6 +9,18 @@ internal sealed class DencilThreshold77Document : IScribeDocumentDefinition
         H("Dencil's endpoint minimum from degree 77"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("dencil-endpoint-minimum-of-odd-degree-ge-67"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/Polynomial/DencilThreshold77.endpoint_minimum_of_odd_degree_ge_67"),
+                H("Odd degrees at least 67"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "For odd n ≥ 67, 1 < α ≤ 2, and −1 ≤ x ≤ 1, the gap "
+                    + "Q(α,n)(x) − Q(α,n)(−1) is at least "
+                    + "normalizer(α,n)² (α−1)(2−α)(x+1)/10000. The gap vanishes "
+                    + "exactly when α = 2 or x = −1. This gives the endpoint inequality in "
+                    + "Conjecture 24.1 of arXiv:2612.04540v1 for odd n ≥ 67."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("dencil-endpoint-minimum-of-odd-degree-ge-77"),
                 DeclarationHandle.Create(
                     "D5/S3/Analytic/Polynomial/DencilThreshold77.endpoint_minimum_of_odd_degree_ge_77"),
