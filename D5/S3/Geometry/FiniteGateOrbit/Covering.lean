@@ -341,23 +341,23 @@ private theorem polar_certificate (n : ℕ) (v : Space) (hv : 0 < ‖v‖)
     simpa using mul_le_mul_of_nonneg_left (hfeas s hs) (inv_nonneg.mpr hv.le)
 
 set_option maxHeartbeats 2000000 in
+-- The six symbolic orbit transitions and the sharp support bounds share one proof.
 /-- Exact signed support margins for budgets zero through six. -/
 theorem exact_margins (n : Fin 7) :
     margin n = ![-1, -1 / Real.sqrt 2, -1 / Real.sqrt (5-2*d), -1 / Real.sqrt (5+2*d),
       0, 1 / Real.sqrt 7, 1 / Real.sqrt (5-2*d)] n := by
   classical
   -- The coordinate lists are grouped by first arrival.
-  let arrivals (n : Fin 7) : List Space :=
-    match n.val with
-    | 0 => [north]
-    | 1 => [point 1 0 0]
-    | 2 => [point a a 0]
-    | 3 => [point 0 1 0, point 0 (-a) a]
-    | 4 => [point (-a) a 0, point 0 (-1) 0, point (1/2) (-(1/2)) a]
-    | 5 => [point (-1) 0 0, point 0 (-a) (-a), point a (-a) 0, point a 0 a,
-      point a (1/2) (1/2)]
-    | _ => [point 0 0 (-1), point (-a) (-a) 0, point (1/2) (-(1/2)) (-a),
-      point 0 a a, point (1/2) (1/2) a, point ((1-a)/2) ((1+a)/2) (1/2)]
+  let arrivals : Fin 7 → List Space :=
+    ![[north],
+      [point 1 0 0],
+      [point a a 0],
+      [point 0 1 0, point 0 (-a) a],
+      [point (-a) a 0, point 0 (-1) 0, point (1/2) (-(1/2)) a],
+      [point (-1) 0 0, point 0 (-a) (-a), point a (-a) 0, point a 0 a,
+        point a (1/2) (1/2)],
+      [point 0 0 (-1), point (-a) (-a) 0, point (1/2) (-(1/2)) (-a),
+        point 0 a a, point (1/2) (1/2) a, point ((1-a)/2) ((1+a)/2) (1/2)]]
   let cumulative (n : ℕ) : List Space :=
     Nat.rec (arrivals 0) (fun k states => states ++ arrivals (Fin.ofNat 7 (k + 1))) n
   have cumulative_zero : cumulative 0 = arrivals 0 := rfl
@@ -500,14 +500,22 @@ theorem exact_margins (n : Fin 7) :
     let x := v 0
     let y := v 1
     let z := v 2
-    have hx₁ := polar_row (n := 5) hv (s := point 1 0 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have hx₂ := polar_row (n := 5) hv (s := point (-1) 0 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have hy₁ := polar_row (n := 5) hv (s := point 0 1 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have hy₂ := polar_row (n := 5) hv (s := point 0 (-1) 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have hz₁ := polar_row (n := 5) hv (s := north) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have hz₂ := polar_row (n := 5) hv (s := point 0 (-a) (-a)) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have hxy₁ := polar_row (n := 5) hv (s := point a a 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have hxy₂ := polar_row (n := 5) hv (s := point (-a) a 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hx₁ := polar_row (n := 5) hv (s := point 1 0 0)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hx₂ := polar_row (n := 5) hv (s := point (-1) 0 0)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hy₁ := polar_row (n := 5) hv (s := point 0 1 0)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hy₂ := polar_row (n := 5) hv (s := point 0 (-1) 0)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hz₁ := polar_row (n := 5) hv (s := north)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hz₂ := polar_row (n := 5) hv (s := point 0 (-a) (-a))
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hxy₁ := polar_row (n := 5) hv (s := point a a 0)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hxy₂ := polar_row (n := 5) hv (s := point (-a) a 0)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
     norm_num [inner_eq, north] at hx₁ hx₂ hy₁ hy₂ hz₁ hz₂ hxy₁ hxy₂
     have hx : |x| ≤ 1 := abs_le.mpr ⟨by linarith, hx₁⟩
     have hy : |y| ≤ 1 := abs_le.mpr ⟨by linarith, hy₁⟩
@@ -552,16 +560,26 @@ theorem exact_margins (n : Fin 7) :
     let x := v 0
     let y := v 1
     let z := v 2
-    have hx₁ := polar_row (n := 6) hv (s := point 1 0 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have hx₂ := polar_row (n := 6) hv (s := point (-1) 0 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have hy₁ := polar_row (n := 6) hv (s := point 0 1 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have hy₂ := polar_row (n := 6) hv (s := point 0 (-1) 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have hz₁ := polar_row (n := 6) hv (s := north) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have hz₂ := polar_row (n := 6) hv (s := point 0 0 (-1)) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have h₁ := polar_row (n := 6) hv (s := point a a 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have h₂ := polar_row (n := 6) hv (s := point (-a) a 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have h₃ := polar_row (n := 6) hv (s := point a (-a) 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
-    have h₄ := polar_row (n := 6) hv (s := point (-a) (-a) 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hx₁ := polar_row (n := 6) hv (s := point 1 0 0)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hx₂ := polar_row (n := 6) hv (s := point (-1) 0 0)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hy₁ := polar_row (n := 6) hv (s := point 0 1 0)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hy₂ := polar_row (n := 6) hv (s := point 0 (-1) 0)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hz₁ := polar_row (n := 6) hv (s := north)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hz₂ := polar_row (n := 6) hv (s := point 0 0 (-1))
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have h₁ := polar_row (n := 6) hv (s := point a a 0)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have h₂ := polar_row (n := 6) hv (s := point (-a) a 0)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have h₃ := polar_row (n := 6) hv (s := point a (-a) 0)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have h₄ := polar_row (n := 6) hv (s := point (-a) (-a) 0)
+      (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
     norm_num [inner_eq, north] at hx₁ hx₂ hy₁ hy₂ hz₁ hz₂ h₁ h₂ h₃ h₄
     have hx : |x| ≤ 1 := abs_le.mpr ⟨by linarith, hx₁⟩
     have hy : |y| ≤ 1 := abs_le.mpr ⟨by linarith, hy₁⟩
