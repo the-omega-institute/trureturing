@@ -48,15 +48,11 @@ theorem interpolate {a : Array107 ℚ} (pos : ∀ j, 0≤a j) (eqs : equations 1
 def projects {m : ℕ} (a : Fin (m+1) → Array107 ℚ) :=
   ∃ f : Chain m, fits f ∧ ∀ i j, (f i j).1=a i j
 
-theorem compose {m : ℕ} (a : Fin (m+1) → Array107 ℚ) (nonneg : ∀ i j, 0≤a i j)
-    (eqs : ∀ i, equations 1 (a i)) (cover : ∀ i, covered (a i))
+theorem glue_lifts {m : ℕ} (a : Fin (m+1) → Array107 ℚ) (T : ℤ)
+    (liftAt : ∀ i, ∃ z, compatible (a i) z ∧ root 1 z=iter T i.val)
     (glue : ∀ i : Fin m, a i.castSucc (slack 47)+a i.succ (coord 0 2)=1)
     (last : 0<1-a (Fin.last m) (coord 0 2)-a (Fin.last m) (coord 4 2)) :
-    ∀ T : ℤ, ∃ f : Chain m, fits f ∧ (∀ i j, (f i j).1=a i j) ∧ (mass (f 0)).2=T := by
-  intro T
-  have liftAt (i : Fin (m+1)) : ∃ z, compatible (a i) z ∧ root 1 z=iter T i.val := by
-    obtain ⟨l,r,hl,hr⟩ := cover i
-    exact interpolate (nonneg i) (eqs i) hl hr _
+    ∃ f : Chain m, fits f ∧ (∀ i j, (f i j).1=a i j) ∧ (mass (f 0)).2=T := by
   choose z hz ht using liftAt
   let f : Chain m := fun i j => (a i j,z i j)
   refine ⟨f,⟨hz,?_,⟨last.le,fun eq => (last.ne' eq).elim⟩⟩,fun _ _ => rfl,ht 0⟩
@@ -69,6 +65,17 @@ theorem compose {m : ℕ} (a : Fin (m+1) → Array107 ℚ) (nonneg : ∀ i j, 0�
   change z i.castSucc (slack 47)+z i.succ (coord 0 2)=1
   change z i.castSucc (slack 47)=4*iter T i.val-1 at port
   linear_combination port-next
+
+theorem compose {m : ℕ} (a : Fin (m+1) → Array107 ℚ) (nonneg : ∀ i j, 0≤a i j)
+    (eqs : ∀ i, equations 1 (a i)) (cover : ∀ i, covered (a i))
+    (glue : ∀ i : Fin m, a i.castSucc (slack 47)+a i.succ (coord 0 2)=1)
+    (last : 0<1-a (Fin.last m) (coord 0 2)-a (Fin.last m) (coord 4 2)) :
+    ∀ T : ℤ, ∃ f : Chain m, fits f ∧ (∀ i j, (f i j).1=a i j) ∧ (mass (f 0)).2=T := by
+  intro T
+  have liftAt (i : Fin (m+1)) : ∃ z, compatible (a i) z ∧ root 1 z=iter T i.val := by
+    obtain ⟨l,r,hl,hr⟩ := cover i
+    exact interpolate (nonneg i) (eqs i) hl hr _
+  exact glue_lifts a T liftAt glue last
 
 
 end D5.S3.Geometry.AngularReadouts.KleinOctantEndpointLifts
