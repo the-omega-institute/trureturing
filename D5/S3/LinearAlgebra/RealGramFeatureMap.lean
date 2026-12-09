@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Foundation/RealGramFeatureMap
+/- GID: D5/S3/LinearAlgebra/RealGramFeatureMap
    generality: G
-   mirror-B: D5/B/S3/Quantum/Foundation/RealGramFeatureMap
+   mirror-B: D5/B/S3/LinearAlgebra/RealGramFeatureMap
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -13,7 +13,7 @@ set_option relaxedAutoImplicit false
 
 open scoped InnerProductSpace
 
-namespace D5.S3.Quantum.Foundation.RealGramFeatureMap
+namespace D5.S3.LinearAlgebra.RealGramFeatureMap
 
 /-- A map into Euclidean `e`-space is carried, with the same Gram kernel, into Euclidean
 `r`-space for any `r ≥ e` by appending zero coordinates. -/
@@ -61,4 +61,4 @@ theorem exists_euclidean_of_gram_rank_le {M E : Type*} [NormedAddCommGroup E]
   change ⟪φ x, φ y⟫_ℝ = ⟪ψ x, ψ y⟫_ℝ
   rw [hφ, b.repr.inner_map_map, Submodule.coe_inner]
 
-end D5.S3.Quantum.Foundation.RealGramFeatureMap
+end D5.S3.LinearAlgebra.RealGramFeatureMap

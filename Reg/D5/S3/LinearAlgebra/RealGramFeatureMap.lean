@@ -1,10 +1,10 @@
-import D5.S3.Quantum.Foundation.RealGramFeatureMap
+import D5.S3.LinearAlgebra.RealGramFeatureMap
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 
-namespace Reg.D5.S3.Quantum.Foundation.RealGramFeatureMap
+namespace Reg.D5.S3.LinearAlgebra.RealGramFeatureMap
 
-open _root_.D5.S3.Quantum.Foundation.RealGramFeatureMap (exists_euclidean_of_gram_rank_le)
+open _root_.D5.S3.LinearAlgebra.RealGramFeatureMap (exists_euclidean_of_gram_rank_le)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open scoped InnerProductSpace
 
@@ -90,8 +90,8 @@ def source : Registration arena.{u,v} (type_of% @exists_euclidean_of_gram_rank_l
 def audit :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@exists_euclidean_of_gram_rank_le.{u,v}) (Realization signature.{u}) Unit Unit where
-  unitName := `D5.S3.Quantum.Foundation.RealGramFeatureMap.exists_euclidean_of_gram_rank_le.audit
-  realizationName := `Reg.D5.S3.Quantum.Foundation.RealGramFeatureMap.source
+  unitName := `D5.S3.LinearAlgebra.RealGramFeatureMap.exists_euclidean_of_gram_rank_le.audit
+  realizationName := `Reg.D5.S3.LinearAlgebra.RealGramFeatureMap.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{u,v}⟩
@@ -107,7 +107,7 @@ def audit :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Foundation.RealGramFeatureMap
+    owner := `D5.S3.LinearAlgebra.RealGramFeatureMap
     definition := none
     coordinates := #[0, 5]
     readouts := #[{
@@ -124,4 +124,4 @@ def audit :
 #print axioms audit
 
 end
-end Reg.D5.S3.Quantum.Foundation.RealGramFeatureMap
+end Reg.D5.S3.LinearAlgebra.RealGramFeatureMap

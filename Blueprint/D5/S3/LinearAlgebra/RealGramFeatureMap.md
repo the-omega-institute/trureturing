@@ -6,9 +6,9 @@ A real Gram kernel of finite rank is represented in that many Euclidean coordina
 
 **Theorem 1.1 (A finite Gram rank bound gives a Euclidean feature map).**
 
-Lean statement: `D5/S3/Quantum/Foundation/RealGramFeatureMap.exists_euclidean_of_gram_rank_le`
+Lean statement: `D5/S3/LinearAlgebra/RealGramFeatureMap.exists_euclidean_of_gram_rank_le`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Foundation/RealGramFeatureMap.exists_euclidean_of_gram_rank_le` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/RealGramFeatureMap.exists_euclidean_of_gram_rank_le` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -18,4 +18,4 @@ If every finite Gram matrix of a real inner product family has rank at most r, t
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Foundation/RealGramFeatureMap.exists_euclidean_of_gram_rank_le`
+- Truth anchor: `D5/S3/LinearAlgebra/RealGramFeatureMap.exists_euclidean_of_gram_rank_le`

@@ -7,7 +7,7 @@
    digest: Finite Gram rank at most r is equivalent to a feature map into Euclidean r-space. -/
 
 import D5.S3.Quantum.AURICOmega.TernaryComparisonGroup
-import D5.S3.Quantum.Foundation.RealGramFeatureMap
+import D5.S3.LinearAlgebra.RealGramFeatureMap
 import Mathlib.Analysis.InnerProductSpace.Reproducing
 
 /-! Finite-rank feature maps for the reading of a ternary comparison structure.
@@ -70,7 +70,7 @@ theorem gramRankLE_iff_hasFeatureRank {M : Type*} (C : TernaryComparison M) (r :
       intro x y
       rw [← RKHS.kernel_inner, RKHS.OfKernel.kernel_ofKernel]
       simp [scalarKernel, C.kappa_symm y x]
-    obtain ⟨φ, hφ⟩ := Foundation.RealGramFeatureMap.exists_euclidean_of_gram_rank_le ψ r
+    obtain ⟨φ, hφ⟩ := D5.S3.LinearAlgebra.RealGramFeatureMap.exists_euclidean_of_gram_rank_le ψ r
       fun n x => by
         have hG : Matrix.gram ℝ (ψ ∘ x) = Matrix.of fun i j => C.kappa (x i) (x j) := by
           ext i j

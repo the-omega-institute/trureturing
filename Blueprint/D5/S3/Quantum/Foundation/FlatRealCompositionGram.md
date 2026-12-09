@@ -32,4 +32,4 @@ Factor the density scaled by the product dimension. Express the factor's column 
 
 - Truth anchor: `D5/S3/Quantum/Foundation/FlatRealCompositionGram.exists_rank_gram_of_flat`
 - Truth anchor: `D5/S3/Quantum/Foundation/FlatRealCompositionGram.normalized_gram_density_iff`
-- Dependency: [D5/S3/Quantum/Foundation/RealGramFeatureMap](RealGramFeatureMap.md)
+- Dependency: [D5/S3/LinearAlgebra/RealGramFeatureMap](../../LinearAlgebra/RealGramFeatureMap.md)

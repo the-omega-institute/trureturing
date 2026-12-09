@@ -34,5 +34,5 @@ Let C be a ternary comparison structure on M and r <= s natural numbers. If the 
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/GramRankFeatureMap.gramRankLE_iff_hasFeatureRank`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/GramRankFeatureMap.hasFeatureRank_mono`
+- Dependency: [D5/S3/LinearAlgebra/RealGramFeatureMap](../../LinearAlgebra/RealGramFeatureMap.md)
 - Dependency: [D5/S3/Quantum/AURICOmega/TernaryComparisonGroup](TernaryComparisonGroup.md)
-- Dependency: [D5/S3/Quantum/Foundation/RealGramFeatureMap](../Foundation/RealGramFeatureMap.md)

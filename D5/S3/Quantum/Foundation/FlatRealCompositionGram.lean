@@ -6,7 +6,7 @@
    utility: none
    digest: Rank-preserving Gram factors of flat real product densities. -/
 
-import D5.S3.Quantum.Foundation.RealGramFeatureMap
+import D5.S3.LinearAlgebra.RealGramFeatureMap
 import Mathlib.Analysis.Matrix.Order
 
 set_option autoImplicit false
@@ -129,7 +129,7 @@ theorem exists_rank_gram {ι ρ : Type*} [Fintype ι] [Fintype ρ] (G : Matrix �
       exact Finset.sum_congr rfl (fun _ _ => mul_comm _ _)
     rw [hGram, ← Matrix.rank_transpose_mul_self G]
     exact Matrix.rank_submatrix_le _ x x
-  obtain ⟨φ, hφ⟩ := RealGramFeatureMap.exists_euclidean_of_gram_rank_le column G.rank hRank
+  obtain ⟨φ, hφ⟩ := D5.S3.LinearAlgebra.RealGramFeatureMap.exists_euclidean_of_gram_rank_le column G.rank hRank
   let H : Matrix (Fin G.rank) ι ℝ := fun k i => φ i k
   refine ⟨H, ?_⟩
   ext i j
