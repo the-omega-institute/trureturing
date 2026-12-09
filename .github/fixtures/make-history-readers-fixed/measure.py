@@ -1,3 +1,34 @@
+def restore_verified_fixed_range(row,plan,batch,inputs,proof):
+    tmp=Path(os.environ['RUNNER_TEMP'])/'completed-fixed-native'
+    old=json.loads((tmp/'manifest.json').read_bytes())
+    identity=fixed_batch_identity(row,plan,batch)
+    assert old['identity']==dict(identity,head=proof['head'],run=str(proof['run']),attempt='1')
+    assert old['first_half']==proof['first_half'] and old['inputs']==[v['id'] for v in inputs]
+    assert old['cursor']==proof['cursor'] and old['payload']==proof['payload']==disk_digest(tmp/'outputs.tar.zst')
+    assert old['log']==proof['log']==disk_digest(tmp/'prepare.log')
+    assert len(old['files'])==len(set(old['files']))==proof['files']
+    apply_delta(tmp/'outputs.tar.zst',old['files'])
+    return old['cursor']
+
+def complete_verified_batch(row,plan,batch,inputs,proof):
+    inherited_native_parts(row,plan,batch,inputs)
+    before=inventory()
+    cursor=restore_verified_fixed_range(row,plan,batch,inputs,proof)
+    roots=fixed_report_groups(plan)[batch]
+    assert cursor==len(roots)
+    dest=Path(os.environ['RUNNER_TEMP'])/'prepared-native-batch'
+    dest.mkdir()
+    argv=['make','lean-report-prepare','LEAN_TARGETS='+' '.join(roots)]
+    with (dest/'prepare.log').open('wb') as log:
+        proc=subprocess.run(argv,env=os.environ|dict(FULL_BUILD='0',LEAN_NUM_THREADS=str(min(4,os.cpu_count() or 1))),stdout=log,stderr=subprocess.STDOUT,check=True)
+    files=sorted(n for n,v in inventory().items() if v!=before.get(n))
+    packed=dest/'outputs.tar.zst'
+    write_delta(packed,files)
+    record=dict(identity=fixed_batch_identity(row,plan,batch),files=files,payload=disk_digest(packed),
+                log=disk_digest(dest/'prepare.log'),reassembly=dict(first_half=proof['first_half'],prior=proof['id'],
+                inherited=[v['id'] for v in inputs],argv=argv,exit=proc.returncode))
+    (dest/'manifest.json').write_text(json.dumps(record,separators=(',',':')))
+
 def restore_fixed_half(row, plan, batch, inputs, proof):
     from zipfile import ZipFile
     identity=fixed_batch_identity(row,plan,batch)
@@ -21,7 +52,7 @@ def advance_fixed_native(row,plan,batch,inputs,proof):
     roots=fixed_report_groups(plan)[batch]
     inherited_native_parts(row,plan,batch,inputs)
     before=inventory()
-    cursor=restore_fixed_half(row,plan,batch,inputs,proof)
+    cursor=restore_verified_fixed_range(row,plan,batch,inputs,proof)
     dest=Path(os.environ['RUNNER_TEMP'])/'prepared-native-batch'
     dest.mkdir()
     first=cursor
@@ -43,7 +74,7 @@ def advance_fixed_native(row,plan,batch,inputs,proof):
         scratch.replace(packed)
         identity=fixed_batch_identity(row,plan,batch)
         steps.append(dict(start=cursor,end=end,roots=hashlib.sha256(('\n'.join(roots[cursor:end])+'\n').encode()).hexdigest()))
-        record=dict(identity=identity,initial=first,cursor=end,first_half=proof['id'],inputs=[x['id'] for x in inputs],steps=steps,
+        record=dict(identity=identity,initial=first,cursor=end,first_half=proof['first_half'],inputs=[x['id'] for x in inputs],steps=steps,
                     files=files,payload=disk_digest(packed),log=disk_digest(dest/'prepare.log'))
         (dest/'manifest.json').write_text(json.dumps(record,separators=(',',':')))
         shutil.copyfile(dest/'prepare.log',dest/'completed.log')
@@ -844,7 +875,7 @@ def prepare(out, row, save):
     prepare_mathlib_archive(out,row)
     save()
     if 'HISTORY_NATIVE_BATCH' in os.environ:
-        advance_fixed_native(row,plan,int(os.environ['HISTORY_NATIVE_BATCH']),[{'id': 16510971760, 'digest': 'sha256:bd726101b28520b6e26c622310fca7fb0aa3486a923e52d8c17140d33e4be5a6', 'size': 143857099, 'identity': {'source': 'f4803bbe15da2fa1e368479cfc97a167500b5ccc', 'case': 'restored_scribe', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': 'b14be876c75be33457d8b04861716d569ec0381b', 'run': '48722608323', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 2, 'count': 943, 'roots': 'fef3ad0843da6fb0005f6f00ab53bbffe0d5b0d53989ff55ebc9a2a72d730700'}, 'files': 1535, 'payload': '60236292109be9f92a11618902be13529e0992ef7c9ee70ae2f0b1fb991699fc'}, {'id': 16495963002, 'digest': 'sha256:3aa1c7a47b458edb590cf6603ee30c3375ade375f988c4c6be64f1dafc962e0b', 'size': 144926404, 'identity': {'source': 'f4803bbe15da2fa1e368479cfc97a167500b5ccc', 'case': 'restored_scribe', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': 'b14be876c75be33457d8b04861716d569ec0381b', 'run': '48722608323', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 3, 'count': 1051, 'roots': 'bbca700c495d020fb47781c97fb6ca03e10bd1a7f82f0598382c1e959783bd64'}, 'files': 1591, 'payload': 'd89af2a940805073b905689366fe36a9c9b72798ca9ebab501646af2823c0cad'}, {'id': 16524326538, 'digest': 'sha256:4ff609405f816bd1faf6aa8e817e87b6352d99badbdae684bc76fe036d52539b', 'size': 129108515, 'identity': {'source': 'f4803bbe15da2fa1e368479cfc97a167500b5ccc', 'case': 'restored_scribe', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': 'b14be876c75be33457d8b04861716d569ec0381b', 'run': '48722608323', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 5, 'count': 947, 'roots': 'c6d11a9c90f8f90668915ba2805be02234fe49d6c8cd1122b460be24fd80bdb3'}, 'files': 1015, 'payload': 'afcbf0356661765010529e04faa632a0c4846fd25d1e25d05005bdadcd2fb4ce'}, {'id': 16531825356, 'digest': 'sha256:7255971a20c1f7d7090e5b25afa890d02b24674c955f465f7b2438a172bdc4b7', 'size': 121257831, 'identity': {'source': 'f4803bbe15da2fa1e368479cfc97a167500b5ccc', 'case': 'restored_scribe', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': 'b14be876c75be33457d8b04861716d569ec0381b', 'run': '48722608323', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 6, 'count': 910, 'roots': 'e53b004efe56ba5eb25780ec28ad6a3cf830ce8015724c4365f9908e40503255'}, 'files': 943, 'payload': '4d5b0f3b7ef45ab9b4df691dbb59bd5160a174beca3aa702fdb057081b14ee0f'}, {'id': 16520224946, 'digest': 'sha256:07ca34cfa010b5c38492012cd0ad1c184af8c318ad54b3552462e85b24e6b342', 'size': 86343866, 'identity': {'source': 'f4803bbe15da2fa1e368479cfc97a167500b5ccc', 'case': 'restored_scribe', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': 'b14be876c75be33457d8b04861716d569ec0381b', 'run': '48722608323', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 7, 'count': 259, 'roots': 'cad33f5985ba0adbf163fa24e03a14d4cbd3eaa5b52769fa539dc236ad3eb4d8'}, 'files': 359, 'payload': '68d94f8a33f6c8df4507d04a730805f6c8a6632307ddb8da116caf4fcc98177c'}],{'id': 16542351757, 'digest': 'sha256:a30d785c4d85524203b3a9152b6906b3a83fb5e6c54f90bef8d77b04f8b09cb8', 'size': 4114426, 'run': 48815257082, 'head': '729d3d036b74168c41ce5c79fe5884151065bbb9', 'files': 73, 'payload': '89f86c8fb9604ba32cacddce5df2e858c224dca569f6c40e1528fa2bc910f81a', 'log': 'a5dd570eaa5bb847343417f2c1679dec377ebb2d4ed3747c4d450ab3c1e16dc9'})
+        advance_fixed_native(row,plan,int(os.environ['HISTORY_NATIVE_BATCH']),[{'id': 16510971760, 'digest': 'sha256:bd726101b28520b6e26c622310fca7fb0aa3486a923e52d8c17140d33e4be5a6', 'size': 143857099, 'identity': {'source': 'f4803bbe15da2fa1e368479cfc97a167500b5ccc', 'case': 'restored_scribe', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': 'b14be876c75be33457d8b04861716d569ec0381b', 'run': '48722608323', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 2, 'count': 943, 'roots': 'fef3ad0843da6fb0005f6f00ab53bbffe0d5b0d53989ff55ebc9a2a72d730700'}, 'files': 1535, 'payload': '60236292109be9f92a11618902be13529e0992ef7c9ee70ae2f0b1fb991699fc'}, {'id': 16495963002, 'digest': 'sha256:3aa1c7a47b458edb590cf6603ee30c3375ade375f988c4c6be64f1dafc962e0b', 'size': 144926404, 'identity': {'source': 'f4803bbe15da2fa1e368479cfc97a167500b5ccc', 'case': 'restored_scribe', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': 'b14be876c75be33457d8b04861716d569ec0381b', 'run': '48722608323', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 3, 'count': 1051, 'roots': 'bbca700c495d020fb47781c97fb6ca03e10bd1a7f82f0598382c1e959783bd64'}, 'files': 1591, 'payload': 'd89af2a940805073b905689366fe36a9c9b72798ca9ebab501646af2823c0cad'}, {'id': 16524326538, 'digest': 'sha256:4ff609405f816bd1faf6aa8e817e87b6352d99badbdae684bc76fe036d52539b', 'size': 129108515, 'identity': {'source': 'f4803bbe15da2fa1e368479cfc97a167500b5ccc', 'case': 'restored_scribe', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': 'b14be876c75be33457d8b04861716d569ec0381b', 'run': '48722608323', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 5, 'count': 947, 'roots': 'c6d11a9c90f8f90668915ba2805be02234fe49d6c8cd1122b460be24fd80bdb3'}, 'files': 1015, 'payload': 'afcbf0356661765010529e04faa632a0c4846fd25d1e25d05005bdadcd2fb4ce'}, {'id': 16531825356, 'digest': 'sha256:7255971a20c1f7d7090e5b25afa890d02b24674c955f465f7b2438a172bdc4b7', 'size': 121257831, 'identity': {'source': 'f4803bbe15da2fa1e368479cfc97a167500b5ccc', 'case': 'restored_scribe', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': 'b14be876c75be33457d8b04861716d569ec0381b', 'run': '48722608323', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 6, 'count': 910, 'roots': 'e53b004efe56ba5eb25780ec28ad6a3cf830ce8015724c4365f9908e40503255'}, 'files': 943, 'payload': '4d5b0f3b7ef45ab9b4df691dbb59bd5160a174beca3aa702fdb057081b14ee0f'}, {'id': 16520224946, 'digest': 'sha256:07ca34cfa010b5c38492012cd0ad1c184af8c318ad54b3552462e85b24e6b342', 'size': 86343866, 'identity': {'source': 'f4803bbe15da2fa1e368479cfc97a167500b5ccc', 'case': 'restored_scribe', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': 'b14be876c75be33457d8b04861716d569ec0381b', 'run': '48722608323', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 7, 'count': 259, 'roots': 'cad33f5985ba0adbf163fa24e03a14d4cbd3eaa5b52769fa539dc236ad3eb4d8'}, 'files': 359, 'payload': '68d94f8a33f6c8df4507d04a730805f6c8a6632307ddb8da116caf4fcc98177c'}],{'id': 16580732473, 'digest': 'sha256:806992d4e872561af60986ee93ce11597c337bfe26c8b310b041cdc530dada64', 'size': 4116902, 'run': 48881876943, 'head': '6606a749defff6423e289849176a8bedd8bc56cf', 'payload': 'bdee3e1d4b78bcd518c45d00609e2df296a0046bf00557f242121e45ee1f93e8', 'log': '7c493c2f0e9ea57b44474ee00c9f606f6c8811e47544f8deebeeaa3bb9f055fe', 'files': 73, 'cursor': 601, 'first_half': 16542351757})
         raise SystemExit(0)
     install_fixed_native_parts(row,plan)
     save()

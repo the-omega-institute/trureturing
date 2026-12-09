@@ -263,7 +263,7 @@ jobs:
           if-no-files-found: error
 
   history-project-plan:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/feature/fixed-darwin-native-after-533-48815257082'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/feature/fixed-darwin-restored_scribe-after-601-48881876943'
     permissions:
       contents: read
     outputs:
@@ -346,7 +346,7 @@ jobs:
 
   native-prepare:
     name: Recover Darwin batch ${{ matrix.batch }} segment ${{ matrix.segment }} (${{ matrix.runner }}, ${{ matrix.case }})
-    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/feature/fixed-darwin-native-after-533-48815257082'
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/feature/fixed-darwin-restored_scribe-after-601-48881876943'
     permissions:
       contents: read
       actions: read
@@ -433,13 +433,13 @@ jobs:
           path: ${{ runner.temp }}/previous-preparation
           digest-mismatch: error
       - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
-      - name: Authenticate the completed first half on its original run
-        run: gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16542351757 | jq -e '.expired == false and .workflow_run.head_sha == "729d3d036b74168c41ce5c79fe5884151065bbb9" and .workflow_run.id == 48815257082 and .size_in_bytes == 4114426 and .digest == "sha256:a30d785c4d85524203b3a9152b6906b3a83fb5e6c54f90bef8d77b04f8b09cb8"'
-      - name: Download the first 533 prepared native roots
+      - name: Authenticate the cumulative native preparation
+        run: gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16580732473 | jq -e '.expired == false and .workflow_run.head_sha == "6606a749defff6423e289849176a8bedd8bc56cf" and .workflow_run.id == 48881876943 and .size_in_bytes == 4116902 and .digest == "sha256:806992d4e872561af60986ee93ce11597c337bfe26c8b310b041cdc530dada64"'
+      - name: Download the signed cumulative native outputs
         uses: actions/download-artifact@v8
         with:
-          artifact-ids: '16542351757'
-          run-id: '48815257082'
+          artifact-ids: '16580732473'
+          run-id: '48881876943'
           github-token: ${{ github.token }}
           merge-multiple: true
           digest-mismatch: error
@@ -448,7 +448,7 @@ jobs:
         run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
       - uses: actions/upload-artifact@v6
         with:
-          name: fixed-native-progress-after-533
+          name: fixed-native-progress-after-601
           path: ${{ runner.temp }}/prepared-native-batch
           if-no-files-found: error
           compression-level: 0
