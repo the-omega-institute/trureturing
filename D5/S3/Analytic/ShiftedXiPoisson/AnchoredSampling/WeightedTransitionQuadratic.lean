@@ -49,14 +49,14 @@ private theorem weightedCost_perturbation {α β δ : ℝ} (hα : 0 ≤ α) (hβ
   unfold outerToleranceEffect
   ring
 
-private theorem weighted_optimal_right_parameters {α : ℝ} (hα : 0 < α) :
+theorem weighted_optimal_right_parameters {α : ℝ} (hα : 0 < α) :
     ∀ᶠ δ : ℝ in 𝓝[>] (0 : ℝ), δ ∈ Ioc 0 α := by
   have hle : ∀ᶠ δ : ℝ in 𝓝[>] (0 : ℝ), δ ∈ Iio α :=
     mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hα)
   filter_upwards [self_mem_nhdsWithin, hle] with δ hδ hδ'
   exact ⟨hδ, hδ'.le⟩
 
-private theorem weighted_optimizer_tendsto {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
+theorem weighted_optimizer_tendsto {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
     {opt : ℝ → ℝ × ℝ} (hopt : ∀ δ ∈ Icc (0 : ℝ) α,
       opt δ ∈ legalRatios ∧ IsMinOn
         (fun z : ℝ × ℝ => weightedCost α β (α - δ) 1 z.1 z.2) legalRatios (opt δ)) :
@@ -197,10 +197,10 @@ private theorem outer_root_stationarity {α δ A x q : ℝ}
   simp only [Pi.sub_apply] at hnum
   linear_combination hnum
 
-private def scaleOneInnerCost (α β x : ℝ) : ℝ :=
+def scaleOneInnerCost (α β x : ℝ) : ℝ :=
   (α + β) * triplePositiveFactor 1 x - α / (4 * x)
 
-private theorem weightedCost_root_slice {α β δ x q : ℝ}
+theorem weightedCost_root_slice {α β δ x q : ℝ}
     (hα : 0 ≤ α) (hβ : 0 ≤ β) (hδ : δ ≤ α)
     (hx : 0 < x) (hq : 0 ≤ q) (hgap : x < 1 - q ^ 2) :
     weightedCost α β (α - δ) 1 x (1 - q ^ 2) =
@@ -229,7 +229,7 @@ private theorem weightedCost_root_slice {α β δ x q : ℝ}
   field_simp [hg]
   ring
 
-private theorem weighted_outer_root_stationary {α β δ : ℝ} (hα : 0 ≤ α)
+theorem weighted_outer_root_stationary {α β δ : ℝ} (hα : 0 ≤ α)
     (hβ : 0 < β) (hδ : δ ∈ Ioc 0 α) {z : ℝ × ℝ}
     (hz : z ∈ legalRatios)
     (hm : IsMinOn (fun u : ℝ × ℝ => weightedCost α β (α - δ) 1 u.1 u.2) legalRatios z) :
@@ -273,7 +273,7 @@ private theorem weighted_outer_root_stationary {α β δ : ℝ} (hα : 0 ≤ α)
   exact outer_root_stationarity (by rw [hq_sq]; exact (hz.1.trans hz.2.1).ne')
     (by linarith) hl
 
-private theorem scaleOneInnerCost_pos {α β x : ℝ} (hα : 0 ≤ α) (hβ : 0 < β)
+theorem scaleOneInnerCost_pos {α β x : ℝ} (hα : 0 ≤ α) (hβ : 0 < β)
     (hx : 0 < x) (hx₁ : x < 1) : 0 < scaleOneInnerCost α β x := by
   have hnum : 0 < 2 * (1 + Real.sqrt (1 - x)) - x := by
     linarith [Real.sqrt_nonneg (1 - x)]

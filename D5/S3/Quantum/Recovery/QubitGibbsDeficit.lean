@@ -15,6 +15,7 @@ import D5.S3.Quantum.ProcessReconstruction.ReconstructionChannels
 import D5.S3.Quantum.Recovery.BKMFlagRefinement
 import D5.S3.Quantum.Recovery.BKMFlagRefinementPetz
 import D5.S3.Quantum.Recovery.CanonicalPetzEquality
+import D5.S3.Quantum.Foundation.FiniteStateChannelReindex
 
 /-! The Gibbs deficit and its equality conditions on a finite qubit-environment system. -/
 
@@ -261,10 +262,7 @@ private theorem exists_partialTraceChannel :
       mat (Φ.toCompletelyPositiveMap (CStarMatrix.ofMatrix X)) = partialTraceRight X := by
   let lower : ULift.{u_1} (Fin 2) ≃ Fin 2 := Equiv.ulift
   let basis := (Equiv.prodComm (Fin 2) E).trans (Equiv.prodCongr (Equiv.refl E) lower.symm)
-  let output : QuantumChannel (ULift.{u_1} (Fin 2)) (Fin 2) :=
-    { toCompletelyPositiveMap :=
-        CompletelyPositiveMapClass.toCompletelyPositiveLinearMap (CStarMatrix.reindexₐ ℂ ℂ lower)
-      trace_preserving := fun X => lower.symm.sum_comp (fun i => X i i) }
+  let output := QuantumChannel.reindex lower
   refine ⟨output.comp (UnitaryReconstruction.discard basis), fun X => ?_⟩
   rw [QuantumChannel.comp_apply]
   apply Matrix.ext

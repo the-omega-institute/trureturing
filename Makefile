@@ -16,14 +16,14 @@ export DOTNET_EnableDiagnostics ?= 0
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
 .PHONY: scribe-release-verify-publish filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
 # The scoped runtime prepares the four judge targets for its nested Lean build.
-ifeq ($(wildcard Meta/tools-release.json),)
-ifneq ($(and $(wildcard .config/mise/conf.d/compiled-judge.toml),$(wildcard .config/mise/conf.d/compiled-judge-runtime.toml)),)
+compiled_judge_standalone := $(and $(wildcard Meta/compiled-judge-test/mise.toml),$(wildcard .config/mise/conf.d/compiled-judge.toml))
+compiled_judge_ancestor := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard .config/mise/conf.d/compiled-judge.toml),$(wildcard .config/mise/conf.d/compiled-judge-runtime.toml)))
+ifneq ($(or $(compiled_judge_standalone),$(compiled_judge_ancestor)),)
 compiled_judge_without_installer := compiled-judge-test
 ifeq ($(value TRURETURING_COMPILED_JUDGE_RUNTIME),1)
 ifneq ($(filter-out 0,$(MAKELEVEL)),)
 ifeq ($(MAKECMDGOALS),lean)
 compiled_judge_without_installer += lean
-endif
 endif
 endif
 endif
@@ -478,7 +478,7 @@ worktree:
 	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree allocation-admission \
 	  --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" \
 	  --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" --minimum-available-percent 5 \
-	  --low-disk-remedy 'run make -C tools clean-all FORCE=1 or explicitly pass ALLOW_LOW_DISK=1'
+	  --low-disk-remedy 'run make clean-all FORCE=1 or explicitly pass ALLOW_LOW_DISK=1'
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C "Meta/worktree-allocator/dispatch$(WORKTREE_PROFILE_SUFFIX)" exec "$$WORKTREE_COMPONENT_TOOL" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree allocate-contributor \
 	  --host-root . --routes Meta/worktree-allocator/contributors.json --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" \
 	  --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK"
@@ -504,8 +504,15 @@ worktree-maintenance-status:
 
 .PHONY: worktree-maintenance-run
 ifeq ($(WORKTREE_CLEANUP),legacy)
+worktree_explicit_platform := $(shell uname -s)-$(shell uname -m)
+worktree_explicit_profile := $(if $(filter Linux-aarch64,$(worktree_explicit_platform)),Meta/worktree-explicit-linux-arm64,Meta/worktree-explicit)
+ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(worktree_explicit_platform)),)
+worktree-maintenance-run:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance --host-root . --legacy
+else
 worktree-maintenance-run: | install-tools
 	@$(MAKE) --no-print-directory -C tools worktree-maintenance-run WORKTREE_CLEANUP=legacy
+endif
 else
 worktree-maintenance-run:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-run exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance --host-root . --summary
@@ -513,8 +520,13 @@ endif
 
 .PHONY: worktree-maintenance-install
 ifeq ($(WORKTREE_CLEANUP),legacy)
+ifneq ($(filter Darwin-arm64 Linux-x86_64 Linux-aarch64,$(worktree_explicit_platform)),)
+worktree-maintenance-install:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(worktree_explicit_profile) exec http:chrono-worktree http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin $(worktree_explicit_profile)/mise.toml --legacy
+else
 worktree-maintenance-install: | install-tools
 	@$(MAKE) --no-print-directory -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy
+endif
 else
 worktree-maintenance-install:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-install exec http:chrono-worktree http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin .config/mise/conf.d/chrono-worktree.toml
@@ -688,7 +700,14 @@ ci-unit:
 ci-unit: export CI_UNIT := $(value UNIT)
 
 compiled-judge-test:
-ifneq ($(filter compiled-judge-test,$(compiled_judge_without_installer)),)
+ifneq ($(compiled_judge_standalone),)
+	@set -e; \
+	  MISE_OVERRIDE_CONFIG_FILENAMES=compiled-judge.toml MISE_CEILING_PATHS="$(CURDIR)/.config/mise" mise -C "$(CURDIR)/.config/mise/conf.d" install http:trureturing-compiled-judge; \
+	  driver="$$( MISE_OVERRIDE_CONFIG_FILENAMES=compiled-judge.toml MISE_CEILING_PATHS="$(CURDIR)/.config/mise" mise -C "$(CURDIR)/.config/mise/conf.d" which trureturing-compiled-judge --tool http:trureturing-compiled-judge)"; \
+	  MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$(CURDIR)/Meta" mise -C "$(CURDIR)/Meta/compiled-judge-test" install http:trureturing-compiled-judge-runtime; \
+	  runtime="$$( MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$(CURDIR)/Meta" mise -C "$(CURDIR)/Meta/compiled-judge-test" which trureturing-compiled-judge-runtime --tool http:trureturing-compiled-judge-runtime)"; \
+	  PATH="$${driver%/*}:$$PATH" "$$runtime" --host-root "$(CURDIR)" --standalone
+else ifneq ($(filter compiled-judge-test,$(compiled_judge_without_installer)),)
 	@mise exec http:trureturing-compiled-judge http:trureturing-compiled-judge-runtime -- trureturing-compiled-judge-runtime --host-root "$(CURDIR)"
 else ifneq ($(wildcard .config/mise/conf.d/compiled-judge.toml),)
 	@mise exec http:trureturing-compiled-judge -- trureturing-compiled-judge --host-root "$(CURDIR)"

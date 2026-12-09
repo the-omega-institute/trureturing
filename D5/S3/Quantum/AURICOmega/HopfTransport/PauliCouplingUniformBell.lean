@@ -296,7 +296,8 @@ private theorem productInput_signed_sum (a b : Fin 4) :
   intro t _
   ring
 
-private theorem signed_readout_eq_transfer (Λ : QubitMap 2) (a b : Fin 4) :
+/-- Independently balanced signed preparations read out the diagonal Pauli transfer. -/
+theorem signed_readout_eq_transfer (Λ : QubitMap 2) (a b : Fin 4) :
     signedReadout Λ a b = diagonalTransfer Λ (axisLabel (a, b)) := by
   let A := pauliN 2 (axisLabel (a, b))
   have h (W : Matrix (QubitIndex 2) (QubitIndex 2) ℂ) :

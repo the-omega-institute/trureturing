@@ -1,0 +1,1 @@
+{"statement_id":"sha256:5098e1c20d2d371e5bc0a9d82192d492059cd3bea0acca5afcce1202cbc58334","declarations":[{"declaration_name_key":"ns(ns(n0,30:EightSlotSpectralInterpolation),33:eight_slot_spectral_interpolation)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
