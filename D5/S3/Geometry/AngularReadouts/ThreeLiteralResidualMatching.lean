@@ -33,9 +33,10 @@ def fiberIso (f : C → B) (g : R → B) :
 /-- The empty sum over bijections makes rectangular blocks of unequal size contribute zero. -/
 noncomputable def matching [DecidableEq R] [DecidableEq C] (A : R → C → ℤ) := ∑ e : C ≃ R, ∏ c, A (e c) c
 
-theorem factor [DecidableEq B] [DecidableEq R] [DecidableEq C] (f : C → B) (g : R → B) (A : R → C → ℤ)
+theorem sum_factor {W : Type*} [CommSemiring W] [DecidableEq B] [DecidableEq R] [DecidableEq C] (f : C → B) (g : R → B) (A : R → C → W)
     (off : ∀ r c, g r ≠ f c → A r c = 0) :
-    matching A = ∏ b : B, matching (fun (r : Fiber g b) (c : Fiber f b) => A r.val c.val) := by
+    (∑ e : C ≃ R, ∏ c, A (e c) c) =
+      ∏ b : B, ∑ e : Fiber f b ≃ Fiber g b, ∏ c : Fiber f b, A (e c).val c.val := by
   classical
   let ok (e : C ≃ R) := ∀ c, g (e c) = f c
   let w (e : C ≃ R) := ∏ c, A (e c) c
@@ -46,13 +47,12 @@ theorem factor [DecidableEq B] [DecidableEq R] [DecidableEq C] (f : C → B) (g 
       simp only [ite_eq_right h]
       exact prod_eq_zero (mem_univ c) (off _ _ hc)
   calc
-    matching A = ∑ e : C ≃ R, if ok e then w e else 0 := sum_congr rfl fun e _ => restrict e
+    (∑ e : C ≃ R, ∏ c, A (e c) c) = ∑ e : C ≃ R, if ok e then w e else 0 := sum_congr rfl fun e _ => restrict e
     _ = ∑ e : {e : C ≃ R // ok e}, w e.val := by
       rw [← sum_filter, sum_subtype (p := ok) (F := inferInstance) _ (fun _ => by simp)]
     _ = ∑ es : ∀ b, Fiber f b ≃ Fiber g b, w (Equiv.ofFiberEquiv es) :=
       ((fiberIso f g).sum_comp (fun e => w e.val)).symm
-    _ = ∏ b : B, matching (fun (r : Fiber g b) (c : Fiber f b) => A r.val c.val) := by
-      unfold matching
+    _ = ∏ b : B, ∑ e : Fiber f b ≃ Fiber g b, ∏ c : Fiber f b, A (e c).val c.val := by
       rw [Fintype.prod_sum (fun b (e : Fiber f b ≃ Fiber g b) => ∏ c : Fiber f b, A (e c).val c.val)]
       apply sum_congr rfl
       intro es _
@@ -63,6 +63,11 @@ theorem factor [DecidableEq B] [DecidableEq R] [DecidableEq C] (f : C → B) (g 
       apply prod_congr rfl
       rintro ⟨c,rfl⟩ _
       rfl
+
+theorem factor [DecidableEq B] [DecidableEq R] [DecidableEq C] (f : C → B) (g : R → B) (A : R → C → ℤ)
+    (off : ∀ r c, g r ≠ f c → A r c = 0) :
+    matching A = ∏ b : B, matching (fun (r : Fiber g b) (c : Fiber f b) => A r.val c.val) :=
+  sum_factor f g A off
 
 theorem matching_card_ne [DecidableEq R] [DecidableEq C] (A : R → C → ℤ)
     (h : Fintype.card C ≠ Fintype.card R) : matching A = 0 := by
