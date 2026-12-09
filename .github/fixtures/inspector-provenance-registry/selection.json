@@ -1,0 +1,94 @@
+{
+  "lane": "fixed",
+  "base": "6ef529a7ec454f1650ad99da66dbb0ac3b11459c",
+  "candidate": "730b329e49e953c6db8d7fa64376f5add3272f22",
+  "retired": "d02122cb8e39e2380d403b017f8fa0398bda851e",
+  "members": {
+    "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Carriers.lean": "6e904148a06d0479093e44458e9725cf80814ef6da60d1e86efe320fc8f743bf",
+    "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Family.lean": "b0976076cca2f1faa1e1371af40e534862346c511378a202fcfb1cc871126479",
+    "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/State.lean": "58f96b8855555e2d0cb60975b6dcc89eeba0864b169ba714be57c347148ba35d",
+    "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Types.lean": "57cbf830c9e8ccdb418702139007a0f3f27b9e910b1bcda76c99847fec4d771d",
+    "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/View.lean": "464c52608b36e7c374389ca2257f32a66ca0cb2c3ed0309f89062eaa1093e6e2",
+    "tools/lean-inspector/LeanInformationAudit/Registry/ArenaProvenance.lean": "eee1b8824a0c306ca389da7ff186b06d39981c451ea18b128101364d1962c4b0",
+    "tools/lean-inspector/LeanInformationAudit/Registry/Repository.lean": "4180fc924086b063ce5d3e2e7cd69a6314d9783d507803c6feb5446260467a82",
+    "tools/lean-inspector/LeanInformationAudit/Registry/SourceBinder.lean": "4f6e240b3807fe8d6fb663881803a25081e782e5df4417a6f616d85e633bd455"
+  },
+  "modes": {
+    "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Carriers.lean": 420,
+    "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Family.lean": 420,
+    "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/State.lean": 420,
+    "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Types.lean": 420,
+    "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/View.lean": 420,
+    "tools/lean-inspector/LeanInformationAudit/Registry/ArenaProvenance.lean": 420,
+    "tools/lean-inspector/LeanInformationAudit/Registry/Repository.lean": 420,
+    "tools/lean-inspector/LeanInformationAudit/Registry/SourceBinder.lean": 420
+  },
+  "trees": {
+    "6ef529a7ec454f1650ad99da66dbb0ac3b11459c": "353dca868c535f2f0ee50a9ba72a629f7d85b141",
+    "730b329e49e953c6db8d7fa64376f5add3272f22": "30aad3db6f4a5c0b71745655d474267f8acbb756",
+    "d02122cb8e39e2380d403b017f8fa0398bda851e": "471b6c04689086eff6c3ade3c2b08455ca892a2e"
+  },
+  "original": "6efc3111cd545ffcf4decffe225f37e9ac6dcfbe5359bfee2654828f91e4bccb",
+  "selected": "3e6bceb4d8155e9587c81bfab601ca10560108a570f41b34efe819a59610e92d",
+  "no_binding": "ccc74c3b2e538fd4e2d4e4a0d1866deb3bd472967a0808ac49e292f0e72bbb9e",
+  "profile": "Meta/filemap-producer/mise.toml",
+  "key": "TRURETURING_FILEMAP_INSPECTOR_PROVENANCE_SHA256",
+  "patterns": [
+    "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/**/*.lean",
+    "tools/lean-inspector/LeanInformationAudit/Registry/**/*.lean"
+  ],
+  "partial_digest": "cbda7e8754a5877db0fd07fc092dde0f4fadca2b97ee5faf1e6f855ebee237c3",
+  "release": {
+    "tag": "ci-check-v0.1.0-alpha.87.pr.261",
+    "source": "a645377b309455bcb62a041e964faf6a9db40e49",
+    "release": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/ci-check-v0.1.0-alpha.87.pr.261",
+    "files": {
+      "linux-x86_64": {
+        "asset": "trureturing-ci-check-linux-x86_64.tar.gz",
+        "sha256": "f4cf032a975911240d5491f016b78c164ce1769e74084ad3b0558c057d96df53",
+        "binary_sha256": "a3302369d611b0090ee77849e2e1bbd034c245d7171bce7772d6a757a1cacdac",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48342012316/job/148438758591",
+        "artifact": 16302933132,
+        "archive": "sha256:6762174f043b7c7c1e23deb58b1d7baff4c6e290faf380c1fcb22836fa0b575f",
+        "log_sha256": "1189692d27e9b79b891e7ec36078d23c152786d72617c166c2155232686748dc",
+        "proofs": [
+          49
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.87.pr.261/trureturing-ci-check-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "asset": "trureturing-ci-check-linux-aarch64.tar.gz",
+        "sha256": "f6979ca2c2ea124debf15cd1f766500a3859d6eea192c0c99dc3564d80f10b7a",
+        "binary_sha256": "2e4e0be68df4a9ab0ac99483122668233ded977e692379bedf4e7fcacf135d24",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48342012316/job/148438758546",
+        "artifact": 16302628460,
+        "archive": "sha256:7651a7e077ad74bf40a14322cec0e70c773463d482c6ac7cff9d3b1ba91fb831",
+        "log_sha256": "cbbfaaaf010b528e7136bde3eb90c9db7e99f18df23d675755deeb8e8c8d3797",
+        "proofs": [],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.87.pr.261/trureturing-ci-check-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "asset": "trureturing-ci-check-macos-aarch64.tar.gz",
+        "sha256": "98e1caa6e2161dce47457f35d32adaad087eb7bdea606d9fd8ae56b36bf50bc2",
+        "binary_sha256": "31763bbbb259d6d2d97dab46d2fd00c74051b7a00c9e01ff84bb225166814955",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48342012316/job/148438757974",
+        "artifact": 16305255155,
+        "archive": "sha256:d03e5481f15187298de2d9932eb1ecb41f7e9447b801967d91ef6b31f7793076",
+        "log_sha256": "13b156605fcdb005b01c05d0b68e6750e71716876a76c89b7f1753c37b4bdf7c",
+        "proofs": [
+          49
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.87.pr.261/trureturing-ci-check-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48342012316",
+    "harness": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48342012583"
+  },
+  "aggregate": {
+    "version": "v0.1.1-pr.207.354.ge05d9a3e5a36",
+    "sha256": "dcc168c34529be43682e40cd08e3387b1c7d7ca0e52c65044676e2f790d7b85b",
+    "source_sha": "e05d9a3e5a36391bab83f69dbb7e416fd0dd58ea",
+    "previous_pin": "dddbbbffdf26227c012047f33f2c32aab4197393"
+  },
+  "target": "integration-filemap-inspector-provenance-registry-6ef529a7ec"
+}
