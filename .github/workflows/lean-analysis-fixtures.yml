@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - worktree-retired-service
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'worktree-retired-service' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,46 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  worktree-retired-service:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'worktree-retired-service' && github.ref == 'refs/heads/integration-ci-ordinary-service-f696fd6a1a0b-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, macos-26]
+    env:
+      EXPECTED_RETIRED: 'f696fd6a1a0b7017e333d5ce1ebbe1d8a9421dc2'
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: .github/fixtures/worktree-retired-service
+          persist-credentials: false
+      - run: cp -R .github/fixtures/worktree-retired-service "$RUNNER_TEMP/service-observer"
+      - uses: actions/checkout@v5
+        with:
+          ref: 'f696fd6a1a0b7017e333d5ce1ebbe1d8a9421dc2'
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Run the contributor commands on the selected clean checkout
+        run: python3 -I -B "$RUNNER_TEMP/service-observer/measure.py"
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: worktree-retired-service-${{ matrix.runner }}
+          path: ${{ runner.temp }}/service-results
           if-no-files-found: error
