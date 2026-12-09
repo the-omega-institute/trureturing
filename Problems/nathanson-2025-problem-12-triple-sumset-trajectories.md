@@ -59,7 +59,7 @@ An integer triple whose prefix lies outside the stated image, an image profile w
 
 ## Evidence
 
-The Lean proof counts canonical coefficient pairs and separates prefixes at the first deficit. Canonical Lean elaboration, Scribe validation, and compiled Reg source binding remain unverified.
+The Lean proof counts canonical coefficient pairs and separates prefixes at the first deficit. The corresponding Reg registration selects the cardinality of the witness $A$ and has validated source binding. The continuation slot is `.unknown`.
 
 ## Triage
 
