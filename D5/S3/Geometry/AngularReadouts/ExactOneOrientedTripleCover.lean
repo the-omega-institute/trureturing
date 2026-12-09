@@ -32,15 +32,29 @@ def arrival (s : Slot t) (j : Fin 4) : Anchor t := ((s.1,j),s.2)
 
 private def anchors (t : ℕ) := ((List.finRange t).product (List.finRange 4)).product (List.finRange 4)
 
-def ring (G : Input t q) (g : Option (Fin 3 × Fin q)) : List (Anchor t) :=
-  let L := (anchors t).filter (fun a => decide (group G a.1=g))
-  L.filter (fun a => decide (a.2≠a.1.2)) ++ L.filter (fun a => decide (a.2=a.1.2))
+def entrances (G : Input t q) (g : Option (Fin 3 × Fin q)) : List (Anchor t) :=
+  ((anchors t).filter (fun a => decide (group G a.1=g))).filter (fun a => decide (a.2≠a.1.2))
+
+def exits (G : Input t q) (g : Option (Fin 3 × Fin q)) : List (Anchor t) :=
+  ((anchors t).filter (fun a => decide (group G a.1=g))).filter (fun a => decide (a.2=a.1.2))
+
+def ring (G : Input t q) (g : Option (Fin 3 × Fin q)) := entrances G g ++ exits G g
+
+theorem mem_entrances (G : Input t q) (g) (a : Anchor t) :
+    a∈entrances G g ↔ group G a.1=g ∧ a.2≠a.1.2 := by
+  rcases a with ⟨⟨i,s⟩,j⟩
+  simp [entrances,anchors,and_comm]
+
+theorem mem_exits (G : Input t q) (g) (a : Anchor t) :
+    a∈exits G g ↔ group G a.1=g ∧ a.2=a.1.2 := by
+  rcases a with ⟨⟨i,s⟩,j⟩
+  simp [exits,anchors,and_comm]
 
 theorem mem_ring (G : Input t q) (g) (a : Anchor t) : a∈ring G g ↔ group G a.1=g := by
   rcases a with ⟨⟨i,s⟩,j⟩
-  simp [ring,anchors]; tauto
+  simp [ring,mem_entrances,mem_exits]; tauto
 
-private theorem ring_nodup (G : Input t q) (g) : (ring G g).Nodup := by
+theorem ring_nodup (G : Input t q) (g) : (ring G g).Nodup := by
   have h : (anchors t).Nodup := ((List.nodup_finRange _).product (List.nodup_finRange _)).product (List.nodup_finRange _)
   apply List.Nodup.append ((h.filter _).filter _) ((h.filter _).filter _)
   intro a ha hb

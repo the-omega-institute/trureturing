@@ -20,9 +20,9 @@ private def exitEnabled (s : Slot (q*q)) : Bool :=
   let ij : Fin q × Fin q := finProdFinEquiv.symm s.1
   decide (s.2=1 ∨ (s.2=2 ∧ ij.1=ij.2))
 
-private def active (a : Anchor (q*q)) := decide (a.1.2=1 ∨ a.1.2=2)
+def active (a : Anchor (q*q)) := decide (a.1.2=1 ∨ a.1.2=2)
 
-private def firstExit (a : Anchor (q*q)) :=
+def firstExit (a : Anchor (q*q)) :=
   ((ring (triples q) (group (triples q) a.1)).find? (fun b => b.1.2==b.2)) == some a
 
 def entry (X : Matrix (Fin q) (Fin q) R) : Node (q*q) → Node (q*q) → R
