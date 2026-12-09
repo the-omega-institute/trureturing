@@ -20,14 +20,14 @@ open scoped Topology
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceCrossover
 
-private noncomputable def profile (t p x : ℝ) : ℝ :=
+noncomputable def profile (t p x : ℝ) : ℝ :=
   (1 + Real.sqrt (1 - t * x)) / 2 - p * t * x / 4
 
-private noncomputable def profileDeriv (t p x : ℝ) : ℝ :=
+noncomputable def profileDeriv (t p x : ℝ) : ℝ :=
   -t / (4 * Real.sqrt (1 - t * x)) - p * t / 4
 
-private noncomputable def reciprocal (x : ℝ) : ℝ := 1 / x ^ 2 + 1 / x + 1 / (1 - x)
-private noncomputable def reciprocalDeriv (x : ℝ) : ℝ :=
+noncomputable def reciprocal (x : ℝ) : ℝ := 1 / x ^ 2 + 1 / x + 1 / (1 - x)
+noncomputable def reciprocalDeriv (x : ℝ) : ℝ :=
   -2 / x ^ 3 - 1 / x ^ 2 + 1 / (1 - x) ^ 2
 
 private theorem profile_deriv {t p x : ℝ} (hx : 0 < 1 - t * x) :
@@ -163,11 +163,11 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceExpansion
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (legalRatios)
 open scoped Matrix.Norms.Operator
 
-private noncomputable def endpoint (γ q t p x : ℝ) : ℝ :=
+noncomputable def endpoint (γ q t p x : ℝ) : ℝ :=
   weightedCost (q * p) (q * (1 - p)) γ t x 1
 
-private noncomputable def outer (t : ℝ) : ℝ := (1 + Real.sqrt (1 - t)) / 2
-private noncomputable def anchor (t : ℝ) : ℝ := outer t - t / 4
+noncomputable def outer (t : ℝ) : ℝ := (1 + Real.sqrt (1 - t)) / 2
+noncomputable def anchor (t : ℝ) : ℝ := outer t - t / 4
 
 private theorem slice_eq {γ q t p x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hp : p ∈ Icc (0 : ℝ) 1) (hq : 0 ≤ q) (hγ : 0 ≤ γ) (hx : x ∈ Ioo (0 : ℝ) 1) :
@@ -187,11 +187,11 @@ private theorem slice_eq {γ q t p x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
   field_simp [hx.1.ne', (sub_pos.mpr hx.2).ne']
   ring
 
-private noncomputable def endpointDeriv (γ q t p x : ℝ) : ℝ :=
+noncomputable def endpointDeriv (γ q t p x : ℝ) : ℝ :=
   (8 - 2 * t) * (γ * outer t - q * p * anchor t) / (1 - x) ^ 2 +
   q * (8 - 2 * t) * (profileDeriv t p x * reciprocal x + profile t p x * reciprocalDeriv x)
 
-private theorem endpoint_deriv {γ q t p x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+theorem endpoint_deriv {γ q t p x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hp : p ∈ Icc (0 : ℝ) 1) (hq : 0 ≤ q) (hγ : 0 ≤ γ) (hx : x ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt (endpoint γ q t p) (endpointDeriv γ q t p x) x := by
   have hg := sub_pos.mpr hx.2
@@ -261,13 +261,13 @@ private theorem endpoint_strictMono_deriv {γ q t p : ℝ} (ht : t ∈ Ioc (0 : 
     obtain ⟨_, hp, h⟩ := hnormal x (interior_subset hx)
     rwa [h.deriv]
 
-private noncomputable def discount (t x : ℝ) : ℝ :=
+noncomputable def discount (t x : ℝ) : ℝ :=
   (8 - 2 * t) * (t / (4 * x) + outer t / (1 - x)) + 2 * t * anchor t
 
-private noncomputable def discountDeriv (t x : ℝ) : ℝ :=
+noncomputable def discountDeriv (t x : ℝ) : ℝ :=
   (8 - 2 * t) * (outer t / (1 - x) ^ 2 - t / (4 * x ^ 2))
 
-private theorem discount_pos {t x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+theorem discount_pos {t x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hx : x ∈ Ioo (0 : ℝ) 1) : 0 < discount t x := by
   have ht0 := ht.1
   have ht1 := ht.2
@@ -281,7 +281,7 @@ private theorem discount_pos {t x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
   unfold discount
   positivity
 
-private theorem endpoint_sub {γ q t p₁ p₂ x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+theorem endpoint_sub {γ q t p₁ p₂ x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hp₁ : p₁ ∈ Icc (0 : ℝ) 1) (hp₂ : p₂ ∈ Icc (0 : ℝ) 1)
     (hq : 0 ≤ q) (hγ : 0 ≤ γ) (hx : x ∈ Ioo (0 : ℝ) 1) :
     endpoint γ q t p₁ x - endpoint γ q t p₂ x = q * (p₂ - p₁) * discount t x := by
@@ -290,14 +290,14 @@ private theorem endpoint_sub {γ q t p₁ p₂ x : ℝ} (ht : t ∈ Ioc (0 : ℝ
   field_simp [hx.1.ne', (sub_pos.mpr hx.2).ne']
   ring
 
-private theorem endpoint_deriv_sub {γ q t p₁ p₂ x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+theorem endpoint_deriv_sub {γ q t p₁ p₂ x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     endpointDeriv γ q t p₁ x - endpointDeriv γ q t p₂ x =
       q * (p₂ - p₁) * discountDeriv t x := by
   unfold endpointDeriv discountDeriv profile profileDeriv reciprocal reciprocalDeriv anchor
   field_simp [hx.1.ne', (sub_pos.mpr hx.2).ne']
   ring
 
-private noncomputable def critical (t : ℝ) : ℝ :=
+noncomputable def critical (t : ℝ) : ℝ :=
   let v := Real.sqrt ((1 - Real.sqrt (1 - t)) / 2)
   v / (1 + v)
 
@@ -307,7 +307,7 @@ private theorem critical_pos {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) : 0 < critic
   unfold critical
   positivity
 
-private theorem sign_discount {t x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+theorem sign_discount {t x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hx : x ∈ Ioo (0 : ℝ) 1) :
     (discountDeriv t x < 0 ↔ x < critical t) ∧
     (discountDeriv t x = 0 ↔ x = critical t) ∧
@@ -354,7 +354,7 @@ private theorem sign_discount {t x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
   rw [hneg, mul_eq_zero, mul_pos_iff_of_pos_left hp]
   simp [hp.ne', sub_neg, sub_eq_zero, sub_pos]
 
-private noncomputable def allocationCost (γ η t p : ℝ) (z : ℝ × ℝ) : ℝ :=
+noncomputable def allocationCost (γ η t p : ℝ) (z : ℝ × ℝ) : ℝ :=
   weightedCost (γ * η ^ 3 * p) (γ * η ^ 3 * (1 - p)) γ t z.1 z.2
 
 private theorem localizes {γ η t p : ℝ} (hγ : 0 < γ) (hη : 0 < η) (hηmax : η ≤ 1 / 32)
@@ -384,7 +384,7 @@ private theorem localizes {γ η t p : ℝ} (hγ : 0 < γ) (hη : 0 < η) (hηma
   have hη3 := pow_le_pow_left₀ hη.le hηmax 3
   exact ⟨h.1, hz.1, by linarith only [hx', hrη, hkη, hη3, hηmax]⟩
 
-private theorem minimizing_derivative_zero {γ η t p : ℝ} (hγ : 0 < γ) (hη : 0 < η)
+theorem minimizing_derivative_zero {γ η t p : ℝ} (hγ : 0 < γ) (hη : 0 < η)
     (ht : t ∈ Ioc (0 : ℝ) 1) (hp : p ∈ Icc (0 : ℝ) 1)
     {z : ℝ × ℝ} (hz : z ∈ legalRatios) (hy : z.2 = 1)
     (hm : IsMinOn (allocationCost γ η t p) legalRatios z) :
@@ -500,9 +500,9 @@ private theorem phase_test {γ η t p₁ p₂ : ℝ}
     hsame.trans ⟨fun h => (congrArg f h).symm, fun h => (hf.injOn hc hloc₁ h).symm⟩,
     hdec.trans (hf.lt_iff_lt hc hloc₁).symm⟩
 
-private noncomputable def s (v : ℝ) : ℝ := Real.sqrt (1 - 4 * v ^ 3 * (1 - v))
-private noncomputable def bracket (v : ℝ) : ℝ := (2 - v) * (1 + v) / (v ^ 3 * (1 - v))
-private noncomputable def threshold (v : ℝ) : ℝ :=
+noncomputable def s (v : ℝ) : ℝ := Real.sqrt (1 - 4 * v ^ 3 * (1 - v))
+noncomputable def bracket (v : ℝ) : ℝ := (2 - v) * (1 + v) / (v ^ 3 * (1 - v))
+noncomputable def threshold (v : ℝ) : ℝ :=
   bracket v * ((1 + s v) / 2) + (1 + v) / s v
 
 private theorem s_bounds {v : ℝ} (hv : v ∈ Ioc (0 : ℝ) (1 / 3)) :
@@ -639,10 +639,10 @@ private theorem threshold_strictAnti : StrictAntiOn threshold (Ioc 0 (1 / 3)) :=
     obtain ⟨_, hd, h⟩ := threshold_has_negative_derivative (interior_subset hv)
     rwa [h.deriv]
 
-private noncomputable def scaledThreshold (v : ℝ) : ℝ :=
+noncomputable def scaledThreshold (v : ℝ) : ℝ :=
   (2 - v) * (1 + v) / (1 - v) * ((1 + s v) / 2) + v ^ 3 * ((1 + v) / s v)
 
-private theorem scaledThreshold_continuousAt {v : ℝ} (hs : s v ≠ 0) (hg : 1 - v ≠ 0) :
+theorem scaledThreshold_continuousAt {v : ℝ} (hs : s v ≠ 0) (hg : 1 - v ≠ 0) :
     ContinuousAt scaledThreshold v := by
   have hs' : ContinuousAt s v := by unfold s; fun_prop
   have hid : ContinuousAt (fun v : ℝ => v) v := continuousAt_id
@@ -731,7 +731,7 @@ private theorem crossover_exists_unique {η : ℝ} (hη : 0 < η) (hηmax : η �
   exact ⟨v, ⟨hv', hval⟩, fun w hw =>
     threshold_strictAnti.injOn hw.1 hv' (hw.2.trans hval.symm)⟩
 
-private noncomputable def scaleFromCritical (v : ℝ) : ℝ :=
+noncomputable def scaleFromCritical (v : ℝ) : ℝ :=
   4 * v ^ 2 * (1 - v ^ 2)
 
 private theorem scaleFromCritical_range {v : ℝ} (hv : v ∈ Ioc (0 : ℝ) (1 / 3)) :
@@ -797,10 +797,10 @@ private theorem critical_derivative_formula {γ η v : ℝ} (hv : v ∈ Ioc (0 :
   field_simp [hv.1.ne', hvp.ne', hvm.ne', hs0.ne']
   ring
 
-private noncomputable def criticalParameter (t : ℝ) : ℝ :=
+noncomputable def criticalParameter (t : ℝ) : ℝ :=
   Real.sqrt ((1 - Real.sqrt (1 - t)) / 2)
 
-private theorem critical_parameter {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
+theorem critical_parameter {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
     let v := criticalParameter t
     0 < v ∧ v ^ 2 ≤ 1 / 2 ∧ t = scaleFromCritical v ∧
       (critical t ≤ 1 / 4 ↔ v ≤ 1 / 3) := by
@@ -822,7 +822,7 @@ private theorem critical_parameter {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
     rw [div_le_iff₀ hvp]
     constructor <;> intro h <;> linarith
 
-private theorem scale_order {v w : ℝ}
+theorem scale_order {v w : ℝ}
     (hv : 0 < v) (hw : 0 < w) (hv₂ : v ^ 2 ≤ 1 / 2) (hw₂ : w ^ 2 ≤ 1 / 2) :
     scaleFromCritical v < scaleFromCritical w ↔ v < w := by
   have hstep {a b : ℝ} (ha : 0 < a) (hab : a < b) (hb : b ^ 2 ≤ 1 / 2) :
