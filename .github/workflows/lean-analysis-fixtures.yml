@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - solution-test-paired-fixed-distribution-workspace-fourier-dependencies
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'solution-test-paired-fixed-distribution-workspace-fourier-dependencies' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,52 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  solution-test-paired-fixed-distribution-workspace-fourier-dependencies:
+    if: github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && inputs.suite == 'solution-test-paired-fixed-distribution-workspace-fourier-dependencies' && github.ref == 'refs/heads/integration-ci-solution-test-paired-fixed-distribution-workspace-fourier-dependencies-31c0f7fbc-fb5ef49345-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 350
+    permissions: {contents: read}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        mode: [archive, source]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Select the actual candidate under the workflow controller
+        run: |
+          cp .github/fixtures/solution-test-paired-fixed-distribution-workspace-fourier-dependencies/trial.py "$RUNNER_TEMP/"
+          git checkout --quiet --detach '31c0f7fbc28f74ae70e2870108f8843a0162ef10'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with: {global-json-file: global.json}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Install the checkout's pinned Lean toolchain
+        shell: bash
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Exercise the same host with the released archive or pinned Git source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 "$RUNNER_TEMP/trial.py" '${{ matrix.mode }}' '31c0f7fbc28f74ae70e2870108f8843a0162ef10'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: solution-test-paired-fixed-distribution-workspace-fourier-dependencies-${{ matrix.runner }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/solution-guide
           if-no-files-found: error
