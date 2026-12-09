@@ -248,7 +248,8 @@ private theorem logGamma_increment_even {δ : ℝ} (hδ : 0 < δ) :
       logGamma (1 / 2 + δ / 2) - logGamma (1 / 2) := by
   have hs := Real.convexOn_log_Gamma.slope_mono_adjacent
     (x := 1) (y := 3 / 2) (z := 3 / 2 + δ / 2)
-    (by norm_num) (by linarith) (by norm_num) (by linarith)
+    (by norm_num) (by change 0 < (3 / 2 : ℝ) + δ / 2; positivity)
+    (by norm_num) (by linarith)
   change (logGamma (3 / 2) - logGamma 1) / (3 / 2 - 1) ≤
     (logGamma (3 / 2 + δ / 2) - logGamma (3 / 2)) /
       (3 / 2 + δ / 2 - 3 / 2) at hs
@@ -278,7 +279,8 @@ private theorem logGamma_increment_odd {δ : ℝ} (hδ : 0 < δ) :
       logGamma (1 + δ / 2) - logGamma 1 := by
   have hs := Real.convexOn_log_Gamma.slope_mono_adjacent
     (x := 3 / 2) (y := 2) (z := 2 + δ / 2)
-    (by norm_num) (by linarith) (by norm_num) (by linarith)
+    (by norm_num) (by change 0 < (2 : ℝ) + δ / 2; positivity)
+    (by norm_num) (by linarith)
   change (logGamma 2 - logGamma (3 / 2)) / (2 - 3 / 2) ≤
     (logGamma (2 + δ / 2) - logGamma 2) / (2 + δ / 2 - 2) at hs
   rw [logGamma_two] at hs
@@ -852,7 +854,7 @@ private theorem nonprincipal_log_norm_increment_le {q : ℕ} [NeZero q]
     _ = δ * (Real.log (f : ℝ) + 4 +
         ∑ p ∈ extra_level_primes f q,
           Real.log (p : ℝ) / ((p : ℝ) - 1)) := by
-      rw [Finset.mul_sum]
+      rw [← Finset.mul_sum]
       ring
 
 /-- The inverse series is anchored to the original character, so the
