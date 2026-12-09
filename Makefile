@@ -559,7 +559,10 @@ worktree-pending:
 	  --incomplete-hint 'incomplete view: inspect unknown paths; maintain in the selected tree with make worktree-checkpoint MESSAGE=FILE; release with make worktree-stale WORKTREE_PATH=DIR; remove with make worktree-remove NAMES="DIR". Supply a supported session identity when unknown.'
 else
 worktree-pending:
-	@mise -C Meta/worktree-pending exec http:chrono-worktree -- chrono-worktree agent-pending --host-root "$$PWD" --stale-key worktreeStaleHead \
+	@case "$$(uname -s)/$$(uname -m)" in \
+	  Linux/aarch64) profile=Meta/worktree-pending/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	  *) profile=Meta/worktree-pending; tool=http:chrono-worktree ;; \
+	esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree agent-pending --host-root "$$PWD" --stale-key worktreeStaleHead \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
 	  --hint 'Maintain a reported path with make worktree-checkpoint MESSAGE=FILE. Release with make worktree-stale WORKTREE_PATH=DIR or remove with make worktree-remove NAMES=DIR.'
 endif
@@ -624,9 +627,13 @@ worktree-clean: override WORKTREE_CLEAN_BASE := $(value BASE)
 worktree-remove: override WORKTREE_REMOVE_NAMES := $(value NAMES)
 
 ifeq ($(WORKTREE_CLEANUP),legacy)
-worktree-clean worktree-remove: | install-tools
+worktree-clean: | install-tools
 worktree_sweep = /bin/bash tools/scripts/clean-lanes.sh --base "$$WORKTREE_CLEAN_BASE" --lanes-only --force
-worktree_remove = dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- worktree remove --names "$$WORKTREE_REMOVE_NAMES" $(if $(filter command line,$(origin FORCE)),$(if $(filter 1,$(value FORCE)),$(if $(word 2,$(value FORCE)),,--force),))
+worktree_remove = primary="$(CURDIR)"; if IFS= read -r -d '' entry < <(git worktree list --porcelain -z) && [[ "$$entry" == "worktree "* ]]; then primary=$${entry:9}; fi; \
+      trap '$(MAKE) --no-print-directory -C "$$primary" worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
+      Darwin/arm64|Linux/x86_64) profile=Meta/worktree-remove/legacy; tool=http:chrono-worktree ;; \
+      *) profile=Meta/worktree-remove/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+    esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree remove-named --legacy --host-root . --names "$$WORKTREE_REMOVE_NAMES" $(if $(filter command line,$(origin FORCE)),$(if $(filter 1,$(value FORCE)),$(if $(word 2,$(value FORCE)),,--force),)) --summary
 else
 worktree_sweep = mise exec http:chrono-worktree -- chrono-worktree sweep-expired --host-root . --base "$$WORKTREE_CLEAN_BASE" --summary
 worktree_remove = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \

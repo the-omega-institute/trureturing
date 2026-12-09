@@ -410,8 +410,10 @@ and `retained_ignored_ref` to recover a file with
 Native Git removal has a 1,800-second deadline. After a partial native removal,
 repeat the named command. Its recovery directory contains the remaining working
 files and checkout metadata. The failure receipt includes any saved ignored-file ref.
-Other ignored files keep the checkout in place. Both commands accept
-`WORKTREE_CLEANUP=legacy` to run the previous forced-removal implementation.
+Other ignored files keep the checkout in place. With `WORKTREE_CLEANUP=legacy`,
+`make worktree-remove` removes the named registrations, including dirty and
+Git-locked checkouts. Branch refs survive removal. Set `FORCE=1` to remove
+the 1,800-second Git deletion deadline.
 
 Install or refresh this clone's worker with `make worktree-maintenance-install`.
 The release supplies macOS arm64 and Linux x86-64 workers. The installer
