@@ -52,7 +52,8 @@ theorem block_defect_psd {m n : Type*} [Fintype n] [DecidableEq n]
     (Matrix.PosDef.one : (1 : Matrix n n ℝ).PosDef)).mp hsub
   simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using h
 
-private theorem trace_squared_by_blocks {m n : Type*} [Fintype m] [Fintype n]
+/-- The trace of the square of a positive semidefinite matrix is the sum of its block energies. -/
+theorem trace_squared_by_blocks {m n : Type*} [Fintype m] [Fintype n]
     {C : Matrix (m × n) (m × n) ℝ} (hC : C.PosSemidef) :
     (C * C).trace = ∑ i, ∑ j, ((block C i j)ᵀ * block C i j).trace := by
   have hs := symmetric_of_psd C hC
