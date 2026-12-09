@@ -32,12 +32,13 @@ noncomputable section
 exposes an extreme point, because one can move a small distance away from any
 other feasible point satisfying the same equalities. -/
 theorem extreme_finite_inequalities {E K : Type*} [AddCommGroup E] [Module ℝ E]
-    [Fintype K] (a : K → E →ₗ[ℝ] ℝ) (b : K → ℝ) (x : E) :
+    [Finite K] (a : K → E →ₗ[ℝ] ℝ) (b : K → ℝ) (x : E) :
     x ∈ Set.extremePoints ℝ {z | ∀ i, a i z ≤ b i} ↔
       (∀ i, a i x ≤ b i) ∧
       ∀ y, (∀ i, a i y ≤ b i) →
         (∀ i, a i x = b i → a i y = b i) → y = x := by
   classical
+  let _ := Fintype.ofFinite K
   rw [mem_extremePoints_iff_left]
   constructor
   · rintro ⟨hx, he⟩
@@ -328,7 +329,7 @@ theorem greedy_feasible (ps : List α) : greedy ∅ ps ∈ Q := by
 private theorem greedy_sum_cover (D : Finset α) (ps : List α) :
     (∑ q ∈ cover D ps, greedy D ps q) = quota D (cover D ps) := by
   induction ps generalizing D with
-  | nil => simp [quota]
+  | nil => simp [cover, greedy, quota]
   | cons p ps ih =>
     have hp : p ∈ cover D (p :: ps) := mem_cover.mpr (.inr ⟨p, by simp, le_rfl⟩)
     have hd : down p ⊆ cover D (p :: ps) :=
