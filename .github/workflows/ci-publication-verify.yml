@@ -439,11 +439,10 @@ jobs:
           if [[ "$RESTORE" == scoped ]]; then
             targets+=(D5.S0.Tower.GoldenGapWord)
           fi
-          env -u GITHUB_ACTIONS -u ACTIONS_RUNTIME_TOKEN -u ACTIONS_CACHE_URL -u ACTIONS_RESULTS_URL \
             MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
             mise -C Meta/verification-indexed-runtime exec http:trureturing-compiler-cache -- \
-              /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication restore-verified-indexed \
-              "$GITHUB_WORKSPACE" "$LEAN_CACHE_TAG" "$LEAN_CACHE_SOURCE_COMMIT" "${targets[@]}"
+              /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication restore-workflow-indexed \
+              "$GITHUB_WORKSPACE" "$LEAN_CACHE_TAG" "${targets[@]}"
           test -s .lake/build/lib/lean/D5/S0/Tower/GoldenGapWord.olean
           test ! -e .lake/build/stratalint/raw-lean-report.json
           shopt -s nullglob dotglob
@@ -478,8 +477,7 @@ jobs:
           reject wrong-workflow 'verification requires an integration event' \
             env GITHUB_WORKFLOW_REF="$GITHUB_WORKFLOW_REF-invalid" "${exe[@]}" "${retry[@]}"
           reject invalid-family 'requires an indexed verification tag' \
-            env -u GITHUB_ACTIONS -u ACTIONS_RUNTIME_TOKEN -u ACTIONS_CACHE_URL -u ACTIONS_RESULTS_URL \
-            "${exe[@]}" restore-verified-indexed "$GITHUB_WORKSPACE" invalid-verification-tag "$GITHUB_SHA"
+              "${exe[@]}" restore-workflow-indexed "$GITHUB_WORKSPACE" invalid-verification-tag
 
   cache-shards:
     name: Check scoped Lean cache recovery and cold fallback
