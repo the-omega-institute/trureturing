@@ -6,7 +6,7 @@ internal sealed class CalderiniOddSpectrumDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Arith/FiniteFields/CalderiniOddSpectrum.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/ArithUnits/calderini2026quinticinverse");
+        LibraryNoteRef.Create("D5/L/Algebra/calderini2026quinticinverse");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The differential spectrum of inverse plus fifth power over fields of odd binary degree.",
