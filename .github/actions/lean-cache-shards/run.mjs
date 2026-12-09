@@ -43,6 +43,16 @@ function shardIdentity() {
   return JSON.parse(output);
 }
 
+function restoreCommand(command, extra) {
+  const profile = join(workspace, 'Meta/actions-shard-restore');
+  const output = execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+    '/usr/bin/env', '-C', workspace, 'trureturing-compiler-cache', 'actions-shard-' + command, workspace, state, ...extra], {
+    encoding: 'utf8', maxBuffer: 40 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'],
+  }).trimEnd().split('\n');
+  for (const line of output.slice(0, -1)) console.log(line);
+  return JSON.parse(output.at(-1));
+}
+
 function python(command, extra = []) {
   const output = execFileSync('python3', ['-B', pythonTool, command, '--state', state, ...extra], {
     encoding: 'utf8',
@@ -224,7 +234,7 @@ async function visibleMaterial(prefixes, index, cacheVersion) {
 
 async function restorePayloads(cache, cacheVersion, prefixes, index, preparation) {
   const started = performance.now();
-  const needed = python('restore-plan', ['--index', index, ...targetArgs]);
+  const needed = restoreCommand('restore-plan', ['--index', index, ...targetArgs]);
   const digests = [...new Set(Object.values(needed))];
   const bundled = new Set(preparation
     ? await readdir(join(preparation, 'shards')).catch(error => {
@@ -274,7 +284,7 @@ async function restorePayloads(cache, cacheVersion, prefixes, index, preparation
     const installArgs = ['--index', index, ...targetArgs];
     if (preparation) installArgs.push('--preparation', preparation);
     if (requireComplete || preparation) installArgs.push('--require-complete');
-    const result = python('install', installArgs);
+    const result = restoreCommand('install', installArgs);
     console.log('LEAN_ACTIONS_SHARDS ' + JSON.stringify({
       operation, requested: digests.length, remote: remote.length, downloaded: downloaded.size,
       restored: result.available, missing: result.missing.length,
@@ -294,7 +304,7 @@ async function restore(cache, cacheVersion, identity) {
   }
   const prefix = identity.legacy_prefix && matched.startsWith(identity.legacy_prefix) ? identity.legacy_prefix : identity.prefix;
   if (operation === 'lookup') {
-    const entries = python('restore-plan', ['--index', indexPath]);
+    const entries = restoreCommand('restore-plan', ['--index', indexPath]);
     const digests = [...new Set(Object.values(entries))];
     const present = digests.filter(await visibleMaterial([prefix], indexPath, cacheVersion)).length;
     console.log('LEAN_ACTIONS_SHARDS ' + JSON.stringify({ operation, requested: digests.length, visible: present }));
