@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Topology.Antipodal;
 internal sealed class HopfStiefelLowDimensionsDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Topology/hopf1940realalgebra");
+        LibraryNoteRef.Create("D5/L/HomologicalAlgebra/hopf1940realalgebra");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Bilinear product zeros in two dimension triples used in the five-by-five spectrum bound.",
