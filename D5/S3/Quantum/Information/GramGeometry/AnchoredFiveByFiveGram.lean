@@ -8,6 +8,7 @@
 
 import D5.S3.Quantum.Foundation.FlatRealCompositionGram
 import D5.S3.Quantum.Information.GramGeometry.CycleGramSupport
+import D5.S3.QuantumBounds.SpectralTracePrefix
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import Mathlib.LinearAlgebra.Matrix.Vec
@@ -123,27 +124,6 @@ private theorem multiplicities_of_signed_spectrum {n : Type*} [Fintype n]
   have hn : (negative.card : ℝ) = 3 := hpq ▸ hp
   exact ⟨by exact_mod_cast hp, by exact_mod_cast hn⟩
 
-private theorem trace_sq_eq_sum_eigenvalues_sq {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℝ} (h : A.IsHermitian) :
-    (A * A).trace = ∑ i, h.eigenvalues i ^ 2 := by
-  let U := h.eigenvectorUnitary
-  let D : Matrix n n ℝ := diagonal h.eigenvalues
-  let conj := conjStarAlgAut ℝ (Matrix n n ℝ) U
-  have hA : A = conj D := h.spectral_theorem
-  calc
-    (A * A).trace = (conj (D * D)).trace := by
-      rw [map_mul]
-      exact congrArg Matrix.trace (congrArg₂ (· * ·) hA hA)
-    _ = (D * D).trace := by
-      dsimp only [conj]
-      rw [conjStarAlgAut_apply]
-      calc
-        _ = (star (↑U : Matrix n n ℝ) * ((↑U : Matrix n n ℝ) * (D * D))).trace :=
-          Matrix.trace_mul_comm ((↑U : Matrix n n ℝ) * (D * D)) (star (↑U : Matrix n n ℝ))
-        _ = (D * D).trace := by
-          rw [← Matrix.mul_assoc, Unitary.coe_star_mul_self, one_mul]
-    _ = ∑ i, h.eigenvalues i ^ 2 := by simp [D, pow_two]
-
 private theorem wedgeOperator_isHermitian (a : Fin 5 → ℝ) : (wedgeOperator a).IsHermitian := by
   apply Matrix.IsHermitian.ext
   intro i j
@@ -163,7 +143,8 @@ private theorem wedgeOperator_signed_spectrum (a : Fin 5 → ℝ) {q : ℝ} (hq 
   have ht : ∑ i, h.eigenvalues i = 0 :=
     h.trace_eq_sum_eigenvalues.symm.trans (wedgeOperator_trace a)
   have hsq : ∑ i, h.eigenvalues i ^ 2 = 6 * q ^ 2 := by
-    rw [← trace_sq_eq_sum_eigenvalues_sq h, wedgeOperator_sq_trace, ← hq_sq]
+    rw [← D5.S3.QuantumBounds.SpectralTracePrefix.trace_sq_eq_sum_eigenvalue_sq h,
+      pow_two, wedgeOperator_sq_trace, ← hq_sq]
   exact ⟨hvals, multiplicities_of_signed_spectrum h.eigenvalues hq hvals ht hsq⟩
 
 private theorem wedgeOperator_eq_zero_of_sum_sq_eq_zero {a : Fin 5 → ℝ}
@@ -498,11 +479,7 @@ private theorem orthogonal_kronecker (M : Matrix (Fin 5) (Fin 5) ℝ)
     (hM : Mᵀ * M = 1) :
     (M ⊗ₖ (1 : Matrix (Fin 5) (Fin 5) ℝ)) *
       (M ⊗ₖ (1 : Matrix (Fin 5) (Fin 5) ℝ))ᵀ = 1 := by
-  have hT : (M ⊗ₖ (1 : Matrix (Fin 5) (Fin 5) ℝ))ᵀ =
-      Mᵀ ⊗ₖ (1 : Matrix (Fin 5) (Fin 5) ℝ) := by
-    ext ⟨i,j⟩ ⟨a,b⟩
-    simp [Matrix.one_apply, eq_comm]
-  rw [hT, ← Matrix.mul_kronecker_mul,
+  rw [← Matrix.kroneckerMap_transpose, Matrix.transpose_one, ← Matrix.mul_kronecker_mul,
     (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl (Fin 5))).mp hM,
     Matrix.one_mul, Matrix.one_kronecker_one]
 
