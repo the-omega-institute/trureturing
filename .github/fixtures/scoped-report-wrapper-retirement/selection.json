@@ -1,0 +1,35 @@
+{
+  "base": "d0367829bb5c83fe5c877fa6e459d789e72c7156",
+  "retired": "20f7f4b06beb4409e718d94a22e40fdbb9a5834a",
+  "selected": "3b03a3e9641218670280b9c857e3c4a4fcbb47cd",
+  "wrapper": "tools/scripts/report/lean-report-scoped.sh",
+  "wrapper_sha256": "4ed2ff147ad010371101b6477a130b4e972333e59ae5aceff9fcaef1f4c493ca",
+  "targets": "D5.S3.ConceptDynamics.InformationEscapeHierarchy.StructuralArena D5.S3.ConceptDynamics.InformationEscape.Arena",
+  "issued_report_runs": {
+    "ubuntu-24.04-arm": {
+      "targets": "D5.S3.ConceptDynamics.InformationEscapeHierarchy.StructuralArena D5.S3.ConceptDynamics.InformationEscape.Arena",
+      "report": {
+        "bytes": 190951,
+        "sha256": "0ae06a59f71a60cc05c14fdcc57da98b7d000ade6d92801919928711b8bc4543"
+      },
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48419520440/job/148716665756",
+      "digest": "sha256:e02fd31dcf107f622c064493484c4acd3af9d9c8520605fae68abe596763d236"
+    },
+    "macos-26": {
+      "targets": "D5.S3.ConceptDynamics.InformationEscapeHierarchy.StructuralArena D5.S3.ConceptDynamics.InformationEscape.Arena",
+      "report": {
+        "bytes": 190951,
+        "sha256": "0ae06a59f71a60cc05c14fdcc57da98b7d000ade6d92801919928711b8bc4543"
+      },
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48419520440/job/148716665678",
+      "digest": "sha256:b94b0287f3a8b3942ccdc0a0ec3d67bcc0cd0553d94dcc6c0d9ffee720c1c974"
+    }
+  },
+  "pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "selected_tree": "c84f5d74cba4de5dc5130043e5eaed56d23aa571"
+}
