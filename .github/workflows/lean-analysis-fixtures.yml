@@ -263,7 +263,7 @@ jobs:
           if-no-files-found: error
 
   history-project-plan:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-darwin-native-batches-scribe-3ce96269-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/feature/retained-darwin-scribe-149799794284-segments'
     permissions:
       contents: read
     outputs:
@@ -345,8 +345,8 @@ jobs:
 
 
   native-prepare:
-    name: Darwin native preparation ${{ matrix.batch }} (${{ matrix.runner }}, ${{ matrix.case }})
-    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-darwin-native-batches-scribe-3ce96269-tests'
+    name: Recover Darwin batch ${{ matrix.batch }} segment ${{ matrix.segment }} (${{ matrix.runner }}, ${{ matrix.case }})
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/feature/retained-darwin-scribe-149799794284-segments'
     permissions:
       contents: read
       actions: read
@@ -359,8 +359,10 @@ jobs:
       matrix:
         runner: [macos-26]
         case: [scribe]
-        batch: [0, 1, 2, 3, 4, 5, 6, 7]
+        batch: [0]
+        segment: [0, 1]
     env:
+      HISTORY_NATIVE_SEGMENT: ${{ matrix.segment }}
       HISTORY_NATIVE_BATCH: ${{ matrix.batch }}
       HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
       PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
@@ -435,102 +437,8 @@ jobs:
         run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
       - uses: actions/upload-artifact@v6
         with:
-          name: fixed-native-input-${{ matrix.batch }}
+          name: fixed-native-segment-${{ matrix.batch }}-${{ matrix.segment }}
           path: ${{ runner.temp }}/prepared-native-batch
           if-no-files-found: error
           compression-level: 0
-          retention-days: 14
-
-  history-arm-make:
-    name: make-history-readers-fixed (${{ matrix.runner }}, ${{ matrix.case }})
-    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.native-prepare.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-darwin-native-batches-scribe-3ce96269-tests'
-    permissions:
-      contents: read
-      actions: read
-    needs: [history-project-plan, native-prepare]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 360
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-26]
-        case: [scribe]
-    env:
-      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
-      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
-      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
-      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
-      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
-      HISTORY_STRICT_CASE: ${{ matrix.case }}
-      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.sha }}
-          path: observer
-          sparse-checkout: .github/fixtures/make-history-readers-fixed
-          persist-credentials: false
-      - name: Download the plan from this workflow run
-        uses: actions/download-artifact@v8
-        with:
-          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
-          path: ${{ runner.temp }}/fixed-original-plan
-          merge-multiple: true
-          digest-mismatch: error
-      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
-      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Set the shared real ordinary baseline
-        env:
-          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
-        run: |
-          git fetch --no-tags --depth=2 origin "$BASELINE"
-          git update-ref refs/remotes/origin/dev "$BASELINE"
-      - uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: '2026.11.12'
-          cache: false
-          env: false
-          install: false
-      - uses: actions/setup-python@v6
-        if: runner.os == 'macOS'
-        with:
-          python-version: '3.13'
-      - name: Provision the pinned Lean toolchain
-        run: |
-          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Bind the report producer to the fixed historical source
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16394239395" |
-            jq -e '.id == 16394239395 and .expired == false and .workflow_run.id == 48456792095 and .workflow_run.head_sha == "108c42f46e971d95cf2d0940966d23059c92f4f8" and .workflow_run.repository_id == 1296799024 and .workflow_run.head_repository_id == 1296799024 and .digest == "sha256:cb96702158e94c114234ea1a4ec48040dd657c6b77391ae56088643b58d9f3a7" and .size_in_bytes == 4044208994'
-      - name: Download the authenticated report inputs
-        uses: actions/download-artifact@v8
-        with:
-          artifact-ids: 16394239395
-          run-id: 48456792095
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: ${{ runner.temp }}/previous-preparation
-          digest-mismatch: error
-      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
-      - name: Run the public default with the ordinary environment
-        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
-      - uses: actions/upload-artifact@v6
-        if: always()
-        with:
-          name: make-history-readers-fixed-${{ matrix.runner }}-${{ matrix.case }}
-          path: ${{ runner.temp }}/fixed-prefetch-result
-          if-no-files-found: error
           retention-days: 14
