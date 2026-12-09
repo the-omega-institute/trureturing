@@ -403,7 +403,6 @@ theorem exact_margins (n : Fin 7) :
   have mem_cumulative (n : Fin 7) (v : Space) :
       v ∈ orbit n ↔ v ∈ cumulative n := by
     rw [cumulative_orbit n, List.mem_toFinset]
-
   have margin_one : margin 1 = -1 / Real.sqrt 2 := by
     let v := point 1 0 1
     have hn : ‖v‖ = Real.sqrt 2 := early_norm _ _ (by norm_num [v, norm_point])
@@ -419,7 +418,6 @@ theorem exact_margins (n : Fin 7) :
         ((mem_cumulative 1 _).2 (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat]))
       norm_num [v, north, inner_eq, norm_point] at h₁ h₂ ⊢
       linarith
-
   have margin_two : margin 2 = -1 / Real.sqrt (5 - 2*d) := by
     let v := point 1 b 1
     have hn : ‖v‖ ^ 2 = 5 - 2*d := by
@@ -447,7 +445,6 @@ theorem exact_margins (n : Fin 7) :
       have he₂ := congrArg (fun t : ℝ => t * u 1) hab
       nlinarith only [hz, mul_le_mul_of_nonneg_left hx hp,
         mul_le_mul_of_nonneg_left ha hp, he₁, he₂]
-
   have margin_three : margin 3 = -1 / Real.sqrt (5 + 2*d) := by
     let v := point 1 1 (1+d)
     have hn : ‖v‖ ^ 2 = 5 + 2*d := by dsimp only [v]; rw [norm_point]; nlinarith only [d_sq]
@@ -473,7 +470,6 @@ theorem exact_margins (n : Fin 7) :
       have he₂ := congrArg (fun t : ℝ => t * u 2) hab
       nlinarith only [hx, mul_le_mul_of_nonneg_left hy hp,
         mul_le_mul_of_nonneg_left ha hp, he₁, he₂]
-
   have margin_four : margin 4 = 0 := by
     apply margin_eq_of_bounds
     · intro u _
@@ -491,11 +487,9 @@ theorem exact_margins (n : Fin 7) :
         norm_num [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat, north] at hs
         rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
           norm_num [inner_eq] <;> linarith only [two_a, d_pos]
-
   have polar_row {n : Fin 7} {v s : Space} (h : Polar n v)
       (hs : s ∈ cumulative n) : inner ℝ v s ≤ 1 :=
     h s ((mem_cumulative n s).2 hs)
-
   have polar_five_bound (v : Space) (hv : Polar 5 v) : ‖v‖ ^ 2 ≤ 7 := by
     let x := v 0
     let y := v 1
@@ -555,7 +549,6 @@ theorem exact_margins (n : Fin 7) :
       have hxs := pow_le_pow_left₀ (abs_nonneg _) hxy 2
       rw [sq_abs] at hxs
       nlinarith only [hxs, hzs, hy2, d_sq]
-
   have polar_six_bound (v : Space) (hv : Polar 6 v) : ‖v‖ ^ 2 ≤ 5 - 2*d := by
     let x := v 0
     let y := v 1
@@ -619,7 +612,6 @@ theorem exact_margins (n : Fin 7) :
     rw [norm_sq]
     change x^2 + y^2 + z^2 ≤ 5 - 2*d
     linarith
-
   have margin_five : margin 5 = 1 / Real.sqrt 7 := by
     let v := point b 1 (-1-d)
     have hv : ‖v‖ ^ 2 = 7 := by dsimp only [v]; rw [norm_point]; unfold b; nlinarith only [d_sq]
@@ -633,10 +625,13 @@ theorem exact_margins (n : Fin 7) :
       rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
         norm_num [v, north, inner_eq, b] <;>
         nlinarith only [two_a, a_mul_d, d_lower, d_upper]
-
   have margin_six : margin 6 = 1 / Real.sqrt (5 - 2*d) := by
     let v := point (-1) b (-1)
-    have hv : ‖v‖ ^ 2 = 5 - 2*d := by dsimp only [v]; rw [norm_point]; unfold b; nlinarith only [d_sq]
+    have hv : ‖v‖ ^ 2 = 5 - 2*d := by
+      dsimp only [v]
+      rw [norm_point]
+      unfold b
+      nlinarith only [d_sq]
     rw [← early_norm _ _ hv]
     apply polar_certificate _ _ (by nlinarith only [hv, norm_nonneg v, d_upper])
     · intro w hw
@@ -649,7 +644,6 @@ theorem exact_margins (n : Fin 7) :
         rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
         norm_num [v, north, inner_eq, b] <;>
         nlinarith only [two_a, a_mul_d, d_lower, d_upper]
-
   fin_cases n
   · exact margin_zero
   · exact margin_one
