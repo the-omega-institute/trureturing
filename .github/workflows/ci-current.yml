@@ -611,6 +611,10 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
+          if [[ -f Meta/registered-check-materials/mise.toml ]]; then
+            selector=$(mise -q -C Meta/registered-check-materials exec http:trureturing-ci-check -- /usr/bin/which trureturing-ci-check)
+            export TRURETURING_CHECK_MATERIALS="$selector"
+          fi
           admission=$(mise -q -C Meta/current-admission exec http:trureturing-admission -- /usr/bin/which trureturing-admission)
           scribe=$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- /usr/bin/which trureturing-scribe)
           program=$(mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
