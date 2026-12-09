@@ -16,7 +16,9 @@ triage: anchor
 
 ## Verified locator
 
-ArXiv version 1, §1, Question 1.7, p. 4. https://arxiv.org/abs/2612.13221v1
+- DOI: https://doi.org/10.48550/arXiv.2612.13221
+- URL: https://arxiv.org/abs/2612.13221v1
+- Location: §1, Question 1.7, p. 4.
 
 ## Scope
 
