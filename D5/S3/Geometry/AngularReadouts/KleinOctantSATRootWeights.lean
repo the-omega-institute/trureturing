@@ -17,7 +17,7 @@ open KleinOctantThirdsLink KleinOctantFullClauseSum TernarySupportTransfer
 variable {c n m t : ℕ} {R : Type*} [CommSemiring R]
 
 /-- Put weights on low bits of the first physical root numerator. -/
-def lowWeights (m t : ℕ) (W : Fin t → Bool → R) : Weight m t R := fun i j h v =>
+def lowWeights {S : Type*} [One S] (m t : ℕ) (W : Fin t → Bool → S) : Weight m t S := fun i j h v =>
   if i=0 ∧ j=coord 4 0 then if h' : h.val<t then W ⟨h.val,h'⟩ v else 1 else 1
 
 private theorem low_term (s : Clauses m t) (p : Fin (m+1) → Bool) (x : Bits t)
@@ -46,7 +46,7 @@ private theorem low_term (s : Clauses m t) (p : Fin (m+1) → Bool) (x : Bits t)
     ((num t (encode s p x) 0 (coord 4 0)).testBit h.val))).trans ?_
   simp [lowWeights,Fin.natAdd,Fin.castAdd,digit]
 
-def pairedWeights (W : Fin n → Bool → R) (t : Fin (n*2+1)) (v : Bool) :=
+def pairedWeights {S : Type*} [One S] (W : Fin n → Bool → S) (t : Fin (n*2+1)) (v : Bool) :=
   match (vars n).symm t with
   | .inl (j,true) => W j v
   | _ => 1
@@ -98,7 +98,7 @@ theorem factor (f : Matrix c n) (W : Fin n → Bool → R) :
   rw [(splitSlots f).sum_comp F,Fintype.sum_prod_type]
   simp only [F,←Finset.mul_sum,←Fintype.prod_sum,←Finset.sum_mul,Fintype.sum_bool,add_comm]
 
-def pinUnused (f : Matrix c n) (W : Used f → Bool → R) (j : Fin n) (v : Bool) :=
+def pinUnused {S : Type*} [Zero S] [One S] (f : Matrix c n) (W : Used f → Bool → S) (j : Fin n) (v : Bool) :=
   if hj : occurs f j then W ⟨j,hj⟩ v else if v then 0 else 1
 
 /-- The physical projection with zero weight on unused true bits recovers the supported enumerator. -/
