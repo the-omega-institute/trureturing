@@ -1,3 +1,10 @@
+/- GID: D5/S3/Quantum/Recovery/ProjectiveTwist/QubitPivot
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Recovery/ProjectiveTwist/QubitPivot
+   mirror-E: none(waiver:physical-qubit-bloch-phase-pivot)
+   anchors: []
+   utility: none
+   digest: Mixed Bloch minors transport all oriented triangles from one physical pivot, with a planar zero branch and an explicit nonphysical countercontrol. -/
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
@@ -217,8 +224,5 @@ theorem full_triangle_readout {ι : Type*} (u v : ι → Spinor)
       rw [planar_noOrientation _ _ (hm J) ha, planar_noOrientation _ _ hvm hva]
     · exact compare_onePivot _ _ _ _ hA (congrArg Matrix.det (E A J)) ha hi
 
-#print axioms full_triangle_readout
-#print axioms pivot_noAmplification
-#print axioms wedge_adapter
 end
 end D5.S3.Quantum.Recovery.ProjectiveTwist.QubitPivot
