@@ -1,0 +1,9 @@
+{
+  "base": "76a0c26402ed3cb4cca6519021aa2cf854bf71da",
+  "target": "integration-worktree-explicit-51670c6e56db",
+  "candidate": "8ee28d8a4f7ae504ca62a93227c76dcb7025368c",
+  "source": "d78635cb748ec8ecd50604cca555bef68454eac3",
+  "previous": "5a85a0bef872d21c608580e96c8990cfbdfb718f",
+  "profile": "Meta/worktree-explicit/source/mise.toml",
+  "tool": "cargo:chrono-harness/chrono-harness-worktree"
+}
