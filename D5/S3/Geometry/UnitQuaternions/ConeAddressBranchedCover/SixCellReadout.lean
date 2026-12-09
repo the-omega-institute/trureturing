@@ -75,20 +75,6 @@ theorem address_masses_frame_invariant (ρ : StateMatrix) (p : Equiv.Perm Corner
   simp only [Function.comp_def, Equiv.sum_comp]
 
 
-theorem denominator_is_trace (ρ : StateMatrix) :
-    denominator ρ = ((ρᴴ * ρ).trace).re := by
-  unfold denominator rawWeight Matrix.trace
-  rw [Fintype.sum_prod_type, Finset.sum_comm]
-  change (∑ j : Address, ∑ i : Address, Complex.normSq (ρ i j)) =
-    Complex.reAddGroupHom (∑ j : Address, (ρᴴ * ρ) j j)
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, map_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  apply Finset.sum_congr rfl
-  intro i _
-  change Complex.normSq (ρ i j) = (star (ρ i j) * ρ i j).re
-  rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re]
-
 theorem denominator_positive (ρ : StateMatrix) (nonzero : ρ ≠ 0) :
     0 < denominator ρ := by
   have someEntry : ∃ a b, ρ a b ≠ 0 := by
