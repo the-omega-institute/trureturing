@@ -28,7 +28,7 @@ theorem fits_window {k : ℕ} (l : Link k) : Fits (frames k) (window l) := by
     omega
   exact ⟨(min_le_left ..).trans (le_max_left ..),max_le (bound _) (bound _)⟩
 
-private theorem selectedMark {k : ℕ} (σ : Equiv.Perm (Fin k)) (u : Cell k) :
+theorem selectedMark {k : ℕ} (σ : Equiv.Perm (Fin k)) (u : Cell k) :
     PlaneGraphTape.pref (tape (symbols σ)) (markPos u)=bitColor (decide (u.1=σ u.2)) := by
   have mark := (values (symbols σ) (accepted σ).1 u.1.isLt u.2.isLt
     (show 0<2 by decide) (show 1<3 by decide)).1
@@ -57,10 +57,12 @@ theorem extra_tests {k : ℕ} (σ : Equiv.Perm (Fin k)) (L : List (Link k)) :
   apply forall_congr'; intro _
   simpa only [SlotCompletion.tests,List.forall_mem_singleton] using link_test σ l
 
-def Linked {k : ℕ} (E : Fin k → Fin k → Bool) (L : List (Link k)) (p : Ray) :=
+def WithWindows {k : ℕ} (E : Fin k → Fin k → Bool) (ws : List Window) (p : Ray) :=
   p≤UnitSlabRecords.box (frames k) ∧ ∃ f : Fin (frames k) → Gate,
-    p=address 0 (List.ofFn f) ∧ SlotCompletion.tests (List.ofFn f) (windows k++L.map window) ∧
+    p=address 0 (List.ofFn f) ∧ SlotCompletion.tests (List.ofFn f) (windows k++ws) ∧
     (∀ t, nativeLabel t (f t)≠.zero) ∧ permits (matrixMask E) f
+
+def Linked {k : ℕ} (E : Fin k → Fin k → Bool) (L : List (Link k)) := WithWindows E (L.map window)
 
 private theorem stream_eq {k : ℕ} {σ : Equiv.Perm (Fin k)} {f : Fin (frames k) → Gate}
     (h : point σ=address 0 (List.ofFn f)) : tape (symbols σ)=List.ofFn f := by
@@ -71,21 +73,25 @@ private theorem stream_eq {k : ℕ} {σ : Equiv.Perm (Fin k)} {f : Fin (frames k
   rw [lens,h,SparseEdgeSlotColoring.read_address] at raw
   exact (Option.some.inj raw).symm
 
-theorem linked_iff {k : ℕ} (E : Fin k → Fin k → Bool) (L : List (Link k)) (p : Ray) :
-    Linked E L p ↔ ∃ σ : Equiv.Perm (Fin k), point σ=p ∧ (∀ j, E (σ j) j=true) ∧ Agrees L σ := by
+theorem withWindows_iff {k : ℕ} (E : Fin k → Fin k → Bool) (ws : List Window) (p : Ray) :
+    WithWindows E ws p ↔ ∃ σ : Equiv.Perm (Fin k), point σ=p ∧ (∀ j, E (σ j) j=true) ∧ SlotCompletion.tests (tape (symbols σ)) ws := by
   have tests (f : Fin (frames k) → Gate) :
-      SlotCompletion.tests (List.ofFn f) (windows k++L.map window) ↔
-      SlotCompletion.tests (List.ofFn f) (windows k) ∧ SlotCompletion.tests (List.ofFn f) (L.map window) :=
+      SlotCompletion.tests (List.ofFn f) (windows k++ws) ↔
+      SlotCompletion.tests (List.ofFn f) (windows k) ∧ SlotCompletion.tests (List.ofFn f) ws :=
     List.forall_mem_append
   constructor
   · rintro ⟨box,f,rfl,w,base,mask⟩
     obtain ⟨old,extra⟩ := (tests f).mp w
     obtain ⟨σ,eq,ok⟩ := (feasible_iff _ _).mp ⟨box,f,rfl,old,base,mask⟩
-    exact ⟨σ,eq,(matrix_permits ..).mp ok,(extra_tests ..).mp ((stream_eq eq).symm ▸ extra)⟩
+    exact ⟨σ,eq,(matrix_permits ..).mp ok,(stream_eq eq).symm ▸ extra⟩
   · rintro ⟨σ,rfl,ed,agree⟩
     have yes := (feasible_iff (matrixMask E) (point σ)).mpr ⟨σ,rfl,(matrix_permits ..).mpr ed⟩
     obtain ⟨box,f,eq,old,base,mask⟩ := yes
-    exact ⟨box,f,eq,(tests f).mpr ⟨old,stream_eq eq ▸ (extra_tests ..).mpr agree⟩,base,mask⟩
+    exact ⟨box,f,eq,(tests f).mpr ⟨old,stream_eq eq ▸ agree⟩,base,mask⟩
+
+theorem linked_iff {k : ℕ} (E : Fin k → Fin k → Bool) (L : List (Link k)) (p : Ray) :
+    Linked E L p ↔ ∃ σ : Equiv.Perm (Fin k), point σ=p ∧ (∀ j, E (σ j) j=true) ∧ Agrees L σ := by
+  simp only [Linked,withWindows_iff,extra_tests]
 
 /-- A certificate gives one row per column. Distinctness, permitted edges and the link list
     can all be checked directly without constructing the geometric point. -/
