@@ -82,7 +82,11 @@ def run(label, command):
 
 revision=git('rev-parse','HEAD')
 assert revision==expected and git('status','--porcelain')==''
-assert not any(Path(name).exists() for name in ['tools','.lake',str(cache)])
+assert not any(Path(name).exists() for name in ['tools',str(cache)])
+external = list(Path('.lake/packages/mathlib').rglob('*.olean'))
+assert not list(Path('.lake/build').rglob('*.olean')) and not list(Path('Reg/.lake/build').rglob('*.olean'))
+(out/'external-dependencies.json').write_text(json.dumps(dict(mathlib_oleans=len(external), project_oleans=0)))
+
 assert all(key not in os.environ for key in env_keys)
 assert git('rev-parse','origin/dev')==config['base']
 assert (case=='historical')==Path(lock).is_file()
