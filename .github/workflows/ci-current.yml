@@ -611,7 +611,10 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
-          if [[ ! -f Meta/tools-release.json ]]; then
+          route=$(MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+            mise -q -C Meta/source-tool-route exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" \
+            chrono-ci source-tool-route Meta/tools-release.json --exact true)
+          if [[ "$route" == route=historical ]]; then
             admission=$(mise -q -C Meta/current-admission exec http:trureturing-admission -- /usr/bin/which trureturing-admission)
             scribe=$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- /usr/bin/which trureturing-scribe)
             program=$(mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
