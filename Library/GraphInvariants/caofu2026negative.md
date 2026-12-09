@@ -14,7 +14,7 @@ triage: anchor
 
 # Cao and Fu: signed forest fibres
 
-The source is arXiv:2610.36749v1, released 2026-10-27, Lemma 3.2 and its proof.
+The source is arXiv:2610.36749v1, Lemma 3.2 and its proof.
 The paper is distributed under CC BY 4.0. This note paraphrases the fixed-forest argument.
 
 For a fixed forest whose components contain at most one marked vertex, a component
@@ -29,3 +29,8 @@ successor map.
 acyclic simple graph and every marked set, including the empty carrier. Its fibre
 consists of actual Option-valued functions with unrestricted indegree. The theorem
 does not assert the full bipartite enumeration or negative edge correlation.
+
+## Verified locator
+
+- DOI: https://doi.org/10.48550/arXiv.2610.36749
+- Source version: https://arxiv.org/abs/2610.36749v1
