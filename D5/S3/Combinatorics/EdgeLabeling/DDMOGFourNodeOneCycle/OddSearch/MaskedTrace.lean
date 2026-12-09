@@ -31,9 +31,101 @@ private def maskedWeight : List ((ℕ × ℕ) × ℤ) → ℕ → ℤ
     else maskedWeight rest b
 
 -- Bits 2 through 15 encode the labels available after the initial label 1.
-private def maskedTrace (assigned : List ((ℕ × ℕ) × ℤ)) : Bool :=
+private def directMaskedTrace (assigned : List ((ℕ × ℕ) × ℤ)) : Bool :=
   (List.range' 2 14).any fun b =>
     traceBits (maskedWeight assigned) 13 1 b (65532 ^^^ 2 ^ b)
+
+-- For labels 0 through 15, store signed weights plus 16 in base 32.
+-- Each transition then reads its weight with one natural-number shift.
+private def packWeightDigits (f : ℕ → ℕ) (start : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => f start + 32 * packWeightDigits f (start + 1) n
+
+private def weightDigit (p b : ℕ) := (p >>> (5 * b)) % 32
+
+private theorem weightDigit_succ (p b : ℕ) : weightDigit p (b + 1) = weightDigit (p / 32) b := by
+  simp only [weightDigit, Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul]
+  rw [Nat.mul_succ, Nat.pow_add, Nat.mul_comm (2 ^ _) (2 ^ 5)]
+
+private theorem weightDigit_pack (f : ℕ → ℕ) (small : ∀ b, f b < 32) (start n i : ℕ) (hi : i < n) :
+    weightDigit (packWeightDigits f start n) i = f (start + i) := by
+  induction n generalizing start i with
+  | zero => omega
+  | succ n ih =>
+    cases i with
+    | zero =>
+      simp only [weightDigit, Nat.mul_zero, Nat.shiftRight_zero, packWeightDigits, Nat.add_zero]
+      have h := small start
+      omega
+    | succ i =>
+      rw [weightDigit_succ, packWeightDigits]
+      have h := small start
+      have eq : (f start + 32 * packWeightDigits f (start + 1) n) / 32 = packWeightDigits f (start + 1) n := by omega
+      rw [eq, ih _ _ (by omega)]
+      congr 1
+      omega
+
+private def weightsFitDigits (xs : List ((ℕ × ℕ) × ℤ)) :=
+  xs.all fun c => decide (-15 ≤ c.2 ∧ c.2 ≤ 15)
+
+private theorem maskedWeight_bounds {xs : List ((ℕ × ℕ) × ℤ)} (small : weightsFitDigits xs = true) (b : ℕ) :
+    -15 ≤ maskedWeight xs b ∧ maskedWeight xs b ≤ 15 := by
+  induction xs with
+  | nil => simp [maskedWeight]
+  | cons x xs ih =>
+    rcases x with ⟨⟨plus, minus⟩, w⟩
+    simp only [weightsFitDigits, List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at small
+    have tail := ih small.2
+    simp only [maskedWeight]
+    split
+    · exact small.1
+    · split
+      · omega
+      · exact tail
+
+private def nextPacked (packed : ℕ) (w : ℕ → ℤ) (a b : ℕ) : ℕ :=
+  if b < 16 then a + 16 - weightDigit packed b
+  else ((a : ℤ) - w b).toNat
+
+private def tracePacked (table : ℕ) (w : ℕ → ℤ) : ℕ → ℕ → ℕ → ℕ → Bool
+  | 0, _, _, _ => true
+  | fuel + 1, a, b, unused =>
+    let next := nextPacked table w a b
+    if unused.testBit next then tracePacked table w fuel b next (unused ^^^ (1 <<< next))
+    else false
+
+private theorem tracePacked_eq (w : ℕ → ℤ) (h : ∀ b, -15 ≤ w b ∧ w b ≤ 15)
+    (fuel a b unused : ℕ) :
+    tracePacked (packWeightDigits (fun i => (w i + 16).toNat) 0 16) w fuel a b unused = traceBits w fuel a b unused := by
+  have hn (a b : ℕ) : nextPacked (packWeightDigits (fun i => (w i + 16).toNat) 0 16) w a b = ((a : ℤ) - w b).toNat := by
+    unfold nextPacked
+    split
+    · rename_i hb
+      rw [weightDigit_pack _ (fun i => by have := h i; omega) _ _ _ hb]
+      simp only [Nat.zero_add]
+      have := h b
+      omega
+    · rfl
+  induction fuel generalizing a b unused with
+  | zero => rfl
+  | succ fuel ih =>
+    simp only [tracePacked, traceBits, hn, Nat.shiftLeft_eq, Nat.one_mul]
+    split <;> simp_all
+
+private def maskedTrace (assigned : List ((ℕ × ℕ) × ℤ)) : Bool :=
+  if weightsFitDigits assigned then
+    let w := maskedWeight assigned
+    let table := packWeightDigits (fun i => (w i + 16).toNat) 0 16
+    (List.range' 2 14).any fun b => tracePacked table w 13 1 b (65532 ^^^ (1 <<< b))
+  else directMaskedTrace assigned
+
+private theorem maskedTrace_eq_direct (assigned : List ((ℕ × ℕ) × ℤ)) :
+    maskedTrace assigned = directMaskedTrace assigned := by
+  unfold maskedTrace
+  split
+  · rename_i h
+    simp only [directMaskedTrace, tracePacked_eq _ (maskedWeight_bounds h), Nat.shiftLeft_eq, Nat.one_mul]
+  · rfl
 
 -- The masks in the second list are precomputed in split order.
 private def assignMasked : List Split → List (ℕ × ℕ) → List ℕ →
@@ -99,9 +191,10 @@ private theorem maskedWeight_eq (assigned : List (Split × ℤ)) :
 
 private theorem maskedTrace_eq (assigned : List (Split × ℤ)) :
     maskedTrace (encodeAssigned assigned) = canTrace 15 assigned := by
+  rw [maskedTrace_eq_direct]
   calc
-    maskedTrace (encodeAssigned assigned) = canTraceBits assigned := by
-      simp only [maskedTrace, canTraceBits, maskedWeight_eq]
+    directMaskedTrace (encodeAssigned assigned) = canTraceBits assigned := by
+      simp only [directMaskedTrace, canTraceBits, maskedWeight_eq]
     _ = canTrace 15 assigned := canTraceBits_eq assigned
 
 private theorem assignMasked_eq (ss : List Split) (available : List ℕ)
