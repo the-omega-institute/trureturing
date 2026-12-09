@@ -1,0 +1,72 @@
+{
+  "lane": "ordinary",
+  "base": "99418f0d4bb6a91d7984bcd6e3e2a836989d1f4f",
+  "candidate": "84f44b70dd4cbfc03165cae86b49b801f28680c5",
+  "retired": "2890a9723e7ab60c89efd31bf3616090aacaea7b",
+  "members": {
+    "tools/TOWER.yaml": "f57ac9f9a12cea2bc273c6c32e1ea2938bb80c45173bd6972d155128bd42cf1d"
+  },
+  "trees": {
+    "99418f0d4bb6a91d7984bcd6e3e2a836989d1f4f": "37f9fc96619e45ac6973a05297395ce39f7412b5",
+    "84f44b70dd4cbfc03165cae86b49b801f28680c5": "2d18804a83863b0c885343739fa3d3adf5931fe3",
+    "2890a9723e7ab60c89efd31bf3616090aacaea7b": "8de12db5a07f5d6c329a585ed7f2b0f42b3f04c0"
+  },
+  "original": "cca0a8d8158be96a7637cb4c0efd685cf4d2f04c3f1dd071c123f6dd4a88433d",
+  "selected": "0d79ad42ee118a9d95305a8c3974f0b6cb04ffc1c33f7b3b3896389465bcaa6f",
+  "no_binding": "e6de479452637fbdd643157fb9cc64df05f4def9d971976cd45ba5c5948ae327",
+  "profile": "Meta/filemap-producer/mise.toml",
+  "key": "TRURETURING_FILEMAP_ADMISSION_TOWER_SHA256",
+  "release": {
+    "tag": "ci-check-v0.1.0-alpha.78.pr.243",
+    "source": "90544ebb12a5bd85484481bd4ac87e02fe816b85",
+    "release": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/ci-check-v0.1.0-alpha.78.pr.243",
+    "files": {
+      "linux-x86_64": {
+        "asset": "trureturing-ci-check-linux-x86_64.tar.gz",
+        "sha256": "9d208ab169f63a4e4432dcc515221cf9e563fa508a49d6305dac0f710675b70a",
+        "binary_sha256": "4dcca570d2a4efd078de356c7ca0734ea6e6087e371ef707ade3e693ca97de5d",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48293365791/job/148266318072",
+        "artifact": 16278908168,
+        "archive": "sha256:478bfe6e314ee83a05b56dcbc4fb30937b87419adc57c9662257fc92c9156d14",
+        "log_sha256": "c25df3a846cd7d09cc0be3fd5aeb3ba0b98ccc836feb17c02d588343ad2611e5",
+        "proofs": [
+          49
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.78.pr.243/trureturing-ci-check-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "asset": "trureturing-ci-check-linux-aarch64.tar.gz",
+        "sha256": "07d64dd46c897cb450644de5e376740e909a22bda0ddbdb9082645c56358e0bd",
+        "binary_sha256": "f7b220f5d9c17c3bfa11294ee00d14bc4884678191ab187c2f4838a8b1fdb1eb",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48293365791/job/148266317379",
+        "artifact": 16278682219,
+        "archive": "sha256:4b26551aa38eb89dc390d4cc31f1d3f2e7691a297ed38eeb2c28e43e32aa7d33",
+        "log_sha256": "853cb5c3975071c3ca8d13c648479a44a33820117c617012f83b75f8084aa557",
+        "proofs": [],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.78.pr.243/trureturing-ci-check-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "asset": "trureturing-ci-check-macos-aarch64.tar.gz",
+        "sha256": "6092a5f499a14b74c5cde8c29fd9d9cd8720a99c65ed6d4f1d144890eeb3d699",
+        "binary_sha256": "36a475620d005bed248c2a25bd25215088cdc7dd4bc205404d79099ed01cd68e",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48293365791/job/148266317992",
+        "artifact": 16277393458,
+        "archive": "sha256:2fe540c275944a73447084a814656248a6bccaa01212c1697a90068b0151c2aa",
+        "log_sha256": "723da1081e49aab7a809b868d35ab09fde1d3d3bc3ab4a4be459f12ec5452fde",
+        "proofs": [
+          49
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.78.pr.243/trureturing-ci-check-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48293365791",
+    "harness": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48293365605"
+  },
+  "aggregate": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "target": "dev"
+}
