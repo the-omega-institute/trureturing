@@ -150,18 +150,11 @@ noncomputable def orderIsoOfCovers {α β : Type*} [PartialOrder α] [PartialOrd
   classical
   letI : LocallyFiniteOrder α := LocallyFiniteOrder.ofFiniteIcc (fun _ _ => Set.toFinite _)
   letI : LocallyFiniteOrder β := LocallyFiniteOrder.ofFiniteIcc (fun _ _ => Set.toFinite _)
-  refine { toEquiv := f, map_rel_iff' := ?_ }
-  intro x y
-  constructor
-  · intro h
-    exact le_iff_reflTransGen_covBy.mpr (by
-      simpa only [Function.onFun, Equiv.symm_apply_apply] using
-        Relation.ReflTransGen.lift f.symm
-          (fun a b hab => (hf (f.symm a) (f.symm b)).mp (by simpa using hab))
-          (f x) (f y) (le_iff_reflTransGen_covBy.mp h))
-  · intro h
-    exact le_iff_reflTransGen_covBy.mpr
-      (Relation.ReflTransGen.lift f (fun a b hab => (hf a b).mpr hab) x y
-        (le_iff_reflTransGen_covBy.mp h))
+  refine f.toOrderIso ((monotone_iff_forall_covBy f).mpr ?_)
+    ((monotone_iff_forall_covBy f.symm).mpr ?_)
+  · intro a b hab
+    exact ((hf a b).mpr hab).le
+  · intro a b hab
+    exact ((hf (f.symm a) (f.symm b)).mp (by simpa only [Equiv.apply_symm_apply] using hab)).le
 
 end ClarkeDavisHigashitani
