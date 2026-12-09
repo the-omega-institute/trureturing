@@ -7,8 +7,10 @@
    digest: Single-cut realizability and the eight-mode coordinate and Walsh composition. -/
 
 import D5.S3.Observer.Conditioning.UnreadStateOrthogonalProjection
+import D5.S3.Quantum.Foundation.FiniteKrausChannel
 import D5.S3.Quantum.Foundation.FiniteStateChannel
 import D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination
+import Mathlib.LinearAlgebra.Center
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Tactic
@@ -619,6 +621,206 @@ theorem walsh_eight_channel_and_choi :
   · exact flat_choi_rank walshBasis is_unitary exact_flat
   · intro i j k l
     simpa using branch_hilbert_schmidt walshBasis is_unitary exact_flat i j k l
+
+end
+
+section
+
+open D5.S3.Observer.Conditioning
+
+variable {n a b : Type*} [Fintype n] [DecidableEq n] [Fintype a] [Fintype b]
+  {R : a → Matrix n n ℂ} {S : b → Matrix n n ℂ}
+
+private theorem scalar_on_port (hR : IsRecordMeasurement R) (hS : IsRecordMeasurement S)
+    (same : ∀ v, unreadState R (ray v) = unreadState S (ray v)) (i : a) (j : b) :
+    ∃ c : ℂ, S j * R i = c • R i := by
+  classical
+  let V := LinearMap.range (R i).mulVecLin
+  have eigen (v : n → ℂ) (hv : v ∈ V) : ∃ c : ℂ, S j *ᵥ v = c • v := by
+    obtain ⟨w,rfl⟩ := hv
+    apply ray_eigen
+    apply fixed_commutes hS (ray (R i *ᵥ w)) _ j
+    rw [← same, ray_of_port hR i w]
+  let T : V →ₗ[ℂ] V := (S j).mulVecLin.restrict fun v hv => by
+    obtain ⟨c,hc⟩ := eigen v hv
+    change S j *ᵥ v ∈ V
+    rw [hc]
+    exact V.smul_mem c hv
+  have dependent (v : V) : ¬ LinearIndependent ℂ ![v,T v] := by
+    obtain ⟨c,hc⟩ := eigen v.1 v.2
+    have sameVector : T v = c • v := Subtype.ext hc
+    rw [sameVector]
+    intro independent
+    have relation : (-c) • v + (1 : ℂ) • (c • v) = 0 := by
+      rw [one_smul, ← add_smul, neg_add_cancel, zero_smul]
+    exact one_ne_zero ((LinearIndependent.pair_iff.mp independent) (-c) 1 relation).2
+  obtain ⟨c,hc⟩ := LinearMap.exists_eq_smul_id_of_forall_notLinearIndependent dependent
+  refine ⟨c,Matrix.ext_of_mulVec_single fun k => ?_⟩
+  let v : V := ⟨R i *ᵥ Pi.single k 1, ⟨Pi.single k 1,rfl⟩⟩
+  have eq := congrArg (fun f : V →ₗ[ℂ] V => (f v).1) hc
+  change (S j *ᵥ (R i *ᵥ Pi.single k 1)) = c • (R i *ᵥ Pi.single k 1) at eq
+  simpa only [Matrix.mulVec_mulVec, Matrix.smul_mulVec] using eq
+
+private theorem return_port_or_zero (hR : IsRecordMeasurement R) (hS : IsRecordMeasurement S)
+    (same : ∀ v, unreadState R (ray v) = unreadState S (ray v)) (i : a) (j : b) :
+    S j * R i = 0 ∨ S j * R i = R i := by
+  obtain ⟨c,hc⟩ := scalar_on_port hR hS same i j
+  by_cases zero : R i = 0
+  · exact Or.inl (by rw [zero,mul_zero])
+  have square : (c*c) • R i = c • R i := calc
+    _ = S j * (S j * R i) := by rw [hc, Matrix.mul_smul, hc, smul_smul]
+    _ = _ := by rw [← mul_assoc, hS.idempotent, hc]
+  have scalar : c*c - c = 0 := by
+    have vanish : (c*c-c) • R i = 0 := by rw [sub_smul,square,sub_self]
+    exact (smul_eq_zero.mp vanish).resolve_right zero
+  have roots : c = 0 ∨ c = 1 := by
+    have factor : c * (c-1) = 0 := by rw [mul_sub, mul_one, scalar]
+    exact (mul_eq_zero.mp factor).imp id sub_eq_zero.mp
+  rcases roots with rfl | rfl
+  · exact Or.inl (by simpa using hc)
+  · exact Or.inr (by simpa using hc)
+
+private theorem port_is_present (hR : IsRecordMeasurement R) (hS : IsRecordMeasurement S)
+    (same : ∀ v, unreadState R (ray v) = unreadState S (ray v))
+    (i : a) (nonzero : R i ≠ 0) :
+    ∃ j, S j = R i := by
+  classical
+  have present : ∃ j, S j * R i ≠ 0 := by
+    by_contra! all_zero
+    apply nonzero
+    calc
+      R i = (∑ j, S j) * R i := by rw [hS.complete,one_mul]
+      _ = 0 := by rw [Matrix.sum_mul]; simp [all_zero]
+  obtain ⟨j,hj⟩ := present
+  have product := (return_port_or_zero hR hS same i j).resolve_left hj
+  have reverse : R i * S j = R i := by
+    have transposed := congrArg Matrix.conjTranspose product
+    have left : (R i)ᴴ = R i := hR.selfAdjoint i
+    have right : (S j)ᴴ = S j := hS.selfAdjoint j
+    simpa only [Matrix.conjTranspose_mul, left, right] using transposed
+  have nonzero' : R i * S j ≠ 0 := reverse.symm ▸ nonzero
+  have other := (return_port_or_zero hS hR (fun v => (same v).symm) j i).resolve_left nonzero'
+  exact ⟨j, other.symm.trans reverse⟩
+
+private theorem nonzero_ports_injective (hR : IsRecordMeasurement R)
+    {i j : a} (hi : R i ≠ 0) (same : R i = R j) : i = j := by
+  by_contra different
+  have disjoint := hR.orthogonal i j different
+  rw [← same,hR.idempotent] at disjoint
+  exact hi disjoint
+
+/-- Equality on all pure rays determines every nonzero port, up to relabeling. -/
+private theorem match_nonzero_ports (hR : IsRecordMeasurement R) (hS : IsRecordMeasurement S)
+    (same : ∀ v, unreadState R (ray v) = unreadState S (ray v)) :
+    ∃ e : {i : a // R i ≠ 0} ≃ {j : b // S j ≠ 0}, ∀ i, S (e i).1 = R i.1 := by
+  classical
+  let toPort (i : {i : a // R i ≠ 0}) : {j : b // S j ≠ 0} :=
+    ⟨(port_is_present hR hS same i.1 i.2).choose,
+      (port_is_present hR hS same i.1 i.2).choose_spec.symm ▸ i.2⟩
+  let fromPort (j : {j : b // S j ≠ 0}) : {i : a // R i ≠ 0} :=
+    ⟨(port_is_present hS hR (fun v => (same v).symm) j.1 j.2).choose,
+      (port_is_present hS hR (fun v => (same v).symm) j.1 j.2).choose_spec.symm ▸ j.2⟩
+  have fwd (i : {i : a // R i ≠ 0}) : S (toPort i).1 = R i.1 :=
+    (port_is_present hR hS same i.1 i.2).choose_spec
+  have bwd (j : {j : b // S j ≠ 0}) : R (fromPort j).1 = S j.1 :=
+    (port_is_present hS hR (fun v => (same v).symm) j.1 j.2).choose_spec
+  refine ⟨⟨toPort,fromPort,?_,?_⟩, fwd⟩
+  · intro i
+    exact Subtype.ext (nonzero_ports_injective hR (fromPort (toPort i)).2
+      ((bwd (toPort i)).trans (fwd i)))
+  · intro j
+    exact Subtype.ext (nonzero_ports_injective hS (toPort (fromPort j)).2
+      ((fwd (fromPort j)).trans (bwd j)))
+
+end
+
+section
+
+open D5.S3.Observer.Conditioning
+open D5.S3.Quantum.Foundation.FiniteStateChannel (QuantumChannel)
+open D5.S3.Quantum.Foundation.FiniteKrausChannel (finite_kraus_quantum_channel)
+
+variable {n ip iq ir : Type*} [Fintype n] [DecidableEq n]
+  [Fintype ip] [Fintype iq] [Fintype ir]
+  {P : ip → Matrix n n ℂ} {Q : iq → Matrix n n ℂ} {R : ir → Matrix n n ℂ}
+
+private theorem exists_unreadChannel (p : IsRecordMeasurement P) :
+    ∃ C : QuantumChannel n n, ∀ X : CStarMatrix n n ℂ,
+      CStarMatrix.ofMatrix.symm (C.toCompletelyPositiveMap X) =
+        unreadState P (CStarMatrix.ofMatrix.symm X) := by
+  classical
+  have total : (∑ i, (P i)ᴴ * P i) = 1 := by
+    simp only [fun i => show (P i)ᴴ = P i from p.selfAdjoint i, p.idempotent]
+    exact p.complete
+  obtain ⟨C, action⟩ := finite_kraus_quantum_channel P total
+  refine ⟨C, fun X => ?_⟩
+  simpa [unreadState, fun i => show (P i)ᴴ = P i from p.selfAdjoint i] using
+    action (CStarMatrix.ofMatrix.symm X)
+
+/-- The Lüders pinching in the canonical completely positive trace-preserving interface. -/
+noncomputable def unreadChannel (p : IsRecordMeasurement P) : QuantumChannel n n :=
+  (exists_unreadChannel p).choose
+
+theorem unreadChannel_apply (p : IsRecordMeasurement P) (X : CStarMatrix n n ℂ) :
+    CStarMatrix.ofMatrix.symm ((unreadChannel p).toCompletelyPositiveMap X) =
+      unreadState P (CStarMatrix.ofMatrix.symm X) :=
+  (exists_unreadChannel p).choose_spec X
+
+private theorem channel_of_equal_action (C D : QuantumChannel n n)
+    (eq : ∀ X, C.toCompletelyPositiveMap X = D.toCompletelyPositiveMap X) : C = D := by
+  cases C with
+  | mk F traceF =>
+    cases D with
+    | mk G traceG =>
+      have maps : F = G := DFunLike.ext _ _ eq
+      cases maps
+      rfl
+
+/-- A single canonical Lüders channel equals the composition precisely when
+every pair of port projectors commutes. -/
+theorem single_quantum_channel_iff (p : IsRecordMeasurement P) (q : IsRecordMeasurement Q) :
+    (∃ k : ℕ, ∃ R : Fin k → Matrix n n ℂ, ∃ r : IsRecordMeasurement R,
+      (unreadChannel q).comp (unreadChannel p) = unreadChannel r) ↔
+      ∀ i j, P i * Q j = Q j * P i := by
+  classical
+  constructor
+  · rintro ⟨k,R,r,same⟩
+    apply (single_cut_iff p q).mp
+    refine ⟨k,R,r,fun X => ?_⟩
+    have action := congrArg (fun C : QuantumChannel n n =>
+      CStarMatrix.ofMatrix.symm (C.toCompletelyPositiveMap X.1)) same
+    simpa only [QuantumChannel.comp_apply, unreadChannel_apply] using action
+  · intro comm
+    let numbering := Fintype.equivFin (NonzeroPort P Q)
+    let R (i : Fin (Fintype.card (NonzeroPort P Q))) := jointNonzero P Q (numbering.symm i)
+    obtain ⟨products, action⟩ := nonzero_joint_realizes p q comm
+    have r : IsRecordMeasurement R := by
+      refine ⟨fun i => products.selfAdjoint _, fun i => products.idempotent _,
+        fun i j ne => products.orthogonal _ _ (fun eq => ne (numbering.symm.injective eq)), ?_⟩
+      change (∑ i, jointNonzero P Q (numbering.symm i)) = 1
+      rw [Equiv.sum_comp, products.complete]
+    refine ⟨_,R,r,channel_of_equal_action _ _ fun X => ?_⟩
+    apply CStarMatrix.ofMatrix.symm.injective
+    simp only [QuantumChannel.comp_apply, unreadChannel_apply, action]
+    unfold unreadState R
+    exact (Equiv.sum_comp numbering.symm _).symm
+
+/-- Every realization of the composite has exactly the nonzero product
+projectors, regardless of its indexing or its zero ports. -/
+theorem every_realizing_port (p : IsRecordMeasurement P) (q : IsRecordMeasurement Q)
+    (r : IsRecordMeasurement R)
+    (equal : ∀ X : DensityState n, unreadState Q (unreadState P (CStarMatrix.ofMatrix.symm X.1)) =
+      unreadState R (CStarMatrix.ofMatrix.symm X.1)) :
+    ∃ e : {i : ir // R i ≠ 0} ≃ NonzeroPort P Q, ∀ i, jointNonzero P Q (e i) = R i.1 := by
+  classical
+  have comm := single_cut_necessary p q r equal
+  obtain ⟨s, action⟩ := nonzero_joint_realizes p q comm
+  have pure_eq (v : n → ℂ) : unreadState R (ray v) = unreadState (jointNonzero P Q) (ray v) :=
+    (agrees_on_ray equal v).symm.trans (action (ray v))
+  obtain ⟨e, emits⟩ := match_nonzero_ports r s pure_eq
+  let forget : {j : NonzeroPort P Q // jointNonzero P Q j ≠ 0} ≃ NonzeroPort P Q :=
+    ⟨Subtype.val, fun j => ⟨j,j.2⟩, fun j => Subtype.ext rfl, fun _ => rfl⟩
+  exact ⟨e.trans forget, emits⟩
 
 end
 

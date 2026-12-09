@@ -25,15 +25,26 @@ internal sealed class UnreadProjectiveCompositionDocument : IScribeDocumentDefin
                 + "families preserve each such ray, so their projectors commute there. The port "
                 + "ranges span the whole space. In the other direction, the products of commuting "
                 + "port projections form a realizing measurement."),
+            Entry("canonical-channel", "Equality of canonical quantum channels", "single_quantum_channel_iff",
+                "A complete projector family supplies finite Kraus operators. Its canonical "
+                + "completely positive trace-preserving map acts by the same Lüders sum on every "
+                + "matrix. Equality of these canonical maps is therefore equivalent to pairwise "
+                + "commutation of the two original families."),
             Entry("joint-measurement", "The nonzero product ports", "nonzero_joint_realizes",
                 "Multiplying one projector from each cut gives a complete family when the "
                 + "projectors commute. Products that vanish contribute zero to the resolution of "
                 + "the identity and to the compressed matrix sum. Removing them gives exactly "
                 + "the nonzero ports of the realizing cut."),
+            Entry("ports-unique", "Nonzero projectors are uniquely determined", "every_realizing_port",
+                "On the range of any realizing port, each competing port sends every vector to "
+                + "a scalar multiple of itself. Linearity makes the action a single scalar on the "
+                + "range. Idempotence gives zero or one. Applying the argument in both directions "
+                + "matches the nonzero realizing ports bijectively to the nonzero product ports."),
             Entry("walsh-eight", "The eight-mode Walsh experiment", "walsh_eight_channel_and_choi",
-                "The coordinate cut keeps the diagonal. Each column of the existing normalized "
-                + "eight-mode Walsh matrix has squared entry modulus one eighth, so the Walsh "
-                + "cut gives I/8 on every trace-one input. The Choi matrix is I/8 in dimension "
+                "First the coordinate cut keeps the diagonal. Each column of the normalized "
+                + "eight-mode Walsh matrix has squared entry modulus one eighth, so the subsequent "
+                + "Walsh cut gives I/8 on every trace-one input to the composition. The Choi "
+                + "matrix of the composition is I/8 in dimension "
                 + "64. Every one of the 64 ordered branches has squared Hilbert–Schmidt norm "
                 + "one eighth, and distinct branches are orthogonal."))));
 
