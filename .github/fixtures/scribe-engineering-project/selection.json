@@ -1,0 +1,78 @@
+{
+  "lane": "ordinary",
+  "base": "772a5c3664dc212e895dcf02f849430426bc8d73",
+  "candidate": "af389a8369182b8c5ce12e364f511010981cf619",
+  "retired": "1eb3dfa447e1fa839f3e2ab0599cff9a4ab4ced8",
+  "members": {
+    "tools/StrataLint.Engineering/StrataLint.Engineering.csproj": "57583b5eab3e1db05a550009c0f324981ec734d87cf74b51122ec6ea303078be",
+    "tools/StrataLint.Engineering/packages.lock.json": "88a924ca40b4b0444dc1da500f960c91733807b1f6111067c21db5944cf83170"
+  },
+  "trees": {
+    "772a5c3664dc212e895dcf02f849430426bc8d73": "f183adb38472ef2b442d972418bcaaa1885975af",
+    "af389a8369182b8c5ce12e364f511010981cf619": "4bf66550165293f657af626d2918f97aba9bb0b4",
+    "1eb3dfa447e1fa839f3e2ab0599cff9a4ab4ced8": "6b688ba6014ff39d432621e5303ae94902aada2a"
+  },
+  "original": "f62d5160e910d040609cfe177422ff712a3307b781bf669d70cbcfb6fb42d3dc",
+  "selected": "b469776455efb5d7dfa19071680cecf0b154a82ee7fbc6a9e7bad8b5c894c508",
+  "no_binding": "640de562fa399918b156308dc6eda5eda2354c50ace32c114494dbc66eb5feff",
+  "profile": "Meta/filemap-producer/mise.toml",
+  "key": "TRURETURING_FILEMAP_SCRIBE_ENGINEERING_PROJECT_SHA256",
+  "patterns": [
+    "tools/StrataLint.Engineering/*.csproj",
+    "tools/StrataLint.Engineering/*.json"
+  ],
+  "wrong_digest": "7b7887456bf42de28f6600d408cdac7749381ad061d910ef5aa7bdb7bfb3437a",
+  "release": {
+    "tag": "ci-check-v0.1.0-alpha.63.pr.213",
+    "source": "716adaa6b2d672cfaae2baec9b0e5548e04fee70",
+    "release": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/ci-check-v0.1.0-alpha.63.pr.213",
+    "files": {
+      "linux-x86_64": {
+        "asset": "trureturing-ci-check-linux-x86_64.tar.gz",
+        "sha256": "7c41a1486375b89dcade33308611ec0c3343febe21db10f3496d9f1420ec5547",
+        "binary_sha256": "64cb6107ea97ebe4bc02ea089fad687d42dcb49a3758c2e216a7009cf8dbc33f",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48241496442/job/148089405159",
+        "artifact": 16254930590,
+        "archive": "sha256:93c7e006c8e52d017e2cf804361e2dfcfcd5534a693b1e2f6342f9b90b76a61a",
+        "log_sha256": "9fd4322924a9b5c7bdd59d7c1f9963a9f45147471ded743b2318101330dd58a7",
+        "proofs": [
+          49
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.63.pr.213/trureturing-ci-check-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "asset": "trureturing-ci-check-linux-aarch64.tar.gz",
+        "sha256": "75c452aa033fb00ae0ae7cf3b23ae01cc4aa5d9496bd6e8dfde9e61b8850a2f5",
+        "binary_sha256": "825959070be92edba980b9bf30c1def18511709839b60137274ab7c2746042ec",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48241496442/job/148089404781",
+        "artifact": 16253753749,
+        "archive": "sha256:655cf075539d47000e9aea29a7346e90649fa03ba6f1d615f314132dae83fcb6",
+        "log_sha256": "605574d2c638df96e56d6fd3a4f8cceb8128010e3403dd119e45390928ba0b80",
+        "proofs": [],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.63.pr.213/trureturing-ci-check-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "asset": "trureturing-ci-check-macos-aarch64.tar.gz",
+        "sha256": "cc3647317f9ef88d83f6bb87366430cef076756871ca118840b583945101dcd4",
+        "binary_sha256": "1ac25e8be323f26270b6cec70833a2edb41704a6d8a20b8dbbec61ea58048477",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48241496442/job/148089405168",
+        "artifact": 16254671727,
+        "archive": "sha256:01dd3c4f166f9fbff9d2a2d9629655b869061523b464549e623bed592d0f0f99",
+        "log_sha256": "b05d13759cdda2a083b4ac12b8e4f0495a74bdf2ac303626d189a78ca496b6a1",
+        "proofs": [
+          49
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.63.pr.213/trureturing-ci-check-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48241496442",
+    "harness": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48241496453"
+  },
+  "aggregate": {
+    "version": "v0.1.1-pr.209.355.g61550dbef8f1",
+    "sha256": "15e18152e9964d4c00ce84ad50ea8ecf30a31bff5f0f2524101161eb4d1ee510",
+    "source_sha": "61550dbef8f1941100e7c80504ecb959b976b364",
+    "previous_pin": "48130b051caa3db43d1c26ba510f90b5e599b212"
+  },
+  "target": "dev"
+}
