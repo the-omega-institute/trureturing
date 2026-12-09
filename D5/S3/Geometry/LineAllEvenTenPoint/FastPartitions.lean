@@ -98,18 +98,79 @@ theorem fastLiftPartitions_eq (words : LineOrders) : fastLiftPartitions words = 
     simp only [fastLiftPartitions, incPartitions_eq, ih, liftPartitions, linePartitions]
     rfl
 
+-- Visit completed lift partitions only when their total deficit is exact.
+private def anyLiftAtDeficit (p : LineOrders → Bool) : LineOrders → ℕ → Bool
+  | [], deficit => deficit == 0 && p []
+  | word :: words, deficit =>
+    (incPartitions word).any fun line =>
+      let used := lineDeficit line
+      if used ≤ deficit then
+        anyLiftAtDeficit (fun next => p (afterEvent line :: next)) words (deficit - used)
+      else false
+
+private theorem anyLiftAtDeficit_eq (p : LineOrders → Bool) (words : LineOrders)
+    (deficit : ℕ) :
+    anyLiftAtDeficit p words deficit =
+      ((fastLiftPartitions words).filter (fun event => liftDeficit event == deficit)).any
+        (p ∘ afterLiftEvent) := by
+  induction words generalizing p deficit with
+  | nil =>
+    cases deficit with
+    | zero =>
+      change p [] = (p [] || false)
+      exact (Bool.or_false _).symm
+    | succ _ => rfl
+  | cons word words ih =>
+    simp only [anyLiftAtDeficit, fastLiftPartitions, List.filter_flatMap, List.any_flatMap]
+    refine List.any_congr rfl ?_
+    intro line
+    rw [List.filter_map, List.any_map]
+    cases Nat.decLe (lineDeficit line) deficit with
+    | isTrue h =>
+      rw [if_pos h, ih]
+      have hFilter :
+          (fastLiftPartitions words).filter
+              (fun event => liftDeficit event == deficit - lineDeficit line) =
+            (fastLiftPartitions words).filter
+              ((fun event => liftDeficit event == deficit) ∘ (line :: ·)) := by
+        apply List.filter_congr
+        intro event _
+        apply Bool.eq_iff_iff.mpr
+        change (liftDeficit event == deficit - lineDeficit line) = true ↔
+          (liftDeficit (line :: event) == deficit) = true
+        simp only [beq_iff_eq, liftDeficit, List.map_cons, List.sum_cons]
+        exact ⟨fun he => ((Nat.sub_eq_iff_eq_add' h).mp he.symm).symm,
+          fun he => ((Nat.sub_eq_iff_eq_add' h).mpr he.symm).symm⟩
+      rw [hFilter]
+      rfl
+    | isFalse h =>
+      rw [if_neg h]
+      have hFilter :
+          (fastLiftPartitions words).filter
+            ((fun event => liftDeficit event == deficit) ∘ (line :: ·)) =
+          (fastLiftPartitions words).filter (fun _ => false) := by
+        apply List.filter_congr
+        intro event _
+        apply Bool.eq_false_iff.mpr
+        intro he
+        have hSum : lineDeficit line + liftDeficit event = deficit := by
+          simpa only [Function.comp_apply, liftDeficit, List.map_cons, List.sum_cons,
+            beq_iff_eq] using he
+        exact h (hSum ▸ Nat.le_add_right _ _)
+      rw [hFilter, List.filter_false, List.any_nil]
+
 def fastLift (target : LineOrders) : ℕ → LineOrders → Bool
   | 0, words => words == target
   | fuel + 1, words => words == target ||
-      ((fastLiftPartitions words).filter fun e => liftDeficit e == 2).any fun event =>
-        fastLift target fuel (afterLiftEvent event)
+      anyLiftAtDeficit (fastLift target fuel) words 2
 
 theorem fastLift_eq (target : LineOrders) (fuel : ℕ) (words : LineOrders) :
     fastLift target fuel words = hasExactLiftSchedule 2 target fuel words := by
   induction fuel generalizing words with
   | zero => rfl
   | succ fuel ih =>
-    simp only [fastLift, fastLiftPartitions_eq, ih, hasExactLiftSchedule, exactLiftEvents]
+    simp only [fastLift, anyLiftAtDeficit_eq, fastLiftPartitions_eq, ih,
+      hasExactLiftSchedule, exactLiftEvents, Function.comp_def]
 
 def fastLocal (mark : ℕ) (event : Event) : Bool :=
   let words := expandedLines (markedWeights mark) event
