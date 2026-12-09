@@ -998,7 +998,6 @@ for option in ["kind", "capacity", "workers", "output", "plan", "lane", "version
 parser.add_argument("--prepare-release", action="store_true")
 parser.add_argument("--stage-only", action="store_true")
 parser.add_argument("--staged", action="store_true")
-parser.add_argument("--legacy-checkpoints", action="store_true")
 parser.add_argument("--compiler-dag", action="store_true")
 args = parser.parse_args()
 assert os.environ["LEAN_MODULE_ACTIONS_CACHE"] == "1"
