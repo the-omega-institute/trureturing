@@ -199,12 +199,6 @@ theorem exposureWeights_spec [DecidableEq α] {x : α → ℝ}
   rw [← linear_eq_objective l, ← linear_eq_objective l]
   exact hx.2 y hy
 
-theorem extreme_has_weight {x : α → ℝ} (hx : x ∈ Set.extremePoints ℝ Q) :
-    ∃ w : α → ℝ, ∀ y ∈ Q, objective w y ≤ objective w x ∧
-      (objective w y = objective w x → y = x) := by
-  classical
-  exact ⟨exposureWeights x, exposureWeights_spec hx⟩
-
 def objectiveForm (w : α → ℝ) : (α → ℝ) →L[ℝ] ℝ :=
   ∑ p, w p • ContinuousLinearMap.proj p
 
@@ -227,17 +221,13 @@ def cover : Finset α → List α → Finset α
   | D, [] => D
   | D, p :: ps => cover (step D p) ps
 
-@[simp] theorem cover_nil (D : Finset α) : cover D [] = D := rfl
-@[simp] theorem cover_cons (D : Finset α) (p : α) (ps : List α) :
-    cover D (p :: ps) = cover (step D p) ps := rfl
-
 theorem subset_step (D : Finset α) (p : α) : D ⊆ step D p := Finset.subset_union_left
 
 @[simp] theorem mem_cover {D : Finset α} {ps : List α} {q : α} :
     q ∈ cover D ps ↔ q ∈ D ∨ ∃ p ∈ ps, q ≤ p := by
   induction ps generalizing D with
-  | nil => simp
-  | cons p ps ih => simp [ih, step, or_assoc, exists_eq_or_imp, or_left_comm]
+  | nil => simp [cover]
+  | cons p ps ih => simp [cover, ih, step, or_assoc, exists_eq_or_imp, or_left_comm]
 
 theorem lower_cover {D : Finset α} (hD : IsLower D) (ps : List α) :
     IsLower (cover D ps) := by
@@ -258,15 +248,11 @@ def greedy : Finset α → List α → α → ℝ
   | _, [] => 0
   | D, p :: ps => Pi.single p (mass D p) + greedy (step D p) ps
 
-@[simp] theorem greedy_nil (D : Finset α) : greedy D [] = 0 := rfl
-@[simp] theorem greedy_cons (D : Finset α) (p : α) (ps : List α) :
-    greedy D (p :: ps) = Pi.single p (mass D p) + greedy (step D p) ps := rfl
-
 theorem greedy_append (D : Finset α) (ps qs : List α) :
     greedy D (ps ++ qs) = greedy D ps + greedy (cover D ps) qs := by
   induction ps generalizing D with
-  | nil => simp
-  | cons p ps ih => simp [ih, add_assoc]
+  | nil => simp [greedy, cover]
+  | cons p ps ih => simp [greedy, cover, ih, add_assoc]
 
 theorem greedy_off_list {D : Finset α} {ps : List α} {q : α} (hq : q ∉ ps) :
     greedy D ps q = 0 := by
@@ -274,7 +260,7 @@ theorem greedy_off_list {D : Finset α} {ps : List α} {q : α} (hq : q ∉ ps) 
   | nil => rfl
   | cons p ps ih =>
     simp only [List.mem_cons, not_or] at hq
-    simp [hq.1, ih hq.2]
+    simp [greedy, hq.1, ih hq.2]
 
 omit [Fintype α] [Preorder α] [DecidableLE α] in
 theorem quota_nonneg (D I : Finset α) : 0 ≤ quota D I := Nat.cast_nonneg _
@@ -293,9 +279,9 @@ private theorem quota_split {D I : Finset α} {p : α} (hd : down p ⊆ I) :
 
 theorem greedy_nonneg (D : Finset α) (ps : List α) (q : α) : 0 ≤ greedy D ps q := by
   induction ps generalizing D with
-  | nil => simp
+  | nil => simp [greedy]
   | cons p ps ih =>
-    simp only [greedy_cons, Pi.add_apply]
+    simp only [greedy, Pi.add_apply]
     apply add_nonneg _ (ih _)
     simp only [Pi.single_apply]
     split_ifs
@@ -309,7 +295,7 @@ theorem greedy_zero_covered {D : Finset α} (hD : IsLower D) (ps : List α)
   | cons p ps ih =>
     have hs : IsLower (step D p) := lower_cover hD [p]
     have ht := ih hs (subset_step D p hq)
-    simp only [greedy_cons, Pi.add_apply, ht, add_zero, Pi.single_apply]
+    simp only [greedy, Pi.add_apply, ht, add_zero, Pi.single_apply]
     split_ifs with h
     · subst q
       have hsub : down p ⊆ D := fun a ha => hD (mem_down.mp ha) hq
@@ -324,9 +310,9 @@ private theorem sum_single (I : Finset α) (p : α) (z : ℝ) :
 theorem greedy_ideal_bound (D : Finset α) (ps : List α) (I : Finset α) (hI : IsLower I) :
     (∑ q ∈ I, greedy D ps q) ≤ quota D I := by
   induction ps generalizing D with
-  | nil => simpa using quota_nonneg D I
+  | nil => simpa [greedy] using quota_nonneg D I
   | cons p ps ih =>
-    simp only [greedy_cons, Pi.add_apply, Finset.sum_add_distrib, sum_single]
+    simp only [greedy, Pi.add_apply, Finset.sum_add_distrib, sum_single]
     by_cases hp : p ∈ I
     · rw [ite_eq_left hp, quota_split (fun q hq => hI (mem_down.mp hq) hp)]
       exact add_le_add_right (ih _) _
@@ -347,7 +333,7 @@ private theorem greedy_sum_cover (D : Finset α) (ps : List α) :
     have hp : p ∈ cover D (p :: ps) := mem_cover.mpr (.inr ⟨p, by simp, le_rfl⟩)
     have hd : down p ⊆ cover D (p :: ps) :=
       fun q hq => mem_cover.mpr (.inr ⟨p, by simp, mem_down.mp hq⟩)
-    simp only [greedy_cons, Pi.add_apply, Finset.sum_add_distrib, sum_single, hp, ite_true]
+    simp only [greedy, Pi.add_apply, Finset.sum_add_distrib, sum_single, hp, ite_true]
     change mass D p + (∑ q ∈ cover (step D p) ps, greedy (step D p) ps q) =
       quota D (cover D (p :: ps))
     rw [ih, quota_split hd]
@@ -489,19 +475,6 @@ theorem greedy_maximizes_ordered (w y : α → ℝ) (hy : y ∈ Q) (ps : List α
   refine hh.trans_eq (Finset.sum_subset (Finset.subset_univ _) (fun p _ hp => ?_))
   rw [greedy_off_list (List.mem_toFinset.not.mp hp), mul_zero]
 
-def positiveOrder (w : α → ℝ) : List α :=
-  sortPositive w (Finset.univ : Finset α).toList
-
-omit [Preorder α] [DecidableEq α] [DecidableLE α] in
-@[simp] theorem mem_positiveOrder (w : α → ℝ) (p : α) :
-    p ∈ positiveOrder w ↔ 0 < w p := by simp [positiveOrder]
-
-theorem greedy_maximizes (w y : α → ℝ) (hy : y ∈ Q) :
-    objective w y ≤ objective w (greedy ∅ (positiveOrder w)) :=
-  greedy_maximizes_ordered w y hy (positiveOrder w)
-    (sortPositive_nodup w (Finset.nodup_toList _))
-    (sortPositive_decreasing w _) (mem_positiveOrder w)
-
 def Strict : Finset α → List α → Prop
   | _, [] => True
   | D, p :: ps => p ∉ D ∧ Strict (step D p) ps
@@ -520,10 +493,10 @@ theorem prune_spec (D : Finset α) (hD : IsLower D) (ps : List α) :
       have hstep : step D p = D := Finset.union_eq_left.mpr hd
       have hm : mass D p = 0 := by
         simp [mass, quota, Finset.sdiff_eq_empty_iff_subset.mpr hd]
-      simpa [prune, hp, hstep, hm] using ih D hD
+      simpa [prune, greedy, hp, hstep, hm] using ih D hD
     · obtain ⟨hs, he⟩ := ih (step D p) (lower_cover hD [p])
       simp only [prune, ite_eq_right hp]
-      exact ⟨⟨hp, hs⟩, by simp [he]⟩
+      exact ⟨⟨hp, hs⟩, by simp [greedy, he]⟩
 
 theorem strict_disjoint (D : Finset α) (ps : List α) (h : Strict D ps) :
     ∀ p ∈ ps, p ∉ D := by
@@ -542,16 +515,6 @@ theorem strict_nodup (D : Finset α) (ps : List α) (h : Strict D ps) : ps.Nodup
     refine List.nodup_cons.mpr ⟨fun hp => ?_, ih (step D p) h.2⟩
     exact strict_disjoint (step D p) ps h.2 p hp
       (Finset.mem_union_right _ (mem_down.mpr le_rfl))
-
-theorem extreme_has_strict_chain {x : α → ℝ} (hx : x ∈ Set.extremePoints ℝ Q) :
-    ∃ ps : List α, Strict ∅ ps ∧ greedy ∅ ps = x := by
-  obtain ⟨w, hw⟩ := extreme_has_weight hx
-  let g := greedy ∅ (positiveOrder w)
-  have hg : g ∈ Q := greedy_feasible _
-  have he : g = x := (hw g hg).2
-    (le_antisymm (hw g hg).1 (greedy_maximizes w x hx.1))
-  obtain ⟨hp, hps⟩ := prune_spec ∅ lower_empty (positiveOrder w)
-  exact ⟨_, hp, hps.trans he⟩
 
 omit [Fintype α] [Preorder α] [DecidableLE α] in
 private theorem prefix_sum_determine (x y : α → ℝ) (ps : List α) (hn : ps.Nodup)

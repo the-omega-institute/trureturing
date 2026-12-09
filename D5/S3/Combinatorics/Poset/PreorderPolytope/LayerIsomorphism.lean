@@ -71,11 +71,6 @@ noncomputable def isoOfFlips {d e : CoverDiagram n} (flip : Fin (n + 1) → Bool
     (fun x y => covBy_iff_edge.trans
       ((Vertex.edge_flip_iff flip h x.vertex y.vertex).trans covBy_iff_edge.symm))
 
-@[simp] theorem isoOfFlips_vertex {d e : CoverDiagram n} (flip : Fin (n + 1) → Bool)
-    (h : ∀ i : Fin n, e.atRank i = (d.atRank i).relabel (flip i.castSucc) (flip i.succ))
-    (v : Vertex n) :
-    (isoOfFlips flip h (⟨v⟩ : DiagramOrder d)).vertex = Vertex.flipLabels flip v := rfl
-
 theorem flips_of_iso {d e : CoverDiagram n} (f : DiagramOrder d ≃o DiagramOrder e) :
     ∃ flip : Fin (n + 1) → Bool,
       (∀ v : Vertex n, (f (⟨v⟩ : DiagramOrder d)).vertex = Vertex.flipLabels flip v) ∧
@@ -131,7 +126,7 @@ theorem flips_of_iso {d e : CoverDiagram n} (f : DiagramOrder d ≃o DiagramOrde
       Vertex.Edge d (some (i.castSucc, a ^^ flip i.castSucc))
         (some (i.succ, b ^^ flip i.succ)) := by
     rw [← hact, ← hact, ← covBy_iff_edge (d := e), ← covBy_iff_edge (d := d)]
-    exact orderIso_covBy_iff f
+    exact apply_covBy_apply_iff f
   rw [show Vertex.flipLabels flip (some (i.castSucc, a ^^ flip i.castSucc)) =
         some (i.castSucc, a) from Vertex.flipLabels_twice flip (some (i.castSucc, a)),
       show Vertex.flipLabels flip (some (i.succ, b ^^ flip i.succ)) =
@@ -151,50 +146,6 @@ theorem equivalent_iff_iso (d e : CoverDiagram n) :
   · rintro ⟨f⟩
     obtain ⟨flip, _, h⟩ := flips_of_iso f
     exact ⟨flip 0, flip (Fin.last n), Or.inr rfl, CoverDiagram.relabels_iff.2 ⟨flip, rfl, rfl, h⟩⟩
-
-/-- S detects an actual order automorphism of the whole truncation
-interchanging its two highest-rank vertices. -/
-theorem stateS_iff_top_automorphism (d : CoverDiagram n) :
-    CoverDiagram.finalState .S d = .S ↔
-      ∃ f : DiagramOrder d ≃o DiagramOrder d, ∀ b : Bool,
-        (f (⟨some (Fin.last n, b)⟩ : DiagramOrder d)).vertex = some (Fin.last n, !b) := by
-  have hState : CoverDiagram.TopSwap .S d true ↔ CoverDiagram.finalState .S d = .S := by
-    rw [CoverDiagram.topSwap_iff]
-    simp [Allowed]
-  rw [← hState]
-  constructor
-  · rintro ⟨lower, _, h⟩
-    obtain ⟨flip, _, htop, he⟩ := CoverDiagram.relabels_iff.1 h
-    refine ⟨isoOfFlips flip he, fun b => ?_⟩
-    simp only [isoOfFlips_vertex, Vertex.flipLabels, htop]
-    cases b <;> rfl
-  · rintro ⟨f, hf⟩
-    obtain ⟨flip, hact, he⟩ := flips_of_iso f
-    have htop : flip (Fin.last n) = true := by
-      have h := (hact (some (Fin.last n, false))).symm.trans (hf false)
-      simpa [Vertex.flipLabels] using h
-    exact ⟨flip 0, Or.inr rfl, CoverDiagram.relabels_iff.2 ⟨flip, rfl, htop, he⟩⟩
-
-/-- In A, every order automorphism fixes each of the two top vertices. -/
-theorem stateA_iff_top_fixed (d : CoverDiagram n) :
-    CoverDiagram.finalState .S d = .A ↔
-      ∀ (f : DiagramOrder d ≃o DiagramOrder d) (b : Bool),
-        (f (⟨some (Fin.last n, b)⟩ : DiagramOrder d)).vertex = some (Fin.last n, b) := by
-  constructor
-  · intro ha f b
-    obtain ⟨flip, hact, he⟩ := flips_of_iso f
-    have hb : flip (Fin.last n) = false := by
-      have hs : CoverDiagram.TopSwap .S d (flip (Fin.last n)) :=
-        ⟨flip 0, Or.inr rfl, CoverDiagram.relabels_iff.2 ⟨flip, rfl, rfl, he⟩⟩
-      simpa [ha, Allowed] using (CoverDiagram.topSwap_iff ..).1 hs
-    simpa [Vertex.flipLabels, hb] using hact (some (Fin.last n, b))
-  · intro hf
-    cases h : CoverDiagram.finalState .S d with
-    | A => rfl
-    | S =>
-      obtain ⟨f, hs⟩ := (stateS_iff_top_automorphism d).1 h
-      have he := (hf f false).symm.trans (hs false)
-      cases he
 
 end DiagramOrder
 

@@ -19,9 +19,9 @@ polytope on the coordinatewise product of the $n$-element and two-element
 chains. The coordinates are nonnegative and their sum on each lower ideal
 $I$ is at most $|I|$. The codomain consists of order-isomorphism classes of
 finite posets with a least element and exactly two elements in each positive
-rank through $n+1$. The rank of a point is the common length of every
-saturated chain to it from the least element. Maximal elements can occur
-at any positive rank. [arXiv:2612.13283v1, Definition 1.1](https://arxiv.org/html/2612.13283v1#S1.Thmthm1) ·
+rank through the maximum rank $n+1$. The rank of a point is the common
+length of every saturated chain to it from the least element. Maximal elements
+can occur at any positive rank. [arXiv:2612.13283v1, Definition 1.1](https://arxiv.org/html/2612.13283v1#S1.Thmthm1) ·
 [Remark 4.4](https://arxiv.org/html/2612.13283v1#S4.Thmthm4)
 
 ## Motivation
@@ -34,10 +34,12 @@ poset class from each vertex and the coordinates from each poset class.
 
 ## Gap
 
-The vertex side must recover a unique canonical chain from real
-coordinates. On the poset side, a construction must give the same output
-under arbitrary choices of the labels of each rank pair. The two encodings
-must then be connected by inverse recodings at the same length.
+Proposition 4.2 characterizes the vertices by canonical chains. The vertex
+map must recover that chain from real coordinates. On the poset side, the
+construction must give the same output under arbitrary choices of the
+labels of each rank pair. The two encodings must then be connected by
+inverse recodings at the same length.
+[Proposition 4.2](https://arxiv.org/html/2612.13283v1#S4.Thmthm2)
 
 ## Route
 
@@ -51,8 +53,8 @@ adjacent lower-only step and upper-only step preserves the vector and gives
 a canonical order. Its endpoint weights recover the canonical chain.
 
 Use the column alphabet $B,U,L,X,D$ for a blank, upper endpoint, lower
-endpoint, both endpoints, and diagonal step. A lower endpoint needs a
-subsequent upper or double endpoint before a diagonal or the end.
+endpoint, both endpoints, and diagonal step. Each $L$ must precede a later
+$U$ or $X$ before the next $D$ or the end of the word.
 Read a poset as consecutive-rank cover matrices. Normalize each matrix
 under the swaps still allowed by the preceding layers. A symmetric top
 pair can be swapped by an automorphism of the truncated order. At an

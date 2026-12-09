@@ -40,17 +40,6 @@ structure RemarkRanks (n : Nat) (α : Type*) [PartialOrder α] where
   rank_le : ∀ x, rank x ≤ n + 1
   two_at_rank (i : Fin (n + 1)) : Nonempty ({x : α // rank x = i.val + 1} ≃ Bool)
 
-theorem orderIso_covBy_iff {α β : Type*} [PartialOrder α] [PartialOrder β]
-    (f : α ≃o β) {x y : α} : f x ⋖ f y ↔ x ⋖ y := by
-  constructor
-  · intro h
-    exact ⟨by simpa using f.symm.strictMono h.1,
-      fun z hx hy => h.2 (f.strictMono hx) (f.strictMono hy)⟩
-  · intro h
-    refine ⟨f.strictMono h.1, fun z hx hy => h.2 (c := f.symm z) ?_ ?_⟩
-    · simpa using f.symm.strictMono hx
-    · simpa using f.symm.strictMono hy
-
 namespace RemarkRanks
 
 variable {α : Type*} [PartialOrder α] [Finite α] {n : Nat} (R : RemarkRanks n α)
@@ -104,7 +93,7 @@ theorem rank_iso {β : Type*} [PartialOrder β] (T : RemarkRanks m β) (f : α �
     calc
       f R.minimum ≤ f (f.symm T.minimum) := f.monotone (R.minimum_le _)
       _ = T.minimum := f.apply_symm_apply _
-  let q : Saturated β := p.map ⟨f, fun h => (orderIso_covBy_iff f).mpr h⟩
+  let q : Saturated β := p.map ⟨f, fun h => (apply_covBy_apply_iff f).mpr h⟩
   have hq := T.rank_from_chains q (by simp [q, hp, hmin])
   calc
     T.rank (f x) = p.length := by simpa [q, hx] using hq.symm

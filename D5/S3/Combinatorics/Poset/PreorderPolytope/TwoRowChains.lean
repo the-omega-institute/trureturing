@@ -73,42 +73,6 @@ theorem cells_card (n : ℕ) {a b : ℕ} (ha : a ≤ n) (hb : b ≤ n) :
   rw [hc, Finset.card_union_of_disjoint hd]
   simp [top, bot, Fin.card_filter_val_lt, min_eq_right ha, min_eq_right hb]
 
-theorem lower_is_cells {n : ℕ} {I : Finset (Grid n)} (hI : IsLower I) :
-    ∃ a b : ℕ, b ≤ a ∧ a ≤ n ∧ I = cells n a b := by
-  let bound (r : Fin 2) := I.sup (fun p => if p.2 = r then col p.1 else 0)
-  have hbound (r : Fin 2) : bound r ≤ n := by
-    apply Finset.sup_le
-    intro ⟨i,s⟩ _
-    split_ifs
-    · exact col_le i
-    · simp
-  have hm (i : Fin n) (r : Fin 2) : (i, r) ∈ I ↔ col i ≤ bound r := by
-    constructor
-    · intro h
-      simpa using (Finset.le_sup (f := fun p : Grid n => if p.2 = r then col p.1 else 0) h)
-    · intro h
-      by_contra hn
-      have hh : bound r ≤ i.val := by
-        apply Finset.sup_le
-        rintro ⟨j,s⟩ hj
-        by_cases hr : s = r
-        · subst s
-          simp only [ite_true]
-          by_contra! hc
-          exact hn (hI (show (i,r) ≤ (j,r) from ⟨by show i.val ≤ j.val; unfold col at hc; omega, le_rfl⟩) hj)
-        · simp [hr]
-      unfold col at h
-      omega
-  refine ⟨bound 0, bound 1, ?_, hbound 0, ?_⟩
-  · apply Finset.sup_le
-    rintro ⟨i,r⟩ hp
-    rcases row_cases r with rfl | rfl
-    · simp
-    · simp only [ite_true]
-      exact (hm i 0).mp (hI (show (i, (0 : Fin 2)) ≤ (i, 1) from ⟨le_rfl, by change (0 : Fin 2) ≤ 1; decide⟩) hp)
-  · ext ⟨i,r⟩
-    rcases row_cases r with rfl | rfl <;> simp [hm, col]
-
 inductive Move (n : ℕ)
   | U (i : Fin n)
   | L (i : Fin n)
@@ -299,7 +263,7 @@ theorem rowVector_eq_greedy {a b : ℕ} {ms : List (Move n)} (hba : b ≤ a) (ha
   | nil => rfl
   | cons m ms ih =>
     have hh := Move.next_bounds hba ha hs.1
-    simp only [rowVector, List.map_cons, greedy_cons, Move.mass_cells hba ha hs.1,
+    simp only [rowVector, List.map_cons, greedy, Move.mass_cells hba ha hs.1,
       Move.step_cells hba hs.1, ih hh.2.2.1 hh.2.2.2 hs.2]
 
 def movesOf : ℕ → ℕ → List (Grid n) → List (Move n)
@@ -552,23 +516,5 @@ theorem rowVector_extreme {ms : List (Move n)} (hm : Valid 0 0 ms) :
   rw [rowVector_eq_greedy le_rfl (Nat.zero_le n) hm, cells_zero]
   apply strict_greedy_extreme
   simpa using valid_strict le_rfl (Nat.zero_le n) hm
-
-theorem extreme_iff_unique_canonical {x : Grid n → ℝ} :
-    x ∈ (Q : Set (Grid n → ℝ)).extremePoints ℝ ↔
-      ∃! ms : List (Move n), Canonical false 0 0 ms ∧ rowVector 0 0 ms = x := by
-  constructor
-  · intro hx
-    obtain ⟨ps, hs, he⟩ := extreme_has_strict_chain hx
-    have hs' : Strict (cells n 0 0) ps := by simpa using hs
-    let ms := movesOf 0 0 ps
-    obtain ⟨hm, hmap⟩ := movesOf_spec le_rfl (Nat.zero_le n) hs'
-    have hv := rowVector_eq_greedy le_rfl (Nat.zero_le n) hm
-    rw [cells_zero, hmap, he] at hv
-    obtain ⟨hc, hnorm⟩ := normalize_spec hm
-    refine ⟨normalize ms, ⟨hc, hnorm.trans hv⟩, fun ks hk => ?_⟩
-    exact canonical_rowVector_injective le_rfl (Nat.zero_le n) hk.1 hc
-      (hk.2.trans (hnorm.trans hv).symm)
-  · rintro ⟨ms, ⟨hm, rfl⟩, _⟩
-    exact rowVector_extreme hm.valid
 
 end ClarkeDavisHigashitani

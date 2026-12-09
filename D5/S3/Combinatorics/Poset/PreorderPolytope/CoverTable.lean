@@ -230,33 +230,6 @@ theorem relabels_swapFirst (d : CoverDiagram n) (b : Bool) :
   | nil => exact ⟨b, rfl⟩
   | cons c d => exact ⟨false, false, rfl, d.relabels_refl⟩
 
-/-- Possible top swaps realized by automorphisms of the whole diagram. -/
-def TopSwap (s : State) (d : CoverDiagram n) (upper : Bool) : Prop :=
-  ∃ lower, Allowed s lower ∧ Relabels d d lower upper
-
-theorem topSwap_cons (s : State) (c : Cover) (d : CoverDiagram n) (upper : Bool) :
-    TopSwap s (.cons c d) upper ↔ TopSwap (c.next s) d upper := by
-  constructor
-  · rintro ⟨lower, allowed, middle, h, rest⟩
-    exact ⟨middle, (allowed_next_iff s c middle).2 ⟨lower, allowed, h.symm⟩, rest⟩
-  · rintro ⟨middle, allowed, rest⟩
-    obtain ⟨lower, allowed, h⟩ := (allowed_next_iff s c middle).1 allowed
-    exact ⟨lower, allowed, middle, h.symm, rest⟩
-
-def finalState (s : State) : CoverDiagram n → State
-  | .nil => s
-  | .cons c d => finalState (c.next s) d
-
-theorem topSwap_iff (s : State) (d : CoverDiagram n) (bit : Bool) :
-    TopSwap s d bit ↔ Allowed (finalState s d) bit := by
-  induction d generalizing s with
-  | nil =>
-    constructor
-    · rintro ⟨lower, h, e⟩
-      exact e ▸ h
-    · exact fun h => ⟨bit, h, rfl⟩
-  | cons c d ih => exact (topSwap_cons s c d bit).trans (ih _)
-
 end CoverDiagram
 
 namespace PosetPath

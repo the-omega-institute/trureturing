@@ -17,10 +17,11 @@ triage: anchor
 ## Verified locator
 
 DOI 10.48550/arXiv.2612.13283. [Remark 4.4](https://arxiv.org/html/2612.13283v1#S4.Thmthm4)
-specifies a least element, two points at each positive rank through rank
-$n+1$, and the common length of saturated chains to each point. It asks for
-a direct bijection. [Definition 1.1](https://arxiv.org/html/2612.13283v1#S1.Thmthm1)
+specifies a least element, two points at each positive rank through the maximum
+rank $n+1$, and the common length of saturated chains to each point. It
+asks for a direct bijection. [Definition 1.1](https://arxiv.org/html/2612.13283v1#S1.Thmthm1)
 gives the nonnegativity and lower-ideal inequalities. [Section 4](https://arxiv.org/html/2612.13283v1#S4)
 takes the coordinatewise order on the product of the chains of lengths $n$
-and $2$. [Theorem 4.3](https://arxiv.org/html/2612.13283v1#S4.Thmthm3)
+and $2$. [Proposition 4.2](https://arxiv.org/html/2612.13283v1#S4.Thmthm2)
+characterizes the vertices by canonical chains. [Theorem 4.3](https://arxiv.org/html/2612.13283v1#S4.Thmthm3)
 gives the generating function for the vertex count.
