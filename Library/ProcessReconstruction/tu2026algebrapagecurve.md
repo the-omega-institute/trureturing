@@ -47,3 +47,37 @@ $(d+1)(E-h_0)\log L/L$. Winter bounds the normalized projection error.
 Shirokov's entropy discontinuity theorem gives the same spectral
 coefficient for ordinary entropy along energy-bounded sequences.
 [Winter, Section IV](https://arxiv.org/html/1507.07775v6#S4) · [Shirokov, Proposition 4](https://arxiv.org/html/1602.05930v1#S3.SS4)
+
+## Limited quantum side information
+
+Shift the Hamiltonian to ground energy zero and write $E$ for the
+excitation budget. For a memory of dimension $r$, let $e_i$ be the
+discarded energies in increasing order, including multiplicity.
+Define $b_L(r)$ by $\sum_{i=1}^r e^{-b_L(r)e_i}=1$. If some Gibbs
+partition function is finite, the supremum of
+$S(C|B)_{\rho_{\leq L}}-S(C|B)_\rho$ is
+$E b_L(r)+O_{E,H}(\log(L)/L)$, uniformly in $r$. The root follows
+from the maximum entropy per unit of energy at Schmidt rank at most
+$r$. A purified tail with the optimizing Gibbs weights attains the
+main term.
+
+For the positive signed error, the exact cutoff formula replaces the
+unrestricted low-sector entropy by its maximum at rank at most $r$.
+The high-sector term stays unrestricted. The formula follows by
+minimizing conditional entropy over the convex energy-constrained
+head state set, whose extreme points are pure states.
+
+If $\log N(t)/t\to\beta_c$ for the spectral counting function and
+$\log r(L)/L\to\kappa$, this signed supremum tends to
+$E\min(\beta_c,\kappa)$. The opposite signed supremum tends to
+$E\beta_c$ even for a trivial side register. A lacunary spectrum
+with the same Gibbs abscissa can make the first limit fail. For
+$N(t)\sim Kt^d$ and $r(L)\geq2$ with $\log r(L)/\log L\to\kappa$,
+the negative signed supremum is asymptotic to
+$(1+\min(d,\kappa))E\log L/L$. For every
+fixed $r\ge 2$ the signed decrease is asymptotic to $E\log(a)/a$,
+where $a$ is the least discarded energy. For $r=1$ it has order
+$1/a$. The memory restriction specifies side information available
+at the observation. An erasure work calculation also requires a
+physical memory model.
+[Signed formulas and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1887)
