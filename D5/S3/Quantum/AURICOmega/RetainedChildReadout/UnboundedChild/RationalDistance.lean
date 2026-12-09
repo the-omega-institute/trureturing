@@ -132,12 +132,6 @@ theorem indexed_variation (k : ℕ) :
   simp_rw [rationalTable_eq_parameter]
   exact exact_variation (displacement k) (displacement_pos k).le (displacement_le_half k)
 
-theorem hundredth_variation :
-    totalVariation (fun a b => (rationalTable 100 a b : ℝ)) (parameterTable 0) =
-      403/161604 := by
-  rw [indexed_variation]
-  norm_num [displacement]
-
 end D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild
 
 open scoped BigOperators

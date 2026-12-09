@@ -1,4 +1,6 @@
+using StrataLint.Scribe;
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild;
 
@@ -11,15 +13,17 @@ internal sealed class RationalDistanceDocument : IScribeDocumentDefinition
             DescribeId.Create("unbounded-child-variation"),
             DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/RationalDistance.indexed_variation"),
             H("Exact total variation of the rational tables"),
-            StatementSource.WithoutFormula(),
+            StatementSource.FromAuthor(Disp(Equal(Call("totalVariation", Call("p", Symbol("k")), Symbol("p∞")),
+                Add(Call("δ", Symbol("k")), new Formula.Power(Call("δ", Symbol("k")), Num(2)))))),
             AssessedProvenance.FromRepo(),
-            Blocks(Paragraph(Text("Break the 64 cells into four diagonal blocks and twelve off-diagonal blocks. The signs of their differences give the formula."))),
+            Blocks(Paragraph(Text("Set δ(k) = 1/(4k+2). Break the 64 cells into four diagonal blocks and twelve off-diagonal blocks. The signs of their differences give the formula."))),
             DescribeRole.Theorem),
         Describe.Lean(
             DescribeId.Create("unbounded-child-convergence"),
             DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/RationalDistance.variation_converges"),
             H("Convergence in total variation"),
-            StatementSource.WithoutFormula(),
+            StatementSource.FromAuthor(Disp(Equal(Call("limitAsIndexGrows", Call("totalVariation", Call("p", Symbol("k")), Symbol("p∞"))),
+                Num(0)))),
             AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text("The index parameter tends to zero, so the computed distance tends to zero."))),
             DescribeRole.Theorem))));

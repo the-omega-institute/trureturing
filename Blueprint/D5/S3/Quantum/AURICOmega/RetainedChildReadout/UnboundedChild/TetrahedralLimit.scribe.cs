@@ -1,4 +1,6 @@
+using StrataLint.Scribe;
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild;
 
@@ -11,7 +13,7 @@ internal sealed class TetrahedralLimitDocument : IScribeDocumentDefinition
             DescribeId.Create("unbounded-child-tetrahedral-limit"),
             DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/TetrahedralLimit.tetrahedral_limit"),
             H("One child level realizes the tetrahedral limit"),
-            StatementSource.WithoutFormula(),
+            StatementSource.FromAuthor(Disp(Call("attainableWithChildLevels", Symbol("p∞"), Num(1)))),
             AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text("The limiting factors are the four tetrahedral Bloch projectors and their complements."))),
             DescribeRole.Theorem))));

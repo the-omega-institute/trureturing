@@ -1,4 +1,6 @@
+using StrataLint.Scribe;
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild;
 
@@ -11,8 +13,9 @@ internal sealed class ExactChildDimensionDocument : IScribeDocumentDefinition
             DescribeId.Create("unbounded-child-exact-rank"),
             DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/ExactChildDimension.exact_child_dimension"),
             H("Exact retained child dimension of the rational table"),
-            StatementSource.WithoutFormula(),
+            StatementSource.FromAuthor(Disp(Iff(Call("attainableWithChildLevels", Call("p", Symbol("k")), Symbol("h")),
+                    Rel(Add(Symbol("k"), Num(1)), FormulaRelationOperator.LessOrEqual, Symbol("h"))))),
             AssessedProvenance.FromRepo(),
-            Blocks(Paragraph(Text("The symmetric projection family attains the rank bound. Orthogonality within each pair recovers complementary projections on the common support in any Gram factorization."))),
+            Blocks(Paragraph(Text("Here k and h are natural numbers. The symmetric projection family attains the rank bound. Orthogonality within each pair recovers complementary projections on the common support in any Gram factorization."))),
             DescribeRole.Theorem))));
 }
