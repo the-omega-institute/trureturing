@@ -1,0 +1,5 @@
+name: Exercise published cache shard readers using Actions cache
+description: Run the isolated cache publisher and the original host action with the runner's cache service.
+runs:
+  using: node24
+  main: driver.mjs
