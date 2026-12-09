@@ -7,6 +7,7 @@
    digest: Mask-based weight lookup and traces for length-fifteen listed covers. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.OrderFour.FastTrace
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.TraceSymmetry
 import Mathlib.Tactic.Eval
 
 set_option autoImplicit false
@@ -233,11 +234,6 @@ private theorem rejectFirstWeightNil (n : ℕ) (gs : List (List ℕ × List ℕ)
   unfold hasWitness15WithFirstWeightsBits
   split <;> rfl
 
-scoped macro "check_first_weights" : tactic => `(tactic|
-  (repeat
-    apply rejectFirstWeightCons
-    · as_aux_lemma => decide +kernel) <;> exact rejectFirstWeightNil _ _)
-
 private theorem maskOf_testBit (xs : List ℕ) (b : ℕ) :
     (maskOf xs).testBit b = xs.contains b := by
   induction xs with
@@ -292,6 +288,21 @@ private theorem hasWitness15WithFirstWeightsBits_eq (n : ℕ) (gs : List (List �
     apply congrArg (List.any weights)
     funext w
     exact assignMasked_eq rest _ [(s, w)] _
+
+-- Each listed cover certifies its two moments once, so only positive first
+-- weights need a separate kernel reduction.
+private theorem rejectPositiveBits (n : ℕ) (gs : List (List ℕ × List ℕ))
+    (checked : balancedCover15 n gs = true)
+    (positive : hasWitness15WithFirstWeightsBits n gs ((offsets n).map fun (k : ℕ) => (k : ℤ)) = false) :
+    hasWitness15WithFirstWeightsBits n gs ((offsets n).flatMap fun (k : ℕ) => [(k : ℤ), -(k : ℤ)]) = false := by
+  rw [hasWitness15WithFirstWeightsBits_eq] at positive ⊢
+  exact reject_positive_weights n gs (offsets n) checked positive
+
+scoped macro "check_first_weights" : tactic => `(tactic|
+  (apply rejectPositiveBits _ _ (by decide +kernel)
+   (repeat
+    apply rejectFirstWeightCons
+    · as_aux_lemma => decide +kernel) <;> exact rejectFirstWeightNil _ _))
 
 namespace OrderFour
 
@@ -371,9 +382,17 @@ private theorem check_bits_first_slice_covers (ss : List Split) :
   rw [← check_first_slice_covers]
   exact List.any_congr rfl checkGroupBits_eq
 
-private theorem inspect_masked (ss : List Split) :
-    inspect ss = assignMasked ss (ss.map masks) (offsets 4) [] 0 := by
-  exact (assignBits_eq ss _ [] 0).trans (assignMasked_eq ss _ [] 0).symm
+-- Dispatch each concrete four-split cover to the same sign-normalized checker.
+private theorem rejectInspectPositive (s : Split) (rest : List Split)
+    (positive : hasWitness15WithFirstWeightsBits 4
+      ((s :: rest).map fun t => (t.plus, t.minus))
+      ((offsets 4).map fun (k : ℕ) => (k : ℤ)) = false)
+    (checked : balancedCover15 4 ((s :: rest).map fun t => (t.plus, t.minus)) = true) :
+    inspect (s :: rest) = false := by
+  rw [inspect, assignBits_eq]
+  apply reject_signed_assign
+  apply reject_positive_weights _ _ _ checked
+  rwa [← hasWitness15WithFirstWeightsBits_eq]
 
 private meta instance : Lean.ToExpr Split where
   toTypeExpr := Lean.mkConst ``Split
@@ -416,8 +435,9 @@ elab "check_order_four_slice" first:(ppSpace term)? : tactic => withMainContext 
      repeat
        apply rejectCoverCons
        · as_aux_lemma =>
-           rw [inspect_masked]
-           decide +kernel
+           apply rejectInspectPositive
+           · decide +kernel
+           · decide +kernel
      rfl)))
 
 end OrderFour
