@@ -8,7 +8,9 @@
 
 import D5.S3.Quantum.Foundation.RectangularSkewPurity
 import D5.S3.Quantum.Foundation.FlatRealCompositionGram
+import D5.S3.Quantum.Foundation.RealProductBlockPurity
 import D5.S3.QuadraticForms.SignedSkewPolynomial
+import D5.S3.Topology.LowDimensionalBorsukUlam
 import D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds
 import Mathlib.Algebra.Quaternion
 import Mathlib.LinearAlgebra.CrossProduct
@@ -23,6 +25,7 @@ open scoped InnerProductSpace BigOperators Quaternion
 namespace D5.S3.Quantum.Information.GramGeometry.QutritByNPurity
 
 open D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector)
+open D5.S3.Quantum.Foundation.RealProductBlockPurity (trace_squared_by_blocks)
 open D5.S3.Quantum.Foundation.RectangularSkewPurity (Flat2 flat_psd_iff_skew_contraction)
 open D5.S3.QuadraticForms.SignedSkewPolynomial (exists_continuous_odd_of_skewFamily)
 open D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds (skew_trace_defect_lower)
@@ -453,34 +456,6 @@ end
 
 section
 
-/-- A continuous odd readout has a zero on any semicircle parametrized by
-two vectors. Orthogonality is needed only to interpret the coefficients
-as unit length in the span. -/
-private theorem continuous_odd_zero_on_semicircle (f : (Fin 3 → ℝ) → ℝ)
-    (hf : Continuous f) (hodd : ∀ u, f (-u) = -f u) (u v : Fin 3 → ℝ) :
-    ∃ a b : ℝ, a^2+b^2=1 ∧ f (a • u+b • v)=0 := by
-  let g (t : ℝ) := f (t • u + Real.sqrt (1 - t^2) • v)
-  have hg : Continuous g := by dsimp [g]; fun_prop
-  have hlo : g (-1) = -f u := by
-    simp [g, neg_smul, hodd]
-  have hhi : g 1 = f u := by simp [g]
-  have hzero : (0 : ℝ) ∈ Set.uIcc (g (-1)) (g 1) := by
-    rw [hlo, hhi, Set.uIcc, Set.mem_Icc]
-    by_cases h : 0 ≤ f u
-    · exact ⟨(min_le_left _ _).trans (neg_nonpos.mpr h), h.trans (le_max_right _ _)⟩
-    · have hh := le_of_not_ge h
-      exact ⟨(min_le_right _ _).trans hh, (neg_nonneg.mpr hh).trans (le_max_left _ _)⟩
-  obtain ⟨t, ht, hz⟩ := intermediate_value_uIcc hg.continuousOn hzero
-  have hs : t ∈ Set.Icc (-1 : ℝ) 1 := by
-    simpa only [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)] using ht
-  refine ⟨t, Real.sqrt (1 - t^2), ?_, hz⟩
-  have ht1 : 0 ≤ 1 - t^2 := by
-    have h := mul_nonneg (show 0 ≤ 1+t by linarith [hs.1])
-      (show 0 ≤ 1-t by linarith [hs.2])
-    nlinarith
-  rw [Real.sq_sqrt ht1]
-  ring
-
 /-- The two-plane trace estimate can be applied to a continuous signed kernel
 whose zeros on unit vectors carry a quadratic loss of at least c. -/
 private theorem two_mul_le_trace_of_signed_zeros {Q : Matrix (Fin 3) (Fin 3) ℝ}
@@ -490,13 +465,33 @@ private theorem two_mul_le_trace_of_signed_zeros {Q : Matrix (Fin 3) (Fin 3) ℝ
     2*c ≤ Q.trace := by
   apply two_mul_le_trace hQ c
   intro u v hu hv huv
-  obtain ⟨a,b,hunit,hf0⟩ := continuous_odd_zero_on_semicircle f hf hodd u v
+  let span (x : EuclideanSpace ℝ (Fin 2)) := x 0 • u + x 1 • v
+  let g (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 1) :=
+    WithLp.toLp 2 (fun _ => f (span x))
+  have hspan : Continuous span :=
+    ((EuclideanSpace.proj (0 : Fin 2)).continuous.smul continuous_const).add
+      ((EuclideanSpace.proj (1 : Fin 2)).continuous.smul continuous_const)
+  have hg : Continuous g :=
+    (PiLp.continuous_toLp 2 _).comp (continuous_pi fun _ => hf.comp hspan)
+  obtain ⟨x, hx, hsame⟩ :=
+    D5.S3.Topology.LowDimensionalBorsukUlam.exists_eq_neg_of_le_two
+      (d := 1) (by decide) g hg.continuousOn
+  have hunit : (x 0)^2 + (x 1)^2 = 1 := by
+    have hxnorm : ‖x‖ = 1 := by simpa [Metric.mem_sphere] using hx
+    simpa only [hxnorm, one_pow, Fin.sum_univ_two] using
+      (EuclideanSpace.real_norm_sq_eq (n := Fin 2) x).symm
+  have hf0 : f (span x) = 0 := by
+    have hz : f (span x) = f (span (-x)) :=
+      congrArg (fun y : EuclideanSpace ℝ (Fin 1) => y 0) hsame
+    have hneg : span (-x) = -span x := by simp [span, neg_smul, add_comm]
+    rw [hneg, hodd] at hz
+    linarith
   have hvu : v ⬝ᵥ u = 0 := by rw [dotProduct_comm, huv]
-  have hn : (a • u + b • v) ⬝ᵥ (a • u + b • v) = 1 := by
-    simp [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul,
+  have hn : span x ⬝ᵥ span x = 1 := by
+    simp [span, add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul,
       hu, hv, huv, hvu]
     nlinarith
-  exact ⟨a,b,hunit,hzero _ hn hf0⟩
+  exact ⟨x 0,x 1,hunit,hzero _ hn hf0⟩
 
 end
 
@@ -553,7 +548,8 @@ private theorem planeMatrix_mulVec (u v : Fin 3 → ℝ) (a b : ℝ) (x : ι →
 
 private theorem planeFlat (C : QState) (hC : FlatRaw C)
     (u v : Fin 3 → ℝ) (hu : u ⬝ᵥ u = 1) (hv : v ⬝ᵥ v = 1) (huv : u ⬝ᵥ v = 0) :
-    Flat2 ((planeMatrix u v)ᴴ * C * planeMatrix u v) := by
+    Flat2 (((planeMatrix (ι := ι) u v)ᴴ * C : Matrix (ι ⊕ ι) (Fin 3 × ι) ℝ) *
+      planeMatrix (ι := ι) u v) := by
   intro a b x
   dsimp only
   rw [conjTranspose_eq_transpose_of_trivial, Matrix.mul_assoc, ← mulVec_mulVec,
@@ -565,7 +561,8 @@ private theorem planeFlat (C : QState) (hC : FlatRaw C)
   ring
 
 private def compressBlock (C : QState) (u v : Fin 3 → ℝ) : Matrix ι ι ℝ :=
-  ((planeMatrix u v)ᴴ * C * planeMatrix u v).toBlocks₁₂
+  (((planeMatrix (ι := ι) u v)ᴴ * C : Matrix (ι ⊕ ι) (Fin 3 × ι) ℝ) *
+      planeMatrix (ι := ι) u v).toBlocks₁₂
 
 private theorem compressBlock_skew_contraction (C : QState) (hC : C.PosSemidef) (hf : FlatRaw C)
     (u v : Fin 3 → ℝ) (hu : u ⬝ᵥ u = 1) (hv : v ⬝ᵥ v = 1) (huv : u ⬝ᵥ v = 0) :
@@ -607,7 +604,8 @@ private theorem diagonal_stateBlock (C : QState) (hC : C.PosSemidef) (hf : FlatR
     ⟨hC.conjTranspose_mul_mul_same (planeMatrix u v),
       planeFlat C hf u v (by simp [u]) (by simp [v])
         (by simp [u, v, hij])⟩
-  have hd : ((planeMatrix u v)ᴴ * C * planeMatrix u v).toBlocks₁₁ = compressBlock C u u := rfl
+  have hd : (((planeMatrix (ι := ι) u v)ᴴ * C : Matrix (ι ⊕ ι) (Fin 3 × ι) ℝ) *
+      planeMatrix (ι := ι) u v).toBlocks₁₁ = compressBlock C u u := rfl
   rw [hblocks, Matrix.toBlocks_fromBlocks₁₁, compression_basis C i i] at hd
   exact hd.symm
 
@@ -783,22 +781,18 @@ private theorem energy_one : energy (1 : Matrix ι ι ℝ) = Fintype.card ι := 
   simp [energy, Matrix.one_apply]
 
 omit [DecidableEq ι] in
-private theorem trace_square_by_blocks (C : QState) (hC : C.PosSemidef) :
-    (C*C).trace = ∑ i, ∑ j, energy (stateBlock C i j) := by
-  have hs (p q : Fin 3 × ι) : C q p = C p q := by
-    simpa using hC.isHermitian.apply p q
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, energy,
-    Fintype.sum_prod_type]
-  apply Finset.sum_congr rfl
-  intro i _
+private theorem trace_transpose_mul_energy (B : Matrix ι ι ℝ) :
+    (Bᵀ * B).trace = energy B := by
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply, energy]
   rw [Finset.sum_comm]
-  simp only [stateBlock, Matrix.submatrix_apply, hs]
 
 private theorem trace_square_three (C : QState) (hC : C.PosSemidef) (hf : FlatRaw C) :
     (C * C).trace = 3 * (Fintype.card ι : ℝ) +
         2 * (energy (stateBlock C 1 2) + energy (stateBlock C 2 0) +
           energy (stateBlock C 0 1)) := by
-  rw [trace_square_by_blocks C hC]
+  rw [trace_squared_by_blocks hC]
+  simp only [trace_transpose_mul_energy]
+  change (∑ i, ∑ j, energy (stateBlock C i j)) = _
   simp only [Fin.sum_univ_three, diagonal_stateBlock C hC hf, energy_one,
     swap_stateBlock C hC hf 0 1 (by decide), swap_stateBlock C hC hf 1 2 (by decide),
     swap_stateBlock C hC hf 2 0 (by decide), energy_neg]
@@ -808,10 +802,7 @@ omit [DecidableEq ι] in
 private theorem energy_direction_basis (C : QState) (i : Fin 3) :
     ((directionalBlock C (Pi.single i 1))ᵀ * directionalBlock C (Pi.single i 1)).trace =
     ![energy (stateBlock C 1 2), energy (stateBlock C 2 0), energy (stateBlock C 0 1)] i := by
-  have he (B : Matrix ι ι ℝ) : (Bᵀ * B).trace = energy B := by
-    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply, energy]
-    rw [Finset.sum_comm]
-  rw [he]
+  rw [trace_transpose_mul_energy]
   fin_cases i <;> simp [directionalBlock]
 
 private theorem trace_square_eq_card_sub_deficit (C : QState) (hC : C.PosSemidef) (hf : FlatRaw C) :

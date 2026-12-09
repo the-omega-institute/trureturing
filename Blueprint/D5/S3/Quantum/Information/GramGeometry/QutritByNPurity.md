@@ -26,4 +26,6 @@ Write n = 4q + r. Use q full quaternion multiplication blocks and one block with
 - Dependency: [D5/S3/LinearAlgebra/Matrix/RealSkewSpectralBounds](../../../LinearAlgebra/Matrix/RealSkewSpectralBounds.md)
 - Dependency: [D5/S3/QuadraticForms/SignedSkewPolynomial](../../../QuadraticForms/SignedSkewPolynomial.md)
 - Dependency: [D5/S3/Quantum/Foundation/FlatRealCompositionGram](../../Foundation/FlatRealCompositionGram.md)
+- Dependency: [D5/S3/Quantum/Foundation/RealProductBlockPurity](../../Foundation/RealProductBlockPurity.md)
 - Dependency: [D5/S3/Quantum/Foundation/RectangularSkewPurity](../../Foundation/RectangularSkewPurity.md)
+- Dependency: [D5/S3/Topology/LowDimensionalBorsukUlam](../../../Topology/LowDimensionalBorsukUlam.md)
