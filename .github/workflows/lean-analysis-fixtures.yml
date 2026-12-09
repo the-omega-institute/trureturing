@@ -263,7 +263,7 @@ jobs:
           if-no-files-found: error
 
   history-project-plan:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-make-history-readers-fixed-d22b9bf770-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
     permissions:
       contents: read
     outputs:
@@ -343,8 +343,9 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  make-history-readers-fixed:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-make-history-readers-fixed-d22b9bf770-tests'
+
+  history-mac-portion-0:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
     permissions:
       contents: read
       actions: read
@@ -354,14 +355,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm, macos-26]
-        case: [candidate, scribe, admission, restored_scribe, restored_admission]
+        runner: [macos-26]
+        case: [restored_admission]
     env:
       HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
       PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
       PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
       PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
       PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '0'
       HISTORY_STRICT_CASE: ${{ matrix.case }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
       GH_TOKEN: ${{ github.token }}
@@ -410,6 +412,3688 @@ jobs:
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-0-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-0-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-1:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-0.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-0]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '1'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-0-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-1-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-1-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-2:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-1.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-1]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '2'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-1-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-2-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-2-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-3:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-2.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-2]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '3'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-2-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-3-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-3-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-4:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-3.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-3]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '4'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-3-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-4-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-4-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-5:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-4.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-4]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '5'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-4-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-5-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-5-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-6:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-5.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-5]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '6'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-5-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-6-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-6-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-7:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-6.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-6]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '7'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-6-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-7-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-7-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-8:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-7.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-7]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '8'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-7-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-8-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-8-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-9:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-8.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-8]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '9'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-8-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-9-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-9-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-10:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-9.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-9]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '10'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-9-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-10-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-10-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-11:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-10.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-10]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '11'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-10-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-11-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-11-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-12:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-11.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-11]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '12'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-11-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-12-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-12-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-13:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-12.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-12]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '13'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-12-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-13-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-13-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-14:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-13.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-13]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '14'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-13-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-14-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-14-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-15:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-14.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-14]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '15'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-14-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-15-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-15-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-16:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-15.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '16'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-15-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-16-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-16-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-17:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-16.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-16]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '17'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-16-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-17-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-17-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-18:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-17.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-17]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '18'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-17-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-18-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-18-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-19:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-18.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-18]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '19'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-18-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-19-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-19-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-20:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-19.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-19]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '20'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-19-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-20-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-20-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-21:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-20.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-20]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '21'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-20-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-21-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-21-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-22:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-21.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-21]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '22'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-21-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-22-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-22-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-23:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-22.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-22]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '23'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-22-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-23-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-23-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-24:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-23.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-23]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '24'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-23-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-24-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-24-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-25:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-24.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-24]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '25'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-24-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-25-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-25-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-26:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-25.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-25]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '26'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-25-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-26-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-26-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-27:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-26.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '27'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-26-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-27-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-27-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-28:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-27.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-27]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '28'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-27-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-28-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-28-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-29:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-28.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-28]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '29'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-28-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-29-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-29-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-30:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-29.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-29]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '30'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-29-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-30-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-30-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-31:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-30.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-30]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '31'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-30-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-31-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-31-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-32:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-31.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-31]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '32'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-31-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-32-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-32-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-33:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-32.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-32]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '33'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-32-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-33-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-33-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-34:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-33.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-33]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '34'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-33-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-34-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-34-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-35:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-34.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-34]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '35'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-34-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-35-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-35-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-36:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-35.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-35]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '36'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-35-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-36-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-36-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-37:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-36.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-36]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '37'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-36-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-37-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-37-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-38:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-37.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-37]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '38'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-37-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-38-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-38-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-portion-39:
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-38.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-38]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '39'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 0
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-38-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+      - name: Prepare the report batch on this checkout
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: history-mac-portion-39-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/next-preparation
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: history-mac-portion-39-failure-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: warn
+
+
+  history-mac-make:
+    name: make-history-readers-fixed (${{ matrix.runner }}, ${{ matrix.case }})
+    if: always() && !cancelled() && needs.history-project-plan.result == 'success' && needs.history-mac-portion-39.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-history-164-mac-portions-restored-admission-2a9cb7cb55-tests'
+    permissions:
+      contents: read
+      actions: read
+    needs: [history-project-plan, history-mac-portion-39]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+        case: [restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d22b9bf770a552f17f23a714c0ca3d79df71db6f","candidate":"617fc856ef0185eb310ff707f8e52ffb99702008","scribe":"56012b4e296eeac48925fceec9bddeb966656ab7","restored_scribe":"f4803bbe15da2fa1e368479cfc97a167500b5ccc","admission":"1c607bcf3c4e7c40ff1319bd7633f25409f00a29","restored_admission":"0a37ad9f0f2e29e2b560d503a609262046b5c420"}'
+      PLAN_ARTIFACT_ID: ${{ needs.history-project-plan.outputs.artifact_id }}
+      PLAN_ARTIFACT_SHA256: ${{ needs.history-project-plan.outputs.digest }}
+      PLAN_CONTENT_SHA256: ${{ needs.history-project-plan.outputs.plan_sha256 }}
+      PLAN_SELECTION_SHA256: ${{ needs.history-project-plan.outputs.selection_sha256 }}
+      HISTORY_PREPARE_PHASE: '40'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - name: Download the plan from this workflow run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.history-project-plan.outputs.artifact_id }}
+          path: ${{ runner.temp }}/fixed-original-plan
+          merge-multiple: true
+          digest-mismatch: error
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/project-cache-profile.toml "$RUNNER_TEMP/project-cache-profile.toml"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore the same case from preparation 3
+        uses: actions/download-artifact@v8
+        with:
+          name: history-mac-portion-39-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/previous-preparation
+          digest-mismatch: error
+      - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
       - name: Run the public default with the ordinary environment
         run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
       - uses: actions/upload-artifact@v6
