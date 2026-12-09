@@ -44,7 +44,7 @@ private theorem density_square_trace_le_one {I : Type*} [Fintype I]
 
 /-- The squared-block table uses a single positive integer denominator
 bounded by the square of the common denominator of the input entries. -/
-theorem gaussian_density_grid {I H : Type*} [Fintype I] [Fintype H]
+theorem gaussian_density_grid {I H : Type} [Fintype I] [Fintype H]
     (Y : Matrix (I × H) (I × H) ℂ)
     (positive : Y.PosSemidef) (traceOne : Y.trace = 1)
     (G : Matrix (I × H) (I × H) GaussianInt)

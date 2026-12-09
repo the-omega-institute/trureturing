@@ -44,17 +44,17 @@ private theorem rejects : ¬ arena.Law rejected := by
   change S ≤ 0 at upper
   omega
 
-def source : Registration arena (type_of% (@gaussian_density_grid.{0,0})) where
+def source : Registration arena (type_of% (@gaussian_density_grid)) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@gaussian_density_grid.{0,0}, rejected, rejects⟩
+  variation := ⟨@gaussian_density_grid, rejected, rejects⟩
   sensitivity := SingleDependentReadout.sensitivity arena.Law actual rejected rejects
   dependence := by
     rintro ⟨⟩
     exact ⟨(), 1, 2, by decide⟩
 
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@gaussian_density_grid.{0,0}) (Realization signature) Unit Unit where
+    (@gaussian_density_grid) (Realization signature) Unit Unit where
   unitName := `D5.S3.Quantum.AURICOmega.RetainedChildReadout.gaussian_density_grid.__information_unit
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.RetainedChildReadout.RationalReadoutGrid.source
   realizationSource := none
