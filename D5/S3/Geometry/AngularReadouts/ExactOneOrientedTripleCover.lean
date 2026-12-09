@@ -64,36 +64,60 @@ theorem supported (G : Input t q) : Supported (mask G) (Equiv.refl _) := by
 
 private abbrev Walk (G : Input t q) := ReflTransGen (fun x y => allowed G x y=true)
 
-private theorem around (G : Input t q) (a b : Anchor t) (eq : group G a.1=group G b.1) :
-    Walk G (.inr a) (.inr b) := by
+private theorem ring_length (G : Input t q) (a : Anchor t) :
+    2 ≤ (ring G (group G a.1)).length := by
+  let b : Anchor t := (a.1,if a.2=0 then 1 else 0)
+  have ne : a≠b := by
+    intro h
+    have eq := congrArg Prod.snd h
+    by_cases z : a.2=0 <;> simp [b,z] at eq
+  have sub : {a,b} ⊆ (ring G (group G a.1)).toFinset := by
+    intro c hc
+    rcases mem_insert.mp hc with rfl|hc
+    · exact List.mem_toFinset.mpr ((mem_ring ..).mpr rfl)
+    · obtain rfl := mem_singleton.mp hc
+      exact List.mem_toFinset.mpr ((mem_ring ..).mpr rfl)
+  have bound := card_le_card sub
+  rwa [card_pair ne,List.toFinset_card_of_nodup (ring_nodup ..)] at bound
+
+theorem next_ne (G : Input t q) (a : Anchor t) : next G a≠a := by
+  intro eq
+  have len := ((ring G (group G a.1)).formPerm_apply_mem_eq_self_iff (ring_nodup ..) a
+    ((mem_ring ..).mpr rfl)).mp eq
+  have bound := ring_length G a
+  omega
+
+theorem next_group (G : Input t q) (a : Anchor t) : group G (next G a).1=group G a.1 :=
+  (mem_ring ..).mp (List.formPerm_apply_mem_of_mem ((mem_ring G (group G a.1) a).mpr rfl))
+
+theorem ring_path (G : Input t q) (a b : Anchor t) (eq : group G a.1=group G b.1) :
+    ReflTransGen (fun u v => next G u=v) a b := by
   let L := ring G (group G a.1)
   have ha : a∈L := (mem_ring ..).mpr rfl
   have hb : b∈L := (mem_ring ..).mpr eq.symm
-  by_cases same : a=b
-  · subst b; exact .refl
   have nd := ring_nodup G (group G a.1)
-  have len : 2 ≤ L.length := by
-    have sub : {a,b} ⊆ L.toFinset := by
-      intro c hc
-      rcases mem_insert.mp hc with rfl|hc
-      · exact List.mem_toFinset.mpr ha
-      · exact mem_singleton.mp hc ▸ List.mem_toFinset.mpr hb
-    have bound := card_le_card sub
-    rw [card_pair same,List.toFinset_card_of_nodup nd] at bound
-    exact bound
+  have len : 2 ≤ L.length := ring_length G a
   have cyc := List.isCycle_formPerm nd len
   have moved (u : Anchor t) (hu : u∈L) : L.formPerm u≠u :=
     fun fixed => by have := (L.formPerm_apply_mem_eq_self_iff nd u hu).mp fixed; omega
   obtain ⟨k,hk⟩ := (cyc.sameCycle (moved a ha) (moved b hb)).exists_nat_pow_eq
-  have steps (j : ℕ) : (L.formPerm^j) a∈L ∧ Walk G (.inr a) (.inr ((L.formPerm^j) a)) := by
+  have steps (j : ℕ) : (L.formPerm^j) a∈L ∧ ReflTransGen (fun u v => next G u=v) a ((L.formPerm^j) a) := by
     induction j with
     | zero => exact ⟨ha,.refl⟩
     | succ j ih =>
       rw [pow_succ',Equiv.Perm.mul_apply]
       refine ⟨List.formPerm_apply_mem_of_mem ih.1,ih.2.tail ?_⟩
       have groupEq := (mem_ring ..).mp ih.1
-      simp [allowed,next,groupEq,L]
+      simp [next,groupEq,L]
   exact hk ▸ (steps k).2
+
+private theorem around (G : Input t q) (a b : Anchor t) (eq : group G a.1=group G b.1) :
+    Walk G (.inr a) (.inr b) := by
+  have path := ring_path G a b eq
+  clear eq
+  induction path with
+  | refl => exact .refl
+  | tail _ edge ih => exact ih.tail (by simp [allowed,edge])
 
 private theorem send (G : Input t q) (s : Slot t) (j : Fin 4) (ne : s.2≠j) :
     Walk G (.inr (parent s)) (.inr (arrival s j)) :=
@@ -190,10 +214,8 @@ theorem selector_degree (G : Input t q) (s : Slot t) : degree (mask G) (selector
 private def prev (G : Input t q) (b : Anchor t) := (ring G (group G b.1)).formPerm.symm b
 
 private theorem prev_next (G : Input t q) (a : Anchor t) : prev G (next G a)=a := by
-  have h := List.formPerm_apply_mem_of_mem ((mem_ring G (group G a.1) a).mpr rfl)
-  have eq : group G (next G a).1=group G a.1 := (mem_ring ..).mp h
   unfold prev
-  rw [eq]
+  rw [next_group]
   exact Equiv.symm_apply_apply _ _
 
 private theorem cap_three {α : Type*} [DecidableEq α] {L : Finset α} (a b c : α)
@@ -264,7 +286,7 @@ def uncovered (G : Input t q) (R : Finset (Slot t)) :=
 def matching (G : Input t q) (P : Finset (Fin t)) :=
   P.card=q ∧ ∀ a : Fin 3, ∀ i : Fin q, ∃ h∈P, G h a=i
 
-private theorem covers (G : Input t q) (R : Finset (Slot t)) :
+theorem covers (G : Input t q) (R : Finset (Slot t)) :
     uncovered G R=0 ↔ ∀ a : Fin 3, ∀ i : Fin q, ∃ s∈R, G s.1 a=i := by
   simp [uncovered,Finset.filter_eq_empty_iff,Prod.forall]
 
@@ -293,7 +315,7 @@ theorem survivors_iff (G : Input t q) :
 
 def pinned (R : Finset (Slot t)) : Finset (Vertex (size t)) := Rᶜ.image selector
 
-private theorem pin_card (R : Finset (Slot t)) : (pinned R).card=4*t-R.card := by
+theorem pin_card (R : Finset (Slot t)) : (pinned R).card=4*t-R.card := by
   simp [pinned,card_image_of_injective _ selector_injective,card_compl,Slot,Fintype.card_prod,Nat.mul_comm]
 
 /-- A cost identity for selector sets reduces the executable, unrestricted budget decision to 3DM. -/
