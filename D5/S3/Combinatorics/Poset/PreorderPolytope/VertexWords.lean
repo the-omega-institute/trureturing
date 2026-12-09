@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Poset/PreorderPolytope/VertexWords
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Poset/PreorderPolytope/VertexWords
+   mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:symbolic-preorder-polytope-proof)
    anchors: []
    utility: none

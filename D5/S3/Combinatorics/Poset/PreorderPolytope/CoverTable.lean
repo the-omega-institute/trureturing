@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Poset/PreorderPolytope/CoverTable
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Poset/PreorderPolytope/CoverTable
+   mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:symbolic-preorder-polytope-proof)
    anchors: []
    utility: none

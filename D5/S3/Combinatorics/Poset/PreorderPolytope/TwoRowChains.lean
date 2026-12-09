@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Poset/PreorderPolytope/TwoRowChains
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Poset/PreorderPolytope/TwoRowChains
+   mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:symbolic-preorder-polytope-proof)
    anchors: []
    utility: none
