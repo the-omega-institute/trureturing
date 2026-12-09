@@ -1,4 +1,4 @@
-name: Locate active compiler work in the original macOS Omega consumer
+name: Run the original macOS Omega consumer with two native Lake workers
 on: workflow_dispatch
 permissions:
   contents: read
@@ -82,6 +82,7 @@ jobs:
           mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - name: Run pinned dependency preparation and the original Omega command within the push budget
         env:
+          LEAN_NUM_THREADS: '2'
           CACHE_MODE: ${{ matrix.cache }}
           MATCHED_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}

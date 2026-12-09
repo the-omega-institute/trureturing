@@ -75,6 +75,7 @@ subprocess.run(["mise", "-C", "Meta/local-ci-paths", "exec", "http:chrono-ci", "
                 "-C", os.getcwd(), "chrono-ci", "worktree-paths", base, paths], check=True, env=env)
 assert sorted(p.decode() for p in paths.read_bytes().split(b"\0") if p) == sorted(expected["paths"])
 os.environ.update(CI_EXPECTED_BASE=base, CI_CHANGED_PATHS_FILE=str(paths))
+assert os.environ['LEAN_NUM_THREADS'] == '2'
 result['worker_environment'] = {'LEAN_NUM_THREADS': os.environ.get('LEAN_NUM_THREADS')}
 def machine():
     readings = {}
