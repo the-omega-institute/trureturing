@@ -7,15 +7,43 @@
    digest: Positive-size ordered pinnacle counts are log-concave. The empty word fails at one. -/
 
 /-
-admission_basis: open-problem-resolution (#41911, Question 8.6(b)).
-Direct frozen dependency: D5/S0/Certificates/Combinatorics/LiangSaganPinnacle/Result.pinnacleWord.
-Per public declaration: name | proof_shape | witness or consumer.
-  pin | bind-only (definition) | claim, pin_succ_eq_two_mul, both log-concavity theorems
-  claim | bind-only (definition) | result
-  result | content | counts of the empty-word fibres for sizes 0, 1, and 2
-  pin_succ_eq_two_mul | content | endpoint insertion and deletion on an ordered pinnacle fibre
-  positive_logConcave | content | zero-count cases and two applications of endpoint doubling
-  nonempty_logConcave | content | endpoint doubling and the vanishing initial count
+Per-result admission under CLAUDE.md §3.2, preregistered in #41911:
+  result:
+    proof_shape: content
+    admission_basis: open-problem-resolution (Question 8.6(b), Refuted)
+    escape_witness: empty_counts, used to contradict the inequality at size one.
+    Direct frozen dependency: D5/S0/Certificates/Combinatorics/LiangSaganPinnacle/Result.pinnacleWord
+      owner statement_id: sha256:ebe4f132492579b0a9c3445d205c6f52283cd4a320658e87f1f098ea2b7c64ba
+  pin_succ_eq_two_mul:
+    proof_shape: content
+    admission_basis: escape-witness
+    escape_witness: insertAtEnds_injective and insertAtEnds_surjective construct the
+      preregistered exact bijection Fibre n σ ⊕ Fibre n σ ≃ Fibre (n + 1) σ for
+      0 < n and n + 1 ∉ σ. Nat.card_congr applies that bijection in the proof.
+    Direct frozen dependency: D5/S0/Certificates/Combinatorics/LiangSaganPinnacle/Result.pinnacleWord
+      owner statement_id: sha256:ebe4f132492579b0a9c3445d205c6f52283cd4a320658e87f1f098ea2b7c64ba
+  positive_logConcave:
+    proof_shape: content
+    admission_basis: escape-witness
+    escape_witness: pin_zero_of_large gives a zero preceding count when a required label
+      is out of range. Otherwise the preregistered endpoint bijection via
+      pin_succ_eq_two_mul is used for both consecutive steps.
+    Direct frozen dependency: D5/S0/Certificates/Combinatorics/LiangSaganPinnacle/Result.pinnacleWord
+      owner statement_id: sha256:ebe4f132492579b0a9c3445d205c6f52283cd4a320658e87f1f098ea2b7c64ba
+  nonempty_logConcave:
+    proof_shape: content
+    admission_basis: escape-witness
+    escape_witness: the endpoint bijection on the live path through positive_logConcave
+      for n ≥ 2, and nonempty_zero_start for n = 1, give the preregistered nonempty range.
+    Direct frozen dependency: D5/S0/Certificates/Combinatorics/LiangSaganPinnacle/Result.pinnacleWord
+      owner statement_id: sha256:ebe4f132492579b0a9c3445d205c6f52283cd4a320658e87f1f098ea2b7c64ba
+
+Definitions (bind-only, used on the live proof paths):
+  pin: claim, pin_succ_eq_two_mul, both log-concavity theorems.
+  claim: result.
+The open-problem-resolution basis covers result and its live support declarations.
+The three general results have independent escape-witness admission under the same
+preregistration. The certified-instance utility applies to the literal refutation.
 -/
 
 import D5.S0.Certificates.Combinatorics.LiangSaganPinnacle.Result
