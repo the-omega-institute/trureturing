@@ -202,6 +202,13 @@ private theorem grid_fields (a : File) : grid (den a) (permit a)=a := by
   · obtain ⟨⟨⟨⟨i,j⟩,h⟩,v⟩,rfl⟩ := permIndex.surjective j
     exact congrFun (congrFun (congrFun (congrFun (permit_grid _ _) i) j) h) v
 
+theorem file_check (a : File) (w : KleinOctantSynchronousWeights.Word a.first a.second) :
+    check (pairWords (KleinOctantBinaryFrame.pack a) (KleinOctantPermissionReader.certificate w))=true ↔
+      ∀ i j h, permit a i j h (w h (physical i j))=true := by
+  have h := grid_check (den a) (permit a) w (KleinOctantPermissionReader.auxiliaryBits w)
+  rw [grid_fields a] at h
+  exact h
+
 /-- Exact remaining geometric obligations after the binary permission machine. -/
 theorem language_iff (xs : List Bool) : language xs ↔
     ∃ (a : File) (w : KleinOctantSynchronousWeights.Word a.first a.second),
@@ -209,20 +216,14 @@ theorem language_iff (xs : List Bool) : language xs ↔
       (KleinOctantPermissionReader.certificate w).length≤xs.length ∧
       check (pairWords xs (KleinOctantPermissionReader.certificate w))=true ∧
       0<readWord (den a) ∧ KleinOctantGridReadback.admissible (den a) w := by
-  have tested (a : File) (w : KleinOctantSynchronousWeights.Word a.first a.second) :
-      check (pairWords (KleinOctantBinaryFrame.pack a) (KleinOctantPermissionReader.certificate w))=true ↔
-        ∀ i j h, permit a i j h (w h (physical i j))=true := by
-    have h := grid_check (den a) (permit a) w (KleinOctantPermissionReader.auxiliaryBits w)
-    rw [grid_fields a] at h
-    exact h
   constructor
   · rintro ⟨a,w,rfl,hd,hw,hp⟩
-    refine ⟨a,w,rfl,?_,(tested a w).2 hp,hd,hw⟩
+    refine ⟨a,w,rfl,?_,(file_check a w).2 hp,hd,hw⟩
     rw [KleinOctantPermissionReader.certificate_length,KleinOctantBinaryFrame.length_pack]
     have lim := (witness_length a.first a.second).2
     omega
   · rintro ⟨a,w,rfl,_,yes,hd,hw⟩
-    exact ⟨a,w,rfl,hd,hw,(tested a w).1 yes⟩
+    exact ⟨a,w,rfl,hd,hw,(file_check a w).1 yes⟩
 
 
 end D5.S3.Geometry.AngularReadouts.KleinOctantPermissionTape

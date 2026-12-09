@@ -23,12 +23,12 @@ section Syntax
 open NumExpr
 variable {n : ℕ}
 
-private def fileSize (m b : NumExpr n) := add (add (add m b) (const 2))
+def fileSize (m b : NumExpr n) := add (add (add m b) (const 2))
   (add b (mul (mul (mul (add m (const 1)) (const 107)) b) (const 2)))
 private def pairSize (m b : NumExpr n) := add (add (mul (const 2) (fileSize m b)) (const 1))
   (mul b (add (mul (add m (const 1)) (const 107)) (const 2)))
-private def track (address : NumExpr n) (lane : ℕ) := add (mul (const 4) address) (const lane)
-private def bit (address : NumExpr n) (body : ClauseProgram n) := ClauseProgram.ifInput address .skip .skip body
+def track (address : NumExpr n) (lane : ℕ) := add (mul (const 4) address) (const lane)
+def bit (address : NumExpr n) (body : ClauseProgram n) := ClauseProgram.ifInput address .skip .skip body
 private def same (a b : NumExpr n) (body : ClauseProgram n) :=
   ClauseProgram.ifLe a b (.ifLe b a body .skip) .skip
 
@@ -50,7 +50,7 @@ private def positiveBody : ClauseProgram 3 :=
   .forDown (var 0) (bit (track (add start (var 0)) 0) (.clause []))
 end Syntax
 
-private theorem hit_bit {n : ℕ} (a : NumExpr n) (p : ClauseProgram n) (xs : Word) (env : Env n) :
+theorem hit_bit {n : ℕ} (a : NumExpr n) (p : ClauseProgram n) (xs : Word) (env : Env n) :
     (bit a p).emit xs env≠[] ↔ xs[a.eval env]?=some true ∧ p.emit xs env≠[] := by
   rw [bit,ClauseProgram.emit]
   cases h : xs[a.eval env]? with
@@ -62,7 +62,7 @@ private theorem hit_same {n : ℕ} (a b : NumExpr n) (p : ClauseProgram n) (xs :
   change (if a.eval env≤b.eval env then (if b.eval env≤a.eval env then p.emit xs env else []) else [])≠[] ↔ _
   by_cases ab : a.eval env≤b.eval env <;> by_cases ba : b.eval env≤a.eval env <;> simp_all <;> omega
 
-private theorem hit_loop {n : ℕ} (a : NumExpr n) (p : ClauseProgram (n+1)) (xs : Word) (env : Env n) :
+theorem hit_loop {n : ℕ} (a : NumExpr n) (p : ClauseProgram (n+1)) (xs : Word) (env : Env n) :
     (ClauseProgram.forDown a p).emit xs env≠[] ↔ ∃ i<a.eval env, p.emit xs (extend i env)≠[] := by
   simp [ClauseProgram.emit_forDown,List.flatMap_eq_nil_iff]
 
