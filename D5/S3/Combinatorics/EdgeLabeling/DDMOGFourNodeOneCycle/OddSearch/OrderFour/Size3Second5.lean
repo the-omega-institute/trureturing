@@ -6,7 +6,7 @@
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/OrderFour/Certificate.check15_orderFour; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/OrderFour/Size3Second5.check15_4_size3_second5
    digest: Length-fifteen checker rejection at order 4, first-group size 3 and second offset 5. -/
 
-import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.OrderFour.FastTrace
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.MaskedTrace
 
 /-! The length-fifteen certificate for size 3 and second offset 5 at order four. -/
 
@@ -23,58 +23,58 @@ private def groups : List Split := secondGroups first
 private def check : Split → Bool := checkSecondBits first
 
 private theorem slice1 : checkSlice groups check 14 0 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice2 : checkSlice groups check 14 1 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice3 : checkSlice groups check 14 2 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice4 : checkSlice groups check 14 3 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice5 : checkSlice groups check 14 4 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice6 : checkSlice groups check 14 5 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice7 : checkSlice groups check 14 6 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice8 : checkSlice groups check 14 7 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice9 : checkSlice groups check 14 8 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice10 : checkSlice groups check 14 9 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice11 : checkSlice groups check 14 10 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice12 : checkSlice groups check 14 11 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice13 : checkSlice groups check 14 12 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice14 : checkSlice groups check 14 13 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice15 : checkSlice groups check 14 14 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice16 : checkSlice groups check 14 15 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice17 : checkSlice groups check 14 16 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem slice18 : checkSlice groups check 14 17 = false := by
-  decide +kernel
+  check_order_four_slice first
 
 private theorem allGroups : groups.any check = false := by
   apply reject_slices groups check (width := 14) (count := 18) (by decide) (by decide +kernel)

@@ -7,6 +7,7 @@
    digest: Mask-based weight lookup and traces for length-fifteen listed covers. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.OrderFour.FastTrace
+import Mathlib.Tactic.Eval
 
 set_option autoImplicit false
 
@@ -127,5 +128,106 @@ private theorem hasWitness15WithFirstWeightsBits_eq (n : ℕ) (gs : List (List �
     apply congrArg (List.any weights)
     funext w
     exact assignMasked_eq rest _ [(s, w)] _
+
+namespace OrderFour
+
+open private cover candidates enoughRoom maxSide from
+  D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.OrderFour.Covers
+open private afterFirst from D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.OrderFour.Groups
+open private assignBits assignBits_eq from
+  D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.OrderFour.FastTrace
+
+-- Enumerate the complete covers visited by the order-four Boolean search.
+private def completeCovers : ℕ → List ℕ → ℕ → List (List Split)
+  | 0, unused, extra => if unused.isEmpty && (extra == 0) then [[]] else []
+  | _ + 1, [], _ => []
+  | 1, a :: later, _ => (splitsOfRest 4 a later).map ([·])
+  | fuel + 2, a :: later, extra =>
+    (List.range' 2 (2 + 2 * extra)).flatMap fun size =>
+      if enoughRoom (fuel + 1) (later.length - size) extra then
+        (candidates a later size).flatMap fun s =>
+          if maxSide s ≤ 2 + extra then
+            let remaining := later.filter fun x => !s.points.contains x
+            (completeCovers (fuel + 1) remaining (extra - (maxSide s - 2))).map (s :: ·)
+          else []
+      else []
+
+private def secondCovers (s t : Split) : List (List Split) :=
+  let extra := 3 - maxSide s - (maxSide t - 2)
+  let rest := (afterFirst s).tail.filter fun x => !t.points.contains x
+  (completeCovers 2 rest extra).map (s :: t :: ·)
+
+private theorem cover_eq_any_completeCovers (fuel : ℕ) (unused : List ℕ) (extra : ℕ)
+    (test : List Split → Bool) :
+    cover fuel unused extra test = (completeCovers fuel unused extra).any test := by
+  cases fuel with
+  | zero => cases unused <;> by_cases h : extra = 0 <;> simp [completeCovers, cover, h]
+  | succ f =>
+    cases unused with
+    | nil => simp [cover, completeCovers]
+    | cons a later =>
+      cases f with
+      | zero => simp [cover, completeCovers, Function.comp_def]
+      | succ g =>
+        simp only [completeCovers, cover, List.any_flatMap]
+        apply List.any_congr rfl
+        intro k
+        by_cases room : enoughRoom (g + 1) (later.length - k) extra
+        · simp only [room, Bool.true_and, ite_true, List.any_flatMap]
+          apply List.any_congr rfl
+          intro s
+          by_cases hs : maxSide s ≤ 2 + extra
+          · simp [hs, cover_eq_any_completeCovers (g + 1), Function.comp_def]
+          · simp [hs]
+        · simp [room]
+
+private def inspect (ss : List Split) : Bool := assignBits ss (offsets 4) [] 0
+
+private theorem checkSecondBits_eq_any (s t : Split) : checkSecondBits s t = (secondCovers s t).any inspect := by
+  simp only [checkSecondBits, secondCovers, cover_eq_any_completeCovers, List.any_map, Function.comp_def, inspect]
+
+private theorem check_slice_covers (s : Split) (ts : List Split) :
+    ts.any (checkSecondBits s) = (ts.flatMap (secondCovers s)).any inspect := by
+  simp only [List.any_flatMap]
+  apply List.any_congr rfl
+  intro t
+  exact checkSecondBits_eq_any s t
+
+private theorem inspect_masked (ss : List Split) :
+    inspect ss = assignMasked ss (ss.map masks) (offsets 4) [] 0 := by
+  exact (assignBits_eq ss _ [] 0).trans (assignMasked_eq ss _ [] 0).symm
+
+private meta instance : Lean.ToExpr Split where
+  toTypeExpr := Lean.mkConst ``Split
+  toExpr s := Lean.mkApp2 (Lean.mkConst ``Split.mk) (Lean.toExpr s.plus) (Lean.toExpr s.minus)
+
+private theorem rejectCoverCons (x : List Split) (xs : List (List Split)) (first : inspect x = false)
+    (rest : xs.any inspect = false) : (x :: xs).any inspect = false := by
+  simp [List.any_cons, first, rest]
+
+private theorem inspect_known (xs known : List (List Split)) (exactList : xs = known)
+    (reject : known.any inspect = false) : xs.any inspect = false := exactList ▸ reject
+
+-- Each complete cover becomes a kernel declaration. The rfl argument checks
+-- the table computed by eval% against the enumerator before leaves are accepted.
+open Lean Elab Tactic in
+elab "check_order_four_slice " first:term : tactic => withMainContext do
+  evalTactic (← `(tactic|
+    (unfold checkSlice
+     change List.any _ (checkSecondBits $first) = false
+     rw [check_slice_covers])))
+  let some (_, lhs, _) := (← getMainTarget).eq? | throwError "expected a slice equality"
+  let_expr List.any _ covers _ := lhs | throwError "expected a list of complete covers"
+  let data ← Term.exprToSyntax covers
+  evalTactic (← `(tactic|
+    (apply inspect_known _ (eval% $data) (by rfl)
+     repeat
+       apply rejectCoverCons
+       · as_aux_lemma =>
+           rw [inspect_masked]
+           decide +kernel
+     rfl)))
+
+end OrderFour
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
