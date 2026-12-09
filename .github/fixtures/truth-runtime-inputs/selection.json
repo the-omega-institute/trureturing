@@ -1,0 +1,96 @@
+{
+  "lane": "ordinary",
+  "base": "59b15e96458ae1447a920d26fff4f7e1a93dbf6b",
+  "candidate": "f3580eda1379e4b3f487efc9b82b87da88d8b8ad",
+  "retired": "08f6915a8dc3b35c5316551936f35629d501cf6c",
+  "members": {
+    "tools/Trureturing.Truth/Release/TruthReleaseBundleWriter.cs": "0848b92629de7771bb26a3894c16f1246eb96e7669c068f6c644ef981e08a32d",
+    "tools/Trureturing.Truth/Release/TruthReleaseCompositionValidator.cs": "02f6b7e3aaaa1b506f5d63f4cad877e8291ef7804a4033b981f391cdc07e932b",
+    "tools/Trureturing.Truth/Release/TruthReleaseManifest.cs": "2a0ef648b373a8fa1359026c069fb0e605e2dd8a98bb0d95ba672368a43a91bc",
+    "tools/Trureturing.Truth/Release/TruthReleaseManifestJsonWriter.cs": "8cf90089739b22d011c1656ead69675af26ad8d1f724769e667d0f0d8ab9b816",
+    "tools/Trureturing.Truth/Release/TruthReleasePublication.cs": "b48a4e4794edb46f4e31ca904020fb4c0548a85c684b7c31c67131346c5a2a35",
+    "tools/Trureturing.Truth/Release/TruthReleasePublicationVerification.cs": "e61b7f65b145d168e753ef77a02b9cbd1f2a42d274c429b907eaff46b44333ce",
+    "tools/Trureturing.Truth/Release/TruthReleaseRawLeanReportValidator.cs": "5192468ff1881f79541c5fd7c0a09bbb6c035dacd496004eb79281d7bac6cb68",
+    "tools/Trureturing.Truth/Release/TruthReleaseVerification.cs": "611c98a3c528e5499fe1076b4c21915ab2b34c42760c637ca0fc50276a1d08c8",
+    "tools/Trureturing.Truth/Release/VerifiedTruthRelease.cs": "9d68eba8a8d101493237c1045579d48616d592dbbc8d616b49b9ef202c1c4fa5",
+    "tools/Trureturing.Truth/Sha256Sums.cs": "dab5ca2d49796c5136ff5231b6c6764f72fe5dcb728340508743c8ae699ab36f",
+    "tools/Trureturing.Truth/StrictOmegaMeasurement.cs": "288cdec9e584af6daa175be2dac6640917362cbec3de33291a2ecb643b9d042f",
+    "tools/Trureturing.Truth/StructuredCanonicalWriter.cs": "8ef1b305be76326e5cd2e1e929c4487e01bdd32cd9f6ef4d61d00ba7ff0a023a",
+    "tools/Trureturing.Truth/Trureturing.Truth.csproj": "3e7527aac2e6de8d1e6e3af4c4a433dcb6c729b892b8ec865d93dcfc0c24bbad",
+    "tools/Trureturing.Truth/TruthExport/TruthExportJson.cs": "ee169570c95a3e9af282970b5981383641fbbba0392748bf7e3a1055cc302162",
+    "tools/Trureturing.Truth/TruthExport/TruthExportSchema.cs": "2829cff5737420932130778e5cf72340b7485ef53496e6c20dc86c4274936876",
+    "tools/Trureturing.Truth/TruthExport/TruthExportValidation.cs": "90934f01e0dce0af5fd682fd11ea0f33350523fb8a069f3c8f54ef1b3c3ad1ae",
+    "tools/Trureturing.Truth/TruthGraph/SourceSnapshot.cs": "641612f5f19569eaa9c072fb9f239e4ea5cf52b65c330472b3f70984ae7c0beb",
+    "tools/Trureturing.Truth/TruthGraph/TruthGraphJson.cs": "2cf4bdf115ec1d559ca996ba7244ae230d4f08e211f3f4fceb9906db8ba309e2",
+    "tools/Trureturing.Truth/TruthGraph/TruthGraphSchema.cs": "ae1c8f40f42d55ddaed134d9038fb09f81ce7ed98e739fb4bc604c43b75a68a2",
+    "tools/Trureturing.Truth/TruthGraph/TruthGraphSnapshotIdentity.cs": "3e4c87b591947f4fec72735e4fb2a79fb7824518c1c1f8336c340ee0dcc755f6",
+    "tools/Trureturing.Truth/YamlSubsetParser.cs": "cd2dd2b4890fd59115ffae5d6d3fe26f4f29033138f084b8ed7997798b6f9b39",
+    "tools/Trureturing.Truth/packages.lock.json": "88a924ca40b4b0444dc1da500f960c91733807b1f6111067c21db5944cf83170"
+  },
+  "trees": {
+    "59b15e96458ae1447a920d26fff4f7e1a93dbf6b": "6a1283dd46f7d515291eb55f0a5dd023e36fad4c",
+    "f3580eda1379e4b3f487efc9b82b87da88d8b8ad": "c71c06fb637f1b24ba183c398a4da1e7e32c5a55",
+    "08f6915a8dc3b35c5316551936f35629d501cf6c": "b1248346bcf0c4d03e9284e2ffae3f3e70db7fc8"
+  },
+  "original": "bd041848c58c5a47405eae38a4907e294f98a2e11501e58d838dbd7befcfa2fc",
+  "selected": "d3257215479de92cf0e3d94e36f33993dbd53f4e3d412f2d31703599a6fd071e",
+  "no_binding": "d34583a6e715af7002a9f6031bfa2ae4955544b3b9c58928aa21c51886d646ad",
+  "profile": "Meta/filemap-producer/mise.toml",
+  "key": "TRURETURING_FILEMAP_TRUTH_RUNTIME_INPUTS",
+  "patterns": [
+    "tools/Trureturing.Truth/**"
+  ],
+  "release": {
+    "tag": "ci-check-v0.1.0-alpha.59.pr.205",
+    "source": "ed0f66ebd94d009bee9b7ab2946c86aad804068a",
+    "release": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/ci-check-v0.1.0-alpha.59.pr.205",
+    "files": {
+      "linux-x86_64": {
+        "asset": "trureturing-ci-check-linux-x86_64.tar.gz",
+        "sha256": "92431e1c72558223ecac47a1fd29f35d4f15c5e438f28d7b6f8f1f5b116fcd58",
+        "binary_sha256": "a36d4185b22cf2b8388f2935cd3c87e75fe8f079195403f6d13f4bb8e784be5b",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48229314489/job/148048818461",
+        "artifact": 16248602517,
+        "archive": "sha256:fbdb2992538d6f85d9b3727155e4f68449085490f0fa5d4e440282400d3e1e72",
+        "log_sha256": "49897baf53882ef1ae79e4d700b85d0e57748074a842e7f488be411a1e35e406",
+        "proofs": [
+          49
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.59.pr.205/trureturing-ci-check-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "asset": "trureturing-ci-check-linux-aarch64.tar.gz",
+        "sha256": "4c2d6f4841013e5e439b1ae8812779c4cf056e027007a21985f82ec1602536b6",
+        "binary_sha256": "8022ee72bafb3ab9f6b34d6367c4f95cd0ced4f09105e0f4f31c0ecdd699c2fc",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48229314489/job/148048818156",
+        "artifact": 16248244584,
+        "archive": "sha256:dd7febaa75cb051e21b9d9eba3bd51da6e34af02c8fa4932aaff0ca89d1d9fab",
+        "log_sha256": "075911cab96468c0c33ca368f1387ebeaf9345755930e1faf8d20e6595670369",
+        "proofs": [],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.59.pr.205/trureturing-ci-check-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "asset": "trureturing-ci-check-macos-aarch64.tar.gz",
+        "sha256": "226146b6c44050a428ca50438dd2b33e2ef1714667e82babcc8e1879df8584ca",
+        "binary_sha256": "7c2d774913b50306d7f5c9442cad9c8b9f20b0f08a229bb63b486ee9cd4c4701",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48229314489/job/148048818316",
+        "artifact": 16248959147,
+        "archive": "sha256:2fd2fd4318d8afba6d0026a59881100caaf74d6da6b5fd854ed4efff932134df",
+        "log_sha256": "1c018fb63b2dbfc75329b09ad9e62fadac900f07b2a38c910fb20dc24f18c893",
+        "proofs": [
+          49
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.59.pr.205/trureturing-ci-check-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48229314489",
+    "harness": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48229313856"
+  },
+  "aggregate": {
+    "version": "v0.1.1-pr.209.355.g61550dbef8f1",
+    "sha256": "15e18152e9964d4c00ce84ad50ea8ecf30a31bff5f0f2524101161eb4d1ee510",
+    "source_sha": "61550dbef8f1941100e7c80504ecb959b976b364",
+    "previous_pin": "48130b051caa3db43d1c26ba510f90b5e599b212"
+  },
+  "target": "dev"
+}
