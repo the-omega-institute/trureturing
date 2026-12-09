@@ -44,18 +44,6 @@ private def integerQuaternionGram (a b : CellLabel) : ℍ[ℤ] :=
 private def tetraQuaternionWeight (a b : CellLabel) : ℤ :=
   if a.1 = b.1 then (if a.2 = b.2 then 3 else 0) else (if a.2 = b.2 then 1 else 2)
 
-set_option maxHeartbeats 1000000 in
-private theorem integer_quaternion_gram_squared_norm (a b : CellLabel) :
-    Quaternion.normSq (integerQuaternionGram a b) = 2187 * tetraQuaternionWeight a b := by
-  rcases a with ⟨i,s⟩
-  rcases b with ⟨j,t⟩
-  fin_cases i <;> fin_cases j <;> cases s <;> cases t <;> decide
-
-set_option maxHeartbeats 200000 in
-private theorem integer_quaternion_gram_self (a : CellLabel) : integerQuaternionGram a a = 81 := by
-  rcases a with ⟨i,s⟩
-  fin_cases i <;> cases s <;> apply Quaternion.ext <;> decide
-
 end D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
 
 end
@@ -142,7 +130,10 @@ private theorem density_psd : tetraDensity.PosSemidef :=
 private theorem density_mass : tetraDensity.trace = 1 := by
   have diag (a : CellLabel) (i : Fin 2) : tetraDensity (a,i) (a,i) = 1/16 := by
     have h := congrFun₂ (density_blocks a a) i i
-    rw [integer_quaternion_gram_self] at h
+    have self : integerQuaternionGram a a = 81 := by
+      rcases a with ⟨i,s⟩
+      fin_cases i <;> cases s <;> apply Quaternion.ext <;> decide
+    rw [self] at h
     change tetraDensity (a,i) (a,i) = _ at h
     rw [h]
     fin_cases i <;> apply Complex.ext <;>
@@ -153,6 +144,7 @@ private theorem density_mass : tetraDensity.trace = 1 := by
   simp_rw [diag]
   norm_num [CellLabel]
 
+set_option maxHeartbeats 1000000 in
 private theorem density_normalized_read : densityReading tetraDensity = parameterTable 0 := by
   let scale : ℝ := (1/(1296:ℝ))^2 * (2*2187*96)
   let d := (trace (tetraDensity*tetraDensity)).re
@@ -164,7 +156,12 @@ private theorem density_normalized_read : densityReading tetraDensity = paramete
           (1/(1296:ℝ))^2 * frobeniusSquare Z := by
       simp only [frobeniusSquare, Matrix.smul_apply, Complex.real_smul, Complex.normSq_mul,
         Complex.normSq_ofReal, ← pow_two, ← Finset.mul_sum]
-    rw [square, represent_square, integer_quaternion_gram_squared_norm]
+    have overlap : Quaternion.normSq (integerQuaternionGram a b) =
+        2187 * tetraQuaternionWeight a b := by
+      rcases a with ⟨i,s⟩
+      rcases b with ⟨j,t⟩
+      fin_cases i <;> fin_cases j <;> cases s <;> cases t <;> decide
+    rw [square, represent_square, overlap]
     push_cast
     rw [target_weights]
     unfold scale
@@ -268,15 +265,6 @@ private theorem normalized : trace (realification density) = 1 := by
   simp_rw [density_entry, ite_true]
   norm_num [CellLabel]
 
-private theorem edge_overlap (a b : CellLabel) :
-    (∑ x : Fin 3, ∑ y : Fin 3, if edge a x = edge b y then (1:ℝ) else 0) =
-    96 * parameterTable 0 a b := by
-  obtain ⟨a,sa⟩ := a
-  obtain ⟨b,sb⟩ := b
-  simp only [Fin.sum_univ_three]
-  fin_cases a <;> fin_cases b <;> cases sa <;> cases sb <;>
-    norm_num [edge, parameterTable]
-
 private theorem block_energy (a b : CellLabel) :
     frobeniusSquare (block (realification density) a b) = parameterTable 0 a b / 6 := by
   change (∑ x : Fin 3, ∑ y : Fin 3,
@@ -287,7 +275,15 @@ private theorem block_energy (a b : CellLabel) :
         (1/576 : ℝ) * (if edge a x = edge b y then 1 else 0) := by
     by_cases same : edge a x = edge b y <;> norm_num [same,Complex.normSq_apply]
   simp_rw [scale, ← Finset.mul_sum]
-  rw [edge_overlap]
+  have overlap :
+      (∑ x : Fin 3, ∑ y : Fin 3, if edge a x = edge b y then (1 : ℝ) else 0) =
+      96 * parameterTable 0 a b := by
+    obtain ⟨a,sa⟩ := a
+    obtain ⟨b,sb⟩ := b
+    simp only [Fin.sum_univ_three]
+    fin_cases a <;> fin_cases b <;> cases sa <;> cases sb <;>
+      norm_num [edge, parameterTable]
+  rw [overlap]
   ring
 
 private theorem purity : (trace (realification density * realification density)).re = 1/6 := by

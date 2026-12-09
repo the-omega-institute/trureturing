@@ -171,11 +171,6 @@ open D5.S3.Quantum.AURICOmega.RetainedChildReadout
 open D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild
 open D5.S3.Quantum.Measurements.FiniteMemoryHistoryCapacity (zero_trace_mul_eq_zero)
 
-open private projection_law from
-  D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralLimit
-open private trace_hermitian_product_real from
-  D5.S3.Quantum.AURICOmega.RetainedChildReadout.DensityReading
-
 namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
 
 private theorem tetra_pair_projection (i : Fin 4) :
