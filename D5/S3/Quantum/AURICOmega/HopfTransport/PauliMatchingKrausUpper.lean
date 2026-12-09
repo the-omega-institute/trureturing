@@ -702,7 +702,15 @@ private theorem ordinary_sector_cost_exact {κ : Type*} [Fintype κ] (K : κ →
 
 private theorem all_one_cost :
     ∀ cut : Finset (Fin 4), cut.card = 0 ∨ cut.card = 4 →
-      ∀ e i : Fin 4, wordCost cut e i = 1 := by decide
+      ∀ e i : Fin 4, wordCost cut e i = 1 := by
+  intro cut hcard e i
+  rcases hcard with hempty | hfull
+  · rw [Finset.card_eq_zero.mp hempty]
+    simp [wordCost]
+  · have hcut : cut = Finset.univ :=
+      Finset.eq_univ_of_card cut (by simpa only [Fintype.card_fin] using hfull)
+    rw [hcut]
+    simp [wordCost]
 
 private theorem bellPairOrder_singleton (e : Fin 3) :
     bellPairOrder e.succ 2 = otherFirst e ∧ bellPairOrder e.succ 3 = otherSecond e := by
