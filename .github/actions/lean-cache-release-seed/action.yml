@@ -2,7 +2,7 @@ name: Restore Lean Release build seeds
 description: Restore optional Actions material for a Release producer
 inputs:
   mode:
-    description: Automatic selection, legacy project cache, or a complete, partial, absent, or parallel build
+    description: Automatic, complete, partial, absent, previous Release, or parallel build seed
     required: true
   previous-base:
     description: Release identity selected for an incremental publication
@@ -104,14 +104,6 @@ runs:
         operation: restore
         require-complete: ${{ inputs.mode == 'complete' }}
         targets: ${{ inputs.mode == 'partial' && 'D5.S0.Tower.GoldenGapWord' || '' }}
-    - id: project
-      if: fromJSON(inputs.cache-keys || '{}').project_key != '' && (inputs.mode == 'legacy' || (inputs.mode == 'auto' && (steps.sharded.outputs.available == '' || steps.sharded.outputs.available == '0')))
-      continue-on-error: true
-      uses: actions/cache/restore@v5
-      with:
-        path: ${{ fromJSON(inputs.cache-keys || '{}').project_archive_path }}
-        key: ${{ fromJSON(inputs.cache-keys || '{}').project_key }}
-        restore-keys: ${{ fromJSON(inputs.cache-keys || '{}').project_restore_prefix }}
     - name: Validate and install the selected seeds
       shell: bash
       env:
@@ -119,8 +111,8 @@ runs:
         AVAILABLE: ${{ steps.sharded.outputs.available || '0' }}
         COMPLETE: ${{ steps.sharded.outputs.complete || 'false' }}
         RESUMED: ${{ steps.resumed.outputs.available || '0' }}
-        PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
-        PROJECT_OUTCOME: ${{ steps.project.outcome }}
+        PROJECT_KEY: ''
+        PROJECT_OUTCOME: skipped
       run: |
         MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/publication-project-handoff exec http:trureturing-dependency-cache --           /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache release-handoff --repository "$GITHUB_WORKSPACE" --project-only
     - name: Prepare cold dependencies for the compiled layers
