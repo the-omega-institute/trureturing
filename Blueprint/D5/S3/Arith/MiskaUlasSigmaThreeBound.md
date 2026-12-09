@@ -38,7 +38,7 @@ $$\neg (\forall n: \mathbb{N}, (4 \le n) \Rightarrow (\forall X: \operatorname{F
 
 For k ≥ 7 put n = k + 4, c = 3 σ₂(1ᵏ) + 8k + 7, and let Y consist of k ones followed by 2, k + 3, c. Put d = σ₃(Y) and append d to Y. The identity σ₂(Y) + 1 = 2(k + 3)c makes the resulting tuple solve σ₃ = σₙ. Its entries are positive and nondecreasing. The difference between its product and the proposed degree-six bound is (27/4) k(k − 1)(k − 2)(k − 3)(k − 4)(k − 5)(k − 6), positive for k ≥ 7. The proof specializes this family to n = 11.
 
-The last coordinate on this family equals the proposed quartic bound. Thus this family contradicts the first bound while attaining equality in the second. The linked coordinate theorem proves the second bound for every solution. The source's results about σ₂ = σₙ concern a different equation and are unaffected by this refutation of its final conjecture about σ₃.
+The last coordinate on this family equals the proposed quartic bound. Thus this family contradicts the first bound while attaining equality in the second. The linked coordinate theorem proves the second bound for every positive nondecreasing solution of length at least four. The source's results about σ₂ = σₙ concern a different equation and are unaffected by this refutation of its final conjecture about σ₃.
 
 ## References
 

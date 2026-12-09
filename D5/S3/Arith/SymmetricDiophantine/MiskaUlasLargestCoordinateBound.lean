@@ -4,7 +4,7 @@
    mirror-E: none(waiver:kernel-checked-proof)
    anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Arith/SymmetricDiophantine/MiskaUlasLargestCoordinateBound.largest_coordinate_le; instance=D5/S3/Arith/SymmetricDiophantine/MiskaUlasLargestCoordinateBound.certificate_order_four
-   digest: The Miska–Ulas quartic bounds the largest coordinate of every σ₃ = σₙ solution. -/
+   digest: The Miska–Ulas quartic bounds the largest coordinate of every positive, nondecreasing integer tuple of length n ≥ 4 that satisfies σ₃ = σₙ. -/
 
 import D5.S3.Arith.SymmetricDiophantine.MiskaUlasLargeOrder
 import D5.S3.Combinatorics.Graph.MultipartiteCHS.Extremal

@@ -10,7 +10,7 @@ internal sealed class MiskaUlasLargestCoordinateBoundDocument : IScribeDocumentD
         LibraryNoteRef.Create("D5/L/ArithUnits/miskaulas2022sigma");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The Miska–Ulas quartic bounds the largest coordinate of every σ₃ = σₙ solution.",
+        "The Miska–Ulas quartic bounds the largest coordinate of every positive, nondecreasing integer tuple of length n ≥ 4 that satisfies σ₃ = σₙ.",
         H("The largest-coordinate bound of Miska–Ulas Conjecture 4.8"),
         Blocks(
             Describe.Lean(
@@ -23,7 +23,7 @@ internal sealed class MiskaUlasLargestCoordinateBoundDocument : IScribeDocumentD
                     Paragraph(Text("The conclusion is the second inequality on p. 16 of arXiv:2203.03942v1. The tuple uses zero-based Fin n indices, so the last index has value n − 1. The entries are positive and nondecreasing. The two equalities identify the same natural number m with the evaluations of the third and nth elementary symmetric polynomials. The bound is evaluated over ℚ.")),
                     Paragraph(Text("Write the last two entries as c ≤ d and let Z be the preceding multiset of length N = n − 2. Set A = ∏Z − σ₁(Z), B = σ₂(Z), and C = σ₃(Z). The equation gives Acd = B(c + d) + C and Ac − B ≥ 1. For N ≥ 32, shifted elementary symmetric sums bound d when A ≤ N². For A > N², estimates based on the maximum prefix entry bound B/(A max Z) away from one at each order and control d.")),
                     Paragraph(Text("For 4 ≤ n ≤ 33, a certificate checks nondecreasing prefixes. The ratio σ₃/σₙ is nonincreasing in each positive coordinate, so the least admissible completion supplies a pruning bound. At the final two entries, (Ac − B)(Ad − B) = B² + AC gives the exact divisibility check. Lean verifies every finite-order certificate using decidability.")),
-                    Paragraph(Text("The separate degree-six bound on m has a counterexample at n = 11. The counterexample family attains the quartic at every order."))),
+                    Paragraph(Text("The separate degree-six bound on m has a counterexample at n = 11. The counterexample family attains the quartic for every n ≥ 4."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("miska-ulas-2022-conjecture-4-8-largest-coordinate"),

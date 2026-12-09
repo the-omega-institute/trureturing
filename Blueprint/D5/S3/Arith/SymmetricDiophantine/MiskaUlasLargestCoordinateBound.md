@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The Miska–Ulas quartic bounds the largest coordinate of every σ₃ = σₙ solution.
+The Miska–Ulas quartic bounds the largest coordinate of every positive, nondecreasing integer tuple of length n ≥ 4 that satisfies σ₃ = σₙ.
 
 **Theorem 1.1 (The largest coordinate is at most the proposed quartic).**
 
@@ -26,7 +26,7 @@ Write the last two entries as c ≤ d and let Z be the preceding multiset of len
 
 For 4 ≤ n ≤ 33, a certificate checks nondecreasing prefixes. The ratio σ₃/σₙ is nonincreasing in each positive coordinate, so the least admissible completion supplies a pruning bound. At the final two entries, (Ac − B)(Ad − B) = B² + AC gives the exact divisibility check. Lean verifies every finite-order certificate using decidability.
 
-The separate degree-six bound on m has a counterexample at n = 11. The counterexample family attains the quartic at every order.
+The separate degree-six bound on m has a counterexample at n = 11. The counterexample family attains the quartic for every n ≥ 4.
 
 ## References
 
