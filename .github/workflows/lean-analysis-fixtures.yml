@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - retired-documented-callers
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-documented-callers' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -259,4 +260,247 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  retired-documented-callers:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-documented-callers' && github.ref == 'refs/heads/integration-ci-retired-callers-211b0cd3ce-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Load the declared host from the immutable controller
+        run: |
+          cp -R '.github/fixtures/retired-documented-callers' "$RUNNER_TEMP/caller-observers"
+          git checkout --quiet --detach '211b0cd3cee21e9476e7371455e1d3f966de794f'
+          test "$(git rev-parse HEAD)" = '211b0cd3cee21e9476e7371455e1d3f966de794f'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/selftest-dotnet
+        with:
+          global-json-file: global.json
+      - name: Install the pinned toolchain and timeout
+        shell: bash
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+          if [[ "$(uname -s)" == Darwin ]]; then
+            brew list coreutils >/dev/null || brew install coreutils
+            echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+            echo "$(brew --prefix coreutils)/bin" >> "$GITHUB_PATH"
+          else
+            command -v timeout
+          fi
+      - name: Run the documented Make command on disposable Git and artifact roots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, runpy, sys, subprocess
+          from pathlib import Path
+          scratch = Path(os.environ["RUNNER_TEMP"])
+          output = scratch / "host-clean-all-evidence"
+          observers = scratch / "caller-observers"
+          sys.path.insert(0, str(observers))
+          assert subprocess.check_output(["git","rev-parse","HEAD^{tree}"],text=True).strip()=="234333c8b88a2a461ed61de498c62e5057250564"
+          assert not subprocess.check_output(["git","status","--porcelain"])
+          headroom = runpy.run_path(str(observers / "cold_replay.py"))
+          reference = json.loads((observers / "reference.json").read_bytes())
+          capacity = headroom["replay"](Path.cwd(), output / "capacity", reference)
+          (output / "headroom.json").write_text(json.dumps(capacity, indent=2)+"\n")
+          probe = runpy.run_path(str(observers / "verify_final.py"))
+          directory = observers/"allocator-remedy"
+          sys.path.insert(0, str(directory))
+          from verify_remedy import verify as verify_remedy
+          from worktree_admission import restricted_volume
+          probe = runpy.run_path(str(directory/"verify_final.py"))
+          with restricted_volume() as point:
+              (output/"low-volume.json").write_text(json.dumps(str(point)))
+              payload = probe["qualify_checkout"](Path.cwd(), output=output)
+          verify_remedy(payload, output)
+          sys.path.pop(0)
+          (output / "result.json").write_text(json.dumps(payload, indent=2)+"\n")
+          implementation = runpy.run_path(str(observers / "cold_selftest.py"))
+          comparison = json.loads((observers / "selftest-reference.json").read_bytes())
+          value = implementation["qualify_checkout"](Path.cwd(), output / "selftest", comparison)
+          implementation = runpy.run_path(str(observers / "cold_compile_proof.py"))
+          comparison = json.loads((observers / "compile-proof-reference.json").read_bytes())
+          value = implementation["qualify_checkout"](Path.cwd(), output / "compile-proof", comparison)
+          implementation = runpy.run_path(str(observers / "cold_check_fast.py"))
+          comparison = json.loads((observers / "check-fast-reference.json").read_bytes())
+          value = implementation["qualify_checkout"](Path.cwd(), output / "check-fast", comparison)
+          implementation = runpy.run_path(str(observers / "cold_test_project.py"))
+          comparison = json.loads((observers / "test-project-reference.json").read_bytes())
+          value = implementation["qualify_checkout"](Path.cwd(), output / "test-project", comparison)
+          implementation = runpy.run_path(str(observers / "cold_contribution_queue.py"))
+          comparison = json.loads((observers / "contribution-queue-reference.json").read_bytes())
+          value = implementation["qualify_checkout"](Path.cwd(), output / "contribution-queue", comparison)
+          implementation = runpy.run_path(str(observers / "cold_tools_help.py"))
+          comparison = json.loads((observers / "tools-help-reference.json").read_bytes())
+          value = implementation["qualify_checkout"](Path.cwd(), output / "tools-help", comparison)
+          implementation = runpy.run_path(str(observers / "cold_managed_build_reference.py"))
+          comparison = json.loads((observers / "managed-build-reference-reference.json").read_bytes())
+          value = implementation["qualify_checkout"](Path.cwd(), output / "managed-build-reference", comparison)
+          implementation = runpy.run_path(str(observers / "cold_transcript_selfaudit.py"))
+          comparison = json.loads((observers / "transcript-selfaudit-reference.json").read_bytes())
+          value = implementation["qualify_checkout"](Path.cwd(), output / "transcript-selfaudit", comparison)
+          implementation = runpy.run_path(str(observers / "cold_search_brief.py"))
+          comparison = json.loads((observers / "search-brief-reference.json").read_bytes())
+          value = implementation["qualify_checkout"](Path.cwd(), output / "search-brief", comparison)
+          (output/"search-brief/search-brief-verified.json").write_text(json.dumps(value))
+          implementation = runpy.run_path(str(observers / "cold_manifest_route.py"))
+          comparison = json.loads((observers / "manifest-route-reference.json").read_bytes())
+          value = implementation["qualify_checkout"](Path.cwd(), output / "manifest-route", comparison)
+          implementation = runpy.run_path(str(observers / "cold_serial_lean.py"))
+          comparison = json.loads((observers / "serial-lean-reference.json").read_bytes())
+          value = implementation["qualify_checkout"](Path.cwd(), output / "serial-lean", comparison)
+          preview = runpy.run_path(str(observers / "cold_clean_lanes.py"))
+          proof = preview["qualify_host"](Path.cwd(), output=output/"preview", require_retired=True, preview_only=True)
+          (output/"preview.json").write_text(json.dumps(proof))
+          assert not subprocess.check_output(["git","status","--porcelain"])
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: retired-documented-callers-${{ matrix.runner }}
+          path: ${{ runner.temp }}/host-clean-all-evidence
+          include-hidden-files: true
+          if-no-files-found: error
+
+  retired-documented-callers-compiled-judge:
+    if: github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && inputs.suite == 'retired-documented-callers' && github.ref == 'refs/heads/integration-ci-retired-callers-211b0cd3ce-tests'
+    name: retired-documented-callers-compiled-judge (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.runner == 'macos-26' && 340 || 120 }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      MISE_ACTIVATE_AGGRESSIVE: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Select the host and its pinned SDK
+        id: sdk
+        shell: bash
+        run: |
+          cp -R '.github/fixtures/retired-documented-callers' "$RUNNER_TEMP/judge-verifier"
+          git checkout --quiet --detach '211b0cd3cee21e9476e7371455e1d3f966de794f'
+          test "$(git rev-parse HEAD^{tree})" = '234333c8b88a2a461ed61de498c62e5057250564'
+          echo "version=$(jq -er '.sdk.version' global.json)" >> "$GITHUB_OUTPUT"
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ steps.sdk.outputs.version }}
+      - name: Resolve pinned compiler cache keys
+        id: keys
+        shell: bash
+        run: |
+          mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
+      - name: Install the pinned Lean toolchain
+        shell: bash
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore compiler dependencies
+        uses: actions/cache/restore@v5
+        id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        continue-on-error: true
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore the macOS Lean project objects
+        id: project
+        if: runner.os == 'macOS' && steps.keys.outputs.project_key != ''
+        uses: actions/cache/restore@v5
+        continue-on-error: true
+        with:
+          path: ${{ steps.keys.outputs.project_archive_path }}
+          key: ${{ steps.keys.outputs.project_key }}
+          restore-keys: ${{ steps.keys.outputs.project_restore_prefix }}
+      - name: Restore the validated dependency layer
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
+          PROJECT_OUTCOME: ${{ steps.project.outcome }}
+        shell: bash
+        run: |
+          mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" \
+            --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME" \
+            --project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME"
+      - name: Restore the pinned macOS Mathlib objects used by the compiled judge
+        if: runner.os == 'macOS'
+        env:
+          MATHLIB_NO_CACHE_ON_UPDATE: '1'
+        run: |
+          lake env true
+          revision=$(jq -er '.packages[] | select(.name == "mathlib") | .rev' lake-manifest.json)
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$revision"
+          if ! test -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean; then
+            lake exe cache get Mathlib
+          fi
+          test -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
+      - name: Replay the retired host's compiled judge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPILED_JUDGE_DEPENDENCIES: ${{ github.workspace }}/.lake/packages
+        run: |
+          python3 -B - <<'PYTHON'
+          import json, os, runpy
+          from pathlib import Path
+          root = Path.cwd()
+          scratch = Path(os.environ['RUNNER_TEMP'])
+          observer = scratch/'judge-verifier'
+          record = json.loads((observer/'compiled-judge-reference.json').read_bytes())
+          probe = runpy.run_path(str(observer/'cold_compiled_judge.py'))
+          probe['qualify_checkout'](root, scratch/'judge-evidence', record['reference'])
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: retired-documented-callers-compiled-judge-${{ matrix.runner }}
+          path: ${{ runner.temp }}/judge-evidence
+          include-hidden-files: true
           if-no-files-found: error
