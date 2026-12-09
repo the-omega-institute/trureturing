@@ -1,0 +1,30 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Recovery.ProjectiveTwist;
+
+internal sealed class PhysicalSchurGuardDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "A root-free physical qubit Gram guard for raw RT tables",
+        H("A root-free physical qubit Gram guard for raw RT tables"), Blocks(
+            Describe.Lean(DescribeId.Create("rt-physical-schur-raw-positive-anchor"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalSchurGuard.raw_physical_iff_guard"),
+                H("A positive raw minor and the cleared residual exactly certify actual complex spinors"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Start with raw entries and real diagonals a,c at two anchors; their squared minor must be positive. The cleared Schur identity is necessary by the literal two-column Lagrange identity and sufficient by explicitly rebuilding a pair of complex coordinates for each ray. The test itself has neither division nor roots. Only the realizing witness uses square roots. Orthogonal anchors are allowed."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-physical-schur-complement-only"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalSchurGuard.raw_guard_iff_complement"),
+                H("A Hermitian raw target needs only the complementary residual block"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The polynomial residual already vanishes along the selected anchor rows and columns once their real diagonals and Hermitian symmetry are fixed. For the four-record target only the other two-by-two Hermitian block must be tested; no raw positivity or vector realization is assumed."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-physical-schur-singular-fallback"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalSchurGuard.raw_physical_iff_pivot_or_rankOne"),
+                H("One positive diagonal gives an exhaustive raw two-spinor test"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Choose the first anchor on any positive diagonal. Physical data have either a second anchor with positive minor and a vanishing cleared residual, or a literal one-row factorization. For actual spinors the minors are squared wedges; when none is positive, all wedges to that anchor vanish, so there is no singular inverse."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-physical-schur-normalize-witness"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalSchurGuard.normalize_raw_physical"),
+                H("Positive diagonals lift raw realizations to normalized physical qubits"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Dividing reconstructed spinors by the square roots of their actual positive diagonal masses realizes precisely the normalized table. This supplies the physical input to the independent one-oriented-triangle readout, not stationarity or a full resource-recovery theorem."))), DescribeRole.Theorem))));
+}
