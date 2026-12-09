@@ -212,17 +212,6 @@ omit [Preorder α] in
 @[simp] theorem objectiveForm_apply (w y : α → ℝ) :
     objectiveForm w y = objective w y := by simp [objectiveForm, objective]
 
-theorem exposedPoints_eq_extremePoints :
-    (Q : Set (α → ℝ)).exposedPoints ℝ = Q.extremePoints ℝ := by
-  classical
-  apply exposedPoints_subset_extremePoints.antisymm
-  intro x hx
-  let w := exposureWeights x
-  refine ⟨hx.1, objectiveForm w, fun y hy => ?_⟩
-  simp only [objectiveForm_apply]
-  have h := exposureWeights_spec hx y hy
-  exact ⟨h.1, fun he => h.2 (le_antisymm h.1 he)⟩
-
 section Greedy
 
 variable [DecidableEq α] [DecidableLE α]
@@ -241,12 +230,6 @@ def cover : Finset α → List α → Finset α
 @[simp] theorem cover_nil (D : Finset α) : cover D [] = D := rfl
 @[simp] theorem cover_cons (D : Finset α) (p : α) (ps : List α) :
     cover D (p :: ps) = cover (step D p) ps := rfl
-
-theorem cover_append (D : Finset α) (ps qs : List α) :
-    cover D (ps ++ qs) = cover (cover D ps) qs := by
-  induction ps generalizing D with
-  | nil => rfl
-  | cons p ps ih => exact ih (step D p)
 
 theorem subset_step (D : Finset α) (p : α) : D ⊆ step D p := Finset.subset_union_left
 
@@ -523,16 +506,6 @@ def Strict : Finset α → List α → Prop
   | _, [] => True
   | D, p :: ps => p ∉ D ∧ Strict (step D p) ps
 
-theorem strict_iff_growing (D : Finset α) (p : α) (hD : IsLower D) :
-    p ∉ D ↔ D ⊂ step D p := by
-  constructor
-  · intro hp
-    refine Finset.ssubset_iff_subset_ne.mpr ⟨subset_step D p, fun he => hp ?_⟩
-    rw [he]
-    exact Finset.mem_union_right _ (mem_down.mpr le_rfl)
-  · intro hs hp
-    exact hs.ne (Finset.union_eq_left.mpr (fun q hq => hD (mem_down.mp hq) hp)).symm
-
 def prune : Finset α → List α → List α
   | _, [] => []
   | D, p :: ps => if p ∈ D then prune D ps else p :: prune (step D p) ps
@@ -569,12 +542,6 @@ theorem strict_nodup (D : Finset α) (ps : List α) (h : Strict D ps) : ps.Nodup
     refine List.nodup_cons.mpr ⟨fun hp => ?_, ih (step D p) h.2⟩
     exact strict_disjoint (step D p) ps h.2 p hp
       (Finset.mem_union_right _ (mem_down.mpr le_rfl))
-
-theorem strict_tail {D : Finset α} {ps qs : List α} (h : Strict D (ps ++ qs)) :
-    Strict (cover D ps) qs := by
-  induction ps generalizing D with
-  | nil => exact h
-  | cons p ps ih => exact ih h.2
 
 theorem extreme_has_strict_chain {x : α → ℝ} (hx : x ∈ Set.extremePoints ℝ Q) :
     ∃ ps : List α, Strict ∅ ps ∧ greedy ∅ ps = x := by

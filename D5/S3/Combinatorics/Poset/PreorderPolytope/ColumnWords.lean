@@ -55,10 +55,6 @@ def wordAt (w : Words n) (i : Fin n) : Symbol :=
   subst n
   exact List.ofFn_get ws
 
-@[simp] theorem wordAt_ofFn (f : Fin n → Symbol) (h : Accept false (List.ofFn f)) (i : Fin n) :
-    wordAt (⟨List.ofFn f, List.length_ofFn, h⟩ : Words n) i = f i := by
-  simp [wordAt]
-
 /-- Emit upper endpoints immediately. Keep the lower endpoints of the
 current segment in order, and emit them just before a mixed move or at
 the end of the word. -/

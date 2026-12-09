@@ -67,13 +67,6 @@ theorem rank_covBy {x y : α} (h : x ⋖ y) : R.rank y = R.rank x + 1 := by
   rw [← hx, ← R.rank_from_chains p hp, ← hq]
   rfl
 
-theorem rank_mono : Monotone R.rank := by
-  intro x y h
-  obtain ⟨p, hx, hy⟩ := exists_saturated h
-  have hp := saturation_rank_difference R.rank (fun ⦃_ _⦄ h => R.rank_covBy h) p
-  rw [hx, hy] at hp
-  omega
-
 theorem rank_strictMono : StrictMono R.rank := by
   intro x y h
   obtain ⟨p, hx, hy⟩ := exists_saturated h.le

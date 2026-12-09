@@ -116,8 +116,6 @@ noncomputable def labelEquiv : Vertex n ≃ α where
   left_inv v := R.labelToVertex_injective (R.labelToVertex_vertexToLabel (R.labelToVertex v))
   right_inv := R.labelToVertex_vertexToLabel
 
-@[simp] theorem labelEquiv_apply (v : Vertex n) : R.labelEquiv v = R.labelToVertex v := rfl
-
 theorem exists_covBy_below {x : α} (hx : x ≠ R.minimum) : ∃ y, y ⋖ x := by
   classical
   let _ : LocallyFiniteOrder α := LocallyFiniteOrder.ofFiniteIcc (fun _ _ => Set.toFinite _)
