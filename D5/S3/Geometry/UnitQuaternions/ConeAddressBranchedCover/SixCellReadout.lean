@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixCellReadout
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: The six address masses are normalized squared matrix entries and invariant under tetrahedral transport. -/
 
 import D5.S3.Geometry.UnitQuaternions.ConeAddressCommutants

@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/CoarseMassRegion
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: The three side totals of the six-cell density reading have an exact quadratic feasible region. -/
 
 import D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixCellReadout
