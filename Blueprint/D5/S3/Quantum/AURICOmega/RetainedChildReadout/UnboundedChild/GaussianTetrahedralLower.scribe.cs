@@ -14,7 +14,7 @@ internal sealed class GaussianTetrahedralLowerDocument : IScribeDocumentDefiniti
             DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/GaussianTetrahedralLower.gaussian_density_error_lower"),
             H("Total variation lower bound with one child level"),
             StatementSource.FromAuthor(Disp(new Formula.Relation(
-                Div(Num(1), Mul(Num(96), new Formula.Power(DefinitionDsl.Id("D"), Num(2)))),
+                new Formula.Fraction(Num(1), Multiply(Num(96), new Formula.Power(DefinitionDsl.Id("D"), Num(2)))),
                 FormulaRelationOperator.LessThanOrEqual,
                 Call("totalVariation", DefinitionDsl.Id("p"), Call("densityReading", DefinitionDsl.Id("Y")))))),
             AssessedProvenance.FromRepo(),
