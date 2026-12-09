@@ -97,9 +97,17 @@ Lehmer totient results above for the repeated-prime and squarefree steps.
 `theorem`. The Scribe resolution is `Proved` for Conjecture 2, with
 admission basis `open-problem-resolution` and utility `none`. The statement
 ranges over all `n > 1` and uses an unbounded symbolic proof.
+Minimality removes every prime divisor of the least preimage `m` that is absent
+from `n`, while `n ∣ m` gives the reverse inclusion, so `m` and `n` have exactly
+the same prime support.
 
 ## ASSUMED-UNVERIFIED
 
 Historical openness beyond the checked OEIS entries and bounded
-preregistration search remains unverified. The proposed declaration's
-publication and the Reg source binding await verification.
+preregistration search remains unverified.
+
+The D5 proof built. The Reg audit remains incomplete. The attempted registration
+reported `declared_unresolved` with a null source binding certificate because
+`IE-C050` rejected the external `Nat.gcd` dependency in the reconstructed law.
+The attempted mirror was omitted from the delivered diff under CLAUDE.md §3.9.
+[Issue #42149](https://github.com/the-omega-institute/trureturing/issues/42149)
