@@ -63,43 +63,48 @@ private theorem tenPoints_span : affineSpan ℝ (tenPoints : Set V) = ⊤ := by
   simpa only [Pi.basisFun_apply] using unit_mem j
 
 abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature Unit (fun _ => Finset V) (fun _ => Prop)
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => Finset V) (fun _ => Bool)
 
 def actual : Realization signature :=
-  realize signature (fun _ _ S => LineAllEven S) (fun e => nomatch e)
+  realize signature (fun _ _ S => @decide (LineAllEven S) (Classical.propDecidable _))
+    (fun e => nomatch e)
 
 def rejected : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+  realize signature (fun _ _ _ => true) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ {S : Finset V}, S.card = 10 →
-    affineSpan ℝ (S : Set V) = ⊤ → ¬ R.readout () () S
+    affineSpan ℝ (S : Set V) = ⊤ → ¬ (R.readout () () S = true)
 
 private theorem rejected_not_law : ¬ arena.Law rejected := by
   intro h
-  exact h tenPoints_card tenPoints_span trivial
+  exact h tenPoints_card tenPoints_span rfl
 
 private theorem actual_dependence : ObservationalDependence signature actual := by
   intro role
   classical
   refine ⟨(), ∅, {0}, ?_⟩
-  change LineAllEven (∅ : Finset V) ≠ LineAllEven ({0} : Finset V)
   have hempty : LineAllEven (∅ : Finset V) := by
     intro d hd
     simp
-  intro he
-  have hsingle : LineAllEven ({0} : Finset V) := he ▸ hempty
-  have hd : Pi.single (0 : Fin 3) (1 : ℝ) ≠ (0 : V) := by
-    intro hz
-    simpa using congrFun hz 0
-  have h := hsingle _ hd
-  simp at h
+  have hsingle : ¬ LineAllEven ({0} : Finset V) := by
+    intro h
+    have hd : Pi.single (0 : Fin 3) (1 : ℝ) ≠ (0 : V) := by
+      intro hz
+      simpa using congrFun hz 0
+    have h := h _ hd
+    simp at h
+  simp [actual, realize, hempty, hsingle]
+
+private theorem actual_law : arena.Law actual := by
+  intro S hCard hSpan h
+  exact no_spanning_tenPoint_lineAllEven_fin3 hCard hSpan (of_decide_eq_true h)
 
 def family : Registration arena (type_of% (@no_spanning_tenPoint_lineAllEven_fin3)) where
   actual := actual
-  bridge := Iff.rfl
-  variation := ⟨no_spanning_tenPoint_lineAllEven_fin3, rejected, rejected_not_law⟩
+  bridge := by simp [arena, actual, realize, decide_eq_true_eq]
+  variation := ⟨actual_law, rejected, rejected_not_law⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ rejected_not_law
   dependence := actual_dependence
 
@@ -117,7 +122,9 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ S => LineAllEven S) (fun e => nomatch e))
+  readout := some (realize signature
+    (fun _ _ S => @decide (LineAllEven S) (Classical.propDecidable _))
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -131,7 +138,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
-      booleanPredicate := false }] }
+      booleanPredicate := true }] }
   continuation := .unknown
   familyRecord := none
   options := #[{ name := `autoImplicit, value := .bool false }] }
