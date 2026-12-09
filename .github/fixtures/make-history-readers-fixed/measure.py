@@ -1,3 +1,60 @@
+def inherited_native_parts(row,plan,index,receipts):
+    from zipfile import ZipFile
+    tmp=Path(os.environ['RUNNER_TEMP'])
+    api='repos/'+os.environ['GITHUB_REPOSITORY']+'/actions'
+    seen=set()
+    for proof in receipts:
+        x=proof['identity'];batch=x['batch']
+        assert x['source']==row['revision'] and x['base']==row['base'] and x['case']==row['case']
+        assert batch!=index and batch not in seen
+        seen.add(batch)
+        assert x['plan']==row['project_cache']['plan_sha256'] and x['system']==row['platform']=='Darwin' and x['arch']==row['arch']=='arm64'
+        group=fixed_report_groups(plan)[batch]
+        assert x['count']==len(group) and x['roots']==hashlib.sha256(('\n'.join(group)+'\n').encode()).hexdigest()
+        url=api+'/artifacts/'+str(proof['id'])
+        asset=json.loads(subprocess.check_output(['gh','api',url]))
+        assert not asset['expired'] and asset['id']==proof['id'] and asset['name']=='fixed-native-input-'+str(batch)
+        assert asset['workflow_run']['id']==int(x['run']) and asset['workflow_run']['head_sha']==x['head']
+        assert asset['digest']==proof['digest'] and asset['size_in_bytes']==proof['size']
+        archive=tmp/'reused-native-part.zip'
+        with archive.open('wb') as sink:subprocess.run(['gh','api','--allow-escape-sequences',url+'/zip'],stdout=sink,check=True)
+        assert 'sha256:'+disk_digest(archive)==asset['digest']
+        packed=tmp/'reused-native-data.tar.zst'
+        with ZipFile(archive) as package:
+            record=json.loads(package.read('manifest.json'))
+            assert record['identity']==x and record['payload']==proof['payload'] and len(record['files'])==proof['files']
+            assert hashlib.sha256(package.read('prepare.log')).hexdigest()==record['log']
+            with package.open('outputs.tar.zst') as src,packed.open('wb') as sink:shutil.copyfileobj(src,sink)
+        assert disk_digest(packed)==record['payload']
+        apply_delta(packed,record['files'])
+        packed.unlink();archive.unlink()
+        print('DARWIN_NATIVE_INPUT',batch,asset['id'],len(record['files']),flush=True)
+
+def fixed_native_segment(row,plan,index,half,receipts):
+    assert half in (0,1)
+    folder=Path(os.environ['RUNNER_TEMP'])/'prepared-native-batch'
+    folder.mkdir()
+    identity=fixed_batch_identity(row,plan,index)
+    all_roots=fixed_report_groups(plan)[index]
+    cut=(len(all_roots)+1)//2
+    parts=[all_roots[:cut],all_roots[cut:]]
+    assert all(parts) and parts[0]+parts[1]==all_roots
+    targets=parts[half]
+    inherited_native_parts(row,plan,index,receipts)
+    before=inventory()
+    argv=['make','lean-report-prepare','LEAN_TARGETS='+' '.join(targets)]
+    env=dict(os.environ,FULL_BUILD='0',LEAN_NUM_THREADS=str(min(4,os.cpu_count() or 1)))
+    with (folder/'prepare.log').open('wb') as log:subprocess.run(argv,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
+    after=inventory()
+    files=sorted(n for n,v in after.items() if v!=before.get(n))
+    packed=folder/'outputs.tar.zst'
+    write_delta(packed,files)
+    child=dict(parent=identity,segment=half,count=len(targets),roots=hashlib.sha256(('\n'.join(targets)+'\n').encode()).hexdigest(),inherited=[p['id'] for p in receipts])
+    record=dict(identity=child,files=files,payload=disk_digest(packed),log=disk_digest(folder/'prepare.log'))
+    (folder/'manifest.json').write_text(json.dumps(record)+'\n')
+    print('DARWIN_NATIVE_SEGMENT',index,half,len(targets),len(files),flush=True)
+
+
 def fixed_report_groups(plan):
     result = [[]]
     used = 0
@@ -732,7 +789,7 @@ def prepare(out, row, save):
     prepare_mathlib_archive(out,row)
     save()
     if 'HISTORY_NATIVE_BATCH' in os.environ:
-        fixed_native_part(row, plan, int(os.environ['HISTORY_NATIVE_BATCH']))
+        fixed_native_segment(row,plan,int(os.environ['HISTORY_NATIVE_BATCH']),int(os.environ['HISTORY_NATIVE_SEGMENT']),[{'id': 16509336175, 'digest': 'sha256:3ebd7108796e6652c694bba4beae0302256c414003383c984c8d39feadce201b', 'size': 143858273, 'identity': {'source': '617fc856ef0185eb310ff707f8e52ffb99702008', 'case': 'candidate', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': '993cae6fcfef659802430c8495acbb4b5ae5400f', 'run': '48722477655', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 2, 'count': 943, 'roots': 'fef3ad0843da6fb0005f6f00ab53bbffe0d5b0d53989ff55ebc9a2a72d730700'}, 'files': 1535, 'payload': '58de506de8532770513239b4c24f1427636c4023658d794b75ef2b60b2cd5cd5'}, {'id': 16494869989, 'digest': 'sha256:002546ddcad696d506ba56fe4f57573f6443f285180de5d42922fa96d0898a3e', 'size': 144925790, 'identity': {'source': '617fc856ef0185eb310ff707f8e52ffb99702008', 'case': 'candidate', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': '993cae6fcfef659802430c8495acbb4b5ae5400f', 'run': '48722477655', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 3, 'count': 1051, 'roots': 'bbca700c495d020fb47781c97fb6ca03e10bd1a7f82f0598382c1e959783bd64'}, 'files': 1591, 'payload': '1637332c787feeacb1a6b623de1416fe472a9c1523adbc91bfe6e8b96d0a6ebd'}, {'id': 16522722282, 'digest': 'sha256:6e13cda14cf53774d2e519e95d4b857348cbb80b9c2a3a31a0df3a9631195572', 'size': 129109517, 'identity': {'source': '617fc856ef0185eb310ff707f8e52ffb99702008', 'case': 'candidate', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': '993cae6fcfef659802430c8495acbb4b5ae5400f', 'run': '48722477655', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 5, 'count': 947, 'roots': 'c6d11a9c90f8f90668915ba2805be02234fe49d6c8cd1122b460be24fd80bdb3'}, 'files': 1015, 'payload': '819e9245aec9a3dd2b5f6196c8595e509290724725f91db77b2e7d30d2a58213'}, {'id': 16531925071, 'digest': 'sha256:d5143f52dee1af9da5ba568a2e4f90e94a4c45e51cfaf24cdbbd5401f188dbec', 'size': 121257951, 'identity': {'source': '617fc856ef0185eb310ff707f8e52ffb99702008', 'case': 'candidate', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': '993cae6fcfef659802430c8495acbb4b5ae5400f', 'run': '48722477655', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 6, 'count': 910, 'roots': 'e53b004efe56ba5eb25780ec28ad6a3cf830ce8015724c4365f9908e40503255'}, 'files': 943, 'payload': 'e29dfc89f81b375d5d2055b8aa678a54e6658029ce09453a34bb4a4014cd7e18'}, {'id': 16521216652, 'digest': 'sha256:a4e0f5c5e57f3d195b9ffd5bf68419692d6d1b2c7744ce92f291957f7b29868f', 'size': 86343596, 'identity': {'source': '617fc856ef0185eb310ff707f8e52ffb99702008', 'case': 'candidate', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'head': '993cae6fcfef659802430c8495acbb4b5ae5400f', 'run': '48722477655', 'attempt': '1', 'system': 'Darwin', 'arch': 'arm64', 'batch': 7, 'count': 259, 'roots': 'cad33f5985ba0adbf163fa24e03a14d4cbd3eaa5b52769fa539dc236ad3eb4d8'}, 'files': 359, 'payload': 'e7c930171aed3613de3bd5358a44bc86bd8c442ad88317a556f9fdca0a65fbed'}])
         raise SystemExit(0)
     install_fixed_native_parts(row,plan)
     save()
