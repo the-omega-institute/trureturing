@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2603.24679v1
 claim: "The paper computes the geometric measure of multipartite entanglement of single-walker quantum walks in linear optical networks, where one photon in M modes is a generalized W state, studies the Hadamard walk on a circle of P positions with localized initial coins, and, from numerics for all tested graph sizes and times, expects the symmetric coin (|-> + i|+>)/sqrt 2 to always yield the maximum entanglement for the partition into individual modes."
 strata_touched:
   - D5/S3/Quantum/Walks/SymmetricCoinMaximalWalkEntanglement
+  - D5/S3/Quantum/Walks/SymmetricCoinWalkEntanglementEquality
 license: citation-only
 triage: anchor
 ---
@@ -36,3 +37,5 @@ Source: https://arxiv.org/abs/2603.24679v1
   - localized initial states, l. 423–425;
   - the expectation, l. 651–654.
 - The author list and the version date are from the arXiv metadata.
+
+The equality criterion uses the circle dynamics, localized inputs and full-mode overlap at the locators above. The basis-coin response rows determine when all mirror pairs balance. This is the scope of the extension in [issue #41946](https://github.com/the-omega-institute/trureturing/issues/41946).
