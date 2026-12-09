@@ -489,3 +489,115 @@ def audit :
 
 end
 end Reg.D5.S3.Quantum.Foundation.RealProductBlockPurity.NormComposition
+
+namespace Reg.D5.S3.Quantum.Foundation.RealProductBlockPurity.BlockTrace
+
+open _root_.D5.S3.Quantum.Foundation.RealProductBlockPurity (block trace_squared_by_blocks)
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open Matrix
+open scoped BigOperators
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option linter.checkUnivs false
+
+noncomputable section
+
+universe u v
+
+private abbrev Params := Σ m : Type u, Σ n : Type v, Σ _ : Fintype m, Fintype n
+
+private abbrev State (p : Params.{u,v}) :=
+  Matrix (p.1 × p.2.1) (p.1 × p.2.1) ℝ
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.UniverseSingleReadout.signature Params.{u,v} State (fun _ => ℝ)
+
+private def read (p : Params.{u,v}) (C : State p) : ℝ :=
+  let ⟨_, _, fm, fn⟩ := p
+  let := fm
+  let := fn
+  (C * C).trace
+
+private def actual : Realization signature.{u,v} :=
+  realize signature (fun _ => read) (fun e => nomatch e)
+
+private def rejected : Realization signature.{u,v} :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature.{u,v}
+  Law R := ∀ {m : Type u} {n : Type v} [fm : Fintype m] [fn : Fintype n]
+      {C : Matrix (m × n) (m × n) ℝ} (_hC : C.PosSemidef),
+    R.readout () ⟨m, n, fm, fn⟩ C = ∑ i, ∑ j, ((block C i j)ᵀ * block C i j).trace
+
+private abbrev Rows := ULift.{u} (Fin 3)
+private abbrev Cols := ULift.{v} Unit
+private abbrev Concrete := Matrix (Rows.{u} × Cols.{v}) (Rows.{u} × Cols.{v}) ℝ
+private abbrev params : Params.{u,v} := ⟨Rows.{u}, Cols.{v}, inferInstance, inferInstance⟩
+
+private theorem rejects_zero : ¬ arena.{u,v}.Law rejected := by
+  intro h
+  have hzero := h (C := (1 : Concrete.{u,v})) Matrix.PosSemidef.one
+  change (0 : ℝ) = ∑ i, ∑ j, ((block (1 : Concrete.{u,v}) i j)ᵀ *
+    block (1 : Concrete.{u,v}) i j).trace at hzero
+  have hblock (i j : Rows.{u}) :
+      block (1 : Concrete.{u,v}) i j = if i = j then 1 else 0 := by
+    ext a b
+    by_cases hij : i = j <;> simp [block, Matrix.one_apply, hij]
+  have htrace (i j : Rows.{u}) :
+      ((block (1 : Concrete.{u,v}) i j)ᵀ * block (1 : Concrete.{u,v}) i j).trace =
+        if i = j then (1 : ℝ) else 0 := by
+    by_cases hij : i = j <;> simp [hblock, hij]
+  simp [htrace] at hzero
+
+private theorem dependence : ObservationalDependence signature.{u,v} actual := by
+  intro i
+  cases i
+  refine ⟨params.{u,v}, 0, 1, ?_⟩
+  change ((0 : Concrete.{u,v}) * 0).trace ≠ ((1 : Concrete.{u,v}) * 1).trace
+  simp [Fintype.card_prod]
+
+def source : Registration arena.{u,v} (type_of% @trace_squared_by_blocks.{u,v}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@trace_squared_by_blocks.{u,v}, rejected, rejects_zero⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
+    arena.{u,v}.Law actual rejected rejects_zero
+  dependence := dependence
+
+def audit :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@trace_squared_by_blocks.{u,v}) (Realization signature.{u,v}) Unit Unit where
+  unitName := `D5.S3.Quantum.Foundation.RealProductBlockPurity.trace_squared_by_blocks.audit
+  realizationName := `Reg.D5.S3.Quantum.Foundation.RealProductBlockPurity.BlockTrace.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ => read) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Foundation.RealProductBlockPurity
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+end Reg.D5.S3.Quantum.Foundation.RealProductBlockPurity.BlockTrace
