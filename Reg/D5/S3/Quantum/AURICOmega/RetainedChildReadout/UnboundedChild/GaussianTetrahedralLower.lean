@@ -16,7 +16,7 @@ set_option autoImplicit false
 private abbrev signature := SingleDependentReadout.signature Unit (fun _ => ℕ) (fun _ => ℝ)
 
 private noncomputable def actual : Realization signature :=
-  realize signature (fun _ _ D => 1 / (96 * (D : ℝ)^2)) (fun e => nomatch e)
+  realize signature (fun _ _ D => 2 / (5 * (D : ℝ)^2)) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
   realize signature (fun _ _ _ => 2) (fun e => nomatch e)
@@ -104,7 +104,7 @@ noncomputable def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ D => 1 / (96 * (D : ℝ)^2)) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ D => 2 / (5 * (D : ℝ)^2)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

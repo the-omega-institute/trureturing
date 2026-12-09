@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A one-level Gaussian-rational child cannot reproduce the tetrahedral table and incurs total variation error at least 1/(96D²). -/
+   digest: A one-level Gaussian-rational child cannot reproduce the tetrahedral table and incurs total variation error at least 2/(5D²). -/
 
 import D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.RationalDistance
 import D5.S3.Quantum.AURICOmega.RetainedChildReadout.RationalReadoutGrid
@@ -41,7 +41,7 @@ private theorem divisible_by_three (a x y : ℤ) (eq : a^2 = 3*(x^2+y^2)) :
   exact ⟨⟨u, hu⟩, (ZMod.intCast_zmod_eq_zero_iff_dvd x 3).mp hx,
     (ZMod.intCast_zmod_eq_zero_iff_dvd y 3).mp hy⟩
 
-theorem gaussian_norm_ratio_three (a x y : ℤ) (eq : a^2 = 3*(x^2+y^2)) :
+private theorem gaussian_norm_ratio_three (a x y : ℤ) (eq : a^2 = 3*(x^2+y^2)) :
     a = 0 ∧ x = 0 ∧ y = 0 := by
   generalize value : a.natAbs = n
   induction n using Nat.strong_induction_on generalizing a x y with
@@ -64,7 +64,7 @@ theorem gaussian_norm_ratio_three (a x y : ℤ) (eq : a^2 = 3*(x^2+y^2)) :
     obtain ⟨u0, v0, w0⟩ := ih u.natAbs smaller u v w lower rfl
     simp [hu, hv, hw, u0, v0, w0]
 
-theorem gaussian_norm_ratio_impossible (a : ℤ) (z : GaussianInt)
+private theorem gaussian_norm_ratio_impossible (a : ℤ) (z : GaussianInt)
     (nonzero : a ≠ 0) :
     (a : ℝ)^2 ≠ 3 * Complex.normSq (z : ℂ) := by
   rw [← GaussianInt.intCast_real_norm]
@@ -76,111 +76,68 @@ theorem gaussian_norm_ratio_impossible (a : ℤ) (z : GaussianInt)
     ring
   exact nonzero (gaussian_norm_ratio_three a z.re z.im eq).1
 
-theorem cell_disagreement {α : Type*} [Fintype α] (p q : α → ℝ)
-    (mass : ∑ i, p i = ∑ i, q i) (j : α) :
-    |p j - q j| ≤ (1 / 2) * ∑ i, |p i - q i| := by
-  classical
-  have mem : j ∈ (univ : Finset α) := mem_univ _
-  have total : ∑ i, (p i - q i) = 0 := by rw [sum_sub_distrib, mass, sub_self]
-  have split := sum_erase_add (f := fun i => p i - q i) (s := univ) mem
-  have remaining : ∑ i ∈ univ.erase j, (p i - q i) = -(p j - q j) := by
-    rw [total] at split
+private theorem subset_disagreement {α : Type*} [Fintype α] [DecidableEq α]
+    (p q : α → ℝ) (mass : ∑ i, p i = ∑ i, q i) (s : Finset α) :
+    |∑ i ∈ s, (p i - q i)| ≤ (1 / 2) * ∑ i, |p i - q i| := by
+  let f : α → ℝ := fun i => p i - q i
+  have total : ∑ i, f i = 0 := by simp [f, sum_sub_distrib, mass]
+  have subset : s ⊆ univ := subset_univ s
+  have complement := sum_sdiff (f := f) subset
+  have hs : (∑ i ∈ univ \ s, f i) = -(∑ i ∈ s, f i) := by
+    rw [total] at complement
     linarith
-  have outside := abs_sum_le_sum_abs (fun i => p i - q i) (univ.erase j)
-  rw [remaining, abs_neg] at outside
-  rw [← sum_erase_add (f := fun i => |p i - q i|) (s := univ) mem]
+  have unionAbs := sum_sdiff (f := fun i => |f i|) subset
+  have inside := abs_sum_le_sum_abs f s
+  have outside := abs_sum_le_sum_abs f (univ \ s)
+  rw [hs, abs_neg] at outside
+  change |∑ i ∈ s, f i| ≤ (1 / 2) * ∑ i, |f i|
   linarith
 
-theorem separated_fraction_grids (a b : ℤ) (m n D : ℕ)
-    (hm : 0 < m) (hn : 0 < n) (budget : n ≤ D ^ 2)
-    (hne : (a : ℝ) / m ≠ (b : ℝ) / n) :
-    1 / ((m : ℝ) * (D : ℝ)^2) ≤ |(a : ℝ) / m - (b : ℝ) / n| := by
-  have hm' : 0 < (m : ℝ) := by exact_mod_cast hm
-  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
-  have prod : 0 < (m : ℝ) * (n : ℝ) := mul_pos hm' hn'
-  have repr : (a : ℝ) / m - (b : ℝ) / n =
-      ((a : ℝ) * n - (b : ℝ) * m) / ((m : ℝ) * (n : ℝ)) := by
-    field_simp
-  have intNe : a * (n : ℤ) - b * (m : ℤ) ≠ 0 := by
-    intro zero
-    have castZero : (a : ℝ) * n - (b : ℝ) * m = 0 := by exact_mod_cast zero
-    apply hne
-    apply sub_eq_zero.mp
-    rw [repr, castZero, zero_div]
-  have numerator : (1 : ℝ) ≤ |(a : ℝ) * n - (b : ℝ) * m| := by
-    exact_mod_cast (Int.one_le_abs intNe)
-  have budget' : (n : ℝ) ≤ (D : ℝ)^2 := by exact_mod_cast budget
-  rw [repr, abs_div, abs_of_pos prod]
-  exact (one_div_le_one_div_of_le prod (mul_le_mul_of_nonneg_left budget' hm'.le)).trans
-    (div_le_div_of_nonneg_right numerator prod.le)
+private theorem repeated_cross_disagreement
+    (p q : CellLabel → CellLabel → ℝ)
+    (mass : ∑ i, ∑ j, p i j = ∑ i, ∑ j, q i j)
+    (pSym : ∀ a b, p a b = p b a)
+    (qSym : ∀ a b, q a b = q b a)
+    (i j : CellLabel) (distinct : i ≠ j) :
+    |3 * (p i j - q i j) - (p i i - q i i)| ≤
+      (5/2) * totalVariation p q := by
+  let P : CellLabel × CellLabel → ℝ := fun ab => p ab.1 ab.2
+  let Q : CellLabel × CellLabel → ℝ := fun ab => q ab.1 ab.2
+  have hmass : ∑ a, P a = ∑ a, Q a := by
+    simpa [P, Q, Fintype.sum_prod_type] using mass
+  have pairNe : (i, j) ≠ (j, i) := fun h => distinct (congrArg Prod.fst h)
+  have off := subset_disagreement P Q hmass {(i,j), (j,i)}
+  rw [sum_pair pairNe] at off
+  simp only [P, Q, Fintype.sum_prod_type] at off
+  rw [← pSym i j, ← qSym i j, ← two_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)] at off
+  have diag := subset_disagreement P Q hmass {(i,i)}
+  simp only [sum_singleton, P, Q, Fintype.sum_prod_type] at diag
+  have diff := abs_sub (3 * (p i j - q i j)) (p i i - q i i)
+  rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 3)] at diff
+  simp only [totalVariation, Fintype.sum_prod_type]
+  linarith
 
-theorem tetrahedral_grid (a b : CellLabel) :
-    ∃ m : ℤ, parameterTable 0 a b = (m : ℝ) / 96 := by
-  by_cases samePair : a.1 = b.1
-  · by_cases sameSign : a.2 = b.2
-    · refine ⟨3, ?_⟩
-      cases a.2 <;> norm_num [parameterTable, samePair, sameSign]
-    · exact ⟨0, by norm_num [parameterTable, samePair, sameSign]⟩
-  · by_cases sameSign : a.2 = b.2
-    · refine ⟨1, ?_⟩
-      cases a.2 <;> norm_num [parameterTable, samePair, sameSign]
-    · exact ⟨2, by norm_num [parameterTable, samePair, sameSign]⟩
-
-theorem tetrahedral_grid_lower (q : CellLabel → CellLabel → ℝ) (S D : ℕ)
-    (positive : 0 < S) (budget : S ≤ D^2)
-    (grid : ∀ a b, ∃ m : ℤ, q a b = (m : ℝ) / S)
-    (mass : ∑ a, ∑ b, parameterTable 0 a b = ∑ a, ∑ b, q a b)
-    (different : parameterTable 0 ≠ q) :
-    1/(96 * (D : ℝ)^2) ≤ totalVariation (parameterTable 0) q := by
-  have witness : ∃ a b, parameterTable 0 a b ≠ q a b := by
-    by_contra! equal
-    exact different (funext fun a => funext fun b => equal a b)
-  obtain ⟨a, b, diff⟩ := witness
-  obtain ⟨m, m_eq⟩ := tetrahedral_grid a b
-  obtain ⟨n, n_eq⟩ := grid a b
-  have diff' : (m : ℝ) / 96 ≠ (n : ℝ) / S := by
-    rw [← m_eq, ← n_eq]
-    exact diff
-  have separated := separated_fraction_grids m n 96 S D (by decide) positive budget diff'
-  norm_num only [Nat.cast_ofNat] at separated
-  rw [← m_eq, ← n_eq] at separated
-  let p' : CellLabel × CellLabel → ℝ := fun ab => parameterTable 0 ab.1 ab.2
-  let q' : CellLabel × CellLabel → ℝ := fun ab => q ab.1 ab.2
-  have pairMass : ∑ i, p' i = ∑ i, q' i := by
-    simpa [p', q', Fintype.sum_prod_type] using mass
-  have tv := cell_disagreement p' q' pairMass (a,b)
-  exact separated.trans (by simpa [p', q', Fintype.sum_prod_type, totalVariation] using tv)
-
-variable {Y : Matrix (CellLabel × Fin 1) (CellLabel × Fin 1) ℂ}
+private theorem nonzero_grid_lower (a : ℤ) (S D : ℕ)
+    (nonzero : a ≠ 0) (hS : 0 < S) (cap : S ≤ D^2) :
+    1/(D : ℝ)^2 ≤ |(a : ℝ)/S| := by
+  have hS' : 0 < (S : ℝ) := by exact_mod_cast hS
+  have cap' : (S : ℝ) ≤ (D : ℝ)^2 := by exact_mod_cast cap
+  have lower : (1 : ℝ) ≤ |(a : ℝ)| := by exact_mod_cast Int.one_le_abs nonzero
+  rw [abs_div, abs_of_pos hS']
+  exact (one_div_le_one_div_of_le hS' cap').trans (div_le_div_of_nonneg_right lower hS'.le)
 
 private theorem singleton_reading (Y : Matrix (CellLabel × Fin 1) (CellLabel × Fin 1) ℂ)
     (i j : CellLabel) :
     densityReading Y i j = Complex.normSq (Y (i,0) (j,0)) / (trace (Y*Y)).re := by
   simp [densityReading, frobeniusSquare, block]
 
-theorem gaussian_density_nonattainment
+private theorem gaussian_diagonal_ratio
     (Y : Matrix (CellLabel × Fin 1) (CellLabel × Fin 1) ℂ) (hermitian : Y.IsHermitian)
     (G : Matrix (CellLabel × Fin 1) (CellLabel × Fin 1) GaussianInt)
-    (d : ℕ) (hd : 0 < d) (rational : Y = (1 / (d : ℝ) : ℝ) • G.map GaussianInt.toComplex) :
-    densityReading Y ≠ parameterTable 0 := by
-  intro equality
-  let i : CellLabel := (0,false)
-  let j : CellLabel := (1,false)
-  have diag := congrFun₂ equality i i
-  have cross := congrFun₂ equality i j
-  rw [singleton_reading, show parameterTable 0 i i = 1/32 by norm_num [parameterTable,i]] at diag
-  rw [singleton_reading, show parameterTable 0 i j = 1/96 by norm_num [parameterTable,i,j]] at cross
-  have energy : (trace (Y*Y)).re ≠ 0 := by
-    intro zero
-    rw [zero, div_zero] at diag
-    norm_num at diag
-  have diagValue := (div_eq_iff energy).mp diag
-  have crossValue := (div_eq_iff energy).mp cross
-  have relation : Complex.normSq (Y (i,0) (i,0)) =
-      3 * Complex.normSq (Y (i,0) (j,0)) := by linarith
-  have diagNonzero : Complex.normSq (Y (i,0) (i,0)) ≠ 0 := by
-    rw [diagValue]
-    exact mul_ne_zero (by norm_num) energy
+    (d : ℕ) (hd : 0 < d) (rational : Y = (1 / (d : ℝ) : ℝ) • G.map GaussianInt.toComplex)
+    (i j : CellLabel) (diagNonzero : Complex.normSq (Y (i,0) (i,0)) ≠ 0)
+    (relation : Complex.normSq (Y (i,0) (i,0)) =
+      3 * Complex.normSq (Y (i,0) (j,0))) : False := by
   let a := G (i,0) (i,0)
   let z := G (i,0) (j,0)
   have dPos : 0 < (d : ℝ) := by exact_mod_cast hd
@@ -221,15 +178,65 @@ theorem gaussian_density_error_lower
     (G : Matrix (CellLabel × Fin 1) (CellLabel × Fin 1) GaussianInt)
     (d D : ℕ) (hd : 0 < d) (budget : d ≤ D)
     (rational : Y = (1 / (d : ℝ) : ℝ) • G.map GaussianInt.toComplex) :
-    1/(96 * (D : ℝ)^2) ≤ totalVariation (parameterTable 0) (densityReading Y) := by
-  obtain ⟨S, pos, bound, grid⟩ := gaussian_density_grid Y positive traceOne G d hd rational
+    2/(5 * (D : ℝ)^2) ≤ totalVariation (parameterTable 0) (densityReading Y) := by
+  obtain ⟨S, sPos, sCap, grid⟩ := gaussian_density_grid Y positive traceOne G d hd rational
   have targetMass : ∑ i : CellLabel, ∑ j : CellLabel, parameterTable 0 i j = 1 := by
     simp only [Fintype.sum_prod_type, Fin.sum_univ_four]
     norm_num [parameterTable]
   have measured := density_reading_total
     (H := Fin 1) (p := densityReading Y) ⟨Y, positive, traceOne, fun _ _ => rfl⟩
-  exact tetrahedral_grid_lower _ S D pos (bound.trans (Nat.pow_le_pow_left budget 2))
-    grid (targetMass.trans measured.symm)
-    (Ne.symm (gaussian_density_nonattainment Y positive.isHermitian G d hd rational))
+  have energy : (Y*Y).trace.re ≠ 0 := by
+    intro zero
+    simp [densityReading, zero] at measured
+  have herm := positive.isHermitian
+  obtain ⟨i, iNonzero⟩ : ∃ i : CellLabel, Y (i,0) (i,0) ≠ 0 := by
+    by_contra! allZero
+    simp [Matrix.trace, Fintype.sum_prod_type, allZero] at traceOne
+  let j : CellLabel := (if i.1 = 0 then 1 else 0, i.2)
+  have distinct : i.1 ≠ j.1 := by
+    dsimp [j]
+    split <;> simp_all
+  have diff : i ≠ j := fun h => distinct (congrArg Prod.fst h)
+  have targetDiag : parameterTable 0 i i = 1/32 := by
+    rcases i with ⟨a, b⟩
+    cases b <;> norm_num [parameterTable]
+  have targetCross : parameterTable 0 i j = 1/96 := by
+    rcases i with ⟨a, b⟩
+    cases b <;> simp [parameterTable, distinct] <;> norm_num [j]
+  have targetSym (a b : CellLabel) : parameterTable 0 a b = parameterTable 0 b a := by
+    rcases a with ⟨a, v⟩
+    rcases b with ⟨b, w⟩
+    cases v <;> cases w <;> by_cases h : a = b <;> simp [parameterTable, h, eq_comm]
+  have readingSym (a b : CellLabel) : densityReading Y a b = densityReading Y b a := by
+    rw [singleton_reading, singleton_reading]
+    have diagonalConjugate := congrFun₂ herm.eq (b,0) (a,0)
+    change conj (Y (a,0) (b,0)) = Y (b,0) (a,0) at diagonalConjugate
+    rw [← diagonalConjugate, Complex.normSq_conj]
+  have separated : densityReading Y i i ≠ 3 * densityReading Y i j := by
+    intro relation
+    rw [singleton_reading, singleton_reading, ← mul_div_assoc] at relation
+    apply gaussian_diagonal_ratio Y herm G d hd rational i j (fun h =>
+      iNonzero (Complex.normSq_eq_zero.mp h))
+    exact (div_left_inj' energy).mp relation
+  obtain ⟨a, aEq⟩ := grid i i
+  obtain ⟨b, bEq⟩ := grid i j
+  have numerator : (a - 3*b : ℤ) ≠ 0 := by
+    intro h
+    apply separated
+    have h' : (a : ℝ) = 3 * (b : ℝ) := by exact_mod_cast sub_eq_zero.mp h
+    rw [aEq, bEq, h', mul_div_assoc]
+  have low := nonzero_grid_lower (a-3*b) S D numerator sPos
+    (sCap.trans (Nat.pow_le_pow_left budget 2))
+  have high := repeated_cross_disagreement (parameterTable 0) (densityReading Y)
+    (targetMass.trans measured.symm) targetSym readingSym i j diff
+  have compare : 3*(parameterTable 0 i j - densityReading Y i j) -
+      (parameterTable 0 i i - densityReading Y i i) = ((a-3*b : ℤ) : ℝ)/S := by
+    rw [targetDiag, targetCross, aEq, bEq]
+    push_cast
+    ring
+  rw [compare] at high
+  have bound := low.trans high
+  rw [show 2/(5 * (D : ℝ)^2) = (2/5) * (1/(D : ℝ)^2) by ring]
+  linarith
 
 end D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild

@@ -15,7 +15,7 @@ open scoped ComplexOrder BigOperators
 
 namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout
 
-theorem density_square_trace_le_one {I : Type*} [Fintype I]
+private theorem density_square_trace_le_one {I : Type*} [Fintype I]
     (Y : Matrix I I ℂ) (pos : Y.PosSemidef) (mass : Y.trace = 1) :
     (Y * Y).trace.re ≤ 1 := by
   classical
