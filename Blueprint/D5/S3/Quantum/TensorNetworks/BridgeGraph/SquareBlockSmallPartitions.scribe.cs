@@ -9,7 +9,7 @@ internal sealed class SquareBlockSmallPartitionsDocument : IScribeDocumentDefini
     private const string Owner = "D5/S3/Quantum/TensorNetworks/BridgeGraph/SquareBlockSmallPartitions";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Classify square Cartesian partitions through four nonempty blocks and determine the minimum at dimensions five by six.",
+        "Classify square Cartesian partitions through five nonempty blocks.",
         H("Small square Cartesian partitions"),
         Blocks(
             Paragraph(Text(
@@ -66,6 +66,44 @@ internal sealed class SquareBlockSmallPartitionsDocument : IScribeDocumentDefini
                         "partition along bijections for arbitrary carriers of sizes five and six. " +
                         "The pair (5,6) is absent from the four-block table."))),
                 DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("budget-five-iff"),
+                DeclarationHandle.Create(Owner + ".budget_five_iff"),
+                H("Classification at budget five"),
+                StatementSource.FromAuthor(FiveBlockFormula(least: false)),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Take nonempty finite carriers and let a ≤ b be their sorted cardinalities. " +
+                        "If a = b, a single square suffices. If a < b and a block spans the shorter " +
+                        "side, removing that block leaves the two dimensions a and b − a with at " +
+                        "most four nonempty blocks. Conversely, a partition of those dimensions " +
+                        "extends by restoring a square on a columns.")),
+                    Paragraph(Text(
+                        "If no block spans the shorter side, FiveSquareNonspanning.nonspanning_iff " +
+                        "applies with five available labels and the actual number of nonempty " +
+                        "blocks. It gives exactly five nonempty blocks and the two scaled " +
+                        "dimension pairs (5d,6d) and (6d,7d) for d > 0. Its converse constructs " +
+                        "a partition for each such pair."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("least-five-iff"),
+                DeclarationHandle.Create(Owner + ".least_five_iff"),
+                H("Dimension pairs with least budget five"),
+                StatementSource.FromAuthor(FiveBlockFormula(least: true)),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "A partition with at most five blocks and none with at most four has " +
+                        "minimum five, since any partition with fewer blocks also satisfies " +
+                        "the four-block budget. The four-block classification excludes its " +
+                        "eight earlier families. For a residual pair (p d,q d), strip restoration " +
+                        "gives (p d,(p+q)d) or (q d,(p+q)d). The four families that first occur " +
+                        "at budget four give eight new pairs, and the nonspanning case gives two. " +
+                        "Together the classifications determine every minimum through five " +
+                        "in Quantum Geometry §19.4.1, in either order and at every positive " +
+                        "integer scale."))),
+                DescribeRole.Theorem),
             Paragraph(Text(
                 "For this routing family, equal side cardinalities supply the block bijections " +
                 "in RectangularBlockPartition.unitary_exact_width. That theorem gives exact product " +
@@ -121,6 +159,56 @@ internal sealed class SquareBlockSmallPartitionsDocument : IScribeDocumentDefini
         return Disp(All("X", F.Id("Type"), All("Y", F.Id("Type"),
             new Formula.Logic(assumptions, FormulaLogicOperator.Implies, conclusion))));
     }
+
+    private static Formula FiveBlockFormula(bool least)
+    {
+        var x = F.Id("X");
+        var y = F.Id("Y");
+        var a = F.Id("a");
+        var b = F.Id("b");
+        var d = F.Id("d");
+        var assumptions = And(And(Call("Finite", x), Call("Finite", y)),
+            And(And(Call("Nonempty", x), Call("Nonempty", y)),
+                And(Equal(a, new Formula.Apply(Min, [Card(x), Card(y)])),
+                    Equal(b, new Formula.Apply(Max, [Card(x), Card(y)])))));
+        Formula ScaledPair(byte p, byte q) => And(Equal(a, Scale(p, d)), Equal(b, Scale(q, d)));
+        Formula PositiveScale(Formula pairs) =>
+            new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("d"), F.Id("Nat"),
+                And(Lt(F.D(0), d), pairs));
+        Formula partition = Call("HasPartition", x, y, F.D(5));
+        Formula criterion;
+        if (least)
+        {
+            partition = And(partition, new Formula.Not(Call("HasPartition", x, y, F.D(4))));
+            criterion = PositiveScale(new[]
+            {
+                ScaledPair(1, 5), ScaledPair(2, 7), ScaledPair(3, 7), ScaledPair(3, 8),
+                ScaledPair(4, 5), ScaledPair(4, 7), ScaledPair(5, 6), ScaledPair(5, 7),
+                ScaledPair(5, 8), ScaledPair(6, 7)
+            }.Aggregate(Or));
+        }
+        else
+        {
+            var residual = new Formula.Binary(b, FormulaBinaryOperator.Subtract, a);
+            var fits = Call("BudgetFits", F.D(4),
+                new Formula.Apply(Min, [a, residual]), new Formula.Apply(Max, [a, residual]));
+            criterion = Or(Equal(a, b),
+                Or(And(Lt(a, b), fits), PositiveScale(Or(ScaledPair(5, 6), ScaledPair(6, 7)))));
+        }
+        var conclusion = new Formula.Logic(partition, FormulaLogicOperator.Iff, criterion);
+        return Disp(All("X", F.Id("Type"), All("Y", F.Id("Type"),
+            All("a", F.Id("Nat"), All("b", F.Id("Nat"),
+                new Formula.Logic(assumptions, FormulaLogicOperator.Implies, conclusion))))));
+    }
+
+    private static Formula Scale(byte factor, Formula d) =>
+        factor == 1 ? d : new Formula.Binary(F.D(factor), FormulaBinaryOperator.Multiply, d);
+
+    private static Formula Lt(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.LessThan, right);
+
+    private static Formula Or(Formula left, Formula right) =>
+        new Formula.Logic(left, FormulaLogicOperator.Or, right);
 
     private static Formula Card(Formula carrier) => Seq(Lvert, Sp, carrier, Rvert);
 

@@ -434,15 +434,48 @@ private theorem LeafCertificate.sound {n : ℕ} {data : Array (Static n)}
           linarith
         exact ihr (pathHolds_append he hrow) hc.2
 
+/-- Sum the archive's packing slots in list order during kernel reduction. -/
+private def archiveRow {n : ℕ} (s : Static n) : Row n :=
+  match s with
+  | .pack slots b => ⟨fun i => (slots.map (fun q => q.normal i)).sum, b⟩
+  | other => other.row
+
+@[simp] private theorem archiveRow_eq {n : ℕ} (s : Static n) : archiveRow s = s.row := by
+  cases s with
+  | pack slots b =>
+    simp only [archiveRow, Static.row, Row.mk.injEq, and_true]
+    funext i
+    change (slots.map (fun q => q.normal i)).sum = ∑ j : Fin slots.length, (slots.get j).normal i
+    rw [← List.sum_ofFn]
+    congr 1
+    apply List.ext_getElem (by simp)
+    intro j hj hk
+    simp
+  | _ => rfl
+
 def directLookup {n : ℕ} (data : Array (Static n)) (path : List (Row n)) :
     Ref → Option (Row n)
-  | .static i => data[i]?.map Static.row
+  | .static i => data[i]?.map archiveRow
   | .branch i => path[i]?
 
 private theorem directLookup_eq {n : ℕ} (data : Array (Static n)) (path : List (Row n)) :
     directLookup data path = lookup (staticRows data) path := by
   funext r
-  cases r <;> simp [directLookup, lookup, staticRows]
+  have hrow : @archiveRow n = Static.row := funext archiveRow_eq
+  cases r <;> simp [directLookup, lookup, staticRows, hrow]
+
+/-- Evaluate the same bound checks by reading the static row or relation named by a leaf. -/
+def Tree.checkArchive {n : ℕ} (target : ℤ) (data : Array (Static n))
+    (witnesses : Array (RelationWitness n)) (path : List (Row n)) (tree : Tree) : Bool :=
+  tree.checkWith target (directLookup data)
+    (fun i => witnesses[i]?.map RelationWitness.normal) path
+
+theorem Tree.checkArchive_eq {n : ℕ} (target : ℤ) (data : Array (Static n))
+    (witnesses : Array (RelationWitness n)) (path : List (Row n)) (tree : Tree) :
+    tree.checkArchive target data witnesses path =
+      tree.check target (staticRows data) (relationRows witnesses) path := by
+  have hr : directLookup data = lookup (staticRows data) := funext (directLookup_eq data)
+  simp only [Tree.checkArchive, Tree.check, relationRows, Array.getElem?_map, hr]
 
 def totalRhs {n : ℕ} (data : Array (Static n)) : Weights → Option ℤ
   | [] => some 0

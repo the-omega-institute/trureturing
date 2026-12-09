@@ -4,15 +4,15 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Square Cartesian partitions through four blocks and the sharp five-by-six bound. -/
+   digest: Classify square Cartesian partitions through five nonempty blocks. -/
 
-module
+import D5.S3.Quantum.TensorNetworks.BridgeGraph.FiveSquareNonspanning
 
-public import Mathlib.Combinatorics.Enumerative.DoubleCounting
-public import Mathlib.Data.Fin.SuccPred
-public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Data.Fin.VecNotation
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
+import Mathlib.Data.Fin.SuccPred
+import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Fin.VecNotation
 
 /-! A short-side strip recurrence for square Cartesian partitions of finite sets. -/
 
@@ -25,14 +25,14 @@ universe u v w
 
 open scoped Classical in
 /-- Existence of a square Cartesian partition with at most the given number of nonempty blocks. -/
-@[expose] public def HasPartition (X : Type u) (Y : Type v) (k : ℕ) : Prop :=
+def HasPartition (X : Type u) (Y : Type v) (k : ℕ) : Prop :=
   ∃ (T : Type w) (_ : Fintype T) (I : T → Finset X) (J : T → Finset Y),
     (∀ t, (I t).card = (J t).card) ∧
     (∀ x y, ∃! t, x ∈ I t ∧ y ∈ J t) ∧
     (univ.filter fun t => (J t).Nonempty).card ≤ k
 
 /-- The dimension families, with their least budgets, for ordered positive dimensions. -/
-@[expose] public def BudgetFits (k a b : ℕ) : Prop :=
+def BudgetFits (k a b : ℕ) : Prop :=
   ∃ d > 0,
     (1 ≤ k ∧ a = d ∧ b = d) ∨
     (2 ≤ k ∧ a = d ∧ b = 2 * d) ∨
@@ -141,53 +141,69 @@ private theorem full_short_side {X Y : Type*} {A : Finset X} {B : Finset Y}
   omega
 
 open scoped Classical in
+private theorem restrict_strip_right {X Y : Type*} {A : Finset X} {B : Finset Y} {k : ℕ}
+    {I : Fin (k + 1) → Finset X} {J : Fin (k + 1) → Finset Y}
+    (hI : ∀ t, I t ⊆ A) (hJ : ∀ t, J t ⊆ B)
+    (he : ∀ t, (I t).card = (J t).card)
+    (hc : ∀ x ∈ A, ∀ y ∈ B, ∃! t, x ∈ I t ∧ y ∈ J t)
+    (t : Fin (k + 1)) (ht : I t = A) :
+    ∃ C ⊆ B, C.card = A.card ∧ Tiles A (B \ C) k := by
+  classical
+  refine ⟨J t, hJ t, by rw [← he t, ht], I ∘ t.succAbove, J ∘ t.succAbove,
+    fun s => hI _, ?_, fun s => he _, ?_⟩
+  · intro s y hy
+    refine mem_sdiff.mpr ⟨hJ _ hy, ?_⟩
+    intro hyt
+    have hn : (I (t.succAbove s)).Nonempty := card_pos.mp (by rw [he]; exact card_pos.mpr ⟨y, hy⟩)
+    obtain ⟨x, hx⟩ := hn
+    exact Fin.succAbove_ne t s ((hc x (hI _ hx) y (hJ _ hy)).unique
+      ⟨hx, hy⟩ ⟨ht ▸ hI _ hx, hyt⟩)
+  · intro x hx y hy
+    obtain ⟨s, hs, hu⟩ := hc x hx y (mem_sdiff.mp hy).1
+    have hst : s ≠ t := fun e => (mem_sdiff.mp hy).2 (e ▸ hs.2)
+    obtain ⟨r, rfl⟩ := Fin.exists_succAbove_eq hst
+    exact ⟨r, hs, fun r' hr' => Fin.succAbove_right_injective (hu _ hr')⟩
+
+open scoped Classical in
+private theorem restore_strip_right {X Y : Type*} {A : Finset X} {B : Finset Y} {k : ℕ} :
+    (∃ C ⊆ B, C.card = A.card ∧ Tiles A (B \ C) k) → Tiles A B (k + 1) := by
+  classical
+  rintro ⟨C, hC, heq, I, J, hI, hJ, he, hc⟩
+  refine ⟨Fin.cases A I, Fin.cases C J, ?_, ?_, ?_, ?_⟩
+  · intro t
+    refine Fin.cases ?_ (fun s => ?_) t
+    · simp
+    · simpa using hI s
+  · intro t
+    refine Fin.cases ?_ (fun s => ?_) t
+    · simpa using hC
+    · simpa using (hJ s).trans (sdiff_subset (s := B) (t := C))
+  · intro t
+    refine Fin.cases ?_ (fun s => ?_) t
+    · simpa using heq.symm
+    · simpa using he s
+  · intro x hx y hy
+    by_cases h : y ∈ C
+    · refine ⟨0, by simpa using And.intro hx h, ?_⟩
+      intro t
+      refine Fin.cases (by simp) (fun s hs => ?_) t
+      exact ((mem_sdiff.mp (hJ s (by simpa using hs.2))).2 h).elim
+    · obtain ⟨s, hs, hu⟩ := hc x hx y (mem_sdiff.mpr ⟨hy, h⟩)
+      refine ⟨s.succ, by simpa using hs, ?_⟩
+      intro t
+      refine Fin.cases (fun ht => ?_) (fun r hr => ?_) t
+      · exact (h (by simpa using ht.2)).elim
+      · exact congrArg Fin.succ (hu r (by simpa using hr))
+
+open scoped Classical in
 private theorem strip_right {X Y : Type*} {A : Finset X} {B : Finset Y} {k : ℕ}
     (hk : k + 1 ≤ 4) (hA : A.Nonempty) (hlt : A.card < B.card) :
     Tiles A B (k + 1) ↔ ∃ C ⊆ B, C.card = A.card ∧ Tiles A (B \ C) k := by
   classical
-  constructor
-  · rintro ⟨I, J, hI, hJ, he, hc⟩
-    obtain ⟨t, ht⟩ := full_short_side hk hA hlt hI hJ he hc
-    refine ⟨J t, hJ t, by rw [← he t, ht], I ∘ t.succAbove, J ∘ t.succAbove,
-      fun s => hI _, ?_, fun s => he _, ?_⟩
-    · intro s y hy
-      refine mem_sdiff.mpr ⟨hJ _ hy, ?_⟩
-      intro hyt
-      have hn : (I (t.succAbove s)).Nonempty := card_pos.mp (by rw [he]; exact card_pos.mpr ⟨y, hy⟩)
-      obtain ⟨x, hx⟩ := hn
-      exact Fin.succAbove_ne t s ((hc x (hI _ hx) y (hJ _ hy)).unique
-        ⟨hx, hy⟩ ⟨ht ▸ hI _ hx, hyt⟩)
-    · intro x hx y hy
-      obtain ⟨s, hs, hu⟩ := hc x hx y (mem_sdiff.mp hy).1
-      have hst : s ≠ t := fun e => (mem_sdiff.mp hy).2 (e ▸ hs.2)
-      obtain ⟨r, rfl⟩ := Fin.exists_succAbove_eq hst
-      exact ⟨r, hs, fun r' hr' => Fin.succAbove_right_injective (hu _ hr')⟩
-  · rintro ⟨C, hC, heq, I, J, hI, hJ, he, hc⟩
-    refine ⟨Fin.cases A I, Fin.cases C J, ?_, ?_, ?_, ?_⟩
-    · intro t
-      refine Fin.cases ?_ (fun s => ?_) t
-      · simp
-      · simpa using hI s
-    · intro t
-      refine Fin.cases ?_ (fun s => ?_) t
-      · simpa using hC
-      · simpa using (hJ s).trans (sdiff_subset (s := B) (t := C))
-    · intro t
-      refine Fin.cases ?_ (fun s => ?_) t
-      · simpa using heq.symm
-      · simpa using he s
-    · intro x hx y hy
-      by_cases h : y ∈ C
-      · refine ⟨0, by simpa using And.intro hx h, ?_⟩
-        intro t
-        refine Fin.cases (by simp) (fun s hs => ?_) t
-        exact ((mem_sdiff.mp (hJ s (by simpa using hs.2))).2 h).elim
-      · obtain ⟨s, hs, hu⟩ := hc x hx y (mem_sdiff.mpr ⟨hy, h⟩)
-        refine ⟨s.succ, by simpa using hs, ?_⟩
-        intro t
-        refine Fin.cases (fun ht => ?_) (fun r hr => ?_) t
-        · exact (h (by simpa using ht.2)).elim
-        · exact congrArg Fin.succ (hu r (by simpa using hr))
+  refine ⟨?_, restore_strip_right⟩
+  rintro ⟨I, J, hI, hJ, he, hc⟩
+  obtain ⟨t, ht⟩ := full_short_side hk hA hlt hI hJ he hc
+  exact restrict_strip_right hI hJ he hc t ht
 
 private theorem tiles_square {X Y : Type*} {A : Finset X} {B : Finset Y}
     (he : A.card = B.card) (k : ℕ) : Tiles A B (k + 1) := by
@@ -322,7 +338,7 @@ private theorem tiles_univ_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
 
 /-- At every budget from one through four, square Cartesian partitions exist exactly at
 the listed positive integer scales of the ordered dimensions. -/
-public theorem small_budget_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
+theorem small_budget_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
     [Nonempty X] [Nonempty Y] (k : ℕ) (_hk : 1 ≤ k) (hfour : k ≤ 4) :
     HasPartition.{u,v,w} X Y k ↔
       BudgetFits k (min (Fintype.card X) (Fintype.card Y))
@@ -330,8 +346,166 @@ public theorem small_budget_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y
   rw [← tiles_univ_iff, tiles_budget_iff k hfour _ _ univ_nonempty univ_nonempty]
   simp
 
+private theorem tiles_five_sorted {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
+    [Nonempty X] (hab : Fintype.card X ≤ Fintype.card Y) :
+    Tiles (univ : Finset X) (univ : Finset Y) 5 ↔
+      Fintype.card X = Fintype.card Y ∨
+      (Fintype.card X < Fintype.card Y ∧
+        BudgetFits 4 (min (Fintype.card X) (Fintype.card Y - Fintype.card X))
+          (max (Fintype.card X) (Fintype.card Y - Fintype.card X))) ∨
+      (∃ d > 0, (Fintype.card X = 5 * d ∧ Fintype.card Y = 6 * d) ∨
+        (Fintype.card X = 6 * d ∧ Fintype.card Y = 7 * d)) := by
+  classical
+  let A : Finset X := univ
+  let B : Finset Y := univ
+  have ha : 0 < Fintype.card X := Fintype.card_pos
+  by_cases heq : Fintype.card X = Fintype.card Y
+  · exact ⟨fun _ => Or.inl heq, fun _ => tiles_square (by simpa using heq) 4⟩
+  have hlt : Fintype.card X < Fintype.card Y := lt_of_le_of_ne hab heq
+  have remainder (C : Finset Y) (hC : C ⊆ B) (he : C.card = A.card) :
+      Tiles A (B \ C) 4 ↔
+        BudgetFits 4 (min (Fintype.card X) (Fintype.card Y - Fintype.card X))
+          (max (Fintype.card X) (Fintype.card Y - Fintype.card X)) := by
+    have hcard : (B \ C).card = Fintype.card Y - Fintype.card X := by
+      rw [card_sdiff_of_subset hC, he]
+      simp [A, B]
+    rw [tiles_budget_iff 4 (by decide) A (B \ C) (card_pos.mp (by simpa [A] using ha))
+      (card_pos.mp (by omega)), hcard]
+    simp [A]
+  constructor
+  · rintro ⟨I, J, hI, hJ, he, hc⟩
+    by_cases hspan : ∃ t, I t = A
+    · obtain ⟨t, ht⟩ := hspan
+      obtain ⟨C, hC, hsize, hp⟩ := restrict_strip_right hI hJ he hc t ht
+      exact Or.inr (Or.inl ⟨hlt, (remainder C hC hsize).1 hp⟩)
+    · let n := Fintype.card (RectangularBlockPartition.Active J)
+      have hn : n ≤ 5 := by
+        simpa [n] using Fintype.card_subtype_le (fun t : Fin 5 => (J t).Nonempty)
+      have hsize (t : Fin 5) : (I t).card < Fintype.card X := by
+        by_contra! h
+        exact hspan ⟨t, eq_of_subset_of_card_le (hI t) (by simpa [A] using h)⟩
+      have hcover (x : X) (y : Y) : ∃! t, x ∈ I t ∧ y ∈ J t :=
+        hc x (mem_univ _) y (mem_univ _)
+      have result := (FiveSquareNonspanning.nonspanning_iff (T := Fin 5) ha hlt n hn).1
+        ⟨I, J, fun t => ⟨he t, hsize t⟩, hcover, rfl⟩
+      exact Or.inr (Or.inr result.2.2)
+  · rintro (he | ⟨_, hp⟩ | hdims)
+    · exact (heq he).elim
+    · have hle : A.card ≤ B.card := by simpa [A, B] using hab
+      obtain ⟨C, hC, hsize⟩ := exists_subset_card_eq hle
+      exact restore_strip_right ⟨C, hC, hsize, (remainder C hC hsize).2 hp⟩
+    · obtain ⟨I, J, hsize, hcover, _⟩ :=
+        (FiveSquareNonspanning.nonspanning_iff (T := Fin 5) ha hlt 5 (by decide)).2
+          ⟨rfl, by simp, hdims⟩
+      exact ⟨I, J, fun _ => subset_univ _, fun _ => subset_univ _, fun t => (hsize t).1,
+        fun x _ y _ => hcover x y⟩
+
+/-- At budget five, the sorted dimensions are equal, pass the four-block test after
+removing a full shorter-side square, or belong to one of the two nonspanning families. -/
+theorem budget_five_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
+    [Nonempty X] [Nonempty Y] :
+    let a := min (Fintype.card X) (Fintype.card Y)
+    let b := max (Fintype.card X) (Fintype.card Y)
+    HasPartition.{u,v,w} X Y 5 ↔
+      a = b ∨ (a < b ∧ BudgetFits 4 (min a (b - a)) (max a (b - a))) ∨
+      (∃ d > 0, (a = 5 * d ∧ b = 6 * d) ∨ (a = 6 * d ∧ b = 7 * d)) := by
+  dsimp only
+  rw [← tiles_univ_iff]
+  rcases le_total (Fintype.card X) (Fintype.card Y) with h | h
+  · rw [min_eq_left h, max_eq_right h]
+    exact tiles_five_sorted h
+  · rw [min_eq_right h, max_eq_left h, tiles_swap]
+    exact tiles_five_sorted h
+
+/-- The positive integer scales whose least square-block budget is five. -/
+theorem least_five_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
+    [Nonempty X] [Nonempty Y] :
+    let a := min (Fintype.card X) (Fintype.card Y)
+    let b := max (Fintype.card X) (Fintype.card Y)
+    (HasPartition.{u,v,w} X Y 5 ∧ ¬ HasPartition.{u,v,w} X Y 4) ↔
+      ∃ d : ℕ, 0 < d ∧
+        ((a, b) = (d, 5 * d) ∨ (a, b) = (2 * d, 7 * d) ∨
+         (a, b) = (3 * d, 7 * d) ∨ (a, b) = (3 * d, 8 * d) ∨
+         (a, b) = (4 * d, 5 * d) ∨ (a, b) = (4 * d, 7 * d) ∨
+         (a, b) = (5 * d, 6 * d) ∨ (a, b) = (5 * d, 7 * d) ∨
+         (a, b) = (5 * d, 8 * d) ∨ (a, b) = (6 * d, 7 * d)) := by
+  dsimp only
+  have hbudget := budget_five_iff.{u,v,w} (X := X) (Y := Y)
+  dsimp only at hbudget
+  rw [hbudget, small_budget_iff 4 (by decide) (by decide)]
+  generalize hmin : min (Fintype.card X) (Fintype.card Y) = a
+  generalize hmax : max (Fintype.card X) (Fintype.card Y) = b
+  have ha : 0 < a := hmin ▸ lt_min Fintype.card_pos Fintype.card_pos
+  clear hmin hmax
+  simp only [Prod.mk.injEq]
+  constructor
+  · rintro ⟨he | ⟨hab, d, hd, h⟩ | ⟨d, hd, h⟩, hfour⟩
+    · exact (hfour ⟨a, ha, Or.inl (by omega)⟩).elim
+    · rcases le_total a (b - a) with horder | horder
+      · rw [min_eq_left horder, max_eq_right horder] at h
+        rcases h with h | h | h | h | h | h | h | h
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · refine ⟨d, hd, Or.inl (?_)⟩
+          omega
+        · refine ⟨d, hd, Or.inr (Or.inl (?_))⟩
+          omega
+        · refine ⟨d, hd, Or.inr (Or.inr (Or.inl (?_)))⟩
+          omega
+        · refine ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inl (?_))))⟩
+          omega
+      · rw [min_eq_right horder, max_eq_left horder] at h
+        rcases h with h | h | h | h | h | h | h | h
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · refine ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_)))))⟩
+          omega
+        · refine ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_))))))))⟩
+          omega
+        · refine ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_))))))⟩
+          omega
+        · refine ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_)))))))))⟩
+          omega
+    · rcases h with h | h
+      · exact ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (h)))))))⟩
+      · exact ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (h)))))))))⟩
+  · rintro ⟨d, hd, h⟩
+    constructor
+    · have strip (hlt : a < b)
+          (residual : BudgetFits 4 (min a (b - a)) (max a (b - a))) :
+          a = b ∨ (a < b ∧ BudgetFits 4 (min a (b - a)) (max a (b - a))) ∨
+            (∃ d > 0, (a = 5 * d ∧ b = 6 * d) ∨ (a = 6 * d ∧ b = 7 * d)) :=
+        Or.inr (Or.inl ⟨hlt, residual⟩)
+      rcases h with h | h | h | h | h | h | h | h | h | h
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_)))))⟩
+        omega
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_))))))⟩
+        omega
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_)))))))⟩
+        omega
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (?_)))))))⟩
+        omega
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_)))))⟩
+        omega
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_)))))))⟩
+        omega
+      · exact Or.inr (Or.inr ⟨d, hd, Or.inl h⟩)
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_))))))⟩
+        omega
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (?_)))))))⟩
+        omega
+      · exact Or.inr (Or.inr ⟨d, hd, Or.inr h⟩)
+    · rintro ⟨e, he, earlier⟩
+      rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+        omega
+
 /-- The book's five-by-six square-block routing partition attains the minimum of five. -/
-public theorem minimum_five {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
+theorem minimum_five {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
     (hX : Fintype.card X = 5) (hY : Fintype.card Y = 6) :
     HasPartition.{u,v,w} X Y 5 ∧
       ∀ k, HasPartition.{u,v,w} X Y k → 5 ≤ k := by
