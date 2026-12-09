@@ -67,7 +67,7 @@ private theorem clippedDistanceLimit {q : ℝ → ℝ} {C E offset : ℝ}
   field_simp [hδpos.ne']
   ring
 
-private theorem reduced_optimum_stationary {α β δ a : ℝ}
+theorem reduced_optimum_stationary {α β δ a : ℝ}
     {X : ℝ × ℝ → ℝ} {z : ℝ × ℝ} (hα : 0 ≤ α) (hβ : 0 < β) (hδα : δ ≤ α)
     (hz : z ∈ legalRatios)
     (hmin : IsMinOn (fun p : ℝ × ℝ => weightedCost α β (α - δ) 1 p.1 p.2) legalRatios z)

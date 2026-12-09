@@ -42,3 +42,5 @@ Source: https://arxiv.org/abs/2206.03599v2
   - the number of linear doilies, l. 1574–1586;
   - the conjecture, l. 2254–2259.
 - DOI: 10.1016/j.jocs.2022.101853 (https://doi.org/10.1016/j.jocs.2022.101853).
+
+For contextuality degree, [arXiv:2206.03599v2 §2.3, Proposition 1](https://arxiv.org/html/2206.03599v2#S2.SS3) gives degree three for multi-qubit doilies.
