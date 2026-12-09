@@ -1,7 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { latestSeed, migrateSeed, selectSeed } from './legacy-seed.mjs';
 import { createReadStream } from 'node:fs';
 import { appendFile, copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -41,6 +40,16 @@ function shardIdentity() {
   const output = execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
     'trureturing-compiler-cache', 'actions-shard-identity', workspace, state], { encoding: 'utf8' });
   return JSON.parse(output);
+}
+
+function restoreCommand(command, extra) {
+  const profile = join(workspace, 'Meta/actions-shard-restore');
+  const output = execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+    '/usr/bin/env', '-C', workspace, 'trureturing-compiler-cache', 'actions-shard-' + command, workspace, state, ...extra], {
+    encoding: 'utf8', maxBuffer: 40 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'],
+  }).trimEnd().split('\n');
+  for (const line of output.slice(0, -1)) console.log(line);
+  return JSON.parse(output.at(-1));
 }
 
 function python(command, extra = []) {
@@ -224,7 +233,7 @@ async function visibleMaterial(prefixes, index, cacheVersion) {
 
 async function restorePayloads(cache, cacheVersion, prefixes, index, preparation) {
   const started = performance.now();
-  const needed = python('restore-plan', ['--index', index, ...targetArgs]);
+  const needed = restoreCommand('restore-plan', ['--index', index, ...targetArgs]);
   const digests = [...new Set(Object.values(needed))];
   const bundled = new Set(preparation
     ? await readdir(join(preparation, 'shards')).catch(error => {
@@ -274,7 +283,7 @@ async function restorePayloads(cache, cacheVersion, prefixes, index, preparation
     const installArgs = ['--index', index, ...targetArgs];
     if (preparation) installArgs.push('--preparation', preparation);
     if (requireComplete || preparation) installArgs.push('--require-complete');
-    const result = python('install', installArgs);
+    const result = restoreCommand('install', installArgs);
     console.log('LEAN_ACTIONS_SHARDS ' + JSON.stringify({
       operation, requested: digests.length, remote: remote.length, downloaded: downloaded.size,
       restored: result.available, missing: result.missing.length,
@@ -294,7 +303,7 @@ async function restore(cache, cacheVersion, identity) {
   }
   const prefix = identity.legacy_prefix && matched.startsWith(identity.legacy_prefix) ? identity.legacy_prefix : identity.prefix;
   if (operation === 'lookup') {
-    const entries = python('restore-plan', ['--index', indexPath]);
+    const entries = restoreCommand('restore-plan', ['--index', indexPath]);
     const digests = [...new Set(Object.values(entries))];
     const present = digests.filter(await visibleMaterial([prefix], indexPath, cacheVersion)).length;
     console.log('LEAN_ACTIONS_SHARDS ' + JSON.stringify({ operation, requested: digests.length, visible: present }));
@@ -1091,25 +1100,6 @@ async function main() {
   if (operation === 'module-get' || operation === 'module-put') return moduleCacheEntry(...process.argv.slice(3));
   if (['generation-get', 'generation-put', 'compiler-receipts-put'].includes(operation)) {
     return generationIndex(process.argv[3], process.argv[4]);
-  }
-  if (['latest-seed', 'restore-seed', 'migrate-seed'].includes(operation)) {
-    const io = { ...await loadCacheClient(), visibleEntries, restoreIndex, payloadPath, indexPath, digestFile, paced };
-    const directory = join(process.env.RUNNER_TEMP, 'lean-generation-base');
-    if (operation === 'migrate-seed') return migrateSeed(io, directory);
-    if (operation === 'latest-seed') requirePublisher();
-    const seed = await latestSeed(io, directory, operation === 'latest-seed');
-    if (!seed) {
-      if (operation === 'latest-seed') throw new Error('no complete protected dev seed found');
-      console.log('LEAN_GENERATION_SEED no complete seed available');
-      return;
-    }
-    if (operation === 'latest-seed') {
-      await setOutputs({ key: seed.key, producer: seed.commit });
-      return;
-    }
-    const selected = join(directory, 'selected.json');
-    if (selectSeed(join(directory, 'index.json'), selected)) await restorePayloads(io.cache, io.cacheVersion, [seed.prefix], selected);
-    return;
   }
   if (operation === 'save') requirePublisher();
   if (operation === 'save-continuation' && state === 'resume') return saveContinuation();

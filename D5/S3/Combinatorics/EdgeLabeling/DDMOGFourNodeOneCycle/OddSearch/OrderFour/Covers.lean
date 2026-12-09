@@ -40,6 +40,7 @@ private theorem triple_form {a b c : ℕ} {s : Split}
     (hab : a < b) (hbc : b < c) (hs : s ∈ splitsOfRest 4 a [b, c]) :
     s = ⟨[a, b], [c]⟩ ∧ c = 4 + a + b := by
   have hsub : [b, c].sublists = [[], [b], [c], [b, c]] := rfl
+  rw [splitsOfRest_eq] at hs
   obtain ⟨p, hp, eq⟩ := List.mem_filterMap.mp hs
   rw [hsub] at hp
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hp

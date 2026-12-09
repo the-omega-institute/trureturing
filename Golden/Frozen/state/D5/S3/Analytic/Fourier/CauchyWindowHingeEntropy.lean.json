@@ -1,0 +1,1 @@
+{"statement_id":"sha256:f3a1ce05260125aa5b584975ea70a4c7a525a376396cce77dfe48b72a60b5f8f","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Analytic),7:Fourier),24:CauchyWindowHingeEntropy),20:hinge_chord_integral)","kind":"theorem","libraries":["Aesop","Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
