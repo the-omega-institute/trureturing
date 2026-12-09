@@ -1,3 +1,10 @@
+/- GID: D5/S3/Quantum/Recovery/ProjectiveTwist/RankThreeMetricFiber
+   generality: G
+   mirror-B: D5/B/S3/Quantum/Recovery/ProjectiveTwist/RankThreeMetricFiber
+   mirror-E: none(waiver:anchored-rank-three-metric-fiber-cardinality)
+   anchors: []
+   utility: none
+   digest: The strictly concave determinant vertex exactly classifies the positive metrics on an actual consistent rank-three intensity line. -/
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
