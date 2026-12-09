@@ -1,0 +1,292 @@
+{
+  "base": "dd8e12193bc8a89a26ed7afc7c7b418391651b17",
+  "retired": "8a3126c77285f6bc7a14c8dbf3b904bd33da5784",
+  "inputs": {
+    "Meta/admission-check-fast/mise.toml": "8c303aa4872382dc4a89e826e23f43e7faf7d463f3cc1df3b7fab6145ede6d6e",
+    "Meta/current-admission/mise.toml": "cde332b0a70a4e2ce8564a2cbc6ce2242de9d3b3ae8ffcb668845a9a3f1ac1b0",
+    "CLAUDE.md": "542c13bbc09ba89b19bfca8f9f4b3472075f64f14f3c225ce990b1a3541a1364",
+    "agents/CONTEXT.md": "6f6608fc2a54dd669711734d94e882f8d608609590aa3b9c711551b6c5b033bf",
+    "docs/CONTRIBUTING.md": "276a6e4aabf82d5ef08ce4cab3885052d05c05d31a9df907e44982b58183a11f",
+    "docs/develop/spec/golden-ledger-repo-spec.md": "c11dca5f85811dc3eb81f99199784c2293c11f1f2994044b356f576374db48c6",
+    "Makefile": "a13936e2de53de16b9133e3ef2f398015954a342a1e8eb1bbd334292157527f9",
+    "global.json": "deac4d0f5e8f1dd066d7992c59194317ec7646374b6962cc51d8fbcca11ed3b9"
+  },
+  "platforms": {
+    "ubuntu-24.04-arm": {
+      "binary": "92c5c4117b7651cc744ee45f5e2beb64f8f2fbd180e6e315ee5e051f3128dee2",
+      "material": "d8f27ba257dbbe9ce2419474455b561f55a90cf8b78bf6c1a46e507074032951",
+      "cases": [
+        [
+          "StrataLint.ArchitectureTests",
+          "StrataLint.ArchitectureTests.BannedApiCoverageTests.CompileFailProofMarksEveryExpectedDiagnosticLine",
+          "Passed"
+        ],
+        [
+          "StrataLint.ArchitectureTests",
+          "StrataLint.ArchitectureTests.BannedApiCoverageTests.CompileProofComparesEveryMarkedLineWithAnRs0030Diagnostic",
+          "Passed"
+        ],
+        [
+          "StrataLint.ArchitectureTests",
+          "StrataLint.ArchitectureTests.BannedApiCoverageTests.DeterminismBanNamesEveryWallClockAndDelaySymbol",
+          "Passed"
+        ],
+        [
+          "StrataLint.ArchitectureTests",
+          "StrataLint.ArchitectureTests.RepositoryIoAccessPolicyTests.TemporaryFileSystemEveryPathBearingApiRoutesThroughEnsureTemporaryPath",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditAllowsAtRepositoryTolerance",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditReadsCompleteIndexAcrossBoundedBatches",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsAnOversizedIndexedBlobBeforeReadingItsBody",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsChangedSizeForTheSameIndexedObject(bodySize: 0)",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsChangedSizeForTheSameIndexedObject(bodySize: 2)",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsCorruptionInALaterBatch",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsEveryAuthoritativeContextArgument",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsInvalidSizeInventory(fault: \"extra\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsInvalidSizeInventory(fault: \"missing\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsInvalidSizeInventory(fault: \"negative-size\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsInvalidSizeInventory(fault: \"wrong-object\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsInvalidSizeInventory(fault: \"wrong-type\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsPastRepositoryTolerance",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRunReturnsTwoWhenIndexEnumerationFails",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRunReturnsTwoWhenTrackedFileReadFails",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRunUsesIndexedBlobWhenWorkingTreeFileIsShortened",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRunUsesIndexedPathWhenTrackedWorkingTreeFileIsMissing",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRunWithNoArgumentsReturnsOneForTrackedRepositoryPastTolerance",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRunWithNoArgumentsReturnsZeroForTrackedRepositoryWithinTolerance",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CliApplicationDispatchesCapacityAuditCleanIndexThroughProductionEnvironment",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CliApplicationDispatchesCapacityAuditViolationThroughProductionEnvironment",
+          "Passed"
+        ],
+        [
+          "StrataLint.WorkflowScript.Tests",
+          "StrataLint.WorkflowScript.Tests.MakeWorkflowTests.CheckFastFilterIsNonEmptyAndPinsRequiredRepositoryChecks",
+          "Passed"
+        ]
+      ],
+      "artifact": 16156344655,
+      "artifact_digest": "sha256:f3de158f7bff715b39448ff907e35f837c6ad0468b44f04bbdc504f34a94bfb9"
+    },
+    "macos-26": {
+      "binary": "6614bef6f54d86fa399f2fb5fb37dd1299dfada70d0e7b972ce87984bdd043ed",
+      "material": "d8f27ba257dbbe9ce2419474455b561f55a90cf8b78bf6c1a46e507074032951",
+      "cases": [
+        [
+          "StrataLint.ArchitectureTests",
+          "StrataLint.ArchitectureTests.BannedApiCoverageTests.CompileFailProofMarksEveryExpectedDiagnosticLine",
+          "Passed"
+        ],
+        [
+          "StrataLint.ArchitectureTests",
+          "StrataLint.ArchitectureTests.BannedApiCoverageTests.CompileProofComparesEveryMarkedLineWithAnRs0030Diagnostic",
+          "Passed"
+        ],
+        [
+          "StrataLint.ArchitectureTests",
+          "StrataLint.ArchitectureTests.BannedApiCoverageTests.DeterminismBanNamesEveryWallClockAndDelaySymbol",
+          "Passed"
+        ],
+        [
+          "StrataLint.ArchitectureTests",
+          "StrataLint.ArchitectureTests.RepositoryIoAccessPolicyTests.TemporaryFileSystemEveryPathBearingApiRoutesThroughEnsureTemporaryPath",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditAllowsAtRepositoryTolerance",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditReadsCompleteIndexAcrossBoundedBatches",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsAnOversizedIndexedBlobBeforeReadingItsBody",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsChangedSizeForTheSameIndexedObject(bodySize: 0)",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsChangedSizeForTheSameIndexedObject(bodySize: 2)",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsCorruptionInALaterBatch",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsEveryAuthoritativeContextArgument",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsInvalidSizeInventory(fault: \"extra\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsInvalidSizeInventory(fault: \"missing\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsInvalidSizeInventory(fault: \"negative-size\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsInvalidSizeInventory(fault: \"wrong-object\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsInvalidSizeInventory(fault: \"wrong-type\")",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRejectsPastRepositoryTolerance",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRunReturnsTwoWhenIndexEnumerationFails",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRunReturnsTwoWhenTrackedFileReadFails",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRunUsesIndexedBlobWhenWorkingTreeFileIsShortened",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRunUsesIndexedPathWhenTrackedWorkingTreeFileIsMissing",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRunWithNoArgumentsReturnsOneForTrackedRepositoryPastTolerance",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CapacityAuditRunWithNoArgumentsReturnsZeroForTrackedRepositoryWithinTolerance",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CliApplicationDispatchesCapacityAuditCleanIndexThroughProductionEnvironment",
+          "Passed"
+        ],
+        [
+          "StrataLint.Tests",
+          "StrataLint.Tests.CapacityAuditCommandTests.CliApplicationDispatchesCapacityAuditViolationThroughProductionEnvironment",
+          "Passed"
+        ],
+        [
+          "StrataLint.WorkflowScript.Tests",
+          "StrataLint.WorkflowScript.Tests.MakeWorkflowTests.CheckFastFilterIsNonEmptyAndPinsRequiredRepositoryChecks",
+          "Passed"
+        ]
+      ],
+      "artifact": 16156566988,
+      "artifact_digest": "sha256:867ddf30ab6080dee8da5c4e6e82725b64d1fb6eba1f89d17357fc9c7a13ab2f"
+    }
+  }
+}
