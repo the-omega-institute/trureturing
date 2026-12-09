@@ -15,7 +15,6 @@ triage: anchor
 # The Essence of Constraint Propagation
 
 Krzysztof R. Apt, *Theoretical Computer Science* 221 (1999), 179–210.
-[Journal DOI](https://doi.org/10.1016/S0304-3975(99)00032-8).
 
 ## Verified locator
 
@@ -25,6 +24,7 @@ printed p. 185). Theorem 7 identifies the limit of any fair run of finitely
 many inflationary monotone functions with the limit of iterating their
 pointwise join from the least element. Corollary 8 gives stabilization at
 the least fixed point of the join under the finite-chain condition.
+[Journal DOI](https://doi.org/10.1016/S0304-3975(99)00032-8).
 [Institutional copy](https://ir.cwi.nl/pub/17342/17342A.pdf).
 [Issue #42168 Verified locators](https://github.com/the-omega-institute/trureturing/issues/42168#verified-locators).
 
