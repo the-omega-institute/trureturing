@@ -135,11 +135,15 @@ private theorem energy_ratio_endpoints (c D K p q e : ℝ)
     let first := p = K ∧ q = 0
     let second := p = 0 ∧ q = K
     |z| ≤ retained ∧ retained ≤ original ∧
+      (retained = original ↔ c = 0 ∨ K = 0 ∨ e = 0) ∧
+      (retained < original ↔ c ≠ 0 ∧ 0 < K ∧ e ≠ 0) ∧
+      (retained = 0 ↔ c = 0 ∨ K = 0) ∧
+      (original = 0 ↔ c = 0 ∨ K = 0) ∧
+      (c = 0 ∨ K = 0 → z = 0) ∧
       (c ≠ 0 → 0 < K →
         (|z| = retained ↔ first ∨ second) ∧
         (|z| = original ↔ (first ∨ second) ∧ e = 0) ∧
-        (z = retained ↔ first) ∧ (z = -retained ↔ second) ∧
-        (retained = original ↔ e = 0) ∧ (retained < original ↔ e ≠ 0)) := by
+        (z = retained ↔ first) ∧ (z = -retained ↔ second)) := by
   let t := c ^ 2
   let base := 2 * D + t * (2 * e)
   let z := t * (p - q) / (base + t * (p + q))
@@ -184,7 +188,42 @@ private theorem energy_ratio_endpoints (c D K p q e : ℝ)
     ring
   dsimp only
   rw [← hzident, ← hrident]
-  refine ⟨hb, hr, fun hc hKpos => ?_⟩
+  have hnum : t * K = 0 ↔ c = 0 ∨ K = 0 := by
+    simp [t, mul_eq_zero]
+  have hret_zero : retained = 0 ↔ c = 0 ∨ K = 0 := by
+    simp only [retained, div_eq_zero_iff, hrdenom.ne', or_false, hnum]
+  have horig_zero : original = 0 ↔ c = 0 ∨ K = 0 := by
+    simp only [original, div_eq_zero_iff, hodenom.ne', or_false, hnum]
+  have hcenter (hz : c = 0 ∨ K = 0) : z = 0 := by
+    have habs_zero := abs_le.mp (hb.trans_eq (hret_zero.mpr hz))
+    exact le_antisymm habs_zero.2 (by simpa only [neg_zero] using habs_zero.1)
+  have hKpos_iff : 0 < K ↔ K ≠ 0 :=
+    ⟨fun h => h.ne', fun h => lt_of_le_of_ne hK h.symm⟩
+  have hcap_eq_positive (hc : c ≠ 0) (hKpos : 0 < K) :
+      retained = original ↔ e = 0 := by
+    have htpos : 0 < t := sq_pos_of_ne_zero hc
+    constructor
+    · intro h
+      have heq := (div_eq_div_iff hrdenom.ne' hodenom.ne').mp h
+      change t*K * (2*D+t*K) = t*K * (base+t*K) at heq
+      have hdenom := mul_left_cancel₀ (mul_pos htpos hKpos).ne' heq
+      dsimp [base] at hdenom
+      have hz : t * (2 * e) = 0 := by linarith only [hdenom]
+      exact (mul_eq_zero.mp hz).resolve_left htpos.ne' |> (fun h => by linarith only [h])
+    · intro h
+      simp [retained, original, base, h]
+  have hcap_eq : retained = original ↔ c = 0 ∨ K = 0 ∨ e = 0 := by
+    by_cases hz : c = 0 ∨ K = 0
+    · rw [hret_zero.mpr hz, horig_zero.mpr hz]
+      rcases hz with hc | hKzero
+      · simp [hc]
+      · simp [hKzero]
+    · obtain ⟨hc, hKzero⟩ := not_or.mp hz
+      simpa only [hc, hKzero, false_or] using hcap_eq_positive hc (hKpos_iff.mpr hKzero)
+  have hcap_lt : retained < original ↔ c ≠ 0 ∧ 0 < K ∧ e ≠ 0 := by
+    rw [hKpos_iff]
+    simp only [lt_iff_le_and_ne, hr, true_and, ne_eq, hcap_eq, not_or]
+  refine ⟨hb, hr, hcap_eq, hcap_lt, hret_zero, horig_zero, hcenter, fun hc hKpos => ?_⟩
   have htpos : 0 < t := sq_pos_of_ne_zero hc
   have hretpos : 0 < retained := div_pos (mul_pos htpos hKpos) hrdenom
   have hfirst : p = K ∧ q = 0 → z = retained := by
@@ -215,27 +254,15 @@ private theorem energy_ratio_endpoints (c D K p q e : ℝ)
     · rintro (h|h)
       · rw [hfirst h, abs_of_pos hretpos]
       · rw [hsecond h, abs_neg, abs_of_pos hretpos]
-  have hcap_eq : retained = original ↔ e = 0 := by
-    constructor
-    · intro h
-      have heq := (div_eq_div_iff hrdenom.ne' hodenom.ne').mp h
-      change t*K * (2*D+t*K) = t*K * (base+t*K) at heq
-      have hdenom := (mul_left_cancel₀ (mul_pos htpos hKpos).ne' heq)
-      dsimp [base] at hdenom
-      have hz : t * (2 * e) = 0 := by linarith only [hdenom]
-      exact (mul_eq_zero.mp hz).resolve_left htpos.ne' |> (fun h => by linarith only [h])
-    · intro h
-      simp [retained, original, base, h]
-  have hcap_lt : retained < original ↔ e ≠ 0 := by
-    simp only [lt_iff_le_and_ne, hr, true_and, ne_eq, hcap_eq]
-  refine ⟨hret_eq, ?_, ?_, ?_, hcap_eq, hcap_lt⟩
+  have hcap_eq_nonzero := hcap_eq_positive hc hKpos
+  refine ⟨hret_eq, ?_, ?_, ?_⟩
   · constructor
     · intro h
       change |z| = original at h
       have heq : retained = original := le_antisymm hr (h ▸ hb)
-      exact ⟨hret_eq.mp (h.trans heq.symm), hcap_eq.mp heq⟩
+      exact ⟨hret_eq.mp (h.trans heq.symm), hcap_eq_nonzero.mp heq⟩
     · rintro ⟨hend, he⟩
-      exact (hret_eq.mpr hend).trans (hcap_eq.mpr he)
+      exact (hret_eq.mpr hend).trans (hcap_eq_nonzero.mpr he)
   · refine ⟨fun h => ?_, hfirst⟩
     have ha := hret_eq.mp (by rw [h, abs_of_pos hretpos])
     rcases ha with ha | ha
@@ -843,10 +870,9 @@ private theorem crossEnergy_eq_zero_iff {ι : Type*} [Fintype ι] (A : Frame ι)
     simp [h i]
 
 /-- The actual upper cross-block energy tightens the absolute Z readout bound.
-At a positive cap and nonzero retention, the first or second saturated sector
-determines the signed endpoint. The actual radius agrees with the zero-cross
-radius exactly when the cross block vanishes and is strictly smaller
-exactly when the block has a nonzero entry. -/
+The radii agree at zero retention, zero cap energy, or a zero cross block.
+The first two cases give zero radii and zero readout. With both radii positive,
+the first or second saturated sector determines the signed endpoint. -/
 theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
     (c : ℝ) {A : Frame ι} (hA : A.IsSymm)
     {a U : ℝ} (ha : a ≠ 0) (hdiag : ∀ i, A i i = a) :
@@ -861,12 +887,15 @@ theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [Nonempty ι] [D
     let first := (slice 0 * slice 0).trace = U ∧ slice 1 = a • (1 : Matrix ι ι ℝ)
     let second := slice 0 = a • (1 : Matrix ι ι ℝ) ∧ (slice 1 * slice 1).trace = U
     |readout| ≤ retained ∧ retained ≤ original ∧
+      (retained = original ↔ c = 0 ∨ capEnergy = 0 ∨ (∀ i j, A (0, i) (1, j) = 0)) ∧
+      (retained < original ↔ c ≠ 0 ∧ 0 < capEnergy ∧ (∃ i j, A (0, i) (1, j) ≠ 0)) ∧
+      (retained = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
+      (original = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
+      (c = 0 ∨ capEnergy = 0 → readout = 0) ∧
       (c ≠ 0 → baseEnergy < U →
         (|readout| = retained ↔ first ∨ second) ∧
         (|readout| = original ↔ (first ∨ second) ∧ (∀ i j, A (0, i) (1, j) = 0)) ∧
-        (readout = retained ↔ first) ∧ (readout = -retained ↔ second) ∧
-        (retained = original ↔ ∀ i j, A (0, i) (1, j) = 0) ∧
-        (retained < original ↔ ∃ i j, A (0, i) (1, j) ≠ 0)) := by
+        (readout = retained ↔ first) ∧ (readout = -retained ↔ second)) := by
   intro slice hcap
   change ∀ b, (sector A b * sector A b).trace ≤ U at hcap
   let baseEnergy := (Fintype.card ι : ℝ) * a ^ 2
@@ -886,7 +915,7 @@ theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [Nonempty ι] [D
     rw [sector_square_trace hs hdiag b]
     change offEnergy A b = U - baseEnergy ↔ baseEnergy + offEnergy A b = U
     constructor <;> intro h <;> linarith only [h]
-  obtain ⟨hbound, hcompare, heq⟩ :=
+  obtain ⟨hbound, hcompare, hcap_eq, hcap_lt, hret_zero, horig_zero, hcenter, heq⟩ :=
     energy_ratio_endpoints c baseEnergy (U - baseEnergy)
       (offEnergy A 0) (offEnergy A 1) (crossEnergy A) hb
       (hOff_nonneg 0) (hOff_nonneg 1) hCross (hOff 0) (hOff 1)
@@ -894,11 +923,13 @@ theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [Nonempty ι] [D
   rw [show (∑ i, nextMatrix c A (0, i) (0, i)) - (∑ i, nextMatrix c A (1, i) (1, i)) =
       zReadout (nextMatrix c A) from rfl,
     zReadout_nextFrame c hs hdiag, mul_assoc 2 (Fintype.card ι : ℝ) (a ^ 2)]
-  refine ⟨hbound, hcompare, fun hc hU => ?_⟩
-  have h := heq hc (sub_pos.mpr hU)
   have hCrossNe : crossEnergy A ≠ 0 ↔ ∃ i j, A (0, i) (1, j) ≠ 0 := by
     simp only [ne_eq, crossEnergy_eq_zero_iff A, not_forall]
-  simp only [hSat, offEnergy_eq_zero_iff A hdiag, crossEnergy_eq_zero_iff A, hCrossNe] at h
+  rw [crossEnergy_eq_zero_iff A] at hcap_eq
+  rw [hCrossNe] at hcap_lt
+  refine ⟨hbound, hcompare, hcap_eq, hcap_lt, hret_zero, horig_zero, hcenter, fun hc hU => ?_⟩
+  have h := heq hc (sub_pos.mpr hU)
+  simp only [hSat, offEnergy_eq_zero_iff A hdiag, crossEnergy_eq_zero_iff A] at h
   simpa only [baseEnergy, crossEnergy, sector, slice] using h
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk

@@ -143,12 +143,15 @@ abbrev arena : Arena where
     let first := (slice 0 * slice 0).trace = U ∧ slice 1 = a • (1 : Matrix ι ι ℝ)
     let second := slice 0 = a • (1 : Matrix ι ι ℝ) ∧ (slice 1 * slice 1).trace = U
     |readout| ≤ retained ∧ retained ≤ original ∧
+      (retained = original ↔ c = 0 ∨ capEnergy = 0 ∨ (∀ i j, A (0, i) (1, j) = 0)) ∧
+      (retained < original ↔ c ≠ 0 ∧ 0 < capEnergy ∧ (∃ i j, A (0, i) (1, j) ≠ 0)) ∧
+      (retained = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
+      (original = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
+      (c = 0 ∨ capEnergy = 0 → readout = 0) ∧
       (c ≠ 0 → baseEnergy < U →
         (|readout| = retained ↔ first ∨ second) ∧
         (|readout| = original ↔ (first ∨ second) ∧ (∀ i j, A (0, i) (1, j) = 0)) ∧
-        (readout = retained ↔ first) ∧ (readout = -retained ↔ second) ∧
-        (retained = original ↔ ∀ i j, A (0, i) (1, j) = 0) ∧
-        (retained < original ↔ ∃ i j, A (0, i) (1, j) ≠ 0))
+        (readout = retained ↔ first) ∧ (readout = -retained ↔ second))
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
