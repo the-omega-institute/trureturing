@@ -18,6 +18,10 @@ $$\forall N \in \mathit{Nat},\; \forall j \in \mathrm{Fin}\left(N\right),\; \for
 
 From the creation and annihilation operators we define Hermitian Majorana operators by [page 4, equation (11)]: γ₂ⱼ₋₁ = cⱼ + cⱼ†, γ₂ⱼ = i(cⱼ − cⱼ†), j = 1, …, m. Here b=false denotes the first operator and b=true the second. The carrier uses N modes in the fixed increasing order.
 
+The even Majorana bilinears provide covariance coordinates for Gaussian state reconstruction. Rubin's highest-weight measurement recovers these coordinates without bias when its outcomes include the Weyl correction. A fixed mixing channel with an isotropic Gaussian ancilla transports near-vacuum hard inputs to a family with covariance gap c. For m modes and measurements on at most k fresh copies per round, a local inverse trace-distance estimate then preserves a sample lower bound of order m³ / ((1 + mc) min(√k, m) ε²) when 0 < c ≤ 1/2 and ε is at most an absolute constant divided by √(1 + mc). The Gaussian block-tomography Library entry records the proof and its precision window.
+
+For cold Gaussian states with pairing, a constant-accuracy covariance estimate selects a pure Gaussian reference with vacuum probability bounded below when the sum of the canonical occupations is bounded. The vacuum-to-two-particle column and the one-particle block recover the two-form and positive operator in an exterior-power reconstruction. The resulting trace-distance sample order is m³ / (ε² min(√k, m)) on this class when it contains the cold number-conserving hard family.
+
 **Definition 1.2 (Number parity as an operator power).**
 
 $$\forall N \in \mathit{Nat},\; \mathrm{numberParity}\left(N\right) = \operatorname{NormedSpace}.\operatorname{exp}\left(\operatorname{SMul}.\operatorname{smul}\left(\operatorname{Real}.\operatorname{pi} \cdot \operatorname{Complex}.\operatorname{I}, \mathrm{numberOperator}\left(N\right)\right)\right)$$
