@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/Graph/Conductance/LowerInterval
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Conductance/LowerInterval
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:kernel-checked-proof)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Conductance/LowerInterval.classify_no_goodLowerCut_of_order_le_six; instance=D5/S3/Combinatorics/Graph/Conductance/LowerInterval.checkBlock_four_one_zero
    digest: Minimum rational conductance with positive degrees avoids (2/3, 5/7). -/
 
 import D5.S3.Combinatorics.Graph.Conductance.LowerCertificate
@@ -152,6 +152,12 @@ private theorem cutCheck_sound {n : ℕ} (missing : List (Fin n × Fin n))
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 2000000 in
+-- Kernel reduction checks the block containing all six single-edge deletions at order four.
+private theorem checkBlock_four_one_zero : checkBlock 4 1 0 = true := by
+  decide +kernel
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
 -- Check bounded lists of missing edges in blocks of 32 to limit kernel memory.
 private theorem check_small (n k block : ℕ)
     (h : (n = 4 ∧ k ≤ 1) ∨ (n = 5 ∧ k = 2) ∨ (n = 6 ∧ k ≤ 4))
@@ -168,7 +174,7 @@ private theorem check_small (n k block : ℕ)
       rw [hlen] at hblock
       have hb : block = 0 := by omega
       subst block
-      decide +kernel
+      exact checkBlock_four_one_zero
   · have hlen : (missingLists 5 2).length = 45 := by decide
     rw [hlen] at hblock
     have hb : block < 2 := by omega

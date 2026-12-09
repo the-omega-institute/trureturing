@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/Graph/Conductance/LowerCertificate
    generality: G
    mirror-B: none(waiver:proof-helper-in-main-import-closure)
-   mirror-E: none(waiver:unbounded-symbolic-proof)
+   mirror-E: none(waiver:kernel-checked-proof)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Conductance/LowerInterval.exists_goodLowerCut_of_order_ge_seven; instance=D5/S3/Combinatorics/Graph/Conductance/LowerCertificate.checkOrder_seven
    digest: A finite certificate gives a two-thirds cut for dense graphs below the rounding bound. -/
 
 import D5.S3.Combinatorics.Graph.Conductance.LowerRounding
@@ -328,12 +328,20 @@ private theorem hasCut_of_checkOrder {n k D m : ℕ} {inside : Bool} {g : Groups
   exact hasCut_of_checkCut hcut
 
 set_option maxHeartbeats 0 in
--- Kernel reduction enumerates the admissible degree profiles for orders 7 through 18.
+-- Kernel reduction checks the admissible degree profiles at order seven.
+set_option maxRecDepth 8192 in
+private theorem checkOrder_seven : checkOrder 7 = true := by
+  decide +kernel
+
+set_option maxHeartbeats 0 in
+-- Kernel reduction checks the remaining admissible degree profiles through order eighteen.
 set_option maxRecDepth 8192 in
 /-- Each order is reduced separately by the kernel. -/
 private theorem checkOrder_eq_true (n : ℕ) (h₇ : 7 ≤ n) (h₁₈ : n ≤ 18) :
     checkOrder n = true := by
-  interval_cases n <;> decide +kernel
+  interval_cases n
+  · exact checkOrder_seven
+  all_goals decide +kernel
 
 /-- Every admissible profile in the rounding-violation branch has a positive-volume
 prefix cut. The order is unrestricted above because the hypotheses force it to be at
