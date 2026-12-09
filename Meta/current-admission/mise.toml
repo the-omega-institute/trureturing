@@ -1,20 +1,21 @@
-# Source 917623d6636c93d91617e4a8f95790fca4fda84a
+# Source 4b71f5f9e170eda20185c3e59807936fb4eea2a1
 [tools."http:trureturing-admission"]
-version = "0.1.0-alpha.46.pr.273"
+version = "0.1.0-alpha.47.pr.275"
 
 [tools."http:trureturing-admission".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.46.pr.273/trureturing-admission-linux-aarch64.tar.gz"
-checksum = "sha256:486f837e33355f289e2cb0a5728c35e52bfc8886a05175acf09940ec96603846"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.47.pr.275/trureturing-admission-linux-aarch64.tar.gz"
+checksum = "sha256:2d3760dce527ea7d48903161310dbc7be1f88ef5e77de0bd8f0da0184a5a1371"
 
 [tools."http:trureturing-admission".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.46.pr.273/trureturing-admission-linux-x86_64.tar.gz"
-checksum = "sha256:3b5f88fa21543e1c82dfc840211795aaefa08641f0c0a9d1d67d5c6ef394aa78"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.47.pr.275/trureturing-admission-linux-x86_64.tar.gz"
+checksum = "sha256:e338ea1c7b86022b61741bbe10099f2fc5263b7b3aa1f8f3cbb6570af163403e"
 
 [tools."http:trureturing-admission".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.46.pr.273/trureturing-admission-macos-aarch64.tar.gz"
-checksum = "sha256:4ee3a4814d9b5e1bba8ad8789b6438c0ff2abec6c56bec0482d0866641d641d8"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.47.pr.275/trureturing-admission-macos-aarch64.tar.gz"
+checksum = "sha256:9559551bde8c74e06368497ebab4f1c082975b2bc14acbcda17391330685fb0b"
 
 [vars]
+filemap_admission_project_sha256 = "bd1fb6117b566e121315028f19eb4b4723cb2ca83116c8734aa6a2c46628b22a"
 filemap_source_prerequisite_sha256 = "38521a0879ad46eb5e2f30970609a8a8ad502b852d8defc09b83e9ad2649bcca"
 filemap_reg_manifest_rule_sha256 = "625ec4789293a088ef5d675675b156dd755ce0c5f6d57845c58f1f055075de12"
 filemap_yaml_subset_parser_sha256 = "cd2dd2b4890fd59115ffae5d6d3fe26f4f29033138f084b8ed7997798b6f9b39"
