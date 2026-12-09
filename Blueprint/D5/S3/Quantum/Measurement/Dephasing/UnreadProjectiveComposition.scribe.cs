@@ -16,8 +16,9 @@ internal sealed class UnreadProjectiveCompositionDocument : IScribeDocumentDefin
                 + "The classification and eight-mode example are requested in "
                 + "https://github.com/the-omega-institute/trureturing-requests/issues/1389.")),
             Entry("port-ray", "Pure rays within one port", "ray_of_port",
-                "A ray in the range of a port is fixed by the unread measurement. The acting port "
-                + "reproduces its rank-one matrix and all other ports annihilate it."),
+                "A ray in the range of the selected idempotent port is fixed by the unread sum. "
+                + "That port reproduces its rank-one matrix. The other self-adjoint ports "
+                + "annihilate it by orthogonality to the selected port."),
             Entry("classification", "Single-cut realizability", "single_cut_iff",
                 "If the composite equals one projective cut on density states, every pure ray in "
                 + "each of its port ranges is fixed by both component cuts. The Hilbert–Schmidt "
@@ -28,8 +29,8 @@ internal sealed class UnreadProjectiveCompositionDocument : IScribeDocumentDefin
             Entry("canonical-channel", "Equality of canonical quantum channels", "single_quantum_channel_iff",
                 "A complete projector family supplies finite Kraus operators. Its canonical "
                 + "completely positive trace-preserving map acts by the same Lüders sum on every "
-                + "matrix. Equality of these canonical maps is therefore equivalent to pairwise "
-                + "commutation of the two original families."),
+                + "matrix. The composite equals the unread channel of some complete projective "
+                + "measurement exactly when the two original families commute pairwise."),
             Entry("joint-measurement", "The nonzero product ports", "nonzero_joint_realizes",
                 "Multiplying one projector from each cut gives a complete family when the "
                 + "projectors commute. Products that vanish contribute zero to the resolution of "
@@ -43,8 +44,8 @@ internal sealed class UnreadProjectiveCompositionDocument : IScribeDocumentDefin
             Entry("walsh-eight", "The eight-mode Walsh experiment", "walsh_eight_channel_and_choi",
                 "First the coordinate cut keeps the diagonal. Each column of the normalized "
                 + "eight-mode Walsh matrix has squared entry modulus one eighth, so the subsequent "
-                + "Walsh cut gives I/8 on every trace-one input to the composition. The Choi "
-                + "matrix of the composition is I/8 in dimension "
+                + "Walsh cut sends every matrix X to tr(X) I/8. The Choi matrix of "
+                + "the composition is I/8 in dimension "
                 + "64. Every one of the 64 ordered branches has squared Hilbert–Schmidt norm "
                 + "one eighth, and distinct branches are orthogonal."))));
 

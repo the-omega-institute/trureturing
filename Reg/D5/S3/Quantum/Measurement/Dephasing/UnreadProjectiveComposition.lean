@@ -29,7 +29,8 @@ private def erased : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law r :=
-    (∀ X : Operator, X.trace = 1 → r.readout () () X = (8 : ℂ)⁻¹ • 1) ∧
+    (∀ X : Operator, r.readout () () X = ((8 : ℂ)⁻¹ * X.trace) • 1) ∧
+    choi (r.readout () ()) = (8 : ℂ)⁻¹ • 1 ∧
     (choi (r.readout () ())).rank = 64 ∧
     (∀ i j k l : Fin 8, ((branch walshBasis i j)ᴴ * branch walshBasis k l).trace =
       if (i,j) = (k,l) then (8 : ℂ)⁻¹ else 0) ∧
@@ -47,7 +48,9 @@ private theorem nonzero_inverse_identity : (0 : Operator) ≠ (8 : ℂ)⁻¹ •
 
 private theorem rejects_erasure : ¬ arena.Law erased := by
   intro h
-  exact nonzero_inverse_identity (h.1 prepared prepared_trace)
+  have observed := h.1 prepared
+  change (0 : Operator) = ((8 : ℂ)⁻¹ * prepared.trace) • 1 at observed
+  exact nonzero_inverse_identity (by simpa [prepared_trace] using observed)
 
 private theorem zero_input : walshChannel 0 = 0 := by
   unfold walshChannel
@@ -59,7 +62,7 @@ private theorem depends : ObservationalDependence signature actual := by
   change walshChannel 0 ≠ walshChannel prepared
   intro same
   have expected : walshChannel prepared = ((8 : ℂ)⁻¹ • 1 : Operator) :=
-    walsh_eight_channel_and_choi.1 prepared prepared_trace
+    by simpa [prepared_trace] using walsh_eight_channel_and_choi.1 prepared
   exact nonzero_inverse_identity (zero_input.symm.trans (same.trans expected))
 
 def source : Registration arena (type_of% walsh_eight_channel_and_choi) where

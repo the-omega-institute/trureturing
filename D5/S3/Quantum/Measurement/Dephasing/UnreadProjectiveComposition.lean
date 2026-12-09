@@ -192,19 +192,21 @@ private theorem agrees_on_ray
   have hne : scale ≠ 0 := inv_ne_zero (by exact_mod_cast positive.ne')
   exact (smul_right_injective (Matrix n n ℂ) hne) eq
 
-/-- A single unread PVM fixes every pure ray in a port range. -/
-theorem ray_of_port (hR : IsRecordMeasurement R) (r : ir) (w : n → ℂ) :
+/-- The unread sum fixes every pure ray in the range of an idempotent port
+orthogonal to the other self-adjoint ports. -/
+theorem ray_of_port (r : ir) (w : n → ℂ) (selfAdjoint : ∀ j, (R j)ᴴ = R j)
+    (idempotent : R r * R r = R r) (orthogonal : ∀ j, j ≠ r → R j * R r = 0) :
     unreadState R (ray (R r *ᵥ w)) = ray (R r *ᵥ w) := by
   classical
   unfold unreadState
-  simp_rw [fun j => ray_multiplication (R j) (R r *ᵥ w) (hR.selfAdjoint j)]
+  simp_rw [fun j => ray_multiplication (R j) (R r *ᵥ w) (selfAdjoint j)]
   trans ray (R r *ᵥ (R r *ᵥ w))
   · apply Finset.sum_eq_single_of_mem r (Finset.mem_univ r)
     intro j _ different
-    rw [Matrix.mulVec_mulVec, hR.orthogonal j r different, Matrix.zero_mulVec]
+    rw [Matrix.mulVec_mulVec, orthogonal j different, Matrix.zero_mulVec]
     ext u v
     simp [ray, Matrix.vecMulVec]
-  · rw [Matrix.mulVec_mulVec, hR.idempotent]
+  · rw [Matrix.mulVec_mulVec, idempotent]
 
 private theorem cut_fixes_eigen (hP : IsRecordMeasurement P) (X : Matrix n n ℂ)
     (v : n → ℂ) (rayEq : X = ray v) (fixed : unreadState P X = X) (i : ip) :
@@ -233,7 +235,7 @@ private theorem single_cut_necessary (hP : IsRecordMeasurement P) (hQ : IsRecord
   funext w
   have column (r : ir) : (P i * Q j) *ᵥ (R r *ᵥ w) = (Q j * P i) *ᵥ (R r *ᵥ w) := by
     have eq := agrees_on_ray equal (R r *ᵥ w)
-    rw [ray_of_port hR r w] at eq
+    rw [ray_of_port r w hR.selfAdjoint (hR.idempotent r) (fun j => hR.orthogonal j r)] at eq
     exact individual_vectors_commute hP hQ _ eq i j
   have sumColumns : (∑ r, (P i * Q j) *ᵥ (R r *ᵥ w)) =
     (∑ r, (Q j * P i) *ᵥ (R r *ᵥ w)) := by
@@ -605,19 +607,22 @@ and then discards the outcome of the Walsh measurement. -/
 noncomputable def walshChannel (X : Matrix (Fin 8) (Fin 8) ℂ) : Matrix (Fin 8) (Fin 8) ℂ :=
   unreadState (basisPort walshBasis) (unreadState (coordinatePort (n := Fin 8)) X)
 
-/-- The eight-mode coordinate/Walsh experiment sends every density matrix
-to the maximally mixed state and its Choi matrix has full rank 64. -/
+/-- The eight-mode coordinate/Walsh experiment returns a scalar identity
+on every input matrix and has scalar identity Choi matrix of rank 64. -/
 theorem walsh_eight_channel_and_choi :
-    (∀ X : Matrix (Fin 8) (Fin 8) ℂ, X.trace = 1 →
-      walshChannel X = (8 : ℂ)⁻¹ • 1) ∧
+    (∀ X : Matrix (Fin 8) (Fin 8) ℂ, walshChannel X = ((8 : ℂ)⁻¹ * X.trace) • 1) ∧
+    choi walshChannel = (8 : ℂ)⁻¹ • 1 ∧
     (choi walshChannel).rank = 64 ∧
     (∀ i j k l : Fin 8, ((branch walshBasis i j)ᴴ * branch walshBasis k l).trace =
       if (i,j) = (k,l) then (8 : ℂ)⁻¹ else 0) ∧
     ∀ i j : Fin 8, branch walshBasis i j ≠ 0 := by
-  refine ⟨?_, ?_, ?_, branch_nonzero walshBasis is_unitary exact_flat⟩
-  · intro X oneTrace
-    rw [walshChannel, flat_composition walshBasis is_unitary exact_flat X, oneTrace]
-    simp
+  have action (X : Matrix (Fin 8) (Fin 8) ℂ) :
+      walshChannel X = ((8 : ℂ)⁻¹ * X.trace) • 1 := by
+    simpa [walshChannel] using flat_composition walshBasis is_unitary exact_flat X
+  have choiExact : choi walshChannel = (8 : ℂ)⁻¹ • 1 := by
+    have law : walshChannel = fun X => ((8 : ℂ)⁻¹ * X.trace) • 1 := funext action
+    rw [law, identity_choi]
+  refine ⟨action, choiExact, ?_, ?_, branch_nonzero walshBasis is_unitary exact_flat⟩
   · exact flat_choi_rank walshBasis is_unitary exact_flat
   · intro i j k l
     simpa using branch_hilbert_schmidt walshBasis is_unitary exact_flat i j k l
@@ -640,7 +645,7 @@ private theorem scalar_on_port (hR : IsRecordMeasurement R) (hS : IsRecordMeasur
     obtain ⟨w,rfl⟩ := hv
     apply ray_eigen
     apply fixed_commutes hS (ray (R i *ᵥ w)) _ j
-    rw [← same, ray_of_port hR i w]
+    rw [← same, ray_of_port i w hR.selfAdjoint (hR.idempotent i) (fun q => hR.orthogonal q i)]
   let T : V →ₗ[ℂ] V := (S j).mulVecLin.restrict fun v hv => by
     obtain ⟨c,hc⟩ := eigen v hv
     change S j *ᵥ v ∈ V
