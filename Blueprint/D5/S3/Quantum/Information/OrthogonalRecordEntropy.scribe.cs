@@ -39,6 +39,15 @@ internal sealed class OrthogonalRecordEntropyDocument : IScribeDocumentDefinitio
                 Disp(Seq(Call("S", Call("recordState", F.Id("p"), Rho)), Sp, Eq, Sp,
                     Call("H", F.Id("p")), Sp, Plus, Sp,
                     Call("WeightedEntropy", F.Id("p"), Rho)))),
+            Paragraph(Text(
+                "For a low-energy projection, the two sectors are orthogonal on the "
+                    + "measured system. Their side-information marginals can coincide. "
+                    + "With discarded weight q and sector marginal entropies Sₗ and Sₕ, "
+                    + "the largest conditional entropy error over joint states with those "
+                    + "sector marginals is h(q) + q(Sₗ + Sₕ). Purifying the low sector and "
+                    + "taking the high sector independent of the same side-information "
+                    + "marginal gives equality. The Library entry for Tu and colleagues "
+                    + "gives the analytic energy-constrained optimization and its scope.")),
             Result("pointer-information", "orthogonal_record_trace_gives_sbs_consensus",
                 "The fragment carries all pointer information",
                 "The joint state is sum_i p_i |i><i| tensor rho_i. Its system marginal is "
