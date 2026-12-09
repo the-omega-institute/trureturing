@@ -84,9 +84,11 @@ $$claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CliquePolynomial/FaalNonStable.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/teimoori-faal-2026-b-restricted-clique-real-stability` (proved) by `D5/S3/Combinatorics/Graph/CliquePolynomial/FaalNonStable.result`.
+*Resolves.* `Problems/teimoori-faal-2026-b-restricted-clique-real-stability` (proved) by `D5/S3/Combinatorics/Graph/CliquePolynomial/FaalNonStable.result` and `D5/S3/Combinatorics/Graph/CliquePolynomial/FaalStability.result`.
 
 <!-- scribe-open-problem-resolution-v1 {"problem_slug":"teimoori-faal-2026-b-restricted-clique-real-stability","declaration_gid":"D5/S3/Combinatorics/Graph/CliquePolynomial/FaalNonStable.result","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"teimoori-faal-2026-b-restricted-clique-real-stability","declaration_gid":"D5/S3/Combinatorics/Graph/CliquePolynomial/FaalStability.result","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
