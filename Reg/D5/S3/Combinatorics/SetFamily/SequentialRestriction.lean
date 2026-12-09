@@ -1,14 +1,9 @@
-module
+import D5.S3.Combinatorics.SetFamily.SequentialRestriction
+import LeanInformationAuditInterface.Contract.Registration
+import Reg.Support.DependentFamily
 
-public import D5.S3.Combinatorics.SetFamily.SequentialRestriction
-public import LeanInformationAuditInterface.Contract.Registration
-public import Reg.Support.DependentFamily
-
-import all D5.S3.Combinatorics.SetFamily.WeakGammaCycleCover
 
 /-! Typed whole-family audits for preservation and its consumed inclusion helper. -/
-
-public section
 
 open Set LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape
