@@ -9,7 +9,7 @@ internal sealed class UpperIntervalDocument : IScribeDocumentDefinition
     private const string Theorem =
         "D5/S3/Combinatorics/Graph/Conductance/UpperInterval.no_attained_rational_min_in_open_gap";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/bassan2026conductance");
+        LibraryNoteRef.Create("D5/L/Analysis/bassan2026conductance");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The conductance of a finite simple graph with at least two vertices and without isolated vertices avoids the open interval from 5/7 to 3/4.",
