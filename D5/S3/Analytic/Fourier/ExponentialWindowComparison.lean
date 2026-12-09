@@ -457,12 +457,12 @@ instance : IsProbabilityMeasure windowMeasure := ⟨by
 /-- The complex Hilbert space of the normalized unit window. -/
 abbrev WindowL2 := Lp ℂ 2 windowMeasure
 
-private def phase (t x : ℝ) : ℂ := Complex.exp ((↑(-(t * x)) : ℂ) * Complex.I)
+def phase (t x : ℝ) : ℂ := Complex.exp ((↑(-(t * x)) : ℂ) * Complex.I)
 
-private theorem phase_norm (t x : ℝ) : ‖phase t x‖ = 1 :=
+theorem phase_norm (t x : ℝ) : ‖phase t x‖ = 1 :=
   Complex.norm_exp_ofReal_mul_I _
 
-private theorem phase_add (t u x : ℝ) : phase (t + u) x = phase t x * phase u x := by
+theorem phase_add (t u x : ℝ) : phase (t + u) x = phase t x * phase u x := by
   unfold phase
   rw [← Complex.exp_add]
   congr 1
@@ -787,7 +787,7 @@ theorem windowOperator_apply (A : ℝ) (f : WindowL2) :
       (fun x => ∫ y, windowKernel A x y * f y ∂windowMeasure) :=
   (kernelApply_memLp A f).coeFn_toLp
 
-private theorem phase_pair (t x y : ℝ) :
+theorem phase_pair (t x y : ℝ) :
     Complex.exp (((t * (x - y) : ℝ) : ℂ) * Complex.I) =
       conj (phase t x) * phase t y := by
   rw [phase, phase, ← Complex.exp_conj, ← Complex.exp_add]
