@@ -16,7 +16,7 @@ set_option autoImplicit false
 def tail (n : ℕ) : List Window := [⟨n,n+1,1⟩,⟨n+1,n+2,0⟩,⟨n+2,n+3,1⟩]
 def windows {v : ℕ} (es : List (Edge v)) := compile es++tail (length es)
 
-private theorem tail_test (xs : List Gate) (a b c : Gate) :
+theorem tail_test (xs : List Gate) (a b c : Gate) :
     tests (xs++[a,b,c]) (tail xs.length) ↔ modNine a=3 ∧ modNine b=0 ∧ modNine c=3 := by
   have drop (j : ℕ) : (xs++[a,b,c]).drop (xs.length+j)=[a,b,c].drop j := by simp
   have d₁ := drop 1
