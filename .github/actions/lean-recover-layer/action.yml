@@ -8,17 +8,31 @@ runs:
   using: composite
   steps:
     - uses: actions/download-artifact@v8
+      if: env.PV217_SIGNED_PUBLISHER != 'true'
       with:
         name: lean-compile-${{ github.run_id }}-${{ inputs.stage }}
+        path: ${{ runner.temp }}/lean-compile
+        digest-mismatch: error
+    - uses: actions/download-artifact@v8
+      if: env.PV217_SIGNED_PUBLISHER == 'true'
+      with:
+        artifact-ids: ${{ fromJSON('{"common":"16190607571","0":"16292770251","1":"16204586072","2":"16215350588","3":"16195989428"}')[inputs.stage] }}
+        run-id: '48104726597'
+        github-token: ${{ github.token }}
         path: ${{ runner.temp }}/lean-compile
         digest-mismatch: error
     - shell: bash
       env:
         STAGE: ${{ inputs.stage }}
+        PV217_LAYER_INVENTORY: '{"common":{"asset":{"digest":"sha256:8e87de51b2c64f30fad0e21ab9cc28eb5bd6ee9e4a230003de0e43cf283475f7","id":16190607571,"name":"lean-compile-48104726597-common","size_in_bytes":4032448585},"attempt":1,"job":147613256860},"0":{"asset":{"digest":"sha256:b8d4f49e165bc4123c6157d72c62a0bc33284b941aea4def34888b0b31c74d7e","id":16292770251,"name":"lean-compile-48104726597-0","size_in_bytes":4024921379},"attempt":4,"job":148242483284},"1":{"asset":{"digest":"sha256:aa8b639a6354326f75e86f8cf22117cc3a175c795960b812f443249f485d3c1f","id":16204586072,"name":"lean-compile-48104726597-1","size_in_bytes":3164517672},"attempt":1,"job":147633895440},"2":{"asset":{"digest":"sha256:19e9fca7079a2a4c4b17d00ed3bedfc87f3a4b5b5b287689fd4328692842d919","id":16215350588,"name":"lean-compile-48104726597-2","size_in_bytes":8139805642},"attempt":1,"job":147633895531},"3":{"asset":{"digest":"sha256:5e2c88d4b48c18d70567a411ca8aab38a6a2512fa086fcc6a6776c55e8541d89","id":16195989428,"name":"lean-compile-48104726597-3","size_in_bytes":2766249454},"attempt":1,"job":147633895476}}'
       run: |
         directory="$RUNNER_TEMP/lean-compile"
         read -ra targets <<< "${LEAN_LAYER_TARGETS:-}"
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
-        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage "$STAGE" --artifacts "$directory" "${args[@]}"
+        if [[ "${PV217_SIGNED_PUBLISHER:-false}" == true ]]; then
+          python3 -B "$RUNNER_TEMP/pv217-publisher-bin/restore.py" "$STAGE"
+        else
+          python3 tools/scripts/worktree/lean_compile_layers.py recover --stage "$STAGE" --artifacts "$directory" "${args[@]}"
+        fi
         rm -- "$directory/$STAGE.tar.gz"
