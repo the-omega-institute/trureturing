@@ -52,13 +52,13 @@ private def transitionArena : Arena where
     let cost := R.readout () ⟨α, γ⟩
     let optimal (t : ℝ) (z : ℝ × ℝ) := z ∈ legalRatios ∧
       IsMinOn (fun p => cost (t, p)) legalRatios z
-    ∃ z₁, optimal 1 z₁ ∧ (z₁.2 = 1 ↔ α ≤ γ) ∧
+    ∃ z₁, optimal 1 z₁ ∧ (z₁.2 = 1 ↔ α ≤ γ) ∧ 1 / 2 ≤ z₁.2 ∧
       (∀ t ∈ Ioc (0 : ℝ) 1, ∃! z, optimal t z) ∧
       ∀ t ∈ Ioc (0 : ℝ) 1, ∀ z, optimal t z → t * z.2 = min t z₁.2
 
 private theorem transition_zero_rejected : ¬ transitionArena.Law transitionZero := by
   intro h
-  obtain ⟨_, _, _, huniq, _⟩ := h (α := 1) (γ := 1) zero_lt_one zero_lt_one
+  obtain ⟨_, _, _, _, huniq, _⟩ := h (α := 1) (γ := 1) zero_lt_one zero_lt_one
   obtain ⟨_, _, hu⟩ := huniq 1 one_scale
   have hmin (p : ℝ × ℝ) :
       IsMinOn (fun q => transitionZero.readout () ⟨1, 1⟩ (1, q)) legalRatios p := by
@@ -71,7 +71,7 @@ private theorem transition_zero_rejected : ¬ transitionArena.Law transitionZero
 private theorem transition_dependence :
     ObservationalDependence transitionSignature transitionActual := by
   intro i
-  obtain ⟨_, _, _, huniq, _⟩ := weighted_zero_inner_transition (α := 1) (γ := 1)
+  obtain ⟨_, _, _, _, huniq, _⟩ := weighted_zero_inner_transition (α := 1) (γ := 1)
     zero_lt_one zero_lt_one
   obtain ⟨z, hz, hu⟩ := huniq 1 one_scale
   have h := show ∃ p ∈ legalRatios, weightedCost 1 0 1 1 z.1 z.2 ≠

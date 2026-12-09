@@ -124,7 +124,7 @@ private def unitNumerator (α β γ s r : ℝ) : ℝ :=
   α*anchorContribution s r + β*((8-2*s)*triplePositiveFactor s r) + (γ-α)*((8-2*s*r)*triplePositiveFactor s 1)
 
 private theorem unitNumerator_strictly_decreases_of_positive {α β γ a b r : ℝ}
-    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hpositive : 0 < α ∨ 0 < β) (hαγ : α ≤ γ)
+    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hpositive : 0 < α ∨ 0 < β ∨ 0 < γ) (hαγ : α ≤ γ)
     (ha : 0 < a) (hab : a < b) (hb : b ≤ 1) (hr : 0 < r) (hr₁ : r < 1) :
     unitNumerator α β γ b r < unitNumerator α β γ a r := by
   have hb₀ := ha.trans hab
@@ -141,9 +141,10 @@ private theorem unitNumerator_strictly_decreases_of_positive {α β γ a b r : �
   have hmiddle : (8-2*b)*triplePositiveFactor b r < (8-2*a)*triplePositiveFactor a r :=
     (mul_le_mul_of_nonneg_left (hmono r hr) hmainb.le).trans_lt
       (mul_lt_mul_of_pos_right (by linarith) (hbeta r hr))
-  have htail : (8-2*b*r)*triplePositiveFactor b 1 ≤ (8-2*a*r)*triplePositiveFactor a 1 :=
-    mul_le_mul (by nlinarith [mul_nonneg (sub_nonneg.mpr hab.le) hr.le])
-      (hmono 1 zero_lt_one) (by unfold triplePositiveFactor; positivity) htaila
+  have htail : (8-2*b*r)*triplePositiveFactor b 1 < (8-2*a*r)*triplePositiveFactor a 1 :=
+    (mul_le_mul_of_nonneg_left (hmono 1 zero_lt_one) htailb).trans_lt
+      (mul_lt_mul_of_pos_right (by nlinarith [mul_pos (sub_pos.mpr hab) hr])
+        (hbeta 1 zero_lt_one))
   have haar : 0 ≤ 1-a*r :=
     sub_nonneg.mpr ((mul_le_mul_of_nonneg_left hr₁.le ha.le).trans (by simpa using ha₁))
   have hbbr : 0 ≤ 1-b*r :=
@@ -190,18 +191,21 @@ private theorem unitNumerator_strictly_decreases_of_positive {α β γ a b r : �
     have hcoef := mul_le_mul_of_nonneg_right
       (show 8-2*b ≤ 8-2*a by linarith) hea
     nlinarith only [hx, hdrop, hgain, hcoef]
-  apply add_lt_add_of_lt_of_le _ (mul_le_mul_of_nonneg_left htail (sub_nonneg.mpr hαγ))
-  rcases hpositive with hαpos | hβpos
-  · exact add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left hA hαpos)
-      (mul_le_mul_of_nonneg_left hmiddle.le hβ)
-  · exact add_lt_add_of_le_of_lt (mul_le_mul_of_nonneg_left hA.le hα)
-      (mul_lt_mul_of_pos_left hmiddle hβpos)
-
-private theorem unitNumerator_strictly_decreases {α β γ a b r : ℝ}
-    (hα : 0 ≤ α) (hβ : 0 < β) (hαγ : α ≤ γ)
-    (ha : 0 < a) (hab : a < b) (hb : b ≤ 1) (hr : 0 < r) (hr₁ : r < 1) :
-    unitNumerator α β γ b r < unitNumerator α β γ a r :=
-  unitNumerator_strictly_decreases_of_positive hα hβ.le (Or.inr hβ) hαγ ha hab hb hr hr₁
+  by_cases hαpos : 0 < α
+  · exact add_lt_add_of_lt_of_le
+      (add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left hA hαpos)
+        (mul_le_mul_of_nonneg_left hmiddle.le hβ))
+      (mul_le_mul_of_nonneg_left htail.le (sub_nonneg.mpr hαγ))
+  rcases hpositive with hcontra | hβpos | hγpos
+  · exact (hαpos hcontra).elim
+  · exact add_lt_add_of_lt_of_le
+      (add_lt_add_of_le_of_lt (mul_le_mul_of_nonneg_left hA.le hα)
+        (mul_lt_mul_of_pos_left hmiddle hβpos))
+      (mul_le_mul_of_nonneg_left htail.le (sub_nonneg.mpr hαγ))
+  · exact add_lt_add_of_le_of_lt
+      (add_le_add (mul_le_mul_of_nonneg_left hA.le hα)
+        (mul_le_mul_of_nonneg_left hmiddle.le hβ))
+      (mul_lt_mul_of_pos_left htail (by linarith))
 
 private theorem endpointRatio_improves {a k x A : ℝ} (ha : 0 ≤ a) (hk : 0 < k) (hx : x < 1) :
     ∃ y, x < y ∧ y < 1 ∧
@@ -301,7 +305,7 @@ private theorem boundary_of_decreasing_numerator {α β γ t x y : ℝ}
       (by simpa using mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hy₀.le hy.le 3) hden.le))
 
 private theorem boundary_beats_inside {α β γ t x y : ℝ}
-    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hpositive : 0 < α ∨ 0 < β) (hαγ : α ≤ γ)
+    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hpositive : 0 < α ∨ 0 < β ∨ 0 < γ) (hαγ : α ≤ γ)
     (ht : t ∈ Ioc 0 1) (hx : 0 < x) (hxy : x < y) (hy : y < 1) :
     weightedCost α β γ t (x/y) 1 < weightedCost α β γ t x y := by
   have hy₀ := hx.trans hxy
@@ -391,7 +395,7 @@ private theorem weightedCost_attains {α β γ t : ℝ}
     (hblt.le.trans (weightedCost_lower hα hβ hγ ht hw.1 hw.2.1 hw.2.2)))
 
 private theorem outer_endpoint_of_minimum {α β γ t : ℝ} {z : ℝ × ℝ}
-    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hpositive : 0 < α ∨ 0 < β) (hαγ : α ≤ γ)
+    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hpositive : 0 < α ∨ 0 < β ∨ 0 < γ) (hαγ : α ≤ γ)
     (ht : t ∈ Ioc (0 : ℝ) 1) (hz : z ∈ legalRatios)
     (hm : IsMinOn (fun z => weightedCost α β γ t z.1 z.2) legalRatios z) : z.2 = 1 := by
   rcases hz.2.2.lt_or_eq with hlt | heq
@@ -414,7 +418,7 @@ private theorem outer_endpoint_excluded_at_one {α β γ : ℝ} {z : ℝ × ℝ}
   exact False.elim (not_lt_of_ge (by simpa [heq] using h) hlt)
 
 theorem weighted_outer_endpoint_at_one_of_minimum {α β γ : ℝ} {z : ℝ × ℝ}
-    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hpositive : 0 < α ∨ 0 < β)
+    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hpositive : 0 < α ∨ 0 < β ∨ 0 < γ)
     (hz : z ∈ legalRatios)
     (hm : IsMinOn (fun z => weightedCost α β γ 1 z.1 z.2) legalRatios z) :
     z.2 = 1 ↔ α ≤ γ := by
@@ -441,10 +445,10 @@ theorem weighted_outer_endpoint_criterion {α β γ : ℝ}
   · intro hone
     have h₁ : (1 : ℝ) ∈ Ioc 0 1 := ⟨zero_lt_one, le_rfl⟩
     obtain ⟨z, hz⟩ := hat 1 h₁
-    exact (weighted_outer_endpoint_at_one_of_minimum hα hβ.le hγ (Or.inr hβ) hz.1 hz.2).mp
+    exact (weighted_outer_endpoint_at_one_of_minimum hα hβ.le hγ (Or.inr (Or.inl hβ)) hz.1 hz.2).mp
       (hone 1 h₁ z hz)
   · intro hαγ t ht z hz
-    exact outer_endpoint_of_minimum hα hβ.le hγ (Or.inr hβ) hαγ ht hz.1 hz.2
+    exact outer_endpoint_of_minimum hα hβ.le hγ (Or.inr (Or.inl hβ)) hαγ ht hz.1 hz.2
 
 
 private lemma sqrt_lower {z : ℝ} (hz : z ≤ 1/2) :
@@ -623,25 +627,53 @@ private lemma unitNumerator_decomposition (α β γ s r : ℝ) :
   ring
 
 private lemma unitNumerator_early_decreases {α β γ a b r : ℝ}
-    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ)
+    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hpositive : 0 < α ∨ 0 < β ∨ 0 < γ)
     (ha : 0 < a) (hab : a < b) (hb : b ≤ 1/2) (hr : 0 < r) (hr₁ : r < 1) :
     unitNumerator α β γ b r < unitNumerator α β γ a r := by
   rw [unitNumerator_decomposition α β γ b r, unitNumerator_decomposition α β γ a r]
-  exact add_lt_add_of_lt_of_le
-    (unitNumerator_strictly_decreases le_rfl hβ hγ ha hab (by linarith) hr hr₁)
-    (mul_le_mul_of_nonneg_left (halfScale_anchor_comparison ha.le hab hb hr hr₁).le hα)
+  have hanchor := halfScale_anchor_comparison ha.le hab hb hr hr₁
+  by_cases hreads : 0 < β ∨ 0 < γ
+  · exact add_lt_add_of_lt_of_le
+      (unitNumerator_strictly_decreases_of_positive le_rfl hβ (Or.inr hreads) hγ
+        ha hab (by linarith) hr hr₁)
+      (mul_le_mul_of_nonneg_left hanchor.le hα)
+  have hβ₀ : β = 0 := le_antisymm (le_of_not_gt (fun h => hreads (Or.inl h))) hβ
+  have hγ₀ : γ = 0 := le_antisymm (le_of_not_gt (fun h => hreads (Or.inr h))) hγ
+  have hαpos := hpositive.resolve_right hreads
+  simp only [hβ₀, hγ₀, unitNumerator, zero_mul, sub_zero, zero_add, add_zero]
+  exact mul_lt_mul_of_pos_left hanchor hαpos
 
 private theorem boundary_beats_inside_early {α β γ t x y : ℝ}
-    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ)
+    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hpositive : 0 < α ∨ 0 < β ∨ 0 < γ)
     (ht : t ∈ Ioc 0 (1/2 : ℝ)) (hx : 0 < x) (hxy : x < y) (hy : y < 1) :
     weightedCost α β γ t (x/y) 1 < weightedCost α β γ t x y := by
   have hy₀ := hx.trans hxy
   have hr : 0 < x/y := div_pos hx hy₀
   have hr₁ : x/y < 1 := (div_lt_one hy₀).2 hxy
-  have hscale := unitNumerator_early_decreases hα hβ hγ
+  have hscale := unitNumerator_early_decreases hα hβ hγ hpositive
     (mul_pos ht.1 hy₀) (by nlinarith [mul_pos ht.1 (sub_pos.mpr hy)]) ht.2 hr hr₁
   have ht₁ : t ∈ Ioc 0 (1 : ℝ) := ⟨ht.1, by linarith [ht.2]⟩
-  exact boundary_of_decreasing_numerator hα hβ.le hγ ht₁ hx hxy hy hscale
+  exact boundary_of_decreasing_numerator hα hβ hγ ht₁ hx hxy hy hscale
+
+/-- At scales through one half, increasing the outer ratio at fixed inner-to-outer
+ratio strictly improves the weighted three-reading design. -/
+theorem weighted_outer_early_scale_of_positive {α β γ t : ℝ}
+    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hpositive : 0 < α ∨ 0 < β ∨ 0 < γ)
+    (ht : t ∈ Ioc 0 (1/2 : ℝ)) :
+    let cost := fun p : ℝ × (ℝ × ℝ) => weightedCost α β γ p.1 p.2.1 p.2.2
+    (∀ x y : ℝ, 0 < x → x < y → y < 1 → cost (t, (x/y, 1)) < cost (t, (x, y))) ∧
+    (∀ z : ℝ × ℝ, z ∈ legalRatios →
+      IsMinOn (fun z => cost (t, z)) legalRatios z → z.2 = 1) := by
+  dsimp only
+  refine ⟨fun x y => boundary_beats_inside_early hα hβ hγ hpositive ht, ?_⟩
+  intro z hz hmin
+  rcases hz.2.2.lt_or_eq with hlt | heq
+  · have hy := hz.1.trans hz.2.1
+    have hcompetitor : (z.1/z.2,1) ∈ legalRatios :=
+      ⟨div_pos hz.1 hy, (div_lt_one hy).2 hz.2.1, le_rfl⟩
+    exact False.elim (not_lt_of_ge (hmin hcompetitor)
+      (boundary_beats_inside_early hα hβ hγ hpositive ht hz.1 hz.2.1 hlt))
+  · exact heq
 
 /-- At scales through one half, increasing the outer ratio at fixed inner-to-outer
 ratio strictly improves the weighted three-reading design. -/
@@ -650,16 +682,7 @@ theorem weighted_outer_early_scale {α β γ t : ℝ}
     let cost := fun p : ℝ × (ℝ × ℝ) => weightedCost α β γ p.1 p.2.1 p.2.2
     (∀ x y : ℝ, 0 < x → x < y → y < 1 → cost (t, (x/y, 1)) < cost (t, (x, y))) ∧
     (∀ z : ℝ × ℝ, z ∈ legalRatios →
-      IsMinOn (fun z => cost (t, z)) legalRatios z → z.2 = 1) := by
-  dsimp only
-  refine ⟨fun x y => boundary_beats_inside_early hα hβ hγ ht, ?_⟩
-  intro z hz hmin
-  rcases hz.2.2.lt_or_eq with hlt | heq
-  · have hy := hz.1.trans hz.2.1
-    have hcompetitor : (z.1/z.2,1) ∈ legalRatios :=
-      ⟨div_pos hz.1 hy, (div_lt_one hy).2 hz.2.1, le_rfl⟩
-    exact False.elim (not_lt_of_ge (hmin hcompetitor)
-      (boundary_beats_inside_early hα hβ hγ ht hz.1 hz.2.1 hlt))
-  · exact heq
+      IsMinOn (fun z => cost (t, z)) legalRatios z → z.2 = 1) :=
+  weighted_outer_early_scale_of_positive hα hβ.le hγ (Or.inr (Or.inl hβ)) ht
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedOuter

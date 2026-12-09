@@ -2,11 +2,12 @@
    generality: I
    mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedZeroInnerTolerance
    mirror-E: none(waiver:noncomputational-analytic-estimate)
-   anchors: [mathlib/module/Mathlib.Data.Real.Sqrt]
+   anchors: [mathlib/module/Mathlib.Analysis.Real.Sqrt]
    utility: none
    digest: Exact inner readings preserve the cap law with positive anchor and outer tolerances. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
+import Mathlib.Analysis.Real.Sqrt
 
 /-! For zero inner tolerance, the anchor and outer terms control different excluded edges.
 With only the anchor term, the cost has no minimizer at any legal scale. -/
@@ -18,10 +19,10 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedZeroInnerTole
 
 open Set
 open AnchoredSamplingUniqueness (legalRatios)
-open AnchoredSamplingWeightedOuter (weightedCost weighted_outer_endpoint_at_one_of_minimum)
+open AnchoredSamplingWeightedOuter (weightedCost weighted_outer_endpoint_at_one_of_minimum weighted_outer_early_scale_of_positive)
 open AnchoredSamplingWeightedTransition
-  (depthTriangle physicalDepth transformedCost transformedCost_strictConvex_of_reading
-    weightedCost_attains_of_transformed weightedCost_eq_transformed
+  (depthTriangle physicalDepth transformedCost transformedCost_strictConvex_of_positive
+    weightedCost_attains_iff_transformed weightedCost_eq_transformed
     weighted_outer_unique_transition_of_attainment)
 
 attribute [local irreducible] weightedCost
@@ -250,22 +251,29 @@ theorem weighted_zero_inner_transition {α γ : ℝ} (hα : 0 < α) (hγ : 0 < �
     let cost := fun p : ℝ × (ℝ × ℝ) => weightedCost α 0 γ p.1 p.2.1 p.2.2
     let optimal (t : ℝ) (z : ℝ × ℝ) := z ∈ legalRatios ∧
       IsMinOn (fun p => cost (t, p)) legalRatios z
-    ∃ z₁, optimal 1 z₁ ∧ (z₁.2 = 1 ↔ α ≤ γ) ∧
+    ∃ z₁, optimal 1 z₁ ∧ (z₁.2 = 1 ↔ α ≤ γ) ∧ 1 / 2 ≤ z₁.2 ∧
       (∀ t ∈ Ioc (0 : ℝ) 1, ∃! z, optimal t z) ∧
       ∀ t ∈ Ioc (0 : ℝ) 1, ∀ z, optimal t z → t * z.2 = min t z₁.2 := by
   dsimp only
-  have hc := transformedCost_strictConvex_of_reading hα.le (le_refl (0 : ℝ)) hγ.le (Or.inr hγ)
+  have hc := transformedCost_strictConvex_of_positive hα.le (le_refl (0 : ℝ)) hγ.le (Or.inl hα)
   have hat (t : ℝ) (ht : t ∈ Ioc (0 : ℝ) 1) :
       ∃ z ∈ legalRatios, IsMinOn (fun p => weightedCost α 0 γ t p.1 p.2) legalRatios z := by
     have hw : 0 < 1 - Real.sqrt (1 - t) := by
       have hs : Real.sqrt (1 - t) < 1 := Real.sqrt_lt' zero_lt_one |>.2 (by nlinarith [ht.1])
       exact sub_pos.mpr hs
-    exact weightedCost_attains_of_transformed hα.le le_rfl hγ.le ht
+    exact (weightedCost_attains_iff_transformed hα.le le_rfl hγ.le ht).mpr
       (zeroInner_attains hα hγ hw (sub_le_self _ (Real.sqrt_nonneg _)))
   obtain ⟨z₁, hz₁, huniq, hcap⟩ :=
     weighted_outer_unique_transition_of_attainment hα.le le_rfl hγ.le hc hat
+  have hhalf : (1 / 2 : ℝ) ∈ Ioc 0 (1 / 2) := by norm_num
+  have hscale : (1 / 2 : ℝ) ∈ Ioc 0 1 := by norm_num
+  obtain ⟨z, hz⟩ := hat (1 / 2) hscale
+  have houter := (weighted_outer_early_scale_of_positive hα.le le_rfl hγ.le
+    (Or.inl hα) hhalf).2 z hz.1 hz.2
+  have hbound := hcap (1 / 2) hscale z hz
+  rw [houter, mul_one] at hbound
   exact ⟨z₁, hz₁,
     weighted_outer_endpoint_at_one_of_minimum hα.le le_rfl hγ.le (Or.inl hα) hz₁.1 hz₁.2,
-    huniq, hcap⟩
+    hbound.trans_le (min_le_right _ _), huniq, hcap⟩
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedZeroInnerTolerance

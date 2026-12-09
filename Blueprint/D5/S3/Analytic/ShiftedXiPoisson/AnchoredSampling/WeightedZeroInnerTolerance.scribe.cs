@@ -6,7 +6,7 @@ internal sealed class WeightedZeroInnerToleranceDocument : IScribeDocumentDefini
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Weighted sampling with exact inner readings",
-        H("Positive anchor and outer tolerances"),
+        H("Attained and unattained weighted costs"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("weighted-zero-inner-transition"),
@@ -20,8 +20,8 @@ internal sealed class WeightedZeroInnerToleranceDocument : IScribeDocumentDefini
                         "Let the anchor and outer tolerances α and γ be positive and set the inner "
                         + "tolerance β to zero. At each scale 0 < t ≤ 1 the original weighted cost "
                         + "has a unique minimizing design (xₜ,vₜ) over 0 < xₜ < vₜ ≤ 1. "
-                        + "Its physical outer depth is t vₜ = min(t,v₁), where v₁ = 1 exactly "
-                        + "when α ≤ γ.")),
+                        + "Its physical outer depth is t vₜ = min(t,v₁), where v₁ is at least "
+                        + "one half and equals one exactly when α ≤ γ.")),
                     Paragraph(Text(
                         "In transformed depths 0 < a < b ≤ 1 − √(1 − t), the anchor "
                         + "term bounds the normalized cost below by 3α/(4a) and the outer term "
@@ -29,7 +29,9 @@ internal sealed class WeightedZeroInnerToleranceDocument : IScribeDocumentDefini
                         + "containing all designs below a fixed reference cost. The outer term "
                         + "is strictly log-convex because the affine coordinates b and b − a "
                         + "jointly determine the design. The transformed minimum therefore obeys "
-                        + "the same clipping law as in the positive inner-tolerance case."))),
+                        + "the same clipping law as in the positive inner-tolerance case. "
+                        + "At scale one half the radial comparison places the optimum at the "
+                        + "outer cap, which supplies the lower bound on v₁."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("weighted-anchor-only-no-minimum"),
