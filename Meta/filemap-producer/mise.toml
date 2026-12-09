@@ -1,19 +1,19 @@
-# CI adapter source a5162b6f472cf6b9f9efe8980c6807af6b0c217e
+# CI adapter source ab862e7e3dd49301359aa3d08e57c1a65111dd8d
 [tools."http:trureturing-ci-check"]
-version = "0.1.0-alpha.92.pr.272"
+version = "0.1.0-alpha.93.pr.274"
 bin = "trureturing-ci-check"
 
 [tools."http:trureturing-ci-check".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.92.pr.272/trureturing-ci-check-macos-aarch64.tar.gz"
-checksum = "sha256:19e0f06dc2e2083ec13b0d7896f704c1cc8954cfe17540e4270019bc09e4508f"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.93.pr.274/trureturing-ci-check-macos-aarch64.tar.gz"
+checksum = "sha256:ffafd6248cac58bcd8e3f051b9c251b6ed89cdadbeab49d74c5347bac888c2cf"
 
 [tools."http:trureturing-ci-check".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.92.pr.272/trureturing-ci-check-linux-aarch64.tar.gz"
-checksum = "sha256:d324e21e60ba9c19b072d19e0e891e44e7fa3bfba9d075b0583c314c4435f2b1"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.93.pr.274/trureturing-ci-check-linux-aarch64.tar.gz"
+checksum = "sha256:9b8c0ef49480e686d43118810d5f0a9adfeebf19677a642ea976d0dc1d5d67a4"
 
 [tools."http:trureturing-ci-check".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.92.pr.272/trureturing-ci-check-linux-x86_64.tar.gz"
-checksum = "sha256:addeb0bc6759c1e5a59564bf466dbe3f03b6d1405f37e100a9e5bcf4160ad080"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.93.pr.274/trureturing-ci-check-linux-x86_64.tar.gz"
+checksum = "sha256:61bf8cd9be4fca12ef98c5c969b47fe380594e701a5b6496a4c12fe853fbcf2d"
 
 # Chrono CI source ec6ab11d513a911629f0528f353f8cf108ba6c11
 [tools."http:chrono-ci"]
