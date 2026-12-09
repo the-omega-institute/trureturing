@@ -61,12 +61,6 @@ theorem pendant_vertex_component (C : OffComponent s) {n : ℕ} (hn : 0 < n)
   have he' := (ps C).isPath.getVert_injOn h (Nat.zero_le _) (he.trans (ps C).walk.getVert_zero.symm)
   omega
 
-theorem pendant_support_inter (C : OffComponent s) {v : V}
-    (hv : v ∈ (ps C).walk.support) (hs : v ∈ s.support) :
-    v = (ps C).root := by
-  by_contra he
-  exact (ps C).leaves.2 _ (support_tail_of_ne hv he) hs
-
 theorem edge_slot_injective (hs : s.IsPath) : Function.Injective (Slot.edge ps) := by
   intro ⟨C,i⟩ ⟨E,j⟩ he
   have hEq := congrArg Subtype.val he

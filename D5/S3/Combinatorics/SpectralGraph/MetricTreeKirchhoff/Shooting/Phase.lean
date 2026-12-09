@@ -28,10 +28,6 @@ def shear (a : ℝ) (z : State) : State :=
 def step (h a : ℝ) (z : State) : State :=
   shear a (rotate h z)
 
-def shoot : List (ℝ × ℝ) → State → State
-  | [], z => z
-  | (h, a) :: xs, z => shoot xs (step h a z)
-
 lemma rotate_norm_sq (h : ℝ) (z : State) :
     (rotate h z).1 ^ 2 + (rotate h z).2 ^ 2 = z.1 ^ 2 + z.2 ^ 2 := by
   dsimp [rotate]
@@ -60,32 +56,6 @@ lemma shear_ne_zero (a : ℝ) {z : State} (hz : z ≠ (0, 0)) :
 
 lemma step_ne_zero (h a : ℝ) {z : State} (hz : z ≠ (0, 0)) :
     step h a z ≠ (0, 0) := shear_ne_zero a (rotate_ne_zero h hz)
-
-lemma shoot_ne_zero (ops : List (ℝ × ℝ)) {z : State} (hz : z ≠ (0, 0)) :
-    shoot ops z ≠ (0, 0) := by
-  induction ops generalizing z with
-  | nil => simpa [shoot] using hz
-  | cons op ops ih =>
-      rcases op with ⟨h, a⟩
-      simpa [shoot] using ih (z := step h a z) (step_ne_zero h a hz)
-
-lemma shear_coordinates (a θ : ℝ) :
-    (shear a (Real.cos θ, Real.sin θ)).1 = Real.cos θ ∧
-    (shear a (Real.cos θ, Real.sin θ)).2 = Real.sin θ + a * Real.cos θ := by
-  simp [shear]
-
-lemma shear_dot_det (a θ : ℝ) :
-    (Real.cos θ) * (shear a (Real.cos θ, Real.sin θ)).1 +
-        (Real.sin θ) * (shear a (Real.cos θ, Real.sin θ)).2 =
-      1 + a * Real.cos θ * Real.sin θ ∧
-    (Real.cos θ) * (shear a (Real.cos θ, Real.sin θ)).2 -
-        (Real.sin θ) * (shear a (Real.cos θ, Real.sin θ)).1 =
-      a * Real.cos θ ^ 2 := by
-  constructor
-  · simp [shear]
-    nlinarith [Real.sin_sq_add_cos_sq θ]
-  · simp [shear]
-    ring
 
 def shearDot (a θ : ℝ) : ℝ := 1 + a * Real.cos θ * Real.sin θ
 def shearDet (a θ : ℝ) : ℝ := a * Real.cos θ ^ 2
@@ -146,11 +116,6 @@ theorem increment_nonneg {a θ : ℝ} (ha : 0 ≤ a) : 0 ≤ increment a θ := b
   exact mul_nonneg (by norm_num) (Real.arctan_nonneg.mpr
     (div_nonneg (mul_nonneg ha (sq_nonneg _)) (shearRadius_add_dot_pos a θ).le))
 
-theorem increment_lt_pi (a θ : ℝ) : increment a θ < Real.pi := by
-  unfold increment
-  linarith [Real.arctan_lt_pi_div_two
-    (shearDet a θ / (shearRadius a θ + shearDot a θ))]
-
 theorem increment_pos {a θ : ℝ} (ha : 0 < a) (hc : Real.cos θ ≠ 0) :
     0 < increment a θ := by
   unfold increment
@@ -159,10 +124,6 @@ theorem increment_pos {a θ : ℝ} (ha : 0 < a) (hc : Real.cos θ ≠ 0) :
 
 @[simp] theorem increment_zero (θ : ℝ) : increment 0 θ = 0 := by
   simp [increment, shearDet]
-
-theorem increment_eq_zero_of_cos_eq_zero {a θ : ℝ} (hc : Real.cos θ = 0) :
-    increment a θ = 0 := by
-  simp [increment, shearDet, hc]
 
 private lemma half_angle (d w r : ℝ) (hp : 0 < r + d)
     (hsq : r ^ 2 = d ^ 2 + w ^ 2) :

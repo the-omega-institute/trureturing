@@ -43,39 +43,6 @@ theorem state_concatenation_iff {k L M : ℝ} (hL : 0 < L) (hM : 0 < M)
     simpa using (hleft L ⟨hL.le, le_rfl⟩).symm.trans
       (show g.state L = f.state 0 from by simpa using hright 0 ⟨le_rfl,hM.le⟩)
 
-theorem join_kirchhoff_iff {k L M : ℝ} (hk : k ≠ 0)
-    (e : CauchyEdge k L) (f : CauchyEdge k M) :
-    e.state L = f.state 0 ↔
-      e.value L = f.value 0 ∧ -(-k * e.velocity L) + -k * f.velocity 0 = 0 := by
-  rw [state,state,Prod.mk.injEq]
-  constructor
-  · rintro ⟨hv,hs⟩
-    exact ⟨hv,by rw [hs]; ring⟩
-  · rintro ⟨hv,hs⟩
-    refine ⟨hv, ?_⟩
-    apply (mul_right_inj' hk).mp
-    linarith
-
-theorem ofSecondOrder {k L : ℝ} (hk : k ≠ 0) (u du : ℝ → ℝ)
-    (hu : ∀ t ∈ Icc 0 L, HasDerivWithinAt u (du t) (Icc 0 L) t)
-    (hdu : ∀ t ∈ Icc 0 L, HasDerivWithinAt du (-(k ^ 2) * u t) (Icc 0 L) t) :
-    ∃ e : CauchyEdge k L, e.value = u ∧ e.velocity = fun t => -du t / k := by
-  refine ⟨⟨u, fun t => -du t / k, ?_, ?_⟩, rfl, rfl⟩
-  · intro t ht
-    convert hu t ht using 1
-    field_simp
-  · intro t ht
-    convert ((hdu t ht).neg.div_const k) using 1
-    field_simp
-
-theorem physicalDerivatives {k L : ℝ} (e : CauchyEdge k L) :
-    (∀ t ∈ Icc 0 L, HasDerivWithinAt e.value (-k * e.velocity t) (Icc 0 L) t) ∧
-    (∀ t ∈ Icc 0 L, HasDerivWithinAt (fun s => -k * e.velocity s)
-      (-(k ^ 2) * e.value t) (Icc 0 L) t) := by
-  refine ⟨e.valueDeriv, fun t ht => ?_⟩
-  convert (e.velocityDeriv t ht).const_mul (-k) using 1
-  ring
-
 end CauchyEdge
 
 variable {V : Type*} {G : SimpleGraph V}
@@ -126,14 +93,6 @@ theorem join_state [DecidableEq V] (f : GraphMode (G := G) w k)
   apply Prod.ext ((f.ends hx hl).trans (f.starts hy).symm)
   change (f.profile hx).velocity (w s(x,v)) = (f.profile hy).velocity 0
   linarith
-
-theorem degree_two_suppression [DecidableEq V] (f : GraphMode (G := G) w k)
-    (hw : ∀ e ∈ G.edgeSet, 0 < w e) {x v y : V} (hx : G.Adj x v) (hy : G.Adj v y)
-    (hne : x ≠ y) (hd : G.degree v = 2) :
-    ∃ g : CauchyEdge k (w s(x,v) + w s(v,y)),
-      (∀ t ∈ Icc 0 (w s(x,v)), g.state t = (f.profile hx).state t) ∧
-      (∀ t ∈ Icc 0 (w s(v,y)), g.state (w s(x,v) + t) = (f.profile hy).state t) :=
-  (CauchyEdge.state_concatenation_iff (hw s(x,v) hx) (hw s(v,y) hy) _ _).mp (f.join_state hw hx hy hne hd)
 
 end GraphMode
 end Pineda42339

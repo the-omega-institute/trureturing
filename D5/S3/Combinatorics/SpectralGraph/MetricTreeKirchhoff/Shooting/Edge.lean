@@ -82,22 +82,6 @@ theorem cauchy_solution_eq_rotation {k L : ℝ} (hL : 0 < L) (u v : ℝ → ℝ)
     nlinarith [sq_nonneg (U t), sq_nonneg (V t)]
   exact Prod.ext (sub_eq_zero.mp hU0) (sub_eq_zero.mp hV0)
 
-/-- Dividing by a nonzero frequency turns the second-order equation into the
-first-order pair, so the closed-interval rotation also holds for its Cauchy data. -/
-theorem second_order_cauchy_solution {k L : ℝ} (hk : k ≠ 0) (hL : 0 < L)
-    (u du : ℝ → ℝ)
-    (hu : ∀ t ∈ Icc 0 L, HasDerivWithinAt u (du t) (Icc 0 L) t)
-    (hdu : ∀ t ∈ Icc 0 L, HasDerivWithinAt du (-(k ^ 2) * u t) (Icc 0 L) t) :
-    ∀ t ∈ Icc 0 L, (u t, -du t / k) =
-      edgeProfile k (u 0, -du 0 / k) t := by
-  apply cauchy_solution_eq_rotation hL u (fun t => -du t / k)
-  · intro t ht
-    convert hu t ht using 1
-    field_simp
-  · intro t ht
-    convert ((hdu t ht).neg.div_const k) using 1
-    field_simp
-
 /-- Eliminates the unknown initial velocity of a Neumann pendant. -/
 theorem pendant_neumann_iff {k l U V : ℝ} (hc : Real.cos (k * l) ≠ 0) :
     (edgeProfile k (U, V) l).2 = 0 ↔ V = -(Real.tan (k * l) * U) := by
@@ -116,14 +100,6 @@ theorem pendant_profile {k l U : ℝ} (hc : Real.cos (k * l) ≠ 0) (s : ℝ) :
       U * Real.cos (k * (l - s)) / Real.cos (k * l) := by
   simp only [edgeProfile, rotate, Real.tan_eq_sin_div_cos, mul_sub, Real.cos_sub]
   field_simp
-  ring
-
-theorem pendant_outward_derivative (k l U : ℝ) :
-    HasDerivAt (fun s => (edgeProfile k (U, -(Real.tan (k * l) * U)) s).1)
-      (k * Real.tan (k * l) * U) 0 := by
-  have h := hasDerivAt_edge_value k (U, -(Real.tan (k * l) * U)) 0
-  rw [edgeProfile_zero] at h
-  convert h using 1
   ring
 
 end Pineda42339

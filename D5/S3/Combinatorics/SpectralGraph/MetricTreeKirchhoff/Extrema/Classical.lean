@@ -39,13 +39,6 @@ def ofClassical {k l : ℝ} (hk : k ≠ 0) (u du : ℝ → ℝ)
     convert ((hdu t ht).neg.div_const k) using 1
     field_simp
 
-theorem ofClassical_slope {k l : ℝ} (hk : k ≠ 0) (u du : ℝ → ℝ)
-    (hu : ∀ t ∈ Icc 0 l, HasDerivWithinAt u (du t) (Icc 0 l) t)
-    (hdu : ∀ t ∈ Icc 0 l, HasDerivWithinAt du (-(k ^ 2) * u t) (Icc 0 l) t) (t : ℝ) :
-    (ofClassical hk u du hu hdu).slope t = du t := by
-  change -k * (-du t / k) = du t
-  field_simp
-
 end CauchyEdge
 
 namespace Pendants

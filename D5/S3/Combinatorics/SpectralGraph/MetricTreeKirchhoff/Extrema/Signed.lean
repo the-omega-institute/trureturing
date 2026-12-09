@@ -6,7 +6,7 @@
    utility: none
    digest: Metric-tree Kirchhoff proof of Question 9.2: Signed. -/
 
-import D5.S3.Combinatorics.SpectralGraph.MetricTreeKirchhoff.Extrema.Zero
+import D5.S3.Combinatorics.SpectralGraph.MetricTreeKirchhoff.Extrema.Strict
 
 noncomputable section
 

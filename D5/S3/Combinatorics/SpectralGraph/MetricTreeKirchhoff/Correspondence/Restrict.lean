@@ -47,8 +47,4 @@ def flip {k L : ℝ} (e : CauchyEdge k L) : CauchyEdge k L where
     e.flip.state (L-t) = (e.value t, -e.velocity t) := by
   simp [flip,state]
 
-theorem flip_flip {k L : ℝ} (e : CauchyEdge k L) : e.flip.flip = e := by
-  cases e
-  simp [flip, sub_sub_cancel]
-
 end Pineda42339.CauchyEdge

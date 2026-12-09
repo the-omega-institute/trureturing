@@ -19,13 +19,6 @@ variable [Fintype V] [DecidableEq V] [DecidableRel G.Adj] {w : Sym2 V → ℝ} {
 variable (f : GraphMode (G := G) w k) (ht : G.IsTree)
 variable (hw : ∀ e ∈ G.edgeSet, 0 < w e)
 
-omit [DecidableEq V] in
-theorem kirchhoff_scaling (hk : k ≠ 0) (v : V)
-    (d : G.neighborSet v → ℝ) :
-    (∑ y : G.neighborSet v, -k * d y) = 0 ↔ (∑ y : G.neighborSet v, d y) = 0 := by
-  rw [← Finset.mul_sum, mul_eq_zero]
-  simp [hk]
-
 include hw in
 /-- The two spine traces and the contributions from every other actual neighbor
 satisfy the same velocity balance used in the shooting model. -/
@@ -73,31 +66,6 @@ theorem pendant_suppression {s : G.Walk a b}
     f.walk_suppression_valueOn ht hw hp (pendant_degree_two hp p.leaves hbranch) h0
   exact ⟨h0,e,hstart,hvalue,hvel (componentPath_tip_degree ht hbranch C),hprofile⟩
 
-theorem pendant_valueOn_explicit {s : G.Walk a b}
-    (hbranch : ∀ v, 3 ≤ G.degree v → v ∈ s.support) (C : OffComponent s)
-    (hc : Real.cos (k * walkLength w (componentPath ht s hbranch C).walk) ≠ 0) :
-    let p := componentPath ht s hbranch C
-    let L := walkLength w p.walk
-    ∀ t : Icc 0 L,
-      f.valueOn ht hw (pathPoint ht w hw p.walk t) =
-        f.vertexValue p.root * Real.cos (k * (L - t.val)) / Real.cos (k * L) := by
-  let p := componentPath ht s hbranch C
-  let L := walkLength w p.walk
-  have hL : 0 < L := walkLength_pos w hw p.walk p.nonempty
-  obtain ⟨_,e,_,hU,hvel,hprofile⟩ := f.pendant_suppression ht hw hbranch C
-  have hend := congrArg Prod.snd (e.state_eq_profile hL (t := L) ⟨hL.le,le_rfl⟩)
-  change e.velocity L = (edgeProfile k (e.value 0,e.velocity 0) L).2 at hend
-  rw [hvel,hU] at hend
-  have hv := (pendant_neumann_iff hc).1 hend.symm
-  change ∀ t : Icc 0 L,
-    f.valueOn ht hw (pathPoint ht w hw p.walk t) =
-      f.vertexValue p.root * Real.cos (k * (L-t.val)) / Real.cos (k*L)
-  intro t
-  have hval := congrArg Prod.fst (e.state_eq_profile hL t.property)
-  change e.value t.val = (edgeProfile k (e.value 0,e.velocity 0) t.val).1 at hval
-  rw [hU,hv,pendant_profile hc] at hval
-  exact (hprofile t).symm.trans hval
-
 include hw in
 theorem component_cos_pos {s : G.Walk a b} (hs : s.IsPath)
     (hd : ∀ x y, treeDist ht w x y ≤ walkLength w s)
@@ -115,24 +83,5 @@ theorem component_cos_pos {s : G.Walk a b} (hs : s.IsPath)
   have hfreq : k*D < Real.pi := (lt_div_iff₀ hD).mp hk.2
   have hmul := mul_le_mul_of_nonneg_left hhalf hk.1.le
   exact Real.cos_pos_of_mem_Ioo ⟨by linarith [mul_pos hk.1 hL,Real.pi_pos],by linarith⟩
-
-include hw in
-theorem pendant_outgoing_velocity {s : G.Walk a b} (hs : s.IsPath)
-    (hd : ∀ x y, treeDist ht w x y ≤ walkLength w s)
-    (hbranch : ∀ v, 3 ≤ G.degree v → v ∈ s.support)
-    (hk : k ∈ Ioo 0 (Real.pi / walkLength w s)) (C : OffComponent s) :
-    let p := componentPath ht s hbranch C
-    ∃ h0 : 0 < p.walk.length,
-      (f.walkEdge p.walk 0 h0).velocity 0 =
-        -(Real.tan (k * walkLength w p.walk) * f.vertexValue p.root) := by
-  let p := componentPath ht s hbranch C
-  let L := walkLength w p.walk
-  have hL : 0 < L := walkLength_pos w hw p.walk p.nonempty
-  obtain ⟨h0,e,hstart,hU,hend,_⟩ := f.pendant_suppression ht hw hbranch C
-  have he := congrArg Prod.snd (e.state_eq_profile hL (t := L) ⟨hL.le,le_rfl⟩)
-  change e.velocity L = (edgeProfile k (e.value 0,e.velocity 0) L).2 at he
-  rw [hend,hU] at he
-  have hv := (pendant_neumann_iff (component_cos_pos ht hw hs hd hbranch hk C).ne').mp he.symm
-  exact ⟨h0,(congrArg Prod.snd hstart).symm.trans hv⟩
 
 end Pineda42339.GraphMode

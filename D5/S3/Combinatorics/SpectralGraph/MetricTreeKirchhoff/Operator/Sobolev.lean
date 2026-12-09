@@ -80,30 +80,4 @@ def ofClassical (U : ClassicalGraphEigenfunction ht hw u ev) :
 
 end SobolevGraphEigenfunction
 
-def sobolevPositiveSpectrum : Set ℝ :=
-  {ev | 0 < ev ∧ ∃ u : Realization ht w → ℝ,
-    Nonempty (SobolevGraphEigenfunction ht hw u ev) ∧ ∃ x, u x ≠ 0}
-
-theorem sobolevPositiveSpectrum_eq :
-    sobolevPositiveSpectrum ht hw = physicalPositiveSpectrum ht hw := by
-  ext ev
-  constructor
-  · rintro ⟨hev,u,⟨U⟩,hne⟩
-    exact ⟨hev,u,⟨U.toClassical⟩,hne⟩
-  · rintro ⟨hev,u,⟨U⟩,hne⟩
-    exact ⟨hev,u,⟨SobolevGraphEigenfunction.ofClassical U⟩,hne⟩
-
-theorem first_sobolev_eigenfunction_all_extrema
-    {D : ℝ} (hD : 0 < D) (γ : Icc 0 D → Realization ht w) (hγ : Isometry γ)
-    (hbound : ∀ P Q : Realization ht w, dist P Q ≤ D)
-    (hbranch : ∀ v, 3 ≤ G.degree v → vertex ht w v ∈ range γ)
-    {ev : ℝ} (hfirst : IsLeast (sobolevPositiveSpectrum ht hw) ev)
-    {u : Realization ht w → ℝ} (U : SobolevGraphEigenfunction ht hw u ev)
-    (hne : ∃ x, u x ≠ 0) (p q : Realization ht w)
-    (hp : ∀ r, u r ≤ u p) (hq : ∀ r, u q ≤ u r) :
-    dist p q = Metric.diam (univ : Set (Realization ht w)) := by
-  rw [sobolevPositiveSpectrum_eq ht hw] at hfirst
-  exact first_physical_eigenfunction_all_extrema ht hw hD γ hγ hbound hbranch
-    hfirst U.toClassical hne p q hp hq
-
 end Pineda42339
