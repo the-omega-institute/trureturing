@@ -29,6 +29,7 @@ abbrev Valid (n : Fin k → ℕ) (x : Fin k → ℕ) : Prop :=
 
 /-- Synchronous updating reads the predecessor at the preceding tick. -/
 def tick (f : Fin k → ℕ → ℕ) (x : Fin k → ℕ) (i : Fin k) : ℕ :=
+  letI : NeZero k := ⟨Nat.ne_of_gt (Nat.zero_lt_of_lt i.isLt)⟩
   f (i - 1) (x (i - 1))
 
 /-- Follow an individual rank forward through the cycle. -/
@@ -93,7 +94,7 @@ private theorem monotone_periodic_fixed {g : ℕ → ℕ} (hg : Monotone g)
 /-- Every periodic synchronous orbit returns after one revolution. -/
 theorem periodic_iff_round_fixed (f : Fin k → ℕ → ℕ)
     (hf : ∀ i, Monotone (f i)) (x : Fin k → ℕ) :
-    x ∈ periodicPts (tick f) ↔ IsPeriodicPt (tick f) k x := by
+    x ∈ periodicPts (tick f) ↔ (tick f)^[k] x = x := by
   constructor
   · intro h
     obtain ⟨p, hp, hper⟩ := mem_periodicPts.mp h
@@ -192,7 +193,7 @@ def periodicWord (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
   toFun x i := (equilibriumCoordinate n f hb i).symm
     ⟨x.val i, x.property.1 i, by
       rw [← round_eq_iterate]
-      exact congrFun ((periodic_iff_round_fixed f hf x.val).mp x.property.2).eq i⟩
+      exact congrFun ((periodic_iff_round_fixed f hf x.val).mp x.property.2) i⟩
   invFun w := ⟨fun i => (w i).val i, by
     constructor
     · exact fun i => (w i).property.1 i
@@ -216,29 +217,11 @@ label to the next site. -/
 theorem periodicWord_tick (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
     (hf : ∀ i, Monotone (f i))
     (hb : ∀ i a, a < n i → f i a < n (i + 1))
-    (x : {x : Fin k → ℕ // Valid n x ∧ x ∈ periodicPts (tick f)}) :
-    periodicWord n f hf hb
-      ⟨tick f x.val, by
-        constructor
-        · intro i
-          simpa [tick] using hb (i - 1) (x.val (i - 1)) (x.property.1 (i - 1))
-        · obtain ⟨p, hp, hper⟩ := mem_periodicPts.mp x.property.2
-          exact mk_mem_periodicPts hp (hper.apply)⟩ =
-      fun i => periodicWord n f hf hb x (i - 1) := by
+    (w : Fin k → Equilibria n f) :
+    tick f ((periodicWord n f hf hb).symm w).val =
+      ((periodicWord n f hf hb).symm (fun i => w (i - 1))).val := by
   funext i
-  apply (equilibriumCoordinate n f hb i).injective
-  change (equilibriumCoordinate n f hb i)
-      ((equilibriumCoordinate n f hb i).symm _) =
-    (equilibriumCoordinate n f hb i)
-      (periodicWord n f hf hb x (i - 1))
-  rw [Equiv.apply_symm_apply]
-  apply Subtype.ext
-  change f (i - 1) (x.val (i - 1)) = (periodicWord n f hf hb x (i - 1)).val i
-  let e := periodicWord n f hf hb x (i - 1)
-  have he : e.val (i - 1) = x.val (i - 1) :=
-    congrArg Subtype.val ((equilibriumCoordinate n f hb (i - 1)).apply_symm_apply _)
-  rw [← he]
-  exact congrFun e.property.2 i
+  exact congrFun (w (i - 1)).property.2 i
 
 /-- Count valid fixed ranks of a return map. -/
 noncomputable def fixedRanks (N : ℕ) (g : ℕ → ℕ) : Finset ℕ := by
@@ -266,7 +249,7 @@ private theorem fixed_later (g : ℕ → ℕ) (a s t : ℕ)
 
 /-- A bounded monotone chain orbit reaches a fixed rank after at most
 the number of valid ranks outside the fixed set. -/
-theorem monotone_round_acceptance (N : ℕ) (g : ℕ → ℕ)
+private theorem monotone_round_acceptance (N : ℕ) (g : ℕ → ℕ)
     (hg : Monotone g) (hb : ∀ a < N, g a < N) (a : ℕ) (ha : a < N) :
     g (g^[N - (fixedRanks N g).card] a) = g^[N - (fixedRanks N g).card] a := by
   classical
@@ -314,7 +297,7 @@ private noncomputable def fixedRanksEquiv (n : Fin k → ℕ) (f : Fin k → ℕ
 
 /-- Each site has exactly as many valid fixed ranks as the number of
 global equilibria. -/
-theorem equilibrium_card (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
+private theorem equilibrium_card (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
     (hb : ∀ i a, a < n i → f i a < n (i + 1)) (i : Fin k) :
     Nat.card (Equilibria n f) = (fixedRanks (n i) (round f i)).card := by
   classical
@@ -406,7 +389,8 @@ theorem period_spectrum (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
     have hpos : 0 < minimalPeriod (tick f) x := hp ▸ hd
     have hper := minimalPeriod_pos_iff_mem_periodicPts.mp hpos
     rw [← hp]
-    exact ((periodic_iff_round_fixed f hf x).mp hper).minimalPeriod_dvd
+    exact (show IsPeriodicPt (tick f) k x from
+      (periodic_iff_round_fixed f hf x).mp hper).minimalPeriod_dvd
   · intro hdk
     let w : Fin k → Equilibria n f := fun i => if d ∣ i.val then e₀ else e₁
     let x : Fin k → ℕ := fun i => (w i).val i
@@ -643,7 +627,7 @@ private theorem sharp_travel_formula (n : Fin k → ℕ) (r m L : ℕ)
 
 /-- For every feasible equilibrium count and every maximizing start, the
 capped increment construction attains the synchronous acceptance time. -/
-theorem synchronous_sharpness (n : Fin k → ℕ) (r m L : ℕ)
+private theorem sharpness_at_start (n : Fin k → ℕ) (r m L : ℕ)
     (hr : 0 < r) (hrm : r ≤ m) (hn : ∀ i, m ≤ n i)
     (hnear : ∀ i, ∃ j, n j = m ∧ distance i j ≤ L)
     (start : Fin k) (hL : L < k)
@@ -669,7 +653,7 @@ theorem synchronous_sharpness (n : Fin k → ℕ) (r m L : ℕ)
     rwa [hc] at hh
   · intro t ht hper
     have hfix := (periodic_iff_round_fixed f hf _).mp hper
-    have he := congrFun hfix.eq (start+(t : Fin k))
+    have he := congrFun hfix (start+(t : Fin k))
     rw [← iterate_add_apply] at he
     have hcast : ((k+t : ℕ) : Fin k) = (t : Fin k) := by simp
     rw [← hcast, iterate_tick_travel, hcast, iterate_tick_travel] at he
@@ -684,8 +668,8 @@ theorem synchronous_sharpness (n : Fin k → ℕ) (r m L : ℕ)
     omega
 
 /-- Every positive size profile has a smallest size and a maximizing first-hit
-distance. These parameters satisfy the hypotheses of synchronous_sharpness. -/
-theorem bottleneck_parameters (n : Fin k → ℕ) :
+distance. These parameters satisfy the hypotheses of sharpness_at_start. -/
+private theorem bottleneck_parameters (n : Fin k → ℕ) :
     ∃ (m L : ℕ) (start : Fin k),
       (∀ i, m ≤ n i) ∧
       (∀ i, ∃ j, n j = m ∧ distance i j ≤ L) ∧
@@ -712,6 +696,27 @@ theorem bottleneck_parameters (n : Fin k → ℕ) :
     exact he.trans_le hle
   · intro d hd
     exact lt_of_le_of_ne (hmin _) (Ne.symm (Nat.find_min (hhit start) hd))
+
+/-- Every size profile has a smallest size and a longest first arrival at that
+size. For each feasible equilibrium count, there is a system and initial state
+whose first periodic tick is exactly the resulting acceptance bound. -/
+theorem synchronous_sharpness (n : Fin k → ℕ) :
+    ∃ (m L : ℕ) (start : Fin k),
+      (∀ i, m ≤ n i) ∧
+      (∀ i, ∃ j, n j = m ∧ distance i j ≤ L) ∧
+      L < k ∧ (∀ d < L, m < n (start+(d : Fin k))) ∧
+      n (start+(L : Fin k)) = m ∧
+      ∀ r : ℕ, 0 < r → r ≤ m →
+        ∃ (f : Fin k → ℕ → ℕ) (x : Fin k → ℕ),
+          (∀ i, Monotone (f i)) ∧
+          (∀ i a, a < n i → f i a < n (i+1)) ∧ Valid n x ∧
+          Nat.card (Equilibria n f) = r ∧
+          (tick f)^[k*(m-r)+L] x ∈ periodicPts (tick f) ∧
+          ∀ t < k*(m-r)+L, (tick f)^[t] x ∉ periodicPts (tick f) := by
+  obtain ⟨m, L, start, hsize, hnear, hL, hgap, hmin⟩ := bottleneck_parameters n
+  refine ⟨m, L, start, hsize, hnear, hL, hgap, hmin, ?_⟩
+  intro r hr hrm
+  exact sharpness_at_start n r m L hr hrm hsize hnear start hL hgap hmin
 
 /-- A reflection of selected rank coordinates reverses their order. -/
 noncomputable def reflect (n : Fin k → ℕ) (flip : Fin k → Prop)
@@ -742,7 +747,7 @@ private theorem reflect_twice (n : Fin k → ℕ) (flip : Fin k → Prop)
 
 /-- An even number of reversing edges permits a consistent orientation
 of the sites. The signs are counted in forward cyclic order. -/
-theorem even_sign_orientation (rev : Fin k → Bool)
+private theorem even_sign_orientation (rev : Fin k → Bool)
     (he : Even (∑ d ∈ Finset.range k, if rev (d : Fin k) then (1 : ℕ) else 0)) :
     ∃ flip : Fin k → Prop, ∀ i,
       (flip i ↔ flip (i+1)) ↔ rev i = false := by
@@ -774,89 +779,148 @@ private noncomputable def orientEdge (n : Fin k → ℕ) (flip : Fin k → Prop)
   let output := g i input
   exact if flip (i+1) then n (i+1)-1-output else output
 
-/-- Even-sign cyclic readings are conjugate, by independent rank reflections,
-to monotone cyclic readings on the same chain sizes. The extension of
-the oriented edge maps to all natural ranks caps the input at the last
-valid rank. -/
-theorem even_sign_reorientation (n : Fin k → ℕ) (g : Fin k → ℕ → ℕ)
-    (hn : ∀ i, 0 < n i)
-    (rev : Fin k → Bool)
-    (he : Even (∑ d ∈ Finset.range k, if rev (d : Fin k) then (1 : ℕ) else 0))
+private theorem orientEdge_bounded (n : Fin k → ℕ) (flip : Fin k → Prop)
+    (g : Fin k → ℕ → ℕ) (hn : ∀ i, 0 < n i)
+    (hb : ∀ i a, a < n i → g i a < n (i+1)) (i : Fin k) (a : ℕ) :
+    orientEdge n flip g i a < n (i+1) := by
+  classical
+  have hcap := min_le_right a (n i-1)
+  have hp := hn i
+  have hi : (if flip i then n i-1-min a (n i-1) else min a (n i-1)) < n i := by
+    split <;> omega
+  have hval := hb i _ hi
+  unfold orientEdge
+  dsimp
+  split <;> omega
+
+private theorem orientEdge_tick (n : Fin k → ℕ) (flip : Fin k → Prop)
+    (g : Fin k → ℕ → ℕ) (x : Fin k → ℕ) (hx : Valid n x) :
+    tick (orientEdge n flip g) (reflect n flip x) = reflect n flip (tick g x) := by
+  classical
+  funext j
+  let i := j-1
+  have hji : i+1 = j := sub_add_cancel _ _
+  have hr := reflect_valid n flip x hx i
+  have ht := reflect_twice n flip x hx
+  change orientEdge n flip g i (reflect n flip x i) = reflect n flip (tick g x) j
+  unfold orientEdge
+  dsimp
+  rw [min_eq_left (by omega), hji]
+  have heq := congrFun ht i
+  change (if flip i then n i-1-reflect n flip x i else reflect n flip x i) = x i at heq
+  rw [heq]
+  simp [reflect, tick, i]
+
+private theorem orientEdge_monotone (n : Fin k → ℕ) (g : Fin k → ℕ → ℕ)
+    (hn : ∀ i, 0 < n i) (rev : Fin k → Bool) (flip : Fin k → Prop)
+    (hs : ∀ i, (flip i ↔ flip (i+1)) ↔ rev i = false)
     (hg : ∀ i a b, a ≤ b → b < n i →
       if rev i then g i b ≤ g i a else g i a ≤ g i b)
     (hb : ∀ i a, a < n i → g i a < n (i+1)) :
-    ∃ (flip : Fin k → Prop) (f : Fin k → ℕ → ℕ),
-      (∀ i, Monotone (f i)) ∧
-      (∀ i a, a < n i → f i a < n (i+1)) ∧
-      (∀ x, Valid n x → Valid n (reflect n flip x) ∧
-        reflect n flip (reflect n flip x) = x ∧
-        tick f (reflect n flip x) = reflect n flip (tick g x)) := by
+    ∀ i, Monotone (orientEdge n flip g i) := by
   classical
+  intro i a b hab
+  have hle := min_le_min_right (n i-1) hab
+  have hcap := min_le_right b (n i-1)
+  have hp := hn i
+  have ha : min a (n i-1) < n i := by omega
+  have hb' : min b (n i-1) < n i := by omega
+  have hsign := hs i
+  unfold orientEdge
+  dsimp
+  by_cases hi : flip i <;> by_cases hj : flip (i+1)
+  · have hr : rev i = false := hsign.mp ⟨fun _ => hj, fun _ => hi⟩
+    have harg : n i-1-min b (n i-1) ≤ n i-1-min a (n i-1) := by omega
+    have h₁ := hb i (n i-1-min a (n i-1)) (by omega)
+    have h₂ := hb i (n i-1-min b (n i-1)) (by omega)
+    have hh := hg i _ _ harg (by omega)
+    simp [hr] at hh
+    simp only [hi, hj, if_true]
+    omega
+  · have hr : rev i = true := by
+      cases h : rev i
+      · exact False.elim (hj ((hsign.mpr h).mp hi))
+      · rfl
+    have harg : n i-1-min b (n i-1) ≤ n i-1-min a (n i-1) := by omega
+    simpa [hi, hj, hr] using hg i _ _ harg (by omega)
+  · have hr : rev i = true := by
+      cases h : rev i
+      · exact False.elim (hi ((hsign.mpr h).mpr hj))
+      · rfl
+    have h₁ := hb i _ ha
+    have h₂ := hb i _ hb'
+    have hh := hg i _ _ hle hb'
+    simp [hr] at hh
+    simp only [hi, hj, if_true, if_false]
+    omega
+  · have hr : rev i = false := hsign.mp ⟨fun h => (hi h).elim, fun h => (hj h).elim⟩
+    simpa [hi, hj, hr] using hg i _ _ hle hb'
+
+private theorem orientEdge_signed (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
+    (rev : Fin k → Bool) (flip : Fin k → Prop)
+    (hs : ∀ i, (flip i ↔ flip (i+1)) ↔ rev i = false)
+    (hf : ∀ i, Monotone (f i))
+    (hb : ∀ i a, a < n i → f i a < n (i+1)) :
+    ∀ i a b, a ≤ b → b < n i →
+      if rev i then orientEdge n flip f i b ≤ orientEdge n flip f i a
+      else orientEdge n flip f i a ≤ orientEdge n flip f i b := by
+  classical
+  intro i a b hab hvalid
+  have ha : a < n i := hab.trans_lt hvalid
+  have hsign := hs i
+  simp only [orientEdge, min_eq_left (show a ≤ n i-1 by omega),
+    min_eq_left (show b ≤ n i-1 by omega)]
+  by_cases hi : flip i <;> by_cases hj : flip (i+1)
+  · have hr : rev i = false := hsign.mp ⟨fun _ => hj, fun _ => hi⟩
+    have hh := hf i (show n i-1-b ≤ n i-1-a by omega)
+    simp [hi, hj, hr]
+    omega
+  · have hr : rev i = true := by
+      cases h : rev i
+      · exact False.elim (hj ((hsign.mpr h).mp hi))
+      · rfl
+    simpa [hi, hj, hr] using hf i (show n i-1-b ≤ n i-1-a by omega)
+  · have hr : rev i = true := by
+      cases h : rev i
+      · exact False.elim (hi ((hsign.mpr h).mpr hj))
+      · rfl
+    have hh := hf i hab
+    simp [hi, hj, hr]
+    omega
+  · have hr : rev i = false := hsign.mp ⟨fun h => (hi h).elim, fun h => (hj h).elim⟩
+    simpa [hi, hj, hr] using hf i hab
+
+/-- An even prescribed sign pattern is equivalent to the monotone model on the
+same rank intervals. One involutive coordinate reflection gives both directions
+of the construction and intertwines the synchronous ticks. -/
+theorem even_sign_reorientation (n : Fin k → ℕ) (hn : ∀ i, 0 < n i)
+    (rev : Fin k → Bool)
+    (he : Even (∑ d ∈ Finset.range k, if rev (d : Fin k) then (1 : ℕ) else 0)) :
+    ∃ flip : Fin k → Prop,
+      (∀ x, Valid n x → Valid n (reflect n flip x) ∧
+        reflect n flip (reflect n flip x) = x) ∧
+      (∀ g : Fin k → ℕ → ℕ,
+        (∀ i a b, a ≤ b → b < n i →
+          if rev i then g i b ≤ g i a else g i a ≤ g i b) →
+        (∀ i a, a < n i → g i a < n (i+1)) →
+        ∃ f : Fin k → ℕ → ℕ,
+          (∀ i, Monotone (f i)) ∧
+          (∀ i a, a < n i → f i a < n (i+1)) ∧
+          ∀ x, Valid n x → tick f (reflect n flip x) = reflect n flip (tick g x)) ∧
+      (∀ f : Fin k → ℕ → ℕ, (∀ i, Monotone (f i)) →
+        (∀ i a, a < n i → f i a < n (i+1)) →
+        ∃ g : Fin k → ℕ → ℕ,
+          (∀ i a b, a ≤ b → b < n i →
+            if rev i then g i b ≤ g i a else g i a ≤ g i b) ∧
+          (∀ i a, a < n i → g i a < n (i+1)) ∧
+          ∀ x, Valid n x → tick g (reflect n flip x) = reflect n flip (tick f x)) := by
   obtain ⟨flip, hs⟩ := even_sign_orientation rev he
-  let f := orientEdge n flip g
-  have input_valid (i : Fin k) (a : ℕ) :
-      (if flip i then n i-1-min a (n i-1) else min a (n i-1)) < n i := by
-    have hc := min_le_right a (n i-1)
-    have hp := hn i
-    split <;> omega
-  refine ⟨flip, f, ?_, ?_, ?_⟩
-  · intro i a b hab
-    have hle := min_le_min_right (n i-1) hab
-    have ha := input_valid i a
-    have hb' := input_valid i b
-    have hga := hb i _ ha
-    have hgb := hb i _ hb'
-    have hsign := hs i
-    change orientEdge n flip g i a ≤ orientEdge n flip g i b
-    unfold orientEdge
-    dsimp
-    by_cases hi : flip i <;> by_cases hj : flip (i+1)
-    · have hr : rev i = false := hsign.mp ⟨fun _ => hj, fun _ => hi⟩
-      simp [hi, hj] at ha hb' hga hgb ⊢
-      have hh := hg i _ _ (show n i-1-min b (n i-1) ≤ n i-1-min a (n i-1) by omega) ha
-      simp [hr] at hh
-      omega
-    · have hr : rev i = true := by
-        cases h : rev i
-        · exact False.elim (hj ((hsign.mpr h).mp hi))
-        · rfl
-      simp [hi, hj] at ha hb' hga hgb ⊢
-      have hh := hg i _ _ (show n i-1-min b (n i-1) ≤ n i-1-min a (n i-1) by omega) ha
-      simpa [hr] using hh
-    · have hr : rev i = true := by
-        cases h : rev i
-        · exact False.elim (hi ((hsign.mpr h).mpr hj))
-        · rfl
-      simp [hi, hj] at ha hb' hga hgb ⊢
-      have hvalid : min b (n i-1) < n i := (min_le_right _ _).trans_lt (by have := hn i; omega)
-      have hh := hg i _ _ hle hvalid
-      simp [hr] at hh
-      omega
-    · have hr : rev i = false := hsign.mp ⟨fun h => (hi h).elim, fun h => (hj h).elim⟩
-      simp [hi, hj] at ha hb' hga hgb ⊢
-      have hvalid : min b (n i-1) < n i := (min_le_right _ _).trans_lt (by have := hn i; omega)
-      simpa [hr] using hg i _ _ hle hvalid
-  · intro i a _
-    have hv := hb i _ (input_valid i a)
-    change orientEdge n flip g i a < n (i+1)
-    unfold orientEdge
-    dsimp
-    split <;> omega
-  · intro x hx
-    refine ⟨reflect_valid n flip x hx, reflect_twice n flip x hx, ?_⟩
-    funext j
-    let i := j-1
-    have hji : i+1 = j := sub_add_cancel _ _
-    have hr := reflect_valid n flip x hx i
-    have h := hx i
-    have ht := reflect_twice n flip x hx
-    change orientEdge n flip g i (reflect n flip x i) = reflect n flip (tick g x) j
-    unfold orientEdge
-    dsimp
-    rw [min_eq_left (by omega), hji]
-    have heq := congrFun ht i
-    change (if flip i then n i-1-reflect n flip x i else reflect n flip x i) = x i at heq
-    rw [heq]
-    simp [reflect, tick, i]
+  refine ⟨flip, fun x hx => ⟨reflect_valid n flip x hx, reflect_twice n flip x hx⟩, ?_, ?_⟩
+  · intro g hg hb
+    exact ⟨orientEdge n flip g, orientEdge_monotone n g hn rev flip hs hg hb,
+      fun i a _ => orientEdge_bounded n flip g hn hb i a, orientEdge_tick n flip g⟩
+  · intro f hf hb
+    exact ⟨orientEdge n flip f, orientEdge_signed n f rev flip hs hf hb,
+      fun i a _ => orientEdge_bounded n flip f hn hb i a, orientEdge_tick n flip f⟩
 
 end D5.S1.FixedPoints.CyclicFiniteChains

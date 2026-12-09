@@ -148,31 +148,7 @@ Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.fixedRanks`
 
 The finite range of valid ranks is filtered by the fixed-point equality.
 
-**Theorem 1.13 (Transient of a return map).**
-
-Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.monotone_round_acceptance`
-
-*Proof.* Machine-checked in Lean as `D5/S1/FixedPoints/CyclicFiniteChains.monotone_round_acceptance` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Until the first fixed rank, the successive ranks are distinct and outside the fixed set. Counting these ranks in the bounded initial segment yields acceptance in at most the number of nonfixed ranks.
-
-**Theorem 1.14 (Common equilibrium count).**
-
-Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.equilibrium_card`
-
-*Proof.* Machine-checked in Lean as `D5/S1/FixedPoints/CyclicFiniteChains.equilibrium_card` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Evaluation identifies the global equilibrium set with the fixed ranks at every site.
-
-**Theorem 1.15 (Feasible equilibrium counts).**
+**Theorem 1.13 (Feasible equilibrium counts).**
 
 Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.equilibrium_card_bounds`
 
@@ -184,7 +160,7 @@ Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.equilibrium_card_bounds`
 
 The bounded monotone orbit from zero reaches a fixed rank. Each site's fixed set lies in its finite chain, so the equilibrium count is between one and its size.
 
-**Theorem 1.16 (Synchronous acceptance bound).**
+**Theorem 1.14 (Synchronous acceptance bound).**
 
 Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.synchronous_acceptance`
 
@@ -196,7 +172,7 @@ Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.synchronous_acceptance`
 
 Let m be a smallest site size and r the equilibrium count. If every starting site reaches a size-m site within L forward ticks, all travelling ranks are fixed by their return maps after k times (m minus r) plus L ticks. Fixed-rank equality propagates along all later edges.
 
-**Theorem 1.17 (Exact periods).**
+**Theorem 1.15 (Exact periods).**
 
 Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.period_spectrum`
 
@@ -208,7 +184,7 @@ Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.period_spectrum`
 
 Every positive divisor of k occurs when two labels are available. Mark positions divisible by the proposed period with one label and use a different label elsewhere. The word returns after that period and no smaller positive shift.
 
-**Theorem 1.18 (Unique-equilibrium settling).**
+**Theorem 1.16 (Unique-equilibrium settling).**
 
 Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.unique_equilibrium_settles`
 
@@ -220,7 +196,7 @@ Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.unique_equilibrium_settles
 
 When the equilibrium alphabet has a single element, every periodic word is constant, so the acceptance time also bounds settling to that equilibrium.
 
-**Theorem 1.19 (Sharp synchronous transient).**
+**Theorem 1.17 (Sharp synchronous transient).**
 
 Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.synchronous_sharpness`
 
@@ -230,21 +206,9 @@ Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.synchronous_sharpness`
 
 *Commentary.*
 
-Choose a starting site whose first smallest chain is L ticks away. At site i reserve the bottom n(i) minus r plus one ranks for a capped active transfer. Reserve the remaining r minus one ranks for permanent relative labels. Increment only on the edge entering the start. The active return map at a smallest site fixes only its highest active rank. Starting with zero, the travelling rank equals the quotient of elapsed time by k until k times (m minus r plus one) plus L. Each earlier state differs from its k-tick successor and the acceptance bound is attained.
+Choose the minimum size m and maximize the first arrival time at a size-m site over all starting sites. The resulting L is less than k. For every equilibrium count r between one and m, use a maximizing start. At site i reserve the bottom n(i) minus r plus one ranks for a capped active transfer. Reserve the remaining r minus one ranks for permanent relative labels. Increment only on the edge entering the start. The active return map at a smallest site fixes only its highest active rank. Starting with zero, the travelling rank equals the quotient of elapsed time by k until k times (m minus r plus one) plus L. Each earlier state differs from its k-tick successor and the acceptance bound is attained.
 
-**Theorem 1.20 (Existence of a maximizing first-hit distance).**
-
-Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.bottleneck_parameters`
-
-*Proof.* Machine-checked in Lean as `D5/S1/FixedPoints/CyclicFiniteChains.bottleneck_parameters` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Choose a site of smallest cardinality. For each start, define its first forward arrival at any such site and maximize this first-hit distance over the finite cycle. It is strictly less than k.
-
-**Definition 1.21 (Coordinate order reflection).**
+**Definition 1.18 (Coordinate order reflection).**
 
 Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.reflect`
 
@@ -256,19 +220,7 @@ Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.reflect`
 
 A selected coordinate of rank a in a chain of size n is reflected to n minus one minus a.
 
-**Theorem 1.22 (Consistent order orientations).**
-
-Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.even_sign_orientation`
-
-*Proof.* Machine-checked in Lean as `D5/S1/FixedPoints/CyclicFiniteChains.even_sign_orientation` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Use the parity of the prefix count of reverse edges to choose which sites are reversed. Even total parity ensures that the last edge is compatible with the first site.
-
-**Theorem 1.23 (Even-sign reduction).**
+**Theorem 1.19 (Even-sign reduction).**
 
 Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.even_sign_reorientation`
 
@@ -278,22 +230,18 @@ Lean statement: `D5/S1/FixedPoints/CyclicFiniteChains.even_sign_reorientation`
 
 *Commentary.*
 
-Reflect ranks on the sites selected by the prefix parity. The oriented maps preserve order, preserve validity, and agree with the original tick under the involutive rank transformation. This applies to the two order-reversing responses of Quantum Geometry, section 34.3. For two chains, the maximal first-hit distance is zero for equal sizes and one for unequal sizes, giving the sharp times twice (m minus r) and twice (m minus r) plus one, respectively.
+Reflect ranks on the sites selected by the prefix parity. Even total parity closes the orientation across the last edge. The same involution transports systems in both directions between a prescribed even sign pattern and the order-preserving model. It preserves validity and intertwines each synchronous tick, so periods, equilibrium counts and first periodic ticks transfer. In Quantum Geometry, section 34.3, the two cosine responses reverse order on the invariant real interval [0, 1]. The finite-chain theorem uses the same sign pattern on finite ranks. Contraction gives the real cosine model its separate convergence statement. For two chains, the maximal first-hit distance is zero for equal sizes and one for unequal sizes, giving the sharp times twice (m minus r) and twice (m minus r) plus one, respectively.
 
 ## References
 
 - Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.Equilibria`
 - Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.RoundFixed`
 - Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.Valid`
-- Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.bottleneck_parameters`
 - Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.distance`
 - Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.equilibriumCoordinate`
-- Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.equilibrium_card`
 - Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.equilibrium_card_bounds`
-- Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.even_sign_orientation`
 - Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.even_sign_reorientation`
 - Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.fixedRanks`
-- Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.monotone_round_acceptance`
 - Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.period_spectrum`
 - Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.periodicWord`
 - Truth anchor: `D5/S1/FixedPoints/CyclicFiniteChains.periodicWord_tick`

@@ -105,22 +105,6 @@ internal sealed class CyclicFiniteChainsDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The finite range of valid ranks is filtered by the fixed-point equality."))),
                 DescribeRole.Definition),
             Describe.Lean(
-                DescribeId.Create("monotone-round-acceptance"),
-                DeclarationHandle.Create("D5/S1/FixedPoints/CyclicFiniteChains.monotone_round_acceptance"),
-                H("Transient of a return map"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Until the first fixed rank, the successive ranks are distinct and outside the fixed set. Counting these ranks in the bounded initial segment yields acceptance in at most the number of nonfixed ranks."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("equilibrium-card"),
-                DeclarationHandle.Create("D5/S1/FixedPoints/CyclicFiniteChains.equilibrium_card"),
-                H("Common equilibrium count"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Evaluation identifies the global equilibrium set with the fixed ranks at every site."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("equilibrium-card-bounds"),
                 DeclarationHandle.Create("D5/S1/FixedPoints/CyclicFiniteChains.equilibrium_card_bounds"),
                 H("Feasible equilibrium counts"),
@@ -158,15 +142,7 @@ internal sealed class CyclicFiniteChainsDocument : IScribeDocumentDefinition
                 H("Sharp synchronous transient"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Choose a starting site whose first smallest chain is L ticks away. At site i reserve the bottom n(i) minus r plus one ranks for a capped active transfer. Reserve the remaining r minus one ranks for permanent relative labels. Increment only on the edge entering the start. The active return map at a smallest site fixes only its highest active rank. Starting with zero, the travelling rank equals the quotient of elapsed time by k until k times (m minus r plus one) plus L. Each earlier state differs from its k-tick successor and the acceptance bound is attained."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("bottleneck-parameters"),
-                DeclarationHandle.Create("D5/S1/FixedPoints/CyclicFiniteChains.bottleneck_parameters"),
-                H("Existence of a maximizing first-hit distance"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Choose a site of smallest cardinality. For each start, define its first forward arrival at any such site and maximize this first-hit distance over the finite cycle. It is strictly less than k."))),
+                Blocks(Paragraph(Text("Choose the minimum size m and maximize the first arrival time at a size-m site over all starting sites. The resulting L is less than k. For every equilibrium count r between one and m, use a maximizing start. At site i reserve the bottom n(i) minus r plus one ranks for a capped active transfer. Reserve the remaining r minus one ranks for permanent relative labels. Increment only on the edge entering the start. The active return map at a smallest site fixes only its highest active rank. Starting with zero, the travelling rank equals the quotient of elapsed time by k until k times (m minus r plus one) plus L. Each earlier state differs from its k-tick successor and the acceptance bound is attained."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("reflect"),
@@ -177,19 +153,11 @@ internal sealed class CyclicFiniteChainsDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("A selected coordinate of rank a in a chain of size n is reflected to n minus one minus a."))),
                 DescribeRole.Definition),
             Describe.Lean(
-                DescribeId.Create("even-sign-orientation"),
-                DeclarationHandle.Create("D5/S1/FixedPoints/CyclicFiniteChains.even_sign_orientation"),
-                H("Consistent order orientations"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Use the parity of the prefix count of reverse edges to choose which sites are reversed. Even total parity ensures that the last edge is compatible with the first site."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("even-sign-reorientation"),
                 DeclarationHandle.Create("D5/S1/FixedPoints/CyclicFiniteChains.even_sign_reorientation"),
                 H("Even-sign reduction"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Reflect ranks on the sites selected by the prefix parity. The oriented maps preserve order, preserve validity, and agree with the original tick under the involutive rank transformation. This applies to the two order-reversing responses of Quantum Geometry, section 34.3. For two chains, the maximal first-hit distance is zero for equal sizes and one for unequal sizes, giving the sharp times twice (m minus r) and twice (m minus r) plus one, respectively."))),
+                Blocks(Paragraph(Text("Reflect ranks on the sites selected by the prefix parity. Even total parity closes the orientation across the last edge. The same involution transports systems in both directions between a prescribed even sign pattern and the order-preserving model. It preserves validity and intertwines each synchronous tick, so periods, equilibrium counts and first periodic ticks transfer. In Quantum Geometry, section 34.3, the two cosine responses reverse order on the invariant real interval [0, 1]. The finite-chain theorem uses the same sign pattern on finite ranks. Contraction gives the real cosine model its separate convergence statement. For two chains, the maximal first-hit distance is zero for equal sizes and one for unequal sizes, giving the sharp times twice (m minus r) and twice (m minus r) plus one, respectively."))),
                 DescribeRole.Theorem))));
 }
