@@ -4,7 +4,7 @@ The finite binary single-tape model, stack-program algebra, compiler, simulation
 
 The immutable [source archive](https://codeload.github.com/RBarish-UTokyo/NPCompleteness-Lean4/tar.gz/3e603e795b44fedcf7d6dd65b7d1e30547ead925) has SHA-256 `1c0f46a8ccc32a190cf74266fa0ab81ed91263b7b7d2155cedfe677b7d614230`.
 
-The upstream toolchain is `leanprover/lean4:v4.35.0-rc2`. The repository uses `leanprover/lean4:v4.33.0` and mathlib `db584cd6d46c92f209a44c0f1c829460d327499d`. Unequal toolchain pins rule out a package dependency. These are ordinary content ports; their original proof bodies are preserved. Adaptations add repository headers and provenance, and replace the module import prefix `Complexity` by `D5.S0.Computability.BinaryMachine`. The mathematical namespace remains `Complexity`. These supplied proofs carry no claim of new mathematical authorship.
+The upstream toolchain is `leanprover/lean4:v4.35.0-rc2`. The initial machine port used `leanprover/lean4:v4.33.0` and mathlib `db584cd6d46c92f209a44c0f1c829460d327499d`. Unequal toolchain pins rule out a package dependency. These are ordinary content ports; their original proof bodies are preserved. Adaptations add repository headers and provenance, and replace the module import prefix `Complexity` by `D5.S0.Computability.BinaryMachine`. The mathematical namespace remains `Complexity`. These supplied proofs carry no claim of new mathematical authorship.
 
 ## Replacement contract
 
@@ -42,3 +42,18 @@ The finite declaration set is exactly the author-written declarations of the lis
 | `Complexity/SATBounds.lean` | `c728045b2b275c78b5349f799831b85c5b04e26ed74168afe2c0fcf294d6e91f` |
 | `Complexity/StackParse.lean` | `d6d2d6a063be3515c740c77fcd287d700379879abf1d84c93bf821160cc69b04` |
 | `Complexity/StackPair.lean` | `3b776d72b75b74fae2e2b07a191033da5106f8544f1c7f0c0eb61596cbd6acda` |
+
+## Cook–Levin SAT hardness
+
+The grid hardness theorem uses the two original proofs `InNP.polyRed_sat` and `sat_np_hard` in `BinaryMachine/SATHardness`. They construct the tableau of the source verifier and bound the time of the machine that writes its encoded CNF. Both use the binary machine and SAT language defined in the earlier ports. This addition was checked with Lean 4.35.0 and mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679`. [Original proofs](https://github.com/RBarish-UTokyo/NPCompleteness-Lean4/blob/3e603e795b44fedcf7d6dd65b7d1e30547ead925/Complexity/NPCompleteness.lean#L20)
+
+Thirty-eight dependency modules retain the source text of their same-named file in the archive’s `Complexity/` directory, with repository headers, source notices and import paths adapted. The imports under `CookLevinEmitter` connect the machine, finite rows and emitted clauses. The imports under `StackTableauMachineBounds` supply the stack compiler and polynomial bounds for the emitter. The following four modules select declarations from that same archive. Original proof bodies are retained.
+
+| Local module | Original source | Selection |
+| --- | --- | --- |
+| `SAT` | `Complexity/SAT.lean` | Literal, clause and formula evaluation lemmas, `encode_injective` and `SAT_encode_iff`. Imports the existing `LiteralListSAT` definitions. |
+| `SATBounds` | `Complexity/SATBounds.lean` | Literal length and the empty/cons length lemmas for clauses and formulas. Imports the existing unary length theorem. |
+| `CookLevin` | `Complexity/CookLevin.lean` | Machine configuration and tableau definitions through `compile_correct`, plus `verifierPrefix` and its append and length lemmas. |
+| `SATHardness` | `Complexity/NPCompleteness.lean` | `InNP.polyRed_sat` and `sat_np_hard`. |
+
+`KleinOctantGridHardness` composes the upstream theorem with the geometric reduction in this repository. Its grid language, compiler and conditional consequence for P are maintained in `D5/S3/Geometry/AngularReadouts/`.
