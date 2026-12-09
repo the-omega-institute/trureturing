@@ -163,7 +163,7 @@ jobs:
           fi
           echo "depth=$depth" >> "$GITHUB_OUTPUT"
       - id: keys
-        if: steps.support.outputs.supported == 'true' && steps.sparse.outputs.found != 'true' && inputs.strategy == 'auto'
+        if: steps.support.outputs.supported == 'true' && steps.sparse.outputs.found != 'true' && inputs.strategy == 'auto' && inputs.indexed
         env:
           MISE_ACTIVATE_AGGRESSIVE: "1"
           MISE_CEILING_PATHS: ${{ github.workspace }}/build/reg-interface-workflow
@@ -178,17 +178,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         with:
           operation: lookup
-      - id: native
-        if: steps.keys.outputs.project_key != '' && steps.indexed.outputs.complete != 'true'
-        uses: actions/cache/restore@v5
-        continue-on-error: true
-        with:
-          path: ${{ steps.keys.outputs.project_archive_path }}
-          key: ${{ steps.keys.outputs.project_key }}
-          restore-keys: ${{ steps.keys.outputs.project_restore_prefix }}
-          lookup-only: true
       - id: previous
-        if: inputs.strategy != 'parallel' && steps.sparse.outputs.found != 'true' && steps.support.outputs.supported == 'true' && steps.indexed.outputs.complete != 'true' && steps.native.outputs.cache-matched-key == '' && hashFiles('.github/actions/lean-release-base/action.yml') != ''
+        if: inputs.strategy != 'parallel' && steps.sparse.outputs.found != 'true' && steps.support.outputs.supported == 'true' && steps.indexed.outputs.complete != 'true' && hashFiles('.github/actions/lean-release-base/action.yml') != ''
         uses: ./.github/actions/lean-release-base
         env:
           GH_TOKEN: ${{ github.token }}
@@ -199,14 +190,11 @@ jobs:
       - id: route
         if: steps.support.outputs.supported == 'true'
         env:
-          NATIVE: ${{ steps.native.outputs.cache-matched-key }}
           INDEXED: ${{ steps.indexed.outputs.complete }}
           PREVIOUS: ${{ steps.sparse.outputs.found == 'true' || steps.previous.outputs.found == 'true' }}
           STRATEGY: ${{ inputs.strategy }}
         run: |
-          if [[ -n "$NATIVE" ]]; then
-            echo 'seed=legacy' >> "$GITHUB_OUTPUT"
-          elif [[ "$INDEXED" == true ]]; then
+          if [[ "$INDEXED" == true ]]; then
             echo 'seed=auto' >> "$GITHUB_OUTPUT"
           elif [[ "$PREVIOUS" == true ]]; then
             echo 'seed=release' >> "$GITHUB_OUTPUT"
