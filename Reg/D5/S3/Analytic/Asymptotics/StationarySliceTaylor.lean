@@ -31,7 +31,6 @@ private def arena : Arena where
     ContDiffAt ℝ 2 F (0, 0) →
     (fun q => F (0, q) - F (0, 0) - U * q ^ 2) =o[𝓝[>] (0 : ℝ)] (fun q => q ^ 2) →
     Tendsto a (𝓝[>] (0 : ℝ)) (𝓝 0) → Tendsto b (𝓝[>] (0 : ℝ)) (𝓝 0) →
-    (∀ᶠ δ in 𝓝[>] (0 : ℝ), a δ ≤ b δ) →
     (∀ᶠ δ in 𝓝[>] (0 : ℝ), HasDerivAt (fun y => F (δ, y)) 0 (a δ)) →
     (fun δ => R.readout () () F (δ, b δ) - F (δ, a δ) - U * (b δ - a δ) ^ 2)
       =o[𝓝[>] (0 : ℝ)] (fun δ => (b δ - a δ) ^ 2)
@@ -44,7 +43,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hs : ∀ᶠ δ in 𝓝[>] (0 : ℝ), HasDerivAt (fun _ : ℝ => (0 : ℝ)) 0 (0 : ℝ) :=
     Eventually.of_forall fun _ => hasDerivAt_const _ _
   have hbad := h (F := fun _ => 0) (a := fun _ => 0) (b := fun _ => 0) (U := 0) hF hbase
-    tendsto_const_nhds tendsto_const_nhds (Eventually.of_forall fun _ => le_rfl) hs
+    tendsto_const_nhds tendsto_const_nhds hs
   change (fun _ : ℝ => (1 : ℝ) - 0 - 0 * (0 - 0) ^ 2)
     =o[𝓝[>] (0 : ℝ)] (fun _ => ((0 : ℝ) - 0) ^ 2) at hbad
   obtain ⟨δ, hδ⟩ := (hbad.bound zero_lt_one).exists
@@ -88,7 +87,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "fn", "arg", "body", "fn", "arg", "fn", "arg", "fn"]
       stateBinder := 0
       functionOperand := false

@@ -187,7 +187,6 @@ theorem weighted_quartic_moving_cap {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) 
   have hrT : Tendsto r l (𝓝 0) := by
     simpa [r] using (hδ.const_mul C).add ((hδ.pow 2).const_mul offset)
   have hbT : Tendsto b l (𝓝 0) := by simpa [b] using hrT.max haT
-  have hab : ∀ᶠ δ in l, a δ ≤ b δ := Eventually.of_forall fun _ => le_max_right _ _
   have hright : ∀ᶠ δ in l, 0 < δ ∧ δ ≤ α :=
     weighted_optimal_right_parameters hα
   have hstatLoc := hstat.eventually_nhds
@@ -206,7 +205,7 @@ theorem weighted_quartic_moving_cap {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) 
   have hrem : (fun δ => F (δ, b δ) - F (δ, a δ) -
       K / 2 * (b δ - a δ) ^ 2) =o[l] (fun δ => (b δ - a δ) ^ 2) :=
     D5.S3.Analytic.Asymptotics.StationarySliceTaylor.stationary_slice_remainder
-      (F := F) (a := a) (b := b) (U := K / 2) hF hbase haT hbT hab haStat
+      (F := F) (a := a) (b := b) (U := K / 2) hF hbase haT hbT haStat
   have hqE := (WeightedOuterRootSecondOrder.weighted_outer_root_second_order hα hβ
     (fun δ => opt (1, δ)) hunitR).2
   change Tendsto (fun δ => (a δ - C * δ) / δ ^ 2) l (𝓝 E) at hqE

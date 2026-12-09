@@ -27,24 +27,24 @@ namespace D5.S3.Analytic.Asymptotics.StationarySliceTaylor
 open _root_.Asymptotics Filter Set
 open scoped Asymptotics ContDiff Topology
 
-private theorem stationaryTaylor {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+private theorem stationaryTaylor {f : ℝ → ℝ} {a b : ℝ} (hab : a ≠ b)
     (hf : ContDiffOn ℝ 2 f (uIcc a b)) (hstat : HasDerivAt f 0 a) :
-    ∃ c ∈ Ioo a b, f b - f a = iteratedDeriv 2 f c * (b - a) ^ 2 / 2 := by
-  obtain ⟨c, hc, he⟩ := taylor_mean_remainder_lagrange_iteratedDeriv (n := 1) hab.ne hf
-  have hu := uniqueDiffOn_uIcc hab.ne
+    ∃ c ∈ uIoo a b, f b - f a = iteratedDeriv 2 f c * (b - a) ^ 2 / 2 := by
+  obtain ⟨c, hc, he⟩ := taylor_mean_remainder_lagrange_iteratedDeriv (n := 1) hab hf
+  have hu := uniqueDiffOn_uIcc hab
   have ha : a ∈ uIcc a b := left_mem_uIcc
   have hz := hstat.hasDerivWithinAt.derivWithin (hu a ha)
   have ht : taylorWithinEval f 1 (uIcc a b) a b = f a := by
     rw [taylorWithinEval_succ f 0, taylor_within_zero_eval, iteratedDerivWithin_one, hz]
     simp
   rw [ht] at he
-  exact ⟨c, by simpa [uIoo_of_le hab.le] using hc, by simpa using he⟩
+  exact ⟨c, hc, by simpa using he⟩
 
 private theorem stationaryUniformEstimate {F : ℝ → ℝ → ℝ} {a b : ℝ → ℝ} {K : ℝ}
     (ha : Tendsto a (𝓝[>] (0 : ℝ)) (𝓝 0))
     (hb : Tendsto b (𝓝[>] (0 : ℝ)) (𝓝 0))
     (hG : Tendsto (fun p : ℝ × ℝ => iteratedDeriv 2 (F p.1) p.2) (𝓝 (0, 0)) (𝓝 K))
-    (hinterval : ∀ᶠ δ in 𝓝[>] (0 : ℝ), a δ ≤ b δ ∧
+    (hinterval : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       ContDiffOn ℝ 2 (F δ) (uIcc (a δ) (b δ)) ∧ HasDerivAt (F δ) 0 (a δ)) :
     (fun δ => F δ (b δ) - F δ (a δ) - K / 2 * (b δ - a δ) ^ 2)
       =o[𝓝[>] (0 : ℝ)] (fun δ => (b δ - a δ) ^ 2) := by
@@ -57,12 +57,12 @@ private theorem stationaryUniformEstimate {F : ℝ → ℝ → ℝ} {a b : ℝ �
   have haε := ha.eventually (Metric.ball_mem_nhds 0 hε)
   have hbε := hb.eventually (Metric.ball_mem_nhds 0 hε)
   filter_upwards [hinterval, hd, haε, hbε] with δ hδ hd haε hbε
-  rcases eq_or_lt_of_le hδ.1 with hab | hab
+  by_cases hab : a δ = b δ
   · simp [hab]
-  obtain ⟨c, hc, hEq⟩ := stationaryTaylor hab hδ.2.1 hδ.2.2
+  obtain ⟨c, hc, hEq⟩ := stationaryTaylor hab hδ.1 hδ.2
   have hcε : dist c (0 : ℝ) < ε := by
     rw [Real.dist_eq, sub_zero, abs_lt] at haε hbε ⊢
-    exact ⟨haε.1.trans hc.1, hc.2.trans hbε.2⟩
+    exact ⟨(lt_min haε.1 hbε.1).trans hc.1, hc.2.trans (max_lt haε.2 hbε.2)⟩
   have hmem : (δ, c) ∈ Metric.ball ((0, 0) : ℝ × ℝ) ε := by
     change dist (δ, c) ((0, 0) : ℝ × ℝ) < ε
     rw [Prod.dist_eq]
@@ -105,20 +105,18 @@ private theorem continuousSliceSecondDerivative {F : ℝ × ℝ → ℝ} {p₀ :
 private theorem eventuallySmoothSliceIntervals {F : ℝ × ℝ → ℝ} {a b : ℝ → ℝ}
     (hF : ContDiffAt ℝ 2 F (0, 0))
     (ha : Tendsto a (𝓝[>] (0 : ℝ)) (𝓝 0))
-    (hb : Tendsto b (𝓝[>] (0 : ℝ)) (𝓝 0))
-    (hab : ∀ᶠ δ in 𝓝[>] (0 : ℝ), a δ ≤ b δ) :
+    (hb : Tendsto b (𝓝[>] (0 : ℝ)) (𝓝 0)) :
     ∀ᶠ δ in 𝓝[>] (0 : ℝ), ContDiffOn ℝ 2 (fun y => F (δ, y)) (uIcc (a δ) (b δ)) := by
   obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp (hF.eventually (by simp))
   have hd : ∀ᶠ δ in 𝓝[>] (0 : ℝ), dist δ 0 < ε :=
     (tendsto_id.mono_left nhdsWithin_le_nhds).eventually (Metric.ball_mem_nhds 0 hε)
   have haε := ha.eventually (Metric.ball_mem_nhds 0 hε)
   have hbε := hb.eventually (Metric.ball_mem_nhds 0 hε)
-  filter_upwards [hab, hd, haε, hbε] with δ hab hd haε hbε
+  filter_upwards [hd, haε, hbε] with δ hd haε hbε
   intro y hy
-  rw [uIcc_of_le hab] at hy
   have hyε : dist y (0 : ℝ) < ε := by
     rw [Real.dist_eq, sub_zero, abs_lt] at haε hbε ⊢
-    exact ⟨haε.1.trans_le hy.1, hy.2.trans_lt hbε.2⟩
+    exact ⟨(lt_min haε.1 hbε.1).trans_le hy.1, hy.2.trans_lt (max_lt haε.2 hbε.2)⟩
   have hmem : (δ, y) ∈ Metric.ball ((0, 0) : ℝ × ℝ) ε := by
     change dist (δ, y) ((0, 0) : ℝ × ℝ) < ε
     rw [Prod.dist_eq]
@@ -174,13 +172,9 @@ private theorem baselineCurvature {F : ℝ × ℝ → ℝ} {U : ℝ}
   let L := iteratedDeriv 2 f 0
   have hG' : Tendsto (fun p : ℝ × ℝ => iteratedDeriv 2 f p.2)
       (𝓝 (0, 0)) (𝓝 L) := hG
-  have hab : ∀ᶠ q in l, (0 : ℝ) ≤ q := by
-    filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with q hq
-    exact (show 0 < q from hq).le
-  have hi := eventuallySmoothSliceIntervals hF₀ tendsto_const_nhds hq hab
-  have hi' : ∀ᶠ q in l, (0 : ℝ) ≤ q ∧ ContDiffOn ℝ 2 f (uIcc 0 q) ∧ HasDerivAt f 0 0 := by
-    filter_upwards [hab, hi] with q hqab hqf
-    exact ⟨hqab, hqf, hstat⟩
+  have hi := eventuallySmoothSliceIntervals hF₀ tendsto_const_nhds hq
+  have hi' : ∀ᶠ q in l, ContDiffOn ℝ 2 f (uIcc 0 q) ∧ HasDerivAt f 0 0 :=
+    hi.mono fun _ hqf => ⟨hqf, hstat⟩
   have herr := stationaryUniformEstimate (F := fun _ => f) (K := L)
     tendsto_const_nhds hq hG' hi'
   have hh : (fun q => f q - f 0 - L / 2 * q ^ 2) =o[l] (fun q => q ^ 2) := by
@@ -204,7 +198,6 @@ theorem stationary_slice_remainder {F : ℝ × ℝ → ℝ} {a b : ℝ → ℝ} 
       (fun q => q ^ 2))
     (ha : Tendsto a (𝓝[>] (0 : ℝ)) (𝓝 0))
     (hb : Tendsto b (𝓝[>] (0 : ℝ)) (𝓝 0))
-    (hab : ∀ᶠ δ in 𝓝[>] (0 : ℝ), a δ ≤ b δ)
     (hstationary : ∀ᶠ δ in 𝓝[>] (0 : ℝ), HasDerivAt (fun y => F (δ, y)) 0 (a δ)) :
     (fun δ => F (δ, b δ) - F (δ, a δ) - U * (b δ - a δ) ^ 2)
       =o[𝓝[>] (0 : ℝ)] (fun δ => (b δ - a δ) ^ 2) := by
@@ -212,12 +205,11 @@ theorem stationary_slice_remainder {F : ℝ × ℝ → ℝ} {a b : ℝ → ℝ} 
   have hG : Tendsto (fun p : ℝ × ℝ => iteratedDeriv 2 (fun y => F (p.1, y)) p.2)
       (𝓝 (0, 0)) (𝓝 (2 * U)) := by
     simpa only [hcurv] using (continuousSliceSecondDerivative hF).tendsto
-  have hslices := eventuallySmoothSliceIntervals hF ha hb hab
-  have hinterval : ∀ᶠ δ in 𝓝[>] (0 : ℝ), a δ ≤ b δ ∧
+  have hslices := eventuallySmoothSliceIntervals hF ha hb
+  have hinterval : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       ContDiffOn ℝ 2 (fun y => F (δ, y)) (uIcc (a δ) (b δ)) ∧
       HasDerivAt (fun y => F (δ, y)) 0 (a δ) := by
-    filter_upwards [hab, hslices, hstationary] with δ hle hsmooth hstat
-    exact ⟨hle, hsmooth, hstat⟩
+    exact hslices.and hstationary
   have hTaylor := stationaryUniformEstimate (F := fun δ y => F (δ, y)) (a := a) (b := b)
     (K := 2 * U) ha hb hG hinterval
   rwa [show 2 * U / 2 = U by ring] at hTaylor
