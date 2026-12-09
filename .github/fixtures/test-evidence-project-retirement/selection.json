@@ -1,0 +1,130 @@
+{
+  "base": "d0367829bb5c83fe5c877fa6e459d789e72c7156",
+  "retired": "b532a6c6a5d4dde912c4334268a30a492f4871d4",
+  "selected": "ea3e18e0931cded9d981e59625484fd072cf1ebb",
+  "selected_tree": "d497152893d7f053b59e52d01f246eb8ee6b8102",
+  "directory": "tools/tests/StrataLint.TestEvidence.Tests",
+  "project": "tools/tests/StrataLint.TestEvidence.Tests/StrataLint.TestEvidence.Tests.csproj",
+  "patterns": [
+    "tools/tests/StrataLint.TestEvidence.Tests/*.cs",
+    "tools/tests/StrataLint.TestEvidence.Tests/*.csproj",
+    "tools/tests/StrataLint.TestEvidence.Tests/*.json"
+  ],
+  "pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "members": {
+    "tools/tests/StrataLint.TestEvidence.Tests/StrataLint.TestEvidence.Tests.csproj": "2d6d67285478ea30f992bbc088c48a8459177a6d9e2a4a46b8e7a9d4ebb72dbb",
+    "tools/tests/StrataLint.TestEvidence.Tests/TestEvidenceCommandTests.cs": "a06b6115ba9dd66a5f9fbd202862108123820308273b9cf989fe2a97b3a93112",
+    "tools/tests/StrataLint.TestEvidence.Tests/packages.lock.json": "886f4bf5b4b05a403bce18742eb890259901cd117864edf4f451ab2231e6fcc9"
+  },
+  "references": [
+    "../../StrataLint.TestEvidence/StrataLint.TestEvidence.csproj",
+    "../../TestSupport/StrataLint.TestSupport/StrataLint.TestSupport.csproj"
+  ],
+  "external_archive_references": {
+    "tools/StrataLint.sln": [
+      "StrataLint.TestEvidence.Tests.csproj"
+    ]
+  },
+  "identities": [
+    "040ed32a-cd5d-a0c4-f1c1-140f7304cdde",
+    "086d739c-5155-6034-01a9-5e3512d3ab3e",
+    "0b549929-0f65-836b-7577-b023ac904857",
+    "1bc69234-72cb-6358-6ba7-88ca5ca6da1d",
+    "1c7defee-b27f-6867-bb44-00a0863c345f",
+    "1d040789-9cfe-4c06-a1a3-c7ec3682220d",
+    "222778d8-8481-6af7-d0ea-521f1fb2fc2c",
+    "2548a118-d56a-c873-0552-0d20d5caacbd",
+    "2ab7320f-455f-02bb-5542-13a80d30e5fe",
+    "2dfb300e-4f1a-ea83-6cd0-653373c7f62d",
+    "32b9caff-0e7d-3c80-f0f6-54e8efdf4b75",
+    "343e9fe5-38d9-a325-df09-b530e8de448c",
+    "379b0c71-55f0-a4da-e777-567f8476d72e",
+    "39050bd5-69db-bf6d-2373-0c8445205f65",
+    "403fc448-5daf-4725-4312-a7a19a847ec7",
+    "448f4267-751f-4e41-356e-abbb1f43771e",
+    "49a93ab6-acef-eee3-e833-c324e4654962",
+    "50f7a91e-adef-b5c7-3767-6f08b204b067",
+    "558ac351-d063-e3da-2528-74bd493f4226",
+    "584f6cc5-b2d6-18f4-0f6d-df2963fa0784",
+    "5b8368d3-2c2d-e666-e84e-b14211b9894c",
+    "5f30d308-3ebc-df6c-2594-ab07e2f68192",
+    "65f570af-e4bb-3bdf-174b-2a4e32f53d9e",
+    "6883e489-406f-bd16-743b-71aa496d12c2",
+    "6a9111aa-ca7d-91d4-3c90-0de308fe2e57",
+    "6d8bf363-a01e-04ff-609c-13dfb331bb28",
+    "6e8f04e0-123c-01aa-6843-70182c649ef0",
+    "79b3a0a9-b939-c125-4296-577fa574a7a5",
+    "7ac65dd2-d441-9413-c590-423906878219",
+    "7adaa56d-39d2-3950-6cf8-fea605c856dc",
+    "7e2e53d6-fe7d-10c5-f847-0576fc15b6f2",
+    "8095a602-3657-d6c7-b16d-77d2d639d8a8",
+    "9517c229-7104-8f1f-46c4-d8865466e03e",
+    "a304e1f4-4a30-f0b7-d574-4b2cff0a4ff9",
+    "add28c28-4464-6001-0cf4-969ca72b7deb",
+    "b3951d99-e5f5-9970-07c0-30a79c2226ac",
+    "b8a9dbab-cfa5-4223-c851-f17e477fa2e1",
+    "b8b1f267-032d-fe22-c0e5-3898c6924f19",
+    "bcdc7041-587c-503c-54f8-6364e5b80fe7",
+    "cf26f693-fd73-1793-2c05-8dc04402fda6",
+    "d4e58985-6890-8692-b51a-a64af668e567",
+    "ebe15ae4-837f-b882-d4f1-6448d08413d2",
+    "ee18a1bb-a1b1-7ddd-6e15-6a1348440490",
+    "f3dab71a-6e03-2700-e775-967b24367de7",
+    "f63e6149-96ce-3db3-754e-cfcad270cb80"
+  ],
+  "downstream_originals": {
+    "macos-26-cold": {
+      "entry": "cold-StrataLint.TestEvidence.Tests/trx/invocation.lNIRzG/canonical.trx",
+      "sha256": "f5c7b27ae87f6d92b85ebb4d55051cd691ad97f1b12561dc57b957a980255f2b",
+      "artifact": "e5598dff5eb46b6737d4fb3f58c3d8ab6c6f5e49997ed432cbd9e9ec074b5642"
+    },
+    "macos-26-installed": {
+      "entry": "installed-StrataLint.TestEvidence.Tests/trx/invocation.63AtUQ/canonical.trx",
+      "sha256": "53ebe78885d0cfacd89120ac366639d4d8c2938fd758bbf3f6c7718709b7b7ee",
+      "artifact": "e5598dff5eb46b6737d4fb3f58c3d8ab6c6f5e49997ed432cbd9e9ec074b5642"
+    },
+    "ubuntu-24.04-arm-cold": {
+      "entry": "cold-StrataLint.TestEvidence.Tests/trx/invocation.oGXzz8/canonical.trx",
+      "sha256": "d01033659a9661c991d6d8c59621628257e4c10cb1f60d05f395096e1ac43855",
+      "artifact": "18eb6b60daa0d35c8c86d37a916a814e84cd53d25b78a48b92e12eabcf9690cd"
+    },
+    "ubuntu-24.04-arm-installed": {
+      "entry": "installed-StrataLint.TestEvidence.Tests/trx/invocation.CQSerw/canonical.trx",
+      "sha256": "489bd0a70fdd66e26ade46d45998e9d0db037cc31b2bc7fd680bec12e1a42e6b",
+      "artifact": "18eb6b60daa0d35c8c86d37a916a814e84cd53d25b78a48b92e12eabcf9690cd"
+    },
+    "ubuntu-24.04-cold": {
+      "entry": "cold-StrataLint.TestEvidence.Tests/trx/invocation.LUJSpg/canonical.trx",
+      "sha256": "be70f057e3e19e0ac1d8c41e40b8d47956456a9c947f96d840d9d54548938410",
+      "artifact": "f480e629380bd84d84fe279f33cba702ffc4c268ca7944de24f1ab632810b9a8"
+    },
+    "ubuntu-24.04-installed": {
+      "entry": "installed-StrataLint.TestEvidence.Tests/trx/invocation.7su03h/canonical.trx",
+      "sha256": "60238dfada8e02ae5fe47c60c9a2dbde54b1a4574f99d22e815b3b17ec2fcc25",
+      "artifact": "f480e629380bd84d84fe279f33cba702ffc4c268ca7944de24f1ab632810b9a8"
+    }
+  },
+  "ordinary_delivery": {
+    "pr": 41752,
+    "head": "dae83ab709884e0f281d09982fceb694ee41cc02",
+    "landing": "12cb367b3ccdbe6b367f9bfc20a4d0c5883cd1b3",
+    "first_push": {
+      "id": 48041854403,
+      "name": "CI",
+      "html_url": "https://github.com/the-omega-institute/trureturing/actions/runs/48041854403",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "required": {
+        "id": 147395460984,
+        "name": "required",
+        "html_url": "https://github.com/the-omega-institute/trureturing/actions/runs/48041854403/job/147395460984",
+        "conclusion": "success"
+      }
+    }
+  }
+}
