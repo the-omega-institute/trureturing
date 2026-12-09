@@ -16,17 +16,19 @@ set_option autoImplicit false
 def matrixMask {k : ℕ} (E : Fin k → Fin k → Bool) : Mask k :=
   fun v => decide (substitution (fun i j => (E i j).toNat) v≠0)
 
+theorem row_selected {k : ℕ} (σ : Equiv.Perm (Fin k)) (i j : Fin k) :
+    (row (symbols σ) i j 1).1=true ↔ i=σ j := by
+  unfold symbols
+  rw [((encode_aligned (ofPerm σ)) i j 1).1]
+  change decide (mode (σ.symm i) j=1)=true ↔ _
+  simpa [Equiv.eq_symm_apply] using (eq_comm (a:=σ j) (b:=i))
+
 theorem matrix_permits {k : ℕ} (E : Fin k → Fin k → Bool) (σ : Equiv.Perm (Fin k)) :
     permits (matrixMask E) (stream σ) ↔ ∀ j, E (σ j) j=true := by
   let A := Matrix.of fun i j => (E i j).toNat
   have factor (j : Fin k) :
       (∏ i, if (row (symbols σ) i j 1).1 then A i j else 1)=A (σ j) j := by
-    have h (i : Fin k) : (row (symbols σ) i j 1).1=true ↔ i=σ j := by
-      unfold symbols
-      rw [((encode_aligned (ofPerm σ)) i j 1).1]
-      change decide (mode (σ.symm i) j=1)=true ↔ _
-      simpa [Equiv.eq_symm_apply] using (eq_comm (a:=σ j) (b:=i))
-    simp_rw [h]
+    simp_rw [row_selected]
     simp
   change (∀ i, decide (substitution A (i,name (slot (stream σ i)))≠0)=true) ↔ _
   simp only [decide_eq_true_eq]

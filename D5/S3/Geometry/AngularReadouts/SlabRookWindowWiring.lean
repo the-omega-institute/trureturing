@@ -66,7 +66,7 @@ private theorem compare_marks (vs : List Symbol) (a b : ℕ) (h : a≤b) :
     pass vs ⟨a,b,0⟩ ↔ pref (tape vs) a=pref (tape vs) b := by
   simpa [tests,pass] using equality_window (tape vs) a b h
 
-private theorem values (vs : List Symbol) {k i j side role : ℕ} (len : vs.length=6*(k*k))
+theorem values (vs : List Symbol) {k i j side role : ℕ} (len : vs.length=6*(k*k))
     (hi : i < k) (hj : j < k) (hs : side < 2) (hr : role < 3) :
     pref (tape vs) (start k i j side role+1)=bitColor (atSite vs k i j side role).1 ∧
     pref (tape vs) (start k i j side role+2)=modeColor (atSite vs k i j side role).2 := by
