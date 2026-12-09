@@ -286,6 +286,20 @@ private theorem check_slice_covers (s : Split) (ts : List Split) :
   intro t
   exact checkSecondBits_eq_any s t
 
+private def firstCovers (s : Split) : List (List Split) := (secondGroups s).flatMap (secondCovers s)
+private theorem checkGroup_eq_leaf (s : Split) : checkGroup s = (firstCovers s).any inspect := by
+  rw [checkGroup_eq_any_second]
+  unfold firstCovers
+  rw [← check_slice_covers]
+  exact List.any_congr rfl (fun t => (checkSecondBits_eq s t).symm)
+private theorem check_first_slice_covers (ss : List Split) : ss.any checkGroup = (ss.flatMap firstCovers).any inspect := by
+  simp only [List.any_flatMap]
+  exact List.any_congr rfl checkGroup_eq_leaf
+private theorem check_bits_first_slice_covers (ss : List Split) :
+    ss.any checkGroupBits = (ss.flatMap firstCovers).any inspect := by
+  rw [← check_first_slice_covers]
+  exact List.any_congr rfl checkGroupBits_eq
+
 private theorem inspect_masked (ss : List Split) :
     inspect ss = assignMasked ss (ss.map masks) (offsets 4) [] 0 := by
   exact (assignBits_eq ss _ [] 0).trans (assignMasked_eq ss _ [] 0).symm
@@ -298,6 +312,9 @@ private meta instance : Lean.ToExpr Split where
 scoped macro "known_second_groups " first:term : term =>
   `(eval% (secondGroups $first))
 
+scoped macro "known_first_groups " size:term "," offset:term : term =>
+  `(eval% (firstGroups $size $offset))
+
 private theorem rejectCoverCons (x : List Split) (xs : List (List Split)) (first : inspect x = false)
     (rest : xs.any inspect = false) : (x :: xs).any inspect = false := by
   simp [List.any_cons, first, rest]
@@ -308,11 +325,18 @@ private theorem inspect_known (xs known : List (List Split)) (exactList : xs = k
 -- Each complete cover becomes a kernel declaration. The rfl argument checks
 -- the table computed by eval% against the enumerator before leaves are accepted.
 open Lean Elab Tactic in
-elab "check_order_four_slice " first:term : tactic => withMainContext do
-  evalTactic (← `(tactic|
-    (unfold checkSlice
-     change List.any _ (checkSecondBits $first) = false
-     rw [check_slice_covers])))
+elab "check_order_four_slice" first:(ppSpace term)? : tactic => withMainContext do
+  if let some first := first then
+    evalTactic (← `(tactic|
+      (unfold checkSlice
+       change List.any _ (checkSecondBits $first) = false
+       rw [check_slice_covers])))
+  else
+    evalTactic (← `(tactic|
+      (unfold checkSlice
+       first
+       | change List.any _ checkGroupBits = false; rw [check_bits_first_slice_covers]
+       | change List.any _ checkGroup = false; rw [check_first_slice_covers])))
   let some (_, lhs, _) := (← getMainTarget).eq? | throwError "expected a slice equality"
   let_expr List.any _ covers _ := lhs | throwError "expected a list of complete covers"
   let data ← Term.exprToSyntax covers
