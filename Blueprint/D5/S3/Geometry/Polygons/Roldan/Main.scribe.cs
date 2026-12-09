@@ -9,7 +9,7 @@ internal sealed class RoldanMainDocument : IScribeDocumentDefinition
     private const string MinimumGid =
         "D5/S3/Geometry/Polygons/Roldan/Main.roldan_three_piece_defect_minimum";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Geometry/roldan2026taeuberarp");
+        LibraryNoteRef.Create("D5/L/Convexity/roldan2026taeuberarp");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The attained minimum area defect of a three-piece triangular-lattice hexagon partition.",
