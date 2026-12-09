@@ -1,3 +1,10 @@
+/- GID: D5/S3/Quantum/Recovery/ProjectiveTwist/IsolatedPhaseFaceGap
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Recovery/ProjectiveTwist/IsolatedPhaseFaceGap
+   mirror-E: none(waiver:isolated-equal-weight-phase-face)
+   anchors: []
+   utility: none
+   digest: Four balanced unit phases pair oppositely, yielding a sharp coherent floor separated from the zero attained by a literal rank-two Gram factor. -/
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
