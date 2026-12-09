@@ -16,7 +16,7 @@ def triples (q : ℕ) : Input (q*q) q := fun h =>
   let ij : Fin q × Fin q := finProdFinEquiv.symm h
   ![ij.1,ij.2,ij.1]
 
-private def exitEnabled (s : Slot (q*q)) : Bool :=
+def exitEnabled (s : Slot (q*q)) : Bool :=
   let ij : Fin q × Fin q := finProdFinEquiv.symm s.1
   decide (s.2=1 ∨ (s.2=2 ∧ ij.1=ij.2))
 
