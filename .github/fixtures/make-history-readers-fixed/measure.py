@@ -19,9 +19,19 @@ def restore_report_triplets(out, row, folder, expected):
     suffixes = ("", ".hash", ".trace")
     bundles = {path for path in paths if path.endswith(".zip") and all(path + suffix in paths for suffix in suffixes)}
     selected = {base + suffix for base in bundles for suffix in suffixes}
+    report_files = sorted(selected)
+    roots = ('.lake/build/lib/lean/D5/', '.lake/build/reg/lib/lean/Reg/')
+    suffixes = ('.olean', '.olean.private', '.olean.server', '.ilean', '.ir', '.ir.sig')
+    interfaces = {path for path in checkpoint['files'] if path.startswith(roots) and path.endswith(suffixes)}
+    missing_file = '.lake/build/reg/lib/lean/Reg/D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedOuterRootCubic.olean'
+    assert missing_file in interfaces
+    assert len(interfaces) > 0 and all(safe_output(path).suffix not in ('.so','.dylib','.o') for path in interfaces)
+    selected.update(interfaces)
+    row['lean_interface_inputs'] = dict(count=len(interfaces), missing=missing_file,
+        source=origin, paths_sha256=hashlib.sha256(('\n'.join(sorted(interfaces))+'\n').encode()).hexdigest())
     pending = set(selected)
     assert len(bundles) >= len(checkpoint["batches"])
-    path_digest = hashlib.sha256(("\n".join(sorted(pending)) + "\n").encode()).hexdigest()
+    path_digest = hashlib.sha256(("\n".join(report_files) + "\n").encode()).hexdigest()
     with subprocess.Popen(["zstd", "-q", "-d", "-c", packed], stdout=subprocess.PIPE) as process:
         with tarfile.open(fileobj=process.stdout, mode="r|") as archive:
             for entry in archive:
@@ -36,6 +46,7 @@ def restore_report_triplets(out, row, folder, expected):
         while process.stdout.read(1024 * 1024):
             pass
         assert process.wait() == 0 and not pending
+    assert safe_output(missing_file).is_file()
     packed.unlink()
     row["report_triplets"] = dict(artifact=expected["artifact"], zip_sha256=expected["digest"],
                                    delta_sha256=checkpoint["sha256"], paths_sha256=path_digest,
