@@ -95,6 +95,10 @@ try:
         raise SystemExit(code)
     assert result["after_prepare"]["mathlib"] > 0
     assert result["after_prepare"]["host"] == result["after_prepare"]["reg"] == 0
+    assert not os.environ.get('LEAN_NUM_THREADS')
+    recovery = runpy.run_path(str(Path(__file__).with_name('restore.py')))
+    recovery['recover'](out,expected,run,state,result)
+    record()
     code = run("consumer", original)
     combined = "\n".join((out / ("consumer." + suffix)).read_text(errors="replace") for suffix in ("stdout", "stderr"))
     matches = re.findall(r"(?m)^Portable consumer targets \((\d+)\): (.+?)$", combined)
