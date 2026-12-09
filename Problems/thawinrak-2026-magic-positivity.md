@@ -22,10 +22,17 @@ $t^i(1+t)^{d-i}$, where $d$ is the affine dimension.
 
 ## Motivation
 
-The paper proves magic positivity for preorder-filter polytopes and for
-cube-augmented sums with nonnegative integral weights. Conjecture 6.1 asks
-whether membership of the all-ones vector in the baseline sum suffices for
-general positive integral weights.
+Theorem 1 proves magic positivity of $Q_\tau(\mathbf{1},\mathbf{v})$ for
+every preorder $\tau$ on $[n]$, with each principal-filter weight $u_j$ fixed
+at one and a nonnegative integer weight $v_J$ for each nonempty order filter
+$J$ in the second sum of Equation (3). Corollary 1.3 proves that for every
+bipartite graph $G$ with $m$ left and $n$ right vertices and every
+$\mathbf{y}\in\mathbb{Z}_{\geq 0}^m$, the sum $P_G(\mathbf{y})+[0,1]^n$
+is magic positive and its $h^*$-polynomial is real-rooted with log-concave
+and unimodal coefficients. Conjecture 6.1 asks whether membership of the
+all-ones vector in the baseline sum suffices for general positive integral
+weights.
+[Theorem 1](https://arxiv.org/html/2612.13314v1#Thmtheorem1) · [Corollary 1.3](https://arxiv.org/html/2612.13314v1#Thmtheorem1.Thmcorollary3)
 
 ## Gap
 
