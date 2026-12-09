@@ -1,3 +1,10 @@
+/- GID: D5/S3/Geometry/LineAllEvenTenPoint/Certificates/Mark5/FastReduction31
+   generality: I
+   mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
+   mirror-E: none(waiver:real-affine-geometry)
+   anchors: [mathlib/module/Mathlib.Data.List.Basic]
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Geometry/LineAllEvenTenPoint/Exclusion.markedEightSchedule_has_checked_certificate; premises=D5/S3/Geometry/LineAllEvenTenPoint/Certificates/Mark5/FastReduction31.checked620
+   digest: Kernel-checked exact fast sweep branches for mark 5. -/
 import D5.S3.Geometry.LineAllEvenTenPoint.FastPartitions
 
 open LineAllEven42059.Sweep

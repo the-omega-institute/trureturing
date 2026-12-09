@@ -1,3 +1,10 @@
+/- GID: D5/S3/Geometry/LineAllEvenTenPoint/ExactSpatialLiftSweep
+   generality: I
+   mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
+   mirror-E: none(waiver:real-affine-geometry)
+   anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
+   utility: kind=none
+   digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Exact Spatial Lift Sweep). -/
 import D5.S3.Geometry.LineAllEvenTenPoint.MarkedEightPointProjection
 import D5.S3.Geometry.LineAllEvenTenPoint.WeightedQuotientSweep
 import D5.S3.Geometry.LineAllEvenTenPoint.ExactDeficitSweep

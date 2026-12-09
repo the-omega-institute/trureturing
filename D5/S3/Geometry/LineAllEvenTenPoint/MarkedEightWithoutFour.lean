@@ -1,3 +1,10 @@
+/- GID: D5/S3/Geometry/LineAllEvenTenPoint/MarkedEightWithoutFour
+   generality: I
+   mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
+   mirror-E: none(waiver:real-affine-geometry)
+   anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
+   utility: kind=none
+   digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Marked Eight Without Four). -/
 import D5.S3.Geometry.LineAllEvenTenPoint.MarkedEightSweep
 import D5.S3.Geometry.LineAllEvenTenPoint.IsolatedFourSliceEvent
 

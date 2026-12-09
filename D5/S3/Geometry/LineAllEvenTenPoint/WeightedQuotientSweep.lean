@@ -1,3 +1,10 @@
+/- GID: D5/S3/Geometry/LineAllEvenTenPoint/WeightedQuotientSweep
+   generality: I
+   mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
+   mirror-E: none(waiver:real-affine-geometry)
+   anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
+   utility: kind=none
+   digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Weighted Quotient Sweep). -/
 import D5.S3.Geometry.LineAllEvenTenPoint.SimultaneousLiftSweep
 import D5.S3.Geometry.LineAllEvenTenPoint.SixPointSweepCounts
 import Mathlib.Order.Prod.Lex.Basic

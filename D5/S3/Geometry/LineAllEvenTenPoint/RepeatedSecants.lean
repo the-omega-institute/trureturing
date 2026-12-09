@@ -1,3 +1,10 @@
+/- GID: D5/S3/Geometry/LineAllEvenTenPoint/RepeatedSecants
+   generality: I
+   mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
+   mirror-E: none(waiver:real-affine-geometry)
+   anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
+   utility: kind=none
+   digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Repeated Secants). -/
 import D5.S3.Geometry.LineAllEvenTenPoint.IsolatedMarkedTriple
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import Mathlib.LinearAlgebra.Dimension.RankNullity

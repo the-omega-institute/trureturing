@@ -1,3 +1,10 @@
+/- GID: D5/S3/Geometry/LineAllEvenTenPoint/MarkedEightSweep
+   generality: I
+   mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
+   mirror-E: none(waiver:real-affine-geometry)
+   anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
+   utility: kind=none
+   digest: Supporting geometry or exact sweep identities for the ten-point exclusion (Marked Eight Sweep). -/
 import D5.S3.Geometry.LineAllEvenTenPoint.ExactSpatialLiftSweep
 
 /-! Exact finite schedules for the marked eight-point quotient of a spatial

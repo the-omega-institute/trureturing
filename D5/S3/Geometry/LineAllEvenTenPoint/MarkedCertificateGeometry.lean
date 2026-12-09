@@ -1,3 +1,10 @@
+/- GID: D5/S3/Geometry/LineAllEvenTenPoint/MarkedCertificateGeometry
+   generality: I
+   mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
+   mirror-E: none(waiver:real-affine-geometry)
+   anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
+   utility: kind=checker; basis=consumer=D5/S3/Geometry/LineAllEvenTenPoint/Exclusion.no_spanning_tenPoint_lineAllEven; instance=D5/S3/Geometry/LineAllEvenTenPoint/Certificates/Mark3/Certificates/Part01.cases0_checked
+   digest: Exact determinant row certificates and soundness for ranked real point configurations. -/
 import D5.S3.Geometry.LineAllEvenTenPoint.MarkedCertificate
 
 namespace LineAllEven42059.Sweep.RealSweep

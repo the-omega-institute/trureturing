@@ -1,6 +1,23 @@
+/- GID: D5/S3/Geometry/LineAllEvenTenPoint
+   generality: I
+   mirror-B: D5/B/S3/Geometry/LineAllEvenTenPoint
+   mirror-E: none(waiver:real-affine-geometry)
+   anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
+   utility: kind=none
+   digest: An affinely spanning ten-point subset of coordinate real three-space cannot be line-all-even. -/
 import D5.S3.Geometry.LineAllEvenTenPoint.Exclusion
 
-namespace LineAllEven42059.Sweep.RealSweep
+open LineAllEven42059 LineAllEven42059.Sweep.RealSweep
+
+/-!
+# The ten-point endpoint for line-all-even sets
+
+A direction is represented by a nonzero real vector. Quotienting by its span
+counts exactly the parallel lines occupied by the set. The theorem excludes
+an affinely spanning ten-point set in coordinate real three-space.
+-/
+
+namespace D5.S3.Geometry.LineAllEvenTenPoint
 
 noncomputable section
 
@@ -20,6 +37,6 @@ theorem no_spanning_tenPoint_lineAllEven_fin3 {S : Finset (Fin 3 → ℝ)}
   exact no_spanning_tenPoint_lineAllEven hCard' hSpan' (lineAllEven_image_linearEquiv hLines e)
 
 end
-end LineAllEven42059.Sweep.RealSweep
+end D5.S3.Geometry.LineAllEvenTenPoint
 
-#print axioms LineAllEven42059.Sweep.RealSweep.no_spanning_tenPoint_lineAllEven_fin3
+#print axioms D5.S3.Geometry.LineAllEvenTenPoint.no_spanning_tenPoint_lineAllEven_fin3

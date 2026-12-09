@@ -1,3 +1,10 @@
+/- GID: D5/S3/Geometry/LineAllEvenTenPoint/Certificates/Mark1/Binding
+   generality: I
+   mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
+   mirror-E: none(waiver:real-affine-geometry)
+   anchors: [mathlib/module/Mathlib.Data.List.Basic]
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Geometry/LineAllEvenTenPoint/Exclusion.markedEightSchedule_has_checked_certificate; premises=D5/S3/Geometry/LineAllEvenTenPoint/Certificates/Mark1/Binding.paths_are_certificate_keys
+   digest: Bind each filtered sweep for mark 1 to a checked determinant certificate. -/
 import D5.S3.Geometry.LineAllEvenTenPoint.Certificates.Mark1.TermPaths
 import D5.S3.Geometry.LineAllEvenTenPoint.Certificates.Mark1.Certificates
 

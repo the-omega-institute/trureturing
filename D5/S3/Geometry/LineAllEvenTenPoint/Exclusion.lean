@@ -1,3 +1,10 @@
+/- GID: D5/S3/Geometry/LineAllEvenTenPoint/Exclusion
+   generality: I
+   mirror-B: none(waiver:covered-by-line-all-even-ten-point-blueprint)
+   mirror-E: none(waiver:real-affine-geometry)
+   anchors: [mathlib/module/Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional]
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Geometry/LineAllEvenTenPoint.no_spanning_tenPoint_lineAllEven_fin3; premises=D5/S3/Geometry/LineAllEvenTenPoint/Exclusion.markedEightSchedule_has_checked_certificate
+   digest: Apply exact sweep coverage and determinant certificates to the product model of real three-space. -/
 import D5.S3.Geometry.LineAllEvenTenPoint.MarkedEightWithoutFour
 import D5.S3.Geometry.LineAllEvenTenPoint.MarkedRankedLift
 import D5.S3.Geometry.LineAllEvenTenPoint.Certificates.Mark0.Binding
@@ -57,6 +64,3 @@ theorem no_spanning_tenPoint_lineAllEven {S : Finset LiftedPoint}
 
 end
 end LineAllEven42059.Sweep.RealSweep
-
-#print axioms LineAllEven42059.Sweep.RealSweep.markedEightSchedule_has_checked_certificate
-#print axioms LineAllEven42059.Sweep.RealSweep.no_spanning_tenPoint_lineAllEven
