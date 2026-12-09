@@ -34,6 +34,12 @@ internal sealed class FockMajoranaCarrierDocument : IScribeDocumentDefinition
                 + "the two-form and positive operator in an exterior-power reconstruction. "
                 + "The resulting trace-distance sample order is m³ / (ε² min(√k, m)) "
                 + "on this class when it contains the cold number-conserving hard family.")),
+            Paragraph(Text(
+                "If the canonical occupations lie in [p, Cp] for fixed C, with "
+                + "1/m ≤ p ≤ 1/(4C), a phase rotation and balanced mixing on pairs of "
+                + "copies remove the pairing in an estimated frame. Local one-particle "
+                + "readouts on disjoint mode groups then give a trace-distance sample "
+                + "upper bound of order m³ / (ε² min(√k, 1/p)).")),
             Node("numberParity", "Number parity as an operator power", ParityDefinition(),
                 "“The number operator and parity operator are given by” [printed page 3]: N̂ = ∑ⱼ₌₁ᵐ cⱼ†cⱼ, P = (−1)^N̂. The operator-power convention is P = exp(iπN̂). Its diagonal form follows from the occupation-factor calculation of the number operator.", DescribeRole.Definition),
             Node("numberOperator", "Number operator", NumberOperatorDefinition(),
