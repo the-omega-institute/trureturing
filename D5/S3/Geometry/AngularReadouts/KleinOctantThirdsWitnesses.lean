@@ -77,11 +77,13 @@ private def vertices : Sample → Vertex → Fin 18 :=
     ![5,11,0,10,15,6,0,1,15,12,12,0],
     ![3,12,8,12,8,8,2,0,17,2,2,8]]
 
-private def sample (s : Sample) : Fin 107 → Entry :=
+def realize (state : Vertex → Fin 18) : Fin 107 → Entry :=
   let atVertex (v : Vertex) (i : Color) : Entry :=
-    let t := profile (vertices s v)
+    let t := profile (state v)
     (t.1 i, if t.2=i then 1 else 0)
   pack atVertex (fun e => mark true-atVertex (forbid e).1 (forbid e).2.2-atVertex (forbid e).2.1 (forbid e).2.2)
+
+private def sample (s : Sample) := realize (vertices s)
 
 private def byWinner : Fin 83 → Color → Sample :=
   ![![2,4,0],![11,7,1],![4,0,2],![15,8,3],![3,4,6],

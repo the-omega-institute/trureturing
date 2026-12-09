@@ -21,7 +21,7 @@ theorem domains (x : Fin v) (b : Bool) : unary F (emptyTrace F) x b := by
 def liftWeight {R : Type*} [One R] (W : Fin v → Bool → R) (i : Fin (v+(m*3)*k)) (b : Bool) :=
   Sum.elim (fun x => W x b) (fun _ => 1) (index.symm i)
 
-private theorem product_weight {R : Type*} [CommMonoid R] (W : Fin v → Bool → R)
+theorem product_weight {R : Type*} [CommMonoid R] (W : Fin v → Bool → R)
     (a : Fin v → Bool) : (∏ i, liftWeight (k:=k) (m:=m) W i (fill F L a i))=∏ x, W x (a x) := by
   classical
   rw [← index.prod_comp (fun i => liftWeight (k:=k) (m:=m) W i (fill F L a i)), Fintype.prod_sum_type]

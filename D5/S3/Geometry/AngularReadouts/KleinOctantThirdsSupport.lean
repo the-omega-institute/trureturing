@@ -20,7 +20,7 @@ abbrev expanded := formula F copier
 private theorem sumOne (j : Fin 3) :
     mark (decide (0=j))+mark (decide (1=j))+mark (decide (2=j))=mark true := by revert j; decide +kernel
 
-private theorem assemble (a : Fin v → Bool) (h : Fin m → Fin 3) (w : Occ m → Fin 107 → Entry)
+theorem assemble (a : Fin v → Bool) (h : Fin m → Fin 3) (w : Occ m → Fin 107 → Entry)
     (start : ∀ o : Occ m, w o 0=mark (a (F o.1 o.2)))
     (tip : ∀ o : Occ m, w o 21=mark (decide (o.2=h o.1))) (ok : ∀ o, good rows (w o)) :
     let z := pack (mark ∘ a) w
