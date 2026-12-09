@@ -1,0 +1,15 @@
+{
+  "module": "D5.S0.Asymptotics.EscapeProbability.CompletelyRecessiveSelectionOrder",
+  "tag": "lean-modules-ad653c9183be609d7bd58c80280216b288550a80",
+  "asset": 808808200,
+  "sha256": "649a2d92a71d195c4a4eece5f7f86e4fc88ffd3afed08a001bf711c818579828",
+  "paths": [
+    "ir/D5/S0/Asymptotics/EscapeProbability/CompletelyRecessiveSelectionOrder.c",
+    "ir/D5/S0/Asymptotics/EscapeProbability/CompletelyRecessiveSelectionOrder.c.hash",
+    "lib/lean/D5/S0/Asymptotics/EscapeProbability/CompletelyRecessiveSelectionOrder.ilean",
+    "lib/lean/D5/S0/Asymptotics/EscapeProbability/CompletelyRecessiveSelectionOrder.ilean.hash",
+    "lib/lean/D5/S0/Asymptotics/EscapeProbability/CompletelyRecessiveSelectionOrder.olean",
+    "lib/lean/D5/S0/Asymptotics/EscapeProbability/CompletelyRecessiveSelectionOrder.olean.hash",
+    "lib/lean/D5/S0/Asymptotics/EscapeProbability/CompletelyRecessiveSelectionOrder.trace"
+  ]
+}
