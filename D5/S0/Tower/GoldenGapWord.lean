@@ -451,3 +451,5 @@ theorem golden_gap_word_step (Q : ℕ) (hQ : 2 ≤ Q) :
   rfl
 
 end D5.S0.Tower.GoldenGapWord
+
+/- Sparse Release verification for ordinary 7d0e50a2d797b4dcaffdfbccd9e070a7b7c50718. -/
