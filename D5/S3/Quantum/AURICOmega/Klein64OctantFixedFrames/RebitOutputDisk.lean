@@ -138,7 +138,8 @@ private theorem energy_ratio_endpoints (c D K p q e : ℝ)
       (c ≠ 0 → 0 < K →
         (|z| = retained ↔ first ∨ second) ∧
         (|z| = original ↔ (first ∨ second) ∧ e = 0) ∧
-        (z = retained ↔ first) ∧ (z = -retained ↔ second)) := by
+        (z = retained ↔ first) ∧ (z = -retained ↔ second) ∧
+        (retained = original ↔ e = 0) ∧ (retained < original ↔ e ≠ 0)) := by
   let t := c ^ 2
   let base := 2 * D + t * (2 * e)
   let z := t * (p - q) / (base + t * (p + q))
@@ -225,7 +226,9 @@ private theorem energy_ratio_endpoints (c D K p q e : ℝ)
       exact (mul_eq_zero.mp hz).resolve_left htpos.ne' |> (fun h => by linarith only [h])
     · intro h
       simp [retained, original, base, h]
-  refine ⟨hret_eq, ?_, ?_, ?_⟩
+  have hcap_lt : retained < original ↔ e ≠ 0 := by
+    simp only [lt_iff_le_and_ne, hr, true_and, ne_eq, hcap_eq]
+  refine ⟨hret_eq, ?_, ?_, ?_, hcap_eq, hcap_lt⟩
   · constructor
     · intro h
       change |z| = original at h
@@ -841,11 +844,12 @@ private theorem crossEnergy_eq_zero_iff {ι : Type*} [Fintype ι] (A : Frame ι)
 
 /-- The actual upper cross-block energy tightens the absolute Z readout bound.
 At a positive cap and nonzero retention, the first or second saturated sector
-determines the signed endpoint. The radius with the cross term removed can
-be attained only when the cross block vanishes. -/
+determines the signed endpoint. The actual radius agrees with the zero-cross
+radius exactly when the cross block vanishes and is strictly smaller
+exactly when the block has a nonzero entry. -/
 theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
-    (c : ℝ) {A : Frame ι} (hA : A.PosSemidef)
-    {a U : ℝ} (ha : 0 < a) (hdiag : ∀ i, A i i = a) :
+    (c : ℝ) {A : Frame ι} (hA : A.IsSymm)
+    {a U : ℝ} (ha : a ≠ 0) (hdiag : ∀ i, A i i = a) :
     let slice (b : Fin 2) := A.submatrix (fun i => (b, i)) (fun i => (b, i))
     ∀ (_hcap : ∀ b, (slice b * slice b).trace ≤ U),
     let baseEnergy := (Fintype.card ι : ℝ) * a ^ 2
@@ -860,12 +864,15 @@ theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [Nonempty ι] [D
       (c ≠ 0 → baseEnergy < U →
         (|readout| = retained ↔ first ∨ second) ∧
         (|readout| = original ↔ (first ∨ second) ∧ (∀ i j, A (0, i) (1, j) = 0)) ∧
-        (readout = retained ↔ first) ∧ (readout = -retained ↔ second)) := by
+        (readout = retained ↔ first) ∧ (readout = -retained ↔ second) ∧
+        (retained = original ↔ ∀ i j, A (0, i) (1, j) = 0) ∧
+        (retained < original ↔ ∃ i j, A (0, i) (1, j) ≠ 0)) := by
   intro slice hcap
   change ∀ b, (sector A b * sector A b).trace ≤ U at hcap
   let baseEnergy := (Fintype.card ι : ℝ) * a ^ 2
-  have hb : 0 < baseEnergy := by positivity
-  have hs (i j : Fin 2 × ι) : A j i = A i j := by simpa using hA.isHermitian.apply i j
+  have hsize : 0 < (Fintype.card ι : ℝ) := by exact_mod_cast Fintype.card_pos
+  have hb : 0 < baseEnergy := mul_pos hsize (sq_pos_of_ne_zero ha)
+  have hs (i j : Fin 2 × ι) : A j i = A i j := hA.apply i j
   have hOff (b : Fin 2) : offEnergy A b ≤ U - baseEnergy := by
     have h := hcap b
     rw [sector_square_trace hs hdiag b] at h
@@ -889,7 +896,9 @@ theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [Nonempty ι] [D
     zReadout_nextFrame c hs hdiag, mul_assoc 2 (Fintype.card ι : ℝ) (a ^ 2)]
   refine ⟨hbound, hcompare, fun hc hU => ?_⟩
   have h := heq hc (sub_pos.mpr hU)
-  simp only [hSat, offEnergy_eq_zero_iff A hdiag, crossEnergy_eq_zero_iff A] at h
+  have hCrossNe : crossEnergy A ≠ 0 ↔ ∃ i j, A (0, i) (1, j) ≠ 0 := by
+    simp only [ne_eq, crossEnergy_eq_zero_iff A, not_forall]
+  simp only [hSat, offEnergy_eq_zero_iff A hdiag, crossEnergy_eq_zero_iff A, hCrossNe] at h
   simpa only [baseEnergy, crossEnergy, sector, slice] using h
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk

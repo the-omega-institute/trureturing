@@ -32,7 +32,9 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitOutputDi
 
 *Commentary.*
 
-Take a positive semidefinite real frame with two equally sized sectors and constant positive diagonal a. Suppose U bounds the trace of the square of either diagonal block. Let D be the sum of the squared diagonal entries in one sector, K = U − D, and e the sum of squares in the upper cross block. The absolute Z output after retention c and normalized squaring is at most c²K/(2D+c²(K+2e)). This quantity is at most the radius obtained by setting e to zero.
+Take a symmetric real frame with two equally sized nonempty sectors and constant nonzero diagonal a. Suppose U bounds the trace of the square of either diagonal block. Let D be the sum of the squared diagonal entries in one sector, K = U − D, and e the sum of squares in the upper cross block. The absolute Z output after retention c and normalized squaring is at most c²K/(2D+c²(K+2e)). This quantity is at most the radius obtained by setting e to zero.
+
+When c is nonzero and K is positive, the two radii agree exactly when every entry of the cross block is zero. The radius using e is strictly smaller exactly when the cross block has a nonzero entry.
 
 When c is nonzero and K is positive, equality at the bound using e holds exactly when one sector has trace of the square U and the other is a times the identity. Saturation in the first sector gives the positive endpoint, and saturation in the second gives the negative endpoint. Equality at the radius calculated with e set to zero also requires the cross block to vanish.
 

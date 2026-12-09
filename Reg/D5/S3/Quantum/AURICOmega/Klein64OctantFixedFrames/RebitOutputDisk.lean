@@ -130,8 +130,8 @@ private def rejected : Realization signature.{u} :=
 abbrev arena : Arena where
   signature := signature.{u}
   Law model := ∀ {ι : Type u} [fi : Fintype ι] [Nonempty ι] [de : DecidableEq ι]
-    (c : ℝ) {A : Frame ι} (_hA : A.PosSemidef)
-    {a U : ℝ} (_ha : 0 < a) (_hdiag : ∀ i, A i i = a),
+    (c : ℝ) {A : Frame ι} (_hA : A.IsSymm)
+    {a U : ℝ} (_ha : a ≠ 0) (_hdiag : ∀ i, A i i = a),
     let slice (b : Fin 2) := A.submatrix (fun i => (b, i)) (fun i => (b, i))
     ∀ (_hcap : ∀ b, (slice b * slice b).trace ≤ U),
     let baseEnergy := (Fintype.card ι : ℝ) * a ^ 2
@@ -146,7 +146,9 @@ abbrev arena : Arena where
       (c ≠ 0 → baseEnergy < U →
         (|readout| = retained ↔ first ∨ second) ∧
         (|readout| = original ↔ (first ∨ second) ∧ (∀ i j, A (0, i) (1, j) = 0)) ∧
-        (readout = retained ↔ first) ∧ (readout = -retained ↔ second))
+        (readout = retained ↔ first) ∧ (readout = -retained ↔ second) ∧
+        (retained = original ↔ ∀ i j, A (0, i) (1, j) = 0) ∧
+        (retained < original ↔ ∃ i j, A (0, i) (1, j) ≠ 0))
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
@@ -158,7 +160,7 @@ private theorem rejected_law : ¬ arena.{u}.Law rejected := by
       ext i j
       simp [slice, Matrix.one_apply]
     simp [hs]
-  have hr := (h (ι := ι) 0 (A := 1) (a := 1) (U := 1) Matrix.PosSemidef.one one_pos hdiag hcap).1
+  have hr := (h (ι := ι) 0 (A := 1) (a := 1) (U := 1) Matrix.isSymm_one one_ne_zero hdiag hcap).1
   norm_num [rejected, realize] at hr
 
 private theorem dependence : ObservationalDependence signature.{u} actual := by
