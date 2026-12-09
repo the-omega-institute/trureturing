@@ -1,0 +1,10 @@
+profile="$GITHUB_WORKSPACE/Meta/analysis-managed-lean"
+selector_profile="$GITHUB_WORKSPACE/Meta/analysis-managed-lean-selector"
+tool=http:trureturing-compiled-judge-runtime
+mise -C "$profile" install "$tool"
+mise -C "$selector_profile" install "$tool"
+runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
+selector="$(mise -C "$selector_profile" which trureturing-compiled-judge-runtime --tool "$tool")"
+managed="$("$selector" managed-lean-path --runtime "$runtime")"
+echo "Using published StrataLint.Lean from $(mise -C "$profile" current "$tool")"
+printf 'STRATALINT_LEAN_PRODUCER_DLL=%s\n' "$managed" >> "$GITHUB_ENV"
