@@ -10,7 +10,8 @@ runs:
     - uses: actions/setup-dotnet@v5
       with:
         global-json-file: global.json
-    - shell: bash
+    - if: env.TRURETURING_RELEASE_COMPILER_PROFILE == ''
+      shell: bash
       run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
     - name: Install the compiler layer's cache key reader
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -102,7 +103,7 @@ runs:
         read -ra targets <<< "${LEAN_LAYER_TARGETS:-}"
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
-        python3 tools/scripts/worktree/lean_compile_layers.py verify --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+        MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$GITHUB_WORKSPACE/Meta/compile-layer-build" exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiled-judge-runtime --host-root "$GITHUB_WORKSPACE" verify-compile-layer --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
     - name: Compile the assigned targets and persist finished outputs
       uses: ./.github/actions/lean-compile-checkpoint
       env:
