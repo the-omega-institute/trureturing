@@ -204,8 +204,8 @@ test gate: resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSI
 test gate: bind_report_workspace = TRURETURING_ADMISSION_REPORT_WORKSPACE="$$report_workspace"
 endif
 ifneq ($(wildcard Meta/scribe-content/mise.toml),)
-test gate: resolve_scribe_content = scribe_content=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scribe-content exec http:trureturing-scribe-content -- /usr/bin/which trureturing-scribe);
-test gate: bind_scribe_content = TRURETURING_SCRIBE_CONTENT="$$scribe_content"
+gate: resolve_scribe_content = scribe_content=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scribe-content exec http:trureturing-scribe-content -- /usr/bin/which trureturing-scribe);
+gate: bind_scribe_content = TRURETURING_SCRIBE_CONTENT="$$scribe_content"
 endif
 endif
 test gate: admission_runner = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/current-admission exec http:trureturing-admission -- /bin/sh -ec 'admission=$$(mise -q which trureturing-admission --tool http:trureturing-admission); cd "$$1"; shift; scribe=$$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- sh -c "command -v trureturing-scribe"); $(resolve_program_workspace) $(resolve_topology_runtime) $(resolve_report_workspace) $(resolve_scribe_content) exec env $(bind_program_workspace) $(source_admission) $(bind_topology) $(bind_report_workspace) $(bind_scribe_content) TRURETURING_ADMISSION="$$admission" TRURETURING_SCRIBE_PROJECTION="$$scribe" "$$@"' sh "$(CURDIR)" env
