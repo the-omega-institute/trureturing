@@ -1,6 +1,6 @@
-# Source df9fc0fd7977a3c31f3db98311a73c12e268257c
+# Source 6c9a0cd959c4c5bdd5ae3896b9fef8c94156e801
 [tools."cargo:chrono-harness/chrono-harness-worktree"]
-version = "rev:df9fc0fd7977a3c31f3db98311a73c12e268257c"
+version = "rev:6c9a0cd959c4c5bdd5ae3896b9fef8c94156e801"
 crate = "chrono-worktree"
 bin = "chrono-worktree"
 locked = "true"
