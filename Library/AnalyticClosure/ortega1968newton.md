@@ -15,12 +15,23 @@ triage: anchor
 <!-- GID: D5/L/AnalyticClosure/ortega1968newton -->
 # Newton convergence by a quadratic majorant
 
-The theorem on printed p. 658 uses a Lipschitz bound K for the derivative,
-a bound B₀ for the inverse derivative at the initial point, and a bound η
-for the size of the first Newton step. The sufficient inequality is
-B₀Kη ≤ 1/2 with the indicated closed ball in the domain. Lemma 3 on p. 659
-compares the Newton sequence with a scalar quadratic majorant. The proof
-concludes on p. 660. [Primary article](https://jasoncantarella.com/downloads/2313800.pdf#page=2)
+## Verified locator
+
+Ortega's article appears in The American Mathematical Monthly 75(6),
+pp. 658–660, DOI 10.2307/2313800. [JSTOR record](https://www.jstor.org/stable/2313800)
+
+In the separately hosted article scan, the theorem on printed p. 658 uses
+a Lipschitz bound K for the derivative, a bound β for the inverse derivative
+at the initial point, and a bound η for the size of the first Newton step.
+The sufficient inequality is βKη ≤ 1/2 with the indicated closed ball
+in the domain. Lemma 3 on p. 659
+compares the Newton sequence with a scalar quadratic majorant in equation (6).
+The proof concludes on p. 660.
+[Theorem, p. 658](https://jasoncantarella.com/downloads/2313800.pdf#page=2) ·
+[Lemma 3, p. 659](https://jasoncantarella.com/downloads/2313800.pdf#page=3) ·
+[Proof conclusion, p. 660](https://jasoncantarella.com/downloads/2313800.pdf#page=4)
+
+## Comparison at the zero seed
 
 For F(x) = x − cos x at the seed 0, the inverse derivative and the first
 step both have magnitude one. A Lipschitz bound on F′ on an open interval
