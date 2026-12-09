@@ -2,6 +2,11 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.ArithSums.ZhangCharacterSumDifferenceInfinitude
 import Reg.Support.SingleDependentReadout
 
+/-!
+Registers the dependence of Zhang's character sum difference infinitude result
+on the polynomial supplied to the right-hand character sum.
+-/
+
 set_option autoImplicit false
 
 noncomputable section
@@ -53,7 +58,10 @@ private theorem rejected_law : ¬ arena.Law rejected := by
         by_cases hx : (v : ZMod 3) = 0
         · rw [(legendreSym.eq_zero_iff 3 _).2 hx]
           decide
-        · rcases legendreSym.eq_one_or_neg_one 3 hx with h | h <;> (rw [h]; decide)
+        · rcases legendreSym.eq_one_or_neg_one 3 hx with h | h
+          · rw [h]
+          · rw [h]
+            decide
       _ = 2 := by simp [Nat.card_Ico]
   rw [hright] at hdiff
   omega
