@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeHurwitzRealOverlap.signed_overla
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeHurwitzRealOverlap.signed_overlap_interval` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Auric & Lexa (2026). *Omega Unification, Appendix G, the native Hurwitz half-fidelity gap*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/4ca80669d5468aafa967079991b507cf9a7ccad4/books/omega-unification/en/appendix-g-prototile-observer-readouts.md>.
 
 *Commentary.*
 
