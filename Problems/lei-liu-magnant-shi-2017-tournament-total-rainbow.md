@@ -70,14 +70,12 @@ eight-vertex tournament. Six colours suffice for geodesics and fewer
 than six fail even when any directed path may be chosen. Other even
 values and other orders are outside this construction.
 
+The registration for `TotalRainbowConnectionSix.result` is
+`declared_validated`. It selects the strong minimum operand
+`strongTotalRainbowConnectionNumber R` through a `source-equivalence`
+bridge, with an open continuation.
+
 ## ASSUMED-UNVERIFIED
 
 The literature screen is bounded. Its scope and the target statement are
 recorded in [#42040](https://github.com/the-omega-institute/trureturing/issues/42040).
-
-Lean verification of the canonical module and the four-slot escape audit
-for `TotalRainbowConnectionSix.result` are pending. The two numerical
-observations are same-module natural infima over existential colourings,
-under the existential tournament relation. The audit requires an eligible
-readout, reconstruction of the entire existential law, and verified
-variation, sensitivity, observational dependence and binding evidence.
