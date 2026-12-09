@@ -22,17 +22,17 @@ internal sealed class FlatRealCompositionGramDocument : IScribeDocumentDefinitio
                         "flat product expectations. The normalized matrix is positive semidefinite " +
                         "with trace one and has the same rank as G."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("exists-square-gram-of-flat"),
+            Describe.Lean(DescribeId.Create("exists-rank-gram-of-flat"),
                 DeclarationHandle.Create(
-                    "D5/S3/Quantum/Foundation/FlatRealCompositionGram.exists_square_gram_of_flat"),
-                H("A flat positive semidefinite density has a norm-preserving Gram factor"),
+                    "D5/S3/Quantum/Foundation/FlatRealCompositionGram.exists_rank_gram_of_flat"),
+                H("A flat positive semidefinite density has a norm-preserving Gram factor with exactly its rank many rows"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "For nonempty finite factors, positive semidefiniteness gives a real square " +
-                        "Gram factor of the density scaled by the product dimension. The factor has " +
-                        "the same rank as the density and its product-vector image satisfies the " +
-                        "bilinear norm identity."))),
+                        "Factor the density scaled by the product dimension. Express the factor's " +
+                        "column range in an orthonormal basis to obtain exactly as many rows as " +
+                        "the rank of the density. The Gram matrix and the norm identity on " +
+                        "all input product vectors follow from the preserved inner products."))),
                 DescribeRole.Theorem)),
         []));
 }

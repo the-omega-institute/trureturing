@@ -1,4 +1,12 @@
-import D5.S3.Quantum.Foundation.FlatRealCompositionGram
+/- GID: D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/QutritSharpPurity
+   generality: G
+   mirror-B: D5/B/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/QutritSharpPurity
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Sharp real three-level purity over the full product-statistics fiber. -/
+
+import D5.S3.Quantum.Foundation.RealProductBlockPurity
 import Mathlib.Tactic
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Algebra.Order.Star.Real
@@ -18,9 +26,7 @@ abbrev State := Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℝ
 def Flat (C : State) : Prop :=
   ∀ u v : Vec, productVector u v ⬝ᵥ (C *ᵥ productVector u v) = (u ⬝ᵥ u) * (v ⬝ᵥ v)
 
-private def block {ι : Type*} (C : Matrix (ι × Fin 3) (ι × Fin 3) ℝ)
-    (i j : ι) : Local :=
-  C.submatrix (fun a => (i,a)) (fun a => (j,a))
+open D5.S3.Quantum.Foundation.RealProductBlockPurity (block block_defect_psd)
 
 private theorem quadratic_by_blocks {ι : Type*} [Fintype ι]
     (C : Matrix (ι × Fin 3) (ι × Fin 3) ℝ) (x : ι × Fin 3 → ℝ) :
@@ -124,30 +130,10 @@ private theorem cross_block_contraction {C : State} (hC : C.PosSemidef)
     let w := block C i j *ᵥ v
     w ⬝ᵥ w ≤ v ⬝ᵥ v := by
   dsimp only
-  let K := block C i j
-  let w := K *ᵥ v
-  let f : Fin 2 × Fin 3 → Fin 3 × Fin 3 :=
-    fun p => (if p.1 = 0 then i else j,p.2)
-  let D := C.submatrix f f
-  let z : Fin 2 × Fin 3 → ℝ := fun p => if p.1 = 0 then -w p.2 else v p.2
-  have hd₀ : block D 0 0 = 1 := hdiag i
-  have hd₁ : block D 1 1 = 1 := hdiag j
-  have hd₀₁ : block D 0 1 = K := rfl
-  have hd₁₀ : block D 1 0 = Kᵀ :=
-    (block_swap (show D.PosSemidef from hC.submatrix f) 0 1).symm.trans
-      (congrArg Matrix.transpose hd₀₁)
-  have hp := (hC.submatrix f).dotProduct_mulVec_nonneg z
-  change 0 ≤ star z ⬝ᵥ (D *ᵥ z) at hp
-  rw [star_trivial, quadratic_by_blocks, Fin.sum_univ_two] at hp
-  simp only [Fin.sum_univ_two, z, ite_eq_left rfl, show (1 : Fin 2) ≠ 0 by decide, ite_false,
-    hd₀, hd₁, hd₀₁, hd₁₀, Matrix.one_mulVec] at hp
-  change 0 ≤ (-w) ⬝ᵥ (-w) + (-w) ⬝ᵥ (K *ᵥ v) +
-    (v ⬝ᵥ (Kᵀ *ᵥ (-w)) + v ⬝ᵥ v) at hp
-  have ht : v ⬝ᵥ (Kᵀ *ᵥ (-w)) = (-w) ⬝ᵥ (K *ᵥ v) := by
-    rw [dotProduct_mulVec, vecMul_transpose, dotProduct_comm]
-  rw [ht, ← show w = K *ᵥ v from rfl, neg_dotProduct, neg_dotProduct, dotProduct_neg,
-    neg_neg] at hp
-  linarith
+  have h := (block_defect_psd hC hdiag i j).dotProduct_mulVec_nonneg v
+  rw [star_trivial, Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub,
+    ← Matrix.mulVec_mulVec, Matrix.dotProduct_transpose_mulVec] at h
+  exact sub_nonneg.mp h
 
 private theorem skew_energy_le_two (K : Local)
     (hskew : Kᵀ = -K) (hc : ∀ v : Vec, (K *ᵥ v) ⬝ᵥ (K *ᵥ v) ≤ v ⬝ᵥ v) :

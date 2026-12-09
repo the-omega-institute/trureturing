@@ -1,4 +1,13 @@
+/- GID: D5/S3/Quantum/Foundation/FlatRealCompositionGram
+   generality: G
+   mirror-B: D5/B/S3/Quantum/Foundation/FlatRealCompositionGram
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Rank-preserving Gram factors of flat real product densities. -/
+
 import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Matrix.Rank
 
 set_option autoImplicit false
@@ -6,7 +15,8 @@ set_option relaxedAutoImplicit false
 
 open Matrix
 
-open scoped MatrixOrder
+open Module
+open scoped MatrixOrder RealInnerProductSpace
 
 namespace D5.S3.Quantum.Foundation.FlatRealCompositionGram
 
@@ -83,7 +93,7 @@ theorem normalized_gram_density_iff {m n r : Type*}
 
 /-- Every flat PSD input has a square Gram coefficient matrix with the product norm
 identity. The coefficient matrix has the same rank as the input density. -/
-theorem exists_square_gram_of_flat {m n : Type*}
+private theorem exists_square_gram_of_flat {m n : Type*}
     [Fintype m] [Fintype n] [Nonempty m] [Nonempty n]
     (B : Matrix (m × n) (m × n) ℝ) (hB : B.PosSemidef)
     (hflat : ∀ (u : m → ℝ) (v : n → ℝ),
@@ -105,5 +115,55 @@ theorem exists_square_gram_of_flat {m n : Type*}
   · intro u v
     rw [← hG, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, hflat, ← mul_assoc,
       mul_inv_cancel₀ hd.ne', one_mul]
+
+/-- The columns of a real matrix have a Gram representation in exactly the rank
+of that matrix, using orthonormal coordinates on its column range. -/
+theorem exists_rank_gram {ι ρ : Type*} [Fintype ι] [Fintype ρ] (G : Matrix ρ ι ℝ) :
+    ∃ H : Matrix (Fin G.rank) ι ℝ, Hᵀ * H = Gᵀ * G := by
+  classical
+  let toEuclidean := (WithLp.linearEquiv 2 ℝ (ρ → ℝ)).symm
+  let W := G.mulVecLin.range.map toEuclidean.toLinearMap
+  have hcard : finrank ℝ W = G.rank :=
+    (Submodule.equivMapOfInjective toEuclidean.toLinearMap toEuclidean.injective
+      G.mulVecLin.range).finrank_eq.symm
+  let basis : OrthonormalBasis (Fin G.rank) ℝ W :=
+    (stdOrthonormalBasis ℝ W).reindex (finCongr hcard)
+  let column (i : ι) : W := ⟨toEuclidean (G.col i), by
+    refine ⟨G.col i, ⟨Pi.single i 1, ?_⟩, rfl⟩
+    exact G.mulVec_single_one i⟩
+  let H : Matrix (Fin G.rank) ι ℝ := fun k i => basis.repr (column i) k
+  refine ⟨H, ?_⟩
+  ext i j
+  have he := basis.repr.inner_map_map (column j) (column i)
+  change ⟪basis.repr (column j), basis.repr (column i)⟫ =
+    ⟪toEuclidean (G.col j), toEuclidean (G.col i)⟫ at he
+  simp only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct] at he
+  simp only [Matrix.mul_apply, Matrix.transpose_apply]
+  exact he
+
+/-- A flat positive semidefinite matrix has an exact Gram representation in its rank,
+with the original product norm identity. -/
+theorem exists_rank_gram_of_flat {m n : Type*}
+    [Fintype m] [Fintype n] [Nonempty m] [Nonempty n]
+    (B : Matrix (m × n) (m × n) ℝ) (hB : B.PosSemidef)
+    (hflat : ∀ (u : m → ℝ) (v : n → ℝ),
+      productVector u v ⬝ᵥ (B *ᵥ productVector u v) =
+        (Fintype.card (m × n) : ℝ)⁻¹ * ((u ⬝ᵥ u) * (v ⬝ᵥ v))) :
+    ∃ H : Matrix (Fin B.rank) (m × n) ℝ,
+      (Fintype.card (m × n) : ℝ) • B = Hᵀ * H ∧ H.rank = B.rank ∧
+      ∀ (u : m → ℝ) (v : n → ℝ),
+        (H *ᵥ productVector u v) ⬝ᵥ (H *ᵥ productVector u v) = (u ⬝ᵥ u) * (v ⬝ᵥ v) := by
+  classical
+  obtain ⟨G, hG, hr, hnorm⟩ := exists_square_gram_of_flat B hB hflat
+  obtain ⟨H, hH⟩ : ∃ H : Matrix (Fin B.rank) (m × n) ℝ, Hᵀ * H = Gᵀ * G := by
+    rw [← hr]
+    exact exists_rank_gram G
+  have hRank : H.rank = G.rank := by
+    rw [← Matrix.rank_transpose_mul_self H, hH, Matrix.rank_transpose_mul_self]
+  refine ⟨H, hG.trans hH.symm, hRank.trans hr, ?_⟩
+  intro u v
+  rw [← Matrix.dotProduct_transpose_mulVec, Matrix.mulVec_mulVec, hH,
+    ← Matrix.mulVec_mulVec, Matrix.dotProduct_transpose_mulVec]
+  exact hnorm u v
 
 end D5.S3.Quantum.Foundation.FlatRealCompositionGram
