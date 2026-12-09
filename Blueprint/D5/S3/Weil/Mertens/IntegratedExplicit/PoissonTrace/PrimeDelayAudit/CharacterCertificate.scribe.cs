@@ -13,7 +13,7 @@ internal sealed class CharacterCertificateDocument : IScribeDocumentDefinition
             H("Soundness of the rational endpoint checker"),
             StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(),
-            Blocks(Paragraph(Text("For any positive integral parameter and any proposed rational bracket, the checker tests dyadic bounds, exponent bounds and two rational sums. The two signs dominate the infinite tail allowance. Continuity supplies a real root strictly inside every accepted bracket."))),
+            Blocks(Paragraph(Text("For an integral parameter and a proposed rational bracket, the checker tests dyadic bounds, exponent bounds and two rational sums. The dyadic bounds force a positive parameter. For every 0 ≤ q < 1 the character series is continuous on the full nonnegative exponent half-line. The two signs dominate the infinite tail allowance, so the intermediate-value theorem supplies a real root strictly inside every accepted bracket."))),
             DescribeRole.Theorem),
         Describe.Lean(
             DescribeId.Create("low-prime-liouville-brackets"),

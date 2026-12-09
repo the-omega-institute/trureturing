@@ -412,13 +412,18 @@ private theorem tail_small {q σ : ℝ} (q0 : 0 ≤ q) (q1 : q ≤ 71/100) (σ0 
 
 /-- If the rational endpoint checker accepts, the actual infinite character
 sum has a real zero strictly inside the checked bracket. -/
-theorem endpoint_checker_root (p : ℕ) (p_pos : 0 < p) (lo hi : ℚ)
+theorem endpoint_checker_root (p : ℕ) (lo hi : ℚ)
     (accepted : checkEndpointBracket p lo hi = true) :
     ∃ σ : ℝ, (lo : ℝ) < σ ∧ σ < (hi : ℝ) ∧
       characterValue (1/Real.sqrt p) σ = 0 := by
   have valid : EndpointBracketValid p lo hi := of_decide_eq_true accepted
   obtain ⟨⟨l0, u1, pl, pu⟩,⟨sL,sOrder,sU⟩,left,right⟩ := valid
   let q := 1/Real.sqrt p
+  have p_pos : 0 < p := by
+    by_contra h
+    have zero : p = 0 := by omega
+    rw [zero] at pu
+    norm_num at pu
   have p0 : (0:ℝ) < p := by exact_mod_cast p_pos
   have l0R : (0:ℝ) ≤ (lowerDyadic p : ℝ) := by exact_mod_cast l0.le
   have u0 : (0:ℝ) ≤ (upperDyadic p : ℝ) := by unfold upperDyadic; push_cast; positivity
@@ -477,7 +482,6 @@ theorem endpoint_checker_root (p : ℕ) (p_pos : 0 < p) (lo hi : ℚ)
 theorem certified_character_root (p : ℕ) (low : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7) :
     ∃ σ : ℝ, (exponentLower p : ℝ) < σ ∧ σ < (exponentUpper p : ℝ) ∧
       characterValue (1/Real.sqrt p) σ = 0 := by
-  have positive : 0 < p := by rcases low with rfl|rfl|rfl|rfl <;> decide
-  exact endpoint_checker_root p positive _ _ (endpoint_sign_certificates p low)
+  exact endpoint_checker_root p _ _ (endpoint_sign_certificates p low)
 
 end D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.PrimeDelayAudit
