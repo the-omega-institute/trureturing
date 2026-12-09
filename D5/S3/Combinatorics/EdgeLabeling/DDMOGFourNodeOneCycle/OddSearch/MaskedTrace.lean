@@ -294,6 +294,10 @@ private meta instance : Lean.ToExpr Split where
   toTypeExpr := Lean.mkConst ``Split
   toExpr s := Lean.mkApp2 (Lean.mkConst ``Split.mk) (Lean.toExpr s.plus) (Lean.toExpr s.minus)
 
+-- The generated list is checked once against secondGroups by the public shard proof.
+scoped macro "known_second_groups " first:term : term =>
+  `(eval% (secondGroups $first))
+
 private theorem rejectCoverCons (x : List Split) (xs : List (List Split)) (first : inspect x = false)
     (rest : xs.any inspect = false) : (x :: xs).any inspect = false := by
   simp [List.any_cons, first, rest]

@@ -19,7 +19,7 @@ namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
 open OrderFour
 
 private def first : Split := ⟨[1, 8], [13]⟩
-private def groups : List Split := secondGroups first
+private def groups : List Split := known_second_groups first
 private def check : Split → Bool := checkSecondBits first
 
 private theorem slice1 : checkSlice groups check 14 0 = false := by
@@ -110,7 +110,8 @@ theorem check15_4_size3_second8 : hasWitness15InFirstGroup 4 3 8 = false := by
   have eq : (secondGroups first).any (checkSecondBits first) =
       (secondGroups first).any (checkSecond first) :=
     List.any_congr rfl (checkSecondBits_eq first)
-  exact eq.symm.trans allGroups
+  rw [← eq, show secondGroups first = groups by rfl]
+  exact allGroups
 
 #print axioms check15_4_size3_second8
 
