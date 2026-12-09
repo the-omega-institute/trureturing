@@ -1,0 +1,391 @@
+{
+  "base": "d0367829bb5c83fe5c877fa6e459d789e72c7156",
+  "retired": "b684aa9a97d8007e8871d5216c72e2d7d427bf6c",
+  "selected": "13675b8856ccb892acbdad396c72aa93255539d2",
+  "selected_tree": "9bf23f2e28dbdf1a21be5cdef444717504bd0b8c",
+  "pattern": "tools/scripts/agent/headroom.sh",
+  "profile": "Meta/tool-source-headroom/mise.toml",
+  "prior_profile": "# Source ec8eb2736bb9b26278617f1de26b71803e516a40\n[tools.\"http:trureturing-tool-headroom\"]\nversion = \"0.1.0-alpha.1.pr.258\"\nbin = \"trureturing-tool-headroom\"\n\n[tools.\"http:trureturing-tool-headroom\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.1.pr.258/trureturing-tool-headroom-linux-aarch64.tar.gz\"\nchecksum = \"sha256:968d180924e10990c7a85792eb7715e19e1072ef7b3f6b01eb274d24ddec7ce3\"\n\n[tools.\"http:trureturing-tool-headroom\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.1.pr.258/trureturing-tool-headroom-linux-x86_64.tar.gz\"\nchecksum = \"sha256:05759bab1f0286e1aaf5fc824079a18e58b51b752a6104cb2c24bcfbc1b00909\"\n\n[tools.\"http:trureturing-tool-headroom\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.1.pr.258/trureturing-tool-headroom-macos-aarch64.tar.gz\"\nchecksum = \"sha256:7c86bc53b20b5980df27d297b150a23fb46017cea5b881752b0ee7e3e118b303\"\n",
+  "pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "script": "dc117baca3767826777cc95de21657dbafeac5f6ecf329b3b4282b1212cce41f",
+  "release": {
+    "source": "19f97caf9a2d6ae91fa3915202a93b417bca2352",
+    "tag": "tool-headroom-v0.1.0-alpha.2.pr.258",
+    "release": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/tool-headroom-v0.1.0-alpha.2.pr.258",
+    "files": {
+      "linux-x86_64": {
+        "asset": "trureturing-tool-headroom-linux-x86_64.tar.gz",
+        "sha256": "e969bfd95352335abb2a3afe0b4bebb0a0d05c731c8673a0f1bbe2884afdf378",
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48004226416/job/147266450981",
+        "archive": "sha256:7be0d37942319996ab8e45c34751c7a621003adeeae2e41554232c26232dbb7f",
+        "comparisons": 68,
+        "proofs": [
+          4
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.2.pr.258/trureturing-tool-headroom-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "asset": "trureturing-tool-headroom-linux-aarch64.tar.gz",
+        "sha256": "bc6c2ceec33428edc1e0c63c03a6a6a85ebe37497c17e3d54cffd7b22050bc89",
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48004226416/job/147266451267",
+        "archive": "sha256:0db1ea44122a8538c493a2d97437fd38740e5f260759c5609de2f05092d5d198",
+        "comparisons": 68,
+        "proofs": [],
+        "download": "https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.2.pr.258/trureturing-tool-headroom-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "asset": "trureturing-tool-headroom-macos-aarch64.tar.gz",
+        "sha256": "198b3d6425bfdad90b81117ac4bbe5d178d8eb66702d835f465ba813b2e94d85",
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48004226416/job/147266451209",
+        "archive": "sha256:386127891f756274bed1de485bca45a4a930a03a8ee924929aaa39e9a1d389c4",
+        "comparisons": 68,
+        "proofs": [
+          4
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.2.pr.258/trureturing-tool-headroom-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48004226416",
+    "repository": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48004226610"
+  },
+  "callers": [
+    "docs/develop/spec/golden-ledger-repo-spec.md"
+  ],
+  "margins": [
+    -1,
+    0,
+    18,
+    19,
+    48,
+    49,
+    50,
+    95,
+    96,
+    97,
+    1000,
+    1001
+  ],
+  "results": {
+    "bundle-213": {
+      "-1": {
+        "exit": 0,
+        "stdout": "106ac09834415a6cd344a399161cda98c58677d8e3d99e51f156e5b2561e5cae",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "0": {
+        "exit": 0,
+        "stdout": "8bb0a477292935e84ee9c2e24499b6c21bdf72723bdbf2e90319f030607fa46c",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "18": {
+        "exit": 0,
+        "stdout": "bb9d818060777db1db3cda5d882c980386ff4aa7a6beb72bbecec4127c719181",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "19": {
+        "exit": 0,
+        "stdout": "d6ea3038946639e21e791895b733310b16c870927d83cfe9928038d65662a236",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "48": {
+        "exit": 0,
+        "stdout": "98c472a9108ca6b745c26b38be209e97a8127de90982c6ed939ae79a3110b25e",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "49": {
+        "exit": 0,
+        "stdout": "7da270bd2d60be8ec464b0ec07b46565623374f8a86c59f5dac8fe0a6539ad39",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "50": {
+        "exit": 0,
+        "stdout": "7eae83ae1b70144cb6165efc840c6eaa322282581c85186f5e8d2d3ec6887ae4",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "95": {
+        "exit": 0,
+        "stdout": "41515e3201ec1db718b7bb1a9eee299165c3a2f0f6cc962ce5f66dbd4e8e35de",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "96": {
+        "exit": 0,
+        "stdout": "a8d66febf5fcb60f3fd865db2c145571ef83c5ad5b3e75ec9cb247da227f182a",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "97": {
+        "exit": 0,
+        "stdout": "cf43dada07511873a65d3298425c54a40873e94d762941b5d8424a13c7bcda3c",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "1000": {
+        "exit": 0,
+        "stdout": "3ae395f375ea2593fdc681bbb982400ff2695edb67f57cdf91306d6b541756b9",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "1001": {
+        "exit": 0,
+        "stdout": "69666412f8ec134bdbb479d36b6a26d92bad4d3a4bb74b36fade0041bf3bb42f",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "candidate": {
+      "-1": {
+        "exit": 0,
+        "stdout": "106ac09834415a6cd344a399161cda98c58677d8e3d99e51f156e5b2561e5cae",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "0": {
+        "exit": 0,
+        "stdout": "8bb0a477292935e84ee9c2e24499b6c21bdf72723bdbf2e90319f030607fa46c",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "18": {
+        "exit": 0,
+        "stdout": "bb9d818060777db1db3cda5d882c980386ff4aa7a6beb72bbecec4127c719181",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "19": {
+        "exit": 0,
+        "stdout": "d6ea3038946639e21e791895b733310b16c870927d83cfe9928038d65662a236",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "48": {
+        "exit": 0,
+        "stdout": "98c472a9108ca6b745c26b38be209e97a8127de90982c6ed939ae79a3110b25e",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "49": {
+        "exit": 0,
+        "stdout": "7da270bd2d60be8ec464b0ec07b46565623374f8a86c59f5dac8fe0a6539ad39",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "50": {
+        "exit": 0,
+        "stdout": "7eae83ae1b70144cb6165efc840c6eaa322282581c85186f5e8d2d3ec6887ae4",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "95": {
+        "exit": 0,
+        "stdout": "41515e3201ec1db718b7bb1a9eee299165c3a2f0f6cc962ce5f66dbd4e8e35de",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "96": {
+        "exit": 0,
+        "stdout": "a8d66febf5fcb60f3fd865db2c145571ef83c5ad5b3e75ec9cb247da227f182a",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "97": {
+        "exit": 0,
+        "stdout": "cf43dada07511873a65d3298425c54a40873e94d762941b5d8424a13c7bcda3c",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "1000": {
+        "exit": 0,
+        "stdout": "3ae395f375ea2593fdc681bbb982400ff2695edb67f57cdf91306d6b541756b9",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "1001": {
+        "exit": 0,
+        "stdout": "69666412f8ec134bdbb479d36b6a26d92bad4d3a4bb74b36fade0041bf3bb42f",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "retired": {
+      "-1": {
+        "exit": 0,
+        "stdout": "106ac09834415a6cd344a399161cda98c58677d8e3d99e51f156e5b2561e5cae",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "0": {
+        "exit": 0,
+        "stdout": "8bb0a477292935e84ee9c2e24499b6c21bdf72723bdbf2e90319f030607fa46c",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "18": {
+        "exit": 0,
+        "stdout": "bb9d818060777db1db3cda5d882c980386ff4aa7a6beb72bbecec4127c719181",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "19": {
+        "exit": 0,
+        "stdout": "d6ea3038946639e21e791895b733310b16c870927d83cfe9928038d65662a236",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "48": {
+        "exit": 0,
+        "stdout": "98c472a9108ca6b745c26b38be209e97a8127de90982c6ed939ae79a3110b25e",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "49": {
+        "exit": 0,
+        "stdout": "7da270bd2d60be8ec464b0ec07b46565623374f8a86c59f5dac8fe0a6539ad39",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "50": {
+        "exit": 0,
+        "stdout": "7eae83ae1b70144cb6165efc840c6eaa322282581c85186f5e8d2d3ec6887ae4",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "95": {
+        "exit": 0,
+        "stdout": "41515e3201ec1db718b7bb1a9eee299165c3a2f0f6cc962ce5f66dbd4e8e35de",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "96": {
+        "exit": 0,
+        "stdout": "a8d66febf5fcb60f3fd865db2c145571ef83c5ad5b3e75ec9cb247da227f182a",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "97": {
+        "exit": 0,
+        "stdout": "cf43dada07511873a65d3298425c54a40873e94d762941b5d8424a13c7bcda3c",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "1000": {
+        "exit": 0,
+        "stdout": "3ae395f375ea2593fdc681bbb982400ff2695edb67f57cdf91306d6b541756b9",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "1001": {
+        "exit": 0,
+        "stdout": "69666412f8ec134bdbb479d36b6a26d92bad4d3a4bb74b36fade0041bf3bb42f",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "prior": {
+      "-1": {
+        "exit": 2,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "168bb78ef4d99588d86f59ea0fe84e01bf084ceadf4ec8db28cae2590e4423cb"
+      },
+      "0": {
+        "exit": 2,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "168bb78ef4d99588d86f59ea0fe84e01bf084ceadf4ec8db28cae2590e4423cb"
+      },
+      "18": {
+        "exit": 2,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "168bb78ef4d99588d86f59ea0fe84e01bf084ceadf4ec8db28cae2590e4423cb"
+      },
+      "19": {
+        "exit": 2,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "168bb78ef4d99588d86f59ea0fe84e01bf084ceadf4ec8db28cae2590e4423cb"
+      },
+      "48": {
+        "exit": 2,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "168bb78ef4d99588d86f59ea0fe84e01bf084ceadf4ec8db28cae2590e4423cb"
+      },
+      "49": {
+        "exit": 2,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "168bb78ef4d99588d86f59ea0fe84e01bf084ceadf4ec8db28cae2590e4423cb"
+      },
+      "50": {
+        "exit": 2,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "168bb78ef4d99588d86f59ea0fe84e01bf084ceadf4ec8db28cae2590e4423cb"
+      },
+      "95": {
+        "exit": 2,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "168bb78ef4d99588d86f59ea0fe84e01bf084ceadf4ec8db28cae2590e4423cb"
+      },
+      "96": {
+        "exit": 2,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "168bb78ef4d99588d86f59ea0fe84e01bf084ceadf4ec8db28cae2590e4423cb"
+      },
+      "97": {
+        "exit": 2,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "168bb78ef4d99588d86f59ea0fe84e01bf084ceadf4ec8db28cae2590e4423cb"
+      },
+      "1000": {
+        "exit": 2,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "168bb78ef4d99588d86f59ea0fe84e01bf084ceadf4ec8db28cae2590e4423cb"
+      },
+      "1001": {
+        "exit": 2,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "168bb78ef4d99588d86f59ea0fe84e01bf084ceadf4ec8db28cae2590e4423cb"
+      }
+    }
+  },
+  "prior_release": {
+    "source": "ec8eb2736bb9b26278617f1de26b71803e516a40",
+    "tag": "tool-headroom-v0.1.0-alpha.1.pr.258",
+    "release": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/tool-headroom-v0.1.0-alpha.1.pr.258",
+    "files": {
+      "linux-x86_64": {
+        "asset": "trureturing-tool-headroom-linux-x86_64.tar.gz",
+        "sha256": "05759bab1f0286e1aaf5fc824079a18e58b51b752a6104cb2c24bcfbc1b00909",
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47994450618/job/147234290186",
+        "archive": "sha256:dd98724d1be2a2cf8a9a7f74e33480e27921b0f29ad07da2816865d8ec2c1ff4",
+        "comparisons": 68,
+        "proofs": [
+          4
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.1.pr.258/trureturing-tool-headroom-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "asset": "trureturing-tool-headroom-linux-aarch64.tar.gz",
+        "sha256": "968d180924e10990c7a85792eb7715e19e1072ef7b3f6b01eb274d24ddec7ce3",
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47994450618/job/147234290510",
+        "archive": "sha256:d07be158e388f84f91a24a0558a1729b1ca30fc35e7cf2d4f7f40147224abac0",
+        "comparisons": 68,
+        "proofs": [],
+        "download": "https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.1.pr.258/trureturing-tool-headroom-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "asset": "trureturing-tool-headroom-macos-aarch64.tar.gz",
+        "sha256": "7c86bc53b20b5980df27d297b150a23fb46017cea5b881752b0ee7e3e118b303",
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47994450618/job/147234289892",
+        "archive": "sha256:bda6b6fda7a1019b9f05fc731190ec86ba51ceecb49d4ff802a8189c966d9e9a",
+        "comparisons": 68,
+        "proofs": [
+          4
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.1.pr.258/trureturing-tool-headroom-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47994450618",
+    "repository": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47994450402"
+  },
+  "selected_profile": "# Source 19f97caf9a2d6ae91fa3915202a93b417bca2352\n[tools.\"http:trureturing-tool-headroom\"]\nversion = \"0.1.0-alpha.2.pr.258\"\nbin = \"trureturing-tool-headroom\"\n\n[tools.\"http:trureturing-tool-headroom\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.2.pr.258/trureturing-tool-headroom-linux-aarch64.tar.gz\"\nchecksum = \"sha256:bc6c2ceec33428edc1e0c63c03a6a6a85ebe37497c17e3d54cffd7b22050bc89\"\n\n[tools.\"http:trureturing-tool-headroom\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.2.pr.258/trureturing-tool-headroom-linux-x86_64.tar.gz\"\nchecksum = \"sha256:e969bfd95352335abb2a3afe0b4bebb0a0d05c731c8673a0f1bbe2884afdf378\"\n\n[tools.\"http:trureturing-tool-headroom\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/tool-headroom-v0.1.0-alpha.2.pr.258/trureturing-tool-headroom-macos-aarch64.tar.gz\"\nchecksum = \"sha256:198b3d6425bfdad90b81117ac4bbe5d178d8eb66702d835f465ba813b2e94d85\"\n",
+  "projection": {
+    "schema": 1,
+    "source": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "path": "Meta/headroom-input.rows.json",
+    "sha256": "168427ff738ae4d7c9ca0ea086a6201a6aeba65d1cac25ed4e0c2d556d475adf",
+    "archive_sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0"
+  },
+  "base_projection": {
+    "schema": 1,
+    "source": "ae0a5e284599a346f13c5322746dcb4fe832145b",
+    "path": "Meta/headroom-input.rows.json",
+    "sha256": "e15854aec967a51768e6470fe2ecfe3b6300ec34c7a1cc4da8b43b5ef76d6ae0",
+    "archive_sha256": "0e9dee83bcc8a134be601e34d3eb8ad2df94bbf68c206de55a52f442e4205b52"
+  },
+  "binary": {
+    "current": {
+      "linux-x86_64": "0f9f1d58a0b6fb2f3aefcc8792fa3b313918f162b6a1ac82682a31e0e0282c8a",
+      "linux-aarch64": "451f72ba22b2ceda83faffb9905d020617992e512c651dabf76f8fa37d84a69c",
+      "macos-aarch64": "b91fe90c3f348e0fdabdf34cc181185c6e075aa9ac0176047d00aa61153733b3"
+    },
+    "prior": {
+      "linux-x86_64": "568b589c1fb6925336249d76f21cea4d244207918bce178b3e01d6a10751622c",
+      "linux-aarch64": "68596a87bd054a7986cd623144ee5a4c2a5e119cc484a14e46f1e8d82b43cd4a",
+      "macos-aarch64": "a5a933fa15de9600f3959c13051108252b3e41c6e3f4d442eaf8e27af6ff5efe"
+    }
+  },
+  "adoption": "https://github.com/the-omega-institute/trureturing/actions/runs/48013666434/job/147299530436"
+}
