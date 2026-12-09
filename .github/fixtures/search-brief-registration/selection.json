@@ -1,0 +1,86 @@
+{
+  "base": "b3326b88faf1adab44719eb382588f3d5ccb00ef",
+  "pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "pattern": "tools/scripts/agent/openproblem/render-search-brief.sh",
+  "previous": {
+    "base": "b3326b88faf1adab44719eb382588f3d5ccb00ef",
+    "retired": "f7438af138c2a41cd9591eb7c815b31d0c9a579d",
+    "tree": "f0e9dfec680b7e85e08d1ae9ade3ab0149cec1d8"
+  },
+  "binding": {
+    "base": "b3326b88faf1adab44719eb382588f3d5ccb00ef",
+    "retired": "13f50fa51dde210655c4c3071e4c0e48772f9425",
+    "tree": "a8c6f8388b87e947b72299617e9d2c7a3d07d9de"
+  },
+  "brief": {
+    "retired": "13f50fa51dde210655c4c3071e4c0e48772f9425",
+    "base": "b3326b88faf1adab44719eb382588f3d5ccb00ef",
+    "ordinary_head": "ece2ad414f4c4ed19a8b2a9dd8c3f8840509558c",
+    "inputs": {
+      ".config/mise/conf.d/search-brief.toml": "327bf1f70ef9e8923acdc908b0736b8d3fb494067abcb4570cbfac9b0b9ce8d8",
+      "CLAUDE.md": "542c13bbc09ba89b19bfca8f9f4b3472075f64f14f3c225ce990b1a3541a1364",
+      "skills/autonomous-research/SKILL.md": "cff144134fbcf40e0ce84607ff76705920d7c1df2ad10ce2d22c7ceba4072467"
+    },
+    "platforms": {
+      "macos-26": {
+        "artifact": 16180164105,
+        "digest": "sha256:c0863e87645c19dd695890f165a051c49dc558c8350ed49a89872c433712c620"
+      },
+      "ubuntu-24.04-arm": {
+        "artifact": 16179408001,
+        "digest": "sha256:1c60357c9139e3a80580e2142488cfcee3415e2c9511ee01df05ff3b80deb0db"
+      }
+    }
+  },
+  "historical_inputs": {
+    "tools/scripts/agent/openproblem/render-search-brief.sh": "c2d8ccbd55f1577427cac25114ba8607d600bcabfd3d4663b2e305b421440735",
+    "tools/scripts/agent/openproblem/templates/search-brief.md": "a7e2bab8f22b60d7668c022f8843b636446e07926f31e7603639619e62e780f1",
+    "tools/scripts/agent/openproblem/templates/search-brief-quick.md": "30b0dbc96069326d6a5a8cd05f2717d2aa14619c786ca5e23abccfe60dae1363",
+    "tools/scripts/agent/openproblem/briefgen/selftest.py": "30fa19ddf396d389b47d81e2d0a5142a229293fc797cedb56504d53f3342b4e1",
+    "tools/scripts/agent/openproblem/briefgen/codex_search.py": "4deeb5b84423ef11f7091996434c2c35724daa7bea30587a645113d8b07779ea",
+    "tools/scripts/agent/openproblem/briefgen/testdata/golden.json": "1b9d1e15565cc66a5bd09475ad373fb10256efbe520b6bad5a2eb62f71a7a271"
+  },
+  "historical_checks": {
+    "golden": {
+      "exit": 0,
+      "stdout": "BRIEF_SELFTEST tool=render-search-brief.sh failed=0\n",
+      "stderr": ""
+    },
+    "usage": {
+      "exit": 10,
+      "stdout": "",
+      "stderr": "usage: render-search-brief.sh SEAT_ID OUT [deep|quick] [WINDOW]\n"
+    },
+    "unknown-track": {
+      "exit": 13,
+      "stdout": "",
+      "stderr": "render-search-brief: TRACK must be deep or quick, got 'other'\n"
+    },
+    "deep-window": {
+      "exit": 13,
+      "stdout": "",
+      "stderr": "render-search-brief: WINDOW applies only to the quick track\n"
+    },
+    "invalid-window": {
+      "exit": 13,
+      "stdout": "",
+      "stderr": "render-search-brief: WINDOW must be YYMM or YYMM-YYMM, got 'not-a-month'\n"
+    },
+    "withdrawn": {
+      "exit": 127,
+      "stdout": "",
+      "stderr": "/bin/bash: tools/scripts/agent/openproblem/render-search-brief.sh: No such file or directory\n"
+    },
+    "restored": {
+      "exit": 0,
+      "stdout": "BRIEF_SELFTEST tool=render-search-brief.sh failed=0\n",
+      "stderr": ""
+    }
+  },
+  "legacy_sha256": "c2d8ccbd55f1577427cac25114ba8607d600bcabfd3d4663b2e305b421440735"
+}
