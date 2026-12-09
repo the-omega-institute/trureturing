@@ -1,0 +1,594 @@
+{
+  "base": "d0367829bb5c83fe5c877fa6e459d789e72c7156",
+  "retired": "b684aa9a97d8007e8871d5216c72e2d7d427bf6c",
+  "selected": "daff215270574547aebdacb7388d50439e1a2456",
+  "selected_tree": "57b2f290c17886a9537142d61605b63c1d4842a1",
+  "pattern": "tools/scripts/agent/selfaudit.sh",
+  "profile": ".config/mise/conf.d/transcript-selfaudit.toml",
+  "prior_profile": "# Source 605980cd15619608683f4926309512c1384cc727\n[tools.\"http:trureturing-transcript-selfaudit\"]\nversion = \"0.1.0-alpha.1.pr.285\"\nbin = \"trureturing-transcript-selfaudit\"\n\n[tools.\"http:trureturing-transcript-selfaudit\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.1.pr.285/trureturing-transcript-selfaudit-linux-aarch64.tar.gz\"\nchecksum = \"sha256:91eca9d81b3dd99ab57939efdd9fafcd5f8f4a04a78c6f86c03fdbd5da7d68f5\"\n\n[tools.\"http:trureturing-transcript-selfaudit\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.1.pr.285/trureturing-transcript-selfaudit-linux-x86_64.tar.gz\"\nchecksum = \"sha256:52609a6ff4912b5e073df9c03303e2a22d9127adf00dc874b5f3f2ec3cd89382\"\n\n[tools.\"http:trureturing-transcript-selfaudit\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.1.pr.285/trureturing-transcript-selfaudit-macos-aarch64.tar.gz\"\nchecksum = \"sha256:1d3dfe9a3deb1a34102df86807e8258af5c560a9e891856d33e7788fae02c6b3\"\n",
+  "pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "script": "313068d2e25587ad4963a11e993058d7959d7772226546d11303c488f46b8490",
+  "release": {
+    "source": "7e345d177807549933ef45cc110e65040cdedd3c",
+    "tag": "transcript-selfaudit-v0.1.0-alpha.2.pr.288",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/transcript-selfaudit-v0.1.0-alpha.2.pr.288",
+    "files": {
+      "linux-x86_64": {
+        "name": "trureturing-transcript-selfaudit-linux-x86_64.tar.gz",
+        "sha256": "fff714de0689bbbbb14e89bc258db3baa8593d228e162efdf9331beae472b43f",
+        "binary": "267d7a8bd39ba6e50c8dd0af82fd06f0876f5b0a04f4bc0dd683d4a0e215b7a3",
+        "artifact": 16172028980,
+        "zip_digest": "sha256:30aa3ef1a99ad94da2142c71a55fbdee6116bf06ba4b6cb04aaa0082ed5574ce",
+        "proofs": 4,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48070939863/job/147493302208",
+        "url": "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.2.pr.288/trureturing-transcript-selfaudit-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "name": "trureturing-transcript-selfaudit-linux-aarch64.tar.gz",
+        "sha256": "d136473cbad1515b86b2c68236177707e880422218478256b653ff4d6d248582",
+        "binary": "d04e83b73c5fce8b12829fb3368875b75848a7dd3b12bcf0cd637ea18061ea8c",
+        "artifact": 16172422977,
+        "zip_digest": "sha256:4e1888fe2b7997729915bc63701e7382c1ae57ef09586661dc9b40cd37f819e3",
+        "proofs": 0,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48070939863/job/147493301900",
+        "url": "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.2.pr.288/trureturing-transcript-selfaudit-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "name": "trureturing-transcript-selfaudit-macos-aarch64.tar.gz",
+        "sha256": "90731e659463b5d0b1f0dcf9865586dbf374b185ce10c5af253f945c2c44fc3c",
+        "binary": "bc9991d4b5c9e2b12b4a8d794cf3a6fb87f84ca8e5c55f55a10f1722cb12c3af",
+        "artifact": 16171854561,
+        "zip_digest": "sha256:1c327f296f24f4a36a763ed9f557fb6e3e46d068bc3a09cf9bbe5c799da452c2",
+        "proofs": 4,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48070939863/job/147493302391",
+        "url": "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.2.pr.288/trureturing-transcript-selfaudit-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48070939863",
+    "repository": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48070939789"
+  },
+  "callers": [
+    "CLAUDE.md"
+  ],
+  "cases": {
+    "\u771fii \u524d\u53f0\u957f\u4efb\u52a1": {
+      "command": "make lean-report > x.log",
+      "background": false
+    },
+    "\u771fii \u524d\u53f0 dotnet test": {
+      "command": "cd t && dotnet test proj.csproj",
+      "background": false
+    },
+    "\u771fi  \u5c3e\u968f&\u65e0wait": {
+      "command": "bash seat.sh dispatch a b > x.log &",
+      "background": false
+    },
+    "\u5408\u6cd5 &+wait": {
+      "command": "for x in 1 2; do run $x & done; wait",
+      "background": false
+    },
+    "\u8d1f \u540e\u53f0\u957f\u4efb\u52a1": {
+      "command": "make lean-report > x.log",
+      "background": true
+    },
+    "\u8d1f \u5f15\u53f7\u5185(grep\u6a21\u5f0f)": {
+      "command": "grep -n 'x\\|make lean' ci.yml",
+      "background": false
+    },
+    "\u8d1f \u5f15\u53f7\u5185(\u547d\u4ee4\u4f4d\u7f6e)": {
+      "command": "echo \"step 1; make lean; step 2\"",
+      "background": false
+    },
+    "\u771fii \u524d\u53f0 oracle \u63d0\u95ee": {
+      "command": "python3 tools/scripts/agent/nyx/nyx.py ask b.md a.txt",
+      "background": false
+    },
+    "\u8d1f --help \u4e0d\u662f\u957f\u4efb\u52a1": {
+      "command": "python3 tools/scripts/agent/nyx/nyx.py ask --help 2>&1 | head -3",
+      "background": false
+    },
+    "\u771fii \u524d\u53f0\u5386\u53f2 worker": {
+      "command": "python3 -u /run/run-oracle-worker.py input",
+      "background": false
+    },
+    "\u771fii \u524d\u53f0 mise broker": {
+      "command": "cd \"main checkout\" && mise --quiet exec http:trureturing-nyx-broker -- trureturing-nyx-broker ask \"brief file\" \"result file\" > log",
+      "background": false
+    },
+    "\u771fii \u524d\u53f0 native broker": {
+      "command": "/installed/trureturing-nyx-broker ask brief out",
+      "background": false
+    },
+    "\u8d1f mise \u540e\u53f0\u4efb\u52a1": {
+      "command": "mise --quiet exec http:trureturing-nyx-broker -- trureturing-nyx-broker ask b a",
+      "background": true
+    },
+    "\u8d1f mise broker \u5e2e\u52a9": {
+      "command": "mise --quiet exec http:trureturing-nyx-broker -- trureturing-nyx-broker ask '--help' 2>&1 | head",
+      "background": false
+    },
+    "\u8d1f mise broker pools": {
+      "command": "mise --quiet exec http:trureturing-nyx-broker -- trureturing-nyx-broker pools",
+      "background": false
+    },
+    "\u8d1f broker \u53ea\u662f\u53c2\u6570": {
+      "command": "mise --quiet exec http:trureturing-nyx-broker -- echo trureturing-nyx-broker ask b a",
+      "background": false
+    },
+    "\u8d1f \u5386\u53f2 broker \u53ea\u662f\u53c2\u6570": {
+      "command": "python3 wrapper.py tools/scripts/agent/nyx/nyx.py ask b a",
+      "background": false
+    },
+    "\u8d1f \u5f15\u53f7\u5185 mise \u547d\u4ee4": {
+      "command": "echo 'mise --quiet exec http:trureturing-nyx-broker -- trureturing-nyx-broker ask b a'",
+      "background": false
+    },
+    "\u8d1f \u5f15\u53f7\u5185(py -c\u4f53)": {
+      "command": "python3 -c \"x=1; make test\"",
+      "background": false
+    },
+    "\u771fiii sleep \u540e\u8bfb\u4efb\u52a1\u8f93\u51fa": {
+      "command": "sleep 90; cat /tmp/p/tasks/babc.output",
+      "background": false
+    },
+    "\u771fiii until \u8f6e\u8be2\u4efb\u52a1\u8f93\u51fa": {
+      "command": "until [ -s /tmp/p/tasks/bq.output ]; do sleep 5; done",
+      "background": false
+    },
+    "\u8d1fiii \u901a\u77e5\u540e\u5355\u6b21\u8bfb": {
+      "command": "cat /tmp/p/tasks/babc.output",
+      "background": false
+    },
+    "\u8d1fiii \u53easleep\u4e0d\u78b0\u4efb\u52a1": {
+      "command": "sleep 300; gh pr view 123",
+      "background": false
+    },
+    "\u8d1fiii \u521b\u5efa\u540e\u53f0\u4f5c\u4e1a": {
+      "command": "make lean-report > /tmp/p/tasks/b.output",
+      "background": true
+    }
+  },
+  "results": {
+    "bundle-213": {
+      "case-01": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "863387f5c549f1facaaeaccb512d4a3553e06a661f670e25ff3e26362b95d4b3"
+      },
+      "latest": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "863387f5c549f1facaaeaccb512d4a3553e06a661f670e25ff3e26362b95d4b3"
+      },
+      "case-02": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "936c70d61104532b3dc815c5f4327753849acbac8f592caa3d38d9ddb5936be3"
+      },
+      "case-03": {
+        "exit": 0,
+        "stdout": "8f1624ec83daafdb92eb0e712716270e19e4697221ccf949108f4cd46b3a2829",
+        "stderr": "b8d8f2d3e62c90bb68efa63a27a06873e262e33fb305ce82c467865e6ad46274"
+      },
+      "case-04": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-05": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-06": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-07": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-08": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "41160c1ac22c7c2b4e46d1a091422b84525c1624077ad9c509f370525c148a09"
+      },
+      "case-09": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-10": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "3a1370f3a160b4094b1d0bc3576579f4e9065ae30caeee1e35a2d2956759e6e1"
+      },
+      "case-11": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-12": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-13": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-14": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-15": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-16": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-17": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "e0ec92f5a74841e9998525b1e56921ad85322b75904d6087e4dc27798b37ceac"
+      },
+      "case-18": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-19": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-20": {
+        "exit": 0,
+        "stdout": "4bb85ac16f3d0ad53691f0b03f22f75b881c35ee31ccf936bbf331b1690dcbf3",
+        "stderr": "f89d46e83f9cfdef1398f8ad4504fe137634b383962a6074ec8f8778ede828b6"
+      },
+      "case-21": {
+        "exit": 0,
+        "stdout": "4bb85ac16f3d0ad53691f0b03f22f75b881c35ee31ccf936bbf331b1690dcbf3",
+        "stderr": "e6650b02af43e07e6e89d491bfc5d58db6761bb8299cc14bc6272a3c7bb2121c"
+      },
+      "case-22": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-23": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-24": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "selftest": {
+        "exit": 0,
+        "stdout": "f90094556f17dfe8cff3919dc3ecaab2d457070ee14ca2bbe3a664ec0a11931a",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "prior": {
+      "case-01": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "863387f5c549f1facaaeaccb512d4a3553e06a661f670e25ff3e26362b95d4b3"
+      },
+      "latest": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "863387f5c549f1facaaeaccb512d4a3553e06a661f670e25ff3e26362b95d4b3"
+      },
+      "case-02": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "936c70d61104532b3dc815c5f4327753849acbac8f592caa3d38d9ddb5936be3"
+      },
+      "case-03": {
+        "exit": 0,
+        "stdout": "8f1624ec83daafdb92eb0e712716270e19e4697221ccf949108f4cd46b3a2829",
+        "stderr": "b8d8f2d3e62c90bb68efa63a27a06873e262e33fb305ce82c467865e6ad46274"
+      },
+      "case-04": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-05": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-06": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-07": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-08": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "41160c1ac22c7c2b4e46d1a091422b84525c1624077ad9c509f370525c148a09"
+      },
+      "case-09": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-10": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "3a1370f3a160b4094b1d0bc3576579f4e9065ae30caeee1e35a2d2956759e6e1"
+      },
+      "case-11": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-12": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-13": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-14": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-15": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-16": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-17": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "e0ec92f5a74841e9998525b1e56921ad85322b75904d6087e4dc27798b37ceac"
+      },
+      "case-18": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-19": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-20": {
+        "exit": 0,
+        "stdout": "4bb85ac16f3d0ad53691f0b03f22f75b881c35ee31ccf936bbf331b1690dcbf3",
+        "stderr": "f89d46e83f9cfdef1398f8ad4504fe137634b383962a6074ec8f8778ede828b6"
+      },
+      "case-21": {
+        "exit": 0,
+        "stdout": "4bb85ac16f3d0ad53691f0b03f22f75b881c35ee31ccf936bbf331b1690dcbf3",
+        "stderr": "e6650b02af43e07e6e89d491bfc5d58db6761bb8299cc14bc6272a3c7bb2121c"
+      },
+      "case-22": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-23": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-24": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "selftest": {
+        "exit": 0,
+        "stdout": "f90094556f17dfe8cff3919dc3ecaab2d457070ee14ca2bbe3a664ec0a11931a",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "current": {
+      "case-01": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "863387f5c549f1facaaeaccb512d4a3553e06a661f670e25ff3e26362b95d4b3"
+      },
+      "latest": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "863387f5c549f1facaaeaccb512d4a3553e06a661f670e25ff3e26362b95d4b3"
+      },
+      "case-02": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "936c70d61104532b3dc815c5f4327753849acbac8f592caa3d38d9ddb5936be3"
+      },
+      "case-03": {
+        "exit": 0,
+        "stdout": "8f1624ec83daafdb92eb0e712716270e19e4697221ccf949108f4cd46b3a2829",
+        "stderr": "b8d8f2d3e62c90bb68efa63a27a06873e262e33fb305ce82c467865e6ad46274"
+      },
+      "case-04": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-05": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-06": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-07": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-08": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "41160c1ac22c7c2b4e46d1a091422b84525c1624077ad9c509f370525c148a09"
+      },
+      "case-09": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-10": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "3a1370f3a160b4094b1d0bc3576579f4e9065ae30caeee1e35a2d2956759e6e1"
+      },
+      "case-11": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "7b5463fd6c2ec5bd23ad93e20712eea92161964b6aaa60f1eacfc9a13d0fbc59"
+      },
+      "case-12": {
+        "exit": 0,
+        "stdout": "e269369eb541e8e5a6e4b09bd8866b72ccdb1732f3314088410f58b6995323d5",
+        "stderr": "9c21fd344c9734b3946efb2d7beb6f9fe8cf85998a0441f79d26f6e104a8e05a"
+      },
+      "case-13": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-14": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-15": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-16": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-17": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-18": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-19": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-20": {
+        "exit": 0,
+        "stdout": "4bb85ac16f3d0ad53691f0b03f22f75b881c35ee31ccf936bbf331b1690dcbf3",
+        "stderr": "f89d46e83f9cfdef1398f8ad4504fe137634b383962a6074ec8f8778ede828b6"
+      },
+      "case-21": {
+        "exit": 0,
+        "stdout": "4bb85ac16f3d0ad53691f0b03f22f75b881c35ee31ccf936bbf331b1690dcbf3",
+        "stderr": "e6650b02af43e07e6e89d491bfc5d58db6761bb8299cc14bc6272a3c7bb2121c"
+      },
+      "case-22": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-23": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "case-24": {
+        "exit": 0,
+        "stdout": "21ed4019324ea5a814022d267522675400646cd0b7d4fabf87bc6b3ef3a596ea",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "selftest": {
+        "exit": 0,
+        "stdout": "8131e9088efd4bbc0ea643f0055e607aae7fc271e65c55d9382c585245083f71",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "prior_release": {
+    "source": "605980cd15619608683f4926309512c1384cc727",
+    "tag": "transcript-selfaudit-v0.1.0-alpha.1.pr.285",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/transcript-selfaudit-v0.1.0-alpha.1.pr.285",
+    "files": {
+      "linux-x86_64": {
+        "name": "trureturing-transcript-selfaudit-linux-x86_64.tar.gz",
+        "sha256": "52609a6ff4912b5e073df9c03303e2a22d9127adf00dc874b5f3f2ec3cd89382",
+        "binary": "3f4654f4efb66e99210e48815c61ee4d38422a422c9eb9ed733cb4bb32b615c4",
+        "artifact": 16168961619,
+        "zip_digest": "sha256:836d034fc90c43f90c387d19c7eca99124eb3730e19e319d12a097a94a59e68e",
+        "proofs": 4,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48063613363/job/147467783098",
+        "url": "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.1.pr.285/trureturing-transcript-selfaudit-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "name": "trureturing-transcript-selfaudit-linux-aarch64.tar.gz",
+        "sha256": "91eca9d81b3dd99ab57939efdd9fafcd5f8f4a04a78c6f86c03fdbd5da7d68f5",
+        "binary": "1bc515bc05623a9627a90585267728cd05c800359cdfde9f14033049a67d76f4",
+        "artifact": 16169031396,
+        "zip_digest": "sha256:64b2ff7e2712a8f2c4d75daff208f29c82e56a4567e6a03c8c4309696c85d574",
+        "proofs": 0,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48063613363/job/147467782568",
+        "url": "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.1.pr.285/trureturing-transcript-selfaudit-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "name": "trureturing-transcript-selfaudit-macos-aarch64.tar.gz",
+        "sha256": "1d3dfe9a3deb1a34102df86807e8258af5c560a9e891856d33e7788fae02c6b3",
+        "binary": "c5bb862bb7890ea96e42bf2ea74d05cd7ff9706d0503268a7fa3324ed1bdd651",
+        "artifact": 16168507907,
+        "zip_digest": "sha256:26df6e83a59d483527ed571781453c191db2c2541aba5a102624c6ee10c153ef",
+        "proofs": 4,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48063613363/job/147467783018",
+        "url": "https://github.com/the-omega-institute/trureturing-tools/releases/download/transcript-selfaudit-v0.1.0-alpha.1.pr.285/trureturing-transcript-selfaudit-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48063613363",
+    "repository": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48063612958"
+  },
+  "adoption": "https://github.com/the-omega-institute/trureturing/actions/runs/48077888952/job/147520713668"
+}
