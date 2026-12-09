@@ -15,11 +15,9 @@ open KleinOctantBlockCut
 variable {m : ℕ}
 
 open scoped Classical in
-/-- Other coordinates of a mixed input can come from any interleaving. -/
-theorem port_width {h w : ℕ} (c : Fin m) (join : Chain m → Chain m → Arrays m)
+private theorem root_width {h w : ℕ} (join : Chain m → Chain m → Arrays m)
     (same : ∀ f, join f f=read f)
-    (left : ∀ f g, join f g c.castSucc (slack 47)=(f c.castSucc (slack 47)).1)
-    (right : ∀ f g, join f g c.succ (coord 0 2)=(g c.succ (coord 0 2)).1)
+    (collision : ∀ f g, fits f → fits g → projects (join f g) → (mass (f 0)).1=(mass (g 0)).1)
     (L : Chain m → Fin w → ℚ) (R : Fin w → Chain m → ℚ)
     (fac : ∀ f g, fits f → onGrid (KleinOctantOrderSpectrum.denominator m h) f →
       fits g → onGrid (KleinOctantOrderSpectrum.denominator m h) g →
@@ -32,11 +30,8 @@ theorem port_width {h w : ℕ} (c : Fin m) (join : Chain m → Chain m → Array
   choose f hf gr root using yes
   have accept (i j : Fin N) : projects (join (f i) (f j)) ↔ i=j := by
     constructor
-    · rintro ⟨q,ok,eq⟩
-      have pair := congrArg Prod.fst (ok.2.1 c)
-      change (q c.castSucc (slack 47)).1+(q c.succ (coord 0 2)).1=1 at pair
-      rw [eq,eq,left,right] at pair
-      have e := glue_collision c (hf i) (hf j) pair
+    · intro ok
+      have e := collision (f i) (f j) (hf i) (hf j) ok
       have sameK : (k i:ℚ)=(k j:ℚ) := by rw [←root,←root,e]
       have si : k i=k j := by exact_mod_cast sameK
       apply Fin.ext
@@ -52,6 +47,47 @@ theorem port_width {h w : ℕ} (c : Fin m) (join : Chain m → Chain m → Array
       using fac (f i) (f j) (hf i) (gr i) (hf j) (gr j)
   simpa only [←eq,Matrix.rank_one,Fintype.card_fin,N] using
     ((Matrix.rank_mul_le_left a b).trans a.rank_le_card_width)
+
+open scoped Classical in
+/-- Other coordinates of a mixed input can come from any interleaving. -/
+theorem port_width {h w : ℕ} (c : Fin m) (join : Chain m → Chain m → Arrays m)
+    (same : ∀ f, join f f=read f)
+    (left : ∀ f g, join f g c.castSucc (slack 47)=(f c.castSucc (slack 47)).1)
+    (right : ∀ f g, join f g c.succ (coord 0 2)=(g c.succ (coord 0 2)).1)
+    (L : Chain m → Fin w → ℚ) (R : Fin w → Chain m → ℚ)
+    (fac : ∀ f g, fits f → onGrid (KleinOctantOrderSpectrum.denominator m h) f →
+      fits g → onGrid (KleinOctantOrderSpectrum.denominator m h) g →
+      (if projects (join f g) then (1:ℚ) else 0)=∑ s, L f s*R s g) :
+    KleinOctantOrderSpectrum.count h≤w := by
+  apply root_width join same _ L R fac
+  rintro f g hf hg ⟨q,ok,eq⟩
+  have pair := congrArg Prod.fst (ok.2.1 c)
+  change (q c.castSucc (slack 47)).1+(q c.succ (coord 0 2)).1=1 at pair
+  rw [eq,eq,left,right] at pair
+  exact glue_collision c hf hg pair
+
+open scoped Classical in
+/-- Two physical color words of vertex four both equal the same freely
+varying root. Splitting those words detects all roots within the first block. -/
+theorem repeated_word_width {h w : ℕ} (join : Chain m → Chain m → Arrays m)
+    (same : ∀ f, join f f=read f)
+    (left : ∀ f g, join f g 0 (coord 4 0)=(f 0 (coord 4 0)).1)
+    (right : ∀ f g, join f g 0 (coord 4 1)=(g 0 (coord 4 1)).1)
+    (L : Chain m → Fin w → ℚ) (R : Fin w → Chain m → ℚ)
+    (fac : ∀ f g, fits f → onGrid (KleinOctantOrderSpectrum.denominator m h) f →
+      fits g → onGrid (KleinOctantOrderSpectrum.denominator m h) g →
+      (if projects (join f g) then (1:ℚ) else 0)=∑ s, L f s*R s g) :
+    KleinOctantOrderSpectrum.count h≤w := by
+  apply root_width join same _ L R fac
+  rintro f g hf hg ⟨q,ok,eq⟩
+  have a := congrArg Prod.fst (KleinOctantFoldedInterval.ports (ok.1 0)).1
+  have b := congrArg Prod.fst (KleinOctantFoldedInterval.ports (ok.1 0)).2.1
+  change (q 0 (coord 4 0)).1=_ at a
+  change (q 0 (coord 4 1)).1=_ at b
+  rw [eq,left] at a
+  rw [eq,right] at b
+  exact (congrArg Prod.fst (KleinOctantFoldedInterval.ports (hf.1 0)).1).symm.trans
+    ((a.trans b.symm).trans (congrArg Prod.fst (KleinOctantFoldedInterval.ports (hg.1 0)).2.1))
 
 /-- Every nontrivial partition of the path crosses at least one link. -/
 theorem adjacent (side : Fin (m+1) → Bool) (nonconst : ∃ i j, side i≠side j) :
