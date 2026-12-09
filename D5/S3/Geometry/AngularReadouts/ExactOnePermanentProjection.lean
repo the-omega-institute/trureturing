@@ -18,6 +18,16 @@ def entry {n : ℕ} {R : Type*} [One R] (A : Matrix (Fin n) (Fin n) R) : Var n �
   | .inr (.inl (i,j)) => A i j
   | _ => 1
 
+theorem permutation_weight {n : ℕ} {R : Type*} [CommSemiring R] (A : Matrix (Fin n) (Fin n) R)
+    (σ : Equiv.Perm (Fin n)) :
+    (∏ x, if (assignments n σ).val x then (entry A ∘ (varIndex n).symm) x else 1) = ∏ j, A (σ j) j := by
+  change (∏ i, if assign σ ((varIndex n).symm i) then entry A ((varIndex n).symm i) else 1)=_
+  rw [←(varIndex n).prod_comp]
+  simp only [Equiv.symm_apply_apply,Fintype.prod_sum_type]
+  simp only [entry,assign,ite_self,Finset.prod_const_one,one_mul,mul_one,Fintype.prod_prod_type,decide_eq_true_eq]
+  rw [Finset.prod_comm]
+  simp
+
 theorem permanent {n : ℕ} {R : Type*} [CommSemiring R] (A : Matrix (Fin n) (Fin n) R) :
     coordinateSum (formula n) (entry A ∘ (varIndex n).symm) = A.permanent := by
   classical
@@ -25,12 +35,7 @@ theorem permanent {n : ℕ} {R : Type*} [CommSemiring R] (A : Matrix (Fin n) (Fi
   rw [weighted,←(assignments n).sum_comp]
   apply Finset.sum_congr rfl
   intro σ _
-  change (∏ i, if assign σ ((varIndex n).symm i) then entry A ((varIndex n).symm i) else 1)=_
-  rw [←(varIndex n).prod_comp]
-  simp only [Equiv.symm_apply_apply,Fintype.prod_sum_type]
-  simp only [entry,assign,ite_self,Finset.prod_const_one,one_mul,mul_one,Fintype.prod_prod_type,decide_eq_true_eq]
-  rw [Finset.prod_comm]
-  simp
+  exact permutation_weight A σ
 
 noncomputable def family : Statement.Family ℚ where
   vars n := Fin (varCount n)
