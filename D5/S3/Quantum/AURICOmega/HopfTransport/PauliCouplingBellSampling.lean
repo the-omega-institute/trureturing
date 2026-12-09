@@ -301,7 +301,9 @@ def calibrationWitnessChannel (axis : Fin 4) : QuantumChannel (QubitIndex 2) (Qu
 
 /-- Uniform Bell sampling is necessary and sufficient for universal shared
 calibration on either directed cycle. An unbalanced half-pair on a fixed
-quarter-angle channel gives a measured zero and a forced nonzero coefficient. -/
+quarter-angle channel gives a measured zero and an exact coefficient for every
+table with the measured local laws. Matching the zero-XOR mass forces that
+coefficient to be nonzero. -/
 theorem uniform_bell_sampling_cycle_iff (μ : Fin 4 → ℝ) (total : ∑ a, μ a = 1) :
     let q0 := fun axis => sampledBellLaw μ (matrixOfChannel (calibrationWitnessChannel axis)) 0
     ((∀ a, μ a = 1 / 4) ↔
@@ -321,8 +323,8 @@ theorem uniform_bell_sampling_cycle_iff (μ : Fin 4 → ℝ) (total : ∑ a, μ 
       p = twoPointMarginal axis (1 / 2) ∧ r = twoPointMarginal axis (1 / 2) ∧ q0 axis ≠ 1 / 2 ∧
         ∀ reverse, ∃ k, avoidsAxis axis (observedCycle reverse k) ∧
           signedReadout Λ (observedCycle reverse k).1 (observedCycle reverse k).2 = 0 ∧
-          ∀ m : JointTable, HasMarginals p r m → xorWeight m = sampledBellLaw μ Λ →
-            coefficient m (observedCycle reverse k) = 2 * q0 axis - 1) := by
+          ∀ m : JointTable, HasMarginals p r m →
+            coefficient m (observedCycle reverse k) = 2 * xorWeight m 0 - 1) := by
   let q0 := fun axis => sampledBellLaw μ (matrixOfChannel (calibrationWitnessChannel axis)) 0
   have hq (axis : Fin 4) (ht : axis ≠ 0) : q0 axis = μ 0 + μ axis := bellZero_quarter μ axis ht
   have hwitness (hn : ¬ ∀ a, μ a = 1 / 4) :
@@ -333,8 +335,8 @@ theorem uniform_bell_sampling_cycle_iff (μ : Fin 4 → ℝ) (total : ∑ a, μ 
         p = twoPointMarginal axis (1 / 2) ∧ r = twoPointMarginal axis (1 / 2) ∧ q0 axis ≠ 1 / 2 ∧
           ∀ reverse, ∃ k, avoidsAxis axis (observedCycle reverse k) ∧
             signedReadout Λ (observedCycle reverse k).1 (observedCycle reverse k).2 = 0 ∧
-            ∀ m : JointTable, HasMarginals p r m → xorWeight m = sampledBellLaw μ Λ →
-              coefficient m (observedCycle reverse k) = 2 * q0 axis - 1 := by
+            ∀ m : JointTable, HasMarginals p r m →
+              coefficient m (observedCycle reverse k) = 2 * xorWeight m 0 - 1 := by
     obtain ⟨axis, ht, hcut⟩ := exists_unbalanced_pair μ total hn
     let Λ := matrixOfChannel (calibrationWitnessChannel axis)
     have hp : tomographicLaw (fun a => signedReadout Λ a 0) = twoPointMarginal axis (1 / 2) :=
@@ -347,10 +349,8 @@ theorem uniform_bell_sampling_cycle_iff (μ : Fin 4 → ℝ) (total : ∑ a, μ 
     let ab := observedCycle reverse k
     obtain ⟨ha, hb, hab⟩ := observed_axes_distinct reverse k
     refine ⟨k, havoids, signed_cross_quarter axis ab.1 ab.2 ht ha hb hab, ?_⟩
-    intro m hm hx
+    intro m hm
     rw [hp, hr] at hm
-    change coefficient m ab = 2 * sampledBellLaw μ Λ 0 - 1
-    rw [← hx]
     exact coefficient_half_pair axis ht m hm ab.1 ab.2 ha hb havoids.2.2.1 havoids.2.2.2
   refine ⟨⟨?_, ?_⟩, hq, hwitness⟩
   · intro hu C reverse
@@ -364,7 +364,9 @@ theorem uniform_bell_sampling_cycle_iff (μ : Fin 4 → ℝ) (total : ∑ a, μ 
     obtain ⟨axis, _, _, _, hbad, hcycle⟩ := hwitness hn
     obtain ⟨k, _, hzero, hforced⟩ := hcycle false
     obtain ⟨m, hm, hx, hread⟩ := hall (calibrationWitnessChannel axis) false
-    have heq := (hforced m hm hx).symm.trans ((hread k).trans hzero)
+    have heq := (hforced m hm).symm.trans ((hread k).trans hzero)
+    have hx0 : xorWeight m 0 = q0 axis := congrFun hx 0
+    rw [hx0] at heq
     exact hbad (by linarith)
 
 end D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingBellSampling

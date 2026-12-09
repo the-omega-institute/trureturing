@@ -50,8 +50,8 @@ abbrev bellArena : Arena where
       p = twoPointMarginal axis (1 / 2) ∧ r = twoPointMarginal axis (1 / 2) ∧ q0 axis ≠ 1 / 2 ∧
         ∀ reverse, ∃ k, avoidsAxis axis (observedCycle reverse k) ∧
           signedReadout Λ (observedCycle reverse k).1 (observedCycle reverse k).2 = 0 ∧
-          ∀ m : JointTable, HasMarginals p r m → xorWeight m = sampledBellLaw μ Λ →
-            coefficient m (observedCycle reverse k) = 2 * q0 axis - 1)
+          ∀ m : JointTable, HasMarginals p r m →
+            coefficient m (observedCycle reverse k) = 2 * xorWeight m 0 - 1)
 
 private def uniformInput : Fin 4 → ℝ := fun _ => 1 / 4
 

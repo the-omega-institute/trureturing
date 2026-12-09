@@ -28,8 +28,12 @@ internal sealed class PauliCouplingBellSamplingDocument : IScribeDocumentDefinit
                         + "the input mass of that half-pair.")),
                     Paragraph(Text(
                         "In each direction, the observed pair using the two other nonidentity axes "
-                        + "has signed readout zero. Every table with those local laws and that Bell "
-                        + "marginal would force the same coefficient to be twice q(0) minus one."))),
+                        + "has signed readout zero. For every table with the measured local laws, "
+                        + "the coefficient for that pair is twice the table's zero-XOR mass minus one.")),
+                    Paragraph(Text(
+                        "A table matching the full sampled Bell law has zero-XOR mass q(0). "
+                        + "Since q(0) differs from one half, its coefficient for that pair is nonzero, "
+                        + "contradicting the measured signed readout."))),
                 DescribeRole.Theorem)),
         []));
 }
