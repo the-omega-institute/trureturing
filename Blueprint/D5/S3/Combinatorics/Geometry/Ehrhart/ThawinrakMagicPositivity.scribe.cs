@@ -58,57 +58,59 @@ internal sealed class ThawinrakMagicPositivityDocument : IScribeDocumentDefiniti
             Describe.Lean(DescribeId.Create("trimmed-simplex-budget"),
                 DeclarationHandle.Create(Owner + "budget"),
                 H("Coordinate budget"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "For a finite set I of coordinate indices and a real bound c, the budget is the set of real vectors x "
-                    + "with every coordinate nonnegative, x j = 0 for j outside I, and the sum of all coordinates at most c. "
+                    "`budget {n : ℕ} (I : Finset (Fin n)) (c : ℝ) : Set (Fin n → ℝ)` is defined by "
+                    + "`{x | (∀ j, 0 ≤ x j) ∧ (∀ j ∉ I, x j = 0) ∧ ∑ j, x j ≤ c}`. "
                     + "This is the repository's budget representation for Thawinrak's trimmed coordinate simplices."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("trimmed-simplex-budget-one"),
                 DeclarationHandle.Create(Owner + "budget_one"),
                 H("The trimmed simplex is the unit budget"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "The convex hull of zero and the coordinate unit vectors indexed by I equals budget I 1."))),
+                    "`budget_one {n : ℕ} (I : Finset (Fin n)) : trimmed I = budget I 1`. "
+                    + "The convex hull of zero and the coordinate unit vectors indexed by I is the unit budget."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("incident-left-labels"),
                 DeclarationHandle.Create(Owner + "incident"),
                 H("Left labels incident to a coordinate set"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "For the neighborhood map G from left labels to finite coordinate sets, incident G J filters the set "
-                    + "of all left labels i by the condition that some j in J belongs to G i."))),
+                    "`incident {m n : ℕ} (G : Fin m → Finset (Fin n)) (J : Finset (Fin n)) : Finset (Fin m)` is defined by "
+                    + "`univ.filter (fun i => ∃ j ∈ J, j ∈ G i)`. It selects the left labels with a neighbor in J."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("coordinate-hall-capacity"),
                 DeclarationHandle.Create(Owner + "hall"),
                 H("Hall capacities for coordinate demands"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "Given natural left weights w and natural coordinate demands x, hall G w x means that for every "
-                    + "finite coordinate set J, the sum of x j over j in J is at most the sum of w i over i in incident G J. "
+                    "`hall {m n : ℕ} (G : Fin m → Finset (Fin n)) (w : Fin m → ℕ) (x : Fin n → ℕ) : Prop` is defined by "
+                    + "`∀ J : Finset (Fin n), ∑ j ∈ J, x j ≤ ∑ i ∈ incident G J, w i`. "
                     + "This is the right-coordinate capacity form used in the repository's lattice-point argument."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("dilate-weighted-trimmed-sum"),
                 DeclarationHandle.Create(Owner + "dilate_polytope"),
                 H("Dilation scales every left weight"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "For a natural dilation t, the real scalar multiple of Thawinrak's weighted trimmed-simplex sum "
-                    + "polytope G w equals polytope G with the natural weight t times w i at each left label i."))),
+                    "`dilate_polytope {m n : ℕ} (G : Fin m → Finset (Fin n)) (w : Fin m → ℕ) (t : ℕ) : "
+                    + "(t : ℝ) • polytope G w = polytope G (fun i => t * w i)`. "
+                    + "Dilation of Thawinrak's weighted trimmed-simplex sum multiplies each left weight by t."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("ehrhart-cardinality-of-hall-demands"),
                 DeclarationHandle.Create(Owner + "ehrhart_eq_card_hall"),
                 H("The Ehrhart count is the Hall capacity cardinality"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "At every natural dilation t, the Ehrhart count of Thawinrak's weighted trimmed-simplex sum is "
-                    + "the cardinality of the subtype of natural coordinate vectors satisfying hall G with weights t times w i. "
+                    "`ehrhart_eq_card_hall {m n : ℕ} (G : Fin m → Finset (Fin n)) (w : Fin m → ℕ) (t : ℕ) : "
+                    + "ehrhart (polytope G w) t = Nat.card {x : Fin n → ℕ // hall G (fun i => t * w i) x}`. "
                     + "The repository proof identifies integer allocations with the capacity inequalities using finite Hall matching."))),
                 DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create(

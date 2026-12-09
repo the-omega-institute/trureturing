@@ -26,6 +26,13 @@ integral weights. In the cube-augmented case the principal neighborhoods are
 singletons. Their trimmed simplices sum to the closed unit cube, which is
 added to the weighted Minkowski sum of the auxiliary trimmed simplices.
 
+## Gap
+
+The source establishes nonnegativity for the three families. Problem 6.4
+asks for finite objects whose statistic fibers give the factorial-scaled
+coefficients, including the contributions from weighted auxiliary filters
+and the cube-augmented sums.
+
 ## Route
 
 Choose the support $H$ of active principal labels and a bounded demand on
@@ -94,3 +101,8 @@ and the cardinality formula for every such expansion and every index.
 
 Tier 1 external named open problem with admission basis
 `open-problem-resolution`.
+
+## ASSUMED-UNVERIFIED
+
+The literature search covers the sources listed in the preregistration.
+Priority outside those sources remains unverified.
