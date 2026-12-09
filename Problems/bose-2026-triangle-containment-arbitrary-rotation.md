@@ -56,16 +56,14 @@ The construction would fail if a nondegenerate triangle and size $n\ge 2$ admitt
 
 ## Evidence
 
-The compiled local endpoint `ConvexContainment41983.exists_generalPosition_exact_pair_intersections` in `.lake/convex-containment-41983/Endpoint.lean` assumes noncollinearity of $\{x,y,z\}$ in $\mathbb C$ and $2\le n$. It returns one injective $p:\operatorname{Fin}(n)\to\mathbb C$, noncollinearity of each triple of distinct indices, and $p_j-p_i\ne r\,d$ for every distinct pair, each $d\in\{y-x,z-y,x-z\}$ and every real $r$. For each distinct pair it supplies a positive real scale, `Circle` rotation and complex offset whose image of `convexHull ℝ ({x, y, z} : Set ℂ)` intersects `Set.range p` in exactly $\{p_i,p_j\}$.
+The frozen theorem `D5.S3.Geometry.Polygons.TrianglePairContainment.exists_generalPosition_exact_pair_intersections` assumes noncollinearity of $\{x,y,z\}$ in $\mathbb C$ and $2\le n$. It returns one injective $p:\operatorname{Fin}(n)\to\mathbb C$, noncollinearity of each triple of distinct indices, and $p_j-p_i\ne r\,d$ for every distinct pair, each $d\in\{y-x,z-y,x-z\}$ and every real $r$. For each distinct pair it supplies a positive real scale, `Circle` rotation and complex offset whose image of `convexHull ℝ ({x, y, z} : Set ℂ)` intersects `Set.range p` in exactly $\{p_i,p_j\}$.
 
-The endpoint compilation and import check report the axiom closure `propext`, `Classical.choice` and `Quot.sound`. The endpoint's intersection equality supplies the upper bound of zero and nonnegativity of the number of additional points supplies the matching lower bound. The geometric construction proves the unbounded result. The research screen also reports an independent exact-arithmetic check of 198 pair placements across three 12-point examples.
-
-The staged canonical source `D5/S3/Geometry/Polygons/TrianglePairContainment.lean` contains `D5.S3.Geometry.Polygons.TrianglePairContainment.exists_generalPosition_exact_pair_intersections` with the same statement. Its compiled artifact is present in the staging area. The motivation GID refers to this declaration and requires its frozen membership at integration. The Blueprint resolution binding remains pending.
+The compiled theorem uses only `propext`, `Classical.choice` and `Quot.sound`. The intersection equality gives zero additional points for every pair in the constructed sample. [Blueprint](../Blueprint/D5/S3/Geometry/Polygons/TrianglePairContainment.md) · [Freeze record](../Golden/Frozen/state/D5/S3/Geometry/Polygons/TrianglePairContainment.lean.json)
 
 ## Triage
 
-Tier 1, theorem-level answer to the explicitly posed triangle extension in §8. The admission basis is `open-problem-resolution` under [#41983](https://github.com/the-omega-institute/trureturing/issues/41983). The compiled local theorem establishes existence of the same general-position sample for all pairs and every finite size $n\ge 2$ with the original edge-direction avoidance. The arbitrary-rotation guarantee of additional points is zero. The conclusion concerns the triangle case of the future-work question. Other convex bodies and other variants listed in §8 remain outside this settlement.
+Tier 1, theorem-level answer to the explicitly posed triangle extension in §8. The admission basis is `open-problem-resolution` under [#41983](https://github.com/the-omega-institute/trureturing/issues/41983). The theorem establishes existence of the same general-position sample for all pairs and every finite size $n\ge 2$ with the original edge-direction avoidance. The arbitrary-rotation guarantee of additional points is zero. The conclusion concerns the triangle case of the future-work question. Other convex bodies and other variants listed in §8 remain outside this settlement.
 
 ## ASSUMED-UNVERIFIED
 
-Worldwide novelty remains unverified beyond the bounded literature screen. The staged canonical D5 declaration is identified above. The Blueprint resolution binding and freeze status await integration, including confirmation of the motivation GID's required frozen membership.
+Worldwide novelty remains unverified beyond the bounded literature screen.

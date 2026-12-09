@@ -35,4 +35,4 @@ $$
 
 The universal guarantee of additional points under arbitrary rotations is therefore exactly zero for every such triangle and $n$. The construction is a repository result resolving the triangle case of the future-work question. [Problem dossier](../../Problems/bose-2026-triangle-containment-arbitrary-rotation.md)
 
-The staged canonical settling declaration is `D5.S3.Geometry.Polygons.TrianglePairContainment.exists_generalPosition_exact_pair_intersections`. Its Blueprint binding and freeze remain pending.
+The frozen theorem `D5.S3.Geometry.Polygons.TrianglePairContainment.exists_generalPosition_exact_pair_intersections` resolves this triangle case. [Blueprint](../../Blueprint/D5/S3/Geometry/Polygons/TrianglePairContainment.md) · [Freeze record](../../Golden/Frozen/state/D5/S3/Geometry/Polygons/TrianglePairContainment.lean.json)
