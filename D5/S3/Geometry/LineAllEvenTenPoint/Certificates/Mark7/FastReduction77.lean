@@ -13,81 +13,144 @@ namespace MarkedDeterminantCoverage7
 
 set_option maxRecDepth 200000
 set_option maxHeartbeats 0
+set_option Elab.async false
 
 def out1540 : List Schedule := []
 
-theorem checked1540 : fastSearch 7 10 [0, 3, 6, 1, 5, 2, 4, 7] = out1540 := by decide +kernel
-
 def out1541 : List Schedule := []
-
-theorem checked1541 : fastSearch 7 10 [3, 0, 6, 1, 5, 2, 7, 4] = out1541 := by decide +kernel
-
-theorem next1542 : fastNext 7 [0, 3, 1, 6, 2, 5, 4, 7] = [[[0, 3], [1, 6], [2], [5], [4], [7]], [[0, 3], [1], [6], [2, 5], [4], [7]], [[0], [3], [1, 6], [2, 5], [4], [7]], [[0, 3], [1, 6], [2, 5], [4, 7]]] := by decide +kernel
 
 def out1543 : List Schedule := []
 
-theorem checked1543 : fastSearch 7 11 [3, 0, 6, 2, 1, 5, 4, 7] = out1543 := by decide +kernel
-
 def out1544 : List Schedule := []
 
-theorem checked1544 : fastSearch 7 11 [0, 3, 6, 2, 1, 4, 7, 5] = out1544 := by decide +kernel
+private theorem checkedBatch1540 :
+    (decide (fastSearch 7 10 [0, 3, 6, 1, 5, 2, 4, 7] = out1540) = true) ∧
+    (decide (fastSearch 7 10 [3, 0, 6, 1, 5, 2, 7, 4] = out1541) = true) ∧
+    (decide (fastNext 7 [0, 3, 1, 6, 2, 5, 4, 7] = [[[0, 3], [1, 6], [2], [5], [4], [7]],
+      [[0, 3], [1], [6], [2, 5], [4], [7]],
+      [[0], [3], [1, 6], [2, 5], [4], [7]],
+      [[0, 3], [1, 6], [2, 5], [4, 7]]]) = true) ∧
+    (decide (fastSearch 7 11 [3, 0, 6, 2, 1, 5, 4, 7] = out1543) = true) ∧
+    (decide (fastSearch 7 11 [0, 3, 6, 2, 1, 4, 7, 5] = out1544) = true) := by decide +kernel
+
+theorem checked1540 : fastSearch 7 10 [0, 3, 6, 1, 5, 2, 4, 7] = out1540 :=
+  of_decide_eq_true checkedBatch1540.1
+
+theorem checked1541 : fastSearch 7 10 [3, 0, 6, 1, 5, 2, 7, 4] = out1541 :=
+  of_decide_eq_true checkedBatch1540.2.1
+
+theorem next1542 : fastNext 7 [0, 3, 1, 6, 2, 5, 4, 7] = [[[0, 3], [1, 6], [2], [5], [4], [7]], [[0, 3], [1], [6], [2, 5], [4], [7]], [[0], [3], [1, 6], [2, 5], [4], [7]], [[0, 3], [1, 6], [2, 5], [4, 7]]] :=
+  of_decide_eq_true checkedBatch1540.2.2.1
+
+theorem checked1543 : fastSearch 7 11 [3, 0, 6, 2, 1, 5, 4, 7] = out1543 :=
+  of_decide_eq_true checkedBatch1540.2.2.2.1
+
+theorem checked1544 : fastSearch 7 11 [0, 3, 6, 2, 1, 4, 7, 5] = out1544 :=
+  of_decide_eq_true checkedBatch1540.2.2.2.2
 
 def out1545 : List Schedule := []
 
-theorem checked1545 : fastSearch 7 11 [3, 0, 2, 1, 6, 7, 5, 4] = out1545 := by decide +kernel
-
 def out1546 : List Schedule := []
-
-theorem checked1546 : fastSearch 7 11 [3, 0, 1, 6, 2, 7, 5, 4] = out1546 := by decide +kernel
 
 def out1547 : List Schedule := []
 
-theorem checked1547 : fastSearch 7 11 [0, 3, 6, 2, 1, 7, 5, 4] = out1547 := by decide +kernel
-
 def out1548 : List Schedule := []
 
-theorem checked1548 : fastSearch 7 11 [3, 0, 6, 2, 1, 7, 5, 4] = out1548 := by decide +kernel
+private theorem checkedBatch1545 :
+    (decide (fastSearch 7 11 [3, 0, 2, 1, 6, 7, 5, 4] = out1545) = true) ∧
+    (decide (fastSearch 7 11 [3, 0, 1, 6, 2, 7, 5, 4] = out1546) = true) ∧
+    (decide (fastSearch 7 11 [0, 3, 6, 2, 1, 7, 5, 4] = out1547) = true) ∧
+    (decide (fastSearch 7 11 [3, 0, 6, 2, 1, 7, 5, 4] = out1548) = true) ∧
+    (decide (fastNext 7 [0, 3, 1, 2, 6, 4, 5, 7] = [[[0, 3], [1, 2], [6], [4], [5], [7]],
+      [[0, 3], [1], [2, 6], [4], [5], [7]],
+      [[0], [3], [1, 2, 6], [4], [5], [7]],
+      [[0, 3], [1], [2], [6], [4, 5], [7]],
+      [[0], [3], [1, 2], [6], [4, 5], [7]],
+      [[0], [3], [1], [2, 6], [4, 5], [7]],
+      [[0, 3], [1, 2, 6], [4, 5], [7]],
+      [[0], [3], [1, 2, 6], [4], [5, 7]],
+      [[0, 3], [1, 2], [6], [4, 5, 7]],
+      [[0, 3], [1], [2, 6], [4, 5, 7]],
+      [[0], [3], [1, 2, 6], [4, 5, 7]],
+      [[0, 3], [1, 2, 6], [4, 5, 7]]]) = true) := by decide +kernel
 
-theorem next1549 : fastNext 7 [0, 3, 1, 2, 6, 4, 5, 7] = [[[0, 3], [1, 2], [6], [4], [5], [7]], [[0, 3], [1], [2, 6], [4], [5], [7]], [[0], [3], [1, 2, 6], [4], [5], [7]], [[0, 3], [1], [2], [6], [4, 5], [7]], [[0], [3], [1, 2], [6], [4, 5], [7]], [[0], [3], [1], [2, 6], [4, 5], [7]], [[0, 3], [1, 2, 6], [4, 5], [7]], [[0], [3], [1, 2, 6], [4], [5, 7]], [[0, 3], [1, 2], [6], [4, 5, 7]], [[0, 3], [1], [2, 6], [4, 5, 7]], [[0], [3], [1, 2, 6], [4, 5, 7]], [[0, 3], [1, 2, 6], [4, 5, 7]]] := by decide +kernel
+theorem checked1545 : fastSearch 7 11 [3, 0, 2, 1, 6, 7, 5, 4] = out1545 :=
+  of_decide_eq_true checkedBatch1545.1
+
+theorem checked1546 : fastSearch 7 11 [3, 0, 1, 6, 2, 7, 5, 4] = out1546 :=
+  of_decide_eq_true checkedBatch1545.2.1
+
+theorem checked1547 : fastSearch 7 11 [0, 3, 6, 2, 1, 7, 5, 4] = out1547 :=
+  of_decide_eq_true checkedBatch1545.2.2.1
+
+theorem checked1548 : fastSearch 7 11 [3, 0, 6, 2, 1, 7, 5, 4] = out1548 :=
+  of_decide_eq_true checkedBatch1545.2.2.2.1
+
+theorem next1549 : fastNext 7 [0, 3, 1, 2, 6, 4, 5, 7] = [[[0, 3], [1, 2], [6], [4], [5], [7]], [[0, 3], [1], [2, 6], [4], [5], [7]], [[0], [3], [1, 2, 6], [4], [5], [7]], [[0, 3], [1], [2], [6], [4, 5], [7]], [[0], [3], [1, 2], [6], [4, 5], [7]], [[0], [3], [1], [2, 6], [4, 5], [7]], [[0, 3], [1, 2, 6], [4, 5], [7]], [[0], [3], [1, 2, 6], [4], [5, 7]], [[0, 3], [1, 2], [6], [4, 5, 7]], [[0, 3], [1], [2, 6], [4, 5, 7]], [[0], [3], [1, 2, 6], [4, 5, 7]], [[0, 3], [1, 2, 6], [4, 5, 7]]] :=
+  of_decide_eq_true checkedBatch1545.2.2.2.2
 
 def out1550 : List Schedule := []
 
-theorem checked1550 : fastSearch 7 11 [3, 1, 0, 6, 4, 2, 5, 7] = out1550 := by decide +kernel
-
 def out1551 : List Schedule := []
-
-theorem checked1551 : fastSearch 7 11 [1, 0, 6, 3, 4, 2, 5, 7] = out1551 := by decide +kernel
 
 def out1552 : List Schedule := []
 
-theorem checked1552 : fastSearch 7 11 [0, 6, 3, 1, 4, 2, 5, 7] = out1552 := by decide +kernel
-
 def out1553 : List Schedule := []
-
-theorem checked1553 : fastSearch 7 11 [1, 0, 3, 6, 4, 5, 2, 7] = out1553 := by decide +kernel
 
 def out1554 : List Schedule := []
 
-theorem checked1554 : fastSearch 7 11 [0, 3, 1, 6, 4, 5, 2, 7] = out1554 := by decide +kernel
+private theorem checkedBatch1550 :
+    (decide (fastSearch 7 11 [3, 1, 0, 6, 4, 2, 5, 7] = out1550) = true) ∧
+    (decide (fastSearch 7 11 [1, 0, 6, 3, 4, 2, 5, 7] = out1551) = true) ∧
+    (decide (fastSearch 7 11 [0, 6, 3, 1, 4, 2, 5, 7] = out1552) = true) ∧
+    (decide (fastSearch 7 11 [1, 0, 3, 6, 4, 5, 2, 7] = out1553) = true) ∧
+    (decide (fastSearch 7 11 [0, 3, 1, 6, 4, 5, 2, 7] = out1554) = true) := by decide +kernel
+
+theorem checked1550 : fastSearch 7 11 [3, 1, 0, 6, 4, 2, 5, 7] = out1550 :=
+  of_decide_eq_true checkedBatch1550.1
+
+theorem checked1551 : fastSearch 7 11 [1, 0, 6, 3, 4, 2, 5, 7] = out1551 :=
+  of_decide_eq_true checkedBatch1550.2.1
+
+theorem checked1552 : fastSearch 7 11 [0, 6, 3, 1, 4, 2, 5, 7] = out1552 :=
+  of_decide_eq_true checkedBatch1550.2.2.1
+
+theorem checked1553 : fastSearch 7 11 [1, 0, 3, 6, 4, 5, 2, 7] = out1553 :=
+  of_decide_eq_true checkedBatch1550.2.2.2.1
+
+theorem checked1554 : fastSearch 7 11 [0, 3, 1, 6, 4, 5, 2, 7] = out1554 :=
+  of_decide_eq_true checkedBatch1550.2.2.2.2
 
 def out1555 : List Schedule := []
 
-theorem checked1555 : fastSearch 7 11 [0, 1, 6, 3, 4, 5, 2, 7] = out1555 := by decide +kernel
-
 def out1556 : List Schedule := []
-
-theorem checked1556 : fastSearch 7 11 [3, 1, 0, 6, 4, 2, 7, 5] = out1556 := by decide +kernel
 
 def out1557 : List Schedule := []
 
-theorem checked1557 : fastSearch 7 11 [0, 6, 3, 1, 4, 2, 7, 5] = out1557 := by decide +kernel
-
 def out1558 : List Schedule := []
-
-theorem checked1558 : fastSearch 7 11 [6, 3, 1, 0, 4, 2, 7, 5] = out1558 := by decide +kernel
 
 def out1559 : List Schedule := []
 
-theorem checked1559 : fastSearch 7 11 [3, 1, 0, 6, 4, 7, 5, 2] = out1559 := by decide +kernel
+private theorem checkedBatch1555 :
+    (decide (fastSearch 7 11 [0, 1, 6, 3, 4, 5, 2, 7] = out1555) = true) ∧
+    (decide (fastSearch 7 11 [3, 1, 0, 6, 4, 2, 7, 5] = out1556) = true) ∧
+    (decide (fastSearch 7 11 [0, 6, 3, 1, 4, 2, 7, 5] = out1557) = true) ∧
+    (decide (fastSearch 7 11 [6, 3, 1, 0, 4, 2, 7, 5] = out1558) = true) ∧
+    (decide (fastSearch 7 11 [3, 1, 0, 6, 4, 7, 5, 2] = out1559) = true) := by decide +kernel
+
+theorem checked1555 : fastSearch 7 11 [0, 1, 6, 3, 4, 5, 2, 7] = out1555 :=
+  of_decide_eq_true checkedBatch1555.1
+
+theorem checked1556 : fastSearch 7 11 [3, 1, 0, 6, 4, 2, 7, 5] = out1556 :=
+  of_decide_eq_true checkedBatch1555.2.1
+
+theorem checked1557 : fastSearch 7 11 [0, 6, 3, 1, 4, 2, 7, 5] = out1557 :=
+  of_decide_eq_true checkedBatch1555.2.2.1
+
+theorem checked1558 : fastSearch 7 11 [6, 3, 1, 0, 4, 2, 7, 5] = out1558 :=
+  of_decide_eq_true checkedBatch1555.2.2.2.1
+
+theorem checked1559 : fastSearch 7 11 [3, 1, 0, 6, 4, 7, 5, 2] = out1559 :=
+  of_decide_eq_true checkedBatch1555.2.2.2.2
 
 end MarkedDeterminantCoverage7
