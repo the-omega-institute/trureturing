@@ -318,6 +318,21 @@ def park_report_workspace(out, label):
 
 def produce_current_reports(out, row, plan, save, sample=False):
     check_report_workspace()
+    target = 'D5.S0.Conventions.TotalCode'
+    assert target in plan['targets']
+    environment = dict(os.environ, FULL_BUILD='0', LEAN_NUM_THREADS=str(min(4, os.cpu_count() or 1)))
+    with (out/'prepare-native.log').open('w') as stream:
+        subprocess.run(['make','lean-report-prepare','LEAN_TARGETS='+target],env=environment,stdout=stream,stderr=subprocess.STDOUT,check=True)
+    workspace = Path('.lake/build/lean-inspector/producer/bin/reportWorkspace')
+    description = subprocess.check_output(['file','-b',workspace],text=True).strip()
+    assert workspace.is_file() and os.access(workspace,os.X_OK) and 'Mach-O' in description and 'arm64' in description
+    row['native_report_workspace'] = dict(root=target,sha256=hashlib.sha256(workspace.read_bytes()).hexdigest(),file=description)
+    save()
+    config = Path('tools/lean-inspector-reg/.lake/config/1/lakefile.olean.trace')
+    assert config.is_file() and not os.path.lexists('tools/.release-sha256')
+    assert not os.path.lexists('Meta/tools-release.json')
+    row['native_report_workspace']['config_sha256'] = hashlib.sha256(config.read_bytes()).hexdigest()
+    save()
     sample_name = 'D5.S0.Conventions.TotalCode'
     assert sample_name in plan['targets'] and not plan['definitions'] and not plan['paths']
     roots = [sample_name] if sample else plan['targets']
@@ -551,20 +566,6 @@ def prepare(out, row, save):
     save()
     assert 'HISTORY_PREPARE_PHASE' not in os.environ
     restore_report_triplets(out, row, tmp/'previous-preparation', expected_reports)
-    check_report_workspace()
-    target = 'D5.S0.Conventions.TotalCode'
-    assert target in plan['targets']
-    environment = dict(os.environ, FULL_BUILD='0', LEAN_NUM_THREADS=str(min(4, os.cpu_count() or 1)))
-    with (out/'prepare-native.log').open('w') as stream:
-        subprocess.run(['make','lean-report-prepare','LEAN_TARGETS='+target],env=environment,stdout=stream,stderr=subprocess.STDOUT,check=True)
-    workspace = Path('.lake/build/lean-inspector/producer/bin/reportWorkspace')
-    description = subprocess.check_output(['file','-b',workspace],text=True).strip()
-    assert workspace.is_file() and os.access(workspace,os.X_OK) and 'Mach-O' in description and 'arm64' in description
-    row['native_report_workspace'] = dict(root=target,sha256=hashlib.sha256(workspace.read_bytes()).hexdigest(),file=description)
-    save()
-    row['parked_native_preparation'] = park_report_workspace(out, 'native-prepare')
-    assert workspace.is_file() and hashlib.sha256(workspace.read_bytes()).hexdigest() == row['native_report_workspace']['sha256']
-    save()
     produce_current_reports(out,row,plan,save)
     assert [b['sha256'] for b in row['direct_prewarm']] == expected_reports['reports']
     assert not any(Path(s).exists() for s in ('tools', 'Meta/tools-release.json', 'build/tools-releases'))
