@@ -1,3 +1,49 @@
+"""Read the published report archives from the same Lean checkout on the other ARM runner."""
+import re
+
+
+def restore_report_triplets(out, row, folder, expected):
+    assert row["platform"] == "Darwin" and row["arch"] == "arm64"
+    checkpoint = json.loads((folder / "checkpoint.json").read_bytes())
+    origin = checkpoint["identity"]
+    assert origin == expected["identity"] and checkpoint["stage"] == 7
+    assert origin["base"] == row["base"] and origin["pin"] == row["pin"]
+    assert origin["revision"] == row["revision"]
+    assert origin["plan"] == row["project_cache"]["plan_sha256"]
+    assert origin["report_index"] == row["project_cache"]["report_candidates"]["index"]
+    assert [batch["sha256"] for batch in checkpoint["batches"]] == expected["reports"]
+    packed = folder / "delta.tar.zst"
+    assert disk_digest(packed) == checkpoint["sha256"] and not checkpoint["removed"]
+    pattern = re.compile(r"(?:Reg/)?\.lake/build/lean-inspector/modules/[^/]+\.zip(?:\.hash|\.trace)?\Z")
+    paths = {path for path in checkpoint["files"] if pattern.fullmatch(path)}
+    suffixes = ("", ".hash", ".trace")
+    bundles = {path for path in paths if path.endswith(".zip") and all(path + suffix in paths for suffix in suffixes)}
+    selected = {base + suffix for base in bundles for suffix in suffixes}
+    pending = set(selected)
+    assert len(bundles) >= len(checkpoint["batches"])
+    path_digest = hashlib.sha256(("\n".join(sorted(pending)) + "\n").encode()).hexdigest()
+    with subprocess.Popen(["zstd", "-q", "-d", "-c", packed], stdout=subprocess.PIPE) as process:
+        with tarfile.open(fileobj=process.stdout, mode="r|") as archive:
+            for entry in archive:
+                if entry.name not in selected:
+                    continue
+                assert entry.name in pending and entry.isreg()
+                pending.remove(entry.name)
+                output = safe_output(entry.name)
+                output.parent.mkdir(parents=True, exist_ok=True)
+                with output.open("wb") as writer:
+                    shutil.copyfileobj(archive.extractfile(entry), writer)
+        while process.stdout.read(1024 * 1024):
+            pass
+        assert process.wait() == 0 and not pending
+    packed.unlink()
+    row["report_triplets"] = dict(artifact=expected["artifact"], zip_sha256=expected["digest"],
+                                   delta_sha256=checkpoint["sha256"], paths_sha256=path_digest,
+                                   count=len(bundles), source=origin)
+    print("Restored report ZIPs on macOS", len(bundles), flush=True)
+    save()
+
+expected_reports = {'identity': {'case': 'scribe', 'revision': '56012b4e296eeac48925fceec9bddeb966656ab7', 'base': 'd22b9bf770a552f17f23a714c0ca3d79df71db6f', 'pin': {'version': 'v0.1.1-pr.164.359.g8be98d7c26f0', 'sha256': 'c329d93098e252c95cc2014c9c08b43ad32c74737283a3c8dbd84c01c08a4065', 'source_sha': '8be98d7c26f034d2b2fc3cf52b021f2b5e6c9d73', 'previous_pin': '542926765c75d71196d2041ca94f157a1a358863'}, 'plan': 'fbd06d7c21f3f11b99b9a3325f147da0d0f93452229f9cb386622627cd12645f', 'plan_artifact': 16358947852, 'run': '48456792095', 'attempt': '1', 'controller': '108c42f46e971d95cf2d0940966d23059c92f4f8', 'report_index': 'c1827058bb51fb6e0c8f6bd1cbc397074ef61e07e2c8d9e8e3194b573a41a291', 'issuer': 'e7b5e7adfdf85a2d2261047f64a7db90a75a1dcb530fb002752968d51ba0f5b5', 'os': 'Linux', 'arch': 'aarch64'}, 'artifact': 16394239395, 'digest': 'sha256:cb96702158e94c114234ea1a4ec48040dd657c6b77391ae56088643b58d9f3a7', 'reports': ['c9422a8a8ed41b25fb0c91f8439423b2a662d6b4cdf0ae895ac8d44091d59074', 'cc719bd2f797dbfc43bd04908610af7f700f136c43f3c08c6d27e8836547dbf0', '0413d940dd1b9a26e114828a08c73e6980d3c7f8a21f440c63a825f2b0b0e5b8', 'dad392e1fc157669323a60540bdc974fa1dc2e8b43063a5ba5f58fc5b5f315c8', '67eb8b958a9c5bceddbb1abed5001c0af6e9ebf796e46dcdcf8d9e8d326e334a', 'bd11ecced9e04b5c2d3bbf62bc2d1e5ebaa78383231c48d414c64977b5c78f5e', 'd860cf8989483bfe0e93b2b3714bd4d27097813a605bb6318e08635ca782da2c', 'a0e03bc7826065c1b7e0feb1daaf9302c75035d8f76cae29728f23dc9c9108a5']}
 """Transfer only generated Lake outputs between preparation jobs on the same macOS checkout."""
 import hashlib
 import json
@@ -272,6 +318,21 @@ def park_report_workspace(out, label):
 
 def produce_current_reports(out, row, plan, save, sample=False):
     check_report_workspace()
+    target = 'D5.S0.Conventions.TotalCode'
+    assert target in plan['targets']
+    environment = dict(os.environ, FULL_BUILD='0', LEAN_NUM_THREADS=str(min(4, os.cpu_count() or 1)))
+    with (out/'prepare-native.log').open('w') as stream:
+        subprocess.run(['make','lean-report-prepare','LEAN_TARGETS='+target],env=environment,stdout=stream,stderr=subprocess.STDOUT,check=True)
+    workspace = Path('.lake/build/lean-inspector/producer/bin/reportWorkspace')
+    description = subprocess.check_output(['file','-b',workspace],text=True).strip()
+    assert workspace.is_file() and os.access(workspace,os.X_OK) and 'Mach-O' in description and 'arm64' in description
+    row['native_report_workspace'] = dict(root=target,sha256=hashlib.sha256(workspace.read_bytes()).hexdigest(),file=description)
+    save()
+    config = Path('tools/lean-inspector-reg/.lake/config/1/lakefile.olean.trace')
+    assert config.is_file() and not os.path.lexists('tools/.release-sha256')
+    assert not os.path.lexists('Meta/tools-release.json')
+    row['native_report_workspace']['config_sha256'] = hashlib.sha256(config.read_bytes()).hexdigest()
+    save()
     sample_name = 'D5.S0.Conventions.TotalCode'
     assert sample_name in plan['targets'] and not plan['definitions'] and not plan['paths']
     roots = [sample_name] if sample else plan['targets']
@@ -303,18 +364,6 @@ def produce_current_reports(out, row, plan, save, sample=False):
             threads = min(4, os.cpu_count() or 1)
             env = dict(os.environ, FULL_BUILD='0', LEAN_NUM_THREADS=str(threads))
             assert 'STRATALINT_SCOPED_REPORT_DRIVER' not in env
-            prepare_log = out / f'prepare-{i}.log'
-            row['preparation'] = dict(phase=phase,batch=i,total=len(batch),threads=threads,completed=0)
-            save()
-            with prepare_log.open('w') as stream:
-                for start in range(0,len(batch),256):
-                    subset=batch[start:start+256]
-                    prepare_targets='LEAN_TARGETS='+' '.join(sorted(subset))
-                    print('Starting report prepare',i,start,len(subset),'workers',threads,flush=True)
-                    subprocess.run(['make','lean-report-prepare',prepare_targets],env=env,stdout=stream,stderr=subprocess.STDOUT,check=True)
-                    stream.flush()
-                    row['preparation']['completed']=start+len(subset)
-                    save()
             modes = ['direct', 'installed'] if sample else ['direct']
             tables = {}
             for driver in modes:
@@ -515,10 +564,10 @@ def prepare(out, row, save):
     assert provenance['transfers'] > 0 and provenance['project_oleans'] > 0, provenance
     provenance['report_candidates'] = stage_report_candidates(binary,plan,provenance)
     save()
-    if 'HISTORY_PREPARE_PHASE' in os.environ:
-        prepare_mac_reports(out,row,plan,save,produce_current_reports)
-    else:
-        produce_current_reports(out,row,plan,save)
+    assert 'HISTORY_PREPARE_PHASE' not in os.environ
+    restore_report_triplets(out, row, tmp/'previous-preparation', expected_reports)
+    produce_current_reports(out,row,plan,save)
+    assert [b['sha256'] for b in row['direct_prewarm']] == expected_reports['reports']
     assert not any(Path(s).exists() for s in ('tools', 'Meta/tools-release.json', 'build/tools-releases'))
     assert not subprocess.check_output(['git','diff','--name-only','HEAD'])
 
