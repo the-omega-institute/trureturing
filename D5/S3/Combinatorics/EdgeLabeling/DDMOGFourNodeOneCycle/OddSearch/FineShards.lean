@@ -28,7 +28,7 @@ private def cover15 (n : ℕ) : ℕ → List ℕ → (List Split → Bool) → B
 
 private theorem points_subset {n a : ℕ} {rest : List ℕ} {s : Split}
     (hs : s ∈ splitsOfRest n a rest) : s.points ⊆ a :: rest := by
-  unfold splitsOfRest at hs
+  rw [splitsOfRest_eq] at hs
   obtain ⟨p, hp, eq⟩ := List.mem_filterMap.mp hs
   simp only [Bool.cond_eq_ite] at eq
   split at eq
@@ -181,7 +181,7 @@ private theorem filter_eq_of_sublist {xs ys : List ℕ} {p : ℕ → Bool}
 private theorem split_data {n a : ℕ} {rest : List ℕ} {s : Split}
     (hn : rest.Nodup) (hs : s ∈ splitsOfRest n a rest) :
     s.points.Perm (a :: rest) ∧ shiftedSum n s.plus = shiftedSum n s.minus := by
-  unfold splitsOfRest at hs
+  rw [splitsOfRest_eq] at hs
   obtain ⟨p, hp, eq⟩ := List.mem_filterMap.mp hs
   simp only [Bool.cond_eq_ite] at eq
   split at eq
@@ -392,7 +392,7 @@ private theorem CoverPath.nonempty_points {n fuel : ℕ} {unused : List ℕ} {ss
     (path : CoverPath n fuel unused ss) : ∀ s ∈ ss, s.points ≠ [] := by
   have own {a : ℕ} {later : List ℕ} {s : Split} (h : s ∈ splitsOfRest n a later) :
       s.points ≠ [] := by
-    unfold splitsOfRest at h
+    rw [splitsOfRest_eq] at h
     obtain ⟨p, _, he⟩ := List.mem_filterMap.mp h
     simp only [Bool.cond_eq_ite] at he
     split at he <;> cases he
