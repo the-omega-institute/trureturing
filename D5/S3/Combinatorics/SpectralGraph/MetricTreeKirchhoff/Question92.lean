@@ -34,17 +34,6 @@ theorem KirchhoffDomain.kirchhoffLaplacian_eq {f : GraphL2 G w} (U : KirchhoffDo
     kirchhoffLaplacian ht hw ⟨f,⟨U⟩⟩ = U.laplacian :=
   (Classical.choice (show Nonempty (KirchhoffDomain ht hw f) from ⟨U⟩)).laplacian_unique U
 
-theorem l2PositiveSpectrum_eq_operator :
-    l2PositiveSpectrum ht hw =
-      {ev | 0 < ev ∧ ∃ f : {f : GraphL2 G w // Nonempty (KirchhoffDomain ht hw f)},
-        f.val ≠ 0 ∧ kirchhoffLaplacian ht hw f = ev • f.val} := by
-  ext ev
-  constructor
-  · rintro ⟨hev,f,U,hf,hOp⟩
-    exact ⟨hev,⟨f,⟨U⟩⟩,hf,(U.kirchhoffLaplacian_eq ht hw).trans hOp⟩
-  · rintro ⟨hev,⟨f,⟨U⟩⟩,hf,hOp⟩
-    exact ⟨hev,f,U,hf,(U.kirchhoffLaplacian_eq ht hw).symm.trans hOp⟩
-
 section
 variable {D : ℝ} (hD : 0 < D)
 variable (γ : Icc 0 D → Realization ht w) (hγ : Isometry γ)

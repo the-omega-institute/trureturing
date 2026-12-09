@@ -34,10 +34,6 @@ def slotProfiles : SlotProfiles ps w k := fun e =>
       (by rw [prefix_end,prefix_zero,sub_zero]) n.val (Nat.zero_le _) n.isLt
 
 omit [DecidableEq V] in
-@[simp] theorem slot_spine (n : ℕ) (hn : n < s.length) (t : ℝ) :
-    (R.slotProfiles hw ⟨none,⟨n,hn⟩⟩).state t = (R.spine n).state t := rfl
-
-omit [DecidableEq V] in
 @[simp] theorem slot_pendant (C : OffComponent s) (n : ℕ) (hn : n < (ps C).walk.length) (t : ℝ) :
     (R.slotProfiles hw ⟨some C,⟨n,hn⟩⟩).state t =
       (R.pend C).state (arcPrefix w (ps C).walk n+t) := by

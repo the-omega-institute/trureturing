@@ -36,14 +36,6 @@ def right : {xs : List Attachment} → SpineCut last xs → Layout
 
 def coordinate (p : SpineCut last xs) : ℝ := p.left.length
 
-@[simp] theorem coordinate_final (t : ℝ) (ht : t ∈ Icc 0 last) :
-    (final t ht).coordinate = t := rfl
-@[simp] theorem coordinate_here {g : ℝ} {ls : List ℝ} {rest : List Attachment}
-    (t : ℝ) (ht : t ∈ Icc 0 g) :
-    (@here last g ls rest t ht).coordinate = t := rfl
-@[simp] theorem coordinate_next {g : ℝ} {ls : List ℝ} {rest : List Attachment}
-    (p : SpineCut last rest) : (@next last g ls rest p).coordinate = g + p.coordinate := rfl
-
 theorem join_eq (p : SpineCut last xs) : p.left.join p.right = (last, xs) := by
   induction p with
   | final t ht => simp [left, right, Layout.join]
@@ -151,13 +143,17 @@ private theorem phase_half_pi_order (p q : SpineCut last xs) {k θ : ℝ}
           have hEq : q.left.angle k (θ + k * g + increment (coefficient ls k) (θ + k * g)) =
               θ + k * g + increment (coefficient ls k) (θ + k * g) := by
             cases q with
-            | final v hv => simp at hzero; simp [left, Layout.angle, phase, hzero]
-            | here v hv => simp at hzero; simp [left, Layout.angle, phase, hzero]
+            | final v hv =>
+                change v = 0 at hzero
+                simp [left, Layout.angle, phase, hzero]
+            | here v hv =>
+                change v = 0 at hzero
+                simp [left, Layout.angle, phase, hzero]
             | @next a bs tail q =>
                 have hpos := hg (a, bs) (by simp)
                 have htail := q.coordinate_nonneg
                   ⟨hlast.le, fun e he => (hg e (by simp [he])).le⟩
-                simp only [coordinate_next] at hzero
+                change a + q.coordinate = 0 at hzero
                 linarith
           change Real.pi / 2 < q.left.angle k
             (θ + k * g + increment (coefficient ls k) (θ + k * g)) at hqφ

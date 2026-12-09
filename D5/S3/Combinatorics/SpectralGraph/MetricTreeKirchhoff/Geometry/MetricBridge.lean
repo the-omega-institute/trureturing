@@ -38,13 +38,6 @@ theorem d_adj {x y : V} (h : G.Adj x y) : treeDist ht w x y = w s(x,y) := by
 /-- The side of an edge obtained by deleting that actual edge. -/
 def Side (x y z : V) : Prop := (G.deleteEdges {s(x,y)}).Reachable x z
 
-include ht in
-theorem side_exclusive {x y z : V} (h : G.Adj x y)
-    (hx : Side (G := G) x y z) (hy : Side (G := G) y x z) : False := by
-  have hb := isBridge_iff.mp ((isAcyclic_iff_forall_adj_isBridge.mp ht.isAcyclic) h)
-  apply hb
-  exact hx.trans (by simpa only [Side, Sym2.eq_swap] using hy.symm)
-
 theorem side_distance {x y z : V} (h : G.Adj x y)
     (hr : Side (G := G) x y z) : treeDist ht w y z = w s(x,y) + treeDist ht w x z := by
   obtain ⟨p, hp⟩ := reachable_deleteEdges_iff_exists_walk.mp hr

@@ -95,11 +95,4 @@ theorem pendant_neumann_iff {k l U V : ℝ} (hc : Real.cos (k * l) ≠ 0) :
     field_simp
     ring
 
-theorem pendant_profile {k l U : ℝ} (hc : Real.cos (k * l) ≠ 0) (s : ℝ) :
-    (edgeProfile k (U, -(Real.tan (k * l) * U)) s).1 =
-      U * Real.cos (k * (l - s)) / Real.cos (k * l) := by
-  simp only [edgeProfile, rotate, Real.tan_eq_sin_div_cos, mul_sub, Real.cos_sub]
-  field_simp
-  ring
-
 end Pineda42339

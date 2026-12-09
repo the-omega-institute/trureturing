@@ -66,22 +66,4 @@ theorem pendant_suppression {s : G.Walk a b}
     f.walk_suppression_valueOn ht hw hp (pendant_degree_two hp p.leaves hbranch) h0
   exact ⟨h0,e,hstart,hvalue,hvel (componentPath_tip_degree ht hbranch C),hprofile⟩
 
-include hw in
-theorem component_cos_pos {s : G.Walk a b} (hs : s.IsPath)
-    (hd : ∀ x y, treeDist ht w x y ≤ walkLength w s)
-    (hbranch : ∀ v, 3 ≤ G.degree v → v ∈ s.support)
-    (hk : k ∈ Ioo 0 (Real.pi / walkLength w s)) (C : OffComponent s) :
-    0 < Real.cos (k * walkLength w (componentPath ht s hbranch C).walk) := by
-  let p := componentPath ht s hbranch C
-  let L := walkLength w p.walk
-  let D := walkLength w s
-  obtain ⟨hx,hxd,hL,hfit⟩ := pendant_fits_diameter ht w hw hs hd p
-  have hD : 0 < D := hx.trans hxd
-  have hleft := (le_min_iff.mp hfit).1
-  have hright := (le_min_iff.mp hfit).2
-  have hhalf : L ≤ D/2 := by linarith
-  have hfreq : k*D < Real.pi := (lt_div_iff₀ hD).mp hk.2
-  have hmul := mul_le_mul_of_nonneg_left hhalf hk.1.le
-  exact Real.cos_pos_of_mem_Ioo ⟨by linarith [mul_pos hk.1 hL,Real.pi_pos],by linarith⟩
-
 end Pineda42339.GraphMode

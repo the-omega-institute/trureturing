@@ -78,9 +78,6 @@ def length (h : ℝ) (ls : List ℝ) : Leg ls → ℝ :=
 
 @[simp] theorem length_left (h : ℝ) (ls : List ℝ) : length h ls leftLeg = h := rfl
 @[simp] theorem length_right (h : ℝ) (ls : List ℝ) : length h ls rightLeg = h := rfl
-@[simp] theorem length_pendant (h : ℝ) (ls : List ℝ) (i : Fin ls.length) :
-    length h ls (pendantLeg i) = ls[i] := rfl
-
 private theorem left_ne_right {ls : List ℝ} : (leftLeg : Leg ls) ≠ rightLeg := by
   intro he
   have hv := congrArg Fin.val he

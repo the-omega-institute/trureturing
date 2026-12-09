@@ -13,7 +13,6 @@ import D5.S3.Combinatorics.SpectralGraph.MetricTreeKirchhoff.Shooting.Extrema
 import D5.S3.Combinatorics.SpectralGraph.MetricTreeKirchhoff.Shooting.Midpoint
 import D5.S3.Combinatorics.SpectralGraph.MetricTreeKirchhoff.Shooting.Kirchhoff
 import D5.S3.Combinatorics.SpectralGraph.MetricTreeKirchhoff.Shooting.Reversal
-import D5.S3.Combinatorics.SpectralGraph.MetricTreeKirchhoff.Shooting.Cut
 
 noncomputable section
 

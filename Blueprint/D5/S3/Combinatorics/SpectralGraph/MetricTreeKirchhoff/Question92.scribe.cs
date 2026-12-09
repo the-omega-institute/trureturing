@@ -13,11 +13,8 @@ internal sealed class Question92Document : IScribeDocumentDefinition
         H("Kirchhoff eigenfunction extrema on finite metric trees"),
         Blocks(
             Node("operator", "The real L² Kirchhoff Laplacian", "kirchhoffLaplacian",
-                "Take a finite simple tree with positive lengths on its unoriented edges. The space has one real Lebesgue L² factor on each closed edge interval. A domain representative has a common vertex value, absolutely continuous edge values and first derivatives, square-integrable second derivatives, and zero sum of outward first derivatives at every vertex. The operator takes the negative second derivative on each edge. The representative independence follows from the edgewise almost-everywhere equality and continuity of the value and derivative.",
+                "Take a finite simple tree with positive lengths on its unoriented edges. The space has one real Lebesgue L² factor on each closed edge interval. A domain representative has a common vertex value, absolutely continuous edge values and first derivatives, square-integrable second derivatives, and zero sum of outward first derivatives at every vertex. The operator takes the negative second derivative on each edge. The representative independence follows from the edgewise almost-everywhere equality and continuity of the value and derivative. The positive spectrum consists of positive real scalars admitting a nonzero domain vector satisfying the operator eigenvalue equation.",
                 DescribeRole.Definition),
-            Node("spectrum", "Positive operator eigenvalues", "l2PositiveSpectrum_eq_operator",
-                "The positive spectrum predicate is precisely the set of positive real scalars admitting a nonzero L² eigenvector in the given domain.",
-                DescribeRole.Theorem),
             Node("existence", "Existence of a least positive eigenvalue", "diametral_tree_exists_first_l2_eigenvalue",
                 "Assume an isometric copy of the closed interval [0,D], with D positive, bounds all graph-point distances by D and contains every vertex of degree at least three. The set of positive real L² Kirchhoff eigenvalues has a least element.",
                 DescribeRole.Theorem),

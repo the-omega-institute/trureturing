@@ -498,11 +498,6 @@ theorem walk_interval_coverage (w : Sym2 V → ℝ) (hw : ∀ e ∈ G.edgeSet, 0
     (by simpa using hn) x hx hxs
   exact ⟨i, by simpa using hi, t, h0, by simpa using hl, by simpa [List.map_take] using he⟩
 
-/-- Reversing orientation on a subdivided edge preserves both local endpoint distances. -/
-theorem subdivision_lengths {L t : ℝ} (h₀ : 0 < t) (h₁ : t < L) :
-    0 < L - t ∧ 0 < t ∧ t + (L - t) = L ∧ L - (L - t) = t := by
-  exact ⟨sub_pos.mpr h₁, h₀, by linarith, by linarith⟩
-
 /-- Join two pendant prefixes with disjoint off-spine tails by the actual intervening spine path. -/
 theorem distance_across_pendants [DecidableEq V] (ht : G.IsTree)
     (w : Sym2 V → ℝ) (hw : ∀ e ∈ G.edgeSet, 0 < w e)
@@ -618,4 +613,3 @@ end PinedaGeometry
 #print axioms PinedaGeometry.distance_across_pendants
 #print axioms PinedaGeometry.walk_interval_coverage
 #print axioms PinedaGeometry.edge_position_on_spine_or_pendant
-#print axioms PinedaGeometry.subdivision_lengths

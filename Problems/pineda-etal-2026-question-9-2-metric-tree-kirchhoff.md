@@ -91,9 +91,9 @@ graph.
 The root theorem is
 `Pineda42339.first_l2_kirchhoff_eigenfunction_all_extrema` in
 `D5/S3/Combinatorics/SpectralGraph/MetricTreeKirchhoff/Question92`.
-`diametral_tree_exists_first_l2_eigenvalue` supplies existence and
-`l2PositiveSpectrum_eq_operator` identifies the positive eigenvalue
-predicate. The domain representative is continuous, unique on a
+`diametral_tree_exists_first_l2_eigenvalue` supplies existence. A positive scalar belongs to the positive eigenvalue
+set exactly when a nonzero domain vector satisfies the operator eigenvalue
+equation, by representative independence. The domain representative is continuous, unique on a
 nontrivial tree and attains its extrema, as proved in
 `Operator/Topology`. The theorem applies to the one-dimensional
 absolutely continuous representative characterization of the Sobolev
@@ -105,10 +105,24 @@ nonnegativity and self-adjointness remain outside this checked closure.
 [Scribe source](../Blueprint/D5/S3/Combinatorics/SpectralGraph/MetricTreeKirchhoff/Question92.scribe.cs) ·
 [Literature note](../Library/LinearAlgebra/pinedaetal2026spinalfiedler.md)
 
+## Information-escape audit
+
+The root family proof compiles. The source binding remains
+`declared_unresolved` with `IE-C050 ClosedTruthReadout`, reason
+`unclassified_form`, rule `source.dictionary_or_proof_coordinate`.
+The selector needs coordinate 3 for the finite-type instance and
+coordinate 5 for the tree proof. The binding certificate is missing.
+The registration for `Pineda42339.rotate_polar` is `declared_validated`.
+The other public theorem audits remain unfinished under the §3.9
+linked-issue exception.
+[Source registration issue #42417](https://github.com/the-omega-institute/trureturing/issues/42417)
+
 ## Triage
 
-Tier 1 external named open problem, admission basis
-`open-problem-resolution` and preregistration #42339.
+Tier 1 under §3.6 as a named question in a recent paper. The target
+section of preregistration #42339 uses the Tier 2 label. The admission
+basis is `open-problem-resolution`.
+[Preregistration #42339](https://github.com/the-omega-institute/trureturing/issues/42339)
 
 ## ASSUMED-UNVERIFIED
 
