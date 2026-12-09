@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/PrimeDelayAu
 
 Every finite input error is bounded by 9.231 times the maximum error in its normalized slope readings at primes eleven and larger.
 
-**Theorem 1.2 (Sharper error bound at prime thirteen).**
+**Theorem 1.2 (Sharper uniform bound from prime thirteen).**
 
 Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/PrimeDelayAudit/Stability.stable_at_thirteen`
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/PrimeDelayAu
 
 *Commentary.*
 
-At prime thirteen the constant is 4.785.
+The same constant 4.785 bounds the reconstruction error for every real parameter p at least thirteen. The residual bound decreases as the reciprocal square-root parameter decreases.
 
 ## References
 
