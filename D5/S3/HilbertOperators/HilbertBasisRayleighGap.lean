@@ -1,6 +1,6 @@
 /- GID: D5/S3/HilbertOperators/HilbertBasisRayleighGap
    generality: G
-   mirror-B: Blueprint/D5/S3/HilbertOperators/HilbertBasisRayleighGap.scribe.cs
+   mirror-B: D5/B/S3/HilbertOperators/HilbertBasisRayleighGap
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
