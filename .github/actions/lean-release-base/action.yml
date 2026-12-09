@@ -46,20 +46,21 @@ runs:
         install_args: http:trureturing-compiler-cache
         cache: false
         env: false
-    - name: Install the released compiler base reader
-      if: inputs.operation == 'install-base'
+    - id: verification_installer
+      if: inputs.operation == 'install-base' && inputs.mode == 'verification'
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
       env:
         MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
       with:
         version: 2026.11.12
-        working_directory: Meta/sparse-compiler-handoff
+        working_directory: Meta/verification-selected-base
         install_args: http:trureturing-compiler-cache
         cache: false
         env: false
     - id: base
       shell: bash
       env:
+        VERIFICATION_INSTALLER: ${{ steps.verification_installer.outcome }}
         VERIFICATION_SELECTOR: ${{ steps.verification_selector.outcome }}
         OPERATION: ${{ inputs.operation }}
         RELEASE_MODE: ${{ inputs.mode }}
@@ -91,10 +92,13 @@ runs:
             fi
             ;;
           install-base)
-            MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
-              exec mise -C Meta/sparse-compiler-handoff exec http:trureturing-compiler-cache -- \
-                /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication \
-                install-release-base "$RELEASE_MODE" "$PREVIOUS_TAG" "$PREVIOUS_SHA" "$PREVIOUS_MANIFEST"
+            [[ -n "$PREVIOUS_TAG" && -n "$PREVIOUS_SHA" && -n "$PREVIOUS_MANIFEST" ]]
+            if [[ "$VERIFICATION_INSTALLER" == success ]]; then
+              MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
+                exec mise -C Meta/verification-selected-base exec http:trureturing-compiler-cache -- \
+                  /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication install-verification-base "$PREVIOUS_TAG" "$PREVIOUS_SHA" "$PREVIOUS_MANIFEST"
+            fi
+            args+=(--tag "$PREVIOUS_TAG" --producer "$PREVIOUS_SHA" --manifest-sha256 "$PREVIOUS_MANIFEST")
             ;;
           *) exit 2 ;;
         esac
