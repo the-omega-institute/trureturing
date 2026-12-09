@@ -88,13 +88,6 @@ theorem squared_blocks_total (Y : Matrix (I × H) (I × H) ℂ) :
   intro i _
   exact Finset.sum_comm
 
-/-- Stacking square-root factors and measuring their squared blocks preserves
-every trace pairing and puts their total into the density-matrix normalizer. -/
-theorem total_gram_trace (B : Matrix (I × H) K ℂ) :
-    (∑ i, ∑ j, (trace (gramFactor B i * gramFactor B j)).re) = frobeniusSquare (B*Bᴴ) := by
-  simp_rw [← block_gram_trace]
-  exact squared_blocks_total _
-
 end D5.S3.Quantum.AURICOmega.RetainedChildReadout
 
 open Matrix

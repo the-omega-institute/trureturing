@@ -32,7 +32,6 @@ private theorem factor_image_eq :
   ext p
   constructor
   · rintro ⟨B, energy, rfl⟩
-    have sum := total_gram_trace B
     change frobeniusSquare (B*Bᴴ) = 1 at energy
     have total : ∑ i, ∑ j, factorReading B i j = 1 := by
       simp only [factorReading, squared_blocks_total, energy]
