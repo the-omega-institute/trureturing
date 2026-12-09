@@ -24,7 +24,7 @@ open D5.S3.Analytic.Fourier.CauchyWindowOperator
 namespace D5.S3.Analytic.Fourier.CauchyWindowDeficit
 
 open private density energy density_pos density_integrable density_integral density_anti
-  weighted_integrable phase phase_norm windowFourier windowFourier_norm windowProfile
+  weighted_integrable windowFourier windowFourier_norm windowProfile
   windowProfile_continuous windowProfile_translate WindowUnit unitProfile_le_one unitProfile_mass
   windowOperator_inner_self from D5.S3.Analytic.Fourier.ExponentialWindowComparison
 
