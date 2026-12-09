@@ -1,0 +1,167 @@
+{
+  "lane": "ordinary",
+  "base": "848ee49a1dd86dfee686d19b869d5e06671ed603",
+  "candidate": "7856f205d5ccaeb7399b0d9010f44029494fa625",
+  "retired": "ea3c537f1d8a076e9df22d357b85e46b4ccc8790",
+  "members": {
+    "tools/scripts/maintenance_log.py": "a93f4f9ab43efd70dd64f80051da63185d9178062e6c3df9768511dca0cdc37f",
+    "tools/scripts/worktree/lean-cache-ensure.sh": "71aac28016292e1634ca9f8c2b8e0749596ad294820c95d4374949bd3984a9e9",
+    "tools/scripts/worktree/lean_actions.py": "61ad99e77c4f135bb1235dc796e4649526ad39dbda88b88f9468f1ea6b58447a",
+    "tools/scripts/worktree/lean_cache_generation.py": "0413ffa40d61a10ca9b68340c80c6828030a60153b350bf12fb446a2a8be78d4",
+    "tools/scripts/worktree/lean_generation_checkpoints.py": "e7b595cad23fa09778cf4b8acbe563a850b537b1d9cb0b6c3e9aba5002f7c2b8",
+    "tools/scripts/worktree/lean_generation_facets.py": "a2923e325f9c68103e91b72fea50062a33e23c5cc7b8090c3b106f7485939e15",
+    "tools/scripts/worktree/lean_generation_index.py": "28fbe086a9d9fcd4538293b3c08e954a1e08f5f11f33caab93bb6300b14c1179",
+    "tools/scripts/worktree/lean_generation_objects.py": "6c20dcc019c1ff696e397a54d31b1a8c466f4cac5462024a2a3dfa9628a96545",
+    "tools/scripts/worktree/lean_generation_plan.py": "76cd47d4058d14f28111a0d93e57720fd49784d82afbc080db55f911daf4a1c4",
+    "tools/scripts/worktree/lean_generation_remote.py": "9e3a21cd1307e09a46656653216e5acad3e7b2053286d75861d57f4194b77f54",
+    "tools/scripts/worktree/lean_module_cache.py": "7b12351d11d7642ddc7971eb7f30258062d36ec7e55f583f10f197bcc59dcb77",
+    "tools/scripts/worktree/lean_module_dag.py": "093ffdf1c50b3bc53c3be272fcd752be39361c4584a9ac9f1bfacdb253621213",
+    "tools/scripts/worktree/lean_release_sparse.py": "86a5d6f51286f301aadcb7e4d98dfe53d3a64f561faa0ff4cce0ee0359808f55",
+    "tools/scripts/worktree/lean_release_sparse_pack.py": "86ccd5768ce26a6b36b992253f6f7fa44cc3668ac88e61324d0e0f1c4c6918fd",
+    "tools/scripts/worktree/lean_release_volume_remote.py": "53791aabfec3cf4e29882cbab2e6b872b4284462f06d1e273e3024008cc83016",
+    "tools/scripts/worktree/lean_release_volumes.py": "af1e103d63a4e1d167b6d76d63ae588f77e925b09e8e19c9fc2667db6963d41c",
+    "tools/scripts/report/lean-report-selection.py": "fa870b7a6551e4e3115b6952b15cf4039ca68dd63fa67f82d0edd206691f17b0",
+    "tools/scripts/worktree/lean-cache-publish.sh": "bfa68db5ee00bdfaaf4ff33887777281cc477790f214a3005cbbe459bc96d268",
+    "tools/scripts/worktree/lean_cache.py": "f6b1c5a77b8ed75c7348c90051302677c676b0c326c39aeacbb4d8a9c2b1a5ac",
+    "tools/scripts/worktree/lean_cache_release.py": "9312c28effd382a1437da8f72204941dbd76db22c65905ea06653c37ab9fc0b3",
+    "tools/scripts/worktree/lean_cache_release_io.py": "ccad8db16ce40fb273b27343f34e9d158ecf5c44673215f337bd036174900e4d",
+    "tools/scripts/worktree/lean_cache_topology.py": "9edf3c20dbca12fd7728b580501a00a33a8ba643758f61fdb886d9ea461910f1"
+  },
+  "trees": {
+    "848ee49a1dd86dfee686d19b869d5e06671ed603": "271100ded544a3c02ffac6fcbbdad430403ea911",
+    "7856f205d5ccaeb7399b0d9010f44029494fa625": "40d9ce540e9553fac6cd26b88ef1806ac6369963",
+    "ea3c537f1d8a076e9df22d357b85e46b4ccc8790": "314f6da1f16a4ffecd72564ef281461a118f74b7"
+  },
+  "original": "0d79ad42ee118a9d95305a8c3974f0b6cb04ffc1c33f7b3b3896389465bcaa6f",
+  "selected": "a8c9f085424d62c0110caa49a0b8938eff974cef4747d37762ac173cf2971112",
+  "no_binding": "549183fe9ff7460535f255c461c65e5f9792162bf10667344af1dc0a9fc3447d",
+  "profile": "Meta/filemap-producer/mise.toml",
+  "key": "TRURETURING_FILEMAP_CACHE_ENSURE_INPUTS_SHA256",
+  "runtime_profile": "Meta/lean-cache-ensure/mise.toml",
+  "runtime_old": "aac24963ebff7309e584b415c3e5a068c2cee6dbc36e32f6b7cdcf983e25187e",
+  "runtime_new": "89c4f09a24ba1135df0796e23b5b34505f5d9198b9a04fcae54af9145402529c",
+  "runtime": {
+    "source": "94f88245ad8e9f248018ab616839670ecbf96c28",
+    "pr": 289,
+    "version": "0.1.0-beta.1.pr.289",
+    "tag": "compiled-judge-runtime-v0.1.0-beta.1.pr.289",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiled-judge-runtime-v0.1.0-beta.1.pr.289",
+    "run": 48298789606,
+    "build": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48298789606",
+    "files": {
+      "linux-x86_64": {
+        "name": "trureturing-compiled-judge-runtime-linux-x86_64.tar.gz",
+        "sha256": "24bb5f0e2d4241fe71c6780d31ef29be8ae1ac184824d8962b9195b0bf264263",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48298789606/job/148285202217",
+        "artifact": 16281816835,
+        "zip_sha256": "sha256:7df8d0e15cc0c7886ae0e2087a3768080d984f61448b1d89d3d128cbbb9b0123",
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.1.pr.289/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "name": "trureturing-compiled-judge-runtime-linux-aarch64.tar.gz",
+        "sha256": "9dc46ca26dfa8b24604ef106dd79fc4626597600d568762285f982085b3dd8ab",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48298789606/job/148285202325",
+        "artifact": 16281606955,
+        "zip_sha256": "sha256:5bff84010a75ecb8e1463cdd8ad147fe82be5921b09ffc14996be66c0fcdca60",
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.1.pr.289/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "name": "trureturing-compiled-judge-runtime-macos-aarch64.tar.gz",
+        "sha256": "03759c8bc20353d6c0ace97255884ab43780b618a6f296857cbcaa110710dbc4",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/48298789606/job/148285201752",
+        "artifact": 16280603021,
+        "zip_sha256": "sha256:137b0c7db90b413b0879e6ed1b87b643f026a9d8c3b88b8c4650f5d7bd8e77eb",
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.1.pr.289/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
+      }
+    }
+  },
+  "digests": {
+    "archive": "03759c8bc20353d6c0ace97255884ab43780b618a6f296857cbcaa110710dbc4",
+    "native": "1c01d9ec5888940467596b8de1a214ef145675d2db325ab7e5d8a2576b4f8c45",
+    "old": [
+      "0be0c41a12bd1eccae988eb11efaba62c401e67420cb8c631da3cb5eac59e378",
+      "204b92f142d8f02513c1ce510cb3e3ec08868bc997ada6e3f2b7c02d3d01db44"
+    ],
+    "new": [
+      "a2273f3c22685db92eb75e59f86779e9afbecc14d8d386d90d4634d3a68d8ea9",
+      "204b92f142d8f02513c1ce510cb3e3ec08868bc997ada6e3f2b7c02d3d01db44"
+    ],
+    "files": {
+      "tools/scripts/maintenance_log.py": "a93f4f9ab43efd70dd64f80051da63185d9178062e6c3df9768511dca0cdc37f",
+      "tools/scripts/worktree/lean-cache-ensure.sh": "71aac28016292e1634ca9f8c2b8e0749596ad294820c95d4374949bd3984a9e9",
+      "tools/scripts/worktree/lean_actions.py": "61ad99e77c4f135bb1235dc796e4649526ad39dbda88b88f9468f1ea6b58447a",
+      "tools/scripts/worktree/lean_cache_generation.py": "0413ffa40d61a10ca9b68340c80c6828030a60153b350bf12fb446a2a8be78d4",
+      "tools/scripts/worktree/lean_generation_checkpoints.py": "e7b595cad23fa09778cf4b8acbe563a850b537b1d9cb0b6c3e9aba5002f7c2b8",
+      "tools/scripts/worktree/lean_generation_facets.py": "a2923e325f9c68103e91b72fea50062a33e23c5cc7b8090c3b106f7485939e15",
+      "tools/scripts/worktree/lean_generation_index.py": "28fbe086a9d9fcd4538293b3c08e954a1e08f5f11f33caab93bb6300b14c1179",
+      "tools/scripts/worktree/lean_generation_objects.py": "6c20dcc019c1ff696e397a54d31b1a8c466f4cac5462024a2a3dfa9628a96545",
+      "tools/scripts/worktree/lean_generation_plan.py": "76cd47d4058d14f28111a0d93e57720fd49784d82afbc080db55f911daf4a1c4",
+      "tools/scripts/worktree/lean_generation_remote.py": "9e3a21cd1307e09a46656653216e5acad3e7b2053286d75861d57f4194b77f54",
+      "tools/scripts/worktree/lean_module_cache.py": "7b12351d11d7642ddc7971eb7f30258062d36ec7e55f583f10f197bcc59dcb77",
+      "tools/scripts/worktree/lean_module_dag.py": "093ffdf1c50b3bc53c3be272fcd752be39361c4584a9ac9f1bfacdb253621213",
+      "tools/scripts/worktree/lean_release_sparse.py": "86a5d6f51286f301aadcb7e4d98dfe53d3a64f561faa0ff4cce0ee0359808f55",
+      "tools/scripts/worktree/lean_release_sparse_pack.py": "86ccd5768ce26a6b36b992253f6f7fa44cc3668ac88e61324d0e0f1c4c6918fd",
+      "tools/scripts/worktree/lean_release_volume_remote.py": "53791aabfec3cf4e29882cbab2e6b872b4284462f06d1e273e3024008cc83016",
+      "tools/scripts/worktree/lean_release_volumes.py": "af1e103d63a4e1d167b6d76d63ae588f77e925b09e8e19c9fc2667db6963d41c",
+      "tools/scripts/report/lean-report-selection.py": "fa870b7a6551e4e3115b6952b15cf4039ca68dd63fa67f82d0edd206691f17b0",
+      "tools/scripts/worktree/lean-cache-publish.sh": "bfa68db5ee00bdfaaf4ff33887777281cc477790f214a3005cbbe459bc96d268",
+      "tools/scripts/worktree/lean_cache.py": "f6b1c5a77b8ed75c7348c90051302677c676b0c326c39aeacbb4d8a9c2b1a5ac",
+      "tools/scripts/worktree/lean_cache_release.py": "9312c28effd382a1437da8f72204941dbd76db22c65905ea06653c37ab9fc0b3",
+      "tools/scripts/worktree/lean_cache_release_io.py": "ccad8db16ce40fb273b27343f34e9d158ecf5c44673215f337bd036174900e4d",
+      "tools/scripts/worktree/lean_cache_topology.py": "9edf3c20dbca12fd7728b580501a00a33a8ba643758f61fdb886d9ea461910f1"
+    }
+  },
+  "release": {
+    "tag": "ci-check-v0.1.0-alpha.79.pr.245",
+    "source": "f3cfb9ee43a46ee87e747a56f99b13851beafd74",
+    "release": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/ci-check-v0.1.0-alpha.79.pr.245",
+    "files": {
+      "linux-x86_64": {
+        "asset": "trureturing-ci-check-linux-x86_64.tar.gz",
+        "sha256": "c41ab5625cddaa9faef18c1ee5351d8f9eb1f99961412e3df2f1bf0e0aa7b43c",
+        "binary_sha256": "64bd65d01bfae008fe05fd26ea614af816672ff303881eda7b02c06d0d376314",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48300459575/job/148291067519",
+        "artifact": 16283485812,
+        "archive": "sha256:e70c956407ce31760ed27911cdc1a455c225fc1b8a2553c7b04ffece17534225",
+        "log_sha256": "12ca05830ca9c95995177507efb472bf6121ad78ee90499ae0573e82dfca9fd2",
+        "proofs": [
+          49
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.79.pr.245/trureturing-ci-check-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "asset": "trureturing-ci-check-linux-aarch64.tar.gz",
+        "sha256": "139d0f4b9ec8ad717b7dc25e2e225f58997787dfd4c9e3db28c5435865dc979a",
+        "binary_sha256": "97abe7216bc68bfe270b0e47f1ec4547483fa4c54f685bc84770b3dec5da38aa",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48300459575/job/148291067013",
+        "artifact": 16283316065,
+        "archive": "sha256:c4b672533668dc28dce351718c3e86fc388c9f91a7c0355237c2eecbc52210ef",
+        "log_sha256": "a14da7782afef5d70a13c91f7637ea19b770c6d7b82df66d566da537f8bf9c9a",
+        "proofs": [],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.79.pr.245/trureturing-ci-check-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "asset": "trureturing-ci-check-macos-aarch64.tar.gz",
+        "sha256": "1f9a33a9e4a4e0d572e237d98d49e241016d05c1680d5ce6a05e8be781515eb2",
+        "binary_sha256": "39ce0e4e88d032f1fc08913300709bc6f04945a60fa7c7a707e113c200c764f5",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48300459575/job/148291067600",
+        "artifact": 16282862295,
+        "archive": "sha256:1a97ea6b27905ae2f66aa3014d16fc3df59e6657c8bda0d06187689a1bcc9747",
+        "log_sha256": "7b5612ae573b6b940d588aca4457e366452697e38abacc79d4171a278007075f",
+        "proofs": [
+          49
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.79.pr.245/trureturing-ci-check-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48300459575",
+    "harness": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48300459210"
+  },
+  "aggregate": {
+    "version": "v0.1.1-pr.209.355.g61550dbef8f1",
+    "sha256": "15e18152e9964d4c00ce84ad50ea8ecf30a31bff5f0f2524101161eb4d1ee510",
+    "source_sha": "61550dbef8f1941100e7c80504ecb959b976b364",
+    "previous_pin": "48130b051caa3db43d1c26ba510f90b5e599b212"
+  },
+  "target": "dev"
+}
