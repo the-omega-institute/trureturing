@@ -1,10 +1,10 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Quantum.Measurement.NormalizedSquareTwoCopy
+import D5.S3.Quantum.Measurement.ConditionalPreparation.NormalizedSquareTwoCopy
 import Reg.Support.SingleDependentReadout
 
-namespace Reg.D5.S3.Quantum.Measurement.NormalizedSquareTwoCopy
+namespace Reg.D5.S3.Quantum.Measurement.ConditionalPreparation.NormalizedSquareTwoCopy
 
-open _root_.D5.S3.Quantum.Measurement.NormalizedSquareTwoCopy
+open _root_.D5.S3.Quantum.Measurement.ConditionalPreparation.NormalizedSquareTwoCopy
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open Matrix
 open scoped BigOperators ComplexOrder MatrixOrder
@@ -50,8 +50,8 @@ def source : Registration arena (type_of% @physical_two_copy_iff) where
 
 def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@physical_two_copy_iff) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Measurement.NormalizedSquareTwoCopy.physical_two_copy_iff.audit
-  realizationName := `Reg.D5.S3.Quantum.Measurement.NormalizedSquareTwoCopy.source
+  unitName := `D5.S3.Quantum.Measurement.ConditionalPreparation.NormalizedSquareTwoCopy.physical_two_copy_iff.audit
+  realizationName := `Reg.D5.S3.Quantum.Measurement.ConditionalPreparation.NormalizedSquareTwoCopy.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -67,7 +67,7 @@ def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Measurement.NormalizedSquareTwoCopy
+    owner := `D5.S3.Quantum.Measurement.ConditionalPreparation.NormalizedSquareTwoCopy
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -82,4 +82,4 @@ def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
   options := #[]
 
 end
-end Reg.D5.S3.Quantum.Measurement.NormalizedSquareTwoCopy
+end Reg.D5.S3.Quantum.Measurement.ConditionalPreparation.NormalizedSquareTwoCopy

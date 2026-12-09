@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Measurement/NormalizedSquareTwoCopy
+/- GID: D5/S3/Quantum/Measurement/ConditionalPreparation/NormalizedSquareTwoCopy
    generality: G
-   mirror-B: D5/B/S3/Quantum/Measurement/NormalizedSquareTwoCopy
+   mirror-B: D5/B/S3/Quantum/Measurement/ConditionalPreparation/NormalizedSquareTwoCopy
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -17,7 +17,7 @@ set_option autoImplicit false
 /-! Exact conditional preparation of the normalized retained square of a real
 rebit from two independent copies. -/
 
-namespace D5.S3.Quantum.Measurement.NormalizedSquareTwoCopy
+namespace D5.S3.Quantum.Measurement.ConditionalPreparation.NormalizedSquareTwoCopy
 
 /-- A computational basis label of the rebit. -/
 abbrev Bit := Fin 2
@@ -301,4 +301,4 @@ theorem physical_two_copy_iff (c : ℝ) :
   · rintro rfl
     exact ⟨2, collision, collision_trace_nonincreasing, fun p z _ => collision_realizes_zero p z⟩
 
-end D5.S3.Quantum.Measurement.NormalizedSquareTwoCopy
+end D5.S3.Quantum.Measurement.ConditionalPreparation.NormalizedSquareTwoCopy

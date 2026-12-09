@@ -6,9 +6,9 @@ A fixed accepted operation on two copies prepares the normalized retained square
 
 **Theorem 1.1 (The normalized retained square is preparable exactly at zero retention).**
 
-Lean statement: `D5/S3/Quantum/Measurement/NormalizedSquareTwoCopy.physical_two_copy_iff`
+Lean statement: `D5/S3/Quantum/Measurement/ConditionalPreparation/NormalizedSquareTwoCopy.physical_two_copy_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/NormalizedSquareTwoCopy.physical_two_copy_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/ConditionalPreparation/NormalizedSquareTwoCopy.physical_two_copy_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -22,5 +22,5 @@ At c = 0, measure both copies in the computational basis, accept equal labels, a
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Measurement/NormalizedSquareTwoCopy.physical_two_copy_iff`
-- Dependency: [D5/S3/Quantum/Foundation/FiniteKrausRepresentation](../Foundation/FiniteKrausRepresentation.md)
+- Truth anchor: `D5/S3/Quantum/Measurement/ConditionalPreparation/NormalizedSquareTwoCopy.physical_two_copy_iff`
+- Dependency: [D5/S3/Quantum/Foundation/FiniteKrausRepresentation](../../Foundation/FiniteKrausRepresentation.md)

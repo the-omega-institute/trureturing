@@ -1,6 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Measurement;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Measurement.ConditionalPreparation;
 
 internal sealed class NormalizedSquareTwoCopyDocument : IScribeDocumentDefinition
 {
@@ -12,7 +12,7 @@ internal sealed class NormalizedSquareTwoCopyDocument : IScribeDocumentDefinitio
             Describe.Lean(
                 DescribeId.Create("physical-two-copy-iff"),
                 DeclarationHandle.Create(
-                    "D5/S3/Quantum/Measurement/NormalizedSquareTwoCopy.physical_two_copy_iff"),
+                    "D5/S3/Quantum/Measurement/ConditionalPreparation/NormalizedSquareTwoCopy.physical_two_copy_iff"),
                 H("The normalized retained square is preparable exactly at zero retention"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
