@@ -64,7 +64,7 @@ private theorem projection_sign_square (P A : QSquare ι)
     (A+A-P)^2 = A*A+A*A+A*A+A*A - (A*P+A*P+P*A+P*A) + P*P := by noncomm_ring
     _ = P := by rw [pp,aa,pa,ap]; abel
 
-theorem tetra_axes_rational (P : QSquare ι) (E : Fin 4 → QSquare ι)
+private theorem tetra_axes_rational (P : QSquare ι) (E : Fin 4 → QSquare ι)
     (pp : P^2 = P) (ee : ∀ i, (E i)^2 = E i)
     (pe : ∀ i, P*E i = E i) (ep : ∀ i, E i*P = E i)
     (balanced : ∑ i : Fin 4, E i = (2 : ℕ) • P) :
@@ -98,7 +98,7 @@ theorem tetra_axes_rational (P : QSquare ι) (E : Fin 4 → QSquare ι)
       _ = _ := by rw [sum]; abel
   exact four_axis_squares P U V W (h0 ▸ sq 0) (h1 ▸ sq 1) (h2 ▸ sq 2) (h3 ▸ sq 3)
 
-theorem tetra_axis_weighted_moments (P T A B : QSquare ι)
+private theorem tetra_axis_weighted_moments (P T A B : QSquare ι)
     (pp : P^2 = P) (aa : A^2 = A) (bb : B^2 = B)
     (ap : A*P = A) (pa : P*A = A) (bp : B*P = B) (pb : P*B = B)
     (supported : T*P = T)
@@ -163,7 +163,7 @@ private theorem complexify_scale (t : ℚ) (Y : TetraJoint H ℚ) :
   rw [Matrix.smul_apply, Complex.real_smul, Rat.cast_mul, Complex.ofReal_ratCast]
   rfl
 
-theorem rational_unscaled_support_relations (Y : TetraJoint H ℚ)
+private theorem rational_unscaled_support_relations (Y : TetraJoint H ℚ)
     (positive : (complexify Y).PosSemidef)
     (read : densityReading (complexify Y) = parameterTable 0) :
     (∀ i : Fin 4, Y*(rationalParentSelector (i,false)+rationalParentSelector (i,true))*Y =
@@ -193,7 +193,7 @@ theorem rational_unscaled_support_relations (Y : TetraJoint H ℚ)
   · apply complexify_injective
     simpa [map_sum, map_mul, complexify_selector, complexify_scale, C] using plus
 
-theorem rational_parent_pair_rank (i : Fin 4) :
+private theorem rational_parent_pair_rank (i : Fin 4) :
     (rationalParentSelector (H := H) (i,false) + rationalParentSelector (i,true)).rank =
       2 * Fintype.card H := by
   classical
@@ -217,7 +217,7 @@ theorem rational_parent_pair_rank (i : Fin 4) :
       right_inv := fun _ => rfl }
   rw [Fintype.card_congr e, Fintype.card_prod, Fintype.card_bool]
 
-theorem rational_tetrahedral_rank (Y : TetraJoint H ℚ) (symm : Yᵀ = Y)
+private theorem rational_tetrahedral_rank (Y : TetraJoint H ℚ) (symm : Yᵀ = Y)
     (positive : (complexify Y).PosSemidef)
     (read : densityReading (complexify Y) = parameterTable 0) :
     Y.rank ≤ 2 * Fintype.card H := by
@@ -231,7 +231,7 @@ theorem rational_tetrahedral_rank (Y : TetraJoint H ℚ) (symm : Yᵀ = Y)
   exact (Matrix.rank_mul_le_left _ _).trans <|
     (Matrix.rank_mul_le_right _ _).trans_eq (rational_parent_pair_rank (H := H) 0)
 
-theorem rational_tetrahedral_projectors_with_rank (Y : TetraJoint H ℚ) (symm : Yᵀ = Y)
+private theorem rational_tetrahedral_projectors_with_rank (Y : TetraJoint H ℚ) (symm : Yᵀ = Y)
     (positive : (complexify Y).PosSemidef)
     (read : densityReading (complexify Y) = parameterTable 0) :
     ∃ P : TetraJoint H ℚ, Pᵀ = P ∧ P^2 = P ∧
@@ -425,7 +425,7 @@ def axisQuartet (B C : H →ₗ[ℝ] H) (v : H) : Fin 4 → H :=
   ![v, B v, C v, B (C v)]
 
 /-- The joint eigenspace of three nonzero anticommuting axes contains four orthogonal vectors. -/
-theorem axis_quartet_independent (A B C : H →ₗ[ℝ] H) (v : H) (a b c : ℝ)
+private theorem axis_quartet_independent (A B C : H →ₗ[ℝ] H) (v : H) (a b c : ℝ)
     (hA : A.IsSymmetric) (hB : B.IsSymmetric) (hC : C.IsSymmetric)
     (AB : A*B + B*A = 0) (AC : A*C + C*A = 0) (BC : B*C + C*B = 0)
     (eig : A v = a • v) (bSq : B (B v) = b • v) (cSq : C (C v) = c • v)
@@ -483,7 +483,7 @@ theorem axis_quartet_independent (A B C : H →ₗ[ℝ] H) (v : H) (a b c : ℝ)
     · rw [real_inner_comm]
       exact forward j i h
 
-theorem scalar_of_commutes_axis_quartet [FiniteDimensional ℝ H] (B C D : H →ₗ[ℝ] H)
+private theorem scalar_of_commutes_axis_quartet [FiniteDimensional ℝ H] (B C D : H →ₗ[ℝ] H)
     (v : H) (d : ℝ) (dim : Module.finrank ℝ H ≤ 4)
     (LI : LinearIndependent ℝ (axisQuartet B C v))
     (DB : Commute D B) (DC : Commute D C) (eig : D v = d • v) :
@@ -521,7 +521,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 variable [FiniteDimensional ℝ H]
 
 /-- A symmetric map preserving a nonzero subspace has an eigenvector in that subspace. -/
-theorem eigenvector_in_invariant (A : H →ₗ[ℝ] H) (hA : A.IsSymmetric)
+private theorem eigenvector_in_invariant (A : H →ₗ[ℝ] H) (hA : A.IsSymmetric)
     (S : Submodule ℝ H) (nonzero : S ≠ ⊥)
     (invariant : ∀ x ∈ S, A x ∈ S) :
     ∃ a : ℝ, ∃ v ∈ S, v ≠ 0 ∧ A v = a • v := by

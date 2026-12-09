@@ -32,7 +32,7 @@ theorem realEnd_mul (M N : Matrix ι ι ℚ) :
   rw [map_mul,Matrix.toLin_mul b b b]
   rfl
 
-theorem realEnd_symmetric (M : Matrix ι ι ℚ) (symm : Mᵀ = M) : (realEnd M).IsSymmetric := by
+private theorem realEnd_symmetric (M : Matrix ι ι ℚ) (symm : Mᵀ = M) : (realEnd M).IsSymmetric := by
   apply Matrix.isSymmetric_toEuclideanLin_iff.mpr
   show (realMatrix M)ᴴ = realMatrix M
   ext i j
@@ -130,7 +130,7 @@ theorem realOnSupport_commutes (P M N : Matrix ι ι ℚ)
   change realEnd M (realEnd N x) = realEnd N (realEnd M x)
   rw [← end_mul_apply, ← end_mul_apply, commutes.eq]
 
-theorem realOnSupport_square_sum (P U V W : Matrix ι ι ℚ)
+private theorem realOnSupport_square_sum (P U V W : Matrix ι ι ℚ)
     (pp : P*P = P) (pu : P*U = U) (pv : P*V = V) (pw : P*W = W)
     (squares : U^2 + V^2 + W^2 = P) :
     (realOnSupport P U pu)^2 + (realOnSupport P V pv)^2 + (realOnSupport P W pw)^2 = 1 := by
@@ -211,7 +211,7 @@ private theorem transpose_self_zero {A : Matrix κ ι ℚ} (zero : Aᵀ*A = 0) :
   linarith
 
 /-- A compressed coordinate map factors through its quarter-scaled support projector. -/
-theorem coordinate_factors_through (C : Matrix κ ι ℚ) (E : Matrix ι ι ℚ)
+private theorem coordinate_factors_through (C : Matrix κ ι ℚ) (E : Matrix ι ι ℚ)
     (symmetric : Eᵀ = E) (idem : E*E = E)
     (gram : Cᵀ*C = (1/4 : ℚ) • E) : C*E = C := by
   apply sub_eq_zero.mp
@@ -228,7 +228,7 @@ theorem coordinate_factors_through (C : Matrix κ ι ℚ) (E : Matrix ι ι ℚ)
 
 /-- Scalar overlap of two compressed supports controls the corresponding
 cross block by the diagonal block on its first side. -/
-theorem scalar_overlap_cross (C D : Matrix κ ι ℚ) (E F : Matrix ι ι ℚ) (r : ℚ)
+private theorem scalar_overlap_cross (C D : Matrix κ ι ℚ) (E F : Matrix ι ι ℚ) (r : ℚ)
     (symmetric : Eᵀ = E) (idem : E*E = E)
     (cg : Cᵀ*C = (1/4 : ℚ) • E) (dg : Dᵀ*D = (1/4 : ℚ) • F)
     (overlap : E*F*E = r • E) :
@@ -338,7 +338,7 @@ section
 
 namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
 
-theorem rational_cross_row_obstruction (x y t : ℚ) (ht : t ≠ 0) :
+private theorem rational_cross_row_obstruction (x y t : ℚ) (ht : t ≠ 0) :
     x^2 + y^2 ≠ t^2/3 := by
   intro equality
   apply D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.rational_norm_cannot_be_one_third (x/t) (y/t)
@@ -347,7 +347,7 @@ theorem rational_cross_row_obstruction (x y t : ℚ) (ht : t ≠ 0) :
 
 /-- The squared Frobenius norm of a singular two-by-two rational matrix
 is the squared norm of a two-dimensional rational vector. -/
-theorem singular_two_matrix_norm (A : Matrix (Fin 2) (Fin 2) ℚ) (h : A.det = 0) :
+private theorem singular_two_matrix_norm (A : Matrix (Fin 2) (Fin 2) ℚ) (h : A.det = 0) :
     ∃ x y : ℚ, x^2 + y^2 = A 0 0^2 + A 0 1^2 + A 1 0^2 + A 1 1^2 := by
   rw [Matrix.det_fin_two, sub_eq_zero] at h
   by_cases a0 : A 0 0 = 0
@@ -384,7 +384,7 @@ namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.Tetrahedr
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
 
-theorem coordinate_square_of_full_rank (C : Matrix κ ι ℚ) (E : Matrix ι ι ℚ)
+private theorem coordinate_square_of_full_rank (C : Matrix κ ι ℚ) (E : Matrix ι ι ℚ)
     (symm : Eᵀ = E) (idem : E*E = E)
     (gram : Cᵀ*C = (1/4 : ℚ) • E) (rank : E.rank = Fintype.card κ) :
     C*Cᵀ = (1/4 : ℚ) • (1 : Matrix κ κ ℚ) := by
@@ -403,7 +403,7 @@ theorem coordinate_square_of_full_rank (C : Matrix κ ι ℚ) (E : Matrix ι ι 
 
 /-- A scalar overlap of one third on a full two-dimensional support cannot
 come from rational coordinate maps. -/
-theorem full_plane_cross_obstruction
+private theorem full_plane_cross_obstruction
     (C D : Matrix (Fin 2) ι ℚ) (E F : Matrix ι ι ℚ)
     (symm : Eᵀ = E) (idem : E*E = E)
     (cg : Cᵀ*C = (1/4 : ℚ) • E) (dg : Dᵀ*D = (1/4 : ℚ) • F)
@@ -447,7 +447,7 @@ theorem axis_square_compression (P A B : QSquare ι)
     _ = _ := by rw [aa,ap,aa]; abel
 
 /-- Complementary projectors have orthogonal ranges. -/
-theorem complementary_axis_zero (P A B : QSquare ι)
+private theorem complementary_axis_zero (P A B : QSquare ι)
     (aa : A^2 = A) (ap : A*P = A) (zero : A+B-P = 0) :
     A*B = 0 := by
   have e : B = P-A := by
@@ -473,7 +473,7 @@ namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.Tetrahedr
 private noncomputable def asComplex :
     TetraJoint (Fin 2) ℚ →+* TetraJoint (Fin 2) ℂ := (Rat.castHom ℂ).mapMatrix
 
-theorem physical_full_triple_cross_obstruction
+private theorem physical_full_triple_cross_obstruction
     (Y P : TetraJoint (Fin 2) ℚ) (Ypos : (asComplex Y).PosSemidef)
     (read : densityReading (asComplex Y) = parameterTable 0)
     (symm : Pᵀ = P) (pp : P*P = P) (py : P*Y = Y) (yp : Y*P = Y)
@@ -553,7 +553,7 @@ private theorem realEnd_smul (P : Matrix ι ι ℚ) (r : ℚ) :
 
 /-- An equality on the support extends to the ambient rational matrices
 when both sides vanish on the complementary space. -/
-theorem extend_scalar_on_support (P M : Matrix ι ι ℚ) (r : ℚ)
+private theorem extend_scalar_on_support (P M : Matrix ι ι ℚ) (r : ℚ)
     (pm : P*M = M) (mp : M*P = M)
     (scalar : realOnSupport P M pm = (r : ℝ) • (1 : realSupport P →ₗ[ℝ] realSupport P)) :
     M = r • P := by
@@ -580,7 +580,7 @@ namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.Tetrahedr
 variable {H : Type*} [AddCommGroup H] [Module ℝ H]
 
 /-- The second moment determines the scalar of any axis with scalar square. -/
-theorem square_scalar_from_weight (T A : H →ₗ[ℝ] H)
+private theorem square_scalar_from_weight (T A : H →ₗ[ℝ] H)
     (s : ℝ) (square : A^2 = s • (1 : H →ₗ[ℝ] H))
     (trace_ne : LinearMap.trace ℝ H (T^2) ≠ 0)
     (moment : LinearMap.trace ℝ H (T^2*A^2) = LinearMap.trace ℝ H (T^2)/3) :
@@ -595,7 +595,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- A real scalar action of a rational matrix on its nonzero support
 has a rational scalar, recovered by dividing its trace by the dimension. -/
-theorem rational_scalar_from_trace (P M : Matrix ι ι ℚ) (r : ℝ)
+private theorem rational_scalar_from_trace (P M : Matrix ι ι ℚ) (r : ℝ)
     (pp : P*P = P) (pm : P*M = M) (mp : M*P = M)
     (nonzero : P.rank ≠ 0)
     (scalar : realOnSupport P M pm = r • (1 : realSupport P →ₗ[ℝ] realSupport P)) :
@@ -626,7 +626,7 @@ namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.Tetrahedr
 private noncomputable def complexMed :
     TetraJoint (Fin 2) ℚ →+* TetraJoint (Fin 2) ℂ := (Rat.castHom ℂ).mapMatrix
 
-theorem scalar_tetrahedral_support_is_impossible
+private theorem scalar_tetrahedral_support_is_impossible
     (Y P : TetraJoint (Fin 2) ℚ) (Ypos : (complexMed Y).PosSemidef)
     (read : densityReading (complexMed Y) = parameterTable 0)
     (traceOne : trace Y = 1)

@@ -26,17 +26,17 @@ noncomputable def columnProjector (A : Matrix I J ℚ) : Matrix I I ℚ :=
   A * (Aᵀ * A)⁻¹ * Aᵀ
 
 omit [DecidableEq I] in
-theorem column_projector_fixes (A : Matrix I J ℚ) (h : (Aᵀ * A).det ≠ 0) :
+private theorem column_projector_fixes (A : Matrix I J ℚ) (h : (Aᵀ * A).det ≠ 0) :
     columnProjector A * A = A := by
   rw [columnProjector, Matrix.mul_assoc (A * (Aᵀ * A)⁻¹) Aᵀ A]
   exact nonsing_inv_mul_cancel_right (Aᵀ * A) A (isUnit_iff_ne_zero.mpr h)
 
 omit [DecidableEq I] in
-theorem column_projector_symmetric (A : Matrix I J ℚ) :
+private theorem column_projector_symmetric (A : Matrix I J ℚ) :
     (columnProjector A)ᵀ = columnProjector A := by
   simp [columnProjector, Matrix.transpose_mul, Matrix.transpose_nonsing_inv, Matrix.mul_assoc]
 
-theorem column_projector_idempotent (A : Matrix I J ℚ) (h : (Aᵀ * A).det ≠ 0) :
+private theorem column_projector_idempotent (A : Matrix I J ℚ) (h : (Aᵀ * A).det ≠ 0) :
     (columnProjector A)^2 = columnProjector A := by
   rw [pow_two]
   conv_lhs =>
@@ -46,7 +46,7 @@ theorem column_projector_idempotent (A : Matrix I J ℚ) (h : (Aᵀ * A).det ≠
   rfl
 
 omit [DecidableEq I] in
-theorem column_projector_rank (A : Matrix I J ℚ) (h : (Aᵀ * A).det ≠ 0) :
+private theorem column_projector_rank (A : Matrix I J ℚ) (h : (Aᵀ * A).det ≠ 0) :
     (columnProjector A).rank = A.rank := by
   apply le_antisymm
   · unfold columnProjector
@@ -54,7 +54,7 @@ theorem column_projector_rank (A : Matrix I J ℚ) (h : (Aᵀ * A).det ≠ 0) :
   · conv_lhs => rw [← column_projector_fixes A h]
     exact Matrix.rank_mul_le_left _ _
 
-theorem rational_support_projection_of_columns
+private theorem rational_support_projection_of_columns
     (Y : Matrix I I ℚ) (symmetric : Yᵀ = Y)
     (A : Matrix I J ℚ) (C : Matrix J I ℚ)
     (covered : Y = A * C) (independent : (Aᵀ * A).det ≠ 0) :
@@ -109,7 +109,7 @@ theorem rational_support_projection (Y : Matrix I I ℚ) (symmetric : Yᵀ = Y) 
   simpa only [Matrix.rank, Module.finrank_fintype_fun_eq_card, J, Fintype.card_fin] using
     (LinearMap.finrank_range_of_inj (f := A.mulVecLin) independent)
 
-theorem support_regularization_det {K : Type*} [Field K]
+private theorem support_regularization_det {K : Type*} [Field K]
     (Y P : Matrix I I K) (idem : P^2 = P)
     (left : P*Y = Y) (right : Y*P = Y)
     (rk : P.rank = Y.rank) : (Y+1-P).det ≠ 0 := by
@@ -199,7 +199,7 @@ private theorem sum_gram_factor {H K : Type*} [Fintype K]
     Matrix.conjTranspose_apply, Matrix.submatrix_apply]
   simp only [Fintype.sum_prod_type, id_eq]
 
-theorem tetra_gram_recovery {H : Type*} {d : ℕ} [Fintype H]
+private theorem tetra_gram_recovery {H : Type*} {d : ℕ} [Fintype H]
     (B : Matrix (CellLabel × H) (Fin d) ℂ)
     (hB : densityReading (B*Bᴴ) = parameterTable 0) :
     (∀ i, pairSum (gramFactor B) i = (1/4 : ℝ) • (Bᴴ*B)) ∧
@@ -296,7 +296,7 @@ variable {H : Type*} [Fintype H] [DecidableEq H] {d : ℕ}
 def parentSelector (a : CellLabel) : Matrix (CellLabel × H) (CellLabel × H) ℂ :=
   diagonal fun i => if i.1 = a then 1 else 0
 
-theorem selector_gram (B : Matrix (CellLabel × H) (Fin d) ℂ) (a : CellLabel) :
+private theorem selector_gram (B : Matrix (CellLabel × H) (Fin d) ℂ) (a : CellLabel) :
     Bᴴ * (parentSelector a * B) = gramFactor B a := by
   ext x y
   rw [Matrix.mul_apply, Fintype.sum_prod_type, gramFactor, Matrix.mul_apply]
@@ -382,7 +382,7 @@ namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.Tetrahedr
 
 variable {H : Type*} [Fintype H] [DecidableEq H] {d : ℕ}
 
-theorem parent_pair_rank (i : Fin 4) :
+private theorem parent_pair_rank (i : Fin 4) :
     (parentSelector (H := H) (i,false) + parentSelector (i,true)).rank = 2 * Fintype.card H := by
   classical
   let f : CellLabel × H → ℂ := fun x =>
@@ -405,7 +405,7 @@ theorem parent_pair_rank (i : Fin 4) :
       right_inv := fun _ => rfl }
   rw [Fintype.card_congr e, Fintype.card_prod, Fintype.card_bool]
 
-theorem tetra_support_rank (B : Matrix (CellLabel × H) (Fin d) ℂ)
+private theorem tetra_support_rank (B : Matrix (CellLabel × H) (Fin d) ℂ)
     (hB : densityReading (B*Bᴴ) = parameterTable 0) :
     (B*Bᴴ).rank ≤ 2 * Fintype.card H := by
   let Y := B*Bᴴ
@@ -439,7 +439,7 @@ namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.Tetrahedr
 section
 variable {R : Type*} [Ring R]
 
-theorem compression_linear_relation (Y P Q D₁ D₂ : R)
+private theorem compression_linear_relation (Y P Q D₁ D₂ : R)
     (inverseLeft : Q*Y = P) (inverseRight : Y*Q = P)
     (relation : Y*D₁*Y = Y*D₂*Y) :
     P*D₁*P = P*D₂*P := by
@@ -450,7 +450,7 @@ theorem compression_linear_relation (Y P Q D₁ D₂ : R)
     _ = (Q*Y)*D₂*(Y*Q) := by noncomm_ring
     _ = _ := by rw [inverseLeft, inverseRight]
 
-theorem compression_commutes (Y P Q D : R)
+private theorem compression_commutes (Y P Q D : R)
     (supportedLeft : P*Y = Y) (supportedRight : Y*P = Y)
     (inverseLeft : Q*Y = P) (inverseRight : Y*Q = P)
     (commutation : (Y*D*Y)*Y = Y*(Y*D*Y)) :
@@ -471,7 +471,7 @@ theorem compression_commutes (Y P Q D : R)
         _ = (Y*P)*D*P := by rw [supportedRight]
         _ = _ := by noncomm_ring
 
-theorem compression_orthogonal (Y P Q D₁ D₂ : R)
+private theorem compression_orthogonal (Y P Q D₁ D₂ : R)
     (idem : P*P = P) (supportedLeft : P*Y = Y) (supportedRight : Y*P = Y)
     (inverseLeft : Q*Y = P) (inverseRight : Y*Q = P)
     (commutes : Commute (P*D₂*P) Y)

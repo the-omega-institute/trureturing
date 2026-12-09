@@ -10,9 +10,11 @@ import D5.S3.Quantum.AURICOmega.RetainedChildReadout.DensityReading
 import D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.RationalDistance
 import D5.S3.Quantum.Gauge.FiniteSpectralTripleSM
 import Mathlib.Algebra.Quaternion
+import Mathlib.Analysis.Matrix.Order
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import Mathlib.Tactic
 import D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational.RankTwoAxisObstruction
+import D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.GaussianTetrahedralLower
 
 section
 
@@ -183,7 +185,7 @@ private theorem density_normalized_read : densityReading tetraDensity = paramete
   rw [read,total,one_mul]
 
 /-- The quaternion construction realizes the exact tetrahedral cell table with two Gaussian-rational levels. -/
-theorem gaussian_rational_two_level_tetrahedral :
+private theorem gaussian_rational_two_level_tetrahedral :
     ∃ (Y : Matrix (CellLabel × Fin 2) (CellLabel × Fin 2) ℂ)
       (G : Matrix (CellLabel × Fin 2) (CellLabel × Fin 2) GaussianInt),
       Y.PosSemidef ∧ Y.trace = 1 ∧
@@ -300,7 +302,7 @@ private theorem purity : (trace (realification density * realification density))
 
 /-- The four-vertex incidence construction attains the tetrahedral table
 by a trace-one density with real-rational entries and three child levels. -/
-theorem rational_three_level_tetrahedral :
+private theorem rational_three_level_tetrahedral :
     ∃ Y : Matrix (CellLabel × Fin 3) (CellLabel × Fin 3) ℚ,
       (realification Y).PosSemidef ∧ trace (realification Y) = 1 ∧
       densityReading (realification Y) = parameterTable 0 := by
@@ -445,6 +447,164 @@ theorem real_two_level_obstruction (Y : TetraJoint (Fin 2) ℚ) (symm : Yᵀ = Y
   · exact eliminated 1 (by decide) a
   · exact eliminated 2 (by decide) b
   · exact eliminated 3 (by decide) c
+
+end D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
+
+end
+
+section
+
+open Matrix
+open scoped ComplexOrder Kronecker
+open D5.S3.Quantum.AURICOmega.RetainedChildReadout
+open D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild
+
+namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
+
+private noncomputable def qCast {n : Type*} (A : Matrix n n ℚ) : Matrix n n ℂ := A.map (Rat.castHom ℂ)
+private def firstCoordinate (K : Type*) [Zero K] [One K] : Matrix (Fin 2) (Fin 2) K :=
+  Matrix.diagonal ![1,0]
+
+private theorem projection_power (K : Type*) [CommSemiring K] :
+    firstCoordinate K * firstCoordinate K = firstCoordinate K := by
+  unfold firstCoordinate
+  rw [diagonal_mul_diagonal]
+  congr
+  funext i
+  fin_cases i <;> simp
+
+private theorem projection_trace (K : Type*) [AddCommMonoid K] [One K] :
+    trace (firstCoordinate K) = 1 := by
+  simp [firstCoordinate, Fin.sum_univ_two]
+
+private theorem rational_real_one_level_obstruction (Y : TetraJoint (Fin 1) ℚ)
+    (pos : (qCast Y).PosSemidef) (normal : Y.trace = 1) :
+    densityReading (qCast Y) ≠ parameterTable 0 := by
+  let parent : Matrix CellLabel CellLabel ℚ := Y.submatrix (fun a => (a,0)) (fun a => (a,0))
+  let N := parent ⊗ₖ firstCoordinate ℚ
+  let M := qCast parent
+  let J := firstCoordinate ℂ
+  have prod : RationalTetraRead N = M ⊗ₖ J := by
+    ext ⟨a,i⟩ ⟨b,j⟩
+    change ((parent a b * firstCoordinate ℚ i j : ℚ) : ℂ) =
+      ((parent a b : ℚ) : ℂ) * firstCoordinate ℂ i j
+    rw [Rat.cast_mul]
+    congr 1
+    fin_cases i <;> fin_cases j <;> simp [firstCoordinate,Matrix.diagonal_apply]
+  have pM : M.PosSemidef := pos.submatrix (fun a => (a,0))
+  have pJ : J.PosSemidef := by
+    apply Matrix.PosSemidef.diagonal
+    intro i
+    fin_cases i <;> simp
+  have pN : (RationalTetraRead N).PosSemidef := by
+    rw [prod]
+    exact pM.kronecker pJ
+  have nN : N.trace = 1 := by
+    change trace (parent ⊗ₖ firstCoordinate ℚ) = 1
+    rw [trace_kronecker,projection_trace,mul_one]
+    simpa only [parent,Matrix.trace,Matrix.diag,Matrix.submatrix_apply,Fintype.sum_prod_type,
+      Fin.sum_univ_one] using normal
+  have nSym : Nᵀ = N := by
+    ext i j
+    have h := congrArg Complex.re (congrFun₂ pN.isHermitian.eq i j)
+    change (star ((N j i : ℚ) : ℂ)).re = ((N i j : ℚ) : ℂ).re at h
+    simp only [Complex.star_def, Complex.conj_re, Complex.ratCast_re] at h
+    exact_mod_cast h
+  have traceQ :
+      trace (M*M) = trace (qCast Y * qCast Y) := by
+    simp only [Matrix.trace,Matrix.diag,Matrix.mul_apply,Fintype.sum_prod_type,
+      Fin.sum_univ_one,M,parent,Matrix.submatrix_apply,qCast,Matrix.map_apply]
+  have traceM :
+      trace ((M ⊗ₖ J) * (M ⊗ₖ J)) = trace (qCast Y * qCast Y) := by
+    rw [← mul_kronecker_mul,projection_power,trace_kronecker,projection_trace,mul_one,traceQ]
+  have energy (a b : CellLabel) :
+      frobeniusSquare (block (M ⊗ₖ J) a b) = frobeniusSquare (block (qCast Y) a b) := by
+    simp only [frobeniusSquare,block, Matrix.submatrix_apply, Fin.sum_univ_one, Fin.sum_univ_two]
+    change (Complex.normSq (M a b * J 0 0) + Complex.normSq (M a b * J 0 1)) +
+      (Complex.normSq (M a b * J 1 0) + Complex.normSq (M a b * J 1 1)) = Complex.normSq (M a b)
+    simp [J,firstCoordinate]
+  have read : densityReading (RationalTetraRead N) = densityReading (qCast Y) := by
+    rw [prod]
+    funext a b
+    rw [densityReading,densityReading,traceM,energy]
+  intro equal
+  exact real_two_level_obstruction N nSym pN nN (read.trans equal)
+
+end D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
+
+end
+
+section
+
+open Matrix
+open scoped ComplexOrder
+open D5.S3.Quantum.AURICOmega.RetainedChildReadout
+open D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild
+
+namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
+
+/-- Exact tetrahedral readings of trace-one Gaussian-rational densities. -/
+def gaussianRationalTetrahedral (h : ℕ) : Prop :=
+  ∃ (Y : TetraJoint (Fin h) ℂ) (G : TetraJoint (Fin h) GaussianInt) (d : ℕ),
+    0 < d ∧ Y.PosSemidef ∧ Y.trace = 1 ∧
+    Y = (1 / (d : ℝ) : ℝ) • G.map GaussianInt.toComplex ∧
+    densityReading Y = parameterTable 0
+
+/-- Exact tetrahedral readings of trace-one real-rational densities. -/
+def realRationalTetrahedral (h : ℕ) : Prop :=
+  ∃ Y : TetraJoint (Fin h) ℚ,
+    let Z := Y.map (Rat.castHom ℂ)
+    Z.PosSemidef ∧ Y.trace = 1 ∧ densityReading Z = parameterTable 0
+
+/-- The least Gaussian-rational child dimension is exactly two. -/
+theorem gaussian_rational_tetrahedral_exact_cost :
+    IsLeast {h : ℕ | gaussianRationalTetrahedral h} 2 := by
+  constructor
+  · obtain ⟨Y,G,pos,tr,quantized,read⟩ := gaussian_rational_two_level_tetrahedral
+    exact ⟨Y,G,1296,by decide,pos,tr,quantized,read⟩
+  · intro h witness
+    change gaussianRationalTetrahedral h at witness
+    by_contra! small
+    have options : h = 0 ∨ h = 1 := by omega
+    rcases options with rfl | rfl
+    · obtain ⟨Y,_,_,_,_,trace,_,_⟩ := witness
+      simp [Matrix.trace] at trace
+    · obtain ⟨Y,G,d,dpos,pos,tr,grid,read⟩ := witness
+      have bound := gaussian_density_error_lower Y pos tr G d d dpos le_rfl grid
+      rw [read] at bound
+      simp only [totalVariation,sub_self,abs_zero,Finset.sum_const_zero,mul_zero] at bound
+      have hd : 0 < (d : ℝ) := by exact_mod_cast dpos
+      exact (not_le_of_gt (by positivity : 0 < 2/(5*(d:ℝ)^2))) bound
+
+/-- The least real-rational child dimension is exactly three. -/
+theorem real_rational_tetrahedral_exact_cost :
+    IsLeast {h : ℕ | realRationalTetrahedral h} 3 := by
+  constructor
+  · obtain ⟨Y,pos,tr,read⟩ := rational_three_level_tetrahedral
+    refine ⟨Y,pos,?_⟩
+    have realMass : ((trace Y : ℚ) : ℂ) = 1 := by
+      change (∑ a, (Y a a : ℂ)) = 1 at tr
+      unfold Matrix.trace Matrix.diag
+      push_cast
+      exact tr
+    exact ⟨by exact_mod_cast realMass, read⟩
+  · intro h witness
+    change realRationalTetrahedral h at witness
+    by_contra! small
+    have options : h = 0 ∨ h = 1 ∨ h = 2 := by omega
+    rcases options with rfl | rfl | rfl
+    · obtain ⟨Y,_,trace,_⟩ := witness
+      simp [Matrix.trace] at trace
+    · obtain ⟨Y,pos,tr,read⟩ := witness
+      exact rational_real_one_level_obstruction Y pos tr read
+    · obtain ⟨Y,pos,tr,read⟩ := witness
+      have symm : Yᵀ = Y := by
+        ext i j
+        have value := congrArg Complex.re (congrFun₂ pos.isHermitian.eq i j)
+        change (star ((Y j i : ℚ) : ℂ)).re = ((Y i j : ℚ) : ℂ).re at value
+        simp only [Complex.star_def,Complex.conj_re,Complex.ratCast_re] at value
+        exact_mod_cast value
+      exact real_two_level_obstruction Y symm pos tr read
 
 end D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
 

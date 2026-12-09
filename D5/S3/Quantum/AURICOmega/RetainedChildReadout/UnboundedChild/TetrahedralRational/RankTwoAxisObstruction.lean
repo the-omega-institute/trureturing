@@ -32,7 +32,7 @@ private theorem square_commute_right {A B : AxisOp H} (h : A*B+B*A = 0) :
     Commute A (B^2) := by
   exact (anticommute_square_commutes B A (by rwa [add_comm])).symm
 
-theorem axis_squares_commute (A B C T : AxisOp H)
+private theorem axis_squares_commute (A B C T : AxisOp H)
     (ab : A*B+B*A=0) (ac : A*C+C*A=0) (bc : B*C+C*B=0)
     (ta : Commute T A) (tb : Commute T B) (tc : Commute T C) :
     Pairwise (Commute on axisFamily A B C T) := by
@@ -72,7 +72,7 @@ theorem axis_preserves_joint_space [FiniteDimensional ℝ H] (A B C T : AxisOp H
   · exact square_commute_right ac
   · exact ta.symm
 
-theorem vanishes_at_zero_square (A : AxisOp H) (symm : A.IsSymmetric)
+private theorem vanishes_at_zero_square (A : AxisOp H) (symm : A.IsSymmetric)
     (x : H) (h : A (A x) = 0) : A x = 0 := by
   have pair := symm (A x) x
   rw [h,inner_zero_left] at pair
@@ -156,7 +156,7 @@ namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.Tetrahedr
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 
-theorem comp_rank_lower (X Y : V →ₗ[K] V) :
+private theorem comp_rank_lower (X Y : V →ₗ[K] V) :
     Module.finrank K (LinearMap.range X) + Module.finrank K (LinearMap.range Y) ≤
       Module.finrank K V + Module.finrank K (LinearMap.range (X*Y)) := by
   let R := X.domRestrict Y.range
@@ -183,7 +183,7 @@ theorem comp_rank_lower (X Y : V →ₗ[K] V) :
   rw [range_eq] at rr
   omega
 
-theorem triple_zero_rank_bound (A B C : V →ₗ[K] V) (zero : A*B*C = 0) :
+private theorem triple_zero_rank_bound (A B C : V →ₗ[K] V) (zero : A*B*C = 0) :
     Module.finrank K A.range + Module.finrank K B.range + Module.finrank K C.range ≤
       2 * Module.finrank K V := by
   have ab := comp_rank_lower A B
@@ -206,7 +206,7 @@ private theorem endomorphism_dim_one_trace_zero {W : Type*} [AddCommGroup W] [Mo
   fin_cases j
   exact tr
 
-theorem symmetric_trace_zero_rank_lower (A : AxisOp H) (symm : A.IsSymmetric)
+private theorem symmetric_trace_zero_rank_lower (A : AxisOp H) (symm : A.IsSymmetric)
     (tr : LinearMap.trace ℝ H A = 0) (nonzero : A ≠ 0) : 2 ≤ Module.finrank ℝ A.range := by
   by_contra! small
   have positive : 0 < Module.finrank ℝ A.range := by
@@ -268,7 +268,7 @@ namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.Tetrahedr
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H]
 
-theorem rank_two_axis_overlap_bound (A E F T : AxisOp H)
+private theorem rank_two_axis_overlap_bound (A E F T : AxisOp H)
     (symm : A.IsSymmetric) (eIdem : E*E = E) (fIdem : F*F = F)
     (pair : A = E+F-1)
     (preserve : ∀ x ∈ A.range, E x ∈ A.range)
@@ -310,7 +310,7 @@ theorem rank_two_axis_overlap_bound (A E F T : AxisOp H)
   exact sqMoment (by rw [aIdem,mean])
 
 omit [FiniteDimensional ℝ H] in
-theorem axis_range_preserved_by_anticommute (A B : AxisOp H) (anti : A*B+B*A=0) :
+private theorem axis_range_preserved_by_anticommute (A B : AxisOp H) (anti : A*B+B*A=0) :
     ∀ x ∈ A.range, B x ∈ A.range := by
   rintro _ ⟨v,rfl⟩
   refine ⟨-B v,?_⟩
@@ -330,7 +330,7 @@ namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.Tetrahedr
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-theorem rational_rank_eq_real_rank (M : Matrix ι ι ℚ) :
+private theorem rational_rank_eq_real_rank (M : Matrix ι ι ℚ) :
     (realMatrix M).rank = M.rank := by
   obtain ⟨V,U,e,hV,hU,normal⟩ := Matrix.exists_rank_normal_form M
   have hVR := Matrix.isUnit_iff_isUnit_det _ |>.mp (hV.map realMatrix)
@@ -362,7 +362,7 @@ theorem rational_rank_eq_real_rank (M : Matrix ι ι ℚ) :
       right_inv := fun _ => rfl }
   exact (Fintype.card_congr takeLeft).trans (Fintype.card_fin n)
 
-theorem restricted_rational_rank (P M : Matrix ι ι ℚ) (pm : P*M=M) (mp : M*P=M) :
+private theorem restricted_rational_rank (P M : Matrix ι ι ℚ) (pm : P*M=M) (mp : M*P=M) :
     Module.finrank ℝ (LinearMap.range (realOnSupport P M pm)) = M.rank := by
   have range_eq :
       (LinearMap.range (realOnSupport P M pm)).map (realSupport P).subtype =
@@ -396,7 +396,7 @@ namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.Tetrahedr
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 omit [DecidableEq ι] in
-theorem rational_eigenvector_from_rank_one (Y R : Matrix ι ι ℚ)
+private theorem rational_eigenvector_from_rank_one (Y R : Matrix ι ι ℚ)
     (commutes : Commute Y R) (rank : R.rank = 1) :
     ∃ (v : ι → ℚ) (t : ℚ), v ≠ 0 ∧ v ∈ R.mulVecLin.range ∧ Y *ᵥ v = t • v := by
   let W := R.mulVecLin.range
@@ -411,7 +411,7 @@ theorem rational_eigenvector_from_rank_one (Y R : Matrix ι ι ℚ)
   obtain ⟨t,ht⟩ := spans ⟨Y *ᵥ (v : ι → ℚ),stable⟩
   exact ⟨v,t,fun e => hv (Subtype.ext e),v.property,(congrArg Subtype.val ht).symm⟩
 
-theorem diagonal_block_has_rational_eigenvalue (C : Matrix (Fin 2) ι ℚ)
+private theorem diagonal_block_has_rational_eigenvalue (C : Matrix (Fin 2) ι ℚ)
     (Y E R : Matrix ι ι ℚ) (cg : Cᵀ*C = (1/4 : ℚ) • E) (er : E*R = R)
     (yr : Commute Y R) (rank : R.rank = 1) :
     ∃ (w : Fin 2 → ℚ) (t : ℚ), w ≠ 0 ∧ (C*Y*Cᵀ) *ᵥ w = t • w := by
@@ -434,7 +434,7 @@ theorem diagonal_block_has_rational_eigenvalue (C : Matrix (Fin 2) ι ℚ)
         simp only [gram, Matrix.mulVec_smul, eigen, smul_smul]
         rw [show (1/4 : ℚ)*t = t/4 by ring]
 
-theorem symmetric_two_diagonal_norm_of_rational_eigenvalue (K : Matrix (Fin 2) (Fin 2) ℚ)
+private theorem symmetric_two_diagonal_norm_of_rational_eigenvalue (K : Matrix (Fin 2) (Fin 2) ℚ)
     (symm : Kᵀ = K) (w : Fin 2 → ℚ) (t : ℚ) (nonzero : w ≠ 0) (eigen : K *ᵥ w = t • w) :
     K 0 0^2 + K 0 1^2 + K 1 0^2 + K 1 1^2 = t^2 + (K 0 0 + K 1 1 - t)^2 := by
   have n : (K - t • (1 : Matrix (Fin 2) (Fin 2) ℚ)) *ᵥ w = 0 := by
@@ -467,7 +467,7 @@ noncomputable abbrev RationalTetraRead :
 def rationalBlockEnergy (X : Matrix (Fin 2) (Fin 2) ℚ) : ℚ :=
   X 0 0^2 + X 0 1^2 + X 1 0^2 + X 1 1^2
 
-theorem tetra_complex_block_energy (Y : TetraJoint (Fin 2) ℚ) (a b : CellLabel) :
+private theorem tetra_complex_block_energy (Y : TetraJoint (Fin 2) ℚ) (a b : CellLabel) :
     frobeniusSquare (block (RationalTetraRead Y) a b) =
       ((rationalBlockEnergy (Y.submatrix (fun h => (a,h)) (fun h => (b,h))) : ℚ) : ℝ) := by
   simp only [frobeniusSquare, block, Matrix.submatrix_apply, Fin.sum_univ_two, rationalBlockEnergy]
@@ -478,7 +478,7 @@ theorem tetra_complex_block_energy (Y : TetraJoint (Fin 2) ℚ) (a b : CellLabel
   simp [Complex.normSq_apply, sq]
   ring
 
-theorem tetra_block_ratio (Y : TetraJoint (Fin 2) ℚ)
+private theorem tetra_block_ratio (Y : TetraJoint (Fin 2) ℚ)
     (read : densityReading (RationalTetraRead Y) = parameterTable 0)
     (i : Fin 4) (hi : i ≠ 0) :
     let a : CellLabel := (0,false)
@@ -541,7 +541,7 @@ private theorem rational_matrix_rank_positive {m n : Type*} [Fintype m] [Fintype
   refine ⟨⟨L.col i, Submodule.subset_span ⟨i,rfl⟩⟩, ?_⟩
   exact fun zero => hi (congrArg Subtype.val zero)
 
-theorem rank_one_physical_cross_impossible (Y P E F A : TetraJoint (Fin 2) ℚ)
+private theorem rank_one_physical_cross_impossible (Y P E F A : TetraJoint (Fin 2) ℚ)
     (i : Fin 4) (hi : i ≠ 0) (ys : Yᵀ = Y)
     (read : densityReading (RationalTetraRead Y) = parameterTable 0)
     (ps : Pᵀ = P) (pp : P*P = P) (py : P*Y = Y) (yp : Y*P = Y)
