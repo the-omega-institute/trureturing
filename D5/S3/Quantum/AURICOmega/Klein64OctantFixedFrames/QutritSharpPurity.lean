@@ -130,7 +130,7 @@ private theorem cross_block_contraction {C : State} (hC : C.PosSemidef)
     let w := block C i j *ᵥ v
     w ⬝ᵥ w ≤ v ⬝ᵥ v := by
   dsimp only
-  have h := (block_defect_psd hC hdiag i j).dotProduct_mulVec_nonneg v
+  have h := (block_defect_psd hC i j (hdiag i) (hdiag j)).dotProduct_mulVec_nonneg v
   rw [star_trivial, Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub,
     ← Matrix.mulVec_mulVec, Matrix.dotProduct_transpose_mulVec] at h
   exact sub_nonneg.mp h
@@ -244,14 +244,29 @@ private theorem endpoint_purity : (endpoint * endpoint).trace = 21 := by
       rw [gramFactor_row_gram, Matrix.diagonal_mul_diagonal]
       norm_num [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_four]
 
-/-- Over the full real product-statistics fiber at trace nine, the largest
-trace of the square is 21. -/
+/-- Over the real flat product-statistics fiber at trace nine, the largest trace
+of the square is 21. A rank-four state attains it, with a row Gram certificate. -/
 theorem sharp_flat_purity :
-    IsGreatest {q : ℝ | ∃ C : State, C.PosSemidef ∧ Flat C ∧ (C * C).trace = q} 21 := by
-  refine ⟨⟨endpoint, ?_, endpoint_flat, endpoint_purity⟩, ?_⟩
-  · simpa [endpoint, Matrix.conjTranspose_eq_transpose_of_trivial] using
+    (IsGreatest {q : ℝ | ∃ C : State, C.PosSemidef ∧ Flat C ∧ (C * C).trace = q} 21) ∧
+      ∃ G : Matrix (Fin 4) (Fin 3 × Fin 3) ℝ,
+        let C := Gᵀ * G
+        C.PosSemidef ∧ Flat C ∧ (C * C).trace = 21 ∧ C.rank = 4 ∧
+          G * Gᵀ = diagonal ![3,2,2,2] := by
+  have hPSD : endpoint.PosSemidef := by
+    simpa only [endpoint, Matrix.conjTranspose_eq_transpose_of_trivial] using
       Matrix.posSemidef_conjTranspose_mul_self gramFactor
-  · rintro q ⟨C, hC, hflat, rfl⟩
-    exact trace_square_le_twenty_one C hC hflat
+  have hRank : endpoint.rank = 4 := by
+    classical
+    rw [endpoint, Matrix.rank_transpose_mul_self, ← Matrix.rank_self_mul_transpose,
+      gramFactor_row_gram, Matrix.rank_diagonal]
+    have hentries (i : Fin 4) : (![3,2,2,2] : Fin 4 → ℝ) i ≠ 0 := by
+      fin_cases i <;> norm_num
+    simp [hentries]
+  refine ⟨⟨⟨endpoint, hPSD, endpoint_flat, endpoint_purity⟩, ?_⟩,
+    ⟨gramFactor, hPSD, endpoint_flat, endpoint_purity, hRank, gramFactor_row_gram⟩⟩
+  rintro q ⟨C, hC, hflat, rfl⟩
+  exact trace_square_le_twenty_one C hC hflat
+
+#print axioms sharp_flat_purity
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.QutritSharpPurity

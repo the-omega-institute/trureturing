@@ -24,7 +24,9 @@ internal sealed class QutritSharpPurityDocument : IScribeDocumentDefinition
                         "skew off-diagonal blocks. Positivity on a pair of block rows makes its " +
                         "skew block a contraction. In dimension three such a block acts by a " +
                         "cross product, with squared Frobenius norm at most two. The Gram matrix " +
-                        "of the dot and cross products attains the bound by the norm identity."))),
+                        "of the dot and cross products attains the bound by the norm identity. " +
+                        "The attaining state has rank four. Its row Gram certificate is diagonal " +
+                        "with entries 3, 2, 2 and 2 at trace nine."))),
                 DescribeRole.Theorem)),
         []));
 }

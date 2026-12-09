@@ -74,10 +74,14 @@ abbrev arena : Arena where
     (_hflat : ∀ (u : m → ℝ) (v : n → ℝ),
       let w := productVector u v
       w ⬝ᵥ (B *ᵥ w) = (Fintype.card (m × n) : ℝ)⁻¹ * ((u ⬝ᵥ u) * (v ⬝ᵥ v))),
+    letI : DecidableEq m := Classical.decEq m
+    letI : DecidableEq n := Classical.decEq n
     let purity := R.readout .purity ⟨m, n, fm, fn⟩ B
     let rank := R.readout .rank ⟨m, n, fm, fn⟩ B
+    let operatorDefect := (Fintype.card n : ℝ)⁻¹ • (1 : Matrix (m × n) (m × n) ℝ) - B
     purity ≤ (Fintype.card n : ℝ)⁻¹ ∧
-      (purity = (Fintype.card n : ℝ)⁻¹ ↔ rank = Fintype.card n)
+      (purity = (Fintype.card n : ℝ)⁻¹ ↔ rank = Fintype.card n) ∧
+      operatorDefect.PosSemidef ∧ Fintype.card n ≤ rank
 
 private abbrev LeftSite := ULift.{u} (Fin 2)
 private abbrev RightSite := ULift.{v} (Fin 2)
@@ -141,7 +145,7 @@ private theorem uniform_valid :
 
 private theorem endpoint_purity : (endpoint.{u,v} * endpoint.{u,v}).trace = 1/2 := by
   have h := (normalized_purity_bound_and_rank endpoint.{u,v}
-    endpoint_valid.1 endpoint_valid.2.2).2.mpr
+    endpoint_valid.1 endpoint_valid.2.2).2.1.mpr
   have hr : endpoint.{u,v}.rank = Fintype.card RightSite.{v} := by
     simpa [RightSite] using endpoint_valid.2.1
   simpa [RightSite] using h hr
@@ -159,7 +163,7 @@ private theorem rejects_intervention (r : Reading) : ¬ arena.{u,v}.Law (interve
   · have hbad := hp.1
     change (2 : ℝ) ≤ (Fintype.card RightSite.{v} : ℝ)⁻¹ at hbad
     norm_num [RightSite] at hbad
-  · have hbad : (0 : ℕ) = Fintype.card RightSite.{v} := hp.2.mp (by
+  · have hbad : (0 : ℕ) = Fintype.card RightSite.{v} := hp.2.1.mp (by
       change (endpoint.{u,v} * endpoint.{u,v}).trace = (Fintype.card RightSite.{v} : ℝ)⁻¹
       simpa [RightSite] using endpoint_purity.{u,v})
     norm_num [RightSite] at hbad
@@ -271,7 +275,7 @@ abbrev arena : Arena where
   signature := signature.{u,v}
   Law R := ∀ {m : Type u} {n : Type v} [fn : Fintype n] [dec : DecidableEq n]
       {C : Matrix (m × n) (m × n) ℝ} (_hC : C.PosSemidef)
-      (_hdiag : ∀ i, block C i i = 1) (i j : m),
+      (i j : m) (_hii : block C i i = 1) (_hjj : block C j j = 1),
     let defect := R.readout () ⟨m, n, fn, dec, i, j⟩
     (defect C).PosSemidef
 
@@ -303,7 +307,8 @@ private theorem ones_block (i j : Rows.{u}) :
 
 private theorem rejects_negative : ¬ arena.{u,v}.Law rejected := by
   intro h
-  have hd := h (C := (1 : Concrete.{u,v})) Matrix.PosSemidef.one id_diagonal ⟨0⟩ ⟨1⟩
+  have hd := h (C := (1 : Concrete.{u,v})) Matrix.PosSemidef.one ⟨0⟩ ⟨1⟩
+    (id_diagonal ⟨0⟩) (id_diagonal ⟨1⟩)
   change (-1 : Matrix Col.{v} Col.{v} ℝ).PosSemidef at hd
   have hn := hd.diag_nonneg (i := (⟨()⟩ : Col.{v}))
   norm_num at hn
@@ -353,9 +358,9 @@ def audit :
   sourceSelection := some {
     owner := `D5.S3.Quantum.Foundation.RealProductBlockPurity
     definition := none
-    coordinates := #[0, 1, 7, 8]
+    coordinates := #[0, 1, 6, 7]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "value"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "value"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -369,3 +374,118 @@ def audit :
 
 end
 end Reg.D5.S3.Quantum.Foundation.RealProductBlockPurity.BlockDefect
+
+namespace Reg.D5.S3.Quantum.Foundation.RealProductBlockPurity.NormComposition
+
+open _root_.D5.S3.Quantum.Foundation.RealProductBlockPurity (purity_cap_attained_iff_norm_composition)
+open _root_.D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector)
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open Matrix
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+-- The two factors of the source live in independent universes.
+set_option linter.checkUnivs false
+
+noncomputable section
+
+universe u v
+
+private abbrev Params := Σ m : Type u, Σ n : Type v, Σ _ : Fintype m, Fintype n
+
+private abbrev State (p : Params.{u,v}) :=
+  Matrix (p.1 × p.2.1) (p.1 × p.2.1) ℝ
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.UniverseSingleReadout.signature Params.{u,v} State (fun _ => ℝ)
+
+private def read (p : Params.{u,v}) (B : State p) : ℝ :=
+  let := p.2.2.1
+  let := p.2.2.2
+  (B * B).trace
+
+private def actual : Realization signature.{u,v} :=
+  realize signature (fun _ => read) (fun e => nomatch e)
+
+private def rejected : Realization signature.{u,v} :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature.{u,v}
+  Law R := ∀ {m : Type u} {n : Type v}
+      [fm : Fintype m] [fn : Fintype n] [Nonempty m] [Nonempty n],
+    (∃ B : Matrix (m × n) (m × n) ℝ, B.PosSemidef ∧
+      (∀ (u : m → ℝ) (v : n → ℝ), let w := productVector u v
+        w ⬝ᵥ (B *ᵥ w) = (Fintype.card (m × n) : ℝ)⁻¹ * ((u ⬝ᵥ u) * (v ⬝ᵥ v))) ∧
+      R.readout () ⟨m, n, fm, fn⟩ B = (Fintype.card n : ℝ)⁻¹) ↔
+    ∃ G : Matrix (Fin (Fintype.card n)) (m × n) ℝ,
+      ∀ (u : m → ℝ) (v : n → ℝ),
+        (G *ᵥ productVector u v) ⬝ᵥ (G *ᵥ productVector u v) = (u ⬝ᵥ u) * (v ⬝ᵥ v)
+
+private theorem rejects_zero : ¬ arena.{u,v}.Law rejected := by
+  intro h
+  have hOne := @h (ULift.{u} Unit) (ULift.{v} Unit)
+    inferInstance inferInstance inferInstance inferInstance
+  have hNorm :
+      ∃ G : Matrix (Fin (Fintype.card (ULift.{v} Unit))) (ULift.{u} Unit × ULift.{v} Unit) ℝ,
+        ∀ (x : ULift.{u} Unit → ℝ) (y : ULift.{v} Unit → ℝ),
+          (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) = (x ⬝ᵥ x) * (y ⬝ᵥ y) := by
+    refine ⟨fun _ _ => 1, fun x y => ?_⟩
+    simp [Matrix.mulVec, dotProduct, productVector, Fintype.sum_prod_type, Finset.sum_const]
+    ring
+  obtain ⟨_, _, _, hbad⟩ := hOne.mpr hNorm
+  change (0 : ℝ) = (Fintype.card (ULift.{v} Unit) : ℝ)⁻¹ at hbad
+  norm_num at hbad
+
+private theorem dependence : ObservationalDependence signature.{u,v} actual := by
+  intro _
+  obtain ⟨p, B, C, hne⟩ := Normalized.source.{u,v}.dependence .purity
+  exact ⟨p, B, C, hne⟩
+
+def source : Registration arena.{u,v} (type_of% @purity_cap_attained_iff_norm_composition.{u,v}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@purity_cap_attained_iff_norm_composition.{u,v}, rejected, rejects_zero⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
+    arena.{u,v}.Law actual rejected rejects_zero
+  dependence := dependence
+
+def audit :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@purity_cap_attained_iff_norm_composition.{u,v}) (Realization signature.{u,v}) Unit Unit where
+  unitName := `D5.S3.Quantum.Foundation.RealProductBlockPurity.purity_cap_attained_iff_norm_composition.audit
+  realizationName := `Reg.D5.S3.Quantum.Foundation.RealProductBlockPurity.NormComposition.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u,v}⟩
+  objectArena := .source ⟨arena.{u,v}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u,v} ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ => read) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Foundation.RealProductBlockPurity
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body",
+        "fn", "arg", "arg", "body", "arg", "arg", "fn", "arg"]
+      stateBinder := 6
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms source
+#print axioms audit
+
+end
+end Reg.D5.S3.Quantum.Foundation.RealProductBlockPurity.NormComposition

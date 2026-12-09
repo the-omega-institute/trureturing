@@ -26,11 +26,15 @@ private def rejected : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law model :=
-    IsGreatest {q : ℝ | ∃ C : State, C.PosSemidef ∧ Flat C ∧ model.readout () () C = q} 21
+    (IsGreatest {q : ℝ | ∃ C : State, C.PosSemidef ∧ Flat C ∧ model.readout () () C = q} 21) ∧
+      ∃ G : Matrix (Fin 4) (Fin 3 × Fin 3) ℝ,
+        let C := Gᵀ * G
+        C.PosSemidef ∧ Flat C ∧ (C * C).trace = 21 ∧ C.rank = 4 ∧
+          G * Gᵀ = diagonal ![3,2,2,2]
 
 private theorem rejects_zero : ¬ arena.Law rejected := by
   intro h
-  obtain ⟨C, _, _, hq⟩ := h.1
+  obtain ⟨C, _, _, hq⟩ := h.1.1
   change (0 : ℝ) = 21 at hq
   norm_num at hq
 
@@ -51,7 +55,7 @@ private theorem identity_purity : ((1 : State) * 1).trace = 9 := by
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  obtain ⟨C, hC, hflat, hq⟩ := sharp_flat_purity.1
+  obtain ⟨C, hC, hflat, hq⟩ := sharp_flat_purity.1.1
   have uniform : (1 : State).PosSemidef ∧ Flat (1 : State) :=
     ⟨Matrix.PosSemidef.one, identity_flat⟩
   have endpoint : C.PosSemidef ∧ Flat C := ⟨hC, hflat⟩
@@ -97,7 +101,7 @@ def audit :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["fn", "arg", "arg", "body", "arg", "body", "arg", "arg", "fn", "arg"]
+      path := #["fn", "arg", "fn", "arg", "arg", "body", "arg", "body", "arg", "arg", "fn", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none

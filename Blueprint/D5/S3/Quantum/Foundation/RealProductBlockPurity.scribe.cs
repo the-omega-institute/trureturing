@@ -17,8 +17,10 @@ internal sealed class RealProductBlockPurityDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Take nonempty finite coordinate factors and a positive semidefinite " +
                         "matrix that agrees with the uniform density on every real product vector. " +
-                        "Its purity is at most the inverse dimension of the second factor. " +
-                        "Equality holds exactly when the matrix has rank equal to that dimension.")),
+                        "The density is bounded above by the identity times the inverse dimension " +
+                        "of the second factor in positive-semidefinite order. Its purity is at " +
+                        "most the same inverse dimension, and its rank is at least that dimension. " +
+                        "Purity attains the bound exactly at that rank.")),
                     Paragraph(Text(
                         "Scale by the product dimension. Testing a fixed first-factor coordinate " +
                         "makes each diagonal block the identity. Positivity of a two-block " +
@@ -27,6 +29,18 @@ internal sealed class RealProductBlockPurityDocument : IScribeDocumentDefinition
                         "defects vanish and the Gram columns lie in one block's range. " +
                         "Conversely, at that rank every block's Gram columns form an orthonormal " +
                         "basis of the range, so all cross blocks are orthogonal."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("norm-composition-at-purity-cap"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/Foundation/RealProductBlockPurity.purity_cap_attained_iff_norm_composition"),
+                H("Attaining the bound is equivalent to norm composition"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "The bound is attained exactly when the two input factors admit a real " +
+                        "bilinear map to an output space of the dimension of the second factor " +
+                        "whose squared norm is the product of the input squared norms. This " +
+                        "gives the reduction to the classical norm-composition dimension question."))),
                 DescribeRole.Theorem)),
         []));
 }
