@@ -87,3 +87,10 @@ $1+347z+4128z^2+7850z^3+2913z^4+141z^5$.
 Exact evaluations have alternating signs at
 $-20,-5,-2,-1/8,-1/14,0$, giving five distinct negative roots.
 [Conjecture 6.3](https://arxiv.org/html/2612.13314v1#S6.Thmlemma3)
+
+## ASSUMED-UNVERIFIED
+
+The minimum affine dimension and the minimum edge count among counterexamples
+to Conjecture 6.1 remain undetermined here. The preregistration's literature
+search leaves open whether an earlier refutation exists outside the sources it
+checked.
