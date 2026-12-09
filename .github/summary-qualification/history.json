@@ -1,0 +1,422 @@
+[
+  {
+    "run": 46315110739,
+    "job": 141549212688,
+    "request_cgroup": false,
+    "exit": 1,
+    "diagnostic": "ValueError: one or more ARM medians missed the acceptance budget",
+    "pin": {
+      "version": "v0.1.1-pr.119.182.g857f56bc7933",
+      "sha256": "c4dc596f002304592692c5a03ef8490a96e802568d80db22eb47d76ca6da1843",
+      "source_sha": "857f56bc7933e19e0cfd1a7f9917e0b24d0b5395",
+      "previous_pin": "2e52fa1d1bf57b85f47264263544e676a33f987f"
+    },
+    "candidate": "e5feaf91badbabcaf6d83d25232ab65e7a50e8c3",
+    "artifacts": {
+      "samples-373-3": [
+        15336855140,
+        "sha256:77f018c54e183bc2d25c4437845335d26cab2f0f8733d48c642f8db4460d4247"
+      ],
+      "samples-373-2": [
+        15336423004,
+        "sha256:8455004546e34807f438adaeb4bef980a9bba552678e3f415e7e6690b9372cf1"
+      ],
+      "samples-373-1": [
+        15336421484,
+        "sha256:7b2026e186fac9d58499e89915ee23a9460597d22e7e33370c2acfecff7069ba"
+      ],
+      "scoped-report-summary": [
+        15336327499,
+        "sha256:2e9113b7c6adad96c59d2de1f81a559e1fe7b8e50920f34bb06a5590dc29e979"
+      ],
+      "samples-373-0": [
+        15336117593,
+        "sha256:ae826f477bb4ead8499296d847ff2b36c94026e4e6c45618602e3cca97d7104a"
+      ],
+      "samples-373-4": [
+        15335537946,
+        "sha256:58addc92c15a504e1bd57f3fa4accba4db6944d74eb3aa5df3117bc72e5e4c0d"
+      ],
+      "samples-218-4": [
+        15335480629,
+        "sha256:7393320f8fb39c60a472140946d12817d5ad7e865429ffa297c68ac9b5fef76c"
+      ],
+      "samples-219-1": [
+        15335356418,
+        "sha256:b8b72035f45d322ec2829d956798a1e9d3f4eb0f9e2a696b57f5e9f51328c31b"
+      ],
+      "samples-219-2": [
+        15335276633,
+        "sha256:2196448f2093167c80223202dd4edc32154c5d753a9f6975c15474094d22de3e"
+      ],
+      "samples-218-1": [
+        15335178963,
+        "sha256:7adcfde9a58646b71114dbb85dc749a06721fff23ec5d7b0bf85d4d0a0b97c92"
+      ],
+      "samples-219-3": [
+        15335138000,
+        "sha256:7a2a96cacc5dbd65c070a310f3fa3307ed48266a8263a3a475435c1bd05620c0"
+      ],
+      "samples-218-2": [
+        15334658317,
+        "sha256:3effacf31b76f170eda5081c4a14c5ce5ef1c0e46411bc5e47b1e71b110e0784"
+      ],
+      "samples-218-3": [
+        15334383105,
+        "sha256:052a4ec044f0cc3d0c55dd5de8d83092726903cdfc53c505c3cb49bf99e37342"
+      ],
+      "samples-218-0": [
+        15334283969,
+        "sha256:1863c6d22ffbd9284a3f82ce571e0f2045aa55d871936f84c26500d43b562961"
+      ],
+      "samples-219-4": [
+        15334149808,
+        "sha256:a1540f9e0d6748d07326437a9c0f0f8572e1e18d5eb5d7defd3c379df4120007"
+      ],
+      "samples-219-0": [
+        15333874975,
+        "sha256:027bf695eecfa1f6bbcabfd5932352a2b3bf412e01b6baab1742c985222ee70e"
+      ]
+    }
+  },
+  {
+    "run": 46323317890,
+    "job": 141577610685,
+    "request_cgroup": false,
+    "exit": 1,
+    "diagnostic": "ValueError: one or more ARM medians missed the acceptance budget",
+    "pin": {
+      "version": "v0.1.1-pr.119.183.ga2d9e8482910",
+      "sha256": "10164c91464ff42d3ec53fb7216cb71d93e80b46f3cdf4012a839bb8f1744f08",
+      "source_sha": "a2d9e848291004fd854739195493cc5d3ba31b17",
+      "previous_pin": "2e52fa1d1bf57b85f47264263544e676a33f987f"
+    },
+    "candidate": "807ba33a0d5de51cfa227e06f9336fd157020012",
+    "artifacts": {
+      "samples-373-1": [
+        15339953685,
+        "sha256:0db1ebdf71bedc5384b852f01bd8e6305d17ff85323c385bd46e398a1de89d3d"
+      ],
+      "samples-373-2": [
+        15339782242,
+        "sha256:681b5159f2a961a9b37e63f53d2a27785b2bd8f9b923b209281073665635e98e"
+      ],
+      "samples-373-4": [
+        15339702442,
+        "sha256:a014833970565604ffa8abcf210784b89e4aecbbbe3ca57a10e8013095868e05"
+      ],
+      "samples-373-3": [
+        15339654663,
+        "sha256:71e93cb445339613741753e7f28f0adaca3c09b2005d105fa73c408c1bb0d21c"
+      ],
+      "samples-219-0": [
+        15339305053,
+        "sha256:1c1b342360892bbf0db5a99d90e465e9bf224efe4ca6e0b3d20922a80f14369a"
+      ],
+      "scoped-report-summary": [
+        15339274619,
+        "sha256:cf73e692770180b8a749fe3cbf44596680ac7a423a3bb1b7016e3f295dd41e38"
+      ],
+      "samples-373-0": [
+        15339228354,
+        "sha256:68a971dd0d85012fcff82eb66803301dbcba5af915957b352c75148a61035445"
+      ],
+      "samples-218-3": [
+        15338700890,
+        "sha256:4d95dc9e62234830215be190fec98bfb04cc84df80c12eafe84aef53d986042d"
+      ],
+      "samples-219-2": [
+        15338581082,
+        "sha256:fcc0d8086af4f098876c3c18d66830f8c5e5933a5b9e6727f3e41cf95b368340"
+      ],
+      "samples-218-4": [
+        15338508534,
+        "sha256:8d85003f6f492caebe32d32ea3712b59ea0fe794d531f30e4ac83143db63aa40"
+      ],
+      "samples-219-1": [
+        15338451212,
+        "sha256:145b824bdd6923d35237f8a89d72681ec71eca619ecc29c3482d4a22015c8242"
+      ],
+      "samples-218-2": [
+        15338257922,
+        "sha256:1ae53e8b6af3720f4042fd1df029f4b16b744286120305e0e347ec7e21ca8dd4"
+      ],
+      "samples-218-0": [
+        15338157643,
+        "sha256:c2824209f01be8314faf504a216ca40f37d0cbefed573006d6e83e79c6e8cc78"
+      ],
+      "samples-219-3": [
+        15338078079,
+        "sha256:27cd107b11cf6fc4d6f93dfb51c9c3bd8176f8fe61a56e0cc52b03ef64a6730a"
+      ],
+      "samples-218-1": [
+        15337924039,
+        "sha256:b0469a8f536448fb84b50c88d3b57fb83e24d34f50b6d908b07cdba8ef5b2b4e"
+      ],
+      "samples-219-4": [
+        15337689945,
+        "sha256:d0e2d403b077d81b9d6b6bf53500a048e04e94881ecbb45d582d30cf84239ba4"
+      ]
+    }
+  },
+  {
+    "run": 46331781070,
+    "job": 141605696912,
+    "request_cgroup": false,
+    "exit": 1,
+    "diagnostic": "ValueError: one or more ARM medians missed the acceptance budget",
+    "pin": {
+      "version": "v0.1.1-pr.119.184.g1eb8ef6b2c78",
+      "sha256": "c9c74f99e2461ed99c4c3bf3bd39154ac6f9ca627f0f854ef5634cea754140e7",
+      "source_sha": "1eb8ef6b2c7866df5754fa0e662f73fc0f3f2a44",
+      "previous_pin": "2e52fa1d1bf57b85f47264263544e676a33f987f"
+    },
+    "candidate": "4f11a022a4a644e7e7dc744709b1a22d97f6eb94",
+    "artifacts": {
+      "samples-373-4": [
+        15343827167,
+        "sha256:d49f05bb782898c4da60f53227eee4e6513e828f374951e66149fe17b312ce28"
+      ],
+      "samples-373-3": [
+        15343812684,
+        "sha256:bf4e975de5fe24fdad2d0946bd806fdb93e7477ce8cde72630b9b21650b19e7b"
+      ],
+      "samples-373-2": [
+        15343572123,
+        "sha256:9f559f7d83b34caa2dbe764cb6768385e4e54134a907cedabceb9440417a5dde"
+      ],
+      "samples-373-0": [
+        15343188664,
+        "sha256:032ae348b4eeafe060a98cdabc116849d1175e6b5e2fd1f52dbdaf2acdfc3efb"
+      ],
+      "scoped-report-summary": [
+        15343164664,
+        "sha256:10d2744189461b8bfb20b0217141b343ec06a19295ad5b4e541f8ccd319a5668"
+      ],
+      "samples-218-1": [
+        15342665320,
+        "sha256:e5e597a4db6d4741eb88319e7311479d039d57ceb5f952171815ef94f9eab6cc"
+      ],
+      "samples-373-1": [
+        15342602998,
+        "sha256:a1d9abd2624b15e73bfd39187e88535b8233b851e308d32ff6a2eae4b41e7b64"
+      ],
+      "samples-219-1": [
+        15342411304,
+        "sha256:ed6b73f484a1be900e79f5d3839231d831e366f298a702fa8754176da7f5c609"
+      ],
+      "samples-218-0": [
+        15342211885,
+        "sha256:b7a4a14d06b5f601dc84062b4909ef79827f8f7ef8d2d817b24367cc35558be5"
+      ],
+      "samples-218-4": [
+        15342115998,
+        "sha256:9e7b6a400ade2622a1125df80e186464304f841ff5eafb794a58ab48b7252ab9"
+      ],
+      "samples-219-0": [
+        15342066423,
+        "sha256:b08e6fac120a5ecee1f58bd9c7c4c052145da1513a3ada6b74d4ee913c803143"
+      ],
+      "samples-219-3": [
+        15341938372,
+        "sha256:2c1b995452e5694c45a39c6a850b0b254261d584ecf2494edad1cece614b8efe"
+      ],
+      "samples-219-4": [
+        15341718011,
+        "sha256:17c5462221f2d57a5db79a486671d8deaa4bbb769cb927ed50de2312aef9e239"
+      ],
+      "samples-219-2": [
+        15341492550,
+        "sha256:c0b972a6bddccec540e8bbfb12ad1fe7cfcfcd5e915ac5b1e74fe475b19792a5"
+      ],
+      "samples-218-2": [
+        15341402516,
+        "sha256:eff228bfc526a832157bc6beaa0dbc9869a2646992d654ab280ce7c3cb367339"
+      ],
+      "samples-218-3": [
+        15341328564,
+        "sha256:13a81ce08c12eb7241bf5e8c28969d4ec0d44cb46e5286fbf6567d33778eb12c"
+      ]
+    }
+  },
+  {
+    "run": 46367377568,
+    "job": 141732535104,
+    "request_cgroup": true,
+    "exit": 0,
+    "diagnostic": "",
+    "pin": {
+      "version": "v0.1.1-pr.119.187.g9ac89bad867d",
+      "sha256": "06dbc29d5a0c7709c924bcfeaa8faed2d7cc8e4a513e246b714ce3d551285be5",
+      "source_sha": "9ac89bad867d51780f634c2b4412424095164d31",
+      "previous_pin": "2e52fa1d1bf57b85f47264263544e676a33f987f"
+    },
+    "candidate": "9dd482305cfb678d79128e2a976febe9eedbe1e4",
+    "artifacts": {
+      "samples-373-0": [
+        15360376779,
+        "sha256:1af6478a1f0eec4a39cdb77adc070ddedddbb16098369a7dc12c97cd810dd7cb"
+      ],
+      "samples-373-2": [
+        15360141049,
+        "sha256:6b13e7ee6375a20d2d9a37f053d16f53daefbd83e3af2d493ed653feada5c3b4"
+      ],
+      "samples-373-3": [
+        15359978225,
+        "sha256:f35e09b0e854312151fe242aa830b474a41d4590d449747714802f7f627e6e43"
+      ],
+      "samples-373-1": [
+        15359507358,
+        "sha256:b426bf054c01cfb97bfa24dd3512bc6e41ab6763e528e40022df2fd94ff40012"
+      ],
+      "samples-373-4": [
+        15359352730,
+        "sha256:c07950e751099548059eeff53f51734191a7e5022e5f21e412295feaba260f53"
+      ],
+      "scoped-report-summary": [
+        15359289814,
+        "sha256:bcb8a34b5413ad2bda180df6ec57ad1307e76a9d8d5a95925882bd124bb40973"
+      ],
+      "samples-218-3": [
+        15358230196,
+        "sha256:b42f3d91a94fb282dc633a10594a15f2ed058b2dcedf820ae6cfdb1e21a6f5c7"
+      ],
+      "samples-218-4": [
+        15357711614,
+        "sha256:20d04e9151b800f889c8c35591f4adad1654eca35f4bbe112722581772374b5e"
+      ],
+      "samples-219-2": [
+        15357667005,
+        "sha256:b4dcee88943407fcfa42aa3df8442768d9bb08114d85f60686a2283d4d93ba28"
+      ],
+      "samples-219-3": [
+        15357631381,
+        "sha256:3f0b9a9e2221c8560322b59e635c8b1b091facbc995466461efbcade6f72b713"
+      ],
+      "samples-218-2": [
+        15357621731,
+        "sha256:1215fa326f915325606f8ab6c34d7979f037bc7836936818ca0ac8ce5b7f2927"
+      ],
+      "samples-219-1": [
+        15357502435,
+        "sha256:7bb8899be158cb4b2c1d5e06e12517aeb25d80f96460c9d59d2c920335e96ed2"
+      ],
+      "samples-219-4": [
+        15357213142,
+        "sha256:994446a82d6f614d100c4a7af3ebb6f35fa75cdaefdf48fe3cf643bca6dcea07"
+      ],
+      "samples-218-0": [
+        15357044247,
+        "sha256:9363c2628cb17e6ae9c8d8a1fdba4bcb4d6e055996e8e2e4386e85a28539b268"
+      ],
+      "samples-219-0": [
+        15357019368,
+        "sha256:9fd0867cd891f66395f20369445ee8c1182b7e7b2b2a9276b46e1c4e2e52ce31"
+      ],
+      "samples-218-1": [
+        15356854715,
+        "sha256:9dfa75a83c0e25e946de9d2286599f29470dbd7253675b8a158bcd3fcb0857aa"
+      ]
+    }
+  },
+  {
+    "run": 46415619206,
+    "job": 141982088497,
+    "request_cgroup": true,
+    "exit": 0,
+    "diagnostic": "",
+    "pin": {
+      "version": "v0.1.1-pr.119.189.gff248aeaba6e",
+      "sha256": "8619381e40cfbf5cf6bb0e5c5952de0f9ae6bbd81b6fc6205c7aa5b2164a786f",
+      "source_sha": "ff248aeaba6ef403c51874e95cc81aab2f935df9",
+      "previous_pin": "06bdaf7fc3af5883d3d01d4af462909e5b8bcd3d"
+    },
+    "candidate": "f74cd2c08d30b9e90e665aaeba1035db38e2c3fc",
+    "artifacts": {
+      "samples-218-4": [
+        15395857581,
+        "sha256:fdd4a29823cbb6df9ca3de3e338af844e994ad965bdd034289875c9454110102"
+      ],
+      "scoped-report-summary": [
+        15395194581,
+        "sha256:1329131ea4988632ddf6374dd67a176a070912f06ebc23d3d08b87652c0b1667"
+      ],
+      "samples-373-4": [
+        15389255017,
+        "sha256:bd56c089440a77fa1f112cb1113876f2add28ca82bf5baf632c2f7b44890de33"
+      ],
+      "samples-373-0": [
+        15387765310,
+        "sha256:c7774d1b9c072a2d0fc52f319559ea19db46da6059eada3c68ad9b2ede887497"
+      ],
+      "samples-373-3": [
+        15387347645,
+        "sha256:be2f9aa3aad671a2a4e828f0da2c19c2221a502e5943b09fc4ea5a5e922580f4"
+      ],
+      "samples-373-2": [
+        15385823967,
+        "sha256:77eb1dd00d5e001f0eddeba5a27bed7c6500ee635da21bc67b05a4ed61cea0a8"
+      ],
+      "samples-373-1": [
+        15385673993,
+        "sha256:95b7494ad23b1c077c07f5b02858e5a6cc0b831677da6059c54ec5696c985012"
+      ],
+      "samples-218-0": [
+        15385295229,
+        "sha256:ce76e2f87d542a19bf2e4a8eb12b07e8da173692b04deb3ccfac44ae4dda6b5d"
+      ],
+      "samples-218-3": [
+        15384857708,
+        "sha256:fae737cddce284a063540619581590e458f88d588ccddb271d15d9e99c952809"
+      ],
+      "samples-219-3": [
+        15384619757,
+        "sha256:f1663ba6ee400021a9cfa02fe42e0496161b97f4bce6b846b1b30d40a1b71bef"
+      ],
+      "samples-219-0": [
+        15384342190,
+        "sha256:609986504ce08d22174399286fedcb6758ee14dde4c9fd064c9c5830f09e3ff0"
+      ],
+      "samples-218-2": [
+        15384038399,
+        "sha256:b60ec80c171d6d4616770cac935136fb840ea3044c178e7fdaa6782b425f93cb"
+      ],
+      "samples-219-4": [
+        15383783859,
+        "sha256:a9b00216fd7c21d62c1bfab2573a9cb24f6a070ccd7bbcbddbb0ab59fd4f1312"
+      ],
+      "samples-219-1": [
+        15383783347,
+        "sha256:f1a01263657c0ec86f6e82f023e7b28261bfc8fcb7f79b0770e121e3dffb694a"
+      ],
+      "samples-218-1": [
+        15383113546,
+        "sha256:6e391960a47350848d645ef0ed7b4ce1fb5e05713c9f63cd4660cac4cda0e3fd"
+      ],
+      "samples-219-2": [
+        15383074421,
+        "sha256:880b60bb1f290dc15743b9d8c394dd586911842f24ecf81bf0d7da7bee0ffa14"
+      ]
+    }
+  },
+  {
+    "run": 47023891590,
+    "job": 143989036994,
+    "request_cgroup": true,
+    "exit": 1,
+    "diagnostic": "ValueError: incomplete evidence set",
+    "pin": {
+      "version": "v0.1.1-pr.119.186.g2357651bf339",
+      "sha256": "ab54c25c1eba12e0504d78e1035bdcba464b4113902a47f083358222d0a8e6f0",
+      "source_sha": "2357651bf339ec2e691a62f4a8dc8445a09276d4",
+      "previous_pin": "2e52fa1d1bf57b85f47264263544e676a33f987f"
+    },
+    "candidate": "fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d",
+    "artifacts": {
+      "samples-218-0": [
+        15683071868,
+        "sha256:77eff90d948ba8a5b77eac44e617ecbbe3098cb04985d8ae85b964ce74448caf"
+      ]
+    }
+  }
+]
