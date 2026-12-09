@@ -30,6 +30,9 @@ noncomputable def radius (m c : ℝ) : ℝ := c ^ 2 * (m - 2) / (4 + c ^ 2 * (m 
 private def sector {ι : Type*} (A : Frame ι) (b : Fin 2) : Matrix ι ι ℝ :=
   A.submatrix (fun i => (b, i)) (fun i => (b, i))
 
+private noncomputable def diagEnergy {ι : Type*} [Fintype ι] (A : Frame ι) (b : Fin 2) : ℝ :=
+  ∑ i, A (b, i) (b, i) ^ 2
+
 private noncomputable def offEnergy {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Frame ι) (b : Fin 2) : ℝ :=
   ∑ i, ∑ j ∈ Finset.univ.erase i, A (b, i) (b, j) ^ 2
@@ -46,38 +49,38 @@ private theorem retain_symm {ι : Type*} [DecidableEq ι] (c : ℝ) {A : Frame �
     rfl
   · simp [h, Ne.symm h, hA i j]
 
+private theorem sector_square_trace_energy {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A : Frame ι} (hA : ∀ i j, A j i = A i j) (b : Fin 2) :
+    (sector A b * sector A b).trace = diagEnergy A b + offEnergy A b := by
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, sector, Matrix.submatrix_apply]
+  simp only [hA, ← pow_two, diagEnergy, offEnergy, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun i _ => by
+    rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i), add_comm]
+
 private theorem sector_square_trace {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Frame ι} (hA : ∀ i j, A j i = A i j) {a : ℝ} (hdiag : ∀ i, A i i = a)
     (b : Fin 2) :
     (sector A b * sector A b).trace =
       (Fintype.card ι : ℝ) * a ^ 2 + offEnergy A b := by
-  calc
-    _ = ∑ i, ∑ j, A (b, i) (b, j) ^ 2 := by
-      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, sector, Matrix.submatrix_apply]
-      simp only [hA, ← pow_two]
-    _ = ∑ i, (a ^ 2 + ∑ j ∈ Finset.univ.erase i, A (b, i) (b, j) ^ 2) := by
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i), hdiag, add_comm]
-    _ = _ := by
-      simp only [offEnergy, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  simp [sector_square_trace_energy hA b, diagEnergy, hdiag]
+
+private theorem within_retained_energy {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (c : ℝ) (A : Frame ι) (b : Fin 2) :
+    (∑ i, ∑ j, retainMatrix c A (b, i) (b, j) ^ 2) =
+      diagEnergy A b + c ^ 2 * offEnergy A b := by
+  simp only [diagEnergy, offEnergy, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i), retainMatrix_apply, ite_eq_left rfl, add_comm]
+  refine congrArg (A (b, i) (b, i) ^ 2 + ·) (Finset.sum_congr rfl fun j hj => ?_)
+  have hij : (b, i) ≠ (b, j) :=
+    fun h => (Finset.mem_erase.mp hj).1 ((congrArg Prod.snd h).symm)
+  rw [retainMatrix_apply, ite_eq_right hij, mul_pow]
 
 private theorem within_retained {ι : Type*} [Fintype ι] [DecidableEq ι]
     (c : ℝ) (A : Frame ι) {a : ℝ} (hdiag : ∀ i, A i i = a) (b : Fin 2) :
     (∑ i, ∑ j, retainMatrix c A (b, i) (b, j) ^ 2) =
       (Fintype.card ι : ℝ) * a ^ 2 + c ^ 2 * offEnergy A b := by
-  calc
-    _ = ∑ i, (a ^ 2 + c ^ 2 * ∑ j ∈ Finset.univ.erase i, A (b, i) (b, j) ^ 2) := by
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i)]
-      rw [retainMatrix_apply, ite_eq_left rfl, hdiag, add_comm]
-      rw [Finset.mul_sum]
-      refine congrArg (a ^ 2 + ·) (Finset.sum_congr rfl fun j hj => ?_)
-      have hij : (b, i) ≠ (b, j) :=
-        fun h => (Finset.mem_erase.mp hj).1 ((congrArg Prod.snd h).symm)
-      rw [retainMatrix_apply, ite_eq_right hij, mul_pow]
-    _ = _ := by
-      simp only [offEnergy, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
-        nsmul_eq_mul, Finset.mul_sum]
+  simp [within_retained_energy c A b, diagEnergy, hdiag]
 
 private theorem cross_retained {ι : Type*} [Fintype ι] [DecidableEq ι]
     (c : ℝ) (A : Frame ι) :
@@ -88,12 +91,11 @@ private theorem cross_retained {ι : Type*} [Fintype ι] [DecidableEq ι]
     (by decide : (0 : Fin 2) ≠ 1) (congrArg Prod.fst h)
   rw [retainMatrix_apply, ite_eq_right hij, mul_pow]
 
-private theorem zReadout_nextFrame {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (c : ℝ) {A : Frame ι} (hA : ∀ i j, A j i = A i j)
-    {a : ℝ} (hdiag : ∀ i, A i i = a) :
+private theorem zReadout_nextFrame_energy {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (c : ℝ) {A : Frame ι} (hA : ∀ i j, A j i = A i j) :
     zReadout (nextMatrix c A) =
-      c ^ 2 * (offEnergy A 0 - offEnergy A 1) /
-        (2 * (Fintype.card ι : ℝ) * a ^ 2 +
+      (diagEnergy A 0 - diagEnergy A 1 + c ^ 2 * (offEnergy A 0 - offEnergy A 1)) /
+        (diagEnergy A 0 + diagEnergy A 1 +
           c ^ 2 * (offEnergy A 0 + offEnergy A 1 + 2 * crossEnergy A)) := by
   let R := retainMatrix c A
   let S := R * R
@@ -107,11 +109,11 @@ private theorem zReadout_nextFrame {ι : Type*} [Fintype ι] [DecidableEq ι]
     simp only [R, retain_symm c hA (0, _) (1, _)]
   have h0 := hsector 0
   have h1 := hsector 1
-  simp only [R, within_retained c A hdiag, cross_retained c A] at h0
+  simp only [R, within_retained_energy c A, cross_retained c A] at h0
   rw [hcross] at h1
-  simp only [R, within_retained c A hdiag, cross_retained c A] at h1
+  simp only [R, within_retained_energy c A, cross_retained c A] at h1
   have ht : S.trace =
-      2 * (Fintype.card ι : ℝ) * a ^ 2 +
+      diagEnergy A 0 + diagEnergy A 1 +
         c ^ 2 * (offEnergy A 0 + offEnergy A 1 + 2 * crossEnergy A) := by
     rw [Matrix.trace, Fintype.sum_prod_type, Fin.sum_univ_two]
     simp only [Matrix.diag_apply]
@@ -121,6 +123,18 @@ private theorem zReadout_nextFrame {ι : Type*} [Fintype ι] [DecidableEq ι]
   simp only [zReadout, Matrix.smul_apply, smul_eq_mul, ← Finset.mul_sum]
   rw [← mul_sub, h0, h1]
   rw [div_eq_inv_mul, ← ht]
+  congr 1
+  ring
+
+private theorem zReadout_nextFrame {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (c : ℝ) {A : Frame ι} (hA : ∀ i j, A j i = A i j)
+    {a : ℝ} (hdiag : ∀ i, A i i = a) :
+    zReadout (nextMatrix c A) =
+      c ^ 2 * (offEnergy A 0 - offEnergy A 1) /
+        (2 * (Fintype.card ι : ℝ) * a ^ 2 +
+          c ^ 2 * (offEnergy A 0 + offEnergy A 1 + 2 * crossEnergy A)) := by
+  rw [zReadout_nextFrame_energy c hA]
+  simp only [diagEnergy, hdiag, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, sub_self, zero_add]
   congr 1
   ring
 
@@ -228,9 +242,8 @@ private theorem energy_ratio_endpoints (c D K p q e : ℝ)
       (retained < original ↔ c ≠ 0 ∧ 0 < K ∧ e ≠ 0) ∧
       (retained = 0 ↔ c = 0 ∨ K = 0) ∧
       (original = 0 ↔ c = 0 ∨ K = 0) ∧
-      (c = 0 → z = 0) ∧
       (c ≠ 0 → 0 < K →
-        (baseline = 0 → retained = 1 ∧ original = 1 ∧ z = (p - q) / (p + q) ∧
+        (baseline = 0 → retained = 1 ∧ original = 1 ∧
           (z = retained ↔ 0 < p ∧ q = 0) ∧ (z = -retained ↔ p = 0 ∧ 0 < q)) ∧
         (0 < baseline →
           (|z| = retained ↔ gap = 0) ∧ (|z| = original ↔ gap + 2 * t * e * d = 0) ∧
@@ -251,13 +264,12 @@ private theorem energy_ratio_endpoints (c D K p q e : ℝ)
   have hbase₀ : 0 ≤ base := by dsimp [base]; positivity
   by_cases hKzero : K = 0
   · have hz : z = 0 ↔ p = q := by
-      by_cases heq : p = q
-      · simp [z, heq]
-      · have hsum : 0 < p + q := by
-          by_contra! hn
-          exact heq (by linarith)
-        have hdenom : 0 < base + t * (p + q) := by positivity
-        simp [z, div_eq_zero_iff, ht.ne', hdenom.ne', sub_eq_zero, heq]
+      simp only [z, div_eq_zero_iff, mul_eq_zero, ht.ne', false_or, sub_eq_zero]
+      exact ⟨fun h => h.elim id (fun hs => by
+        have hsum : 0 ≤ t * (p + q) := by positivity
+        have hzero : t * (p + q) = 0 := by linarith only [hbase₀, hsum, hs]
+        have := (mul_eq_zero.mp hzero).resolve_left ht.ne'
+        linarith), Or.inl⟩
     simpa [hKzero, hc, z, t, base] using hz
   have hKpos : 0 < K := lt_of_le_of_ne hK (Ne.symm hKzero)
   have hrdenom : 0 < base + t * K := by positivity
@@ -272,23 +284,16 @@ private theorem energy_ratio_endpoints (c D K p q e : ℝ)
     dsimp only [base]
     linarith only [hcros]
   have hreq : retained = original ↔ e = 0 := by
-    rw [show retained = _ from rfl, show original = _ from rfl,
-      div_eq_div_iff hrdenom.ne' hodenom.ne']
-    constructor
-    · intro h
-      have hdiff := mul_left_cancel₀ hn.ne' h
-      dsimp only [base] at hdiff
-      have hze : t * (2 * e) = 0 := by linarith only [hdiff]
-      exact (mul_eq_zero.mp ((mul_eq_zero.mp hze).resolve_left ht.ne')).resolve_left (by norm_num)
-    · intro h
-      simp [base, h]
+    change t * K / (base + t * K) = t * K / (2 * D + t * K) ↔ _
+    rw [div_eq_div_iff hrdenom.ne' hodenom.ne', mul_right_inj' hn.ne']
+    simp [base, ht.ne']
   have hrlt : retained < original ↔ e ≠ 0 := by simp [lt_iff_le_and_ne, hrle, hreq]
   have hd : d ≤ p + q := abs_le.mpr ⟨by linarith, by linarith⟩
   change (|z| ≤ retained ↔ c = 0 ∨ (K = 0 ∧ p = q) ∨ (0 < K ∧ 0 ≤ gap)) ∧
     retained ≤ original ∧ (retained = original ↔ _) ∧ (retained < original ↔ _) ∧
-    (retained = 0 ↔ _) ∧ (original = 0 ↔ _) ∧ (c = 0 → z = 0) ∧ _
+    (retained = 0 ↔ _) ∧ (original = 0 ↔ _) ∧ _
   simp only [ne_eq, hc, hKzero, hKpos, false_and, true_and, false_or, not_false_eq_true, true_implies]
-  refine ⟨?_, hrle, hreq, hrlt, by simp [hrpos.ne'], by simp [hopos.ne'], by simp, ?_, ?_⟩
+  refine ⟨?_, hrle, hreq, hrlt, by simp [hrpos.ne'], by simp [hopos.ne'], ?_, ?_⟩
   · by_cases hzero : base = 0
     · have hgap : 0 ≤ gap := by simp [gap, hzero, mul_nonneg hn.le (sub_nonneg.mpr hd)]
       simp only [z, retained, hzero, zero_add, div_self hn.ne', mul_div_mul_left _ _ ht.ne',
@@ -314,7 +319,7 @@ private theorem energy_ratio_endpoints (c D K p q e : ℝ)
     have hsecond : (p - q) / (p + q) = -1 ↔ p = 0 ∧ 0 < q := by
       rw [← neg_inj, ← neg_div, neg_sub, neg_neg, add_comm p q,
         energy_balance_eq_one q p hq hp, and_comm]
-    refine ⟨hr, ho, hz, ?_, ?_⟩
+    refine ⟨hr, ho, ?_, ?_⟩
     · change z = retained ↔ _
       rwa [hr, hz]
     · change z = -retained ↔ _
@@ -902,80 +907,89 @@ end
 
 private theorem crossEnergy_eq_zero_iff {ι : Type*} [Fintype ι] (A : Frame ι) :
     crossEnergy A = 0 ↔ ∀ i j, A (0, i) (1, j) = 0 := by
-  unfold crossEnergy
-  rw [Finset.sum_eq_zero_iff_of_nonneg
+  rw [crossEnergy, Finset.sum_eq_zero_iff_of_nonneg
     (fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _)]
-  simp only [Finset.mem_univ, true_implies]
-  constructor
-  · intro h i j
-    have hsquare := (Finset.sum_eq_zero_iff_of_nonneg
-      (fun (x : ι) _ => sq_nonneg (A (0,i) (1,x)))).mp (h i) j (Finset.mem_univ j)
-    exact sq_eq_zero_iff.mp hsquare
-  · intro h i
-    simp [h i]
+  simp only [Finset.mem_univ, true_implies,
+    Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => sq_nonneg _), sq_eq_zero_iff]
 
-/-- The sector imbalance and the retained cross-block energy determine the exact
-absolute Z bound and signed endpoints for every nonnegative radius parameter. -/
+/-- The exact readout of a symmetric frame, with the radius and endpoint
+classification when the two sectors have equal diagonal energy. -/
 theorem actual_cross_energy_endpoints {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (c : ℝ) {A : Frame ι} (hA : A.IsSymm)
-    {a U : ℝ} (hdiag : ∀ i, A i i = a) :
+    (c : ℝ) {A : Frame ι} (hA : A.IsSymm) (U : ℝ) :
     let slice (b : Fin 2) := A.submatrix (fun i => (b, i)) (fun i => (b, i))
-    let baseEnergy := (Fintype.card ι : ℝ) * a ^ 2
-    let capEnergy := U - baseEnergy
-    ∀ (_hK : 0 ≤ capEnergy),
+    let diagonal (b : Fin 2) := ∑ i, A (b, i) (b, i) ^ 2
+    let capEnergy := U - diagonal 0
     let cross := ∑ i, ∑ j, A (0, i) (1, j) ^ 2
-    let baseline := 2 * baseEnergy + c ^ 2 * (2 * cross)
+    let baseline := diagonal 0 + diagonal 1 + c ^ 2 * (2 * cross)
     let retained := c ^ 2 * capEnergy / (baseline + c ^ 2 * capEnergy)
-    let original := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * capEnergy)
+    let original := c ^ 2 * capEnergy / (2 * diagonal 0 + c ^ 2 * capEnergy)
     let readout := (∑ i, nextMatrix c A (0, i) (0, i)) - ∑ i, nextMatrix c A (1, i) (1, i)
-    let p := (slice 0 * slice 0).trace - baseEnergy
-    let q := (slice 1 * slice 1).trace - baseEnergy
+    let p := (slice 0 * slice 0).trace - diagonal 0
+    let q := (slice 1 * slice 1).trace - diagonal 1
     let d := |p - q|
     let gap := baseline * (capEnergy - d) + c ^ 2 * capEnergy * (p + q - d)
-    (|readout| ≤ retained ↔ c = 0 ∨ (capEnergy = 0 ∧ p = q) ∨ (0 < capEnergy ∧ 0 ≤ gap)) ∧
+    readout = (diagonal 0 - diagonal 1 + c ^ 2 * (p - q)) / (baseline + c ^ 2 * (p + q)) ∧
+    (c = 0 → (readout = 0 ↔ diagonal 0 = diagonal 1)) ∧
+    (c ≠ 0 → baseline = 0 → readout = (p - q) / (p + q)) ∧
+    (diagonal 0 = diagonal 1 → 0 ≤ capEnergy →
+      (|readout| ≤ retained ↔ c = 0 ∨ (capEnergy = 0 ∧ p = q) ∨ (0 < capEnergy ∧ 0 ≤ gap)) ∧
       retained ≤ original ∧
       (retained = original ↔ c = 0 ∨ capEnergy = 0 ∨ (∀ i j, A (0, i) (1, j) = 0)) ∧
       (retained < original ↔ c ≠ 0 ∧ 0 < capEnergy ∧ (∃ i j, A (0, i) (1, j) ≠ 0)) ∧
       (retained = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
       (original = 0 ↔ c = 0 ∨ capEnergy = 0) ∧
-      (c = 0 → readout = 0) ∧
       (c ≠ 0 → 0 < capEnergy →
-        (baseline = 0 → retained = 1 ∧ original = 1 ∧ readout = (p - q) / (p + q) ∧
+        (baseline = 0 → retained = 1 ∧ original = 1 ∧
           (readout = retained ↔ 0 < p ∧ q = 0) ∧ (readout = -retained ↔ p = 0 ∧ 0 < q)) ∧
         (0 < baseline →
           (|readout| = retained ↔ gap = 0) ∧
           (|readout| = original ↔ gap + 2 * c ^ 2 * cross * d = 0) ∧
           (readout = retained ↔ q < p ∧ gap = 0) ∧ (readout = -retained ↔ p < q ∧ gap = 0) ∧
           (gap = 0 ↔ (p = capEnergy ∧ q = 0) ∨ (p = 0 ∧ q = capEnergy) ∨
-            (capEnergy < d ∧ baseline * (d - capEnergy) = c ^ 2 * capEnergy * (p + q - d))))) := by
-  intro slice baseEnergy capEnergy hK
+            (capEnergy < d ∧ baseline * (d - capEnergy) = c ^ 2 * capEnergy * (p + q - d)))))) := by
+  intro slice diagonal capEnergy cross baseline retained original readout p q d gap
+  have h0 : 0 ≤ diagonal 0 := by dsimp [diagonal]; positivity
+  have h1 : 0 ≤ diagonal 1 := by dsimp [diagonal]; positivity
+  have he : 0 ≤ cross := by dsimp [cross]; positivity
   have hs (i j : Fin 2 × ι) : A j i = A i j := hA.apply i j
-  have hEnergy (b : Fin 2) : (sector A b * sector A b).trace - baseEnergy = offEnergy A b := by
-    rw [sector_square_trace hs hdiag b]
-    exact add_sub_cancel_left baseEnergy _
-  have hOff (b : Fin 2) : 0 ≤ offEnergy A b := by unfold offEnergy; positivity
-  have hb : 0 ≤ baseEnergy := by dsimp [baseEnergy]; positivity
-  have hCross : 0 ≤ crossEnergy A := by unfold crossEnergy; positivity
-  have hCore := energy_ratio_endpoints c baseEnergy capEnergy (offEnergy A 0) (offEnergy A 1)
-    (crossEnergy A) hb (hOff 0) (hOff 1) hCross hK
-  have hCrossNe : crossEnergy A ≠ 0 ↔ ∃ i j, A (0, i) (1, j) ≠ 0 := by
-    simp only [ne_eq, crossEnergy_eq_zero_iff A, not_forall]
-  simp only [hCrossNe, crossEnergy_eq_zero_iff A] at hCore
-  have hZ : zReadout (nextMatrix c A) =
-      c ^ 2 * (offEnergy A 0 - offEnergy A 1) /
-        (2 * baseEnergy + c ^ 2 * (2 * crossEnergy A) + c ^ 2 * (offEnergy A 0 + offEnergy A 1)) := by
-    rw [zReadout_nextFrame c hs hdiag]
-    dsimp only [baseEnergy]
+  have hEnergy (b : Fin 2) : (slice b * slice b).trace - diagonal b = offEnergy A b := by
+    change (sector A b * sector A b).trace - diagEnergy A b = offEnergy A b
+    rw [sector_square_trace_energy hs b, add_sub_cancel_left]
+  have hz : readout = (diagonal 0 - diagonal 1 + c ^ 2 * (p - q)) /
+      (baseline + c ^ 2 * (p + q)) := by
+    change zReadout (nextMatrix c A) = _
+    rw [zReadout_nextFrame_energy c hs]
+    dsimp only [p, q]
+    rw [hEnergy 0, hEnergy 1]
+    change _ = _ / (diagEnergy A 0 + diagEnergy A 1 + c ^ 2 * (2 * crossEnergy A) +
+      c ^ 2 * (offEnergy A 0 + offEnergy A 1))
     congr 1
     ring
-  dsimp only
-  have hZero := hEnergy 0
-  have hOne := hEnergy 1
-  change (slice 0 * slice 0).trace - baseEnergy = offEnergy A 0 at hZero
-  change (slice 1 * slice 1).trace - baseEnergy = offEnergy A 1 at hOne
-  simp only [hZero, hOne, show
-    (∑ i, nextMatrix c A (0, i) (0, i)) - (∑ i, nextMatrix c A (1, i) (1, i)) =
-      zReadout (nextMatrix c A) from rfl, hZ]
-  exact hCore
+  refine ⟨hz, ?_, ?_, ?_⟩
+  · intro hc
+    rw [hz]
+    simp only [baseline, hc, zero_pow (by decide : 2 ≠ 0), zero_mul, add_zero, div_eq_zero_iff, sub_eq_zero]
+    exact ⟨fun h => h.elim id (fun hsum => by linarith), Or.inl⟩
+  · intro hc hbase
+    have hcross : 0 ≤ c ^ 2 * (2 * cross) := by positivity
+    have hsum : diagonal 0 + diagonal 1 + c ^ 2 * (2 * cross) = 0 := hbase
+    have hbal : diagonal 0 = diagonal 1 := by linarith
+    rw [hz, hbal, sub_self, zero_add, hbase, zero_add]
+    exact mul_div_mul_left (p - q) (p + q) (pow_ne_zero 2 hc)
+  · intro hbal hK
+    have hOff (b : Fin 2) : 0 ≤ offEnergy A b := by unfold offEnergy; positivity
+    have hCore := energy_ratio_endpoints c (diagonal 0) capEnergy (offEnergy A 0) (offEnergy A 1)
+      (crossEnergy A) h0 (hOff 0) (hOff 1) he hK
+    have hCrossNe : crossEnergy A ≠ 0 ↔ ∃ i j, A (0, i) (1, j) ≠ 0 := by
+      simp only [ne_eq, crossEnergy_eq_zero_iff A, not_forall]
+    simp only [hCrossNe, crossEnergy_eq_zero_iff A] at hCore
+    have hb : baseline = 2 * diagonal 0 + c ^ 2 * (2 * crossEnergy A) := by
+      change diagonal 0 + diagonal 1 + c ^ 2 * (2 * crossEnergy A) = _
+      rw [← hbal, two_mul (diagonal 0)]
+    have hp : p = offEnergy A 0 := hEnergy 0
+    have hq : q = offEnergy A 1 := hEnergy 1
+    have hc : cross = crossEnergy A := rfl
+    simpa only [hz, ← hbal, sub_self, zero_add, hb, hp, hq, retained, original, d, gap, hc]
+      using hCore
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk
