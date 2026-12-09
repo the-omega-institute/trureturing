@@ -14,7 +14,7 @@ $$\operatorname{attainableWithChildLevels}\left(\mathit{pLimit}, 1\right)$$
 
 *Commentary.*
 
-The limiting factors are the four tetrahedral Bloch projectors and their complements.
+The limiting table pLimit is parameterTable 0. The limiting factors are the four tetrahedral Bloch projectors and their complements. [Retained-child derivation](https://github.com/the-omega-institute/trureturing-books/issues/7351#issuecomment-7427339256)
 
 ## References
 

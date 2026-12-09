@@ -16,7 +16,8 @@ internal sealed class RationalDistanceDocument : IScribeDocumentDefinition
             StatementSource.FromAuthor(Disp(Equal(Call("totalVariation", Call("p", DefinitionDsl.Id("k")), DefinitionDsl.Id("pLimit")),
                 Add(Call("delta", DefinitionDsl.Id("k")), new Formula.Power(Call("delta", DefinitionDsl.Id("k")), Num(2)))))),
             AssessedProvenance.FromRepo(),
-            Blocks(Paragraph(Text("Set δ(k) = 1/(4k+2). Break the 64 cells into four diagonal blocks and twelve off-diagonal blocks. The signs of their differences give the formula."))),
+            Blocks(Paragraph(Text("Here p(k) is the real cast of rationalTable k and pLimit is parameterTable 0. Set δ(k) = 1/(4k+2). Break the 64 cells into four diagonal blocks and twelve off-diagonal blocks. The signs of their differences give the formula. " +
+                "[Retained-child derivation](https://github.com/the-omega-institute/trureturing-books/issues/7351#issuecomment-7427339256)"))),
             DescribeRole.Theorem),
         Describe.Lean(
             DescribeId.Create("unbounded-child-convergence"),

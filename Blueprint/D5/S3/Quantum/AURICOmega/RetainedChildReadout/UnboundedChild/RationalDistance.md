@@ -14,7 +14,7 @@ $$\operatorname{totalVariation}\left(\operatorname{p}\left(k\right), \mathit{pLi
 
 *Commentary.*
 
-Set δ(k) = 1/(4k+2). Break the 64 cells into four diagonal blocks and twelve off-diagonal blocks. The signs of their differences give the formula.
+Here p(k) is the real cast of rationalTable k and pLimit is parameterTable 0. Set δ(k) = 1/(4k+2). Break the 64 cells into four diagonal blocks and twelve off-diagonal blocks. The signs of their differences give the formula. [Retained-child derivation](https://github.com/the-omega-institute/trureturing-books/issues/7351#issuecomment-7427339256)
 
 **Theorem 1.2 (Convergence in total variation).**
 
