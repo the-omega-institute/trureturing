@@ -1,0 +1,13 @@
+{
+  "base": "8f7c2ecfc2d7c693cc805b268f66e0f9170c3573",
+  "retired": "20e5180bdee5ceb754e52b0d0315fefb441ce759",
+  "selected": "82c527b7e6f6ba6af1418cbb575ae91126bf8d09",
+  "license_sha256": "45404ee75576b053a86e89e545fd6987a607107cf4d846fa78dcb6a233d53447",
+  "pin": {
+    "version": "v0.1.1-pr.209.355.g61550dbef8f1",
+    "sha256": "15e18152e9964d4c00ce84ad50ea8ecf30a31bff5f0f2524101161eb4d1ee510",
+    "source_sha": "61550dbef8f1941100e7c80504ecb959b976b364",
+    "previous_pin": "48130b051caa3db43d1c26ba510f90b5e599b212"
+  },
+  "selected_tree": "b8422dd87e6b4df85690f28aada7701812b5389d"
+}
