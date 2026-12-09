@@ -254,9 +254,10 @@ endif
 
 test: export CHECK_BASE := $(value BASE)
 
+lean-cache-ensure: TRURETURING_RELEASE_COMPILER_PROFILE ?= Meta/lean-cache-ensure
 lean-cache-ensure: require-full-build
 ifneq ($(lean_cache_ensure_workspace),)
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-ensure exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" ensure-cache
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$(TRURETURING_RELEASE_COMPILER_PROFILE)" exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" ensure-cache
 else
 	@/bin/bash tools/scripts/worktree/lean-cache-ensure.sh
 endif
@@ -323,9 +324,10 @@ lean-cache-from-github-without-mathlib:
 warm-donor: require-full-build
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/warm-donor exec http:trureturing-lean-warm-donor -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-warm-donor --repository "$(CURDIR)"
 
+lean: TRURETURING_RELEASE_COMPILER_PROFILE ?= Meta/lean-build-workspace
 lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 ifneq ($(lean_build_workspace),)
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-build-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" build $(LEAN_TARGETS)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$(TRURETURING_RELEASE_COMPILER_PROFILE)" exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" build $(LEAN_TARGETS)
 else
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
 endif

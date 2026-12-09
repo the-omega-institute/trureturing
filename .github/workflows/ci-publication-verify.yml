@@ -104,7 +104,36 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
+      - name: Install the source tool selector
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+        with:
+          version: 2026.11.12
+          working_directory: Meta/source-tool-route
+          install_args: http:chrono-ci
+          cache: false
+          env: false
+      - id: source_tools
+        name: Read the selected source's compiler profiles
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: |
+          source_tool() {
+            mise -C "Meta/source-tool-route" exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" \
+              chrono-ci source-tool-route "$1" --exact true
+          }
+          {
+            printf 'issuer_'
+            source_tool Meta/tools-release.json
+            printf 'startup_'
+            source_tool Meta/compiler-release-startup/mise.toml
+          } >> "$GITHUB_OUTPUT"
       - name: Install the pinned tools release
+        if: steps.source_tools.outputs.issuer_route == 'pinned' || steps.source_tools.outputs.startup_route == 'historical'
         run: python3 .github/scripts/install-tools.py
       - name: Fetch the selected predecessor ancestry before disconnecting the checkout
         if: needs.parallel-compile.outputs.sparse == 'true'
@@ -154,6 +183,10 @@ jobs:
             .github/workflows/lean-cache-publish.yml
             .github/workflows/cache-release-publish.yml
             .github/actions/lean-cache-produce/action.yml
+            .github/actions/lean-cache-release-seed/compiler-release-startup.sh
+            Meta/compiler-release-startup/mise.toml
+            Meta/compile-layer-build/mise.toml
+            Meta/source-tool-route/mise.toml
             Meta/publication-dependency-cache/mise.toml
             Meta/publication-project-handoff/mise.toml
             Meta/release-checkpoint/mise.toml
@@ -239,8 +272,10 @@ jobs:
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
-      - if: steps.entry.outputs.hit == 'true'
+      - if: steps.entry.outputs.hit == 'true' && (steps.source_tools.outputs.issuer_route == 'pinned' || steps.source_tools.outputs.startup_route == 'historical')
         run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+      - if: steps.entry.outputs.hit == 'true' && (steps.source_tools.outputs.issuer_route == 'historical' && steps.source_tools.outputs.startup_route == 'pinned')
+        run: bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh register
       - if: steps.entry.outputs.hit == 'true'
         id: keys
         env:
@@ -280,12 +315,19 @@ jobs:
           checkpoint-run: ${{ inputs.checkpoint_run || '' }}
           checkpoint-seconds: ${{ contains(fromJSON('["none","partial"]'), env.SHARD_HANDOFF) && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != '' && env.CHECKPOINT_SECONDS || '0' }}
       - name: Compile missing Release artifacts
-        if: steps.entry.outputs.hit == 'true' && steps.release_seed.outputs.cache-prepared != 'true'
+        if: steps.entry.outputs.hit == 'true' && steps.release_seed.outputs.cache-prepared != 'true' && env.TRURETURING_RELEASE_COMPILER_PROFILE == ''
         env:
           GH_TOKEN: ${{ github.token }}
           LEAN_CACHE_INDEXED: '1'
           LEAN_CACHE_MODE: verification
         run: bash .github/actions/lean-cache-release-seed/prepare-compiler.sh
+      - name: Prepare the registered Release compiler
+        if: steps.entry.outputs.hit == 'true' && steps.release_seed.outputs.cache-prepared != 'true' && env.TRURETURING_RELEASE_COMPILER_PROFILE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEAN_CACHE_INDEXED: '1'
+          LEAN_CACHE_MODE: verification
+        run: bash .github/actions/lean-compile-layer/measure.sh --compile bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh prepare "$LEAN_CACHE_MODE"
       - id: publish
         if: steps.entry.outputs.hit == 'true'
         name: Publish and restore an isolated verification snapshot
