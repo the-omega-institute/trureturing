@@ -4,12 +4,12 @@
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: [mathlib/module/Mathlib.Data.Real.Sqrt]
    utility: none
-   digest: Zero inner tolerance preserves the exact cap law with positive anchor and outer tolerances. -/
+   digest: Exact inner readings preserve the cap law with positive anchor and outer tolerances. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 
 /-! For zero inner tolerance, the anchor and outer terms control different excluded edges.
-With only the anchor term, shallow triangles have no minimizer. -/
+With only the anchor term, the cost has no minimizer at any legal scale. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -26,68 +26,68 @@ open AnchoredSamplingWeightedTransition
 
 attribute [local irreducible] weightedCost
 
-private theorem anchorCost_strict_decrease {α a c b : ℝ} (hα : 0 < α)
-    (ha : 0 < a) (hac : a < c) (hcb : c < b) (hb : b ≤ 2 / 3) :
-    transformedCost α 0 0 (c, b) < transformedCost α 0 0 (a, b) := by
-  let edge (u : ℝ) := 2 - u - b
-  let firstDen (u : ℝ) := 2 * u ^ 2 * b * edge u
-  let secondDen (u : ℝ) := 2 * u * b ^ 2 * edge u
-  let firstNum := (1 - b) ^ 2 + 3
-  let secondNum (u : ℝ) :=
-    (1 - u) ^ 2 + (1 - u) * (1 - b) + (1 - b) ^ 2 - (1 - u) - (1 - b) + 3
-  have hc : 0 < c := ha.trans hac
-  have hbpos : 0 < b := hc.trans hcb
-  have hea : 0 < edge a := by dsimp [edge]; linarith
-  have hec : 0 < edge c := by dsimp [edge]; linarith
-  have hlinear : a * edge a < c * edge c := by
-    have h := mul_pos (sub_pos.mpr hac) (show 0 < 2 - a - c - b by linarith)
-    dsimp [edge]
-    nlinarith only [h]
-  have hquadratic : a ^ 2 * edge a < c ^ 2 * edge c := calc
-    a ^ 2 * edge a = a * (a * edge a) := by ring
-    _ ≤ c * (a * edge a) :=
-      mul_le_mul_of_nonneg_right hac.le (mul_nonneg ha.le hea.le)
-    _ < c * (c * edge c) := mul_lt_mul_of_pos_left hlinear hc
-    _ = c ^ 2 * edge c := by ring
-  have hfirst : firstDen a < firstDen c := by
-    simpa only [firstDen, mul_assoc, mul_left_comm] using
-      mul_lt_mul_of_pos_left hquadratic (show 0 < 2 * b by positivity)
-  have hsecond : secondDen a < secondDen c := by
-    simpa only [secondDen, mul_assoc, mul_left_comm] using
-      mul_lt_mul_of_pos_left hlinear (show 0 < 2 * b ^ 2 by positivity)
-  have hF : 0 < firstNum := by dsimp [firstNum]; positivity
-  have hH : 0 < secondNum a := by
-    dsimp [secondNum]
-    nlinarith only [sq_nonneg (1 - a), sq_nonneg (1 - b),
-      mul_nonneg (show 0 ≤ 1 - a by linarith) (show 0 ≤ 1 - b by linarith), ha, hbpos]
-  have hHle : secondNum c ≤ secondNum a := by
-    have h := mul_nonneg (sub_nonneg.mpr hac.le) (show 0 ≤ 2 - a - c - b by linarith)
-    dsimp [secondNum]
-    nlinarith only [h]
-  have hFa : 0 < firstDen a := by dsimp [firstDen]; positivity
-  have hFc : 0 < firstDen c := hFa.trans hfirst
-  have hHa : 0 < secondDen a := by dsimp [secondDen]; positivity
-  have hHc : 0 < secondDen c := hHa.trans hsecond
-  have hfirstCost : firstNum / firstDen c < firstNum / firstDen a :=
-    (div_lt_div_iff₀ hFc hFa).mpr (mul_lt_mul_of_pos_left hfirst hF)
-  have hsecondCost : secondNum c / secondDen c < secondNum a / secondDen a :=
-    (div_le_div_of_nonneg_right hHle hHc.le).trans_lt
-      ((div_lt_div_iff₀ hHc hHa).mpr (mul_lt_mul_of_pos_left hsecond hH))
-  simpa only [transformedCost, Prod.fst, Prod.snd, zero_mul, add_zero,
-    firstNum, secondNum, firstDen, secondDen, edge] using
-      mul_lt_mul_of_pos_left (add_lt_add hfirstCost hsecondCost) hα
+private theorem anchorCost_strict_decrease {α a b : ℝ} (hα : 0 < α)
+    (ha : 0 < a) (hab : a < b) (hb : b ≤ 1) :
+    transformedCost α 0 0 ((3 * a + b) / 4, (a + 3 * b) / 4) <
+      transformedCost α 0 0 (a, b) := by
+  let c := (3 * a + b) / 4
+  let d := (a + 3 * b) / 4
+  let s := a + b
+  let p := a * b
+  let q := c * d
+  let A := s * (s ^ 2 - 2 * s + 4)
+  have hs : 0 < s := by dsimp [s]; linarith
+  have he : 0 < 2 - s := by dsimp [s]; linarith
+  have hp : 0 < p := mul_pos ha (ha.trans hab)
+  have hpq : p < q := by
+    dsimp [p, q, c, d]
+    nlinarith only [sq_pos_of_pos (sub_pos.mpr hab)]
+  have hq := hp.trans hpq
+  have hp_le : p ≤ s := by
+    have h := mul_le_of_le_one_right ha.le hb
+    dsimp [p, s]
+    linarith
+  have hd : d < b := by dsimp [d]; linarith
+  have hc : 0 < c := by dsimp [c]; linarith
+  have hd₀ : 0 < d := by dsimp [d]; linarith
+  have hsum : c + d = s := by dsimp [c, d, s]; ring
+  have hq_le : q ≤ s := by
+    exact (mul_le_of_le_one_right hc.le (hd.le.trans hb)).trans (by linarith)
+  have hA : 3 * s ≤ A := by
+    unfold A
+    nlinarith only [mul_nonneg hs.le (sq_nonneg (s - 1))]
+  have hpos {r : ℝ} (hr : 0 ≤ r) (hrs : r ≤ s) : 0 < A + (1 - s) * r := by
+    nlinarith only [hA, hs, hrs, mul_nonneg he.le hr]
+  have hquotient : (A + 2 * (1 - s) * q) / q ^ 2 <
+      (A + 2 * (1 - s) * p) / p ^ 2 := by
+    apply (div_lt_div_iff₀ (sq_pos_of_pos hq) (sq_pos_of_pos hp)).mpr
+    have hfactor := mul_pos (sub_pos.mpr hpq)
+      (add_pos (mul_pos hq (hpos hp.le hp_le)) (mul_pos hp (hpos hq.le hq_le)))
+    nlinarith only [hfactor]
+  have hcost {u v : ℝ} (hu : 0 < u) (hv : 0 < v) (huv : u + v = s) :
+      transformedCost α 0 0 (u, v) =
+        (α / (2 * (2 - s))) * ((A + 2 * (1 - s) * (u * v)) / (u * v) ^ 2) := by
+    have huv₂ : 2 - u - v ≠ 0 := by linarith
+    simp only [transformedCost, zero_mul, add_zero]
+    rw [← huv]
+    dsimp [A]
+    rw [← huv]
+    field_simp [hu.ne', hv.ne', huv₂, show 2 - (u + v) ≠ 0 by linarith]
+    <;> ring
+  change transformedCost α 0 0 (c, d) < transformedCost α 0 0 (a, b)
+  rw [hcost hc hd₀ hsum, hcost ha (ha.trans hab) rfl]
+  exact mul_lt_mul_of_pos_left hquotient (div_pos hα (by positivity))
 
-/-- At shallow scales, a design with only anchor uncertainty can always be improved. -/
+/-- When only the anchor has uncertainty, every legal design can be strictly improved. -/
 theorem weighted_anchor_only_no_minimum {α t : ℝ} (hα : 0 < α)
-    (ht : t ∈ Ioc (0 : ℝ) (8 / 9)) :
+    (ht : t ∈ Ioc (0 : ℝ) 1) :
     let cost := fun z : ℝ × ℝ => weightedCost α 0 0 t z.1 z.2
     ¬ ∃ z ∈ legalRatios, IsMinOn cost legalRatios z := by
   dsimp only
   rintro ⟨z, hz, hm⟩
-  have htone : t ∈ Ioc (0 : ℝ) 1 := ⟨ht.1, ht.2.trans (by norm_num)⟩
   let a := 1 - Real.sqrt (1 - t * z.1)
   let b := 1 - Real.sqrt (1 - t * z.2)
-  have hty : t * z.2 ≤ 8 / 9 := (mul_le_of_le_one_right ht.1.le hz.2.2).trans ht.2
+  have hty : t * z.2 ≤ 1 := (mul_le_of_le_one_right ht.1.le hz.2.2).trans ht.2
   have hxy : t * z.1 < t * z.2 := mul_lt_mul_of_pos_left hz.2.1 ht.1
   have hrootx : 0 ≤ 1 - t * z.1 := by linarith
   have hrooty : 0 ≤ 1 - t * z.2 := by linarith
@@ -96,12 +96,7 @@ theorem weighted_anchor_only_no_minimum {α t : ℝ} (hα : 0 < α)
     exact sub_pos.mpr (by simpa using hr)
   have hab : a < b := sub_lt_sub_left
     (Real.sqrt_lt_sqrt hrooty (show 1 - t * z.2 < 1 - t * z.1 by linarith)) 1
-  have hb : b ≤ 2 / 3 := by
-    have hroot : (1 / 3 : ℝ) ≤ Real.sqrt (1 - t * z.2) :=
-      (Real.le_sqrt (by norm_num) hrooty).mpr (by linarith)
-    dsimp [b]
-    linarith
-  have hb₁ : b ≤ 1 := hb.trans (by norm_num)
+  have hb : b ≤ 1 := sub_le_self _ (Real.sqrt_nonneg _)
   have hpa : physicalDepth a = t * z.1 := by
     dsimp [physicalDepth, a]
     nlinarith only [Real.sq_sqrt hrootx]
@@ -111,31 +106,32 @@ theorem weighted_anchor_only_no_minimum {α t : ℝ} (hα : 0 < α)
   have hbt : physicalDepth b ≤ t := by
     rw [hpb]
     exact mul_le_of_le_one_right ht.1.le hz.2.2
-  let c := (a + b) / 2
-  have hac : a < c := by dsimp [c]; linarith
-  have hcb : c < b := by dsimp [c]; linarith
-  have hc := ha.trans hac
-  have hpc : 0 < physicalDepth c := by
+  let c := (3 * a + b) / 4
+  let d := (a + 3 * b) / 4
+  have hc : 0 < c := by dsimp [c]; linarith
+  have hcd : c < d := by dsimp [c, d]; linarith
+  have hdb : d < b := by dsimp [d]; linarith
+  have hdepth {u v : ℝ} (huv : u < v) (hv : v ≤ 1) : physicalDepth u < physicalDepth v := by
     unfold physicalDepth
-    exact mul_pos hc (by linarith)
-  have hpcb : physicalDepth c < physicalDepth b := by
-    unfold physicalDepth
-    nlinarith only [mul_pos (sub_pos.mpr hcb) (show 0 < 2 - c - b by linarith)]
+    nlinarith only [mul_pos (sub_pos.mpr huv) (show 0 < 2 - u - v by linarith)]
+  have hdt := (hdepth hdb hb).le.trans hbt
+  have hd := hdb.le.trans hb
+  have hpc : 0 < physicalDepth c := mul_pos hc (by linarith)
   have hbx : physicalDepth b / t = z.2 := by rw [hpb, mul_comm, mul_div_cancel_right₀ _ ht.1.ne']
   have hax : physicalDepth a / t = z.1 := by rw [hpa, mul_comm, mul_div_cancel_right₀ _ ht.1.ne']
-  have hlegal : (physicalDepth c / t, physicalDepth b / t) ∈ legalRatios :=
-    ⟨div_pos hpc ht.1, div_lt_div_of_pos_right hpcb ht.1, hbx.symm ▸ hz.2.2⟩
+  have hlegal : (physicalDepth c / t, physicalDepth d / t) ∈ legalRatios :=
+    ⟨div_pos hpc ht.1, div_lt_div_of_pos_right (hdepth hcd hd) ht.1, (div_le_one ht.1).2 hdt⟩
   have hold : weightedCost α 0 0 t z.1 z.2 = t ^ 3 * transformedCost α 0 0 (a, b) := by
     simpa only [hax, hbx] using
-      (weightedCost_eq_transformed hα.le (le_refl 0) (le_refl 0) htone ha hab hb₁ hbt)
-  have hnew : weightedCost α 0 0 t (physicalDepth c / t) (physicalDepth b / t) =
-      t ^ 3 * transformedCost α 0 0 (c, b) :=
-    weightedCost_eq_transformed hα.le (le_refl 0) (le_refl 0) htone hc hcb hb₁ hbt
+      (weightedCost_eq_transformed hα.le le_rfl le_rfl ht ha hab hb hbt)
+  have hnew : weightedCost α 0 0 t (physicalDepth c / t) (physicalDepth d / t) =
+      t ^ 3 * transformedCost α 0 0 (c, d) :=
+    weightedCost_eq_transformed hα.le le_rfl le_rfl ht hc hcd hd hdt
   have hmin : weightedCost α 0 0 t z.1 z.2 ≤
-      weightedCost α 0 0 t (physicalDepth c / t) (physicalDepth b / t) := hm hlegal
+      weightedCost α 0 0 t (physicalDepth c / t) (physicalDepth d / t) := hm hlegal
   rw [hold, hnew] at hmin
   exact (not_lt_of_ge hmin)
-    (mul_lt_mul_of_pos_left (anchorCost_strict_decrease hα ha hac hcb hb) (pow_pos ht.1 3))
+    (mul_lt_mul_of_pos_left (anchorCost_strict_decrease hα ha hab hb) (pow_pos ht.1 3))
 
 private theorem zeroInner_edge_bounds {α γ a b : ℝ} (hα : 0 < α) (hγ : 0 < γ)
     (ha : 0 < a) (hab : a < b) (hb : b ≤ 1) :
@@ -153,7 +149,8 @@ private theorem zeroInner_edge_bounds {α γ a b : ℝ} (hα : 0 < α) (hγ : 0 
     _ ≤ 4 * a := by nlinarith only [mul_nonneg ha.le (sub_nonneg.mpr hcap)]
   have houterDen : b ^ 2 * (2 - b) * (b - a) * (2 - a - b) ≤ 4 * (b - a) := calc
     _ ≤ 1 * 2 * (b - a) * 2 := by
-      have hbsq : b ^ 2 ≤ 1 := by nlinarith only [mul_nonneg (sub_nonneg.mpr hb) (by positivity : 0 ≤ 1 + b)]
+      have hbsq : b ^ 2 ≤ 1 := by
+        nlinarith only [mul_nonneg (sub_nonneg.mpr hb) (by positivity : 0 ≤ 1 + b)]
       have hb₂ : 2 - b ≤ 2 := by linarith
       have h := mul_le_mul hbsq hb₂ (by linarith : 0 ≤ 2 - b) (by norm_num : (0 : ℝ) ≤ 1)
       exact mul_le_mul (mul_le_mul_of_nonneg_right h hgap.le) hedge₂ hedge.le (by positivity)

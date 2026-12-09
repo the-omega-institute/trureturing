@@ -107,11 +107,11 @@ private def anchorZero : Realization anchorSignature :=
 
 private def anchorArena : Arena where
   signature := anchorSignature
-  Law R := ∀ {α t : ℝ}, 0 < α → t ∈ Ioc (0 : ℝ) (8 / 9) →
+  Law R := ∀ {α t : ℝ}, 0 < α → t ∈ Ioc (0 : ℝ) 1 →
     let cost := R.readout () ⟨α, t⟩
     ¬ ∃ z ∈ legalRatios, IsMinOn cost legalRatios z
 
-private theorem half_scale : (1 / 2 : ℝ) ∈ Ioc 0 (8 / 9) := by norm_num
+private theorem half_scale : (1 / 2 : ℝ) ∈ Ioc 0 1 := by norm_num
 
 private theorem anchor_zero_rejected : ¬ anchorArena.Law anchorZero := by
   intro h

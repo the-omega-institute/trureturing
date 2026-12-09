@@ -35,16 +35,16 @@ internal sealed class WeightedZeroInnerToleranceDocument : IScribeDocumentDefini
                 DescribeId.Create("weighted-anchor-only-no-minimum"),
                 DeclarationHandle.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedZeroInnerTolerance"
                     + ".weighted_anchor_only_no_minimum"),
-                H("Nonattainment with only anchor uncertainty at shallow scales"),
+                H("Nonattainment with only anchor uncertainty"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
                         "If α > 0 and both reading tolerances are zero, no legal design attains "
-                        + "the minimum at any scale 0 < t ≤ 8/9. The transformed outer depth is "
-                        + "at most 2/3 on this interval. At each fixed outer depth b in this "
-                        + "range, increasing a to (a + b)/2 strictly reduces the anchor cost. "
-                        + "The scale bound is sufficient for this nonattainment argument."))),
+                        + "the minimum at any scale 0 < t ≤ 1. At fixed sum a + b, moving the "
+                        + "transformed depths toward each other increases their product while "
+                        + "keeping them strictly ordered and within the cap. The normalized "
+                        + "anchor cost strictly decreases along this move."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
