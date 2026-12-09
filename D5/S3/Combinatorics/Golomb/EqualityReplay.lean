@@ -444,6 +444,19 @@ private theorem directLookup_eq {n : ℕ} (data : Array (Static n)) (path : List
   funext r
   cases r <;> simp [directLookup, lookup, staticRows]
 
+/-- Evaluate the same bound checks by reading the static row or relation named by a leaf. -/
+def Tree.checkArchive {n : ℕ} (target : ℤ) (data : Array (Static n))
+    (witnesses : Array (RelationWitness n)) (path : List (Row n)) (tree : Tree) : Bool :=
+  tree.checkWith target (directLookup data)
+    (fun i => witnesses[i]?.map RelationWitness.normal) path
+
+theorem Tree.checkArchive_eq {n : ℕ} (target : ℤ) (data : Array (Static n))
+    (witnesses : Array (RelationWitness n)) (path : List (Row n)) (tree : Tree) :
+    tree.checkArchive target data witnesses path =
+      tree.check target (staticRows data) (relationRows witnesses) path := by
+  have hr : directLookup data = lookup (staticRows data) := funext (directLookup_eq data)
+  simp only [Tree.checkArchive, Tree.check, relationRows, Array.getElem?_map, hr]
+
 def totalRhs {n : ℕ} (data : Array (Static n)) : Weights → Option ℤ
   | [] => some 0
   | (ref, w) :: tail => do
