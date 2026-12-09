@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2612.13314v1
 claim: Conjecture 6.1 asserts magic positivity for every positive integral weighting of a bipartite graph whose unit-weight polytope contains the all-ones vector.
 strata_touched:
   - D5/S3/Combinatorics/Geometry/Ehrhart/ThawinrakMagicPositivity
+  - D5/S3/Combinatorics/Geometry/Ehrhart/Thawinrak/Problem64
 license: citation-only
 triage: anchor
 ---
@@ -35,6 +36,10 @@ nonnegative integral weights. [Lemma 2.5](https://arxiv.org/html/2612.13314v1#S2
 
 Conjecture 6.3 independently asserts real-rootedness for every integral
 polymatroid. [Conjecture 6.3](https://arxiv.org/html/2612.13314v1#S6.Thmlemma3)
+
+Problem 6.4 asks for a direct combinatorial interpretation of the factorial-scaled
+magic coefficients of preorder polytopes and extends the request to preorder-filter
+and cube-augmented polytopes. [Problem 6.4](https://arxiv.org/html/2612.13314v1#S6.Thmlemma4)
 
 ## Verified locator
 
