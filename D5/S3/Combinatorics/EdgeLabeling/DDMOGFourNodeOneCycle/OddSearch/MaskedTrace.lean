@@ -55,6 +55,25 @@ private def hasWitness15WithFirstWeightsBits (n : ℕ) (gs : List (List ℕ × L
     weights.any fun w =>
       assignMasked rest ms ((offsets n).erase w.natAbs) [(m, w)] (s.imbalance * w)
 
+-- Each signed first weight can be checked in its own kernel declaration.
+-- This bounds the reduction cache for a cover without changing the search.
+private theorem rejectFirstWeightCons (n : ℕ) (gs : List (List ℕ × List ℕ)) (w : ℤ)
+    (ws : List ℤ) (first : hasWitness15WithFirstWeightsBits n gs [w] = false)
+    (rest : hasWitness15WithFirstWeightsBits n gs ws = false) :
+    hasWitness15WithFirstWeightsBits n gs (w :: ws) = false := by
+  unfold hasWitness15WithFirstWeightsBits at *
+  split at * <;> simp_all
+
+private theorem rejectFirstWeightNil (n : ℕ) (gs : List (List ℕ × List ℕ)) :
+    hasWitness15WithFirstWeightsBits n gs [] = false := by
+  unfold hasWitness15WithFirstWeightsBits
+  split <;> rfl
+
+scoped macro "check_first_weights" : tactic => `(tactic|
+  (repeat
+    apply rejectFirstWeightCons
+    · as_aux_lemma => decide +kernel) <;> exact rejectFirstWeightNil _ _)
+
 private theorem maskOf_testBit (xs : List ℕ) (b : ℕ) :
     (maskOf xs).testBit b = xs.contains b := by
   induction xs with
