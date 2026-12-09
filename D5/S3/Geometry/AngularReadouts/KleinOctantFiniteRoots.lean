@@ -37,7 +37,7 @@ private theorem iter_snd (x : A) (i : ℕ) : (iter x i).2=iter x.2 i := by
 
 def on_grid (D : ℕ) (a : Array107 ℚ) := ∀ j, ∃ u : ℤ, (D:ℚ)*a j=u
 
-private theorem positive_period {a : Array107 ℚ} {D : ℕ} (hd : 0<D) (gr : on_grid D a)
+theorem positive_period {a : Array107 ℚ} {D : ℕ} (hd : 0<D) (gr : on_grid D a)
     (eqs : equations 1 a) (lo : 0<root 1 a) (hi : root 1 a<1) :
     ∃ p, 0<p ∧ periodic (zeros a) p := by
   choose u hu using gr

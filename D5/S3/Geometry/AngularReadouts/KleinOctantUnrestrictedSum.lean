@@ -39,7 +39,7 @@ noncomputable def grids : {w : Word m (width m n) // admissible (denominator m n
 theorem physical (w : {w : Word m (width m n) // admissible (denominator m n) w}) :
     (grids w).val=phys (denominator m n) w.val := rfl
 
-private theorem read_bit (w : Word m (width m n)) (i j h) :
+theorem read_bit (w : Word m (width m n)) (i j h) :
     (num n (phys (denominator m n) w) i j).testBit h.val=decide ((w h (KleinOctantSynchronousRows.physical i j)).val=1) := by
   let s := fun h => w h (KleinOctantSynchronousRows.physical i j)
   have eq : phys (denominator m n) w i j=(readWord s:ℚ)/(3*(scale m n:ℚ)) := by
