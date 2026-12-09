@@ -16,7 +16,8 @@ internal sealed class MatrixDualityDocument : IScribeDocumentDefinition
         GeneralHeader(Module, "The Ehrhart-zeta matrix of a finite preorder transposes under order duality.",
             "symbolic-finite-preorder-transportation-proof"),
         H("Matrix Ehrhart–zeta duality"),
-        Blocks(Describe.Lean(
+        Blocks(
+            Describe.Lean(
             DescribeId.Create("matrix-duality"),
             DeclarationHandle.Create(Module + ".matrix_duality"),
             H("Athanasiadis–Chapoton Conjecture 4.2"),
@@ -71,7 +72,27 @@ internal sealed class MatrixDualityDocument : IScribeDocumentDefinition
             DescribeRole.Theorem,
             new OpenProblemResolutionClaim(
                 ProblemSlugRef.Create("athanasiadis-chapoton-2026-conjecture-42"),
-                ResolutionKind.Proved)))));
+                ResolutionKind.Proved)),
+            Describe.Lean(DescribeId.Create("transpose-transportation-edge"),
+                DeclarationHandle.Create(Module + ".edgeSwap"),
+                H("Transposing a transportation edge"),
+                StatementSource.FromLean(),
+                AssessedProvenance.FromRepo(Source, Postnikov),
+                Blocks(Paragraph(Text(
+                    "For a relation r from L to R, its transpose relates v to u exactly when r relates u to v. "
+                    + "The equivalence edgeSwap r sends the allowed pair (u, v) to (v, u) with the same relation proof. "
+                    + "Its inverse again swaps the pair. This is the edge equivalence in the repository's "
+                    + "transportation proof of Athanasiadis and Chapoton's matrix duality."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("transpose-transportation-edge-predicate"),
+                DeclarationHandle.Create(Module + ".swapEdges"),
+                H("Transporting an edge predicate under transposition"),
+                StatementSource.FromLean(),
+                AssessedProvenance.FromRepo(Source, Postnikov),
+                Blocks(Paragraph(Text(
+                    "For a predicate P on edges of r, swapEdges P is P composed with the inverse of edgeSwap r. "
+                    + "A transposed edge is selected precisely when its original edge is selected."))),
+                DescribeRole.Definition))));
 
     private static Formula Statement()
     {
