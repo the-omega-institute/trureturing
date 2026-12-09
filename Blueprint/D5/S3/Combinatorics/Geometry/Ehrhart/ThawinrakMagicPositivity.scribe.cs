@@ -23,10 +23,12 @@ internal sealed class ThawinrakMagicPositivityDocument : IScribeDocumentDefiniti
                     "The graph G ranges over finite bipartite graphs, and y ranges over all "
                     + "positive integral left weights. Each left neighborhood gives the convex "
                     + "hull of zero and its coordinate unit vectors. P is the Minkowski sum "
-                    + "of these simplices weighted by y. MagicPositive means that the coefficients "
-                    + "of the Ehrhart polynomial in the magic basis are all nonnegative. The "
-                    + "basis in dimension d consists of t to the power i times (1+t) to the "
-                    + "power d-i, for i from zero through d."))),
+                    + "of these simplices weighted by y. The Ehrhart function ehrhart(P, t) "
+                    + "counts the integer vectors in the scalar dilate tP. MagicPositive asserts "
+                    + "that at every nonnegative integer t this count agrees with a magic-basis "
+                    + "expression with nonnegative rational coefficients. The basis in dimension d "
+                    + "consists of t to the power i times (1+t) to the power d-i, for i from "
+                    + "zero through d."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("negative-magic-coefficient"),
                 DeclarationHandle.Create(Owner + "result"),
@@ -52,7 +54,9 @@ internal sealed class ThawinrakMagicPositivityDocument : IScribeDocumentDefiniti
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("thawinrak-2026-magic-positivity"),
-                    ResolutionKind.Refuted)))));
+                    ResolutionKind.Refuted))),
+        [DocumentEdge.Dependency.Create(GidRef.Create(
+            "D5/S3/Combinatorics/Geometry/Ehrhart/LatticePolytopeEhrhart"))]));
 
     private static Formula ClaimBody()
     {

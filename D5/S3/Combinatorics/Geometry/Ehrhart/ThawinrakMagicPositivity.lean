@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Geometry/Ehrhart/ThawinrakMagicPositivity
    mirror-E: none(waiver:kernel-checked-refutation)
-   anchors: []
+   anchors: [lake/module/D5.S3.Combinatorics.Geometry.Ehrhart.LatticePolytopeEhrhart]
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Geometry/Ehrhart/ThawinrakMagicPositivity.claim; result=D5/S3/Combinatorics/Geometry/Ehrhart/ThawinrakMagicPositivity.result; claim=D5/S3/Combinatorics/Geometry/Ehrhart/ThawinrakMagicPositivity.claim
    digest: A six-dimensional trimmed coordinate-simplex sum has magic coefficient minus one sixth. -/
 
@@ -13,6 +13,7 @@ admission_basis: open-problem-resolution (#42022, Refuted)
 Source: Thawinrak, arXiv:2612.13314v1, Conjecture 6.1.
 -/
 
+import D5.S3.Combinatorics.Geometry.Ehrhart.LatticePolytopeEhrhart
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Algebra.Group.Pointwise.Set.BigOperators
 import Mathlib.Analysis.Convex.StdSimplex
@@ -37,6 +38,7 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Geometry.Ehrhart.ThawinrakMagicPositivity
 
 open Finset
+open SimplexHeightGroup (ehrhart)
 open scoped BigOperators Pointwise
 
 /-- A coordinate simplex with its zero vertex included. -/
@@ -265,16 +267,11 @@ private theorem dilate_polytope {m n : ℕ} (G : Fin m → Finset (Fin n))
   change (t : ℝ) • ((w i : ℝ) • trimmed (G i)) = _
   rw [smul_smul]
 
-
-/-- The integral points in the actual dilate, in the standard ambient lattice. -/
-noncomputable def latticeCount {n : ℕ} (S : Set (Fin n → ℝ)) (t : ℕ) : ℕ :=
-  Nat.card {z : Fin n → ℤ // (fun j => (z j : ℝ)) ∈ (t : ℝ) • S}
-
-private theorem latticeCount_eq_card_hall {m n : ℕ} (G : Fin m → Finset (Fin n))
+private theorem ehrhart_eq_card_hall {m n : ℕ} (G : Fin m → Finset (Fin n))
     (w : Fin m → ℕ) (t : ℕ) :
-    latticeCount (polytope G w) t =
+    ehrhart (polytope G w) t =
       Nat.card {x : Fin n → ℕ // hall G (fun i => t * w i) x} := by
-  unfold latticeCount
+  change Nat.card {z : Fin n → ℤ // (fun j => (z j : ℝ)) ∈ (t : ℝ) • polytope G w} = _
   rw [dilate_polytope]
   have hnonneg (z : Fin n → ℤ)
       (hz : (fun j => (z j : ℝ)) ∈ polytope G (fun i => t * w i)) (j : Fin n) : 0 ≤ z j := by
@@ -603,9 +600,9 @@ private def rowCount (t a : ℕ) : ℕ :=
 private def totalCount (t : ℕ) : ℕ :=
   sumRange (3*t+1) (rowCount t)
 
-private theorem latticeCount_witness (t : ℕ) :
-    latticeCount (polytope witness (fun _ => 1)) t = totalCount t := by
-  rw [latticeCount_eq_card_hall]
+private theorem ehrhart_witness (t : ℕ) :
+    ehrhart (polytope witness (fun _ => 1)) t = totalCount t := by
+  rw [ehrhart_eq_card_hall]
   simp only [Nat.mul_one]
   rw [Nat.card_congr (hall_equiv_slices t), Nat.card_eq_fintype_card]
   simp only [Slices, Fintype.card_sigma, Fintype.card_coe, card_slice, totalCount, rowCount,
@@ -657,7 +654,7 @@ def claim : Prop :=
     (1 : Fin n → ℝ) ∈ polytope G (fun _ => 1) →
     ∀ (w : Fin m → ℕ), (∀ i, 1 ≤ w i) →
       ∃ c : Fin (dimension (polytope G w) + 1) → ℚ,
-        (∀ i, 0 ≤ c i) ∧ ∀ t : ℕ, magic c t = latticeCount (polytope G w) t
+        (∀ i, 0 ≤ c i) ∧ ∀ t : ℕ, magic c t = ehrhart (polytope G w) t
 
 -- These weights evaluate to 60 on the fifth basis element and zero on the others.
 private def dual : Fin 7 → ℚ := ![-1851, 4923, -7855, 7680, -4545, 1501, -213]
@@ -668,10 +665,10 @@ private theorem dual_basis (i : Fin 7) :
   fin_cases i <;> decide +kernel
 
 private theorem magic_coefficient_five (c : Fin 7 → ℚ)
-    (hc : ∀ t : ℕ, magic c t = latticeCount (polytope witness (fun _ => 1)) t) :
+    (hc : ∀ t : ℕ, magic c t = ehrhart (polytope witness (fun _ => 1)) t) :
     c 5 = -1/6 := by
   have he (k : Fin 7) : magic c k.val = (counts k : ℚ) := by
-    rw [hc, latticeCount_witness, counts_correct k]
+    rw [hc, ehrhart_witness, counts_correct k]
   have hdual :
       (∑ k : Fin 7, dual k * magic c k.val) = 60 * c 5 := by
     simp only [magic, mul_sum, ← mul_assoc]
@@ -689,7 +686,7 @@ theorem result : ¬ claim := by
   specialize h 6 6 witness witness_one (fun _ => 1) (fun _ => le_rfl)
   have hd : dimension (polytope witness (fun _ => 1)) = 6 := witness_dimension
   change (∃ c : Fin (dimension (polytope witness (fun _ => 1)) + 1) → ℚ,
-    (∀ i, 0 ≤ c i) ∧ ∀ t : ℕ, magic c t = latticeCount (polytope witness (fun _ => 1)) t) at h
+    (∀ i, 0 ≤ c i) ∧ ∀ t : ℕ, magic c t = ehrhart (polytope witness (fun _ => 1)) t) at h
   rw [hd] at h
   obtain ⟨c, hnonneg, hcount⟩ := h
   have hc := magic_coefficient_five c hcount
