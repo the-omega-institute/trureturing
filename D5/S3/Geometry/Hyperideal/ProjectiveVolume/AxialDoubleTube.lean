@@ -312,6 +312,3 @@ theorem opposite_pair_collar
   nlinarith only [hM,hSq,hdiff']
 
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.AxialDoubleTube
-
-
-
