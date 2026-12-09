@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzRealOverlap
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: The signed overlap of a bilateral unit-quaternion action fills the exact interval of imaginary projections. -/
 
 import D5.S3.Quantum.AURICOmega.QuaternionTwoPointHomogeneity

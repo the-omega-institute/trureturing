@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Native Hurwitz words have optimal half-fidelity error one quarter with exactly 32 signed optimal operators. -/
 
 import D5.S3.Quantum.AURICOmega.HurwitzGateRelation

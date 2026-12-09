@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.native_wo
 
 *Commentary.*
 
-For each pair of squared Hurwitz factors, at least one of ten probes gives a nonzero overlap. The probes are the four coordinate vectors and their six pair sums.
+If every second-iterate overlap vanished, polarization at the sum of one and its second image would force the fourth iterate to send one to minus one. Norm preservation and period twelve then give a contradiction.
 
 **Theorem 1.5 (Each of the 32 optimal signed operators takes two instructions).**
 
@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.optimal_n
 
 *Commentary.*
 
-Two native instructions realize every representative. Comparing the images of the four quaternion basis vectors excludes all zero- and one-instruction realizations.
+The target rotor signs construct a two-instruction realization. Evaluation at one excludes the empty word. For a single instruction, unit cancellation and evaluation at one and the first imaginary axis exclude a one-sided action.
 
 **Theorem 1.6 (Two noncentral factors give supremal error one half).**
 
@@ -74,7 +74,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Hurwitz/NativeHurwitzMinimax.noncentra
 
 *Commentary.*
 
-For noncentral factors, rational probes on an affine line straddle a real zero of the signed overlap. Density of rational parameters lets the fidelity approach zero. The norm estimate bounds the error above by one half.
+For noncentral factors the real overlap interval contains zero. Rational quaternions are dense in the real quaternion space, so the fidelity approaches zero on rational inputs. Norm preservation bounds the error above by one half.
 
 **Theorem 1.7 (Overall sign gives sixteen projective classes).**
 
