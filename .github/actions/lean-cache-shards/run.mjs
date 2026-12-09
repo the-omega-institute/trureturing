@@ -36,6 +36,13 @@ function preparationCommand(command, args) {
   execFileSync('python3', ['-B', preparationTool, command, '--repository', workspace, ...args], { stdio: 'inherit' });
 }
 
+function shardIdentity() {
+  const profile = join(workspace, 'Meta/actions-shard-identity');
+  const output = execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache', '--',
+    'trureturing-compiler-cache', 'actions-shard-identity', workspace, state], { encoding: 'utf8' });
+  return JSON.parse(output);
+}
+
 function python(command, extra = []) {
   const output = execFileSync('python3', ['-B', pythonTool, command, '--state', state, ...extra], {
     encoding: 'utf8',
@@ -329,7 +336,7 @@ async function packPreparation(directory) {
   const args = ['--directory', directory, '--anchor', anchor];
   try {
     const { cache, cacheVersion } = await loadCacheClient();
-    if (await fetchIndex(cache, cacheVersion, python('identity'), true)) {
+    if (await fetchIndex(cache, cacheVersion, shardIdentity(), true)) {
       args.push('--previous-index', indexPath);
     }
   } catch (error) {
@@ -1125,7 +1132,7 @@ async function main() {
   if (operation === 'restore-preparation') {
     const directory = process.argv[3];
     const { cache, cacheVersion } = await loadCacheClient();
-    const identity = python('identity');
+    const identity = shardIdentity();
     const prefixes = [identity.prefix, identity.legacy_prefix].filter(Boolean);
     const result = await restorePayloads(cache, cacheVersion, prefixes, join(directory, 'project.json'), directory);
     if (!result.complete) process.exitCode = 3;
@@ -1136,7 +1143,7 @@ async function main() {
   }
   if (operation === 'save' && !anchor) throw new Error('Actions cache writes require a pinned history anchor');
   const { cache, cacheVersion, packageFile } = await loadCacheClient();
-  const identity = python('identity');
+  const identity = shardIdentity();
   await mkdir(stage, { recursive: true });
   if (operation === 'save') await save(cache, cacheVersion, identity, packageFile);
   else await restore(cache, cacheVersion, identity);

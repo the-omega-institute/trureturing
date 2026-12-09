@@ -28,24 +28,38 @@ $m$. A partial lower bound for $0<c\leq 1/2$ and sufficiently large $m$
 is
 $$
 \Omega\!\left(
-\frac{m^3}{(1+mc)\min\{\sqrt{k},m\}\epsilon^2}
+\frac{m^3}{\epsilon^2\min\{k,\sqrt{(1+mc)k},m\}}
 \right)
 $$
 for $0<\epsilon\leq b/\sqrt{1+mc}$ with an absolute $b>0$. The hard
 family is number conserving. At $k=m$ and $c=m^{-3/4}$ this yields
-$\Omega(m^{9/4}/\epsilon^2)$ in that window. The matching minimax
+$\Omega(m^{19/8}/\epsilon^2)$ in that window. The matching minimax
 rate remains open. [Question 10.1](https://arxiv.org/html/2611.13428v3#S10)
-· [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1870)
+· [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1876)
 
-The proof postcomposes the cold qudit encoding with a fixed fermionic
+For a block of $t$ copies, exterior Schur–Weyl duality decomposes the
+passive action into $U(m)$ representations. Dual RSK identifies the
+highest-weight distribution with the shape of a Bernoulli matrix. A
+bound on its longest occupied chain controls the squared highest
+weights, which bound the classical Fisher trace of any block POVM.
+The conditional Fisher chain rule preserves the bound under adaptive
+block selection. [Highest-weight method](https://arxiv.org/html/2611.07271v2#S3)
+
+At isotropic occupation $pI$, for $1/m\leq p\leq p_0$ with absolute
+$p_0>0$, the best block Fisher trace has order
+$mpt\min\{t,\sqrt{mpt},m\}$. A covariant measurement of highest-weight
+vectors attains the order on both the full and traceless log-fugacity
+coordinates. Finite-accuracy attainability remains open.
+[Isotropic sharpness proof](https://github.com/the-omega-institute/trureturing-requests/issues/1876)
+
+The hard family postcomposes the cold qudit encoding with a fixed fermionic
 mixing channel. The occupation matrix becomes
 $cI/2+w(2I+w)^{-1}/2$. Sectorwise Duhamel estimates and exponential
 tilting of the isotropic Bernoulli occupations control trace-distance
 separation of the resulting states, including pairs with different
-eigenbases. The channel acts independently on each copy and preserves
-the block constraint in the qudit simulation. Its ancilla is specified
-by an occupation probability. A physical work or time cost would need
-its own assumptions. [Cold encoding and simulation](https://arxiv.org/html/2611.07271v2#S5)
+eigenbases. The channel acts independently on each copy. Its ancilla
+is specified by an occupation probability. A physical work or time
+cost would need its own assumptions. [Inverse trace-distance estimate](https://github.com/the-omega-institute/trureturing-requests/issues/1870)
 
 ## Cold states with pairing
 
