@@ -816,7 +816,7 @@ async function runModuleCache() {
       if (!Number.isSafeInteger(workers) || workers < 1) {
         throw new Error('LEAN_COMPILER_WORKERS must be a positive safe integer');
       }
-      args.push('--compiler-dag', '--legacy-checkpoints', '--workers', String(workers));
+      args.push('--compiler-dag', '--workers', String(workers));
     }
   } else {
     requirePublisher(kind || 'compiler');
