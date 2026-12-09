@@ -12,7 +12,9 @@
 
 import D5.S3.Combinatorics.SetFamily.SequentialRestriction
 import D5.S3.ConceptDynamics.SpacetimeWorld.NaturalJoin
-import D5.S3.ConceptDynamics.Observation.HistoryPayloadFactorization
+import Mathlib.Data.Set.UnionLift
+
+/-! Operational necessity for sequential preservation on arbitrary scope families. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -20,6 +22,7 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.Combinatorics.SetFamily.SequentialRestrictionNecessity
 
 open Set SequentialRestriction WeakGammaCycleCover
+open D5.S3.ConceptDynamics.SpacetimeWorld
 
 universe u v
 
@@ -41,77 +44,81 @@ def UniversalSequentialPreservation {V : Type u} (H : Set (Set V)) : Prop :=
 
 private abbrev Tuple (A : Set (Fin 2)) := A → Bool
 
+private abbrev restrictTuple {A B : Set (Fin 2)} (h : A ⊆ B) : Tuple B → Tuple A :=
+  Set.domRestrict₂ (π := fun _ : Fin 2 => Bool) h
+
 private def project {A B : Set (Fin 2)} (h : A ⊆ B) (r : Set (Tuple B)) :
-    Set (Tuple A) := Set.domRestrict₂ h '' r
+    Set (Tuple A) := restrictTuple h '' r
 
 private theorem glue {A B : Set (Fin 2)} (f : Tuple A) (g : Tuple B)
-    (h : Set.domRestrict₂ inter_subset_left f = Set.domRestrict₂ inter_subset_right g) :
-    ∃ w : Tuple (A ∪ B), Set.domRestrict₂ subset_union_left w = f ∧
-      Set.domRestrict₂ subset_union_right w = g := by
+    (h : restrictTuple inter_subset_left f = restrictTuple inter_subset_right g) :
+    ∃ w : Tuple (A ∪ B), restrictTuple subset_union_left w = f ∧
+      restrictTuple subset_union_right w = g := by
   let S : Bool → Set (Fin 2) := fun b => if b then B else A
-  let C : Set Bool := {false}
-  let Γ : (b : Bool) → Set (Tuple (S b)) := fun _ => Set.univ
-  have hA : HistoryPayloadFactorization.componentScope S C = A := by
-    ext x
-    simp [HistoryPayloadFactorization.componentScope, S, C]
-  have hB : HistoryPayloadFactorization.componentScope S Cᶜ = B := by
-    ext x
-    simp [HistoryPayloadFactorization.componentScope, S, C, Bool.exists_bool]
-  have hU : HistoryPayloadFactorization.componentScope S Set.univ = A ∪ B := by
-    ext x
-    simp [HistoryPayloadFactorization.componentScope, S, Bool.exists_bool, or_comm]
-  have bound : ∀ (a : HistoryPayloadFactorization.Assignment (fun _ : Fin 2 => Bool)
-        (HistoryPayloadFactorization.componentScope S C))
-      (b : HistoryPayloadFactorization.Assignment (fun _ : Fin 2 => Bool)
-        (HistoryPayloadFactorization.componentScope S Cᶜ)),
-      Set.domRestrict₂ inter_subset_left a = Set.domRestrict₂ inter_subset_right b →
-      ∃ w : HistoryPayloadFactorization.Assignment (fun _ : Fin 2 => Bool)
-          (HistoryPayloadFactorization.componentScope S Set.univ),
-        Set.domRestrict₂ (fun _ ⟨n, _, hx⟩ => ⟨n, Set.mem_univ n, hx⟩) w = a ∧
-        Set.domRestrict₂ (fun _ ⟨n, _, hx⟩ => ⟨n, Set.mem_univ n, hx⟩) w = b := by
-    intro a b hab
-    let ar : HistoryPayloadFactorization.rawJoin (fun _ : Fin 2 => Bool) S Γ C :=
-      ⟨a, fun _ _ => Set.mem_univ _⟩
-    let br : HistoryPayloadFactorization.rawJoin (fun _ : Fin 2 => Bool) S Γ Cᶜ :=
-      ⟨b, fun _ _ => Set.mem_univ _⟩
-    have hc : br ∈ HistoryPayloadFactorization.compatibleCompletions
-        (fun _ : Fin 2 => Bool) S Γ C ar := hab.symm
-    obtain ⟨w, _, hwA, hwB⟩ := HistoryPayloadFactorization.compatible_union_restrictions
-      (fun _ : Fin 2 => Bool) S Γ C ar br hc
-    exact ⟨w.val, congrArg Subtype.val hwA, congrArg Subtype.val hwB⟩
-  simpa only [hA, hB, hU] using bound f g h
+  let F : (b : Bool) → Tuple (S b)
+    | false => f
+    | true => g
+  have agree : ∀ (i j : Bool) (x : Fin 2) (hi : x ∈ S i) (hj : x ∈ S j),
+      F i ⟨x, hi⟩ = F j ⟨x, hj⟩ := by
+    intro i j x hi hj
+    cases i <;> cases j
+    · rfl
+    · exact congrFun h ⟨x, hi, hj⟩
+    · exact (congrFun h ⟨x, hj, hi⟩).symm
+    · rfl
+  have cover : A ∪ B ⊆ ⋃ b, S b := by
+    intro x hx
+    rcases hx with hx | hx
+    · exact mem_iUnion.mpr ⟨false, hx⟩
+    · exact mem_iUnion.mpr ⟨true, hx⟩
+  refine ⟨Set.iUnionLift S F agree (A ∪ B) cover, ?_, ?_⟩
+  · funext x
+    exact Set.iUnionLift_mk (S := S) (f := F) (hf := agree) (hT := cover)
+      (i := false) x (Or.inl x.property)
+  · funext x
+    exact Set.iUnionLift_mk (S := S) (f := F) (hf := agree) (hT := cover)
+      (i := true) x (Or.inr x.property)
 
 private theorem join_marginals (A B : Set (Fin 2)) (r : Set (Tuple A))
     (s : Set (Tuple B)) (h : project inter_subset_left r = project inter_subset_right s) :
-    project subset_union_left (NaturalJoin.naturalJoin A B r s) = r ∧
-      project subset_union_right (NaturalJoin.naturalJoin A B r s) = s := by
-  have maps := (NaturalJoin.naturalJoin_greatest A B r s).1
+    project subset_union_left (NaturalJoin.naturalJoin (V := fun _ : Fin 2 => Bool) A B r s) = r ∧
+      project subset_union_right
+        (NaturalJoin.naturalJoin (V := fun _ : Fin 2 => Bool) A B r s) = s := by
+  have maps := (NaturalJoin.naturalJoin_greatest (V := fun _ : Fin 2 => Bool) A B r s).1
   constructor
   · apply Set.Subset.antisymm
     · rintro _ ⟨w, hw, rfl⟩
       exact maps.1 hw
     · intro f hf
-      have : Set.domRestrict₂ inter_subset_left f ∈ project inter_subset_right s := by
+      have : restrictTuple inter_subset_left f ∈ project inter_subset_right s := by
         rw [← h]
         exact ⟨f, hf, rfl⟩
       obtain ⟨g, hg, hgf⟩ := this
       obtain ⟨w, hwf, hwg⟩ := glue f g hgf.symm
-      exact ⟨w, ⟨hwf ▸ hf, hwg ▸ hg⟩, hwf⟩
+      refine ⟨w, ⟨?_, ?_⟩, hwf⟩
+      · change restrictTuple subset_union_left w ∈ r
+        rwa [hwf]
+      · change restrictTuple subset_union_right w ∈ s
+        rwa [hwg]
   · apply Set.Subset.antisymm
     · rintro _ ⟨w, hw, rfl⟩
       exact maps.2 hw
     · intro g hg
-      have : Set.domRestrict₂ inter_subset_right g ∈ project inter_subset_left r := by
+      have : restrictTuple inter_subset_right g ∈ project inter_subset_left r := by
         rw [h]
         exact ⟨g, hg, rfl⟩
       obtain ⟨f, hf, hfg⟩ := this
       obtain ⟨w, hwf, hwg⟩ := glue f g hfg
-      exact ⟨w, ⟨hwf ▸ hf, hwg ▸ hg⟩, hwg⟩
+      refine ⟨w, ⟨?_, ?_⟩, hwg⟩
+      · change restrictTuple subset_union_left w ∈ r
+        rwa [hwf]
+      · change restrictTuple subset_union_right w ∈ s
+        rwa [hwg]
 
 private def trace {V : Type u} (c : Fin 2 → V) (A : Set V) : Set (Fin 2) :=
   {i | c i ∈ A}
 
-private def trace_mono {V : Type u} (c : Fin 2 → V) {A B : Set V} (h : A ⊆ B) :
+private theorem trace_mono {V : Type u} (c : Fin 2 → V) {A B : Set V} (h : A ⊆ B) :
     trace c A ⊆ trace c B := fun _ hx => h hx
 
 private def relationSystem {V : Type u} (c : Fin 2 → V) : RestrictionSystem.{u, v} V where
@@ -119,13 +126,22 @@ private def relationSystem {V : Type u} (c : Fin 2 → V) : RestrictionSystem.{u
   restrict h r := ⟨project (trace_mono c h) r.down⟩
   restrict_id A r := by
     apply ULift.ext
-    change (fun x : Tuple (trace c A) => x) '' r.down = r.down
-    exact Set.image_id _
+    have hid : restrictTuple (trace_mono c (Subset.refl A)) =
+        (id : Tuple (trace c A) → Tuple (trace c A)) := by
+      funext f x
+      simpa only [restrictTuple, Set.domRestrict₂_def, id_eq] using
+        congrArg f (show (⟨x.val, trace_mono c (Subset.refl A) x.property⟩ : trace c A) = x
+          from Subtype.ext rfl)
+    change project (trace_mono c (Subset.refl A)) r.down = r.down
+    simpa only [project, hid] using Set.image_id r.down
   restrict_comp hAB hBC r := by
     apply ULift.ext
-    exact (Set.image_image _ _ _).trans
-      (congrArg (fun f => f '' r.down) (Set.domRestrict₂_comp_domRestrict₂ _ _))
-  merge A B r s := ⟨NaturalJoin.naturalJoin (trace c A) (trace c B) r.down s.down⟩
+    change restrictTuple _ '' (restrictTuple _ '' r.down) =
+      restrictTuple _ '' r.down
+    rw [Set.image_image]
+    rfl
+  merge A B r s := ⟨NaturalJoin.naturalJoin (V := fun _ : Fin 2 => Bool)
+    (trace c A) (trace c B) r.down s.down⟩
   merge_law A B r s h := by
     obtain ⟨hl, hr⟩ := join_marginals (trace c A) (trace c B) r.down s.down
       (congrArg ULift.down h)
