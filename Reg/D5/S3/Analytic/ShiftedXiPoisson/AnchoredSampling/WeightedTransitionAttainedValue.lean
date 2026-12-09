@@ -52,15 +52,11 @@ private theorem attainedValue_zero_rejected : ¬ attainedValueArena.Law quadrati
     simp
   exact result.2.2.2.2.2.2 hdiff
 
-private theorem attainedValue_bridge :
-    (type_of% @weighted_attained_value_curvature) ↔ attainedValueArena.Law quadraticActual := by
-  simp only [attainedValueArena, quadraticActual, realize, sub_zero]
-
 def attainedValueFamily :
     Registration attainedValueArena (type_of% @weighted_attained_value_curvature) where
   actual := quadraticActual
-  bridge := attainedValue_bridge
-  variation := ⟨attainedValue_bridge.mp (@weighted_attained_value_curvature), quadraticZero,
+  bridge := Iff.rfl
+  variation := ⟨@weighted_attained_value_curvature, quadraticZero,
     attainedValue_zero_rejected⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     attainedValueArena.Law quadraticActual quadraticZero attainedValue_zero_rejected

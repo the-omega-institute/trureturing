@@ -175,7 +175,7 @@ private theorem globally_minimizing_value_curvature {α β : ℝ} (hα : 0 < α)
     let x := (opt 0).1
     let A := scaleOneInnerCost α β x
     let D := 4 * A + α * (2 - x)
-    let H := deriv (deriv (fun y => weightedCost α β α 1 y 1)) x
+    let H := deriv (deriv (fun y => weightedCost α β (α - 0) 1 y 1)) x
     let left := -(9 / ((1 - x) ^ 4 * H))
     let right := left - (4 - x) / D
     let m := fun t => weightedCost α β (α - t) 1 (opt t).1 (opt t).2
@@ -190,7 +190,7 @@ private theorem globally_minimizing_value_curvature {α β : ℝ} (hα : 0 < α)
   let D := 4 * scaleOneInnerCost α β x + α * (2 - x)
   let C := (1 - x) / D
   let a := deriv inner 0
-  let H := deriv (deriv (fun y => weightedCost α β α 1 y 1)) x
+  let H := deriv (deriv (fun y => weightedCost α β (α - 0) 1 y 1)) x
   have hm := (hopt 0 hα.le).1
   have hx : x ∈ Ioo (0 : ℝ) 1 := ⟨hm.1, hm.2.1.trans_le hm.2.2⟩
   have hf := fun t (ht : t ∈ Icc (0 : ℝ) α) => hopt t ht.2
@@ -302,7 +302,8 @@ private theorem globally_minimizing_value_curvature {α β : ℝ} (hα : 0 < α)
   have hMR := hpRd.hasDerivWithinAt.congr_of_eventuallyEq hEqR hMpR
   rw [hCD] at hMR
   have hleft : -(3 * a / (1 - x) ^ 2) = -(9 / ((1 - x) ^ 4 * H)) := by
-    have ha : a = 3 / (1 - x) ^ 2 / H := hInner.deriv
+    have ha : a = 3 / (1 - x) ^ 2 / H := by
+      simpa only [H, sub_zero] using hInner.deriv
     have hH : H ≠ 0 := by
       intro h
       have hap : 0 < a := hInnerPos
@@ -329,7 +330,7 @@ theorem weighted_attained_value_curvature {α β ε : ℝ} (hα : 0 < α) (hβ :
     let x := (opt 0).1
     let A := scaleOneInnerCost α β x
     let D := 4 * A + α * (2 - x)
-    let H := deriv (deriv (fun y => weightedCost α β α 1 y 1)) x
+    let H := deriv (deriv (fun y => weightedCost α β (α - 0) 1 y 1)) x
     let left := -(9 / ((1 - x) ^ 4 * H))
     let right := left - (4 - x) / D
     let m := fun t => weightedCost α β (α - t) 1 (opt t).1 (opt t).2
