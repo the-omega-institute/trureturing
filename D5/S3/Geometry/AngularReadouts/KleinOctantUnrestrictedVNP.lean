@@ -15,20 +15,20 @@ set_option autoImplicit false
 open KleinOctantRookBitProjection KleinOctantGridWitness KleinOctantUnrestrictedPermanent
 open KleinOctantSynchronousRows KleinOctantGridFormula KleinOctantResidueFormula
 
-private def Bounded (f : ℕ → ℕ) := ∃ e : ℕ, ∀ q, f q≤(q+2)^e
+def Bounded (f : ℕ → ℕ) := ∃ e : ℕ, ∀ q, f q≤(q+2)^e
 
-private theorem constB (c : ℕ) : Bounded (fun _ => c) := by
+theorem constB (c : ℕ) : Bounded (fun _ => c) := by
   exact ⟨c,fun q => (Nat.lt_two_pow_self (n:=c)).le.trans (Nat.pow_le_pow_left (by omega) c)⟩
 
-private theorem idB : Bounded id := ⟨1,fun q => by simp⟩
+theorem idB : Bounded id := ⟨1,fun q => by simp⟩
 
-private theorem multB {f g : ℕ → ℕ} (hf : Bounded f) (hg : Bounded g) :
+theorem multB {f g : ℕ → ℕ} (hf : Bounded f) (hg : Bounded g) :
     Bounded (fun q => f q*g q) := by
   obtain ⟨a,ha⟩ := hf
   obtain ⟨b,hb⟩ := hg
   exact ⟨a+b,fun q => by rw [pow_add]; exact Nat.mul_le_mul (ha q) (hb q)⟩
 
-private theorem addB {f g : ℕ → ℕ} (hf : Bounded f) (hg : Bounded g) :
+theorem addB {f g : ℕ → ℕ} (hf : Bounded f) (hg : Bounded g) :
     Bounded (fun q => f q+g q) := by
   obtain ⟨a,ha⟩ := hf
   obtain ⟨b,hb⟩ := hg
@@ -45,19 +45,19 @@ private theorem stepsB : Bounded steps := by
   refine ⟨a,fun q => (Nat.sub_le _ _).trans ((Nat.add_le_add_left (Nat.mul_le_mul_left q ?_) q).trans (ha q))⟩
   simpa [pow_two] using Nat.choose_le_pow q 2
 
-private def arity (m q : ℕ) := (m+1)*(107*(Width m q*2))+Width m q*cellsN m
+private def arity (m q : ℕ) := (m+1)*(107*(KleinOctantClauseLayout.width m q*2))+KleinOctantClauseLayout.width m q*cellsN m
 
 private theorem arity_eq (m q : ℕ) :
-    Fintype.card (Var m q ⊕ Fin (Fintype.card (Index m q)))=arity m q := by
-  simp [arity,Var,Index,Cell,cellsN]
+    Fintype.card (Precision.Address m q ⊕ Fin (Fintype.card (Precision.Index m q)))=arity m q := by
+  simp [arity,Precision.Address,Precision.Index,Cell,cellsN]
 
-private theorem budget (M : ℕ) : ∃ K : ℕ, ∀ q,
-    arity (steps q) q+gateSize M (steps q) q+degSize M (steps q) q≤q^K+K := by
-  have bound : Bounded (fun q => arity (steps q) q+gateSize M (steps q) q+degSize M (steps q) q) := by
-    let m := stepsB
-    have n := addB m (constB 1)
-    have b := addB (multB idB idB) (addB (multB (constB 2) m) (constB 7))
-    have rows := addB (addB (multB n (constB 83)) m) (constB 1)
+private theorem budget (M : ℕ) (height precision : ℕ → ℕ)
+    (hm : Bounded height) (hp : Bounded precision) : ∃ K : ℕ, ∀ q,
+    arity (height q) (precision q)+Precision.gateSize M (height q) (precision q)+Precision.degSize M (height q) (precision q)≤q^K+K := by
+  have bound : Bounded (fun q => arity (height q) (precision q)+Precision.gateSize M (height q) (precision q)+Precision.degSize M (height q) (precision q)) := by
+    have n := addB hm (constB 1)
+    have b := addB hp (addB (multB (constB 2) hm) (constB 7))
+    have rows := addB (addB (multB n (constB 83)) hm) (constB 1)
     have cells := addB (multB n (constB 107)) (constB 2)
     have localG := multB (constB (2^107)) (addB (multB (constB 2) (multB (constB 2) b)) (constB 4))
     have sigG := addB (multB (addB (multB (addB localG (constB 1)) n) (constB 2)) (constB M)) (constB 1)
@@ -75,16 +75,25 @@ private theorem budget (M : ℕ) : ∃ K : ℕ, ∀ q,
   refine ⟨max (e*(1+5)) ((1+5)^e),fun q => (he q).trans ?_⟩
   exact SharedSlotBoxVP.power_envelope e 1 q (q+2) (by simp)
 
-theorem member : KleinOctantUnrestrictedPermanent.family ∈ Statement.VNP ℚ := by
-  obtain ⟨M,_,sum⟩ := KleinOctantGridWitness.expansion
-  obtain ⟨K,hK⟩ := budget M
-  refine ⟨fun q => Fintype.card (Index (steps q) q),fun q => summand M (steps q) q,
-    ⟨K,fun q => ?_⟩,fun q => sum (steps q) q⟩
+noncomputable def grid (height precision : ℕ → ℕ) : Statement.Family ℚ where
+  vars n := Precision.Address (height n) (precision n)
+  poly n := Precision.polynomial (height n) (precision n)
+
+/-- Any polynomially bounded choice of layer count and numerator precision has a VNP witness. -/
+theorem grid_member (height precision : ℕ → ℕ) (hm : Bounded height) (hp : Bounded precision) :
+    grid height precision ∈ Statement.VNP ℚ := by
+  obtain ⟨M,_,sum⟩ := Precision.expansion
+  obtain ⟨K,hK⟩ := budget M height precision hm hp
+  refine ⟨fun q => Fintype.card (Precision.Index (height q) (precision q)),fun q => Precision.summand M (height q) (precision q),
+    ⟨K,fun q => ?_⟩,fun q => sum (height q) (precision q)⟩
   have limit := hK q
-  have sz := size M (steps q) q
-  change Fintype.card (Var (steps q) q ⊕ Fin (Fintype.card (Index (steps q) q)))≤_ ∧ _ ∧ _
+  have sz := Precision.size M (height q) (precision q)
+  change Fintype.card (Precision.Address (height q) (precision q) ⊕ Fin (Fintype.card (Precision.Index (height q) (precision q))))≤_ ∧ _ ∧ _
   rw [arity_eq]
   exact ⟨by omega,sz.2.trans (by omega),sz.1.mono (by omega)⟩
+
+theorem member : KleinOctantUnrestrictedPermanent.family ∈ Statement.VNP ℚ :=
+  grid_member steps (fun q => q*q) stepsB (multB idB idB)
 
 theorem classification : KleinOctantUnrestrictedPermanent.family ∈ Statement.VNP ℚ ∧ KleinOctantUnrestrictedPermanent.family ∉ Statement.VP ℚ := ⟨member,KleinOctantUnrestrictedPermanent.not_vp⟩
 
