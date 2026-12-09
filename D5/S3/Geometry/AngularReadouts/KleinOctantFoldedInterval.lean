@@ -18,7 +18,9 @@ def model (f : Fin 107 → A) := (∀ i, good (f i)) ∧
 def mass (f : Fin 107 → A) := 1-f (coord 0 2)
 def gridModel (D : ℕ) := ∃ f, model f ∧ ∀ i, ColorSameLayerExpansion.grid D (f i)
 
-theorem interval {f : Fin 107 → A} (h : model f) : 1/4<(mass f).1 ∧ (mass f).1<1/2 := by
+theorem ports {f : Fin 107 → A} (h : model f) :
+    f (coord 4 0)=mass f ∧ f (coord 4 1)=mass f ∧
+    f (coord 4 2)=1-2*mass f ∧ f (slack 47)=4*mass f-1 := by
   let r (v : Vertex) (k : C) := f (coord v k)
   have sp (v) : simplex (r v) := ⟨fun k => h.1 _,by simpa [Fin.sum_univ_three,r,rows,vertexRow] using h.2.1 (vertexRow v)⟩
   have ev (e : Edge) : r (forbid e).1 (forbid e).2.2+r (forbid e).2.1 (forbid e).2.2+f (slack e)=1 := by
@@ -64,24 +66,31 @@ theorem interval {f : Fin 107 → A} (h : model f) : 1/4<(mass f).1 ∧ (mass f)
   have row : r 4 2+r 9 2+f (slack 47)=1 := ev 47
   have right := leaf 9 r0 r1
   have slackEq : f (slack 47)=(mass f+mass f)+(mass f+mass f)-1 := by linear_combination row-l-right
-  have leafGood := (sp 4).1 2
+  refine ⟨l0,l1,?_,?_⟩
+  · change r 4 2=1-2*mass f
+    linear_combination l
+  · linear_combination slackEq
+
+theorem interval {f : Fin 107 → A} (h : model f) : 1/4<(mass f).1 ∧ (mass f).1<1/2 := by
+  obtain ⟨_,_,l,slackEq⟩ := ports h
+  have leafGood := h.1 (coord 4 2)
   have slackGood := h.1 (slack 47)
   rw [l] at leafGood
   rw [slackEq] at slackGood
   obtain ⟨sl,sz⟩ := slackGood
   obtain ⟨ll,lz⟩ := leafGood
   let t := mass f
-  change 0≤t.1+t.1+(t.1+t.1)-1 at sl
-  change t.1+t.1+(t.1+t.1)-1=0 → t.2+t.2+(t.2+t.2)-1=0 at sz
-  change 0≤1-(t.1+t.1) at ll
-  change 1-(t.1+t.1)=0 → 1-(t.2+t.2)=0 at lz
+  change 0≤4*t.1-1 at sl
+  change 4*t.1-1=0 → 4*t.2-1=0 at sz
+  change 0≤1-2*t.1 at ll
+  change 1-2*t.1=0 → 1-2*t.2=0 at lz
   change 1/4<t.1 ∧ t.1<1/2
   constructor
   · by_contra! hn
-    have hq : t.1+t.1+(t.1+t.1)-1=0 := by linarith
+    have hq : 4*t.1-1=0 := by linarith
     have := sz hq; omega
   · by_contra! hn
-    have hq : 1-(t.1+t.1)=0 := by linarith
+    have hq : 1-2*t.1=0 := by linarith
     have := lz hq; omega
 
 

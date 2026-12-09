@@ -18,31 +18,51 @@ private def dataRows : Vertex → C → ℤ × ℤ :=
     ![(0,1),(0,1),(1,-2)],![(0,0),(1,-1),(0,1)],![(1,-1),(0,0),(0,1)]]
 private def coeff := pack dataRows (fun e => ((1,0):ℤ × ℤ)-
   dataRows (forbid e).1 (forbid e).2.2-dataRows (forbid e).2.1 (forbid e).2.2)
-private def eval (t : ℚ) (b : ℤ × ℤ) : A := (b.1+b.2*t,b.1)
-def witness (t : ℚ) (i : Fin 107) := eval t (coeff i)
+private def eval (t : A) (b : ℤ × ℤ) : A := (b.1+b.2*t.1,b.1+b.2*t.2)
+def lift (t : A) (i : Fin 107) := eval t (coeff i)
+def witness (t : ℚ) := lift (t,0)
 
 private theorem table :
     (∀ i, coeff i∈({(0,0),(0,1),(1,0),(1,-1),(1,-2),(-1,4)} : Finset (ℤ × ℤ))) ∧
     (∀ c, coeff (rows c 0)+coeff (rows c 1)+coeff (rows c 2)=(1,0)) ∧
     (∀ e ∈ marks, coeff (slack e)=0) ∧ coeff (coord 0 2)=(1,-1) := by decide +kernel
 
-theorem realizes (t : ℚ) (lo : 1/4<t) (hi : t<1/2) : model (witness t) ∧ (mass (witness t)).1=t := by
+theorem lift_spec (t : A) (lo : 1/4<t.1) (hi : t.1<1/2) : model (lift t) ∧ mass (lift t)=t := by
   have linear (x y : ℤ × ℤ) : eval t (x+y)=eval t x+eval t y := by
     apply Prod.ext
-    · change ((x.1+y.1:ℤ):ℚ)+((x.2+y.2:ℤ):ℚ)*t=_
+    · change ((x.1+y.1:ℤ):ℚ)+((x.2+y.2:ℤ):ℚ)*t.1=_
       simp [eval]; ring
-    · rfl
+    · change (x.1+y.1)+(x.2+y.2)*t.2=(x.1+x.2*t.2)+(y.1+y.2*t.2); ring
   refine ⟨⟨?_,?_,?_⟩,?_⟩
   · intro i
     have allowed := table.1 i
     simp only [Finset.mem_insert,Finset.mem_singleton] at allowed
-    rcases allowed with a|a|a|a|a|a <;> simp [witness,a,good,eval] <;> (try constructor) <;> linarith
+    have positive {x : A} (pos : 0<x.1) : good x := ⟨pos.le,fun eq => (pos.ne' eq).elim⟩
+    rcases allowed with a|a|a|a|a|a
+    · simp [lift,a,good,eval]
+    all_goals apply positive
+    all_goals simp [lift,a,eval]
+    all_goals linarith
   · intro c
-    unfold witness
+    unfold lift
     rw [←linear,←linear,table.2.1]
     simp [eval]
-  · intro e he; simp [witness,table.2.2.1 e he,eval]
-  · simp [mass,witness,table.2.2.2,eval]
+  · intro e he; simp [lift,table.2.2.1 e he,eval]
+  · apply Prod.ext <;> simp [mass,lift,table.2.2.2,eval]
+
+theorem lift_fst (x y : A) (h : x.1=y.1) (i : Fin 107) : (lift x i).1=(lift y i).1 := by
+  simp [lift,eval,h]
+
+theorem lift_grid (D : ℕ) (t : A) (ht : ColorSameLayerExpansion.grid D t) (i : Fin 107) :
+    ColorSameLayerExpansion.grid D (lift t i) := by
+  obtain ⟨k,hk⟩ := ht
+  refine ⟨(D:ℤ)*(coeff i).1+(coeff i).2*k,?_⟩
+  change (D:ℚ)*((coeff i).1+(coeff i).2*t.1)=_
+  push_cast
+  linear_combination ((coeff i).2:ℚ)*hk
+
+theorem realizes (t : ℚ) (lo : 1/4<t) (hi : t<1/2) : model (witness t) ∧ (mass (witness t)).1=t :=
+  ⟨(lift_spec (t,0) lo hi).1,congrArg Prod.fst (lift_spec (t,0) lo hi).2⟩
 
 theorem range_iff (t : ℚ) : (∃ f, model f ∧ (mass f).1=t) ↔ 1/4<t ∧ t<1/2 := by
   constructor
