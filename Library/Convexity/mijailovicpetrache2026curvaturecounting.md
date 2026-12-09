@@ -15,6 +15,11 @@ triage: anchor
 
 # Lin–Lu–Yau curvature by counting
 
+## Verified locator
+
+[DOI 10.48550/arXiv.2612.06772](https://doi.org/10.48550/arXiv.2612.06772) ·
+[arXiv v1 HTML](https://arxiv.org/html/2612.06772v1)
+
 Mijailovic and Petrache define layers of neighbors by distance from the
 opposite center and then refine the star and plus sets by opposite-side
 witnesses. Their Lemma 5.2 identifies tameness with equal degrees and
@@ -22,6 +27,8 @@ perfect matchings in all three tagged layer graphs. Definition 5.3 adds
 minimum covers of the minus and one layer graphs that meet mixed pairs
 whose endpoints both lie outside their respective zero layers.
 [§3](https://arxiv.org/html/2612.06772v1#S3) ·
+[Remark 3.1](https://arxiv.org/html/2612.06772v1#S3.Thmthm1) ·
+[Lemma 3.3(iv)](https://arxiv.org/html/2612.06772v1#S3.Thmthm3) ·
 [Lemma 5.2](https://arxiv.org/html/2612.06772v1#S5.Thmthm2) ·
 [Definition 5.3](https://arxiv.org/html/2612.06772v1#S5.Thmthm3)
 
