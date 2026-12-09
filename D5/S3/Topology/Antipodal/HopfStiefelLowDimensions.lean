@@ -12,6 +12,7 @@ import D5.S3.Topology.SphereHomologyAllDegrees
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.IntervalCases
+import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -489,19 +490,8 @@ private abbrev RealCoordinates (n : ℕ) := EuclideanSpace ℝ (Fin n)
 
 private theorem bilinear_continuous {a b k : ℕ}
     (B : RealCoordinates a →ₗ[ℝ] RealCoordinates b →ₗ[ℝ] RealCoordinates k) :
-    Continuous fun zw : RealCoordinates a × RealCoordinates b => B zw.1 zw.2 := by
-  let e := EuclideanSpace.basisFun (Fin a) ℝ
-  have h (zw : RealCoordinates a × RealCoordinates b) :
-      B zw.1 zw.2 = ∑ i : Fin a, zw.1 i • B (e i) zw.2 := by
-    calc
-      B zw.1 zw.2 = B (∑ i, (e.toBasis.repr zw.1 i) • e.toBasis i) zw.2 := by
-        rw [e.toBasis.sum_repr]
-      _ = _ := by
-        simp [e, map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply,
-          EuclideanSpace.basisFun_toBasis]
-  simp_rw [h]
-  exact continuous_finsetSum _ (fun i _ => ((EuclideanSpace.proj i).continuous.comp continuous_fst).smul
-    ((B (e i)).continuous_of_finiteDimensional.comp continuous_snd))
+    Continuous fun zw : RealCoordinates a × RealCoordinates b => B zw.1 zw.2 :=
+  B.toContinuousBilinearMap.continuous₂
 
 private theorem obstruction_from_spheres {a b k : ℕ}
     (hSphere : ∀ (F : C(UnitSphere (RealCoordinates a) × UnitSphere (RealCoordinates b),
