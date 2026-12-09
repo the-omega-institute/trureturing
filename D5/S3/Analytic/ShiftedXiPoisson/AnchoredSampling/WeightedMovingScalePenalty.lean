@@ -260,7 +260,7 @@ theorem reduced_cost_of_capped_minimum {α β δ t x q : ℝ}
     _ = signedCost α β (δ, (x, q)) :=
       weightedCost_root_slice hα hβ.le hδ hx.1 hq₀ hx.2
 
-private theorem signed_cost_shift {α β δ x q : ℝ} (hx : 0 < x)
+theorem signed_cost_shift {α β δ x q : ℝ} (hx : 0 < x)
     (hg : x < 1 - q ^ 2) :
     signedCost α β (δ, (x, q)) - signedCost α β (δ, (x, 0)) =
       q ^ 2 * correctionU α β (δ, (x, q)) - δ * q * correctionV (δ, (x, q)) := by

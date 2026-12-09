@@ -248,7 +248,7 @@ private theorem from_gram {A : Matrix ι ι ℚ} {origin : ι} (hu : IsUnit A)
     ∃ J : Matrix ι ι ℚ, A = A origin origin • (1 + J) ∧ J.transpose = -J ∧ J * J = -1 :=
   (scaled_iff A _ (unit_has_scale A origin hu gram)).mp ⟨sum, gram⟩
 
-private theorem square_of_structure (l : ℚ) (J : Matrix ι ι ℚ) (hsq : J * J = -1) :
+theorem square_of_structure (l : ℚ) (J : Matrix ι ι ℚ) (hsq : J * J = -1) :
     (l • (1 + J)) ^ 2 = (2 * l ^ 2) • J := by
   have h : (1 + J) ^ 2 = (2 : ℚ) • J := by
     rw [two_smul, pow_two, add_mul, one_mul, mul_add, mul_one, hsq]
