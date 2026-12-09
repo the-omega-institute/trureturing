@@ -1,3 +1,145 @@
+"""Transfer only generated Lake outputs between preparation jobs on the same macOS checkout."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import stat
+import subprocess
+import tarfile
+
+LAKE_OUTPUTS = (Path('.lake/build'), Path('Reg/.lake/build'))
+
+
+def disk_digest(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def safe_output(name):
+    path = Path(name)
+    if (str(path) != name or path.is_absolute() or '..' in path.parts
+            or not any(path.is_relative_to(root) and path != root for root in LAKE_OUTPUTS)):
+        raise ValueError('Unexpected Lake output '+name)
+    if path.resolve() != Path.cwd() / path:
+        raise ValueError('Lake output crosses a symlink '+name)
+    return path
+
+
+def inventory():
+    result = {}
+    for root in LAKE_OUTPUTS:
+        for directory, _, names in os.walk(root):
+            for name in names:
+                path = Path(directory) / name
+                meta = path.lstat()
+                if stat.S_ISREG(meta.st_mode):
+                    result[path.as_posix()] = (meta.st_size, meta.st_mtime_ns, meta.st_mode)
+    return result
+
+
+def write_delta(destination, names):
+    with destination.open('wb') as stream:
+        codec = subprocess.Popen(['zstd','-q','-1','-T2','-c'], stdin=subprocess.PIPE, stdout=stream)
+        try:
+            with tarfile.open(fileobj=codec.stdin, mode='w|', dereference=True) as archive:
+                for name in sorted(names):
+                    archive.add(safe_output(name), arcname=name, recursive=False)
+        finally:
+            codec.stdin.close()
+            if codec.wait():
+                raise RuntimeError('Failed to compress macOS preparation')
+
+
+def apply_delta(source, names):
+    codec = subprocess.Popen(['zstd','-q','-d','-c',source],stdout=subprocess.PIPE)
+    remaining = set(names)
+    try:
+        with tarfile.open(fileobj=codec.stdout, mode='r|') as archive:
+            for member in archive:
+                if member.name not in remaining or not member.isreg():
+                    raise ValueError('Unexpected preparation archive member '+member.name)
+                remaining.remove(member.name)
+                path = safe_output(member.name)
+                path.parent.mkdir(parents=True,exist_ok=True)
+                with path.open('wb') as sink:
+                    shutil.copyfileobj(archive.extractfile(member),sink)
+                path.chmod(member.mode & 0o777)
+                os.utime(path,(member.mtime,member.mtime))
+        # Consume the tar trailer before checking the decompressor.
+        while codec.stdout.read(1024*1024):
+            pass
+    finally:
+        codec.stdout.close()
+        if codec.wait():
+            raise RuntimeError('Failed to read macOS preparation')
+    if remaining:
+        raise ValueError('Incomplete macOS preparation')
+
+
+def restore_checkpoint(folder, identity, stage, out, row):
+    record = json.loads((folder / 'checkpoint.json').read_bytes())
+    assert record['identity'] == identity and record['stage'] == stage
+    archive = folder / 'delta.tar.zst'
+    assert disk_digest(archive) == record['sha256']
+    for name in record['removed']:
+        safe_output(name).unlink(missing_ok=True)
+    apply_delta(archive,record['files'])
+    archive.unlink()
+    archived = record['batches']
+    assert [batch['index'] for batch in archived] == list(range(len(archived)))
+    for batch in archived:
+        assert batch['driver'] == 'direct' and batch['exit'] == 0
+        name = 'prewarm-'+str(batch['index'])+'-direct.log'
+        assert disk_digest(folder/name) == batch['log_sha256']
+        shutil.copyfile(folder/name,out/name)
+    parked, = record['parked']
+    listing = 'generated-report-tools-after-prewarm.json'
+    assert disk_digest(folder/listing) == parked['sha256']
+    shutil.copyfile(folder/listing,out/listing)
+    row['direct_prewarm'] = archived
+    row['parked_report_workspaces'] = [parked]
+    return set(record['files']), set(record['removed'])
+
+
+def prepare_mac_reports(out,row,plan,save,producer):
+    phase = int(os.environ['HISTORY_PREPARE_PHASE'])
+    assert os.uname().sysname in ('Darwin','Linux') and phase in range(9)
+    assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == row['revision']
+    project = row['project_cache']
+    identity = dict(case=row['case'],revision=row['revision'],base=row['base'],pin=row['pin'],
+                    plan=project['plan_sha256'],plan_artifact=project['plan_artifact'],
+                    run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],
+                    controller=os.environ['GITHUB_SHA'],report_index=project['report_candidates']['index'],
+                    issuer=project['component_sha256'],os=row['platform'],arch=row['arch'])
+    tmp = Path(os.environ['RUNNER_TEMP'])
+    before = inventory() if phase < 8 else {}
+    inherited, removed = set(), set()
+    if phase:
+        inherited,removed = restore_checkpoint(tmp/'previous-preparation',identity,phase-1,out,row)
+        save()
+    if phase == 8:
+        assert len(row['direct_prewarm']) == 1 + max(b['index'] for b in row['direct_prewarm'])
+        assert sum(b['roots'] for b in row['direct_prewarm']) == len(plan['targets'])
+        assert not any(os.path.lexists(path) for path in ['tools','Meta/tools-release.json','build/tools-releases'])
+        return
+    producer(out,row,plan,save)
+    after = inventory()
+    paths = {name for name, value in after.items() if before.get(name) != value}
+    paths.update(inherited.intersection(after))
+    removed = (removed | (before.keys() - after.keys())) - after.keys()
+    dest = tmp/'next-preparation'
+    dest.mkdir()
+    packed = dest/'delta.tar.zst'
+    write_delta(packed,paths)
+    for path in [*out.glob('prewarm-*-direct.log'),out/'generated-report-tools-after-prewarm.json']:
+        shutil.copyfile(path, dest/path.name)
+    record = dict(identity=identity,stage=phase,files=sorted(paths),removed=sorted(removed),
+                  sha256=disk_digest(packed),batches=row['direct_prewarm'],parked=row['parked_report_workspaces'])
+    (dest/'checkpoint.json').write_text(json.dumps(record,separators=(',',':'))+'\n')
+    print('Prepared macOS phase',phase,'batches',len(record['batches']),'delta bytes',packed.stat().st_size,flush=True)
+    raise SystemExit(0)
+
 """Stage verified public report ZIPs for the scoped producer's independent input check."""
 from collections import defaultdict
 from pathlib import Path
@@ -144,16 +286,35 @@ def produce_current_reports(out, row, plan, save, sample=False):
         chars += amount
     if not sample:
         assert [name for batch in batches for name in batch] == plan['targets'] and all(batches)
-    collected = []
+    collected = row.get('direct_prewarm', [])
     row['direct_prewarm'] = collected
     row['parked_report_workspaces'] = []
-    for i, batch in enumerate(batches):
+    phase = os.environ.get('HISTORY_PREPARE_PHASE')
+    begin, end = 0, len(batches)
+    if phase is not None:
+        assert os.uname().sysname in ('Darwin','Linux')
+        begin, end = int(phase)*len(batches)//8, (int(phase)+1)*len(batches)//8
+        assert len(collected) == begin
+    for i in range(begin,end):
+        batch = batches[i]
         with tempfile.TemporaryDirectory(dir=os.environ['RUNNER_TEMP']) as folder:
             cwd = Path(folder)
             targets = 'LEAN_TARGETS=' + ' '.join(sorted(set(batch)))
-            env = dict(os.environ, FULL_BUILD='0', LEAN_NUM_THREADS='1')
+            threads = min(4, os.cpu_count() or 1)
+            env = dict(os.environ, FULL_BUILD='0', LEAN_NUM_THREADS=str(threads))
             assert 'STRATALINT_SCOPED_REPORT_DRIVER' not in env
-            subprocess.run(['make','lean-report-prepare',targets],env=env,check=True)
+            prepare_log = out / f'prepare-{i}.log'
+            row['preparation'] = dict(phase=phase,batch=i,total=len(batch),threads=threads,completed=0)
+            save()
+            with prepare_log.open('w') as stream:
+                for start in range(0,len(batch),256):
+                    subset=batch[start:start+256]
+                    prepare_targets='LEAN_TARGETS='+' '.join(sorted(subset))
+                    print('Starting report prepare',i,start,len(subset),'workers',threads,flush=True)
+                    subprocess.run(['make','lean-report-prepare',prepare_targets],env=env,stdout=stream,stderr=subprocess.STDOUT,check=True)
+                    stream.flush()
+                    row['preparation']['completed']=start+len(subset)
+                    save()
             modes = ['direct', 'installed'] if sample else ['direct']
             tables = {}
             for driver in modes:
@@ -354,7 +515,10 @@ def prepare(out, row, save):
     assert provenance['transfers'] > 0 and provenance['project_oleans'] > 0, provenance
     provenance['report_candidates'] = stage_report_candidates(binary,plan,provenance)
     save()
-    produce_current_reports(out,row,plan,save)
+    if 'HISTORY_PREPARE_PHASE' in os.environ:
+        prepare_mac_reports(out,row,plan,save,produce_current_reports)
+    else:
+        produce_current_reports(out,row,plan,save)
     assert not any(Path(s).exists() for s in ('tools', 'Meta/tools-release.json', 'build/tools-releases'))
     assert not subprocess.check_output(['git','diff','--name-only','HEAD'])
 
