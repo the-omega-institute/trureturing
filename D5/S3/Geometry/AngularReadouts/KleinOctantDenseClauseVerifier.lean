@@ -67,12 +67,9 @@ private theorem word_kept (s : Clauses m n) (pos : Fin (m+1) → Bool)
   rw [←selected _ _ _ grid]
   simp only [permission,decide_eq_true_eq,read_bit]
 
-theorem reduction : ∃ A : Machine, ∀ {m n} (s : Clauses m n) (pos : Fin (m+1) → Bool),
-    (∀ i, 0<full (s i)) → (Nonempty (Solutions s pos) ↔
-      ∃ w, masked A (denBits m n) (permission s pos) w=true) := by
-  obtain ⟨A,correctA⟩ := correct
-  refine ⟨A,?_⟩
-  intro m n s pos ne
+theorem word_reduction (s : Clauses m n) (pos : Fin (m+1) → Bool) (ne : ∀ i, 0<full (s i)) :
+    Nonempty (Solutions s pos) ↔ ∃ w, admissible (denBits m n) w ∧
+      ∀ i j h, permission s pos i j h (w h (KleinOctantSynchronousRows.physical i j))=true := by
   rw [denBits_eq]
   constructor
   · rintro ⟨x⟩
@@ -82,13 +79,23 @@ theorem reduction : ∃ A : Machine, ∀ {m n} (s : Clauses m n) (pos : Fin (m+1
       rw [denom_value]
       exact ⟨f,hf,hg,eq⟩
     obtain ⟨w,hw,read⟩ := represented denom_pos _ gr
-    refine ⟨w,(mask_check ..).2 ⟨(correctA _ _ denom_pos).2 hw,(word_kept s pos w hw).2 ?_⟩⟩
+    refine ⟨w,hw,(word_kept s pos w hw).2 ?_⟩
     rw [read]
     exact a.property
-  · rintro ⟨w,h⟩
-    obtain ⟨pass,bits⟩ := (mask_check ..).1 h
-    have hw := (correctA _ _ denom_pos).1 pass
+  · rintro ⟨w,hw,bits⟩
     exact ⟨(correspond s pos ne).symm ⟨_,(word_kept s pos w hw).1 bits⟩⟩
+
+theorem reduction : ∃ A : Machine, ∀ {m n} (s : Clauses m n) (pos : Fin (m+1) → Bool),
+    (∀ i, 0<full (s i)) → (Nonempty (Solutions s pos) ↔
+      ∃ w, masked A (denBits m n) (permission s pos) w=true) := by
+  obtain ⟨A,correctA⟩ := correct
+  refine ⟨A,?_⟩
+  intro m n s pos ne
+  have hd : 0<readWord (denBits m n) := denBits_eq ▸ denom_pos
+  rw [word_reduction s pos ne]
+  apply exists_congr
+  intro w
+  rw [mask_check,correctA _ w hd]
 
 
 end D5.S3.Geometry.AngularReadouts.KleinOctantDenseClauseVerifier
