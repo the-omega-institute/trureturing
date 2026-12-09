@@ -904,4 +904,38 @@ theorem eight_exposure_address_counts (d : Fin 8) :
       (![8,14,12,10,8,6,4,2] : Fin 8 → ℕ) d := by
   fin_cases d <;> decide
 
+/-- Normalized exposure weights for the ordinary difference of two trigram labels. -/
+noncomputable def eightExposureWeight (k : ℕ) : ℝ :=
+  ((Finset.univ.filter fun p : Fin 8 × Fin 8 =>
+    p.1.val-p.2.val+(p.2.val-p.1.val)=k).card : ℝ) / 64
+
+/-- The equally spaced eight-exposure schedule from all ordered addresses is normalized,
+has nonnegative cosine score at every phase, and attains the sharp origin share. -/
+theorem eight_exposure_schedule_attains :
+    (∑ k ∈ Finset.range (7+1), eightExposureWeight k) = 1 ∧
+      (∀ θ, 0 ≤ commonLiftScore 7 eightExposureWeight θ) ∧
+      eightExposureWeight 0 = 1/8 := by
+  have counts (d : Fin 8) :
+      eightExposureWeight d.val = ((![8,14,12,10,8,6,4,2] : Fin 8 → ℕ) d : ℝ) / 64 := by
+    unfold eightExposureWeight
+    rw [eight_exposure_address_counts d]
+  have weights (k : ℕ) (hk : k < 8) :
+      eightExposureWeight k = ((![8,14,12,10,8,6,4,2] : Fin 8 → ℕ) ⟨k,hk⟩ : ℝ) / 64 :=
+    counts ⟨k,hk⟩
+  have w0 : eightExposureWeight 0 = 8/64 := by simpa using weights 0 (by decide)
+  have w1 : eightExposureWeight 1 = 14/64 := by simpa using weights 1 (by decide)
+  have w2 : eightExposureWeight 2 = 12/64 := by simpa using weights 2 (by decide)
+  have w3 : eightExposureWeight 3 = 10/64 := by simpa using weights 3 (by decide)
+  have w4 : eightExposureWeight 4 = 8/64 := by simpa using weights 4 (by decide)
+  have w5 : eightExposureWeight 5 = 6/64 := by simpa using weights 5 (by decide)
+  have w6 : eightExposureWeight 6 = 4/64 := by simpa using weights 6 (by decide)
+  have w7 : eightExposureWeight 7 = 2/64 := by simpa using weights 7 (by decide)
+  have mass : (∑ k ∈ Finset.range (7+1), eightExposureWeight k) = 1 := by
+    norm_num [Finset.sum_range_succ, w0, w1, w2, w3, w4, w5, w6, w7]
+  have origin : eightExposureWeight 0 = 1/8 := by rw [w0]; norm_num
+  refine ⟨mass, ?_, origin⟩
+  apply (common_lift_origin_equality 7 (by decide) eightExposureWeight mass (by norm_num; exact origin)).mpr
+  intro k lower upper
+  interval_cases k <;> norm_num [w1, w2, w3, w4, w5, w6, w7]
+
 end D5.S3.Geometry.UnitQuaternions.Holonomy.PositiveLagFrameDesign

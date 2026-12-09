@@ -91,8 +91,8 @@ internal sealed class PositiveLagFrameDesignDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The score sums the products of the weights a(k) and cos(k times the phase) "
                     + "from k=0 through n. The weights add to one and the score is nonnegative at every phase. "
-                    + "The n nonidentity roots of unity give each "
-                    + "positive harmonic mean minus one over n. Averaging the nonnegative readings gives the origin bound."))),
+                    + "When n is positive, the n nonidentity roots of unity give each "
+                    + "positive harmonic mean minus one over n. Averaging gives the bound. When n is zero, the whole mass is at the origin."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("common-lift-origin-equality"),
@@ -114,10 +114,18 @@ internal sealed class PositiveLagFrameDesignDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Use each ordered pair of labels from zero through seven once. "
                     + "The absolute difference schedules the reading. From difference zero through seven, "
-                    + "the counts are 8, 14, 12, 10, 8, 6, 4, 2. Dividing by 64 gives the bound-attaining weights.")),
-                    Paragraph(Text("[Chinese manuscript](https://github.com/the-omega-institute/trureturing-books/blob/550c329ac983ec3de18efa7090db6e02e5d8e243/books/omega-unification/zh/ch03-s04-s06-periodic-probes-and-rotation-axes.md?plain=1#L177) · "
-                        + "[English manuscript](https://github.com/the-omega-institute/trureturing-books/blob/550c329ac983ec3de18efa7090db6e02e5d8e243/books/omega-unification/en/ch03-s04-s06-periodic-probes-and-rotation-axes.md?plain=1#L177) · "
+                    + "the counts are 8, 14, 12, 10, 8, 6, 4, and 2.")),
+                    Paragraph(Text("[Chinese manuscript](https://github.com/the-omega-institute/trureturing-books/blob/550c329ac983ec3de18efa7090db6e02e5d8e243/books/omega-unification/zh/ch03-s04-s06-periodic-probes-and-rotation-axes.md?plain=1#L185) · "
+                        + "[English manuscript](https://github.com/the-omega-institute/trureturing-books/blob/550c329ac983ec3de18efa7090db6e02e5d8e243/books/omega-unification/en/ch03-s04-s06-periodic-probes-and-rotation-axes.md?plain=1#L185) · "
                         + "[Formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1556)"))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("common-lift-eight-exposures-attain"),
+                DeclarationHandle.Create(Module + "eight_exposure_schedule_attains"),
+                H("The eight-reading address schedule attains the sharp origin weight"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Give each ordered address equal probability and place its mass at the reading indexed by the absolute difference. "
+                    + "The exposure weights sum to one. The cosine score is nonnegative at every real phase, and the origin receives one eighth of the mass."))),
                 DescribeRole.Theorem),
             Paragraph(Text("[Chinese manuscript](https://github.com/the-omega-institute/trureturing-books/blob/abd4c37c2a4343e2aabe005f6f38c705138461e4/books/omega-unification/zh/appendix-g-octant-path-clock-readouts.md?plain=1#L143) · "
                 + "[English manuscript](https://github.com/the-omega-institute/trureturing-books/blob/abd4c37c2a4343e2aabe005f6f38c705138461e4/books/omega-unification/en/appendix-g-octant-path-clock-readouts.md?plain=1#L143) · "
