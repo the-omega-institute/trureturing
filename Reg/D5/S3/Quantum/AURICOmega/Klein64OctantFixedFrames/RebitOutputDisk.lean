@@ -129,14 +129,16 @@ private def rejected : Realization signature.{u} :=
 
 abbrev arena : Arena where
   signature := signature.{u}
-  Law model := ∀ {ι : Type u} [fi : Fintype ι] [Nonempty ι] [de : DecidableEq ι]
+  Law model := ∀ {ι : Type u} [fi : Fintype ι] [de : DecidableEq ι]
     (c : ℝ) {A : Frame ι} (_hA : A.IsSymm)
-    {a U : ℝ} (_ha : a ≠ 0) (_hdiag : ∀ i, A i i = a),
+    {a U : ℝ} (_hdiag : ∀ i, A i i = a),
     let slice (b : Fin 2) := A.submatrix (fun i => (b, i)) (fun i => (b, i))
     ∀ (_hcap : ∀ b, (slice b * slice b).trace ≤ U),
     let baseEnergy := (Fintype.card ι : ℝ) * a ^ 2
     let capEnergy := U - baseEnergy
     let cross := ∑ i, ∑ j, A (0, i) (1, j) ^ 2
+    ∀ (_hbase : Nonempty ι → c ≠ 0 → 0 < capEnergy →
+      0 < 2 * baseEnergy + c ^ 2 * (2 * cross)),
     let retained := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * (capEnergy + 2 * cross))
     let original := c ^ 2 * capEnergy / (2 * baseEnergy + c ^ 2 * capEnergy)
     let readout := model.readout () ⟨ι, fi, de, c⟩ A
@@ -163,7 +165,8 @@ private theorem rejected_law : ¬ arena.{u}.Law rejected := by
       ext i j
       simp [slice, Matrix.one_apply]
     simp [hs]
-  have hr := (h (ι := ι) 0 (A := 1) (a := 1) (U := 1) Matrix.isSymm_one one_ne_zero hdiag hcap).1
+  have hr := (h (ι := ι) 0 (A := 1) (a := 1) (U := 1) Matrix.isSymm_one hdiag hcap
+    (fun _ hc _ => (hc rfl).elim)).1
   norm_num [rejected, realize] at hr
 
 private theorem dependence : ObservationalDependence signature.{u} actual := by
@@ -210,11 +213,11 @@ def audit :
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitOutputDisk
     definition := none
-    coordinates := #[0, 4]
+    coordinates := #[0, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "value"]
-      stateBinder := 5
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "value"]
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

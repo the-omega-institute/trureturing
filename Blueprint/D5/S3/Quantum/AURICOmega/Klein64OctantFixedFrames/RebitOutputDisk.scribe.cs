@@ -40,13 +40,14 @@ internal sealed class RebitOutputDiskDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Take a symmetric real frame with two equally sized nonempty sectors and "
-                        + "constant nonzero diagonal a. Suppose U bounds the trace of the square of "
+                        "Take a symmetric real frame with two equally sized finite sectors and "
+                        + "constant diagonal a. Suppose U bounds the trace of the square of "
                         + "either diagonal block. Let D be the sum of the squared diagonal entries "
                         + "in one sector, K = U − D, and e the sum of squares in the upper cross block. "
                         + "The sector cap gives K ≥ 0 because each sector trace is D plus the sum "
-                        + "of its squared off-diagonal entries. The absolute Z output after retention "
-                        + "c and normalized squaring is at most "
+                        + "of its squared off-diagonal entries. For nonempty sectors with c nonzero "
+                        + "and K positive, require 2D + 2c²e > 0. The absolute Z output after "
+                        + "retention c and normalized squaring is at most "
                         + "c²K/(2D+c²(K+2e)). This quantity is at most the radius obtained by setting e to zero.")),
                     Paragraph(Text(
                         "The two radii agree exactly when c = 0, K = 0, or the upper cross block "
@@ -60,15 +61,38 @@ internal sealed class RebitOutputDiskDocument : IScribeDocumentDefinition
                         + "and saturation in the second gives the negative endpoint. Equality at the "
                         + "radius calculated with e set to zero also requires the cross block to vanish.")),
                     Paragraph(Text(
-                        "Symmetry makes the two cross blocks transposes, so their contributions to "
+                        "In the nonempty positive-radius case, the trace of the squared retained "
+                        + "matrix is at least 2D + 2c²e. Either a nonzero diagonal or positive "
+                        + "cross energy gives the required positivity. At zero retention the two "
+                        + "diagonal contributions to the Z numerator match. At zero cap energy both "
+                        + "sector off-diagonal energies vanish, so the numerator is again zero. "
+                        + "These two conclusions use Lean real division at zero trace as well.")),
+                    Paragraph(Text(
+                        "With empty sectors "
+                        + "the sums and the Z readout are zero, K = U, and each radius is c²U/(c²U). "
+                        + "Lean real division gives zero when c = 0 or U = 0, and one otherwise. "
+                        + "At radius one, neither sector trace reaches U and neither signed endpoint is attained.")),
+                    Paragraph(Text(
+                        "The following examples use exact rational arithmetic. Symmetry makes the "
+                        + "two cross blocks transposes, so their contributions to "
                         + "the trace add as 2e. With diagonal blocks the all-ones 2 by 2 matrix and I₂, "
                         + "upper cross block diag(1, 0), and lower cross block zero, c = 1 and U = 4 "
                         + "give Z = 1/3 while the proposed bound gives 1/4.")),
                     Paragraph(Text(
-                        "A nonzero common diagonal makes D positive. At a = 0, take the two diagonal "
+                        "The positive denominator contribution is needed for saturation. At a = 0, take the two diagonal "
                         + "blocks to be the 2 by 2 exchange matrix and the zero matrix, with both cross "
                         + "blocks zero. With c = 1 and U = 3 the Z output and radius are both 1, "
-                        + "while the first sector has trace of the square 2."))),
+                        + "while the first sector has trace of the square 2.")),
+                    Paragraph(Text(
+                        "The common diagonal gives both sectors the same baseline D, which cancels "
+                        + "in the numerator. With singleton sectors and A = diag(1, 0), the choices "
+                        + "a = U = 1 and c = 0 satisfy both trace caps but give Z = 1 with both radii zero.")),
+                    Paragraph(Text(
+                        "The two caps bound the off-diagonal energy in each sector by K. With "
+                        + "diagonal blocks J₂ and I₂, where J₂ has all entries one, and zero cross "
+                        + "blocks, a = c = 1 and U = 2 satisfy only the second cap. "
+                        + "The trace of the first block squared is 4 and Z = 1/3 with both radii zero. "
+                        + "Swapping sectors gives Z = −1/3 when only the first cap holds."))),
                 DescribeRole.Theorem)),
         []));
 }
