@@ -13,7 +13,7 @@ internal sealed class TetrahedralLimitDocument : IScribeDocumentDefinition
             DescribeId.Create("unbounded-child-tetrahedral-limit"),
             DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/TetrahedralLimit.tetrahedral_limit"),
             H("One child level realizes the tetrahedral limit"),
-            StatementSource.FromAuthor(Disp(Call("attainableWithChildLevels", DefinitionDsl.Id("p∞"), Num(1)))),
+            StatementSource.FromAuthor(Disp(Call("attainableWithChildLevels", DefinitionDsl.Id("pLimit"), Num(1)))),
             AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text("The limiting factors are the four tetrahedral Bloch projectors and their complements."))),
             DescribeRole.Theorem))));
