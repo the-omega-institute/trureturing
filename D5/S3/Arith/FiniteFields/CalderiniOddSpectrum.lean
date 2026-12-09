@@ -290,19 +290,12 @@ private theorem roots_diagonal {m : ℕ} (hm : Odd m) {c s : F} :
   · rintro ⟨⟨hs, ht⟩, h⟩
     exact ⟨hs, ht, Or.inr (by rw [h, CharTwo.add_self_eq_zero])⟩
 
-omit [Fintype F] [DecidableEq F] in
-private theorem sq_inj : Function.Injective (fun x : F => x ^ 2) := by
-  intro x y h
-  have hs : (x - y) ^ 2 = 0 := by
-    change x ^ 2 = y ^ 2 at h
-    linear_combination h + (y ^ 2 - x * y) * (CharTwo.two_eq_zero (R := F))
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp (by simpa only [pow_two] using hs))
-
 private theorem roots_diagonal_card_le {m : ℕ} (hm : Odd m) (c : F) :
     (roots m c c).card ≤ 1 := by
   apply card_le_one.mpr
   intro u hu v hv
-  exact sq_inj (((roots_diagonal hm).mp hu).2.trans ((roots_diagonal hm).mp hv).2.symm)
+  exact CharTwo.sq_injective
+    (((roots_diagonal hm).mp hu).2.trans ((roots_diagonal hm).mp hv).2.symm)
 
 -- Two distinct trace-zero roots force the third root and both coefficients.
 private def thirdRoot (u v : F) := 1 + u + v

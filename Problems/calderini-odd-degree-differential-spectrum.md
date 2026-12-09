@@ -2,7 +2,7 @@
 slug: calderini-odd-degree-differential-spectrum
 bibkey: calderini2026quinticinverse
 doi: 10.48550/arXiv.2612.04615
-url: https://arxiv.org/html/2612.04615v1#S8.Thmtheorem10
+url: https://arxiv.org/abs/2612.04615v1
 triage: theorem
 motivation_gids:
   - D5/S3/Arith/FiniteFields/CalderiniOddSpectrum.result
@@ -61,6 +61,12 @@ It derives characteristic two from the field cardinality and uses
 ## Triage
 
 The spectrum statement covers the full quantifier range in Remark 8.10.
+The bijection constructs one four-element fiber for each nonzero trace-zero
+element and one for each unordered pair of distinct such elements. There are
+$h=2^{m-1}-1$ nonzero trace-zero elements, so $\omega_4=h+\binom{h}{2}>0$
+for every odd $m\ge 3$. Thus differential uniformity is exactly $4$ in this
+range.
+
 The question about nonlinearity is a separate part of question (5).
 
 ## ASSUMED-UNVERIFIED
