@@ -6,9 +6,9 @@ Joint pointer readout has an exact optimal guessing contrast.
 
 **Theorem 1.1 (The transverse coordinate determines the optimal contrast).**
 
-Lean statement: `D5/S3/Quantum/Measurement/CoherentPointerJointGuess.coherent_pointer_joint_guess`
+Lean statement: `D5/S3/Quantum/Measurement/Bloch/CoherentPointerJointGuess.coherent_pointer_joint_guess`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/CoherentPointerJointGuess.coherent_pointer_joint_guess` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Bloch/CoherentPointerJointGuess.coherent_pointer_joint_guess` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -22,4 +22,4 @@ If the maximum is positive, attaining it fixes the second guess component, the o
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Measurement/CoherentPointerJointGuess.coherent_pointer_joint_guess`
+- Truth anchor: `D5/S3/Quantum/Measurement/Bloch/CoherentPointerJointGuess.coherent_pointer_joint_guess`

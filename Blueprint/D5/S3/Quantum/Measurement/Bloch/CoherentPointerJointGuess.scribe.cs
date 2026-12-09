@@ -4,7 +4,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Measurement;
 
 internal sealed class CoherentPointerJointGuessDocument : IScribeDocumentDefinition
 {
-    private const string Gid = "D5/S3/Quantum/Measurement/CoherentPointerJointGuess";
+    private const string Gid = "D5/S3/Quantum/Measurement/Bloch/CoherentPointerJointGuess";
     private const string Digest = "Joint pointer readout has an exact optimal guessing contrast.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(

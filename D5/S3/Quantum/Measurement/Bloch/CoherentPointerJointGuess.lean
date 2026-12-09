@@ -1,4 +1,4 @@
-/- GID: D5/S3/Quantum/Measurement/CoherentPointerJointGuess
+/- GID: D5/S3/Quantum/Measurement/Bloch/CoherentPointerJointGuess
    generality: G
    mirror-B: D5/B/S3/Quantum/Measurement/CoherentPointerJointGuess
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)

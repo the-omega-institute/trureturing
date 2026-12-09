@@ -1,4 +1,4 @@
-import D5.S3.Quantum.Measurement.CoherentPointerJointGuess
+import D5.S3.Quantum.Measurement.Bloch.CoherentPointerJointGuess
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 
@@ -11,7 +11,7 @@ open LeanInformationAudit
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Reg.D5.S3.Quantum.Measurement.CoherentPointerJointGuess
+namespace Reg.D5.S3.Quantum.Measurement.Bloch.CoherentPointerJointGuess
 
 noncomputable section
 
@@ -54,7 +54,7 @@ def source : Registration arena (type_of% @coherent_pointer_joint_guess) where
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@coherent_pointer_joint_guess) (Realization signature) Unit Unit where
   unitName := `CoherentPointerJointGuess.coherent_pointer_joint_guess.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Measurement.CoherentPointerJointGuess.source
+  realizationName := `Reg.D5.S3.Quantum.Measurement.Bloch.CoherentPointerJointGuess.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -71,7 +71,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Measurement.CoherentPointerJointGuess
+    owner := `D5.S3.Quantum.Measurement.Bloch.CoherentPointerJointGuess
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -86,4 +86,4 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end
 
-end Reg.D5.S3.Quantum.Measurement.CoherentPointerJointGuess
+end Reg.D5.S3.Quantum.Measurement.Bloch.CoherentPointerJointGuess
