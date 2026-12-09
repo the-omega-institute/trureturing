@@ -74,7 +74,7 @@ private theorem fileBits_ok (f : Matrix c n) :
     · rw [ite_eq_left h,ih]; simp only [h,true_and]
     · rw [ite_eq_right h]; simp only [h,false_and,Bool.false_eq_true]
 
-private theorem splitBits {a b : ℕ} {α : Type} (f : Fin (a*b) → α) :
+theorem splitBits {a b : ℕ} {α : Type} (f : Fin (a*b) → α) :
     List.ofFn f=(List.ofFn fun i : Fin a => List.ofFn fun j : Fin b => f (finProdFinEquiv (i,j))).flatten := by
   rw [List.ofFn_mul f]
   congr 1
