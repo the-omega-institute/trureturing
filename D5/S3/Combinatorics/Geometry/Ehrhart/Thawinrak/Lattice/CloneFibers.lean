@@ -110,4 +110,3 @@ theorem squarefreeHall_card (r : L → R → Prop) (y : L → ℕ) (total : ℕ)
     card_univ, Fintype.card_fin]
 
 end ThawinrakLatticeCount
-

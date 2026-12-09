@@ -180,5 +180,3 @@ noncomputable def hallEmbeddingSquarefreeTrees (q : C → R → Prop)
   exact Subtype.ext (eq_of_same_forest (hf x).1.1 (hf y).1.1 (hf x).2.choose.isAcyclic hs).2
 
 end ThawinrakSquarefree
-
-

@@ -9,6 +9,8 @@
 import D5.S3.Combinatorics.Geometry.Ehrhart.Thawinrak.Cycles.CycleIndex
 import D5.S3.Combinatorics.Geometry.Ehrhart.Thawinrak.Cycles.FixedDemand
 
+import Mathlib.Combinatorics.Hall.Finite
+
 set_option autoImplicit false
 
 namespace ThawinrakCycles
@@ -64,33 +66,17 @@ noncomputable def assembledSum (r : P → ℕ) (k v : A → ℕ) (ell n : ℕ) :
   ∑ _a : Assignments (blockSize r k ell) n,
     ∑ σ : ∀ l, BlockPerm r k ell l, ∏ l, blockWeight r k v ell l (σ l)
 
-/-- The registered fixed-demand product, conditional on the source cycle expansions.
-The d demand at a principal label is r+1. Inactive principal labels are absent from P. -/
-theorem assembledSum_source (r : P → ℕ) (k v : A → ℕ) (ell n : ℕ)
-    (hn : (∑ l, blockSize r k ell l) = n)
-    (hR : ∀ x : P, (∑ ρ : Perm (Fin (r x)), cycleWeight geom (cycleLengths ρ)) =
-      C ((r x).factorial : ℚ) * sourceR (r x))
-    (hS : ∀ j : A, auxiliarySum (k j) (v j) = C ((k j).factorial : ℚ) * sourceS (k j) (v j)) :
-    assembledSum r k v ell n =
-      C (n.factorial : ℚ) * (∏ x, sourceT (r x)) * ∏ j, sourceS (k j) (v j) := by
-  have hfac (m : ℕ) : ((m.factorial : ℚ[X])) = C (m.factorial : ℚ) := by simp
-  have hfactor (l : BlockLabel P A) :
-      (∑ σ : BlockPerm r k ell l, blockWeight r k v ell l σ) =
-        ((blockSize r k ell l).factorial : ℚ[X]) * sourceFactor r k v l := by
-    rcases l with _ | (x | j)
-    · change (∑ _σ : Perm (Fin ell), (1 : ℚ[X])) = _
-      simp [blockSize, sourceFactor, Fintype.card_perm]
-    · change principalSum (r x) = _
-      rw [principalSum_sourceT_of_cycleExpansion (r x) (hR x)]
-      simp only [blockSize, sourceFactor, hfac]
-    · change auxiliarySum (k j) (v j) = _
-      simpa only [blockSize, sourceFactor, hfac] using hS j
-  rw [assembledSum, fixed_demand_weighted_product _ _ hn _ _ _ hfactor, hfac,
-    Fintype.prod_option, Fintype.prod_sum_type]
-  simp [sourceFactor, mul_assoc]
-
 end
 end
 
+end ThawinrakCycles
+
+namespace ThawinrakCycles
+
+open Equiv Finset
+open scoped BigOperators
+
+def DemandHall {L R : Type*} [DecidableEq R] (N : L → Finset R) (k : L → ℕ) : Prop :=
+  ∀ J : Finset L, (∑ j ∈ J, k j) ≤ (J.biUnion N).card
 
 end ThawinrakCycles

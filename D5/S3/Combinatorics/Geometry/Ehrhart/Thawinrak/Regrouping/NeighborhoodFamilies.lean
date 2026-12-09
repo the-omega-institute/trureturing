@@ -44,22 +44,6 @@ theorem antichain_diagonal (aux : A → Finset R) : Diagonal (antichainRows aux)
     change _ ∈ ({i} : Finset R) at hx
     exact mem_singleton.mp hx ▸ hi
 
-omit [Fintype R] in
-theorem antichain_support_empty (aux : A → Finset R) (H : Finset R)
-    (q : Inside H ⊕ A → ℕ) (hh : DemandHall (residual (antichainRows aux) H) q)
-    (hp : Positive q) : H = ∅ := by
-  apply eq_empty_iff_forall_notMem.mpr
-  intro i hi
-  let j : Inside H := ⟨i, hi⟩
-  have he : residual (antichainRows aux) H (.inl j) = ∅ := by
-    ext x
-    change x ∈ ({i} : Finset R).subtype (· ∉ H) ↔ _
-    have hn : x.val ≠ i := fun he => x.2 (he.symm ▸ hi)
-    simp [hn]
-  have hh' := hh {Sum.inl j}
-  simp only [sum_singleton, singleton_biUnion, he, card_empty] at hh'
-  exact (Nat.not_lt_of_ge hh') (hp j)
-
 end Instances
 
 end ThawinrakRegroup

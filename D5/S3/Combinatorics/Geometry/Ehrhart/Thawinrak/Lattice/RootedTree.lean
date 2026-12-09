@@ -159,4 +159,3 @@ theorem baseFlow_col (hT : (graph P).IsTree) (j : R) :
   · simp [hd.2.2]
 
 end ThawinrakSquarefree
-

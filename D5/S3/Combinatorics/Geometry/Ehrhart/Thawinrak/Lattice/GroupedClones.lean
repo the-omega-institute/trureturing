@@ -96,47 +96,4 @@ def groupedSquarefreeDemands (r : L → R → Prop) (y : L → ℕ) :
     (fun j c => withFillers (cloneRel r y) c j) (Fintype.card R)
   exact (Equiv.subtypeSubtypeEquivSubtypeInter _ _).trans e.symm
 
-/-- The enlarged weak Hall index used in Equation (14). The original
-coordinates are on the left summand and the filler bits on the right. -/
-abbrev FillerIndex (r : L → R → Prop) := TotalHall (withFillers r) (Fintype.card R)
-
-theorem fillerIndex_bit {r : L → R → Prop} (a : FillerIndex r) (j : R) :
-    a.1.1 (.inr j) ≤ 1 := by
-  classical
-  have h := a.1.2 {Sum.inr j}
-  have he : neighbors (fun k i => withFillers r i k) {Sum.inr j} = {j} := by
-    ext k
-    simp [withFillers, eq_comm]
-  simpa [he] using h
-
-private noncomputable def fillerSlotsEquivUnit (k : ℕ) (hk : k ≤ 1) :
-    ↥((univ : Finset (Fin 1)).powersetCard k) ≃ PUnit.{1} := by
-  have hcard : Fintype.card ↥((univ : Finset (Fin 1)).powersetCard k) = 1 := by
-    rw [Fintype.card_coe, card_powersetCard, card_univ, Fintype.card_fin]
-    rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl <;> decide
-  let h := Fintype.card_eq_one_iff.mp hcard
-  exact ⟨fun _ => PUnit.unit, fun _ => h.choose, fun x => (h.choose_spec x).symm, fun x => Subsingleton.elim _ x⟩
-
-/-- A fiber retains exactly the chosen copy subset for each original label. -/
-noncomputable def groupedFiberEquiv (r : L → R → Prop) (y : L → ℕ) :
-    SquarefreeHall (withFillers (cloneRel r y)) ≃
-      Σ a : FillerIndex r, ∀ i : L, ↥((univ : Finset (Fin (y i))).powersetCard (a.1.1 (.inl i))) :=
-  (groupedSquarefreeDemands r y).trans <|
-    (squarefreeHallEquivSubsets (withFillers r) (fillerWeights y) (Fintype.card R)).trans <|
-      Equiv.sigmaCongrRight fun a =>
-        (Equiv.sumPiEquivProdPi _).trans <|
-          (Equiv.prodCongr (Equiv.refl _)
-            ((Equiv.piCongrRight fun j => fillerSlotsEquivUnit _ (fillerIndex_bit a j)).trans
-              (Equiv.ofUnique _ PUnit.{1}))).trans (Equiv.prodPUnit _)
-
-theorem groupedFiber_card (r : L → R → Prop) (y : L → ℕ) :
-    letI := fintypeTotalHall (withFillers r) (Fintype.card R)
-    Nat.card (SquarefreeHall (withFillers (cloneRel r y))) =
-      ∑ a : FillerIndex r, ∏ i : L, Nat.choose (y i) (a.1.1 (.inl i)) := by
-  let := fintypeTotalHall (withFillers r) (Fintype.card R)
-  rw [Nat.card_congr (groupedFiberEquiv r y), Nat.card_sigma]
-  simp only [Nat.card_pi, Nat.card_eq_fintype_card, Fintype.card_coe, card_powersetCard,
-    card_univ, Fintype.card_fin]
-
 end ThawinrakLatticeCount
-

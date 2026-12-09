@@ -6,7 +6,10 @@
    utility: none
    digest: Principal Factors for the decorated-permutation Ehrhart coefficient formula. -/
 
-import D5.S3.Combinatorics.Geometry.Ehrhart.Thawinrak.Cycles.CyclePolynomials
+import D5.S3.Combinatorics.Geometry.Ehrhart.Thawinrak.Cycles.AnchoredPermutations
+import Mathlib.Algebra.Polynomial.Basic
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic.FieldSimp
 
@@ -16,6 +19,17 @@ namespace ThawinrakCycles
 
 open Equiv Equiv.Perm Finset Polynomial
 open scoped BigOperators
+
+noncomputable def geom (n : ℕ) : ℚ[X] := ∑ j ∈ range (n + 1), X ^ j
+
+noncomputable def principalSum (r : ℕ) : ℚ[X] :=
+  ∑ σ : Anchored r, X * cycleWeight geom (remainingLengths σ)
+
+noncomputable def phi (a : ℕ) : ℚ[X] :=
+  C ((a.factorial : ℚ)⁻¹) * ∏ i ∈ range a, (1 - C (i : ℚ) * (1 - X))
+
+noncomputable def sourceT (r : ℕ) : ℚ[X] :=
+  ∑ s ∈ range (r + 1), C (r.choose s : ℚ) * phi (s + 2)
 
 /-- Source arXiv:2612.13314v1, equation (34). -/
 noncomputable def sourceR (r : ℕ) : ℚ[X] :=
@@ -77,21 +91,5 @@ theorem sourceT_mul (r : ℕ) : C ((r : ℚ) + 2) * sourceT r = X * sourceR r :=
       intro s _
       dsimp [A, B]
       rw [mul_left_comm X, step, mul_add]
-
-/-- This isolates the application of the permutation expansion (38). -/
-theorem principalSum_sourceT_of_cycleExpansion (r : ℕ)
-    (hR : (∑ ρ : Perm (Fin r), cycleWeight geom (cycleLengths ρ)) =
-      C (r.factorial : ℚ) * sourceR r) :
-    principalSum r = C ((r + 2).factorial : ℚ) * sourceT r := by
-  unfold principalSum
-  rw [anchored_weighted_sum, hR, Nat.factorial_succ, Nat.factorial_succ, Nat.cast_mul,
-    Nat.cast_mul, Nat.cast_add, Nat.cast_add, map_mul, map_mul]
-  norm_num only [Nat.cast_one]
-  rw [show (r : ℚ) + 1 + 1 = (r : ℚ) + 2 by ring]
-  rw [show (↑r + 1 : ℚ[X]) = C ((r : ℚ) + 1) by simp]
-  calc
-    _ = (C ((r : ℚ) + 1) * C (r.factorial : ℚ)) * (X * sourceR r) := by ring
-    _ = _ := by rw [← sourceT_mul r]; ring
-
 
 end ThawinrakCycles

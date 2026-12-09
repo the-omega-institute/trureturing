@@ -53,9 +53,6 @@ theorem hallEmbedding_right_inv (T : SquarefreeTrees q) :
   change (0 < f e) = T.1.1 e
   rw [← support_adj_edge, hs, graph_adj_edge]
 
-theorem hallEmbedding_surjective : Function.Surjective (hallEmbeddingSquarefreeTrees q) :=
-  fun T => ⟨treeHall q T, hallEmbedding_right_inv q T⟩
-
 /-- Left inversion uses the unique recovery already proved by the embedding. -/
 noncomputable def hallEquivSquarefreeTrees : HallDemands q ≃ SquarefreeTrees q where
   toFun := hallEmbeddingSquarefreeTrees q
@@ -65,4 +62,3 @@ noncomputable def hallEquivSquarefreeTrees : HallDemands q ≃ SquarefreeTrees q
   right_inv := hallEmbedding_right_inv q
 
 end ThawinrakSquarefree
-

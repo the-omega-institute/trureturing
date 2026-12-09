@@ -69,10 +69,21 @@ theorem postnikov13 : Postnikov13 := by
       rw [← Finset.sum_subtype (univ.filter (fun k : Grid L (Fintype.card R) =>
         DemandHall N (values k))) (by simp) f, sum_filter]
 
-open D5.S3.Combinatorics.Geometry.Ehrhart.SimplexHeightGroup (ehrhart) in
-theorem graphPolytope_eq13 {n : ℕ} {A : Type} [Fintype A] [DecidableEq A]
-    (N : Fin n ⊕ A → Finset (Fin n)) (v : A → ℕ) (t : ℕ) :
-    ehrhart (graphPolytope N v) t = multiSum N (dilatedWeights v t) :=
-  (actual_ehrhart N v t).trans (postnikov13 N (dilatedWeights v t))
+end ThawinrakRegroup
+
+set_option autoImplicit false
+
+open Finset MatrixEhrhartZeta ThawinrakLatticeCount
+open ThawinrakLatticeCount (weightedHallEquivClones)
+
+namespace ThawinrakRegroup
+
+variable {L R : Type*} [Fintype L] [Fintype R] [DecidableEq R]
+
+/-- The right demand vectors on the labeled copies, before adding roots. -/
+noncomputable def capacityEquivClonedHall (N : L → Finset R) (y : L → ℕ) :
+    {x : R → ℕ // Capacity N y x} ≃
+      HallDemands (cloneRel (fun i j => j ∈ N i) y) :=
+  (capacityEquivWeightedHall N y).trans (weightedHallEquivClones _ y)
 
 end ThawinrakRegroup

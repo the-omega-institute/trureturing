@@ -237,5 +237,4 @@ theorem principal_series_identity (w : ℚ) :
     simp only [Nat.cast_one, one_mul, pow_succ', ← mul_sum]
   rw [hs, principal_euler_exp]
 
-
 end ThawinrakCycles

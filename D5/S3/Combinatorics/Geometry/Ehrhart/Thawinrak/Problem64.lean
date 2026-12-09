@@ -4,10 +4,16 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
-   digest: Problem64 for the decorated-permutation Ehrhart coefficient formula. -/
+   digest: The factorial-scaled magic coefficients count decorated permutations in three families of Minkowski sums. -/
 
-import D5.S3.Combinatorics.Geometry.Ehrhart.Thawinrak.Regrouping.SquarefreeAggregation
-import D5.S3.Combinatorics.Geometry.Ehrhart.Thawinrak.Regrouping.ClonedCapacity
+/-
+proof_shape: content
+admission_basis: open-problem-resolution (#42212, Proved)
+Source: Thawinrak, arXiv:2612.13314v1, Problem 6.4.
+-/
+
+import D5.S3.Combinatorics.Geometry.Ehrhart.Thawinrak.Regrouping.SquarefreeCount
+import D5.S3.Combinatorics.Geometry.Ehrhart.Thawinrak.Regrouping.WeightedLatticeCount
 import D5.S3.Combinatorics.Geometry.Ehrhart.Thawinrak.Regrouping.SourceFamilies
 import D5.S3.Combinatorics.Geometry.Ehrhart.Thawinrak.Lattice.GroupedClones
 

@@ -80,4 +80,3 @@ theorem eq_of_same_forest {x y : R → ℕ} {f g : Flow (augmented q)}
   omega
 
 end ThawinrakSquarefree
-

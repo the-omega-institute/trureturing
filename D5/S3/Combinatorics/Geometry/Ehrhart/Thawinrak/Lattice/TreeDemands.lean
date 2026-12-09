@@ -117,4 +117,3 @@ noncomputable def squarefreeTreesEquivDemands : SquarefreeTrees q ≃ Squarefree
     exact forall_congr' fun u => by omega
 
 end ThawinrakSquarefree
-

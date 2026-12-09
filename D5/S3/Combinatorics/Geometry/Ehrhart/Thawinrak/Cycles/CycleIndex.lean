@@ -106,7 +106,6 @@ private theorem card_partition_mul {c : ℕ} (p : Nat.Partition c) :
   rw [hden]
   exact hcard
 
-
 private theorem fullCyclePartition_lengths {c : ℕ} (σ : Perm (Fin c)) :
     (fullCyclePartition σ).parts = cycleLengths σ := by
   rw [fullCyclePartition_parts, cycleLengths_eq]
@@ -148,24 +147,5 @@ noncomputable def auxiliaryWeight (v r : ℕ) : ℚ[X] :=
 
 noncomputable def auxiliarySum (c v : ℕ) : ℚ[X] :=
   ∑ σ : Perm (Fin c), cycleWeight (auxiliaryWeight v) (cycleLengths σ)
-
-theorem auxiliarySum_zero_size (v : ℕ) : auxiliarySum 0 v = 1 := by
-  unfold auxiliarySum
-  have h (σ : Perm (Fin 0)) : σ = 1 := Subsingleton.elim _ _
-  simp [h, cycleWeight, cycleLengths_eq]
-
-theorem auxiliarySum_zero_weight (c : ℕ) (hc : 0 < c) : auxiliarySum c 0 = 0 := by
-  unfold auxiliarySum
-  apply sum_eq_zero
-  intro σ _
-  have hlength : (cycleLengths σ).sum = c := by
-    simpa only [cycleLengths, Fintype.card_fin] using σ.partition.parts_sum
-  have hne : cycleLengths σ ≠ 0 := by
-    intro h
-    simp [h] at hlength
-    omega
-  obtain ⟨i, hi⟩ := Multiset.exists_mem_of_ne_zero hne
-  exact Multiset.prod_eq_zero (Multiset.mem_map.mpr ⟨i, hi, by simp [auxiliaryWeight]⟩)
-
 
 end ThawinrakCycles

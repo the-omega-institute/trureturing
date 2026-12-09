@@ -93,16 +93,4 @@ theorem magicExpansion_injective (n : ℕ) {p q : ℚ[X]}
   rw [eval_magicExpansion n p hp _ ht, eval_magicExpansion n q hq _ ht] at ht'
   exact mul_left_cancel₀ (pow_ne_zero _ ht) ht'
 
-theorem decorationSum_coeff (N : R ⊕ A → Finset R) (hN : Diagonal N) (v : A → ℕ)
-    (postnikov13 : Postnikov13) (postnikov14 : Postnikov14)
-    (p : ℚ[X]) (hp : p.natDegree ≤ Fintype.card R)
-    (hmagic : ehrhartPolynomial N v = magicExpansion (Fintype.card R) p)
-    (i : ℕ) :
-    (decorationSum N v).coeff i = ((Fintype.card R).factorial : ℚ) * p.coeff i := by
-  have he := rawMagic_eq_final N hN v postnikov13 postnikov14
-  have hq : (finalMagic N v).natDegree ≤ Fintype.card R := he ▸ rawMagic_degree N v
-  have hmatch := magicExpansion_injective (Fintype.card R) hq hp
-    ((ehrhart_eq_regrouped_expansion N hN v postnikov13 postnikov14).symm.trans hmagic)
-  rw [decorationSum_eq_final, hmatch, coeff_C_mul]
-
 end ThawinrakRegroup

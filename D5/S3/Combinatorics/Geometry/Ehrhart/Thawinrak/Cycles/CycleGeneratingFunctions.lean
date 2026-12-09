@@ -6,7 +6,8 @@
    utility: none
    digest: Cycle Generating Functions for the decorated-permutation Ehrhart coefficient formula. -/
 
-import D5.S3.Combinatorics.Geometry.Ehrhart.Thawinrak.Cycles.AuxiliaryFactors
+import D5.S3.Combinatorics.Geometry.Ehrhart.Thawinrak.Cycles.DemandAssembly
+import Mathlib.RingTheory.PowerSeries.Exp
 import Mathlib.RingTheory.PowerSeries.Trunc
 
 set_option autoImplicit false
@@ -69,7 +70,6 @@ private theorem expSeries_constant {h : PowerSeries ℚ} (hh : constantCoeff h =
 private theorem expSeries_derivative {h : PowerSeries ℚ} (hh : constantCoeff h = 0) :
     derivative ((PowerSeries.subst h (exp ℚ))) = (PowerSeries.subst h (exp ℚ)) * derivative h := by
   rw [derivative_subst (.of_constantCoeff_zero hh), derivative_exp]
-
 
 private theorem first_order_unique {f g a : PowerSeries ℚ}
     (hf0 : constantCoeff f = 1) (hg0 : constantCoeff g = 1)
@@ -220,7 +220,6 @@ private theorem coeff_exp_partition (a : ℕ → ℚ) (ha : a 0 = 0) (c : ℕ) :
           change _ = a i ^ (p.parts.count i * i / i) / ((p.parts.count i * i / i).factorial : ℚ)
           rw [Nat.mul_div_cancel _ (Nat.pos_of_ne_zero (hs i hi))]
 
-
 open Polynomial (evalRingHom)
 
 private theorem partitionTerm_weight (f : ℕ → ℚ) {c : ℕ} (p : Nat.Partition c) :
@@ -320,6 +319,5 @@ theorem assembledSum_egf {P A : Type*} [Fintype P] [DecidableEq P]
   simp only [map_sum, map_prod]
   exact fixed_demand_weighted_product (blockSize r k ell) n hn (BlockPerm r k ell)
     (fun l d => (blockWeight r k v ell l d).eval w) (seriesFactor r k v w) (blockWeight_egf r k v ell w)
-
 
 end ThawinrakCycles

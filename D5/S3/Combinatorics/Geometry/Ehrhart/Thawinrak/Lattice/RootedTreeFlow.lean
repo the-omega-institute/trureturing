@@ -173,4 +173,3 @@ theorem treeFlow_feasible {q : C → R → Prop} {P : Edge (augmented q) → Pro
     · exact treeFlow_col hT j
 
 end ThawinrakSquarefree
-

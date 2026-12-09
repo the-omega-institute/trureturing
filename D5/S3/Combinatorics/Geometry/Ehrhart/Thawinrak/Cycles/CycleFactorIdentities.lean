@@ -127,12 +127,6 @@ theorem principal_sourceT_coeff (n : ℕ) (w : ℚ) :
   rw [div_mul_eq_mul_div]
   exact (eq_div_iff hn).mpr (by simpa only [mul_comm (Polynomial.eval w (sourceT n))] using h)
 
-theorem auxiliarySum_sourceS (n v : ℕ) :
-    auxiliarySum n v = Polynomial.C (n.factorial : ℚ) * sourceS n v := by
-  apply Polynomial.funext
-  intro w
-  simp only [Polynomial.eval_mul, Polynomial.eval_C, auxiliary_cycle_egf, auxiliary_source_coeff]
-
 theorem assembledSum_source_unconditional {P A : Type*} [Fintype P] [DecidableEq P]
     [Fintype A] [DecidableEq A] (r : P → ℕ) (k v : A → ℕ) (ell n : ℕ)
     (hn : (∑ l, blockSize r k ell l) = n) :
@@ -152,6 +146,5 @@ theorem assembledSum_source_unconditional {P A : Type*} [Fintype P] [DecidableEq
   change _ = Polynomial.evalRingHom w _
   simp only [sourceFactor, map_mul, map_prod, Polynomial.coe_evalRingHom,
     Polynomial.eval_one, Polynomial.eval_C, one_mul, mul_assoc]
-
 
 end ThawinrakCycles

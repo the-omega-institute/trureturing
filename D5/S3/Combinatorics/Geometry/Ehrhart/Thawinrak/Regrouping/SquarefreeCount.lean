@@ -114,3 +114,18 @@ def SquarefreeActualCount : Prop :=
     Nat.card {x : V → ℕ // Capacity N y x} = Nat.card (SquarefreeClonedHall N y)
 
 end ThawinrakRegroup
+
+set_option autoImplicit false
+
+namespace ThawinrakRegroup
+
+/-- Complete the polynomial input from the rooted count and finite binomial aggregation. -/
+theorem postnikov14_of_squarefreeClonedHall (h : SquarefreeActualCount) : Postnikov14 := by
+  unfold SquarefreeActualCount at h
+  unfold Postnikov14
+  intro U V hU hV dU dV N y
+  calc
+    Nat.card {x : V → ℕ // Capacity N y x} = Nat.card (SquarefreeClonedHall N y) := h N y
+    _ = squareSum N y := card_squarefreeClonedHall N y
+
+end ThawinrakRegroup

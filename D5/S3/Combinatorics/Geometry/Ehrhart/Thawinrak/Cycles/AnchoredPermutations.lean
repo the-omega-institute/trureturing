@@ -100,14 +100,6 @@ theorem insert_remove {r : ℕ} {b : Fin (r + 1)} (σ : Perm (Fin (r + 2)))
   have he : (remainingEquiv b j).val = i := congrArg Subtype.val hj
   rw [← he, insertAnchor_remaining, removeAnchor_apply]
 
-theorem remove_insert {r : ℕ} (b : Fin (r + 1)) (ρ : Perm (Fin r)) :
-    removeAnchor (insertAnchor b ρ) (insertAnchor_zero b ρ) (insertAnchor_partner b ρ) = ρ := by
-  apply Equiv.ext
-  intro i
-  apply (remainingEquiv b).injective
-  apply Subtype.ext
-  rw [removeAnchor_apply, insertAnchor_remaining]
-
 /-- The permutation is recovered from the partner of zero and the permutation on the remaining
 labels, with the remaining labels relabeled by the increasing injection. -/
 noncomputable def anchoredEquiv (r : ℕ) :
@@ -192,6 +184,5 @@ theorem anchored_weighted_sum {R : Type*} [CommSemiring R] (r : ℕ)
     _ = _ := by
       rw [Fintype.sum_prod_type]
       simp [← Finset.mul_sum, nsmul_eq_mul, mul_assoc]
-
 
 end ThawinrakCycles

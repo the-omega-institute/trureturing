@@ -37,12 +37,6 @@ noncomputable def orderedFiber {L : Type*} (s : L → ℕ) {n : ℕ}
   apply Fintype.orderIsoFinOfCardEq (Fiber a.val l)
   simpa only [Nat.card_eq_fintype_card] using a.prop l
 
-theorem orderedFiber_zero_le {L : Type*} (s : L → ℕ) {n : ℕ}
-    (a : Assignments s n) (l : L) (h : 0 < s l) (x : Fiber a.val l) :
-    orderedFiber s a l ⟨0, h⟩ ≤ x := by
-  rw [← (orderedFiber s a l).apply_symm_apply x]
-  exact (orderedFiber s a l).monotone (Nat.zero_le _)
-
 abbrev Layout {L : Type*} (s : L → ℕ) (n : ℕ) := (Σ l : L, Fin (s l)) ≃ Fin n
 
 /-- Restrict a slot numbering to a single block. -/
@@ -164,6 +158,5 @@ theorem fixed_demand_weighted_product {L R : Type*} [Fintype L] [DecidableEq L] 
   simp_rw [hfactor]
   rw [prod_mul_distrib, sum_const, card_univ, nsmul_eq_mul, ← mul_assoc, ← Nat.cast_prod,
     ← Nat.cast_mul, assignments_card_mul s n hn]
-
 
 end ThawinrakCycles

@@ -49,30 +49,6 @@ noncomputable def globalPermEquiv (r : P → ℕ) (k : A → ℕ) (ell : ℕ) {n
     ((blockPermEquiv a).subtypeEquiv (fun p => by
       rw [(blockPermEquiv a).symm_apply_apply p]))
 
-/-- Reconstruction of the direct two-cycle condition on the least global letter. -/
-theorem global_anchor {r : P → ℕ} {k : A → ℕ} {ell n : ℕ}
-    {a : Assignments (blockSize r k ell) n} (σ : GlobalPerm r k ell a) (x : P) :
-    let i := ((orderedFiber (blockSize r k ell) a (some (.inl x))) (0 : Fin (r x + 2))).val
-    σ.val.val i ≠ i ∧ σ.val.val (σ.val.val i) = i := by
-  let l : BlockLabel P A := some (.inl x)
-  let e := orderedFiber (blockSize r k ell) a l
-  let p := (blockPermEquiv a).symm σ.val l
-  have hp : IsAnchored p := σ.prop x
-  have h (j : Fin (r x + 2)) : (e (p j)).val = σ.val.val (e j).val := by
-    unfold p blockPermEquiv
-    simp [Equiv.permCongr_def, Function.comp_def, e]
-  let z : Fin (r x + 2) := 0
-  change σ.val.val (e z).val ≠ (e z).val ∧
-    σ.val.val (σ.val.val (e z).val) = (e z).val
-  constructor
-  · rw [← h]
-    exact fun he => hp.1 (e.injective (Subtype.ext he))
-  · calc
-      σ.val.val (σ.val.val (e z).val) = σ.val.val (e (p z)).val :=
-        congrArg (fun i => σ.val.val i) (h z).symm
-      _ = (e (p (p z))).val := (h (p z)).symm
-      _ = (e z).val := congrArg (fun i : Fin (r x + 2) => (e i).val) hp.2
-
 noncomputable instance (r : P → ℕ) (k : A → ℕ) (ell : ℕ) {n : ℕ}
     [Fintype P] [Fintype A] [DecidableEq P] [DecidableEq A]
     (a : Assignments (blockSize r k ell) n) :
