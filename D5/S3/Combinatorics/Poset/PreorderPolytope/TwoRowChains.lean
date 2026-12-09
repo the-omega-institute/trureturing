@@ -401,7 +401,7 @@ private theorem support_rowVector {a b : ℕ} {ms : List (Move n)} (hba : b ≤ 
     · rw [ite_eq_left hq]
       have hnon : 0 ≤ rowVector (m.next a b).1 (m.next a b).2 ms q := by
         rw [rowVector_eq_greedy hb.2.2.1 hb.2.2.2 hms.2]
-        exact greedy_nonneg .. 
+        exact greedy_nonneg ..
       have hp := add_pos_of_pos_of_nonneg (Move.weight_pos hba hms.1) hnon
       exact ⟨fun _ => Or.inl hq, fun _ => hp⟩
     · rw [ite_eq_right hq, zero_add]
