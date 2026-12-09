@@ -14,9 +14,9 @@ Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingBellSamplin
 
 *Commentary.*
 
-Consider a normalized law on the four Bell input labels relative to the singlet. Uniformity is equivalent to a guarantee that holds for every two-qubit channel and each directed Pauli cycle. For every such channel and cycle, there exists a nonnegative table matching the two local laws, the Bell input-output XOR law, and all three signed readouts.
+Use four real input weights relative to the singlet with total one. Uniformity is equivalent to a guarantee that holds for every two-qubit channel and each directed Pauli cycle. For every such channel and cycle, there exists a nonnegative table matching the two local laws, the Bell input-output XOR law, and all three signed readouts.
 
-For a nonuniform law, choose a nonidentity axis t for which the Bell half-pair {I,t} has mass different from one half. The fixed channel averages two same-axis product rotations with simultaneous angle reversal. Both local laws are uniform on {I,t}, and the Bell zero-difference mass q(0) equals the input mass of that half-pair.
+For a nonuniform law, choose a nonidentity axis t for which the Bell half-pair {I,t} has mass different from one half. The fixed channel averages two same-axis product rotations with simultaneous angle reversal. Both local laws are uniform on {I,t}, and the Bell zero-difference mass q(0) equals the input mass of that half-pair. Normalization makes the three cuts determine uniformity. If all three cuts equal one half, the total-one equation forces each input weight to be one quarter. With weights (1/2, 0, 0, 0), all cuts equal one half while the total is only one half.
 
 In each direction, the observed pair using the two other nonidentity axes has signed readout zero. For every table with the measured local laws, the coefficient for that pair is twice the table's zero-XOR mass minus one.
 
