@@ -232,11 +232,6 @@ private theorem split_mulVec {ρ a b : Type*} [Fintype a] [Fintype b]
   rw [hleft, hright]
   ring
 
-private theorem dotProduct_sum_elim {ι : Type*} [Fintype ι] (u : ι → ℝ) (z : ℝ) :
-    (Sum.elim u (fun _ : Unit => z)) ⬝ᵥ (Sum.elim u (fun _ : Unit => z)) =
-      u ⬝ᵥ u + z*z := by
-  simp [dotProduct, Fintype.sum_sum_type]
-
 private theorem split_norm {ρ a b : Type*} [Fintype ρ] [Fintype a] [Fintype b]
     (G : Factor ρ a b)
     (h : ∀ (u : a ⊕ Unit → ℝ) (v : b ⊕ Unit → ℝ),
@@ -248,7 +243,8 @@ private theorem split_norm {ρ a b : Type*} [Fintype ρ] [Fintype a] [Fintype b]
     w ⬝ᵥ w = (x ⬝ᵥ x + s*s) * (y ⬝ᵥ y + t*t) := by
   have hxy := h (Sum.elim x fun _ => s) (Sum.elim y fun _ => t)
   dsimp only at hxy ⊢
-  simpa only [split_mulVec, dotProduct_sum_elim] using hxy
+  rw [split_mulVec, sumElim_dotProduct_sumElim, sumElim_dotProduct_sumElim] at hxy
+  simpa only [dotProduct, Fintype.sum_unique] using hxy
 
 private theorem wing_inner_products {ρ a b : Type*}
     [Fintype ρ] [Fintype a] [Fintype b]
@@ -321,9 +317,9 @@ private theorem col_gram_of_scaled_norm {ρ a : Type*} [Fintype ρ] [Fintype a] 
 
 private theorem productVector_single {a b : Type*} [DecidableEq a] [DecidableEq b] (i : a) (j : b) :
     productVector (Pi.single i (1 : ℝ)) (Pi.single j (1 : ℝ)) = Pi.single (i,j) 1 := by
-  funext ⟨k,l⟩
-  by_cases hi : i = k <;> by_cases hj : j = l <;>
-    simp [productVector, Prod.mk.injEq, hi, hj, eq_comm]
+  rw [← Matrix.vec_single j i (1 : ℝ), Matrix.single_eq_single_vecMulVec_single]
+  funext ⟨k, l⟩
+  exact mul_comm ((Pi.single i (1 : ℝ) : a → ℝ) k) ((Pi.single j (1 : ℝ) : b → ℝ) l)
 
 /-- The side slices and the corner of a norm-composing factor are isometric.
 The mixed side Gram is the negative coefficient matrix of the core paired with

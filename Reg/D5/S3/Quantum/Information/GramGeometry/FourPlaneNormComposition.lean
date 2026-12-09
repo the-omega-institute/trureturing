@@ -107,9 +107,10 @@ private theorem dependence : ObservationalDependence signature.{u} actual := by
   intro h
   let e : Input → ℝ := Pi.single (Sum.inl (0 : Fin 4)) 1
   have hp : productVector e e = Pi.single ((Sum.inl 0 : Input), (Sum.inl 0 : Input)) 1 := by
-    funext ⟨i,j⟩
-    by_cases hi : i = Sum.inl 0 <;> by_cases hj : j = Sum.inl 0 <;>
-      simp [e, productVector, Prod.mk.injEq, hi, hj]
+    rw [← Matrix.vec_single (Sum.inl 0 : Input) (Sum.inl 0 : Input) (1 : ℝ),
+      Matrix.single_eq_single_vecMulVec_single]
+    funext ⟨i, j⟩
+    exact mul_comm (e i) (e j)
   have hc : probe.{u}.col ((Sum.inl 0 : Input), (Sum.inl 0 : Input)) =
       Pi.single (ULift.up (0 : Fin 4) : ProbeIndex.{u}) (1 : ℝ) := by
     funext i
