@@ -23,7 +23,7 @@ theorem in_star (E : Edges n) {q : Perm n} (ok : Supported E q) (v : Vertex n) :
 /-- Forget the distinguished matching edge; parity fixes it from the remaining bits. -/
 def rest (E : Edges n) (p : Perm n) (v : Vertex n) := (star E v).erase (cellAt p v)
 
-private theorem local_shifts (E : Edges n) (p : Perm n) (hp : Supported E p) (v : Vertex n)
+theorem local_shifts (E : Edges n) (p : Perm n) (hp : Supported E p) (v : Vertex n)
     (live : ∀ e∈star E v, ∃ q : Perm n, Supported E q ∧ cellAt q v=e)
     (a : rest E p v → FieldBit) :
     ∃ w : Flow n, Null E w ∧ ∀ i : rest E p v, w i.val=a i := by
@@ -88,20 +88,25 @@ theorem local_bound (E : Edges n) (p : Perm n) (hp : Supported E p) (v : Vertex 
     have bound := Fintype.card_le_of_injective record inj
     simpa only [Nat.card_eq_fintype_card,Fintype.card_prod,Fintype.card_coe] using bound
 
+theorem pruned_live (E : Edges n) (p : Perm n) (hp : Supported E p) (v : Vertex n)
+    (e : Cell n) (he : e∈star (prune E p) v) :
+    ∃ q : Perm n, Supported (prune E p) q ∧ cellAt q v=e := by
+  let H := prune E p
+  have good (q) : Supported H q ↔ Supported E q := supported_prune E p hp q
+  have ⟨mem,inc⟩ := mem_filter.mp he
+  obtain ⟨q,hq,eq⟩ := (prune_iff E p hp e.1 e.2).mp ((mem_cells H e).mp (List.mem_toFinset.mp mem))
+  have here := on_star q v e inc
+  by_cases atEdge : cellAt q v=e
+  · exact ⟨q,(good q).mpr hq,atEdge⟩
+  · simp [weight,eq,Ne.symm atEdge] at here
+
 theorem pruned_bound (E : Edges n) (p : Perm n) (hp : Supported E p) (v : Vertex n) :
     let H := prune E p
     let d := (star H v).card
     Nat.card {q : Perm n // Supported E q}*2^(d-1)≤d*2^rank H := by
   let H := prune E p
   have good (q) : Supported H q ↔ Supported E q := supported_prune E p hp q
-  have live (e) (he : e∈star H v) : ∃ q : Perm n, Supported H q ∧ cellAt q v=e := by
-    have ⟨mem,inc⟩ := mem_filter.mp he
-    obtain ⟨q,hq,eq⟩ := (prune_iff E p hp e.1 e.2).mp ((mem_cells H e).mp (List.mem_toFinset.mp mem))
-    have here := on_star q v e inc
-    by_cases atEdge : cellAt q v=e
-    · exact ⟨q,(good q).mpr hq,atEdge⟩
-    · simp [weight,eq,Ne.symm atEdge] at here
-  obtain ⟨h,eq,bound⟩ := local_bound H p ((good p).mpr hp) v live
+  obtain ⟨h,eq,bound⟩ := local_bound H p ((good p).mpr hp) v (pruned_live E p hp v)
   change _*2^((star H v).card-1)≤(star H v).card*2^rank H
   rw [←Nat.card_congr (Equiv.subtypeEquivRight good),eq]
   exact (Nat.mul_le_mul_right _ bound).trans_eq (by ring)
