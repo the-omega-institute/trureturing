@@ -803,13 +803,6 @@ theorem reaches_iff_disk (n : ℕ) (c x z : ℝ) :
 
 end
 
-private theorem crossEnergy_eq_zero_iff {ι : Type*} [Fintype ι] (A : Frame ι) :
-    crossEnergy A = 0 ↔ ∀ i j, A (0, i) (1, j) = 0 := by
-  rw [crossEnergy, Finset.sum_eq_zero_iff_of_nonneg
-    (fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _)]
-  simp only [Finset.mem_univ, true_implies,
-    Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => sq_nonneg _), sq_eq_zero_iff]
-
 /-- Exact radius tests, including both totalized signed comparisons and their
 polynomial form on balanced sectors with positive denominators. -/
 def SectorRadiusClassification (c D₀ D₁ p q cross capEnergy readout : ℝ) : Prop :=
