@@ -7,7 +7,6 @@
    digest: Effective quartic expansion of the physical Cauchy-window norm. -/
 
 import D5.S3.Analytic.Fourier.CauchyWindowOperator
-import Batteries.Tactic.OpenPrivate
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-! The short-window expansion follows from a rank-three expansion of the Cauchy kernel. -/
@@ -20,10 +19,6 @@ open D5.S3.Analytic.Fourier.ExponentialWindowComparison
 open D5.S3.Analytic.Fourier.CauchyWindowOperator
 
 namespace D5.S3.Analytic.Fourier.CauchyWindowShort
-
-open private physicalOperator_norm from D5.S3.Analytic.Fourier.CauchyWindowOperator
-open private window_l1_bound window_integrable windowKernel_integrable
-  from D5.S3.Analytic.Fourier.ExponentialWindowComparison
 
 private theorem ae_window : ∀ᵐ x ∂windowMeasure, x ∈ Icc (-1 : ℝ) 1 :=
   Measure.ae_smul_measure (ae_restrict_mem measurableSet_Icc) _
