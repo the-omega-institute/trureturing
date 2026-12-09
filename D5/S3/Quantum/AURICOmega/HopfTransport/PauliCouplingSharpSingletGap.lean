@@ -7,6 +7,7 @@
    digest: The attained sharp singlet gap above the matched local Pauli marginal cap. -/
 
 import D5.S3.Quantum.Foundation.FiniteKrausRepresentation
+import D5.S3.Quantum.Foundation.FiniteStateChannelReindex
 import D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell
 import D5.S3.Quantum.AURICOmega.HopfTransport.PauliBellKrausSectors
 
@@ -29,7 +30,7 @@ open D5.S3.Quantum.AURICOmega.HopfTransport.PauliMatchingKrausUpper (kraus_match
 
 open Matrix Finset Complex
 open scoped BigOperators Kronecker CStarAlgebra ComplexOrder MatrixOrder
-open D5.S3.Quantum.FiniteDimensional (QubitMatrix qubitX qubitZ bornProbability)
+open D5.S3.Quantum.FiniteDimensional (qubitX qubitZ bornProbability)
 open D5.S3.Quantum.Foundation.FiniteStateChannel (QuantumChannel)
 open D5.S3.Quantum.Foundation.FiniteTraceDistance (act)
 open D5.S3.Quantum.Foundation.FiniteKrausChannel
@@ -38,136 +39,14 @@ open D5.S3.Quantum.Information.StabilizerPairLocalUnitaryInequivalence (pauliMat
 open D5.S3.Quantum.QuantumChannels.SicKFidelity.SicKFidelityPauliWeight
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUnequal (JointTable HasMarginals)
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingReadoutCalibration
-  (coefficient sign productSign)
+  (sign)
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell
-  (matrixOfChannel signedReadout tomographicLaw universal_pauli_calibration)
+  (matrixOfChannel operational_pauli_process_table processTable signedReadout tomographicLaw)
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingBiasedBell (PairMatrix labelledPauli)
 open D5.S3.Quantum.AURICOmega.HopfTransport.PauliBellKrausSectors (pauliWord normalizedPauliWeight)
 
-private theorem single_trace (a b c : Fin 4) :
-    (pauli1 a * pauli1 b * pauli1 a * pauli1 c).trace =
-      if b = c then 2 * ((sign a b : ℤ) : ℂ) else 0 := by
-  fin_cases a <;> fin_cases b <;> fin_cases c <;>
-    norm_num [pauli1, sign, qubitX, qubitZ, Matrix.trace, Matrix.diag, Matrix.mul_apply,
-      Matrix.one_apply, Fin.sum_univ_two, Complex.I_mul_I]
-
-private theorem trace_pauli_word (a b c : PauliLabel 2) :
-    (pauliN 2 a * pauliN 2 b * pauliN 2 a * pauliN 2 c).trace =
-      if b = c then 4 * (productSign (a 0, a 1) (b 0, b 1) : ℂ) else 0 := by
-  let e := finTwoArrowEquiv (Fin 2)
-  let r := Matrix.reindexAlgEquiv ℂ ℂ e
-  have trace_reindex (M : Matrix (QubitIndex 2) (QubitIndex 2) ℂ) :
-      (r M).trace = M.trace := e.symm.sum_comp fun t => M t t
-  have pauli_reindex (u : PauliLabel 2) :
-      r (pauliN 2 u) = pauli1 (u 0) ⊗ₖ pauli1 (u 1) := by
-    ext x y
-    change (∏ t, pauli1 (u t) (e.symm x t) (e.symm y t)) = _
-    rw [Fin.prod_univ_two]
-    rfl
-  rw [← trace_reindex, map_mul, map_mul, map_mul]
-  simp only [pauli_reindex, ← Matrix.mul_kronecker_mul, Matrix.trace_kronecker, single_trace]
-  by_cases h₀ : b 0 = c 0 <;> by_cases h₁ : b 1 = c 1
-  · have h : b = c := by funext t; fin_cases t <;> assumption
-    simp [h, productSign]
-    ring
-  all_goals
-    have h : b ≠ c := by
-      intro e
-      subst c
-      contradiction
-    simp [h₀, h₁, h]
-
-private def processTable (Λ : QubitMap 2) : JointTable :=
-  fun i j => realTwirlWeight Λ ((finTwoArrowEquiv (Fin 4)).symm (i, j))
-
-private def diagonalTransfer (Λ : QubitMap 2) (a : PauliLabel 2) : ℝ :=
-  ((pauliN 2 a * Λ (pauliN 2 a)).trace / 4).re
-
-private theorem diagonal_transfer_eq_coefficient (Λ : QubitMap 2) (a : PauliLabel 2) :
-    diagonalTransfer Λ a = coefficient (processTable Λ) (a 0, a 1) := by
-  have hexp := ((pauli_process_matrix_and_fidelity_characterization 2).1 Λ).1 (pauliN 2 a)
-  rw [diagonalTransfer, hexp]
-  simp only [Matrix.mul_sum, Matrix.mul_smul, Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul,
-    ← Matrix.mul_assoc, trace_pauli_word, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
-    ite_true]
-  simp_rw [show ∀ b : PauliLabel 2,
-      processMatrix Λ b b * (4 * (productSign (a 0, a 1) (b 0, b 1) : ℂ)) =
-        (processMatrix Λ b b * (productSign (a 0, a 1) (b 0, b 1) : ℂ)) * 4 from
-        fun b => by ring, ← Finset.sum_mul, mul_div_cancel_right₀ _ (by norm_num : (4 : ℂ) ≠ 0)]
-  rw [Complex.re_sum]
-  simp only [Complex.mul_re, Complex.intCast_re, Complex.intCast_im, mul_zero, sub_zero]
-  rw [← (finTwoArrowEquiv (Fin 4)).symm.sum_comp]
-  simp only [coefficient, processTable, realTwirlWeight, pauliTwirlWeight, Fintype.sum_prod_type,
-    finTwoArrowEquiv_symm_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one]
-
-private abbrev basisIndex := finTwoArrowEquiv (Fin 2)
-
-private def inputSign (positive : Bool) : ℂ := if positive then 1 else -1
-
-/-- A signed Pauli eigenstate, or the maximally mixed spectator at axis I. -/
-private def localInput (a : Fin 4) (positive : Bool) : QubitMatrix :=
-  if a = 0 then (1 / 2 : ℂ) • 1
-  else (1 / 2 : ℂ) • (1 + inputSign positive • pauli1 a)
-
-private def localScore (a : Fin 4) (positive : Bool) : ℂ :=
-  if a = 0 then 1 else inputSign positive
-
 private abbrev axisLabel := (finTwoArrowEquiv (Fin 4)).symm
 
-private def productInput (a b : Fin 4) (s t : Bool) :
-    Matrix (QubitIndex 2) (QubitIndex 2) ℂ :=
-  (localInput a s ⊗ₖ localInput b t).submatrix basisIndex basisIndex
-
-
-private theorem localInput_signed_sum (a : Fin 4) (i j : Fin 2) :
-    (∑ s : Bool, localScore a s * localInput a s i j) = pauli1 a i j := by
-  by_cases h : a = 0
-  · subst a
-    simp [localScore, localInput, pauli1, Matrix.smul_apply, smul_eq_mul]
-  · simp [localScore, localInput, h, inputSign, Matrix.smul_apply, smul_eq_mul,
-      Matrix.add_apply]
-    ring
-
-private theorem productInput_signed_sum (a b : Fin 4) :
-    (∑ s : Bool, ∑ t : Bool, (localScore a s * localScore b t) • productInput a b s t) =
-      pauliN 2 (axisLabel (a, b)) := by
-  ext i j
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, productInput,
-    Matrix.submatrix_apply]
-  change (∑ s : Bool, ∑ t : Bool, (localScore a s * localScore b t) *
-    (localInput a s (i 0) (j 0) * localInput b t (i 1) (j 1))) =
-      ∏ k : Fin 2, pauli1 (axisLabel (a, b) k) (i k) (j k)
-  rw [Fin.prod_univ_two]
-  change _ = pauli1 a (i 0) (j 0) * pauli1 b (i 1) (j 1)
-  rw [← localInput_signed_sum a, ← localInput_signed_sum b]
-  rw [Finset.sum_mul]
-  simp_rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro s _
-  apply Finset.sum_congr rfl
-  intro t _
-  ring
-
-private theorem signed_readout_eq_transfer (Λ : QubitMap 2) (a b : Fin 4) :
-    signedReadout Λ a b = diagonalTransfer Λ (axisLabel (a, b)) := by
-  let A := pauliN 2 (axisLabel (a, b))
-  have h (W : Matrix (QubitIndex 2) (QubitIndex 2) ℂ) :
-      (Λ W * A).trace = bornProbability (Λ W) A := rfl
-  have heq : (∑ s : Bool, ∑ t : Bool, (localScore a s * localScore b t) *
-      bornProbability (Λ (productInput a b s t)) A) = (A * Λ A).trace := by
-    calc
-      _ = (Λ (∑ s : Bool, ∑ t : Bool, (localScore a s * localScore b t) •
-          productInput a b s t) * A).trace := by
-        simp only [map_sum, map_smul, Matrix.sum_mul, Matrix.smul_mul, Matrix.trace_sum,
-          Matrix.trace_smul, smul_eq_mul, h]
-      _ = _ := by
-        rw [productInput_signed_sum]
-        exact Matrix.trace_mul_comm _ _
-  change (((∑ s : Bool, ∑ t : Bool, (localScore a s * localScore b t) *
-    bornProbability (Λ (productInput a b s t)) A) / 4)).re = ((A * Λ A).trace / 4).re
-  rw [heq]
-
-/-- The inverse four-label Pauli transform, as used in the local diagonal calibration. -/
 private theorem pauliN_hermitian (n : ℕ) (a : PauliLabel n) :
     (pauliN n a)ᴴ = pauliN n a := by
   ext x y
@@ -222,44 +101,12 @@ private theorem real_twirl_weight_eq_kraus_normSq {κ : Type*} [Fintype κ] (n :
   rw [sum_comm, ← Complex.mul_conj, ← Complex.star_def]
   simp [Matrix.trace, Matrix.diag, star_sum, sum_mul, mul_sum]
 
-private theorem operational_row (Λ : QubitMap 2) (i : Fin 4) :
-    tomographicLaw (fun a => signedReadout Λ a 0) i = ∑ j, processTable Λ i j := by
-  have h (a : Fin 4) :
-      signedReadout Λ a 0 = ∑ j, (∑ k, processTable Λ j k) * (sign a j : ℝ) := by
-    rw [signed_readout_eq_transfer, diagonal_transfer_eq_coefficient]
-    change coefficient (processTable Λ) (a, 0) = _
-    simp [coefficient, Fintype.sum_prod_type, productSign, sign]
-  simp_rw [h]
-  fin_cases i <;> norm_num [tomographicLaw, Fin.sum_univ_four, sign] <;> ring
-
-private theorem operational_col (Λ : QubitMap 2) (i : Fin 4) :
-    tomographicLaw (signedReadout Λ 0) i = ∑ j, processTable Λ j i := by
-  have h (a : Fin 4) :
-      signedReadout Λ 0 a = ∑ j, (∑ k, processTable Λ k j) * (sign a j : ℝ) := by
-    rw [signed_readout_eq_transfer, diagonal_transfer_eq_coefficient]
-    change coefficient (processTable Λ) (0, a) = _
-    simp only [coefficient, Fintype.sum_prod_type, productSign,
-      show ∀ j, sign 0 j = 1 from fun j => by simp [sign], one_mul, Finset.sum_mul]
-    exact Finset.sum_comm
-  change tomographicLaw (fun a => signedReadout Λ 0 a) i = _
-  simp_rw [h]
-  fin_cases i <;> norm_num [tomographicLaw, Fin.sum_univ_four, sign] <;> ring
-
 private abbrev Pair := Fin 2 × Fin 2
 private abbrev e : QubitIndex 2 ≃ Pair := finTwoArrowEquiv (Fin 2)
 
-private def indexChannel {a b : Type} [Fintype a] [Fintype b] [DecidableEq a] [DecidableEq b]
-    [Nonempty a] [Nonempty b]
-    (relabel : a ≃ b) : QuantumChannel a b where
-  toCompletelyPositiveMap := CompletelyPositiveMapClass.toCompletelyPositiveLinearMap
-    (CStarMatrix.reindexₐ ℂ ℂ relabel)
-  trace_preserving := fun X => by
-    change (∑ i : b, X (relabel.symm i) (relabel.symm i)) = ∑ i : a, X i i
-    exact relabel.symm.sum_comp fun i => X i i
-
 private def pairToArrowChannel (C : QuantumChannel Pair Pair) :
     QuantumChannel (QubitIndex 2) (QubitIndex 2) :=
-  (indexChannel e.symm).comp (C.comp (indexChannel e))
+  (QuantumChannel.reindex e.symm).comp (C.comp (QuantumChannel.reindex e))
 
 private theorem pairToArrowChannel_matches (C : QuantumChannel Pair Pair)
     (A : Matrix (QubitIndex 2) (QubitIndex 2) ℂ) :
@@ -340,14 +187,6 @@ def leftLaw (Λ : QubitMap 2) (i : Fin 4) : ℝ :=
 def rightLaw (Λ : QubitMap 2) (i : Fin 4) : ℝ :=
   tomographicLaw (signedReadout Λ 0) i
 
-private theorem leftLaw_eq_row (Λ : QubitMap 2) (i : Fin 4) :
-    leftLaw Λ i = ∑ j, processTable Λ i j :=
-  operational_row Λ i
-
-private theorem rightLaw_eq_col (Λ : QubitMap 2) (i : Fin 4) :
-    rightLaw Λ i = ∑ j, processTable Λ j i :=
-  operational_col Λ i
-
 def singletScore (Λ : QubitMap 2) (t : Fin 4) : ℝ :=
   (bornProbability
     (Λ (D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell.singletBell 0))
@@ -425,23 +264,14 @@ private theorem canonical_matching_data (channel : QuantumChannel (QubitIndex 2)
     have heq := congrArg re harrow
     simpa only [map_sum, map_mul, map_one, re_adjoint, K] using heq
   let w : JointTable := fun i j => ∑ k, Complex.normSq ((pauliWord i j * K k).trace / 4)
-  have hweights (i j : Fin 4) : processTable Λ i j = w i j :=
-    kraus_weights Λ rep.1 hm i j
-  have hmass : (∑ i, ∑ j, w i j) = 1 := by
-    simp_rw [← hweights, ← leftLaw_eq_row]
-    obtain ⟨m, hml, hm, _, _⟩ :=
-      universal_pauli_calibration channel
-    have he (i : Fin 4) : (∑ j, m i j) = leftLaw Λ i := hml.2.1 i
-    simp_rw [← he]
-    exact hm
-  refine ⟨K, hpair, ⟨fun i j => Finset.sum_nonneg (fun k _ => Complex.normSq_nonneg _),
-    fun i => ?_, fun j => ?_⟩, hmass, ?_⟩
-  · change (∑ j, w i j) = leftLaw Λ i
-    simp_rw [← hweights]
-    exact (leftLaw_eq_row Λ i).symm
-  · change (∑ i, w i j) = rightLaw Λ j
-    simp_rw [← hweights]
-    exact (rightLaw_eq_col Λ j).symm
+  have htable : processTable Λ = w := by
+    funext i j
+    exact kraus_weights Λ rep.1 hm i j
+  obtain ⟨hmarginals, hmass, _, _⟩ := operational_pauli_process_table channel
+  change HasMarginals (leftLaw Λ) (rightLaw Λ) (processTable Λ) at hmarginals
+  change (∑ i, ∑ j, processTable Λ i j) = 1 at hmass
+  rw [htable] at hmarginals hmass
+  refine ⟨K, hpair, hmarginals, hmass, ?_⟩
   · intro t
     unfold singletScore bornProbability
     rw [← re_trace, map_mul, hact]
@@ -467,17 +297,16 @@ private theorem pair_kraus_calibrations (K : Fin 4 → PairMatrix)
   have hweights (i j : Fin 4) :
       processTable Λ i j = ∑ k, normalizedPauliWeight (K k) i j := by
     simpa only [A, AlgEquiv.apply_symm_apply] using kraus_weights Λ A hmatrix i j
+  obtain ⟨hmarginals, hmass, _, _⟩ := operational_pauli_process_table Ch
   refine ⟨Ch, ?_, ?_, ?_, ?_⟩
   · intro i
-    exact (leftLaw_eq_row Λ i).trans (Finset.sum_congr rfl (fun j _ => hweights i j))
+    exact (hmarginals.2.1 i).symm.trans (Finset.sum_congr rfl (fun j _ => hweights i j))
   · intro j
-    exact (rightLaw_eq_col Λ j).trans (Finset.sum_congr rfl (fun i _ => hweights i j))
-  · let ⟨m, hm, hsum, _, _⟩ :=
-      universal_pauli_calibration Ch
-    calc
-      (∑ j, rightLaw Λ j) = ∑ j, ∑ i, m i j :=
-        Finset.sum_congr rfl fun j _ => (hm.2.2 j).symm
-      _ = 1 := Finset.sum_comm.trans hsum
+    exact (hmarginals.2.2 j).symm.trans (Finset.sum_congr rfl (fun i _ => hweights i j))
+  · calc
+      (∑ j, rightLaw Λ j) = ∑ j, ∑ i, processTable Λ i j :=
+        Finset.sum_congr rfl fun j _ => (hmarginals.2.2 j).symm
+      _ = 1 := Finset.sum_comm.trans hmass
   · intro t
     have hact (M : PairMatrix) : act C M = ∑ k, K k * M * (K k)ᴴ := hC M
     change singletScore Λ t = _

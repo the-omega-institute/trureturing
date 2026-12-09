@@ -14,7 +14,7 @@ open _root_.D5.S3.Quantum.Foundation.FiniteStateChannel (QuantumChannel)
 open _root_.D5.S3.Quantum.Foundation.FiniteKrausChannel (finite_kraus_quantum_channel)
 open _root_.D5.S3.Quantum.FiniteDimensional (bornProbability)
 open _root_.D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell
-  (matrixOfChannel singletBell universal_pauli_calibration)
+  (matrixOfChannel operational_pauli_process_table processTable singletBell)
 open _root_.D5.S3.Quantum.Information.EntanglementDistanceBellDiagonalRefutation (bellProjector)
 open _root_.D5.S3.QuantumBounds.CHSHWitness
   (bellDensity bellVector complex_sqrt_two_inv_mul_self)
@@ -78,7 +78,8 @@ private theorem identity_excess_nonpositive (C : Channel)
     (hC : ∀ M, matrixOfChannel C M = M) :
     matchingActual.readout () 1 C ≤ 0 := by
   let Λ := matrixOfChannel C
-  obtain ⟨m, hm, _, _, _⟩ := universal_pauli_calibration C
+  let m := processTable Λ
+  have hm := (operational_pauli_process_table C).1
   have hp (i : Fin 4) : 0 ≤ leftLaw Λ i := by
     calc
       0 ≤ ∑ j, m i j := Finset.sum_nonneg fun j _ => hm.1 i j

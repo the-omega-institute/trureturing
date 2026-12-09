@@ -25,3 +25,4 @@ Every such map has excess at most three times one plus the square root of 129, d
 - Dependency: [D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingUniformBell](PauliCouplingUniformBell.md)
 - Dependency: [D5/S3/Quantum/AURICOmega/HopfTransport/PauliMatchingKrausUpper](PauliMatchingKrausUpper.md)
 - Dependency: [D5/S3/Quantum/Foundation/FiniteKrausRepresentation](../../Foundation/FiniteKrausRepresentation.md)
+- Dependency: [D5/S3/Quantum/Foundation/FiniteStateChannelReindex](../../Foundation/FiniteStateChannelReindex.md)

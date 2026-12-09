@@ -34,6 +34,18 @@ internal sealed class PauliCouplingUniformBellDocument : IScribeDocumentDefiniti
                         "Each Fourier coefficient of the Bell difference law uses the same " +
                         "diagonal transfer coefficient for a repeated Pauli axis. The singlet " +
                         "sign occurs at preparation and measurement and its square is one."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("pauli-explicit-operational-process-table"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/AURICOmega/HopfTransport/PauliCouplingUniformBell.operational_pauli_process_table"),
+                H("The process diagonal is the same joint table"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Use the actual diagonal of the Pauli process matrix, indexed by the "
+                    + "two local Pauli labels. This table is nonnegative and normalized, "
+                    + "has the two signed-readout marginals and all the measured Pauli "
+                    + "coefficients, and has the measured XOR law for uniform Bell inputs. "
+                    + "Using the explicit table relates its entries to Kraus coefficients."))),
                 DescribeRole.Theorem)),
         []));
 }
