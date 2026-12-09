@@ -37,11 +37,7 @@ restricted to their initial coordinate subspaces. -/
 private def factor {m n : ℕ} (hm : m ≤ 4) (hn : n ≤ 4) :
     Matrix (Fin 4) (Fin m × Fin n) ℝ :=
   fun k ij =>
-    QuaternionAlgebra.linearEquivTuple (-1 : ℝ) 0 (-1)
-      ((QuaternionAlgebra.linearEquivTuple (-1 : ℝ) 0 (-1)).symm
-          (Pi.single (Fin.castLE hm ij.1) 1) *
-        (QuaternionAlgebra.linearEquivTuple (-1 : ℝ) 0 (-1)).symm
-          (Pi.single (Fin.castLE hn ij.2) 1)) k
+    coordinates (basisUnit (Fin.castLE hm ij.1) * basisUnit (Fin.castLE hn ij.2)) k
 
 private theorem coordinates_norm (q : ℍ[ℝ]) :
     coordinates q ⬝ᵥ coordinates q = Quaternion.normSq q := by
@@ -60,16 +56,9 @@ private theorem coordinates_basis_sum {m : ℕ} (hm : m ≤ 4) (u : Fin m → �
   change (∑ i : Fin m, if k = e i then u i else 0) = Function.extend e u 0 k
   by_cases hk : ∃ i, e i = k
   · obtain ⟨i, rfl⟩ := hk
-    rw [e.injective.extend_apply]
-    rw [Finset.sum_eq_single i]
-    · simp
-    · intro j _ hj
-      exact ite_eq_right (fun he => hj (e.injective he.symm))
-    · simp
-  · have hv : Function.extend e u 0 k = 0 :=
-      Function.extend_apply' (f := e) u 0 k hk
-    rw [hv]
-    exact Finset.sum_eq_zero fun i _ => ite_eq_right (fun hki => hk ⟨i, hki.symm⟩)
+    simp [e.injective.eq_iff, e.injective.extend_apply, Finset.sum_ite_eq]
+  · rw [Function.extend_apply' (f := e) u 0 k hk]
+    exact Finset.sum_eq_zero fun i _ => ite_eq_right (fun hi => hk ⟨i, hi.symm⟩)
 
 private theorem extension_dotProduct {α β : Type*} [Fintype α] [Fintype β]
     (e : α ↪ β) (u : α → ℝ) :
@@ -122,43 +111,23 @@ private theorem rightSlice_coisometry (j : Fin 4) :
     let A := rightSlice j
     A * Aᵀ = 1 := by
   dsimp only
-  let R (q : ℍ[ℝ]) : Matrix (Fin 4) (Fin 4) ℝ := fun k i => coordinates (basisUnit i * q) k
-  have hsum (u : Fin 4 → ℝ) : (∑ i, u i • basisUnit i) = coordinates.symm u := by
-    apply coordinates.injective
-    rw [coordinates.apply_symm_apply, map_sum]
-    simp only [map_smul, coordinates.apply_symm_apply]
-    funext k
-    simp [Pi.single_apply, mul_ite]
-  have hmul (q : ℍ[ℝ]) (u : Fin 4 → ℝ) :
-      R q *ᵥ u = coordinates (coordinates.symm u * q) := by
-    rw [← hsum u, Finset.sum_mul]
-    funext k
-    simp only [R, Matrix.mulVec, dotProduct, Algebra.smul_mul_assoc, map_sum, map_smul,
-      Finset.sum_apply, Pi.smul_apply, smul_eq_mul, mul_comm]
-  have hnorm (q : ℍ[ℝ]) (u : Fin 4 → ℝ) :
-      (R q *ᵥ u) ⬝ᵥ (R q *ᵥ u) = Quaternion.normSq q * (u ⬝ᵥ u) := by
-    rw [hmul, coordinates_norm, map_mul, ← coordinates_norm, coordinates.apply_symm_apply, mul_comm]
-  have gram (q : ℍ[ℝ]) : (R q)ᵀ * R q = Quaternion.normSq q • (1 : Matrix (Fin 4) (Fin 4) ℝ) := by
-    have hdiag (i : Fin 4) : (R q).col i ⬝ᵥ (R q).col i = Quaternion.normSq q := by
-      simpa [Matrix.mulVec_single_one] using hnorm q (Pi.single i 1)
-    ext i k
-    change (R q).col i ⬝ᵥ (R q).col k = Quaternion.normSq q * (1 : Matrix (Fin 4) (Fin 4) ℝ) i k
-    by_cases hik : i = k
-    · subst k
-      simpa using hdiag i
-    · have h := hnorm q (Pi.single i 1 + Pi.single k 1)
-      simp only [Matrix.mulVec_add, Matrix.mulVec_single_one, add_dotProduct, dotProduct_add,
-        single_one_dotProduct, Pi.single_eq_same, Pi.single_eq_of_ne hik,
-        Pi.single_eq_of_ne (Ne.symm hik), zero_add, add_zero] at h
-      rw [Matrix.one_apply_ne hik, mul_zero]
-      linarith only [h, hdiag i, hdiag k, dotProduct_comm ((R q).col k) ((R q).col i)]
-  have hj : Quaternion.normSq (basisUnit j) = 1 := by
-    rw [← coordinates_norm, coordinates.apply_symm_apply]
-    simp
-  have hR : rightSlice j = R (basisUnit j) := rfl
-  rw [hR]
-  exact (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl (Fin 4))).mp
-    (by simpa only [hj, one_smul] using gram (basisUnit j))
+  let A := rightSlice j
+  have hmul (u : Fin 4 → ℝ) :
+      A *ᵥ u = factor (m := 4) (n := 4) le_rfl le_rfl *ᵥ productVector u (Pi.single j 1) := by
+    ext k
+    simp [A, rightSlice, Matrix.mulVec, dotProduct, productVector, Fintype.sum_prod_type,
+      Pi.single_apply, mul_ite]
+  have hnorm (u : Fin 4 → ℝ) : (A *ᵥ u) ⬝ᵥ (A *ᵥ u) = u ⬝ᵥ u := by
+    rw [hmul]
+    simpa using factor_norm 4 4 u (Pi.single j 1)
+  have hdot (x y : Fin 4 → ℝ) : (A *ᵥ x) ⬝ᵥ (A *ᵥ y) = x ⬝ᵥ y := by
+    have h := hnorm (x + y)
+    simp only [Matrix.mulVec_add, add_dotProduct, dotProduct_add] at h
+    linarith only [h, hnorm x, hnorm y, dotProduct_comm (A *ᵥ y) (A *ᵥ x), dotProduct_comm y x]
+  apply (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl (Fin 4))).mp
+  ext a b
+  simpa [Matrix.mulVec_single_one, Matrix.mul_apply, Matrix.col_apply, dotProduct,
+    Pi.single_apply, Matrix.one_apply, A, eq_comm] using hdot (Pi.single a 1) (Pi.single b 1)
 
 private abbrev ProductBlockState (ι κ : Type*) := Matrix (ι × κ) (ι × κ) ℝ
 
@@ -426,44 +395,6 @@ private theorem all_size_attainment (n : ℕ) :
         norm_num [residualPurity]
         ring
 
-private theorem flatRaw_trace {ι : Type*} [Fintype ι] (B : TripletState ι) (hF : FlatRaw B) :
-    B.trace = 3 * (Fintype.card ι : ℝ) := by
-  classical
-  have hdiag (p : Fin 3 × ι) : B p p = 1 := by
-    obtain ⟨i,j⟩ := p
-    have hp : productVector (Pi.single i (1 : ℝ)) (Pi.single j (1 : ℝ)) =
-        Pi.single (i,j) 1 := by
-      ext ⟨a,b⟩
-      by_cases ha : a = i <;> by_cases hb : b = j <;>
-        simp [productVector, Prod.mk.injEq, ha, hb, Ne.symm, eq_comm]
-    have hx := hF (Pi.single i (1 : ℝ)) (Pi.single j (1 : ℝ))
-    dsimp only at hx
-    rw [hp] at hx
-    simpa [Matrix.mulVec_single_one, Matrix.col_apply] using hx
-  simp [Matrix.trace, hdiag, Fintype.card_prod]
-
-/-- The all-size witness as a trace-one density matrix on the same product fiber. -/
-private theorem normalized_all_size_attainment (n : ℕ) (hn : 0 < n) :
-    ∃ ρ : TripletState (Fin n), ρ.PosSemidef ∧ ρ.trace = 1 ∧
-      (∀ (u : Fin 3 → ℝ) (v : Fin n → ℝ),
-        let w := productVector u v
-        w ⬝ᵥ (ρ *ᵥ w) = (3 * (n : ℝ))⁻¹ * ((u ⬝ᵥ u) * (v ⬝ᵥ v))) ∧
-      (ρ*ρ).trace = (36 * (n / 4 : ℕ) + residualPurity (n % 4)) / (3 * (n : ℝ))^2 := by
-  obtain ⟨B,hP,hF,ht⟩ := all_size_attainment n
-  let d := 3 * (n : ℝ)
-  have hdn : 0 < d := by positivity
-  let ρ := d⁻¹ • B
-  refine ⟨ρ,hP.smul (inv_nonneg.mpr hdn.le),?_,?_,?_⟩
-  · dsimp only [ρ]
-    rw [Matrix.trace_smul, smul_eq_mul, flatRaw_trace B hF, Fintype.card_fin,
-      inv_mul_cancel₀ hdn.ne']
-  · intro u v
-    dsimp only [ρ]
-    rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, hF]
-  · dsimp only [ρ]
-    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.trace_smul, smul_eq_mul, ht]
-    change d⁻¹ * d⁻¹ * _ = _ / d^2
-    rw [← pow_two, inv_pow, div_eq_mul_inv, mul_comm]
 
 end
 
@@ -676,19 +607,9 @@ private theorem diagonal_stateBlock (C : QState) (hC : C.PosSemidef) (hf : FlatR
     ⟨hC.conjTranspose_mul_mul_same (planeMatrix u v),
       planeFlat C hf u v (by simp [u]) (by simp [v])
         (by simp [u, v, hij])⟩
-  have hd (a b : ι) :
-      (((planeMatrix u v)ᴴ * C * planeMatrix u v : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ)
-        (Sum.inl a) (Sum.inl b)) = C (i,a) (i,b) := by
-    have h : (((planeMatrix u v)ᴴ * C * planeMatrix u v : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ)
-        (Sum.inl a) (Sum.inl b)) = compressBlock C u u a b := rfl
-    rw [h]
-    change compressBlock C (Pi.single i 1) (Pi.single i 1) a b = _
-    rw [compression_basis]
-    rfl
-  ext a b
-  change C (i,a) (i,b) = (1 : Matrix ι ι ℝ) a b
-  rw [← hd a b, hblocks]
-  rfl
+  have hd : ((planeMatrix u v)ᴴ * C * planeMatrix u v).toBlocks₁₁ = compressBlock C u u := rfl
+  rw [hblocks, Matrix.toBlocks_fromBlocks₁₁, compression_basis C i i] at hd
+  exact hd.symm
 
 private theorem swap_stateBlock (C : QState) (hC : C.PosSemidef) (hf : FlatRaw C)
     (i j : Fin 3) (hij : i ≠ j) : stateBlock C j i = -stateBlock C i j := by
@@ -975,6 +896,37 @@ def FlatNormalized {n : ℕ} (C : State n) : Prop :=
   ∀ (u : Fin 3 → ℝ) (v : Fin n → ℝ), let w := productVector u v
     w ⬝ᵥ (C *ᵥ w) = (3 * (n : ℝ))⁻¹ * ((u ⬝ᵥ u) * (v ⬝ᵥ v))
 
+private theorem flatRaw_trace {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (B : TripletState ι) (hB : B.PosSemidef) (hF : FlatRaw B) :
+    B.trace = 3 * (Fintype.card ι : ℝ) := by
+  have hdiag (p : Fin 3 × ι) : B p p = 1 := by
+    exact congrFun (congrFun (diagonal_stateBlock B hB hF p.1) p.2) p.2 |>.trans
+      (Matrix.one_apply_eq p.2)
+  simp [Matrix.trace, hdiag, Fintype.card_prod]
+
+/-- The all-size witness as a trace-one density matrix on the same product fiber. -/
+private theorem normalized_all_size_attainment (n : ℕ) (hn : 0 < n) :
+    ∃ ρ : TripletState (Fin n), ρ.PosSemidef ∧ ρ.trace = 1 ∧
+      (∀ (u : Fin 3 → ℝ) (v : Fin n → ℝ),
+        let w := productVector u v
+        w ⬝ᵥ (ρ *ᵥ w) = (3 * (n : ℝ))⁻¹ * ((u ⬝ᵥ u) * (v ⬝ᵥ v))) ∧
+      (ρ*ρ).trace = (36 * (n / 4 : ℕ) + residualPurity (n % 4)) / (3 * (n : ℝ))^2 := by
+  obtain ⟨B,hP,hF,ht⟩ := all_size_attainment n
+  let d := 3 * (n : ℝ)
+  have hdn : 0 < d := by positivity
+  let ρ := d⁻¹ • B
+  refine ⟨ρ,hP.smul (inv_nonneg.mpr hdn.le),?_,?_,?_⟩
+  · dsimp only [ρ]
+    rw [Matrix.trace_smul, smul_eq_mul, flatRaw_trace B hP hF, Fintype.card_fin,
+      inv_mul_cancel₀ hdn.ne']
+  · intro u v
+    dsimp only [ρ]
+    rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, hF]
+  · dsimp only [ρ]
+    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.trace_smul, smul_eq_mul, ht]
+    change d⁻¹ * d⁻¹ * _ = _ / d^2
+    rw [← pow_two, inv_pow, div_eq_mul_inv, mul_comm]
+
 private theorem residual_formula (n : ℕ) :
     (36 : ℝ) * ((n / 4 : ℕ) : ℝ) + residualPurity (n % 4) =
       9 * (n : ℝ) - purityDeficit n := by
@@ -1004,7 +956,7 @@ private theorem normalized_upper (n : ℕ) (hn : 0 < n) (ρ : State n)
     rw [smul_mulVec, dotProduct_smul, smul_eq_mul, h]
     change d * (d⁻¹ * _) = _
     rw [← mul_assoc, mul_inv_cancel₀ hd.ne', one_mul]
-  have ht : C.trace = d := by simpa [d] using flatRaw_trace C hF
+  have ht : C.trace = d := by simpa [d] using flatRaw_trace C hC hF
   refine ⟨?_, ?_⟩
   · change (d • ρ).trace = d at ht
     rw [Matrix.trace_smul, smul_eq_mul] at ht
