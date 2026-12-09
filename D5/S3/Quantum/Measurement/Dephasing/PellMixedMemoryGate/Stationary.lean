@@ -102,13 +102,24 @@ theorem mixed_state_linear_entropy (t : ℚ) :
   simp [mixedState, pow_two, Matrix.trace, Fin.sum_univ_two]
   ring
 
-theorem mixed_state_pell_entropy (a b : ℤ) (hb : b ≠ 0) (pell : b^2-2*a^2=1) :
-    1 - ((mixedState ((a : ℚ)/b))^2).trace = 1/(2*(b : ℚ)^2) := by
-  rw [mixed_state_linear_entropy]
+theorem mixed_state_pell_entropy (a b : ℤ) (pell : b^2-2*a^2=1) :
+    (mixedState ((a : ℚ)/b)).PosSemidef ∧
+      (mixedState ((a : ℚ)/b)).trace = 1 ∧
+      1 - ((mixedState ((a : ℚ)/b))^2).trace = 1/(2*(b : ℚ)^2) := by
+  have hb : b ≠ 0 := by
+    intro zero
+    subst b
+    nlinarith [sq_nonneg a]
   have bNe : (b : ℚ) ≠ 0 := by exact_mod_cast hb
   have hp : (b : ℚ)^2 - 2*(a : ℚ)^2 = 1 := by exact_mod_cast pell
-  field_simp
-  linarith
+  refine ⟨(mixed_state_positive_iff _).mpr ?_, ?_, ?_⟩
+  · rw [div_pow, ← mul_div_assoc, div_le_iff₀ (sq_pos_of_ne_zero bNe)]
+    linarith
+  · simp [mixedState, Matrix.trace, Fin.sum_univ_two]
+    ring
+  · rw [mixed_state_linear_entropy]
+    field_simp
+    linarith
 
 theorem mixed_state_denominator_bound (a b : ℤ) (hb : b ≠ 0)
     (positive : (mixedState ((a : ℚ)/b)).PosSemidef) :

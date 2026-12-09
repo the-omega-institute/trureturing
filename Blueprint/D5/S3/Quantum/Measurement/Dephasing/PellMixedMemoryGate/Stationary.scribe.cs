@@ -47,7 +47,7 @@ internal sealed class StationaryMixedMemoryDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + "mixed_state_pell_entropy"),
                 H("Pell parameters attain the denominator bound"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("When b squared minus twice a squared equals one, the entropy of the state with t = a/b is exactly one over twice b squared."))),
+                Blocks(Paragraph(Text("When b squared minus twice a squared equals one, the state with t = a/b is a positive semidefinite trace-one matrix. Its entropy is exactly one over twice b squared."))),
                 DescribeRole.Theorem),
             Paragraph(Text("[Book proof in English](https://books.trureturing.org/omega-unification/en/appendix-g-prototile-observer-readouts.html#mirror-arc-qomega-half-catalyst) · "
                 + "[Book proof in Chinese](https://books.trureturing.org/omega-unification/zh/appendix-g-prototile-observer-readouts.html#mirror-arc-qomega-half-catalyst) · "
