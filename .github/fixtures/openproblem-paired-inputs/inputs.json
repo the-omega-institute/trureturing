@@ -1,0 +1,114 @@
+{
+  "host_base": "a8ae5a8cdd44d337585b0df1b9cb5a1ac9107413",
+  "states": {
+    "before": "623cb1e835d25a3a33ef08a4c58654c7193ec180",
+    "after": "d079b0bae6a0f5ee11ba7218738c3aeb9b1030cf"
+  },
+  "pins": {
+    "before": {
+      "version": "v0.0.0-private-before",
+      "sha256": "adc5fc4343271867fc569e15a0675c55b9d46b1645ae0d4ea174a1920a6084b1"
+    },
+    "after": {
+      "version": "v0.0.0-private-after",
+      "sha256": "b55941dcc354e3b7afb876039bc18da0badb06fb15e53a634ad99bf6062ef010"
+    }
+  },
+  "release": {
+    "source": "e4382649c5ed86d46299a9e5aeb5c885c3757ea1",
+    "tag": "nyx-broker-v0.1.0-alpha.1.pr.264",
+    "release": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/nyx-broker-v0.1.0-alpha.1.pr.264",
+    "files": {
+      "linux-x86_64": {
+        "asset": "trureturing-nyx-broker-linux-x86_64.tar.gz",
+        "sha256": "64335b6e56ce462e7c57e16c9b95bb80e8512bb7d23cb142330c3f98a2b8cdb5",
+        "executable_sha256": "6b6f5a45545bd24de984893304d43281ec6d85d6bccfb4d37bbf71ec9210a30a",
+        "archive": "sha256:ebd0b0dcb00dd6b6b4b43c220072524b60e0bdebaa5da665a4293d85f63fdfb7",
+        "artifact_id": 16139797841,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47997212383/job/147243396894",
+        "historical_cases": 26,
+        "differential_cases": 4,
+        "rust_tests": 9,
+        "proofs": [
+          [
+            "2",
+            "0"
+          ]
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.264/trureturing-nyx-broker-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "asset": "trureturing-nyx-broker-linux-aarch64.tar.gz",
+        "sha256": "85148745259562f6c06779f0be0f8a21661a7c14e39a2c317ebe9b8c4e41959e",
+        "executable_sha256": "5bdb0d794b753c9f0c61dbf5cd7ed2c86b753fbb26804d6042c437f8a09f99b2",
+        "archive": "sha256:cf758a1ca87b1aa26be982c0a9de6e8e42307f0f0947a8c4f8294cdf57140b69",
+        "artifact_id": 16138823889,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47997212383/job/147243396869",
+        "historical_cases": 26,
+        "differential_cases": 4,
+        "rust_tests": 9,
+        "proofs": [],
+        "download": "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.264/trureturing-nyx-broker-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "asset": "trureturing-nyx-broker-macos-aarch64.tar.gz",
+        "sha256": "5ce570670defeeef0937745f2e124b20b107d8def83220318996b5ba51b86ef6",
+        "executable_sha256": "e289325e3cb8e22d2d5b488b7557f4f535b2fbba32acd4862f4421eb1bc04ef6",
+        "archive": "sha256:3d0497b7d1bc586679c1c296ae1d851515e2c1ccef4633fa5722185f93981678",
+        "artifact_id": 16140081980,
+        "job": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47997212383/job/147243396542",
+        "historical_cases": 26,
+        "differential_cases": 4,
+        "rust_tests": 9,
+        "proofs": [
+          [
+            "2",
+            "0"
+          ]
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-tools/releases/download/nyx-broker-v0.1.0-alpha.1.pr.264/trureturing-nyx-broker-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47997212383",
+    "repository": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/47997212177"
+  },
+  "expected_calls": [
+    "after-gptpro-queue-selftest",
+    "after-gptpro-search-selftest",
+    "bad-gptpro-queue",
+    "bad-gptpro-search",
+    "before-empty",
+    "before-gptpro-queue-selftest",
+    "before-gptpro-search-selftest",
+    "before-queue",
+    "before-search",
+    "cancel",
+    "process-guard",
+    "queue-failed",
+    "queue-lock",
+    "queue-retry",
+    "restored-empty",
+    "restored-queue",
+    "restored-search",
+    "selected-empty",
+    "selected-queue",
+    "selected-search",
+    "shared-lock",
+    "withdrawn-empty",
+    "withdrawn-queue",
+    "withdrawn-search",
+    "without-legacy-empty",
+    "without-legacy-queue",
+    "without-legacy-search"
+  ],
+  "command_hashes": {
+    "before": {
+      "gptpro-search": "99ff1ef586a49cfb8762e7943e7ed0f0e4f65eafb235770078a848602f07c015",
+      "gptpro-queue": "e294b19eb02897e69d1fae0c060a5bd165d3dd1c4c2b9d0b9be18f305df3572f"
+    },
+    "after": {
+      "gptpro-search": "7d2245aaedd494a46f5eae2f30b57a872dd23632bb0717c286036a0688e9d07c",
+      "gptpro-queue": "e20891026dcc1e0e7ce59e13a05f74aa6d714e5aa76e3e81d18dfe825e2faf23"
+    }
+  }
+}
