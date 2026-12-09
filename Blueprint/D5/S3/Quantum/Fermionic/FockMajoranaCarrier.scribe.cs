@@ -26,6 +26,14 @@ internal sealed class FockMajoranaCarrierDocument : IScribeDocumentDefinition
                 + "m³ / ((1 + mc) min(√k, m) ε²) when 0 < c ≤ 1/2 and ε is at most "
                 + "an absolute constant divided by √(1 + mc). The Gaussian block-tomography "
                 + "Library entry records the proof and its precision window.")),
+            Paragraph(Text(
+                "For cold Gaussian states with pairing, a constant-accuracy covariance "
+                + "estimate selects a pure Gaussian reference with vacuum probability "
+                + "bounded below when the sum of the canonical occupations is bounded. "
+                + "The vacuum-to-two-particle column and the one-particle block recover "
+                + "the two-form and positive operator in an exterior-power reconstruction. "
+                + "The resulting trace-distance sample order is m³ / (ε² min(√k, m)) "
+                + "on this class when it contains the cold number-conserving hard family.")),
             Node("numberParity", "Number parity as an operator power", ParityDefinition(),
                 "“The number operator and parity operator are given by” [printed page 3]: N̂ = ∑ⱼ₌₁ᵐ cⱼ†cⱼ, P = (−1)^N̂. The operator-power convention is P = exp(iπN̂). Its diagonal form follows from the occupation-factor calculation of the number operator.", DescribeRole.Definition),
             Node("numberOperator", "Number operator", NumberOperatorDefinition(),

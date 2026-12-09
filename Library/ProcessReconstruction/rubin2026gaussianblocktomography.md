@@ -46,3 +46,30 @@ eigenbases. The channel acts independently on each copy and preserves
 the block constraint in the qudit simulation. Its ancilla is specified
 by an occupation probability. A physical work or time cost would need
 its own assumptions. [Cold encoding and simulation](https://arxiv.org/html/2611.07271v2#S5)
+
+## Cold states with pairing
+
+Let $\nu_j=(1-\lambda_j)/2$ be the canonical occupations, with
+$\lambda_j\in[0,1]$ the paired singular values of the Majorana covariance
+counted once per mode. On the class $\sum_j\nu_j\leq C$ for fixed $C$, an
+adaptive $k$-copy protocol learns the state to trace distance $\epsilon$
+from $O_C(m^3/(\epsilon^2\min\{\sqrt{k},m\}))$ copies. The promise
+allows arbitrary pairing and an unknown Bogoliubov basis. The
+published number-conserving lower bound gives the matching order
+for $C\geq 1/2$ in its small-error window. The upper bound also
+applies to the promise $\nu_j\leq C/m$ for every mode, with the
+matching lower bound on that class for $C\geq 1$.
+[Cold paired case and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1874)
+· [Published lower bound](https://arxiv.org/html/2611.07271v2#S5)
+
+A constant-accuracy covariance estimate and orthogonal rounding
+select a vacuum frame with overlap bounded below in terms of $C$.
+In that frame the vacuum-to-two-particle column gives the pairing
+two-form, and the one-particle block gives a positive operator after
+division by the vacuum probability. The normalized exterior
+reconstruction is Lipschitz in the two-form norm and the operator
+trace norm, with constants independent of the number of modes.
+The first coordinate uses single-copy measurements. The second
+uses the accepted one-particle states within each block.
+[Weyl covariance estimate](https://arxiv.org/html/2611.13428v3#S6)
+· [Bounded-block qudit tomography](https://arxiv.org/html/2609.10514v2)
