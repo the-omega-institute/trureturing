@@ -15,11 +15,14 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedMovingScalePenalty
 
-open Set
+open Filter Set
+open scoped ContDiff Topology
 open AnchoredSamplingWeightedOuter (weightedCost weightedCost_eq_scalar)
 open AnchoredSamplingWeightedTransition (weighted_outer_unique_transition)
+open AnchoredSamplingOptimizerPaths (scalar_map_invertible)
 open AnchoredSamplingUniqueness (legalRatios)
 open AnchoredSamplingStability (triplePositiveFactor)
+open WeightedTransitionAnalytic (innerEquation innerEquation_analytic stationary_inner_axis)
 
 private theorem weightedCost_scale_normalization {α β γ t x v : ℝ}
     (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (ht : t ∈ Ioc 0 1)
@@ -89,5 +92,42 @@ private theorem optimal_root_with_cap {α β γ t : ℝ}
   rcases le_total t z₁.2 with hle | hle
   · rw [min_eq_left hle, max_eq_left (Real.sqrt_le_sqrt (sub_le_sub_left hle 1))]
   · rw [min_eq_right hle, max_eq_right (Real.sqrt_le_sqrt (sub_le_sub_left hle 1))]
+
+private theorem analytic_inner_slice {α β x : ℝ} (hα : 0 < α) (hβ : 0 < β)
+    (hx : x ∈ Ioo (0 : ℝ) 1) (hzero : innerEquation α β (0, (x, 0)) = 0) :
+    ∃ X : ℝ × ℝ → ℝ, X (0, 0) = x ∧ ContDiffAt ℝ ω X (0, 0) ∧
+      ∀ᶠ p in 𝓝 ((0, 0) : ℝ × ℝ),
+        0 < X p ∧ X p < 1 - p.2 ^ 2 ∧ innerEquation α β (p.1, (X p, p.2)) = 0 := by
+  let F : (ℝ × ℝ) × ℝ → ℝ := fun p => innerEquation α β (p.1.1, (p.2, p.1.2))
+  have hF : ContDiffAt ℝ ω F ((0, 0), x) := by
+    have hA := innerEquation_analytic (α := α) (β := β) (p := (0, (x, 0))) hx.1 hx.2
+      (by simpa using hx.2)
+    exact hA.comp ((0, 0), x)
+      (show ContDiffAt ℝ ω (fun p : (ℝ × ℝ) × ℝ => (p.1.1, (p.2, p.1.2)))
+        ((0, 0), x) by fun_prop)
+  let L := fderiv ℝ F ((0, 0), x) ∘L ContinuousLinearMap.inr ℝ (ℝ × ℝ) ℝ
+  obtain ⟨d, hd, haxis⟩ := stationary_inner_axis hα hβ hx
+  have haxis' : HasDerivAt (fun y => F ((0, 0), y)) d x := haxis.fst
+  have hactual := ((hF.differentiableAt (by simp)).hasFDerivAt.comp x
+    (hasFDerivAt_prodMk_right ((0, 0) : ℝ × ℝ) x)).hasDerivAt
+  have hL₁ : L 1 = d := hactual.deriv.symm.trans haxis'.deriv
+  have hL : L.IsInvertible := scalar_map_invertible (by rw [hL₁]; exact hd.ne')
+  have hn : (ω : ℕ∞ω) ≠ 0 := by simp
+  let X := hF.implicitFunction hn hL
+  have hX : ContDiffAt ℝ ω X (0, 0) := hF.contDiffAt_implicitFunction hn hL
+  have hX₀ : X (0, 0) = x := hF.implicitFunction_apply_self hn hL
+  have hstat : ∀ᶠ p in 𝓝 ((0, 0) : ℝ × ℝ), F (p, X p) = 0 := by
+    have hbase : F ((0, 0), x) = 0 := hzero
+    simpa only [hbase] using hF.eventually_apply_implicitFunction hn hL
+  have hpos : ∀ᶠ p in 𝓝 ((0, 0) : ℝ × ℝ), 0 < X p :=
+    hX.continuousAt.tendsto.eventually (Ioi_mem_nhds (hX₀.symm ▸ hx.1))
+  let gap := fun p : ℝ × ℝ => 1 - p.2 ^ 2 - X p
+  have hgap₀ : 0 < gap (0, 0) := by simpa [gap, hX₀] using sub_pos.mpr hx.2
+  have hgapC : ContinuousAt gap (0, 0) :=
+    (continuousAt_const.sub (continuous_snd.continuousAt.pow 2)).sub hX.continuousAt
+  refine ⟨X, hX₀, hX, ?_⟩
+  filter_upwards [hstat, hpos, hgapC.tendsto.eventually (Ioi_mem_nhds hgap₀)]
+    with p hstationary hp hgap
+  exact ⟨hp, sub_pos.mp hgap, hstationary⟩
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedMovingScalePenalty
