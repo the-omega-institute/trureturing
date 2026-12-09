@@ -347,5 +347,3 @@ theorem signed_lifts (J : A →+ R) (s : A →+ A) (t : R →+ R)
 end Transfer
 
 end D5.S3.Arith.CyclotomicFields.OrdinaryWidthCapitulation
-
-
