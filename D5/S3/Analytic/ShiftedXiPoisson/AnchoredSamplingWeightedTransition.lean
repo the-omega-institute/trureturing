@@ -67,7 +67,7 @@ private theorem log_add_sq_convex_comp {E : Type*} [AddCommGroup E] [Module ℝ 
   exact (hmonotone hpt hmean (hf.2 hx hy hθ hη hsum)).trans
     ((log_add_sq_convex hc).2 (hbound x hx) (hbound y hy) hθ hη hsum)
 
-private def depthTriangle (w : ℝ) : Set (ℝ × ℝ) :=
+def depthTriangle (w : ℝ) : Set (ℝ × ℝ) :=
   {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ w}
 
 private theorem depthTriangle_convex (w : ℝ) : Convex ℝ (depthTriangle w) := by
@@ -134,7 +134,7 @@ private theorem log_anchor_numerator_convex :
   congr 1
   ring
 
-private def physicalDepth (a : ℝ) : ℝ := a * (2 - a)
+def physicalDepth (a : ℝ) : ℝ := a * (2 - a)
 
 private def depthCoordinate (u : ℝ) : ℝ := 1 - Real.sqrt (1 - u)
 
@@ -150,7 +150,7 @@ private theorem physicalDepth_depthCoordinate {u : ℝ} (hu : u ≤ 1) :
   unfold depthCoordinate physicalDepth
   nlinarith only [Real.sq_sqrt (sub_nonneg.mpr hu)]
 
-private def transformedCost (α β γ : ℝ) (z : ℝ × ℝ) : ℝ :=
+def transformedCost (α β γ : ℝ) (z : ℝ × ℝ) : ℝ :=
   let a := z.1
   let b := z.2
   let p := 1 - a
@@ -160,7 +160,7 @@ private def transformedCost (α β γ : ℝ) (z : ℝ × ℝ) : ℝ :=
   β * ((q ^ 2 + 3) / (a ^ 2 * (2 - a) * (b - a) * (2 - a - b))) +
   γ * ((p ^ 2 + 3) / (b ^ 2 * (2 - b) * (b - a) * (2 - a - b)))
 
-private theorem weightedCost_eq_transformed {α β γ t a b : ℝ}
+theorem weightedCost_eq_transformed {α β γ t a b : ℝ}
     (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (ht : t ∈ Ioc 0 1)
     (ha : 0 < a) (hab : a < b) (hb : b ≤ 1) (hbt : physicalDepth b ≤ t) :
     weightedCost α β γ t (physicalDepth a / t) (physicalDepth b / t) =
@@ -296,7 +296,7 @@ private theorem log_divideByAffines_convex {E : Type*} [AddCommGroup E] [Module 
     simp only [divideByAffines, List.map_cons, List.prod_cons, div_div]
     rw [mul_comm]
 
-private theorem transformedCost_strictConvex {α β γ : ℝ} (hα : 0 ≤ α) (hβ : 0 < β)
+theorem transformedCost_strictConvex {α β γ : ℝ} (hα : 0 ≤ α) (hβ : 0 < β)
     (hγ : 0 ≤ γ) : StrictConvexOn ℝ (depthTriangle 1) (transformedCost α β γ) := by
   let a : (ℝ × ℝ) →ᵃ[ℝ] ℝ := AffineMap.fst
   let b : (ℝ × ℝ) →ᵃ[ℝ] ℝ := AffineMap.snd

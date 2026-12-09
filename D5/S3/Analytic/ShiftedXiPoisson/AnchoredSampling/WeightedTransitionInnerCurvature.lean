@@ -47,7 +47,7 @@ private def squareCoefficient : ℝ :=
 private def linearCoefficient : ℝ :=
   (8 - 2 * x) / (2 * (1 - q ^ 2) ^ 2 * (1 - x - q ^ 2))
 
-private theorem signed_cost_factor (hs : 1 - x ≠ 0) (hv : 1 - q ^ 2 ≠ 0) (hgap : 1 - x - q ^ 2 ≠ 0) :
+theorem signed_cost_factor (hs : 1 - x ≠ 0) (hv : 1 - q ^ 2 ≠ 0) (hgap : 1 - x - q ^ 2 ≠ 0) :
     rootSlice α δ A x q - rootSlice α δ A x 0 =
       q ^ 2 * squareCoefficient α δ A x q - δ * q * linearCoefficient x q := by
   simp only [rootSlice, squareCoefficient, linearCoefficient,
@@ -58,10 +58,10 @@ private theorem signed_cost_factor (hs : 1 - x ≠ 0) (hv : 1 - q ^ 2 ≠ 0) (hg
 
 end
 
-private def correctionU (α β : ℝ) (p : Param) : ℝ :=
+def correctionU (α β : ℝ) (p : Param) : ℝ :=
   squareCoefficient α p.1 (scaleOneInnerCost α β p.2.1) p.2.1 p.2.2
 
-private def correctionV (p : Param) : ℝ :=
+def correctionV (p : Param) : ℝ :=
   linearCoefficient p.2.1 p.2.2
 
 private def innerPartial (f : Param → ℝ) (p : Param) : ℝ :=
@@ -88,7 +88,7 @@ private theorem scaleOneInnerCost_analytic {α β x : ℝ} (hx : 0 < x) (hx₁ :
   simp only [one_mul]
   fun_prop (disch := positivity)
 
-private theorem correction_analytic {α β : ℝ} {p : Param}
+theorem correction_analytic {α β : ℝ} {p : Param}
     (hx : 0 < p.2.1) (hx₁ : p.2.1 < 1) (hgap : p.2.1 < 1 - p.2.2 ^ 2) :
     ContDiffAt ℝ ω (correctionU α β) p ∧ ContDiffAt ℝ ω correctionV p := by
   have hv := (hx.trans hgap).ne'
