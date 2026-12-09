@@ -23,3 +23,4 @@ The product-statistics fiber of the uniform rebit state has this diagonal and th
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitProductStatistics.trace_mul_self_le_half_trace_sq`
+- Dependency: [D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/TwoLevelNormalizedSquareControl](TwoLevelNormalizedSquareControl.md)
