@@ -1,0 +1,38 @@
+{
+  "head": "28ec27804375d83df3646f5a923b009168ab5292",
+  "old": {
+    "recipe": "# Source 1a828a8826f45e23ba9029fc40c44534d0a124da\n[tools.\"http:trureturing-cache-publish-contracts\"]\nversion = \"0.1.0-alpha.8.pr.291\"\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.8.pr.291/trureturing-cache-publish-contracts.tar.gz\"\nchecksum = \"sha256:690cd509b1abc839230cea1c466c5a404c4b8c2e6b84d57b88877a5fbf3b87a2\"\nstrip_components = 0\nbin_path = \"bin\"\n",
+    "module": "2948cd57db098b688ea1426e92cbd4d1fb05d9b0743bd6386a13edd6af78a196",
+    "asset_sha256": "690cd509b1abc839230cea1c466c5a404c4b8c2e6b84d57b88877a5fbf3b87a2"
+  },
+  "new": {
+    "recipe": "# Source 506a20ec1a4b78f5d5d2b3f4bf12470c1e2abb59\n[tools.\"http:trureturing-cache-publish-contracts\"]\nversion = \"0.1.0-alpha.9.pr.295\"\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.9.pr.295/trureturing-cache-publish-contracts.tar.gz\"\nchecksum = \"sha256:bb7d01f0dfd4419a3d83edbca9f0d28744b23ef764df40a3781d7f120667f402\"\nstrip_components = 0\nbin_path = \"bin\"\n",
+    "module": "7a8f3f620af165be5e36467a54b34abe57426c7214833cb95ef2b3b801135be8",
+    "asset_sha256": "bb7d01f0dfd4419a3d83edbca9f0d28744b23ef764df40a3781d7f120667f402"
+  },
+  "cases": {
+    "9abcf52e-5c9a-9760-2df0-be3b6e7f9c15": "StrataLint.LeanCacheScript.Tests.LeanBuildLockScriptTests.BuildExclusionSpansWorktreesAndPreservesFailureAndCancellation(test: \"test_cancelled_waiter_leaves_holder_and_next_waite\"\u00b7\u00b7\u00b7)",
+    "1a136d61-4307-aef3-9c7b-01d55c067b97": "StrataLint.LeanCacheScript.Tests.LeanBuildLockScriptTests.BuildExclusionSpansWorktreesAndPreservesFailureAndCancellation(test: \"test_skip_lock_runs_while_another_build_holds_lock\"\u00b7\u00b7\u00b7)",
+    "744cf125-2850-8f42-554d-116f71e0679b": "StrataLint.LeanCacheScript.Tests.LeanBuildLockScriptTests.BuildExclusionSpansWorktreesAndPreservesFailureAndCancellation(test: \"test_failed_build_preserves_status_and_releases_wa\"\u00b7\u00b7\u00b7)",
+    "e2502a51-1b83-54a3-5e13-270c1189161f": "StrataLint.LeanCacheScript.Tests.LeanBuildLockScriptTests.BuildExclusionSpansWorktreesAndPreservesFailureAndCancellation(test: \"test_terminated_build_releases_waiter\")",
+    "de72a2c8-1b79-c84c-fc9c-426402f14640": "StrataLint.LeanCacheScript.Tests.LeanBuildLockScriptTests.BuildExclusionSpansWorktreesAndPreservesFailureAndCancellation(test: \"test_main_and_linked_worktrees_wait_across_all_bui\"\u00b7\u00b7\u00b7)",
+    "bad58e39-87ad-a158-e21c-0604817a93bb": "StrataLint.LeanCacheScript.Tests.LeanBuildLockScriptTests.BuildExclusionSpansWorktreesAndPreservesFailureAndCancellation(test: \"test_unrelated_repositories_build_independently\")",
+    "e1196b81-d961-ec31-5220-3c58305d6d1a": "StrataLint.LeanCacheScript.Tests.LeanBuildLockScriptTests.BuildExclusionSpansWorktreesAndPreservesFailureAndCancellation(test: \"test_missing_git_identity_fails_before_producer\")",
+    "458e942a-12e1-ad9a-64b4-d399f976bf7d": "StrataLint.LeanCacheScript.Tests.LeanBuildLockScriptTests.BuildExclusionSpansWorktreesAndPreservesFailureAndCancellation(test: \"test_skip_lock_does_not_block_other_builds_during_\"\u00b7\u00b7\u00b7)"
+  },
+  "caller": "ee9a3a474106ac18b3bc9c928dc049337d5883f8fda9e0ae3d29c2c8e2bfca0f",
+  "aggregate": "bdbc38f0d7a54eb5fa1a4c32fbb862f8c82eff9875387c8f15e24a0cf1daf1e4",
+  "release": {
+    "version": "v0.1.1-pr.155.349.g2135d2cca4cc",
+    "sha256": "56754f49fb8c2fcb202b91fa117fa3444d62dcdc3ebca00458f442b512c4930d",
+    "source_sha": "2135d2cca4cccfeaee8f9901f84974b74722714e",
+    "previous_pin": "f7c6506e9f7b8f8206bd4fec2efb3705d9994356"
+  },
+  "reviewed_package": {
+    "controller": "5ec8a2dd4b58328b2ce7caa7c9a74a42d4a0c3d9",
+    "sha256": "a0ce0988b70c8cb59f8ef2bc398656ec95a6e60a43766758252a00197489e2c8",
+    "members": 1400,
+    "path": ".github/fixtures/runner-diagnostics-successor-292/aggregate.tar.gz",
+    "source": "385140373702ffce5785b3574c76f3ae209ac774"
+  }
+}
