@@ -524,8 +524,14 @@ make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
 
 Use an exact repository-relative path and pass `TEST_FILTER` to select cases. For other projects, absolute paths or solution selection, use the installed Tools command.
 
+The Tools driver uses the host's pinned Admission verifier to check the resulting TRX against its registered test assemblies. Replace `<Project>` with the selected project name.
+
 ```sh
-make -C tools test TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
+admission_profile="$PWD/Meta/admission-solution-projects"
+mise --quiet -C "$admission_profile" install http:trureturing-admission &&
+  admission=$(mise --quiet -C "$admission_profile" which trureturing-admission --tool http:trureturing-admission) &&
+  TRURETURING_TEST_EVIDENCE_DLL="${admission%/*}/managed/StrataLint.TestEvidence.dll" \
+    make -C tools test TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
 ```
 
 For local validation of cross-tree constraints, resolve an explicit base and preview
