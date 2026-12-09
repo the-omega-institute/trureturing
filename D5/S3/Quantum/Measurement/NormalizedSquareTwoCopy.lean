@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Measurement/NormalizedSquareTwoCopy
+   generality: G
+   mirror-B: D5/B/S3/Quantum/Measurement/NormalizedSquareTwoCopy
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: A fixed accepted two-copy map prepares the normalized retained square of every real rebit exactly at zero retention. -/
+
 import D5.S3.Quantum.Foundation.FiniteKrausRepresentation
 import Mathlib.Tactic
 
@@ -131,7 +139,7 @@ private theorem equal_after_kill (K : κ → Matrix Bit Pair ℂ)
 
 /-- All seven tests already rule out a nonzero retention coefficient for any fixed
 finite accepted Kraus family. -/
-theorem no_go_of_seven_matches (K : κ → Matrix Bit Pair ℂ) (c : ℝ)
+private theorem no_go_of_seven_matches (K : κ → Matrix Bit Pair ℂ) (c : ℝ)
     (h0 : Matches K c 0 0) (h1 : Matches K c 1 0)
     (hthird : Matches K c (1/3) 0) (hhalf : Matches K c (1/2) 0)
     (htwo : Matches K c (2/3) 0)
@@ -183,7 +191,7 @@ private theorem square_trace_pos (c p z : ℝ) : 0 < squareTrace c p z := by
   nlinarith [sq_nonneg (p - 1/2), sq_nonneg (c*z)]
 
 /-- A conditioned output matches the target exactly when the unnormalized output is a positive multiple of its square. -/
-theorem conditioned_iff_matches (K : κ → Matrix Bit Pair ℂ) (c p z : ℝ) :
+private theorem conditioned_iff_matches (K : κ → Matrix Bit Pair ℂ) (c p z : ℝ) :
     Conditioned K c p z ↔ Matches K c p z := by
   let A := op K (input p z)
   let M := square c p z
@@ -217,7 +225,7 @@ the matching one-copy basis state. -/
 def collision (k : Bit) : Matrix Bit Pair ℂ := Matrix.single k (k,k) 1
 
 /-- The effect of the collision branch is the projection onto the equal-label inputs. -/
-theorem collision_trace_nonincreasing :
+private theorem collision_trace_nonincreasing :
     ((1 : Matrix Pair Pair ℂ) - ∑ k : Bit, (collision k)ᴴ * collision k).PosSemidef := by
   have hmat : ((1 : Matrix Pair Pair ℂ) - ∑ k : Bit, (collision k)ᴴ * collision k) =
       Matrix.diagonal (fun w : Pair => if w.1 = w.2 then (0 : ℂ) else 1) := by
@@ -228,28 +236,17 @@ theorem collision_trace_nonincreasing :
   rw [hmat]
   exact Matrix.PosSemidef.diagonal (fun w => by split <;> simp)
 
-/-- The collision branch is the completely positive map of the two matching-label Kraus operators. -/
-theorem collision_completely_positive :
-    (PhyslibLeaf.MatrixMap.of_kraus collision collision).IsCompletelyPositive :=
-  PhyslibLeaf.MatrixMap.of_kraus_isCompletelyPositive collision
-
 /-- For every rebit input the collision branch returns the unnormalized square at retention zero. -/
-theorem collision_action (p z : ℝ) : op collision (input p z) = square 0 p z := by
+private theorem collision_action (p z : ℝ) : op collision (input p z) = square 0 p z := by
   ext i j
   rw [act_entry]
   fin_cases i <;> fin_cases j <;>
     simp [collision, Matrix.single, Fintype.sum_prod_type, Fin.sum_univ_two, input, square, rebit]
 
 /-- Conditioning the collision branch implements the normalized square at retention zero. -/
-theorem collision_realizes_zero (p z : ℝ) : Conditioned collision 0 p z := by
+private theorem collision_realizes_zero (p z : ℝ) : Conditioned collision 0 p z := by
   apply (conditioned_iff_matches collision 0 p z).mpr
   exact ⟨1, by norm_num, by simpa using collision_action p z⟩
-
-/-- The probability of equal computational labels is the sum of squared diagonal weights. -/
-theorem collision_probability (p z : ℝ) : (op collision (input p z)).trace.re = p^2 + (1-p)^2 := by
-  rw [collision_action, square_trace]
-  rw [Complex.ofReal_re]
-  norm_num [squareTrace]
 
 private theorem rebit_diag_positive (p : ℝ) (hp : 0 ≤ p) (hq : p ≤ 1) :
     (rebit p 0).PosSemidef := by
