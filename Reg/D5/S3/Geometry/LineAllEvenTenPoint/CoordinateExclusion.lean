@@ -99,7 +99,8 @@ private theorem actual_dependence : ObservationalDependence signature actual := 
 
 private theorem actual_law : arena.Law actual := by
   intro S hCard hSpan h
-  exact no_spanning_tenPoint_lineAllEven_fin3 hCard hSpan (of_decide_eq_true h)
+  exact no_spanning_tenPoint_lineAllEven_fin3 hCard hSpan
+    (@of_decide_eq_true (LineAllEven S) (Classical.propDecidable _) h)
 
 def family : Registration arena (type_of% (@no_spanning_tenPoint_lineAllEven_fin3)) where
   actual := actual
