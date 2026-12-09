@@ -628,9 +628,11 @@ jobs:
           if [[ "$STRATALINT_RUNNER_DIAGNOSTICS" == true ]]; then
             bash .github/actions/lean-compile-layer/measure.sh --report "${check[@]}"
           else
+            set -o pipefail
             "${check[@]}" 2>&1 | python3 -u .github/scripts/capture-f537-report.py
           fi
-      - name: Collect the compiler report and statement materials
+      - id: f537_compiler_bundle
+        name: Collect the compiler report and statement materials
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -639,7 +641,7 @@ jobs:
           if-no-files-found: error
           retention-days: 2
       - name: Align the existing F537 frozen members with the candidate report
-        if: ${{ !cancelled() && steps.pr_lean.outcome == 'failure' }}
+        if: ${{ !cancelled() && steps.f537_compiler_bundle.outcome == 'success' }}
         env:
           MISE_ACTIVATE_AGGRESSIVE: 1
         run: |
