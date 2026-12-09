@@ -48,6 +48,14 @@ internal sealed class OrthogonalRecordEntropyDocument : IScribeDocumentDefinitio
                     + "taking the high sector independent of the same side-information "
                     + "marginal gives equality. The Library entry for Tu and colleagues "
                     + "gives the analytic energy-constrained optimization and its scope.")),
+            Paragraph(Text(
+                "A memory of dimension r restricts the Schmidt rank in each pure "
+                    + "discarded branch to r. Its maximum entropy per unit of energy is "
+                    + "the Gibbs parameter at which the partition sum of the first r "
+                    + "discarded levels equals one. This controls the negative signed "
+                    + "conditional entropy error up to terms from the sector flag and "
+                    + "the retained sector. The energy spectrum and the memory dimension "
+                    + "are specified separately from the sector observation.")),
             Result("pointer-information", "orthogonal_record_trace_gives_sbs_consensus",
                 "The fragment carries all pointer information",
                 "The joint state is sum_i p_i |i><i| tensor rho_i. Its system marginal is "
