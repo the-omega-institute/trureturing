@@ -18,9 +18,9 @@ The four explicit two-dimensional complex vectors give the table whose numerator
 
 **Theorem 1.2 (The same table has no real single-level realization).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/FourLabelWitness.real_four_label_obstruction`
+Lean statement: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/FourLabelWitness.result`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/RetainedChildReadout/FourLabelWitness.real_four_label_obstruction` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/RetainedChildReadout/FourLabelWitness.result` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -31,5 +31,5 @@ The real positive quadratic form forces the remaining off-diagonal entry to be t
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/FourLabelWitness.complex_four_label_realization`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/FourLabelWitness.real_four_label_obstruction`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/FourLabelWitness.result`
 - Dependency: [D5/S3/Quantum/AURICOmega/RetainedChildReadout/DensityReading](DensityReading.md)
