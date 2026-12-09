@@ -1,6 +1,6 @@
 ---
 slug: hellmuth-2023-problem-3-convex-subgraph-medico
-bibkey: hellmuthmedico2023
+bibkey: hellmuth2023medico
 doi: 10.48550/arXiv.2304.06453
 url: https://arxiv.org/abs/2304.06453v1
 triage: theorem
@@ -12,7 +12,7 @@ motivation_gids:
 
 ## Problem
 
-Marc Hellmuth and Sandhya Thekkumpadan Puthiyaveedu pose Problem 3 in §5.1, printed p. 12 of arXiv:2304.06453v1. The journal DOI is 10.26493/1855-3974.3134.87b. [Problem 3](https://arxiv.org/pdf/2304.06453v1#page=12) · [Journal article](https://doi.org/10.26493/1855-3974.3134.87b) · [Source note](../Library/Convexity/hellmuthmedico2023.md)
+Marc Hellmuth and Sandhya Thekkumpadan Puthiyaveedu pose Problem 3 in §5.1, printed p. 12 of arXiv:2304.06453v1. The journal DOI is 10.26493/1855-3974.3134.87b. [Problem 3](https://arxiv.org/pdf/2304.06453v1#page=12) · [Journal article](https://doi.org/10.26493/1855-3974.3134.87b) · [Source note](../Library/Convexity/hellmuth2023medico.md)
 
 > Is every convex subgraph of a k-median graph G a 1-median graph?
 

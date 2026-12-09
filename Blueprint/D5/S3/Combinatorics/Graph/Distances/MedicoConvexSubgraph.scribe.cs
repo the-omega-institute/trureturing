@@ -6,7 +6,7 @@ internal sealed class MedicoConvexSubgraphDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Graph/Distances/MedicoConvexSubgraph";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Convexity/hellmuthmedico2023");
+        LibraryNoteRef.Create("D5/L/Convexity/hellmuth2023medico");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Every nonempty geodesically convex subgraph of a connected graph with a medico vertex has a medico vertex.",

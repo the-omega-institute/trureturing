@@ -1,5 +1,5 @@
 ---
-bibkey: hellmuthmedico2023
+bibkey: hellmuth2023medico
 authors: "Marc Hellmuth and Sandhya Thekkumpadan Puthiyaveedu"
 year: 2023
 title: "On a generalization of median graphs: k-median graphs"
@@ -11,7 +11,7 @@ strata_touched:
 license: citation-only
 triage: anchor
 ---
-<!-- GID: D5/L/Convexity/hellmuthmedico2023 -->
+<!-- GID: D5/L/Convexity/hellmuth2023medico -->
 
 # Medico vertices in nonempty convex subgraphs
 
