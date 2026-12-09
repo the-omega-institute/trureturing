@@ -582,11 +582,12 @@ worktree-remove: override WORKTREE_REMOVE_NAMES := $(value NAMES)
 
 ifeq ($(WORKTREE_CLEANUP),legacy)
 worktree-remove: | install-tools
-worktree_sweep = case "$$(uname -s)/$$(uname -m)" in \
+worktree_remove = dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- worktree remove --names "$$WORKTREE_REMOVE_NAMES" $(if $(filter command line,$(origin FORCE)),$(if $(filter 1,$(value FORCE)),$(if $(word 2,$(value FORCE)),,--force),))
+worktree_sweep = primary="$(CURDIR)"; if IFS= read -r -d '' entry < <(git worktree list --porcelain -z) && [[ "$$entry" == "worktree "* ]]; then primary=$${entry:9}; fi; \
+      trap '$(MAKE) --no-print-directory -C "$$primary" worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
       Darwin/arm64|Linux/x86_64) profile=Meta/worktree-sweep/legacy; tool=http:chrono-worktree ;; \
       *) profile=Meta/worktree-sweep/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
-    esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree sweep-expired --host-root . --base refs/remotes/origin/dev --report-base "$$WORKTREE_CLEAN_BASE" --summary
-worktree_remove = dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- worktree remove --names "$$WORKTREE_REMOVE_NAMES" $(if $(filter command line,$(origin FORCE)),$(if $(filter 1,$(value FORCE)),$(if $(word 2,$(value FORCE)),,--force),))
+    esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree sweep-expired --legacy --host-root . --base refs/remotes/origin/dev --report-base "$$WORKTREE_CLEAN_BASE" --summary
 else
 worktree_sweep = mise exec http:chrono-worktree -- chrono-worktree sweep-expired --host-root . --base "$$WORKTREE_CLEAN_BASE" --summary
 worktree_remove = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
