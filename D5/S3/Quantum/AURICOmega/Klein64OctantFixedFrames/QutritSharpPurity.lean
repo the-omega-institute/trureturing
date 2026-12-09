@@ -214,36 +214,6 @@ private theorem gramFactor_action (u v : Vec) :
     norm_num [gramFactor, productVector, Matrix.mulVec, dotProduct, cross_apply,
       Fintype.sum_prod_type, Fin.sum_univ_three, Matrix.vecHead, Matrix.vecTail] <;> ring
 
-private theorem gramFactor_row_gram :
-    gramFactor * gramFactorᵀ = diagonal ![3,2,2,2] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [gramFactor, Matrix.diagonal, Matrix.mul_apply, Matrix.transpose_apply,
-      Fintype.sum_prod_type, Fin.sum_univ_three, Matrix.vecHead, Matrix.vecTail]
-
-private theorem endpoint_flat : Flat endpoint := by
-  intro u v
-  let a := productVector u v
-  change a ⬝ᵥ ((gramFactorᵀ * gramFactor) *ᵥ a) = (u ⬝ᵥ u) * (v ⬝ᵥ v)
-  rw [← Matrix.mulVec_mulVec, dotProduct_mulVec, Matrix.vecMul_transpose, gramFactor_action]
-  have h := cross_dot_cross u v u v
-  rw [dotProduct_comm v u] at h
-  simp only [dotProduct, Fin.sum_univ_three] at h
-  norm_num [dotProduct, Fin.sum_univ_four, Fin.sum_univ_three, Matrix.vecHead, Matrix.vecTail,
-    Function.comp_apply]
-  linarith
-
-private theorem endpoint_purity : (endpoint * endpoint).trace = 21 := by
-  dsimp only [endpoint]
-  calc
-    (gramFactorᵀ * gramFactor * (gramFactorᵀ * gramFactor)).trace =
-        ((gramFactor * gramFactorᵀ) * (gramFactor * gramFactorᵀ)).trace := by
-      rw [Matrix.mul_assoc, Matrix.trace_mul_comm]
-      simp only [Matrix.mul_assoc]
-    _ = _ := by
-      rw [gramFactor_row_gram, Matrix.diagonal_mul_diagonal]
-      norm_num [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_four]
-
 /-- Over the real flat product-statistics fiber at trace nine, the largest trace
 of the square is 21. A rank-four state attains it, with a row Gram certificate. -/
 theorem sharp_flat_purity :
@@ -252,18 +222,47 @@ theorem sharp_flat_purity :
         let C := Gᵀ * G
         C.PosSemidef ∧ Flat C ∧ (C * C).trace = 21 ∧ C.rank = 4 ∧
           G * Gᵀ = diagonal ![3,2,2,2] := by
+  have hRowGram :
+      gramFactor * gramFactorᵀ = diagonal ![3,2,2,2] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [gramFactor, Matrix.diagonal, Matrix.mul_apply, Matrix.transpose_apply,
+        Fintype.sum_prod_type, Fin.sum_univ_three, Matrix.vecHead, Matrix.vecTail]
+
+  have hFlat : Flat endpoint := by
+    intro u v
+    let a := productVector u v
+    change a ⬝ᵥ ((gramFactorᵀ * gramFactor) *ᵥ a) = (u ⬝ᵥ u) * (v ⬝ᵥ v)
+    rw [← Matrix.mulVec_mulVec, dotProduct_mulVec, Matrix.vecMul_transpose, gramFactor_action]
+    have h := cross_dot_cross u v u v
+    rw [dotProduct_comm v u] at h
+    simp only [dotProduct, Fin.sum_univ_three] at h
+    norm_num [dotProduct, Fin.sum_univ_four, Fin.sum_univ_three, Matrix.vecHead, Matrix.vecTail,
+      Function.comp_apply]
+    linarith
+
+  have hPurity : (endpoint * endpoint).trace = 21 := by
+    dsimp only [endpoint]
+    calc
+      (gramFactorᵀ * gramFactor * (gramFactorᵀ * gramFactor)).trace =
+          ((gramFactor * gramFactorᵀ) * (gramFactor * gramFactorᵀ)).trace := by
+        rw [Matrix.mul_assoc, Matrix.trace_mul_comm]
+        simp only [Matrix.mul_assoc]
+      _ = _ := by
+        rw [hRowGram, Matrix.diagonal_mul_diagonal]
+        norm_num [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_four]
   have hPSD : endpoint.PosSemidef := by
     simpa only [endpoint, Matrix.conjTranspose_eq_transpose_of_trivial] using
       Matrix.posSemidef_conjTranspose_mul_self gramFactor
   have hRank : endpoint.rank = 4 := by
     classical
     rw [endpoint, Matrix.rank_transpose_mul_self, ← Matrix.rank_self_mul_transpose,
-      gramFactor_row_gram, Matrix.rank_diagonal]
+      hRowGram, Matrix.rank_diagonal]
     have hentries (i : Fin 4) : (![3,2,2,2] : Fin 4 → ℝ) i ≠ 0 := by
       fin_cases i <;> norm_num
     simp [hentries]
-  refine ⟨⟨⟨endpoint, hPSD, endpoint_flat, endpoint_purity⟩, ?_⟩,
-    ⟨gramFactor, hPSD, endpoint_flat, endpoint_purity, hRank, gramFactor_row_gram⟩⟩
+  refine ⟨⟨⟨endpoint, hPSD, hFlat, hPurity⟩, ?_⟩,
+    ⟨gramFactor, hPSD, hFlat, hPurity, hRank, hRowGram⟩⟩
   rintro q ⟨C, hC, hflat, rfl⟩
   exact trace_square_le_twenty_one C hC hflat
 

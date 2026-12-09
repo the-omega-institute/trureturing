@@ -15,12 +15,12 @@ internal sealed class FlatRealCompositionGramDocument : IScribeDocumentDefinitio
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Let G have one column per pair of computational coordinates and any finite " +
-                        "set of rows. Apply G to the real product vector with entries uᵢvⱼ. " +
-                        "Its squared norm equals the product of the two squared norms for all u and v " +
-                        "exactly when the Gram matrix, divided by the number of columns, gives the " +
-                        "flat product expectations. The normalized matrix is positive semidefinite " +
-                        "with trace one and has the same rank as G."))),
+                        "Let both computational coordinate sets be finite and nonempty. Let G have " +
+                        "one column per coordinate pair and any finite set of rows. Apply G to the " +
+                        "real product vector with entries uᵢvⱼ. Its squared norm equals the product " +
+                        "of the two squared norms for all u and v exactly when the Gram matrix divided " +
+                        "by the number of columns is positive semidefinite, has trace one and the same " +
+                        "rank as G, and gives the normalized flat product expectations."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("exists-rank-gram-of-flat"),
                 DeclarationHandle.Create(
@@ -29,10 +29,12 @@ internal sealed class FlatRealCompositionGramDocument : IScribeDocumentDefinitio
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Factor the density scaled by the product dimension. Express the factor's " +
-                        "column range in an orthonormal basis to obtain exactly as many rows as " +
-                        "the rank of the density. The Gram matrix and the norm identity on " +
-                        "all input product vectors follow from the preserved inner products."))),
+                        "Take a positive semidefinite matrix with the normalized flat product " +
+                        "expectations on two nonempty finite factors. Factor the matrix scaled " +
+                        "by the product dimension. Express the factor's column range in an " +
+                        "orthonormal basis to obtain exactly as many rows as the rank of the " +
+                        "matrix. The preserved inner products give the scaled Gram matrix and " +
+                        "the unnormalized product norm identity on every input product vector."))),
                 DescribeRole.Theorem)),
         []));
 }
