@@ -464,30 +464,4 @@ theorem diagonal_linear_entropy_lower {I : Type} [Fintype I] [DecidableEq I]
       _ = _ := by rw [← Finset.mul_sum, mass, mul_one]
   linarith
 
-/-- Uniform two-slot memory attains the diagonal entropy bound. -/
-theorem diagonal_entropy_attainment {K : Type} [Fintype K] [DecidableEq K] [Nonempty K]
-    (J : Matrix K K ℚ) (skew : Jᵀ = -J) (square : J*J = -1) :
-    let p : Fin 2 → ℚ := fun _ => 1/2
-    (∑ i, p i) = 1 ∧ 1 - (∑ i, (p i)^2) = 1/2 ∧
-    ∃ U : Matrix (Fin 2 × K) (Fin 2 × K) ℚ, Uᵀ * U = 1 ∧
-      ∀ ρ : Matrix K K ℚ, ρ.PosSemidef → ρ.trace = 1 →
-        U * (diagonal p ⊗ₖ ρ) * Uᵀ =
-          diagonal p ⊗ₖ ((1/2 : ℚ) • ((1 + J) * ρ * (1 + J)ᵀ)) := by
-  intro p
-  refine ⟨by norm_num [p, Fin.sum_univ_two], by norm_num [p, Fin.sum_univ_two], ?_⟩
-  classical
-  apply (diagonal_memory_return_iff p (fun _ => by norm_num [p]) J skew square).mpr
-  intro q _
-  by_cases eq : q = (1/2 : ℚ)
-  · subst q
-    let e : {i : Fin 2 // p i = (1/2 : ℚ)} ≃ Fin 2 := {
-      toFun := Subtype.val
-      invFun := fun i => ⟨i, rfl⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-    rw [Fintype.card_congr e, Fintype.card_fin]
-    decide
-  · let _ : IsEmpty {i : Fin 2 // p i = q} := ⟨fun i => eq i.property.symm⟩
-    simp
-
 end D5.S3.Quantum.Measurement.Dephasing.PellMixedMemoryGate.Diagonal

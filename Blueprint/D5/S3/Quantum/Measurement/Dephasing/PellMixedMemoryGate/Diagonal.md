@@ -28,23 +28,12 @@ Lean statement: `D5/S3/Quantum/Measurement/Dephasing/PellMixedMemoryGate/Diagona
 
 The diagonal probabilities sum to one. Every positive probability occurs at least twice, so each is at most one half. Summing their squares bounds the purity by one half.
 
-**Theorem 1.3 (The uniform two-slot memory attains the bound).**
-
-Lean statement: `D5/S3/Quantum/Measurement/Dephasing/PellMixedMemoryGate/Diagonal.diagonal_entropy_attainment`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Dephasing/PellMixedMemoryGate/Diagonal.diagonal_entropy_attainment` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The two weights are one half each. They sum to one and have linear entropy one half. The parity classification supplies the exact rational joint gate for every admissible data half-turn.
+Two equal slots attain the floor. Each slot has weight one half, so the weights sum to one, the linear entropy is one half, and the even multiplicity criterion supplies the exact return.
 
 [Book proof in English](https://books.trureturing.org/omega-unification/en/appendix-g-prototile-observer-readouts.html#mirror-arc-qomega-diagonal-observer-floor) · [Book proof in Chinese](https://books.trureturing.org/omega-unification/zh/appendix-g-prototile-observer-readouts.html#mirror-arc-qomega-diagonal-observer-floor) · [Formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1432#issuecomment-7407822096)
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Measurement/Dephasing/PellMixedMemoryGate/Diagonal.diagonal_entropy_attainment`
 - Truth anchor: `D5/S3/Quantum/Measurement/Dephasing/PellMixedMemoryGate/Diagonal.diagonal_linear_entropy_lower`
 - Truth anchor: `D5/S3/Quantum/Measurement/Dephasing/PellMixedMemoryGate/Diagonal.diagonal_memory_return_iff`
 - Dependency: [D5/S3/Geometry/Orthogonality/RationalHalfFidelity](../../../../Geometry/Orthogonality/RationalHalfFidelity.md)

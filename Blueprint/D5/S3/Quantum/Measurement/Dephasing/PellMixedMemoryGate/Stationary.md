@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Stationary binary rational memory and its sharp entropy at a prescribed denominator.
+Stationary binary rational memory, its denominator bound, and Pell equality.
 
 **Theorem 1.1 (The fixed joint gate returns exactly the stationary memories).**
 

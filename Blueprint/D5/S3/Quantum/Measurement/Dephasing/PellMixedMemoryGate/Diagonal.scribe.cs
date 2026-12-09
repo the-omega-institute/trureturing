@@ -27,13 +27,8 @@ internal sealed class DiagonalMixedMemoryDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The diagonal probabilities sum to one. Every positive probability occurs at least twice, so each is at most one half. Summing their squares bounds the purity by one half."))),
                 DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("diagonal-memory-entropy-attainment"),
-                DeclarationHandle.Create(Module + "diagonal_entropy_attainment"),
-                H("The uniform two-slot memory attains the bound"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The two weights are one half each. They sum to one and have linear entropy one half. The parity classification supplies the exact rational joint gate for every admissible data half-turn."))),
-                DescribeRole.Theorem),
+            Paragraph(Text("Two equal slots attain the floor. Each slot has weight one half, so the weights sum to one, "
+                + "the linear entropy is one half, and the even multiplicity criterion supplies the exact return.")),
             Paragraph(Text("[Book proof in English](https://books.trureturing.org/omega-unification/en/appendix-g-prototile-observer-readouts.html#mirror-arc-qomega-diagonal-observer-floor) · "
                 + "[Book proof in Chinese](https://books.trureturing.org/omega-unification/zh/appendix-g-prototile-observer-readouts.html#mirror-arc-qomega-diagonal-observer-floor) · "
                 + "[Formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1432#issuecomment-7407822096)")))));

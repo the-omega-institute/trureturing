@@ -8,7 +8,7 @@ internal sealed class StationaryMixedMemoryDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Quantum/Measurement/Dephasing/PellMixedMemoryGate/Stationary.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Stationary binary rational memory and its sharp entropy at a prescribed denominator.",
+        "Stationary binary rational memory, its denominator bound, and Pell equality.",
         H("Returning the binary mixed memory of a rational half-turn"),
         Blocks(
             Describe.Lean(
