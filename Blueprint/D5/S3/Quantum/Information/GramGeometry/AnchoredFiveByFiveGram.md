@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/AnchoredFiveByFiveGram.o
 
 Take a real coefficient factor with two five-dimensional inputs and any finite-dimensional output. Assume it preserves the product of squared input norms and its raw ordered Gram has a unit eigenvector with eigenvalue 5. There is a real q with 0 ≤ q ≤ 2 such that the trace of the square of the raw Gram is 65 + 6q². The Gram has rank 8 at q = 2 and rank 11 for q < 2.
 
-The eigenvector determines orthogonal coordinates that turn one output component into the input inner product. The remaining output is alternating, and its Gram on wedge coordinates differs from the identity by a four-form. The Euclidean norm q of its five coordinates controls the wedge Gram. Output covariance then recovers the rank and trace in ordered coordinates.
+The eigenvector determines orthogonal coordinates that turn one output component into the input inner product. The remaining output is alternating, and B lists its values on the increasing basis pairs. The Gram block on unit ordered antisymmetric inputs is 2BᵀB = 2I − Q. The operator Q comes from the four-form whose matrix on wedge coordinates is 2(I − BᵀB). The amplitude q is the Euclidean norm of its five independent coefficients. Output covariance then recovers the rank and trace in ordered coordinates.
 
 ## References
 

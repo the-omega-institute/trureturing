@@ -23,8 +23,10 @@ internal sealed class AnchoredFiveByFiveGramDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "The eigenvector determines orthogonal coordinates that turn one output " +
                     "component into the input inner product. The remaining output is alternating, " +
-                    "and its Gram on wedge coordinates differs from the identity by a four-form. " +
-                    "The Euclidean norm q of its five coordinates controls the wedge Gram. " +
+                    "and B lists its values on the increasing basis pairs. The Gram block on " +
+                    "unit ordered antisymmetric inputs is 2BᵀB = 2I − Q. The operator Q comes from " +
+                    "the four-form whose matrix on wedge coordinates is 2(I − BᵀB). " +
+                    "The amplitude q is the Euclidean norm of its five independent coefficients. " +
                     "Output covariance then recovers the rank and trace in ordered coordinates."))),
             DescribeRole.Theorem))));
 }
