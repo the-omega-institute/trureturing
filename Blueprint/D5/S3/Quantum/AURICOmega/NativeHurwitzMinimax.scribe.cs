@@ -6,6 +6,9 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega;
 
 internal sealed class NativeHurwitzMinimaxDocument : IScribeDocumentDefinition
 {
+    private static readonly LibraryNoteRef Manuscript =
+        LibraryNoteRef.Create("D5/L/Geometry/auriclexa2026nativehurwitzhalfgap");
+
     private const string Module = "D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
@@ -15,38 +18,52 @@ internal sealed class NativeHurwitzMinimaxDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("native-hurwitz-minimax"),
                 DeclarationHandle.Create(Module + "native_minimax"),
-                H("The smallest worst-case error is one quarter"),
+                H("Rational half fidelity is excluded and the least worst-case error is one quarter"),
                 StatementSource.FromAuthor(Disp(Equal(Call("minimumWorstCaseError"),
                     new Formula.Fraction(Num(1), Num(4))))),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The input 1 forces error at least 1/4 for every word. On every nonzero rational quaternion, one-sided multiplication by a half-real Hurwitz unit has fidelity 1/4 and hence attains that error."))),
+                AssessedProvenance.FromLiterature(Manuscript),
+                Blocks(Paragraph(Text("Every data-only overlap quotient is rational, so its square differs from one half. The input 1 forces error at least 1/4 for every word. On every nonzero rational quaternion, one-sided multiplication by a half-real Hurwitz unit has fidelity 1/4 and hence attains that error."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("native-hurwitz-operators"),
                 DeclarationHandle.Create(Module + "optimal_native_operators"),
                 H("Exactly the one-sided half-real operators attain the optimum"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Manuscript),
                 Blocks(Paragraph(Text("The representatives are the sixteen left multipliers and sixteen conjugate right multipliers by the signed Hurwitz units with scalar part ±1/2."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("native-hurwitz-twelfth"),
+                DeclarationHandle.Create(Module + "native_word_twelfth"),
+                H("The twelfth iterate of every native word is the identity"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Manuscript),
+                Blocks(Paragraph(Text("The two Hurwitz factors have orders dividing twelve. Their left and right actions commute."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("native-hurwitz-second"),
+                DeclarationHandle.Create(Module + "native_word_second_nonorthogonal"),
+                H("The second iterate has nonzero signed overlap on some rational input"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Manuscript),
+                Blocks(Paragraph(Text("For each pair of squared Hurwitz factors, at least one of ten probes gives a nonzero overlap. The probes are the four coordinate vectors and their six pair sums."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("native-hurwitz-length"),
                 DeclarationHandle.Create(Module + "optimal_native_length_two"),
                 H("Each of the 32 optimal signed operators takes two instructions"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Manuscript),
                 Blocks(Paragraph(Text("Two native instructions realize every representative. Comparing the images of the four quaternion basis vectors excludes all zero- and one-instruction realizations."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("native-hurwitz-noncentral"),
                 DeclarationHandle.Create(Module + "noncentral_error_isLUB"),
                 H("Two noncentral factors give supremal error one half"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Manuscript),
                 Blocks(Paragraph(Text("For noncentral factors, rational probes on an affine line straddle a real zero of the signed overlap. Density of rational parameters lets the fidelity approach zero. The norm estimate bounds the error above by one half."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("native-hurwitz-classes"),
                 DeclarationHandle.Create(Module + "projective_operator_iff"),
                 H("Overall sign gives sixteen projective classes"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Manuscript),
                 Blocks(Paragraph(Text("Two signed representatives have the same class exactly when their actions agree on every quaternion up to a single overall sign."))),
                 DescribeRole.Theorem),
             Paragraph(Text("[Book source in English](https://books.trureturing.org/omega-unification/en/appendix-g-prototile-observer-readouts.html#mirror-arc-qomega-native-half-gap) · "

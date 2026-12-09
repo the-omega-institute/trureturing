@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Quantum/AURICOmega/NativeHurwitzMinimax
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=none
+   utility: kind=checker; basis=terminal=gid:D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.optimal_operators_distinct; instance=D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.optimalOperator; result=D5/S3/Quantum/AURICOmega/NativeHurwitzMinimax.optimal_operators_distinct
    digest: Native Hurwitz words have optimal half-fidelity error one quarter with exactly 32 signed optimal operators. -/
 
 import D5.S3.Quantum.AURICOmega.HurwitzGateRelation
@@ -381,12 +381,6 @@ theorem optimal_operators_distinct : Function.Injective optimalOperator := by
 def projectiveClass (i : Fin 2 × Fin 16) : Fin 2 × Fin 8 :=
   (i.1, Fin.ofNat 8 i.2.val)
 
-private theorem projective_representative (i : Fin 2 × Fin 8) :
-    projectiveClass (i.1, ⟨i.2.val, by omega⟩) = i := by
-  refine Prod.ext rfl ?_
-  apply Fin.ext
-  exact Nat.mod_eq_of_lt i.2.isLt
-
 private theorem negative_half_rotor (i : Fin 8) :
     unit ⟨16+i.val, by omega⟩ = -unit ⟨8+i.val, by omega⟩ := by fin_cases i <;> decide +kernel
 
@@ -434,10 +428,6 @@ theorem projective_operator_iff (i j : Fin 2 × Fin 16) :
       refine .inr fun x => ?_
       simp only [optimalOperator, ea, eb, negative_half_rotor]
       split <;> simp only [twoSided, star_neg, neg_mul, mul_neg, neg_neg]
-
-/-- All sixteen classes are represented among the thirty-two signed operators. -/
-theorem projective_classes_surjective : Function.Surjective projectiveClass :=
-  fun i => ⟨(i.1, ⟨i.2.val, by omega⟩), projective_representative i⟩
 
 private def slot (i : Fin 16) : Fin 24 := ⟨8 + i.val, by omega⟩
 
@@ -528,7 +518,7 @@ theorem optimal_native_length_two (i : Fin 2 × Fin 16) :
       | cons a tail => simp at short
 
 /-- No nonzero rational input has exactly half fidelity, for any rational bilateral gate. -/
-theorem rational_fidelity_ne_half (u v x : ℍ[ℚ]) : fidelity u v x ≠ 1/2 := by
+private theorem rational_fidelity_ne_half (u v x : ℍ[ℚ]) : fidelity u v x ≠ 1/2 := by
   intro h
   unfold fidelity at h
   have obstruction := congrArg (padicValRat 2) h
@@ -564,10 +554,15 @@ theorem native_word_second_nonorthogonal (word : List Gate) :
 /-- Every native word has an input with error at least one quarter, and a native word
 attains that bound on every nonzero rational input. -/
 theorem native_minimax :
+    (∀ (word : List Gate) (x : ℍ[ℚ]), operatorFidelity (wordAction word) x ≠ 1/2) ∧
     (∀ word : List Gate, (1/4 : ℚ) ≤ |operatorFidelity (wordAction word) 1 - 1/2|) ∧
     (∃ word : List Gate, ∀ x : ℍ[ℚ], Quaternion.normSq x ≠ 0 →
       |operatorFidelity (wordAction word) x - 1/2| = 1/4) := by
-  constructor
+  refine ⟨?_, ?_, ?_⟩
+  · intro word x
+    obtain ⟨i,j,h⟩ := native_word_factors word
+    rw [h]
+    exact rational_fidelity_ne_half (unit i) (unit j) x
   · intro word
     obtain ⟨i,j,h⟩ := native_word_factors word
     rw [h]
