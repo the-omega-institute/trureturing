@@ -9,6 +9,8 @@
 import D5.S3.Combinatorics.Poset.PreorderPolytope.LayerIsomorphism
 import Mathlib.Data.Quot
 
+/-! Identify graded posets up to isomorphism with cover tables up to relabeling. -/
+
 namespace ClarkeDavisHigashitani
 
 namespace Column
@@ -255,13 +257,5 @@ end RemarkPoset
 noncomputable def wordsRemarkPosetsEquiv (n : Nat) :
     TerminalWords n ≃ Quotient (RemarkPoset.orderIsoSetoid n) :=
   (wordsCoverClassesEquiv n).trans (RemarkPoset.coverClassesEquiv n)
-
-theorem word_roundtrip (n : Nat) (w : TerminalWords n) :
-    (wordsRemarkPosetsEquiv n).symm (wordsRemarkPosetsEquiv n w) = w :=
-  (wordsRemarkPosetsEquiv n).left_inv w
-
-theorem poset_roundtrip (n : Nat) (p : Quotient (RemarkPoset.orderIsoSetoid n)) :
-    wordsRemarkPosetsEquiv n ((wordsRemarkPosetsEquiv n).symm p) = p :=
-  (wordsRemarkPosetsEquiv n).right_inv p
 
 end ClarkeDavisHigashitani

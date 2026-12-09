@@ -230,15 +230,4 @@ end ColumnPath
 def wordPosetPathEquiv (n : Nat) : TerminalWords n ≃ PosetPath .S n :=
   ((pathEquiv n).trans (ColumnPath.wordEquiv n)).symm
 
-theorem decode_encode_word (n : Nat) (w : TerminalWords n) :
-    (wordPosetPathEquiv n).symm (wordPosetPathEquiv n w) = w :=
-  (wordPosetPathEquiv n).left_inv w
-
-theorem encode_decode_path (n : Nat) (p : PosetPath .S n) :
-    wordPosetPathEquiv n ((wordPosetPathEquiv n).symm p) = p :=
-  (wordPosetPathEquiv n).right_inv p
-
-example : wordPosetPathEquiv 0 ⟨[], rfl, rfl⟩ = PosetPath.nil := rfl
-example : (wordPosetPathEquiv 0).symm PosetPath.nil = ⟨[], rfl, rfl⟩ := rfl
-
 end ClarkeDavisHigashitani

@@ -8,6 +8,8 @@
 
 import D5.S3.Combinatorics.Poset.PreorderPolytope.RankSpecification
 
+/-! Characterize order isomorphism by independent relabeling of the layers. -/
+
 namespace ClarkeDavisHigashitani
 
 namespace Vertex

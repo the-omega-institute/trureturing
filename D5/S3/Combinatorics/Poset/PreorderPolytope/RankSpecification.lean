@@ -8,6 +8,8 @@
 
 import D5.S3.Combinatorics.Poset.PreorderPolytope.LayerOrder
 
+/-! Measure rank by lengths of saturated chains from the least element. -/
+
 namespace ClarkeDavisHigashitani
 
 abbrev Saturated (α : Type*) [PartialOrder α] := RelSeries ({p : α × α | p.1 ⋖ p.2})

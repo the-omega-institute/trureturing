@@ -19,6 +19,8 @@ import Mathlib.Tactic.Tauto
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 import Mathlib.Topology.Algebra.Ring.Real
 
+/-! Characterize preorder polytope vertices by strict greedy ideal increments. -/
+
 open scoped BigOperators
 open Set
 
@@ -691,12 +693,6 @@ theorem strict_greedy_exposed (ps : List α) (hs : Strict ∅ ps) :
 theorem strict_greedy_extreme (ps : List α) (hs : Strict ∅ ps) :
     greedy ∅ ps ∈ Set.extremePoints ℝ Q :=
   exposedPoints_subset_extremePoints (strict_greedy_exposed ps hs)
-
-/-- The extreme points are exactly the vectors of strict principal-ideal
-increments, including the empty list for the zero vector. -/
-theorem mem_extreme_iff_strict_greedy (x : α → ℝ) :
-    x ∈ Set.extremePoints ℝ Q ↔ ∃ ps : List α, Strict ∅ ps ∧ greedy ∅ ps = x :=
-  ⟨extreme_has_strict_chain, fun ⟨ps, hs, he⟩ => he ▸ strict_greedy_extreme ps hs⟩
 
 end Greedy
 end

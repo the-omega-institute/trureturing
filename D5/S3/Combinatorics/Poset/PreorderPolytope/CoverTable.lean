@@ -9,6 +9,8 @@
 import D5.S3.Combinatorics.Poset.PreorderPolytope.Recoding
 import Mathlib.Data.Finset.Basic
 
+/-! Normalize consecutive-rank cover tables under layer relabeling. -/
+
 namespace ClarkeDavisHigashitani
 
 /-- The three nonempty predecessor sets of a Bool-labelled layer. -/
@@ -117,7 +119,7 @@ def prepend (e : Transition s t) (p : PosetPath t n) : PosetPath s (n + 1) :=
   | .a4 => .four p
   | .a5 => .five p
 
-theorem eq_of_relabel (e : Transition s t) (f : Transition s u)
+theorem eq_of_relabel {lower upper : Bool} (e : Transition s t) (f : Transition s u)
     (hlo : Allowed s lower) (h : f.cover = e.cover.relabel lower upper) :
     (⟨t, e⟩ : Sigma (Transition s)) = ⟨u, f⟩ := by
   cases e <;> cases f <;> first

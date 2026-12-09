@@ -9,6 +9,8 @@
 import D5.S3.Combinatorics.Poset.PreorderPolytope.ColumnWords
 import Mathlib.Logic.Equiv.Fin.Basic
 
+/-! Read a canonical column word from an extreme point and reconstruct the point. -/
+
 namespace ClarkeDavisHigashitani
 
 /-- The vertices in Remark 4.4, with the inequalities of Definition 1.1. -/
@@ -93,12 +95,5 @@ noncomputable def vertexWordEquiv (n : ℕ) :
   invFun := decodeVertex
   left_inv := decode_encodeVertex
   right_inv := encode_decodeVertex
-
-theorem encodeVertex_zero (x : Vertices 0) : (encodeVertex x).val = [] :=
-  List.length_eq_zero_iff.mp (encodeVertex x).property.1
-
-theorem decodeVertex_zero (w : Words 0) : (decodeVertex w).val = 0 := by
-  funext p
-  exact Fin.elim0 p.1
 
 end ClarkeDavisHigashitani

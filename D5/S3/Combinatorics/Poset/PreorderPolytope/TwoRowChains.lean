@@ -10,6 +10,8 @@ import D5.S3.Combinatorics.Poset.PreorderPolytope.GreedyVertices
 import Mathlib.Data.Fintype.Fin
 import Mathlib.Tactic.FinCases
 
+/-! Normalize strict ideal chains on a two-row grid. -/
+
 namespace ClarkeDavisHigashitani
 
 open scoped BigOperators

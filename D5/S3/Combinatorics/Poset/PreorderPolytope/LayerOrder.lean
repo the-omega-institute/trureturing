@@ -13,6 +13,8 @@ import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Prod
 
+/-! Realize consecutive-rank covers as a finite partial order. -/
+
 namespace ClarkeDavisHigashitani
 
 namespace Column

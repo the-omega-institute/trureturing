@@ -9,6 +9,8 @@
 import D5.S3.Combinatorics.Poset.PreorderPolytope.TwoRowChains
 import Mathlib.Data.List.OfFn
 
+/-! Encode canonical two-row chains by accepted column words. -/
+
 namespace ClarkeDavisHigashitani
 
 inductive Symbol
@@ -495,11 +497,5 @@ theorem encode_decodeWord (w : Words n) : encodeMoves (decodeWord w) = w := by
   apply Subtype.ext
   change List.ofFn (mark (decodeWord w).val) = w.val
   simp only [show mark (decodeWord w).val = wordAt w from funext (mark_decodeWord w), ofFn_wordAt]
-
-def canonicalMovesWordEquiv (n : ℕ) : CanonicalMoves n ≃ Words n where
-  toFun := encodeMoves
-  invFun := decodeWord
-  left_inv := decode_encodeMoves
-  right_inv := encode_decodeWord
 
 end ClarkeDavisHigashitani
