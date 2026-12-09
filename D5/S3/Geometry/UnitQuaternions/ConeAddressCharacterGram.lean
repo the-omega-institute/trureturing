@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Geometry/UnitQuaternions/ConeAddressCharacterGram
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Rational character coordinates of an antipodally matched tetrahedral Gram and its adjoints. -/
 
 import D5.S3.Geometry.UnitQuaternions.ConeAddressCommutants
