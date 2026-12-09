@@ -18,7 +18,7 @@ Take n > 0 and express the two real Euclidean factors in orthonormal coordinates
 
 After rescaling by 3n, each oriented two-plane of the first factor selects a real skew contraction. The squared Frobenius deficits form a positive semidefinite quadratic form on real three-space. In odd order the defect is at least one on every unit direction. In order two modulo four, a signed matching polynomial vanishes on the unit circle of each direction plane. Two orthogonal zero directions each lose at least two units.
 
-Write n = 4q + r. Use q full quaternion multiplication blocks and one block with r right coordinates in the same coordinate convention. The raw squared traces of the residual blocks are 0, 3, 10 and 21. Their orthogonal sum with the full blocks gives one positive semidefinite state attaining the bound in each dimension.
+Write n = 4q + r. Use q full quaternion multiplication blocks and one block with r right coordinates in the same coordinate convention. The raw traces of the squares of the residual blocks are 0, 3, 10 and 21. Their orthogonal sum with the full blocks gives one positive semidefinite state attaining the bound in each dimension.
 
 ## References
 
@@ -27,5 +27,3 @@ Write n = 4q + r. Use q full quaternion multiplication blocks and one block with
 - Dependency: [D5/S3/QuadraticForms/SignedSkewPolynomial](../../../QuadraticForms/SignedSkewPolynomial.md)
 - Dependency: [D5/S3/Quantum/Foundation/FlatRealCompositionGram](../../Foundation/FlatRealCompositionGram.md)
 - Dependency: [D5/S3/Quantum/Foundation/RectangularSkewPurity](../../Foundation/RectangularSkewPurity.md)
-- Dependency: [D5/S3/Quantum/Information/GramGeometry/FlatProductAttainment](FlatProductAttainment.md)
-- Dependency: [D5/S3/Quantum/Information/GramGeometry/QuaternionProductFactor](QuaternionProductFactor.md)

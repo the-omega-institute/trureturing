@@ -10,8 +10,7 @@ import D5.S3.Quantum.Foundation.RectangularSkewPurity
 import D5.S3.Quantum.Foundation.FlatRealCompositionGram
 import D5.S3.QuadraticForms.SignedSkewPolynomial
 import D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds
-import D5.S3.Quantum.Information.GramGeometry.QuaternionProductFactor
-import D5.S3.Quantum.Information.GramGeometry.FlatProductAttainment
+import Mathlib.Algebra.Quaternion
 import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.Analysis.Real.Sqrt
 
@@ -19,7 +18,7 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open Matrix Set
-open scoped InnerProductSpace BigOperators
+open scoped InnerProductSpace BigOperators Quaternion
 
 namespace D5.S3.Quantum.Information.GramGeometry.QutritByNPurity
 
@@ -27,9 +26,249 @@ open D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector)
 open D5.S3.Quantum.Foundation.RectangularSkewPurity (Flat2 flat_psd_iff_skew_contraction)
 open D5.S3.QuadraticForms.SignedSkewPolynomial (exists_continuous_odd_of_skewFamily)
 open D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds (skew_trace_defect_lower)
-open D5.S3.Quantum.Information.GramGeometry.QuaternionProductFactor (factor factor_norm rightSlice rightSlice_coisometry)
-open D5.S3.Quantum.Information.GramGeometry.FlatProductAttainment
-  (sumState sum_attainment reindexState reindex_attainment)
+private abbrev coordinates : ℍ[ℝ] ≃ₗ[ℝ] (Fin 4 → ℝ) :=
+  QuaternionAlgebra.linearEquivTuple (-1 : ℝ) 0 (-1)
+
+private abbrev basisUnit (i : Fin 4) : ℍ[ℝ] :=
+  (QuaternionAlgebra.linearEquivTuple (-1 : ℝ) 0 (-1)).symm (Pi.single i 1)
+
+/-- The coordinate matrix of quaternion multiplication with the two inputs
+restricted to their initial coordinate subspaces. -/
+private def factor {m n : ℕ} (hm : m ≤ 4) (hn : n ≤ 4) :
+    Matrix (Fin 4) (Fin m × Fin n) ℝ :=
+  fun k ij =>
+    QuaternionAlgebra.linearEquivTuple (-1 : ℝ) 0 (-1)
+      ((QuaternionAlgebra.linearEquivTuple (-1 : ℝ) 0 (-1)).symm
+          (Pi.single (Fin.castLE hm ij.1) 1) *
+        (QuaternionAlgebra.linearEquivTuple (-1 : ℝ) 0 (-1)).symm
+          (Pi.single (Fin.castLE hn ij.2) 1)) k
+
+private theorem coordinates_norm (q : ℍ[ℝ]) :
+    coordinates q ⬝ᵥ coordinates q = Quaternion.normSq q := by
+  simp [dotProduct, Fin.sum_univ_four, Quaternion.normSq_def', pow_two]
+
+private theorem coordinates_basis_sum {m : ℕ} (hm : m ≤ 4) (u : Fin m → ℝ) :
+    coordinates (∑ i, u i • basisUnit (Fin.castLE hm i)) =
+      Function.extend (Fin.castLEEmb hm) u 0 := by
+  classical
+  let e := Fin.castLEEmb hm
+  have h (i : Fin m) : coordinates (basisUnit (Fin.castLE hm i)) = Pi.single (Fin.castLE hm i) 1 :=
+    coordinates.apply_symm_apply _
+  simp only [map_sum, map_smul, h]
+  funext k
+  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply, mul_ite, mul_one, mul_zero]
+  change (∑ i : Fin m, if k = e i then u i else 0) = Function.extend e u 0 k
+  by_cases hk : ∃ i, e i = k
+  · obtain ⟨i, rfl⟩ := hk
+    rw [e.injective.extend_apply]
+    rw [Finset.sum_eq_single i]
+    · simp
+    · intro j _ hj
+      exact ite_eq_right (fun he => hj (e.injective he.symm))
+    · simp
+  · have hv : Function.extend e u 0 k = 0 :=
+      Function.extend_apply' (f := e) u 0 k hk
+    rw [hv]
+    exact Finset.sum_eq_zero fun i _ => ite_eq_right (fun hki => hk ⟨i, hki.symm⟩)
+
+private theorem extension_dotProduct {α β : Type*} [Fintype α] [Fintype β]
+    (e : α ↪ β) (u : α → ℝ) :
+    Function.extend e u 0 ⬝ᵥ Function.extend e u 0 = u ⬝ᵥ u := by
+  classical
+  let v := Function.extend e u 0
+  change ∑ k, v k * v k = ∑ i, u i * u i
+  calc
+    _ = ∑ k ∈ Finset.univ.map e, v k * v k := by
+      symm
+      apply Finset.sum_subset (Finset.subset_univ _)
+      intro k _ hk
+      have hz : v k = 0 := Function.extend_apply' (f := e) u 0 k
+        (fun ⟨i, hi⟩ => hk (Finset.mem_map.mpr ⟨i, Finset.mem_univ _, hi⟩))
+      rw [hz, mul_zero]
+    _ = _ := by
+      rw [Finset.sum_map]
+      simp only [v, e.injective.extend_apply]
+
+private theorem factor_mulVec {m n : ℕ} (hm : m ≤ 4) (hn : n ≤ 4)
+    (u : Fin m → ℝ) (v : Fin n → ℝ) :
+    factor hm hn *ᵥ productVector u v =
+      coordinates ((∑ i, u i • basisUnit (Fin.castLE hm i)) *
+        (∑ j, v j • basisUnit (Fin.castLE hn j))) := by
+  funext k
+  simp only [Matrix.mulVec, dotProduct, productVector, factor, Fintype.sum_prod_type,
+    Finset.sum_mul, Finset.mul_sum, map_sum, Finset.sum_apply]
+  conv_rhs => rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_smul, map_smul]
+  simp only [Pi.smul_apply, smul_eq_mul]
+  ring
+
+/-- Rectangular quaternion coordinate restrictions retain the product norm,
+including when one of the two input dimensions is zero. -/
+private theorem factor_norm (m n : Fin 5) (u : Fin m.val → ℝ) (v : Fin n.val → ℝ) :
+    let w := factor (Nat.le_of_lt_succ m.isLt) (Nat.le_of_lt_succ n.isLt) *ᵥ productVector u v
+    w ⬝ᵥ w = (u ⬝ᵥ u) * (v ⬝ᵥ v) := by
+  dsimp only
+  rw [factor_mulVec, coordinates_norm, map_mul, ← coordinates_norm, ← coordinates_norm,
+    coordinates_basis_sum, coordinates_basis_sum, extension_dotProduct, extension_dotProduct]
+
+/-- Right multiplication by one standard quaternion unit, expressed on all
+four coordinates of the left input. -/
+private def rightSlice (j : Fin 4) : Matrix (Fin 4) (Fin 4) ℝ :=
+  fun k i => factor (m := 4) (n := 4) le_rfl le_rfl k (i,j)
+
+/-- A unit right input makes the full left-coordinate matrix coisometric. -/
+private theorem rightSlice_coisometry (j : Fin 4) :
+    let A := rightSlice j
+    A * Aᵀ = 1 := by
+  dsimp only
+  let R (q : ℍ[ℝ]) : Matrix (Fin 4) (Fin 4) ℝ := fun k i => coordinates (basisUnit i * q) k
+  have hsum (u : Fin 4 → ℝ) : (∑ i, u i • basisUnit i) = coordinates.symm u := by
+    apply coordinates.injective
+    rw [coordinates.apply_symm_apply, map_sum]
+    simp only [map_smul, coordinates.apply_symm_apply]
+    funext k
+    simp [Pi.single_apply, mul_ite]
+  have hmul (q : ℍ[ℝ]) (u : Fin 4 → ℝ) :
+      R q *ᵥ u = coordinates (coordinates.symm u * q) := by
+    rw [← hsum u, Finset.sum_mul]
+    funext k
+    simp only [R, Matrix.mulVec, dotProduct, Algebra.smul_mul_assoc, map_sum, map_smul,
+      Finset.sum_apply, Pi.smul_apply, smul_eq_mul, mul_comm]
+  have hnorm (q : ℍ[ℝ]) (u : Fin 4 → ℝ) :
+      (R q *ᵥ u) ⬝ᵥ (R q *ᵥ u) = Quaternion.normSq q * (u ⬝ᵥ u) := by
+    rw [hmul, coordinates_norm, map_mul, ← coordinates_norm, coordinates.apply_symm_apply, mul_comm]
+  have gram (q : ℍ[ℝ]) : (R q)ᵀ * R q = Quaternion.normSq q • (1 : Matrix (Fin 4) (Fin 4) ℝ) := by
+    have hdiag (i : Fin 4) : (R q).col i ⬝ᵥ (R q).col i = Quaternion.normSq q := by
+      simpa [Matrix.mulVec_single_one] using hnorm q (Pi.single i 1)
+    ext i k
+    change (R q).col i ⬝ᵥ (R q).col k = Quaternion.normSq q * (1 : Matrix (Fin 4) (Fin 4) ℝ) i k
+    by_cases hik : i = k
+    · subst k
+      simpa using hdiag i
+    · have h := hnorm q (Pi.single i 1 + Pi.single k 1)
+      simp only [Matrix.mulVec_add, Matrix.mulVec_single_one, add_dotProduct, dotProduct_add,
+        single_one_dotProduct, Pi.single_eq_same, Pi.single_eq_of_ne hik,
+        Pi.single_eq_of_ne (Ne.symm hik), zero_add, add_zero] at h
+      rw [Matrix.one_apply_ne hik, mul_zero]
+      linarith only [h, hdiag i, hdiag k, dotProduct_comm ((R q).col k) ((R q).col i)]
+  have hj : Quaternion.normSq (basisUnit j) = 1 := by
+    rw [← coordinates_norm, coordinates.apply_symm_apply]
+    simp
+  have hR : rightSlice j = R (basisUnit j) := rfl
+  rw [hR]
+  exact (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl (Fin 4))).mp
+    (by simpa only [hj, one_smul] using gram (basisUnit j))
+
+private abbrev ProductBlockState (ι κ : Type*) := Matrix (ι × κ) (ι × κ) ℝ
+
+private def FlatProductQuadratic {ι κ : Type*} [Fintype ι] [Fintype κ] (B : ProductBlockState ι κ) : Prop :=
+  ∀ u v,
+    let w := productVector u v
+    w ⬝ᵥ (B *ᵥ w) = (u ⬝ᵥ u) * (v ⬝ᵥ v)
+
+private theorem trace_submatrix_equiv {α β : Type*} [Fintype α] [Fintype β]
+    (e : α ≃ β) (M : Matrix β β ℝ) :
+    (M.submatrix e e).trace = M.trace := by
+  simpa only [Matrix.trace, Matrix.diag_apply, Matrix.submatrix_apply] using
+    e.sum_comp (fun i => M i i)
+
+private theorem quadratic_submatrix_equiv {α β : Type*} [Fintype α] [Fintype β]
+    (e : α ≃ β) (M : Matrix β β ℝ) (x : α → ℝ) :
+    x ⬝ᵥ (M.submatrix e e *ᵥ x) = (x ∘ e.symm) ⬝ᵥ (M *ᵥ (x ∘ e.symm)) := by
+  rw [Matrix.submatrix_mulVec_equiv M x e e]
+  rw [comp_equiv_symm_dotProduct]
+
+private theorem trace_fromBlocks {α β : Type*} [Fintype α] [Fintype β]
+    (A : Matrix α α ℝ) (D : Matrix β β ℝ) :
+    (Matrix.fromBlocks A 0 0 D).trace = A.trace + D.trace := by
+  simp [Matrix.trace, Matrix.diag, Fintype.sum_sum_type]
+
+private theorem dotProduct_split {α β : Type*} [Fintype α] [Fintype β]
+    (x y : α ⊕ β → ℝ) :
+    x ⬝ᵥ y = (x ∘ Sum.inl) ⬝ᵥ (y ∘ Sum.inl) + (x ∘ Sum.inr) ⬝ᵥ (y ∘ Sum.inr) := by
+  simp [dotProduct, Fintype.sum_sum_type]
+
+private theorem quadratic_fromBlocks {α β : Type*} [Fintype α] [Fintype β]
+    (A : Matrix α α ℝ) (D : Matrix β β ℝ) (x : α ⊕ β → ℝ) :
+    x ⬝ᵥ (Matrix.fromBlocks A 0 0 D *ᵥ x) =
+      (x ∘ Sum.inl) ⬝ᵥ (A *ᵥ (x ∘ Sum.inl)) +
+        (x ∘ Sum.inr) ⬝ᵥ (D *ᵥ (x ∘ Sum.inr)) := by
+  rw [Matrix.fromBlocks_mulVec, dotProduct_split]
+  simp only [Matrix.zero_mulVec, add_zero, zero_add, Function.comp_def, Sum.elim_inl, Sum.elim_inr]
+
+private theorem blocks_psd {α β : Type*} [Fintype α] [Fintype β]
+    {A : Matrix α α ℝ} {D : Matrix β β ℝ} (hA : A.PosSemidef) (hD : D.PosSemidef) :
+    (Matrix.fromBlocks A 0 0 D).PosSemidef := by
+  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
+  refine ⟨?_,fun x => ?_⟩
+  · simp only [Matrix.IsHermitian, Matrix.fromBlocks_conjTranspose, Matrix.conjTranspose_zero,
+      hA.isHermitian.eq, hD.isHermitian.eq]
+  · rw [star_trivial, quadratic_fromBlocks]
+    have ha := hA.dotProduct_mulVec_nonneg (x ∘ Sum.inl)
+    have hd := hD.dotProduct_mulVec_nonneg (x ∘ Sum.inr)
+    simpa only [star_trivial] using add_nonneg ha hd
+
+/-- Join matrices on disjoint sets of right-factor coordinates. -/
+private def sumState {ι α β : Type*} (A : ProductBlockState ι α) (D : ProductBlockState ι β) : ProductBlockState ι (α ⊕ β) :=
+  let e := Equiv.prodSumDistrib ι α β
+  (Matrix.fromBlocks A 0 0 D).submatrix e e
+
+/-- The sum preserves raw flatness and adds the traces of the squares. -/
+private theorem sum_attainment {ι α β : Type*} [Fintype ι] [Fintype α] [Fintype β]
+    (A : ProductBlockState ι α) (D : ProductBlockState ι β) :
+    let B := sumState A D
+    A.PosSemidef → D.PosSemidef → FlatProductQuadratic A → FlatProductQuadratic D →
+    B.PosSemidef ∧ FlatProductQuadratic B ∧ (B*B).trace = (A*A).trace + (D*D).trace := by
+  dsimp only
+  intro hA hD hAf hDf
+  let e := Equiv.prodSumDistrib ι α β
+  let T := Matrix.fromBlocks A 0 0 D
+  let B := T.submatrix e e
+  change B.PosSemidef ∧ FlatProductQuadratic B ∧ (B*B).trace = (A*A).trace + (D*D).trace
+  refine ⟨(blocks_psd hA hD).submatrix e, ?_, ?_⟩
+  · intro u v
+    dsimp only [B]
+    rw [quadratic_submatrix_equiv e, quadratic_fromBlocks]
+    have hleft : (productVector u v ∘ e.symm) ∘ Sum.inl = productVector u (v ∘ Sum.inl) := by
+      funext x
+      rcases x with ⟨i,j⟩
+      rfl
+    have hright : (productVector u v ∘ e.symm) ∘ Sum.inr = productVector u (v ∘ Sum.inr) := by
+      funext x
+      rcases x with ⟨i,j⟩
+      rfl
+    rw [hleft, hright, hAf, hDf, ← mul_add, ← dotProduct_split]
+  · dsimp only [B,T]
+    rw [Matrix.submatrix_mul_equiv _ _ e e e, trace_submatrix_equiv e,
+      Matrix.fromBlocks_multiply]
+    simp only [Matrix.zero_mul, Matrix.mul_zero, add_zero, zero_add]
+    exact trace_fromBlocks _ _
+
+/-- Relabel the right-factor coordinates of a product matrix. -/
+private def reindexState {ι α β : Type*} (e : α ≃ β) (B : ProductBlockState ι β) : ProductBlockState ι α :=
+  let e' := (Equiv.refl ι).prodCongr e
+  B.submatrix e' e'
+
+/-- Relabeling preserves the raw product condition, trace of the square. -/
+private theorem reindex_attainment {ι α β : Type*} [Fintype ι] [Fintype α] [Fintype β]
+    (e : α ≃ β) (B : ProductBlockState ι β) :
+    let A := reindexState e B
+    B.PosSemidef → FlatProductQuadratic B →
+    A.PosSemidef ∧ FlatProductQuadratic A ∧ (A*A).trace = (B*B).trace := by
+  dsimp only
+  intro hP hF
+  let e' := (Equiv.refl ι).prodCongr e
+  let A := B.submatrix e' e'
+  change A.PosSemidef ∧ FlatProductQuadratic A ∧ (A*A).trace = (B*B).trace
+  refine ⟨hP.submatrix e', ?_, ?_⟩
+  · intro u v
+    dsimp only [A]
+    rw [quadratic_submatrix_equiv e']
+    have h : productVector u v ∘ e'.symm = productVector u (v ∘ e.symm) := rfl
+    rw [h,hF,comp_equiv_dotProduct_comp_equiv]
+  · dsimp only [A]
+    rw [Matrix.submatrix_mul_equiv _ _ e' e' e', trace_submatrix_equiv e']
 
 section
 
@@ -104,7 +343,7 @@ private theorem residual_gram_purity (r : ℕ) (hr : r ≤ 4) :
 private abbrev TripletState (ι : Type*) := Matrix (Fin 3 × ι) (Fin 3 × ι) ℝ
 
 private abbrev FlatRaw {ι : Type*} [Fintype ι] (B : TripletState ι) : Prop :=
-  D5.S3.Quantum.Information.GramGeometry.FlatProductAttainment.FlatRaw B
+  FlatProductQuadratic B
 
 private theorem residual_attainment (r : ℕ) (h : r ≤ 4) :
     ∃ B : TripletState (Fin r), B.PosSemidef ∧ FlatRaw B ∧
@@ -135,12 +374,12 @@ private theorem all_size_attainment (n : ℕ) :
         obtain ⟨A,hAp,hAf,hAt⟩ := residual_attainment 4 (le_refl _)
         obtain ⟨D,hDp,hDf,hDt⟩ := ih (n-4) hl
         let B := sumState A D
-        obtain ⟨hBp,hBf,hBt,_⟩ := sum_attainment A D hAp hDp hAf hDf
+        obtain ⟨hBp,hBf,hBt⟩ := sum_attainment A D hAp hDp hAf hDf
         have hn' : 4 + (n-4) = n := by omega
         let e : Fin n ≃ Fin 4 ⊕ Fin (n-4) :=
           (finCongr hn').symm.trans finSumFinEquiv.symm
         let C := reindexState e B
-        obtain ⟨hCp,hCf,hCt,_⟩ := reindex_attainment e B hBp hBf
+        obtain ⟨hCp,hCf,hCt⟩ := reindex_attainment e B hBp hBf
         refine ⟨C,hCp,hCf,?_⟩
         have hm : (n-4) % 4 = n % 4 := by omega
         have hd : (n-4) / 4 + 1 = n / 4 := by omega

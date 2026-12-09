@@ -30,7 +30,7 @@ internal sealed class QutritByNPurityDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "Write n = 4q + r. Use q full quaternion multiplication blocks and one " +
                     "block with r right coordinates in the same coordinate convention. " +
-                    "The raw squared traces of the residual blocks are 0, 3, 10 and 21. " +
+                    "The raw traces of the squares of the residual blocks are 0, 3, 10 and 21. " +
                     "Their orthogonal sum with the full blocks gives one positive semidefinite " +
                     "state attaining the bound in each dimension."))),
             DescribeRole.Theorem))));
