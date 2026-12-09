@@ -6,15 +6,13 @@
    utility: none
    digest: Classify square Cartesian partitions through five nonempty blocks. -/
 
-module
-
 import D5.S3.Quantum.TensorNetworks.BridgeGraph.FiveSquareNonspanning
 
-public import Mathlib.Combinatorics.Enumerative.DoubleCounting
-public import Mathlib.Data.Fin.SuccPred
-public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Data.Fin.VecNotation
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
+import Mathlib.Data.Fin.SuccPred
+import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Fin.VecNotation
 
 /-! A short-side strip recurrence for square Cartesian partitions of finite sets. -/
 
@@ -27,14 +25,14 @@ universe u v w
 
 open scoped Classical in
 /-- Existence of a square Cartesian partition with at most the given number of nonempty blocks. -/
-@[expose] public def HasPartition (X : Type u) (Y : Type v) (k : ℕ) : Prop :=
+def HasPartition (X : Type u) (Y : Type v) (k : ℕ) : Prop :=
   ∃ (T : Type w) (_ : Fintype T) (I : T → Finset X) (J : T → Finset Y),
     (∀ t, (I t).card = (J t).card) ∧
     (∀ x y, ∃! t, x ∈ I t ∧ y ∈ J t) ∧
     (univ.filter fun t => (J t).Nonempty).card ≤ k
 
 /-- The dimension families, with their least budgets, for ordered positive dimensions. -/
-@[expose] public def BudgetFits (k a b : ℕ) : Prop :=
+def BudgetFits (k a b : ℕ) : Prop :=
   ∃ d > 0,
     (1 ≤ k ∧ a = d ∧ b = d) ∨
     (2 ≤ k ∧ a = d ∧ b = 2 * d) ∨
@@ -340,7 +338,7 @@ private theorem tiles_univ_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
 
 /-- At every budget from one through four, square Cartesian partitions exist exactly at
 the listed positive integer scales of the ordered dimensions. -/
-public theorem small_budget_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
+theorem small_budget_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
     [Nonempty X] [Nonempty Y] (k : ℕ) (_hk : 1 ≤ k) (hfour : k ≤ 4) :
     HasPartition.{u,v,w} X Y k ↔
       BudgetFits k (min (Fintype.card X) (Fintype.card Y))
@@ -384,8 +382,8 @@ private theorem tiles_five_sorted {X : Type u} {Y : Type v} [Fintype X] [Fintype
       have hn : n ≤ 5 := by
         simpa [n] using Fintype.card_subtype_le (fun t : Fin 5 => (J t).Nonempty)
       have hsize (t : Fin 5) : (I t).card < Fintype.card X := by
-        have hne : I t ≠ A := fun h => hspan ⟨t, h⟩
-        simpa [A] using card_lt_card (ssubset_of_subset_ne (hI t) hne)
+        by_contra! h
+        exact hspan ⟨t, eq_of_subset_of_card_le (hI t) (by simpa [A] using h)⟩
       have hcover (x : X) (y : Y) : ∃! t, x ∈ I t ∧ y ∈ J t :=
         hc x (mem_univ _) y (mem_univ _)
       have result := (FiveSquareNonspanning.nonspanning_iff (T := Fin 5) ha hlt n hn).1
@@ -393,7 +391,8 @@ private theorem tiles_five_sorted {X : Type u} {Y : Type v} [Fintype X] [Fintype
       exact Or.inr (Or.inr result.2.2)
   · rintro (he | ⟨_, hp⟩ | hdims)
     · exact (heq he).elim
-    · obtain ⟨C, hC, hsize⟩ := exists_subset_card_eq (show A.card ≤ B.card by simpa [A, B] using hab)
+    · have hle : A.card ≤ B.card := by simpa [A, B] using hab
+      obtain ⟨C, hC, hsize⟩ := exists_subset_card_eq hle
       exact restore_strip_right ⟨C, hC, hsize, (remainder C hC hsize).2 hp⟩
     · obtain ⟨I, J, hsize, hcover, _⟩ :=
         (FiveSquareNonspanning.nonspanning_iff (T := Fin 5) ha hlt 5 (by decide)).2
@@ -403,7 +402,7 @@ private theorem tiles_five_sorted {X : Type u} {Y : Type v} [Fintype X] [Fintype
 
 /-- At budget five, the sorted dimensions are equal, pass the four-block test after
 removing a full shorter-side square, or belong to one of the two nonspanning families. -/
-public theorem budget_five_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
+theorem budget_five_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
     [Nonempty X] [Nonempty Y] :
     let a := min (Fintype.card X) (Fintype.card Y)
     let b := max (Fintype.card X) (Fintype.card Y)
@@ -418,8 +417,95 @@ public theorem budget_five_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
   · rw [min_eq_right h, max_eq_left h, tiles_swap]
     exact tiles_five_sorted h
 
+/-- The positive integer scales whose least square-block budget is five. -/
+theorem least_five_iff {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
+    [Nonempty X] [Nonempty Y] :
+    let a := min (Fintype.card X) (Fintype.card Y)
+    let b := max (Fintype.card X) (Fintype.card Y)
+    (HasPartition.{u,v,w} X Y 5 ∧ ¬ HasPartition.{u,v,w} X Y 4) ↔
+      ∃ d : ℕ, 0 < d ∧
+        ((a, b) = (d, 5 * d) ∨ (a, b) = (2 * d, 7 * d) ∨
+         (a, b) = (3 * d, 7 * d) ∨ (a, b) = (3 * d, 8 * d) ∨
+         (a, b) = (4 * d, 5 * d) ∨ (a, b) = (4 * d, 7 * d) ∨
+         (a, b) = (5 * d, 6 * d) ∨ (a, b) = (5 * d, 7 * d) ∨
+         (a, b) = (5 * d, 8 * d) ∨ (a, b) = (6 * d, 7 * d)) := by
+  dsimp only
+  have hbudget := budget_five_iff.{u,v,w} (X := X) (Y := Y)
+  dsimp only at hbudget
+  rw [hbudget, small_budget_iff 4 (by decide) (by decide)]
+  generalize hmin : min (Fintype.card X) (Fintype.card Y) = a
+  generalize hmax : max (Fintype.card X) (Fintype.card Y) = b
+  have ha : 0 < a := hmin ▸ lt_min Fintype.card_pos Fintype.card_pos
+  clear hmin hmax
+  simp only [Prod.mk.injEq]
+  constructor
+  · rintro ⟨he | ⟨hab, d, hd, h⟩ | ⟨d, hd, h⟩, hfour⟩
+    · exact (hfour ⟨a, ha, Or.inl (by omega)⟩).elim
+    · rcases le_total a (b - a) with horder | horder
+      · rw [min_eq_left horder, max_eq_right horder] at h
+        rcases h with h | h | h | h | h | h | h | h
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · refine ⟨d, hd, Or.inl (?_)⟩
+          omega
+        · refine ⟨d, hd, Or.inr (Or.inl (?_))⟩
+          omega
+        · refine ⟨d, hd, Or.inr (Or.inr (Or.inl (?_)))⟩
+          omega
+        · refine ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inl (?_))))⟩
+          omega
+      · rw [min_eq_right horder, max_eq_left horder] at h
+        rcases h with h | h | h | h | h | h | h | h
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · exact (hfour ⟨d, hd, by omega⟩).elim
+        · refine ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_)))))⟩
+          omega
+        · refine ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_))))))))⟩
+          omega
+        · refine ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_))))))⟩
+          omega
+        · refine ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_)))))))))⟩
+          omega
+    · rcases h with h | h
+      · exact ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (h)))))))⟩
+      · exact ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (h)))))))))⟩
+  · rintro ⟨d, hd, h⟩
+    constructor
+    · have strip (hlt : a < b)
+          (residual : BudgetFits 4 (min a (b - a)) (max a (b - a))) :
+          a = b ∨ (a < b ∧ BudgetFits 4 (min a (b - a)) (max a (b - a))) ∨
+            (∃ d > 0, (a = 5 * d ∧ b = 6 * d) ∨ (a = 6 * d ∧ b = 7 * d)) :=
+        Or.inr (Or.inl ⟨hlt, residual⟩)
+      rcases h with h | h | h | h | h | h | h | h | h | h
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_)))))⟩
+        omega
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_))))))⟩
+        omega
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_)))))))⟩
+        omega
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (?_)))))))⟩
+        omega
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_)))))⟩
+        omega
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_)))))))⟩
+        omega
+      · exact Or.inr (Or.inr ⟨d, hd, Or.inl h⟩)
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (?_))))))⟩
+        omega
+      · refine strip (by omega) ⟨d, hd, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (?_)))))))⟩
+        omega
+      · exact Or.inr (Or.inr ⟨d, hd, Or.inr h⟩)
+    · rintro ⟨e, he, earlier⟩
+      rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+        omega
+
 /-- The book's five-by-six square-block routing partition attains the minimum of five. -/
-public theorem minimum_five {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
+theorem minimum_five {X : Type u} {Y : Type v} [Fintype X] [Fintype Y]
     (hX : Fintype.card X = 5) (hY : Fintype.card Y = 6) :
     HasPartition.{u,v,w} X Y 5 ∧
       ∀ k, HasPartition.{u,v,w} X Y k → 5 ≤ k := by
