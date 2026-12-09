@@ -12,9 +12,9 @@ motivation_gids:
 
 ## Problem
 
-Capitelli and Somma leave the exact even and odd limits open for all-odd subtraction sets in Section 3, p. 7. On pp. 8–9 they give a coefficient calculation conditional on Conjecture 3.3, which asserts simplicity of all the characteristic roots in the all-odd case. Section 4.1, p. 9, suggests finding parity limits for particular sets and for the complete case with three moves. [Section 3](https://arxiv.org/pdf/2405.19593v1#page=7) · [Section 4.1](https://arxiv.org/pdf/2405.19593v1#page=9)
+Capitelli and Somma leave the exact even and odd limits open for general all-odd subtraction sets in Section 3, p. 7. For two moves, Theorem 2.5 on the same page claims exact limits using Equation (13). On pp. 8–9 they give a coefficient calculation conditional on Conjecture 3.3, which asserts simplicity of all the characteristic roots in the all-odd case. Section 4.1, p. 9, suggests finding parity limits for particular sets and for the complete case with three moves. [Theorem 2.5 and Section 3](https://arxiv.org/pdf/2405.19593v1#page=7) · [Section 4.1](https://arxiv.org/pdf/2405.19593v1#page=9)
 
-Assume $S\subset\mathbb N$ is finite and nonempty, every move in $S$ is positive and odd, and $\gcd S=1$. At pile size $n$ a player chooses uniformly from $A_n=\{s\in S:0<s\le n\}$ and loses when $A_n$ is empty. The next player's probability of winning is
+Assume $S\subset\mathbb N$ is finite, every move in $S$ is odd, and $\gcd S=1$. Odd natural numbers are positive, and $\gcd\varnothing=0$ forces $S$ to be nonempty when $\gcd S=1$. At pile size $n$ a player chooses uniformly from $A_n=\{s\in S:0<s\le n\}$ and loses when $A_n$ is empty. The next player's probability of winning is
 
 $$
 a_n=
@@ -51,7 +51,7 @@ The definition `signedPrefixMeanRat S` is $L_{\mathbb Q}=D^{-1}\sum_{s\in S}\sum
 | Source clause or exact result | Lean counterpart |
 | --- | --- |
 | Uniform choice among legal subtractions, with terminal loss | `legalMoves` and `winProb` from `CapitelliSommaAllOddNonconvergence` |
-| Finite nonempty set of positive odd moves with gcd one | `S : Finset ℕ`, `S.Nonempty`, `∀ s ∈ S, 0 < s`, `∀ s ∈ S, Odd s`, and `S.gcd id = 1` |
+| Finite set of odd natural-number moves with gcd one | `S : Finset ℕ`, with hypotheses `∀ s ∈ S, Odd s` and `S.gcd id = 1` |
 | Even limit $(1-L)/2$ | `Tendsto (fun n => winProb S (2 * n)) atTop (𝓝 ((1 - signedPrefixMean S) / 2))` |
 | Odd limit $(1+L)/2$ | `Tendsto (fun n => winProb S (2 * n + 1)) atTop (𝓝 ((1 + signedPrefixMean S) / 2))` |
 | Rational computation of the common parameter $L$ | `(signedPrefixMeanRat S : ℝ) = signedPrefixMean S` |
@@ -86,7 +86,9 @@ The identities $b_{2n}=1-2a_{2n}$ and $b_{2n+1}=-(1-2a_{2n+1})$ give the two par
 
 ## Falsifier
 
-A finite nonempty all-odd set with gcd one for which either parity subsequence fails to approach the displayed value would falsify the theorem. Each index $r$ has weight $|\{s\in S:r<s\}|$ in the numerator. For $S=\{1\}$, $a_0=0$ gives $b_0=1$ and $L=1$, with even and odd limits $0$ and $1$. For $S=\{3,5\}$, the signed prefix is $(1,-1,1,1,-1)$. Its prefixes of lengths three and five each sum to one, so $L=1/4$ and the limits are $3/8$ and $5/8$.
+A finite nonempty all-odd set with gcd one for which either parity subsequence fails to approach the displayed value would falsify the theorem. Each index $r$ has weight $|\{s\in S:r<s\}|$ in the numerator. For $S=\{1\}$, $a_0=0$ gives $b_0=1$ and $L=1$, with even and odd limits $0$ and $1$. For $S=\{3,5\}$, the signed prefix is $(1,-1,1,1,-1)$. Its prefixes of lengths three and five each sum to one, so $L=1/4$, $\alpha_1=-1/8$, and the even and odd limits are $3/8$ and $5/8$.
+
+For the same pair, $\lfloor 5/3\rfloor=1$, so the odd branch of the printed Equation (13) gives $\alpha_1=\bigl(-\tfrac12(1-1)-5+3\cdot1-1\bigr)/(3+5)=-3/8$. Theorem 2.5 thus predicts an even limit of $1/8$ and an odd limit of $7/8$, both different from the recurrence-derived values. [Equation (13) and Theorem 2.5](https://arxiv.org/pdf/2405.19593v1#page=7)
 
 ## Evidence
 

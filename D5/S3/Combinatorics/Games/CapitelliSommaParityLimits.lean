@@ -347,11 +347,16 @@ private theorem signedPrefixMeanRat_cast {S : Finset ℕ} (hOdd : ∀ s ∈ S, O
     Rat.cast_natCast, signedWinProbRat_cast hOdd]
 
 /-- Both parity limits are determined by the same rational signed prefix mean. -/
-theorem parityLimits_and_rational_prefix {S : Finset ℕ} (hpos : ∀ s ∈ S, 0 < s)
-    (hOdd : ∀ s ∈ S, Odd s) (hgcd : S.gcd id = 1) (hS : S.Nonempty) :
+theorem parityLimits_and_rational_prefix {S : Finset ℕ}
+    (hOdd : ∀ s ∈ S, Odd s) (hgcd : S.gcd id = 1) :
     (Tendsto (fun n : ℕ => winProb S (2 * n)) atTop (𝓝 ((1 - signedPrefixMean S) / 2)) ∧
       Tendsto (fun n : ℕ => winProb S (2 * n + 1)) atTop (𝓝 ((1 + signedPrefixMean S) / 2))) ∧
       (signedPrefixMeanRat S : ℝ) = signedPrefixMean S := by
+  have hpos : ∀ s ∈ S, 0 < s := fun s hs => (hOdd s hs).pos
+  have hS : S.Nonempty := by
+    apply Finset.nonempty_iff_ne_empty.mpr
+    intro hEmpty
+    exact Nat.zero_ne_one (by simpa only [hEmpty, Finset.gcd_empty] using hgcd)
   have havg : SubtractionEnergy.AveragesFrom S (b S) 0 :=
     fun n _ => signedWinProb_recurrence hOdd n
   have hL : Tendsto (b S) atTop (𝓝 (signedPrefixMean S)) := by

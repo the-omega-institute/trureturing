@@ -27,8 +27,7 @@ def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {S : Finset ℕ} (_hpos : ∀ s ∈ S, 0 < s) (_hOdd : ∀ s ∈ S, Odd s)
-      (_hgcd : S.gcd id = 1) (_hS : S.Nonempty),
+  Law R := ∀ {S : Finset ℕ} (_hOdd : ∀ s ∈ S, Odd s) (_hgcd : S.gcd id = 1),
     (Tendsto (fun n : ℕ => R.readout () S (2 * n)) atTop (𝓝 ((1 - signedPrefixMean S) / 2)) ∧
       Tendsto (fun n : ℕ => winProb S (2 * n + 1)) atTop (𝓝 ((1 + signedPrefixMean S) / 2))) ∧
       (signedPrefixMeanRat S : ℝ) = signedPrefixMean S
@@ -56,7 +55,7 @@ private theorem singleton_prefix_mean : signedPrefixMean ({1} : Finset ℕ) = 1 
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have heven := (h (S := {1}) (by simp) (by simp) (by simp) (by simp)).1.1
+  have heven := (h (S := {1}) (by simp) (by simp)).1.1
   simp [rejected, realize, singleton_prefix_mean] at heven
 
 private theorem dependence : ObservationalDependence signature actual := by
@@ -107,8 +106,7 @@ def registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "fn", "arg", "fn", "arg",
-        "fn", "fn", "arg", "body"]
+      path := #["body", "body", "body", "fn", "arg", "fn", "arg", "fn", "fn", "arg", "body"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
@@ -116,8 +114,6 @@ def registration :
   continuation := .unknown
   familyRecord := none
   options := #[]
-
-#print axioms registration
 
 end
 end Reg.D5.S3.Combinatorics.Games.CapitelliSommaParityLimits

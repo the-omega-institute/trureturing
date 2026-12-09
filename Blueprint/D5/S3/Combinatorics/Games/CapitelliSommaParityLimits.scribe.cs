@@ -11,7 +11,7 @@ internal sealed class CapitelliSommaParityLimitsDocument : IScribeDocumentDefini
         LibraryNoteRef.Create("D5/L/RecurrenceComposition/capitellisomma2024subtraction");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Every finite nonempty all-odd subtraction set with gcd one has exact parity limits.",
+        "Every finite all-odd subtraction set with gcd one has exact parity limits.",
         H("Parity limits for all-odd randomized subtraction games"),
         Blocks(
             Node("signedPrefixMean", "Signed prefix mean",
@@ -27,8 +27,10 @@ internal sealed class CapitelliSommaParityLimitsDocument : IScribeDocumentDefini
                 + "For all-odd S, casting the rational mean to the reals gives the real prefix mean.",
                 AssessedProvenance.FromRepo(Source)),
             Node("parityLimits_and_rational_prefix", "Exact even and odd limits", ResultBody(),
-                "Section 3, p. 7, leaves the exact even and odd limits open for the all-odd case. "
+                "Section 3, p. 7, leaves the exact even and odd limits open for general all-odd sets. "
+                + "For two moves, Theorem 2.5 already claims exact limits using Equation (13). "
                 + "Section 4.1, p. 9, suggests finding those limits for particular sets and all three-move sets. "
+                + "Odd natural-number moves are positive, and gcd one forces S to be nonempty because the empty set has gcd zero. "
                 + "For the signed values b_n = (-1)^n (1 - 2 a_n), uniform averaging over legal predecessors "
                 + "conserves the window that sums f(max(N-s, 0) + r) with f = b, for s in S and 0 <= r < s. "
                 + "The window for b squared drops by a sum of squares, so b_(n+s) - b_n tends to zero for each s in S. "
@@ -66,8 +68,6 @@ internal sealed class CapitelliSommaParityLimitsDocument : IScribeDocumentDefini
         new Formula.Logic(Parenthesized(a), FormulaLogicOperator.And, Parenthesized(b));
     private static Formula Equal(Formula a, Formula b) =>
         new Formula.Relation(a, FormulaRelationOperator.Equal, b);
-    private static Formula Less(Formula a, Formula b) =>
-        new Formula.Relation(a, FormulaRelationOperator.LessThan, b);
     private static Formula Member(Formula a, Formula b) =>
         new Formula.Relation(a, FormulaRelationOperator.MemberOf, b);
     private static Formula Cast(Formula value, Formula type) => Parenthesized(Seq(value, Colon, type));
@@ -89,16 +89,11 @@ internal sealed class CapitelliSommaParityLimitsDocument : IScribeDocumentDefini
         return All("S", SetType, Equal(Call(mean, set), new Formula.Fraction(numerator, denominator)));
     }
 
-    private static Formula Positives(Formula s) =>
-        All("s", Nat, Imp(Member(F.Id("s"), s), Less(D(0), F.Id("s"))));
-
     private static Formula Odds(Formula s) =>
         All("s", Nat, Imp(Member(F.Id("s"), s), Call("Odd", F.Id("s"))));
 
     private static Formula GcdOne(Formula s) =>
         Equal(App(Qualified("Finset", "gcd"), s, Named("id")), D(1));
-
-    private static Formula Nonempty(Formula s) => App(Qualified("Finset", "Nonempty"), s);
 
     private static Formula WinProb(Formula s, Formula n) => Call("winProb", s, n);
 
@@ -116,6 +111,6 @@ internal sealed class CapitelliSommaParityLimitsDocument : IScribeDocumentDefini
             Tendsto(Lambda("n", Nat, WinProb(s, odd)), oddLimit));
         var rationalCast = Equal(Cast(Call("signedPrefixMeanRat", s), Real), mean);
         return All("S", SetType,
-            Imp(Positives(s), Imp(Odds(s), Imp(GcdOne(s), Imp(Nonempty(s), And(limits, rationalCast))))));
+            Imp(Odds(s), Imp(GcdOne(s), And(limits, rationalCast))));
     }
 }
