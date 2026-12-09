@@ -4,7 +4,7 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
-   digest: A finite certificate gives a two-thirds conductance cut when density holds and the rounding threshold fails. -/
+   digest: A finite certificate gives a two-thirds cut for dense graphs below the rounding bound. -/
 
 import D5.S3.Combinatorics.Graph.Conductance.LowerRounding
 import Mathlib.Tactic.IntervalCases
@@ -328,6 +328,7 @@ private theorem hasCut_of_checkOrder {n k D m : ℕ} {inside : Bool} {g : Groups
   exact hasCut_of_checkCut hcut
 
 set_option maxHeartbeats 0 in
+-- Kernel reduction enumerates the admissible degree profiles for orders 7 through 18.
 set_option maxRecDepth 8192 in
 /-- Each order is reduced separately by the kernel. -/
 private theorem checkOrder_eq_true (n : ℕ) (h₇ : 7 ≤ n) (h₁₈ : n ≤ 18) :
@@ -350,10 +351,11 @@ variable (G : SimpleGraph V) [DecidableRel G.Adj]
 private theorem chooseTwo_eq_choose (k : ℕ) : chooseTwo k = k.choose 2 :=
   (Nat.choose_two_right k).symm
 
-omit [Fintype V] in
+omit [Fintype V] [DecidableEq V] in
 private theorem internal_clique {C : Finset V} (hC : G.IsClique (C : Set V)) :
     ConductanceUpper.internal G C = chooseTwo C.card := by
-  unfold ConductanceUpper.internal
+  classical
+  delta ConductanceUpper.internal
   have heq := SimpleGraph.induce_eq_top.mpr hC
   have he : (G.induce (C : Set V)).edgeFinset = (⊤ : SimpleGraph (C : Set V)).edgeFinset := by
     ext e
@@ -361,10 +363,12 @@ private theorem internal_clique {C : Finset V} (hC : G.IsClique (C : Set V)) :
   rw [he, SimpleGraph.card_edgeFinset_top_eq_card_choose_two]
   exact congrArg (·.choose 2) (Fintype.card_coe C) |>.trans (chooseTwo_eq_choose _).symm
 
+omit [DecidableEq V] in
 private theorem clique_and_star_edges {C T S : Finset V} {v : V}
     (hC : G.IsClique (C : Set V)) (hvC : v ∉ C) (hCS : C ⊆ S)
     (hTS : T ⊆ S) (hT : T ⊆ G.neighborFinset v) (hvS : T.Nonempty → v ∈ S) :
     chooseTwo C.card + T.card ≤ ConductanceUpper.internal G S := by
+  classical
   let cliqueEdges := G.edgeFinset.filter fun e => e.toFinset ⊆ C
   let starEdges := T.map ⟨fun w => s(v,w), fun _ _ h => Sym2.congr_right.mp h⟩
   have hc : cliqueEdges.card = chooseTwo C.card :=
@@ -468,8 +472,10 @@ private theorem volume_prefix (S : Finset V) (i : ℕ) :
   rw [← Multiset.toFinset_eq hn]
   rfl
 
+omit [DecidableEq V] in
 private theorem clique_degree_lower {C : Finset V} (hC : G.IsClique (C : Set V))
     {w : V} (hw : w ∈ C) : C.card - 1 ≤ G.degree w := by
+  classical
   have hsub : C.erase w ⊆ G.neighborFinset w := by
     intro x hx
     exact (G.mem_neighborFinset _ _).mpr
@@ -477,8 +483,10 @@ private theorem clique_degree_lower {C : Finset V} (hC : G.IsClique (C : Set V))
   simpa only [Finset.card_erase_of_mem hw, SimpleGraph.card_neighborFinset_eq_degree] using
     Finset.card_le_card hsub
 
+omit [DecidableEq V] in
 private theorem clique_neighbor_degree_lower {C : Finset V} (hC : G.IsClique (C : Set V))
     {v w : V} (hv : v ∉ C) (hw : w ∈ C) (ha : G.Adj v w) : C.card ≤ G.degree w := by
+  classical
   have hsub : insert v (C.erase w) ⊆ G.neighborFinset w := by
     intro x hx
     rcases Finset.mem_insert.mp hx with rfl | hx
@@ -568,7 +576,8 @@ theorem graph_cut_of_rounding_violation
       (Finset.subset_univ _) (Finset.subset_univ _) (Subset.rfl : G.neighborFinset v ⊆ _)
       (fun _ => Finset.mem_univ v)
     have huniv : ConductanceUpper.internal G Finset.univ ≤ m := by
-      rw [ConductanceUpper.internal, ← G.card_filter_edgeFinset_toFinset_subset]
+      delta ConductanceUpper.internal
+      rw [← G.card_filter_edgeFinset_toFinset_subset]
       exact Finset.card_filter_le _ _
     rw [SimpleGraph.card_neighborFinset_eq_degree] at hh
     by_cases h : v ∈ C
@@ -598,7 +607,8 @@ theorem graph_cut_of_rounding_violation
   have hparams : Parameters (Fintype.card V) C.card D m :=
     ⟨hn, Finset.card_pos.mpr hc, Finset.card_le_univ C, G.degree_lt_card_verts v, hden, hvio,
       (internal_clique G hC).ge.trans (by
-        rw [ConductanceUpper.internal, ← G.card_filter_edgeFinset_toFinset_subset]
+        delta ConductanceUpper.internal
+        rw [← G.card_filter_edgeFinset_toFinset_subset]
         exact Finset.card_filter_le _ _)⟩
   have hg : Valid (Fintype.card V) C.card D m inside g := by
     constructor
@@ -625,13 +635,15 @@ theorem graph_cut_of_rounding_violation
           clique_neighbor_degree_lower G hC h (Finset.mem_of_mem_erase hwC) ha
     · apply sortedVertices_degreeList G _ (fun w _ => hv w)
       intro w hw
-      exact max_le (hd w) (clique_degree_lower G hC (Finset.mem_of_mem_erase (Finset.mem_filter.mp hw).1))
+      exact max_le (hd w)
+        (clique_degree_lower G hC (Finset.mem_of_mem_erase (Finset.mem_filter.mp hw).1))
     · exact sortedVertices_degreeList G (fun w _ => hd w) (fun w _ => hv w)
     · exact sortedVertices_degreeList G (fun w _ => hd w) (fun w _ => hv w)
     · simp only [groupSum, g, hsum, ConductanceUpper.volume]
       rw [add_assoc (∑ x ∈ A, G.degree x + ∑ x ∈ B, G.degree x),
         ← Finset.sum_union hab, ← Finset.sum_union hpq, hAB, hPQ,
-        ← Finset.sum_union hcl, hpow, ← Finset.sum_insert (f := fun w => G.degree w) (Finset.notMem_erase v Finset.univ),
+        ← Finset.sum_union hcl, hpow,
+        ← Finset.sum_insert (f := fun w => G.degree w) (Finset.notMem_erase v Finset.univ),
         Finset.insert_erase (Finset.mem_univ v)]
       exact G.sum_degrees_eq_twice_card_edges
   obtain ⟨takeV, i, j, p, hi, hj, hp, hpos, hvol, hcut⟩ := exists_prefix_cut hparams hg

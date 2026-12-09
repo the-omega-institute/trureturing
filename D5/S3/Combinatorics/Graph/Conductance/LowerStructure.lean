@@ -30,7 +30,7 @@ theorem goodLowerCut_iff_of_volume_le {S : Finset V} (hvol : volume G S ≤ G.ed
   rw [min_eq_left (by omega : volume G S ≤ volume G Sᶜ)]
   constructor <;> rintro ⟨ha, hb, h⟩ <;> exact ⟨ha, hb, by omega⟩
 
-theorem high_of_no_goodLowerCut (h : ¬ ∃ S, GoodLowerCut G S) {S : Finset V}
+private theorem high_of_no_goodLowerCut (h : ¬ ∃ S, GoodLowerCut G S) {S : Finset V}
     (hne : S.Nonempty) (hc : Sᶜ.Nonempty) (hvol : volume G S ≤ G.edgeFinset.card) :
     6 * internal G S + 1 ≤ volume G S := by
   by_contra! hlt
@@ -42,7 +42,7 @@ theorem connected_of_no_goodLowerCut [Nonempty V] (h : ¬ ∃ S, GoodLowerCut G 
   obtain ⟨S, hS, hSc, hcross⟩ := exists_zero_crossing_of_not_connected G hc
   exact h ⟨S, hS, hSc, by simp [hcross]⟩
 
-theorem preconnected_delete_of_no_goodLowerCut (h : ¬ ∃ S, GoodLowerCut G S)
+private theorem preconnected_delete_of_no_goodLowerCut (h : ¬ ∃ S, GoodLowerCut G S)
     (hdeg : ∀ x, 2 ≤ G.degree x) (v : V) :
     (G.induce ((univ.erase v : Finset V) : Set V)).Preconnected := by
   apply preconnected_delete_of_no_small_single_boundary G hdeg v
@@ -52,13 +52,6 @@ theorem preconnected_delete_of_no_goodLowerCut (h : ¬ ∃ S, GoodLowerCut G S)
   have hcross := crossing_le_card_of_boundary G hboundary
   have hpartition := volume_eq_twice_internal_add_crossing G S
   omega
-
-theorem connected_delete_of_no_goodLowerCut (h : ¬ ∃ S, GoodLowerCut G S)
-    (hdeg : ∀ x, 2 ≤ G.degree x) (v : V) :
-    (G.induce ((univ.erase v : Finset V) : Set V)).Connected := by
-  obtain ⟨x, hx⟩ := (G.degree_pos_iff_exists_adj v).1 (by have := hdeg v; omega)
-  exact { preconnected := preconnected_delete_of_no_goodLowerCut G h hdeg v
-          nonempty := ⟨⟨x, by simp [hx.ne.symm]⟩⟩ }
 
 /-- Minimum degree two and absence of a lower good cut imply the lower density bound. -/
 theorem twice_edges_ge_half_volume_density [Nonempty V]

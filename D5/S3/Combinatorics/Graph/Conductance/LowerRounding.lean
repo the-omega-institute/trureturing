@@ -600,59 +600,6 @@ theorem rationalConductance_le_two_thirds (hdeg : ∀ v, 0 < G.degree v)
     mul_comm (crossing G S : ℚ) 3]
   exact_mod_cast hS.2.2
 
-omit [DecidableEq V] in
-private theorem cliqueNum_mul_lower_edge_bound :
-    (G.cliqueNum : ℚ) * ((G.cliqueNum : ℚ) - 1) ≤ 2 * (G.edgeFinset.card : ℚ) := by
-  classical
-  obtain ⟨S, hS⟩ := G.exists_isNClique_cliqueNum
-  let H := G.induce (S : Set V)
-  have hcard : Fintype.card (S : Set V) = S.card := by
-    rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq, Set.ncard_coe_finset]
-  have hdeg (v : (S : Set V)) : H.degree v = S.card - 1 := by
-    have heq : H = ⊤ := SimpleGraph.induce_eq_top.mpr hS.isClique
-    rw [← SimpleGraph.card_neighborFinset_eq_degree]
-    have hnb : H.neighborFinset v = univ.erase v := by
-      ext i
-      simp [heq, ne_comm]
-    rw [hnb, card_erase_of_mem (mem_univ _), card_univ, hcard]
-  have hh := H.sum_degrees_eq_twice_card_edges
-  simp_rw [hdeg, sum_const, nsmul_eq_mul, card_univ, hcard] at hh
-  change S.card * (S.card - 1) = 2 * H.edgeFinset.card at hh
-  have hle : H.edgeFinset.card ≤ G.edgeFinset.card := by
-    rw [← G.card_filter_edgeFinset_toFinset_subset S]
-    exact Finset.card_filter_le _ _
-  have hnat : G.cliqueNum * (G.cliqueNum - 1) ≤ 2 * G.edgeFinset.card := by
-    rw [← hS.card_eq, hh]
-    omega
-  by_cases hk : 1 ≤ G.cliqueNum
-  · exact_mod_cast hnat
-  · have hz : G.cliqueNum = 0 := by omega
-    simp [hz]
-
-private theorem rounding_bound_of_density {n D k E : ℚ}
-    (hn : 22 ≤ n) (hD : D ≤ n - 1) (hdensity : 6 * n - 14 ≤ E)
-    (hclique : k * (k - 1) ≤ E) :
-    4 * D + 3 * (k - 1) ≤ E := by
-  by_cases h : 3 * k ≤ 2 * n - 7
-  · linarith
-  · have hk : 12 ≤ k := by linarith
-    have hm := mul_nonneg (show 0 ≤ k by linarith) (show 0 ≤ k - 12 by linarith)
-    nlinarith only [h, hD, hclique, hk, hm]
-
-/-- At order at least 22, the density bound implies the rounding threshold. -/
-theorem exists_goodLowerCut_of_large_dense [Nonempty V] (hdeg : ∀ v, 0 < G.degree v)
-    (hn : 22 ≤ Fintype.card V)
-    (hdensity : 6 * (Fintype.card V : ℚ) - 14 ≤ 2 * (G.edgeFinset.card : ℚ)) :
-    ∃ S, GoodLowerCut G S := by
-  apply exists_goodLowerCut_of_bound G hdeg
-  have hmaxNat : G.maxDegree ≤ Fintype.card V - 1 :=
-    G.maxDegree_le_of_forall_degree_le _ (fun v => by have := G.degree_lt_card_verts v; omega)
-  have hmax : (G.maxDegree : ℚ) ≤ (Fintype.card V : ℚ) - 1 := by
-    have hcard : 1 ≤ Fintype.card V := by omega
-    exact_mod_cast hmaxNat
-  exact rounding_bound_of_density (by exact_mod_cast hn) hmax hdensity
-    (cliqueNum_mul_lower_edge_bound G)
-
 end Graph
 
 end ConductanceLower
