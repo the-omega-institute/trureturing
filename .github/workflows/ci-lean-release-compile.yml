@@ -218,6 +218,8 @@ jobs:
           fi
       - if: steps.route.outputs.seed == 'parallel'
         uses: ./.github/actions/lean-compile-layer
+        env:
+          LEAN_NUM_THREADS: '1'
         with:
           stage: common
           supervisor-profile: build/reg-interface-workflow/Meta/compiler-supervisor
