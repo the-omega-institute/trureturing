@@ -71,6 +71,14 @@ theorem catalog_checked : catalog.all CatalogRow.check = true := by
     rowsB28_checked, rowsB29_checked, rowsB30_checked, rowsB31_checked,
     rowsB32_checked]
 
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+/-- Each catalog row supplies a valid exclusion certificate. -/
+theorem catalog_evidence : catalog.all (fun r => r.evidence.check r.code) = true := by
+  simp only [catalog, List.all_append, Bool.and_eq_true]
+  repeat' apply And.intro
+  all_goals decide
+
 private theorem catalog_mask :
     codeMask (orbitCodes (catalog.map CatalogRow.code)) = (1 <<< 32768) - 1 := by
   simp only [catalog, List.map_append, orbit_codes_append, code_mask_append,
