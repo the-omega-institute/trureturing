@@ -1,4 +1,6 @@
+using StrataLint.Scribe;
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.UnitQuaternions.Holonomy;
 
@@ -38,6 +40,38 @@ internal sealed class PositiveLagFrameDesignDocument : IScribeDocumentDefinition
                 H("One or two sampled lags can be singular"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Manuscript),
                 Blocks(Paragraph(Text("For one or two permitted positive lags every normalized distribution has a symmetric probability clock making the pooled response singular."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("common-lift-origin-floor"),
+                DeclarationHandle.Create(Module + "common_lift_origin_floor"),
+                H("The least origin weight for equally timed exposures"),
+                StatementSource.FromAuthor(Disp(Implies(Call("normalizedNonnegativeScore", DefinitionDsl.Id("A")),
+                    new Formula.Relation(new Formula.Fraction(Num(1), Add(DefinitionDsl.Id("n"), Num(1))),
+                        FormulaRelationOperator.LessThanOrEqual, Call("a", Num(0)))))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A records n equally spaced positive delays and the origin. Its weights add to one, "
+                    + "and the cosine score is nonnegative at every phase. The n nonidentity roots of unity give each "
+                    + "positive harmonic mean minus one over n. Averaging the nonnegative readings gives the origin bound."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("common-lift-origin-equality"),
+                DeclarationHandle.Create(Module + "common_lift_origin_equality"),
+                H("The unique weights that attain the origin bound"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Let n be positive and assume the weight sum is one and the origin weight is 1/(n+1). "
+                    + "The cosine score is nonnegative at every phase exactly when aₖ = 2(n+1−k)/(n+1)² for 1 ≤ k ≤ n. "
+                    + "Rescaling the positive-lag weights gives the existing sharp cosine floor. "
+                    + "Its double-root argument gives uniqueness, and the phasor square gives nonnegativity. "
+                    + "For two positive delays the full record therefore has weights 1/3, 4/9, 2/9."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("common-lift-eight-exposures"),
+                DeclarationHandle.Create(Module + "eight_exposure_address_counts"),
+                H("Eight exposures from the 64 ordered addresses"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Use each ordered pair of labels from zero through seven once. "
+                    + "The absolute difference schedules the reading. From difference zero through seven, "
+                    + "the counts are 8, 14, 12, 10, 8, 6, 4, 2. Dividing by 64 gives the bound-attaining weights."))),
                 DescribeRole.Theorem),
             Paragraph(Text("[Chinese manuscript](https://github.com/the-omega-institute/trureturing-books/blob/abd4c37c2a4343e2aabe005f6f38c705138461e4/books/omega-unification/zh/appendix-g-octant-path-clock-readouts.md?plain=1#L143) · "
                 + "[English manuscript](https://github.com/the-omega-institute/trureturing-books/blob/abd4c37c2a4343e2aabe005f6f38c705138461e4/books/omega-unification/en/appendix-g-octant-path-clock-readouts.md?plain=1#L143) · "
