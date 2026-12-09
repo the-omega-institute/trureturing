@@ -1,0 +1,48 @@
+{
+  "retired": "e15e0d4ade5fa5cccac51e82231d3b0d4eea0825",
+  "base": "810509fdf0b6843aa7249ab5465e09fb9226cd3b",
+  "ordinary_head": "7bc8fa902c2772e3c50a9fa51cfbe5693e6d3c87",
+  "landing": "6456d7c2a7eb1008949bae0dcdd1f8a0fb06f696",
+  "inputs": {
+    "Meta/manifest-route/mise.toml": "8b9106ec40b9c462c7f02be2b257156675aaebe18fe79fb6c82957e3a68f044b",
+    "agents/CONTEXT.md": "6f6608fc2a54dd669711734d94e882f8d608609590aa3b9c711551b6c5b033bf",
+    "Meta/current-admission/mise.toml": "cde332b0a70a4e2ce8564a2cbc6ce2242de9d3b3ae8ffcb668845a9a3f1ac1b0",
+    "Meta/FILEMAP.toml": "07c8b96b9418f202ff2759af5f53930562bbb4d0594ce37993833934e698d4a1",
+    "Meta/domains.yaml": "9075646e12369d0c11acdd218b40c990271684dd8c94ae1d829141c66bd90210",
+    "Meta/FILEMAP.docs.reports.toml": "f2767997fa64408de38275bf14bf6ca39f14098096062a6919aebd005710afed"
+  },
+  "release": {
+    "assets": {
+      "trureturing-admission-route-linux-aarch64.tar.gz": "3496cfa92b387b5e2a487b30a417f69a40b57b42e8b53e4b9ad6efadb459f633",
+      "trureturing-admission-route-linux-x86_64.tar.gz": "9de4b777ce3dfcfafac4012756f7252650c9af4e70c286841601590159b38df9",
+      "trureturing-admission-route-macos-aarch64.tar.gz": "5daafa86dbe35a50bb6e179ac74990bb2cd752669f7fa9dd8b71b3018ab03723"
+    },
+    "source": "f1272e6573071bdcab16a1aa1a97c255a6344085",
+    "tag": "manifest-route-v0.1.0-alpha.1.pr.195",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/manifest-route-v0.1.0-alpha.1.pr.195"
+  },
+  "platforms": {
+    "macos-26": {
+      "artifact": 16188622787,
+      "digest": "sha256:1fa44cd20a14d256095f82709d523219bce79ab1b364e62fce9697f0d905cd7e",
+      "run": 48106978314,
+      "head": "a25579c85b6ae2a809c0411de2b51ec87ec0ceb3",
+      "native": {
+        "archive_sha256": "5daafa86dbe35a50bb6e179ac74990bb2cd752669f7fa9dd8b71b3018ab03723",
+        "binary_sha256": "16cfa796f7d0d9e5c0925e627f13f65cd2ec92b0fa78e8f52c8bc1be43ec1fe8",
+        "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/manifest-route-v0.1.0-alpha.1.pr.195/trureturing-admission-route-macos-aarch64.tar.gz"
+      }
+    },
+    "ubuntu-24.04-arm": {
+      "artifact": 16190160184,
+      "digest": "sha256:bf76b1b3c3ec3799997e8be8da83b10aec5f080bf5a6c85010d8fc445fba27ec",
+      "run": 48106978314,
+      "head": "a25579c85b6ae2a809c0411de2b51ec87ec0ceb3",
+      "native": {
+        "archive_sha256": "3496cfa92b387b5e2a487b30a417f69a40b57b42e8b53e4b9ad6efadb459f633",
+        "binary_sha256": "8c0190375cdea1b63c60e5ee6f800b3826b9779ca6186ad8dd7e1b6884cde320",
+        "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/manifest-route-v0.1.0-alpha.1.pr.195/trureturing-admission-route-linux-aarch64.tar.gz"
+      }
+    }
+  }
+}
