@@ -13,7 +13,7 @@ triage: anchor
 
 # Fourth angular moments and prime-power slopes
 
-The depth-four area table gives the held angular law. Multiplying its row and column marginals gives the shuffled law. Both use the same ten-label phase lookup, and each draws the signed width-one zero ordinate independently of the angular cell. The clockwise and counterclockwise phases enter the fourth moment with their signs intact. The source gives the exact shuffled coefficient and the one-sided slope jump. A separate arithmetic statement identifies the clock mass with the logarithmic derivative at three halves.
+The depth-four area table gives the held angular law. Multiplying its row and column marginals gives the shuffled law. Both use the same ten-label phase lookup, and each draws the signed width-one zero ordinate independently of the angular cell. The clockwise and counterclockwise phases enter the fourth moment with their signs intact. The source gives the exact shuffled coefficient and the one-sided slope jump. The frozen theorem `D5.S3.Zeros.GRH.riemannHypothesis` places the nontrivial zero occurrences on the critical line. The width-one cosine identity then applies to the actual zero sum. At zero delay it identifies the total weight with the real logarithmic derivative of completed zeta at three halves.
 
 ## Verified locator
 
