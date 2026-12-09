@@ -1,0 +1,93 @@
+{
+  "profile": "4f0554ef2775018a08024dd00da447ddc668b40b9aef9a53f29b35421bf62520",
+  "profile_path": "Meta/compiled-judge-test/mise.toml",
+  "reference": {
+    "base": "8f7c2ecfc2d7c693cc805b268f66e0f9170c3573",
+    "retired": "20e5180bdee5ceb754e52b0d0315fefb441ce759",
+    "tree": "a3fb684fc5ca0ea69aca362e0e4fc98e33429661",
+    "selection": "standalone",
+    "edition": "v0.1.1-pr.209.355.g61550dbef8f1",
+    "lock_archive": "15e18152e9964d4c00ce84ad50ea8ecf30a31bff5f0f2524101161eb4d1ee510",
+    "inputs": {
+      "Makefile": "9531c44082ece976924cdbd261c96cad5045fb32f31745afca908ba527f1297a",
+      "CLAUDE.md": "542c13bbc09ba89b19bfca8f9f4b3472075f64f14f3c225ce990b1a3541a1364",
+      ".config/mise/conf.d/compiled-judge.toml": "4214d4ce17e8a9712a630ccaa52f844fd3a015b2b958b0f7b42d947ce3716c67",
+      ".config/mise/conf.d/compiled-judge-runtime.toml": "b7081142bdf369237e3985c8cb58a4017971c760d9890b626857ff38a5b2428e",
+      "Meta/compiled-judge-test/mise.toml": "4f0554ef2775018a08024dd00da447ddc668b40b9aef9a53f29b35421bf62520"
+    },
+    "results_sha256": "fe9a68946f353bc997bcc1befa10178073a4e7ced7bc4d0e0544e66559e8160b",
+    "installed": {
+      "ubuntu-24.04-arm": {
+        "driver": "2721d6454b33e3f18a7982c33bb50346a35c3235edbc9517bae3603da3510d5f",
+        "ancestor": "ce4a2711a5bd9b092e39a9d058f25ba3688ef74709620fa85c26e4dd5eab62b4",
+        "standalone": "678d7085ca5407939419c9cc3469b353e2cbb412940ecea92b4a0de3b3b15486"
+      },
+      "macos-26": {
+        "driver": "70dbcb914771f0a1a343c1642051e72ac275098ecd3cc70bbd6b65c38089418a",
+        "ancestor": "5167803b13e75acb210222cb06f46edb094f2fd3124af87976f7f02e7cb6f8db",
+        "standalone": "9dffd8cc8e198559e96b65d9adc82c3655e87552192342b2ed0a6707de82368c"
+      }
+    },
+    "accepted": {
+      "fixed": {
+        "pr": 41942,
+        "head": "4c2d42ae2775e85866085ed1d1d25bdb4c4fac99",
+        "landing": "243870fc5ed47734f308e56a950aa9156ab5f749",
+        "receipt": "8c19753bfb7f4114245c32c36d6ab1dd1b11bd334767aabc1623b3d41ffddfbd",
+        "jobs": {
+          "ubuntu-24.04-arm-installed": {
+            "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48139116963/job/147735568714",
+            "artifact": 16206415764,
+            "digest": "sha256:7c6194ccfeb962a55c2bbf47d3c37c9e0d07833eeb68f5cb2b5742ac65ff74e1"
+          },
+          "ubuntu-24.04-arm-cold": {
+            "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48139116963/job/147735569166",
+            "artifact": 16206656612,
+            "digest": "sha256:5abf286b2e72363c34c29776763405caba88e6909da67e5bceb23d7143c09ce3"
+          },
+          "macos-26-installed": {
+            "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48139116963/job/147735569389",
+            "artifact": 16227737779,
+            "digest": "sha256:ee6e53bfb1483b08a28e21a169a652a668e1be81e9a5875451d09125df50b9b3"
+          },
+          "macos-26-cold": {
+            "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48139116963/job/147735569293",
+            "artifact": 16227951894,
+            "digest": "sha256:079578eb0350706c9ed8a4e52363e8efc1be227fb915c978968e363cbe0969b7"
+          }
+        },
+        "first_push": "https://github.com/the-omega-institute/trureturing/actions/runs/48184086380/job/147897257924"
+      },
+      "ordinary": {
+        "pr": 41947,
+        "head": "e0b7ed2bb9b8ae7980b4bbd439a3b49ab2e532ba",
+        "landing": "b82f033c2d8b8214504876a8a6d94845cab81111",
+        "receipt": "817e3f91ccd09d488ad925f2c46786c3ccad3e2ba3321325db3f7aaa08b8f69e",
+        "jobs": {
+          "ubuntu-24.04-arm-installed": {
+            "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48139116255/job/147735567845",
+            "artifact": 16202539414,
+            "digest": "sha256:7ae7146a65b6174b0123affce8e05b5e24b9be87fbcfc4e98816e0e2ac5436af"
+          },
+          "ubuntu-24.04-arm-cold": {
+            "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48139116255/job/147735567622",
+            "artifact": 16206172297,
+            "digest": "sha256:a76b159555bdc623f935bf814293b1fc8e8a6ff1d76753b6da3d41b49e475311"
+          },
+          "macos-26-installed": {
+            "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48139116255/job/147735567754",
+            "artifact": 16228585940,
+            "digest": "sha256:25a73493dc0987d8515fa6a786fd1acf562c00b82f970c42d654ac6333c144c6"
+          },
+          "macos-26-cold": {
+            "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48139116255/job/147735567143",
+            "artifact": 16229741093,
+            "digest": "sha256:70a0e6d53276b96f19d32b8ffee49062b7dcc3aec6bb202645609695a2756eea"
+          }
+        },
+        "first_push": "https://github.com/the-omega-institute/trureturing/actions/runs/48186922710/job/147907320278"
+      }
+    }
+  },
+  "verifier_sha256": "90c748331e4fb1a30ef6c72236a7702790bdc494e5d0c8854e87f75f2bd3aaad"
+}

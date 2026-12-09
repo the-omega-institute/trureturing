@@ -1,0 +1,20 @@
+{
+  "retired": "20e5180bdee5ceb754e52b0d0315fefb441ce759",
+  "base": "8f7c2ecfc2d7c693cc805b268f66e0f9170c3573",
+  "ordinary_head": "ece2ad414f4c4ed19a8b2a9dd8c3f8840509558c",
+  "inputs": {
+    ".config/mise/conf.d/search-brief.toml": "327bf1f70ef9e8923acdc908b0736b8d3fb494067abcb4570cbfac9b0b9ce8d8",
+    "CLAUDE.md": "542c13bbc09ba89b19bfca8f9f4b3472075f64f14f3c225ce990b1a3541a1364",
+    "skills/autonomous-research/SKILL.md": "cff144134fbcf40e0ce84607ff76705920d7c1df2ad10ce2d22c7ceba4072467"
+  },
+  "platforms": {
+    "macos-26": {
+      "artifact": 16180164105,
+      "digest": "sha256:c0863e87645c19dd695890f165a051c49dc558c8350ed49a89872c433712c620"
+    },
+    "ubuntu-24.04-arm": {
+      "artifact": 16179408001,
+      "digest": "sha256:1c60357c9139e3a80580e2142488cfcee3415e2c9511ee01df05ff3b80deb0db"
+    }
+  }
+}
