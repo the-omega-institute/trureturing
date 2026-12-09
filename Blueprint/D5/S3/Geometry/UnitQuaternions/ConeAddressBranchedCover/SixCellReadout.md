@@ -1,8 +1,8 @@
-# The six address masses are normalized squared matrix entries and invariant under tetrahedral transport
+# The six address masses are invariant under simultaneous corner relabeling
 
 ## Abstract
 
-The six address masses are normalized squared matrix entries and invariant under tetrahedral transport
+The six address masses are invariant under simultaneous corner relabeling
 
 **Theorem 1.1 (Frame invariance of the six masses).**
 
@@ -16,20 +16,20 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixCell
 
 The same corner permutation acts on both endpoints. It preserves whether the sides match and whether the corner labels match, and the induced permutation of ordered cells preserves the total weight.
 
-**Theorem 1.2 (The purity denominator).**
+**Theorem 1.2 (A nonzero denominator gives total mass one).**
 
-Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixCellReadout.hermitian_masses_purity_denominator`
+Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixCellReadout.address_masses_normalize`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixCellReadout.hermitian_masses_purity_denominator` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixCellReadout.address_masses_normalize` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-For a Hermitian state, the real part of the trace of its square sums the squared moduli of all entries. Both cross-side directions are counted.
+The six classes partition the 64 ordered cells. Dividing each class total by the nonzero total squared norm gives mass one. Both cross-side directions are counted.
 
 ## References
 
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixCellReadout.address_masses_frame_invariant`
-- Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixCellReadout.hermitian_masses_purity_denominator`
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixCellReadout.address_masses_normalize`
 - Dependency: [D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants](../ConeAddressCommutants.md)

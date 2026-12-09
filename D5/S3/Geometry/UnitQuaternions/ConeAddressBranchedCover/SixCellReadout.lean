@@ -31,13 +31,6 @@ def slot (p : Cell) : Slot :=
 private def bothPorts (p : Equiv.Perm Corner) : Equiv.Perm Cell :=
   (transport p).prodCongr (transport p)
 
-theorem slot_swap (cell : Cell) : slot cell.swap = slot cell := by
-  rcases cell with ⟨⟨i,x⟩,⟨j,y⟩⟩
-  by_cases h : i=j
-  · subst j
-    simp [slot, eq_comm (a := x) (b := y)]
-  · simp [slot,h,Ne.symm h,eq_comm (a := x) (b := y)]
-
 theorem slot_transport (p : Equiv.Perm Corner) (c : Cell) : slot (bothPorts p c) = slot c := by
   rcases c with ⟨⟨i,x⟩,⟨j,y⟩⟩
   simp [slot,bothPorts,transport,p.injective.eq_iff]
@@ -115,9 +108,5 @@ theorem address_masses_nonnegative (ρ : StateMatrix) (k : Slot) : 0 ≤ address
   apply div_nonneg
   · exact Finset.sum_nonneg fun c _ => ite_nonneg (Complex.normSq_nonneg _) le_rfl
   · exact Finset.sum_nonneg fun c _ => Complex.normSq_nonneg _
-
-theorem hermitian_masses_purity_denominator (ρ : StateMatrix) (hρ : ρ.IsHermitian) :
-    denominator ρ = ((ρ * ρ).trace).re := by
-  rw [denominator_is_trace, hρ.eq]
 
 end D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixCellReadout

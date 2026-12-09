@@ -130,29 +130,6 @@ theorem coarse_masses_sum_slots (ρ : StateMatrix) :
   simp_rw [merge_case]
   norm_num
 
-private theorem sameCornerSum (ρ : StateMatrix) (k : Slot) :
-    combine (rawWeight ρ) k =
-      ∑ a : Address, ∑ b : Address, if slot (a,b) = k then rawWeight ρ (a,b) else 0 := by
-  unfold combine
-  rw [Fintype.sum_prod_type]
-
-theorem matching_slots (ρ : StateMatrix) :
-    addressMass ρ 0 = (∑ i : Corner, rawWeight ρ ((0,i),(0,i))) / denominator ρ ∧
-    addressMass ρ 2 = (∑ i : Corner, rawWeight ρ ((1,i),(1,i))) / denominator ρ ∧
-    addressMass ρ 4 = (∑ i : Corner, (rawWeight ρ ((0,i),(1,i)) +
-      rawWeight ρ ((1,i),(0,i)))) / denominator ρ := by
-  have select_corner (i j : Corner) (k l r : Slot) (w : ℝ) :
-      (if (if i=j then k else l)=r then w else 0) =
-        if i=j then (if k=r then w else 0) else (if l=r then w else 0) := by
-    split <;> simp_all
-  simp only [addressMass, sameCornerSum, sum_sides (C := Corner)]
-  simp_rw [(slot_parse _ _).1, (slot_parse _ _).2.1, (slot_parse _ _).2.2.1,
-    (slot_parse _ _).2.2.2, select_corner]
-  simp only [Fin.reduceEq, ite_true, ite_false, ite_self, Finset.sum_const_zero,
-    Finset.sum_ite_eq, Finset.mem_univ, add_zero, zero_add,
-    Finset.sum_add_distrib]
-  trivial
-
 private noncomputable def twoPoint (a b c : ℝ) : Matrix Side Side ℂ :=
   !![(a : ℂ), (c : ℂ); (c : ℂ), (b : ℂ)]
 
