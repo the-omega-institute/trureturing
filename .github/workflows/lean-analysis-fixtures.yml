@@ -1,4 +1,4 @@
-name: Measure the retired macOS Omega consumer with its production Lean thread setting
+name: Locate active compiler work in the original macOS Omega consumer
 on: workflow_dispatch
 permissions:
   contents: read
@@ -11,7 +11,7 @@ jobs:
       matrix:
         include:
           - runner: macos-26
-            cache: empty
+            cache: natural
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 145
     env:
@@ -85,7 +85,6 @@ jobs:
           CACHE_MODE: ${{ matrix.cache }}
           MATCHED_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-          LEAN_NUM_THREADS: '1'
           STRATALINT_ACCEPT_COLD_BUILD: '1'
           MISE_ACTIVATE_AGGRESSIVE: '1'
         run: python3 -I -B "$RUNNER_TEMP/omega-cold-probe/measure.py"

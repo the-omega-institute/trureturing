@@ -32,16 +32,21 @@ def record():
     (out / "measured.json").write_text(json.dumps(result, indent=2) + "\n")
 
 
+instrument = runpy.run_path(str(Path(__file__).with_name('sample-processes.py')))
+
 def run(name, command):
     start = time.monotonic()
     with (out / (name + ".stdout")).open("wb") as stdout, (out / (name + ".stderr")).open("wb") as stderr:
         proc = subprocess.Popen(command, stdout=stdout, stderr=stderr, start_new_session=True)
+        timers = instrument["start"](out,proc.pid,max(1,deadline-start)) if name == "consumer" else []
         try:
             code = proc.wait(timeout=max(0, deadline - start))
         except subprocess.TimeoutExpired:
             os.killpg(proc.pid, signal.SIGKILL)
             proc.wait()
             code = 124
+        finally:
+            for timer in timers: timer.cancel()
     result["commands"][name] = {"argv": command, "raw_exit": code, "seconds": time.monotonic() - start}
     record()
     return code
@@ -70,8 +75,7 @@ subprocess.run(["mise", "-C", "Meta/local-ci-paths", "exec", "http:chrono-ci", "
                 "-C", os.getcwd(), "chrono-ci", "worktree-paths", base, paths], check=True, env=env)
 assert sorted(p.decode() for p in paths.read_bytes().split(b"\0") if p) == sorted(expected["paths"])
 os.environ.update(CI_EXPECTED_BASE=base, CI_CHANGED_PATHS_FILE=str(paths))
-assert os.environ['LEAN_NUM_THREADS'] == '1'
-result['worker_environment'] = {'LEAN_NUM_THREADS': os.environ['LEAN_NUM_THREADS']}
+result['worker_environment'] = {'LEAN_NUM_THREADS': os.environ.get('LEAN_NUM_THREADS')}
 def machine():
     readings = {}
     for field in ('hw.logicalcpu', 'hw.memsize', 'vm.swapusage'):
@@ -109,6 +113,7 @@ try:
 finally:
     result["elapsed_seconds"] = time.monotonic() - start
     result["final_status"] = git("status", "--porcelain")
+    instrument['source_claims'](out)
     result['machine_after'] = machine()
     result['material_failures'] = material['finish'](watcher, out, expected['aggregate_digests'])
     record()
