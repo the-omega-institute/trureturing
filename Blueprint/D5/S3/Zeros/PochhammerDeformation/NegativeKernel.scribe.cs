@@ -19,7 +19,7 @@ internal sealed class NegativeKernelDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The kth coefficient is k! times choose(d,k) times choose(e,k) divided by (a)_k, for k from zero to min(d,e)."))),
                 DescribeRole.Definition),
             Describe.Lean(
-                DescribeId.Create("negativekernel-roots--h"),
+                DescribeId.Create("negativekernel-roots-h"),
                 DeclarationHandle.Create(Prefix + "roots_H"),
                 H("Every complex kernel root is strictly negative"),
                 StatementSource.WithoutFormula(),

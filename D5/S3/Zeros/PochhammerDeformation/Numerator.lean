@@ -8,7 +8,6 @@
 
 import D5.S3.Zeros.PochhammerDeformation.TwoFactor
 import Mathlib.RingTheory.PowerSeries.Binomial
-import Mathlib.Algebra.Polynomial.Reverse
 
 noncomputable section
 
@@ -348,50 +347,6 @@ theorem numerator_unique (a : ℝ) (ha : 0 < a) (f p : ℝ[X]) :
     simp only [mul_assoc, ← binomial_add, add_neg_cancel, binomial_zero, mul_one] at he
     exact Polynomial.coe_injective ℝ he.symm
   · rintro rfl; rfl
-
-/-- Translation followed by reversal explains the exact degree lost at the Newton endpoint. -/
-private theorem homogeneous_eq_reverse (q : ℝ[X]) :
-    homogeneous q.natDegree q =
-      (q.comp (X + C (-1))).reverse.comp (1-X) := by
-  let r := q.comp (X + C (-1))
-  let d := q.natDegree
-  have hrd : r.natDegree = d := by
-    change (q.comp (X + C (-1))).natDegree = q.natDegree
-    rw [natDegree_comp, natDegree_X_add_C, mul_one]
-  apply Polynomial.eq_of_infinite_eval_eq
-  apply ((Set.finite_singleton (1 : ℝ)).infinite_compl).mono
-  intro x hx
-  have hx1 : x ≠ 1 := by simpa using hx
-  have hn : 1-x ≠ 0 := sub_ne_zero.mpr hx1.symm
-  have hi : (1-x)⁻¹ ≠ 0 := inv_ne_zero hn
-  let : Invertible ((1-x)⁻¹) := invertibleOfNonzero hi
-  have hr := Polynomial.eval₂_reflect_mul_pow (RingHom.id ℝ) ((1-x)⁻¹) r.natDegree r (le_refl _)
-  rw [invOf_eq_inv, inv_inv, eval₂_id, eval₂_id, ← reverse, hrd, inv_pow] at hr
-  have he := homogeneous_eval₂ d q (le_refl _) (RingHom.id ℝ) x hx1
-  simp only [eval₂_id] at he
-  change (homogeneous d q).eval x = (r.reverse.comp (1-X)).eval x
-  rw [he, eval_comp, eval_sub, eval_one, eval_X]
-  have heval : r.eval ((1-x)⁻¹) = q.eval (x/(1-x)) := by
-    simp only [r, eval_comp, eval_add, eval_X, eval_C]
-    congr 1
-    field_simp
-    ring
-  rw [heval] at hr
-  field_simp at hr
-  linear_combination -hr
-
-theorem numerator_degree_drop (a : ℝ) (ha : 0 < a) (f : ℝ[X]) (hf : f ≠ 0) :
-    (numerator a f).natDegree =
-      f.natDegree - (lOp a f).rootMultiplicity (-1) := by
-  have hd := (lOp_degree a ha f hf).1
-  unfold numerator
-  rw [← hd, homogeneous_eq_reverse, natDegree_comp, reverse_natDegree,
-    rootMultiplicity_eq_natTrailingDegree]
-  have hlin : (1-X : ℝ[X]).natDegree = 1 := by
-    rw [show (1-X : ℝ[X]) = -(X-C 1) by simp]
-    rw [natDegree_neg, natDegree_X_sub_C]
-  rw [hlin, mul_one]
-  rw [natDegree_comp, natDegree_X_add_C, mul_one]
 
 theorem numerator_zero (a : ℝ) (ha : 0 < a) (f : ℝ[X]) :
     (numerator a f).eval 0 = f.eval 0 := by

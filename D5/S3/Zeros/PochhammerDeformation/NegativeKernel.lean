@@ -35,12 +35,6 @@ private theorem H_comm (a : ℝ) (d e : ℕ) : H a d e = H a e d := by
   intro k _
   rw [mul_right_comm (_ / _) (d.choose k : ℝ) (e.choose k : ℝ)]
 
-@[simp] private theorem H_zero_left (a : ℝ) (e : ℕ) : H a 0 e = 1 := by
-  simp [H]
-
-@[simp] private theorem H_zero_right (a : ℝ) (d : ℕ) : H a d 0 = 1 := by
-  rw [H_comm, H_zero_left]
-
 private theorem coeff_H (a : ℝ) (d e k : ℕ) :
     (H a d e).coeff k =
       if k ≤ min d e then

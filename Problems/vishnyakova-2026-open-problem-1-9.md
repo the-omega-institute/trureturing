@@ -52,13 +52,13 @@ An admissible positive $a$ and nonzero real factors with both transformed root m
 
 ## Evidence
 
-The source owner is D5/S3/Zeros/PochhammerDeformation/TwoFactor.lean, declaration lOp_mul_preserves_unit_interval. The endpoint registration is validated in its owning mirror, `Reg/D5/S3/Zeros/PochhammerDeformation/TwoFactor.lean`.
+The source owner is D5/S3/Zeros/PochhammerDeformation/TwoFactor.lean, declaration lOp_mul_preserves_unit_interval. The scoped production report validated the endpoint's source-equivalence registration with an open continuation in `Reg/D5/S3/Zeros/PochhammerDeformation/TwoFactor.lean`.
 
 ## Triage
 
-Theorem, planned admission basis open-problem-resolution (#42378, Proved). The resolution claim is attached to the owning TwoFactor Scribe Describe node. Production admission and freeze are pending. Fourteen supporting registrations are pending under [#42410](https://github.com/the-omega-institute/trureturing/issues/42410). Both endpoint registrations have been validated.
+Theorem, frozen under open-problem-resolution (#42378, Proved). The resolution claim is attached to the owning TwoFactor Scribe Describe node. Thirteen supporting registrations are pending under #42410. [Golden/Frozen/state/D5/S3/Zeros/PochhammerDeformation/TwoFactor.lean.json](../Golden/Frozen/state/D5/S3/Zeros/PochhammerDeformation/TwoFactor.lean.json) · [#42410](https://github.com/the-omega-institute/trureturing/issues/42410)
 
 ## ASSUMED-UNVERIFIED
 
-The bounded literature screen reported in #42378 does not establish worldwide priority. Subsequent versions and literature beyond the screen remain unverified. Scribe emission, production admission and freeze remain unverified.
+The bounded literature screen reported in #42378 does not establish worldwide priority. Subsequent versions and literature beyond the screen remain unverified.
 

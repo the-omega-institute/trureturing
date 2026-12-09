@@ -7,6 +7,7 @@
    digest: Polarization and elementary symmetric sums in the right half-plane. -/
 
 import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Algebra.Polynomial.Splits
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 import Mathlib.Tactic.FieldSimp
@@ -72,30 +73,6 @@ private theorem re_mul_inv_sum_ge {ι : Type*} (s : Finset ι) (u : ι → ℂ)
   rw [← mul_div_assoc]
   exact (le_div_iff₀ (Complex.normSq_pos.mpr hv)).2 hbound
 
-private theorem eval_derivative_rootProduct (z : ℂ) (m : Multiset ℂ)
-    (h : ∀ r ∈ m, z - r ≠ 0) :
-    ((m.map (fun r => X - C r)).prod : ℂ[X]).derivative.eval z =
-      ((m.map (fun r => X - C r)).prod : ℂ[X]).eval z *
-        (m.map (fun r => (z - r)⁻¹)).sum := by
-  induction m using Multiset.induction_on with
-  | empty => simp
-  | cons r m ih =>
-    have hr := h r (Multiset.mem_cons_self _ _)
-    simp only [Multiset.map_cons, Multiset.prod_cons, Multiset.sum_cons, derivative_mul,
-      derivative_X_sub_C, eval_add, eval_mul, eval_sub, eval_X, eval_C, one_mul,
-      ih (fun t ht => h t (Multiset.mem_cons_of_mem ht))]
-    rw [mul_add, mul_right_comm (z - r) _ ((z - r)⁻¹), mul_inv_cancel₀ hr, one_mul]
-    rw [mul_assoc]
-
-private theorem eval_derivative_eq_eval_mul_sum {p : ℂ[X]} {z : ℂ}
-    (h : ∀ r ∈ p.roots, z - r ≠ 0) :
-    p.derivative.eval z = p.eval z * (p.roots.map (fun r => (z - r)⁻¹)).sum := by
-  have hfactor := (IsAlgClosed.splits p).eq_prod_roots
-  conv_lhs => rw [hfactor]
-  conv_rhs => lhs; rw [hfactor]
-  simp only [derivative_mul, derivative_C, zero_mul, zero_add, eval_mul, eval_C,
-    eval_derivative_rootProduct z p.roots h, mul_assoc]
-
 /-- Partial polarization preserves right-half-plane nonvanishing when the arity
 is positive and bounds the degree. -/
 private theorem RightStable.step {n : ℕ} {w : ℂ} {p : ℂ[X]} (hp : RightStable p)
@@ -118,7 +95,8 @@ private theorem RightStable.step {n : ℕ} {w : ℂ} {p : ℂ[X]} (hp : RightSta
   let u : ℂ × ℕ → ℂ := fun i => (z - i.1)⁻¹
   let v : ℂ := ∑ i ∈ s, u i
   have hderiv : p.derivative.eval z = p.eval z * v := by
-    rw [eval_derivative_eq_eval_mul_sum hdiff, Multiset.sum_map_eq_sum_toEnumFinset]
+    simp only [(IsAlgClosed.splits p).eval_derivative_eq_eval_mul_sum hpz, one_div,
+      Multiset.sum_map_eq_sum_toEnumFinset, v, s, u]
   have hu (i : ℂ × ℕ) (hi : i ∈ s) : z.re * normSq (u i) ≤ (u i).re := by
     have hr := p.roots.mem_of_mem_toEnumFinset hi
     have h := re_eq_normSq_mul_re_inv (u i) (inv_ne_zero (hdiff i.1 hr))

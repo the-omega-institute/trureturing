@@ -115,14 +115,6 @@ internal sealed class NumeratorDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("For a>0, a polynomial satisfies the defining weighted series identity if and only if it equals the constructed numerator. Multiplication by the inverse binomial series cancels the denominator series."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("numerator-numerator-degree-drop"),
-                DeclarationHandle.Create(Prefix + "numerator_degree_drop"),
-                H("Exact degree loss"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For a>0 and f nonzero, the natural degree of the numerator is deg f minus the root multiplicity of -1 in L_a(f). Translation and polynomial reversal account for this change."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("numerator-numerator-zero"),
                 DeclarationHandle.Create(Prefix + "numerator_zero"),
                 H("Value at zero"),

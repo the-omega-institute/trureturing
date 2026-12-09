@@ -49,7 +49,7 @@ The inspected v1 explicitly calls this extension open. The preregistration repor
 
 1. Numerator.numerator_series and Numerator.numerator_unique establish existence and uniqueness of the polynomial numerator in the formal series for each positive parameter. The product degree is the sum of the degrees.
 2. For $q=L_a(f)$ and $d=\deg f$, the numerator is $\sum_{k=0}^d q_k x^k(1-x)^{d-k}$. Numerator.numerator_one and numerator_ne_zero exclude a zero at one and an identically zero numerator.
-3. Numerator.numerator_root_iff transports finite roots by $t=x/(1-x)$ for $x\ne1$. Numerator.numerator_degree_drop identifies the loss of degree with the multiplicity of $-1$ in $q$. Numerator.strictNegative_iff proves equivalence to the closed interval condition on $q$ together with a nonzero numerator at zero.
+3. Numerator.numerator_root_iff transports finite roots by $t=x/(1-x)$ for $x\ne1$. This transport covers degree drops because the Newton endpoint $-1$ has no finite inverse image. Numerator.strictNegative_iff proves equivalence to the closed interval condition on $q$ together with a nonzero numerator at zero.
 4. TwoFactor.lOp_mul_preserves_unit_interval proves the closed interval product claim. Numerator.numerator_zero identifies the value at zero with $f(0)$, so the corresponding product value is nonzero. The private openProblem2_of_interval_product applies these facts.
 5. Numerator.openProblem2 identifies all three arbitrary witnesses by uniqueness and concludes nonzeroness and strict negativity for wfg.
 
@@ -59,13 +59,13 @@ A positive $a$ and nonzero real $f,g$ satisfying the exact three series identiti
 
 ## Evidence
 
-The source owner is D5/S3/Zeros/PochhammerDeformation/Numerator.lean, declaration openProblem2. The endpoint registration is validated in its owning mirror, `Reg/D5/S3/Zeros/PochhammerDeformation/Numerator.lean`.
+The source owner is D5/S3/Zeros/PochhammerDeformation/Numerator.lean, declaration openProblem2. The scoped production report validated the endpoint's source-equivalence registration with an open continuation in `Reg/D5/S3/Zeros/PochhammerDeformation/Numerator.lean`.
 
 ## Triage
 
-Theorem, planned admission basis open-problem-resolution (#42378, Proved). The resolution claim is attached to the owning Numerator Scribe Describe node. Production admission and freeze are pending. Fourteen supporting registrations are pending under [#42410](https://github.com/the-omega-institute/trureturing/issues/42410). Both endpoint registrations have been validated.
+Theorem, frozen under open-problem-resolution (#42378, Proved). The resolution claim is attached to the owning Numerator Scribe Describe node. Thirteen supporting registrations are pending under #42410. [Golden/Frozen/state/D5/S3/Zeros/PochhammerDeformation/Numerator.lean.json](../Golden/Frozen/state/D5/S3/Zeros/PochhammerDeformation/Numerator.lean.json) · [#42410](https://github.com/the-omega-institute/trureturing/issues/42410)
 
 ## ASSUMED-UNVERIFIED
 
-The bounded literature screen is reported in #42378. Worldwide priority, later versions and publications beyond that screen remain unverified. Scribe emission and production admission, including freeze, remain unverified.
+The bounded literature screen is reported in #42378. Worldwide priority, later versions and publications beyond that screen remain unverified.
 

@@ -40,6 +40,6 @@ internal sealed class ProductIdentityDocument : IScribeDocumentDefinition
                 H("Product identity"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For a>0 the transform of f*g is star applied to the two transforms. The falling basis and the recurrence for multiplication by X give the identity for each polynomial."))),
+                Blocks(Paragraph(Text("For a>0 the transform of f*g is star applied to the two transforms. Polynomial induction on f reduces the proof to constants, addition, and multiplication by X. The frozen linear-factor identity gives the transform recurrence for multiplication by X. Telescoping the weighted derivative sum gives the corresponding recurrence for star."))),
                 DescribeRole.Theorem))));
 }
