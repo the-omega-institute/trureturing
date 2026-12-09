@@ -39,7 +39,11 @@ internal sealed class FaalNonStableDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("teimoori-faal-2026-b-restricted-clique-real-stability"),
-                    ResolutionKind.Proved))), []));
+                    ResolutionKind.Proved,
+                    additionalMembers: [
+                        DeclarationHandle.Create(
+                            "D5/S3/Combinatorics/Graph/CliquePolynomial/FaalStability.result")
+                    ]))), []));
 
     private static DocumentBlock Node(string id, string title, string declaration, Formula formula,
         string prose, AssessedProvenance provenance) => Describe.Lean(
