@@ -59,9 +59,8 @@ connection and therefore also for strong total rainbow connection.
 The Lean theorem `TotalRainbowConnectionSix.TransitiveReplacement.familyAtOrder`
 supplies the orientation on `Fin 7 ⊕ Fin ((n - 8) + 1)`, proves that the carrier
 has cardinality $n$ and the orientation is a strongly connected tournament, and
-establishes both minima. The repaired D5 theorem and Reg registration for the
-strong minimum passed compilation and source review. The canonical producer
-report for the repaired sources is pending. [Family admission #42068](https://github.com/the-omega-institute/trureturing/issues/42068)
+establishes both minima. The Reg registration has validated source binding to the strong total rainbow
+connection number of $R$ and records continuation `.unknown`. [Family admission #42068](https://github.com/the-omega-institute/trureturing/issues/42068)
 
 ## Literature scope
 
