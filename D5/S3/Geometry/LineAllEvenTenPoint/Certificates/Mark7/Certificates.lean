@@ -1,0 +1,19 @@
+import D5.S3.Geometry.LineAllEvenTenPoint.MarkedCertificate
+
+open LineAllEven42059.Sweep LineAllEven42059.Sweep.RealSweep
+
+namespace MarkedDeterminantCertificates7
+
+set_option maxRecDepth 200000
+set_option maxHeartbeats 0
+set_option linter.unusedSimpArgs false
+
+
+def cases : List (Schedule × Certificate) := []
+
+theorem cases_checked : cases.all (fun p => checkCertificate 7 p.1 p.2) = true :=
+  rfl
+
+theorem cases_count : cases.length = 0 := by decide +kernel
+
+end MarkedDeterminantCertificates7

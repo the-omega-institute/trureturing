@@ -1,0 +1,88 @@
+import D5.S3.Geometry.LineAllEvenTenPoint.FastPartitions
+
+open LineAllEven42059.Sweep
+
+namespace MarkedDeterminantCoverage1
+
+set_option maxRecDepth 200000
+set_option maxHeartbeats 0
+
+def out600 : List Schedule := []
+
+theorem checked600 : fastSearch 1 10 [5, 1, 0, 7, 2, 3, 6, 4] = out600 := by decide +kernel
+
+def out601 : List Schedule := []
+
+theorem checked601 : fastSearch 1 10 [0, 1, 5, 2, 7, 6, 4, 3] = out601 := by decide +kernel
+
+def out602 : List Schedule := []
+
+theorem checked602 : fastSearch 1 10 [1, 0, 5, 2, 7, 6, 4, 3] = out602 := by decide +kernel
+
+def out603 : List Schedule := []
+
+theorem checked603 : fastSearch 1 10 [0, 5, 1, 2, 7, 6, 4, 3] = out603 := by decide +kernel
+
+def out604 : List Schedule := []
+
+theorem checked604 : fastSearch 1 10 [5, 1, 0, 2, 7, 6, 4, 3] = out604 := by decide +kernel
+
+def out605 : List Schedule := []
+
+theorem checked605 : fastSearch 1 10 [5, 1, 0, 7, 2, 6, 4, 3] = out605 := by decide +kernel
+
+theorem next606 : fastNext 1 [0, 1, 5, 2, 7, 3, 4, 6] = [[[0, 1, 5], [2], [7], [3], [4], [6]], [[0], [1], [5], [2, 7], [3, 4], [6]], [[0, 1, 5], [2, 7], [3, 4], [6]], [[0], [1], [5], [2, 7], [3], [4, 6]], [[0, 1, 5], [2, 7], [3], [4, 6]], [[0], [1], [5], [2], [7], [3, 4, 6]], [[0, 1], [5], [2], [7], [3, 4, 6]], [[0], [1, 5], [2], [7], [3, 4, 6]], [[0, 1, 5], [2], [7], [3, 4, 6]], [[0, 1, 5], [2, 7], [3, 4, 6]]] := by decide +kernel
+
+def out607 : List Schedule := []
+
+theorem checked607 : fastSearch 1 11 [5, 2, 1, 0, 7, 3, 4, 6] = out607 := by decide +kernel
+
+def out608 : List Schedule := []
+
+theorem checked608 : fastSearch 1 11 [0, 1, 5, 2, 3, 7, 6, 4] = out608 := by decide +kernel
+
+def out609 : List Schedule := []
+
+theorem checked609 : fastSearch 1 11 [5, 2, 1, 0, 3, 7, 6, 4] = out609 := by decide +kernel
+
+def out610 : List Schedule := []
+
+theorem checked610 : fastSearch 1 10 [2, 1, 0, 5, 7, 3, 6, 4] = out610 := by decide +kernel
+
+def out611 : List Schedule := []
+
+theorem checked611 : fastSearch 1 10 [0, 1, 7, 5, 2, 3, 6, 4] = out611 := by decide +kernel
+
+def out612 : List Schedule := []
+
+theorem checked612 : fastSearch 1 10 [1, 0, 7, 5, 2, 3, 6, 4] = out612 := by decide +kernel
+
+def out613 : List Schedule := []
+
+theorem checked613 : fastSearch 1 10 [7, 5, 2, 1, 0, 3, 6, 4] = out613 := by decide +kernel
+
+def out614 : List Schedule := []
+
+theorem checked614 : fastSearch 1 10 [0, 1, 5, 2, 7, 6, 3, 4] = out614 := by decide +kernel
+
+def out615 : List Schedule := []
+
+theorem checked615 : fastSearch 1 10 [5, 2, 1, 0, 7, 6, 3, 4] = out615 := by decide +kernel
+
+def out616 : List Schedule := []
+
+theorem checked616 : fastSearch 1 10 [0, 1, 2, 7, 5, 6, 3, 4] = out616 := by decide +kernel
+
+def out617 : List Schedule := []
+
+theorem checked617 : fastSearch 1 10 [2, 1, 0, 7, 5, 6, 3, 4] = out617 := by decide +kernel
+
+def out618 : List Schedule := []
+
+theorem checked618 : fastSearch 1 10 [0, 7, 5, 2, 1, 6, 3, 4] = out618 := by decide +kernel
+
+def out619 : List Schedule := []
+
+theorem checked619 : fastSearch 1 10 [7, 5, 2, 1, 0, 6, 3, 4] = out619 := by decide +kernel
+
+end MarkedDeterminantCoverage1
