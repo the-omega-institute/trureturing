@@ -6,9 +6,9 @@ Coherent signed rows control absolute mass and force repeated incidences.
 
 **Theorem 1.1 (Coherent signed rows give a mass identity).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9SignedCutMass.signed_cut_mass`
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/Q9SignedCutMass.signed_cut_mass`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9SignedCutMass.signed_cut_mass` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/Q9SignedCutMass.signed_cut_mass` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -18,9 +18,9 @@ On an occupied row, a coherent lower contribution of magnitude at most the eigen
 
 **Theorem 1.2 (A capacity bound forces repeated incidences).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9SignedCutMass.collision_lower_bound`
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/Q9SignedCutMass.collision_lower_bound`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9SignedCutMass.collision_lower_bound` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/Q9SignedCutMass.collision_lower_bound` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -32,5 +32,5 @@ In the centered 33-edge case at order 90, write a for the number of lower triang
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9SignedCutMass.collision_lower_bound`
-- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9SignedCutMass.signed_cut_mass`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/Q9SignedCutMass.collision_lower_bound`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/Q9SignedCutMass.signed_cut_mass`

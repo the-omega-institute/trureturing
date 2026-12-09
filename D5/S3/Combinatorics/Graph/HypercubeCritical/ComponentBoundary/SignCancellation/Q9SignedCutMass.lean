@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9SignedCutMass
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/Q9SignedCutMass
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9SignedCutMass
+   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/Q9SignedCutMass
    mirror-E: none(waiver:kernel-checked-signed-cut-mass)
    anchors: []
    utility: none
@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 open scoped BigOperators
 
-namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9SignedCutMass
+namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.SignCancellation.Q9SignedCutMass
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
@@ -76,4 +76,4 @@ theorem collision_lower_bound (active : Finset I) (lower upper phase : I → ℤ
   rw [Finset.sum_congr rfl (fun i _ => hgap i), Finset.sum_sub_distrib]
   omega
 
-end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9SignedCutMass
+end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.SignCancellation.Q9SignedCutMass
