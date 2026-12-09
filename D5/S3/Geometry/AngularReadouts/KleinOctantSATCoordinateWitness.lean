@@ -19,7 +19,7 @@ variable {q : ℕ}
 abbrev Bits (q : ℕ) := GridBooleanWitness.Bits q
 abbrev Input (q : ℕ) := Physical q ⊕ Bits q
 
-private noncomputable def selectBit (v : VertexName q) (k : Fin 6) : Formula (Input q) :=
+noncomputable def selectBit {σ : Type} (v : VertexName q) (k : Fin 6) : Formula (σ ⊕ Bits q) :=
   match coordinate v with
   | some s => .var (.inr (s,k))
   | none => .scalar (if addressBits 0 k then 1 else 0)
@@ -36,8 +36,8 @@ private noncomputable def factor (e : EdgeId q) : Formula (Input q) :=
 noncomputable def verifier (q : ℕ) : Formula (Input q) :=
   Formula.product (Finset.univ.toList.map (@factor q))
 
-private theorem bit_bounds (v : VertexName q) (k : Fin 6) :
-    (selectBit v k).gates=0 ∧ (selectBit v k).degree≤1 := by
+theorem bit_bounds {σ : Type} (v : VertexName q) (k : Fin 6) :
+    (selectBit (σ:=σ) v k).gates=0 ∧ (selectBit (σ:=σ) v k).degree≤1 := by
   unfold selectBit
   cases coordinate v <;> simp [Formula.gates,Formula.degree]
 
@@ -60,13 +60,15 @@ theorem verifier_bounds (q : ℕ) : (verifier q).gates≤3293181*Fintype.card (E
     exact factor_bounds e)
   simpa only [verifier,List.length_map,Finset.length_toList,Finset.card_univ] using h
 
-noncomputable def values (b : Bits q → Bool) : Input q → MvPolynomial (Physical q) ℚ :=
+noncomputable def assignment {σ : Type} (b : Bits q → Bool) : σ ⊕ Bits q → MvPolynomial σ ℚ :=
   Sum.elim X (fun k => if b k then 1 else 0)
 
-private noncomputable def encode (h : Active q → Address) (s : Bits q) : Bool := addressBits (h s.1) s.2
+noncomputable def values (b : Bits q → Bool) : Input q → MvPolynomial (Physical q) ℚ := assignment b
 
-private theorem eval_bit (h : Active q → Address) (v : VertexName q) (k : Fin 6) :
-    (selectBit v k).eval C (values (encode h)) = if addressBits (addressAt h v) k then 1 else 0 := by
+noncomputable def encode (h : Active q → Address) (s : Bits q) : Bool := addressBits (h s.1) s.2
+
+theorem eval_bit {σ : Type} (h : Active q → Address) (v : VertexName q) (k : Fin 6) :
+    (selectBit (σ:=σ) v k).eval C (assignment (encode h)) = if addressBits (addressAt h v) k then 1 else 0 := by
   rw [addressAt_coordinate]
   unfold selectBit
   cases hv : coordinate v with
@@ -82,7 +84,7 @@ theorem sum_boolean (q : ℕ) : (∑ b : Bits q → Bool, (verifier q).eval C (v
   rw [verifier,Formula.eval_product,List.map_map,Finset.prod_map_toList]
   apply Finset.prod_congr rfl
   intro e _
-  simp only [Function.comp_apply,factor]
+  simp only [Function.comp_apply,factor,values]
   rw [Formula.eval_lookup _ _ _ _ _ _ (eval_bit h (recordEnds e).1)]
   rw [Formula.eval_lookup _ _ _ _ _ _ (eval_bit h (recordEnds e).2),local_eval]
   simp only [Equiv.symm_apply_apply]

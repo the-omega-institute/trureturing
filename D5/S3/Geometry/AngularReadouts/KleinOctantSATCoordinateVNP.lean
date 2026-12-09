@@ -47,7 +47,7 @@ theorem sum_fin (q : ℕ) : family.poly q=∑ b : Fin (Fintype.card (Bits q)) �
     change (if b t then 1 else 0)=(if b (f.symm (f t)) then 1 else 0)
     rw [f.symm_apply_apply]
 
-private theorem absorb (q : ℕ) : 10^15*(q+1)^2 ≤ q^(4*10^15)+4*10^15 := by
+theorem quadratic_budget (q : ℕ) : 10^15*(q+1)^2 ≤ q^(4*10^15)+4*10^15 := by
   by_cases h : q≤1
   · exact (show 10^15*(q+1)^2≤4*10^15 by interval_cases q <;> decide).trans (Nat.le_add_left ..)
   · have coeff : 4*10^15≤q^52 := (show 4*10^15≤2^52 by decide).trans (Nat.pow_le_pow_left (by omega) _)
@@ -64,7 +64,7 @@ theorem member : family ∈ Statement.VNP ℚ := by
   have bits := witness_length q
   change Fintype.card (Bits q) ≤ _ at bits
   have vars := input_count q
-  have lim := absorb q
+  have lim := quadratic_budget q
   ring_nf at lim edges bits
   have sz := summand_size q
   refine ⟨?_,sz.2.trans (by omega),sz.1.mono (by omega)⟩
