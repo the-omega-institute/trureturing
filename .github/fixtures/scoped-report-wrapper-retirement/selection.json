@@ -1,0 +1,146 @@
+{
+  "base": "d8b081afdbec4a2915e6302e444cf0bcfcf12b2f",
+  "retired": "8fa59734eb128838cce474a45af03c8078e559a4",
+  "selected": "84e13bd6bcce0ab0dfbe221d9a9e2fc5c533f926",
+  "wrapper": "tools/scripts/report/lean-report-scoped.sh",
+  "wrapper_sha256": "4ed2ff147ad010371101b6477a130b4e972333e59ae5aceff9fcaef1f4c493ca",
+  "targets": "D5.S3.ConceptDynamics.InformationEscapeHierarchy.StructuralArena D5.S3.ConceptDynamics.InformationEscape.Arena",
+  "issued_report_runs": {
+    "ubuntu-24.04-arm": {
+      "targets": "D5.S3.ConceptDynamics.InformationEscapeHierarchy.StructuralArena D5.S3.ConceptDynamics.InformationEscape.Arena",
+      "report": {
+        "bytes": 190951,
+        "sha256": "0ae06a59f71a60cc05c14fdcc57da98b7d000ade6d92801919928711b8bc4543"
+      },
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48419520440/job/148716665756",
+      "digest": "sha256:e02fd31dcf107f622c064493484c4acd3af9d9c8520605fae68abe596763d236"
+    },
+    "macos-26": {
+      "targets": "D5.S3.ConceptDynamics.InformationEscapeHierarchy.StructuralArena D5.S3.ConceptDynamics.InformationEscape.Arena",
+      "report": {
+        "bytes": 190951,
+        "sha256": "0ae06a59f71a60cc05c14fdcc57da98b7d000ade6d92801919928711b8bc4543"
+      },
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48419520440/job/148716665678",
+      "digest": "sha256:b94b0287f3a8b3942ccdc0a0ec3d67bcc0cd0553d94dcc6c0d9ffee720c1c974"
+    }
+  },
+  "pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "selected_tree": "d30f87fed3e3c155351274bfc3dc5679b88d4261",
+  "delivery_base": "e1e91ed2ac8afad02ac1a5ed7b19997d3f68d20e",
+  "checker_profile": "Meta/filemap-producer/mise.toml",
+  "selected_profile": "# CI adapter source a7e473e7d0f0a00fef8dc1bccaf5cf7cc4a20ff6\n[tools.\"http:trureturing-ci-check\"]\nversion = \"0.1.0-alpha.95.pr.277\"\nbin = \"trureturing-ci-check\"\n\n[tools.\"http:trureturing-ci-check\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.95.pr.277/trureturing-ci-check-macos-aarch64.tar.gz\"\nchecksum = \"sha256:667454079d0040a7c55c266e80a4e8fa16ce374ec94a6ffba17ca5e59125db82\"\n\n[tools.\"http:trureturing-ci-check\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.95.pr.277/trureturing-ci-check-linux-aarch64.tar.gz\"\nchecksum = \"sha256:298d32cf3c4d06685a569b98f19638cdcd5edfcb6f686fd2e96096a6e895f52d\"\n\n[tools.\"http:trureturing-ci-check\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.95.pr.277/trureturing-ci-check-linux-x86_64.tar.gz\"\nchecksum = \"sha256:ccc4968d42d763727e5f4c7cf13ba19ce23d049d37d1a65c7c1fe8eab9c53ec5\"\n\n# Chrono CI source ec6ab11d513a911629f0528f353f8cf108ba6c11\n[tools.\"http:chrono-ci\"]\nversion = \"0.1.17-alpha.3\"\nbin = \"chrono-ci\"\n\n[tools.\"http:chrono-ci\".platforms.macos-arm64]\nurl = \"https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-macos-aarch64\"\nchecksum = \"sha256:bbc12f4f211c0e17f6f88252e185d223e21628620f6f7e06d941e24939b41412\"\n\n[tools.\"http:chrono-ci\".platforms.linux-x64]\nurl = \"https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-linux-x86_64\"\nchecksum = \"sha256:a713fd4f011212e3ff7580594b097a51531c49c3c548f3254af62985c75fd63f\"\n\n[tools.\"http:chrono-ci\".platforms.linux-arm64]\nurl = \"https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-linux-aarch64\"\nchecksum = \"sha256:00daf0a95c8ab10c8a41ef4d81a895e38a76badba67f2b5c999d4eaa771c2f0c\"\n\n# Source f38d85d2696d6e07cd23faf747bb1edbc6db2c3c\n[tools.\"http:trureturing-scribe-filemap\"]\nversion = \"source-f38d85d2696d\"\nurl = \"https://codeload.github.com/the-omega-institute/trureturing-harness-scribe/tar.gz/f38d85d2696d6e07cd23faf747bb1edbc6db2c3c\"\nchecksum = \"sha256:8062b52bed09ca36225e38778b4581969ee3b965e700a89ed4914296a0b34461\"\nformat = \"tar.gz\"\nstrip_components = 1\nbin_path = \"bin\"\n\n# Lean dependency cache source c759683dc302b9e8b14966aed04996dda4cc3f14\n[tools.\"http:trureturing-dependency-cache\"]\nversion = \"0.1.0-alpha.6.pr.104\"\nbin = \"trureturing-dependency-cache\"\n\n[tools.\"http:trureturing-dependency-cache\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-linux-aarch64\"\nchecksum = \"sha256:1e935ccd94a5f81244db3730f32af640c02fccb7cb9f6a3261098ec778679702\"\n\n[tools.\"http:trureturing-dependency-cache\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-linux-x86_64\"\nchecksum = \"sha256:a298f6c53ef8a686690b50a96d9d263ab2df00b9117defcb829baf1c6f04ba7e\"\n\n[tools.\"http:trureturing-dependency-cache\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-macos-aarch64\"\nchecksum = \"sha256:913a1d8e001015e5c940db4f452703b98c4b12133da708c7c16d599d2bee2ae6\"\n\n[env]\nTRURETURING_FILEMAP_REPORT_NATIVE_SHA256 = \"774db2076e87d06d4de0e2136b20d039824f43a09b510bb9f950d39f601866a0\"\nTRURETURING_FILEMAP_REPORT_PREPARE_SOURCE_SHA256 = \"474bd1d1709f12181174a9311d05f17446e7caf9686757c434226e62cf686eb8\"\nTRURETURING_FILEMAP_INSPECTOR_BUILD_WORK_SHA256 = \"3673878247ecb27766041221eb67ca1e97050660e009c4a41dc69de0e1a650ed\"\nTRURETURING_FILEMAP_CACHE_PROJECT_SHARD_SOURCES_SHA256 = \"adfeb2ff14678e31fa5a7c4a40b39813d1fe63af63d31e6201b2986254b24630\"\nTRURETURING_FILEMAP_CACHE_ARTIFACT_INVENTORY_SHA256 = \"1c52013a1e4cd2d67b38107c7648d8b31e6db78ee5bccdbd4b754f1942d0d82b\"\nTRURETURING_FILEMAP_CACHE_ARCHIVE_READER_SHA256 = \"204b92f142d8f02513c1ce510cb3e3ec08868bc997ada6e3f2b7c02d3d01db44\"\nTRURETURING_FILEMAP_REPORT_WORKSPACE_LAKE_SHA256 = \"c276cdb6d9a7f751e1baa37192c9971aaabbf227f864bc616e785f39e53adf8c\"\nTRURETURING_FILEMAP_CACHE_ENSURE_INPUTS_SHA256 = \"a2273f3c22685db92eb75e59f86779e9afbecc14d8d386d90d4634d3a68d8ea9\"\nTRURETURING_FILEMAP_REPORT_SUPERVISOR_SHA256 = \"48502b774d699c990fb68a37a993b8814663732659eead14554c7c5c5db69eaa\"\nTRURETURING_FILEMAP_REG_INSPECTOR_INPUTS_SHA256 = \"d7fdb6f58d5ac66b143dffa3eafc0218bc6a6256fbb8eca9946b51e440925df0\"\nTRURETURING_FILEMAP_REPORT_WORKSPACE_LEAN_SHA256 = \"282d6a7d3696bc60017c0ecb03d936c4abca39706dd22fcbbeac79c568bdddf7\"\nTRURETURING_FILEMAP_REPORT_WORKSPACE_INSPECTOR_SHA256 = \"d2b63cb5c48241b40c2629d271c334544863db699c68560c3f2473bebc51daeb\"\nTRURETURING_FILEMAP_INSPECTOR_MATERIALS_SHA256 = \"da512cdc3521441b28180b1e626d55e4b857544c34cf9ef00e26854a91cc1a73\"\nTRURETURING_FILEMAP_COMPILE_PROOF_INPUTS_SHA256 = \"ca570d85b0fd5024e38f73200d9395472ac41d124467bb022d4f7fbb840df0c9\"\nTRURETURING_FILEMAP_ADMISSION_TOWER_SHA256 = \"f57ac9f9a12cea2bc273c6c32e1ea2938bb80c45173bd6972d155128bd42cf1d\"\nTRURETURING_FILEMAP_ADMISSION_CLI_LOCK_SHA256 = \"777744198ac9d44b76203aa49e3a6b996e347abf2c542e6624d970651c38a40c\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_COMPILED_RULES_SHA256 = \"dd44f8c455b3416d958f003bc34518e39e96a96998dc870fc42e73eb9fa91b6a\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_DAG_SHA256 = \"5e6d0b3fc32c511f02fc65a676117174fd9d5a56b5be7cee3636af7c4b362f67\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_SNAPSHOT_SHA256 = \"5e5b9ca211dd2609e8973dfe61966753601dd8de1bc28d7b24d19c196297da07\"\nTRURETURING_FILEMAP_SCRIBE_ENGINEERING_PROJECT_SHA256 = \"913b43c136063d16777ca2c9791c04400ee919a056003927e40828474da63664\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_PROJECT_SHA256 = \"e40053e0cab6be250ba64794ff1e0ab67a01daec3be5672c17ffe135215ddc8b\"\nTRURETURING_FILEMAP_SCRIBE_GENERATED_INVENTORY_SHA256 = \"bad0b265d3eb56edd82e8862765f7f435d33aba358f3c3e4d37e1df86efbb907\"\nTRURETURING_FILEMAP_SCRIBE_SNAPSHOT_RUNTIME_SHA256 = \"8ef28ef2ed31f3f3db3432d456a5471babcef0215dfb1a08b1c8b72793311cff\"\nTRURETURING_FILEMAP_TRUTH_RUNTIME_INPUTS = \"1\"\nTRURETURING_FILEMAP_KATEX_NOTICES_SHA256 = \"526a5916a1174e63cc801b4cdfd33f3a8a4dcc663f0f4b77266a47a4c4bf8c1e\"\nTRURETURING_FILEMAP_SCRIBE_COMPILER_INPUTS_SHA256 = \"d2f84e9f127bafba790a80b9dfa2ebb6629dcce9532f4b3782c54d40f15093c0\"\nTRURETURING_FILEMAP_SCRIBE_PLANNER_PROJECT = \"1\"\nTRURETURING_FILEMAP_SCRIBE_EMBEDDED_INPUTS_SHA256 = \"18f8706de2160c90a73ad45549ec480d0c592f5b0e92d01a46b96774556a06a4\"\nTRURETURING_FILEMAP_REPORT_PRODUCER_SHA256 = \"cc899541eb94050466f51ce1bd9b3ad38e8884fba8c4e78a64a82371d50549b3\"\nTRURETURING_FILEMAP_RENDERER_SOURCES_SHA256 = \"904b34eb9797903b34246061088b426f3761437f0102edf0850986ffcb193d07\"\nTRURETURING_FILEMAP_FROZEN_SOURCES_SHA256 = \"4db69ba3486a96e81e3df6bb4f4ddb5dfc6ec1fafa3ec05f3a2d57a661f38fe3\"\nTRURETURING_FILEMAP_SNAPSHOT_DECODER_SHA256 = \"dce10f154e6fb124403774f0a3a0c4790674467e1ebdae68dc0665c9b80ab11f\"\nTRURETURING_FILEMAP_INSPECTOR_INTERFACE_SHA256 = \"cf62c30743d0ff9817ecbd13a91bff192b3c34a40e8a8c91d9fafb7ef2a75248\"\nTRURETURING_FILEMAP_SCRIBE_BINDINGS = \"1\"\nTRURETURING_FILEMAP_SCRIBE_RELEASE_BINDING = \"1\"\nTRURETURING_FILEMAP_SCRIBE_FETCH_BINDING = \"1\"\nTRURETURING_FILEMAP_SCRIBE_SDK_BINDING = \"1\"\nTRURETURING_FILEMAP_SCRIBE_REPORT_BINDING = \"1\"\n",
+  "previous_profile": "# CI adapter source 2e320ac8d999478c27dc976dc2ef3203132f1e0c\n[tools.\"http:trureturing-ci-check\"]\nversion = \"0.1.0-alpha.94.pr.276\"\nbin = \"trureturing-ci-check\"\n\n[tools.\"http:trureturing-ci-check\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.94.pr.276/trureturing-ci-check-macos-aarch64.tar.gz\"\nchecksum = \"sha256:2d6c0efb28aae4f4915177721a97500f7cfc279c6b1d1b8b9ef84d0cbb6dd86e\"\n\n[tools.\"http:trureturing-ci-check\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.94.pr.276/trureturing-ci-check-linux-aarch64.tar.gz\"\nchecksum = \"sha256:aab6762acc6840c360d84e12c065df862672aa0ab45d23cae979a78d82fcf104\"\n\n[tools.\"http:trureturing-ci-check\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.94.pr.276/trureturing-ci-check-linux-x86_64.tar.gz\"\nchecksum = \"sha256:2f9c960fbb3e8104d8b7fdb6a3cf3384c31558d9fb6966b92593c9cdc5d42456\"\n\n# Chrono CI source ec6ab11d513a911629f0528f353f8cf108ba6c11\n[tools.\"http:chrono-ci\"]\nversion = \"0.1.17-alpha.3\"\nbin = \"chrono-ci\"\n\n[tools.\"http:chrono-ci\".platforms.macos-arm64]\nurl = \"https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-macos-aarch64\"\nchecksum = \"sha256:bbc12f4f211c0e17f6f88252e185d223e21628620f6f7e06d941e24939b41412\"\n\n[tools.\"http:chrono-ci\".platforms.linux-x64]\nurl = \"https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-linux-x86_64\"\nchecksum = \"sha256:a713fd4f011212e3ff7580594b097a51531c49c3c548f3254af62985c75fd63f\"\n\n[tools.\"http:chrono-ci\".platforms.linux-arm64]\nurl = \"https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-linux-aarch64\"\nchecksum = \"sha256:00daf0a95c8ab10c8a41ef4d81a895e38a76badba67f2b5c999d4eaa771c2f0c\"\n\n# Source f38d85d2696d6e07cd23faf747bb1edbc6db2c3c\n[tools.\"http:trureturing-scribe-filemap\"]\nversion = \"source-f38d85d2696d\"\nurl = \"https://codeload.github.com/the-omega-institute/trureturing-harness-scribe/tar.gz/f38d85d2696d6e07cd23faf747bb1edbc6db2c3c\"\nchecksum = \"sha256:8062b52bed09ca36225e38778b4581969ee3b965e700a89ed4914296a0b34461\"\nformat = \"tar.gz\"\nstrip_components = 1\nbin_path = \"bin\"\n\n# Lean dependency cache source c759683dc302b9e8b14966aed04996dda4cc3f14\n[tools.\"http:trureturing-dependency-cache\"]\nversion = \"0.1.0-alpha.6.pr.104\"\nbin = \"trureturing-dependency-cache\"\n\n[tools.\"http:trureturing-dependency-cache\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-linux-aarch64\"\nchecksum = \"sha256:1e935ccd94a5f81244db3730f32af640c02fccb7cb9f6a3261098ec778679702\"\n\n[tools.\"http:trureturing-dependency-cache\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-linux-x86_64\"\nchecksum = \"sha256:a298f6c53ef8a686690b50a96d9d263ab2df00b9117defcb829baf1c6f04ba7e\"\n\n[tools.\"http:trureturing-dependency-cache\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-macos-aarch64\"\nchecksum = \"sha256:913a1d8e001015e5c940db4f452703b98c4b12133da708c7c16d599d2bee2ae6\"\n\n[env]\nTRURETURING_FILEMAP_REPORT_NATIVE_SHA256 = \"774db2076e87d06d4de0e2136b20d039824f43a09b510bb9f950d39f601866a0\"\nTRURETURING_FILEMAP_REPORT_PREPARE_SOURCE_SHA256 = \"474bd1d1709f12181174a9311d05f17446e7caf9686757c434226e62cf686eb8\"\nTRURETURING_FILEMAP_INSPECTOR_BUILD_WORK_SHA256 = \"3673878247ecb27766041221eb67ca1e97050660e009c4a41dc69de0e1a650ed\"\nTRURETURING_FILEMAP_CACHE_PROJECT_SHARD_SOURCES_SHA256 = \"adfeb2ff14678e31fa5a7c4a40b39813d1fe63af63d31e6201b2986254b24630\"\nTRURETURING_FILEMAP_CACHE_ARTIFACT_INVENTORY_SHA256 = \"1c52013a1e4cd2d67b38107c7648d8b31e6db78ee5bccdbd4b754f1942d0d82b\"\nTRURETURING_FILEMAP_CACHE_ARCHIVE_READER_SHA256 = \"204b92f142d8f02513c1ce510cb3e3ec08868bc997ada6e3f2b7c02d3d01db44\"\nTRURETURING_FILEMAP_REPORT_WORKSPACE_LAKE_SHA256 = \"c276cdb6d9a7f751e1baa37192c9971aaabbf227f864bc616e785f39e53adf8c\"\nTRURETURING_FILEMAP_CACHE_ENSURE_INPUTS_SHA256 = \"a2273f3c22685db92eb75e59f86779e9afbecc14d8d386d90d4634d3a68d8ea9\"\nTRURETURING_FILEMAP_REPORT_SUPERVISOR_SHA256 = \"48502b774d699c990fb68a37a993b8814663732659eead14554c7c5c5db69eaa\"\nTRURETURING_FILEMAP_REG_INSPECTOR_INPUTS_SHA256 = \"d7fdb6f58d5ac66b143dffa3eafc0218bc6a6256fbb8eca9946b51e440925df0\"\nTRURETURING_FILEMAP_REPORT_WORKSPACE_LEAN_SHA256 = \"282d6a7d3696bc60017c0ecb03d936c4abca39706dd22fcbbeac79c568bdddf7\"\nTRURETURING_FILEMAP_REPORT_WORKSPACE_INSPECTOR_SHA256 = \"d2b63cb5c48241b40c2629d271c334544863db699c68560c3f2473bebc51daeb\"\nTRURETURING_FILEMAP_INSPECTOR_MATERIALS_SHA256 = \"da512cdc3521441b28180b1e626d55e4b857544c34cf9ef00e26854a91cc1a73\"\nTRURETURING_FILEMAP_COMPILE_PROOF_INPUTS_SHA256 = \"ca570d85b0fd5024e38f73200d9395472ac41d124467bb022d4f7fbb840df0c9\"\nTRURETURING_FILEMAP_ADMISSION_TOWER_SHA256 = \"f57ac9f9a12cea2bc273c6c32e1ea2938bb80c45173bd6972d155128bd42cf1d\"\nTRURETURING_FILEMAP_ADMISSION_CLI_LOCK_SHA256 = \"777744198ac9d44b76203aa49e3a6b996e347abf2c542e6624d970651c38a40c\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_COMPILED_RULES_SHA256 = \"dd44f8c455b3416d958f003bc34518e39e96a96998dc870fc42e73eb9fa91b6a\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_DAG_SHA256 = \"5e6d0b3fc32c511f02fc65a676117174fd9d5a56b5be7cee3636af7c4b362f67\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_SNAPSHOT_SHA256 = \"5e5b9ca211dd2609e8973dfe61966753601dd8de1bc28d7b24d19c196297da07\"\nTRURETURING_FILEMAP_SCRIBE_ENGINEERING_PROJECT_SHA256 = \"913b43c136063d16777ca2c9791c04400ee919a056003927e40828474da63664\"\nTRURETURING_FILEMAP_SCRIBE_ENGINE_PROJECT_SHA256 = \"e40053e0cab6be250ba64794ff1e0ab67a01daec3be5672c17ffe135215ddc8b\"\nTRURETURING_FILEMAP_SCRIBE_GENERATED_INVENTORY_SHA256 = \"bad0b265d3eb56edd82e8862765f7f435d33aba358f3c3e4d37e1df86efbb907\"\nTRURETURING_FILEMAP_SCRIBE_SNAPSHOT_RUNTIME_SHA256 = \"8ef28ef2ed31f3f3db3432d456a5471babcef0215dfb1a08b1c8b72793311cff\"\nTRURETURING_FILEMAP_TRUTH_RUNTIME_INPUTS = \"1\"\nTRURETURING_FILEMAP_KATEX_NOTICES_SHA256 = \"526a5916a1174e63cc801b4cdfd33f3a8a4dcc663f0f4b77266a47a4c4bf8c1e\"\nTRURETURING_FILEMAP_SCRIBE_COMPILER_INPUTS_SHA256 = \"d2f84e9f127bafba790a80b9dfa2ebb6629dcce9532f4b3782c54d40f15093c0\"\nTRURETURING_FILEMAP_SCRIBE_PLANNER_PROJECT = \"1\"\nTRURETURING_FILEMAP_SCRIBE_EMBEDDED_INPUTS_SHA256 = \"18f8706de2160c90a73ad45549ec480d0c592f5b0e92d01a46b96774556a06a4\"\nTRURETURING_FILEMAP_REPORT_PRODUCER_SHA256 = \"cc899541eb94050466f51ce1bd9b3ad38e8884fba8c4e78a64a82371d50549b3\"\nTRURETURING_FILEMAP_RENDERER_SOURCES_SHA256 = \"904b34eb9797903b34246061088b426f3761437f0102edf0850986ffcb193d07\"\nTRURETURING_FILEMAP_FROZEN_SOURCES_SHA256 = \"4db69ba3486a96e81e3df6bb4f4ddb5dfc6ec1fafa3ec05f3a2d57a661f38fe3\"\nTRURETURING_FILEMAP_SNAPSHOT_DECODER_SHA256 = \"dce10f154e6fb124403774f0a3a0c4790674467e1ebdae68dc0665c9b80ab11f\"\nTRURETURING_FILEMAP_INSPECTOR_INTERFACE_SHA256 = \"cf62c30743d0ff9817ecbd13a91bff192b3c34a40e8a8c91d9fafb7ef2a75248\"\nTRURETURING_FILEMAP_SCRIBE_BINDINGS = \"1\"\nTRURETURING_FILEMAP_SCRIBE_RELEASE_BINDING = \"1\"\nTRURETURING_FILEMAP_SCRIBE_FETCH_BINDING = \"1\"\nTRURETURING_FILEMAP_SCRIBE_SDK_BINDING = \"1\"\nTRURETURING_FILEMAP_SCRIBE_REPORT_BINDING = \"1\"\n",
+  "checker": {
+    "tag": "ci-check-v0.1.0-alpha.95.pr.277",
+    "source": "a7e473e7d0f0a00fef8dc1bccaf5cf7cc4a20ff6",
+    "release": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/ci-check-v0.1.0-alpha.95.pr.277",
+    "files": {
+      "linux-x86_64": {
+        "asset": "trureturing-ci-check-linux-x86_64.tar.gz",
+        "sha256": "ccc4968d42d763727e5f4c7cf13ba19ce23d049d37d1a65c7c1fe8eab9c53ec5",
+        "binary_sha256": "8e0569a5f8aa6524db610db665195fe92d211ca26a3479943e236458391046c9",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48432246527/job/148761664078",
+        "artifact": 16347078359,
+        "archive": "sha256:ca2d9761d48f8ae7cb8dbed0a5ea0ab59bee2a32d4480770790c1c45a8760bf5",
+        "log_sha256": "9f161a261510ed58fd2cc25291d2626ecfd0ce635cecc2d42e6f4ca5f306b1ed",
+        "proofs": [
+          50
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.95.pr.277/trureturing-ci-check-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "asset": "trureturing-ci-check-linux-aarch64.tar.gz",
+        "sha256": "298d32cf3c4d06685a569b98f19638cdcd5edfcb6f686fd2e96096a6e895f52d",
+        "binary_sha256": "2d604a2f2caec78d6941fd35c0edbfb1a21b346f359b0e170cd1be18163fa8bb",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48432246527/job/148761664132",
+        "artifact": 16345559778,
+        "archive": "sha256:b35ee3e0963adad50564099a869f8b16c330a4eda748fa7e407acfca1e78fc8d",
+        "log_sha256": "31694f7aec1237ae9a3a2552818835f318fb78f8e106d988c4c1afc67a18ad82",
+        "proofs": [],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.95.pr.277/trureturing-ci-check-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "asset": "trureturing-ci-check-macos-aarch64.tar.gz",
+        "sha256": "667454079d0040a7c55c266e80a4e8fa16ce374ec94a6ffba17ca5e59125db82",
+        "binary_sha256": "105fff2ff12f0204773ef8d43086eef1c57fa6779b02b41b7cb828c012553127",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48432246527/job/148761663691",
+        "artifact": 16348960790,
+        "archive": "sha256:36b66692f6f91db5c07f3b0358aa90f0b7e8d2451bfd5e6a57660006ba998530",
+        "log_sha256": "f856e1516ebc322ac3d0bc3549b6168ede16822dd1566022401bf92f8f450241",
+        "proofs": [
+          50
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.95.pr.277/trureturing-ci-check-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48432246527",
+    "harness": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48432246436"
+  },
+  "prior_checker": {
+    "tag": "ci-check-v0.1.0-alpha.94.pr.276",
+    "source": "2e320ac8d999478c27dc976dc2ef3203132f1e0c",
+    "release": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/ci-check-v0.1.0-alpha.94.pr.276",
+    "files": {
+      "linux-x86_64": {
+        "asset": "trureturing-ci-check-linux-x86_64.tar.gz",
+        "sha256": "2f9c960fbb3e8104d8b7fdb6a3cf3384c31558d9fb6966b92593c9cdc5d42456",
+        "binary_sha256": "4cc12ea49c4b4a9518870d2c70e9d25394ca082cf3de82bd3b79e154619df4a3",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48425210791/job/148736857939",
+        "artifact": 16345266245,
+        "archive": "sha256:c557715e55809048c4cf562cda431942ad76601b6964754f4b2d02aed14d0437",
+        "log_sha256": "975722177427dc8f9a9072b0fa8beef768a3a55e25675970a785ac4488eebe81",
+        "proofs": [
+          50
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.94.pr.276/trureturing-ci-check-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "asset": "trureturing-ci-check-linux-aarch64.tar.gz",
+        "sha256": "aab6762acc6840c360d84e12c065df862672aa0ab45d23cae979a78d82fcf104",
+        "binary_sha256": "f5f56bb4805859a8ef8fa1fffbc2e4dd1a37473f8e6f10b16253db20b543a8e1",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48425210791/job/148736857358",
+        "artifact": 16343962857,
+        "archive": "sha256:460f204c2b817a2f2ce3f6752c7a30ef8f0403da3edb585f13f63f82a48e237c",
+        "log_sha256": "3aff1718cd44cf655fd59d471bb3d4ac539cd754656c33efa98980bdde13c0a0",
+        "proofs": [],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.94.pr.276/trureturing-ci-check-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "asset": "trureturing-ci-check-macos-aarch64.tar.gz",
+        "sha256": "2d6c0efb28aae4f4915177721a97500f7cfc279c6b1d1b8b9ef84d0cbb6dd86e",
+        "binary_sha256": "6e6f0fcb83a123a4ebc4ba5046e0cbf4ec514c794a22b5d70e0c3cc4bcc90f58",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48425210791/job/148736858052",
+        "artifact": 16342344421,
+        "archive": "sha256:a2a57635197995466dd1ac8a6de59af7c71638af68d7704153c4d13493405ce6",
+        "log_sha256": "20481b5f3905744a8b8d737fa9a3457ef00e01957b77aa0d7b6f2b507ec91297",
+        "proofs": [
+          50
+        ],
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.94.pr.276/trureturing-ci-check-macos-aarch64.tar.gz"
+      }
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48425210791",
+    "harness": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48425210687"
+  },
+  "lane": "fixed",
+  "historical_rejections": [
+    "FILEMAP-DATA-VERIFIER-DANGLING Reg/Catalogs/**/*.lean: verified_by names lean-inspector, which is neither a known loader/schema verifier nor a rule id",
+    "FILEMAP-DATA-VERIFIER-DANGLING Reg/D5/**/*.lean: verified_by names lean-inspector, which is neither a known loader/schema verifier nor a rule id",
+    "FILEMAP-DATA-VERIFIER-DANGLING Reg/Support/**/*.lean: verified_by names lean-inspector, which is neither a known loader/schema verifier nor a rule id",
+    "FILEMAP-PATH-POLICY tools/scripts/report/lean-report-scoped.sh: path must match exactly one FILEMAP entry; matches=0",
+    "FILEMAP-UNCLASSIFIED tools/scripts/report/lean-report-scoped.sh: tracked repository file matches no FILEMAP pattern"
+  ],
+  "retired_rejections": [
+    "FILEMAP-DATA-VERIFIER-DANGLING Reg/Catalogs/**/*.lean: verified_by names lean-inspector, which is neither a known loader/schema verifier nor a rule id",
+    "FILEMAP-DATA-VERIFIER-DANGLING Reg/D5/**/*.lean: verified_by names lean-inspector, which is neither a known loader/schema verifier nor a rule id",
+    "FILEMAP-DATA-VERIFIER-DANGLING Reg/Support/**/*.lean: verified_by names lean-inspector, which is neither a known loader/schema verifier nor a rule id",
+    "FILEMAP-PATTERN-EMPTY tools/lean-inspector/build_work.py: non-run-local FILEMAP pattern matches no tracked repository path",
+    "FILEMAP-PATTERN-EMPTY tools/lean-inspector/native.py: non-run-local FILEMAP pattern matches no tracked repository path"
+  ]
+}
