@@ -35,7 +35,7 @@ private def rejected : Realization signature.{u} :=
 
 abbrev arena : Arena where
   signature := signature.{u}
-  Law R := ∀ {ι : Type u} [fi : Fintype ι] [DecidableEq ι] [Nonempty ι],
+  Law R := ∀ {ι : Type u} [fi : Fintype ι] [Nonempty ι],
     IsGreatest
       {p : ℝ | ∃ B : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ,
         B.PosSemidef ∧ UnitFlat2 B ∧ R.readout () ⟨ι, fi⟩ B = p}
@@ -119,9 +119,9 @@ def audit :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body",
+      path := #["body", "body", "body",
         "fn", "arg", "arg", "body", "arg", "body", "arg", "arg", "fn", "arg"]
-      stateBinder := 5
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -167,7 +167,7 @@ private def constantZero : Realization signature.{u} :=
 
 abbrev criterionArena : Arena where
   signature := signature.{u}
-  Law R := ∀ {ι : Type u} [fi : Fintype ι] [DecidableEq ι] [Nonempty ι]
+  Law R := ∀ {ι : Type u} [fi : Fintype ι] [Nonempty ι]
       (B : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) (_hP : B.PosSemidef) (_hF : UnitFlat2 B),
     let rank := R.readout () ⟨ι, fi⟩
     Fintype.card ι + Fintype.card ι % 2 ≤ rank B ∧
@@ -177,7 +177,7 @@ abbrev criterionArena : Arena where
 
 abbrev minimumArena : Arena where
   signature := signature.{u}
-  Law R := ∀ {ι : Type u} [fi : Fintype ι] [DecidableEq ι] [Nonempty ι],
+  Law R := ∀ {ι : Type u} [fi : Fintype ι] [Nonempty ι],
     let rank := R.readout () ⟨ι, fi⟩
     IsLeast
       {r : ℕ | ∃ B : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ,
@@ -275,7 +275,7 @@ def criterionAudit :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "value"]
+      path := #["body", "body", "body", "body", "body", "body", "value"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -308,7 +308,7 @@ def minimumAudit :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "value"]
+      path := #["body", "body", "body", "value"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -331,7 +331,7 @@ namespace Reg.D5.S3.Quantum.Foundation.RectangularSkewPurity.Shape
 open Matrix
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Quantum.Foundation.RectangularSkewPurity
-  (Flat2 flat_psd_iff_skew_contraction)
+  (Flat2 UnitFlat2 flat_psd_iff_skew_contraction normalized_flat2_iff_unique_skew_contraction)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -367,21 +367,49 @@ abbrev arena : Arena where
       Kᵀ = -K ∧ (R.readout () ⟨ι, fi, eq⟩ K).PosSemidef ∧
       C = Matrix.fromBlocks 1 K Kᵀ 1
 
+abbrev normalizedArena : Arena where
+  signature := signature.{u}
+  Law R := ∀ {ι : Type u} [fi : Fintype ι] [eq : DecidableEq ι] [Nonempty ι]
+      (B : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ),
+    let defect := R.readout () ⟨ι, fi, eq⟩
+    let d := 2 * (Fintype.card ι : ℝ)
+    B.PosSemidef ∧ UnitFlat2 B ↔ ∃! K : Matrix ι ι ℝ,
+      Kᵀ = -K ∧ (defect K).PosSemidef ∧
+      d • B = Matrix.fromBlocks 1 K Kᵀ 1 ∧ B.rank = Fintype.card ι + (defect K).rank
+
 private abbrev Site := ULift.{u} (Fin 2)
 private abbrev params : Params.{u} := ⟨Site.{u}, inferInstance, inferInstance⟩
 private abbrev siteZero : Site.{u} := ⟨0⟩
 
-private theorem rejects_negative_identity : ¬ arena.{u}.Law rejected := by
-  intro h
-  let C : Matrix (Site.{u} ⊕ Site.{u}) (Site.{u} ⊕ Site.{u}) ℝ :=
-    Matrix.fromBlocks 1 0 (0 : Matrix Site.{u} Site.{u} ℝ) 1
-  have valid : C.PosSemidef ∧ Flat2 C :=
-    (flat_psd_iff_skew_contraction C).mpr
-      ⟨0, by simp, by simp [Matrix.PosSemidef.one], by simp [C]⟩
-  obtain ⟨_, _, hnegative, _⟩ := (h C).mp valid
-  change (-(1 : Matrix Site.{u} Site.{u} ℝ)).PosSemidef at hnegative
+private theorem neg_identity_not_psd :
+    ¬ (-(1 : Matrix Site.{u} Site.{u} ℝ)).PosSemidef := by
+  intro hnegative
   have hentry := hnegative.dotProduct_mulVec_nonneg (Pi.single siteZero.{u} (1 : ℝ))
   norm_num [Matrix.neg_mulVec, Matrix.one_mulVec, dotProduct_neg, star_trivial] at hentry
+
+private def uniformRaw : Matrix (Site.{u} ⊕ Site.{u}) (Site.{u} ⊕ Site.{u}) ℝ :=
+  Matrix.fromBlocks 1 0 0 1
+
+private theorem uniformRaw_valid : (uniformRaw.{u}).PosSemidef ∧ Flat2 uniformRaw.{u} :=
+  (flat_psd_iff_skew_contraction uniformRaw.{u}).mpr
+    ⟨0, by simp, by simp [Matrix.PosSemidef.one], rfl⟩
+
+private theorem rejects_negative_identity : ¬ arena.{u}.Law rejected := by
+  intro h
+  obtain ⟨_, _, hnegative, _⟩ := (h uniformRaw.{u}).mp uniformRaw_valid
+  exact neg_identity_not_psd hnegative
+
+private theorem rejects_negative_normalized : ¬ normalizedArena.{u}.Law rejected := by
+  intro h
+  let B := (1 / 4 : ℝ) • uniformRaw.{u}
+  have hP : B.PosSemidef := uniformRaw_valid.1.smul (by norm_num)
+  have hF : UnitFlat2 B := by
+    intro a b v
+    dsimp only [B]
+    rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, uniformRaw_valid.2 a b v]
+    norm_num [Site]
+  obtain ⟨_, hnegative, _⟩ := (h B).mp ⟨hP,hF⟩
+  exact neg_identity_not_psd hnegative.2.1
 
 private def rotation : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 0]
 
@@ -465,8 +493,51 @@ def audit :
   familyRecord := none
   options := #[]
 
+def normalizedSource : Registration normalizedArena.{u} (type_of% @normalized_flat2_iff_unique_skew_contraction.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@normalized_flat2_iff_unique_skew_contraction.{u}, rejected, rejects_negative_normalized⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
+    normalizedArena.{u}.Law actual rejected rejects_negative_normalized
+  dependence := dependence
+
+def normalizedAudit :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@normalized_flat2_iff_unique_skew_contraction.{u}) (Realization signature.{u}) Unit Unit where
+  unitName := `D5.S3.Quantum.Foundation.RectangularSkewPurity.normalized_flat2_iff_unique_skew_contraction.audit
+  realizationName := `Reg.D5.S3.Quantum.Foundation.RectangularSkewPurity.Shape.normalizedSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨normalizedArena.{u}⟩
+  objectArena := .source ⟨normalizedArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source normalizedArena.{u} ⟨normalizedSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ => defect) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Foundation.RectangularSkewPurity
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 #print axioms source
 #print axioms audit
+#print axioms normalizedSource
+#print axioms normalizedAudit
 
 end
 end Reg.D5.S3.Quantum.Foundation.RectangularSkewPurity.Shape

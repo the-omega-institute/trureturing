@@ -6,6 +6,7 @@
    utility: none
    digest: The parity-dependent sharp purity and minimum rank on a real two-by-n product fiber. -/
 
+import D5.S3.Quantum.Information.GramGeometry.CycleGramSupport
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic
@@ -349,11 +350,12 @@ private theorem trace_square_smul (d : ℝ)
 
 /-- For any nonempty finite second factor, the normalized real product fiber
 has the exact maximum purity n⁻¹ − (n mod 2)/(2 n²). -/
-theorem normalized_flat2_purity_sharp [DecidableEq ι] [Nonempty ι] :
+theorem normalized_flat2_purity_sharp [Nonempty ι] :
     IsGreatest
       {p : ℝ | ∃ B : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ,
         B.PosSemidef ∧ UnitFlat2 B ∧ (B*B).trace = p}
       ((Fintype.card ι : ℝ)⁻¹ - (Fintype.card ι % 2 : ℕ) / (2 * (Fintype.card ι : ℝ)^2)) := by
+  classical
   let n : ℝ := Fintype.card ι
   let d : ℝ := 2 * n
   let m : ℝ := (Fintype.card ι % 2 : ℕ)
@@ -381,9 +383,10 @@ theorem normalized_flat2_purity_sharp [DecidableEq ι] [Nonempty ι] :
     exact flat2_trace_square_bound (d • B) (hp.smul hd.le) ((uniform_smul hd.ne' B).mpr hf)
 
 /-- The normalization in the flat model forces trace one whenever the second factor is nonempty. -/
-private theorem unitFlat2_trace [DecidableEq ι] [Nonempty ι]
+private theorem unitFlat2_trace [Nonempty ι]
     (B : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) (hP : B.PosSemidef) (hF : UnitFlat2 B) :
     B.trace = 1 := by
+  classical
   let d : ℝ := 2 * (Fintype.card ι : ℝ)
   have hd : 0 < d := by positivity
   have hf' : Flat2 (d • B) := (uniform_smul hd.ne' B).mpr hF
@@ -395,48 +398,6 @@ private theorem unitFlat2_trace [DecidableEq ι] [Nonempty ι]
   rw [hR] at h
   apply mul_left_cancel₀ hd.ne'
   simpa only [mul_one] using h
-
-end
-
-section
-
-variable {ι κ : Type*} [Fintype ι] [Fintype κ]
-
-private theorem rank_direct_sum (A : Matrix ι ι ℝ) (D : Matrix κ κ ℝ) :
-    (Matrix.fromBlocks A 0 0 D).rank = A.rank + D.rank := by
-  let e := LinearEquiv.sumArrowLequivProdArrow ι κ ℝ ℝ
-  let f := (Matrix.fromBlocks A 0 0 D).mulVecLin
-  let g := A.mulVecLin.prodMap D.mulVecLin
-  have he : e.toLinearMap.comp f = g.comp e.toLinearMap := by
-    ext x i
-    all_goals (simp [e, f, g, Matrix.fromBlocks_mulVec]; rfl)
-  have hr : f.range.map e.toLinearMap = A.mulVecLin.range.prod D.mulVecLin.range := by
-    rw [← LinearMap.range_comp, he, LinearMap.range_comp,
-      LinearMap.range_eq_top.mpr e.surjective, Submodule.map_top, LinearMap.range_prodMap]
-  change Module.finrank ℝ f.range =
-    Module.finrank ℝ A.mulVecLin.range + Module.finrank ℝ D.mulVecLin.range
-  rw [(Submodule.equivMapOfInjective e.toLinearMap e.injective f.range).finrank_eq, hr,
-    (Submodule.prodEquiv _ _).finrank_eq, Module.finrank_prod]
-
-/-- Rank separates under Schur elimination, even if the leading index type is empty. -/
-private theorem block_rank [DecidableEq ι] (K : Matrix ι ι ℝ) :
-    (Matrix.fromBlocks 1 K Kᵀ 1).rank =
-      Fintype.card ι + ((1 : Matrix ι ι ℝ) - Kᵀ*K).rank := by
-  let D := (1 : Matrix ι ι ℝ) - Kᵀ*K
-  let L : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ := Matrix.fromBlocks 1 0 Kᵀ 1
-  let R : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ := Matrix.fromBlocks 1 K 0 1
-  let F : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ := Matrix.fromBlocks 1 0 0 D
-  have hL : IsUnit L.det :=
-    (Matrix.isUnit_iff_isUnit_det L).mp (Matrix.isUnit_fromBlocks_zero₁₂.mpr ⟨isUnit_one,isUnit_one⟩)
-  have hR : IsUnit R.det :=
-    (Matrix.isUnit_iff_isUnit_det R).mp (Matrix.isUnit_fromBlocks_zero₂₁.mpr ⟨isUnit_one,isUnit_one⟩)
-  have he : Matrix.fromBlocks 1 K Kᵀ 1 = L * F * R := by
-    dsimp only [L,F,R,D]
-    simp [Matrix.fromBlocks_multiply]
-  rw [he, Matrix.rank_mul_eq_left_of_isUnit_det R _ hR,
-    Matrix.rank_mul_eq_right_of_isUnit_det L _ hL]
-  dsimp only [F,D]
-  rw [rank_direct_sum, Matrix.rank_one]
 
 end
 
@@ -518,21 +479,42 @@ end
 
 section
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+variable {ι : Type*} [Fintype ι]
 
-private theorem flat2_trace_sq_eq_iff_rank (C : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ)
-    (hP : C.PosSemidef) (hF : Flat2 C) :
-    Fintype.card ι + Fintype.card ι % 2 ≤ C.rank ∧
-      ((C*C).trace = 2 * (Fintype.card ι : ℝ) + 2 *
-        ((Fintype.card ι : ℝ) - (Fintype.card ι % 2 : ℕ)) ↔
-          C.rank = Fintype.card ι + Fintype.card ι % 2) := by
-  obtain ⟨K, hk, hD, rfl⟩ := (flat_psd_iff_skew_contraction C).mp ⟨hP,hF⟩
-  have hb := skew_defect_trace_rank K hk hD
-  dsimp only at hb
-  rw [block_rank, block_square_trace]
-  refine ⟨Nat.add_le_add_left hb.1 _, ?_⟩
-  rw [Nat.add_left_cancel_iff, ← hb.2, Matrix.trace_sub, Matrix.trace_one]
-  constructor <;> intro h <;> linarith
+/-- A normalized flat state is exactly a rescaled identity-block matrix with a
+unique skew contraction. Its upper-right block after scaling gives that
+contraction, and the Schur defect determines the rank. -/
+theorem normalized_flat2_iff_unique_skew_contraction [DecidableEq ι] [Nonempty ι]
+    (B : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) :
+    let defect := fun K : Matrix ι ι ℝ => 1 - Kᵀ * K
+    let d := 2 * (Fintype.card ι : ℝ)
+    B.PosSemidef ∧ UnitFlat2 B ↔ ∃! K : Matrix ι ι ℝ,
+      Kᵀ = -K ∧ (defect K).PosSemidef ∧
+      d • B = Matrix.fromBlocks 1 K Kᵀ 1 ∧ B.rank = Fintype.card ι + (defect K).rank := by
+  dsimp only
+  let d := 2 * (Fintype.card ι : ℝ)
+  have hd : 0 < d := by positivity
+  constructor
+  · rintro ⟨hP, hF⟩
+    have hflat : Flat2 (d • B) := (uniform_smul hd.ne' B).mpr hF
+    obtain ⟨K, hskew, hdefect, hblocks⟩ :=
+      (flat_psd_iff_skew_contraction (d • B)).mp ⟨hP.smul hd.le, hflat⟩
+    have hrank : B.rank = Fintype.card ι + ((1 : Matrix ι ι ℝ) - Kᵀ * K).rank := by
+      rw [← Matrix.rank_smul_of_mem_nonZeroDivisors B (mem_nonZeroDivisors_of_ne_zero hd.ne'),
+        hblocks]
+      simpa only [inv_one, Matrix.mul_one] using
+        D5.S3.Quantum.Information.GramGeometry.CycleGramSupport.rank_fromBlocks_schur
+          (1 : Matrix ι ι ℝ) K Kᵀ 1 isUnit_one
+    refine ⟨K, ⟨hskew, hdefect, hblocks, hrank⟩, ?_⟩
+    intro L hL
+    have sameBlock := congrArg Matrix.toBlocks₁₂ (hL.2.2.1.symm.trans hblocks)
+    simpa only [Matrix.toBlocks_fromBlocks₁₂] using sameBlock
+  · rintro ⟨K, ⟨hskew, hdefect, hblocks, _⟩, _⟩
+    have hscaled := (flat_psd_iff_skew_contraction (d • B)).mpr
+      ⟨K, hskew, hdefect, hblocks⟩
+    refine ⟨?_, (uniform_smul hd.ne' B).mp hscaled.2⟩
+    have hP := hscaled.1.smul (inv_nonneg.mpr hd.le)
+    rwa [smul_smul, inv_mul_cancel₀ hd.ne', one_smul] at hP
 
 /-- Each input in the normalized fiber has rank at least n + (n mod 2).
 Exactly that rank characterizes attainment of the purity bound. -/
@@ -543,34 +525,30 @@ theorem normalized_flat2_purity_eq_iff_rank [Nonempty ι]
       ((B*B).trace = (Fintype.card ι : ℝ)⁻¹ -
         (Fintype.card ι % 2 : ℕ) / (2 * (Fintype.card ι : ℝ)^2) ↔
           rank B = Fintype.card ι + Fintype.card ι % 2) ∧ B.trace = 1 := by
+  classical
   dsimp only
   let n : ℝ := Fintype.card ι
   let d : ℝ := 2 * n
   let m : ℝ := (Fintype.card ι % 2 : ℕ)
   have hn : 0 < n := by positivity
   have hd : 0 < d := by positivity
-  let C := d • B
-  have hC : Flat2 C := by
-    intro a b v
-    let w := Sum.elim (a • v) (b • v)
-    change w ⬝ᵥ (C *ᵥ w) = _
-    have hh : w ⬝ᵥ (B *ᵥ w) = d⁻¹ * ((a^2+b^2) * (v ⬝ᵥ v)) := hF a b v
-    dsimp only [C]
-    rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, hh, ← mul_assoc,
-      mul_inv_cancel₀ hd.ne', one_mul]
-  have hrank : C.rank = B.rank :=
-    Matrix.rank_smul_of_mem_nonZeroDivisors B (mem_nonZeroDivisors_of_ne_zero hd.ne')
-  have htrace : (C*C).trace = d^2 * (B*B).trace := by
-    simp only [C, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.trace_smul,
-      smul_eq_mul, pow_two]
+  obtain ⟨K, ⟨hskew, hdefect, hblocks, hrank⟩, _⟩ :=
+    (normalized_flat2_iff_unique_skew_contraction B).mp ⟨hP, hF⟩
+  have hparity := skew_defect_trace_rank K hskew hdefect
+  dsimp only at hparity
+  have htrace : d^2 * (B*B).trace = 2*n + 2*(Kᵀ*K).trace := by
+    rw [← trace_square_smul d B, hblocks, block_square_trace]
   have hform : d^2 * (n⁻¹ - m/(2*n^2)) = 2*n+2*(n-m) := by
     dsimp only [d]
     field_simp
     ring
-  have h := flat2_trace_sq_eq_iff_rank C (hP.smul hd.le) hC
-  change (_ ≤ C.rank) ∧ ((C*C).trace = 2*n+2*(n-m) ↔ _) at h
-  rw [hrank, htrace, ← hform, mul_right_inj' (pow_ne_zero _ hd.ne')] at h
-  exact ⟨h.1, h.2, unitFlat2_trace B hP hF⟩
+  refine ⟨?_, ?_, unitFlat2_trace B hP hF⟩
+  · rw [hrank]
+    exact Nat.add_le_add_left hparity.1 _
+  · rw [hrank, Nat.add_left_cancel_iff, ← hparity.2, Matrix.trace_sub, Matrix.trace_one]
+    change ((B*B).trace = n⁻¹ - m/(2*n^2)) ↔ n - (Kᵀ*K).trace = m
+    rw [← mul_right_inj' (pow_ne_zero 2 hd.ne'), htrace, hform]
+    constructor <;> intro h <;> linarith
 
 /-- The lower rank bound is attained in the normalized real product fiber. -/
 theorem normalized_flat2_rank_minimum [Nonempty ι] :
