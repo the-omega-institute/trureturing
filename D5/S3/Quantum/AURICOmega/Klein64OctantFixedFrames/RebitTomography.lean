@@ -147,7 +147,7 @@ private theorem witness_diagonal (bit : Fin 2) :
 
 private theorem retained_witness (c : ℝ) (bit : Fin 2) :
     retain c (witness bit) = (1 / 8 : ℝ) • (1 + c • hidden bit) := by
-  rw [retain, witness_diagonal, witness]
+  rw [retain, Invariant.retainMatrix, witness_diagonal, witness]
   module
 
 private theorem hidden_square (bit : Fin 2) : hidden bit * hidden bit = block bit := by
@@ -191,7 +191,9 @@ private theorem hidden_Z_trace (bit : Fin 2) : (hidden bit * thirdZ).trace = 0 :
 private theorem observation (c : ℝ) (bit : Fin 2) :
     (nextFrame c (witness bit) * thirdZ).trace =
       (if bit = 0 then c^2 else -c^2) / (2 + c^2) := by
-  rw [nextFrame, witness_normalization, retained_square]
+  change (((normalization c (witness bit))⁻¹ •
+    (retain c (witness bit) * retain c (witness bit))) * thirdZ).trace = _
+  rw [witness_normalization, retained_square]
   simp only [Matrix.smul_mul, Matrix.add_mul, one_mul, Matrix.trace_smul, Matrix.trace_add,
     thirdZ_trace, hidden_Z_trace, smul_eq_mul, mul_zero, add_zero, zero_add, block_Z_trace]
   have hn : (2 + c^2) ≠ 0 := by nlinarith [sq_nonneg c]
@@ -240,8 +242,10 @@ private theorem zero_of_same_product_statistics {A B : Frame} (h : sameProductSt
         (M * diagonal (Pi.single (i.1,i.2) 1)).trace = M i i := by
       simp [Matrix.trace, Matrix.diag, Matrix.mul_diagonal, Pi.single_apply]
     exact (ht A).symm.trans (htest.trans (ht B))
-  have hr : retain 0 A = retain 0 B := by simp [retain, hd]
-  simp only [nextFrame, normalization, hr]
+  have hr : retain 0 A = retain 0 B := by simp [retain, Invariant.retainMatrix, hd]
+  change (normalization 0 A)⁻¹ • (retain 0 A * retain 0 A) =
+    (normalization 0 B)⁻¹ • (retain 0 B * retain 0 B)
+  simp only [normalization, hr]
 
 abbrev Site := Fin 2
 abbrev PairIndex := Site × Site
@@ -501,7 +505,7 @@ private theorem retained_sector (A : Frame) (u : Site → ℝ)
     (hsector : ∀ bit, sector A bit = (1/8 : ℝ) • (1 + u bit • hiddenPair))
     (c : ℝ) (bit : Site) :
     sector (retain c A) bit = (1/8 : ℝ) • (1 + (c * u bit) • hiddenPair) := by
-  rw [retain, diagonal_of_sectors A u hsector]
+  rw [retain, Invariant.retainMatrix, diagonal_of_sectors A u hsector]
   change c • sector A bit + (1-c) • sector ((1/8 : ℝ) • (1 : Frame)) bit = _
   rw [hsector, sector_smul, sector_one]
   module
@@ -531,7 +535,7 @@ private theorem observe_with_cross_energy (A : Frame) (hA : Aᵀ = A)
   let R := retain c A
   have hR : Rᵀ = R := by
     change (retain c A)ᵀ = retain c A
-    rw [retain, Matrix.transpose_add, Matrix.transpose_smul, Matrix.transpose_smul, hA]
+    rw [retain, Invariant.retainMatrix, Matrix.transpose_add, Matrix.transpose_smul, Matrix.transpose_smul, hA]
     simp
   have hD (bit : Site) : energy R bit bit = (1 + (c * u bit)^2) / 16 := by
     rw [sector_energy hR, retained_sector A u hsector]
@@ -541,7 +545,7 @@ private theorem observe_with_cross_energy (A : Frame) (hA : Aᵀ = A)
       have hne : ((0 : Site), i) ≠ ((1 : Site), j) := by
         intro h
         exact Fin.zero_ne_one (congrArg Prod.fst h)
-      simp [R, retain, hne]
+      simp [R, Invariant.retain_entries, hne]
     unfold energy
     simp_rw [hentry, mul_pow, ← Finset.mul_sum]
   have h0 := trace_block_square hR 0

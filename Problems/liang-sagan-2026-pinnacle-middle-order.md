@@ -131,8 +131,12 @@ that scope. This does not establish exhaustive coverage or priority.
   `n=7 classes=50 nonlattice=14`; its immutable directory and SHA-256
   are stated in Evidence. These are finite readings, not a general
   classification theorem.
-- **OPEN.** Question 8.6(b), log-concavity of the class-size sequence,
-  is untouched. A classification of all lattice fibres is also open here.
+- **REFUTED in Lean.** Question 8.6(b) with sizes starting at zero and
+  the empty word included fails at centre one: the counts are 1, 1, 2.
+- **PROVED in Lean.** The class-size sequence is log-concave for every
+  word on sizes starting at one, and for every nonempty word on sizes
+  starting at zero. See the [part-(b) dossier](liang-sagan-2026-pinnacle-log-concavity.md).
+- **OPEN.** A classification of all lattice fibres remains open here.
 
 ## ASSUMED-UNVERIFIED
 

@@ -101,7 +101,7 @@ namespace Reg.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitTomography.
 open _root_.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitTomography
   (sameProductStatistics nextFrame_factors_iff_zero)
 open _root_.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.Invariant
-  (Frame Slot retain normalization nextFrame)
+  (Frame Slot retain retainMatrix normalization nextFrame)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support
 open Matrix
@@ -137,10 +137,12 @@ private theorem projector_idempotent (i : Slot) : projector i * projector i = pr
 
 private theorem projector_fixed (i : Slot) : nextFrame 0 (projector i) = projector i := by
   have hretained : retain 0 (projector i) = projector i := by
-    simp [retain, projector]
+    simp [retain, retainMatrix, projector]
   have htrace : (projector i).trace = 1 := by
     simp [projector, Matrix.trace, Matrix.diag, Pi.single_apply]
-  simp [nextFrame, normalization, hretained, projector_idempotent, htrace]
+  change (normalization 0 (projector i))⁻¹ •
+    (retain 0 (projector i) * retain 0 (projector i)) = projector i
+  simp [normalization, hretained, projector_idempotent, htrace]
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _

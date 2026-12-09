@@ -11,7 +11,8 @@ open Matrix
 open scoped Kronecker Matrix
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitPairTomography
-open private Local Joint rho z nextFrame from
+open _root_.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.Invariant (nextMatrix)
+open private Local Joint rho z from
   D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitPairTomography
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitPairTomography
@@ -35,14 +36,14 @@ abbrev separationArena : Arena where
       ρ₁.map (fun a => (a : ℝ)) = ρplus ∧ ρ₂.map (fun a => (a : ℝ)) = ρminus) ∧
     (∀ A B : Local ℝ, Aᵀ = A → Bᵀ = B →
       (ρplus * (A ⊗ₖ B)).trace = (ρminus * (A ⊗ₖ B)).trace) ∧
-    (nextFrame c ρminus * (z ⊗ₖ z)).trace - (nextFrame c ρplus * (z ⊗ₖ z)).trace =
+    (nextMatrix c ρminus * (z ⊗ₖ z)).trace - (nextMatrix c ρplus * (z ⊗ₖ z)).trace =
       model.readout () () c
 
 private theorem separationRejectedLaw : ¬ separationArena.Law separationRejected := by
   intro h
   have hz := (h 1).2.2.2.2.2.2
-  change (nextFrame 1 (rho false) * (z ⊗ₖ z)).trace -
-    (nextFrame 1 (rho true) * (z ⊗ₖ z)).trace = 0 at hz
+  change (nextMatrix 1 (rho false) * (z ⊗ₖ z)).trace -
+    (nextMatrix 1 (rho true) * (z ⊗ₖ z)).trace = 0 at hz
   rw [(two_rebit_exact_separation 1).2.2.2.2.2.2] at hz
   norm_num at hz
 
