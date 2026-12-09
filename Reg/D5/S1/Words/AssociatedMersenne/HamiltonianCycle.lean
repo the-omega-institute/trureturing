@@ -18,8 +18,13 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 abbrev signature := Reg.Support.SingleDependentReadout.signature
   (Σ n : Nat, Vertex n) (fun q => (graph q.1).Walk q.2 q.2) (fun _ => Bool)
 
-noncomputable def actual : Realization signature := realize signature
-  (fun _ _ p => @decide p.IsCycle (Classical.propDecidable _)) (fun e => nomatch e)
+local instance {n : Nat} {v : Vertex n} (p : (graph n).Walk v v) : Decidable p.IsCycle := by
+  letI : DecidableEq (Fin n → Bool) := Fintype.decidablePiFintype
+  exact decidable_of_iff (p.tail.IsPath ∧ 3 ≤ p.length)
+    (SimpleGraph.Walk.isCycle_iff_isPath_tail_and_le_length (p := p)).symm
+
+def actual : Realization signature := realize signature
+  (fun _ _ p => decide p.IsCycle) (fun e => nomatch e)
 
 private def constantTrue : Realization signature :=
   realize signature (fun _ _ _ => true) (fun e => nomatch e)
@@ -103,12 +108,9 @@ noncomputable def family : Registration arena (type_of% (@no_hamiltonian_cycle))
     let p : (graph 5).Walk (zeroVertex 5) (zeroVertex 5) := .nil
     refine ⟨⟨5, zeroVertex 5⟩, p, square, ?_⟩
     have hnil : ¬ p.IsCycle := SimpleGraph.Walk.not_isCycle_nil
-    have hfalse : @decide p.IsCycle (Classical.propDecidable _) = false :=
-      (@decide_eq_false_iff_not _ (Classical.propDecidable _)).mpr hnil
-    have htrue : @decide square.IsCycle (Classical.propDecidable _) = true :=
-      (@decide_eq_true_eq _ (Classical.propDecidable _)).mpr square_isCycle
-    change @decide p.IsCycle (Classical.propDecidable _) ≠
-      @decide square.IsCycle (Classical.propDecidable _)
+    have hfalse : decide p.IsCycle = false := decide_eq_false_iff_not.mpr hnil
+    have htrue : decide square.IsCycle = true := decide_eq_true_eq.mpr square_isCycle
+    change decide p.IsCycle ≠ decide square.IsCycle
     simpa only [hfalse, htrue] using Bool.false_ne_true
 
 noncomputable def registration :
@@ -127,7 +129,7 @@ noncomputable def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature
-    (fun _ _ p => @decide p.IsCycle (Classical.propDecidable _)) (fun e => nomatch e))
+    (fun _ _ p => decide p.IsCycle) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
