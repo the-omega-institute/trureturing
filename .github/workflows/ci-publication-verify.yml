@@ -52,7 +52,7 @@ jobs:
       publication-mode: verification
 
   parallel-compile:
-    if: github.event_name == 'workflow_dispatch' && contains(fromJSON('["auto","release","parallel"]'), inputs.mode) && github.ref_protected && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')
+    if: (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-pv217-21b6e9d2c0d23f9d94b5bad5a28f954a-tests' && inputs.pv217_recovery && inputs.mode == 'auto' && inputs.volume_test_id == 'pv217-21b6e9d2c0d23f9d94b5bad5a28f954a' && !inputs.sparse_release) == false && github.event_name == 'workflow_dispatch' && contains(fromJSON('["auto","release","parallel"]'), inputs.mode) && github.ref_protected && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')
     permissions:
       contents: read
       actions: read
@@ -70,7 +70,8 @@ jobs:
     if: >-
       !cancelled() && github.event_name == 'workflow_dispatch' &&
       (github.ref_protected && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests') &&
-       ((contains(fromJSON('["auto","release","parallel"]'), inputs.mode) && needs.parallel-compile.result == 'success' &&
+       ((github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-pv217-21b6e9d2c0d23f9d94b5bad5a28f954a-tests' && inputs.pv217_recovery && inputs.mode == 'auto' && inputs.volume_test_id == 'pv217-21b6e9d2c0d23f9d94b5bad5a28f954a' && !inputs.sparse_release) ||
+        (contains(fromJSON('["auto","release","parallel"]'), inputs.mode) && needs.parallel-compile.result == 'success' &&
          (inputs.mode == 'auto' || needs.parallel-compile.outputs.seed == inputs.mode)) ||
         (!contains(fromJSON('["auto","release","parallel","compile-only"]'), inputs.mode) && vars.LEAN_CACHE_SHARDS_REF == github.ref_name && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != '')))
     runs-on: ubuntu-24.04-arm
@@ -92,12 +93,14 @@ jobs:
       LEAN_CACHE_RELEASE_VOLUMES: ${{ inputs.volume_test_id != '' && '1' || '0' }}
       LEAN_CACHE_VOLUME_TEST_ID: ${{ inputs.volume_test_id }}
       LEAN_CACHE_RELEASE_SPARSE: ${{ needs.parallel-compile.outputs.sparse == 'true' && '1' || '0' }}
-      SHARD_HANDOFF: ${{ needs.parallel-compile.outputs.seed || inputs.mode }}
+      PV217_SIGNED_PUBLISHER: ${{ (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-pv217-21b6e9d2c0d23f9d94b5bad5a28f954a-tests' && inputs.pv217_recovery && inputs.mode == 'auto' && inputs.volume_test_id == 'pv217-21b6e9d2c0d23f9d94b5bad5a28f954a' && !inputs.sparse_release) && 'true' || 'false' }}
+      SHARD_HANDOFF: ${{ (github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-pv217-21b6e9d2c0d23f9d94b5bad5a28f954a-tests' && inputs.pv217_recovery && inputs.mode == 'auto' && inputs.volume_test_id == 'pv217-21b6e9d2c0d23f9d94b5bad5a28f954a' && !inputs.sparse_release) && 'parallel' || needs.parallel-compile.outputs.seed || inputs.mode }}
       CHECKPOINT_SECONDS: ${{ inputs.checkpoint_seconds }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 2
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
@@ -266,6 +269,101 @@ jobs:
       - name: Set the transfer budget for named volume verification
         if: inputs.volume_test_id != ''
         run: echo 'STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS=21600' >> "$GITHUB_ENV"
+      - name: Prepare the signed publisher inputs and bound native Lake output
+        if: env.PV217_SIGNED_PUBLISHER == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/pv217-publisher-bin"
+          mkdir -p "$bin"
+          native=$(command -v lake)
+          [[ -x "$native" ]]
+          printf 'PV217_NATIVE_LAKE=%s\n' "$native" >> "$GITHUB_ENV"
+          printf 'PV217_LAKE_ROUTES=%s\n' "$bin/routes" >> "$GITHUB_ENV"
+          printf '%s\n' "$bin" >> "$GITHUB_PATH"
+          cat > "$bin/lake" <<'PV217_LAKE'
+          #!/bin/sh
+          # Lake applies its output level to both fresh and replayed build messages.
+          set -eu
+          case "${1-}:${2-}:${3-}:${4-}" in
+              -d:tools/lean-inspector-reg:build:@*/+*:olean)
+                  mode=build ;;
+              -d:tools/lean-inspector-reg:--no-build:build)
+                  case "${5-}" in
+                      @*/+*:olean) mode=no-build ;;
+                  esac ;;
+          esac
+          if [ -n "${mode-}" ]; then
+              printf '%s\t%s\n' "$mode" "$#" >> "$PV217_LAKE_ROUTES"
+              exec "$PV217_NATIVE_LAKE" --log-level=error "$@"
+          fi
+          exec "$PV217_NATIVE_LAKE" "$@"
+          PV217_LAKE
+          chmod 755 "$bin/lake"
+          cat > "$bin/restore.py" <<'PV217_RESTORE'
+          """Restore the original job's layer with the native reader on its actual Git revision."""
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          REPO = "the-omega-institute/trureturing"
+          SOURCE = "584b5474ff9f52bc37c45b9acb0cb055ea92fe07"
+          WORKFLOW = ".github/workflows/ci-publication-verify.yml"
+          ACTION = ".github/actions/lean-recover-layer/action.yml"
+          BRANCH = "integration-ci-pv217-21b6e9d2c0d23f9d94b5bad5a28f954a-tests"
+          RUN = 48104726597
+          LAYERS = json.loads(os.environ["PV217_LAYER_INVENTORY"])
+
+
+          def git(*args):
+              return subprocess.check_output(["git", "--no-lazy-fetch", *args], text=True).strip()
+
+
+          def api(route):
+              return json.loads(subprocess.check_output(["gh", "api", f"repos/{REPO}/{route}"]))
+
+
+          def restore(stage):
+              selected = LAYERS[stage]
+              asset = selected["asset"]
+              actual = api(f"actions/artifacts/{asset['id']}")
+              job = api(f"actions/jobs/{selected['job']}")
+              expected_name = "parallel-compile / " + ("Select Release seeds and compile shared imports" if stage == "common" else f"Compile exclusive Lean modules ({stage})")
+              assert os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch" and os.environ["GITHUB_REF_PROTECTED"] == "true"
+              assert os.environ["GITHUB_REF_NAME"] == BRANCH and os.environ["GITHUB_REPOSITORY"] == REPO
+              assert os.environ["RUNNER_ARCH"] == "ARM64" and os.environ["RUNNER_OS"] == "Linux"
+              assert os.environ["PV217_SIGNED_PUBLISHER"] == "true" and not os.environ.get("LEAN_LAYER_TARGETS")
+              assert actual["name"] == f"lean-compile-{RUN}-{stage}" and not actual["expired"]
+              assert all(actual[key] == value for key, value in asset.items())
+              assert actual["workflow_run"]["id"] == job["run_id"] == RUN
+              assert actual["workflow_run"]["head_sha"] == job["head_sha"] == SOURCE
+              assert actual["workflow_run"]["head_branch"] == job["head_branch"] == BRANCH
+              assert actual["workflow_run"]["repository_id"] == actual["workflow_run"]["head_repository_id"] == int(os.environ["GITHUB_REPOSITORY_ID"])
+              assert job["name"] == expected_name and job["conclusion"] == "success" and job["run_attempt"] == selected["attempt"]
+              assert job["started_at"] <= actual["created_at"] <= job["completed_at"]
+              current = git("rev-parse", "HEAD")
+              assert current == os.environ["GITHUB_SHA"] and git("rev-parse", current + "^") == SOURCE
+              assert set(git("diff", "--name-only", SOURCE, current).splitlines()) == {ACTION, WORKFLOW}
+              directory = Path(os.environ["RUNNER_TEMP"]) / "lean-compile"
+              package = directory / (stage + ".tar.gz")
+              assert package.is_file() and not package.is_symlink()
+              git("switch", "--quiet", "--detach", SOURCE)
+              try:
+                  assert git("rev-parse", "HEAD") == SOURCE
+                  subprocess.run([sys.executable, "-B", "tools/scripts/worktree/lean_compile_layers.py",
+                                  "recover", "--stage", stage, "--artifacts", directory], check=True)
+              finally:
+                  git("switch", "--quiet", "--detach", current)
+              assert git("rev-parse", "HEAD") == current
+              print("PV217_RESTORED_LAYER " + json.dumps(dict(stage=stage, source=SOURCE, host=current, run=RUN,
+                  job=job["id"], attempt=job["run_attempt"], asset=asset["id"], digest=asset["digest"], size=asset["size_in_bytes"]), sort_keys=True), flush=True)
+
+
+          if __name__ == "__main__":
+              restore(sys.argv[1])
+          PV217_RESTORE
       - id: release_seed
         name: Restore the selected Release build seeds
         if: steps.entry.outputs.hit == 'true'
@@ -280,6 +378,16 @@ jobs:
           verification-history-anchor: ${{ contains(fromJSON('["none","partial"]'), env.SHARD_HANDOFF) && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR || '' }}
           checkpoint-run: ${{ inputs.checkpoint_run || '' }}
           checkpoint-seconds: ${{ contains(fromJSON('["none","partial"]'), env.SHARD_HANDOFF) && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != '' && env.CHECKPOINT_SECONDS || '0' }}
+      - name: Verify the signed-layer handoff and native no-build check
+        if: env.PV217_SIGNED_PUBLISHER == 'true'
+        shell: bash
+        env:
+          PREPARED: ${{ steps.release_seed.outputs.cache-prepared }}
+        run: |
+          set -euo pipefail
+          [[ "$PREPARED" == true && -s "$PV217_LAKE_ROUTES" ]]
+          awk '$1 != "no-build" || $2 < 5 {bad=1} END {exit (bad || NR == 0)}' "$PV217_LAKE_ROUTES"
+          sed 's/^/PV217_PUBLISH_LAKE_ROUTE /' "$PV217_LAKE_ROUTES"
       - name: Compile missing Release artifacts
         if: steps.entry.outputs.hit == 'true' && steps.release_seed.outputs.cache-prepared != 'true'
         env:
