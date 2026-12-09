@@ -15,6 +15,32 @@ internal sealed class FockMajoranaCarrierDocument : IScribeDocumentDefinition
             Paragraph(Text("Natural subtraction is truncated at zero. All other divisions are in Real or Complex. Scalar casts retain their target type. Matrix products are operator products, and Matrix.conjTranspose is conjugate transpose. Subtype.val is the value of a density; Equiv.symm applied to CStarMatrix.ofMatrix recovers its ordinary matrix. Assignment N is the occupation basis Fin N → Bool. Implicit Lean mode and dimension arguments may be displayed explicitly. Bracketed Fintype, DecidableEq and Nonempty assumptions are anonymous instance arguments.")),
             Node("majorana", "The two Majoranas of a mode", MajoranaDefinition(),
                 "From the creation and annihilation operators we define Hermitian Majorana operators by [page 4, equation (11)]: γ₂ⱼ₋₁ = cⱼ + cⱼ†, γ₂ⱼ = i(cⱼ − cⱼ†), j = 1, …, m. Here b=false denotes the first operator and b=true the second. The carrier uses N modes in the fixed increasing order.", DescribeRole.Definition),
+            Paragraph(Text(
+                "The even Majorana bilinears provide covariance coordinates for Gaussian "
+                + "state reconstruction. Rubin's highest-weight measurement recovers these "
+                + "coordinates without bias when its outcomes include the Weyl correction. "
+                + "For number-conserving Gaussian inputs, dual RSK identifies the "
+                + "highest-weight distribution of a block with the shape of a Bernoulli "
+                + "matrix. A chain count bounds the block Fisher information. For m modes "
+                + "and measurements on at most k fresh copies per round, a local inverse "
+                + "trace-distance estimate gives a sample lower bound of order "
+                + "m³ / (ε² min(k, √((1 + mc)k), m)) when the covariance gap satisfies "
+                + "0 < c ≤ 1/2 and ε is at most an absolute constant divided by √(1 + mc). "
+                + "The Gaussian block-tomography Library entry gives the analytic proof and its scope.")),
+            Paragraph(Text(
+                "For cold Gaussian states with pairing, a constant-accuracy covariance "
+                + "estimate selects a pure Gaussian reference with vacuum probability "
+                + "bounded below when the sum of the canonical occupations is bounded. "
+                + "The vacuum-to-two-particle column and the one-particle block recover "
+                + "the two-form and positive operator in an exterior-power reconstruction. "
+                + "The resulting trace-distance sample order is m³ / (ε² min(√k, m)) "
+                + "on this class when it contains the cold number-conserving hard family.")),
+            Paragraph(Text(
+                "If the canonical occupations lie in [p, Cp] for fixed C, with "
+                + "1/m ≤ p ≤ 1/(4C), a phase rotation and balanced mixing on pairs of "
+                + "copies remove the pairing in an estimated frame. Local one-particle "
+                + "readouts on disjoint mode groups then give a trace-distance sample "
+                + "upper bound of order m³ / (ε² min(√k, 1/p)).")),
             Node("numberParity", "Number parity as an operator power", ParityDefinition(),
                 "“The number operator and parity operator are given by” [printed page 3]: N̂ = ∑ⱼ₌₁ᵐ cⱼ†cⱼ, P = (−1)^N̂. The operator-power convention is P = exp(iπN̂). Its diagonal form follows from the occupation-factor calculation of the number operator.", DescribeRole.Definition),
             Node("numberOperator", "Number operator", NumberOperatorDefinition(),

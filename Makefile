@@ -97,6 +97,7 @@ endif
 endif
 
 report_prepare_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/report-prepare-workspace/mise.toml),$(wildcard Meta/report-prepare/mise.toml)))
+scoped_prepare_workspace := $(and $(strip $(LEAN_TARGETS)),$(wildcard Meta/report-prepare-workspace/mise.toml),$(wildcard Meta/report-prepare/mise.toml))
 report_workspace := $(if $(strip $(STRATALINT_REPORT_FACT_SELECTION))$(wildcard Meta/tools-release.json),,$(wildcard Meta/scoped-report-workspace/mise.toml))
 protected_report_inspector := $(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(wildcard Meta/protected-report-inspector/mise.toml),$(wildcard Meta/scoped-report-workspace/mise.toml))
 protected_report_workspace := $(if $(wildcard Meta/tools-release.json),,$(protected_report_inspector))
@@ -104,7 +105,7 @@ current_admission := $(wildcard Meta/current-admission/mise.toml)
 standalone_test := $(if $(wildcard Meta/tools-release.json),,$(current_admission))
 frozen_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/frozen-refresh-workspace/mise.toml),$(wildcard Meta/frozen-membership/mise.toml)))
 deposit_workspace := $(and $(report_workspace),$(report_prepare_workspace),$(wildcard Meta/lean-deposit-standalone/mise.toml),$(wildcard Meta/frozen-membership/mise.toml))
-$(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(or $(report_workspace),$(protected_report_workspace)),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) $(if $(deposit_workspace),deposit deposit-uncovered) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+$(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(or $(scoped_prepare_workspace),$(report_prepare_workspace)),lean-report-prepare) $(if $(or $(report_workspace),$(protected_report_workspace)),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) $(if $(deposit_workspace),deposit deposit-uncovered) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
@@ -354,7 +355,7 @@ lean-report-prepare: export STRATALINT_LEAN_SCOPE_SELECTOR := trureturing-scoped
 endif
 lean-report-prepare: export SCOPED_PREPARE_ROOTS := $(value LEAN_TARGETS)
 lean-report-prepare: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
-ifneq ($(report_prepare_workspace),)
+ifneq ($(or $(scoped_prepare_workspace),$(report_prepare_workspace)),)
 	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/report-prepare-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  $(prepare_runner) "$$workspace" --host-root "$(CURDIR)" $(if $(strip $(LEAN_TARGETS)),prepare "$$SCOPED_PREPARE_ROOTS",prepare-full)
 else
@@ -627,13 +628,16 @@ worktree-clean: override WORKTREE_CLEAN_BASE := $(value BASE)
 worktree-remove: override WORKTREE_REMOVE_NAMES := $(value NAMES)
 
 ifeq ($(WORKTREE_CLEANUP),legacy)
-worktree-clean: | install-tools
-worktree_sweep = /bin/bash tools/scripts/clean-lanes.sh --base "$$WORKTREE_CLEAN_BASE" --lanes-only --force
 worktree_remove = primary="$(CURDIR)"; if IFS= read -r -d '' entry < <(git worktree list --porcelain -z) && [[ "$$entry" == "worktree "* ]]; then primary=$${entry:9}; fi; \
       trap '$(MAKE) --no-print-directory -C "$$primary" worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
       Darwin/arm64|Linux/x86_64) profile=Meta/worktree-remove/legacy; tool=http:chrono-worktree ;; \
       *) profile=Meta/worktree-remove/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
     esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree remove-named --legacy --host-root . --names "$$WORKTREE_REMOVE_NAMES" $(if $(filter command line,$(origin FORCE)),$(if $(filter 1,$(value FORCE)),$(if $(word 2,$(value FORCE)),,--force),)) --summary
+worktree_sweep = primary="$(CURDIR)"; if IFS= read -r -d '' entry < <(git worktree list --porcelain -z) && [[ "$$entry" == "worktree "* ]]; then primary=$${entry:9}; fi; \
+      trap '$(MAKE) --no-print-directory -C "$$primary" worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \
+      Darwin/arm64|Linux/x86_64) profile=Meta/worktree-sweep/legacy; tool=http:chrono-worktree ;; \
+      *) profile=Meta/worktree-sweep/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+    esac; MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree sweep-expired --legacy --host-root . --base refs/remotes/origin/dev --report-base "$$WORKTREE_CLEAN_BASE" --summary
 else
 worktree_sweep = mise exec http:chrono-worktree -- chrono-worktree sweep-expired --host-root . --base "$$WORKTREE_CLEAN_BASE" --summary
 worktree_remove = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; case "$$(uname -s)/$$(uname -m)" in \

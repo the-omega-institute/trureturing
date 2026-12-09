@@ -414,6 +414,10 @@ Other ignored files keep the checkout in place. With `WORKTREE_CLEANUP=legacy`,
 `make worktree-remove` removes the named registrations, including dirty and
 Git-locked checkouts. Branch refs survive removal. Set `FORCE=1` to remove
 the 1,800-second Git deletion deadline.
+With `WORKTREE_CLEANUP=legacy`, `make worktree-clean` removes linked
+checkouts whose registered HEAD is older than six hours, including dirty and
+Git-locked checkouts. It resolves `refs/remotes/origin/dev` and reports `BASE`
+as a label. Branch refs survive removal.
 
 Install or refresh this clone's worker with `make worktree-maintenance-install`.
 The release supplies macOS arm64 and Linux x86-64 workers. The installer

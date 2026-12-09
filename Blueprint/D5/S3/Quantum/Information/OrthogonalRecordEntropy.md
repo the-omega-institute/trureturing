@@ -30,6 +30,10 @@ $$\operatorname{S}\left(\operatorname{recordState}\left(p, \rho\right)\right) = 
 
 For arbitrary fragment densities rho_i, the whole states |i><i| tensor rho_i are pairwise orthogonal because the pointer states are orthogonal. Thus the record entropy is H(p) plus sum_i p_i S(rho_i), without requiring orthogonality of the fragment states. Zero weights and singular fragment states are included.
 
+For a low-energy projection, the two sectors are orthogonal on the measured system. Their side-information marginals can coincide. With discarded weight q and sector marginal entropies Sₗ and Sₕ, the largest conditional entropy error over joint states with those sector marginals is h(q) + q(Sₗ + Sₕ). Purifying the low sector and taking the high sector independent of the same side-information marginal gives equality. The Library entry for Tu and colleagues gives the analytic energy-constrained optimization and its scope.
+
+A memory of dimension r restricts the Schmidt rank in each pure discarded branch to r. Its maximum entropy per unit of energy is the Gibbs parameter at which the partition sum of the first r discarded levels equals one. This controls the negative signed conditional entropy error up to terms from the sector flag and the retained sector. The energy spectrum and the memory dimension are specified separately from the sector observation.
+
 **Theorem 1.3 (The fragment carries all pointer information).**
 
 $$\operatorname{Orthogonal}\left(\rho\right) \Rightarrow \operatorname{quantumMutualInformation}\left(\operatorname{recordState}\left(p, \rho\right)\right) = \operatorname{H}\left(p\right)$$
