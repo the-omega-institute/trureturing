@@ -35,3 +35,11 @@ nonnegative integral weights. [Lemma 2.5](https://arxiv.org/html/2612.13314v1#S2
 
 Conjecture 6.3 independently asserts real-rootedness for every integral
 polymatroid. [Conjecture 6.3](https://arxiv.org/html/2612.13314v1#S6.Thmlemma3)
+
+## Verified locator
+
+<https://doi.org/10.48550/arXiv.2612.13314> · <https://arxiv.org/abs/2612.13314v1>
+
+[§2.1, Lemma 2.1](https://arxiv.org/html/2612.13314v1#S2.Thmlemma1),
+[§2.2, Equation (10), Definition 2.3, and Lemma 2.5](https://arxiv.org/html/2612.13314v1#S2.SS2),
+and [§6, Conjectures 6.1 and 6.3](https://arxiv.org/html/2612.13314v1#S6).
