@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/OctantLaunchCatalogue.checksEndp
 
 *Commentary.*
 
-In each fibre of the endpoint key, a departing pivot excludes itself. It also excludes its reflection when the reflection is a distinct member of the same fibre. A reflection that changes the endpoint key may leave the catalogue. These rows form a disjoint partition of the ordered pairs.
+In each fibre of the endpoint key, a departing pivot excludes itself. It also excludes its reflection when the reflection is a distinct member of the same fibre. Membership in that row determines whether there is a second exclusion. These rows form a disjoint partition of the ordered pairs.
 
 Reversing an eligible pair swaps its unequal endpoints. A linear order on the pivots selects exactly one of the two orientations.
 
