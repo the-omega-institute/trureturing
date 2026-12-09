@@ -68,7 +68,7 @@ jobs:
       (github.ref_protected && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests') &&
        ((contains(fromJSON('["auto","release","parallel"]'), inputs.mode) && needs.parallel-compile.result == 'success' &&
          (inputs.mode == 'auto' || needs.parallel-compile.outputs.seed == inputs.mode)) ||
-        (!contains(fromJSON('["auto","release","parallel","compile-only"]'), inputs.mode) && vars.LEAN_CACHE_SHARDS_REF == github.ref_name && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != '')))
+        (!contains(fromJSON('["auto","release","parallel","compile-only"]'), inputs.mode) && (vars.LEAN_CACHE_SHARDS_REF == github.ref_name && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != '' || (inputs.mode == 'none' && inputs.volume_test_id != '')))))
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     outputs:
@@ -272,9 +272,23 @@ jobs:
         run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
       - if: steps.entry.outputs.hit == 'true' && (steps.source_tools.outputs.issuer_route == 'historical' && steps.source_tools.outputs.startup_route == 'pinned')
         run: bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh register
+      - name: Install the pinned dependency key reader
+        if: steps.entry.outputs.hit == 'true'
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/analysis-cache-keys
+          install_args: http:chrono-cache http:trureturing-dependency-cache
+          cache: false
+          env: false
       - if: steps.entry.outputs.hit == 'true'
         id: keys
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+        run: |
+          mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
       - id: elan
         if: steps.entry.outputs.hit == 'true' && steps.keys.outputs.elan_key != ''
         continue-on-error: true
@@ -305,6 +319,19 @@ jobs:
           verification-history-anchor: ${{ contains(fromJSON('["none","partial"]'), env.SHARD_HANDOFF) && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR || '' }}
           checkpoint-run: ${{ inputs.checkpoint_run || '' }}
           checkpoint-seconds: ${{ contains(fromJSON('["none","partial"]'), env.SHARD_HANDOFF) && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != '' && env.CHECKPOINT_SECONDS || '0' }}
+      - name: Verify the selected compiler startup
+        if: steps.entry.outputs.hit == 'true'
+        shell: bash
+        run: |
+          test ! -e Meta/tools-release.json
+          test ! -e tools/.release-sha256
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh register
+          export MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1
+          mise -C Meta/sparse-compiler-handoff install http:trureturing-compiler-cache
+          runtime="$(mise -C Meta/compiler-release-startup which trureturing-compiled-judge-runtime --tool http:trureturing-compiled-judge-runtime)"
+          compiler="$(mise -C Meta/sparse-compiler-handoff which trureturing-compiler-publication --tool http:trureturing-compiler-cache)"
+          printf 'PROTECTED_EXECUTABLES %s %s %s\n' "$GITHUB_SHA" "$(sha256sum "$runtime" | cut -d ' ' -f 1)" "$(sha256sum "$compiler" | cut -d ' ' -f 1)"
       - name: Compile missing Release artifacts
         if: steps.entry.outputs.hit == 'true' && steps.release_seed.outputs.cache-prepared != 'true' && env.TRURETURING_RELEASE_COMPILER_PROFILE == ''
         env:
@@ -319,6 +346,14 @@ jobs:
           LEAN_CACHE_INDEXED: '1'
           LEAN_CACHE_MODE: verification
         run: bash .github/actions/lean-compile-layer/measure.sh --compile bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh prepare "$LEAN_CACHE_MODE"
+      - name: Record the compiled protected startup witness
+        if: steps.entry.outputs.hit == 'true'
+        run: |
+          witness=.lake/build/lib/lean/D5/S0/Tower/GoldenGapWord.olean
+          test -s "$witness"
+          test ! -e tools/.release-sha256
+          runtime="$(mise -C Meta/compiler-release-startup which trureturing-compiled-judge-runtime --tool http:trureturing-compiled-judge-runtime)"
+          printf 'PROTECTED_STARTUP %s %s %s\n' "$GITHUB_SHA" "$(sha256sum "$runtime" | cut -d ' ' -f 1)" "$(sha256sum "$witness" | cut -d ' ' -f 1)"
       - id: publish
         if: steps.entry.outputs.hit == 'true'
         name: Publish and restore an isolated verification snapshot
@@ -415,8 +450,8 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
+      - name: Register the selected source
+        run: bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh register
       - name: Install the pinned Lean toolchain installer and Elan
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -452,21 +487,28 @@ jobs:
         with:
           version: '2026.11.12'
           sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
-          install_args: 'http:trureturing-compiler-cache http:chrono-cache'
+          working_directory: Meta/verification-indexed-runtime
+          install_args: http:trureturing-compiler-cache
+          env: false
           cache: false
       - name: Restore from Release assets
         run: |
           test ! -e .lake/build
+          targets=()
           if [[ "$RESTORE" == scoped ]]; then
-            export LEAN_CACHE_TARGETS=D5.S0.Tower.GoldenGapWord
+            targets+=(D5.S0.Tower.GoldenGapWord)
           fi
-          env -u GITHUB_ACTIONS -u ACTIONS_RUNTIME_TOKEN -u ACTIONS_CACHE_URL -u ACTIONS_RESULTS_URL \
-            make lean-cache-from-github-without-mathlib
+          MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
+            mise -C Meta/verification-indexed-runtime exec http:trureturing-compiler-cache -- \
+            /usr/bin/env -u GITHUB_ACTIONS -u ACTIONS_RUNTIME_TOKEN -u ACTIONS_CACHE_URL -u ACTIONS_RESULTS_URL \
+              -C "$GITHUB_WORKSPACE" trureturing-compiler-publication restore-verified-indexed \
+              "$GITHUB_WORKSPACE" "$LEAN_CACHE_TAG" "$LEAN_CACHE_SOURCE_COMMIT" "${targets[@]}"
           test -s .lake/build/lib/lean/D5/S0/Tower/GoldenGapWord.olean
           test ! -e .lake/build/stratalint/raw-lean-report.json
           shopt -s nullglob dotglob
           reports=(.lake/build/lean-inspector/modules/*)
           (( ${#reports[@]} == 0 ))
+          printf 'VERIFICATION_OLEAN %s %s\n' "$RESTORE" "$(sha256sum .lake/build/lib/lean/D5/S0/Tower/GoldenGapWord.olean | cut -d ' ' -f 1)"
 
   cache-shards:
     name: Check scoped Lean cache recovery and cold fallback
