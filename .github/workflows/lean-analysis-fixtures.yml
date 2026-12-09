@@ -21,6 +21,13 @@ on:
           - report-resource-probe
           - delegated-resource-probe
         default: fixtures
+      fixture_source:
+        description: Reviewed retired source to build and measure
+        type: choice
+        required: true
+        options:
+          - 897a83ae5117d4c52abbb7b7a4f9929c6fa03cbf
+          - bbf0c6fc348cc5e3dbba7226132a160c1ac2c0aa
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
         type: string
@@ -83,6 +90,8 @@ jobs:
 
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
+    env:
+      VERIFIED_FIXTURE_SOURCE: ${{ inputs.fixture_source }}
     if: >-
       inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
@@ -105,7 +114,7 @@ jobs:
         id: checkout-publish
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.fixture_source }}
           fetch-depth: 1
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -129,8 +138,10 @@ jobs:
         if: steps.checkout-publish.outcome == 'success'
         shell: bash
         run: |
+          test "$(git rev-parse HEAD)" = "$VERIFIED_FIXTURE_SOURCE"
+          test ! -e Meta/tools-release.json
           mise -C Meta/selected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-selected-job \
-            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" '' >> "$GITHUB_OUTPUT"
+            "$GITHUB_EVENT_NAME" "$VERIFIED_FIXTURE_SOURCE" '' >> "$GITHUB_OUTPUT"
 
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
