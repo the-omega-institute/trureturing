@@ -12,7 +12,7 @@ Lean statement: `D5/S3/Geometry/Lorentz/WorldlineProperTimeMoments.properTime_mo
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* The Omega Institute (2026). *Quantum Geometry: Proper time from segments*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/33cc29623a4fa40d16ca479cb862b905d5ccecc9/books/quantum-geometry/en/ch17-lorentz-geometry.md#sec-proper-time-segments>.
+*Acknowledgement.* The Omega Institute (2026). *Quantum Geometry: Proper time from segments*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/33cc29623a4fa40d16ca479cb862b905d5ccecc9/books/quantum-geometry/en/ch17-lorentz-geometry.md#174-worldline-segments-and-proper-time-sec-proper-time-segments>.
 
 *Acknowledgement.* Michael Kunzinger; Clemens Sämann (2018). *Lorentzian length spaces*. DOI: [10.1007/s10455-018-9633-1](https://doi.org/10.1007/s10455-018-9633-1). URL: <https://link.springer.com/article/10.1007/s10455-018-9633-1>.
 

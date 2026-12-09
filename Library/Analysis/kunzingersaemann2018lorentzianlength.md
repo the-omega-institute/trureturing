@@ -16,9 +16,9 @@ triage: anchor
 
 ## Verified locator
 
-[Publisher version and DOI](https://link.springer.com/article/10.1007/s10455-018-9633-1) · [arXiv:1711.08990](https://arxiv.org/abs/1711.08990)
+[DOI 10.1007/s10455-018-9633-1](https://doi.org/10.1007/s10455-018-9633-1) · [Publisher version](https://link.springer.com/article/10.1007/s10455-018-9633-1) · [arXiv:1711.08990](https://arxiv.org/abs/1711.08990)
 
-In §2.3, Definition 2.8 and Eq. (1) give the time separation and causal reverse triangle inequality. Example 2.11 relates this definition to classical spacetime time separation. In §2.4, Definition 2.24 and Eq. (2) define causal curve length, and Lemma 2.25 gives additivity over restrictions.
+In §2.3, Definition 2.8 and Eq. (1) give the time separation and causal reverse triangle inequality. Example 2.11 relates this definition to classical spacetime time separation. In §2.5, Definition 2.24 and Eq. (2) define causal curve length, and Lemma 2.25 gives additivity over restrictions.
 
 ## Mathematical scope
 
