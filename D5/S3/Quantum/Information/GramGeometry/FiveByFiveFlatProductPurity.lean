@@ -4,7 +4,7 @@
    mirror-E: none(waiver:kernel-checked-matrix-proof)
    anchors: []
    utility: none
-   digest: A spectral upper bound and octonion compression determine the exact maximum five-by-five real flat product purity. -/
+   digest: A spectral bound and octonion compression determine the maximum five-by-five real flat product purity and its equality spectrum. -/
 
 import D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RealCompositionCompression
 import D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
@@ -42,29 +42,27 @@ private theorem partial_summation (a b : ℕ → ℝ) (n : ℕ) :
     rw [sum_range_succ _ (n + 1), ih, sum_range_succ _ n, prefixSum_succ a (n + 1)]
     ring
 
-/-- Among two decreasing spectra with equal total, a larger sequence of
-prefixSum sums gives a larger square sum. -/
-private theorem sum_sq_le_of_prefix {n : ℕ} {x y : ℕ → ℝ}
-    (hx : ∀ i < n, x (i + 1) ≤ x i) (hy : ∀ i < n, y (i + 1) ≤ y i)
+private theorem squared_distance_add_energy_le_of_prefix {n : ℕ} {x y : ℕ → ℝ}
+    (hx : ∀ i < n, x (i + 1) ≤ x i)
     (hpre : ∀ i ≤ n, prefixSum x i ≤ prefixSum y i)
     (htrace : prefixSum x (n + 1) = prefixSum y (n + 1)) :
-    (∑ i ∈ range (n + 1), x i ^ 2) ≤ ∑ i ∈ range (n + 1), y i ^ 2 := by
-  have h := partial_summation (fun i => y i - x i) (fun i => y i + x i) n
+    (∑ i ∈ range (n + 1), (y i - x i) ^ 2) + (∑ i ∈ range (n + 1), x i ^ 2) ≤
+      ∑ i ∈ range (n + 1), y i ^ 2 := by
+  have h := partial_summation (fun i => y i - x i) x n
   rw [prefix_sub, htrace, sub_self, zero_mul, zero_add] at h
-  have hnonneg := calc
-    0 ≤ ∑ i ∈ range n, prefixSum (fun i => y i - x i) (i + 1) *
-        ((y i + x i) - (y (i + 1) + x (i + 1))) := by
-      apply sum_nonneg
-      intro i hi
+  have hn : 0 ≤ (∑ i ∈ range (n + 1), (y i - x i) * x i) := by
+    rw [h]
+    exact sum_nonneg fun i hi => by
       have hin := mem_range.mp hi
       rw [prefix_sub]
-      exact mul_nonneg (sub_nonneg.mpr (hpre (i + 1) hin)) (sub_nonneg.mpr (add_le_add (hy i hin) (hx i hin)))
-    _ = ∑ i ∈ range (n + 1), (y i - x i) * (y i + x i) := h.symm
-  have heq : ∀ i, (y i - x i) * (y i + x i) = y i ^ 2 - x i ^ 2 := by
-    intro i
+      exact mul_nonneg (sub_nonneg.mpr (hpre (i + 1) hin)) (sub_nonneg.mpr (hx i hin))
+  have hs : ∑ i ∈ range (n + 1), ((y i - x i) ^ 2 + x i ^ 2 + 2 * ((y i - x i) * x i)) =
+      ∑ i ∈ range (n + 1), y i ^ 2 := by
+    apply sum_congr rfl
+    intro i _
     ring
-  simp only [heq, sum_sub_distrib] at hnonneg
-  exact sub_nonneg.mp hnonneg
+  rw [sum_add_distrib, sum_add_distrib, ← mul_sum] at hs
+  linarith only [hn, hs]
 
 private theorem sum_tail_zero (f : ℕ → ℝ) {cut n : ℕ}
     (h : ∀ i, cut ≤ i → f i = 0) (hn : cut ≤ n) :
@@ -90,17 +88,13 @@ private theorem compare_with_short_list (x : ℕ → ℝ) (v : List ℝ)
     (hLen : v.length ≤ 9)
     (hdec : ∀ i < 24, x (i+1) ≤ x i)
     (hx : ∀ i < 25, 0 ≤ x i) (htrace : prefixSum x 25 = 25)
-    (hvdec : ∀ i ≤ 8, paddedSpectrum v (i+1) ≤ paddedSpectrum v i)
     (hvtrace : prefixSum (paddedSpectrum v) 9 = 25)
     (hpre : ∀ i ≤ 8, prefixSum x i ≤ prefixSum (paddedSpectrum v) i) :
-    (∑ i ∈ range 25, x i ^ 2) ≤ prefixSum (fun i => paddedSpectrum v i ^ 2) 9 := by
+    (∑ i ∈ range 25, (paddedSpectrum v i - x i) ^ 2) + (∑ i ∈ range 25, x i ^ 2) ≤
+      prefixSum (fun i => paddedSpectrum v i ^ 2) 9 := by
   have hv (k : ℕ) (hk : 9 ≤ k) : prefixSum (paddedSpectrum v) k = 25 :=
     (sum_tail_zero _ (padded_zero v hLen) hk).trans hvtrace
-  have h := sum_sq_le_of_prefix (n := 24) (x := x) (y := paddedSpectrum v) hdec
-    (fun i _ => by
-      by_cases hi : i ≤ 8
-      · exact hvdec i hi
-      · rw [padded_zero v hLen i (by omega), padded_zero v hLen (i+1) (by omega)])
+  have h := squared_distance_add_energy_le_of_prefix (n := 24) (x := x) (y := paddedSpectrum v) hdec
     (fun i hi => by
       by_cases hk : i ≤ 8
       · exact hpre i hk
@@ -128,9 +122,10 @@ private theorem square_sum_le_majorizer (x : ℕ → ℝ) (a b : ℝ)
     (hdec : ∀ i < 24, x (i+1) ≤ x i) (hx : ∀ i < 25, 0 ≤ x i)
     (hsum : prefixSum x 25 = 25) (hfirst : x 0 ≤ a) (hsecond : x 1 ≤ 4)
     (hfifth : x 4 ≤ b) (h6 : prefixSum x 6 ≤ 22) (h7 : prefixSum x 7 ≤ 23)
-    (ha₄ : 4 ≤ a) (ha₅ : a ≤ 5) (hb₃ : 3 ≤ b) (hb₄ : b ≤ 4)
+    (ha₅ : a ≤ 5) (hb₄ : b ≤ 4)
     (t : ℝ) (ht : t = max 1 (min 2 (x 6))) :
-    (∑ i ∈ range 25, x i ^ 2) ≤
+    (∑ i ∈ range 25, (paddedSpectrum (majorizer a b t) i - x i) ^ 2) +
+      (∑ i ∈ range 25, x i ^ 2) ≤
       a^2 + 48 + (min b (11-a-2*t))^2 +
         (11-a-t-min b (11-a-2*t))^2 + 2*t^2 + (2-t)^2 := by
   have ht₁ : 1 ≤ t := by rw [ht]; exact le_max_left _ _
@@ -171,24 +166,10 @@ private theorem square_sum_le_majorizer (x : ℕ → ℝ) (a b : ℝ)
     · have hxt : x 6 ≤ t := by rw [ht, min_eq_right (le_of_lt (lt_of_not_ge h))]; exact le_max_right _ _
       rw [prefixSum_succ x 7]
       linarith only [h7,h7dec,hxt]
-  have hf₁ : t ≤ min b (11-a-2*t) := by
-    apply le_min <;> linarith only [ha₅,hb₃,ht₂]
-  have hf₂ : t ≤ 11-a-t-min b (11-a-2*t) := by
-    have h := min_le_right b (11-a-2*t)
-    linarith only [h]
-  have hf₃ : 11-a-t-min b (11-a-2*t) ≤ min b (11-a-2*t) := by
-    rcases le_total b (11-a-2*t) with h | h
-    · rw [min_eq_left h]
-      linarith only [ha₄,hb₃,ht₁]
-    · rw [min_eq_right h]
-      linarith only [hf₁.trans (min_le_right b (11-a-2*t))]
   rw [← energy_majorizer]
   refine compare_with_short_list x (majorizer a b t) (by simp [majorizer]) hdec hx hsum
-    (fun i hi => ?_) (by norm_num [prefixSum, sum_range_succ, paddedSpectrum, majorizer]; ring)
+    (by norm_num [prefixSum, sum_range_succ, paddedSpectrum, majorizer]; ring)
     (fun i hi => ?_)
-  · interval_cases i <;> norm_num only [paddedSpectrum, majorizer, List.getElem?_cons_zero,
-      List.getElem?_cons_succ, List.getElem?_nil, Option.getD_some, Option.getD_none]
-    all_goals first | assumption | linarith only [ht₁,ht₂] | exact (min_le_left _ _).trans hb₄
   · interval_cases i
     · simp [prefixSum]
     · simpa [prefixSum, sum_range_succ, paddedSpectrum, majorizer] using hfirst
@@ -241,12 +222,14 @@ private theorem far_energy (t : ℝ) (ht₁ : 1 ≤ t) (ht₂ : t ≤ 2) :
 
 /-- Global raw purity 89 follows from the sharper fifth eigenvalue bound,
 together with the leading and two tail estimates. -/
-private theorem five_by_five_square_sum_le_89 (x : ℕ → ℝ)
+private theorem five_by_five_square_sum_and_equality (x : ℕ → ℝ)
     (hdec : ∀ i < 24, x (i+1) ≤ x i) (hx : ∀ i < 25, 0 ≤ x i)
     (hsum : ∑ i ∈ range 25, x i = 25) (hfirst : x 0 ≤ 5) (hsecond : x 1 ≤ 4)
     (h6 : ∑ i ∈ range 6, x i ≤ 22) (h7 : ∑ i ∈ range 7, x i ≤ 23)
     (hfifth : 4 ≤ x 0 → x 4 ≤ 4 - 2*Real.sqrt (1-(5-x 0))) :
-    (∑ i ∈ range 25, x i ^ 2) ≤ 89 := by
+    (∑ i ∈ range 25, x i ^ 2) ≤ 89 ∧
+      ((∑ i ∈ range 25, x i ^ 2) = 89 →
+        ∀ i < 25, x i = paddedSpectrum [5, 4, 4, 4, 2, 2, 2, 2] i) := by
   let t := max 1 (min 2 (x 6))
   have ht₁ : 1 ≤ t := le_max_left _ _
   have ht₂ : t ≤ 2 := by dsimp [t]; rw [max_le_iff]; norm_num
@@ -256,13 +239,40 @@ private theorem five_by_five_square_sum_le_89 (x : ℕ → ℝ)
     have hcap : x 4 ≤ 3 := by
       have h := hfifth (by linarith only [hfirst'])
       linarith only [h,hδ]
-    exact (square_sum_le_majorizer x 5 3 hdec hx hsum hfirst hsecond hcap h6 h7
-      (by norm_num) le_rfl le_rfl (by norm_num) t rfl).trans (near_energy t ht₁ ht₂)
+    have h := (square_sum_le_majorizer x 5 3 hdec hx hsum hfirst hsecond hcap h6 h7
+      le_rfl (by norm_num) t rfl).trans (near_energy t ht₁ ht₂)
+    have hdist : 0 ≤ ∑ i ∈ range 25, (paddedSpectrum (majorizer 5 3 t) i - x i) ^ 2 :=
+      sum_nonneg fun _ _ => sq_nonneg _
+    refine ⟨by linarith only [h, hdist], ?_⟩
+    intro heq
+    have hz : (∑ i ∈ range 25, (paddedSpectrum (majorizer 5 3 t) i - x i) ^ 2) = 0 := by
+      linarith only [h, hdist, heq]
+    have hp (i : ℕ) (hi : i < 25) : x i = paddedSpectrum (majorizer 5 3 t) i := by
+      have hs := (Finset.sum_eq_zero_iff_of_nonneg (fun i _ =>
+        sq_nonneg (paddedSpectrum (majorizer 5 3 t) i - x i))).mp hz i (mem_range.mpr hi)
+      exact (sub_eq_zero.mp ((sq_eq_zero_iff).mp hs)).symm
+    have hx₀ : x 0 = 5 := by simpa [paddedSpectrum, majorizer] using hp 0 (by decide)
+    have hx₄ := hfifth (by rw [hx₀]; norm_num)
+    rw [hx₀] at hx₄
+    norm_num at hx₄
+    have ht : t = 2 := by
+      rw [hp 4 (by decide)] at hx₄
+      norm_num [paddedSpectrum, majorizer] at hx₄
+      linarith only [hx₄, ht₂]
+    intro i hi
+    rw [hp i hi, ht]
+    by_cases hsmall : i < 9
+    · interval_cases i <;> norm_num [paddedSpectrum, majorizer, min_def]
+    · have hge : 9 ≤ i := by omega
+      rw [padded_zero _ (by simp [majorizer]) i hge, padded_zero _ (by decide) i hge]
   · have hcap : x 4 ≤ 4 :=
       (hdec 3 (by decide)).trans ((hdec 2 (by decide)).trans ((hdec 1 (by decide)).trans hsecond))
-    exact (square_sum_le_majorizer x (17/4) 4 hdec hx hsum (le_of_lt (lt_of_not_ge hfirst'))
-      hsecond hcap h6 h7 (by norm_num) (by norm_num) (by norm_num) le_rfl t rfl).trans
-        ((far_energy t ht₁ ht₂).trans (by norm_num))
+    have h := (square_sum_le_majorizer x (17/4) 4 hdec hx hsum (le_of_lt (lt_of_not_ge hfirst'))
+      hsecond hcap h6 h7 (by norm_num) le_rfl t rfl).trans
+        (far_energy t ht₁ ht₂)
+    have hdist : 0 ≤ ∑ i ∈ range 25, (paddedSpectrum (majorizer (17/4) 4 t) i - x i) ^ 2 :=
+      sum_nonneg fun _ _ => sq_nonneg _
+    exact ⟨by linarith only [h, hdist], fun heq => by linarith only [h, hdist, heq]⟩
 
 open D5.S3.Quantum.Foundation.FlatRealCompositionGram
   (productVector normalized_gram_density_iff)
@@ -289,13 +299,39 @@ private theorem analytic_covariance_bounds (G : Matrix Joint Joint ℝ)
     second_eigenvalue_le_four G hflat hC (by decide), h6, h7,
     fifth_eigenvalue_bound G hC (by decide) hflat⟩
 
+private theorem sum_ordered_eigenvalues (C : Matrix Joint Joint ℝ) (hC : C.IsHermitian)
+    (f : ℝ → ℝ) :
+    (∑ i : Fin 25, f (hC.eigenvalues₀ (Fin.cast card_joint.symm i))) =
+      ∑ i, f (hC.eigenvalues i) := by
+  let e : Fin (Fintype.card Joint) ≃ Joint := Fintype.equivOfCardEq (Fintype.card_fin _)
+  let e25 : Fin 25 ≃ Joint := (finCongr card_joint.symm).trans e
+  simpa only [e25, Equiv.trans_apply, Matrix.IsHermitian.eigenvalues, e,
+    Equiv.symm_apply_apply, finCongr_apply] using e25.sum_comp (fun i => f (hC.eigenvalues i))
+
+private theorem scaled_purity_eq_sum_raw_eigenvalue_sq
+    (B : Matrix Joint Joint ℝ) (hB : B.PosSemidef) :
+    625 * (B ^ 2).trace = ∑ i : Fin 25,
+      ((hB.smul (show (0 : ℝ) ≤ 25 by norm_num)).isHermitian.eigenvalues₀
+        (Fin.cast card_joint.symm i)) ^ 2 := by
+  let C := (25 : ℝ) • B
+  have hC : C.IsHermitian := (hB.smul (show (0 : ℝ) ≤ 25 by norm_num)).isHermitian
+  rw [sum_ordered_eigenvalues C hC (fun u => u ^ 2),
+    ← D5.S3.QuantumBounds.SpectralTracePrefix.trace_sq_eq_sum_eigenvalue_sq hC]
+  change 625 * (B ^ 2).trace = (((25 : ℝ) • B) ^ 2).trace
+  simp only [pow_two, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.trace_smul, smul_eq_mul]
+  norm_num
+
 /-- A positive semidefinite five-by-five flat product Gram has normalized
-purity at most 89/625 using the proved product-zero obstructions. -/
-private theorem normalized_flat_five_by_five_purity_le
+purity at most 89/625, with a fixed descending spectrum at equality. -/
+private theorem normalized_flat_five_by_five_purity_bound_and_equality
     (B : Matrix Joint Joint ℝ) (hB : B.PosSemidef)
     (hflat : ∀ x y, productVector x y ⬝ᵥ (B *ᵥ productVector x y) =
       (25 : ℝ)⁻¹ * ((x ⬝ᵥ x) * (y ⬝ᵥ y))) :
-    (B ^ 2).trace ≤ (89 : ℝ) / 625 := by
+    (B ^ 2).trace ≤ (89 : ℝ) / 625 ∧
+      ((B ^ 2).trace = (89 : ℝ) / 625 →
+        ∀ i : Fin 25,
+          (hB.smul (show (0 : ℝ) ≤ 25 by norm_num)).isHermitian.eigenvalues₀
+            (Fin.cast card_joint.symm i) = paddedSpectrum [5, 4, 4, 4, 2, 2, 2, 2] i) := by
   let C := (25 : ℝ) • B
   have hCpos : C.PosSemidef := hB.smul (by norm_num)
   let hC := hCpos.isHermitian
@@ -339,15 +375,13 @@ private theorem normalized_flat_five_by_five_purity_le
     have he := hxe (⟨i, hi⟩ : Fin 25)
     rw [he]
     exact hCpos.eigenvalues_nonneg _
-  have hsum_apply (f : ℝ → ℝ) :
-      (∑ i ∈ range 25, f (x i)) = ∑ i, f (hC.eigenvalues i) := by
-    rw [← Fin.sum_univ_eq_sum_range]
-    simp only [hxe]
-    exact Equiv.sum_comp e25 (fun i => f (hC.eigenvalues i))
   have hsum : (∑ i ∈ range 25, x i) = 25 := by
-    change (∑ i ∈ range 25, id (x i)) = 25
-    rw [hsum_apply id]
-    simpa only [id, RCLike.ofReal_real_eq_id, id_eq] using hC.trace_eq_sum_eigenvalues.symm.trans htrace
+    rw [← Fin.sum_univ_eq_sum_range]
+    simp only [hx _ (Fin.isLt _)]
+    rw [show (∑ i : Fin 25, hC.eigenvalues₀ (Fin.cast card_joint.symm i)) =
+        ∑ i, hC.eigenvalues i from sum_ordered_eigenvalues C hC id]
+    simpa only [RCLike.ofReal_real_eq_id, id_eq] using
+      hC.trace_eq_sum_eigenvalues.symm.trans htrace
   have hprefix {k : ℕ} (hk : k ≤ 25) :
       (∑ i ∈ range k, x i) =
         ∑ j : Fin k, hC.eigenvalues₀ (Fin.castLE (hk.trans_eq card_joint.symm) j) := by
@@ -360,20 +394,43 @@ private theorem normalized_flat_five_by_five_purity_le
     rw [hx 4 (by decide), hx 0 (by decide)]
     apply hfifth
     rwa [hx 0 (by decide)] at ha
-  have henergy := five_by_five_square_sum_le_89 x hdec hnon hsum
+  have henergy := five_by_five_square_sum_and_equality x hdec hnon hsum
     ((hx 0 (by decide)).trans_le hfirst) ((hx 1 (by decide)).trans_le hsecond)
     ((hprefix (by decide)).trans_le h6) ((hprefix (by decide)).trans_le h7) hf
-  have hspec :=
-    D5.S3.QuantumBounds.SpectralTracePrefix.trace_sq_eq_sum_eigenvalue_sq hC
-  have hraw : (C ^ 2).trace ≤ 89 := by
-    rw [hspec, ← hsum_apply (fun u => u ^ 2)]
-    exact henergy
-  change (((25 : ℝ) • B) ^ 2).trace ≤ 89 at hraw
-  rw [pow_two, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.trace_smul, smul_eq_mul,
-    ← pow_two] at hraw
-  norm_num at hraw
-  rw [pow_two]
-  linarith only [hraw]
+  have hraw := scaled_purity_eq_sum_raw_eigenvalue_sq B hB
+  have henergy_eq : 625 * (B ^ 2).trace = ∑ i ∈ range 25, x i ^ 2 := by
+    rw [← Fin.sum_univ_eq_sum_range]
+    simp only [hx _ (Fin.isLt _)]
+    exact hraw
+  refine ⟨by linarith only [henergy_eq, henergy.1], ?_⟩
+  intro he i
+  have hsum89 : (∑ j ∈ range 25, x j ^ 2) = 89 := by
+    linarith only [he, henergy_eq]
+  exact (hx i i.isLt).symm.trans (henergy.2 hsum89 _ i.isLt)
+
+/-- At equality, the descending eigenvalues of the raw matrix 25 B are fixed. -/
+theorem raw_spectrum_of_maximal_flat_purity
+    (B : Matrix (Fin 5 × Fin 5) (Fin 5 × Fin 5) ℝ) (hB : B.PosSemidef)
+    (hflat : ∀ x y, productVector x y ⬝ᵥ (B *ᵥ productVector x y) =
+      (25 : ℝ)⁻¹ * ((x ⬝ᵥ x) * (y ⬝ᵥ y)))
+    (he : (B ^ 2).trace = (89 : ℝ) / 625) (i : Fin 25) :
+    (hB.smul (show (0 : ℝ) ≤ 25 by norm_num)).isHermitian.eigenvalues₀
+      (Fin.cast (by decide : 25 = Fintype.card (Fin 5 × Fin 5)) i) =
+      (([5, 4, 4, 4, 2, 2, 2, 2] : List ℝ)[(i : ℕ)]?).getD 0 :=
+  (normalized_flat_five_by_five_purity_bound_and_equality B hB hflat).2 he i
+
+/-- The prescribed descending spectrum of `25 • B` gives purity `89/625`. -/
+theorem maximal_flat_purity_of_raw_spectrum
+    (B : Matrix (Fin 5 × Fin 5) (Fin 5 × Fin 5) ℝ) (hB : B.PosSemidef)
+    (hspec : ∀ i : Fin 25,
+      (hB.smul (show (0 : ℝ) ≤ 25 by norm_num)).isHermitian.eigenvalues₀
+        (Fin.cast (by decide : 25 = Fintype.card (Fin 5 × Fin 5)) i) =
+        (([5, 4, 4, 4, 2, 2, 2, 2] : List ℝ)[(i : ℕ)]?).getD 0) :
+    (B ^ 2).trace = (89 : ℝ) / 625 := by
+  have h := scaled_purity_eq_sum_raw_eigenvalue_sq B hB
+  simp only [hspec] at h
+  norm_num [Fin.sum_univ_succ] at h
+  linarith only [h]
 
 open D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RealCompositionCompression
   (Factor NormComposing compression sharp_compression_purity)
@@ -414,6 +471,6 @@ theorem sharp_normalized_flat_five_by_five_purity :
     obtain ⟨hpos, htrace, hflat⟩ := compression_is_flat_density G hG
     exact ⟨compression G, hpos, htrace, hflat, by simpa only [pow_two] using hpurity⟩
   · rintro q ⟨B, hB, _, hflat, rfl⟩
-    exact normalized_flat_five_by_five_purity_le B hB hflat
+    exact (normalized_flat_five_by_five_purity_bound_and_equality B hB hflat).1
 
 end D5.S3.Quantum.Information.GramGeometry.FiveByFiveFlatProductPurity

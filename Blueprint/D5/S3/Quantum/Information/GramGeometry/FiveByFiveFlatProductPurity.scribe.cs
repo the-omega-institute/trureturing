@@ -26,5 +26,34 @@ internal sealed class FiveByFiveFlatProductPurityDocument : IScribeDocumentDefin
                     "eigenvalues by 89. Restricting octonion multiplication to the first five " +
                     "basis vectors in each input realizes equality. Its nonzero raw spectrum " +
                     "is 5, 4, 4, 4, 2, 2, 2, 2."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("raw-spectrum-at-maximal-purity"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/Information/GramGeometry/FiveByFiveFlatProductPurity.raw_spectrum_of_maximal_flat_purity"),
+                H("Equality fixes the ordered spectrum"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "A real positive semidefinite matrix in the same flat-product fiber with " +
+                        "purity 89/625 has raw eigenvalues 5, 4, 4, 4, 2, 2, 2, 2 followed by " +
+                        "seventeen zeros. The raw matrix is 25 times the state. The statement " +
+                        "selects each entry in the nonincreasing order.")),
+                    Paragraph(Text(
+                        "Equality in the squared-sum comparison forces equality in the " +
+                        "spectral majorization bound. The leading and fifth-eigenvalue " +
+                        "constraints then identify the entire maximizing sequence."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("maximal-purity-from-raw-spectrum"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/Information/GramGeometry/FiveByFiveFlatProductPurity.maximal_flat_purity_of_raw_spectrum"),
+                H("The stated raw spectrum fixes the squared trace"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For a real positive semidefinite matrix, the same ordered spectrum " +
+                        "for its 25-fold scaling gives purity 89/625. The eight specified " +
+                        "eigenvalues have squared sum 89."))),
+                DescribeRole.Theorem))));
 }
