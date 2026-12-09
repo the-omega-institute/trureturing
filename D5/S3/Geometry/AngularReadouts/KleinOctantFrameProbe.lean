@@ -159,7 +159,7 @@ private theorem packet (a : File) (cert : Word) :
   rw [pairWords,length_pack]
   simp [prefixBits,pack,fileLength,StackParse.writeNat_eq,List.append_assoc]
 
-private theorem body_den (a : File) (cert : Word) (h : Fin a.second) :
+theorem body_den (a : File) (cert : Word) (h : Fin a.second) :
     (pairWords (pack a) cert)[dataStart a.first a.second+h.val]?=some (finTwoEquiv (den a h)) := by
   rw [packet,List.getElem?_append_right (by rw [prefix_length]; omega),prefix_length,Nat.add_sub_cancel_left]
   have inside : h.val<(List.ofFn a.data).length := by
