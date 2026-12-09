@@ -16,8 +16,8 @@ triage: anchor
 
 ## Verified locator
 
-arXiv:quant-ph/9707043v1, PDF page 2, Lemma 1, equation (6), gives the maximal coefficient of a projector onto a ray in the range of a positive density matrix. The coefficient is the reciprocal of the inverse-density expectation on that ray. A ray outside the range has maximal coefficient zero.
-[Primary source](https://arxiv.org/pdf/quant-ph/9707043#page=2)
+In arXiv quant-ph/9707043v1, PDF p. 2, Lemma 1 gives the largest weight of a rank-one projector that can be subtracted while preserving positive semidefiniteness. For a unit vector in the range of the density matrix, Eq. (6) gives the reciprocal of the inverse-density expectation, with the inverse taken on that range. A vector outside the range has maximal weight zero.
+[DOI 10.1103/PhysRevLett.80.2261](https://doi.org/10.1103/PhysRevLett.80.2261) · [Author PDF, p. 2, Lemma 1](https://arxiv.org/pdf/quant-ph/9707043#page=2)
 
 ## Formal correspondence
 

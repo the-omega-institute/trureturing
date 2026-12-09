@@ -18,7 +18,7 @@ Lean statement: `D5/S3/Quantum/PureState/SingleOutcomeQuantumErasure.probability
 
 *Acknowledgement.* Maciej Lewenstein and Anna Sanpera (1998). *Separability and entanglement of composite quantum systems*. DOI: [10.1103/PhysRevLett.80.2261](https://doi.org/10.1103/PhysRevLett.80.2261). URL: <https://arxiv.org/pdf/quant-ph/9707043#page=2>.
 
-*Acknowledgement.* Matthias Jakob and János Bergou (2003). *Quantitative conditional quantum erasure in two-atom resonance fluorescence*. DOI: [10.1103/PhysRevA.68.022105](https://doi.org/10.1103/PhysRevA.68.022105). URL: <https://arxiv.org/pdf/quant-ph/0206200#page=6>.
+*Acknowledgement.* Matthias Jakob and János Bergou (2002). *Quantitative conditional quantum erasure in two-atom resonance fluorescence*. DOI: [10.1103/PhysRevA.66.062107](https://doi.org/10.1103/PhysRevA.66.062107). URL: <https://arxiv.org/pdf/quant-ph/0206200#page=6>.
 
 *Commentary.*
 

@@ -16,8 +16,8 @@ triage: anchor
 
 ## Verified locator
 
-The publisher abstract states the constructive classification of discrete pure-state ensembles compatible with a given density matrix and their realization by measurements on an entangled system.
-[Primary source](https://www.sciencedirect.com/science/article/pii/0375960193908809)
+The publisher abstract states a constructive classification of all discrete pure-state ensembles with a given density matrix. It also states that any such ensemble can be prepared at spacelike separation using an entangled state that depends only on the density matrix.
+[DOI 10.1016/0375-9601(93)90880-9](https://doi.org/10.1016/0375-9601(93)90880-9) · [Publisher abstract](https://www.sciencedirect.com/science/article/pii/0375960193908809)
 
 ## Formal correspondence
 
