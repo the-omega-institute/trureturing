@@ -215,14 +215,7 @@ jobs:
           else
             echo 'seed=parallel' >> "$GITHUB_OUTPUT"
           fi
-      - name: Check the producing jobs and five original layer digests
-        if: github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 -B .github/actions/lean-cache-release-seed/retained-layers.py catalog
-      - if: steps.route.outputs.seed == 'parallel' && !(github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+      - if: steps.route.outputs.seed == 'parallel'
         uses: ./.github/actions/lean-compile-layer
         env:
           LEAN_NUM_THREADS: '1'
@@ -232,7 +225,7 @@ jobs:
   worker:
     name: Compile exclusive Lean modules (${{ matrix.stage }})
     needs: common
-    if: needs.common.outputs.seed == 'parallel' && !(github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-quiet-checkpoint-handoff-c03eb8b0b5cf-tests' && github.event.inputs.mode == 'parallel' && github.event.inputs.volume_test_id == 'sparse-fixed-c03eb8b0b5cf')
+    if: needs.common.outputs.seed == 'parallel'
     strategy:
       fail-fast: false
       matrix:
