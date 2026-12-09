@@ -147,130 +147,6 @@ private theorem orbit_unit (n : ℕ) {v : Space} (hv : v ∈ orbit n) : ‖v‖ 
         (fun t : ℝ => t * (p 0 ^ 2 + p 1 ^ 2)) ha]
     nlinarith [norm_nonneg (act g p)]
 
-open Classical in
-/-- Points reaching their minimum word length at exactly this budget. -/
-private def frontier : ℕ → Finset Space
-  | 0 => orbit 0
-  | n + 1 => orbit (n + 1) \ orbit n
-
-/-- Only the previous first arrivals can generate new states. -/
-private theorem frontier_succ (n : ℕ) :
-    frontier (n + 1) = successors (frontier n) \ orbit n := by
-  classical
-  cases n with
-  | zero =>
-    ext v
-    simp [frontier, orbit]
-    tauto
-  | succ n =>
-    ext v
-    simp only [frontier, Finset.mem_sdiff, mem_successors]
-    change (v ∈ orbit (n+2) ∧ v ∉ orbit (n+1)) ↔
-      (∃ g p, (p ∈ orbit (n+1) ∧ p ∉ orbit n) ∧ act g p = v) ∧ v ∉ orbit (n+1)
-    rw [show orbit (n+2) = orbit (n+1) ∪ successors (orbit (n+1)) from rfl,
-      Finset.mem_union, mem_successors]
-    constructor
-    · rintro ⟨hv | ⟨g, p, hp, rfl⟩, hn⟩
-      · exact (hn hv).elim
-      · refine ⟨⟨g, p, ⟨hp, ?_⟩, rfl⟩, hn⟩
-        intro h
-        exact hn (Finset.mem_union_right _ ((mem_successors _ _).2 ⟨g, p, h, rfl⟩))
-    · rintro ⟨⟨g, p, hp, rfl⟩, hn⟩
-      exact ⟨Or.inr ⟨g, p, hp.1, rfl⟩, hn⟩
-
-open Classical in
-private theorem orbit_succ_frontier (n : ℕ) : orbit (n + 1) = orbit n ∪ frontier (n + 1) := by
-  ext v
-  simp only [frontier, Finset.mem_union, Finset.mem_sdiff]
-  have h := @orbit_mono n (n+1) (Nat.le_succ n) v
-  tauto
-
-/-- The first arrivals grouped by minimum word length. -/
-private def arrivals (n : Fin 7) : List Space :=
-  match n.val with
-  | 0 => [north]
-  | 1 => [point 1 0 0]
-  | 2 => [point a a 0]
-  | 3 => [point 0 1 0, point 0 (-a) a]
-  | 4 => [point (-a) a 0, point 0 (-1) 0, point (1/2) (-(1/2)) a]
-  | 5 => [point (-1) 0 0, point 0 (-a) (-a), point a (-a) 0, point a 0 a,
-    point a (1/2) (1/2)]
-  | _ => [point 0 0 (-1), point (-a) (-a) 0, point (1/2) (-(1/2)) (-a),
-    point 0 a a, point (1/2) (1/2) a, point ((1-a)/2) ((1+a)/2) (1/2)]
-
-/-- The certified list of all states through budget n, for n ≤ 6. -/
-private def cumulative : ℕ → List Space
-  | 0 => arrivals 0
-  | n + 1 => cumulative n ++ arrivals (Fin.ofNat 7 (n + 1))
-
-private theorem t_images :
-    act .T north = north ∧
-    act .T (point 1 0 0) = point a a 0 ∧
-    act .T (point a a 0) = point 0 1 0 ∧
-    act .T (point 0 1 0) = point (-a) a 0 ∧
-    act .T (point 0 (-a) a) = point (1/2) (-(1/2)) a ∧
-    act .T (point (-a) a 0) = point (-1) 0 0 ∧
-    act .T (point 0 (-1) 0) = point a (-a) 0 ∧
-    act .T (point (1/2) (-(1/2)) a) = point a 0 a ∧
-    act .T (point (-1) 0 0) = point (-a) (-a) 0 ∧
-    act .T (point 0 (-a) (-a)) = point (1/2) (-(1/2)) (-a) ∧
-    act .T (point a (-a) 0) = point 1 0 0 ∧
-    act .T (point a 0 a) = point (1/2) (1/2) a ∧
-    act .T (point a (1/2) (1/2)) = point ((1-a)/2) ((1+a)/2) (1/2) := by
-  have ha : a ^ 2 = 1 / 2 := by unfold a; nlinarith only [d_sq]
-  simp only [act, north, point_x, point_y, point_z, point_eq]
-  and_intros <;> first | trivial | nlinarith only [ha]
-
-open Classical in
-private theorem cumulative_nodup (n : Fin 7) : (cumulative n).Nodup := by
-  fin_cases n <;>
-    norm_num [cumulative, arrivals, north, List.nodup_cons, List.mem_cons, point_eq] <;>
-    and_intros <;> (intro h; dsimp only [a] at h; linarith only [h, d_lower, d_upper])
-
-set_option maxHeartbeats 1000000 in
--- The six closed transitions normalize the cumulative lists and compare their memberships.
-open Classical in
-private theorem arrival_step (n : Fin 6) :
-    (cumulative n).toFinset ∪ successors (arrivals (Fin.castSucc n)).toFinset =
-      (cumulative (n.val + 1)).toFinset := by
-  have hH (x y z : ℝ) : act .H (point x y z) = point z (-y) x := rfl
-  have hN : act .H north = point 1 0 0 := by simp [north, hH]
-  rcases t_images with ⟨t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12⟩
-  fin_cases n <;> ext v <;>
-    norm_num [cumulative, arrivals, successors, Finset.image_insert, Finset.image_singleton,
-      t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, hH, hN] <;> tauto
-
-open Classical in
-/-- All six transitions exhaust the new points and account for every collision. -/
-private theorem first_arrivals (n : Fin 7) :
-    frontier n = (arrivals n).toFinset ∧ orbit n = (cumulative n).toFinset := by
-  cases n with
-  | mk n hn =>
-    induction n with
-    | zero => exact ⟨rfl, rfl⟩
-    | succ n ih =>
-      have hprev := ih (Nat.lt_of_succ_lt hn)
-      have ho : orbit (n + 1) = (cumulative (n + 1)).toFinset := by
-        rw [orbit_succ_frontier, frontier_succ]
-        have hcancel : orbit n ∪ (successors (frontier n) \ orbit n) =
-            orbit n ∪ successors (frontier n) := by
-          ext v
-          simp only [Finset.mem_union, Finset.mem_sdiff]
-          tauto
-        rw [hcancel, hprev.1, hprev.2]
-        exact arrival_step ⟨n, by omega⟩
-      refine ⟨?_, ho⟩
-      have hi : Fin.ofNat 7 (n+1) = ⟨n+1, hn⟩ := Fin.ext (Nat.mod_eq_of_lt hn)
-      have hd := cumulative_nodup ⟨n+1, hn⟩
-      change (cumulative (n+1)).Nodup at hd
-      rw [cumulative, hi, List.nodup_append] at hd
-      rw [frontier, ho, hprev.2, cumulative, hi, List.toFinset_append]
-      ext v
-      simp only [Finset.mem_sdiff, Finset.mem_union, List.mem_toFinset]
-      have hdis : v ∈ cumulative n → v ∉ arrivals ⟨n + 1, hn⟩ :=
-        fun hx hy => hd.2.2 v hx v hy rfl
-      tauto
-
 /-! ## Support, angular covering and hull inclusion -/
 
 def hull (n : ℕ) : Set Space := convexHull ℝ (orbit n : Set Space)
@@ -395,11 +271,6 @@ private theorem a_mul_d : a * d = 1 := by unfold a; nlinarith only [d_sq]
 
 private theorem two_a : 2 * a = d := by unfold a; ring
 
-private theorem mem_cumulative (n : Fin 7) (v : Space) :
-    v ∈ orbit n ↔ v ∈ cumulative n := by
-  classical
-  rw [(first_arrivals n).2, List.mem_toFinset]
-
 /-- Normalize the supporting, respectively polar, vector. -/
 private theorem norm_inv_smul (v : Space) (h : ‖v‖ ≠ 0) :
     ‖‖v‖⁻¹ • v‖ = 1 := by
@@ -438,94 +309,6 @@ private theorem margin_zero : margin 0 = -1 := by
     simpa [hn] using inner_le_height 0 u (north_mem 0))
   simpa [hn] using h
 
-private theorem margin_one : margin 1 = -1 / Real.sqrt 2 := by
-  let v := point 1 0 1
-  have hn : ‖v‖ = Real.sqrt 2 := early_norm _ _ (by norm_num [v, norm_point])
-  rw [← hn]
-  apply negative_certificate _ _ (by rw [hn]; exact d_pos)
-  · intro s hs
-    rw [show 1 = (1 : Fin 7).val from rfl, mem_cumulative] at hs
-    norm_num [cumulative, arrivals, north] at hs
-    rcases hs with rfl | rfl <;> norm_num [v, north, inner_eq]
-  · intro u
-    have h₁ := inner_le_height 1 u (north_mem 1)
-    have h₂ := inner_le_height 1 u (s := point 1 0 0)
-      ((mem_cumulative 1 _).2 (by simp [cumulative, arrivals]))
-    norm_num [v, north, inner_eq, norm_point] at h₁ h₂ ⊢
-    linarith
-
-private theorem margin_two : margin 2 = -1 / Real.sqrt (5 - 2*d) := by
-  let v := point 1 b 1
-  have hn : ‖v‖ ^ 2 = 5 - 2*d := by
-    dsimp only [v]; rw [norm_point]
-    unfold b
-    nlinarith only [d_sq]
-  rw [← early_norm _ _ hn]
-  apply negative_certificate _ _ (by nlinarith only [hn, norm_nonneg v, d_upper])
-  · intro s hs
-    rw [show 2 = (2 : Fin 7).val from rfl, mem_cumulative] at hs
-    norm_num [cumulative, arrivals, north] at hs
-    rcases hs with rfl | rfl | rfl <;> norm_num [v, north, inner_eq, b];
-      nlinarith only [a_mul_d]
-  · intro u
-    have hz := inner_le_height 2 u (north_mem 2)
-    have hx := inner_le_height 2 u (s := point 1 0 0)
-      ((mem_cumulative 2 _).2 (by simp [cumulative, arrivals]))
-    have ha := inner_le_height 2 u (s := point a a 0)
-      ((mem_cumulative 2 _).2 (by simp [cumulative, arrivals]))
-    rw [hn]
-    norm_num [v, north, inner_eq, b] at hz hx ha ⊢
-    have hp : 0 ≤ 2 - d := by linarith only [d_upper]
-    have hab : (2-d) * a = d-1 := by nlinarith only [two_a, a_mul_d]
-    have he₁ := congrArg (fun t : ℝ => t * u 0) hab
-    have he₂ := congrArg (fun t : ℝ => t * u 1) hab
-    nlinarith only [hz, mul_le_mul_of_nonneg_left hx hp,
-      mul_le_mul_of_nonneg_left ha hp, he₁, he₂]
-
-private theorem margin_three : margin 3 = -1 / Real.sqrt (5 + 2*d) := by
-  let v := point 1 1 (1+d)
-  have hn : ‖v‖ ^ 2 = 5 + 2*d := by dsimp only [v]; rw [norm_point]; nlinarith only [d_sq]
-  rw [← early_norm _ _ hn]
-  apply negative_certificate _ _ (by nlinarith only [hn, norm_nonneg v, d_pos])
-  · intro s hs
-    rw [show 3 = (3 : Fin 7).val from rfl, mem_cumulative] at hs
-    norm_num [cumulative, arrivals, north] at hs
-    rcases hs with rfl | rfl | rfl | rfl | rfl <;>
-      norm_num [v, north, inner_eq]; nlinarith only [d_pos, d_lower, two_a, a_mul_d]
-  · intro u
-    have hx := inner_le_height 3 u (s := point 1 0 0)
-      ((mem_cumulative 3 _).2 (by simp [cumulative, arrivals]))
-    have hy := inner_le_height 3 u (s := point 0 1 0)
-      ((mem_cumulative 3 _).2 (by simp [cumulative, arrivals]))
-    have ha := inner_le_height 3 u (s := point 0 (-a) a)
-      ((mem_cumulative 3 _).2 (by simp [cumulative, arrivals]))
-    rw [hn]
-    norm_num [v, inner_eq] at hx hy ha ⊢
-    have hp : 0 ≤ 2 + d := by linarith only [d_pos]
-    have hab : (2+d) * a = 1+d := by nlinarith only [two_a, a_mul_d]
-    have he₁ := congrArg (fun t : ℝ => t * u 1) hab
-    have he₂ := congrArg (fun t : ℝ => t * u 2) hab
-    nlinarith only [hx, mul_le_mul_of_nonneg_left hy hp,
-      mul_le_mul_of_nonneg_left ha hp, he₁, he₂]
-
-private theorem margin_four : margin 4 = 0 := by
-  apply margin_eq_of_bounds
-  · intro u _
-    have h₁ := inner_le_height 4 u (s := point 0 1 0)
-      ((mem_cumulative 4 _).2 (by simp [cumulative, arrivals]))
-    have h₂ := inner_le_height 4 u (s := point 0 (-1) 0)
-      ((mem_cumulative 4 _).2 (by simp [cumulative, arrivals]))
-    norm_num [inner_eq] at h₁ h₂
-    linarith
-  · refine ⟨point 0 0 (-1), ?_, (height_le_iff _ _ _).2 ?_⟩
-    · rw [early_norm _ _ (norm_point 0 0 (-1))]
-      norm_num
-    · intro s hs
-      rw [show 4 = (4 : Fin 7).val from rfl, mem_cumulative] at hs
-      norm_num [cumulative, arrivals, north] at hs
-      rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        norm_num [inner_eq] <;> linarith only [two_a, d_pos]
-
 private def Polar (n : ℕ) (v : Space) : Prop := ∀ s ∈ orbit n, inner ℝ v s ≤ 1
 
 private theorem polar_certificate (n : ℕ) (v : Space) (hv : 0 < ‖v‖)
@@ -557,150 +340,298 @@ private theorem polar_certificate (n : ℕ) (v : Space) (hv : 0 < ‖v‖)
     rw [real_inner_smul_left, one_div]
     simpa using mul_le_mul_of_nonneg_left (hfeas s hs) (inv_nonneg.mpr hv.le)
 
-private theorem polar_row {n : Fin 7} {v s : Space} (h : Polar n v)
-    (hs : s ∈ cumulative n) : inner ℝ v s ≤ 1 :=
-  h s ((mem_cumulative n s).2 hs)
-
-private theorem polar_five_bound (v : Space) (hv : Polar 5 v) : ‖v‖ ^ 2 ≤ 7 := by
-  let x := v 0
-  let y := v 1
-  let z := v 2
-  have hx₁ := polar_row (n := 5) hv (s := point 1 0 0) (by simp [cumulative, arrivals])
-  have hx₂ := polar_row (n := 5) hv (s := point (-1) 0 0) (by simp [cumulative, arrivals])
-  have hy₁ := polar_row (n := 5) hv (s := point 0 1 0) (by simp [cumulative, arrivals])
-  have hy₂ := polar_row (n := 5) hv (s := point 0 (-1) 0) (by simp [cumulative, arrivals])
-  have hz₁ := polar_row (n := 5) hv (s := north) (by simp [cumulative, arrivals])
-  have hz₂ := polar_row (n := 5) hv (s := point 0 (-a) (-a)) (by simp [cumulative, arrivals])
-  have hxy₁ := polar_row (n := 5) hv (s := point a a 0) (by simp [cumulative, arrivals])
-  have hxy₂ := polar_row (n := 5) hv (s := point (-a) a 0) (by simp [cumulative, arrivals])
-  norm_num [inner_eq, north] at hx₁ hx₂ hy₁ hy₂ hz₁ hz₂ hxy₁ hxy₂
-  have hx : |x| ≤ 1 := abs_le.mpr ⟨by linarith, hx₁⟩
-  have hy : |y| ≤ 1 := abs_le.mpr ⟨by linarith, hy₁⟩
-  have hz : -d-y ≤ z := by
-    have h := mul_le_mul_of_nonneg_right hz₂ d_pos.le
-    nlinarith only [h, congrArg (fun t : ℝ => t*y) a_mul_d,
-      congrArg (fun t : ℝ => t*z) a_mul_d]
-  -- For y near -1 the upper face z = 1 gives the larger absolute bound.
-  rw [norm_sq]
-  change x^2 + y^2 + z^2 ≤ 7
-  have hx2 := pow_le_pow_left₀ (abs_nonneg _) hx 2
-  have hy2 := pow_le_pow_left₀ (abs_nonneg _) hy 2
-  rw [sq_abs] at hx2 hy2
-  by_cases hy0 : y ≤ 0
-  · have hz'' : |z| ≤ d := abs_le.mpr ⟨by linarith, by linarith only [hz₁, d_lower]⟩
-    have h := pow_le_pow_left₀ (abs_nonneg _) hz'' 2
-    rw [sq_abs, d_sq] at h
-    linarith
-  have hz'' : |z| ≤ d+y := abs_le.mpr
-    ⟨by linarith, by linarith only [hz₁, d_lower, hy0]⟩
-  have hzs := pow_le_pow_left₀ (abs_nonneg _) hz'' 2
-  rw [sq_abs] at hzs
-  by_cases hyb : y ≤ b
-  · have hb : 0 ≤ b := by unfold b; linarith only [d_lower]
-    have hyb2 := pow_le_pow_left₀ (le_of_not_ge hy0) hyb 2
-    have hdys := pow_le_pow_left₀ ((abs_nonneg z).trans hz'')
-      (show d+y ≤ d+b by linarith only [hyb]) 2
-    unfold b at hyb2 hdys
-    nlinarith only [hx2, hyb2, hdys, hzs, d_sq, d_lower, mul_le_mul_of_nonneg_left hyb d_pos.le]
-  · have hxy : |x| ≤ d-y := by
-      apply abs_le.mpr
-      have h₁ := mul_le_mul_of_nonneg_right hxy₁ d_pos.le
-      have h₂ := mul_le_mul_of_nonneg_right hxy₂ d_pos.le
-      have he₁ := congrArg (fun t : ℝ => t*x) a_mul_d
-      have he₂ := congrArg (fun t : ℝ => t*y) a_mul_d
-      constructor <;> nlinarith only [h₁, h₂, he₁, he₂]
-    have hxs := pow_le_pow_left₀ (abs_nonneg _) hxy 2
-    rw [sq_abs] at hxs
-    nlinarith only [hxs, hzs, hy2, d_sq]
-
-private theorem polar_six_bound (v : Space) (hv : Polar 6 v) : ‖v‖ ^ 2 ≤ 5 - 2*d := by
-  let x := v 0
-  let y := v 1
-  let z := v 2
-  have hx₁ := polar_row (n := 6) hv (s := point 1 0 0) (by simp [cumulative, arrivals])
-  have hx₂ := polar_row (n := 6) hv (s := point (-1) 0 0) (by simp [cumulative, arrivals])
-  have hy₁ := polar_row (n := 6) hv (s := point 0 1 0) (by simp [cumulative, arrivals])
-  have hy₂ := polar_row (n := 6) hv (s := point 0 (-1) 0) (by simp [cumulative, arrivals])
-  have hz₁ := polar_row (n := 6) hv (s := north) (by simp [cumulative, arrivals])
-  have hz₂ := polar_row (n := 6) hv (s := point 0 0 (-1)) (by simp [cumulative, arrivals])
-  have h₁ := polar_row (n := 6) hv (s := point a a 0) (by simp [cumulative, arrivals])
-  have h₂ := polar_row (n := 6) hv (s := point (-a) a 0) (by simp [cumulative, arrivals])
-  have h₃ := polar_row (n := 6) hv (s := point a (-a) 0) (by simp [cumulative, arrivals])
-  have h₄ := polar_row (n := 6) hv (s := point (-a) (-a) 0) (by simp [cumulative, arrivals])
-  norm_num [inner_eq, north] at hx₁ hx₂ hy₁ hy₂ hz₁ hz₂ h₁ h₂ h₃ h₄
-  have hx : |x| ≤ 1 := abs_le.mpr ⟨by linarith, hx₁⟩
-  have hy : |y| ≤ 1 := abs_le.mpr ⟨by linarith, hy₁⟩
-  have hz : |z| ≤ 1 := abs_le.mpr ⟨by linarith, hz₁⟩
-  have hxy : |x| + |y| ≤ d := by
-    have he₁ := congrArg (fun t : ℝ => t*x) a_mul_d
-    have he₂ := congrArg (fun t : ℝ => t*y) a_mul_d
-    rcases le_total 0 x with hxp | hxn <;> rcases le_total 0 y with hyp | hyn
-    · rw [abs_of_nonneg hxp, abs_of_nonneg hyp]
-      nlinarith only [mul_le_mul_of_nonneg_right h₁ d_pos.le, he₁, he₂]
-    · rw [abs_of_nonneg hxp, abs_of_nonpos hyn]
-      nlinarith only [mul_le_mul_of_nonneg_right h₃ d_pos.le, he₁, he₂]
-    · rw [abs_of_nonpos hxn, abs_of_nonneg hyp]
-      nlinarith only [mul_le_mul_of_nonneg_right h₂ d_pos.le, he₁, he₂]
-    · rw [abs_of_nonpos hxn, abs_of_nonpos hyn]
-      nlinarith only [mul_le_mul_of_nonneg_right h₄ d_pos.le, he₁, he₂]
-  have endpoint_bound (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q)
-      (hp₁ : p ≤ 1) (hqp : q ≤ p) (hpq : p+q ≤ d) :
-      p^2 + q^2 ≤ 4 - 2*d := by
-    by_cases h : p ≤ a
-    · have ha : a^2 = 1/2 := by unfold a; nlinarith only [d_sq]
-      have hq₂ := pow_le_pow_left₀ hq (hqp.trans h) 2
-      have hp₂ := pow_le_pow_left₀ hp h 2
-      linarith only [ha, hq₂, hp₂, d_upper]
-    · have hq₂ := pow_le_pow_left₀ hq (by linarith : q ≤ d-p) 2
-      have hfactor := mul_nonneg (sub_nonneg.mpr hp₁)
-        (show 0 ≤ p+1-d by linarith only [h, two_a, d_upper])
-      nlinarith only [hq₂, hfactor, d_sq]
-  have hxy₂ : |x|^2 + |y|^2 ≤ 4-2*d := by
-    rcases le_total |y| |x| with h | h
-    · exact endpoint_bound _ _ (abs_nonneg _) (abs_nonneg _) hx h hxy
-    · rw [add_comm]
-      exact endpoint_bound _ _ (abs_nonneg _) (abs_nonneg _) hy h (by linarith)
-  have hzsq := pow_le_pow_left₀ (abs_nonneg _) hz 2
-  rw [sq_abs, sq_abs] at hxy₂
-  rw [sq_abs] at hzsq
-  rw [norm_sq]
-  change x^2 + y^2 + z^2 ≤ 5 - 2*d
-  linarith
-
-private theorem margin_five : margin 5 = 1 / Real.sqrt 7 := by
-  let v := point b 1 (-1-d)
-  have hv : ‖v‖ ^ 2 = 7 := by dsimp only [v]; rw [norm_point]; unfold b; nlinarith only [d_sq]
-  rw [← early_norm _ _ hv]
-  apply polar_certificate _ _ (by nlinarith only [hv, norm_nonneg v])
-  · intro w hw
-    nlinarith only [polar_five_bound w hw, hv, norm_nonneg w, norm_nonneg v]
-  · intro s hs
-    rw [show 5 = (5 : Fin 7).val from rfl, mem_cumulative] at hs
-    norm_num [cumulative, arrivals, north] at hs
-    rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      norm_num [v, north, inner_eq, b] <;>
-      nlinarith only [two_a, a_mul_d, d_lower, d_upper]
-
-private theorem margin_six : margin 6 = 1 / Real.sqrt (5 - 2*d) := by
-  let v := point (-1) b (-1)
-  have hv : ‖v‖ ^ 2 = 5 - 2*d := by dsimp only [v]; rw [norm_point]; unfold b; nlinarith only [d_sq]
-  rw [← early_norm _ _ hv]
-  apply polar_certificate _ _ (by nlinarith only [hv, norm_nonneg v, d_upper])
-  · intro w hw
-    nlinarith only [polar_six_bound w hw, hv, norm_nonneg w, norm_nonneg v]
-  · intro s hs
-    rw [show 6 = (6 : Fin 7).val from rfl, mem_cumulative] at hs
-    norm_num [cumulative, arrivals, north] at hs
-    rcases hs with
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      norm_num [v, north, inner_eq, b] <;>
-      nlinarith only [two_a, a_mul_d, d_lower, d_upper]
-
+set_option maxHeartbeats 2000000 in
 /-- Exact signed support margins for budgets zero through six. -/
 theorem exact_margins (n : Fin 7) :
     margin n = ![-1, -1 / Real.sqrt 2, -1 / Real.sqrt (5-2*d), -1 / Real.sqrt (5+2*d),
       0, 1 / Real.sqrt 7, 1 / Real.sqrt (5-2*d)] n := by
+  classical
+  -- The coordinate lists are grouped by first arrival.
+  let arrivals (n : Fin 7) : List Space :=
+    match n.val with
+    | 0 => [north]
+    | 1 => [point 1 0 0]
+    | 2 => [point a a 0]
+    | 3 => [point 0 1 0, point 0 (-a) a]
+    | 4 => [point (-a) a 0, point 0 (-1) 0, point (1/2) (-(1/2)) a]
+    | 5 => [point (-1) 0 0, point 0 (-a) (-a), point a (-a) 0, point a 0 a,
+      point a (1/2) (1/2)]
+    | _ => [point 0 0 (-1), point (-a) (-a) 0, point (1/2) (-(1/2)) (-a),
+      point 0 a a, point (1/2) (1/2) a, point ((1-a)/2) ((1+a)/2) (1/2)]
+  let cumulative (n : ℕ) : List Space :=
+    Nat.rec (arrivals 0) (fun k states => states ++ arrivals (Fin.ofNat 7 (k + 1))) n
+  have cumulative_zero : cumulative 0 = arrivals 0 := rfl
+  have cumulative_succ (n : ℕ) :
+      cumulative n.succ = cumulative n ++ arrivals (Fin.ofNat 7 (n + 1)) := rfl
+  have t_images :
+      act .T north = north ∧
+      act .T (point 1 0 0) = point a a 0 ∧
+      act .T (point a a 0) = point 0 1 0 ∧
+      act .T (point 0 1 0) = point (-a) a 0 ∧
+      act .T (point 0 (-a) a) = point (1/2) (-(1/2)) a ∧
+      act .T (point (-a) a 0) = point (-1) 0 0 ∧
+      act .T (point 0 (-1) 0) = point a (-a) 0 ∧
+      act .T (point (1/2) (-(1/2)) a) = point a 0 a ∧
+      act .T (point (-1) 0 0) = point (-a) (-a) 0 ∧
+      act .T (point 0 (-a) (-a)) = point (1/2) (-(1/2)) (-a) ∧
+      act .T (point a (-a) 0) = point 1 0 0 ∧
+      act .T (point a 0 a) = point (1/2) (1/2) a ∧
+      act .T (point a (1/2) (1/2)) = point ((1-a)/2) ((1+a)/2) (1/2) := by
+    have ha : a ^ 2 = 1 / 2 := by unfold a; nlinarith only [d_sq]
+    simp only [act, north, point_x, point_y, point_z, point_eq]
+    and_intros <;> first | trivial | nlinarith only [ha]
+  -- Check the six transitions using the same union as the orbit recurrence.
+  have arrival_step (n : Fin 6) :
+      (cumulative n).toFinset ∪ successors (cumulative n).toFinset =
+        (cumulative (n.val + 1)).toFinset := by
+    have hH (x y z : ℝ) : act .H (point x y z) = point z (-y) x := rfl
+    have hN : act .H north = point 1 0 0 := by simp [north, hH]
+    rcases t_images with ⟨t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12⟩
+    fin_cases n <;> ext v <;>
+      norm_num [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat, successors,
+        Finset.image_insert, Finset.image_singleton,
+        t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, hH, hN] <;> tauto
+  have cumulative_orbit (n : Fin 7) : orbit n = (cumulative n).toFinset := by
+    cases n with
+    | mk n hn =>
+      induction n with
+      | zero => rfl
+      | succ n ih =>
+        change orbit n ∪ successors (orbit n) = (cumulative (n + 1)).toFinset
+        rw [ih (Nat.lt_of_succ_lt hn)]
+        exact arrival_step ⟨n, by omega⟩
+  have mem_cumulative (n : Fin 7) (v : Space) :
+      v ∈ orbit n ↔ v ∈ cumulative n := by
+    rw [cumulative_orbit n, List.mem_toFinset]
+
+  have margin_one : margin 1 = -1 / Real.sqrt 2 := by
+    let v := point 1 0 1
+    have hn : ‖v‖ = Real.sqrt 2 := early_norm _ _ (by norm_num [v, norm_point])
+    rw [← hn]
+    apply negative_certificate _ _ (by rw [hn]; exact d_pos)
+    · intro s hs
+      rw [show 1 = (1 : Fin 7).val from rfl, mem_cumulative] at hs
+      norm_num [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat, north] at hs
+      rcases hs with rfl | rfl <;> norm_num [v, north, inner_eq]
+    · intro u
+      have h₁ := inner_le_height 1 u (north_mem 1)
+      have h₂ := inner_le_height 1 u (s := point 1 0 0)
+        ((mem_cumulative 1 _).2 (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat]))
+      norm_num [v, north, inner_eq, norm_point] at h₁ h₂ ⊢
+      linarith
+
+  have margin_two : margin 2 = -1 / Real.sqrt (5 - 2*d) := by
+    let v := point 1 b 1
+    have hn : ‖v‖ ^ 2 = 5 - 2*d := by
+      dsimp only [v]; rw [norm_point]
+      unfold b
+      nlinarith only [d_sq]
+    rw [← early_norm _ _ hn]
+    apply negative_certificate _ _ (by nlinarith only [hn, norm_nonneg v, d_upper])
+    · intro s hs
+      rw [show 2 = (2 : Fin 7).val from rfl, mem_cumulative] at hs
+      norm_num [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat, north] at hs
+      rcases hs with rfl | rfl | rfl <;> norm_num [v, north, inner_eq, b];
+        nlinarith only [a_mul_d]
+    · intro u
+      have hz := inner_le_height 2 u (north_mem 2)
+      have hx := inner_le_height 2 u (s := point 1 0 0)
+        ((mem_cumulative 2 _).2 (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat]))
+      have ha := inner_le_height 2 u (s := point a a 0)
+        ((mem_cumulative 2 _).2 (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat]))
+      rw [hn]
+      norm_num [v, north, inner_eq, b] at hz hx ha ⊢
+      have hp : 0 ≤ 2 - d := by linarith only [d_upper]
+      have hab : (2-d) * a = d-1 := by nlinarith only [two_a, a_mul_d]
+      have he₁ := congrArg (fun t : ℝ => t * u 0) hab
+      have he₂ := congrArg (fun t : ℝ => t * u 1) hab
+      nlinarith only [hz, mul_le_mul_of_nonneg_left hx hp,
+        mul_le_mul_of_nonneg_left ha hp, he₁, he₂]
+
+  have margin_three : margin 3 = -1 / Real.sqrt (5 + 2*d) := by
+    let v := point 1 1 (1+d)
+    have hn : ‖v‖ ^ 2 = 5 + 2*d := by dsimp only [v]; rw [norm_point]; nlinarith only [d_sq]
+    rw [← early_norm _ _ hn]
+    apply negative_certificate _ _ (by nlinarith only [hn, norm_nonneg v, d_pos])
+    · intro s hs
+      rw [show 3 = (3 : Fin 7).val from rfl, mem_cumulative] at hs
+      norm_num [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat, north] at hs
+      rcases hs with rfl | rfl | rfl | rfl | rfl <;>
+        norm_num [v, north, inner_eq]; nlinarith only [d_pos, d_lower, two_a, a_mul_d]
+    · intro u
+      have hx := inner_le_height 3 u (s := point 1 0 0)
+        ((mem_cumulative 3 _).2 (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat]))
+      have hy := inner_le_height 3 u (s := point 0 1 0)
+        ((mem_cumulative 3 _).2 (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat]))
+      have ha := inner_le_height 3 u (s := point 0 (-a) a)
+        ((mem_cumulative 3 _).2 (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat]))
+      rw [hn]
+      norm_num [v, inner_eq] at hx hy ha ⊢
+      have hp : 0 ≤ 2 + d := by linarith only [d_pos]
+      have hab : (2+d) * a = 1+d := by nlinarith only [two_a, a_mul_d]
+      have he₁ := congrArg (fun t : ℝ => t * u 1) hab
+      have he₂ := congrArg (fun t : ℝ => t * u 2) hab
+      nlinarith only [hx, mul_le_mul_of_nonneg_left hy hp,
+        mul_le_mul_of_nonneg_left ha hp, he₁, he₂]
+
+  have margin_four : margin 4 = 0 := by
+    apply margin_eq_of_bounds
+    · intro u _
+      have h₁ := inner_le_height 4 u (s := point 0 1 0)
+        ((mem_cumulative 4 _).2 (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat]))
+      have h₂ := inner_le_height 4 u (s := point 0 (-1) 0)
+        ((mem_cumulative 4 _).2 (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat]))
+      norm_num [inner_eq] at h₁ h₂
+      linarith
+    · refine ⟨point 0 0 (-1), ?_, (height_le_iff _ _ _).2 ?_⟩
+      · rw [early_norm _ _ (norm_point 0 0 (-1))]
+        norm_num
+      · intro s hs
+        rw [show 4 = (4 : Fin 7).val from rfl, mem_cumulative] at hs
+        norm_num [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat, north] at hs
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+          norm_num [inner_eq] <;> linarith only [two_a, d_pos]
+
+  have polar_row {n : Fin 7} {v s : Space} (h : Polar n v)
+      (hs : s ∈ cumulative n) : inner ℝ v s ≤ 1 :=
+    h s ((mem_cumulative n s).2 hs)
+
+  have polar_five_bound (v : Space) (hv : Polar 5 v) : ‖v‖ ^ 2 ≤ 7 := by
+    let x := v 0
+    let y := v 1
+    let z := v 2
+    have hx₁ := polar_row (n := 5) hv (s := point 1 0 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hx₂ := polar_row (n := 5) hv (s := point (-1) 0 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hy₁ := polar_row (n := 5) hv (s := point 0 1 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hy₂ := polar_row (n := 5) hv (s := point 0 (-1) 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hz₁ := polar_row (n := 5) hv (s := north) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hz₂ := polar_row (n := 5) hv (s := point 0 (-a) (-a)) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hxy₁ := polar_row (n := 5) hv (s := point a a 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hxy₂ := polar_row (n := 5) hv (s := point (-a) a 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    norm_num [inner_eq, north] at hx₁ hx₂ hy₁ hy₂ hz₁ hz₂ hxy₁ hxy₂
+    have hx : |x| ≤ 1 := abs_le.mpr ⟨by linarith, hx₁⟩
+    have hy : |y| ≤ 1 := abs_le.mpr ⟨by linarith, hy₁⟩
+    have hz : -d-y ≤ z := by
+      have h := mul_le_mul_of_nonneg_right hz₂ d_pos.le
+      nlinarith only [h, congrArg (fun t : ℝ => t*y) a_mul_d,
+        congrArg (fun t : ℝ => t*z) a_mul_d]
+    -- For y near -1 the upper face z = 1 gives the larger absolute bound.
+    rw [norm_sq]
+    change x^2 + y^2 + z^2 ≤ 7
+    have hx2 := pow_le_pow_left₀ (abs_nonneg _) hx 2
+    have hy2 := pow_le_pow_left₀ (abs_nonneg _) hy 2
+    rw [sq_abs] at hx2 hy2
+    by_cases hy0 : y ≤ 0
+    · have hz'' : |z| ≤ d := abs_le.mpr ⟨by linarith, by linarith only [hz₁, d_lower]⟩
+      have h := pow_le_pow_left₀ (abs_nonneg _) hz'' 2
+      rw [sq_abs, d_sq] at h
+      linarith
+    have hz'' : |z| ≤ d+y := abs_le.mpr
+      ⟨by linarith, by linarith only [hz₁, d_lower, hy0]⟩
+    have hzs := pow_le_pow_left₀ (abs_nonneg _) hz'' 2
+    rw [sq_abs] at hzs
+    by_cases hyb : y ≤ b
+    · have hb : 0 ≤ b := by unfold b; linarith only [d_lower]
+      have hyb2 := pow_le_pow_left₀ (le_of_not_ge hy0) hyb 2
+      have hdys := pow_le_pow_left₀ ((abs_nonneg z).trans hz'')
+        (show d+y ≤ d+b by linarith only [hyb]) 2
+      unfold b at hyb2 hdys
+      nlinarith only [hx2, hyb2, hdys, hzs, d_sq, d_lower, mul_le_mul_of_nonneg_left hyb d_pos.le]
+    · have hxy : |x| ≤ d-y := by
+        apply abs_le.mpr
+        have h₁ := mul_le_mul_of_nonneg_right hxy₁ d_pos.le
+        have h₂ := mul_le_mul_of_nonneg_right hxy₂ d_pos.le
+        have he₁ := congrArg (fun t : ℝ => t*x) a_mul_d
+        have he₂ := congrArg (fun t : ℝ => t*y) a_mul_d
+        constructor <;> nlinarith only [h₁, h₂, he₁, he₂]
+      have hxs := pow_le_pow_left₀ (abs_nonneg _) hxy 2
+      rw [sq_abs] at hxs
+      nlinarith only [hxs, hzs, hy2, d_sq]
+
+  have polar_six_bound (v : Space) (hv : Polar 6 v) : ‖v‖ ^ 2 ≤ 5 - 2*d := by
+    let x := v 0
+    let y := v 1
+    let z := v 2
+    have hx₁ := polar_row (n := 6) hv (s := point 1 0 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hx₂ := polar_row (n := 6) hv (s := point (-1) 0 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hy₁ := polar_row (n := 6) hv (s := point 0 1 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hy₂ := polar_row (n := 6) hv (s := point 0 (-1) 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hz₁ := polar_row (n := 6) hv (s := north) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have hz₂ := polar_row (n := 6) hv (s := point 0 0 (-1)) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have h₁ := polar_row (n := 6) hv (s := point a a 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have h₂ := polar_row (n := 6) hv (s := point (-a) a 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have h₃ := polar_row (n := 6) hv (s := point a (-a) 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    have h₄ := polar_row (n := 6) hv (s := point (-a) (-a) 0) (by simp [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat])
+    norm_num [inner_eq, north] at hx₁ hx₂ hy₁ hy₂ hz₁ hz₂ h₁ h₂ h₃ h₄
+    have hx : |x| ≤ 1 := abs_le.mpr ⟨by linarith, hx₁⟩
+    have hy : |y| ≤ 1 := abs_le.mpr ⟨by linarith, hy₁⟩
+    have hz : |z| ≤ 1 := abs_le.mpr ⟨by linarith, hz₁⟩
+    have hxy : |x| + |y| ≤ d := by
+      have he₁ := congrArg (fun t : ℝ => t*x) a_mul_d
+      have he₂ := congrArg (fun t : ℝ => t*y) a_mul_d
+      rcases le_total 0 x with hxp | hxn <;> rcases le_total 0 y with hyp | hyn
+      · rw [abs_of_nonneg hxp, abs_of_nonneg hyp]
+        nlinarith only [mul_le_mul_of_nonneg_right h₁ d_pos.le, he₁, he₂]
+      · rw [abs_of_nonneg hxp, abs_of_nonpos hyn]
+        nlinarith only [mul_le_mul_of_nonneg_right h₃ d_pos.le, he₁, he₂]
+      · rw [abs_of_nonpos hxn, abs_of_nonneg hyp]
+        nlinarith only [mul_le_mul_of_nonneg_right h₂ d_pos.le, he₁, he₂]
+      · rw [abs_of_nonpos hxn, abs_of_nonpos hyn]
+        nlinarith only [mul_le_mul_of_nonneg_right h₄ d_pos.le, he₁, he₂]
+    have endpoint_bound (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q)
+        (hp₁ : p ≤ 1) (hqp : q ≤ p) (hpq : p+q ≤ d) :
+        p^2 + q^2 ≤ 4 - 2*d := by
+      by_cases h : p ≤ a
+      · have ha : a^2 = 1/2 := by unfold a; nlinarith only [d_sq]
+        have hq₂ := pow_le_pow_left₀ hq (hqp.trans h) 2
+        have hp₂ := pow_le_pow_left₀ hp h 2
+        linarith only [ha, hq₂, hp₂, d_upper]
+      · have hq₂ := pow_le_pow_left₀ hq (by linarith : q ≤ d-p) 2
+        have hfactor := mul_nonneg (sub_nonneg.mpr hp₁)
+          (show 0 ≤ p+1-d by linarith only [h, two_a, d_upper])
+        nlinarith only [hq₂, hfactor, d_sq]
+    have hxy₂ : |x|^2 + |y|^2 ≤ 4-2*d := by
+      rcases le_total |y| |x| with h | h
+      · exact endpoint_bound _ _ (abs_nonneg _) (abs_nonneg _) hx h hxy
+      · rw [add_comm]
+        exact endpoint_bound _ _ (abs_nonneg _) (abs_nonneg _) hy h (by linarith)
+    have hzsq := pow_le_pow_left₀ (abs_nonneg _) hz 2
+    rw [sq_abs, sq_abs] at hxy₂
+    rw [sq_abs] at hzsq
+    rw [norm_sq]
+    change x^2 + y^2 + z^2 ≤ 5 - 2*d
+    linarith
+
+  have margin_five : margin 5 = 1 / Real.sqrt 7 := by
+    let v := point b 1 (-1-d)
+    have hv : ‖v‖ ^ 2 = 7 := by dsimp only [v]; rw [norm_point]; unfold b; nlinarith only [d_sq]
+    rw [← early_norm _ _ hv]
+    apply polar_certificate _ _ (by nlinarith only [hv, norm_nonneg v])
+    · intro w hw
+      nlinarith only [polar_five_bound w hw, hv, norm_nonneg w, norm_nonneg v]
+    · intro s hs
+      rw [show 5 = (5 : Fin 7).val from rfl, mem_cumulative] at hs
+      norm_num [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat, north] at hs
+      rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        norm_num [v, north, inner_eq, b] <;>
+        nlinarith only [two_a, a_mul_d, d_lower, d_upper]
+
+  have margin_six : margin 6 = 1 / Real.sqrt (5 - 2*d) := by
+    let v := point (-1) b (-1)
+    have hv : ‖v‖ ^ 2 = 5 - 2*d := by dsimp only [v]; rw [norm_point]; unfold b; nlinarith only [d_sq]
+    rw [← early_norm _ _ hv]
+    apply polar_certificate _ _ (by nlinarith only [hv, norm_nonneg v, d_upper])
+    · intro w hw
+      nlinarith only [polar_six_bound w hw, hv, norm_nonneg w, norm_nonneg v]
+    · intro s hs
+      rw [show 6 = (6 : Fin 7).val from rfl, mem_cumulative] at hs
+      norm_num [cumulative_zero, cumulative_succ, arrivals, Fin.ofNat, north] at hs
+      rcases hs with
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        norm_num [v, north, inner_eq, b] <;>
+        nlinarith only [two_a, a_mul_d, d_lower, d_upper]
+
   fin_cases n
   · exact margin_zero
   · exact margin_one
@@ -724,6 +655,9 @@ theorem wrapping_thresholds (n : ℕ) :
       linarith
     · intro h
       exact ⟨margin k, h, ball_subset_closedBall.trans ((closedBall_subset_hull _ _ h.le).2 le_rfl)⟩
+  have margin_three : margin 3 = -1 / Real.sqrt (5 + 2*d) := exact_margins 3
+  have margin_four : margin 4 = 0 := exact_margins 4
+  have margin_five : margin 5 = 1 / Real.sqrt 7 := exact_margins 5
   have hm : Monotone hull := fun _ _ h => convexHull_mono (orbit_mono h)
   have h₃ : (0 : Space) ∉ hull 3 := by
     rw [origin_iff, margin_three]
