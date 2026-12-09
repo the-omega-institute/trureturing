@@ -58,7 +58,7 @@ theorem payload_bound (m n : ℕ) :
   ring_nf
   omega
 
-private theorem word_kept (s : Clauses m n) (pos : Fin (m+1) → Bool)
+theorem word_kept (s : Clauses m n) (pos : Fin (m+1) → Bool)
     (w : Word m (width m n)) (hw : admissible (denominator m n) w) :
     (∀ i j h, permission s pos i j h (w h (KleinOctantSynchronousRows.physical i j))=true) ↔
       keeps s pos (phys (denominator m n) w) := by

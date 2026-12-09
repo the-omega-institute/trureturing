@@ -39,7 +39,7 @@ def compile (xs : List Bool) : List Bool :=
   | none => []
   | some a => compileMatrix (matrix a)
 
-private theorem gridFits {m b : ℕ} (d : Fin b → Digit) (P : Permit m b) (w : KleinOctantSynchronousWeights.Word m b) :
+theorem gridFits {m b : ℕ} (d : Fin b → Digit) (P : Permit m b) (w : KleinOctantSynchronousWeights.Word m b) :
     fitsFile (grid d P) w ↔ 0<readWord d ∧ KleinOctantGridReadback.admissible d w ∧
       ∀ i j h, P i j h (w h (KleinOctantSynchronousRows.physical i j))=true := by
   change (0<readWord (den (grid d P)) ∧ KleinOctantGridReadback.admissible (den (grid d P)) w ∧
