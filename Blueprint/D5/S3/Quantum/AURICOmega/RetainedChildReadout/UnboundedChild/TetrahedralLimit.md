@@ -6,7 +6,7 @@ One child level realizes the tetrahedral limit
 
 **Theorem 1.1 (One child level realizes the tetrahedral limit).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/TetrahedralLimit.tetrahedral_limit`
+$$\operatorname{attainableWithChildLevels}\left(\mathit{pLimit}, 1\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/TetrahedralLimit.tetrahedral_limit` (`✓ std3`). ∎
 

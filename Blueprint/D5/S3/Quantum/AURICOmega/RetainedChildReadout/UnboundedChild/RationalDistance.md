@@ -6,7 +6,7 @@ Exact total variation of the rational tables
 
 **Theorem 1.1 (Exact total variation of the rational tables).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/RationalDistance.indexed_variation`
+$$\operatorname{totalVariation}\left(\operatorname{p}\left(k\right), \mathit{pLimit}\right) = \operatorname{delta}\left(k\right) + \operatorname{delta}\left(k\right)^{2}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/RationalDistance.indexed_variation` (`✓ std3`). ∎
 
@@ -14,11 +14,11 @@ Lean statement: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/Ra
 
 *Commentary.*
 
-Break the 64 cells into four diagonal blocks and twelve off-diagonal blocks. The signs of their differences give the formula.
+Set δ(k) = 1/(4k+2). Break the 64 cells into four diagonal blocks and twelve off-diagonal blocks. The signs of their differences give the formula.
 
 **Theorem 1.2 (Convergence in total variation).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/RationalDistance.variation_converges`
+$$\operatorname{limitAsIndexGrows}\left(\operatorname{totalVariation}\left(\operatorname{p}\left(k\right), \mathit{pLimit}\right)\right) = 0$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/RationalDistance.variation_converges` (`✓ std3`). ∎
 
