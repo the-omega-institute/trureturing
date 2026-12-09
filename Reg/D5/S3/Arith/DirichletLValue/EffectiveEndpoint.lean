@@ -39,7 +39,10 @@ private theorem sample_ne_one : sample ≠ 1 := by
   intro h
   have hh := congrArg (fun χ : DirichletCharacter ℂ 4 => χ (3 : ZMod 4)) h
   have hone : (1 : DirichletCharacter ℂ 4) (3 : ZMod 4) = 1 :=
-    MulChar.one_apply (by decide)
+    MulChar.one_apply (by
+      change IsUnit ((3 : ℕ) : ZMod 4)
+      rw [ZMod.isUnit_iff_coprime]
+      norm_num)
   have hs : sample (3 : ZMod 4) = (-1 : ℂ) := by
     norm_num [sample, MulChar.ringHomComp_apply, ZMod.χ₄]
   rw [hs, hone] at hh
