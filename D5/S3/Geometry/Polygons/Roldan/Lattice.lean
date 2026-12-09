@@ -204,11 +204,6 @@ theorem Bounds.whole_iff_subset (b : Bounds) (c : Cell) :
   · intro h
     exact b.whole_of_cell_interior c (h (c.bounds.strict_subset c.center_strict)) c.center_strict
 
-private theorem Bounds.disjoint_cell_interior {b : Bounds} {c : Cell} (h : ¬ b.whole c) :
-    Disjoint b.region c.bounds.strict := by
-  rw [Set.disjoint_left]
-  exact fun _ hp hc => h (b.whole_of_cell_interior c hp hc)
-
 private theorem cell_cover (p : Plane) : ∃ c : Cell, p ∈ c.region := by
   let x := ⌊p.1⌋
   let y := ⌊p.2⌋
@@ -225,31 +220,6 @@ private theorem cell_cover (p : Plane) : ∃ c : Cell, p ∈ c.region := by
     change p ∈ (Cell.bounds ⟨x,y,true⟩).region
     simp [Bounds.region, between, Cell.bounds, Cell.bit, hx₁, hx₂.le, hy₁, hy₂.le]
     exact ⟨by linarith, by linarith⟩
-
-private theorem cell_strict_disjoint {c d : Cell} (h : c ≠ d) :
-    Disjoint c.bounds.strict d.bounds.strict := by
-  rw [Set.disjoint_left]
-  intro p hp hq
-  apply h
-  rcases c with ⟨x,y,u⟩
-  rcases d with ⟨x',y',v⟩
-  simp only [Bounds.strict, Set.mem_ofPred_eq, Cell.bounds, Int.cast_add, Int.cast_one] at hp hq
-  have hx : x = x' := by
-    have h₁ : (x : ℝ) < (x' : ℝ)+1 := lt_trans hp.1 hq.2.1
-    have h₂ : (x' : ℝ) < (x : ℝ)+1 := lt_trans hq.1 hp.2.1
-    have j₁ : x < x' + 1 := by exact_mod_cast h₁
-    have j₂ : x' < x + 1 := by exact_mod_cast h₂
-    omega
-  have hy : y = y' := by
-    have h₁ : (y : ℝ) < (y' : ℝ)+1 := lt_trans hp.2.2.1 hq.2.2.2.1
-    have h₂ : (y' : ℝ) < (y : ℝ)+1 := lt_trans hq.2.2.1 hp.2.2.2.1
-    have j₁ : y < y' + 1 := by exact_mod_cast h₁
-    have j₂ : y' < y + 1 := by exact_mod_cast h₂
-    omega
-  subst x'
-  subst y'
-  cases u <;> cases v <;> simp [Cell.bit] at hp hq ⊢ <;> linarith [hp.2.2.2.2.1,
-    hp.2.2.2.2.2, hq.2.2.2.2.1, hq.2.2.2.2.2]
 
 def Bounds.cells (b : Bounds) : Finset Cell :=
   (((Finset.Ico b.xlo b.xhi).product (Finset.Ico b.ylo b.yhi)).product Finset.univ
@@ -828,13 +798,6 @@ private theorem minimum_from_remaining_geometry {n k : ℤ}
 noncomputable def cartesian (p : Plane) : Plane :=
   (p.1+p.2/2, Real.sqrt 3/2*p.2)
 
-private theorem cartesian_distance_sq (p q : Plane) :
-    (cartesian p - cartesian q).1^2 + (cartesian p - cartesian q).2^2 = normSq (p-q) := by
-  have h := Real.sq_sqrt (show (0:ℝ) ≤ 3 by norm_num)
-  simp only [cartesian, normSq, Prod.fst_sub, Prod.snd_sub]
-  ring_nf
-  rw [h]
-  ring
 theorem minimum_at_source_floor (n : ℕ) (hn : 2 ≤ n)
     (classification : ∀ d, Attainable n d →
       3*(n:ℤ)^2 ≤ d ∨ 2*(12*(n:ℤ)-5) ≤ d ∨

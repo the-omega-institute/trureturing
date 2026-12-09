@@ -274,14 +274,6 @@ private theorem sector_defect {n p q : ℤ} (hp : 0 ≤ p) (hq : 0 ≤ q) (h : p
   dsimp only
   ring
 
-private theorem apex_defect_lower {n a b c : ℤ} (hs : a+b+c = 0)
-    (hi : apexDistance a b c < n) :
-    3*apexDistance a b c*(2*n-apexDistance a b c) ≤ apexDefect n a b c := by
-  obtain ⟨p,q,hp,hq,hd,_,he⟩ := sector_representative hs
-  rw [← hd] at hi ⊢
-  rw [he, sector_defect hp hq hi]
-  exact le_add_of_nonneg_right (mul_nonneg hp (by omega))
-
 private theorem apex_defect_admissible_lower {n a b c : ℤ} (hs : a+b+c = 0)
     (hi : apexDistance a b c < n) (hoff : a ≠ 0 ∧ b ≠ 0 ∧ c ≠ 0) :
     3 ≤ n ∧ 12*n-5 ≤ apexDefect n a b c ∧
