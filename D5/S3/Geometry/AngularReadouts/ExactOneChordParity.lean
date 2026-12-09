@@ -26,9 +26,9 @@ theorem read_matching (E : Edges n) (q : Perm n) : read E (weight q)=encode E q 
   funext i
   simp [read,weight,encode]
 
-theorem unique (E : Edges n) {u v : Flow n} (hu : Balanced E u) (hv : Balanced E v)
+theorem unique_of_boundary (E : Edges n) {u v : Flow n}
+    (old : ∀ f, pairing src dst (cells E) u f=pairing src dst (cells E) v f)
     (eq : read E u=read E v) : ∀ e∈cells E, u e=v e := by
-  have old (f) : pairing src dst (cells E) u f=pairing src dst (cells E) v f := (hu f).trans (hv f).symm
   have chord (e) (he : e∈extra E) : u e=v e := by
     obtain ⟨i,hi,rfl⟩ := List.getElem_of_mem he
     have h := decide_eq_decide.mp (congrFun eq (⟨i,hi⟩ : Fin (ExactOneMatchingChordCode.rank E)))
@@ -37,12 +37,16 @@ theorem unique (E : Edges n) {u v : Flow n} (hu : Balanced E u) (hv : Balanced E
   have b := recover_exact src dst (cells E) v v (pairing src dst (cells E) v) (fun _ => rfl) (fun _ _ => rfl)
   exact List.map_inj_left.mp (a.symm.trans b)
 
-theorem extension (E : Edges n) (p : Perm n) (ok : Supported E p) (b : Fin (ExactOneMatchingChordCode.rank E) → Bool) :
-    ∃ u : Flow n, Balanced E u ∧ read E u=b := by
+theorem unique (E : Edges n) {u v : Flow n} (hu : Balanced E u) (hv : Balanced E v)
+    (eq : read E u=read E v) : ∀ e∈cells E, u e=v e :=
+  unique_of_boundary E (fun f => (hu f).trans (hv f).symm) eq
+
+theorem extend_read (E : Edges n) (base : Flow n) (b : Fin (ExactOneMatchingChordCode.rank E) → Bool) :
+    ∃ u : Flow n, (∀ f, pairing src dst (cells E) u f=pairing src dst (cells E) base f) ∧ read E u=b := by
   let desired (e : Cell n) : FieldBit :=
     if h : (extra E).idxOf e<ExactOneMatchingChordCode.rank E then (if b ⟨_,h⟩ then 1 else 0) else 0
-  obtain ⟨u,same,bits⟩ := ForestChordExtension.extend src dst (cells E) (nodup E) (weight p) desired
-  refine ⟨u,fun f => (same f).trans (weighted_boundary E p ok f),?_⟩
+  obtain ⟨u,same,bits⟩ := ForestChordExtension.extend src dst (cells E) (nodup E) base desired
+  refine ⟨u,same,?_⟩
   have nd : (extra E).Nodup := (nodup E).sublist (ForestChordExtension.chord_sublist src dst (cells E))
   funext i
   unfold read
@@ -54,6 +58,11 @@ theorem extension (E : Edges n) (p : Perm n) (ok : Supported E p) (b : Fin (Exac
   change decide ((if h : j<_ then (if b ⟨j,h⟩ then (1:FieldBit) else 0) else 0)=1)=b i
   rw [dite_eq_left lt,show (⟨j,lt⟩ : Fin (ExactOneMatchingChordCode.rank E))=i from Fin.ext pos]
   cases b i <;> decide
+
+theorem extension (E : Edges n) (p : Perm n) (ok : Supported E p) (b : Fin (ExactOneMatchingChordCode.rank E) → Bool) :
+    ∃ u : Flow n, Balanced E u ∧ read E u=b := by
+  obtain ⟨u,same,bits⟩ := extend_read E (weight p) b
+  exact ⟨u,fun f => (same f).trans (weighted_boundary E p ok f),bits⟩
 
 def incident (v : Vertex n) (e : Cell n) : Bool := decide (src e=v ∨ dst e=v)
 def star (E : Edges n) (v : Vertex n) := (cells E).toFinset.filter (fun e => incident v e=true)

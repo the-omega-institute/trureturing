@@ -53,27 +53,32 @@ theorem size {V : Type} (E : Edges n) (A : Matrix (Fin n) (Fin n) (MvPolynomial 
       simpa [summand,h] using Nc.CSize.prod univ (fun j _ => input (f j) j)
   simpa [Fintype.card_fun,Nat.add_assoc] using Nc.CSize.sum univ (fun b _ => term b)
 
-private theorem budget (n r c : ℕ) (bounded : r≤(n+1).log2*c) :
-    2^r*(n*(3+1)+2)+1 ≤ n^(2*c+16*2^c+16)+(2*c+16*2^c+16) := by
-  have small : 2^r≤(n+1)^c := calc
-    _ ≤ 2^((n+1).log2*c) := Nat.pow_le_pow_right (by decide) bounded
-    _ = _ := pow_mul ..
-    _ ≤ _ := Nat.pow_le_pow_left (Nat.log2_self_le (by omega)) c
+theorem polynomial_budget (n m c : ℕ) (small : m≤(n+1)^c) :
+    m*(n*(3+1)+2)+1 ≤ n^(2*c+16*2^c+16)+(2*c+16*2^c+16) := by
   by_cases h : n<2
-  · have m : 2^r≤2^c := small.trans (Nat.pow_le_pow_left (by omega) c)
-    have lim : 2^r*(n*(3+1)+2) ≤ 2^c*6 := Nat.mul_le_mul m (by omega)
+  · have tiny : m≤2^c := small.trans (Nat.pow_le_pow_left (by omega) c)
+    have lim : m*(n*(3+1)+2) ≤ 2^c*6 := Nat.mul_le_mul tiny (by omega)
     omega
   · have big : 2≤n := by omega
     have sq : n+1≤n^2 := by nlinarith
     have poly : (n*4+2)+1≤n^5 := by
       have cube : 8≤n^3 := by nlinarith [Nat.pow_le_pow_left big 3]
       nlinarith [Nat.mul_le_mul_left (n^2) cube]
-    have pos : 1≤2^r := Nat.one_le_pow r 2 (by decide)
+    have pos : 1≤(n+1)^c := Nat.one_le_pow c _ (by omega)
     calc
-      _ ≤ 2^r*(n*4+2+1) := by rw [Nat.mul_add (2^r) (n*4+2) 1, Nat.mul_one]; exact Nat.add_le_add_left pos _
-      _ ≤ (n^2)^c*n^5 := Nat.mul_le_mul (small.trans (Nat.pow_le_pow_left sq c)) poly
+      _ ≤ (n+1)^c*(n*4+2)+1 := Nat.add_le_add_right (Nat.mul_le_mul_right _ small) 1
+      _ ≤ (n+1)^c*(n*4+2+1) := by rw [Nat.mul_add ((n+1)^c) (n*4+2) 1,Nat.mul_one]; omega
+      _ ≤ (n^2)^c*n^5 := Nat.mul_le_mul (Nat.pow_le_pow_left sq c) poly
       _ = n^(2*c+5) := by rw [←pow_mul,←pow_add]
       _ ≤ _ := (Nat.pow_le_pow_right (by omega) (show 2*c+5≤2*c+16*2^c+16 by omega)).trans (Nat.le_add_right _ _)
+
+private theorem budget (n r c : ℕ) (bounded : r≤(n+1).log2*c) :
+    2^r*(n*(3+1)+2)+1 ≤ n^(2*c+16*2^c+16)+(2*c+16*2^c+16) := by
+  apply polynomial_budget
+  calc
+    2^r ≤ 2^((n+1).log2*c) := Nat.pow_le_pow_right (by decide) bounded
+    _ = _ := pow_mul ..
+    _ ≤ _ := Nat.pow_le_pow_left (Nat.log2_self_le (by omega)) c
 
 /-- Only the cycle rank of the pruned graph matters; infeasible masks yield zero. -/
 theorem member (E : ∀ n, Edges n) (a : ∀ n, Matrix (Fin n) (Fin n) ℚ) (c : ℕ)

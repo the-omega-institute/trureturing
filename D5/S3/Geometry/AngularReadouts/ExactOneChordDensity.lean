@@ -14,7 +14,7 @@ open ExactOneMatchingSupport ExactOneMatchingEdges SignedMatchingIsolation Finse
 set_option autoImplicit false
 variable {n : ℕ}
 
-private theorem in_star (E : Edges n) {q : Perm n} (ok : Supported E q) (v : Vertex n) :
+theorem in_star (E : Edges n) {q : Perm n} (ok : Supported E q) (v : Vertex n) :
     cellAt q v∈star E v := by
   cases v with
   | inl i => simpa [ExactOneChordParity.star,mem_cells,cellAt,incident,src,dst] using ok (q.symm i)

@@ -52,7 +52,7 @@ theorem shifts [Fintype I] [DecidableEq I] (E : Edges n) (cell : I → Cell n) (
 noncomputable def trace (E : Edges n) (p : Perm n) (ok : Supported E p) (cell : I → Cell n) (b : Code E) :
     I → FieldBit := fun i => lift E p ok b (cell i)
 
-private theorem read_congr (E : Edges n) {u w : Flow n} (eq : ∀ e∈cells E, u e=w e) :
+theorem read_congr (E : Edges n) {u w : Flow n} (eq : ∀ e∈cells E, u e=w e) :
     read E u=read E w := by
   funext i
   have h := eq _ ((ForestChordExtension.chord_sublist src dst (cells E)).subset (List.getElem_mem (l:=extra E) i.isLt))
