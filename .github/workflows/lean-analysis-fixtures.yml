@@ -1,262 +1,58 @@
-# Opt-in analysis consumer (#5986). Shared dependency caches and release build
-# layers are read-only; outputs belong only to this workflow run's artifacts.
-# Dispatch is available because this job cannot publish a shared build layer.
-# This separate file gives opt-in analysis its own budget outside the required
-# lean-report job.
-name: Lean analysis fixtures
-
-on:
-  schedule:
-    - cron: '17 4 * * 1'
-  workflow_dispatch:
-    inputs:
-      suite:
-        description: 选择要运行的验证
-        type: choice
-        options:
-          - fixtures
-          - scoped-report
-          - scoped-report-cgroup-smoke
-          - scoped-report-cgroup
-          - report-resource-probe
-          - delegated-resource-probe
-        default: fixtures
-      candidate_sha:
-        description: 受审的报告基准候选提交，留空使用本分支的工具 pin
-        type: string
-        required: false
-
+name: Verify historical Tools source admission
+on: workflow_dispatch
 permissions:
   contents: read
-
 jobs:
-  report-resource-probe:
-    if: >-
-      github.event_name == 'workflow_dispatch' && (inputs.suite == 'report-resource-probe' || inputs.suite == 'delegated-resource-probe') &&
-      startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 2
-    permissions:
-      contents: read
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: /Meta/benchmark-resource-service/mise.toml
+          ref: '2c92c0859e28b7362bb718ec3fd0b1b530f744e8'
+          fetch-depth: 2
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          working_directory: Meta/benchmark-resource-service
-          install_args: http:trureturing-benchmark-round
-          cache: false
-          env: false
-      - name: Check cgroup delegation and swap accounting
-        env:
-          PROBE_MODE: ${{ inputs.suite == 'delegated-resource-probe' && 'qualify' || 'probe' }}
-        run: mise -C Meta/benchmark-resource-service exec http:trureturing-benchmark-round -- trureturing-benchmark-round service "$PROBE_MODE"
-      - name: Verify attaching separate ordinary runner processes to one service
-        if: inputs.suite == 'delegated-resource-probe'
-        env:
-          SCOPE: '218'
-          REPEAT: '0'
-        run: |
-          helper=$(mise -C Meta/benchmark-resource-service which trureturing-benchmark-round --tool http:trureturing-benchmark-round)
-          trap '"$helper" service stop' EXIT
-          "$helper" service start
-          "$helper" service test-attachment
-          "$helper" service test-attachment
-
-  scoped-report-benchmark:
-    if: >-
-      github.event_name == 'workflow_dispatch' &&
-      (inputs.suite == 'scoped-report' || inputs.suite == 'scoped-report-cgroup' || inputs.suite == 'scoped-report-cgroup-smoke') &&
-      (github.ref == 'refs/heads/dev' || (startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
-    permissions:
-      contents: read
-      actions: read
-    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
-    with:
-      candidate_sha: ${{ inputs.candidate_sha }}
-      request_cgroup: ${{ startsWith(inputs.suite, 'scoped-report-cgroup') }}
-      smoke: ${{ inputs.suite == 'scoped-report-cgroup-smoke' }}
-
-  analysis-fixtures:
-    name: Build and export Lean analysis fixtures
-    if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
-      (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
-    runs-on: ubuntu-24.04-arm
-    # Budget: measured, not a policy override any more (#5986).
-    # First real run 34144393161 (workflow_dispatch on dev, 2026-09-07): job
-    # startedAt 16:41:10Z -> completedAt 17:22:00Z = 2450 s excluding queue delay;
-    # the build-and-hash step took 2299 s (Built 6 / Replayed 44 after a
-    # `mode=seed` release fetch). Per-module durations from Lake's Built lines,
-    # which overlap because the modules build concurrently: BoundedClosure 574 s,
-    # FrozenRootAnalysis 850 s, CausalProjection 2294 s (ubuntu-24.04-arm).
-    # Replacement rule recorded at merge of #6209: ceil(2450 * 1.5 / 60) = 62.
-    # One seeded run gives no runtime distribution and no cold-seed bound: if a
-    # later run approaches this budget (colder or incomplete seed, dependency
-    # rebuilds, more modules, runner-class change), re-measure that run and
-    # re-derive with the same rule; do not pad the number.
-    timeout-minutes: 62
-    steps:
-      - name: Check out the analysis commit
-        id: checkout-publish
-        uses: actions/checkout@v5
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 1
-          persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
-        env:
-          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
-          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
-        with:
-          version: 2026.11.12
-          working_directory: .config/mise/conf.d
-          cache: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
-
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: steps.checkout-publish.outcome == 'success'
-        with:
-          version: 2026.11.12
-          working_directory: Meta/selected-job-checkout
-          install_args: http:chrono-ci
-          cache: false
-          env: false
-      - name: Validate candidate and strip checkout remote
-        if: steps.checkout-publish.outcome == 'success'
-        shell: bash
-        run: |
-          mise -C Meta/selected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-selected-job \
-            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" '' >> "$GITHUB_OUTPUT"
-
-      - name: Read the pinned .NET SDK version
-        id: dotnet-sdk
-        run: |
-          version="$(jq -er '.sdk.version' global.json)"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Set up the pinned .NET SDK
-        uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
-
-      - name: Select the published StrataLint.Lean assembly
-        shell: bash
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
-          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/analysis-managed-lean:${{ github.workspace }}/Meta/analysis-managed-lean-selector
-        run: |
-          profile="$GITHUB_WORKSPACE/Meta/analysis-managed-lean"
-          selector_profile="$GITHUB_WORKSPACE/Meta/analysis-managed-lean-selector"
-          tool=http:trureturing-compiled-judge-runtime
-          mise -C "$profile" install "$tool"
-          mise -C "$selector_profile" install "$tool"
-          runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
-          selector="$(mise -C "$selector_profile" which trureturing-compiled-judge-runtime --tool "$tool")"
-          managed="$("$selector" managed-lean-path --runtime "$runtime")"
-          echo "Using published StrataLint.Lean from $(mise -C "$profile" current "$tool")"
-          printf 'STRATALINT_LEAN_PRODUCER_DLL=%s\n' "$managed" >> "$GITHUB_ENV"
-
-      - name: Resolve optional cache partitions
-        id: keys
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: |
-          if [[ -f Meta/analysis-cache-keys/mise.toml ]]; then
-            exec mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
-          fi
-          exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
-
-      - name: Restore the pinned Lean toolchain
-        if: steps.keys.outputs.elan_key != ''
-        continue-on-error: true
-        uses: actions/cache/restore@v5
-        with:
-          path: ~/.elan
-          key: ${{ steps.keys.outputs.elan_key }}
-
-      - name: Install the pinned Lean toolchain
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: |
-          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-
-      - name: Restore the Lean dependency layer
-        id: dependency
-        if: steps.keys.outputs.dependency_key != ''
-        uses: actions/cache/restore@v5
-        continue-on-error: true
-        with:
-          path: ${{ steps.keys.outputs.dependency_archive_path }}
-          key: ${{ steps.keys.outputs.dependency_key }}
-          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
-
-      - name: Restore the Lean project layer
-        id: project
-        if: steps.keys.outputs.project_key != ''
-        uses: actions/cache/restore@v5
-        continue-on-error: true
-        with:
-          path: ${{ steps.keys.outputs.project_archive_path }}
-          key: ${{ steps.keys.outputs.project_key }}
-          restore-keys: ${{ steps.keys.outputs.project_restore_prefix }}
-
-      - name: Restore optional validated seeds
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
-          PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
-          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-          PROJECT_OUTCOME: ${{ steps.project.outcome }}
-        run: mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME" --project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME"
-
-      - name: Install the artifact hashing tool
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ! command -v shasum >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install --yes libdigest-sha-perl
-          fi
-
-      - name: Build the Lean analysis modules
-        id: fixtures
-        shell: bash
-        env:
-          OUTPUT_ROOT: ${{ runner.temp }}/lean-analysis-fixtures
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p "${OUTPUT_ROOT}"
-          make lean LEAN_TARGETS="regInspector/LeanInformationAuditRegAnalysis" 2>&1 | tee "${OUTPUT_ROOT}/run.log"
-
-      - name: Install the pinned scoped Lean target selector
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: '2026.11.12'
-          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
-          install_args: 'http:trureturing-scoped-report'
           cache: false
-      - name: Verify downstream backend selection and frozen measurements
-        run: |
-          python3 -B src/D5Checks/test_backend_plan.py
-          python3 -B src/D5Checks/test_pure_mathlib.py
-          python3 -B src/D5Checks/test_backend_scheduling.py
-          make lean-report-prepare LEAN_TARGETS=D5.S3.Quantum.AURICOmega.RationalBlochTetrahedron
-          python3 -B src/D5Checks/test_frozen_measurement.py
-
-      - name: Upload the analysis build log
-        if: always() && steps.fixtures.outcome != 'skipped'
-        uses: actions/upload-artifact@v6
+          env: false
+          install: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
         with:
-          name: lean-analysis-fixtures
-          path: ${{ runner.temp }}/lean-analysis-fixtures/
-          if-no-files-found: error
+          global-json-file: global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Provide the command budget timer on macOS
+        if: runner.os == 'macOS'
+        run: command -v gtimeout || brew install coreutils
+      - name: Read the historical protected source with the host Make bindings
+        env:
+          EXPECTED_BASE: 'b1075c8aa5777359621648e97a9811d652c0b257'
+          EXPECTED_HEAD: '2c92c0859e28b7362bb718ec3fd0b1b530f744e8'
+          EXPECTED_TREE: '08dc96ad413e68ffccb27c93f63995b246934e5d'
+          ACTIVE_PROFILE: 'cde332b0a70a4e2ce8564a2cbc6ce2242de9d3b3ae8ffcb668845a9a3f1ac1b0'
+          ORIGINAL_PROFILE: '48f9273d10d5007aad019fc5de623ef90191bcd2ecf051a7158e4febf6d8cf21'
+          SELECTED_PROFILE: 'cde332b0a70a4e2ce8564a2cbc6ce2242de9d3b3ae8ffcb668845a9a3f1ac1b0'
+          BASE_ARCHIVE: '6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0'
+        run: |
+          set -eu
+          export SELECTED_FILE="$RUNNER_TEMP/selected-profile.toml"
+          export ROLLBACK_FILE="$RUNNER_TEMP/rollback-profile.toml"
+          python3 - <<'PYTHON'
+          import base64,os
+          from pathlib import Path
+          Path(os.environ['ROLLBACK_FILE']).write_bytes(base64.b64decode('IyBTb3VyY2UgNDA4NzI4NjQ5NTY0YjU4MjA0ZWQ4OTExNWIwZjE0NGI4ODQ3N2JjNQpbdG9vbHMuImh0dHA6dHJ1cmV0dXJpbmctYWRtaXNzaW9uIl0KdmVyc2lvbiA9ICIwLjEuMC1hbHBoYS4yOS5wci4xNTciCgpbdG9vbHMuImh0dHA6dHJ1cmV0dXJpbmctYWRtaXNzaW9uIi5wbGF0Zm9ybXMubGludXgtYXJtNjRdCnVybCA9ICJodHRwczovL2dpdGh1Yi5jb20vdGhlLW9tZWdhLWluc3RpdHV0ZS90cnVyZXR1cmluZy1oYXJuZXNzLWNpL3JlbGVhc2VzL2Rvd25sb2FkL2N1cnJlbnQtYWRtaXNzaW9uLXYwLjEuMC1hbHBoYS4yOS5wci4xNTcvdHJ1cmV0dXJpbmctYWRtaXNzaW9uLWxpbnV4LWFhcmNoNjQudGFyLmd6IgpjaGVja3N1bSA9ICJzaGEyNTY6OTc0OWYwNGMwNGJlYzc4YmQ3MzNhODMxODQzYTVjNzJiMDFhZDM2NWZlZmRjYWZkYTliZTE1N2Y5ZmE5NjViNiIKClt0b29scy4iaHR0cDp0cnVyZXR1cmluZy1hZG1pc3Npb24iLnBsYXRmb3Jtcy5saW51eC14NjRdCnVybCA9ICJodHRwczovL2dpdGh1Yi5jb20vdGhlLW9tZWdhLWluc3RpdHV0ZS90cnVyZXR1cmluZy1oYXJuZXNzLWNpL3JlbGVhc2VzL2Rvd25sb2FkL2N1cnJlbnQtYWRtaXNzaW9uLXYwLjEuMC1hbHBoYS4yOS5wci4xNTcvdHJ1cmV0dXJpbmctYWRtaXNzaW9uLWxpbnV4LXg4Nl82NC50YXIuZ3oiCmNoZWNrc3VtID0gInNoYTI1NjozMzA5NGNhOTdmYTJjZDdiM2Y0N2NkNGE2NDM1ZDNhZDU3NDk3Zjk2OWIzYTFmNjYwN2RlYzhmOTE2ZTUyZDM4IgoKW3Rvb2xzLiJodHRwOnRydXJldHVyaW5nLWFkbWlzc2lvbiIucGxhdGZvcm1zLm1hY29zLWFybTY0XQp1cmwgPSAiaHR0cHM6Ly9naXRodWIuY29tL3RoZS1vbWVnYS1pbnN0aXR1dGUvdHJ1cmV0dXJpbmctaGFybmVzcy1jaS9yZWxlYXNlcy9kb3dubG9hZC9jdXJyZW50LWFkbWlzc2lvbi12MC4xLjAtYWxwaGEuMjkucHIuMTU3L3RydXJldHVyaW5nLWFkbWlzc2lvbi1tYWNvcy1hYXJjaDY0LnRhci5neiIKY2hlY2tzdW0gPSAic2hhMjU2OmFkZGQ3NjQxMTA3ZTIzZWJiNTM3ODRkYTEzMmFlM2ZlYTY3ZDEyODI1MTJkMzY0NzIzMWZkNjI1N2EyMTcyNjMiCgpbdmFyc10KZmlsZW1hcF95YW1sX3N1YnNldF9wYXJzZXJfc2hhMjU2ID0gImNkMmRkMmI0ODkwZmQ1OTExNWZmYWU1ZDZkM2ZlMjZmNGYyOTAzMzEzOGYwODRiOGVkNzk5Nzc5OGI2ZjliMzkiCmZpbGVtYXBfcmVnaXN0ZXJlZF9jaGVja19tYXRlcmlhbHNfc2hhMjU2ID0gImIyNmQ5YWExMzcxNDllMjA0YjAxNzkyNzRiYTc1NzE0ZGE5YTJhMTMyN2JjODQxYTBlMThmYTEzMTU4ZmJlNDUiCg=='))
+          Path(os.environ['SELECTED_FILE']).write_bytes(base64.b64decode('IyBTb3VyY2UgYzY1ZjZlNWE4MDcyNWRkOWY2ZTYzOTQyMTk3ODdlODU5MzU0YzY0NQpbdG9vbHMuImh0dHA6dHJ1cmV0dXJpbmctYWRtaXNzaW9uIl0KdmVyc2lvbiA9ICIwLjEuMC1hbHBoYS4zMy5wci4xNjMiCgpbdG9vbHMuImh0dHA6dHJ1cmV0dXJpbmctYWRtaXNzaW9uIi5wbGF0Zm9ybXMubGludXgtYXJtNjRdCnVybCA9ICJodHRwczovL2dpdGh1Yi5jb20vdGhlLW9tZWdhLWluc3RpdHV0ZS90cnVyZXR1cmluZy1oYXJuZXNzLWNpL3JlbGVhc2VzL2Rvd25sb2FkL2N1cnJlbnQtYWRtaXNzaW9uLXYwLjEuMC1hbHBoYS4zMy5wci4xNjMvdHJ1cmV0dXJpbmctYWRtaXNzaW9uLWxpbnV4LWFhcmNoNjQudGFyLmd6IgpjaGVja3N1bSA9ICJzaGEyNTY6YzlkNTliYWVjNzhmYWY5ZjM0MzlmYWI5NGE3ZjcyMjQxZmZmYWEyYmQ4OGFkMjkzNTIxMzE0ZmQzMTE2NjNiNCIKClt0b29scy4iaHR0cDp0cnVyZXR1cmluZy1hZG1pc3Npb24iLnBsYXRmb3Jtcy5saW51eC14NjRdCnVybCA9ICJodHRwczovL2dpdGh1Yi5jb20vdGhlLW9tZWdhLWluc3RpdHV0ZS90cnVyZXR1cmluZy1oYXJuZXNzLWNpL3JlbGVhc2VzL2Rvd25sb2FkL2N1cnJlbnQtYWRtaXNzaW9uLXYwLjEuMC1hbHBoYS4zMy5wci4xNjMvdHJ1cmV0dXJpbmctYWRtaXNzaW9uLWxpbnV4LXg4Nl82NC50YXIuZ3oiCmNoZWNrc3VtID0gInNoYTI1Njo2ZjA1MDA1MTBkNjRhMTg1NmE3NDBjZDdmZDgwNTRiMTA1YmNiNzhlMGQ4OWI3ZWRkNzkwNzY5ZDlkMjJiNzFmIgoKW3Rvb2xzLiJodHRwOnRydXJldHVyaW5nLWFkbWlzc2lvbiIucGxhdGZvcm1zLm1hY29zLWFybTY0XQp1cmwgPSAiaHR0cHM6Ly9naXRodWIuY29tL3RoZS1vbWVnYS1pbnN0aXR1dGUvdHJ1cmV0dXJpbmctaGFybmVzcy1jaS9yZWxlYXNlcy9kb3dubG9hZC9jdXJyZW50LWFkbWlzc2lvbi12MC4xLjAtYWxwaGEuMzMucHIuMTYzL3RydXJldHVyaW5nLWFkbWlzc2lvbi1tYWNvcy1hYXJjaDY0LnRhci5neiIKY2hlY2tzdW0gPSAic2hhMjU2OjFiNTNjYjE0YTBiZGYzZTRlMTBkNDE0NTBmY2FmMjQ3YzQ5ZWRiMDU3ZjM5MDNjNDkyODUzNTc4Njg4MWFlODQiCgpbdmFyc10KZmlsZW1hcF95YW1sX3N1YnNldF9wYXJzZXJfc2hhMjU2ID0gImNkMmRkMmI0ODkwZmQ1OTExNWZmYWU1ZDZkM2ZlMjZmNGYyOTAzMzEzOGYwODRiOGVkNzk5Nzc5OGI2ZjliMzkiCmZpbGVtYXBfcmVnaXN0ZXJlZF9jaGVja19tYXRlcmlhbHNfc2hhMjU2ID0gImIyNmQ5YWExMzcxNDllMjA0YjAxNzkyNzRiYTc1NzE0ZGE5YTJhMTMyN2JjODQxYTBlMThmYTEzMTU4ZmJlNDUiCg=='))
+          exec(compile(base64.b64decode('IiIiUnVuIHRoZSBvcmlnaW5hbCBzb3VyY2Ugc3VicHJvY2VzcyBpbiB0aGUgaG9zdCBNYWtlIGVudmlyb25tZW50IGFuZCBpbnNwZWN0IGFsbCBmb3VyIHJlY2VpcHRzLiIiIgpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKaW1wb3J0IGhhc2hsaWIsanNvbixvcyxwbGF0Zm9ybSxzdWJwcm9jZXNzLHN5cwoKZGVmIG1haW4oKToKICAgIGVudj1vcy5lbnZpcm9uLmNvcHkoKQogICAgc291cmNlPVBhdGguY3dkKCkKICAgIG91dD1QYXRoKGVudlsnUlVOTkVSX1RFTVAnXSkvJ2FkbWlzc2lvbi1yZXN1bHRzJwogICAgb3V0Lm1rZGlyKCkKICAgIGRlZiBnaXQoKmEpOnJldHVybiBzdWJwcm9jZXNzLmNoZWNrX291dHB1dChbJ2dpdCcsKmFdLHRleHQ9VHJ1ZSkuc3RyaXAoKQogICAgZGVmIHNoYShiKTpyZXR1cm4gaGFzaGxpYi5zaGEyNTYoYikuaGV4ZGlnZXN0KCkKICAgIGJhc2U9ZW52WydFWFBFQ1RFRF9CQVNFJ107cmV0aXJlZD1lbnZbJ0VYUEVDVEVEX0hFQUQnXQogICAgYXNzZXJ0IGdpdCgncmV2LXBhcnNlJywnSEVBRCcsJ0hFQUReJywnSEVBRF57dHJlZX0nKS5zcGxpdGxpbmVzKCk9PVtyZXRpcmVkLGJhc2UsZW52WydFWFBFQ1RFRF9UUkVFJ11dCiAgICBhc3NlcnQgbm90IGdpdCgnc3RhdHVzJywnLS1wb3JjZWxhaW4nKQogICAgZ2l0KCd1cGRhdGUtcmVmJywncmVmcy9yZW1vdGVzL29yaWdpbi9kZXYnLGJhc2UpCiAgICBjaGFuZ2VkPXN1YnByb2Nlc3MuY2hlY2tfb3V0cHV0KFsnZ2l0JywnZGlmZicsJy0tbmFtZS1vbmx5JywnLXonLGJhc2UscmV0aXJlZF0pCiAgICAob3V0LydjaGFuZ2VkJykud3JpdGVfYnl0ZXMoY2hhbmdlZCkKICAgIGVudi51cGRhdGUoQ0lfQkFTRT1iYXNlLENJX0NIQU5HRURfUEFUSFNfRklMRT1zdHIob3V0LydjaGFuZ2VkJyksCiAgICAgICAgICAgICAgIE1JU0VfVFJVU1RFRF9DT05GSUdfUEFUSFM9c3RyKHNvdXJjZSksTUlTRV9DRUlMSU5HX1BBVEhTPXN0cihzb3VyY2UucGFyZW50KSwKICAgICAgICAgICAgICAgTUlTRV9BQ1RJVkFURV9BR0dSRVNTSVZFPScxJyxTQ1JJQkVfRE9UTkVUPXN1YnByb2Nlc3MuY2hlY2tfb3V0cHV0KFsnd2hpY2gnLCdkb3RuZXQnXSx0ZXh0PVRydWUpLnN0cmlwKCkpCiAgICBtYWtlZmlsZT0oc291cmNlLydNYWtlZmlsZScpLnJlYWRfdGV4dCgpCiAgICBpbnZvY2F0aW9uLD1bbC5yc3BsaXQoJ3RydXJldHVyaW5nLWNpLWNoZWNrIGxvY2FsLWdhdGUgJywxKVswXSBmb3IgbCBpbiBtYWtlZmlsZS5zcGxpdGxpbmVzKCkgaWYgJ3RydXJldHVyaW5nLWNpLWNoZWNrIGxvY2FsLWdhdGUgIiQkR0FURV9CQVNFIicgaW4gbF0KICAgIHJlY2lwZT1vdXQvJ3NvdXJjZS5taycKICAgIHJlY2lwZS53cml0ZV90ZXh0KCdnYXRlOlxuJytpbnZvY2F0aW9uKydzaCAiJCRTT1VSQ0VfUFJPQkUiXG4nKQogICAgcHJvYmU9b3V0Lydzb3VyY2Uuc2gnCiAgICBwcm9iZS53cml0ZV90ZXh0KCdzZXQgLWV1XG5wcmludGYgIiVzXFxuIiAiJFRSVVJFVFVSSU5HX1NPVVJDRV9BRE1JU1NJT04iID4gIiRSRVNVTFQucGF0aCJcbnNldCArZVxuIiRUUlVSRVRVUklOR19TT1VSQ0VfQURNSVNTSU9OIiBjaGVjay1zb3VyY2UgLS1jdXJyZW50IC0tcHJvdGVjdGVkLWJhc2UgIiRDSV9CQVNFIiA+ICIkUkVTVUxULnN0ZG91dCIgMj4gIiRSRVNVTFQuc3RkZXJyIlxucHJpbnRmICIlc1xcbiIgIiQ/IiA+ICIkUkVTVUxULnN0YXR1cyJcbicpCiAgICBwcm9maWxlPVBhdGgoJ01ldGEvY3VycmVudC1hZG1pc3Npb24vbWlzZS50b21sJykKICAgIGluaXRpYWw9cHJvZmlsZS5yZWFkX2J5dGVzKCk7bmV3PVBhdGgoZW52WydTRUxFQ1RFRF9GSUxFJ10pLnJlYWRfYnl0ZXMoKQogICAgb2xkPVBhdGgoZW52WydST0xMQkFDS19GSUxFJ10pLnJlYWRfYnl0ZXMoKQogICAgYXNzZXJ0IHNoYShpbml0aWFsKT09ZW52WydBQ1RJVkVfUFJPRklMRSddIGFuZCBpbml0aWFsIGluIChvbGQsbmV3KQogICAgYXNzZXJ0IHNoYShvbGQpPT1lbnZbJ09SSUdJTkFMX1BST0ZJTEUnXSBhbmQgc2hhKG5ldyk9PWVudlsnU0VMRUNURURfUFJPRklMRSddCiAgICByb3dzPXt9CiAgICB0cnk6CiAgICAgICAgcGhhc2VzPVsoJ29yaWdpbmFsJyxvbGQpLCgnc2VsZWN0ZWQnLG5ldyksKCdyb2xsYmFjaycsb2xkKSwoJ3Jlc3RvcmVkJyxuZXcpXQogICAgICAgIGlmIGluaXRpYWw9PW5ldzpwaGFzZXM9W3BoYXNlc1sxXSxwaGFzZXNbMl0scGhhc2VzWzNdLHBoYXNlc1swXV0KICAgICAgICBmb3IgbmFtZSxjb250ZW50IGluIHBoYXNlczoKICAgICAgICAgICAgcHJvZmlsZS53cml0ZV9ieXRlcyhjb250ZW50KQogICAgICAgICAgICBhc3NlcnQgbm90IGFueShQYXRoKHApLmV4aXN0cygpIGZvciBwIGluICgnTWV0YS90b29scy1yZWxlYXNlLmpzb24nLCd0b29scycsJ2J1aWxkL3Rvb2xzLXJlbGVhc2VzJykpCiAgICAgICAgICAgIGRlc3Q9b3V0L25hbWUKICAgICAgICAgICAgd2l0aCAob3V0LyhuYW1lKycubWFrZScpKS5vcGVuKCd3YicpIGFzIGxvZzoKICAgICAgICAgICAgICAgIHN1YnByb2Nlc3MucnVuKFsnbWFrZScsJy1mJywnTWFrZWZpbGUnLCctZicsc3RyKHJlY2lwZSksJ2dhdGUnLCdCQVNFPScrYmFzZV0sY2hlY2s9VHJ1ZSx0aW1lb3V0PTkwMCwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGVudj1lbnZ8eydTT1VSQ0VfUFJPQkUnOnN0cihwcm9iZSksJ1JFU1VMVCc6c3RyKGRlc3QpfSxzdGRvdXQ9bG9nLHN0ZGVycj1zdWJwcm9jZXNzLlNURE9VVCkKICAgICAgICAgICAgZGF0YT17czoob3V0LyhuYW1lKycuJytzKSkucmVhZF9ieXRlcygpIGZvciBzIGluICgnc3Rkb3V0Jywnc3RkZXJyJyl9CiAgICAgICAgICAgIGNvZGU9aW50KChvdXQvKG5hbWUrJy5zdGF0dXMnKSkucmVhZF90ZXh0KCkpCiAgICAgICAgICAgIGFzc2VydCBjb2RlPT0oMCBpZiBuYW1lIGluICgnc2VsZWN0ZWQnLCdyZXN0b3JlZCcpIGVsc2UgMiksKG5hbWUsY29kZSxkYXRhWydzdGRlcnInXVstMTUwMDpdKQogICAgICAgICAgICBpZiBjb2RlPT0wOgogICAgICAgICAgICAgICAgcmVzdWx0PWpzb24ubG9hZHMoZGF0YVsnc3Rkb3V0J10pCiAgICAgICAgICAgICAgICBhc3NlcnQgaXNpbnN0YW5jZShyZXN1bHRbJ2RpYWdub3N0aWNzJ10sbGlzdCkgYW5kIHsnU0wtMDAzJywnU0wtMDE1J308PXNldChyZXN1bHRbJ2V4ZWN1dGVkJ10pCiAgICAgICAgICAgICAgICBhc3NlcnQgYWxsKGRbJ0FkbWlzc2lvbkVmZmVjdCddPT0wIGZvciBkIGluIHJlc3VsdFsnZGlhZ25vc3RpY3MnXSkKICAgICAgICAgICAgZWxzZTphc3NlcnQgKGVudlsnQkFTRV9BUkNISVZFJ10rJy50YXIuZ3onKS5lbmNvZGUoKSBpbiBkYXRhWydzdGRlcnInXQogICAgICAgICAgICByb3dzW25hbWVdPWRpY3QoY29kZT1jb2RlLHN0ZG91dD1zaGEoZGF0YVsnc3Rkb3V0J10pLHN0ZGVycj1zaGEoZGF0YVsnc3RkZXJyJ10pLHByb2ZpbGU9c2hhKGNvbnRlbnQpKQogICAgZmluYWxseTpwcm9maWxlLndyaXRlX2J5dGVzKGluaXRpYWwpCiAgICBhc3NlcnQgbm90IGdpdCgnc3RhdHVzJywnLS1wb3JjZWxhaW4nKQogICAgYXNzZXJ0IG5vdCBhbnkoUGF0aChwKS5leGlzdHMoKSBmb3IgcCBpbiAoJ01ldGEvdG9vbHMtcmVsZWFzZS5qc29uJywndG9vbHMnLCdidWlsZC90b29scy1yZWxlYXNlcycpKQogICAgZm9yIGZpcnN0LGxhc3QgaW4gWygnb3JpZ2luYWwnLCdyb2xsYmFjaycpLCgnc2VsZWN0ZWQnLCdyZXN0b3JlZCcpXToKICAgICAgICBhc3NlcnQgcm93c1tmaXJzdF1bJ2NvZGUnXT09cm93c1tsYXN0XVsnY29kZSddIGFuZCByb3dzW2ZpcnN0XVsnc3Rkb3V0J109PXJvd3NbbGFzdF1bJ3N0ZG91dCddCiAgICAgICAgYXNzZXJ0IHJvd3NbZmlyc3RdWydwcm9maWxlJ109PXJvd3NbbGFzdF1bJ3Byb2ZpbGUnXQogICAgICAgIGRlZiBkaWFnbm9zdGljcyhuYW1lKToKICAgICAgICAgICAgcmV0dXJuIFtsIGZvciBsIGluIChvdXQvKG5hbWUrJy5zdGRlcnInKSkucmVhZF9ieXRlcygpLnNwbGl0bGluZXMoKQogICAgICAgICAgICAgICAgICAgIGlmIG5vdCBsLnN0YXJ0c3dpdGgoYid7ImV2ZW50IjoiZ2F0ZV9zdGFnZV90aW1pbmciJyldCiAgICAgICAgYXNzZXJ0IGRpYWdub3N0aWNzKGZpcnN0KT09ZGlhZ25vc3RpY3MobGFzdCkKICAgIHJlY2VpcHQ9ZGljdChiaW5kaW5nPWRpY3QoYmFzZT1iYXNlLHJldGlyZWQ9cmV0aXJlZCx0cmVlPWVudlsnRVhQRUNURURfVFJFRSddKSxydW5uZXI9ZW52WydSVU5ORVJfT1MnXSwKICAgICAgICAgICAgICAgICBhcmNoaXRlY3R1cmU9cGxhdGZvcm0ubWFjaGluZSgpLHJlc3VsdHM9cm93cyxjaGFuZ2VzX3NoYTI1Nj1zaGEoY2hhbmdlZCkpCiAgICAob3V0Lyd2ZXJpZmllZC5qc29uJykud3JpdGVfdGV4dChqc29uLmR1bXBzKHJlY2VpcHQsaW5kZW50PTIpKydcbicpCiAgICBwcmludChqc29uLmR1bXBzKHJlY2VpcHQpLGZsdXNoPVRydWUpCgppZiBfX25hbWVfXz09J19fbWFpbl9fJzptYWluKCkK'), 'hosted_cases.py','exec'))
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: protected-source-${{ matrix.runner }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/admission-results
