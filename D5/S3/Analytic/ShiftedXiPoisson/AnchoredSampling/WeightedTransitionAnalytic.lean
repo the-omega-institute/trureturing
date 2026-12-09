@@ -217,11 +217,11 @@ def signedCost (α β : ℝ) (p : Param) : ℝ :=
 def innerEquation (α β : ℝ) (p : Param) : ℝ :=
   deriv (fun x => signedCost α β (p.1, (x, p.2.2))) p.2.1
 
-private def outerDenom (α β x q : ℝ) : ℝ :=
+def outerDenom (α β x q : ℝ) : ℝ :=
   α * (1 - x - q ^ 2) / (2 * (1 - q ^ 2) ^ 2) +
     2 * (scaleOneInnerCost α β x + α / (4 * (1 - q ^ 2)))
 
-private def outerNumer (x q : ℝ) : ℝ :=
+def outerNumer (x q : ℝ) : ℝ :=
   (1 + q) * (1 + 3 * q) * (1 - x - q ^ 2) / (2 * (1 - q ^ 2) ^ 3) +
     2 * q * ((1 + q) / (2 * (1 - q ^ 2) ^ 2))
 
