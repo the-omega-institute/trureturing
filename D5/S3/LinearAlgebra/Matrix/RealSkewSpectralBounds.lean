@@ -167,24 +167,8 @@ theorem skew_trace_defect_lower (K : Matrix ι ι ℝ)
     have hnull := two_le_nullity_of_even_singular_skew K hskew heven hdet
     exact (by exact_mod_cast hnull : (2 : ℝ) ≤ (Module.finrank ℝ K.mulVecLin.ker : ℝ)).trans hgap
 
-/-- A singular even-dimensional real skew matrix has a Schur defect of rank at least two. -/
-theorem even_singular_skew_defect_rank_lower (K : Matrix ι ι ℝ)
-    (hskew : Kᵀ = -K) (heven : Even (Fintype.card ι)) (hsing : K.det = 0) :
-    2 ≤ ((1 : Matrix ι ι ℝ) - Kᵀ * K).rank := by
-  let D := (1 : Matrix ι ι ℝ) - Kᵀ * K
-  have hle : K.mulVecLin.ker ≤ D.mulVecLin.range := by
-    intro v hv
-    have hk : K *ᵥ v = 0 := LinearMap.mem_ker.mp hv
-    refine ⟨v, ?_⟩
-    change ((1 : Matrix ι ι ℝ) - Kᵀ * K) *ᵥ v = v
-    rw [Matrix.sub_mulVec, Matrix.one_mulVec, ← Matrix.mulVec_mulVec, hk,
-      Matrix.mulVec_zero, sub_zero]
-  exact (two_le_nullity_of_even_singular_skew K hskew heven hsing).trans
-    (Submodule.finrank_mono hle)
-
 #print axioms det_skew_odd
 #print axioms trace_le_rank_of_complement_posSemidef
 #print axioms skew_trace_defect_lower
-#print axioms even_singular_skew_defect_rank_lower
 
 end D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds

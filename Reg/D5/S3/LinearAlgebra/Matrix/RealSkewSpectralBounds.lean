@@ -11,8 +11,7 @@ namespace Reg.D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds
-  (det_skew_odd trace_le_rank_of_complement_posSemidef skew_trace_defect_lower
-    even_singular_skew_defect_rank_lower)
+  (det_skew_odd trace_le_rank_of_complement_posSemidef skew_trace_defect_lower)
 open _root_.Reg.Support
 
 noncomputable section
@@ -300,89 +299,6 @@ def audit :
   options := #[]
 
 end TraceRank
-
-namespace DefectRank
-
-private abbrev Params := Σ ι : Type u, Σ _ : Fintype ι, DecidableEq ι
-private abbrev State (p : Params.{u}) := Matrix p.1 p.1 ℝ
-
-private abbrev signature : Signature :=
-  UniverseSingleReadout.signature Params.{u} State (fun _ => ℕ)
-
-private def read (p : Params.{u}) (K : State p) : ℕ :=
-  letI := p.2.1
-  letI := p.2.2
-  ((1 : State p) - Kᵀ * K).rank
-
-private def actual : Realization signature.{u} :=
-  realize signature (fun _ => read) (fun e => nomatch e)
-
-private def rejected : Realization signature.{u} :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
-
-private abbrev arena : Arena where
-  signature := signature.{u}
-  Law model := ∀ {ι : Type u} [fi : Fintype ι] [de : DecidableEq ι] (K : Matrix ι ι ℝ)
-    (_hskew : Kᵀ = -K) (_heven : Even (Fintype.card ι)) (_hsing : K.det = 0),
-    2 ≤ model.readout () ⟨ι, fi, de⟩ K
-
-private theorem rejects : ¬ arena.{u}.Law rejected := by
-  intro h
-  let ι := ULift.{u} (Fin 2)
-  have heven : Even (Fintype.card ι) := by simp [ι]
-  have bad := h (ι := ι) 0 (by simp) heven Matrix.det_zero
-  norm_num [rejected, realize] at bad
-
-private theorem dependence : ObservationalDependence signature.{u} actual := by
-  intro role
-  cases role
-  let ι := ULift.{u} Unit
-  refine ⟨⟨ι, inferInstance, inferInstance⟩, 0, 1, ?_⟩
-  change ((1 : Matrix ι ι ℝ) - 0ᵀ * 0).rank ≠
-    ((1 : Matrix ι ι ℝ) - 1ᵀ * 1).rank
-  simp [ι]
-
-def source : Registration arena.{u} (type_of% @even_singular_skew_defect_rank_lower.{u}) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@even_singular_skew_defect_rank_lower.{u}, rejected, rejects⟩
-  sensitivity := UniverseSingleReadout.sensitivity arena.Law actual rejected rejects
-  dependence := dependence
-
-def audit :
-    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@even_singular_skew_defect_rank_lower.{u}) (Realization signature.{u}) Unit Unit where
-  unitName := `D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds.even_singular_skew_defect_rank_lower.audit
-  realizationName := `Reg.D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds.DefectRank.source
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ => read) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "arg"]
-      stateBinder := 3
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end DefectRank
 
 end
 end Reg.D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds

@@ -53,18 +53,6 @@ internal sealed class RealSkewSpectralBoundsDocument : IScribeDocumentDefinition
                     "is positive semidefinite. The spectral trace bound gives a loss at least the " +
                     "nullity of K. Rank parity supplies the two nullity bounds. The three-by-n " +
                     "flat-product purity proof uses these inequalities in request #1831."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("singular-skew-defect-rank"),
-                DeclarationHandle.Create(Module + ".even_singular_skew_defect_rank_lower"),
-                H("Rank of the even singular skew defect"),
-                Display(Seq(F.D(2), Sp, Leq, Sp, Call("rank", Seq(F.Id("I"), Sp, Minus, Sp,
-                    F.Id("K"), Sup(F.Id("T")), F.Id("K"))))),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "For a real singular skew-symmetric matrix K of even order, the kernel of K " +
-                    "has dimension at least two. The defect fixes every vector of that kernel, " +
-                    "so the kernel lies in its image."))),
                 DescribeRole.Theorem))));
 
     private static Formula Sup(Formula power) => Seq(Caret, Grp(power));
