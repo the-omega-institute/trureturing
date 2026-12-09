@@ -1,6 +1,5 @@
 using StrataLint.Scribe;
 using static StrataLint.Scribe.DefinitionDsl;
-using static StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.UnitQuaternions.Holonomy;
 
@@ -8,8 +7,6 @@ internal sealed class PositiveLagFrameDesignDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/UnitQuaternions/Holonomy/PositiveLagFrameDesign.";
     private static readonly LibraryNoteRef Manuscript = LibraryNoteRef.Create("D5/L/ContinuousObservables/auriclexa2026positivelags");
-    private static readonly Formula ExposureCount = Add(DefinitionDsl.Id("n"), Num(1));
-    private static readonly Formula ExposureIndex = DefinitionDsl.Id("k");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Optimal delay distributions for the pooled frame observation.",
@@ -47,25 +44,22 @@ internal sealed class PositiveLagFrameDesignDocument : IScribeDocumentDefinition
                 DescribeId.Create("common-lift-origin-floor"),
                 DeclarationHandle.Create(Module + "common_lift_origin_floor"),
                 H("The least origin weight for equally timed exposures"),
-                StatementSource.FromAuthor(Disp(new Formula.Logic(Call("normalizedNonnegativeScore", DefinitionDsl.Id("A")),
-                    FormulaLogicOperator.Implies,
-                    new Formula.Relation(new Formula.Fraction(Num(1), ExposureCount),
-                        FormulaRelationOperator.LessThanOrEqual, Call("a", Num(0)))))),
+                StatementSource.FromLean(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("A records n equally spaced positive delays and the origin. Its weights add to one, "
-                    + "and the cosine score is nonnegative at every phase. The n nonidentity roots of unity give each "
+                Blocks(Paragraph(Text("The score sums the products of the weights a(k) and cos(k times the phase) "
+                    + "from k=0 through n. The weights add to one and the score is nonnegative at every phase. "
+                    + "The n nonidentity roots of unity give each "
                     + "positive harmonic mean minus one over n. Averaging the nonnegative readings gives the origin bound."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("common-lift-origin-equality"),
                 DeclarationHandle.Create(Module + "common_lift_origin_equality"),
                 H("The unique weights that attain the origin bound"),
-                StatementSource.FromAuthor(Disp(Equal(new Formula.Subscript(DefinitionDsl.Id("a"), ExposureIndex),
-                    new Formula.Fraction(Multiply(Num(2), Subtract(ExposureCount, ExposureIndex)),
-                        new Formula.Power(ExposureCount, Num(2)))))),
+                StatementSource.FromLean(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Let n be positive and assume the weight sum is one and the origin weight is 1/(n+1). "
-                    + "The cosine score is nonnegative at every phase exactly when the displayed formula holds for every k from 1 through n. "
+                    + "The cosine score is nonnegative at every phase exactly when a(k) equals "
+                    + "2(n+1-k)/(n+1)^2 for every k from 1 through n. "
                     + "Rescaling the positive-lag weights gives the existing sharp cosine floor. "
                     + "Its double-root argument gives uniqueness, and the phasor square gives nonnegativity. "
                     + "For two positive delays the full record therefore has weights 1/3, 4/9, 2/9."))),
