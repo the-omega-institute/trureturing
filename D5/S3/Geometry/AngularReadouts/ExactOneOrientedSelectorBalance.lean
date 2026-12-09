@@ -37,13 +37,13 @@ private def codes (q : ℕ) : ((Fin q × Fin q) ⊕ Fin q) ↪ Slot (q*q) where
     · exact False.elim ((by decide : (2 : Fin 4)≠1) (congrArg Prod.snd h))
     · exact congrArg Sum.inr (congrArg Prod.fst (finProdFinEquiv.injective (congrArg Prod.fst h)))
 
-private theorem group_forward (i j : Fin q) :
+theorem group_forward (i j : Fin q) :
     label (parent (forward i j))=some (0,i) ∧ label (target (forward i j))=some (1,j) := by
   change some (0,(finProdFinEquiv.symm (finProdFinEquiv (i,j))).1)=_ ∧
     some (1,(finProdFinEquiv.symm (finProdFinEquiv (i,j))).2)=_
   simp
 
-private theorem group_backward (i : Fin q) :
+theorem group_backward (i : Fin q) :
     label (parent (backward i))=some (1,i) ∧ label (target (backward i))=some (0,i) := by
   change some (1,(finProdFinEquiv.symm (finProdFinEquiv (i,i))).2)=_ ∧
     some (0,(finProdFinEquiv.symm (finProdFinEquiv (i,i))).1)=_
