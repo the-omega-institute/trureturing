@@ -53,7 +53,7 @@ private theorem large_depth_mod (d : ℕ) : radix^(d+2) % denom = 1792 := by
           exact (Nat.mul_mod 1792 radix denom).symm
         _ = _ := by decide
 
-theorem remaining_after_two (d : ℕ) : remaining (d+2) = 4 := by
+private theorem remaining_after_two (d : ℕ) : remaining (d+2) = 4 := by
   have h := remainder_identity (d+2)
   have same (i : Fin 10) :
       (radix^(d+2) * multiplicity i) % denom = (1792*multiplicity i) % denom := by
@@ -65,8 +65,16 @@ theorem remaining_after_two (d : ℕ) : remaining (d+2) = 4 := by
   change 2304 * remaining (d+2) = 9216 at h
   omega
 
-theorem remaining_zero : remaining 0 = 1 := by decide
-theorem remaining_one : remaining 1 = 5 := by decide
+/-- The depth-zero and depth-one startup counts are followed by exactly four
+unresolved prefixes at every subsequent depth. -/
+theorem remaining_eq (d : ℕ) :
+    remaining d = if d = 0 then 1 else if d = 1 then 5 else 4 := by
+  match d with
+  | 0 => decide +kernel
+  | 1 => decide +kernel
+  | d+2 =>
+    rw [remaining_after_two]
+    simp
 
 end D5.S3.Geometry.UnitQuaternions.RationalPlanarHarmonics.UniformFrameSampling
 

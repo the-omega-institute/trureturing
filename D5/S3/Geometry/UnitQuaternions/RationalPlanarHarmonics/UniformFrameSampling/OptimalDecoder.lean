@@ -21,7 +21,7 @@ noncomputable def optimalTail (d : ℕ) : ℝ := (remaining d : ℝ)/(radix : �
 private theorem tail_shift (d : ℕ) :
     optimalTail (d+2) = (4/(64:ℝ)^2) * ((1:ℝ)/64)^d := by
   unfold optimalTail
-  rw [remaining_after_two]
+  rw [remaining_eq, if_neg (by omega), if_neg (by omega)]
   change (4:ℝ)/64^(d+2) = _
   rw [pow_add, one_div, inv_pow, div_mul_eq_mul_div, ← div_eq_mul_inv, div_div]
 
@@ -36,7 +36,7 @@ private theorem optimal_mean_value : (∑' d : ℕ, optimalTail d) = (4351:ℝ)/
   rw [← optimal_tail_summable.sum_add_tsum_nat_add 2]
   simp_rw [tail_shift]
   rw [tsum_mul_left, tsum_geometric_of_lt_one (by norm_num : (0:ℝ) ≤ 1/64) (by norm_num)]
-  norm_num [Finset.sum_range_succ, optimalTail, remaining_zero, remaining_one, radix]
+  norm_num [Finset.sum_range_succ, optimalTail, remaining_eq, radix]
 
 end D5.S3.Geometry.UnitQuaternions.RationalPlanarHarmonics.UniformFrameSampling
 
