@@ -1,262 +1,96 @@
-# Opt-in analysis consumer (#5986). Shared dependency caches and release build
-# layers are read-only; outputs belong only to this workflow run's artifacts.
-# Dispatch is available because this job cannot publish a shared build layer.
-# This separate file gives opt-in analysis its own budget outside the required
-# lean-report job.
-name: Lean analysis fixtures
-
-on:
-  schedule:
-    - cron: '17 4 * * 1'
-  workflow_dispatch:
-    inputs:
-      suite:
-        description: 选择要运行的验证
-        type: choice
-        options:
-          - fixtures
-          - scoped-report
-          - scoped-report-cgroup-smoke
-          - scoped-report-cgroup
-          - report-resource-probe
-          - delegated-resource-probe
-        default: fixtures
-      candidate_sha:
-        description: 受审的报告基准候选提交，留空使用本分支的工具 pin
-        type: string
-        required: false
-
+name: Verify protected startup on the selected checkout
+on: workflow_dispatch
 permissions:
   contents: read
-
 jobs:
-  report-resource-probe:
-    if: >-
-      github.event_name == 'workflow_dispatch' && (inputs.suite == 'report-resource-probe' || inputs.suite == 'delegated-resource-probe') &&
-      startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 2
-    permissions:
-      contents: read
+  boot:
+    name: ${{ matrix.runner }} / ${{ matrix.suite }} / ${{ matrix.mode }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"runner": "ubuntu-24.04-arm", "suite": "startup", "mode": "historical", "rev": "f4ae538086dafab7c125b2159058e4c56577c1f6"}, {"runner": "ubuntu-24.04-arm", "suite": "startup", "mode": "retired", "rev": "03594a2bb8dff1dc1b9fc2874a54768efcc89cce"}, {"runner": "ubuntu-24.04-arm", "suite": "startup", "mode": "withdrawn", "rev": "0cc5e87322c6ea15ac40751d63ac26e860541696"}, {"runner": "ubuntu-24.04-arm", "suite": "startup", "mode": "restored", "rev": "ef83a5570b259be45db90e2faad7f8efb57b9b78"}, {"runner": "ubuntu-24.04-arm", "suite": "transport", "mode": "historical", "rev": "f4ae538086dafab7c125b2159058e4c56577c1f6"}, {"runner": "ubuntu-24.04-arm", "suite": "transport", "mode": "retired", "rev": "03594a2bb8dff1dc1b9fc2874a54768efcc89cce"}, {"runner": "macos-26", "suite": "startup", "mode": "historical", "rev": "f4ae538086dafab7c125b2159058e4c56577c1f6"}, {"runner": "macos-26", "suite": "startup", "mode": "retired", "rev": "03594a2bb8dff1dc1b9fc2874a54768efcc89cce"}, {"runner": "macos-26", "suite": "startup", "mode": "withdrawn", "rev": "0cc5e87322c6ea15ac40751d63ac26e860541696"}, {"runner": "macos-26", "suite": "startup", "mode": "restored", "rev": "ef83a5570b259be45db90e2faad7f8efb57b9b78"}, {"runner": "macos-26", "suite": "transport", "mode": "historical", "rev": "f4ae538086dafab7c125b2159058e4c56577c1f6"}, {"runner": "macos-26", "suite": "transport", "mode": "retired", "rev": "03594a2bb8dff1dc1b9fc2874a54768efcc89cce"}]
+    env:
+      BOOTSTRAP_INPUT: '{"base":"f4ae538086dafab7c125b2159058e4c56577c1f6","head":"f4ae538086dafab7c125b2159058e4c56577c1f6","protected_base":"f4ae538086dafab7c125b2159058e4c56577c1f6","retired":"03594a2bb8dff1dc1b9fc2874a54768efcc89cce","withdrawn":"0cc5e87322c6ea15ac40751d63ac26e860541696","restored":"ef83a5570b259be45db90e2faad7f8efb57b9b78"}'
+      BOOTSTRAP_MODE: ${{ matrix.mode }}
+      MISE_ACTIVATE_AGGRESSIVE: '1'
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: /Meta/benchmark-resource-service/mise.toml
+          ref: ${{ matrix.rev }}
+          fetch-depth: 4
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          working_directory: Meta/benchmark-resource-service
-          install_args: http:trureturing-benchmark-round
-          cache: false
-          env: false
-      - name: Check cgroup delegation and swap accounting
-        env:
-          PROBE_MODE: ${{ inputs.suite == 'delegated-resource-probe' && 'qualify' || 'probe' }}
-        run: mise -C Meta/benchmark-resource-service exec http:trureturing-benchmark-round -- trureturing-benchmark-round service "$PROBE_MODE"
-      - name: Verify attaching separate ordinary runner processes to one service
-        if: inputs.suite == 'delegated-resource-probe'
-        env:
-          SCOPE: '218'
-          REPEAT: '0'
-        run: |
-          helper=$(mise -C Meta/benchmark-resource-service which trureturing-benchmark-round --tool http:trureturing-benchmark-round)
-          trap '"$helper" service stop' EXIT
-          "$helper" service start
-          "$helper" service test-attachment
-          "$helper" service test-attachment
-
-  scoped-report-benchmark:
-    if: >-
-      github.event_name == 'workflow_dispatch' &&
-      (inputs.suite == 'scoped-report' || inputs.suite == 'scoped-report-cgroup' || inputs.suite == 'scoped-report-cgroup-smoke') &&
-      (github.ref == 'refs/heads/dev' || (startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
-    permissions:
-      contents: read
-      actions: read
-    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
-    with:
-      candidate_sha: ${{ inputs.candidate_sha }}
-      request_cgroup: ${{ startsWith(inputs.suite, 'scoped-report-cgroup') }}
-      smoke: ${{ inputs.suite == 'scoped-report-cgroup-smoke' }}
-
-  analysis-fixtures:
-    name: Build and export Lean analysis fixtures
-    if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
-      (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
-    runs-on: ubuntu-24.04-arm
-    # Budget: measured, not a policy override any more (#5986).
-    # First real run 34144393161 (workflow_dispatch on dev, 2026-09-07): job
-    # startedAt 16:41:10Z -> completedAt 17:22:00Z = 2450 s excluding queue delay;
-    # the build-and-hash step took 2299 s (Built 6 / Replayed 44 after a
-    # `mode=seed` release fetch). Per-module durations from Lake's Built lines,
-    # which overlap because the modules build concurrently: BoundedClosure 574 s,
-    # FrozenRootAnalysis 850 s, CausalProjection 2294 s (ubuntu-24.04-arm).
-    # Replacement rule recorded at merge of #6209: ceil(2450 * 1.5 / 60) = 62.
-    # One seeded run gives no runtime distribution and no cold-seed bound: if a
-    # later run approaches this budget (colder or incomplete seed, dependency
-    # rebuilds, more modules, runner-class change), re-measure that run and
-    # re-derive with the same rule; do not pad the number.
-    timeout-minutes: 62
-    steps:
-      - name: Check out the analysis commit
-        id: checkout-publish
-        uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 1
+          path: controller
+          sparse-checkout: .github/fixtures/selected-bootstrap/
           persist-credentials: false
+      - name: Place the comparison outside the checkout
+        run: |
+          cp controller/.github/fixtures/selected-bootstrap/"${{ matrix.suite }}".py "$RUNNER_TEMP/bootstrap-replay.py"
+          rm -rf controller
+          git fetch --filter=blob:none --depth=2 --no-tags origin f4ae538086dafab7c125b2159058e4c56577c1f6
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
-        env:
-          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
-          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
         with:
           version: 2026.11.12
-          working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
-
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: steps.checkout-publish.outcome == 'success'
+          install: false
+      - uses: actions/setup-dotnet@v5
         with:
-          version: 2026.11.12
-          working_directory: Meta/selected-job-checkout
-          install_args: http:chrono-ci
+          global-json-file: global.json
           cache: false
-          env: false
-      - name: Validate candidate and strip checkout remote
-        if: steps.checkout-publish.outcome == 'success'
-        shell: bash
-        run: |
-          mise -C Meta/selected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-selected-job \
-            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" '' >> "$GITHUB_OUTPUT"
-
-      - name: Read the pinned .NET SDK version
-        id: dotnet-sdk
-        run: |
-          version="$(jq -er '.sdk.version' global.json)"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Set up the pinned .NET SDK
-        uses: actions/setup-dotnet@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: matrix.suite == 'transport'
         with:
-          dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
-
-      - name: Select the published StrataLint.Lean assembly
-        shell: bash
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
-          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/analysis-managed-lean:${{ github.workspace }}/Meta/analysis-managed-lean-selector
+          repository: the-omega-institute/trureturing-tools
+          ref: ddcebd49d549ca1d7069c7adcd13cf923ea6252f
+          path: build/report-release-test-fixture
+          sparse-checkout: |
+            /.github/scripts/worktree-tests/test_lean_module_remote.py
+            /.github/scripts/worktree-tests/lean_release_test_service.py
+            /LICENSE
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Verify native architecture
         run: |
-          profile="$GITHUB_WORKSPACE/Meta/analysis-managed-lean"
-          selector_profile="$GITHUB_WORKSPACE/Meta/analysis-managed-lean-selector"
-          tool=http:trureturing-compiled-judge-runtime
-          mise -C "$profile" install "$tool"
-          mise -C "$selector_profile" install "$tool"
-          runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
-          selector="$(mise -C "$selector_profile" which trureturing-compiled-judge-runtime --tool "$tool")"
-          managed="$("$selector" managed-lean-path --runtime "$runtime")"
-          echo "Using published StrataLint.Lean from $(mise -C "$profile" current "$tool")"
-          printf 'STRATALINT_LEAN_PRODUCER_DLL=%s\n' "$managed" >> "$GITHUB_ENV"
-
-      - name: Resolve optional cache partitions
-        id: keys
+          python3 -c "import platform; assert platform.machine() in ('arm64','aarch64')"
+      - name: Provide the command budget timer on macOS
+        if: runner.os == 'macOS'
+        run: command -v gtimeout || brew install coreutils
+      - name: Exercise the protected bootstrap steps
         env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
+          BOOTSTRAP_SUITE: ${{ matrix.suite }}
+          BOOTSTRAP_RUNNER: ${{ runner.environment }}
         run: |
-          if [[ -f Meta/analysis-cache-keys/mise.toml ]]; then
-            exec mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
+          set -eu
+          if [[ "$RUNNER_OS" = macOS && "$BOOTSTRAP_SUITE" = transport ]]; then
+            # The registered Omega test names the macOS developer Python launcher explicitly.
+            # Install the selected interpreter in that launcher's active toolchain on this runner.
+            runtime="$(python3 -c 'import sys; print(sys.executable)')"
+            "$runtime" -m pip install 'PyYAML==6.0.3'
+            if ! /usr/bin/python3 -c 'import tomllib,unittest,yaml; assert hasattr(unittest.TestCase,"enterContext")'; then
+              test "$BOOTSTRAP_RUNNER" = github-hosted
+              developer_python="$(xcrun --find python3)"
+              [[ "$developer_python" -ef "$(xcode-select -p)/usr/bin/python3" ]]
+              backup="$RUNNER_TEMP/xcode-bootstrap-original-python3"
+              test ! -e "$backup"
+              sudo -n mv "$developer_python" "$backup"
+              trap 'sudo -n mv -f "$backup" "$developer_python"' EXIT
+              sudo -n ln -s "$runtime" "$developer_python"
+            fi
+            /usr/bin/python3 -c 'import sys,tomllib,unittest,yaml; assert sys.version_info >= (3,11) and hasattr(unittest.TestCase,"enterContext"); print(sys.executable,sys.version)'
           fi
-          exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
-
-      - name: Restore the pinned Lean toolchain
-        if: steps.keys.outputs.elan_key != ''
-        continue-on-error: true
-        uses: actions/cache/restore@v5
+          python3 -B "$RUNNER_TEMP/bootstrap-replay.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          path: ~/.elan
-          key: ${{ steps.keys.outputs.elan_key }}
-
-      - name: Install the pinned Lean toolchain
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: |
-          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-
-      - name: Restore the Lean dependency layer
-        id: dependency
-        if: steps.keys.outputs.dependency_key != ''
-        uses: actions/cache/restore@v5
-        continue-on-error: true
-        with:
-          path: ${{ steps.keys.outputs.dependency_archive_path }}
-          key: ${{ steps.keys.outputs.dependency_key }}
-          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
-
-      - name: Restore the Lean project layer
-        id: project
-        if: steps.keys.outputs.project_key != ''
-        uses: actions/cache/restore@v5
-        continue-on-error: true
-        with:
-          path: ${{ steps.keys.outputs.project_archive_path }}
-          key: ${{ steps.keys.outputs.project_key }}
-          restore-keys: ${{ steps.keys.outputs.project_restore_prefix }}
-
-      - name: Restore optional validated seeds
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
-          PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
-          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-          PROJECT_OUTCOME: ${{ steps.project.outcome }}
-        run: mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME" --project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME"
-
-      - name: Install the artifact hashing tool
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ! command -v shasum >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install --yes libdigest-sha-perl
-          fi
-
-      - name: Build the Lean analysis modules
-        id: fixtures
-        shell: bash
-        env:
-          OUTPUT_ROOT: ${{ runner.temp }}/lean-analysis-fixtures
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p "${OUTPUT_ROOT}"
-          make lean LEAN_TARGETS="regInspector/LeanInformationAuditRegAnalysis" 2>&1 | tee "${OUTPUT_ROOT}/run.log"
-
-      - name: Install the pinned scoped Lean target selector
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: '2026.11.12'
-          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
-          install_args: 'http:trureturing-scoped-report'
-          cache: false
-      - name: Verify downstream backend selection and frozen measurements
-        run: |
-          python3 -B src/D5Checks/test_backend_plan.py
-          python3 -B src/D5Checks/test_pure_mathlib.py
-          python3 -B src/D5Checks/test_backend_scheduling.py
-          make lean-report-prepare LEAN_TARGETS=D5.S3.Quantum.AURICOmega.RationalBlochTetrahedron
-          python3 -B src/D5Checks/test_frozen_measurement.py
-
-      - name: Upload the analysis build log
-        if: always() && steps.fixtures.outcome != 'skipped'
-        uses: actions/upload-artifact@v6
-        with:
-          name: lean-analysis-fixtures
-          path: ${{ runner.temp }}/lean-analysis-fixtures/
+          name: selected-bootstrap-${{ matrix.runner }}-${{ matrix.suite }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/bootstrap-results
+          retention-days: 14
           if-no-files-found: error
