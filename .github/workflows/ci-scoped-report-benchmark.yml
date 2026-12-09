@@ -344,14 +344,16 @@ jobs:
           REQUESTED_CANDIDATE: ${{ inputs.candidate_sha }}
         run: |
           PATH="$BENCHMARK_DEPENDENCY_BIN:$PATH" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          reader="${BENCHMARK_PREPARE_WORKSPACE%/*}/managed/StrataLint.Lean.dll"
           issuer_args=()
           if [[ -n "$REQUESTED_CANDIDATE" ]]; then
             issuer=$(jq -er '.source_sha' Meta/tools-release.json)
             issuer_args=(--issuer "$issuer")
+            reader="$STRATALINT_LEAN_PRODUCER_DLL"
           fi
           "$BENCHMARK_LAKE_SEED" restore-lake-seed --repository "$PWD" \
             --targets-file "$RUNNER_TEMP/bench/targets" "${issuer_args[@]}" \
-            --utility-reader "$STRATALINT_LEAN_PRODUCER_DLL"
+            --utility-reader "$reader"
       - name: Prepare shared compiler inputs and time the candidate report additions
         env:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
