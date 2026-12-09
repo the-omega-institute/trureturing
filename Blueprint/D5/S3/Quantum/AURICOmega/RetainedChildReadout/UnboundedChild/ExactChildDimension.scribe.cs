@@ -13,8 +13,8 @@ internal sealed class ExactChildDimensionDocument : IScribeDocumentDefinition
             DescribeId.Create("unbounded-child-exact-rank"),
             DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/ExactChildDimension.exact_child_dimension"),
             H("Exact retained child dimension of the rational table"),
-            StatementSource.FromAuthor(Disp(Iff(Call("attainableWithChildLevels", Call("p", Symbol("k")), Symbol("h")),
-                    Rel(Add(Symbol("k"), Num(1)), FormulaRelationOperator.LessOrEqual, Symbol("h"))))),
+            StatementSource.FromAuthor(Disp(Iff(Call("attainableWithChildLevels", Call("p", Id("k")), Id("h")),
+                    new Formula.Relation(Add(Id("k"), Num(1)), FormulaRelationOperator.LessThanOrEqual, Id("h"))))),
             AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text("Here k and h are natural numbers. The symmetric projection family attains the rank bound. Orthogonality within each pair recovers complementary projections on the common support in any Gram factorization."))),
             DescribeRole.Theorem))));
