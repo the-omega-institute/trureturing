@@ -4,7 +4,7 @@
    mirror-E: none(waiver:general-structural-theorem)
    anchors: []
    utility: none
-   digest: Sequential conditional merging preserves every input over gamma-acyclic scope families. -/
+   digest: Sequential merging preserves all inputs over gamma-acyclic scopes. -/
 
 /- Source: Atserias--Kolaitis, ICDT 2026, Section 6, DOI 10.4230/LIPIcs.ICDT.2026.16.
    The abstract restriction-system conclusion extends the annotated-relation setting;
@@ -13,12 +13,13 @@
 module
 
 public import D5.S3.Combinatorics.SetFamily.WeakGammaCycleCover
+import all D5.S3.Combinatorics.SetFamily.WeakGammaCycleCover
 
 /-! Finite sequential preservation for arbitrary scope-indexed types.
 The whole next overlap is proved compatible before invoking the conditional merge law.
 Only prefixes preceding a merge need connected intersection graphs. -/
 
-@[expose] public section
+public section
 
 namespace D5.S3.Combinatorics.SetFamily.SequentialRestriction
 
@@ -43,7 +44,7 @@ structure RestrictionSystem (V : Type u) where
 variable {V : Type u}
 
 /-- The union of the first `j` scopes. The positive base is definitionally `X 0`. -/
-def prefixUnion (X : ℕ → Set V) : ℕ → Set V
+@[expose] def prefixUnion (X : ℕ → Set V) : ℕ → Set V
   | 0 => ∅
   | 1 => X 0
   | j + 2 => prefixUnion X (j + 1) ∪ X (j + 1)
@@ -52,7 +53,7 @@ private theorem mem_prefixUnion (X : ℕ → Set V) (j : ℕ) (x : V) :
     x ∈ prefixUnion X j ↔ ∃ i < j, x ∈ X i := by
   induction j using Nat.twoStepInduction with
   | zero => simp [prefixUnion]
-  | one => simp [prefixUnion, Nat.lt_one_iff]
+  | one => simp [prefixUnion]
   | more j _ ih =>
     rw [prefixUnion, mem_union, ih]
     constructor
@@ -65,11 +66,12 @@ private theorem mem_prefixUnion (X : ℕ → Set V) (j : ℕ) (x : V) :
       · have : i = j + 1 := by omega
         exact Or.inr (this ▸ hx)
 
-private theorem scope_subset (X : ℕ → Set V) {i j : ℕ} (hij : i < j) :
+/-- The inclusion of an earlier scope into its prefix union. -/
+theorem scope_in_prefix (X : ℕ → Set V) {i j : ℕ} (hij : i < j) :
     X i ⊆ prefixUnion X j := fun x hx => (mem_prefixUnion X j x).mpr ⟨i, hij, hx⟩
 
 /-- Evaluate the first `j` supplied states, with no state chosen outside the finite sequence. -/
-def evaluate (R : RestrictionSystem.{u, v} V) {n : ℕ} (X : ℕ → Set V)
+@[expose] def evaluate (R : RestrictionSystem.{u, v} V) {n : ℕ} (X : ℕ → Set V)
     (r : ∀ i, i < n → R.Data (X i)) :
     (j : ℕ) → 1 ≤ j → j ≤ n → R.Data (prefixUnion X j)
   | 0, hj, _ => False.elim (by omega)
@@ -144,14 +146,14 @@ private theorem prefix_connected (X : ℕ → Set V) (j : ℕ) (hj : 1 ≤ j)
 its next operand is compatible. Attachments are needed only before the final operand. -/
 theorem sequential_preservation (R : RestrictionSystem.{u, v} V)
     (H : Set (Set V)) (hgamma : ¬ WeakGammaCycle H)
-    (n : ℕ) (hn : 1 ≤ n) (X : ℕ → Set V)
+    (n : ℕ) (X : ℕ → Set V)
     (r : ∀ i, i < n → R.Data (X i))
     (hX : ∀ i < n, X i ∈ H)
     (hpair : ∀ (i : ℕ) (hi : i < n) (k : ℕ) (hk : k < n), i < k →
       R.restrict inter_subset_left (r i hi) = R.restrict inter_subset_right (r k hk))
     (hattach : ∀ t, 1 ≤ t → t + 1 < n → (X t ∩ prefixUnion X t).Nonempty) :
     (∀ (j : ℕ) (hj : 1 ≤ j) (hjn : j ≤ n) (i : ℕ) (hij : i < j),
-      R.restrict (scope_subset X hij) (evaluate R X r j hj hjn) =
+      R.restrict (scope_in_prefix X hij) (evaluate R X r j hj hjn) =
         r i (lt_of_lt_of_le hij hjn)) ∧
     (∀ (j : ℕ) (hj : 1 ≤ j) (hjn : j < n),
       R.restrict inter_subset_left (evaluate R X r j hj hjn.le) =
@@ -160,7 +162,7 @@ theorem sequential_preservation (R : RestrictionSystem.{u, v} V)
   have cover := (no_weakGammaCycle_iff_finiteConnectedCover H).mp hgamma
   have overlap (j : ℕ) (hj : 1 ≤ j) (hjn : j < n)
       (hp : ∀ (i : ℕ) (hij : i < j),
-        R.restrict (scope_subset X hij) (evaluate R X r j hj hjn.le) =
+        R.restrict (scope_in_prefix X hij) (evaluate R X r j hj hjn.le) =
           r i (lt_trans hij hjn)) :
       R.restrict inter_subset_left (evaluate R X r j hj hjn.le) =
         R.restrict inter_subset_right (r j hjn) := by
@@ -179,7 +181,7 @@ theorem sequential_preservation (R : RestrictionSystem.{u, v} V)
     have hYZ : Y ⊆ X k ∩ X j := fun _ hx => ⟨hYk hx, hx.2⟩
     calc
       R.restrict inter_subset_left (evaluate R X r j hj hjn.le) =
-          R.restrict hYk (R.restrict (scope_subset X hkj)
+          R.restrict hYk (R.restrict (scope_in_prefix X hkj)
             (evaluate R X r j hj hjn.le)) := (R.restrict_comp _ _ _).symm
       _ = R.restrict hYk (r k (lt_trans hkj hjn)) := congrArg _ (hp k hkj)
       _ = R.restrict hYZ (R.restrict inter_subset_left (r k (lt_trans hkj hjn))) :=
@@ -188,7 +190,7 @@ theorem sequential_preservation (R : RestrictionSystem.{u, v} V)
         congrArg _ (hpair k (lt_trans hkj hjn) j hjn hkj)
       _ = R.restrict inter_subset_right (r j hjn) := R.restrict_comp _ _ _
   have preserved : ∀ (j : ℕ) (hj : 1 ≤ j) (hjn : j ≤ n) (i : ℕ) (hij : i < j),
-      R.restrict (scope_subset X hij) (evaluate R X r j hj hjn) =
+      R.restrict (scope_in_prefix X hij) (evaluate R X r j hj hjn) =
         r i (lt_of_lt_of_le hij hjn) := by
     intro j
     induction j with
@@ -211,9 +213,9 @@ theorem sequential_preservation (R : RestrictionSystem.{u, v} V)
       by_cases hik : i < k + 1
       · calc
           R.restrict _ (R.merge _ _ _ _) =
-              R.restrict (scope_subset X hik) (R.restrict subset_union_left
+              R.restrict (scope_in_prefix X hik) (R.restrict subset_union_left
                 (R.merge _ _ _ _)) := (R.restrict_comp _ _ _).symm
-          _ = R.restrict (scope_subset X hik) (evaluate R X r (k + 1) _ _) :=
+          _ = R.restrict (scope_in_prefix X hik) (evaluate R X r (k + 1) _ _) :=
             congrArg _ hw.1
           _ = _ := hp i hik
       · have hieq : i = k + 1 := by omega
