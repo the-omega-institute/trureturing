@@ -20,7 +20,7 @@ namespace D5.S3.QuantumBounds.SpectralTracePrefix
 
 open scoped BigOperators
 
-private theorem trace_sq_eq_sum_eigenvalue_sq {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem trace_sq_eq_sum_eigenvalue_sq {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℝ} (hA : A.IsHermitian) :
     (A ^ 2).trace = ∑ j, hA.eigenvalues j ^ 2 := by
   conv_lhs => rw [hA.spectral_theorem, ← map_pow, Unitary.conjStarAlgAut_apply,
