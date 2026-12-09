@@ -76,7 +76,7 @@ private theorem rows_disjoint (pivots : Finset V) (reflect : V → V) (key : V �
   exact different ((congrArg Prod.fst a).trans (congrArg Prod.fst b).symm)
 
 private theorem row_count (pivots : Finset V) (reflect : V → V) (key : V → K)
-    (closed : ∀ u ∈ pivots, reflect u ∈ pivots) (u : V) (inside : u ∈ pivots) :
+    (closed : ∀ u ∈ pivots, key (reflect u) = key u → reflect u ∈ pivots) (u : V) (inside : u ∈ pivots) :
     (row pivots reflect key u).card =
       (fibre pivots key u).card - 1 -
         (if reflect u ≠ u ∧ key (reflect u) = key u then 1 else 0) := by
@@ -85,7 +85,13 @@ private theorem row_count (pivots : Finset V) (reflect : V → V) (key : V → K
   have own : u ∈ fibre pivots key u := Finset.mem_filter.mpr ⟨inside,rfl⟩
   have equiv : reflect u ∈ (fibre pivots key u).erase u ↔
       reflect u ≠ u ∧ key (reflect u) = key u := by
-    simp [fibre,closed u inside]
+    constructor
+    · intro member
+      obtain ⟨different, inFibre⟩ := Finset.mem_erase.mp member
+      exact ⟨different, (Finset.mem_filter.mp inFibre).2⟩
+    · rintro ⟨different, keepsKey⟩
+      exact Finset.mem_erase.mpr
+        ⟨different, Finset.mem_filter.mpr ⟨closed u inside keepsKey, keepsKey⟩⟩
   by_cases duplicate : reflect u ≠ u ∧ key (reflect u) = key u
   · rw [Finset.card_erase_of_mem (equiv.mpr duplicate), Finset.card_erase_of_mem own, ite_eq_left duplicate]
   · rw [Finset.erase_eq_of_notMem (fun h => duplicate (equiv.mp h)),
@@ -95,7 +101,7 @@ private theorem row_count (pivots : Finset V) (reflect : V → V) (key : V → K
 per pivot. Each row excludes its own pivot and, when present, the separate
 reflection of that pivot. -/
 theorem equal_endpoint_count (pivots : Finset V) (reflect : V → V) (key : V → K)
-    (closed : ∀ u ∈ pivots, reflect u ∈ pivots) :
+    (closed : ∀ u ∈ pivots, key (reflect u) = key u → reflect u ∈ pivots) :
     (endpointPairs pivots reflect key).card =
       ∑ u ∈ pivots, ((pivots.filter fun v => key v = key u).card - 1 -
         (if reflect u ≠ u ∧ key (reflect u) = key u then 1 else 0)) := by
@@ -182,7 +188,7 @@ def checksEndpointCounts (pivots : Finset V) (reflect : V → V) (key : V → K)
 /-- The checker accepts precisely the actual ordered and paired counts for
 any reflection-closed finite catalogue. -/
 theorem checksEndpointCounts_iff (pivots : Finset V) (reflect : V → V) (key : V → K)
-    (closed : ∀ u ∈ pivots, reflect u ∈ pivots) (inv : Function.Involutive reflect)
+    (closed : ∀ u ∈ pivots, key (reflect u) = key u → reflect u ∈ pivots) (inv : Function.Involutive reflect)
     (ordered paired : ℕ) :
     checksEndpointCounts pivots reflect key ordered paired = true ↔
       (endpointPairs pivots reflect key).card = ordered ∧
@@ -388,8 +394,9 @@ set_option maxHeartbeats 2000000 in
 representatives of reflected-reverse pairs. -/
 theorem native_counts :
     eligibleSchedules.toFinset.card = 60 ∧ canonicalSchedules.card = 30 := by
-  have exchangeClosure : ∀ u ∈ pivots.toFinset, exchangeXY u ∈ pivots.toFinset :=
-    fun _ hu => List.mem_toFinset.mpr (exchangeClosed (List.mem_toFinset.mp hu))
+  have exchangeClosure : ∀ u ∈ pivots.toFinset,
+      key (exchangeXY u) = key u → exchangeXY u ∈ pivots.toFinset :=
+    fun _ hu _ => List.mem_toFinset.mpr (exchangeClosed (List.mem_toFinset.mp hu))
   have exchangeInvolution : Function.Involutive exchangeXY := by
     rintro ⟨x,y,z⟩
     rfl

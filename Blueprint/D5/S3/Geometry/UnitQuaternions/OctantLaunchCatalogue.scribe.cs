@@ -20,7 +20,7 @@ internal sealed class OctantLaunchCatalogueDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "In each fibre of the endpoint key, a departing pivot excludes itself. "
                         + "It also excludes its reflection when the reflection is a distinct member "
-                        + "of the same fibre. These rows form a disjoint partition of the ordered pairs.")),
+                        + "of the same fibre. A reflection that changes the endpoint key may leave the catalogue. These rows form a disjoint partition of the ordered pairs.")),
                     Paragraph(Text(
                         "Reversing an eligible pair swaps its unequal endpoints. A linear order on "
                         + "the pivots selects exactly one of the two orientations."))),
