@@ -5,7 +5,7 @@ doi: 10.1016/j.dam.2017.10.016
 url: https://arxiv.org/abs/1701.04283v2
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Graph/Walks/Tournaments/TotalRainbowConnectionSix.TransitiveReplacement.familyAtOrder
+  - D5/S3/Combinatorics/Graph/Walks/Tournaments/TotalRainbowConnectionSix.familyAtOrder
 ---
 
 # Even total rainbow connection in tournaments

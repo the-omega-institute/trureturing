@@ -30,7 +30,7 @@ internal sealed class TotalRainbowConnectionSixDocument : IScribeDocumentDefinit
                 Blocks(Paragraph(Text("A strong total rainbow colouring provides, for each ordered pair, a total rainbow path of minimum length among all directed paths for that pair. The number is the natural infimum over palette sizes admitting such a colouring. It is attained on every tournament in the family."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("family-at-order"),
-                DeclarationHandle.Create(Owner + ".TransitiveReplacement.familyAtOrder"), H("Both minima equal six at every order at least eight"),
+                DeclarationHandle.Create(Owner + ".familyAtOrder"), H("Both minima equal six at every order at least eight"),
                 StatementSource.FromAuthor(Disp(ResultFormula())), AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("For n ≥ 8 the carrier FamilyVertex (n − 8) is Fin 7 ⊕ Fin ((n − 8) + 1). Replace base vertex 7 by the ordered second summand, with arcs from smaller to larger indices. The existential witness R is familyArc, which inherits the base orientation on every other pair.")),
