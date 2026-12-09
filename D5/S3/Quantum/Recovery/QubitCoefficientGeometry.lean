@@ -22,6 +22,7 @@ import D5.S3.Quantum.Matrix.UniformVarianceTraceBound
 import D5.S3.Quantum.Foundation.TraceNormTensorProduct
 import D5.S3.Quantum.Entanglement.PermutationCriteria.BellBlocks
 import D5.S3.Quantum.Matrix.CartesianVariance
+import D5.S3.Quantum.Foundation.FiniteStateChannelReindex
 
 
 set_option autoImplicit false

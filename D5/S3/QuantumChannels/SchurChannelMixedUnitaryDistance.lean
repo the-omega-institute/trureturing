@@ -116,6 +116,7 @@ import D5.S3.Quantum.Foundation.FiniteDiamondDistance
 import D5.S3.Quantum.Foundation.FiniteKrausChannel
 import D5.S3.Quantum.Information.CoherentCopyCorrelationTax
 import D5.S3.Quantum.Information.InputInformationBalance
+import D5.S3.Quantum.Foundation.FiniteStateChannelReindex
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option backward.isDefEq.respectTransparency false

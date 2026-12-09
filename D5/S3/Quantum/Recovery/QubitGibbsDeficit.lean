@@ -15,6 +15,7 @@ import D5.S3.Quantum.ProcessReconstruction.ReconstructionChannels
 import D5.S3.Quantum.Recovery.BKMFlagRefinement
 import D5.S3.Quantum.Recovery.BKMFlagRefinementPetz
 import D5.S3.Quantum.Recovery.CanonicalPetzEquality
+import D5.S3.Quantum.Foundation.FiniteStateChannelReindex
 
 /-! The Gibbs deficit and its equality conditions on a finite qubit-environment system. -/
 

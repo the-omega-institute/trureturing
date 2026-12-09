@@ -8,6 +8,7 @@
 
 import D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingUniformBell
 import D5.S3.Quantum.AURICOmega.HopfTransport.PauliCouplingBiasedBell
+import D5.S3.Quantum.Foundation.FiniteStateChannelReindex
 
 /-! Omega original. -/
 
