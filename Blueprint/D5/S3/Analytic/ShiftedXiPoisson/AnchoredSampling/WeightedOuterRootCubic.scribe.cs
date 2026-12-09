@@ -18,8 +18,8 @@ internal sealed class WeightedOuterRootCubicDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                         "Fix positive tolerances α and β. For each δ ≤ α, select a minimizer "
-                        + "(x(δ), v(δ)) of the weighted cost at scale one with outer tolerance α − δ. "
-                        + "Write x₀ = x(0), s = 1 − x₀, D = 4A(x₀) + α(2 − x₀), C = s/D "
+                        + "(x(δ), v(δ)) of the original weighted cost at scale one with outer tolerance α − δ "
+                        + "over the ratios 0 < x < v ≤ 1. Write x₀ = x(0), s = 1 − x₀, D = 4A(x₀) + α(2 − x₀), C = s/D "
                         + "and E = 2s(2s + 1)/D². Here A is the scale-one inner cost term. "
                         + "If q(δ) = √(1 − v(δ)) and a = x′(0), then as δ decreases to zero, "
                         + "(q(δ) − Cδ − Eδ²)/δ³ tends to the strictly positive number "
@@ -41,11 +41,13 @@ internal sealed class WeightedOuterRootCubicDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Select optimal designs at each scale in (0, 1] and each δ ≤ α, and let "
-                        + "mₜ(δ) denote the corresponding attained optimal cost. Set r = Cδ + Eδ² "
-                        + "and t = 1 − r². For all sufficiently small positive δ, the scale lies in "
-                        + "(0, 1], the scale-one optimal outer depth is strictly below t, and the two "
-                        + "optimal physical outer depths agree. The costs satisfy mₜ(δ)/t³ = m₁(δ).")),
+                        "Fix positive tolerances α and β. At each scale u in (0, 1] and each δ ≤ α, "
+                        + "select a minimizer (xᵤ(δ), vᵤ(δ)) of the original weighted cost with outer "
+                        + "tolerance α − δ over 0 < x < v ≤ 1. Write mᵤ(δ) for the attained cost. "
+                        + "Use the coefficients C and E above with baseline x₀ = x₁(0), and set "
+                        + "r = Cδ + Eδ² and t = 1 − r². For all sufficiently small positive δ, "
+                        + "t lies in (0, 1], v₁(δ) < t, and t vₜ(δ) = v₁(δ). "
+                        + "The costs satisfy mₜ(δ)/t³ = m₁(δ).")),
                     Paragraph(Text(
                         "The positive cubic displacement places the scale-one root strictly above r. "
                         + "The exact cap law then retains that root. Both optimizations use the same "
