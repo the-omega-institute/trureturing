@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/OctantLaunchCatalogue.checksEndp
 
 In each fibre of the endpoint key, a departing pivot excludes itself. It also excludes its reflection when the reflection is a distinct member of the same fibre. Membership in that row determines whether there is a second exclusion. These rows form a disjoint partition of the ordered pairs.
 
-Reversing an eligible pair swaps its unequal endpoints. A linear order on the pivots selects exactly one of the two orientations.
+The pairing theorem assumes symmetric exclusions on distinct members of the same endpoint fibre. One endpoint is the reflection of the other exactly when the reverse exclusion also holds. Under this premise, reversal preserves eligibility and a linear order selects one orientation.
 
 **Theorem 1.2 (The native catalogue has 60 ordered schedules and 30 mirror pairs).**
 
