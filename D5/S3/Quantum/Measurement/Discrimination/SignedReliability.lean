@@ -1,3 +1,10 @@
+/- GID: D5/S3/Quantum/Measurement/Discrimination/SignedReliability
+   generality: G
+   mirror-B: D5/B/S3/Quantum/Measurement/Discrimination/SignedReliability
+   mirror-E: none(waiver:finite-binary-signed-reliability-budget)
+   anchors: []
+   utility: none
+   digest: Feasible coarse reliability budgets are equivalent to one signed stochastic channel for both input laws. -/
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
