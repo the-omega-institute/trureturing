@@ -14,7 +14,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
 abbrev signature : Signature :=
-  _root_.Reg.Support.UniverseSingleReadout.signature (ℝ × ℝ) (fun _ => ℝ) (fun _ => State)
+  _root_.Reg.Support.UniverseSingleReadout.signature (Σ _ : ℝ, ℝ) (fun _ => ℝ) (fun _ => State)
 
 def actual : Realization signature :=
   realize signature (fun _ p h => rotate h (polar p.1 p.2)) (fun e => nomatch e)
@@ -24,7 +24,7 @@ def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (h r θ : ℝ), R.readout () (r,θ) h = polar r (θ + h)
+  Law R := ∀ (h r θ : ℝ), R.readout () ⟨r,θ⟩ h = polar r (θ + h)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
@@ -33,7 +33,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
-  refine ⟨(1,0),0,Real.pi,?_⟩
+  refine ⟨⟨1,0⟩,0,Real.pi,?_⟩
   intro h
   have he := congrArg Prod.fst h
   norm_num [actual, realize, rotate, polar] at he
