@@ -115,4 +115,11 @@ theorem signed_ports (k : ℤ) :
   refine ⟨?_,?_,?_⟩ <;> ring
 
 
+/-- Moving one unit of the selected numerator changes no physical coordinate
+by more than one unit, including every incident slack. -/
+theorem unit_step (p d : ℤ) (j : Fin 107) : |data p d 1 0 j-data p d 0 0 j|≤1 := by
+  have small : ∀ k : Fin 107, |c k-b k|≤1 := by decide +kernel
+  have eq : data p d 1 0 j-data p d 0 0 j=c j-b j := by unfold data; ring
+  rw [eq]; exact small j
+
 end D5.S3.Geometry.AngularReadouts.KleinOctantMaskReader
