@@ -357,6 +357,8 @@ lean-report-prepare: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 ifneq ($(report_prepare_workspace),)
 	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/report-prepare-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  $(prepare_runner) "$$workspace" --host-root "$(CURDIR)" $(if $(strip $(LEAN_TARGETS)),prepare "$$SCOPED_PREPARE_ROOTS",prepare-full)
+else ifneq ($(and $(strip $(LEAN_TARGETS)),$(wildcard Meta/report-prepare/mise.toml)),)
+	@MISE_ACTIVATE_AGGRESSIVE=1 $(prepare_runner) mise -C Meta/report-prepare exec http:trureturing-report-prepare -- /usr/bin/env -C "$(CURDIR)" trureturing-report-prepare --targets "$$SCOPED_PREPARE_ROOTS"
 else
 	@$(prepare_runner) python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
 endif
