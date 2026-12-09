@@ -5,8 +5,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Polynomial;
 internal sealed class DencilThreshold77Document : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Dencil's full-interval endpoint comparison for odd degrees at least 77.",
-        H("Dencil's endpoint minimum from degree 77"),
+        "Dencil's full-interval endpoint comparison for odd degrees at least 67.",
+        H("Dencil's endpoint minimum from degree 67"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("dencil-endpoint-minimum-of-odd-degree-ge-67"),

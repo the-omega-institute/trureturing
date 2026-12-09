@@ -173,7 +173,7 @@ private theorem smooth_gain_ge_67 {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
   dsimp only [Δ, Δ₀] at hMargin
   linarith only [hMargin]
 
-/-- The quantitative endpoint gap on `[-1, 3/4]` for odd degrees at least 77. -/
+/-- The quantitative endpoint gap on `[-1, 3/4]` for odd degrees at least 67. -/
 public theorem endpoint_minimum_left_middle_from_67
     {t x : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     {k : ℕ} (hk : 65 ≤ k) (hkOdd : Odd k) (hx : -1 ≤ x) (hx' : x ≤ 3 / 4) :
