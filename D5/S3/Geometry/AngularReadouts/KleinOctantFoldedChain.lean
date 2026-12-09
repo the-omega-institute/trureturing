@@ -31,7 +31,7 @@ theorem drift {R : Type*} [CommRing R] (x : R) (i : ℕ) :
   | zero => simp [iter]
   | succ i ih => rw [iter,pow_succ]; linear_combination 4*ih
 
-private theorem tip_eq {f : Block} (h : model f) : tip f=3*mass f-1 := by
+theorem tip_eq {f : Block} (h : model f) : tip f=3*mass f-1 := by
   unfold tip
   rw [(ports h).2.2.1]
   unfold mass; ring

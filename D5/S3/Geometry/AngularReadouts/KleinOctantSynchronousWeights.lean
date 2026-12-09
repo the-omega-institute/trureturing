@@ -25,7 +25,7 @@ private theorem zero_mask {d : Fin b → Digit} (hd : 0<readWord d) (s : Word m 
   ext j
   simp [remaining,zeroSet,value,div_eq_zero_iff,nz]
 
-private theorem rational_rows {d : Fin b → Digit} (hd : 0<readWord d) (s : Word m b) :
+theorem rational_rows {d : Fin b → Digit} (hd : 0<readWord d) (s : Word m b) :
     rowsMatch lines d s (fun _ => 0) ↔ sums 1 (value d s) := by
   have nz : (readWord d:ℚ)≠0 := by exact_mod_cast hd.ne'
   unfold rowsMatch sums
