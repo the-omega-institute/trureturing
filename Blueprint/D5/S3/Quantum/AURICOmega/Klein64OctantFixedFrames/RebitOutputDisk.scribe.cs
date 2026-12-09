@@ -36,7 +36,7 @@ internal sealed class RebitOutputDiskDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("actual-cross-energy-endpoints"),
                 DeclarationHandle.Create(
                     "D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitOutputDisk.actual_cross_energy_endpoints"),
-                H("The actual cross-block energy tightens the vertical endpoint"),
+                H("Exact comparisons for the two sector radii"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
@@ -101,8 +101,9 @@ internal sealed class RebitOutputDiskDocument : IScribeDocumentDefinition
                         + "B = 2, p = 2, q = K = 0 and G + 2ted = 0. "
                         + "The original radius is zero and Z = 1/2.")),
                     Paragraph(Text(
-                        "Symmetry makes the cross blocks transposes. With diagonal blocks J₂ "
-                        + "and I₂, upper cross block diag(1,0), lower cross block zero, "
+                        "A nonsymmetric counterexample shows why the two cross blocks must be "
+                        + "transposes. Take diagonal blocks J₂ and I₂, upper cross block diag(1,0), "
+                        + "and lower cross block zero. Then "
                         + "a = c = 1 and U = 4 give Z = 1/3 and R = 1/4 even though "
                         + "G = 0. For singleton sectors, A = diag(1,0) at c = 0 gives Z = 1, "
                         + "consistent with the unequal sector diagonal energies."))),

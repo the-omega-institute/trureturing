@@ -22,7 +22,7 @@ With m the dimension of one block conditioned on the first bit, the exact radius
 
 Apply the paired purity bound to the two conditional blocks. Squared cross-block entries cancel in the Z numerator and enter the denominator. The bound is attained by one rank-two Wootters block and one uniform block. Their product statistics agree with the uniform state. Mix the attaining state with the uniform state to fill the radii, and conjugate by a real orthogonal matrix on the first site to obtain every direction.
 
-**Theorem 1.2 (The actual cross-block energy tightens the vertical endpoint).**
+**Theorem 1.2 (Exact comparisons for the two sector radii).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitOutputDisk.actual_cross_energy_endpoints`
 
@@ -50,7 +50,7 @@ If both diagonal blocks are the all-ones 2 by 2 matrix and the cross blocks vani
 
 A vanishing original denominator requires the totalized test. Take the exchange block and zero block as diagonal sectors, with both cross blocks diag(1,0). At c = 1 and U = 0, B = 2, p = 2, q = K = 0 and G + 2ted = 0. The original radius is zero and Z = 1/2.
 
-Symmetry makes the cross blocks transposes. With diagonal blocks J₂ and I₂, upper cross block diag(1,0), lower cross block zero, a = c = 1 and U = 4 give Z = 1/3 and R = 1/4 even though G = 0. For singleton sectors, A = diag(1,0) at c = 0 gives Z = 1, consistent with the unequal sector diagonal energies.
+A nonsymmetric counterexample shows why the two cross blocks must be transposes. Take diagonal blocks J₂ and I₂, upper cross block diag(1,0), and lower cross block zero. Then a = c = 1 and U = 4 give Z = 1/3 and R = 1/4 even though G = 0. For singleton sectors, A = diag(1,0) at c = 0 gives Z = 1, consistent with the unequal sector diagonal energies.
 
 ## References
 

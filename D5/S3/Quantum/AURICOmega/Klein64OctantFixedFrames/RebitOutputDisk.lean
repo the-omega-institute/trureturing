@@ -52,10 +52,18 @@ private theorem retain_symm {ι : Type*} [DecidableEq ι] (c : ℝ) {A : Frame �
 private theorem sector_square_trace_energy {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Frame ι} (hA : ∀ i j, A j i = A i j) (b : Fin 2) :
     (sector A b * sector A b).trace = diagEnergy A b + offEnergy A b := by
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, sector, Matrix.submatrix_apply]
-  simp only [hA, ← pow_two, diagEnergy, offEnergy, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun i _ => by
-    rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i), add_comm]
+  have hs : (sector A b)ᵀ = sector A b := by
+    ext i j
+    exact hA (b, i) (b, j)
+  calc
+    (sector A b * sector A b).trace = (sector A b).vec ⬝ᵥ (sector A b).vec := by
+      rw [Matrix.vec_dotProduct_vec, hs]
+    _ = diagEnergy A b + offEnergy A b := by
+      simp only [Matrix.vec, dotProduct, Fintype.sum_prod_type, sector, Matrix.submatrix_apply,
+        ← pow_two, diagEnergy, offEnergy, ← Finset.sum_add_distrib]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun i _ => by
+        rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i), add_comm]
 
 private theorem sector_square_trace {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Frame ι} (hA : ∀ i j, A j i = A i j) {a : ℝ} (hdiag : ∀ i, A i i = a)
@@ -144,7 +152,7 @@ private theorem energy_balance_eq_one (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) 
   · have hpzero : p = 0 := by linarith
     have hqzero : q = 0 := by linarith
     simp [hpzero, hqzero]
-  rw [div_eq_iff hsum]
+  rw [div_eq_one_iff_eq hsum]
   constructor
   · intro heq
     have hqzero : q = 0 := by linarith
@@ -215,7 +223,8 @@ private theorem radius_comparisons (x a b : ℝ) (hx : 0 ≤ x) (ha : 0 ≤ a) (
   have ha' : 0 < a + x := by positivity
   have hb' : 0 < b + x := by positivity
   dsimp only
-  rw [div_le_div_iff₀ ha' hb', div_eq_div_iff ha'.ne' hb'.ne', div_lt_div_iff₀ ha' hb']
+  rw [div_le_div_iff_of_pos_left hpos ha' hb', div_eq_div_iff ha'.ne' hb'.ne',
+    div_lt_div_iff_of_pos_left hpos ha' hb']
   simp [div_eq_zero_iff, hzero, hpos, ha'.ne', hb'.ne', mul_right_inj' hzero, eq_comm]
 
 private theorem structural_gap (t B K p q : ℝ)
