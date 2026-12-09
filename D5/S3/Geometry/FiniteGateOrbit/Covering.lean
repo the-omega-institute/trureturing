@@ -149,7 +149,7 @@ private theorem orbit_unit (n : ℕ) {v : Space} (hv : v ∈ orbit n) : ‖v‖ 
 
 open Classical in
 /-- Points reaching their minimum word length at exactly this budget. -/
-def frontier : ℕ → Finset Space
+private def frontier : ℕ → Finset Space
   | 0 => orbit 0
   | n + 1 => orbit (n + 1) \ orbit n
 
@@ -186,7 +186,7 @@ private theorem orbit_succ_frontier (n : ℕ) : orbit (n + 1) = orbit n ∪ fron
   tauto
 
 /-- The first arrivals grouped by minimum word length. -/
-def arrivals (n : Fin 7) : List Space :=
+private def arrivals (n : Fin 7) : List Space :=
   match n.val with
   | 0 => [north]
   | 1 => [point 1 0 0]
@@ -199,7 +199,7 @@ def arrivals (n : Fin 7) : List Space :=
     point 0 a a, point (1/2) (1/2) a, point ((1-a)/2) ((1+a)/2) (1/2)]
 
 /-- The certified list of all states through budget n, for n ≤ 6. -/
-def cumulative : ℕ → List Space
+private def cumulative : ℕ → List Space
   | 0 => arrivals 0
   | n + 1 => cumulative n ++ arrivals (Fin.ofNat 7 (n + 1))
 
@@ -242,7 +242,7 @@ private theorem arrival_step (n : Fin 6) :
 
 open Classical in
 /-- All six transitions exhaust the new points and account for every collision. -/
-theorem first_arrivals (n : Fin 7) :
+private theorem first_arrivals (n : Fin 7) :
     frontier n = (arrivals n).toFinset ∧ orbit n = (cumulative n).toFinset := by
   cases n with
   | mk n hn =>
@@ -270,13 +270,6 @@ theorem first_arrivals (n : Fin 7) :
       have hdis : v ∈ cumulative n → v ∉ arrivals ⟨n + 1, hn⟩ :=
         fun hx hy => hd.2.2 v hx v hy rfl
       tauto
-
-theorem orbit_count (n : Fin 7) :
-    (orbit n).card = (![1, 2, 3, 5, 8, 13, 19] : Fin 7 → ℕ) n := by
-  classical
-  rw [(first_arrivals n).2, List.toFinset_card_of_nodup (cumulative_nodup n)]
-  fin_cases n <;> rfl
-
 
 /-! ## Support, angular covering and hull inclusion -/
 

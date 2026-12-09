@@ -16,13 +16,6 @@ namespace Reg.D5.S3.Geometry.FiniteGateOrbit.Covering
 private abbrev observation (State Output : Type) :=
   signature Unit (fun _ => State) (fun _ => Output)
 
-private theorem orbit_changes : orbit 0 ≠ orbit 1 := by
-  intro he
-  have h := congrArg Finset.card he
-  change (orbit (0 : Fin 7)).card = (orbit (1 : Fin 7)).card at h
-  rw [orbit_count, orbit_count] at h
-  norm_num at h
-
 private theorem margin_changes : margin 0 ≠ margin 4 := by
   intro h
   change margin (0 : Fin 7) = margin (4 : Fin 7) at h
@@ -66,7 +59,8 @@ def wordFamily : Registration wordArena (type_of% mem_orbit_iff) where
       change endpoint [] ≠ endpoint [.H]
       intro he
       have hz := congrArg (fun v : Space => v 2) he
-      norm_num [endpoint, act, north, point] at hz⟩
+      change (1 : ℝ) = 0 at hz
+      norm_num at hz⟩
 
 def wordRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     mem_orbit_iff (Realization wordSignature) Unit Unit where
@@ -93,127 +87,6 @@ def wordRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     readouts := #[{
       path := #["body", "body", "arg", "arg", "body", "arg", "fn", "arg"]
       stateBinder := 2
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-private abbrev arrivalsSignature := observation (Fin 7) (Finset Space)
-
-private def arrivalsActual : Realization arrivalsSignature :=
-  realize arrivalsSignature (fun _ _ n => orbit n) (fun e => nomatch e)
-
-private def arrivalsRejected : Realization arrivalsSignature :=
-  realize arrivalsSignature (fun _ _ _ => ∅) (fun e => nomatch e)
-
-open Classical in
-private abbrev arrivalsArena : Arena where
-  signature := arrivalsSignature
-  Law R := ∀ n : Fin 7,
-    frontier n = (arrivals n).toFinset ∧ R.readout () () n = (cumulative n).toFinset
-
-private theorem arrivals_rejected : ¬ arrivalsArena.Law arrivalsRejected := by
-  intro h
-  have he := (h 0).2
-  have hcard := congrArg Finset.card he
-  norm_num [arrivalsRejected, realize, cumulative, arrivals] at hcard
-  simp at hcard
-
-def arrivalsFamily : Registration arrivalsArena (type_of% first_arrivals) where
-  actual := arrivalsActual
-  bridge := Iff.rfl
-  variation := ⟨first_arrivals, arrivalsRejected, arrivals_rejected⟩
-  sensitivity := sensitivity arrivalsArena.Law arrivalsActual arrivalsRejected arrivals_rejected
-  dependence := by
-    intro _
-    exact ⟨(), 0, 1, orbit_changes⟩
-
-def arrivalsRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    first_arrivals (Realization arrivalsSignature) Unit Unit where
-  unitName := `D5.S3.Geometry.FiniteGateOrbit.first_arrivals.__information_unit
-  realizationName := `Reg.D5.S3.Geometry.FiniteGateOrbit.Covering.arrivalsFamily
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arrivalsArena⟩
-  objectArena := .source ⟨arrivalsArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arrivalsArena ⟨arrivalsFamily⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize arrivalsSignature (fun _ _ n => orbit n) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Geometry.FiniteGateOrbit.Covering
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "arg", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-private abbrev countSignature := observation (Fin 7) (Finset Space)
-
-private def countActual : Realization countSignature :=
-  realize countSignature (fun _ _ n => orbit n) (fun e => nomatch e)
-
-private def countRejected : Realization countSignature :=
-  realize countSignature (fun _ _ _ => ∅) (fun e => nomatch e)
-
-private abbrev countArena : Arena where
-  signature := countSignature
-  Law R := ∀ n : Fin 7, (R.readout () () n).card = (![1, 2, 3, 5, 8, 13, 19] : Fin 7 → ℕ) n
-
-private theorem count_rejected : ¬ countArena.Law countRejected := by
-  intro h
-  have he := h 0
-  norm_num [countRejected, realize] at he
-  simp at he
-
-def countFamily : Registration countArena (type_of% orbit_count) where
-  actual := countActual
-  bridge := Iff.rfl
-  variation := ⟨orbit_count, countRejected, count_rejected⟩
-  sensitivity := sensitivity countArena.Law countActual countRejected count_rejected
-  dependence := by
-    intro _
-    exact ⟨(), 0, 1, orbit_changes⟩
-
-def countRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    orbit_count (Realization countSignature) Unit Unit where
-  unitName := `D5.S3.Geometry.FiniteGateOrbit.orbit_count.__information_unit
-  realizationName := `Reg.D5.S3.Geometry.FiniteGateOrbit.Covering.countFamily
-  realizationSource := none
-  generated := false
-  arena := .source ⟨countArena⟩
-  objectArena := .source ⟨countArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source countArena ⟨countFamily⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize countSignature (fun _ _ n => orbit n) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Geometry.FiniteGateOrbit.Covering
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "fn", "arg", "arg"]
-      stateBinder := 0
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
