@@ -1,3 +1,34 @@
+
+def prepare_omega_inputs(out,row):
+    import re
+    assert row['platform']=='Darwin' and row['arch']=='arm64'
+    manifest=json.loads(Path('lake-manifest.json').read_bytes())
+    package,=[item for item in manifest['packages'] if item['name']=='omegamath']
+    dependency=Path(manifest.get('packagesDir','.lake/packages'))/'omegamath'
+    assert subprocess.check_output(['git','-C',dependency,'rev-parse','HEAD'],text=True).strip()==package['rev']
+    files=subprocess.check_output(['git','ls-files','-z','--','D5','Reg']).split(b'\0')
+    imports=set()
+    needle=re.compile(r'^\s*(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?(Omega[A-Za-z0-9_.]+)\b',re.M)
+    for raw in files:
+        if raw.endswith(b'.lean'):
+            imports.update(needle.findall(Path(os.fsdecode(raw)).read_text()))
+    missing='OmegaMath.Arithmetic.CompactFloor'
+    imports.add(missing)
+    roots=sorted(name for name in imports if (dependency/'src'/Path(*name.split('.')).with_suffix('.lean')).is_file())
+    assert missing in roots and roots
+    log=out/'native-omega.log'
+    with log.open('w') as stream:
+        command=['lake','build',*['+'+name+':olean' for name in roots]]
+        result=subprocess.run(command,stdout=stream,stderr=subprocess.STDOUT)
+    if result.returncode:
+        print(log.read_text(errors='replace')[-3000:],flush=True)
+        result.check_returncode()
+    root=dependency/'.lake/build/lib/lean'
+    assert all((root/Path(*n.split('.')).with_suffix('.olean')).is_file() and
+               (root/Path(*n.split('.')).with_suffix('.trace')).is_file() for n in roots)
+    row['native_omega']=dict(source=package['rev'],target=missing,modules=roots,log_sha256=disk_digest(log))
+    print('Prepared pinned OmegaMath dependency',package['rev'],len(roots),flush=True)
+
 """Read the published report archives from the same Lean checkout on the other ARM runner."""
 import re
 
@@ -589,6 +620,8 @@ def prepare(out, row, save):
     save()
     assert 'HISTORY_PREPARE_PHASE' not in os.environ
     restore_report_triplets(out, row, tmp/'previous-preparation', expected_reports)
+    prepare_omega_inputs(out,row)
+    save()
     produce_current_reports(out,row,plan,save)
     assert [b['sha256'] for b in row['direct_prewarm']] == expected_reports['reports']
     assert not any(Path(s).exists() for s in ('tools', 'Meta/tools-release.json', 'build/tools-releases'))
