@@ -61,4 +61,3 @@ Theorem, frozen under open-problem-resolution (#42378, Proved). The resolution c
 ## ASSUMED-UNVERIFIED
 
 The bounded literature screen reported in #42378 does not establish worldwide priority. Subsequent versions and literature beyond the screen remain unverified.
-

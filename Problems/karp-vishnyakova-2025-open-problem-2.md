@@ -68,4 +68,3 @@ Theorem, frozen under open-problem-resolution (#42378, Proved). The resolution c
 ## ASSUMED-UNVERIFIED
 
 The bounded literature screen is reported in #42378. Worldwide priority, later versions and publications beyond that screen remain unverified.
-
