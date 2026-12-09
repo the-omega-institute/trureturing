@@ -1,0 +1,122 @@
+{
+  "base": "d0367829bb5c83fe5c877fa6e459d789e72c7156",
+  "retired": "a58952b3b2f5af559fdc4219b4bf530e41cbcec7",
+  "selected": "6fdb02ee0d2f5b6107a7c3b99046179a75ad5187",
+  "selected_tree": "065f952bc05f0bc9da7612038610119e63a5677f",
+  "pattern": "tools/scripts/agent/section-context.sh",
+  "profile": ".config/mise/conf.d/research-readouts.toml",
+  "prior_profile": "# Source f2dc143704a5bdfd03c7e4156f94a6050261873b\n[tools.\"http:trureturing-research-readouts\"]\nversion = \"0.1.0-alpha.2.pr.5\"\nbin = \"trureturing-research-readouts\"\n\n[tools.\"http:trureturing-research-readouts\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.2.pr.5/trureturing-research-readouts-linux-aarch64.tar.gz\"\nchecksum = \"sha256:84063d2fbeb38b020a1760a629d4f5cc4d4d6a3586440d45a8049adc110234c1\"\n\n[tools.\"http:trureturing-research-readouts\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.2.pr.5/trureturing-research-readouts-linux-x86_64.tar.gz\"\nchecksum = \"sha256:54ffd749b4bb9edd0ef8e32c004d15ae71251de555be4dafc210ddead4772011\"\n\n[tools.\"http:trureturing-research-readouts\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.2.pr.5/trureturing-research-readouts-macos-aarch64.tar.gz\"\nchecksum = \"sha256:ac30bbfdeefcadc8d529315a9fc60c5e0a265d3829fc2beaae6bdfd71e9b3bc6\"\n",
+  "pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "script": "f4298a8d0037d19b987fb9896e13ebf195e7273cfdbd6b34c4623c73ce01593c",
+  "release": {
+    "source": "0433032c0fb07825b3110202cc2ee66cde4165ea",
+    "tag": "research-readouts-v0.1.0-alpha.3.pr.178",
+    "release": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/research-readouts-v0.1.0-alpha.3.pr.178",
+    "files": {
+      "linux-aarch64": {
+        "job": 147155842691,
+        "url": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/47970728559/job/147155842691",
+        "zip": "sha256:d92fe123c51dfb81ca41be0ea69a63dc3a988fe6e9aa78529058c1e2e74dd9c3",
+        "asset": "trureturing-research-readouts-linux-aarch64.tar.gz",
+        "sha256": "dc718a8718b114f30230023566b300da720c1e2e02a233b5e252405108e4f577",
+        "binary_sha256": "b52671a43733c35417c746c4686a393426c9c31972a94f05fd62e9e654d6abfd",
+        "proofs": [],
+        "log_sha256": "34e0f35300526caca318b08e4fa6dfe472dc0d09766c59776155b3cf1e94ade0",
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.3.pr.178/trureturing-research-readouts-linux-aarch64.tar.gz"
+      },
+      "linux-x86_64": {
+        "job": 147155842309,
+        "url": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/47970728559/job/147155842309",
+        "zip": "sha256:6ec118aeafb2c9929ff3b2f38ba0d320eb6e0e25edc122514fddce46cfb0f820",
+        "asset": "trureturing-research-readouts-linux-x86_64.tar.gz",
+        "sha256": "79d97b78621bb494c77a3255223f8865297011c752d701b935542134718ad26f",
+        "binary_sha256": "e42b1aaac55e15a99478da96a67d61ee5d9cc15abc036cb64a609d0a9889674c",
+        "proofs": [
+          4
+        ],
+        "log_sha256": "bb46e5586d71f82a906cf7f19c51a55f98a1551f465ce7c549f66e286388f0e5",
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.3.pr.178/trureturing-research-readouts-linux-x86_64.tar.gz"
+      },
+      "macos-aarch64": {
+        "job": 147155842709,
+        "url": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/47970728559/job/147155842709",
+        "zip": "sha256:dcda230ce1f99bb7bc50cddc28cdbcc46902c9c52049ecd71dc2ccaaea18f1cb",
+        "asset": "trureturing-research-readouts-macos-aarch64.tar.gz",
+        "sha256": "3f983dc8f7d8bcf7b36e3a7f6fb24a51faba9e463a92dfc1e66582761795178d",
+        "binary_sha256": "5b8748741f9f8d6e134c4f9bc7e63a8bdcc7c9c92bf1a3abf8dc3b6028e9f41b",
+        "proofs": [
+          4
+        ],
+        "log_sha256": "78444c6b31131f83b0f643835f67d47d76af16056fc90311c50611ae6fb000f6",
+        "download": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.3.pr.178/trureturing-research-readouts-macos-aarch64.tar.gz"
+      }
+    },
+    "harness": {
+      "id": 47970728267,
+      "check_suite_id": 129688703278,
+      "run_attempt": 1,
+      "html_url": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/47970728267",
+      "head_sha": "0433032c0fb07825b3110202cc2ee66cde4165ea",
+      "conclusion": "success",
+      "name": "Harness setup"
+    },
+    "build": {
+      "id": 47970728559,
+      "check_suite_id": 129688703622,
+      "run_attempt": 1,
+      "html_url": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/47970728559",
+      "head_sha": "0433032c0fb07825b3110202cc2ee66cde4165ea",
+      "conclusion": "success",
+      "name": "Research readouts"
+    },
+    "previous": "research-readouts-v0.1.0-alpha.2.pr.5",
+    "previous_source": "f2dc143704a5bdfd03c7e4156f94a6050261873b"
+  },
+  "callers": [
+    "agents/adversary.md",
+    "docs/develop/spec/golden-ledger-repo-spec.md"
+  ],
+  "results": {
+    "standing-clause": {
+      "path": "Library/notes/zhao2026cfmpincidence.md",
+      "theorem": "10.1",
+      "exit": 0,
+      "stdout": "fe18c92d89adba64c7de596ff852ba632343b1805aa1085a72a0dad4c3c936b5",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "long-source": {
+      "path": "Library/ContinuousObservables/mullerududec2012signedcoupling.md",
+      "theorem": "5.1",
+      "exit": 0,
+      "stdout": "3fe1715a666b003563daf3669db0d4b12c4bb8a875ff724435a560c517f5fe13",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "missing-file": {
+      "path": "Library/missing-review-source.md",
+      "theorem": "10.1",
+      "exit": 2,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bdfebc2ef2f701c66c86fb85ac64a68467709b25b13f7766e848fa362bcb180"
+    },
+    "missing-section": {
+      "path": "Library/notes/zhao2026cfmpincidence.md",
+      "theorem": "99999.1",
+      "exit": 3,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "6c59a2d7e8c57a0ed915d991d1f8515d0a73837753bffea93585473ca08faa91"
+    },
+    "missing-theorem": {
+      "path": "Library/notes/zhao2026cfmpincidence.md",
+      "theorem": "10.99999",
+      "exit": 4,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "6787bb47bff93ffe71b398300a9c692399c8e3188c2c75307fbc82a3e068fa83"
+    }
+  },
+  "adoption": "https://github.com/the-omega-institute/trureturing/actions/runs/47978676062/job/147184349354"
+}
