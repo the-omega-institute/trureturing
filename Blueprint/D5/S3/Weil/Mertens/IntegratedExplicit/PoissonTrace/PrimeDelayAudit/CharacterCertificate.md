@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/PrimeDelayAu
 
 *Commentary.*
 
-For any positive integral parameter and any proposed rational bracket, the checker tests dyadic bounds, exponent bounds and two rational sums. The two signs dominate the infinite tail allowance. Continuity supplies a real root strictly inside every accepted bracket.
+For an integral parameter and a proposed rational bracket, the checker tests dyadic bounds, exponent bounds and two rational sums. The dyadic bounds force a positive parameter. For every 0 ≤ q < 1 the character series is continuous on the full nonnegative exponent half-line. The two signs dominate the infinite tail allowance, so the intermediate-value theorem supplies a real root strictly inside every accepted bracket.
 
 **Theorem 1.2 (The four low-prime characteristic roots).**
 
