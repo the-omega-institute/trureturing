@@ -18,7 +18,7 @@ def cellAt (q : Perm n) : Vertex n → Cell n
   | .inl i => (i,q.symm i)
   | .inr j => (q j,j)
 
-private theorem on_star (q : Perm n) (v : Vertex n) (e : Cell n) (inc : incident v e=true) :
+theorem on_star (q : Perm n) (v : Vertex n) (e : Cell n) (inc : incident v e=true) :
     (weight q e : FieldBit)=(if e=cellAt q v then 1 else 0) := by
   obtain ⟨i,j⟩ := e
   cases v with
