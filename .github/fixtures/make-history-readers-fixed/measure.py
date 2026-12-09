@@ -1,4 +1,39 @@
 
+def prepare_mathlib_archive(out,row):
+    import re
+    assert row['platform']=='Darwin' and row['arch']=='arm64'
+    manifest=json.loads(Path('lake-manifest.json').read_bytes())
+    package,=[item for item in manifest['packages'] if item['name']=='mathlib']
+    dependency=Path(manifest['packagesDir'])/'mathlib'
+    actual=subprocess.check_output(['git','-C',dependency,'rev-parse','HEAD'],text=True).strip()
+    assert actual==package['rev']==row['mathlib_cache']['source']
+    assert actual=='56a005855ea17e0b0958f73ec801ae140b0a1679'
+    modules=set()
+    files=subprocess.check_output(['git','ls-files','-z','--','D5','Reg']).split(b'\0')
+    pattern=re.compile(r'^\s*(?:(?:public|private|meta)\s+)*import\s+([^\n]*)',re.M)
+    for raw in files:
+        if raw.endswith(b'.lean'):
+            for statement in pattern.findall(Path(os.fsdecode(raw)).read_text()):
+                modules.update(re.findall(r'\bArchive(?:\.[A-Za-z0-9_]+)+',statement.split('--')[0]))
+    missing='Archive.Sensitivity'
+    modules.add(missing)
+    roots=sorted(m for m in modules if (dependency/Path(*m.split('.')).with_suffix('.lean')).is_file())
+    assert missing in roots
+    source=dependency/Path(*missing.split('.')).with_suffix('.lean')
+    log=out/'native-mathlib-archive.log'
+    with log.open('w') as stream:
+        proc=subprocess.run(['lake','build',*['+'+name+':olean' for name in roots]],stdout=stream,stderr=subprocess.STDOUT)
+    if proc.returncode:
+        print(log.read_text(errors='replace')[-2600:],flush=True)
+        proc.check_returncode()
+    lib=dependency/'.lake/build/lib/lean'
+    for name in roots:
+        module=lib/Path(*name.split('.'))
+        assert module.with_suffix('.olean').is_file() and module.with_suffix('.trace').is_file()
+    row['mathlib_archive_inputs']=dict(source=actual,target=missing,modules=roots,
+                                         source_sha256=disk_digest(source),log_sha256=disk_digest(log))
+
+
 def prepare_omega_inputs(out,row):
     import re
     assert row['platform']=='Darwin' and row['arch']=='arm64'
@@ -621,6 +656,8 @@ def prepare(out, row, save):
     assert 'HISTORY_PREPARE_PHASE' not in os.environ
     restore_report_triplets(out, row, tmp/'previous-preparation', expected_reports)
     prepare_omega_inputs(out,row)
+    save()
+    prepare_mathlib_archive(out,row)
     save()
     produce_current_reports(out,row,plan,save)
     assert [b['sha256'] for b in row['direct_prewarm']] == expected_reports['reports']
