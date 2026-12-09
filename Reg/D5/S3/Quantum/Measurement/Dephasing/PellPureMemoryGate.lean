@@ -26,7 +26,7 @@ private def erased : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law r := ∀ a d : ℤ, 0 < d → a^2+1=2*d^2 →
+  Law r := ∀ a d : ℤ, a^2+1=2*d^2 →
     ∀ (gaps : List ℕ) (v : DataVector), (∑ k, (v k)^2 = 1) →
       r.readout () (a,d,v) gaps = (1-(1-2*(2/(2*(d : ℚ))^2))^oddGapCount gaps)/2
 
@@ -37,7 +37,7 @@ private theorem firstData_unit : ∑ k, (firstData k)^2 = 1 := by
 
 private theorem rejects_erasure : ¬ arena.Law erased := by
   intro all
-  have bad := all 7 5 (by decide) (by decide) [1,1] firstData firstData_unit
+  have bad := all 7 5 (by decide) [1,1] firstData firstData_unit
   change (0 : ℚ) = (1-(1-2*(2/(2*(5 : ℚ))^2))^oddGapCount [1,1])/2 at bad
   norm_num [oddGapCount] at bad
 
@@ -46,9 +46,9 @@ private theorem depends : ObservationalDependence signature actual := by
   refine ⟨(7,5,firstData), [2], [1,1], ?_⟩
   change slotWeights (readActual 7 5 [2] (prepareSlotZero firstData)) 1 ≠
     slotWeights (readActual 7 5 [1,1] (prepareSlotZero firstData)) 1
-  obtain ⟨unread, midpoint⟩ := actual_height_ten_midpoint firstData firstData_unit
-  rw [unread, midpoint]
-  norm_num
+  rw [actual_schedule_miss 7 5 (by decide) [2] firstData firstData_unit,
+      actual_schedule_miss 7 5 (by decide) [1,1] firstData firstData_unit]
+  norm_num [oddGapCount]
 
 def source : Registration arena (type_of% (@actual_schedule_miss)) where
   actual := actual
@@ -80,10 +80,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.Measurement.Dephasing.PellPureMemoryGate
     definition := none
-    coordinates := #[0,1,5]
+    coordinates := #[0,1,4]
     readouts := #[{
-      path := #["body","body","body","body","body","body","body","fn","arg"]
-      stateBinder := 4
+      path := #["body","body","body","body","body","body","fn","arg"]
+      stateBinder := 3
       functionOperand := false
       stateOperand := some #["fn","arg","fn","arg"]
       booleanPredicate := false }] }

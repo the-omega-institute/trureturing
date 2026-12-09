@@ -16,7 +16,7 @@ internal sealed class PellPureMemoryGateDocument : IScribeDocumentDefinition
                 + "https://github.com/the-omega-institute/trureturing-requests/issues/1432#issuecomment-7407895165.")),
             Entry("miss-bound", "Lower bound at any finite memory dimension", "joint_gate_lower",
                 "Clearing the prepared output column at height H gives pairs of equal integer "
-                + "coordinates. Orthogonality makes twice their sum of squares equal H squared. "
+                + "coordinates. Unit norm of that column makes twice the sum of their squares equal H squared. "
                 + "If every other slot had zero amplitude, this equality would rationalize the "
                 + "square root of two. At least one integer square outside the prepared slot "
                 + "contributes two over H squared to the miss probability."),
@@ -34,10 +34,9 @@ internal sealed class PellPureMemoryGateDocument : IScribeDocumentDefinition
                 + "the memory slot. An odd gap flips it with probability epsilon = 2/(2d)^2 "
                 + "for any data branch. Summing their unnormalized Born weights gives the "
                 + "binary transition on the memory marginal. For k odd gaps the miss is "
-                + "(1-(1-2 epsilon)^k)/2."),
-            Entry("midpoint-ten", "Midpoint read at height ten", "actual_height_ten_midpoint",
-                "The pair (7,5) gives height ten. A single gap of length two has zero miss, "
-                + "and two gaps of length one have miss 49/1250."))));
+                + "(1-(1-2 epsilon)^k)/2. At (a,d)=(7,5), a single gap of length two "
+                + "gives zero miss and two gaps of length one give 49/1250."))));
+
 
     private static DocumentBlock Entry(string id, string title, string name, string prose) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + name),

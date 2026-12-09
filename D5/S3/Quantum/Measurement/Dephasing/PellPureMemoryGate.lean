@@ -6,6 +6,7 @@
    utility: none
    digest: Exact height, sharp pure-memory return, and read schedules for a rational Pell joint gate. -/
 
+import D5.S3.Geometry.Orthogonality.RationalHalfFidelity
 import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.LinearAlgebra.Matrix.Kronecker
@@ -107,13 +108,23 @@ private theorem data_gram : data.transpose * data = (2 : ℚ) • (1 : Matrix Bi
     norm_num [data, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
 
 private theorem data_squared : data * data = (2 : ℚ) • turn := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [data, turn, Matrix.mul_apply, Fin.sum_univ_two]
+  have rotation_square : turn * turn = -(1 : Matrix Bit Bit ℚ) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [turn, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
+  have data_rotation : data = 1 + turn := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [data, turn, Matrix.one_apply]
+  simpa only [pow_two, one_smul, mul_one, data_rotation] using
+    (D5.S3.Geometry.Orthogonality.RationalHalfFidelity.square_of_structure 1 turn rotation_square)
 
-private theorem normalized_scale (a d : ℤ) (positive : 0 < d) (pell : a^2+1 = 2*d^2) :
+private theorem pell_nonzero (a d : ℤ) (pell : a^2+1 = 2*d^2) : d ≠ 0 := by
+  rintro rfl
+  nlinarith [sq_nonneg a]
+
+private theorem normalized_scale (a d : ℤ) (pell : a^2+1 = 2*d^2) :
     (2 * (d : ℚ))⁻¹ * (2 * (d : ℚ))⁻¹ * ((a : ℚ)^2+1) * 2 = 1 := by
-  have d_ne : (d : ℚ) ≠ 0 := by exact_mod_cast positive.ne'
+  have d_ne : (d : ℚ) ≠ 0 := by exact_mod_cast pell_nonzero a d pell
   have law : (a : ℚ)^2+1 = 2*(d : ℚ)^2 := by exact_mod_cast pell
   rw [law]
   field_simp
@@ -123,14 +134,14 @@ private theorem pell_step (a d : ℤ) (pell : a^2+1=2*d^2) :
 
 /-- The rational joint gate is orthogonal and its square turns the data
 by a quarter turn while fixing the memory register. -/
-theorem gate_norm_and_square (a d : ℤ) (positive : 0 < d) (pell : a^2+1 = 2*d^2) :
+theorem gate_norm_and_square (a d : ℤ) (pell : a^2+1 = 2*d^2) :
     (gate a d).transpose * gate a d = 1 ∧
     gate a d * gate a d = (1 : Matrix Bit Bit ℚ) ⊗ₖ turn := by
   have rescale : ∀ X : Matrix (Bit × Bit) (Bit × Bit) ℚ,
       (2 * (d : ℚ))⁻¹ • ((2 * (d : ℚ))⁻¹ •
         (((a : ℚ)^2 + 1) • ((2 : ℚ) • X))) = X := by
     intro X
-    simp only [smul_smul, ← mul_assoc, normalized_scale a d positive pell, one_smul]
+    simp only [smul_smul, ← mul_assoc, normalized_scale a d pell, one_smul]
   constructor
   · unfold gate
     rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, ← Matrix.kroneckerMap_transpose,
@@ -261,18 +272,18 @@ private theorem odd_data_gram (n : ℕ) :
   rw [Matrix.transpose_mul, mul_assoc, ← mul_assoc data.transpose, data_gram,
     Matrix.smul_mul, Matrix.mul_smul, one_mul, turn_pow_gram]
 
-private theorem even_factor (a d : ℤ) (positive : 0 < d) (pell : a^2+1=2*d^2) (n : ℕ) :
+private theorem even_factor (a d : ℤ) (pell : a^2+1=2*d^2) (n : ℕ) :
     gate a d ^ (2*n) = (1 : Matrix Bit Bit ℚ) ⊗ₖ (turn^n) := by
-  rw [pow_mul, pow_two, (gate_norm_and_square a d positive pell).2]
+  rw [pow_mul, pow_two, (gate_norm_and_square a d pell).2]
   induction n with
   | zero => simp
   | succ n ih =>
     rw [pow_succ, ih, ← Matrix.mul_kronecker_mul, one_mul, ← pow_succ]
 
-private theorem odd_factor (a d : ℤ) (positive : 0 < d) (pell : a^2+1=2*d^2) (n : ℕ) :
+private theorem odd_factor (a d : ℤ) (pell : a^2+1=2*d^2) (n : ℕ) :
     gate a d ^ (2*n+1) =
       (((2*(d : ℚ))⁻¹) • memory a) ⊗ₖ (data * turn^n) := by
-  rw [Nat.add_comm, pow_add, pow_one, even_factor a d positive pell n]
+  rw [Nat.add_comm, pow_add, pow_one, even_factor a d pell n]
   unfold gate
   rw [Matrix.smul_mul,
     ← Matrix.mul_kronecker_mul (memory a) (1 : Matrix Bit Bit ℚ) data (turn^n),
@@ -292,11 +303,11 @@ private theorem read_tensor (A B : Matrix Bit Bit ℚ) (i j : Bit) (v : Bit → 
 
 /-- One actual observation interval either preserves the memory slot or
 flips it with probability 2/(2d)², according to the parity of its length. -/
-private theorem gate_gap_transition (a d : ℤ) (positive : 0 < d) (pell : a^2+1=2*d^2)
+private theorem gate_gap_transition (a d : ℤ) (pell : a^2+1=2*d^2)
     (gap : ℕ) (v : Bit → ℚ) (i j : Bit) :
     slotRead (gate a d ^ gap) i v j =
       slotTransition (2/(2*(d : ℚ))^2) gap i j * ∑ k, (v k)^2 := by
-  have d_ne : (d : ℚ) ≠ 0 := by exact_mod_cast positive.ne'
+  have d_ne : (d : ℚ) ≠ 0 := by exact_mod_cast pell_nonzero a d pell
   have law : (a : ℚ)^2+1 = 2*(d : ℚ)^2 := by exact_mod_cast pell
   let n := gap/2
   by_cases even : gap % 2=0
@@ -306,7 +317,7 @@ private theorem gate_gap_transition (a d : ℤ) (positive : 0 < d) (pell : a^2+1
     calc
       slotRead (gate a d ^ gap) i v j =
           ((1 : Matrix Bit Bit ℚ) j i)^2 * ∑ k, ((turn^n *ᵥ v) k)^2 := by
-        simp only [form, even_factor a d positive pell n, read_tensor]
+        simp only [form, even_factor a d pell n, read_tensor]
       _ = _ := by
         rw [dot_norm _ v 1 (by rw [turn_pow_gram n, one_smul]), one_mul, trans]
         have symmetric : ((1 : Matrix Bit Bit ℚ) j i)^2 = (1 : Matrix Bit Bit ℚ) i j := by
@@ -317,7 +328,7 @@ private theorem gate_gap_transition (a d : ℤ) (positive : 0 < d) (pell : a^2+1
         !![1-2/(2*(d : ℚ))^2, 2/(2*(d : ℚ))^2;
            2/(2*(d : ℚ))^2, 1-2/(2*(d : ℚ))^2] i j := by
       simp [slotTransition, even]
-    rw [form, odd_factor a d positive pell n, read_tensor, dot_norm _ v 2 (odd_data_gram n)]
+    rw [form, odd_factor a d pell n, read_tensor, dot_norm _ v 2 (odd_data_gram n)]
     rw [← form, trans, ← mul_assoc]
     congr 1
     fin_cases i <;> fin_cases j <;>
@@ -352,7 +363,7 @@ def readActual (a d : ℤ) : List ℕ → OutcomeBranches → OutcomeBranches
   | [], branches => branches
   | gap :: rest, branches => readActual a d rest (readGap a d gap branches)
 
-private theorem branch_sum (a d : ℤ) (positive : 0 < d) (pell : a^2+1=2*d^2)
+private theorem branch_sum (a d : ℤ) (pell : a^2+1=2*d^2)
     (gap : ℕ) (i j : Bit) (vectors : List DataVector) :
     ((vectors.map (branchData (gate a d ^ gap) i j)).map dataWeight).sum =
       (vectors.map dataWeight).sum * slotTransition (2/(2*(d : ℚ))^2) gap i j := by
@@ -363,49 +374,40 @@ private theorem branch_sum (a d : ℤ) (positive : 0 < d) (pell : a^2+1=2*d^2)
     change slotRead (gate a d ^ gap) i v j +
       (tail.map dataWeight).sum * slotTransition (2/(2*(d : ℚ))^2) gap i j =
       (dataWeight v + (tail.map dataWeight).sum) * _
-    rw [gate_gap_transition a d positive pell]
+    rw [gate_gap_transition a d pell]
     unfold dataWeight
     ring
 
-private theorem actual_transition (a d : ℤ) (positive : 0 < d) (pell : a^2+1=2*d^2)
+private theorem actual_transition (a d : ℤ) (pell : a^2+1=2*d^2)
     (gap : ℕ) (branches : OutcomeBranches) :
     slotWeights (readGap a d gap branches) =
       Matrix.vecMul (slotWeights branches) (slotTransition (2/(2*(d : ℚ))^2) gap) := by
   ext j
   simp only [slotWeights, readGap, List.map_append, List.sum_append,
-    branch_sum a d positive pell, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
+    branch_sum a d pell, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
 
-private theorem actual_weights (a d : ℤ) (positive : 0 < d) (pell : a^2+1=2*d^2)
+private theorem actual_weights (a d : ℤ) (pell : a^2+1=2*d^2)
     (gaps : List ℕ) (branches : OutcomeBranches) :
     slotWeights (readActual a d gaps branches) =
       readSlots (2/(2*(d : ℚ))^2) gaps (slotWeights branches) := by
   induction gaps generalizing branches with
   | nil => rfl
   | cons gap rest ih =>
-    rw [readActual, readSlots, ih, actual_transition a d positive pell]
+    rw [readActual, readSlots, ih, actual_transition a d pell]
 
 def prepareSlotZero (v : DataVector) : OutcomeBranches :=
   fun i => if i=0 then [v] else []
 
 /-- For the actual rational joint gate, the miss probability after a schedule
 depends only on the number of odd gaps between memory observations. -/
-theorem actual_schedule_miss (a d : ℤ) (positive : 0 < d) (pell : a^2+1=2*d^2)
+theorem actual_schedule_miss (a d : ℤ) (pell : a^2+1=2*d^2)
     (gaps : List ℕ) (v : DataVector) (unit : ∑ k, (v k)^2 = 1) :
     slotWeights (readActual a d gaps (prepareSlotZero v)) 1 =
       (1-(1-2*(2/(2*(d : ℚ))^2))^oddGapCount gaps)/2 := by
   have init : slotWeights (prepareSlotZero v) = initialSlots := by
     ext i
     fin_cases i <;> simp [slotWeights, prepareSlotZero, initialSlots, dataWeight, unit]
-  rw [actual_weights a d positive pell, init, read_schedule]
-
-/-- At the Pell pair (7,5), an intermediate read gives exactly 49/1250,
-where two uninterrupted uses leave zero probability in the other slot. -/
-theorem actual_height_ten_midpoint (v : DataVector) (unit : ∑ k, (v k)^2 = 1) :
-    slotWeights (readActual 7 5 [2] (prepareSlotZero v)) 1 = 0 ∧
-    slotWeights (readActual 7 5 [1,1] (prepareSlotZero v)) 1 = 49/1250 := by
-  rw [actual_schedule_miss 7 5 (by decide) (by decide) [2] v unit,
-    actual_schedule_miss 7 5 (by decide) (by decide) [1,1] v unit]
-  norm_num [oddGapCount]
+  rw [actual_weights a d pell, init, read_schedule]
 
 end
 
@@ -417,18 +419,15 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 def matrixMiss (U : Matrix (I × Bit) (I × Bit) ℚ) (initial : I) : ℚ :=
   ∑ i ∈ Finset.univ.erase initial, ∑ k : Bit, (U (i,k) (initial,0))^2
 
-/-- Any rational orthogonal joint gate whose output data ray is (1,1) on the
-specified prepared column has miss probability at least 2/H² at height H. -/
+/-- A normalized prepared column with output data ray (1,1) has miss
+probability at least 2/H² when height H clears its entries. -/
 theorem joint_gate_lower (U : Matrix (I × Bit) (I × Bit) ℚ) (initial : I)
-    (orthogonal : U.transpose * U = 1) (H : ℕ) (positive : 0 < H)
+    (norm : ∑ p : I × Bit, (U p (initial,0))^2 = 1) (H : ℕ) (positive : 0 < H)
     (clearsColumn : ∀ i : I, ∃ z : ℤ, (H : ℚ) * U (i,0) (initial,0) = z)
     (ray : ∀ i : I, U (i,1) (initial,0) = U (i,0) (initial,0)) :
     2/(H : ℚ)^2 ≤ matrixMiss U initial := by
   classical
   choose coordinate coord using clearsColumn
-  have norm : ∑ p : I × Bit, (U p (initial,0))^2 = 1 := by
-    have diagonal := congrFun (congrFun orthogonal (initial,0)) (initial,0)
-    simpa [Matrix.mul_apply, pow_two] using diagonal
   have posQ : (0 : ℚ) < H := by exact_mod_cast positive
   have posZ : (0 : ℤ) < H := by exact_mod_cast positive
   have hcoord (i : I) (k : Bit) : (coordinate i : ℚ) = (H : ℚ) * U (i,k) (initial,0) := by
@@ -503,8 +502,8 @@ theorem pell_family_attains (n : ℕ) :
     rfl
   have height : ((pellPair n).2.toNat : ℚ) = (d : ℚ) := by
     exact_mod_cast Int.toNat_of_nonneg pos.le
-  refine ⟨(gate_norm_and_square a d pos pell).1, gate_height a d pos, hr, ?_⟩
-  rw [gap_one_matrix, gate_gap_transition a d pos pell]
+  refine ⟨(gate_norm_and_square a d pell).1, gate_height a d pos, hr, ?_⟩
+  rw [gap_one_matrix, gate_gap_transition a d pell]
   norm_num [slotTransition, Fin.sum_univ_two, height]
 
 end
