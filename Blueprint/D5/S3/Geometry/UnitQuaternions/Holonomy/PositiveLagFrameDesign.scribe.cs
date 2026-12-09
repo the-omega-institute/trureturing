@@ -1,5 +1,6 @@
 using StrataLint.Scribe;
 using static StrataLint.Scribe.DefinitionDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.UnitQuaternions.Holonomy;
 
@@ -7,6 +8,48 @@ internal sealed class PositiveLagFrameDesignDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/UnitQuaternions/Holonomy/PositiveLagFrameDesign.";
     private static readonly LibraryNoteRef Manuscript = LibraryNoteRef.Create("D5/L/ContinuousObservables/auriclexa2026positivelags");
+
+    private static Formula All(string name, Formula domain, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), domain, body);
+
+    private static Formula Le(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.LessThanOrEqual, right);
+
+    private static Formula Mass(Formula n) => Equal(
+        F.Seq(F.Sum, F.Underscore, F.Grp(F.Id("k"), F.Eq, F.D(0)), F.Caret, F.Grp(n),
+            F.Sp, new Formula.Subscript(Id("a"), Id("k"))),
+        Num(1));
+
+    private static Formula NonnegativeScore() =>
+        All("y", F.Seq(F.Mathbb, F.Grp(F.Id("R"))), Le(Num(0), Call("A", Id("y"))));
+
+    private static Formula OriginFloor()
+    {
+        Formula n = Id("n");
+        Formula origin = Call("a", Num(0));
+        Formula floor = new Formula.Fraction(Num(1), Add(n, Num(1)));
+        return new Formula.Logic(
+            new Formula.Logic(Mass(n), FormulaLogicOperator.And, NonnegativeScore()),
+            FormulaLogicOperator.Implies, Le(floor, origin));
+    }
+
+    private static Formula OriginEquality()
+    {
+        Formula n = Id("n"), k = Id("k");
+        Formula exposureCount = Add(n, Num(1));
+        Formula origin = Equal(Call("a", Num(0)), new Formula.Fraction(Num(1), exposureCount));
+        Formula positive = new Formula.Relation(Num(0), FormulaRelationOperator.LessThan, n);
+        Formula premises = new Formula.Logic(new Formula.Logic(positive, FormulaLogicOperator.And, Mass(n)),
+            FormulaLogicOperator.And, origin);
+        Formula weight = Equal(new Formula.Subscript(Id("a"), k),
+            new Formula.Fraction(Multiply(Num(2), Subtract(exposureCount, k)),
+                new Formula.Power(exposureCount, Num(2))));
+        Formula range = new Formula.Logic(Le(Num(1), k), FormulaLogicOperator.And, Le(k, n));
+        Formula allWeights = All("k", F.Seq(F.Mathbb, F.Grp(F.Id("N"))),
+            new Formula.Logic(range, FormulaLogicOperator.Implies, weight));
+        return new Formula.Logic(premises, FormulaLogicOperator.Implies,
+            new Formula.Logic(NonnegativeScore(), FormulaLogicOperator.Iff, allWeights));
+    }
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Optimal delay distributions for the pooled frame observation.",
@@ -44,7 +87,7 @@ internal sealed class PositiveLagFrameDesignDocument : IScribeDocumentDefinition
                 DescribeId.Create("common-lift-origin-floor"),
                 DeclarationHandle.Create(Module + "common_lift_origin_floor"),
                 H("The least origin weight for equally timed exposures"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(F.Disp(OriginFloor())),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The score sums the products of the weights a(k) and cos(k times the phase) "
                     + "from k=0 through n. The weights add to one and the score is nonnegative at every phase. "
@@ -55,7 +98,7 @@ internal sealed class PositiveLagFrameDesignDocument : IScribeDocumentDefinition
                 DescribeId.Create("common-lift-origin-equality"),
                 DeclarationHandle.Create(Module + "common_lift_origin_equality"),
                 H("The unique weights that attain the origin bound"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(F.Disp(OriginEquality())),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Let n be positive and assume the weight sum is one and the origin weight is 1/(n+1). "
                     + "The cosine score is nonnegative at every phase exactly when a(k) equals "
