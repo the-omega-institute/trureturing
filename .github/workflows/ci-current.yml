@@ -630,12 +630,40 @@ jobs:
           else
             "${check[@]}" 2>&1 | python3 -u .github/scripts/capture-f537-report.py
           fi
-      - name: Collect the recorded F537 compiler report
+      - name: Collect the compiler report and statement materials
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: f537-compiler-report
-          path: ${{ runner.temp }}/f537-report-*.json
+          name: f537-compiler-bundle
+          path: ${{ runner.temp }}/f537-report/
+          if-no-files-found: error
+          retention-days: 2
+      - name: Align the existing F537 frozen members with the candidate report
+        if: ${{ !cancelled() && steps.pr_lean.outcome == 'failure' }}
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: 1
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/f537-report/scoped.json.materials.zip"
+          dotnet build tools/StrataLint.Cli/StrataLint.Cli.csproj -c Release --nologo
+          mise -C Meta/frozen-membership install http:trureturing-frozen-refresh
+          export STRATALINT_FROZEN_REFRESH_MEASURER="$(mise -C Meta/frozen-membership which trureturing-frozen-refresh)"
+          export STRATALINT_LEAN_PRODUCER_DLL="$PWD/tools/StrataLint.Cli/bin/Release/net10.0/StrataLint.Lean.dll"
+          root=D5/S3/Quantum/Schatten/NikiforovS6
+          selectors=()
+          for path in "$root"/Witnesses/B*.lean "$root"/{AllWitnesses,Assemble,Refutation}.lean; do
+            selectors+=(--selector "$path")
+          done
+          dotnet tools/StrataLint.Cli/bin/Release/net10.0/StrataLint.dll ledger-align \
+            --candidate-lean-report "$RUNNER_TEMP/f537-report/scoped.json" "${selectors[@]}"
+          git diff --binary -- Golden/Frozen/state/D5/S3/Quantum/Schatten/NikiforovS6 > "$RUNNER_TEMP/f537-frozen.patch"
+          test -s "$RUNNER_TEMP/f537-frozen.patch"
+      - name: Collect the recalculated F537 frozen records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f537-frozen-records
+          path: ${{ runner.temp }}/f537-frozen.patch
           if-no-files-found: error
           retention-days: 2
       - id: checked
