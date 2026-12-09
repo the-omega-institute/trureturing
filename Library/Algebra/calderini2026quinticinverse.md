@@ -23,3 +23,10 @@ For $q=2^m$, the source writes $f_1(x)=x^{q-2}+x^5$, which equals
 $x^{-1}+x^5$ on a field of order $q$ with $0^{-1}=0$. The spectrum
 counts every ordered pair of a nonzero input difference and an arbitrary
 output difference, including pairs with an empty fiber.
+
+## Verified locator
+
+<https://doi.org/10.48550/arXiv.2612.04615> · <https://arxiv.org/abs/2612.04615v1>
+
+[Remark 8.10](https://arxiv.org/html/2612.04615v1#S8.Thmtheorem10) and
+[§10, Question (5)](https://arxiv.org/html/2612.04615v1#S10.I1.i5).
