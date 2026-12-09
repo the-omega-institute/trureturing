@@ -4,6 +4,8 @@
 
 Fourth angular moments and prime-power jumps
 
+The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis puts the nontrivial zero occurrences on the critical line. The width-one cosine identity uses this placement for the actual zero sum. At delay zero that identity makes the total weight equal to the real logarithmic derivative of completed zeta at three halves, which normalizes the signed clock law. `D5/S3/Zeros/GRH`
+
 **Theorem 1.1 (The shared ray and independent marginals have different fourth moments).**
 
 Lean statement: `D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/AngularFourthMoment.actual_fourth_moments`
@@ -36,3 +38,4 @@ At log(n)/4 for a prime power n, the product-marginal moment has two one-sided c
 - Dependency: [D5/S3/Geometry/UnitQuaternions/PlanarPhaseAddress/QuarticPhaseMask](QuarticPhaseMask.md)
 - Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoissonPrimePowers](../../../Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoissonPrimePowers.md)
 - Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/WidthOneCalibration](../../../Weil/Mertens/IntegratedExplicit/PoissonTrace/WidthOneCalibration.md)
+- Narrative reference: [D5/S3/Zeros/GRH](../../../Zeros/GRH.md)
