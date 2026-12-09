@@ -32,10 +32,12 @@ internal sealed class WeightedActualCapPenaltyDocument : IScribeDocumentDefiniti
                         + "d = 0, where the two normalized values are equal.")),
                     Paragraph(Text(
                         "Both normalized values come from the same reduced cost at outer "
-                        + "roots q and q + d. Its derivative at q vanishes on the positive "
-                        + "side of the transition. On the endpoint side, the derivative "
-                        + "is δ₋ times (4 − x)/(1 − x) at the optimizing inner depth x. "
-                        + "That coefficient tends to KC. Taylor's formula on the segment "
+                        + "roots q and q + d. Its derivative at q vanishes for small positive δ. "
+                        + "For δ ≤ 0 the scale-one root is q = 0. There the derivative of the "
+                        + "analytic extension in the root variable is δ₋ times (4 − x)/(1 − x) "
+                        + "at the optimizing inner depth x. The extension agrees with the reduced "
+                        + "cost at nearby legal nonnegative roots. The coefficient tends to KC. "
+                        + "Taylor's formula on the segment "
                         + "between the two actual roots gives the quadratic term and the "
                         + "uniform error bound."))),
                 DescribeRole.Theorem)),
