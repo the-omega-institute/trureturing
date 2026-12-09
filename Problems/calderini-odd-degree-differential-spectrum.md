@@ -62,3 +62,9 @@ It derives characteristic two from the field cardinality and uses
 
 The spectrum statement covers the full quantifier range in Remark 8.10.
 The question about nonlinearity is a separate part of question (5).
+
+## ASSUMED-UNVERIFIED
+
+The literature finding is limited to the sources searched in
+[issue #42125](https://github.com/the-omega-institute/trureturing/issues/42125).
+Worldwide priority and exhaustive literature coverage remain unverified.
