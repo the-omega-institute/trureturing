@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Quantum/Measurement/Dephasing/UnreadProjectiveComposition
 
 *Commentary.*
 
-A ray in the range of a port is fixed by the unread measurement. The acting port reproduces its rank-one matrix and all other ports annihilate it.
+A ray in the range of the selected idempotent port is fixed by the unread sum. That port reproduces its rank-one matrix. The other self-adjoint ports annihilate it by orthogonality to the selected port.
 
 **Theorem 1.2 (Single-cut realizability).**
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Quantum/Measurement/Dephasing/UnreadProjectiveComposition
 
 *Commentary.*
 
-A complete projector family supplies finite Kraus operators. Its canonical completely positive trace-preserving map acts by the same Lüders sum on every matrix. Equality of these canonical maps is therefore equivalent to pairwise commutation of the two original families.
+A complete projector family supplies finite Kraus operators. Its canonical completely positive trace-preserving map acts by the same Lüders sum on every matrix. The composite equals the unread channel of some complete projective measurement exactly when the two original families commute pairwise.
 
 **Theorem 1.4 (The nonzero product ports).**
 
@@ -76,7 +76,7 @@ Lean statement: `D5/S3/Quantum/Measurement/Dephasing/UnreadProjectiveComposition
 
 *Commentary.*
 
-First the coordinate cut keeps the diagonal. Each column of the normalized eight-mode Walsh matrix has squared entry modulus one eighth, so the subsequent Walsh cut gives I/8 on every trace-one input to the composition. The Choi matrix of the composition is I/8 in dimension 64. Every one of the 64 ordered branches has squared Hilbert–Schmidt norm one eighth, and distinct branches are orthogonal.
+First the coordinate cut keeps the diagonal. Each column of the normalized eight-mode Walsh matrix has squared entry modulus one eighth, so the subsequent Walsh cut sends every matrix X to tr(X) I/8. The Choi matrix of the composition is I/8 in dimension 64. Every one of the 64 ordered branches has squared Hilbert–Schmidt norm one eighth, and distinct branches are orthogonal.
 
 ## References
 
