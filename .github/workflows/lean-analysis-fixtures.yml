@@ -1,4 +1,4 @@
-name: Measure the core project files with the released CLI and Lean runtime
+name: Verify the issued core suite with the registered inputs and Scribe allowlist
 on: workflow_dispatch
 permissions:
   contents: read

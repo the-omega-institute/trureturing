@@ -1,0 +1,362 @@
+{
+  "tools/Architecture/BannedSymbols.Determinism.txt": {
+    "executable": false,
+    "sha256": "a19be5fdae27542b99514374fa5bb59ae33d66ec0ca956e0e98b0d7afc3056d7"
+  },
+  "tools/Architecture/BannedSymbols.Guid.txt": {
+    "executable": false,
+    "sha256": "2fb1c322931e81e2c258e90468bed4c781adcd900a2fe89bc51478875c34e390"
+  },
+  "tools/Architecture/BannedSymbols.txt": {
+    "executable": false,
+    "sha256": "4a7f8b5a7fd72830d798d1f7b4fdeb010ea1be0d089e68e96a6a495451ea646b"
+  },
+  "tools/StrataLint.Cli/Admission/ProductionCliEnvironment.Checks.cs": {
+    "executable": false,
+    "sha256": "6a098475bdca3250420207c67f556d46a8bda7fc997c9eec95cc4e084967330a"
+  },
+  "tools/StrataLint.Cli/Program.cs": {
+    "executable": false,
+    "sha256": "1e1c47e899a4e2facf52fb3bfee4c5c9b1765005fb27c775db52d96f0b466db1"
+  },
+  "tools/StrataLint.Engine/Admission/Admission.cs": {
+    "executable": false,
+    "sha256": "06a1201a33f13221382ac71ba32e79054537ebc33b6e0c1c343b9cb42ebe10cf"
+  },
+  "tools/StrataLint.Engine/Admission/BootstrapGate.cs": {
+    "executable": false,
+    "sha256": "926e941b3723b8b32efd3227bfe9be530c1102d5137a5939eaa34a6935c0f71a"
+  },
+  "tools/StrataLint.Engine/Authorization/HeartsAuthorizationLedger.cs": {
+    "executable": false,
+    "sha256": "d8bfd52f75219bb9f1ea47d0f01f2628790003d731e25157aa2240e1cad4f84c"
+  },
+  "tools/StrataLint.Engine/Coordinates/Gid.cs": {
+    "executable": false,
+    "sha256": "2b0bb7b0197a247d8d5af08c0a2c8de3f376f22a90143d6ccd035031bfea67b0"
+  },
+  "tools/StrataLint.Engine/Coordinates/RepositoryPathPolicy.cs": {
+    "executable": false,
+    "sha256": "faf743879385377aee8a03fc69a46faf1b5339fa8ce247a209ed05731be1aa58"
+  },
+  "tools/StrataLint.Engine/Coordinates/RepositoryPolicy.cs": {
+    "executable": false,
+    "sha256": "0f818df263f459d35b79b410b2ec609848de4680282b93eb6222d3b915d287a3"
+  },
+  "tools/StrataLint.Engine/RepositoryIo/EngineeringProjectRegistry.cs": {
+    "executable": false,
+    "sha256": "9c8b14fdd80abe21bc2653e6002e32f4c0fc5b0532fdcd5df60034cfcd3fa06d"
+  },
+  "tools/StrataLint.Engine/Rules/Anchors/AnchorReferenceRule.cs": {
+    "executable": false,
+    "sha256": "b4a5af01db225373073719cc4ed051d6a30e02fa886464411488c555f98498d8"
+  },
+  "tools/StrataLint.Engine/Rules/ModuleStateGateRule.cs": {
+    "executable": false,
+    "sha256": "245b5af94cbd4cf7f69ed9a62b206007be58c801a03bb41c330d0da323463a6e"
+  },
+  "tools/StrataLint.Engine/Rules/RepositoryRules.Admission.cs": {
+    "executable": false,
+    "sha256": "89398306b5f7f855f759293325d6bedf3c36fe96f9170989903fd5fd5e73f294"
+  },
+  "tools/StrataLint.Engine/Rules/RepositoryRules.Content.cs": {
+    "executable": false,
+    "sha256": "9f5aa70e7d25718ae5961c43e29f38580f6712111930546b6281e25479618f60"
+  },
+  "tools/StrataLint.Engine/Rules/RepositoryRules.Formulas.cs": {
+    "executable": false,
+    "sha256": "559a13c741e42e633aaee1df3baf1d43eedec72cf86baf1187f6426c111422d3"
+  },
+  "tools/StrataLint.Engine/Rules/RepositoryRules.FrozenState.cs": {
+    "executable": false,
+    "sha256": "b1d939911a56c8d0462d0f06fc7684894dc3694cbf9d9425cd1a6c2df40edf1e"
+  },
+  "tools/StrataLint.Engine/Rules/RepositoryRules.Helpers.cs": {
+    "executable": false,
+    "sha256": "ac55a9a34a17159ea0ca91ebc9b40d5b80cd0a6cb7bfc5d1b89cc27bebd72e44"
+  },
+  "tools/StrataLint.Engine/Rules/RepositoryRules.RegManifest.cs": {
+    "executable": false,
+    "sha256": "625ec4789293a088ef5d675675b156dd755ce0c5f6d57845c58f1f055075de12"
+  },
+  "tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs": {
+    "executable": false,
+    "sha256": "4c74003357ae6f60eacfbf40fa8904373a4dfa5ea3629d045d9b9ac06d787ce2"
+  },
+  "tools/StrataLint.Engine/Rules/RepositoryRules.StructuredScan.cs": {
+    "executable": false,
+    "sha256": "cadfe49db262474b7c574829343ca53bf7d5a0b63a2d33e19c9e319a5768bb59"
+  },
+  "tools/StrataLint.Engine/Rules/RepositoryRules.cs": {
+    "executable": false,
+    "sha256": "444c10b0d8dcc3bc1267542a8f1b3ef64cb8b913a07ba40f18854570e95e6f64"
+  },
+  "tools/StrataLint.Engine/Rules/ScribeBudget/RepositoryRules.ScribeBudget.cs": {
+    "executable": false,
+    "sha256": "3852a915809c94ee84a88dea8292cdfa469502f346a54078a122f0c801e73d95"
+  },
+  "tools/StrataLint.Engine/Rules/ScribeNarrative/ScribeNarrativeScanner.cs": {
+    "executable": false,
+    "sha256": "9879305d5fe7fc0bd08e189d092f03d18b4d0adb3fa70db706b72e8a042cf8b0"
+  },
+  "tools/StrataLint.Engine/Rules/TheoryGeneration/UtilityAdmissionRule.cs": {
+    "executable": false,
+    "sha256": "480e3dbcbf160b2b24f6b0cfe3c3e3cd74c04c33eedf90793c2f350e636db519"
+  },
+  "tools/StrataLint.Engine/Rules/Trust/RepositoryRules.JudgeSurface.cs": {
+    "executable": false,
+    "sha256": "f2799864b8c252f79a116f86146fac23d230a5837fc4e071752143499cc77b45"
+  },
+  "tools/StrataLint.Engine/StrataLint.Engine.csproj": {
+    "executable": false,
+    "sha256": "3b89a15fc506b72cb2d9b5d76ac2a52c0342d1c0817d84b1f7b606f871baf791"
+  },
+  "tools/StrataLint.Engine/packages.lock.json": {
+    "executable": false,
+    "sha256": "b9c6e675f950dfd0dd77c8565230944d3b5cc86be0e462deabd793217360a43b"
+  },
+  "tools/StrataLint.Lean/Lean/LeanCacheBudgetPolicy.cs": {
+    "executable": false,
+    "sha256": "dec9309e3d0d0c1b235c33a0afa1678a5fbe767fcc63ba81dbe5b100deac1129"
+  },
+  "tools/StrataLint.Scribe/Scripting/ScribeScriptHost.cs": {
+    "executable": false,
+    "sha256": "13ef2e901e27f16a83790a412b81b964121450d01afb53c5fb4d102588a9e22c"
+  },
+  "tools/StrataLint.Scribe/StrataLint.Scribe.csproj": {
+    "executable": false,
+    "sha256": "6910ea35e9fd3651c9fe3b8d9e8153cc6c92e6d1a00042c9c2e7d34bee50e17b"
+  },
+  "tools/TOWER.yaml": {
+    "executable": false,
+    "sha256": "f57ac9f9a12cea2bc273c6c32e1ea2938bb80c45173bd6972d155128bd42cf1d"
+  },
+  "tools/Trureturing.Truth/Trureturing.Truth.csproj": {
+    "executable": false,
+    "sha256": "3e7527aac2e6de8d1e6e3af4c4a433dcb6c729b892b8ec865d93dcfc0c24bbad"
+  },
+  "tools/Trureturing.Truth/YamlSubsetParser.cs": {
+    "executable": false,
+    "sha256": "cd2dd2b4890fd59115ffae5d6d3fe26f4f29033138f084b8ed7997798b6f9b39"
+  },
+  "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Core.lean": {
+    "executable": false,
+    "sha256": "ed49c3c95fb453b270ddb32d14bc3160f474d9db2b254d492ab78cda5f872efa"
+  },
+  "tools/lean-inspector/Inspector.lean": {
+    "executable": false,
+    "sha256": "1db22d02d1fea94f24b60588d5573004960ab6be829b5c5034c6a19d82615696"
+  },
+  "tools/lean-inspector/LeanInformationAudit/CompiledAxioms.lean": {
+    "executable": false,
+    "sha256": "36e8b40721ff6541fa699518313fa019a2a4b6fe6597bf778f6c7c6cb5f77c0e"
+  },
+  "tools/lean-inspector/LeanInformationAudit/CompiledMetadata.lean": {
+    "executable": false,
+    "sha256": "6cb0ce18ac5b348fec9648342b0ca7b0189c00801bfd57ada2e7f8cac5cfbc8c"
+  },
+  "tools/lean-inspector/LeanInformationAudit/Contract/SourceAudit.lean": {
+    "executable": false,
+    "sha256": "61428c25f42d0712b586318601989dbe0ae95f225bb3de56057e00dec84ad68f"
+  },
+  "tools/lean-inspector/LeanInformationAudit/RawArtifacts.lean": {
+    "executable": false,
+    "sha256": "90a081bf22eed02f56ae6f2256fc861111b5cb1eb77e6b7ed1cbd0136861a5ab"
+  },
+  "tools/lean-inspector/build_work.py": {
+    "executable": false,
+    "sha256": "af2b12e15bf5b262e24f47c6cb7478964b9550f3c44f05c611e07245047e6886"
+  },
+  "tools/lean-inspector/cached_roots.py": {
+    "executable": false,
+    "sha256": "b31899ca77da4aaaa4e200685be79fa646b4c1ec67b1760fefab896b4d1dd9db"
+  },
+  "tools/lean-inspector/materials.py": {
+    "executable": false,
+    "sha256": "da512cdc3521441b28180b1e626d55e4b857544c34cf9ef00e26854a91cc1a73"
+  },
+  "tools/lean-inspector/native.py": {
+    "executable": true,
+    "sha256": "c04858e03aa7bd7454d738217a63a6f0abaff5d6bfc54e4c4ae71f4198ebc6c4"
+  },
+  "tools/lean-inspector/publication.py": {
+    "executable": false,
+    "sha256": "681758a92985c3682c7c8db6f2f1df7b0d13dc6f88583f921ca6f227a46a36f1"
+  },
+  "tools/lean-inspector/scoped.py": {
+    "executable": true,
+    "sha256": "0c4010a2d85324b4c9a1f47b5f954ea464c473e7ded1f4b6e6ec478bc59eaec9"
+  },
+  "tools/lean-inspector/tests/test_native_support.py": {
+    "executable": false,
+    "sha256": "2c984056f28c1c22dfc5151bfbd35a35885311799d5b323b0fb30acbcc0c446d"
+  },
+  "tools/scripts/agent/frozen-dependencies.sh": {
+    "executable": true,
+    "sha256": "0c6c8dd3983180c39112bfd0c18b873404f427737cff56573739fde4c2c126d3"
+  },
+  "tools/scripts/host-cleanup.py": {
+    "executable": false,
+    "sha256": "95b37cd87d78929cbe5be3de977b15525d52eb25357b0e843ed0ae0d754b834e"
+  },
+  "tools/scripts/lean-report-pair.sh": {
+    "executable": true,
+    "sha256": "30bf551c0a39bd9c1982911264af330902635ae29ead38c890353da4d14af75e"
+  },
+  "tools/scripts/lib/resource-observation-lib.sh": {
+    "executable": false,
+    "sha256": "7b9b9d0ad9fa771a242c51a252c43902f8b2d83b4d66359400d4146de057c627"
+  },
+  "tools/scripts/maintenance_log.py": {
+    "executable": false,
+    "sha256": "a93f4f9ab43efd70dd64f80051da63185d9178062e6c3df9768511dca0cdc37f"
+  },
+  "tools/scripts/report/lean-report-input.sh": {
+    "executable": true,
+    "sha256": "b36d28dde4daca7afbfa946784d214a2b861a6bab824d4feff3185bc5abd3737"
+  },
+  "tools/scripts/report/lean-report-selection.py": {
+    "executable": false,
+    "sha256": "fa870b7a6551e4e3115b6952b15cf4039ca68dd63fa67f82d0edd206691f17b0"
+  },
+  "tools/scripts/workflow/ci-entry.sh": {
+    "executable": false,
+    "sha256": "060c8c901a9c2bf90a5ff82c80e6d26185c9e43ac8e89354b44a0f82081adfce"
+  },
+  "tools/scripts/workflow/ci_compute.py": {
+    "executable": false,
+    "sha256": "df21d290e1f4b5e66329627824574da2d2d409e4ccb856b156d8670dbe07fc9f"
+  },
+  "tools/scripts/workflow/playbook-workflows.sh": {
+    "executable": true,
+    "sha256": "f7b91d459a2ce4f4c7f778779eedbc666c3e323ef426bbb97bf3d23aac4dbb5e"
+  },
+  "tools/scripts/worktree-init.sh": {
+    "executable": true,
+    "sha256": "3c0a1d47c180b93c767baa6ecfd3dd033d161ce8b39fdc94020050821bd80dc6"
+  },
+  "tools/scripts/worktree/cache_material.py": {
+    "executable": false,
+    "sha256": "2d7c9bed87775a303326d940aa1d29e46399ebb768c7bbb75e195e8587734873"
+  },
+  "tools/scripts/worktree/lean-cache-ensure.sh": {
+    "executable": false,
+    "sha256": "71aac28016292e1634ca9f8c2b8e0749596ad294820c95d4374949bd3984a9e9"
+  },
+  "tools/scripts/worktree/lean-cache-publish.sh": {
+    "executable": true,
+    "sha256": "bfa68db5ee00bdfaaf4ff33887777281cc477790f214a3005cbbe459bc96d268"
+  },
+  "tools/scripts/worktree/lean-cache-run.sh": {
+    "executable": true,
+    "sha256": "0d2c772e13ebc3576fde8f9c49531f956d16f0027cd63b6757df58db270c254b"
+  },
+  "tools/scripts/worktree/lean-git/git": {
+    "executable": true,
+    "sha256": "64a1fc2931dd51a3f57be5ca6704d2d56c007eb033e5e1ff793e6fe9736843e5"
+  },
+  "tools/scripts/worktree/lean_actions.py": {
+    "executable": false,
+    "sha256": "61ad99e77c4f135bb1235dc796e4649526ad39dbda88b88f9468f1ea6b58447a"
+  },
+  "tools/scripts/worktree/lean_artifact_inventory.py": {
+    "executable": false,
+    "sha256": "261939b371688411002bf69bc43062750be9d22330c56431abeeee1d73ec8685"
+  },
+  "tools/scripts/worktree/lean_cache.py": {
+    "executable": false,
+    "sha256": "f6b1c5a77b8ed75c7348c90051302677c676b0c326c39aeacbb4d8a9c2b1a5ac"
+  },
+  "tools/scripts/worktree/lean_cache_generation.py": {
+    "executable": false,
+    "sha256": "0413ffa40d61a10ca9b68340c80c6828030a60153b350bf12fb446a2a8be78d4"
+  },
+  "tools/scripts/worktree/lean_cache_release.py": {
+    "executable": false,
+    "sha256": "9312c28effd382a1437da8f72204941dbd76db22c65905ea06653c37ab9fc0b3"
+  },
+  "tools/scripts/worktree/lean_cache_release_io.py": {
+    "executable": false,
+    "sha256": "ccad8db16ce40fb273b27343f34e9d158ecf5c44673215f337bd036174900e4d"
+  },
+  "tools/scripts/worktree/lean_cache_topology.py": {
+    "executable": false,
+    "sha256": "9edf3c20dbca12fd7728b580501a00a33a8ba643758f61fdb886d9ea461910f1"
+  },
+  "tools/scripts/worktree/lean_compile_layers.py": {
+    "executable": false,
+    "sha256": "a60f9f3ea42fff639fd754b2e41bb5545b68fa0974f145497278a79f49e53163"
+  },
+  "tools/scripts/worktree/lean_generation_checkpoints.py": {
+    "executable": false,
+    "sha256": "e7b595cad23fa09778cf4b8acbe563a850b537b1d9cb0b6c3e9aba5002f7c2b8"
+  },
+  "tools/scripts/worktree/lean_generation_index.py": {
+    "executable": false,
+    "sha256": "28fbe086a9d9fcd4538293b3c08e954a1e08f5f11f33caab93bb6300b14c1179"
+  },
+  "tools/scripts/worktree/lean_generation_objects.py": {
+    "executable": false,
+    "sha256": "6c20dcc019c1ff696e397a54d31b1a8c466f4cac5462024a2a3dfa9628a96545"
+  },
+  "tools/scripts/worktree/lean_generation_plan.py": {
+    "executable": false,
+    "sha256": "76cd47d4058d14f28111a0d93e57720fd49784d82afbc080db55f911daf4a1c4"
+  },
+  "tools/scripts/worktree/lean_generation_remote.py": {
+    "executable": false,
+    "sha256": "9e3a21cd1307e09a46656653216e5acad3e7b2053286d75861d57f4194b77f54"
+  },
+  "tools/scripts/worktree/lean_module_cache.py": {
+    "executable": false,
+    "sha256": "7b12351d11d7642ddc7971eb7f30258062d36ec7e55f583f10f197bcc59dcb77"
+  },
+  "tools/scripts/worktree/lean_module_remote.py": {
+    "executable": false,
+    "sha256": "4895739bc83cc7111fbcfb2608320c36883706540f4e39c644ce50cb2c43fc76"
+  },
+  "tools/scripts/worktree/lean_module_shards.py": {
+    "executable": false,
+    "sha256": "9355bf26a58cd40a7c4aa275e34adb0512f1de0c0df5bf07ef7120c10cfd19db"
+  },
+  "tools/scripts/worktree/lean_release_index.py": {
+    "executable": false,
+    "sha256": "9100f63a5333b6d0edcdcc79a5d17ea9338e4e132210d623e50d0cd3378519fd"
+  },
+  "tools/scripts/worktree/lean_release_volume_remote.py": {
+    "executable": false,
+    "sha256": "53791aabfec3cf4e29882cbab2e6b872b4284462f06d1e273e3024008cc83016"
+  },
+  "tools/scripts/worktree/lean_release_volumes.py": {
+    "executable": false,
+    "sha256": "af1e103d63a4e1d167b6d76d63ae588f77e925b09e8e19c9fc2667db6963d41c"
+  },
+  "tools/tests/StrataLint.ScriptTests/Fixtures/lean_release_legacy.py": {
+    "executable": false,
+    "sha256": "63aa23b2c5a97179986b80dc0b570ee254d32d13c7085b1309f82735d4be6a6f"
+  },
+  "tools/tests/StrataLint.ScriptTests/Fixtures/lean_release_verification.py": {
+    "executable": false,
+    "sha256": "f4812c0084773d561c9f45684d4173aca19cb3f5ad4acb209809e34e0da00bf9"
+  },
+  "tools/tests/StrataLint.ScriptTests/Fixtures/lean_seed_contract.py": {
+    "executable": false,
+    "sha256": "60786156be1aec7fa7e10de440836d5ae7d73dbd0cfdce0711a09a903ad2cb4a"
+  },
+  "tools/tests/StrataLint.ScriptTests/Fixtures/lean_seed_support.py": {
+    "executable": false,
+    "sha256": "a15329faa6edcef24152262be1b0829f8caee42355057ddd7847b1d8bda322b4"
+  },
+  "tools/tests/StrataLint.ScriptTests/Fixtures/lean_seed_transport.py": {
+    "executable": false,
+    "sha256": "640ec1e55dbf8bfc0402907c50df0cf14ca5b9e971330cbaed3827488d91006b"
+  },
+  "tools/tests/StrataLint.ScriptTests/Fixtures/lean_seed_transport_fake.py": {
+    "executable": false,
+    "sha256": "77472fbd3745273a37ff28f89371513e664fe763389efba7e1d07ea335529bcc"
+  },
+  "tools/tests/StrataLint.Tests/Admission/TrustTopologyTests.cs": {
+    "executable": false,
+    "sha256": "14a53f1e9fb0c83ab52eeb2affe0ac9259357a03f04a7511b620d97f22ec7bba"
+  }
+}

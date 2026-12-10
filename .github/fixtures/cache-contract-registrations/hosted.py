@@ -57,6 +57,11 @@ with tarfile.open(archive) as package:
         dest.chmod(item.mode & 0o777)
         supplied[name] = hashlib.sha256(content).hexdigest()
     assert direct <= supplied.keys() and "Scripting/Analyzers/Dunet/Dunet.Generator.dll" in supplied
+    allowlist = binaries/"Scripting/ScribeScriptAllowlist.txt"
+    content = package.extractfile("managed/Scripting/ScribeScriptAllowlist.txt").read()
+    assert content == (producer/"tools/Architecture/ScribeScriptAllowlist.txt").read_bytes()
+    allowlist.write_bytes(content)
+    supplied["Scripting/ScribeScriptAllowlist.txt"] = hashlib.sha256(content).hexdigest()
 (output/"runtime-files.json").write_text(json.dumps(supplied,indent=2))
 assert (binaries/"StrataLint.Lean.runtimeconfig.json").is_file()
 assert (binaries/"Scripting/Microsoft.CodeAnalysis.CSharp.BannedApiAnalyzers.dll").is_file()
@@ -89,56 +94,40 @@ def measure(label, expression=None):
     (area/"measured.json").write_text(json.dumps(row,indent=2))
     return row
 
-# The archive supplies compiled tests only. Keep the original Git index and the host's source bytes visible.
-aggregate_pin = host/"Meta/tools-release.json"
-aggregate_pin.unlink()
+
+(host/"Meta/tools-release.json").unlink()
 assert not (host/"tools").exists()
-clean=measure("withdrawn")
-git(host, "fetch", "--no-tags", "--depth=1", str(producer), spec["managed"])
-git(host,"restore","--source="+spec["managed"],"--staged","--worktree","--","tools")
-# The archived CLI is also invoked at the build path fixed by ArchiveInEnsureChainTests.
-def bind_cli():
-    path = host / "tools/StrataLint.Cli/bin/Release/net10.0"
-    assert not path.exists()
-    path.parent.mkdir(parents=True,exist_ok=True)
-    path.symlink_to(binaries,target_is_directory=True)
-bind_cli()
-tracked = [p for p in git(host,"ls-files","-z","--","tools").strip("\0").split("\0")
-           if p and not (host/p).is_symlink() and (host/p).is_file()]
-epoch = 946684800_000000000
-for name in tracked:
-    path=host/name
-    os.utime(path,ns=(epoch,path.stat().st_mtime_ns))
-registered=measure("with-producer-sources")
-opened={name for name in tracked if (host/name).stat().st_atime_ns != epoch}
-import re
-literal=set()
-for code in (producer/"tools/tests/StrataLint.Tests").rglob("*.cs"):
-    literal.update(name for name in re.findall(r'"(tools/[a-zA-Z0-9_./-]+)"',code.read_text()) if name in tracked)
-files=sorted(opened|literal)
-manifest={name:{"sha256":hashlib.sha256((producer/name).read_bytes()).hexdigest(),
-                "executable":os.access(producer/name,os.X_OK)} for name in files}
-(output/"materials.json").write_text(json.dumps({"files":manifest,"read":sorted(opened),"literal":sorted(literal)},indent=2))
-(host/"tools").rename(scratch/"complete-core-inputs")
-for name in files:
-    dest=host/name
+inputs = json.loads((fixture/"core-materials.json").read_bytes())
+assert len(inputs) == 90
+for name, props in inputs.items():
+    assert name.startswith("tools/") and all(part not in ("", ".", "..") for part in name.split("/"))
+    source = producer/name
+    assert not source.is_symlink() and source.is_file()
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == props["sha256"]
+    dest = host/name
     dest.parent.mkdir(parents=True,exist_ok=True)
-    shutil.copy2(producer/name,dest)
-bind_cli()
-reduced=measure("reduced-producer-sources")
-exact=measure("filtered","FullyQualifiedName="+history[selected][0])
-empty=measure("no-match","FullyQualifiedName=Documented.Missing.Scenario")
-assert exact["tests"] == {selected: reduced["tests"][selected]} and empty["tests"]=={}
-assert selected in registered["tests"] and selected in clean["tests"]
-summary={"source":spec["managed"],"host":spec["host"],"archive_sha256":asset["sha256"],
-         "assembly_sha256":hashlib.sha256(dll.read_bytes()).hexdigest(),"historical":len(history)}
-for label,row in (("withdrawn",clean),("with_producer",registered),("reduced",reduced)):
-    summary[label]={"exit":row["exit"],"counts":{v:sum(y[1]==v for y in row["tests"].values())
-                                                 for v in {x[1] for x in row["tests"].values()}},
-                    "added":sorted(row["tests"].keys()-history.keys()),
-                    "removed":sorted(history.keys()-row["tests"].keys()),
-                    "changes":{k:[history[k],row["tests"][k]] for k in row["tests"].keys() & history.keys()
-                               if history[k]!=row["tests"][k]}}
-summary["files"]=len(files)
-assert len(history) == 1717
-(output/"measured.json").write_text(json.dumps(summary,indent=2))
+    shutil.copy2(source,dest)
+    assert os.access(dest,os.X_OK) == props["executable"]
+cli_path = host/"tools/StrataLint.Cli/bin/Release/net10.0"
+cli_path.parent.mkdir(parents=True,exist_ok=True)
+cli_path.symlink_to(binaries,target_is_directory=True)
+full = measure("registered-inputs")
+assert len(full["tests"]) == 1737
+key = "f2d9ef86-c809-b9a0-ad39-a346e6a08150"
+case = full["tests"][key]
+expression = "FullyQualifiedName=" + case[0]
+selected = measure("allowlist-selected",expression)
+assert selected == {"exit":0,"tests":{key:[case[0],"Passed"]}} and case[1] == "Passed", selected
+allowlist.unlink()
+try:
+    missing = measure("allowlist-withdrawn",expression)
+    assert missing == {"exit":1,"tests":{key:[case[0],"Failed"]}} and b"ScribeScriptAllowlist.txt" in (output/"allowlist-withdrawn/result.trx").read_bytes()
+finally:
+    allowlist.write_bytes(content)
+assert measure("allowlist-restored",expression) == selected
+counts = {s:sum(x[1]==s for x in full["tests"].values()) for s in {x[1] for x in full["tests"].values()}}
+assert full["exit"] == (1 if counts.get("Failed") else 0)
+report = {"host":spec["host"], "source":spec["managed"], "files":len(inputs), "archive_sha256":asset["sha256"],
+          "assembly_sha256":hashlib.sha256(dll.read_bytes()).hexdigest(), "counts":counts, "full_exit":full["exit"],
+          "selected":key, "restored":True}
+(output/"measured.json").write_text(json.dumps(report,indent=2)+"\n")
