@@ -956,4 +956,141 @@ private theorem square_opposite_law {p b : ℕ} [Nonempty (Fin p)] (hp : 1 < p)
     change (mix t ht0 ht1 (L equalWord) (L word)).expect _ = _
     rw [mix_expect, hnon, hnon, mul_zero, mul_zero, add_zero]
 
+private def unitBlocks {b p s : ℕ} (z : Slot b p s → ℂ) : Prop :=
+  (∀ i, ‖z i‖ = 1) ∧ ∀ r : Fin b, ∏ a : Fin p, z (.inl (r, a)) = 1
+
+private theorem unitBlocks_of_good {b p s : ℕ} (hp : p ≠ 0) {z : Slot b p s → ℂ}
+    (hz : good z) : unitBlocks z :=
+  ⟨fun i => Complex.norm_eq_one_of_pow_eq_one (hz.1 i) hp, hz.2⟩
+
+private theorem square_of_blocks {p b : ℕ} (hp : 1 < p) (hb : 2 * b + 1 = p) :
+    let stretch : ℝ := 1 + 1 / (2 * p)
+    1 < stretch ∧ ∃ law : Law (Slot b p b → ℂ),
+      (∀ a, unitBlocks (law.point a)) ∧
+      (∀ i j, i ≠ j → law.expect (fun z => z i * conj (z j)) = (-stretch / ((p : ℝ) ^ 2 - 1) : ℝ)) ∧
+      (∀ i j, law.expect (fun z => z i * z j) = 0) := by
+  classical
+  intro stretch
+  have hp0 : p ≠ 0 := by omega
+  have hpodd : Odd p := ⟨b, by omega⟩
+  let : NeZero p := ⟨hp0⟩
+  let : Nonempty (Fin p) := ⟨0⟩
+  let ζ := Complex.exp (2 * Real.pi * Complex.I / p)
+  have hζ : IsPrimitiveRoot ζ p := Complex.isPrimitiveRoot_exp p hp0
+  let x := (1 - stretch / (p + 1)) / p
+  let alpha := stretch * p * (p - 2) / ((p - 1) * (p + 1 - stretch))
+  have weights := square_weights (p := (p : ℝ)) (by exact_mod_cast (show 3 ≤ p by omega))
+  change 1 < stretch ∧ 0 < x ∧ x < 1 ∧ 0 < alpha ∧ alpha < 1 ∧
+    x + (1 - x) * (-1 / ((p : ℝ) - 1)) = -stretch / ((p : ℝ) ^ 2 - 1) ∧
+    x * alpha * (-1 / ((p : ℝ) - 2)) = -stretch / ((p : ℝ) ^ 2 - 1) at weights
+  obtain ⟨hstretch, hx, hx', ha, ha', hSame, hDiff⟩ := weights
+  obtain ⟨rel, hNorm, hPow, hConj, hNon⟩ := square_opposite_law hp hb ζ hζ
+    (fun h => square_root_re_nonneg h)
+  let first : Law (Slot b p b → ℂ) :=
+    { count := rel.count
+      weight := rel.weight
+      nonneg := rel.nonneg
+      mass := rel.mass
+      point := fun a => rel.point a ∘ groupOf }
+  let f (draw : Group b b → Fin p) (i : Slot b p b) := root ζ (draw (groupOf i))
+  let u (draw : Group b b → Fin p × Equiv.Perm (Fin p)) (i : Slot b p b) := dispersed ζ draw i
+  let second := uniform (rotated (p := p) ζ f)
+  let third := uniform (rotated (p := p) ζ u)
+  let grouped := mix alpha ha.le ha'.le first second
+  let law := mix x hx.le hx'.le grouped third
+  refine ⟨hstretch, law, ?_, ?_, ?_⟩
+  · apply mix_support
+    · apply mix_support
+      · intro a
+        refine ⟨fun i => hNorm a (groupOf i), fun r => ?_⟩
+        change (∏ _ : Fin p, rel.point a (.inl r)) = 1
+        simpa only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] using hPow a r
+      · intro a
+        have hf (draw : Group b b → Fin p) : good (f draw) :=
+          good_grouped (z := fun k => root ζ (draw k)) (fun _ => root_pow hζ _)
+        exact unitBlocks_of_good hp0 (good_rotated hζ hf _)
+    · intro a
+      exact unitBlocks_of_good hp0 (good_rotated hζ (good_dispersed hpodd hζ) _)
+  · intro i j hij
+    change (mix x hx.le hx'.le (mix alpha ha.le ha'.le first second) third).expect _ = _
+    have hfirst : first.expect (fun z => z i * conj (z j)) =
+        if groupOf i = groupOf j then 1 else -1 / ((p : ℂ) - 2) := by
+      change rel.expect (fun z => z (groupOf i) * conj (z (groupOf j))) = _
+      split_ifs with h
+      · simp only [← h, Complex.mul_conj', Law.expect, hNorm, one_pow, Complex.ofReal_one,
+          mul_one, ← Complex.ofReal_sum, rel.mass]
+      · exact hConj _ _ h
+    have hsecond : second.expect (fun z => z i * conj (z j)) =
+        if groupOf i = groupOf j then 1 else 0 :=
+      (rotated_conj hp0 hζ f i j).trans (grouped_independent hp hζ (groupOf i) (groupOf j))
+    have hthird : third.expect (fun z => z i * conj (z j)) =
+        if groupOf i = groupOf j then -1 / ((p : ℂ) - 1) else 0 :=
+      (rotated_conj hp0 hζ u i j).trans (dispersed_moment hp hζ hij)
+    rw [mix_expect, mix_expect, hfirst, hsecond, hthird]
+    by_cases h : groupOf i = groupOf j
+    · simp only [ite_eq_left h, mul_one]
+      have hc := congrArg Complex.ofReal hSame
+      push_cast at hc ⊢
+      linear_combination hc
+    · simp only [ite_eq_right h, mul_zero, add_zero]
+      have hc := congrArg Complex.ofReal hDiff
+      push_cast at hc ⊢
+      linear_combination hc
+  · intro i j
+    change (mix x hx.le hx'.le (mix alpha ha.le ha'.le first second) third).expect _ = _
+    rw [mix_expect, mix_expect]
+    have hfirst : first.expect (fun z => z i * z j) = 0 := hNon (groupOf i) (groupOf j)
+    have hsecond : second.expect (fun z => z i * z j) = 0 := rotated_nonconj hp hpodd hζ f i j
+    have hthird : third.expect (fun z => z i * z j) = 0 := rotated_nonconj hp hpodd hζ u i j
+    simp only [hfirst, hsecond, hthird, mul_zero, add_zero]
+
+/-- At the square of an odd integer greater than one, the opposite-permuted singleton
+branch gives strict stretch `1 + 1 / (2 * p)` on the product-one subgroup. -/
+public theorem finite_square_stretched_phase_law {p : ℕ} (hp : 1 < p) (hpodd : Odd p) :
+    let q := p * p
+    let b := p / 2
+    let stretch : ℝ := 1 + 1 / (2 * p)
+    1 < stretch ∧
+      ∃ (k : ℕ) (w : Fin k → ℝ) (z : Fin k → PathIndex q → ℂ),
+        (∀ a, 0 ≤ w a) ∧ (∑ a, w a = 1) ∧ (∀ a i, ‖z a i‖ = 1) ∧
+        (∀ a r, 1 ≤ r → r ≤ b →
+          (∏ i ∈ Finset.univ.filter (fun i : PathIndex q => foldedResidue p i.val = r),
+            z a i) = 1) ∧
+        (∀ i j, i ≠ j →
+          (∑ a, (w a : ℂ) * (z a i * conj (z a j))) = (-stretch / ((p : ℝ) ^ 2 - 1) : ℝ)) ∧
+        (∀ i j, (∑ a, (w a : ℂ) * (z a i * z a j)) = 0) := by
+  intro q b stretch
+  obtain ⟨s, hs⟩ := hpodd
+  have hb : 2 * b + 1 = p := by dsimp [b]; omega
+  have hm : p * p / 2 = p * b + b := by
+    have h : p * p = 2 * (p * b + b) + 1 := by
+      rw [show p * p = p * (2 * b + 1) by rw [hb]]
+      nlinarith only [hb]
+    omega
+  obtain ⟨hstretch, law, hgood, hconj, hnon⟩ := square_of_blocks hp hb
+  obtain ⟨index, hindex⟩ := path_slots (p := p) (h := p) (b := b) (s := b) hb.symm hm
+  refine ⟨hstretch, law.count, law.weight, fun a i => law.point a (index.symm i),
+    law.nonneg, law.mass, fun a i => (hgood a).1 _, ?_, ?_, ?_⟩
+  · intro a r hr hrb
+    let j : Fin b := ⟨r - 1, by omega⟩
+    have hj : j.val + 1 = r := by change r - 1 + 1 = r; omega
+    rw [← hj]
+    obtain ⟨f, hf⟩ := hindex j
+    let read (i : PathIndex q) := law.point a (index.symm i)
+    change (∏ i ∈ Finset.univ.filter (fun i : PathIndex q => foldedResidue p i.val = j.val + 1),
+      read i) = 1
+    rw [← Finset.prod_coe_sort]
+    calc
+      _ = ∏ k : Fin p, read (f k).val := (f.prod_comp (fun i => read i.val)).symm
+      _ = ∏ k : Fin p, law.point a (.inl (j, k)) := by
+        apply Finset.prod_congr rfl
+        intro k _
+        rw [← hf k]
+        simp only [read, index.symm_apply_apply]
+      _ = 1 := (hgood a).2 j
+  · intro i j hij
+    exact hconj (index.symm i) (index.symm j) (index.symm.injective.ne hij)
+  · intro i j
+    exact hnon (index.symm i) (index.symm j)
+
 end D5.S3.Quantum.Dynamics.PathUniformMixing.StretchedPhaseLaw
