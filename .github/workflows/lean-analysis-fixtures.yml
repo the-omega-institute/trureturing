@@ -1,4 +1,4 @@
-name: Measure the original paired imports on the precise mathematical checkout used by the production test
+name: Build the production Inspector before reading the original paired imports
 on: workflow_dispatch
 permissions:
   actions: read

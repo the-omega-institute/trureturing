@@ -106,6 +106,11 @@ def author_call(name,argv):
     assert cp.returncode==0,(name,(out/(name+".stderr")).read_text()[-2400:])
 author_call("compile-original-fixtures",["lake","build",*fixture["modules"]])
 author_call("configure-author-workspace",["lake","-d","tools/lean-inspector-reg","env","true"])
+
+# The frozenDependencies script requests reportInspector.fetch with noBuild=true.
+# Build the same Lean executable in the mathematical checkout selected for this probe.
+author_call("prepare-author-inspector",["lake","-d","tools/lean-inspector-reg","build","leanInspector/reportInspector"])
+
 record=fixture["measurements"][4];request=out/"5-request.json";reply=out/"5-response.json"
 request.write_text(record["request"])
 author_call("measure-5",["mise","--quiet","-C",str(host/"Meta/frozen-membership"),"exec","http:trureturing-frozen-refresh","--","/usr/bin/env","-C",str(author),"trureturing-frozen-refresh","measure-dependencies",request,reply])
