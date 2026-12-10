@@ -325,7 +325,7 @@ theorem allB_isBase : matroid.IsBase (range allB) := by
 /-- Every representation of the concrete tip deletion over a field has characteristic two. -/
 theorem ringChar_eq_two {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {v : Endpoint → V} (hv : Represents (K := K) matroid v) : ringChar K = 2 :=
-  ringChar_eq_two_of_endpointRanks ground hv matroid_endpointRanks
+  ringChar_eq_two_of_endpointRanks hv matroid_endpointRanks
     ((represents _ (subset_ground _)).mpr allB_indep)
     ((represents _ (subset_ground _)).not.mpr allA_dep)
     (fun j => (represents _ (subset_ground _)).not.mpr (switch_dep j))

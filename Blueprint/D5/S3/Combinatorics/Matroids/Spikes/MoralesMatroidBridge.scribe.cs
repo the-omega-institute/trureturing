@@ -48,7 +48,8 @@ internal sealed class MoralesMatroidBridgeDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Use the ranks of individual legs, pairs meeting either anchor, and triples containing "
+                    Paragraph(Text("Each leg has rank two, so its two endpoints belong to the ground. The legs cover all "
+                            + "endpoints. Use the ranks of individual legs, pairs meeting either anchor, and triples containing "
                             + "both anchors. For each endpoint, use the rank of its join with the first anchor leg, or with "
                             + "the second when the endpoint belongs to the first. These ranks supply the leg-span data in "),
                         Ref("D5/S3/Combinatorics/Matroids/Spikes/MoralesCommonTip.ringChar_eq_two_of_leg_ranks"),

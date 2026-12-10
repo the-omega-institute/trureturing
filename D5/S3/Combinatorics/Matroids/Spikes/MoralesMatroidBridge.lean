@@ -108,11 +108,19 @@ section Characteristic
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
-theorem ringChar_eq_two_of_endpointRanks {M : Matroid Endpoint} (hGround : M.E = univ)
+theorem ringChar_eq_two_of_endpointRanks {M : Matroid Endpoint}
     {v : Endpoint → V} (hv : Represents (K := K) M v)
     (hRanks : EndpointRanks (fun X => (M.eRk X).toNat))
     (hB : M.Indep (range allB)) (hA : ¬ M.Indep (range allA))
     (hSwitch : ∀ j, ¬ M.Indep (range (switch j))) : ringChar K = 2 := by
+  have hGround : M.E = univ := by
+    refine subset_antisymm (subset_univ _) ?_
+    rintro ⟨i, e⟩ -
+    have hLegIndep : M.Indep (fullLeg i) := by
+      apply (Matroid.indep_iff_eRk_eq_encard_of_finite (fullLeg i).toFinite).mpr
+      rw [show (fullLeg i).encard = 2 from Set.encard_pair (by simp)]
+      exact (ENat.toNat_eq_iff (by decide : (2 : ℕ) ≠ 0)).mp (hRanks.one i)
+    exact hLegIndep.subset_ground (by cases e <;> simp [fullLeg])
   have hSub (X : Set Endpoint) : X ⊆ M.E := hGround ▸ subset_univ X
   have hDim (X : Set Endpoint) := hv.finrank_span_image (hSub X) X.toFinite
   let a := v ∘ allA
