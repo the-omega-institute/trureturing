@@ -30,6 +30,12 @@ internal sealed class SphericalFourthStrictTailDocument : IScribeDocumentDefinit
                         "probability by the supremum of the closed optima. In the other direction, " +
                         "sharp_closed_tail supplies a mixture of two signed-permutation orbit laws at the same " +
                         "moment for each u > t. Its closed probability at u is a lower bound for its strict " +
-                        "probability at t."))),
+                        "probability at t.")),
+                    Paragraph(Text(
+                        "For Quantum Geometry §12.4, take d = 3, c = 3/5, and t = 1/2. Every closed " +
+                        "threshold u in (1/2, 1] permits at most one counted coordinate. At u = 3/5, " +
+                        "the moment lies on the closed constant-count segment, and the orbit mixture " +
+                        "realizes probability 1/3 there. Its strict probability at t = 1/2 reaches the " +
+                        "same upper bound. The closed event at t = 1/2 has maximum probability 3/5."))),
                 DescribeRole.Theorem))));
 }
