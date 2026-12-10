@@ -1,0 +1,14 @@
+diff --git a/Meta/FILEMAP.toml b/Meta/FILEMAP.toml
+index 94576a4aa3460c58927d175de1c42eee19281e7d..3d7bbde9dd89053a742adec45e79b56f9875cd26 100644
+--- a/Meta/FILEMAP.toml
++++ b/Meta/FILEMAP.toml
+@@ -1030,9 +1030,6 @@ files = [
+   { pattern = "tools/tests/StrataLint.ResourceObservation.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.ResourceObservation.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.ResourceObservation.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Rules.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Rules.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Rules.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.Scribe.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.Scribe.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.Scribe.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },

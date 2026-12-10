@@ -1,4 +1,4 @@
-name: Check the issued RepositoryConfiguration suite and both FILEMAP gates across withdrawal
+name: Check the issued Rules suite across its FILEMAP withdrawal
 on: workflow_dispatch
 permissions:
   contents: read
