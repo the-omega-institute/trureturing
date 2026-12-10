@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.SpectralGraph.JadavCli
 internal sealed class Section6Question2Document : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/SpectralGraph/JadavCliqueBounds/Section6Question2.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/jadavmallikpantsingh2026laplacianclique");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/LinearAlgebra/jadavmallikpantsingh2026laplacianclique");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         GeneralHeader("D5/S3/Combinatorics/SpectralGraph/JadavCliqueBounds/Section6Question2",
