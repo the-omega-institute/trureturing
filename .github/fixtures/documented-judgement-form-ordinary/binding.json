@@ -1,0 +1,42 @@
+{
+  "release": {
+    "pr": 134,
+    "source": "696ab298c572d575aa67243ce0c2a1c7557df72b",
+    "tag": "scribe-judgement-form-v0.1.0-alpha.1.pr.134",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/tag/scribe-judgement-form-v0.1.0-alpha.1.pr.134",
+    "asset": "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-judgement-form-v0.1.0-alpha.1.pr.134/judgement-form-check-template.md",
+    "asset_id": 858882940,
+    "sha256": "d063c342bda70dfe0e0d4810507a37a0c84da905f9f3eb50c9b681ecfa957696",
+    "size": 6893,
+    "checks": {
+      "Scribe Markdown": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48481630952",
+      "Verify resource manifest": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48481630851",
+      "Template file checks": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48481630923"
+    }
+  },
+  "guide_sha256": "52236402b2835f62c799c037ed5aa1b5601097200aa04e7e7a4fb3d2148f8ec9",
+  "historical_asset_id": 854141236,
+  "manual": {
+    "base": "76260ac7a4780b9112647a5af9a24fb5ef260f13",
+    "base_branch": "feature/codex-review-round-42578",
+    "head": "393ccc174cf7bb1d0586f7f2e18c302da3b47127",
+    "branch": "feature/judgement-form-42583",
+    "pr": "https://github.com/the-omega-institute/trureturing-tools/pull/328",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/blob/393ccc174cf7bb1d0586f7f2e18c302da3b47127/tools/scripts/agent/openproblem/README.md",
+    "gate": "https://github.com/the-omega-institute/trureturing-tools/blob/393ccc174cf7bb1d0586f7f2e18c302da3b47127/tools/scripts/agent/openproblem/TARGET-GATES.md",
+    "original_guide": "https://github.com/the-omega-institute/trureturing-tools/blob/76260ac7a4780b9112647a5af9a24fb5ef260f13/tools/scripts/agent/openproblem/README.md"
+  },
+  "aggregate": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "normal": "885ce66e5a4d6fdcc37fb0907c4a1b2ade406fe0",
+  "joint": "55a8d0cf4a2ffb9ac68f91fe49934ab051e80e8a",
+  "parent": {
+    "base": "da467a5347814893d06ed985b8d5219549261878",
+    "retired": "98f87ecbd6eddca902b75ce9c2298898899e3eb3",
+    "tree": "95ae8679ab174d4f8df8e8411e831d486a4d4bdd"
+  }
+}
