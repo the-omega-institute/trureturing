@@ -689,4 +689,49 @@ public theorem finite_stretched_phase_law {p e : ℕ} (hp : 1 < p) (hpodd : Odd 
   · intro i j
     exact hnoconj (index.symm i) (index.symm j)
 
+/-- Two independently permuted copies of a word, with opposite signs on the singletons. -/
+private noncomputable def oppositePerm {b : ℕ} (word : Fin b → ℂ)
+    (draw : Equiv.Perm (Fin b) × Equiv.Perm (Fin b)) : Group b b → ℂ :=
+  Sum.elim (fun i => word (draw.1 i)) (fun i => -word (draw.2 i))
+
+private theorem average_conj {A : Type*} [Fintype A] (f : A → ℂ) :
+    average (fun a => conj (f a)) = conj (average f) := by
+  simp only [average, map_div₀, map_sum, map_natCast]
+
+private theorem average_neg {A : Type*} [Fintype A] (f : A → ℂ) :
+    average (fun a => -f a) = -average f := by
+  simp only [average, Finset.sum_neg_distrib, neg_div]
+
+private theorem average_perm_cross {b : ℕ} (word : Fin b → ℂ) (i j : Fin b) :
+    average (fun draw : Equiv.Perm (Fin b) × Equiv.Perm (Fin b) =>
+      word (draw.1 i) * conj (word (draw.2 j))) = average word * conj (average word) := by
+  rw [average_prod]
+  simp only [average_mul_const, average_perm_marginal]
+  simp_rw [mul_comm (average word)]
+  rw [average_mul_const, average_conj, average_perm_marginal, mul_comm]
+
+private theorem opposite_moment {b : ℕ} (word : Fin b → ℂ)
+    (hunit : ∀ i, word i * conj (word i) = 1) {i j : Group b b} (hij : i ≠ j) :
+    let S := ∑ a, word a
+    average (fun draw => oppositePerm word draw i * conj (oppositePerm word draw j)) =
+      match i, j with
+      | .inl _, .inl _ | .inr _, .inr _ => (S * conj S - b) / ((b : ℂ) * (b - 1))
+      | _, _ => -(S * conj S) / (b : ℂ) ^ 2 := by
+  rcases i with i | i <;> rcases j with j | j
+  · simp only [oppositePerm, Sum.elim_inl, average_prod, average_const]
+    rw [average_perm_conj word hunit (fun h => hij (congrArg Sum.inl h)), Fintype.card_fin]
+  · simp only [oppositePerm, Sum.elim_inl, Sum.elim_inr, map_neg, mul_neg, average_neg]
+    rw [average_perm_cross]
+    simp only [average, map_div₀, map_natCast, Fintype.card_fin]
+    rw [div_mul_div_comm, pow_two, neg_div]
+  · simp only [oppositePerm, Sum.elim_inl, Sum.elim_inr, neg_mul, average_neg]
+    rw [← average_equiv (Equiv.prodComm (Equiv.Perm (Fin b)) (Equiv.Perm (Fin b)))]
+    change -average (fun draw : Equiv.Perm (Fin b) × Equiv.Perm (Fin b) =>
+      word (draw.1 i) * conj (word (draw.2 j))) = _
+    rw [average_perm_cross]
+    simp only [average, map_div₀, map_natCast, Fintype.card_fin]
+    rw [div_mul_div_comm, pow_two, neg_div]
+  · simp only [oppositePerm, Sum.elim_inr, map_neg, neg_mul_neg, average_prod, average_const]
+    rw [average_perm_conj word hunit (fun h => hij (congrArg Sum.inr h)), Fintype.card_fin]
+
 end D5.S3.Quantum.Dynamics.PathUniformMixing.StretchedPhaseLaw
