@@ -6,7 +6,7 @@
    utility: none
    digest: Finite positive uniform average mixing laws for odd prime-power path moduli. -/
 
-import D5.S3.Quantum.Dynamics.PathUniformMixing.StretchedPhaseLaw
+import D5.S3.Quantum.Dynamics.PathUniformMixing.HigherPowerStretchedPhaseLaw
 import D5.S3.Quantum.Dynamics.PathUniformMixing.PositiveOrbitTransfer
 import D5.S3.Quantum.Dynamics.PathUniformMixing.ProjectorMixing
 

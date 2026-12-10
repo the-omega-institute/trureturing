@@ -31,6 +31,6 @@ These moduli form an unbounded family outside the powers of two, primes and twic
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Dynamics/PathUniformMixing/PrimePowerMixing.result`
+- Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/HigherPowerStretchedPhaseLaw](HigherPowerStretchedPhaseLaw.md)
 - Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/PositiveOrbitTransfer](PositiveOrbitTransfer.md)
 - Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/ProjectorMixing](ProjectorMixing.md)
-- Dependency: [D5/S3/Quantum/Dynamics/PathUniformMixing/StretchedPhaseLaw](StretchedPhaseLaw.md)

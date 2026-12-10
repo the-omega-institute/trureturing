@@ -383,6 +383,81 @@ For one fixed $\mu$, its smallest positive eigenvalue gives a linear
 bound with a spectrum-dependent constant.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1939)
 
+## Stability with changing middle marginals
+
+Take two exact quantum Markov states and let $\epsilon$ be the
+maximum half trace distance of their $AB$ and $BC$ marginals.
+At fixed dimensions the global half trace distance is bounded by
+$O(\epsilon^{2/3}+\sqrt{\delta})$, where
+$\delta=\|\rho_B-\sigma_B\|_{\mathrm{op}}$. The estimate allows
+singular and noncommuting middle marginals. In particular the
+two-thirds rate holds when $\delta=O(\epsilon^{4/3})$.
+
+The proof uses the reciprocal intermediate eigenvalues $t$ and
+$ab/t$ from the two multiplication orders. The smooth coefficient
+$t/(t^2+ab+\tau^2)$ gives a bias of order $\tau$. The error in
+the two observed marginals contributes order $\epsilon/\sqrt{\tau}$.
+Three divided differences control changes of the middle spectrum
+by order $\delta/\tau$.
+
+The two-thirds rate also holds without the smallness condition
+on $\delta$ when the two Markov decompositions use a common
+product eigenbasis of the middle system. Their tensor layouts
+in that basis may differ. This covers commuting middle marginals
+whose positive eigenvalues are simple. In each ordered product
+there is at most one intermediate basis index for a given output
+matrix block. The larger of the two intermediate weights yields
+the bound and the weak-link example gives the matching exponent.
+[Proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1942)
+
+## The dimension threshold for linear quantum Markov stability
+
+Put $T_{AB}=T(\rho_{AB},\sigma_{AB})$ and define $T_{BC}$ and $T_B$
+in the same way. Here $T$ is half trace distance. Suppose each state
+has a Markov decomposition of $B$ with a one-dimensional tensor
+factor in each sector. The sectors, orientations and middle states
+can differ. The global half trace distance satisfies
+\[
+T(\rho,\sigma)\le \min\{1,d_B(T_{AB}+T_{BC}+T_B)\}
+                 \le \min\{1,3d_B\epsilon\},
+\qquad \epsilon=\max(T_{AB},T_{BC}).
+\]
+A singular value decomposition of the overlap between each pair of
+sectors puts their compressed marginal differences in compatible
+row and column bases. The larger singular value determines which
+positive link block controls the error. Summing the rectangular
+trace-norm estimates gives the dimension factor $d_B$.
+
+Every sector has a one-dimensional factor when $d_B\le3$, so the
+linear bound then holds for all exact quantum Markov states. A
+one-dimensional endpoint makes one measured marginal the whole
+state. For $d_B\ge4$ with both endpoints nontrivial, the mixed
+weak-link example in #1939 rules out a uniform linear bound.
+Thus these dimensions give the exact threshold for Lipschitz
+stability. [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1945)
+
+## The sharp trace exponent at middle dimension four
+
+For exact quantum Markov states with $d_B=4$, put
+$\epsilon=\max\{T(\rho_{AB},\sigma_{AB}),T(\rho_{BC},\sigma_{BC})\}$,
+where $T$ is half trace distance. There is an absolute
+constant $C$ independent of both endpoint dimensions such that $T(\rho,\sigma)\le C\epsilon^{2/3}$.
+The mixed weak-link example from request #1939 attains the exponent
+when both endpoints have dimension at least two.
+
+A uniform lower bound on either second-largest middle eigenvalue gives
+a linear estimate. In that regime the proof either uses invertibility
+of the middle marginal or aligns the two-dimensional upper spectral
+subspaces and controls their rectangular blocks. Near rank one, the
+principal block gives endpoint states for centering the two links.
+The observed marginals identify the two single-link directions through
+their coherences or diagonal contrasts. The remaining phase controls
+the component where both links vary. Choosing the stronger of its two
+marginal estimates gives the two-thirds rate. A comparison to a state
+whose sectors all have a one-dimensional factor obeys a linear bound
+throughout dimension four.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1946)
+
 ## Verified locator
 
 PRX Quantum 7, 043015, PDF p. 4, Eq. (3) and Definition 1,

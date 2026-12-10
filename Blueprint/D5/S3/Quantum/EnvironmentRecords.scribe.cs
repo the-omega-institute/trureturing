@@ -2064,7 +2064,31 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "reciprocal intermediate spectral weights, so the bound uses the "
                     + "larger weight even for different Markov decompositions. Local "
                     + "dephasing of the weak-link pair gives a mixed witness. "
-                    + "Request #1939 records the proof.")))),
+                    + "Request #1939 records the proof.")),
+                Paragraph(Text(
+                    "When the middle marginal varies, let δ be its operator norm error. "
+                    + "The two observed half trace errors still give a global bound of "
+                    + "order ε^(2/3) + √δ at fixed dimensions. A smooth reciprocal "
+                    + "spectral formula controls the change in the middle spectrum. "
+                    + "The two-thirds bound also holds for a common Markov product "
+                    + "eigenbasis even if the middle weights and tensor layouts differ. "
+                    + "Request #1942 records both proofs.")),
+                Paragraph(Text(
+                    "If every Markov sector of both states has a one-dimensional tensor factor, "
+                    + "the global half trace distance is at most 3 dim(B) times the maximum "
+                    + "observed error. The sector decompositions and their left or right "
+                    + "orientations may differ. This gives linear stability for all exact "
+                    + "Markov states when dim(B) is at most three. With both endpoints "
+                    + "nontrivial the mixed weak-link example rules out a linear bound "
+                    + "starting at dim(B) equal to four. Request #1945 records the proof.")),
+                Paragraph(Text(
+                    "For dim(B) equal to four the sharp inverse exponent is two thirds "
+                    + "for arbitrary exact Markov pairs with nontrivial endpoints. "
+                    + "A lower bound on the second middle eigenvalue gives linear stability. "
+                    + "Near rank one the centered link observations fix two directions, "
+                    + "and either marginal can bound the remaining product-frame phase. "
+                    + "The mixed weak-link pair attains the rate. "
+                    + "Request #1946 records the proof.")))),
             new DocumentBlock.Section(H("Lindblad noise and accepted environmental records"), Blocks(
                 Paragraph(Text(
                     "The Quantum Nature Import circuit uses a natural unitary, a mirror decoder "
