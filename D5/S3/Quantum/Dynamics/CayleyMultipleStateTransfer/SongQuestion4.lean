@@ -1,5 +1,5 @@
 /- GID: D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongQuestion4
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongQuestion4
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
@@ -8,6 +8,7 @@
 
 import D5.S3.Quantum.Dynamics.CayleyMultipleStateTransfer.CayleyProduct
 import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 import Mathlib.NumberTheory.Niven
 import Mathlib.Topology.Instances.AddCircle.Defs
 
@@ -654,5 +655,66 @@ theorem question4_necessity {S : Set G} {u : G} {T : ℝ} {Λ : Set TimeCircle}
   obtain ⟨h, hh, he'⟩ := normalizedTimes_necessity hmin hc
   refine ⟨h, hh, he.trans ?_⟩
   exact congrArg (fun K : AddSubgroup TimeCircle => (K : Set TimeCircle)) he'
+
+section GridInput
+
+open Polynomial.Chebyshev
+
+private theorem grid_generator_cosine {h : ℕ}
+    (hh : h ∈ ({1, 2, 3, 4, 6} : Set ℕ)) :
+    ∃ q : ℚ, Real.cos (2 * Real.pi / h) = (q : ℝ) := by
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hh
+  rcases hh with rfl | rfl | rfl | rfl | rfl
+  · exact ⟨1, by simp⟩
+  · refine ⟨-1, ?_⟩
+    rw [show 2 * Real.pi / (↑(2 : ℕ) : ℝ) = Real.pi by norm_num]
+    simp
+  · refine ⟨-(1 / 2), ?_⟩
+    rw [show 2 * Real.pi / (↑(3 : ℕ) : ℝ) = 2 * (Real.pi / 3) by
+      norm_num
+      ring,
+      Real.cos_two_mul, Real.cos_pi_div_three]
+    norm_num
+  · refine ⟨0, ?_⟩
+    rw [show 2 * Real.pi / (↑(4 : ℕ) : ℝ) = Real.pi / 2 by
+      norm_num
+      ring]
+    simp
+  · refine ⟨1 / 2, ?_⟩
+    rw [show 2 * Real.pi / (↑(6 : ℕ) : ℝ) = Real.pi / 3 by
+      norm_num
+      ring]
+    simp
+
+/-- The cosine condition holds for every pair of real lifts of candidate grid points. -/
+theorem grid_cosineCondition {h : ℕ} (hh : h ∈ ({1, 2, 3, 4, 6} : Set ℕ)) :
+    cosineCondition (grid h : Set TimeCircle) := by
+  intro x y hx hy
+  have hxy : ((x - y : ℝ) : TimeCircle) ∈ grid h := by
+    rw [AddCircle.coe_sub]
+    exact (grid h).sub_mem hx hy
+  obtain ⟨n, hn⟩ := AddSubgroup.mem_zmultiples_iff.mp hxy
+  change n • (((1 : ℝ) / h : ℝ) : TimeCircle) = ((x - y : ℝ) : TimeCircle) at hn
+  rw [← AddCircle.coe_zsmul] at hn
+  have hrep := cos_sub_congr (x' := x - y) (x := n • ((1 : ℝ) / h))
+    (y' := 0) (y := 0) hn.symm rfl
+  simp only [sub_zero, zsmul_eq_mul] at hrep
+  obtain ⟨q, hq⟩ := grid_generator_cosine hh
+  refine ⟨(T ℚ n).eval q, ?_⟩
+  rw [hrep, show 2 * Real.pi * ((n : ℝ) * (1 / h)) = n * (2 * Real.pi / h) by ring,
+    ← T_real_cos, hq]
+  exact (algebraMap_eval_T (R := ℚ) (R' := ℝ) q n).symm
+
+/-- Every candidate grid is finite, contains zero, and satisfies Song's condition (iv). -/
+theorem grid_question4Input {h : ℕ} (hh : h ∈ ({1, 2, 3, 4, 6} : Set ℕ)) :
+    Question4Input (grid h : Set TimeCircle) := by
+  have hpos : 0 < h := by
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hh
+    omega
+  let _ : Finite (grid h) :=
+    Nat.finite_of_card_ne_zero (by rw [grid_card hpos]; exact hpos.ne')
+  exact ⟨Set.toFinite _, (grid h).zero_mem, grid_cosineCondition hh⟩
+
+end GridInput
 
 end SongQuestion4
