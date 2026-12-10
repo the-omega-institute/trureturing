@@ -248,7 +248,7 @@ theorem marginal_shutter (M : ℕ) {p : ℕ} (hp : p.Prime) (a : Modes → ℂ) 
 open D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.Walsh D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.OctantFourier D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.SignedShutters
 open D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.PoissonOctants (radius)
 open D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.OctantBias (landauScale marginalBias marginalBias_eq marginalBias_cases marginalBias_three_three)
-open D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.OneCallCoordinates (oneQueryVisible oneQueryVisible_iff)
+open D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.OneCallCoordinates (oneQueryVisible marginal_choi_coordinates)
 
 /-- Fejér sum of the selected octant character at the prime clock of ordinate γ. -/
 noncomputable def octantShutter (p M : ℕ) (mask : Fin 8) (γ : ℝ) : ℂ :=
@@ -412,8 +412,7 @@ theorem twoClock_classification (first second : Fin 8) (nonconstant : first ≠ 
     simp only [twoClockBias, ite_true, survivingMaskPair, true_and, hs, false_and, or_false]
     by_cases hm : second = 3 ∨ second = 5 ∨ second = 6
     · rw [ite_eq_left hm] at h₃
-      have hv : second.val ≤ 6 := by rcases hm with h|h|h <;> rw [h] <;> decide
-      exact ⟨iff_of_true h₃.ne hm, fun _ => ⟨h₃, (oneQueryVisible_iff _ _).2 ⟨by decide,hv⟩⟩⟩
+      exact ⟨iff_of_true h₃.ne hm, fun _ => ⟨h₃, (marginal_choi_coordinates _ hm).2⟩⟩
     · simp only [ite_eq_right hm] at h₃
       simp [hm, h₃]
   · by_cases hs : second = 0
@@ -422,8 +421,7 @@ theorem twoClock_classification (first second : Fin 8) (nonconstant : first ≠ 
         true_and, false_or]
       by_cases hm : first = 3 ∨ first = 5 ∨ first = 6
       · rw [ite_eq_left hm] at h₂
-        have hv : first.val ≤ 6 := by rcases hm with h|h|h <;> rw [h] <;> decide
-        exact ⟨iff_of_true h₂.ne hm, fun _ => ⟨h₂, (oneQueryVisible_iff _ _).2 ⟨hv,by decide⟩⟩⟩
+        exact ⟨iff_of_true h₂.ne hm, fun _ => ⟨h₂, (marginal_choi_coordinates _ hm).1⟩⟩
       · simp only [ite_eq_right hm] at h₂
         simp [hm, h₂]
     · simp [twoClockBias, survivingMaskPair, h₁, hs]

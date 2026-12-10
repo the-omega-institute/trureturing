@@ -8,7 +8,6 @@
 
 import D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.Fourier
 import Mathlib.Algebra.Quaternion
-import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-! Walsh coordinates of the normalized one-call Choi matrix. -/
 
@@ -41,19 +40,49 @@ private def gateVector (s t : Label) : Axis × Axis → ℚ :=
 
 def inner (f g : Axis × Axis → ℚ) : ℚ := ∑ io, f io * g io
 
-/-- The sixteen normalized vectorized coordinate actions are orthonormal. -/
-theorem basis_orthonormal (a b : Axis × Axis) :
+private def dotQuaternion (l r : ℍ[ℚ]) : ℚ :=
+  l.re*r.re + l.imI*r.imI + l.imJ*r.imJ + l.imK*r.imK
+
+/-- The Hilbert–Schmidt product of two bilateral maps factors into the
+Euclidean products of their arbitrary left and right quaternion factors. -/
+theorem bilateral_hilbert_product (l r a b : ℍ[ℚ]) :
+    inner (fun io => bilat l r io / 2) (fun io => bilat a b io / 2) =
+      dotQuaternion l a * dotQuaternion r b := by
+  obtain ⟨l₀,l₁,l₂,l₃⟩ := l
+  obtain ⟨r₀,r₁,r₂,r₃⟩ := r
+  obtain ⟨a₀,a₁,a₂,a₃⟩ := a
+  obtain ⟨b₀,b₁,b₂,b₃⟩ := b
+  simp [inner, dotQuaternion, bilat, axis, coord, Fintype.sum_prod_type, Fin.sum_univ_four]
+  ring
+
+private theorem dot_axis (i : Axis) (q : ℍ[ℚ]) : dotQuaternion (axis i) q = coord q i := by
+  fin_cases i <;> simp [dotQuaternion, axis, coord]
+
+private theorem axis_coordinate (i j : Axis) : coord (axis j) i = if i = j then 1 else 0 := by
+  fin_cases i <;> fin_cases j <;> decide +kernel
+
+/-- The arbitrary quaternion Hilbert product shows the vectorized axes are
+orthonormal. The coefficient formulas therefore give normalized coordinates. -/
+private theorem basis_orthonormal (a b : Axis × Axis) :
     inner (basis a) (basis b) = if a = b then 1 else 0 := by
-  revert a b
-  decide +kernel
+  unfold basis
+  rw [bilateral_hilbert_product, dot_axis, dot_axis, axis_coordinate, axis_coordinate]
+  rcases a with ⟨i,j⟩
+  rcases b with ⟨k,l⟩
+  by_cases h : i = k <;> by_cases h' : j = l <;> simp [h,h', Prod.mk.injEq]
+
+private theorem unit_coordinate (s : Label) (i : Axis) :
+    coord (unit s) i = (walsh (mask i) s : ℚ) / 2 := by
+  fin_cases i <;> simp [mask, unit, coord, walsh, Fin.prod_univ_three]
 
 /-- The normalized vectorized gate coordinate is the product of its two
 quaternion signs, divided by four. -/
-theorem gate_coordinate (s t : Label) (a : Axis × Axis) :
+private theorem gate_coordinate (s t : Label) (a : Axis × Axis) :
     inner (basis a) (gateVector s t) =
       (walsh (mask a.1) s : ℚ) * (walsh (mask a.2) t : ℚ) / 4 := by
-  revert s t a
-  decide +kernel
+  unfold basis gateVector
+  rw [bilateral_hilbert_product,dot_axis,dot_axis,unit_coordinate,unit_coordinate]
+  ring
 
 private def xor (a b : Label) : Label := ⟨(a.val ^^^ b.val) % 8, Nat.mod_lt _ (by decide)⟩
 
@@ -65,10 +94,12 @@ private theorem character_mul (a b s : Label) :
 /-- One-use normalized Choi entries are exactly visible Walsh moments divided
 by sixteen, for arbitrary real signed gate weights. -/
 theorem choi_entry (weight : Label → Label → ℝ) (a b : Axis × Axis) :
+    inner (basis a) (basis b) = (if a = b then 1 else 0) ∧
     (∑ s, ∑ t, weight s t * (inner (basis a) (gateVector s t) : ℝ) *
       (inner (basis b) (gateVector s t) : ℝ)) =
       (∑ s, ∑ t, weight s t * (walsh (xor (mask a.1) (mask b.1)) s : ℝ) *
         (walsh (xor (mask a.2) (mask b.2)) t : ℝ)) / 16 := by
+  refine ⟨basis_orthonormal a b, ?_⟩
   simp only [gate_coordinate, character_mul, Rat.cast_div, Rat.cast_mul, Rat.cast_intCast,
     Rat.cast_ofNat, Int.cast_mul, Finset.sum_div]
   apply Finset.sum_congr rfl
@@ -77,28 +108,19 @@ theorem choi_entry (weight : Label → Label → ℝ) (a b : Axis × Axis) :
   intro t _
   ring
 
-/-- Exactly the masks zero through six occur on each side of the Choi matrix. -/
-theorem one_side_visible (j : Label) :
-    (∃ a b : Axis, xor (mask a) (mask b) = j) ↔ j.val ≤ 6 := by
-  revert j
-  decide +kernel
-
-
 /-- A Walsh pair occurs in an ordinary one-call Choi matrix when both coordinates
 are differences of one quaternion coordinate mask. -/
 def oneQueryVisible (first second : Label) : Prop :=
   ∃ a b : Axis × Axis, xor (mask a.1) (mask b.1) = first ∧
     xor (mask a.2) (mask b.2) = second
 
-theorem oneQueryVisible_iff (first second : Label) :
-    oneQueryVisible first second ↔ first.val ≤ 6 ∧ second.val ≤ 6 := by
-  constructor
-  · rintro ⟨a, b, h₁, h₂⟩
-    exact ⟨(one_side_visible first).1 ⟨a.1,b.1,h₁⟩,
-      (one_side_visible second).1 ⟨a.2,b.2,h₂⟩⟩
-  · rintro ⟨firstLt, secondLt⟩
-    obtain ⟨a,b,h₁⟩ := (one_side_visible first).2 firstLt
-    obtain ⟨c,d,h₂⟩ := (one_side_visible second).2 secondLt
-    exact ⟨(a,c),(b,d),h₁,h₂⟩
+/-- A surviving marginal is exhibited by the two pure-axis coordinate
+vectors carrying its two Walsh bits. The other side uses the scalar coordinate. -/
+theorem marginal_choi_coordinates (m : Label) (h : m = 3 ∨ m = 5 ∨ m = 6) :
+    oneQueryVisible m 0 ∧ oneQueryVisible 0 m := by
+  rcases h with rfl | rfl | rfl
+  · exact ⟨⟨(1,0),(2,0),by decide,by decide⟩,⟨(0,1),(0,2),by decide,by decide⟩⟩
+  · exact ⟨⟨(1,0),(3,0),by decide,by decide⟩,⟨(0,1),(0,3),by decide,by decide⟩⟩
+  · exact ⟨⟨(2,0),(3,0),by decide,by decide⟩,⟨(0,2),(0,3),by decide,by decide⟩⟩
 
 end D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.OneCallCoordinates

@@ -284,14 +284,20 @@ theorem signed_poisson_even {p : ℝ} (hp : 1 < p) :
     simp [binIntegral,edge,mul_div_assoc]
   rw [bin,bin,bin]
   simp only [biasSums]
-  have h3 (j : Fin 4) : walsh 3 (Fin.castAdd 4 j) = ![1,1,-1,-1] j :=
-    (first_half_patterns j).1
-  have h5 (j : Fin 4) : walsh 5 (Fin.castAdd 4 j) = ![1,-1,1,-1] j :=
-    (first_half_patterns j).2.1
-  have h6 (j : Fin 4) : walsh 6 (Fin.castAdd 4 j) = ![1,-1,-1,1] j :=
-    (first_half_patterns j).2.2
-  simp only [h3,h5,h6,Fin.sum_univ_succ]
-  norm_num
+  simp only [Fin.sum_univ_four]
+  norm_num [
+    show walsh 3 0 = 1 by decide,
+    show walsh 3 1 = 1 by decide,
+    show walsh 3 2 = -1 by decide,
+    show walsh 3 3 = -1 by decide,
+    show walsh 5 0 = 1 by decide,
+    show walsh 5 1 = -1 by decide,
+    show walsh 5 2 = 1 by decide,
+    show walsh 5 3 = -1 by decide,
+    show walsh 6 0 = 1 by decide,
+    show walsh 6 1 = -1 by decide,
+    show walsh 6 2 = -1 by decide,
+    show walsh 6 3 = 1 by decide]
   exact ⟨by linarith [h.1],by linarith [h.2.1],by linarith [h.2.2]⟩
 
 

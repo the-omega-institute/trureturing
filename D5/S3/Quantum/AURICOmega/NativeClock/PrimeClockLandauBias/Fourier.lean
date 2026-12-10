@@ -33,10 +33,6 @@ theorem vals (mask bin : Fin 8) : walsh mask bin = 1 ∨ walsh mask bin = -1 := 
   revert mask bin
   decide +kernel
 
-theorem zero_mask (bin : Fin 8) : walsh 0 bin = 1 := by
-  revert bin
-  decide +kernel
-
 theorem nonconstant_zero_mean (mask : Fin 8) (nonempty : mask ≠ 0) : (∑ bin, walsh mask bin) = 0 := by
   revert mask
   decide +kernel
@@ -44,19 +40,6 @@ theorem nonconstant_zero_mean (mask : Fin 8) (nonempty : mask ≠ 0) : (∑ bin,
 theorem walsh_reflection (mask bin : Fin 8) :
     walsh mask bin.rev = if oddMask mask then -walsh mask bin else walsh mask bin := by
   revert mask bin
-  decide +kernel
-
-theorem even_nonconstant_masks (mask : Fin 8) :
-    mask ≠ 0 ∧ oddMask mask = false ↔ mask = 3 ∨ mask = 5 ∨ mask = 6 := by
-  revert mask
-  decide +kernel
-
-theorem first_half_patterns (bin : Fin 4) :
-    let octant : Fin 8 := Fin.castLE (by decide : 4 ≤ 8) bin
-    walsh 3 octant = ![1,1,-1,-1] bin ∧
-    walsh 5 octant = ![1,-1,1,-1] bin ∧
-    walsh 6 octant = ![1,-1,-1,1] bin := by
-  revert bin
   decide +kernel
 
 end D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.Walsh
