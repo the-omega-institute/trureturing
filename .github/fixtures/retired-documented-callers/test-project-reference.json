@@ -1,0 +1,897 @@
+{
+  "base": "989a44b3c6eb82c4ac6ee130f919d4ef9a4cfc92",
+  "retired": "c4fbbb9396af8fdef4448098d989669d95e50b7a",
+  "inputs": {
+    "Meta/admission-test-project/mise.toml": "ef67d3b72d53ae18a8b2b3b3e42de14dfb71279eb39c1eacb9e5909d8f351562",
+    "Meta/admission-check-fast/mise.toml": "8c303aa4872382dc4a89e826e23f43e7faf7d463f3cc1df3b7fab6145ede6d6e",
+    "Makefile": "412979d5567181ae8a1c9c4dafeff764c66e62f84533135047c38d119f448260",
+    "global.json": "deac4d0f5e8f1dd066d7992c59194317ec7646374b6962cc51d8fbcca11ed3b9",
+    "CLAUDE.md": "93ef50958dda836c48b7151861208a040e3af80e76292aedae78f08e25f3d745",
+    "docs/CONTRIBUTING.md": "cd46c5044aebc5172f9ee02e74696a68b4823dcde3c617e00c73aba77a418672",
+    "docs/develop/spec/golden-ledger-repo-spec.md": "c6df32f8c8f387142f8b0650dcc6b8662c4441ecdd672bd069b449f8e3f58eaf"
+  },
+  "platforms": {
+    "ubuntu-24.04-arm": {
+      "binary": "beda80f8497c190350fc8534f9f84d35a2bdc9dc23f7735b4eea524d4a1c3dc4",
+      "previous_binary": "92c5c4117b7651cc744ee45f5e2beb64f8f2fbd180e6e315ee5e051f3128dee2",
+      "assemblies": {
+        "StrataLint.TestEvidence.Tests": "e148fc87dc15a0cc57e031550b2da6a116a25619b56896b77d2f3c74009119cb",
+        "StrataLint.Engineering.Tests": "f0c36ebdf5442c462c6531174daa498cdce6a1d4385fbf7a04753e8e3ebf4588"
+      },
+      "verifier": "9f8d9398d1315d27d7e1c450c1d59f92230f8b475bd9185fc20575b4fe73f88e",
+      "original": {
+        "StrataLint.TestEvidence.Tests": {
+          "cases": [
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "CapabilityProofRequiresOnlyItsIntendedDiagnostic",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 0, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "CapabilityProofRequiresOnlyItsIntendedDiagnostic",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "CapabilityProofRequiresOnlyItsIntendedDiagnostic",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "CapabilityProofRequiresOnlyItsIntendedDiagnostic",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "CapabilityProofRequiresOnlyItsIntendedDiagnostic",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: True)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "CapabilityProofRequiresOnlyItsIntendedDiagnostic",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"Other.cs(13,9): error CS7036: missing metaClear\", accepted: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "EveryTrxMustSucceedAndEachRequiredAssemblyMustExecute",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.EveryTrxMustSucceedAndEachRequiredAssemblyMustExecute(corruptSecondRun: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "EveryTrxMustSucceedAndEachRequiredAssemblyMustExecute",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.EveryTrxMustSucceedAndEachRequiredAssemblyMustExecute(corruptSecondRun: True)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"compile-proof\", \"capability-proof\", \"extra\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"compile-proof\", \"unknown\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"compile-proof\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"list-test-owner-assemblies\", \"--filtered\", \"yes\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"list-test-owner-assemblies\", \"--target\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"list-test-owner-assemblies\", \"--unknown\", \"value\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"unknown\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"verify-trx\", \"--results-directory\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"verify-trx\", \"--unknown\", \"value\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "RequiredIdentityCannotBeReplacedByTrxSelfReporting",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.RequiredIdentityCannotBeReplacedByTrxSelfReporting",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "SingleTargetUsesRegisteredIdentityWithUnrelatedProjectsAndSourcesUnavailable",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.SingleTargetUsesRegisteredIdentityWithUnrelatedProjectsAndSourcesUnavailable(filtered: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "SingleTargetUsesRegisteredIdentityWithUnrelatedProjectsAndSourcesUnavailable",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.SingleTargetUsesRegisteredIdentityWithUnrelatedProjectsAndSourcesUnavailable(filtered: True)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "SolutionFloorUsesOwnedTestRegistrationsAndPreservesFilteredSemantics",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.SolutionFloorUsesOwnedTestRegistrationsAndPreservesFilteredSemantics(filtered: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "SolutionFloorUsesOwnedTestRegistrationsAndPreservesFilteredSemantics",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.SolutionFloorUsesOwnedTestRegistrationsAndPreservesFilteredSemantics(filtered: True)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "TargetIdentitySelectionRejectsInvalidConsumedRegistration",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"duplicate-assembly\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "TargetIdentitySelectionRejectsInvalidConsumedRegistration",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"duplicate-field\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "TargetIdentitySelectionRejectsInvalidConsumedRegistration",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"duplicate-path\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "TargetIdentitySelectionRejectsInvalidConsumedRegistration",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"missing-identity\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "TargetIdentitySelectionRejectsInvalidConsumedRegistration",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"non-test\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "TargetIdentitySelectionRejectsInvalidConsumedRegistration",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"outside\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "TargetIdentitySelectionRejectsInvalidConsumedRegistration",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"unknown\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"duplicate-result\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"executed-mismatch\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"failed-counter\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"failed-summary\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"failed-test\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"hang-guard\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"invalid-root\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"missing\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"missing-definition\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"missing-storage\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"ordinary-skip\", expectedExit: 0)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"passed\", expectedExit: 0)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"passed-mismatch\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"summary-passed\", expectedExit: 0)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"unknown-outcome\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"zero\", expectedExit: 2)",
+              "Passed"
+            ]
+          ],
+          "evidence": "TEST_ASSEMBLY_EVIDENCE_ACCEPTED assembly=StrataLint.TestEvidence.Tests evidence=trx executed=8"
+        },
+        "StrataLint.Engineering.Tests": {
+          "cases": [
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "DuplicateAndUnknownWirePropertiesReject",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.DuplicateAndUnknownWirePropertiesReject",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "EveryRequiredWireFieldRemainsRequired",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.EveryRequiredWireFieldRemainsRequired(field: \"assembly\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "EveryRequiredWireFieldRemainsRequired",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.EveryRequiredWireFieldRemainsRequired(field: \"references\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "EveryRequiredWireFieldRemainsRequired",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.EveryRequiredWireFieldRemainsRequired(field: \"root_namespace\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "HistoricalProjectionSkipsOnlyUnconsumedFields",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.HistoricalProjectionSkipsOnlyUnconsumedFields",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "IdentityDecodeRequiresNoSourceInventoryOrDependencyGraph",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.IdentityDecodeRequiresNoSourceInventoryOrDependencyGraph",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "MalformedConsumedIdentityFails",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"assembly\", value: \"\\\" \\\"\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "MalformedConsumedIdentityFails",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"assembly\", value: \"null\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "MalformedConsumedIdentityFails",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"owner\", value: \"{\\\"path\\\":\\\"p.csproj\\\",\\\"assembly\\\":\\\"P\\\"}\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "MalformedConsumedIdentityFails",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"path\", value: \"\\\"../Outside.csproj\\\"\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "MalformedConsumedIdentityFails",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"references\", value: \"[\\\"a.csproj\\\",\\\"a.csproj\\\"]\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "MalformedConsumedIdentityFails",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"role\", value: \"\\\"test\\\"\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "MalformedConsumedIdentityFails",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"test_partition\", value: \"null\")",
+              "Passed"
+            ]
+          ],
+          "evidence": "TEST_ASSEMBLY_EVIDENCE_ACCEPTED assembly=StrataLint.Engineering.Tests evidence=trx executed=5"
+        },
+        "filtered": {
+          "cases": [
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "RequiredIdentityCannotBeReplacedByTrxSelfReporting",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.RequiredIdentityCannotBeReplacedByTrxSelfReporting",
+              "Passed"
+            ]
+          ],
+          "evidence": "TEST_ASSEMBLY_EVIDENCE_ACCEPTED assembly=StrataLint.TestEvidence.Tests evidence=trx executed=1"
+        }
+      },
+      "artifact": 16156989031,
+      "artifact_digest": "sha256:18eb6b60daa0d35c8c86d37a916a814e84cd53d25b78a48b92e12eabcf9690cd"
+    },
+    "macos-26": {
+      "binary": "bd82c62ba18dee9c4b511a4f499bc74bf2d1e1e84ebf9f15e552c9d0d5eb68e0",
+      "previous_binary": "6614bef6f54d86fa399f2fb5fb37dd1299dfada70d0e7b972ce87984bdd043ed",
+      "assemblies": {
+        "StrataLint.TestEvidence.Tests": "e148fc87dc15a0cc57e031550b2da6a116a25619b56896b77d2f3c74009119cb",
+        "StrataLint.Engineering.Tests": "f0c36ebdf5442c462c6531174daa498cdce6a1d4385fbf7a04753e8e3ebf4588"
+      },
+      "verifier": "9f8d9398d1315d27d7e1c450c1d59f92230f8b475bd9185fc20575b4fe73f88e",
+      "original": {
+        "StrataLint.TestEvidence.Tests": {
+          "cases": [
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "CapabilityProofRequiresOnlyItsIntendedDiagnostic",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 0, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "CapabilityProofRequiresOnlyItsIntendedDiagnostic",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "CapabilityProofRequiresOnlyItsIntendedDiagnostic",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "CapabilityProofRequiresOnlyItsIntendedDiagnostic",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "CapabilityProofRequiresOnlyItsIntendedDiagnostic",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"MissingCapability.cs(13,9): error CS7036: missing \"\u00b7\u00b7\u00b7, accepted: True)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "CapabilityProofRequiresOnlyItsIntendedDiagnostic",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.CapabilityProofRequiresOnlyItsIntendedDiagnostic(exit: 1, output: \"Other.cs(13,9): error CS7036: missing metaClear\", accepted: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "EveryTrxMustSucceedAndEachRequiredAssemblyMustExecute",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.EveryTrxMustSucceedAndEachRequiredAssemblyMustExecute(corruptSecondRun: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "EveryTrxMustSucceedAndEachRequiredAssemblyMustExecute",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.EveryTrxMustSucceedAndEachRequiredAssemblyMustExecute(corruptSecondRun: True)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"compile-proof\", \"capability-proof\", \"extra\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"compile-proof\", \"unknown\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"compile-proof\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"list-test-owner-assemblies\", \"--filtered\", \"yes\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"list-test-owner-assemblies\", \"--target\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"list-test-owner-assemblies\", \"--unknown\", \"value\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"unknown\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"verify-trx\", \"--results-directory\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "InvalidCommandArgumentsFailClosed",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.InvalidCommandArgumentsFailClosed(arguments: [\"verify-trx\", \"--unknown\", \"value\"])",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "RequiredIdentityCannotBeReplacedByTrxSelfReporting",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.RequiredIdentityCannotBeReplacedByTrxSelfReporting",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "SingleTargetUsesRegisteredIdentityWithUnrelatedProjectsAndSourcesUnavailable",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.SingleTargetUsesRegisteredIdentityWithUnrelatedProjectsAndSourcesUnavailable(filtered: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "SingleTargetUsesRegisteredIdentityWithUnrelatedProjectsAndSourcesUnavailable",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.SingleTargetUsesRegisteredIdentityWithUnrelatedProjectsAndSourcesUnavailable(filtered: True)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "SolutionFloorUsesOwnedTestRegistrationsAndPreservesFilteredSemantics",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.SolutionFloorUsesOwnedTestRegistrationsAndPreservesFilteredSemantics(filtered: False)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "SolutionFloorUsesOwnedTestRegistrationsAndPreservesFilteredSemantics",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.SolutionFloorUsesOwnedTestRegistrationsAndPreservesFilteredSemantics(filtered: True)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "TargetIdentitySelectionRejectsInvalidConsumedRegistration",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"duplicate-assembly\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "TargetIdentitySelectionRejectsInvalidConsumedRegistration",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"duplicate-field\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "TargetIdentitySelectionRejectsInvalidConsumedRegistration",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"duplicate-path\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "TargetIdentitySelectionRejectsInvalidConsumedRegistration",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"missing-identity\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "TargetIdentitySelectionRejectsInvalidConsumedRegistration",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"non-test\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "TargetIdentitySelectionRejectsInvalidConsumedRegistration",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"outside\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "TargetIdentitySelectionRejectsInvalidConsumedRegistration",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.TargetIdentitySelectionRejectsInvalidConsumedRegistration(defect: \"unknown\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"duplicate-result\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"executed-mismatch\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"failed-counter\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"failed-summary\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"failed-test\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"hang-guard\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"invalid-root\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"missing\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"missing-definition\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"missing-storage\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"ordinary-skip\", expectedExit: 0)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"passed\", expectedExit: 0)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"passed-mismatch\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"summary-passed\", expectedExit: 0)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"unknown-outcome\", expectedExit: 2)",
+              "Passed"
+            ],
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "VerifierRequiresSuccessfulConsistentTrx",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.VerifierRequiresSuccessfulConsistentTrx(scenario: \"zero\", expectedExit: 2)",
+              "Passed"
+            ]
+          ],
+          "evidence": "TEST_ASSEMBLY_EVIDENCE_ACCEPTED assembly=StrataLint.TestEvidence.Tests evidence=trx executed=8"
+        },
+        "StrataLint.Engineering.Tests": {
+          "cases": [
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "DuplicateAndUnknownWirePropertiesReject",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.DuplicateAndUnknownWirePropertiesReject",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "EveryRequiredWireFieldRemainsRequired",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.EveryRequiredWireFieldRemainsRequired(field: \"assembly\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "EveryRequiredWireFieldRemainsRequired",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.EveryRequiredWireFieldRemainsRequired(field: \"references\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "EveryRequiredWireFieldRemainsRequired",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.EveryRequiredWireFieldRemainsRequired(field: \"root_namespace\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "HistoricalProjectionSkipsOnlyUnconsumedFields",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.HistoricalProjectionSkipsOnlyUnconsumedFields",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "IdentityDecodeRequiresNoSourceInventoryOrDependencyGraph",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.IdentityDecodeRequiresNoSourceInventoryOrDependencyGraph",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "MalformedConsumedIdentityFails",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"assembly\", value: \"\\\" \\\"\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "MalformedConsumedIdentityFails",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"assembly\", value: \"null\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "MalformedConsumedIdentityFails",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"owner\", value: \"{\\\"path\\\":\\\"p.csproj\\\",\\\"assembly\\\":\\\"P\\\"}\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "MalformedConsumedIdentityFails",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"path\", value: \"\\\"../Outside.csproj\\\"\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "MalformedConsumedIdentityFails",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"references\", value: \"[\\\"a.csproj\\\",\\\"a.csproj\\\"]\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "MalformedConsumedIdentityFails",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"role\", value: \"\\\"test\\\"\")",
+              "Passed"
+            ],
+            [
+              "StrataLint.Engineering.Tests.dll",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests",
+              "MalformedConsumedIdentityFails",
+              "StrataLint.Engineering.Tests.EngineeringProjectSchemaTests.MalformedConsumedIdentityFails(field: \"test_partition\", value: \"null\")",
+              "Passed"
+            ]
+          ],
+          "evidence": "TEST_ASSEMBLY_EVIDENCE_ACCEPTED assembly=StrataLint.Engineering.Tests evidence=trx executed=5"
+        },
+        "filtered": {
+          "cases": [
+            [
+              "StrataLint.TestEvidence.Tests.dll",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests",
+              "RequiredIdentityCannotBeReplacedByTrxSelfReporting",
+              "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.RequiredIdentityCannotBeReplacedByTrxSelfReporting",
+              "Passed"
+            ]
+          ],
+          "evidence": "TEST_ASSEMBLY_EVIDENCE_ACCEPTED assembly=StrataLint.TestEvidence.Tests evidence=trx executed=1"
+        }
+      },
+      "artifact": 16158133184,
+      "artifact_digest": "sha256:e5598dff5eb46b6737d4fb3f58c3d8ab6c6f5e49997ed432cbd9e9ec074b5642"
+    }
+  }
+}
