@@ -26,9 +26,9 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/OctantG
 
 *Commentary.*
 
-At each simply branched vertex the twelve pairs of a base corner and a sheet form one cycle. The equivalence with integers modulo twelve sends zero to the first corner of the first sheet and addition by one to the next glued corner. The first six moves return to the starting base corner and exchange sheets. A second turn closes the lifted link.
+At a chosen vertex the twelve pairs of a base corner and a sheet form one cycle exactly when the six edge labels around the vertex have odd parity. The equivalence with integers modulo twelve sends zero to the first corner of the first sheet and addition by one to the next glued corner. The first six moves return to the starting base corner and exchange sheets. A second turn closes the lifted link. With even parity the first turn already closes on the original sheet, so no rooted twelve-cycle can enumerate all the pairs.
 
-For right-angled unit spherical octants, these twelve corners give cone angle six pi. The sixteen faces each contribute spherical excess pi over two and the four cone points each contribute deficit minus four pi. The total is minus eight pi, twice pi times the alternating count of cells.
+For right-angled unit spherical octants, these twelve corners give cone angle six pi. When all four vertices branch, the sixteen faces each contribute spherical excess pi over two and the four cone points each contribute deficit minus four pi. The total is minus eight pi, twice pi times the alternating count of cells.
 
 ## References
 
