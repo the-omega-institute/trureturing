@@ -13,6 +13,30 @@ internal sealed class CosineWeightsDocument : IScribeDocumentDefinition
         H("Rational cosines and nonnegative weights"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("cosine-weights"),
+                DeclarationHandle.Create(Prefix + "CosWeights"),
+                H("Rational weights at finitely many frequencies"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(Song),
+                Blocks(Paragraph(Text("A weight family assigns a rational coefficient to each natural-number frequency and has finite support."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("cosine-evaluation"),
+                DeclarationHandle.Create(Prefix + "cosEval"),
+                H("Evaluation at a real angle"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(Song),
+                Blocks(Paragraph(Text("At a fixed angle t, the rational-linear map sends a unit weight at frequency n to cos(nt)."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("cosine-evaluation-sum"),
+                DeclarationHandle.Create(Prefix + "cosEval_eq_sum"),
+                H("Evaluation as a finite cosine sum"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(Song),
+                Blocks(Paragraph(Text("The evaluation is the sum over the support of each coefficient, cast to the reals, multiplied by its cosine. The orbit construction uses this formula to evaluate its marked amplitudes."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("song-arithmetic-and-weights"),
                 DeclarationHandle.Create(Prefix + "songArithmeticAndWeights"),
                 H("A common sine scale and a cosine polynomial"),

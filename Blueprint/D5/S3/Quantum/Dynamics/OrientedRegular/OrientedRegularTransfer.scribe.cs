@@ -13,6 +13,22 @@ internal sealed class OrientedRegularTransferDocument : IScribeDocumentDefinitio
         H("Complete transfer times in regular oriented graphs"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("exponential-kronecker-sum"),
+                DeclarationHandle.Create(Prefix + "exp_kronecker_sum"),
+                H("Exponential of a Kronecker sum"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Song),
+                Blocks(Paragraph(Text("The two tensor lifts A ⊗ I and I ⊗ B commute. Their continuous matrix ring homomorphisms carry exponentials to the lifted exponentials, whose product is exp(A) ⊗ exp(B)."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("exponential-intertwining"),
+                DeclarationHandle.Create(Prefix + "exp_intertwines"),
+                H("The exponential preserves an intertwining relation"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Song),
+                Blocks(Paragraph(Text("If AQ = QB for square complex matrices A and B and a rectangular matrix Q, then each power of A intertwines with the corresponding power of B through Q. Continuity of the two multiplication maps gives exp(A)Q = Q exp(B) by the exponential series."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("regular-oriented-time-realization"),
                 DeclarationHandle.Create(Prefix + "regularize_oriented_time_realization"),
                 H("Exact regularization of a complete transfer class"),

@@ -9,8 +9,7 @@
 module
 
 public import D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularTransfer
-import all D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularTransfer
-import Batteries.Tactic.OpenPrivate
+import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Combinatorics.SimpleGraph.Prod
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Fintype.Fin
@@ -26,15 +25,14 @@ import Mathlib.Tactic.Tauto
 
 namespace D5.S3.Quantum.Dynamics.SongRealization.WeightedSelection
 
-open D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularTransfer (walk Transfers)
+open D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularTransfer
+  (walk Transfers exp_intertwines exp_kronecker_sum)
 open D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularRealization (IsSigned)
 open Matrix
 open scoped BigOperators Kronecker
 attribute [local instance] Classical.propDecidable
 
 noncomputable section
-
-open private exp_intertwines exp_kronecker_sum from D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularTransfer
 
 abbrev Skew {V : Type*} (B : Matrix V V ℤ) := ∀ u v, B v u = -B u v
 

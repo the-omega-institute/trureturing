@@ -24,7 +24,7 @@ Theorem 1.1 (iv) → (ii) gives a connected unweighted oriented realization at a
 
 ## Route
 
-Construct the phase-one oriented witness by Song’s route. A nonnegative cosine polynomial with positive weights at zero and one gives a rational orthonormal frame on one skew orbit. Embed that frame into coordinates, keep the source component and clear denominators. Signed cyclic selection on the Cartesian square realizes the exact marked transfers and excludes other destinations. [Song’s construction](https://arxiv.org/html/2610.08333v1#S5.SS3)
+Construct the phase-one oriented witness by Song’s route. A cosine polynomial with nonnegative rational coefficients and positive weights at frequencies zero and one gives a rational orthonormal frame on one skew orbit. Embed that frame into coordinates, keep the source component and clear denominators. Signed cyclic selection on the Cartesian square realizes the exact marked transfers and excludes other destinations. [Song’s construction](https://arxiv.org/html/2610.08333v1#S5.SS3)
 
 Apply the frozen regularization to the resulting `OrientedTimeRealization Λ`. The signed Cartesian square on marked diagonal vertices squares the original amplitudes. At every real time $t$, the regular lift gives the squared marked amplitudes from the original walk at time $rt$, for an even integer $r\ge 2$. The modulus of every off-mark amplitude is at most $1/r$. The least positive return to the source line becomes $T/r$ with phase $+1$. The identity $t/(T/r)=rt/T$ preserves the entire subset $\Lambda$ of the circle, including irrational residues.
 

@@ -14,9 +14,9 @@ Lean statement: `D5/S3/Quantum/Dynamics/SongRealization/IntegralCoordinates.song
 
 *Commentary.*
 
-This implements the coordinate and source-component steps of Song’s §5.3 following Lemma 5.5. For the rational marked columns U, the stacked matrix J with rows Uᵀ and I − UUᵀ is an isometry and sends those columns to the selected coordinate vectors. The signed generator J A Jᵀ transports the exponential through J. The isometric embedding allows additional coordinates.
+Song’s Lemma 5.5 gives a rational orthogonal change of coordinates. Here the stacked matrix J with rows Uᵀ and I − UUᵀ is an isometry that sends the rational marked columns U to the selected coordinate vectors and allows additional coordinates. The signed generator J A Jᵀ transports the exponential through J.
 
-The generator and its exponential preserve the source component. The phase-one entry at every marked arrival ensures each mark is in that component. Multiplying its restricted generator by a positive common denominator D produces an integral skew matrix with the same support and scales time by D. The marked amplitudes pass from the real exponential to the complex oriented walk with period scale 2π/(√d D).
+The source-component restriction and denominator clearing follow Song’s §5.3. The generator and its exponential preserve the source component. The phase-one entry at every marked arrival ensures each mark is in that component. Multiplying its restricted generator by a positive common denominator D produces an integral skew matrix with the same support and scales time by D. The marked amplitudes pass from the real exponential to the complex oriented walk with period scale 2π/(√d D).
 
 ## References
 

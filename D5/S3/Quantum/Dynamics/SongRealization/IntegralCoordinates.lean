@@ -9,19 +9,20 @@
 import D5.S3.Quantum.Dynamics.SongRealization.RationalOrbit
 import D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularTransfer
 import Mathlib.Data.Matrix.ColumnRowPartitioned
-import Batteries.Tactic.OpenPrivate
 
 /-!
 # Connected integral skew coordinates
 
-This implements Song's orthonormal embedding and source-component restriction
-in the proof of Theorem 5.5, followed by positive denominator clearing.
+Song's [Lemma 5.5](https://arxiv.org/html/2610.08333v1#S5.Thmtheorem5)
+gives a rational orthogonal change of coordinates. The isometric embedding here
+allows additional coordinates. Source-component restriction and positive
+denominator clearing follow Song's [§5.3](https://arxiv.org/html/2610.08333v1#S5.SS3).
 -/
 
 namespace D5.S3.Quantum.Dynamics.SongRealization
 
-open D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularTransfer (SongAdmissible walk)
-open private exp_intertwines from D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularTransfer
+open D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularTransfer
+  (SongAdmissible walk exp_intertwines)
 open Matrix Real NormedSpace
 open scoped Matrix
 noncomputable section
