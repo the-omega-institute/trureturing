@@ -1,4 +1,4 @@
-name: Check both FILEMAP entries on the historical operator command retirement
+name: Check the bind-only, collection and cleanup FILEMAP retirements on both ARM hosts
 on: workflow_dispatch
 permissions:
   actions: read
@@ -9,7 +9,7 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
-        stage: ['70']
+        stage: ['72', '74', '73']
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
     steps:
