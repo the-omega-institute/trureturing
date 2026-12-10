@@ -1,4 +1,4 @@
-name: Verify the research readers with eight installed projects on one checkout
+name: Verify the germ jet certificate generator on the retired checkout
 on: workflow_dispatch
 permissions:
   contents: read
@@ -9,7 +9,16 @@ jobs:
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 120
+    timeout-minutes: 185
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: "1"
+      STRATALINT_CACHE_WRITES: "false"
+      FULL_BUILD: "0"
+      LEAN_NUM_THREADS: "2"
+      LAKE_ARTIFACT_CACHE: "true"
+      LAKE_RESTORE_ARTIFACTS: "true"
+      LAKE_CACHE_DIR: ${{ github.workspace }}/subject/.lake/ci-artifact-cache
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -34,14 +43,55 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Install the checkout's pinned Lean toolchain
+      - id: keys
+        working-directory: subject
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache keys --repository "$PWD"
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Install the pinned Lean toolchain
+        working-directory: subject
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency_path
+        env:
+          ARCHIVE_PATH: ${{ steps.keys.outputs.dependency_archive_path }}
+        working-directory: subject
+        run: python3 -c 'import os,pathlib;print("path="+str(pathlib.Path(os.environ["ARCHIVE_PATH"]).resolve()))' >> "$GITHUB_OUTPUT"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.dependency_path.outputs.path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore pinned compiler dependencies
+        working-directory: subject
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Resolve the pinned Reg interface
+        working-directory: subject
+        run: lake -d Reg env true
+      - name: Restore the pinned Mathlib objects needed by the certificate imports
         working-directory: subject
         shell: bash
-        env:
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         run: |
-          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+          manifest_rev=$(python3 -c "import json; print(next(p['rev'] for p in json.load(open('lake-manifest.json'))['packages'] if p['name']=='mathlib'))")
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$manifest_rev"
+          if [[ ! -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean ]]; then
+            lake exe cache get Mathlib
+          fi
+          test -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
+          df -h .
       - name: Check both original Make entries through rollback and restoration
         working-directory: subject
         env:
