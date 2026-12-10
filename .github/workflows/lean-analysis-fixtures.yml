@@ -1,4 +1,4 @@
-name: Verify linked on the Lean judge producer retirement candidate
+name: Check linked after withdrawing the registration for batch_pr.sh
 on: workflow_dispatch
 permissions:
   actions: read
