@@ -1,4 +1,4 @@
-name: Verify benchmark on the Playbook and Scribe retirement candidate
+name: Verify benchmark on the germ certificate and runner diagnostics retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
