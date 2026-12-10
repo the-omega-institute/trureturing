@@ -1,4 +1,4 @@
-name: Check the issued RepositoryContract suite across its FILEMAP withdrawal
+name: Check the issued ResourceObservation suite across its FILEMAP withdrawal
 on: workflow_dispatch
 permissions:
   contents: read
