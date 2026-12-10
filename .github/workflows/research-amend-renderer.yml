@@ -1,7 +1,7 @@
-name: Research deposit amendment replay
+name: Complete research amendment without the old archive
 on:
   push:
-    branches: ['integration-ci-research-amend-3078189e1fd8']
+    branches: ['integration-ci-research-amend-without-aggregate-953e6943bab2']
 permissions:
   contents: read
 jobs:

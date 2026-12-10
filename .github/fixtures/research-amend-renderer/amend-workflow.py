@@ -10,9 +10,18 @@ def git(*args):return run('git',*args).decode().strip()
 def sha(x):return hashlib.sha256(x).hexdigest()
 assert git('rev-parse','HEAD')==revision
 git('config','user.name','Research amendment replay');git('config','user.email','research-replay@localhost')
-run('python3','.github/scripts/install-tools.py','--archive-only')
-original=entry.read_bytes();assert sha(original)==sha((fixture/'old.sh').read_bytes())
-script=fixture/'installed.sh';assert sha(script.read_bytes())==os.environ['AMEND_SELECTED']
+binding=json.loads((fixture/'clean-binding.json').read_bytes())
+assert not Path('tools').exists() and not Path('build/tools-releases').exists()
+git('rm','--','Meta/tools-release.json')
+git('commit','-qm','Withdraw the Tools pin before the research amendment')
+src=Path(os.environ['RUNNER_TEMP'])/'research-script-source'
+run('git','init','-q',src)
+run('git','-C',src,'fetch','--quiet','--depth=1','--filter=blob:none','--no-tags','https://github.com/the-omega-institute/trureturing-tools.git',binding['source'])
+assert run('git','-C',src,'rev-parse','FETCH_HEAD').decode().strip()==binding['source']
+entry.parent.mkdir(parents=True,exist_ok=True)
+entry.write_bytes(run('git','-C',src,'show','FETCH_HEAD:'+str(entry)));entry.chmod(0o755)
+script=entry
+assert sha(script.read_bytes())==os.environ['AMEND_SELECTED']==binding['selected']
 baseline_src=source.read_bytes();baseline_md=markdown.read_bytes();baseline_lean=lean.read_bytes()
 old=b'The question treated here is for which s';new=b'The question addressed here is for which s';assert baseline_src.count(old)==baseline_md.count(old)==1
 paths=out/'scope.paths';paths.write_bytes(str(source).encode()+b'\0')
@@ -39,9 +48,13 @@ def invoke(name,exe,kind):
     assert not git('status','--porcelain')
     git('reset','--hard',base)
 git('commit','--allow-empty','-qm','A controlled prose-only research deposit')
-invoke('original-lean-refused',entry,'lean');invoke('original',entry,'good')
 profile.parent.mkdir(parents=True,exist_ok=True);profile.write_bytes((fixture/'profile.toml').read_bytes());git('add','--',profile);git('commit','-qm','Select the issued research renderer')
 invoke('selected-lean-refused',script,'lean');invoke('selected',script,'good')
 profile.write_bytes((fixture/'rollback.toml').read_bytes());git('add','--',profile);git('commit','-qm','Select the previous Scribe source');invoke('rollback',script,'rollback')
 profile.write_bytes((fixture/'profile.toml').read_bytes());git('add','--',profile);git('commit','-qm','Restore the released renderer');invoke('restored',script,'good')
-(out/'verified.json').write_text(json.dumps(dict(revision=revision,original=sha(original),selected=sha(script.read_bytes()),records=records),indent=2)+'\n')
+absent_files=sorted(str(path) for path in Path('build/tools-releases').rglob('*') if path.is_file() and path.name!='install.lock')
+assert not Path('Meta/tools-release.json').exists() and not Path('tools/StrataLint.Cli/StrataLint.Cli.csproj').exists() and not absent_files
+for name, row in records.items():
+    expected=binding['expected'][name]
+    assert all(row[key]==expected[key] for key in ('source','markdown','exit','stages')), (name,row,expected)
+(out/'verified.json').write_text(json.dumps(dict(revision=revision,selected=sha(script.read_bytes()),records=records,archive_files=absent_files),indent=2)+'\n')
