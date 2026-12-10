@@ -1,4 +1,4 @@
-name: Retire the aggregate text rule after reading all four historical inputs
+name: Verify the research briefs and worktree publication after workflow retirement
 on: workflow_dispatch
 permissions:
   actions: read
