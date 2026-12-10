@@ -29,13 +29,13 @@ internal sealed class StretchedPhaseLawDocument : IScribeDocumentDefinition
     private static Formula V(string name) => F.Id(name);
     private static Formula Call(string name, params Formula[] args) => new Formula.Apply(V(name), [.. args]);
     private static Formula All(Formula domain, Formula body, params Formula[] indices) =>
-        Seq(Forall, Sp, Joined(indices), Sp, InMacro, Sp, domain, Comma, Sp, body);
+        Seq(Open, Forall, Sp, Joined(indices), Sp, InMacro, Sp, domain, Comma, Sp, body, Close);
     private static Formula Joined(Formula[] indices) =>
         Seq(indices.SelectMany((index, i) => i == 0 ? new[] { index } : new[] { Comma, Sp, index }).ToArray());
     private static Formula Product(Formula index, Formula domain, Formula value) =>
-        Seq(new Formula.Subscript(Prod, Seq(index, InMacro, domain)), Sp, value);
+        Seq(new Formula.Subscript(Prod, Seq(index, Sp, InMacro, Sp, domain)), Sp, value);
     private static Formula Total(Formula index, Formula domain, Formula value) =>
-        Seq(new Formula.Subscript(Sum, Seq(index, InMacro, domain)), Sp, value);
+        Seq(new Formula.Subscript(Sum, Seq(index, Sp, InMacro, Sp, domain)), Sp, value);
     private static Formula Equal(Formula left, Formula right) => Seq(left, Sp, Eq, Sp, right);
     private static Formula And(Formula first, Formula second) => Seq(first, Sp, Land, Sp, second);
     private static Formula Times(Formula left, Formula right) => Seq(left, Sp, Cdot, Sp, right);
