@@ -425,46 +425,6 @@ noncomputable def signedCoefficient (mask : Fin 8) (n : ℕ) (positive : Bool) :
   ⟨cosineCoefficient mask n,
     if positive then -sineCoefficient mask n else sineCoefficient mask n⟩
 
-private theorem integral_bin_wave (a b : ℝ) (n : ℕ) (positive : Bool) :
-    (∫ t in a..b, wave t (if positive then -(2 * (n : ℝ)) else 2 * (n : ℝ))) =
-      ((∫ t in a..b, Real.cos (2*t*n) : ℝ) : ℂ) +
-        ((if positive then -(∫ t in a..b, Real.sin (2*t*n))
-          else ∫ t in a..b, Real.sin (2*t*n) : ℝ) : ℂ) * Complex.I := by
-  have hcos : Continuous (fun t : ℝ => ((Real.cos (2*t*n) : ℝ) : ℂ)) := by fun_prop
-  have hsin : Continuous (fun t : ℝ => ((Real.sin (2*t*n) : ℝ) : ℂ) * Complex.I) := by fun_prop
-  have shape (t : ℝ) :
-      wave t (if positive then -(2 * (n : ℝ)) else 2 * (n : ℝ)) =
-        ((Real.cos (2*t*n) : ℝ) : ℂ) +
-          ((if positive then -(Real.sin (2*t*n)) else Real.sin (2*t*n) : ℝ) : ℂ) * Complex.I := by
-    unfold wave
-    rw [mul_comm, Complex.exp_mul_I]
-    cases positive <;> simp [mul_left_comm, mul_assoc, Complex.ofReal_mul, mul_neg]
-  simp_rw [shape]
-  cases positive
-  · simp only [Bool.false_eq_true, ite_false]
-    rw [intervalIntegral.integral_add (hcos.intervalIntegrable _ _) (hsin.intervalIntegrable _ _),
-      intervalIntegral.integral_mul_const, intervalIntegral.integral_ofReal,
-      intervalIntegral.integral_ofReal]
-  · simp only [ite_true, Complex.ofReal_neg, neg_mul, ← sub_eq_add_neg]
-    rw [intervalIntegral.integral_sub (hcos.intervalIntegrable _ _) (hsin.intervalIntegrable _ _),
-      intervalIntegral.integral_mul_const, intervalIntegral.integral_ofReal,
-      intervalIntegral.integral_ofReal]
-
-/-- The real and imaginary bin formulas are the normalized Fourier integral on
-the period, expressed as the sum of the eight constant-character intervals. -/
-theorem signedCoefficient_integral (mask : Fin 8) (n : ℕ) (positive : Bool) :
-    signedCoefficient mask n positive =
-      (∑ j : Fin 8, (walsh mask j : ℂ) *
-        (∫ t in edge j.val..edge (j.val+1),
-          wave t (if positive then -(2 * (n : ℝ)) else 2 * (n : ℝ)))) / (Real.pi : ℂ) := by
-  simp_rw [integral_bin_wave]
-  cases positive <;> apply Complex.ext
-  all_goals simp [signedCoefficient, cosineCoefficient, sineCoefficient, Complex.div_re,
-    Complex.div_im, Complex.mul_re, Complex.mul_im, Complex.re_sum, Complex.im_sum]
-  all_goals (field_simp [Real.pi_ne_zero]; ring_nf)
-  all_goals simp_rw [show ∀ t : ℝ, t * (n : ℝ) * 2 = (n : ℝ) * t * 2 from
-    fun t => by ring]
-
 theorem signed_pair (mask : Fin 8) (n : ℕ) :
     signedCoefficient mask n true + signedCoefficient mask n false =
       (↑(2 * cosineCoefficient mask n) : ℂ) := by
