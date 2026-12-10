@@ -1,0 +1,17 @@
+# Scribe source 125c10aaef6580ba0515095a6765131ad87a9bf8
+[tools."http:trureturing-scribe-continuation-head"]
+version = "0.1.0-alpha.1.pr.138"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-continuation-head".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-continuation-head-v0.1.0-alpha.1.pr.138/trureturing-scribe-continuation-head-linux-aarch64.tar.gz"
+checksum = "sha256:45dbf2831d5706320a34d73427997f213af596b0e3d17a3fa4beaf2e85311929"
+
+[tools."http:trureturing-scribe-continuation-head".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-continuation-head-v0.1.0-alpha.1.pr.138/trureturing-scribe-continuation-head-linux-x86_64.tar.gz"
+checksum = "sha256:ac2322d9e12e4811daa9792e294a36a4eb22fecd97f30a2cafa8d5df4f0c4e50"
+
+[tools."http:trureturing-scribe-continuation-head".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-continuation-head-v0.1.0-alpha.1.pr.138/trureturing-scribe-continuation-head-macos-aarch64.tar.gz"
+checksum = "sha256:cf4f837eb2fb8c75f376496618b06331222f2747730f3e527eabf84fd0fbe494"

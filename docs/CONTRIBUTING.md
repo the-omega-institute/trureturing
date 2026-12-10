@@ -275,6 +275,70 @@ selected linked worktree. This installs the Lean build runtime and Reg interface
 inventory selected by that commit. Scoped builds and later operations resolve
 their own pins. [Formalization setup](../skills/codex-formalize/SKILL.md#0-establish-the-environment-and-isolation)
 
+### Test the Configuration project
+
+Run the installed Configuration tests from the repository root. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Configuration.Tests/StrataLint.Configuration.Tests.csproj
+```
+
+### Test the Runtime project
+
+Run the installed Runtime tests from the repository root. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Runtime.Tests/StrataLint.Runtime.Tests.csproj
+```
+
+### Test the FileMap project
+
+Run the installed suite from the repository root so its coverage test reads this checkout's `Meta/FILEMAP.toml` and included policies. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.FileMap.Tests/StrataLint.FileMap.Tests.csproj
+```
+
+### Test the RepositoryFileMap project
+
+From the repository root, run the installed suite against this checkout's file registrations, Reg paths and CI check materials. Use `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.RepositoryFileMap.Tests/StrataLint.RepositoryFileMap.Tests.csproj
+```
+
+### Test the RepositoryConfiguration project
+
+Run the repository policy and routing tests against this checkout. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.RepositoryConfiguration.Tests/StrataLint.RepositoryConfiguration.Tests.csproj
+```
+
+### Test the Rules project
+
+Run the installed rule tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Rules.Tests/StrataLint.Rules.Tests.csproj
+```
+
+### Test the Engine project
+
+Run the installed Engine tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Engine.Tests/StrataLint.Engine.Tests.csproj
+```
+
+### Test the RepositoryContract project
+
+Run the installed RepositoryContract tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.RepositoryContract.Tests/StrataLint.RepositoryContract.Tests.csproj
+```
+
 ### Test the full managed solution
 
 Run these commands from the root of the host checkout whose fixture inputs
@@ -571,13 +635,13 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 The second command is a targeted Lean build; use your changed module. For harness
 iteration use `make check-fast` and the affected test project:
 
-For `StrataLint.TestEvidence.Tests` or `StrataLint.Engineering.Tests`, use the published project from the repository root.
+For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests`, `StrataLint.Runtime.Tests`, `StrataLint.FileMap.Tests`, `StrataLint.RepositoryFileMap.Tests`, `StrataLint.RepositoryConfiguration.Tests`, `StrataLint.Rules.Tests`, `StrataLint.Engine.Tests` or `StrataLint.RepositoryContract.Tests`, use the published project from the repository root.
 
 ```sh
 make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
 ```
 
-Use an exact repository-relative path and pass `TEST_FILTER` to select cases. For other projects, absolute paths or solution selection, use the installed Tools command.
+Use an exact repository-relative path and pass `TEST_FILTER` to select cases. For the remaining projects, absolute paths or solution selection, use the installed Tools command.
 
 ```sh
 make -C tools test TEST_PROJECT=tools/tests/<Project>/<Project>.csproj

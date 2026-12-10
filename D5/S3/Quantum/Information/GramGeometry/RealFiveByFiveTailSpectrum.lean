@@ -653,17 +653,21 @@ theorem norm_sq_le_of_diagonal_covariance {ι κ : Type*} [Fintype ι] [Fintype 
   exact (pi_norm_le_iff_of_nonneg ht).mpr (by simpa only [Real.norm_eq_abs] using hd)
 
 
-private theorem compressed_covariance_estimate {κ : Type*} [Fintype κ] [DecidableEq κ]
+private theorem compressed_covariance_six_data {κ : Type*} [Fintype κ] [DecidableEq κ]
     (A : Matrix κ (Fin 5 × Fin 5) ℝ)
     (hflat : ∀ x y, (A *ᵥ productVector x y) ⬝ᵥ (A *ᵥ productVector x y) =
       (x ⬝ᵥ x) * (y ⬝ᵥ y))
     (e : Fin (Fintype.card κ) ≃ κ) (hk : 7 ≤ Fintype.card κ)
     (d : κ → ℝ) (hCov : A * Aᵀ = diagonal d)
-    (ε : ℝ) (hε : 0 ≤ ε)
+    (ε t : ℝ) (ht : 0 ≤ t)
     (htr : (∑ i : κ, if (e.symm i).val < 6 then 0 else d i) ≤ 3 + ε)
-    (hd : ∀ i, 6 ≤ (e.symm i).val → |d i| ≤ 1 + ε) :
-    ∃ q : ℝ, 0 ≤ q ∧ q ≤ 1 / 3 ∧
-      1 ≤ Real.sqrt ((1 + ε) * q) + Real.sqrt (ε * (1 - q)) := by
+    (hd : ∀ i, 6 ≤ (e.symm i).val → |d i| ≤ t) :
+    ∃ (M : Matrix κ (Fin 5 × Fin 5) ℝ)
+      (w : Fin 3 → EuclideanSpace ℝ (Fin 5 × Fin 5))
+      (z : EuclideanSpace ℝ (Fin 5 × Fin 5)),
+      Orthonormal ℝ w ∧ ‖z‖ = 1 ∧ (∀ i, ‖M.toEuclideanLin (w i)‖ = 1) ∧
+      ‖M.toEuclideanLin z‖ = 1 ∧ (M * Mᵀ).trace ≤ 3 + ε ∧ ‖M‖ ^ 2 ≤ t ∧
+      (∑ i, ⟪w i, z⟫_ℝ ^ 2) ≤ 1 / 3 := by
   let j (i : Fin 6) : κ := e (Fin.castLE (by omega) i)
   let B := productBilinear (A.submatrix j id)
   let mask (i : κ) : ℝ := if (e.symm i).val < 6 then 0 else 1
@@ -678,11 +682,11 @@ private theorem compressed_covariance_estimate {κ : Type*} [Fintype κ] [Decida
     by_cases h : (e.symm i).val < 6 <;> simp [mask, h]
   have htrace : (M * Mᵀ).trace ≤ 3 + ε := by
     rwa [hdiag, Matrix.trace_diagonal]
-  have hop : ‖M‖ ^ 2 ≤ 1 + ε := by
-    apply norm_sq_le_of_diagonal_covariance M _ _ hdiag (by linarith)
+  have hop : ‖M‖ ^ 2 ≤ t := by
+    apply norm_sq_le_of_diagonal_covariance M _ _ hdiag ht
     intro i
     split
-    · simp; linarith
+    · simpa using ht
     · exact hd i (by omega)
   have hunit (x y : RealCoordinates 5) (hx : ‖x‖ = 1) (hy : ‖y‖ = 1)
       (hB : B x y = 0) : ‖M.toEuclideanLin (productInput x y)‖ = 1 := by
@@ -720,29 +724,28 @@ private theorem compressed_covariance_estimate {κ : Type*} [Fintype κ] [Decida
     intro i j hij
     change ⟪productInput (u i) (v i), productInput (u j) (v j)⟫_ℝ = 0
     rw [productInput_inner, hu.inner_eq_zero hij, zero_mul]
-  exact ⟨_, Finset.sum_nonneg (fun _ _ => sq_nonneg _), hq,
-    P6PrefixRoute.trace_compression M w hw
-      (fun i => hunit _ _ (hu.norm_eq_one i) (hv i) (hB i)) z
-      (product_input_unit x y hx hy) (hunit x y hx hy hBxy) ε htrace hop⟩
+  exact ⟨M, w, z, hw, product_input_unit x y hx hy,
+    fun i => hunit _ _ (hu.norm_eq_one i) (hv i) (hB i), hunit x y hx hy hBxy,
+    htrace, hop, hq⟩
 
-/-- The two existing prefix caps bound the Frobenius and operator norms of the tail. -/
-private theorem five_by_five_prefix_six_compression {κ : Type*} [Fintype κ] [DecidableEq κ]
+/-- Compress to the spectral tail after six modes using a bound on the seventh eigenvalue. -/
+theorem five_by_five_sixth_tail_compression_data {κ : Type*} [Fintype κ] [DecidableEq κ]
     (G : Matrix κ (Fin 5 × Fin 5) ℝ) (hC : (G * Gᵀ).IsHermitian)
     (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
-      (x ⬝ᵥ x) * (y ⬝ᵥ y)) (hk : 7 ≤ Fintype.card κ) :
+      (x ⬝ᵥ x) * (y ⬝ᵥ y)) (hk : 7 ≤ Fintype.card κ)
+    (t : ℝ) (ht : 0 ≤ t) (hfrom7 : hC.eigenvalues₀ (Fin.castLE hk (Fin.last 6)) ≤ t) :
     let p₆ := ∑ i : Fin 6, hC.eigenvalues₀ (Fin.castLE (by omega) i)
-    let ε := 22 - p₆
-    0 ≤ ε ∧ ∃ q : ℝ, 0 ≤ q ∧ q ≤ 1 / 3 ∧
-      1 ≤ Real.sqrt ((1 + ε) * q) + Real.sqrt (ε * (1 - q)) := by
+    ∃ (M : Matrix κ (Fin 5 × Fin 5) ℝ)
+      (w : Fin 3 → EuclideanSpace ℝ (Fin 5 × Fin 5))
+      (z : EuclideanSpace ℝ (Fin 5 × Fin 5)),
+      Orthonormal ℝ w ∧ ‖z‖ = 1 ∧ (∀ i, ‖M.toEuclideanLin (w i)‖ = 1) ∧
+      ‖M.toEuclideanLin z‖ = 1 ∧ (M * Mᵀ).trace ≤ 3 + (22 - p₆) ∧ ‖M‖ ^ 2 ≤ t ∧
+      (∑ i, ⟪w i, z⟫_ℝ ^ 2) ≤ 1 / 3 := by
   classical
   dsimp only
   let e : Fin (Fintype.card κ) ≃ κ := Fintype.equivOfCardEq (Fintype.card_fin _)
   let p₆ := ∑ i : Fin 6, hC.eigenvalues₀ (Fin.castLE (by omega) i)
   let ε := 22 - p₆
-  change 0 ≤ ε ∧ _
-  obtain ⟨h6, h7⟩ := five_by_five_tail_prefix_bounds G hC hflat hk
-  have hε : 0 ≤ ε := sub_nonneg.mpr h6
-  refine ⟨hε, ?_⟩
   let U : Matrix.orthogonalGroup κ ℝ := hC.eigenvectorUnitary
   let A := U.valᵀ * G
   have hU : U.val * U.valᵀ = 1 := (Matrix.mem_orthogonalGroup_iff _ _).mp U.property
@@ -765,15 +768,10 @@ private theorem five_by_five_prefix_six_compression {κ : Type*} [Fintype κ] [D
     norm_num at h
     rw [Matrix.trace_mul_comm]
     linarith
-  have hfrom7 : hC.eigenvalues₀ (Fin.castLE hk (Fin.last 6)) ≤ 1 + ε := by
-    rw [Fin.sum_univ_castSucc] at h7
-    change p₆ + hC.eigenvalues₀ (Fin.castLE hk (Fin.last 6)) ≤ _ at h7
-    dsimp only [ε]
-    linarith only [h7]
   have hPSD : (G * Gᵀ).PosSemidef := by
     simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
       Matrix.posSemidef_self_mul_conjTranspose G
-  apply compressed_covariance_estimate A hflatA e hk _ hCov ε hε
+  apply compressed_covariance_six_data A hflatA e hk _ hCov ε t ht
   · let s := Finset.univ.filter (fun i : κ => (e.symm i).val < 6)
     have hhead : (∑ i ∈ s, hC.eigenvalues i) = p₆ := by
       refine Finset.sum_bij (fun i hi => (⟨(e.symm i).val, (Finset.mem_filter.mp hi).2⟩ : Fin 6))
@@ -800,6 +798,34 @@ private theorem five_by_five_prefix_six_compression {κ : Type*} [Fintype κ] [D
     change hC.eigenvalues₀ (e.symm i) ≤ _
     exact (hC.eigenvalues₀_antitone (show Fin.castLE hk (Fin.last 6) ≤ e.symm i from hi)).trans hfrom7
 
+
+
+/-- The two existing prefix caps bound the Frobenius and operator norms of the tail. -/
+private theorem five_by_five_prefix_six_compression {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (G : Matrix κ (Fin 5 × Fin 5) ℝ) (hC : (G * Gᵀ).IsHermitian)
+    (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
+      (x ⬝ᵥ x) * (y ⬝ᵥ y)) (hk : 7 ≤ Fintype.card κ) :
+    let p₆ := ∑ i : Fin 6, hC.eigenvalues₀ (Fin.castLE (by omega) i)
+    let ε := 22 - p₆
+    0 ≤ ε ∧ ∃ q : ℝ, 0 ≤ q ∧ q ≤ 1 / 3 ∧
+      1 ≤ Real.sqrt ((1 + ε) * q) + Real.sqrt (ε * (1 - q)) := by
+  classical
+  dsimp only
+  let p₆ := ∑ i : Fin 6, hC.eigenvalues₀ (Fin.castLE (by omega) i)
+  let ε := 22 - p₆
+  change 0 ≤ ε ∧ _
+  obtain ⟨h6, h7⟩ := five_by_five_tail_prefix_bounds G hC hflat hk
+  have hε : 0 ≤ ε := sub_nonneg.mpr h6
+  refine ⟨hε, ?_⟩
+  have hfrom7 : hC.eigenvalues₀ (Fin.castLE hk (Fin.last 6)) ≤ 1 + ε := by
+    rw [Fin.sum_univ_castSucc] at h7
+    change p₆ + hC.eigenvalues₀ (Fin.castLE hk (Fin.last 6)) ≤ _ at h7
+    dsimp only [ε]
+    linarith only [h7]
+  obtain ⟨M, w, z, hw, hz, hwM, hzM, htrace, hop, hq⟩ :=
+    five_by_five_sixth_tail_compression_data G hC hflat hk (1 + ε) (by linarith) hfrom7
+  exact ⟨_, Finset.sum_nonneg (fun _ _ => sq_nonneg _), hq,
+    P6PrefixRoute.trace_compression M w hw hwM z hz hzM ε (by simpa using htrace) hop⟩
 
 
 /-- Compare the squared inequality at q and at its upper endpoint. -/

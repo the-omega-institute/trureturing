@@ -196,7 +196,8 @@ private abbrev arena : Arena where
     R.readout () () (∑ i : Fin 6, hC.isHermitian.eigenvalues₀ (Fin.castLE (by decide) i))
       (12 + 4 * Real.sqrt 6) ∧ 12 + 4 * Real.sqrt 6 < 22
 
-private theorem identity_flat (x y : Input → ℝ) :
+/-- The identity Gram has exact product readouts. -/
+theorem identity_flat (x y : Input → ℝ) :
     productVector x y ⬝ᵥ ((1 : RawGram) *ᵥ productVector x y) =
       (x ⬝ᵥ x) * (y ⬝ᵥ y) := by
   rw [Matrix.one_mulVec]
@@ -249,5 +250,106 @@ def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
   options := #[]
 
 end ImprovedRawPrefix6
+
+namespace SixthTailOperatorCap
+
+universe u
+
+open scoped BigOperators InnerProductSpace RealInnerProductSpace Matrix.Norms.L2Operator
+open _root_.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum
+  (five_by_five_sixth_tail_compression_data)
+
+noncomputable section
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {κ : Type u} [Fintype κ] [DecidableEq κ]
+    (G : Factor κ) (hC : (G * Gᵀ).IsHermitian)
+    (_hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
+      (x ⬝ᵥ x) * (y ⬝ᵥ y)) (hk : 7 ≤ Fintype.card κ)
+    (t : ℝ) (_ht : 0 ≤ t) (_hfrom7 : hC.eigenvalues₀ (Fin.castLE hk (Fin.last 6)) ≤ t),
+    let p₆ := ∑ i : Fin 6, hC.eigenvalues₀ (Fin.castLE (by omega) i)
+    ∃ (M : Factor κ) (w : Fin 3 → EuclideanSpace ℝ (Input × Input))
+      (z : EuclideanSpace ℝ (Input × Input)),
+      Orthonormal ℝ w ∧ ‖z‖ = 1 ∧ (∀ i, ‖M.toEuclideanLin (w i)‖ = 1) ∧
+      ‖M.toEuclideanLin z‖ = 1 ∧ (M * Mᵀ).trace ≤ 3 + (22 - p₆) ∧
+      R.readout () () (‖M‖ ^ 2) t ∧ (∑ i, ⟪w i, z⟫_ℝ ^ 2) ≤ 1 / 3
+
+private def tightened : Realization signature :=
+  realize signature (fun _ _ x y => x ≤ y / 2) (fun e => nomatch e)
+
+private theorem rejected_law : ¬ arena.{u}.Law tightened := by
+  intro h
+  classical
+  let j : Fin (Fintype.card Witness.{u}) := Fin.castLE witness_card.{u} (Fin.last 6)
+  let e : Fin (Fintype.card Witness.{u}) ≃ Witness.{u} := Fintype.equivOfCardEq (Fintype.card_fin _)
+  have hId : factor.{u} * factorᵀ = 1 := by
+    ext i j
+    change (factor.{u} *ᵥ (fun k => factor.{u} j k)) i =
+      (1 : Matrix Witness.{u} Witness.{u} ℝ) i j
+    rw [factor_mulVec]
+    change (1 : Matrix (Input × Input) (Input × Input) ℝ) j.down i.down =
+      (1 : Matrix Witness.{u} Witness.{u} ℝ) i j
+    simp [Matrix.one_apply, eq_comm]
+  have hSpectrum : spectrum ℝ (factor.{u} * factorᵀ) = ({1} : Set ℝ) := by
+    rw [hId, spectrum.one_eq]
+  have hEig := factor_covariance_hermitian.{u}.eigenvalues_mem_spectrum_real (e j)
+  rw [hSpectrum, Set.mem_singleton_iff] at hEig
+  have hFrom : factor_covariance_hermitian.{u}.eigenvalues₀ j ≤ 1 := by
+    have heq : factor_covariance_hermitian.{u}.eigenvalues₀ (e.symm (e j)) = 1 := hEig
+    simpa only [Equiv.symm_apply_apply] using le_of_eq heq
+  obtain ⟨M, w, z, _, hz, _, hzM, _, hOp, _⟩ :=
+    h factor.{u} factor_covariance_hermitian.{u} preserves_product.{u}
+      witness_card.{u} 1 zero_le_one hFrom
+  change ‖M‖ ^ 2 ≤ (1 : ℝ) / 2 at hOp
+  have hm : ‖M.toEuclideanLin z‖ ≤ ‖M‖ * ‖z‖ := M.l2_opNorm_mulVec z
+  rw [hzM, hz, mul_one] at hm
+  nlinarith only [hm, hOp, sq_nonneg (‖M‖ - 1)]
+
+def source : Registration arena (type_of% @five_by_five_sixth_tail_compression_data.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@five_by_five_sixth_tail_compression_data.{u}, tightened, rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual tightened rejected_law
+  dependence := dependence
+
+def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@five_by_five_sixth_tail_compression_data.{u}) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum.five_by_five_sixth_tail_compression_data.operatorCap_audit
+  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum.SixthTailOperatorCap.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "arg", "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "arg", "arg",
+        "fn", "arg", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end
+
+end SixthTailOperatorCap
 
 end Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum

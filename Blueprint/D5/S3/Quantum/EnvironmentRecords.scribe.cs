@@ -94,6 +94,65 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
             Paragraph(Text(
                 "For the chiral Dirac vacuum and a positive integer charge q primary on a half-circle, the relative entropy from the vacuum to a mixture of primary weight t is of order t² times the logarithm of 1/t to the power 2q²−1. A finite projective measurement reads many coherent modular-energy shells simultaneously. A quadratic relative-entropy estimate in the vacuum occupation basis controls the off-diagonal terms by decay in modular-energy differences. The cutoff-uniform proof and the choice of observable algebra are given in the Lashkari et al. Library entry. A uniform two-sided sum also describes the crossover when the interval fraction and primary weight vary together.")),
             Paragraph(Text(
+                "In the half-circle logarithmic window, the exact loss coefficient is "
+                + "the integral of u^(2d−2) exp(2θu) over [0,2], divided by "
+                + "2 π^(2d−2) Γ(d)^2. Here d=q² for a single species of integer charge q "
+                + "and d=m for a product of m independent unit-charge species. "
+                + "The upper estimate keeps the dominant weighted exterior measure while "
+                + "the lower estimate retains coherence in a finite fixed-particle block. "
+                + "For charge one the exact resolvent integral gives the next term.")),
+            Paragraph(Text(
+                "For an interval approaching the full circle, let a be the limit of the "
+                + "missing fraction times the logarithm of the inverse primary weight t. "
+                + "For positive integer charge q, the reverse relative entropy divided by t "
+                + "tends to the unit-rate Gamma tail of shape q² at a. The squared Vandermonde "
+                + "in the added fermion wedge determines the shape. A finite binary test of "
+                + "total occupied modular energy attains the limit. The same law governs the "
+                + "optimized testing divergence, and finite charge mixtures average these "
+                + "tails. The proof extends to the even and gauge-invariant interval algebras.")),
+            Paragraph(Text(
+                "The Ising vacuum and spin-primary mixture divergences agree after "
+                + "exchanging the source and alternative at the same source weight on "
+                + "every proper connected interval. Spin-flip averaging preserves both "
+                + "states and reduces the experiment to the neutral Majorana algebra. "
+                + "Folding the two chiral fields gives number covariances related by a "
+                + "half-unit Fourier shift. Composing the shift with particle–hole "
+                + "conjugation exchanges the covariances and preserves the even algebra. "
+                + "The same transformation exchanges the local testing problems.")),
+            Paragraph(Text(
+                "The near-full interval Gamma law extends to every nonzero real charge "
+                + "b of the level-one current. If the missing fraction times log(1/t) "
+                + "tends to a, the reverse mixture entropy divided by t and the optimal "
+                + "testing divergence at a threshold proportional to 1/t converge to "
+                + "the unit-rate Gamma tail of shape b² at a. The charge displacement "
+                + "gives a thermal-current modular spectrum, and tests on either side "
+                + "of the rescaled spectral threshold give matching limits. A single "
+                + "binary measurement attains the entropy limit. In the Ising vacuum and "
+                + "spin experiment the folded half-unit shift gives shape 1/4.")),
+            Paragraph(Text(
+                "At squared charge b² = 1/2, the chiral level-one current has reverse "
+                + "mixture entropy asymptotic to (t²/2) log log(1/t), uniformly when the "
+                + "interval fraction is 1/2 + θ/log(1/t) for bounded θ. The cutoff "
+                + "Bogoliubov–Kubo–Mori form grows as log M. A moving sandwiched Rényi "
+                + "order controls the integrated testing tail and gives the matching "
+                + "nonlinear lower bound. The full-field vertex application requires "
+                + "a normal current-subnet expectation that preserves both states. "
+                + "At fixed interval fraction x above one half, a single occupation "
+                + "test and vacuum-preserving attenuation give the power 1/x for every "
+                + "nonzero real charge. The sharp logarithmic factor for general "
+                + "noninteger charge remains open. The Lashkari et al. Library entry "
+                + "links the analytic proofs and Lean targets.")),
+            Paragraph(Text(
+                "For a conformal primary of total dimension Δ in the common vacuum "
+                + "Hilbert space, the near-full testing limit has Gamma shape 2Δ under "
+                + "geometric vacuum modular flow and scalar intersection of the shrinking "
+                + "complementary algebras. The relative modular comparison is controlled "
+                + "by the predual distance of the complement restrictions. The vacuum "
+                + "modular group then rescales to a parabolic subgroup. For hyperfinite "
+                + "interval algebras a binary test attains the leading mixture entropy. "
+                + "Möbius descendants have the parabolic spectral density given by a "
+                + "squared Laguerre polynomial times a Gamma weight.")),
+            Paragraph(Text(
                 "A coherent unitary-tomography batch can retain a quantum register through "
                 + "several prescribed forward-query words. If a subset of words uses q "
                 + "forward queries in total, its contribution to the reference readout "
@@ -1921,6 +1980,23 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "mutual information is at least h((1−√(1−Δ²/4))/D), with h the binary entropy "
                     + "in nats. At maximal distance this makes the order (log D)/D necessary. "
                     + "The proof and formalization target are in request #1340.")))),
+            new DocumentBlock.Section(H("Conditional information cost of hidden channel separation"), Blocks(
+                Paragraph(Text(
+                    "For arbitrary channels of input dimension D sharing the normalized paired Choi "
+                    + "marginals AB and BC, the maximum of the two conditional mutual informations "
+                    + "is at least (log 2 − h(1/2 + Δ/4))/D. Here h is binary entropy in nats and Δ "
+                    + "is the unhalved diamond distance. The CMI of the mean Choi state and the Holevo "
+                    + "information of the channel label sum to the average conditional mutual information. "
+                    + "A filter on the Choi input reference runs the optimal channel test with probability "
+                    + "1/D under either hypothesis.")),
+                Paragraph(Text(
+                    "A marked input with opposite parity biases attains the bound at every distance "
+                    + "and preserves all proper paired marginals. On a chain of local input dimension d "
+                    + "with CMI bounded by a fixed multiple of exp(−κ|B|), the largest diamond separation "
+                    + "hidden from all exact proper paired marginals decays at rate (κ−log d)/2 for κ>log d. "
+                    + "At κ=log d the separation stays constant in the chain length. For κ<log d the "
+                    + "maximal distance two is attained on sufficiently long chains. "
+                    + "Request #1932 gives the proof, the correction for unequal marginals and the Lean targets.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "

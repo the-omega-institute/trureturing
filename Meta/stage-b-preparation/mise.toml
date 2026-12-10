@@ -1,0 +1,17 @@
+# Scribe source 85b15af6b9d13a283e9868719e86363cc4be6788
+[tools."http:trureturing-scribe-stage-b-preparation"]
+version = "0.1.0-alpha.1.pr.124"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-stage-b-preparation".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-b-preparation-v0.1.0-alpha.1.pr.124/trureturing-scribe-stage-b-preparation-linux-aarch64.tar.gz"
+checksum = "sha256:43968033e053eda6dfca6a9a9530ffc58e97f2fa0a89f02ae3f23d422e69f374"
+
+[tools."http:trureturing-scribe-stage-b-preparation".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-b-preparation-v0.1.0-alpha.1.pr.124/trureturing-scribe-stage-b-preparation-linux-x86_64.tar.gz"
+checksum = "sha256:622113bfbc51a9825db57ac7ebbfa8a65c4a3590f08d8adebe986582e9780c20"
+
+[tools."http:trureturing-scribe-stage-b-preparation".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-b-preparation-v0.1.0-alpha.1.pr.124/trureturing-scribe-stage-b-preparation-macos-aarch64.tar.gz"
+checksum = "sha256:78442a087eb9bde5528913f08d27ae865c109762de8700c43fdda17e3dd893e6"
