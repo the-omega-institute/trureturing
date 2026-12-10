@@ -130,6 +130,16 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                 + "binary measurement attains the entropy limit. In the Ising vacuum and "
                 + "spin experiment the folded half-unit shift gives shape 1/4.")),
             Paragraph(Text(
+                "For a conformal primary of total dimension Δ in the common vacuum "
+                + "Hilbert space, the near-full testing limit has Gamma shape 2Δ under "
+                + "geometric vacuum modular flow and scalar intersection of the shrinking "
+                + "complementary algebras. The relative modular comparison is controlled "
+                + "by the predual distance of the complement restrictions. The vacuum "
+                + "modular group then rescales to a parabolic subgroup. For hyperfinite "
+                + "interval algebras a binary test attains the leading mixture entropy. "
+                + "Möbius descendants have the parabolic spectral density given by a "
+                + "squared Laguerre polynomial times a Gamma weight.")),
+            Paragraph(Text(
                 "A coherent unitary-tomography batch can retain a quantum register through "
                 + "several prescribed forward-query words. If a subset of words uses q "
                 + "forward queries in total, its contribution to the reference readout "

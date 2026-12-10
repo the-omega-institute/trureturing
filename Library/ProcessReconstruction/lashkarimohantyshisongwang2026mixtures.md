@@ -310,3 +310,45 @@ full connected Ising interval has Gamma shape (1/4), in either source
 orientation. The geometric scale and test concern a single interval.
 [Pautrat–Wang, Theorem 1](https://arxiv.org/html/2010.02177v3#Thmdefi1) ·
 [Bischoff–Tanimoto, Proposition 3.8](https://arxiv.org/html/1111.1671v3#S3.Thmtheorem8)
+
+## The parabolic limit for conformal primary states
+
+Let the vacuum and a primary vector of total dimension (Delta>0)
+belong to the same vacuum Hilbert space of a Haag-dual conformal net.
+Assume geometric vacuum modular flow and scalar intersection of the
+shrinking complementary algebras. Strong additivity and irreducibility
+give the latter condition. As (x	o1), the rescaled vacuum modular
+generator converges in its unitary group to the positive parabolic
+generator. Its spectral law in the primary is (Gamma(2Delta,1)).
+Thus for (t	o0) with ((1-x)log(1/t)	o a), the optimum testing
+divergence at threshold (u/t) for fixed (u>0) converges to the
+Gamma tail at (a). On hyperfinite interval algebras the reverse
+mixture entropy divided by (t) has the same limit. One binary test
+per interval attains it.
+
+For cyclic separating vector representatives, the product of the
+inverse vacuum and relative interval modular unitaries is a Connes
+cocycle of the complementary states, by reciprocal spatial derivatives.
+The standard-form square-root estimate bounds its error on the primary
+vector by a constant times the square root of the predual distance of
+the complement restrictions. Weak-* compactness of the decreasing
+unit balls makes that distance tend to zero. Norm approximation by
+cyclic separating vectors transfers the testing limit to any vector
+in the common representation.
+
+For a general vector the limiting tail is that of its parabolic
+spectral measure at continuity points. In a lowest-weight module of
+weight (h>0), the normalized (n)-th Möbius descendant has density
+[
+ rac{n!}{Gamma(n+2h)}
+ [L_n^{(2h-1)}(y)]^2,y^{2h-1}e^{-y},qquad y>0 .
+]
+The (n=0) measure is the chiral Gamma law, and independent
+left and right lowest-weight vectors add their shapes. A single
+current excitation in the vacuum current net, including an affine
+(SU(2)_k) current component, is a weight-one Virasoro primary
+and gives the tail (e^{-a}(1+a)).
+
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1929) ·
+[Hiai, reciprocal spatial derivatives](https://arxiv.org/html/2004.02383#S13.Thmthm17) ·
+[Groenevelt, Proposition 3.2](https://arxiv.org/abs/math/0302342)
