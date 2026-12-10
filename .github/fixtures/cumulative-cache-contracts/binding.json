@@ -1,0 +1,106 @@
+{
+  "host": "ccb6ca58afa79c2a80fd01437a450d3d643e900d",
+  "producer": {
+    "head": "cbdea40081eda32077047cb5cff77707adb44c77",
+    "tree": "fdaec597aabdf83c944bd9a557fbdcd3d10646f4",
+    "parent": "6e096de961bfb8836b8f0ed71c3e3be3187bc391",
+    "archive": "5765cf95dd29f8f38161397111d378c2c35e9c9c083feea0ae13d3df12e93fca",
+    "branch": "feature/qualify-cumulative-cache-contracts-fdaec597aabd"
+  },
+  "count": 1412,
+  "pin": "# Source 55854da7220e4b829cd41ee640a1d3c94db88203\n[tools.\"http:trureturing-cache-publish-contracts\"]\nversion = \"0.1.0-alpha.7.pr.246\"\nurl = \"https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.7.pr.246/trureturing-cache-publish-contracts.tar.gz\"\nchecksum = \"sha256:fcf36bc2871c9acb528f72ce15279a904d73225ea9db441fa177e63bafb0fc69\"\nstrip_components = 0\nbin_path = \"bin\"\n",
+  "binary": "b5c886f121f6726086f815826be03b8e6b95868673a1b3f433fdca400b382b02",
+  "counts": {
+    "59-release": 135,
+    "73": 1,
+    "59-cleanup": 4,
+    "35-cache-contracts": 3,
+    "60": 8,
+    "58": 1,
+    "56": 1,
+    "57": 1,
+    "61": 13
+  },
+  "facts": {
+    "56": {
+      "fact": "StrataLint.LeanReportScript.Tests.LeanInspectorScriptTests.JudgeProducerReuseRequiresARunnableBundleAndPreservesFallback",
+      "project": "StrataLint.LeanReportScript.Tests"
+    },
+    "57": {
+      "fact": "StrataLint.WorkflowScript.Tests.CacheMaterialScriptTests.ParallelValidationPreservesCompleteMaterialAndRollback",
+      "project": "StrataLint.WorkflowScript.Tests"
+    },
+    "58": {
+      "fact": "StrataLint.LeanReportScript.Tests.LeanInspectorScriptTests.RecordsInvocationLocalBuildWork",
+      "project": "StrataLint.LeanReportScript.Tests"
+    },
+    "73": {
+      "fact": "StrataLint.Tests.ContributionQueueScriptTests.ReadOnlyQueueHonorsOwnerAndCiBoundaries",
+      "project": "StrataLint.ScriptTests"
+    }
+  },
+  "inline": {
+    "60": {
+      "suite": "build-lock",
+      "fact": "StrataLint.LeanCacheScript.Tests.LeanBuildLockScriptTests.BuildExclusionSpansWorktreesAndPreservesFailureAndCancellation",
+      "project": "tools/tests/StrataLint.LeanCacheScript.Tests/StrataLint.LeanCacheScript.Tests.csproj",
+      "driver": "tools/tests/StrataLint.LeanCacheScript.Tests/Fixtures/lean_build_lock_contract.py",
+      "names": [
+        "test_main_and_linked_worktrees_wait_across_all_build_phases",
+        "test_failed_build_preserves_status_and_releases_waiter",
+        "test_terminated_build_releases_waiter",
+        "test_cancelled_waiter_leaves_holder_and_next_waiter_intact",
+        "test_unrelated_repositories_build_independently",
+        "test_missing_git_identity_fails_before_producer",
+        "test_skip_lock_runs_while_another_build_holds_lock_without_releasing_it",
+        "test_skip_lock_does_not_block_other_builds_during_any_package_phase"
+      ]
+    },
+    "61": {
+      "suite": "runner-diagnostics",
+      "fact": "StrataLint.ReportSupervisor.Tests.RunnerDiagnosticsTests.OptInObservationPreservesBusinessAndReapsObservers",
+      "project": "tools/tests/StrataLint.ReportSupervisor.Tests/StrataLint.ReportSupervisor.Tests.csproj",
+      "driver": "tools/tests/StrataLint.ReportSupervisor.Tests/Fixtures/runner_diagnostics_contract.py",
+      "names": [
+        "test_disabled_exec_preserves_pid_argv_and_exit",
+        "test_true_enables_observation_and_preserves_business_exit",
+        "test_nonlinux_is_explicit_and_transparent",
+        "test_observer_failure_preserves_exit_and_redacts_error",
+        "test_missing_tool_permissions_and_early_observer_exit_fail_open",
+        "test_memory_uses_cgroup_current_limit_and_oom_events",
+        "test_dispatch_adds_diagnostics_only_for_literal_true",
+        "test_cleanup_failure_is_redacted_and_keeps_business_exit",
+        "test_stale_process_or_group_identity_cannot_receive_cleanup",
+        "test_partial_tracer_start_failure_still_reaps_real_process",
+        "test_console_failure_and_partial_writes_preserve_exit",
+        "test_linux_signal_sender_and_term_join_entire_business_tree",
+        "test_linux_sudo_observer_detaches_without_signalling_worker"
+      ]
+    }
+  },
+  "retired": [
+    "tools/tests/StrataLint.ScriptTests/Fixtures/cache_fixture.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/cache_publication_contract.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/cache_snapshot_contract.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/lean_input_contract.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/pr_cache_contract.py",
+    "tools/scripts/worktree/lean_ci_cache_scope.py",
+    "tools/scripts/agent/contribution_queue.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/contribution_queue_contract.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/judge_producer_contract.py",
+    "tools/tests/StrataLint.WorkflowScript.Tests/Fixtures/cache_material_contract.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/build_work_contract.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/lean_release_legacy.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/lean_release_verification.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/lean_seed_contract.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/lean_seed_transport.py",
+    "tools/tests/StrataLint.ScriptTests/Fixtures/lean_seed_transport_fake.py",
+    "tools/tests/StrataLint.LeanCacheScript.Tests/Fixtures/lean_build_lock_contract.py",
+    "tools/tests/StrataLint.ReportSupervisor.Tests/Fixtures/runner_diagnostics_contract.py"
+  ],
+  "queue_profiles": {
+    "Meta/contribution-queue/mise.toml": "# Source 470b3c5e3db6cd506f840fa5b6a4c5a4e5ebdfbf\n[tools.\"http:chrono-pr\"]\nversion = \"0.1.30-alpha.290\"\nbin = \"chrono-pr\"\n\n[tools.\"http:chrono-pr\".platforms.linux-x64]\nurl = \"https://github.com/chrono-harness/chrono-harness-pr/releases/download/v0.1.30-alpha.290/chrono-pr-linux-x86_64\"\nchecksum = \"sha256:079edad47c1624ba40eb75e423511007d9226036344eef5cc2d0f80369a54a4d\"\n\n[tools.\"http:chrono-pr\".platforms.macos-arm64]\nurl = \"https://github.com/chrono-harness/chrono-harness-pr/releases/download/v0.1.30-alpha.290/chrono-pr-macos-aarch64\"\nchecksum = \"sha256:5d139a52263c1fe73d69503a3721e6b00381fc91a3be5293fe1278f52db2cbaa\"\n",
+    "Meta/contribution-queue/source/mise.toml": "# Source 470b3c5e3db6cd506f840fa5b6a4c5a4e5ebdfbf\n[tools.\"cargo:chrono-harness/chrono-harness-pr\"]\nversion = \"rev:470b3c5e3db6cd506f840fa5b6a4c5a4e5ebdfbf\"\ncrate = \"chrono-pr\"\nbin = \"chrono-pr\"\nlocked = \"true\"\n",
+    "Meta/contribution-queue-contract/mise.toml": "# Source 1b454bf224f50291053f8d38afabeb7b9d506557\n[tools.\"http:chrono-pr-queue-contract\"]\nversion = \"1b454bf224f50291053f8d38afabeb7b9d506557\"\nurl = \"https://github.com/chrono-harness/chrono-harness-pr/archive/1b454bf224f50291053f8d38afabeb7b9d506557.tar.gz\"\nchecksum = \"sha256:c060e462a13e35b47975c4cad41004c38dee6b280c040ec19cda9b174d3a90fe\"\nstrip_components = 1\n\n[settings.task]\nrun_auto_install = false\n\n[tasks.verify]\ndescription = \"Run the offline contribution queue contract against the installed chrono-pr\"\nenv = { CHRONO_PR_PROFILE = \"{{config_root}}/../contribution-queue\" }\nrun = '''\nset -eu\nmise install http:chrono-pr-queue-contract\nfixture=$(mise where http:chrono-pr-queue-contract)\ncase \"$(uname -s)/$(uname -m)\" in\n  Darwin/arm64|Linux/x86_64) profile=\"$CHRONO_PR_PROFILE\"; tool=http:chrono-pr ;;\n  *) profile=\"$CHRONO_PR_PROFILE/source\"; tool=cargo:chrono-harness/chrono-harness-pr ;;\nesac\ntest -f \"$profile/mise.toml\" || { echo \"Missing contribution queue component profile\" >&2; exit 2; }\nmise --quiet -C \"$profile\" exec \"$tool\" -- sh -c 'exec python3 -I -B \"$1\" \"$(command -v chrono-pr)\"' sh \"$fixture/crates/pr/tests/contribution_queue_contract/contract.py\"\n'''\n"
+  }
+}
