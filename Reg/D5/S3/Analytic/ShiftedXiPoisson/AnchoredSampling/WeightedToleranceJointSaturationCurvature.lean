@@ -2,7 +2,7 @@ import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceJointSa
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! Dependent observations of the original cost in the joint curvature limit. -/
+/-! Dependent observations of the original cost in the joint curvature factorization. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -45,15 +45,15 @@ private def arena : Arena where
       Tendsto t atTop (𝓝 0) →
       let v := fun n => criticalParameter (t n)
       let δ := fun n => 1 - η n ^ 3 * threshold (v n)
-      (∀ n, δ n ≠ 0) → Tendsto δ atTop (𝓝 0) →
+      Tendsto δ atTop (𝓝 0) →
       ∀ (opt : ℕ → ℝ → ℝ × ℝ),
         (∀ n, ∀ r ∈ Ioo 0 1,
           opt n r ∈ legalRatios ∧ IsMinOn (cost (t n) (η n) r) legalRatios (opt n r)) →
         let m := fun n r => cost (t n) (η n) r (opt n r)
-        Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * v n ^ 7 * δ n ^ 2)) atTop
-          (𝓝 (8 / 27)) ∧
-        Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * t n ^ ((7 : ℝ) / 2) * δ n ^ 2))
-          atTop (𝓝 (1 / 432))
+        ∃ vCoeff tCoeff : ℕ → ℝ,
+          Tendsto vCoeff atTop (𝓝 (8 / 27)) ∧ Tendsto tCoeff atTop (𝓝 (1 / 432)) ∧
+          ∀ᶠ n in atTop, -deriv (deriv (m n)) (p n) = γ * v n ^ 7 * δ n ^ 2 * vCoeff n ∧
+            -deriv (deriv (m n)) (p n) = γ * t n ^ ((7 : ℝ) / 2) * δ n ^ 2 * tCoeff n
 
 private theorem attained_selection (t : ℝ) (ht : t ∈ Ioc 0 1) :
     ∃ opt : ℝ → ℝ → ℝ × ℝ, ∀ η ∈ Ioc 0 1, ∀ r ∈ Ioo 0 1,
@@ -127,10 +127,16 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
     refine ⟨(hopt n (η n) (hη n) r hr).1, fun _ _ => ?_⟩
     change (0 : ℝ) ≤ 0
     exact le_rfl
-  have he := (h zero_lt_one t η (fun _ => 1 / 2) ht hη (fun _ => by norm_num)
-    htlim hδ hδlim select hmin).1
+  obtain ⟨vCoeff, _, hvCoeff, _, he⟩ := h zero_lt_one t η (fun _ => 1 / 2) ht hη
+    (fun _ => by norm_num) htlim hδlim select hmin
   have hz : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 (8 / 27)) := by
-    simpa [zeroReadout, realize] using he
+    refine hvCoeff.congr' ?_
+    filter_upwards [he] with n hn
+    have hv := (WeightedToleranceCrossover.critical_parameter (ht n)).1.ne'
+    have hn' : criticalParameter (t n) ^ 7 *
+        (1 - η n ^ 3 * threshold (criticalParameter (t n))) ^ 2 * vCoeff n = 0 := by
+      simpa [zeroReadout, realize] using hn.1.symm
+    exact (mul_eq_zero.mp hn').resolve_left (mul_ne_zero (pow_ne_zero _ hv) (pow_ne_zero _ (hδ n)))
   have := tendsto_nhds_unique hz tendsto_const_nhds
   norm_num at this
 

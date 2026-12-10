@@ -4,7 +4,7 @@
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: [mathlib/module/Mathlib.Analysis.Calculus.Deriv.MeanValue]
    utility: none
-   digest: Exact joint limit of the attained share curvature near saturation. -/
+   digest: Exact joint factorization of the attained share curvature near saturation. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceNearSharp
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceSaturationCurvatureRate
@@ -289,10 +289,13 @@ private theorem on_ordered_secant {f f' : ℝ → ℝ} {a b : ℝ} (hab : a < b)
     (fun u hu => hf u (Ioo_subset_Icc_self hu))
   exact ⟨u, Ioo_subset_Icc_self hu, ((eq_div_iff (sub_ne_zero.mpr hab.ne')).mp he).symm⟩
 
-private theorem on_secant {f f' : ℝ → ℝ} {a b : ℝ} (hab : a ≠ b)
+private theorem on_secant {f f' : ℝ → ℝ} {a b : ℝ}
     (hf : ∀ u ∈ Icc (min a b) (max a b), HasDerivAt f (f' u) u) :
     ∃ u ∈ Icc (min a b) (max a b), f b - f a = f' u * (b - a) := by
-  rcases lt_or_gt_of_ne hab with h | h
+  by_cases he : a = b
+  · subst b
+    exact ⟨a, by simp, by simp⟩
+  rcases lt_or_gt_of_ne he with h | h
   · simpa only [min_eq_left h.le, max_eq_right h.le] using
       on_ordered_secant h (by simpa only [min_eq_left h.le, max_eq_right h.le] using hf)
   · rw [min_eq_right h.le, max_eq_left h.le] at hf ⊢
@@ -322,13 +325,6 @@ private theorem tendsto_segment_ratio {v a b u : ℕ → ℝ}
         (by simpa only [max_eq_right h] using (hu n).2) (hv n).le).trans (le_max_right _ _)
     · exact (div_le_div_of_nonneg_right
         (by simpa only [max_eq_left h] using (hu n).2) (hv n).le).trans (le_max_left _ _)
-
-private theorem normalized_curvature_arithmetic {m q v d slope h : ℝ} {γ : ℝ}
-    (hγ : γ ≠ 0) (hv : v ≠ 0) (hd : d ≠ 0) (hh : h ≠ 0)
-    (hm : -m = q ^ 2 * slope ^ 2 / h) :
-    -m / (γ * v ^ 7 * d ^ 2) = (q / (γ * v ^ 3)) ^ 2 * (slope / d) ^ 2 / (v * h / γ) := by
-  rw [hm]
-  field_simp
 
 private theorem depth_ratio {t x : ℝ} (ht : t ∈ Ioc 0 1) (hx : x ∈ Ioo 0 1) :
     physicalDepth (depth t x) / t = x := by
@@ -424,7 +420,7 @@ private theorem scale_normalization {v t : ℕ → ℝ} (hv : ∀ n, 0 < v n)
     ← Real.rpow_natCast_mul (hv n).le]
   norm_num
 
-/-- The joint small-scale limit of the second share derivative of the attained original cost. -/
+/-- The negative share curvature factors through the squared saturation defect, including at ties. -/
 theorem weighted_anchor_share_joint_saturation_curvature {γ : ℝ} (hγ : 0 < γ) :
     let readCost := fun input : ℝ × (ℝ × (ℝ × (ℝ × ℝ))) =>
       allocationCost γ input.2.1 input.1 input.2.2.1 input.2.2.2
@@ -434,16 +430,16 @@ theorem weighted_anchor_share_joint_saturation_curvature {γ : ℝ} (hγ : 0 < �
       Tendsto t atTop (𝓝 0) →
       let v := fun n => criticalParameter (t n)
       let δ := fun n => 1 - η n ^ 3 * threshold (v n)
-      (∀ n, δ n ≠ 0) → Tendsto δ atTop (𝓝 0) →
+      Tendsto δ atTop (𝓝 0) →
       ∀ (opt : ℕ → ℝ → ℝ × ℝ),
         (∀ n, ∀ r ∈ Ioo 0 1,
           opt n r ∈ legalRatios ∧ IsMinOn (cost (t n) (η n) r) legalRatios (opt n r)) →
         let m := fun n r => cost (t n) (η n) r (opt n r)
-        Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * v n ^ 7 * δ n ^ 2)) atTop
-          (𝓝 (8 / 27)) ∧
-        Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * t n ^ ((7 : ℝ) / 2) * δ n ^ 2))
-          atTop (𝓝 (1 / 432)) := by
-  intro readCost cost t η p ht hη hp htlim v δ hδ hδlim opt hopt m
+        ∃ vCoeff tCoeff : ℕ → ℝ,
+          Tendsto vCoeff atTop (𝓝 (8 / 27)) ∧ Tendsto tCoeff atTop (𝓝 (1 / 432)) ∧
+          ∀ᶠ n in atTop, -deriv (deriv (m n)) (p n) = γ * v n ^ 7 * δ n ^ 2 * vCoeff n ∧
+            -deriv (deriv (m n)) (p n) = γ * t n ^ ((7 : ℝ) / 2) * δ n ^ 2 * tCoeff n := by
+  intro readCost cost t η p ht hη hp htlim v δ hδlim opt hopt m
   let x := fun n => (opt n (p n)).1
   let c := fun n => critical (t n)
   let q := fun n => γ * η n ^ 3
@@ -504,22 +500,13 @@ theorem weighted_anchor_share_joint_saturation_curvature {γ : ℝ} (hγ : 0 < �
   have hcrit n : endpointDeriv γ (q n) (t n) (p n) (c n) = C n * δ n :=
     critical_endpoint_gradient (ht n)
   have hdisc n : discountDeriv (t n) (c n) = 0 := (sign_discount (ht n) (hc n)).2.1.mpr rfl
-  have hne n : c n ≠ x n := by
-    intro heq
-    have hC : 0 < C n := by
-      have ht' : 0 < 8 - 2 * t n := by linarith [(ht n).2]
-      have hv' : 0 < 1 - v n ^ 2 := by linarith [(critical_parameter (ht n)).2.1]
-      have hc' := sub_pos.mpr (hc n).2
-      dsimp [C]
-      positivity
-    exact (mul_ne_zero hC.ne' (hδ n)) ((hcrit n).symm.trans (heq ▸ hstat n))
   have hseg (n : ℕ) {u : ℝ} (hu : u ∈ Icc (min (c n) (x n)) (max (c n) (x n))) :
       u ∈ Ioo (0 : ℝ) 1 :=
     ⟨(lt_min (hc n).1 (hx n).1).trans_le hu.1,
       hu.2.trans_lt (max_lt (hc n).2 (hx n).2)⟩
-  choose y hy hsec using fun n => on_secant (hne n)
+  choose y hy hsec using fun n => on_secant
     (fun u hu => endpoint_second (γ := γ) (q := q n) (p := p n) (ht n) (hseg n hu))
-  choose z hz hdsec using fun n => on_secant (hne n)
+  choose z hz hdsec using fun n => on_secant
     (fun u hu => discount_second (t := t n) (hseg n hu))
   have hyv := tendsto_segment_ratio hvpos hcv hxv hy
   have hzv := tendsto_segment_ratio hvpos hcv hxv hz
@@ -528,46 +515,59 @@ theorem weighted_anchor_share_joint_saturation_curvature {γ : ℝ} (hγ : 0 < �
   have hDz := (normalized_hessians hγ hvpos (fun n => hseg n (hz n)) ht hp'
     hv htlim hzv htv hqv).2
   have hHx := (normalized_hessians hγ hvpos hx ht hp' hv htlim hxv htv hqv).1
-  have hdiff : Tendsto (fun n => (x n - c n) / (v n * δ n)) atTop (𝓝 (-1 / 3)) := by
+  let displacementCoeff := fun n => -(C n / γ) / (v n * H n (y n) / γ)
+  let discountCoeff := fun n => v n * D n (z n) * displacementCoeff n
+  let vCoeff := fun n =>
+    (q n / (γ * v n ^ 3)) ^ 2 * (discountCoeff n) ^ 2 / (v n * H n (x n) / γ)
+  let tCoeff := fun n => vCoeff n * (v n ^ 7 / t n ^ ((7 : ℝ) / 2))
+  have hDisplacement : Tendsto displacementCoeff atTop (𝓝 (-1 / 3)) := by
     have h := hClim.neg.div hHy (by norm_num)
-    rw [show -(8 : ℝ) / 24 = -1 / 3 by norm_num] at h
-    refine h.congr' ?_
-    filter_upwards [hHy.eventually_ne (by norm_num : (24 : ℝ) ≠ 0)] with n hn
-    have he := hsec n
-    rw [hstat n, hcrit n, zero_sub] at he
-    change -(C n * δ n) = H n (y n) * (x n - c n) at he
-    have hH : H n (y n) ≠ 0 := by
-      intro hz
-      apply hn
-      change v n * H n (y n) / γ = 0
-      rw [hz, mul_zero, zero_div]
-    change -(C n / γ) / (v n * H n (y n) / γ) = (x n - c n) / (v n * δ n)
-    rw [neg_div, div_div_div_cancel_right₀ hγ.ne', ← neg_div]
-    apply (div_eq_div_iff (mul_ne_zero (hvpos n).ne' hH) (mul_ne_zero (hvpos n).ne' (hδ n))).2
-    linear_combination v n * he
-  have hslope : Tendsto (fun n => discountDeriv (t n) (x n) / δ n) atTop (𝓝 (-16 / 3)) := by
-    have h := hDz.mul hdiff
-    rw [show (16 : ℝ) * (-1 / 3) = -16 / 3 by norm_num] at h
-    refine h.congr fun n => ?_
-    have he := hdsec n
-    rw [hdisc n, sub_zero] at he
-    rw [he]
-    change v n * D n (z n) * ((x n - c n) / (v n * δ n)) = D n (z n) * (x n - c n) / δ n
-    field_simp [(hvpos n).ne', hδ n]
-  have huv : Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * v n ^ 7 * δ n ^ 2))
-      atTop (𝓝 (8 / 27)) := by
-    have h := ((hqv.pow 2).mul (hslope.pow 2)).div hHx (by norm_num)
-    rw [show (1 / 2 : ℝ) ^ 2 * (-16 / 3) ^ 2 / 24 = 8 / 27 by norm_num] at h
-    apply h.congr
-    intro n
-    obtain ⟨hH, hm⟩ := curvature_in_ratio hγ (hη n) (ht n) (hp n) (hopt n) (hstat n)
-    exact (normalized_curvature_arithmetic hγ.ne' (hvpos n).ne' (hδ n) hH.ne' hm).symm
-  refine ⟨huv, ?_⟩
-  have htpos n := (ht n).1
-  have h := huv.mul (scale_normalization hvpos htpos htv)
-  rw [show (8 / 27 : ℝ) * (1 / 128) = 1 / 432 by norm_num] at h
-  refine h.congr fun n => ?_
-  field_simp [hγ.ne', (hvpos n).ne', hδ n, (Real.rpow_pos_of_pos (htpos n) _).ne']
+    convert h using 1
+    norm_num [displacementCoeff]
+  have hDiscount : Tendsto discountCoeff atTop (𝓝 (-16 / 3)) := by
+    have h := hDz.mul hDisplacement
+    convert h using 1
+    norm_num [discountCoeff]
+  have hV : Tendsto vCoeff atTop (𝓝 (8 / 27)) := by
+    have h := ((hqv.pow 2).mul (hDiscount.pow 2)).div hHx (by norm_num)
+    convert h using 1
+    norm_num [vCoeff]
+  have hT : Tendsto tCoeff atTop (𝓝 (1 / 432)) := by
+    have h := hV.mul (scale_normalization hvpos (fun n => (ht n).1) htv)
+    convert h using 1
+    norm_num [tCoeff]
+  refine ⟨vCoeff, tCoeff, hV, hT, ?_⟩
+  filter_upwards [hHy.eventually_ne (by norm_num : (24 : ℝ) ≠ 0)] with n hn
+  have hH : H n (y n) ≠ 0 := by
+    intro hz
+    apply hn
+    change v n * H n (y n) / γ = 0
+    rw [hz, mul_zero, zero_div]
+  have he := hsec n
+  rw [hstat n, hcrit n, zero_sub] at he
+  change -(C n * δ n) = H n (y n) * (x n - c n) at he
+  have hdx : x n - c n = v n * δ n * displacementCoeff n := by
+    dsimp only [displacementCoeff]
+    rw [neg_div, div_div_div_cancel_right₀ hγ.ne']
+    rw [← neg_div, ← mul_div_assoc, eq_div_iff (mul_ne_zero (hvpos n).ne' hH)]
+    linear_combination -v n * he
+  have hdiscX : discountDeriv (t n) (x n) = δ n * discountCoeff n := by
+    have hd := hdsec n
+    rw [hdisc n, sub_zero] at hd
+    rw [hd, hdx]
+    dsimp only [discountCoeff]
+    ring
+  obtain ⟨hpos, hm⟩ := curvature_in_ratio hγ (hη n) (ht n) (hp n) (hopt n) (hstat n)
+  change 0 < H n (x n) at hpos
+  change -deriv (deriv (m n)) (p n) = q n ^ 2 * discountDeriv (t n) (x n) ^ 2 / H n (x n) at hm
+  have hfact : -deriv (deriv (m n)) (p n) = γ * v n ^ 7 * δ n ^ 2 * vCoeff n := by
+    rw [hm, hdiscX]
+    dsimp only [vCoeff]
+    field_simp [hγ.ne', (hvpos n).ne', hpos.ne']
+  refine ⟨hfact, ?_⟩
+  rw [hfact]
+  dsimp only [tCoeff]
+  field_simp [(Real.rpow_pos_of_pos (ht n).1 _).ne']
 
 end
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceJointSaturationCurvature
