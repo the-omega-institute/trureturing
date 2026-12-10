@@ -154,21 +154,21 @@ private theorem sq_le_short_arc_cos_gap {u : ℝ} (hu : 0 ≤ u)
 /-- A disk bound for an even holomorphic continuation of the smooth error implies
 the quadratic estimate needed for the short angular arc. -/
 private theorem abs_normalizedBetaSmoothError_sub_endpoint_le_of_disk
-    {t u : ℝ} (_ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 65 ≤ k)
+    {t u : ℝ} (_ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 59 ≤ k) {M₀ : ℝ} (hM₀ : 0 < M₀)
     (hu : 0 < u) (hu' : u ≤ 9/10)
     {p C : ℝ} (hp : p < 1) (huSq : u^2 ≤ p) (hC : 1 + (C*p)^2/4 ≤ C) (hC0 : 0 ≤ C)
     {F : ℂ → ℂ} (hF : DifferentiableOn ℂ F (Metric.ball 0 1))
     (hEven : Function.Even F)
-    (hBound : ∀ z ∈ Metric.ball (0 : ℂ) 1, ‖F z‖ < (413 / 200) * ((1 - t) / (k : ℝ)))
+    (hBound : ∀ z ∈ Metric.ball (0 : ℂ) 1, ‖F z‖ < (M₀) * ((1 - t) / (k : ℝ)))
     (hZero : F 0 = (normalizedBetaSmoothErrorAtZero t k : ℂ))
     (hReal : F (u : ℂ) = ((normalizedBetaSmoothCorrelation t k u -
       betaD t k * limitingCorrelationIntegral t (-Real.cos u) : ℝ) : ℂ)) :
     |normalizedBetaSmoothCorrelation t k u -
       betaD t k * limitingCorrelationIntegral t (-Real.cos u) -
         normalizedBetaSmoothErrorAtZero t k| ≤
-      (C * (215/100) * (413/200)) * ((1 - t) / (k : ℝ)) * (1 - Real.cos u) := by
+      (C * (215/100) * (M₀)) * ((1 - t) / (k : ℝ)) * (1 - Real.cos u) := by
   let e := (1 - t) / (k : ℝ)
-  let M := (413 / 200) * e
+  let M := (M₀) * e
   have he : 0 < e := div_pos (sub_pos.mpr ht₁) (Nat.cast_pos.mpr (by omega))
   have hM : 0 < M := by dsimp [M]; positivity
   let f (z : ℂ) := F z / (M : ℂ)
@@ -186,7 +186,7 @@ private theorem abs_normalizedBetaSmoothError_sub_endpoint_le_of_disk
   simp only [f, ← sub_div, hZero, hReal, ← ofReal_sub, norm_div, norm_real, Real.norm_eq_abs,
     abs_of_nonneg hM.le, abs_of_nonneg hu.le] at hs
   have h := (div_le_iff₀ hM).mp hs
-  change _ ≤ (C * (215/100) * (413/200)) * e * (1 - Real.cos u)
+  change _ ≤ (C * (215/100) * (M₀)) * e * (1 - Real.cos u)
   calc
     _ ≤ C * u ^ 2 * M := h
     _ ≤ C * ((215 / 100) * (1 - Real.cos u)) * M := by
@@ -733,7 +733,7 @@ private theorem norm_smooth_kernel_error_le_affine {t R b : ℝ} (ht : 0 < t)
     _ ≤ _ := by rw [mul_div_assoc]; gcongr
 
 private theorem norm_disk_centered_numerator {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 65 ≤ k) {z : ℂ} (hz : ‖z‖ ≤ 1)
+    {T₀ : ℝ} (hT₀ : t ≤ T₀) {k : ℕ} (hk : 59 ≤ k) {z : ℂ} (hz : ‖z‖ ≤ 1)
     {R S b c : ℝ} (hR : ‖complexBetaAngle z‖ ≤ R) (hS : ‖complexBetaAngle (-z)‖ ≤ S)
     (hb : 0 ≤ b) (hc : 0 ≤ c)
     (hsmall : ‖complexBetaAngle z‖ ≤ 1 ∨ ‖complexBetaAngle (-z)‖ ≤ 1) :
@@ -743,7 +743,7 @@ private theorem norm_disk_centered_numerator {t : ℝ} (ht : 0 < t) (ht₁ : t <
     let D := (7 / 6) * S / (1 + c) ^ 2
     let coeff := (t : ℂ) * (betaD t k : ℂ) * ((betaD t k : ℂ) - 1)
     ‖complexErrorNumerator t k z - coeff * (1 / 2)‖ ≤
-      (R * (A / 2 + B / 3) + (A + B / 2) * (33 / 65) + (C / 2 + D / 6) + 73 / 100) *
+      (R * (A / 2 + B / 3) + T₀ * ((A + B / 2) * (30 / 59) + (C / 2 + D / 6)) + (73 / 100) * T₀^2) *
         ((1 - t) / (k : ℝ)) := by
   let A := (7 / 6) * b ^ 2 / (1 + b) ^ 2
   let B := (7 / 6) * R / (1 + b) ^ 2
@@ -763,11 +763,11 @@ private theorem norm_disk_centered_numerator {t : ℝ} (ht : 0 < t) (ht₁ : t <
   have hr := complexBetaAngle_disk_geometry hz
   have hq := complexBetaAngle_disk_geometry (z := -z) (by rwa [norm_neg])
   have hk₀ : 0 < k := by omega
-  have hkR : (65 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkR : (59 : ℝ) ≤ k := by exact_mod_cast hk
   have hR₀ : 0 ≤ R := (norm_nonneg _).trans hR
   have hS₀ : 0 ≤ S := (norm_nonneg _).trans hS
   have he : 0 < e := by dsimp [e]; positivity
-  have heSmall : e ≤ 1 / 65 := by
+  have heSmall : e ≤ 1 / 59 := by
     unfold e
     exact (div_le_iff₀ (by positivity)).mpr (by linarith)
   have hηR (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) :
@@ -782,7 +782,7 @@ private theorem norm_disk_centered_numerator {t : ℝ} (ht : 0 < t) (ht₁ : t <
     convert h using 1
     unfold C D e
     ring
-  have hG (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : ‖g ((s : ℂ) * q)‖ ≤ 66 / 65 := by
+  have hG (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : ‖g ((s : ℂ) * q)‖ ≤ 60 / 59 := by
     have hq₀ : 0 ≤ q.re := (by positivity : 0 ≤ ‖q‖ / 2).trans hq.2
     exact (norm_normalizedBetaG_le_one_add_eps ht ht₁ hk₀
       (radial_re_nonneg hq₀ hs.1)).trans (by linarith)
@@ -813,8 +813,8 @@ private theorem norm_disk_centered_numerator {t : ℝ} (ht : 0 < t) (ht₁ : t <
       intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
       integral_one_sub_unit, integral_one_sub_mul_id] at h
     exact h.trans_eq (by ring)
-  have hWg : ‖W g‖ ≤ 33 / 65 := by
-    have h := norm_radial_moment_le (w := fun s => 1 - s) (B := fun _ => 66 / 65)
+  have hWg : ‖W g‖ ≤ 30 / 59 := by
+    have h := norm_radial_moment_le (w := fun s => 1 - s) (B := fun _ => 60 / 59)
       (continuous_const.sub continuous_id) continuous_const (fun _ hs => sub_nonneg.mpr hs.2) hG
     rw [intervalIntegral.integral_mul_const, integral_one_sub_unit] at h
     simp only [ofReal_sub, ofReal_one] at h
@@ -834,27 +834,28 @@ private theorem norm_disk_centered_numerator {t : ℝ} (ht : 0 < t) (ht₁ : t <
     exact h.trans_eq (by ring)
   have hL := norm_limiting_product_disk ht₁ hr.1 hr.2 hq.1 hq.2 hsmall
   have hJL : ‖J L‖ ≤ 1 := hL.1
-  have htN : ‖(t : ℂ)‖ ≤ 1 := by rw [norm_real, Real.norm_of_nonneg ht.le]; exact ht₁.le
+  have hTnonneg : 0 ≤ T₀ := ht.le.trans hT₀
+  have htN : ‖(t : ℂ)‖ ≤ T₀ := by rw [norm_real, Real.norm_of_nonneg ht.le]; exact hT₀
   have hdN : ‖d‖ ≤ 1 := by
     dsimp only [d]
     rw [norm_real, Real.norm_of_nonneg (by unfold betaD; positivity)]
     exact (beta_normalizer_bounds t ht ht₁ k).2.1.le
-  have hCoeff : ‖coeff‖ ≤ 1 / (k : ℝ) := betaD_sub_one_bound ht ht₁ hk₀
+  have hCoeff : ‖coeff‖ ≤ T₀^2 / (k : ℝ) := betaD_sub_one_bound_tsq ht ht₁ hT₀ hk₀
   have hA : ‖r * T η‖ ≤ R * (A / 2 + B / 3) * e := by
     rw [norm_mul]
     exact (mul_le_mul hR hTη (norm_nonneg _) hR₀).trans_eq (by ring)
   have hB : ‖(t : ℂ) * (J η * W g + d * J L * W η)‖ ≤
-      ((A + B / 2) * (33 / 65) + (C / 2 + D / 6)) * e := by
+      T₀ * ((A + B / 2) * (30 / 59) + (C / 2 + D / 6)) * e := by
     rw [norm_mul]
-    refine (mul_le_of_le_one_left (norm_nonneg _) htN).trans ((norm_add_le _ _).trans ?_)
+    refine (mul_le_mul htN (norm_add_le _ _) (norm_nonneg _) (ht.le.trans hT₀)).trans ?_
     simp only [norm_mul]
     calc
-      _ ≤ (e * (A + B / 2)) * (33 / 65) + 1 * 1 * (e * (C / 2 + D / 6)) := by gcongr
+      _ ≤ T₀ * ((e * (A + B / 2)) * (30 / 59) + 1 * 1 * (e * (C / 2 + D / 6))) := by gcongr
       _ = _ := by ring
-  have hC : ‖coeff * (J L * W L - 1 / 2)‖ ≤ (73 / 100) * e := by
+  have hC : ‖coeff * (J L * W L - 1 / 2)‖ ≤ (73 / 100) * T₀^2 * e := by
     rw [norm_mul]
     calc
-      _ ≤ (1 / (k : ℝ)) * ((73 / 100) * (1 - t)) :=
+      _ ≤ (T₀^2 / (k : ℝ)) * ((73 / 100) * (1 - t)) :=
         mul_le_mul hCoeff hL.2.2 (norm_nonneg _) (by positivity)
       _ = _ := by unfold e; ring
   have hEq : complexErrorNumerator t k z - coeff * (1 / 2) =
@@ -862,14 +863,14 @@ private theorem norm_disk_centered_numerator {t : ℝ} (ht : 0 < t) (ht₁ : t <
     simp only [complexErrorNumerator, r, q, J, W, T, η, L, d, coeff, g]
     ring
   change ‖complexErrorNumerator t k z - coeff * (1 / 2)‖ ≤
-    (R * (A / 2 + B / 3) + (A + B / 2) * (33 / 65) + (C / 2 + D / 6) + 73 / 100) * e
+    (R * (A / 2 + B / 3) + T₀ * ((A + B / 2) * (30 / 59) + (C / 2 + D / 6)) + (73 / 100) * T₀^2) * e
   rw [hEq]
   exact ((norm_add_le _ _).trans
     (add_le_add ((norm_add_le _ _).trans (add_le_add hA hB)) hC)).trans_eq (by ring)
 
-private theorem norm_complexSmoothError_on_unit_sphere {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ}
-    (hk : 65 ≤ k) {z : ℂ} (hz : ‖z‖ = 1) :
-    ‖complexSmoothError t k z‖ ≤ (2064 / 1000) * ((1 - t) / (k : ℝ)) := by
+private theorem norm_complexSmoothError_on_unit_sphere_of_bound {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) (low : Bool) (hT : t ≤ if low then 17 / 20 else 1) {k : ℕ}
+    (hk : 59 ≤ k) {z : ℂ} (hz : ‖z‖ = 1) :
+    ‖complexSmoothError t k z‖ ≤ (if low then 174 / 100 else 2064 / 1000) * ((1 - t) / (k : ℝ)) := by
   let e := (1 - t)/(k : ℝ)
   let N := complexErrorNumerator t k
   let C := (t : ℂ) * (betaD t k : ℂ) * ((betaD t k : ℂ) - 1) * (1 / 2)
@@ -877,7 +878,7 @@ private theorem norm_complexSmoothError_on_unit_sphere {t : ℝ} (ht : 0 < t) (h
   have hnorm (w : ℂ) : ‖complexBetaAngle w‖ = Real.exp w.im := by
     rw [complexBetaAngle, norm_exp]; simp [mul_re]
   have hsum (w : ℂ) (hw : ‖w‖ = 1) (hwi : 0 ≤ w.im) :
-      ‖N w-C‖ + ‖N (-w)-C‖ ≤ 2 * (2064/1000 * (82/100)) * e := by
+      ‖N w-C‖ + ‖N (-w)-C‖ ≤ 2 * ((if low then 174/100 else 2064/1000) * (82/100)) * e := by
     let r := ‖complexBetaAngle w‖
     let s := ‖complexBetaAngle (-w)‖
     have hs : s ≤ 1 := by
@@ -890,16 +891,16 @@ private theorem norm_complexSmoothError_on_unit_sphere {t : ℝ} (ht : 0 < t) (h
       exact ((Real.exp_le_exp.mpr ((im_le_norm w).trans hw.le)).trans Real.exp_one_lt_d9.le).trans (by norm_num)
     have hbound (R S : ℝ) (hR : r ≤ R) (hS : s ≤ S) (hR0 : 0 ≤ R) (hS0 : 0 ≤ S) :=
       And.intro
-        (norm_disk_centered_numerator ht ht₁ hk hw.le hR hS
+        (norm_disk_centered_numerator ht ht₁ hT hk hw.le hR hS
            (b := R/2) (c := S/2) (by positivity) (by positivity) (.inr hs))
-        (norm_disk_centered_numerator ht ht₁ hk (z := -w) (by rw [norm_neg, hw]) hS
+        (norm_disk_centered_numerator ht ht₁ hT hk (z := -w) (by rw [norm_neg, hw]) hS
            (by simpa only [neg_neg] using hR) (b := S/2) (c := R/2) (by positivity) (by positivity) (.inl hs))
     by_cases h₁ : r ≤ 8/5
     · obtain ⟨ha,hb⟩ := hbound (8/5) 1 h₁ hs (by norm_num) (by norm_num)
       dsimp only at ha hb
       change ‖N w - C‖ ≤ _ at ha
       change ‖N (-w) - C‖ ≤ _ at hb
-      linarith only [ha,hb,he]
+      cases low <;> simp only [Bool.false_eq_true, ↓reduceIte] at ha hb ⊢ <;> linarith only [ha,hb,he]
     have hs₁ : s ≤ 5/8 := by
       nlinarith only [mul_le_mul_of_nonneg_right (le_of_not_ge h₁) hs0, hrs]
     by_cases h₂ : r ≤ 23/10
@@ -907,44 +908,90 @@ private theorem norm_complexSmoothError_on_unit_sphere {t : ℝ} (ht : 0 < t) (h
       dsimp only at ha hb
       change ‖N w - C‖ ≤ _ at ha
       change ‖N (-w) - C‖ ≤ _ at hb
-      linarith only [ha,hb,he]
+      cases low <;> simp only [Bool.false_eq_true, ↓reduceIte] at ha hb ⊢ <;> linarith only [ha,hb,he]
     have hs₂ : s ≤ 10/23 := by
       nlinarith only [mul_le_mul_of_nonneg_right (le_of_not_ge h₂) hs0, hrs]
     obtain ⟨ha,hb⟩ := hbound (68/25) (10/23) hbig hs₂ (by norm_num) (by norm_num)
     dsimp only at ha hb
     change ‖N w - C‖ ≤ _ at ha
     change ‖N (-w) - C‖ ≤ _ at hb
-    linarith only [ha,hb,he]
-  have hN : ‖N z - C‖ + ‖N (-z) - C‖ ≤ 2 * (2064/1000 * (82/100)) * e := by
+    cases low <;> simp only [Bool.false_eq_true, ↓reduceIte] at ha hb ⊢ <;> linarith only [ha,hb,he]
+  have hN : ‖N z - C‖ + ‖N (-z) - C‖ ≤ 2 * ((if low then 174/100 else 2064/1000) * (82/100)) * e := by
     rcases le_total 0 z.im with h|h
     · exact hsum z hz h
     · simpa only [neg_neg, add_comm] using hsum (-z) (by simpa using hz) (by simpa using h)
   have hz' : z ≠ 0 := by intro hz'; simp [hz'] at hz
   have hsin := norm_sin_ge_on_unit_sphere hz
-  have hNum : ‖oddErrorNumerator t k z‖ ≤ (2064/1000 * (82/100)) * e := by
+  have hNum : ‖oddErrorNumerator t k z‖ ≤ ((if low then 174/100 else 2064/1000) * (82/100)) * e := by
     unfold oddErrorNumerator
     change ‖I / 2 * (N z - N (-z))‖ ≤ _
     have hHalf : ‖I / (2 : ℂ)‖ = (1 / 2 : ℝ) := by rw [norm_div, norm_I]; norm_num
     rw [show N z - N (-z) = (N z - C) - (N (-z) - C) by ring, norm_mul, hHalf]
     exact (mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans hN) (by norm_num)).trans_eq (by ring)
   rw [complexSmoothError_eq_quotient t k hz', norm_div, div_le_iff₀ (by linarith)]
-  change _ ≤ (2064/1000) * e * ‖sin z‖
-  nlinarith only [hNum, mul_le_mul_of_nonneg_right hsin he.le]
+  change _ ≤ ((if low then 174/100 else 2064/1000)) * e * ‖sin z‖
+  cases low <;> simp only [Bool.false_eq_true, ↓reduceIte] at hNum ⊢ <;>
+    nlinarith only [hNum, mul_le_mul_of_nonneg_right hsin he.le]
 
-private theorem norm_complexSmoothError_lt {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 65 ≤ k) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
-    ‖complexSmoothError t k z‖ < (413 / 200) * ((1 - t) / (k : ℝ)) := by
+private theorem norm_complexSmoothError_on_unit_sphere_low {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) (hT : t ≤ 17 / 20) {k : ℕ}
+    (hk : 59 ≤ k) {z : ℂ} (hz : ‖z‖ = 1) :
+    ‖complexSmoothError t k z‖ ≤ (174 / 100) * ((1 - t) / (k : ℝ)) := by
+  simpa using norm_complexSmoothError_on_unit_sphere_of_bound ht ht₁ true hT hk hz
+
+private theorem norm_complexSmoothError_on_unit_sphere_all {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) (hT : t ≤ 1) {k : ℕ}
+    (hk : 59 ≤ k) {z : ℂ} (hz : ‖z‖ = 1) :
+    ‖complexSmoothError t k z‖ ≤ (2064 / 1000) * ((1 - t) / (k : ℝ)) := by
+  simpa using norm_complexSmoothError_on_unit_sphere_of_bound ht ht₁ false hT hk hz
+
+private theorem norm_complexSmoothError_lt_of_sphere {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {B M : ℝ} (hBM : B < M)
+    {k : ℕ} (hk : 59 ≤ k)
+    (hSphere : ∀ w : ℂ, ‖w‖ = 1 → ‖complexSmoothError t k w‖ ≤ B * ((1 - t) / (k : ℝ)))
+    {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
+    ‖complexSmoothError t k z‖ < M * ((1 - t) / (k : ℝ)) := by
   have hk₀ : 0 < k := by omega
   have hπ : 1 < Real.pi / 2 := by linarith [Real.pi_gt_three]
   have hd := (complexSmoothError_differentiableOn ht ht₁ hk₀).mono
     (Metric.closedBall_subset_ball (x := (0 : ℂ)) hπ)
   have hm := Complex.norm_le_of_forall_mem_frontier_norm_le Metric.isBounded_ball
     (hd.diffContOnCl_ball subset_rfl)
-    (C := (2064 / 1000) * ((1 - t) / (k : ℝ)))
-    (fun w hw => norm_complexSmoothError_on_unit_sphere ht ht₁ hk (by
+    (C := B * ((1 - t) / (k : ℝ)))
+    (fun w hw => hSphere w (by
       have h := Metric.frontier_ball_subset_sphere hw
       simpa [Metric.mem_sphere] using h)) (subset_closure hz)
-  exact hm.trans_lt (mul_lt_mul_of_pos_right (by norm_num) (by positivity))
+  exact hm.trans_lt (mul_lt_mul_of_pos_right hBM (by positivity))
+
+private theorem norm_complexSmoothError_lt_low {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) (hT : t ≤ 17 / 20)
+    {k : ℕ} (hk : 59 ≤ k) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
+    ‖complexSmoothError t k z‖ < (7 / 4) * ((1 - t) / (k : ℝ)) := by
+  exact norm_complexSmoothError_lt_of_sphere ht ht₁ (by norm_num : (174/100 : ℝ) < 7/4) hk
+    (fun _ h => norm_complexSmoothError_on_unit_sphere_low ht ht₁ hT hk h) hz
+
+private theorem norm_complexSmoothError_lt_all {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) (hT : t ≤ 1)
+    {k : ℕ} (hk : 59 ≤ k) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
+    ‖complexSmoothError t k z‖ < (413 / 200) * ((1 - t) / (k : ℝ)) := by
+  exact norm_complexSmoothError_lt_of_sphere ht ht₁ (by norm_num : (2064/1000 : ℝ) < 413/200) hk
+    (fun _ h => norm_complexSmoothError_on_unit_sphere_all ht ht₁ hT hk h) hz
+
+private theorem smooth_error_sub_endpoint_bound_of_disk_bound
+    {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 59 ≤ k) {M₀ : ℝ} (hM₀ : 0 < M₀)
+    (hu : 0 < u) (hu' : u ≤ 9/10)
+    {p C : ℝ} (hp : p < 1) (huSq : u^2 ≤ p) (hC : 1 + (C*p)^2/4 ≤ C) (hC0 : 0 ≤ C)
+    (hBound : ∀ z ∈ Metric.ball (0 : ℂ) 1, ‖complexSmoothError t k z‖ < M₀ * ((1 - t) / (k : ℝ))) :
+    |normalizedBetaSmoothCorrelation t k u -
+      betaD t k * limitingCorrelationIntegral t (-Real.cos u) -
+        normalizedBetaSmoothErrorAtZero t k| ≤
+      (C * (215/100) * (M₀)) * ((1 - t) / (k : ℝ)) * (1 - Real.cos u) := by
+  have hk₀ : 0 < k := by omega
+  have hπ : 1 < Real.pi / 2 := by linarith [Real.pi_gt_three]
+  have hcos : 0 < Real.cos u :=
+    Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
+  have hsin : Real.sin u ≠ 0 := (Real.sin_pos_of_pos_of_lt_pi hu (by linarith)).ne'
+  exact abs_normalizedBetaSmoothError_sub_endpoint_le_of_disk ht ht₁ hk hM₀ hu hu' hp huSq hC hC0
+    ((complexSmoothError_differentiableOn ht ht₁ hk₀).mono
+      (Metric.ball_subset_ball hπ.le))
+    (complexSmoothError_even t k) hBound
+    (complexSmoothError_zero ht ht₁ hk₀)
+    (complexSmoothError_real ht ht₁ hk₀ hu.ne' hsin hcos)
 
 private theorem smooth_error_sub_endpoint_bound
     {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 65 ≤ k)
@@ -954,17 +1001,9 @@ private theorem smooth_error_sub_endpoint_bound
       betaD t k * limitingCorrelationIntegral t (-Real.cos u) -
         normalizedBetaSmoothErrorAtZero t k| ≤
       (C * (215/100) * (413/200)) * ((1 - t) / (k : ℝ)) * (1 - Real.cos u) := by
-  have hk₀ : 0 < k := by omega
-  have hπ : 1 < Real.pi / 2 := by linarith [Real.pi_gt_three]
-  have hcos : 0 < Real.cos u :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
-  have hsin : Real.sin u ≠ 0 := (Real.sin_pos_of_pos_of_lt_pi hu (by linarith)).ne'
-  exact abs_normalizedBetaSmoothError_sub_endpoint_le_of_disk ht ht₁ hk hu hu' hp huSq hC hC0
-    ((complexSmoothError_differentiableOn ht ht₁ hk₀).mono
-      (Metric.ball_subset_ball hπ.le))
-    (complexSmoothError_even t k) (fun _ hz => norm_complexSmoothError_lt ht ht₁ hk hz)
-    (complexSmoothError_zero ht ht₁ hk₀)
-    (complexSmoothError_real ht ht₁ hk₀ hu.ne' hsin hcos)
+  exact smooth_error_sub_endpoint_bound_of_disk_bound ht ht₁ (by omega : 59 ≤ k)
+    (by norm_num : (0 : ℝ) < 413/200) hu hu' hp huSq hC hC0
+    (fun _ hz => norm_complexSmoothError_lt_all ht ht₁ ht₁.le (by omega : 59 ≤ k) hz)
 
 private theorem smooth_error_sub_endpoint_bound_ge_113
     {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 111 ≤ k)

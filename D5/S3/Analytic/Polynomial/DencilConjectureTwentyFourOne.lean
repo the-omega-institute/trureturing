@@ -25,24 +25,21 @@ import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree53
 import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree55
 import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree57
 import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree59
-import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree61
-import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree63
-import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree65
 
 open Polynomial
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 
-private theorem residual_checked {n : ℕ} (hodd : Odd n) (hlo : 25 < n) (hhi : n < 67) :
+private theorem residual_checked {n : ℕ} (hodd : Odd n) (hlo : 25 < n) (hhi : n < 61) :
     checkEndpointMinimum n 8 = true := by
   obtain ⟨k, hk⟩ := hodd
   have degrees : n = 27 ∨ n = 29 ∨ n = 31 ∨
     n = 33 ∨ n = 35 ∨ n = 37 ∨ n = 39 ∨
     n = 41 ∨ n = 43 ∨ n = 45 ∨ n = 47 ∨
     n = 49 ∨ n = 51 ∨ n = 53 ∨ n = 55 ∨
-    n = 57 ∨ n = 59 ∨ n = 61 ∨ n = 63 ∨ n = 65 := by omega
+    n = 57 ∨ n = 59 := by omega
   rcases degrees with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact degree_27_checked
   · exact degree_29_checked
   · exact degree_31_checked
@@ -60,9 +57,6 @@ private theorem residual_checked {n : ℕ} (hodd : Odd n) (hlo : 25 < n) (hhi : 
   · exact degree_55_checked
   · exact degree_57_checked
   · exact degree_59_checked
-  · exact degree_61_checked
-  · exact degree_63_checked
-  · exact degree_65_checked
 
 /-- Dencil, arXiv:2612.04540v1, Conjecture 24.1, on its full domain. -/
 theorem dencil_conjecture_24_1 :
@@ -75,9 +69,9 @@ theorem dencil_conjecture_24_1 :
   by_cases h25 : n = 25
   · subst n
     exact endpoint_minimum_degree_25 hα hα₂ hx₀ hx₁
-  by_cases hhigh : 67 ≤ n
+  by_cases hhigh : 61 ≤ n
   · exact sub_nonneg.mp
-      (endpoint_minimum_of_odd_degree_ge_67 hodd hhigh hα hα₂ hx₀ hx₁).1
+      (endpoint_minimum_of_odd_degree_ge_61 hodd hhigh hα hα₂ hx₀ hx₁).1
   have hn_gt_25 : 25 < n := by
     obtain ⟨k, hk⟩ := hodd
     omega
