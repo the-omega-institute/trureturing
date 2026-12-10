@@ -76,21 +76,5 @@ internal sealed class ConeAddressCommutantsDocument : IScribeDocumentDefinition
                     + "are orthogonal idempotents. Their two side-multiplicity matrices determine the "
                     + "diagonal and off-diagonal entries of a fixed operator. The two projections have zero "
                     + "cross products, so this correspondence is an algebra equivalence."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("single-meridian-product"),
-                DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.cone_commutant_alg_equiv"),
-                H("Two matrix blocks for one meridian"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The meridian exchanges the two values of one corner bit. The sum and difference of the common diagonal and off-diagonal blocks give four-dimensional sign blocks, and their half-sum and half-difference reconstruct the operator."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("global-orbit-sum-basis"),
-                DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.global_orbit_sum_basis"),
-                H("The eight global orbit sums and their corner product"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For each side matrix unit take the equal-corner identity or the distinct-corner adjacency. Two changes of corner give three returns and two paths to every other corner."))),
                 DescribeRole.Theorem))));
 }
