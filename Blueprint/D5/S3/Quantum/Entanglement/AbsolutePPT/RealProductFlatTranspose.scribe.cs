@@ -1,8 +1,8 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Entanglement;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Entanglement.AbsolutePPT;
 
-internal sealed class RealProductFlatPartialTransposeDocument : IScribeDocumentDefinition
+internal sealed class RealProductFlatTransposeDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Second-factor partial transpose for flat real product readouts.",
@@ -10,7 +10,7 @@ internal sealed class RealProductFlatPartialTransposeDocument : IScribeDocumentD
         Blocks(Describe.Lean(
             DescribeId.Create("real-flat-partial-transpose"),
             DeclarationHandle.Create(
-                "D5/S3/Quantum/Entanglement/RealProductFlatPartialTranspose.partialTranspose_ofReal_flat_gram"),
+                "D5/S3/Quantum/Entanglement/AbsolutePPT/RealProductFlatTranspose.partialTranspose_ofReal_flat_gram"),
             H("The second-factor partial transpose reflects the raw Gram about the identity"),
             StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
             Blocks(

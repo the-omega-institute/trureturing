@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Entanglement/RealProductFlatPartialTranspose
+/- GID: D5/S3/Quantum/Entanglement/AbsolutePPT/RealProductFlatTranspose
    generality: G
-   mirror-B: D5/B/S3/Quantum/Entanglement/RealProductFlatPartialTranspose
+   mirror-B: D5/B/S3/Quantum/Entanglement/AbsolutePPT/RealProductFlatTranspose
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -16,7 +16,7 @@ open Matrix
 open D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector)
 open D5.S3.Quantum.Entanglement.AbsolutePPT.Bipartite (partialTranspose)
 
-namespace D5.S3.Quantum.Entanglement.RealProductFlatPartialTranspose
+namespace D5.S3.Quantum.Entanglement.AbsolutePPT.RealProductFlatTranspose
 
 variable {m n : Type*}
 
@@ -113,4 +113,4 @@ theorem partialTranspose_ofReal_flat_gram [DecidableEq m] [DecidableEq n]
   by_cases hab : a = b <;> simp [Matrix.one_apply, hab]
 
 
-end D5.S3.Quantum.Entanglement.RealProductFlatPartialTranspose
+end D5.S3.Quantum.Entanglement.AbsolutePPT.RealProductFlatTranspose

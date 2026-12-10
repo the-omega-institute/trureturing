@@ -1,4 +1,4 @@
-import D5.S3.Quantum.Entanglement.RealProductFlatPartialTranspose
+import D5.S3.Quantum.Entanglement.AbsolutePPT.RealProductFlatTranspose
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 
@@ -9,12 +9,12 @@ set_option relaxedAutoImplicit false
 
 open Matrix
 
-namespace Reg.D5.S3.Quantum.Entanglement.RealProductFlatPartialTranspose
+namespace Reg.D5.S3.Quantum.Entanglement.AbsolutePPT.RealProductFlatTranspose
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector)
 open _root_.D5.S3.Quantum.Entanglement.AbsolutePPT.Bipartite (partialTranspose)
-open _root_.D5.S3.Quantum.Entanglement.RealProductFlatPartialTranspose
+open _root_.D5.S3.Quantum.Entanglement.AbsolutePPT.RealProductFlatTranspose
   (partialTranspose_ofReal_flat_gram)
 open _root_.Reg.Support
 
@@ -86,8 +86,9 @@ def source : Registration arena.{u, v} (type_of% @partialTranspose_ofReal_flat_g
 def audit :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@partialTranspose_ofReal_flat_gram.{u, v}) (Realization signature.{u, v}) Unit Unit where
-  unitName := `D5.S3.Quantum.Entanglement.RealProductFlatPartialTranspose.audit
-  realizationName := `Reg.D5.S3.Quantum.Entanglement.RealProductFlatPartialTranspose.source
+  unitName := `D5.S3.Quantum.Entanglement.AbsolutePPT.RealProductFlatTranspose.audit
+  realizationName :=
+    `Reg.D5.S3.Quantum.Entanglement.AbsolutePPT.RealProductFlatTranspose.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{u, v}⟩
@@ -104,7 +105,7 @@ def audit :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Entanglement.RealProductFlatPartialTranspose
+    owner := `D5.S3.Quantum.Entanglement.AbsolutePPT.RealProductFlatTranspose
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -121,4 +122,4 @@ def audit :
 #print axioms audit
 
 end
-end Reg.D5.S3.Quantum.Entanglement.RealProductFlatPartialTranspose
+end Reg.D5.S3.Quantum.Entanglement.AbsolutePPT.RealProductFlatTranspose

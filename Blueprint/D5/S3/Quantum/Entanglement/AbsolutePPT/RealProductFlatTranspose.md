@@ -6,9 +6,9 @@ Second-factor partial transpose for flat real product readouts.
 
 **Theorem 1.1 (The second-factor partial transpose reflects the raw Gram about the identity).**
 
-Lean statement: `D5/S3/Quantum/Entanglement/RealProductFlatPartialTranspose.partialTranspose_ofReal_flat_gram`
+Lean statement: `D5/S3/Quantum/Entanglement/AbsolutePPT/RealProductFlatTranspose.partialTranspose_ofReal_flat_gram`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/RealProductFlatPartialTranspose.partialTranspose_ofReal_flat_gram` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/AbsolutePPT/RealProductFlatTranspose.partialTranspose_ofReal_flat_gram` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,6 +20,6 @@ Subtract the identity so the quadratic values vanish. Polarize in the first fact
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Entanglement/RealProductFlatPartialTranspose.partialTranspose_ofReal_flat_gram`
-- Dependency: [D5/S3/Quantum/Entanglement/AbsolutePPT/Bipartite](AbsolutePPT/Bipartite.md)
-- Dependency: [D5/S3/Quantum/Foundation/FlatRealCompositionGram](../Foundation/FlatRealCompositionGram.md)
+- Truth anchor: `D5/S3/Quantum/Entanglement/AbsolutePPT/RealProductFlatTranspose.partialTranspose_ofReal_flat_gram`
+- Dependency: [D5/S3/Quantum/Entanglement/AbsolutePPT/Bipartite](Bipartite.md)
+- Dependency: [D5/S3/Quantum/Foundation/FlatRealCompositionGram](../../Foundation/FlatRealCompositionGram.md)
