@@ -82,4 +82,4 @@ formalised in `CommonAnchorSpectralAngles`. The statement concerns real
 edge weights of either sign on this common-anchor family. The general
 topology question and separately prescribed signs or magnitudes remain
 open here. [Blueprint](../Blueprint/D5/S3/Combinatorics/SpectralGraph/CommonAnchorSpectralAngles.md)
-· [Literature](../Library/Eigenstructure/michelodonnchabasu2026spectralangles.md)
+· [Literature](../Library/LinearAlgebra/michelodonnchabasu2026spectralangles.md)

@@ -7,7 +7,7 @@ internal sealed class CommonAnchorSpectralAnglesDocument : IScribeDocumentDefini
     private const string Module = "D5/S3/Combinatorics/SpectralGraph/CommonAnchorSpectralAngles.";
 
     private static readonly LibraryNoteRef MichelODonnchaBasu =
-        LibraryNoteRef.Create("D5/L/Eigenstructure/michelodonnchabasu2026spectralangles");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/michelodonnchabasu2026spectralangles");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact spectral angles and the effect of requiring every common-anchor weight to be nonzero.",
