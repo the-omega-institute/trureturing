@@ -62,7 +62,8 @@ the last two give a nonnegative zero-sum direction that decreases the cap.
 Mix with a positive feasible point. Conversely the minimum ratio
 $a_j/b_j$ on positive $b_j$, after orienting $s\ge0$, is a supporting
 slope when none of the four alternatives holds. This precludes a strict
-solution. Sine subtraction converts the mixed expressions to sines at
+solution. In the decreasing-direction cases, add a sufficiently large
+positive multiple of the direction to a positive solution of the affine equation. Sine subtraction converts the mixed expressions to sines at
 frequency differences of absolute value at most $N$. Positive scaling
 preserves each prescribed sign and gives every positive radius.
 
@@ -101,13 +102,13 @@ the complete finite angle grid, including possible coincident zeros.
 
 The question of separately fixed or bounded magnitudes and arbitrary
 topologies remains outside this scope. Exhaustive literature coverage
-and priority have not been established. Independent review and freeze remain pending. The scalar equivalence and
+and priority have not been established. The scalar equivalence and
 the newly public helpers have compiled source-family registrations with
 unresolved native binding certificates. The scalar and ray equation
 registrations read `source.dictionary_or_proof_coordinate`; the
 anchor-spectrum, branch sum, scaled-spectrum, support-data and support-scaling
 registrations read `source.operand_mode`; the exact-support representation
 reads `source.absent_occurrence`. These are IE-C050 readings.
-The native cycle-product, spectral-angle and grid-cell registrations have
-validated source binding certificates in the scoped report.
-[Issue #42866](https://github.com/the-omega-institute/trureturing/issues/42866)
+The native cycle-product, spectral-angle and grid-cell registrations and
+the scalar grid constancy registration have validated source bindings.
+[Preregistration](https://github.com/the-omega-institute/trureturing/issues/42866) · [Audit issue](https://github.com/the-omega-institute/trureturing/issues/42886)
