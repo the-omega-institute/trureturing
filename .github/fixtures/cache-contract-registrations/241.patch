@@ -1,0 +1,33 @@
+diff --git a/Meta/FILEMAP.toml b/Meta/FILEMAP.toml
+index bd62b29c4fec89ff5d13a032673d9d4122bbbb0e..1b3b6c1609823cd31a823e4f1277ce2e9105bb94 100644
+--- a/Meta/FILEMAP.toml
++++ b/Meta/FILEMAP.toml
+@@ -1049,12 +1049,7 @@ files = [
+   { pattern = "tools/tests/StrataLint.ScriptTests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.ScriptTests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.ScriptTests/Fixtures/contribution_queue_contract.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ScriptTests/Fixtures/lean_release_legacy.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ScriptTests/Fixtures/lean_release_verification.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ScriptTests/Fixtures/lean_seed_contract.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.ScriptTests/Fixtures/lean_seed_support.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ScriptTests/Fixtures/lean_seed_transport.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ScriptTests/Fixtures/lean_seed_transport_fake.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.Tests/packages.lock.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+diff --git a/Meta/cache-publish-contracts/mise.toml b/Meta/cache-publish-contracts/mise.toml
+index 227172e13769cf6cf9e94bd02ff1d4625c977a6a..bd1ca82673fbb8837f00f40b8270e0e2b27a166d 100644
+--- a/Meta/cache-publish-contracts/mise.toml
++++ b/Meta/cache-publish-contracts/mise.toml
+@@ -1,7 +1,7 @@
+-# Source 496e412fe98178c7d379f3b83887a6ff978c9500
++# Source 2470591be5f5dd16f6309fdae3304fe6f513bba6
+ [tools."http:trureturing-cache-publish-contracts"]
+-version = "0.1.0-alpha.4.pr.239"
+-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.4.pr.239/trureturing-cache-publish-contracts.tar.gz"
+-checksum = "sha256:fd18825cf75c8ae7c7cb24999d1b41a7e04a1191654c56778446cb5a87adda34"
++version = "0.1.0-alpha.5.pr.241"
++url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.5.pr.241/trureturing-cache-publish-contracts.tar.gz"
++checksum = "sha256:409a1c02bee23df7ed49110293117e0fee19d1d4e8512696a30f20c9dc166e06"
+ strip_components = 0
+ bin_path = "bin"
