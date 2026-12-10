@@ -4,7 +4,19 @@
 
 Gaussian-rational lower bound for the tetrahedral reading
 
-**Theorem 1.1 (Total variation lower bound with one child level).**
+**Theorem 1.1 (Total variation bounds every subset disagreement).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/GaussianTetrahedralLower.subset_disagreement`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/GaussianTetrahedralLower.subset_disagreement` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For two finite tables with equal total mass, the differences on any subset sum to the negative of the differences on its complement. The two triangle inequalities bound the absolute subset difference by half the full sum of absolute differences.
+
+**Theorem 1.2 (Total variation lower bound with one child level).**
 
 $$\frac{2}{5 \cdot D^{2}} \le \operatorname{totalVariation}\left(p, \operatorname{densityReading}\left(Y\right)\right)$$
 
@@ -19,5 +31,6 @@ The target p is parameterTable at zero. The positive trace-one joint matrix Y ha
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/GaussianTetrahedralLower.gaussian_density_error_lower`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/GaussianTetrahedralLower.subset_disagreement`
 - Dependency: [D5/S3/Quantum/AURICOmega/RetainedChildReadout/RationalReadoutGrid](../RationalReadoutGrid.md)
 - Dependency: [D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/RationalDistance](RationalDistance.md)

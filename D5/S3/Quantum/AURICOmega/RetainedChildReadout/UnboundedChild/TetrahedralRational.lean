@@ -41,7 +41,7 @@ private def integerQuaternionGram (a b : CellLabel) : ℍ[ℤ] :=
   ∑ k, star (integerQuaternionColumn a k) * integerQuaternionColumn b k
 
 /-- The relation classes for the integer quaternion columns have weights 3, 0, 1, 2. -/
-private def tetraQuaternionWeight (a b : CellLabel) : ℤ :=
+def tetraQuaternionWeight (a b : CellLabel) : ℤ :=
   if a.1 = b.1 then (if a.2 = b.2 then 3 else 0) else (if a.2 = b.2 then 1 else 2)
 
 end D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
@@ -108,7 +108,7 @@ private theorem represent_square (q : ℍ[ℤ]) :
     Complex.normSq_apply, Quaternion.normSq_def']
   ring
 
-private theorem target_weights (a b : CellLabel) :
+theorem target_weights (a b : CellLabel) :
     ((tetraQuaternionWeight a b : ℤ) : ℝ) = 96 * parameterTable 0 a b := by
   rcases a with ⟨i,s⟩
   rcases b with ⟨j,t⟩

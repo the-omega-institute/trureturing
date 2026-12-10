@@ -76,7 +76,7 @@ private theorem gaussian_norm_ratio_impossible (a : ℤ) (z : GaussianInt)
     ring
   exact nonzero (gaussian_norm_ratio_three a z.re z.im eq).1
 
-private theorem subset_disagreement {α : Type*} [Fintype α] [DecidableEq α]
+theorem subset_disagreement {α : Type*} [Fintype α] [DecidableEq α]
     (p q : α → ℝ) (mass : ∑ i, p i = ∑ i, q i) (s : Finset α) :
     |∑ i ∈ s, (p i - q i)| ≤ (1 / 2) * ∑ i, |p i - q i| := by
   let f : α → ℝ := fun i => p i - q i
