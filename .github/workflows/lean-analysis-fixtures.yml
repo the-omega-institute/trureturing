@@ -1,4 +1,4 @@
-name: Run the published core tests with the pinned Lean and CLI runtime
+name: Measure the inputs read by ScriptTests on both ARM hosts
 on: workflow_dispatch
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
         with:
           path: tools-source
           repository: the-omega-institute/trureturing-tools
-          ref: bcad2430e45ee910c1f12fa256b2cf8a728e00a6
+          ref: 4d1489f254c739be402aecdbcc215c9f90a606c1
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -48,10 +48,8 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Run the published core tests before and after restoring the producer inputs
+      - name: Replay ScriptTests from its observed source files
         working-directory: subject
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/hosted.py
