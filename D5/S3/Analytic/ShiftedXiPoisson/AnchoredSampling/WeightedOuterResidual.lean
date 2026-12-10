@@ -25,7 +25,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedOuterResidual
 open WeightedOuterTransitionSign
   (cost_differentiable partial_first_zero weighted_outer_transition_sign)
 
-private theorem neg_log_sub_square_convex :
+theorem neg_log_sub_square_convex :
     ConvexOn ℝ (Ioc (0 : ℝ) 1) (fun x => -Real.log x - x ^ 2 / 2) := by
   have hderiv (x : ℝ) (hx : x ≠ 0) :
       HasDerivAt (fun y => -Real.log y - y ^ 2 / 2) (-x⁻¹ - x) x := by
@@ -51,11 +51,11 @@ private theorem neg_log_sub_square_convex :
       hx'.2]
     exact sub_nonneg.mpr ((le_div_iff₀ (sq_pos_of_pos hx'.1)).2 (by simpa using hsq))
 
-private def innerWeightTerm (β : ℝ) (z : ℝ × ℝ) : ℝ :=
+def innerWeightTerm (β : ℝ) (z : ℝ × ℝ) : ℝ :=
   β * (((1 - z.2) ^ 2 + 3) /
     (z.1 ^ 2 * (2 - z.1) * (z.2 - z.1) * (2 - z.1 - z.2)))
 
-private theorem inner_weight_term_floor {β : ℝ} (hβ : 0 < β) {z : ℝ × ℝ}
+theorem inner_weight_term_floor {β : ℝ} (hβ : 0 < β) {z : ℝ × ℝ}
     (hz : z ∈ depthTriangle 1) :
     81 * β / 16 ≤ innerWeightTerm β z := by
   have ha : 0 < z.1 := hz.1
