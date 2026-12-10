@@ -22,6 +22,22 @@ internal sealed class ReflectionMemoryReturnsDocument : IScribeDocumentDefinitio
                 Blocks(Paragraph(Text("The fair one-step mean is the symmetric part S. When the two signs are fair, independent of the positive draws and have correlation c, the two-step mean is S squared plus c times D squared. The calculation holds without assuming S and D commute."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("rational-return-certificate-soundness"),
+                DeclarationHandle.Create(Owner + ".checkCertificate_sound"),
+                H("Soundness of the rational return certificate"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("For a finite joint histogram and supplied rotation blocks and ray coordinates, an accepted certificate computes both return coefficients and fixes the sign of each ray gap on the whole correlation interval."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("fixed-ray-gap-table"),
+                DeclarationHandle.Create(Owner + ".rayGap_of_table"),
+                H("The twelve individual return gaps"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("For each coordinate or trigram ray, the difference of the two actual returns agrees with the checked rational affine function of the sign correlation."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("bell-return-difference"),
                 DeclarationHandle.Create(Owner + ".bell_difference"),
                 H("Bell return difference"),
@@ -51,7 +67,7 @@ internal sealed class ReflectionMemoryReturnsDocument : IScribeDocumentDefinitio
                 H("Exact witnesses at the average cancellation"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("At the common ray-average return, the Bell gap, the first coordinate ray gap and the full-label decision advantage have the stated positive rational values."))),
+                Blocks(Paragraph(Text("At the common ray-average return, the Bell gap is 236903403/181900000000, the first coordinate ray gap is 83801927/45475000000, and the decision advantage is 178725329/363800000000."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("optimal-two-class-preparation-bit"),
