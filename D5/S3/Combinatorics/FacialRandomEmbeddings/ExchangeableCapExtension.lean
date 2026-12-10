@@ -5,21 +5,22 @@
    anchors: []
    utility: none
    digest: Exact finite exchangeability range for the capped signed-diamond sector. -/
-import Mathlib.Data.Rat.Lemmas
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+noncomputable section
 
 namespace D5.S3.Combinatorics.FacialRandomEmbeddings.ExchangeableCapExtension
 
-def a (m : ℚ) := m*(m-1)*(128*m-158)
-def b (m : ℚ) := 252*(m-1)
-def c : ℚ := 324
-def emptyWt (m r : ℚ) := a m-r*b m+c*r*(r+1)/2
-def singletonWt (m r : ℚ) := b m-r*c
+def a (m : ℝ) := m*(m-1)*(128*m-158)
+def b (m : ℝ) := 252*(m-1)
+def c : ℝ := 324
+def emptyWt (m r : ℝ) := a m-r*b m+c*r*(r+1)/2
+def singletonWt (m r : ℝ) := b m-r*c
 
-theorem forced (m r u v w : ℚ)
+theorem forced (m r u v w : ℝ)
     (h2 : w=c) (h1 : v+r*w=b m) (h0 : u+r*v+r*(r-1)*w/2=a m) :
     u=emptyWt m r ∧ v=singletonWt m r ∧ w=c := by
   subst w
@@ -31,7 +32,7 @@ theorem forced (m r u v w : ℚ)
   linarith only [h0,show
     a m-r*b m+c*r*(r+1)/2 = a m-r*(b m-r*c)-r*(r-1)*c/2 by ring]
 
-theorem emptyWt_positive (m r : ℚ) (hm : 3≤m) (hr : 0≤r) :
+theorem emptyWt_positive (m r : ℝ) (hm : 3≤m) (hr : 0≤r) :
     0<emptyWt m r := by
   have h₁ : 0<m-1 := by linarith
   have hs : 4≤(m-1)^2 := by
@@ -44,8 +45,8 @@ theorem emptyWt_positive (m r : ℚ) (hm : 3≤m) (hr : 0≤r) :
   rw [e]
   linarith only [hcore,sq_nonneg (9*r-7*(m-1)),hr]
 
-theorem nonnegative_extension_iff (m r : ℚ) (hm : 3≤m) (hr : 0≤r) :
-    (∃ u v w : ℚ, 0≤u ∧ 0≤v ∧ 0≤w ∧ w=c ∧ v+r*w=b m ∧
+theorem nonnegative_extension_iff (m r : ℝ) (hm : 3≤m) (hr : 0≤r) :
+    (∃ u v w : ℝ, 0≤u ∧ 0≤v ∧ 0≤w ∧ w=c ∧ v+r*w=b m ∧
       u+r*v+r*(r-1)*w/2=a m) ↔ 9*r≤7*(m-1) := by
   constructor
   · rintro ⟨u,v,w,_,hv,_,h2,h1,h0⟩
@@ -68,17 +69,17 @@ namespace D5.S3.Combinatorics.FacialRandomEmbeddings.ExchangeableCapExtension
 
 /-- Marginal weight of one fixed observed word with k marks, after summing all
 binary suffixes of length r. Each recursion chooses the next labelled bit. -/
-def fiber (f : ℕ → ℚ) : ℕ → ℕ → ℚ
+def fiber (f : ℕ → ℝ) : ℕ → ℕ → ℝ
   | 0, k => f k
   | r+1, k => fiber f r k + fiber f r (k+1)
 
-theorem fiber_nonneg (f : ℕ → ℚ) (hf : ∀ k, 0 ≤ f k) (r k : ℕ) :
+theorem fiber_nonneg (f : ℕ → ℝ) (hf : ∀ k, 0 ≤ f k) (r k : ℕ) :
     0 ≤ fiber f r k := by
   induction r generalizing k with
   | zero => exact hf k
   | succ r ih => exact add_nonneg (ih k) (ih (k+1))
 
-theorem zero_fiber_forces_segment (f : ℕ → ℚ) (hf : ∀ k, 0 ≤ f k)
+theorem zero_fiber_forces_segment (f : ℕ → ℝ) (hf : ∀ k, 0 ≤ f k)
     (r k : ℕ) (hz : fiber f r k = 0) (j : ℕ) (hj : j ≤ r) :
     f (k+j)=0 := by
   induction r generalizing k j with
@@ -98,7 +99,7 @@ theorem zero_fiber_forces_segment (f : ℕ → ℚ) (hf : ∀ k, 0 ≤ f k)
       simpa [Nat.add_assoc, Nat.add_comm 1 j] using ih (k+1) z1 j (Nat.le_of_succ_le_succ hj)
 
 /-- Only entries reached by the actual finite suffix are used. -/
-theorem fiber_congr_segment (f g : ℕ → ℚ) (r k : ℕ)
+theorem fiber_congr_segment (f g : ℕ → ℝ) (r k : ℕ)
     (h : ∀ j ≤ r, f (k+j)=g (k+j)) : fiber f r k = fiber g r k := by
   induction r generalizing k with
   | zero => simpa [fiber] using h 0 (by decide)
@@ -108,11 +109,11 @@ theorem fiber_congr_segment (f g : ℕ → ℚ) (r k : ℕ)
         ih (k+1) (fun j hj => by
           simpa [Nat.add_assoc, Nat.add_comm 1 j] using h (j+1) (Nat.succ_le_succ hj))]
 
-def table (u v w : ℚ) (k : ℕ) : ℚ :=
+def table (u v w : ℝ) (k : ℕ) : ℝ :=
   match k with
   | 0 => u | 1 => v | 2 => w | _ => 0
 
-theorem table_tail (u v w : ℚ) (r k : ℕ) (hk : 3 ≤ k) :
+theorem table_tail (u v w : ℝ) (r k : ℕ) (hk : 3 ≤ k) :
     fiber (table u v w) r k = 0 := by
   induction r generalizing k with
   | zero =>
@@ -126,10 +127,10 @@ theorem table_tail (u v w : ℚ) (r k : ℕ) (hk : 3 ≤ k) :
   | succ r ih =>
     simp only [fiber, ih k hk, ih (k+1) (by omega), add_zero]
 
-theorem table_marginal (u v w : ℚ) (r : ℕ) :
+theorem table_marginal (u v w : ℝ) (r : ℕ) :
     fiber (table u v w) r 2 = w ∧
-    fiber (table u v w) r 1 = v+(r:ℚ)*w ∧
-    fiber (table u v w) r 0 = u+(r:ℚ)*v+(r:ℚ)*((r:ℚ)-1)*w/2 := by
+    fiber (table u v w) r 1 = v+(r:ℝ)*w ∧
+    fiber (table u v w) r 0 = u+(r:ℝ)*v+(r:ℝ)*((r:ℝ)-1)*w/2 := by
   induction r with
   | zero => norm_num [fiber,table]
   | succ r ih =>
@@ -138,7 +139,7 @@ theorem table_marginal (u v w : ℚ) (r : ℕ) :
       Nat.cast_succ, true_and]
     constructor <;> ring
 
-theorem fiber_comp (f : ℕ → ℚ) (m r k : ℕ) :
+theorem fiber_comp (f : ℕ → ℝ) (m r k : ℕ) :
     fiber (fiber f r) m k = fiber f (r+m) k := by
   induction m generalizing k with
   | zero => rfl
@@ -150,15 +151,15 @@ theorem fiber_comp (f : ℕ → ℚ) (m r k : ℕ) :
 common positive total is harmless, and fiber_comp proves equality of totals.
 Weights above m+r correspond to no word and are not inspected. -/
 theorem finite_exchangeable_extension_iff (m r : ℕ) (hm : 3 ≤ m) :
-    (∃ f : ℕ → ℚ, (∀ k, 0 ≤ f k) ∧
+    (∃ f : ℕ → ℝ, (∀ k, 0 ≤ f k) ∧
       (∀ k ≤ m, fiber f r k = table (a m) (b m) c k)) ↔
       9*r ≤ 7*(m-1) := by
-  have hmQ : (3 : ℚ) ≤ m := by exact_mod_cast hm
-  have hrQ : (0 : ℚ) ≤ r := by positivity
-  have hc : ((m-1 : ℕ) : ℚ) = (m:ℚ)-1 := by
+  have hmQ : (3 : ℝ) ≤ m := by exact_mod_cast hm
+  have hrQ : (0 : ℝ) ≤ r := by positivity
+  have hc : ((m-1 : ℕ) : ℝ) = (m:ℝ)-1 := by
     rw [Nat.cast_sub (by omega : 1 ≤ m), Nat.cast_one]
-  have hco : ((9*r : ℕ) : ℚ) = 9*(r:ℚ) := by push_cast; rfl
-  have hco2 : ((7*(m-1) : ℕ) : ℚ) = 7*((m:ℚ)-1) := by
+  have hco : ((9*r : ℕ) : ℝ) = 9*(r:ℝ) := by push_cast; rfl
+  have hco2 : ((7*(m-1) : ℕ) : ℝ) = 7*((m:ℝ)-1) := by
     rw [Nat.cast_mul, hc]; rfl
   constructor
   · rintro ⟨f,hf,hobs⟩
@@ -174,7 +175,7 @@ theorem finite_exchangeable_extension_iff (m r : ℕ) (hm : 3 ≤ m) :
         rw [he, zero_fiber_forces_segment f hf r 3 hz _ (by omega)]
         simpa only [fiber] using (table_tail (f 0) (f 1) (f 2) 0 (3+(k+j-3)) (by omega)).symm
     obtain ⟨h2,h1,h0⟩ := table_marginal (f 0) (f 1) (f 2) r
-    have hrat := (nonnegative_extension_iff (m:ℚ) (r:ℚ) hmQ hrQ).mp
+    have hrat := (nonnegative_extension_iff (m:ℝ) (r:ℝ) hmQ hrQ).mp
       ⟨f 0,f 1,f 2,hf 0,hf 1,hf 2,
         h2.symm.trans ((hcng 2 (by decide)).symm.trans (hobs 2 (by omega))),
         h1.symm.trans ((hcng 1 (by decide)).symm.trans (hobs 1 (by omega))),
@@ -182,10 +183,10 @@ theorem finite_exchangeable_extension_iff (m r : ℕ) (hm : 3 ≤ m) :
     rw [← hco,← hco2] at hrat
     exact_mod_cast hrat
   · intro hr
-    have hrat : 9*(r:ℚ) ≤ 7*((m:ℚ)-1) := by
+    have hrat : 9*(r:ℝ) ≤ 7*((m:ℝ)-1) := by
       rw [← hco,← hco2]; exact_mod_cast hr
     obtain ⟨u,v,w,hu,hv,hw,e2,e1,e0⟩ :=
-      (nonnegative_extension_iff (m:ℚ) (r:ℚ) hmQ hrQ).mpr hrat
+      (nonnegative_extension_iff (m:ℝ) (r:ℝ) hmQ hrQ).mpr hrat
     refine ⟨table u v w,?_,?_⟩
     · intro k
       cases k with
@@ -215,7 +216,7 @@ def suffixCounts : ℕ → List ℕ
   | 0 => [0]
   | r+1 => suffixCounts r ++ (suffixCounts r).map Nat.succ
 
-theorem fiber_is_literal_sum (f : ℕ → ℚ) (r k : ℕ) :
+theorem fiber_is_literal_sum (f : ℕ → ℝ) (r k : ℕ) :
     fiber f r k = ((suffixCounts r).map fun j => f (k+j)).sum := by
   induction r generalizing k with
   | zero => simp [fiber,suffixCounts]
@@ -228,7 +229,7 @@ theorem fiber_is_literal_sum (f : ℕ → ℚ) (r k : ℕ) :
     omega
 
 theorem max_extension (m r : ℕ) (hm : 3 ≤ m) :
-    (∃ f : ℕ → ℚ, (∀ k, 0 ≤ f k) ∧
+    (∃ f : ℕ → ℝ, (∀ k, 0 ≤ f k) ∧
       (∀ k ≤ m, fiber f r k = table (a m) (b m) c k)) ↔
       r ≤ (7*(m-1))/9 := by
   rw [finite_exchangeable_extension_iff m r hm]
@@ -236,9 +237,9 @@ theorem max_extension (m r : ℕ) (hm : 3 ≤ m) :
 
 theorem positive_total (m : ℕ) (hm : 3 ≤ m) :
     0 < fiber (table (a m) (b m) c) m 0 := by
-  have hmQ : (3 : ℚ) ≤ m := by exact_mod_cast hm
-  have hx : 0 < (m:ℚ)-1 := by linarith
-  have hy : 0 < 128*(m:ℚ)-158 := by linarith
+  have hmQ : (3 : ℝ) ≤ m := by exact_mod_cast hm
+  have hx : 0 < (m:ℝ)-1 := by linarith
+  have hy : 0 < 128*(m:ℝ)-158 := by linarith
   rw [(table_marginal (a m) (b m) c m).2.2]
   unfold a b c
   positivity
@@ -248,7 +249,7 @@ theorem positive_total (m : ℕ) (hm : 3 ≤ m) :
 end D5.S3.Combinatorics.FacialRandomEmbeddings.ExchangeableCapExtension
 
 namespace D5.S3.Combinatorics.FacialRandomEmbeddings.ExchangeableCapExtension
-theorem extension_total_eq {m r : ℕ} {f : ℕ → ℚ}
+theorem extension_total_eq {m r : ℕ} {f : ℕ → ℝ}
     (h : ∀ k ≤ m, fiber f r k = table (a m) (b m) c k) :
     fiber f (r+m) 0 = fiber (table (a m) (b m) c) m 0 := by
   rw [←fiber_comp]
