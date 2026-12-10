@@ -17,3 +17,13 @@ triage: anchor
 The controlled-SWAP experiment measures the expectation of the swap on two preparations. For two copies of one state, the expectation is the trace of its square. The expectation determines the probability of the antisymmetric outcome.
 
 [Original paper](https://arxiv.org/abs/quant-ph/0203016)
+
+## Verified locator
+
+DOI: 10.1103/PhysRevLett.88.217901
+
+Source: https://arxiv.org/abs/quant-ph/0203016
+
+In arXiv:quant-ph/0203016v1, page 2, Figure 2 and equations (2) and (3) give the
+swap expectation for two input states and its relation to the binary outcome.
+The identical-state case gives the purity measurement used here.
