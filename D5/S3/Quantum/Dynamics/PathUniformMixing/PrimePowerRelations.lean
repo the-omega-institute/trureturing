@@ -1,0 +1,343 @@
+/- GID: D5/S3/Quantum/Dynamics/PathUniformMixing/PrimePowerRelations
+   generality: G
+   mirror-B: D5/B/S3/Quantum/Dynamics/PathUniformMixing/PrimePowerRelations
+   mirror-E: none(waiver:symbolic-arithmetic-no-numerical-evidence)
+   anchors: [mathlib/module/Mathlib.RingTheory.Polynomial.Cyclotomic.Roots]
+   utility: none
+   digest: Prime-power cyclotomic coefficient periodicity and folded integer relations. -/
+
+module
+
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+
+/-! Integer relations among symmetric primitive-root pairs at odd prime-power moduli. -/
+
+open Polynomial
+open scoped BigOperators
+
+namespace D5.S3.Quantum.Dynamics.PathUniformMixing.PrimePowerRelations
+
+private theorem coeff_geom_mul {p h : ℕ} (hh : 0 < h) (Q : ℚ[X])
+    (hQ : Q.natDegree < h) {j : ℕ} (hj : j < p * h) :
+    ((∑ k ∈ Finset.range p, (X ^ h) ^ k) * Q).coeff j = Q.coeff (j % h) := by
+  have hdiv : j / h < p := (Nat.div_lt_iff_lt_mul hh).2 hj
+  have hrem : j % h < h := Nat.mod_lt _ hh
+  have hj_eq : h * (j / h) + j % h = j := Nat.div_add_mod j h
+  rw [Finset.sum_mul, finsetSum_coeff]
+  simp_rw [← pow_mul]
+  rw [Finset.sum_eq_single_of_mem (j / h) (Finset.mem_range.mpr hdiv)]
+  · simpa only [Nat.mod_add_div] using coeff_X_pow_mul Q (h * (j / h)) (j % h)
+  · intro k _ hk
+    rw [coeff_X_pow_mul']
+    rcases lt_or_gt_of_ne hk with hlt | hgt
+    · have hshift : h * k + h ≤ h * (j / h) := by
+        rw [← Nat.mul_succ]
+        exact Nat.mul_le_mul_left h (Nat.succ_le_of_lt hlt)
+      rw [ite_eq_left (by omega : h * k ≤ j)]
+      exact coeff_eq_zero_of_natDegree_lt (by omega)
+    · have hshift : h * (j / h) + h ≤ h * k := by
+        rw [← Nat.mul_succ]
+        exact Nat.mul_le_mul_left h (Nat.succ_le_of_lt hgt)
+      rw [ite_eq_right (by omega : ¬ h * k ≤ j)]
+
+/-- A rational polynomial of degree below a prime power that vanishes at a primitive
+root has coefficients periodic modulo the preceding prime power. -/
+public theorem coeff_eq_coeff_mod_of_aeval_eq_zero {K : Type*} [Field K] [CharZero K]
+    {p e : ℕ} (hp : p.Prime) {ζ : K} (hζ : IsPrimitiveRoot ζ (p ^ (e + 1)))
+    {P : ℚ[X]} (hP : P.degree < (p ^ (e + 1) : ℕ)) (hz : aeval ζ P = 0)
+    {j : ℕ} (hj : j < p ^ (e + 1)) :
+    P.coeff j = P.coeff (j % p ^ e) := by
+  have hd : cyclotomic (p ^ (e + 1)) ℚ ∣ P := by
+    rw [cyclotomic_eq_minpoly_rat hζ (pow_pos hp.pos _)]
+    exact minpoly.dvd ℚ ζ hz
+  obtain ⟨Q, rfl⟩ := hd
+  by_cases hQ0 : Q = 0
+  · simp [hQ0]
+  have hQ : Q.natDegree < p ^ e := by
+    rw [degree_eq_natDegree (mul_ne_zero (cyclotomic_ne_zero _ _) hQ0),
+      natDegree_mul (cyclotomic_ne_zero _ _) hQ0, natDegree_cyclotomic,
+      Nat.totient_prime_pow_succ hp e] at hP
+    norm_cast at hP
+    have hsplit : p ^ e * (p - 1) + p ^ e = p ^ (e + 1) := by
+      calc
+        _ = p ^ e * ((p - 1) + 1) := (Nat.mul_succ _ _).symm
+        _ = _ := by rw [Nat.sub_add_cancel hp.one_le, pow_succ]
+    omega
+  have hh : 0 < p ^ e := pow_pos hp.pos _
+  have hq : p ^ (e + 1) = p * p ^ e := by rw [pow_succ']
+  have hrem := Nat.mod_lt j hh
+  have hremq := hrem.trans_le (Nat.le_mul_of_pos_left (p ^ e) hp.pos)
+  rw [cyclotomic_prime_pow_eq_geom_sum hp,
+    coeff_geom_mul hh Q hQ (hq ▸ hj), coeff_geom_mul hh Q hQ hremq,
+    Nat.mod_mod]
+
+/-- Coefficient periodicity below the prime-power bound also suffices for vanishing. -/
+public theorem aeval_eq_zero_of_coeff_eq_coeff_mod {K : Type*} [Field K] [CharZero K]
+    {p e : ℕ} (hp : p.Prime) {ζ : K} (hζ : IsPrimitiveRoot ζ (p ^ (e + 1)))
+    {P : ℚ[X]} (hP : P.degree < (p ^ (e + 1) : ℕ))
+    (hcoeff : ∀ j < p ^ (e + 1), P.coeff j = P.coeff (j % p ^ e)) :
+    aeval ζ P = 0 := by
+  let h := p ^ e
+  have hh : 0 < h := pow_pos hp.pos _
+  let Q : ℚ[X] := ∑ r ∈ Finset.range h, monomial r (P.coeff r)
+  have hQcoeff (r : ℕ) : Q.coeff r = if r < h then P.coeff r else 0 := by
+    simp [Q, finsetSum_coeff, coeff_monomial, Finset.sum_ite_eq', Finset.mem_range]
+  have hQ : Q.natDegree < h := by
+    by_cases hzero : Q = 0
+    · simpa [hzero] using hh
+    · rw [natDegree_lt_iff_degree_lt hzero, degree_lt_iff_coeff_zero]
+      intro j hj
+      rw [hQcoeff, ite_eq_right (Nat.not_lt.mpr hj)]
+  have hq : p ^ (e + 1) = p * h := by rw [pow_succ']
+  have hdegree : (cyclotomic (p ^ (e + 1)) ℚ * Q).degree < (p ^ (e + 1) : ℕ) := by
+    apply lt_of_le_of_lt degree_le_natDegree
+    rw [Nat.cast_lt]
+    apply lt_of_le_of_lt (natDegree_mul_le ..)
+    rw [natDegree_cyclotomic, Nat.totient_prime_pow_succ hp, pow_succ]
+    change h * (p - 1) + Q.natDegree < h * p
+    have hsplit : h * (p - 1) + h = h * p := by
+      calc
+        _ = h * ((p - 1) + 1) := (Nat.mul_succ _ _).symm
+        _ = _ := by rw [Nat.sub_add_cancel hp.one_le]
+    omega
+  have hfactor : P = cyclotomic (p ^ (e + 1)) ℚ * Q := by
+    ext j
+    by_cases hj : j < p ^ (e + 1)
+    · rw [hcoeff j hj, cyclotomic_prime_pow_eq_geom_sum hp,
+        coeff_geom_mul hh Q hQ (hq ▸ hj), hQcoeff, ite_eq_left (Nat.mod_lt _ hh)]
+    · rw [(degree_lt_iff_coeff_zero _ _).mp hP j (Nat.not_lt.mp hj),
+        (degree_lt_iff_coeff_zero _ _).mp hdegree j (Nat.not_lt.mp hj)]
+  rw [hfactor, map_mul, cyclotomic_eq_minpoly_rat hζ (pow_pos hp.pos _), minpoly.aeval, zero_mul]
+
+/-- The indices of the even-index path eigenvalues, numbered from 1 through `q / 2`. -/
+public abbrev PathIndex (q : ℕ) := ↥(Finset.Icc 1 (q / 2))
+
+/-- The representative in the lower half of the pair of residues `j` and `-j` modulo `h`. -/
+@[expose] public def foldedResidue (h j : ℕ) : ℕ :=
+  min (j % h) (h - j % h)
+
+private theorem index_bounds {q : ℕ} (i : PathIndex q) : 1 ≤ i.val ∧ i.val ≤ q / 2 :=
+  Finset.mem_Icc.mp i.property
+
+private noncomputable def symmetricPoly {q : ℕ} (c : PathIndex q → ℤ) : ℚ[X] :=
+  ∑ i, (monomial i.val (c i : ℚ) + monomial (q - i.val) (c i : ℚ))
+
+private theorem aeval_symmetricPoly {q : ℕ} {K : Type*} [Field K] [CharZero K]
+    (ζ : K) (c : PathIndex q → ℤ) :
+    aeval ζ (symmetricPoly c) = ∑ i, (c i : K) * (ζ ^ i.val + ζ ^ (q - i.val)) := by
+  simp [symmetricPoly, aeval_monomial, mul_add]
+
+private theorem coeff_symmetricPoly_zero_or_ge {q j : ℕ} (c : PathIndex q → ℤ)
+    (hj : j = 0 ∨ q ≤ j) : (symmetricPoly c).coeff j = 0 := by
+  rw [symmetricPoly, finsetSum_coeff]
+  apply Finset.sum_eq_zero
+  intro i _
+  have hi := index_bounds i
+  have hleft : i.val ≠ j := by omega
+  have hright : q - i.val ≠ j := by omega
+  simp [coeff_monomial, hleft, hright]
+
+private theorem coeff_symmetricPoly_low {q : ℕ} (hq : Odd q) (c : PathIndex q → ℤ)
+    (i : PathIndex q) : (symmetricPoly c).coeff i.val = (c i : ℚ) := by
+  obtain ⟨u, hu⟩ := hq
+  have hi := index_bounds i
+  rw [symmetricPoly, finsetSum_coeff]
+  rw [Finset.sum_eq_single i]
+  · have hright : q - i.val ≠ i.val := by omega
+    simp [coeff_monomial, hright]
+  · intro k _ hk
+    have hleft : k.val ≠ i.val := fun heq => hk (Subtype.ext heq)
+    have hright : q - k.val ≠ i.val := by
+      have hk := index_bounds k
+      omega
+    simp [coeff_monomial, hleft, hright]
+  · simp
+
+private theorem coeff_symmetricPoly_reflect {q j : ℕ} (hj : j ≤ q) (c : PathIndex q → ℤ) :
+    (symmetricPoly c).coeff (q - j) = (symmetricPoly c).coeff j := by
+  simp only [symmetricPoly, finsetSum_coeff, coeff_add, coeff_monomial]
+  apply Finset.sum_congr rfl
+  intro i _
+  have hi := index_bounds i
+  have hleft : (i.val = q - j) ↔ q - i.val = j := by omega
+  have hright : (q - i.val = q - j) ↔ i.val = j := by omega
+  simp only [hleft, hright, add_comm]
+
+private theorem mod_reflect {h p j : ℕ} (hh : 0 < h) (hj : j ≤ p * h) :
+    (p * h - j) % h = if j % h = 0 then 0 else h - j % h := by
+  have hsum : ((p * h - j) % h + j % h) % h = 0 := by
+    rw [← Nat.add_mod, Nat.sub_add_cancel hj, Nat.mul_mod_left]
+  have hjmod := Nat.mod_lt j hh
+  have href := Nat.mod_lt (p * h - j) hh
+  by_cases hs : (p * h - j) % h + j % h < h
+  · rw [Nat.mod_eq_of_lt hs] at hsum
+    rw [ite_eq_left (by omega)]
+    omega
+  · rw [Nat.mod_eq_sub_mod (Nat.not_lt.mp hs), Nat.mod_eq_of_lt (by omega)] at hsum
+    rw [ite_eq_right (by omega)]
+    omega
+
+private theorem foldedResidue_reflect {h p j : ℕ} (hh : 0 < h) (hj : j ≤ p * h) :
+    foldedResidue h (p * h - j) = foldedResidue h j := by
+  unfold foldedResidue
+  rw [mod_reflect hh hj]
+  have hjmod := Nat.mod_lt j hh
+  by_cases hjzero : j % h = 0
+  · simp [hjzero]
+  · rw [ite_eq_right hjzero, Nat.sub_sub_self hjmod.le, min_comm]
+
+/-- The integer relations among the symmetric primitive-root pairs are exactly the
+vectors constant on each nonzero folded residue class, with zero on the multiples of
+the preceding prime power. Each class can be assigned its own integer coefficient. -/
+public theorem sum_root_pairs_eq_zero_iff {K : Type*} [Field K] [CharZero K]
+    {p e : ℕ} (hp : p.Prime) (hpodd : Odd p) {ζ : K}
+    (hζ : IsPrimitiveRoot ζ (p ^ (e + 1))) :
+    let q := p ^ (e + 1)
+    let h := p ^ e
+    ∀ c : PathIndex q → ℤ,
+      (∑ i, (c i : K) * (ζ ^ i.val + ζ ^ (q - i.val))) = 0 ↔
+        ∃ w : ℕ → ℤ, w 0 = 0 ∧ ∀ i, c i = w (foldedResidue h i.val) := by
+  intro q h c
+  have hq : q = p * h := by dsimp [q, h]; rw [pow_succ']
+  have hqodd : Odd q := hpodd.pow
+  have hh : 0 < h := pow_pos hp.pos _
+  have hhhalf : h ≤ q / 2 := by
+    have := Nat.mul_le_mul_right h hp.two_le
+    omega
+  have hqpos : 0 < q := pow_pos hp.pos _
+  have hdegree : (symmetricPoly c).degree < (q : WithBot ℕ) := by
+    rw [degree_lt_iff_coeff_zero]
+    intro j hj
+    exact coeff_symmetricPoly_zero_or_ge c (Or.inr hj)
+  rw [← aeval_symmetricPoly]
+  constructor
+  · intro hzero
+    have hperiod (j : ℕ) (hj : j < q) :
+        (symmetricPoly c).coeff j = (symmetricPoly c).coeff (j % h) :=
+      coeff_eq_coeff_mod_of_aeval_eq_zero hp hζ hdegree hzero hj
+    have hfold (i : PathIndex q) :
+        (symmetricPoly c).coeff i.val = (symmetricPoly c).coeff (foldedResidue h i.val) := by
+      have hi := index_bounds i
+      have hr := Nat.mod_lt i.val hh
+      rw [hperiod i.val (by omega), foldedResidue]
+      by_cases hlow : i.val % h ≤ h - i.val % h
+      · rw [min_eq_left hlow]
+      · rw [min_eq_right (by omega)]
+        have hpos : 0 < i.val % h := by omega
+        have href : (q - i.val % h) % h = h - i.val % h := by
+          rw [congrArg (fun n => (n - i.val % h) % h) hq, mod_reflect hh (by omega),
+            Nat.mod_eq_of_lt hr, ite_eq_right hpos.ne']
+        rw [← href, ← hperiod (q - i.val % h) (by omega),
+          coeff_symmetricPoly_reflect (by omega)]
+    let w (r : ℕ) : ℤ := if hr : r ∈ Finset.Icc 1 (q / 2) then c ⟨r, hr⟩ else 0
+    refine ⟨w, by simp [w], fun i => ?_⟩
+    have hrlt : foldedResidue h i.val < h :=
+      (min_le_left _ _).trans_lt (Nat.mod_lt _ hh)
+    have hcoeff := (coeff_symmetricPoly_low hqodd c i).symm.trans (hfold i)
+    by_cases hrzero : foldedResidue h i.val = 0
+    · rw [hrzero, coeff_symmetricPoly_zero_or_ge c (Or.inl rfl)] at hcoeff
+      have hi0 : c i = 0 := by exact_mod_cast hcoeff
+      simpa [hrzero, w] using hi0
+    · have hr : foldedResidue h i.val ∈ Finset.Icc 1 (q / 2) :=
+        Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+      rw [coeff_symmetricPoly_low hqodd c ⟨_, hr⟩] at hcoeff
+      simp only [w, dif_pos hr]
+      exact_mod_cast hcoeff
+  · rintro ⟨w, hwzero, hw⟩
+    have hcoeff (j : ℕ) (hj : j < q) :
+        (symmetricPoly c).coeff j = (w (foldedResidue h j) : ℚ) := by
+      by_cases hzero : j = 0
+      · subst j
+        rw [coeff_symmetricPoly_zero_or_ge c (Or.inl rfl)]
+        simp [foldedResidue, hwzero]
+      by_cases hlow : j ≤ q / 2
+      · let i : PathIndex q := ⟨j, Finset.mem_Icc.mpr ⟨by omega, hlow⟩⟩
+        rw [coeff_symmetricPoly_low hqodd c i, hw i]
+      · let i : PathIndex q := ⟨q - j, Finset.mem_Icc.mpr ⟨by omega, by omega⟩⟩
+        have href : foldedResidue h (q - j) = foldedResidue h j := by
+          rw [hq]
+          exact foldedResidue_reflect hh (by omega)
+        rw [← coeff_symmetricPoly_reflect hj.le, coeff_symmetricPoly_low hqodd c i, hw i]
+        exact congrArg (fun r => (w r : ℚ)) href
+    apply aeval_eq_zero_of_coeff_eq_coeff_mod hp hζ hdegree
+    intro j hj
+    change (symmetricPoly c).coeff j = (symmetricPoly c).coeff (j % h)
+    rw [hcoeff j hj, hcoeff (j % h) ((Nat.mod_lt _ hh).trans (by omega))]
+    simp only [foldedResidue, Nat.mod_mod]
+
+/-- The real frequencies of the even-index eigenvalues of the path on `q - 1` vertices. -/
+@[expose] public noncomputable def frequency (q : ℕ) (i : PathIndex q) : ℝ :=
+  2 * Real.cos (2 * Real.pi * i.val / q)
+
+private theorem root_pair_eq_frequency {q : ℕ} (hq : q ≠ 0) (i : PathIndex q) :
+    let ζ := Complex.exp (2 * Real.pi * Complex.I / q)
+    ζ ^ i.val + ζ ^ (q - i.val) = (frequency q i : ℂ) := by
+  intro ζ
+  have hi := index_bounds i
+  have hqi : i.val ≤ q := by omega
+  have hqC : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hq
+  let θ := 2 * Real.pi * (i.val : ℝ) / q
+  have hpos : ζ ^ i.val = Complex.exp ((θ : ℂ) * Complex.I) := by
+    rw [← Complex.exp_nat_mul]
+    push_cast [θ]
+    congr 1
+    ring
+  have hneg : ζ ^ (q - i.val) = Complex.exp (-(θ : ℂ) * Complex.I) := by
+    rw [← Complex.exp_nat_mul]
+    have hexp : ((q - i.val : ℕ) : ℂ) * (2 * Real.pi * Complex.I / q) =
+        2 * Real.pi * Complex.I + (-(θ : ℂ) * Complex.I) := by
+      push_cast [Nat.cast_sub hqi, θ]
+      field_simp
+      ring
+    change Complex.exp _ = _
+    rw [hexp, Complex.exp_add, Complex.exp_two_pi_mul_I, one_mul]
+  rw [hpos, hneg, ← Complex.two_cos]
+  simp [frequency, θ, Complex.ofReal_cos]
+
+/-- The block indicators generate the full integer relation lattice of the real path
+frequencies. The block indexed by `r` consists of the indices congruent to `r` or
+`-r` modulo `h`, where `1 ≤ r ≤ h / 2`. Multiples of `h` lie in none of these blocks. -/
+public theorem sum_frequencies_eq_zero_iff {p e : ℕ} (hp : p.Prime) (hpodd : Odd p) :
+    let q := p ^ (e + 1)
+    let h := p ^ e
+    ∀ c : PathIndex q → ℤ,
+      (∑ i, (c i : ℝ) * frequency q i) = 0 ↔
+        ∃ w : ℕ → ℤ, ∀ i, c i =
+          ∑ r ∈ Finset.Icc 1 (h / 2), if r = foldedResidue h i.val then w r else 0 := by
+  intro q h c
+  have hq : q ≠ 0 := pow_ne_zero _ hp.ne_zero
+  have hh : 0 < h := pow_pos hp.pos _
+  let ζ := Complex.exp (2 * Real.pi * Complex.I / q)
+  have hζ : IsPrimitiveRoot ζ (p ^ (e + 1)) := Complex.isPrimitiveRoot_exp q hq
+  have hcast :
+      (∑ i, (c i : ℂ) * (ζ ^ i.val + ζ ^ (q - i.val))) =
+        ((∑ i, (c i : ℝ) * frequency q i : ℝ) : ℂ) := by
+    simp only [root_pair_eq_frequency hq, Complex.ofReal_sum, Complex.ofReal_mul,
+      Complex.ofReal_intCast, ζ]
+  have hrelations := sum_root_pairs_eq_zero_iff hp hpodd hζ c
+  rw [hcast, Complex.ofReal_eq_zero] at hrelations
+  rw [hrelations]
+  have hsum (w : ℕ → ℤ) (i : PathIndex q) :
+      (∑ r ∈ Finset.Icc 1 (h / 2), if r = foldedResidue h i.val then w r else 0) =
+        if foldedResidue h i.val = 0 then 0 else w (foldedResidue h i.val) := by
+    have hbound : foldedResidue h i.val ≤ h / 2 := by
+      have hmod := Nat.mod_lt i.val hh
+      have hl := min_le_left (i.val % h) (h - i.val % h)
+      have hr := min_le_right (i.val % h) (h - i.val % h)
+      unfold foldedResidue
+      omega
+    simp only [Finset.sum_ite_eq', Finset.mem_Icc, hbound, and_true]
+    by_cases hzero : foldedResidue h i.val = 0
+    · simp [hzero]
+    · simp [hzero, show 1 ≤ foldedResidue h i.val by omega]
+  constructor
+  · rintro ⟨w, hw0, hw⟩
+    refine ⟨w, fun i => ?_⟩
+    rw [hw i, hsum]
+    split_ifs with hi
+    · rw [hi, hw0]
+    · rfl
+  · rintro ⟨w, hw⟩
+    exact ⟨fun r => if r = 0 then 0 else w r, by simp, fun i => (hw i).trans (hsum w i)⟩
+
+end D5.S3.Quantum.Dynamics.PathUniformMixing.PrimePowerRelations
