@@ -1,4 +1,4 @@
-name: Compare the native and installed projects with fixture-local Reg selection
+name: Verify ten projects on the common research and pin utilities checkout
 on: workflow_dispatch
 permissions:
   actions: read
@@ -76,6 +76,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: admission-70-${{ matrix.runner }}-${{ matrix.project }}
+          name: admission-70-six-${{ matrix.runner }}-${{ matrix.project }}
           path: ${{ runner.temp }}/admission-matrix
           if-no-files-found: error
