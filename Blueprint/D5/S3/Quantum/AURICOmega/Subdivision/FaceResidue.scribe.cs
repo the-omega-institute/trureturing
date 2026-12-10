@@ -221,7 +221,7 @@ internal sealed class FaceResidueDocument : IScribeDocumentDefinition
                         "Each hypothesis is needed. The divisibility hypothesis on theta: for theta = 2 and m = 5 the direction (5, 1, 2) is pairwise incongruent modulo 5 and goes to (2, 2, 4) in one step. " +
                         "The condition that m is odd or zero: for m = 2 the hypothesis cannot be satisfied, since there are no three pairwise incongruent classes modulo 2, and the theorem fails for every even m >= 4. " +
                         "Take theta = m - 1, so that m divides g(-1) for every integer polynomial g vanishing at theta by the factor theorem, and the direction ((m + 6)/2, (m + 4)/2, 2), pairwise incongruent modulo m; the central step gives (m + 3, 1, 3), and a corner step then gives (m - 1, m - 1, 3(m - 1)). " +
-                        "The instances m = 4, theta = 3, (5, 4, 2) -> (7, 1, 3) -> (3, 3, 9) and m = 6, theta = 5, (6, 5, 2) -> (5, 5, 15) are compile-checked, as is the earlier instance m = 4, theta = 3, where the direction (4, 1, 2) reaches (21, 3, 3) after five steps. " +
+                        "The instances m = 4, theta = 3, (5, 4, 2) -> (7, 1, 3) -> (3, 3, 9) and m = 6, theta = 5, (6, 5, 2) -> (9, 1, 3) -> (5, 5, 15) are compile-checked, as is the instance m = 4, theta = 3, where the direction (4, 1, 2) reaches (21, 3, 3) after five steps. " +
                         "For m = 1 the congruence hypothesis cannot be satisfied. " +
                         "Pairwise incongruence: (1, 1, 2) has two equal coordinates at n = 0. " +
                         "The hypotheses are satisfiable: for theta = 4 and m = 5 the direction (1, 2, 3) satisfies all of them, and so does the direction (theta, 1, 0) with coordinates in Z[theta]. " +
@@ -256,7 +256,7 @@ internal sealed class FaceResidueDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Each hypothesis is needed. The divisibility hypothesis on theta: for theta = 2 and m = 5 the direction (4, 1, 1) is not all congruent modulo 5 and goes to the centre (2, 2, 2) in one step. " +
                         "The condition that m is odd or zero: the theorem fails for every even m > 0. Take theta = m - 1 and the direction ((m + 2)/2, (m + 2)/2, 1), not all congruent modulo m; the central step gives (m + 1, 1, 1), and a corner step then gives the centre (m - 1, m - 1, m - 1). " +
-                        "The instance m = 4, theta = 3, (3, 3, 1) -> (5, 1, 1) -> (3, 3, 3) is compile-checked, as is the earlier instance m = 4, theta = 3, where (3, 1, 1) reaches the centre (3, 3, 3) after three steps. " +
+                        "The instance m = 4, theta = 3, (3, 3, 1) -> (5, 1, 1) -> (3, 3, 3) is compile-checked, as is the instance m = 4, theta = 3, where (3, 1, 1) reaches the centre (3, 3, 3) after three steps. " +
                         "For m = 1 the congruence hypothesis cannot be satisfied. " +
                         "Coordinates not all congruent: (1, 1, 1) is the centre at n = 0. " +
                         "These examples are compile-checked; the checks are not part of the module."))),

@@ -270,7 +270,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Centre
 
-/-! ### The integer forms -/
+/-! ### The forms with polynomial coordinates -/
 
 /-- Parameters: the first two coordinates, as integer polynomials. State: the third. -/
 abbrev polyFamily : Signature :=
@@ -606,7 +606,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Centre
 
-/-! ### The integer forms at residue `-1` -/
+/-! ### The forms with polynomial coordinates at residue `-1` -/
 
 /-- The constant readout `1`, which no number other than `±1` divides. -/
 private def intRejected : Realization polyFamily :=
