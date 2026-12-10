@@ -194,6 +194,15 @@ import runpy
 from tempfile import TemporaryDirectory
 journals = runpy.run_path(str(fixture/"screening-read.py"))["exercise"]
 fixture_readers = runpy.run_path(str(fixture/"research-fixture-read.py"))["exercise"]
+git("apply","--index","--",str(fixture/full["states"]["selected"]["patch"]))
+assert git("write-tree")==full["selected_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Resume the verified research selection")
+base=git("rev-parse","HEAD")
+full=json.loads((fixture/"merged-playbook.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}")==full["previous_tree"]
+research_parent_cases=set(batch["cases"])
+batch.update(json.loads((fixture/"nine-projects.json").read_bytes()))
+assert len(batch["projects"])==9
 states = {}
 for label, state in full["states"].items():
     git("checkout","--quiet","--detach",base)
@@ -231,7 +240,117 @@ for label, state in full["states"].items():
             assert oeis["head"]==git("rev-parse","HEAD")
             assert oeis["pin"]==full["oeis"]["historical_pin"] and oeis["captures"]==full["oeis"]["sha256"]
             assert len(oeis["states"]["selected"])==5
-        (out/"joint-cases.json").write_text(json.dumps(dict(projects=projects,research=guide),indent=2))
+        (out/"nine-project-cases.json").write_text(json.dumps(projects,indent=2))
+        (out/"joint-cases.json").write_text(json.dumps(dict(projects={k:v for k,v in projects.items() if k in research_parent_cases},research=guide),indent=2))
     assert not git("status","--porcelain")
     states[label]=dict(tree=state["tree"],count=total,cases={})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))
+
+saved=out/"first-comparison"
+saved.mkdir()
+for original in list(out.iterdir()):
+    if original!=saved: original.rename(saved/original.name)
+try:
+    git("checkout","--quiet","--detach",base)
+    git("apply","--index","--",str(fixture/full["states"]["selected"]["patch"]))
+    assert git("write-tree")==full["selected_tree"]
+    git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Select confirmed project and research tree")
+    combined_head=git("rev-parse","HEAD")
+    support=full["support"]
+    assert support["previous_tree"]==full["selected_tree"]
+    git("apply","--index","--",str(fixture/support["state"]["patch"]))
+    assert git("write-tree")==support["state"]["tree"]
+    git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Withdraw the three shared support registrations")
+    label="selected"
+    observed=measure(label,support["state"]["diagnostics"])
+    assert observed==len(support["state"]["diagnostics"])
+    system={"Darwin":"macos-26","Linux":"ubuntu-24.04-arm"}[platform.system()]
+    inputs=support["inputs"]
+    from hashlib import sha256
+    projects = check_projects(label)
+    assert projects == {key:value["rows"] for key,value in batch["cases"].items()}
+    guide = research["exercise"](fixture,host,out,label)
+    assert guide == {"read-research-guide":2}
+    journals(host,out/"selected-journals",full["journals"])
+    fixture_readers(host,out/"selected-fixtures",full["fixture_sources"])
+    with TemporaryDirectory() as directory:
+        staging=Path(directory)
+        mathlib=staging/"mathlib"
+        historic=staging/"old"
+        math, = [p for p in json.loads((host/"lake-manifest.json").read_bytes())["packages"] if p["name"]=="mathlib"]
+        assert math["rev"] == "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        scope="tools/scripts/agent/openproblem/"
+        for folder,repo,sha,files in [
+            (mathlib,math["url"],math["rev"],["Mathlib"]),
+            (historic,"https://github.com/the-omega-institute/trureturing-tools.git",full["oeis"]["old"],
+             [scope+"prereg-readings.sh",scope+"oeis-conjecture-scan.py"])]:
+            git("init","-q",str(folder))
+            git("-C",str(folder),"fetch","--quiet","--depth=1","--no-tags",repo,sha)
+            assert git("-C",str(folder),"rev-parse","FETCH_HEAD")==sha
+            git("-C",str(folder),"checkout",sha,"--",*files)
+        destination=out/"selected-readings"
+        subprocess.run(["python3",str(fixture/"oeis/verify.py"),str(host),str(destination),str(historic),str(mathlib/"Mathlib")],check=True,env=env)
+        oeis=json.loads((destination/"accepted.json").read_bytes())
+        assert oeis["head"]==git("rev-parse","HEAD")
+        assert oeis["pin"]==full["oeis"]["historical_pin"] and oeis["captures"]==full["oeis"]["sha256"]
+        assert len(oeis["states"]["selected"])==5
+    (out/"nine-project-cases.json").write_text(json.dumps(projects,indent=2))
+    (out/"joint-cases.json").write_text(json.dumps(dict(projects={k:v for k,v in projects.items() if k in research_parent_cases},research=guide),indent=2))
+    installations=set()
+    dependency="StrataLint.ScriptProcessTestSupport"
+    for project in inputs["consumers"]:
+        owner="StrataLint."+project+".Tests"
+        trx, = (out/("selected-"+project+"-filtered")).glob("invocation.*/*.trx")
+        case, = ElementTree.parse(trx).findall(".//{*}TestMethod")
+        dll=Path(case.attrib["codeBase"]).resolve(strict=True)
+        installations.add(dll.parent)
+        deps=json.loads(dll.with_suffix(".deps.json").read_bytes())
+        target=deps["targets"][deps["runtimeTarget"]["name"]]
+        own, = [v for k,v in target.items() if k.startswith(owner+"/")]
+        version=own["dependencies"][dependency]
+        assert dependency+".dll" in target[dependency+"/"+version]["runtime"]
+    install, = installations
+    helper=install/(dependency+".dll")
+    digest=sha256(helper.read_bytes()).hexdigest()
+    assert digest==inputs["assets"][system]["digest"]
+    saved=helper.with_suffix(".withdrawn")
+    assert not saved.exists()
+    project="StrataLint.HeaderScript.Tests"
+    selected = batch["projects"]["HeaderScript"]["filtered"]["tests"]
+    key, = selected
+    argv=["make","test-project",f"TEST_PROJECT=tools/tests/{project}/{project}.csproj","TEST_FILTER=FullyQualifiedName="+selected[key][0]]
+    def invoke(phase):
+        folder = out/phase
+        folder.mkdir()
+        run=subprocess.run(argv,cwd=host,env=env|{"TEST_RESULTS_DIRECTORY":str(folder)},capture_output=True,timeout=240)
+        (folder/"stdout").write_bytes(run.stdout)
+        (folder/"stderr").write_bytes(run.stderr)
+        return run,list(folder.glob("invocation.*/*.trx"))
+    helper.rename(saved)
+    try:
+        missing,files=invoke("withdraw-helper")
+        assert missing.returncode != 0 and not helper.exists()
+        detail = missing.stdout + missing.stderr + b"".join(file.read_bytes() for file in files)
+        assert dependency.encode() in detail, detail[-2000:]
+    finally:
+        saved.rename(helper)
+    restored,files=invoke("restore-helper")
+    assert restored.returncode==0 and sha256(helper.read_bytes()).hexdigest()==digest
+    trx,=files
+    row,=ElementTree.parse(trx).findall(".//{*}UnitTestResult")
+    assert (row.attrib["testId"],row.attrib["testName"],row.attrib["outcome"])==(key,*selected[key])
+    (out/"support-result.json").write_text(json.dumps(dict(digest=digest,projects=sorted(inputs["consumers"]),
+         missing_exit=missing.returncode,restored=1),indent=2))
+
+    assert git("rev-parse","HEAD^{tree}")==support["state"]["tree"] and not git("status","--porcelain")
+    git("checkout","--quiet","--detach",combined_head)
+    assert git("rev-parse","HEAD^{tree}")==support["previous_tree"]
+    assert measure("rollback",full["states"]["selected"]["diagnostics"])==len(full["states"]["selected"]["diagnostics"])
+    (out/"support-trees.json").write_text(json.dumps({"selected":support["state"]["tree"],"rollback":support["previous_tree"],"diagnostics":observed}))
+finally:
+    destination=out/"with-support"
+    destination.mkdir()
+    for path in list(out.iterdir()):
+        if path not in (saved,destination):path.rename(destination/path.name)
+    for path in saved.iterdir():path.rename(out/path.name)
+    saved.rmdir()
