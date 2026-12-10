@@ -258,19 +258,22 @@ jobs:
           if-no-files-found: error
 
   retired-public-make:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-retired-public-30a03b58-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-removed-tools-prepared-plan-v2-tests'
     permissions:
       contents: read
       actions: read
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm, macos-26]
-        case: ["test", "gate-pull-request"]
+        include:
+          - runner: ubuntu-24.04-arm
+            case: gate-pull-request
+          - runner: macos-26
+            case: test
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 360
     env:
-      RETIREMENT_REFS: '{"base":"0a1cee80c68b1d236ebc006f7948a1a93e6bd8a1","retired":"30a03b58f296201c2a993e28cf24c32f0cbd9c45","tree":"61044dc6b23412f6fe109d1f9aa779f2def5cb72"}'
+      RETIREMENT_REFS: '{"base":"0a1cee80c68b1d236ebc006f7948a1a93e6bd8a1","retired":"ca93dbc90a68246d6c2ca3897ee843dd29733071","tree":"c734d6a81c240614e3a4a93dbc99a200edb73bb2"}'
       RETIREMENT_CASE: ${{ matrix.case }}
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
@@ -371,6 +374,15 @@ jobs:
           mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- \
             /usr/bin/env -C "$RUNNER_TEMP/judge-cache-input" trureturing-dependency-cache restore --repository "$RUNNER_TEMP/judge-cache-input" \
             --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Verify the sole changed consumer registration
+        shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = ca93dbc90a68246d6c2ca3897ee843dd29733071
+          test "$(git rev-parse HEAD^)" = 30a03b58f296201c2a993e28cf24c32f0cbd9c45
+          test "$(git diff --name-only HEAD^ HEAD)" = Meta/local-gate/mise.toml
+          test "$(git hash-object Meta/local-gate/mise.toml)" = 45db3ee3bed5013763c59c577f72a252e444088c
+          test -z "$(git status --porcelain)"
       - name: Run the public host command
         run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py"
       - name: Preserve receipts and raw outputs
