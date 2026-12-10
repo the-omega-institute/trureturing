@@ -13,7 +13,7 @@ open Complexity SAT KleinOctantSATFirstTrueSignedFile
 open KleinOctantSATFirstTrueIndexedLookup (indexFile)
 open KleinOctantSATFirstTrueIndexedEdges (edge)
 open KleinOctantSATFirstTrueIndexedTable (rows vertexCount)
-open KleinOctantSATFirstTrueIndexedWeights (meshCode mesh_code)
+open KleinOctantSATFirstTrueIndexedWeights (meshCode meshCodeWith signedCode mesh_code)
 open KleinOctantSATFirstTrueProjectionDirectory (entries code directory)
 open KleinOctantSATFirstTrueSignedTable (table)
 open KleinOctantSATFirstTrueTable (width quota)
@@ -39,13 +39,15 @@ theorem signed_sizes (f : CNF) : signedSizes (SAT.encode f) (indexFile f)=
   simp [KleinOctantSATFirstTrueIndexedTable.vertex_count,KleinOctantSATFirstTrueIndexedTable.row_list,
     KleinOctantSATFirstTrueVertexNumbers.sorted_names,table,quota,KleinOctantSATFirstTrueTable.table]
 
-def codes (idx : Complexity.Word) (v e : ℕ) :=
+def codesWith (signed : ℕ → ℕ) (v e : ℕ) :=
   let vertexCount := 2*v+32*(e+v*2)+21
-  (List.range (vertexCount*3)).map fun j => meshCode idx v e (j/3) (j%3)
+  (List.range (vertexCount*3)).map fun j => meshCodeWith signed v e (j/3) (j%3)
+
+def codes (idx : Complexity.Word) := codesWith (signedCode idx)
 
 theorem codes_eq (f : CNF) : codes (indexFile f) (table f).vertices (table f).rows=entries f := by
   have size := (KleinOctantSATPathGraphFiles.sizes (table f)).1
-  unfold codes entries
+  unfold codes codesWith entries
   change (List.range ((2*(table f).vertices+32*((table f).rows+(table f).vertices*2)+21)*3)).map _=_
   rw [←size]
   apply List.ext_getElem (by simp)
@@ -79,7 +81,7 @@ private theorem bounded_write (xs : List ℕ) (B : ℕ) (ok : ∀ x∈xs, x+1≤
     omega
 
 private theorem constant_tail (idx : Complexity.Word) (v e i a : ℕ) (h : v ≤ i) : meshCode idx v e i a ≤ 1 := by
-  simp only [meshCode,show ¬ i<v by omega,ite_false]
+  simp only [meshCode,meshCodeWith,show ¬ i<v by omega,ite_false]
   split_ifs <;> omega
 
 theorem directory_length (f : CNF) : (directory f).length ≤ 1760*((SAT.encode f).length+1)^2 := by
@@ -96,7 +98,7 @@ theorem directory_length (f : CNF) : (directory f).length ≤ 1760*((SAT.encode 
       change j<(codes (indexFile f) (table f).vertices (table f).rows).length
       rwa [codes_eq]
     rw [List.getElem?_eq_getElem bound,List.getElem?_eq_getElem hj] at get
-    simpa [codes] using (Option.some.inj get).symm
+    simpa [codes,codesWith,meshCode] using (Option.some.inj get).symm
   have lo : ∀ x∈xs.take (v*3), x+1≤2*L+3 := by
     intro x hx
     have h : x∈xs := List.mem_of_mem_take hx

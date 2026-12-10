@@ -42,15 +42,17 @@ theorem signed_code (f : CNF) (i : Fin (table f).vertices) : signedCode (indexFi
     norm_num [code]
 
 /-- Numbered intervals of vertices, in the ordering used by the triangle-file encoder. -/
-def meshCode (idx : Complexity.Word) (v e i a : ℕ) : ℕ :=
+def meshCodeWith (signed : ℕ → ℕ) (v e i a : ℕ) : ℕ :=
   let palette := 2*v+2*(e+2*v)
   if i<v then
-    if a=0 then 0 else if a=1 then signedCode idx i else 1
+    if a=0 then 0 else if a=1 then signed i else 1
   else if i<2*v then
     if a=1 then 0 else 1
   else if palette ≤ i ∧ i<palette+3 then
     if i=palette+a then 1 else 0
   else 1
+
+def meshCode (idx : Complexity.Word) := meshCodeWith (signedCode idx)
 
 theorem mesh_code (f : CNF) (p : Address (mesh f)) :
     meshCode (indexFile f) (table f).vertices (table f).rows p.1.val p.2.val=code f (replacement f p) := by
@@ -66,13 +68,13 @@ theorem mesh_code (f : CNF) (p : Address (mesh f)) :
     rw [h]
     have lt : i.val<v := i.isLt
     change meshCode (indexFile f) v e i.val a.val=_
-    fin_cases a <;> simp [meshCode,lt,KleinOctantSATPathGraphCircuit.leaf,code,signed_code]
+    fin_cases a <;> simp [meshCode,meshCodeWith,lt,KleinOctantSATPathGraphCircuit.leaf,code,signed_code]
   · have h : ((index f) (.inl (.inl (.inl (.inr i))))).val=v+i.val := rfl
     rw [h]
     have ge : ¬ v+i.val<v := by omega
     have lt : v+i.val<2*v := by have hi : i.val<v := i.isLt; omega
     change meshCode (indexFile f) v e (v+i.val) a.val=_
-    fin_cases a <;> simp [meshCode,ge,lt,KleinOctantSATPathGraphCircuit.leaf,code]
+    fin_cases a <;> simp [meshCode,meshCodeWith,ge,lt,KleinOctantSATPathGraphCircuit.leaf,code]
   · let k := ((Equiv.prodCongr (KleinOctantSATPathGraphFiles.pathNumber v e) finTwoEquiv.symm).trans finProdFinEquiv) j
     have h : ((index f) (.inl (.inl (.inr j)))).val=v+v+k.val := rfl
     rw [h]
@@ -81,7 +83,7 @@ theorem mesh_code (f : CNF) (p : Address (mesh f)) :
     have ge' : ¬ v+v+k.val<2*v := by omega
     have low : ¬ 2*v+2*(e+2*v) ≤ v+v+k.val := by omega
     change meshCode (indexFile f) v e (v+v+k.val) a.val=_
-    simp [meshCode,ge,ge',low,KleinOctantSATPathGraphCircuit.leaf,code]
+    simp [meshCode,meshCodeWith,ge,ge',low,KleinOctantSATPathGraphCircuit.leaf,code]
   · have h : ((index f) (.inl (.inr c))).val=(v+v+(e+v*2)*2)+c.val := rfl
     have h' : ((index f) (.inl (.inr c))).val=pal+c.val := by rw [h]; dsimp [pal]; omega
     rw [h']
@@ -105,6 +107,6 @@ theorem mesh_code (f : CNF) (p : Address (mesh f)) :
     have ge' : ¬ i<2*v := by dsimp [i]; omega
     have high : ¬ i < 2*v+2*(e+2*v)+3 := by dsimp [i]; omega
     change meshCode (indexFile f) v e i a.val=_
-    simp [meshCode,ge,ge',high,KleinOctantSATPathGraphCircuit.leaf,code]
+    simp [meshCode,meshCodeWith,ge,ge',high,KleinOctantSATPathGraphCircuit.leaf,code]
 
 end D5.S3.Geometry.AngularReadouts.KleinOctantSATFirstTrueIndexedWeights
