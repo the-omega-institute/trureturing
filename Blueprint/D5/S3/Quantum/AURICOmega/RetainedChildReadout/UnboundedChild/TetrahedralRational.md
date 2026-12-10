@@ -48,4 +48,5 @@ The trace condition excludes a zero-dimensional input. A padded one-level input 
 - Dependency: [D5/S3/Quantum/AURICOmega/RetainedChildReadout/DensityReading](../DensityReading.md)
 - Dependency: [D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/GaussianTetrahedralLower](GaussianTetrahedralLower.md)
 - Dependency: [D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/RationalDistance](RationalDistance.md)
+- Dependency: [D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/TetrahedralRational/RankTwoAxisObstruction](TetrahedralRational/RankTwoAxisObstruction.md)
 - Dependency: [D5/S3/Quantum/Gauge/FiniteSpectralTripleSM](../../../Gauge/FiniteSpectralTripleSM.md)
