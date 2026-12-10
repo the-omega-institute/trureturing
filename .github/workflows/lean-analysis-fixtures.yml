@@ -1,4 +1,4 @@
-name: Exercise the frozen fixture and common test support on the combined retirement tree
+name: Verify the retired Inspector fixtures and their cumulative host consumers
 on: workflow_dispatch
 permissions:
   actions: read
@@ -82,6 +82,22 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: inspector-source
+          repository: the-omega-institute/trureturing-tools
+          ref: 7b55f016796ac7b187a91e83cdbcaead49664b4e
+          persist-credentials: false
+      - name: Reuse checked immutable inputs and honor the GitHub installation rate window
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/immutable-gh" "$RUNNER_TEMP/qualified-input-cache"
+          cp controls/.github/fixtures/cache-contract-registrations/{fixed-input-gh.py,known-inputs.json,host-input-macos-26.zip.b64,host-input-ubuntu-24.04-arm.zip.b64} "$RUNNER_TEMP/immutable-gh/"
+          mv "$RUNNER_TEMP/immutable-gh/fixed-input-gh.py" "$RUNNER_TEMP/immutable-gh/gh"
+          chmod +x "$RUNNER_TEMP/immutable-gh/gh"
+          echo "SOURCE_GITHUB_CLI=$(command -v gh)" >> "$GITHUB_ENV"
+          echo "QUALIFIED_INPUT_CACHE=$RUNNER_TEMP/qualified-input-cache" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/immutable-gh" >> "$GITHUB_PATH"
       - name: Check both original Make entries through rollback and restoration
         working-directory: subject
         env:

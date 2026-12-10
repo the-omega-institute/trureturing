@@ -288,12 +288,18 @@ apply_state(branch['states']['selected'])
 base=git('rev-parse','HEAD')
 branch=json.loads((fixture/'final-branches.json').read_bytes())
 assert git('rev-parse','HEAD^{tree}')==branch['previous_tree']
+apply_state(branch["states"]["selected"])
+base=git("rev-parse","HEAD")
+branch=json.loads((fixture/"inspector-plan.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}")==branch["previous_tree"]
 states = {}
 for label, state in branch["states"].items():
     git("checkout", "--quiet", "--detach", base)
     apply_state(state)
     count = measure(label, state["diagnostics"])
     if label == "selected":
+        import runpy
+        runpy.run_path(str(fixture/"inspector-on-host.py"))["check_inspector"](host,fixture,out,env)
         projects = check_projects(label)
         assert projects == all_cases
         (out/"all-project-cases.json").write_text(json.dumps(projects, indent=2))
