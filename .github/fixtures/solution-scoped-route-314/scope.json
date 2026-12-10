@@ -1,0 +1,30 @@
+{
+  "host": "989a44b3c6eb82c4ac6ee130f919d4ef9a4cfc92",
+  "archive": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "release": {
+    "version": "v0.1.1-pr.294.356.ga4b786b87b06",
+    "sha256": "ed5cbc6f3247c802400553531005c6c447d6da152a8b4972b00f23c601172f92",
+    "source_sha": "a4b786b87b060cb343994d1c74aa6561a4416ef9",
+    "previous_pin": "48130b051caa3db43d1c26ba510f90b5e599b212"
+  },
+  "fixture_sha256": "6700e0a707d146acb0ef985071c0b88c888207d26f9586244247adae54ea59ee",
+  "method": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract",
+  "cases": {
+    "7f299708-2da3-c44a-e9e7-a25c1f84bf2b": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_scoped_retry_after_contention_and_inte\"\u00b7\u00b7\u00b7)",
+    "246387ff-7703-105c-4c25-e8649015477c": "StrataLint.Lean.Tests.LeanReportScopedTests.ScopedProducerNativeContract(scenario: \"test_native_default_make_reuses_and_repairs_only_m\"\u00b7\u00b7\u00b7)"
+  },
+  "tested": {
+    "version": "v0.1.1-pr.314.361.g7e063ce7bd1e",
+    "sha256": "f70024d50fbecbab040d257b52080368513eab0f2342c956898c3d6c29f69704",
+    "source_sha": "7e063ce7bd1e117f80a5fa5874d6a11d347715f2",
+    "previous_pin": "542926765c75d71196d2041ca94f157a1a358863"
+  },
+  "helper": "b52df26afe14bc3280354f9b7268f5e682fe133bb291f2ef6832c5421352a190",
+  "scenario": "tools/tests/StrataLint.Lean.Tests/Native/lean_report_scoped_fixture.py",
+  "scenario_blob": "0140c178e6f7a6a77e91702c346ec0fb36d6e7d3"
+}
