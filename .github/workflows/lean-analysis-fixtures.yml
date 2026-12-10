@@ -28,22 +28,20 @@ jobs:
           repository: the-omega-institute/trureturing-tools
           ref: 5c1df8e6ad6bb8399637145e9fa06335fb0e196d
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: '2026.11.12'
-          cache: false
-          env: false
-          install: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: ordinary
           ref: 20ceba9f5b37cfe27fd0df76d4ea0d486e85d168
           fetch-depth: 3
           persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
       - name: Replay published, withdrawn and restored consumer utilities
+        env:
+          GH_TOKEN: ${{ github.token }}
         working-directory: subject
         run: |
-          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/hosted.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
