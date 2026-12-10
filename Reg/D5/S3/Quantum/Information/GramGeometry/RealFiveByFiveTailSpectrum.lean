@@ -196,7 +196,8 @@ private abbrev arena : Arena where
     R.readout () () (∑ i : Fin 6, hC.isHermitian.eigenvalues₀ (Fin.castLE (by decide) i))
       (12 + 4 * Real.sqrt 6) ∧ 12 + 4 * Real.sqrt 6 < 22
 
-private theorem identity_flat (x y : Input → ℝ) :
+/-- The identity Gram has exact product readouts. -/
+theorem identity_flat (x y : Input → ℝ) :
     productVector x y ⬝ᵥ ((1 : RawGram) *ᵥ productVector x y) =
       (x ⬝ᵥ x) * (y ⬝ᵥ y) := by
   rw [Matrix.one_mulVec]
