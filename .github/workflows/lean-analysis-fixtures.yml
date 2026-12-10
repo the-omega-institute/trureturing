@@ -258,7 +258,8 @@ jobs:
           if-no-files-found: error
 
   retired-public-make:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-seeded-public-gate-30a03b58-tests'
+    name: Native Lake readout for the original two retired targets
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-native-seed-30a03b58-tests'
     permissions:
       contents: read
       actions: read
@@ -373,49 +374,14 @@ jobs:
             --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - name: Run the public host command
         run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py"
-      - name: Restore verified compiler shards and eligible Lake objects for the exact failed plan
-        id: compiler_seed
-        uses: ./.github/actions/lean-report-cache
+      - name: Compare original Lake reuse before and after the registered seed
         env:
-          GH_TOKEN: ${{ github.token }}
-        with:
-          operation: restore-compilers
-          targets-file: ${{ runner.temp }}/retirement-results/compiler-targets.txt
-      - name: Measure the restored compiler outputs
-        if: always()
-        env:
-          RESTORE_OUTCOME: ${{ steps.compiler_seed.outcome }}
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import json, os
-          result = Path(os.environ['RUNNER_TEMP'])/'retirement-results'
-          result.mkdir(exist_ok=True)
-          values = {}
-          for name in ('.lake/ci-artifact-cache','.lake/build/lib/lean','Reg/.lake/build/lib/lean','tools/lean-inspector-reg/.lake/build/lib/lean'):
-              folder=Path(name)
-              sizes=[p.stat().st_size for p in folder.rglob('*') if p.is_file() and not p.is_symlink()]
-              values[name]={'files':len(sizes),'bytes':sum(sizes)}
-          (result/'compiler-restored.json').write_text(json.dumps({'action':os.environ['RESTORE_OUTCOME'],'outputs':values})+'\n')
-          PY
-      - name: Preserve original warm cache and compiler receipts before the gate
-        uses: actions/upload-artifact@v6
-        with:
-          name: retired-public-make-ubuntu-24.04-arm-gate-pull-request-preparation
-          path: ${{ runner.temp }}/retirement-results
-          if-no-files-found: error
-          retention-days: 14
-      - name: Run the original public gate using the recovered inputs
-        env:
-          LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
-          LAKE_ARTIFACT_CACHE: 'true'
-          LAKE_RESTORE_ARTIFACTS: 'true'
-        run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py" --restored-public-gate
-      - name: Preserve receipts and raw outputs
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: python3 -I -B "$RUNNER_TEMP/retirement-observer/native_seed.py"
+      - name: Save the exact Lake diagnostic and restored file hashes
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: retired-public-make-${{ matrix.runner }}-${{ matrix.case }}
+          name: retired-native-lake-seed
           path: ${{ runner.temp }}/retirement-results
-          if-no-files-found: error
           retention-days: 14
