@@ -239,4 +239,33 @@ theorem gaussian_density_error_lower
   rw [show 2/(5 * (D : ℝ)^2) = (2/5) * (1/(D : ℝ)^2) by ring]
   linarith
 
+/-- The rational norm ratio one third is impossible. -/
+theorem rational_norm_cannot_be_one_third (u v : ℚ) : u^2 + v^2 ≠ 1/3 := by
+  intro h
+  let a : ℤ := (u.den : ℤ) * (v.den : ℤ)
+  let x : ℤ := u.num * (v.den : ℤ)
+  let y : ℤ := v.num * (u.den : ℤ)
+  have u0 : (u.den : ℚ) ≠ 0 := by exact_mod_cast u.den_ne_zero
+  have v0 : (v.den : ℚ) ≠ 0 := by exact_mod_cast v.den_ne_zero
+  have hu : (x : ℚ) = (a : ℚ) * u := by
+    dsimp [a, x]
+    push_cast
+    calc
+      _ = ((u.den : ℚ) * v.den) * ((u.num : ℚ) / u.den) := by field_simp
+      _ = _ := congrArg (fun q : ℚ => ((u.den : ℚ) * v.den) * q) u.num_div_den
+  have hv : (y : ℚ) = (a : ℚ) * v := by
+    dsimp [a, y]
+    push_cast
+    calc
+      _ = ((u.den : ℚ) * v.den) * ((v.num : ℚ) / v.den) := by field_simp
+      _ = _ := congrArg (fun q : ℚ => ((u.den : ℚ) * v.den) * q) v.num_div_den
+  have eqQ : (a : ℚ)^2 = 3 * ((x : ℚ)^2 + (y : ℚ)^2) := by
+    rw [hu, hv]
+    linear_combination -3 * (a : ℚ)^2 * h
+  have eqZ : a^2 = 3*(x^2+y^2) := by exact_mod_cast eqQ
+  have a0 : a ≠ 0 := by
+    dsimp [a]
+    exact mul_ne_zero (by exact_mod_cast u.den_ne_zero) (by exact_mod_cast v.den_ne_zero)
+  exact a0 (gaussian_norm_ratio_three a x y eqZ).1
+
 end D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild

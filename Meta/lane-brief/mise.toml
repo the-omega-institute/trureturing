@@ -1,0 +1,17 @@
+# Scribe source b42e90cca0cddcb0d36a46612284e704eb94cdf7
+[tools."http:trureturing-scribe-lane-brief"]
+version = "0.1.0-alpha.1.pr.114"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-lane-brief".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-lane-brief-v0.1.0-alpha.1.pr.114/trureturing-scribe-lane-brief-linux-aarch64.tar.gz"
+checksum = "sha256:92c7b390e806bb8088b6fe1abbdd6a3cd05bd1bf978f1c0afa0a422a994759b7"
+
+[tools."http:trureturing-scribe-lane-brief".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-lane-brief-v0.1.0-alpha.1.pr.114/trureturing-scribe-lane-brief-linux-x86_64.tar.gz"
+checksum = "sha256:c9d76787a908cbdfbf177bcbb23bff068e0f9fd7e65429ec3c93066a0578c68b"
+
+[tools."http:trureturing-scribe-lane-brief".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-lane-brief-v0.1.0-alpha.1.pr.114/trureturing-scribe-lane-brief-macos-aarch64.tar.gz"
+checksum = "sha256:766586ee76c8c975f2c0a473b745e922a6c5dadf022a690dafd083239a77d32a"
