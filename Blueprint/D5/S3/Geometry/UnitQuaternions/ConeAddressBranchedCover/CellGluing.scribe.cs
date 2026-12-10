@@ -17,6 +17,14 @@ internal sealed class CellGluingDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("Pair the diagonal, bottom and right sides of every lower face with their upper-face neighbours. Each quotient vertex has a six-edge link. Every face corner and every side of a link is accounted for."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("klein-octant-one-revolution"),
+                DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/CellGluing.walk_after_link"),
+                H("One turn around a lifted vertex"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("From either sheet at corner zero, the six successive edge crossings return to corner zero. The sheet changes precisely when an odd number of those six crossings exchange the sheets."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("klein-branched-gluing"),
                 DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/CellGluing.branch_gluing_unique"),
                 H("The four double branchings"),
