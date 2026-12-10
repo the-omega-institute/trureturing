@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMass
 
 *Commentary.*
 
-For a parameter ε between zero and one, the two-column Gram family has a positive semidefinite, trace-one density on the original eight addresses. Every normalized address reading is within ε² of its displayed reference value. The distance to a nearest pure state is exactly 9ε/(16 + 9ε). A trace-one orthogonal projector attains it, and every pure state is at least that far away. This separates the quadratic change of the six readings from the linear distance to pure states. [Formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1536)
+Appendix J supplies the two-column Gram construction. For a parameter ε between zero and one, the family has a positive semidefinite, trace-one density on the original eight addresses. Every normalized address reading is within ε² of its displayed reference value. The distance to a nearest pure state is exactly 9ε/(16 + 9ε). A trace-one orthogonal projector attains it, and every pure state is at least that far away. This separates the quadratic change of the six readings from the linear distance to pure states. [Formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1536)
 
 **Theorem 1.2 (Every larger Hölder exponent fails in every neighbourhood).**
 
@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMass
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSharpnessWitness.six_readings_no_higher_holder_exponent` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* The Omega Institute (2026). *Quantum Geometry, sharpness of the six-address spectral bound*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/f28cf1d1e0cbc0a08c5a1f4d63ce86aaa2a1b1c0/books/quantum-geometry/en/appendix-j.md#pf-klein64-six-mass-stability>.
 
 *Commentary.*
 
