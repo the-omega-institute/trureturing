@@ -63,6 +63,16 @@ def run(db, tree, out, phase, archive=None):
         (bin_dir/"python3").symlink_to(sys.executable)
         env=dict(os.environ,PATH=str(bin_dir)+os.pathsep+os.environ["PATH"],MISE_TRUSTED_CONFIG_PATHS=str(host),
                  WORKTREE_AGENT_ID=owner,DOTNET_NOLOGO="1",MISE_CEILING_PATHS=str(folder))
+        if archive is not None:
+            config=host/".config/mise/conf.d"
+            tool="http:trureturing-interface-inventory"
+            reg_env=dict(env,MISE_OVERRIDE_CONFIG_FILENAMES="reg-interface.toml",MISE_CEILING_PATHS=str(config.parent))
+            mise=["mise","-C",str(config)]
+            subprocess.run([*mise,"install",tool],cwd=host,env=reg_env,check=True)
+            verifier=Path(subprocess.check_output([*mise,"which","trureturing-reg-manifest","--tool",tool],
+                                                   cwd=host,env=reg_env,text=True).strip())
+            assert verifier.is_absolute() and verifier.is_file()
+            env.update(PATH=str(verifier.parent)+os.pathsep+env["PATH"],TRURETURING_REG_MANIFEST=str(verifier))
         args=["make","--no-print-directory","worktree","WORKTREE_ALLOCATOR=legacy","KIND=governance",
               "NAME="+name,"BASE=HEAD","ALLOW_LOW_DISK=1"]
         p=subprocess.run(args,cwd=host,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=2100)
@@ -79,6 +89,8 @@ def run(db, tree, out, phase, archive=None):
             installed=(host/"tools/scripts/worktree-init.sh").read_bytes()
             assert sha256(installed).hexdigest()=="3c0a1d47c180b93c767baa6ecfd3dd033d161ce8b39fdc94020050821bd80dc6"
             assert (host/"tools/.release-sha256").read_text().strip()==pin["sha256"]
+            assert b"REG-MANIFEST-INVALID" not in p.stdout+p.stderr
+            (out/"registrations.json").write_text(json.dumps(dict(before=before,after=after),indent=2))
             assert b"WORKTREE_" in p.stdout+p.stderr and b"[install-tools] Error" not in p.stderr
         return dict(tree=tree,routes_sha256=sha256((host/"Meta/worktree-allocator/contributors.json").read_bytes()).hexdigest(),
                     command=args,exit=p.returncode,registrations=2,preserved=invariants,queued=len(queue),

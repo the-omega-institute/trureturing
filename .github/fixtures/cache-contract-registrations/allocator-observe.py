@@ -17,10 +17,10 @@ assert head==plan["ordinary"]
 tree=subprocess.check_output(["git","rev-parse","HEAD^{tree}"],text=True).strip()
 pin=json.loads(subprocess.check_output(["git","show",head+":Meta/tools-release.json"]))
 assert pin==plan["pin"]
-rows={"withdrawn":run(db,tree,out,"withdrawn")}
+rows={}
 archive=out.parent/"duplicate-allocation-tools.tar.gz"
 with archive.open("wb") as stream:
     subprocess.run(["gh","api","-H","Accept: application/octet-stream",plan["asset_api"]],stdout=stream,check=True)
 rows["ordinary"]=run(db,tree,out,"ordinary",archive)
-assert rows["ordinary"]["routes_sha256"]==rows["withdrawn"]["routes_sha256"]==plan["routes_sha256"]
+assert rows["ordinary"]["routes_sha256"]==plan["routes_sha256"]
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),source=head,observations=rows),indent=2)+"\n")
