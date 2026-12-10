@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/RetainedChildReadout/Realification.rea
 
 *Commentary.*
 
-Realify each complex entry as a two-by-two real block and divide the full matrix by two. The chosen index equivalence keeps the parent labels fixed. The resulting matrix is positive semidefinite, has trace one and has the same normalized reading.
+Start with a positive semidefinite trace-one matrix. Realify each complex entry as a two-by-two real block and divide the full matrix by two. The chosen index equivalence keeps the parent labels fixed. The resulting matrix is positive semidefinite, has trace one and has the same normalized reading.
 
 **Theorem 1.3 (An integer block lift doubles the given denominator).**
 
