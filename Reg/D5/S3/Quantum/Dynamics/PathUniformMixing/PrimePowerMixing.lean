@@ -137,7 +137,7 @@ def squareNormalizationAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _,
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg",
+      path := #["body", "body", "body", "body", "arg",
         "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "arg", "arg", "arg",
         "body", "body", "arg"]
       stateBinder := 0
