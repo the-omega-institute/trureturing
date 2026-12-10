@@ -41,7 +41,7 @@ theorem file_union_visits (T : Table 3) :
   exact (Nat.mul_le_mul b vertices_le).trans_eq (by ring)
 
 variable {X : Type}
-private theorem term_cost {n : ℕ} (w : Fin n → X ⊕ ℚ) :
+theorem term_cost {n : ℕ} (w : Fin n → X ⊕ ℚ) :
     Computes (∏ v,OmegaMatching.leaf (w v)) (2*n+1) := by
   classical
   have go (s : Finset (Fin n)) : Computes (∏ v ∈ s,OmegaMatching.leaf (w v)) (2*s.card+1) := by
