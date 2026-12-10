@@ -11,6 +11,8 @@ import D5.S3.Quantum.Schatten.SingularValueOrder
 import D5.S3.Quantum.Matrix.CartesianVariance
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic
+import D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.FrameBound.ExactCoarse
+import Mathlib.LinearAlgebra.Matrix.Rank
 
 namespace D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.FrameBound
 
@@ -561,6 +563,145 @@ theorem normalized_frame_bound
       abs_of_nonneg (Real.sqrt_nonneg y), diffNorm]
   exact matrix_leading_bound A H K (T i) t x y D d ht1 hx hy nonnegD
     (Real.sqrt_nonneg _) ha hh hk.isHermitian (hT i) (rankT i) hdom hnear hfar unitH eSmall
+
+
+
+private theorem four_rows_rank (u : Fin 4 → Fin 8 → ℂ) :
+    (∑ i, vecMulVec (star (u i)) (u i)).rank ≤ 4 := by
+  let M : Matrix (Fin 4) (Fin 8) ℂ := fun i j => u i j
+  have eq : (∑ i, vecMulVec (star (u i)) (u i)) = Mᴴ * M := by
+    ext i j
+    rw [Matrix.mul_apply]
+    simp only [Matrix.sum_apply, vecMulVec_apply, Matrix.conjTranspose_apply, Pi.star_apply, M]
+    rfl
+  rw [eq]
+  exact (rank_mul_le_left _ _).trans (by simpa using rank_le_card_width Mᴴ)
+
+private theorem trace_le_rank_times_top {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℂ) (pos : A.PosSemidef) (k : n)
+    (largest : ∀ i, pos.isHermitian.eigenvalues i ≤ pos.isHermitian.eigenvalues k) :
+    A.trace.re ≤ A.rank * pos.isHermitian.eigenvalues k := by
+  let value := pos.isHermitian.eigenvalues
+  let support := Finset.univ.filter fun i => value i ≠ 0
+  have card : support.card = A.rank := by
+    rw [pos.isHermitian.rank_eq_card_non_zero_eigs, Fintype.card_subtype]
+  have onlySupport : (∑ i ∈ support, value i) = ∑ i, value i := by
+    refine Finset.sum_subset (Finset.filter_subset _ _) ?_
+    intro i _ outside
+    by_contra h
+    exact outside (Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩)
+  have traceSum : A.trace.re = ∑ i, value i := by
+    rw [pos.isHermitian.trace_eq_sum_eigenvalues]
+    simp [value]
+  rw [traceSum, ← onlySupport, ← card]
+  exact (Finset.sum_le_sum fun i (_ : i ∈ support) => largest i).trans_eq (by simp)
+
+theorem exact_coarse_boundary_frame_bound
+    (u v : Fin 4 → Fin 8 → ℂ) (α β γ : ℝ)
+    (unitA : RHLinalg.frobSq (∑ i, vecMulVec (star (u i)) (u i)) = 1)
+    (unitB : RHLinalg.frobSq (∑ i, vecMulVec (star (v i)) (v i)) = 1)
+    (sameS : ∑ i, RHLinalg.frobSq (vecMulVec (star (u i)) (u i)) = α)
+    (sameT : ∑ i, RHLinalg.frobSq (vecMulVec (star (v i)) (v i)) = β)
+    (crossTotals : ((∑ i, vecMulVec (star (u i)) (u i)) *
+      (∑ i, vecMulVec (star (v i)) (v i))).trace.re = 1)
+    (crossPairs : ∑ i, (vecMulVec (star (u i)) (u i) *
+      vecMulVec (star (v i)) (v i)).trace.re = γ) :
+    let A := ∑ i, vecMulVec (star (u i)) (u i)
+    ∃ pos : A.PosSemidef, A = ∑ i, vecMulVec (star (v i)) (v i) ∧
+      0 ≤ β + α/4 - γ - 1/16 ∧
+      1 - sortedEigen pos.isHermitian 0 / A.trace.re ≤
+      1536 * (β + α/4 - γ - 1/16) := by
+  let S (i : Fin 4) := vecMulVec (star (u i)) (u i)
+  let T (i : Fin 4) := vecMulVec (star (v i)) (v i)
+  let A := ∑ i, S i
+  let B := ∑ i, T i
+  have pS (i : Fin 4) : (S i).PosSemidef := posSemidef_vecMulVec_star_self (u i)
+  have pT (i : Fin 4) : (T i).PosSemidef := posSemidef_vecMulVec_star_self (v i)
+  have pos : A.PosSemidef := posSemidef_sum _ (fun i _ => pS i)
+  have posB : B.PosSemidef := posSemidef_sum _ (fun i _ => pT i)
+  have normA : ‖realVector A‖ = 1 := by
+    nlinarith [(vector_norm A).trans unitA, norm_nonneg (realVector A)]
+  have normB : ‖realVector B‖ = 1 := by
+    nlinarith [(vector_norm B).trans unitB, norm_nonneg (realVector B)]
+  have innerAB : ⟪realVector A, realVector B⟫ = 1 :=
+    (vector_inner A B pos.isHermitian posB.isHermitian).trans crossTotals
+  have equal : A = B := by
+    apply realVector.injective
+    apply sub_eq_zero.mp
+    apply norm_eq_zero.mp
+    have h := norm_sub_sq_real (realVector A) (realVector B)
+    rw [normA, normB, innerAB] at h
+    nlinarith
+  have vSumS : ∑ i, realVector (S i) = realVector A := (map_sum realVector _ _).symm
+  have vSumT : ∑ i, realVector (T i) = realVector B := (map_sum realVector _ _).symm
+  have dot : (∑ i, ⟪realVector (S i), realVector (T i)⟫) = (1:ℝ)*γ := by
+    rw [one_mul, ← crossPairs]
+    exact Finset.sum_congr rfl fun i _ => vector_inner _ _ (pS i).isHermitian (pT i).isHermitian
+  have residual := CentredFrame.residual_identity (fun i => realVector (S i))
+    (fun i => realVector (T i)) (1/2) α β 1 γ
+    (by rw [vSumS]; exact normA) (by rw [vSumT]; exact normB)
+    (by simpa only [vector_norm] using sameS) (by simpa only [vector_norm] using sameT)
+    (by rw [vSumS,vSumT]; exact innerAB) dot
+  have residualTerm (i : Fin 4) :
+      (realVector (T i) - (1/4:ℝ) • ∑ j, realVector (T j)) -
+        (1/2:ℝ) • (realVector (S i) - (1/4:ℝ) • ∑ j, realVector (S j)) =
+      realVector (T i - (1/2:ℂ) • S i - (1/8:ℂ) • A) := by
+    rw [vSumS, vSumT, ← equal,
+      show (1/2:ℂ) • S i = (1/2:ℝ) • S i by rw [← complex_smul_eq_real]; norm_num,
+      show (1/8:ℂ) • A = (1/8:ℝ) • A by rw [← complex_smul_eq_real]; norm_num]
+    simp only [map_sub, LinearEquiv.map_smul]
+    module
+  simp_rw [residualTerm, vector_norm] at residual
+  let D := β + α/4 - γ - 1/16
+  have energy : (∑ i, RHLinalg.frobSq (T i - (1/2:ℂ) • S i - (1/8:ℂ) • A)) = D :=
+    residual.trans (by dsimp [D]; ring)
+  let e : Fin (Fintype.card (Fin 8)) ≃ Fin 8 := Fintype.equivOfCardEq (Fintype.card_fin _)
+  let k := e (0 : Fin (Fintype.card (Fin 8)))
+  have idx : pos.isHermitian.eigenvalues k = sortedEigen pos.isHermitian 0 := by
+    change pos.isHermitian.eigenvalues₀ (e.symm (e 0)) = _
+    rw [e.symm_apply_apply]
+    congr 1
+  have top (i : Fin 8) : pos.isHermitian.eigenvalues i ≤ pos.isHermitian.eigenvalues k := by
+    rw [idx]
+    exact pos.isHermitian.eigenvalues₀_antitone (Fin.zero_le _)
+  have big : 1 ≤ 8*(pos.isHermitian.eigenvalues k)^2 := by
+    simpa using D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.FrameBound.ExactCoarse.Basis.largest_square_of_unit_frame A pos unitA k top
+  let h := pos.isHermitian.eigenvalues k
+  have h0 : 0 ≤ h := pos.eigenvalues_nonneg k
+  have hp : 0 < h := by
+    by_contra! nonpositive
+    have zero : h = 0 := le_antisymm nonpositive h0
+    change 1 ≤ 8*h^2 at big
+    rw [zero] at big
+    norm_num at big
+  have D0 : 0 ≤ D := energy ▸ Finset.sum_nonneg
+    (fun i _ => by
+      rw [D5.S3.Quantum.Matrix.CartesianVariance.frobSq_eq_sum]
+      exact Finset.sum_nonneg (fun _ _ => Finset.sum_nonneg (fun _ _ => Complex.normSq_nonneg _)))
+  refine ⟨pos, equal, D0, ?_⟩
+  rw [← idx]
+  by_cases small : D ≤ 1/2048
+  · have square : D ≤ (h/16)^2 := by
+      change 1 ≤ 8*h^2 at big
+      nlinarith
+    have tight : Real.sqrt D ≤ h/16 := by
+      have m := Real.sqrt_le_sqrt square
+      rwa [Real.sqrt_sq (by positivity : 0 ≤ h/16)] at m
+    exact D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.FrameBound.ExactCoarse.Transport.common_frame_normalized_spectral_deficit
+      u v equal pos unitA k top D tight energy.le
+  · have trSum : A.trace.re = ∑ i, pos.isHermitian.eigenvalues i := by
+      rw [pos.isHermitian.trace_eq_sum_eigenvalues]
+      simp
+    have trPos : 0 < A.trace.re := by
+      rw [trSum]
+      exact hp.trans_le (Finset.single_le_sum (fun i _ => pos.eigenvalues_nonneg i) (Finset.mem_univ k))
+    have rankCap : A.rank ≤ 4 := four_rows_rank u
+    have trCap : A.trace.re ≤ 4 * h := by
+      apply (trace_le_rank_times_top A pos k top).trans
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast rankCap) h0
+    have lead : (1:ℝ)/4 ≤ h / A.trace.re := (le_div_iff₀ trPos).mpr (by linarith)
+    exact (show 1 - h / A.trace.re ≤ 3/4 by linarith).trans (by linarith [lt_of_not_ge small])
+
 
 end
 

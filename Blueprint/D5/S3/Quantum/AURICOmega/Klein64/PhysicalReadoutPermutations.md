@@ -54,10 +54,36 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.un
 
 For each nonempty finite set of labels, there is a positive semidefinite, trace-one probe with entries equal to the reciprocal set size on its Cartesian square. All other entries are zero.
 
+**Theorem 1.5 (A density has strictly positive purity).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.density_purity_pos`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.density_purity_pos` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A trace-one positive semidefinite matrix is nonzero, so its squared Frobenius norm and the real trace of its square are positive.
+
+**Theorem 1.6 (Reversing a cell preserves its readout).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.symmetric_mass`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.symmetric_mass` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The two orientations of a cell have equal normalized squared-entry weights for a positive semidefinite matrix.
+
 ## References
 
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.density_purity_pos`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.fixed_cell_count`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.realizable_iff`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.realizable_order_three_fixed_slots`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.symmetric_mass`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.uniform_probe_entries`
 - Dependency: [D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/Optimum](HellingerReadout/Optimum.md)

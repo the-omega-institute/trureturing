@@ -44,7 +44,7 @@ private theorem meridian_height {p u : E} (hp : ‖p‖ = 1) (hpu : ⟪p, u⟫_�
     (r : ℝ) : ⟪p, meridian p u r⟫_ℝ = -cos r := by
   simp [meridian, inner_add_right, real_inner_smul_right, hp, hpu]
 
-private theorem meridian_unit {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
+theorem meridian_unit {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
     (hpu : ⟪p, u⟫_ℝ = 0) (r : ℝ) : ‖meridian p u r‖ = 1 := by
   have h : ‖meridian p u r‖ ^ 2 = 1 := by
     rw [← real_inner_self_eq_norm_sq]
@@ -257,7 +257,7 @@ private theorem radius_lt_pi_iff {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
       have := (inner_lt_one_iff_real_of_norm_eq_one hp hx).mpr h.symm
       linarith)
 
-private theorem orbit_unit {p x : E} (hx : ‖x‖ = 1) (η : ℝ) (n : ℕ) :
+theorem orbit_unit {p x : E} (hx : ‖x‖ = 1) (η : ℝ) (n : ℕ) :
     ‖(step p η)^[n] x‖ = 1 := by
   induction n with
   | zero => exact hx
@@ -581,7 +581,7 @@ theorem first_south_iff {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
 /-- The critical latitude expressed as a distance to the south pole. -/
 def criticalRadius (η : ℝ) : ℝ := arccos (-criticalHeight η)
 
-private theorem radius_meridian {p u : E} (hp : ‖p‖ = 1) (hpu : ⟪p, u⟫_ℝ = 0)
+theorem radius_meridian {p u : E} (hp : ‖p‖ = 1) (hpu : ⟪p, u⟫_ℝ = 0)
     {r : ℝ} (hr : r ∈ Icc 0 π) : radius p (meridian p u r) = r := by
   rw [radius, meridian_height hp hpu, neg_neg, arccos_cos hr.1 hr.2]
 

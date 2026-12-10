@@ -130,6 +130,19 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                 + "binary measurement attains the entropy limit. In the Ising vacuum and "
                 + "spin experiment the folded half-unit shift gives shape 1/4.")),
             Paragraph(Text(
+                "At squared charge b² = 1/2, the chiral level-one current has reverse "
+                + "mixture entropy asymptotic to (t²/2) log log(1/t), uniformly when the "
+                + "interval fraction is 1/2 + θ/log(1/t) for bounded θ. The cutoff "
+                + "Bogoliubov–Kubo–Mori form grows as log M. A moving sandwiched Rényi "
+                + "order controls the integrated testing tail and gives the matching "
+                + "nonlinear lower bound. The full-field vertex application requires "
+                + "a normal current-subnet expectation that preserves both states. "
+                + "At fixed interval fraction x above one half, a single occupation "
+                + "test and vacuum-preserving attenuation give the power 1/x for every "
+                + "nonzero real charge. The sharp logarithmic factor for general "
+                + "noninteger charge remains open. The Lashkari et al. Library entry "
+                + "links the analytic proofs and Lean targets.")),
+            Paragraph(Text(
                 "For a conformal primary of total dimension Δ in the common vacuum "
                 + "Hilbert space, the near-full testing limit has Gamma shape 2Δ under "
                 + "geometric vacuum modular flow and scalar intersection of the shrinking "
@@ -1967,6 +1980,42 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "mutual information is at least h((1−√(1−Δ²/4))/D), with h the binary entropy "
                     + "in nats. At maximal distance this makes the order (log D)/D necessary. "
                     + "The proof and formalization target are in request #1340.")))),
+            new DocumentBlock.Section(H("Conditional information cost of hidden channel separation"), Blocks(
+                Paragraph(Text(
+                    "For arbitrary channels of input dimension D sharing the normalized paired Choi "
+                    + "marginals AB and BC, the maximum of the two conditional mutual informations "
+                    + "is at least (log 2 − h(1/2 + Δ/4))/D. Here h is binary entropy in nats and Δ "
+                    + "is the unhalved diamond distance. The CMI of the mean Choi state and the Holevo "
+                    + "information of the channel label sum to the average conditional mutual information. "
+                    + "A filter on the Choi input reference runs the optimal channel test with probability "
+                    + "1/D under either hypothesis.")),
+                Paragraph(Text(
+                    "A marked input with opposite parity biases attains the bound at every distance "
+                    + "and preserves all proper paired marginals. On a chain of local input dimension d "
+                    + "with CMI bounded by a fixed multiple of exp(−κ|B|), the largest diamond separation "
+                    + "hidden from all exact proper paired marginals decays at rate (κ−log d)/2 for κ>log d. "
+                    + "At κ=log d the separation stays constant in the chain length. For κ<log d the "
+                    + "maximal distance two is attained on sufficiently long chains. "
+                    + "Request #1932 gives the proof, the correction for unequal marginals and the Lean targets.")))),
+            new DocumentBlock.Section(H("Global channel ambiguity from short Choi windows"), Blocks(
+                Paragraph(Text(
+                    "Suppose only the exact contiguous paired Choi windows of length k on n sites "
+                    + "are observed. For a pair sharing these windows, the label information in "
+                    + "the full Choi state is at most the sum of n−k conditional mutual informations "
+                    + "across buffers of length k−1. Strong subadditivity bounds each increase "
+                    + "of the prefix Holevo information. Filtering the Choi input reference converts "
+                    + "the bound to one on the hidden diamond distance.")),
+                Paragraph(Text(
+                    "A matching exponential obstruction uses a prefix flag recording whether "
+                    + "all preceding input marks matched. A fully marked input activates the "
+                    + "parity bias of the final k+1 outputs. Every observed window omits a parity "
+                    + "bit. A recorded prefix flag in the buffer screens its two sides, and a "
+                    + "buffer wholly in the suffix has conditional mutual information bounded "
+                    + "by the divergence from the unbiased channel. If k/n tends to α, the exact "
+                    + "exponential rate above the threshold is (κα−log d)/2 for CMI decay "
+                    + "exponent κ and local input dimension d. Below threshold a fixed positive "
+                    + "distance persists. Request #1933 records the proof, the empty-buffer "
+                    + "case and the open logarithmic window.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "
