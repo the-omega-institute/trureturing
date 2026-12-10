@@ -1,4 +1,4 @@
-name: Test issued project suites through independent FILEMAP restoration
+name: Read two pinned research guides and replay three independent research commands
 on: workflow_dispatch
 permissions:
   contents: read
