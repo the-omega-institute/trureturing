@@ -1,0 +1,48 @@
+name: Open-problem landing corpus qualification
+on:
+  push:
+    branches: ['integration-ci-op-land-corpus-fixed-f910fc05e-28568da']
+permissions:
+  contents: read
+jobs:
+  corpus:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'f910fc05ee46cd1b4283d878049b722bb4c3ec23'
+          path: host
+          persist-credentials: false
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+        with:
+          version: '2026.11.12'
+          working_directory: host
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: host/global.json
+      - name: Compare the deposited and amended renderer corpus stages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B controller/.github/fixtures/open-problem-landing-corpus/hosted.py host controller/.github/fixtures/open-problem-landing-corpus
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: landing-corpus-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/landing-corpus/result.json
+            ${{ runner.temp }}/landing-corpus/*.stdout
+            ${{ runner.temp }}/landing-corpus/*.stderr
+          if-no-files-found: error
