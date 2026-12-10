@@ -1,4 +1,4 @@
-name: Exercise real module lookup, Lean admission and scan preflight after three independent withdrawals
+name: Validate the three accepted research commands and canonical selftest on the final 93-entry tree
 on: workflow_dispatch
 permissions:
   actions: read
@@ -101,8 +101,9 @@ jobs:
           set -euo pipefail
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/research-filemap.py
+          mkdir -p "$RUNNER_TEMP/cache-contract-registrations"
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/research-readers.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/previous-selftest/project-readers.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
