@@ -256,3 +256,21 @@ At complementary double rank five, two distinct exchanges exclude G635, G648, G6
 ### G714 at complementary double rank six
 
 Two unpaired cap orders suffice for G714. The original star disks let the four cocycles extend over the replacement faces while retaining all six double evaluations. The torus and source triangle equations propagate zero values for the detecting plane in the gauges given by the common edges. The complementary-seven tests and the rational period conditions reject every ordered source assignment, with one replacement allowed in each chart. The exact replay retains 220, 70, six, and then zero of the initial 283,416 graph pairs. The final six pairs also have a standalone verification. [Proof, independent audit, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7574158450)
+
+### A six-label restriction and the G625 obstruction
+
+At complementary double rank six, exactness of the detecting plane on five labels forces faithful restriction of all four classes on the other six. In the sole G625 chart tuple, the eight-label restrictions force an octahedral sphere of actual cofaces on those six labels. Its eight triangle boundaries have rank seven. Even the complete six-label graph therefore leaves first Betti number at most three, excluding G625 at rank six. [Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7574200068)
+
+### Two unpaired orders for G722 and G729
+
+At complementary double rank six, two unpaired orders exclude G722 and G729. The normalized-face tests leave 309 of 147,159 graph pairs for G722 and 416 of 41,662 pairs for G729. The independent replay rejects every remaining pair by the actual coface equations, the torus periods, and the complementary-seven restrictions. Its source lists include every order-compatible source before the old zero-component filter. [Proofs and independent replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7574381932)
+
+### G646 at complementary double rank five
+
+Two signed exchanges leave seven graph pairs after 33,768 comparisons. Every pair has four eight-vertex tori. The two copied replacement positions, the actual coface equations and the rank-five old-period restriction reject all seven. The independent replay obtains the same exclusion with enlarged source lists. [Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7574484612)
+
+## Cut surfaces in the full double-rank complement
+
+In a pure two-complex whose four classes detect all six double products, first split vertices by link components, then cut along edges with more than two triangular cofaces. The cut pieces are orientable surfaces. Cohomology classes supported on the interior of one or two pieces would have product evaluations on at most one or two surface coefficients. This bounds the genus of the pieces. At normalized first Betti number four, all pieces are planar and the graph of their boundary attachments is a tree.
+
+In the tight eleven-label profile with original first Betti number six, 54 edges and two link splits, the singular edge graph is connected and all the cut pieces are disks. The disk boundary matrix has rank at least two. At least six singular edges have three cofaces when the singular graph has ten vertices, and at least eight do when it has eleven. [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7574928141)
