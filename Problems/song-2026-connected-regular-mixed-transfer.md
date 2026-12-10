@@ -18,7 +18,7 @@ Which finite sets $\Lambda\subseteq\mathbb R/\mathbb Z$ containing zero and sati
 
 An isometric column inclusion can preserve selected transition amplitudes under a graph enlargement. The regularization needs this control at every real time and must exclude new modulus-one destinations.
 
-## Published implications
+## Gap
 
 Theorem 1.1 (iv) → (ii) gives a connected unweighted oriented realization at a nonstationary periodic source with return phase $+1$ at its least positive period. Theorem 1.1 (i) → (iv) gives necessity for connected mixed graphs, including their regular subclass. [Song’s Theorem 1.1](https://arxiv.org/html/2610.08333v1#S1.Thmtheorem1)
 
