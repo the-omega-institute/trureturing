@@ -4,7 +4,7 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: [D5/S3/Algebra/Refinement/FiniteTransport]
    utility: none
-   digest: Exact weighted gluing along finite running-intersection lists. -/
+   digest: Finitely supported weighted tables and full-overlap joint construction. -/
 
 module
 
@@ -49,7 +49,7 @@ noncomputable def marginal {X Y : Set Var} (h : X ⊆ Y) (R : Table Value (K := 
  theorem marginal_comp {X Y Z : Set Var} (hXY : X ⊆ Y) (hYZ : Y ⊆ Z)
     (R : Table Value (K := K) Z) :
     marginal Value hXY (marginal Value hYZ R) = marginal Value (hXY.trans hYZ) R := by
-  exact Finsupp.mapDomain_comp
+  exact Finsupp.mapDomain_comp.symm
 
 /-- Two specified relations have one joint, rather than merely equal observations. -/
 def Joint {X Y : Set Var} (R : Table Value (K := K) X) (S : Table Value Y) : Prop :=
@@ -103,5 +103,67 @@ def OverlapGluing (K : Type k) [AddCommMonoid K] : Prop :=
     (R : Table Value (K := K) X) (S : Table Value Y),
     marginal Value Set.inter_subset_left R = marginal Value Set.inter_subset_right S →
     Joint Value R S
+
+private theorem table_fiber_sum {X Z : Set Var} (hXZ : Z ⊆ X)
+    (R : Table Value (K := K) X) (z : Assignment Value Z) :
+    (∑ a : ↥R.support, if restrictAssignment Value hXZ a.val = z then R a.val else 0) =
+      marginal Value hXZ R z := by
+  classical
+  rw [marginal, Finsupp.mapDomain_apply, Finsupp.sum]
+  rw [← Finset.sum_coe_sort]
+  apply Finset.sum_congr rfl
+  intro a _
+  simp [Finsupp.single_apply]
+
+/-- The original finite-fiber transport matrix is assembled into one joint table. -/
+theorem overlap_gluing (hc : Conical K) (hr : BinaryRefinement K) :
+    OverlapGluing.{u,v,k} K := by
+  classical
+  intro Var Value X Y R S hRS
+  let f : ↥R.support → Assignment Value (X ∩ Y) :=
+    fun a => restrictAssignment Value Set.inter_subset_left a.val
+  let g : ↥S.support → Assignment Value (X ∩ Y) :=
+    fun b => restrictAssignment Value Set.inter_subset_right b.val
+  obtain ⟨m, hmzero, hmrow, hmcol⟩ := finite_fiber_transport hc hr
+    ↥R.support ↥S.support (Assignment Value (X ∩ Y)) f g
+    (fun a => R a.val) (fun b => S b.val) (by
+      intro z
+      rw [table_fiber_sum, table_fiber_sum, hRS])
+  have glue (a : ↥R.support) (b : ↥S.support) (h : f a = g b) :=
+    assignment_glue Value a.val b.val h
+  let term (a : ↥R.support) (b : ↥S.support) : Table Value (K := K) (X ∪ Y) :=
+    if h : f a = g b then Finsupp.single (glue a b h).choose (m a b) else 0
+  have left (a : ↥R.support) (b : ↥S.support) :
+      marginal Value Set.subset_union_left (term a b) = Finsupp.single a.val (m a b) := by
+    dsimp [term]
+    split_ifs with h
+    · rw [marginal_single, (glue a b h).choose_spec.1]
+    · simp [marginal, hmzero a b h]
+  have right (a : ↥R.support) (b : ↥S.support) :
+      marginal Value Set.subset_union_right (term a b) = Finsupp.single b.val (m a b) := by
+    dsimp [term]
+    split_ifs with h
+    · rw [marginal_single, (glue a b h).choose_spec.2]
+    · simp [marginal, hmzero a b h]
+  refine ⟨∑ a, ∑ b, term a b, ?_, ?_⟩
+  · simp only [marginal, Finsupp.mapDomain_finsetSum]
+    change (∑ a, ∑ b, marginal Value Set.subset_union_left (term a b)) = R
+    simp only [left]
+    have hs (a : ↥R.support) : (∑ b, Finsupp.single a.val (m a b)) =
+        Finsupp.single a.val (R a.val) := by
+      rw [← map_sum (Finsupp.singleAddHom a.val), hmrow]
+    simp only [hs]
+    rw [Finset.sum_coe_sort]
+    exact R.sum_single
+  · simp only [marginal, Finsupp.mapDomain_finsetSum]
+    change (∑ a, ∑ b, marginal Value Set.subset_union_right (term a b)) = S
+    simp only [right]
+    rw [Finset.sum_comm]
+    have hs (b : ↥S.support) : (∑ a, Finsupp.single b.val (m a b)) =
+        Finsupp.single b.val (S b.val) := by
+      rw [← map_sum (Finsupp.singleAddHom b.val), hmcol]
+    simp only [hs]
+    rw [Finset.sum_coe_sort]
+    exact S.sum_single
 
 end D5.S3.ConceptDynamics.Gluing.WeightedRunningIntersection
