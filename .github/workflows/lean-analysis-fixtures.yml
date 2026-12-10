@@ -95,6 +95,8 @@ jobs:
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
           mkdir -p "$RUNNER_TEMP/cache-contract-registrations"
+          test -z "$(git ls-files -- tools Meta/tools-release.json)"
+          git clean -ffdx -- tools
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/stage91/amend-selected.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
