@@ -43,6 +43,13 @@ if name=="FILEMAP":
     verify_map("rollback",binding["previous_diagnostics"])
     apply("admission-final.patch",binding["tree"])
     verify_map("restored",binding["diagnostics"])
+    selected_commit = git("rev-parse","HEAD")
+    for label, control in binding["report_restorations"].items():
+        apply(label,control["tree"])
+        verify_map(label,control["diagnostics"])
+        git("checkout","-q","--detach",selected_commit)
+        assert git("rev-parse","HEAD^{tree}")==binding["tree"]
+    verify_map("restored-after-individual", binding["diagnostics"])
     records={"previous":len(binding["previous_diagnostics"]),"selected":len(binding["diagnostics"]),"rollback":len(binding["previous_diagnostics"]),"restored":len(binding["diagnostics"])}
 else:
     data=binding["projects"][name]
