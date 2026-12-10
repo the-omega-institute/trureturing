@@ -1,4 +1,4 @@
-name: Verify linked on the prime slab CPU guide registration retirement candidate
+name: Verify linked on the CI registration withdrawals retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
