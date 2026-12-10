@@ -226,55 +226,75 @@ select_native_reports()
 research_inputs=full
 old_projects=dict(batch['projects'])
 all_cases={key:v['rows'] for key,v in batch['cases'].items()}
-states={}
-for label, state in next_group['states'].items():
-    git('checkout','--quiet','--detach',base)
-    apply_state(state)
-    number=measure(label,state['diagnostics'])
-    if label=='selected':
-        projects=check_projects(label)
-        assert projects==all_cases
-        (out/'all-project-cases.json').write_text(json.dumps(projects,indent=2))
-        exec((fixture/'next-research.py').read_text(),globals())
-        exec((fixture/'next-support.py').read_text(),globals())
-        exec((fixture/'next-gap.py').read_text(),globals())
-        # Both reversals use the actual predecessor profile. All commands enter through public Make.
-        original_profile=host/'Meta/admission-test-project/mise.toml'
-        issued=original_profile.read_bytes()
-        assert hashlib.sha256(issued).hexdigest()==next_group['profile_hashes']['CliIntegration']
-        def run_filtered(subject, phase, success):
-            folder=out/phase
-            folder.mkdir()
-            assembly='StrataLint.'+subject+'.Tests'
-            proof=next_group['project_cases'][subject]['filtered']['tests']
-            accepted,=proof
-            method=proof[accepted][0]
-            proc=subprocess.run(['make','test-project','TEST_PROJECT=tools/tests/'+assembly+'/'+assembly+'.csproj','TEST_FILTER=FullyQualifiedName='+method],cwd=host,env=env|{'TEST_RESULTS_DIRECTORY':str(folder)},capture_output=True)
-            (folder/'stdout').write_bytes(proc.stdout);(folder/'stderr').write_bytes(proc.stderr)
-            paths=list(folder.glob('invocation.*/*.trx'))
-            if success:
-                path,=paths
-                row,=ElementTree.parse(path).findall('.//{*}UnitTestResult')
-                assert proc.returncode==0 and [row.get('testName'),row.get('outcome')]==proof[accepted] and row.get('testId')==accepted
+branch=json.loads((fixture/'combined-branches.json').read_bytes())
+helpers=json.loads((fixture/'support-replay.json').read_bytes())
+assert git('rev-parse','HEAD^{tree}')==branch['previous_tree']
+system={'Linux':'ubuntu-24.04-arm','Darwin':'macos-26'}[platform.system()]
+from hashlib import sha256
+import hashlib
+def check_helpers():
+    # Locate the actual install selected by Make. The native command writes its DLL path in TRX.
+    trx,=(out/'selected-HeaderScript-filtered').glob('invocation.*/*.trx')
+    binary=Path(ElementTree.parse(trx).find('.//{*}TestMethod').get('codeBase')).resolve(strict=True).parent
+    profile=json.loads((host/'Meta/admission-selftest/source.json').read_bytes())
+    catalog=json.loads((binary.parents[1]/'selftest-sources'/profile['source']/'architecture.json').read_bytes())
+    historic=json.loads((fixture/'observed-architecture-inputs.json').read_bytes())[profile['source']]
+    assert len(historic)==8
+    for files in historic.values():
+        for path,digest in files.items():
+            assert not (host/path).exists() and catalog[path]==digest
+            assert sha256((binary.parents[1]/'architecture-sources'/digest).read_bytes()).hexdigest()==digest
+    receipt={}
+    for helper,entry in helpers['cases'].items():
+        suite=entry['suite']
+        wanted=entry['platforms'][system]
+        library=binary/(helper+'.dll')
+        assert sha256(library.read_bytes()).hexdigest()==wanted['helper']
+        deps=json.loads((binary/(suite+'.deps.json')).read_bytes())
+        targets=deps['targets'][deps['runtimeTarget']['name']]
+        owner,=[v for k,v in targets.items() if k.startswith(suite+'/')]
+        assert helper+'.dll' in targets[helper+'/'+owner['dependencies'][helper]]['runtime']
+        backup=library.with_suffix('.withheld')
+        checks={}
+        def test(phase):
+            folder=out/helper/phase
+            folder.mkdir(parents=True)
+            argv=['make','test-project',f'TEST_PROJECT=tools/tests/{suite}/{suite}.csproj','TEST_FILTER=FullyQualifiedName='+entry['method']]
+            r=subprocess.run(argv,cwd=host,env=env|{'TEST_RESULTS_DIRECTORY':str(folder)},capture_output=True,timeout=300)
+            (folder/'stdout').write_bytes(r.stdout)
+            (folder/'stderr').write_bytes(r.stderr)
+            trx,=folder.glob('invocation.*/*.trx')
+            xml=ElementTree.parse(trx)
+            rows={t.attrib['testId']:[t.attrib['testName'],t.attrib['outcome']] for t in xml.findall('.//{*}UnitTestResult')}
+            assert rows and all(Path(t.attrib['codeBase']).resolve()==binary/(suite+'.dll') for t in xml.findall('.//{*}TestMethod'))
+            if phase=='withdrawn':
+                assert r.returncode!=0 and all(v[1]=='Failed' for v in rows.values()) and helper.encode() in (trx.read_bytes()+r.stdout+r.stderr)
             else:
-                assert proc.returncode==2 and not paths and b'select a published canonical project' in proc.stderr
-            (folder/'measured.json').write_text(json.dumps(dict(exit=proc.returncode,tests=proof if success else {})))
-        try:
-            for subject,pin in [('CliIntegration','DeclaredTemplate'),('DeclaredTemplate','PlaybookScript')]:
-                predecessor=(fixture/('next-'+pin+'.toml')).read_bytes()
-                assert hashlib.sha256(predecessor).hexdigest()==next_group['profile_hashes'][pin]
-                original_profile.write_bytes(predecessor)
-                run_filtered(subject,'pin-withdraw-'+subject,False)
-                if subject=='CliIntegration':run_filtered('DeclaredTemplate','previous-still-supported',True)
-                original_profile.write_bytes(issued)
-                run_filtered(subject,'pin-restore-'+subject,True)
-        finally:
-            original_profile.write_bytes(issued)
-    if label.startswith('restore-') and label.removeprefix('restore-') in old_projects:
-        subject=label.removeprefix('restore-')
-        batch['projects']={subject:old_projects[subject]}
-        try:assert check_projects(label)=={k:v for k,v in all_cases.items() if k.startswith(subject+'/')}
-        finally:batch['projects']=dict(old_projects)
-    assert not git('status','--porcelain')
-    states[label]=dict(tree=state['tree'],count=number,cases={})
-(out/'accepted.json').write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))
+                assert r.returncode==0 and rows==wanted['cases']
+            return dict(exit=r.returncode,tests=rows,trx=sha256(trx.read_bytes()).hexdigest())
+        checks['present']=test('present')
+        assert not backup.exists()
+        library.rename(backup)
+        try: checks['withdrawn']=test('withdrawn')
+        finally: backup.rename(library)
+        assert sha256(library.read_bytes()).hexdigest()==wanted['helper']
+        checks['restored']=test('restored')
+        receipt[helper]=checks
+    (out/'eight-helpers.json').write_text(json.dumps(receipt,indent=2))
+
+states = {}
+for label, state in branch["states"].items():
+    git("checkout", "--quiet", "--detach", base)
+    apply_state(state)
+    count = measure(label, state["diagnostics"])
+    if label == "selected":
+        projects = check_projects(label)
+        assert projects == all_cases
+        (out/"all-project-cases.json").write_text(json.dumps(projects, indent=2))
+        exec((fixture/"next-research.py").read_text(), globals())
+        exec((fixture/"next-gap.py").read_text(), globals())
+        check_helpers()
+        exec((fixture/"shared-previous-helper.py").read_text(), globals())
+    assert not git("status", "--porcelain")
+    states[label] = dict(tree=state["tree"],count=count,cases={})
+(out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))

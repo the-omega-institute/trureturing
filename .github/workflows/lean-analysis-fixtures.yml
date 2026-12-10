@@ -1,4 +1,4 @@
-name: Qualify the two issued projects on the joined research checkout
+name: Exercise the shared DLLs and eleven projects on their combined checkout
 on: workflow_dispatch
 permissions:
   actions: read
