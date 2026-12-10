@@ -913,7 +913,12 @@ private theorem rejected_law : ¬ arena.{u}.Law rejected := by
         (x ⬝ᵥ x) * (y ⬝ᵥ y) := by
     have hx : 0 ≤ x ⬝ᵥ x := Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
     have hy : 0 ≤ y ⬝ᵥ y := Finset.sum_nonneg fun i _ => mul_self_nonneg (y i)
-    simpa [gramSlice] using mul_nonneg hx hy
+    have hzero : gramSlice (0 : Factor (ULift.{u} (Fin 2))) w =
+        (0 : Matrix (Fin 5) (Fin 5) ℝ) := by
+      ext i j
+      change (∑ k : ULift.{u} (Fin 2), w k * (0 : ℝ)) = 0
+      simp
+    simpa [hzero] using mul_nonneg hx hy
   exact h (0 : Factor (ULift.{u} (Fin 2))) hpair (by simp)
 
 def helperSource : Registration arena (type_of% @contraction_slice_covariance_trace_le.{u}) where
