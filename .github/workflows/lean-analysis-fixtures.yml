@@ -1,4 +1,4 @@
-name: Run the published core tests with the pinned Lean and CLI runtime
+name: Measure the core project files with the released CLI and Lean runtime
 on: workflow_dispatch
 permissions:
   contents: read
