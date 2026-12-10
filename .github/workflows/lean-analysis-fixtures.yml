@@ -1,4 +1,4 @@
-name: Verify linked on the germ certificate and runner diagnostics retirement candidate
+name: Verify linked on the report consumer and input helper retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
