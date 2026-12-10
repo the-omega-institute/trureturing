@@ -1,4 +1,4 @@
-name: Verify linked on the Playbook and Scribe retirement candidate
+name: Verify linked on the germ certificate and runner diagnostics retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
