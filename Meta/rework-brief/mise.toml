@@ -1,0 +1,17 @@
+# Scribe source c9f6a70a0d1db5473bbebc3644b8ceeee70e9280
+[tools."http:trureturing-scribe-rework-brief"]
+version = "0.1.0-alpha.1.pr.136"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-rework-brief".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-rework-brief-v0.1.0-alpha.1.pr.136/trureturing-scribe-rework-brief-linux-aarch64.tar.gz"
+checksum = "sha256:a0858c41b09354d473b3d109497ad28aa05e8eb0f302050e5914ecc6d097b38c"
+
+[tools."http:trureturing-scribe-rework-brief".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-rework-brief-v0.1.0-alpha.1.pr.136/trureturing-scribe-rework-brief-linux-x86_64.tar.gz"
+checksum = "sha256:ab54aa2ff8b322a9ee857f40aa149a6adabc533319ac4069eb8ad3ad66c231cf"
+
+[tools."http:trureturing-scribe-rework-brief".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-rework-brief-v0.1.0-alpha.1.pr.136/trureturing-scribe-rework-brief-macos-aarch64.tar.gz"
+checksum = "sha256:25ce9118af3d77b335ee0e1007a055f8530e76e90817dcdfb628163458c5dd59"

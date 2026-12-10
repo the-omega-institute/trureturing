@@ -42,9 +42,22 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.re
 
 On eight labels a realizable permutation whose cube is the identity fixes four, twenty-five, or sixty-four ordered slots. Its basis permutation consists of fixed points and disjoint three-cycles.
 
+**Theorem 1.4 (A uniform pure probe on a label set).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.uniform_probe_entries`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.uniform_probe_entries` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For each nonempty finite set of labels, there is a positive semidefinite, trace-one probe with entries equal to the reciprocal set size on its Cartesian square. All other entries are zero.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.fixed_cell_count`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.realizable_iff`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.realizable_order_three_fixed_slots`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.uniform_probe_entries`
 - Dependency: [D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/Optimum](HellingerReadout/Optimum.md)

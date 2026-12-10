@@ -35,5 +35,13 @@ internal sealed class PhysicalReadoutPermutationsDocument : IScribeDocumentDefin
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("On eight labels a realizable permutation whose cube is the identity fixes four, twenty-five, or sixty-four ordered slots. Its basis permutation consists of fixed points and disjoint three-cycles."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("physical-uniform-probe-entries"),
+                DeclarationHandle.Create(Owner + ".uniform_probe_entries"),
+                H("A uniform pure probe on a label set"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For each nonempty finite set of labels, there is a positive semidefinite, trace-one probe with entries equal to the reciprocal set size on its Cartesian square. All other entries are zero."))),
                 DescribeRole.Theorem))));
 }

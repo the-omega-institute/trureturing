@@ -233,3 +233,80 @@ Its charge-one integral recovers the shape-one limit.
 [Lashkari et al., Sections 5.3–5.5](https://arxiv.org/html/2612.02581v1#S5.SS4)
 
 [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1370#issuecomment-7580032107)
+
+## Exact Ising vacuum–spin exchange on a single interval
+
+Section 8 asks whether exchanging the Ising vacuum and spin primary
+preserves the mixture divergence at fixed source weight. In the
+diagonal Ising theory, for every proper connected interval (I) and
+(0<y<1),
+[
+D_I(omega_0Vert yomega_0+(1-y)omega_sigma)
+=
+D_I(omega_sigmaVert yomega_sigma+(1-y)omega_0).
+]
+The same exchange holds for optimal binary tests on (I).
+
+Spin-flip averaging fixes both states, so relative entropy and
+testing can be evaluated on the neutral interval algebra. The Majorana
+fermionization identifies that algebra with the even local CAR in the
+Neveu–Schwarz and Ramond sectors. Reflecting the opposite-moving field
+within the interval and combining the two real fields gives a local
+complex CAR. The NS vacuum occupies negative half-integer labels and
+the selected Ramond ground occupies negative integer labels, with
+the zero-mode choice determining the sign of a half-unit shift (U).
+Their interval number covariances satisfy (C'=U C U^*) and
+(JCJ=1-C), where (J) conjugates the local test functions. The
+particle–hole involution associated with the antiunitary (UJ)
+exchanges (C) and (C') and preserves the even CAR. The two states
+are quasifree, so the covariance exchange determines the swap of
+their expectations. Finite test spaces invariant under (UJ) keep
+the exchange under compression. The swap preserves the mean state
+and thus extends to the locally normal interval algebra.
+
+The pure-pair equality was already given in Eq. (188). The local
+involution extends that equality to the mixed alternatives at every
+source weight. The fermionization and its zero-mode convention follow
+from Section 2.4 of Karch, Tong and Turner and Section 3.2 of Fukusumi,
+Tachikawa and Zheng.
+[Original question](https://arxiv.org/html/2612.02581v1#S8) ·
+[Ising fermionization](https://arxiv.org/html/1902.05550#S2.SS4) ·
+[Ramond zero modes](https://arxiv.org/html/2103.00746#S3.SS2)
+
+## Real charges and the Ising near-full crossover
+
+The near-full Gamma limit holds for every nonzero real charge (b)
+in the level-one chiral current experiment. For a fixed charge difference,
+let (R_x) be the vacuum, (S_x) the shifted state, and (x) the interval
+fraction. If (x	o 1), (t	o 0), and ((1-x)log(1/t)	o a), then
+[
+rac{D_A(R_xVert(1-t)R_x+tS_x)}{t}
+longrightarrow Pr{Gamma(b^2,1)>a}.
+]
+The same limit holds for the optimized testing divergence at each threshold
+(u/t) with fixed (u>0), and a binary measurement achieves the entropy
+limit. For independent currents the shape is the sum of the squared
+charge differences. A finite mixture of fixed shifted alternatives
+averages the corresponding tails.
+
+In the interval coordinate where vacuum modular flow is translation, the
+current is thermal at inverse temperature (2pi). The charge shift has
+displacement density
+(b^2[sinh(pi x k)/sinh(pi k)]^2/k) at frequency (k>0).
+At fixed positive frequency cutoffs the relative modular distribution
+follows from the Weyl expectation of the displaced vacuum. Increasing
+the frequency bands gives the full Petz moment. The substitution
+(s=z(1-x)) in that moment yields the limiting Laplace transform
+((1+z)^{-b^2}). A pair of testing bounds at logarithmically shifted
+thresholds turns this spectral limit into the operational tail. The
+lower bound uses the von Neumann version of Ke Li's lemma. The upper
+bound uses Cauchy–Schwarz and the relative Tomita identity.
+
+For the Ising vacuum and spin primary, the spin-flip expectation and
+then the constant Dirac gauge expectation preserve both states.
+After folding, the gauge fixed-point algebra is the level-one current
+net and the Ramond half shift has charge magnitude (1/2). Thus the
+full connected Ising interval has Gamma shape (1/4), in either source
+orientation. The geometric scale and test concern a single interval.
+[Pautrat–Wang, Theorem 1](https://arxiv.org/html/2010.02177v3#Thmdefi1) ·
+[Bischoff–Tanimoto, Proposition 3.8](https://arxiv.org/html/1111.1671v3#S3.Thmtheorem8)
