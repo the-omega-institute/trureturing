@@ -363,4 +363,42 @@ theorem commutant_adjoint_iff (A B : fixedAlgebra normalMove) :
     (forall_congr' fun t => phase_fixed_adjoint t (Matrix.blockDiag (fourier A.val) t)
       (Matrix.blockDiag (fourier B.val) t))
 
+/-- The extending algebra is the product of the two-dimensional character blocks. -/
+theorem normal_commutant_alg_equiv :
+    Nonempty (fixedAlgebra normalMove ≃ₐ[ℚ] (Corner → Matrix Side Side ℚ)) :=
+  ⟨{
+  toFun A := Matrix.blockDiag (fourier A.val)
+  invFun B := ⟨inverseFourier (Matrix.blockDiagonal B), (commutant_fourier_blocks_iff _).2 (by
+    rw [basis_cancel]
+    intro i j different
+    simp [Matrix.blockDiagonal_apply,different])⟩
+  left_inv A := by
+    apply Subtype.ext
+    exact congrArg inverseFourier (reconstruct_commutant A.val A.property) |>.trans (source_cancel _)
+  right_inv B := by simp [basis_cancel]
+  map_add' A B := by
+    change Matrix.blockDiag (fourier (A.val + B.val)) = _
+    simp only [fourier,Matrix.mul_add,Matrix.add_mul]
+    rfl
+  map_mul' A B := by
+    change Matrix.blockDiag (fourier (A.val * B.val)) =
+      Matrix.blockDiag (fourier A.val) * Matrix.blockDiag (fourier B.val)
+    rw [fourier_mul A.val B.val, ← reconstruct_commutant A.val A.property,
+      ← reconstruct_commutant B.val B.property, ← Matrix.blockDiagonal_mul,
+      Matrix.blockDiag_blockDiagonal,
+      Matrix.blockDiag_blockDiagonal, Matrix.blockDiag_blockDiagonal]
+    rfl
+  commutes' q := by
+    change Matrix.blockDiag (fourier (algebraMap ℚ Operator q)) = algebraMap ℚ _ q
+    have eq : fourier (algebraMap ℚ Operator q) = algebraMap ℚ Operator q := by
+      unfold fourier
+      rw [Algebra.algebraMap_eq_smul_one,Matrix.mul_smul,Matrix.smul_mul,mul_one,
+        character_basis_orthogonal]
+    rw [eq]
+    funext t
+    ext i j
+    by_cases h : i = j <;>
+      simp [Matrix.blockDiag,Algebra.algebraMap_eq_smul_one,Matrix.one_apply,h]
+ }⟩
+
 end D5.S3.Geometry.UnitQuaternions.ConeAddressCharacterGram

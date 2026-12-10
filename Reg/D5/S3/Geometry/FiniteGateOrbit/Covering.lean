@@ -337,4 +337,180 @@ def hullRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   familyRecord := none
   options := #[]
 
+private abbrev scale : ℝ := Real.sqrt (5 - 2*d)
+
+private theorem scale_pos : 0 < scale := by
+  have hd : d < 2 := (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
+  exact Real.sqrt_pos.2 (by linarith)
+
+private def witness : Space := scale⁻¹ • point (-1) (-b) (-1)
+
+private theorem witness_mem : scale • witness ∈ plateauDirections 2 := by
+  rw [witness, smul_smul, mul_inv_cancel₀ scale_pos.ne', one_smul]
+  exact List.mem_cons_self
+
+private abbrev directionsSignature := signature (Fin 3) (fun _ => Space) (fun _ => ℝ)
+
+private def directionsActual : Realization directionsSignature :=
+  realize directionsSignature (fun _ n u => height (6 + n) u) (fun e => nomatch e)
+
+private def directionsRejected : Realization directionsSignature :=
+  realize directionsSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev directionsArena : Arena where
+  signature := directionsSignature
+  Law R := ∀ (n : Fin 3) (u : Space),
+    (‖u‖ = 1 ∧ R.readout () n u = 1 / scale) ↔ scale • u ∈ plateauDirections n
+
+private theorem directions_rejected : ¬ directionsArena.Law directionsRejected := by
+  intro h
+  have he : (0 : ℝ) = 1 / scale := ((h 2 witness).2 witness_mem).2
+  exact (one_div_pos.mpr scale_pos).ne' he.symm
+
+def directionsFamily : Registration directionsArena (type_of% plateau_minimizers) where
+  actual := directionsActual
+  bridge := Iff.rfl
+  variation := ⟨plateau_minimizers, directionsRejected, directions_rejected⟩
+  sensitivity := sensitivity directionsArena.Law directionsActual directionsRejected directions_rejected
+  dependence := by
+    intro _
+    refine ⟨2, witness, 0, ?_⟩
+    change height 8 witness ≠ height 8 0
+    have hw := ((plateau_minimizers 2 witness).2 witness_mem).2
+    change height 8 witness = 1 / scale at hw
+    have hzero : height 8 0 = 0 := by
+      unfold height
+      rw [show inner ℝ (0 : Space) = (fun _ => 0) from funext fun u => inner_zero_left u]
+      exact Finset.sup'_const _ _
+    rw [hw, hzero]
+    exact (one_div_pos.mpr scale_pos).ne'
+
+def directionsRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    plateau_minimizers (Realization directionsSignature) Unit Unit where
+  unitName := `D5.S3.Geometry.FiniteGateOrbit.plateau_minimizers.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.FiniteGateOrbit.Covering.directionsFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨directionsArena⟩
+  objectArena := .source ⟨directionsArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source directionsArena ⟨directionsFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize directionsSignature (fun _ n u => height (6 + n) u) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.FiniteGateOrbit.Covering
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg", "arg", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev plateauArena : Arena where
+  signature := angularSignature
+  Law R := ∀ (n : ℕ), 6 ≤ n → n ≤ 8 → R.readout () () n = 1 / scale
+
+private theorem plateau_rejected : ¬ plateauArena.Law angularRejected := by
+  intro h
+  have he : (-1 : ℝ) = 1 / scale := h 6 (by decide) (by decide)
+  linarith only [he, one_div_pos.mpr scale_pos]
+
+def plateauFamily : Registration plateauArena (type_of% margin_plateau) where
+  actual := angularActual
+  bridge := Iff.rfl
+  variation := ⟨margin_plateau, angularRejected, plateau_rejected⟩
+  sensitivity := sensitivity plateauArena.Law angularActual angularRejected plateau_rejected
+  dependence := fun _ => ⟨(), 0, 4, margin_changes⟩
+
+def plateauRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    margin_plateau (Realization angularSignature) Unit Unit where
+  unitName := `D5.S3.Geometry.FiniteGateOrbit.margin_plateau.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.FiniteGateOrbit.Covering.plateauFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨plateauArena⟩
+  objectArena := .source ⟨plateauArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source plateauArena ⟨plateauFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize angularSignature (fun _ _ n => margin n) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.FiniteGateOrbit.Covering
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev strictArena : Arena where
+  signature := angularSignature
+  Law R := ∀ (n : ℕ), 9 ≤ n → 1 / scale < R.readout () () n
+
+private theorem strict_rejected : ¬ strictArena.Law angularRejected := by
+  intro h
+  have he : 1 / scale < (-1 : ℝ) := h 9 (by decide)
+  linarith only [he, one_div_pos.mpr scale_pos]
+
+def strictFamily : Registration strictArena (type_of% margin_strict) where
+  actual := angularActual
+  bridge := Iff.rfl
+  variation := ⟨margin_strict, angularRejected, strict_rejected⟩
+  sensitivity := sensitivity strictArena.Law angularActual angularRejected strict_rejected
+  dependence := fun _ => ⟨(), 0, 4, margin_changes⟩
+
+def strictRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    margin_strict (Realization angularSignature) Unit Unit where
+  unitName := `D5.S3.Geometry.FiniteGateOrbit.margin_strict.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.FiniteGateOrbit.Covering.strictFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨strictArena⟩
+  objectArena := .source ⟨strictArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source strictArena ⟨strictFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize angularSignature (fun _ _ n => margin n) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.FiniteGateOrbit.Covering
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Geometry.FiniteGateOrbit.Covering
