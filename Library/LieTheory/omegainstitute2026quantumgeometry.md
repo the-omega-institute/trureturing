@@ -9,6 +9,7 @@ claim: Section 9.3 discusses exact generation by rotations about two fixed axes 
 strata_touched:
   - D5/S3/Geometry/Rotations/AxisWordLatitude
   - D5/S3/Geometry/TwoAxisFiniteRotation
+  - D5/S3/Geometry/Rotations/TwoAxisPaidRotation
 license: citation-only
 triage: anchor
 ---

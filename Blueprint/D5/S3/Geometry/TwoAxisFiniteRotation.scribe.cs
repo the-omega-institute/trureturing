@@ -7,7 +7,7 @@ internal sealed class TwoAxisFiniteRotationDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Geometry/TwoAxisFiniteRotation.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Exact finite generation, second-axis costs and transport for two full axis circles.",
+        "Exact finite generation by two full axis circles and transport with moving axes.",
         H("Two axis circles and finite rotation words"),
         Blocks(
             Paragraph(Text(
@@ -51,34 +51,6 @@ internal sealed class TwoAxisFiniteRotationDocument : IScribeDocumentDefinition
                 + "Finally, after matching R on a, the remaining rotation fixes a "
                 + "and is itself an allowed letter. The conclusion is equality with "
                 + "a finite product, without any limit of words.", DescribeRole.Theorem),
-            Node("labeled-word", "IsLabeledAxisWord", "Axis labels on a word",
-                "Each letter carries a Boolean label. False assigns it to the first circle, "
-                + "and true assigns it to the second. The product composes the maps after "
-                + "dropping the labels. The count uses the chosen labels, including for "
-                + "a map belonging to both circles.", DescribeRole.Definition),
-            RotationCount("sharp-aba-cap", "aba_iff", "The sharp one-block cap",
-                "For unit nonparallel axes a and b, put d = ⟨a,b⟩. A proper rotation R can be "
-                + "factored as first-circle, second-circle, first-circle precisely when "
-                + "⟨a,Ra⟩ ≥ 2d² − 1. Equivalently, the angle from a to Ra is at most "
-                + "2 arccos |d|. The spherical triangle inequality gives the bound through "
-                + "the acute representative of b. The latitude intersection realizes every "
-                + "inner product from 2d² − 1 to 1. Equal-latitude transitivity places the "
-                + "image of a, and the residual rotation fixes a."),
-            RotationCount("exact-second-axis-count", "second_axis_count",
-                "Minimum number of second-axis rotations",
-                "In the continuous axis-circle model of Quantum Geometry §16.3, let a and b "
-                + "be unit nonparallel axes and R a proper rotation. Put δ = arccos |⟨a,b⟩| "
-                + "and β = arccos ⟨a,Ra⟩. Every labeled word for R has at least "
-                + "n = ⌈β/(2δ)⌉ second-axis letters. An attaining word has n second-axis "
-                + "letters and n + 1 first-axis slots, with identity allowed. "
-                + "First-axis letters preserve colatitude and each second-axis letter "
-                + "increases it by at most 2δ. To attain the bound, move along a meridian "
-                + "in at most n steps of angular size at most 2δ, use the sharp one-block "
-                + "factorization for each relative rotation, and combine adjacent first-axis "
-                + "factors. A target fixing a has cost zero. A target taking a to −a has "
-                + "cost ⌈π/(2δ)⌉, and orthogonal axes give cost one for any target moving a. "
-                + "The budget counts only second-axis use. Lowenthal's equal-cost bound "
-                + "counts every letter."),
             Node("pair-action", "rotatePair", "Simultaneous rotation of two inputs",
                 "A rotation acts on a pair of vector inputs by applying that same "
                 + "rotation to each vector. Scalar coordinates can be held fixed as "
@@ -116,12 +88,4 @@ internal sealed class TwoAxisFiniteRotationDocument : IScribeDocumentDefinition
             DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration), H(title),
             StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(prose))), role);
-
-    private static DocumentBlock RotationCount(string id, string declaration, string title,
-        string prose) => Describe.Lean(
-            DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration), H(title),
-            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(
-                LibraryNoteRef.Create("D5/L/LieTheory/hamada2014twoaxisrotations"),
-                LibraryNoteRef.Create("D5/L/LieTheory/omegainstitute2026quantumgeometry")),
-            Blocks(Paragraph(Text(prose))), DescribeRole.Theorem);
 }
