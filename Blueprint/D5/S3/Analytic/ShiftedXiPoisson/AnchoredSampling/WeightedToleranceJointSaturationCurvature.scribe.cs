@@ -92,35 +92,6 @@ internal sealed class WeightedToleranceJointSaturationCurvatureDocument : IScrib
                         + "1 - s^3 = (1 - s)(1+s+s^2) to simplify the coefficient. At s = 1 the "
                         + "preceding theorem supplies the exact factorization and coefficient 8/27. "
                         + "Limits of eta_n/v_n equal to zero or infinity are outside this statement."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("weighted-anchor-share-extreme-ratio-saturation-curvature"),
-                DeclarationHandle.Create(
-                    "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedToleranceJointSaturationCurvature"
-                    + ".weighted_anchor_share_extreme_ratio_saturation_curvature"),
-                H("Curvature when the tolerance ratio and critical parameter have different scales"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "Fix gamma > 0 and legal sequences of scales t_n and tolerance ratios "
-                        + "eta_n with t_n and eta_n tending to zero. Take arbitrary interior "
-                        + "shares p_n. For every index and interior share, let m_n be the value "
-                        + "at any minimizer of the same original weighted inverse cost as above. "
-                        + "The derivative is in the share at fixed t_n and eta_n. Write v_n "
-                        + "for the critical parameter.")),
-                    Paragraph(Text(
-                        "If eta_n/v_n tends to zero, -m_n''(p_n)/(gamma eta_n^3 v_n^4) "
-                        + "tends to 4/3. If v_n/eta_n tends to zero, "
-                        + "-m_n''(p_n)/(gamma eta_n^7) tends to (8/3) 2^(1/3). "
-                        + "The second limit uses the separate condition eta_n tending to zero.")),
-                    Paragraph(Text(
-                        "The true minimizing ratio X_n divided by eta_n tends to 2^(1/3), "
-                        + "and B_n = X_n E_n''(X_n)/gamma tends to 24. Put D_n = d_n'(X_n) "
-                        + "for the discount slope in the ratio coordinate. In the first regime "
-                        + "S_n = (X_n/v_n)^2 D_n tends to -8, and the exact curvature quotient "
-                        + "is (eta_n/X_n)^3 S_n^2/B_n. In the second regime D_n tends to 8, "
-                        + "and the exact quotient is (X_n/eta_n) D_n^2/B_n."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(
