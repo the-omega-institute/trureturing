@@ -28,7 +28,19 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveLeadingSpe
 
 For output dimension at least two, the unit circle in the leading two-dimensional eigenspace contains a singular slice. Its determinant has opposite signs at antipodal points unless one is already zero. The singular contraction has squared Frobenius norm at most four.
 
-**Theorem 1.3 (The fifth eigenvalue is bounded by the first).**
+**Theorem 1.3 (Contracting slices give a covariance trace bound).**
+
+Lean statement: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveLeadingSpectrum.contraction_slice_covariance_trace_le`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveLeadingSpectrum.contraction_slice_covariance_trace_le` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+If every unit direction gives a contracting five-by-five slice, the largest covariance eigenvalue is at most five and all others are at most four. In dimension m at least two, the trace is therefore at most 4m + 1. The rectangular Gram bound applies this estimate after output compression.
+
+**Theorem 1.4 (The fifth eigenvalue is bounded by the first).**
 
 Lean statement: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveLeadingSpectrum.fifth_eigenvalue_bound`
 
@@ -40,7 +52,7 @@ Lean statement: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveLeadingSpe
 
 For output dimension at least five and leading covariance eigenvalue λ₁ ≥ 4, the fifth eigenvalue is at most 4 − 2√(λ₁ − 4). Orthogonal input changes diagonalize the leading slice. The second through fifth eigendirections supply a unit slice with alternating rank at most two, and Bessel's inequality bounds its symmetric part.
 
-**Theorem 1.4 (The squared trace sharpens the fifth eigenvalue bound).**
+**Theorem 1.5 (The squared trace sharpens the fifth eigenvalue bound).**
 
 Lean statement: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveLeadingSpectrum.fifth_eigenvalue_squared_trace_bound`
 
@@ -54,6 +66,7 @@ For λ₁ ≥ 4, the fifth covariance eigenvalue is at most 7 − (4 + √(λ₁
 
 ## References
 
+- Truth anchor: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveLeadingSpectrum.contraction_slice_covariance_trace_le`
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveLeadingSpectrum.fifth_eigenvalue_bound`
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveLeadingSpectrum.fifth_eigenvalue_squared_trace_bound`
 - Truth anchor: `D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveLeadingSpectrum.second_eigenvalue_le_four`
