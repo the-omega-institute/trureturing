@@ -1,4 +1,4 @@
-name: Verify readers on the Lean judge producer retirement candidate
+name: Verify readers on the xi quantization retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
