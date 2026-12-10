@@ -1,3 +1,4 @@
+import sys
 """Measure both public FILEMAP entries at each reviewed registration change."""
 import json
 import os
@@ -232,14 +233,15 @@ assert git('rev-parse','HEAD^{tree}')==branch['previous_tree']
 system={'Linux':'ubuntu-24.04-arm','Darwin':'macos-26'}[platform.system()]
 from hashlib import sha256
 import hashlib
-def check_helpers():
+def check_helpers(expected_groups=8, result_name='eight-helpers.json'):
     # Locate the actual install selected by Make. The native command writes its DLL path in TRX.
     trx,=(out/'selected-HeaderScript-filtered').glob('invocation.*/*.trx')
     binary=Path(ElementTree.parse(trx).find('.//{*}TestMethod').get('codeBase')).resolve(strict=True).parent
     profile=json.loads((host/'Meta/admission-selftest/source.json').read_bytes())
     catalog=json.loads((binary.parents[1]/'selftest-sources'/profile['source']/'architecture.json').read_bytes())
-    historic=json.loads((fixture/'observed-architecture-inputs.json').read_bytes())[profile['source']]
-    assert len(historic)==8
+    catalog_file='common-sources.json' if expected_groups==1 else 'observed-architecture-inputs.json'
+    historic=json.loads((fixture/catalog_file).read_bytes())[profile['source']]
+    assert len(historic)==expected_groups
     for files in historic.values():
         for path,digest in files.items():
             assert not (host/path).exists() and catalog[path]==digest
@@ -280,8 +282,12 @@ def check_helpers():
         assert sha256(library.read_bytes()).hexdigest()==wanted['helper']
         checks['restored']=test('restored')
         receipt[helper]=checks
-    (out/'eight-helpers.json').write_text(json.dumps(receipt,indent=2))
+    (out/result_name).write_text(json.dumps(receipt,indent=2))
 
+apply_state(branch['states']['selected'])
+base=git('rev-parse','HEAD')
+branch=json.loads((fixture/'final-branches.json').read_bytes())
+assert git('rev-parse','HEAD^{tree}')==branch['previous_tree']
 states = {}
 for label, state in branch["states"].items():
     git("checkout", "--quiet", "--detach", base)
@@ -293,8 +299,17 @@ for label, state in branch["states"].items():
         (out/"all-project-cases.json").write_text(json.dumps(projects, indent=2))
         exec((fixture/"next-research.py").read_text(), globals())
         exec((fixture/"next-gap.py").read_text(), globals())
+        assert git("rev-parse","HEAD^{tree}")==branch["selected_tree"]
+        subprocess.run([sys.executable,fixture/"frozen-business.py"],cwd=host.parent/"frozen-subject",env=env,check=True)
         check_helpers()
         exec((fixture/"shared-previous-helper.py").read_text(), globals())
+        original_helpers = helpers
+        helpers = json.loads((fixture/'common-support-replay.json').read_bytes())
+        try:
+            check_helpers(1,'common-support.json')
+        finally:
+            helpers = original_helpers
+
     assert not git("status", "--porcelain")
     states[label] = dict(tree=state["tree"],count=count,cases={})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))

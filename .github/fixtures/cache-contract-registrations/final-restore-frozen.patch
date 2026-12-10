@@ -1,0 +1,12 @@
+diff --git a/Meta/FILEMAP.toml b/Meta/FILEMAP.toml
+index 5fe715046c9ca4069d7db1f0917729d588031103..dd8fd823b83af99c85c905af5c7bc5b214ba5630 100644
+--- a/Meta/FILEMAP.toml
++++ b/Meta/FILEMAP.toml
+@@ -703,7 +703,6 @@ files = [
+   { pattern = "tools/StrataLint.Scribe/packages.lock.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/StrataLint.sln", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/TOWER.yaml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["StrataLint"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/TestSupport/StrataLint.TestSupport/**", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/Trureturing.Truth/**", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/benchmarks/cgroup_launch.c", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "make-gate"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/benchmarks/request_cgroup.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "make-gate"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
