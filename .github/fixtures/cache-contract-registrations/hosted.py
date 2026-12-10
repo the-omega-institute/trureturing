@@ -292,12 +292,20 @@ apply_state(branch["states"]["selected"])
 base=git("rev-parse","HEAD")
 branch=json.loads((fixture/"inspector-plan.json").read_bytes())
 assert git("rev-parse","HEAD^{tree}")==branch["previous_tree"]
+apply_state(branch["states"]["selected"])
+branch=json.loads((fixture/"journal-generality.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}")==branch["predecessor_tree"]
+apply_state(dict(patch="journal-generality-install.patch",tree=branch["previous_tree"]))
+base=git("rev-parse","HEAD")
 states = {}
 for label, state in branch["states"].items():
     git("checkout", "--quiet", "--detach", base)
     apply_state(state)
     count = measure(label, state["diagnostics"])
     if label == "selected":
+        for name in ("journal","generality"):
+            script=fixture/("retirement-"+name+".py")
+            exec(compile(script.read_text(),str(script),"exec"),dict(globals()))
         import runpy
         runpy.run_path(str(fixture/"inspector-on-host.py"))["check_inspector"](host,fixture,out,env)
         projects = check_projects(label)
