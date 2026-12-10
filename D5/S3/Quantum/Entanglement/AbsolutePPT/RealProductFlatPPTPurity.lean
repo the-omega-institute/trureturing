@@ -123,7 +123,7 @@ private theorem posSemidef_of_real_extension {ι : Type*} [Fintype ι]
     Complex.conj_ofReal, Matrix.map_apply, Complex.ofReal_sum, Complex.ofReal_mul,
     star_trivial] using hv
 
-/-- The raw real product-flat PPT Gram has squared raw trace at most
+/-- The raw real product-flat PPT Gram has trace of its square at most
 the dimension plus twice its integer half. In odd dimensions this improves the
 bound from the positive interval alone by one. -/
 theorem raw_purity_le_of_real_product_flat_ppt {m n : Type*}
@@ -133,23 +133,20 @@ theorem raw_purity_le_of_real_product_flat_ppt {m n : Type*}
       (u ⬝ᵥ u) * (v ⬝ᵥ v))
     (hppt : (partialTranspose (C.map Complex.ofReal)).PosSemidef) :
     (C ^ 2).trace ≤ (Fintype.card (m × n) : ℝ) + 2 * (↑(Fintype.card (m × n) / 2) : ℝ) := by
-  have hdiag (ij : m × n) : C ij ij = 1 := by
-    have hproduct : productVector (Pi.single ij.1 1) (Pi.single ij.2 1) = Pi.single ij 1 := by
-      rcases ij with ⟨i, j⟩
-      funext ⟨k, l⟩
-      by_cases h₁ : i = k <;> by_cases h₂ : j = l <;>
-        simp [productVector, Prod.mk.injEq, h₁, h₂]
-    simpa [hproduct, Matrix.mulVec_single_one, Matrix.col_apply] using
-      hflat (Pi.single ij.1 1) (Pi.single ij.2 1)
-  have htrace : C.trace = (Fintype.card (m × n) : ℝ) := by
-    simp [Matrix.trace, Matrix.diag_apply, hdiag]
   have hsym : Cᵀ = C := by
     simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using hC.isHermitian.eq
+  have hpartial := partialTranspose_ofReal_flat_gram C hsym hflat
+  have hdiag (ij : m × n) : C ij ij = 1 := by
+    have hentry := congrArg (fun M : Matrix (m × n) (m × n) ℂ => (M ij ij).re) hpartial
+    simp [partialTranspose, Matrix.one_apply, Complex.sub_re] at hentry
+    linarith only [hentry]
+  have htrace : C.trace = (Fintype.card (m × n) : ℝ) := by
+    simp [Matrix.trace, Matrix.diag_apply, hdiag]
   let A := (2 : ℝ) • (1 : Matrix (m × n) (m × n) ℝ) - C
   have hA : A.IsHermitian := by
     exact (Matrix.isHermitian_one.smul (by simp : IsSelfAdjoint (2 : ℝ))).sub hC.isHermitian
   have heq : partialTranspose (C.map Complex.ofReal) = A.map Complex.ofReal := by
-    rw [partialTranspose_ofReal_flat_gram C hsym hflat]
+    rw [hpartial]
     ext i j
     by_cases hij : i = j <;>
       simp [A, hij, Complex.ofReal_sub]

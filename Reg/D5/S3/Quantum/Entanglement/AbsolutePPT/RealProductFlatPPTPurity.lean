@@ -125,7 +125,7 @@ def audit :
   sourceSelection := some {
     owner := `D5.S3.Quantum.Entanglement.AbsolutePPT.RealProductFlatPPTPurity
     definition := none
-    coordinates := #[0, 1, 2, 3, 4, 5]
+    coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "fn", "arg"]
