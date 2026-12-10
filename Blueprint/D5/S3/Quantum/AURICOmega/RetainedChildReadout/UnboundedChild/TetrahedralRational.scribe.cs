@@ -11,6 +11,14 @@ internal sealed class TetrahedralRationalDocument : IScribeDocumentDefinition
         H("Exact rational child dimensions of the tetrahedral table"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("tetrahedral-integral-weights"),
+                DeclarationHandle.Create(Module + "target_weights"),
+                H("The tetrahedral probabilities have denominator 96"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The four relation classes have integral weights 3, 0, 1 and 2. Dividing each weight by 96 gives its cell probability in the tetrahedral table."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("tetrahedral-gaussian-exact-child-dimension"),
                 DeclarationHandle.Create(Module + "gaussian_rational_tetrahedral_exact_cost"),
                 H("The Gaussian-rational minimum is two"),

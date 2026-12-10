@@ -18,21 +18,6 @@ open D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRat
 
 namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.RealTetrahedralLower
 
-private theorem cell_disagreement {α : Type*} [Fintype α] (p q : α → ℝ)
-    (mass : ∑ i, p i = ∑ i, q i) (j : α) :
-    |p j - q j| ≤ (1 / 2) * ∑ i, |p i - q i| := by
-  classical
-  have mem : j ∈ (univ : Finset α) := mem_univ _
-  have total : ∑ i, (p i - q i) = 0 := by rw [sum_sub_distrib, mass, sub_self]
-  have split := sum_erase_add (f := fun i => p i - q i) (s := univ) mem
-  have remaining : ∑ i ∈ univ.erase j, (p i - q i) = -(p j - q j) := by
-    rw [total] at split
-    linarith
-  have outside := abs_sum_le_sum_abs (fun i => p i - q i) (univ.erase j)
-  rw [remaining, abs_neg] at outside
-  rw [← sum_erase_add (f := fun i => |p i - q i|) (s := univ) mem]
-  linarith
-
 private theorem separated_fraction_grids (a b : ℤ) (m n D : ℕ)
     (hm : 0 < m) (hn : 0 < n) (budget : n ≤ D ^ 2)
     (hne : (a : ℝ) / m ≠ (b : ℝ) / n) :
@@ -60,15 +45,8 @@ open D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild
 
 private theorem tetrahedral_grid (a b : CellLabel) :
     ∃ m : ℤ, parameterTable 0 a b = (m : ℝ) / 96 := by
-  by_cases samePair : a.1 = b.1
-  · by_cases sameSign : a.2 = b.2
-    · refine ⟨3, ?_⟩
-      cases a.2 <;> norm_num [parameterTable, samePair, sameSign]
-    · exact ⟨0, by norm_num [parameterTable, samePair, sameSign]⟩
-  · by_cases sameSign : a.2 = b.2
-    · refine ⟨1, ?_⟩
-      cases a.2 <;> norm_num [parameterTable, samePair, sameSign]
-    · exact ⟨2, by norm_num [parameterTable, samePair, sameSign]⟩
+  refine ⟨tetraQuaternionWeight a b, (eq_div_iff (by norm_num : (96 : ℝ) ≠ 0)).2 ?_⟩
+  simpa only [mul_comm] using (target_weights a b).symm
 
 private theorem tetrahedral_grid_lower (q : CellLabel → CellLabel → ℝ) (S D : ℕ)
     (positive : 0 < S) (budget : S ≤ D^2)
@@ -92,7 +70,8 @@ private theorem tetrahedral_grid_lower (q : CellLabel → CellLabel → ℝ) (S 
   let q' : CellLabel × CellLabel → ℝ := fun ab => q ab.1 ab.2
   have pairMass : ∑ i, p' i = ∑ i, q' i := by
     simpa [p', q', Fintype.sum_prod_type] using mass
-  have tv := cell_disagreement p' q' pairMass (a,b)
+  have tv := subset_disagreement p' q' pairMass {(a, b)}
+  rw [Finset.sum_singleton] at tv
   exact separated.trans (by simpa [p', q', Fintype.sum_prod_type, totalVariation] using tv)
 
 private theorem real_rational_embedding_reading (Y : TetraJoint (Fin 2) ℚ) :
@@ -134,14 +113,11 @@ theorem real_two_level_density_error_lower
       simp [Complex.mul_re, Complex.mul_im]
   obtain ⟨S,spos,cap,grid⟩ := gaussian_density_grid (RationalTetraRead Y)
     positive traceC G d hd gridMap
-  have targetMass : ∑ i : CellLabel, ∑ j : CellLabel, parameterTable 0 i j = 1 := by
-    simp only [Fintype.sum_prod_type, Fin.sum_univ_four]
-    norm_num [parameterTable]
   have measured := density_reading_total (H := Fin 2) (p := densityReading (RationalTetraRead Y))
     ⟨RationalTetraRead Y, positive, traceC, fun _ _ => rfl⟩
   rw [real_rational_embedding_reading]
   exact tetrahedral_grid_lower _ S D spos (cap.trans (Nat.pow_le_pow_left budget 2)) grid
-    (targetMass.trans measured.symm) (Ne.symm (real_two_level_obstruction Y sym positive traceOne))
+    ((parameter_total 0).trans measured.symm) (Ne.symm (real_two_level_obstruction Y sym positive traceOne))
 
 
 end D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.RealTetrahedralLower
