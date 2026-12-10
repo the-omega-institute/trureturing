@@ -351,8 +351,7 @@ theorem local_exact_coarse_trace_distance (ρ : StateMatrix) (pos : ρ.PosSemide
   rw [cOne,one_mul,show addressMass ρ 2/y-1/4+1/4*(addressMass ρ 0/x-1/4)-
       (addressMass ρ 4/z-1/4) = D by dsimp [D]; ring] at Dnear
   have Dbound : D ≤ 64*δ := (le_abs_self D).trans Dnear
-  have Dsmall : D ≤ 1/15625 := by linarith
-  have bound := largest_eigenvalue_exact_coarse_boundary ρ pos traceOne hx hy boundary Dsmall
+  have bound := (largest_eigenvalue_exact_coarse_boundary ρ pos traceOne hx hy boundary).2
   change 1-pos.isHermitian.eigenvalues₀ 0 ≤ 1536*D at bound
   have estimate : 1-pos.isHermitian.eigenvalues₀ 0 ≤ 98304*δ := by linarith
   let k := (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card Address))) 0

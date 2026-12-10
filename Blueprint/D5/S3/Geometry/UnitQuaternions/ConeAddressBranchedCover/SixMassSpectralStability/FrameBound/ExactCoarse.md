@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMass
 
 *Commentary.*
 
-Given two four-row decompositions of a common normalized frame, a sufficiently small matching residual bounds the trace-normalized spectral deficit by 1536 times the squared residual.
+Take two decompositions of a common unit Frobenius frame in dimension eight, with any finite set of row indices. Let D bound the sum of the squared Frobenius norms of the centered row residuals. If the square root of D is at most one sixteenth of the leading eigenvalue, the trace-normalized spectral deficit is at most 1536 D.
 
 ## References
 

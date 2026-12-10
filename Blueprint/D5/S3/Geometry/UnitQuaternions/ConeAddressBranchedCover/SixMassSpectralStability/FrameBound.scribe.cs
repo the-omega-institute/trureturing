@@ -34,6 +34,6 @@ internal sealed class FrameBoundDocument : IScribeDocumentDefinition
                 H("Equal normalized side frames at coarse saturation"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Two normalized four-row frames with cross trace one have the same sum. Their oriented matching share residual, when at most 1/15625, controls the trace-normalized spectral deficit by 1536 times that residual."))),
+                Blocks(Paragraph(Text("Two normalized four-row frames with cross trace one have the same sum. The oriented matching share residual is nonnegative and controls the trace-normalized spectral deficit by 1536 times its value. The rank-four bound also covers the larger residual regime."))),
                 DescribeRole.Theorem))));
 }

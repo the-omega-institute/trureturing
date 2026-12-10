@@ -12,6 +12,7 @@ import D5.S3.Quantum.Matrix.CartesianVariance
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic
 import D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.FrameBound.ExactCoarse
+import Mathlib.LinearAlgebra.Matrix.Rank
 
 namespace D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.FrameBound
 
@@ -564,6 +565,37 @@ theorem normalized_frame_bound
     (Real.sqrt_nonneg _) ha hh hk.isHermitian (hT i) (rankT i) hdom hnear hfar unitH eSmall
 
 
+
+private theorem four_rows_rank (u : Fin 4 → Fin 8 → ℂ) :
+    (∑ i, vecMulVec (star (u i)) (u i)).rank ≤ 4 := by
+  let M : Matrix (Fin 4) (Fin 8) ℂ := fun i j => u i j
+  have eq : (∑ i, vecMulVec (star (u i)) (u i)) = Mᴴ * M := by
+    ext i j
+    rw [Matrix.mul_apply]
+    simp only [Matrix.sum_apply, vecMulVec_apply, Matrix.conjTranspose_apply, Pi.star_apply, M]
+    rfl
+  rw [eq]
+  exact (rank_mul_le_left _ _).trans (by simpa using rank_le_card_width Mᴴ)
+
+private theorem trace_le_rank_times_top {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℂ) (pos : A.PosSemidef) (k : n)
+    (largest : ∀ i, pos.isHermitian.eigenvalues i ≤ pos.isHermitian.eigenvalues k) :
+    A.trace.re ≤ A.rank * pos.isHermitian.eigenvalues k := by
+  let value := pos.isHermitian.eigenvalues
+  let support := Finset.univ.filter fun i => value i ≠ 0
+  have card : support.card = A.rank := by
+    rw [pos.isHermitian.rank_eq_card_non_zero_eigs, Fintype.card_subtype]
+  have onlySupport : (∑ i ∈ support, value i) = ∑ i, value i := by
+    refine Finset.sum_subset (Finset.filter_subset _ _) ?_
+    intro i _ outside
+    by_contra h
+    exact outside (Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩)
+  have traceSum : A.trace.re = ∑ i, value i := by
+    rw [pos.isHermitian.trace_eq_sum_eigenvalues]
+    simp [value]
+  rw [traceSum, ← onlySupport, ← card]
+  exact (Finset.sum_le_sum fun i (_ : i ∈ support) => largest i).trans_eq (by simp)
+
 theorem exact_coarse_boundary_frame_bound
     (u v : Fin 4 → Fin 8 → ℂ) (α β γ : ℝ)
     (unitA : RHLinalg.frobSq (∑ i, vecMulVec (star (u i)) (u i)) = 1)
@@ -573,10 +605,10 @@ theorem exact_coarse_boundary_frame_bound
     (crossTotals : ((∑ i, vecMulVec (star (u i)) (u i)) *
       (∑ i, vecMulVec (star (v i)) (v i))).trace.re = 1)
     (crossPairs : ∑ i, (vecMulVec (star (u i)) (u i) *
-      vecMulVec (star (v i)) (v i)).trace.re = γ)
-    (small : β + α/4 - γ - 1/16 ≤ 1/15625) :
+      vecMulVec (star (v i)) (v i)).trace.re = γ) :
     let A := ∑ i, vecMulVec (star (u i)) (u i)
     ∃ pos : A.PosSemidef, A = ∑ i, vecMulVec (star (v i)) (v i) ∧
+      0 ≤ β + α/4 - γ - 1/16 ∧
       1 - sortedEigen pos.isHermitian 0 / A.trace.re ≤
       1536 * (β + α/4 - γ - 1/16) := by
   let S (i : Fin 4) := vecMulVec (star (u i)) (u i)
@@ -634,19 +666,41 @@ theorem exact_coarse_boundary_frame_bound
     exact pos.isHermitian.eigenvalues₀_antitone (Fin.zero_le _)
   have big : 1 ≤ 8*(pos.isHermitian.eigenvalues k)^2 := by
     simpa using D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.FrameBound.ExactCoarse.Basis.largest_square_of_unit_frame A pos unitA k top
-  have lo : (1:ℝ)/4 ≤ pos.isHermitian.eigenvalues k := by
-    by_contra! h
-    have sq := (sq_le_sq₀ (pos.eigenvalues_nonneg k) (by norm_num : 0 ≤ (1:ℝ)/4)).2 h.le
-    linarith
-  have root : Real.sqrt D ≤ 1/125 := by
-    have h := Real.sqrt_le_sqrt small
-    rw [show (1:ℝ)/15625 = (1/125)^2 by norm_num, Real.sqrt_sq (by norm_num : 0 ≤ (1:ℝ)/125)] at h
-    exact h
-  have tight : Real.sqrt D ≤ pos.isHermitian.eigenvalues k/16 := by linarith
-  refine ⟨pos, equal, ?_⟩
+  let h := pos.isHermitian.eigenvalues k
+  have h0 : 0 ≤ h := pos.eigenvalues_nonneg k
+  have hp : 0 < h := by
+    by_contra! nonpositive
+    have zero : h = 0 := le_antisymm nonpositive h0
+    change 1 ≤ 8*h^2 at big
+    rw [zero] at big
+    norm_num at big
+  have D0 : 0 ≤ D := energy ▸ Finset.sum_nonneg
+    (fun i _ => by
+      rw [D5.S3.Quantum.Matrix.CartesianVariance.frobSq_eq_sum]
+      exact Finset.sum_nonneg (fun _ _ => Finset.sum_nonneg (fun _ _ => Complex.normSq_nonneg _)))
+  refine ⟨pos, equal, D0, ?_⟩
   rw [← idx]
-  exact D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.FrameBound.ExactCoarse.Transport.common_frame_normalized_spectral_deficit
-    u v equal pos unitA k top D tight energy.le
+  by_cases small : D ≤ 1/2048
+  · have square : D ≤ (h/16)^2 := by
+      change 1 ≤ 8*h^2 at big
+      nlinarith
+    have tight : Real.sqrt D ≤ h/16 := by
+      have m := Real.sqrt_le_sqrt square
+      rwa [Real.sqrt_sq (by positivity : 0 ≤ h/16)] at m
+    exact D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.FrameBound.ExactCoarse.Transport.common_frame_normalized_spectral_deficit
+      u v equal pos unitA k top D tight energy.le
+  · have trSum : A.trace.re = ∑ i, pos.isHermitian.eigenvalues i := by
+      rw [pos.isHermitian.trace_eq_sum_eigenvalues]
+      simp
+    have trPos : 0 < A.trace.re := by
+      rw [trSum]
+      exact hp.trans_le (Finset.single_le_sum (fun i _ => pos.eigenvalues_nonneg i) (Finset.mem_univ k))
+    have rankCap : A.rank ≤ 4 := four_rows_rank u
+    have trCap : A.trace.re ≤ 4 * h := by
+      apply (trace_le_rank_times_top A pos k top).trans
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast rankCap) h0
+    have lead : (1:ℝ)/4 ≤ h / A.trace.re := (le_div_iff₀ trPos).mpr (by linarith)
+    exact (show 1 - h / A.trace.re ≤ 3/4 by linarith).trans (by linarith [lt_of_not_ge small])
 
 
 end

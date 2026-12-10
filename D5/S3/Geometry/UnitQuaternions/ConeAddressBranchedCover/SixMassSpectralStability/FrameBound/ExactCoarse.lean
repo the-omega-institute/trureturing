@@ -9,6 +9,7 @@
 import D5.S3.Quantum.Measurement.OverlapLowRankDistance
 import D5.S3.Quantum.Schatten.SingularValueOrder
 import D5.S3.Quantum.Matrix.CartesianVariance
+import D5.S3.Weil.ZetaLinear.PosIndex
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic
 import Mathlib.Analysis.Matrix.Spectrum
@@ -48,19 +49,9 @@ theorem largest_square_of_unit_frame (A : Matrix n n ℂ) (pos : A.PosSemidef)
     (normOne : RHLinalg.frobSq A = 1) (k : n)
     (top : ∀ i, pos.isHermitian.eigenvalues i ≤ pos.isHermitian.eigenvalues k) :
     1 ≤ (Fintype.card n : ℝ)*(pos.isHermitian.eigenvalues k)^2 := by
-  let U := pos.isHermitian.eigenvectorUnitary
   let eig := pos.isHermitian.eigenvalues
-  have spectral : (U : Matrix n n ℂ)ᴴ * A * (U : Matrix n n ℂ) = diagonal (fun j => (eig j : ℂ)) := by
-    simpa only [Unitary.conjStarAlgAut_star_apply, Matrix.star_eq_conjTranspose, Function.comp_def,
-      RCLike.ofReal_eq_complex_ofReal, U, eig] using
-      pos.isHermitian.conjStarAlgAut_star_eigenvectorUnitary
-  have one := (frobenius_in_basis U A).trans normOne
-  rw [spectral] at one
-  have squares : (∑ j, (eig j)^2) = 1 := by
-    unfold RHLinalg.frobSq at one
-    rw [Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal] at one
-    simpa only [RCLike.re_eq_complex_re, Complex.re_sum, Pi.star_apply, Complex.star_def, Complex.conj_ofReal,
-      ← Complex.ofReal_mul, Complex.ofReal_re, pow_two] using one
+  have squares : (∑ j, (eig j)^2) = 1 :=
+    (RHLinalg.frobSq_hermitian_eq_sum_sq_eigenvalues pos.isHermitian).symm.trans normOne
   rw [← squares]
   calc
     _ ≤ ∑ j : n, eig k ^ 2 := Finset.sum_le_sum fun j _ =>

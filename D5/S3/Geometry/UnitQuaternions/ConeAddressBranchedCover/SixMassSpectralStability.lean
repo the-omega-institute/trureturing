@@ -651,7 +651,7 @@ theorem largest_eigenvalue_exact_coarse_boundary
     (boundary : coarseMass ρ 2 = 2 * Real.sqrt (coarseMass ρ 0 * coarseMass ρ 1)) :
     let D := addressMass ρ 2 / coarseMass ρ 1 + addressMass ρ 0 / coarseMass ρ 0 / 4 -
       addressMass ρ 4 / coarseMass ρ 2 - 1/16
-    D ≤ 1/15625 → 1 - pos.isHermitian.eigenvalues₀ 0 ≤ 1536*D := by
+    0 ≤ D ∧ 1 - pos.isHermitian.eigenvalues₀ 0 ≤ 1536*D := by
   obtain ⟨F, rfl⟩ := exists_factor ρ pos
   let ρ : StateMatrix := F*Fᴴ
   let n := denominator ρ
@@ -663,8 +663,6 @@ theorem largest_eigenvalue_exact_coarse_boundary
   let γ := addressMass ρ 4/z
   let D := β + α/4 - γ - 1/16
   change z = 2 * Real.sqrt (x*y) at boundary
-  change D ≤ 1/15625 → _
-  intro small
   have hz : 0 < z := by rw [boundary]; positivity
   have hn : 0 < n := denominator_positive ρ (by
     intro eq
@@ -714,8 +712,8 @@ theorem largest_eigenvalue_exact_coarse_boundary
   have pair : (∑ i, (S i * T i).trace.re) = γ := by
     simp only [sRow,tRow]
     exact (cornerEq.sum_comp (fun j => (frameRow F 0 j * frameRow F 1 j).trace.re)).trans hγ
-  obtain ⟨pA, same, estimate⟩ :=
-    FrameBound.exact_coarse_boundary_frame_bound u v α β γ unitA unitB aSum bSum cross pair small
+  obtain ⟨pA, same, nonnegative, estimate⟩ :=
+    FrameBound.exact_coarse_boundary_frame_bound u v α β γ unitA unitB aSum bSum cross pair
   change A = B at same
   change 1 - sortedEigen pA.isHermitian 0 / A.trace.re ≤ 1536*D at estimate
   let f : ℝ := 1/Real.sqrt n
@@ -747,7 +745,7 @@ theorem largest_eigenvalue_exact_coarse_boundary
   have transported : sortedEigen hG 0 = pos.isHermitian.eigenvalues₀ 0 :=
     (congrFun (gram_sorted_equality F (pos.submatrix addressEquiv.symm).isHermitian hG).symm 0).trans
       (original_largest (F*Fᴴ) pos)
-  rwa [transported] at estimate
+  exact ⟨nonnegative, by rwa [transported] at estimate⟩
 
 
 end
