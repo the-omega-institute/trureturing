@@ -52,7 +52,7 @@ private theorem erased_fails : ¬ arena.{u}.Law erased := by
   have hdrop := h north_unit north_unit 0
   have hfixed : step north.{u} 0 north = north :=
     (step_fixed_iff north_unit north_unit 0).2 (Or.inl rfl)
-  simp [erased, realize, hfixed, real_inner_self_eq_norm_sq, north_unit] at hdrop
+  simp [erased, realize, hfixed, north_unit] at hdrop
 
 private theorem dependence : ObservationalDependence signature.{u} actual := by
   intro _
