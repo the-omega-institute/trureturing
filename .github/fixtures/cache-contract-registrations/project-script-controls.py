@@ -41,7 +41,7 @@ import subprocess
 
 
 def check_project(host, out, local, project, selection, label, expect):
-    suite = "StrataLint." + project + ".Tests"
+    suite = project
     location = out / label
     location.mkdir()
     target = "TEST_PROJECT=tools/tests/" + suite + "/" + suite + ".csproj"
