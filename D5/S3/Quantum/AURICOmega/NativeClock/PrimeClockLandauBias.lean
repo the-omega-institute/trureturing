@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.twoClock_classification; instance=D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.jointAverage; result=D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.twoClock_classification
+   utility: kind=checker; basis=terminal=gid:D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.twoClock_classification; instance=D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.jointAverage; result=D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.twoClock_classification
    digest: Actual fixed-base Landau limits for the six visible signed octant biases. -/
 
 import Mathlib.Algebra.IsPrimePow
@@ -12,6 +12,7 @@ import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 import D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.Fourier
 import D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.Poisson
+import D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.ClosedForms
 import D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.OneCallCoordinates
 import D5.S3.Weil.ZetaExplicit.LandauFixed.Cutoff
 import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
