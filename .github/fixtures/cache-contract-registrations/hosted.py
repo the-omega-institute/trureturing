@@ -443,12 +443,17 @@ for label,state in later['states'].items():
         phases=later['inputs'][subject]['platforms'][system]['cases']
         filtered_name,=phases['filtered']['tests'].values()
         expression=batch.get('filters',{}).get(subject,'FullyQualifiedName='+filtered_name[0])
-        current=installed_profile.read_bytes()
+        rollback_profile=installed_profile
+        if subject=='ArchitectureTests':
+            rollback_profile=host/'Meta/architecture-test-project/mise.toml'
+        current=rollback_profile.read_bytes()
         old=(fixture/'later-previous.toml').read_bytes()
-        assert hashlib.sha256(current).hexdigest()==later['pins']['selected']
+        assert hashlib.sha256(installed_profile.read_bytes()).hexdigest()==later['pins']['selected']
+        if subject=='ArchitectureTests':
+            assert hashlib.sha256(current).hexdigest()==later['inputs'][subject]['architecture_profile_sha256']
         assert hashlib.sha256(old).hexdigest()==later['pins']['old']
         try:
-            installed_profile.write_bytes(old)
+            rollback_profile.write_bytes(old)
             filtered(subject,'withdraw-project',expression,{'exit':2,'tests':{}})
             other={'LeanReportScript':'CliIntegration','WorktreeContract':'LeanReportScript','Truth':'WorktreeContract','LeanCacheScript':'Truth',
                    'ArchitectureTests':'LeanCacheScript','WorkflowScript':'ArchitectureTests','Scribe':'WorkflowScript',
@@ -457,7 +462,7 @@ for label,state in later['states'].items():
             name,=original['tests'].values()
             filtered(other,'previous-supported',batch.get('filters',{}).get(other,'FullyQualifiedName='+name[0]),original)
         finally:
-            installed_profile.write_bytes(current)
+            rollback_profile.write_bytes(current)
         filtered(subject,'restore-project',expression,phases['filtered'])
     assert not git('status','--porcelain')
     states[label]=dict(tree=state['tree'],count=number,cases={})

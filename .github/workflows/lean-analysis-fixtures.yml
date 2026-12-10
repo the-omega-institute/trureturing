@@ -1,4 +1,4 @@
-name: Exercise Truth on its qualified predecessor
+name: Exercise LeanCacheScript on its qualified predecessor
 on: workflow_dispatch
 permissions:
   actions: read
