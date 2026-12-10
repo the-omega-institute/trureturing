@@ -51,7 +51,16 @@ internal sealed class ObserverOrbitClosureDocument : IScribeDocumentDefinition
                     + "their matched controls through a Pauli commutator at the intersection. "
                     + "Only disjoint paired prefixes can retain independent swaps. For m "
                     + "reservoirs on N sites with 1 <= m < N, the minimum observation depth "
-                    + "is the ceiling of (N - m + ceiling(m / 2)) / (2 m).")))));
+                    + "is the ceiling of (N - m + ceiling(m / 2)) / (2 m).")),
+            Paragraph(Text(
+                "For repeated quiet triples bounded by noisy pairs, a tensor product "
+                    + "of five-spin quadratic norms gives a spectral gap uniform in "
+                    + "chain length at fixed local depolarization rate. The two noisy "
+                    + "sites at each cell boundary supply the damping needed to absorb "
+                    + "the exchange across that boundary. Accounting for the metric "
+                    + "condition number gives linear trace-mixing upper bounds at fixed "
+                    + "local rate and quadratic upper bounds at fixed total rate, at "
+                    + "fixed accuracy.")))));
 
     private static Formula Call(string name, params Formula[] arguments)
     {
