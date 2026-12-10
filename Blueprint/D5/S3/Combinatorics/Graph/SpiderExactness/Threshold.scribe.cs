@@ -19,7 +19,7 @@ internal sealed class SpiderExactThresholdDocument : IScribeDocumentDefinition
             Node("spider-pattern", "The six-vertex spider", "T", DescribeRole.Definition,
                 "The graph on vertices 0 through 5 has edges 01, 12, 03, 34 and 05."),
             Node("spider-exact-host", "Exact hosts", "Exact", DescribeRole.Definition,
-                "For every embedding of the six labeled vertices into the host, the pullback avoids strict graph inclusion with the spider in both directions. Testing every labeling makes this equivalent to requiring each induced six-vertex graph to be isomorphic to the spider or incomparable with it under spanning containment.",
+                "For every embedding of the six labeled vertices into the host, the pullback avoids strict graph inclusion with the spider in both directions. Testing every labeling makes this equivalent to requiring each induced six-vertex graph to be isomorphic to the spider or incomparable with it under spanning containment. The Lean condition is vacuous below order six. Such orders are below the attained maximum.",
                 AssessedProvenance.FromLiterature(Source)),
             Node("spider-twelve-claim", "A twelve-vertex exact host", "claim", DescribeRole.Definition,
                 "The claim asserts that some simple graph on Fin 12 is exact for the spider."),
@@ -46,8 +46,8 @@ internal sealed class SpiderExactThresholdDocument : IScribeDocumentDefinition
                         "the perfect matching 05, 12 and 34. These cases rule out an exact host on twelve vertices."))),
                 DescribeRole.Theorem),
             Node("spider-exact-threshold", "Exact value eleven", "exact_threshold", DescribeRole.Theorem,
-                "Two disjoint cliques of size five and one isolated vertex give an exact host of order eleven. Each induced six-vertex graph is disconnected and contains a triangle, so neither spanning containment direction holds. Every host of order at least twelve has an induced restriction on twelve vertices, which would inherit exactness. This settles the case of the spider with legs of lengths 2, 2 and 1 in Question 1 of Caro, Tuza and Zarb. The question asks for the exact threshold or sharper bounds for every tree.",
-                AssessedProvenance.FromLiterature(Source))),
+                "Two disjoint cliques of size five and one isolated vertex give an exact host of order eleven. Each induced six-vertex graph is disconnected and contains a triangle, so neither spanning containment direction holds. Every host of order at least twelve has an induced restriction on twelve vertices, which would inherit exactness. This settles the case of the spider with legs of lengths 2, 2 and 1 in Question 1 of Caro, Tuza and Zarb. For each tree, the question asks for its exact threshold or a proof of the stated interval.",
+                AssessedProvenance.FromRepo(Source))),
         []));
 
     private static DocumentBlock Node(string id, string title, string declaration,
