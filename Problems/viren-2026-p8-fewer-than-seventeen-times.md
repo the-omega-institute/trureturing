@@ -49,10 +49,10 @@ The bounded source and repository check is recorded in the planning issue.
 
 ## Falsifier
 
-The result requires a nonempty finite set $S$ of real times with $|S|le16$,
-and a real weight function $w$ with $t>0$ and $w(t)>0$ for every $tin S$.
-It requires $sum_{tin S}w(t)=1$ and
-$sum_{tin S} w(t)|exp(itA)_{uv}|^2=1/8$ for every pair $u,v$ of the eight
+The result requires a nonempty finite set $S$ of real times with $\lvert S\rvert \le 16$,
+and a real weight function $w$ with $t>0$ and $w(t)>0$ for every $t \in S$.
+It requires $\sum_{t \in S} w(t)=1$ and
+$\sum_{t \in S} w(t)\lvert \exp(itA)_{uv}\rvert^2=1/8$ for every pair $u,v$ of the eight
 vertices. Here $A_{uv}$ is one exactly for consecutive vertices and zero
 otherwise. The time set is the image of positive-weight indices, and its
 weight at each time is the sum over that fiber.
@@ -75,3 +75,6 @@ The bound leaves the minimum support size open.
 
 The bounded literature check leaves priority outside the searched scope
 unverified. The exact minimum support size is outside this result.
+
+The escape audit's source selector and helper registration evidence are
+unfinished. [Issue #42562](https://github.com/the-omega-institute/trureturing/issues/42562)

@@ -93,12 +93,9 @@ def castMatrix {n : ℕ} (A : IZ n) : RM n :=
 noncomputable def scaled {n : ℕ} (d : ℤ) (A : IZ n) : RM n :=
   (d : ℝ)⁻¹ • castMatrix A
 
-@[simp] theorem castMatrix_apply {n : ℕ} (A : IZ n) (i j : Fin n) :
-    castMatrix A i j = (A i j : ℝ) := rfl
-
 @[simp] theorem scaled_apply {n : ℕ} (d : ℤ) (A : IZ n) (i j : Fin n) :
     scaled d A i j = (A i j : ℝ) / (d : ℝ) := by
-  simp [scaled, div_eq_mul_inv, mul_comm]
+  simp [scaled, castMatrix, div_eq_mul_inv, mul_comm]
 
 private theorem row_bound {n : ℕ} {A : RM n} {x : ℝ} (hx : 0 ≤ x)
     (h : ∀ i, ∑ j, |A i j| ≤ x) : ‖A‖ ≤ x := by

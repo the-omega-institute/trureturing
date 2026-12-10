@@ -101,7 +101,6 @@ private theorem symmetry (t : ℝ) (u v : V) : mixingMatrix t u v = mixingMatrix
   exact (congrArg (fun X : MC => Complex.normSq (X u v)) hU).symm
 
 private def revC : MC ≃+* MC := Matrix.reindexRingEquiv ℂ Fin.revPerm
-private theorem revC_apply (X : MC) (u v : V) : revC X u v = X u.rev v.rev := rfl
 private theorem revC_cont : Continuous revC :=
   continuous_pi fun u => continuous_pi fun v =>
     (continuous_apply v.rev).comp (continuous_apply u.rev)
@@ -111,7 +110,8 @@ private theorem adj_rev (u v : V) : adjacent u.rev v.rev ↔ adjacent u v := by 
 private theorem reversal (t : ℝ) (u v : V) : mixingMatrix t u.rev v.rev = mixingMatrix t u v := by
   have hG : revC (G t) = G t := by
     ext i j
-    simp [revC_apply, G, adjacency, adj_rev]
+    change G t i.rev j.rev = G t i j
+    simp [G, adjacency, adj_rev]
   have hU : revC (U t) = U t := by
     open scoped Norms.Operator in
       unfold U
