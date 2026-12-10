@@ -52,7 +52,7 @@ noncomputable def triangleSum {I J : Type} [Fintype I] [Fintype J] (d : J → I 
   ∑ a : {a // ∀ e, Legal (triangle d e) a}, ∏ s : I, w s (a.val (.inl s))
 
 open scoped Classical in
-private theorem colors {I J : Type} [Fintype I] [Fintype J] (d : J → I × I) (w : I → Axis → R) :
+theorem colors {I J : Type} [Fintype I] [Fintype J] (d : J → I × I) (w : I → Axis → R) :
     triangleSum d w = ∑ a : I → Axis, if Proper d a then ∏ s, w s (a s) else 0 := by
   unfold triangleSum
   apply (KleinOctantSATSharedAxisFaces.weighted d w).trans
