@@ -115,7 +115,7 @@ def squareNormalizationFamily : Registration squareArena (type_of% @PrimePowerMi
     norm_num
 
 def squareNormalizationAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@PrimePowerMixing.prime_square) (Realization normalization) Type Unit where
+    (@PrimePowerMixing.prime_square) (Realization normalization) Unit Unit where
   unitName := Lean.Name.str ``PrimePowerMixing.prime_square "__information_unit"
   realizationName := ``squareNormalizationFamily
   realizationSource := none
@@ -131,7 +131,7 @@ def squareNormalizationAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _,
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  escapeFrom := some ℝ
+  escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Quantum.Dynamics.PathUniformMixing.PrimePowerMixing
     definition := none
