@@ -6,19 +6,15 @@
    utility: none
    digest: Supported nonnegative tables over ordered additive groups admit bounded monotone simple cycle paths. -/
 
-module
-
-public import D5.S3.Combinatorics.Transportation.SupportedBooleanCycles
-public import Mathlib.Dynamics.PeriodicPts.Defs
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Data.Finset.Max
-public import Mathlib.Order.RelSeries
+import D5.S3.Combinatorics.Transportation.SupportedBooleanCycles
+import Mathlib.Dynamics.PeriodicPts.Defs
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Finset.Max
+import Mathlib.Order.RelSeries
 
 /-! Finite fixed-margin tables over a linearly ordered additive group.
 Weighted conservation supplies a signed simple cycle. An attained positive
 bottleneck preserves feasibility and eliminates a disagreement. -/
-
-@[expose] public section
 
 set_option autoImplicit false
 
