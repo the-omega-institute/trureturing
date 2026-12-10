@@ -1,4 +1,4 @@
-name: Compare FileMap source withdrawal through both public FILEMAP entries
+name: Check the issued RepositoryConfiguration suite and both FILEMAP gates across withdrawal
 on: workflow_dispatch
 permissions:
   contents: read

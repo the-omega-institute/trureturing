@@ -34,7 +34,7 @@ def measure(label, expected):
 assert git("rev-parse", "HEAD") == plan["original"]
 git("update-ref", "refs/remotes/origin/dev", plan["base"])
 from xml.etree import ElementTree
-spec = json.loads((fixture / "filemap.json").read_bytes())
+spec = json.loads((fixture / "repositoryconfiguration.json").read_bytes())
 for item in plan["steps"]:
     git("apply", "--index", "--", str(fixture / (str(item["pr"]) + ".patch")))
     assert git("write-tree") == item["tree"]
@@ -56,13 +56,22 @@ assert git("rev-parse", "HEAD^{tree}") == previous_step["previous_tree"]
 git("apply","--index","--",str(fixture/"configuration.patch"))
 assert git("write-tree") == previous_step["selected_tree"]
 git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Apply the verified Configuration withdrawal")
+prev = json.loads((fixture/"filemap.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}") == prev["previous_tree"]
+git("apply","--index","--",str(fixture/"filemap.patch"))
+assert git("write-tree") == prev["selected_tree"] == spec["predecessor_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Replay the FileMap withdrawal")
+(host/"Meta/admission-test-project/mise.toml").write_bytes((fixture/"repositoryconfiguration-pin.toml").read_bytes())
+git("add","--","Meta/admission-test-project/mise.toml")
+assert git("write-tree") == spec["previous_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Select the adopted project test release")
 previous = git("rev-parse", "HEAD")
 assert git("rev-parse", "HEAD^{tree}") == spec["previous_tree"]
 
 
 def project_trial(state, mode, test_filter):
     results = out / (state+"-"+mode)
-    assembly = "StrataLint.FileMap.Tests"
+    assembly = "StrataLint.RepositoryConfiguration.Tests"
     args = ["make", "test-project", f"TEST_PROJECT=tools/tests/{assembly}/{assembly}.csproj"]
     if test_filter:
         args.append("TEST_FILTER=FullyQualifiedName="+test_filter)
@@ -87,6 +96,7 @@ def project_trial(state, mode, test_filter):
     assert all(v[1] == "Passed" for v in cases.values()) and expected["message"] in transcript
     if mode == "filtered":
         assert next(iter(cases.values()))[0] == test_filter
+    assert cases == spec["case_results"][mode]
     return cases
 
 
@@ -94,7 +104,7 @@ def check(state, patterns):
     count = measure(state, patterns)
     cases = {mode: project_trial(state, mode, expr) for mode, expr in (
         ("full", None),
-        ("filtered", "StrataLint.FileMap.Tests.FileMapPolicyTests.ExactProtectedResidenceCountIsAccepted"),
+        ("filtered", "StrataLint.RepositoryConfiguration.Tests.RepositoryPolicyTests.RealRepositoryPolicyHasCanonicalSnapshotFixedPoint"),
         ("empty", "Documented.Missing.Scenario"),
     )}
     assert not git("status", "--porcelain")
@@ -103,7 +113,7 @@ def check(state, patterns):
 
 
 baseline, original = check("previous", spec["baseline"])
-git("apply", "--index", "--", str(fixture/"filemap.patch"))
+git("apply", "--index", "--", str(fixture/"repositoryconfiguration.patch"))
 assert git("write-tree") == spec["selected_tree"]
 git("-c","user.name=Qualification","-c","user.email=qualification@localhost",
     "commit","-qm","Verify the released test evidence command with withdrawn source registrations")
