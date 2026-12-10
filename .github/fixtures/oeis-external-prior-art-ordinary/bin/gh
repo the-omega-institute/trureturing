@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+import json
+import os
+from pathlib import Path
+import sys
+
+root=Path(os.environ['OEIS_TREE_SNAPSHOTS'])
+sources={'provables/sequencelib':'sequencelib.json','google-deepmind/formal-conjectures':'formal-conjectures.json'}
+args=sys.argv[1:]
+mode=os.environ.get('OEIS_TREE_CASE','full')
+if len(args)==7 and args[:2]==['repo','view'] and args[2] in sources and args[3:]==['--json','defaultBranchRef','-q','.defaultBranchRef.name']:
+    print('main' if mode!='empty-branch' else '')
+elif len(args)==2 and args[0]=='api':
+    repo,=[x for x in sources if args[1]==f'repos/{x}/git/trees/main?recursive=1']
+    if mode=='transport':
+        sys.stderr.write('fixture transport unavailable\n');sys.exit(1)
+    data=(root/sources[repo]).read_bytes()
+    if mode=='truncated' and repo=='provables/sequencelib':
+        tree=json.loads(data);tree['truncated']=True;data=json.dumps(tree).encode()
+    elif mode=='shape' and repo=='google-deepmind/formal-conjectures':
+        tree=json.loads(data);tree['tree']=tree['tree'][:100];data=json.dumps(tree).encode()
+    elif mode=='layout' and repo=='google-deepmind/formal-conjectures':
+        tree=json.loads(data)
+        for obj in tree['tree']:obj['path']=obj['path'].replace('FormalConjectures/OEIS/','New/')
+        data=json.dumps(tree).encode()
+    sys.stdout.buffer.write(data)
+else:
+    raise SystemExit(f'unexpected tree query {args}')
