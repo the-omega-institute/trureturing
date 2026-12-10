@@ -81,6 +81,24 @@ internal sealed class OrthogonalRecordEntropyDocument : IScribeDocumentDefinitio
                     + "or the energy budget is exhausted. Mixed discarded blocks can "
                     + "tie only when one discarded system direction is accessible and "
                     + "the retained joint and memory spectra are both uniform on two levels.")),
+            Paragraph(Text(
+                "For a rank-two retained block with pure qutrit memory and two discarded "
+                    + "system modes, an explicit two-qubit marginal construction gives the "
+                    + "sharp entropy error at every energy and discarded probability. The "
+                    + "optimum comes from endpoints and roots of polynomials of degree at "
+                    + "most three. At discarded weight at most two thirds, the first energy "
+                    + "gap gives a closed-form transition between necessarily mixed tails "
+                    + "and pure attainment. At discarded weight nine tenths, a mixed tail "
+                    + "can still strictly improve on all pure tails at that transition budget.")),
+            Paragraph(Text(
+                "For a uniform rank-N retained block with pure memory of dimension N + 1, "
+                    + "a bound s on the joint tail rank repeats each tail energy s times. "
+                    + "The Gibbs entropy on the N lowest resulting energies, or all of them "
+                    + "when fewer exist, is the exact first-order entropy coefficient "
+                    + "after subtracting the binary mixing entropy. The first excitation "
+                    + "gap then gives positive energy budgets where every optimum needs "
+                    + "joint tail rank at least N. A rank-N completion attains the "
+                    + "first-order optimum using only the lowest energy direction.")),
             Result("pointer-information", "orthogonal_record_trace_gives_sbs_consensus",
                 "The fragment carries all pointer information",
                 "The joint state is sum_i p_i |i><i| tensor rho_i. Its system marginal is "

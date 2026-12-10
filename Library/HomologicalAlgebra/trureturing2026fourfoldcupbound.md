@@ -218,3 +218,23 @@ At complementary double rank five with double kernel the exterior square of the 
 ## Exclusion of G685
 
 The two signed cap exchanges for G685 in the rational seven-extension rank-two flat-five branch give domains of 150 and 8,312 states. Under simultaneous ordinary relabeling, the first domain has 27 representatives. All 224,424 comparisons reject by the period cut, the eight-label restriction tests, or the rational torus-period equations. This excludes G685 at complementary double rank five with double kernel the exterior square of the detecting plane. [Proof, independent audit, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7571002582)
+
+### G660, G664, and G685 at complementary double rank six
+
+The exclusions also hold at complementary double rank six. Intrinsic eight-label injectivity uses only the dimension bound on the double kernel. The signed cap evaluation line has radical the detecting plane, so its two cocycles are exact on each copied torus. When a copied seven-torus uses the exchanged endpoint, the common six-label graph aligns the potentials and an actual source triangle makes the remaining edge exact. This contradicts eight-label injectivity. The comparison using just the source equations, eight-label tests, and rational torus periods rejects all 305,888 pairs across the three graphs. [Proof, independent audit, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7571114155)
+
+## Eight defect graphs from distinct signed exchanges
+
+At complementary double rank six, every seven-label restriction has rank at least three. The complementary four labels have a nonzero restriction kernel. Relative cup vanishing and the zero double kernel force the seven-label kernel to lie in the same line if it is nonzero. An actual triangle on the four labels raises their kernel dimension to at least two and makes the complementary seven-label restriction injective. The complete graph of a seven-torus leaves no additional period edge, so such a torus would contradict the rank-three bound.
+
+In the rational seven-extension rank-two flat-five branch, two signed exchanges at distinct old defect edges exclude G602, G605, G607, G608, G610, G622, G626, and G627 at double rank six. The rank-six restriction test uses the actual source triangles and the common gauges of the copied eight-tori. The eight comparisons of paired domains reject all 513,609 state pairs after simultaneous ordinary relabeling. [Proof, independent audit, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7572157381)
+
+At double rank five, two distinct signed exchanges also exclude G602, G607, G608, G610, and G626. The five paired domains have 602,905 comparisons, all rejected by the complementary-seven cut or the source, eight-label, and torus-period conditions. [Proof, independent audit, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7572160269)
+
+### The remaining three graphs at complementary double rank five
+
+For G605, G622, and G627, the first two signed exchanges leave 6, 78, and 281 compatible pairs, respectively. The third exchange has 2,678, 1,554, and 1,529 literal states. A surviving pair needs one third state compatible with both charts under a single ordinary relabeling. The independent replay finds no such state for any pair. This excludes all three graphs at complementary double rank five with double kernel the exterior square of the detecting plane. [Proof, independent audit, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7572466661)
+
+## Exclusion of G659 at complementary double rank five
+
+The signed exchange across the old defect edge 03 leaves 17 labelled states in six ordinary-label orbits. In one orbit the actual coface equations contradict eight-label injectivity. In each other orbit, the common torus gauge and old scalar constraints make the appropriate old-defect edge link a forest. The signed boundary equations then force both triple cycles to avoid that edge. Deletion retains both triple directions and all five complementary double directions, reducing the graph to G526 or G549. Their established signed cap exclusions give the contradiction. This closes G659 in the rational seven-extension rank-two flat-five branch at complementary double rank five. [Proof and independent audit, part 1](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7573091848) · [Replay archive, part 2](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7573092666)

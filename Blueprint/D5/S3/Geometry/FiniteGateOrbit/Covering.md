@@ -94,10 +94,67 @@ Lean statement: `D5/S3/Geometry/FiniteGateOrbit/Covering.wrapping_thresholds`
 
 For every natural budget L, the origin belongs to the hull exactly when L is at least four, and belongs to its ambient interior exactly when L is at least five. A zero-radius closed ball detects containment and a positive-radius ball detects interior. Hull inclusion preserves both properties as the budget grows.
 
+**Theorem 1.6 (All worst directions at budgets six through eight).**
+
+Lean statement: `D5/S3/Geometry/FiniteGateOrbit/Covering.plateau_minimizers`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGateOrbit/Covering.plateau_minimizers` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* The Omega Institute (2026). *Quantum Geometry, §16.3, Finite Gate Words and Three-Dimensional Polytope Approximation*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/a26b31804da6167c59890a752a1be9d0d476d074/books/quantum-geometry/en/ch16-s08-finite-gate-polytopes.md>.
+
+*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834v1>.
+
+*Acknowledgement.* Brett Giles and Peter Selinger (2019). *Remarks on Matsumoto and Amano's normal form for single-qubit Clifford+T operators*. DOI: [10.48550/arXiv.1312.6584](https://doi.org/10.48550/arXiv.1312.6584). URL: <https://arxiv.org/abs/1312.6584v2>.
+
+*Commentary.*
+
+Put d = √2, a = d/2, b = d−1 and R = √(5−2d). At budget 6 + n for n in Fin 3, a unit direction has height 1/R exactly when its multiple by R belongs to the corresponding list. The seven vectors at six are (−1,±b,±1) with independent signs, (1,b,−1) and (±b,1,−1). At seven the list is (−1,−b,1), (−1,−b,−1) and (−1,b,−1). At eight it is (−1,−b,−1) alone. The pole and equatorial octagon inequalities force |z| = 1 and the absolute equatorial coordinates to be 1 and b in some order at squared norm R². The other nine exact orbit points select the seven feasible vectors at six. The orbit recurrence tests a vector and both transpose images against the preceding feasible list. The transposes preserve the norm, with Hᵀ = H and Tᵀ(x,y,z) = (a(x+y),a(y−x),z).
+
+**Theorem 1.7 (Exact margin at budgets six through eight).**
+
+Lean statement: `D5/S3/Geometry/FiniteGateOrbit/Covering.margin_plateau`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGateOrbit/Covering.margin_plateau` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* The Omega Institute (2026). *Quantum Geometry, §16.3, Finite Gate Words and Three-Dimensional Polytope Approximation*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/a26b31804da6167c59890a752a1be9d0d476d074/books/quantum-geometry/en/ch16-s08-finite-gate-polytopes.md>.
+
+*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834v1>.
+
+*Acknowledgement.* Brett Giles and Peter Selinger (2019). *Remarks on Matsumoto and Amano's normal form for single-qubit Clifford+T operators*. DOI: [10.48550/arXiv.1312.6584](https://doi.org/10.48550/arXiv.1312.6584). URL: <https://arxiv.org/abs/1312.6584v2>.
+
+*Commentary.*
+
+For every natural budget L with 6 ≤ L ≤ 8, the margin equals 1/√(5−2√2). Orbit inclusion supplies the lower bound from budget six. Normalizing (−1,−b,−1), which survives at all three budgets, attains the bound.
+
+**Theorem 1.8 (First strict covering improvement at budget nine).**
+
+Lean statement: `D5/S3/Geometry/FiniteGateOrbit/Covering.margin_strict`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGateOrbit/Covering.margin_strict` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* The Omega Institute (2026). *Quantum Geometry, §16.3, Finite Gate Words and Three-Dimensional Polytope Approximation*. URL: <https://github.com/the-omega-institute/trureturing-books/blob/a26b31804da6167c59890a752a1be9d0d476d074/books/quantum-geometry/en/ch16-s08-finite-gate-polytopes.md>.
+
+*Acknowledgement.* Ken Matsumoto and Kazuyuki Amano (2008). *Representation of Quantum Circuits with Clifford and π/8 Gates*. DOI: [10.48550/arXiv.0806.3834](https://doi.org/10.48550/arXiv.0806.3834). URL: <https://arxiv.org/abs/0806.3834v1>.
+
+*Acknowledgement.* Brett Giles and Peter Selinger (2019). *Remarks on Matsumoto and Amano's normal form for single-qubit Clifford+T operators*. DOI: [10.48550/arXiv.1312.6584](https://doi.org/10.48550/arXiv.1312.6584). URL: <https://arxiv.org/abs/1312.6584v2>.
+
+*Commentary.*
+
+For every natural budget L ≥ 9, the margin is strictly greater than 1/√(5−2√2). At nine the transpose of H sends the sole budget-eight survivor (−1,−b,−1) to (−1,b,−1), which fails the budget-eight test. Compactness gives a minimizing unit direction, so the absence of feasible vectors of norm R yields strictness at nine. Nesting preserves the strict lower bound at later budgets. Since the margins are in [−1,1], their arccosines give equal covering radii at six, seven and eight and a strictly smaller radius at nine.
+
 ## References
 
 - Truth anchor: `D5/S3/Geometry/FiniteGateOrbit/Covering.closedBall_subset_hull`
 - Truth anchor: `D5/S3/Geometry/FiniteGateOrbit/Covering.coveringRadius_eq`
 - Truth anchor: `D5/S3/Geometry/FiniteGateOrbit/Covering.exact_margins`
+- Truth anchor: `D5/S3/Geometry/FiniteGateOrbit/Covering.margin_plateau`
+- Truth anchor: `D5/S3/Geometry/FiniteGateOrbit/Covering.margin_strict`
 - Truth anchor: `D5/S3/Geometry/FiniteGateOrbit/Covering.mem_orbit_iff`
+- Truth anchor: `D5/S3/Geometry/FiniteGateOrbit/Covering.plateau_minimizers`
 - Truth anchor: `D5/S3/Geometry/FiniteGateOrbit/Covering.wrapping_thresholds`
