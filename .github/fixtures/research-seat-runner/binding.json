@@ -1,0 +1,45 @@
+{
+  "normal": "f9a2b1e4caeb2bfd64d42824da9d2c3b91c846f2",
+  "joint": "1c2791e0be62dbbd7e4cf2cc5edd2d09c1b4aa2d",
+  "base": "a275974ef9366855d03efb0bc9545cca8446d5a2",
+  "joint_base": "67ec603d4c18d593a173ad57a976febd2db8325e",
+  "profile_sha256": "e3b1b0058656bf288cc7ac2e6adb096af4382eaab6071b9c112cd7d1ef36287a",
+  "aggregate": {
+    "version": "v0.1.1-pr.349.377.ga898360048ed",
+    "source_sha": "a898360048edcd7694b5ebae6542a37355b6ffc3",
+    "sha256": "dfa011a127a0f426b30652aff6681cca123e54ded219927ac057188e75fec1d3",
+    "previous_pin": "542926765c75d71196d2041ca94f157a1a358863",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.349.377.ga898360048ed",
+    "ci": {
+      "id": 48529826584,
+      "head_sha": "a898360048edcd7694b5ebae6542a37355b6ffc3",
+      "run_attempt": 1,
+      "check_suite_id": 131188885465,
+      "conclusion": "success",
+      "html_url": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48529826584"
+    },
+    "publish": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48533484446",
+    "resolver_sha256": "efa2f0fecf43bc65702e2fee82fe382e77006e026ab0a1aaf249e6564a68d594"
+  },
+  "files": [
+    "Meta/FILEMAP.toml",
+    "Meta/research-seat-runner/mise.toml",
+    "Meta/tools-release.json"
+  ],
+  "inputs": {
+    "review-op-fuluo-architecture-r1.md": "e008ae99650745b2d15b672df59072e4fa4f25e5cd8846a7244a00f555ca5293",
+    "review-op-fuluo-quality-r1.md": "15b5f1daabcd19bd1b8599996817788ee49369d3e2a7f6bf145dffc4a86337f7",
+    "review-op-fuluo-tests-r1.md": "c5aea2203e672123be23c820160a3fd9cc426d0438427707876a88e2f1f3ae17"
+  },
+  "historical_aggregate": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "original_resolver": "5c25841d7b6ed3e38fcbd5cccc74448ac4eb27569380e1edd7cdbbd1f4c4b934",
+  "runners": {
+    "58": "33a5584b065fe17a7b08639e125ffd867385624d8902452df3826c2e433f655a",
+    "57": "ca31cd22ed0c7d9a5ef5ed888bc8a6a127ae8d2b2c9e864426659540d11c3f97"
+  }
+}
