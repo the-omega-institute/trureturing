@@ -282,14 +282,6 @@ theorem octantShutter_reflect (p M : ℕ) (mask : Fin 8) (γ : ℝ) :
   · rw [octantShutter_series p M h, octantShutter_series p M h]
     exact finiteSeries_reflect _ _ _ _
 
-/-- The conjugate coefficients make the actual Fejér shutter real on real ordinates. -/
-theorem octantShutter_real (p M : ℕ) (mask : Fin 8) (γ : ℝ) :
-    star (octantShutter p M mask γ) = octantShutter p M mask γ := by
-  by_cases h : mask = 0
-  · simp [octantShutter, h]
-  · rw [octantShutter_series p M h]
-    exact finiteSeries_real _ _ _ _
-
 /-- Finite height correction at the two prime clocks on the same actual ordinate. -/
 noncomputable def jointAverage (p q M : ℕ) (first second : Fin 8) (H : ℝ) : ℂ :=
   cutoffAverage (fun γ => octantShutter p M first γ * octantShutter q M second γ) H
@@ -404,8 +396,8 @@ theorem twoClock_classification (first second : Fin 8) (nonconstant : first ≠ 
     (survivingMaskPair first second →
       twoClockBias first second < 0 ∧ oneQueryVisible first second) := by
   refine ⟨joint_ordered_correction Nat.prime_two Nat.prime_three (by decide) _ _ nonconstant, ?_⟩
-  have h₂ := marginalBias_cases (p:=2) (Or.inl rfl) first
-  have h₃ := marginalBias_cases (p:=3) (Or.inr rfl) second
+  have h₂ := marginalBias_cases (p:=2) (by norm_num) first
+  have h₃ := marginalBias_cases (p:=3) (by norm_num) second
   by_cases h₁ : first = 0
   · subst first
     have hs : second ≠ 0 := nonconstant.resolve_left (fun h => h rfl)

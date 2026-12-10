@@ -346,12 +346,11 @@ theorem marginalBias_eq {p : ℝ} (hp : 1 < p) (mask : Fin 8) (hm : mask ≠ 0) 
   · change landauScale p * signedPoisson (radius p) 7 = marginalBias p 7
     rw [h7]; simp [marginalBias]
 
-/-- For either physical clock the bias is strictly negative at the three
+/-- For every base greater than one the bias is strictly negative at the three
 nonconstant even masks, and vanishes at all the other masks. -/
-theorem marginalBias_cases {p : ℝ} (prime : p = 2 ∨ p = 3) (mask : Fin 8) :
+theorem marginalBias_cases {p : ℝ} (p1 : 1 < p) (mask : Fin 8) :
     (if mask = 3 ∨ mask = 5 ∨ mask = 6 then marginalBias p mask < 0
       else marginalBias p mask = 0) := by
-  have p1 : 1 < p := by rcases prime with h|h <;> rw [h] <;> norm_num
   have scale_neg : -Real.log p / Real.pi < 0 :=
     div_neg_of_neg_of_pos (neg_neg_of_pos (Real.log_pos p1)) Real.pi_pos
   have positive := positive_even_biasSums p1

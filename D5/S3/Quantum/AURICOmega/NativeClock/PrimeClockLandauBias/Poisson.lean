@@ -464,23 +464,12 @@ theorem signedCoefficient_flip (m : Fin 8) (n : ℕ) (positive : Bool) :
   all_goals apply Complex.ext
   all_goals simp [signedCoefficient, parity, even_mask_sine_zero, odd_mask_cosine_zero]
 
-/-- Reversing the harmonic index conjugates its coefficient. -/
-theorem signedCoefficient_conj (m : Fin 8) (n : ℕ) (positive : Bool) :
-    signedCoefficient m n (!positive) = star (signedCoefficient m n positive) := by
-  cases positive <;> apply Complex.ext <;> simp [signedCoefficient]
-
-noncomputable def signedFrequency (base : ℝ) (n : ℕ) (positive : Bool) : ℝ :=
+def signedFrequency (base : ℝ) (n : ℕ) (positive : Bool) : ℝ :=
   if positive then n * base else -(n * base)
 
 theorem signedFrequency_flip (base : ℝ) (n : ℕ) (positive : Bool) :
     signedFrequency base n (!positive) = -signedFrequency base n positive := by
   cases positive <;> simp [signedFrequency]
-
-private theorem wave_conj (γ ω : ℝ) : star (wave γ ω) = wave γ (-ω) := by
-  change (starRingEnd ℂ) (wave γ ω) = wave γ (-ω)
-  unfold wave
-  rw [← Complex.exp_conj]
-  simp
 
 private theorem wave_reflect (γ ω : ℝ) : wave (-γ) ω = wave γ (-ω) := by
   simp only [wave, neg_mul, mul_neg]
@@ -506,23 +495,6 @@ theorem finiteSeries_reflect (base : ℝ) (M : ℕ) (mask : Fin 8) (γ : ℝ) :
   simp only [Bool.not_true, Bool.not_false] at neg pos negCoeff posCoeff
   rw [← neg, ← pos, negCoeff, posCoeff]
   cases oddMask mask <;> simp <;> ring
-
-theorem finiteSeries_real (base : ℝ) (M : ℕ) (mask : Fin 8) (γ : ℝ) :
-    star (finiteSeries base M mask γ) = finiteSeries base M mask γ := by
-  change (starRingEnd ℂ) _ = _
-  unfold finiteSeries
-  simp only [map_sum, starRingEnd_apply, Fintype.sum_bool]
-  apply Finset.sum_congr rfl
-  intro n _
-  simp only [star_add, star_mul, wave_conj]
-  rw [show star (↑(multiplier M (n+1)) : ℂ) = ↑(multiplier M (n+1)) from Complex.conj_ofReal _]
-  have neg := signedFrequency_flip base (n+1) true
-  have pos := signedFrequency_flip base (n+1) false
-  have negCoeff := signedCoefficient_conj mask (n+1) false
-  have posCoeff := signedCoefficient_conj mask (n+1) true
-  simp only [Bool.not_true, Bool.not_false] at neg pos negCoeff posCoeff
-  rw [← neg, ← pos, ← posCoeff, ← negCoeff]
-  ring
 
 /-- The fixed-height limit after keeping harmonics through order M. Its expression
 uses both signed coefficients and the common real multiplier for each pair. -/

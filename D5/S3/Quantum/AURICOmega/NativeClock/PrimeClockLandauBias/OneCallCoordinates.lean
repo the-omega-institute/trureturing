@@ -91,16 +91,23 @@ private theorem character_mul (a b s : Label) :
   revert a b s
   decide +kernel
 
+/-- The entry of the normalized one-call Choi matrix in the bilateral quaternion basis. -/
+noncomputable def choiMatrixEntry (weight : Label → Label → ℝ) (a b : Axis × Axis) : ℝ :=
+  ∑ s, ∑ t, weight s t * (inner (basis a) (gateVector s t) : ℝ) *
+    (inner (basis b) (gateVector s t) : ℝ)
+
+/-- The Walsh moment of a real signed gate weight. -/
+noncomputable def walshMoment (weight : Label → Label → ℝ) (first second : Label) : ℝ :=
+  ∑ s, ∑ t, weight s t * (walsh first s : ℝ) * (walsh second t : ℝ)
+
 /-- One-use normalized Choi entries are exactly visible Walsh moments divided
 by sixteen, for arbitrary real signed gate weights. -/
 theorem choi_entry (weight : Label → Label → ℝ) (a b : Axis × Axis) :
     inner (basis a) (basis b) = (if a = b then 1 else 0) ∧
-    (∑ s, ∑ t, weight s t * (inner (basis a) (gateVector s t) : ℝ) *
-      (inner (basis b) (gateVector s t) : ℝ)) =
-      (∑ s, ∑ t, weight s t * (walsh (xor (mask a.1) (mask b.1)) s : ℝ) *
-        (walsh (xor (mask a.2) (mask b.2)) t : ℝ)) / 16 := by
+    choiMatrixEntry weight a b =
+      walshMoment weight (xor (mask a.1) (mask b.1)) (xor (mask a.2) (mask b.2)) / 16 := by
   refine ⟨basis_orthonormal a b, ?_⟩
-  simp only [gate_coordinate, character_mul, Rat.cast_div, Rat.cast_mul, Rat.cast_intCast,
+  simp only [choiMatrixEntry, walshMoment, gate_coordinate, character_mul, Rat.cast_div, Rat.cast_mul, Rat.cast_intCast,
     Rat.cast_ofNat, Int.cast_mul, Finset.sum_div]
   apply Finset.sum_congr rfl
   intro s _
@@ -108,19 +115,27 @@ theorem choi_entry (weight : Label → Label → ℝ) (a b : Axis × Axis) :
   intro t _
   ring
 
-/-- A Walsh pair occurs in an ordinary one-call Choi matrix when both coordinates
-are differences of one quaternion coordinate mask. -/
+/-- A Walsh pair is visible when a fixed ordinary one-call Choi entry gives
+its Walsh moment divided by sixteen for every real signed gate weight. -/
 def oneQueryVisible (first second : Label) : Prop :=
-  ∃ a b : Axis × Axis, xor (mask a.1) (mask b.1) = first ∧
-    xor (mask a.2) (mask b.2) = second
+  ∃ a b : Axis × Axis, ∀ weight,
+    choiMatrixEntry weight a b = walshMoment weight first second / 16
 
-/-- A surviving marginal is exhibited by the two pure-axis coordinate
-vectors carrying its two Walsh bits. The other side uses the scalar coordinate. -/
+private theorem visible_of_axes (first second : Label) (a b : Axis × Axis)
+    (left : xor (mask a.1) (mask b.1) = first)
+    (right : xor (mask a.2) (mask b.2) = second) : oneQueryVisible first second :=
+  ⟨a,b,fun weight => by simpa only [left,right] using (choi_entry weight a b).2⟩
+
+/-- Each surviving marginal has a fixed detecting Choi entry. Its pure axes
+carry the two Walsh bits and the other side uses the scalar coordinate. -/
 theorem marginal_choi_coordinates (m : Label) (h : m = 3 ∨ m = 5 ∨ m = 6) :
     oneQueryVisible m 0 ∧ oneQueryVisible 0 m := by
   rcases h with rfl | rfl | rfl
-  · exact ⟨⟨(1,0),(2,0),by decide,by decide⟩,⟨(0,1),(0,2),by decide,by decide⟩⟩
-  · exact ⟨⟨(1,0),(3,0),by decide,by decide⟩,⟨(0,1),(0,3),by decide,by decide⟩⟩
-  · exact ⟨⟨(2,0),(3,0),by decide,by decide⟩,⟨(0,2),(0,3),by decide,by decide⟩⟩
+  · exact ⟨visible_of_axes 3 0 (1,0) (2,0) (by decide) (by decide),
+      visible_of_axes 0 3 (0,1) (0,2) (by decide) (by decide)⟩
+  · exact ⟨visible_of_axes 5 0 (1,0) (3,0) (by decide) (by decide),
+      visible_of_axes 0 5 (0,1) (0,3) (by decide) (by decide)⟩
+  · exact ⟨visible_of_axes 6 0 (2,0) (3,0) (by decide) (by decide),
+      visible_of_axes 0 6 (0,2) (0,3) (by decide) (by decide)⟩
 
 end D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.OneCallCoordinates
