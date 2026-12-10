@@ -268,3 +268,9 @@ At complementary double rank six, two unpaired orders exclude G722 and G729. The
 ### G646 at complementary double rank five
 
 Two signed exchanges leave seven graph pairs after 33,768 comparisons. Every pair has four eight-vertex tori. The two copied replacement positions, the actual coface equations and the rank-five old-period restriction reject all seven. The independent replay obtains the same exclusion with enlarged source lists. [Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7574484612)
+
+## Cut surfaces in the full double-rank complement
+
+In a pure two-complex whose four classes detect all six double products, first split vertices by link components, then cut along edges with more than two triangular cofaces. The cut pieces are orientable surfaces. Cohomology classes supported on the interior of one or two pieces would have product evaluations on at most one or two surface coefficients. This bounds the genus of the pieces. At normalized first Betti number four, all pieces are planar and the graph of their boundary attachments is a tree.
+
+In the tight eleven-label profile with original first Betti number six, 54 edges and two link splits, the singular edge graph is connected and all the cut pieces are disks. The disk boundary matrix has rank at least two. At least six singular edges have three cofaces when the singular graph has ten vertices, and at least eight do when it has eleven. [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7574928141)
