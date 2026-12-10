@@ -1,51 +1,23 @@
-"""Exercise the production Inspector contract shards with the 16 old host copies withdrawn."""
-from hashlib import sha256
 from pathlib import Path
+import json, os, runpy, subprocess, tempfile, sys
 from xml.etree import ElementTree
-import json
-import os
-import subprocess
-import sys
-
-host = Path.cwd()
-producer = host.parent / "tools-source"
-fixture = host.parent / "controls/.github/fixtures/cache-contract-registrations"
-spec = json.loads((fixture/"inspector-ownership.json").read_bytes())
-out = Path(os.environ["RUNNER_TEMP"]) / "cache-contract-registrations"
+host=Path.cwd()
+tools=host.parent/'tools-source'
+out=Path(os.environ['RUNNER_TEMP'])/'cache-contract-registrations'
 out.mkdir()
-def head(repo):
-    return subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], text=True).strip()
-assert head(host)==spec["host"] and head(producer)==spec["producer"]
-subprocess.run([sys.executable, producer/".github/scripts/install-fixture.py", host],check=True)
-parking = Path(os.environ["RUNNER_TEMP"]) / "original-inspector-sources"
-for filename, digest in spec["files"].items():
-    source = host / filename
-    assert sha256(source.read_bytes()).hexdigest()==digest==sha256((producer/filename).read_bytes()).hexdigest()
-    stash = parking / filename
-    stash.parent.mkdir(parents=True, exist_ok=True)
-    source.rename(stash)
-results = {}
-selected=os.environ["INSPECTOR_TEST_SHARD"]
-assert selected in spec["shards"]
-for shard in [selected]:
-    folder = out/shard
-    folder.mkdir()
-    env = os.environ | {"TEST_RESULTS_DIRECTORY": str(folder)}
-    run = [sys.executable, producer/".github/scripts/test-suites.py", "contract", shard]
-    with (folder/"original.log").open("wb") as log:
-        status = subprocess.run(run,cwd=host,env=env,stdout=log,stderr=subprocess.STDOUT).returncode
-    raw = (folder/"original.log").read_bytes()
-    assert status==0, (shard,raw[-3200:])
-    assert not any((host/name).exists() for name in spec["files"]), shard
-    if shard=="judge":
-        assert b"test_typed_generated_identity_and_publication" in raw and b"OK" in raw
-        results[shard] = {"typed_capacity": True}
-        continue
-    trx, = folder.glob("invocation.*/*.trx")
-    cases = ElementTree.parse(trx).findall(".//{*}UnitTestResult")
-    tests = {case.get("testId"):[case.get("testName"),case.get("outcome")] for case in cases}
-    assert len(cases)==len(tests)==spec["totals"][shard] and all(row[1]=="Passed" for row in tests.values())
-    exits = [json.loads(line.split(b"NATIVE_CASE ",1)[1]) for line in raw.splitlines() if b'NATIVE_CASE {"phase":"child-exit"' in line]
-    assert sorted(row["suite"] for row in exits)==spec["children"][shard] and all(row["raw_exit"]==0 for row in exits)
-    results[shard] = {"tests":tests,"trx":sha256(trx.read_bytes()).hexdigest(),"children":sorted(row["suite"] for row in exits)}
-(out/"measured.json").write_text(json.dumps(dict(source=spec["producer"],host=spec["host"],files=spec["files"],results=results),indent=2))
+temp=Path(tempfile.gettempdir())
+os.environ['TMPDIR']=str(temp.resolve(strict=True))
+os.environ['TEST_RESULTS_DIRECTORY']=str(out)
+subprocess.run([sys.executable, tools/'.github/scripts/install-fixture.py',host],check=True)
+for name in ('compiled_dependencies.py','test_compiled_dependencies.py'):
+    assert not (host/'tools/scripts/agent/research_readouts'/name).exists()
+subprocess.run(['mise','trust',host/'tools/consumer/compiled-dependencies'],check=True)
+library=runpy.run_path(str(tools/'.github/scripts/test-suites.py'))
+library['install_lean']()
+subprocess.run(['make','--no-print-directory','-C','tools','compiled-dependencies-test'],check=True)
+library['test_project']('StrataLint.Lean.Tests','--filter','FullyQualifiedName~.CompiledDependencyEntryTests.')
+cases=[row for trx in out.rglob('*.trx') for row in ElementTree.parse(trx).findall('.//{*}UnitTestResult')]
+expected={'ProductionEntryReadsValueUsersSeparatelyFromTypesAndImports','ProductionEntryNamesUnknownDeclarationWithoutAnExactCount'}
+assert len(cases)==2 and {row.get('testName').rsplit('.',1)[-1] for row in cases}==expected
+assert all(row.get('outcome')=='Passed' for row in cases)
+(out/'verified.json').write_text(json.dumps({row.get('testName'):row.get('outcome') for row in cases}))
