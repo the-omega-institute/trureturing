@@ -164,7 +164,7 @@ private theorem shareCost_eq_endpoint {γ q t p a : ℝ} (hγ : 0 ≤ γ) (hq : 
     (mul_nonneg hq (sub_nonneg.mpr hp.2)) hγ ht ha.1 ha.2 (depth_le_one t 1) hcap.le
   rwa [hcap, div_self ht.1.ne', eq_comm] at he
 
-private theorem shareCost_smooth {γ q t p a : ℝ} (ha : a ∈ Ioo 0 (depth t 1)) :
+theorem shareCost_smooth {γ q t p a : ℝ} (ha : a ∈ Ioo 0 (depth t 1)) :
     ContDiffAt ℝ ω (transformedSlice γ q t p) a :=
   contDiffAt_const.mul (transformed_smooth ha (depth_le_one t 1))
 
@@ -186,9 +186,9 @@ private theorem shareCost_second_pos {γ q t p a : ℝ} (hγ : 0 < γ) (hq : 0 <
     exact mul_pos hq (by rw [← h]; norm_num)
   · exact Or.inl (mul_pos hq h)
 
-private def depthDiscount (t a : ℝ) : ℝ := discount t (physicalDepth a / t)
+def depthDiscount (t a : ℝ) : ℝ := discount t (physicalDepth a / t)
 
-private theorem depthDiscount_smooth {t a : ℝ} (ht : t ∈ Ioc 0 1)
+theorem depthDiscount_smooth {t a : ℝ} (ht : t ∈ Ioc 0 1)
     (ha : a ∈ Ioo 0 (depth t 1)) : ContDiffAt ℝ ω (depthDiscount t) a := by
   let x := fun z : ℝ => physicalDepth z / t
   have hx := ratio_from_depth_legal ht ha
@@ -219,7 +219,7 @@ private theorem shareCost_gradient_sub {γ q t p r a : ℝ} (hγ : 0 ≤ γ) (hq
     filter_upwards [Ioo_mem_nhds ha.1 ha.2] with x hx
     exact shareCost_sub hγ hq ht hp hr hx)).deriv
 
-private theorem attained_stationary {γ η t p : ℝ} {z : ℝ × ℝ}
+theorem attained_stationary {γ η t p : ℝ} {z : ℝ × ℝ}
     (hγ : 0 < γ) (hη : η ∈ Ioc 0 1) (ht : t ∈ Ioc 0 1) (hp : p ∈ Icc 0 1)
     (hz : z ∈ legalRatios) (hm : IsMinOn (allocationCost γ η t p) legalRatios z) :
     let a := depth t z.1
