@@ -21,10 +21,7 @@ internal sealed class ProjectorMixingDocument : IScribeDocumentDefinition
                 "For even N and 1 ≤ i ≤ floor(q/2), write xi_i = 2 cos(2 pi i/q). All even modes have label 2i, and reflection gives all odd modes with label q minus 2i. The cosine identity at supplementary angles gives the negative eigenvalue at the reflected mode."),
             Theorem("path-mixing-half-spectrum", "uniform_average_mixing_of_frequency_moments",
                 "Uniform mixing from half-spectrum moments", MixingEquation(),
-                "Take even N. The weighted cosine at xi_i minus xi_j equals 1 for equal indices and minus 1/N for distinct indices. The weighted cosine at xi_i plus xi_j equals zero, including i = j. By the identity for the reflected eigenvalues and evenness of cosine, these moments give the full ordered-pair values."),
-            Theorem("path-mixing-positive-law", "exists_uniform_average_mixing_of_frequency_moments",
-                "A bounded positive mixing law", MixingEquation(),
-                "Suppose that the half-spectrum moments are realized by a finite law with 1 ≤ k ≤ floor(q/2) squared plus one, distinct strictly positive times, and strictly positive weights with sum one. The very same finite law has uniform mixing simultaneously at every pair of vertices."))));
+                "Take even N. The weighted cosine at xi_i minus xi_j equals 1 for equal indices and minus 1/N for distinct indices. The weighted cosine at xi_i plus xi_j equals zero, including i = j. By the identity for the reflected eigenvalues and evenness of cosine, these moments give the full ordered-pair values."))));
 
     private static DocumentBlock Theorem(string id, string declaration, string title, Formula formula,
         string explanation) =>

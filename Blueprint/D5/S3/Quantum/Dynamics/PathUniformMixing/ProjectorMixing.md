@@ -42,21 +42,8 @@ $$\sum_{1 \leq j \leq k} w_{j} \cdot M\left(t_{j}, u, v\right) = \frac{1}{N}$$
 
 Take even N. The weighted cosine at xi_i minus xi_j equals 1 for equal indices and minus 1/N for distinct indices. The weighted cosine at xi_i plus xi_j equals zero, including i = j. By the identity for the reflected eigenvalues and evenness of cosine, these moments give the full ordered-pair values.
 
-**Theorem 1.4 (A bounded positive mixing law).**
-
-$$\sum_{1 \leq j \leq k} w_{j} \cdot M\left(t_{j}, u, v\right) = \frac{1}{N}$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/PathUniformMixing/ProjectorMixing.exists_uniform_average_mixing_of_frequency_moments` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Suppose that the half-spectrum moments are realized by a finite law with 1 ≤ k ≤ floor(q/2) squared plus one, distinct strictly positive times, and strictly positive weights with sum one. The very same finite law has uniform mixing simultaneously at every pair of vertices.
-
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Dynamics/PathUniformMixing/ProjectorMixing.exists_uniform_average_mixing_of_frequency_moments`
 - Truth anchor: `D5/S3/Quantum/Dynamics/PathUniformMixing/ProjectorMixing.paired_eigenvalues`
 - Truth anchor: `D5/S3/Quantum/Dynamics/PathUniformMixing/ProjectorMixing.uniform_average_mixing_of_frequency_moments`
 - Truth anchor: `D5/S3/Quantum/Dynamics/PathUniformMixing/ProjectorMixing.uniform_average_mixing_of_moments`
