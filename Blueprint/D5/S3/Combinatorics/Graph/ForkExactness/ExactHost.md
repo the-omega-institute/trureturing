@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/ForkExactness/ExactHost.Spans`
 
 *Formalization.* `D5/S3/Combinatorics/Graph/ForkExactness/ExactHost.Spans` (`✓ std3`).
 
-*Source.* Repository-derived.
+*Citation.* Yair Caro, Zsolt Tuza and Christina Zarb (2026). *Induced/Incomparable versus Ramsey*. DOI: [10.48550/arXiv.2605.22077](https://doi.org/10.48550/arXiv.2605.22077). URL: <https://arxiv.org/abs/2605.22077v2>.
 
 *Commentary.*
 
@@ -34,7 +34,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/ForkExactness/ExactHost.ExactFive`
 
 *Formalization.* `D5/S3/Combinatorics/Graph/ForkExactness/ExactHost.ExactFive` (`✓ std3`).
 
-*Source.* Repository-derived.
+*Citation.* Yair Caro, Zsolt Tuza and Christina Zarb (2026). *Induced/Incomparable versus Ramsey*. DOI: [10.48550/arXiv.2605.22077](https://doi.org/10.48550/arXiv.2605.22077). URL: <https://arxiv.org/abs/2605.22077v2>.
 
 *Commentary.*
 
@@ -46,7 +46,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/ForkExactness/ExactHost.Exact`
 
 *Formalization.* `D5/S3/Combinatorics/Graph/ForkExactness/ExactHost.Exact` (`✓ std3`).
 
-*Source.* Repository-derived.
+*Citation.* Yair Caro, Zsolt Tuza and Christina Zarb (2026). *Induced/Incomparable versus Ramsey*. DOI: [10.48550/arXiv.2605.22077](https://doi.org/10.48550/arXiv.2605.22077). URL: <https://arxiv.org/abs/2605.22077v2>.
 
 *Commentary.*
 
@@ -94,11 +94,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/ForkExactness/ExactHost.exact_twoCliq
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ForkExactness/ExactHost.exact_twoCliques` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Yair Caro, Zsolt Tuza and Christina Zarb (2026). *Induced/Incomparable versus Ramsey*. DOI: [10.48550/arXiv.2605.22077](https://doi.org/10.48550/arXiv.2605.22077). URL: <https://arxiv.org/abs/2605.22077v2>.
 
 *Commentary.*
 
-Any copy of the fork would force all five vertices into one block. Conversely, among five vertices in two blocks some block contains three vertices, which form a triangle. The fork has no triangle, so spanning containment fails in both directions.
+This is the two-clique construction from Theorem 5.1(2) of Caro, Tuza and Zarb. Any copy of the fork would force all five vertices into one block. Conversely, among five vertices in two blocks some block contains three vertices, which form a triangle. The fork has no triangle, so spanning containment fails in both directions.
 
 ## References
 
