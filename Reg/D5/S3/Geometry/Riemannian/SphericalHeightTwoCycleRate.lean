@@ -1,5 +1,9 @@
+import D5.S3.Geometry.Riemannian.SphericalHeightBasin
+import D5.S3.Geometry.Riemannian.SphericalHeightRetraction
 import D5.S3.Geometry.Riemannian.SphericalHeightTwoCycleRate
+import LeanInformationAuditInterface.Contract.Registration
 import Reg.D5.S3.Geometry.Riemannian.SphericalHeightBasin
+import Reg.Support.UniverseSingleReadout
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-! Source-bound radial recurrence readout of the supercritical orbit rate. -/

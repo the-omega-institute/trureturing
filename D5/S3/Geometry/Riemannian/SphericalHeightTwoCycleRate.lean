@@ -7,12 +7,14 @@
    digest: Signed radial convergence rates at the spherical height two-cycle. -/
 
 import D5.S3.Geometry.Riemannian.SphericalHeightBasin
+import D5.S3.Geometry.Riemannian.SphericalHeightRetraction
 import Mathlib.Analysis.Calculus.Taylor
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
