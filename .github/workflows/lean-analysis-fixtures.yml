@@ -258,7 +258,7 @@ jobs:
           if-no-files-found: error
 
   retired-public-make:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-compiler-only-owner-30a03b58-x64-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-prepare-ordinary-plan-pin-x64-tests'
     permissions:
       contents: read
     runs-on: ubuntu-24.04
@@ -268,24 +268,14 @@ jobs:
         with:
           ref: ${{ github.sha }}
           sparse-checkout-cone-mode: false
-          sparse-checkout: /.github/fixtures/retired-public-make/compiler-only-fix.patch.b64
+          sparse-checkout: /.github/fixtures/retired-public-make/registered-plan-pin-check.py
           path: controller
           persist-credentials: false
       - uses: actions/checkout@v5
         with:
-          ref: 5c944556f920f3b2806b458e82866ad0544e7b5b
+          ref: a573530d09b734d72a8e5eeab2e037d9557e2b3e
           fetch-depth: 2
           path: host
-          persist-credentials: false
-      - uses: actions/checkout@v5
-        with:
-          repository: the-omega-institute/trureturing-tools
-          ref: 46ede580147cee8cf0cf0f717e274ee7b7e017a7
-          path: fixture
-          sparse-checkout: |
-            tools/scripts/worktree
-            tools/scripts/report
-            tools/lean-inspector
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -297,44 +287,57 @@ jobs:
       - name: Allocate the registered governance worktree
         working-directory: host
         env:
-          WORKTREE_AGENT_ID: codex-36439-compiler-owner
+          WORKTREE_AGENT_ID: codex-36439-public-plan-owner
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/host
         run: |
           set -eu
           mkdir -p "$RUNNER_TEMP/ownership"
           git branch dev HEAD
           git switch dev
-          git update-ref refs/remotes/origin/dev 5c944556f920f3b2806b458e82866ad0544e7b5b
+          git update-ref refs/remotes/origin/dev a573530d09b734d72a8e5eeab2e037d9557e2b3e
           git config user.email governance@users.noreply.github.com
           git config user.name "trureturing CI validation"
-          make worktree KIND=governance NAME=36439-compiler-only-restore BASE=5c944556f920f3b2806b458e82866ad0544e7b5b DEST=../owner > "$RUNNER_TEMP/ownership/allocation.txt"
+          make worktree KIND=governance NAME=36439-prepare-hosted-lean-plan BASE=a573530d09b734d72a8e5eeab2e037d9557e2b3e DEST=../owner > "$RUNNER_TEMP/ownership/allocation.txt"
           git worktree list --porcelain > "$RUNNER_TEMP/ownership/linked-worktrees.txt"
-          test "$(git -C ../owner rev-parse HEAD)" = 5c944556f920f3b2806b458e82866ad0544e7b5b
-      - name: Apply the regression and compare the original and corrected readers
+          test "$(git -C ../owner rev-parse HEAD)" = a573530d09b734d72a8e5eeab2e037d9557e2b3e
+      - name: Verify the two exact released readers under single-pin withdrawal
         working-directory: owner
         env:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-          WORKTREE_AGENT_ID: codex-36439-compiler-owner
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          WORKTREE_AGENT_ID: codex-36439-public-plan-owner
         run: |
           set -eu
-          cp -R ../fixture/tools .
-          patch="$RUNNER_TEMP/compiler-only-fix.patch"
-          base64 -d ../controller/.github/fixtures/retired-public-make/compiler-only-fix.patch.b64 > "$patch"
-          target=.github/scripts/test-restore-report-progress.py
-          git apply --include="$target" "$patch"
-          if python3 -B "$target" ReportProgressTests.test_compiler_restore_without_lake_seeds_does_not_read_report_inputs > "$RUNNER_TEMP/ownership/baseline.txt" 2>&1; then exit 2; fi
-          grep -F "kind='report'" "$RUNNER_TEMP/ownership/baseline.txt"
-          git apply --exclude="$target" "$patch"
+          profile=Meta/local-gate/mise.toml
+          receipts="$RUNNER_TEMP/ownership"
+          probe="../controller/.github/fixtures/retired-public-make/registered-plan-pin-check.py"
+          run_projection() {
+            version=$(mise -q -C Meta/local-gate which trureturing-ci-check --tool http:trureturing-ci-check)
+            python3 -I -B "$probe" "$version" "$1" "$receipts/$2.json"
+          }
+          git fetch --no-tags --depth=1 origin 5ba9aab6236ca4641eb2d285f0a5e822f23e8fd4
+          test "$(git hash-object "$profile")" = e84fea16c24bf1183fb4fe63418610893debe1bb
+          mise -C Meta/local-gate install http:trureturing-ci-check
+          run_projection old baseline
+          git show 5ba9aab6236ca4641eb2d285f0a5e822f23e8fd4:"$profile" > "$profile"
+          test "$(git hash-object "$profile")" = 9b0c872d547596c3a4914ad965fbbb7fa6e0968f
+          mise -C Meta/local-gate install http:trureturing-ci-check
+          run_projection new candidate
+          git restore -- "$profile"
+          run_projection old withdrawn
+          cmp "$receipts/baseline.json" "$receipts/withdrawn.json"
+          git show 5ba9aab6236ca4641eb2d285f0a5e822f23e8fd4:"$profile" > "$profile"
+          run_projection new restored
+          cmp "$receipts/candidate.json" "$receipts/restored.json"
+          test "$(git diff --name-only)" = "$profile"
           git diff --check
-          python3 -B "$target" > "$RUNNER_TEMP/ownership/tests.txt" 2>&1
-          cat "$RUNNER_TEMP/ownership/tests.txt"
-          echo 'Select compiler inputs directly for compiler-only restores' > "$RUNNER_TEMP/owner-message"
-          make worktree-checkpoint MESSAGE="$RUNNER_TEMP/owner-message"
-          git rev-parse HEAD > "$RUNNER_TEMP/ownership/head"
-          git bundle create "$RUNNER_TEMP/ownership/owner.bundle" HEAD ^5c944556f920f3b2806b458e82866ad0544e7b5b
+          echo 'Use the tested CI reader for hosted aggregate retirement plans' > "$receipts/message"
+          make worktree-checkpoint MESSAGE="$receipts/message"
+          git rev-parse HEAD > "$receipts/head"
+          git bundle create "$receipts/owner.bundle" HEAD ^a573530d09b734d72a8e5eeab2e037d9557e2b3e
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: compiler-only-owner-registered
+          name: plan-pin-owner-registered
           path: ${{ runner.temp }}/ownership
           if-no-files-found: error
