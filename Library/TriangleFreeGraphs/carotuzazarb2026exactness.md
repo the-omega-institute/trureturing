@@ -16,6 +16,10 @@ triage: anchor
 
 ## Verified locator
 
+https://arxiv.org/abs/2605.22077v2
+
+DOI: 10.48550/arXiv.2605.22077
+
 https://arxiv.org/html/2605.22077v2#S5.Thmtheorem1
 
 ## Source statement
