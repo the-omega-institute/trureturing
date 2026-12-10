@@ -456,7 +456,7 @@ private theorem critical_mem {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
   change criticalParameter t / (1 + criticalParameter t) ∈ Ioo 0 1
   exact ⟨div_pos hv hd, (div_lt_one hd).2 (by linarith)⟩
 
-private theorem phase_order {γ η t p₁ p₂ : ℝ}
+theorem phase_order {γ η t p₁ p₂ : ℝ}
     (hγ : 0 < γ) (hη : η ∈ Ioc (0 : ℝ) 1) (ht : t ∈ Ioc (0 : ℝ) 1)
     (hp₁ : p₁ ∈ Icc (0 : ℝ) 1) (hp₂ : p₂ ∈ Icc (0 : ℝ) 1) (hp : p₁ < p₂)
     {z₁ z₂ : ℝ × ℝ} (hz₁ : z₁ ∈ legalRatios) (hz₂ : z₂ ∈ legalRatios)
