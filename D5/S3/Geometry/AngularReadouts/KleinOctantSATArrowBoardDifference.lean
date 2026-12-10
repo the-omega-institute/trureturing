@@ -10,7 +10,7 @@ import D5.S3.Geometry.AngularReadouts.KleinOctantSATArrowBoardSum
 namespace D5.S3.Geometry.AngularReadouts.KleinOctantSATArrowBoardDifference
 open Finset Polynomial
 open KleinOctantSATArrowBoardModels (I allow)
-open KleinOctantSATArrowBoardSum (matrix top piece localWeight)
+open KleinOctantSATArrowBoardSum (matrix top weightedPiece weightedLocal localWeight)
 open KleinOctantSATTwoClauseRookCurve (curve)
 set_option autoImplicit false
 variable {d : ℕ}
@@ -21,10 +21,10 @@ private theorem local_sum (t : ℚ) (j i : I d) : (∑ z : Fin 3, localWeight t 
     let v := Equiv.swap (0 : I d) j i
     if v=j then 1 else 1+t+(v.val:ℚ) := by
   by_cases h : i=0
-  · subst i; simp [localWeight,allow,piece]
+  · subst i; simp [localWeight,weightedLocal,allow,weightedPiece]
   · by_cases e : i=j
-    · subst j; simp [Fin.sum_univ_three,localWeight,allow,piece,h,Ne.symm h]
-    · simp [Fin.sum_univ_three,localWeight,allow,piece,h,e,Ne.symm e,Equiv.swap_apply_of_ne_of_ne h e]
+    · subst j; simp [Fin.sum_univ_three,localWeight,weightedLocal,allow,weightedPiece,h,Ne.symm h]
+    · simp [Fin.sum_univ_three,localWeight,weightedLocal,allow,weightedPiece,h,e,Ne.symm e,Equiv.swap_apply_of_ne_of_ne h e]
 
 private theorem product (t : ℚ) (j : I d) : (∏ i, ∑ z : Fin 3, localWeight t (some j) i z)=omitted t j := by
   let f (v : I d) := if v=j then 1 else 1+t+(v.val:ℚ)

@@ -18,7 +18,7 @@ set_option autoImplicit false
 def state (input output : Word) (p i k literals clauses rows : ℕ) : Registers 8 :=
   ![input,output,[],unary p,unary i,unary k,unary literals,unary clauses,unary rows]
 
-private def sign : Program 8 (Fin 3) where
+def sign : Program 8 (Fin 3) where
   start := 0
   code q := if q=0 then .pop 0 1 1 2 else .halt (decide (q=2))
 
@@ -32,7 +32,7 @@ def writer := seq parseEmit advance
 def encoding := (StackControl.chooseEncoding (Encoding.fin 2) ((emitEncoding true).sum (emitEncoding false))).sum
   (StackWords.copyMapEncoding.sum ((StackControl.writeEncoding (unary 3)).sum (StackControl.writeEncoding (unary 5))))
 
-private theorem sign_run (b : Bool) (w out : Word) (p i k n m z : ℕ) :
+theorem sign_run (b : Bool) (w out : Word) (p i k n m z : ℕ) :
     Exec sign sign.start (state (b::w) out p i k n m z) 2 (b,state w out p i k n m z) := by
   have h : set (state (b::w) out p i k n m z) 0 w=state w out p i k n m z := by
     funext j; fin_cases j <;> rfl
