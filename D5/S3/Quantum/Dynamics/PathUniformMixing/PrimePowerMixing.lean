@@ -48,7 +48,7 @@ theorem result {p a : ℕ} (hp : p.Prime) (hpodd : Odd p) (ha : 3 ≤ a) :
   let target (ij : PathIndex q × PathIndex q) : ℝ :=
     if ij.1 < ij.2 then -(1 / (N : ℝ)) else 0
   obtain ⟨_, hstretch, _, _, _, _, k₀, w₀, z₀, hw₀, hmass₀, hunit, hblock, hconj, hsum⟩ :=
-    StretchedPhaseLaw.finite_stretched_phase_law hp hpodd (e := e) (by omega)
+    StretchedPhaseLaw.finite_stretched_phase_law hp.one_lt hpodd (e := e) (by omega)
   let z (j : Fin k₀) (i : PathIndex q) : Circle :=
     ⟨z₀ j i, mem_sphere_zero_iff_norm.mpr (hunit j i)⟩
   have hz (j : Fin k₀) : z j ∈ foldedPhaseTorus q (p ^ e) := by
