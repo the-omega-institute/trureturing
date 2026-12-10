@@ -1,0 +1,12 @@
+diff --git a/Meta/FILEMAP.toml b/Meta/FILEMAP.toml
+index 11ecda76137d9668b2e25cf3386180cbd1ac7ce5..344766d4788a7db21d744897a8c48e65a6bf9d39 100644
+--- a/Meta/FILEMAP.toml
++++ b/Meta/FILEMAP.toml
+@@ -650,7 +650,6 @@ files = [
+   { pattern = "tools/StrataLint.Cli/Runtime/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/StrataLint.Cli/StrataLint.Cli.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/StrataLint.Cli/packages.lock.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/StrataLint.Configuration/**", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/StrataLint.Engine/*", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/StrataLint.Engine/Admission/**", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/StrataLint.Engine/Anchors/**", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
