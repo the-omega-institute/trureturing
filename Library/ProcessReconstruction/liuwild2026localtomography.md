@@ -201,6 +201,44 @@ constant in $n$, and below that threshold it eventually equals two.
 The result concerns the diameter of the class sharing exact records.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1932)
 
+## Sharp exponential ambiguity from short contiguous windows
+
+Consider $n$ paired sites with input dimension $d$ per site and exact
+contiguous Choi windows of length $k<n$. Suppose every ordered
+tripartition obeys the CMI bound $C_0 e^{-\kappa|B|}$. Write $W(n,k)$
+for the largest unhalved diamond distance between channels sharing
+those observations, and set $f(s)=\log 2-h((1+s)/2)$ for $0\le s\le1$.
+For $k\ge2$, the general upper bound is
+
+$$
+f(W(n,k)/2)\le C_0 d^n(n-k)e^{-\kappa(k-1)}.
+$$
+
+Every window carries zero Holevo information about the channel label.
+When one site is added to the observed prefix, the increase in label
+information is bounded by the mean conditional mutual information
+across the final $k-1$ sites of the preceding prefix. Summing those
+increases and applying the Choi filter gives the bound.
+
+Binary-output channels give a matching exponential lower bound. Each
+prefix site before the last $k+1$ sites records whether every input mark
+has matched up to that site. Only a fully marked input activates an
+opposite parity bias on the final $k+1$ outputs. Every $k$-site window
+omits a parity bit. A buffer containing a prefix flag screens the two
+outer regions. A buffer wholly inside the suffix has length at most $k$
+when the right region is nonempty. Its CMI is bounded by the divergence
+from the unbiased output law, $f(s)/d^n$ for bias $s$.
+
+For $k/n\to\alpha\in(0,1)$ and $\kappa\alpha>\log d$, the exponential
+decay rate of $W(n,k)$ is exactly $(\kappa\alpha-\log d)/2$. For
+$\kappa\alpha<\log d$ the distance stays bounded below, and reaches two
+under the nonempty-buffer promise. If the promise includes the empty
+buffer and the constant $C_0$ is small, a fixed biased initialization
+controls that case at a constant factor in distance. The logarithmic
+window around $k=(\log d)n/\kappa$ remains open. The exact-data minimax
+reconstruction error lies between $W(n,k)/2$ and $W(n,k)$.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1933)
+
 ## Verified locator
 
 PRX Quantum 7, 043015, PDF p. 4, Eq. (3) and Definition 1,
