@@ -550,8 +550,8 @@ private theorem plateauPolar_six (q : Space) :
       rw [hq, hx'', hy'', hz''] <;> simp [plateauDirections]
     all_goals
       exfalso
-      norm_num [inner_eq, hx'', hy'', hz''] at h1 h2 h3 h4 h5
-      nlinarith only [h1, h2, h3, h4, h5, hb, two_a, d_lower]
+      norm_num [inner_eq, hx'', hy'', hz''] at h1 h2 h3 h4 h5 <;>
+        nlinarith only [h1, h2, h3, h4, h5, hb, two_a, d_lower]
   · intro h
     simp only [plateauDirections, Matrix.cons_val_zero, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -805,7 +805,7 @@ private theorem norm_transposeAct (g : Gate) (q : Space) :
     ‖transposeAct g q‖ = ‖q‖ := by
   have ha : a ^ 2 = 1 / 2 := by unfold a; nlinarith only [d_sq]
   have he : ‖transposeAct g q‖ ^ 2 = ‖q‖ ^ 2 := by
-    cases g <;> simp only [transposeAct, act, norm_point, norm_sq] <;>
+    cases g <;> simp only [transposeAct, act, norm_sq, point_x, point_y, point_z] <;>
       nlinarith only [congrArg (fun t : ℝ => t * (q 0 ^ 2 + q 1 ^ 2)) ha]
   nlinarith only [he, norm_nonneg (transposeAct g q), norm_nonneg q]
 
@@ -831,53 +831,57 @@ private theorem plateauPolar_succ (n : ℕ) (q : Space) :
       · exact hH t ht
       · exact hT t ht
 
+private theorem transpose_T_rows :
+    transposeAct .T (point (-1) (-b) 1) = point (-1) b 1 ∧
+    transposeAct .T (point (-1) b 1) = point (-b) 1 1 ∧
+    transposeAct .T (point (-1) (-b) (-1)) = point (-1) b (-1) ∧
+    transposeAct .T (point (-1) b (-1)) = point (-b) 1 (-1) ∧
+    transposeAct .T (point 1 b (-1)) = point 1 (-b) (-1) ∧
+    transposeAct .T (point (-b) 1 (-1)) = point b 1 (-1) ∧
+    transposeAct .T (point b 1 (-1)) = point 1 b (-1) := by
+  have hb : a*b = 1-a := by unfold b; nlinarith only [a_mul_d]
+  simp only [transposeAct, point_x, point_y, point_z, point_eq]
+  and_intros <;> first | rfl | (unfold b at *; nlinarith only [hb, two_a])
+
 private theorem plateauPolar_seven (q : Space) :
     PlateauPolar 7 q ↔ q ∈ plateauDirections 1 := by
-  have hb : a*b = 1-a := by unfold b; nlinarith only [a_mul_d]
-  have hm : a * (-1 + -b) = -1 := by linarith only [hb]
-  have hp : a * (-1 + b) = -b := by unfold b at *; nlinarith only [hb, two_a]
-  have he : a * (1 + b) = 1 := by linarith only [hb]
-  have hf : a * (1 + -b) = b := by linarith only [hp]
-  have hb₀ : b ≠ 0 := by unfold b; linarith only [d_lower]
-  have hb₁ : b ≠ 1 := by unfold b; linarith only [d_upper]
-  have hb₂ : -b ≠ 1 := by unfold b; linarith only [d_pos]
-  have hb₃ : -b ≠ b := by unfold b; linarith only [d_lower]
+  rcases transpose_T_rows with ⟨tA, tB, tC, tD, tE, tF, tG⟩
   rw [show 7 = 6+1 by rfl, plateauPolar_succ]
   simp only [plateauPolar_six, plateauDirections, Matrix.cons_val_zero, Matrix.cons_val_one,
     List.mem_cons, List.not_mem_nil, or_false]
   constructor
   · rintro ⟨hq, hH, hT⟩
     rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      simp_all (disch := assumption) [transposeAct, act, point_eq, sub_eq_add_neg,
-        hm, hp, he, hf, hb₀, hb₁, hb₂, hb₃, eq_comm]
+      simp only [tA, tB, tC, tD, tE, tF, tG] at hT <;>
+      norm_num [transposeAct, act, point_eq, b] at hH hT ⊢ <;>
+      grind only [d_lower, d_upper]
   · rintro (rfl | rfl | rfl) <;>
-      simp [transposeAct, act, point_eq, sub_eq_add_neg, hm, hp, he, hf]
+      simp only [tA, tC, tD] <;> simp [transposeAct, act]
 
 private theorem plateauPolar_eight (q : Space) :
     PlateauPolar 8 q ↔ q ∈ plateauDirections 2 := by
-  have hb : a*b = 1-a := by unfold b; nlinarith only [a_mul_d]
-  have hm : a * (-1 + -b) = -1 := by linarith only [hb]
-  have he : a * (1 + b) = 1 := by linarith only [hb]
-  have hp : a * (-1 + b) = -b := by unfold b at *; nlinarith only [hb, two_a]
-  have hb₂ : -b ≠ 1 := by unfold b; linarith only [d_pos]
-  have hb₃ : -b ≠ b := by unfold b; linarith only [d_lower]
+  rcases transpose_T_rows with ⟨tA, _, tC, tD, _, _, _⟩
   rw [show 8 = 7+1 by rfl, plateauPolar_succ]
   simp only [plateauPolar_seven, plateauDirections, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_succ, List.mem_cons, List.not_mem_nil, or_false]
+    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, List.mem_cons, List.not_mem_nil,
+    or_false]
   constructor
   · rintro ⟨hq, hH, hT⟩
     rcases hq with rfl | rfl | rfl <;>
-      simp_all [transposeAct, act, point_eq, sub_eq_add_neg, hm, he, hp, hb₂, hb₃, eq_comm]
+      simp only [tA, tC, tD] at hT <;>
+      norm_num [transposeAct, act, point_eq, b] at hH hT ⊢ <;>
+      grind only [d_lower, d_upper]
   · rintro rfl
-    simp [transposeAct, act, point_eq, sub_eq_add_neg, hm, he]
+    simp only [tC]
+    simp [transposeAct, act]
 
 private theorem plateauPolar_nine (q : Space) : ¬ PlateauPolar 9 q := by
   rw [show 9 = 8+1 by rfl, plateauPolar_succ]
-  simp only [plateauPolar_eight, plateauDirections, Matrix.cons_val_succ, Matrix.cons_val_zero,
-    List.mem_singleton]
+  simp only [plateauPolar_eight, plateauDirections, Matrix.cons_val_two, Matrix.head_cons,
+    Matrix.tail_cons, List.mem_singleton]
   rintro ⟨rfl, h, _⟩
   have hb : b ≠ -b := by unfold b; linarith only [d_lower]
-  exact hb ((point_eq _ _ _ _ _ _).1 h).2.1
+  exact hb (by simpa only [point_y, neg_neg] using ((point_eq _ _ _ _ _ _).1 h).2.1)
 
 private theorem margin_mono : Monotone margin := by
   intro n m h
@@ -890,8 +894,9 @@ private theorem plateauPolar_iff_height (n : ℕ) (hn : 6 ≤ n) (u : Space) :
     PlateauPolar n (plateauScale • u) ↔ ‖u‖ = 1 ∧ height n u = 1 / plateauScale := by
   have hR := plateauScale_pos
   have hu : ‖plateauScale • u‖ = plateauScale ↔ ‖u‖ = 1 := by
-    rw [norm_smul, Real.norm_eq_abs, abs_of_pos hR, ← mul_one plateauScale]
-    exact mul_left_cancel₀ hR.ne' |>.iff (by intro h; rw [h])
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos hR]
+    simpa only [mul_one] using (mul_right_inj' hR.ne' :
+      plateauScale * ‖u‖ = plateauScale * 1 ↔ ‖u‖ = 1)
   have hpolar : Polar n (plateauScale • u) ↔ height n u ≤ 1 / plateauScale := by
     rw [height_le_iff]
     exact ⟨fun h s hs => (le_div_iff₀' hR).2 (by simpa only [real_inner_smul_left] using h s hs),
@@ -923,7 +928,9 @@ theorem margin_plateau (n : ℕ) (hn : 6 ≤ n) (h₈ : n ≤ 8) :
   have hnk : n = 6 + (k : ℕ) := by dsimp [k]; omega
   have hm : plateauScale • u ∈ plateauDirections k := by
     rw [hq]
-    fin_cases k <;> simp [q, plateauDirections]
+    suffices ∀ i : Fin 3, q ∈ plateauDirections i from this k
+    intro i
+    fin_cases i <;> simp [q, plateauDirections, Matrix.cons_val_two]
   obtain ⟨hu, he⟩ := (plateau_minimizers k u).2 hm
   have h6 : margin 6 = 1 / plateauScale := exact_margins 6
   rw [← h6]
