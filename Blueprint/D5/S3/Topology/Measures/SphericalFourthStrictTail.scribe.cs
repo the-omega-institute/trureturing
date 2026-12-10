@@ -48,8 +48,8 @@ internal sealed class SphericalFourthStrictTailDocument : IScribeDocumentDefinit
                     Paragraph(Text(
                         "Let K be the largest integer j ≤ d with jt < 1. At t = 1/n with " +
                         "1 ≤ n ≤ d, K = n − 1. Write Lⱼ = jt² + (1 − jt)²/(d − j), " +
-                        "U = (1 − (K − 1)t)² + (K − 1)t², and let m be Lₖ for t > 1/d " +
-                        "(using j = K), or 1/d for t ≤ 1/d. Divide the resulting count by d " +
+                        "U = (1 − (K − 1)t)² + (K − 1)t², and let m be the lower knot with j = K " +
+                        "for t > 1/d, or 1/d for t ≤ 1/d. Divide the resulting count by d " +
                         "to obtain the strict probability supremum.")),
                     Paragraph(Text(
                         "At t = 1 the count is zero. For t < 1 and c = 1/d it is d if " +
@@ -59,8 +59,8 @@ internal sealed class SphericalFourthStrictTailDocument : IScribeDocumentDefinit
                         "1 + (1 − c)/(2t − Kt²) on U ≤ c ≤ 1.")),
                     Paragraph(Text(
                         "In a sufficiently small right neighborhood of t the closed count cap " +
-                        "equals K. The lower knots increase with the threshold above 1/d, and " +
-                        "the upper knot decreases. This selects a continuous closed formula on " +
+                        "equals K. Above 1/d the lower knots are nondecreasing in the threshold. " +
+                        "The upper knot is nonincreasing while the cap remains K. This selects a continuous closed formula on " +
                         "the right even when c is a knot. At t = 1/d and c > 1/d the lower knots " +
                         "converge below c, leaving the plateau and final piece."))),
                 DescribeRole.Theorem),
