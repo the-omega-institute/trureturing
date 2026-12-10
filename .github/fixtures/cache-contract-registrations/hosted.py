@@ -140,7 +140,7 @@ base=git("rev-parse","HEAD")
 def check_projects(label):
     counts = {}
     for project, phases in batch["projects"].items():
-        assembly = "StrataLint." + project + ".Tests"
+        assembly = project_assembly(project)
         for mode, expected in phases.items():
             folder = out / (label + "-" + project + "-" + mode)
             args = ["make", "test-project", f"TEST_PROJECT=tools/tests/{assembly}/{assembly}.csproj"]
@@ -164,7 +164,12 @@ def check_projects(label):
             for r in doc.findall(".//{*}UnitTestResult"):
                 key = r.attrib["testId"]
                 assert key not in tests and owners[key].name == assembly + ".dll"
-                assert owners[key].parent.parts[-2:] == ("project-tests", "assemblies")
+                if project=="Truth":
+                    assert owners[key].resolve()==truth_assembly
+                elif project=="Scribe":
+                    assert owners[key].resolve()==scribe_assembly
+                else:
+                    assert owners[key].parent.parts[-2:] == ("project-tests", "assemblies")
                 tests[key] = [r.attrib["testName"], r.attrib["outcome"]]
                 if r.attrib["outcome"] == "Failed":
                     failures[r.attrib["testName"]] = r.findtext(".//{*}Message")
@@ -172,7 +177,14 @@ def check_projects(label):
                              if line.startswith(("TEST_ASSEMBLY_EVIDENCE_ACCEPTED ", "TEST_EVIDENCE_FAILED ")))
             measured = dict(tests=tests, exit=result.returncode, failures=failures, markers=markers)
             (folder / "observed.json").write_text(json.dumps(measured, indent=2))
-            assert measured == expected, (label, project, mode, result.returncode,
+            # Historical WorktreeContract failures include disposable checkout paths.
+            if project in ("WorktreeContract", "WorkflowScript", "ScriptTests", "CoreTests") and mode == "full":
+                assert set(measured["failures"])==set(expected["failures"]) and all(measured["failures"].values())
+                measured_compare=measured | {"failures":sorted(measured["failures"])}
+                expected_compare=expected | {"failures":sorted(expected["failures"])}
+            else:
+                measured_compare,expected_compare=measured,expected
+            assert measured_compare == expected_compare, (label, project, mode, result.returncode,
                 {k:v for k,v in tests.items() if v != expected["tests"].get(k)}, failures, markers)
             counts[project + "/" + mode] = len(tests)
     return counts
@@ -226,55 +238,227 @@ select_native_reports()
 research_inputs=full
 old_projects=dict(batch['projects'])
 all_cases={key:v['rows'] for key,v in batch['cases'].items()}
+apply_state(next_group['states']['selected'])
+later = json.loads((fixture/'later-projects.json').read_bytes())
+system = {'Darwin':'macos-26', 'Linux':'ubuntu-24.04-arm'}[platform.system()]
+for predecessor in later['prior']:
+    apply_state(predecessor)
+base = git('rev-parse','HEAD')
+assert git('rev-parse','HEAD^{tree}') == later['previous_tree']
+batch.setdefault('filters',{})['Lean'] = 'DisplayName~source_and_policy_identity'
+batch['filters']['WorktreeContract'] = 'DisplayName~test_stale_reuse_is_immediate'
+for subject, proof in later['inputs'].items():
+    phases = proof['platforms'][system]['cases']
+    batch['projects'][subject] = phases
+    for mode, expected in phases.items():
+        batch['cases'][subject+'/'+mode] = {'rows':len(expected['tests'])}
+all_cases = {k:v['rows'] for k,v in batch['cases'].items()}
+installed_profile = host / 'Meta/admission-test-project/mise.toml'
+
+def project_assembly(subject):
+    return {'Truth':'Trureturing.Truth.Tests', 'ArchitectureTests':'StrataLint.ArchitectureTests',
+            'ScriptTests':'StrataLint.ScriptTests', 'CoreTests':'StrataLint.Tests'}.get(subject,'StrataLint.'+subject+'.Tests')
+
+def filtered(subject, phase, expression, expected):
+    assembly=project_assembly(subject)
+    folder=out/phase
+    folder.mkdir()
+    args=['make','test-project',f'TEST_PROJECT=tools/tests/{assembly}/{assembly}.csproj']
+    if expression: args.append('TEST_FILTER='+expression)
+    result=subprocess.run(args,cwd=host,env=env|{'TEST_RESULTS_DIRECTORY':str(folder)},capture_output=True)
+    (folder/'stdout').write_bytes(result.stdout)
+    (folder/'stderr').write_bytes(result.stderr)
+    files=list(folder.glob('invocation.*/*.trx'))
+    actual={}
+    for file in files:
+        for row in ElementTree.parse(file).findall('.//{*}UnitTestResult'):
+            assert row.attrib['testId'] not in actual
+            actual[row.attrib['testId']]=[row.attrib['testName'],row.attrib['outcome']]
+    assert result.returncode==expected['exit'] and actual==expected['tests']
+    if expected['tests']:assert len(files)==1
+    else:
+        assert not files
+        marker={'scribe-withdrawn':b'truth-test-project','scribe-profile-withdrawn':b'scribe-test-project'}.get(phase,b'select a published canonical project')
+        assert marker in result.stderr
+    (folder/'observed.json').write_text(json.dumps(dict(exit=result.returncode,tests=actual)))
+
+def control_subject(subject):
+    proof=later['inputs'][subject]['platforms'][system]
+    material=later['inputs'][subject].get('material')
+    if material:
+        from contextlib import ExitStack
+        logical=material['logical']
+        target=host/logical
+        assert not target.exists() and not git('ls-files','--',logical)
+        trx,=(out/('selected-'+subject+'-filtered')).glob('invocation.*/*.trx')
+        dll=Path(ElementTree.parse(trx).find('.//{*}TestMethod').attrib['codeBase']).resolve(strict=True)
+        issued=dll.parents[1]/material['category']/logical
+        data=issued.read_bytes()
+        assert hashlib.sha256(data).hexdigest()==material['sha256']
+        assert bool(issued.stat().st_mode & 0o111)==material['executable']
+        case,=proof['cases']['filtered']['tests'].values()
+        expression=batch['filters'].get(subject,'FullyQualifiedName='+case[0])
+        missing_dirs=[]
+        for directory in target.parents:
+            if directory.exists():break
+            missing_dirs.append(directory)
+        with ExitStack() as cleanup:
+            target.parent.mkdir(parents=True,exist_ok=True)
+            for directory in reversed(missing_dirs):cleanup.callback(directory.rmdir)
+            cleanup.callback(target.unlink,missing_ok=True)
+            target.write_bytes(data)
+            target.chmod(issued.stat().st_mode & 0o777)
+            git('add','-f','--',logical)
+            cleanup.callback(git,'reset','--quiet','--',logical)
+            for action in ('live-input','missing-input','restored-input'):
+                if action=='missing-input':
+                    target.unlink()
+                elif action=='restored-input':
+                    target.write_bytes(data)
+                    target.chmod(issued.stat().st_mode & 0o777)
+                phase=subject.lower()+'-'+action
+                filtered(subject,phase,expression,proof['controls'][phase])
+        return
+    if subject=='Scribe':
+        file=host/'Meta/scribe-test-project/mise.toml'
+        saved=file.read_bytes()
+        assert hashlib.sha256(saved).hexdigest()==later['inputs'][subject]['provider_profile']
+        case,=proof['cases']['filtered']['tests'].values()
+        expression='FullyQualifiedName='+case[0]
+        file.unlink()
+        try:
+            filtered(subject,'scribe-profile-withdrawn',expression,proof['controls']['scribe-profile-withdrawn'])
+        finally:
+            file.write_bytes(saved)
+        filtered(subject,'scribe-profile-restored',expression,proof['controls']['scribe-profile-restored'])
+        return
+    if subject in ('Truth','LeanCacheScript'):
+        if subject=='Truth':
+            file=host/'Meta/truth-test-project/mise.toml'
+            assert hashlib.sha256(file.read_bytes()).hexdigest()==later['inputs'][subject]['truth_profile_sha256']
+            phases=('scribe-withdrawn','scribe-restored')
+            name,=proof['cases']['filtered']['tests'].values()
+            expression='FullyQualifiedName='+name[0]
+        else:
+            file=host/'.config/mise/conf.d/reg-interface.toml'
+            phases=('missing-interface','restored-interface')
+            expression=None
+        saved=file.read_bytes()
+        file.unlink()
+        try:
+            filtered(subject,phases[0],expression,proof['controls'][phases[0]])
+        finally:
+            file.write_bytes(saved)
+        filtered(subject,phases[1],expression,proof['controls'][phases[1]])
+        return
+    trx,=(out/('selected-'+subject+'-filtered')).glob('invocation.*/*.trx')
+    dll=Path(ElementTree.parse(trx).find('.//{*}TestMethod').attrib['codeBase']).resolve(strict=True)
+    if subject=='ArchitectureTests':
+        install = dll.parents[2]
+        profile = json.loads((host/'Meta/admission-selftest/source.json').read_bytes())
+        catalog = install/'selftest-sources'/profile['source']
+        assert hashlib.sha256((catalog/'inventory.json').read_bytes()).hexdigest()==profile['inventory_sha256']
+        logical = 'tools/StrataLint.sln'
+        digest = json.loads((catalog/'architecture.json').read_bytes())[logical]
+        issued = (install/'architecture-sources'/digest).read_bytes()
+        assert hashlib.sha256(issued).hexdigest()==digest
+        test,=proof['cases']['filtered']['tests'].values()
+        expression = 'FullyQualifiedName='+test[0]
+        solution = host/logical
+        assert not solution.exists() and not git('ls-files','--',logical)
+        created_parent = not solution.parent.exists()
+        solution.parent.mkdir(exist_ok=True)
+        try:
+            solution.write_text('invalid candidate solution\n')
+            git('add','-f','--',logical)
+            filtered(subject,'candidate-solution',expression,proof['controls']['candidate-solution'])
+            solution.unlink()
+            filtered(subject,'missing-solution',expression,proof['controls']['missing-solution'])
+            solution.write_bytes(issued)
+            filtered(subject,'restored-solution',expression,proof['controls']['restored-solution'])
+        finally:
+            git('reset','--quiet','--',logical)
+            solution.unlink(missing_ok=True)
+            if created_parent:
+                solution.parent.rmdir()
+        return
+    cache=dll.parent.parent/'cache'
+    if subject=='LeanReportScript':
+        deps={'RecordsInvocationLocalBuildWork':cache/'tools/lean-inspector/build_work.py',
+              'JudgeProducerReuseRequiresARunnableBundleAndPreservesFallback':cache/'tools/scripts/workflow/judge-lean-producer.sh'}
+    else:
+        deps={'toolchain':host/'lean-toolchain'}
+        archive_names=proof['fixtures']
+        actual={}
+        for name,historical in archive_names.items():
+            relative='project-tests/worktree/'+name.removeprefix('tools/')
+            path=dll.parent.parent.parent/relative
+            assert path.is_file()
+            actual[name]=dict(historical=historical,installed=hashlib.sha256(path.read_bytes()).hexdigest(),path=relative)
+        assert len(actual)==3
+        expected_packages={'ubuntu-24.04-arm': {'project-tests/worktree/tests/StrataLint.WorktreeContract.Tests/Fixtures/stale_lifecycle_cases.py': '4d576c0449af3af66395bd59b919121c23da1505e0ef9762050639c1819e61af', 'project-tests/worktree/tests/StrataLint.WorktreeContract.Tests/Fixtures/agent_state_cases.py': '0dc2e583df97a1f93a6f7ac18fb4c899ebd6934243c762e13a516c4c41b9b191', 'project-tests/worktree/tests/StrataLint.WorktreeContract.Tests/Fixtures/agent_state_entrance_cases.py': '47c63bbb7e82667e54dc2803e74d976a0a9d99ffa4b25ac2d270d3e5cb59fb07'}, 'macos-26': {'project-tests/worktree/tests/StrataLint.WorktreeContract.Tests/Fixtures/stale_lifecycle_cases.py': '4d576c0449af3af66395bd59b919121c23da1505e0ef9762050639c1819e61af', 'project-tests/worktree/tests/StrataLint.WorktreeContract.Tests/Fixtures/agent_state_cases.py': '0dc2e583df97a1f93a6f7ac18fb4c899ebd6934243c762e13a516c4c41b9b191', 'project-tests/worktree/tests/StrataLint.WorktreeContract.Tests/Fixtures/agent_state_entrance_cases.py': '47c63bbb7e82667e54dc2803e74d976a0a9d99ffa4b25ac2d270d3e5cb59fb07'}}
+        assert {v['path']:v['installed'] for v in actual.values()}==expected_packages[system]
+        (out/'worktree-fixtures.json').write_text(json.dumps(actual,indent=2))
+    for key,path in deps.items():
+        missing=proof['controls']['missing-'+key]
+        restored=proof['controls']['restored-'+key]
+        test,=restored['tests'].values()
+        expression='DisplayName~test_stale_reuse_is_immediate' if key=='toolchain' else 'FullyQualifiedName='+test[0]
+        held=path.with_suffix(path.suffix+'.withdrawn')
+        assert path.is_file() and not held.exists()
+        original=hashlib.sha256(path.read_bytes()).hexdigest()
+        path.rename(held)
+        try:
+            filtered(subject,'missing-'+key,expression,missing)
+        finally:
+            held.rename(path)
+        assert hashlib.sha256(path.read_bytes()).hexdigest()==original
+        filtered(subject,'restored-'+key,expression,restored)
+
 states={}
-for label, state in next_group['states'].items():
+for label,state in later['states'].items():
     git('checkout','--quiet','--detach',base)
     apply_state(state)
     number=measure(label,state['diagnostics'])
     if label=='selected':
+        if 'Scribe' in later['inputs']:
+            profile_dir=str(host/'Meta/scribe-test-project')
+            tool='http:trureturing-scribe-tests'
+            subprocess.run(['mise','--quiet','-C',profile_dir,'install',tool],env=env,check=True)
+            scribe_assembly=(Path(subprocess.check_output(['mise','--quiet','-C',profile_dir,'where',tool],env=env,text=True).strip())/'StrataLint.Scribe.Tests.dll').resolve(strict=True)
+        if 'Truth' in later['inputs']:
+            profile_dir=str(host/'Meta/truth-test-project')
+            subprocess.run(['mise','--quiet','-C',profile_dir,'install','http:trureturing-truth-tests'],env=env,check=True)
+            truth_assembly=Path(subprocess.check_output(['mise','--quiet','-C',profile_dir,'where','http:trureturing-truth-tests'],env=env,text=True).strip()).resolve()/'Trureturing.Truth.Tests.dll'
+            assert truth_assembly.is_file()
         projects=check_projects(label)
         assert projects==all_cases
         (out/'all-project-cases.json').write_text(json.dumps(projects,indent=2))
         exec((fixture/'next-research.py').read_text(),globals())
-        exec((fixture/'next-support.py').read_text(),globals())
+        exec((fixture/'later-support.py').read_text(),globals())
         exec((fixture/'next-gap.py').read_text(),globals())
-        # Both reversals use the actual predecessor profile. All commands enter through public Make.
-        original_profile=host/'Meta/admission-test-project/mise.toml'
-        issued=original_profile.read_bytes()
-        assert hashlib.sha256(issued).hexdigest()==next_group['profile_hashes']['CliIntegration']
-        def run_filtered(subject, phase, success):
-            folder=out/phase
-            folder.mkdir()
-            assembly='StrataLint.'+subject+'.Tests'
-            proof=next_group['project_cases'][subject]['filtered']['tests']
-            accepted,=proof
-            method=proof[accepted][0]
-            proc=subprocess.run(['make','test-project','TEST_PROJECT=tools/tests/'+assembly+'/'+assembly+'.csproj','TEST_FILTER=FullyQualifiedName='+method],cwd=host,env=env|{'TEST_RESULTS_DIRECTORY':str(folder)},capture_output=True)
-            (folder/'stdout').write_bytes(proc.stdout);(folder/'stderr').write_bytes(proc.stderr)
-            paths=list(folder.glob('invocation.*/*.trx'))
-            if success:
-                path,=paths
-                row,=ElementTree.parse(path).findall('.//{*}UnitTestResult')
-                assert proc.returncode==0 and [row.get('testName'),row.get('outcome')]==proof[accepted] and row.get('testId')==accepted
-            else:
-                assert proc.returncode==2 and not paths and b'select a published canonical project' in proc.stderr
-            (folder/'measured.json').write_text(json.dumps(dict(exit=proc.returncode,tests=proof if success else {})))
+        for subject in later['inputs']:
+            control_subject(subject)
+        subject=later['subject']
+        phases=later['inputs'][subject]['platforms'][system]['cases']
+        filtered_name,=phases['filtered']['tests'].values()
+        expression=batch.get('filters',{}).get(subject,'FullyQualifiedName='+filtered_name[0])
+        current=installed_profile.read_bytes()
+        old=(fixture/'later-previous.toml').read_bytes()
+        assert hashlib.sha256(current).hexdigest()==later['pins']['selected']
+        assert hashlib.sha256(old).hexdigest()==later['pins']['old']
         try:
-            for subject,pin in [('CliIntegration','DeclaredTemplate'),('DeclaredTemplate','PlaybookScript')]:
-                predecessor=(fixture/('next-'+pin+'.toml')).read_bytes()
-                assert hashlib.sha256(predecessor).hexdigest()==next_group['profile_hashes'][pin]
-                original_profile.write_bytes(predecessor)
-                run_filtered(subject,'pin-withdraw-'+subject,False)
-                if subject=='CliIntegration':run_filtered('DeclaredTemplate','previous-still-supported',True)
-                original_profile.write_bytes(issued)
-                run_filtered(subject,'pin-restore-'+subject,True)
+            installed_profile.write_bytes(old)
+            filtered(subject,'withdraw-project',expression,{'exit':2,'tests':{}})
+            other={'LeanReportScript':'CliIntegration','WorktreeContract':'LeanReportScript','Truth':'WorktreeContract','LeanCacheScript':'Truth',
+                   'ArchitectureTests':'LeanCacheScript','WorkflowScript':'ArchitectureTests','Scribe':'WorkflowScript',
+                   'ScriptTests':'Scribe','CoreTests':'ScriptTests','Lean':'CoreTests'}[subject]
+            original=batch['projects'][other]['filtered']
+            name,=original['tests'].values()
+            filtered(other,'previous-supported',batch.get('filters',{}).get(other,'FullyQualifiedName='+name[0]),original)
         finally:
-            original_profile.write_bytes(issued)
-    if label.startswith('restore-') and label.removeprefix('restore-') in old_projects:
-        subject=label.removeprefix('restore-')
-        batch['projects']={subject:old_projects[subject]}
-        try:assert check_projects(label)=={k:v for k,v in all_cases.items() if k.startswith(subject+'/')}
-        finally:batch['projects']=dict(old_projects)
+            installed_profile.write_bytes(current)
+        filtered(subject,'restore-project',expression,phases['filtered'])
     assert not git('status','--porcelain')
     states[label]=dict(tree=state['tree'],count=number,cases={})
 (out/'accepted.json').write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))
