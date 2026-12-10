@@ -9,9 +9,8 @@ set_option relaxedAutoImplicit false
 
 noncomputable section
 
-namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceSaturationCurvatureRate
-
-open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceSaturationCurvatureRate
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling
+open WeightedToleranceSaturationCurvatureRate
   (weighted_anchor_share_saturation_curvature_rate)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceCrossover
   (allocationCost critical criticalParameter discount_pos endpoint endpoint_sub threshold)
@@ -23,6 +22,9 @@ open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (legalRat
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Filter Set
 open scoped Topology
+
+namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling
+namespace WeightedToleranceSaturationCurvatureRate
 
 private abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, ℝ)
@@ -78,7 +80,9 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   have hmin : ∀ η ∈ Ioc (0 : ℝ) 1, ∀ r ∈ Ioo (0 : ℝ) 1,
       sample ∈ legalRatios ∧
         IsMinOn (fun z => zeroReadout.readout () ⟨1, 1⟩ (η, r, z)) legalRatios sample :=
-    fun _ _ _ _ => ⟨⟨sample_legal.1, sample_legal.2, le_rfl⟩, fun _ _ => le_rfl⟩
+    fun _ _ _ _ => ⟨⟨sample_legal.1, sample_legal.2, le_rfl⟩, fun _ _ => by
+      change (0 : ℝ) ≤ 0
+      exact le_rfl⟩
   have hp : (1 / 2 : ℝ) ∈ Ioo 0 1 := by norm_num
   have he := (h zero_lt_one unit (fun _ _ => sample) hmin (1 / 2) hp).2.2.2.1
   change depth 1 sample.1 = depth 1 (critical 1) at he
@@ -146,4 +150,5 @@ def saturationCurvatureRateAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceSaturationCurvatureRate
+end WeightedToleranceSaturationCurvatureRate
+end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling
