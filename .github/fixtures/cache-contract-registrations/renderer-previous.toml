@@ -1,0 +1,4 @@
+[tools."http:trureturing-scribe-tests"]
+version = "scribe-project-tests-v0.1.0-alpha.1.pr.173"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-project-tests-v0.1.0-alpha.1.pr.173/trureturing-scribe-tests.tar.gz"
+checksum = "sha256:8f68afa329e749fc80e08719b61ea17d1cd96997b47aa406c347c4d5f47c046f"

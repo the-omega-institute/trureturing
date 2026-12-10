@@ -1,4 +1,4 @@
-name: Generate and fetch Scribe resources after withdrawing the historical release shell
+name: Exercise the candidate Scribe CI archive on a retirement checkout
 on: workflow_dispatch
 permissions:
   actions: read
@@ -47,6 +47,40 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: 9a1740e55c7f8d0419d8049aea47a6e05488db38
+          path: tools-history
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-harness-scribe
+          ref: 9ecb9d06fea58fe0dd06aade679f225eecc49a5e
+          path: scribe-source
+          persist-credentials: false
+      - name: Read the archive built on the renderer PR
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          repository: the-omega-institute/trureturing-harness-scribe
+          run-id: '48772489539'
+          name: trureturing-scribe-tests
+          path: ${{ runner.temp }}/scribe-ci-package
+      - name: Expose the verified test archive to the checkout's normal mise installer
+        env:
+          SHA256: '2c531d53d5652b5e080d9681e43c102071cfac95e2f17837c9ab43e744b47686'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from hashlib import file_digest
+          import os, subprocess
+          folder = Path(os.environ['RUNNER_TEMP']) / 'scribe-ci-package'
+          with (folder/'trureturing-scribe-tests.tar.gz').open('rb') as stream:
+              assert file_digest(stream,'sha256').hexdigest() == os.environ['SHA256']
+          subprocess.Popen(['python3','-m','http.server','21869','--bind','127.0.0.1','--directory',str(folder)],
+                           stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+          PY
       - name: Reproduce the frozen checkout and exercise its installed readers
         working-directory: subject
         env:
@@ -57,7 +91,7 @@ jobs:
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py filemap
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/project-readers.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/renderer-host.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
