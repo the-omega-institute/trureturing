@@ -1,0 +1,58 @@
+{
+  "seed": "bd09eb4d381b3f0443a49ffa7a0e5bcdcd6960b8",
+  "historical_head": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a",
+  "historical_base": "fdbb4264f5d082a0b88732b3a7044a40ec2a04d2",
+  "original_host": "364fb19685e0732abf1118a776e0da634634224b",
+  "rejected_run": "https://github.com/the-omega-institute/trureturing/actions/runs/48462788808",
+  "tools_source": "a7985b1df1fda32edec2877343d7bd0494961163",
+  "pin_sha256": "ffd5060e6823eeee27ef562de03f0f5bace7ccd0e9eb776a0f0413e8e0f5df0a",
+  "edition_filemap_sha256": "d8429b8a069abe704477978dd83566c3213b16261d6bd9143c1cc4dff9b94215",
+  "paired_filemap_sha256": "15404127f7572f8be47b1b5757134f5efefbb8cc325a2c3dfe9ca4b96a89565a",
+  "restored_filemap_sha256": "ba08d6059599e95ab4e9e8b97f86b7cde6784d29be792228993fe6431ca86ae6",
+  "fragments": {
+    "FILEMAP.docs.reports.toml": "f2767997fa64408de38275bf14bf6ca39f14098096062a6919aebd005710afed"
+  },
+  "restored_selectors": [
+    "tools/ARCHITECTURE.md",
+    "tools/Architecture/HARDCODE-LEDGER.md",
+    "tools/lean-inspector/README.md",
+    "tools/lean-inspector/tests/test_cached_roots.py",
+    "tools/scripts/agent/research_readouts/README.md",
+    "tools/scripts/pr.sh",
+    "tools/scripts/worktree/test_lean_module_remote.py",
+    "tools/tests/StrataLint.PrScript.Tests/**/*.cs",
+    "tools/tests/StrataLint.PrScript.Tests/**/*.csproj",
+    "tools/tests/StrataLint.PrScript.Tests/**/*.json"
+  ],
+  "restored_members": {
+    "tools/ARCHITECTURE.md": "b69baf90b56080610f78ae080a11789d0f14afdaebffe018ed34150cf43ce908",
+    "tools/Architecture/HARDCODE-LEDGER.md": "c9965908e92146dc53375237b214ee068859e3e77c8d598dedaff70ae4019b86",
+    "tools/lean-inspector/README.md": "745a800f2730140ea64340061633a936ba23dad04d7af7e38632e8332b40c736",
+    "tools/lean-inspector/tests/test_cached_roots.py": "a92e4fea50260e69bbf22a2d3eb267b0e93fdc461c74fe895c50a338e57a0451",
+    "tools/scripts/agent/research_readouts/README.md": "2da1c473c1d08131ab884f755d6adfba1ce307b18b548c301f2db50e88dd5d80",
+    "tools/scripts/pr.sh": "041214ca2b001a1ac3eface7e7ccf42fe784de0badacc95b0f51a9c09eee24a5",
+    "tools/scripts/worktree/test_lean_module_remote.py": "0f08720733c090884ff32931d4a286e95ace7de93bd2167a033591b32a76390b",
+    "tools/tests/StrataLint.PrScript.Tests/AssemblyInfo.cs": "90b66810c7cf04242588d00557831cc55dccd741d3fe5f6893fcfd01c1fd4e29",
+    "tools/tests/StrataLint.PrScript.Tests/PrOpenScriptTests.Credentials.cs": "cbfbbd0710f36d093acdea4893c80f210951ac66483c088ceaa30fb96264a2c7",
+    "tools/tests/StrataLint.PrScript.Tests/PrOpenScriptTests.cs": "ef174ab45f2df350265604170dffe9b5c69fbb0df5a279f30ea0026a4a6d2f27",
+    "tools/tests/StrataLint.PrScript.Tests/StrataLint.PrScript.Tests.csproj": "e493ef15df31c96051eb2e0f615d8a5f29f40977859240eb23de20ffff3ef5dc",
+    "tools/tests/StrataLint.PrScript.Tests/Usings.cs": "4d625589fe292e341329bd90b497f4a2030f22b4e90ae4bb1e3e6630a0cbc41c",
+    "tools/tests/StrataLint.PrScript.Tests/packages.lock.json": "cd28059a9f815b740f5882b1da2ababd62b60141148759f875758d3abd051d93"
+  },
+  "platforms": {
+    "linux-aarch64": {
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48462788808/job/148867099701",
+      "artifact": 16363668189,
+      "digest": "sha256:2feb637045db670001b82939c5458ec30c2590a210a3b0a2564b0c40dee51a31",
+      "original_count": 1234,
+      "installed_count": 1221
+    },
+    "macos-aarch64": {
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48462788808/job/148867099854",
+      "artifact": 16365052823,
+      "digest": "sha256:0faa284e4a6863dbd726abd1062ef6a336130b9be82e02979b6227c74b421e55",
+      "original_count": 1234,
+      "installed_count": 1221
+    }
+  }
+}

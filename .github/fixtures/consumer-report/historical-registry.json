@@ -1,0 +1,23 @@
+{
+  "rejected_run": "https://github.com/the-omega-institute/trureturing/actions/runs/48454930992",
+  "seed": "bd09eb4d381b3f0443a49ffa7a0e5bcdcd6960b8",
+  "registry": "Meta/engineering-projects.json",
+  "original_host": "364fb19685e0732abf1118a776e0da634634224b",
+  "member": "tools/tests/StrataLint.PrScript.Tests/StrataLint.PrScript.Tests.csproj",
+  "platforms": {
+    "linux-aarch64": {
+      "artifact": 16360560029,
+      "digest": "sha256:99fa69a35bd0654e9aa9908de672e9af563149e114c360c25d2dabe132ed682c",
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48454930992/job/148840407459"
+    },
+    "macos-aarch64": {
+      "artifact": 16360309637,
+      "digest": "sha256:251d1929ae4fd0d15adc88942ba041b56b6a7efd208db7964dff18c2394df32f",
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48454930992/job/148840407259"
+    }
+  },
+  "historical_registry_sha256": "63fc52b29380c97a8cc3e8840dbd6dc0ec0fd8556489f51f18feb3eb883eb7b4",
+  "selected_registry_sha256": "0f8549b3918566ffb4bc4038614579366698c1820951b2bc2f76a1b07006ae91",
+  "historical_head": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a",
+  "historical_base": "fdbb4264f5d082a0b88732b3a7044a40ec2a04d2"
+}

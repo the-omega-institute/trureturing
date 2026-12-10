@@ -1,0 +1,82 @@
+name: Compare the three scoped report consumers on an authenticated report
+on:
+  push:
+    branches: [feature/qualify-benchmark-consumers-bd09eb4d38-sdk-historical-filemap]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04-arm, artifact: 16353967609, digest: 51f2ef7049697909eaa6a1352e78c6e51fb738286e63482a46577b19374b773d}
+          - {runner: macos-15, artifact: 16356254958, digest: 04c44c6a588785626994e1bd8d1a9287586b777a434eaf8fe53da764e45daa0f}
+    env:
+      SEED_HEAD: bd09eb4d381b3f0443a49ffa7a0e5bcdcd6960b8
+      ORIGINAL_HOST: 364fb19685e0732abf1118a776e0da634634224b
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: controller
+          sparse-checkout: .github/fixtures/consumer-report
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: seed-source
+          ref: bd09eb4d381b3f0443a49ffa7a0e5bcdcd6960b8
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: historical
+          ref: 854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: original-host
+          ref: 364fb19685e0732abf1118a776e0da634634224b
+          sparse-checkout: Meta/tools-release.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: historical/global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          cache: false
+          env: false
+      - name: Restore the original report and Git inputs from the matched ARM job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ matrix.artifact }}
+          EXPECTED: ${{ matrix.digest }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > reference.zip
+          echo "$EXPECTED  reference.zip" | shasum -a 256 -c -
+          unzip -q reference.zip -d reference
+      - name: Prepare the authenticated report's historical compiler inputs
+        env:
+          SCOPE: '218'
+          GH_TOKEN: ${{ github.token }}
+        run: GITHUB_SHA="$SEED_HEAD" python3 -IB controller/.github/fixtures/consumer-report/prepare.py
+      - name: Run the installed and original consumers on the same report and manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -IB controller/.github/fixtures/consumer-report/verify.py
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: consumer-evidence-${{ matrix.runner }}
+          path: consumer-results
+          if-no-files-found: warn
+          retention-days: 3
