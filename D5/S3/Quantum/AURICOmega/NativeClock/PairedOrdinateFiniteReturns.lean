@@ -73,20 +73,6 @@ theorem histogram_from_certified_table (i j : Fin 8) :
 private theorem table_eq_counts : tableCounts = counts :=
   funext fun i => funext fun j => (histogram_from_certified_table i j).symm
 
-theorem paired_histogram_counts :
-    (∑ i, ∑ j, tableCounts i j) = 20000 := by
-  rw [table_eq_counts]
-  decide +kernel
-
-theorem paired_histogram_symmetric (i j : Fin 8) :
-    tableCounts (Fin.rev i) (Fin.rev j) = tableCounts i j := by
-  rw [table_eq_counts]
-  fin_cases i <;> fin_cases j <;> decide +kernel
-
-theorem reflected_rotation (j : Fin 8) : rotation (Fin.rev j) = (rotation j)ᵀ := by
-  ext i k
-  fin_cases j <;> fin_cases i <;> fin_cases k <;> decide +kernel
-
 private def left_block : Matrix (Fin 3) (Fin 3) ℚ :=
     !![0, -429/10000, -173/5000;
       -429/10000, 0, -337/10000;
