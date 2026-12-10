@@ -1,4 +1,4 @@
-name: Verify the installed Lean report selection inputs on both ARM hosts
+name: Verify the frozen shard reads its producer's fixtures
 on: workflow_dispatch
 permissions:
   contents: read
@@ -19,14 +19,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: subject
-          ref: 85857ce8e90e3141aac4f78b7af74303c9209a1c
+          ref: 2f227f59cd917eb82b963196bd7fe4e76e8c1015
           fetch-depth: 3
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: tools-source
           repository: the-omega-institute/trureturing-tools
-          ref: a8ae9c45d2c5b4ee5c0ed081120bd2531fe16d78
+          ref: ce98e64bf2be211302642080a7b7f2bd88d1bdd5
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -40,15 +40,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Install the checkout's pinned Lean toolchain
-        working-directory: subject
-        shell: bash
-        env:
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-        run: |
-          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Replay the five Lean report selection cases
+      - name: Exercise the separate frozen inputs with the pinned consumer
         working-directory: subject
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi

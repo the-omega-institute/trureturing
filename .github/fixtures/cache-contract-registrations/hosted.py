@@ -1,82 +1,67 @@
-"""Run the historical xUnit selector with eight declared inputs and withdraw its loader."""
-import hashlib
+"""Exercise the original frozen shard with its five inputs absent from the consumer."""
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
-from xml.etree import ElementTree
+import sys
 
 host = Path.cwd()
-producer = host.parent/"tools-source"
-settings = host.parent/"controls/.github/fixtures/cache-contract-registrations/lean-selection.json"
-spec = json.loads(settings.read_bytes())
+candidate = host.parent / "tools-source"
+control = host.parent / "controls/.github/fixtures/cache-contract-registrations"
+spec = json.loads((control/"frozen-inputs.json").read_bytes())
 scratch = Path(os.environ["RUNNER_TEMP"])
 out = scratch/"cache-contract-registrations"
 out.mkdir()
 
 
-def git(path, *args):
-    return subprocess.check_output(["git", "-C", path, *args], text=True).strip()
+def git(repo, *args):
+    return subprocess.check_output(["git", "-C", repo, *args], text=True).strip()
 
 
-assert git(host, "rev-parse", "HEAD") == spec["host"]
-assert git(producer, "rev-parse", "HEAD") == spec["source"]
-owner = "StrataLint.Lean.Tests"
-project = f"tools/tests/{owner}/{owner}.csproj"
-binary = scratch/"lean-project-assemblies"
-subprocess.run(["dotnet","build",project,"-c","Release","-p:RestoreLockedMode=true",
-                "-p:SatelliteResourceLanguages=en",f"-p:OutDir={binary}/","-nr:false"],cwd=producer,check=True)
-dll = binary/(owner+".dll")
-assert dll.is_file()
-assert not (host/"tools").exists()
-(host/"Meta/tools-release.json").unlink()
-view = scratch/"Lean selection inputs"
-view.mkdir()
-for name, props in spec["files"].items():
-    source = producer/name
-    assert source.is_file() and not source.is_symlink()
-    dest = view/name
-    dest.parent.mkdir(parents=True,exist_ok=True)
-    shutil.copy2(source,dest)
-    assert hashlib.sha256(dest.read_bytes()).hexdigest()==props["sha256"]
-    assert os.access(dest,os.X_OK)==props["executable"]
+def run(label, command):
+    path = out/(label+".log")
+    with path.open("wb") as f:
+        result = subprocess.run(command,cwd=host,stdout=f,stderr=subprocess.STDOUT)
+    return result.returncode,path.read_bytes()
 
 
-def run(label, checkout):
-    folder = out/label
-    folder.mkdir()
-    command = ["dotnet","vstest",dll,"--TestCaseFilter:FullyQualifiedName~LeanReportSelectionTests.RegisteredSelectionContract",
-               "--Logger:trx;LogFileName=result.trx",f"--ResultsDirectory:{folder}"]
-    with (folder/"console").open("wb") as log:
-        proc = subprocess.run(command,cwd=host,env=os.environ|{"TRURETURING_TEST_CHECKOUT":str(checkout),
-            "PYTHONDONTWRITEBYTECODE":"1"},stdout=log,stderr=subprocess.STDOUT)
-    doc = ElementTree.parse(folder/"result.trx")
-    methods = {t.get("id"):Path(t.find("{*}TestMethod").attrib["codeBase"]) for t in doc.findall(".//{*}UnitTest")}
-    rows = {}
-    for t in doc.findall(".//{*}UnitTestResult"):
-        key = t.attrib["testId"]
-        assert methods[key]==dll and key not in rows
-        rows[key] = [t.attrib["testName"],t.attrib["outcome"]]
-    assert set(rows)==set(spec["cases"])
-    (folder/"measured.json").write_text(json.dumps({"exit":proc.returncode,"tests":rows},indent=2))
-    return proc.returncode,rows
+assert git(host,"rev-parse","HEAD") == spec["consumer"]
+assert git(candidate,"rev-parse","HEAD") == spec["source"]
+subprocess.run([sys.executable,candidate/".github/scripts/install-fixture.py",host],check=True)
+fixture = Path("tools/tests/StrataLint.Lean.Tests/FrozenDependencies")
+owned = candidate/fixture
+assert set(p.name for p in owned.iterdir()) == set(spec["materials"])
+for name, digest in spec["materials"].items():
+    assert sha256((host/fixture/name).read_bytes()).hexdigest() == sha256((owned/name).read_bytes()).hexdigest() == digest
 
-
-expected = 0,spec["cases"]
-assert run("producer",producer)==expected
-assert run("registered",view)==expected
-loader = view/spec["withdrawn"]
-loader.unlink()
-try:
-    rc, failed = run("withdrawn",view)
-    assert rc==1 and failed=={k:[v[0],"Failed"] for k,v in spec["cases"].items()}
-    trx = (out/"withdrawn/result.trx").read_bytes()
-    assert b"lean-report-selection.py" in trx and b"FileNotFoundError" in trx
-finally:
-    shutil.copy2(producer/spec["withdrawn"],loader)
-assert run("restored",view)==expected
-assert not (host/"tools").exists() and not (host/"Meta/tools-release.json").exists()
-(out/"measured.json").write_text(json.dumps({"host":spec["host"],"source":spec["source"],"files":spec["files"],
-    "cases":spec["cases"],"withdrawn":spec["withdrawn"],"assembly_sha256":hashlib.sha256(dll.read_bytes()).hexdigest(),
-    "restored":True},indent=2))
+retired = scratch/"historical-frozen-inputs"
+(host/fixture).rename(retired)
+assert not (host/fixture).exists()
+for file in (host/"build/tools-releases").glob("*.tar.gz"):
+    file.unlink()
+archive = candidate/"build/trureturing-tools.tar.gz"
+archive.unlink()
+driver = owned/"run.py"
+missing = owned/"Mixed.lean"
+with TemporaryDirectory(dir=scratch) as temp:
+    parked = Path(temp)/missing.name
+    missing.rename(parked)
+    try:
+        rc, failure = run("missing-fixture", [sys.executable,"-B",driver])
+        assert rc != 0 and b"FileNotFoundError" in failure and str(missing).encode() in failure
+    finally:
+        parked.rename(missing)
+assert sha256(missing.read_bytes()).hexdigest() == spec["materials"][missing.name]
+rc, log = run("restored-shard",[sys.executable,candidate/".github/scripts/test-suites.py","contract","frozen"])
+assert rc == 0, log[-4000:]
+assert str(driver).encode() in log
+markers = [b"FROZEN_REFRESH_OK selectors=1",b"pin or declaration inventory does not match the current report",
+           b"MergedForward.json",b"MergedReverse.json",b"LEDGER_ALIGN selectors_considered=1 changed=0 added=1"]
+assert all(marker in log for marker in markers)
+assert not (host/fixture).exists() and not archive.exists()
+(out/"measured.json").write_text(json.dumps(dict(source=spec["source"],consumer=spec["consumer"],
+    files=spec["materials"],original=spec["original_job"],withdrawn=missing.name,restored=True,
+    markers={m.decode():log.count(m) for m in markers},log_sha256=sha256(log).hexdigest()),indent=2))
