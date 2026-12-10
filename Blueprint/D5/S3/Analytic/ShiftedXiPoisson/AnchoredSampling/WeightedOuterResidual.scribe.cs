@@ -33,8 +33,9 @@ internal sealed class WeightedOuterResidualDocument : IScribeDocumentDefinition
                         + "remains convex after subtracting b squared divided by three. "
                         + "The exponential tangent bound transfers this to convexity of F "
                         + "after subtracting (27 beta / 16) times b squared. "
-                        + "Along the segment joining two slice minima, the inner derivatives vanish. "
-                        + "The remaining endpoint derivative inequality gives the slope bound.")),
+                        + "At the two endpoints of the segment joining the slice minima, "
+                        + "the inner partial derivatives vanish. Comparing the resulting endpoint "
+                        + "derivatives of the convex segment restriction gives the slope bound.")),
                     Paragraph(Text(
                         "The error bound uses the derivative at an attained inner minimum. "
                         + "A numerical evaluation must supply an error bound for its value of G. "

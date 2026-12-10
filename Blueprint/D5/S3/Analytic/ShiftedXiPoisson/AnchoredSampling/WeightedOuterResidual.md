@@ -18,7 +18,7 @@ For anchor weight alpha, inner weight beta and outer weight gamma with alpha > g
 
 For any 0 < b1 < b2 < 1, G(b2) - G(b1) is at least (27 beta / 8)(b2 - b1). Thus the transformed threshold error at b is at most 8 |G(b)| / (27 beta) and the physical threshold error under the depth map b(2-b) is at most 16 |G(b)| / (27 beta).
 
-The inner-weight summand is at least 81 beta / 16, and its logarithm remains convex after subtracting b squared divided by three. The exponential tangent bound transfers this to convexity of F after subtracting (27 beta / 16) times b squared. Along the segment joining two slice minima, the inner derivatives vanish. The remaining endpoint derivative inequality gives the slope bound.
+The inner-weight summand is at least 81 beta / 16, and its logarithm remains convex after subtracting b squared divided by three. The exponential tangent bound transfers this to convexity of F after subtracting (27 beta / 16) times b squared. At the two endpoints of the segment joining the slice minima, the inner partial derivatives vanish. Comparing the resulting endpoint derivatives of the convex segment restriction gives the slope bound.
 
 The error bound uses the derivative at an attained inner minimum. A numerical evaluation must supply an error bound for its value of G. The optimal uniform coefficient is open.
 
