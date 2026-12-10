@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - documented-judgement-form-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'documented-judgement-form-fixed' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -254,4 +255,42 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  documented-judgement-form-fixed:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'documented-judgement-form-fixed' && github.ref == 'refs/heads/integration-ci-documented-judgement-form-fixed-dd83b4ff0c-652c4ff-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 'dd83b4ff0ca344f73262f17e6185070ab0d523a9'
+          path: normal
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '4fd87340c6b5d2e2df6c14178262fa94f06b7e5a'
+          path: joint
+          persist-credentials: false
+      - name: Read both judgement-form links, replay the previous guide pin and restore the issued Markdown
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 "controller/.github/fixtures/documented-judgement-form-fixed/qualify_form.py" normal joint "controller/.github/fixtures/documented-judgement-form-fixed/binding.json" "$RUNNER_TEMP/judgement-form-evidence"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: documented-judgement-form-fixed-${{ matrix.runner }}
+          path: ${{ runner.temp }}/judgement-form-evidence
+          include-hidden-files: true
           if-no-files-found: error
