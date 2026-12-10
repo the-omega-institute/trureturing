@@ -1,67 +1,49 @@
-"""Exercise the original frozen shard with its five inputs absent from the consumer."""
+"""Exercise the production Inspector contract shards with the 16 old host copies withdrawn."""
 from hashlib import sha256
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from xml.etree import ElementTree
 import json
 import os
-import shutil
 import subprocess
 import sys
 
 host = Path.cwd()
-candidate = host.parent / "tools-source"
-control = host.parent / "controls/.github/fixtures/cache-contract-registrations"
-spec = json.loads((control/"frozen-inputs.json").read_bytes())
-scratch = Path(os.environ["RUNNER_TEMP"])
-out = scratch/"cache-contract-registrations"
+producer = host.parent / "tools-source"
+fixture = host.parent / "controls/.github/fixtures/cache-contract-registrations"
+spec = json.loads((fixture/"inspector-ownership.json").read_bytes())
+out = Path(os.environ["RUNNER_TEMP"]) / "cache-contract-registrations"
 out.mkdir()
-
-
-def git(repo, *args):
-    return subprocess.check_output(["git", "-C", repo, *args], text=True).strip()
-
-
-def run(label, command):
-    path = out/(label+".log")
-    with path.open("wb") as f:
-        result = subprocess.run(command,cwd=host,stdout=f,stderr=subprocess.STDOUT)
-    return result.returncode,path.read_bytes()
-
-
-assert git(host,"rev-parse","HEAD") == spec["consumer"]
-assert git(candidate,"rev-parse","HEAD") == spec["source"]
-subprocess.run([sys.executable,candidate/".github/scripts/install-fixture.py",host],check=True)
-fixture = Path("tools/tests/StrataLint.Lean.Tests/FrozenDependencies")
-owned = candidate/fixture
-assert set(p.name for p in owned.iterdir()) == set(spec["materials"])
-for name, digest in spec["materials"].items():
-    assert sha256((host/fixture/name).read_bytes()).hexdigest() == sha256((owned/name).read_bytes()).hexdigest() == digest
-
-retired = scratch/"historical-frozen-inputs"
-(host/fixture).rename(retired)
-assert not (host/fixture).exists()
-for file in (host/"build/tools-releases").glob("*.tar.gz"):
-    file.unlink()
-archive = candidate/"build/trureturing-tools.tar.gz"
-archive.unlink()
-driver = owned/"run.py"
-missing = owned/"Mixed.lean"
-with TemporaryDirectory(dir=scratch) as temp:
-    parked = Path(temp)/missing.name
-    missing.rename(parked)
-    try:
-        rc, failure = run("missing-fixture", [sys.executable,"-B",driver])
-        assert rc != 0 and b"FileNotFoundError" in failure and str(missing).encode() in failure
-    finally:
-        parked.rename(missing)
-assert sha256(missing.read_bytes()).hexdigest() == spec["materials"][missing.name]
-rc, log = run("restored-shard",[sys.executable,candidate/".github/scripts/test-suites.py","contract","frozen"])
-assert rc == 0, log[-4000:]
-assert str(driver).encode() in log
-markers = [b"FROZEN_REFRESH_OK selectors=1",b"pin or declaration inventory does not match the current report",
-           b"MergedForward.json",b"MergedReverse.json",b"LEDGER_ALIGN selectors_considered=1 changed=0 added=1"]
-assert all(marker in log for marker in markers)
-assert not (host/fixture).exists() and not archive.exists()
-(out/"measured.json").write_text(json.dumps(dict(source=spec["source"],consumer=spec["consumer"],
-    files=spec["materials"],original=spec["original_job"],withdrawn=missing.name,restored=True,
-    markers={m.decode():log.count(m) for m in markers},log_sha256=sha256(log).hexdigest()),indent=2))
+def head(repo):
+    return subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], text=True).strip()
+assert head(host)==spec["host"] and head(producer)==spec["producer"]
+subprocess.run([sys.executable, producer/".github/scripts/install-fixture.py", host],check=True)
+parking = Path(os.environ["RUNNER_TEMP"]) / "original-inspector-sources"
+for filename, digest in spec["files"].items():
+    source = host / filename
+    assert sha256(source.read_bytes()).hexdigest()==digest==sha256((producer/filename).read_bytes()).hexdigest()
+    stash = parking / filename
+    stash.parent.mkdir(parents=True, exist_ok=True)
+    source.rename(stash)
+results = {}
+for shard in spec["shards"]:
+    folder = out/shard
+    folder.mkdir()
+    env = os.environ | {"TEST_RESULTS_DIRECTORY": str(folder)}
+    run = [sys.executable, producer/".github/scripts/test-suites.py", "contract", shard]
+    with (folder/"original.log").open("wb") as log:
+        status = subprocess.run(run,cwd=host,env=env,stdout=log,stderr=subprocess.STDOUT).returncode
+    raw = (folder/"original.log").read_bytes()
+    assert status==0, (shard,raw[-3200:])
+    assert not any((host/name).exists() for name in spec["files"]), shard
+    if shard=="judge":
+        assert b"test_typed_generated_identity_and_publication" in raw and b"OK" in raw
+        results[shard] = {"typed_capacity": True}
+        continue
+    trx, = folder.glob("invocation.*/*.trx")
+    cases = ElementTree.parse(trx).findall(".//{*}UnitTestResult")
+    tests = {case.get("testId"):[case.get("testName"),case.get("outcome")] for case in cases}
+    assert len(cases)==len(tests)==spec["totals"][shard] and all(row[1]=="Passed" for row in tests.values())
+    exits = [json.loads(line.split(b"NATIVE_CASE ",1)[1]) for line in raw.splitlines() if b'NATIVE_CASE {"phase":"child-exit"' in line]
+    assert sorted(row["suite"] for row in exits)==spec["children"][shard] and all(row["raw_exit"]==0 for row in exits)
+    results[shard] = {"tests":tests,"trx":sha256(trx.read_bytes()).hexdigest(),"children":sorted(row["suite"] for row in exits)}
+(out/"measured.json").write_text(json.dumps(dict(source=spec["producer"],host=spec["host"],files=spec["files"],results=results),indent=2))

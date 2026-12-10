@@ -1,4 +1,4 @@
-name: Verify the frozen shard reads its producer's fixtures
+name: Exercise the Inspector contract after withdrawing the original test sources
 on: workflow_dispatch
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
         with:
           path: tools-source
           repository: the-omega-institute/trureturing-tools
-          ref: ce98e64bf2be211302642080a7b7f2bd88d1bdd5
+          ref: 36b5d0e548f76ebf528a3cb6cf7dca67cfa0f3f6
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Exercise the separate frozen inputs with the pinned consumer
+      - name: Run the native contract and typed-capacity cases against their producer checkout
         working-directory: subject
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
