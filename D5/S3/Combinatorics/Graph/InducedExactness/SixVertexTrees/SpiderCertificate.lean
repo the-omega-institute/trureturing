@@ -1,10 +1,10 @@
 /- GID: D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/SpiderCertificate
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/SpiderCertificate
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   mirror-E: none(waiver:algebraically-proved)
    anchors: []
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/SpiderCertificate.claim; result=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/SpiderCertificate.result; claim=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/SpiderCertificate.claim
-   digest: Connected exact hosts for the spider with legs of lengths three, one and one have order at most seven. -/
+   digest: There is no connected restricted-exact host of order eight for the spider with legs of lengths three, one and one. -/
 
 import D5.S3.Combinatorics.Graph.InducedExactness.SixVertexTrees.Replay
 

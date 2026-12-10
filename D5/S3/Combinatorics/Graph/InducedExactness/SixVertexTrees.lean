@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   mirror-E: none(waiver:algebraically-proved)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Copy]
    utility: none
    digest: Three five-cliques give a common exact host for three six-vertex trees. -/
@@ -9,6 +9,8 @@
 import D5.S3.Combinatorics.Graph.InducedExactness.CaroTuzaZarbRamseyRefutation
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.FinCases
 
 set_option autoImplicit false
 
@@ -52,13 +54,34 @@ def host : SimpleGraph (Fin 15) where
   symm.symm _ _ h := ⟨h.1.symm, h.2.symm⟩
   loopless.irrefl _ h := h.1 rfl
 
-private theorem oneBlock (p : Pattern) :
-    ∀ f : Fin 6 → Fin 3, (∀ i j, p.graph.Adj i j → f i = f j) → ∀ i, f i = f 0 := by
-  cases p <;> decide +kernel
-
-private theorem impossibleBlocks (p : Pattern) :
-    ∀ f : Fin 6 → Fin 3, ¬ (∀ i j, i ≠ j → f i = f j → p.graph.Adj i j) := by
-  cases p <;> decide +kernel
+private theorem oneBlock {B : Type*} (p : Pattern) (f : Fin 6 → B)
+    (same : ∀ i j, p.graph.Adj i j → f i = f j) (i : Fin 6) : f i = f 0 := by
+  cases p
+  · have h40 := same 4 0 (by decide)
+    fin_cases i
+    · rfl
+    · exact same 1 0 (by decide)
+    · exact same 2 0 (by decide)
+    · exact same 3 0 (by decide)
+    · exact h40
+    · exact (same 5 4 (by decide)).trans h40
+  · have h10 := same 1 0 (by decide)
+    fin_cases i
+    · rfl
+    · exact h10
+    · exact same 2 0 (by decide)
+    · exact same 3 0 (by decide)
+    · exact (same 4 1 (by decide)).trans h10
+    · exact (same 5 1 (by decide)).trans h10
+  · have h10 := same 1 0 (by decide)
+    have h20 := (same 2 1 (by decide)).trans h10
+    fin_cases i
+    · rfl
+    · exact h10
+    · exact h20
+    · exact (same 3 2 (by decide)).trans h20
+    · exact same 4 0 (by decide)
+    · exact same 5 0 (by decide)
 
 /-- Every induced six-set in the same fifteen-vertex host is incomparable with
 each of the three patterns under spanning containment up to relabeling. -/
@@ -78,13 +101,21 @@ theorem exact_host (p : Pattern) : Exact p.graph host := by
   · intro h
     obtain ⟨f, hf⟩ := isContained_iff_exists_le_comap.mp h
     let equiv := Equiv.ofBijective f ⟨f.injective, Finite.surjective_of_injective f.injective⟩
-    apply impossibleBlocks p (fun i => block (e (equiv.symm i)))
-    intro i j hij same
-    have hadj : (host.comap e).Adj (equiv.symm i) (equiv.symm j) :=
-      ⟨fun he => hij (equiv.symm.injective (e.injective he)), same⟩
-    have hp := hf hadj
-    change p.graph.Adj (equiv (equiv.symm i)) (equiv (equiv.symm j)) at hp
-    simpa only [Equiv.apply_symm_apply] using hp
+    obtain ⟨s, hs⟩ : ∃ s : Fin 4 ↪ Fin 6, ∀ i j, ¬ p.graph.Adj (s i) (s j) := by
+      cases p
+      · exact ⟨⟨![1, 2, 3, 5], by decide⟩, by decide⟩
+      · exact ⟨⟨![2, 3, 4, 5], by decide⟩, by decide⟩
+      · exact ⟨⟨![1, 3, 4, 5], by decide⟩, by decide⟩
+    let label (i : Fin 4) : Fin 3 := block (e (equiv.symm (s i)))
+    have inj : Function.Injective label := by
+      intro i j hij
+      by_contra hne
+      have hadj : (host.comap e).Adj (equiv.symm (s i)) (equiv.symm (s j)) :=
+        ⟨fun he => hne (s.injective (equiv.symm.injective (e.injective he))), hij⟩
+      have hp := hf hadj
+      change p.graph.Adj (equiv (equiv.symm (s i))) (equiv (equiv.symm (s j))) at hp
+      exact hs i j (by simpa only [Equiv.apply_symm_apply] using hp)
+    have impossible := Fintype.card_le_of_injective label inj
+    simp at impossible
 
 end D5.S3.Combinatorics.Graph.InducedExactness.SixVertexTrees
-

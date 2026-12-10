@@ -27,7 +27,10 @@ abbrev arena : Arena where
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   let e : Fin 6 ↪ Fin 15 := Fin.castLEEmb (by decide)
-  have hedge : (host.comap e).Adj 0 1 := ⟨by decide, rfl⟩
+  have hedge : (host.comap e).Adj 0 1 := by
+    let b : Fin 15 → Fin 3 := fun i => (finProdFinEquiv.symm i : Fin 3 × Fin 5).1
+    change (0 : Fin 15) ≠ 1 ∧ b 0 = b 1
+    decide
   have hexact : Exact (⊥ : SimpleGraph (Fin 6)) host := h .broom
   rcases hexact.2 e with hi | ⟨hno, _⟩
   · obtain ⟨iso⟩ := hi

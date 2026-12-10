@@ -174,6 +174,7 @@ def evidence : Registration arena (type_of% (@independentTriple_of_cover)) where
   sensitivity := sensitivity arena.Law actual bad rejected
   dependence := by
     intro role
+    cases role
     exact ⟨3, 0, 7, by decide⟩
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -210,4 +211,5 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end IndependentTriple
 
+end
 end Reg.D5.S3.Combinatorics.Graph.InducedExactness.SixVertexTrees.Replay

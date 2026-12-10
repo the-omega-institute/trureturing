@@ -1,10 +1,10 @@
 /- GID: D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomCertificate
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomCertificate
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   mirror-E: none(waiver:algebraically-proved)
    anchors: []
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomCertificate.claim; result=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomCertificate.result; claim=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomCertificate.claim
-   digest: Connected exact hosts for the broom have order at most ten. -/
+   digest: There is no connected restricted-exact broom host of order eleven. -/
 
 import D5.S3.Combinatorics.Graph.InducedExactness.SixVertexTrees.BroomNine
 

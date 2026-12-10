@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomInitial
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomInitial
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   mirror-E: none(waiver:algebraically-proved)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomCertificate.result; instance=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomCertificate.result
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/Threshold.result; instance=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomInitial.cover8
    digest: Connected exact broom hosts of order seven contain an independent triple, and order-eight hosts admit a finite representative cover. -/
 
 import D5.S3.Combinatorics.Graph.InducedExactness.SixVertexTrees.Replay

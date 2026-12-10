@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/Threshold
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/Threshold
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   mirror-E: none(waiver:algebraically-proved)
    anchors: []
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/Threshold.claim; result=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/Threshold.result; claim=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/Threshold.claim
    digest: The broom, double star and three-one-one spider have exact host threshold fifteen. -/

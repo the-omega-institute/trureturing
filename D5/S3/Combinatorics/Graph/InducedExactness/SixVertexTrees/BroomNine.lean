@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomNine
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomNine
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   mirror-E: none(waiver:algebraically-proved)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomCertificate.result; instance=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomCertificate.result
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomCertificate.result; instance=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomNine.cover9
    digest: The order-nine connected exact broom hosts admit a finite representative cover. -/
 
 import D5.S3.Combinatorics.Graph.InducedExactness.SixVertexTrees.BroomInitial

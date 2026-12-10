@@ -1,3 +1,4 @@
+using StrataLint.Engine;
 using static StrataLint.Scribe.DefinitionDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.InducedExactness.SixVertexTrees;
@@ -7,13 +8,12 @@ internal sealed class BroomNineDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomNine";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        GeneralHeader(Module,
-            "The order-nine connected exact broom hosts admit a finite representative cover.",
-            "evidence-not-specified-by-formal-manifest"),
+        Header(Module,
+            "The order-nine connected exact broom hosts admit a finite representative cover."),
         H("Connected exact broom hosts of order nine"),
         Blocks(
             Node("broom-nine-cover", "Cover at order nine", "cover9", DescribeRole.Theorem,
-                "The 83 order-eight representatives yield 21,165 nonempty attachments. Checked relabelings and strict comparisons give 29 representatives at order nine.")),
+                "Every connected graph on nine vertices satisfying RestrictedExact for the broom is isomorphic to a graph from the list of 29 masks. Checked relabelings and strict comparisons classify the 21,165 nonempty attachments from the order-eight list. The order-eleven refutation uses this cover to start its last two steps.")),
         []));
 
     private static DocumentBlock Node(string id, string title, string declaration,

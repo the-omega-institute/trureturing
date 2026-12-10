@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/Replay
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/Replay
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   mirror-E: none(waiver:algebraically-proved)
    anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/SpiderCertificate.result; instance=D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/SpiderCertificate.result
    digest: Checked vertex attachments cover connected exact hosts of the three six-vertex trees. -/
@@ -407,11 +407,6 @@ private def vertexEmbedding {k n : Nat} {vertices : List Nat}
       ((vertexFormat_spec h).1 ▸ i.isLt) ((vertexFormat_spec h).1 ▸ j.isLt)
       (congrArg (@Fin.val n) hij))
 
-private theorem vertexEmbedding_val {k n : Nat} {vertices : List Nat}
-    (h : vertexFormat k n vertices = true) (i : Fin k) :
-    (vertexEmbedding h i).val = entry vertices i.val :=
-  rfl
-
 private theorem edgeBit_symm (mask u v : Nat) :
     edgeBit Nat.testBit mask u v = edgeBit Nat.testBit mask v u := by
   rcases Nat.lt_trichotomy u v with h | rfl | h
@@ -589,11 +584,9 @@ private theorem reflected_comap {k n : Nat} (G : SimpleGraph (Fin n)) (e : Fin k
 /-- The single-vertex graph is represented by the empty adjacency mask. -/
 theorem rep_cover_one (p : Pattern) : RepCover p 1 [0] := by
   intro G _ _
-  have eq : G = graphOfMask 1 0 := by
-    ext a b
-    have hab : a = b := Subsingleton.elim a b
-    subst b
-    exact ⟨fun h => (G.irrefl h).elim, fun h => ((graphOfMask 1 0).irrefl h).elim⟩
+  have eq : G = graphOfMask 1 0 :=
+    (SimpleGraph.uniqueOfSubsingleton.uniq G).trans
+      (SimpleGraph.uniqueOfSubsingleton.uniq (graphOfMask 1 0)).symm
   exact ⟨0, by decide, ⟨eq ▸ RelIso.refl G.Adj⟩⟩
 
 private theorem repCoverStep {p : Pattern} {n : Nat} {prev next : List Nat} {blocks : List (List Row)}
