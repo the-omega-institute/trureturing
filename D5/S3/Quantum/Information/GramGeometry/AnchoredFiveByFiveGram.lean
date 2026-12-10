@@ -773,4 +773,228 @@ theorem ordered_gram_anchored_rank_and_trace
 
 #print axioms ordered_gram_anchored_rank_and_trace
 
+private abbrev InputCoordinates := Fin 5 → ℝ
+
+private theorem residual_smul_left (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w : ρ → ℝ)
+    (r : ℝ) (x y : InputCoordinates) :
+    residual G w (r • x) y = r • residual G w x y := by
+  have h (u v : InputCoordinates) :
+      productVector (r • u) v = r • productVector u v := by
+    funext ij
+    simp [productVector, mul_assoc]
+  simp only [residual, alignedProduct, Matrix.mulVec_smul, h, smul_dotProduct,
+    smul_sub, smul_smul, smul_eq_mul]
+
+private theorem residual_smul_right (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w : ρ → ℝ)
+    (r : ℝ) (x y : InputCoordinates) :
+    residual G w x (r • y) = r • residual G w x y := by
+  have h (u v : InputCoordinates) :
+      productVector u (r • v) = r • productVector u v := by
+    funext ij
+    simp [productVector]
+    ring
+  simp only [residual, alignedProduct, Matrix.mulVec_smul, h, dotProduct_smul,
+    smul_sub, smul_smul, smul_eq_mul]
+
+private theorem defect_smul_first (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w : ρ → ℝ)
+    (r : ℝ) (a b c d : InputCoordinates) :
+    exteriorDefect G w (r • a) b c d = r * exteriorDefect G w a b c d := by
+  simp only [exteriorDefect, residual_smul_left, smul_dotProduct, smul_eq_mul]
+  ring
+
+private theorem defect_smul_second (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w : ρ → ℝ)
+    (r : ℝ) (a b c d : InputCoordinates) :
+    exteriorDefect G w a (r • b) c d = r * exteriorDefect G w a b c d := by
+  simp only [exteriorDefect, residual_smul_right, smul_dotProduct, smul_eq_mul]
+  ring
+
+private def defectMultilinear (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w : ρ → ℝ) :
+    MultilinearMap ℝ (fun _ : Fin 4 => InputCoordinates) ℝ where
+  toFun m := exteriorDefect G w (m 0) (m 1) (m 2) (m 3)
+  map_update_add' := by
+    intro _ m i x y
+    classical
+    have h₃ (a b c c' d : InputCoordinates) :
+        exteriorDefect G w a b (c + c') d =
+          exteriorDefect G w a b c d + exteriorDefect G w a b c' d := by
+      rw [defect_pair_exchange G w a b (c+c') d, defect_add_first,
+        ← defect_pair_exchange G w a b c d, ← defect_pair_exchange G w a b c' d]
+    have h₄ (a b c d d' : InputCoordinates) :
+        exteriorDefect G w a b c (d + d') =
+          exteriorDefect G w a b c d + exteriorDefect G w a b c d' := by
+      rw [defect_pair_exchange G w a b c (d+d'), defect_add_second,
+        ← defect_pair_exchange G w a b c d, ← defect_pair_exchange G w a b c d']
+    fin_cases i <;> simp [Function.update, Fin.ext_iff]
+    · exact defect_add_first G w ..
+    · exact defect_add_second G w ..
+    · exact h₃ ..
+    · exact h₄ ..
+  map_update_smul' := by
+    intro _ m i r x
+    classical
+    have h₃ (a b c d : InputCoordinates) :
+        exteriorDefect G w a b (r • c) d = r * exteriorDefect G w a b c d := by
+      rw [defect_pair_exchange G w a b (r • c) d, defect_smul_first,
+        ← defect_pair_exchange G w a b c d]
+    have h₄ (a b c d : InputCoordinates) :
+        exteriorDefect G w a b c (r • d) = r * exteriorDefect G w a b c d := by
+      rw [defect_pair_exchange G w a b c (r • d), defect_smul_second,
+        ← defect_pair_exchange G w a b c d]
+    fin_cases i <;> simp [Function.update, Fin.ext_iff]
+    · exact defect_smul_first G w ..
+    · exact defect_smul_second G w ..
+    · exact h₃ ..
+    · exact h₄ ..
+
+set_option maxHeartbeats 1000000 in
+private def defectAlternating
+    (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w : ρ → ℝ) (hw : w ⬝ᵥ w = 1)
+    (h : ∀ x y : Fin 5 → ℝ, let z := G *ᵥ productVector x y
+      z ⬝ᵥ z = (x ⬝ᵥ x) * (y ⬝ᵥ y))
+    (hfive : (G * Gᵀ) *ᵥ w = (5 : ℝ) • w) :
+    InputCoordinates [⋀^Fin 4]→ₗ[ℝ] ℝ where
+  toMultilinearMap := defectMultilinear G w
+  map_eq_zero_of_eq' := by
+    intro m i j he hne
+    let Q := exteriorDefect G w
+    have s (a b c d : InputCoordinates) :=
+      exterior_defect_alternates_of_covariance_five G w hw h hfive a b c d
+    have h01 (a c d : InputCoordinates) : Q a a c d = 0 := by
+      have h' : Q a a c d = -Q a a c d := (s a a c d).1
+      linarith only [h']
+    have h12 (a b d : InputCoordinates) : Q a b b d = 0 := by
+      have h' : Q a b b d = -Q a b b d := (s a b b d).2.1
+      linarith only [h']
+    have h23 (a b c : InputCoordinates) : Q a b c c = 0 := by
+      have h' : Q a b c c = -Q a b c c := (s a b c c).2.2
+      linarith only [h']
+    have h02 (a b d : InputCoordinates) : Q a b a d = 0 := by
+      have h' : Q a a b d = -Q a b a d := (s a b a d).2.1
+      rw [h01] at h'
+      linarith only [h']
+    have h03 (a b c : InputCoordinates) : Q a b c a = 0 := by
+      have h' : Q a b a c = -Q a b c a := (s a b c a).2.2
+      rw [h02] at h'
+      linarith only [h']
+    have h13 (a b c : InputCoordinates) : Q a b c b = 0 := by
+      have h' : Q a b b c = -Q a b c b := (s a b c b).2.2
+      rw [h12] at h'
+      linarith only [h']
+    change Q (m 0) (m 1) (m 2) (m 3) = 0
+    have hi : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
+    have hj : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by omega
+    rcases hi with rfl | rfl | rfl | rfl <;> rcases hj with rfl | rfl | rfl | rfl
+    all_goals
+      first | exact (hne rfl).elim
+            | rw [he]; solve | exact h01 .. | exact h02 .. | exact h03 .. |
+                exact h12 .. | exact h13 .. | exact h23 ..
+
+private theorem aligned_gram_pairing
+    (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w : ρ → ℝ) (hw : w ⬝ᵥ w = 1)
+    (h : ∀ x y : Fin 5 → ℝ, let z := G *ᵥ productVector x y
+      z ⬝ᵥ z = (x ⬝ᵥ x) * (y ⬝ᵥ y))
+    (hfive : (G * Gᵀ) *ᵥ w = (5 : ℝ) • w)
+    (a b c d : InputCoordinates) :
+    alignedProduct G w a b ⬝ᵥ alignedProduct G w c d =
+      (a ⬝ᵥ b) * (c ⬝ᵥ d) + (a ⬝ᵥ c) * (b ⬝ᵥ d) -
+      (a ⬝ᵥ d) * (b ⬝ᵥ c) - exteriorDefect G w a b c d / 2 := by
+  obtain ⟨_, hperp, _, _⟩ := alternating_residual_of_covariance_five G w hw h hfive
+  have hsplit (x y : InputCoordinates) :
+      alignedProduct G w x y = residual G w x y + (x ⬝ᵥ y) • w := by
+    exact (sub_add_cancel (alignedProduct G w x y) ((x ⬝ᵥ y) • w)).symm
+  have hperp' (x y : InputCoordinates) : residual G w x y ⬝ᵥ w = 0 := by
+    rw [dotProduct_comm, hperp]
+  rw [hsplit a b, hsplit c d]
+  simp only [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul,
+    hperp, hperp', hw, mul_one, mul_zero, add_zero, zero_add, exteriorDefect]
+  ring
+private theorem omitted_indices (T : Fin 5 → Fin 5 → Fin 5 → Fin 5 → ℝ) :
+    (fun i : Fin 5 => (-1 : ℝ) ^ (i : ℕ) *
+      T (i.succAbove 0) (i.succAbove 1) (i.succAbove 2) (i.succAbove 3)) =
+    ![T 1 2 3 4, -T 0 2 3 4, T 0 1 3 4, -T 0 1 2 4, T 0 1 2 3] := by
+  funext i
+  have hi : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by omega
+  rcases hi with rfl | rfl | rfl | rfl | rfl
+  · change (-1 : ℝ) ^ (0 : ℕ) * T 1 2 3 4 = T 1 2 3 4
+    norm_num
+  · change (-1 : ℝ) ^ (1 : ℕ) * T 0 2 3 4 = -T 0 2 3 4
+    norm_num
+  · change (-1 : ℝ) ^ (2 : ℕ) * T 0 1 3 4 = T 0 1 3 4
+    norm_num
+  · change (-1 : ℝ) ^ (3 : ℕ) * T 0 1 2 4 = -T 0 1 2 4
+    norm_num
+  · change (-1 : ℝ) ^ (4 : ℕ) * T 0 1 2 3 = T 0 1 2 3
+    norm_num
+
+private noncomputable def defectNormal
+    (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w : ρ → ℝ) (hw : w ⬝ᵥ w = 1)
+    (h : ∀ x y : Fin 5 → ℝ, let z := G *ᵥ productVector x y
+      z ⬝ᵥ z = (x ⬝ᵥ x) * (y ⬝ᵥ y))
+    (hfive : (G * Gᵀ) *ᵥ w = (5 : ℝ) • w) : InputCoordinates :=
+  fun i => (-1 : ℝ) ^ (i : ℕ) *
+    defectAlternating G w hw h hfive (fun j => (Pi.basisFun ℝ (Fin 5)) (i.succAbove j))
+
+private theorem defect_normal_has_squared_norm_four
+    (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w : ρ → ℝ) (hw : w ⬝ᵥ w = 1)
+    (h : ∀ x y : Fin 5 → ℝ, let z := G *ᵥ productVector x y
+      z ⬝ᵥ z = (x ⬝ᵥ x) * (y ⬝ᵥ y))
+    (hfive : (G * Gᵀ) *ᵥ w = (5 : ℝ) • w)
+    (hpurity : ((Gᵀ * G) * (Gᵀ * G)).trace = 89) :
+    defectNormal G w hw h hfive ⬝ᵥ defectNormal G w hw h hfive = 4 := by
+  let a := fourCoefficients (fun i j k l => exteriorDefect G w (axis i) (axis j) (axis k) (axis l))
+  have hn : defectNormal G w hw h hfive = ![a 4, -a 3, a 2, -a 1, a 0] := by
+    have hnormal (i : Fin 5) :
+        defectNormal G w hw h hfive i =
+          (-1 : ℝ) ^ (i : ℕ) * exteriorDefect G w
+            (axis (i.succAbove 0)) (axis (i.succAbove 1)) (axis (i.succAbove 2)) (axis (i.succAbove 3)) := by
+      unfold defectNormal
+      change (-1 : ℝ) ^ (i : ℕ) * exteriorDefect G w
+        (Pi.basisFun ℝ (Fin 5) (i.succAbove 0)) (Pi.basisFun ℝ (Fin 5) (i.succAbove 1))
+        (Pi.basisFun ℝ (Fin 5) (i.succAbove 2)) (Pi.basisFun ℝ (Fin 5) (i.succAbove 3)) = _
+      simp only [Pi.basisFun_apply, axis]
+    have hz := omitted_indices (fun i j k l =>
+      exteriorDefect G w (axis i) (axis j) (axis k) (axis l))
+    funext i
+    rw [hnormal, congrFun hz i]
+    rfl
+  have hentry : defectNormal G w hw h hfive ⬝ᵥ defectNormal G w hw h hfive =
+      ∑ i, a i ^ 2 := by
+    rw [hn]
+    simp [dotProduct, Fin.sum_univ_succ]
+    ring
+  rw [hentry]
+  let S := (2 : ℝ) • (1 : Matrix (Fin 10) (Fin 10) ℝ) - wedgeOperator a
+  obtain ⟨hP, _, hT⟩ := raw_gram_moments_of_five G w hw h hfive
+  change S.PosSemidef at hP
+  change ((Gᵀ * G) * (Gᵀ * G)).trace = 25 + (S * S).trace at hT
+  obtain ⟨_, _, hST⟩ := shifted_wedge a hP
+  change (S * S).trace = 40 + 6 * (Real.sqrt (∑ i, a i ^ 2))^2 at hST
+  rw [Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)] at hST
+  linarith only [hpurity, hT, hST]
+
+/-- At raw purity 89, an ordered eigenvalue-five anchor yields an orthogonal alignment
+and an alternating description of the full Gram pairing with squared normal length four. -/
+theorem ordered_gram_anchored_alternating_pairing
+    (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (v : Fin 5 × Fin 5 → ℝ)
+    (hv : v ⬝ᵥ v = 1) (heigen : (Gᵀ * G) *ᵥ v = (5 : ℝ) • v)
+    (hflat : ∀ x y : Fin 5 → ℝ, let z := G *ᵥ productVector x y
+      z ⬝ᵥ z = (x ⬝ᵥ x) * (y ⬝ᵥ y))
+    (hpurity : ((Gᵀ * G) * (Gᵀ * G)).trace = 89) :
+    ∃ (M : Matrix (Fin 5) (Fin 5) ℝ) (φ : (Fin 5 → ℝ) [⋀^Fin 4]→ₗ[ℝ] ℝ),
+      Mᵀ * M = 1 ∧
+      (let n : Fin 5 → ℝ := fun i => (-1 : ℝ) ^ (i : ℕ) *
+        φ (fun j => (Pi.basisFun ℝ (Fin 5)) (i.succAbove j))
+       n ⬝ᵥ n = 4) ∧
+      ∀ a b c d : Fin 5 → ℝ,
+        productVector (M *ᵥ a) b ⬝ᵥ ((Gᵀ * G) *ᵥ productVector (M *ᵥ c) d) =
+          (a ⬝ᵥ b) * (c ⬝ᵥ d) + (a ⬝ᵥ c) * (b ⬝ᵥ d) -
+            (a ⬝ᵥ d) * (b ⬝ᵥ c) - φ ![a, b, c, d] / 2 := by
+  obtain ⟨w, hw, hcov⟩ := unit_output_anchor_of_ordered_gram G v hv heigen
+  refine ⟨scalarSlice G w, defectAlternating G w hw hflat hcov,
+    orthogonal_slice_of_covariance_five G w hw hflat hcov,
+    defect_normal_has_squared_norm_four G w hw hflat hcov hpurity, ?_⟩
+  intro a b c d
+  rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
+  exact aligned_gram_pairing G w hw hflat hcov a b c d
+
 end D5.S3.Quantum.Information.GramGeometry.AnchoredFiveByFiveGram

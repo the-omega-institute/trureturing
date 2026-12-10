@@ -577,7 +577,7 @@ private noncomputable def changeInputCoordinates (G : Matrix κ (Fin 5 × Fin 5)
     (U V : Matrix (Fin 5) (Fin 5) ℝ) : Matrix κ (Fin 5 × Fin 5) ℝ :=
   G * (U ⊗ₖ V)
 
-private theorem dot_mulVec_mulVec {n : Type*} [Fintype n] (U : Matrix n n ℝ) (x y : n → ℝ) :
+theorem dot_mulVec_mulVec {n : Type*} [Fintype n] (U : Matrix n n ℝ) (x y : n → ℝ) :
     (U *ᵥ x) ⬝ᵥ (U *ᵥ y) = x ⬝ᵥ ((Uᵀ * U) *ᵥ y) := by
   rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
 
@@ -586,7 +586,7 @@ private theorem productVector_as_vec (x y : Fin 5 → ℝ) :
   ext ⟨i,j⟩
   exact mul_comm (x i) (y j)
 
-private theorem kronecker_productVector (U V : Matrix (Fin 5) (Fin 5) ℝ) (x y : Fin 5 → ℝ) :
+theorem kronecker_productVector (U V : Matrix (Fin 5) (Fin 5) ℝ) (x y : Fin 5 → ℝ) :
     (U ⊗ₖ V) *ᵥ productVector x y = productVector (U *ᵥ x) (V *ᵥ y) := by
   simp only [productVector_as_vec, Matrix.kronecker_mulVec_vec, Matrix.mul_vecMulVec,
     Matrix.vecMulVec_mul, Matrix.vecMul_transpose]

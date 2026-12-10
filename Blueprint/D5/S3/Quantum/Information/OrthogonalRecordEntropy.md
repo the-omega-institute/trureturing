@@ -40,6 +40,8 @@ A fixed retained block gives two spectral bounds for the negative signed error. 
 
 With a qubit memory and a fixed retained block, a pure discarded block attains the exact optimum at every feasible energy. The first discarded energy gap limits the smaller Schmidt weight. The optimizer raises that weight until the memory marginal is balanced or the energy budget is exhausted. Mixed discarded blocks can tie only when one discarded system direction is accessible and the retained joint and memory spectra are both uniform on two levels.
 
+For a rank-two retained block with pure qutrit memory and two discarded system modes, an explicit two-qubit marginal construction gives the sharp entropy error at every energy and discarded probability. The optimum comes from endpoints and roots of polynomials of degree at most three. At discarded weight at most two thirds, the first energy gap gives a closed-form transition between necessarily mixed tails and pure attainment. At discarded weight nine tenths, a mixed tail can still strictly improve on all pure tails at that transition budget.
+
 **Theorem 1.3 (The fragment carries all pointer information).**
 
 $$\operatorname{Orthogonal}\left(\rho\right) \Rightarrow \operatorname{quantumMutualInformation}\left(\operatorname{recordState}\left(p, \rho\right)\right) = \operatorname{H}\left(p\right)$$
