@@ -1,0 +1,1 @@
+{"statement_id":"sha256:7838ac6133f68a8707de727322c4d5f8d2c6084a1f345440157eb20be0955556","declarations":[{"declaration_name_key":"ns(ns(n0,14:HilbertSchmidt),29:card_mul_sq_retention_le_tsum)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
