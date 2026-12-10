@@ -356,3 +356,9 @@ An exact count of exceptional and regular boundary labels excludes 19 of the 131
 ### Rank-two flats in the nine-long case
 
 In the absence of a singleton cycle, the rank-three long-coordinate annihilator has a rank-two flat containing at least five columns. If every rank-two flat contains at most five columns, a parallel class has size four, every long word visits exactly five distinct labels, and one long word has length seven with four exceptional visits. A rank-two flat with at least three directions whose minimal circuits all come from torus classes contains at most five columns. Its fundamental circuits span a totally isotropic subspace for the wedge pairing. [Proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7588909615)
+
+### Latest singleton restrictions in the eight- and nine-long cases
+
+The low-label incidence argument forced thirteen further eight-long inventories to have a singleton cycle. Repeating the anchored compatibility check on those inventories excludes three, leaving 81 eight-long inventories. Of these, 49 require a singleton cycle, 16 require the no-singleton case, and 16 admit both possibilities. [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7589642546)
+
+For nine long disks the exceptional-visit excess is two. Matching the transferred singleton profiles leaves nine of the 124 inventories, and the anchored edge and resource checks exclude the singleton branch in eight of those nine. One inventory retains 35 candidate support representatives, comprising 134 embedded supports. The no-singleton branch is open for all 124 inventories. [Transfer, certificates, and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7589949023)
