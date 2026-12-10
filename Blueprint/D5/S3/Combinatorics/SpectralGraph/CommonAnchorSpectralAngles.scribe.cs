@@ -57,7 +57,10 @@ internal sealed class CommonAnchorSpectralAnglesDocument : IScribeDocumentDefini
                 + "S must vanish. Then C is nonzero and one of the all-one and all-two "
                 + "coefficient vectors gives b nonzero. For a single chord with s ≠ 0 the "
                 + "criterion reduces to S ≠ 0 and Cs ≠ cS. Real scaling preserves support "
-                + "and supplies the specified radius."),
+                + "and supplies the specified radius.",
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("michel-odonncha-basu-2026-common-anchor-exact-support"),
+                    ResolutionKind.Proved)),
             Node("six-vertex-contrast", "A six-cycle separating the two support conditions",
                 "six_cycle_support_contrast", DescribeRole.Theorem,
                 "In one-based indexing, add the returns 4 → 1 and 5 → 1 to the six-cycle. "
@@ -74,9 +77,11 @@ internal sealed class CommonAnchorSpectralAnglesDocument : IScribeDocumentDefini
                 + "assignment the determinant reduces to z^6 − 2z^2 − 1 and vanishes at i."))));
 
     private static DocumentBlock Node(string id, string title, string declaration,
-        DescribeRole role, string statement, string? proof = null) =>
+        DescribeRole role, string statement, string? proof = null,
+        OpenProblemResolutionClaim? resolutionClaim = null) =>
         Describe.Lean(DescribeId.Create("common-anchor-" + id), DeclarationHandle.Create(Module + declaration),
             H(title), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(MichelODonnchaBasu),
             proof is null ? Blocks(Paragraph(Text(statement))) :
-                Blocks(Paragraph(Text(statement)), Paragraph(Text(proof))), role);
+                Blocks(Paragraph(Text(statement)), Paragraph(Text(proof))), role,
+            openProblemResolutionClaim: resolutionClaim);
 }

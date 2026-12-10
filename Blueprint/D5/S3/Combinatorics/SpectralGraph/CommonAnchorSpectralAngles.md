@@ -66,6 +66,10 @@ Lean statement: `D5/S3/Combinatorics/SpectralGraph/CommonAnchorSpectralAngles.ex
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/CommonAnchorSpectralAngles.exact_spectral_angle` (`✓ std3`). ∎
 
+*Resolves.* `Problems/michel-odonncha-basu-2026-common-anchor-exact-support` (proved) by `D5/S3/Combinatorics/SpectralGraph/CommonAnchorSpectralAngles.exact_spectral_angle`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"michel-odonncha-basu-2026-common-anchor-exact-support","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/CommonAnchorSpectralAngles.exact_spectral_angle","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Jonas Michel, Fearghal O’Donncha and Biswajit Basu (2026). *Spectral-Angle Realizability in Topology-Constrained Matrix Families*. DOI: [10.48550/arXiv.2612.12926](https://doi.org/10.48550/arXiv.2612.12926). URL: <https://arxiv.org/html/2612.12926v1>.
