@@ -258,8 +258,7 @@ jobs:
           if-no-files-found: error
 
   retired-public-make:
-    name: Native Lake readout for the original two retired targets
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-native-seed-30a03b58-rolling-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-rolling-full-plan-30a03b58-tests'
     permissions:
       contents: read
       actions: read
@@ -374,14 +373,27 @@ jobs:
             --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - name: Run the public host command
         run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py"
-      - name: Compare original Lake reuse before and after the registered seed
+      - name: Restore the complete original scope through its registered rolling publication
         env:
           MISE_ACTIVATE_AGGRESSIVE: '1'
         run: python3 -I -B "$RUNNER_TEMP/retirement-observer/native_seed.py"
-      - name: Save the exact Lake diagnostic and restored file hashes
+      - name: Preserve the compiler and report selection before entering the gate
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: retired-native-lake-seed
+          name: retired-public-make-ubuntu-24.04-arm-gate-pull-request-preparation
+          path: ${{ runner.temp }}/retirement-results
+          retention-days: 14
+      - name: Execute the source checkout's public Make gate
+        env:
+          LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+          LAKE_ARTIFACT_CACHE: 'true'
+          LAKE_RESTORE_ARTIFACTS: 'true'
+        run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py" --restored-public-gate
+      - name: Retain the complete command receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: retired-public-make-ubuntu-24.04-arm-gate-pull-request
           path: ${{ runner.temp }}/retirement-results
           retention-days: 14

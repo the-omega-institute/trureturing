@@ -86,8 +86,10 @@ if sys.argv[1:] == ['--restored-public-gate']:
     assert result['tree'] == config['tree'] == git('rev-parse','HEAD^{tree}') and result['initial_clean']
     assert git('status','--porcelain') == '' and not Path('Meta/tools-release.json').exists()
     assert result['compiler_scope']['plan_sha256'] == 'b5f992aa62af4cb177f97b76c1a113e9f195d01a2f684e38a1f6e024681ae1c7'
-    products = json.loads((out/'compiler-restored.json').read_bytes())
-    assert products['action'] == 'success' and products['outputs']['.lake/build/lib/lean']['files'] > 0
+    native = json.loads((out/'native-seed.json').read_bytes())
+    command = native['commands']['registered-restore']
+    assert native['end_clean'] and native['source']==config and command['exit']==0 and '--version' not in command['argv']
+    assert all(native['commands']['after-'+name]['exit']==0 for name in native['entries'])
     inventory = [json.loads(line.removeprefix('LEAN_CACHE ')) for line in (out/'restored-inventory.log').read_text().splitlines() if line.startswith('LEAN_CACHE ')]
     assert any(r['mathlib_olean_state'] == 'warm' and r['mathlib_missing_olean_files'] == 0 for r in inventory)
     observed = run('gate',['make','gate'])

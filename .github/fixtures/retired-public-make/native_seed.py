@@ -37,9 +37,10 @@ def inspect(stage):
             if file.is_file() and not file.is_symlink():
                 record[stage+'_files'][str(file)] = {'bytes':file.stat().st_size,'sha256':sha256(file.read_bytes()).hexdigest()}
     save()
-inspect('before')
-target_file = out/'representative-targets.txt'
-target_file.write_text('\n'.join(targets)+'\n')
+target_file = out/'compiler-targets.txt'
+record['scope_sha256'] = sha256(target_file.read_bytes()).hexdigest()
+assert len(set(target_file.read_text().split())) == 20923
+assert record['scope_sha256'] == '239a10407069ee30b307dc2cb11d323b0ffde1b9be33548b7a0d8cf7933e4f33'
 def which(profile, tool):
     return Path(subprocess.check_output(['mise','-q','-C',profile,'exec','http:'+tool,'--','which',tool],text=True).strip())
 seed = which('Meta/benchmark-lake-seed','trureturing-compiler-publication')
