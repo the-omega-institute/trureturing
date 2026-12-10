@@ -1,0 +1,230 @@
+{
+  "normal": "1e9a19db06adfaf1a31438794d5b38447bb152f9",
+  "joint": "8dbaed2f8b221fa797c5452199c902338c2487d6",
+  "base": "38c49b2e1fff93dac31891d2041ece2b5b488b46",
+  "joint_base": "1c2791e0be62dbbd7e4cf2cc5edd2d09c1b4aa2d",
+  "release": {
+    "source": "74553492a095f1b94d5cf31af725e9b0439a187d",
+    "pr": 303,
+    "tag": "research-seat-attempt-v0.1.0-alpha.2.pr.303",
+    "assets": {
+      "trureturing-seat-attempt-linux-x86_64.tar.gz": "4b42425e7feda046fd51abf2fed9f16a298c6bc0660bfe8053664470898b376c",
+      "trureturing-seat-attempt-linux-aarch64.tar.gz": "7730c92637d083d5a6c3fe7dfc61ea3bc446e06aab6ab2325306360e87859d10",
+      "trureturing-seat-attempt-macos-aarch64.tar.gz": "173dab41407a840df486fefcecc700a884bd498dce7eee04a5d58983d77542c8"
+    },
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/research-seat-attempt-v0.1.0-alpha.2.pr.303",
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48539029325",
+    "setup": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48539029213",
+    "platforms": {
+      "linux-x86_64": {
+        "binary": "af20fa4eb7ec6b42d9d5b3bffb5975b146bbba150208f177cd285fdc39b33917",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48539029325/job/149125952422",
+        "artifact": 16403257692,
+        "zip_sha256": "sha256:ff913d3a28dd1390f26d60b869304ad9d253b21f46a7b5a6fae4c02b08fe884e"
+      },
+      "linux-aarch64": {
+        "binary": "29a0033d273b4873777cff75a6a21ca2a19157af475b14a96003be0d4ec242f8",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48539029325/job/149125952610",
+        "artifact": 16402382139,
+        "zip_sha256": "sha256:8f79836ba5d0d7e1cf5e1707b3b6473e1536551626713496e74b1973324ea35b"
+      },
+      "macos-aarch64": {
+        "binary": "cbeea5fe7f96ef6c6c0b21a8d50456122a297d53b2bed8397adda026c3124a48",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48539029325/job/149125952193",
+        "artifact": 16401892519,
+        "zip_sha256": "sha256:abc94fc1f5f39eaac537dd3740174fd75742728559fabcd64e76e43c0617c70f"
+      }
+    }
+  },
+  "previous": {
+    "source": "efae785357b0a8487565203328908ac6aaabdd4c",
+    "pr": 300,
+    "tag": "research-seat-attempt-v0.1.0-alpha.1.pr.300",
+    "assets": {
+      "trureturing-seat-attempt-linux-x86_64.tar.gz": "56bc9473aa7578af1d33931542e400ec4688d266688d322fad5e05524c41f8ba",
+      "trureturing-seat-attempt-linux-aarch64.tar.gz": "565e8221100d06460c27c4db9284e41b2e869b850c1c0f8958729290dc4daba6",
+      "trureturing-seat-attempt-macos-aarch64.tar.gz": "6b2138bd86f2ce104e490e6ae63e896e988af7ecdd85a2cefe23b8cc2c46b03f"
+    },
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/research-seat-attempt-v0.1.0-alpha.1.pr.300",
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48535112341",
+    "setup": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48535111715",
+    "platforms": {
+      "linux-x86_64": {
+        "binary": "131d475b468cc42d49ca031b54fcd7a8ac94f88da16d2edf8b8f5aaeb88eefef",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48535112341/job/149112295845",
+        "artifact": 16400563122,
+        "zip_sha256": "sha256:f6ea9d8a962157750edf917cf4dc5b130601113b0c47b1d49aa5b6ddda3b017d"
+      },
+      "linux-aarch64": {
+        "binary": "94c6470d1a9ba9a729d80dcb151e3e372a3e8780cc3d71b270535466935d0db6",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48535112341/job/149112295381",
+        "artifact": 16400802360,
+        "zip_sha256": "sha256:9b92cefff21d13105abcd989bfe7674a4f06afa9fd3c015145883cefb3623e6d"
+      },
+      "macos-aarch64": {
+        "binary": "5418f1521e4a95fb8b7ff1960ea1498c4e0048fa5fc946c6f346c3685d02461d",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48535112341/job/149112294715",
+        "artifact": 16400628304,
+        "zip_sha256": "sha256:2cd44a03e711ffc41d69e76bfac276c17efaea5c57096794cf9e4210202ed7bd"
+      }
+    }
+  },
+  "aggregate": {
+    "version": "v0.1.1-pr.355.380.gd289fd47fcfc",
+    "source_sha": "d289fd47fcfc7cb897c2d55def35e8c3f1491bd5",
+    "sha256": "a3c9b37ddcc1a610ab7264006b7ac227ffc773d0147fe2a947935c1732999e1c",
+    "previous_pin": "542926765c75d71196d2041ca94f157a1a358863",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/v0.1.1-pr.355.380.gd289fd47fcfc",
+    "ci": {
+      "id": 48542892051,
+      "head_sha": "d289fd47fcfc7cb897c2d55def35e8c3f1491bd5",
+      "run_attempt": 1,
+      "check_suite_id": 131224338835,
+      "conclusion": "success",
+      "html_url": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48542892051"
+    },
+    "publish": "https://github.com/the-omega-institute/trureturing-tools/actions/runs/48545114985",
+    "entry_sha256": "6aae3224760fdbe2017200e238b1e9dd575724e7e3f42605be7f2708b3ee03fc"
+  },
+  "baseline": {
+    "no-directory": {
+      "wait": [
+        0,
+        "PRESET team-rev\nNO_RESULT\nDISPATCH_EXIT=0\n",
+        ""
+      ],
+      "restart": [
+        0,
+        "resume job\nRESUME_DONE\n",
+        ""
+      ],
+      "preset": null
+    },
+    "no-regular-results": {
+      "wait": [
+        0,
+        "PRESET team-rev\nNO_RESULT\nDISPATCH_EXIT=0\n",
+        ""
+      ],
+      "restart": [
+        0,
+        "resume job\nRESUME_DONE\n",
+        ""
+      ],
+      "preset": null
+    },
+    "numeric-latest": {
+      "wait": [
+        0,
+        "PRESET team-rev\n<root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-10/result.json\nDISPATCH_EXIT=0\n",
+        ""
+      ],
+      "restart": [
+        0,
+        "resume job\npreset team-rev DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-10/result.json\nRESUME_DONE\n",
+        ""
+      ],
+      "preset": "DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-10/result.json"
+    },
+    "padded-tie": {
+      "wait": [
+        0,
+        "PRESET team-rev\n<root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-2/result.json\nDISPATCH_EXIT=0\n",
+        ""
+      ],
+      "restart": [
+        0,
+        "resume job\npreset team-rev DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-2/result.json\nRESUME_DONE\n",
+        ""
+      ],
+      "preset": "DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-2/result.json"
+    },
+    "all-zero": {
+      "wait": [
+        0,
+        "PRESET team-rev\n<root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-000/result.json\nDISPATCH_EXIT=0\n",
+        ""
+      ],
+      "restart": [
+        0,
+        "resume job\npreset team-rev DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-000/result.json\nRESUME_DONE\n",
+        ""
+      ],
+      "preset": "DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-000/result.json"
+    },
+    "unbounded": {
+      "wait": [
+        0,
+        "PRESET team-rev\n<root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-100000000000000000000000000000000000000000000000000000000000000000/result.json\nDISPATCH_EXIT=0\n",
+        ""
+      ],
+      "restart": [
+        0,
+        "resume job\npreset team-rev DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-100000000000000000000000000000000000000000000000000000000000000000/result.json\nRESUME_DONE\n",
+        ""
+      ],
+      "preset": "DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-100000000000000000000000000000000000000000000000000000000000000000/result.json"
+    },
+    "unicode-decimal": {
+      "wait": [
+        0,
+        "PRESET team-rev\n<root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-\u0968\u0967/result.json\nDISPATCH_EXIT=0\n",
+        ""
+      ],
+      "restart": [
+        0,
+        "resume job\npreset team-rev DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-\u0968\u0967/result.json\nRESUME_DONE\n",
+        ""
+      ],
+      "preset": "DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-\u0968\u0967/result.json"
+    },
+    "invalid-suffix": {
+      "wait": [
+        0,
+        "PRESET team-rev\n<root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-\uff14/result.json\nDISPATCH_EXIT=0\n",
+        ""
+      ],
+      "restart": [
+        0,
+        "resume job\npreset team-rev DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-\uff14/result.json\nRESUME_DONE\n",
+        ""
+      ],
+      "preset": "DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-\uff14/result.json"
+    },
+    "result-link": {
+      "wait": [
+        0,
+        "PRESET team-rev\n<root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-7/result.json\nDISPATCH_EXIT=0\n",
+        ""
+      ],
+      "restart": [
+        0,
+        "resume job\npreset team-rev DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-7/result.json\nRESUME_DONE\n",
+        ""
+      ],
+      "preset": "DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-7/result.json"
+    },
+    "log-priority": {
+      "wait": [
+        0,
+        "PRESET team-rev\n<root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-10/result.json\nDISPATCH_EXIT=0\n",
+        ""
+      ],
+      "restart": [
+        0,
+        "resume job\npreset team-rev DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-2/result.json\nRESUME_DONE\n",
+        ""
+      ],
+      "preset": "DONE <root>/worker runs/aaaaaaaaaaaaaaaaaaaaaaaa/attempt-2/result.json"
+    }
+  },
+  "profile_sha256": "c697a46762214598d145c0400730672a64dd4621d7d897a864f6f17d6f17765a",
+  "historical_aggregate": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "historical_profile": false,
+  "original_operator": "eb57bf0a4580c0184ee4ffdf737dfe0c19ab36a4bb8eef19665002a442fdd23f"
+}

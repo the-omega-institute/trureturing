@@ -1,0 +1,49 @@
+name: "Research result lookup qualification"
+on:
+  push:
+    branches: ["integration-ci-research-seat-result-fixed-1e9a19db06-a761295"]
+permissions:
+  contents: read
+jobs:
+  seat:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "1e9a19db06adfaf1a31438794d5b38447bb152f9"
+          path: normal
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "8dbaed2f8b221fa797c5452199c902338c2487d6"
+          path: joint
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Replay the installed waiter and restart commands and standalone result lookup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 controller/.github/fixtures/research-seat-result/cold.py normal controller/.github/fixtures/research-seat-result normal "$RUNNER_TEMP/research-seat-result/normal"
+          python3 controller/.github/fixtures/research-seat-result/cold.py joint controller/.github/fixtures/research-seat-result joint "$RUNNER_TEMP/research-seat-result/joint"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: research-seat-result-${{ matrix.runner }}
+          path: ${{ runner.temp }}/research-seat-result
+          if-no-files-found: error
