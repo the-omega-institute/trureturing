@@ -1,4 +1,4 @@
-name: Check RepositoryFileMap and RepositoryTopology on one withdrawal
+name: Test the scoped FILEMAP reader against the archived and damaged profiles
 on: workflow_dispatch
 permissions:
   contents: read
@@ -21,6 +21,12 @@ jobs:
           path: subject
           ref: 495ffc218393d05af784b2f64b007449fa79b0a9
           fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: tools-source
+          repository: the-omega-institute/trureturing-tools
+          ref: 6cfc3e7ef70865a8acbd67f76c5a9f569417865e
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:

@@ -120,62 +120,58 @@ batch = json.loads((fixture / "paired-projects.json").read_bytes())
 base = git("rev-parse", "HEAD")
 assert git("rev-parse", "HEAD^{tree}") == batch["previous_tree"]
 
-def check_projects(label):
-    counts = {}
-    for project, phases in batch["projects"].items():
-        assembly = "StrataLint." + project + ".Tests"
-        for mode, expected in phases.items():
-            folder = out / (label + "-" + project + "-" + mode)
-            args = ["make", "test-project", f"TEST_PROJECT=tools/tests/{assembly}/{assembly}.csproj"]
-            if mode == "filtered":
-                name, = [row[0] for row in expected["tests"].values()]
-                args.append("TEST_FILTER=FullyQualifiedName=" + name)
-            elif mode == "empty":
-                args.append("TEST_FILTER=FullyQualifiedName=Documented.Missing.Scenario")
-            result = subprocess.run(args, cwd=host, env=env | {"TEST_RESULTS_DIRECTORY": str(folder)},
-                                    capture_output=True, text=True, timeout=900)
-            folder.mkdir(parents=True, exist_ok=True)
-            (folder / "stdout").write_text(result.stdout)
-            (folder / "stderr").write_text(result.stderr)
-            trx, = folder.glob("invocation.*/*.trx")
-            doc = ElementTree.parse(trx)
-            owners = {r.attrib["id"]: Path(r.find("{*}TestMethod").attrib["codeBase"])
-                      for r in doc.findall(".//{*}UnitTest")}
-            tests = {}
-            failures = {}
-            for r in doc.findall(".//{*}UnitTestResult"):
-                key = r.attrib["testId"]
-                assert key not in tests and owners[key].name == assembly + ".dll"
-                assert owners[key].parent.parts[-2:] == ("project-tests", "assemblies")
-                tests[key] = [r.attrib["testName"], r.attrib["outcome"]]
-                if r.attrib["outcome"] == "Failed":
-                    failures[r.attrib["testName"]] = r.findtext(".//{*}Message")
-            markers = sorted(line for line in (result.stdout + "\n" + result.stderr).splitlines()
-                             if line.startswith(("TEST_ASSEMBLY_EVIDENCE_ACCEPTED ", "TEST_EVIDENCE_FAILED ")))
-            measured = dict(tests=tests, exit=result.returncode, failures=failures, markers=markers)
-            (folder / "observed.json").write_text(json.dumps(measured, indent=2))
-            assert measured == expected, (label, project, mode, result.returncode,
-                {k:v for k,v in tests.items() if v != expected["tests"].get(k)}, failures, markers)
-            counts[project + "/" + mode] = len(tests)
-    return counts
+from xml.etree import ElementTree
+import hashlib
 
-states = {}
-for state in ("previous", "selected", "only-topology", "only-filemap", "rollback"):
-    git("checkout", "--quiet", "--detach", base)
-    change = batch["states"][state]
-    if change["patch"]:
-        git("apply", "--index", "--", str(fixture / change["patch"]))
-        assert git("write-tree") == change["tree"]
-        git("-c", "user.name=Qualification", "-c", "user.email=qualification@localhost",
-            "commit", "--quiet", "-m", "Measure the selected registrations")
-    assert git("rev-parse", "HEAD^{tree}") == change["tree"]
-    count = measure(state, change["diagnostics"])
-    counts = check_projects(state)
-    assert not git("status", "--porcelain")
-    states[state] = {"tree": change["tree"], "count": count, "cases": counts}
-    (out / (state + "-accepted.json")).write_text(json.dumps(states[state], indent=2))
-assert all(item["cases"] == counts for item in states.values())
-(out / "accepted.json").write_text(json.dumps({
-    "arch": platform.machine(), "cases": counts, "states": states,
-    "trees": [states[state]["tree"] for state in ("previous", "selected", "rollback")],
-    **{state: states[state]["count"] for state in ("previous", "selected", "rollback")}}, indent=2))
+src=host.parent/'tools-source'
+assert git('-C',str(src),'rev-parse','HEAD')=='6cfc3e7ef70865a8acbd67f76c5a9f569417865e'
+assert git('rev-parse','HEAD^{tree}')==batch['previous_tree']
+assert not (host/'Meta/tools-release.json').exists() and not (host/'tools').exists()
+name='StrataLint.RepositoryFileMap.Tests'
+project=src/'tools/tests'/name/(name+'.csproj')
+products=out.parent/'compiled-scoped-tests'
+subprocess.run(['dotnet','build',project,'-c','Release','--artifacts-path',out.parent/'scoped-objects',
+                '-p:RestoreLockedMode=true','-p:UseAppHost=false',f'-p:OutDir={products}/','-nr:false'],cwd=src,check=True)
+testenv=env|{'TRURETURING_FILEMAP_TEST_CHECKOUT':str(host),'MISE_YES':'1'}
+scope='ScopedReportProgramsHaveCanonicalFileMapEntries'
+verifier='RegLeanVerifiersRequireTheirRegisteredImplementation'
+earlier=batch['projects']['RepositoryFileMap']['full']['tests']
+original={value[0]:value[1] for value in earlier.values()}
+def run_case(label,filtered,expected_failures):
+    dest=out/label
+    dest.mkdir()
+    args=['dotnet','vstest',products/(name+'.dll'),'--ResultsDirectory:'+str(dest),'--logger:trx;LogFileName=actual.trx']
+    if filtered:args+=['--TestCaseFilter:FullyQualifiedName~'+scope+'|FullyQualifiedName~'+verifier]
+    with (dest/'test.log').open('wb') as log:
+        result=subprocess.run(args,cwd=products,env=testenv,stdout=log,stderr=subprocess.STDOUT)
+    doc=ElementTree.parse(dest/'actual.trx')
+    rows={e.attrib['testName']:e.attrib['outcome'] for e in doc.findall('.//{*}UnitTestResult')}
+    targets={test:state for test,state in original.items() if not filtered or scope in test or verifier in test}
+    assert rows.keys()==targets.keys() and len(rows)==(5 if filtered else 50),(label,rows)
+    expected={test:('Failed' if any(all(fragment in test for fragment in parts) for parts in expected_failures) else state) for test,state in targets.items()}
+    assert rows==expected,(label,{k:(v,expected[k]) for k,v in rows.items() if v!=expected[k]})
+    assert result.returncode==int('Failed' in rows.values())
+    return dict(passed=list(rows.values()).count('Passed'),failed=sorted(k for k,v in rows.items() if v=='Failed'))
+result={'original':run_case('original',False,[])}
+registry=host/'Meta/FILEMAP.toml'
+pin=host/'.config/mise/conf.d/lean-inspector.toml'
+reg_case=(verifier,'lean-inspector')
+program_case=(scope,'tools/scripts/report/lean-report-scoped.sh')
+for label,path,transform,expected in [
+    ('absent-workspace',host/'Meta/scoped-report-workspace/mise.toml',None,[program_case,reg_case]),
+    ('inspector-transport',pin,lambda b:b.replace(b'0.1.0-alpha.1',b'0.1.0-alpha.404'),[reg_case]),
+    ('unregistered-supervisor',registry,lambda b:b''.join(l for l in b.splitlines(keepends=True) if b'pattern = "tools/scripts/report/report-supervisor.sh"' not in l),[program_case,reg_case]),
+    ('reg-without-inspector',registry,lambda b:b''.join(l.replace(b'"lean-build", "lean-inspector"',b'"lean-build"') if b'pattern = "Reg/D5/**/*.lean"' in l else l for l in b.splitlines(keepends=True)),[reg_case]),
+]:
+    saved=path.read_bytes()
+    if transform:
+        change=transform(saved)
+        assert change!=saved
+        path.write_bytes(change)
+    else:path.unlink()
+    try:result[label]=run_case(label,True,expected)
+    finally:path.write_bytes(saved)
+assert not git('status','--porcelain')
+result['restored']=run_case('restored',True,[])
+(out/'qualified.json').write_text(json.dumps(dict(source=git('-C',str(src),'rev-parse','HEAD'),tree=batch['previous_tree'],
+    assembly=hashlib.sha256((products/(name+'.dll')).read_bytes()).hexdigest(),results=result),indent=2))
