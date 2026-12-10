@@ -140,8 +140,200 @@ private theorem signed_cycle (D : Table U V G)
     exact (finRotate k).injective (pi hf)
   · intro i
     constructor
-    · simpa only [pn] using hb (a (p i))
+    · simpa only [pn, f, comp_apply] using hb (a (p i))
     · exact ha (p (finRotate k i))
+
+open Classical in
+private def matchingWeight {k : ℕ} (r : Fin k → U) (c : Fin k → V)
+    (ε : G) (u : U) (v : V) : G :=
+  ∑ i, if u = r i ∧ v = c i then ε else 0
+
+private theorem matchingWeight_eq {k : ℕ} (r : Fin k → U) (c : Fin k → V)
+    (hi : Injective r) (ε : G) (u : U) (v : V) :
+    matchingWeight r c ε u v =
+      if (u,v) ∈ univ.image (fun i => (r i,c i)) then ε else 0 := by
+  classical
+  by_cases h : (u,v) ∈ univ.image (fun i => (r i,c i))
+  · obtain ⟨i,_,he⟩ := mem_image.mp h
+    obtain ⟨hu,hv⟩ := Prod.mk.inj he
+    rw [if_pos h, matchingWeight, sum_eq_single_of_mem i (mem_univ _)]
+    · simp [hu,hv]
+    · intro j _ hji
+      have hn : ¬ (u = r j ∧ v = c j) := by
+        intro hj
+        exact hji (hi (hj.1.symm.trans hu.symm))
+      simp [hn]
+  · rw [if_neg h, matchingWeight]
+    apply sum_eq_zero
+    intro i _
+    have hn : ¬ (u = r i ∧ v = c i) := by
+      intro hi
+      exact h (mem_image.mpr ⟨i,mem_univ _,Prod.ext hi.1.symm hi.2.symm⟩)
+    simp [hn]
+
+private theorem matchingWeight_row {k : ℕ} (r : Fin k → U) (c : Fin k → V)
+    (ε : G) (u : U) :
+    ∑ v, matchingWeight r c ε u v = ∑ i, if u = r i then ε else 0 := by
+  classical
+  simp only [matchingWeight]
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro i _
+  by_cases h : u = r i <;> simp [h]
+
+private theorem matchingWeight_col {k : ℕ} (r : Fin k → U) (c : Fin k → V)
+    (ε : G) (v : V) :
+    ∑ u, matchingWeight r c ε u v = ∑ i, if v = c i then ε else 0 := by
+  classical
+  simp only [matchingWeight]
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro i _
+  by_cases h : v = c i <;> simp [h]
+
+/-- A common attained bottleneck gives one feasible, target-conformal cycle step
+and strictly reduces the number of disagreements. -/
+theorem correcting_step (E : U → V → Prop) (N X : Table U V G)
+    (hN : Feasible E N N) (hX : Feasible E N X) (hne : X ≠ N) :
+    ∃ Y : Table U V G, Feasible E N Y ∧ CycleMove E X Y ∧ Toward N X Y ∧
+      (disagreements Y N).card < (disagreements X N).card := by
+  classical
+  let D : Table U V G := fun u v => N u v - X u v
+  have hr (u : U) : ∑ v, D u v = 0 := by
+    simp only [D, sum_sub_distrib, hX.2.2.1 u, sub_self]
+  have hc (v : V) : ∑ u, D u v = 0 := by
+    simp only [D, sum_sub_distrib, hX.2.2.2 v, sub_self]
+  have hd : ∃ u v, D u v ≠ 0 := by
+    by_contra! h
+    apply hne
+    funext u v
+    exact (sub_eq_zero.mp (h u v)).symm
+  obtain ⟨c,hs⟩ := signed_cycle D hr hc hd
+  have hneg (i : Fin c.k) : N (c.row i) (c.col i) < X (c.row i) (c.col i) :=
+    sub_neg.mp (hs i).1
+  have hpos (i : Fin c.k) :
+      X (c.row i) (c.col (finRotate c.k i)) < N (c.row i) (c.col (finRotate c.k i)) :=
+    sub_pos.mp (hs i).2
+  let r : Fin c.k → G := fun i => X (c.row i) (c.col i) - N (c.row i) (c.col i)
+  let b : Fin c.k → G := fun i =>
+    N (c.row i) (c.col (finRotate c.k i)) - X (c.row i) (c.col (finRotate c.k i))
+  let S : Finset G := univ.image r ∪ univ.image b
+  have hk : 0 < c.k := lt_of_lt_of_le (by omega : 0 < 2) c.minimum
+  let i₀ : Fin c.k := ⟨0,hk⟩
+  have hS : S.Nonempty := ⟨r i₀,mem_union_left _ (mem_image.mpr ⟨i₀,mem_univ _,rfl⟩)⟩
+  let ε := S.min' hS
+  have hepos : 0 < ε := by
+    have hm := min'_mem S hS
+    rcases mem_union.mp hm with hm | hm
+    · obtain ⟨i,_,hi⟩ := mem_image.mp hm
+      rw [← hi]
+      exact sub_pos.mpr (hneg i)
+    · obtain ⟨i,_,hi⟩ := mem_image.mp hm
+      rw [← hi]
+      exact sub_pos.mpr (hpos i)
+  have her (i : Fin c.k) : ε ≤ r i :=
+    min'_le S _ (mem_union_left _ (mem_image.mpr ⟨i,mem_univ _,rfl⟩))
+  have heb (i : Fin c.k) : ε ≤ b i :=
+    min'_le S _ (mem_union_right _ (mem_image.mpr ⟨i,mem_univ _,rfl⟩))
+  have hred (u : U) (v : V) (h : (u,v) ∈ red c) :
+      N u v < X u v ∧ ε ≤ X u v - N u v := by
+    obtain ⟨i,_,hi⟩ := mem_image.mp h
+    obtain ⟨hu,hv⟩ := Prod.mk.inj hi
+    simpa only [hu,hv] using And.intro (hneg i) (her i)
+  have hblue (u : U) (v : V) (h : (u,v) ∈ blue c) :
+      X u v < N u v ∧ ε ≤ N u v - X u v := by
+    obtain ⟨i,_,hi⟩ := mem_image.mp h
+    obtain ⟨hu,hv⟩ := Prod.mk.inj hi
+    simpa only [hu,hv] using And.intro (hpos i) (heb i)
+  have hdis (u : U) (v : V) (hr : (u,v) ∈ red c) : (u,v) ∉ blue c := by
+    intro hb
+    exact (not_lt_of_ge (hred u v hr).1.le) (hblue u v hb).1
+  let R := matchingWeight c.row c.col ε
+  let B := matchingWeight c.row (fun i => c.col (finRotate c.k i)) ε
+  let Y : Table U V G := fun u v => X u v - R u v + B u v
+  have hform (u : U) (v : V) : Y u v =
+      if (u,v) ∈ red c then X u v - ε
+      else if (u,v) ∈ blue c then X u v + ε else X u v := by
+    dsimp [Y,R,B]
+    rw [matchingWeight_eq _ _ c.row_injective, matchingWeight_eq _ _ c.row_injective]
+    change X u v - (if (u,v) ∈ red c then ε else 0) +
+      (if (u,v) ∈ blue c then ε else 0) = _
+    by_cases hr : (u,v) ∈ red c
+    · simp [hr,hdis u v hr]
+    · by_cases hb : (u,v) ∈ blue c <;> simp [hr,hb]
+  have hint (u : U) (v : V) :
+      ((u,v) ∈ red c → N u v ≤ Y u v ∧ Y u v < X u v) ∧
+      ((u,v) ∈ blue c → X u v < Y u v ∧ Y u v ≤ N u v) := by
+    constructor
+    · intro hr
+      rw [hform,if_pos hr]
+      exact ⟨(le_sub_iff_add_le).mpr ((le_sub_iff_add_le').mp (hred u v hr).2),
+        sub_lt_self _ hepos⟩
+    · intro hb
+      rw [hform,if_neg (fun hr => hdis u v hr hb),if_pos hb]
+      exact ⟨lt_add_of_pos_right _ hepos,(le_sub_iff_add_le').mp (hblue u v hb).2⟩
+  have ht : Toward N X Y := by
+    intro u v
+    by_cases hr : (u,v) ∈ red c
+    · have hy := (hint u v).1 hr
+      exact ⟨fun h => False.elim ((not_lt_of_ge h) (hred u v hr).1),fun _ => ⟨hy.1,hy.2.le⟩⟩
+    · by_cases hb : (u,v) ∈ blue c
+      · have hy := (hint u v).2 hb
+        exact ⟨fun _ => ⟨hy.1.le,hy.2⟩,
+          fun h => False.elim ((not_lt_of_ge h) (hblue u v hb).1)⟩
+      · rw [hform,if_neg hr,if_neg hb]
+        exact ⟨fun h => ⟨le_rfl,h⟩,fun h => ⟨h,le_rfl⟩⟩
+  have hfix (u : U) (v : V) (h : X u v = N u v) : Y u v = N u v :=
+    le_antisymm ((ht u v).1 h.le).2 ((ht u v).2 h.ge).1
+  have hY : Feasible E N Y := by
+    refine ⟨?_,?_,?_,?_⟩
+    · intro u v
+      rcases le_total (X u v) (N u v) with h | h
+      · exact (hX.1 u v).trans ((ht u v).1 h).1
+      · exact (hN.1 u v).trans ((ht u v).2 h).1
+    · intro u v he
+      rw [hfix u v (by rw [hX.2.1 u v he,hN.2.1 u v he]),hN.2.1 u v he]
+    · intro u
+      simp only [Y,sum_add_distrib,sum_sub_distrib]
+      rw [matchingWeight_row,matchingWeight_row,sub_add_cancel,hX.2.2.1 u]
+    · intro v
+      simp only [Y,sum_add_distrib,sum_sub_distrib]
+      dsimp [R,B]
+      rw [matchingWeight_col,matchingWeight_col]
+      rw [(finRotate c.k).sum_comp (fun i => if v = c.col i then ε else 0)]
+      rw [sub_add_cancel,hX.2.2.2 v]
+  have he (u : U) (v : V) (h : X u v ≠ N u v) : E u v := by
+    by_contra he
+    exact h (by rw [hX.2.1 u v he,hN.2.1 u v he])
+  have hmove : CycleMove E X Y := by
+    refine ⟨c,ε,hepos,?_,?_,hform⟩
+    · intro i
+      exact ⟨he _ _ (ne_of_gt (hneg i)),he _ _ (ne_of_lt (hpos i))⟩
+    · intro i
+      exact (her i).trans (sub_le_self _ (hN.1 _ _))
+  have hit : ∃ u v, X u v ≠ N u v ∧ Y u v = N u v := by
+    have hm := min'_mem S hS
+    rcases mem_union.mp hm with hm | hm
+    · obtain ⟨i,_,hi⟩ := mem_image.mp hm
+      refine ⟨c.row i,c.col i,ne_of_gt (hneg i),?_⟩
+      have hr : (c.row i,c.col i) ∈ red c := mem_image.mpr ⟨i,mem_univ _,rfl⟩
+      rw [hform,if_pos hr,← hi]
+      dsimp [r]
+      exact sub_sub_cancel _ _
+    · obtain ⟨i,_,hi⟩ := mem_image.mp hm
+      refine ⟨c.row i,c.col (finRotate c.k i),ne_of_lt (hpos i),?_⟩
+      have hb : (c.row i,c.col (finRotate c.k i)) ∈ blue c :=
+        mem_image.mpr ⟨i,mem_univ _,rfl⟩
+      rw [hform,if_neg (fun hr => hdis _ _ hr hb),if_pos hb,← hi]
+      dsimp [b]
+      exact add_sub_cancel_left _ _
+  refine ⟨Y,hY,hmove,ht,card_lt_card ?_⟩
+  apply (ssubset_iff_of_subset ?_).mpr
+  · obtain ⟨u,v,hx,hy⟩ := hit
+    exact ⟨(u,v),by simp [disagreements,hx],by simp [disagreements,hy]⟩
+  · intro z hz
+    simp only [disagreements,mem_filter,mem_univ,true_and] at hz ⊢
+    exact fun h => hz (hfix _ _ h)
 
 end
 end D5.S3.Combinatorics.Transportation.SupportedWeightedCycles
