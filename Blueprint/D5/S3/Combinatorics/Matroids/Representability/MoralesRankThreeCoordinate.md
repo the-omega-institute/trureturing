@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Fifteen projective intersections force a determinant equal to 103 to vanish.
+A normalized frame, fifteen intersection constraints and a nonzero column 18 determine the nineteen columns up to nonzero scale. The additional dependence of columns 13, 15 and 18 forces characteristic 103.
 
 **Definition 1.1 (The nineteen integer points).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/Matroids/Representability/MoralesRankThreeC
 
 *Commentary.*
 
-At each step the target lies on the lines through the two prescribed pairs of earlier points. The triples consisting of one pair and the first point of the other pair are independent in both directions.
+At each step the determinants of the target column with each of the two prescribed earlier pairs vanish. The determinant formed by either pair and the first column of the other pair is nonzero. These conditions allow column 18 to be zero. Interpreting that column as a projective point requires the separate hypothesis that it is nonzero.
 
 **Theorem 1.4 (Incidences determine projective coordinates).**
 

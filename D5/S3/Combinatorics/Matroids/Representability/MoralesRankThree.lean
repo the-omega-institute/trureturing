@@ -20,26 +20,7 @@ abbrev Point := Fin 19
 
 /-- The nineteen integer columns, indexed in construction order. -/
 def columns (i : Point) : Fin 3 → ℤ :=
-  match i.val with
-  | 0 => ![1, 0, 0]
-  | 1 => ![0, 1, 0]
-  | 2 => ![0, 0, 1]
-  | 3 => ![1, 1, 1]
-  | 4 => ![0, 1, 1]
-  | 5 => ![1, 1, 0]
-  | 6 => ![1, 2, 1]
-  | 7 => ![2, 2, 1]
-  | 8 => ![2, 3, 2]
-  | 9 => ![1, 2, 2]
-  | 10 => ![0, 1, 2]
-  | 11 => ![1, 0, -1]
-  | 12 => ![1, 0, -3]
-  | 13 => ![1, 4, 2]
-  | 14 => ![13, 22, 16]
-  | 15 => ![5, 8, 5]
-  | 16 => ![10, 13, 5]
-  | 17 => ![52, 39, 15]
-  | _ => ![52, 15, 15]
+  MoralesRankThreeCoordinate.integerPoint i
 
 /-- The determinant of three columns over any commutative ring. -/
 def bracket {R : Type*} [CommRing R] (a b c : Fin 3 → R) : R :=
@@ -520,18 +501,11 @@ theorem exists_rank_three_orientable_only_char_103 :
       (∃ w : Fin 19 → (Fin 3 → ZMod 103), Represents (K := ZMod 103) M w) ∧
       (∀ (K : Type u) [Field K] (V : Type v) [AddCommGroup V] [Module K V]
         (w : Fin 19 → V), Represents (K := K) M w → ringChar K = 103) := by
-  have integerEntries :
-      ∀ (i : Fin 19) (j : Fin 3), columns i j = MoralesRankThreeCoordinate.integerPoint i j := by
-    decide
-  have sameColumns : fieldColumns = MoralesRankThreeCoordinate.point (ZMod 103) := by
-    funext i j
-    exact congrArg (fun z : ℤ => (z : ZMod 103)) (integerEntries i j)
   refine ⟨matroid, matroid_ground, matroid_rank, ⟨chi, chi_chirotope⟩,
     ⟨fieldColumns, fun I _ => matroid_indep_iff I⟩, ?_⟩
   intro K _ V _ _ w hw
   apply MoralesRankThreeCoordinate.ringChar_eq_103_of_same_independence (K := K) (v := w)
   intro I
-  rw [← sameColumns]
   have hGround : I ⊆ matroid.E := by
     rw [matroid_ground]
     exact Set.subset_univ I

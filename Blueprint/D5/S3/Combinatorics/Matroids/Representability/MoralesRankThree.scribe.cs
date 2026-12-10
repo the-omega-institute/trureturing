@@ -13,7 +13,7 @@ internal sealed class MoralesRankThreeDocument : IScribeDocumentDefinition
         H("An affirmative rank-three answer to Morales Question 5.1"),
         Blocks(
             Node("columns", "Integer columns",
-                "The nineteen integer columns use the same zero-based order and coordinates as the projective construction.",
+                "The nineteen integer columns are the representatives of the projective construction in zero-based order.",
                 DescribeRole.Definition),
             Node("chi", "Modified determinant signs",
                 "For an ordered triple of point indices, take the sign of its integer determinant, setting every "
@@ -60,8 +60,9 @@ internal sealed class MoralesRankThreeDocument : IScribeDocumentDefinition
                         + "There exists a sign function on its ordered triples satisfying every clause of "),
                         Ref(Module + ".IsRankThreeChirotope"), Text(".")),
                     Paragraph(Text("The very same M has a representation by nineteen vectors of ZMod 103³ as in "),
-                        Ref(Bridge + ".Represents"), Text(". The coordinate and orientation constructions agree at all 57 integer "
-                        + "entries, hence agree after reduction modulo 103. Independence agrees on every subset of Fin 19.")),
+                        Ref(Bridge + ".Represents"), Text(". Both constructions use "), Ref(Coordinate + ".integerPoint"),
+                        Text(" as their integer coordinates. Their reduction modulo 103 represents M, "
+                        + "so both arguments use the same independence relation on every subset of Fin 19.")),
                     Paragraph(Text("For every field K and every K-module V on an additive commutative group, every "
                         + "family w from Fin 19 to V representing M forces ringChar K = 103, by "),
                         Ref(Coordinate + ".ringChar_eq_103_of_same_independence"), Text(".")),

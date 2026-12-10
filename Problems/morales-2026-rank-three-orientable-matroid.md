@@ -36,9 +36,9 @@ The abstract of Hiraishi and Moriyama (2018) reports infinitely many orientable 
 
 ## Route
 
-The first four integer points form a projective frame. Fifteen intersections of two distinct lines force the other points up to nonzero scale. The dependent ordered triple (13,15,18) has integer determinant 103, which must vanish in every representing field. The prime-field columns give the reference matroid.
+The first four integer points form a projective frame. The fifteen intersection constraints and the nonzero last column force the other columns up to nonzero scale. The additional dependence of columns 13, 15 and 18 forces their prescribed integer determinant, 103, to vanish in every representing field. The prime-field columns give the reference matroid.
 
-Set the sign of every permutation of the exceptional triple to zero and take the integer determinant sign on every other triple. The finite support check and alternating identities prove support equality. The determinant Grassmann–Plücker identity treats unaffected relations. In an affected relation, arrange the exceptional triple in the first factor. If either remaining index belongs to it, all products vanish. Otherwise three pivot sign tests give opposite strict signs for the two surviving terms. The two coordinate families agree entrywise over the integers and over ZMod 103. Consequently both proofs concern the same matroid.
+Set the sign of every permutation of the exceptional triple to zero and take the integer determinant sign on every other triple. The finite support check and alternating identities prove support equality. The determinant Grassmann–Plücker identity treats unaffected relations. In an affected relation, arrange the exceptional triple in the first factor. If either remaining index belongs to it, all products vanish. Otherwise three pivot sign tests give opposite strict signs for the two surviving terms. Both proofs use the same integer columns and their reduction over ZMod 103, so they concern the same matroid.
 
 ## Falsifier
 
@@ -47,6 +47,8 @@ A representation of the exhibited matroid over a field of characteristic other t
 ## Evidence
 
 The existence theorem is `MoralesRankThree.exists_rank_three_orientable_only_char_103`. Its proof uses `MoralesRankThreeCoordinate.ringChar_eq_103_of_same_independence` for the characteristic obstruction. The Scribe source attaches the resolution claim to the existence theorem. [Coordinate obstruction](../D5/S3/Combinatorics/Matroids/Representability/MoralesRankThreeCoordinate.lean) · [Sign construction and existence theorem](../D5/S3/Combinatorics/Matroids/Representability/MoralesRankThree.lean) · [Scribe source](../Blueprint/D5/S3/Combinatorics/Matroids/Representability/MoralesRankThree.scribe.cs)
+
+The Reg audit is unfinished for the public theorems in both modules. The missing evidence includes enrolled determinant and sign observations, a source realization preserving the field and ambient module, and current bindings to the compiled declarations. [Audit issue #42837](https://github.com/the-omega-institute/trureturing/issues/42837)
 
 ## Triage
 

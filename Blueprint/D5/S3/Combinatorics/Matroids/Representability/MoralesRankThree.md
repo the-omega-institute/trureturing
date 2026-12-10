@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Matroids/Representability/MoralesRankThree.
 
 *Commentary.*
 
-The nineteen integer columns use the same zero-based order and coordinates as the projective construction.
+The nineteen integer columns are the representatives of the projective construction in zero-based order.
 
 **Definition 1.2 (Modified determinant signs).**
 
@@ -154,7 +154,7 @@ Lean statement: `D5/S3/Combinatorics/Matroids/Representability/MoralesRankThree.
 
 There exists a matroid M on Fin 19 with ground equal to the whole type and extended rank 3. There exists a sign function on its ordered triples satisfying every clause of `D5/S3/Combinatorics/Matroids/Representability/MoralesRankThree.IsRankThreeChirotope`.
 
-The very same M has a representation by nineteen vectors of ZMod 103³ as in `D5/S3/Combinatorics/Matroids/Spikes/MoralesMatroidBridge.Represents`. The coordinate and orientation constructions agree at all 57 integer entries, hence agree after reduction modulo 103. Independence agrees on every subset of Fin 19.
+The very same M has a representation by nineteen vectors of ZMod 103³ as in `D5/S3/Combinatorics/Matroids/Spikes/MoralesMatroidBridge.Represents`. Both constructions use `D5/S3/Combinatorics/Matroids/Representability/MoralesRankThreeCoordinate.integerPoint` as their integer coordinates. Their reduction modulo 103 represents M, so both arguments use the same independence relation on every subset of Fin 19.
 
 For every field K and every K-module V on an additive commutative group, every family w from Fin 19 to V representing M forces ringChar K = 103, by `D5/S3/Combinatorics/Matroids/Representability/MoralesRankThreeCoordinate.ringChar_eq_103_of_same_independence`.
 
@@ -175,6 +175,7 @@ This answers the second sentence of Santiago Morales, Orientable matroids repres
 - Truth anchor: `D5/S3/Combinatorics/Matroids/Representability/MoralesRankThree.matroid_indep_iff`
 - Truth anchor: `D5/S3/Combinatorics/Matroids/Representability/MoralesRankThree.matroid_rank`
 - Truth anchor: `D5/S3/Combinatorics/Matroids/Representability/MoralesRankThree.supportCertificate`
+- Truth anchor: `D5/S3/Combinatorics/Matroids/Representability/MoralesRankThreeCoordinate.integerPoint`
 - Truth anchor: `D5/S3/Combinatorics/Matroids/Representability/MoralesRankThreeCoordinate.ringChar_eq_103_of_same_independence`
 - Truth anchor: `D5/S3/Combinatorics/Matroids/Spikes/MoralesMatroidBridge.Represents`
 - Dependency: [D5/S3/Combinatorics/Matroids/Representability/MoralesRankThreeCoordinate](MoralesRankThreeCoordinate.md)
