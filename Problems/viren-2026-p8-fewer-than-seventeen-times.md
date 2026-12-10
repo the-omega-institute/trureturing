@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.2612.12347
 url: https://arxiv.org/html/2612.12347v1#S7.p3.1
 triage: theorem
 motivation_gids:
-  - D5/S3/Quantum/Walks/VirenP8/Support.result
+  - D5/S3/ConceptDynamics/CausalMoments/FiniteMomentSupportReduction.exists_momentCompression
 ---
 
 # Fewer than seventeen times for uniform average mixing on the eight-vertex path
@@ -22,6 +22,11 @@ whose average mixing matrix is $J/8$. [Viren, Section 7](https://arxiv.org/html/
 Theorem 1.1 and Appendix A supply a positive law with seventeen distinct positive
 times. A support reduction must preserve the same law across all 64 matrix entries.
 The minimum support size is a separate question. [Viren, Theorem 1.1](https://arxiv.org/html/2612.12347v1#S1.Thmtheorem1) · [Appendix A](https://arxiv.org/html/2612.12347v1#A1)
+
+For comparison, `exists_momentCompression` preserves the retained features of a
+finite rational law with at most one more profile than feature coordinates.
+The walk averages real features along a continuous curve of physical times,
+which allows a further support reduction.
 
 ## Gap
 
@@ -52,8 +57,21 @@ vertices. Here $A_{uv}$ is one exactly for consecutive vertices and zero
 otherwise. The time set is the image of positive-weight indices, and its
 weight at each time is the sum over that fiber.
 
+## Evidence
+
+`D5/S3/Quantum/Walks/VirenP8/Support.result` proves the finite-support
+statement. The exact starting system uses the seventeen Appendix A
+numerators with denominator 100. Invertibility follows from the bound
+on the preconditioned residual, and the exact solution is within 1/250
+of the approximate weight vector in supremum norm. [Appendix A, Table 6](https://arxiv.org/html/2612.12347v1#A1.T6)
+
 ## Triage
 
 The sufficiency question is a named external open question from Section 7.
 The bound leaves the minimum support size open.
 [Issue #42506](https://github.com/the-omega-institute/trureturing/issues/42506)
+
+## ASSUMED-UNVERIFIED
+
+The bounded literature check leaves priority outside the searched scope
+unverified. The exact minimum support size is outside this result.
