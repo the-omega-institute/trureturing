@@ -30,6 +30,6 @@ internal sealed class SixCellReadoutDocument : IScribeDocumentDefinition
                 H("Rational positive definite states span the normalization hyperplane"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Six rational positive definite states exhibit independent changes in the address masses. Their affine combinations give every normalized vector. The normalization identity confines all readouts and their affine combinations to that hyperplane."))),
+                Blocks(Paragraph(Text("Six specified rational positive definite trace-one states give six fixed readout vectors. Every normalized vector has unique affine weights on them. The six readouts and the full set of rational positive definite trace-one readouts have the same affine hull."))),
                 DescribeRole.Theorem))));
 }

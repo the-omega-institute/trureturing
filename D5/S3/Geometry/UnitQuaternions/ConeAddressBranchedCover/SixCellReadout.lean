@@ -192,18 +192,32 @@ private theorem density_positive (k : Slot) : (complexMap (density k)).PosDef :=
 
 
 set_option maxHeartbeats 2000000 in
-/-- The six masses of rational positive definite trace-one states affinely
-span the entire normalization hyperplane. -/
+/-- Six prescribed rational positive definite trace-one readouts give unique
+affine coordinates for the normalization hyperplane, which is also the affine
+span of all rational positive definite trace-one readouts. -/
 theorem six_masses_affine_span :
-    (affineSpan ℝ {m : Slot → ℝ | ∃ Y : Matrix Address Address ℚ,
-      (complexMap Y).PosDef ∧ Y.trace = 1 ∧ addressMass (complexMap Y) = m} :
-      Set (Slot → ℝ)) = {m | ∑ k, m k = 1} := by
+    let sample : Slot → Slot → ℝ := fun i k => expected i k
+    let readings : Set (Slot → ℝ) := {m | ∃ Y : Matrix Address Address ℚ,
+      (complexMap Y).PosDef ∧ Y.trace = 1 ∧ addressMass (complexMap Y) = m}
+    let normalized : Set (Slot → ℝ) := {m | ∑ k, m k = 1}
+    Set.range sample ⊆ readings ∧
+      (affineSpan ℝ (Set.range sample) : Set (Slot → ℝ)) = normalized ∧
+      (affineSpan ℝ readings : Set (Slot → ℝ)) = normalized ∧
+      ∀ t ∈ normalized, ∃! w : Slot → ℝ, (∑ i, w i) = 1 ∧ (∑ i, w i • sample i) = t := by
+  let sample (i : Slot) (k : Slot) : ℝ := expected i k
   let readings : Set (Slot → ℝ) := {m | ∃ Y : Matrix Address Address ℚ,
     (complexMap Y).PosDef ∧ Y.trace = 1 ∧ addressMass (complexMap Y) = m}
-  change (affineSpan ℝ readings : Set (Slot → ℝ)) = {m | ∑ k, m k = 1}
-  ext t
-  constructor
-  · intro ht
+  let normalized : Set (Slot → ℝ) := {m | ∑ k, m k = 1}
+  have members : Set.range sample ⊆ readings := by
+    have sampleTrace (k : Slot) : trace (density k) = 1 := by
+      fin_cases k <;> decide +kernel
+    have sampleValues (k t : Slot) : ratMass (density k) t = expected k t := by
+      fin_cases k <;> fin_cases t <;> decide +kernel
+    rintro x ⟨i,rfl⟩
+    refine ⟨density i,density_positive i,sampleTrace i,funext fun k => ?_⟩
+    rw [rational_mass_cast, sampleValues]
+  have hullNormalized : (affineSpan ℝ readings : Set (Slot → ℝ)) ⊆ normalized := by
+    intro t ht
     change ∑ k, t k = 1
     refine affineSpan_induction (p := fun u => ∑ k, u k = 1) ht ?_ ?_
     · rintro x ⟨Y, _, traceOne, rfl⟩
@@ -220,33 +234,43 @@ theorem six_masses_affine_span :
         Pi.sub_apply, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib]
       rw [hu, hv, hw]
       ring
-  · intro ht
-    have sampleTrace (k : Slot) : trace (density k) = 1 := by
-      fin_cases k <;> decide +kernel
-    have sampleValues (k t : Slot) : ratMass (density k) t = expected k t := by
-      fin_cases k <;> fin_cases t <;> decide +kernel
+  have coordinates : ∀ t ∈ normalized,
+      ∃! w : Slot → ℝ, (∑ i, w i) = 1 ∧ (∑ i, w i • sample i) = t := by
+    intro t ht
     change ∑ k, t k = 1 at ht
-    let sample (i : Slot) (k : Slot) : ℝ := expected i k
-    have members : Set.range sample ⊆ readings := by
-      rintro x ⟨i,rfl⟩
-      refine ⟨density i,density_positive i,sampleTrace i,funext fun k => ?_⟩
-      rw [rational_mass_cast, sampleValues]
     let totalDiag := 1 - (13/2) * (t 1 + t 3 + t 4 + t 5)
     let firstDiag := (337 * (t 0 - 7/2 * t 1 - 2 * (t 3 + t 4 + t 5)) -
       256 * totalDiag) / (81-256)
     let w : Slot → ℝ :=
       ![firstDiag, 13/2*t 1, totalDiag-firstDiag, 13/2*t 3, 13/2*t 4, 13/2*t 5]
-    have sumsW : ∑ i, w i = 1 := by
-      simp only [Fin.sum_univ_six]
+    refine ⟨w, ⟨?_, ?_⟩, ?_⟩
+    · simp only [Fin.sum_univ_six]
       norm_num [w,totalDiag]
       ring
-    have hcomb := affineCombination_mem_affineSpan sumsW sample
-    rw [Finset.affineCombination_eq_linear_combination _ _ _ sumsW] at hcomb
-    have combine : (∑ i, w i • sample i) = t := by
-      ext k
+    · ext k
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Fin.sum_univ_six] at *
       fin_cases k <;> norm_num [w, sample, expected, firstDiag, totalDiag] <;> linarith
-    rw [combine] at hcomb
-    exact affineSpan_mono ℝ members hcomb
+    · rintro v ⟨vTotal,vReads⟩
+      have atSlot (k : Slot) : (∑ i, v i * sample i k) = t k := by
+        simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using congrFun vReads k
+      have row0 := atSlot 0
+      have row1 := atSlot 1
+      have row3 := atSlot 3
+      have row4 := atSlot 4
+      have row5 := atSlot 5
+      simp only [Fin.sum_univ_six] at vTotal row0 row1 row3 row4 row5
+      norm_num [sample, expected] at row0 row1 row3 row4 row5
+      funext k
+      fin_cases k <;> norm_num [w,firstDiag,totalDiag] <;> linarith
+  have sampleSubset : normalized ⊆ (affineSpan ℝ (Set.range sample) : Set (Slot → ℝ)) := by
+    intro t ht
+    obtain ⟨w, ⟨sumWeights, combine⟩, _⟩ := coordinates t ht
+    have hcomb := affineCombination_mem_affineSpan sumWeights sample
+    rw [Finset.affineCombination_eq_linear_combination _ _ _ sumWeights, combine] at hcomb
+    exact hcomb
+  have subsetHull : (affineSpan ℝ (Set.range sample) : Set (Slot → ℝ)) ⊆ affineSpan ℝ readings :=
+    affineSpan_mono ℝ members
+  exact ⟨members, Set.Subset.antisymm (subsetHull.trans hullNormalized) sampleSubset,
+    Set.Subset.antisymm hullNormalized (sampleSubset.trans subsetHull), coordinates⟩
 
 end D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixCellReadout
