@@ -289,20 +289,6 @@ theorem forward_transfer_iff (t : ℝ) (u v : Witness.G) (γ : ℂ) :
     congr 1
     rw [_root_.mul_inv_rev, inv_mul_cancel_right, ← _root_.zpow_neg, neg_neg]
 
-/-- The opposite sign in the propagator reverses the transfer destinations. -/
-theorem inverse_transfer_iff (t : ℝ) (u v : Witness.G) (γ : ℂ) :
-    NormedSpace.exp ((Complex.I * (t : ℂ)) • hermitianAdj Witness.connections) *ᵥ
-        Pi.single u 1 = Pi.single v γ ↔
-      ∃ n : ℤ, t = (n : ℝ) * Witness.τ ∧ v = u * Witness.shift ^ n ∧ γ = 1 := by
-  rw [positiveSignWalk_eq_songWalk_neg, forward_transfer_iff]
-  constructor
-  · rintro ⟨n, hn, hv, hγ⟩
-    refine ⟨-n, ?_, hv, hγ⟩
-    rw [Int.cast_neg, neg_mul, ← hn, neg_neg]
-  · rintro ⟨n, hn, hv, hγ⟩
-    refine ⟨-n, ?_, by simpa using hv, hγ⟩
-    rw [Int.cast_neg, neg_mul, ← hn]
-
 private theorem transfers_iff (t : ℝ) (u v : Witness.G) :
     SongTransfers Witness.connections t u v ↔
       ∃ n : ℤ, t = (n : ℝ) * Witness.τ ∧ v = u * Witness.shift ^ (-n) := by

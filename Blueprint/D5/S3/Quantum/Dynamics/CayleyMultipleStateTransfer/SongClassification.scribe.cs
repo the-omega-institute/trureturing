@@ -21,9 +21,9 @@ internal sealed class SongClassificationDocument : IScribeDocumentDefinition
         H("Connected oriented Cayley realizations in Song Question 4"),
         Blocks(
             Description("contract-cayley-realizable", "CayleyRealizable", "Cayley realizability",
-                DescribeRole.Definition, "For every residue set Λ and each Lean universe, there exist a group G in that universe with " +
-                    "finite enumeration and decidable equality, a connection set S, a vertex u and real T such " +
-                    "that Realizes S u T Λ holds."),
+                DescribeRole.Definition, "For a given residue set Λ and Lean universe, CayleyRealizable(Λ) holds exactly when there " +
+                    "exist a group G in that universe with finite enumeration and decidable equality, a connection " +
+                    "set S, a vertex u and a real time T for which Realizes S u T Λ holds."),
             Paragraph(Text("Song asks in Question 4, “Which finite sets Λ ⊂ ℝ/ℤ containing zero and " +
                 "satisfying condition (iv) of Theorem 1.1 can be realized by connected regular mixed " +
                 "graphs? Which can be realized by connected oriented Cayley graphs?”")),

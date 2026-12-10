@@ -34,21 +34,7 @@ $$U(t)e_u=\gamma e_v \iff \exists n\in\mathbb{Z}, t=n\tau \land v=ug^{-n} \land 
 
 The equivalence applies to every real t, source u and destination v in G, and complex phase γ. Powers of the row shift act on columns by the inverse displacement.
 
-**Theorem 1.3 (Exact transfers for the opposite sign).**
-
-$$U(-t)e_u=\gamma e_v \iff \exists n\in\mathbb{Z}, t=n\tau \land v=ug^{n} \land \gamma=1$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongSix.inverse_transfer_iff` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Xingkun Song (2026). *Perfect state transfer on mixed graphs: complete classes and transfer times*. DOI: [10.48550/arXiv.2610.08333](https://doi.org/10.48550/arXiv.2610.08333). URL: <https://arxiv.org/abs/2610.08333v1>.
-
-*Commentary.*
-
-The equivalence applies to every real t, all u,v in G and every complex γ. The propagator is exp(itH) = U(−t).
-
-**Theorem 1.4 (Least positive global return).**
+**Theorem 1.3 (Least positive global return).**
 
 $$T=6\tau=\frac{\pi}{\sqrt{3}}$$
 
@@ -62,7 +48,7 @@ $$T=6\tau=\frac{\pi}{\sqrt{3}}$$
 
 T is the least real t > 0 with exp(tA) equal to the identity. The order-six shift returns exactly at indices divisible by six.
 
-**Theorem 1.5 (Realization from every vertex).**
+**Theorem 1.4 (Realization from every vertex).**
 
 $$\Lambda=\frac{1}{6}\mathbb{Z}/\mathbb{Z}$$
 
@@ -80,7 +66,6 @@ At every vertex u, the connected graph with oriented connections C has distinct 
 
 - Truth anchor: `D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongSix.connected_oriented_cayley_six_grid`
 - Truth anchor: `D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongSix.forward_transfer_iff`
-- Truth anchor: `D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongSix.inverse_transfer_iff`
 - Truth anchor: `D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongSix.least_global_period`
 - Truth anchor: `D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongSix.period`
 - Dependency: [D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongQuestion4](SongQuestion4.md)

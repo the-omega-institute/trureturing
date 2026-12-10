@@ -59,24 +59,6 @@ private theorem cos_sub_congr {x x' y y' : ℝ}
     ring
   rw [he, Real.cos_add_int_mul_two_pi]
 
-theorem cosineCondition_iff_Ico (Λ : Set TimeCircle) :
-    cosineCondition Λ ↔
-      ∀ x ∈ Set.Ico (0 : ℝ) 1, ∀ y ∈ Set.Ico (0 : ℝ) 1,
-        (x : TimeCircle) ∈ Λ → (y : TimeCircle) ∈ Λ →
-          ∃ q : ℚ, Real.cos (2 * Real.pi * (x - y)) = (q : ℝ) := by
-  constructor
-  · intro h x hx y hy hxΛ hyΛ
-    exact h x y hxΛ hyΛ
-  · intro h x y hx hy
-    let _ : Fact (0 < (1 : ℝ)) := ⟨by norm_num⟩
-    let x' := AddCircle.equivIco (1 : ℝ) 0 (x : TimeCircle)
-    let y' := AddCircle.equivIco (1 : ℝ) 0 (y : TimeCircle)
-    have hx' : ((x' : ℝ) : TimeCircle) = (x : TimeCircle) := AddCircle.coe_equivIco
-    have hy' : ((y' : ℝ) : TimeCircle) = (y : TimeCircle) := AddCircle.coe_equivIco
-    obtain ⟨q, hq⟩ := h x' (by simpa using x'.property) y' (by simpa using y'.property)
-      (hx' ▸ hx) (hy' ▸ hy)
-    exact ⟨q, (cos_sub_congr hx' hy').symm.trans hq⟩
-
 theorem grid_card {h : ℕ} (hh : 0 < h) : Nat.card (grid h) = h := by
   rw [grid, Nat.card_zmultiples]
   exact AddCircle.addOrderOf_period_div (p := (1 : ℝ)) hh
@@ -301,17 +283,6 @@ private theorem transfer_column_iff (S : Set G) (t : ℝ) (u v : G) (γ : ℝ) :
 noncomputable def hermitianAdj (S : Set G) : Matrix G G ℂ :=
   Complex.I • (skewAdj S).map Complex.ofReal
 
-omit [Fintype G] [DecidableEq G] in
-theorem hermitianAdj_isHermitian (S : Set G) : (hermitianAdj S).IsHermitian := by
-  classical
-  unfold Matrix.IsHermitian
-  ext x y
-  have hA : skewAdj S y x = -skewAdj S x y := by
-    unfold skewAdj
-    simp only [Matrix.of_apply]
-    ring
-  simp [hermitianAdj, Matrix.conjTranspose_apply, Matrix.smul_apply, hA]
-
 /-- The paper uses exp(-itH), so its real matrix is exp(tA). -/
 noncomputable def songWalk (S : Set G) (t : ℝ) : Matrix G G ℂ :=
   exp ((-Complex.I * (t : ℂ)) • hermitianAdj S)
@@ -384,21 +355,6 @@ theorem songTransfers_iff_walk_eq (S : Set G) (t : ℝ) (u v : G) :
 theorem song_return_iff_global (S : Set G) (t : ℝ) (u : G) :
     SongTransfers S t u u ↔ walk S t = 1 := by
   rw [songTransfers_iff_walk_eq, inv_mul_cancel, rowShift_one]
-
-theorem song_globalPhase_iff (S : Set G) (t : ℝ) (γ : ℂ) :
-    songWalk S t = γ • (1 : Matrix G G ℂ) ↔ γ = 1 ∧ walk S t = 1 := by
-  constructor
-  · intro h
-    have hcol : songWalk S t *ᵥ Pi.single (1 : G) 1 = Pi.single (1 : G) γ := by
-      rw [h, Matrix.smul_mulVec, Matrix.one_mulVec]
-      ext x
-      by_cases hx : x = 1 <;> simp [hx]
-    obtain ⟨hγ, _⟩ := (song_transfer_column_iff S t 1 1 γ).mp hcol
-    have hret : SongTransfers S t (1 : G) 1 := ⟨γ, by simp [hγ], hcol⟩
-    exact ⟨hγ, (song_return_iff_global S t 1).mp hret⟩
-  · rintro ⟨rfl, ht⟩
-    rw [one_smul, songWalk_eq_map, ht]
-    exact (Complex.ofRealHom.mapMatrix : Matrix G G ℝ →+* Matrix G G ℂ).map_one
 
 /-- Times at which the walk transfers from any specified source to some vertex. -/
 def transferTimes (S : Set G) : AddSubgroup ℝ where
@@ -569,32 +525,6 @@ private theorem normalizedTimes_necessity {S : Set G} {T : ℝ}
 vector with nonzero coordinate at that vertex. -/
 def eigenvalueSupport (S : Set G) (u : G) : Set ℝ :=
   {θ | ∃ v : G → ℂ, hermitianAdj S *ᵥ v = (θ : ℂ) • v ∧ v u ≠ 0}
-
-theorem mem_eigenvalueSupport_iff_projection (S : Set G) (u : G) (θ : ℝ) :
-    θ ∈ eigenvalueSupport S u ↔
-      Submodule.orthogonalProjectionOnto
-        (Module.End.eigenspace (Matrix.toEuclideanLin (hermitianAdj S)) (θ : ℂ))
-        (EuclideanSpace.single u 1) ≠ 0 := by
-  classical
-  let K := Module.End.eigenspace (Matrix.toEuclideanLin (hermitianAdj S)) (θ : ℂ)
-  change (∃ v : G → ℂ, hermitianAdj S *ᵥ v = (θ : ℂ) • v ∧ v u ≠ 0) ↔
-    K.orthogonalProjectionOnto (EuclideanSpace.single u 1) ≠ 0
-  rw [ne_eq, Submodule.orthogonalProjectionOnto_eq_zero_iff, Submodule.mem_orthogonal']
-  simp only [EuclideanSpace.inner_single_left, map_one, one_mul, not_forall]
-  have hmem (v : EuclideanSpace ℂ G) :
-      v ∈ K ↔ hermitianAdj S *ᵥ (⇑v : G → ℂ) = (θ : ℂ) • (⇑v : G → ℂ) := by
-    change v ∈ Module.End.eigenspace _ _ ↔ _
-    rw [Module.End.mem_eigenspace_iff]
-    constructor
-    · intro h
-      exact congrArg (WithLp.ofLp : EuclideanSpace ℂ G → G → ℂ) h
-    · intro h
-      exact WithLp.ofLp_injective 2 h
-  constructor
-  · rintro ⟨v, hv, hu⟩
-    exact ⟨WithLp.toLp 2 v, (hmem _).mpr hv, hu⟩
-  · rintro ⟨v, hv, hu⟩
-    exact ⟨⇑v, (hmem _).mp hv, hu⟩
 
 /-- A vertex is nonstationary when its eigenvalue support has at least two elements. -/
 def Nonstationary (S : Set G) (u : G) : Prop :=

@@ -45,10 +45,6 @@ internal sealed class SongSixDocument : IScribeDocumentDefinition
                 Transfer(F.Id("t"), Seq(Minus, F.Id("n"))),
                 "The equivalence applies to every real t, source u and destination v in G, and complex phase γ. " +
                 "Powers of the row shift act on columns by the inverse displacement."),
-            Theorem("inverse-transfer", "inverse_transfer_iff", "Exact transfers for the opposite sign",
-                Transfer(Seq(Minus, F.Id("t")), F.Id("n")),
-                "The equivalence applies to every real t, all u,v in G and every complex γ. " +
-                "The propagator is exp(itH) = U(−t)."),
             Theorem("least-period", "least_global_period", "Least positive global return",
                 Seq(F.Id("T"), Eq, D(6), Tau, Eq, Frac, Grp(Pi), Grp(Sqrt, Grp(D(3)))),
                 "T is the least real t > 0 with exp(tA) equal to the identity. " +

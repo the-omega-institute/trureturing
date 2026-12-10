@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongClassifi
 
 *Commentary.*
 
-For every residue set Λ and each Lean universe, there exist a group G in that universe with finite enumeration and decidable equality, a connection set S, a vertex u and real T such that Realizes S u T Λ holds.
+For a given residue set Λ and Lean universe, CayleyRealizable(Λ) holds exactly when there exist a group G in that universe with finite enumeration and decidable equality, a connection set S, a vertex u and a real time T for which Realizes S u T Λ holds.
 
 Song asks in Question 4, “Which finite sets Λ ⊂ ℝ/ℤ containing zero and satisfying condition (iv) of Theorem 1.1 can be realized by connected regular mixed graphs? Which can be realized by connected oriented Cayley graphs?”
 
