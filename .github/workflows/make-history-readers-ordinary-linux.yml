@@ -89,6 +89,18 @@ jobs:
         MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
           /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
     - run: command -v zstd || { test "$RUNNER_OS" = macOS && brew install zstd; }
+    - name: Verify the Linux preparation artifact
+      run: |
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16394239395" | jq -e '.id == 16394239395 and .workflow_run.id == 48456792095 and .workflow_run.head_sha == "108c42f46e971d95cf2d0940966d23059c92f4f8" and .expired == false and .digest == "sha256:cb96702158e94c114234ea1a4ec48040dd657c6b77391ae56088643b58d9f3a7"'
+    - name: Download candidate report triplets from the previous Linux checkout
+      uses: actions/download-artifact@v8
+      with:
+        artifact-ids: 16394239395
+        run-id: 48456792095
+        github-token: "${{ github.token }}"
+        path: "${{ runner.temp }}/verified-fixed-reports"
+        merge-multiple: true
+        digest-mismatch: error
     - name: Prepare the report batch on this checkout
       run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
     - uses: actions/upload-artifact@v6
