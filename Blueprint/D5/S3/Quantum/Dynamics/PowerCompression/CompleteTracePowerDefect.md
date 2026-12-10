@@ -14,11 +14,15 @@ $$\begin{gathered}\forall H: \operatorname{Type}, [\operatorname{NormedAddCommGr
 
 *Commentary.*
 
-Let B = PSP be the compressed contraction and C = (1 - P)SP be the crossing from the range of P to its orthogonal complement. The final factor P in the compressed power makes the defect vanish at order zero. For positive orders, BP = B implies that this final factor can be dropped.
+Let B = PSP and C = (1 - P)SP. The orthogonal projection P is idempotent, self-adjoint, and has norm at most one. Its idempotence makes P the identity on the corner at order zero and gives BP = B, so the last P in the compressed power can be dropped at positive orders. The projection 1 - P is onto the orthogonal complement. Because P and S are self-adjoint, the return crossing PS(1 - P) equals the adjoint of C.
 
-Let T at order n be the adjoint of C followed on its right by the nth power of S and the projection P. Its next term is T multiplied on the right by B plus the product of the adjoint of C, the nth power of S, and C. The last product has trace norm at most the squared Hilbert-Schmidt norm of C by the trace-ideal product inequality and contractivity. Since T starts at zero, its trace norm grows at most linearly.
+Without self-adjointness of S the bound can fail even on a two-dimensional complex space. Take P = diag(1, 0) and let S have rows (0, 1) and (e, 0) with 0 < e < 1. Then S has norm one, B = 0, and the order-two defect is eP. Its trace norm is e, while the squared Hilbert-Schmidt norm of C is e². This matrix calculation is uncompiled.
 
-The next power defect is the current defect multiplied on the left by B plus T at the current order. The trace-ideal inequality bounds the first term by the current defect's trace norm. Summing the linear bounds for T gives the binomial coefficient.
+Let T at order n be the adjoint of C followed on its right by the nth power of S and the projection P. Its next term is T multiplied on the right by B plus the product of the adjoint of C, the nth power of S, and C. Contractivity of S keeps every power of S and the compression B at norm at most one. The Hilbert-Schmidt hypothesis makes the basis square sum for C finite and gives its adjoint the same Hilbert-Schmidt norm. The product of the adjoint of C with the power of S is Hilbert-Schmidt with norm at most that of C. Multiplying by C therefore gives a trace-class term with trace norm at most the squared Hilbert-Schmidt norm of C. Since T starts at zero, its trace norm grows at most linearly.
+
+The next power defect is the current defect multiplied on the left by B plus T at the current order. Multiplication by B on either side preserves trace class and does not increase the trace norm. Summing the linear bounds for T gives the binomial coefficient.
+
+The proof uses the adjoint and trace-ideal results for complete complex inner-product spaces, with the crossing measured by a Hilbert-basis sum. These results apply in arbitrary dimension, so the bound also controls the error at a fixed power when the ambient space is infinite-dimensional.
 
 ## References
 
