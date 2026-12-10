@@ -218,3 +218,7 @@ At complementary double rank five with double kernel the exterior square of the 
 ## Exclusion of G685
 
 The two signed cap exchanges for G685 in the rational seven-extension rank-two flat-five branch give domains of 150 and 8,312 states. Under simultaneous ordinary relabeling, the first domain has 27 representatives. All 224,424 comparisons reject by the period cut, the eight-label restriction tests, or the rational torus-period equations. This excludes G685 at complementary double rank five with double kernel the exterior square of the detecting plane. [Proof, independent audit, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7571002582)
+
+### G660, G664, and G685 at complementary double rank six
+
+The exclusions also hold at complementary double rank six. Intrinsic eight-label injectivity uses only the dimension bound on the double kernel. The signed cap evaluation line has radical the detecting plane, so its two cocycles are exact on each copied torus. When a copied seven-torus uses the exchanged endpoint, the common six-label graph aligns the potentials and an actual source triangle makes the remaining edge exact. This contradicts eight-label injectivity. The comparison using just the source equations, eight-label tests, and rational torus periods rejects all 305,888 pairs across the three graphs. [Proof, independent audit, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7571114155)
