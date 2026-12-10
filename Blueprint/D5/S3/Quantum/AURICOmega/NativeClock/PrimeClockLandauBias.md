@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.octan
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.octantShutter_reflect` (`✓ std3`). ∎
 
-*Citation.* The Omega Institute (2026). *Omega Unification, first-order Landau bias of bilateral trigram measurements*. URL: <https://github.com/the-omega-institute/trureturing-experiments/blob/4174af4fc38cb200b4ac02b9e2bacf8f67a0695a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/landau-query-modes.md?plain=1#L2-L19>.
+*Citation.* The Omega Institute (2026). *Omega Unification, first-order Landau bias of bilateral trigram measurements*. URL: <https://github.com/the-omega-institute/trureturing-experiments/blob/4174af4fc38cb200b4ac02b9e2bacf8f67a0695a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/landau-query-modes.md?plain=1#L2-L25>.
 
 *Commentary.*
 
@@ -22,11 +22,11 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.joint
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.joint_ordered_correction` (`✓ std3`). ∎
 
-*Citation.* The Omega Institute (2026). *Omega Unification, first-order Landau bias of bilateral trigram measurements*. URL: <https://github.com/the-omega-institute/trureturing-experiments/blob/4174af4fc38cb200b4ac02b9e2bacf8f67a0695a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/landau-query-modes.md?plain=1#L2-L19>.
+*Citation.* The Omega Institute (2026). *Omega Unification, first-order Landau bias of bilateral trigram measurements*. URL: <https://github.com/the-omega-institute/trureturing-experiments/blob/4174af4fc38cb200b4ac02b9e2bacf8f67a0695a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/landau-query-modes.md?plain=1#L2-L25>.
 
 *Commentary.*
 
-Take the height limit with multiplicity at each fixed smoothing order. Taking the smoothing limit next kills mixed modes and evaluates each marginal through its Poisson mean.
+The frozen riemannHypothesis declaration supplies the critical-line step in the fixed-base phase limit. Take the height limit with multiplicity at each fixed smoothing order. Taking the smoothing limit next kills mixed modes and evaluates each marginal through its Poisson mean.
 
 **Theorem 1.3 (Six ordinary visible biases at bases two and three).**
 
@@ -34,11 +34,11 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.twoCl
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.twoClock_classification` (`✓ std3`). ∎
 
-*Citation.* The Omega Institute (2026). *Omega Unification, first-order Landau bias of bilateral trigram measurements*. URL: <https://github.com/the-omega-institute/trureturing-experiments/blob/4174af4fc38cb200b4ac02b9e2bacf8f67a0695a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/landau-query-modes.md?plain=1#L2-L19>.
+*Citation.* The Omega Institute (2026). *Omega Unification, first-order Landau bias of bilateral trigram measurements*. URL: <https://github.com/the-omega-institute/trureturing-experiments/blob/4174af4fc38cb200b4ac02b9e2bacf8f67a0695a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/landau-query-modes.md?plain=1#L2-L25>.
 
 *Commentary.*
 
-Only the three nonconstant even Walsh masks on each margin have a nonzero ordered correction. All six are negative and occur as coordinates of the ordinary one-call Choi matrix.
+Among the 63 nonconstant mask pairs, the three even Walsh masks on each margin give the six nonzero ordered corrections. The analytic Poisson integrals determine their signs. All six are negative and occur as coordinates of the ordinary one-call Choi matrix.
 
 **Theorem 1.4 (The exact coefficient at base three and mask three).**
 
@@ -46,7 +46,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.base_
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.base_three_mask_three` (`✓ std3`). ∎
 
-*Citation.* The Omega Institute (2026). *Omega Unification, first-order Landau bias of bilateral trigram measurements*. URL: <https://github.com/the-omega-institute/trureturing-experiments/blob/4174af4fc38cb200b4ac02b9e2bacf8f67a0695a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/landau-query-modes.md?plain=1#L2-L19>.
+*Citation.* The Omega Institute (2026). *Omega Unification, first-order Landau bias of bilateral trigram measurements*. URL: <https://github.com/the-omega-institute/trureturing-experiments/blob/4174af4fc38cb200b4ac02b9e2bacf8f67a0695a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/landau-query-modes.md?plain=1#L2-L25>.
 
 *Commentary.*
 
