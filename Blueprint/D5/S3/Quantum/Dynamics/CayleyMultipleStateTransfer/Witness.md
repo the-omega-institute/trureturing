@@ -28,7 +28,7 @@ The row shift sends the column at x to xg⁻¹, giving all the transfers by the 
 
 **Theorem 1.2 (Affirmative answer to Jiang–Liu–Wang §7(ii)).**
 
-$$\begin{aligned}\exists G \text{finite nonabelian group}, C \subseteq G, W \subseteq G,\\\operatorname{Disjoint}(C,C^{-1}), |W|>4,\\A_{x,y}=\mathbf{1}_{C}(x^{-1}y)-\mathbf{1}_{C}(y^{-1}x),\\\forall u,v \in W, u\neq v \Rightarrow \exists t>0, \exp(tA)e_{u}=\pm e_{v}\end{aligned}$$
+$$\begin{aligned}&\exists G \text{finite nonabelian group}, C \subseteq G, W \subseteq G, A \in \mathbb{R}^{G \times G}:\\&\quad(\operatorname{Disjoint}(C,C^{-1}) \land |W|>4\\&\quad\quad\land (\forall x,y \in G, A_{x,y}=\mathbf{1}_{C}(x^{-1}y)-\mathbf{1}_{C}(y^{-1}x))\\&\quad\quad\land (\forall u,v \in W, u\neq v \Rightarrow (\exists t \in \mathbb{R}, (t>0 \land \exp(tA)e_{u}=\pm e_{v}))))\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/Witness.result` (`✓ std3`). ∎
 

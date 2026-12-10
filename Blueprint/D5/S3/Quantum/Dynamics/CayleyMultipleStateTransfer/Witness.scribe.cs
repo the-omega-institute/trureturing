@@ -61,16 +61,22 @@ internal sealed class WitnessDocument : IScribeDocumentDefinition
         []));
 
     private static Formula SourceClaim() => new Formula.Aligned([
-        Seq(Exists, Sp, F.Id("G"), Sp, F.Text, Grp(F.Id("finite"), Sp, F.Id("nonabelian"), Sp, F.Id("group")), Comma, Sp,
-            F.Id("C"), Sp, Subseteq, Sp, F.Id("G"), Comma, Sp, F.Id("W"), Sp, Subseteq, Sp, F.Id("G"), Comma),
-        Seq(Operatorname, Grp(F.Id("Disjoint")), Open, F.Id("C"), Comma, F.Id("C"), Caret, Grp(Minus, D(1)),
-            Close, Comma, Sp, Bar, F.Id("W"), Bar, Gt, D(4), Comma),
-        Seq(F.Id("A"), Underscore, Grp(F.Id("x"), Comma, F.Id("y")), Eq,
-            Indicator("x", "y"), Minus, Indicator("y", "x"), Comma),
-        Seq(Forall, Sp, F.Id("u"), Comma, F.Id("v"), Sp, InMacro, Sp, F.Id("W"), Comma, Sp,
-            F.Id("u"), Neq, Sp, F.Id("v"), Sp, Rightarrow, Sp, Exists, Sp, F.Id("t"), Gt, D(0), Comma, Sp,
+        Seq(Amp, Exists, Sp, F.Id("G"), Sp, F.Text, Grp(F.Id("finite"), Sp, F.Id("nonabelian"), Sp, F.Id("group")),
+            Comma, Sp, F.Id("C"), Sp, Subseteq, Sp, F.Id("G"), Comma, Sp,
+            F.Id("W"), Sp, Subseteq, Sp, F.Id("G"), Comma, Sp, F.Id("A"), Sp, InMacro, Sp,
+            Mathbb, Grp(F.Id("R")), Caret, Grp(F.Id("G"), Sp, Times, Sp, F.Id("G")), Colon),
+        Seq(Amp, Quad, Open, Operatorname, Grp(F.Id("Disjoint")), Open,
+            F.Id("C"), Comma, F.Id("C"), Caret, Grp(Minus, D(1)), Close, Sp,
+            Land, Sp, Bar, F.Id("W"), Bar, Gt, D(4)),
+        Seq(Amp, Quad, Quad, Land, Sp, Open, Forall, Sp, F.Id("x"), Comma, F.Id("y"), Sp, InMacro, Sp,
+            F.Id("G"), Comma, Sp, F.Id("A"), Underscore, Grp(F.Id("x"), Comma, F.Id("y")), Eq,
+            Indicator("x", "y"), Minus, Indicator("y", "x"), Close),
+        Seq(Amp, Quad, Quad, Land, Sp, Open, Forall, Sp, F.Id("u"), Comma, F.Id("v"), Sp, InMacro, Sp,
+            F.Id("W"), Comma, Sp, F.Id("u"), Neq, Sp, F.Id("v"), Sp, Rightarrow, Sp,
+            Open, Exists, Sp, F.Id("t"), Sp, InMacro, Sp, Mathbb, Grp(F.Id("R")), Comma, Sp,
+            Open, F.Id("t"), Gt, D(0), Sp, Land, Sp,
             Exp, Open, F.Id("t"), F.Id("A"), Close, F.Id("e"), Underscore, Grp(F.Id("u")), Eq,
-            Pm, Sp, F.Id("e"), Underscore, Grp(F.Id("v")))
+            Pm, Sp, F.Id("e"), Underscore, Grp(F.Id("v")), Close, Close, Close, Close)
     ]);
 
     private static Formula Indicator(string from, string to) => Seq(
