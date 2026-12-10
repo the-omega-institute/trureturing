@@ -14,27 +14,11 @@ internal sealed class ParallelOperatorProductsDocument : IScribeDocumentDefiniti
         H("Parallel address operators in eight orbit coordinates"),
         Blocks(
             Describe.Lean(
-                DescribeId.Create("unique-eight-orbit-coordinates"),
-                DeclarationHandle.Create(Owner + ".unique_assembled_parallel"),
-                H("Unique equal- and unequal-corner coefficients"),
+                DescribeId.Create("parallel-address-basis-and-multiplication"),
+                DeclarationHandle.Create(Owner + ".orbit_basis_with_multiplication"),
+                H("The eight literal orbit sums and their multiplication"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("Every globally fixed operator has one pair of two-by-two rational side matrices. The first multiplies the corner identity and the second multiplies the corner-change matrix."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("corner-change-matrix-square"),
-                DeclarationHandle.Create(Owner + ".corner_change_square"),
-                H("Square of the corner-change matrix"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("Two changes of corner have three choices of intermediate corner when the endpoints coincide and two when they differ."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("parallel-operator-coordinate-product"),
-                DeclarationHandle.Create(Owner + ".assembled_mul"),
-                H("Parallel operator multiplication in orbit coordinates"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("Multiplying the ordered side matrices and using the corner-change square computes the equal- and unequal-corner coefficients of every product."))),
+                Blocks(Paragraph(Text("The eight tensor products of side matrix units with the corner identity or the corner-change matrix form a basis. The multiplication coefficients of any two parallel operators are the ordinary products of their side blocks, with coefficients three and two from the corner-change square."))),
                 DescribeRole.Theorem))));
 }
