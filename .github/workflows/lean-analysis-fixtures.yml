@@ -1,4 +1,4 @@
-name: Verify readers on the worktree cache script retirement candidate
+name: Verify readers on the managed build script retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
