@@ -416,3 +416,13 @@ If each long boundary visits at least three distinct exceptional labels, the tot
 ### Further eight-long certificate checks
 
 Four checked certificates exclude all surviving shapes of inventories 119, 139, 143, and 216. The necessary incidence model uses the exact single-disk profiles, simultaneous regular pairs, and deletion-space ranks. Each replay reaches the empty clause by reverse unit propagation. Sixteen eight-long inventories remain. [Shape domains and certificate receipts](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7595286721)
+
+### Closure of the eight-long no-singleton branch
+
+In the connected rank-eleven case with zero exceptional splits, the eight-long branch without a singleton cycle has no remaining inventory. The complete run checks 26 inventories with 99 parallel-class shapes. The last sixteen inventories account for 74 of those shapes. The final exceptional-label census has 9,318 matrices across 42 distinct domains. Independent review reproduced its coverage, and reverse unit propagation verified each exclusion. Inventory 252 was excluded separately by the split regular partner count. [Proof and replay receipts](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7596232206)
+
+### Regular links in the nine-long case
+
+The graph of duplicated ordinary regular pairs is a matching when each long meets at least three distinct exceptional labels. A repeated regular visit uses the only proportional pair of corners in its link, so no duplicated pair meets that label. Counting regular pairs excludes inventories 61 and 68. The edge-disjoint companion argument and fifteen checked regular-incidence certificates exclude 59, 60, and 67. The frontier has 28 inventories. Three of those inventories, 66, 81, and 88, also lose the branch in which a long meets two distinct exceptional labels.
+
+When all longs meet at least three distinct exceptional labels, the regular links exclude the geometry with a five-column parallel class and two independent pairs. They also exclude both direct sums of a four-column class with a rank-two five-column configuration whose largest class has size two. In the two-pair case, two signed coface equations force the common short coordinate into a summand where it cannot annihilate the four required exceptional deletion planes. [Proof, independent review, and certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7596265213)
