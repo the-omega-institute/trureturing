@@ -18,11 +18,11 @@ and colour output. The last three belong to the caller. -/
 def bank (xs cs saved out : Word) (r : Registers 6) : Registers 6 :=
   ![xs,cs,saved,out,r 4,r 5,r 6]
 
-private theorem set_file (x c s o w : Word) (r : Registers 6) :
+theorem set_file (x c s o w : Word) (r : Registers 6) :
     set (bank x c s o r) 0 w=bank w c s o r := by funext i; fin_cases i <;> rfl
-private theorem set_cert (x c s o w : Word) (r : Registers 6) :
+theorem set_cert (x c s o w : Word) (r : Registers 6) :
     set (bank x c s o r) 1 w=bank x w s o r := by funext i; fin_cases i <;> rfl
-private theorem set_saved (x c s o w : Word) (r : Registers 6) :
+theorem set_saved (x c s o w : Word) (r : Registers 6) :
     set (bank x c s o r) 2 w=bank x c w o r := by funext i; fin_cases i <;> rfl
 private theorem set_output (x c s o w : Word) (r : Registers 6) :
     set (bank x c s o r) 3 w=bank x c s w r := by funext i; fin_cases i <;> rfl

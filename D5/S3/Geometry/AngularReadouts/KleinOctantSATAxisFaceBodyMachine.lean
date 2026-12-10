@@ -21,7 +21,7 @@ def frame (n : ℕ) (r : Registers 6) := set r 4 (List.replicate n true)
 def bodyProgram := whileCounter (k:=6) 4 row
 def bodyEncoding := Encoding.bool.sum KleinOctantSATAxisFaceRowMachine.encoding
 
-private theorem set_count (xs cs s out : Word) (r : Registers 6) (n m : ℕ) :
+theorem set_count (xs cs s out : Word) (r : Registers 6) (n m : ℕ) :
     set (bank xs cs s out (frame n r)) 4 (List.replicate m true)=bank xs cs s out (frame m r) := by
   funext j; fin_cases j <;> rfl
 
