@@ -296,6 +296,80 @@ theorem local_trace_distance_bound (ρ : StateMatrix) (pos : ρ.PosSemidef)
     rw [exactDistance]
     exact nearest Q hQ traceQ projectQ
 
+
+/-- Exact coarse saturation makes the smallest pure-state trace distance
+linear in the largest deviation among the six readings. -/
+theorem local_exact_coarse_trace_distance (ρ : StateMatrix) (pos : ρ.PosSemidef)
+    (traceOne : ρ.trace = 1)
+    (boundary : coarseMass ρ 2 = 2 * Real.sqrt (coarseMass ρ 0 * coarseMass ρ 1))
+    (δ : ℝ) (small : δ ≤ 1/1000000)
+    (nearby : ∀ k : Slot,
+      |addressMass ρ k - ![(7/48 : ℝ),5/48,1/12,1/6,5/24,7/24] k| ≤ δ) :
+    ∃ P : StateMatrix, P.PosSemidef ∧ P.trace = 1 ∧ P*P=P ∧
+      traceNorm (ρ-P)/2 ≤ 98304*δ ∧
+      ∀ Q : StateMatrix, Q.PosSemidef → Q.trace = 1 → Q*Q=Q →
+        traceNorm (ρ-P)/2 ≤ traceNorm (ρ-Q)/2 := by
+  have δ0 : 0 ≤ δ := (abs_nonneg _).trans (nearby 0)
+  let x := coarseMass ρ 0
+  let y := coarseMass ρ 1
+  let z := coarseMass ρ 2
+  let c := z/(2*Real.sqrt (x*y))
+  let D := addressMass ρ 2/y + addressMass ρ 0/x/4 - addressMass ρ 4/z - 1/16
+  have h0 : |addressMass ρ 0-(7/48:ℝ)| ≤ δ := by simpa using nearby 0
+  have h1 : |addressMass ρ 1-(5/48:ℝ)| ≤ δ := by simpa using nearby 1
+  have h2 : |addressMass ρ 2-(1/12:ℝ)| ≤ δ := by simpa using nearby 2
+  have h3 : |addressMass ρ 3-(1/6:ℝ)| ≤ δ := by simpa using nearby 3
+  have h4 : |addressMass ρ 4-(5/24:ℝ)| ≤ δ := by simpa using nearby 4
+  have h5 : |addressMass ρ 5-(7/24:ℝ)| ≤ δ := by simpa using nearby 5
+  obtain ⟨sumX,sumY,sumZ⟩ := coarse_masses_sum_slots ρ
+  have xNear : |x-1/4| ≤ 2*δ := by
+    dsimp [x]
+    rw [sumX, show (1/4:ℝ)=7/48+5/48 by norm_num]
+    exact mass_shift _ _ _ _ δ h0 h1
+  have yNear : |y-1/4| ≤ 2*δ := by
+    dsimp [y]
+    rw [sumY, show (1/4:ℝ)=1/12+1/6 by norm_num]
+    exact mass_shift _ _ _ _ δ h2 h3
+  have zNear : |z-1/2| ≤ 2*δ := by
+    dsimp [z]
+    rw [sumZ, show (1/2:ℝ)=5/24+7/24 by norm_num]
+    exact mass_shift _ _ _ _ δ h4 h5
+  have hx : 0 < x := by linarith [(abs_le.mp xNear).1]
+  have hy : 0 < y := by linarith [(abs_le.mp yNear).1]
+  have hz : 0 < z := by linarith [(abs_le.mp zNear).1]
+
+  change z = 2*Real.sqrt (x*y) at boundary
+  have cOne : c = 1 := by
+    dsimp [c]
+    rw [← boundary]
+    exact div_self hz.ne'
+  obtain ⟨_,_,Dnear⟩ := SixMassLocalScalar.residual_local_bound δ x y z
+    (addressMass ρ 0) (addressMass ρ 2) (addressMass ρ 4)
+    δ0 small xNear yNear zNear h0 h2 h4 cOne.le
+  change |addressMass ρ 2/y-1/4+1/4*(addressMass ρ 0/x-1/4)-c*(addressMass ρ 4/z-1/4)| ≤
+    64*δ at Dnear
+  rw [cOne,one_mul,show addressMass ρ 2/y-1/4+1/4*(addressMass ρ 0/x-1/4)-
+      (addressMass ρ 4/z-1/4) = D by dsimp [D]; ring] at Dnear
+  have Dbound : D ≤ 64*δ := (le_abs_self D).trans Dnear
+  have bound := (largest_eigenvalue_exact_coarse_boundary ρ pos traceOne hx hy boundary).2
+  change 1-pos.isHermitian.eigenvalues₀ 0 ≤ 1536*D at bound
+  have estimate : 1-pos.isHermitian.eigenvalues₀ 0 ≤ 98304*δ := by linarith
+  let k := (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card Address))) 0
+  have ek : pos.isHermitian.eigenvalues k = pos.isHermitian.eigenvalues₀ 0 := by
+    unfold Matrix.IsHermitian.eigenvalues
+    simp [k]
+  have largest (j : Address) : pos.isHermitian.eigenvalues j ≤ pos.isHermitian.eigenvalues k := by
+    rw [ek]
+    exact pos.isHermitian.eigenvalues₀_antitone (Fin.zero_le _)
+  obtain ⟨⟨P,hP,traceP,projectP,exactDistance⟩,nearest⟩ :=
+    top_projection_minimizes_trace_distance ρ pos traceOne k largest
+  refine ⟨P,hP,traceP,projectP,?_,?_⟩
+  · rw [exactDistance,ek]
+    linarith
+  · intro Q hQ traceQ projectQ
+    rw [exactDistance]
+    exact nearest Q hQ traceQ projectQ
+
 end
 
 

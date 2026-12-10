@@ -153,6 +153,92 @@ causal radius can connect these observation models by putting each full
 input cone inside the measured paired window.
 [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1340) · [Generalized Schmidt classification](https://arxiv.org/abs/0808.2938) · [Complete local-output maps](../../Blueprint/D5/S3/Quantum/ProcessReconstruction/ExactConstantOne.md)
 
+## Exact conditional-information budget for hidden diamond separation
+
+Let two channels have common input dimension $D$, normalized paired
+Choi states $\rho_\pm$, and unhalved diamond distance $\Delta$.
+On a full tripartition $A,B,C$, suppose their $AB$ and $BC$
+marginals agree. Let $I_\pm=I(A:C\mid B)_{\rho_\pm}$ and let
+$h$ be binary entropy in nats. Then
+
+$$
+\max(I_+, I_-)\ge\frac{I_++I_-}{2}
+  \ge \frac{\log 2-h(1/2+\Delta/4)}{D}.
+$$
+
+The average CMI equals the CMI of the mean Choi state plus the
+full Choi Holevo information of the equiprobable channel label.
+The normalized Choi experiment implements an optimal pure-input
+diamond test by filtering its input reference with probability $1/D$
+under either channel. The conditional binary error is $1/2-\Delta/4$,
+which gives the entropy term. For unequal marginals the same lower
+bound holds for the average CMI plus $\chi_{AB}+\chi_{BC}-\chi_B$,
+where $\chi_R$ is the label's Holevo information in region $R$.
+
+The marked path construction with binary outputs attains the bound at every distance.
+At a single marked basis input, give the two parity classes
+probabilities $1/2\pm\Delta/4$ with opposite signs for the two
+channels, and sample uniformly within each class. All other inputs
+give uniform output. Every proper paired marginal agrees, and the
+marked product input attains the diamond distance. The CMI of each
+channel is exactly the displayed bound on each full tripartition with
+nonempty outer regions.
+
+For a chain of $n\ge 2$ sites with common local input dimension $d\ge2$,
+binary output registers and CMI bound $C_0 e^{-\kappa|B|}$ with $C_0>0$
+for every tripartition, the largest
+indistinguishable diamond distance from all exact proper paired
+marginals is $2s$, where $s\in[0,1]$ solves
+
+$$
+\log 2-h((1+s)/2)=\min\{\log 2, C_0 d^n e^{-\kappa(n-2)}\}.
+$$
+
+The endpoint-site partition yields the bound, and the marked channels
+attain it under the same promise. For $\kappa>\log d$ the diameter
+decays at exponential rate $(\kappa-\log d)/2$. At equality it is
+constant in $n$, and below that threshold it eventually equals two.
+The result concerns the diameter of the class sharing exact records.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1932)
+
+## Sharp exponential ambiguity from short contiguous windows
+
+Consider $n$ paired sites with input dimension $d$ per site and exact
+contiguous Choi windows of length $k<n$. Suppose every ordered
+tripartition obeys the CMI bound $C_0 e^{-\kappa|B|}$. Write $W(n,k)$
+for the largest unhalved diamond distance between channels sharing
+those observations, and set $f(s)=\log 2-h((1+s)/2)$ for $0\le s\le1$.
+For $k\ge2$, the general upper bound is
+
+$$
+f(W(n,k)/2)\le C_0 d^n(n-k)e^{-\kappa(k-1)}.
+$$
+
+Every window carries zero Holevo information about the channel label.
+When one site is added to the observed prefix, the increase in label
+information is bounded by the mean conditional mutual information
+across the final $k-1$ sites of the preceding prefix. Summing those
+increases and applying the Choi filter gives the bound.
+
+Binary-output channels give a matching exponential lower bound. Each
+prefix site before the last $k+1$ sites records whether every input mark
+has matched up to that site. Only a fully marked input activates an
+opposite parity bias on the final $k+1$ outputs. Every $k$-site window
+omits a parity bit. A buffer containing a prefix flag screens the two
+outer regions. A buffer wholly inside the suffix has length at most $k$
+when the right region is nonempty. Its CMI is bounded by the divergence
+from the unbiased output law, $f(s)/d^n$ for bias $s$.
+
+For $k/n\to\alpha\in(0,1)$ and $\kappa\alpha>\log d$, the exponential
+decay rate of $W(n,k)$ is exactly $(\kappa\alpha-\log d)/2$. For
+$\kappa\alpha<\log d$ the distance stays bounded below, and reaches two
+under the nonempty-buffer promise. If the promise includes the empty
+buffer and the constant $C_0$ is small, a fixed biased initialization
+controls that case at a constant factor in distance. The logarithmic
+window around $k=(\log d)n/\kappa$ remains open. The exact-data minimax
+reconstruction error lies between $W(n,k)/2$ and $W(n,k)$.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1933)
+
 ## Verified locator
 
 PRX Quantum 7, 043015, PDF p. 4, Eq. (3) and Definition 1,

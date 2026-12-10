@@ -35,5 +35,13 @@ internal sealed class SixMassSpectralStabilityDocument : IScribeDocumentDefiniti
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("At parameter one half, a coarse cosine at least one minus one millionth and a residual at most one millionth imply that the largest eigenvalue is strictly above ninety-seven hundredths. The calculation uses positive measured group masses and the fact that their sum is one."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("exact-coarse-spectral-stability"),
+                DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability.largest_eigenvalue_exact_coarse_boundary"),
+                H("A leading eigenvalue bound at exact coarse saturation"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Coarse saturation forces the two normalized side frames to coincide. The common-frame residual D is nonnegative, and the largest eigenvalue is at least 1 − 1536 D for the full positive-coarse-mass domain. The shared-frame estimate controls the trace of the spectral tail."))),
                 DescribeRole.Theorem))));
 }

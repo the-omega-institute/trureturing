@@ -27,5 +27,13 @@ internal sealed class FrameBoundDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("At each index of a finite Hermitian complex matrix, the corresponding ordered eigenvalue of its nonnegative real scalar multiple equals the original ordered eigenvalue times the scalar."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("exact-coarse-common-frame"),
+                DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability/FrameBound.exact_coarse_boundary_frame_bound"),
+                H("Equal normalized side frames at coarse saturation"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Two normalized four-row frames with cross trace one have the same sum. The oriented matching share residual is nonnegative and controls the trace-normalized spectral deficit by 1536 times its value. The rank-four bound also covers the larger residual regime."))),
                 DescribeRole.Theorem))));
 }
