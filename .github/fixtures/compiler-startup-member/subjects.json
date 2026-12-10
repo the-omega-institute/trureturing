@@ -1,0 +1,20 @@
+{
+  "fixed": {
+    "head": "96fa0d9abf7b669ac5a8e7132c7e909015df8fd7",
+    "tree": "d6c4eb3f64ec01f6bb8eb46ed263ca9f0f9e910f",
+    "old": "2b3c6298ca4a9dedaf682c519ed102dcf62e37b66ae47162c2dfbb237673e5f6",
+    "new": "f62a39cddbe623511cf106979249b217eb46753d6e31f5278655cb5918c62da4"
+  },
+  "ordinary-retired": {
+    "head": "c3094b00408b2eaaf62403be754afbfe7e2044a8",
+    "tree": "45d694feadd86396e382562f67701dc310876c53",
+    "old": "209970bfbb724afa23919431547aa77f03ebbe347ddafa4089f5161d1a1d3b18",
+    "new": "f62a39cddbe623511cf106979249b217eb46753d6e31f5278655cb5918c62da4"
+  },
+  "ordinary-live": {
+    "head": "b6beb8d07c741fb199403a868b76c66afad459dd",
+    "tree": "b15aeaa0125c1f88cc4f2dde2a4cd9c5ac4c625a",
+    "old": "209970bfbb724afa23919431547aa77f03ebbe347ddafa4089f5161d1a1d3b18",
+    "new": "f62a39cddbe623511cf106979249b217eb46753d6e31f5278655cb5918c62da4"
+  }
+}
