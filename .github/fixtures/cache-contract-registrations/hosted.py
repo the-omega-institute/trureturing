@@ -62,6 +62,13 @@ with tarfile.open(archive) as package:
     assert content == (producer/"tools/Architecture/ScribeScriptAllowlist.txt").read_bytes()
     allowlist.write_bytes(content)
     supplied["Scripting/ScribeScriptAllowlist.txt"] = hashlib.sha256(content).hexdigest()
+    for member, digest in {'managed/Scripting/BannedSymbols.txt': '4a7f8b5a7fd72830d798d1f7b4fdeb010ea1be0d089e68e96a6a495451ea646b', 'managed/Scripting/BannedSymbols.Determinism.txt': 'a19be5fdae27542b99514374fa5bb59ae33d66ec0ca956e0e98b0d7afc3056d7', 'managed/Scripting/BannedSymbols.Guid.txt': '2fb1c322931e81e2c258e90468bed4c781adcd900a2fe89bc51478875c34e390'}.items():
+        path = member.removeprefix("managed/")
+        policy = package.extractfile(member).read()
+        assert hashlib.sha256(policy).hexdigest() == digest
+        assert policy == (producer/"tools/Architecture"/Path(path).name).read_bytes()
+        (binaries/path).write_bytes(policy)
+        supplied[path] = digest
 (output/"runtime-files.json").write_text(json.dumps(supplied,indent=2))
 assert (binaries/"StrataLint.Lean.runtimeconfig.json").is_file()
 assert (binaries/"Scripting/Microsoft.CodeAnalysis.CSharp.BannedApiAnalyzers.dll").is_file()
@@ -113,6 +120,10 @@ cli_path.parent.mkdir(parents=True,exist_ok=True)
 cli_path.symlink_to(binaries,target_is_directory=True)
 full = measure("registered-inputs")
 assert len(full["tests"]) == 1737
+control = json.loads((fixture/"core-source-make.json").read_bytes())[system]
+assert control["source"] == spec["managed"] and control["host"] == spec["host"]
+different = {k:[control["tests"].get(k),v] for k,v in full["tests"].items() if control["tests"].get(k) != v}
+assert full["tests"] == control["tests"], different
 key = "f2d9ef86-c809-b9a0-ad39-a346e6a08150"
 case = full["tests"][key]
 expression = "FullyQualifiedName=" + case[0]

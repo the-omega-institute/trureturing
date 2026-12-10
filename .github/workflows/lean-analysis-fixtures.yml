@@ -1,4 +1,4 @@
-name: Verify the issued core suite with the registered inputs and Scribe allowlist
+name: Compare the full installed core suite including the Scribe analyzer rules with source Make
 on: workflow_dispatch
 permissions:
   contents: read
