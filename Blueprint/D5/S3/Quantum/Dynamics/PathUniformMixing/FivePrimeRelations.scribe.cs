@@ -31,7 +31,7 @@ internal sealed class FivePrimeRelationsDocument : IScribeDocumentDefinition
                     All("r", Index(P), All("i", Index(Q), Iff(Eq(I, Pivot("rowPivot", R)),
                         And(Eq(Fold(D(5), I), D(0)), Eq(Fold(P, I), R))))),
                     All("s", Index(D(5)), All("i", Index(Q), Iff(Eq(I, Pivot("columnPivot", S)),
-                        And(Eq(Fold(D(5), I), S), Eq(Fold(P, I), D(0)))))),
+                        And(Eq(Fold(D(5), I), S), Eq(Fold(P, I), D(0))))))),
                 "A fixed positive folded residue allows either sign of a nonzero CRT coordinate. If the other CRT coordinate is zero, the two possible lifts differ by simultaneous negation and give one path index."),
             DescribeAt("five-prime-frequency-relations", "sum_frequencies_eq_zero_iff", "Exact integer relations",
                 RelationStatement(),
