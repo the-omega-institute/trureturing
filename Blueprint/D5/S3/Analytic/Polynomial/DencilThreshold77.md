@@ -1,10 +1,22 @@
-# Dencil's endpoint minimum from degree 77
+# Dencil's endpoint minimum from degree 67
 
 ## Abstract
 
-Dencil's full-interval endpoint comparison for odd degrees at least 77.
+Dencil's full-interval endpoint comparison for odd degrees at least 67.
 
-**Theorem 1.1 (Odd degrees at least 77).**
+**Theorem 1.1 (Odd degrees at least 67).**
+
+Lean statement: `D5/S3/Analytic/Polynomial/DencilThreshold77.endpoint_minimum_of_odd_degree_ge_67`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Polynomial/DencilThreshold77.endpoint_minimum_of_odd_degree_ge_67` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For odd n ≥ 67, 1 < α ≤ 2, and −1 ≤ x ≤ 1, the gap Q(α,n)(x) − Q(α,n)(−1) is at least normalizer(α,n)² (α−1)(2−α)(x+1)/10000. The gap vanishes exactly when α = 2 or x = −1. This gives the endpoint inequality in Conjecture 24.1 of arXiv:2612.04540v1 for odd n ≥ 67.
+
+**Theorem 1.2 (Odd degrees at least 77).**
 
 Lean statement: `D5/S3/Analytic/Polynomial/DencilThreshold77.endpoint_minimum_of_odd_degree_ge_77`
 
@@ -22,5 +34,6 @@ Cauchy's derivative estimate bounds the removable oscillatory cross quotient at 
 
 ## References
 
+- Truth anchor: `D5/S3/Analytic/Polynomial/DencilThreshold77.endpoint_minimum_of_odd_degree_ge_67`
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilThreshold77.endpoint_minimum_of_odd_degree_ge_77`
 - Dependency: [D5/S3/Analytic/Polynomial/DencilLeftMiddle77](DencilLeftMiddle77.md)
