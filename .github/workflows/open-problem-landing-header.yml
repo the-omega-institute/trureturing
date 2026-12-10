@@ -1,0 +1,45 @@
+name: Open-problem landing header qualification
+on:
+  push:
+    branches: ['integration-ci-op-land-header-fixed-cd624e5e8-d8ebf73']
+permissions:
+  contents: read
+jobs:
+  header:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'cd624e5e804260cfc7c929499ebdf4a8ba1a623b'
+          path: host
+          persist-credentials: false
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+        with:
+          version: '2026.11.12'
+          working_directory: host
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Compare the historical and installed pre-commit header gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B controller/.github/fixtures/open-problem-landing-header/hosted.py host controller/.github/fixtures/open-problem-landing-header
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: landing-header-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/landing-header/result.json
+            ${{ runner.temp }}/landing-header/*.stdout
+            ${{ runner.temp }}/landing-header/*.stderr
+          if-no-files-found: error
