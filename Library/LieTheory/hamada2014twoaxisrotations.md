@@ -5,10 +5,11 @@ year: 2014
 title: The minimum number of rotations about two axes for constructing an arbitrarily fixed rotation
 doi: 10.1098/rsos.140145
 url: https://arxiv.org/pdf/1401.0153v2
-claim: Lemma 6 equation (48) gives the minimum odd A-endpoint alternating length in SO(3), with coordinates from Theorem 2.
+claim: Theorem 1 gives the sharp uniform length in SO(3), and Lemma 6 gives the odd and even endpoint minima in Theorem 2 coordinates.
 strata_touched:
   - D5/S3/Geometry/Rotations/TwoAxisPaidRotation
   - D5/S3/Geometry/Rotations/AxisWordLatitude
+  - D5/S3/Geometry/Rotations/TwoAxisUniformRotation
 license: citation-only
 triage: anchor
 ---
@@ -33,7 +34,25 @@ The local proof specializes the exact prescribed-axis latitude band to
 alternating slots and completes the product by merging the first-axis
 residual into its rightmost A slot.
 
+Lemma 6 equation (49) gives the even minimum for the leftmost B factor
+and rightmost A factor in ordinary operator order. Thus the chronological
+starting axis is A and the terminal axis is B in that case. Reversing the
+choice of the two axes covers the other endpoint order. Padding by two
+identity factors preserves both endpoints. The local endpoint criterion
+uses the angle from the terminal axis to the image of the starting axis.
+Its two-slot case has the single permitted endpoint angle d.
+
+Theorem 1 gives Lowenthal's uniform cost ⌈π/d⌉ + 1, where
+d = arccos |⟨a,b⟩|. Appendix F uses equation (70) for the upper bound
+and the following parity cases for equality. The local proof uses the
+latitude band for the upper bound and proper line reflections for the
+lower bound. For odd ceilings the chosen line is perpendicular to the
+axes. For even ceilings the line of a − b interchanges the negatives
+of the acute axis representatives.
+
 ## Verified locator
 
 - https://doi.org/10.1098/rsos.140145
 - https://arxiv.org/pdf/1401.0153v2, Theorem 2 and Lemma 6, equation (48) (PDF page 10).
+- https://arxiv.org/pdf/1401.0153v2, Theorem 1 and Appendix F, equation (70) and the equality witnesses immediately below it (PDF page 16).
+- F. Lowenthal, *Uniform finite generation of the rotation group*, Rocky Mountain J. Math. 1 (1971), 575–586. https://doi.org/10.1216/RMJ-1971-1-4-575
