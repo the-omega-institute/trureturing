@@ -28,9 +28,9 @@ universe u v k
 
 variable {K : Type k} [AddCommMonoid K]
 
-/-- Balanced vectors of positive dimensions have one exact transportation matrix. -/
+/-- Balanced vectors of arbitrary natural dimensions have one exact transportation matrix. -/
 def Transportation (K : Type k) [AddCommMonoid K] : Prop :=
-  ∀ (m n : ℕ), 0 < m → 0 < n → ∀ (b : Fin m → K) (c : Fin n → K),
+  ∀ (m n : ℕ) (b : Fin m → K) (c : Fin n → K),
     (∑ i, b i) = ∑ j, c j →
     ∃ d : Fin m → Fin n → K, (∀ i, ∑ j, d i j = b i) ∧ (∀ j, ∑ i, d i j = c j)
 
@@ -69,7 +69,7 @@ private theorem running_to_path (h : RunningIntersectionGluing.{0, v, k} K) :
 
 private theorem transportation_refinement (h : Transportation K) : BinaryRefinement K := by
   intro a b c d he
-  obtain ⟨m, hr, hc⟩ := h 2 2 (by decide) (by decide)
+  obtain ⟨m, hr, hc⟩ := h 2 2
     (fun i => if i = 0 then a else b) (fun j => if j = 0 then c else d)
     (by simpa [Fin.sum_univ_two] using he)
   exact ⟨m 0 0, m 0 1, m 1 0, m 1 1,
@@ -273,7 +273,7 @@ private theorem cd_value {A B C D : Type} [Fintype A] [Fintype B] [Finite C] [Fi
 theorem path_transportation (hc : Conical K) (hp : PathGluing.{0, k} K) :
     Transportation K := by
   classical
-  intro m n _ _ b c he
+  intro m n b c he
   let L := Fin m ⊕ Fin n
   let U : (L × Bool × Bool × L) →₀ K :=
     (∑ i, Finsupp.single (Sum.inl i, false, false, Sum.inl i) (b i)) +

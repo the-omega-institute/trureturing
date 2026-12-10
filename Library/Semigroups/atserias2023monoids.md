@@ -19,8 +19,9 @@ Albert Atserias and Phokion G. Kolaitis, arXiv:2312.02023v1.
 The cited version is the original version, rather than a later revision.
 
 Theorem 3 concerns finitely supported relations over a positive commutative
-monoid. Positivity means that a sum of two elements is zero only when both
-are zero. Its four clauses are the transportation property, gluing from equal
+monoid, with finite attribute scopes and at least two monoid elements. Its
+transportation property uses positive row and column dimensions. Positivity
+means that a sum of two elements is zero only when both are zero. Its four clauses are the transportation property, gluing from equal
 full overlap marginals, global consistency of pairwise jointly extendible
 families on running-intersection hypergraphs, and the special case with
 three edges AB, BC, CD on four distinct attributes.
@@ -32,8 +33,12 @@ The converse uses two disjoint tags for arbitrary row and column coordinates,
 explicit pairwise joints, and positivity to remove forbidden fibers of one
 common joint. Both matrix marginals come from that common joint.
 
-The Lean statements retain zero weights, empty supports, empty attribute
-domains, empty scopes and empty families. They also include the trivial
+The formal scope extends the source: the Lean transportation property
+quantifies over all natural row and column dimensions, including zero.
+The full four-way characterization uses Type-0 attributes and dependent
+domains; the standalone overlap and running-intersection constructions are
+universe-polymorphic. The Lean statements retain zero weights, empty supports,
+empty attribute domains, empty scopes and empty families. They also include the trivial
 monoid and arbitrary scopes: nontriviality and scope finiteness are not
 needed by the proofs. The empty family uses zero on its empty union; a
 nonempty family starts from its first table, retaining its total mass.
