@@ -592,7 +592,7 @@ private theorem turning_strictMono_inner {η : ℝ} (hη : 1 < η) :
     (sin_lt_sin_of_lt_of_le_pi_div_two (by linarith [ha.1, pi_pos])
       (hb.2.trans (reversalRadius_bounds hη).2.le) hab) (by linarith))
 
-private theorem criticalRadius_data {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
+theorem criticalRadius_data {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
     (hpu : ⟪p, u⟫_ℝ = 0) {η : ℝ} (hη : 2 < η) :
     0 < criticalRadius η ∧ 2 * criticalRadius η < reversalRadius η ∧
       turning η (criticalRadius η) = 2 * criticalRadius η := by

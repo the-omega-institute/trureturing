@@ -76,35 +76,13 @@ private theorem criticalRadius_trig {η : ℝ} (hη : 2 < η) :
   have hcos := congrArg (fun z : ℝ => z ^ 2) hc
   nlinarith [step_sq η]
 
-private theorem turning_at_critical {η : ℝ} (hη : 2 < η) :
-    turning η (criticalRadius η) = 2 * criticalRadius η := by
-  let q := criticalRadius η
-  let s := scaledCosine η
-  obtain ⟨hq, hq', hcos, hsin⟩ := criticalRadius_trig hη
-  have hs : 2 < s := scaledCosine_gt_two hη
-  have hηpos : 0 < η := by linarith
-  have hs₁ : 0 < s - 1 := by linarith
-  have hcosA : cos (turning η q) = 1 / (s - 1) := by
-    rw [turning, cos_arctan, hsin, Real.sqrt_sq hs₁.le]
-  have hcosq : cos (2 * q) = 1 / (s - 1) := by
-    have hc : cos q = s / η := (eq_div_iff hηpos.ne').2 (by simpa [mul_comm] using hcos)
-    rw [cos_two_mul, hc]
-    field_simp [hηpos.ne', hs₁.ne']
-    linear_combination -s * step_sq η
-  apply strictAntiOn_cos.injOn
-  · exact ⟨arctan_nonneg.mpr (mul_nonneg hηpos.le
-      (sin_nonneg_of_nonneg_of_le_pi hq.le (by linarith [pi_pos]))),
-      (arctan_lt_pi_div_two _).le.trans (by linarith [pi_pos])⟩
-  · change 2 * q ∈ Icc 0 π
-    exact ⟨by linarith, by linarith⟩
-  · exact hcosA.trans hcosq.symm
-
-private theorem eventually_radialStep_eq {η : ℝ} (hη : 2 < η) :
+private theorem eventually_radialStep_eq {η : ℝ} (hη : 2 < η)
+    (hturn : turning η (criticalRadius η) = 2 * criticalRadius η) :
     radialStep η =ᶠ[𝓝 (criticalRadius η)] fun r => turning η r - r := by
   have hcont : Continuous (fun r => turning η r - r) :=
     (continuous_arctan.comp (continuous_const.mul continuous_sin)).sub continuous_id
   have hpos : 0 < turning η (criticalRadius η) - criticalRadius η := by
-    rw [turning_at_critical hη]
+    rw [hturn]
     linarith [(criticalRadius_trig hη).1]
   filter_upwards [hcont.continuousAt.eventually (eventually_gt_nhds hpos)] with r hr
   change 0 < turning η r - r at hr
@@ -115,12 +93,13 @@ private theorem hasDerivAt_turning (η r : ℝ) :
   change HasDerivAt (fun x => arctan (η * sin x)) _ r
   simpa only [div_eq_mul_inv, one_mul, mul_comm] using ((hasDerivAt_sin r).const_mul η).arctan
 
-private theorem hasDerivAt_radialStep {η : ℝ} (hη : 2 < η) :
+private theorem hasDerivAt_radialStep {η : ℝ} (hη : 2 < η)
+    (hturn : turning η (criticalRadius η) = 2 * criticalRadius η) :
     HasDerivAt (radialStep η) (multiplier η) (criticalRadius η) := by
   obtain ⟨_, _, hc, hs⟩ := criticalRadius_trig hη
   have h := (hasDerivAt_turning η (criticalRadius η)).sub (hasDerivAt_id _)
   rw [hc, hs] at h
-  exact h.congr_of_eventuallyEq (eventually_radialStep_eq hη)
+  exact h.congr_of_eventuallyEq (eventually_radialStep_eq hη hturn)
 
 private theorem multiplier_bounds {η : ℝ} (hη : 2 < η) :
     -1 < multiplier η ∧ multiplier η < 1 := by
@@ -160,6 +139,11 @@ private theorem goldenRatio_data : 1 < goldenRatio ∧ goldenRatio ^ 2 = goldenR
     simpa using Real.sqrt_lt_sqrt (by norm_num : (0 : ℝ) ≤ 1) (by norm_num : (1 : ℝ) < 5)
   unfold goldenRatio
   exact ⟨by linarith, by nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)]⟩
+
+private theorem quadraticCoefficient_pos : 0 < quadraticCoefficient := by
+  have hφ : 0 < goldenRatio := by linarith [goldenRatio_data.1]
+  unfold quadraticCoefficient
+  positivity
 
 private theorem zeroMultiplierStep_gt_two : 2 < zeroMultiplierStep := by
   have hs : (2 : ℝ) ^ 2 < 4 + 2 * √5 := by
@@ -235,36 +219,37 @@ private theorem quadratic_data :
   field_simp [show φ ≠ 0 by linarith]
   ring
 
-private theorem radialStep_critical {η : ℝ} (hη : 2 < η) :
+private theorem radialStep_critical {η : ℝ} (hη : 2 < η)
+    (hturn : turning η (criticalRadius η) = 2 * criticalRadius η) :
     radialStep η (criticalRadius η) = criticalRadius η := by
-  rw [(eventually_radialStep_eq hη).eq_of_nhds, turning_at_critical hη]
+  rw [(eventually_radialStep_eq hη hturn).eq_of_nhds, hturn]
   ring
 
-private theorem tendsto_signed_ratio {η : ℝ} (hη : 2 < η) :
+private theorem tendsto_signed_ratio {η : ℝ} (hη : 2 < η)
+    (hturn : turning η (criticalRadius η) = 2 * criticalRadius η) :
     Tendsto (fun r => (radialStep η r - criticalRadius η) / (r - criticalRadius η))
       (𝓝[≠] (criticalRadius η)) (𝓝 (multiplier η)) := by
-  have h := hasDerivAt_iff_tendsto_slope.mp (hasDerivAt_radialStep hη)
+  have h := hasDerivAt_iff_tendsto_slope.mp (hasDerivAt_radialStep hη hturn)
   change Tendsto (fun r => slope (radialStep η) (criticalRadius η) r)
     (𝓝[≠] (criticalRadius η)) (𝓝 (multiplier η)) at h
-  simpa only [slope_def_field, radialStep_critical hη] using h
+  simpa only [slope_def_field, radialStep_critical hη hturn] using h
 
 /-- At the unique zero of the multiplier, the first nonzero radial term is quadratic. -/
-private theorem tendsto_quadratic_ratio :
+private theorem tendsto_quadratic_ratio
+    (hturn : turning zeroMultiplierStep (criticalRadius zeroMultiplierStep) =
+      2 * criticalRadius zeroMultiplierStep) :
     let η := zeroMultiplierStep
     let q := criticalRadius η
-    0 < quadraticCoefficient ∧
-      Tendsto (fun r => (radialStep η r - q) / (r - q) ^ 2)
-        (𝓝[≠] q) (𝓝 (-quadraticCoefficient)) := by
+    Tendsto (fun r => (radialStep η r - q) / (r - q) ^ 2)
+      (𝓝[≠] q) (𝓝 (-quadraticCoefficient)) := by
   dsimp only
-  have hφ : 0 < goldenRatio := by linarith [goldenRatio_data.1]
-  refine ⟨by unfold quadraticCoefficient; positivity, ?_⟩
   let η := zeroMultiplierStep
   let q := criticalRadius η
   let f := fun r => turning η r - r
   have hη : 2 < η := zeroMultiplierStep_gt_two
   have h₀ : f q = q := by
     dsimp [f, q]
-    rw [turning_at_critical hη]
+    rw [hturn]
     ring
   have h₁ : deriv f q = 0 := by
     have h := (hasDerivAt_turning η q).sub (hasDerivAt_id q)
@@ -287,7 +272,7 @@ private theorem tendsto_quadratic_ratio :
   have hlim := (ht.mono_left (nhdsWithin_le_nhds (s := {q}ᶜ))).sub
     (tendsto_const_nhds (x := quadraticCoefficient))
   apply (show Tendsto _ (𝓝[≠] q) (𝓝 (-quadraticCoefficient)) from by simpa only [zero_sub] using hlim).congr'
-  filter_upwards [(eventually_radialStep_eq hη).filter_mono
+  filter_upwards [(eventually_radialStep_eq hη hturn).filter_mono
     (nhdsWithin_le_nhds (s := {q}ᶜ)), self_mem_nhdsWithin] with r hr hne
   change (f r - taylorWithinEval f 2 univ q r) / (r - q) ^ 2 - quadraticCoefficient =
     (radialStep η r - q) / (r - q) ^ 2
@@ -337,7 +322,7 @@ private theorem tendsto_radial_parity_rates {e : ℕ → ℝ} {η : ℝ} (j : �
         Tendsto (fun n => e (n + 2) / e n ^ 4) atTop (𝓝 (-(quadraticCoefficient ^ 3))) := by
       convert tendsto_two_step_ratio hne (hK hη) using 2
       ring
-    have hpos := tendsto_quadratic_ratio.1
+    have hpos := quadraticCoefficient_pos
     simpa only [Function.comp_def, abs_div, abs_pow, abs_neg, abs_of_pos (pow_pos hpos 3)] using
       (continuous_abs.continuousAt.tendsto.comp hquartic).comp (tendsto_parity_index j)
 
@@ -405,6 +390,7 @@ private theorem tendsto_chord_ratio {e b : ℕ → ℝ} {c : ℝ} {d : ℕ}
 
 private theorem orbit_rate {p x : E} (hp : ‖p‖ = 1)
     {η : ℝ} (hη : 2 < η)
+    (hturn : turning η (criticalRadius η) = 2 * criticalRadius η)
     (hlim : Tendsto (fun n : ℕ => radius p ((step p η)^[n] x)) atTop (𝓝 (criticalRadius η)))
     (hunit : ∀ n, ‖(step p η)^[n] x‖ = 1)
     (hiter : ∀ n, radius p ((step p η)^[n] x) = (radialStep η)^[n] (radius p x)) :
@@ -429,7 +415,7 @@ private theorem orbit_rate {p x : E} (hp : ‖p‖ = 1)
       intro n
       induction n with
       | zero => simpa using hN
-      | succ n ih => rw [Nat.add_succ, hsucc, ih, radialStep_critical hη]
+      | succ n ih => rw [Nat.add_succ, hsucc, ih, radialStep_critical hη hturn]
     have hradius := congrArg cos hN
     have hinner := abs_le.mp (show |⟪p, (step p η)^[N] x⟫_ℝ| ≤ 1 by
       simpa [hp, hunit N] using abs_real_inner_le_norm p ((step p η)^[N] x))
@@ -449,9 +435,9 @@ private theorem orbit_rate {p x : E} (hp : ‖p‖ = 1)
       tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within a hlim <|
         Eventually.of_forall hnonlanding
     refine ⟨hnonlanding, hlim, ?_, ?_⟩
-    · simpa only [Function.comp_def, ← hsucc] using (tendsto_signed_ratio hη).comp hpunctured
+    · simpa only [Function.comp_def, ← hsucc] using (tendsto_signed_ratio hη hturn).comp hpunctured
     · rintro rfl
-      simpa only [Function.comp_def, ← hsucc] using tendsto_quadratic_ratio.2.comp hpunctured
+      simpa only [Function.comp_def, ← hsucc] using (tendsto_quadratic_ratio hturn).comp hpunctured
 
 /-- Transfer the nonlanding radial rates to the chord on each fixed parity. -/
 private theorem orbit_parity_rate {p x u : E} (hp : ‖p‖ = 1)
@@ -518,7 +504,7 @@ private theorem orbit_parity_rate {p x u : E} (hp : ‖p‖ = 1)
         tendsto_chord_ratio (b := b) (e := e) (d := 1) (Eventually.of_forall he) hb
           (by simpa only [e, r, pow_one, hindex] using hordinary hη')
   · intro hη'
-    exact ⟨pow_pos tendsto_quadratic_ratio.1 3,
+    exact ⟨pow_pos quadraticCoefficient_pos 3,
       tendsto_chord_ratio (b := b) (e := e) (Eventually.of_forall he) hb
         (by simpa only [e, r, hindex] using hexceptional hη')⟩
 
@@ -559,10 +545,11 @@ theorem supercritical_orbit_rate {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
   rcases supercritical_basin hp hx hn hη with ⟨k, hk, _⟩ |
     ⟨k, u, hu, hpu, hmer, hk, _, _, ha, _⟩
   · exact (hbasin k hk).elim
-  rcases orbit_rate hp hη ha (orbit_unit hx η) hiter with hcycle | ⟨hne, ha, hm, hK⟩
+  have hturn := (criticalRadius_data hp hu hpu hη).2.2
+  rcases orbit_rate hp hη hturn ha (orbit_unit hx η) hiter with hcycle | ⟨hne, ha, hm, hK⟩
   · exact Or.inl hcycle
   right
-  refine ⟨hne, ha, hm, fun h => ⟨tendsto_quadratic_ratio.1, hK h⟩,
+  refine ⟨hne, ha, hm, fun h => ⟨quadraticCoefficient_pos, hK h⟩,
     k, u, hu, hpu, hmer, hk, fun j => ?_⟩
   have htail (n : ℕ) : (step p η)^[k + n] x =
       meridian p ((-1 : ℝ) ^ n • u) ((radialStep η)^[k + n] (radius p x)) :=
