@@ -1,4 +1,4 @@
-name: Verify benchmark on the workflow retirement candidate
+name: Verify benchmark on the Playbook and Scribe retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
