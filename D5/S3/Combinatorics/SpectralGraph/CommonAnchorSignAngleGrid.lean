@@ -183,7 +183,7 @@ private theorem sign_tests_on_grid_cell {ι : Type*} {N : ℕ} (q : ι → ℕ)
       sign_sin_sub_on_grid_cell (hq j) (hq k) hU hinside hgrid hx hy]
 
 /-- The imaginary sign condition and the four real-cap alternatives. -/
-def signedAngleCriterion {ι : Type*} (s c : ℝ) (b a : ι → ℝ) : Prop :=
+@[expose] def signedAngleCriterion {ι : Type*} (s c : ℝ) (b a : ι → ℝ) : Prop :=
   ((s ≠ 0 → ∃ j, 0 < b j * s) ∧
     (s = 0 → (∀ j, b j = 0) ∨ ((∃ j, 0 < b j) ∧ (∃ k, b k < 0)))) ∧
   ((s = 0 ∧ 0 < c) ∨

@@ -14,7 +14,6 @@ public import Mathlib.Data.Matrix.Mul
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic
-import all D5.S3.Combinatorics.SpectralGraph.CommonAnchorSignAngleGrid
 
 /-!
 # Positive magnitudes with a strict linear cap

@@ -23,3 +23,4 @@ The attainable-sum test follows by the signs of the terms in the sum. Starting w
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/CommonAnchorPositiveMagnitudes.exists_positive_iff`
+- Dependency: [D5/S3/Combinatorics/SpectralGraph/CommonAnchorSignAngleGrid](CommonAnchorSignAngleGrid.md)
