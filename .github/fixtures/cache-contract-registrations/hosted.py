@@ -115,13 +115,23 @@ assert git("rev-parse", "HEAD^{tree}") == spec["predecessor_tree"]
 git("add","--","Meta/admission-test-project/mise.toml")
 assert git("write-tree") == spec["previous_tree"]
 git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Select the RepositoryTopology release")
+assert git("rev-parse", "HEAD^{tree}") == spec["previous_tree"]
+git("apply","--index","--",str(fixture/"repositorytopology.patch"))
+assert git("write-tree") == spec["selected_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Replay the accepted RepositoryTopology registration removal")
+spec=json.loads((fixture/"reportsupervisor.json").read_bytes())
+assert git("rev-parse", "HEAD^{tree}") == spec["predecessor_tree"]
+(host/"Meta/admission-test-project/mise.toml").write_bytes((fixture/"reportsupervisor-pin.toml").read_bytes())
+git("add","--","Meta/admission-test-project/mise.toml")
+assert git("write-tree") == spec["previous_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Select the ReportSupervisor release")
 previous = git("rev-parse", "HEAD")
 assert git("rev-parse", "HEAD^{tree}") == spec["previous_tree"]
 
 
 def project_trial(state, mode, test_filter):
     results = out / (state+"-"+mode)
-    assembly = "StrataLint.RepositoryTopology.Tests"
+    assembly = "StrataLint.ReportSupervisor.Tests"
     args = ["make", "test-project", f"TEST_PROJECT=tools/tests/{assembly}/{assembly}.csproj"]
     if test_filter:
         args.append("TEST_FILTER=FullyQualifiedName="+test_filter)
@@ -154,7 +164,7 @@ def check(state, patterns):
     count = measure(state, patterns)
     cases = {mode: project_trial(state, mode, expr) for mode, expr in (
         ("full", None),
-        ("filtered", "StrataLint.RepositoryTopology.Tests.EngineeringProjectRegistrationTests.CurrentRepositoryCompileInputsExpandOnlyExplicitExistingMaterials"),
+        ("filtered", "StrataLint.ReportSupervisor.Tests.ReportSupervisorScriptTests.MissingScopeFailsClosed"),
         ("empty", "Documented.Missing.Scenario"),
     )}
     assert not git("status", "--porcelain")
@@ -163,7 +173,7 @@ def check(state, patterns):
 
 
 baseline, original = check("previous", spec["baseline"])
-git("apply", "--index", "--", str(fixture/"repositorytopology.patch"))
+git("apply", "--index", "--", str(fixture/"reportsupervisor.patch"))
 assert git("write-tree") == spec["selected_tree"]
 git("-c","user.name=Qualification","-c","user.email=qualification@localhost",
     "commit","-qm","Verify the released test evidence command with withdrawn source registrations")
