@@ -163,18 +163,46 @@ git("-c","user.name=Qualification","-c","user.email=qualification@localhost","co
 batch = json.loads((fixture/"research-fixtures.json").read_bytes())
 base = git("rev-parse","HEAD")
 assert git("rev-parse","HEAD^{tree}") == batch["predecessor_tree"]
-import runpy
-exercise = runpy.run_path(str(fixture/"research-fixture-read.py"))["exercise"]
+git("apply", "--index", "--", str(fixture / batch["states"]["selected"]["patch"]))
+assert git("write-tree") == batch["selected_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Use the accepted research fixture registrations")
+spec = json.loads((fixture/"gap-census.json").read_bytes())
+base = git("rev-parse","HEAD")
+assert git("rev-parse","HEAD^{tree}") == spec["previous_tree"]
+from hashlib import sha256
+from tempfile import TemporaryDirectory
+from urllib.request import urlopen
+import shutil
+import sys
 states = {}
-for label, change in batch["states"].items():
+for label, state in spec["states"].items():
     git("checkout","--quiet","--detach",base)
-    if change["patch"]:
-        git("apply","--index","--",str(fixture/change["patch"]))
-        assert git("write-tree") == change["tree"]
-        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Exercise "+label+" research fixture registrations")
-    assert git("rev-parse","HEAD^{tree}") == change["tree"]
-    count = measure(label, change["diagnostics"])
-    exercise(host, out/(label+"-fixtures"), batch["research"])
+    if state["patch"]:
+        git("apply","--index","--",str(fixture/state["patch"]))
+        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Withdraw original Scribe coverage prefilter registration")
+    assert git("rev-parse","HEAD^{tree}") == state["tree"]
+    count = measure(label, state["diagnostics"])
+    if label == "selected":
+        with TemporaryDirectory() as directory:
+            control = Path(directory)
+            info = spec["gap"] | {"host":git("rev-parse","HEAD")}
+            (control/"binding.json").write_text(json.dumps(info))
+            for code in ("scribe_gap.sh","installed.sh"):
+                shutil.copyfile(fixture/("gap-"+code),control/code)
+            target = out/"selected-cover"
+            subprocess.run([sys.executable,"-B",fixture/"gap-measure.py",host.parent/"gap-historical",host,
+                            host.parent/"gap-theories",control,target],check=True,env=env)
+            evidence = json.loads((target/"accepted.json").read_bytes())
+            assert evidence["original"]["historic"]["missing"] == 226
+            frozen = ["D5/S3/Analytic/GoldenEulerBeta","D5/S3/ObserverMemory/PrimePowerTensorTower"]
+            hashes = {}
+            for module in frozen:
+                path = "Golden/Frozen/state/"+module+".lean.json"
+                with urlopen("https://raw.githubusercontent.com/the-omega-institute/trureturing/"+info["consumer_sha"]+"/"+path,timeout=60) as source:
+                    live = source.read()
+                assert live == (host/path).read_bytes()
+                hashes[path] = sha256(live).hexdigest()
+            (target/"compared-frozen-shards.json").write_text(json.dumps(hashes,indent=2))
     assert not git("status","--porcelain")
-    states[label] = dict(tree=change["tree"], count=count, cases={"fixture omissions":4})
+    states[label] = dict(tree=state["tree"],count=count,cases={})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))

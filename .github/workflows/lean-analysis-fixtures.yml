@@ -1,4 +1,4 @@
-name: Replay the documented research fixture readers and their reversals
+name: Check the registered Scribe coverage prefilter and its current frozen declaration reader
 on: workflow_dispatch
 permissions:
   contents: read
@@ -21,6 +21,23 @@ jobs:
           path: subject
           ref: 495ffc218393d05af784b2f64b007449fa79b0a9
           fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: gap-historical
+          ref: '9f31ed5ee255537b7b1850baddd8e5b680127939'
+          sparse-checkout: |
+            Golden/Frozen/state
+            Blueprint
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-source-theories
+          path: gap-theories
+          ref: '09c8d757e653656ade1402a163469f97f895b2de'
+          sparse-checkout: |
+            scripts
+            src
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
