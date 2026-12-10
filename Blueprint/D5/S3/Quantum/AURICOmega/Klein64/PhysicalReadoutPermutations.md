@@ -1,0 +1,50 @@
+# Physical permutations of squared-modulus readouts
+
+## Abstract
+
+Physical permutations of squared-modulus readouts
+
+**Theorem 1.1 (Which ordered-cell permutations admit a density output).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.realizable_iff`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.realizable_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every input density the output is a density with the prescribed permutation of its squared-modulus readout exactly when the diagonal slots give one common basis permutation and the off-diagonal slots have the corresponding unordered endpoints.
+
+The basis probe forces each diagonal slot to remain diagonal. A balanced pair probe forces every off-diagonal output slot to use the two image labels. Basis conjugation produces the desired readouts, and the two orientations of each unordered edge have equal weights.
+
+**Theorem 1.2 (Fixed ordered cells under a permutation whose cube is the identity).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.fixed_cell_count`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.fixed_cell_count` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+If the cube is the identity, a fixed cell has two fixed basis labels, and every pair of fixed basis labels gives a fixed cell. The number of fixed ordered cells is the square of the number of fixed basis labels.
+
+**Theorem 1.3 (Fixed slots of a realizable permutation on eight labels).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.realizable_order_three_fixed_slots`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.realizable_order_three_fixed_slots` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+On eight labels a realizable permutation whose cube is the identity fixes four, twenty-five, or sixty-four ordered slots. Its basis permutation consists of fixed points and disjoint three-cycles.
+
+## References
+
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.fixed_cell_count`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.realizable_iff`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.realizable_order_three_fixed_slots`
+- Dependency: [D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/Optimum](HellingerReadout/Optimum.md)
