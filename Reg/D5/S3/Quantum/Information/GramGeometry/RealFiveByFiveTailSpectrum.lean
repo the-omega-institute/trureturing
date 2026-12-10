@@ -10,7 +10,7 @@ open Matrix
 namespace Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum
 
 open _root_.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum
-  (five_by_five_tail_prefix_bounds)
+  (five_by_five_tail_prefix_bounds raw_flat_five_by_five_prefix_six_improved)
 open _root_.D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
@@ -183,4 +183,71 @@ def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
 end Prefix7
 
 end
+
+namespace ImprovedRawPrefix6
+
+private abbrev RawGram := Matrix (Input × Input) (Input × Input) ℝ
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (C : RawGram) (hC : C.PosSemidef),
+    (∀ x y, productVector x y ⬝ᵥ (C *ᵥ productVector x y) =
+      (x ⬝ᵥ x) * (y ⬝ᵥ y)) →
+    R.readout () () (∑ i : Fin 6, hC.isHermitian.eigenvalues₀ (Fin.castLE (by decide) i))
+      (12 + 4 * Real.sqrt 6) ∧ 12 + 4 * Real.sqrt 6 < 22
+
+private theorem identity_flat (x y : Input → ℝ) :
+    productVector x y ⬝ᵥ ((1 : RawGram) *ᵥ productVector x y) =
+      (x ⬝ᵥ x) * (y ⬝ᵥ y) := by
+  rw [Matrix.one_mulVec]
+  simp only [dotProduct, productVector, Fintype.sum_prod_type, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl (fun j _ => by ring)
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  exact (h 1 Matrix.PosSemidef.one identity_flat).1
+
+def source : Registration arena (type_of% @raw_flat_five_by_five_prefix_six_improved) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨raw_flat_five_by_five_prefix_six_improved, rejected, rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
+  dependence := dependence
+
+def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@raw_flat_five_by_five_prefix_six_improved) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum.raw_flat_five_by_five_prefix_six_improved.audit
+  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum.ImprovedRawPrefix6.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ImprovedRawPrefix6
+
 end Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum
