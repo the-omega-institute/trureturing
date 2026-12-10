@@ -1,0 +1,6 @@
+/tmp/direct Lean mirror 5j4a3bbi/bad-term.lean:2:19: error: Type mismatch
+  True.intro
+has type
+  True
+but is expected to have type
+  False
