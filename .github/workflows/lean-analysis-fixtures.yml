@@ -1,4 +1,4 @@
-name: Exercise fork contribution registration withdrawal
+name: Run the linked fork contribution command on the retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
@@ -11,6 +11,10 @@ jobs:
         runner: [ubuntu-24.04-arm, macos-26]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+      GIT_TERMINAL_PROMPT: '0'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -23,46 +27,88 @@ jobs:
           ref: 495ffc218393d05af784b2f64b007449fa79b0a9
           fetch-depth: 3
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Create the linked candidate worktree
+        working-directory: subject
+        run: python3 -B ../controls/.github/fixtures/cache-contract-registrations/fork-public.py prepare
+      - uses: actions/setup-python@v6
         with:
-          repository: the-omega-institute/trureturing-tools
-          ref: 9a1740e55c7f8d0419d8049aea47a6e05488db38
-          path: fork-protocol
-          persist-credentials: false
+          python-version: '3.12'
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
           version: '2026.11.12'
           cache: false
           env: false
           install: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
-        if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
+      - uses: actions/setup-dotnet@v5
         with:
-          global-json-file: subject/global.json
-      - uses: actions/setup-python@v6
-        if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
+          global-json-file: linked/global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('linked/.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/linked/.config/mise
         with:
-          python-version: '3.13'
-      - name: Install the checkout's pinned Lean toolchain
-        if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
-        working-directory: subject
-        shell: bash
+          version: 2026.11.12
+          working_directory: linked/.config/mise/conf.d
+          cache: false
+      - id: keys
         env:
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        working-directory: linked
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache keys --repository "$PWD"
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Restore the pinned Darwin toolchain from its official release asset
+        if: runner.os == 'macOS'
+        working-directory: linked
         run: |
-          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Run the installed fork command and its archived scope reader with both registrations withdrawn
-        working-directory: subject
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0'
+          toolchain="${ELAN_HOME:-$HOME/.elan}/toolchains/leanprover--lean4---v4.35.0"
+          if test ! -x "$toolchain/bin/lean"; then
+            file="$RUNNER_TEMP/lean-4.35.0-darwin_aarch64.tar.zst"
+            gh release download v4.35.0 -R leanprover/lean4 -p "${file##*/}" --output "$file"
+            printf '%s  %s\n' 'c0c6f34f35ba1dcc5c4a5fd106fefab9eb5e8469712624dd2c868d51b63177c2' "$file" | shasum -a 256 -c -
+            mkdir -p "$toolchain"
+            tar -xf "$file" -C "$toolchain" --strip-components 1
+            rm "$file"
+          fi
+          "$toolchain/bin/lean" --version
+      - name: Install the pinned Lean toolchain
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/fork-exercise.py
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        working-directory: linked
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore pinned compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        working-directory: linked
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Install the declared Reg dependencies
+        working-directory: linked
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/linked/.config/mise
+        run: mise -C .config/mise/conf.d install
+      - name: Run the parent, candidate, withheld audit and restored command
+        working-directory: linked
+        run: python3 -B ../controls/.github/fixtures/cache-contract-registrations/fork-public.py check
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: cache-contract-registrations-${{ matrix.runner }}
-          path: ${{ runner.temp }}/cache-contract-registrations
+          name: fork-public-${{ matrix.runner }}
+          path: ${{ runner.temp }}/fork-public-check
           if-no-files-found: error
