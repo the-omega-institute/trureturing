@@ -24,11 +24,11 @@ internal sealed class DencilConjectureTwentyFourOneDocument : IScribeDocumentDef
                     + "using the finite coefficient correlations.")),
                     Paragraph(Text(
                         "The finite range through degree 23 and the analytic theorem for odd degrees "
-                        + "at least 67 leave precisely the 21 odd degrees from 25 to 65. "
+                        + "at least 61 leave precisely the 18 odd degrees from 25 to 59. "
                         + "The degree-25 endpoint theorem handles n = 25 with one "
-                        + "batch and 49 parameter rows. The residual checker handles the 20 odd "
-                        + "degrees from 27 through 65 and verifies 1,820 rows. Together the finite "
-                        + "degrees from 25 to 65 use 1,869 rows. For each degree in this range, the integer checker verifies the "
+                        + "batch and 49 parameter rows. The residual checker handles the 17 odd "
+                        + "degrees from 27 through 59 and verifies 1,445 rows. Together the finite "
+                        + "degrees from 25 to 59 use 1,494 rows. For each degree in this range, the integer checker verifies the "
                         + "2n−1 parameter rows of the cleared polynomial margin, with dyadic "
                         + "subdivision depth at most eight. Signed integer radix identities "
                         + "and coefficient bounds verify the convolution rows. A shared Bernstein "

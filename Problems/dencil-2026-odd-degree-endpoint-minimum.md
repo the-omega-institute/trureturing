@@ -6,7 +6,7 @@ url: https://arxiv.org/abs/2612.04540v1
 triage: theorem
 motivation_gids:
   - D5/S3/Analytic/Polynomial/DencilEndpointFinite23.odd_endpoint_minimum_le_23
-  - D5/S3/Analytic/Polynomial/DencilThreshold77.endpoint_minimum_of_odd_degree_ge_67
+  - D5/S3/Analytic/Polynomial/DencilThreshold77.endpoint_minimum_of_odd_degree_ge_61
 ---
 
 # Dencil's odd-degree endpoint minimum
@@ -49,13 +49,19 @@ The theorem is
 with the quantifiers and inequality of `conjecture` written out in its type.
 
 The existing theorem `odd_endpoint_minimum_le_23` covers odd degrees through
-23. For odd degrees at least 67 the first conjunct of
-`endpoint_minimum_of_odd_degree_ge_67` gives the weak inequality by
-nonnegativity of the endpoint difference.
+23. For odd degrees at least 61 the first conjunct of
+`endpoint_minimum_of_odd_degree_ge_61` gives the weak inequality by
+nonnegativity of the endpoint difference. The smooth estimates split at
+$t=17/20$ for $t=\alpha-1$ and retain the linear and quadratic
+parameter factors of the error. For $t\geq17/20$, the reflected secant
+has the stronger constant $179/2000$. Cauchy estimates on radius-$3/4$
+circles control the removable oscillatory term. The short arcs split at
+$(n+t)u=2,4$, with $x=-\cos u$, and the middle-arc gain exceeds $6/100$.
+The Abel comparison covers $3/4\leq x\leq1$.
 
-The remaining degrees are the 21 odd numbers 25 through 65. For each such
+The remaining degrees are the 18 odd numbers 25 through 59. For each such
 degree, `checkEndpointMinimum n 8` certifies all $2n-1$ parameter rows.
-The 1,869 rows use integer Bernstein coefficients and dyadic subdivision.
+Degree 25 uses 49 rows, and degrees 27 through 59 use 1,445 rows. The 1,494 rows use integer Bernstein coefficients and dyadic subdivision.
 The packed signed coefficient identities preserve the original dense
 convolutions, and the shared Bernstein transform preserves the original row
 test. All row batches are contiguous and cover the complete index range.
@@ -73,7 +79,7 @@ the theorem.
 The Lean kernel checked `dencil_conjecture_24_1` on its full domain. The
 exact-statement check matched `conjecture`, and the theorem's axiom closure
 is `propext`, `Classical.choice`, and `Quot.sound`. The residual proof checks
-all 1,869 rows across the 21 degrees.
+all 1,494 rows across the 18 degrees.
 [Preregistration #40422](https://github.com/the-omega-institute/trureturing/issues/40422)
 
 ## Triage
