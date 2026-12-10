@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/VacantTriangleCancellationBound
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/VacantTriangleCancellationBound
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/VacantTriangleCancellationBound
+   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/VacantTriangleCancellationBound
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Archive.Sensitivity, mathlib/module/Mathlib.Algebra.BigOperators.Group.Finset.Basic]
    utility: none
@@ -22,7 +22,7 @@ There is no restriction on the number of rows, triangles, or cancellations.
 
 set_option autoImplicit false
 
-namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.VacantTriangleCancellationBound
+namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.SignCancellation.VacantTriangleCancellationBound
 
 open scoped BigOperators
 
@@ -114,4 +114,4 @@ theorem card_uncovered_le_cancellation_budget
           (backwardIncidence triangles row).card := by
       exact Finset.sum_le_sum fun row hrow => le_min le_rfl (hminority row hrow)
 
-end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.VacantTriangleCancellationBound
+end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.SignCancellation.VacantTriangleCancellationBound

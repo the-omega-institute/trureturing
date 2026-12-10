@@ -1,11 +1,11 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.SignCancellation;
 
 internal sealed class VacantTriangleCancellationBoundDocument : IScribeDocumentDefinition
 {
     private const string Module =
-        "D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/VacantTriangleCancellationBound";
+        "D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/VacantTriangleCancellationBound";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A global cancellation bound for triangles avoiding occupied edges",

@@ -6,9 +6,9 @@ A global cancellation bound for triangles avoiding occupied edges
 
 **Theorem 1.1 (The number of uncovered triangles is at most the cancellation budget).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/VacantTriangleCancellationBound.card_uncovered_le_cancellation_budget`
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/VacantTriangleCancellationBound.card_uncovered_le_cancellation_budget`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/VacantTriangleCancellationBound.card_uncovered_le_cancellation_budget` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/VacantTriangleCancellationBound.card_uncovered_le_cancellation_budget` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -22,4 +22,4 @@ https://github.com/the-omega-institute/trureturing-requests/issues/1924#issuecom
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/VacantTriangleCancellationBound.card_uncovered_le_cancellation_budget`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/VacantTriangleCancellationBound.card_uncovered_le_cancellation_budget`
