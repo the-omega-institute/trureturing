@@ -19,7 +19,9 @@ assert git("rev-parse", "HEAD") == spec["original"]
 for key, commit in chain["commits"].items():
     changes = base64.b64decode((fixtures / f"step-{key}.b64").read_bytes(), validate=True)
     git("apply", "--index", "-", data=changes)
-    if key != "anchor":
+    if key == "interface":
+        assert git("diff","--cached","--name-only").splitlines() == ['Makefile', 'Meta/clean-lanes/mise.toml', 'docs/develop/spec/golden-ledger-repo-spec.md']
+    elif key != "anchor":
         assert git("diff", "--cached", "--name-only") == "Meta/FILEMAP.toml"
         added, removed, filename = git("diff", "--numstat", "--cached").split()
         assert int(added) == 0 and int(removed) == len(chain["stages"][key]["rules"])

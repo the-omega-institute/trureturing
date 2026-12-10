@@ -1,4 +1,4 @@
-name: Check the bind-only, collection and cleanup FILEMAP retirements on both ARM hosts
+name: Check the adopted clean-lanes entry before and after retiring its registration
 on: workflow_dispatch
 permissions:
   actions: read
@@ -9,7 +9,6 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
-        stage: ['72', '74', '73']
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
     steps:
@@ -56,10 +55,10 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize-chain.py "${{ matrix.stage }}"
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize-chain.py 152
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: source-retirement-${{ matrix.stage }}-${{ matrix.runner }}
+          name: cache-contract-registrations-${{ matrix.runner }}
           path: ${{ runner.temp }}/cache-contract-registrations
           if-no-files-found: error
