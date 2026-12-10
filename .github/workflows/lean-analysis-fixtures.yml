@@ -1,4 +1,4 @@
-name: Run the full Chebyshev deposit through the independent command on the retirement host
+name: Check the actual historical archive members after the full Chebyshev research deposit
 on: workflow_dispatch
 permissions:
   actions: read
@@ -94,7 +94,7 @@ jobs:
           set -euo pipefail
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py filemap
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/read-census.py
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/deposit-selected.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()

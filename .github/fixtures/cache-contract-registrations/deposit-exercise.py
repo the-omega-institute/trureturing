@@ -6,7 +6,7 @@ import os
 import re
 import subprocess
 
-def exercise(host, out, reference, rollback_profile):
+def exercise(host, out, reference, rollback_profile, archive_paths):
     host=Path(host).resolve()
     out=Path(out).resolve()
     out.mkdir(exist_ok=True,parents=True)
@@ -63,7 +63,34 @@ def exercise(host, out, reference, rollback_profile):
     digest=lambda path:sha256((host/path).read_bytes()).hexdigest()
     assert digest(state)==reference["expected"]["state"] and digest(mirror)==reference["expected"]["mirror"]
     assert (host/mirror).read_bytes()==md.replace(old,new) and json.loads((host/state).read_bytes())["statement_id"]
-    assert not (host/"tools").exists() and not (host/"Meta/tools-release.json").exists()
+    stored = {str(item.relative_to(host)):sha256(item.read_bytes()).hexdigest()
+              for item in sorted((host/"tools").rglob("*")) if item.is_file()}
+    cache = host/"build/tools-releases"
+    cache_files = sorted(str(p.relative_to(cache)) for p in cache.rglob("*") if p.is_file())
+    evidence = dict(remaining=stored, cache_files=cache_files, archived_files=len(archive_paths))
+    (out/"remaining-tools.json").write_text(json.dumps(evidence,indent=2)+"\n")
+    assert not (host/"Meta/tools-release.json").exists() and not (host/"tools/.release-sha256").exists()
+    overlapping = sorted(set(stored).intersection(archive_paths))
+    declared = {}
+    for profile in ("Meta/report-prepare-workspace", "Meta/scoped-report-workspace"):
+        package = Path(subprocess.check_output([
+            "mise", "-C", str(host/profile), "where", "http:trureturing-compiled-judge-runtime"
+        ], env=env, text=True).strip())
+        assert not package.resolve().is_relative_to(host)
+        for name in overlapping:
+            item = package/name
+            if item.is_file():
+                declared.setdefault(name, []).append(sha256(item.read_bytes()).hexdigest())
+    assert all(stored[name] in declared.get(name, []) for name in overlapping), evidence
+    bundle_only = {
+        "tools/StrataLint.Cli/StrataLint.Cli.csproj", "tools/scripts/agent/openproblem/op-land.sh",
+        "tools/.release-sha256", "tools/Makefile", "tools/LICENSE"
+    }
+    assert not bundle_only.intersection(stored) and set(cache_files) <= {"install.lock"}, evidence
+    evidence["runtime_members"] = {name: stored[name] for name in overlapping}
+    (out/"remaining-tools.json").write_text(json.dumps(evidence, indent=2) + "\n")
+
+
     data=dict(tree=tree,source=head,stages=stages,head=after,parent=before,remote=after,state=digest(state),markdown=digest(mirror),
               worktree_rollback=failure.returncode, command_profile=digest("Meta/research-deposit/mise.toml"))
     (out/"verified.json").write_text(json.dumps(data,indent=2)+"\n")
