@@ -22,11 +22,11 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/ReflectionMemoryReturns.ch
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/ReflectionMemoryReturns.checkCertificate_sound` (`✓ std3`). ∎
 
-*Citation.* The Omega Institute (2026). *Omega Unification, reflection memory and return readouts*. URL: <https://github.com/the-omega-institute/trureturing-experiments/blob/aef15d6e7ded2cc9fced2d5ce8bdffdb3c63950a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/reflected-sign-memory.md?plain=1#L3-L40>.
+*Source.* Repository-derived.
 
 *Commentary.*
 
-For a finite joint histogram and supplied rotation blocks and ray coordinates, an accepted certificate computes both return coefficients and fixes the sign of each ray gap on the whole correlation interval.
+Acceptance verifies positive total count, the affine return coefficients in the block model at the supplied scales, and the sign of each ray gap over the whole correlation interval. The fixed experiment supplies its signed rotation blocks and the normalizations 16 and 4.
 
 **Theorem 1.3 (The twelve individual return gaps).**
 

@@ -26,8 +26,8 @@ internal sealed class ReflectionMemoryReturnsDocument : IScribeDocumentDefinitio
                 DeclarationHandle.Create(Owner + ".checkCertificate_sound"),
                 H("Soundness of the rational return certificate"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("For a finite joint histogram and supplied rotation blocks and ray coordinates, an accepted certificate computes both return coefficients and fixes the sign of each ray gap on the whole correlation interval."))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Acceptance verifies positive total count, the affine return coefficients in the block model at the supplied scales, and the sign of each ray gap over the whole correlation interval. The fixed experiment supplies its signed rotation blocks and the normalizations 16 and 4."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("fixed-ray-gap-table"),
