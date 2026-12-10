@@ -7,6 +7,7 @@
    digest: Lower supports for the coordinate threshold count on the simplex. -/
 
 import D5.S3.Topology.Measures.SphericalFourthStrictTail
+import Batteries.Tactic.OpenPrivate
 
 /-! Lower threshold-count bounds at prescribed simplex energy. -/
 
@@ -17,6 +18,11 @@ open scoped BigOperators ENNReal
 namespace D5.S3.Topology.Measures.SphericalFourthLowerTail
 
 open SphericalFourthTail SphericalFourthStrictTail
+
+open private firstIndices card_prefix two_values two_values_sq integral_countFun mix_stats from
+  D5.S3.Topology.Measures.SphericalFourthTail
+open private strictCount counted_eventually_eq strict_count_integral lowerEnergy_centered from
+  D5.S3.Topology.Measures.SphericalFourthStrictTail
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

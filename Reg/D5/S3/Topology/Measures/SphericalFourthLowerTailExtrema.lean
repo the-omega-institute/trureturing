@@ -15,7 +15,7 @@ namespace Reg.D5.S3.Topology.Measures.SphericalFourthLowerTailExtrema
 
 noncomputable section
 
-abbrev Parameters := Σ d : ℕ, Fin d × ℝ
+abbrev Parameters := Σ d : ℕ, Σ _ : Fin d, ℝ
 
 abbrev signature := _root_.Reg.Support.SingleDependentReadout.signature
   Parameters (fun p => Measure (Fin p.1 → ℝ)) (fun _ => ℝ)

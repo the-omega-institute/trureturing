@@ -229,12 +229,12 @@ theorem final_support {d : ℕ} {t : ℝ} {y : Fin d → ℝ}
         1 - ((k : ℝ)-1) * (2*t-(K : ℝ)*t^2) - ((k : ℝ)-1)*((K : ℝ)-k)*t^2 by ring]
 
 
-def firstIndices (d j : ℕ) : Finset (Fin d) := Finset.univ.filter (fun i => i.val < j)
+private def firstIndices (d j : ℕ) : Finset (Fin d) := Finset.univ.filter (fun i => i.val < j)
 
-theorem card_prefix {d j : ℕ} (hj : j ≤ d) : (firstIndices d j).card = j := by
+private theorem card_prefix {d j : ℕ} (hj : j ≤ d) : (firstIndices d j).card = j := by
   rw [firstIndices, Fin.card_filter_val_lt, min_eq_right hj]
 
-theorem two_values {d : ℕ} (s : Finset (Fin d)) (a b : ℝ) :
+private theorem two_values {d : ℕ} (s : Finset (Fin d)) (a b : ℝ) :
     (∑ i : Fin d, if i ∈ s then a else b) = (s.card : ℝ)*a + ((d : ℝ)-s.card)*b := by
   classical
   have hs := Finset.card_le_univ s
@@ -245,7 +245,7 @@ theorem two_values {d : ℕ} (s : Finset (Fin d)) (a b : ℝ) :
   rw [h₁, h₂, Finset.sum_const, Finset.sum_const, Finset.card_sdiff_of_subset (Finset.subset_univ s)]
   simp [Nat.cast_sub hs]
 
-theorem two_values_sq {d : ℕ} (s : Finset (Fin d)) (a b : ℝ) :
+private theorem two_values_sq {d : ℕ} (s : Finset (Fin d)) (a b : ℝ) :
     energy (fun i => if i ∈ s then a else b) = (s.card : ℝ)*a^2 + ((d : ℝ)-s.card)*b^2 := by
   unfold energy
   convert two_values s (a^2) (b^2) using 2
@@ -548,7 +548,7 @@ theorem integral_fourthSum {d : ℕ} {μ : Measure (Fin d → ℝ)}
   rw [integral_finsetSum _ (fun j _ => integrable_coord_fourth h j)]
   simp [eq, nsmul_eq_mul]
 
-def countFun {d : ℕ} (t : ℝ) (x : Fin d → ℝ) : ℝ := (counted t (squared x)).card
+private def countFun {d : ℕ} (t : ℝ) (x : Fin d → ℝ) : ℝ := (counted t (squared x)).card
 
 private theorem countFun_eq {d : ℕ} (t : ℝ) (x : Fin d → ℝ) :
     countFun t x = ∑ i : Fin d, {z : Fin d → ℝ | t ≤ (z i)^2}.indicator (fun _ => (1 : ℝ)) x := by
@@ -556,13 +556,13 @@ private theorem countFun_eq {d : ℕ} (t : ℝ) (x : Fin d → ℝ) :
   rw [Finset.natCast_card_filter]
   exact Finset.sum_congr rfl (fun i _ => rfl)
 
-theorem integrable_countFun {d : ℕ} {μ : Measure (Fin d → ℝ)} (h : SphereLaw μ) (t : ℝ) :
+private theorem integrable_countFun {d : ℕ} {μ : Measure (Fin d → ℝ)} (h : SphereLaw μ) (t : ℝ) :
     Integrable (countFun t) μ := by
   let := h.probability
   rw [show countFun t = _ from funext (countFun_eq t)]
   exact integrable_finsetSum _ (fun i _ => (integrable_const 1).indicator (measurable_event i t))
 
-theorem integral_countFun {d : ℕ} {μ : Measure (Fin d → ℝ)}
+private theorem integral_countFun {d : ℕ} {μ : Measure (Fin d → ℝ)}
     (h : SphereLaw μ) (i : Fin d) (t : ℝ) :
     (∫ x, countFun t x ∂μ) = (d : ℝ)*tail μ i t := by
   let := h.probability
@@ -723,7 +723,7 @@ private theorem orbit_stats {d : ℕ} {y : Fin d → ℝ} (hy : simplex y) (t : 
 def orbitMix {d : ℕ} (a b : Fin d → ℝ) (w : ℝ) : Measure (Fin d → ℝ) :=
   ENNReal.ofReal (1-w) • orbit a + ENNReal.ofReal w • orbit b
 
-theorem mix_stats {d : ℕ} {a b : Fin d → ℝ} {w : ℝ} (ha : simplex a) (hb : simplex b)
+private theorem mix_stats {d : ℕ} {a b : Fin d → ℝ} {w : ℝ} (ha : simplex a) (hb : simplex b)
     (hw : w ∈ Icc (0 : ℝ) 1) (t : ℝ) :
     let μ := orbitMix (rootProfile a) (rootProfile b) w
     SphereLaw μ ∧ SignInvariant μ ∧

@@ -7,6 +7,7 @@
    digest: Sharp lower spherical tail probabilities at fixed fourth moment. -/
 
 import D5.S3.Topology.Measures.SphericalFourthLowerTail
+import Batteries.Tactic.OpenPrivate
 
 /-! The lower strict and closed probability boundaries and their attainment. -/
 
@@ -16,6 +17,10 @@ open scoped BigOperators ENNReal Topology
 namespace D5.S3.Topology.Measures.SphericalFourthLowerTailExtrema
 
 open SphericalFourthTail SphericalFourthStrictTail SphericalFourthLowerTail
+
+open private countFun integrable_countFun integral_countFun from
+  D5.S3.Topology.Measures.SphericalFourthTail
+open private strictCount strict_count_integral from D5.S3.Topology.Measures.SphericalFourthStrictTail
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
