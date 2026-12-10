@@ -1,4 +1,4 @@
-name: Measure the released WorkflowScript project on both ARM runners
+name: Measure the inputs consumed by the released workflow tests
 on: workflow_dispatch
 permissions:
   contents: read

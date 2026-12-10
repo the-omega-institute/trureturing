@@ -64,26 +64,55 @@ def measure(label, expression=None):
     (area/"measured.json").write_text(json.dumps(row,indent=2))
     return row
 
-# The archive supplies compiled tests only. Keep the original Git index and the host's source bytes visible.
-aggregate_pin = host/"Meta/tools-release.json"
-aggregate_pin.unlink()
+# Measure the released suite from the same host against the exact fixed producer files.
+lock=host/"Meta/tools-release.json"
+lock.unlink()
 assert not (host/"tools").exists()
-clean=measure("withdrawn")
-git(host, "fetch", "--no-tags", "--depth=1", str(producer), spec["managed"])
+git(host,"fetch","--no-tags","--depth=1",str(producer),spec["managed"])
 git(host,"restore","--source="+spec["managed"],"--staged","--worktree","--","tools")
-registered=measure("with-producer-sources")
-exact=measure("filtered","FullyQualifiedName="+history[selected][0])
+paths=git(host,"ls-files","-z","--","tools").strip("\0").split("\0")
+tracked=[host/p for p in paths if (host/p).is_file() and not (host/p).is_symlink()]
+old_time=946684800_000000000
+def mark(p):
+    os.utime(p,ns=(old_time,p.stat().st_mtime_ns))
+probe=output/"atime-read"
+probe.write_bytes(b"probe")
+mark(probe)
+probe.read_bytes()
+atime_usable=probe.stat().st_atime_ns!=old_time
+for path in tracked: mark(path)
+original=measure("with-producer-sources")
+assert original["tests"]==history and original["exit"]==1
+used={p.relative_to(host).as_posix() for p in tracked if p.stat().st_atime_ns!=old_time}
+# Existence checks do not open files. Include concrete repository paths from the suite.
+import re
+project=producer/"tools/tests/StrataLint.WorkflowScript.Tests"
+literal=set()
+for path in project.glob("*.cs"):
+    for value in re.findall(r'"(tools/[A-Za-z0-9./_-]+)"',path.read_text()):
+        if (producer/value).is_file(): literal.add(value)
+materials=sorted(used|literal)
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+files={p:dict(sha256=digest(producer/p),executable=os.access(producer/p,os.X_OK)) for p in materials}
+(output/"input-files.json").write_text(json.dumps(dict(managed=spec["managed"],host=spec["host"],
+    usable_atime=atime_usable,read=sorted(used),literal=sorted(literal),files=files),indent=2))
+assert 0<len(files)<len(tracked), (len(files),len(tracked))
+# Exercise the selected files at their original relative paths without an aggregate installation.
+(host/"tools").rename(scratch/"all-workflow-source-files")
+for name,expected in files.items():
+    destination=host/name
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copy2(producer/name,destination)
+    assert digest(destination)==expected["sha256"]
+reduced=measure("selected-inputs")
+filtered=measure("filtered","FullyQualifiedName="+history[selected][0])
 empty=measure("no-match","FullyQualifiedName=Documented.Missing.Scenario")
-assert exact["tests"] == {selected: registered["tests"][selected]} and empty["tests"]=={}
-assert clean["tests"].keys()==registered["tests"].keys()
-summary={"source":spec["managed"],"host":spec["host"],"archive_sha256":asset["sha256"],
-         "assembly_sha256":hashlib.sha256(dll.read_bytes()).hexdigest(),"historical":len(history)}
-for label,row in (("withdrawn",clean),("with_producer",registered)):
-    summary[label]={"exit":row["exit"],"counts":{v:sum(y[1]==v for y in row["tests"].values())
-                                                 for v in {x[1] for x in row["tests"].values()}},
-                    "added":sorted(row["tests"].keys()-history.keys()),
-                    "removed":sorted(history.keys()-row["tests"].keys()),
-                    "changes":{k:[history[k],row["tests"][k]] for k in row["tests"].keys() & history.keys()
-                               if history[k]!=row["tests"][k]}}
-assert len(history) == 169
+assert set(filtered["tests"])=={selected} and not empty["tests"]
+summary=dict(managed=spec["managed"],host=spec["host"],archive=asset["sha256"],assembly=digest(dll),platform=system,
+             selected_files=len(files),tracked_files=len(tracked),measured_access=atime_usable,
+             historical=len(history),counts={s:sum(v[1]==s for v in reduced["tests"].values()) for s in ("Passed","Failed","NotExecuted")},
+             missing=sorted(history.keys()-reduced["tests"].keys()),added=sorted(reduced["tests"].keys()-history.keys()),
+             changed={k:[history[k],reduced["tests"][k]] for k in history.keys()&reduced["tests"].keys() if history[k]!=reduced["tests"][k]},
+             filtered=filtered,empty=empty)
 (output/"measured.json").write_text(json.dumps(summary,indent=2))
