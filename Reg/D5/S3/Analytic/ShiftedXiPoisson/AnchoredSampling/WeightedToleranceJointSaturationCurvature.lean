@@ -26,15 +26,15 @@ open scoped Topology
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling
 namespace WeightedToleranceJointSaturationCurvature
 
-private abbrev signature : Signature :=
+abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature ℝ
     (fun _ => ℝ × (ℝ × (ℝ × (ℝ × ℝ)))) (fun _ => ℝ)
 
-private def actual : Realization signature :=
+def actual : Realization signature :=
   realize signature (fun _ γ a => allocationCost γ a.2.1 a.1 a.2.2.1 a.2.2.2)
     (fun e => nomatch e)
 
-private def zeroReadout : Realization signature :=
+def zeroReadout : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private def arena : Arena where
@@ -58,7 +58,7 @@ private def arena : Arena where
           ∀ᶠ n in atTop, -deriv (deriv (m n)) (p n) = γ * v n ^ 7 * δ n ^ 2 * vCoeff n ∧
             -deriv (deriv (m n)) (p n) = γ * t n ^ ((7 : ℝ) / 2) * δ n ^ 2 * tCoeff n
 
-private theorem attained_selection (t : ℝ) (ht : t ∈ Ioc 0 1) :
+theorem attained_selection (t : ℝ) (ht : t ∈ Ioc 0 1) :
     ∃ opt : ℝ → ℝ → ℝ × ℝ, ∀ η ∈ Ioc 0 1, ∀ r ∈ Ioo 0 1,
       opt η r ∈ legalRatios ∧ IsMinOn (allocationCost 1 η t r) legalRatios (opt η r) := by
   classical
@@ -143,7 +143,7 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   have := tendsto_nhds_unique hz tendsto_const_nhds
   norm_num at this
 
-private theorem dependence : ObservationalDependence signature actual := by
+theorem dependence : ObservationalDependence signature actual := by
   intro i
   have hs := endpoint_sub (γ := 1) (q := 1) (p₁ := 0) (p₂ := 1) unit_scale
     (by norm_num) (by norm_num) zero_le_one zero_le_one sample_legal
@@ -219,7 +219,7 @@ private def finiteRatioArena : Arena where
           Tendsto A atTop (𝓝 ((2 / 3 : ℝ) * s ^ 3 * (s + 1) ^ 2 / (1 + s + s ^ 2) ^ 2)) ∧
           ∀ᶠ n in atTop, -deriv (deriv (m n)) (p n) = γ * v n ^ 7 * δ n ^ 2 * A n
 
-private theorem finite_ratio_audit_sample :
+theorem finite_ratio_audit_sample :
     ∃ t η : ℕ → ℝ,
       (∀ n, t n ∈ Ioc 0 1) ∧ (∀ n, η n ∈ Ioc 0 1) ∧
       Tendsto t atTop (𝓝 0) ∧

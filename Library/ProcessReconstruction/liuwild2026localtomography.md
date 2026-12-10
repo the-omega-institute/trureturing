@@ -235,9 +235,108 @@ $\kappa\alpha<\log d$ the distance stays bounded below, and reaches two
 under the nonempty-buffer promise. If the promise includes the empty
 buffer and the constant $C_0$ is small, a fixed biased initialization
 controls that case at a constant factor in distance. The logarithmic
-window around $k=(\log d)n/\kappa$ remains open. The exact-data minimax
-reconstruction error lies between $W(n,k)/2$ and $W(n,k)$.
+window around $k=(\log d)n/\kappa$ for binary outputs remains open.
+The exact-data minimax reconstruction error lies between $W(n,k)/2$
+and $W(n,k)$.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1933)
+
+## Sharp logarithmic width for short windows
+
+With local output dimension at least four, the sharp order for
+fixed $d\ge2$, $C_0>0$ and $\kappa>0$, uniformly for $1\le k<n$, is
+
+$$
+W(n,k)\asymp\min\{1,\sqrt{(n-k)d^n e^{-\kappa k}}\}.
+$$
+
+The upper bound from the Choi Holevo estimate holds in every output
+dimension. For the lower bound, each site records two flags for the
+prefix and suffix input matches. The three inactive flag pairs each
+have one symbol. The active pair has two symbols carrying a binary
+output. Conditioned on activity, the bits form independent weakly
+correlated pairs on a matching of sites at distance $k$. A $k$-site
+window sees at most one end of each pair. For a nonempty buffer,
+the two flags at any observed site determine activity. They screen
+the two sides in the inactive branch. In the active branch at most
+$(k-|B|)_+$ matched pairs cross the buffer. A fixed initial bias
+keeps the empty-buffer mutual information within the promise.
+
+A marked product input sets the active probability to a fixed
+constant and reveals order $n-k$ independent parity samples. Their
+joint testing distance accounts for the square-root factor. At an
+interior critical fraction the transition is centered at
+$(n\log d+\log n)/\kappa$. The ambiguity tends to zero exactly when
+$\kappa k-n\log d-\log(n-k)$ tends to positive infinity. The matching
+lower bound for binary outputs remains open.
+
+Four symbols suffice by merging the rare active bit value with one
+inactive symbol. The conditional entropy of activity after observing
+the buffer bounds the extra CMI. The probability that an active
+buffer contains only merged symbols is exponentially small in its
+length. Three symbols suffice for $\kappa<3\log d$. The three inactive
+symbols appear in increasing order along the chain. The usual active
+symbols appear in decreasing order over three blocks of balanced
+length. An active buffer with an increasing record must have rare
+symbols outside one of those blocks, which controls its error.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1934)
+
+## Trace-distance uncertainty in the windows
+
+Let $\epsilon$ be the maximum half trace distance between the two
+candidates' normalized $k$-site windows, and let $\Delta$ be their
+unhalved diamond distance. Write $D=d^n$. Choose an overlap of $b$
+sites with $1\le b<k$, and put $m=\lceil(n-k)/(k-b)\rceil$. If both
+candidates have conditional mutual information at most $e_b$ across
+every buffer of size $b$, then
+
+$$
+\log 2-h(1/2+\Delta/4)\le D\left[m e_b+(m+1)(\log 2)\epsilon\right].
+$$
+
+The prefix Holevo identity now retains the label information in
+each appended window. Audenaert's telescopic relative-entropy
+bound controls this information by the window trace distance.
+The postselected Choi test supplies the factor $D$ inside the
+quadratic error estimate. [Audenaert](https://arxiv.org/html/1102.3040#S4)
+
+For Choi states diagonal in a common product basis, conditional
+stitching gives the bound
+
+$$
+\Delta\le\min\{2,\,4\sqrt{D m e_b}+2D m e_b+2D(2m+1)\epsilon\}.
+$$
+
+The stitching relative-entropy loss is the sum of the relevant
+conditional mutual informations. The Hellinger estimate is taken
+on one input block of mass $1/D$. The comparison of the stitched
+laws has a linear total variation cost in the window errors.
+
+For inconsistent classical reports, a linear program fits window
+laws that agree on their consecutive overlaps. Stitch the fitted
+laws and normalize each input block to obtain an output law for
+that input. This gives a trace-preserving estimator with the same
+order of error as the classical bound.
+
+When all ordered conditional mutual informations with nonempty
+buffer vanish, the classical diameter has order
+$\min\{1,D(n/k)\epsilon\}$ for local output dimension at least five.
+The two recorded flags screen all buffers. On the active branch
+one channel outputs all zeros and the other outputs independent
+rare bits. A $k$-site window sees this branch with probability
+proportional to $1/D$, while the marked input makes the branch
+probability constant. The full output also provides more chances
+to see a rare bit.
+
+The quantum exact Markov class admits nonlinear instability already
+on three output sites of dimensions $2,4,2$. Begin with a product of
+two weakly entangled pairs with Schmidt amplitudes proportional to
+$1,t$. Apply a controlled phase to the two middle qubits to obtain
+the second state. Both states have zero CMI. The overlapping
+two-site marginals differ by order $t^3$, and the full states
+differ by order $t^2$. Replacer channels transfer these distances to
+the paired Choi experiment. The sharp general quantum exponent
+remains open between $1/2$ and $2/3$.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1936)
 
 ## Verified locator
 

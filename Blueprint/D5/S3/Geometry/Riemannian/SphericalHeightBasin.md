@@ -184,7 +184,19 @@ Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightBasin.criticalRadius`
 
 The critical radius is q = arccos(−criticalHeight η).
 
-**Theorem 1.16 (Complete supercritical basin classification).**
+**Theorem 1.16 (Turning angle at the critical latitude).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightBasin.criticalRadius_data`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Riemannian/SphericalHeightBasin.criticalRadius_data` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For orthogonal unit vectors p and u and η > 2, the critical two-cycle gives 0 < q and 2q < r₀, with A(q) = 2q. Both cycle points have radius q, so the radial update fixes q. The positive turn places q in the reversing interval, where the fixed radius gives A(q) = 2q.
+
+**Theorem 1.17 (Complete supercritical basin classification).**
 
 Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightBasin.supercritical_basin`
 
@@ -203,6 +215,7 @@ Boumal–Absil–Cartis, arXiv:1605.08101v2, Theorem 5 proves approximate statio
 - Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightBasin.arrivalRadius`
 - Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightBasin.arrivalRadius_increases`
 - Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightBasin.criticalRadius`
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightBasin.criticalRadius_data`
 - Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightBasin.first_inner_entry`
 - Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightBasin.first_south_iff`
 - Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightBasin.meridian`

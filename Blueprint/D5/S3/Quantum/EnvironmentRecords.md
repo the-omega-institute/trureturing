@@ -434,7 +434,17 @@ A marked input with opposite parity biases attains the bound at every distance a
 
 Suppose only the exact contiguous paired Choi windows of length k on n sites are observed. For a pair sharing these windows, the label information in the full Choi state is at most the sum of n−k conditional mutual informations across buffers of length k−1. Strong subadditivity bounds each increase of the prefix Holevo information. Filtering the Choi input reference converts the bound to one on the hidden diamond distance.
 
-A matching exponential obstruction uses a prefix flag recording whether all preceding input marks matched. A fully marked input activates the parity bias of the final k+1 outputs. Every observed window omits a parity bit. A recorded prefix flag in the buffer screens its two sides, and a buffer wholly in the suffix has conditional mutual information bounded by the divergence from the unbiased channel. If k/n tends to α, the exact exponential rate above the threshold is (κα−log d)/2 for CMI decay exponent κ and local input dimension d. Below threshold a fixed positive distance persists. Request #1933 records the proof, the empty-buffer case and the open logarithmic window.
+A matching exponential obstruction uses a prefix flag recording whether all preceding input marks matched. A fully marked input activates the parity bias of the final k+1 outputs. Every observed window omits a parity bit. A recorded prefix flag in the buffer screens its two sides, and a buffer wholly in the suffix has conditional mutual information bounded by the divergence from the unbiased channel. If k/n tends to α, the exact exponential rate above the threshold is (κα−log d)/2 for CMI decay exponent κ and local input dimension d. Below threshold a fixed positive distance persists. Request #1933 records the proof, the empty-buffer case and the logarithmic gap for binary outputs.
+
+With local output dimension at least four the sharp order is min{1, sqrt((n−k)dⁿ exp(−κk))}. The two input flags at each site record a match from the left and a match from the right. On the active branch the remaining output bit participates in a matching of distance-k pairs. A buffer of size |B| can have at most max(k−|B|,0) pairs connecting its two sides. The marked input reveals order n−k independent parity samples. The logarithmic transition in window length is centered at (n log d+log n)/κ when (log d)/κ is strictly between zero and one. A rare-bit encoding uses four output symbols, and a code based on the order of the flags uses three when κ < 3 log d. Request #1934 gives the proof and the output-dimension boundary.
+
+## Trace-distance errors in local Choi windows
+
+Local trace-distance error enters the Holevo chain through the label information of each window. The telescopic relative-entropy bound keeps that term linear in the measured error, and the Choi filter keeps the input dimension inside the square root in the resulting quantum diamond estimate.
+
+For classical channels with exact Markov Choi laws, the largest diamond distance hidden by half trace error ε on k-site windows has order min{1, dⁿ(n/k)ε} with five output symbols. Conditional stitching gives the upper bound. The recorded prefix and suffix flags allow independent rare output bits to distinguish the channels on the marked input. Positive CMI adds a separate Hellinger term to the classical estimate.
+
+For quantum outputs, two weak entangled links and a controlled phase on the middle site give a three-site exact Markov pair. The two-site windows differ at order t³ and the replacer channels at order t². The exact quantum noise exponent remains open. Request #1936 gives the proofs and Lean targets.
 
 ## Bound-energy work on a block-mass observation fibre
 
