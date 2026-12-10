@@ -6,11 +6,12 @@
    utility: none
    digest: Fixed-point exponential centers for sample indices 0 through 7. -/
 
-set_option autoImplicit false
-
 /-! Each matrix entry is an integer in units of one trillionth.
 The certificate checks stage zero against the Taylor polynomial and each of the eight
 later stages against the rounded square of the preceding matrix. -/
+
+set_option autoImplicit false
+
 namespace D5.S3.Quantum.Walks.VirenP8.CentersFirst
 
 private def center_0_0 : Array (Array Int) := #[

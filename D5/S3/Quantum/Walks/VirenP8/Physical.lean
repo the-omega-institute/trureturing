@@ -10,6 +10,8 @@ import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic
 
+/-! The diagonal phase change and the symmetries of the physical mixing matrix. -/
+
 set_option autoImplicit false
 
 open Matrix NormedSpace
@@ -21,13 +23,13 @@ abbrev V := Fin 8
 abbrev MR := Matrix V V ℝ
 abbrev MC := Matrix V V ℂ
 
-private def adj (u v : V) : Bool := decide (u.val + 1 = v.val ∨ v.val + 1 = u.val)
+private abbrev adjacent (u v : V) : Prop := u.val + 1 = v.val ∨ v.val + 1 = u.val
 
 /-- Adjacency of the path on eight consecutively numbered vertices. -/
-noncomputable def adjacency : MC := fun u v => if adj u v then 1 else 0
+noncomputable def adjacency : MC := fun u v => if adjacent u v then 1 else 0
 private def phase (u : V) : ℂ := if u.val % 2 = 0 then 1 else Complex.I
 private def sign (u : V) : ℤ := if u.val % 2 = 0 then -1 else 1
-def Kz : Matrix V V ℤ := fun u v => if adj u v then sign u else 0
+def Kz : Matrix V V ℤ := fun u v => if adjacent u v then sign u else 0
 noncomputable def K : MR := fun u v => (Kz u v : ℝ)
 private noncomputable def G (t : ℝ) : MC := ((t : ℂ) * Complex.I) • adjacency
 noncomputable def E (t : ℝ) : MR := exp (t • K)
@@ -44,7 +46,7 @@ private theorem liftC_cont : Continuous liftC :=
 private theorem phase_mul (u v : V) :
     Complex.I * adjacency u v * phase v = phase u * (K u v : ℂ) := by
   fin_cases u <;> fin_cases v <;>
-    norm_num [adjacency, adj, phase, K, Kz, sign, Complex.I_mul_I]
+    norm_num [adjacency, adjacent, phase, K, Kz, sign, Complex.I_mul_I]
 
 private theorem phase_normSq (u : V) : Complex.normSq (phase u) = 1 := by
   unfold phase
@@ -92,7 +94,7 @@ theorem rowSum (t : ℝ) (u : V) : ∑ v, mixingMatrix t u v = 1 := by
 private theorem symmetry (t : ℝ) (u v : V) : mixingMatrix t u v = mixingMatrix t v u := by
   have hA : adjacencyᵀ = adjacency := by
     ext i j
-    simp [adjacency, adj, or_comm]
+    simp [adjacency, adjacent, or_comm]
   have hG : (G t)ᵀ = G t := by
     rw [G, transpose_smul, hA]
   have hU : (U t)ᵀ = U t := (Matrix.exp_transpose _).symm.trans (congrArg exp hG)
@@ -101,9 +103,10 @@ private theorem symmetry (t : ℝ) (u v : V) : mixingMatrix t u v = mixingMatrix
 private def revC : MC ≃+* MC := Matrix.reindexRingEquiv ℂ Fin.revPerm
 private theorem revC_apply (X : MC) (u v : V) : revC X u v = X u.rev v.rev := rfl
 private theorem revC_cont : Continuous revC :=
-  continuous_pi fun u => continuous_pi fun v => (continuous_apply v.rev).comp (continuous_apply u.rev)
+  continuous_pi fun u => continuous_pi fun v =>
+    (continuous_apply v.rev).comp (continuous_apply u.rev)
 
-private theorem adj_rev (u v : V) : adj u.rev v.rev = adj u v := by decide +revert
+private theorem adj_rev (u v : V) : adjacent u.rev v.rev ↔ adjacent u v := by decide +revert
 
 private theorem reversal (t : ℝ) (u v : V) : mixingMatrix t u.rev v.rev = mixingMatrix t u v := by
   have hG : revC (G t) = G t := by

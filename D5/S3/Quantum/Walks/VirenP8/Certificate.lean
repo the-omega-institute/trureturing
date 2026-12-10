@@ -11,11 +11,11 @@ import D5.S3.Quantum.Walks.VirenP8.CentersLast
 import D5.S3.Quantum.Walks.VirenP8.ExponentialBounds
 import D5.S3.Quantum.Walks.VirenP8.Physical
 
-set_option autoImplicit false
-
 /-! The seventeen Appendix A sample times give an exact positive law.
 The integer estimates certify a rounded, scaled evaluation of the physical matrix exponential.
 A residual bound then transfers invertibility and positivity to the exact matrix. -/
+
+set_option autoImplicit false
 
 namespace D5.S3.Quantum.Walks.VirenP8.Certificate
 
@@ -599,15 +599,14 @@ theorem sampleTime_pos (s : Fin 17) : 0 < sampleTime s := by
 
 /-- The exact physical sample system has a strictly positive solution. -/
 theorem positive_starting_weights :
-    ∃ w : Fin 17 → ℝ, (∀ s, 0 < w s) ∧ exactB *ᵥ w = target ∧
-      ‖w - approxWeight‖ < (1 : ℝ) / 250 := by
+    ∃ w : Fin 17 → ℝ, (∀ s, 0 < w s) ∧ exactB *ᵥ w = target := by
   obtain ⟨U, hU⟩ := exactB_isUnit
   let w : Fin 17 → ℝ := (↑U⁻¹ : RM 17) *ᵥ target
   have hw : exactB *ᵥ w = target := by
     rw [← hU]
     simp [w, mulVec_mulVec]
   have he := exactWeight_error hw
-  refine ⟨w, fun s => ?_, hw, he⟩
+  refine ⟨w, fun s => ?_, hw⟩
   have h := (norm_le_pi_norm (w - approxWeight) s).trans_lt he
   rw [Pi.sub_apply, Real.norm_eq_abs, abs_lt] at h
   have hs := (approxWeight_bounds s).1

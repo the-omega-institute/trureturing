@@ -8,6 +8,8 @@
 
 import D5.S3.Quantum.Walks.VirenP8.Certificate
 
+/-! Continuous motion of a sample column reduces the support of the exact law. -/
+
 set_option autoImplicit false
 
 namespace D5.S3.Quantum.Walks.VirenP8.Support
@@ -103,7 +105,7 @@ private theorem compressed_coordinates :
     ∃ (t w : Fin 17 → ℝ), (∀ i, 0 < t i) ∧ (∀ i, 0 ≤ w i) ∧
       (∃ i, w i = 0) ∧ (∑ i, w i) = 1 ∧
       ∀ r, (∑ i, w i * column (t i) r) = target r := by
-  obtain ⟨w, hw, hwB, _⟩ := positive_starting_weights
+  obtain ⟨w, hw, hwB⟩ := positive_starting_weights
   obtain ⟨B, hB⟩ := exactB_isUnit
   let ξ (t : ℝ) : Fin 17 → ℝ := (↑B⁻¹ : RM 17) *ᵥ column t
   have hξ (t : ℝ) : exactB *ᵥ ξ t = column t := by
@@ -204,10 +206,9 @@ theorem result :
   · change ∀ u v : Fin 8, (∑ t ∈ support, weight t * Physical.mixingMatrix t u v) = 1 / 8
     apply Physical.weighted_recover support id weight hs
     intro k
-    rw [show (∑ i ∈ support, weight i * Physical.mixingMatrix (id i)
-      (Physical.coord k).1 (Physical.coord k).2) =
-      ∑ i ∈ support, weight i * Physical.mixingMatrix i (Physical.coord k).1
-        (Physical.coord k).2 from rfl, hmerge]
+    change (∑ x ∈ support, weight x *
+      Physical.mixingMatrix x (Physical.coord k).1 (Physical.coord k).2) = 1 / 8
+    rw [hmerge]
     simpa [column, target, Fin.succ_ne_zero] using hc k.succ
 
 end D5.S3.Quantum.Walks.VirenP8.Support
