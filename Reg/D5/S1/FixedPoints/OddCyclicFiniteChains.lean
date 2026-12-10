@@ -525,5 +525,283 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 
 end Orientation
 
+namespace RankMembership
+
+abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ k : ℕ, Σ _ : Ranks k, Edges k)
+    (fun p => Fin p.1) (fun _ => Finset ℕ)
+
+def actual : Realization signature :=
+  realize signature (fun _ p i => periodicRanks p.2.1 p.2.2 i) (fun e => nomatch e)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => ∅) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {k : ℕ} [NeZero k] {n : Ranks k} {f : Edges k} {i : Fin k} {a : ℕ},
+    a ∈ R.readout () ⟨k, n, f⟩ i ↔ a < n i ∧ (round f i)^[2] a = a
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have ha := (@h 1 inferInstance (fun _ => 1) (fun _ _ => 0) 0 0).mpr ⟨Nat.one_pos, rfl⟩
+  simpa [rejected, realize] using ha
+
+def family : Registration arena (type_of% @mem_periodicRanks) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@mem_periodicRanks, rejected, rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual rejected rejected_law
+  dependence := by
+    rintro ⟨⟩
+    let n : Ranks 2 := Fin.val
+    let f : Edges 2 := fun _ => id
+    refine ⟨⟨2, n, f⟩, 0, 1, ?_⟩
+    change periodicRanks n f 0 ≠ periodicRanks n f 1
+    intro he
+    have ha : 0 ∈ periodicRanks n f 1 := mem_periodicRanks.mpr ⟨Nat.one_pos, rfl⟩
+    rw [← he] at ha
+    exact Nat.lt_irrefl 0 (mem_periodicRanks.mp ha).1
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (@mem_periodicRanks) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S1.FixedPoints.OddCyclicFiniteChains.mem_periodicRanks.__information_unit
+  realizationName := `Reg.D5.S1.FixedPoints.OddCyclicFiniteChains.RankMembership.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S1.FixedPoints.OddCyclicFiniteChains
+    definition := none
+    coordinates := #[0, 2, 3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end RankMembership
+
+namespace CoordinateRounds
+
+abbrev signature : Signature := Rounds.signature
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {k : ℕ} [NeZero k] (f : Edges k) (x : Ranks k) (i : Fin k),
+    R.readout () ⟨k, f⟩ x i = (round f i)^[2] (x i)
+
+private theorem rejected_law : ¬ arena.Law Rounds.rejected := by
+  intro h
+  exact Nat.zero_ne_one (@h 1 inferInstance (fun _ => id) (fun _ => 1) 0)
+
+def family : Registration arena (type_of% @two_rounds) where
+  actual := Rounds.actual
+  bridge := Iff.rfl
+  variation := ⟨@two_rounds, Rounds.rejected, rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law Rounds.actual Rounds.rejected rejected_law
+  dependence := Rounds.family.dependence
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (@two_rounds) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S1.FixedPoints.OddCyclicFiniteChains.two_rounds.__information_unit
+  realizationName := `Reg.D5.S1.FixedPoints.OddCyclicFiniteChains.CoordinateRounds.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature Rounds.actual.readout Rounds.actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S1.FixedPoints.OddCyclicFiniteChains
+    definition := none
+    coordinates := #[0, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "fn", "arg", "fn"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end CoordinateRounds
+
+namespace AlphabetCardinality
+
+abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ k : ℕ, Σ _ : Ranks k, Fin k)
+    (fun p => Edges p.1) (fun _ => ℕ)
+
+def actual : Realization signature :=
+  realize signature (fun _ p f => (periodicRanks p.2.1 f p.2.2).card) (fun e => nomatch e)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {k : ℕ} [NeZero k] {n : Ranks k} {f : Edges k}
+    (_hb : ∀ i a, a < n i → f i a < n (i + 1)) (i j : Fin k),
+    R.readout () ⟨k, n, i⟩ f = (periodicRanks n f j).card
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have he := @h 1 inferInstance (fun _ => 1) (fun _ _ => 0)
+    _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.zero_bounds 0 (0 + 1)
+  exact Nat.zero_ne_one (he.trans zero_ranks_card)
+
+def family : Registration arena (type_of% @card_at) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@card_at, rejected, rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual rejected rejected_law
+  dependence := by
+    rintro ⟨⟩
+    refine ⟨⟨1, fun _ => 2, 0⟩, (fun _ => id), (fun _ _ => 0), ?_⟩
+    change (periodicRanks (fun _ : Fin 1 => 2) (fun _ => id) 0).card ≠
+      (periodicRanks (fun _ : Fin 1 => 2) (fun _ _ => 0) 0).card
+    have hsingle : (Finset.range 2).filter (fun a => 0 = a) = {0} := by
+      ext a
+      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_singleton]
+      omega
+    simp [periodicRanks, fixedRanks, round, travel, hsingle]
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (@card_at) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S1.FixedPoints.OddCyclicFiniteChains.card_at.__information_unit
+  realizationName := `Reg.D5.S1.FixedPoints.OddCyclicFiniteChains.AlphabetCardinality.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S1.FixedPoints.OddCyclicFiniteChains
+    definition := none
+    coordinates := #[0, 2, 5]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg", "fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end AlphabetCardinality
+
+namespace WordRound
+
+private abbrev Frame := Σ _ : ℕ, ℕ
+private abbrev Word (p : Frame) := Fin p.1 → Fin p.2
+
+abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Frame Word Word
+
+def actual : Realization signature :=
+  realize signature (fun _ _ w i => (w i).rev) (fun e => nomatch e)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ w => w) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {k : ℕ} [NeZero k] {r : ℕ} (seam : Fin k) (w : Fin k → Fin r),
+    (wordTick seam)^[k] w = R.readout () ⟨k, r⟩ w
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have he := @h 1 inferInstance 2 0 (fun _ => 0)
+  rw [word_round] at he
+  exact (by decide : (0 : Fin 2).rev ≠ 0) (congrFun he (0 : Fin 1))
+
+def family : Registration arena (type_of% @word_round) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@word_round, rejected, rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual rejected rejected_law
+  dependence := by
+    rintro ⟨⟩
+    refine ⟨⟨1, 2⟩, (fun _ => 0), (fun _ => 1), ?_⟩
+    intro h
+    exact (by decide : (0 : Fin 2).rev ≠ (1 : Fin 2).rev) (congrFun h (0 : Fin 1))
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (@word_round) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S1.FixedPoints.OddCyclicFiniteChains.word_round.__information_unit
+  realizationName := `Reg.D5.S1.FixedPoints.OddCyclicFiniteChains.WordRound.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S1.FixedPoints.OddCyclicFiniteChains
+    definition := none
+    coordinates := #[0, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "arg"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end WordRound
+
 end
 end Reg.D5.S1.FixedPoints.OddCyclicFiniteChains
