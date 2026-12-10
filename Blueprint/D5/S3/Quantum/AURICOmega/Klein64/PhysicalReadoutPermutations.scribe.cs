@@ -1,0 +1,39 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.Klein64;
+
+internal sealed class PhysicalReadoutPermutationsDocument : IScribeDocumentDefinition
+{
+    private const string Owner = "D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Physical permutations of squared-modulus readouts",
+        H("Physical permutations of squared-modulus readouts"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("physical-ordered-cell-permutations"),
+                DeclarationHandle.Create(Owner + ".realizable_iff"),
+                H("Which ordered-cell permutations admit a density output"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("For every input density the output is a density with the prescribed permutation of its squared-modulus readout exactly when the diagonal slots give one common basis permutation and the off-diagonal slots have the corresponding unordered endpoints.")),
+                    Paragraph(Text("The basis probe forces each diagonal slot to remain diagonal. A balanced pair probe forces every off-diagonal output slot to use the two image labels. Basis conjugation produces the desired readouts, and the two orientations of each unordered edge have equal weights."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("physical-ordered-cell-fixed-slots"),
+                DeclarationHandle.Create(Owner + ".fixed_cell_count"),
+                H("Fixed ordered cells under a permutation whose cube is the identity"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("If the cube is the identity, a fixed cell has two fixed basis labels, and every pair of fixed basis labels gives a fixed cell. The number of fixed ordered cells is the square of the number of fixed basis labels."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("eight-labels-fixed-slots"),
+                DeclarationHandle.Create(Owner + ".realizable_order_three_fixed_slots"),
+                H("Fixed slots of a realizable permutation on eight labels"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("On eight labels a realizable permutation whose cube is the identity fixes four, twenty-five, or sixty-four ordered slots. Its basis permutation consists of fixed points and disjoint three-cycles."))),
+                DescribeRole.Theorem))));
+}
