@@ -302,4 +302,20 @@ theorem exists_positive_iff (a b : ι → ℝ) (s c : ℝ) :
         convert hjk using 1
         ring
 
+-- Boundary probes, including the empty index family and strict equality.
+example : signedAngleCriterion (ι := Fin 0) 0 1 (fun _ => 0) (fun _ => 0) := by
+  norm_num [signedAngleCriterion]
+
+example : ¬ signedAngleCriterion (ι := Fin 0) 1 1 (fun _ => 0) (fun _ => 0) := by
+  simp [signedAngleCriterion]
+
+example : signedAngleCriterion (ι := Fin 1) 1 2 (fun _ => 1) (fun _ => 1) := by
+  norm_num [signedAngleCriterion]
+
+example : ¬ signedAngleCriterion (ι := Fin 1) 1 1 (fun _ => 1) (fun _ => 1) := by
+  norm_num [signedAngleCriterion]
+
+example : signedAngleCriterion (ι := Fin 2) 0 0 ![1, -1] ![-1, -1] := by
+  norm_num [signedAngleCriterion, Fin.exists_fin_succ, Fin.forall_fin_succ, Matrix.cons_val]
+
 end D5.S3.Combinatorics.SpectralGraph.CommonAnchorPositiveMagnitudes
