@@ -10,7 +10,6 @@ module
 
 public import D5.S3.Combinatorics.SpectralGraph.CommonAnchorPositiveMagnitudes
 public import D5.S3.Combinatorics.SpectralGraph.CommonAnchorSpectralAngles
-import all D5.S3.Combinatorics.SpectralGraph.CommonAnchorSpectralAngles
 import Mathlib.Tactic
 
 /-!
@@ -26,6 +25,7 @@ spanning cycle has a prescribed sign and a freely varying positive magnitude.
 open Finset
 open D5.S3.Combinatorics.SpectralGraph.CommonAnchorSpectralAngles
 open D5.S3.Combinatorics.SpectralGraph.CommonAnchorPositiveMagnitudes
+open D5.S3.Combinatorics.SpectralGraph.CommonAnchorSignAngleGrid
 
 @[expose] public section
 
@@ -208,7 +208,7 @@ def AngleCriterion {n : ℕ} (T : Finset (Fin (n + 1))) (shift ret : Fin (n + 1)
   let c := σ (Fin.last n) * Real.cos (((n + 1 : ℕ) : ℝ) * θ)
   let b : T → ℝ := fun j => σ j * Real.sin (((n - j.val.val : ℕ) : ℝ) * θ)
   let a : T → ℝ := fun j => σ (Fin.last n) * σ j * Real.cos (((n - j.val.val : ℕ) : ℝ) * θ)
-  AttainableSum b s ∧ BelowCap a b s c
+  signedAngleCriterion s c b a
 
 /-- At every positive radius, actual signed-matrix eigenvalue realizability is
 equivalent to the four-alternative angle criterion. The equivalence also
@@ -277,5 +277,26 @@ theorem signed_spectral_angle {n : ℕ} (T : Finset (Fin (n + 1))) (hT : Fin.las
       exact sub_pos.mpr hcap
     · rw [sign_restore hσ]
       ring
+
+/-- On any connected subset of an open grid cell, spectral realizability is
+the same at every angle and every positive radius. -/
+theorem signed_spectral_angle_iff_on_grid_cell {n : ℕ} (T : Finset (Fin (n + 1)))
+    (hT : Fin.last n ∉ T) (shift ret : Fin (n + 1) → ℝ)
+    (hs : ∀ k, IsEdgeSign (shift k)) (ht : ∀ k, IsEdgeSign (ret k))
+    {U : Set ℝ} (hU : IsPreconnected U) (hinside : U ⊆ Set.Ioo (0 : ℝ) Real.pi)
+    (hgrid : Disjoint U (angleGrid (n + 1))) {θ φ : ℝ} (hθ : θ ∈ U) (hφ : φ ∈ U)
+    (r t : ℝ) (hr : 0 < r) (ht' : 0 < t) :
+    (∃ A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ,
+      SignedSupport T shift ret A ∧
+      (r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I) ∈ spectrum ℂ (A.map (fun x => (x : ℂ)))) ↔
+    (∃ A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ,
+      SignedSupport T shift ret A ∧
+      (t : ℂ) * Complex.exp ((φ : ℂ) * Complex.I) ∈ spectrum ℂ (A.map (fun x => (x : ℂ)))) := by
+  rw [signed_spectral_angle T hT shift ret hs ht θ r hr,
+    signed_spectral_angle T hT shift ret hs ht φ t ht']
+  exact signed_angle_criterion_iff_on_grid_cell (fun j : T => n - j.val.val)
+    (fun j => (Nat.sub_le n j.val.val).trans (Nat.le_succ n))
+    (cycleSign shift ret (Fin.last n)) (fun j : T => cycleSign shift ret j)
+    hU hinside hgrid hθ hφ
 
 end D5.S3.Combinatorics.SpectralGraph.CommonAnchorPrescribedSignAngles

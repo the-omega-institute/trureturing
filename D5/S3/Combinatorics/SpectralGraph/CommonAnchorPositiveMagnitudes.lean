@@ -8,6 +8,7 @@
 
 module
 
+public import D5.S3.Combinatorics.SpectralGraph.CommonAnchorSignAngleGrid
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Mul
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -24,6 +25,7 @@ supporting slope given by the minimum ratio on the positive coefficients.
 -/
 
 open Finset
+open D5.S3.Combinatorics.SpectralGraph.CommonAnchorSignAngleGrid
 
 @[expose] public section
 
@@ -32,12 +34,12 @@ namespace D5.S3.Combinatorics.SpectralGraph.CommonAnchorPositiveMagnitudes
 variable {ι : Type*} [Fintype ι]
 
 /-- The sign condition for attaining the specified value with positive coordinates. -/
-def AttainableSum (b : ι → ℝ) (s : ℝ) : Prop :=
+private def AttainableSum (b : ι → ℝ) (s : ℝ) : Prop :=
   (s ≠ 0 → ∃ j, 0 < b j * s) ∧
     (s = 0 → (∀ j, b j = 0) ∨ ((∃ j, 0 < b j) ∧ (∃ k, b k < 0)))
 
 /-- The four alternatives for satisfying a strict cap on the affine equation. -/
-def BelowCap (a b : ι → ℝ) (s c : ℝ) : Prop :=
+private def BelowCap (a b : ι → ℝ) (s c : ℝ) : Prop :=
   (s = 0 ∧ 0 < c) ∨
     (∃ j, 0 < b j * s ∧ 0 < b j * (c * b j - a j * s)) ∨
     (∃ j, b j = 0 ∧ a j < 0) ∨
@@ -262,7 +264,8 @@ private theorem belowCap_of_pos_point {a b x : ι → ℝ} {s c : ℝ}
 the equation is attainable and one of the four cap alternatives holds. -/
 theorem exists_positive_iff (a b : ι → ℝ) (s c : ℝ) :
     (∃ x : ι → ℝ, (∀ i, 0 < x i) ∧ b ⬝ᵥ x = s ∧ a ⬝ᵥ x < c) ↔
-      AttainableSum b s ∧ BelowCap a b s c := by
+      signedAngleCriterion s c b a := by
+  change _ ↔ AttainableSum b s ∧ BelowCap a b s c
   classical
   constructor
   · rintro ⟨x, hx, hb, ha⟩
