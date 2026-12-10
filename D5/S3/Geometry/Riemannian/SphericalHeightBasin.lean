@@ -81,7 +81,7 @@ theorem step_meridian {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
 
 /-- Every genuine nonpolar unit point has a unit transverse meridian direction,
 without requiring any dimension hypothesis on the ambient space. -/
-theorem exists_meridian {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
+private theorem exists_meridian {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
     (hn : x ≠ p) (hs : x ≠ -p) :
     ∃ u : E, ‖u‖ = 1 ∧ ⟪p, u⟫_ℝ = 0 ∧
       0 < radius p x ∧ radius p x < π ∧ x = meridian p u (radius p x) := by
@@ -127,7 +127,7 @@ private theorem signed_bound {η r : ℝ} (hη : 0 ≤ η) (hr : r ∈ Icc 0 π)
   constructor <;> linarith [hr.1, hr.2, pi_pos]
 
 /-- The exact unsigned radius recurrence, including both fixed poles. -/
-theorem radius_step {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
+private theorem radius_step {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
     {η : ℝ} (hη : 0 ≤ η) : radius p (step p η x) = radialStep η (radius p x) := by
   by_cases hn : x = p
   · subst x
@@ -162,7 +162,7 @@ private theorem reversalRadius_bounds {η : ℝ} (hη : 1 < η) :
   exact ⟨arccos_pos.mpr ((div_lt_one hpos).mpr hη), arccos_lt_pi_div_two.mpr (by positivity)⟩
 
 /-- The turn is larger than the radius precisely inside the reversing band. -/
-theorem turning_gt_radius_iff {η r : ℝ} (hη : 1 < η) (hr : r ∈ Ioo 0 π) :
+private theorem turning_gt_radius_iff {η r : ℝ} (hη : 1 < η) (hr : r ∈ Ioo 0 π) :
     r < turning η r ↔ r < reversalRadius η := by
   have hb := reversalRadius_bounds hη
   have he : 0 < η := by linarith
@@ -211,7 +211,7 @@ private theorem turning_at_reversal {η : ℝ} (hη : 1 < η) :
 
 
 /-- The reversing band is invariant and every step on it changes side. -/
-theorem radialStep_inner {η r : ℝ} (hη : 1 < η) (hr : r ∈ Ioo 0 (reversalRadius η)) :
+private theorem radialStep_inner {η r : ℝ} (hη : 1 < η) (hr : r ∈ Ioo 0 (reversalRadius η)) :
     radialStep η r = turning η r - r ∧ radialStep η r ∈ Ioo 0 (reversalRadius η) := by
   have hb := reversalRadius_bounds hη
   have hrπ : r < π := by linarith [hr.2, hb.2, pi_pos]
@@ -280,7 +280,7 @@ private theorem continuous_radialStep (η : ℝ) : Continuous (radialStep η) :=
 
 /-- Every orbit with positive step at most two and starting radius strictly less
 than pi converges to zero in radius. -/
-theorem radial_tendsto_zero {η r : ℝ} (hη : 0 < η) (h₂ : η ≤ 2)
+private theorem radial_tendsto_zero {η r : ℝ} (hη : 0 < η) (h₂ : η ≤ 2)
     (hr : r ∈ Ico 0 π) : Tendsto (fun n : ℕ => (radialStep η)^[n] r) atTop (𝓝 0) := by
   let a : ℕ → ℝ := fun n => (radialStep η)^[n] r
   have hsucc (n : ℕ) : a (n + 1) = radialStep η (a n) := Function.iterate_succ_apply' ..
@@ -492,7 +492,7 @@ private theorem iterate_band {η r : ℝ} (hη : 1 < η) (k n : ℕ) (hn : n ≤
       ih j (by omega) (outerStep_maps_band hη j hr)
 
 /-- The exceptional latitudes and their intervening bands exhaust every radius below π. -/
-theorem arrivalRadius_cover {η r : ℝ} (hη : 1 < η) (hr : r ∈ Ico 0 π) :
+private theorem arrivalRadius_cover {η r : ℝ} (hη : 1 < η) (hr : r ∈ Ico 0 π) :
     (∃ k, r = arrivalRadius η k) ∨
       ∃ k, r ∈ Ioo (arrivalRadius η k) (arrivalRadius η (k+1)) := by
   have h := arrivalRadius_increases hη
@@ -529,7 +529,7 @@ theorem first_inner_entry {η r : ℝ} (hη : 1 < η) (k : ℕ)
 
 /-- The first finite arrival at radius zero is exactly the inverse-branch
 latitude indexed by its arrival time, including index zero. -/
-theorem first_south_radius_iff {η r : ℝ} (hη : 1 < η) (hr : r ∈ Ico 0 π) (k : ℕ) :
+private theorem first_south_radius_iff {η r : ℝ} (hη : 1 < η) (hr : r ∈ Ico 0 π) (k : ℕ) :
     ((radialStep η)^[k] r = 0 ∧ ∀ n < k, (radialStep η)^[n] r ≠ 0) ↔
       r = arrivalRadius η k := by
   have hm := (arrivalRadius_increases hη).1
@@ -694,7 +694,7 @@ private theorem inner_distance_decreases {p u : E} (hp : ‖p‖ = 1) (hu : ‖u
 /-- Supercritical radii in the invariant reversing interval converge to the
 radius of the frozen two-cycle. The existing transverse direction supplies
 the unit points for the height comparison. -/
-theorem inner_tendsto_critical {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
+private theorem inner_tendsto_critical {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
     (hpu : ⟪p, u⟫_ℝ = 0) {η r : ℝ} (hη : 2 < η)
     (hr : r ∈ Ioo 0 (reversalRadius η)) :
     Tendsto (fun n : ℕ => (radialStep η)^[n] r) atTop (𝓝 (criticalRadius η)) := by
@@ -838,7 +838,7 @@ private theorem critical_meridian {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1
 
 /-- Away from the finite-arrival radii, a supercritical orbit approaches the
 critical two-cycle with the even and odd limits determined by its entry index. -/
-theorem tendsto_two_cycle {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
+private theorem tendsto_two_cycle {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
     (hpu : ⟪p, u⟫_ℝ = 0) {η r : ℝ} (hη : 2 < η) (k : ℕ)
     (hr : r ∈ Ioo (arrivalRadius η k) (arrivalRadius η (k+1))) :
     let c := criticalHeight η
