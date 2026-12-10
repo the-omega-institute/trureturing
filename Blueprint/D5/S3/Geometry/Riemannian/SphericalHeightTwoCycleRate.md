@@ -22,7 +22,7 @@ Either some a_N equals q, with X_{N+1} distinct from X_N, X_{N+2} = X_N and a_{N
 
 In the nonlanding case the basin classification gives an index k with initial radius in (bₖ,bₖ₊₁) and an orthogonal unit direction u that represents the initial point on its meridian. For each fixed parity j in {0,1}, set v = (−1)^{k+j}u and let dₙ be the norm distance from X_{2n+j} to the point at radius q on the meridian with direction v. If η differs from η₀, then d_{n+1}/dₙ tends to m(η)² in (0,1). At η = η₀, d_{n+1}/dₙ⁴ tends to the positive constant K³.
 
-Near q the reversing scalar update has slope m(η). At the zero of that slope its first nonzero coefficient is the negative quadratic coefficient −K. Composing two steps gives the squared multiplier in the ordinary case and a fourth-order term with absolute coefficient K³ in the exceptional case. The tail meridian identity fixes the direction for each parity. On this meridian the chord length divided by the absolute radial error tends to one, which transfers the radial rates to the ambient norm.
+The critical latitude satisfies A(q) = 2q by the basin theorem for the orbit's orthogonal unit directions. Thus the reversing scalar update near q is A(r) − r, with slope m(η) at q. At the zero of that slope its first nonzero coefficient is the negative quadratic coefficient −K. Composing two steps gives the squared multiplier in the ordinary case and a fourth-order term with absolute coefficient K³ in the exceptional case. The tail meridian identity fixes the direction for each parity. On this meridian the chord length divided by the absolute radial error tends to one, which transfers the radial rates to the ambient norm.
 
 ## References
 
