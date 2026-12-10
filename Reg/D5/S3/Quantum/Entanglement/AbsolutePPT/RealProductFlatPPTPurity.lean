@@ -24,25 +24,21 @@ open _root_.Reg.Support
 noncomputable section
 universe u v
 
-private structure Spaces where
-  left : Type u
-  right : Type v
-  leftFinite : Fintype left
-  rightFinite : Fintype right
-  leftEq : DecidableEq left
-  rightEq : DecidableEq right
+private abbrev Spaces :=
+  Σ m : Type u, Σ n : Type v, Σ _ : Fintype m, Σ _ : Fintype n,
+    Σ _ : DecidableEq m, DecidableEq n
 
-private abbrev Input (p : Spaces.{u, v}) := Matrix (p.left × p.right) (p.left × p.right) ℝ
+private abbrev Input (p : Spaces.{u, v}) := Matrix (p.1 × p.2.1) (p.1 × p.2.1) ℝ
 
 set_option linter.checkUnivs false in
 private abbrev signature : Signature :=
   UniverseSingleReadout.signature Spaces.{u, v} Input (fun _ => ℝ)
 
 private def purity (p : Spaces.{u, v}) (C : Input p) : ℝ :=
-  letI := p.leftFinite
-  letI := p.rightFinite
-  letI := p.leftEq
-  letI := p.rightEq
+  letI := p.2.2.1
+  letI := p.2.2.2.1
+  letI := p.2.2.2.2.1
+  letI := p.2.2.2.2.2
   (C ^ 2).trace
 
 private def actual : Realization signature.{u, v} :=
