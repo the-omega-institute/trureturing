@@ -8,8 +8,8 @@ internal sealed class CyclicFiniteChainExactPeriodsDocument : IScribeDocumentDef
         "Exact least-period and orbit counts on the valid periodic restriction of cyclic finite chains.",
         H("Exact Periods of Cyclic Finite Chains"),
         Blocks(
-            Paragraph(Text("For a positive tick h, each returning configuration has a unique least period d dividing h. Retaining the configuration together with d gives an equivalence with the disjoint union of the exact-period fibers. Thus the fixed-iterate counts are the divisor sums of the exact-period counts.")),
-            Paragraph(Text("If F(t) is the fixed-iterate count, the exact-period count N(h) is the sum of μ(h/d)F(d) over the divisors d of h, evaluated in the integers. The orbit quotient identifies configurations with the same forward cycle. Each cycle of least period h has precisely h phases, so its contribution to N(h) is h and the quotient has cardinality N(h)/h.")),
+            Paragraph(Text("On the valid periodic restriction, return times and least periods agree with those under the original tick. Apply OrbitCounting.fixed_count_divisor_sum and OrbitCounting.delta_fixed_count to this finite restricted self-map and substitute the corresponding fixed-iterate count sequence.")),
+            Paragraph(Text("If F(t) is the fixed-iterate count, the exact-period count N(h) is the sum of μ(h/d)F(d) over the divisors d of h, evaluated in the integers. The orbit quotient identifies configurations with the same forward cycle. The quotient is equivalent to the range of the periodic-orbit map. OrbitCounting.multiplicity_eq_orbit_card and OrbitCounting.stratum_card identify its cardinality with the cycle multiplicity and give N(h) = h times that cardinality.")),
             Describe.Lean(
                 DescribeId.Create("even-exact-period-count"),
                 DeclarationHandle.Create("D5/S1/FixedPoints/CyclicFiniteChainExactPeriods.even_exact_period_count"),

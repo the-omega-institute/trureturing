@@ -18,56 +18,16 @@ set_option relaxedAutoImplicit false
 namespace D5.S1.FixedPoints.CyclicFiniteChainExactPeriods
 
 open Function
-open D5.S1.Dynamics.PeriodicOrbits.OrbitCounting (Stratum Orbits delta)
+open D5.S1.Dynamics.PeriodicOrbits.OrbitCounting
+  (Stratum Orbits fixedCount delta delta_fixed_count multiplicity_eq_orbit_card stratum_card)
 open CyclicFiniteChains
 open CyclicFiniteChainOrbitCounts
 open OddCyclicFiniteChains (SingleSeam periodicRanks)
 open scoped BigOperators
 
-/-- Retain the point and index it by its least-period divisor of the return time. -/
-noncomputable def fixedPointsEquiv {α : Type*} (F : α → α) {h : ℕ} (hh : 0 < h) :
-    {x // IsPeriodicPt F h x} ≃ (Σ d : h.divisors, Stratum F d) where
-  toFun x := ⟨⟨minimalPeriod F x.val, Nat.mem_divisors.mpr ⟨x.property.minimalPeriod_dvd, hh.ne'⟩⟩,
-    ⟨x.val, rfl⟩⟩
-  invFun p := ⟨p.2.val, isPeriodicPt_iff_minimalPeriod_dvd.mpr (by
-    rw [p.2.property]
-    exact (Nat.mem_divisors.mp p.1.property).1)⟩
-  left_inv _ := rfl
-  right_inv := by
-    rintro ⟨⟨d, hd⟩, ⟨x, hx⟩⟩
-    change minimalPeriod F x = d at hx
-    subst d
-    rfl
-
-private theorem fixedPointCard {α : Type*} [Finite α] (F : α → α) {h : ℕ} (hh : 0 < h) :
-    Nat.card {x // IsPeriodicPt F h x} = ∑ d ∈ h.divisors, Nat.card (Stratum F d) := by
-  classical
-  let (d : h.divisors) : Finite (Stratum F d) := by unfold Stratum; infer_instance
-  rw [Nat.card_congr (fixedPointsEquiv F hh), Nat.card_sigma]
-  rw [← Finset.attach_eq_univ]
-  exact Finset.sum_attach _ (fun d => Nat.card (Stratum F d))
-
-private theorem exactPeriodCard {α : Type*} [Finite α] (F : α → α) (counts : ℕ → ℕ)
-    (hcounts : ∀ t, Nat.card {x // IsPeriodicPt F t x} = counts t) {h : ℕ} (hh : 0 < h) :
-    (Nat.card (Stratum F h) : ℤ) = delta counts h := by
-  symm
-  apply ((ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq
-    (f := fun d => (Nat.card (Stratum F d) : ℤ))
-    (g := fun t => (counts t : ℤ))).mp ?_) h hh
-  intro t ht
-  exact_mod_cast ((hcounts t).symm.trans (fixedPointCard F ht)).symm
-
 /-- Points are identified precisely when they determine the same forward cycle. -/
 def OrbitClasses {α : Type*} (F : α → α) (h : ℕ) :=
   Quotient (Setoid.ker (fun x : Stratum F h => periodicOrbit F x.val))
-
-private theorem card_eq_period_mul_orbits {α : Type*} [Finite α] (F : α → α)
-    {h : ℕ} (hh : 0 < h) :
-    Nat.card (Stratum F h) = h * Nat.card (OrbitClasses F h) := by
-  let := Fintype.ofFinite α
-  have e : OrbitClasses F h ≃ Orbits F h := Setoid.quotientKerEquivRange _
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  exact D5.S1.Dynamics.PeriodicOrbits.OrbitCounting.stratum_card F hh
 
 variable {k : ℕ} [NeZero k]
 
@@ -119,9 +79,20 @@ private theorem period_counts {α : Type*} [Finite α] (F : α → α) (counts :
     (hcounts : ∀ t, Nat.card {x // IsPeriodicPt F t x} = counts t) {h : ℕ} (hh : 0 < h) :
     (Nat.card (Stratum F h) : ℤ) = delta counts h ∧
     delta counts h = (h : ℤ) * (Nat.card (OrbitClasses F h) : ℤ) := by
-  refine ⟨exactPeriodCard F counts hcounts hh, ?_⟩
-  rw [← exactPeriodCard F counts hcounts hh]
-  exact_mod_cast card_eq_period_mul_orbits F hh
+  classical
+  let := Fintype.ofFinite α
+  have hfixed : fixedCount F = counts := by
+    funext t
+    rw [← hcounts t, Nat.card_eq_fintype_card]
+    exact (Fintype.card_subtype (fun x => IsPeriodicPt F t x)).symm
+  have hdelta := delta_fixed_count F hh
+  rw [hfixed, multiplicity_eq_orbit_card F hh] at hdelta
+  have e : OrbitClasses F h ≃ Orbits F h := Setoid.quotientKerEquivRange _
+  refine ⟨?_, ?_⟩
+  · rw [Nat.card_eq_fintype_card, stratum_card F hh, Nat.cast_mul]
+    exact hdelta.symm
+  · rw [Nat.card_congr e, Nat.card_eq_fintype_card]
+    exact hdelta
 
 /-- The exact point count and orbit multiplicity for order-preserving edges. -/
 theorem even_exact_period_count (n : Fin k → ℕ) (h : ℕ) (f : Fin k → ℕ → ℕ)
