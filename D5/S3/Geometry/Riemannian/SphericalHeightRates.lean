@@ -187,13 +187,25 @@ private theorem critical_norm_rate {p : E} {x : ℕ → E}
     have hsub : (d n - 1) * (d n + 1) = 4 * (h n * (2 - h n)) := by
       linear_combination hd2
     have hsub' := (eq_div_iff hdp).2 hsub
-    have hnext : h (n + 1) = 1 - stepNumer 2 (h n) / d n :=
-      (congrArg (height p) (hstep n)).trans geom.2
+    have ht : ⟪p, x n⟫_ℝ = h n - 1 := by
+      change ⟪p, x n⟫_ℝ = 1 + ⟪p, x n⟫_ℝ - 1
+      ring
+    have hq : 1 - ⟪p, x n⟫_ℝ ^ 2 = h n * (2 - h n) := by
+      rw [ht]
+      ring
     have hdrop' : h n - h (n + 1) =
         2 * (h n * (2 - h n)) * (d n - 1 + 2 * h n) / (d n * (d n + 1)) := by
-      rw [hnext, stepNumer]
-      field_simp [hd.ne', hdp]
-      linear_combination (h n - 1) * hsub
+      have howner := height_drop hp (hx n) 2
+      dsimp only at howner
+      rw [hq, ht, ← hstep n] at howner
+      change h n - h (n + 1) = _
+      calc
+        h n - h (n + 1) = ⟪p, x n⟫_ℝ - ⟪p, x (n + 1)⟫_ℝ := by
+          simp only [h, height, add_sub_add_left_eq_sub]
+        _ = (2 * (h n * (2 - h n)) / (d n * (d n + 1))) * (d n + 1 + 2 * (h n - 1)) := by
+          rw [ht]
+          exact howner
+        _ = _ := by ring
     change 2 * (2 - h n) * (2 + 4 * (2 - h n) / (d n + 1)) / (d n * (d n + 1)) =
       (h n - h (n + 1)) / h n ^ 2
     have hne : h n ≠ 0 := (hpos n).ne'
