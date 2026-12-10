@@ -36,6 +36,15 @@ def compile (G : Table 2) : Table 3 where
   rows := G.rows+G.vertices*3
   atIndex i j := vertexIndex G (triangle (decorated G) ((edgeIndex G).symm i) j)
 
+/-- The third corner of a compiled triangle belongs to that row alone. -/
+theorem private_corner (G : Table 2) (s t : Fin (compile G).rows) (j : Fin 3)
+    (same : (compile G).atIndex t j=(compile G).atIndex s 2) : t=s ∧ j=2 := by
+  have eq := (vertexIndex G).injective same
+  fin_cases j
+  · simp [triangle] at eq
+  · simp [triangle] at eq
+  · exact ⟨(edgeIndex G).symm.injective (Sum.inr.inj eq),rfl⟩
+
 theorem original_indices (G : Table 2) (e : Fin G.rows) :
     (fun j => ((compile G).atIndex (Fin.castAdd (G.vertices*3) e) j).val)=
       ![(G.atIndex e 0).val,(G.atIndex e 1).val,3*G.vertices+e.val] := by
