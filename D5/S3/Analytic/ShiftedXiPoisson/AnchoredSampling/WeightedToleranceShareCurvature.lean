@@ -25,7 +25,9 @@ open AnchoredSamplingWeightedTransition
     weightedCost_eq_transformed)
 open WeightedToleranceCrossover
   (allocationCost endpoint endpoint_sub discount threshold criticalParameter)
-open WeightedToleranceSaturation (allocation_attains_at_outer_endpoint phase_order)
+open WeightedToleranceSaturation
+  (allocation_attains_at_outer_endpoint depth depth_le_one depth_mem phase_order physical_depth
+    ratio_from_depth_legal transformedSlice transformed_derivative_strictMono)
 
 noncomputable section
 
@@ -153,67 +155,32 @@ private theorem transformed_second_pos {α β γ a b : ℝ} (hα : 0 ≤ α) (h�
   exact add_pos_of_nonneg_of_pos (residual_second_nonneg hα hβ hpositive ha hb)
     (mul_pos hγ (outer_second_pos ha hb))
 
-private def depth (t x : ℝ) : ℝ := 1 - Real.sqrt (1 - t * x)
-
-private theorem cap_le_one (t : ℝ) : depth t 1 ≤ 1 :=
-  sub_le_self _ (Real.sqrt_nonneg _)
-
-private theorem physical_depth {t x : ℝ} (h : t * x ≤ 1) :
-    physicalDepth (depth t x) = t * x := by
-  unfold physicalDepth depth
-  nlinarith only [Real.sq_sqrt (sub_nonneg.mpr h)]
-
-private theorem depth_legal {t x : ℝ} (ht : t ∈ Ioc 0 1) (hx : x ∈ Ioo 0 1) :
-    depth t x ∈ Ioo 0 (depth t 1) := by
-  have hprod := mul_pos ht.1 hx.1
-  have hlt : t * x < t := by simpa using mul_lt_mul_of_pos_left hx.2 ht.1
-  have hbase : 0 ≤ 1 - t := sub_nonneg.mpr ht.2
-  simp only [depth, mul_one, mem_Ioo, sub_pos, sub_lt_sub_iff_left]
-  refine ⟨?_, Real.sqrt_lt_sqrt hbase (by linarith)⟩
-  simpa using Real.sqrt_lt_sqrt (by linarith : 0 ≤ 1 - t * x)
-    (show 1 - t * x < 1 by linarith)
-
-private theorem ratio_legal {t a : ℝ} (ht : t ∈ Ioc 0 1)
-    (ha : a ∈ Ioo 0 (depth t 1)) : physicalDepth a / t ∈ Ioo 0 1 := by
-  have hb := cap_le_one t
-  have ha1 := ha.2.trans_le hb
-  refine ⟨div_pos (mul_pos ha.1 (show 0 < 2 - a by linarith)) ht.1, ?_⟩
-  apply (div_lt_one ht.1).mpr
-  have hd : physicalDepth (depth t 1) = t := by
-    simpa using physical_depth (t := t) (x := 1) (by simpa using ht.2)
-  have hg := mul_pos (sub_pos.mpr ha.2) (show 0 < 2 - a - depth t 1 by linarith [ha.2])
-  unfold physicalDepth at hd ⊢
-  nlinarith only [hd, hg]
-
-private def shareCost (γ q t p a : ℝ) : ℝ :=
-  t ^ 3 * transformedCost (q * p) (q * (1 - p)) γ (a, depth t 1)
-
 private theorem shareCost_eq_endpoint {γ q t p a : ℝ} (hγ : 0 ≤ γ) (hq : 0 ≤ q)
     (ht : t ∈ Ioc 0 1) (hp : p ∈ Icc 0 1) (ha : a ∈ Ioo 0 (depth t 1)) :
-    shareCost γ q t p a = endpoint γ q t p (physicalDepth a / t) := by
+    transformedSlice γ q t p a = endpoint γ q t p (physicalDepth a / t) := by
   have hcap : physicalDepth (depth t 1) = t := by
     simpa using physical_depth (t := t) (x := 1) (by simpa using ht.2)
   have he := weightedCost_eq_transformed (mul_nonneg hq hp.1)
-    (mul_nonneg hq (sub_nonneg.mpr hp.2)) hγ ht ha.1 ha.2 (cap_le_one t) hcap.le
+    (mul_nonneg hq (sub_nonneg.mpr hp.2)) hγ ht ha.1 ha.2 (depth_le_one t 1) hcap.le
   rwa [hcap, div_self ht.1.ne', eq_comm] at he
 
 private theorem shareCost_smooth {γ q t p a : ℝ} (ha : a ∈ Ioo 0 (depth t 1)) :
-    ContDiffAt ℝ ω (shareCost γ q t p) a :=
-  contDiffAt_const.mul (transformed_smooth ha (cap_le_one t))
+    ContDiffAt ℝ ω (transformedSlice γ q t p) a :=
+  contDiffAt_const.mul (transformed_smooth ha (depth_le_one t 1))
 
 private theorem shareCost_second_pos {γ q t p a : ℝ} (hγ : 0 < γ) (hq : 0 < q)
     (ht : t ∈ Ioc 0 1) (hp : p ∈ Icc 0 1) (ha : a ∈ Ioo 0 (depth t 1)) :
-    0 < deriv (deriv (shareCost γ q t p)) a := by
+    0 < deriv (deriv (transformedSlice γ q t p)) a := by
   let f := fun x => transformedCost (q * p) (q * (1 - p)) γ (x, depth t 1)
-  have he : deriv (shareCost γ q t p) =ᶠ[𝓝 a] fun x => t ^ 3 * deriv f x := by
+  have he : deriv (transformedSlice γ q t p) =ᶠ[𝓝 a] fun x => t ^ 3 * deriv f x := by
     filter_upwards [Ioo_mem_nhds ha.1 ha.2] with x hx
-    exact ((transformed_smooth hx (cap_le_one t) :
+    exact ((transformed_smooth hx (depth_le_one t 1) :
       ContDiffAt ℝ ω f x).differentiableAt (by simp)).hasDerivAt.const_mul _ |>.deriv
-  have hd := (((transformed_smooth ha (cap_le_one t) :
+  have hd := (((transformed_smooth ha (depth_le_one t 1) :
     ContDiffAt ℝ ω f a).derivWithin (m := 1) (by simp)).differentiableAt_one).hasDerivAt
   rw [he.deriv_eq, (hd.const_mul _).deriv]
   refine mul_pos (pow_pos ht.1 3) (transformed_second_pos (mul_nonneg hq.le hp.1)
-    (mul_nonneg hq.le (sub_nonneg.mpr hp.2)) ?_ hγ ha (cap_le_one t))
+    (mul_nonneg hq.le (sub_nonneg.mpr hp.2)) ?_ hγ ha (depth_le_one t 1))
   rcases hp.1.eq_or_lt with h | h
   · right
     exact mul_pos hq (by rw [← h]; norm_num)
@@ -224,7 +191,7 @@ private def depthDiscount (t a : ℝ) : ℝ := discount t (physicalDepth a / t)
 private theorem depthDiscount_smooth {t a : ℝ} (ht : t ∈ Ioc 0 1)
     (ha : a ∈ Ioo 0 (depth t 1)) : ContDiffAt ℝ ω (depthDiscount t) a := by
   let x := fun z : ℝ => physicalDepth z / t
-  have hx := ratio_legal ht ha
+  have hx := ratio_from_depth_legal ht ha
   have hpos : 0 < x a := hx.1
   have hgap : 0 < 1 - x a := sub_pos.mpr hx.2
   have hs : ContDiffAt ℝ ω x a := by dsimp [x, physicalDepth]; fun_prop
@@ -235,16 +202,16 @@ private theorem depthDiscount_smooth {t a : ℝ} (ht : t ∈ Ioc 0 1)
 private theorem shareCost_sub {γ q t p r a : ℝ} (hγ : 0 ≤ γ) (hq : 0 ≤ q)
     (ht : t ∈ Ioc 0 1) (hp : p ∈ Icc 0 1) (hr : r ∈ Icc 0 1)
     (ha : a ∈ Ioo 0 (depth t 1)) :
-    shareCost γ q t r a = shareCost γ q t p a - q * (r - p) * depthDiscount t a := by
+    transformedSlice γ q t r a = transformedSlice γ q t p a - q * (r - p) * depthDiscount t a := by
   rw [shareCost_eq_endpoint hγ hq ht hp ha, shareCost_eq_endpoint hγ hq ht hr ha]
   unfold depthDiscount
-  linarith only [endpoint_sub ht hp hr hq hγ (ratio_legal ht ha)]
+  linarith only [endpoint_sub ht hp hr hq hγ (ratio_from_depth_legal ht ha)]
 
 private theorem shareCost_gradient_sub {γ q t p r a : ℝ} (hγ : 0 ≤ γ) (hq : 0 ≤ q)
     (ht : t ∈ Ioc 0 1) (hp : p ∈ Icc 0 1) (hr : r ∈ Icc 0 1)
     (ha : a ∈ Ioo 0 (depth t 1)) :
-    deriv (shareCost γ q t r) a =
-      deriv (shareCost γ q t p) a - q * (r - p) * deriv (depthDiscount t) a := by
+    deriv (transformedSlice γ q t r) a =
+      deriv (transformedSlice γ q t p) a - q * (r - p) * deriv (depthDiscount t) a := by
   have h := ((shareCost_smooth (γ := γ) (q := q) (p := p) ha).differentiableAt
     (by simp)).hasDerivAt.fun_sub
     (((depthDiscount_smooth ht ha).differentiableAt (by simp)).hasDerivAt.const_mul (q * (r - p)))
@@ -256,14 +223,14 @@ private theorem attained_stationary {γ η t p : ℝ} {z : ℝ × ℝ}
     (hγ : 0 < γ) (hη : η ∈ Ioc 0 1) (ht : t ∈ Ioc 0 1) (hp : p ∈ Icc 0 1)
     (hz : z ∈ legalRatios) (hm : IsMinOn (allocationCost γ η t p) legalRatios z) :
     let a := depth t z.1
-    a ∈ Ioo 0 (depth t 1) ∧ deriv (shareCost γ (γ * η ^ 3) t p) a = 0 ∧
-      allocationCost γ η t p z = shareCost γ (γ * η ^ 3) t p a := by
+    a ∈ Ioo 0 (depth t 1) ∧ deriv (transformedSlice γ (γ * η ^ 3) t p) a = 0 ∧
+      allocationCost γ η t p z = transformedSlice γ (γ * η ^ 3) t p a := by
   dsimp only
   let q := γ * η ^ 3
-  let F := shareCost γ q t p
+  let F := transformedSlice γ q t p
   let a := depth t z.1
   have hz₁ : z.1 ∈ Ioo 0 1 := ⟨hz.1, hz.2.1.trans_le hz.2.2⟩
-  have ha := depth_legal ht hz₁
+  have ha := depth_mem ht hz₁
   have hy := (allocation_attains_at_outer_endpoint hγ hη ht hp).2 z hz hm
   have hq : 0 ≤ q := by have := hη.1; positivity
   have he (u : ℝ) (hu : u ∈ Ioo 0 (depth t 1)) :
@@ -277,7 +244,7 @@ private theorem attained_stationary {γ η t p : ℝ} {z : ℝ × ℝ}
   have hmin : IsLocalMin F a := by
     filter_upwards [Ioo_mem_nhds ha.1 ha.2] with u hu
     rw [hvalue, he u hu]
-    have hx := ratio_legal ht hu
+    have hx := ratio_from_depth_legal ht hu
     exact hm (show (physicalDepth u / t, 1) ∈ legalRatios from ⟨hx.1, hx.2, le_rfl⟩)
   exact ⟨ha, hmin.deriv_eq_zero, hvalue.symm⟩
 
@@ -287,12 +254,12 @@ private theorem attained_depth_derivative {γ η t p : ℝ} {opt : ℝ → ℝ �
       IsMinOn (allocationCost γ η t r) legalRatios (opt r)) :
     let q := γ * η ^ 3
     let a := fun r => depth t (opt r).1
-    let H := deriv (deriv (shareCost γ q t p)) (a p)
+    let H := deriv (deriv (transformedSlice γ q t p)) (a p)
     HasDerivAt a (q * deriv (depthDiscount t) (a p) / H) p := by
   dsimp only
   let q := γ * η ^ 3
   let a := fun r => depth t (opt r).1
-  let F := shareCost γ q t
+  let F := transformedSlice γ q t
   let D := depthDiscount t
   let H := deriv (deriv (F p)) (a p)
   let G := fun z : ℝ × ℝ => deriv (F p) z.2 - q * (z.1 - p) * deriv D z.2
@@ -353,13 +320,8 @@ private theorem attained_depth_derivative {γ η t p : ℝ} {opt : ℝ → ℝ �
     have hg : deriv (F r) (w r) = 0 :=
       (shareCost_gradient_sub hγ.le hq.le ht (Ioo_subset_Icc_self hp)
         (Ioo_subset_Icc_self hr) hwr).trans her
-    have hmono : StrictMonoOn (deriv (F r)) (Ioo 0 (depth t 1)) := by
-      apply strictMonoOn_of_deriv_pos (convex_Ioo _ _)
-      · intro x hx
-        exact ((shareCost_smooth hx : ContDiffAt ℝ ω (F r) x).derivWithin (m := 1)
-          (by simp)).continuousAt.continuousWithinAt
-      · exact fun x hx =>
-        shareCost_second_pos hγ hq ht (Ioo_subset_Icc_self hr) (interior_subset hx)
+    have hmono : StrictMonoOn (deriv (F r)) (Ioo 0 (depth t 1)) :=
+      transformed_derivative_strictMono ht (Ioo_subset_Icc_self hr) hq.le hγ
     exact hmono.injOn (hs r hr).1 hwr ((hs r hr).2.1.trans hg.symm)
   have hdiff : HasDerivAt (fun r => G (r, w r))
       (H * deriv w p - q * deriv D (a p)) p := by
@@ -384,7 +346,7 @@ private theorem attained_discount_stationary_iff {γ η t p : ℝ} {z : ℝ × �
     (hz : z ∈ legalRatios) (hm : IsMinOn (allocationCost γ η t p) legalRatios z) :
     deriv (depthDiscount t) (depth t z.1) = 0 ↔ η ^ 3 * threshold (criticalParameter t) = 1 := by
   let q := γ * η ^ 3
-  let F := shareCost γ q t
+  let F := transformedSlice γ q t
   have hq : 0 < q := mul_pos hγ (pow_pos hη.1 3)
   have h₁ : (1 : ℝ) ∈ Icc 0 1 := ⟨zero_le_one, le_rfl⟩
   have hp' := Ioo_subset_Icc_self hp
@@ -394,12 +356,8 @@ private theorem attained_discount_stationary_iff {γ η t p : ℝ} {z : ℝ × �
   have hdiff := shareCost_gradient_sub hγ.le hq.le ht hp' h₁ ha
   rw [hstat, zero_sub] at hdiff
   have hphase := (phase_order hγ hη ht hp' h₁ hp.2 hz hw hm hm₁).2.2.1
-  have hmono : StrictMonoOn (deriv (F 1)) (Ioo 0 (depth t 1)) := by
-    apply strictMonoOn_of_deriv_pos (convex_Ioo _ _)
-    · intro x hx
-      exact ((shareCost_smooth hx : ContDiffAt ℝ ω (F 1) x).derivWithin (m := 1)
-        (by simp)).continuousAt.continuousWithinAt
-    · exact fun x hx => shareCost_second_pos hγ hq ht h₁ (interior_subset hx)
+  have hmono : StrictMonoOn (deriv (F 1)) (Ioo 0 (depth t 1)) :=
+    transformed_derivative_strictMono ht h₁ hq.le hγ
   constructor
   · intro hzero
     rw [hzero, mul_zero, neg_zero] at hdiff
@@ -438,7 +396,7 @@ theorem weighted_anchor_share_curvature {γ η t : ℝ}
   change (∀ r ∈ Ioo 0 1, opt r ∈ legalRatios ∧
     IsMinOn (allocationCost γ η t r) legalRatios (opt r)) at hopt
   let u := fun r => depth t (opt r).1
-  let f := shareCost γ q t
+  let f := transformedSlice γ q t
   let d := depthDiscount t
   let K := deriv (deriv (f p)) (u p)
   have hq : 0 < q := mul_pos hγ (pow_pos hη.1 3)
@@ -484,7 +442,7 @@ theorem weighted_anchor_share_curvature {γ η t : ℝ}
     exact attained_discount_stationary_iff hγ hη ht hp (hopt p hp).1 (hopt p hp).2
   have hf : f = F := by
     funext r x
-    simp [f, F, shareCost, depth, b]
+    simp [f, F, transformedSlice, depth, b]
   have hHK : K = H := by
     unfold K H
     rw [hf]
