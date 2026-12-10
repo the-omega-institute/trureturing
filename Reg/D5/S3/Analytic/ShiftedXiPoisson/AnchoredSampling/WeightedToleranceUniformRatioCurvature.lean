@@ -27,16 +27,17 @@ open Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceJoint
 private def uniformRatioArena : Arena where
   signature := signature
   Law R :=
-    ∀ {γ η t p : ℝ} {opt : ℝ → ℝ × ℝ},
-      0 < γ → η ∈ Ioc 0 1 → t ∈ Ioc 0 1 → p ∈ Ioo 0 1 →
-      let readCost := R.readout () γ
-      let cost := fun r z => readCost (t, η, r, z)
-      (∀ r ∈ Ioo 0 1, opt r ∈ legalRatios ∧ IsMinOn (cost r) legalRatios (opt r)) →
+    ∀ {γ : ℝ}, 0 < γ →
+    let readCost := R.readout () γ
+    let cost := fun t η r z => readCost (t, η, r, z)
+    ∀ {η t p : ℝ} {opt : ℝ → ℝ × ℝ},
+      η ∈ Ioc 0 1 → t ∈ Ioc 0 1 → p ∈ Ioo 0 1 →
+      (∀ r ∈ Ioo 0 1, opt r ∈ legalRatios ∧ IsMinOn (cost t η r) legalRatios (opt r)) →
       criticalParameter t + η ≤ 1 / 1024 →
       let v := criticalParameter t
       let δ := 1 - η ^ 3 * threshold v
       let s := (2 : ℝ) ^ ((1 : ℝ) / 3) * η / v
-      let m := fun r => cost r (opt r)
+      let m := fun r => cost t η r (opt r)
       ∃ R : ℝ, |R| ≤ 640 * (v + η) ∧
         -deriv (deriv m) p =
           γ * v ^ 7 * δ ^ 2 * (2 * s ^ 3 * (s + 1) ^ 2 / (3 * (1 + s + s ^ 2) ^ 2)) *
@@ -114,7 +115,7 @@ def uniformRatioSaturationCurvatureAudit : Contract.Registration.{_, _, _, 0, 0,
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "value"]
+      path := #["body", "body", "value"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

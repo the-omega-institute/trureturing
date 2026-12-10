@@ -809,21 +809,24 @@ private theorem curvatureMultiplier_bound {h t p x a E : ℝ}
 
 /-- A relative error uniform over all positive tolerance-to-critical scale ratios.
 The exact defect factor allows zero curvature at the saturation tie. -/
-theorem weighted_anchor_share_uniform_ratio_saturation_curvature
-    {γ η t p : ℝ} {opt : ℝ → ℝ × ℝ}
-    (hγ : 0 < γ) (hη : η ∈ Ioc 0 1) (ht : t ∈ Ioc 0 1) (hp : p ∈ Ioo 0 1)
-    (hopt : ∀ r ∈ Ioo 0 1, opt r ∈ legalRatios ∧
-      IsMinOn (allocationCost γ η t r) legalRatios (opt r))
-    (hsmall : criticalParameter t + η ≤ 1 / 1024) :
-    let v := criticalParameter t
-    let δ := 1 - η ^ 3 * threshold v
-    let s := (2 : ℝ) ^ ((1 : ℝ) / 3) * η / v
-    let m := fun r => allocationCost γ η t r (opt r)
-    ∃ R : ℝ, |R| ≤ 640 * (v + η) ∧
-      -deriv (deriv m) p =
-        γ * v ^ 7 * δ ^ 2 * (2 * s ^ 3 * (s + 1) ^ 2 / (3 * (1 + s + s ^ 2) ^ 2)) *
-          (1 + R) := by
-  dsimp only
+theorem weighted_anchor_share_uniform_ratio_saturation_curvature {γ : ℝ} (hγ : 0 < γ) :
+    let readCost := fun input : ℝ × (ℝ × (ℝ × (ℝ × ℝ))) =>
+      allocationCost γ input.2.1 input.1 input.2.2.1 input.2.2.2
+    let cost := fun t η r z => readCost (t, η, r, z)
+    ∀ {η t p : ℝ} {opt : ℝ → ℝ × ℝ},
+      η ∈ Ioc 0 1 → t ∈ Ioc 0 1 → p ∈ Ioo 0 1 →
+      (∀ r ∈ Ioo 0 1, opt r ∈ legalRatios ∧ IsMinOn (cost t η r) legalRatios (opt r)) →
+      criticalParameter t + η ≤ 1 / 1024 →
+      let v := criticalParameter t
+      let δ := 1 - η ^ 3 * threshold v
+      let s := (2 : ℝ) ^ ((1 : ℝ) / 3) * η / v
+      let m := fun r => cost t η r (opt r)
+      ∃ R : ℝ, |R| ≤ 640 * (v + η) ∧
+        -deriv (deriv m) p =
+          γ * v ^ 7 * δ ^ 2 * (2 * s ^ 3 * (s + 1) ^ 2 / (3 * (1 + s + s ^ 2) ^ 2)) *
+            (1 + R) := by
+  intro readCost cost η t p opt hη ht hp hopt hsmall
+  dsimp only [cost, readCost] at hopt ⊢
   let v := criticalParameter t
   let c := critical t
   let x := (opt p).1
