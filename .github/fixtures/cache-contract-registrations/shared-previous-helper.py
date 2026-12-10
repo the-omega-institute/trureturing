@@ -1,4 +1,5 @@
-inputs={'consumers':full['support']['inputs']['consumers'],'assets':{'ubuntu-24.04-arm': {'digest': '503059e2802ad7feb3d4af7077157e384d6bc4d8e6117dafd9d414e9837989a6'}, 'macos-26': {'digest': '503059e2802ad7feb3d4af7077157e384d6bc4d8e6117dafd9d414e9837989a6'}}}
+inputs={'assets': {'macos-26': {'digest': 'aa0112536bea3d52665ffbdead37f4f267e50c3800c2f70e3ff864278e5f863f'}, 'ubuntu-24.04-arm': {'digest': 'aa0112536bea3d52665ffbdead37f4f267e50c3800c2f70e3ff864278e5f863f'}}}
+inputs['consumers']=full['support']['inputs']['consumers']
 installations=set()
 dependency="StrataLint.ScriptProcessTestSupport"
 for project in inputs["consumers"]:
