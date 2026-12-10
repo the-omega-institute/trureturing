@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - queue-contract-tools-281-host-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'queue-contract-tools-281-host-fixed' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -255,3 +256,55 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  queue-contract-tools-281-host-fixed:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'queue-contract-tools-281-host-fixed' && github.ref == 'refs/heads/integration-ci-queue-contract-tools-281-host-fixed-9339fa40b-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SECTION_MODE: 'host-fixed'
+      SECTION_STATES: '{"before":"de772c244bd48d1bd45ff62e9e3147a90a2703e7","after":"9339fa40b673b8b828b3a24ecf2ba067e813aac4","restore-0":"e614540bbfc0daa439952bbd8e802e16d1f64c48","restore-1":"ba20c4178d273f1c83ea0dab06d028f695a527b6","restore-both":"94b600a87ffbb596cd5cc9c5684f7a9ff26f7def","neighbor":"b4d5a483008fa23f04fa14f33495d13c774206a4","retired-before":"94769bf4211efc16107a7b5b890391e11d8d492c","retired-after":"afeda2668e501dad1b68b14029c37416ac71e099"}'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          cp '.github/fixtures/queue-contract-tools-281-host-fixed/compare.py' "$RUNNER_TEMP/section-compare.py"
+          python3 - <<'PYTHON'
+          import json, os, subprocess
+          states = json.loads(os.environ["SECTION_STATES"])
+          subprocess.run(["git","fetch","--no-tags","--depth=2","origin",*states.values()],check=True)
+          subprocess.run(["git","update-ref","refs/remotes/origin/dev",states["before"]],check=True)
+          PYTHON
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Exercise the original managed contribution queue method and both FILEMAP entries
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          python3 -I -B "$RUNNER_TEMP/section-compare.py"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: queue-contract-tools-281-host-fixed-${{ matrix.runner }}
+          path: ${{ runner.temp }}/section-evidence
+          if-no-files-found: error
+          retention-days: 14
