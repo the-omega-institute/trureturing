@@ -8,6 +8,7 @@
 
 import D5.S1.FixedPoints.CyclicFiniteChains
 import D5.S1.FixedPoints.OddCyclicFiniteChains
+import Mathlib.Algebra.GCDMonoid.Nat
 import Mathlib.Data.Nat.Periodic
 
 /-! Fixed-iterate counts on the valid periodic restriction of synchronous cyclic chains. -/
@@ -244,6 +245,44 @@ private theorem count_twist (r : ℕ) (seam : Fin k) (t : ℕ) :
   · exact count_rev_streams_of_not_dvd r d (Nat.gcd_pos_of_pos_left t (by have := NeZero.pos k; omega))
       (Nat.gcd_dvd_left _ _) ‹¬ d ∣ k›
 
+private theorem twist_exponent (k t : ℕ) (hk : 0 < k) :
+    let g := k.gcd t
+    let d := (2 * k).gcd t
+    (d ∣ k ↔ ¬ Even (t / g)) ∧ (Even (t / g) → d / 2 = g) := by
+  dsimp only
+  let g := k.gcd t
+  let d := (2 * k).gcd t
+  have hg := Nat.gcd_pos_of_pos_left t hk
+  change (d ∣ k ↔ ¬ Even (t / g)) ∧ (Even (t / g) → d / 2 = g)
+  have hg' : 0 < g := hg
+  have hcop := Nat.coprime_div_gcd_div_gcd hg
+  have hd : d = g * (2 : ℕ).gcd (t / g) := calc
+    d = (g * (2 * (k / g))).gcd (g * (t / g)) := by
+      rw [show g * (2 * (k / g)) = 2 * (g * (k / g)) by ac_rfl,
+        Nat.mul_div_cancel' (Nat.gcd_dvd_left k t), Nat.mul_div_cancel' (Nat.gcd_dvd_right k t)]
+    _ = g * (2 * (k / g)).gcd (t / g) := Nat.gcd_mul_left _ _ _
+    _ = _ := congrArg (g * ·) (hcop.gcd_mul_right_cancel 2)
+  have hbase : d ∣ k ↔ d = g :=
+    ⟨fun h => Nat.dvd_antisymm (Nat.dvd_gcd h (Nat.gcd_dvd_right _ _))
+      (Nat.dvd_gcd ((Nat.gcd_dvd_left k t).trans (dvd_mul_left k 2)) (Nat.gcd_dvd_right k t)),
+      fun h => h ▸ Nat.gcd_dvd_left k t⟩
+  rcases (Nat.dvd_prime Nat.prime_two).mp (Nat.gcd_dvd_left 2 (t / g)) with he | he
+  · have hn : ¬ Even (t / g) := by
+      intro h
+      have hh := Nat.gcd_eq_left_iff_dvd.mpr (even_iff_two_dvd.mp h)
+      omega
+    have hdg : d = g := by rw [hd, he, mul_one]
+    exact ⟨⟨fun _ => hn, fun _ => hbase.mpr hdg⟩, fun h => (hn h).elim⟩
+  · have h : Even (t / g) := even_iff_two_dvd.mpr (Nat.gcd_eq_left_iff_dvd.mp he)
+    constructor
+    · refine ⟨fun hdk => ?_, fun hn => (hn h).elim⟩
+      have hdg := hbase.mp hdk
+      rw [hd, he] at hdg
+      omega
+    · intro _
+      rw [hd, he]
+      omega
+
 private theorem card_periodic_of_semiconj {α β : Type*} {P : β → Prop} {F : α → α} {G : β → β}
     (e : α ≃ Subtype P) (h : Semiconj (fun a => (e a).val) F G) (t : ℕ) :
     Nat.card {a // IsPeriodicPt F t a} = Nat.card {b : Subtype P // IsPeriodicPt G t b.val} := by
@@ -255,26 +294,37 @@ private theorem card_periodic_of_semiconj {α β : Type*} {P : β → Prop} {F :
 
 /-- The iterate fixes one independently chosen equilibrium label per residue modulo the gcd.
 The subtype requires validity and periodicity even at tick zero. -/
-theorem even_fixed_iterate_count (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
-    (hf : ∀ i, Monotone (f i)) (hb : ∀ i a, a < n i → f i a < n (i + 1)) (t : ℕ) :
+theorem even_fixed_iterate_count (n : Fin k → ℕ) (t : ℕ) (f : Fin k → ℕ → ℕ)
+    (hf : ∀ i, Monotone (f i)) (hb : ∀ i a, a < n i → f i a < n (i + 1)) :
     Nat.card {x : {x : Fin k → ℕ // Valid n x ∧ x ∈ periodicPts (tick f)} //
-      IsPeriodicPt (tick f) t x.val} = Nat.card (Equilibria n f) ^ k.gcd t := by
+      IsPeriodicPt (tick f) t x.val} = Nat.card (Equilibria n f) ^ gcd k t := by
   rw [← card_periodic_of_semiconj (periodicWord n f hf hb).symm
     (fun w => (periodicWord_tick n f hf hb w).symm) t]
   exact count_rotation t
 
 /-- For the reversing seam, put d = gcd(2k,t). If d divides k only the midpoint word
 can survive. Otherwise half of the d residues can be chosen freely. -/
-theorem odd_fixed_iterate_count (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
+theorem odd_fixed_iterate_count (n : Fin k → ℕ) (t : ℕ) (f : Fin k → ℕ → ℕ)
     (seam : Fin k) (hf : OddCyclicFiniteChains.SingleSeam f seam)
-    (hb : ∀ i a, a < n i → f i a < n (i + 1)) (hn : ∀ i, 0 < n i) (t : ℕ) :
-    Nat.card {x : {x : Fin k → ℕ // Valid n x ∧ x ∈ periodicPts (tick f)} //
+    (hb : ∀ i a, a < n i → f i a < n (i + 1)) (hn : ∀ i, 0 < n i) :
+    (Nat.card {x : {x : Fin k → ℕ // Valid n x ∧ x ∈ periodicPts (tick f)} //
       IsPeriodicPt (tick f) t x.val} =
-      if (2 * k).gcd t ∣ k then (if Odd (OddCyclicFiniteChains.periodicRanks n f (seam + 1)).card
+      if gcd (2 * k) t ∣ k then (if Odd (OddCyclicFiniteChains.periodicRanks n f (seam + 1)).card
         then 1 else 0)
-      else (OddCyclicFiniteChains.periodicRanks n f (seam + 1)).card ^ ((2 * k).gcd t / 2) := by
-  rw [← card_periodic_of_semiconj (OddCyclicFiniteChains.periodicWord n f seam hf hb)
-    (fun w => ((OddCyclicFiniteChains.periodic_word_tick n f seam hf hb hn).1 w).symm) t]
-  exact count_twist _ seam t
+      else (OddCyclicFiniteChains.periodicRanks n f (seam + 1)).card ^ (gcd (2 * k) t / 2)) ∧
+    ((if gcd (2 * k) t ∣ k then (if Odd (OddCyclicFiniteChains.periodicRanks n f (seam + 1)).card
+        then 1 else 0)
+      else (OddCyclicFiniteChains.periodicRanks n f (seam + 1)).card ^ (gcd (2 * k) t / 2)) =
+      if Even (t / gcd k t) then (OddCyclicFiniteChains.periodicRanks n f (seam + 1)).card ^ gcd k t
+      else if Odd (OddCyclicFiniteChains.periodicRanks n f (seam + 1)).card then 1 else 0) := by
+  constructor
+  · rw [← card_periodic_of_semiconj (OddCyclicFiniteChains.periodicWord n f seam hf hb)
+      (fun w => ((OddCyclicFiniteChains.periodic_word_tick n f seam hf hb hn).1 w).symm) t]
+    exact count_twist _ seam t
+  · simp only [gcd_eq_nat_gcd]
+    obtain ⟨hd, he⟩ := twist_exponent k t (NeZero.pos k)
+    by_cases h : Even (t / k.gcd t)
+    · rw [ite_eq_right (fun hn => hd.mp hn h), ite_eq_left h, he h]
+    · rw [ite_eq_left (hd.mpr h), ite_eq_right h]
 
 end D5.S1.FixedPoints.CyclicFiniteChainOrbitCounts
