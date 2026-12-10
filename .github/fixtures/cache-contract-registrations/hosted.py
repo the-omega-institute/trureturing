@@ -288,6 +288,10 @@ apply_state(branch['states']['selected'])
 base=git('rev-parse','HEAD')
 branch=json.loads((fixture/'final-branches.json').read_bytes())
 assert git('rev-parse','HEAD^{tree}')==branch['previous_tree']
+apply_state(branch["states"]["selected"])
+base=git("rev-parse","HEAD")
+branch=json.loads((fixture/"benchmark-business.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}")==branch["previous_tree"]
 states = {}
 for label, state in branch["states"].items():
     git("checkout", "--quiet", "--detach", base)
