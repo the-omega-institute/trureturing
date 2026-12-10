@@ -1,62 +1,128 @@
-name: Verify the original report-pair program and its forwarded producer status
+name: Replay the compiled judge and its cumulative FILEMAP withdrawal
 on: workflow_dispatch
 permissions:
-  actions: read
   contents: read
+  actions: read
 jobs:
-  filemap:
+  registration-compiled-judge:
+    if: github.event_name == 'workflow_dispatch' && github.run_attempt == 1
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.runner == 'macos-26' && 340 || 120 }}
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 240
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      MISE_ACTIVATE_AGGRESSIVE: '1'
+      STRATALINT_CACHE_WRITES: 'false'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          path: controls
           sparse-checkout: .github/fixtures/cache-contract-registrations
           persist-credentials: false
+      - name: Preserve the immutable verifier outside the subject
+        run: cp -R '.github/fixtures/cache-contract-registrations' "$RUNNER_TEMP/judge-verifier"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          path: subject
           ref: 495ffc218393d05af784b2f64b007449fa79b0a9
           fetch-depth: 3
           persist-credentials: false
+      - name: Select the cumulative checkout and its pinned SDK
+        id: sdk
+        run: |
+          python3 "$RUNNER_TEMP/judge-verifier/materialize.py" materialize
+          echo "version=$(jq -er '.sdk.version' global.json)" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
           version: '2026.11.12'
           cache: false
           env: false
           install: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
-        if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
-        with:
-          global-json-file: subject/global.json
       - uses: actions/setup-python@v6
-        if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
           python-version: '3.13'
-      - name: Install the checkout's pinned Lean toolchain
-        if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
-        working-directory: subject
-        shell: bash
-        env:
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-        run: |
-          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Exercise the original runner diagnostics and both FILEMAP entries for the historical playbook and content-check cases through the installed projects
-        working-directory: subject
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ steps.sdk.outputs.version }}
+      - name: Replay the FILEMAP withdrawal and restoration through both Make entries
         env:
           GH_TOKEN: ${{ github.token }}
+        run: python3 "$RUNNER_TEMP/judge-verifier/materialize.py" filemap
+      - name: Resolve pinned compiler cache keys
+        id: keys
+        shell: bash
         run: |
-          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/project-script-controls.py
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+          mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
+      - name: Install the pinned Lean toolchain
+        shell: bash
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Restore compiler dependencies
+        uses: actions/cache/restore@v5
+        id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        continue-on-error: true
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore the macOS Lean project objects
+        id: project
+        if: runner.os == 'macOS' && steps.keys.outputs.project_key != ''
+        uses: actions/cache/restore@v5
+        continue-on-error: true
+        with:
+          path: ${{ steps.keys.outputs.project_archive_path }}
+          key: ${{ steps.keys.outputs.project_key }}
+          restore-keys: ${{ steps.keys.outputs.project_restore_prefix }}
+      - name: Restore the validated dependency layer
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
+          PROJECT_OUTCOME: ${{ steps.project.outcome }}
+        shell: bash
+        run: |
+          mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" \
+            --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME" \
+            --project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME"
+      - name: Restore the pinned macOS Mathlib objects used by the compiled judge
+        if: runner.os == 'macOS'
+        env:
+          MATHLIB_NO_CACHE_ON_UPDATE: '1'
+        run: |
+          lake env true
+          revision=$(jq -er '.packages[] | select(.name == "mathlib") | .rev' lake-manifest.json)
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$revision"
+          if ! test -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean; then
+            lake exe cache get Mathlib
+          fi
+          test -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
+      - name: Replay the retired host's compiled judge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPILED_JUDGE_DEPENDENCIES: ${{ github.workspace }}/.lake/packages
+        run: |
+          python3 -B - <<'PYTHON'
+          import json, os, runpy
+          from pathlib import Path
+          root = Path.cwd()
+          scratch = Path(os.environ['RUNNER_TEMP'])
+          observer = scratch/'judge-verifier'
+          record = json.loads((observer/'compiled-judge-reference.json').read_bytes())
+          probe = runpy.run_path(str(observer/'cold_compiled_judge.py'))
+          probe['qualify_checkout'](root, scratch/'cache-contract-registrations'/'judge', record['reference'])
+          PYTHON
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: cache-contract-registrations-${{ matrix.runner }}
           path: ${{ runner.temp }}/cache-contract-registrations
+          include-hidden-files: true
           if-no-files-found: error
