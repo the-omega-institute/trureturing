@@ -285,10 +285,10 @@ make test-project TEST_PROJECT=tools/tests/StrataLint.Configuration.Tests/Strata
 
 ### Test the Runtime project
 
-For `StrataLint.Runtime.Tests`, follow the setup in [Test the full managed solution](#test-the-full-managed-solution). Replace its final Make invocation with the following command. Append `TEST_FILTER=…` to select individual cases.
+Run the installed Runtime tests from the repository root. Append `TEST_FILTER=…` to select individual cases.
 
 ```sh
-TEST_RESULTS_DIRECTORY="${TEST_RESULTS_DIRECTORY:-$solution_checkout/.git/test-results}" make -C "$solution_checkout/tools" test TEST_PROJECT=tools/tests/StrataLint.Runtime.Tests/StrataLint.Runtime.Tests.csproj
+make test-project TEST_PROJECT=tools/tests/StrataLint.Runtime.Tests/StrataLint.Runtime.Tests.csproj
 ```
 
 ### Test the full managed solution
@@ -587,13 +587,13 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 The second command is a targeted Lean build; use your changed module. For harness
 iteration use `make check-fast` and the affected test project:
 
-For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests` or `StrataLint.Configuration.Tests`, use the published project from the repository root.
+For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests` or `StrataLint.Runtime.Tests`, use the published project from the repository root.
 
 ```sh
 make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
 ```
 
-Use an exact repository-relative path and pass `TEST_FILTER` to select cases. Run the [Runtime project](#test-the-runtime-project) from the pinned Tools source. For the remaining projects, absolute paths or solution selection, use the installed Tools command.
+Use an exact repository-relative path and pass `TEST_FILTER` to select cases. For the remaining projects, absolute paths or solution selection, use the installed Tools command.
 
 ```sh
 make -C tools test TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
