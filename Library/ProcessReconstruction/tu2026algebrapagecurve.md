@@ -135,3 +135,27 @@ A pure tail always suffices for a qubit memory in this setting.
 A three-dimensional memory admits a fixed-block example in which
 every optimal tail has rank two.
 [Sharp threshold, optimizer and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1891)
+
+## Qubit memory at any feasible tail energy
+
+Let $b_1\ge b_2$ be the retained memory eigenvalues and $Y$ the
+upper bound on the normalized tail energy. With a simple tail
+ground energy $a_1$ and a second level $a_2$, set
+$\delta=(Y-a_1)/(a_2-a_1)$. Use $\delta=0$ for a one-dimensional
+tail, and $\delta=1/2$ when the tail ground space has dimension at
+least two. The optimal smaller Schmidt weight of a pure tail is
+$z=\min\{\delta,\max\{0,(1/2-pb_1)/q\}\}$. The exact maximum of
+$S(C|B)_\sigma-S(C|B)_\rho$ is
+
+$$
+S(\sigma)-S(b)-H(p\lambda_1+q,p\lambda_2,\ldots)+h(pb_1+qz).
+$$
+
+Attach the pure tail to one top retained eigenvector. The largest
+eigenvalue of a mixed tail bounds its possible gain in memory
+entropy and the minimum joint entropy it must incur. Comparing
+the two binary entropy slopes shows that the gain cannot exceed
+the cost. Mixed ties exist precisely when one tail direction is
+accessible, the retained joint spectrum is $(1/2,1/2)$, and the
+retained memory is maximally mixed.
+[Exact qubit formula, equality case and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1892)
