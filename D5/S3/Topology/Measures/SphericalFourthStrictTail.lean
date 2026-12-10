@@ -6,7 +6,6 @@
    utility: none
    digest: The least upper bound of strict coordinate tails at fixed fourth moment. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Topology.Measures.SphericalFourthTail
 import Mathlib.MeasureTheory.Measure.Continuity
 
@@ -189,11 +188,11 @@ private theorem maxCount_eventually_eq_strictMaxCount (d : ℕ) (t : ℝ) :
 private theorem lowerEnergy_centered {d j : ℕ} (hj : j < d) (t : ℝ) :
     lowerEnergy d t j = 1 / (d : ℝ) +
       ((j : ℝ) / ((d : ℝ) * ((d : ℝ) - j))) * ((d : ℝ) * t - 1) ^ 2 := by
-  have hj' : (j : ℝ) < d := by exact_mod_cast hj
-  have hd : 0 < (d : ℝ) := (Nat.cast_nonneg j).trans_lt hj'
-  unfold lowerEnergy
-  field_simp [hd.ne', (sub_pos.mpr hj').ne']
-  ring
+  have h := lowerEnergy_sub (t := t) (Nat.zero_lt_of_lt hj) hj
+  rw [lowerEnergy_zero, Nat.cast_zero, sub_zero, sub_zero,
+    show 1 - (d : ℝ) * t = -((d : ℝ) * t - 1) from (neg_sub _ _).symm,
+    neg_sq, mul_comm ((d : ℝ) - j), mul_div_assoc, mul_comm (((d : ℝ) * t - 1) ^ 2)] at h
+  linarith only [h]
 
 private theorem lowerEnergy_increases {d j : ℕ} (hj : j < d)
     {t u : ℝ} (ht : 1 / (d : ℝ) ≤ t) (hu : t ≤ u) :
@@ -211,18 +210,11 @@ private theorem lowerEnergy_spacing {d j k : ℕ} (hjk : j < k) (hk : k < d)
   have hjk' : (j : ℝ) < k := by exact_mod_cast hjk
   have hk' : (k : ℝ) < d := by exact_mod_cast hk
   have hd : 0 < (d : ℝ) := (Nat.cast_nonneg k).trans_lt hk'
-  have hpos : 0 < (d : ℝ) * t - 1 := by
-    have := (div_lt_iff₀ hd).mp ht
-    linarith
-  have hcoeff : (j : ℝ) / ((d : ℝ) * ((d : ℝ) - j)) <
-      (k : ℝ) / ((d : ℝ) * ((d : ℝ) - k)) := by
-    apply (div_lt_div_iff₀ (mul_pos hd (sub_pos.mpr (hjk'.trans hk')))
-      (mul_pos hd (sub_pos.mpr hk'))).2
-    have hh := mul_pos (mul_pos hd hd) (sub_pos.mpr hjk')
-    linarith only [hh, show (d : ℝ) * d * ((k : ℝ) - j) =
-      (k : ℝ) * ((d : ℝ) * ((d : ℝ) - j)) - (j : ℝ) * ((d : ℝ) * ((d : ℝ) - k)) by ring]
-  rw [lowerEnergy_centered (hjk.trans hk), lowerEnergy_centered hk]
-  exact add_lt_add_right (mul_lt_mul_of_pos_right hcoeff (sq_pos_of_pos hpos)) _
+  have ht' := (div_lt_iff₀ hd).mp ht
+  apply sub_pos.mp
+  rw [lowerEnergy_sub (hjk.trans hk) hk]
+  exact div_pos (mul_pos (sq_pos_of_ne_zero (by linarith)) (sub_pos.mpr hjk'))
+    (mul_pos (sub_pos.mpr hk') (sub_pos.mpr (hjk'.trans hk')))
 
 private theorem strictMaxCount_lt_dim {d : ℕ} {t : ℝ} (hd : 0 < (d : ℝ))
     (ht : 1 / (d : ℝ) ≤ t) : strictMaxCount d t < d := by
@@ -312,7 +304,7 @@ private theorem strictBoundary_exists {d : ℕ} (i : Fin d) {t c : ℝ}
         induction k with
         | zero =>
           intro h
-          exact (not_le_of_gt hc₀ (by simpa [lowerEnergy] using h)).elim
+          exact (not_le_of_gt hc₀ (by simpa only [lowerEnergy_zero] using h)).elim
         | succ k ih =>
           intro h
           by_cases hj : lowerEnergy d t k < c
@@ -349,14 +341,13 @@ private theorem eventually_plateauStart {d : ℕ} {t : ℝ} (hd : 0 < (d : ℝ))
 private theorem uniform_boundary_eventually {d : ℕ} (i : Fin d) {t : ℝ}
     (ht : t < 1) :
     ∀ᶠ u in 𝓝[>] t, Boundary d u (1 / (d : ℝ)) (if t < 1 / (d : ℝ) then (d : ℝ) else 0) := by
-  classical
   have hd : 0 < (d : ℝ) := by exact_mod_cast i.pos
   by_cases h : t < 1 / (d : ℝ)
   · rw [ite_eq_left h]
     filter_upwards [Ioo_mem_nhdsGT h] with u hu
     have hK : maxCount d u = d := by
-      rw [maxCount, Nat.findGreatest_eq_iff]
-      exact ⟨le_rfl, fun _ => by linarith [(lt_div_iff₀ hd).mp hu.2], fun _ _ hle => by omega⟩
+      exact le_antisymm (maxCount_le d u)
+        (le_maxCount le_rfl (by linarith [(lt_div_iff₀ hd).mp hu.2]))
     have hU : 1 / (d : ℝ) ≤ upperEnergy u d := by
       have hd₁ : 1 ≤ (d : ℝ) := by exact_mod_cast i.pos
       have hsq := mul_nonneg (sub_nonneg.mpr hd₁) (sq_nonneg (1 - (d : ℝ) * u))
@@ -369,19 +360,9 @@ private theorem uniform_boundary_eventually {d : ℕ} (i : Fin d) {t : ℝ}
   · rw [ite_eq_right h]
     filter_upwards [Ioc_mem_nhdsGT ht] with u hu
     have hu' := (le_of_not_gt h).trans_lt hu.1
-    have hK : 1 ≤ maxCount d u := by
-      unfold maxCount
-      apply Nat.le_findGreatest i.pos
-      simpa using hu.2
-    have hKd : maxCount d u < d := by
-      unfold maxCount
-      have h := Nat.findGreatest_le (n := d) (P := fun n : ℕ => (n : ℝ) * u ≤ 1)
-      have h' := Nat.findGreatest_spec (P := fun n : ℕ => (n : ℝ) * u ≤ 1)
-        (Nat.zero_le d) (by simp)
-      by_contra! hn
-      rw [le_antisymm h hn] at h'
-      linarith [(div_lt_iff₀ hd).mp hu']
-    have hzero : lowerEnergy d u 0 = 1 / (d : ℝ) := by simp [lowerEnergy]
+    have hK : 1 ≤ maxCount d u := le_maxCount i.pos (by simpa using hu.2)
+    have hKd : maxCount d u < d := (maxCount_lt_iff i.pos).2 hu'
+    have hzero := lowerEnergy_zero d u
     have hstep := lowerEnergy_spacing (j := 0) ((show 0 < (1 : ℕ) by decide)) (hK.trans_lt hKd) hu'
     exact Or.inl ⟨0, hK, hu', ⟨hzero.le, hzero ▸ hstep.le⟩, by simp [hzero]⟩
 
@@ -450,10 +431,6 @@ theorem sharp_strict_tail {d : ℕ} (i : Fin d) {t : ℝ} (ht : 0 < t) (ht₁ : 
     subst r
     simpa using isLUB_strict_tail i ht le_rfl hc
 
-open private simplex energy counted squared fourthSum fourthSum_eq energy_range lowerEnergy_le
-  initial_support maxCount_lt_iff final_support integrable_fourthSum integral_fourthSum
-  measurable_perm le_maxCount final_endpoint final_den_pos from D5.S3.Topology.Measures.SphericalFourthTail
-
 private def strictCount {d : ℕ} (t : ℝ) (y : Fin d → ℝ) : Finset (Fin d) :=
   Finset.univ.filter (fun i => t < y i)
 
@@ -509,7 +486,7 @@ private theorem initial_strict_support {d j : ℕ} {t : ℝ} {y : Fin d → ℝ}
   by_cases h0 : k = 0
   · have hl : lowerEnergy d t k ≤ energy y := by
       rw [h0]
-      simpa [lowerEnergy] using (energy_range hy).1
+      simpa only [lowerEnergy_zero] using (energy_range hy).1
     exact ⟨hs.trans (sub_le_sub_right hl _), fun hp => (hp.ne' h0).elim⟩
   · obtain ⟨u, he, hu⟩ := ((counted_eventually_eq t y).and
       (self_mem_nhdsWithin (s := Ioi t) : ∀ᶠ u in 𝓝[>] t, u ∈ Ioi t)).exists

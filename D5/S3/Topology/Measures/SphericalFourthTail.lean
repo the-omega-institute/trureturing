@@ -53,7 +53,7 @@ def Boundary (d : ℕ) (t c r : ℝ) : Prop :=
   (c ∈ Icc (plateauStart d t) U ∧ r = K) ∨
   (c ∈ Icc U 1 ∧ r = 1 + (1 - c) / (2*t - (K : ℝ)*t^2))
 
-private theorem maxCount_le (d : ℕ) (t : ℝ) : maxCount d t ≤ d := by
+theorem maxCount_le (d : ℕ) (t : ℝ) : maxCount d t ≤ d := by
   classical
   exact Nat.findGreatest_le _
 
@@ -62,17 +62,17 @@ private theorem maxCount_mul (d : ℕ) (t : ℝ) : (maxCount d t : ℝ) * t ≤ 
   exact Nat.findGreatest_spec (P := fun j : ℕ => (j : ℝ)*t ≤ 1)
     (Nat.zero_le d) (by simp)
 
-private theorem le_maxCount {d j : ℕ} {t : ℝ} (hj : j ≤ d) (ht : (j : ℝ)*t ≤ 1) :
+theorem le_maxCount {d j : ℕ} {t : ℝ} (hj : j ≤ d) (ht : (j : ℝ)*t ≤ 1) :
     j ≤ maxCount d t := by
   classical
   exact Nat.le_findGreatest hj ht
 
-private def simplex {d : ℕ} (y : Fin d → ℝ) : Prop :=
+def simplex {d : ℕ} (y : Fin d → ℝ) : Prop :=
   (∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1
 
-private def energy {d : ℕ} (y : Fin d → ℝ) : ℝ := ∑ i, (y i)^2
+def energy {d : ℕ} (y : Fin d → ℝ) : ℝ := ∑ i, (y i)^2
 
-private def counted {d : ℕ} (t : ℝ) (y : Fin d → ℝ) : Finset (Fin d) :=
+def counted {d : ℕ} (t : ℝ) (y : Fin d → ℝ) : Finset (Fin d) :=
   Finset.univ.filter (fun i => t ≤ y i)
 
 private theorem counted_card_le {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (hy : simplex y) :
@@ -86,7 +86,7 @@ private theorem counted_card_le {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (hy : si
       _ ≤ 1 := hy.2 ▸ Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
         (fun i _ _ => hy.1 i)
 
-private theorem energy_range {d : ℕ} {y : Fin d → ℝ} (hy : simplex y) :
+theorem energy_range {d : ℕ} {y : Fin d → ℝ} (hy : simplex y) :
     energy y ∈ Icc (1 / (d : ℝ)) 1 := by
   constructor
   · have h := sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin d))) (f := y)
@@ -102,7 +102,7 @@ private theorem lowerEnergy_eq {d j : ℕ} {t : ℝ} (h : j < d) :
   field_simp [ne_of_gt (sub_pos.mpr h')]
   ring
 
-private theorem lowerEnergy_le {d : ℕ} {t : ℝ} {y : Fin d → ℝ}
+theorem lowerEnergy_le {d : ℕ} {t : ℝ} {y : Fin d → ℝ}
     (ht : 1 / (d : ℝ) < t) (hK : maxCount d t < d) (hy : simplex y) :
     lowerEnergy d t (counted t y).card ≤ energy y := by
   let s := counted t y
@@ -140,7 +140,7 @@ private theorem lowerEnergy_le {d : ℕ} {t : ℝ} {y : Fin d → ℝ}
   rw [lowerEnergy_eq hk]
   linarith
 
-private theorem lowerEnergy_sub {d j k : ℕ} {t : ℝ} (hj : j < d) (hk : k < d) :
+theorem lowerEnergy_sub {d j k : ℕ} {t : ℝ} (hj : j < d) (hk : k < d) :
     lowerEnergy d t k - lowerEnergy d t j =
       (1 - (d : ℝ)*t)^2 * ((k : ℝ)-j) / (((d : ℝ)-k)*((d : ℝ)-j)) := by
   have hj' : (j : ℝ) < d := by exact_mod_cast hj
@@ -160,7 +160,7 @@ private theorem lowerEnergy_step_pos {d j : ℕ} {t : ℝ} (hj : j+1 < d)
     exact sq_pos_of_ne_zero (by linarith)
   · exact mul_pos (by linarith) (by linarith)
 
-private theorem initial_support {d j k : ℕ} {t : ℝ} (hj : j+1 < d) (hk : k < d) :
+theorem initial_support {d j k : ℕ} {t : ℝ} (hj : j+1 < d) (hk : k < d) :
     ((k : ℝ)-j) * (lowerEnergy d t (j+1) - lowerEnergy d t j) ≤
       lowerEnergy d t k - lowerEnergy d t j := by
   have hj' : (j : ℝ)+1 < d := by exact_mod_cast hj
@@ -184,7 +184,7 @@ private theorem initial_support {d j k : ℕ} {t : ℝ} (hj : j+1 < d) (hk : k <
     ((k : ℝ)-j) * ((1 - (d : ℝ)*t)^2 * ((j : ℝ)+1-j)) *
       (((d : ℝ)-k)*((d : ℝ)-j)) by ring]
 
-private theorem final_support {d : ℕ} {t : ℝ} {y : Fin d → ℝ}
+theorem final_support {d : ℕ} {t : ℝ} {y : Fin d → ℝ}
     (ht : 0 < t) (hy : simplex y) :
     (((counted t y).card : ℝ)-1) * (2*t-(maxCount d t : ℝ)*t^2) ≤ 1-energy y := by
   let s := counted t y
@@ -343,7 +343,7 @@ private theorem plate_profile {d : ℕ} {t : ℝ} (hd : 0 < d) (hK : maxCount d 
     rw [plateauStart, ite_eq_right ht, heq]
     exact uniform_profile hd (le_of_not_gt ht)
 
-private theorem maxCount_lt_iff {d : ℕ} {t : ℝ} (hd : 0 < d) :
+theorem maxCount_lt_iff {d : ℕ} {t : ℝ} (hd : 0 < d) :
     maxCount d t < d ↔ 1/(d : ℝ) < t := by
   have hd' : 0 < (d : ℝ) := by exact_mod_cast hd
   rw [div_lt_iff₀ hd', mul_comm t]
@@ -356,14 +356,14 @@ private theorem maxCount_lt_iff {d : ℕ} {t : ℝ} (hd : 0 < d) :
     rw [heq] at hk
     linarith
 
-private theorem lowerEnergy_zero (d : ℕ) (t : ℝ) :
+theorem lowerEnergy_zero (d : ℕ) (t : ℝ) :
     lowerEnergy d t 0 = 1/(d : ℝ) := by simp [lowerEnergy]
 
-private theorem final_den_pos (d : ℕ) {t : ℝ} (ht : 0 < t) :
+theorem final_den_pos (d : ℕ) {t : ℝ} (ht : 0 < t) :
     0 < 2*t-(maxCount d t : ℝ)*t^2 := by
   nlinarith [mul_nonneg ht.le (sub_nonneg.mpr (maxCount_mul d t))]
 
-private theorem final_endpoint (d : ℕ) (t : ℝ) :
+theorem final_endpoint (d : ℕ) (t : ℝ) :
     1 - upperEnergy t (maxCount d t) =
       ((maxCount d t : ℝ)-1)*(2*t-(maxCount d t : ℝ)*t^2) := by
   unfold upperEnergy
@@ -494,14 +494,14 @@ def SignInvariant {d : ℕ} (μ : Measure (Fin d → ℝ)) : Prop :=
 def tail {d : ℕ} (μ : Measure (Fin d → ℝ)) (i : Fin d) (t : ℝ) : ℝ :=
   (μ {x | t ≤ (x i)^2}).toReal
 
-private def squared {d : ℕ} (x : Fin d → ℝ) : Fin d → ℝ := fun i => (x i)^2
+def squared {d : ℕ} (x : Fin d → ℝ) : Fin d → ℝ := fun i => (x i)^2
 
-private def fourthSum {d : ℕ} (x : Fin d → ℝ) : ℝ := ∑ i, (x i)^4
+def fourthSum {d : ℕ} (x : Fin d → ℝ) : ℝ := ∑ i, (x i)^4
 
-private theorem fourthSum_eq {d : ℕ} (x : Fin d → ℝ) : fourthSum x = energy (squared x) := by
+theorem fourthSum_eq {d : ℕ} (x : Fin d → ℝ) : fourthSum x = energy (squared x) := by
   exact Finset.sum_congr rfl (fun i _ => by dsimp [squared]; ring)
 
-private theorem measurable_perm {d : ℕ} (σ : Equiv.Perm (Fin d)) :
+theorem measurable_perm {d : ℕ} (σ : Equiv.Perm (Fin d)) :
     Measurable (fun (x : Fin d → ℝ) i => x (σ i)) :=
   Measurable.of_eval (fun i => measurable_pi_apply (σ i))
 
@@ -535,11 +535,11 @@ private theorem integrable_coord_fourth {d : ℕ} {μ : Measure (Fin d → ℝ)}
   rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), show (x i)^4 = ((x i)^2)^2 by ring]
   exact pow_le_one₀ (sq_nonneg _) hi
 
-private theorem integrable_fourthSum {d : ℕ} {μ : Measure (Fin d → ℝ)}
+theorem integrable_fourthSum {d : ℕ} {μ : Measure (Fin d → ℝ)}
     (h : SphereLaw μ) : Integrable fourthSum μ :=
   integrable_finsetSum _ (fun i _ => integrable_coord_fourth h i)
 
-private theorem integral_fourthSum {d : ℕ} {μ : Measure (Fin d → ℝ)}
+theorem integral_fourthSum {d : ℕ} {μ : Measure (Fin d → ℝ)}
     (h : SphereLaw μ) (i : Fin d) :
     (∫ x, fourthSum x ∂μ) = (d : ℝ)*(∫ x, (x i)^4 ∂μ) := by
   have eq (j : Fin d) : (∫ x, (x j)^4 ∂μ) = ∫ x, (x i)^4 ∂μ := by
