@@ -10,9 +10,9 @@ import D5.S3.Topology.Measures.SphericalFourthStrictTail
 
 /-! Lower threshold-count bounds at prescribed simplex energy. -/
 
-open Filter Set
+open Filter MeasureTheory Set
 open scoped Topology
-open scoped BigOperators
+open scoped BigOperators ENNReal
 
 namespace D5.S3.Topology.Measures.SphericalFourthLowerTail
 
@@ -305,7 +305,7 @@ theorem packed_cap_profile {d : ℕ} {t : ℝ} (ht : 0 < t) (hdt : 1 < (d : ℝ)
       · exact hrt.le
       · exact ht.le
 
-private theorem simplex_le_one {d : ℕ} {y : Fin d → ℝ} (hy : simplex y) (i : Fin d) :
+theorem simplex_le_one {d : ℕ} {y : Fin d → ℝ} (hy : simplex y) (i : Fin d) :
     y i ≤ 1 :=
   hy.2 ▸ Finset.single_le_sum (fun j _ => hy.1 j) (Finset.mem_univ i)
 
@@ -385,14 +385,419 @@ theorem strict_cap_approximation {d : ℕ} {a b : Fin d → ℝ} (ha : simplex a
   have hn : ∀ᶠ w in nhds (0 : ℝ), c < energy (y w) := by
     apply hcont.continuousAt.eventually
     exact lt_mem_nhds (by simpa only [h0] using hc)
-  have hn' := Filter.Eventually.filter_mono nhdsWithin_le_nhds hn
-  obtain ⟨w, hw, hwe⟩ := ((Ioc_mem_nhdsGT (zero_lt_one' ℝ)).and hn').exists
+  have hn' : ∀ᶠ w in 𝓝[>] (0 : ℝ), c < energy (y w) := hn.filter_mono nhdsWithin_le_nhds
+  have hw' : ∀ᶠ w in 𝓝[>] (0 : ℝ), w ∈ Ioc 0 1 := Ioc_mem_nhdsGT (zero_lt_one' ℝ)
+  obtain ⟨w, hw, hwe⟩ := (hw'.and hn').exists
   refine ⟨y w, simplex_interpolate ha hb ⟨hw.1.le, hw.2⟩, hwe, fun i => ?_⟩
   have hi := add_lt_add_of_le_of_lt
     (mul_le_mul_of_nonneg_left (hat i) (sub_nonneg.mpr hw.2))
     (mul_lt_mul_of_pos_left (hbt i) hw.1)
   dsimp [y]
   linarith
+
+private theorem orbit_root_strict_count {d : ℕ} {y : Fin d → ℝ} (hy : simplex y) (t : ℝ) :
+    ∀ᵐ x ∂orbit (rootProfile y), (strictCount t (squared x)).card = (strictCount t y).card := by
+  let u (n : ℕ) : ℝ := t + 1 / ((n : ℝ) + 1)
+  have hu : Tendsto u atTop (𝓝[>] t) := by
+    apply tendsto_nhdsWithin_iff.mpr
+    refine ⟨?_, Eventually.of_forall fun n => ?_⟩
+    · have h := tendsto_const_nhds (x := t) (f := (atTop : Filter ℕ))
+      simpa [u] using h.add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+    · change t < t + 1 / ((n : ℝ) + 1)
+      exact lt_add_of_pos_right _ (by positivity)
+  filter_upwards [ae_all_iff.mpr fun n : ℕ => (orbit_root_count hy (u n)).2] with x hx
+  obtain ⟨n, hn₁, hn₂⟩ :=
+    ((hu.eventually (counted_eventually_eq t (squared x))).and
+      (hu.eventually (counted_eventually_eq t y))).exists
+  rw [← hn₁, ← hn₂, hx n]
+
+/-- A two-orbit law at the specified scaled coordinate moment and probability. -/
+def OrbitWitness {d : ℕ} (i : Fin d) (f : Measure (Fin d → ℝ) → ℝ) (c p : ℝ) : Prop :=
+  ∃ (a b : Fin d → ℝ) (w : ℝ), simplex a ∧ simplex b ∧ w ∈ Icc 0 1 ∧
+    let μ := orbitMix (rootProfile a) (rootProfile b) w
+    SphereLaw μ ∧ SignInvariant μ ∧ (d : ℝ) * (∫ x, (x i)^4 ∂μ) = c ∧ f μ = p
+
+private theorem closed_orbits {d : ℕ} (i : Fin d) {t c : ℝ} {a b : Fin d → ℝ}
+    (ha : simplex a) (hb : simplex b) {w : ℝ} (hw : w ∈ Icc 0 1)
+    (he : (1 - w) * energy a + w * energy b = c) :
+    OrbitWitness i (fun μ => tail μ i t) c
+      (((1 - w) * (counted t a).card + w * (counted t b).card) / (d : ℝ)) := by
+  obtain ⟨hμ, hsign, hE, hC⟩ := mix_stats ha hb hw t
+  have hd : 0 < (d : ℝ) := by exact_mod_cast i.pos
+  refine ⟨a, b, w, ha, hb, hw, hμ, hsign, ?_, ?_⟩
+  · exact (integral_fourthSum hμ i).symm.trans (hE.trans he)
+  · exact (eq_div_iff hd.ne').mpr (by rw [mul_comm, ← integral_countFun hμ i, hC])
+
+private theorem strict_orbits {d : ℕ} (i : Fin d) {t c : ℝ} {a b : Fin d → ℝ}
+    (ha : simplex a) (hb : simplex b) {w : ℝ} (hw : w ∈ Icc 0 1)
+    (he : (1 - w) * energy a + w * energy b = c) :
+    OrbitWitness i (fun μ => strictTail μ i t) c
+      (((1 - w) * (strictCount t a).card + w * (strictCount t b).card) / (d : ℝ)) := by
+  obtain ⟨hμ, hsign, hE⟩ := orbitMix_root_moment ha hb hw
+  have hd : 0 < (d : ℝ) := by exact_mod_cast i.pos
+  have stats {y : Fin d → ℝ} (hy : simplex y) :
+      let f (x : Fin d → ℝ) : ℝ := (strictCount t (squared x)).card
+      Integrable f (orbit (rootProfile y)) ∧
+        (∫ x, f x ∂orbit (rootProfile y)) = (strictCount t y).card := by
+    let h := (orbit_root_count hy t).1
+    let := h.probability
+    exact ⟨(strict_count_integral h i t).1,
+      (integral_congr_ae ((orbit_root_strict_count hy t).mono fun _ hx => by rw [hx])).trans
+        (by simp)⟩
+  obtain ⟨hiA, hcA⟩ := stats ha
+  obtain ⟨hiB, hcB⟩ := stats hb
+  refine ⟨a, b, w, ha, hb, hw, hμ, hsign, ?_, ?_⟩
+  · exact (integral_fourthSum hμ i).symm.trans (hE.trans he)
+  · apply (eq_div_iff hd.ne').mpr
+    rw [mul_comm, ← (strict_count_integral hμ i t).2, orbitMix,
+      integral_add_measure (hiA.smul_measure ENNReal.ofReal_ne_top)
+        (hiB.smul_measure ENNReal.ofReal_ne_top),
+      integral_smul_measure, integral_smul_measure, ENNReal.toReal_ofReal (sub_nonneg.mpr hw.2),
+      ENNReal.toReal_ofReal hw.1, smul_eq_mul, smul_eq_mul, hcA, hcB]
+
+theorem uniform_strict_count {d : ℕ} {t : ℝ} :
+    (strictCount t (fun _ : Fin d => 1 / (d : ℝ))).card =
+      if t < 1 / (d : ℝ) then d else 0 := by
+  simp only [strictCount, Finset.filter_const]
+  split <;> simp
+
+theorem axis_strict_count {d : ℕ} (i : Fin d) {t : ℝ} (ht : 0 ≤ t) (ht₁ : t < 1) :
+    (strictCount t (fun j => if j = i then (1 : ℝ) else 0)).card = 1 := by
+  classical
+  rw [show strictCount t (fun j => if j = i then (1 : ℝ) else 0) = {i} by
+    ext j
+    by_cases hj : j = i <;> simp [strictCount, hj, ht₁, not_lt.mpr ht]]
+  simp
+
+theorem axis_closed_count {d : ℕ} (i : Fin d) {t : ℝ} (ht : 0 < t) (ht₁ : t ≤ 1) :
+    (counted t (fun j => if j = i then (1 : ℝ) else 0)).card = 1 := by
+  classical
+  rw [show counted t (fun j => if j = i then (1 : ℝ) else 0) = {i} by
+    ext j
+    by_cases hj : j = i <;> simp [counted, hj, ht₁, not_le.mpr ht]]
+  simp
+
+theorem closed_count_zero {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (h : ∀ i, y i < t) :
+    (counted t y).card = 0 := by simp [counted, fun i => not_le.mpr (h i)]
+
+theorem strict_count_zero {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (h : ∀ i, y i ≤ t) :
+    (strictCount t y).card = 0 := by simp [strictCount, fun i => not_lt.mpr (h i)]
+
+theorem knot_spacing {d j : ℕ} {t : ℝ} (hj : j + 1 < d) (hdt : (d : ℝ) * t < 1) :
+    0 < lowerEnergy d t (j + 1) - lowerEnergy d t j := by
+  have hj₀ : j < d := by omega
+  rw [lowerEnergy_sub hj₀ hj, Nat.cast_add, Nat.cast_one, add_sub_cancel_left]
+  have h₁ : (j : ℝ) < d := by exact_mod_cast hj₀
+  have h₂ : ((j : ℝ) + 1) < d := by exact_mod_cast hj
+  exact div_pos (mul_pos (sq_pos_of_pos (sub_pos.mpr hdt)) zero_lt_one)
+    (mul_pos (sub_pos.mpr h₂) (sub_pos.mpr h₁))
+
+/-- Mixing consecutive low knots attains the interpolated strict count at the exact moment. -/
+theorem low_adjacent_strict_orbits {d j : ℕ} (i : Fin d) {t c : ℝ} (ht : 0 ≤ t)
+    (hdt : (d : ℝ) * t < 1) (hj : j + 1 < d)
+    (hc : c ∈ Icc (lowerEnergy d t j) (lowerEnergy d t (j + 1))) :
+    OrbitWitness i (fun μ => strictTail μ i t) c
+      (((d : ℝ) - j - (c - lowerEnergy d t j) /
+        (lowerEnergy d t (j + 1) - lowerEnergy d t j)) / (d : ℝ)) := by
+  have hj₀ : j < d := by omega
+  obtain ⟨a, ha, hae, hac⟩ := low_strict_profile hj₀ ht hdt
+  obtain ⟨b, hb, hbe, hbc⟩ := low_strict_profile hj ht hdt
+  obtain ⟨w, hw, he⟩ := mix_parameters hc
+  have hw' : w = (c - lowerEnergy d t j) / (lowerEnergy d t (j + 1) - lowerEnergy d t j) :=
+    (eq_div_iff (knot_spacing hj hdt).ne').mpr (by linarith only [he])
+  have h := strict_orbits i (t := t) ha hb hw (by rw [hae, hbe, he])
+  rw [hac, hbc, Nat.cast_sub hj₀.le, Nat.cast_sub hj.le, Nat.cast_add, Nat.cast_one] at h
+  convert h using 2
+  rw [← hw']
+  ring
+
+/-- From the last low knot to the axis, the strict count stays one at every mixed moment. -/
+theorem low_final_strict_orbits {d : ℕ} (i : Fin d) {t c : ℝ} (ht : 0 ≤ t)
+    (hdt : (d : ℝ) * t < 1) (hc : c ∈ Icc (lowerEnergy d t (d - 1)) 1) :
+    OrbitWitness i (fun μ => strictTail μ i t) c (1 / (d : ℝ)) := by
+  have hd := i.pos
+  have ht₁ : t < 1 := by
+    have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
+    linarith [mul_le_mul_of_nonneg_right hd' ht]
+  obtain ⟨a, ha, hae, hac⟩ := low_strict_profile (show d - 1 < d by omega) ht hdt
+  obtain ⟨w, hw, he⟩ := mix_parameters hc
+  obtain ⟨hb, hbe⟩ := axis_stats i
+  have h := strict_orbits i (t := t) ha hb hw (by rw [hae, hbe, he])
+  rw [hac, show d - (d - 1) = 1 by omega, axis_strict_count i ht ht₁, Nat.cast_one] at h
+  convert h using 2
+  ring
+
+private theorem count_one_closed_orbits {d : ℕ} (i : Fin d) {t c : ℝ} {y : Fin d → ℝ}
+    (hy : simplex y) (hcount : (counted t y).card = 1) (ht : 0 < t) (ht₁ : t ≤ 1)
+    (hc : c ∈ Icc (energy y) 1) :
+    OrbitWitness i (fun μ => tail μ i t) c (1 / (d : ℝ)) := by
+  obtain ⟨w, hw, he⟩ := mix_parameters hc
+  obtain ⟨hb, hbe⟩ := axis_stats i
+  have h := closed_orbits i (t := t) hy hb hw (by rw [hbe, he])
+  rw [hcount, axis_closed_count i ht ht₁, Nat.cast_one] at h
+  simpa using h
+
+private theorem exists_low_knot_below {d j : ℕ} {t c : ℝ} (ht : 0 < t)
+    (hc : lowerEnergy d t j < c) :
+    ∃ s ∈ Ico 0 t, lowerEnergy d s j < c := by
+  have hcont : Continuous (fun s : ℝ => lowerEnergy d s j) := by unfold lowerEnergy; fun_prop
+  have hn : ∀ᶠ s in 𝓝[<] t, lowerEnergy d s j < c :=
+    (hcont.continuousAt.eventually (gt_mem_nhds hc)).filter_mono nhdsWithin_le_nhds
+  have hs : ∀ᶠ s in 𝓝[<] t, s ∈ Ico 0 t := Ico_mem_nhdsLT ht
+  exact (hs.and hn).exists
+
+/-- Above the final low knot, the closed count one is realized at the exact moment.
+The same witness covers moments above the uniform moment at the mean threshold. -/
+theorem low_final_closed_orbits {d : ℕ} (i : Fin d) {t c : ℝ} (ht : 0 < t)
+    (ht₁ : t ≤ 1) (hdt : (d : ℝ) * t ≤ 1)
+    (h : (d : ℝ) * t < 1 ∨ 1 < d)
+    (hc : c ∈ Ioc (lowerEnergy d t (d - 1)) 1) :
+    OrbitWitness i (fun μ => tail μ i t) c (1 / (d : ℝ)) := by
+  have hd := i.pos
+  obtain ⟨s, hs, hse⟩ := exists_low_knot_below ht hc.1
+  obtain ⟨y, hy, he, hcount⟩ := low_closed_profile (show d - 1 < d by omega) hs.1 hs.2 hdt
+    (h.imp_right fun h => by omega)
+  rw [show d - (d - 1) = 1 by omega] at hcount
+  exact count_one_closed_orbits i hy hcount ht ht₁ ⟨he ▸ hse.le, hc.2⟩
+
+/-- The closed low segment is approached by two orbits of slightly perturbed profiles,
+with the fourth moment held fixed. -/
+theorem low_adjacent_closed_orbits {d j : ℕ} (i : Fin d) {t c : ℝ} (ht : 0 < t)
+    (hdt : (d : ℝ) * t < 1) (hj : j + 1 < d)
+    (hc : c ∈ Ioc (lowerEnergy d t j) (lowerEnergy d t (j + 1))) {ε : ℝ} (hε : 0 < ε) :
+    ∃ p, OrbitWitness i (fun μ => tail μ i t) c p ∧
+      p < ((d : ℝ) - j - (c - lowerEnergy d t j) /
+        (lowerEnergy d t (j + 1) - lowerEnergy d t j)) / (d : ℝ) + ε := by
+  have hj₀ : j < d := by omega
+  let P (s : ℝ) := ((d : ℝ) - j - (c - lowerEnergy d s j) /
+    (lowerEnergy d s (j + 1) - lowerEnergy d s j)) / (d : ℝ)
+  have hcont (k : ℕ) : Continuous (fun s : ℝ => lowerEnergy d s k) := by
+    unfold lowerEnergy
+    fun_prop
+  have hP : ContinuousAt P t := by
+    dsimp [P]
+    exact ((continuousAt_const.sub
+      ((continuousAt_const.sub (hcont j).continuousAt).div
+        ((hcont (j+1)).continuousAt.sub (hcont j).continuousAt)
+        (knot_spacing hj hdt).ne')).div_const _)
+  have hn : ∀ᶠ s in 𝓝[<] t, lowerEnergy d s j < c ∧ P s < P t + ε :=
+    (((hcont j).continuousAt.eventually (gt_mem_nhds hc.1)).and
+      (hP.eventually (gt_mem_nhds (lt_add_of_pos_right (P t) hε)))).filter_mono
+        nhdsWithin_le_nhds
+  have hs' : ∀ᶠ s in 𝓝[<] t, s ∈ Ico 0 t := Ico_mem_nhdsLT ht
+  obtain ⟨s, hs, hsc, hPs⟩ := (hs'.and hn).exists
+  have hd : 0 < (d : ℝ) := by exact_mod_cast i.pos
+  have hds : (d : ℝ) * s < 1 := (mul_lt_mul_of_pos_left hs.2 hd).trans hdt
+  have hupper : lowerEnergy d t (j + 1) ≤ lowerEnergy d s (j + 1) := by
+    rw [lowerEnergy_centered hj, lowerEnergy_centered hj]
+    have hsq : ((d : ℝ) * t - 1)^2 ≤ ((d : ℝ) * s - 1)^2 := by
+      have h := pow_le_pow_left₀ (sub_nonneg.mpr hdt.le)
+        (sub_le_sub_left (mul_le_mul_of_nonneg_left hs.2.le hd.le) 1) 2
+      nlinarith only [h]
+    have hj' : ((j + 1 : ℕ) : ℝ) < d := by exact_mod_cast hj
+    have hcoef : 0 ≤ ((j+1 : ℕ) : ℝ) / ((d : ℝ) * ((d : ℝ) - ↑(j+1 : ℕ))) :=
+      div_nonneg (Nat.cast_nonneg _) (mul_nonneg hd.le (sub_nonneg.mpr hj'.le))
+    exact add_le_add_right (mul_le_mul_of_nonneg_left hsq hcoef) _
+  obtain ⟨a, ha, hae, hac⟩ := low_closed_profile hj₀ hs.1 hs.2 hdt.le (Or.inl hdt)
+  obtain ⟨b, hb, hbe, hbc⟩ := low_closed_profile hj hs.1 hs.2 hdt.le (Or.inl hdt)
+  obtain ⟨w, hw, he⟩ := mix_parameters (a := lowerEnergy d s j)
+    ⟨hsc.le, hc.2.trans hupper⟩
+  have hw' : w = (c - lowerEnergy d s j) / (lowerEnergy d s (j + 1) - lowerEnergy d s j) :=
+    (eq_div_iff (knot_spacing hj hds).ne').mpr (by linarith only [he])
+  refine ⟨P s, ?_, hPs⟩
+  have hwit := closed_orbits i (t := t) ha hb hw (by rw [hae, hbe, he])
+  rw [hac, hbc, Nat.cast_sub hj₀.le, Nat.cast_sub hj.le, Nat.cast_add, Nat.cast_one] at hwit
+  change OrbitWitness i (fun μ => tail μ i t) c (P s)
+  dsimp only [P]
+  convert hwit using 2
+  rw [← hw']
+  ring
+
+/-- At the mean threshold the uniform orbit has strict count zero and the axis has one. -/
+theorem mean_strict_orbits {d : ℕ} (i : Fin d) (hd : 1 < d) {c : ℝ}
+    (hc : c ∈ Icc (1 / (d : ℝ)) 1) :
+    OrbitWitness i (fun μ => strictTail μ i (1 / (d : ℝ))) c
+      (((c - 1 / (d : ℝ)) / (1 - 1 / (d : ℝ))) / (d : ℝ)) := by
+  have hd' : (1 : ℝ) < d := by exact_mod_cast hd
+  have hu : 1 / (d : ℝ) < 1 := (div_lt_iff₀ (by positivity)).mpr (by simpa using hd')
+  obtain ⟨ha, hae⟩ := uniform_simplex i.pos
+  obtain ⟨hb, hbe⟩ := axis_stats i
+  obtain ⟨w, hw, he⟩ := mix_parameters hc
+  have hw' : w = (c - 1 / (d : ℝ)) / (1 - 1 / (d : ℝ)) :=
+    (eq_div_iff (sub_pos.mpr hu).ne').mpr (by linarith only [he])
+  have h := strict_orbits i (t := 1 / (d : ℝ)) ha hb hw (by rw [hae, hbe, he])
+  rw [uniform_strict_count, ite_eq_right (lt_irrefl _), axis_strict_count i (by positivity) hu] at h
+  simpa [hw'] using h
+
+theorem uniform_closed_count {d : ℕ} {t : ℝ} (h : t ≤ 1 / (d : ℝ)) :
+    (counted t (fun _ : Fin d => 1 / (d : ℝ))).card = d := by
+  simp only [counted, Finset.filter_const, ite_eq_left h, Finset.card_univ, Fintype.card_fin]
+
+/-- The uniform orbit realizes the full closed count at the minimal moment. -/
+theorem uniform_closed_orbit {d : ℕ} (i : Fin d) {t : ℝ} (ht : t ≤ 1 / (d : ℝ)) :
+    OrbitWitness i (fun μ => tail μ i t) (1 / (d : ℝ)) 1 := by
+  obtain ⟨ha, hae⟩ := uniform_simplex i.pos
+  have h := closed_orbits i (t := t) ha ha (w := 0) ⟨le_rfl, zero_le_one⟩ (by simpa using hae)
+  have hd : (d : ℝ) ≠ 0 := by exact_mod_cast i.pos.ne'
+  rw [uniform_closed_count ht] at h
+  simpa [hd] using h
+
+/-- Every feasible moment at threshold one has a strict zero-count witness.
+Below the top moment the closed count zero also has a witness. -/
+theorem terminal_orbits {d : ℕ} (i : Fin d) {c : ℝ} (hc : c ∈ Icc (1 / (d : ℝ)) 1) :
+    OrbitWitness i (fun μ => strictTail μ i 1) c 0 ∧
+      (c < 1 → OrbitWitness i (fun μ => tail μ i 1) c 0) := by
+  obtain ⟨ha, hae⟩ := uniform_simplex i.pos
+  obtain ⟨hb, hbe⟩ := axis_stats i
+  obtain ⟨w, hw, he⟩ := mix_parameters hc
+  refine ⟨?_, fun hc₁ => ?_⟩
+  · have h := strict_orbits i (t := 1) ha hb hw (by rw [hae, hbe, he])
+    rw [strict_count_zero (simplex_le_one ha), strict_count_zero (simplex_le_one hb)] at h
+    simpa using h
+  · have hcap : ∀ _ : Fin d, (1 : ℝ) / d < 1 := fun _ => hae ▸ hc.1.trans_lt hc₁
+    obtain ⟨y, hy, hye, hyt⟩ := strict_cap_approximation hb ha (simplex_le_one hb) hcap
+      (hbe ▸ hc₁)
+    obtain ⟨v, hv, he'⟩ := mix_parameters (a := 1 / (d : ℝ)) ⟨hc.1, hye.le⟩
+    have h := closed_orbits i (t := 1) ha hy hv (by rw [hae, he'])
+    rw [closed_count_zero hcap, closed_count_zero hyt] at h
+    simpa using h
+
+theorem cap_energy_lt_one {d : ℕ} {t : ℝ} {a : Fin d → ℝ} (ha : simplex a)
+    (hat : ∀ i, a i ≤ t) (ht₁ : t < 1) : energy a < 1 := by
+  have h : energy a ≤ t := calc
+    _ ≤ ∑ i, t * a i := Finset.sum_le_sum fun i _ => by
+      simpa [pow_two] using mul_le_mul_of_nonneg_right (hat i) (ha.1 i)
+    _ = t := by rw [← Finset.mul_sum, ha.2, mul_one]
+  exact h.trans_lt ht₁
+
+/-- Above the mean and below one, the packed cap attains the zero strict count.
+Its orbit interpolates to both the uniform and the axis moments. -/
+theorem high_strict_orbits {d : ℕ} (i : Fin d) {t c : ℝ}
+    (ht : 1 / (d : ℝ) < t) (ht₁ : t < 1) (hc : c ∈ Icc (1 / (d : ℝ)) 1) :
+    let M := upperEnergy t (maxCount d t + 1)
+    OrbitWitness i (fun μ => strictTail μ i t) c
+      (max 0 ((c - M) / (1 - M)) / (d : ℝ)) := by
+  have hd : 0 < (d : ℝ) := by exact_mod_cast i.pos
+  have ht₀ : 0 < t := (by positivity : 0 < 1 / (d : ℝ)).trans ht
+  obtain ⟨a, ha, hae, hat⟩ :=
+    packed_cap_profile (d := d) ht₀ (by simpa [mul_comm] using (div_lt_iff₀ hd).mp ht)
+  have ha₁ := cap_energy_lt_one ha hat ht₁
+  dsimp only
+  rw [← hae]
+  by_cases hca : c ≤ energy a
+  · obtain ⟨b, hb⟩ := uniform_simplex i.pos
+    obtain ⟨w, hw, he⟩ := mix_parameters ⟨hc.1, hca⟩
+    have h := strict_orbits i (t := t) b ha hw (by rw [hb, he])
+    rw [strict_count_zero (fun _ => ht.le), strict_count_zero hat] at h
+    have hdiv := div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hca)
+      (sub_nonneg.mpr ha₁.le)
+    simpa [max_eq_left hdiv] using h
+  · have hca := lt_of_not_ge hca
+    obtain ⟨b, hb⟩ := axis_stats i
+    obtain ⟨w, hw, he⟩ := mix_parameters ⟨hca.le, hc.2⟩
+    have hw' : w = (c - energy a) / (1 - energy a) :=
+      (eq_div_iff (sub_pos.mpr ha₁).ne').mpr (by linarith only [he])
+    have h := strict_orbits i (t := t) ha b hw (by rw [hb, he])
+    rw [strict_count_zero hat, axis_strict_count i ht₀.le ht₁] at h
+    simpa [hw', max_eq_right (div_nonneg (sub_nonneg.mpr hca.le) (sub_nonneg.mpr ha₁.le))]
+      using h
+
+/-- Below packed energy, even strict caps on the coordinates allow exact closed
+probability zero at the prescribed moment. -/
+theorem high_zero_closed_orbits {d : ℕ} (i : Fin d) {t c : ℝ}
+    (ht : 1 / (d : ℝ) < t) (hc : 1 / (d : ℝ) ≤ c)
+    (hcM : c < upperEnergy t (maxCount d t + 1)) :
+    OrbitWitness i (fun μ => tail μ i t) c 0 := by
+  have hd : 0 < (d : ℝ) := by exact_mod_cast i.pos
+  have ht₀ : 0 < t := (by positivity : 0 < 1 / (d : ℝ)).trans ht
+  obtain ⟨a, ha, hae, hat⟩ :=
+    packed_cap_profile (d := d) ht₀ (by simpa [mul_comm] using (div_lt_iff₀ hd).mp ht)
+  obtain ⟨b, hb⟩ := uniform_simplex i.pos
+  obtain ⟨y, hy, hye, hyt⟩ := strict_cap_approximation ha b hat (fun _ => ht) (hae ▸ hcM)
+  obtain ⟨w, hw, he⟩ := mix_parameters ⟨hc, hye.le⟩
+  have h := closed_orbits i (t := t) b hy hw (by rw [hb, he])
+  rw [closed_count_zero (fun _ => ht), closed_count_zero hyt] at h
+  simpa using h
+
+/-- From the packed energy to the axis moment, strict caps approaching the packed
+profile give closed probabilities approaching the affine boundary at exact moment. -/
+theorem high_final_closed_orbits {d : ℕ} (i : Fin d) {t c : ℝ}
+    (ht : 1 / (d : ℝ) < t) (ht₁ : t < 1)
+    (hc : c ∈ Icc (upperEnergy t (maxCount d t + 1)) 1) {ε : ℝ} (hε : 0 < ε) :
+    ∃ p, OrbitWitness i (fun μ => tail μ i t) c p ∧
+      p < ((c - upperEnergy t (maxCount d t + 1)) /
+        (1 - upperEnergy t (maxCount d t + 1))) / (d : ℝ) + ε := by
+  have hd : 0 < (d : ℝ) := by exact_mod_cast i.pos
+  have ht₀ : 0 < t := (by positivity : 0 < 1 / (d : ℝ)).trans ht
+  obtain ⟨a, ha, hae, hat⟩ :=
+    packed_cap_profile (d := d) ht₀ (by simpa [mul_comm] using (div_lt_iff₀ hd).mp ht)
+  let M := energy a
+  have hM₁ : M < 1 := cap_energy_lt_one ha hat ht₁
+  rw [← hae] at hc ⊢
+  let P (e : ℝ) := ((c - e) / (1 - e)) / (d : ℝ)
+  have hP : ContinuousAt P M := by
+    unfold P
+    exact ((continuousAt_const.sub continuousAt_id).div
+      (continuousAt_const.sub continuousAt_id) (sub_pos.mpr hM₁).ne').div_const _
+  obtain ⟨δ, hδ, hδP⟩ := Metric.eventually_nhds_iff.mp
+    (hP.eventually (gt_mem_nhds (lt_add_of_pos_right (P M) hε)))
+  obtain ⟨b, hb⟩ := uniform_simplex i.pos
+  obtain ⟨y, hy, hye, hyt⟩ := strict_cap_approximation ha b hat (fun _ => ht)
+    (show M - δ < energy a from sub_lt_self _ hδ)
+  have hle : energy y ≤ M := by
+    simpa only [M, hae] using (capped_energy hy ht₀ ht₁.le (fun k => (hyt k).le)).1
+  have happrox : P (energy y) < P M + ε := hδP (by
+    rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr hle)]
+    linarith only [hye])
+  obtain ⟨z, hz⟩ := axis_stats i
+  obtain ⟨w, hw, he⟩ := mix_parameters ⟨hle.trans hc.1, hc.2⟩
+  have hw' : w = (c - energy y) / (1 - energy y) :=
+    (eq_div_iff (sub_pos.mpr (hle.trans_lt hM₁)).ne').mpr (by linarith only [he])
+  have h := closed_orbits i (t := t) hy z hw (by rw [hz, he])
+  rw [closed_count_zero hyt, axis_closed_count i ht₀ ht₁.le] at h
+  exact ⟨P (energy y), by simpa [P, hw'] using h, happrox⟩
+
+
+theorem lowerEnergy_at_mean {d j : ℕ} (hj : j < d) :
+    lowerEnergy d (1 / (d : ℝ)) j = 1 / (d : ℝ) := by
+  have hd : (d : ℝ) ≠ 0 := by exact_mod_cast (show d ≠ 0 by omega)
+  rw [lowerEnergy_centered hj, mul_one_div_cancel hd]
+  simp
+
+/-- The mean-threshold closed count one is attained at every nonuniform moment. -/
+theorem mean_closed_orbits {d : ℕ} (i : Fin d) (hd : 1 < d) {c : ℝ}
+    (hc : c ∈ Ioc (1 / (d : ℝ)) 1) :
+    OrbitWitness i (fun μ => tail μ i (1 / (d : ℝ))) c (1 / (d : ℝ)) := by
+  have hd' : (1 : ℝ) < d := by exact_mod_cast hd
+  have ht : 1 / (d : ℝ) < 1 := (div_lt_iff₀ (by positivity)).mpr (by simpa using hd')
+  have hd₀ : (d : ℝ) ≠ 0 := by exact_mod_cast i.pos.ne'
+  refine low_final_closed_orbits i (by positivity) ht.le ?_ (Or.inr hd) ?_
+  · rw [mul_one_div_cancel hd₀]
+  · rw [lowerEnergy_at_mean (by omega : d - 1 < d)]
+    exact hc
+
+/-- At the maximal moment the axis orbit realizes closed count one. -/
+theorem axis_closed_orbit {d : ℕ} (i : Fin d) {t : ℝ} (ht : 0 < t) (ht₁ : t ≤ 1) :
+    OrbitWitness i (fun μ => tail μ i t) 1 (1 / (d : ℝ)) := by
+  obtain ⟨ha, he⟩ := axis_stats i
+  have h := closed_orbits i (t := t) (c := 1) ha ha (w := 0) ⟨le_rfl, zero_le_one⟩ (by simp [he])
+  rw [axis_closed_count i ht ht₁] at h
+  simpa using h
+
+/-- The strict probability of a uniform orbit is the indicator that the
+threshold lies below the common coordinate square. -/
+theorem uniform_strict_orbit {d : ℕ} (i : Fin d) (t : ℝ) :
+    OrbitWitness i (fun μ => strictTail μ i t) (1 / (d : ℝ))
+      (if t < 1 / (d : ℝ) then 1 else 0) := by
+  obtain ⟨ha, hae⟩ := uniform_simplex i.pos
+  have h := strict_orbits i (t := t) ha ha (w := 0) ⟨le_rfl, zero_le_one⟩ (by simpa using hae)
+  have hd : (d : ℝ) ≠ 0 := by exact_mod_cast i.pos.ne'
+  rw [uniform_strict_count] at h
+  by_cases ht : t < 1 / (d : ℝ)
+  · rw [ite_eq_left ht] at h ⊢
+    simpa [hd] using h
+  · rw [ite_eq_right ht] at h ⊢
+    simpa using h
 
 end
 

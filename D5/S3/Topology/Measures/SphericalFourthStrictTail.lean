@@ -185,7 +185,7 @@ private theorem maxCount_eventually_eq_strictMaxCount (d : ℕ) (t : ℝ) :
   have hjpos : 0 < (j : ℝ) := by exact_mod_cast (show 0 < j by omega)
   exact (not_le_of_gt hj) (le_strictMaxCount hjd ((mul_lt_mul_of_pos_left hu hjpos).trans_le hjmul))
 
-private theorem lowerEnergy_centered {d j : ℕ} (hj : j < d) (t : ℝ) :
+theorem lowerEnergy_centered {d j : ℕ} (hj : j < d) (t : ℝ) :
     lowerEnergy d t j = 1 / (d : ℝ) +
       ((j : ℝ) / ((d : ℝ) * ((d : ℝ) - j))) * ((d : ℝ) * t - 1) ^ 2 := by
   have h := lowerEnergy_sub (t := t) (Nat.zero_lt_of_lt hj) hj
