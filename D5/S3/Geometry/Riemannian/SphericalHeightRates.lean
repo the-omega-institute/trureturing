@@ -4,16 +4,16 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Analysis.Asymptotics.SpecificAsymptotics]
    utility: none
-   digest: Sharp conditional norm rates for normalized spherical height steps. -/
+   digest: Sharp south-pole norm rates for normalized spherical height steps. -/
 
-import D5.S3.Geometry.Riemannian.SphericalHeightRetraction
+import D5.S3.Geometry.Riemannian.SphericalHeightBasin
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
-/-! Norm rates at the south pole along positive-height orbits converging in height. -/
+/-! Sharp norm rates and finite-arrival persistence at the south pole. -/
 
 open Filter
 open scoped InnerProductSpace Topology
@@ -161,8 +161,7 @@ private theorem critical_norm_rate {p : E} {x : ℕ → E}
     (hp : ‖p‖ = 1) (hx : ∀ n, ‖x n‖ = 1) (hstep : ∀ n, x (n + 1) = step p 2 (x n))
     (hlim : Tendsto (fun n => height p (x n)) atTop (𝓝 0))
     (hpos : ∀ n, 0 < height p (x n)) :
-    Tendsto (fun n : ℕ => (n : ℝ) * height p (x n)) atTop (𝓝 (1 / 12)) ∧
-      Tendsto (fun n : ℕ => (n : ℝ) * ‖x n + p‖ ^ 2) atTop (𝓝 (1 / 6)) := by
+    Tendsto (fun n : ℕ => (n : ℝ) * ‖x n + p‖ ^ 2) atTop (𝓝 (1 / 6)) := by
   let h := fun n => height p (x n)
   let d := fun n => stepDenom 2 (h n)
   let f := fun n => (h n)⁻¹
@@ -223,12 +222,60 @@ private theorem critical_norm_rate {p : E} {x : ℕ → E}
   have hscaled : Tendsto (fun n : ℕ => (n : ℝ) * h n) atTop (𝓝 (1 / 12)) := by
     simpa only [f, mul_inv_rev, inv_inv, mul_comm, one_div] using
       hfmean.inv₀ (by norm_num)
-  refine ⟨hscaled, ?_⟩
   have hnorm := hscaled.const_mul 2
   norm_num at hnorm
   refine hnorm.congr fun n => ?_
   rw [norm_sq_eq_twice_height hp (hx n)]
   ring
+
+/-- Nonlanding unit orbits have the sharp norm rates through step size two.
+Any orbit that reaches the south pole stays there. -/
+theorem south_convergence_rates {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) (hn : x ≠ p)
+    {η : ℝ} (hη : 0 < η) (h₂ : η ≤ 2) :
+    let e := fun y : E => ‖y + p‖
+    let orbit := fun n : ℕ => (step p η)^[n] x
+    (∀ k, orbit k = -p → ∀ m, orbit (m + k) = -p) ∧
+      ((∀ n, orbit n ≠ -p) →
+        Tendsto (fun n => e (orbit (n + 1)) / e (orbit n)) atTop (𝓝 |1 - η|) ∧
+        (η = 1 → Tendsto (fun n => e (orbit (n + 1)) / e (orbit n) ^ 3) atTop (𝓝 (1 / 2))) ∧
+        (η = 2 → Tendsto (fun n : ℕ => (n : ℝ) * e (orbit n) ^ 2) atTop (𝓝 (1 / 6)))) := by
+  dsimp only
+  constructor
+  · intro k hk m
+    have hfixed : step p η (-p) = -p :=
+      (step_fixed_iff hp (by simpa only [norm_neg] using hp) η).2 (Or.inr (Or.inr rfl))
+    rw [Function.iterate_add_apply, hk, Function.iterate_fixed hfixed]
+  · intro hnever
+    let orbit := fun n : ℕ => (step p η)^[n] x
+    have hstep (n : ℕ) : orbit (n + 1) = step p η (orbit n) :=
+      Function.iterate_succ_apply' _ n _
+    have hu (n : ℕ) : ‖orbit n‖ = 1 := by
+      induction n with
+      | zero => exact hx
+      | succ n ih =>
+        rw [hstep]
+        exact (step_geometry (p := p) ih η).2.2.1
+    have hs := SphericalHeightBasin.tendsto_south hp hx hn hη h₂
+    have herror : Tendsto (fun n => ‖orbit n + p‖) atTop (𝓝 0) := by
+      have hc : Continuous (fun y : E => ‖y + p‖) :=
+        continuous_norm.comp (continuous_id.add continuous_const)
+      simpa only [Function.comp_def, orbit, neg_add_cancel, norm_zero] using
+        (hc.continuousAt (x := -p)).tendsto.comp hs
+    have hlim : Tendsto (fun n => height p (orbit n)) atTop (𝓝 0) := by
+      have ht := (herror.pow 2).const_mul (1 / 2 : ℝ)
+      norm_num at ht
+      refine ht.congr fun n => ?_
+      rw [norm_sq_eq_twice_height hp (hu n)]
+      ring
+    have hpos (n : ℕ) : 0 < height p (orbit n) := by
+      have he : 0 < ‖orbit n + p‖ :=
+        norm_pos_iff.mpr (fun hz => hnever n (eq_neg_of_add_eq_zero_left hz))
+      nlinarith [norm_sq_eq_twice_height hp (hu n), sq_pos_of_pos he]
+    refine ⟨norm_rate (x := orbit) (η := η) hp hu hstep hlim hpos, ?_, ?_⟩
+    · rintro rfl
+      exact cubic_norm_rate (x := orbit) hp hu hstep hlim hpos
+    · rintro rfl
+      exact critical_norm_rate (x := orbit) hp hu hstep hlim hpos
 
 end
 
