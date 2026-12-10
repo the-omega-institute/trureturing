@@ -214,3 +214,7 @@ For G492, the two exchanged cap families have 385 and 454 states. All 16,344 com
 ## Exclusion of G660 and G664
 
 At complementary double rank five with double kernel the exterior square of the detecting plane, the two exchanged cap families have 65 and 7,680 states for G660 and 68 and 1,543 for G664. Reducing the first state by simultaneous ordinary relabeling leaves 69,120 and 12,344 comparisons. All fail the four-label period cut, the eight-label restriction conditions, or the exact rational periods. Four G660 comparisons use a gauge on one component of the chart overlap. This excludes both graphs in the rational seven-extension rank-two flat-five branch at rank five. [Proof, independent audit, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7570524111)
+
+## Exclusion of G685
+
+The two signed cap exchanges for G685 in the rational seven-extension rank-two flat-five branch give domains of 150 and 8,312 states. Under simultaneous ordinary relabeling, the first domain has 27 representatives. All 224,424 comparisons reject by the period cut, the eight-label restriction tests, or the rational torus-period equations. This excludes G685 at complementary double rank five with double kernel the exterior square of the detecting plane. [Proof, independent audit, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7571002582)
