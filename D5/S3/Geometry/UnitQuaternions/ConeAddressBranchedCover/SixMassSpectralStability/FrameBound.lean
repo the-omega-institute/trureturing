@@ -11,6 +11,7 @@ import D5.S3.Quantum.Schatten.SingularValueOrder
 import D5.S3.Quantum.Matrix.CartesianVariance
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic
+import D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.FrameBound.ExactCoarse
 
 namespace D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.FrameBound
 
@@ -561,6 +562,92 @@ theorem normalized_frame_bound
       abs_of_nonneg (Real.sqrt_nonneg y), diffNorm]
   exact matrix_leading_bound A H K (T i) t x y D d ht1 hx hy nonnegD
     (Real.sqrt_nonneg _) ha hh hk.isHermitian (hT i) (rankT i) hdom hnear hfar unitH eSmall
+
+
+theorem exact_coarse_boundary_frame_bound
+    (u v : Fin 4 → Fin 8 → ℂ) (α β γ : ℝ)
+    (unitA : RHLinalg.frobSq (∑ i, vecMulVec (star (u i)) (u i)) = 1)
+    (unitB : RHLinalg.frobSq (∑ i, vecMulVec (star (v i)) (v i)) = 1)
+    (sameS : ∑ i, RHLinalg.frobSq (vecMulVec (star (u i)) (u i)) = α)
+    (sameT : ∑ i, RHLinalg.frobSq (vecMulVec (star (v i)) (v i)) = β)
+    (crossTotals : ((∑ i, vecMulVec (star (u i)) (u i)) *
+      (∑ i, vecMulVec (star (v i)) (v i))).trace.re = 1)
+    (crossPairs : ∑ i, (vecMulVec (star (u i)) (u i) *
+      vecMulVec (star (v i)) (v i)).trace.re = γ)
+    (small : β + α/4 - γ - 1/16 ≤ 1/15625) :
+    let A := ∑ i, vecMulVec (star (u i)) (u i)
+    ∃ pos : A.PosSemidef, A = ∑ i, vecMulVec (star (v i)) (v i) ∧
+      1 - sortedEigen pos.isHermitian 0 / A.trace.re ≤
+      1536 * (β + α/4 - γ - 1/16) := by
+  let S (i : Fin 4) := vecMulVec (star (u i)) (u i)
+  let T (i : Fin 4) := vecMulVec (star (v i)) (v i)
+  let A := ∑ i, S i
+  let B := ∑ i, T i
+  have pS (i : Fin 4) : (S i).PosSemidef := posSemidef_vecMulVec_star_self (u i)
+  have pT (i : Fin 4) : (T i).PosSemidef := posSemidef_vecMulVec_star_self (v i)
+  have pos : A.PosSemidef := posSemidef_sum _ (fun i _ => pS i)
+  have posB : B.PosSemidef := posSemidef_sum _ (fun i _ => pT i)
+  have normA : ‖realVector A‖ = 1 := by
+    nlinarith [(vector_norm A).trans unitA, norm_nonneg (realVector A)]
+  have normB : ‖realVector B‖ = 1 := by
+    nlinarith [(vector_norm B).trans unitB, norm_nonneg (realVector B)]
+  have innerAB : ⟪realVector A, realVector B⟫ = 1 :=
+    (vector_inner A B pos.isHermitian posB.isHermitian).trans crossTotals
+  have equal : A = B := by
+    apply realVector.injective
+    apply sub_eq_zero.mp
+    apply norm_eq_zero.mp
+    have h := norm_sub_sq_real (realVector A) (realVector B)
+    rw [normA, normB, innerAB] at h
+    nlinarith
+  have vSumS : ∑ i, realVector (S i) = realVector A := (map_sum realVector _ _).symm
+  have vSumT : ∑ i, realVector (T i) = realVector B := (map_sum realVector _ _).symm
+  have dot : (∑ i, ⟪realVector (S i), realVector (T i)⟫) = (1:ℝ)*γ := by
+    rw [one_mul, ← crossPairs]
+    exact Finset.sum_congr rfl fun i _ => vector_inner _ _ (pS i).isHermitian (pT i).isHermitian
+  have residual := CentredFrame.residual_identity (fun i => realVector (S i))
+    (fun i => realVector (T i)) (1/2) α β 1 γ
+    (by rw [vSumS]; exact normA) (by rw [vSumT]; exact normB)
+    (by simpa only [vector_norm] using sameS) (by simpa only [vector_norm] using sameT)
+    (by rw [vSumS,vSumT]; exact innerAB) dot
+  have residualTerm (i : Fin 4) :
+      (realVector (T i) - (1/4:ℝ) • ∑ j, realVector (T j)) -
+        (1/2:ℝ) • (realVector (S i) - (1/4:ℝ) • ∑ j, realVector (S j)) =
+      realVector (T i - (1/2:ℂ) • S i - (1/8:ℂ) • A) := by
+    rw [vSumS, vSumT, ← equal,
+      show (1/2:ℂ) • S i = (1/2:ℝ) • S i by rw [← complex_smul_eq_real]; norm_num,
+      show (1/8:ℂ) • A = (1/8:ℝ) • A by rw [← complex_smul_eq_real]; norm_num]
+    simp only [map_sub, LinearEquiv.map_smul]
+    module
+  simp_rw [residualTerm, vector_norm] at residual
+  let D := β + α/4 - γ - 1/16
+  have energy : (∑ i, RHLinalg.frobSq (T i - (1/2:ℂ) • S i - (1/8:ℂ) • A)) = D :=
+    residual.trans (by dsimp [D]; ring)
+  let e : Fin (Fintype.card (Fin 8)) ≃ Fin 8 := Fintype.equivOfCardEq (Fintype.card_fin _)
+  let k := e (0 : Fin (Fintype.card (Fin 8)))
+  have idx : pos.isHermitian.eigenvalues k = sortedEigen pos.isHermitian 0 := by
+    change pos.isHermitian.eigenvalues₀ (e.symm (e 0)) = _
+    rw [e.symm_apply_apply]
+    congr 1
+  have top (i : Fin 8) : pos.isHermitian.eigenvalues i ≤ pos.isHermitian.eigenvalues k := by
+    rw [idx]
+    exact pos.isHermitian.eigenvalues₀_antitone (Fin.zero_le _)
+  have big : 1 ≤ 8*(pos.isHermitian.eigenvalues k)^2 := by
+    simpa using D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.FrameBound.ExactCoarse.Basis.largest_square_of_unit_frame A pos unitA k top
+  have lo : (1:ℝ)/4 ≤ pos.isHermitian.eigenvalues k := by
+    by_contra! h
+    have sq := (sq_le_sq₀ (pos.eigenvalues_nonneg k) (by norm_num : 0 ≤ (1:ℝ)/4)).2 h.le
+    linarith
+  have root : Real.sqrt D ≤ 1/125 := by
+    have h := Real.sqrt_le_sqrt small
+    rw [show (1:ℝ)/15625 = (1/125)^2 by norm_num, Real.sqrt_sq (by norm_num : 0 ≤ (1:ℝ)/125)] at h
+    exact h
+  have tight : Real.sqrt D ≤ pos.isHermitian.eigenvalues k/16 := by linarith
+  refine ⟨pos, equal, ?_⟩
+  rw [← idx]
+  exact D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.FrameBound.ExactCoarse.Transport.common_frame_normalized_spectral_deficit
+    u v equal pos unitA k top D tight energy.le
+
 
 end
 
