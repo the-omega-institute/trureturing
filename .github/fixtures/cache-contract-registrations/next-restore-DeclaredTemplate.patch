@@ -1,0 +1,50 @@
+diff --git a/Meta/FILEMAP.toml b/Meta/FILEMAP.toml
+index 12ce1b4261d1ff58619091799db83f33caab1784..0a416beed68f0b4c48b46379debb8e522739430f 100644
+--- a/Meta/FILEMAP.toml
++++ b/Meta/FILEMAP.toml
+@@ -870,7 +870,6 @@ files = [
+   { pattern = "tools/scripts/agent/prime_slabs/CPU.md", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["reader"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/prior-art.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/scan-template-check.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/agent/scribe_gap.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/seat/dispatch.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/seat/sshx-runner-lib.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/sl010_check.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -959,9 +958,6 @@ files = [
+   { pattern = "tools/tests/StrataLint.ArchitectureTests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.ArchitectureTests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.ArchitectureTests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.CliIntegration.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.CliIntegration.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.CliIntegration.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.DeclaredTemplate.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.DeclaredTemplate.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/StrataLint.DeclaredTemplate.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+diff --git a/Meta/admission-test-project/mise.toml b/Meta/admission-test-project/mise.toml
+index f96fd351c9ad94d866cf18f0efb0bd54cb7de75f..3148173a797c561fc7486eb777d8295a23a27237 100644
+--- a/Meta/admission-test-project/mise.toml
++++ b/Meta/admission-test-project/mise.toml
+@@ -1,15 +1,15 @@
+-# Source 9c211460403525d62585a773b0d8519aea1810a2
++# Source 6faad46adbb2e300a5b61726f6aa613589a92947
+ [tools."http:trureturing-admission"]
+-version = "0.1.0-alpha.57.pr.335"
++version = "0.1.0-alpha.59.pr.339"
+
+ [tools."http:trureturing-admission".platforms.linux-x64]
+-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.57.pr.335/trureturing-admission-linux-x86_64.tar.gz"
+-checksum = "sha256:96f4516b6692f09c934b7a407aa1b4443d9e76d2868c2844198ae4fc412fdd4a"
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.59.pr.339/trureturing-admission-linux-x86_64.tar.gz"
++checksum = "sha256:100c7cd15cddc07f647751894b7f82724a0dfb90a6631b6dd69faf6af25526c0"
+
+ [tools."http:trureturing-admission".platforms.linux-arm64]
+-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.57.pr.335/trureturing-admission-linux-aarch64.tar.gz"
+-checksum = "sha256:10a7c51f4c436f760ce2f534048e29f9933053f88e599abda5b58b8eafbc4fcd"
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.59.pr.339/trureturing-admission-linux-aarch64.tar.gz"
++checksum = "sha256:97cdac341699e868c9b40a9c634304f81e4efd597f32e60c95553868f95119af"
+
+ [tools."http:trureturing-admission".platforms.macos-arm64]
+-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.57.pr.335/trureturing-admission-macos-aarch64.tar.gz"
+-checksum = "sha256:2b7f619c6e7aad24694ade6a4ec05083d3cc31a734dbc1fc6788e4f0bbba9160"
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.59.pr.339/trureturing-admission-macos-aarch64.tar.gz"
++checksum = "sha256:938285b8601eb44f00a89555c4fff07641b3ac5268ce3a855b77faca7cdd57a6"

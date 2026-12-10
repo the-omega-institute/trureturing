@@ -203,154 +203,78 @@ assert git("rev-parse","HEAD^{tree}")==full["previous_tree"]
 research_parent_cases=set(batch["cases"])
 batch.update(json.loads((fixture/"nine-projects.json").read_bytes()))
 assert len(batch["projects"])==9
-states = {}
-for label, state in full["states"].items():
-    git("checkout","--quiet","--detach",base)
-    if state["patch"]:
-        git("apply","--index","--",str(fixture/state["patch"]))
-        assert git("write-tree")==state["tree"]
-        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Measure jointly adopted "+label)
-    assert git("rev-parse","HEAD^{tree}") == state["tree"]
-    total = measure(label, state["diagnostics"])
-    if label == "selected":
-        projects = check_projects(label)
-        assert projects == {key:value["rows"] for key,value in batch["cases"].items()}
-        guide = research["exercise"](fixture,host,out,label)
-        assert guide == {"read-research-guide":2}
-        journals(host,out/"selected-journals",full["journals"])
-        fixture_readers(host,out/"selected-fixtures",full["fixture_sources"])
-        with TemporaryDirectory() as directory:
-            staging=Path(directory)
-            mathlib=staging/"mathlib"
-            historic=staging/"old"
-            math, = [p for p in json.loads((host/"lake-manifest.json").read_bytes())["packages"] if p["name"]=="mathlib"]
-            assert math["rev"] == "56a005855ea17e0b0958f73ec801ae140b0a1679"
-            scope="tools/scripts/agent/openproblem/"
-            for folder,repo,sha,files in [
-                (mathlib,math["url"],math["rev"],["Mathlib"]),
-                (historic,"https://github.com/the-omega-institute/trureturing-tools.git",full["oeis"]["old"],
-                 [scope+"prereg-readings.sh",scope+"oeis-conjecture-scan.py"])]:
-                git("init","-q",str(folder))
-                git("-C",str(folder),"fetch","--quiet","--depth=1","--no-tags",repo,sha)
-                assert git("-C",str(folder),"rev-parse","FETCH_HEAD")==sha
-                git("-C",str(folder),"checkout",sha,"--",*files)
-            destination=out/"selected-readings"
-            subprocess.run(["python3",str(fixture/"oeis/verify.py"),str(host),str(destination),str(historic),str(mathlib/"Mathlib")],check=True,env=env)
-            oeis=json.loads((destination/"accepted.json").read_bytes())
-            assert oeis["head"]==git("rev-parse","HEAD")
-            assert oeis["pin"]==full["oeis"]["historical_pin"] and oeis["captures"]==full["oeis"]["sha256"]
-            assert len(oeis["states"]["selected"])==5
-        (out/"nine-project-cases.json").write_text(json.dumps(projects,indent=2))
-        (out/"joint-cases.json").write_text(json.dumps(dict(projects={k:v for k,v in projects.items() if k in research_parent_cases},research=guide),indent=2))
-    assert not git("status","--porcelain")
-    states[label]=dict(tree=state["tree"],count=total,cases={})
-(out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))
+# Restore the selected project/reader tree and its shared helper successor from the accepted inputs.
+def apply_state(state):
+    if state['patch']:
+        git('apply','--index','--',str(fixture/state['patch']))
+        assert git('write-tree')==state['tree']
+        git('-c','user.name=Qualification','-c','user.email=qualification@localhost','commit','-qm','Exercise the recorded host selection')
+    assert git('rev-parse','HEAD^{tree}')==state['tree']
 
-comparison_backup=out/"first-comparison"
-comparison_backup.mkdir()
-for original in list(out.iterdir()):
-    if original!=comparison_backup: original.rename(comparison_backup/original.name)
-try:
-    git("checkout","--quiet","--detach",base)
-    git("apply","--index","--",str(fixture/full["states"]["selected"]["patch"]))
-    assert git("write-tree")==full["selected_tree"]
-    git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Select confirmed project and research tree")
-    combined_head=git("rev-parse","HEAD")
-    support=full["support"]
-    assert support["previous_tree"]==full["selected_tree"]
-    git("apply","--index","--",str(fixture/support["state"]["patch"]))
-    assert git("write-tree")==support["state"]["tree"]
-    git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Withdraw the three shared support registrations")
-    label="selected"
-    observed=measure(label,support["state"]["diagnostics"])
-    assert observed==len(support["state"]["diagnostics"])
-    system={"Darwin":"macos-26","Linux":"ubuntu-24.04-arm"}[platform.system()]
-    inputs=support["inputs"]
-    from hashlib import sha256
-    projects = check_projects(label)
-    assert projects == {key:value["rows"] for key,value in batch["cases"].items()}
-    guide = research["exercise"](fixture,host,out,label)
-    assert guide == {"read-research-guide":2}
-    journals(host,out/"selected-journals",full["journals"])
-    fixture_readers(host,out/"selected-fixtures",full["fixture_sources"])
-    with TemporaryDirectory() as directory:
-        staging=Path(directory)
-        mathlib=staging/"mathlib"
-        historic=staging/"old"
-        math, = [p for p in json.loads((host/"lake-manifest.json").read_bytes())["packages"] if p["name"]=="mathlib"]
-        assert math["rev"] == "56a005855ea17e0b0958f73ec801ae140b0a1679"
-        scope="tools/scripts/agent/openproblem/"
-        for folder,repo,sha,files in [
-            (mathlib,math["url"],math["rev"],["Mathlib"]),
-            (historic,"https://github.com/the-omega-institute/trureturing-tools.git",full["oeis"]["old"],
-             [scope+"prereg-readings.sh",scope+"oeis-conjecture-scan.py"])]:
-            git("init","-q",str(folder))
-            git("-C",str(folder),"fetch","--quiet","--depth=1","--no-tags",repo,sha)
-            assert git("-C",str(folder),"rev-parse","FETCH_HEAD")==sha
-            git("-C",str(folder),"checkout",sha,"--",*files)
-        destination=out/"selected-readings"
-        subprocess.run(["python3",str(fixture/"oeis/verify.py"),str(host),str(destination),str(historic),str(mathlib/"Mathlib")],check=True,env=env)
-        oeis=json.loads((destination/"accepted.json").read_bytes())
-        assert oeis["head"]==git("rev-parse","HEAD")
-        assert oeis["pin"]==full["oeis"]["historical_pin"] and oeis["captures"]==full["oeis"]["sha256"]
-        assert len(oeis["states"]["selected"])==5
-    (out/"nine-project-cases.json").write_text(json.dumps(projects,indent=2))
-    (out/"joint-cases.json").write_text(json.dumps(dict(projects={k:v for k,v in projects.items() if k in research_parent_cases},research=guide),indent=2))
-    installations=set()
-    dependency="StrataLint.ScriptProcessTestSupport"
-    for project in inputs["consumers"]:
-        owner="StrataLint."+project+".Tests"
-        trx, = (out/("selected-"+project+"-filtered")).glob("invocation.*/*.trx")
-        case, = ElementTree.parse(trx).findall(".//{*}TestMethod")
-        dll=Path(case.attrib["codeBase"]).resolve(strict=True)
-        installations.add(dll.parent)
-        deps=json.loads(dll.with_suffix(".deps.json").read_bytes())
-        target=deps["targets"][deps["runtimeTarget"]["name"]]
-        own, = [v for k,v in target.items() if k.startswith(owner+"/")]
-        version=own["dependencies"][dependency]
-        assert dependency+".dll" in target[dependency+"/"+version]["runtime"]
-    install, = installations
-    helper=install/(dependency+".dll")
-    digest=sha256(helper.read_bytes()).hexdigest()
-    assert digest==inputs["assets"][system]["digest"]
-    saved=helper.with_suffix(".withdrawn")
-    assert not saved.exists()
-    project="StrataLint.HeaderScript.Tests"
-    selected = batch["projects"]["HeaderScript"]["filtered"]["tests"]
-    key, = selected
-    argv=["make","test-project",f"TEST_PROJECT=tools/tests/{project}/{project}.csproj","TEST_FILTER=FullyQualifiedName="+selected[key][0]]
-    def invoke(phase):
-        folder = out/phase
-        folder.mkdir()
-        run=subprocess.run(argv,cwd=host,env=env|{"TEST_RESULTS_DIRECTORY":str(folder)},capture_output=True,timeout=240)
-        (folder/"stdout").write_bytes(run.stdout)
-        (folder/"stderr").write_bytes(run.stderr)
-        return run,list(folder.glob("invocation.*/*.trx"))
-    helper.rename(saved)
-    try:
-        missing,files=invoke("withdraw-helper")
-        assert missing.returncode != 0 and not helper.exists()
-        detail = missing.stdout + missing.stderr + b"".join(file.read_bytes() for file in files)
-        assert dependency.encode() in detail, detail[-2000:]
-    finally:
-        saved.rename(helper)
-    restored,files=invoke("restore-helper")
-    assert restored.returncode==0 and sha256(helper.read_bytes()).hexdigest()==digest
-    trx,=files
-    row,=ElementTree.parse(trx).findall(".//{*}UnitTestResult")
-    assert (row.attrib["testId"],row.attrib["testName"],row.attrib["outcome"])==(key,*selected[key])
-    (out/"support-result.json").write_text(json.dumps(dict(digest=digest,projects=sorted(inputs["consumers"]),
-         missing_exit=missing.returncode,restored=1),indent=2))
-
-    assert git("rev-parse","HEAD^{tree}")==support["state"]["tree"] and not git("status","--porcelain")
-    git("checkout","--quiet","--detach",combined_head)
-    assert git("rev-parse","HEAD^{tree}")==support["previous_tree"]
-    assert measure("rollback",full["states"]["selected"]["diagnostics"])==len(full["states"]["selected"]["diagnostics"])
-    (out/"support-trees.json").write_text(json.dumps({"selected":support["state"]["tree"],"rollback":support["previous_tree"],"diagnostics":observed}))
-finally:
-    destination=out/"with-support"
-    destination.mkdir()
-    for path in list(out.iterdir()):
-        if path not in (comparison_backup,destination):path.rename(destination/path.name)
-    for path in comparison_backup.iterdir():path.rename(out/path.name)
-    comparison_backup.rmdir()
+apply_state(full['states']['selected'])
+apply_state(full['support']['state'])
+base=git('rev-parse','HEAD')
+next_group=json.loads((fixture/'next-projects.json').read_bytes())
+assert git('rev-parse','HEAD^{tree}')==next_group['previous_tree']
+batch['projects'].update(next_group['project_cases'])
+for project,phases in next_group['project_cases'].items():
+    for mode,proof in phases.items():
+        batch['cases'][project+'/'+mode]={'rows':len(proof['tests'])}
+native_spec=next_group
+exec((fixture/'next-native.py').read_text(),globals())
+select_native_reports()
+research_inputs=full
+old_projects=dict(batch['projects'])
+all_cases={key:v['rows'] for key,v in batch['cases'].items()}
+states={}
+for label, state in next_group['states'].items():
+    git('checkout','--quiet','--detach',base)
+    apply_state(state)
+    number=measure(label,state['diagnostics'])
+    if label=='selected':
+        projects=check_projects(label)
+        assert projects==all_cases
+        (out/'all-project-cases.json').write_text(json.dumps(projects,indent=2))
+        exec((fixture/'next-research.py').read_text(),globals())
+        exec((fixture/'next-support.py').read_text(),globals())
+        exec((fixture/'next-gap.py').read_text(),globals())
+        # Both reversals use the actual predecessor profile. All commands enter through public Make.
+        original_profile=host/'Meta/admission-test-project/mise.toml'
+        issued=original_profile.read_bytes()
+        assert hashlib.sha256(issued).hexdigest()==next_group['profile_hashes']['CliIntegration']
+        def run_filtered(subject, phase, success):
+            folder=out/phase
+            folder.mkdir()
+            assembly='StrataLint.'+subject+'.Tests'
+            proof=next_group['project_cases'][subject]['filtered']['tests']
+            accepted,=proof
+            method=proof[accepted][0]
+            proc=subprocess.run(['make','test-project','TEST_PROJECT=tools/tests/'+assembly+'/'+assembly+'.csproj','TEST_FILTER=FullyQualifiedName='+method],cwd=host,env=env|{'TEST_RESULTS_DIRECTORY':str(folder)},capture_output=True)
+            (folder/'stdout').write_bytes(proc.stdout);(folder/'stderr').write_bytes(proc.stderr)
+            paths=list(folder.glob('invocation.*/*.trx'))
+            if success:
+                path,=paths
+                row,=ElementTree.parse(path).findall('.//{*}UnitTestResult')
+                assert proc.returncode==0 and [row.get('testName'),row.get('outcome')]==proof[accepted] and row.get('testId')==accepted
+            else:
+                assert proc.returncode==2 and not paths and b'select a published canonical project' in proc.stderr
+            (folder/'measured.json').write_text(json.dumps(dict(exit=proc.returncode,tests=proof if success else {})))
+        try:
+            for subject,pin in [('CliIntegration','DeclaredTemplate'),('DeclaredTemplate','PlaybookScript')]:
+                predecessor=(fixture/('next-'+pin+'.toml')).read_bytes()
+                assert hashlib.sha256(predecessor).hexdigest()==next_group['profile_hashes'][pin]
+                original_profile.write_bytes(predecessor)
+                run_filtered(subject,'pin-withdraw-'+subject,False)
+                if subject=='CliIntegration':run_filtered('DeclaredTemplate','previous-still-supported',True)
+                original_profile.write_bytes(issued)
+                run_filtered(subject,'pin-restore-'+subject,True)
+        finally:
+            original_profile.write_bytes(issued)
+    if label.startswith('restore-') and label.removeprefix('restore-') in old_projects:
+        subject=label.removeprefix('restore-')
+        batch['projects']={subject:old_projects[subject]}
+        try:assert check_projects(label)=={k:v for k,v in all_cases.items() if k.startswith(subject+'/')}
+        finally:batch['projects']=dict(old_projects)
+    assert not git('status','--porcelain')
+    states[label]=dict(tree=state['tree'],count=number,cases={})
+(out/'accepted.json').write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))
