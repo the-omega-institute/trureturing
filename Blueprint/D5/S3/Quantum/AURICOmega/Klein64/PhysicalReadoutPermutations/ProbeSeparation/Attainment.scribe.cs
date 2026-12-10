@@ -1,0 +1,23 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.Klein64.PhysicalReadoutPermutations.ProbeSeparation;
+
+internal sealed class AttainmentDocument : IScribeDocumentDefinition
+{
+    private const string Owner = "D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations/ProbeSeparation/Attainment";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "An impossible ordered-cell relabeling attains the sharp probe distance",
+        H("An impossible ordered-cell relabeling attains the sharp probe distance"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("physical-invalid-relabelling-attains-distance"),
+                DeclarationHandle.Create(Owner + ".attains_all_probes"),
+                H("Swapping two incident edges attains the independent-output bound"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("In any finite dimension at least three, there is an invalid permutation obtained by exchanging both directions of two edges with a common endpoint. For each basis or balanced-pair probe there is a density output at total variation distance at most one minus the square root of three divided by two from the permuted target.")),
+                    Paragraph(Text("The unchanged probes use their original density. Each changed probe uses a positive matrix on the three involved labels with a rank-one block on the displaced edge. Normalization preserves the readout. That output gives equality in total variation."))),
+                DescribeRole.Theorem))));
+}
