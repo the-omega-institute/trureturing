@@ -26,7 +26,7 @@ def weights (g : Edges n) (w : Fin n → R) : Sites g → Axis → R :=
   Sum.elim (fun i => vertex (w i)) (fun _ => helper)
 
 private def interaction (a b t : Axis) : R := if a≠t ∧ b≠t then helper t else 0
-private def bit (a : Bool) : Axis := if a then 1 else 0
+def bit (a : Bool) : Axis := if a then 1 else 0
 
 private theorem exclude (a b : Bool) :
     (∑ t : Axis,interaction (R:=R) (bit a) (bit b) t) = if a=true ∧ b=true then 0 else 1 := by
@@ -62,10 +62,10 @@ private def decode (a : Fin n → Axis) := fun i => decide (a i=1)
 private theorem inverse (a : Fin n → Bool) : decode (encode a)=a := by
   funext i; cases e : a i <;> simp [encode,decode,bit,e]
 
-theorem stable (g : Edges n) (w : Fin n → R) : partition (ends g) (weights g w) =
-    ∑ a : {a : Fin n → Bool // independent g a},∏ i,if a.val i then w i else 1 := by
-  let term (a : Fin n → Axis) := (∏ i,vertex (w i) (a i))*
-    ∏ e : ↥g,∑ t : Axis,interaction (R:=R) (a e.val.1) (a e.val.2) t
+theorem binary_sum (w : Fin n → R) (g : (Fin n → Axis) → R) :
+    (∑ a : Fin n → Axis, (∏ i,vertex (w i) (a i))*g a) =
+    ∑ a : Fin n → Bool, (∏ i,if a i then w i else 1)*g (bit ∘ a) := by
+  let term (a : Fin n → Axis) := (∏ i,vertex (w i) (a i))*g a
   let bs := univ.image (@encode n)
   have supported (a : Fin n → Axis) (_ : a∈univ) (out : a∉bs) : term a=0 := by
     have bad : ∃ i,a i=2 := by
@@ -78,9 +78,23 @@ theorem stable (g : Edges n) (w : Fin n → R) : partition (ends g) (weights g w
         exact finite _ ne⟩
     obtain ⟨i,hi⟩ := bad
     exact mul_eq_zero_of_left (prod_eq_zero (mem_univ i) (by simp [hi,vertex])) _
-  have row (a : Fin n → Bool) : term (encode a)=if independent g a then (∏ i,if a i then w i else 1) else 0 := by
-    have v (i) : vertex (w i) (bit (a i))=if a i then w i else 1 := by cases a i <;> simp [vertex,bit]
-    simp only [term,encode,exclude,v]
+  change (∑ a,term a)=_
+  rw [←sum_subset (subset_univ bs) supported,sum_image (fun _ _ _ _ h => by simpa only [inverse] using congrArg decode h)]
+  apply sum_congr rfl
+  intro a _
+  have localWeight (i) : vertex (w i) (bit (a i))=if a i then w i else 1 := by cases a i <;> simp [vertex,bit]
+  simp only [term,encode,localWeight,Function.comp_def]
+  rfl
+
+theorem stable (g : Edges n) (w : Fin n → R) : partition (ends g) (weights g w) =
+    ∑ a : {a : Fin n → Bool // independent g a},∏ i,if a.val i then w i else 1 := by
+  let gFactor (a : Fin n → Axis) := ∏ e : ↥g,∑ t : Axis,interaction (R:=R) (a e.val.1) (a e.val.2) t
+  rw [contract]
+  change (∑ a : Fin n → Axis, (∏ i,vertex (w i) (a i))*gFactor a)=_
+  rw [binary_sum]
+  have row (a : Fin n → Bool) : ((∏ i,if a i then w i else 1)*gFactor (bit ∘ a)) =
+      if independent g a then (∏ i,if a i then w i else 1) else 0 := by
+    simp only [gFactor,Function.comp_apply,exclude]
     by_cases ok : independent g a
     · rw [ite_eq_left ok]
       have unit (e : ↥g) : ¬(a e.val.1=true ∧ a e.val.2=true) := ok e.val e.property
@@ -89,9 +103,6 @@ theorem stable (g : Edges n) (w : Fin n → R) : partition (ends g) (weights g w
       obtain ⟨e,he,bad⟩ : ∃ e∈g,a e.1=true ∧ a e.2=true := by simpa [independent] using ok
       apply mul_eq_zero_of_right
       exact prod_eq_zero (mem_univ (⟨e,he⟩ : ↥g)) (ite_eq_left bad)
-  rw [contract]
-  change (∑ a,term a)=_
-  rw [←sum_subset (subset_univ bs) supported,sum_image (fun _ _ _ _ h => by simpa only [inverse] using congrArg decode h)]
   simp_rw [row]
   rw [←sum_filter,sum_subtype (p:=independent g) (F:=inferInstance) _ (fun _ => by simp)]
 
