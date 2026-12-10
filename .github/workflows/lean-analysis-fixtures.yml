@@ -1,4 +1,4 @@
-name: Verify the original mathematical deposits across two independent FILEMAP withdrawals
+name: Complete the missing macOS proof readers using the authenticated nine-state FILEMAP results
 on: workflow_dispatch
 permissions:
   actions: read
@@ -74,7 +74,9 @@ jobs:
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/research-filemap.py
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/research-readers.py
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            python3 -B ../controls/.github/fixtures/cache-contract-registrations/research-readers.py
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
