@@ -10,11 +10,13 @@ $$\forall H \in CompleteComplexHilbertSpace, I \in FiniteType, P \in \operatorna
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/TraceClass/FinitePinching.norm_sum_compress_eq_and_le` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Watheq Bani-Domi; Fuad Kittaneh; Mutaz Shatnawi (2020). *New norm equalities and inequalities for certain operator matrices*. DOI: [10.7153/mia-2020-23-80](https://doi.org/10.7153/mia-2020-23-80). URL: <https://files.ele-math.com/articles/mia-23-80.pdf>.
 
 *Commentary.*
 
 Let H be a complete complex Hilbert space, I a finite index type, P a family of bounded self-adjoint idempotents with P_i P_j = 0 for distinct indices, and T an arbitrary trace-class operator. The bundled compression has underlying operator X_i = P_i T P_i. Both the norm of the sum of the X_i and each block norm are trace norms. The theorem gives equality between the norm of the sum and the sum of the norms, and bounds their common value by the trace norm of T.
+
+The equality and contraction are classical. The cited direct-sum formula and equation (4), p. 1042, give the two trace-norm relations at p = 1 for finite operator matrices over a common separable Hilbert space. Proposition 2.2(iv) of the partial-pinching reference gives contractivity on symmetrically normed ideals on an infinite-dimensional separable Hilbert space. Its orthogonal projection family is nontrivial and may omit the complementary subspace. See `D5/L/HilbertOperators/chiumiento2013geometry`. The Lean proof below works on any complete complex Hilbert space and covers partial and empty finite projection families.
 
 Take A_i to be the adjoint of the polar factor of X_i. The real trace of A_i X_i gives the trace norm of X_i. Put B_i = P_i A_i P_i and W = sum_i B_i. In W* W the mixed products vanish. Each B_i* B_i is bounded above by P_i, and the sum of the P_i is a projection bounded above by the identity. Thus W has operator norm at most one. Cyclicity and the support of the B_i give the same real trace pairing with W on T and on the sum of the X_i. The pairing equals the sum of the individual trace norms in each case. The trace-pairing bound gives both lower estimates for the two input norms, and the trace-norm triangle inequality gives the reverse estimate for the block sum.
 

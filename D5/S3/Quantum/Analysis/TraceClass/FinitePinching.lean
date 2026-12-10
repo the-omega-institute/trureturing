@@ -10,9 +10,10 @@ import D5.S3.Quantum.Analysis.TraceClass.FiniteCompression
 import D5.S3.Quantum.Analysis.TraceClass.Pairing
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
-/-! Omega original.
+/-! # Finite orthogonal pinching in the trace-class norm
 
-# Finite orthogonal pinching in the trace-class norm
+This Lean proof of classical trace-norm additivity and pinching contractivity applies to
+complete complex Hilbert spaces and allows partial or empty finite projection families.
 -/
 
 noncomputable section
