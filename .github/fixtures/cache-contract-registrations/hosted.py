@@ -1,83 +1,98 @@
-"""Run Playbook's installed and prepared project selectors on the historical host."""
-import hashlib
-import json
-import os
+"""Replay the original WorktreeContract selection with the installed CLI."""
 from pathlib import Path
-import platform
-import runpy
-import shutil
-import subprocess
-import tarfile
 from xml.etree import ElementTree
-
-host = Path.cwd()
-base = host.parent
-out = Path(os.environ["RUNNER_TEMP"]) / "cache-contract-registrations"
+import hashlib, json, os, shutil, subprocess
+temp=Path(os.environ['RUNNER_TEMP'])
+out=temp/'cache-contract-registrations'
 out.mkdir()
-source = base / "tools-source"
-admission = base / "admission-source"
-def head(path):
-    return subprocess.check_output(["git","-C",path,"rev-parse","HEAD"],text=True).strip()
-def sha(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream,"sha256").hexdigest()
-def download(repo,tag,asset,digest):
-    subprocess.run(["gh","release","download",tag,"-R","the-omega-institute/"+repo,"--pattern",asset,"--dir",scratch],check=True)
-    path = scratch / asset
-    assert sha(path)==digest
-    return path
-scratch = Path(os.environ["RUNNER_TEMP"]) / "playbook-installation"
-scratch.mkdir()
-assert head(host)=="85857ce8e90e3141aac4f78b7af74303c9209a1c"
-assert head(source)=="92a07f69236957f0be625955c103ea83f1855893"
-assert head(admission)=="0ba82eb5088566bf1a20d7ef4b8581eee47e2136"
-assert json.loads((admission/"ci-detect/admission-source.json").read_bytes())["source"]==head(source)
-sources=json.loads((base/"controls/.github/fixtures/cache-contract-registrations/releases.json").read_bytes())
-system={"Linux":"linux-aarch64","Darwin":"macos-aarch64"}[platform.system()]
-assert platform.machine() in ("arm64","aarch64")
-owner="StrataLint.PlaybookScript.Tests"
-prepared=scratch/"prepared"
-subprocess.run(["dotnet","build",source/f"tools/tests/{owner}/{owner}.csproj","-c","Release",
-                "-p:RestoreLockedMode=true","-p:UseAppHost=false","-p:SatelliteResourceLanguages=en",
-                f"-p:OutDir={prepared}/","-nr:false"],cwd=source,check=True)
-target=scratch/"cargo-target"
-subprocess.run(["cargo","build","--locked","--bin","trureturing-admission","--target-dir",target],cwd=admission/"ci-detect",check=True)
-suite=runpy.run_path(str(admission/"ci-detect/tests/installed_project_test.py"))
-pin=json.loads((host/"Meta/tools-release.json").read_bytes())
-historical=download("trureturing-tools",pin["version"],"trureturing-tools.tar.gz",pin["sha256"])
-with tarfile.open(historical) as archive:
-    for member in ("tools/Makefile","tools/scripts/workflow/playbook-workflows.sh"):
-        archive.extract(member,host,filter="data")
-prior=sources["prior"]
-asset=f"trureturing-admission-{system}.tar.gz"
-archive=download("trureturing-harness-ci",prior["tag"],asset,prior["files"][asset])
-install=scratch/"install"
-with tarfile.open(archive) as tar:
-    for member in tar:
-        if member.name=="trureturing-admission" or member.name.startswith("managed/"):
-            tar.extract(member,install,filter="data")
-driver=install/"trureturing-admission"
-args=[driver,"project-test",suite["project"](owner)]
-rollback=subprocess.run(args,cwd=host,capture_output=True)
-assert rollback.returncode==2 and b"select a published canonical project" in rollback.stderr
-(out/"rollback.stderr").write_bytes(rollback.stderr)
-shutil.copy2(target/"debug/trureturing-admission",driver)
-shutil.copytree(prepared,install/"project-tests/assemblies")
-issued=download("trureturing-harness-lean","deposit-v0.1.0-alpha.4.pr.195","trureturing-lean-deposit-"+system,sources["deposits"][system])
-deposit=install/"project-tests/playbook/trureturing-lean-deposit"
-deposit.parent.mkdir()
-shutil.copy2(issued,deposit)
-deposit.chmod(0o755)
-cases=json.loads((admission/"ci-detect/tests/documented_project_tests.json").read_bytes())["cases"]
-suite["verify_playbook_script"](driver,prepared,host,out,cases)
-assert sha(deposit)==sha(issued)
-results={}
-for trial in ("archive","installed","prepared","filtered","empty","damaged","restored"):
-    trx,=(out/("playbook-"+trial)).rglob("*.trx")
-    records={}
-    for row in ElementTree.parse(trx).findall(".//{*}UnitTestResult"):
-        key=row.attrib["testId"]
-        assert key not in records
-        records[key]=[row.attrib["testName"],row.attrib["outcome"]]
-    results[trial]=records
-(out/"qualified.json").write_text(json.dumps(dict(results=results,host=head(host),managed=head(source),admission=head(admission),deposit=sha(issued),rollback=rollback.returncode,prior=prior["tag"]),indent=2)+"\n")
+work=temp/'detached-worktree-project'
+work.mkdir()
+host=Path.cwd()
+producer=host.parent/'tools-source'
+def rev(repo):
+    return subprocess.check_output(['git','-C',repo,'rev-parse','HEAD'],text=True).strip()
+assert rev(host)=='85857ce8e90e3141aac4f78b7af74303c9209a1c'
+assert rev(producer)=='aea1520ced1949579786b235abc2c198e70d3e0c'
+owner='StrataLint.WorktreeContract.Tests'
+assemblies=work/'package/assemblies'
+subprocess.run(['dotnet','build',producer/f'tools/tests/{owner}/{owner}.csproj','-c','Release',
+                '-p:RestoreLockedMode=true','-p:SatelliteResourceLanguages=en','-p:UseAppHost=true',f'-p:OutDir={assemblies}/','-nr:false'],cwd=producer,check=True)
+def run(label,expression=None):
+    folder=out/label;folder.mkdir()
+    argv=['dotnet','vstest',assemblies/(owner+'.dll'),f'--ResultsDirectory:{folder}','--Logger:trx;LogFileName=project.trx']
+    if expression:argv+=['--TestCaseFilter:'+expression]
+    with (folder/'console').open('wb') as stream:
+        command=subprocess.run(argv,cwd=host,stdout=stream,stderr=subprocess.STDOUT,timeout=900)
+    doc=ElementTree.parse(folder/'project.trx')
+    definitions={row.get('id'):Path(row.find('{*}TestMethod').get('codeBase')) for row in doc.findall('.//{*}UnitTest')}
+    rows={}
+    for row in doc.findall('.//{*}UnitTestResult'):
+        key=row.get('testId')
+        assert key not in rows and definitions[key]==assemblies/(owner+'.dll')
+        rows[key]={'name':row.get('testName'),'outcome':row.get('outcome'),'message':row.findtext('.//{*}Message','')}
+    result=dict(exit=command.returncode,tests=rows)
+    (folder/'measured.json').write_text(json.dumps(result,indent=2)+'\n')
+    return result
+import tarfile, platform
+from collections import Counter
+config=host.parent/'controls/.github/fixtures/cache-contract-registrations'
+settings=json.loads((config/'worktree-inputs.json').read_bytes())
+system={'Linux':'linux-aarch64','Darwin':'macos-aarch64'}[platform.system()]
+pin=settings['release']
+archive=work/('trureturing-admission-'+system+'.tar.gz')
+subprocess.run(['gh','release','download',pin['tag'],'-R','the-omega-institute/trureturing-harness-ci','--pattern',archive.name,'--dir',work],check=True)
+with archive.open('rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==pin['files'][archive.name]
+expanded=work/'issued'
+with tarfile.open(archive) as issued:
+    for member in issued:
+        if member.name.startswith('managed/'): issued.extract(member,expanded,filter='data')
+cli=expanded/'managed/StrataLint.dll'
+assert cli.is_file()
+inputs=work/'fixture inputs'
+def material(path,source):
+    dst=inputs/path
+    dst.parent.mkdir(exist_ok=True,parents=True)
+    shutil.copy2(source/path,dst)
+for path in ('Makefile','lean-toolchain','lake-manifest.json','Reg/lakefile.toml','Reg/lake-manifest.json','lean-report-inputs.json'):
+    material(path,host)
+for path in ('tools/Makefile','tools/lean-inspector-reg/lakefile.toml','tools/lean-inspector-reg/lake-manifest.json','tools/scripts/agent/land.sh','tools/scripts/host-cleanup.py','tools/scripts/worktree-init.sh','tools/scripts/clean-lanes.sh','tools/scripts/maintenance_log.py'):
+    material(path,producer)
+# The fixture imports these six lifecycle modules from the same Tools revision as the CLI.
+for name in ("worktree_agent_state", "worktree_maintenance", "worktree_pool", "worktree_preservation", "worktree_protocol", "worktree_publication"):
+    material("tools/scripts/worktree/"+name+".py", producer)
+for name in ("stale_lifecycle_cases", "agent_state_cases", "agent_state_entrance_cases"):
+    material(f"tools/tests/{owner}/Fixtures/"+name+".py",producer)
+# Use the published inspector and report inputs when staging the original disposable Make checkout.
+with tarfile.open(archive) as issued:
+    locks = {"scripts/worktree/" + name + ".py" for name in
+             ("lean_cache", "lean_cache_release", "lean_cache_release_io", "lean_cache_topology")}
+    for entry in issued:
+        prefix="project-tests/cache/tools/"
+        if entry.isfile() and (entry.name.startswith((prefix+"scripts/report/",prefix+"lean-inspector/"))
+                               or entry.name.removeprefix(prefix) in locks and entry.name.startswith(prefix)):
+            target=inputs/"tools"/entry.name.removeprefix(prefix)
+            target.parent.mkdir(parents=True,exist_ok=True)
+            target.write_bytes(issued.extractfile(entry).read())
+            target.chmod(entry.mode & 0o777)
+os.environ.update(TRURETURING_WORKTREE_TEST_INPUTS=str(inputs),TRURETURING_WORKTREE_TEST_CLI=str(cli))
+full=run('issued-cli')
+expected=settings['history'][system]
+assert {k:v[0] for k,v in expected.items()}=={k:v['name'] for k,v in full['tests'].items()},full
+assert full['exit']==int(any(v['outcome']=='Failed' for v in full['tests'].values()))
+key='66e5a28f-c7e5-1628-9837-398dfd837822'
+case=expected[key][0]
+selected=run('selected','DisplayName~test_stale_reuse_is_immediate')
+assert selected['exit']==0 and set(selected['tests'])=={key} and selected['tests'][key]['outcome']=='Passed'
+diff={key:[row[1],full['tests'][key]['outcome']] for key,row in expected.items() if row[1]!=full['tests'][key]['outcome']}
+assert not diff, diff
+toolchain=inputs/"lean-toolchain"
+backup=toolchain.read_bytes()
+try:
+    toolchain.unlink()
+    broken=run("missing-toolchain","DisplayName~test_stale_reuse_is_immediate")
+    assert broken["exit"]==1 and set(broken["tests"])=={key}
+    assert broken["tests"][key]["outcome"]=="Failed" and "lean-toolchain" in broken["tests"][key]["message"],broken
+finally:
+    toolchain.write_bytes(backup)
+assert run("restored-toolchain","DisplayName~test_stale_reuse_is_immediate")==selected
+(out/'measured.json').write_text(json.dumps(dict(host=rev(host),source=rev(producer),release=pin['tag'],cli=hashlib.sha256(cli.read_bytes()).hexdigest(),original=dict(Counter(r[1] for r in expected.values())),installed=dict(Counter(r['outcome'] for r in full['tests'].values())),delta=diff,selected=key),indent=2)+'\n')
