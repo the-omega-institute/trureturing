@@ -1,4 +1,4 @@
-name: Verify the research briefs and worktree publication after workflow retirement
+name: Check brief-publication after withdrawing the registration for clean-lanes.sh
 on: workflow_dispatch
 permissions:
   actions: read
