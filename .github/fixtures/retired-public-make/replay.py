@@ -229,7 +229,29 @@ try:
         purpose=case.removeprefix('gate-')
         args=[] if purpose=='pull-request' else ['PURPOSE=push']
         run('plan',['make','gate-plan',*args])
-        run('gate',['make','gate',*args])
+
+        def component(profile,tools):
+            return ['env','MISE_ACTIVATE_AGGRESSIVE=1','mise','-C','Meta/'+profile,'exec',*tools,'--','/usr/bin/env','-C',str(root)]
+        changed = str(out/'changed')
+        plan = str(out/'current-lean-plan.json')
+        targets = str(out/'compiler-targets.txt')
+        commands = [
+            ('changed', component('local-gate',['http:chrono-ci']) +
+                ['chrono-ci','worktree-paths',config['base'],changed]),
+            ('write-lean-plan', component('local-gate',['http:trureturing-ci-check','http:trureturing-scribe-lean-inputs']) +
+                ['CI_BASE='+config['base'],'trureturing-ci-check','write-lean-plan',changed,plan]),
+            ('compiler-scope',['bash','-ec','destination=$1; shift; exec "$@" > "$destination"','sh',targets] +
+                component('hosted-lean-cache-scope',['http:trureturing-compiled-judge-runtime']) +
+                ['trureturing-compiled-judge-runtime','cache-scope',str(root),plan]),
+        ]
+        for name,command in commands:
+            assert run(name,command)['exit'] == 0, name
+        selected = json.loads(Path(plan).read_bytes())
+        assert (len(selected['targets']),len(selected['programs'])) == (7245,142)
+        assert Path(targets).stat().st_size > 0
+        result['compiler_scope'] = dict(reports=len(selected['targets']),programs=len(selected['programs']),
+            targets=len(Path(targets).read_text().splitlines()),sha256=digest(Path(targets)),plan_sha256=digest(Path(plan)))
+        save()
     elif case=='test':
         run('test',['make','test'])
     else:
