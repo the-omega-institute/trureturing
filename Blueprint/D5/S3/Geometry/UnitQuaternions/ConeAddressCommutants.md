@@ -32,7 +32,20 @@ Coordinates here means a rational linear equivalence given by reading representa
 
 In each case the orbit label survives every allowed change of marking, and every pair is reached from its representative. Consequently every assignment of rational values to those entries reconstructs a unique invariant matrix. There are four ordered choices of copy indices and respectively eight, four or two choices of orbit label. This gives 32, 16 or 8 free entries among the original 64. Multiplication is the inherited matrix product in each commutant.
 
+**Theorem 1.3 (The global fixed algebra is a product of two matrix algebras).**
+
+Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.full_commutant_alg_equiv`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.full_commutant_alg_equiv` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The average on the four corner coordinates and its complementary projection are orthogonal idempotents. Their two side-multiplicity matrices determine the diagonal and off-diagonal entries of a fixed operator. The two projections have zero cross products, so this correspondence is an algebra equivalence.
+
 ## References
 
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.all_cones_iff`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.flat_coordinates`
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.full_commutant_alg_equiv`

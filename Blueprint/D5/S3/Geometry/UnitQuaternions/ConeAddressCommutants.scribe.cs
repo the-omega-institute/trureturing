@@ -65,5 +65,16 @@ internal sealed class ConeAddressCommutantsDocument : IScribeDocumentDefinition
                         + "of copy indices and respectively eight, four or two choices of orbit "
                         + "label. This gives 32, 16 or 8 free entries among the original 64. "
                         + "Multiplication is the inherited matrix product in each commutant."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("full-commutant-product"),
+                DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.full_commutant_alg_equiv"),
+                H("The global fixed algebra is a product of two matrix algebras"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The average on the four corner coordinates and its complementary projection "
+                    + "are orthogonal idempotents. Their two side-multiplicity matrices determine the "
+                    + "diagonal and off-diagonal entries of a fixed operator. The two projections have zero "
+                    + "cross products, so this correspondence is an algebra equivalence."))),
                 DescribeRole.Theorem))));
 }
