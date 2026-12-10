@@ -94,6 +94,14 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
             Paragraph(Text(
                 "For the chiral Dirac vacuum and a positive integer charge q primary on a half-circle, the relative entropy from the vacuum to a mixture of primary weight t is of order t² times the logarithm of 1/t to the power 2q²−1. A finite projective measurement reads many coherent modular-energy shells simultaneously. A quadratic relative-entropy estimate in the vacuum occupation basis controls the off-diagonal terms by decay in modular-energy differences. The cutoff-uniform proof and the choice of observable algebra are given in the Lashkari et al. Library entry. A uniform two-sided sum also describes the crossover when the interval fraction and primary weight vary together.")),
             Paragraph(Text(
+                "In the half-circle logarithmic window, the exact loss coefficient is "
+                + "the integral of u^(2d−2) exp(2θu) over [0,2], divided by "
+                + "2 π^(2d−2) Γ(d)^2. Here d=q² for a single species of integer charge q "
+                + "and d=m for a product of m independent unit-charge species. "
+                + "The upper estimate keeps the dominant weighted exterior measure while "
+                + "the lower estimate retains coherence in a finite fixed-particle block. "
+                + "For charge one the exact resolvent integral gives the next term.")),
+            Paragraph(Text(
                 "For an interval approaching the full circle, let a be the limit of the "
                 + "missing fraction times the logarithm of the inverse primary weight t. "
                 + "For positive integer charge q, the reverse relative entropy divided by t "

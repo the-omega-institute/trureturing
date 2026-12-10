@@ -427,8 +427,8 @@ PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触�
 
 | 入口 | 义务 |
 |---|---|
-| `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj [TEST_FILTER=…]` | 独立 Admission pin 仅接受 `StrataLint.TestEvidence.Tests` 与 `StrataLint.Engineering.Tests` 的完整仓库相对项目路径。运行发布的程序集，按 owner 校验实际 TRX。无测试匹配或项目不受支持时失败。 |
-| `StrataLint.Configuration.Tests` 定向测试 | 按[贡献指南](../../CONTRIBUTING.md#test-the-configuration-project)在当前宿主的隔离检出中调用固定的 Tools 源码。项目路径和 `TEST_FILTER` 传给同一条 Make 测试命令。 |
+| `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj [TEST_FILTER=…]` | 独立 Admission pin 接受 `StrataLint.TestEvidence.Tests`、`StrataLint.Engineering.Tests` 与 `StrataLint.Configuration.Tests` 的完整仓库相对项目路径。运行发布的程序集，按 owner 校验实际 TRX。无测试匹配或项目不受支持时失败。 |
+| `StrataLint.Runtime.Tests` 定向测试 | 按[贡献指南](../../CONTRIBUTING.md#test-the-runtime-project)在当前宿主的隔离检出中调用固定的 Tools 源码。项目路径和 `TEST_FILTER` 传给同一条 Make 测试命令。 |
 | `make -C tools test TEST_PROJECT=tools/tests/<项目>/<项目>.csproj` | 其他注册项目、绝对路径和解决方案沿用 Tools 入口。locked restore/build、该项目完整测试与 `StrataLint.TestEvidence` 的 owner 程序集及真实成功 TRX 校验；证据工具只引用 Engineering 与 Runtime；缺失结果、失败或 infrastructure hang guard 不能记成功。 |
 | `make selftest` | 执行 selftest 的放行与拒绝判据。 |
 | `make compile-proof PROOF=capability-proof` / `make compile-proof PROOF=banned-api-proof` | 构建并调用 `StrataLint.TestEvidence` 验证预期的编译拒绝及具名诊断，任意编译失败不替代反证；CLI 的同名入口复用该实现。 |

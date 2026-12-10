@@ -127,10 +127,61 @@ $x=1/2+\theta/\log(1/t)$, the sum divided by
 $[\log(1/t)]^{2b+1}$ converges to
 $\int_0^2 u^{2b}e^{2\theta u}\,du$ uniformly on compact sets of
 $\theta$. This gives two-sided crossover bounds for the integer-charge
-Dirac family. An exact asymptotic coefficient and the general-primary
-crossover of Section 8 remain open.
+Dirac family. The exact coefficient in this logarithmic window is
+given below. The general-primary crossover of Section 8 remains open.
 
 [Uniform crossover proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1370#issuecomment-7402703234)
+
+## Exact coefficient in the half-circle window
+
+For the single-species charge-$q$ primary put $d=q^2$.
+For a product of $m$ independent unit-charge species put $d=m$.
+In either family, with $L=\log(1/t)$ and $x=1/2+\theta/L$,
+$$
+\frac{D_A(R_x\Vert(1-t)R_x+tS_x)}{t^2 L^{2d-1}}
+\;\longrightarrow\;
+\frac{1}{2\pi^{2d-2}\Gamma(d)^2}
+\int_0^2 u^{2d-2} e^{2\theta u}\,du
+$$
+locally uniformly in $\theta$. This holds for the interval CAR algebra
+and its even and gauge-invariant subalgebras. At half-circle the
+coefficient is $2^{2d-2}/[(2d-1)\pi^{2d-2}\Gamma(d)^2]$.
+
+The upper estimate keeps creation energies below $(2+\delta)L$.
+The positive part of the rank-$q$ Fock update above that threshold
+has trace small enough to discard its entropy contribution. In the
+retained quadratic form, an occupation matrix element connecting
+two disjoint creation tuples gives the leading weighted exterior
+measure. For a shared spectator occupation, the exact factor is the
+vacuum probability of the union of the two occupied subsets. Each
+shared index is counted once, and the kernel in the signed energy
+difference removes another sum. The contribution from shared
+occupations is lower order. The independent-species argument obtains
+the corresponding leading term by factoring its Wick contractions.
+The leading radial weight is $U^{d-1}e^{(x-1/2)U}/[\pi^d\Gamma(d)]$
+to leading order. The Laguerre determinant supplies this normalization
+for a single species, and simplex integration supplies it for the
+product.
+
+For the lower estimate, restrict to selected positive-energy modes
+and keep a particle-number block with total energy at most
+$(2-\delta)L$. The full insertion is rank one there. Within this
+block the perturbed density admits a uniform quadratic comparison
+with the vacuum, and the same weighted exterior measure gives the
+limit of its coefficient. This measures the coherence within the
+retained block. Taking $\delta$ to zero matches the two bounds.
+
+For charge one the source integral gives a further term. Define
+$\Phi(\theta)=(e^{4\theta}-1)/(4\theta)$ with $\Phi(0)=1$. Then
+$$
+D_A=t^2\big[L\Phi(\theta)-1-(1/2+2\theta)e^{4\theta}\big]
+       +O(t^2/L)
+$$
+uniformly on compact $\theta$ sets. The finite second coefficient
+comes from canceling the two simple poles in the renormalized
+quadratic and large-resolvent contributions to Eq. (122).
+
+[Single-species proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1370#issuecomment-7580580908) · [Independent-species proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1359#issuecomment-7580581502)
 
 ## Exact crossover as the interval approaches the full circle
 
