@@ -362,6 +362,27 @@ A separate proof recovers the middle-system coefficient vectors
 from two ordered products of observed marginal blocks.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1937)
 
+## Sharp stability with the same middle marginal
+
+Let two mixed exact Markov states share the middle marginal
+$\mu=\rho_B=\sigma_B$. Their two $AB$ and $BC$ errors in half trace
+distance again control the global half trace distance at order
+$\epsilon^{2/3}$ at fixed dimensions. The constant is uniform over
+$\mu$ and allows singular support, repeated eigenvalues and
+different direct-sum tensor decompositions of $B$. A common
+one-endpoint dephasing of the controlled-phase pair makes both states
+mixed while retaining the matching lower exponent.
+
+Inside each Markov sector, the middle marginal factors. When the
+endpoint eigenvalues of a block are $a,b$, the two orders of
+multiplying conditional operators pair intermediate eigenvalues
+$t$ and $ab/t$. The reconstruction can keep the larger of these
+weights and use the two observed marginals to control its change.
+Positivity bounds the amplitude of the small-weight output blocks.
+For one fixed $\mu$, its smallest positive eigenvalue gives a linear
+bound with a spectrum-dependent constant.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1939)
+
 ## Verified locator
 
 PRX Quantum 7, 043015, PDF p. 4, Eq. (3) and Definition 1,
