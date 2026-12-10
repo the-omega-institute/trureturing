@@ -1,0 +1,134 @@
+{
+  "release": {
+    "pr": 126,
+    "source": "aa5b303b7f561ba3423ccaa63c9d6d8be7750968",
+    "tag": "scribe-review-briefs-v0.1.0-alpha.1.pr.126",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/tag/scribe-review-briefs-v0.1.0-alpha.1.pr.126",
+    "assets": {
+      "trureturing-scribe-review-briefs-linux-aarch64.tar.gz": "b3d80612552f1c01898a163f7113d93644d21aade2a4cfdf6bc6735175391743",
+      "trureturing-scribe-review-briefs-macos-aarch64.tar.gz": "77d877ff253d5ed2ccc884191df3bac94d2b34b41adba6c55dfd87ecb114ac43",
+      "trureturing-scribe-review-briefs-linux-x86_64.tar.gz": "3d2fbbec76978303e631d460e762e1f447e2f992935928019884a2da96aa9bc9"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48475861083",
+    "native": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48475861172",
+    "manifest": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48475861493",
+    "setup": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48475860351",
+    "inherited": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48475861187",
+    "lane": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48475861143",
+    "platforms": {
+      "linux-aarch64": {
+        "asset": 16367936713,
+        "zip_sha256": "sha256:956031b185636719139b41f12cd83576155ed4d23d7585e6801919aa18028f96",
+        "binary": "9095719c734baa4e8fefcf285dbb912acb03edceffeb781ca140b10df72b5936",
+        "assembly_sha256": "076071f94f0aab715eea099f00ffb0824eab5c7a9a7e26ca91bcec0e5ef35f08",
+        "entry": "./trureturing-scribe",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48475861083/job/148911134856",
+        "log_sha256": "eadbd13d621f78295089dd84aaee8d6893f74f7c4154af551b51dcd9f7a7a75c"
+      },
+      "macos-aarch64": {
+        "asset": 16367308035,
+        "zip_sha256": "sha256:c1d1811e60ff53d9e70cc84a7f4870fdc1859f03a0d27178fd7f589e396088f5",
+        "binary": "9095719c734baa4e8fefcf285dbb912acb03edceffeb781ca140b10df72b5936",
+        "assembly_sha256": "ddc893af4a6f6d3d044fc72592632e0714ed5f9ff2bc2804b1a1fed26198daaf",
+        "entry": "./trureturing-scribe",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48475861083/job/148911134569",
+        "log_sha256": "06b68758cd3c7fe935ca3b6b11fec49e82c1c4288c0034330530ef3a2f3b647e"
+      },
+      "linux-x86_64": {
+        "asset": 16368710138,
+        "zip_sha256": "sha256:e6fcda0715bc6b6315c41081a1a77f21bdae0a5dee0f2d6c290f89ba3397cf7f",
+        "binary": "9095719c734baa4e8fefcf285dbb912acb03edceffeb781ca140b10df72b5936",
+        "assembly_sha256": "076071f94f0aab715eea099f00ffb0824eab5c7a9a7e26ca91bcec0e5ef35f08",
+        "entry": "./trureturing-scribe",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48475861083/job/148911134876",
+        "log_sha256": "78eece90e269cfc9822bd05fb2e320cb220d5bd4c068ea6ebecf5a99ff8bac6a"
+      }
+    }
+  },
+  "previous_release": {
+    "pr": 124,
+    "source": "85b15af6b9d13a283e9868719e86363cc4be6788",
+    "tag": "scribe-stage-b-preparation-v0.1.0-alpha.1.pr.124",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/tag/scribe-stage-b-preparation-v0.1.0-alpha.1.pr.124",
+    "assets": {
+      "trureturing-scribe-stage-b-preparation-linux-aarch64.tar.gz": "43968033e053eda6dfca6a9a9530ffc58e97f2fa0a89f02ae3f23d422e69f374",
+      "trureturing-scribe-stage-b-preparation-macos-aarch64.tar.gz": "78442a087eb9bde5528913f08d27ae865c109762de8700c43fdda17e3dd893e6",
+      "trureturing-scribe-stage-b-preparation-linux-x86_64.tar.gz": "622113bfbc51a9825db57ac7ebbfa8a65c4a3590f08d8adebe986582e9780c20"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48472572139",
+    "native": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48472572145",
+    "manifest": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48472572108",
+    "setup": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48472571986",
+    "inherited": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48472572116",
+    "lane": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48472572251",
+    "platforms": {
+      "linux-aarch64": {
+        "asset": 16365778374,
+        "zip_sha256": "sha256:6a50838a1b1343931e330ab1bbefd4ea1205b70870105cbaafeb396104d03acd",
+        "binary": "9095719c734baa4e8fefcf285dbb912acb03edceffeb781ca140b10df72b5936",
+        "assembly_sha256": "e35959397f22ea3920414f434ffc78ace4446ec22a0f1759a97d885dc5d7dfe7",
+        "entry": "./trureturing-scribe",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48472572139/job/148900177496",
+        "log_sha256": "15d8bb4e7ea4cc886286ec944bddad167a5bd1289cebd2753026e26787748b87"
+      },
+      "macos-aarch64": {
+        "asset": 16366663294,
+        "zip_sha256": "sha256:1fff4207734ceb96ca322c96ea894e6ae80f473c1d150111edb7a779573e4d92",
+        "binary": "9095719c734baa4e8fefcf285dbb912acb03edceffeb781ca140b10df72b5936",
+        "assembly_sha256": "1b055e5ff751ce46964dcb528eb0039ac941365d816682bb6a81bec3752558a2",
+        "entry": "./trureturing-scribe",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48472572139/job/148900177405",
+        "log_sha256": "08daff6ee2217f45d4073cc0d13bb99021fe843ea15f8eb6466feca458cacf61"
+      },
+      "linux-x86_64": {
+        "asset": 16366149204,
+        "zip_sha256": "sha256:eb0fb0f4e9b85eade28f5068732fba6cea7735ed0fcef55a803745a338d84cda",
+        "binary": "9095719c734baa4e8fefcf285dbb912acb03edceffeb781ca140b10df72b5936",
+        "assembly_sha256": "e35959397f22ea3920414f434ffc78ace4446ec22a0f1759a97d885dc5d7dfe7",
+        "entry": "./trureturing-scribe",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/48472572139/job/148900177163",
+        "log_sha256": "bd0ff2ac5bf1a03a8c0591d5425f88aeb094b4ce261247a8a33ada3ad262c6ed"
+      }
+    }
+  },
+  "previous_profile": "# Scribe source 85b15af6b9d13a283e9868719e86363cc4be6788\n[tools.\"http:trureturing-scribe-review-briefs\"]\nversion = \"0.1.0-alpha.1.pr.124\"\nstrip_components = 0\nbin_path = \".\"\n\n[tools.\"http:trureturing-scribe-review-briefs\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-b-preparation-v0.1.0-alpha.1.pr.124/trureturing-scribe-stage-b-preparation-linux-aarch64.tar.gz\"\nchecksum = \"sha256:43968033e053eda6dfca6a9a9530ffc58e97f2fa0a89f02ae3f23d422e69f374\"\n\n[tools.\"http:trureturing-scribe-review-briefs\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-b-preparation-v0.1.0-alpha.1.pr.124/trureturing-scribe-stage-b-preparation-linux-x86_64.tar.gz\"\nchecksum = \"sha256:622113bfbc51a9825db57ac7ebbfa8a65c4a3590f08d8adebe986582e9780c20\"\n\n[tools.\"http:trureturing-scribe-review-briefs\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-b-preparation-v0.1.0-alpha.1.pr.124/trureturing-scribe-stage-b-preparation-macos-aarch64.tar.gz\"\nchecksum = \"sha256:78442a087eb9bde5528913f08d27ae865c109762de8700c43fdda17e3dd893e6\"\n",
+  "rollback_identity": {
+    "linux-aarch64": {
+      "binary": "9095719c734baa4e8fefcf285dbb912acb03edceffeb781ca140b10df72b5936",
+      "assembly_sha256": "e35959397f22ea3920414f434ffc78ace4446ec22a0f1759a97d885dc5d7dfe7"
+    },
+    "macos-aarch64": {
+      "binary": "9095719c734baa4e8fefcf285dbb912acb03edceffeb781ca140b10df72b5936",
+      "assembly_sha256": "1b055e5ff751ce46964dcb528eb0039ac941365d816682bb6a81bec3752558a2"
+    },
+    "linux-x86_64": {
+      "binary": "9095719c734baa4e8fefcf285dbb912acb03edceffeb781ca140b10df72b5936",
+      "assembly_sha256": "e35959397f22ea3920414f434ffc78ace4446ec22a0f1759a97d885dc5d7dfe7"
+    }
+  },
+  "profile_sha256": "6786e4e744c9e2fd74f22bb82448336e67c4312ae007f8979e7a10a64924e32b",
+  "manual": {
+    "base": "5f82a4ec17ee8bf7a9fd2c6fdab0429776855ae3",
+    "base_branch": "feature/stage-b-preparation-42559",
+    "head": "67d327074390ab8abe457e0048ef04c38e3faea2",
+    "pr": "https://github.com/the-omega-institute/trureturing-tools/pull/324",
+    "branch": "feature/review-briefs-42566",
+    "url": "https://github.com/the-omega-institute/trureturing-tools/blob/67d327074390ab8abe457e0048ef04c38e3faea2/tools/scripts/agent/openproblem/README.md",
+    "script": "tools/scripts/agent/openproblem/gen_review.py",
+    "entry": "tools/scripts/agent/openproblem/gen_review.py",
+    "insert": "    import os\n    import subprocess\n    repo = Path(__file__).resolve().parents[4]\n    profile = repo / 'Meta/review-briefs'\n    if (profile / 'mise.toml').is_file():\n        return subprocess.call(\n            ['mise', '-C', str(profile), 'exec', 'http:trureturing-scribe-review-briefs',\n             '--', '/usr/bin/env', '-C', os.getcwd(), 'trureturing-scribe', 'review-briefs', *argv[1:]],\n            env={**os.environ, 'SCRIBE_REVIEW_REPOSITORY': str(repo)})\n"
+  },
+  "aggregate": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "normal": "146c4cbb69720ecc8034c29fbbb3b74d0b58771b",
+  "joint": "1cb64bb1764a45d64b04113e7c82f377d046b82a",
+  "parent": {
+    "base": "cb5ab8105414d9630bf4cb70d67c4ccf4565efe9",
+    "retired": "4c8c414a9ea375f4c7ce384914516950fdf4fbc7",
+    "tree": "7349884bc8b6d54bb30f016d531e7a5dc945feb9"
+  }
+}
