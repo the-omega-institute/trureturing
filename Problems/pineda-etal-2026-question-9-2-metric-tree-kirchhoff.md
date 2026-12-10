@@ -105,7 +105,7 @@ nonnegativity and self-adjointness remain outside this checked closure.
 [Scribe source](../Blueprint/D5/S3/Combinatorics/SpectralGraph/MetricTreeKirchhoff/Question92.scribe.cs) ·
 [Literature note](../Library/LinearAlgebra/pinedaetal2026spinalfiedler.md)
 
-## Information-escape audit
+### Information-escape audit
 
 The root family proof compiles. The source binding remains
 `declared_unresolved` with `IE-C050 ClosedTruthReadout`, reason
