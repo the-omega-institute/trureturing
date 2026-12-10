@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics.CayleyMultipleState
 internal sealed class CayleyProductDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/CayleyProduct.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Quantum/jiangliuwang2026orientedcayley");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/QuantumRouting/jiangliuwang2026orientedcayley");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Two factor exponentials with row shifts of orders two and three give 30 ordered transfers on one six-element orbit.",

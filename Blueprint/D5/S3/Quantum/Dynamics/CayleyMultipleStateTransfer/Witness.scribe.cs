@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics.CayleyMultipleState
 internal sealed class WitnessDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/Witness.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Quantum/jiangliuwang2026orientedcayley");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/QuantumRouting/jiangliuwang2026orientedcayley");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "An unweighted oriented Cayley graph on a 13,824-element nonabelian group has 30 ordered perfect state transfers among six vertices.",

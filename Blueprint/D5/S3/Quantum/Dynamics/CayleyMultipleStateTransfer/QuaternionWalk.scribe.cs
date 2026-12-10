@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics.CayleyMultipleState
 internal sealed class QuaternionWalkDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/QuaternionWalk.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Quantum/jiangliuwang2026orientedcayley");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/QuantumRouting/jiangliuwang2026orientedcayley");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "At time π/(6√3), the skew walk on the quaternion quotient is the permutation for the central involution.",

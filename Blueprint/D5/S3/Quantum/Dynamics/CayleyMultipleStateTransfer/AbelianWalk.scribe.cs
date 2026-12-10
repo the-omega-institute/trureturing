@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics.CayleyMultipleState
 internal sealed class AbelianWalkDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/AbelianWalk.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Quantum/jiangliuwang2026orientedcayley");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/QuantumRouting/jiangliuwang2026orientedcayley");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The 32 generating oriented connections give a column translation by the negative ternary displacement.",
