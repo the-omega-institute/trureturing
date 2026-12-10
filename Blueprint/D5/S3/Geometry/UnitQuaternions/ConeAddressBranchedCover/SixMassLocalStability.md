@@ -22,4 +22,4 @@ Each coarse mass sums two readings. Bounds for the three shares and the coarse c
 
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassLocalStability.local_trace_distance_bound`
 - Dependency: [D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability](SixMassSpectralStability.md)
-- Dependency: [D5/S3/Quantum/Foundation/PureStateTraceDistance](../../../Quantum/Foundation/PureStateTraceDistance.md)
+- Dependency: [D5/S3/Quantum/PureState/TraceDistance](../../../Quantum/PureState/TraceDistance.md)
