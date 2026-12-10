@@ -24,6 +24,6 @@ DOI: 10.1103/PhysRevLett.88.217901
 
 Source: https://arxiv.org/abs/quant-ph/0203016
 
-In arXiv:quant-ph/0203016v1, page 2, Figure 2 and equations (2) and (3) give the
-swap expectation for two input states and its relation to the binary outcome.
-The identical-state case gives the purity measurement used here.
+Page 2 of arXiv:quant-ph/0203016v1 gives the two-input swap expectation in
+equation (2) and relates it to the binary outcome in Figure 2 and the accompanying
+text. The next paragraph specializes the expectation to purity for identical inputs.
