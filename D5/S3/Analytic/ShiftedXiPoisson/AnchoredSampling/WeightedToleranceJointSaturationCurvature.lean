@@ -52,7 +52,7 @@ noncomputable def endpointSecond (γ q t p x : ℝ) : ℝ :=
 private noncomputable def discountSecond (t x : ℝ) : ℝ :=
   (8 - 2 * t) * (2 * outer t / (1 - x) ^ 3 + t / (2 * x ^ 3))
 
-private theorem endpoint_second {γ q t p x : ℝ} (ht : t ∈ Ioc 0 1) (hx : x ∈ Ioo 0 1) :
+theorem endpoint_second {γ q t p x : ℝ} (ht : t ∈ Ioc 0 1) (hx : x ∈ Ioo 0 1) :
     HasDerivAt (endpointDeriv γ q t p) (endpointSecond γ q t p x) x := by
   have hg := sub_pos.mpr hx.2
   have hs : 0 < 1 - t * x :=
@@ -362,7 +362,7 @@ theorem endpoint_stationary {γ η t p : ℝ} {z : ℝ × ℝ}
     (sub_pos.mpr (ha.2.trans_le (depth_le_one _ _)))) ht.1
   exact (mul_eq_zero.mp hstat).resolve_right hJ.ne'
 
-private theorem critical_endpoint_gradient {γ η t p : ℝ} (ht : t ∈ Ioc 0 1) :
+theorem critical_endpoint_gradient {γ η t p : ℝ} (ht : t ∈ Ioc 0 1) :
     let v := criticalParameter t
     let c := critical t
     endpointDeriv γ (γ * η ^ 3) t p c =

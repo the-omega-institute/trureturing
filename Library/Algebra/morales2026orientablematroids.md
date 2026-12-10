@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2612.14131v1
 claim: "What is the smallest number of elements of an orientable matroid that is representable over a finite field but not in characteristic zero? Is there such a matroid of rank 3?"
 strata_touched:
   - D5/S3/Combinatorics/Matroids/Spikes/MoralesTwelveElement
+  - D5/S3/Combinatorics/Matroids/Representability/MoralesRankThree
 license: citation-only
 triage: anchor
 ---

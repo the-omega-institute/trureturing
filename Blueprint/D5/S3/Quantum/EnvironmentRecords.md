@@ -448,6 +448,14 @@ For quantum outputs, two weak entangled links and a controlled phase on the midd
 
 For pure exact Markov states with maximum marginal error ε in half trace distance, the global half trace distance is at most 9ε^(2/3) in all dimensions. The weak-link pair attains the exponent. The local errors control the marginal root fidelities of the component discarded by both link projections. Product domination and the relative entropy chain rule bound its amplitude. The result includes different reduced supports. Request #1937 records the proof.
 
+Mixed exact Markov states with the same B marginal also have the sharp two-thirds exponent at fixed dimensions, uniformly over the shared marginal. The two orders of conditional multiplication pair reciprocal intermediate spectral weights, so the bound uses the larger weight even for different Markov decompositions. Local dephasing of the weak-link pair gives a mixed witness. Request #1939 records the proof.
+
+## Lindblad noise and accepted environmental records
+
+The Quantum Nature Import circuit uses a natural unitary, a mirror decoder and Bell postselection. Let n be the natural dimension, δ the diamond distance of the perturbed channel, and pMax the larger acceptance probability. Mirror noise changes the conditional fidelity at most by (1 + 1/n)√n δ/√pMax. Natural-channel noise with the mirror fixed admits the bound δ/(2 pMax).
+
+A single unitary-jump Lindblad layer after the ideal unitary witnesses the sharp dimension factor in the mirror bound and the sharp inverse acceptance power in the natural-channel bound. When the environment counter misses one jump with probability η, conditioning on no click gives limiting fidelity 2/(2 + η) in both examples. The accepted error depends on the recorded false accepted weight. Request #1940 gives the analytic proofs and Lean targets.
+
 ## Bound-energy work on a block-mass observation fibre
 
 Prepare the system independently of the environment. Use the fixed controlled-phase interaction with uniform control populations, a diagonal system Hamiltonian, and environment blocks resolving the identity. The environment output is its block pinching. The interaction commutes with the bare system Hamiltonian. Between uses the protocol allows system-side operations. Products of the environment action along the system record histories lie in the span of the block projections, so the record depends on the initial environment through the block masses p. Uniform superposition on a full set of control labels gives orthogonal Fourier output states and reads out p. The bound-energy work is B(S(Pρ))−B(S(ρ)), where B is the minimum energy at the given entropy over all states of the specified environment Hamiltonian. Zero-mass blocks are omitted from the spectral arrays while the bound-energy curve retains the full Hamiltonian.
