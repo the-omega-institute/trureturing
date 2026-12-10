@@ -48,14 +48,14 @@ open Classical in
 def disagreements (X N : Table U V G) : Finset (U × V) :=
   univ.filter fun z => X z.1 z.2 ≠ N z.1 z.2
 
-/-- An actual uniform cycle update; the red half donates and the blue half receives. -/
 open Classical in
+/-- An actual uniform cycle update; the red half donates and the blue half receives. -/
 def CycleMove (E : U → V → Prop) (X Y : Table U V G) : Prop :=
-  ∃ (c : Cycle U V) (λ : G), 0 < λ ∧
+  ∃ (c : Cycle U V) (ε : G), 0 < ε ∧
     (∀ i, E (c.row i) (c.col i) ∧ E (c.row i) (c.col (finRotate c.k i))) ∧
-    (∀ i, λ ≤ X (c.row i) (c.col i)) ∧
-    (∀ u v, Y u v = if (u,v) ∈ red c then X u v - λ
-      else if (u,v) ∈ blue c then X u v + λ else X u v)
+    (∀ i, ε ≤ X (c.row i) (c.col i)) ∧
+    (∀ u v, Y u v = if (u,v) ∈ red c then X u v - ε
+      else if (u,v) ∈ blue c then X u v + ε else X u v)
 
 private theorem signed_cycle (D : Table U V G)
     (hr : ∀ u, ∑ v, D u v = 0) (hc : ∀ v, ∑ u, D u v = 0)
@@ -105,23 +105,32 @@ private theorem signed_cycle (D : Table U V G)
     haveI : NeZero k := ⟨hk.ne'⟩
     dsimp [p]
     rw [finRotate_apply]
-    change f^[((i.1+1)%k)] y = f (f^[i.1] y)
+    rw [show (↑(i+1) : ℕ) = (i.1+1)%k by
+      simp only [Fin.val_add, Fin.val_one', Nat.add_mod_mod]]
     rw [iterate_mod_minimalPeriod_eq, iterate_succ_apply']
   have htwo : 2 ≤ k := by
     by_contra h
     have hk1 : k = 1 := by omega
     let i : Fin k := ⟨0,hk⟩
     have hf : p i = f (p i) := by
-      simpa [hk1] using pn i
+      have hi : finRotate k i = i := by
+        apply Fin.ext
+        have hlt := (finRotate k i).isLt
+        have hlt' := i.isLt
+        omega
+      simpa only [hi] using pn i
     have hp' := ha (p i)
     have hn' := hb (a (p i))
     change D (f (p i)).1 (a (p i)).1 < 0 at hn'
     rw [← hf] at hn'
     exact (not_lt_of_ge hp'.le) hn'
-  refine ⟨{ k := k, minimum := htwo,
-    row := fun i => (p (finRotate k i)).1,
-    col := fun i => (a (p i)).1,
-    row_injective := ?_, col_injective := ?_ }, ?_⟩
+  refine ⟨{
+    k := k
+    minimum := htwo
+    row := fun i => (p (finRotate k i)).1
+    col := fun i => (a (p i)).1
+    row_injective := ?_
+    col_injective := ?_ }, ?_⟩
   · intro i j h
     exact (finRotate k).injective (pi (Subtype.ext h))
   · intro i j h
