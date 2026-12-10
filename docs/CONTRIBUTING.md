@@ -275,6 +275,14 @@ selected linked worktree. This installs the Lean build runtime and Reg interface
 inventory selected by that commit. Scoped builds and later operations resolve
 their own pins. [Formalization setup](../skills/codex-formalize/SKILL.md#0-establish-the-environment-and-isolation)
 
+### Test the Configuration project
+
+For `StrataLint.Configuration.Tests`, follow the setup in [Test the full managed solution](#test-the-full-managed-solution). Replace its final Make invocation with the following command. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+TEST_RESULTS_DIRECTORY="${TEST_RESULTS_DIRECTORY:-$solution_checkout/.git/test-results}" make -C "$solution_checkout/tools" test TEST_PROJECT=tools/tests/StrataLint.Configuration.Tests/StrataLint.Configuration.Tests.csproj
+```
+
 ### Test the full managed solution
 
 Run these commands from the root of the host checkout whose fixture inputs
@@ -571,7 +579,7 @@ For `StrataLint.TestEvidence.Tests` or `StrataLint.Engineering.Tests`, use the p
 make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
 ```
 
-Use an exact repository-relative path and pass `TEST_FILTER` to select cases. For other projects, absolute paths or solution selection, use the installed Tools command.
+Use an exact repository-relative path and pass `TEST_FILTER` to select cases. Run [the Configuration project](#test-the-configuration-project) from the pinned Tools source. For the remaining projects, absolute paths or solution selection, use the installed Tools command.
 
 ```sh
 make -C tools test TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
