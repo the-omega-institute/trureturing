@@ -1,0 +1,115 @@
+name: Detached DeclaredTemplate project
+on:
+  push:
+    branches: ['integration-ci-declaredtemplate-project-47eb35a45555']
+permissions:
+  contents: read
+jobs:
+  detached:
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 245
+    env:
+      DECLARED_HOST: '85857ce8e90e3141aac4f78b7af74303c9209a1c'
+      DECLARED_SOURCE: '40753fc5fefdde5599ead2bf5a40db9d6e4ed706'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/declared-template-project
+          persist-credentials: false
+      - name: Preserve the detached assembly verification inputs
+        run: cp -R "controller/.github/fixtures/declared-template-project" "$RUNNER_TEMP/declared-fixture"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '85857ce8e90e3141aac4f78b7af74303c9209a1c'
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
+          cache: false
+      - id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore pinned compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Build the original project assembly from the selected fixture source
+        shell: bash
+        run: |
+          set -eu
+          mkdir "$RUNNER_TEMP/managed-project" "$RUNNER_TEMP/declared-evidence"
+          git -C "$RUNNER_TEMP/managed-project" init -q
+          git -C "$RUNNER_TEMP/managed-project" fetch --quiet --depth=1 --no-tags https://github.com/the-omega-institute/trureturing-tools.git "$DECLARED_SOURCE"
+          git -C "$RUNNER_TEMP/managed-project" checkout -q --detach FETCH_HEAD
+          cd "$RUNNER_TEMP/managed-project"
+          test "$(git rev-parse HEAD)" = "$DECLARED_SOURCE"
+          dotnet build tools/tests/StrataLint.DeclaredTemplate.Tests/StrataLint.DeclaredTemplate.Tests.csproj -c Release -nr:false -m:2 -p:UseAppHost=false -p:SatelliteResourceLanguages=en -p:RestoreLockedMode=true "-p:OutDir=$RUNNER_TEMP/declared-assemblies/" > "$RUNNER_TEMP/declared-evidence/build.log"
+      - name: Exercise original compiler materials and corruption checks from the detached assembly
+        run: python3 -I -B "$RUNNER_TEMP/declared-fixture/hosted.py"
+      - name: Retain original TRX and compiler diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: declared-evidence-${{ matrix.runner }}
+          path: ${{ runner.temp }}/declared-evidence/
+          if-no-files-found: warn
