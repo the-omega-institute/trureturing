@@ -34,7 +34,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
   (depthTriangle physicalDepth transformedCost transformedCost_strictConvex_of_positive
     weightedCost_eq_transformed)
 
-private noncomputable def depth (t x : ℝ) : ℝ := 1 - Real.sqrt (1 - t * x)
+noncomputable def depth (t x : ℝ) : ℝ := 1 - Real.sqrt (1 - t * x)
 
 private theorem depth_lt {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) (hxy : x < y)
     (hy : y ≤ 1) : depth t x < depth t y := by
@@ -44,20 +44,20 @@ private theorem depth_lt {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) (hxy : x < y
   unfold depth
   linarith
 
-private theorem depth_mem {t x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) (hx : x ∈ Ioo (0 : ℝ) 1) :
+theorem depth_mem {t x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) (hx : x ∈ Ioo (0 : ℝ) 1) :
     depth t x ∈ Ioo 0 (depth t 1) := by
   refine ⟨?_, depth_lt ht hx.2 le_rfl⟩
   simpa [depth] using depth_lt ht hx.1 hx.2.le
 
-private theorem depth_le_one (t x : ℝ) : depth t x ≤ 1 :=
+theorem depth_le_one (t x : ℝ) : depth t x ≤ 1 :=
   sub_le_self _ (Real.sqrt_nonneg _)
 
-private theorem physical_depth {t x : ℝ} (hx : t * x ≤ 1) :
+theorem physical_depth {t x : ℝ} (hx : t * x ≤ 1) :
     physicalDepth (depth t x) = t * x := by
   unfold physicalDepth depth
   nlinarith only [Real.sq_sqrt (sub_nonneg.mpr hx)]
 
-private theorem ratio_from_depth_legal {t a : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+theorem ratio_from_depth_legal {t a : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (ha : a ∈ Ioo 0 (depth t 1)) : physicalDepth a / t ∈ Ioo 0 1 := by
   have hb := depth_le_one t 1
   have ha1 := ha.2.trans_le hb
@@ -69,7 +69,7 @@ private theorem ratio_from_depth_legal {t a : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
   unfold physicalDepth at hd ⊢
   nlinarith only [hd, hgap]
 
-private noncomputable def transformedSlice (γ q t p a : ℝ) : ℝ :=
+noncomputable def transformedSlice (γ q t p a : ℝ) : ℝ :=
   t ^ 3 * transformedCost (q * p) (q * (1 - p)) γ (a, depth t 1)
 
 private theorem transformed_slice_convex {γ q t p : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
@@ -117,7 +117,7 @@ private theorem transformed_slice_deriv {γ q t p a : ℝ} (ht : t ∈ Ioc (0 : 
   rw [hb₁, div_self ht.1.ne'] at hvalue
   exact hvalue.symm
 
-private theorem transformed_derivative_strictMono {γ q t p : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+theorem transformed_derivative_strictMono {γ q t p : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hp : p ∈ Icc (0 : ℝ) 1) (hq : 0 ≤ q) (hγ : 0 < γ) :
     StrictMonoOn (deriv (transformedSlice γ q t p)) (Ioo 0 (depth t 1)) :=
   (transformed_slice_convex ht hp hq hγ).strictMonoOn_deriv fun _ ha =>
@@ -456,7 +456,7 @@ private theorem critical_mem {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
   change criticalParameter t / (1 + criticalParameter t) ∈ Ioo 0 1
   exact ⟨div_pos hv hd, (div_lt_one hd).2 (by linarith)⟩
 
-private theorem phase_order {γ η t p₁ p₂ : ℝ}
+theorem phase_order {γ η t p₁ p₂ : ℝ}
     (hγ : 0 < γ) (hη : η ∈ Ioc (0 : ℝ) 1) (ht : t ∈ Ioc (0 : ℝ) 1)
     (hp₁ : p₁ ∈ Icc (0 : ℝ) 1) (hp₂ : p₂ ∈ Icc (0 : ℝ) 1) (hp : p₁ < p₂)
     {z₁ z₂ : ℝ × ℝ} (hz₁ : z₁ ∈ legalRatios) (hz₂ : z₂ ∈ legalRatios)
