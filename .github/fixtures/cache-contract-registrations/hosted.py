@@ -145,7 +145,8 @@ def check_projects(label):
             args = ["make", "test-project", f"TEST_PROJECT=tools/tests/{assembly}/{assembly}.csproj"]
             if mode == "filtered":
                 name, = [row[0] for row in expected["tests"].values()]
-                args.append("TEST_FILTER=FullyQualifiedName=" + name)
+                expression = batch.get("filters", {}).get(project, "FullyQualifiedName=" + name)
+                args.append("TEST_FILTER=" + expression)
             elif mode == "empty":
                 args.append("TEST_FILTER=FullyQualifiedName=Documented.Missing.Scenario")
             result = subprocess.run(args, cwd=host, env=env | {"TEST_RESULTS_DIRECTORY": str(folder)},
@@ -193,5 +194,5 @@ for state in tuple(batch["states"]):
 assert all(item["cases"] == counts for item in states.values())
 (out / "accepted.json").write_text(json.dumps({
     "arch": platform.machine(), "cases": counts, "states": states,
-    "trees": [states[state]["tree"] for state in ("previous", "selected", "rollback")],
-    **{state: states[state]["count"] for state in ("previous", "selected", "rollback")}}, indent=2))
+    "trees": [states[state]["tree"] for state in states],
+    **{state: states[state]["count"] for state in states}}, indent=2))
