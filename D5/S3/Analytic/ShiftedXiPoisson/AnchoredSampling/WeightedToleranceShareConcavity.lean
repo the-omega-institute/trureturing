@@ -7,6 +7,7 @@
    digest: The attained anchor-share cost is strictly concave except at the saturation tie. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceSaturation
+import Mathlib.Order.Filter.Extr
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
