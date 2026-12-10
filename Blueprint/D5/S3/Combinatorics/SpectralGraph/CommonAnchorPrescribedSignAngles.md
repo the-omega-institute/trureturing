@@ -82,6 +82,12 @@ Lean statement: `D5/S3/Combinatorics/SpectralGraph/CommonAnchorPrescribedSignAng
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/CommonAnchorPrescribedSignAngles.signed_spectral_angle` (`✓ std3`). ∎
 
+*Resolves.* `Problems/michel-odonncha-basu-2026-common-anchor-prescribed-signs` (proved) by `D5/S3/Combinatorics/SpectralGraph/CommonAnchorPrescribedSignAngles.signed_spectral_angle` and `D5/S3/Combinatorics/SpectralGraph/CommonAnchorPrescribedSignAngles.signed_spectral_angle_iff_on_grid_cell`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"michel-odonncha-basu-2026-common-anchor-prescribed-signs","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/CommonAnchorPrescribedSignAngles.signed_spectral_angle","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"michel-odonncha-basu-2026-common-anchor-prescribed-signs","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/CommonAnchorPrescribedSignAngles.signed_spectral_angle_iff_on_grid_cell","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Jonas Michel, Fearghal O’Donncha and Biswajit Basu (2026). *Spectral-Angle Realizability in Topology-Constrained Matrix Families*. DOI: [10.48550/arXiv.2612.12926](https://doi.org/10.48550/arXiv.2612.12926). URL: <https://arxiv.org/html/2612.12926v1>.
