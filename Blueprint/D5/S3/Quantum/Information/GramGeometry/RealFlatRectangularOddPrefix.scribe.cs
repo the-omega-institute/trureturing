@@ -21,5 +21,17 @@ internal sealed class RealFlatRectangularOddPrefixDocument : IScribeDocumentDefi
                     "gives a contracting square matrix pencil. The determinant changes sign " +
                     "on the leading covariance plane, which bounds its second eigenvalue " +
                     "and yields the stated sum."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("real-five-by-five-strict-prefix"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/Information/GramGeometry/RealFlatRectangularOddPrefix.raw_product_bounded_five_by_five_prefix_lt"),
+                H("The five leading eigenvalues sum to less than 21"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Equality in the odd-width estimate would give an orthogonal leading slice " +
+                    "and a four-parameter family of real skew matrices of order five. The " +
+                    "other unit slices would all have Gram trace four. The rank-two " +
+                    "obstruction gives a unit slice with Gram trace at most two."))),
                 DescribeRole.Theorem))));
 }
