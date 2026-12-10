@@ -20,7 +20,8 @@ open scoped Topology
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceExtremeRatioCurvature
 
 open AnchoredSamplingUniqueness (legalRatios)
-open WeightedToleranceCrossover (allocationCost criticalParameter critical_parameter discountDeriv outer)
+open WeightedToleranceCrossover
+  (allocationCost criticalParameter critical_parameter discountDeriv outer scaleFromCritical)
 open WeightedToleranceJointSaturationCurvature
   (attained_ratio_tendsto critical_parameter_tendsto curvature_in_ratio endpoint_stationary
     endpointSecond normalized_endpoint_hessian outer_tendsto scale_ratio)
@@ -35,31 +36,45 @@ theorem weighted_anchor_share_extreme_ratio_saturation_curvature {γ : ℝ} (hγ
     let cost := fun t η r z => readCost (t, η, r, z)
     ∀ (t η p : ℕ → ℝ),
       (∀ n, t n ∈ Ioc 0 1) → (∀ n, η n ∈ Ioc 0 1) → (∀ n, p n ∈ Ioo 0 1) →
-      Tendsto t atTop (𝓝 0) →
       let v := fun n => criticalParameter (t n)
       ∀ (opt : ℕ → ℝ → ℝ × ℝ),
         (∀ n, ∀ r ∈ Ioo 0 1,
           opt n r ∈ legalRatios ∧ IsMinOn (cost (t n) (η n) r) legalRatios (opt n r)) →
         let m := fun n r => cost (t n) (η n) r (opt n r)
-        (Tendsto (fun n => η n / v n) atTop (𝓝 0) →
+        (Tendsto t atTop (𝓝 0) → Tendsto (fun n => η n / v n) atTop (𝓝 0) →
           Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * η n ^ 3 * v n ^ 4))
             atTop (𝓝 (4 / 3))) ∧
         (Tendsto η atTop (𝓝 0) → Tendsto (fun n => v n / η n) atTop (𝓝 0) →
           Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * η n ^ 7))
             atTop (𝓝 ((8 / 3) * (2 : ℝ) ^ ((1 : ℝ) / 3)))) := by
-  intro readCost cost t η p ht hη hp htlim v opt hopt m
-  have hv := critical_parameter_tendsto htlim
+  intro readCost cost t η p ht hη hp v opt hopt m
   have hvpos n : 0 < v n := (critical_parameter (ht n)).1
-  by_cases hηlim : Tendsto η atTop (𝓝 0)
+  by_cases hscales : Tendsto t atTop (𝓝 0) ∧ Tendsto η atTop (𝓝 0)
   swap
   · constructor
-    · intro hηv
+    · intro htlim hηv
       exfalso
-      apply hηlim
+      apply hscales
+      refine ⟨htlim, ?_⟩
+      have hv := critical_parameter_tendsto htlim
       have h : Tendsto (fun n => η n / v n * v n) atTop (𝓝 0) := by simpa using hηv.mul hv
       exact h.congr fun n => div_mul_cancel₀ _ (hvpos n).ne'
-    · intro hηzero _
-      exact (hηlim hηzero).elim
+    · intro hηlim hvη
+      exfalso
+      apply hscales
+      refine ⟨?_, hηlim⟩
+      have hvprod : Tendsto (fun n => v n / η n * η n) atTop (𝓝 0) := by
+        simpa using hvη.mul hηlim
+      have hv : Tendsto v atTop (𝓝 0) :=
+        hvprod.congr fun n => div_mul_cancel₀ _ (hη n).1.ne'
+      have htprod : Tendsto (fun n => scaleFromCritical (v n)) atTop (𝓝 0) := by
+        have hsq := hv.pow 2
+        have hdiff : Tendsto (fun n => 1 - v n ^ 2) atTop (𝓝 1) := by
+          simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hsq
+        simpa [scaleFromCritical, mul_assoc] using ((hsq.const_mul 4).mul hdiff)
+      exact htprod.congr fun n => (critical_parameter (ht n)).2.2.1.symm
+  obtain ⟨htlim, hηlim⟩ := hscales
+  have hv := critical_parameter_tendsto htlim
   let x := fun n => (opt n (p n)).1
   let q := fun n => γ * η n ^ 3
   let H := fun n => endpointSecond γ (q n) (t n) (p n) (x n)
@@ -106,7 +121,7 @@ theorem weighted_anchor_share_extreme_ratio_saturation_curvature {γ : ℝ} (hγ
     exact curvature_in_ratio hγ (hη n) (ht n) (hp n) (hopt n)
       (endpoint_stationary hγ (hη n) (ht n) (hp' n) hz hm)
   constructor
-  · intro hηv
+  · intro _ hηv
     have hxv : Tendsto (fun n => x n / v n) atTop (𝓝 0) := by
       have h : Tendsto (fun n => x n / η n * (η n / v n)) atTop (𝓝 0) := by
         simpa using he.mul hηv

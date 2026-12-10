@@ -32,13 +32,12 @@ private def extremeRatioArena : Arena where
     let cost := fun t η r z => readCost (t, η, r, z)
     ∀ (t η p : ℕ → ℝ),
       (∀ n, t n ∈ Ioc 0 1) → (∀ n, η n ∈ Ioc 0 1) → (∀ n, p n ∈ Ioo 0 1) →
-      Tendsto t atTop (𝓝 0) →
       let v := fun n => criticalParameter (t n)
       ∀ (opt : ℕ → ℝ → ℝ × ℝ),
         (∀ n, ∀ r ∈ Ioo 0 1,
           opt n r ∈ legalRatios ∧ IsMinOn (cost (t n) (η n) r) legalRatios (opt n r)) →
         let m := fun n r => cost (t n) (η n) r (opt n r)
-        (Tendsto (fun n => η n / v n) atTop (𝓝 0) →
+        (Tendsto t atTop (𝓝 0) → Tendsto (fun n => η n / v n) atTop (𝓝 0) →
           Tendsto (fun n => -deriv (deriv (m n)) (p n) / (γ * η n ^ 3 * v n ^ 4))
             atTop (𝓝 (4 / 3))) ∧
         (Tendsto η atTop (𝓝 0) → Tendsto (fun n => v n / η n) atTop (𝓝 0) →
@@ -68,7 +67,7 @@ private theorem extreme_ratio_zero_rejected : ¬ extremeRatioArena.Law zeroReado
     change (0 : ℝ) ≤ 0
     exact le_rfl
   have hsmall := (h zero_lt_one t η (fun _ => 1 / 2) ht hη
-    (fun _ => by norm_num) htlim select hmin).1
+    (fun _ => by norm_num) select hmin).1 htlim
   have hz : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 (4 / 3)) := by
     simpa [zeroReadout, realize] using hsmall hratio
   have hzero := tendsto_nhds_unique hz tendsto_const_nhds
