@@ -44,7 +44,7 @@ theorem enforces (es : List (Equation v)) (a : Labels v) (e : Equation v) (he : 
     · exact keeps fs _ (merge_same a _)
     · exact ih _ h
 
-theorem preserves (es : List (Equation v)) (a : Labels v) (c : Fin v → Axis)
+theorem preserves (es : List (Equation v)) (a : Labels v) {C : Type*} (c : Fin v → C)
     (ha : ∀ i,c (a[i])=c i) (h : ∀ e∈es,c e.1=c e.2) :
     ∀ i,c ((applyAll es a)[i])=c i := by
   induction es generalizing a with
@@ -68,6 +68,17 @@ def views (r : Face (Fin v)) := [view r 0 1 2,view r 1 0 2,view r 1 2 0,view r 2
 theorem mem_views (r : Face (Fin v)) (i j k : Fin 3) (ij : i≠j) (jk : j≠k) (ki : k≠i) :
     view r i j k ∈ views r := by fin_cases i <;> fin_cases j <;> fin_cases k <;> simp_all [views]
 
+theorem view_indices (r : Face (Fin v)) (e : EdgeView v) (h : e∈views r) :
+    ∃ i j k : Fin 3,i≠j ∧ j≠k ∧ k≠i ∧ e=view r i j k := by
+  simp only [views,List.mem_cons,List.not_mem_nil,or_false] at h
+  rcases h with rfl|rfl|rfl|rfl|rfl|rfl
+  · exact ⟨0,1,2,by decide,by decide,by decide,rfl⟩
+  · exact ⟨1,0,2,by decide,by decide,by decide,rfl⟩
+  · exact ⟨1,2,0,by decide,by decide,by decide,rfl⟩
+  · exact ⟨2,1,0,by decide,by decide,by decide,rfl⟩
+  · exact ⟨2,0,1,by decide,by decide,by decide,rfl⟩
+  · exact ⟨0,2,1,by decide,by decide,by decide,rfl⟩
+
 private theorem third (a : Fin 3 → Axis) (ha : Function.Injective a) :
     ∀ e∈views a,e.opposite=complete e.first e.second := by
   revert a
@@ -90,7 +101,7 @@ def equations (T : Table 3) :=
   edges.flatMap fun e => (edges.filter fun f => decide (e.first=f.first ∧ e.second=f.second)).map
     fun f => (e.opposite,f.opposite)
 
-private theorem equation_iff (T : Table 3) (x y : Fin T.vertices) :
+theorem equation_iff (T : Table 3) (x y : Fin T.vertices) :
     (x,y)∈equations T ↔ ∃ s t e f,e∈views (T.atIndex s) ∧ f∈views (T.atIndex t) ∧
       e.first=f.first ∧ e.second=f.second ∧ e.opposite=x ∧ f.opposite=y := by
   simp only [equations,List.mem_flatMap,List.mem_ofFn,List.mem_map,List.mem_filter,decide_eq_true_eq,Prod.mk.injEq]

@@ -16,7 +16,7 @@ open KleinOctantSATAxisClosedEdges (Paired panel)
 open KleinOctantSATBipyramidGluing (Vertex Row faces attach)
 set_option autoImplicit false
 
-private def site (G : Table 2) : Vertex (Fin G.vertices) (Fin G.rows) ≃ Fin (G.vertices+G.rows*6) :=
+def site (G : Table 2) : Vertex (Fin G.vertices) (Fin G.rows) ≃ Fin (G.vertices+G.rows*6) :=
   (Equiv.sumCongr (Equiv.refl _) finProdFinEquiv).trans finSumFinEquiv
 
 def table (G : Table 2) : Table 3 where

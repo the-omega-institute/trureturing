@@ -23,7 +23,7 @@ def attach (ends : E → V × V) (e : E) : Corner → Vertex V E
 def faces (ends : E → V × V) : Faces (Vertex V E) (Row E) :=
   fun r => attach ends r.1 ∘ panel r.2
 
-private theorem attach_inj (ends : E → V × V) (e : E) (h : (ends e).1≠(ends e).2) :
+theorem attach_inj (ends : E → V × V) (e : E) (h : (ends e).1≠(ends e).2) :
     Function.Injective (attach ends e) := by
   rintro (b|i) (d|j) eq
   · cases b <;> cases d <;> simp_all [attach]
