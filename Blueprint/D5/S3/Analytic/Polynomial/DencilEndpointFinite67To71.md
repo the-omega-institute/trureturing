@@ -18,12 +18,11 @@ Lean statement: `D5/S3/Analytic/Polynomial/DencilEndpointFinite67To71.odd_endpoi
 
 For every odd natural number n with 67 ≤ n ≤ 71, every real α with 1 < α ≤ 2, and every real x with −1 ≤ x ≤ 1, Dencil's sign polynomial satisfies Q(α,n)(−1) ≤ Q(α,n)(x). This is the finite degree range from Conjecture 24.1 in arXiv:2612.04540v1, §24, p. 42.
 
-The three complete certificate families use four contiguous fuel-eight batches for each degree. Their ranges contain 133, 137, and 141 rows, for 411 parameter rows in total. The shared packed support checks the signed radix identities, dense coefficient tables, Bernstein transforms, and midpoint subdivisions in the kernel.
+The analytic threshold theorem gives the inequality for every odd n ≥ 67. Writing t = α−1 and x = −cos u, the proof separates the oscillatory estimate at (n+t)u = 3 and bounds the smooth error on the unit disk using the reciprocal moduli of the two complex phase factors. On x ≥ 3/4 it uses the finite Chebyshev partial-sum bound.
 
-The proof uses the standalone endpoint minimum theorems for degrees 67 and 69. For degree 71, endpoint certificate soundness transports the checked certificate to the full real parameter and comparison intervals.
+The earlier independent certificates for 67, 69, and 71 remain available in the degree-specific modules. They certify 133, 137, and 141 parameter rows, respectively.
 
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilEndpointFinite67To71.odd_endpoint_minimum_67_to_71`
-- Dependency: [D5/S3/Analytic/Polynomial/DencilEndpointFinite67](DencilEndpointFinite67.md)
-- Dependency: [D5/S3/Analytic/Polynomial/DencilEndpointFinite69](DencilEndpointFinite69.md)
+- Dependency: [D5/S3/Analytic/Polynomial/DencilThreshold77](DencilThreshold77.md)
