@@ -1,4 +1,4 @@
-name: Verify benchmark on the xi quantization retirement candidate
+name: Verify benchmark on the Curling and R56 C probes retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
