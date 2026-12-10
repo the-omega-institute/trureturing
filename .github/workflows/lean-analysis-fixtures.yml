@@ -26,7 +26,7 @@ jobs:
         with:
           path: tools-source
           repository: the-omega-institute/trureturing-tools
-          ref: aea1520ced1949579786b235abc2c198e70d3e0c
+          ref: ae0a5e284599a346f13c5322746dcb4fe832145b
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
