@@ -3,7 +3,7 @@
    mirror-B: none(waiver:formal-unit-only)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Quantum/AURICOmega/NativeClock/PairedOrdinateFiniteReturns/OdlyzkoTable.certified_row_octant; instance=D5/S3/Quantum/AURICOmega/NativeClock/PairedOrdinateFiniteReturns/OdlyzkoTable.batches; result=D5/S3/Quantum/AURICOmega/NativeClock/PairedOrdinateFiniteReturns/Tabulation.certified_floor
    digest: Rational clock enclosures certify exact physical octant bins and their reflections. -/
 
 import D5.S3.Arith.GoldenResource.RobinRationalBasis

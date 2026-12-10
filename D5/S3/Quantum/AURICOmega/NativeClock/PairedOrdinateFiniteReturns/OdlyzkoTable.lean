@@ -3,7 +3,7 @@
    mirror-B: none(waiver:formal-unit-only)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Quantum/AURICOmega/NativeClock/PairedOrdinateFiniteReturns.observed_table_certified; instance=D5/S3/Quantum/AURICOmega/NativeClock/PairedOrdinateFiniteReturns/OdlyzkoTable.batches; result=D5/S3/Quantum/AURICOmega/NativeClock/PairedOrdinateFiniteReturns/OdlyzkoTable.certified_row_octant
    digest: Assemble the exact double-clock histogram and recover physical labels for enclosed zeros. -/
 
 import D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.OdlyzkoRows0
@@ -15,7 +15,368 @@ import D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.OdlyzkoR
 
 namespace D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.Odlyzko
 
-open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationWindows D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.HardBins
+open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationWindows
+open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.HardBins
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk000_certified : chunk000.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk000_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk000 = chunk000Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk001_certified : chunk001.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk001_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk001 = chunk001Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk002_certified : chunk002.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk002_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk002 = chunk002Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk003_certified : chunk003.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk003_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk003 = chunk003Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk004_certified : chunk004.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk004_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk004 = chunk004Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk005_certified : chunk005.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk005_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk005 = chunk005Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk006_certified : chunk006.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk006_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk006 = chunk006Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk007_certified : chunk007.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk007_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk007 = chunk007Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk008_certified : chunk008.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk008_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk008 = chunk008Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk009_certified : chunk009.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk009_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk009 = chunk009Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk010_certified : chunk010.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk010_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk010 = chunk010Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk011_certified : chunk011.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk011_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk011 = chunk011Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk012_certified : chunk012.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk012_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk012 = chunk012Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk013_certified : chunk013.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk013_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk013 = chunk013Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk014_certified : chunk014.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk014_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk014 = chunk014Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk015_certified : chunk015.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk015_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk015 = chunk015Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk016_certified : chunk016.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk016_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk016 = chunk016Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk017_certified : chunk017.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk017_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk017 = chunk017Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk018_certified : chunk018.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk018_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk018 = chunk018Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk019_certified : chunk019.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk019_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk019 = chunk019Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk020_certified : chunk020.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk020_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk020 = chunk020Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk021_certified : chunk021.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk021_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk021 = chunk021Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk022_certified : chunk022.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk022_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk022 = chunk022Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk023_certified : chunk023.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk023_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk023 = chunk023Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk024_certified : chunk024.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk024_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk024 = chunk024Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk025_certified : chunk025.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk025_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk025 = chunk025Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk026_certified : chunk026.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk026_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk026 = chunk026Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk027_certified : chunk027.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk027_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk027 = chunk027Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk028_certified : chunk028.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk028_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk028 = chunk028Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk029_certified : chunk029.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk029_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk029 = chunk029Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk030_certified : chunk030.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk030_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk030 = chunk030Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk031_certified : chunk031.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk031_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk031 = chunk031Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk032_certified : chunk032.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk032_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk032 = chunk032Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk033_certified : chunk033.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk033_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk033 = chunk033Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk034_certified : chunk034.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk034_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk034 = chunk034Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk035_certified : chunk035.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk035_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk035 = chunk035Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk036_certified : chunk036.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk036_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk036 = chunk036Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk037_certified : chunk037.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk037_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk037 = chunk037Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk038_certified : chunk038.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk038_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk038 = chunk038Counts := by
+  decide +kernel
+
+set_option maxHeartbeats 2000000 in
+private theorem chunk039_certified : chunk039.all
+    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 4000000 in
+private theorem chunk039_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk039 = chunk039Counts := by
+  decide +kernel
 
 /-- Exact decimals and certified floors from the first ten thousand records,
 in their source order. -/

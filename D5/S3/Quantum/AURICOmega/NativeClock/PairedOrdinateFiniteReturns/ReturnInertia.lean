@@ -85,22 +85,6 @@ theorem trace_square_eq {n : Type} [Fintype n] {A : Matrix n n ℝ}
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   rw [show A j i = A i j from congrFun (congrFun symmetric i) j]
 
-theorem paired_is_symmetric {n : Type} (A : Matrix n n ℝ) :
-    (oneStep A)ᵀ = oneStep A := by
-  simp [oneStep, add_comm]
-
-theorem paired_trace {n : Type} [Fintype n] (A : Matrix n n ℝ) :
-    trace (oneStep A) = trace A := by
-  simp [oneStep, trace_add]
-  ring
-
-theorem independent_square {n : Type} [Fintype n] [DecidableEq n]
-    (A : Matrix n n ℝ) : twoStep 0 A = oneStep A * oneStep A := by
-  unfold twoStep oneStep
-  rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-  simp only [add_zero, sub_zero, add_mul, mul_add]
-  module
-
 /-- At zero sign correlation the independent second step squares the paired channel blocks. -/
 theorem return_identities {l r k : Type} [Fintype l] [Fintype r] [Fintype k]
     (L : Matrix l l ℝ) (R : Matrix r r ℝ) (K : Matrix k k ℝ)

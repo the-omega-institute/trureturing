@@ -4,11 +4,11 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Check the clock-floor and histogram certificates in Odlyzko source batch 3. -/
+   digest: Exact tabulated inputs and cell totals in Odlyzko source batch 3. -/
 
 import D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.Tabulation
 
-/-! Check the clock-floor and histogram certificates in Odlyzko source batch 3. -/
+/-! Exact tabulated inputs and cell totals in Odlyzko source batch 3. -/
 
 namespace D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.Odlyzko
 
@@ -81,17 +81,7 @@ def chunk020 : Array (ℤ × ℤ × ℤ) := #[
 (5678347908882, 5011, 7942), (5679113903985, 5012, 7943)
 ]
 
-set_option maxHeartbeats 2000000 in
-theorem chunk020_certified : chunk020.all
-    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
-  decide +kernel
-
 def chunk020Counts : Array ℕ := #[5, 6, 6, 8, 7, 9, 6, 4, 6, 8, 10, 8, 9, 10, 8, 7, 5, 6, 9, 9, 7, 12, 8, 9, 9, 11, 8, 11, 10, 6, 10, 3, 3, 10, 6, 10, 11, 8, 11, 9, 9, 8, 12, 7, 9, 9, 6, 5, 7, 8, 10, 9, 8, 10, 8, 6, 4, 6, 9, 7, 8, 6, 6, 5]
-
-set_option maxHeartbeats 4000000 in
-theorem chunk020_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk020 = chunk020Counts := by
-  decide +kernel
-
 
 /-- Source table SHA-256 3436c916a7878261ac183fd7b9448c9a4736b8bbccf1356874a6ce1788541632. Rows 5251 through 5500. -/
 def chunk021 : Array (ℤ × ℤ × ℤ) := #[
@@ -160,17 +150,7 @@ def chunk021 : Array (ℤ × ℤ × ℤ) := #[
 (5908304130378, 5214, 8264), (5909432316005, 5215, 8266)
 ]
 
-set_option maxHeartbeats 2000000 in
-theorem chunk021_certified : chunk021.all
-    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
-  decide +kernel
-
 def chunk021Counts : Array ℕ := #[5, 6, 6, 5, 8, 9, 5, 4, 3, 10, 7, 10, 11, 8, 7, 8, 9, 9, 8, 10, 7, 9, 13, 6, 5, 9, 10, 10, 9, 10, 8, 6, 6, 8, 10, 9, 10, 10, 9, 5, 6, 13, 9, 7, 10, 8, 9, 9, 8, 7, 8, 11, 10, 7, 10, 3, 4, 5, 9, 8, 5, 6, 6, 5]
-
-set_option maxHeartbeats 4000000 in
-theorem chunk021_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk021 = chunk021Counts := by
-  decide +kernel
-
 
 /-- Source table SHA-256 3436c916a7878261ac183fd7b9448c9a4736b8bbccf1356874a6ce1788541632. Rows 5501 through 5750. -/
 def chunk022 : Array (ℤ × ℤ × ℤ) := #[
@@ -239,17 +219,7 @@ def chunk022 : Array (ℤ × ℤ × ℤ) := #[
 (6137781389320, 5416, 8585), (6138445601390, 5417, 8586)
 ]
 
-set_option maxHeartbeats 2000000 in
-theorem chunk022_certified : chunk022.all
-    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
-  decide +kernel
-
 def chunk022Counts : Array ℕ := #[4, 8, 6, 9, 5, 7, 4, 5, 8, 7, 12, 11, 8, 11, 10, 2, 7, 10, 6, 9, 12, 7, 9, 5, 8, 7, 12, 10, 6, 9, 8, 8, 8, 8, 9, 6, 10, 12, 7, 8, 5, 9, 7, 12, 9, 6, 10, 7, 2, 10, 11, 8, 11, 12, 7, 8, 5, 4, 7, 5, 9, 6, 8, 4]
-
-set_option maxHeartbeats 4000000 in
-theorem chunk022_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk022 = chunk022Counts := by
-  decide +kernel
-
 
 /-- Source table SHA-256 3436c916a7878261ac183fd7b9448c9a4736b8bbccf1356874a6ce1788541632. Rows 5751 through 6000. -/
 def chunk023 : Array (ℤ × ℤ × ℤ) := #[
@@ -318,17 +288,7 @@ def chunk023 : Array (ℤ × ℤ × ℤ) := #[
 (6365283583744, 5617, 8903), (6365852321021, 5618, 8904)
 ]
 
-set_option maxHeartbeats 2000000 in
-theorem chunk023_certified : chunk023.all
-    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
-  decide +kernel
-
 def chunk023Counts : Array ℕ := #[6, 7, 8, 7, 7, 8, 4, 2, 6, 7, 9, 7, 13, 6, 12, 8, 7, 8, 7, 9, 12, 8, 9, 4, 7, 10, 9, 6, 11, 11, 7, 8, 8, 7, 11, 11, 6, 9, 10, 7, 4, 9, 8, 12, 9, 7, 8, 7, 8, 12, 6, 13, 7, 9, 7, 6, 2, 4, 8, 7, 7, 8, 7, 6]
-
-set_option maxHeartbeats 4000000 in
-theorem chunk023_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk023 = chunk023Counts := by
-  decide +kernel
-
 
 /-- Source table SHA-256 3436c916a7878261ac183fd7b9448c9a4736b8bbccf1356874a6ce1788541632. Rows 6001 through 6250. -/
 def chunk024 : Array (ℤ × ℤ × ℤ) := #[
@@ -397,17 +357,7 @@ def chunk024 : Array (ℤ × ℤ × ℤ) := #[
 (6591491048593, 5817, 9220), (6592144011229, 5817, 9221)
 ]
 
-set_option maxHeartbeats 2000000 in
-theorem chunk024_certified : chunk024.all
-    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
-  decide +kernel
-
 def chunk024Counts : Array ℕ := #[3, 5, 7, 8, 6, 7, 6, 7, 6, 6, 9, 7, 10, 9, 12, 5, 7, 14, 9, 12, 9, 9, 7, 7, 6, 7, 10, 10, 8, 8, 9, 5, 5, 9, 8, 8, 10, 10, 7, 6, 7, 7, 9, 9, 12, 9, 14, 7, 5, 12, 9, 10, 7, 9, 6, 6, 7, 6, 7, 6, 8, 7, 5, 3]
-
-set_option maxHeartbeats 4000000 in
-theorem chunk024_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk024 = chunk024Counts := by
-  decide +kernel
-
 
 /-- Source table SHA-256 3436c916a7878261ac183fd7b9448c9a4736b8bbccf1356874a6ce1788541632. Rows 6251 through 6500. -/
 def chunk025 : Array (ℤ × ℤ × ℤ) := #[
@@ -476,17 +426,7 @@ def chunk025 : Array (ℤ × ℤ × ℤ) := #[
 (6816335338647, 6015, 9534), (6817957478322, 6017, 9536)
 ]
 
-set_option maxHeartbeats 2000000 in
-theorem chunk025_certified : chunk025.all
-    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
-  decide +kernel
-
 def chunk025Counts : Array ℕ := #[5, 7, 5, 9, 7, 6, 7, 2, 7, 11, 7, 13, 7, 11, 7, 5, 5, 6, 12, 7, 9, 8, 8, 8, 6, 10, 10, 9, 9, 10, 7, 10, 10, 7, 10, 9, 9, 10, 10, 6, 8, 8, 8, 9, 7, 12, 6, 5, 5, 7, 11, 7, 13, 7, 11, 7, 2, 7, 6, 7, 9, 5, 7, 5]
-
-set_option maxHeartbeats 4000000 in
-theorem chunk025_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk025 = chunk025Counts := by
-  decide +kernel
-
 
 /-- Source table SHA-256 3436c916a7878261ac183fd7b9448c9a4736b8bbccf1356874a6ce1788541632. Rows 6501 through 6750. -/
 def chunk026 : Array (ℤ × ℤ × ℤ) := #[
@@ -555,17 +495,7 @@ def chunk026 : Array (ℤ × ℤ × ℤ) := #[
 (7040828312059, 6213, 9848), (7041380467340, 6214, 9849)
 ]
 
-set_option maxHeartbeats 2000000 in
-theorem chunk026_certified : chunk026.all
-    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
-  decide +kernel
-
 def chunk026Counts : Array ℕ := #[4, 7, 6, 7, 8, 5, 10, 3, 9, 8, 8, 10, 6, 11, 8, 4, 8, 7, 12, 7, 14, 5, 7, 10, 8, 10, 5, 9, 9, 10, 10, 5, 5, 10, 10, 9, 9, 5, 10, 8, 10, 7, 5, 14, 7, 12, 7, 8, 4, 8, 11, 6, 10, 8, 8, 9, 3, 10, 5, 8, 7, 6, 7, 4]
-
-set_option maxHeartbeats 4000000 in
-theorem chunk026_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk026 = chunk026Counts := by
-  decide +kernel
-
 
 /-- Source table SHA-256 3436c916a7878261ac183fd7b9448c9a4736b8bbccf1356874a6ce1788541632. Rows 6751 through 7000. -/
 def chunk027 : Array (ℤ × ℤ × ℤ) := #[
@@ -634,17 +564,7 @@ def chunk027 : Array (ℤ × ℤ × ℤ) := #[
 (7264272994053, 6411, 10161), (7264748248090, 6411, 10161)
 ]
 
-set_option maxHeartbeats 2000000 in
-theorem chunk027_certified : chunk027.all
-    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
-  decide +kernel
-
 def chunk027Counts : Array ℕ := #[7, 6, 7, 7, 8, 6, 5, 5, 7, 8, 11, 9, 12, 8, 8, 5, 5, 8, 9, 8, 9, 10, 8, 6, 6, 9, 9, 10, 7, 13, 7, 7, 7, 7, 13, 7, 10, 9, 9, 6, 6, 8, 10, 9, 8, 9, 8, 5, 5, 8, 8, 12, 9, 11, 8, 7, 5, 5, 6, 8, 7, 7, 6, 7]
-
-set_option maxHeartbeats 4000000 in
-theorem chunk027_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk027 = chunk027Counts := by
-  decide +kernel
-
 
 /-- Source table SHA-256 3436c916a7878261ac183fd7b9448c9a4736b8bbccf1356874a6ce1788541632. Rows 7001 through 7250. -/
 def chunk028 : Array (ℤ × ℤ × ℤ) := #[
@@ -713,17 +633,7 @@ def chunk028 : Array (ℤ × ℤ × ℤ) := #[
 (7485836110098, 6606, 10471), (7486980574711, 6607, 10472)
 ]
 
-set_option maxHeartbeats 2000000 in
-theorem chunk028_certified : chunk028.all
-    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
-  decide +kernel
-
 def chunk028Counts : Array ℕ := #[7, 5, 7, 8, 6, 5, 8, 4, 8, 7, 11, 9, 8, 9, 9, 3, 6, 10, 11, 8, 11, 7, 9, 9, 6, 6, 8, 6, 13, 9, 10, 7, 7, 10, 9, 13, 6, 8, 6, 6, 9, 9, 7, 11, 8, 11, 10, 6, 3, 9, 9, 8, 9, 11, 7, 8, 4, 8, 5, 6, 8, 7, 5, 7]
-
-set_option maxHeartbeats 4000000 in
-theorem chunk028_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk028 = chunk028Counts := by
-  decide +kernel
-
 
 /-- Source table SHA-256 3436c916a7878261ac183fd7b9448c9a4736b8bbccf1356874a6ce1788541632. Rows 7251 through 7500. -/
 def chunk029 : Array (ℤ × ℤ × ℤ) := #[
@@ -792,16 +702,6 @@ def chunk029 : Array (ℤ × ℤ × ℤ) := #[
 (7707736760361, 6802, 10781), (7708220972632, 6802, 10782)
 ]
 
-set_option maxHeartbeats 2000000 in
-theorem chunk029_certified : chunk029.all
-    (fun row => certifies false row.1 row.2.1 && certifies true row.1 row.2.2) = true := by
-  decide +kernel
-
 def chunk029Counts : Array ℕ := #[4, 6, 7, 6, 7, 9, 5, 3, 5, 9, 10, 6, 13, 7, 7, 8, 4, 12, 7, 10, 9, 15, 7, 8, 7, 10, 8, 10, 8, 9, 7, 7, 7, 7, 9, 8, 10, 8, 10, 7, 8, 7, 15, 9, 10, 7, 12, 4, 8, 7, 7, 13, 6, 10, 9, 5, 3, 5, 9, 7, 6, 7, 6, 4]
-
-set_option maxHeartbeats 4000000 in
-theorem chunk029_histogram : D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting.histogram chunk029 = chunk029Counts := by
-  decide +kernel
-
 
 end D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.Odlyzko
