@@ -37,7 +37,7 @@ def travel (f : Fin k → ℕ → ℕ) (i : Fin k) (a : ℕ) : ℕ → ℕ
   | 0 => a
   | t + 1 => f (i + (t : Fin k)) (travel f i a t)
 
-private theorem travel_add (f : Fin k → ℕ → ℕ) (i : Fin k) (a s t : ℕ) :
+theorem travel_add (f : Fin k → ℕ → ℕ) (i : Fin k) (a s t : ℕ) :
     travel f i a (s + t) =
       travel f (i + (s : Fin k)) (travel f i a s) t := by
   induction t with
@@ -52,7 +52,7 @@ private theorem travel_monotone (f : Fin k → ℕ → ℕ) (hf : ∀ i, Monoton
   | zero => exact monotone_id
   | succ t ih => exact (hf _).comp ih
 
-private theorem iterate_tick_travel (f : Fin k → ℕ → ℕ) (x : Fin k → ℕ)
+theorem iterate_tick_travel (f : Fin k → ℕ → ℕ) (x : Fin k → ℕ)
     (i : Fin k) (t : ℕ) :
     (tick f)^[t] x (i + (t : Fin k)) = travel f i (x i) t := by
   induction t with
@@ -69,19 +69,19 @@ private theorem round_eq_iterate (f : Fin k → ℕ → ℕ) (x : Fin k → ℕ)
     (tick f)^[k] x i = round f i (x i) := by
   simpa [round] using iterate_tick_travel f x i k
 
-private theorem round_commute (f : Fin k → ℕ → ℕ) (i : Fin k) (a : ℕ) (t : ℕ) :
+theorem round_commute (f : Fin k → ℕ → ℕ) (i : Fin k) (a : ℕ) (t : ℕ) :
     round f (i + (t : Fin k)) (travel f i a t) =
       travel f i (round f i a) t := by
   rw [round, ← travel_add, Nat.add_comm, travel_add]
   simp [round]
 
-private theorem round_iterate (f : Fin k → ℕ → ℕ) (x : Fin k → ℕ) (i : Fin k) (t : ℕ) :
+theorem round_iterate (f : Fin k → ℕ → ℕ) (x : Fin k → ℕ) (i : Fin k) (t : ℕ) :
     ((tick f)^[k])^[t] x i = (round f i)^[t] (x i) := by
   induction t with
   | zero => rfl
   | succ t ih => rw [iterate_succ_apply', iterate_succ_apply', round_eq_iterate, ih]
 
-private theorem monotone_periodic_fixed {g : ℕ → ℕ} (hg : Monotone g)
+theorem monotone_periodic_fixed {g : ℕ → ℕ} (hg : Monotone g)
     {a p : ℕ} (hp : 0 < p) (ha : IsPeriodicPt g p a) : g a = a := by
   rcases le_total a (g a) with h | h
   · have hmono := hg.monotone_iterate_of_le_map h
@@ -109,12 +109,12 @@ theorem periodic_iff_round_fixed (f : Fin k → ℕ → ℕ)
 def distance (i j : Fin k) : ℕ := (j - i).val
 
 omit [NeZero k] in
-private theorem distance_lt (i j : Fin k) : distance i j < k := (j - i).isLt
+theorem distance_lt (i j : Fin k) : distance i j < k := (j - i).isLt
 
-private theorem add_distance (i j : Fin k) : i + (distance i j : Fin k) = j := by
+theorem add_distance (i j : Fin k) : i + (distance i j : Fin k) = j := by
   simp [distance, Fin.cast_val_eq_self]
 
-private theorem travel_valid (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
+theorem travel_valid (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
     (hb : ∀ i a, a < n i → f i a < n (i + 1))
     (i : Fin k) (a : ℕ) (ha : a < n i) (t : ℕ) :
     travel f i a t < n (i + (t : Fin k)) := by
@@ -228,12 +228,12 @@ noncomputable def fixedRanks (N : ℕ) (g : ℕ → ℕ) : Finset ℕ := by
   classical
   exact (Finset.range N).filter (fun a => g a = a)
 
-private theorem mem_fixedRanks (N : ℕ) (g : ℕ → ℕ) (a : ℕ) :
+theorem mem_fixedRanks (N : ℕ) (g : ℕ → ℕ) (a : ℕ) :
     a ∈ fixedRanks N g ↔ a < N ∧ g a = a := by
   classical
   simp [fixedRanks]
 
-private theorem iterate_bounded (N : ℕ) (g : ℕ → ℕ)
+theorem iterate_bounded (N : ℕ) (g : ℕ → ℕ)
     (hb : ∀ a < N, g a < N) (a : ℕ) (ha : a < N) (t : ℕ) :
     g^[t] a < N := by
   induction t with
@@ -283,7 +283,7 @@ private theorem monotone_round_acceptance (N : ℕ) (g : ℕ → ℕ)
   dsimp [T] at hcard
   omega
 
-private theorem round_bounded (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
+theorem round_bounded (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
     (hb : ∀ i a, a < n i → f i a < n (i + 1)) (i : Fin k)
     (a : ℕ) (ha : a < n i) : round f i a < n i := by
   simpa [round] using travel_valid n f hb i a ha k
@@ -322,7 +322,7 @@ theorem equilibrium_card_bounds (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
   · apply (Finset.card_filter_le _ _).trans
     simp
 
-private theorem travel_rounds (f : Fin k → ℕ → ℕ) (i : Fin k) (a d q : ℕ) :
+theorem travel_rounds (f : Fin k → ℕ → ℕ) (i : Fin k) (a d q : ℕ) :
     travel f i a (d + q*k) = (round f (i + (d : Fin k)))^[q] (travel f i a d) := by
   induction q with
   | zero => simp
@@ -669,7 +669,7 @@ private theorem sharpness_at_start (n : Fin k → ℕ) (r m L : ℕ)
 
 /-- Every positive size profile has a smallest size and a maximizing first-hit
 distance. These parameters satisfy the hypotheses of sharpness_at_start. -/
-private theorem bottleneck_parameters (n : Fin k → ℕ) :
+theorem bottleneck_parameters (n : Fin k → ℕ) :
     ∃ (m L : ℕ) (start : Fin k),
       (∀ i, m ≤ n i) ∧
       (∀ i, ∃ j, n j = m ∧ distance i j ≤ L) ∧
@@ -725,7 +725,7 @@ noncomputable def reflect (n : Fin k → ℕ) (flip : Fin k → Prop)
   exact fun i => if flip i then n i-1-x i else x i
 
 omit [NeZero k] in
-private theorem reflect_valid (n : Fin k → ℕ) (flip : Fin k → Prop)
+theorem reflect_valid (n : Fin k → ℕ) (flip : Fin k → Prop)
     (x : Fin k → ℕ) (hx : Valid n x) : Valid n (reflect n flip x) := by
   classical
   intro i
@@ -734,7 +734,7 @@ private theorem reflect_valid (n : Fin k → ℕ) (flip : Fin k → Prop)
   split <;> omega
 
 omit [NeZero k] in
-private theorem reflect_twice (n : Fin k → ℕ) (flip : Fin k → Prop)
+theorem reflect_twice (n : Fin k → ℕ) (flip : Fin k → Prop)
     (x : Fin k → ℕ) (hx : Valid n x) : reflect n flip (reflect n flip x) = x := by
   classical
   funext i
@@ -747,7 +747,7 @@ private theorem reflect_twice (n : Fin k → ℕ) (flip : Fin k → Prop)
 
 /-- An even number of reversing edges permits a consistent orientation
 of the sites. The signs are counted in forward cyclic order. -/
-private theorem even_sign_orientation (rev : Fin k → Bool)
+theorem even_sign_orientation (rev : Fin k → Bool)
     (he : Even (∑ d ∈ Finset.range k, if rev (d : Fin k) then (1 : ℕ) else 0)) :
     ∃ flip : Fin k → Prop, ∀ i,
       (flip i ↔ flip (i+1)) ↔ rev i = false := by
@@ -771,7 +771,7 @@ private theorem even_sign_orientation (rev : Fin k → Bool)
   rw [hpar, hs]
   cases rev i <;> simp <;> omega
 
-private noncomputable def orientEdge (n : Fin k → ℕ) (flip : Fin k → Prop)
+noncomputable def orientEdge (n : Fin k → ℕ) (flip : Fin k → Prop)
     (g : Fin k → ℕ → ℕ) (i : Fin k) (a : ℕ) : ℕ := by
   classical
   let b := min a (n i-1)
@@ -779,7 +779,7 @@ private noncomputable def orientEdge (n : Fin k → ℕ) (flip : Fin k → Prop)
   let output := g i input
   exact if flip (i+1) then n (i+1)-1-output else output
 
-private theorem orientEdge_bounded (n : Fin k → ℕ) (flip : Fin k → Prop)
+theorem orientEdge_bounded (n : Fin k → ℕ) (flip : Fin k → Prop)
     (g : Fin k → ℕ → ℕ) (hn : ∀ i, 0 < n i)
     (hb : ∀ i a, a < n i → g i a < n (i+1)) (i : Fin k) (a : ℕ) :
     orientEdge n flip g i a < n (i+1) := by
@@ -793,7 +793,7 @@ private theorem orientEdge_bounded (n : Fin k → ℕ) (flip : Fin k → Prop)
   dsimp
   split <;> omega
 
-private theorem orientEdge_tick (n : Fin k → ℕ) (flip : Fin k → Prop)
+theorem orientEdge_tick (n : Fin k → ℕ) (flip : Fin k → Prop)
     (g : Fin k → ℕ → ℕ) (x : Fin k → ℕ) (hx : Valid n x) :
     tick (orientEdge n flip g) (reflect n flip x) = reflect n flip (tick g x) := by
   classical
