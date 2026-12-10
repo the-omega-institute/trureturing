@@ -314,7 +314,8 @@ private theorem mixed_coeff {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) (P : ℚ[X]) 
   have hp' : e (p : ZMod (5 * p)) = ((p : ZMod 5), 0) := by
     rw [map_natCast]
     exact Prod.ext rfl (ZMod.natCast_self p)
-  have shift5 (a : ZMod 5) (b : ZMod p) : e.symm (a, b) - ((5 : ℕ) : ZMod (5 * p)) = e.symm (a, b - 5) := by
+  have shift5 (a : ZMod 5) (b : ZMod p) :
+      e.symm (a, b) - ((5 : ℕ) : ZMod (5 * p)) = e.symm (a, b - 5) := by
     apply e.injective
     rw [map_sub, e.apply_symm_apply, e.apply_symm_apply, h5]
     exact Prod.ext (sub_zero _) rfl
@@ -530,5 +531,94 @@ public theorem sum_frequencies_eq_zero_iff {p : ℕ} (hp : p.Prime) (hp5 : 5 < p
     rw [hread a b, hread a 0, hread 0 b, horigin, sub_zero]
     simp only [fold_zero, sum_fold_zero, Int.cast_zero, zero_add, add_zero]
     exact add_comm _ _
+
+/-- A nonzero folded row has five indices, a nonzero folded column has `p`
+indices, and each of their intersections has two indices. -/
+public theorem block_cardinalities {p : ℕ} (hp : p.Prime) (hp5 : 5 < p)
+    (r : PathIndex p) (s : PathIndex 5) :
+    ((Finset.univ : Finset (PathIndex (5 * p))).filter
+      (fun i => foldedResidue p i.val = r.val)).card = 5 ∧
+    ((Finset.univ : Finset (PathIndex (5 * p))).filter
+      (fun i => foldedResidue 5 i.val = s.val)).card = p ∧
+    ((Finset.univ : Finset (PathIndex (5 * p))).filter
+      (fun i => foldedResidue p i.val = r.val ∧ foldedResidue 5 i.val = s.val)).card = 2 := by
+  have hr := index_bounds r
+  have hs := index_bounds s
+  obtain ⟨k, hk⟩ := oddPrime hp hp5
+  refine ⟨card_folded_block hr.1 (by omega), ?_, ?_⟩
+  · let columnCount (q : ℕ) :=
+      ((Finset.univ : Finset (PathIndex q)).filter
+        (fun i => foldedResidue 5 i.val = s.val)).card
+    change columnCount (5 * p) = p
+    rw [Nat.mul_comm 5 p]
+    exact card_folded_block hs.1 (by omega : 2 * s.val < 5)
+  let : NeZero p := ⟨hp.ne_zero⟩
+  let : NeZero (5 * p) := ⟨by omega⟩
+  let e := crt hp hp5
+  let b : ZMod p := r.val
+  let a : ZMod 5 := s.val
+  have hb : b ≠ 0 := index_cast_ne_zero r
+  have hbneg : b ≠ -b := by
+    intro h
+    rcases (ZMod.neg_eq_self_iff b).mp h.symm with hzero | hmid
+    · exact hb hzero
+    · omega
+  have haneg : a ≠ -a := by
+    intro h
+    rcases (ZMod.neg_eq_self_iff a).mp h.symm with hzero | hmid
+    · exact index_cast_ne_zero s hzero
+    · omega
+  let x (z : ZMod 5) : ZMod (5 * p) := e.symm (z, b)
+  have hx (z : ZMod 5) : x z ≠ 0 := by
+    intro h
+    have he := congrArg e h
+    simp only [x, RingEquiv.apply_symm_apply, map_zero] at he
+    exact hb (congrArg Prod.snd he)
+  let iOf (z : ZMod 5) : PathIndex (5 * p) := indexOf (x z) (hx z)
+  have hproj (z : ZMod 5) :
+      foldedResidue 5 (iOf z).val = fold z ∧ foldedResidue p (iOf z).val = r.val := by
+    have h := indexOf_crt hp hp5 (hx z)
+    simpa only [x, e, RingEquiv.apply_symm_apply, fold_index, b] using h
+  have hinj : Function.Injective iOf := by
+    intro z w h
+    have hf : fold (x z) = fold (x w) := congrArg Subtype.val h
+    rcases (fold_eq_iff _ _).mp hf with he | he
+    · have h' := congrArg e he
+      simpa only [x, RingEquiv.apply_symm_apply] using congrArg Prod.fst h'
+    · have h' := congrArg e he
+      simp only [x, map_neg, RingEquiv.apply_symm_apply] at h'
+      exact (hbneg (congrArg Prod.snd h')).elim
+  have hset : ((Finset.univ : Finset (PathIndex (5 * p))).filter
+      (fun i => foldedResidue p i.val = r.val ∧ foldedResidue 5 i.val = s.val)) =
+        {iOf a, iOf (-a)} := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+      Finset.mem_singleton]
+    constructor
+    · rintro ⟨hr', hs'⟩
+      have hcoord := crt_fold hp hp5 i
+      have hfirst := (fold_eq_iff ((e (i.val : ZMod (5 * p))).1) a).mp
+        (hcoord.1.trans (hs'.trans (fold_index s).symm))
+      have hsecond := (fold_eq_iff ((e (i.val : ZMod (5 * p))).2) b).mp
+        (hcoord.2.trans (hr'.trans (fold_index r).symm))
+      have hpos (z : ZMod 5) (h : e (i.val : ZMod (5 * p)) = (z, b)) : i = iOf z := by
+        apply Subtype.ext
+        change i.val = fold (x z)
+        rw [← fold_index i, ← e.symm_apply_apply (i.val : ZMod (5 * p)), h]
+      have hneg (z : ZMod 5) (h : e (i.val : ZMod (5 * p)) = -(z, b)) : i = iOf z := by
+        apply Subtype.ext
+        change i.val = fold (x z)
+        rw [← fold_index i, ← e.symm_apply_apply (i.val : ZMod (5 * p)), h, map_neg, fold_neg]
+      rcases hfirst with hf | hf <;> rcases hsecond with hs | hs
+      · exact Or.inl (hpos a (Prod.ext hf hs))
+      · exact Or.inr (hneg (-a) (Prod.ext (by simpa only [Prod.fst_neg, neg_neg] using hf) hs))
+      · exact Or.inr (hpos (-a) (Prod.ext hf hs))
+      · exact Or.inl (hneg a (Prod.ext hf hs))
+    · rintro (rfl | rfl)
+      · exact ⟨(hproj _).2, (hproj _).1.trans (fold_index s)⟩
+      · exact ⟨(hproj _).2, (hproj _).1.trans ((fold_neg a).trans (fold_index s))⟩
+  have hdistinct : iOf a ≠ iOf (-a) := fun h => haneg (hinj h)
+  rw [hset, Finset.card_insert_of_notMem (by simpa only [Finset.mem_singleton] using hdistinct),
+    Finset.card_singleton]
 
 end D5.S3.Quantum.Dynamics.PathUniformMixing.FivePrimeRelations
