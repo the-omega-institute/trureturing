@@ -1,4 +1,4 @@
-name: Compare the four source-owned research and release withdrawals on the shared 93-entry tree
+name: Validate research worktree, amendment, option table and deposit withdrawals on the 89-entry host
 on: workflow_dispatch
 permissions:
   actions: read
@@ -76,6 +76,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: research-release-matrix-${{ matrix.runner }}-${{ matrix.project }}
+          name: research-deposit-matrix-${{ matrix.runner }}-${{ matrix.project }}
           path: ${{ runner.temp }}/admission-matrix
           if-no-files-found: error
