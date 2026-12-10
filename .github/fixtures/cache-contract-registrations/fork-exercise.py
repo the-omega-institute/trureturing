@@ -65,15 +65,18 @@ def exercise(host, owner, out, spec, env):
     for prefix,cmd in (("historical",[sys.executable,"-B",str(archived)]),("installed",native)):
         run(prefix+"-help",[*cmd,"--help"],host,0,b"--base")
         run(prefix+"-missing-base",cmd,host,2,b"--base")
-        run(prefix+"-main-checkout",[*cmd,"--base",commit,"--module",module],host,1,b"use a linked worktree")
+        run(prefix+"-main-checkout",[*cmd,"--repository",str(host),"--base",commit,"--module",module],host,1,b"use a linked worktree")
     old=runpy.run_path(str(archived))["select"]
     # The archived selector invokes Git in its repository argument. The native CLI reads the same worktree.
     modes={"explicit":[module],"mirror":["Reg."+module],"both":[module,module]}
     if not (host/("Reg/"+module_path)).is_file():
         del modes["mirror"]
+    # mise -C selects the pin directory. Run the positional scope reader from the repository root.
+    resolve = subprocess.check_output(["mise","-C",str(host/"Meta/fork-contribution"),"which","trureturing-fork-scope","--tool","http:trureturing-fork-scope"],cwd=host,env=env,text=True)
+    scope_binary = Path(resolve.strip()).resolve(strict=True)
     for name,modules in modes.items():
         roots,paths=old(host,commit,modules)
-        stdout=run("scope-"+name,[*native[:-1],commit,*modules],host,0,b'"roots"')
+        stdout=run("scope-"+name,[scope_binary,commit,*modules],host,0,b'"roots"')
         assert json.loads(stdout)==dict(roots=roots,paths=paths) and module_path in roots
     failure="no Lean targets; specify --module or change D5/Reg sources"
     try:
@@ -82,7 +85,7 @@ def exercise(host, owner, out, spec, env):
         assert str(err)==failure
     else:
         raise ValueError("the archived reader accepted an empty input")
-    run("scope-empty",[*native[:-1],commit],host,1,failure.encode())
+    run("scope-empty",[scope_binary,commit],host,1,failure.encode())
     (out/"fork-measured.json").write_text(json.dumps(dict(tree=spec["selected_tree"],cli=result,
             scopes=list(modes),sources=data["files"],pins=data["proof"]["pins"]),indent=2)+"\n")
 
