@@ -203,36 +203,40 @@ census=json.loads((fixture/"miner-census.json").read_bytes())
 git("apply","--index","--",str(fixture/"miner-adoption.patch"))
 assert git("write-tree")==census["previous_tree"]
 git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Use the research host's accepted standalone candidate-mining pin")
+git("apply","--index","--",str(fixture/census["states"]["selected"]["patch"]))
+assert git("write-tree")==census["selected_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Apply the measured journal withdrawal")
+probe=json.loads((fixture/"prior-art-census.json").read_bytes())
+git("apply","--index","--",str(fixture/"prior-art-adoption.patch"))
+assert git("write-tree")==probe["previous_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Select the regular downstream external probe")
 base=git("rev-parse","HEAD")
 states={}
-for label,ref in census["states"].items():
+for label,ref in probe["states"].items():
     git("checkout","--quiet","--detach",base)
     if ref["patch"]:
         git("apply","--index","--",str(fixture/ref["patch"]))
         assert git("write-tree")==ref["tree"]
-        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Withdraw the recorded journal index registration")
+        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Withdraw the original external prior-art rule")
     assert git("rev-parse","HEAD^{tree}")==ref["tree"]
     count=measure(label,ref["diagnostics"])
     if label=="selected":
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            historical=Path(tmp)/"historical"
-            git("init","-q",str(historical))
-            git("-C",str(historical),"fetch","--quiet","--depth=1","--no-tags","https://github.com/the-omega-institute/trureturing.git",census["miner"]["historical"])
-            git("-C",str(historical),"update-ref","HEAD",census["miner"]["historical"])
-            git("-C",str(historical),"checkout","HEAD","--","tools/scripts/agent/openproblem","Problems","D5","Library")
+            hist=Path(tmp)/"historical"
+            git("init","-q",str(hist))
+            git("-C",str(hist),"remote","add","origin","https://github.com/the-omega-institute/trureturing.git")
+            git("-C",str(hist),"config","remote.origin.promisor","true")
+            git("-C",str(hist),"config","remote.origin.partialclonefilter","blob:none")
+            git("-C",str(hist),"fetch","--quiet","--depth=1","--filter=blob:none","--no-tags","origin",probe["probe"]["historical"])
+            git("-C",str(hist),"update-ref","HEAD",probe["probe"]["historical"])
+            git("-C",str(hist),"checkout","HEAD","--","tools/scripts/agent/oeis-prior-art.py")
             controls=Path(tmp)/"controls"
-            shutil.copytree(fixture/"miner",controls)
-            binding=census["miner"]|{"head":git("rev-parse","HEAD"),"retired":True}
+            shutil.copytree(fixture/"probe",controls)
+            binding=probe["probe"]|{"head":git("rev-parse","HEAD")}
             (controls/"binding.json").write_text(json.dumps(binding))
             assert not (host/"Meta/tools-release.json").exists()
-            subprocess.run(["python3","-B",str(controls/"qualify.py"),str(host),str(historical),str(controls),str(out/"selected-miner")],env=env,check=True)
-            journals(host,out/"selected-journals",full["journals"])
-            docs=full["journals"]
-            for phase,commit in [("historical",docs["legacy"]),("selected",docs["head"]),("rollback",docs["base"]),("restored",docs["head"])]:
-                document=subprocess.check_output(["gh","api","--allow-escape-sequences","-H","Accept: application/vnd.github.raw+json","repos/the-omega-institute/trureturing-tools/contents/tools/scripts/agent/openproblem/SCREENED-OUT.md?ref="+commit])
-                assert sha256(document).hexdigest()==census["journal_sha256"] and b"SCREENED-OUT-R52.md" in document
-                (out/("selected-index-"+phase+".md")).write_bytes(document)
+            subprocess.run(["python3","-B",str(controls/"qualify.py"),str(host),str(hist),str(controls),str(out/"selected-prior-art")],env=env,check=True)
     assert not git("status","--porcelain")
     states[label]=dict(tree=ref["tree"],count=count,cases={})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))
