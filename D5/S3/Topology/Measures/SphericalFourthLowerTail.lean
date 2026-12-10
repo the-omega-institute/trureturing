@@ -19,7 +19,8 @@ namespace D5.S3.Topology.Measures.SphericalFourthLowerTail
 
 open SphericalFourthTail SphericalFourthStrictTail
 
-open private firstIndices card_prefix two_values two_values_sq integral_countFun mix_stats from
+open private firstIndices card_prefix two_values two_values_sq integral_countFun mix_stats
+  lowerEnergy_eq from
   D5.S3.Topology.Measures.SphericalFourthTail
 open private strictCount counted_eventually_eq strict_count_integral lowerEnergy_centered from
   D5.S3.Topology.Measures.SphericalFourthStrictTail
@@ -70,17 +71,12 @@ theorem low_energy {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (hy : simplex y)
   have hsq := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ p)
     (f := fun i => (z i)^2) (fun i _ _ => sq_nonneg _)
   have hbound := hcs.trans (mul_le_mul_of_nonneg_left hsq hden.le)
-  have heq : lowerEnergy d t s.card = 2*t - (d : ℝ)*t^2 +
-      (1 - (d : ℝ)*t)^2 / ((d : ℝ) - s.card) := by
-    unfold lowerEnergy
-    field_simp [hden.ne']
-    ring
   have hz : ∑ i, (z i)^2 = energy y + (d : ℝ)*t^2 - 2*t := sum_sq_deviations hy
   refine ⟨hd, ?_, ?_⟩
   · have h := (pow_le_pow_left₀ hp₀.le hp 2).trans hbound
     have hdiv : (1 - (d : ℝ) * t)^2 / ((d : ℝ) - s.card) ≤ ∑ i, (z i)^2 :=
       (div_le_iff₀ hden).mpr (by simpa only [mul_comm] using h)
-    rw [heq]
+    rw [lowerEnergy_eq hd]
     linarith only [hdiv, hz]
   · rintro ⟨i, hi, hlt⟩
     have hneg : ∑ i ∈ s, z i < 0 :=
@@ -89,8 +85,17 @@ theorem low_energy {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (hy : simplex y)
     have h := (pow_lt_pow_left₀ hp' hp₀.le (by decide : 2 ≠ 0)).trans_le hbound
     have hdiv : (1 - (d : ℝ) * t)^2 / ((d : ℝ) - s.card) < ∑ i, (z i)^2 :=
       (div_lt_iff₀ hden).mpr (by simpa only [mul_comm] using h)
-    rw [heq]
+    rw [lowerEnergy_eq hd]
     linarith only [hdiv, hz]
+
+theorem knot_spacing {d j : ℕ} {t : ℝ} (hj : j + 1 < d) (hdt : (d : ℝ) * t < 1) :
+    0 < lowerEnergy d t (j + 1) - lowerEnergy d t j := by
+  have hj₀ : j < d := by omega
+  rw [lowerEnergy_sub hj₀ hj, Nat.cast_add, Nat.cast_one, add_sub_cancel_left]
+  have h₁ : (j : ℝ) < d := by exact_mod_cast hj₀
+  have h₂ : ((j : ℝ) + 1) < d := by exact_mod_cast hj
+  exact div_pos (mul_pos (sq_pos_of_pos (sub_pos.mpr hdt)) zero_lt_one)
+    (mul_pos (sub_pos.mpr h₂) (sub_pos.mpr h₁))
 
 /-- The adjacent energy knots give supporting lines for the complementary count.
 When an uncounted coordinate is strictly below the threshold, the line is strict. -/
@@ -102,15 +107,7 @@ theorem low_adjacent_support {d j : ℕ} {t : ℝ} {y : Fin d → ℝ} (hy : sim
     0 < Δ ∧ line ≤ (d : ℝ) - s.card ∧
       ((∃ i ∈ s, y i < t) → line < (d : ℝ) - s.card) := by
   obtain ⟨hk, he, hstrict⟩ := low_energy hy ht s hs
-  have hj₀ : j < d := by omega
-  have h₁ : (j : ℝ) < d := by exact_mod_cast hj₀
-  have h₂ : ((j+1 : ℕ) : ℝ) < d := by exact_mod_cast hj
-  let Δ := lowerEnergy d t (j+1) - lowerEnergy d t j
-  have hΔ : 0 < Δ := by
-    dsimp [Δ]
-    rw [lowerEnergy_sub hj₀ hj, Nat.cast_add, Nat.cast_one, add_sub_cancel_left]
-    exact div_pos (mul_pos (sq_pos_of_pos (sub_pos.mpr ht)) zero_lt_one)
-      (mul_pos (sub_pos.mpr (by simpa using h₂)) (sub_pos.mpr h₁))
+  have hΔ := knot_spacing hj ht
   have hsupp := initial_support (t := t) hj hk
   refine ⟨hΔ, ?_, ?_⟩
   · have h := (le_div_iff₀ hΔ).mpr (hsupp.trans (sub_le_sub_right he _))
@@ -488,15 +485,6 @@ private theorem closed_count_zero {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (h : �
 
 private theorem strict_count_zero {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (h : ∀ i, y i ≤ t) :
     (strictCount t y).card = 0 := by simp [strictCount, fun i => not_lt.mpr (h i)]
-
-theorem knot_spacing {d j : ℕ} {t : ℝ} (hj : j + 1 < d) (hdt : (d : ℝ) * t < 1) :
-    0 < lowerEnergy d t (j + 1) - lowerEnergy d t j := by
-  have hj₀ : j < d := by omega
-  rw [lowerEnergy_sub hj₀ hj, Nat.cast_add, Nat.cast_one, add_sub_cancel_left]
-  have h₁ : (j : ℝ) < d := by exact_mod_cast hj₀
-  have h₂ : ((j : ℝ) + 1) < d := by exact_mod_cast hj
-  exact div_pos (mul_pos (sq_pos_of_pos (sub_pos.mpr hdt)) zero_lt_one)
-    (mul_pos (sub_pos.mpr h₂) (sub_pos.mpr h₁))
 
 /-- Mixing consecutive low knots attains the interpolated strict count at the exact moment. -/
 theorem low_adjacent_strict_orbits {d j : ℕ} (i : Fin d) {t c : ℝ} (ht : 0 ≤ t)

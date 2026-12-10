@@ -30,7 +30,7 @@ internal sealed class SphericalFourthLowerTailDocument : IScribeDocumentDefiniti
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(
                     LibraryNoteRef.Create("D5/L/Estimation/bertsimaspopescu2005optimal")),
                 Blocks(Paragraph(Text(
-                    "For j + 1 < d, the line joining the adjacent knots " +
+                    "For dt < 1 and j + 1 < d, the line joining the adjacent knots " +
                     "(lowerEnergy d t j, d − j) and (lowerEnergy d t (j + 1), d − j − 1) " +
                     "lies below the count at the energy of every simplex profile. Choose the " +
                     "uncounted set to be yᵢ ≤ t for the strict event or yᵢ < t for the closed event. " +
@@ -214,7 +214,7 @@ internal sealed class SphericalFourthLowerTailDocument : IScribeDocumentDefiniti
             Describe.Lean(
                 DescribeId.Create("spherical-fourth-lower-tail-high-final-closed-orbits"),
                 DeclarationHandle.Create(Owner + "high_final_closed_orbits"),
-                H("Exact-moment approximation above packed energy"),
+                H("Exact-moment approximation at or above packed energy"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(
                     LibraryNoteRef.Create("D5/L/Estimation/bertsimaspopescu2005optimal")),
                 Blocks(Paragraph(Text(

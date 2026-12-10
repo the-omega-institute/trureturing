@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Topology/Measures/SphericalFourthLowerTail.low_adjacent_s
 
 *Commentary.*
 
-For j + 1 < d, the line joining the adjacent knots (lowerEnergy d t j, d − j) and (lowerEnergy d t (j + 1), d − j − 1) lies below the count at the energy of every simplex profile. Choose the uncounted set to be yᵢ ≤ t for the strict event or yᵢ < t for the closed event. For the closed event the line is strict whenever that set is nonempty.
+For dt < 1 and j + 1 < d, the line joining the adjacent knots (lowerEnergy d t j, d − j) and (lowerEnergy d t (j + 1), d − j − 1) lies below the count at the energy of every simplex profile. Choose the uncounted set to be yᵢ ≤ t for the strict event or yᵢ < t for the closed event. For the closed event the line is strict whenever that set is nonempty.
 
 **Theorem 1.3 (Maximum energy under a coordinate cap).**
 
@@ -298,7 +298,7 @@ Lean statement: `D5/S3/Topology/Measures/SphericalFourthLowerTail.high_zero_clos
 
 At a moment strictly below packed energy, a strictly capped profile with larger energy and the uniform profile give an exact orbit mixture.
 
-**Theorem 1.22 (Exact-moment approximation above packed energy).**
+**Theorem 1.22 (Exact-moment approximation at or above packed energy).**
 
 Lean statement: `D5/S3/Topology/Measures/SphericalFourthLowerTail.high_final_closed_orbits`
 
