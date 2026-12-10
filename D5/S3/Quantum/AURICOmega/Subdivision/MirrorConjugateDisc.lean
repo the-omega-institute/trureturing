@@ -47,7 +47,9 @@ One-disc condition. `OneDisc τ` asks `‖τ‖ ^ k < Re (h^[k] 1)` for `k ≥ 1
 rational lies in that set, and the orbit of a rational start can only reach `1` or `2` along
 central steps, which are the steps of `mirrorStep 0`. This gives the complete classification of
 rational starts, with the right-hand side of the frozen `mirrorStep_hits_iff`, which is used at
-multiplier `0`. Real conjugates `σ lam < -1` satisfy `OneDisc`, and so does every `τ` with
+multiplier `0`. Without any hypothesis on `lam`, the classification holds exactly when no point
+`lam * x` with `x > 0` rational reaches `1` or `2`; the ray condition on `U` is one way to
+guarantee this. Real conjugates `σ lam < -1` satisfy `OneDisc`, and so does every `τ` with
 `‖τ‖ ≤ 1 / 2`.
 -/
 
@@ -643,6 +645,80 @@ private theorem iterate_eq_of_hits_zero (lam : ℝ) :
       rw [hs]
       exact ih _ hx
 
+/-- **Reduction of the complete classification.** For every real `lam`, the rational starts that
+reach `1` or `2` under `mirrorStep lam` are exactly `q = 1` and the solutions of
+`4 * (-2) ^ k * (q - 1) = q + 2` if and only if no point `lam * x` with `x > 0` rational reaches
+`1` or `2`. A rational orbit stays rational along central steps, and its first corner step from
+`r > 2` lands on `lam * (r - 2)`; conversely `x + 2` is not in the list, since `mirrorStep 0`
+sends it to `0`, and its next point under `mirrorStep lam` is `lam * x`. -/
+theorem mirrorStep_hits_iff_forall_iff (lam : ℝ) :
+    (∀ q : ℚ, (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
+        q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2) ↔
+      ∀ x : ℚ, 0 < x → ∀ n : ℕ,
+        (mirrorStep lam)^[n] (lam * (x : ℝ)) ≠ 1 ∧ (mirrorStep lam)^[n] (lam * (x : ℝ)) ≠ 2 := by
+  constructor
+  · intro hall x hx n
+    have h2 : (2 : ℝ) < ((x + 2 : ℚ) : ℝ) := by
+      have : (0 : ℝ) < x := by exact_mod_cast hx
+      push_cast; linarith
+    have hstep : mirrorStep lam ((x + 2 : ℚ) : ℝ) = lam * (x : ℝ) := by
+      simp only [mirrorStep, h2, ite_true]; push_cast; ring
+    have hno : ¬ ∃ m : ℕ, (mirrorStep 0)^[m] ((x + 2 : ℚ) : ℝ) = 1 ∨
+        (mirrorStep 0)^[m] ((x + 2 : ℚ) : ℝ) = 2 := by
+      rintro ⟨m, hm⟩
+      cases m with
+      | zero =>
+        simp only [Function.iterate_zero, id_eq] at hm
+        rcases hm with hm | hm <;> rw [hm] at h2 <;> norm_num at h2
+      | succ m =>
+        rw [Function.iterate_succ_apply] at hm
+        have h0 : mirrorStep 0 ((x + 2 : ℚ) : ℝ) = 0 := by
+          simp only [mirrorStep, h2, ite_true, zero_mul]
+        rw [h0] at hm
+        have := iter_nonpos 0 m 0 le_rfl
+        rcases hm with hm | hm <;> rw [hm] at this <;> norm_num at this
+    have hnl : ¬ ∃ m : ℕ, (mirrorStep lam)^[m] ((x + 2 : ℚ) : ℝ) = 1 ∨
+        (mirrorStep lam)^[m] ((x + 2 : ℚ) : ℝ) = 2 := fun h =>
+      hno ((mirrorStep_hits_iff (lam := 0) (Or.inl le_rfl) (x + 2)).2 ((hall (x + 2)).1 h))
+    have hit : ∀ v : ℝ, (mirrorStep lam)^[n] (lam * (x : ℝ)) = v →
+        (mirrorStep lam)^[n + 1] ((x + 2 : ℚ) : ℝ) = v := by
+      intro v hv
+      rw [Function.iterate_succ_apply, hstep]
+      exact hv
+    exact ⟨fun h => hnl ⟨n + 1, Or.inl (hit 1 h)⟩, fun h => hnl ⟨n + 1, Or.inr (hit 2 h)⟩⟩
+  · intro hray q
+    rw [← mirrorStep_hits_iff (lam := 0) (Or.inl le_rfl) q]
+    constructor
+    · rintro ⟨n, hn⟩
+      induction n generalizing q with
+      | zero => exact ⟨0, hn⟩
+      | succ n ih =>
+        rw [Function.iterate_succ_apply] at hn
+        by_cases h2q : (2 : ℝ) < q
+        · exfalso
+          have hpos : (0 : ℚ) < q - 2 := by
+            have : ((2 : ℚ) : ℝ) < (q : ℝ) := by exact_mod_cast h2q
+            have := (Rat.cast_lt (K := ℝ)).1 this
+            linarith
+          have hm : mirrorStep lam (q : ℝ) = lam * ((q - 2 : ℚ) : ℝ) := by
+            simp only [mirrorStep, h2q, ite_true]
+            push_cast; ring
+          rw [hm] at hn
+          rcases hn with hn | hn
+          · exact (hray _ hpos n).1 hn
+          · exact (hray _ hpos n).2 hn
+        · have hs : mirrorStep lam (q : ℝ) = ((2 / q - 1 : ℚ) : ℝ) := by
+            simp only [mirrorStep, h2q, ite_false]; push_cast; ring
+          rw [hs] at hn
+          obtain ⟨m, hm⟩ := ih (2 / q - 1) hn
+          refine ⟨m + 1, ?_⟩
+          rw [Function.iterate_succ_apply]
+          have hs0 : mirrorStep 0 (q : ℝ) = ((2 / q - 1 : ℚ) : ℝ) := by
+            simp only [mirrorStep, h2q, ite_false]; push_cast; ring
+          rw [hs0]; exact hm
+    · rintro ⟨n, hn⟩
+      exact ⟨n, by rw [iterate_eq_of_hits_zero lam n _ hn]; exact hn⟩
+
 /-- **Complete classification, abstract form.** Let `σ : ℚ⟮lam⟯ →+* L` into a field and
 `U ⊆ L` contain `1` and `2`, be mapped into itself by `s ↦ (σ lam)⁻¹ * s + 2` and by
 `s ↦ 2 / (s + 1)`, and avoid the ray `σ lam * x`, `x > 0` rational. Then a rational `q` reaches
@@ -655,43 +731,13 @@ theorem mirrorStep_hits_iff_of_ray {lam : ℝ} {L : Type*} [Field L]
     (hray : ∀ x : ℚ, 0 < x → σ (AdjoinSimple.gen ℚ lam) * (x : L) ∉ U) (q : ℚ) :
     (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
       q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2 := by
-  rw [← mirrorStep_hits_iff (lam := 0) (Or.inl le_rfl) q]
-  constructor
-  · rintro ⟨n, hn⟩
-    induction n generalizing q with
-    | zero => exact ⟨0, hn⟩
-    | succ n ih =>
-      rw [Function.iterate_succ_apply] at hn
-      by_cases h2q : (2 : ℝ) < q
-      · exfalso
-        set g := AdjoinSimple.gen ℚ lam
-        have hgc : (g : ℝ) = lam := AdjoinSimple.coe_gen ℚ lam
-        have hpos : (0 : ℚ) < q - 2 := by
-          have : ((2 : ℚ) : ℝ) < (q : ℝ) := by exact_mod_cast h2q
-          have := (Rat.cast_lt (K := ℝ)).1 this
-          linarith
-        have hm : mirrorStep lam (q : ℝ) = ((g * ((q - 2 : ℚ) : ℚ⟮lam⟯) : ℚ⟮lam⟯) : ℝ) := by
-          simp only [mirrorStep, h2q, ite_true]
-          rw [IntermediateField.coe_mul, hgc, coe_ratCast_adjoin]
-          push_cast; ring
-        have hnot : σ (g * ((q - 2 : ℚ) : ℚ⟮lam⟯)) ∉ U := by
-          rw [map_mul, map_ratCast]; exact hray _ hpos
-        have := mirrorStep_iterate_ne_of_not_mem σ h1U h2U hh hc hnot n
-        rw [← hm] at this
-        rcases hn with hn | hn
-        · exact this.1 hn
-        · exact this.2 hn
-      · have hs : mirrorStep lam (q : ℝ) = ((2 / q - 1 : ℚ) : ℝ) := by
-          simp only [mirrorStep, h2q, ite_false]; push_cast; ring
-        rw [hs] at hn
-        obtain ⟨m, hm⟩ := ih (2 / q - 1) hn
-        refine ⟨m + 1, ?_⟩
-        rw [Function.iterate_succ_apply]
-        have hs0 : mirrorStep 0 (q : ℝ) = ((2 / q - 1 : ℚ) : ℝ) := by
-          simp only [mirrorStep, h2q, ite_false]; push_cast; ring
-        rw [hs0]; exact hm
-  · rintro ⟨n, hn⟩
-    exact ⟨n, by rw [iterate_eq_of_hits_zero lam n _ hn]; exact hn⟩
+  refine (mirrorStep_hits_iff_forall_iff lam).2 (fun x hx n => ?_) q
+  have hnot : σ (AdjoinSimple.gen ℚ lam * (x : ℚ⟮lam⟯)) ∉ U := by
+    rw [map_mul, map_ratCast]; exact hray x hx
+  have hgx : ((AdjoinSimple.gen ℚ lam * (x : ℚ⟮lam⟯) : ℚ⟮lam⟯) : ℝ) = lam * (x : ℝ) := by
+    rw [IntermediateField.coe_mul, AdjoinSimple.coe_gen, coe_ratCast_adjoin]
+  have := mirrorStep_iterate_ne_of_not_mem σ h1U h2U hh hc hnot n
+  rwa [hgx] at this
 
 /-- **One-disc condition.** With `h s = τ * s + 2`, `‖τ‖ ^ k < Re (h^[k] 1)` for every `k ≥ 1`. -/
 def OneDisc (τ : ℂ) : Prop :=

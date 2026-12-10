@@ -11,13 +11,13 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
-/-! Source-realized audits of the mirror conjugate disc module. Each registration reads one
-quantity that a hypothesis or the conclusion constrains: the image `σ t₀` of the start under the
-embedding, the two-disc union as a function of the radius `r`, the norm of a point of that union,
-the bound that a rational start must exceed, the multiplier `ρ * exp (-φ * I)` of the explicit
-two-disc condition, the real start `q` as it enters the mirror-line orbit, the one-disc union as
-a function of `τ`, the real conjugate `-a`, the real part of the conjugate `σ lam`, and the norm
-of `τ` in the explicit one-disc condition. -/
+/-! Source-realized audits of the mirror conjugate disc module. Each registration reads one quantity
+that a hypothesis or the conclusion constrains: the image `σ t₀` of the start under the embedding,
+the two-disc union as a function of the radius `r`, the norm of a point of that union, the bound
+that a rational start must exceed, the multiplier `ρ * exp (-φ * I)` of the explicit two-disc
+condition, the real start `q` as it enters the mirror-line orbit, the reading `mirrorStep lam`
+itself, the one-disc union as a function of `τ`, the real conjugate `-a`, the real part of the
+conjugate `σ lam`, and the norm of `τ` in the explicit one-disc condition. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -1357,5 +1357,87 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end Chain
+
+/-! ### `mirrorStep_hits_iff_forall_iff`: the mirror-line reading -/
+
+namespace Reduction
+
+abbrev family : Signature :=
+  Reg.Support.UniverseSingleReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ → ℝ)
+
+/-- The reading `mirrorStep lam` as a function of the multiplier. -/
+def actual : Realization family :=
+  realize family (fun _ _ lam => mirrorStep lam) (fun e => nomatch e)
+
+private def rejected : Realization family :=
+  realize family (fun _ _ _ => fun _ : ℝ => (1 : ℝ)) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := family
+  Law R := ∀ (lam : ℝ),
+    (∀ q : ℚ, (∃ n : ℕ, (R.readout () () lam)^[n] (q : ℝ) = 1 ∨
+        (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
+        q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2) ↔
+      ∀ x : ℚ, 0 < x → ∀ n : ℕ,
+        (mirrorStep lam)^[n] (lam * (x : ℝ)) ≠ 1 ∧ (mirrorStep lam)^[n] (lam * (x : ℝ)) ≠ 2
+
+theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have hR := (mirrorStep_hits_iff_forall_iff 0).1
+    (fun q => mirrorStep_hits_iff (lam := 0) (Or.inl le_rfl) q)
+  exact rhs_ten (((h 0).2 hR 10).1 ⟨1, Or.inl (by simp [rejected, realize])⟩)
+
+private theorem dependence : ObservationalDependence family actual := by
+  intro _
+  refine ⟨(), 0, 1, fun h => ?_⟩
+  change mirrorStep 0 = mirrorStep 1 at h
+  have := congrFun h 3
+  norm_num [mirrorStep] at this
+
+def source : Registration arena (type_of% @mirrorStep_hits_iff_forall_iff) where
+  actual := actual
+  bridge := by simp only [actual, realize]
+  variation := ⟨by simpa only [arena, actual, realize] using @mirrorStep_hits_iff_forall_iff,
+    rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
+    rejected_law
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@mirrorStep_hits_iff_forall_iff) (Realization family) Unit Unit where
+  unitName :=
+    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc.mirrorStep_hits_iff_forall_iff.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc.Reduction.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize family actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "fn", "arg", "body", "fn", "arg", "arg", "body", "fn", "arg", "fn",
+        "arg", "fn", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Reduction
 
 end Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc

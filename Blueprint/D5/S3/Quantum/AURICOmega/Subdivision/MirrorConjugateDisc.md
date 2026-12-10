@@ -136,7 +136,23 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirror
 
 Let lam be real and sigma : Q(lam) -> C a ring homomorphism with sigma(lam)^(-1) = rho e^(-i phi) or sigma(lam)^(-1) = rho e^(i phi), where rho and phi satisfy the hypotheses of the previous theorem. Then every rational q >= 4 / |1 - rho e^(-i phi)| + 4 satisfies (mirrorStep lam)^n(q) != 1 and != 2 for every n. Both signs are covered by one theorem with a disjunctive hypothesis; the second sign is reduced to the first by composing sigma with complex conjugation, which does not change |1 - tau|. This is a composition of the two-disc criterion with the previous theorem, at d = r = 1/2, where max(2 R1, r) = 4.
 
-**Theorem 1.10 (Complete classification, abstract form).**
+**Theorem 1.10 (Reduction of the complete classification).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_hits_iff_forall_iff`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_hits_iff_forall_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let lam be real, with no further hypothesis. Every rational q satisfies: q reaches 1 or 2 under mirrorStep lam if and only if q = 1 or 4 (-2)^k (q - 1) = q + 2 for some natural number k, exactly when for every rational x > 0 and every n the point (mirrorStep lam)^n(lam x) is neither 1 nor 2.
+
+Proof. From right to left: if the orbit of q reaches 1 or 2, induction on the number of steps shows that it never passes a point above 2, since central steps keep the orbit rational and the first corner step from a rational r > 2 lands on lam (r - 2), which by hypothesis never reaches 1 or 2. So the orbit is an orbit of mirrorStep 0, and the frozen mirrorStep_hits_iff at multiplier 0 gives the right-hand side. Conversely, the frozen classification at multiplier 0 gives a hit of mirrorStep 0; before that hit the orbit never exceeds 2, since above 2 the next point is 0 and the orbit then stays non-positive, so it is also an orbit of mirrorStep lam. From left to right: for rational x > 0 the start x + 2 > 2 is not in the list, because the list members are exactly the rationals that reach 1 or 2 under mirrorStep 0, while x + 2 goes to 0 in one step and stays non-positive; its next point under mirrorStep lam is lam x, so lam x never reaches 1 or 2.
+
+Literature: elementary reduction, no source claimed. The statement makes no assumption on lam, so the abstract classification below and any other exclusion argument for the points lam x share this reduction.
+
+**Theorem 1.11 (Complete classification, abstract form).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_hits_iff_of_ray`
 
@@ -148,11 +164,11 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirror
 
 Let lam be real, sigma : Q(lam) -> L a ring homomorphism into a field, and U a subset of L containing 1 and 2, mapped into itself by s -> sigma(lam)^(-1) s + 2 and by s -> 2 / (s + 1), and avoiding the ray of points sigma(lam) x with x > 0 rational. Then a rational q reaches 1 or 2 under mirrorStep lam if and only if q = 1 or 4 (-2)^k (q - 1) = q + 2 for some natural number k. The right-hand side is literally the right-hand side of the frozen mirrorStep_hits_iff.
 
-Proof. If the orbit of q reaches 1 or 2, induction on the number of steps shows that it never passes a point above 2: at the first such point, a rational r > 2 reached by central steps, the next point lam (r - 2) is the image of an element of Q(lam) whose sigma-image sigma(lam) (r - 2) lies outside U, and the mechanism with an irrational start excludes a later hit. So the orbit is an orbit of mirrorStep 0, and the frozen classification at multiplier 0 gives the right-hand side. Conversely, the frozen classification at multiplier 0 gives a hit of mirrorStep 0; before that hit the orbit never exceeds 2, since above 2 the next point is 0 and the orbit then stays non-positive, so it is also an orbit of mirrorStep lam. No case distinction on lam is needed.
+Proof. This is a composition of the reduction above, from right to left, with the mechanism on the mirror line: for rational x > 0 the point lam x is the image in R of the element lam x of Q(lam), whose sigma-image sigma(lam) x lies outside U by the ray condition, so its orbit never reaches 1 or 2. No case distinction on lam is needed.
 
 The ray condition is needed: for lam = 1/2, L = R, sigma the inclusion and U the positive reals, U contains 1 and 2 and is closed under s -> 2 s + 2 and s -> 2 / (s + 1), q = 10 reaches 1 by 10 -> 4 -> 1, and 10 does not satisfy the right-hand side, since 36 (-2)^k = 12 would give 3 (-2)^k = 1. This example is compile-checked; the check is not part of the module. Any invariant set may be used for U, the two-disc set included; for the two-disc set the ray condition has to be checked separately, and no criterion for it is stated here.
 
-**Definition 1.11 (The one-disc condition).**
+**Definition 1.12 (The one-disc condition).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.OneDisc`
 
@@ -164,7 +180,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.OneDis
 
 OneDisc tau holds when |tau|^k < Re h^k(1) for every k >= 1, with h(s) = tau s + 2: every closed disc around h^k(1) of radius |tau|^k with k >= 1 lies in the open right half-plane.
 
-**Theorem 1.12 (Invariance of the one-disc set).**
+**Theorem 1.13 (Invariance of the one-disc set).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.oneDisc_invariant`
 
@@ -178,7 +194,7 @@ Let tau be complex with OneDisc tau and let U be the union over k of the closed 
 
 OneDisc is needed for the last conclusion: for tau = -2 the disc of index 1 is the closed disc around 0 of radius 2, which contains -1. The conclusion cannot be strengthened to positive real part: 0 lies in the closed disc around 1 of radius 1. Both examples are compile-checked; the checks are not part of the module.
 
-**Theorem 1.13 (Complete classification for a conjugate in the closed left half-plane).**
+**Theorem 1.14 (Complete classification for a conjugate in the closed left half-plane).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_hits_iff_of_oneDisc`
 
@@ -196,7 +212,7 @@ Re sigma(lam) <= 0 is needed: for lam = 1/2 and sigma the inclusion into C, tau 
 
 Worked example, a hand check that is not compiled: the positive root lam of x^3 + x^2 + 4x - 1, about 0.2332. Its other two roots are complex conjugates with real part -(1 + lam) / 2 < 0 and squared modulus 1 / lam > 4, so Re sigma(lam) <= 0 and |tau| = sqrt(lam) < 1/2 for the corresponding embeddings; by the explicit sufficient condition below OneDisc tau holds, and the classification applies to this lam.
 
-**Theorem 1.14 (Real conjugates satisfy the one-disc condition).**
+**Theorem 1.15 (Real conjugates satisfy the one-disc condition).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.oneDisc_neg_real`
 
@@ -208,7 +224,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.oneDis
 
 For 0 <= a < 1, OneDisc(-a). The iterates h^k(1) = c_k are real with c_(k+1) = 2 - a c_k, and induction for k >= 1 gives a^k < c_k and c_k + a^k <= 2. Composing a real embedding sigma : Q(lam) -> R with the inclusion R -> C, a real conjugate sigma(lam) < -1 gives tau = -a with 0 < a < 1, so this covers the conjugate branch of the frozen classification. a < 1 is needed: OneDisc(-1) fails at k = 1, where h(1) = 1 and 1 < 1 is false; this is compile-checked, the check is not part of the module.
 
-**Theorem 1.15 (The face form of the classification).**
+**Theorem 1.16 (The face form of the classification).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.face_hits_iff_of_oneDisc`
 
@@ -220,7 +236,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.face_h
 
 Let lam > 0 and sigma : Q(lam) -> C with OneDisc (sigma(lam)^(-1)) and Re sigma(lam) <= 0. For reals a, b > 0 with rational ratio and P one of (a, b, b), (b, a, b), (b, b, a), the face reading faceStep (1 / lam) started at P reaches a vertex or the centre if and only if a = b or 4 (-2)^k (a - b) = a + 2 b for some natural number k. This has the same shape as the frozen face_hits_iff, with the hypothesis of a real conjugate below -1 replaced by the two hypotheses of the classification above. It is a composition: the frozen face_hits_iff_mirror reduces the face reading to mirrorStep lam at a / b = q, the classification above applies at q, and the q-form is rewritten into the a, b-form using b != 0. lam > 0 is the hypothesis of face_hits_iff_mirror.
 
-**Theorem 1.16 (An explicit sufficient condition).**
+**Theorem 1.17 (An explicit sufficient condition).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.oneDisc_of_norm_le_half`
 
@@ -234,7 +250,7 @@ Every complex tau with |tau| <= 1/2 satisfies OneDisc tau. For k >= 1, induction
 
 The constant 1/2 is what the triangle inequality gives and is not optimal: a computer certificate in the book repository gives 0.839144; that certificate is not part of this module.
 
-Not stated in this module: the computer certificate that |mu| >= 1.19169 implies the one-disc condition for mu = sigma(lam); the location of the roots of the family x^n + 2 x^2 + x - 1, to which the criterion for a conjugate close to 1 applies; a tail lemma reducing TwoDisc to finitely many k; and a criterion for the ray condition of the abstract classification when U is the two-disc set. Classification of the statements: the two-disc criterion is a composition of the mechanism on the mirror line, the invariance and the size bound; the criterion for a conjugate close to 1 is the two-disc criterion with the sufficient condition near 1; the classification for a conjugate in the closed left half-plane is the abstract classification with the invariance of the one-disc set; the face form is that classification with the frozen face_hits_iff_mirror.
+Not stated in this module: the computer certificate that |mu| >= 1.19169 implies the one-disc condition for mu = sigma(lam); the location of the roots of the family x^n + 2 x^2 + x - 1, to which the criterion for a conjugate close to 1 applies; a tail lemma reducing TwoDisc to finitely many k; and a criterion for the ray condition of the abstract classification when U is the two-disc set. Classification of the statements: the two-disc criterion is a composition of the mechanism on the mirror line, the invariance and the size bound; the criterion for a conjugate close to 1 is the two-disc criterion with the sufficient condition near 1; the abstract classification is the reduction of the complete classification with the mechanism on the mirror line; the classification for a conjugate in the closed left half-plane is the abstract classification with the invariance of the one-disc set; the face form is that classification with the frozen face_hits_iff_mirror.
 
 ## References
 
@@ -242,6 +258,7 @@ Not stated in this module: the computer certificate that |mu| >= 1.19169 implies
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.TwoDisc`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.face_hits_iff_of_oneDisc`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mem_of_reflTransGen`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_hits_iff_forall_iff`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_hits_iff_of_oneDisc`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_hits_iff_of_ray`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc.mirrorStep_iterate_ne_of_near_one`

@@ -177,6 +177,26 @@ internal sealed class MirrorConjugateDiscDocument : IScribeDocumentDefinition
                     "This is a composition of the two-disc criterion with the previous theorem, at d = r = 1/2, where max(2 R1, r) = 4."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("mirror-conjugate-disc-classification-reduction"),
+                DeclarationHandle.Create(Module + "mirrorStep_hits_iff_forall_iff"),
+                H("Reduction of the complete classification"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Let lam be real, with no further hypothesis. " +
+                        "Every rational q satisfies: q reaches 1 or 2 under mirrorStep lam if and only if q = 1 or 4 (-2)^k (q - 1) = q + 2 for some natural number k, " +
+                        "exactly when for every rational x > 0 and every n the point (mirrorStep lam)^n(lam x) is neither 1 nor 2.")),
+                    Paragraph(Text(
+                        "Proof. From right to left: if the orbit of q reaches 1 or 2, induction on the number of steps shows that it never passes a point above 2, since central steps keep the orbit rational and the first corner step from a rational r > 2 lands on lam (r - 2), which by hypothesis never reaches 1 or 2. " +
+                        "So the orbit is an orbit of mirrorStep 0, and the frozen mirrorStep_hits_iff at multiplier 0 gives the right-hand side. " +
+                        "Conversely, the frozen classification at multiplier 0 gives a hit of mirrorStep 0; before that hit the orbit never exceeds 2, since above 2 the next point is 0 and the orbit then stays non-positive, so it is also an orbit of mirrorStep lam. " +
+                        "From left to right: for rational x > 0 the start x + 2 > 2 is not in the list, because the list members are exactly the rationals that reach 1 or 2 under mirrorStep 0, while x + 2 goes to 0 in one step and stays non-positive; its next point under mirrorStep lam is lam x, so lam x never reaches 1 or 2.")),
+                    Paragraph(Text(
+                        "Literature: elementary reduction, no source claimed. " +
+                        "The statement makes no assumption on lam, so the abstract classification below and any other exclusion argument for the points lam x share this reduction."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("mirror-conjugate-disc-classification-ray"),
                 DeclarationHandle.Create(Module + "mirrorStep_hits_iff_of_ray"),
                 H("Complete classification, abstract form"),
@@ -188,9 +208,7 @@ internal sealed class MirrorConjugateDiscDocument : IScribeDocumentDefinition
                         "Then a rational q reaches 1 or 2 under mirrorStep lam if and only if q = 1 or 4 (-2)^k (q - 1) = q + 2 for some natural number k. " +
                         "The right-hand side is literally the right-hand side of the frozen mirrorStep_hits_iff.")),
                     Paragraph(Text(
-                        "Proof. If the orbit of q reaches 1 or 2, induction on the number of steps shows that it never passes a point above 2: at the first such point, a rational r > 2 reached by central steps, the next point lam (r - 2) is the image of an element of Q(lam) whose sigma-image sigma(lam) (r - 2) lies outside U, and the mechanism with an irrational start excludes a later hit. " +
-                        "So the orbit is an orbit of mirrorStep 0, and the frozen classification at multiplier 0 gives the right-hand side. " +
-                        "Conversely, the frozen classification at multiplier 0 gives a hit of mirrorStep 0; before that hit the orbit never exceeds 2, since above 2 the next point is 0 and the orbit then stays non-positive, so it is also an orbit of mirrorStep lam. " +
+                        "Proof. This is a composition of the reduction above, from right to left, with the mechanism on the mirror line: for rational x > 0 the point lam x is the image in R of the element lam x of Q(lam), whose sigma-image sigma(lam) x lies outside U by the ray condition, so its orbit never reaches 1 or 2. " +
                         "No case distinction on lam is needed.")),
                     Paragraph(Text(
                         "The ray condition is needed: for lam = 1/2, L = R, sigma the inclusion and U the positive reals, U contains 1 and 2 and is closed under s -> 2 s + 2 and s -> 2 / (s + 1), q = 10 reaches 1 by 10 -> 4 -> 1, and 10 does not satisfy the right-hand side, since 36 (-2)^k = 12 would give 3 (-2)^k = 1. " +
@@ -289,5 +307,5 @@ internal sealed class MirrorConjugateDiscDocument : IScribeDocumentDefinition
                 "Not stated in this module: the computer certificate that |mu| >= 1.19169 implies the one-disc condition for mu = sigma(lam); the location of the roots of the family x^n + 2 x^2 + x - 1, to which the criterion for a conjugate close to 1 applies; " +
                 "a tail lemma reducing TwoDisc to finitely many k; and a criterion for the ray condition of the abstract classification when U is the two-disc set. " +
                 "Classification of the statements: the two-disc criterion is a composition of the mechanism on the mirror line, the invariance and the size bound; the criterion for a conjugate close to 1 is the two-disc criterion with the sufficient condition near 1; " +
-                "the classification for a conjugate in the closed left half-plane is the abstract classification with the invariance of the one-disc set; the face form is that classification with the frozen face_hits_iff_mirror.")))));
+                "the abstract classification is the reduction of the complete classification with the mechanism on the mirror line; the classification for a conjugate in the closed left half-plane is the abstract classification with the invariance of the one-disc set; the face form is that classification with the frozen face_hits_iff_mirror.")))));
 }
