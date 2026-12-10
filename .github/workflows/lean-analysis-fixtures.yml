@@ -1,4 +1,4 @@
-name: Verify the original report-pair program and its forwarded producer status
+name: Exercise both dotnet-test readers after withdrawing the FILEMAP rule
 on: workflow_dispatch
 permissions:
   actions: read
@@ -47,13 +47,17 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Exercise the original runner diagnostics and both FILEMAP entries for the historical playbook and content-check cases through the installed projects
+      - name: Reproduce the frozen checkout and exercise its installed readers
         working-directory: subject
         env:
           GH_TOKEN: ${{ github.token }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         run: |
+          set -euo pipefail
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/project-script-controls.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py filemap
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/project-readers.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
