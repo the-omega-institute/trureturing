@@ -20,30 +20,10 @@ open D5.S3.Quantum.AURICOmega.NativeClock.ReflectionMemoryReturns (weightedBlock
 open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.Odlyzko (batches certified_row_octant signedCount signed_count_replay
   table_row_certified verifiedCounts)
 open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.HardBins (bin)
-open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting (Row)
+open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationCounting (Row address histogram)
 open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.TabulationWindows (ordinateScale)
-open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.ReturnNorm (frobeniusSquared)
-open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.ReturnBlocks (return_identities)
-
-private def counts : Fin 8 → Fin 8 → ℕ :=
-  !![161, 264, 270, 268, 290, 283, 255, 153;
-    242, 331, 374, 379, 362, 361, 331, 247;
-    260, 354, 364, 392, 372, 364, 353, 251;
-    260, 360, 361, 373, 375, 385, 350, 255;
-    255, 350, 385, 375, 373, 361, 360, 260;
-    251, 353, 364, 372, 392, 364, 354, 260;
-    247, 331, 361, 362, 379, 374, 331, 242;
-    153, 255, 283, 290, 268, 270, 264, 161]
-
-open D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.NativeRotations (rotation)
-
-private def axisMajor (j : Fin 9) : Fin 3 := ⟨j.val / 3, by omega⟩
-
-private def axisMinor (j : Fin 9) : Fin 3 := ⟨j.val % 3, by omega⟩
-
-private def jointRotation (p q : Fin 8) : Matrix (Fin 9) (Fin 9) ℚ :=
-  fun i j => rotation p (axisMajor i) (axisMajor j) *
-    rotation q (axisMinor i) (axisMinor j)
+open D5.S3.Quantum.AURICOmega.NativeClock.ReflectionMemoryReturns
+  (counts leftRotation rightRotation jointRotation rotations)
 
 /-- Physical bin counts computed from the exact certified table. -/
 def tableCounts (left right : Fin 8) : ℕ :=
@@ -60,18 +40,116 @@ theorem observed_table_certified (third : Bool) (rows : Array Row) (member : row
     (bin x).val = (clockFloor % 8).toNat ∧ bin (-x) = (bin x).rev :=
   certified_row_octant third rows[i] γ (table_row_certified rows member i index) lower upper
 
-/-- The exact inertia and return calculation uses the histogram produced by
-both physical signs of the ten thousand certified records. -/
+private def pairedCount (h : Fin 8 → Fin 8 → ℕ) (i j : Fin 8) : ℕ :=
+  h i j + h i.rev j.rev
+
+/-- The checked physical counts agree with the fair common reflection of
+the original one-sign finite return protocol. -/
 theorem histogram_from_certified_table (i j : Fin 8) :
-    counts i j = tableCounts i j := by
+    pairedCount counts i j = tableCounts i j := by
   rw [tableCounts, signed_count_replay]
   have same : ∀ ij : Fin 8 × Fin 8,
-      counts ij.1 ij.2 = verifiedCounts[8*ij.1.val+ij.2.val]! := by
+      pairedCount counts ij.1 ij.2 = verifiedCounts[8*ij.1.val+ij.2.val]! := by
     decide +kernel
   exact same (i,j)
 
-private theorem table_eq_counts : tableCounts = counts :=
+private theorem table_eq_counts : tableCounts = pairedCount counts :=
   funext fun i => funext fun j => (histogram_from_certified_table i j).symm
+
+def encloses (row : Row) (γ : ℝ) : Prop :=
+  ((row.1-3 : ℤ) : ℝ) / (ordinateScale : ℝ) ≤ γ ∧
+    γ ≤ ((row.1+3 : ℤ) : ℝ) / (ordinateScale : ℝ)
+
+private noncomputable def physicalAddress (γ : ℝ) : ℕ :=
+  8 * (bin (γ * Real.log 2 / (2*Real.pi))).val +
+    (bin (γ * Real.log 3 / (2*Real.pi))).val
+
+private theorem matched_addresses (rows : Array Row) (witness : rows ∈ batches)
+    (row : Row) (row_mem : row ∈ rows) (γ : ℝ) (hw : encloses row γ) :
+    physicalAddress γ = address row.2.1 row.2.2 ∧
+    physicalAddress (-γ) = 63 - address row.2.1 row.2.2 := by
+  obtain ⟨i,hi,eq⟩ := Array.getElem_of_mem row_mem
+  subst row
+  have left := observed_table_certified false rows witness i hi γ hw.1 hw.2
+  have right := observed_table_certified true rows witness i hi γ hw.1 hw.2
+  simp at left right
+  unfold physicalAddress address
+  have left_rev :
+      bin (-γ * Real.log 2 / (2*Real.pi)) = (bin (γ * Real.log 2 / (2*Real.pi))).rev := by
+    rw [show -γ * Real.log 2 / (2*Real.pi) = -(γ * Real.log 2 / (2*Real.pi)) by ring]
+    exact left.2
+  have right_rev :
+      bin (-γ * Real.log 3 / (2*Real.pi)) = (bin (γ * Real.log 3 / (2*Real.pi))).rev := by
+    rw [show -γ * Real.log 3 / (2*Real.pi) = -(γ * Real.log 3 / (2*Real.pi)) by ring]
+    exact right.2
+  constructor
+  · rw [left.1,right.1]
+    omega
+  · rw [left_rev,right_rev,Fin.val_rev,Fin.val_rev]
+    have lb := (bin (γ*Real.log 2/(2*Real.pi))).isLt
+    have rb := (bin (γ*Real.log 3/(2*Real.pi))).isLt
+    rw [left.1,right.1]
+    rw [left.1] at lb
+    rw [right.1] at rb
+    omega
+
+private noncomputable def physicalBatchHistogram (ordinates : Row → ℝ) (rows : Array Row) :
+    Array ℕ :=
+  rows.foldl (fun counts row =>
+    ((counts.modify (physicalAddress (ordinates row)) (· + 1)).modify
+      (physicalAddress (-ordinates row)) (· + 1))) (Array.replicate 64 0)
+
+private theorem fold_agrees {α β : Type} (xs : List α) (f g : β → α → β) (init : β)
+    (same : ∀ x ∈ xs, ∀ a, f a x = g a x) : xs.foldl f init = xs.foldl g init := by
+  induction xs generalizing init with
+  | nil => rfl
+  | cons x xs ih =>
+    rw [List.foldl_cons, List.foldl_cons, same x (by simp)]
+    exact ih _ (fun y hy => same y (List.mem_cons_of_mem _ hy))
+
+private theorem batch_eq (ordinates : Row → ℝ)
+    (rows : Array Row) (member : rows ∈ batches) (h : ∀ row ∈ rows, encloses row (ordinates row)) :
+    physicalBatchHistogram ordinates rows = histogram rows := by
+  unfold physicalBatchHistogram histogram
+  simp only [← Array.foldl_toList]
+  apply fold_agrees
+  intro row row_mem acc
+  have inside : row ∈ rows := by simpa using row_mem
+  obtain ⟨positive,negative⟩ := matched_addresses rows member row inside (ordinates row) (h row inside)
+  rw [positive,negative]
+
+/-- Every choice of an ordinate inside each certified row produces the same
+reflected physical two-clock histogram, with each occurrence counted. -/
+theorem physical_histogram_matches_certificate (ordinates : Row → ℝ)
+    (inside : ∀ rows ∈ batches, ∀ row ∈ rows, encloses row (ordinates row))
+    (i j : Fin 8) :
+    ((batches.map (physicalBatchHistogram ordinates)).map (fun arr => arr[8*i.val+j.val]!)).sum
+      = tableCounts i j := by
+  have eq : batches.map (physicalBatchHistogram ordinates) = batches.map histogram := by
+    generalize hl : batches = xs at *
+    have agree : ∀ l ∈ xs, physicalBatchHistogram ordinates l = histogram l := by
+      intro rows member
+      have hm : rows ∈ batches := hl ▸ member
+      exact batch_eq ordinates rows hm (inside rows member)
+    clear inside hl
+    induction xs with
+    | nil => rfl
+    | cons first rest ih =>
+      simp only [List.map_cons, List.cons.injEq]
+      exact ⟨agree first (by simp), ih (fun x hx => agree x (List.mem_cons_of_mem _ hx))⟩
+  unfold tableCounts signedCount
+  rw [eq]
+
+/-- The finite experiment counts the positive record and its reflected pair
+for every row, with the clock labels computed from the enclosing ordinates. -/
+noncomputable def physicalCounts (ordinates : Row → ℝ) (i j : Fin 8) : ℕ :=
+  ((batches.map (physicalBatchHistogram ordinates)).map
+    (fun arr => arr[8*i.val+j.val]!)).sum
+
+private theorem physical_eq_table (ordinates : Row → ℝ)
+    (inside : ∀ rows ∈ batches, ∀ row ∈ rows, encloses row (ordinates row)) :
+    physicalCounts ordinates = tableCounts :=
+  funext fun i => funext fun j => physical_histogram_matches_certificate ordinates inside i j
 
 private def left_block : Matrix (Fin 3) (Fin 3) ℚ :=
     !![0, -429/10000, -173/5000;
@@ -96,7 +174,7 @@ private theorem left_symmetric : left_blockᵀ = left_block := by
   fin_cases i <;> fin_cases j <;> decide +kernel
 
 set_option maxHeartbeats 2000000 in
-theorem left_negative_count :
+private theorem left_negative_count :
     negIndex (complexify_hermitian left_symmetric) = 1 := by
   rw [negative_index_of_congruence left_block left_basis left_inverse left_weights left_symmetric]
   · classical
@@ -135,7 +213,7 @@ private theorem right_symmetric : right_blockᵀ = right_block := by
   fin_cases i <;> fin_cases j <;> decide +kernel
 
 set_option maxHeartbeats 2000000 in
-theorem right_negative_count :
+private theorem right_negative_count :
     negIndex (complexify_hermitian right_symmetric) = 1 := by
   rw [negative_index_of_congruence right_block right_basis right_inverse right_weights right_symmetric]
   · classical
@@ -192,7 +270,7 @@ private theorem joint_symmetric : joint_blockᵀ = joint_block := by
   fin_cases i <;> fin_cases j <;> decide +kernel
 
 set_option maxHeartbeats 2000000 in
-theorem joint_negative_count :
+private theorem joint_negative_count :
     negIndex (complexify_hermitian joint_symmetric) = 4 := by
   rw [negative_index_of_congruence joint_block joint_basis joint_inverse joint_weights joint_symmetric]
   · classical
@@ -210,93 +288,123 @@ theorem joint_negative_count :
 
 
 private theorem left_block_matches_histogram :
-    weightedBlock counts (fun p _ => rotation p) = left_block := by
+    weightedBlock (pairedCount counts) leftRotation = left_block := by
   ext i j
   fin_cases i <;> fin_cases j <;> decide +kernel
 
-theorem left_histogram_negative_count :
-    ∃ h : (complexify (weightedBlock tableCounts (fun p _ => rotation p))).IsHermitian, negIndex h = 1 := by
-  rw [table_eq_counts, left_block_matches_histogram]
+theorem left_histogram_negative_count (ordinates : Row → ℝ)
+    (inside : ∀ rows ∈ batches, ∀ row ∈ rows, encloses row (ordinates row)) :
+    ∃ h : (complexify (weightedBlock (physicalCounts ordinates) leftRotation)).IsHermitian, negIndex h = 1 := by
+  rw [physical_eq_table ordinates inside, table_eq_counts, left_block_matches_histogram]
   exact ⟨complexify_hermitian left_symmetric, left_negative_count⟩
 
 
 private theorem right_block_matches_histogram :
-    weightedBlock counts (fun _ q => rotation q) = right_block := by
+    weightedBlock (pairedCount counts) rightRotation = right_block := by
   ext i j
   fin_cases i <;> fin_cases j <;> decide +kernel
 
-theorem right_histogram_negative_count :
-    ∃ h : (complexify (weightedBlock tableCounts (fun _ q => rotation q))).IsHermitian, negIndex h = 1 := by
-  rw [table_eq_counts, right_block_matches_histogram]
+theorem right_histogram_negative_count (ordinates : Row → ℝ)
+    (inside : ∀ rows ∈ batches, ∀ row ∈ rows, encloses row (ordinates row)) :
+    ∃ h : (complexify (weightedBlock (physicalCounts ordinates) rightRotation)).IsHermitian, negIndex h = 1 := by
+  rw [physical_eq_table ordinates inside, table_eq_counts, right_block_matches_histogram]
   exact ⟨complexify_hermitian right_symmetric, right_negative_count⟩
 
 
 private theorem joint_block_matches_histogram :
-    weightedBlock counts (jointRotation) = joint_block := by
+    weightedBlock (pairedCount counts) jointRotation = joint_block := by
   ext i j
   fin_cases i <;> fin_cases j <;> decide +kernel
 
-theorem joint_histogram_negative_count :
-    ∃ h : (complexify (weightedBlock tableCounts (jointRotation))).IsHermitian, negIndex h = 4 := by
-  rw [table_eq_counts, joint_block_matches_histogram]
+theorem joint_histogram_negative_count (ordinates : Row → ℝ)
+    (inside : ∀ rows ∈ batches, ∀ row ∈ rows, encloses row (ordinates row)) :
+    ∃ h : (complexify (weightedBlock (physicalCounts ordinates) (jointRotation))).IsHermitian, negIndex h = 4 := by
+  rw [physical_eq_table ordinates inside, table_eq_counts, joint_block_matches_histogram]
   exact ⟨complexify_hermitian joint_symmetric, joint_negative_count⟩
 
 
-noncomputable def realBlock {n : Type} (A : Matrix n n ℚ) : Matrix n n ℝ :=
-  A.map (Rat.castHom ℝ)
+private theorem paired_mean {n : Type} (h : Fin 8 → Fin 8 → ℕ)
+    (rot : Fin 8 → Fin 8 → Matrix n n ℚ)
+    (reflection : ∀ i j, rot i.rev j.rev = (rot i j)ᵀ) :
+    ReflectionMemoryReturns.positiveMean (pairedCount h) rot =
+      ReflectionMemoryReturns.oneStep (ReflectionMemoryReturns.positiveMean h rot) := by
+  ext u v
+  let pairs : Equiv.Perm (Fin 8 × Fin 8) := Equiv.prodCongr Fin.revPerm Fin.revPerm
+  have change_sum (f : Fin 8 → Fin 8 → ℝ) :
+      (∑ i : Fin 8, ∑ j : Fin 8, f i.rev j.rev) = ∑ i, ∑ j, f i j := by
+    have h := Equiv.sum_comp pairs (fun ij : Fin 8 × Fin 8 => f ij.1 ij.2)
+    simpa only [Fintype.sum_prod_type, pairs, Equiv.prodCongr_apply, Prod.map, Fin.revPerm_apply] using h
+  have counts : (∑ i : Fin 8, ∑ j : Fin 8, (h i.rev j.rev : ℝ)) = ∑ i, ∑ j, (h i j : ℝ) :=
+    change_sum (fun i j => (h i j : ℝ))
+  have numerator :
+      (∑ i : Fin 8, ∑ j : Fin 8, (h i.rev j.rev : ℝ) * (rot i j u v : ℝ)) =
+        ∑ i, ∑ j, (h i j : ℝ) * (rot i j v u : ℝ) := by
+    have reindex := change_sum (fun i j => (h i j : ℝ) * (rot i.rev j.rev u v : ℝ))
+    simpa only [Fin.rev_rev, reflection, Matrix.transpose_apply] using reindex
+  simp only [ReflectionMemoryReturns.positiveMean, pairedCount, Nat.cast_add, add_mul,
+    Finset.sum_add_distrib, counts, numerator, ReflectionMemoryReturns.oneStep,
+    Matrix.smul_apply, Matrix.add_apply, Matrix.transpose_apply, smul_eq_mul]
+  ring
 
-private theorem norm_cast {n : Type} [Fintype n] (M : Matrix n n ℚ) :
-    frobeniusSquared (realBlock M) = ((∑ i, ∑ j, M i j^2 : ℚ) : ℝ) := by
-  simp only [frobeniusSquared, realBlock, Matrix.map_apply,
-    Rat.cast_sum, Rat.cast_pow]
-  rfl
+private theorem rotation_reflect (i : Fin 8) : rotations i.rev = (rotations i)ᵀ := by
+  ext j k
+  fin_cases i <;> fin_cases j <;> fin_cases k <;> decide +kernel
 
-private theorem symm_cast {n : Type} (M : Matrix n n ℚ) (h : Mᵀ = M) :
-    (realBlock M)ᵀ = realBlock M := by
-  ext i j
-  change ((M j i : ℚ) : ℝ) = (M i j : ℝ)
-  exact congrArg (Rat.cast : ℚ → ℝ) (congrFun (congrFun h i) j)
+private theorem left_reflect (i j : Fin 8) : leftRotation i.rev j.rev = (leftRotation i j)ᵀ := by
+  ext u v
+  simp [leftRotation, rotation_reflect, Matrix.transpose_apply]
 
-private theorem trace_cast {n : Type} [Fintype n] (M : Matrix n n ℚ) :
-    (realBlock M).trace = (M.trace : ℝ) := by
-  simp only [realBlock, Matrix.trace, Matrix.diag_apply, Matrix.map_apply, Rat.cast_sum]
-  rfl
+private theorem right_reflect (i j : Fin 8) : rightRotation i.rev j.rev = (rightRotation i j)ᵀ := by
+  ext u v
+  simp [rightRotation, rotation_reflect, Matrix.transpose_apply]
 
-private theorem left_trace_zero : left_block.trace = 0 := by decide +kernel
+private theorem joint_reflect (i j : Fin 8) : jointRotation i.rev j.rev = (jointRotation i j)ᵀ := by
+  ext u v
+  simp [jointRotation, rotation_reflect, Matrix.transpose_apply]
 
-private theorem right_trace_zero : right_block.trace = 0 := by decide +kernel
+private theorem independent_steps {n : Type} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℝ) :
+    ReflectionMemoryReturns.twoStep 0 A =
+      ReflectionMemoryReturns.oneStep A * ReflectionMemoryReturns.oneStep A := by
+  let S := ReflectionMemoryReturns.oneStep A
+  let D := (1/2 : ℝ) • (A - Aᵀ)
+  have plus : S + D = A := by unfold S D ReflectionMemoryReturns.oneStep; module
+  have minus : S - D = Aᵀ := by unfold S D ReflectionMemoryReturns.oneStep; module
+  simpa [ReflectionMemoryReturns.twoStep, plus, minus] using
+    (ReflectionMemoryReturns.reflected_means S D 0).2
 
-private theorem joint_trace_zero : joint_block.trace = 0 := by decide +kernel
+private theorem paired_once {n : Type} (A : Matrix n n ℝ) :
+    ReflectionMemoryReturns.oneStep (ReflectionMemoryReturns.oneStep A) =
+      ReflectionMemoryReturns.oneStep A := by
+  simp only [ReflectionMemoryReturns.oneStep, Matrix.transpose_smul, Matrix.transpose_add,
+    Matrix.transpose_transpose]
+  module
 
-private theorem left_norm : (∑ i, ∑ j, left_block i j^2) = (208663/25000000 : ℚ) := by
-  decide +kernel
-
-private theorem right_norm : (∑ i, ∑ j, right_block i j^2) = (62521/5000000 : ℚ) := by
-  decide +kernel
-
-private theorem joint_norm : (∑ i, ∑ j, joint_block i j^2) = (341/5000000 : ℚ) := by
-  decide +kernel
-
-/-- The two physical measurements on the signed finite sample have the checked rational
-two-step return advantages over their one-step baselines. -/
-theorem finite_return_values :
-    let L := realBlock (weightedBlock tableCounts (fun p _ => rotation p))
-    let R := realBlock (weightedBlock tableCounts (fun _ q => rotation q))
-    let K := realBlock (weightedBlock tableCounts jointRotation)
-    let bell := D5.S3.Quantum.AURICOmega.NativeClock.ReflectionMemoryReturns.bellReturn 16
-    bell L R K = 1/16 ∧ 1/4 + K.trace/12 = (1/4 : ℝ) ∧
-    bell (L*L) (R*R) (K*K) - bell L R K = 522973/400000000 ∧
-    (1/4 + (K*K).trace/12) - (1/4 + K.trace/12) = 341/60000000 := by
+/-- The checked physical histogram instantiates the existing return
+protocol for the same row enclosures and independent reflected draws. -/
+theorem finite_return_values (ordinates : Row → ℝ)
+    (inside : ∀ rows ∈ batches, ∀ row ∈ rows, encloses row (ordinates row)) :
+    let h := physicalCounts ordinates
+    let bellOne := ReflectionMemoryReturns.bellReturnOneFor h
+    let bellTwo := ReflectionMemoryReturns.bellReturnTwoFor h 0
+    let rayOne := ReflectionMemoryReturns.rayReturnOneFor h
+    let rayTwo := ReflectionMemoryReturns.rayReturnTwoFor h 0
+    bellTwo - bellOne = 522973/400000000 ∧
+      (∑ i, (rayTwo i - rayOne i))/12 = 341/60000000 := by
+  have known := (physical_eq_table ordinates inside).trans table_eq_counts
+  have L := paired_mean counts leftRotation left_reflect
+  have R := paired_mean counts rightRotation right_reflect
+  have K := paired_mean counts jointRotation joint_reflect
+  have bell := ReflectionMemoryReturns.bell_difference 0
+  have ray := ReflectionMemoryReturns.ray_mean_difference 0
   dsimp only
-  rw [table_eq_counts, left_block_matches_histogram, right_block_matches_histogram,
-    joint_block_matches_histogram]
-  have ht := return_identities (realBlock left_block)
-    (realBlock right_block) (realBlock joint_block)
-    (symm_cast _ left_symmetric) (symm_cast _ right_symmetric) (symm_cast _ joint_symmetric)
-    (by rw [trace_cast, left_trace_zero]; simp)
-    (by rw [trace_cast, right_trace_zero]; simp)
-    (by rw [trace_cast, joint_trace_zero]; simp)
-  norm_num [norm_cast, left_norm, right_norm, joint_norm] at ht ⊢
-  exact ht
+  rw [known]
+  simp only [ReflectionMemoryReturns.bellDifference, ReflectionMemoryReturns.bellReturnOne,
+    ReflectionMemoryReturns.bellReturnTwo, ReflectionMemoryReturns.rayMeanDifference,
+    ReflectionMemoryReturns.rayReturnOne, ReflectionMemoryReturns.rayReturnTwo,
+    ReflectionMemoryReturns.bellReturnOneFor, ReflectionMemoryReturns.bellReturnTwoFor,
+    ReflectionMemoryReturns.rayReturnOneFor, ReflectionMemoryReturns.rayReturnTwoFor,
+    L, R, K, independent_steps, paired_once] at bell ray ⊢
+  exact ⟨by linarith [bell], by linarith [ray]⟩
 
 end D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns

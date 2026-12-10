@@ -23,11 +23,11 @@ internal sealed class PairedOrdinateFiniteReturnsDocument : IScribeDocumentDefin
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("certified-signed-histogram"),
-                DeclarationHandle.Create(Owner + ".histogram_from_certified_table"),
+                DeclarationHandle.Create(Owner + ".physical_histogram_matches_certificate"),
                 H("Certified signed octant histogram"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("The exact rotation calculation consumes the histogram obtained by taking both common reflection signs of the first 10,000 source records."))),
+                Blocks(Paragraph(Text("The signed histogram computed from any choices of ordinates inside the certified enclosures agrees with the certificate, counting both common reflection signs of the first 10,000 records."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("left-rotation-inertia"),
@@ -59,6 +59,6 @@ internal sealed class PairedOrdinateFiniteReturnsDocument : IScribeDocumentDefin
                 H("Exact finite return differences"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("The Bell return increases by 522973/400000000. The averaged real-ray return increases by 341/60000000."))),
+                Blocks(Paragraph(Text("The physical histogram instantiates the same frozen return functions as the positive-record protocol with common reflection. The Bell return increases by 522973/400000000. The averaged real-ray return increases by 341/60000000."))),
                 DescribeRole.Theorem))));
 }

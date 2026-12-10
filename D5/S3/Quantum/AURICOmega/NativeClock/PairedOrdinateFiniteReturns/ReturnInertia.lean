@@ -15,64 +15,6 @@ import Mathlib.Tactic
 
 /-! Quadratic return identities and rational inertia under invertible Hermitian congruence. -/
 
-namespace D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.NativeRotations
-
-open Matrix
-
-private def trigramSign (j : Fin 8) (place : ℕ) : ℚ :=
-  if j.val / place % 2 = 0 then -1 else 1
-
-def rotation (j : Fin 8) : Matrix (Fin 3) (Fin 3) ℚ :=
-  let x := trigramSign j 4
-  let y := trigramSign j 2
-  let z := trigramSign j 1
-  !![0, (x*y-z)/2, (x*z+y)/2;
-     (y*x+z)/2, 0, (y*z-x)/2;
-     (z*x-y)/2, (z*y+x)/2, 0]
-
-end D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.NativeRotations
-
-
-namespace D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.ReturnNorm
-
-open Matrix
-open scoped BigOperators
-
-noncomputable def frobeniusSquared {n : Type} [Fintype n] (A : Matrix n n ℝ) : ℝ :=
-  ∑ i, ∑ j, A i j ^ 2
-
-end D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.ReturnNorm
-
-
-namespace D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.ReturnBlocks
-
-open Matrix D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.ReturnNorm
-open scoped BigOperators
-open D5.S3.Quantum.AURICOmega.NativeClock.ReflectionMemoryReturns
-
-theorem trace_square_eq {n : Type} [Fintype n] {A : Matrix n n ℝ}
-    (symmetric : Aᵀ = A) : trace (A * A) = frobeniusSquared A := by
-  unfold trace frobeniusSquared
-  simp only [diag_apply, mul_apply, pow_two]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [show A j i = A i j from congrFun (congrFun symmetric i) j]
-
-/-- At zero sign correlation the independent second step squares the paired channel blocks. -/
-theorem return_identities {l r k : Type} [Fintype l] [Fintype r] [Fintype k]
-    (L : Matrix l l ℝ) (R : Matrix r r ℝ) (K : Matrix k k ℝ)
-    (lSymm : Lᵀ = L) (rSymm : Rᵀ = R) (kSymm : Kᵀ = K)
-    (lTrace : trace L = 0) (rTrace : trace R = 0) (kTrace : trace K = 0) :
-    bellReturn 16 L R K = 1/16 ∧ 1/4 + trace K/12 = 1/4 ∧
-    bellReturn 16 (L*L) (R*R) (K*K) - bellReturn 16 L R K =
-      (frobeniusSquared L + frobeniusSquared R + frobeniusSquared K)/16 ∧
-    (1/4 + trace (K*K)/12) - (1/4 + trace K/12) = frobeniusSquared K/12 := by
-  simp [bellReturn, lTrace, rTrace, kTrace, trace_square_eq lSymm, trace_square_eq rSymm,
-    trace_square_eq kSymm]
-  ring
-
-end D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.ReturnBlocks
-
-
 namespace D5.S3.Quantum.AURICOmega.NativeClock.PairedOrdinateFiniteReturns.InertiaCore
 
 open Matrix RHLinalg
