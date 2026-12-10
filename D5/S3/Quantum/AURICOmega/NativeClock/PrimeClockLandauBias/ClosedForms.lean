@@ -69,36 +69,6 @@ theorem arctan_rational_bracket (x : ℝ) (xl xu lo hi : ℚ) (k : ℕ)
   exact ⟨leftR.trans (low.trans (Real.arctan_mono xlx)),
     (Real.arctan_mono xxu).trans (high.trans rightR)⟩
 
-private def atanhPrefixQ (t : ℚ) (K : ℕ) : ℚ :=
-  2 * ∑ j ∈ Finset.range K, t ^ (2*j+1) / (2*j+1 : ℕ)
-
-private theorem cast_atanhPrefixQ (t : ℚ) (K : ℕ) :
-    (atanhPrefixQ t K : ℝ) = atanhPartial (t : ℝ) K := by
-  unfold atanhPrefixQ atanhPartial
-  push_cast
-  rfl
-
-/-- The exact atanh rational computation encloses a logarithm for arguments from one to two. -/
-theorem log_rational_bracket (y lo hi : ℚ) (K : ℕ)
-    (hy1 : 1 ≤ y) (hy2 : y < 2)
-    (left : lo ≤ atanhPrefixQ ((y-1)/(y+1)) K)
-    (right : atanhPrefixQ ((y-1)/(y+1)) K +
-      2 * ((y-1)/(y+1))^(2*K+1) / ((2*K+1 : ℕ)*(1-((y-1)/(y+1))^2)) ≤ hi) :
-    (lo : ℝ) ≤ Real.log (y : ℝ) ∧ Real.log (y : ℝ) ≤ (hi : ℝ) := by
-  have h1 : (1 : ℝ) ≤ (y : ℝ) := by exact_mod_cast hy1
-  have h2 : (y : ℝ) < 2 := by exact_mod_cast hy2
-  have h := log_expansion_remainder_bound h1 h2 K
-  have leftR : (lo : ℝ) ≤ (atanhPrefixQ ((y-1)/(y+1)) K : ℝ) := by exact_mod_cast left
-  have rightR := (show ((atanhPrefixQ ((y-1)/(y+1)) K +
-      2 * ((y-1)/(y+1))^(2*K+1) / ((2*K+1 : ℕ)*(1-((y-1)/(y+1))^2))) : ℝ) ≤ (hi : ℝ)
-        by exact_mod_cast right)
-  push_cast at leftR rightR
-  rw [cast_atanhPrefixQ] at leftR rightR
-  push_cast at leftR rightR
-  unfold logRemainder at h
-  simp only [atanhParameter] at h
-  constructor <;> linarith [h.1, h.2]
-
 end D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.NumericalPrimitives
 
 namespace D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.MarginalIntervals
@@ -184,13 +154,6 @@ noncomputable def biasSums (p : ℝ) : ℝ × ℝ × ℝ :=
   let F₃ := angleEnd p (3*Real.pi/8)
   (2*F₂-1/2, 2*(F₁+F₃-F₂)-1/2, 2*(F₁-F₃)+1/2)
 
-noncomputable def coefficientAtPrime (p : ℝ) : ℝ :=
-  let f := biasSums p
-  (Real.log p / Real.pi)^2 * (f.1^2 + f.2.1^2 + f.2.2^2)
-
-noncomputable def quadraticLandauCoefficient : ℝ :=
-  (coefficientAtPrime 2 + coefficientAtPrime 3)/32
-
 private lemma pi_bounds :
     Enclosed Real.pi (314159265358979323846 / 10^20) (314159265358979323847 / 10^20) := by
   constructor
@@ -202,33 +165,11 @@ private theorem enclosed_zero : Enclosed (0 : ℝ) (0) (0) := by norm_num [Enclo
 private theorem enclosed_one : Enclosed (1 : ℝ) (1) (1) := by norm_num [Enclosed]
 private theorem enclosed_half : Enclosed (1/2 : ℝ) (1/2) (1/2) := by norm_num [Enclosed]
 private theorem enclosed_two : Enclosed (2 : ℝ) (2) (2) := by norm_num [Enclosed]
-private theorem enclosed_32 : Enclosed (32 : ℝ) (32) (32) := by norm_num [Enclosed]
-
 private theorem root_2 : Enclosed (Real.sqrt 2) (1767766952966368811/1250000000000000000) (141421356237309504881/100000000000000000000) := by
   exact enclosed_sqrt 2 _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
 private theorem root_3 : Enclosed (Real.sqrt 3) (21650635094610966169/12500000000000000000) (173205080756887729353/100000000000000000000) := by
   exact enclosed_sqrt 3 _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-
-private theorem log_a : Enclosed (Real.log (3/2)) (40546510810816438197/100000000000000000000) (20273255405408219099/50000000000000000000) := by
-  rw [show (3/2:ℝ) = ((3/2:ℚ) : ℝ) by norm_num]
-  exact log_rational_bracket (3/2) _ _ 24 (by norm_num) (by norm_num)
-      (by decide +kernel) (by decide +kernel)
-
-private theorem log_b : Enclosed (Real.log (4/3)) (28768207245178092743/100000000000000000000) (3596025905647261593/12500000000000000000) := by
-  rw [show (4/3:ℝ) = ((4/3:ℚ) : ℝ) by norm_num]
-  exact log_rational_bracket (4/3) _ _ 24 (by norm_num) (by norm_num)
-      (by decide +kernel) (by decide +kernel)
-
-private theorem log_2 : Enclosed (Real.log 2) (3465735902799726547/5000000000000000000) (34657359027997265471/50000000000000000000) := by
-  rw [show (2:ℝ) = (3/2)*(4/3) by norm_num, Real.log_mul (by norm_num) (by norm_num)]
-  exact enclosed_widen (enclosed_add log_a log_b)
-    (by norm_num) (by norm_num)
-
-private theorem log_3 : Enclosed (Real.log 3) (109861228866810969137/100000000000000000000) (5493061443340548457/5000000000000000000) := by
-  rw [show (3:ℝ) = 2*(3/2) by norm_num, Real.log_mul (by norm_num) (by norm_num)]
-  exact enclosed_widen (enclosed_add log_2 log_a)
-    (by norm_num) (by norm_num)
 
 private theorem q_2_0 : Enclosed (((Real.sqrt 2-1)/(Real.sqrt 2+1))/(Real.sqrt 2 - 1)) (41421356237309504879/100000000000000000000) (20710678118654752441/50000000000000000000) := by
   exact enclosed_widen
@@ -287,22 +228,12 @@ private theorem term_2_0 : Enclosed ((biasSums 2).1) (123095941734077468209/3141
   exact enclosed_widen (enclosed_sub (enclosed_mul (enclosed_two) angle_2_1 (by norm_num) (by norm_num)) (enclosed_half))
     (by norm_num) (by norm_num)
 
-private theorem square_2_0 : Enclosed ((biasSums 2).1^2) (7676402343809709313/50000000000000000000) (3838201171904854657/25000000000000000000) := by
-  rw [pow_two]
-  exact enclosed_widen (enclosed_mul term_2_0 term_2_0 (by norm_num) (by norm_num))
-    (by norm_num) (by norm_num)
-
 private theorem term_2_1 : Enclosed ((biasSums 2).2.1) (30892474941215977575394781813051120143693/98696044010893586188492980594290323555562) (30892474941215977581176361802258321389883/98696044010893586188492980594290323555562) := by
   unfold biasSums
   dsimp only
   exact enclosed_widen (enclosed_sub
     (enclosed_mul (enclosed_two) (enclosed_sub (enclosed_add angle_2_0 angle_2_2) angle_2_1)
       (by norm_num) (by norm_num)) enclosed_half) (by norm_num) (by norm_num)
-
-private theorem square_2_1 : Enclosed ((biasSums 2).2.1^2) (489864445845473199/5000000000000000000) (1959457783381892797/20000000000000000000) := by
-  rw [pow_two]
-  exact enclosed_widen (enclosed_mul term_2_1 term_2_1 (by norm_num) (by norm_num))
-    (by norm_num) (by norm_num)
 
 private theorem term_2_2 : Enclosed ((biasSums 2).2.2) (29131838445828107809471854742028309592767/98696044010893586188492980594290323555562) (29131838445828107813334495448136222702167/98696044010893586188492980594290323555562) := by
   unfold biasSums
@@ -314,23 +245,6 @@ private theorem term_2_2 : Enclosed ((biasSums 2).2.2) (291318384458281078094718
   exact enclosed_widen (enclosed_sub enclosed_half
     (enclosed_mul enclosed_two (enclosed_sub angle_2_2 angle_2_0)
       (by norm_num) (by norm_num)))
-    (by norm_num) (by norm_num)
-
-private theorem square_2_2 : Enclosed ((biasSums 2).2.2^2) (8712369679515711943/100000000000000000000) (8712369679515711947/100000000000000000000) := by
-  rw [pow_two]
-  exact enclosed_widen (enclosed_mul term_2_2 term_2_2 (by norm_num) (by norm_num))
-    (by norm_num) (by norm_num)
-
-private theorem coefficient_2 : Enclosed (coefficientAtPrime 2) (1648427017167773627/100000000000000000000) (412106754291943407/25000000000000000000) := by
-  unfold coefficientAtPrime
-  rw [pow_two]
-  exact enclosed_widen
-    (enclosed_mul
-      (enclosed_mul (enclosed_div log_2 pi_bounds (by norm_num) (by norm_num))
-        (enclosed_div log_2 pi_bounds (by norm_num) (by norm_num))
-        (by norm_num) (by norm_num))
-      (enclosed_add (enclosed_add square_2_0 square_2_1) square_2_2)
-      (by norm_num) (by norm_num))
     (by norm_num) (by norm_num)
 
 private theorem q_3_0 : Enclosed (((Real.sqrt 3-1)/(Real.sqrt 3+1))/(Real.sqrt 2 - 1)) (12937731487882694117/20000000000000000000) (64688657439413470589/100000000000000000000) := by
@@ -390,22 +304,12 @@ private theorem term_3_0 : Enclosed ((biasSums 3).1) (104719755119659774613/3141
   exact enclosed_widen (enclosed_sub (enclosed_mul (enclosed_two) angle_3_1 (by norm_num) (by norm_num)) (enclosed_half))
     (by norm_num) (by norm_num)
 
-private theorem square_3_0 : Enclosed ((biasSums 3).1^2) (1111111111111111111/10000000000000000000) (1388888888888888889/12500000000000000000) := by
-  rw [pow_two]
-  exact enclosed_widen (enclosed_mul term_3_0 term_3_0 (by norm_num) (by norm_num))
-    (by norm_num) (by norm_num)
-
 private theorem term_3_1 : Enclosed ((biasSums 3).2.1) (22775186315452451442823017415754919426611/98696044010893586188492980594290323555562) (22775186315452451448038869379658875078239/98696044010893586188492980594290323555562) := by
   unfold biasSums
   dsimp only
   exact enclosed_widen (enclosed_sub
     (enclosed_mul (enclosed_two) (enclosed_sub (enclosed_add angle_3_0 angle_3_2) angle_3_1)
       (by norm_num) (by norm_num)) enclosed_half) (by norm_num) (by norm_num)
-
-private theorem square_3_1 : Enclosed ((biasSums 3).2.1^2) (5325058536091951031/100000000000000000000) (2662529268045975517/50000000000000000000) := by
-  rw [pow_two]
-  exact enclosed_widen (enclosed_mul term_3_1 term_3_1 (by norm_num) (by norm_num))
-    (by norm_num) (by norm_num)
 
 private theorem term_3_2 : Enclosed ((biasSums 3).2.2) (20216183559618685281282586771307515550653/98696044010893586188492980594290323555562) (20216183559618685284561123265497765371895/98696044010893586188492980594290323555562) := by
   unfold biasSums
@@ -419,23 +323,6 @@ private theorem term_3_2 : Enclosed ((biasSums 3).2.2) (202161835596186852812825
       (by norm_num) (by norm_num)))
     (by norm_num) (by norm_num)
 
-private theorem square_3_2 : Enclosed ((biasSums 3).2.2^2) (4195646149429057109/100000000000000000000) (524455768678632139/12500000000000000000) := by
-  rw [pow_two]
-  exact enclosed_widen (enclosed_mul term_3_2 term_3_2 (by norm_num) (by norm_num))
-    (by norm_num) (by norm_num)
-
-private theorem coefficient_3 : Enclosed (coefficientAtPrime 3) (126152719113408631/5000000000000000000) (2523054382268172623/100000000000000000000) := by
-  unfold coefficientAtPrime
-  rw [pow_two]
-  exact enclosed_widen
-    (enclosed_mul
-      (enclosed_mul (enclosed_div log_3 pi_bounds (by norm_num) (by norm_num))
-        (enclosed_div log_3 pi_bounds (by norm_num) (by norm_num))
-        (by norm_num) (by norm_num))
-      (enclosed_add (enclosed_add square_3_0 square_3_1) square_3_2)
-      (by norm_num) (by norm_num))
-    (by norm_num) (by norm_num)
-
 /-- Each of the three even-mask Poisson means is strictly positive on both clocks. -/
 theorem positive_even_biasSums :
     (0 < (biasSums 2).1 ∧ 0 < (biasSums 2).2.1 ∧ 0 < (biasSums 2).2.2) ∧
@@ -444,16 +331,6 @@ theorem positive_even_biasSums :
     lt_of_lt_of_le (by norm_num) term_2_1.1, lt_of_lt_of_le (by norm_num) term_2_2.1⟩,
     ⟨lt_of_lt_of_le (by norm_num) term_3_0.1,
     lt_of_lt_of_le (by norm_num) term_3_1.1, lt_of_lt_of_le (by norm_num) term_3_2.1⟩⟩
-
-theorem quadratic_landau_coefficient_interval :
-    0.00130358793732373 < quadraticLandauCoefficient ∧
-      quadraticLandauCoefficient < 0.00130358793732374 := by
-  have h := enclosed_div (enclosed_add coefficient_2 coefficient_3) (enclosed_32)
-    (by norm_num) (by norm_num)
-  obtain ⟨hl,hr⟩ := h
-  unfold quadraticLandauCoefficient
-  norm_num at hl hr ⊢
-  constructor <;> linarith
 
 end D5.S3.Quantum.AURICOmega.NativeClock.PrimeClockLandauBias.MarginalNumerics
 

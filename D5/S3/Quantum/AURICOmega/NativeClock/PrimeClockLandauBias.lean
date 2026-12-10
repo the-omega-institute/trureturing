@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.twoClock_classification; instance=D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.jointAverage; result=D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias.twoClock_classification
+   utility: none
    digest: Actual fixed-base Landau limits for the six visible signed octant biases. -/
 
 import Mathlib.Algebra.IsPrimePow
