@@ -1,7 +1,7 @@
-/- GID: D5 / S1 / FixedPoints / OddCyclicFiniteChains
+/- GID: D5/S1/FixedPoints/OddCyclicFiniteChains
    generality: G
-   mirror - B: D5 / B / S1 / FixedPoints / OddCyclicFiniteChains
-   mirror - E: none(waiver:evidence - not - specified - by - formal - manifest)
+   mirror-B: D5/B/S1/FixedPoints/OddCyclicFiniteChains
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Periodic ranks and transient bounds for cyclic chains with one reversing seam. -/

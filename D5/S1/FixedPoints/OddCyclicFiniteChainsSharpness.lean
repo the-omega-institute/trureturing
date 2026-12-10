@@ -1,10 +1,10 @@
-/- GID: D5 / S1 / FixedPoints / OddCyclicFiniteChainsSharpness
+/- GID: D5/S1/FixedPoints/OddCyclicFiniteChainsSharpness
    generality: G
-   mirror - B: D5 / B / S1 / FixedPoints / OddCyclicFiniteChainsSharpness
-   mirror - E: none(waiver:evidence - not - specified - by - formal - manifest)
+   mirror-B: D5/B/S1/FixedPoints/OddCyclicFiniteChainsSharpness
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Sharp first - periodic time for every feasible odd - cycle periodic alphabet size. -/
+   digest: Sharp first periodic time for every feasible odd-cycle periodic alphabet size. -/
 
 import D5.S1.FixedPoints.OddCyclicFiniteChains
 
