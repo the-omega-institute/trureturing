@@ -8,10 +8,11 @@ import Mathlib.Tactic.NormNum
 
 /-! Source-realized audits of the face residue module. The registrations at residue `2` read the
 coordinate sum that the statement constrains: the residue sum `φ x + φ y + φ z` of the ring-valued
-statements, and the integer sum `x + y + z` of the integer form, with the last coordinate as the
-state. The registrations at residue `-1` read the residue `φ θ` of the multiplier, with `θ` as the
-state, in the ring-valued statements, and one difference of coordinates, with the last coordinate
-as the state, in the integer forms. -/
+statements, and the value `(x + y + z)(2)` of the polynomial coordinates in the integer form, with
+the last coordinate as the state. The registrations at residue `-1` read the residue `φ θ` of the
+multiplier, with `θ` as the state, in the ring-valued statements, and the value at `-1` of one
+difference of polynomial coordinates, with the last coordinate as the state, in the integer
+forms. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -269,53 +270,58 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Centre
 
-/-! ### The integer form -/
+/-! ### The integer forms -/
 
-namespace Terminal
+/-- Parameters: the first two coordinates, as integer polynomials. State: the third. -/
+abbrev polyFamily : Signature :=
+  Reg.Support.UniverseSingleReadout.signature (Σ _ : ℤ[X], ℤ[X]) (fun _ => ℤ[X]) (fun _ => ℤ)
 
-/-- Parameters: the first two integer coordinates. State: the third. Observation: the coordinate
-sum `x + y + z`. -/
-abbrev family : Signature :=
-  Reg.Support.UniverseSingleReadout.signature (Σ _ : ℤ, ℤ) (fun _ => ℤ) (fun _ => ℤ)
-
-def actual : Realization family :=
-  realize family (fun _ p z => p.1 + p.2 + z) (fun e => nomatch e)
-
-private def rejected : Realization family :=
-  realize family (fun _ _ _ => 0) (fun e => nomatch e)
-
-abbrev arena : Arena where
-  signature := family
-  Law r := ∀ {θ : ℝ} {m : ℕ}, Odd m → (∀ g : ℤ[X], aeval θ g = 0 → (m : ℤ) ∣ g.eval 2) →
-    ∀ {x y z : ℤ}, (m : ℤ) ∣ r.readout () ⟨x, y⟩ z →
-    ¬ ((m : ℤ) ∣ x - y ∧ (m : ℤ) ∣ y - z) → ∀ (n : ℕ),
-    ¬ IsVertex ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))) ∧
-      ¬ IsCentre ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ)))
-
-/-- Every integer polynomial vanishing at `2` vanishes at `2` over the integers. -/
-private theorem dvd_eval_two (g : ℤ[X]) (hg : aeval (2 : ℝ) g = 0) : ((5 : ℕ) : ℤ) ∣ g.eval 2 := by
-  have h : ((g.eval 2 : ℤ) : ℝ) = 0 := by
-    have h1 := Polynomial.eval₂_at_apply (p := g) (algebraMap ℤ ℝ) (2 : ℤ)
-    have h2 : aeval (2 : ℝ) g = eval₂ (algebraMap ℤ ℝ) ((algebraMap ℤ ℝ) 2) g := by
+/-- Factor theorem at an integer `a`: if `m = a - c`, then `m` divides `g(c)` for every integer
+polynomial `g` vanishing at `a`. -/
+private theorem dvd_eval_of_aeval_int (a c : ℤ) (m : ℕ) (hm : (m : ℤ) = a - c) (g : ℤ[X])
+    (hg : aeval (a : ℝ) g = 0) : (m : ℤ) ∣ g.eval c := by
+  have h : ((g.eval a : ℤ) : ℝ) = 0 := by
+    have h1 := Polynomial.eval₂_at_apply (p := g) (algebraMap ℤ ℝ) a
+    have h2 : aeval (a : ℝ) g = eval₂ (algebraMap ℤ ℝ) ((algebraMap ℤ ℝ) a) g := by
       rw [aeval_def]; simp
     rw [h2, h1] at hg
     simpa using hg
-  have : g.eval 2 = 0 := by exact_mod_cast h
-  rw [this]; exact dvd_zero _
+  have h4 : g.eval a = 0 := by exact_mod_cast h
+  obtain ⟨q, rfl⟩ := (dvd_iff_isRoot (a := a) (p := g)).2 h4
+  rw [hm, ← neg_sub, neg_dvd]
+  exact ⟨q.eval c, by simp only [eval_mul, eval_sub, eval_X, eval_C]⟩
+
+namespace Terminal
+
+/-- Observation: the value `(x + y + z)(2)` of the coordinate sum at `2`. -/
+def actual : Realization polyFamily :=
+  realize polyFamily (fun _ p z => (p.1 + p.2 + z).eval 2) (fun e => nomatch e)
+
+private def rejected : Realization polyFamily :=
+  realize polyFamily (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := polyFamily
+  Law r := ∀ {θ : ℝ} {m : ℕ}, Odd m ∨ m = 0 →
+    (∀ g : ℤ[X], aeval θ g = 0 → (m : ℤ) ∣ g.eval 2) →
+    ∀ {x y z : ℤ[X]}, (m : ℤ) ∣ r.readout () ⟨x, y⟩ z →
+    ¬ ((m : ℤ) ∣ (x - y).eval 2 ∧ (m : ℤ) ∣ (y - z).eval 2) → ∀ (n : ℕ),
+    ¬ IsVertex ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)) ∧
+      ¬ IsCentre ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z))
 
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have := (h (θ := 2) (m := 5) (by decide) dvd_eval_two (x := 1) (y := 0) (z := 0)
-    (dvd_zero _) (by decide) 0).1
+  have := (h (θ := ((2 : ℤ) : ℝ)) (m := 0) (Or.inr rfl) (dvd_eval_of_aeval_int 2 2 0 (by simp))
+    (x := 1) (y := 0) (z := 0) (dvd_refl _) (by simp) 0).1
   apply this
-  push_cast
+  simp only [map_one, map_zero]
   exact vertex_one
 
-theorem dependence : ObservationalDependence family actual := by
+theorem dependence : ObservationalDependence polyFamily actual := by
   intro _
   refine ⟨⟨0, 0⟩, 1, 0, ?_⟩
-  change (0 : ℤ) + 0 + 1 ≠ 0 + 0 + 0
-  decide
+  change ((0 : ℤ[X]) + 0 + 1).eval 2 ≠ ((0 : ℤ[X]) + 0 + 0).eval 2
+  simp
 
 def source : Registration arena (type_of% @faceStep_not_terminal_of_dvd_eval_two) where
   actual := actual
@@ -327,7 +333,7 @@ def source : Registration arena (type_of% @faceStep_not_terminal_of_dvd_eval_two
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@faceStep_not_terminal_of_dvd_eval_two) (Realization family) Unit Unit where
+    (@faceStep_not_terminal_of_dvd_eval_two) (Realization polyFamily) Unit Unit where
   unitName := `D5.S3.Quantum.AURICOmega.Subdivision.FaceResidue.faceStep_not_terminal_of_dvd_eval_two.__information_unit
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.Subdivision.FaceResidue.Terminal.source
   realizationSource := none
@@ -339,7 +345,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize family actual.readout actual.anchor)
+  readout := some (realize polyFamily actual.readout actual.anchor)
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -602,58 +608,42 @@ end Centre
 
 /-! ### The integer forms at residue `-1` -/
 
-/-- Parameters: the first two integer coordinates. State: the third. -/
-abbrev intFamily : Signature :=
-  Reg.Support.UniverseSingleReadout.signature (Σ _ : ℤ, ℤ) (fun _ => ℤ) (fun _ => ℤ)
-
 /-- The constant readout `1`, which no number other than `±1` divides. -/
-private def intRejected : Realization intFamily :=
-  realize intFamily (fun _ _ _ => 1) (fun e => nomatch e)
-
-/-- Factor theorem at `4`: `5` divides `g(-1)` for every integer polynomial `g` vanishing at `4`. -/
-private theorem dvd_eval_neg_one_four (g : ℤ[X]) (hg : aeval (4 : ℝ) g = 0) :
-    ((5 : ℕ) : ℤ) ∣ g.eval (-1) := by
-  have h : ((g.eval 4 : ℤ) : ℝ) = 0 := by
-    have h1 := Polynomial.eval₂_at_apply (p := g) (algebraMap ℤ ℝ) (4 : ℤ)
-    have h2 : aeval (4 : ℝ) g = eval₂ (algebraMap ℤ ℝ) ((algebraMap ℤ ℝ) 4) g := by
-      rw [aeval_def]; simp
-    rw [h2, h1] at hg
-    simpa using hg
-  have h4 : g.eval 4 = 0 := by exact_mod_cast h
-  obtain ⟨q, rfl⟩ := (dvd_iff_isRoot (a := (4 : ℤ)) (p := g)).2 h4
-  refine ⟨-q.eval (-1), ?_⟩
-  simp only [eval_mul, eval_sub, eval_X, eval_C]
-  push_cast
-  ring
+private def intRejected : Realization polyFamily :=
+  realize polyFamily (fun _ _ _ => 1) (fun e => nomatch e)
 
 namespace IntegerMirrorLine
 
-/-- Observation: the difference `z - x` of the third and the first coordinate. -/
-def actual : Realization intFamily :=
-  realize intFamily (fun _ p z => z - p.1) (fun e => nomatch e)
+/-- Observation: the value `(z - x)(-1)` of the difference of the third and the first
+coordinate at `-1`. -/
+def actual : Realization polyFamily :=
+  realize polyFamily (fun _ p z => (z - p.1).eval (-1)) (fun e => nomatch e)
 
 abbrev arena : Arena where
-  signature := intFamily
-  Law r := ∀ {θ : ℝ} {m : ℕ}, Odd m → (∀ g : ℤ[X], aeval θ g = 0 → (m : ℤ) ∣ g.eval (-1)) →
-    ∀ {x y z : ℤ},
-    ¬ (m : ℤ) ∣ x - y ∧ ¬ (m : ℤ) ∣ y - z ∧ ¬ (m : ℤ) ∣ r.readout () ⟨x, y⟩ z → ∀ (n : ℕ),
-    ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))).1 ≠
-        ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))).2.1 ∧
-      ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))).2.1 ≠
-        ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))).2.2 ∧
-      ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))).2.2 ≠
-        ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))).1
+  signature := polyFamily
+  Law r := ∀ {θ : ℝ} {m : ℕ}, Odd m ∨ m = 0 →
+    (∀ g : ℤ[X], aeval θ g = 0 → (m : ℤ) ∣ g.eval (-1)) →
+    ∀ {x y z : ℤ[X]}, ¬ (m : ℤ) ∣ (x - y).eval (-1) ∧ ¬ (m : ℤ) ∣ (y - z).eval (-1) ∧
+      ¬ (m : ℤ) ∣ r.readout () ⟨x, y⟩ z → ∀ (n : ℕ),
+    ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)).1 ≠
+        ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)).2.1 ∧
+      ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)).2.1 ≠
+        ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)).2.2 ∧
+      ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)).2.2 ≠
+        ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)).1
 
+/-- For `θ = 4` and `m = 5`, the direction `(1, 2, 1)` has two equal coordinates at step `0`. -/
 theorem rejected_law : ¬ arena.Law intRejected := by
   intro h
-  exact (h (θ := 4) (m := 5) (by decide) dvd_eval_neg_one_four (x := 1) (y := 2) (z := 1)
-    (by decide) 0).2.2 rfl
+  exact (h (θ := ((4 : ℤ) : ℝ)) (m := 5) (Or.inl (by decide))
+    (dvd_eval_of_aeval_int 4 (-1) 5 (by norm_num)) (x := 1) (y := C 2) (z := 1)
+    ⟨by simp, by simp, show ¬ ((5 : ℕ) : ℤ) ∣ 1 by norm_num⟩ 0).2.2 rfl
 
-theorem dependence : ObservationalDependence intFamily actual := by
+theorem dependence : ObservationalDependence polyFamily actual := by
   intro _
   refine ⟨⟨0, 0⟩, 1, 0, ?_⟩
-  change (1 : ℤ) - 0 ≠ 0 - 0
-  decide
+  change ((1 : ℤ[X]) - 0).eval (-1) ≠ ((0 : ℤ[X]) - 0).eval (-1)
+  simp
 
 def source : Registration arena (type_of% @faceStep_coord_ne_of_dvd_eval_neg_one) where
   actual := actual
@@ -665,7 +655,7 @@ def source : Registration arena (type_of% @faceStep_coord_ne_of_dvd_eval_neg_one
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@faceStep_coord_ne_of_dvd_eval_neg_one) (Realization intFamily) Unit Unit where
+    (@faceStep_coord_ne_of_dvd_eval_neg_one) (Realization polyFamily) Unit Unit where
   unitName := `D5.S3.Quantum.AURICOmega.Subdivision.FaceResidue.faceStep_coord_ne_of_dvd_eval_neg_one.__information_unit
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.Subdivision.FaceResidue.NegOne.IntegerMirrorLine.source
   realizationSource := none
@@ -677,7 +667,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize intFamily actual.readout actual.anchor)
+  readout := some (realize polyFamily actual.readout actual.anchor)
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -701,26 +691,30 @@ end IntegerMirrorLine
 
 namespace IntegerCentre
 
-/-- Observation: the difference `y - z` of the second and the third coordinate. -/
-def actual : Realization intFamily :=
-  realize intFamily (fun _ p z => p.2 - z) (fun e => nomatch e)
+/-- Observation: the value `(y - z)(-1)` of the difference of the second and the third
+coordinate at `-1`. -/
+def actual : Realization polyFamily :=
+  realize polyFamily (fun _ p z => (p.2 - z).eval (-1)) (fun e => nomatch e)
 
 abbrev arena : Arena where
-  signature := intFamily
-  Law r := ∀ {θ : ℝ} {m : ℕ}, Odd m → (∀ g : ℤ[X], aeval θ g = 0 → (m : ℤ) ∣ g.eval (-1)) →
-    ∀ {x y z : ℤ}, ¬ ((m : ℤ) ∣ x - y ∧ (m : ℤ) ∣ r.readout () ⟨x, y⟩ z) → ∀ (n : ℕ),
-    ¬ IsCentre ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ)))
+  signature := polyFamily
+  Law r := ∀ {θ : ℝ} {m : ℕ}, Odd m ∨ m = 0 →
+    (∀ g : ℤ[X], aeval θ g = 0 → (m : ℤ) ∣ g.eval (-1)) →
+    ∀ {x y z : ℤ[X]}, ¬ ((m : ℤ) ∣ (x - y).eval (-1) ∧ (m : ℤ) ∣ r.readout () ⟨x, y⟩ z) →
+    ∀ (n : ℕ), ¬ IsCentre ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z))
 
+/-- For `θ = 4` and `m = 5`, the direction `(1, 1, 1)` is the centre at step `0`. -/
 theorem rejected_law : ¬ arena.Law intRejected := by
   intro h
-  exact h (θ := 4) (m := 5) (by decide) dvd_eval_neg_one_four (x := 1) (y := 1) (z := 1)
-    (by decide) 0 ⟨rfl, rfl⟩
+  exact h (θ := ((4 : ℤ) : ℝ)) (m := 5) (Or.inl (by decide))
+    (dvd_eval_of_aeval_int 4 (-1) 5 (by norm_num)) (x := 1) (y := 1) (z := 1)
+    (fun hd => absurd hd.2 (show ¬ ((5 : ℕ) : ℤ) ∣ 1 by norm_num)) 0 ⟨rfl, rfl⟩
 
-theorem dependence : ObservationalDependence intFamily actual := by
+theorem dependence : ObservationalDependence polyFamily actual := by
   intro _
   refine ⟨⟨0, 0⟩, 1, 0, ?_⟩
-  change (0 : ℤ) - 1 ≠ 0 - 0
-  decide
+  change ((0 : ℤ[X]) - 1).eval (-1) ≠ ((0 : ℤ[X]) - 0).eval (-1)
+  simp
 
 def source : Registration arena (type_of% @faceStep_not_isCentre_of_dvd_eval_neg_one) where
   actual := actual
@@ -732,7 +726,7 @@ def source : Registration arena (type_of% @faceStep_not_isCentre_of_dvd_eval_neg
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@faceStep_not_isCentre_of_dvd_eval_neg_one) (Realization intFamily) Unit Unit where
+    (@faceStep_not_isCentre_of_dvd_eval_neg_one) (Realization polyFamily) Unit Unit where
   unitName := `D5.S3.Quantum.AURICOmega.Subdivision.FaceResidue.faceStep_not_isCentre_of_dvd_eval_neg_one.__information_unit
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.Subdivision.FaceResidue.NegOne.IntegerCentre.source
   realizationSource := none
@@ -744,7 +738,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize intFamily actual.readout actual.anchor)
+  readout := some (realize polyFamily actual.readout actual.anchor)
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Under the backward face reading, a face multiplier with residue 2 multiplies coordinate residues summing to zero by 2 or by -2 with a rotation at each step, and a face multiplier with residue -1 multiplies the cyclic differences of the residues by -1 or by -2 with a permutation, so for odd moduli the first never reaches a vertex or the centre and the second never makes two coordinates equal. -/
+   digest: For a real face multiplier theta and coordinates in Z[theta] written as integer polynomials, if m is odd or zero and m divides g(2) for every integer polynomial g vanishing at theta, a direction whose values at 2 sum to a multiple of m and are not all congruent modulo m never reaches a vertex or the centre under the backward face reading; if instead m divides g(-1) for every such g, a direction whose values at -1 are pairwise incongruent modulo m never reaches a point with two equal coordinates, and one whose values at -1 are not all congruent never reaches the centre. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 import Mathlib.Data.Fin.VecNotation
@@ -38,10 +38,12 @@ a zero divisor, a direction whose residues are pairwise distinct never reaches a
 equal coordinates, which excludes every mirror line and in particular the vertices and the
 centre, and a direction whose residues are not all equal never reaches the centre.
 
-For integer coordinates and a real multiplier `θ`, the residue map is obtained by descending
-`g ↦ g(c) mod m` along evaluation at `θ`, for `c = 2` or `c = -1`; this needs that `m` divides
-`g(c)` for every integer polynomial `g` vanishing at `θ`, and for odd `m` the number `2` is a
-unit modulo `m`.
+For a real multiplier `θ` and coordinates in `ℤ[θ]`, given as values `aeval θ p` of integer
+polynomials `p`, the residue map is obtained by descending `p ↦ p(c) mod m` along evaluation at
+`θ`, for `c = 2` or `c = -1`; this needs that `m` divides `g(c)` for every integer polynomial `g`
+vanishing at `θ`, and then the class of `p(c)` modulo `m` depends only on `aeval θ p`. The number
+`2` is not a zero divisor modulo `m` exactly when `m` is odd or `m = 0`, where `ZMod 0 = ℤ`.
+Integer coordinates are the case of constant polynomials.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.Subdivision.FaceResidue
@@ -143,9 +145,10 @@ private theorem rot_iterate_all_eq {r : k × k × k} (j : ℕ)
     simp only [rot] at this ⊢
     exact ⟨this.2, by rw [← this.2, ← this.1]⟩
 
-/-- When `2` is not a zero divisor, the factor `(-1) ^ j * 2 ^ n` cancels. -/
-private theorem unit_mul_eq_zero (h2 : ∀ a : k, 2 * a = 0 → a = 0) (j n : ℕ) {a : k}
-    (h : ((-1) ^ j * 2 ^ n : k) * a = 0) : a = 0 := by
+/-- When `2` is not a zero divisor, the factor `(-1) ^ j * 2 ^ n` cancels: it is not a zero
+divisor either. -/
+private theorem eq_zero_of_sign_two_pow_mul (h2 : ∀ a : k, 2 * a = 0 → a = 0) (j n : ℕ)
+    {a : k} (h : ((-1) ^ j * 2 ^ n : k) * a = 0) : a = 0 := by
   induction n with
   | zero =>
     have : ((-1) ^ j : k) * (((-1) ^ j * 2 ^ 0 : k) * a) = a := by
@@ -182,8 +185,9 @@ theorem faceStep_not_isVertex_of_residue (φ : A →+* k) (h2 : ∀ a : k, 2 * a
   have h0 : rot^[j] (φ x, φ y, φ z) = 0 := by
     rw [hv']
     simp only [Prod.mk_eq_zero]
-    exact ⟨unit_mul_eq_zero h2 j n hR.1.symm, unit_mul_eq_zero h2 j n hR.2.1.symm,
-      unit_mul_eq_zero h2 j n hR.2.2.symm⟩
+    exact ⟨eq_zero_of_sign_two_pow_mul h2 j n hR.1.symm,
+      eq_zero_of_sign_two_pow_mul h2 j n hR.2.1.symm,
+      eq_zero_of_sign_two_pow_mul h2 j n hR.2.2.symm⟩
   have := rot_iterate_eq_zero j h0
   simp only [Prod.mk_eq_zero] at this
   exact hne this
@@ -205,9 +209,11 @@ theorem faceStep_not_isCentre_of_residue (φ : A →+* k) (h2 : ∀ a : k, 2 * a
   simp only [Prod.smul_mk, smul_eq_mul, Prod.mk.injEq] at hR
   obtain ⟨e1, e2, e3⟩ := hR
   have h12 : v1 = v2 :=
-    sub_eq_zero.1 (unit_mul_eq_zero h2 j n (by rw [mul_sub, ← e1, ← e2, sub_self]))
+    sub_eq_zero.1
+      (eq_zero_of_sign_two_pow_mul h2 j n (by rw [mul_sub, ← e1, ← e2, sub_self]))
   have h23 : v2 = v3 :=
-    sub_eq_zero.1 (unit_mul_eq_zero h2 j n (by rw [mul_sub, ← e2, ← e3, sub_self]))
+    sub_eq_zero.1
+      (eq_zero_of_sign_two_pow_mul h2 j n (by rw [mul_sub, ← e2, ← e3, sub_self]))
   exact hne (rot_iterate_all_eq j (by rw [hv']; exact ⟨h12, h23⟩))
 
 /-- The transposition of the last two positions of `Fin 3`, pointwise. -/
@@ -315,7 +321,7 @@ theorem faceStep_coord_ne_of_residue_neg_one (φ : A →+* k) (h2 : ∀ a : k, 2
     · simpa [cyclicDiff, sub_eq_zero] using hne.2.2
     · simpa [cyclicDiff, sub_eq_zero] using hne.1
   have key : ∀ i, cyclicDiff (φ a, φ b, φ c) i ≠ 0 := fun i h =>
-    hD (σ i) (unit_mul_eq_zero h2 n j (by rw [← hd i, h]))
+    hD (σ i) (eq_zero_of_sign_two_pow_mul h2 n j (by rw [← hd i, h]))
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
   · have hab : a = b := Subtype.ext h
     exact key 2 (by simp [cyclicDiff, hab])
@@ -339,7 +345,7 @@ theorem faceStep_not_isCentre_of_residue_neg_one (φ : A →+* k)
     intro i
     have := hd (σ.symm i)
     rw [Equiv.apply_symm_apply] at this
-    refine unit_mul_eq_zero h2 n j ?_
+    refine eq_zero_of_sign_two_pow_mul h2 n j ?_
     rw [← this, hab, hbc]
     generalize σ.symm i = l
     fin_cases l <;> simp [cyclicDiff]
@@ -352,10 +358,12 @@ theorem faceStep_not_isCentre_of_residue_neg_one (φ : A →+* k)
 end Residue
 
 /-- If every integer polynomial vanishing at `θ` takes a value divisible by `m` at the integer `c`,
-then `θ ↦ c` extends to a ring homomorphism from a subring of `ℝ` containing `θ` to `ZMod m`. -/
+then evaluation at `θ` maps `ℤ[X]` onto a subring `A` of `ℝ`, and `p ↦ p(c) mod m` descends to a
+ring homomorphism `A →+* ZMod m`. -/
 private theorem exists_ringHom_zmod_of_dvd_eval {θ : ℝ} {m : ℕ} {c : ℤ}
     (hθ : ∀ g : ℤ[X], aeval θ g = 0 → (m : ℤ) ∣ g.eval c) :
-    ∃ (A : Subring ℝ) (φ : A →+* ZMod m) (t : A), (t : ℝ) = θ ∧ φ t = (c : ZMod m) := by
+    ∃ (A : Subring ℝ) (φ : A →+* ZMod m) (f : ℤ[X] → A),
+      (∀ p, ((f p : A) : ℝ) = aeval θ p) ∧ (∀ p, φ (f p) = ((p.eval c : ℤ) : ZMod m)) := by
   let e : ℤ[X] →+* ℝ := (aeval θ : ℤ[X] →ₐ[ℤ] ℝ).toRingHom
   let f : ℤ[X] →+* e.range := e.rangeRestrict
   have hf : Function.Surjective f := e.rangeRestrict_surjective
@@ -369,87 +377,97 @@ private theorem exists_ringHom_zmod_of_dvd_eval {θ : ℝ} {m : ℕ} {c : ℤ}
     have h0 : aeval θ p = 0 := congrArg Subtype.val hp
     rw [hg]
     exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 (hθ p h0)
-  refine ⟨e.range, RingHom.liftOfSurjective f hf ⟨g, hker⟩, f X, ?_, ?_⟩
-  · change aeval θ (X : ℤ[X]) = θ
-    simp
-  · rw [RingHom.liftOfSurjective_comp_apply f hf ⟨g, hker⟩ X, hg]
-    simp
+  refine ⟨e.range, RingHom.liftOfSurjective f hf ⟨g, hker⟩, f, fun p => rfl, fun p => ?_⟩
+  rw [RingHom.liftOfSurjective_comp_apply f hf ⟨g, hker⟩ p, hg]
 
-/-- For odd `m`, `2` is not a zero divisor in `ZMod m`. -/
-private theorem zmod_two_mul_eq_zero {m : ℕ} (hm : Odd m) (a : ZMod m) (ha : 2 * a = 0) :
+/-- Polynomials whose values at `c` are not congruent modulo `m` have distinct images. -/
+private theorem image_ne_of_not_dvd {A : Subring ℝ} {m : ℕ} {c : ℤ} (φ : A →+* ZMod m)
+    (f : ℤ[X] → A) (hφ : ∀ p, φ (f p) = ((p.eval c : ℤ) : ZMod m)) {p q : ℤ[X]}
+    (h : ¬ (m : ℤ) ∣ (p - q).eval c) : φ (f p) ≠ φ (f q) := by
+  rw [hφ, hφ]
+  intro e
+  exact h (by rw [eval_sub]; exact (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ m).1 e.symm)
+
+/-- For `m` odd or zero, `2` is not a zero divisor in `ZMod m`. -/
+private theorem zmod_two_mul_eq_zero {m : ℕ} (hm : Odd m ∨ m = 0) (a : ZMod m) (ha : 2 * a = 0) :
     a = 0 := by
-  have hu : IsUnit ((2 : ℕ) : ZMod m) :=
-    (ZMod.isUnit_iff_coprime 2 m).2 (Nat.coprime_two_left.2 hm)
-  exact (hu.mul_right_eq_zero).1 (by simpa using ha)
+  rcases hm with hm | rfl
+  · have hu : IsUnit ((2 : ℕ) : ZMod m) :=
+      (ZMod.isUnit_iff_coprime 2 m).2 (Nat.coprime_two_left.2 hm)
+    exact (hu.mul_right_eq_zero).1 (by simpa using ha)
+  · have ha' : (2 : ℤ) * (show ℤ from a) = 0 := ha
+    have : (show ℤ from a) = 0 := by omega
+    exact this
 
-/-- Integers that are not congruent modulo `m` have distinct images under a ring homomorphism
-from a subring of `ℝ` to `ZMod m`. -/
-private theorem map_intCast_ne {A : Subring ℝ} {m : ℕ} (φ : A →+* ZMod m) {u v : ℤ}
-    (huv : ¬ (m : ℤ) ∣ u - v) : φ (u : A) ≠ φ (v : A) := by
-  rw [map_intCast, map_intCast]
-  exact fun h => huv ((ZMod.intCast_eq_intCast_iff_dvd_sub v u m).1 h.symm)
-
-/-- Let `m` be odd and let `θ` be real such that `m` divides `g(2)` for every integer polynomial
-`g` with `g(θ) = 0`. An integer direction whose coordinate sum is divisible by `m` and whose
-coordinates are not all congruent modulo `m` never reaches a vertex or the centre under the face
-reading with multiplier `θ`. -/
-theorem faceStep_not_terminal_of_dvd_eval_two {θ : ℝ} {m : ℕ} (hm : Odd m)
+/-- Let `m` be odd or zero and let `θ` be real such that `m` divides `g(2)` for every integer
+polynomial `g` with `g(θ) = 0`. A direction `(x(θ), y(θ), z(θ))` with integer polynomials
+`x, y, z` such that `x(2) + y(2) + z(2)` is divisible by `m` and `x(2), y(2), z(2)` are not all
+congruent modulo `m` never reaches a vertex or the centre under the face reading with
+multiplier `θ`. -/
+theorem faceStep_not_terminal_of_dvd_eval_two {θ : ℝ} {m : ℕ} (hm : Odd m ∨ m = 0)
     (hθ : ∀ g : ℤ[X], aeval θ g = 0 → (m : ℤ) ∣ g.eval 2)
-    {x y z : ℤ} (hsum : (m : ℤ) ∣ x + y + z) (hne : ¬ ((m : ℤ) ∣ x - y ∧ (m : ℤ) ∣ y - z))
-    (n : ℕ) :
-    ¬ IsVertex ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))) ∧
-      ¬ IsCentre ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))) := by
-  obtain ⟨A, φ, t, ht, hφt⟩ := exists_ringHom_zmod_of_dvd_eval hθ
-  have hφt' : φ t = 2 := by rw [hφt]; simp
-  have hs : φ (x : A) + φ (y : A) + φ (z : A) = 0 := by
-    rw [map_intCast, map_intCast, map_intCast]
-    exact_mod_cast (ZMod.intCast_zmod_eq_zero_iff_dvd (x + y + z) m).2 hsum
-  have hq : ¬ (φ (x : A) = φ (y : A) ∧ φ (y : A) = φ (z : A)) := by
-    rw [map_intCast, map_intCast, map_intCast]
-    rintro ⟨h1, h2⟩
-    exact hne ⟨(ZMod.intCast_eq_intCast_iff_dvd_sub y x m).1 h1.symm,
-      (ZMod.intCast_eq_intCast_iff_dvd_sub z y m).1 h2.symm⟩
-  have hz : ¬ (φ (x : A) = 0 ∧ φ (y : A) = 0 ∧ φ (z : A) = 0) := by
+    {x y z : ℤ[X]} (hsum : (m : ℤ) ∣ (x + y + z).eval 2)
+    (hne : ¬ ((m : ℤ) ∣ (x - y).eval 2 ∧ (m : ℤ) ∣ (y - z).eval 2)) (n : ℕ) :
+    ¬ IsVertex ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)) ∧
+      ¬ IsCentre ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)) := by
+  obtain ⟨A, φ, f, hfv, hφ⟩ := exists_ringHom_zmod_of_dvd_eval hθ
+  have hφt : φ (f X) = 2 := by rw [hφ]; simp
+  have hs : φ (f x) + φ (f y) + φ (f z) = 0 := by
+    rw [hφ, hφ, hφ]
+    have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ m).2 hsum
+    simpa [eval_add] using this
+  have hq : ¬ (φ (f x) = φ (f y) ∧ φ (f y) = φ (f z)) := fun h => hne
+    ⟨by_contra fun hd => image_ne_of_not_dvd φ f hφ hd h.1,
+      by_contra fun hd => image_ne_of_not_dvd φ f hφ hd h.2⟩
+  have hz : ¬ (φ (f x) = 0 ∧ φ (f y) = 0 ∧ φ (f z) = 0) := by
     rintro ⟨h1, h2, h3⟩
     exact hq ⟨by rw [h1, h2], by rw [h2, h3]⟩
-  have hv := faceStep_not_isVertex_of_residue φ (zmod_two_mul_eq_zero hm) hφt' hs hz n
-  have hc := faceStep_not_isCentre_of_residue φ (zmod_two_mul_eq_zero hm) hφt' hs hq n
-  simp only [Subring.coe_intCast, ht] at hv hc
+  have hv := faceStep_not_isVertex_of_residue φ (zmod_two_mul_eq_zero hm) hφt hs hz n
+  have hc := faceStep_not_isCentre_of_residue φ (zmod_two_mul_eq_zero hm) hφt hs hq n
+  have hX : ((f X : A) : ℝ) = θ := by rw [hfv]; simp
+  rw [hX, hfv, hfv, hfv] at hv hc
   exact ⟨hv, hc⟩
 
-/-- Let `m` be odd and let `θ` be real such that `m` divides `g(-1)` for every integer polynomial
-`g` with `g(θ) = 0`. An integer direction whose coordinates are pairwise incongruent modulo `m`
-never reaches a point with two equal coordinates under the face reading with multiplier `θ`. -/
-theorem faceStep_coord_ne_of_dvd_eval_neg_one {θ : ℝ} {m : ℕ} (hm : Odd m)
+/-- Let `m` be odd or zero and let `θ` be real such that `m` divides `g(-1)` for every integer
+polynomial `g` with `g(θ) = 0`. A direction `(x(θ), y(θ), z(θ))` with integer polynomials
+`x, y, z` whose values at `-1` are pairwise incongruent modulo `m` never reaches a point with two
+equal coordinates under the face reading with multiplier `θ`. -/
+theorem faceStep_coord_ne_of_dvd_eval_neg_one {θ : ℝ} {m : ℕ} (hm : Odd m ∨ m = 0)
     (hθ : ∀ g : ℤ[X], aeval θ g = 0 → (m : ℤ) ∣ g.eval (-1))
-    {x y z : ℤ} (hne : ¬ (m : ℤ) ∣ x - y ∧ ¬ (m : ℤ) ∣ y - z ∧ ¬ (m : ℤ) ∣ z - x) (n : ℕ) :
-    ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))).1 ≠
-        ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))).2.1 ∧
-      ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))).2.1 ≠
-        ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))).2.2 ∧
-      ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))).2.2 ≠
-        ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))).1 := by
-  obtain ⟨A, φ, t, ht, hφt⟩ := exists_ringHom_zmod_of_dvd_eval hθ
-  have hφt' : φ t = -1 := by rw [hφt]; simp
-  have h := faceStep_coord_ne_of_residue_neg_one φ (zmod_two_mul_eq_zero hm) hφt'
-    ⟨map_intCast_ne φ hne.1, map_intCast_ne φ hne.2.1, map_intCast_ne φ hne.2.2⟩ n
-  simp only [Subring.coe_intCast, ht] at h
+    {x y z : ℤ[X]} (hne : ¬ (m : ℤ) ∣ (x - y).eval (-1) ∧ ¬ (m : ℤ) ∣ (y - z).eval (-1) ∧
+      ¬ (m : ℤ) ∣ (z - x).eval (-1)) (n : ℕ) :
+    ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)).1 ≠
+        ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)).2.1 ∧
+      ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)).2.1 ≠
+        ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)).2.2 ∧
+      ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)).2.2 ≠
+        ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)).1 := by
+  obtain ⟨A, φ, f, hfv, hφ⟩ := exists_ringHom_zmod_of_dvd_eval hθ
+  have hφt : φ (f X) = -1 := by rw [hφ]; simp
+  have h := faceStep_coord_ne_of_residue_neg_one φ (zmod_two_mul_eq_zero hm) hφt
+    ⟨image_ne_of_not_dvd φ f hφ hne.1, image_ne_of_not_dvd φ f hφ hne.2.1,
+      image_ne_of_not_dvd φ f hφ hne.2.2⟩ n
+  have hX : ((f X : A) : ℝ) = θ := by rw [hfv]; simp
+  rw [hX, hfv, hfv, hfv] at h
   exact h
 
-/-- Let `m` be odd and let `θ` be real such that `m` divides `g(-1)` for every integer polynomial
-`g` with `g(θ) = 0`. An integer direction whose coordinates are not all congruent modulo `m`
-never reaches the centre under the face reading with multiplier `θ`. -/
-theorem faceStep_not_isCentre_of_dvd_eval_neg_one {θ : ℝ} {m : ℕ} (hm : Odd m)
+/-- Let `m` be odd or zero and let `θ` be real such that `m` divides `g(-1)` for every integer
+polynomial `g` with `g(θ) = 0`. A direction `(x(θ), y(θ), z(θ))` with integer polynomials
+`x, y, z` whose values at `-1` are not all congruent modulo `m` never reaches the centre under
+the face reading with multiplier `θ`. -/
+theorem faceStep_not_isCentre_of_dvd_eval_neg_one {θ : ℝ} {m : ℕ} (hm : Odd m ∨ m = 0)
     (hθ : ∀ g : ℤ[X], aeval θ g = 0 → (m : ℤ) ∣ g.eval (-1))
-    {x y z : ℤ} (hne : ¬ ((m : ℤ) ∣ x - y ∧ (m : ℤ) ∣ y - z)) (n : ℕ) :
-    ¬ IsCentre ((faceStep θ)^[n] ((x : ℝ), (y : ℝ), (z : ℝ))) := by
-  obtain ⟨A, φ, t, ht, hφt⟩ := exists_ringHom_zmod_of_dvd_eval hθ
-  have hφt' : φ t = -1 := by rw [hφt]; simp
-  have hq : ¬ (φ (x : A) = φ (y : A) ∧ φ (y : A) = φ (z : A)) := fun h => hne
-    ⟨not_not.1 (mt (map_intCast_ne φ) (not_not.2 h.1)),
-      not_not.1 (mt (map_intCast_ne φ) (not_not.2 h.2))⟩
-  have hc := faceStep_not_isCentre_of_residue_neg_one φ (zmod_two_mul_eq_zero hm) hφt' hq n
-  simp only [Subring.coe_intCast, ht] at hc
+    {x y z : ℤ[X]} (hne : ¬ ((m : ℤ) ∣ (x - y).eval (-1) ∧ (m : ℤ) ∣ (y - z).eval (-1)))
+    (n : ℕ) :
+    ¬ IsCentre ((faceStep θ)^[n] (aeval θ x, aeval θ y, aeval θ z)) := by
+  obtain ⟨A, φ, f, hfv, hφ⟩ := exists_ringHom_zmod_of_dvd_eval hθ
+  have hφt : φ (f X) = -1 := by rw [hφ]; simp
+  have hq : ¬ (φ (f x) = φ (f y) ∧ φ (f y) = φ (f z)) := fun h => hne
+    ⟨by_contra fun hd => image_ne_of_not_dvd φ f hφ hd h.1,
+      by_contra fun hd => image_ne_of_not_dvd φ f hφ hd h.2⟩
+  have hc := faceStep_not_isCentre_of_residue_neg_one φ (zmod_two_mul_eq_zero hm) hφt hq n
+  have hX : ((f X : A) : ℝ) = θ := by rw [hfv]; simp
+  rw [hX, hfv, hfv, hfv] at hc
   exact hc
 
 end D5.S3.Quantum.AURICOmega.Subdivision.FaceResidue
