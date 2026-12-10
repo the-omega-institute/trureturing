@@ -1,0 +1,12 @@
+diff --git a/Meta/FILEMAP.toml b/Meta/FILEMAP.toml
+index f59600d2a513349d0ab012c8c41806fd713d2f62..11f7db03ce532046579ee9350a0f8013bbc72378 100644
+--- a/Meta/FILEMAP.toml
++++ b/Meta/FILEMAP.toml
+@@ -798,7 +798,6 @@ files = [
+   { pattern = "tools/scripts/agent/merge-gate.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/oeis-prior-art.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/oom-guard.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/scripts/agent/openproblem/SCREENED-OUT.md", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/briefgen/common.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/briefgen/stageb_prep.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/scripts/agent/openproblem/chains/from-mirror.sh", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },

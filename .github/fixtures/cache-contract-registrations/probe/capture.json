@@ -1,0 +1,34 @@
+{
+  "original": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+  "legacy_sha256": "a5fb94bf81d3bfabfb9fad21f8223ec3b72780ce16a2dd57c9ad614f877fe61d",
+  "corpora": {
+    "provables/sequencelib": {
+      "branch": "main",
+      "revision": "dfb06c18bba196b5aa5bcb3725fe9d201fb9a61a",
+      "tree": "6295a6bd1cce8221589eea9a4b372ee9c67b16a4",
+      "filename": "sequencelib.json",
+      "sha256": "24c5ea47b97ad9911419802cee6f7ad4e979f0a795cd6e9cb72646032125deda",
+      "paths": 26336
+    },
+    "google-deepmind/formal-conjectures": {
+      "branch": "main",
+      "revision": "257e56652a37ca1bc24f201bb6eb248e558ab8c3",
+      "tree": "3dc0a1ec15f59f488750ac1b48fa1f8aa6034378",
+      "filename": "formal-conjectures.json",
+      "sha256": "b759837acbaf5ed69d630f78eb5aef26810b0114d13ba2e850096140c16d2213",
+      "paths": 2628
+    }
+  },
+  "arguments": [
+    "A397349",
+    "A000045",
+    "A100434",
+    "A227721",
+    "A248183"
+  ],
+  "real": {
+    "exit": 3,
+    "stdout_sha256": "d4d3a55d90098b606199f9cb5d865bc6aada92b5aaac7d21f98fc99e9dea2153",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

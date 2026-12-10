@@ -1,4 +1,4 @@
-name: Replay the journal and Lean author entries after the Inspector retirement
+name: Verify both prior-art searches and their research source on the retired host
 on: workflow_dispatch
 permissions:
   actions: read

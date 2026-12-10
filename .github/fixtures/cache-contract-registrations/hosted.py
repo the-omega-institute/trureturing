@@ -297,12 +297,20 @@ branch=json.loads((fixture/"journal-generality.json").read_bytes())
 assert git("rev-parse","HEAD^{tree}")==branch["predecessor_tree"]
 apply_state(dict(patch="journal-generality-install.patch",tree=branch["previous_tree"]))
 base=git("rev-parse","HEAD")
+apply_state(branch["states"]["selected"])
+branch=json.loads((fixture/"prior-art-joined.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}")==branch["predecessor_tree"]
+apply_state(dict(patch="prior-art-guides.patch",tree=branch["previous_tree"]))
+base=git("rev-parse","HEAD")
 states = {}
 for label, state in branch["states"].items():
     git("checkout", "--quiet", "--detach", base)
     apply_state(state)
     count = measure(label, state["diagnostics"])
     if label == "selected":
+        for name in ("index","external","repository"):
+            script=fixture/("recheck-prior-"+name+".py")
+            exec(compile(script.read_text(),str(script),"exec"),dict(globals()))
         for name in ("journal","generality"):
             script=fixture/("retirement-"+name+".py")
             exec(compile(script.read_text(),str(script),"exec"),dict(globals()))
