@@ -444,7 +444,9 @@ Local trace-distance error enters the Holevo chain through the label information
 
 For classical channels with exact Markov Choi laws, the largest diamond distance hidden by half trace error ε on k-site windows has order min{1, dⁿ(n/k)ε} with five output symbols. Conditional stitching gives the upper bound. The recorded prefix and suffix flags allow independent rare output bits to distinguish the channels on the marked input. Positive CMI adds a separate Hellinger term to the classical estimate.
 
-For quantum outputs, two weak entangled links and a controlled phase on the middle site give a three-site exact Markov pair. The two-site windows differ at order t³ and the replacer channels at order t². The exact quantum noise exponent remains open. Request #1936 gives the proofs and Lean targets.
+For quantum outputs, two weak entangled links and a controlled phase on the middle site give a three-site exact Markov pair. The two-site windows differ at order t³ and the replacer channels at order t². The exact noise exponent for arbitrary mixed pairs remains open. Request #1936 gives the proofs and Lean targets.
+
+For pure exact Markov states with maximum marginal error ε in half trace distance, the global half trace distance is at most 9ε^(2/3) in all dimensions. The weak-link pair attains the exponent. The local errors control the marginal root fidelities of the component discarded by both link projections. Product domination and the relative entropy chain rule bound its amplitude. The result includes different reduced supports. Request #1937 records the proof.
 
 ## Bound-energy work on a block-mass observation fibre
 
