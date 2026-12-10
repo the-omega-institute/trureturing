@@ -13,7 +13,7 @@ internal sealed class WeightedCappedTrialDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(
                     "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/WeightedCappedTrial"
                     + ".weighted_capped_trial_certificate"),
-                H("The adjusted gradient and cap slack bound both physical depth errors"),
+                H("The adjusted gradient and cap slack bound transformed distance and physical depth errors"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
@@ -23,9 +23,10 @@ internal sealed class WeightedCappedTrialDocument : IScribeDocumentDefinition
                         + "and m = 81 beta / 32. Let b be the transformed outer coordinate of a "
                         + "legal trial. Choose a nonnegative multiplier and an upper bound R for "
                         + "the Euclidean norm of the transformed gradient with that multiplier "
-                        + "added to its outer component. Each physical depth differs from the "
-                        + "corresponding depth of the attained minimum by at most "
-                        + "(R + sqrt(R squared + 4 m times the multiplier times (c - b))) / m.")),
+                        + "added to its outer component. The transformed Euclidean distance to "
+                        + "the attained minimum is at most "
+                        + "(R + sqrt(R squared + 4 m times the multiplier times (c - b))) / (2 m). "
+                        + "Each physical depth error is bounded by twice this expression.")),
                     Paragraph(Text(
                         "The segment to the trial stays in the capped triangle, so the directional "
                         + "derivative at the minimizer is nonnegative. The joint quadratic convexity "

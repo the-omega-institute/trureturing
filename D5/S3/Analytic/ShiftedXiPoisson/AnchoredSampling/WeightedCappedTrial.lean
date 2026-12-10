@@ -139,7 +139,7 @@ private theorem capped_residual_bound {c m multiplier : ℝ} {F : (ℝ × ℝ) �
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedOuterTransitionSign
 
 
-/-- An adjusted gradient and the cap slack certify both finite-scale physical depth errors. -/
+/-- An adjusted gradient and the cap slack certify finite-scale transformed distance and physical depth errors. -/
 theorem weighted_capped_trial_certificate {α : ℝ} :
     let readCost := fun input : ℝ × (ℝ × (ℝ × ℝ)) =>
       transformedCost α input.1 input.2.1 input.2.2
@@ -151,8 +151,10 @@ theorem weighted_capped_trial_certificate {α : ℝ} :
       ∀ x ∈ legalRatios, ∀ {multiplier R : ℝ}, 0 ≤ multiplier →
         let trial := transformRatios t x
         Real.sqrt ((fderiv ℝ F trial (1, 0)) ^ 2 + (fderiv ℝ F trial (0, 1) + multiplier) ^ 2) ≤ R →
-        let bound := (R + Real.sqrt (R ^ 2 + 4 * m * (multiplier * (c - trial.2)))) / m
-        |t * x.1 - t * y.1| ≤ bound ∧ |t * x.2 - t * y.2| ≤ bound := by
+        let target := transformRatios t y
+        let numerator := R + Real.sqrt (R ^ 2 + 4 * m * (multiplier * (c - trial.2)))
+        Real.sqrt ((trial.1 - target.1) ^ 2 + (trial.2 - target.2) ^ 2) ≤ numerator / (2 * m) ∧
+        |t * x.1 - t * y.1| ≤ numerator / m ∧ |t * x.2 - t * y.2| ≤ numerator / m := by
   intro readCost β γ t hAlpha hBeta hGamma ht
   dsimp only [readCost]
   have hCurvature := joint_curvature_of_nonnegative_weights hAlpha hBeta hGamma
@@ -231,6 +233,6 @@ theorem weighted_capped_trial_certificate {α : ℝ} :
   change |physicalDepth (depthCoordinate (t * x.2)) - physicalDepth (depthCoordinate (t * y.2))| ≤ _ at hPSecond
   rw [physicalDepth_depthCoordinate hxUnit.1, physicalDepth_depthCoordinate hyUnit.1] at hPFirst
   rw [physicalDepth_depthCoordinate hxUnit.2, physicalDepth_depthCoordinate hyUnit.2] at hPSecond
-  exact ⟨hPFirst, hPSecond⟩
+  exact ⟨hd, hPFirst, hPSecond⟩
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedCappedTrial

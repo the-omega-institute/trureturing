@@ -52,8 +52,10 @@ private def trialArena : Arena where
       ∀ x ∈ legalRatios, ∀ {multiplier R : ℝ}, 0 ≤ multiplier →
         let trial := transformRatios t x
         Real.sqrt ((fderiv ℝ F trial (1, 0)) ^ 2 + (fderiv ℝ F trial (0, 1) + multiplier) ^ 2) ≤ R →
-        let bound := (R + Real.sqrt (R ^ 2 + 4 * m * (multiplier * (c - trial.2)))) / m
-        |t * x.1 - t * y.1| ≤ bound ∧ |t * x.2 - t * y.2| ≤ bound
+        let target := transformRatios t y
+        let numerator := R + Real.sqrt (R ^ 2 + 4 * m * (multiplier * (c - trial.2)))
+        Real.sqrt ((trial.1 - target.1) ^ 2 + (trial.2 - target.2) ^ 2) ≤ numerator / (2 * m) ∧
+        |t * x.1 - t * y.1| ≤ numerator / m ∧ |t * x.2 - t * y.2| ≤ numerator / m
 
 private theorem trial_zero_rejected : ¬ trialArena.Law zeroReadout := by
   intro h
@@ -63,9 +65,9 @@ private theorem trial_zero_rejected : ¬ trialArena.Law zeroReadout := by
       Real.sqrt ((fderiv ℝ (fun _ : ℝ × ℝ => (0 : ℝ)) x (1, 0)) ^ 2 +
           (fderiv ℝ (fun _ : ℝ × ℝ => (0 : ℝ)) x (0, 1) + 0) ^ 2) ≤ 0 := by simp
   have hFirst := (hBound (1 / 4, 1 / 2) (by norm_num [legalRatios])
-    (multiplier := 0) (R := 0) (le_refl 0) (zeroNorm _)).1
+    (multiplier := 0) (R := 0) (le_refl 0) (zeroNorm _)).2.1
   have hSecond := (hBound (1 / 3, 1 / 2) (by norm_num [legalRatios])
-    (multiplier := 0) (R := 0) (le_refl 0) (zeroNorm _)).1
+    (multiplier := 0) (R := 0) (le_refl 0) (zeroNorm _)).2.1
   have h₁ : (1 / 2 : ℝ) * (1 / 4) = 1 / 2 * y.1 := by
     simpa only [zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero, zero_mul, add_zero, Real.sqrt_zero,
       zero_div, abs_nonpos_iff, sub_eq_zero] using hFirst
