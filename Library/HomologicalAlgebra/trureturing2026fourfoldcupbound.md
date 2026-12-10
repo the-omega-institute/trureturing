@@ -194,3 +194,11 @@ In the fifth profile the ordinary spokes on the old square are already zero in t
 Four paired cap families leave one common-gauge profile. The signed two-cycle support forces an octahedral sphere whose three opposite edges have independent periods. One opposite edge joins the two labels of the sphere outside its old equator. Its actual link lies in the complementary five labels. Compatible tetrahedral additions along a five-cycle in a selected torus give at most two components of that link.
 
 Deleting the edge then retains at least four double directions. On the six sphere labels the restriction kernel has dimension at least two and differs from the detecting plane, since an old opposite edge retains a nonzero period on that plane. The detecting plane is exact on the complementary five labels. Their relative cup products give at least three independent kernel elements, contradicting rank at least four. This excludes G625 in the rank-two flat-five branch. [Proof, independent audit, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7569834864)
+
+## Exclusion of G675, G687, and G713
+
+The unique surviving profile for G675 forces an octahedral sphere by the cross-edge coface equations and eight-label injectivity. Its ordinary opposite edge has a link in the complementary five labels. The compatible completion and rank-four separator of G625 exclude that profile.
+
+G687 has two surviving paired profiles. In the first, the same ordinary-diagonal deletion gives the rank contradiction. In the second, eight-label injectivity forces a nonzero residual on an old edge in the common gauge. Its actual link is a forest. Both signed triple detectors transfer across the deletion, their caps recover double rank five, and the G562 obstruction applies.
+
+For G713 the two exchanged cap families have domains of size 27 and 359. Exact comparison of all 2,154 pairs after simultaneous ordinary relabeling excludes every pair. These three exclusions apply in the rational seven-extension rank-two flat-five branch. [Proofs, independent audit, and exact replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7569888172)
