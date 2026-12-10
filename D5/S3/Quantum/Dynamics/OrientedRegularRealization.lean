@@ -2,6 +2,7 @@ module
 
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -43,7 +44,18 @@ private theorem degree_eq_card {V : Type*} [Fintype V] (A : Matrix V V ℂ)
   · intro w
     simp [support]
 
+private theorem degree_eq_graph_degree {V : Type*} [Fintype V] (A : Matrix V V ℂ)
+    (h : IsSigned A) (v : V) :
+    degree A v = (support A h).degree v :=
+  (degree_eq_card A h v).trans ((support A h).card_neighborSet_eq_degree v)
+
+/-- The internal vertices are the center, its three deleted neighbors, and the remaining
+vertices in disjoint two-element sets. -/
 private abbrev Gadget (n : ℕ) := Unit ⊕ (Fin 3 ⊕ (Fin n × Bool))
+
+private theorem gadget_card (n : ℕ) : Fintype.card (Gadget n) = 2 * n + 4 := by
+  simp
+  omega
 
 private abbrev center {n : ℕ} : Gadget n := .inl ()
 
@@ -408,7 +420,8 @@ private theorem old_degree {A : Matrix V V ℂ} (x : V) :
   split <;> simp_all
 
 private theorem extra_degree {A : Matrix V V ℂ} (y : Extra copies n) :
-    degree (completed ends copies n A) (.inr y) = 2 * n + 2 := by
+    degree (completed ends copies n A) (.inr y) = Fintype.card (Gadget n) - 2 := by
+  rw [gadget_card]
   rw [degree, Fintype.sum_sum_type]
   have cross :
       (∑ x : V, if completed ends copies n A (.inr y) (.inl x) = 0 then 0 else 1) =
@@ -605,7 +618,7 @@ private structure RegularLift {V : Type u} [Fintype V] [DecidableEq V]
   adjacency : Matrix vertex vertex ℂ
   signed : IsSigned adjacency
   connected : (support adjacency signed).Connected
-  regular (x : vertex) : degree adjacency x = δ * r ^ 2
+  regular : (support adjacency signed).IsRegularOfDegree (δ * r ^ 2)
   marked : M ↪ vertex
   Q : Matrix vertex V ℂ
   gram : Qᴴ * Q = 1
@@ -667,7 +680,9 @@ private theorem regularLift {V : Type u} [Fintype V] [DecidableEq V]
     markedRow := ?_
     markedColumn := ?_
     otherRows := ?_ }⟩
-  · rintro (x | y)
+  · intro x
+    rw [← degree_eq_graph_degree]
+    rcases x with (x | y)
     · rw [old_degree, lift_degree]
       change cellDegree M (2 * k) A x.1 + _ = D
       by_cases hx : x.1 ∈ M
@@ -693,7 +708,9 @@ private theorem regularLift {V : Type u} [Fintype V] [DecidableEq V]
         change cellDegree M (2 * k) A x.1 + (D - cellDegree M (2 * k) A p.1.val) = D
         rw [hbase]
         exact Nat.add_sub_of_le hbound
-    · exact (extra_degree E copies n y).trans hD.symm
+    · rw [extra_degree, gadget_card]
+      change 2 * n + 4 - 2 = D
+      omega
   · intro v w
     change inclusion M (2 * k) (markedVertex (2 * k) v) w = _
     by_cases h : v.val = w
