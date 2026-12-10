@@ -7,7 +7,7 @@ internal sealed class ReflectionMemoryReturnsDocument : IScribeDocumentDefinitio
 {
     private const string Owner = "D5/S3/Quantum/AURICOmega/NativeClock/ReflectionMemoryReturns";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/HilbertOperators/omegainstitute2026reflectionmemory");
+        LibraryNoteRef.Create("D5/L/Readouts/omegainstitute2026reflectionmemory");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Reflection memory and return observations",
