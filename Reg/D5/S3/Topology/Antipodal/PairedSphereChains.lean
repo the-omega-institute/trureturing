@@ -1,11 +1,12 @@
 import D5.S3.Topology.Antipodal.PairedSphereChains
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
-import Reg.Support.PairedSphereAdditiveWitnesses
-import Reg.Support.PairedSphereExtensionWitnesses
-import Reg.Support.PairedSphereChainsInducedWitnesses
-import Reg.Support.PairedSphereMapChainWitnesses
-import Reg.Support.PairedSpherePointWitnesses
+import Reg.Support.PairedSphere.AdditiveWitnesses
+import Reg.Support.PairedSphere.ExtensionWitnesses
+import Reg.Support.PairedSphere.InducedWitnesses
+import Reg.Support.PairedSphere.MapChainWitnesses
+import Reg.Support.PairedSphere.PointWitnesses
+import Reg.Support.PairedSphere.TangentWitnesses
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -20,54 +21,12 @@ open _root_.Reg.Support
 
 noncomputable section
 
-private abbrev Ambient := EuclideanSpace ℝ (Fin 4)
-private abbrev Sphere := UnitSphere Ambient
-private abbrev Field := C(Sphere, Ambient)
-
-private abbrev signature : Signature :=
-  UniverseSingleReadout.signature Field (fun _ => Sphere) (fun _ => Ambient)
-
-private def actual : Realization signature :=
-  realize signature (fun _ f x => f x) (fun e => nomatch e)
-
-private def northVector : Ambient := EuclideanSpace.basisFun (Fin 4) ℝ 0
-
-private theorem northVector_norm : ‖northVector‖ = 1 :=
-  (EuclideanSpace.basisFun (Fin 4) ℝ).orthonormal.norm_eq_one 0
-
-private def north : Sphere :=
-  ⟨northVector, mem_sphere_zero_iff_norm.mpr northVector_norm⟩
-
-private def rejected : Realization signature :=
-  realize signature (fun _ _ _ => northVector) (fun e => nomatch e)
+open _root_.Reg.Support.PairedSphere.TangentWitnesses
+  (signature law actual rejected rejected_law dependence)
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ f : Field, (∀ x, f (-x) = f x) →
-    (∀ x : Sphere, ⟪f x, (x : Ambient)⟫ = 0) →
-    ∃ x : Sphere, R.readout () f x = 0
-
-private theorem rejected_law : ¬ arena.Law rejected := by
-  intro h
-  let zeroField : Field := ContinuousMap.const _ 0
-  obtain ⟨x, hx⟩ := h zeroField (by intro; rfl) (by intro; simp [zeroField])
-  change northVector = 0 at hx
-  have := congrArg norm hx
-  simp [northVector_norm] at this
-
-private theorem dependence : ObservationalDependence signature actual := by
-  intro _
-  let inclusion : Field := ⟨Subtype.val, continuous_subtype_val⟩
-  refine ⟨inclusion, north, -north, ?_⟩
-  change northVector ≠ -northVector
-  intro h
-  have hzero : northVector = 0 := by
-    have hadd := congrArg (fun y : Ambient => y + northVector) h
-    have hs : (2 : ℝ) • northVector = 0 := by
-      simpa only [two_smul, neg_add_cancel] using hadd
-    exact (smul_eq_zero.mp hs).resolve_left (by norm_num)
-  have hn := congrArg norm hzero
-  simp [northVector_norm] at hn
+  Law := law
 
 def source : Registration arena (type_of% @even_tangent_three_sphere_has_zero) where
   actual := actual
@@ -118,7 +77,7 @@ open _root_.PairedSphereChains (Chain pointChain coeff chains boundary prev push
 open CategoryTheory CategoryTheory.Limits HomologicalComplex AlgebraicTopology Metric Module
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support
-open _root_.Reg.Support.PairedSphereAdditiveWitnesses
+open _root_.Reg.Support.PairedSphere.AdditiveWitnesses
 
 noncomputable section
 
@@ -179,7 +138,7 @@ open CategoryTheory CategoryTheory.Limits HomologicalComplex AlgebraicTopology M
 open scoped Simplicial
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support
-open _root_.Reg.Support.PairedSphereAdditiveWitnesses
+open _root_.Reg.Support.PairedSphere.AdditiveWitnesses
 
 noncomputable section
 
@@ -239,7 +198,7 @@ open _root_.PairedSphereChains (Chain coeff chains boundary prev pointChain clas
 open CategoryTheory CategoryTheory.Limits HomologicalComplex AlgebraicTopology Metric Module
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support
-open _root_.Reg.Support.PairedSphereAdditiveWitnesses
+open _root_.Reg.Support.PairedSphere.AdditiveWitnesses
 
 noncomputable section
 
@@ -303,7 +262,7 @@ noncomputable section
 
 section
 
-open _root_.Reg.Support.PairedSphereExtensionWitnesses
+open _root_.Reg.Support.PairedSphere.ExtensionWitnesses
 
 namespace AntipodeInvolutive
 
@@ -530,13 +489,13 @@ noncomputable section
 
 namespace PushClass
 
-open _root_.Reg.Support.PairedSphereChainsInducedWitnesses.PushClass renaming
+open _root_.Reg.Support.PairedSphere.InducedWitnesses.PushClass renaming
   actual → inducedActual, rejected → inducedRejected,
   rejects_zero → rejectsZero, dependence → inducedDependence
 
 abbrev arena : Arena where
-  signature := _root_.Reg.Support.PairedSphereChainsInducedWitnesses.PushClass.signature
-  Law := _root_.Reg.Support.PairedSphereChainsInducedWitnesses.PushClass.law
+  signature := _root_.Reg.Support.PairedSphere.InducedWitnesses.PushClass.signature
+  Law := _root_.Reg.Support.PairedSphere.InducedWitnesses.PushClass.law
 
 def source : Registration arena (type_of% @push_class) where
   actual := inducedActual
@@ -584,13 +543,13 @@ end PushClass
 
 namespace PairFixed
 
-open _root_.Reg.Support.PairedSphereChainsInducedWitnesses.PairFixed renaming
+open _root_.Reg.Support.PairedSphere.InducedWitnesses.PairFixed renaming
   actual → inducedActual, rejected → inducedRejected,
   rejects_zero → rejectsZero, dependence → inducedDependence
 
 abbrev arena : Arena where
-  signature := _root_.Reg.Support.PairedSphereChainsInducedWitnesses.PairFixed.signature
-  Law := _root_.Reg.Support.PairedSphereChainsInducedWitnesses.PairFixed.law
+  signature := _root_.Reg.Support.PairedSphere.InducedWitnesses.PairFixed.signature
+  Law := _root_.Reg.Support.PairedSphere.InducedWitnesses.PairFixed.law
 
 def source : Registration arena (type_of% @pair_fixed) where
   actual := inducedActual
@@ -637,13 +596,13 @@ end PairFixed
 
 namespace PairMap
 
-open _root_.Reg.Support.PairedSphereChainsInducedWitnesses.PairMap renaming
+open _root_.Reg.Support.PairedSphere.InducedWitnesses.PairMap renaming
   actual → inducedActual, rejected → inducedRejected,
   rejects_zero → rejectsZero, dependence → inducedDependence
 
 abbrev arena : Arena where
-  signature := _root_.Reg.Support.PairedSphereChainsInducedWitnesses.PairMap.signature
-  Law := _root_.Reg.Support.PairedSphereChainsInducedWitnesses.PairMap.law
+  signature := _root_.Reg.Support.PairedSphere.InducedWitnesses.PairMap.signature
+  Law := _root_.Reg.Support.PairedSphere.InducedWitnesses.PairMap.law
 
 def source : Registration arena (type_of% @pair_map) where
   actual := inducedActual
@@ -703,7 +662,7 @@ noncomputable section
 
 namespace DoubleZero
 
-open _root_.Reg.Support.PairedSphereMapChainWitnesses.DoubleZero
+open _root_.Reg.Support.PairedSphere.MapChainWitnesses.DoubleZero
   renaming signature → witnessSignature, actual → witnessActual, rejected → witnessRejected,
     law → witnessLaw, rejects_zero → witnessRejectsZero, dependence → witnessDependence
 
@@ -756,7 +715,7 @@ end DoubleZero
 
 namespace PushId
 
-open _root_.Reg.Support.PairedSphereMapChainWitnesses.PushId
+open _root_.Reg.Support.PairedSphere.MapChainWitnesses.PushId
   renaming signature → witnessSignature, actual → witnessActual, rejected → witnessRejected,
     law → witnessLaw, rejects_zero → witnessRejectsZero, dependence → witnessDependence
 
@@ -807,7 +766,7 @@ end PushId
 
 namespace PushBound
 
-open _root_.Reg.Support.PairedSphereMapChainWitnesses.PushBound
+open _root_.Reg.Support.PairedSphere.MapChainWitnesses.PushBound
   renaming signature → witnessSignature, actual → witnessActual, rejected → witnessRejected,
     law → witnessLaw, rejects_zero → witnessRejectsZero, dependence → witnessDependence
 
@@ -870,7 +829,7 @@ noncomputable section
 end
 
 open CategoryTheory
-open _root_.Reg.Support.PairedSpherePointWitnesses
+open _root_.Reg.Support.PairedSphere.PointWitnesses
 open _root_.PairedSphereChains (chains pointChain
   pointChain_push point_pair_nonzero point_pair_augmentation_zero)
 

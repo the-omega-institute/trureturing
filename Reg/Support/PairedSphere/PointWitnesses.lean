@@ -4,7 +4,7 @@ import Reg.Support.UniverseSingleReadout
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Reg.Support.PairedSpherePointWitnesses
+namespace Reg.Support.PairedSphere.PointWitnesses
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open CategoryTheory CategoryTheory.Limits HomologicalComplex AlgebraicTopology
@@ -183,4 +183,4 @@ theorem dependence : ObservationalDependence signature actual := by
 end PointPairAugmentationZero
 
 end
-end Reg.Support.PairedSpherePointWitnesses
+end Reg.Support.PairedSphere.PointWitnesses

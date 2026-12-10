@@ -9,7 +9,7 @@ open scoped Simplicial
 open _root_.PairedSphereChains
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
-namespace Reg.Support.PairedSphereAdditiveWitnesses
+namespace Reg.Support.PairedSphere.AdditiveWitnesses
 
 noncomputable section
 
@@ -178,4 +178,4 @@ theorem dependence : ObservationalDependence signature actual := by
 end Class
 
 end
-end Reg.Support.PairedSphereAdditiveWitnesses
+end Reg.Support.PairedSphere.AdditiveWitnesses

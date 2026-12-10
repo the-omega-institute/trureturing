@@ -6,7 +6,7 @@ import Reg.Support.UniverseSingleReadout
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Reg.Support.PairedSphereExtensionWitnesses
+namespace Reg.Support.PairedSphere.ExtensionWitnesses
 
 open _root_.PairedSphereChains (UnitSphere)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -319,4 +319,4 @@ theorem dependence : ObservationalDependence signature actual := by
 end PairedExtension
 
 end
-end Reg.Support.PairedSphereExtensionWitnesses
+end Reg.Support.PairedSphere.ExtensionWitnesses

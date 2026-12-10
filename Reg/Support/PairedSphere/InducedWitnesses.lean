@@ -4,7 +4,7 @@ import Reg.Support.UniverseSingleReadout
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Reg.Support.PairedSphereChainsInducedWitnesses
+namespace Reg.Support.PairedSphere.InducedWitnesses
 
 open CategoryTheory HomologicalComplex AlgebraicTopology Metric Module CategoryTheory.Limits
 open _root_.PairedSphereChains
@@ -180,4 +180,4 @@ end PairMap
 
 end
 
-end Reg.Support.PairedSphereChainsInducedWitnesses
+end Reg.Support.PairedSphere.InducedWitnesses

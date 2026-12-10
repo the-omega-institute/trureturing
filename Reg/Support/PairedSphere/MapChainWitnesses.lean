@@ -4,7 +4,7 @@ import Reg.Support.UniverseSingleReadout
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Reg.Support.PairedSphereMapChainWitnesses
+namespace Reg.Support.PairedSphere.MapChainWitnesses
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex AlgebraicTopology
 open _root_.PairedSphereChains (Coeff coeff Chain push push_id
@@ -165,4 +165,4 @@ theorem dependence : ObservationalDependence signature actual := by
 end PushBound
 
 end
-end Reg.Support.PairedSphereMapChainWitnesses
+end Reg.Support.PairedSphere.MapChainWitnesses
