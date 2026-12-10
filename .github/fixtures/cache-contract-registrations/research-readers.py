@@ -33,7 +33,7 @@ def digest(path):
 
 records = {}
 with TemporaryDirectory(prefix="deposit proof readers ") as tmp:
-    scratch = Path(tmp)
+    scratch = Path(tmp).resolve(strict=True)
     work = scratch/"query"
     work.mkdir()
     env = os.environ | {"MISE_TRUSTED_CONFIG_PATHS":str(host.parent),"WORK":str(work),
