@@ -258,151 +258,83 @@ jobs:
           if-no-files-found: error
 
   retired-public-make:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-repair-compiler-restore-30a03b58-hydrated-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-compiler-only-owner-30a03b58-tests'
     permissions:
       contents: read
-      actions: read
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-24.04-arm]
-        case: ["gate-pull-request"]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 360
-    env:
-      RETIREMENT_REFS: '{"base":"0a1cee80c68b1d236ebc006f7948a1a93e6bd8a1","retired":"30a03b58f296201c2a993e28cf24c32f0cbd9c45","tree":"61044dc6b23412f6fe109d1f9aa779f2def5cb72"}'
-      RETIREMENT_CASE: ${{ matrix.case }}
-      GH_TOKEN: ${{ github.token }}
-      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.github/fixtures/retired-public-make/compiler-only-fix.patch.b64
           path: controller
-          sparse-checkout: .github/fixtures/retired-public-make
           persist-credentials: false
-      - name: Save the observer outside the host checkout
-        run: cp -R controller/.github/fixtures/retired-public-make "$RUNNER_TEMP/retirement-observer"
       - uses: actions/checkout@v5
         with:
-          repository: the-omega-institute/trureturing
-          ref: ${{ contains(fromJSON('["historical","rollback","restored"]'), matrix.case) && fromJSON(env.RETIREMENT_REFS)[matrix.case] || fromJSON(env.RETIREMENT_REFS).retired }}
+          ref: 5c944556f920f3b2806b458e82866ad0544e7b5b
           fetch-depth: 2
+          path: host
           persist-credentials: false
-      - name: Restore the recorded ordinary comparison ref
-        env:
-          ACCEPTED_BASE: ${{ fromJSON(env.RETIREMENT_REFS).base }}
-        run: |
-          git fetch --quiet --no-tags --depth=2 origin "$ACCEPTED_BASE"
-          git update-ref refs/remotes/origin/dev "$ACCEPTED_BASE"
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/checkout@v5
         with:
-          global-json-file: global.json
-      - name: Create empty mise directories for the retirement job
-        shell: bash
-        run: |
-          set -eu
-          component_store=$(mktemp -d "$RUNNER_TEMP/retirement-mise.XXXXXXXX")
-          mkdir "$component_store/data" "$component_store/cache" "$component_store/state"
-          {
-            echo "MISE_DATA_DIR=$component_store/data"
-            echo "MISE_CACHE_DIR=$component_store/cache"
-            echo "MISE_STATE_DIR=$component_store/state"
-          } >> "$GITHUB_ENV"
+          repository: the-omega-institute/trureturing-tools
+          ref: 46ede580147cee8cf0cf0f717e274ee7b7e017a7
+          path: fixture
+          sparse-checkout: |
+            tools/scripts/worktree
+            tools/scripts/report
+            tools/lean-inspector
+          persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
-          version: '2026.11.12'
+          version: 2026.11.12
+          working_directory: host/Meta/worktree-allocator
+          install_args: http:chrono-worktree
           cache: false
           env: false
-          install: false
-      - uses: actions/setup-python@v6
-        if: runner.os == 'macOS'
-        with:
-          python-version: '3.13'
-      - name: Supply the time command used by the published CI budget
-        if: runner.os == 'macOS'
-        run: command -v gtimeout || brew install coreutils
-      - name: Prepare the pinned Rust toolchain for the source-only Linux ARM64 caller
-        if: matrix.case == 'worktree-protocol' && matrix.runner == 'ubuntu-24.04-arm'
-        run: |
-          rustup toolchain install 1.100.0 --profile minimal
-          echo 'RUSTUP_TOOLCHAIN=1.100.0' >> "$GITHUB_ENV"
-          echo 'CARGO_NET_GIT_FETCH_WITH_CLI=true' >> "$GITHUB_ENV"
-      - name: Install the pinned current Lean toolchain
-        if: matrix.case != 'historical' && matrix.case != 'worktree-service' && matrix.case != 'worktree-protocol' && matrix.case != 'tool-source-headroom' && matrix.case != 'nyx-broker' && matrix.case != 'documented-solution-test' && matrix.case != 'allocator-low-space-remedy' && matrix.case != 'documented-clean-all' && matrix.case != 'documented-clean-lanes' && matrix.case != 'documented-selftest' && matrix.case != 'documented-compile-proof' && matrix.case != 'documented-check-fast' && matrix.case != 'documented-search-brief' && matrix.case != 'documented-manifest-route' && matrix.case != 'six-path-test-projects' && matrix.case != 'documented-test-project' && matrix.case != 'documented-contribution-queue' && matrix.case != 'documented-transcript-selfaudit' && matrix.case != 'documented-tools-help' && matrix.case != 'documented-managed-build-reference'
+      - name: Allocate the registered governance worktree
+        working-directory: host
         env:
-          MISE_ACTIVATE_AGGRESSIVE: '1'
+          WORKTREE_AGENT_ID: codex-36439-compiler-owner
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/host
         run: |
-          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Expose GNU timeout to the serial build fixture on macOS
-        if: matrix.case == 'documented-serial-lean' && runner.os == 'macOS'
-        run: |
-          echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
-          echo "$(brew --prefix coreutils)/bin" >> "$GITHUB_PATH"
-      - name: Prepare a separate checkout for the judge dependency cache
-        if: matrix.case == 'documented-compiled-judge'
-        run: |
-          git worktree add --quiet --detach "$RUNNER_TEMP/judge-cache-input" HEAD
-          echo "COMPILED_JUDGE_DEPENDENCIES=$RUNNER_TEMP/judge-cache-input/.lake/packages" >> "$GITHUB_ENV"
-      - name: Resolve pinned compiler cache keys
-        if: matrix.case == 'documented-compiled-judge'
-        id: keys
-        shell: bash
-        run: |
-          mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \
-            /usr/bin/env -C "$RUNNER_TEMP/judge-cache-input" trureturing-dependency-cache keys --repository "$RUNNER_TEMP/judge-cache-input" --with-project
-      - name: Restore compiler dependencies
-        uses: actions/cache/restore@v5
-        id: dependency
-        if: matrix.case == 'documented-compiled-judge' && steps.keys.outputs.dependency_key != ''
-        continue-on-error: true
-        with:
-          path: ${{ steps.keys.outputs.dependency_archive_path }}
-          key: ${{ steps.keys.outputs.dependency_key }}
-          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
-      - name: Restore the validated dependency layer
-        if: matrix.case == 'documented-compiled-judge'
+          set -eu
+          mkdir -p "$RUNNER_TEMP/ownership"
+          git branch dev HEAD
+          git switch dev
+          git update-ref refs/remotes/origin/dev 5c944556f920f3b2806b458e82866ad0544e7b5b
+          git config user.email governance@users.noreply.github.com
+          git config user.name "trureturing CI validation"
+          make worktree KIND=governance NAME=36439-compiler-only-restore BASE=5c944556f920f3b2806b458e82866ad0544e7b5b DEST=../owner > "$RUNNER_TEMP/ownership/allocation.txt"
+          git worktree list --porcelain > "$RUNNER_TEMP/ownership/linked-worktrees.txt"
+          test "$(git -C ../owner rev-parse HEAD)" = 5c944556f920f3b2806b458e82866ad0544e7b5b
+      - name: Apply the regression and compare the original and corrected readers
+        working-directory: owner
         env:
-          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
-          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-        shell: bash
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+          WORKTREE_AGENT_ID: codex-36439-compiler-owner
         run: |
-          mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- \
-            /usr/bin/env -C "$RUNNER_TEMP/judge-cache-input" trureturing-dependency-cache restore --repository "$RUNNER_TEMP/judge-cache-input" \
-            --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-      - name: Run the public host command
-        run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py"
-      - name: Restore verified compiler shards and eligible Lake objects for the exact failed plan
-        id: compiler_seed
-        uses: ./.github/actions/lean-report-cache
-        env:
-          GH_TOKEN: ${{ github.token }}
-        with:
-          operation: restore-compilers
-          targets-file: ${{ runner.temp }}/retirement-results/compiler-targets.txt
-      - name: Measure the restored compiler outputs
+          set -eu
+          cp -R ../fixture/tools .
+          patch="$RUNNER_TEMP/compiler-only-fix.patch"
+          base64 -d ../controller/.github/fixtures/retired-public-make/compiler-only-fix.patch.b64 > "$patch"
+          target=.github/scripts/test-restore-report-progress.py
+          git apply --include="$target" "$patch"
+          if python3 -B "$target" ReportProgressTests.test_compiler_restore_without_lake_seeds_does_not_read_report_inputs > "$RUNNER_TEMP/ownership/baseline.txt" 2>&1; then exit 2; fi
+          grep -F "kind='report'" "$RUNNER_TEMP/ownership/baseline.txt"
+          git apply --exclude="$target" "$patch"
+          git diff --check
+          python3 -B "$target" > "$RUNNER_TEMP/ownership/tests.txt" 2>&1
+          cat "$RUNNER_TEMP/ownership/tests.txt"
+          echo 'Select compiler inputs directly for compiler-only restores' > "$RUNNER_TEMP/owner-message"
+          make worktree-checkpoint MESSAGE="$RUNNER_TEMP/owner-message"
+          git rev-parse HEAD > "$RUNNER_TEMP/ownership/head"
+          git bundle create "$RUNNER_TEMP/ownership/owner.bundle" HEAD ^5c944556f920f3b2806b458e82866ad0544e7b5b
+      - uses: actions/upload-artifact@v6
         if: always()
-        env:
-          RESTORE_OUTCOME: ${{ steps.compiler_seed.outcome }}
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import json, os
-          result = Path(os.environ['RUNNER_TEMP'])/'retirement-results'
-          result.mkdir(exist_ok=True)
-          values = {}
-          for name in ('.lake/ci-artifact-cache','.lake/build/lib/lean','Reg/.lake/build/lib/lean','tools/lean-inspector-reg/.lake/build/lib/lean'):
-              folder=Path(name)
-              sizes=[p.stat().st_size for p in folder.rglob('*') if p.is_file() and not p.is_symlink()]
-              values[name]={'files':len(sizes),'bytes':sum(sizes)}
-          (result/'compiler-restored.json').write_text(json.dumps({'action':os.environ['RESTORE_OUTCOME'],'outputs':values})+'\n')
-          PY
-      - name: Preserve receipts and raw outputs
-        if: always()
-        uses: actions/upload-artifact@v6
         with:
-          name: retired-public-make-${{ matrix.runner }}-${{ matrix.case }}
-          path: ${{ runner.temp }}/retirement-results
+          name: compiler-only-owner-registered
+          path: ${{ runner.temp }}/ownership
           if-no-files-found: error
-          retention-days: 14
