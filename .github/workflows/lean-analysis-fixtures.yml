@@ -1,4 +1,4 @@
-name: Verify linked on the Lean judge producer retirement candidate
+name: Check linked after withdrawing the registration for 38 agents and 7 worktree registrations
 on: workflow_dispatch
 permissions:
   actions: read
@@ -12,6 +12,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
     env:
+      MISE_HTTP_TIMEOUT: '180s'
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
       GH_TOKEN: ${{ github.token }}
       GIT_TERMINAL_PROMPT: '0'
@@ -103,6 +104,21 @@ jobs:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
           MISE_CEILING_PATHS: ${{ github.workspace }}/linked/.config/mise
         run: mise -C .config/mise/conf.d install
+      - name: Preinstall the checksum-verified report preparation release for macOS
+        if: runner.os == 'macOS'
+        working-directory: linked
+        run: |
+          package=trureturing-report-prepare
+          target="$RUNNER_TEMP/preinstalled"
+          mkdir -p "$target"
+          python3 -m base64 -d ../controls/.github/fixtures/cache-contract-registrations/report-prepare-macos-aarch64.b64 > "$target/$package"
+          chmod 755 "$target/$package"
+          expected=269ebc0e00047aa135b899da74dbfa8d128153debc13106125141501d060130a
+          test "$(shasum -a 256 "$target/$package" | cut -d' ' -f1)" = "$expected"
+          grep -q "sha256:$expected" Meta/report-prepare/mise.toml
+          mise link "http:$package@0.1.0-alpha.7.pr.233" "$target"
+          installed=$(mise -C Meta/report-prepare which --tool "http:$package" "$package")
+          cmp "$installed" "$target/$package"
       - name: Run the parent, candidate, withheld audit and restored command
         working-directory: linked
         run: python3 -B ../controls/.github/fixtures/cache-contract-registrations/fork-public.py check
