@@ -1,4 +1,4 @@
-name: Verify linked on the prime-slab Metal kernel retirement candidate
+name: Verify linked on the prime slab CPU search retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
