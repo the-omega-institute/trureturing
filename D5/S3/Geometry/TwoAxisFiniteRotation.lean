@@ -12,6 +12,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Topology.Connected.Clopen
 import Mathlib.Algebra.BigOperators.Group.List.Basic
+import Mathlib.Algebra.Order.Floor.Semiring
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -222,7 +223,7 @@ private theorem intersect_latitudes_sharp {a b : Space} (ha : ‖a‖ = 1) (hb :
   · have hi : ⟪d • b + c • e + z • n, d • b + c • e + z • n⟫_ℝ = 1 := by
       simp only [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right,
         unit_inner_self hb, unit_inner_self hn, hbe, hbn, hen, heb, hnb, hne,
-        mul_zero, zero_mul, add_zero, zero_add, mul_one]
+        mul_zero, add_zero, zero_add, mul_one]
       rw [he]
       nlinarith [hz, hdq]
     rw [real_inner_self_eq_norm_sq] at hi
@@ -265,7 +266,9 @@ private theorem unit_angle {x y : Space} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) :
 
 private theorem angle_fixed {a : Space} {S : Orthogonal} (hS : S a = a) (x : Space) :
     angle a (S x) = angle a x := by
-  simpa only [hS] using S.toLinearIsometry.angle_map a x
+  have h := S.toLinearIsometry.angle_map a x
+  change angle (S a) (S x) = angle a x at h
+  rwa [hS] at h
 
 private theorem second_axis_step {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
     {S : Orthogonal} (hS : S ∈ axisCircle b) :
@@ -287,7 +290,7 @@ private theorem cap_angle_iff {a b y : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ =
     2 * ⟪a, b⟫_ℝ ^ 2 - 1 ≤ ⟪a, y⟫_ℝ ↔
       angle a y ≤ 2 * Real.arccos |⟪a, b⟫_ℝ| := by
   let δ := Real.arccos |⟪a, b⟫_ℝ|
-  have hδ₀ : 0 ≤ 2 * δ := by unfold δ; positivity
+  have hδ₀ : 0 ≤ 2 * δ := mul_nonneg (by norm_num) (Real.arccos_nonneg _)
   have hδ₁ : 2 * δ ≤ Real.pi := by
     linarith [Real.arccos_le_pi_div_two.mpr (abs_nonneg ⟪a, b⟫_ℝ)]
   have hab : |⟪a, b⟫_ℝ| ≤ 1 := by
@@ -323,7 +326,178 @@ theorem aba_iff {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
       · change (T * S)⁻¹ (R a) = a
         rw [← he]
         exact (T * S).symm_apply_apply a
-    exact ⟨T, S, U, hT, hS, hU, by simp [U]⟩
+    exact ⟨T, S, U, hT, hS, hU, mul_inv_cancel_left (T * S) R⟩
+
+/-- Each letter is assigned to the first circle by `false` or the second by `true`. -/
+def IsLabeledAxisWord (a b : Space) (w : List (Bool × Orthogonal)) : Prop :=
+  ∀ g ∈ w, g.2 ∈ axisCircle (if g.1 then b else a)
+
+private theorem labeled_word_angle_le {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
+    (w : List (Bool × Orthogonal)) (hw : IsLabeledAxisWord a b w) :
+    angle a ((w.map Prod.snd).prod a) ≤
+      (w.countP Prod.fst : ℝ) * (2 * Real.arccos |⟪a, b⟫_ℝ|) := by
+  induction w with
+  | nil =>
+    simp [angle_self (norm_ne_zero_iff.mp (by rw [ha]; norm_num))]
+  | cons g w ih =>
+    have hg := hw g (by simp)
+    have ht := ih (fun h hh => hw h (List.mem_cons_of_mem g hh))
+    let x := (w.map Prod.snd).prod a
+    change angle a (g.2 x) ≤ _
+    change angle a x ≤ _ at ht
+    cases hlabel : g.1
+    · have hfix : g.2 ∈ axisCircle a := by simpa [hlabel] using hg
+      simpa [List.countP_cons, hlabel, angle_fixed hfix.2] using ht
+    · have hfix : g.2 ∈ axisCircle b := by simpa [hlabel] using hg
+      have hstep := angle_le_angle_add_angle a (g.2 a) (g.2 x)
+      have hmap := g.2.toLinearIsometry.angle_map a x
+      change angle (g.2 a) (g.2 x) = angle a x at hmap
+      rw [hmap] at hstep
+      simp only [List.countP_cons, hlabel, ite_true, Nat.cast_add, Nat.cast_one, add_mul]
+      linarith [second_axis_step ha hb hfix]
+
+private theorem meridian (a : Space) (ha : ‖a‖ = 1) :
+    ∃ p : ℝ → Space, ∃ c : Space,
+      (∀ t, ‖p t‖ = 1) ∧ (∀ t, ⟪c, p t⟫_ℝ = ⟪c, a⟫_ℝ) ∧
+      (∀ t ∈ Icc 0 Real.pi, angle a (p t) = t) ∧
+      ∀ s t, s ≤ t → t - s ≤ Real.pi → angle (p s) (p t) = t - s := by
+  obtain ⟨v, hv, hav, _⟩ := unit_perpendicular_pair a a
+  obtain ⟨c, _, hac, hvc⟩ := unit_perpendicular_pair a v
+  let p (t : ℝ) : Space := Real.cos t • a + Real.sin t • v
+  have hpa : p 0 = a := by simp [p]
+  have hva : ⟪v, a⟫_ℝ = 0 := (real_inner_comm a v).trans hav
+  have hinner (s t : ℝ) : ⟪p s, p t⟫_ℝ = Real.cos (t - s) := by
+    simp only [p, inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right,
+      unit_inner_self ha, unit_inner_self hv, hav, hva, mul_zero, add_zero, mul_one, Real.cos_sub]
+    ring
+  have hp (t : ℝ) : ‖p t‖ = 1 := by
+    have h := hinner t t
+    rw [real_inner_self_eq_norm_sq, sub_self, Real.cos_zero] at h
+    nlinarith [norm_nonneg (p t)]
+  have hpangle (s t : ℝ) (hst : s ≤ t) (hπ : t - s ≤ Real.pi) :
+      angle (p s) (p t) = t - s := by
+    rw [unit_angle (hp s) (hp t), hinner, Real.arccos_cos (sub_nonneg.mpr hst) hπ]
+  refine ⟨p, c, hp, ?_, ?_, hpangle⟩
+  · intro t
+    have hca : ⟪c, a⟫_ℝ = 0 := (real_inner_comm a c).trans hac
+    have hcv : ⟪c, v⟫_ℝ = 0 := (real_inner_comm v c).trans hvc
+    simp [p, inner_add_right, real_inner_smul_right, hca, hcv]
+  · intro t ht
+    simpa only [hpa, sub_zero] using hpangle 0 t ht.1 (by simpa using ht.2)
+
+private theorem labeled_word_attains {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
+    (hab : ⟪a, b⟫_ℝ ^ 2 < 1) (n : ℕ) (R : Orthogonal) (hR : determinant R = 1)
+    (hbudget : angle a (R a) ≤ (n : ℝ) * (2 * Real.arccos |⟪a, b⟫_ℝ|)) :
+    ∃ (w : List (Bool × Orthogonal)) (U : Orthogonal),
+      IsLabeledAxisWord a b w ∧ U ∈ axisCircle a ∧ w.countP Prod.fst = n ∧
+      w.length = 2 * n ∧ (w.map Prod.snd).prod * U = R := by
+  let D := 2 * Real.arccos |⟪a, b⟫_ℝ|
+  have hD : 0 ≤ D := mul_nonneg (by norm_num) (Real.arccos_nonneg _)
+  obtain ⟨p, c, hp, hpc, hpa, hang⟩ := meridian a ha
+  induction n generalizing R with
+  | zero =>
+    have hz : angle a (R a) = 0 :=
+      le_antisymm (by simpa using hbudget) (angle_nonneg _ _)
+    obtain ⟨_, t, ht, hta⟩ := angle_eq_zero_iff.mp hz
+    have hn : ‖R a‖ = 1 := by simpa using ha
+    rw [hta, norm_smul, Real.norm_eq_abs, abs_of_pos ht, ha, mul_one] at hn
+    refine ⟨[], R, ?_, ⟨hR, ?_⟩, by simp, by simp, by simp⟩
+    · simp [IsLabeledAxisWord]
+    · simp [hta, hn]
+  | succ n ih =>
+    let t := angle a (R a)
+    let s := min t ((n : ℝ) * D)
+    have ht : t ∈ Icc 0 Real.pi := ⟨angle_nonneg .., angle_le_pi ..⟩
+    have hs : s ∈ Icc 0 Real.pi :=
+      ⟨le_min ht.1 (mul_nonneg (Nat.cast_nonneg n) hD), (min_le_left ..).trans ht.2⟩
+    have hst : s ≤ t := min_le_left ..
+    have hshort : t - s ≤ D := by
+      change t ≤ (↑(n + 1) : ℝ) * D at hbudget
+      rw [Nat.cast_add, Nat.cast_one, add_mul, one_mul] at hbudget
+      change t - min t ((n : ℝ) * D) ≤ D
+      rcases le_total t ((n : ℝ) * D) with h | h
+      · simpa [min_eq_left h] using hD
+      · rw [min_eq_right h]
+        linarith
+    have hRa : ‖R a‖ = 1 := by simpa using ha
+    obtain ⟨T, hT, hTt⟩ := equal_latitude a (p t) (R a) ((hp t).trans hRa.symm)
+      (by rw [inner_eq_cos_angle_of_norm_eq_one ha (hp t),
+        inner_eq_cos_angle_of_norm_eq_one ha hRa, hpa t ht])
+    obtain ⟨M, hM, hMs⟩ := equal_latitude c a (p s) (ha.trans (hp s).symm) (hpc s).symm
+    let P := T * M
+    have hP : determinant P = 1 := by
+      rw [show P = T * M by rfl, determinant_mul, hT.1, hM.1, mul_one]
+    have hPs : P a = T (p s) := by
+      change T (M a) = _
+      rw [hMs]
+    have hPstep : angle a (P a) ≤ (n : ℝ) * D := by
+      rw [hPs, angle_fixed hT.2, hpa s hs]
+      exact min_le_right ..
+    obtain ⟨w, U, hw, hU, hc, hl, hprod⟩ := ih P hP hPstep
+    let Q := P⁻¹ * R
+    have hQ : determinant Q = 1 := by
+      rw [show Q = P⁻¹ * R by rfl, determinant_mul, determinant_inv_one hP, hR, mul_one]
+    have hQa : ‖Q a‖ = 1 := by simpa using ha
+    have hQstep : angle a (Q a) ≤ D := by
+      have he : P (Q a) = R a := P.apply_symm_apply (R a)
+      have hm := P.toLinearIsometry.angle_map a (Q a)
+      change angle (P a) (P (Q a)) = angle a (Q a) at hm
+      rw [← hm, he, hPs, ← hTt]
+      have hTm := T.toLinearIsometry.angle_map (p s) (p t)
+      change angle (T (p s)) (T (p t)) = angle (p s) (p t) at hTm
+      rw [hTm, hang s t hst (by linarith [ht.2, hs.1])]
+      exact hshort
+    obtain ⟨V, B, A, hV, hB, hA, hQprod⟩ :=
+      (aba_iff ha hb hab Q hQ).2 ((cap_angle_iff ha hb hQa).2 hQstep)
+    refine ⟨w ++ [(false, U * V), (true, B)], A, ?_, hA, ?_, ?_, ?_⟩
+    · intro g hg
+      rcases List.mem_append.mp hg with hg | hg
+      · exact hw g hg
+      · rcases List.mem_cons.mp hg with rfl | hg
+        · exact (axisCircle a).mul_mem hU hV
+        · obtain rfl := List.mem_singleton.mp hg
+          exact hB
+    · simp [List.countP_append, hc]
+    · simp [hl, Nat.mul_succ]
+    · simp only [List.map_append, List.map_cons, List.map_nil, List.prod_append, List.prod_cons,
+        List.prod_nil, mul_one]
+      calc
+        _ = ((w.map Prod.snd).prod * U) * (V * B * A) := by simp only [mul_assoc]
+        _ = R := by rw [hprod, hQprod]; exact mul_inv_cancel_left P R
+
+/-- The exact second-axis count and an attaining word with one more first-axis letter. -/
+theorem second_axis_count {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
+    (hab : ⟪a, b⟫_ℝ ^ 2 < 1) (R : Orthogonal) (hR : determinant R = 1) :
+    let n := ⌈Real.arccos ⟪a, R a⟫_ℝ / (2 * Real.arccos |⟪a, b⟫_ℝ|)⌉₊
+    (∃ w : List (Bool × Orthogonal), IsLabeledAxisWord a b w ∧
+      (w.map Prod.snd).prod = R ∧ w.countP Prod.fst = n ∧ w.length = 2 * n + 1) ∧
+    ∀ w : List (Bool × Orthogonal), IsLabeledAxisWord a b w →
+      (w.map Prod.snd).prod = R → n ≤ w.countP Prod.fst := by
+  let D := 2 * Real.arccos |⟪a, b⟫_ℝ|
+  have hD : 0 < D := by
+    apply mul_pos (by norm_num) (Real.arccos_pos.mpr ?_)
+    nlinarith [sq_abs ⟪a, b⟫_ℝ, abs_nonneg ⟪a, b⟫_ℝ]
+  have hRa : ‖R a‖ = 1 := by simpa using ha
+  change let n := ⌈Real.arccos ⟪a, R a⟫_ℝ / D⌉₊; _
+  rw [← unit_angle ha hRa]
+  let n := ⌈angle a (R a) / D⌉₊
+  have hbudget : angle a (R a) ≤ (n : ℝ) * D :=
+    (div_le_iff₀ hD).mp (Nat.le_ceil _)
+  constructor
+  · obtain ⟨w, U, hw, hU, hc, hl, hprod⟩ := labeled_word_attains ha hb hab n R hR hbudget
+    refine ⟨w ++ [(false, U)], ?_, ?_, ?_, ?_⟩
+    · intro g hg
+      rcases List.mem_append.mp hg with hg | hg
+      · exact hw g hg
+      · obtain rfl := List.mem_singleton.mp hg
+        exact hU
+    · simpa using hprod
+    · simpa [List.countP_append] using hc
+    · simpa using hl
+  · intro w hw hprod
+    apply Nat.ceil_le.mpr
+    apply (div_le_iff₀ hD).mpr
+    simpa only [hprod] using labeled_word_angle_le ha hb w hw
 
 private theorem nearby_reachable {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
     (hab : ⟪a, b⟫_ℝ ^ 2 < 1) :
