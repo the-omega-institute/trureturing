@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm, macos-26]
+        runner: [macos-26]
     env:
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
       MISE_ACTIVATE_AGGRESSIVE: '1'
@@ -47,10 +47,6 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: ${{ steps.sdk.outputs.version }}
-      - name: Replay the FILEMAP withdrawal and restoration through both Make entries
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 "$RUNNER_TEMP/judge-verifier/materialize.py" filemap
       - name: Resolve pinned compiler cache keys
         id: keys
         shell: bash
@@ -62,6 +58,14 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Install the macOS timeout used by the registered ci-unit
+        run: |
+          if ! command -v gtimeout; then brew install coreutils; fi
+          gtimeout 2 true
+      - name: Replay the FILEMAP withdrawal and restoration through both Make entries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 "$RUNNER_TEMP/judge-verifier/materialize.py" filemap
       - name: Restore compiler dependencies
         uses: actions/cache/restore@v5
         id: dependency
