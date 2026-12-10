@@ -1,0 +1,54 @@
+name: "CSharp research search qualification"
+on:
+  push:
+    branches: ["integration-ci-csharp-research-search-ordinary-bcff44f888-6277c0a"]
+permissions:
+  contents: read
+jobs:
+  seat:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "bcff44f8881ac2c9500ad4bce02f2a5c6882f9a5"
+          path: normal
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "5c448bb60d8ea0a809618c4a614e3c66359023bf"
+          path: joint
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/search-net
+        with:
+          global-json-file: normal/global.json
+      - name: Replay the positional and Codex commands across single-package rollback and restoration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 controller/.github/fixtures/csharp-research-search/cold.py normal controller/.github/fixtures/csharp-research-search normal "$RUNNER_TEMP/csharp-research-search/normal"
+          python3 controller/.github/fixtures/csharp-research-search/cold.py joint controller/.github/fixtures/csharp-research-search joint "$RUNNER_TEMP/csharp-research-search/joint"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: csharp-research-search-${{ matrix.runner }}
+          path: ${{ runner.temp }}/csharp-research-search
+          if-no-files-found: error
