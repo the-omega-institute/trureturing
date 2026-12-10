@@ -1,4 +1,4 @@
-name: Verify frozen refresh and its subsequent five maintainer measurements on one checkout
+name: Bind the five historical dependency requests to the independently installed Lean producer
 on: workflow_dispatch
 permissions:
   actions: read

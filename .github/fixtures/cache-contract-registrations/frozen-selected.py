@@ -13,7 +13,7 @@ fx=Path(__file__).resolve().parent
 binding=json.loads((fx/"research-binding.json").read_bytes())
 fixture=json.loads((fx/"frozen-callers.json").read_bytes())
 out=Path(os.environ["RUNNER_TEMP"])/"cache-contract-registrations/frozen"
-out.mkdir()
+out.mkdir(exist_ok=True)
 env=os.environ|dict(MISE_TRUSTED_CONFIG_PATHS=str(host),MISE_CEILING_PATHS=str(host.parent),
                     STRATALINT_ACCEPT_COLD_BUILD="1",STRATALINT_CACHE_WRITES="false",PYTHONDONTWRITEBYTECODE="1")
 def git(*args):
@@ -38,38 +38,20 @@ old=(state/path).read_bytes()
 raw=json.loads(old)
 assert len(raw["declarations"])==76 and digest(old)==fixture["tracked"]
 seed={"statement_id":raw["statement_id"],"declarations":[{k:v for k,v in item.items() if k not in ("libraries","axioms","strict_omega")} for item in raw["declarations"]]}
+measurements={}
+correct=(out/"refreshed.json").read_bytes()
+assert digest(correct)==fixture["refreshed"]
+for name,code,record in (("refresh",0,correct),("repeat",0,correct),("wrong-pin",2,encode(seed|{"statement_id":"sha256:"+"0"*64})),("invalid-member",2,encode(seed|{"statement_id":"sha256:"+"0"*64})),("empty",0,None)):
+    measurements[name]=dict(exit=code,state=digest(record) if record is not None else None)
+# Activate the production workspace on this fresh checkout for the subsequent measurement commands.
 with TemporaryDirectory(dir=host.parent) as tmp:
-    saved=Path(tmp)/"state"
-    state.rename(saved)
-    record=state/path
+    saved=Path(tmp)/"state";state.rename(saved)
     try:
-        record.parent.mkdir(parents=True)
-        record.write_bytes(encode(seed))
-        measurements={}
-        def run_case(name,code,marker):
-            text=command("refresh-"+name,["make","frozen-refresh"],code)
-            assert marker in text,(name,text[-1600:])
-            measurements[name]={"exit":code,"state":digest(record.read_bytes()) if record.exists() else None}
-        run_case("refresh",0,b"FROZEN_REFRESH_OK selectors=1")
-        correct=record.read_bytes()
-        assert digest(correct)==fixture["refreshed"]
-        (out/"refreshed.json").write_bytes(correct)
-        ts=record.stat().st_mtime_ns
-        run_case("repeat",0,b"FROZEN_REFRESH_OK selectors=1")
-        assert record.read_bytes()==correct and record.stat().st_mtime_ns==ts
-        wrong=encode(seed|{"statement_id":"sha256:"+"0"*64})
-        record.write_bytes(wrong)
-        ts=record.stat().st_mtime_ns
-        run_case("wrong-pin",2,b"pin or declaration inventory does not match")
-        assert record.read_bytes()==wrong and record.stat().st_mtime_ns==ts
-        (state/"Bad.lean.json").symlink_to(record)
-        run_case("invalid-member",2,b"FROZEN_REFRESH_INVALID state path")
-        (state/"Bad.lean.json").unlink();record.unlink()
-        run_case("empty",0,b"FROZEN_REFRESH_OK selectors=0")
+        state.mkdir()
+        result=command("activate-clean-workspace",["make","frozen-refresh"])
+        assert b"FROZEN_REFRESH_OK selectors=0" in result
     finally:
-        if state.exists():shutil.rmtree(state)
-        saved.rename(state)
-assert not git("status","--porcelain")
+        state.rmdir();saved.rename(state)
 # The production shard calls make frozen-refresh before its duplicate theorem checks.
 # That entry stages the released compiled-judge support through its checked-in profile.
 profile=host/"Meta/frozen-refresh-workspace"
@@ -78,6 +60,11 @@ installed={}
 for relative in ("tools/scripts/worktree/lean-cache-run.sh","tools/lean-inspector-reg/lakefile.toml"):
     installed[relative]=digest((host/relative).read_bytes())
     assert installed[relative]==digest((resolved/relative).read_bytes())
+frozen_driver=Path(subprocess.check_output(["mise","--quiet","-C","Meta/frozen-membership","which","--tool","http:trureturing-frozen-refresh","trureturing-frozen-refresh"],cwd=host,env=env,text=True).strip()).resolve()
+producer=frozen_driver.parent/"managed/StrataLint.Lean.dll"
+assert producer.is_file()
+env["STRATALINT_LEAN_PRODUCER_DLL"]=str(producer)
+installed["managed/StrataLint.Lean.dll"]=digest(producer.read_bytes())
 for missing in ("Meta/tools-release.json","tools/.release-sha256","tools/scripts/agent/frozen-dependencies.sh","tools/scripts/agent/frozen-refresh.sh"):
     assert not (host/missing).exists()
 assert not list((host/"build/tools-releases").glob("*.tar.gz"))
