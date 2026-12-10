@@ -194,44 +194,45 @@ import runpy
 from tempfile import TemporaryDirectory
 journals = runpy.run_path(str(fixture/"screening-read.py"))["exercise"]
 fixture_readers = runpy.run_path(str(fixture/"research-fixture-read.py"))["exercise"]
-states = {}
-for label, state in full["states"].items():
+import shutil
+from hashlib import sha256
+git("apply","--index","--",str(fixture/full["states"]["selected"]["patch"]))
+assert git("write-tree")==full["selected_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Replay the combined research and Cache.Release selection")
+census=json.loads((fixture/"miner-census.json").read_bytes())
+git("apply","--index","--",str(fixture/"miner-adoption.patch"))
+assert git("write-tree")==census["previous_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Use the research host's accepted standalone candidate-mining pin")
+base=git("rev-parse","HEAD")
+states={}
+for label,ref in census["states"].items():
     git("checkout","--quiet","--detach",base)
-    if state["patch"]:
-        git("apply","--index","--",str(fixture/state["patch"]))
-        assert git("write-tree")==state["tree"]
-        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Measure jointly adopted "+label)
-    assert git("rev-parse","HEAD^{tree}") == state["tree"]
-    total = measure(label, state["diagnostics"])
-    if label == "selected":
-        projects = check_projects(label)
-        assert projects == {key:value["rows"] for key,value in batch["cases"].items()}
-        guide = research["exercise"](fixture,host,out,label)
-        assert guide == {"read-research-guide":2}
-        journals(host,out/"selected-journals",full["journals"])
-        fixture_readers(host,out/"selected-fixtures",full["fixture_sources"])
-        with TemporaryDirectory() as directory:
-            staging=Path(directory)
-            mathlib=staging/"mathlib"
-            historic=staging/"old"
-            math, = [p for p in json.loads((host/"lake-manifest.json").read_bytes())["packages"] if p["name"]=="mathlib"]
-            assert math["rev"] == "56a005855ea17e0b0958f73ec801ae140b0a1679"
-            scope="tools/scripts/agent/openproblem/"
-            for folder,repo,sha,files in [
-                (mathlib,math["url"],math["rev"],["Mathlib"]),
-                (historic,"https://github.com/the-omega-institute/trureturing-tools.git",full["oeis"]["old"],
-                 [scope+"prereg-readings.sh",scope+"oeis-conjecture-scan.py"])]:
-                git("init","-q",str(folder))
-                git("-C",str(folder),"fetch","--quiet","--depth=1","--no-tags",repo,sha)
-                assert git("-C",str(folder),"rev-parse","FETCH_HEAD")==sha
-                git("-C",str(folder),"checkout",sha,"--",*files)
-            destination=out/"selected-readings"
-            subprocess.run(["python3",str(fixture/"oeis/verify.py"),str(host),str(destination),str(historic),str(mathlib/"Mathlib")],check=True,env=env)
-            oeis=json.loads((destination/"accepted.json").read_bytes())
-            assert oeis["head"]==git("rev-parse","HEAD")
-            assert oeis["pin"]==full["oeis"]["historical_pin"] and oeis["captures"]==full["oeis"]["sha256"]
-            assert len(oeis["states"]["selected"])==5
-        (out/"joint-cases.json").write_text(json.dumps(dict(projects=projects,research=guide),indent=2))
+    if ref["patch"]:
+        git("apply","--index","--",str(fixture/ref["patch"]))
+        assert git("write-tree")==ref["tree"]
+        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Withdraw the recorded journal index registration")
+    assert git("rev-parse","HEAD^{tree}")==ref["tree"]
+    count=measure(label,ref["diagnostics"])
+    if label=="selected":
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            historical=Path(tmp)/"historical"
+            git("init","-q",str(historical))
+            git("-C",str(historical),"fetch","--quiet","--depth=1","--no-tags","https://github.com/the-omega-institute/trureturing.git",census["miner"]["historical"])
+            git("-C",str(historical),"update-ref","HEAD",census["miner"]["historical"])
+            git("-C",str(historical),"checkout","HEAD","--","tools/scripts/agent/openproblem","Problems","D5","Library")
+            controls=Path(tmp)/"controls"
+            shutil.copytree(fixture/"miner",controls)
+            binding=census["miner"]|{"head":git("rev-parse","HEAD"),"retired":True}
+            (controls/"binding.json").write_text(json.dumps(binding))
+            assert not (host/"Meta/tools-release.json").exists()
+            subprocess.run(["python3","-B",str(controls/"qualify.py"),str(host),str(historical),str(controls),str(out/"selected-miner")],env=env,check=True)
+            journals(host,out/"selected-journals",full["journals"])
+            docs=full["journals"]
+            for phase,commit in [("historical",docs["legacy"]),("selected",docs["head"]),("rollback",docs["base"]),("restored",docs["head"])]:
+                document=subprocess.check_output(["gh","api","--allow-escape-sequences","-H","Accept: application/vnd.github.raw+json","repos/the-omega-institute/trureturing-tools/contents/tools/scripts/agent/openproblem/SCREENED-OUT.md?ref="+commit])
+                assert sha256(document).hexdigest()==census["journal_sha256"] and b"SCREENED-OUT-R52.md" in document
+                (out/("selected-index-"+phase+".md")).write_bytes(document)
     assert not git("status","--porcelain")
-    states[label]=dict(tree=state["tree"],count=total,cases={})
+    states[label]=dict(tree=ref["tree"],count=count,cases={})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))

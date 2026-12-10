@@ -1,4 +1,4 @@
-name: Verify the research readers with eight installed projects on one checkout
+name: Verify the active OEIS candidates and the independently read journal index
 on: workflow_dispatch
 permissions:
   contents: read
