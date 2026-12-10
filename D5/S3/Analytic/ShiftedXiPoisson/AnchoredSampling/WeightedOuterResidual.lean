@@ -461,26 +461,27 @@ private theorem euclidean_error_le {m x y p q : ℝ} (hm : 0 < m)
       _ ≤ p * x + q * y := h
       _ ≤ Real.sqrt (p ^ 2 + q ^ 2) * s := hcs
 
+/-- Certified bounds on both partial derivatives at a trial pair bound both physical depth errors. -/
 theorem weighted_trial_gradient_certificate {α : ℝ} :
     let readCost := fun input : ℝ × (ℝ × (ℝ × ℝ)) =>
       transformedCost α input.1 input.2.1 input.2.2
     ∀ {β γ : ℝ}, 0 ≤ γ → γ < α → 0 < β →
     let F := fun z => readCost (β, γ, z)
-    ∃ X : ℝ → ℝ, ∃ bStar ∈ Ioo (0 : ℝ) 1,
-      X bStar ∈ Ioo 0 bStar ∧
-      IsMinOn (fun a => F (a, bStar)) (Ioo 0 bStar) (X bStar) ∧
-      fderiv ℝ F (X bStar, bStar) ((0, 1) : ℝ × ℝ) = 0 ∧
+    ∃ aStar : ℝ, ∃ bStar ∈ Ioo (0 : ℝ) 1,
+      aStar ∈ Ioo 0 bStar ∧
+      IsMinOn (fun a => F (a, bStar)) (Ioo 0 bStar) aStar ∧
+      fderiv ℝ F (aStar, bStar) ((0, 1) : ℝ × ℝ) = 0 ∧
       ∀ {a b ra rb : ℝ}, b ∈ Ioo 0 1 → a ∈ Ioo 0 b →
         |fderiv ℝ F (a, b) ((1, 0) : ℝ × ℝ)| ≤ ra →
         |fderiv ℝ F (a, b) ((0, 1) : ℝ × ℝ)| ≤ rb →
-        |physicalDepth a - physicalDepth (X bStar)| ≤ 64 / (81 * β) * Real.sqrt (ra ^ 2 + rb ^ 2) ∧
+        |physicalDepth a - physicalDepth aStar| ≤ 64 / (81 * β) * Real.sqrt (ra ^ 2 + rb ^ 2) ∧
         |physicalDepth b - physicalDepth bStar| ≤ 64 / (81 * β) * Real.sqrt (ra ^ 2 + rb ^ 2) := by
   intro readCost β γ hγ hγα hβ
   dsimp only [readCost]
   obtain ⟨X, bStar, _, hX, hbStar, hG, _, _⟩ :=
     (@weighted_outer_transition_sign α) (β := β) (γ := γ) hγ hγα hβ
   obtain ⟨haStar, hmStar⟩ := hX bStar hbStar
-  refine ⟨X, bStar, hbStar, haStar, hmStar, hG, ?_⟩
+  refine ⟨X bStar, bStar, hbStar, haStar, hmStar, hG, ?_⟩
   intro a b ra rb hb ha hra hrb
   let F := transformedCost α β γ
   let P := fderiv ℝ F (a, b) ((1, 0) : ℝ × ℝ)
