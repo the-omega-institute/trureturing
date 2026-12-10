@@ -39,3 +39,7 @@ A new modulus-one destination outside the marked image, a lost real transfer tim
 ## Triage
 
 All admissible sets are realizable in the connected regular mixed branch. Song’s published mixed-graph implication supplies necessity. [Source note](../Library/QuantumRouting/song2026mixedtransfer.md)
+
+## ASSUMED-UNVERIFIED
+
+The mixed-graph necessity implication is cited from Theorem 1.1 (i) → (iv). The Lean sufficiency theorem uses the published admissibility condition and does not depend on that implication. [Song’s Theorem 1.1](https://arxiv.org/html/2610.08333v1#S1.Thmtheorem1)
