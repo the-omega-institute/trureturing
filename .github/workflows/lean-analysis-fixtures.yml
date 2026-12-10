@@ -258,7 +258,7 @@ jobs:
           if-no-files-found: error
 
   retired-public-make:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-repair-compiler-restore-30a03b58-hydrated-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retired-public-make' && github.ref == 'refs/heads/integration-ci-seeded-public-gate-30a03b58-tests'
     permissions:
       contents: read
       actions: read
@@ -398,6 +398,19 @@ jobs:
               values[name]={'files':len(sizes),'bytes':sum(sizes)}
           (result/'compiler-restored.json').write_text(json.dumps({'action':os.environ['RESTORE_OUTCOME'],'outputs':values})+'\n')
           PY
+      - name: Preserve original warm cache and compiler receipts before the gate
+        uses: actions/upload-artifact@v6
+        with:
+          name: retired-public-make-ubuntu-24.04-arm-gate-pull-request-preparation
+          path: ${{ runner.temp }}/retirement-results
+          if-no-files-found: error
+          retention-days: 14
+      - name: Run the original public gate using the recovered inputs
+        env:
+          LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+          LAKE_ARTIFACT_CACHE: 'true'
+          LAKE_RESTORE_ARTIFACTS: 'true'
+        run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py" --restored-public-gate
       - name: Preserve receipts and raw outputs
         if: always()
         uses: actions/upload-artifact@v6

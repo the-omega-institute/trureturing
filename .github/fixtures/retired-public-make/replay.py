@@ -66,7 +66,7 @@ def run(label, command):
             line=data.decode(errors='replace').rstrip()
             if line.startswith(('CI_','LEAN_CACHE ','COLD_BUILD_REFUSED','INFRASTRUCTURE_FAILURE','make: ***','error:','Usage: trureturing-compiled-judge-runtime','Installed tools')):
                 row['markers'].append(line[:1600])
-                print(line[:600],flush=True)
+                print(line[:4000],flush=True)
                 save()
         row['exit']=proc.wait()
         signal.alarm(0)
@@ -79,6 +79,20 @@ def run(label, command):
     row['aggregate_indicators'] = sorted(indicators)
     save()
     return row
+
+if sys.argv[1:] == ['--restored-public-gate']:
+    result = json.loads((out/'results.json').read_bytes())
+    assert result['refs'] == config and result['revision'] == config['retired'] == git('rev-parse','HEAD')
+    assert result['tree'] == config['tree'] == git('rev-parse','HEAD^{tree}') and result['initial_clean']
+    assert git('status','--porcelain') == '' and not Path('Meta/tools-release.json').exists()
+    assert result['compiler_scope']['plan_sha256'] == 'b5f992aa62af4cb177f97b76c1a113e9f195d01a2f684e38a1f6e024681ae1c7'
+    products = json.loads((out/'compiler-restored.json').read_bytes())
+    assert products['action'] == 'success' and products['outputs']['.lake/build/lib/lean']['files'] > 0
+    inventory = [json.loads(line.removeprefix('LEAN_CACHE ')) for line in (out/'restored-inventory.log').read_text().splitlines() if line.startswith('LEAN_CACHE ')]
+    assert any(r['mathlib_olean_state'] == 'warm' and r['mathlib_missing_olean_files'] == 0 for r in inventory)
+    observed = run('gate',['make','gate'])
+    print('RESTORED_GATE_EXIT', observed['exit'], flush=True)
+    sys.exit(0 if observed['exit'] == 0 else 1)
 
 revision=git('rev-parse','HEAD')
 assert revision==expected and git('status','--porcelain')==''
@@ -230,6 +244,18 @@ try:
         args=[] if purpose=='pull-request' else ['PURPOSE=push']
         run('plan',['make','gate-plan',*args])
 
+        preparation = run('production-dependencies', [
+            'env', 'STRATALINT_ACCEPT_COLD_BUILD=1', 'timeout', '-k', '30s', '30m', 'bash',
+            '.github/actions/lean-compile-layer/prepare-dependencies.sh'])
+        if preparation['exit'] != 0:
+            raise RuntimeError('production compiler dependency preparation failed')
+        inventory = run('restored-inventory', [
+            'env', 'STRATALINT_ACCEPT_COLD_BUILD=1', 'make', 'lean-cache-ensure', 'FULL_BUILD=1'])
+        inventories = [json.loads(line.removeprefix('LEAN_CACHE ')) for line in
+            (out/'restored-inventory.log').read_text(errors='replace').splitlines() if line.startswith('LEAN_CACHE ')]
+        assert inventory['exit'] == 0 and any(
+            item.get('mathlib_olean_state') == 'warm' and item.get('mathlib_missing_olean_files') == 0
+            for item in inventories), 'compiler dependency inventory is still cold'
         def component(profile,tools):
             return ['env','MISE_ACTIVATE_AGGRESSIVE=1','mise','-C','Meta/'+profile,'exec',*tools,'--','/usr/bin/env','-C',str(root)]
         changed = str(out/'changed')
@@ -252,7 +278,7 @@ try:
         assert (len(selected['targets']),len(selected['programs'])) == (7245,142)
         assert Path(targets).stat().st_size > 0
         result['compiler_scope'] = dict(reports=len(selected['targets']),programs=len(selected['programs']),
-            targets=len(Path(targets).read_text().splitlines()),sha256=digest(Path(targets)),plan_sha256=digest(Path(plan)))
+            targets=len(Path(targets).read_text().split()),sha256=digest(Path(targets)),plan_sha256=digest(Path(plan)))
         save()
     elif case=='test':
         run('test',['make','test'])
