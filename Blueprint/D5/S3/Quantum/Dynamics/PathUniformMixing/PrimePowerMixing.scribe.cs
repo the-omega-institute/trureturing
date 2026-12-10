@@ -18,7 +18,10 @@ internal sealed class PrimePowerMixingDocument : IScribeDocumentDefinition
                 Paragraph(Text("The finite stretched phase law supplies complex unit coordinates with product one on each nonzero folded residue block. Taken as circle coordinates, these points lie on the folded phase torus. Taking real parts of their weighted pair moments gives the stretched target on the product index. Above the diagonal the target is minus 1/N for differences. On and below the diagonal it is zero for sums.")),
                 Paragraph(Text("Positive orbit transfer realizes the target at actual positive times with the stated support bound. Cosine evenness supplies the reversed differences, mass one supplies the repeated-index differences, and symmetry supplies the remaining sums. Since q = N + 1 and N is even, the path-projector identity yields the entrywise average J/N.")),
                 Paragraph(Text("These moduli form an unbounded family outside the powers of two, primes and twice primes in Kang's criterion. This answers the infinite-family question in Section 7 of Viren's paper."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("viren-2026-odd-prime-power-path-mixing"),
+                ResolutionKind.Proved)))));
 
     private static Formula MixingEquation()
     {
