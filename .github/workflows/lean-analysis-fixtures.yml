@@ -1,4 +1,4 @@
-name: Exercise both released cache operations and their original test readers
+name: Verify the installed FILEMAP checker for issued compiler packages
 on: workflow_dispatch
 permissions:
   actions: read
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: subject
-          ref: 495ffc218393d05af784b2f64b007449fa79b0a9
+          ref: 9783c78c6a96dd97e94ae57d63b288b410e6e618
           fetch-depth: 3
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -47,41 +47,14 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: the-omega-institute/trureturing-tools
-          ref: 9a1740e55c7f8d0419d8049aea47a6e05488db38
-          path: history
-          sparse-checkout: |
-            tools/scripts
-            tools/lean-inspector
-            tools/lean-inspector-reg
-            tools/tests/StrataLint.ScriptTests/Fixtures
-          persist-credentials: false
-      - name: Install the Node version used by the historical Action
-        working-directory: subject
-        run: mise install node@24.23.0
-      - name: Reproduce the frozen checkout and exercise its installed readers
+      - name: Compare live and retired shard readers through both FILEMAP entries
         working-directory: subject
         env:
           GH_TOKEN: ${{ github.token }}
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         run: |
-          set -euo pipefail
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py filemap
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/checker-controls.py
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/project-readers.py
-      - name: Compare cold packing, shard reuse and actual merge adoption
-        working-directory: subject
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-        run: |
-          export QUALIFIED_LEAN="$(elan which lean)"
-          test -x "$QUALIFIED_LEAN"
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/actions.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/probe.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
