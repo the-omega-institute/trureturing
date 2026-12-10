@@ -1,4 +1,4 @@
-name: Verify benchmark on the four research command retirement candidate
+name: Verify benchmark on the CI detector retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
