@@ -1,4 +1,4 @@
-name: Validate installed projects after Lean judge producer retirement
+name: Validate installed projects after xi quantization retirement
 on: workflow_dispatch
 permissions:
   actions: read
@@ -76,6 +76,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: judge-producer-matrix-${{ matrix.runner }}-${{ matrix.project }}
+          name: source-retirement-150-151-matrix-${{ matrix.runner }}-${{ matrix.project }}
           path: ${{ runner.temp }}/admission-matrix
           if-no-files-found: error
