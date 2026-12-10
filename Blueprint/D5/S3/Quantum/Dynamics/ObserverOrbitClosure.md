@@ -24,6 +24,8 @@ In a uniform open Heisenberg chain with one fully depolarized site, a finite der
 
 With several reservoirs, two observed supports that overlap resolve their matched controls through a Pauli commutator at the intersection. Only disjoint paired prefixes can retain independent swaps. For m reservoirs on N sites with 1 <= m < N, the minimum observation depth is the ceiling of (N - m + ceiling(m / 2)) / (2 m).
 
+For repeated quiet triples bounded by noisy pairs, a tensor product of five-spin quadratic norms gives a spectral gap uniform in chain length at fixed local depolarization rate. The two noisy sites at each cell boundary supply the damping needed to absorb the exchange across that boundary. Accounting for the metric condition number gives linear trace-mixing upper bounds at fixed local rate and quadratic upper bounds at fixed total rate, at fixed accuracy.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Dynamics/ObserverOrbitClosure.observer_closure_is_least_invariant`

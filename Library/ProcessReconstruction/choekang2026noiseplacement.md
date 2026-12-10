@@ -80,3 +80,31 @@ When all sites are noisy the undamped traceless space is zero
 and the depth is zero. The formula optimizes the order at which
 the traceless common kernel vanishes. Quantitative mixing also depends on
 the Gramian and the reservoir rates. [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1897)
+
+## Repeated quiet triples at fixed local and total rates
+
+The repeated layout in Proposition 5.1 has $N=5n+2$, with $n$
+quiet triples and $2n+2$ noisy sites. The two end sites are noisy.
+Each triple and its adjacent noisy sites form a five-spin cell.
+The cell-to-cell exchange bonds join two noisy spins.
+[Repeated geometry](https://arxiv.org/html/2612.13133v1#as1_S5.SS4)
+
+Let $J$ be the exchange strength, $\gamma$ the per-axis rate
+at each noisy site, and $g=\gamma/J$. The local observation
+estimate gives a five-spin quadratic norm with dissipation in
+reserve. Tensor these norms and use that reserve to absorb the
+symmetric part created by conjugating each intercell exchange.
+The argument retains all exchange bonds. With
+$e=g/[10^6(1+g^2)]$, the full spectral gap is at least $Je/12$,
+uniformly in $N$ at fixed $g$.
+
+The product norm has condition number at most
+$( (1+5e)/(1-5e) )^n$. Converting to worst-case trace distance
+therefore costs a term linear in $N$ inside the mixing bound.
+For trace accuracy $\eta$, the resulting upper bound is
+$O_g(J^{-1}[N+\log(1/\eta)])$ at fixed local rate and
+$O_a(J^{-1}N[N+\log(1/\eta)])$ at fixed total rate
+$a=3(2n+2)\gamma/J$. The corresponding powers at fixed accuracy
+are one and two. Proposition 5.1 and the fixed-total conclusion
+give powers three and four for this layout. The optimal powers
+remain open. [Proof, explicit constants and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1899)
