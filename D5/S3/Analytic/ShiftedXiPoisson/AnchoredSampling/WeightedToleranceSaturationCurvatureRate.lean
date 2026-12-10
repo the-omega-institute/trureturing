@@ -78,7 +78,7 @@ private theorem critical_gradient {γ η t p : ℝ} (hγ : 0 < γ) (hη : 0 ≤ 
   rw [(transformed_slice_deriv ht hp hq hγ.le ha).deriv, physical_critical ht, ← hsub, hbase]
   ring
 
-private theorem ratio_derivative (t a : ℝ) :
+theorem ratio_derivative (t a : ℝ) :
     HasDerivAt (fun u => physicalDepth u / t) (2 * (1 - a) / t) a := by
   have h := hasDerivAt_id a
   convert (h.mul (h.const_sub 2)).div_const t using 1
@@ -86,7 +86,7 @@ private theorem ratio_derivative (t a : ℝ) :
   · simp only [id_eq]
     ring
 
-private theorem discount_derivative {t x : ℝ} (hx : x ∈ Ioo 0 1) :
+theorem discount_derivative {t x : ℝ} (hx : x ∈ Ioo 0 1) :
     HasDerivAt (discount t) (discountDeriv t x) x := by
   have h := hasDerivAt_id x
   have hx0 : 4 * x ≠ 0 := mul_ne_zero (by norm_num) hx.1.ne'
