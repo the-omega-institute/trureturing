@@ -120,6 +120,16 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                 + "conjugation exchanges the covariances and preserves the even algebra. "
                 + "The same transformation exchanges the local testing problems.")),
             Paragraph(Text(
+                "The near-full interval Gamma law extends to every nonzero real charge "
+                + "b of the level-one current. If the missing fraction times log(1/t) "
+                + "tends to a, the reverse mixture entropy divided by t and the optimal "
+                + "testing divergence at a threshold proportional to 1/t converge to "
+                + "the unit-rate Gamma tail of shape b² at a. The charge displacement "
+                + "gives a thermal-current modular spectrum, and tests on either side "
+                + "of the rescaled spectral threshold give matching limits. A single "
+                + "binary measurement attains the entropy limit. In the Ising vacuum and "
+                + "spin experiment the folded half-unit shift gives shape 1/4.")),
+            Paragraph(Text(
                 "A coherent unitary-tomography batch can retain a quantum register through "
                 + "several prescribed forward-query words. If a subset of words uses q "
                 + "forward queries in total, its contribution to the reference readout "
