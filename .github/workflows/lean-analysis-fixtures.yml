@@ -1,4 +1,4 @@
-name: Test issued project suites through independent FILEMAP restoration
+name: Replay the published typed-capacity tests after withdrawing their FILEMAP rows
 on: workflow_dispatch
 permissions:
   contents: read
@@ -9,7 +9,7 @@ jobs:
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 120
+    timeout-minutes: ${{ matrix.runner == 'macos-26' && 340 || 120 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -49,6 +49,62 @@ jobs:
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/hosted.py
+      - name: Resolve pinned compiler cache keys
+        id: keys
+        working-directory: subject
+        shell: bash
+        run: |
+          mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
+      - name: Restore compiler dependencies
+        uses: actions/cache/restore@v5
+        id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        continue-on-error: true
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore the macOS Lean project objects
+        id: project
+        if: runner.os == 'macOS' && steps.keys.outputs.project_key != ''
+        uses: actions/cache/restore@v5
+        continue-on-error: true
+        with:
+          path: ${{ steps.keys.outputs.project_archive_path }}
+          key: ${{ steps.keys.outputs.project_key }}
+          restore-keys: ${{ steps.keys.outputs.project_restore_prefix }}
+      - name: Restore the validated dependency layer
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
+          PROJECT_OUTCOME: ${{ steps.project.outcome }}
+        working-directory: subject
+        shell: bash
+        run: |
+          mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" \
+            --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME" \
+            --project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME"
+      - name: Restore the pinned macOS Mathlib objects used by the compiled judge
+        working-directory: subject
+        if: runner.os == 'macOS'
+        env:
+          MATHLIB_NO_CACHE_ON_UPDATE: '1'
+        run: |
+          lake env true
+          revision=$(jq -er '.packages[] | select(.name == "mathlib") | .rev' lake-manifest.json)
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$revision"
+          if ! test -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean; then
+            lake exe cache get Mathlib
+          fi
+          test -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
+      - name: Replay the issued judge, withdraw its profile and restore it on the selected tree
+        working-directory: subject
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B ../controls/.github/fixtures/cache-contract-registrations/inspector-replay.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
