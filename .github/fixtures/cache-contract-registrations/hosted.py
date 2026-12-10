@@ -33,19 +33,75 @@ def measure(label, expected):
 
 assert git("rev-parse", "HEAD") == plan["original"]
 git("update-ref", "refs/remotes/origin/dev", plan["base"])
-queue=json.loads((fixture/'queue.json').read_bytes())
-for item in plan['steps']:
-    git('apply','--index','--',str(fixture/(str(item['pr'])+'.patch')))
-    assert git('write-tree')==item['tree']
-    git('-c','user.name=Qualification','-c','user.email=qualification@localhost','commit','-qm','Apply the previously verified cache component '+str(item['pr']))
-previous=git('rev-parse','HEAD')
-assert git('rev-parse','HEAD^{tree}')==queue['previous_tree']
-counts={'previous':measure('previous',queue['baseline'])}
-git('apply','--index','--',str(fixture/'queue.patch'))
-assert git('write-tree')==queue['selected_tree']
-git('-c','user.name=Qualification','-c','user.email=qualification@localhost','commit','-qm','Install the separately released xUnit queue fixture')
-counts['selected']=measure('selected',queue['selected'])
-git('checkout','-q','--detach',previous)
-assert git('rev-parse','HEAD^{tree}')==queue['previous_tree']
-counts['rollback']=measure('rollback',queue['baseline'])
-(out/'accepted.json').write_text(json.dumps(dict(platform=platform.system(),arch=platform.machine(),counts=counts,trees=[queue['previous_tree'],queue['selected_tree'],queue['previous_tree']]),indent=2)+'\n')
+from xml.etree import ElementTree
+spec = json.loads((fixture / "evidence.json").read_bytes())
+for item in plan["steps"]:
+    git("apply", "--index", "--", str(fixture / (str(item["pr"]) + ".patch")))
+    assert git("write-tree") == item["tree"]
+    git("-c", "user.name=Qualification", "-c", "user.email=qualification@localhost",
+        "commit", "-qm", "Apply previously qualified cache registration " + str(item["pr"]))
+queue = json.loads((fixture/"queue.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}") == queue["previous_tree"]
+git("apply","--index","--",str(fixture/"queue.patch"))
+assert git("write-tree") == queue["selected_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost",
+    "commit","-qm","Replay the qualified contribution queue registration")
+previous = git("rev-parse", "HEAD")
+assert git("rev-parse", "HEAD^{tree}") == spec["previous_tree"]
+
+
+def project_trial(state, mode, test_filter):
+    results = out / (state+"-"+mode)
+    assembly = "StrataLint.TestEvidence.Tests"
+    args = ["make", "test-project", f"TEST_PROJECT=tools/tests/{assembly}/{assembly}.csproj"]
+    if test_filter:
+        args.append("TEST_FILTER=FullyQualifiedName="+test_filter)
+    trial = subprocess.run(args, cwd=host, env=env | {"TEST_RESULTS_DIRECTORY": str(results)},
+                           text=True, capture_output=True, timeout=300)
+    (out / (state+"-"+mode+".stdout")).write_text(trial.stdout)
+    (out / (state+"-"+mode+".stderr")).write_text(trial.stderr)
+    trx, = results.glob("invocation.*/*.trx")
+    doc = ElementTree.parse(trx)
+    definitions = {row.attrib["id"]: Path(row.find("{*}TestMethod").attrib["codeBase"])
+                   for row in doc.findall(".//{*}UnitTest")}
+    cases = {}
+    for row in doc.findall(".//{*}UnitTestResult"):
+        key = row.attrib["testId"]
+        assert key not in cases
+        binary = definitions[key]
+        assert binary.name == assembly+".dll" and binary.parent.parts[-2:] == ("project-tests", "assemblies")
+        cases[key] = [row.attrib["testName"], row.attrib["outcome"]]
+    transcript = trial.stdout+"\n"+trial.stderr
+    expected = spec["cases"][mode]
+    assert trial.returncode == expected["exit"] and len(cases) == expected["rows"], (mode, trial.returncode, len(cases))
+    assert all(v[1] == "Passed" for v in cases.values()) and expected["message"] in transcript
+    if mode == "filtered":
+        assert next(iter(cases.values()))[0] == test_filter
+    return cases
+
+
+def check(state, patterns):
+    count = measure(state, patterns)
+    cases = {mode: project_trial(state, mode, expr) for mode, expr in (
+        ("full", None),
+        ("filtered", "StrataLint.TestEvidence.Tests.TestEvidenceCommandTests.RequiredIdentityCannotBeReplacedByTrxSelfReporting"),
+        ("empty", "Documented.Missing.Scenario"),
+    )}
+    assert not git("status", "--porcelain")
+    assert not (host/"tools").exists() and not (host/"Meta/tools-release.json").exists()
+    return count, cases
+
+
+baseline, original = check("previous", spec["baseline"])
+git("apply", "--index", "--", str(fixture/"evidence.patch"))
+assert git("write-tree") == spec["selected_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost",
+    "commit","-qm","Verify the released test evidence command with withdrawn source registrations")
+selected, installed = check("selected", spec["selected"])
+git("checkout","-q","--detach",previous)
+assert git("rev-parse","HEAD^{tree}") == spec["previous_tree"]
+restored, rollback = check("rollback", spec["baseline"])
+assert original == installed == rollback
+(out/"accepted.json").write_text(json.dumps({"arch":platform.machine(), "previous":baseline, "selected":selected,
+    "rollback":restored, "cases":{mode:len(v) for mode,v in installed.items()},
+    "trees":[spec["previous_tree"],spec["selected_tree"],spec["previous_tree"]]},indent=2)+"\n")
