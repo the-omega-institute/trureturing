@@ -454,6 +454,8 @@ When the middle marginal varies, let δ be its operator norm error. The two obse
 
 If every Markov sector of both states has a one-dimensional tensor factor, the global half trace distance is at most 3 dim(B) times the maximum observed error. The sector decompositions and their left or right orientations may differ. This gives linear stability for all exact Markov states when dim(B) is at most three. With both endpoints nontrivial the mixed weak-link example rules out a linear bound starting at dim(B) equal to four. Request #1945 records the proof.
 
+For dim(B) equal to four the sharp inverse exponent is two thirds for arbitrary exact Markov pairs with nontrivial endpoints. A lower bound on the second middle eigenvalue gives linear stability. Near rank one the centered link observations fix two directions, and either marginal can bound the remaining product-frame phase. The mixed weak-link pair attains the rate. Request #1946 records the proof.
+
 ## Lindblad noise and accepted environmental records
 
 The Quantum Nature Import circuit uses a natural unitary, a mirror decoder and Bell postselection. Let n be the natural dimension, δ the diamond distance of the perturbed channel, and pMax the larger acceptance probability. Mirror noise changes the conditional fidelity at most by (1 + 1/n)√n δ/√pMax. Natural-channel noise with the mirror fixed admits the bound δ/(2 pMax).
