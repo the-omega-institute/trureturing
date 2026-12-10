@@ -19,7 +19,7 @@ open Set Filter
 open scoped Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (legalRatios)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedOuter
-  (weightedCost weightedCost_nonneg)
+  (weightedCost)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceCrossover
   (anchor discount endpoint endpoint_sub outer profile reciprocal slice_eq)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceExpansion
@@ -295,13 +295,12 @@ private theorem tolerance_ratio_le {q γ t p : ℝ} (hq : 0 < q) (hγ : 0 < γ)
   let r := z.1 / z.2
   have ⟨hs, hr⟩ := scaled_legal ht hz
   have hy : 0 < z.2 := hz.1.trans hz.2.1
-  have hcost : 0 ≤ weightedCost (q * p) (q * (1 - p)) γ t z.1 z.2 :=
-    weightedCost_nonneg ht.1.le
+  have htrial := (hm (show ((1 / 2 : ℝ), (1 : ℝ)) ∈ legalRatios from
+    ⟨by norm_num, by norm_num, le_rfl⟩)).trans (trial_cost hq hγ ht hp)
   have hupper : endpoint γ q (t * z.2) p r ≤ 16 * γ + 64 * q := by
     rw [← endpoint_at_design hq hγ ht hp hz]
-    exact (mul_le_of_le_one_left hcost (pow_le_one₀ hy.le hz.2.2)).trans
-      ((hm (show ((1 / 2 : ℝ), (1 : ℝ)) ∈ legalRatios from
-        ⟨by norm_num, by norm_num, le_rfl⟩)).trans (trial_cost hq hγ ht hp))
+    have hscaled := mul_le_mul_of_nonneg_left htrial (pow_nonneg hy.le 3)
+    exact hscaled.trans (mul_le_of_le_one_left (by positivity) (pow_le_one₀ hy.le hz.2.2))
   have hlower := small_ratio_cost hq hγ hs hp hr hr₈
   have hq₂ := hlower.trans (mul_le_mul_of_nonneg_right hupper (sq_nonneg r))
   have hsmall : 64 * (q * r ^ 2) ≤ q := by

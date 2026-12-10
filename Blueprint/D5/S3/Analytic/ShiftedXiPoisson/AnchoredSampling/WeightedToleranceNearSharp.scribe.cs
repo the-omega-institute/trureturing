@@ -41,8 +41,9 @@ internal sealed class WeightedToleranceNearSharpDocument : IScribeDocumentDefini
                     Paragraph(Text(
                         "The rescaled minimizing cost is at least 2q/r² once r ≤ 1/8. "
                         + "The fixed legal trial (1/2, 1) bounds the original minimum by "
-                        + "16γ + 64q. The rescaling multiplies the nonnegative minimum by "
-                        + "y³ ≤ 1, so the two estimates imply q/γ ≤ 16r². Hence η tends "
+                        + "16γ + 64q. Rescaling multiplies both sides by y³ ≤ 1, "
+                        + "which keeps 16γ + 64q as an upper bound. The two estimates "
+                        + "imply q/γ ≤ 16r². Hence η tends "
                         + "to zero.")),
                     Paragraph(Text(
                         "For small η the optimizer expansion gives y = 1. When η and t "
