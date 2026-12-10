@@ -626,6 +626,128 @@ theorem largest_eigenvalue_from_six_readings (ρ : StateMatrix) (pos : ρ.PosSem
   rw [← gram_sorted_equality F (pos.submatrix addressEquiv.symm).isHermitian hG] at pass
   exact pass.trans_eq (original_largest (F*Fᴴ) pos)
 
+
+private theorem frameRow_as_outer (F : GramReadings.Factor) (side : Fin 2) (i : Corner) :
+    let w := (Real.sqrt (1/sideRoot F side) : ℂ) • F (side,i)
+    vecMulVec (star w) w = frameRow F side i := by
+  let a := 1/sideRoot F side
+  let r := Real.sqrt a
+  have r2 : r^2 = a := Real.sq_sqrt (one_div_nonneg.mpr (Real.sqrt_nonneg _))
+  intro w
+  ext x y
+  simp only [w, frameRow, rowOuter, vecMulVec_apply, Pi.star_apply, Pi.smul_apply,
+    smul_eq_mul, star_mul, Complex.star_def, Complex.conj_ofReal, Matrix.smul_apply,
+    Complex.real_smul]
+  change ((starRingEnd ℂ) (F (side,i) x) * (r:ℂ)) * ((r:ℂ) * F (side,i) y) =
+    (a:ℂ) * ((starRingEnd ℂ) (F (side,i) x) * F (side,i) y)
+  rw [show (a:ℂ) = (r:ℂ)^2 by exact_mod_cast r2.symm]
+  ring
+
+/-- On the exact coarse boundary the linear deficit is controlled by
+the measured half-step residual. -/
+theorem largest_eigenvalue_exact_coarse_boundary
+    (ρ : StateMatrix) (pos : ρ.PosSemidef) (traceOne : ρ.trace = 1)
+    (hx : 0 < coarseMass ρ 0) (hy : 0 < coarseMass ρ 1)
+    (boundary : coarseMass ρ 2 = 2 * Real.sqrt (coarseMass ρ 0 * coarseMass ρ 1)) :
+    let D := addressMass ρ 2 / coarseMass ρ 1 + addressMass ρ 0 / coarseMass ρ 0 / 4 -
+      addressMass ρ 4 / coarseMass ρ 2 - 1/16
+    0 ≤ D ∧ 1 - pos.isHermitian.eigenvalues₀ 0 ≤ 1536*D := by
+  obtain ⟨F, rfl⟩ := exists_factor ρ pos
+  let ρ : StateMatrix := F*Fᴴ
+  let n := denominator ρ
+  let x := coarseMass ρ 0
+  let y := coarseMass ρ 1
+  let z := coarseMass ρ 2
+  let α := addressMass ρ 0/x
+  let β := addressMass ρ 2/y
+  let γ := addressMass ρ 4/z
+  let D := β + α/4 - γ - 1/16
+  change z = 2 * Real.sqrt (x*y) at boundary
+  have hz : 0 < z := by rw [boundary]; positivity
+  have hn : 0 < n := denominator_positive ρ (by
+    intro eq
+    change F*Fᴴ = 0 at eq
+    rw [eq, Matrix.trace_zero] at traceOne
+    exact zero_ne_one traceOne)
+  have u0 : 0 < blockRaw ρ 0 0 := by
+    change 0 < blockRaw ρ 0 0 / n at hx
+    exact (div_pos_iff_of_pos_right hn).mp hx
+  have v0 : 0 < blockRaw ρ 1 1 := by
+    change 0 < blockRaw ρ 1 1 / n at hy
+    exact (div_pos_iff_of_pos_right hn).mp hy
+  have w0 : 0 < blockRaw ρ 0 1 := by
+    change 0 < (blockRaw ρ 0 1 + blockRaw ρ 1 0)/n at hz
+    rw [raw_cross_symm F] at hz
+    linarith [(div_pos_iff_of_pos_right hn).mp hz]
+  obtain ⟨uUnit,vUnit,hα,hβ,hc,hγ,_⟩ := normalized_readout_shares F u0 v0 w0 hn
+  have cOne : z/(2*Real.sqrt (x*y)) = 1 := by
+    rw [← boundary]
+    exact div_self (by rw [boundary]; positivity)
+  rw [cOne] at hc
+  rw [cOne, one_mul] at hγ
+  let cornerEq : Fin 4 ≃ Corner := (finProdFinEquiv : Corner ≃ Fin 4).symm
+  let u (i : Fin 4) := (Real.sqrt (1/sideRoot F 0) : ℂ) • F (0,cornerEq i)
+  let v (i : Fin 4) := (Real.sqrt (1/sideRoot F 1) : ℂ) • F (1,cornerEq i)
+  let S (i : Fin 4) := vecMulVec (star (u i)) (u i)
+  let T (i : Fin 4) := vecMulVec (star (v i)) (v i)
+  have sRow (i : Fin 4) : S i = frameRow F 0 (cornerEq i) := frameRow_as_outer _ _ _
+  have tRow (i : Fin 4) : T i = frameRow F 1 (cornerEq i) := frameRow_as_outer _ _ _
+  let A := ∑ i, S i
+  let B := ∑ i, T i
+  have sSum : A = ∑ i : Corner, frameRow F 0 i := by
+    simp only [A,sRow]
+    exact cornerEq.sum_comp (frameRow F 0)
+  have tSum : B = ∑ i : Corner, frameRow F 1 i := by
+    simp only [B,tRow]
+    exact cornerEq.sum_comp (frameRow F 1)
+  have unitA : RHLinalg.frobSq A = 1 := by rw [sSum]; exact uUnit
+  have unitB : RHLinalg.frobSq B = 1 := by rw [tSum]; exact vUnit
+  have aSum : (∑ i, RHLinalg.frobSq (S i)) = α := by
+    simp only [sRow]
+    exact (cornerEq.sum_comp (fun j => RHLinalg.frobSq (frameRow F 0 j))).trans hα
+  have bSum : (∑ i, RHLinalg.frobSq (T i)) = β := by
+    simp only [tRow]
+    exact (cornerEq.sum_comp (fun j => RHLinalg.frobSq (frameRow F 1 j))).trans hβ
+  have cross : (A*B).trace.re = 1 := by rw [sSum,tSum]; exact hc
+  have pair : (∑ i, (S i * T i).trace.re) = γ := by
+    simp only [sRow,tRow]
+    exact (cornerEq.sum_comp (fun j => (frameRow F 0 j * frameRow F 1 j).trace.re)).trans hγ
+  obtain ⟨pA, same, nonnegative, estimate⟩ :=
+    FrameBound.exact_coarse_boundary_frame_bound u v α β γ unitA unitB aSum bSum cross pair
+  change A = B at same
+  change 1 - sortedEigen pA.isHermitian 0 / A.trace.re ≤ 1536*D at estimate
+  let f : ℝ := 1/Real.sqrt n
+  have fp : 0 < f := one_div_pos.mpr (Real.sqrt_pos.mpr hn)
+  have mix : Real.sqrt x • A + Real.sqrt y • B = f • (Fᴴ*F) := by
+    rw [sSum,tSum,frameRowSum,frameRowSum]
+    exact sides_to_normalized_total F u0 v0 hn
+  let q := Real.sqrt x + Real.sqrt y
+  have qpos : 0 < q := add_pos (Real.sqrt_pos.mpr hx) (Real.sqrt_pos.mpr hy)
+  have ascale : A = (f/q) • (Fᴴ*F) := by
+    rw [← same, ← add_smul] at mix
+    calc
+      A = (1/q) • (q • A) := by rw [smul_smul, one_div_mul_cancel qpos.ne', one_smul]
+      _ = (f/q) • (Fᴴ*F) := by rw [mix, smul_smul]; congr 1; ring
+  have scalePos : 0 < f/q := div_pos fp qpos
+  have hG : (Fᴴ*F).IsHermitian := isHermitian_conjTranspose_mul_self F
+  have aComplex : A = (↑(f/q):ℂ) • (Fᴴ*F) := by
+    rw [ascale]
+    ext i j
+    simp [Complex.real_smul]
+  have aHerm : ((↑(f/q):ℂ) • (Fᴴ*F)).IsHermitian := hG.smul (by simp [IsSelfAdjoint])
+  have GTrace : (Fᴴ*F).trace = 1 := (Matrix.trace_mul_comm Fᴴ F).trans traceOne
+  have aTrace : A.trace.re = f/q := by
+    rw [aComplex, Matrix.trace_smul, GTrace]
+    simp
+  have scaleEig : sortedEigen pA.isHermitian 0 = (f/q) * sortedEigen hG 0 := by
+    simpa only [← aComplex] using sortedEigen_smul_at hG (f/q) scalePos.le aHerm 0
+  rw [scaleEig, aTrace, mul_comm (f/q), mul_div_cancel_right₀ _ scalePos.ne'] at estimate
+  have transported : sortedEigen hG 0 = pos.isHermitian.eigenvalues₀ 0 :=
+    (congrFun (gram_sorted_equality F (pos.submatrix addressEquiv.symm).isHermitian hG).symm 0).trans
+      (original_largest (F*Fᴴ) pos)
+  exact ⟨nonnegative, by rwa [transported] at estimate⟩
+
+
 end
 
 
