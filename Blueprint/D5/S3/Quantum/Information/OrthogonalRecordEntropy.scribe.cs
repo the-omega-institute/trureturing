@@ -81,6 +81,15 @@ internal sealed class OrthogonalRecordEntropyDocument : IScribeDocumentDefinitio
                     + "or the energy budget is exhausted. Mixed discarded blocks can "
                     + "tie only when one discarded system direction is accessible and "
                     + "the retained joint and memory spectra are both uniform on two levels.")),
+            Paragraph(Text(
+                "For a rank-two retained block with pure qutrit memory and two discarded "
+                    + "system modes, an explicit two-qubit marginal construction gives the "
+                    + "sharp entropy error at every energy and discarded probability. The "
+                    + "optimum comes from endpoints and roots of polynomials of degree at "
+                    + "most three. At discarded weight at most two thirds, the first energy "
+                    + "gap gives a closed-form transition between necessarily mixed tails "
+                    + "and pure attainment. At discarded weight nine tenths, a mixed tail "
+                    + "can still strictly improve on all pure tails at that transition budget.")),
             Result("pointer-information", "orthogonal_record_trace_gives_sbs_consensus",
                 "The fragment carries all pointer information",
                 "The joint state is sum_i p_i |i><i| tensor rho_i. Its system marginal is "
