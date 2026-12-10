@@ -76,6 +76,43 @@ def exercise_texts(host,out,spec,env,replay_sieve):
         rows[label]=dict(code=code,sha256=sha256(p.stdout).hexdigest())
     (out/'brief-and-sieve.json').write_text(json.dumps(dict(notes=actual,volume=head,pin=spec['profile'],sieve=rows),indent=2)+'\n')
 
+"""Run historical and selected publication contracts through Make using disposable local Git remotes."""
+from hashlib import sha256
+from pathlib import Path
+import base64
+import json
+import platform
+import runpy
+import subprocess
+
+def publication(host,fx,out,spec,apply):
+    proof=spec["publication"]
+    trial=runpy.run_path(str(fx/"worktree-publication-trial.py"),run_name="retired_publication")
+    assert sha256((fx/"worktree-publication-trial.py").read_bytes()).hexdigest()==proof["driver"]
+    selected=subprocess.check_output(["git","rev-parse","HEAD"],text=True,cwd=host).strip()
+    platform_name={"Linux":"ubuntu-24.04-arm","Darwin":"macos-26"}[platform.system()]
+    archived=proof["expected"][platform_name]
+    def validate(mode,record):
+        expected=archived[mode]
+        assert record["install"]["version"]==expected["install"]["version"]
+        if platform.system()=="Darwin":
+            assert record["install"]["sha256"]==expected["install"]["sha256"]
+        else:
+            assert record["install"]["package"]==expected["install"]["package"]
+        assert set(record["cases"])==set(expected["cases"])
+        for name,obs in record["cases"].items():
+            for field in ("exit","keys","relation","status","advanced"):
+                assert obs[field]==expected["cases"][name][field],(mode,name,field)
+    records={}
+    for mode in ("head","rollback","restored"):
+        if mode=="rollback":apply("publication-pin-rollback.b64",proof["rollback_tree"])
+        if mode=="restored":subprocess.run(["git","checkout","--quiet","--detach",selected],cwd=host,check=True)
+        sha=subprocess.check_output(["git","rev-parse","HEAD"],cwd=host,text=True).strip()
+        record=trial["measure"](mode,{mode:sha},None)
+        validate(mode,record)
+        records[mode]=record
+        (out/"publication.json").write_text(json.dumps(records,indent=2)+"\n")
+
 assert git("rev-parse","HEAD")==spec["original"]
 git("update-ref","refs/remotes/origin/dev",spec["base"])
 apply("briefs-parent.b64",spec["previous_tree"])
@@ -94,6 +131,7 @@ for label,state in spec["states"].items():
         assert run.returncode==2 and diagnostics==state["diagnostics"]
     if label!="previous":
         exercise_texts(host,out,spec,env,label=="selected")
+        publication(host,fx,out,spec,apply)
     assert not git("status","--porcelain") and not (host/"tools").exists() and not (host/"Meta/tools-release.json").exists()
     observed[label]=dict(tree=state["tree"],count=len(state["diagnostics"]),cases={})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=observed)))
