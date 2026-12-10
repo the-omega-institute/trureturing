@@ -275,6 +275,79 @@ selected linked worktree. This installs the Lean build runtime and Reg interface
 inventory selected by that commit. Scoped builds and later operations resolve
 their own pins. [Formalization setup](../skills/codex-formalize/SKILL.md#0-establish-the-environment-and-isolation)
 
+### Test the Configuration project
+
+Run the installed Configuration tests from the repository root. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Configuration.Tests/StrataLint.Configuration.Tests.csproj
+```
+
+### Test the Runtime project
+
+Run the installed Runtime tests from the repository root. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Runtime.Tests/StrataLint.Runtime.Tests.csproj
+```
+
+### Test the FileMap project
+
+Run the installed suite from the repository root so its coverage test reads this checkout's `Meta/FILEMAP.toml` and included policies. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.FileMap.Tests/StrataLint.FileMap.Tests.csproj
+```
+
+### Test the full managed solution
+
+Run these commands from the root of the host checkout whose fixture inputs
+you want to test. The external checkout contains that revision's
+`Meta/` registry, instructions, Lean inputs and Git history. The setup copies staged and unstaged changes and untracked source files. The test command
+reads the full solution from the tools repository at the pinned source commit.
+The external checkout's Git index records the selected tools so the architecture
+tests can enumerate their source files. The nested report preparation uses that same
+source to build native Lean evidence for the selected host. Its revision is recorded
+inside this temporary Git checkout. Prepare its Reg inputs with the workspace
+component pinned by the host. On macOS ARM64 and Linux x86-64, the nested
+compiler tests also invoke the host's pinned Distribution installer.
+
+```sh
+tools_tag=v0.1.1-pr.213.357.gdf78500cb7a3
+tools_revision=df78500cb7a36e40b40eae6c09ad25d1a66f8306
+host_revision=$(git rev-parse HEAD) &&
+  solution_checkout=$(mktemp -d "${TMPDIR:-/tmp}/trureturing-solution.XXXXXXXX") &&
+  git clone --quiet --local --no-checkout . "$solution_checkout" &&
+  git -C "$solution_checkout" checkout --quiet --detach "$host_revision" &&
+  git diff --cached --binary --no-ext-diff --no-textconv HEAD -- . > "$solution_checkout/.git/index.patch" &&
+  git -C "$solution_checkout" apply --allow-empty --index .git/index.patch &&
+  git diff --binary --no-ext-diff --no-textconv -- . > "$solution_checkout/.git/worktree.patch" &&
+  git -C "$solution_checkout" apply --allow-empty .git/worktree.patch &&
+  git ls-files --others --exclude-standard -z > "$solution_checkout/.git/untracked" &&
+  rsync -a --from0 --files-from="$solution_checkout/.git/untracked" ./ "$solution_checkout/" &&
+  git -C "$solution_checkout" fetch --quiet --depth=1 --no-tags https://github.com/the-omega-institute/trureturing-tools.git "refs/tags/$tools_tag" &&
+  test "$(git -C "$solution_checkout" rev-parse 'FETCH_HEAD^{commit}')" = "$tools_revision" &&
+  git -C "$solution_checkout" restore --source="$tools_revision" --staged --worktree -- tools &&
+  printf '%s\n' "$tools_revision" > "$solution_checkout/.git/trureturing-solution-source" &&
+  (
+    cd "$solution_checkout/.config/mise/conf.d" &&
+    export MISE_CEILING_PATHS="$solution_checkout/.config/mise" &&
+    case "$(uname -s)-$(uname -m)" in
+      Darwin-arm64|Linux-x86_64)
+        MISE_OVERRIDE_CONFIG_FILENAMES=distribution.toml mise install http:chrono-distribution ;;
+    esac &&
+    export MISE_OVERRIDE_CONFIG_FILENAMES=reg-workspace.toml &&
+    mise install http:trureturing-reg-workspace &&
+    mise exec http:trureturing-reg-workspace -- trureturing-reg-workspace prepare "$solution_checkout"
+  ) &&
+  TEST_RESULTS_DIRECTORY="${TEST_RESULTS_DIRECTORY:-$solution_checkout/.git/test-results}" make -C "$solution_checkout/tools" test
+```
+
+The command passes its exit status through and retains TRX files under
+the caller’s `TEST_RESULTS_DIRECTORY` or `$solution_checkout/.git/test-results/invocation.*/`. The solution runs unfiltered.
+When the test processes succeed, TestEvidence checks the TRX output for the
+assemblies required by the selected host's engineering-project registry.
+
 ### Build the managed tools solution
 
 The tools repository owns the full solution build, standalone suites, consumer
@@ -283,6 +356,30 @@ selected by its `global.json` with `make -C tools dotnet`. The command restores
 the locked graph and builds the solution in Release with warnings treated as
 errors. The standalone and consumer-fixture jobs exercise the tests separately.
 [Tools build and release contract](https://github.com/the-omega-institute/trureturing-tools/blob/dev/README.md)
+
+From a fresh host checkout you can build the same solution directly from the
+published tools source. Run the following in the host root with
+`../trureturing-tools-build` available for a new checkout. The selected
+release (#229) has 51 C# projects. For the earlier 52-project release (#226),
+replace the first two assignments with the tag and commit in the table.
+
+```sh
+tools_tag=v0.1.1-pr.229.347.gae0a5e284599
+tools_commit=ae0a5e284599a346f13c5322746dcb4fe832145b
+git clone --quiet --depth 1 --branch "$tools_tag" https://github.com/the-omega-institute/trureturing-tools.git ../trureturing-tools-build &&
+  (cd ../trureturing-tools-build &&
+   test "$(git rev-parse HEAD)" = "$tools_commit" &&
+   make -C tools dotnet)
+```
+
+| Tools release | Git tag | Source commit | C# projects |
+| --- | --- | --- | --- |
+| #226 | `v0.1.1-pr.226.346.g0a658f91eff9` | `0a658f91eff9817229c49edb17493205a8c4a109` | 52 |
+| #229 | `v0.1.1-pr.229.347.gae0a5e284599` | `ae0a5e284599a346f13c5322746dcb4fe832145b` | 51 |
+
+The original host and standalone source checkouts both restored and built
+these solutions with SDK 10.0.404 on Linux ARM and macOS ARM.
+[Build records](https://github.com/the-omega-institute/trureturing/actions/runs/48055088900)
 
 To replay the 52-project solution build measured on macOS and Linux ARM, use a
 fresh worktree of the tools repository at the published source below. The ARM
@@ -386,8 +483,14 @@ and `retained_ignored_ref` to recover a file with
 Native Git removal has a 1,800-second deadline. After a partial native removal,
 repeat the named command. Its recovery directory contains the remaining working
 files and checkout metadata. The failure receipt includes any saved ignored-file ref.
-Other ignored files keep the checkout in place. Both commands accept
-`WORKTREE_CLEANUP=legacy` to run the previous forced-removal implementation.
+Other ignored files keep the checkout in place. With `WORKTREE_CLEANUP=legacy`,
+`make worktree-remove` removes the named registrations, including dirty and
+Git-locked checkouts. Branch refs survive removal. Set `FORCE=1` to remove
+the 1,800-second Git deletion deadline.
+With `WORKTREE_CLEANUP=legacy`, `make worktree-clean` removes linked
+checkouts whose registered HEAD is older than six hours, including dirty and
+Git-locked checkouts. It resolves `refs/remotes/origin/dev` and reports `BASE`
+as a label. Branch refs survive removal.
 
 Install or refresh this clone's worker with `make worktree-maintenance-install`.
 The release supplies macOS arm64 and Linux x86-64 workers. The installer
@@ -480,8 +583,9 @@ close it. These requirements apply to human and AI contributions alike.
 
 ## Check your change
 
-Use `make help` and `make -C tools help` for the current command list. Choose
-focused checks while editing:
+Use `make help` for host commands and `make tools-help` for the pinned tools
+command reference. The reference lists commands for a checkout of the tools
+repository. Choose focused checks while editing:
 
 ```sh
 git diff --check
@@ -489,7 +593,15 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 ```
 
 The second command is a targeted Lean build; use your changed module. For harness
-iteration use `make -C tools check-fast` and the affected test project:
+iteration use `make check-fast` and the affected test project:
+
+For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests`, `StrataLint.Runtime.Tests` or `StrataLint.FileMap.Tests`, use the published project from the repository root.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
+```
+
+Use an exact repository-relative path and pass `TEST_FILTER` to select cases. For the remaining projects, absolute paths or solution selection, use the installed Tools command.
 
 ```sh
 make -C tools test TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
@@ -661,17 +773,18 @@ notices.
 
 ### Optional maintainer session queue
 
-Maintainers can take a read-only snapshot of external contributions with Python
-3 and an authenticated [GitHub CLI](https://cli.github.com/):
+Maintainers can take a read-only snapshot of external contributions with the
+pinned `chrono-pr` tool and an authenticated [GitHub CLI](https://cli.github.com/).
 
 ```sh
-python3 tools/scripts/agent/contribution_queue.py
-python3 tools/scripts/agent/contribution_queue.py --pr 123
+make contribution-queue
+make contribution-queue PR=123
 ```
 
 Run these from the checkout, replacing `123` with the PR number to inspect.
-From another directory, pass the script's absolute path. `--help` describes the
-options; `--repo ORGANIZATION/REPOSITORY` selects another repository using the
+From another directory, use `make -sC /path/to/checkout contribution-queue`.
+Add `HELP=1` to display the options. Use `REPO=ORGANIZATION/REPOSITORY`
+to select another repository using the
 same required-check policy adapter. The authenticated account must have active
 organization membership and visibility of all organization owners (Members
 read / `read:org`), plus read access to PRs, Issues, Actions, Checks, commit

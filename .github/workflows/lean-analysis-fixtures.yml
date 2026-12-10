@@ -117,9 +117,6 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
-
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: steps.checkout-publish.outcome == 'success'
         with:
@@ -169,10 +166,8 @@ jobs:
         env:
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
-          if [[ -f Meta/analysis-cache-keys/mise.toml ]]; then
-            exec mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
-          fi
-          exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+          test -f Meta/analysis-cache-keys/mise.toml
+          mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
 
       - name: Restore the pinned Lean toolchain
         if: steps.keys.outputs.elan_key != ''

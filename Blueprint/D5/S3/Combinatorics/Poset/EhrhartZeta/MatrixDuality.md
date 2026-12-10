@@ -32,6 +32,40 @@ The same cloned graph gives an application of Postnikov's Corollary 11.8. In the
 
 The integer proof obtains the bijections without using the polytope theorem. Perturbed margins force the lexicographically least feasible flow to have tree support. An alternating fundamental-cycle condition depends only on the support and the order of edges. The tree cut identities recover the degree-minus-one vector from the margins. The same cycle condition after transposition pairs the two degree vectors of each selected tree.
 
+**Definition 1.2 (Transposing a transportation edge).**
+
+Lean statement: `D5/S3/Combinatorics/Poset/EhrhartZeta/MatrixDuality.edgeSwap`
+
+*Formalization.* `D5/S3/Combinatorics/Poset/EhrhartZeta/MatrixDuality.edgeSwap` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Christos A. Athanasiadis and Frédéric Chapoton (2026). *Polytopes and posets associated to preorders*. DOI: [10.48550/arXiv.2605.26916](https://doi.org/10.48550/arXiv.2605.26916). URL: <https://arxiv.org/abs/2605.26916v1>.
+
+*Acknowledgement.* Alexander Postnikov (2009). *Permutohedra, associahedra, and beyond*. DOI: [10.1093/imrn/rnn153](https://doi.org/10.1093/imrn/rnn153). URL: <https://doi.org/10.1093/imrn/rnn153>.
+
+*Commentary.*
+
+`edgeSwap {L R : Type*} (r : L → R → Prop) : Edge r ≃ Edge (fun v u => r u v)`. Here `Edge r` is the subtype `{p : L × R // r p.1 p.2}`. Both directions of the equivalence send `e` to `⟨e.val.swap, e.property⟩`. This is the edge equivalence in the repository's transportation proof of Athanasiadis and Chapoton's matrix duality.
+
+**Definition 1.3 (Transporting an edge predicate under transposition).**
+
+Lean statement: `D5/S3/Combinatorics/Poset/EhrhartZeta/MatrixDuality.swapEdges`
+
+*Formalization.* `D5/S3/Combinatorics/Poset/EhrhartZeta/MatrixDuality.swapEdges` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Christos A. Athanasiadis and Frédéric Chapoton (2026). *Polytopes and posets associated to preorders*. DOI: [10.48550/arXiv.2605.26916](https://doi.org/10.48550/arXiv.2605.26916). URL: <https://arxiv.org/abs/2605.26916v1>.
+
+*Acknowledgement.* Alexander Postnikov (2009). *Permutohedra, associahedra, and beyond*. DOI: [10.1093/imrn/rnn153](https://doi.org/10.1093/imrn/rnn153). URL: <https://doi.org/10.1093/imrn/rnn153>.
+
+*Commentary.*
+
+`swapEdges {L R : Type*} {r : L → R → Prop} (P : Edge r → Prop) : Edge (fun v u => r u v) → Prop` is defined by `P ∘ (edgeSwap r).symm`. A transposed edge is selected precisely when its original edge is selected.
+
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Poset/EhrhartZeta/MatrixDuality.edgeSwap`
 - Truth anchor: `D5/S3/Combinatorics/Poset/EhrhartZeta/MatrixDuality.matrix_duality`
+- Truth anchor: `D5/S3/Combinatorics/Poset/EhrhartZeta/MatrixDuality.swapEdges`

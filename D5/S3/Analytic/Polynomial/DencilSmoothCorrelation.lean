@@ -535,35 +535,37 @@ private theorem norm_limiting_moments {t : ℝ} (ht₁ : t < 1)
   obtain ⟨hJ, hW, hC⟩ := norm_limiting_moments_of_bounds (.inl hr) hn hdiff
   exact ⟨hJ, hW, hC.trans_eq (by ring)⟩
 
-private theorem betaD_sub_one_bound {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 0 < k) :
-    ‖(t : ℂ) * (betaD t k : ℂ) * ((betaD t k : ℂ) - 1)‖ ≤ 1 / (k : ℝ) := by
+private theorem betaD_sub_one_bound_tsq {t T : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    (hT : t ≤ T) {k : ℕ} (hk : 0 < k) :
+    ‖(t : ℂ) * (betaD t k : ℂ) * ((betaD t k : ℂ) - 1)‖ ≤ T^2 / (k : ℝ) := by
   have hd : 0 ≤ betaD t k := by unfold betaD; positivity
   have hd₁ := (beta_normalizer_bounds t ht ht₁ k).2.1.le
-  rw [norm_mul, norm_mul, ← ofReal_one, ← ofReal_sub, norm_real, norm_real, norm_real,
-    Real.norm_eq_abs, abs_of_nonneg ht.le, Real.norm_eq_abs, abs_of_nonneg hd,
-    Real.norm_eq_abs, abs_of_nonpos (sub_nonpos.mpr hd₁), neg_sub]
-  have htd : t * betaD t k ≤ 1 :=
-    (mul_le_mul ht₁.le hd₁ hd (zero_le_one : (0 : ℝ) ≤ 1)).trans_eq (one_mul 1)
-  refine (mul_le_of_le_one_left (sub_nonneg.mpr hd₁) htd).trans ?_
+  have hk₀ : 0 < (k : ℝ) := Nat.cast_pos.mpr hk
   have h : 1 - betaD t k = t / ((k : ℝ) + 1 + t) := by
     unfold betaD
     field_simp
     ring
-  rw [h]
-  have hk₀ : 0 < (k : ℝ) := Nat.cast_pos.mpr hk
-  exact (div_le_div_iff₀ (by positivity) hk₀).mpr
-    (by nlinarith [mul_nonneg hk₀.le (sub_nonneg.mpr ht₁.le)])
+  rw [norm_mul, norm_mul, ← ofReal_one, ← ofReal_sub, norm_real, norm_real, norm_real,
+    Real.norm_eq_abs, abs_of_nonneg ht.le, Real.norm_eq_abs, abs_of_nonneg hd,
+    Real.norm_eq_abs, abs_of_nonpos (sub_nonpos.mpr hd₁), neg_sub, h]
+  calc
+    _ ≤ T * 1 * (T / (k : ℝ)) := by gcongr <;> linarith
+    _ = _ := by ring
 
-private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 75 ≤ k) (hu : 0 < u) (huπ : u < Real.pi)
+private theorem betaD_sub_one_bound {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 0 < k) :
+    ‖(t : ℂ) * (betaD t k : ℂ) * ((betaD t k : ℂ) - 1)‖ ≤ 1 / (k : ℝ) := by
+  simpa using betaD_sub_one_bound_tsq ht ht₁ ht₁.le hk
+
+private theorem abs_smooth_error_le_of_parameter_bound {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {T₀ : ℝ} (hT₀ : t ≤ T₀) {k : ℕ} (hk : 59 ≤ k) (hu : 0 < u) (huπ : u < Real.pi)
     {a : ℝ} (ha : 0 ≤ a) (hcos : a ≤ Real.cos u) :
     let e := (1 - t) / (k : ℝ)
     let b := a / (1 + a)
     |normalizedBetaSmoothCorrelation t k u -
         betaD t k * limitingCorrelationIntegral t (-Real.cos u)| ≤
-      ((1 / 3 - b / 4) + (101 / 200) * (1 / 2 - b / 3) +
-        (1 / 6 - b / 12) + 5 / 12) * e / Real.sin u := by
+      ((1 / 3 - b / 4) + T₀ * ((101 / 200) * (1 / 2 - b / 3) +
+        (1 / 6 - b / 12)) + T₀^2 * (5 / 12)) * e / Real.sin u := by
   dsimp only
   let r := exp (-(u : ℂ) * I)
   let J := fun f => betaRadialMoment f r (fun _ => 1)
@@ -583,12 +585,13 @@ private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     rw [← ofReal_neg, norm_exp_ofReal_mul_I]
   have hr : 0 ≤ r.re := ha.trans (hre ▸ hcos)
   have hk₀ : 0 < k := by omega
-  have hkR : (75 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkR : (59 : ℝ) ≤ k := by exact_mod_cast hk
   have he : 0 < e := div_pos (sub_pos.mpr ht₁) (Nat.cast_pos.mpr hk₀)
   have hb : 0 ≤ b := div_nonneg ha (by positivity)
-  have htN : ‖(t : ℂ)‖ ≤ 1 := by
+  have hTnonneg : 0 ≤ T₀ := ht.le.trans hT₀
+  have htN : ‖(t : ℂ)‖ ≤ T₀ := by
     rw [norm_real, Real.norm_of_nonneg ht.le]
-    exact ht₁.le
+    exact hT₀
   have hdN : ‖d‖ ≤ 1 := by
     have hd₀ : 0 ≤ betaD t k := by unfold betaD; positivity
     rw [show d = (betaD t k : ℂ) from rfl, norm_real, Real.norm_of_nonneg hd₀]
@@ -603,7 +606,7 @@ private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     have hD : W g = d * W L + W η :=
       radial_moment_error ht ht₁ hk₀ hr (fun h => by simp [h] at hUnit)
         (continuous_const.sub continuous_ofReal)
-    have he₁ : e ≤ 1 / 75 := by
+    have he₁ : e ≤ 1 / 59 := by
       dsimp only [e]
       exact div_le_div_iff₀ (Nat.cast_pos.mpr hk₀) (by norm_num) |>.mpr (by linarith)
     have hWη' : ‖W η‖ ≤ e / 6 := hWη.trans (by
@@ -615,7 +618,7 @@ private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
         rw [norm_mul]
         gcongr
       _ ≤ _ := by linarith
-  have hCoeff := betaD_sub_one_bound ht ht₁ hk₀
+  have hCoeff := betaD_sub_one_bound_tsq ht ht₁ hT₀ hk₀
   let A := r * T η
   let B := J η * conj (W g)
   let E := d * J L * conj (W η)
@@ -632,11 +635,11 @@ private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     calc
       _ ≤ (1 : ℝ) * 1 * ‖W η‖ := by gcongr
       _ ≤ _ := by simpa only [mul_one, one_mul] using hWη
-  have hF : ‖F‖ ≤ (5 / 12) * e := by
+  have hF : ‖F‖ ≤ T₀^2 * (5 / 12) * e := by
     dsimp only [F]
     rw [norm_mul]
     calc
-      _ ≤ (1 / (k : ℝ)) * ((5 / 12) * (1 - t)) := by gcongr
+      _ ≤ (T₀^2 / (k : ℝ)) * ((5 / 12) * (1 - t)) := by gcongr
       _ = _ := by unfold e; ring
   have hIm :
       (A + (t : ℂ) * (B + E) + (t : ℂ) * d * (d - 1) * (J L * conj (W L))).im =
@@ -658,18 +661,30 @@ private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     _ ≤ ‖A + (t : ℂ) * (B + E) + F‖ := abs_im_le_norm _
     _ ≤ (‖A‖ + ‖(t : ℂ) * (B + E)‖) + ‖F‖ :=
       (norm_add_le _ _).trans (add_le_add_left (norm_add_le _ _) _)
-    _ ≤ (‖A‖ + (‖B‖ + ‖E‖)) + ‖F‖ := by
-      have hProduct : ‖(t : ℂ) * (B + E)‖ ≤ ‖B‖ + ‖E‖ := by
+    _ ≤ (‖A‖ + T₀ * (‖B‖ + ‖E‖)) + ‖F‖ := by
+      have hProduct : ‖(t : ℂ) * (B + E)‖ ≤ T₀ * (‖B‖ + ‖E‖) := by
         rw [norm_mul]
-        exact (mul_le_of_le_one_left (norm_nonneg _) htN).trans (norm_add_le _ _)
+        exact mul_le_mul htN (norm_add_le _ _) (norm_nonneg _) (ht.le.trans hT₀)
       exact add_le_add_left (add_le_add_right hProduct _) _
     _ ≤ _ := by
-      change _ ≤ ((1 / 3 - b / 4) + (101 / 200) * (1 / 2 - b / 3) +
-        (1 / 6 - b / 12) + 5 / 12) * e
-      linarith only [hA, hB, hE, hF]
+      change _ ≤ ((1 / 3 - b / 4) + T₀ * ((101 / 200) * (1 / 2 - b / 3) +
+        (1 / 6 - b / 12)) + T₀^2 * (5 / 12)) * e
+      have hBE := mul_le_mul_of_nonneg_left (add_le_add hB hE) (ht.le.trans hT₀)
+      linarith only [hA, hBE, hF]
+
+private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 65 ≤ k) (hu : 0 < u) (huπ : u < Real.pi)
+    {a : ℝ} (ha : 0 ≤ a) (hcos : a ≤ Real.cos u) :
+    let e := (1 - t) / (k : ℝ)
+    let b := a / (1 + a)
+    |normalizedBetaSmoothCorrelation t k u -
+        betaD t k * limitingCorrelationIntegral t (-Real.cos u)| ≤
+      ((1 / 3 - b / 4) + (101 / 200) * (1 / 2 - b / 3) +
+        (1 / 6 - b / 12) + 5 / 12) * e / Real.sin u := by
+  convert abs_smooth_error_le_of_parameter_bound ht ht₁ ht₁.le (by omega : 59 ≤ k) hu huπ ha hcos using 1 <;> ring
 
 private theorem smooth_error_real_arc_bounds {t u : ℝ}
-    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 75 ≤ k)
+    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 65 ≤ k)
     (hu : 0 < u) (huπ : u < Real.pi) (hleft : -(3 / 4) ≤ -Real.cos u)
     (hright : -Real.cos u ≤ 0) :
     let x := -Real.cos u
@@ -740,7 +755,7 @@ theorem abs_normalizedBetaSmoothCorrelation_sub_limiting_lt {t u : ℝ}
     (x ≤ -(1 / 2) → |Δ| < (37 / 25) * e) ∧
     (-(1 / 2) ≤ x → |Δ| < (9 / 5) * e) := by
   obtain ⟨h₁, h₂⟩ := smooth_error_real_arc_bounds
-    ht ht₁ (by omega : 75 ≤ k) hu huπ hleft hright
+    ht ht₁ (by omega : 65 ≤ k) hu huπ hleft hright
   refine ⟨fun hx => (h₁ hx).trans_le ?_, h₂⟩
   exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
 

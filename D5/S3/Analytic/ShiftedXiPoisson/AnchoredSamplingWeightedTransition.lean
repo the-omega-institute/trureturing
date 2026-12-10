@@ -67,7 +67,7 @@ private theorem log_add_sq_convex_comp {E : Type*} [AddCommGroup E] [Module ℝ 
   exact (hmonotone hpt hmean (hf.2 hx hy hθ hη hsum)).trans
     ((log_add_sq_convex hc).2 (hbound x hx) (hbound y hy) hθ hη hsum)
 
-private def depthTriangle (w : ℝ) : Set (ℝ × ℝ) :=
+def depthTriangle (w : ℝ) : Set (ℝ × ℝ) :=
   {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ w}
 
 private theorem depthTriangle_convex (w : ℝ) : Convex ℝ (depthTriangle w) := by
@@ -134,7 +134,7 @@ private theorem log_anchor_numerator_convex :
   congr 1
   ring
 
-private def physicalDepth (a : ℝ) : ℝ := a * (2 - a)
+def physicalDepth (a : ℝ) : ℝ := a * (2 - a)
 
 private def depthCoordinate (u : ℝ) : ℝ := 1 - Real.sqrt (1 - u)
 
@@ -150,7 +150,7 @@ private theorem physicalDepth_depthCoordinate {u : ℝ} (hu : u ≤ 1) :
   unfold depthCoordinate physicalDepth
   nlinarith only [Real.sq_sqrt (sub_nonneg.mpr hu)]
 
-private def transformedCost (α β γ : ℝ) (z : ℝ × ℝ) : ℝ :=
+def transformedCost (α β γ : ℝ) (z : ℝ × ℝ) : ℝ :=
   let a := z.1
   let b := z.2
   let p := 1 - a
@@ -160,7 +160,7 @@ private def transformedCost (α β γ : ℝ) (z : ℝ × ℝ) : ℝ :=
   β * ((q ^ 2 + 3) / (a ^ 2 * (2 - a) * (b - a) * (2 - a - b))) +
   γ * ((p ^ 2 + 3) / (b ^ 2 * (2 - b) * (b - a) * (2 - a - b)))
 
-private theorem weightedCost_eq_transformed {α β γ t a b : ℝ}
+theorem weightedCost_eq_transformed {α β γ t a b : ℝ}
     (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (ht : t ∈ Ioc 0 1)
     (ha : 0 < a) (hab : a < b) (hb : b ≤ 1) (hbt : physicalDepth b ≤ t) :
     weightedCost α β γ t (physicalDepth a / t) (physicalDepth b / t) =
@@ -296,8 +296,9 @@ private theorem log_divideByAffines_convex {E : Type*} [AddCommGroup E] [Module 
     simp only [divideByAffines, List.map_cons, List.prod_cons, div_div]
     rw [mul_comm]
 
-private theorem transformedCost_strictConvex {α β γ : ℝ} (hα : 0 ≤ α) (hβ : 0 < β)
-    (hγ : 0 ≤ γ) : StrictConvexOn ℝ (depthTriangle 1) (transformedCost α β γ) := by
+theorem transformedCost_strictConvex_of_positive {α β γ : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
+    (hγ : 0 ≤ γ) (hpositive : 0 < α ∨ 0 < β ∨ 0 < γ) :
+    StrictConvexOn ℝ (depthTriangle 1) (transformedCost α β γ) := by
   let a : (ℝ × ℝ) →ᵃ[ℝ] ℝ := AffineMap.fst
   let b : (ℝ × ℝ) →ᵃ[ℝ] ℝ := AffineMap.snd
   let c (k : ℝ) : (ℝ × ℝ) →ᵃ[ℝ] ℝ := AffineMap.const ℝ _ k
@@ -341,14 +342,14 @@ private theorem transformedCost_strictConvex {α β γ : ℝ} (hα : 0 ≤ α) (
     obtain ⟨_, _, _⟩ := hcoords x hx
     constructor <;> linarith
   have hLogH : ConvexOn ℝ S (fun x => Real.log (H x)) := log_anchor_numerator_convex
-  let A := [c 2, a, a, b, edge]
+  let A := [c 2, a, edge]
   let B := [c 2, a, b, b, edge]
   let C := [a, c 2 - a, edge]
-  let D := [b, b, c 2 - b, gap, edge]
+  let D := [b, c 2 - b, edge]
   have hA : ∀ l ∈ A, ∀ x ∈ S, 0 < l x := by
     simp only [A, List.mem_cons, List.mem_nil_iff, or_false]
-    rintro l (rfl | rfl | rfl | rfl | rfl)
-    exacts [fun _ _ => by norm_num [c], ha, ha, hb, hedge]
+    rintro l (rfl | rfl | rfl)
+    exacts [fun _ _ => by norm_num [c], ha, hedge]
   have hB : ∀ l ∈ B, ∀ x ∈ S, 0 < l x := by
     simp only [B, List.mem_cons, List.mem_nil_iff, or_false]
     rintro l (rfl | rfl | rfl | rfl | rfl)
@@ -359,45 +360,72 @@ private theorem transformedCost_strictConvex {α β γ : ℝ} (hα : 0 ≤ α) (
     exacts [ha, h2a, hedge]
   have hD : ∀ l ∈ D, ∀ x ∈ S, 0 < l x := by
     simp only [D, List.mem_cons, List.mem_nil_iff, or_false]
-    rintro l (rfl | rfl | rfl | rfl | rfl)
-    exacts [hb, hb, h2b, hgap, hedge]
+    rintro l (rfl | rfl | rfl)
+    exacts [hb, h2b, hedge]
   have hconv {f : (ℝ × ℝ) → ℝ} (hf : ∀ x ∈ S, 0 < f x)
       (hl : ConvexOn ℝ S (fun x => Real.log (f x))) (L : List ((ℝ × ℝ) →ᵃ[ℝ] ℝ))
       (hp : ∀ l ∈ L, ∀ x ∈ S, 0 < l x) : ConvexOn ℝ S (divideByAffines f L) :=
     convex_of_log (fun x hx => divideByAffines_pos (hf x hx) (fun l h => hp l h x hx))
       (log_divideByAffines_convex hf hl L hp)
-  let mid (x : ℝ × ℝ) := divideByAffines F C x / (a x * gap x)
-  have hCpos (x) (hx : x ∈ S) : 0 < divideByAffines F C x :=
-    divideByAffines_pos (hF x hx) (fun l h => hC l h x hx)
-  have hmid : StrictConvexOn ℝ S mid := by
-    apply strictConvex_of_log (fun x hx => div_pos (hCpos x hx) (mul_pos (ha x hx) (hgap x hx)))
-    have hinj : Function.Injective (fun x => (a x, gap x)) := by
-      intro x y h
-      change (a x, gap x) = (a y, gap y) at h
-      have h1 := congrArg (fun z : ℝ × ℝ => z.1) h
-      have h2 := congrArg (fun z : ℝ × ℝ => z.2) h
-      change x.1 = y.1 at h1
-      change x.2 - x.1 = y.2 - y.1 at h2
-      exact Prod.ext h1 (by linarith)
-    have hs := (neglog_pair_strict hS a gap ha hgap hinj).add_convexOn
-      (log_divideByAffines_convex hF hLogF C hC)
+  have hstrict {f : (ℝ × ℝ) → ℝ} (hf : ∀ x ∈ S, 0 < f x)
+      (hl : ConvexOn ℝ S (fun x => Real.log (f x))) (L : List ((ℝ × ℝ) →ᵃ[ℝ] ℝ))
+      (hp : ∀ l ∈ L, ∀ x ∈ S, 0 < l x) (u v : (ℝ × ℝ) →ᵃ[ℝ] ℝ)
+      (hu : ∀ x ∈ S, 0 < u x) (hv : ∀ x ∈ S, 0 < v x)
+      (hinj : Function.Injective (fun x => (u x, v x))) :
+      StrictConvexOn ℝ S (fun x => divideByAffines f L x / (u x * v x)) := by
+    have hpos (x) (hx : x ∈ S) : 0 < divideByAffines f L x :=
+      divideByAffines_pos (hf x hx) (fun l h => hp l h x hx)
+    apply strictConvex_of_log (fun x hx => div_pos (hpos x hx) (mul_pos (hu x hx) (hv x hx)))
+    have hs := (neglog_pair_strict hS u v hu hv hinj).add_convexOn
+      (log_divideByAffines_convex hf hl L hp)
     refine hs.congr fun x hx => ?_
-    dsimp only [Pi.add_apply, mid]
-    rw [Real.log_div (hCpos x hx).ne' (mul_pos (ha x hx) (hgap x hx)).ne',
-      Real.log_mul (ha x hx).ne' (hgap x hx).ne']
+    dsimp only [Pi.add_apply]
+    rw [Real.log_div (hpos x hx).ne' (mul_pos (hu x hx) (hv x hx)).ne',
+      Real.log_mul (hu x hx).ne' (hv x hx).ne']
     ring
-  have hanchor := ((hconv hF hLogF A hA).add (hconv hH hLogH B hB)).smul hα
-  have hout := (hconv hG hLogG D hD).smul hγ
-  have hmidβ : StrictConvexOn ℝ S (fun x => β * mid x) := by
+  let anchor (x : ℝ × ℝ) := divideByAffines F A x / (a x * b x) + divideByAffines H B x
+  let mid (x : ℝ × ℝ) := divideByAffines F C x / (a x * gap x)
+  let outer (x : ℝ × ℝ) := divideByAffines G D x / (b x * gap x)
+  have hmid : StrictConvexOn ℝ S mid := by
+    apply hstrict hF hLogF C hC a gap ha hgap
+    intro x y h
+    change (x.1, x.2 - x.1) = (y.1, y.2 - y.1) at h
+    obtain ⟨h₁, h₂⟩ := Prod.mk.inj h
+    exact Prod.ext h₁ (by linarith)
+  have houtStrict : StrictConvexOn ℝ S outer := by
+    apply hstrict hG hLogG D hD b gap hb hgap
+    intro x y h
+    change (x.2, x.2 - x.1) = (y.2, y.2 - y.1) at h
+    obtain ⟨h₁, h₂⟩ := Prod.mk.inj h
+    exact Prod.ext (by linarith) h₁
+  have hanchor : StrictConvexOn ℝ S anchor := by
+    have hab : Function.Injective (fun x => (a x, b x)) := by
+      intro x y h
+      exact h
+    exact (hstrict hF hLogF A hA a b ha hb hab).add_convexOn (hconv hH hLogH B hB)
+  have hsmul {k : ℝ} {f : ℝ × ℝ → ℝ} (hk : 0 < k) (hf : StrictConvexOn ℝ S f) :
+      StrictConvexOn ℝ S (fun x => k * f x) := by
     refine ⟨hS, fun x hx y hy hxy θ η hθ hη hsum => ?_⟩
-    have h := mul_lt_mul_of_pos_left (hmid.2 hx hy hxy hθ hη hsum) hβ
-    simpa only [smul_eq_mul, mul_add, mul_left_comm β] using h
-  refine ((hmidβ.add_convexOn hanchor).add_convexOn hout).congr fun x _ => ?_
-  dsimp [transformedCost, mid, divideByAffines, A, B, C, D, F, G, H, a, b, c, gap, edge]
+    have h := mul_lt_mul_of_pos_left (hf.2 hx hy hxy hθ hη hsum) hk
+    simpa only [smul_eq_mul, mul_add, mul_left_comm k] using h
+  have hcost : StrictConvexOn ℝ S (fun x => (α * anchor x + β * mid x) + γ * outer x) := by
+    rcases hpositive with hαpos | hβpos | hγpos
+    · exact ((hsmul hαpos hanchor).add_convexOn (hmid.convexOn.smul hβ)).add_convexOn
+        (houtStrict.convexOn.smul hγ)
+    · exact ((hanchor.convexOn.smul hα).add_strictConvexOn (hsmul hβpos hmid)).add_convexOn
+        (houtStrict.convexOn.smul hγ)
+    · exact ((hanchor.convexOn.smul hα).add (hmid.convexOn.smul hβ)).add_strictConvexOn
+        (hsmul hγpos houtStrict)
+  refine hcost.congr fun x _ => ?_
+  dsimp [transformedCost, anchor, mid, outer, divideByAffines, A, B, C, D, F, G, H, a, b, c, gap, edge]
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, AffineMap.coe_fst,
     AffineMap.coe_snd, AffineMap.coe_const, Function.const_apply, AffineMap.coe_sub, Pi.sub_apply, div_div,
-    mul_one, pow_two, mul_assoc, mul_left_comm, mul_comm, smul_eq_mul]
+    pow_two, mul_assoc, mul_left_comm, mul_comm]
   ring
+
+theorem transformedCost_strictConvex {α β γ : ℝ} (hα : 0 ≤ α) (hβ : 0 < β)
+    (hγ : 0 ≤ γ) : StrictConvexOn ℝ (depthTriangle 1) (transformedCost α β γ) :=
+  transformedCost_strictConvex_of_positive hα hβ.le hγ (Or.inr (Or.inl hβ))
 
 private theorem depthTriangle_mono {v w : ℝ} (h : v ≤ w) : depthTriangle v ⊆ depthTriangle w :=
   fun _ hz => ⟨hz.1, hz.2.1, hz.2.2.trans h⟩
@@ -506,19 +534,39 @@ private theorem transformed_min_of_original {α β γ t : ℝ} (hα : 0 ≤ α) 
     weightedCost_inverseRatios hα hβ hγ ht (transformRatios_mem ht hz)] at h
   exact le_of_mul_le_mul_left h (pow_pos ht.1 3)
 
-/-- The optimum is unique at each scale. Its physical outer depth is the smaller of the
-available depth and the physical outer depth of the scale-one optimum. -/
-theorem weighted_outer_unique_transition {α β γ : ℝ} (hα : 0 ≤ α) (hβ : 0 < β)
-    (hγ : 0 ≤ γ) :
+theorem weightedCost_attains_iff_transformed {α β γ t : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
+    (hγ : 0 ≤ γ) (ht : t ∈ Ioc (0 : ℝ) 1) :
+    (∃ z ∈ legalRatios, IsMinOn (fun z => weightedCost α β γ t z.1 z.2) legalRatios z) ↔
+    ∃ z ∈ depthTriangle (1 - Real.sqrt (1 - t)),
+      IsMinOn (transformedCost α β γ) (depthTriangle (1 - Real.sqrt (1 - t))) z := by
+  refine ⟨?_, ?_⟩
+  · rintro ⟨z, hz, hm⟩
+    exact ⟨transformRatios t z, transformRatios_mem ht hz,
+      transformed_min_of_original hα hβ hγ ht hz hm⟩
+  intro hattain
+  obtain ⟨z, hz, hm⟩ := hattain
+  refine ⟨inverseRatios t z, inverseRatios_mem ht hz, fun p hp => ?_⟩
+  change weightedCost α β γ t (inverseRatios t z).1 (inverseRatios t z).2 ≤
+    weightedCost α β γ t p.1 p.2
+  have hleft := weightedCost_inverseRatios hα hβ hγ ht hz
+  have hright := weightedCost_inverseRatios hα hβ hγ ht (transformRatios_mem ht hp)
+  rw [inverseRatios_transformRatios ht hp] at hright
+  rw [hleft, hright]
+  exact mul_le_mul_of_nonneg_left (hm (transformRatios_mem ht hp)) (pow_nonneg ht.1.le 3)
+
+/-- Attainment and strict convexity in the transformed coordinates imply the exact cap law. -/
+theorem weighted_outer_unique_transition_of_attainment {α β γ : ℝ}
+    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ)
+    (hc : StrictConvexOn ℝ (depthTriangle 1) (transformedCost α β γ))
+    (hat : ∀ t ∈ Ioc (0 : ℝ) 1, ∃ z ∈ legalRatios,
+      IsMinOn (fun z => weightedCost α β γ t z.1 z.2) legalRatios z) :
     let cost := fun p : ℝ × (ℝ × ℝ) => weightedCost α β γ p.1 p.2.1 p.2.2
     let optimal (t : ℝ) (z : ℝ × ℝ) := z ∈ legalRatios ∧
       IsMinOn (fun p => cost (t, p)) legalRatios z
     ∃ z₁, optimal 1 z₁ ∧ (∀ t ∈ Ioc (0 : ℝ) 1, ∃! z, optimal t z) ∧
       ∀ t ∈ Ioc (0 : ℝ) 1, ∀ z, optimal t z → t * z.2 = min t z₁.2 := by
   dsimp only
-  have hc := transformedCost_strictConvex hα hβ hγ
   have hcap (t : ℝ) : depthCoordinate t ≤ 1 := sub_le_self _ (Real.sqrt_nonneg _)
-  have hat := (weighted_outer_endpoint_criterion hα hβ hγ).1
   have h_one : (1 : ℝ) ∈ Ioc 0 1 := ⟨zero_lt_one, le_rfl⟩
   obtain ⟨p, hp, hmp⟩ := hat 1 h_one
   refine ⟨p, ⟨hp, hmp⟩, ?_, ?_⟩
@@ -526,18 +574,18 @@ theorem weighted_outer_unique_transition {α β γ : ℝ} (hα : 0 ≤ α) (hβ 
     obtain ⟨z, hz, hmz⟩ := hat t ht
     refine ⟨z, ⟨hz, hmz⟩, fun q hq => ?_⟩
     have hc' := hc.subset (depthTriangle_mono (hcap t)) (depthTriangle_convex _)
-    have he := hc'.eq_of_isMinOn (transformed_min_of_original hα hβ.le hγ ht hq.1 hq.2)
-      (transformed_min_of_original hα hβ.le hγ ht hz hmz)
+    have he := hc'.eq_of_isMinOn (transformed_min_of_original hα hβ hγ ht hq.1 hq.2)
+      (transformed_min_of_original hα hβ hγ ht hz hmz)
       (transformRatios_mem ht hq.1) (transformRatios_mem ht hz)
     simpa only [inverseRatios_transformRatios ht hq.1, inverseRatios_transformRatios ht hz] using
       congrArg (inverseRatios t) he
   · intro t ht z hz
     have hone : depthCoordinate 1 = 1 := by norm_num [depthCoordinate]
     have hp' := transformRatios_mem h_one hp
-    have hmp' := transformed_min_of_original hα hβ.le hγ h_one hp hmp
+    have hmp' := transformed_min_of_original hα hβ hγ h_one hp hmp
     rw [hone] at hp' hmp'
     have he := depthTriangle_min_second hc (hcap t) hp' hmp' (transformRatios_mem ht hz.1)
-      (transformed_min_of_original hα hβ.le hγ ht hz.1 hz.2)
+      (transformed_min_of_original hα hβ hγ ht hz.1 hz.2)
     change depthCoordinate (t * z.2) = min (depthCoordinate t) (depthCoordinate (1 * p.2)) at he
     rw [one_mul] at he
     have hz₁ : t * z.2 ≤ 1 := (mul_le_of_le_one_right ht.1.le hz.1.2.2).trans ht.2
@@ -550,5 +598,17 @@ theorem weighted_outer_unique_transition {α β γ : ℝ} (hα : 0 ≤ α) (hβ 
       rw [min_eq_right (depthCoordinate_strictMono.monotoneOn hp.2.2 ht.2 h)] at he
       simpa only [physicalDepth_depthCoordinate hp.2.2, physicalDepth_depthCoordinate hz₁] using
         congrArg physicalDepth he
+
+/-- The optimum is unique at each scale. Its physical outer depth is the smaller of the
+available depth and the physical outer depth of the scale-one optimum. -/
+theorem weighted_outer_unique_transition {α β γ : ℝ} (hα : 0 ≤ α) (hβ : 0 < β)
+    (hγ : 0 ≤ γ) :
+    let cost := fun p : ℝ × (ℝ × ℝ) => weightedCost α β γ p.1 p.2.1 p.2.2
+    let optimal (t : ℝ) (z : ℝ × ℝ) := z ∈ legalRatios ∧
+      IsMinOn (fun p => cost (t, p)) legalRatios z
+    ∃ z₁, optimal 1 z₁ ∧ (∀ t ∈ Ioc (0 : ℝ) 1, ∃! z, optimal t z) ∧
+      ∀ t ∈ Ioc (0 : ℝ) 1, ∀ z, optimal t z → t * z.2 = min t z₁.2 :=
+  weighted_outer_unique_transition_of_attainment hα hβ.le hγ
+    (transformedCost_strictConvex hα hβ hγ) (weighted_outer_endpoint_criterion hα hβ hγ).1
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition

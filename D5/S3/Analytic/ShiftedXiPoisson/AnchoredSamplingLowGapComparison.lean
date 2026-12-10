@@ -556,7 +556,7 @@ set_option maxRecDepth 30000 in
 private theorem verified38 : chainCheck 76800 76400 batch38 = true := by decide +kernel
 
 private def rows : List Row := batch0 ++ batch1 ++ batch2 ++ batch3 ++ batch4 ++ batch5 ++ batch6 ++ batch7 ++ batch8 ++ batch9 ++ batch10 ++ batch11 ++ batch12 ++ batch13 ++ batch14 ++ batch15 ++ batch16 ++ batch17 ++ batch18 ++ batch19 ++ batch20 ++ batch21 ++ batch22 ++ batch23 ++ batch24 ++ batch25 ++ batch26 ++ batch27 ++ batch28 ++ batch29 ++ batch30 ++ batch31 ++ batch32 ++ batch33 ++ batch34 ++ batch35 ++ batch36 ++ batch37 ++ batch38
-private theorem rows_verified : chainCheck 76800 0 rows = true := by
+theorem rows_verified : chainCheck 76800 0 rows = true := by
   unfold rows
   exact (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append verified0 verified1) verified2) verified3) verified4) verified5) verified6) verified7) verified8) verified9) verified10) verified11) verified12) verified13) verified14) verified15) verified16) verified17) verified18) verified19) verified20) verified21) verified22) verified23) verified24) verified25) verified26) verified27) verified28) verified29) verified30) verified31) verified32) verified33) verified34) verified35) verified36) verified37) verified38)
 

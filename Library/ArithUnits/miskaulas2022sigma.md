@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2203.03942v1
 claim: "Conjecture 4.8 proposes simultaneous bounds on the common value of σ₃ and σₙ and on the last coordinate of a nondecreasing positive integer solution."
 strata_touched:
   - D5/S3/Arith/MiskaUlasSigmaThreeBound
+  - D5/S3/Arith/SymmetricDiophantine/MiskaUlasLargestCoordinateBound
 license: citation-only
 triage: anchor
 ---
@@ -38,5 +39,5 @@ The two polynomial bounds are evaluated in ℚ. Mathlib's elementary symmetric p
 The quoted statement is arXiv:2203.03942v1. The publication is
 *International Journal of Number Theory* 20(5) (2024), 1287–1306.
 The journal PDF was inaccessible in the literature screen, so its wording and any revision of the conjecture are unverified.
-The accessible version record, correction/title queries and indexed later works supplied no refutation; completeness of that literature screen is ASSUMED-UNVERIFIED.
-The refutation of the first bound leaves the second bound as a universal statement open.
+The accessible version record, correction and title queries, and indexed later works yielded no external refutation of the product clause or proof of the coordinate clause. Completeness of the literature screen is ASSUMED-UNVERIFIED.
+The first bound is refuted by `D5.S3.Arith.MiskaUlasSigmaThreeBound.result`. The second bound is proved by `D5.S3.Arith.SymmetricDiophantine.MiskaUlasLargestCoordinateBound.largest_coordinate_le`.

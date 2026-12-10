@@ -457,22 +457,22 @@ instance : IsProbabilityMeasure windowMeasure := ⟨by
 /-- The complex Hilbert space of the normalized unit window. -/
 abbrev WindowL2 := Lp ℂ 2 windowMeasure
 
-private def phase (t x : ℝ) : ℂ := Complex.exp ((↑(-(t * x)) : ℂ) * Complex.I)
+def phase (t x : ℝ) : ℂ := Complex.exp ((↑(-(t * x)) : ℂ) * Complex.I)
 
-private theorem phase_norm (t x : ℝ) : ‖phase t x‖ = 1 :=
+theorem phase_norm (t x : ℝ) : ‖phase t x‖ = 1 :=
   Complex.norm_exp_ofReal_mul_I _
 
-private theorem phase_add (t u x : ℝ) : phase (t + u) x = phase t x * phase u x := by
+theorem phase_add (t u x : ℝ) : phase (t + u) x = phase t x * phase u x := by
   unfold phase
   rw [← Complex.exp_add]
   congr 1
   push_cast
   ring
 
-private theorem window_integrable (f : WindowL2) : Integrable f windowMeasure :=
+theorem window_integrable (f : WindowL2) : Integrable f windowMeasure :=
   (Lp.memLp f).integrable (by norm_num)
 
-private theorem window_l1_bound (f : WindowL2) :
+theorem window_l1_bound (f : WindowL2) :
     (∫ x, ‖f x‖ ∂windowMeasure) ≤ ‖f‖ := by
   rw [integral_norm_eq_lintegral_enorm (Lp.aestronglyMeasurable f),
     ← eLpNorm_one_eq_lintegral_enorm (Lp.aestronglyMeasurable f), Lp.norm_def]
@@ -714,7 +714,7 @@ private theorem windowKernel_continuous (A : ℝ) :
 private def kernelApply (A : ℝ) (f : WindowL2) (x : ℝ) : ℂ :=
   ∫ y, windowKernel A x y * f y ∂windowMeasure
 
-private theorem windowKernel_integrable (A x : ℝ) (f : WindowL2) :
+theorem windowKernel_integrable (A x : ℝ) (f : WindowL2) :
     Integrable (fun y => windowKernel A x y * f y) windowMeasure := by
   refine (window_integrable f).norm.mono' ?_ (Eventually.of_forall fun y => ?_)
   · exact ((windowKernel_continuous A).comp
@@ -787,7 +787,7 @@ theorem windowOperator_apply (A : ℝ) (f : WindowL2) :
       (fun x => ∫ y, windowKernel A x y * f y ∂windowMeasure) :=
   (kernelApply_memLp A f).coeFn_toLp
 
-private theorem phase_pair (t x y : ℝ) :
+theorem phase_pair (t x y : ℝ) :
     Complex.exp (((t * (x - y) : ℝ) : ℂ) * Complex.I) =
       conj (phase t x) * phase t y := by
   rw [phase, phase, ← Complex.exp_conj, ← Complex.exp_add]

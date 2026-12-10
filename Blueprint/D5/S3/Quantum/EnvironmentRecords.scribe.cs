@@ -93,6 +93,45 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                 + "gives the finite-horizon Choi spectrum and the erasure assumptions.")),
             Paragraph(Text(
                 "For the chiral Dirac vacuum and a positive integer charge q primary on a half-circle, the relative entropy from the vacuum to a mixture of primary weight t is of order t² times the logarithm of 1/t to the power 2q²−1. A finite projective measurement reads many coherent modular-energy shells simultaneously. A quadratic relative-entropy estimate in the vacuum occupation basis controls the off-diagonal terms by decay in modular-energy differences. The cutoff-uniform proof and the choice of observable algebra are given in the Lashkari et al. Library entry. A uniform two-sided sum also describes the crossover when the interval fraction and primary weight vary together.")),
+            Paragraph(Text(
+                "In the half-circle logarithmic window, the exact loss coefficient is "
+                + "the integral of u^(2d−2) exp(2θu) over [0,2], divided by "
+                + "2 π^(2d−2) Γ(d)^2. Here d=q² for a single species of integer charge q "
+                + "and d=m for a product of m independent unit-charge species. "
+                + "The upper estimate keeps the dominant weighted exterior measure while "
+                + "the lower estimate retains coherence in a finite fixed-particle block. "
+                + "For charge one the exact resolvent integral gives the next term.")),
+            Paragraph(Text(
+                "For an interval approaching the full circle, let a be the limit of the "
+                + "missing fraction times the logarithm of the inverse primary weight t. "
+                + "For positive integer charge q, the reverse relative entropy divided by t "
+                + "tends to the unit-rate Gamma tail of shape q² at a. The squared Vandermonde "
+                + "in the added fermion wedge determines the shape. A finite binary test of "
+                + "total occupied modular energy attains the limit. The same law governs the "
+                + "optimized testing divergence, and finite charge mixtures average these "
+                + "tails. The proof extends to the even and gauge-invariant interval algebras.")),
+            Paragraph(Text(
+                "A coherent unitary-tomography batch can retain a quantum register through "
+                + "several prescribed forward-query words. If a subset of words uses q "
+                + "forward queries in total, its contribution to the reference readout "
+                + "bound is at most the logarithm of the number of degree-q monomials in "
+                + "the d² matrix entries. The same polynomial carrier applies to all "
+                + "control descriptions in that subset. The remaining words need a "
+                + "relative-character mixing bound, and their moment error is weighted "
+                + "by the polynomial carrier's overlap. A separate estimate for each "
+                + "subset uses only the register dimensions in that subset. Two slots "
+                + "that reuse the same random control word can each mix and still retain "
+                + "a nonvanishing joint moment error. Joint design twirls at selected "
+                + "control positions can bound this error even when complete words "
+                + "share a continuous random prefix. When a whole word is reused, one Haar "
+                + "unitary per group preserves sharing in the reference experiment. The "
+                + "Schur–Weyl covariance then controls its finite-record information. "
+                + "Different representations of one word also admit a common reference. "
+                + "Its covariance is flat on the distinct matrix coefficient spaces. "
+                + "The unitary-tomography Library "
+                + "entry gives the bounds and links the paper proof and formalization "
+                + "request. The resource estimate uses query counts and accessible "
+                + "records. An erasure-work estimate requires a specified physical model.")),
             Describe.Lean(
                 DescribeId.Create("controlled-record-trace-is-phase-damping"),
                 DeclarationHandle.Create(
@@ -1922,6 +1961,29 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "maximum over the sorted block arrays of B(H(z))−B(H(s)). Interpolating "
                     + "a maximizing lift with its pinched state attains every value.")),
                 Paragraph(Text(
+                    "For a finite-dimensional trace-preserving conditional expectation E onto a unital *-subalgebra, write "
+                    + "the Wedderburn form H=⊕_j(A_j⊗B_j), A=⊕_j(I_(A_j)⊗End(B_j)), with a_j=dim A_j. Using ordinary matrix "
+                    + "trace, the observed density state is σ=⊕_j(I_(A_j)/a_j)⊗σ_j with Σ_j Tr σ_j=1. Sort each subnormalized "
+                    + "block spectrum λ_i^(j) in descending order and pad with zeros. Group the eigenvalues by multiplicity "
+                    + "to obtain g_k=Σ_j Σ_((k−1)a_j<i≤ka_j) λ_i^(j). Every compatible state satisfies λ(ρ)≺g, and one "
+                    + "compatible lift attains g. Hence min_(ρ:E(ρ)=σ) S(ρ)=H(g) and max_(ρ:E(ρ)=σ) Tr(ρ²)=Σ_k g_k². The case "
+                    + "a_j=1 recovers the fixed-output pinching comparison above.")),
+                Paragraph(Text(
+                    "Over all density-state estimates t, the exact minimax Hilbert–Schmidt radius is inf_t sup_(ρ:E(ρ)=σ) "
+                    + "||ρ−t||_HS=√(Σ_k g_k²−Tr(σ²)), where Tr(σ²)=Σ_j Tr(σ_j²)/a_j. The exact forward relative-entropy loss "
+                    + "is inf_t sup_(ρ:E(ρ)=σ) D(ρ||t)=S(σ)−H(g), with D(ρ||t)=Tr ρ(log ρ−log t) on compatible supports and "
+                    + "+∞ otherwise. Both have the unique center t=σ. Every compatible ρ satisfies supp ρ⊆supp σ, including "
+                    + "singular observed blocks. Use one common log base for S, H and D. A thermodynamic work interpretation "
+                    + "requires a specified protocol and side-information model.")),
+                Paragraph(Text(
+                    "The proof uses Rastegin's partial-trace Ky Fan inequality, an aligned purification attaining g, and "
+                    + "the commutant twirl with mean σ for both minimax lower bounds. Massey's conditional-expectation "
+                    + "Schur–Horn results give related spectral constraints. Section VII.2 of the recent tomography preprint "
+                    + "studies the unobserved degrees of freedom using a two-copy purity relaxation. Publication priority for "
+                    + "the combined formulas is unestablished. [Proof and Lean "
+                    + "targets](https://github.com/the-omega-institute/trureturing-requests/issues/1790) · [Tomography "
+                    + "preprint](https://arxiv.org/abs/2612.06411) · [Schur–Horn background](https://arxiv.org/abs/0712.2246)")),
+                Paragraph(Text(
                     "B is constant at the ground energy up to log g, for ground multiplicity g. "
                     + "On the positive-temperature branch its derivative is the temperature and is "
                     + "strictly increasing for a nonconstant Hamiltonian. For equal active block ranks m, "
@@ -2213,6 +2275,44 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "physical record and its Shannon weights. Here the "
                     + "optimization ranges over exact deterministic simulators "
                     + "of the fixed process.")))),
+            new DocumentBlock.Section(H("Exact restoration record rates for additive noise and erasure"), Blocks(
+                Paragraph(Text("Let a finite group have order ℓ ≥ 2. The channel measures the logical input in its group basis, erases with"
+                    + " probability q, and outputs xg with probability w_g, where q+Σ_g w_g=1. Allow finite collective measurements of"
+                    + " a pure Stinespring environment and outcome-dependent CPTP recovery giving the identity on the entire"
+                    + " ℓ^n-dimensional input. Measure record entropy in bits on the maximally mixed input. Write H_n for its infimum"
+                    + " with one Kraus operator per reported outcome and G_n for the infimum allowing grouped Kraus branches. A"
+                    + " correctable grouped outcome decomposes into scaled isometries with orthogonal output ranges.")),
+                Paragraph(Text("For 0<q<1/ℓ, put H₀=H(q,(w_g)_g) and ν_g=w_g/(1−q). The exact rates are lim H_n/n=log₂ ℓ+H₀ and lim"
+                    + " G_n/n=(1+q)log₂ ℓ+(1−q)H(ν). The resolved total excess H_n−n(log₂ ℓ+H₀) tends to zero. The grouped upper"
+                    + " overhead is at most log₂(n+1)+o(1). Type-graph edge coloring, Fourier phases and an injection residual give"
+                    + " exact correction at every block length. Choi entropy and the orthogonal-range identity S(Y_k)=n log₂ ℓ+S(J_k)"
+                    + " give the converses.")),
+                Paragraph(Text(
+                    "At q=1/ℓ, with the finite collective environment measurements and conditional recovery on the retained "
+                    + "quantum system described above, every correcting isometry contains the all-erasure vector in its "
+                    + "range, since the averaged projection entry there is (ℓq)^n=1. Orthogonal-range grouping is impossible "
+                    + "and G_n=H_n for every n. The full shared rate is lim H_n/n=lim G_n/n=log₂ ℓ+H₀ for every "
+                    + "retained-noise law. For H₀<log₂ ℓ, coherent isometries on disjoint subcubes cover sparse columns, "
+                    + "local list edge-coloring fills the other inputs, and residual injections give exact finite-block "
+                    + "correction. The construction achieves entropy n(log₂ ℓ+H₀)+O(log n) in this regime. Keeping "
+                    + "ν_g=w_g/(1−q) fixed, the grouped rate jumps upward by −(1−1/ℓ)log₂(1−1/ℓ) at q=1/ℓ relative to its "
+                    + "limit from below. For binary noise with retained-law entropy h, the critical rate is 2+h/2 and the "
+                    + "limit from below is 3/2+h/2, a half-bit jump. For q>1/ℓ the projection bound excludes exact "
+                    + "restoration. [Full critical-rate "
+                    + "proof](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7508745346)")),
+                Paragraph(Text("At the five-dimensional orbit maximizer, discard the output multiplicity before specifying the dilation. The"
+                    + " effective channel M_2 → M_3 has transition rows (a,b,q) and (b,a,q), with a+b+q=1. Quantum recovery requires"
+                    + " the qutrit before irreversible classical readout, allowing coherent conditional outputs. The resolved rate is"
+                    + " 1+H(a,b,q)≈2.451143571959 bits and the grouped rate is 1+q+(1−q)h₂(b/(1−q))≈1.949028664432 bits. The"
+                    + " independently audited binary and critical proofs are paper results with Lean targets for correction, coloring"
+                    + " and entropy bounds.")),
+                Paragraph(Text("For the uncorrected reference–output side system A, normalized Choi state J and conditional Choi states J_k,"
+                    + " H(K|A)=H(K)+Σ_k p_k S(J_k)−nS(J). Resolved branches have S(J_k)=0. In the strict region the constructed"
+                    + " resolved and grouped records have H(K|A)→0. With only the perfectly corrected reference–logical pair as side"
+                    + " information, H(K|side)=H(K). Separately, an isothermal average-work reset of degenerate memory, preserving the"
+                    + " side marginal and Hamiltonian with vanishing endpoint interactions, gives W_reset≥k_B T ln(2)H(K|side). A heat"
+                    + " interpretation additionally needs an energy balance with zero memory-energy change. [Proofs and Lean"
+                    + " targets](https://github.com/the-omega-institute/trureturing-requests/issues/1785#issuecomment-7507889517)")))),
             new DocumentBlock.Section(H("Three-use optimum for conjugate dephasing channels"), Blocks(
                 Paragraph(Text(
                     "Take three independent queries to a qubit dephasing channel. The two equal-prior "

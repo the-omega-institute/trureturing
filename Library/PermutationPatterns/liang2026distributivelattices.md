@@ -5,9 +5,10 @@ year: 2026
 title: Log-concavity and log-convexity via distributive lattices
 doi: 10.1007/s11083-026-09735-2
 url: https://arxiv.org/abs/2408.02782v2
-claim: "Question 8.6(a) asks whether the middle order restricted to each ordered pinnacle class is a distributive lattice."
+claim: "Question 8.6(a) asks whether the middle order restricted to each ordered pinnacle class is a distributive lattice. Part (b) asks about log-concavity of the class sizes."
 strata_touched:
   - D5/S0/Certificates/Combinatorics/LiangSaganPinnacle/Result
+  - D5/S0/Certificates/Combinatorics/LiangSaganPinnacle/OrderedPinnacleLogConcavity
 license: citation-only
 triage: anchor
 ---
@@ -22,6 +23,7 @@ https://arxiv.org/abs/2408.02782v2
 
 Order 43 (2026), Article 21. arXiv:2408.02782v2, Section 6, “Permutations”, printed pages 17–18 (middle order on page 18),
 and Section 8, printed pages 34–35 (Pin_n and Question 8.6).
+Section 1, printed page 1, gives the log-concavity inequality in equation (1).
 
 ## Source statements
 
@@ -61,4 +63,17 @@ a list of `Fin n`; the refutation uses distinct in-range values.
 
 For every n≥6, the words A_n=1,n−2,2,n,3,4,…,n−3,n−1 and
 B_n=n−1,1,n−2,2,n,3,4,…,n−3 have pinnacle word (n−2,n) and
-have no common upper bound in that fibre. Question 8.6(b) is not addressed.
+have no common upper bound in that fibre.
+
+### Log-concavity of the class sizes
+
+The count `pin` compares the one-based pinnacle labels with a fixed list
+of natural numbers. Section 1 uses sequences beginning at index zero and
+requires a_{m−1}a_{m+1}≤a_m² for m≥1. Question 8.6(b) leaves the starting
+index and the inclusion of the empty word implicit.
+
+With both size zero and the empty word included, the counts 1, 1, 2 at
+sizes 0, 1, 2 violate the inequality at centre one. On sizes starting
+at one, the inequality holds for every word at centres m≥2. A nonempty
+word has zero count at size zero and satisfies the inequality at every
+centre m≥1.

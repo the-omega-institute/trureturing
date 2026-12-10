@@ -143,7 +143,7 @@ theorem unit_perpendicular_pair (a b : Space) :
 
 /-- Equal latitude circles are orbits of the full axis circle. The determinant
 correction fixes both the axis and the source vector. -/
-private theorem equal_latitude (a u v : Space) (huv : ‖u‖ = ‖v‖)
+theorem equal_latitude (a u v : Space) (huv : ‖u‖ = ‖v‖)
     (hinner : ⟪a, u⟫_ℝ = ⟪a, v⟫_ℝ) :
     ∃ R : Orthogonal, R ∈ axisCircle a ∧ R u = v := by
   by_cases h : u = v

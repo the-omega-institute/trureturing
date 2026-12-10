@@ -14,13 +14,13 @@ set_option relaxedAutoImplicit false
 
 namespace FactoredSampling
 
-private theorem radical_difference {t a b sa sb : ℝ}
+theorem radical_difference {t a b sa sb : ℝ}
     (ha : sa ^ 2 = 1 - t*a) (hb : sb ^ 2 = 1 - t*b) (h : sa + sb ≠ 0) :
     sb - sa = t*(a-b)/(sa+sb) := by
   apply (eq_div_iff h).2
   linear_combination hb - ha
 
-private theorem normalizedCost_difference {t a b sa sb : ℝ}
+theorem normalizedCost_difference {t a b sa sb : ℝ}
     (ha : sa ^ 2 = 1 - t*a) (hb : sb ^ 2 = 1 - t*b)
     (h : sa + sb ≠ 0) (ha0 : a ≠ 0) (hb0 : b ≠ 0)
     (ha1 : 1-a ≠ 0) (hb1 : 1-b ≠ 0) :
@@ -38,7 +38,7 @@ private theorem normalizedCost_difference {t a b sa sb : ℝ}
       field_simp [h, ha0, hb0, ha1, hb1]
       ring
 
-private theorem scalePartial_difference {t a b sa sb : ℝ}
+theorem scalePartial_difference {t a b sa sb : ℝ}
     (ha : sa ^ 2 = 1 - t*a) (hb : sb ^ 2 = 1 - t*b) (h : sa + sb ≠ 0)
     (ha0 : a ≠ 0) (hb0 : b ≠ 0) (ha1 : 1-a ≠ 0) (hb1 : 1-b ≠ 0)
     (hsa : sa ≠ 0) (hsb : sb ≠ 0) :
@@ -110,13 +110,13 @@ structure Row where
 
 private def endpoint (i : Nat) : ℚ := (i : ℚ)/102400
 
-private def Row.scales (c : Row) : RationalBox := ⟨endpoint c.tLo, endpoint c.tHi⟩
+def Row.scales (c : Row) : RationalBox := ⟨endpoint c.tLo, endpoint c.tHi⟩
 private def Row.anchors (c : Row) : RationalBox := ⟨(c.aLo : ℚ)/10^6, (c.aHi : ℚ)/10^6⟩
 private def Row.ratios (c : Row) : RationalBox := ⟨(c.bLo : ℚ)/10^4, (c.bHi : ℚ)/10^4⟩
 
 private def minMargin : ℚ := 1/10^9
 
-private def check (c : Row) : Bool :=
+def check (c : Row) : Bool :=
   let T := c.scales
   let A := c.anchors
   let B := c.ratios
@@ -145,10 +145,10 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingOptimizerPaths
   (costPair costPair_smooth cost_differentiableAt gapStationaryEquation
     hasDerivAt_gap_of_off_diagonal costRadial_smooth implicit_branch_with_derivative)
 
-private def Row.cell (c : Row) (floor : ℚ) : Cell :=
+def Row.cell (c : Row) (floor : ℚ) : Cell :=
   ⟨⟨floor, c.scales.hi⟩, c.anchors, c.ratios⟩
 
-private theorem valid_of_check {c : Row} (h : check c = true) {floor : ℚ}
+theorem valid_of_check {c : Row} (h : check c = true) {floor : ℚ}
     (hf : 0 < floor) : (c.cell floor).Valid := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
   exact ⟨hf, h.1.1.1.1.1.1.1.2⟩
@@ -213,7 +213,7 @@ private theorem eval_slope {t a b : ℝ} (ht : t ≤ 1)
 
 private theorem margin_pos : (0:ℝ) < (minMargin : ℝ) := by norm_num [minMargin]
 
-private theorem radial_signs {c : Row} (hc : check c = true) {floor : ℚ} (hf : 0 < floor) {t : ℝ} (ht : c.scales.Holds t) :
+theorem radial_signs {c : Row} (hc : check c = true) {floor : ℚ} (hf : 0 < floor) {t : ℝ} (ht : c.scales.Holds t) :
     deriv (normalizedCost t) c.anchors.lo < 0 ∧ 0 < deriv (normalizedCost t) c.anchors.hi := by
   have hv := valid_of_check hc hf
   have hlo := (show c.anchors.Holds (c.anchors.lo : ℝ) from Cell.anchorLo_holds hv)
@@ -227,7 +227,7 @@ private theorem radial_signs {c : Row} (hc : check c = true) {floor : ℚ} (hf :
   exact ⟨hL.trans_lt (by simpa only [Rat.cast_neg] using neg_neg_of_pos margin_pos),
     margin_pos.trans_le hH⟩
 
-private theorem stationary_signs {c : Row} (hc : check c = true) {floor : ℚ} (hf : 0 < floor) {t a : ℝ} (ht : c.scales.Holds t)
+theorem stationary_signs {c : Row} (hc : check c = true) {floor : ℚ} (hf : 0 < floor) {t a : ℝ} (ht : c.scales.Holds t)
     (ha : c.anchors.Holds a) :
     0 < deriv (normalizedCost t) c.ratios.lo * ((c.ratios.lo:ℝ)-a) -
       2 * (normalizedCost t c.ratios.lo-normalizedCost t a) ∧
@@ -296,7 +296,7 @@ private theorem normalized_gap_lower {t a b : ℝ} (ht : t ∈ Ioc (0:ℝ) 1)
   apply (mul_le_mul_iff_right₀ hp).mp
   nlinarith only [hh]
 
-private theorem slope_sign {c : Row} (hc : check c = true) {floor : ℚ} (hf : 0 < floor) {t a b : ℝ} (ht : c.scales.Holds t)
+theorem slope_sign {c : Row} (hc : check c = true) {floor : ℚ} (hf : 0 < floor) {t a b : ℝ} (ht : c.scales.Holds t)
     (ha : c.anchors.Holds a) (hb : c.ratios.Holds b)
     (htPos : 0 < t) (hm : IsMinOn (normalizedCost t) (Ioo 0 1) a) :
     0 < deriv (deriv (normalizedCost t)) a ∧
@@ -534,7 +534,7 @@ set_option maxRecDepth 30000 in
 private theorem verifiedLower7 : chainCheck 92160 90240 batchLower7 = true := by decide +kernel
 
 private def lowerRows : List Row := batchLower0 ++ batchLower1 ++ batchLower2 ++ batchLower3 ++ batchLower4 ++ batchLower5 ++ batchLower6 ++ batchLower7
-private theorem lowerRows_verified : chainCheck 92160 76800 lowerRows = true := by
+theorem lowerRows_verified : chainCheck 92160 76800 lowerRows = true := by
   unfold lowerRows
   exact (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append verifiedLower0 verifiedLower1) verifiedLower2) verifiedLower3) verifiedLower4) verifiedLower5) verifiedLower6) verifiedLower7)
 
@@ -651,7 +651,7 @@ set_option maxRecDepth 30000 in
 private theorem verified7 : chainCheck 101376 100224 batch7 = true := by decide +kernel
 
 private def middleRows : List Row := batch0 ++ batch1 ++ batch2 ++ batch3 ++ batch4 ++ batch5 ++ batch6 ++ batch7
-private theorem middleRows_verified : chainCheck 101376 92160 middleRows = true := by
+theorem middleRows_verified : chainCheck 101376 92160 middleRows = true := by
   unfold middleRows
   exact (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append (chain_append verified0 verified1) verified2) verified3) verified4) verified5) verified6) verified7)
 

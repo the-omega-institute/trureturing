@@ -24,10 +24,9 @@ open D5.S3.Analytic.Fourier.CauchyWindowOperator
 namespace D5.S3.Analytic.Fourier.CauchyWindowDeficit
 
 open private density energy density_pos density_integrable density_integral density_anti
-  weighted_integrable phase phase_norm windowFourier windowFourier_norm windowProfile
+  weighted_integrable windowFourier windowFourier_norm windowProfile
   windowProfile_continuous windowProfile_translate WindowUnit unitProfile_le_one unitProfile_mass
   windowOperator_inner_self from D5.S3.Analytic.Fourier.ExponentialWindowComparison
-open private physicalOperator_norm from D5.S3.Analytic.Fourier.CauchyWindowOperator
 
 private theorem expEnergy_le_capped_mass {r C : ℝ} (hr : 0 < r) (hC : 0 ≤ C)
     {g : ℝ → ℝ} (hg : Measurable g) (h₀ : ∀ t, 0 ≤ g t) (h₁ : ∀ t, g t ≤ 1)

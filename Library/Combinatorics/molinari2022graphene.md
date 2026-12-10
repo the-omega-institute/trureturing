@@ -44,7 +44,19 @@ x_{n-i}+y_{n-i},&i=j,\\
 \end{cases}
 $$
 
-The identity is read over any commutative ring with arbitrary boundary weights. Its $k=0$ specialization is the paper's Conjecture 1 for triangles; Conjecture 2 is the assertion treated here. No assertion about Conjecture 3 on permanents is made.
+The identity is read over any commutative ring with arbitrary boundary weights. Its $k=0$ specialization is the paper's Conjecture 1 for triangles; Conjecture 2 is the assertion in the determinant reduction.
+
+## Conjecture 3 source scope
+
+Page 2 on boundary parameters
+
+> It is convenient to replace the Bloch factors by free parameters $x$ and $y$, or even by parameters $x_i$ and $y_i$ for each row.
+
+Section 6, page 10
+
+> Conjecture 3. The permanent and the determinant of $H_n(\mathbf{x},\mathbf{y})$ coincide. The same is true for $H_{k,n}(\mathbf{x},\mathbf{y})$.
+
+[arXiv:2206.14428v2, PDF pp. 2 and 10](https://arxiv.org/pdf/2206.14428v2)
 
 ## Verified locator
 
