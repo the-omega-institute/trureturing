@@ -27,6 +27,11 @@ def counts (m q v p : ℕ) := bits [m,q,v,2*p,30*p+18]
 def program := seq (counted [0,1,1]) (seq (counted [0,2,1]) (seq (counted [1,0,1])
   (seq (counted [1,1,1]) (seq (literal palette) (counted [1,1,1])))))
 
+private def literalEncoding (pat : List ℕ) := writeEncoding (bits pat).reverse
+private def countedEncoding (pat : List ℕ) := StackParse.readUnaryEncoding.sum (Encoding.bool.sum (literalEncoding pat))
+def encoding := (countedEncoding [0,1,1]).sum ((countedEncoding [0,2,1]).sum ((countedEncoding [1,0,1]).sum
+  ((countedEncoding [1,1,1]).sum ((literalEncoding palette).sum (countedEncoding [1,1,1])))))
+
 private theorem literal_run (pat : List ℕ) (w acc : Word) (n : ℕ) :
     Exec (literal pat) (literal pat).start (bank w n acc) (2*(bits pat).length+1)
       (true,bank w n ((bits pat).reverse++acc)) := by
