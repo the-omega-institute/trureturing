@@ -26,7 +26,13 @@ jobs:
         with:
           path: tools-source
           repository: the-omega-institute/trureturing-tools
-          ref: ce98e64bf2be211302642080a7b7f2bd88d1bdd5
+          ref: 641b7f841c71967d08ae03c12e217020a8b911eb
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-harness-lean
+          ref: 6d62d51d68b590b4d7aece5cfe095c9bd086d0fc
+          path: subject/.lake/packages/leanInspectorInterface
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -41,6 +47,8 @@ jobs:
         with:
           python-version: '3.13'
       - name: Exercise the separate frozen inputs with the pinned consumer
+        env:
+          GH_TOKEN: ${{ github.token }}
         working-directory: subject
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi

@@ -51,7 +51,9 @@ assert sha256(selection.read_bytes()).hexdigest() == '2b8363f6c8508a0f13b5fe1fbf
 selected = selection.read_bytes().replace(b'{"pattern": "Meta/tools-release.json", "optional": false}', b'{"pattern": "Meta/tools-release.json", "optional": true}')
 assert sha256(selected).hexdigest() == 'ede5df4e808b71a8da8f82c729c03697d79c25e5a4205718d0f883ca9a398483'
 selection.write_bytes(selected)
-git(host, "add", "--", "lean-report-inputs.json")
+import runpy
+runpy.run_path(str(control/"install-interface.py"))["bind_interface"](host, control, out)
+git(host, "add", "--", "lean-report-inputs.json", "Reg/lakefile.toml", "Reg/lake-manifest.json", ".config/mise/conf.d/reg-interface.toml")
 git(host, "rm", "--", str(pin))
 git(host, "-c", "user.name=fixture", "-c", "user.email=fixture@invalid", "commit", "-qm", "Withdraw the installed Tools pin")
 assert not (host/pin).exists() and not git(host,"ls-files","--",str(pin))
