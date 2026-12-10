@@ -150,35 +150,25 @@ git("-c","user.name=Qualification","-c","user.email=qualification@localhost","co
 batch=json.loads((fixture/"oeis.json").read_bytes())
 base=git("rev-parse","HEAD")
 assert git("rev-parse","HEAD^{tree}")==batch["predecessor_tree"]
-from tempfile import TemporaryDirectory
-from hashlib import sha256
-with TemporaryDirectory() as staging:
-    scratch=Path(staging)
-    mathlib=scratch/"mathlib"
-    old=scratch/"historical"
-    math,=[package for package in json.loads((host/"lake-manifest.json").read_bytes())["packages"] if package["name"]=="mathlib"]
-    assert math["rev"]=="56a005855ea17e0b0958f73ec801ae140b0a1679"
-    for project,remote,ref,paths in [(mathlib,math["url"],math["rev"],["Mathlib"]),(old,"https://github.com/the-omega-institute/trureturing-tools.git",batch["old"],["tools/scripts/agent/openproblem/prereg-readings.sh","tools/scripts/agent/openproblem/oeis-conjecture-scan.py"])]:
-        git("init","-q",str(project))
-        git("-C",str(project),"fetch","--quiet","--no-tags","--depth=1",remote,ref)
-        assert git("-C",str(project),"rev-parse","FETCH_HEAD")==ref
-        if project==mathlib:
-            assert git("-C",str(project),"rev-parse",ref+":Mathlib")=='366d92b0947502d1a9a0532eb2584eee7419c323'
-        git("-C",str(project),"checkout",ref,"--",*paths)
-    states={}
-    for label,change in batch["states"].items():
-        git("checkout","--quiet","--detach",base)
-        if change["patch"]:
-            git("apply","--index","--",str(fixture/change["patch"]))
-            assert git("write-tree")==change["tree"]
-            git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Measure OEIS withdrawal")
-        assert git("rev-parse","HEAD^{tree}")==change["tree"]
-        count=measure(label,change["diagnostics"])
-        folder=out/(label+"-readings")
-        subprocess.run(["python3",str(fixture/"oeis/verify.py"),str(host),str(folder),str(old),str(mathlib/"Mathlib")],check=True,env=env)
-        readings=json.loads((folder/"accepted.json").read_bytes())
-        assert readings["head"]==git("rev-parse","HEAD") and readings["pin"]==batch["historical_pin"] and readings["captures"]==batch["sha256"]
-        assert len(readings["states"]["selected"])==5
-        assert not git("status","--porcelain")
-        states[label]=dict(tree=change["tree"],count=count,cases={"OEIS captured reports":5})
+
+git("apply","--index","--",str(fixture/batch["states"]["selected"]["patch"]))
+assert git("write-tree")==batch["selected_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Replay the 233-entry OEIS withdrawal")
+batch=json.loads((fixture/"journals.json").read_bytes())
+base=git("rev-parse","HEAD")
+assert git("rev-parse","HEAD^{tree}")==batch["predecessor_tree"]
+import runpy
+exercise=runpy.run_path(str(fixture/"screening-read.py"))["exercise"]
+states={}
+for label,change in batch["states"].items():
+    git("checkout","--quiet","--detach",base)
+    if change["patch"]:
+        git("apply","--index","--",str(fixture/change["patch"]))
+        assert git("write-tree")==change["tree"]
+        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Replay screening registrations")
+    assert git("rev-parse","HEAD^{tree}")==change["tree"]
+    count=measure(label,change["diagnostics"])
+    exercise(host,out/(label+"-journals"),batch["research"])
+    assert not git("status","--porcelain")
+    states[label]=dict(tree=change["tree"],count=count,cases={"recorded journal readings":4})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))

@@ -1,4 +1,4 @@
-name: Replay the OEIS research command on the previously qualified checkout
+name: Compare four historic screening lookups without the aggregate scripts
 on: workflow_dispatch
 permissions:
   contents: read
