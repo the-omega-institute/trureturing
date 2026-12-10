@@ -23,5 +23,13 @@ internal sealed class SixCellReadoutDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The six classes partition the 64 ordered cells. Dividing each class total by the nonzero total squared norm gives mass one. Both cross-side directions are counted."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("six-readout-affine-span"),
+                DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixCellReadout.six_masses_affine_span"),
+                H("Rational positive definite states span the normalization hyperplane"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Six rational positive definite states exhibit independent changes in the address masses. Their affine combinations give every normalized vector. The normalization identity confines all readouts and their affine combinations to that hyperplane."))),
                 DescribeRole.Theorem))));
 }

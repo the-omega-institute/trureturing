@@ -10,6 +10,10 @@ import D5.S3.Geometry.UnitQuaternions.ConeAddressCommutants
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.Matrix.Hermitian
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Data.Matrix.Basis
+import Mathlib.LinearAlgebra.AffineSpace.Combination
+import Mathlib.Tactic
 
 namespace D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixCellReadout
 
@@ -94,5 +98,155 @@ theorem address_masses_nonnegative (ρ : StateMatrix) (k : Slot) : 0 ≤ address
   apply div_nonneg
   · exact Finset.sum_nonneg fun c _ => ite_nonneg (Complex.normSq_nonneg _) le_rfl
   · exact Finset.sum_nonneg fun c _ => Complex.normSq_nonneg _
+
+open scoped ComplexOrder
+
+private def offAddress : Slot → Address × Address :=
+  ![((0,(0,0)),(0,(0,1))),
+    ((0,(0,0)),(0,(0,1))),
+    ((0,(0,0)),(0,(0,1))),
+    ((1,(0,0)),(1,(0,1))),
+    ((0,(0,0)),(1,(0,0))),
+    ((0,(0,0)),(1,(0,1)))]
+
+private def diagFactor (swap : Bool) (a : Address) : ℚ :=
+  if (a.1 = 0) = (swap = false) then 3/10 else 4/10
+
+private def factor (k : Slot) : Matrix Address Address ℚ :=
+  if k=0 then diagonal (diagFactor false)
+  else if k=2 then diagonal (diagFactor true)
+  else (1/3:ℚ) • (1 + Matrix.single (offAddress k).1 (offAddress k).2 1)
+
+private def density (k : Slot) : Matrix Address Address ℚ := (factor k)ᵀ * factor k
+
+private def ratWeight (Y : Matrix Address Address ℚ) (c : Cell) := (Y c.1 c.2)^2
+
+private def ratMass (Y : Matrix Address Address ℚ) (k : Slot) : ℚ :=
+  (∑ c : Cell, if slot c=k then ratWeight Y c else 0) / (∑ c : Cell, ratWeight Y c)
+
+private def expected : Slot → Slot → ℚ :=
+  ![![81/337,0,256/337,0,0,0],
+    ![7/13,2/13,4/13,0,0,0],
+    ![256/337,0,81/337,0,0,0],
+    ![4/13,0,7/13,2/13,0,0],
+    ![4/13,0,7/13,0,2/13,0],
+    ![4/13,0,7/13,0,0,2/13]]
+
+private noncomputable def complexMap : Matrix Address Address ℚ →+* Matrix Address Address ℂ :=
+  (Rat.castHom ℂ).mapMatrix
+
+private theorem rational_mass_cast (Y : Matrix Address Address ℚ) (k : Slot) :
+    addressMass (complexMap Y) k = (ratMass Y k : ℝ) := by
+  unfold addressMass combine denominator ratMass ratWeight
+  have f (c : Cell) : rawWeight (complexMap Y) c = (Y c.1 c.2 : ℝ)^2 := by
+    change Complex.normSq (Y c.1 c.2 : ℂ) = (Y c.1 c.2 : ℝ)^2
+    simp [Complex.normSq_apply,pow_two]
+  simp_rw [f]
+  push_cast
+  congr 1
+  apply Finset.sum_congr rfl
+  intro c _
+  split <;> simp
+
+private theorem factor_is_unit (k : Slot) : IsUnit (factor k) := by
+  unfold factor
+  split
+  · rw [Matrix.isUnit_iff_isUnit_det,Matrix.det_diagonal]
+    apply isUnit_iff_ne_zero.mpr
+    apply Finset.prod_ne_zero_iff.mpr
+    intro i hi
+    unfold diagFactor
+    split <;> norm_num
+  · split
+    · rw [Matrix.isUnit_iff_isUnit_det,Matrix.det_diagonal]
+      apply isUnit_iff_ne_zero.mpr
+      apply Finset.prod_ne_zero_iff.mpr
+      intro i hi
+      unfold diagFactor
+      split <;> norm_num
+    · let L := Matrix.single (offAddress k).1 (offAddress k).2 (1:ℚ)
+      have offDiagonal : (offAddress k).1 ≠ (offAddress k).2 := by
+        fin_cases k <;> decide
+      have sq : L*L = 0 := by
+        unfold L
+        exact Matrix.single_mul_single_of_ne (1 : ℚ) (i := _) (j := _) (k := _) (l := _) offDiagonal.symm 1
+      have inv : (1+L)*(1-L) = 1 := by
+        simp only [mul_sub,add_mul,mul_one,one_mul,sq,add_zero]
+        abel
+      have unitL := IsUnit.of_mul_eq_one _ inv
+      have unitS : IsUnit ((1/3:ℚ) • (1 : Matrix Address Address ℚ)) := by
+        rw [← Algebra.algebraMap_eq_smul_one]
+        exact (isUnit_iff_ne_zero.mpr (by norm_num : (1/3:ℚ) ≠ 0)).map _
+      change IsUnit ((1/3:ℚ) • ((1:Matrix Address Address ℚ)+L))
+      simpa only [Matrix.smul_mul,one_mul] using unitS.mul unitL
+
+private theorem density_positive (k : Slot) : (complexMap (density k)).PosDef := by
+  have ct : complexMap ((factor k)ᵀ) = (complexMap (factor k))ᴴ := by
+    ext a b
+    change ((factor k b a : ℚ) : ℂ) = star ((factor k b a : ℚ) : ℂ)
+    simp
+  rw [density,map_mul,ct]
+  apply Matrix.PosDef.conjTranspose_mul_self
+  rw [Matrix.mulVec_injective_iff_isUnit]
+  exact (factor_is_unit k).map complexMap
+
+
+set_option maxHeartbeats 2000000 in
+/-- The six masses of rational positive definite trace-one states affinely
+span the entire normalization hyperplane. -/
+theorem six_masses_affine_span :
+    (affineSpan ℝ {m : Slot → ℝ | ∃ Y : Matrix Address Address ℚ,
+      (complexMap Y).PosDef ∧ Y.trace = 1 ∧ addressMass (complexMap Y) = m} :
+      Set (Slot → ℝ)) = {m | ∑ k, m k = 1} := by
+  let readings : Set (Slot → ℝ) := {m | ∃ Y : Matrix Address Address ℚ,
+    (complexMap Y).PosDef ∧ Y.trace = 1 ∧ addressMass (complexMap Y) = m}
+  change (affineSpan ℝ readings : Set (Slot → ℝ)) = {m | ∑ k, m k = 1}
+  ext t
+  constructor
+  · intro ht
+    change ∑ k, t k = 1
+    refine affineSpan_induction (p := fun u => ∑ k, u k = 1) ht ?_ ?_
+    · rintro x ⟨Y, _, traceOne, rfl⟩
+      have hY : complexMap Y ≠ 0 := by
+        intro h
+        have zero : Y = 0 := by
+          ext i j
+          have entry : ((Y i j : ℚ) : ℂ) = 0 := congrFun₂ h i j
+          exact_mod_cast entry
+        simp [zero] at traceOne
+      exact address_masses_normalize _ (denominator_positive _ hY).ne'
+    · intro c u v w hu hv hw
+      simp only [vsub_eq_sub, vadd_eq_add, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+        Pi.sub_apply, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib]
+      rw [hu, hv, hw]
+      ring
+  · intro ht
+    have sampleTrace (k : Slot) : trace (density k) = 1 := by
+      fin_cases k <;> decide +kernel
+    have sampleValues (k t : Slot) : ratMass (density k) t = expected k t := by
+      fin_cases k <;> fin_cases t <;> decide +kernel
+    change ∑ k, t k = 1 at ht
+    let sample (i : Slot) (k : Slot) : ℝ := expected i k
+    have members : Set.range sample ⊆ readings := by
+      rintro x ⟨i,rfl⟩
+      refine ⟨density i,density_positive i,sampleTrace i,funext fun k => ?_⟩
+      rw [rational_mass_cast, sampleValues]
+    let totalDiag := 1 - (13/2) * (t 1 + t 3 + t 4 + t 5)
+    let firstDiag := (337 * (t 0 - 7/2 * t 1 - 2 * (t 3 + t 4 + t 5)) -
+      256 * totalDiag) / (81-256)
+    let w : Slot → ℝ :=
+      ![firstDiag, 13/2*t 1, totalDiag-firstDiag, 13/2*t 3, 13/2*t 4, 13/2*t 5]
+    have sumsW : ∑ i, w i = 1 := by
+      simp only [Fin.sum_univ_six]
+      norm_num [w,totalDiag]
+      ring
+    have hcomb := affineCombination_mem_affineSpan sumsW sample
+    rw [Finset.affineCombination_eq_linear_combination _ _ _ sumsW] at hcomb
+    have combine : (∑ i, w i • sample i) = t := by
+      ext k
+      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Fin.sum_univ_six] at *
+      fin_cases k <;> norm_num [w, sample, expected, firstDiag, totalDiag] <;> linarith
+    rw [combine] at hcomb
+    exact affineSpan_mono ℝ members hcomb
 
 end D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixCellReadout
