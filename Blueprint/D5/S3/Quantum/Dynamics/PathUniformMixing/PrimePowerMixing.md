@@ -22,9 +22,9 @@ $$\sum_{1 \leq j \leq k} w_{j} \cdot M\left(t_{j}, u, v\right) = \frac{1}{N}$$
 
 Let p be an odd prime and a an integer at least three. Put q = p to the power a, N = q minus one, and m = N/2. For the native path on N vertices, let A be its adjacency matrix and let M(t,u,v) be the squared modulus of the (u,v) entry of exp(i t A). There exist k distinct positive real times and k strictly positive real weights of total mass one, with 1 ≤ k ≤ m squared plus one, satisfying the displayed identity simultaneously for every u and v.
 
-The finite stretched phase law supplies complex unit coordinates with product one on each nonzero folded residue block. Taken as circle coordinates, these points lie on the folded phase torus. Taking real parts of their weighted pair moments gives the stretched target on the product index. Above the diagonal the target is minus 1/N for differences. On and below the diagonal it is zero for sums.
+The finite stretched phase law supplies complex unit coordinates with product one on each nonzero folded residue block. Taken as circle coordinates, these points lie on the folded phase torus. Taking real parts of their weighted pair moments gives stretched difference moments −λ/N above the diagonal, with stretch factor λ > 1, and zero sum moments on and below the diagonal.
 
-Positive orbit transfer realizes the target at actual positive times with the stated support bound. Cosine evenness supplies the reversed differences, mass one supplies the repeated-index differences, and symmetry supplies the remaining sums. Since q = N + 1 and N is even, the path-projector identity yields the entrywise average J/N.
+Positive orbit transfer realizes the unscaled difference moments −1/N above the diagonal and the same zero sum moments on and below the diagonal at actual positive times with the stated support bound. Cosine evenness supplies the reversed differences, mass one supplies the repeated-index differences, and symmetry supplies the remaining sums. Since q = N + 1 and N is even, the path-projector identity yields the entrywise average J/N.
 
 These moduli form an unbounded family outside the powers of two, primes and twice primes in Kang's criterion. This answers the infinite-family question in Section 7 of Viren's paper.
 
