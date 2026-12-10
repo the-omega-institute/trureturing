@@ -1,4 +1,4 @@
-name: Run the research entries and eight installed test projects on one tree
+name: Verify the four consumers of the published script process helper
 on: workflow_dispatch
 permissions:
   contents: read

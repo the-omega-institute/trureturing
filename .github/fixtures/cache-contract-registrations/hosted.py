@@ -184,20 +184,74 @@ base = git("rev-parse","HEAD")
 combined = json.loads((fixture/"joined-research.json").read_bytes())
 assert git("rev-parse","HEAD^{tree}") == combined["previous_tree"]
 research = __import__("runpy").run_path(str(fixture/"research-exercise.py"))
+git("apply", "--index", "--", str(fixture / combined["states"]["selected"]["patch"]))
+assert git("write-tree") == combined["selected_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Select the previously verified research and cache cohort")
+base = git("rev-parse","HEAD")
+support_case = json.loads((fixture/"support.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}") == support_case["previous_tree"]
+system = {"Darwin":"macos-26", "Linux":"ubuntu-24.04-arm"}[platform.system()]
+inputs = support_case["inputs"]
 states = {}
-for label, expected in combined["states"].items():
+for label, expected in support_case["states"].items():
     git("checkout","--quiet","--detach",base)
     if expected["patch"]:
         git("apply","--index","--",str(fixture/expected["patch"]))
         git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Qualify "+label)
-    assert git("rev-parse","HEAD^{tree}")==expected["tree"]
-    count = measure(label,expected["diagnostics"])
+    assert git("rev-parse","HEAD^{tree}") == expected["tree"]
+    count = measure(label, expected["diagnostics"])
     if label=="selected":
+        from hashlib import sha256
         projects = check_projects(label)
-        assert projects == {key:value["rows"] for key,value in batch["cases"].items()}
+        assert projects == {key: value["rows"] for key,value in batch["cases"].items()}
         guide = research["exercise"](fixture,host,out,label)
-        assert guide=={"read-research-guide":2}
+        assert guide == {"read-research-guide":2}
         (out/"joint-cases.json").write_text(json.dumps(dict(projects=projects,research=guide),indent=2))
+        installations=set()
+        dependency="StrataLint.ScriptProcessTestSupport"
+        for project in inputs["consumers"]:
+            owner="StrataLint."+project+".Tests"
+            trx, = (out/("selected-"+project+"-filtered")).glob("invocation.*/*.trx")
+            case, = ElementTree.parse(trx).findall(".//{*}TestMethod")
+            dll=Path(case.attrib["codeBase"]).resolve(strict=True)
+            installations.add(dll.parent)
+            deps=json.loads(dll.with_suffix(".deps.json").read_bytes())
+            target=deps["targets"][deps["runtimeTarget"]["name"]]
+            own, = [v for k,v in target.items() if k.startswith(owner+"/")]
+            version=own["dependencies"][dependency]
+            assert dependency+".dll" in target[dependency+"/"+version]["runtime"]
+        install, = installations
+        helper=install/(dependency+".dll")
+        digest=sha256(helper.read_bytes()).hexdigest()
+        assert digest==inputs["assets"][system]["digest"]
+        saved=helper.with_suffix(".withdrawn")
+        assert not saved.exists()
+        project="StrataLint.HeaderScript.Tests"
+        selected = batch["projects"]["HeaderScript"]["filtered"]["tests"]
+        key, = selected
+        argv=["make","test-project",f"TEST_PROJECT=tools/tests/{project}/{project}.csproj","TEST_FILTER=FullyQualifiedName="+selected[key][0]]
+        def invoke(phase):
+            folder = out/phase
+            folder.mkdir()
+            run=subprocess.run(argv,cwd=host,env=env|{"TEST_RESULTS_DIRECTORY":str(folder)},capture_output=True,timeout=240)
+            (folder/"stdout").write_bytes(run.stdout)
+            (folder/"stderr").write_bytes(run.stderr)
+            return run,list(folder.glob("invocation.*/*.trx"))
+        helper.rename(saved)
+        try:
+            missing,files=invoke("withdraw-helper")
+            assert missing.returncode != 0 and not helper.exists()
+            detail = missing.stdout + missing.stderr + b"".join(file.read_bytes() for file in files)
+            assert dependency.encode() in detail, detail[-2000:]
+        finally:
+            saved.rename(helper)
+        restored,files=invoke("restore-helper")
+        assert restored.returncode==0 and sha256(helper.read_bytes()).hexdigest()==digest
+        trx,=files
+        row,=ElementTree.parse(trx).findall(".//{*}UnitTestResult")
+        assert (row.attrib["testId"],row.attrib["testName"],row.attrib["outcome"])==(key,*selected[key])
+        (out/"support-result.json").write_text(json.dumps(dict(digest=digest,projects=sorted(inputs["consumers"]),
+             missing_exit=missing.returncode,restored=1),indent=2))
     assert not git("status","--porcelain")
     states[label]=dict(tree=expected["tree"],count=count,cases={})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))
