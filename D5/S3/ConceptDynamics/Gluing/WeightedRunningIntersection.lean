@@ -197,8 +197,9 @@ def RunningIntersectionGluing (K : Type k) [AddCommMonoid K] : Prop :=
 private theorem Joint.common {X Y Z : Set Var} {R : Table Value (K := K) X}
     {S : Table Value (K := K) Y} (h : Joint Value R S) (hx : Z ⊆ X) (hy : Z ⊆ Y) :
     marginal Value hx R = marginal Value hy S := by
-  obtain ⟨T, rfl, rfl⟩ := h
-  rw [marginal_comp, marginal_comp]
+  have hz : Z ⊆ X ∩ Y := fun x h => ⟨hx h, hy h⟩
+  have he := congrArg (marginal Value hz) (Joint.overlap Value h)
+  simpa only [marginal_comp] using he
 
 /-- Simultaneous finite construction: the final joint retains every local marginal. -/
 theorem running_intersection_gluing (hg : OverlapGluing.{u,v,k} K) :

@@ -1,0 +1,40 @@
+---
+bibkey: atserias2023monoids
+authors: Albert Atserias and Phokion G. Kolaitis
+year: 2023
+title: "Consistency of Relations over Monoids"
+url: https://arxiv.org/abs/2312.02023v1
+claim: "Theorem 3 equates transportation, full-overlap gluing, running-intersection local-to-global consistency, and the three-edge path test for positive commutative monoids."
+strata_touched:
+  - D5/S3/ConceptDynamics/Gluing/WeightedRunningIntersection
+  - D5/S3/ConceptDynamics/Gluing/WeightedGluingCharacterization
+license: citation-only
+triage: anchor
+---
+
+# Consistency of relations over monoids
+
+Albert Atserias and Phokion G. Kolaitis, arXiv:2312.02023v1.
+The cited version is the original version, rather than a later revision.
+
+Theorem 3 concerns finitely supported relations over a positive commutative
+monoid. Positivity means that a sum of two elements is zero only when both
+are zero. Its four clauses are the transportation property, gluing from equal
+full overlap marginals, global consistency of pairwise jointly extendible
+families on running-intersection hypergraphs, and the special case with
+three edges AB, BC, CD on four distinct attributes.
+
+The finite ordered construction extends a single prefix relation at each
+step. A pairwise joint with an earlier edge supplies the separator equality;
+composing marginals preserves all earlier relations in the same new joint.
+The converse uses two disjoint tags for arbitrary row and column coordinates,
+explicit pairwise joints, and positivity to remove forbidden fibers of one
+common joint. Both matrix marginals come from that common joint.
+
+The Lean statements retain zero weights, empty supports, empty attribute
+domains, empty scopes and empty families. They also include the trivial
+monoid and arbitrary scopes: nontriviality and scope finiteness are not
+needed by the proofs. The empty family uses zero on its empty union; a
+nonempty family starts from its first table, retaining its total mass.
+These are formalizations of known mathematics, with the stated wider
+boundary cases, and carry no claim of mathematical novelty.
