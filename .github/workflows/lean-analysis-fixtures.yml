@@ -1,4 +1,4 @@
-name: Exercise fork contribution registration withdrawal
+name: Verify the worktree publication registration on the combined retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
@@ -22,12 +22,6 @@ jobs:
           path: subject
           ref: 495ffc218393d05af784b2f64b007449fa79b0a9
           fetch-depth: 3
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: the-omega-institute/trureturing-tools
-          ref: 9a1740e55c7f8d0419d8049aea47a6e05488db38
-          path: fork-protocol
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
@@ -53,13 +47,13 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Run the installed fork command and its archived scope reader with both registrations withdrawn
+      - name: Compare the worktree publication pin, withdrawal and recovery using a local bare remote
         working-directory: subject
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/fork-exercise.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/worktree-publication-controls.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
