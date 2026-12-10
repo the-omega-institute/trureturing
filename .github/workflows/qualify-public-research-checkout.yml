@@ -1,0 +1,41 @@
+name: Public worktree preview with research callers
+on:
+  push:
+    branches: ['integration-ci-resource-public-research-checkout-36ca52750194']
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: controls
+          sparse-checkout: .github/fixtures/research-common-dir
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: subject
+          ref: '85857ce8e90e3141aac4f78b7af74303c9209a1c'
+          persist-credentials: false
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Compare the two issued research callers on this host
+        working-directory: subject
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUBJECT_SHA: '85857ce8e90e3141aac4f78b7af74303c9209a1c'
+        run: python3 -IB ../controls/.github/fixtures/research-common-dir/preview.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: issued-research-checkout-${{ matrix.runner }}
+          path: ${{ runner.temp }}/verified.json
+          if-no-files-found: error
