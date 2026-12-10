@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.fi
 
 *Commentary.*
 
-If the cube is the identity, a fixed cell has two fixed basis labels, and every pair of fixed basis labels gives a fixed cell. The number of fixed ordered cells is the square of the number of fixed basis labels.
+Assume the cell permutation uses the same basis permutation at both endpoints, allowing directions of unordered edges to reverse. If its cube is the identity, a cell is fixed exactly when its two basis labels are fixed. The cube condition rules out reversing the two directions of an edge whose endpoints are fixed. The number of fixed ordered cells is the square of the number of fixed basis labels.
 
 **Theorem 1.3 (Fixed slots of a realizable permutation on eight labels).**
 
