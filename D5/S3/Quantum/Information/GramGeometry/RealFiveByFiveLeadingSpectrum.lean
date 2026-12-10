@@ -14,6 +14,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Normed.Module.Normalize
+import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.LinearAlgebra.Matrix.Vec
 import Mathlib.Topology.Algebra.Group.Matrix
 import Mathlib.Topology.Order.IntermediateValue
@@ -37,6 +38,7 @@ open D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector)
 open D5.S3.LinearAlgebra.Matrix.RealSkewSpectralBounds
   (trace_le_rank_of_complement_posSemidef)
 
+/- Coefficient matrices for the symmetric and alternating slices. -/
 private abbrev Coeff := Matrix (Fin 5) (Fin 5) ℝ
 
 section
@@ -101,8 +103,10 @@ private theorem singular_unit_in_orthonormal_plane
 
 end
 
-private noncomputable def energy (M : Matrix (Fin 5) (Fin 5) ℝ) : ℝ :=
+noncomputable def Internal.energy (M : Matrix (Fin 5) (Fin 5) ℝ) : ℝ :=
   ∑ i, ∑ j, M i j ^ 2
+
+open Internal
 
 private theorem energy_eq_trace (M : Matrix (Fin 5) (Fin 5) ℝ) :
     energy M = (Mᵀ * M).trace := by
@@ -160,7 +164,7 @@ section
 
 variable {κ : Type*} [Fintype κ]
 
-private noncomputable def gramSlice (G : Matrix κ (Fin 5 × Fin 5) ℝ) :
+noncomputable def Internal.gramSlice (G : Matrix κ (Fin 5 × Fin 5) ℝ) :
     EuclideanSpace ℝ κ →ₗ[ℝ] Matrix (Fin 5) (Fin 5) ℝ where
   toFun w i j := ∑ l, w l * G l (i,j)
   map_add' x y := by
@@ -172,7 +176,7 @@ private noncomputable def gramSlice (G : Matrix κ (Fin 5 × Fin 5) ℝ) :
     change (∑ l, (c * x l) * G l (i,j)) = c * ∑ l, x l * G l (i,j)
     simp only [mul_assoc, Finset.mul_sum]
 
-private theorem slice_pairing (G : Matrix κ (Fin 5 × Fin 5) ℝ)
+theorem Internal.slice_pairing (G : Matrix κ (Fin 5 × Fin 5) ℝ)
     (w : EuclideanSpace ℝ κ) (x y : Fin 5 → ℝ) :
     x ⬝ᵥ (gramSlice G w *ᵥ y) = ⟪w, WithLp.toLp 2 (G *ᵥ productVector x y)⟫ := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
@@ -203,7 +207,7 @@ end
 
 section
 
-private noncomputable def symmetricPart (B : Coeff) : Coeff := (1/2 : ℝ) • (B + Bᵀ)
+noncomputable def Internal.symmetricPart (B : Coeff) : Coeff := (1/2 : ℝ) • (B + Bᵀ)
 private noncomputable def alternatingPart : Coeff →ₗ[ℝ] Coeff :=
   (1 / 2 : ℝ) • (LinearMap.id -
     (Matrix.transposeLinearEquiv (Fin 5) (Fin 5) ℝ ℝ).toLinearMap)
@@ -230,11 +234,11 @@ private theorem energy_split (B : Coeff) :
       change (1/2 : ℝ) * (∑ i, ∑ j, f i j) + (1/2 : ℝ)*(∑ i, ∑ j, f i j) = ∑ i, ∑ j, f i j
       ring
 
-private theorem symmetricPart_hermitian (B : Coeff) : (symmetricPart B).IsHermitian := by
+theorem Internal.symmetricPart_hermitian (B : Coeff) : (symmetricPart B).IsHermitian := by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
   simp [symmetricPart, Matrix.transpose_smul, Matrix.transpose_add, add_comm]
 
-private theorem quadratic_symmetricPart (B : Coeff) (u : Fin 5 → ℝ) :
+theorem Internal.quadratic_symmetricPart (B : Coeff) (u : Fin 5 → ℝ) :
     u ⬝ᵥ (symmetricPart B *ᵥ u) = u ⬝ᵥ (B *ᵥ u) := by
   rw [symmetricPart, Matrix.smul_mulVec, Matrix.add_mulVec, dotProduct_smul,
     dotProduct_add, Matrix.dotProduct_transpose_mulVec, smul_eq_mul]
@@ -289,7 +293,7 @@ private theorem dot_self_of_norm_one {ι : Type*} [Fintype ι]
   rw [EuclideanSpace.real_norm_sq_eq, one_pow] at hn
   simpa only [dotProduct, pow_two] using hn
 
-private theorem flat_norm_lp (G : Matrix κ (Fin 5 × Fin 5) ℝ)
+theorem Internal.flat_norm_lp (G : Matrix κ (Fin 5 × Fin 5) ℝ)
     (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
       (x ⬝ᵥ x)*(y ⬝ᵥ y)) (x y : Fin 5 → ℝ) :
     ‖WithLp.toLp 2 (G *ᵥ productVector x y)‖^2 = (x ⬝ᵥ x)*(y ⬝ᵥ y) := by
@@ -297,7 +301,7 @@ private theorem flat_norm_lp (G : Matrix κ (Fin 5 × Fin 5) ℝ)
   change (∑ i, (G *ᵥ productVector x y) i ^ 2) = (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y)
   simp only [pow_two, dotProduct]
 
-private theorem squared_slice_pairing (G : Matrix κ (Fin 5 × Fin 5) ℝ)
+theorem Internal.squared_slice_pairing (G : Matrix κ (Fin 5 × Fin 5) ℝ)
     (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
       (x ⬝ᵥ x) * (y ⬝ᵥ y)) (w : EuclideanSpace ℝ κ) (hw : ‖w‖ = 1)
     (x y : Fin 5 → ℝ) :
@@ -313,7 +317,7 @@ private theorem slice_contraction (G : Matrix κ (Fin 5 × Fin 5) ℝ)
     ((1 : Coeff) - (gramSlice G w)ᵀ * gramSlice G w).PosSemidef :=
   contraction_of_squared_pairing _ (squared_slice_pairing G hflat w hw)
 
-private theorem bessel_slice (G : Matrix κ (Fin 5 × Fin 5) ℝ)
+theorem Internal.bessel_slice (G : Matrix κ (Fin 5 × Fin 5) ℝ)
     (w : Fin 2 → EuclideanSpace ℝ κ) (hw : Orthonormal ℝ w)
     (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
       (x ⬝ᵥ x)*(y ⬝ᵥ y)) (v : Fin 5 → ℝ) (hv : v ⬝ᵥ v = 1) :
@@ -322,11 +326,11 @@ private theorem bessel_slice (G : Matrix κ (Fin 5 × Fin 5) ℝ)
   simp only [Fin.sum_univ_two, ← slice_pairing, Real.norm_eq_abs, sq_abs, flat_norm_lp G hflat, hv, mul_one] at h
   exact h
 
-private theorem diag_on_basis (d : Fin 5 → ℝ) (P : OrthonormalBasis (Fin 5) ℝ (EuclideanSpace ℝ (Fin 5))) :
+theorem Internal.diag_on_basis {n : ℕ} (d : Fin n → ℝ) (P : OrthonormalBasis (Fin n) ℝ (EuclideanSpace ℝ (Fin n))) :
     (∑ j, (P j).ofLp ⬝ᵥ (Matrix.diagonal d *ᵥ (P j).ofLp)) = ∑ i, d i := by
-  have hcols (i : Fin 5) : (∑ j, (P j).ofLp i ^ 2) = 1 := by
-    simpa only [EuclideanSpace.basisFun_inner, (EuclideanSpace.basisFun (Fin 5) ℝ).orthonormal.1 i, one_pow]
-      using P.sum_sq_inner_left (EuclideanSpace.basisFun (Fin 5) ℝ i)
+  have hcols (i : Fin n) : (∑ j, (P j).ofLp i ^ 2) = 1 := by
+    simpa only [EuclideanSpace.basisFun_inner, (EuclideanSpace.basisFun (Fin n) ℝ).orthonormal.1 i, one_pow]
+      using P.sum_sq_inner_left (EuclideanSpace.basisFun (Fin n) ℝ i)
   simp only [Matrix.mulVec_diagonal, dotProduct]
   calc
     _ = ∑ j, ∑ i, d i * (P j).ofLp i ^ 2 := by
@@ -710,6 +714,176 @@ private theorem alternatingPart_transpose (B : Coeff) :
 
 variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
+omit [DecidableEq κ] in
+/-- An orthogonal input alignment that puts a zero singular value in the last slot. -/
+private theorem exists_singular_slice_alignment (G : Matrix κ (Fin 5 × Fin 5) ℝ)
+    (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
+      (x ⬝ᵥ x) * (y ⬝ᵥ y))
+    (w : EuclideanSpace ℝ κ) (hsing : (gramSlice G w).det = 0) :
+    ∃ H : Matrix κ (Fin 5 × Fin 5) ℝ, ∃ d : Fin 5 → ℝ,
+      H * Hᵀ = G * Gᵀ ∧
+      (∀ x y, (H *ᵥ productVector x y) ⬝ᵥ (H *ᵥ productVector x y) =
+        (x ⬝ᵥ x) * (y ⬝ᵥ y)) ∧
+      gramSlice H w = diagonal d ∧ (∀ i, 0 ≤ d i) ∧ d (Fin.last 4) = 0 := by
+  obtain ⟨U, V, d, hd, hdiag⟩ := exists_real_orthogonal_diagonalization (gramSlice G w)
+  have hprod : ∏ i, d i = 0 := by
+    rw [← Matrix.det_diagonal, ← hdiag, Matrix.det_mul, Matrix.det_mul, hsing, mul_zero, zero_mul]
+  obtain ⟨i, _, hi⟩ := Finset.prod_eq_zero_iff.mp hprod
+  let σ := Equiv.swap (Fin.last 4) i
+  let P : Matrix.orthogonalGroup (Fin 5) ℝ :=
+    ⟨σ⁻¹.permMatrix ℝ, (Matrix.mem_orthogonalGroup_iff _ _).mpr (by
+      rw [Matrix.transpose_permMatrix, inv_inv, ← Matrix.permMatrix_mul, mul_inv_cancel,
+        Matrix.permMatrix_one])⟩
+  let X := changeInputCoordinates G U V
+  have hX : gramSlice X w = diagonal d :=
+    (gramSlice_changeInputCoordinates G U V w).trans hdiag
+  refine ⟨changeInputCoordinates X P P, d ∘ σ,
+    (changeInputCoordinates_covariance X P P).trans (changeInputCoordinates_covariance G U V),
+    flat_changeInputCoordinates X (flat_changeInputCoordinates G hflat U V) P P,
+    ?_, fun j => hd (σ j), ?_⟩
+  · rw [gramSlice_changeInputCoordinates, hX]
+    change (σ⁻¹.permMatrix ℝ)ᵀ * diagonal d * σ⁻¹.permMatrix ℝ = _
+    rw [Matrix.transpose_permMatrix, inv_inv]
+    rw [PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv, Matrix.submatrix_submatrix]
+    simpa only [inv_inv, Equiv.Perm.inv_def, Equiv.symm_symm, Function.comp_id, Function.id_comp]
+      using (Matrix.submatrix_diagonal_equiv d σ)
+  · simpa [σ] using hi
+
+omit [DecidableEq κ] in
+/-- Choose a unit low-rank alternating slice in a span generated by four
+orthonormal output directions. -/
+private theorem exists_rank_two_skew_mate (G : Matrix κ (Fin 5 × Fin 5) ℝ)
+    (v : Fin 4 → EuclideanSpace ℝ κ) (hv : Orthonormal ℝ v) :
+    ∃ y : EuclideanSpace ℝ κ, ‖y‖ = 1 ∧ y ∈ Submodule.span ℝ (Set.range v) ∧
+      (alternatingPart (gramSlice G y)).rank ≤ 2 := by
+  let expand : (Fin 4 → ℝ) →ₗ[ℝ] EuclideanSpace ℝ κ := Fintype.linearCombination ℝ v
+  have hexpand : Function.Injective expand :=
+    linearIndependent_iff_injective_fintypeLinearCombination.mp hv.linearIndependent
+  let A := alternatingPart.comp ((gramSlice G).comp expand)
+  obtain ⟨c, hc, hcrank⟩ :=
+    D5.S3.LinearAlgebra.Matrix.SkewFiveRankTwo.exists_nonzero_rank_le_two A
+      (fun c => alternatingPart_transpose (gramSlice G (expand c)))
+  let z := expand c
+  have hz : z ≠ 0 := by
+    intro h
+    exact hc (hexpand (by simpa only [map_zero] using h))
+  have hn : ‖z‖ ≠ 0 := norm_ne_zero_iff.mpr hz
+  let y := NormedSpace.normalize z
+  refine ⟨y, NormedSpace.norm_normalize hz, ?_, ?_⟩
+  · change ‖z‖⁻¹ • z ∈ _
+    apply Submodule.smul_mem
+    apply (Submodule.mem_span_range_iff_exists_fun ℝ).mpr
+    exact ⟨c, (Fintype.linearCombination_apply ℝ v c).symm⟩
+  · have hscale : alternatingPart (gramSlice G y) = ‖z‖⁻¹ • A c := by
+      change alternatingPart (gramSlice G (‖z‖⁻¹ • expand c)) = _
+      rw [map_smul, map_smul]
+      rfl
+    rw [hscale, Matrix.rank_smul_of_mem_nonZeroDivisors (A c)
+      (mem_nonZeroDivisors_of_ne_zero (inv_ne_zero hn))]
+    exact hcrank
+
+private theorem exists_singular_plane_skew_mate (G : Matrix κ (Fin 5 × Fin 5) ℝ)
+    (C : Matrix κ κ ℝ) (hC : C.IsHermitian) (hk : 5 ≤ Fintype.card κ)
+    (w : EuclideanSpace ℝ κ) (hwn : ‖w‖ = 1)
+    (hw : w ∈ Submodule.span ℝ (Set.range
+      (orderedEigenvector hC ∘ (Fin.castLE hk : Fin 5 → Fin (Fintype.card κ))))) :
+    ∃ y : EuclideanSpace ℝ κ, ‖y‖ = 1 ∧ ⟪w, y⟫ = 0 ∧
+      (alternatingPart (gramSlice G y)).rank ≤ 2 ∧
+      hC.eigenvalues₀ ⟨4, by omega⟩ ≤ y.ofLp ⬝ᵥ (C *ᵥ y.ofLp) := by
+  let v := orderedEigenvector hC ∘ (Fin.castLE hk : Fin 5 → Fin (Fintype.card κ))
+  let E := Submodule.span ℝ (Set.range v)
+  let W := (ℝ ∙ w)ᗮ ⊓ E
+  have hv := (ordered_eigenvector_orthonormal hC).comp _ (Fin.castLE_injective hk)
+  have hE : Module.finrank ℝ E = 5 := by
+    simpa only [Fintype.card_fin] using finrank_span_eq_card hv.linearIndependent
+  have hle : (ℝ ∙ w) ≤ E := by
+    apply Submodule.span_le.mpr
+    intro x hx
+    obtain rfl := Set.mem_singleton_iff.mp hx
+    exact hw
+  have hd := Submodule.finrank_add_inf_finrank_orthogonal hle
+  change Module.finrank ℝ (ℝ ∙ w) + Module.finrank ℝ W = Module.finrank ℝ E at hd
+  have hline : Module.finrank ℝ (ℝ ∙ w) = 1 :=
+    finrank_span_singleton (by intro hz; rw [hz, norm_zero] at hwn; norm_num at hwn)
+  have hW : 4 ≤ Module.finrank ℝ W := by omega
+  let b (i : Fin 4) := stdOrthonormalBasis ℝ W (Fin.castLE hW i)
+  let z (i : Fin 4) : EuclideanSpace ℝ κ := b i
+  have hz : Orthonormal ℝ z := by
+    have hb : Orthonormal ℝ b := (stdOrthonormalBasis ℝ W).orthonormal.comp _
+      (Fin.castLE_injective hW)
+    exact (orthonormal_iff_ite.mpr fun i j => (orthonormal_iff_ite.mp hb) i j)
+  obtain ⟨y, hy, hspan, hrank⟩ := exists_rank_two_skew_mate G z hz
+  have hyW : y ∈ W := (Submodule.span_le.mpr (by
+    rintro _ ⟨i, rfl⟩
+    exact (b i).property)) hspan
+  have hyE : y ∈ E := hyW.2
+  obtain ⟨r, hr⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).mp hyE
+  refine ⟨y, hy, Submodule.mem_orthogonal_singleton_iff_inner_right.mp hyW.1, hrank, ?_⟩
+  exact rayleigh_of_eigenfamily C v hv _ r
+    (fun i => ordered_eigenvector_mulVec hC (Fin.castLE hk i))
+    y hr.symm hy _ (fun i => hC.eigenvalues₀_antitone (by
+      change i.val ≤ 4
+      omega))
+
+/-- Align a singular slice in the leading plane and choose an orthogonal direction
+whose symmetric energy controls the fifth eigenvalue. The witnesses share the
+same coordinates and covariance. -/
+theorem Internal.exists_aligned_fifth_border_data (G : Matrix κ (Fin 5 × Fin 5) ℝ)
+    (hC : (G * Gᵀ).IsHermitian) (hk : 5 ≤ Fintype.card κ)
+    (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
+      (x ⬝ᵥ x) * (y ⬝ᵥ y)) :
+    ∃ (H : Matrix κ (Fin 5 × Fin 5) ℝ) (u v y : EuclideanSpace ℝ κ)
+      (α β : ℝ) (d : Fin 5 → ℝ),
+      let w := α • u + β • v
+      (∀ x z, (H *ᵥ productVector x z) ⬝ᵥ (H *ᵥ productVector x z) =
+        (x ⬝ᵥ x) * (z ⬝ᵥ z)) ∧
+      ‖u‖ = 1 ∧ ‖v‖ = 1 ∧ ⟪u, v⟫ = 0 ∧
+      (H * Hᵀ).toEuclideanLin u = hC.eigenvalues₀ ⟨0, by omega⟩ • u ∧
+      (H * Hᵀ).toEuclideanLin v = hC.eigenvalues₀ ⟨1, by omega⟩ • v ∧
+      ‖w‖ = 1 ∧ ‖y‖ = 1 ∧ ⟪w, y⟫ = 0 ∧
+      gramSlice H w = diagonal d ∧ (∀ j, 0 ≤ d j) ∧ d (Fin.last 4) = 0 ∧
+      hC.eigenvalues₀ ⟨4, by omega⟩ ≤ 2 + energy (symmetricPart (gramSlice H y)) := by
+  let l (i : Fin 5) := hC.eigenvalues₀ (Fin.castLE hk i)
+  let u := orderedEigenvector hC (Fin.castLE hk (0 : Fin 5))
+  let v := orderedEigenvector hC (Fin.castLE hk (1 : Fin 5))
+  have hvectors := ordered_eigenvector_orthonormal hC
+  have hu : ‖u‖ = 1 := hvectors.norm_eq_one _
+  have hv : ‖v‖ = 1 := hvectors.norm_eq_one _
+  have huv : ⟪u, v⟫ = 0 := hvectors.inner_eq_zero (by
+    intro he
+    have he' := congrArg Fin.val he
+    change 0 = 1 at he'
+    omega)
+  obtain ⟨α, β, hw, hsing⟩ := singular_unit_in_orthonormal_plane
+    (by decide : Odd (Fintype.card (Fin 5))) (gramSlice G) u v hu hv huv
+  let w := α • u + β • v
+  obtain ⟨H, d, hsame, hHflat, hD, hnonneg, hd⟩ :=
+    exists_singular_slice_alignment G hflat w hsing
+  have hwspan : w ∈ Submodule.span ℝ (Set.range
+      (orderedEigenvector hC ∘ (Fin.castLE hk : Fin 5 → Fin (Fintype.card κ)))) :=
+    Submodule.add_mem _
+      (Submodule.smul_mem _ α (Submodule.subset_span ⟨0, rfl⟩))
+      (Submodule.smul_mem _ β (Submodule.subset_span ⟨1, rfl⟩))
+  obtain ⟨y, hy, hwy, hrank, hRayleigh⟩ :=
+    exists_singular_plane_skew_mate H (G * Gᵀ) hC hk w hw hwspan
+  have hHu : (H * Hᵀ).toEuclideanLin u = l 0 • u := by
+    rw [hsame]
+    apply WithLp.ofLp_injective
+    exact ordered_eigenvector_mulVec hC _
+  have hHv : (H * Hᵀ).toEuclideanLin v = l 1 • v := by
+    rw [hsame]
+    apply WithLp.ofLp_injective
+    exact ordered_eigenvector_mulVec hC _
+  have hK := energy_le_rank (alternatingPart (gramSlice H y))
+    (skew_contraction_from_bilinear _ (squared_slice_pairing H hHflat y hy))
+  have hK₂ : energy (alternatingPart (gramSlice H y)) ≤ 2 :=
+    hK.trans (by exact_mod_cast hrank)
+  have henergy : energy (gramSlice H y) = y.ofLp ⬝ᵥ ((G * Gᵀ) *ᵥ y.ofLp) := by
+    rw [slice_energy, hsame]
+  rw [← henergy, energy_split] at hRayleigh
+  exact ⟨H, u, v, y, α, β, d, hHflat, hu, hv, huv, hHu, hHv, hw, hy, hwy, hD, hnonneg,
+    hd, by linarith only [hRayleigh, hK₂]⟩
+
 /-- The fifth covariance eigenvalue is bounded by the leading eigenvalue
 for any real five-by-five norm composition with at least five output coordinates. -/
 theorem fifth_eigenvalue_squared_trace_bound (G : Matrix κ (Fin 5 × Fin 5) ℝ)
@@ -728,33 +902,9 @@ theorem fifth_eigenvalue_squared_trace_bound (G : Matrix κ (Fin 5 × Fin 5) ℝ
   let v := orderedEigenvector hC ∘ middleIndex hk
   have hv : Orthonormal ℝ v := (ordered_eigenvector_orthonormal hC).comp _
     ((Fin.castLE_injective hk).comp (Fin.succ_injective 4))
-  let expand : (Fin 4 → ℝ) →ₗ[ℝ] EuclideanSpace ℝ κ := Fintype.linearCombination ℝ v
-  have hexpand : Function.Injective expand :=
-    linearIndependent_iff_injective_fintypeLinearCombination.mp hv.linearIndependent
-  let A := alternatingPart.comp ((gramSlice H).comp expand)
-  obtain ⟨c, hc, hcrank⟩ :=
-    D5.S3.LinearAlgebra.Matrix.SkewFiveRankTwo.exists_nonzero_rank_le_two A
-      (fun c => alternatingPart_transpose (gramSlice H (expand c)))
-  let z := expand c
-  have hz : z ≠ 0 := by
-    intro h
-    exact hc (hexpand (by simpa only [map_zero] using h))
-  have hn : ‖z‖ ≠ 0 := norm_ne_zero_iff.mpr hz
-  let y := NormedSpace.normalize z
-  refine fifth_eigenvalue_bound_of_aligned_skew_direction H (G * Gᵀ) hC hsame hk
-    (flat_changeInputCoordinates G hflat U V) d hd haligned ha y ?_ ?_ ?_
-  · exact NormedSpace.norm_normalize hz
-  · change ‖z‖⁻¹ • z ∈ _
-    apply Submodule.smul_mem
-    apply (Submodule.mem_span_range_iff_exists_fun ℝ).mpr
-    exact ⟨c, (Fintype.linearCombination_apply ℝ v c).symm⟩
-  · have hscale : alternatingPart (gramSlice H y) = ‖z‖⁻¹ • A c := by
-      change alternatingPart (gramSlice H (‖z‖⁻¹ • expand c)) = _
-      rw [map_smul, map_smul]
-      rfl
-    rw [hscale, Matrix.rank_smul_of_mem_nonZeroDivisors (A c)
-      (mem_nonZeroDivisors_of_ne_zero (inv_ne_zero hn))]
-    exact hcrank
+  obtain ⟨y, hy, hspan, hrank⟩ := exists_rank_two_skew_mate H v hv
+  exact fifth_eigenvalue_bound_of_aligned_skew_direction H (G * Gᵀ) hC hsame hk
+    (flat_changeInputCoordinates G hflat U V) d hd haligned ha y hy hspan hrank
 
 theorem fifth_eigenvalue_bound (G : Matrix κ (Fin 5 × Fin 5) ℝ)
     (hC : (G * Gᵀ).IsHermitian) (hk : 5 ≤ Fintype.card κ)
@@ -765,9 +915,5 @@ theorem fifth_eigenvalue_bound (G : Matrix κ (Fin 5 × Fin 5) ℝ)
   have h := fifth_eigenvalue_squared_trace_bound G hC hk hflat ha
   nlinarith only [h, sq_nonneg (1 - Real.sqrt (hC.eigenvalues₀ ⟨0, by omega⟩ - 4))]
 
-#print axioms top_eigenvalue_le_five
-#print axioms fifth_eigenvalue_squared_trace_bound
-#print axioms second_eigenvalue_le_four
-#print axioms fifth_eigenvalue_bound
 
 end D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
