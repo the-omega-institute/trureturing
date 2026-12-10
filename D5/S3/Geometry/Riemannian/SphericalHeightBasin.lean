@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/Geometry/Riemannian/SphericalHeightBasin
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv]
+   utility: none
    digest: Meridian dynamics and forward basins of normalized spherical height descent. -/
 
 import D5.S3.Geometry.Riemannian.SphericalHeightRetraction
