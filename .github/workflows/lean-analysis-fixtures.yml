@@ -1,4 +1,4 @@
-name: Exercise the Inspector contract after withdrawing the original test sources
+name: Exercise the source-owned historical pin and review utilities
 on: workflow_dispatch
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
         with:
           path: tools-source
           repository: the-omega-institute/trureturing-tools
-          ref: 36b5d0e548f76ebf528a3cb6cf7dca67cfa0f3f6
+          ref: 5c1df8e6ad6bb8399637145e9fa06335fb0e196d
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -34,13 +34,13 @@ jobs:
           cache: false
           env: false
           install: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          global-json-file: subject/global.json
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.13'
-      - name: Run the native contract and typed-capacity cases against their producer checkout
+          path: ordinary
+          ref: 20ceba9f5b37cfe27fd0df76d4ea0d486e85d168
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Replay published, withdrawn and restored consumer utilities
         working-directory: subject
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi

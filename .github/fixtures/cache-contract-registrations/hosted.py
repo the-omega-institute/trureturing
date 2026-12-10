@@ -1,49 +1,73 @@
-"""Exercise the production Inspector contract shards with the 16 old host copies withdrawn."""
+"""Exercise the original bootstrap, pin and PR tests against the actual release and producer."""
 from hashlib import sha256
 from pathlib import Path
-from xml.etree import ElementTree
+from tempfile import TemporaryDirectory
 import json
 import os
+import platform
+import re
+import shutil
 import subprocess
 import sys
 
-host = Path.cwd()
-producer = host.parent / "tools-source"
-fixture = host.parent / "controls/.github/fixtures/cache-contract-registrations"
-spec = json.loads((fixture/"inspector-ownership.json").read_bytes())
-out = Path(os.environ["RUNNER_TEMP"]) / "cache-contract-registrations"
-out.mkdir()
-def head(repo):
-    return subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], text=True).strip()
-assert head(host)==spec["host"] and head(producer)==spec["producer"]
-subprocess.run([sys.executable, producer/".github/scripts/install-fixture.py", host],check=True)
-parking = Path(os.environ["RUNNER_TEMP"]) / "original-inspector-sources"
-for filename, digest in spec["files"].items():
-    source = host / filename
-    assert sha256(source.read_bytes()).hexdigest()==digest==sha256((producer/filename).read_bytes()).hexdigest()
-    stash = parking / filename
-    stash.parent.mkdir(parents=True, exist_ok=True)
-    source.rename(stash)
-results = {}
-for shard in spec["shards"]:
-    folder = out/shard
-    folder.mkdir()
-    env = os.environ | {"TEST_RESULTS_DIRECTORY": str(folder)}
-    run = [sys.executable, producer/".github/scripts/test-suites.py", "contract", shard]
-    with (folder/"original.log").open("wb") as log:
-        status = subprocess.run(run,cwd=host,env=env,stdout=log,stderr=subprocess.STDOUT).returncode
-    raw = (folder/"original.log").read_bytes()
-    assert status==0, (shard,raw[-3200:])
-    assert not any((host/name).exists() for name in spec["files"]), shard
-    if shard=="judge":
-        assert b"test_typed_generated_identity_and_publication" in raw and b"OK" in raw
-        results[shard] = {"typed_capacity": True}
-        continue
-    trx, = folder.glob("invocation.*/*.trx")
-    cases = ElementTree.parse(trx).findall(".//{*}UnitTestResult")
-    tests = {case.get("testId"):[case.get("testName"),case.get("outcome")] for case in cases}
-    assert len(cases)==len(tests)==spec["totals"][shard] and all(row[1]=="Passed" for row in tests.values())
-    exits = [json.loads(line.split(b"NATIVE_CASE ",1)[1]) for line in raw.splitlines() if b'NATIVE_CASE {"phase":"child-exit"' in line]
-    assert sorted(row["suite"] for row in exits)==spec["children"][shard] and all(row["raw_exit"]==0 for row in exits)
-    results[shard] = {"tests":tests,"trx":sha256(trx.read_bytes()).hexdigest(),"children":sorted(row["suite"] for row in exits)}
-(out/"measured.json").write_text(json.dumps(dict(source=spec["producer"],host=spec["host"],files=spec["files"],results=results),indent=2))
+host=Path.cwd()
+owner=host.parent/"tools-source"
+ordinary=host.parent/"ordinary"
+controls=host.parent/"controls/.github/fixtures/cache-contract-registrations"
+dest=Path(os.environ["RUNNER_TEMP"])/"cache-contract-registrations"
+dest.mkdir()
+spec=json.loads((controls/"consumer-pin.json").read_bytes())
+reference=spec["local"]
+pin=spec["ordinary"]
+def head(directory):
+    return subprocess.check_output(["git","-C",directory,"rev-parse","HEAD"],text=True).strip()
+assert head(ordinary)==pin["ordinary"] and head(owner)==spec["producer"] and head(host)==reference["host"]
+released=json.loads((ordinary/"Meta/tools-release.json").read_bytes())
+assert released==pin["pin"] and released["source_sha"]==reference["source"]
+payload=dest.parent/pin["name"]
+with payload.open("wb") as archive:
+    subprocess.run(["gh","api","--allow-escape-sequences","-H","Accept: application/octet-stream","repos/the-omega-institute/trureturing-tools/releases/assets/"+str(pin["asset"])],check=True,stdout=archive)
+assert "sha256:"+sha256(payload.read_bytes()).hexdigest()==pin["digest"]
+subprocess.run([sys.executable,"-I","-B",ordinary/".github/scripts/install-tools.py","--archive",payload],cwd=ordinary,check=True)
+tests=owner/".github/scripts/consumer-tests"
+args=[sys.executable,"-B","-m","unittest","discover","-v","-s",str(tests)]
+env=os.environ|{"CONSUMER_ROOT":str(host),"PYTHONDONTWRITEBYTECODE":"1"}
+assert not (host/"tools/consumer").exists()
+def execute(label,cwd,args,expected=None,missing=None):
+    log=dest/(label+".log")
+    with log.open("wb") as out:
+        r=subprocess.run(args,cwd=cwd,env=env,stdout=out,stderr=out)
+    body=log.read_bytes()
+    result=sorted(re.findall(r"^test_\S+ \(([^)]+)\) \.\.\. ok$",body.decode(),re.M))
+    if expected is not None:
+        assert r.returncode==0 and result==expected and f"Ran {len(expected)} tests".encode() in body,(label,body[-2500:])
+    if missing:
+        assert r.returncode!=0 and all(b"No module named '"+n.encode()+b"'" in body for n in missing),(label,body[-2500:])
+    return dict(exit=r.returncode,tests=result,log=sha256(body).hexdigest())
+records={}
+expected=reference["bootstrap_pin_review"]
+for path,ref in reference["files"].items():
+    assert sha256((ordinary/path).read_bytes()).hexdigest()==ref["sha256"]==sha256((owner/path).read_bytes()).hexdigest()
+records["installed"]=execute("installed",ordinary,args,expected)
+# Discard the installed bundle only in this disposable checkout. The release remains available for the rollback.
+shutil.rmtree(ordinary/"tools")
+cache=ordinary/"build/tools-releases"
+if cache.is_dir():shutil.rmtree(cache)
+(ordinary/"Meta/tools-release.json").unlink()
+assert not (ordinary/"tools").exists() and not cache.exists()
+records["consumer-withdrawn"]=execute("consumer-withdrawn",ordinary,args,missing=["pin","source_pr"])
+records["owner"]=execute("owner",owner,args,expected)
+records["adoption"]=execute("adoption",owner,[sys.executable,"-B",str(owner/".github/scripts/test-adopt-tools.py"),"-v"],reference["producer_adoption"])
+for path in reference["files"]:
+    module=owner/path
+    park=module.with_suffix(".parked")
+    module.rename(park)
+    try:
+        records["without-"+module.stem]=execute("without-"+module.stem,owner,args,missing=[module.stem])
+    finally:park.rename(module)
+records["restored"]=execute("restored",owner,args,expected)
+subprocess.run(["git","restore","--","Meta/tools-release.json"],cwd=ordinary,check=True)
+subprocess.run([sys.executable,"-I","-B",ordinary/".github/scripts/install-tools.py","--archive",payload],cwd=ordinary,check=True)
+records["reinstalled"]=execute("reinstalled",ordinary,args,expected)
+assert not subprocess.check_output(["git","-C",owner,"status","--porcelain","--untracked-files=no"])
+(dest/"measured.json").write_text(json.dumps(dict(arch=platform.machine(),owner=head(owner),ordinary=head(ordinary),historical=head(host),release=pin["digest"],records=records),indent=2))
