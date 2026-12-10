@@ -1997,6 +1997,25 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "At κ=log d the separation stays constant in the chain length. For κ<log d the "
                     + "maximal distance two is attained on sufficiently long chains. "
                     + "Request #1932 gives the proof, the correction for unequal marginals and the Lean targets.")))),
+            new DocumentBlock.Section(H("Global channel ambiguity from short Choi windows"), Blocks(
+                Paragraph(Text(
+                    "Suppose only the exact contiguous paired Choi windows of length k on n sites "
+                    + "are observed. For a pair sharing these windows, the label information in "
+                    + "the full Choi state is at most the sum of n−k conditional mutual informations "
+                    + "across buffers of length k−1. Strong subadditivity bounds each increase "
+                    + "of the prefix Holevo information. Filtering the Choi input reference converts "
+                    + "the bound to one on the hidden diamond distance.")),
+                Paragraph(Text(
+                    "A matching exponential obstruction uses a prefix flag recording whether "
+                    + "all preceding input marks matched. A fully marked input activates the "
+                    + "parity bias of the final k+1 outputs. Every observed window omits a parity "
+                    + "bit. A recorded prefix flag in the buffer screens its two sides, and a "
+                    + "buffer wholly in the suffix has conditional mutual information bounded "
+                    + "by the divergence from the unbiased channel. If k/n tends to α, the exact "
+                    + "exponential rate above the threshold is (κα−log d)/2 for CMI decay "
+                    + "exponent κ and local input dimension d. Below threshold a fixed positive "
+                    + "distance persists. Request #1933 records the proof, the empty-buffer "
+                    + "case and the open logarithmic window.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "
