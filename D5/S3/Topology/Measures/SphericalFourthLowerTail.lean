@@ -6,16 +6,17 @@
    utility: none
    digest: Lower supports for the coordinate threshold count on the simplex. -/
 
-import D5.S3.Topology.Measures.SphericalFourthTail
+import D5.S3.Topology.Measures.SphericalFourthStrictTail
 
 /-! Lower threshold-count bounds at prescribed simplex energy. -/
 
-open Set
+open Filter Set
+open scoped Topology
 open scoped BigOperators
 
 namespace D5.S3.Topology.Measures.SphericalFourthLowerTail
 
-open SphericalFourthTail
+open SphericalFourthTail SphericalFourthStrictTail
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -189,6 +190,209 @@ theorem capped_energy {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (hy : simplex y)
     ring
   rw [heq]
   exact ⟨hsq, fun h => hstrict (fun i _ => h i) (hy.2 ▸ ht₁)⟩
+
+private theorem two_level_profile {d j : ℕ} {s : ℝ} (hj : j < d) (hs : 0 ≤ s)
+    (hjs : (j : ℝ) * s ≤ 1) :
+    let b := (1 - (j : ℝ) * s) / ((d : ℝ) - j)
+    let y : Fin d → ℝ := fun i => if i ∈ firstIndices d j then s else b
+    simplex y ∧ energy y = lowerEnergy d s j := by
+  have hj' : (j : ℝ) < d := by exact_mod_cast hj
+  have hden := sub_pos.mpr hj'
+  dsimp only
+  refine ⟨⟨fun i => ?_, ?_⟩, ?_⟩
+  · dsimp only
+    split
+    · exact hs
+    · exact div_nonneg (sub_nonneg.mpr hjs) hden.le
+  · rw [two_values, card_prefix hj.le, mul_div_cancel₀ _ hden.ne']
+    ring
+  · rw [two_values_sq, card_prefix hj.le, lowerEnergy]
+    field_simp
+
+/-- Each low knot is realized by putting its uncounted coordinates exactly at the threshold. -/
+theorem low_strict_profile {d j : ℕ} {t : ℝ} (hj : j < d) (ht : 0 ≤ t)
+    (hdt : (d : ℝ) * t < 1) :
+    ∃ y : Fin d → ℝ, simplex y ∧ energy y = lowerEnergy d t j ∧
+      (strictCount t y).card = d - j := by
+  have hj' : (j : ℝ) < d := by exact_mod_cast hj
+  let b := (1 - (j : ℝ) * t) / ((d : ℝ) - j)
+  have hb : t < b := (lt_div_iff₀ (sub_pos.mpr hj')).mpr (by linarith)
+  let s := firstIndices d j
+  let y : Fin d → ℝ := fun i => if i ∈ s then t else b
+  obtain ⟨hy, he⟩ := two_level_profile hj ht
+    ((mul_le_mul_of_nonneg_right hj'.le ht).trans hdt.le)
+  refine ⟨y, hy, he, ?_⟩
+  have hcount : strictCount t y = Finset.univ \ s := by
+    ext i
+    by_cases hi : i ∈ s <;> simp [strictCount, y, hi, hb]
+  rw [hcount, Finset.card_sdiff_of_subset (Finset.subset_univ s)]
+  simp [s, card_prefix hj.le]
+
+/-- Lowering the uncounted coordinates gives the prescribed closed count even at
+the mean threshold when the remaining coordinates lie above it. -/
+theorem low_closed_profile {d j : ℕ} {s t : ℝ} (hj : j < d) (hs : 0 ≤ s)
+    (hst : s < t) (hdt : (d : ℝ) * t ≤ 1)
+    (h : (d : ℝ) * t < 1 ∨ 0 < j) :
+    ∃ y : Fin d → ℝ, simplex y ∧ energy y = lowerEnergy d s j ∧
+      (counted t y).card = d - j := by
+  have hj' : (j : ℝ) < d := by exact_mod_cast hj
+  have hj₀ : 0 ≤ (j : ℝ) := Nat.cast_nonneg _
+  have hjs : (j : ℝ) * s ≤ 1 :=
+    (mul_le_mul_of_nonneg_left hst.le hj₀).trans
+      ((mul_le_mul_of_nonneg_right hj'.le (hs.trans hst.le)).trans hdt)
+  let b := (1 - (j : ℝ) * s) / ((d : ℝ) - j)
+  have hb : t < b := by
+    apply (lt_div_iff₀ (sub_pos.mpr hj')).mpr
+    rcases h with hlt | hj₀'
+    · linarith [mul_le_mul_of_nonneg_left hst.le hj₀]
+    · have hj₀' : 0 < (j : ℝ) := by exact_mod_cast hj₀'
+      linarith [mul_lt_mul_of_pos_left hst hj₀']
+  let p := firstIndices d j
+  let y : Fin d → ℝ := fun i => if i ∈ p then s else b
+  obtain ⟨hy, he⟩ := two_level_profile hj hs hjs
+  refine ⟨y, hy, he, ?_⟩
+  have hcount : counted t y = Finset.univ \ p := by
+    ext i
+    by_cases hi : i ∈ p <;> simp [counted, y, hi, not_le.mpr hst, hb.le]
+  rw [hcount, Finset.card_sdiff_of_subset (Finset.subset_univ p)]
+  simp [p, card_prefix hj.le]
+
+/-- A cap above the uniform coordinate permits packing all full copies of the cap
+and the residual into distinct coordinates. -/
+theorem packed_cap_profile {d : ℕ} {t : ℝ} (ht : 0 < t) (hdt : 1 < (d : ℝ) * t) :
+    ∃ y : Fin d → ℝ, simplex y ∧ energy y = upperEnergy t (maxCount d t + 1) ∧
+      ∀ i, y i ≤ t := by
+  classical
+  let k := maxCount d t
+  have hk : k < d := by
+    refine lt_of_le_of_ne (maxCount_le d t) ?_
+    intro heq
+    exact (not_le_of_gt hdt) (heq ▸ maxCount_mul d t)
+  let i₀ : Fin d := ⟨k, hk⟩
+  let p := firstIndices d k
+  have hp : p.card = k := card_prefix hk.le
+  have hi₀ : i₀ ∉ p := by simp [i₀, p, firstIndices]
+  let r := 1 - (k : ℝ) * t
+  have hr : 0 ≤ r := sub_nonneg.mpr (maxCount_mul d t)
+  have hrt : r < t := by
+    by_contra! h
+    have hm : ((k + 1 : ℕ) : ℝ) * t ≤ 1 := by push_cast; linarith [show r = 1-k*t from rfl]
+    have hk' := le_maxCount (Nat.succ_le_of_lt hk) hm
+    exact (Nat.not_succ_le_self k) hk'
+  let y : Fin d → ℝ := fun i => if i ∈ p then t else if i = i₀ then r else 0
+  have hsum (f : ℝ → ℝ) (hf : f 0 = 0) :
+      (∑ i, f (y i)) = (k : ℝ) * f t + f r := by
+    have hsplit (i : Fin d) :
+        f (y i) = (if i ∈ p then f t else 0) + (if i = i₀ then f r else 0) := by
+      by_cases h : i = i₀
+      · subst i
+        simp [y, hi₀]
+      · by_cases hi : i ∈ p <;> simp [y, hi, h, hf]
+    simp_rw [hsplit]
+    rw [Finset.sum_add_distrib, two_values, hp]
+    simp
+  refine ⟨y, ⟨fun i => ?_, ?_⟩, ?_, fun i => ?_⟩
+  · dsimp [y]
+    split <;> first | exact ht.le | split <;> first | exact hr | exact le_rfl
+  · simpa [r] using hsum id rfl
+  · rw [energy, hsum (fun x => x^2) (by simp), upperEnergy, Nat.cast_add, Nat.cast_one,
+      add_sub_cancel_right]
+    exact add_comm _ _
+  · dsimp [y]
+    split
+    · exact le_rfl
+    · split
+      · exact hrt.le
+      · exact ht.le
+
+private theorem simplex_le_one {d : ℕ} {y : Fin d → ℝ} (hy : simplex y) (i : Fin d) :
+    y i ≤ 1 :=
+  hy.2 ▸ Finset.single_le_sum (fun j _ => hy.1 j) (Finset.mem_univ i)
+
+/-- The uniform profile has every coordinate equal to the smallest feasible energy. -/
+theorem uniform_simplex {d : ℕ} (hd : 0 < d) :
+    let y : Fin d → ℝ := fun _ => 1 / (d : ℝ)
+    simplex y ∧ energy y = 1 / (d : ℝ) := by
+  have hd' : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
+  exact ⟨⟨fun _ => by positivity, by simp [hd']⟩, by simp [energy]; field_simp⟩
+
+/-- An axis realizes energy one and is the only kind of profile at energy one. -/
+theorem energy_eq_one_iff {d : ℕ} {y : Fin d → ℝ} (hy : simplex y) :
+    energy y = 1 ↔ ∃ i : Fin d, y = fun j => if j = i then 1 else 0 := by
+  constructor
+  · intro he
+    have hs : ∑ i, y i * (1 - y i) = 0 := by
+      simp_rw [mul_sub, mul_one, ← pow_two]
+      rw [Finset.sum_sub_distrib, hy.2, ← energy, he, sub_self]
+    have hzero := (Finset.sum_eq_zero_iff_of_nonneg
+      (fun i _ => mul_nonneg (hy.1 i) (sub_nonneg.mpr (simplex_le_one hy i)))).mp hs
+    have h01 (i : Fin d) : y i = 0 ∨ y i = 1 := by
+      exact (mul_eq_zero.mp (hzero i (Finset.mem_univ i))).imp id (fun h => by linarith)
+    obtain ⟨i, hi⟩ : ∃ i, y i = 1 := by
+      by_contra! hn
+      have haz (i : Fin d) : y i = 0 := (h01 i).resolve_right (hn i)
+      simpa [haz] using hy.2
+    refine ⟨i, funext fun j => ?_⟩
+    by_cases hji : j = i
+    · simp [hji, hi]
+    · have hsum := Finset.sum_le_sum_of_subset_of_nonneg
+        (s := {i, j}) (Finset.subset_univ _) (f := y) (fun k _ _ => hy.1 k)
+      simp [ne_comm.mp hji, hi, hy.2] at hsum
+      simp [hji, le_antisymm hsum (hy.1 j)]
+  · rintro ⟨i, rfl⟩
+    classical
+    simp [energy, apply_ite (fun r : ℝ => r^2)]
+
+/-- The energy is minimal exactly when the profile is uniform. -/
+theorem energy_eq_uniform_iff {d : ℕ} (hd : 0 < d) {y : Fin d → ℝ} (hy : simplex y) :
+    energy y = 1 / (d : ℝ) ↔ ∀ i, y i = 1 / (d : ℝ) := by
+  have hd' : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
+  constructor
+  · intro he i
+    have hs : ∑ j, (y j - 1 / (d : ℝ))^2 = 0 := by
+      rw [sum_sq_deviations hy, he]
+      field_simp
+      ring
+    have hi := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => sq_nonneg
+      (y j - 1 / (d : ℝ)))).mp hs i (Finset.mem_univ i)
+    exact sub_eq_zero.mp (by nlinarith only [hi] : y i - 1 / (d : ℝ) = 0)
+  · intro h
+    rw [show y = fun _ => 1 / (d : ℝ) from funext h]
+    exact (uniform_simplex hd).2
+
+private theorem axis_stats {d : ℕ} (i : Fin d) :
+    let y : Fin d → ℝ := fun j => if j = i then 1 else 0
+    simplex y ∧ energy y = 1 := by
+  dsimp only
+  exact ⟨⟨fun j => by dsimp only; split <;> positivity, by simp⟩,
+    by simp [energy, apply_ite (fun r : ℝ => r^2)]⟩
+
+private theorem simplex_interpolate {d : ℕ} {a b : Fin d → ℝ} (ha : simplex a)
+    (hb : simplex b) {w : ℝ} (hw : w ∈ Icc 0 1) :
+    simplex (fun i => (1 - w) * a i + w * b i) := by
+  refine ⟨fun i => add_nonneg (mul_nonneg (sub_nonneg.mpr hw.2) (ha.1 i))
+    (mul_nonneg hw.1 (hb.1 i)), ?_⟩
+  simp [Finset.sum_add_distrib, ← Finset.mul_sum, ha.2, hb.2]
+
+/-- Interpolating a profile towards a strict cap yields strictly capped profiles
+with energies arbitrarily close to the starting energy. -/
+theorem strict_cap_approximation {d : ℕ} {a b : Fin d → ℝ} (ha : simplex a) (hb : simplex b)
+    {t : ℝ} (hat : ∀ i, a i ≤ t) (hbt : ∀ i, b i < t) {c : ℝ} (hc : c < energy a) :
+    ∃ y : Fin d → ℝ, simplex y ∧ c < energy y ∧ ∀ i, y i < t := by
+  let y (w : ℝ) (i : Fin d) := (1 - w) * a i + w * b i
+  have hcont : Continuous (fun w => energy (y w)) := by unfold energy y; fun_prop
+  have h0 : y 0 = a := by funext i; simp [y]
+  have hn : ∀ᶠ w in nhds (0 : ℝ), c < energy (y w) := by
+    apply hcont.continuousAt.eventually
+    exact lt_mem_nhds (by simpa only [h0] using hc)
+  have hn' := Filter.Eventually.filter_mono nhdsWithin_le_nhds hn
+  obtain ⟨w, hw, hwe⟩ := ((Ioc_mem_nhdsGT (zero_lt_one' ℝ)).and hn').exists
+  refine ⟨y w, simplex_interpolate ha hb ⟨hw.1.le, hw.2⟩, hwe, fun i => ?_⟩
+  have hi := add_lt_add_of_le_of_lt
+    (mul_le_mul_of_nonneg_left (hat i) (sub_nonneg.mpr hw.2))
+    (mul_lt_mul_of_pos_left (hbt i) hw.1)
+  dsimp [y]
+  linarith
 
 end
 
