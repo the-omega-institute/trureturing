@@ -830,6 +830,130 @@ private theorem square_weights {p : ℝ} (hp : 3 ≤ p) :
   · rw [hxs, hfactor]
     dsimp [alpha]
     field_simp
-    <;> ring
+
+private theorem opposite_mix_weights {b u : ℝ} (hb : 1 < b) (hu : u ≤ 1) :
+    let t := (b ^ 2 / (2 * b - 1) - u) / (b ^ 2 - u)
+    0 ≤ t ∧ t ≤ 1 ∧
+      t * ((b ^ 2 - b) / (b * (b - 1))) + (1 - t) * ((u - b) / (b * (b - 1))) =
+        -1 / (2 * b - 1) ∧
+      t * (-b ^ 2 / b ^ 2) + (1 - t) * (-u / b ^ 2) = -1 / (2 * b - 1) := by
+  intro t
+  have hb0 : 0 < b := by linarith
+  have hb1 : 0 < b - 1 := by linarith
+  have hd : 0 < 2 * b - 1 := by linarith
+  have hbelow : u ≤ b ^ 2 / (2 * b - 1) := hu.trans
+    ((le_div_iff₀ hd).2 (by nlinarith [sq_nonneg (b - 1)]))
+  have habove : b ^ 2 / (2 * b - 1) < b ^ 2 := by
+    apply (div_lt_iff₀ hd).2
+    nlinarith [mul_pos (sq_pos_of_pos hb0) hb1]
+  have hgap : 0 < b ^ 2 - u := sub_pos.mpr (hbelow.trans_lt habove)
+  have hbalance : t * b ^ 2 + (1 - t) * u = b ^ 2 / (2 * b - 1) := by
+    calc
+      _ = t * (b ^ 2 - u) + u := by ring
+      _ = _ := by dsimp [t]; rw [div_mul_cancel₀ _ hgap.ne']; ring
+  refine ⟨div_nonneg (sub_nonneg.mpr hbelow) hgap.le,
+    (div_le_one hgap).2 (by linarith), ?_, ?_⟩
+  · calc
+      _ = (t * b ^ 2 + (1 - t) * u - b) / (b * (b - 1)) := by ring
+      _ = _ := by
+        rw [hbalance]
+        have hnum : b ^ 2 / (2 * b - 1) - b = -(b * (b - 1)) / (2 * b - 1) := by
+          apply (eq_div_iff hd.ne').2
+          rw [sub_mul, div_mul_cancel₀ _ hd.ne']
+          ring
+        rw [hnum, div_right_comm, neg_div, div_self (mul_ne_zero hb0.ne' hb1.ne')]
+  · calc
+      _ = -(t * b ^ 2 + (1 - t) * u) / b ^ 2 := by ring
+      _ = _ := by rw [hbalance]; field_simp
+
+private theorem square_opposite_law {p b : ℕ} [Nonempty (Fin p)] (hp : 1 < p)
+    (hb : 2 * b + 1 = p) (ζ : ℂ) (hζ : IsPrimitiveRoot ζ p)
+    (hRe : 5 ≤ p → 0 ≤ ζ.re) :
+    ∃ law : Law (Group b b → ℂ),
+      (∀ a i, ‖law.point a i‖ = 1) ∧
+      (∀ a r, law.point a (.inl r) ^ p = 1) ∧
+      (∀ i j, i ≠ j → law.expect (fun z => z i * conj (z j)) = -1 / ((p : ℂ) - 2)) ∧
+      (∀ i j, law.expect (fun z => z i * z j) = 0) := by
+  have hp0 : p ≠ 0 := by omega
+  have hpodd : Odd p := ⟨b, by omega⟩
+  let L (word : Fin b → ℂ) := uniform (rotated (p := p) ζ (oppositePerm word))
+  have hnorm (word : Fin b → ℂ) (hw : ∀ i, word i ^ p = 1) :
+      ∀ a i, ‖(L word).point a i‖ = 1 := by
+    intro a i
+    change ‖rotated ζ (oppositePerm word) _ i‖ = 1
+    simp only [rotated, norm_mul, root_norm hp0 hζ, one_mul]
+    cases i <;> simp only [oppositePerm, Sum.elim_inl, Sum.elim_inr, norm_neg] <;>
+      exact Complex.norm_eq_one_of_pow_eq_one (hw _) hp0
+  have hpow (word : Fin b → ℂ) (hw : ∀ i, word i ^ p = 1) :
+      ∀ a r, (L word).point a (.inl r) ^ p = 1 := by
+    intro a r
+    change (rotated ζ (oppositePerm word) _ (.inl r)) ^ p = 1
+    simp only [rotated, oppositePerm, Sum.elim_inl, mul_pow, root_pow hζ, hw, mul_one]
+  have hnon (word : Fin b → ℂ) (i j : Group b b) :
+      (L word).expect (fun z => z i * z j) = 0 :=
+    rotated_nonconj hp hpodd hζ _ i j
+  let equalWord : Fin b → ℂ := fun _ => 1
+  have hOne : ∀ i, equalWord i ^ p = 1 := fun _ => one_pow _
+  by_cases hsmall : b = 1
+  · subst b
+    have hp3 : p = 3 := by omega
+    refine ⟨L equalWord, hnorm _ hOne, hpow _ hOne, ?_, hnon _⟩
+    intro i j hij
+    change (uniform (rotated ζ (oppositePerm equalWord))).expect _ = _
+    rw [rotated_conj hp0 hζ]
+    rcases i with i | i <;> rcases j with j | j
+    · exact (hij (congrArg Sum.inl (Subsingleton.elim i j))).elim
+    · norm_num [oppositePerm, equalWord, average_const, hp3]
+    · norm_num [oppositePerm, equalWord, average_const, hp3]
+    · exact (hij (congrArg Sum.inr (Subsingleton.elim i j))).elim
+  have hbN : 1 < b := by omega
+  have hbR : (1 : ℝ) < b := by exact_mod_cast hbN
+  have hbc : (2 : ℂ) * b + 1 = p := by exact_mod_cast hb
+  let word : Fin b → ℂ := spacedWord ζ
+  have hWord (i : Fin b) : word i ^ p = 1 := by
+    change (ζ ^ (2 * i.val)) ^ p = 1
+    rw [← pow_mul, mul_comm (2 * i.val) p, pow_mul, hζ.pow_eq_one, one_pow]
+  have hUnit (w : Fin b → ℂ) (hw : ∀ i, w i ^ p = 1) (i : Fin b) :
+      w i * conj (w i) = 1 := by
+    simp only [Complex.mul_conj', Complex.norm_eq_one_of_pow_eq_one (hw i) hp0,
+      Complex.ofReal_one, one_pow]
+  let S := ∑ a, word a
+  let u := ‖S‖ ^ 2
+  have hS : ‖S‖ ≤ 1 := spacedWord_sum_norm (by omega) hb ζ hζ (hRe (by omega))
+  have hu : u ≤ 1 := by dsimp [u]; nlinarith [norm_nonneg S]
+  let t : ℝ := ((b : ℝ) ^ 2 / (2 * b - 1) - u) / ((b : ℝ) ^ 2 - u)
+  obtain ⟨ht0, ht1, hSame, hCross⟩ := opposite_mix_weights hbR hu
+  change 0 ≤ t at ht0
+  change t ≤ 1 at ht1
+  let law := mix t ht0 ht1 (L equalWord) (L word)
+  refine ⟨law, ?_, ?_, ?_, ?_⟩
+  · exact mix_support (P := fun z => ∀ i, ‖z i‖ = 1) t ht0 ht1
+      (L equalWord) (L word) (hnorm _ hOne) (hnorm _ hWord)
+  · exact mix_support (P := fun z => ∀ r, z (.inl r) ^ p = 1) t ht0 ht1
+      (L equalWord) (L word) (hpow _ hOne) (hpow _ hWord)
+  · intro i j hij
+    have hread (w : Fin b → ℂ) :=
+      rotated_conj hp0 hζ (oppositePerm w) i j
+    change (mix t ht0 ht1 (L equalWord) (L word)).expect _ = _
+    rw [mix_expect, hread equalWord, hread word,
+      opposite_moment equalWord (hUnit _ hOne) hij, opposite_moment word (hUnit _ hWord) hij]
+    have hsum : (∑ a, equalWord a) = (b : ℂ) := by simp [equalWord]
+    have hden : (p : ℂ) - 2 = 2 * b - 1 := by linear_combination -hbc
+    change t * (((b : ℝ) ^ 2 - b) / (b * (b - 1))) +
+      (1 - t) * ((u - b) / (b * (b - 1))) = -1 / (2 * b - 1) at hSame
+    change t * (-(b : ℝ) ^ 2 / (b : ℝ) ^ 2) +
+      (1 - t) * (-u / (b : ℝ) ^ 2) = -1 / (2 * b - 1) at hCross
+    have hsC := congrArg Complex.ofReal hSame
+    have hcC := congrArg Complex.ofReal hCross
+    simp only [u, S] at hsC hcC
+    push_cast at hsC hcC
+    rw [hden, hsum]
+    rcases i with i | i <;> rcases j with j | j
+    all_goals
+      simp only [map_natCast, ← pow_two, Complex.mul_conj']
+      first | exact hsC | exact hcC
+  · intro i j
+    change (mix t ht0 ht1 (L equalWord) (L word)).expect _ = _
+    rw [mix_expect, hnon, hnon, mul_zero, mul_zero, add_zero]
 
 end D5.S3.Quantum.Dynamics.PathUniformMixing.StretchedPhaseLaw
