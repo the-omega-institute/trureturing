@@ -2047,8 +2047,16 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     "For quantum outputs, two weak entangled links and a controlled phase "
                     + "on the middle site give a three-site exact Markov pair. The two-site "
                     + "windows differ at order t³ and the replacer channels at order t². "
-                    + "The exact quantum noise exponent remains open. Request #1936 gives "
-                    + "the proofs and Lean targets.")))),
+                    + "The exact noise exponent for arbitrary mixed pairs remains open. "
+                    + "Request #1936 gives the proofs and Lean targets.")),
+                Paragraph(Text(
+                    "For pure exact Markov states with maximum marginal error ε in half trace "
+                    + "distance, the global half trace distance is at most 9ε^(2/3) in all "
+                    + "dimensions. The weak-link pair attains the exponent. The local errors "
+                    + "control the marginal root fidelities of the component discarded by both "
+                    + "link projections. Product domination and the relative entropy chain rule "
+                    + "bound its amplitude. The result includes different reduced supports. "
+                    + "Request #1937 records the proof.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "

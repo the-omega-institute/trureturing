@@ -334,9 +334,33 @@ $1,t$. Apply a controlled phase to the two middle qubits to obtain
 the second state. Both states have zero CMI. The overlapping
 two-site marginals differ by order $t^3$, and the full states
 differ by order $t^2$. Replacer channels transfer these distances to
-the paired Choi experiment. The sharp general quantum exponent
-remains open between $1/2$ and $2/3$.
+the paired Choi experiment. For arbitrary mixed Markov pairs, the
+sharp exponent remains open between $1/2$ and $2/3$.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1936)
+
+## Sharp stability for pure quantum Markov states
+
+For two pure tripartite states with $I(A:C\mid B)=0$, let $\epsilon$
+be the maximum half trace distance between their $AB$ and $BC$
+marginals. Their global half trace distance is at most
+$\min\{1,9\epsilon^{2/3}\}$. The constant is independent of all three
+dimensions and the bound includes different reduced supports. The
+controlled-phase example attains the exponent whenever
+$\dim A,\dim C\ge2$ and $\dim B\ge4$. When $\dim B\le3$ or either
+outer dimension is one, the sharp exponent is one for every
+nonsingleton pure class.
+
+The Markov condition makes the outer marginal of a pure state a
+product. Purifying that product gives two commuting projections
+onto the links of the first state. The observed trace distances
+bound the second state's components retained by exactly one
+projection and the two marginal root fidelities of the component
+discarded by both. The outer marginal of that last component is
+dominated by a product state times a constant. The relative entropy
+chain rule then bounds its amplitude by order $\epsilon^{2/3}$.
+A separate proof recovers the middle-system coefficient vectors
+from two ordered products of observed marginal blocks.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1937)
 
 ## Verified locator
 
