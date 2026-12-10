@@ -1,4 +1,4 @@
-name: Verify readers on the report pair and compiled judge retirement candidate
+name: Verify readers on the installed dotnet test program retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
