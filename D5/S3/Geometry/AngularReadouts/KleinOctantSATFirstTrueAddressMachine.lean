@@ -18,7 +18,8 @@ private def writerEncoding := (Encoding.fin 5).sum (Encoding.bool.sum rowEncodin
 private def bodyMachine := StackProgram.compile writer writerEncoding
 
 def program := seq writer (StackWords.transfer (k:=8) 1 0)
-def machine := StackProgram.compile program (writerEncoding.sum (Encoding.fin 3))
+def encoding := writerEncoding.sum (Encoding.fin 3)
+def machine := StackProgram.compile program encoding
 
 theorem stack_run (f : SAT.CNF) : let L := (SAT.encode f).length
     ∃ n out, n ≤ 185*(L+1)^2 ∧ StackMachine.runInput machine n (SAT.encode f) = some (true,out)

@@ -82,8 +82,10 @@ private noncomputable def labels : Encoding Label :=
 private def headerEncoding := StackParse.readUnaryEncoding.sum (StackParse.readUnaryEncoding.sum StackParse.readUnaryEncoding)
 private noncomputable def scanEncoding := StackControl.chooseEncoding
   (Encoding.bool.sum (StackControl.chooseEncoding labels Encoding.unit)) (labels.sum Encoding.unit)
-noncomputable def machine := StackProgram.compile program <| StackControl.chooseEncoding (Encoding.fin 2)
+noncomputable def encoding := StackControl.chooseEncoding (Encoding.fin 2)
   (headerEncoding.sum ((Encoding.bool.sum Encoding.bool).sum scanEncoding))
+
+noncomputable def machine := StackProgram.compile program encoding
 
 theorem tape_run (p : Bool) (v : ℕ) (a : Word) (pre : SAT.Clause) (l : SAT.Literal) (tail : Word) :
     let w := query p v pre.length a.length (a ++ (fields pre ++ (SAT.encodeLiteral l ++ tail)))
