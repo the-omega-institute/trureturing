@@ -40,6 +40,14 @@ for name, digest in spec["materials"].items():
 retired = scratch/"historical-frozen-inputs"
 (host/fixture).rename(retired)
 assert not (host/fixture).exists()
+pin = Path("Meta/tools-release.json")
+installed_pin = json.loads((host/pin).read_bytes())
+cached = host/"build/tools-releases"/(installed_pin["sha256"]+".tar.gz")
+assert sha256(cached.read_bytes()).hexdigest() == installed_pin["sha256"]
+# The retired working revision has neither a pin nor its cached archive.
+git(host, "rm", "--", str(pin))
+git(host, "-c", "user.name=fixture", "-c", "user.email=fixture@invalid", "commit", "-qm", "Withdraw the installed Tools pin")
+assert not (host/pin).exists() and not git(host,"ls-files","--",str(pin))
 for file in (host/"build/tools-releases").glob("*.tar.gz"):
     file.unlink()
 archive = candidate/"build/trureturing-tools.tar.gz"
@@ -62,6 +70,7 @@ markers = [b"FROZEN_REFRESH_OK selectors=1",b"pin or declaration inventory does 
            b"MergedForward.json",b"MergedReverse.json",b"LEDGER_ALIGN selectors_considered=1 changed=0 added=1"]
 assert all(marker in log for marker in markers)
 assert not (host/fixture).exists() and not archive.exists()
+assert not list((host/"build/tools-releases").glob("*.tar.gz")) and not (host/pin).exists()
 (out/"measured.json").write_text(json.dumps(dict(source=spec["source"],consumer=spec["consumer"],
-    files=spec["materials"],original=spec["original_job"],withdrawn=missing.name,restored=True,
+    files=spec["materials"],original=spec["original_job"],withdrawn=missing.name,restored=True,withdrawn_pin=installed_pin,
     markers={m.decode():log.count(m) for m in markers},log_sha256=sha256(log).hexdigest()),indent=2))
