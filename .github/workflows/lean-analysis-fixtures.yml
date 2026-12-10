@@ -1,4 +1,4 @@
-name: Run the linked fork contribution command on the retirement candidate
+name: Verify linked on the workflow retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
