@@ -23,6 +23,34 @@ set_option relaxedAutoImplicit false
 open Matrix NormedSpace
 open scoped BigOperators InnerProductSpace RealInnerProductSpace
 
+namespace P6PrefixRoute
+
+/-- Bessel’s inequality bounds the output energy of an orthonormal family by the Gram trace. -/
+private theorem row_energy_ge {ι κ α : Type*} [Fintype ι] [Fintype κ] [Fintype α]
+    [DecidableEq ι] (M : Matrix κ ι ℝ) (e : α → EuclideanSpace ℝ ι)
+    (he : Orthonormal ℝ e) :
+    (∑ i, ‖M.toEuclideanLin (e i)‖ ^ 2) ≤ (M * Mᵀ).trace := by
+  have hrow (i : α) (j : κ) :
+      (M.toEuclideanLin (e i)) j = ⟪e i, WithLp.toLp 2 (M j)⟫_ℝ := by
+    rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
+    rfl
+  simp only [EuclideanSpace.real_norm_sq_eq, hrow]
+  rw [Finset.sum_comm]
+  calc
+    _ ≤ ∑ j : κ, ‖WithLp.toLp 2 (M j)‖ ^ 2 := by
+      refine Finset.sum_le_sum fun j _ => ?_
+      simpa only [Real.norm_eq_abs, sq_abs] using he.sum_inner_products_le
+        (s := Finset.univ) (WithLp.toLp 2 (M j))
+    _ = _ := by
+      rw [Matrix.trace]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [EuclideanSpace.real_norm_sq_eq]
+      simp only [Matrix.diag_apply, Matrix.mul_apply,
+        Matrix.transpose_apply, sq]
+
+end P6PrefixRoute
+
 namespace D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveTailSpectrum
 
 open D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector normalized_gram_density_iff)
@@ -41,20 +69,8 @@ private theorem card_le_trace_mul_transpose_of_unit_outputs
     (M : Matrix κ ι ℝ) (v : α → EuclideanSpace ℝ ι)
     (hv : Orthonormal ℝ v) (hnorm : ∀ i, ‖M.toEuclideanLin (v i)‖ = 1) :
     (Fintype.card α : ℝ) ≤ (M * Mᵀ).trace := by
-  have hrow (i : α) (j : κ) :
-      (M.toEuclideanLin (v i)) j = ⟪v i, WithLp.toLp 2 (M j)⟫_ℝ := by
-    rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
-    rfl
-  calc
-    (Fintype.card α : ℝ) = ∑ i, ‖M.toEuclideanLin (v i)‖ ^ 2 := by simp [hnorm]
-    _ = ∑ j : κ, ∑ i, ‖⟪v i, WithLp.toLp 2 (M j)⟫_ℝ‖ ^ 2 := by
-      simp only [EuclideanSpace.real_norm_sq_eq, hrow, Real.norm_eq_abs, sq_abs]
-      exact Finset.sum_comm
-    _ ≤ ∑ j : κ, ‖WithLp.toLp 2 (M j)‖ ^ 2 :=
-      Finset.sum_le_sum fun j _ => hv.sum_inner_products_le _
-    _ = (M * Mᵀ).trace := by
-      simp only [EuclideanSpace.real_norm_sq_eq]
-      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply, sq]
+  simpa only [hnorm, one_pow, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+    mul_one] using P6PrefixRoute.row_energy_ge M v hv
 
 variable [DecidableEq κ]
 
@@ -489,28 +505,45 @@ private theorem right_subspace (v : Fin 3 → Coord 5) (hv : ∀ i, ‖v i‖ = 
 #print axioms right_subspace
 
 
-private theorem row_energy_ge {ι κ α : Type*} [Fintype ι] [Fintype κ] [Fintype α]
+/-- An orthogonal residual uses at most the trace left after the unit outputs. -/
+private theorem residual_energy_le {ι κ α : Type*} [Fintype ι] [Fintype κ] [Fintype α]
     [DecidableEq ι] (M : Matrix κ ι ℝ) (e : α → EuclideanSpace ℝ ι)
-    (he : Orthonormal ℝ e) :
-    (∑ i, ‖M.toEuclideanLin (e i)‖ ^ 2) ≤ (M * Mᵀ).trace := by
-  have hrow (i : α) (j : κ) :
-      (M.toEuclideanLin (e i)) j = ⟪e i, WithLp.toLp 2 (M j)⟫_ℝ := by
-    rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
-    rfl
-  simp only [EuclideanSpace.real_norm_sq_eq, hrow]
-  rw [Finset.sum_comm]
+    (he : Orthonormal ℝ e) (heM : ∀ i, ‖M.toEuclideanLin (e i)‖ = 1)
+    (f : EuclideanSpace ℝ ι) (hef : ∀ i, ⟪e i, f⟫_ℝ = 0)
+    (ε : ℝ) (htr : (M * Mᵀ).trace ≤ (Fintype.card α : ℝ) + ε) :
+    ‖M.toEuclideanLin f‖ ^ 2 ≤ ε * ‖f‖ ^ 2 := by
+  by_cases hf₀ : f = 0
+  · simp [hf₀]
+  let g := NormedSpace.normalize f
+  have hg : ‖g‖ = 1 := norm_normalize hf₀
+  have heg (i : α) : ⟪e i, g⟫_ℝ = 0 := by
+    simp [g, NormedSpace.normalize, inner_smul_right, hef]
+  let b : α ⊕ Unit → EuclideanSpace ℝ ι := Sum.elim e (fun _ => g)
+  have hb : Orthonormal ℝ b := by
+    refine ⟨fun i => ?_, fun i j hij => ?_⟩
+    · cases i with
+      | inl i => exact he.norm_eq_one i
+      | inr _ => exact hg
+    · cases i with
+      | inl i =>
+        cases j with
+        | inl j => exact he.inner_eq_zero (fun h => hij (congrArg Sum.inl h))
+        | inr _ => exact heg i
+      | inr i =>
+        cases j with
+        | inl j => rw [real_inner_comm]; exact heg j
+        | inr j => exact (hij (congrArg Sum.inr (Subsingleton.elim i j))).elim
+  have hB := row_energy_ge M b hb
+  rw [Fintype.sum_sum_type] at hB
+  simp [b, heM] at hB
+  have hG : ‖M.toEuclideanLin g‖ ^ 2 ≤ ε := by linarith only [hB, htr]
+  have hfg : ‖f‖ • g = f := norm_smul_normalize f
   calc
-    _ ≤ ∑ j : κ, ‖WithLp.toLp 2 (M j)‖ ^ 2 := by
-      refine Finset.sum_le_sum fun j _ => ?_
-      simpa only [Real.norm_eq_abs, sq_abs] using he.sum_inner_products_le
-        (s := Finset.univ) (WithLp.toLp 2 (M j))
-    _ = _ := by
-      rw [Matrix.trace]
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [EuclideanSpace.real_norm_sq_eq]
-      simp only [Matrix.diag_apply, Matrix.mul_apply,
-        Matrix.transpose_apply, sq]
+    ‖M.toEuclideanLin f‖ ^ 2 = ‖f‖ ^ 2 * ‖M.toEuclideanLin g‖ ^ 2 := by
+      nth_rw 1 [← hfg]
+      rw [map_smul, norm_smul, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), mul_pow]
+    _ ≤ ‖f‖ ^ 2 * ε := mul_le_mul_of_nonneg_left hG (sq_nonneg _)
+    _ = _ := mul_comm _ _
 
 open scoped Matrix.Norms.L2Operator in
 /-- The residual direction can use only the trace left after the three unit outputs. -/
@@ -548,41 +581,9 @@ private theorem trace_compression {ι κ : Type*} [Fintype ι] [Fintype κ] [Dec
       _ = ‖M‖ ^ 2 * q := by rw [mul_pow, hp]
       _ ≤ _ := mul_le_mul_of_nonneg_right hop (hp ▸ sq_nonneg _)
   have hfM : ‖M.toEuclideanLin f‖ ≤ Real.sqrt (ε * (1 - q)) := by
-    by_cases hf₀ : f = 0
-    · simp [hf₀]
-    let g := NormedSpace.normalize f
-    have hg : ‖g‖ = 1 := norm_normalize hf₀
-    have heg (i : Fin 3) : ⟪e i, g⟫_ℝ = 0 := by
-      simp [g, NormedSpace.normalize, inner_smul_right, hef]
-    let b : Fin 3 ⊕ Unit → EuclideanSpace ℝ ι := Sum.elim e (fun _ => g)
-    have hb : Orthonormal ℝ b := by
-      refine ⟨fun i => ?_, fun i j hij => ?_⟩
-      · cases i with
-        | inl i => exact he.norm_eq_one i
-        | inr _ => exact hg
-      · cases i with
-        | inl i =>
-          cases j with
-          | inl j => exact he.inner_eq_zero (fun h => hij (congrArg Sum.inl h))
-          | inr _ => exact heg i
-        | inr i =>
-          cases j with
-          | inl j => rw [real_inner_comm]; exact heg j
-          | inr j => exact (hij (congrArg Sum.inr (Subsingleton.elim i j))).elim
-    have hB := (row_energy_ge M b hb).trans htr
-    rw [Fintype.sum_sum_type] at hB
-    simp [b, heM] at hB
-    have hG : ‖M.toEuclideanLin g‖ ^ 2 ≤ ε := by linarith only [hB]
-    have hfg : ‖f‖ • g = f := by
-      rw [show g = ‖f‖⁻¹ • f by rfl, smul_smul,
-        mul_inv_cancel₀ (norm_ne_zero_iff.mpr hf₀), one_smul]
     apply Real.le_sqrt_of_sq_le
-    calc
-      ‖M.toEuclideanLin f‖ ^ 2 = ‖f‖ ^ 2 * ‖M.toEuclideanLin g‖ ^ 2 := by
-        nth_rw 1 [← hfg]
-        rw [map_smul, norm_smul, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), mul_pow]
-      _ ≤ ‖f‖ ^ 2 * ε := mul_le_mul_of_nonneg_left hG (sq_nonneg _)
-      _ = _ := by rw [hf, mul_comm]
+    rw [← hf]
+    exact residual_energy_le M e he heM f hef ε (by simpa using htr)
   calc
     1 = ‖M.toEuclideanLin z‖ := hzM.symm
     _ = ‖M.toEuclideanLin p + M.toEuclideanLin f‖ := by nth_rw 1 [← hzpf]; rw [map_add]
@@ -1092,40 +1093,8 @@ private theorem two_vector_compression_contradiction {ι κ : Type*} [Fintype ι
       _ = ‖M‖ ^ 2 * q := by rw [mul_pow, hp]
       _ ≤ _ := mul_le_mul_of_nonneg_right hop (hp ▸ sq_nonneg _)
   have hfM : ‖M.toEuclideanLin f‖ ^ 2 ≤ ε * (1 - q) := by
-    by_cases hf₀ : f = 0
-    · simp [hf₀, ← hf]
-    let g := NormedSpace.normalize f
-    have hg : ‖g‖ = 1 := norm_normalize hf₀
-    have heg (i : Fin 2) : ⟪e i, g⟫_ℝ = 0 := by
-      simp [g, NormedSpace.normalize, inner_smul_right, hef]
-    let b : Fin 2 ⊕ Unit → EuclideanSpace ℝ ι := Sum.elim e (fun _ => g)
-    have hb : Orthonormal ℝ b := by
-      refine ⟨fun i => ?_, fun i j hij => ?_⟩
-      · cases i with
-        | inl i => exact he.norm_eq_one i
-        | inr _ => exact hg
-      · cases i with
-        | inl i =>
-          cases j with
-          | inl j => exact he.inner_eq_zero (fun h => hij (congrArg Sum.inl h))
-          | inr _ => exact heg i
-        | inr i =>
-          cases j with
-          | inl j => rw [real_inner_comm]; exact heg j
-          | inr j => exact (hij (congrArg Sum.inr (Subsingleton.elim i j))).elim
-    have hB := (row_energy_ge M b hb).trans htr
-    rw [Fintype.sum_sum_type] at hB
-    simp [b, heM] at hB
-    have hG : ‖M.toEuclideanLin g‖ ^ 2 ≤ ε := by linarith only [hB]
-    have hfg : ‖f‖ • g = f := by
-      rw [show g = ‖f‖⁻¹ • f by rfl, smul_smul,
-        mul_inv_cancel₀ (norm_ne_zero_iff.mpr hf₀), one_smul]
-    calc
-      ‖M.toEuclideanLin f‖ ^ 2 = ‖f‖ ^ 2 * ‖M.toEuclideanLin g‖ ^ 2 := by
-        nth_rw 1 [← hfg]
-        rw [map_smul, norm_smul, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), mul_pow]
-      _ ≤ ‖f‖ ^ 2 * ε := mul_le_mul_of_nonneg_left hG (sq_nonneg _)
-      _ = _ := by rw [hf, mul_comm]
+    rw [← hf]
+    exact residual_energy_le M e he heM f hef ε (by simpa using htr)
   have hfM' : ‖M.toEuclideanLin f‖ ^ 2 ≤ (1 - q) / 25 := by
     have hq : 0 ≤ 1 - q := hf ▸ sq_nonneg _
     linarith only [hfM, mul_le_mul_of_nonneg_right hε hq]
