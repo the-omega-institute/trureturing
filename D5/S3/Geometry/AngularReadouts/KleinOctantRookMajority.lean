@@ -14,7 +14,7 @@ variable {n : ℕ} {I : Type*}
 
 def maj (a b c : Bool) := (a && b) || (a && c) || (b && c)
 
-private theorem inherits₂ (P : Bool → Bool → Prop) {a b c d e f : Bool}
+theorem inherits₂ (P : Bool → Bool → Prop) {a b c d e f : Bool}
     (p : P a b) (q : P c d) (r : P e f) : P (maj a c e) (maj b d f) := by
   have hit : ∀ u v w : Bool × Bool,
       let m := (maj u.1 v.1 w.1,maj u.2 v.2 w.2)
