@@ -27,6 +27,17 @@ for filename, digest in spec["files"].items():
 results = {}
 selected=os.environ["INSPECTOR_TEST_SHARD"]
 assert selected in spec["shards"]
+if selected == "judge":
+    import runpy
+    runpy.run_path(str(fixture / "project-package.py"))["install"](host, producer, spec["files"], out)
+if sys.platform == "darwin":
+    import tempfile
+    original = Path(tempfile.gettempdir())
+    physical = original.resolve(strict=True)
+    assert original.samefile(physical)
+    os.environ["TMPDIR"] = str(physical)
+    (out / "temp-directory.json").write_text(json.dumps({"original": str(original), "physical": str(physical)}))
+
 for shard in [selected]:
     folder = out/shard
     folder.mkdir()
