@@ -100,7 +100,7 @@ Lean statement: `D5/S3/Combinatorics/Matroids/PhylogeneticGreedoid/BlockMinors.p
 
 *Commentary.*
 
-The least possible exponent bound of a product is the sum of the individual bounds, and the coefficient at that bound factors.
+The sum of the individual bounds is a lower bound on the exponents of the product. The coefficient at that bound factors and can be zero.
 
 **Theorem 1.8 (Cauchy-Binet with outer restrictions).**
 
@@ -141,3 +141,4 @@ At the sum of the edge scalings and child exponent bounds the coefficient is the
 - Truth anchor: `D5/S3/Combinatorics/Matroids/PhylogeneticGreedoid/BlockMinors.prod_at_or_below`
 - Truth anchor: `D5/S3/Combinatorics/Matroids/PhylogeneticGreedoid/BlockMinors.scaled_block_minor_coeff`
 - Truth anchor: `D5/S3/Combinatorics/Matroids/PhylogeneticGreedoid/BlockMinors.sum_prefix_le_orderEmbedding`
+- Dependency: [D5/S3/Quantum/Schatten/CompoundMatrices](../../../Quantum/Schatten/CompoundMatrices.md)

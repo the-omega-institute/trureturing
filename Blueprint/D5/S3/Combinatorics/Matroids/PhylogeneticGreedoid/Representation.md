@@ -44,13 +44,17 @@ Lean statement: `D5/S3/Combinatorics/Matroids/PhylogeneticGreedoid/Representatio
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Matroids/PhylogeneticGreedoid/Representation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/grinberg-liber-2026-phylogenetic-field-bound` (proved) by `D5/S3/Combinatorics/Matroids/PhylogeneticGreedoid/Representation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"grinberg-liber-2026-phylogenetic-field-bound","declaration_gid":"D5/S3/Combinatorics/Matroids/PhylogeneticGreedoid/Representation.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Grinberg, Darij and Liber, Benjamin (2026). *Positive Greedoids from Concave Phylogenetic Functions*. DOI: [10.48550/arXiv.2612.02365](https://doi.org/10.48550/arXiv.2612.02365). URL: <https://arxiv.org/abs/2612.02365v1>.
 
 *Commentary.*
 
-Let n be the number of selected leaves of a finite rooted tree, possibly zero. Assume discrete concavity on every edge and take weights in an arbitrary totally ordered abelian group. Over every field with at least two to the power n elements, one square matrix has nonzero initial-row minors exactly for the subsets maximizing the original score among subsets of equal cardinality. The empty minor equals one. The proof uses the normalized minors and the score-exponent identity. Infinite fields satisfy the bound automatically. The sharper bound of n remains open here.
+Let n be the number of selected leaves of a finite rooted tree, possibly zero. Assume discrete concavity on every edge and take weights in an arbitrary totally ordered abelian group. Over every field with at least two to the power n elements, one square matrix has nonzero initial-row minors exactly for the subsets maximizing the original score among subsets of equal cardinality. The empty minor equals one. The proof uses the normalized minors and the score-exponent identity. Infinite fields satisfy the bound automatically. Issue #42878 (https://github.com/the-omega-institute/trureturing/issues/42878) tracks a proposed counterexample to the sharper bound of n: a fixed instance with 45 selected leaves over the field of 47 elements.
 
 ## References
 
