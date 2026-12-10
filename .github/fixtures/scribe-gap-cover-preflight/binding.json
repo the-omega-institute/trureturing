@@ -1,0 +1,17 @@
+{
+  "host": "2d8dc96be27f2d23d1b9ce4390902e37ceee891c",
+  "historical": "9f31ed5ee255537b7b1850baddd8e5b680127939",
+  "theories": "09c8d757e653656ade1402a163469f97f895b2de",
+  "theory_current": "09c8d757e653656ade1402a163469f97f895b2de",
+  "script": "b4a94cb6f385822e63661161e9d16926cea62190df744e69077fe86f44b7b52a",
+  "source": "953f98b36387d7a4822b88ed04c47f943e953060",
+  "pin": {
+    "version": "v0.1.1-pr.386.389.g9a1740e55c7f",
+    "sha256": "7fda65c439657664ef55e43139d6eb6b45b32ba44163835692561e184c73b438",
+    "source_sha": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+    "previous_pin": "7ec3c9958fb5663c4f646d1ed9ae7bc42e905683"
+  },
+  "installed_script": "2ee1cd6812d67ec5460106da94d66809d2f7574099f2c5eb25ea697238d35bb4",
+  "consumer_sha": "c1a9e14e66a30c7ab138efee38d5622a977308eb",
+  "consumer_branch": "integration-repository-prior-art-d5f55db26f41"
+}
