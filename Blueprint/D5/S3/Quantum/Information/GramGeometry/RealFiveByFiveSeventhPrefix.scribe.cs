@@ -6,7 +6,7 @@ internal sealed class RealFiveByFiveSeventhPrefixDocument : IScribeDocumentDefin
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Product zeros relate the sixth and seventh spectral prefixes of a flat Gram.",
-        H("The conditional seventh prefix gap"),
+        H("Joint bounds on the sixth and seventh prefixes"),
         Blocks(Describe.Lean(
             DescribeId.Create("real-flat-five-by-five-conditional-seven-prefix"),
             DeclarationHandle.Create(
@@ -25,9 +25,8 @@ internal sealed class RealFiveByFiveSeventhPrefixDocument : IScribeDocumentDefin
                     "according to the overlap of the first two right factors. Its energy in " +
                     "their span is at most three quarters. A tail trace gap follows by " +
                     "bounding the energy of the orthogonal component."))),
-            DescribeRole.Theorem)),
-        H("The sixth prefix bound from two compressions"),
-        Blocks(Describe.Lean(
+            DescribeRole.Theorem),
+        Describe.Lean(
             DescribeId.Create("real-flat-five-by-five-joint-six-prefix"),
             DeclarationHandle.Create(
                 "D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveSeventhPrefix.raw_flat_five_by_five_prefix_six_joint"),
