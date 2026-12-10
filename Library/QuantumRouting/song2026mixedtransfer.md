@@ -13,6 +13,11 @@ strata_touched:
   - D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongClassification
   - D5/S3/Quantum/Dynamics/OrientedRegular/OrientedRegularRealization
   - D5/S3/Quantum/Dynamics/OrientedRegular/OrientedRegularTransfer
+  - D5/S3/Quantum/Dynamics/SongRealization/CosineWeights
+  - D5/S3/Quantum/Dynamics/SongRealization/RationalOrbit
+  - D5/S3/Quantum/Dynamics/SongRealization/IntegralCoordinates
+  - D5/S3/Quantum/Dynamics/SongRealization/WeightedSelection
+  - D5/S3/Quantum/Dynamics/SongRealization/RegularMixedTransfer
 license: citation-only
 triage: anchor
 ---
@@ -51,6 +56,14 @@ at time rt, and every off-target entry has modulus at most 1/r.
 [Lemma 4.1](https://arxiv.org/html/2610.08333v1#S4.Thmtheorem1) ·
 [Theorem 4.2](https://arxiv.org/html/2610.08333v1#S4.Thmtheorem2)
 
+The phase-one existence proof takes the positive zero and first harmonic
+weights from Lemma 5.1 and equation (5.2), builds a rational skew orbit
+as in Lemmas 5.3–5.4, then restricts to the source component and clears
+denominators as in §5.3. The Lean coordinate construction uses an
+isometric embedding with extra coordinates in place of a square
+rational orthogonal extension. The phase-one case of Theorem 1.1
+uses Theorem 4.2 with Cartesian exponent two. [Section 5](https://arxiv.org/html/2610.08333v1#S5) · [Completion of Theorem 1.1](https://arxiv.org/html/2610.08333v1#S5.SS3)
+
 The regular realization uses Song's construction for unweighted oriented
 graphs with ℓ = 2, singleton marked cells and sᵥ = r elsewhere.
 The additional regularity argument establishes a common positive degree
@@ -59,7 +72,9 @@ lift to a common degree with paired equal inclusion rows and opposite
 signed attachments whose contributions cancel, extending Q by zero rows
 to preserve the intertwiner. The resulting regular transfer theorem
 preserves the entire normalized transfer-time set of a source with a
-least positive line return of phase +1, retaining that phase.
+least positive line return of phase +1, retaining that phase. The resulting regular mixed sufficiency theorem
+uses the formalized phase-one oriented existence proof as its input.
+[Lean endpoint](../../D5/S3/Quantum/Dynamics/SongRealization/RegularMixedTransfer.lean)
 
 After Question 4, Song applies Lemma 6.5 and Corollary 6.7 to restrict
 the connected oriented Cayley branch to the cyclic grids with orders

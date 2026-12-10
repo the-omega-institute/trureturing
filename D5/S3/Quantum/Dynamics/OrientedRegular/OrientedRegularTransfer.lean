@@ -143,7 +143,7 @@ private def liftRight : Matrix n n ℂ →+* Matrix (m × n) (m × n) ℂ where
     simpa only [one_mul] using
       (Matrix.mul_kronecker_mul (1 : Matrix m m ℂ) (1 : Matrix m m ℂ) A B)
 
-private theorem exp_kronecker_sum (A : Matrix m m ℂ) (B : Matrix n n ℂ) :
+public theorem exp_kronecker_sum (A : Matrix m m ℂ) (B : Matrix n n ℂ) :
     exp (A ⊗ₖ (1 : Matrix n n ℂ) + (1 : Matrix m m ℂ) ⊗ₖ B) = exp A ⊗ₖ exp B := by
   have hcomm (A : Matrix m m ℂ) (B : Matrix n n ℂ) :
       Commute (A ⊗ₖ (1 : Matrix n n ℂ)) ((1 : Matrix m m ℂ) ⊗ₖ B) := by
@@ -167,7 +167,7 @@ section Dynamics
 
 variable {V W : Type*} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
 
-private theorem exp_intertwines (A : Matrix V V ℂ) (B : Matrix W W ℂ)
+public theorem exp_intertwines (A : Matrix V V ℂ) (B : Matrix W W ℂ)
     (Q : Matrix V W ℂ) (h : A * Q = Q * B) : exp A * Q = Q * exp B := by
   let right : Matrix V V ℂ →+ Matrix V W ℂ :=
     { toFun := (· * Q), map_zero' := Matrix.zero_mul _, map_add' := fun _ _ => Matrix.add_mul _ _ _ }
