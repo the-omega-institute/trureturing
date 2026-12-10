@@ -148,7 +148,7 @@ def checked (T : Table 3) (a : Fin T.vertices → Axis) : Bool :=
   decide (∀ i, a (T.atIndex i 0) ≠ a (T.atIndex i 1) ∧
     a (T.atIndex i 1) ≠ a (T.atIndex i 2) ∧ a (T.atIndex i 2) ≠ a (T.atIndex i 0))
 
-private theorem distinct_iff : ∀ p : Axis → Axis,
+theorem distinct_iff : ∀ p : Axis → Axis,
     (p 0 ≠ p 1 ∧ p 1 ≠ p 2 ∧ p 2 ≠ p 0) ↔ Function.Injective p := by
   unfold Function.Injective
   decide +kernel
