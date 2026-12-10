@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Dynamics/OrientedRegular/OrientedRegularRealization
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Dynamics/OrientedRegular/OrientedRegularRealization
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Cancelling oriented attachments complete signed equitable lifts to regular degree. -/
+
 module
 
 public import Mathlib.Analysis.Complex.Basic
@@ -11,7 +19,7 @@ import Mathlib.Tactic.Ring
 
 /-! Signed equitable lifts with cancelling attachments for oriented graph regularization. -/
 
-namespace D5.S3.Quantum.Dynamics.OrientedRegularRealization
+namespace D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularRealization
 
 open scoped BigOperators Matrix
 attribute [local instance 5] Classical.propDecidable
@@ -743,4 +751,4 @@ public theorem regularLift {V : Type u} [Fintype V] [DecidableEq V]
 
 end
 
-end D5.S3.Quantum.Dynamics.OrientedRegularRealization
+end D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularRealization

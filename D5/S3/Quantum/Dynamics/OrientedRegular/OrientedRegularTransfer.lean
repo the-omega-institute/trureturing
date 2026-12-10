@@ -1,15 +1,40 @@
+/- GID: D5/S3/Quantum/Dynamics/OrientedRegular/OrientedRegularTransfer
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Dynamics/OrientedRegular/OrientedRegularTransfer
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Connected regular oriented realizations preserve complete normalized transfer times. -/
+
 module
 
-import D5.S3.Quantum.Dynamics.OrientedRegularRealization
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularRealization
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Topology.Instances.AddCircle.Defs
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Topology.Instances.AddCircle.Defs
 import Mathlib.Combinatorics.SimpleGraph.Prod
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 
-/-! Regular oriented realizations of complete transfer classes. -/
+/-!
+# Regular oriented realizations of complete transfer classes
 
-namespace D5.S3.Quantum.Dynamics.OrientedRegularTransfer
+For the signed adjacency `A`, Song's Hermitian adjacency is `H = iA`, so the
+walk `exp (-itH)` is `exp (tA)`. The Cartesian square squares the amplitudes
+between the chosen diagonal vertices. The regular lift preserves those entries
+at rescaled times and bounds all other entries in each chosen source column by
+the reciprocal scale. The degree in the original complete class is the common
+diagonal entry of `H²` there.
+
+Song's [Theorem 1.1 (iv) → (ii)](https://arxiv.org/html/2610.08333v1#S1.Thmtheorem1)
+supplies the connected oriented input with return phase `+1`. The regularization
+preserves the entire normalized subset of the circle. The published implication
+(i) → (iv) applies to connected regular mixed graphs by forgetting regularity.
+Together these implications give the regular mixed graph classification in
+[Question 4](https://arxiv.org/html/2610.08333v1#Thmquestion4).
+-/
+
+namespace D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularTransfer
 
 open _root_.Matrix NormedSpace
 open OrientedRegularRealization
@@ -166,9 +191,9 @@ private theorem exp_intertwines (A : Matrix V V ℂ) (B : Matrix W W ℂ)
   change ((Nat.factorial k : ℚ)⁻¹ • A ^ k) * Q = Q * ((Nat.factorial k : ℚ)⁻¹ • B ^ k)
   rw [Matrix.smul_mul, Matrix.mul_smul, power]
 
-private def walk (A : Matrix V V ℂ) (t : ℝ) : Matrix V V ℂ := exp ((t : ℂ) • A)
+@[expose] public def walk (A : Matrix V V ℂ) (t : ℝ) : Matrix V V ℂ := exp ((t : ℂ) • A)
 
-private def Transfers (A : Matrix V V ℂ) (a b : V) (t : ℝ) : Prop :=
+@[expose] public def Transfers (A : Matrix V V ℂ) (a b : V) (t : ℝ) : Prop :=
   ‖walk A t b a‖ = 1
 
 private theorem walk_square (A : Matrix V V ℂ) (t : ℝ) :
@@ -183,14 +208,30 @@ private theorem signed_adjoint {A : Matrix V V ℂ} (hA : IsSigned A) : Aᴴ = -
   ext i j
   rw [Matrix.conjTranspose_apply, real, hA.skew, Matrix.neg_apply]
 
+private theorem walk_transpose_eq_adjoint {A : Matrix V V ℂ} (hA : IsSigned A) (t : ℝ) :
+    (walk A t)ᵀ = (walk A t)ᴴ := by
+  unfold walk
+  rw [← Matrix.exp_transpose, ← Matrix.exp_conjTranspose]
+  congr 1
+  ext i j
+  simp only [Matrix.transpose_apply, Matrix.conjTranspose_apply, Matrix.smul_apply,
+    smul_eq_mul, star_mul, Complex.star_def, Complex.conj_ofReal]
+  rcases hA.entry j i with h | h | h <;> simp [h]
+
 private theorem walk_orthogonal {A : Matrix V V ℂ} (hA : IsSigned A) (t : ℝ) :
-    (walk A t)ᴴ * walk A t = 1 := by
+    (walk A t)ᵀ * walk A t = 1 := by
+  rw [walk_transpose_eq_adjoint hA]
   have adj : (((t : ℂ) • A) : Matrix V V ℂ)ᴴ = -((t : ℂ) • A) := by
     rw [Matrix.conjTranspose_smul, signed_adjoint hA]
     simp
   unfold walk
   rw [← Matrix.exp_conjTranspose, adj, ← Matrix.exp_add_of_commute _ _
     (Commute.refl ((t : ℂ) • A)).neg_left, neg_add_cancel, exp_zero]
+
+private theorem walk_unitary {A : Matrix V V ℂ} (hA : IsSigned A) (t : ℝ) :
+    (walk A t)ᴴ * walk A t = 1 := by
+  rw [← walk_transpose_eq_adjoint hA]
+  exact walk_orthogonal hA t
 
 private theorem column_norm {U : Matrix V V ℂ} (hU : Uᴴ * U = 1) (a : V) :
     ∑ x, ‖U x a‖ ^ 2 = 1 := by
@@ -206,7 +247,7 @@ private theorem walk_entry_norm_le_one {A : Matrix V V ℂ} (hA : IsSigned A)
     (t : ℝ) (a b : V) : ‖walk A t b a‖ ≤ 1 := by
   have h := Finset.single_le_sum (f := fun x => ‖walk A t x a‖ ^ 2)
     (fun x _ => sq_nonneg _) (Finset.mem_univ b)
-  rw [column_norm (walk_orthogonal hA t)] at h
+  rw [column_norm (walk_unitary hA t)] at h
   nlinarith [norm_nonneg (walk A t b a)]
 
 private theorem column_of_transfer {A : Matrix V V ℂ} (hA : IsSigned A)
@@ -215,7 +256,7 @@ private theorem column_of_transfer {A : Matrix V V ℂ} (hA : IsSigned A)
   by_cases hx : x = b
   · simp [hx]
   · rw [ite_eq_right hx, ← norm_eq_zero]
-    have hsum := column_norm (walk_orthogonal hA t) a
+    have hsum := column_norm (walk_unitary hA t) a
     rw [← Finset.sum_erase_add _ _ (Finset.mem_univ b)] at hsum
     change ‖walk A t b a‖ = 1 at h
     rw [h] at hsum
@@ -319,10 +360,10 @@ variable {V : Type u} [Fintype V] [DecidableEq V]
 private def transferClass (A : Matrix V V ℂ) (a : V) : Set V :=
   {b | ∃ t, Transfers A a b t}
 
-private def LeastReturn (A : Matrix V V ℂ) (a : V) (T : ℝ) : Prop :=
+@[expose] public def LeastReturn (A : Matrix V V ℂ) (a : V) (T : ℝ) : Prop :=
   IsLeast {t : ℝ | 0 < t ∧ Transfers A a a t} T
 
-private def normalizedTimes (A : Matrix V V ℂ) (a : V) (T : ℝ) : Set (AddCircle (1 : ℝ)) :=
+@[expose] public def normalizedTimes (A : Matrix V V ℂ) (a : V) (T : ℝ) : Set (AddCircle (1 : ℝ)) :=
   (fun t : ℝ => ((t / T : ℝ) : AddCircle (1 : ℝ))) '' {t | ∃ b, Transfers A a b t}
 
 private theorem degree_moment {A : Matrix V V ℂ} (hA : IsSigned A) (v : V) :
@@ -340,7 +381,7 @@ private theorem transfer_degree {A : Matrix V V ℂ} (hA : IsSigned A)
   have commute : Commute (H ^ 2) U :=
     (((Commute.refl A).smul_left Complex.I).smul_right (t : ℂ)).pow_left 2 |>.exp_right
   have invariant : Uᴴ * (H ^ 2 * U) = H ^ 2 := by
-    rw [commute.eq, ← Matrix.mul_assoc, walk_orthogonal hA t, one_mul]
+    rw [commute.eq, ← Matrix.mul_assoc, walk_unitary hA t, one_mul]
   have column (x : V) : U x a = if x = b then U b a else 0 :=
     column_of_transfer hA h x
   have unitNorm : star (U b a) * U b a = 1 := by
@@ -374,6 +415,13 @@ private theorem transfer_degree {A : Matrix V V ℂ} (hA : IsSigned A)
 private theorem self_mem_transferClass (A : Matrix V V ℂ) (a : V) : a ∈ transferClass A a := by
   exact ⟨0, by simp [Transfers, walk]⟩
 
+private theorem half_period_fails {A : Matrix V V ℂ} {a : V} {T : ℝ}
+    (hT : LeastReturn A a T) : ¬ Transfers A a a (T / 2) := by
+  have ht : 0 < T := hT.1.1
+  intro h
+  have lower := hT.2 (show 0 < T / 2 ∧ Transfers A a a (T / 2) from ⟨by positivity, h⟩)
+  linarith
+
 private theorem degree_pos_of_leastReturn {A : Matrix V V ℂ} (hA : IsSigned A)
     (conn : (support A hA).Connected) {a : V} {T : ℝ} (hT : LeastReturn A a T) :
     0 < degree A a := by
@@ -387,10 +435,7 @@ private theorem degree_pos_of_leastReturn {A : Matrix V V ℂ} (hA : IsSigned A)
   have hzero : A = 0 := by
     ext x y
     rw [← ha x, ← ha y, hA.diag, Matrix.zero_apply]
-  have ht : 0 < T := hT.1.1
-  have impossible : T ≤ T / 2 := hT.2 (show 0 < T / 2 ∧ Transfers A a a (T / 2) from
-    ⟨by positivity, by simp [Transfers, walk, hzero]⟩)
-  linarith
+  exact half_period_fails hT (by simp [Transfers, walk, hzero])
 
 omit [DecidableEq V] in
 private theorem degree_le_card (A : Matrix V V ℂ) (v : V) : degree A v ≤ Fintype.card V := by
@@ -477,16 +522,86 @@ private theorem regularizes_complete_transfer {A : Matrix V V ℂ} (hA : IsSigne
         let p := L.marked (diagonalMark ⟨a, self_mem_transferClass A a⟩)
         LeastReturn L.adjacency p (T / r) ∧
           walk L.adjacency (T / r) p p = 1 ∧
-          normalizedTimes L.adjacency p (T / r) = normalizedTimes A a T := by
+          normalizedTimes L.adjacency p (T / r) = normalizedTimes A a T ∧
+          ∀ t, Transfers L.adjacency p p t ↔ Transfers A a a ((r : ℝ) * t) := by
   have hd := degree_pos_of_leastReturn hA conn hT
   obtain ⟨r, even, hr, bound⟩ := exists_even_scale a hd A
   obtain ⟨L⟩ := square_lift hA conn ⟨a, self_mem_transferClass A a⟩ hd
     (fun b ⟨_, hb⟩ => transfer_degree hA hb) even hr bound
   exact ⟨r, even, hr, L, leastReturn_scaled L (by omega) hT, phase_scaled L (by omega) hphase,
-    normalizedTimes_scaled L hA hr⟩
+    normalizedTimes_scaled L hA hr,
+    marked_transfer_iff L ⟨a, self_mem_transferClass A a⟩ ⟨a, self_mem_transferClass A a⟩⟩
 
 end Times
 
+/-- Song's condition (iv), stated for real representatives of classes modulo one. -/
+@[expose] public def SongAdmissible (Λ : Set (AddCircle (1 : ℝ))) : Prop :=
+  Λ.Finite ∧ 0 ∈ Λ ∧
+    ∀ x y : ℝ, (x : AddCircle (1 : ℝ)) ∈ Λ → (y : AddCircle (1 : ℝ)) ∈ Λ →
+      ∃ q : ℚ, Real.cos (2 * Real.pi * (x - y)) = (q : ℝ)
+
+/-- A connected unweighted oriented graph realizes a set of normalized transfer times
+with return phase `+1`. A least positive return also gives nonstationarity, since
+half that return time fails to return to the source line. -/
+public structure OrientedTimeRealization (Λ : Set (AddCircle (1 : ℝ))) where
+  vertex : Type
+  [finiteVertex : Fintype vertex]
+  [decidableVertex : DecidableEq vertex]
+  adjacency : Matrix vertex vertex ℂ
+  signed : IsSigned adjacency
+  connected : (support adjacency signed).Connected
+  source : vertex
+  period : ℝ
+  leastReturn : LeastReturn adjacency source period
+  phase : walk adjacency period source source = 1
+  times : normalizedTimes adjacency source period = Λ
+
+/-- Every connected oriented realization with phase `+1` has a connected regular
+oriented realization of positive degree at a period divided by an even integer. -/
+public theorem regularize_oriented_time_realization {Λ : Set (AddCircle (1 : ℝ))}
+    (X : OrientedTimeRealization Λ) :
+    ∃ Y : OrientedTimeRealization Λ, ∃ d r : ℕ,
+      letI := Y.finiteVertex
+      letI := Y.decidableVertex
+      letI := X.finiteVertex
+      letI := X.decidableVertex
+      0 < d ∧ Even r ∧ 2 ≤ r ∧ Y.period = X.period / r ∧
+        (support Y.adjacency Y.signed).IsRegularOfDegree d ∧
+        ∀ t, Transfers Y.adjacency Y.source Y.source t ↔
+          Transfers X.adjacency X.source X.source ((r : ℝ) * t) := by
+  let := X.finiteVertex
+  let := X.decidableVertex
+  obtain ⟨r, even, hr, L, least, phase, times, returns⟩ :=
+    regularizes_complete_transfer X.signed X.connected X.leastReturn X.phase
+  let Y : OrientedTimeRealization Λ := {
+    vertex := L.vertex
+    finiteVertex := L.finiteVertex
+    decidableVertex := L.decidableVertex
+    adjacency := L.adjacency
+    signed := L.signed
+    connected := L.connected
+    source := L.marked (diagonalMark ⟨X.source, self_mem_transferClass X.adjacency X.source⟩)
+    period := X.period / r
+    leastReturn := least
+    phase := phase
+    times := times.trans X.times }
+  refine ⟨Y, (2 * degree X.adjacency X.source) * r ^ 2, r, ?_, even, hr, rfl, L.regular, returns⟩
+  have hd := degree_pos_of_leastReturn X.signed X.connected X.leastReturn
+  positivity
+
+/-- The regular oriented sufficiency direction for Song's admissible sets, conditional on
+the connected oriented realization in Theorem 1.1 (iv) → (ii). -/
+public theorem song_regular_oriented_realization {Λ : Set (AddCircle (1 : ℝ))}
+    (song : ∀ Λ : Set (AddCircle (1 : ℝ)), SongAdmissible Λ →
+      Nonempty (OrientedTimeRealization Λ)) (hΛ : SongAdmissible Λ) :
+    ∃ Y : OrientedTimeRealization Λ, ∃ d : ℕ,
+      letI := Y.finiteVertex
+      letI := Y.decidableVertex
+      0 < d ∧ (support Y.adjacency Y.signed).IsRegularOfDegree d := by
+  obtain ⟨X⟩ := song Λ hΛ
+  obtain ⟨Y, d, _, hd, _, _, _, regular, _⟩ := regularize_oriented_time_realization X
+  exact ⟨Y, d, hd, regular⟩
+
 end
 
-end D5.S3.Quantum.Dynamics.OrientedRegularTransfer
+end D5.S3.Quantum.Dynamics.OrientedRegular.OrientedRegularTransfer
