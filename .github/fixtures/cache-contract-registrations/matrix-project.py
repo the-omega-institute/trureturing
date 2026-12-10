@@ -69,6 +69,7 @@ else:
     complete=measure("full")
     assert len(complete["tests"])==data["count"],(name,len(complete["tests"]),complete["exit"])
     if name=="WorktreeContract":expression="DisplayName~test_stale_reuse_is_immediate"
+    elif name=="LeanCacheScript":expression="FullyQualifiedName=StrataLint.LeanCacheScript.Tests.LeanCacheRunScriptTests.AdapterDelegatesWrappedCommandToCanonicalWriterJudgeWithoutExecutingItDirectly"
     elif name=="Lean":expression="DisplayName~source_and_policy_identity"
     else:
         qualified=sorted(test for test,outcome in complete["tests"].values() if outcome=="Passed" and "(" not in test)
