@@ -43,7 +43,10 @@ internal sealed class ThreeBlockRank39ObstructionDocument : IScribeDocumentDefin
             DescribeTheorem("tripleClassesIndependent", "Independence across the blocks",
                 "Choosing one pair in each block gives three independent quotient classes. The three supports are disjoint and their union is a correctable erasure of shape 2 + 2 + 2."),
             DescribeTheorem("rank39Obstruction", "The capped selections cannot be the bases",
-                "Each block has 105 unordered pairs. The incidence theorem in the three-dimensional quotient forces one dependent triple across the blocks. Erasure correction makes every such triple independent. Consequently no 39-row matrix over the field of order 47 has exactly the prescribed independent 39-column selections."))));
+                "Each block has 105 unordered pairs, and the quotient classes for distinct pairs in a block are linearly independent. " +
+                "The incidence theorem in the three-dimensional quotient forces one dependent triple across the blocks. " +
+                "Erasure correction makes every such triple independent. Consequently no 39-row matrix over the field of order 47 " +
+                "has exactly the prescribed independent 39-column selections."))));
 
     private static DocumentBlock DescribeTheorem(string name, string title, string text) =>
         Describe.Lean(DescribeId.Create("three-block-rank39-" + name.Replace("_", "-").ToLowerInvariant()),

@@ -69,13 +69,10 @@ private theorem quotientIndependent {ι : Type} [Fintype ι]
 private theorem incidenceInDimensionThree {V I : Type}
     [AddCommGroup V] [Module K V] [Module.Finite K V] [Fintype I]
     (dim : finrank K V = 3) (card : Fintype.card I = 105) (d : Group → I → V)
-    (hn : ∀ i p, d i p ≠ 0)
     (hp : ∀ i p q, p ≠ q → LinearIndependent K ![d i p, d i q])
     (ht : ∀ p q r, LinearIndependent K ![d 0 p, d 1 q, d 2 r]) : False := by
   let e : V ≃ₗ[K] (Group → K) := LinearEquiv.ofFinrankEq V _ (by simpa using dim)
   have hk : LinearMap.ker e.toLinearMap = ⊥ := LinearMap.ker_eq_bot.mpr e.injective
-  have hn' (i : Group) (p : I) : e (d i p) ≠ 0 := fun h =>
-    hn i p (e.injective (h.trans e.map_zero.symm))
   have hp' (i : Group) (p q : I) (h : p ≠ q) :
       LinearIndependent K ![e (d i p), e (d i q)] := by
     have heq : ![e (d i p), e (d i q)] =
@@ -86,7 +83,7 @@ private theorem incidenceInDimensionThree {V I : Type}
     exact (hp i p q h).map' e.toLinearMap hk
   obtain ⟨p, q, r, h⟩ := ProjectiveIncidenceOverF47.incidence
     (fun p => e (d 0 p)) (fun q => e (d 1 q)) (fun r => e (d 2 r))
-    card card card (hn' 0) (hn' 1) (hn' 2) (hp' 0) (hp' 1) (hp' 2)
+    card card card (hp' 0) (hp' 1) (hp' 2)
   apply h
   have heq : ![e (d 0 p), e (d 1 q), e (d 2 r)] =
       e.toLinearMap ∘ ![d 0 p, d 1 q, d 2 r] := by
@@ -571,14 +568,7 @@ theorem rank39Obstruction (G : Generator) : ¬ SelectionRule G := by
   let d := classDirection (RowSpace G) a ha
   have hp (i : Group) (p q : PairIndex) (h : p ≠ q) : LinearIndependent K ![d i p, d i q] :=
     pairClassesIndependent G hG a ha i h
-  have hne (i : Group) (p : PairIndex) : d i p ≠ 0 := by
-    let p01 : PairIndex := ⟨(0,1), by decide⟩
-    let p02 : PairIndex := ⟨(0,2), by decide⟩
-    by_cases h : p = p01
-    · subst p
-      exact (hp i p01 p02 (by decide)).ne_zero (0 : Fin 2)
-    · exact (hp i p p01 h).ne_zero (0 : Fin 2)
-  apply incidenceInDimensionThree hdim pairCount d hne hp
+  apply incidenceInDimensionThree hdim pairCount d hp
   intro p q r
   have h := tripleClassesIndependent G hG a ha ![p,q,r]
   convert h using 1

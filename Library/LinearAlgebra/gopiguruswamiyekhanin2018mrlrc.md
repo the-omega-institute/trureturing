@@ -31,7 +31,7 @@ For $a+2\le h\le n/r$, Proposition 3.2 states
 $$
 q\ge \left(\frac{n/r}{h-1}-1\right)\binom{r}{a+1}-4.
 $$
-Here the $-4$ is outside the product. For $(n,r,h,a,q)=(45,15,3,1,47)$, both inequalities on $h$ hold with equality and the right-hand side is $97/2$. Since $q$ is integral, the proposition requires $q\ge49$. [Proposition 3.2, equation (6), pp. 8–10](https://arxiv.org/pdf/1710.10322v3#page=8)
+Here the $-4$ is outside the product. For $(n,r,h,a,q)=(45,15,3,1,47)$, both inequalities on $h$ hold with equality and the right-hand side is $97/2$. Since $q$ is integral, the proposition requires $q\ge49$. [Proposition 3.2, equation (6), pp. 8–10](https://arxiv.org/pdf/1710.10322v3#page=9)
 
 ## Correspondence to capped selections
 

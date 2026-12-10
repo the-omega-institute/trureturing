@@ -189,19 +189,27 @@ private lemma dependent_of_annihilation (f : D) (hf : f ≠ 0) (u v w : V)
   rw [ht] at hle
   exact hf (LinearMap.ker_eq_top.mp (top_unique hle))
 
+private theorem nonzero_of_pairwise {ι : Type*} [Fintype ι] (v : ι → V)
+    (hsize : Fintype.card ι = 105)
+    (hind : ∀ i j, i ≠ j → LinearIndependent K ![v i, v j]) (i : ι) :
+    v i ≠ 0 := by
+  let : Nontrivial ι :=
+    Fintype.one_lt_card_iff_nontrivial.mp (by rw [hsize]; decide)
+  obtain ⟨j, hji⟩ := exists_ne i
+  exact (hind i j hji.symm).ne_zero (0 : Fin 2)
+
 theorem incidence (A : I → V) (B : J → V) (C : L → V)
     [Fintype I] [Fintype J] [Fintype L]
     (hA : Fintype.card I = 105) (hB : Fintype.card J = 105) (hC : Fintype.card L = 105)
-    (nA : ∀ i, A i ≠ 0) (nB : ∀ j, B j ≠ 0) (nC : ∀ l, C l ≠ 0)
     (iA : ∀ i j, i ≠ j → LinearIndependent K ![A i,A j])
     (iB : ∀ i j, i ≠ j → LinearIndependent K ![B i,B j])
     (iC : ∀ i j, i ≠ j → LinearIndependent K ![C i,C j]) :
     ∃ i j l, ¬ LinearIndependent K ![A i,B j,C l] := by
   classical
   by_contra! H
-  have a := meeting_bound A hA nA iA
-  have b := meeting_bound B hB nB iB
-  have c := meeting_bound C hC nC iC
+  have a := meeting_bound A hA (nonzero_of_pairwise A hA iA) iA
+  have b := meeting_bound B hB (nonzero_of_pairwise B hB iB) iB
+  have c := meeting_bound C hC (nonzero_of_pairwise C hC iC) iC
   have point (f : D) (hf : f ∈ nonzeroDual) :
       (if ∃ i, f (A i) = 0 then 1 else 0 : ℕ) +
       (if ∃ j, f (B j) = 0 then 1 else 0 : ℕ) +
