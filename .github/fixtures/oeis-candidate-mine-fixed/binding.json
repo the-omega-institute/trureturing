@@ -1,0 +1,104 @@
+{
+  "head": "177863d440e4cc5d990d92df41c5d6d311c10ae8",
+  "base": "929c7885deea3a50fb3211e9e82e4761068a08ac",
+  "command": "mise -C Meta/oeis-mining exec http:trureturing-candidate-mine -- /usr/bin/env -C \"$PWD\" trureturing-prereg-readings mine",
+  "release": {
+    "tag": "oeis-readings-v0.1.0-alpha.2.pr.355",
+    "source": "f0a8223c49c50549e8203044ed9f565846c70e9c",
+    "pr": 355,
+    "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/oeis-readings-v0.1.0-alpha.2.pr.355",
+    "files": {
+      "trureturing-prereg-readings-linux-x86_64.tar.gz": "c1d84a0d87d9b55837b41e103b95e731a53e898caa25d8947180d7c026b0eca0",
+      "trureturing-prereg-readings-macos-aarch64.tar.gz": "4e1524047fc47835b725af7ea54a214d6133ca657b21de0e5d59e2551a44137d",
+      "trureturing-prereg-readings-linux-aarch64.tar.gz": "9029d82fb1113e109bf81b2d6b78662d0498b8939d78fb57dc8277fd0dc892c9"
+    },
+    "binaries": {
+      "trureturing-prereg-readings-linux-x86_64": "89a75e973a1b0786da8d2fc8df56d8577fbdbfef327458d469e82fe3a554fcb9",
+      "trureturing-prereg-readings-macos-aarch64": "8a035cd13a7f4fef03ea417cc87191e43c7460177d87c3d70df46460235afe33",
+      "trureturing-prereg-readings-linux-aarch64": "f2b3cc8594dfc0491e0a4249182e1a55c32e665aae406a87a34e285f22d24d23"
+    },
+    "build": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48653705377",
+    "check": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48653705524",
+    "proof_jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48653705377/job/149535676066",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48653705377/job/149535676508"
+    ],
+    "jobs": [
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48653705377/job/149535676066",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48653705377/job/149535676395",
+      "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/48653705377/job/149535676508"
+    ]
+  },
+  "historical": "1b999d9fda71df7537b62327147496d64a6f66ef",
+  "aggregate_source": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+  "profile": "9a68397266584aedc12d318d179af18c380b3e1da65af84436e401827f9c6cef",
+  "previous_profile": "eb38d722a3b8cafaedd9b2257b320710438a60786b2b3b8809e120e9c40495cc",
+  "history_cases": {
+    "both": {
+      "exit": 0,
+      "rows": [
+        {
+          "a": "A193649",
+          "query": "id:A193649",
+          "conjectures": [
+            "%F A193649 Conjecture: G.f.: -(1+x)*(2*x-1) / ( (x-1)*(4*x^2+x-1) ). - _R. J. Mathar_, Feb 19 2015"
+          ]
+        }
+      ],
+      "stdout_sha256": "1df3cc3607dc1b6f1998d23aac3b1e45a9cb301bf60b61c6bda1c00c71dfedc5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "exclude": {
+      "exit": 0,
+      "rows": [],
+      "stdout_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "duplicate": {
+      "exit": 0,
+      "rows": [
+        {
+          "a": "A193649",
+          "query": "id:A193649",
+          "conjectures": [
+            "%F A193649 Conjecture: G.f.: -(1+x)*(2*x-1) / ( (x-1)*(4*x^2+x-1) ). - _R. J. Mathar_, Feb 19 2015"
+          ]
+        }
+      ],
+      "stdout_sha256": "1df3cc3607dc1b6f1998d23aac3b1e45a9cb301bf60b61c6bda1c00c71dfedc5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "zero": {
+      "exit": 0,
+      "rows": [],
+      "stdout_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "invalid": {
+      "exit": 2,
+      "rows": null,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "520ec3331c7989428bf24eaa47de6c13c79bc79ebcd03f37bf84676d80109eb0"
+    },
+    "all-refused": {
+      "exit": 3,
+      "rows": [],
+      "stdout_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "stderr_sha256": "8c26c8db191114dd9530744b119d8ee1e6a68ba0784d9f5e3ca8041add36e918"
+    },
+    "partial-refused": {
+      "exit": 0,
+      "rows": [
+        {
+          "a": "A193649",
+          "query": "id:A193649",
+          "conjectures": [
+            "%F A193649 Conjecture: G.f.: -(1+x)*(2*x-1) / ( (x-1)*(4*x^2+x-1) ). - _R. J. Mathar_, Feb 19 2015"
+          ]
+        }
+      ],
+      "stdout_sha256": "1df3cc3607dc1b6f1998d23aac3b1e45a9cb301bf60b61c6bda1c00c71dfedc5",
+      "stderr_sha256": "8c26c8db191114dd9530744b119d8ee1e6a68ba0784d9f5e3ca8041add36e918"
+    }
+  }
+}
