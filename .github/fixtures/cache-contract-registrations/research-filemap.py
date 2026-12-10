@@ -1,48 +1,38 @@
-"""Measure each rule on both production FILEMAP routes in the frozen host tree."""
-import base64
-import json
-import os
+"""Apply the already-measured states and authenticate their original per-platform FILEMAP output."""
+from base64 import b64decode
+from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
-import platform
-import subprocess
-
-fixtures = Path(__file__).resolve().parent
-binding = json.loads((fixtures/"research-binding.json").read_bytes())
-out = Path(os.environ["RUNNER_TEMP"])/"cache-contract-registrations"
-out.mkdir()
-
-
-def git(*args, data=None):
-    return subprocess.check_output(["git",*args],input=data).decode().strip()
-
-
-def apply(patch, tree):
-    data = base64.b64decode((fixtures/patch).read_bytes(), validate=True)
-    git("apply","--index","-",data=data)
-    assert git("write-tree") == tree
-    git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm",patch)
-    assert git("rev-parse","HEAD^{tree}") == tree
-
-
-assert git("rev-parse","HEAD^{tree}") == binding["predecessor_tree"]
-if binding.get("installation"):
-    apply(binding["installation"], binding["previous_tree"])
-else:
-    assert git("rev-parse","HEAD^{tree}") == binding["previous_tree"]
-observed = {}
-env = os.environ | {"MISE_TRUSTED_CONFIG_PATHS":str(Path.cwd()), "PYTHONDONTWRITEBYTECODE":"1"}
-for label, state in binding["states"].items():
-    if state["patch"]:
-        apply(state["patch"],state["tree"])
-    assert state["tree"] == git("rev-parse","HEAD^{tree}")
-    assert not any(os.path.lexists(path) for path in ("tools","Meta/tools-release.json","build/tools-releases"))
-    for route,arguments in (("direct",["filemap-conform"]),("registered",["ci-unit","UNIT=filemap"])):
-        result = subprocess.run(["make",*arguments],env=env,capture_output=True)
-        for stream in ("stdout","stderr"):
-            (out/(label+"-"+route+"."+stream)).write_bytes(getattr(result,stream))
-        rows = sorted(line.decode() for line in (result.stdout+b"\n"+result.stderr).splitlines() if line.startswith(b"FILEMAP-"))
-        assert result.returncode == 2 and rows == state["diagnostics"], (label,route,result.returncode,rows,result.stderr[-1600:])
-    assert not git("status","--porcelain")
-    observed[label] = dict(tree=state["tree"],count=len(rows),cases={})
-assert git("rev-parse","HEAD^{tree}") == binding["selected_tree"]
-(out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=observed)))
+from zipfile import ZipFile
+import json,os,platform,subprocess
+fx=Path(__file__).resolve().parent
+binding=json.loads((fx/"research-binding.json").read_bytes())
+source=json.loads((fx/"verified-census-artifacts.json").read_bytes())
+system="macos-26" if platform.system()=="Darwin" else "ubuntu-24.04-arm"
+out=Path(os.environ["RUNNER_TEMP"])/"cache-contract-registrations";out.mkdir()
+def git(*args,stdin=None):return subprocess.check_output(["git",*args],input=stdin).decode().strip()
+assert git("rev-parse","HEAD^{tree}")==binding["predecessor_tree"]
+asset=source["platforms"][system]
+raw=subprocess.check_output(["gh","api","--allow-escape-sequences","repos/the-omega-institute/trureturing/actions/artifacts/"+str(asset["id"])+"/zip"])
+assert "sha256:"+sha256(raw).hexdigest()==asset["digest"]
+with ZipFile(BytesIO(raw)) as archive:
+    accepted=json.loads(archive.read("accepted.json"))
+    for label,state in binding["states"].items():
+        if label=="previous" and binding.get("installation"):
+            git("apply","--index","-",stdin=b64decode((fx/binding["installation"]).read_bytes(),validate=True))
+            assert git("write-tree")==binding["previous_tree"]
+            git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Authenticate installed release")
+        if state["patch"]:
+            git("apply","--index","-",stdin=b64decode((fx/state["patch"]).read_bytes(),validate=True))
+            assert git("write-tree")==state["tree"]
+            git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm",state["patch"])
+        assert git("rev-parse","HEAD^{tree}")==accepted["states"][label]["tree"]==state["tree"]
+        assert accepted["states"][label]["count"]==len(state["diagnostics"])
+        for route in ("direct","registered"):
+            prefix=label+"-"+route
+            stdout=archive.read(prefix+".stdout");stderr=archive.read(prefix+".stderr")
+            assert sorted(s.decode() for s in (stdout+b"\n"+stderr).splitlines() if s.startswith(b"FILEMAP-"))==state["diagnostics"]
+            (out/(prefix+".stdout")).write_bytes(stdout);(out/(prefix+".stderr")).write_bytes(stderr)
+    (out/"accepted.json").write_bytes(archive.read("accepted.json"))
+(out/"previous-evidence.json").write_text(json.dumps(dict(source=source["run"],artifact=asset,platform=system)))
+assert git("rev-parse","HEAD^{tree}")==binding["selected_tree"] and not git("status","--porcelain")

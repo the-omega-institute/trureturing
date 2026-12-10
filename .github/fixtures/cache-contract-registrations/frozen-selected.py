@@ -30,37 +30,6 @@ def clean():
     assert not any(os.path.lexists(host/p) for p in ("tools","Meta/tools-release.json","build/tools-releases"))
 assert git("rev-parse","HEAD^{tree}")==binding["selected_tree"]
 clean()
-# The producer's exact compiled duplicate-theorem probes have no Mathlib imports.
-# Their bytes are generated locally by the frozen producer's actual fixture writer.
-lake=host/"lakefile.toml"
-old_lake=lake.read_bytes()
-added=[]
-try:
-    command("resolve-pinned-packages",["lake","env","true"])
-    package=host/".lake/packages/omegamath"
-    assert subprocess.check_output(["git","-C",package,"rev-parse","HEAD"],text=True).strip()=="c64650600c048fead65474535c97ea3586d63c28"
-    libs={v["name"] for v in tomllib.loads(old_lake.decode())["lean_lib"]}
-    with lake.open("a") as f:
-        for n in ("OmegaChecks",):
-            if n not in libs:f.write(f'\n[[lean_lib]]\nname = "{n}"\nsrcDir = "src"\n')
-    for rel,blob in fixture["sources"].items():
-        path=(package if rel.startswith("src/OmegaMath/") else host)/rel
-        assert not path.exists()
-        path.parent.mkdir(exist_ok=True,parents=True)
-        path.write_text(blob);added.append(path)
-    command("compile-probes",["lake","build",*fixture["modules"]])
-    tool="http:trureturing-frozen-refresh"
-    for i,record in enumerate(fixture["measurements"],1):
-        request=out/f"{i}-request.json"
-        reply=out/f"{i}-response.json"
-        request.write_text(record["request"])
-        command("measure-"+str(i),["mise","--quiet","-C","Meta/frozen-membership","exec",tool,"--",
-                    "/usr/bin/env","-C",str(host),"trureturing-frozen-refresh","measure-dependencies",request,reply])
-        assert digest(reply.read_bytes())==record["response"]
-finally:
-    lake.write_bytes(old_lake)
-    for path in added:path.unlink()
-assert not git("status","--porcelain")
 # The normal aggregate-free Make recipe locates the Reg inventory before it starts.
 command("install-reg-interface",["make","install-reg-interface"])
 state=host/"Golden/Frozen/state"
@@ -101,6 +70,48 @@ with TemporaryDirectory(dir=host.parent) as tmp:
         if state.exists():shutil.rmtree(state)
         saved.rename(state)
 assert not git("status","--porcelain")
-clean()
+# The production shard calls make frozen-refresh before its duplicate theorem checks.
+# That entry stages the released compiled-judge support through its checked-in profile.
+profile=host/"Meta/frozen-refresh-workspace"
+resolved=Path(subprocess.check_output(["mise","--quiet","-C",profile,"which","--tool","http:trureturing-compiled-judge-runtime","trureturing-compiled-judge-runtime"],cwd=host,env=env,text=True).strip()).resolve().parent
+installed={}
+for relative in ("tools/scripts/worktree/lean-cache-run.sh","tools/lean-inspector-reg/lakefile.toml"):
+    installed[relative]=digest((host/relative).read_bytes())
+    assert installed[relative]==digest((resolved/relative).read_bytes())
+for missing in ("Meta/tools-release.json","tools/.release-sha256","tools/scripts/agent/frozen-dependencies.sh","tools/scripts/agent/frozen-refresh.sh"):
+    assert not (host/missing).exists()
+assert not list((host/"build/tools-releases").glob("*.tar.gz"))
+# The producer's exact compiled duplicate-theorem probes have no Mathlib imports.
+# Their bytes are generated locally by the frozen producer's actual fixture writer.
+lake=host/"lakefile.toml"
+old_lake=lake.read_bytes()
+added=[]
+try:
+    command("resolve-pinned-packages",["lake","env","true"])
+    package=host/".lake/packages/omegamath"
+    assert subprocess.check_output(["git","-C",package,"rev-parse","HEAD"],text=True).strip()=="c64650600c048fead65474535c97ea3586d63c28"
+    libs={v["name"] for v in tomllib.loads(old_lake.decode())["lean_lib"]}
+    with lake.open("a") as f:
+        for n in ("OmegaChecks",):
+            if n not in libs:f.write(f'\n[[lean_lib]]\nname = "{n}"\nsrcDir = "src"\n')
+    for rel,blob in fixture["sources"].items():
+        path=(package if rel.startswith("src/OmegaMath/") else host)/rel
+        assert not path.exists()
+        path.parent.mkdir(exist_ok=True,parents=True)
+        path.write_text(blob);added.append(path)
+    command("compile-probes",["lake","build",*fixture["modules"]])
+    tool="http:trureturing-frozen-refresh"
+    for i,record in enumerate(fixture["measurements"],1):
+        request=out/f"{i}-request.json"
+        reply=out/f"{i}-response.json"
+        request.write_text(record["request"])
+        command("measure-"+str(i),["mise","--quiet","-C","Meta/frozen-membership","exec",tool,"--",
+                    "/usr/bin/env","-C",str(host),"trureturing-frozen-refresh","measure-dependencies",request,reply])
+        assert digest(reply.read_bytes())==record["response"]
+finally:
+    lake.write_bytes(old_lake)
+    for path in added:path.unlink()
+assert not git("status","--porcelain")
+(out/"runtime-support.json").write_text(json.dumps(installed,indent=2))
 (out/"receipt.json").write_text(json.dumps(dict(tree=binding["selected_tree"],cases=measurements,
         source=fixture["producer"],measurements=[i["response"] for i in fixture["measurements"]]),indent=2)+"\n")
