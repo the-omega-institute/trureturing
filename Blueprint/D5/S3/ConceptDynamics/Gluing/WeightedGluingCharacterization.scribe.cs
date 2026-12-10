@@ -25,16 +25,28 @@ internal sealed class WeightedGluingCharacterizationDocument : IScribeDocumentDe
             Describe.Lean(DescribeId.Create("weighted-gluing-four-way"),
                 DeclarationHandle.Create(Module + "weighted_gluing_four_way"),
                 H("Four equivalent global properties"),
-                StatementSource.FromAuthor(Disp(All("K", V("AddCommMonoid"), All("hc", Call("Conical", V("K")), Call("FourWayEquivalence", V("K")))))),
+                StatementSource.FromAuthor(Disp(FourWay())),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("For every additive commutative monoid K with conicality, the theorem gives Transportation(K) if and only if OverlapGluing(K), OverlapGluing(K) if and only if RunningIntersectionGluing(K), and RunningIntersectionGluing(K) if and only if PathGluing(K). Transportation quantifies over all positive finite dimensions and every balanced pair of vectors with zero coordinates allowed. OverlapGluing quantifies over all attribute types, dependent domains, scopes and finitely supported tables, with equality of full overlap marginals. RunningIntersectionGluing quantifies over every finite ordered family satisfying the list property and every pairwise jointly extendible family of tables, concluding existence of one joint with all local marginals. PathGluing is the literal AB, BC, CD path on four distinct attributes, with arbitrary dependent domains and pairwise joint existence. Transportation gives binary refinement, the original finite-fiber construction gives overlap gluing, finite induction gives the global property, and the independent tagged converse closes the cycle. Empty supports, domains, scopes and families are included. K need not be nontrivial, and the scopes need not be finite. The mathematics is the cited Theorem 3, including these explicit boundary cases; no uniqueness or normalized-probability assumption is imposed."))),
                 DescribeRole.Theorem)
         )));
+
+    private static Formula FourWay()
+    {
+        var k = V("K");
+        var t = Call("Transportation", k);
+        var o = Call("OverlapGluing", k);
+        var r = Call("RunningIntersectionGluing", k);
+        var p = Call("PathGluing", k);
+        Formula Iff(Formula x, Formula y) => new Formula.Logic(x, FormulaLogicOperator.Iff, y);
+        Formula And(Formula x, Formula y) => new Formula.Logic(x, FormulaLogicOperator.And, y);
+        return All("K", V("Type"), Imp(Call("AddCommMonoid", k),
+            Imp(Call("Conical", k), And(Iff(t, o), And(Iff(o, r), Iff(r, p))))));
+    }
 
     private static Formula V(string name) => F.Id(name);
     private static Formula Call(string name, params Formula[] args) => new Formula.Apply(V(name), [.. args]);
     private static Formula All(string name, Formula type, Formula body) =>
         new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
     private static Formula Imp(Formula p, Formula q) => new Formula.Logic(p, FormulaLogicOperator.Implies, q);
-    private static Formula Eq(Formula p, Formula q) => new Formula.Relation(p, FormulaRelationOperator.Equal, q);
 }

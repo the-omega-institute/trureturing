@@ -3,6 +3,7 @@ bibkey: atserias2023monoids
 authors: Albert Atserias and Phokion G. Kolaitis
 year: 2023
 title: "Consistency of Relations over Monoids"
+doi: 10.48550/arXiv.2312.02023
 url: https://arxiv.org/abs/2312.02023v1
 claim: "Theorem 3 equates transportation, full-overlap gluing, running-intersection local-to-global consistency, and the three-edge path test for positive commutative monoids."
 strata_touched:

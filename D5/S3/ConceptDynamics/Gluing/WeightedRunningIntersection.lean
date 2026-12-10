@@ -113,14 +113,15 @@ private theorem table_fiber_sum {X Z : Set Var} (hXZ : Z ⊆ X)
       marginal Value hXZ R z := by
   classical
   rw [marginal, Finsupp.mapDomain_apply, Finsupp.sum]
-  rw [Finset.sum_coe_sort (s := R.support) (f := fun a => if restrictAssignment Value hXZ a = z then R a else 0)]
+  rw [Finset.sum_coe_sort (s := R.support)
+    (f := fun a => if restrictAssignment Value hXZ a = z then R a else 0)]
   apply Finset.sum_congr rfl
   intro a _
   simp [Finsupp.single_apply]
 
 /-- The original finite-fiber transport matrix is assembled into one joint table. -/
 theorem overlap_gluing (hc : Conical K) (hr : BinaryRefinement K) :
-    OverlapGluing.{u,v,k} K := by
+    OverlapGluing.{u, v, k} K := by
   classical
   intro Var Value X Y R S hRS
   let f : ↥R.support → Assignment Value (X ∩ Y) :=
@@ -154,18 +155,22 @@ theorem overlap_gluing (hc : Conical K) (hr : BinaryRefinement K) :
     simp only [left]
     have hs (a : ↥R.support) : (∑ b, Finsupp.single a.val (m a b)) =
         Finsupp.single a.val (R a.val) := by
-      exact (map_sum (Finsupp.singleAddHom a.val) (fun b => m a b) Finset.univ).symm.trans (congrArg _ (hmrow a))
+      exact (map_sum (Finsupp.singleAddHom a.val) (fun b => m a b) Finset.univ).symm.trans
+        (congrArg _ (hmrow a))
     simp only [hs]
-    exact (Finset.sum_coe_sort (s := R.support) (f := fun a => Finsupp.single a (R a))).trans R.sum_single
+    exact (Finset.sum_coe_sort (s := R.support)
+      (f := fun a => Finsupp.single a (R a))).trans R.sum_single
   · simp only [marginal, Finsupp.mapDomain_finsetSum]
     change (∑ a, ∑ b, marginal Value Set.subset_union_right (term a b)) = S
     simp only [right]
     rw [Finset.sum_comm]
     have hs (b : ↥S.support) : (∑ a, Finsupp.single b.val (m a b)) =
         Finsupp.single b.val (S b.val) := by
-      exact (map_sum (Finsupp.singleAddHom b.val) (fun a => m a b) Finset.univ).symm.trans (congrArg _ (hmcol b))
+      exact (map_sum (Finsupp.singleAddHom b.val) (fun a => m a b) Finset.univ).symm.trans
+        (congrArg _ (hmcol b))
     simp only [hs]
-    exact (Finset.sum_coe_sort (s := S.support) (f := fun b => Finsupp.single b (S b))).trans S.sum_single
+    exact (Finset.sum_coe_sort (s := S.support)
+      (f := fun b => Finsupp.single b (S b))).trans S.sum_single
 
 /-- The union of the scopes in a finite ordered family. -/
 def scopeUnion {n : ℕ} (S : Fin n → Set Var) : Set Var := {x | ∃ i, x ∈ S i}
@@ -202,8 +207,8 @@ private theorem Joint.common {X Y Z : Set Var} {R : Table Value (K := K) X}
   simpa only [marginal_comp] using he
 
 /-- Simultaneous finite construction: the final joint retains every local marginal. -/
-theorem running_intersection_gluing (hg : OverlapGluing.{u,v,k} K) :
-    RunningIntersectionGluing.{u,v,k} K := by
+theorem running_intersection_gluing (hg : OverlapGluing.{u, v, k} K) :
+    RunningIntersectionGluing.{u, v, k} K := by
   intro Var Value n
   induction n with
   | zero =>
@@ -248,7 +253,8 @@ theorem running_intersection_gluing (hg : OverlapGluing.{u,v,k} K) :
           intro x hx
           obtain ⟨i, hi⟩ := hx.1
           exact hsep x hx.2 ⟨i.castSucc, i.isLt, hi⟩
-        have hpj : marginal Value (X := S j) (Y := U) (fun _ hx => ⟨j', hx⟩) P = R j := hP j' (fun _ hx => ⟨j', hx⟩)
+        have hpj : marginal Value (X := S j) (Y := U) (fun _ hx => ⟨j', hx⟩) P =
+            R j := hP j' (fun _ hx => ⟨j', hx⟩)
         have hover : marginal Value Set.inter_subset_left P =
             marginal Value Set.inter_subset_right (R (Fin.last n)) := by
           calc
