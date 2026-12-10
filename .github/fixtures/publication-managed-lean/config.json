@@ -1,0 +1,13 @@
+{
+  "lane": "fixed",
+  "base": "42e398d4fd49fda37122000b5da46929aade9d89",
+  "head": "7634d0c4680c188fe3dfcf38550da791b3f9e1ac",
+  "rollback": "ee46959a2fb03ea4e10f4bce112582d805f59ef5",
+  "restored": "4550b692980dd81240b77477058e2b841ba4a416",
+  "destination": "integration-publication-verification-keys-9421942dbd",
+  "private": false,
+  "version": "0.1.0-beta.3.pr.220",
+  "adoption_ref": "feature/publication-managed-lean-fixed-7634d0c4680c",
+  "replay_ref": "feature/publication-managed-lean-replay-fixed-7634d0c4680c",
+  "production_ref": "integration-ci-publication-managed-lean-fixed-7634d0c4680c-tests"
+}
