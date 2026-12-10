@@ -60,10 +60,10 @@ inductive Op where
   | write (j : Fin 3)
   | bump (j : Fin 3)
 
-private def act : Op → Nums × Word → Nums × Word
+def act : Op → Nums × Word → Nums × Word
   | .write j,(c,out) => (c,(SAT.writeNat (c j)).reverse++out)
   | .bump j,(c,out) => (Function.update c j (c j+1),out)
-private def cost : Op → Nums → ℕ
+def cost : Op → Nums → ℕ
   | .write j,c => 5*c j+6
   | .bump _,_ => 2
 private def labels : Op → Type
@@ -97,18 +97,18 @@ private theorem act_run (a : Op) (c : Nums) (left : ℕ) (out : Word) (r : Regis
 private def Labels : List Op → Type
   | [] => Unit
   | a::xs => labels a ⊕ Labels xs
-private def chain : (ops : List Op) → Program 8 (Labels ops)
+def chain : (ops : List Op) → Program 8 (Labels ops)
   | [] => ⟨(),fun _ => .halt true⟩
   | a::xs => seq (inst a) (chain xs)
-private def chainEncoding : (ops : List Op) → Encoding (Labels ops)
+def chainEncoding : (ops : List Op) → Encoding (Labels ops)
   | [] => Encoding.unit
   | .write _::xs => fieldEncoding.sum (chainEncoding xs)
   | .bump _::xs => Encoding.bool.sum (chainEncoding xs)
 
-private def execCost : List Op → Nums × Word → ℕ
+def execCost : List Op → Nums × Word → ℕ
   | [],_ => 1
   | cmd::rest,s => cost cmd s.1+execCost rest (act cmd s)
-private theorem chain_run (ops : List Op) (s : Nums × Word) (n : ℕ) (r : Registers 8) :
+theorem chain_run (ops : List Op) (s : Nums × Word) (n : ℕ) (r : Registers 8) :
     Exec (chain ops) (chain ops).start (bank s.1 n s.2 r) (execCost ops s)
       (true,bank (ops.foldl (fun v cmd => act cmd v) s).1 n (ops.foldl (fun v cmd => act cmd v) s).2 r) := by
   induction ops generalizing s with

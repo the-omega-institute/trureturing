@@ -7,6 +7,7 @@
    digest: A total SAT-to-colouring word function serializes the exact edge list into the previous reduction's binary source language, with explicit output length bounds. -/
 import D5.S3.Geometry.AngularReadouts.KleinOctantSATFormulaColorGraph
 import D5.S3.Geometry.AngularReadouts.KleinOctantSATAxisGraphTransducer
+import D5.S3.Geometry.AngularReadouts.KleinOctantListCodec
 
 namespace D5.S3.Geometry.AngularReadouts.KleinOctantSATFormulaGraphWords
 open Complexity KleinOctantSATClauseColorChain KleinOctantSATFormulaColorGraph
@@ -63,52 +64,8 @@ def compileFormula (f : SAT.CNF) :=
 theorem formula_iff (f : SAT.CNF) : Source (compileFormula f) ↔ SAT.Satisfiable f :=
   (source_serialize _ _ (graph_fits _ _ (encoded_range f))).trans (graph_correct _ _ (encoded_range f))
 
-private theorem read_values {A : Type} (parseOne : SAT.Parser A) (put : A → Word)
-    (inv : ∀ w a t, parseOne w=some (a,t) → w=put a++t) (n : ℕ) (w t : Word) (xs : List A)
-    (ok : SAT.readMany parseOne n w=some (xs,t)) : n=xs.length ∧ w=SAT.writeValues put xs++t := by
-  induction n generalizing w xs with
-  | zero =>
-    cases ok
-    simp [SAT.writeValues]
-  | succ n ih =>
-    obtain ⟨⟨a,s⟩,h₁,h⟩ := Option.bind_eq_some_iff.mp ok
-    obtain ⟨⟨ys,u⟩,h₂,h⟩ := Option.bind_eq_some_iff.mp h
-    cases h
-    obtain ⟨num,word⟩ := ih s ys h₂
-    simp [SAT.writeValues,inv w a s h₁,word,num]
-
-private theorem read_list {A : Type} (one : SAT.Parser A) (put : A → Word)
-    (inv : ∀ w a t, one w=some (a,t) → w=put a++t) (w : Word) (xs : List A) (t : Word)
-    (h : SAT.readList one w=some (xs,t)) : w=SAT.writeList put xs++t := by
-  obtain ⟨⟨n,s⟩,h₁,h₂⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨rfl,body⟩ := read_values one put inv n s t xs h₂
-  simp [SAT.writeList,SAT.readNat_eq_some h₁,body]
-
-private theorem read_literal (w : Word) (l : SAT.Literal) (t : Word) (h : SAT.readLiteral w=some (l,t)) :
-    w=SAT.encodeLiteral l++t := by
-  cases w with
-  | nil => contradiction
-  | cons b w =>
-    obtain ⟨⟨n,s⟩,hn,eq⟩ := Option.bind_eq_some_iff.mp h
-    cases eq
-    simp [SAT.encodeLiteral,SAT.readNat_eq_some hn]
-
-theorem decode_iff (w : Word) (f : SAT.CNF) : SAT.decode w=some f ↔ w=SAT.encode f := by
-  constructor
-  · intro h
-    unfold SAT.decode at h
-    cases hp : SAT.readCNF w with
-    | none => simp [hp] at h
-    | some p =>
-      obtain ⟨g,t⟩ := p
-      cases t with
-      | cons b t => simp [hp] at h
-      | nil =>
-        simp only [hp,Option.some.injEq] at h
-        subst g
-        have := read_list _ _ (read_list _ _ read_literal) w f [] hp
-        simpa [SAT.encode,SAT.encodeClause] using this
-  · rintro rfl; exact SAT.decode_encode f
+theorem decode_iff (w : Word) (f : SAT.CNF) : SAT.decode w=some f ↔ w=SAT.encode f :=
+  KleinOctantListCodec.decode_iff
 
 /-- Ill-formed SAT files are sent to the empty word, which cannot be a graph file. -/
 def reduce (w : Word) := (SAT.decode w).elim [] compileFormula

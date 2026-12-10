@@ -6,6 +6,7 @@
    utility: none
    digest: Compile arbitrary signed literal-list CNFs into numbered graph edges, with shared variable pairs and private disjoint clause chains. -/
 import D5.S3.Geometry.AngularReadouts.KleinOctantSATClauseColorChain
+import D5.S3.Geometry.AngularReadouts.KleinOctantLiteralListReduction
 import D5.S0.Computability.BinaryMachine.SATBounds
 
 namespace D5.S3.Geometry.AngularReadouts.KleinOctantSATFormulaColorGraph
@@ -29,25 +30,8 @@ def vertices (V : ℕ) (f : CNF) := pos V+3*occurrences f
 
 def InRange (V : ℕ) (f : CNF) := ∀ c∈f, ∀ l∈c, l.var<V
 
-private theorem literal_bound (c : Clause) (l : Literal) (hl : l∈c) : l.var<(encodeClause c).length := by
-  induction c with
-  | nil => simp at hl
-  | cons x xs ih =>
-    rw [Complexity.SATBounds.encodeClause_cons_length]
-    rcases List.mem_cons.mp hl with rfl | h
-    · omega
-    · have := ih h; omega
-
-theorem encoded_range (f : CNF) : InRange (encode f).length f := by
-  intro c hc l hl
-  have lit := literal_bound c l hl
-  induction f with
-  | nil => simp at hc
-  | cons d f ih =>
-    rw [Complexity.SATBounds.encode_cons_length]
-    rcases List.mem_cons.mp hc with rfl | h
-    · omega
-    · have := ih h; omega
+theorem encoded_range (f : CNF) : InRange (encode f).length f :=
+  fun _ hc _ hl => KleinOctantLiteralListReduction.index_lt hc hl
 
 private theorem low_site {V : ℕ} {l : Literal} (h : l.var<V) : site l<pos V := by
   unfold site neg pos; split <;> omega
