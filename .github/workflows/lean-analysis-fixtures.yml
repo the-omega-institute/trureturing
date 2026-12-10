@@ -1,4 +1,4 @@
-name: Verify linked on the prime slab search operator retirement candidate
+name: Verify linked on the prime slab search self-test registration retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
