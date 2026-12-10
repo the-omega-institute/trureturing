@@ -169,7 +169,7 @@ noncomputable def endpoint (γ q t p x : ℝ) : ℝ :=
 noncomputable def outer (t : ℝ) : ℝ := (1 + Real.sqrt (1 - t)) / 2
 noncomputable def anchor (t : ℝ) : ℝ := outer t - t / 4
 
-private theorem slice_eq {γ q t p x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+theorem slice_eq {γ q t p x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hp : p ∈ Icc (0 : ℝ) 1) (hq : 0 ≤ q) (hγ : 0 ≤ γ) (hx : x ∈ Ioo (0 : ℝ) 1) :
     endpoint γ q t p x =
       8 * (γ * outer t - q * p * anchor t) +
