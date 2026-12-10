@@ -54,7 +54,7 @@ Lean statement: `D5/S3/Combinatorics/Matroids/PhylogeneticGreedoid/Representatio
 
 *Commentary.*
 
-Let n be the number of selected leaves of a finite rooted tree, possibly zero. Assume discrete concavity on every edge and take weights in an arbitrary totally ordered abelian group. Over every field with at least two to the power n elements, one square matrix has nonzero initial-row minors exactly for the subsets maximizing the original score among subsets of equal cardinality. The empty minor equals one. The proof uses the normalized minors and the score-exponent identity. Infinite fields satisfy the bound automatically. Issue #42878 (https://github.com/the-omega-institute/trureturing/issues/42878) tracks a proposed counterexample to the sharper bound of n: a fixed instance with 45 selected leaves over the field of 47 elements.
+Let n be the number of selected leaves of a finite rooted tree, possibly zero. Assume discrete concavity on every edge and take weights in an arbitrary totally ordered abelian group. Over every field with at least two to the power n elements, one square matrix has nonzero initial-row minors exactly for the subsets maximizing the original score among subsets of equal cardinality. The empty minor equals one. The proof uses the normalized minors and the score-exponent identity. Infinite fields satisfy the bound automatically.
 
 ## References
 
