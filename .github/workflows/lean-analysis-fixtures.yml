@@ -1,4 +1,4 @@
-name: Retire the aggregate text rule after reading all four historical inputs
+name: Withdraw the two toolchain registrations and the Scribe scope script
 on: workflow_dispatch
 permissions:
   actions: read
@@ -23,17 +23,6 @@ jobs:
           ref: 495ffc218393d05af784b2f64b007449fa79b0a9
           fetch-depth: 3
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: the-omega-institute/trureturing-source-theories
-          ref: 63d0cba01302b75917498e76372e5b48fd110bb0
-          path: source-volume
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /Makefile
-            /README.md
-            /Meta/erdos699-prime-gap/
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
@@ -58,13 +47,13 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Read all historical brief texts and exercise the source-volume sieve
+      - name: Exercise the toolchain and Scribe workflow inputs
         working-directory: subject
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/brief-input-controls.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/workflow-tool-controls.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
