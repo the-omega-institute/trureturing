@@ -33,6 +33,18 @@ internal sealed class RealFiveByFiveLeadingSpectrumDocument : IScribeDocumentDef
                     "The singular contraction has squared Frobenius norm at most four."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("contracting-slice-covariance-trace"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveLeadingSpectrum.contraction_slice_covariance_trace_le"),
+                H("Contracting slices give a covariance trace bound"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "If every unit direction gives a contracting five-by-five slice, the largest " +
+                    "covariance eigenvalue is at most five and all others are at most four. " +
+                    "In dimension m at least two, the trace is therefore at most 4m + 1. " +
+                    "The rectangular Gram bound applies this estimate after output compression."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("fifth-covariance-eigenvalue"),
                 DeclarationHandle.Create(
                     "D5/S3/Quantum/Information/GramGeometry/RealFiveByFiveLeadingSpectrum.fifth_eigenvalue_bound"),

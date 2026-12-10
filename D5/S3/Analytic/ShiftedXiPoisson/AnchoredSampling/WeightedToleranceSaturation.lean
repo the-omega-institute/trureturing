@@ -94,7 +94,7 @@ private theorem transformed_slice_convex {γ q t p : ℝ} (ht : t ∈ Ioc (0 : �
   simp only [smul_eq_mul]
   ring
 
-private theorem transformed_slice_deriv {γ q t p a : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+theorem transformed_slice_deriv {γ q t p a : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hp : p ∈ Icc (0 : ℝ) 1) (hq : 0 ≤ q) (hγ : 0 ≤ γ)
     (ha : a ∈ Ioo 0 (depth t 1)) :
     HasDerivAt (transformedSlice γ q t p)
@@ -395,7 +395,7 @@ private theorem critical_coordinate {v : ℝ} (hv : 0 < v) (hv₂ : v ^ 2 ≤ 1 
   unfold critical
   rw [hs, show (1 - (1 - 2 * v ^ 2)) / 2 = v ^ 2 by ring, Real.sqrt_sq hv.le]
 
-private theorem critical_derivative_formula {γ η v : ℝ} (hv : v ∈ Ioc (0 : ℝ) (5 / 7))
+theorem critical_derivative_formula {γ η v : ℝ} (hv : v ∈ Ioc (0 : ℝ) (5 / 7))
     (hv₂ : v ^ 2 ≤ 1 / 2) :
     let t := scaleFromCritical v
     let x := critical t
@@ -449,7 +449,7 @@ private theorem criticalParameter_mem {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
   have h := critical_parameter ht
   exact ⟨h.1, (Real.le_sqrt h.1.le (by norm_num)).2 h.2.1⟩
 
-private theorem critical_mem {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
+theorem critical_mem {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
     critical t ∈ Ioo (0 : ℝ) 1 := by
   have hv := (criticalParameter_mem ht).1
   have hd : 0 < 1 + criticalParameter t := by positivity

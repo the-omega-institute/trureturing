@@ -272,3 +272,118 @@ Tachikawa and Zheng.
 [Original question](https://arxiv.org/html/2612.02581v1#S8) ·
 [Ising fermionization](https://arxiv.org/html/1902.05550#S2.SS4) ·
 [Ramond zero modes](https://arxiv.org/html/2103.00746#S3.SS2)
+
+## Real charges and the Ising near-full crossover
+
+The near-full Gamma limit holds for every nonzero real charge (b)
+in the level-one chiral current experiment. For a fixed charge difference,
+let (R_x) be the vacuum, (S_x) the shifted state, and (x) the interval
+fraction. If (x	o 1), (t	o 0), and ((1-x)log(1/t)	o a), then
+[
+rac{D_A(R_xVert(1-t)R_x+tS_x)}{t}
+longrightarrow Pr{Gamma(b^2,1)>a}.
+]
+The same limit holds for the optimized testing divergence at each threshold
+(u/t) with fixed (u>0), and a binary measurement achieves the entropy
+limit. For independent currents the shape is the sum of the squared
+charge differences. A finite mixture of fixed shifted alternatives
+averages the corresponding tails.
+
+In the interval coordinate where vacuum modular flow is translation, the
+current is thermal at inverse temperature (2pi). The charge shift has
+displacement density
+(b^2[sinh(pi x k)/sinh(pi k)]^2/k) at frequency (k>0).
+At fixed positive frequency cutoffs the relative modular distribution
+follows from the Weyl expectation of the displaced vacuum. Increasing
+the frequency bands gives the full Petz moment. The substitution
+(s=z(1-x)) in that moment yields the limiting Laplace transform
+((1+z)^{-b^2}). A pair of testing bounds at logarithmically shifted
+thresholds turns this spectral limit into the operational tail. The
+lower bound uses the von Neumann version of Ke Li's lemma. The upper
+bound uses Cauchy–Schwarz and the relative Tomita identity.
+
+For the Ising vacuum and spin primary, the spin-flip expectation and
+then the constant Dirac gauge expectation preserve both states.
+After folding, the gauge fixed-point algebra is the level-one current
+net and the Ramond half shift has charge magnitude (1/2). Thus the
+full connected Ising interval has Gamma shape (1/4), in either source
+orientation. The geometric scale and test concern a single interval.
+[Pautrat–Wang, Theorem 1](https://arxiv.org/html/2010.02177v3#Thmdefi1) ·
+[Bischoff–Tanimoto, Proposition 3.8](https://arxiv.org/html/1111.1671v3#S3.Thmtheorem8)
+
+## The parabolic limit for conformal primary states
+
+Let the vacuum and a primary vector of total dimension (Delta>0)
+belong to the same vacuum Hilbert space of a Haag-dual conformal net.
+Assume geometric vacuum modular flow and scalar intersection of the
+shrinking complementary algebras. Strong additivity and irreducibility
+give the latter condition. As (x	o1), the rescaled vacuum modular
+generator converges in its unitary group to the positive parabolic
+generator. Its spectral law in the primary is (Gamma(2Delta,1)).
+Thus for (t	o0) with ((1-x)log(1/t)	o a), the optimum testing
+divergence at threshold (u/t) for fixed (u>0) converges to the
+Gamma tail at (a). On hyperfinite interval algebras the reverse
+mixture entropy divided by (t) has the same limit. One binary test
+per interval attains it.
+
+For cyclic separating vector representatives, the product of the
+inverse vacuum and relative interval modular unitaries is a Connes
+cocycle of the complementary states, by reciprocal spatial derivatives.
+The standard-form square-root estimate bounds its error on the primary
+vector by a constant times the square root of the predual distance of
+the complement restrictions. Weak-* compactness of the decreasing
+unit balls makes that distance tend to zero. Norm approximation by
+cyclic separating vectors transfers the testing limit to any vector
+in the common representation.
+
+For a general vector the limiting tail is that of its parabolic
+spectral measure at continuity points. In a lowest-weight module of
+weight (h>0), the normalized (n)-th Möbius descendant has density
+[
+ rac{n!}{Gamma(n+2h)}
+ [L_n^{(2h-1)}(y)]^2,y^{2h-1}e^{-y},qquad y>0 .
+]
+The (n=0) measure is the chiral Gamma law, and independent
+left and right lowest-weight vectors add their shapes. A single
+current excitation in the vacuum current net, including an affine
+(SU(2)_k) current component, is a weight-one Virasoro primary
+and gives the tail (e^{-a}(1+a)).
+
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1929) ·
+[Hiai, reciprocal spatial derivatives](https://arxiv.org/html/2004.02383#S13.Thmthm17) ·
+[Groenevelt, Proposition 3.2](https://arxiv.org/abs/math/0302342)
+
+## The critical real-charge half-circle and the fixed-interval power
+
+Let R_x be the chiral level-one current vacuum on an interval of
+fraction x, and let S_x^b be its coherent shift of real charge b.
+Write D_x(t) = D(R_x || (1−t)R_x+t S_x^b) and L = log(1/t).
+For b² = 1/2 and x = 1/2+θ/L, the analytic proof gives
+D_x(t) ∼ (t²/2) log L, uniformly on each bounded set of θ.
+For a full-field vertex pair the transfer requires a normal
+conditional expectation onto the current subnet that preserves
+both states. The transition dimension in this normalization is b²/2 = 1/4.
+
+The finite-band Bogoliubov–Kubo–Mori form grows as log M+O(1)
+at modular energy cutoff M. The critical Fourier integral at
+nonzero modular frequency ν exponentiates to coth(π|ν|), which
+fixes the coefficient of log M. A sandwiched Rényi moment at order
+2+1/M controls the mass of the testing integral above the nonlinear
+threshold for the lower bound. The coherent displacement norm
+controls the truncation error at a larger cutoff for the upper bound.
+
+At fixed 1/2 < x < 1, for any nonzero real b and any positive
+integer Q ≥ |b|, there are positive constants c,C such that
+for all sufficiently small t,
+
+    c t^(1/x) L^(−1/x) ≤ D_x(t) ≤ C t^(1/x) L^((Q²−1)/x).
+
+An occupation test in a single oscillator near modular energy
+(L+log L)/x gives the lower bound. Current attenuation that
+preserves the vacuum transfers the integer-charge upper bound to lower
+charges. This gives log D_x(t)/log t → 1/x. The sharp logarithmic
+factor for general noninteger charge remains open.
+
+[Source question and Fisher singularity](https://arxiv.org/html/2612.02581v1#S5.SS5) ·
+[Gaussian Rényi formulas](https://arxiv.org/html/1706.09885#Thmtheorem22) ·
+[Proofs and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1931)

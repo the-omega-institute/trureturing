@@ -120,6 +120,39 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                 + "conjugation exchanges the covariances and preserves the even algebra. "
                 + "The same transformation exchanges the local testing problems.")),
             Paragraph(Text(
+                "The near-full interval Gamma law extends to every nonzero real charge "
+                + "b of the level-one current. If the missing fraction times log(1/t) "
+                + "tends to a, the reverse mixture entropy divided by t and the optimal "
+                + "testing divergence at a threshold proportional to 1/t converge to "
+                + "the unit-rate Gamma tail of shape b² at a. The charge displacement "
+                + "gives a thermal-current modular spectrum, and tests on either side "
+                + "of the rescaled spectral threshold give matching limits. A single "
+                + "binary measurement attains the entropy limit. In the Ising vacuum and "
+                + "spin experiment the folded half-unit shift gives shape 1/4.")),
+            Paragraph(Text(
+                "At squared charge b² = 1/2, the chiral level-one current has reverse "
+                + "mixture entropy asymptotic to (t²/2) log log(1/t), uniformly when the "
+                + "interval fraction is 1/2 + θ/log(1/t) for bounded θ. The cutoff "
+                + "Bogoliubov–Kubo–Mori form grows as log M. A moving sandwiched Rényi "
+                + "order controls the integrated testing tail and gives the matching "
+                + "nonlinear lower bound. The full-field vertex application requires "
+                + "a normal current-subnet expectation that preserves both states. "
+                + "At fixed interval fraction x above one half, a single occupation "
+                + "test and vacuum-preserving attenuation give the power 1/x for every "
+                + "nonzero real charge. The sharp logarithmic factor for general "
+                + "noninteger charge remains open. The Lashkari et al. Library entry "
+                + "links the analytic proofs and Lean targets.")),
+            Paragraph(Text(
+                "For a conformal primary of total dimension Δ in the common vacuum "
+                + "Hilbert space, the near-full testing limit has Gamma shape 2Δ under "
+                + "geometric vacuum modular flow and scalar intersection of the shrinking "
+                + "complementary algebras. The relative modular comparison is controlled "
+                + "by the predual distance of the complement restrictions. The vacuum "
+                + "modular group then rescales to a parabolic subgroup. For hyperfinite "
+                + "interval algebras a binary test attains the leading mixture entropy. "
+                + "Möbius descendants have the parabolic spectral density given by a "
+                + "squared Laguerre polynomial times a Gamma weight.")),
+            Paragraph(Text(
                 "A coherent unitary-tomography batch can retain a quantum register through "
                 + "several prescribed forward-query words. If a subset of words uses q "
                 + "forward queries in total, its contribution to the reference readout "
