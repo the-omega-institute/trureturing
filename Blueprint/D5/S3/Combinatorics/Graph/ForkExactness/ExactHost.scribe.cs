@@ -8,7 +8,7 @@ internal sealed class ForkExactHostDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Combinatorics/Graph/ForkExactness/ExactHost.";
 
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/carotuzazarb2026exactness");
+        LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/carotuzazarb2026exactness");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         GeneralHeader("D5/S3/Combinatorics/Graph/ForkExactness/ExactHost",
