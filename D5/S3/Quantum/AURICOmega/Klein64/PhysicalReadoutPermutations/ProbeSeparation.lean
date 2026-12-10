@@ -61,7 +61,7 @@ private theorem reading_sum (X : Matrix I I ℂ) (h : Density X) :
 
 private theorem reading_nonneg (X : Matrix I I ℂ) (h : Density X) (i j : I) :
     0 ≤ physicalReadout X i j :=
-  div_nonneg (sq_nonneg _) (density_purity_positive X h).le
+  div_nonneg (sq_nonneg _) (density_purity_pos X h).le
 
 omit [Fintype I] [DecidableEq I] in
 private theorem raw_bound (X : Matrix I I ℂ) (h : X.PosSemidef) (i j : I) :
@@ -136,7 +136,7 @@ private theorem off_diagonal_basis_lower (X : Matrix I I ℂ) (hX : Density X)
   let S : Finset (I × I) := {(a,a),(b,b),(a,b),(b,a)}
   have actual : ∑ c ∈ S, q c = q (a,a)+q (b,b)+2*q (a,b) := by
     have ba := ab.symm
-    simp [S,ab,ba,q,readout_eq_reversed X hX.1 b a]
+    simp [S,ab,ba,q,symmetric_mass X hX.1 b a]
     ring
   have bound : ∑ c ∈ S, q c ≤ 1 := by
     rw [← reading_sum X hX]
@@ -167,7 +167,7 @@ private theorem split_edge_lower (X : Matrix I I ℂ) (hX : Density X)
   simp only [Finset.sum_pair reverseNe] at upper
   rw [target] at lower
   rw [reverseTarget] at upper
-  have sym (k : I × I) : q k.swap = q k := readout_eq_reversed X hX.1 k.2 k.1
+  have sym (k : I × I) : q k.swap = q k := symmetric_mass X hX.1 k.2 k.1
   rw [sym c,sym d] at upper
   change threshold ≤ e
   linarith [threshold_le_quarter]
@@ -190,7 +190,7 @@ private theorem disjoint_edge_lower (X : Matrix I I ℂ) (hX : Density X)
   simp only [Finset.sum_pair edgeNe] at lower
   rw [diagTarget] at upper
   rw [edgeTarget] at lower
-  have sym : q (z,x) = q (x,z) := readout_eq_reversed X hX.1 z x
+  have sym : q (z,x) = q (x,z) := symmetric_mass X hX.1 z x
   rw [sym] at lower
   have endpts : 2*q (x,z) ≤ q (x,x) + q (z,z) := edge_diagonals X hX x z
   change threshold ≤ e
@@ -216,7 +216,7 @@ private theorem incident_edge_lower (X : Matrix I I ℂ) (hX : Density X)
   simp only [Finset.sum_singleton,outside] at singleton
   simp only [Finset.sum_pair diagNe,inside,outside,add_zero] at diagonal
   simp only [Finset.sum_pair edgeNe,edgeTarget] at edge
-  have sym : q (z,x) = q (x,z) := readout_eq_reversed X hX.1 z x
+  have sym : q (z,x) = q (x,z) := symmetric_mass X hX.1 z x
   rw [sym] at edge
   exact threshold_of_incident_edge e (q (z,z)) (q (x,x)) (q (x,z))
     (reading_nonneg X hX z z) (by linarith) (by linarith) (by linarith)

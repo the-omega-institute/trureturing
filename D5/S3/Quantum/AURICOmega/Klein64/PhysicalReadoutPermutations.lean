@@ -117,16 +117,13 @@ open D5.S3.Quantum.AURICOmega.Klein64.HellingerReadout.Optimum
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
-private theorem density_purity_pos (Y : Matrix ι ι ℂ) (density : Density Y) :
+/-- The square trace of a density is strictly positive. -/
+theorem density_purity_pos (Y : Matrix ι ι ℂ) (density : Density Y) :
     0 < (Y*Y).trace.re := by
   have nonzero : Y ≠ 0 := by intro h; simpa [h] using density.2
   change 0 < tracePair Y Y
   rw [norm_diagonal_sum Y density.1.isHermitian]
   exact sq_pos_of_pos (norm_pos_iff.mpr nonzero)
-
-/-- The square trace of a density is strictly positive. -/
-theorem density_purity_positive (Y : Matrix ι ι ℂ) (density : Density Y) :
-    0 < (Y*Y).trace.re := density_purity_pos Y density
 
 private theorem mass_ne_zero (Y : Matrix ι ι ℂ) (density : Density Y) (i j : ι) :
     physicalReadout Y i j ≠ 0 ↔ Y i j ≠ 0 := by
@@ -147,17 +144,14 @@ private theorem column_zero (Y : Matrix ι ι ℂ) (pos : Y.PosSemidef) (i : ι)
   simpa only [v,mulVec_single_one,col_apply,Pi.zero_apply] using h
 
 omit [DecidableEq ι] in
-private theorem symmetric_mass (Y : Matrix ι ι ℂ) (pos : Y.PosSemidef) (i j : ι) :
+/-- Reversing a cell preserves the normalized readout. -/
+theorem symmetric_mass (Y : Matrix ι ι ℂ) (pos : Y.PosSemidef) (i j : ι) :
     physicalReadout Y i j = physicalReadout Y j i := by
   unfold physicalReadout
   have h := pos.isHermitian.apply i j
   change star (Y j i) = Y i j at h
   rw [← h]
   simp
-
-/-- Hermitian symmetry makes the normalized readout invariant under reversing a cell. -/
-theorem readout_eq_reversed (Y : Matrix ι ι ℂ) (pos : Y.PosSemidef) (i j : ι) :
-    physicalReadout Y i j = physicalReadout Y j i := symmetric_mass Y pos i j
 
 private theorem nonzero_mass_endpoints (Y : Matrix ι ι ℂ) (density : Density Y) (i j : ι)
     (positive : physicalReadout Y i j ≠ 0) :

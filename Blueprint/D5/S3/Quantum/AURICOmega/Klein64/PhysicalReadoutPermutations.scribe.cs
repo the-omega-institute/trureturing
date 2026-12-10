@@ -46,7 +46,7 @@ internal sealed class PhysicalReadoutPermutationsDocument : IScribeDocumentDefin
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("physical-positive-purity"),
-                DeclarationHandle.Create(Owner + ".density_purity_positive"),
+                DeclarationHandle.Create(Owner + ".density_purity_pos"),
                 H("A density has strictly positive purity"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
@@ -54,7 +54,7 @@ internal sealed class PhysicalReadoutPermutationsDocument : IScribeDocumentDefin
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("physical-symmetric-readout"),
-                DeclarationHandle.Create(Owner + ".readout_eq_reversed"),
+                DeclarationHandle.Create(Owner + ".symmetric_mass"),
                 H("Reversing a cell preserves its readout"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),

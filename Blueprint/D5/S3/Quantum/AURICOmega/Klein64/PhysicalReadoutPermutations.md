@@ -56,9 +56,9 @@ For each nonempty finite set of labels, there is a positive semidefinite, trace-
 
 **Theorem 1.5 (A density has strictly positive purity).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.density_purity_positive`
+Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.density_purity_pos`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.density_purity_positive` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.density_purity_pos` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -68,9 +68,9 @@ A trace-one positive semidefinite matrix is nonzero, so its squared Frobenius no
 
 **Theorem 1.6 (Reversing a cell preserves its readout).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.readout_eq_reversed`
+Lean statement: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.symmetric_mass`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.readout_eq_reversed` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.symmetric_mass` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -80,10 +80,10 @@ The two orientations of a cell have equal normalized squared-entry weights for a
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.density_purity_positive`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.density_purity_pos`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.fixed_cell_count`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.readout_eq_reversed`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.realizable_iff`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.realizable_order_three_fixed_slots`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.symmetric_mass`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64/PhysicalReadoutPermutations.uniform_probe_entries`
 - Dependency: [D5/S3/Quantum/AURICOmega/Klein64/HellingerReadout/Optimum](HellingerReadout/Optimum.md)
