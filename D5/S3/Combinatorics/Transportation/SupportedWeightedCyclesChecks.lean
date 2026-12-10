@@ -43,11 +43,11 @@ private def IM : Fin 2 → Fin 2 → ℤ := ![![3,0],![0,3]]
 private def IN : Fin 2 → Fin 2 → ℤ := ![![0,3],![3,0]]
 example : Result (fun _ _ => True) IM IN := by
   apply bounded_conformal_chain
-  · refine ⟨?_,fun _ _ h => h.elim,?_,?_⟩
+  · refine ⟨?_,fun _ _ h => False.elim (h trivial),?_,?_⟩
     · intro i j; fin_cases i <;> fin_cases j <;> norm_num [IM]
     · intro i; fin_cases i <;> norm_num [IM,IN,Fin.sum_univ_two]
     · intro j; fin_cases j <;> norm_num [IM,IN,Fin.sum_univ_two]
-  · refine ⟨?_,fun _ _ h => h.elim,fun _ => rfl,fun _ => rfl⟩
+  · refine ⟨?_,fun _ _ h => False.elim (h trivial),fun _ => rfl,fun _ => rfl⟩
     intro i j; fin_cases i <;> fin_cases j <;> norm_num [IN]
 
 private def QE (u : Fin 2) (v : Fin 3) : Prop := u = 1 ∨ v ≠ 2
