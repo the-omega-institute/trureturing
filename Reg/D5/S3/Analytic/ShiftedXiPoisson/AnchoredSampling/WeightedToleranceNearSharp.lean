@@ -26,15 +26,15 @@ attribute [local irreducible] weightedCost
 private abbrev Parameters :=
   Σ _ : ℕ → ℝ, Σ _ : ℕ → ℝ, Σ _ : ℕ → ℝ, ℕ
 
-private abbrev signature : Signature :=
+abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Parameters (fun _ => ℝ) (fun _ => (ℝ × ℝ) → ℝ)
 
-private def actual : Realization signature :=
+def actual : Realization signature :=
   realize signature (fun _ w p z =>
     weightedCost (w.1 w.2.2.2 * p) (w.1 w.2.2.2 * (1 - p))
       (w.2.1 w.2.2.2) (w.2.2.1 w.2.2.2) z.1 z.2) (fun e => nomatch e)
 
-private def zeroReadout : Realization signature :=
+def zeroReadout : Realization signature :=
   realize signature (fun _ _ _ _ => 0) (fun e => nomatch e)
 
 private def arena : Arena where
@@ -54,9 +54,9 @@ private def arena : Arena where
         Tendsto G atTop (𝓝 8) ↔
           Tendsto η atTop (𝓝 0) ∧ Tendsto (fun n => t n / η n) atTop (𝓝 0)
 
-private def sample : ℝ × ℝ := (1 / 4, 1)
+def sample : ℝ × ℝ := (1 / 4, 1)
 
-private theorem sample_mem : sample ∈ legalRatios := by
+theorem sample_mem : sample ∈ legalRatios := by
   norm_num [sample, legalRatios]
 
 private theorem zero_rejected : ¬ arena.Law zeroReadout := by
@@ -120,7 +120,7 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   have hG := hiff.mpr ⟨hη', htη⟩
   simp [zeroReadout, realize] at hG
 
-private theorem dependence : ObservationalDependence signature actual := by
+theorem dependence : ObservationalDependence signature actual := by
   intro i
   have hx : (1 / 4 : ℝ) ∈ Ioo 0 1 := by norm_num
   have ht : (1 : ℝ) ∈ Ioc 0 1 := by norm_num
