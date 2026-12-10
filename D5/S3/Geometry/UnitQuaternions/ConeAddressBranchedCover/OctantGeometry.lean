@@ -93,28 +93,30 @@ private theorem walk_first (x : Labels) (v : Vertex) (n : ℕ) :
       simp only [walk, nextCorner, Fin.val_add, ih]
       omega
 
-private theorem after_six (x : Labels) (branch : SimplyBranched x) (v : Vertex) :
-    walk x v false 6 = (0,true) := by
-  have parity := branch v
+private theorem after_six_parity (x : Labels) (v : Vertex) :
+    walk x v false 6 = (0,linkParity x v) := by
   apply Prod.ext
   · exact Fin.ext (walk_first x v 6)
-  · simpa [walk, nextCorner, linkParity] using parity
+  · simp [walk, nextCorner, linkParity]
 
-private theorem six_more (x : Labels) (branch : SimplyBranched x) (v : Vertex) (n : ℕ) :
+private theorem after_six (x : Labels) (v : Vertex) (odd : linkParity x v = true) :
+    walk x v false 6 = (0,true) := by rw [after_six_parity, odd]
+
+private theorem six_more (x : Labels) (v : Vertex) (odd : linkParity x v = true) (n : ℕ) :
     walk x v false (n+6) = ((walk x v false n).1, !(walk x v false n).2) := by
   induction n with
-  | zero => exact after_six x branch v
+  | zero => exact after_six x v odd
   | succ n ih =>
       rw [Nat.succ_add, walk, ih]
       simp [walk, nextCorner]
 
-private theorem after_twelve (x : Labels) (branch : SimplyBranched x) (v : Vertex) :
+private theorem after_twelve (x : Labels) (v : Vertex) (odd : linkParity x v = true) :
     walk x v false 12 = (0,false) := by
-  have h := six_more x branch v 6
-  rw [after_six x branch v] at h
+  have h := six_more x v odd 6
+  rw [after_six x v odd] at h
   exact h
 
-private theorem walk_injective (x : Labels) (branch : SimplyBranched x) (v : Vertex) :
+private theorem walk_injective (x : Labels) (v : Vertex) (odd : linkParity x v = true) :
     Function.Injective (fun i : Fin 12 => walk x v false i.val) := by
   intro i j same
   change walk x v false i.val = walk x v false j.val at same
@@ -127,30 +129,49 @@ private theorem walk_injective (x : Labels) (branch : SimplyBranched x) (v : Ver
   rcases cases with sameIndex | reverse | forward
   · exact Fin.ext sameIndex
   · have hs := congrArg Prod.snd same
-    rw [reverse, six_more x branch v] at hs
+    rw [reverse, six_more x v odd] at hs
     cases h : (walk x v false j.val).2 <;> simp_all
   · have hs := congrArg Prod.snd same
-    rw [forward, six_more x branch v] at hs
+    rw [forward, six_more x v odd] at hs
     cases h : (walk x v false i.val).2 <;> simp_all
 
-/-- Starting at base link coordinate zero on the first sheet,
-the lifted walk is one twelve-cycle and preserves the order of successive corners. -/
-theorem full_lift_link_cycle (x : Labels) (branch : SimplyBranched x) (v : Vertex) :
-    ∃ e : Fin 12 ≃ (Fin 6 × Bool), e 0 = (0,false) ∧
-      ∀ i, e (i+1) = nextCorner x v (e i) := by
-  let f : Fin 12 → Fin 6 × Bool := fun i => walk x v false i.val
-  have bijective : Function.Bijective f :=
-    (Fintype.bijective_iff_injective_and_card f).2 ⟨walk_injective x branch v, by decide⟩
-  refine ⟨Equiv.ofBijective f bijective, rfl, fun i => ?_⟩
-  change walk x v false (i+1).val = nextCorner x v (walk x v false i.val)
-  have hval : (i+1).val = (i.val+1)%12 := by simp [Fin.val_add]
-  rw [hval]
-  by_cases inside : i.val+1 < 12
-  · rw [Nat.mod_eq_of_lt inside, walk]
-  · have endIndex : i.val+1 = 12 := by have ip := i.isLt; omega
-    rw [endIndex, Nat.mod_self, ← walk]
-    change walk x v false 0 = walk x v false (i.val + 1)
-    rw [endIndex, after_twelve x branch v]
-    rfl
+/-- The rooted lifted link is one successor-preserving twelve-cycle
+exactly when the edge labels have odd parity around the chosen vertex. -/
+theorem full_lift_link_cycle (x : Labels) (v : Vertex) :
+    linkParity x v = true ↔
+      ∃ e : Fin 12 ≃ (Fin 6 × Bool), e 0 = (0,false) ∧
+        ∀ i, e (i+1) = nextCorner x v (e i) := by
+  constructor
+  · intro odd
+    let f : Fin 12 → Fin 6 × Bool := fun i => walk x v false i.val
+    have bijective : Function.Bijective f :=
+      (Fintype.bijective_iff_injective_and_card f).2 ⟨walk_injective x v odd, by decide⟩
+    refine ⟨Equiv.ofBijective f bijective, rfl, fun i => ?_⟩
+    change walk x v false (i+1).val = nextCorner x v (walk x v false i.val)
+    have hval : (i+1).val = (i.val+1)%12 := by simp [Fin.val_add]
+    rw [hval]
+    by_cases inside : i.val+1 < 12
+    · rw [Nat.mod_eq_of_lt inside, walk]
+    · have endIndex : i.val+1 = 12 := by have ip := i.isLt; omega
+      rw [endIndex, Nat.mod_self, ← walk]
+      change walk x v false 0 = walk x v false (i.val + 1)
+      rw [endIndex, after_twelve x v odd]
+      rfl
+  · rintro ⟨e, root, step⟩
+    have follows (n : ℕ) (inside : n < 12) :
+        e ⟨n,inside⟩ = walk x v false n := by
+      induction n with
+      | zero => exact root
+      | succ n ih =>
+          have before : n < 12 := by omega
+          have next : (⟨n,before⟩ : Fin 12) + 1 = ⟨n+1,inside⟩ := by
+            apply Fin.ext
+            simp [Fin.val_add, Nat.mod_eq_of_lt inside]
+          rw [← next, step, ih before, walk]
+    cases parity : linkParity x v
+    · have same : e 6 = e 0 := by
+        rw [show e 6 = walk x v false 6 from follows 6 (by decide), after_six_parity, parity, root]
+      exact False.elim ((by decide : (6 : Fin 12) ≠ 0) (e.injective same))
+    · rfl
 
 end D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.OctantGeometry
