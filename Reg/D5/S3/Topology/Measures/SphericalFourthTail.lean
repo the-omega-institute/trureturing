@@ -1,5 +1,7 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Topology.Measures.SphericalFourthTail
+import Mathlib.Analysis.Real.Cardinality
+import Mathlib.MeasureTheory.MeasurableSpace.Card
 import Reg.Support.SingleDependentReadout
 
 /-! Escape registration for the closed coordinate tail readout. -/
@@ -488,7 +490,7 @@ end UniformEnergy
 namespace CountEnergy
 
 abbrev signature := _root_.Reg.Support.SingleDependentReadout.signature
-  (ℕ × ℝ) (fun _ => ℕ) (fun _ => ℝ)
+  (Σ _ : ℕ, ℝ) (fun _ => ℕ) (fun _ => ℝ)
 
 def actual : Realization signature :=
   realize signature (fun _ p k => lowerEnergy p.1 p.2 k) (fun e => nomatch e)
@@ -498,7 +500,7 @@ def constantZero : Realization signature :=
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
-  refine ⟨(2, 1), 0, 1, ?_⟩
+  refine ⟨⟨2, 1⟩, 0, 1, ?_⟩
   cases role
   change lowerEnergy 2 1 0 ≠ lowerEnergy 2 1 1
   norm_num [lowerEnergy]
@@ -508,7 +510,7 @@ namespace Difference
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ {d j k : ℕ} {t : ℝ}, j < d → k < d →
-    R.readout () (d, t) k - lowerEnergy d t j =
+    R.readout () ⟨d, t⟩ k - lowerEnergy d t j =
       (1 - (d : ℝ) * t) ^ 2 * ((k : ℝ) - j) / (((d : ℝ) - k) * ((d : ℝ) - j))
 
 private theorem rejected : ¬ arena.Law constantZero := by
@@ -566,7 +568,7 @@ abbrev arena : Arena where
   signature := signature
   Law R := ∀ {d j k : ℕ} {t : ℝ}, j + 1 < d → k < d →
     ((k : ℝ) - j) * (lowerEnergy d t (j + 1) - lowerEnergy d t j) ≤
-      R.readout () (d, t) k - lowerEnergy d t j
+      R.readout () ⟨d, t⟩ k - lowerEnergy d t j
 
 private theorem rejected : ¬ arena.Law constantZero := by
   intro h
@@ -959,60 +961,48 @@ end FourthMoment
 namespace MomentIntegrability
 
 abbrev signature := _root_.Reg.Support.SingleDependentReadout.signature
-  ℕ (fun d => Measure (Fin d → ℝ)) (fun _ => Bool)
+  ℕ (fun d => Measure (Fin d → ℝ)) (fun d => Measure (Fin d → ℝ))
 
 def actual : Realization signature :=
-  realize signature (fun _ d μ => @decide
-    (Integrable (fourthSum (d := d)) μ) (Classical.propDecidable _)) (fun e => nomatch e)
+  realize signature (fun _ _ μ => μ) (fun e => nomatch e)
 
-def constantFalse : Realization signature :=
-  realize signature (fun _ _ _ => false) (fun e => nomatch e)
+def infiniteAtom : Realization signature :=
+  realize signature (fun _ _ _ => (⊤ : ENNReal) • Measure.dirac (fun _ => 1))
+    (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {d : ℕ} {μ : Measure (Fin d → ℝ)}, SphereLaw μ → R.readout () d μ = true
+  Law R := ∀ {d : ℕ} {μ : Measure (Fin d → ℝ)}, SphereLaw μ →
+    Integrable fourthSum (R.readout () d μ)
 
-private theorem bridge :
-    (type_of% @integrable_fourthSum) ↔ arena.Law actual := by
-  classical
-  constructor
-  · intro h d μ hμ
-    exact decide_eq_true (h hμ)
-  · intro h d μ hμ
-    exact of_decide_eq_true (h hμ)
-
-private theorem constantFalse_fails : ¬ arena.Law constantFalse := by
+private theorem infiniteAtom_fails : ¬ arena.Law infiniteAtom := by
   intro h
   have hc : (1 : ℝ) ∈ Icc (1 / ((1 : ℕ) : ℝ)) 1 := by norm_num
   obtain ⟨r, hr⟩ := (sharp_closed_tail (0 : Fin 1) zero_lt_one le_rfl 1).2.1 hc
   obtain ⟨a, b, w, _, _, _, hμ, _, _, _⟩ :=
     ((sharp_closed_tail (0 : Fin 1) zero_lt_one le_rfl 1).2.2 r hr).2
-  have hbad := h hμ
-  change false = true at hbad
-  contradiction
+  have hf := (hasFiniteIntegral_iff_enorm.mp (h hμ).hasFiniteIntegral)
+  change (∫⁻ x : Fin 1 → ℝ, ‖fourthSum x‖ₑ
+    ∂((⊤ : ENNReal) • Measure.dirac (fun _ => 1))) < ⊤ at hf
+  rw [lintegral_smul_measure, lintegral_dirac] at hf
+  simpa [fourthSum] using hf
 
 private theorem dependence : ObservationalDependence signature actual := by
-  classical
   intro role
   let x : Fin 1 → ℝ := fun _ => 1
-  refine ⟨1, 0, (⊤ : ENNReal) • Measure.dirac x, ?_⟩
+  refine ⟨1, 0, Measure.dirac x, ?_⟩
   cases role
-  have hzero : Integrable (fourthSum (d := 1)) (0 : Measure (Fin 1 → ℝ)) := integrable_zero_measure
-  have htop : ¬ Integrable (fourthSum (d := 1)) ((⊤ : ENNReal) • Measure.dirac x) := by
-    intro h
-    have hf := (hasFiniteIntegral_iff_enorm.mp h.hasFiniteIntegral)
-    rw [lintegral_smul_measure, lintegral_dirac] at hf
-    simpa [x, fourthSum] using hf
-  change @decide _ (Classical.propDecidable _) ≠ @decide _ (Classical.propDecidable _)
-  rw [decide_eq_true hzero, decide_eq_false htop]
-  decide
+  change (0 : Measure (Fin 1 → ℝ)) ≠ Measure.dirac x
+  intro h
+  have hbad := congrArg (fun μ : Measure (Fin 1 → ℝ) => μ univ) h
+  simp at hbad
 
 def family : Registration arena (type_of% @integrable_fourthSum) where
   actual := actual
-  bridge := bridge
-  variation := ⟨bridge.mp @integrable_fourthSum, constantFalse, constantFalse_fails⟩
+  bridge := Iff.rfl
+  variation := ⟨@integrable_fourthSum, infiniteAtom, infiniteAtom_fails⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
-    arena.Law actual constantFalse constantFalse_fails
+    arena.Law actual infiniteAtom infiniteAtom_fails
   dependence := dependence
 
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
@@ -1030,8 +1020,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ d μ => @decide
-    (Integrable (fourthSum (d := d)) μ) (Classical.propDecidable _)) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ μ => μ) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -1041,16 +1030,115 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body"]
-      stateBinder := 0
+      path := #["body", "body", "body", "arg"]
+      stateBinder := 1
       functionOperand := false
-      stateOperand := some #["arg"]
-      booleanPredicate := true }] }
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
 
 end MomentIntegrability
+
+namespace PermutationMeasurability
+
+abbrev signature := _root_.Reg.Support.SingleDependentReadout.signature
+  (Σ d : ℕ, Equiv.Perm (Fin d)) (fun p => Fin p.1 → ℝ) (fun p => Fin p.1 → ℝ)
+
+def actual : Realization signature :=
+  realize signature (fun _ p x i => x (p.2 i)) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {d : ℕ} (σ : Equiv.Perm (Fin d)), Measurable (fun x => R.readout () ⟨d, σ⟩ x)
+
+open Cardinal in
+private theorem nonBorelReal : ∃ s : Set ℝ, ¬ MeasurableSet s := by
+  by_contra! h
+  let C : Set (Set ℝ) := range Iio
+  have hC : #C ≤ 𝔠 := mk_range_le.trans mk_real.le
+  have hmeas : ({s : Set ℝ | @MeasurableSet ℝ (MeasurableSpace.generateFrom C) s}) =
+      Set.univ := by
+    rw [← borel_eq_generateFrom_Iio]
+    exact eq_univ_of_forall h
+  have hb := MeasurableSpace.cardinal_measurableSet_le_continuum hC
+  rw [hmeas, mk_univ, mk_set, mk_real] at hb
+  exact (not_le_of_gt (cantor 𝔠)) hb
+
+private theorem nonMeasurableReal : ∃ f : ℝ → ℝ, ¬ Measurable f := by
+  classical
+  obtain ⟨s, hs⟩ := nonBorelReal
+  refine ⟨fun x => if x ∈ s then 1 else 0, fun h => hs ?_⟩
+  have hpre := h (measurableSet_singleton (1 : ℝ))
+  convert hpre using 1
+  ext x
+  by_cases hx : x ∈ s <;> simp [hx]
+
+def rejected : Realization signature :=
+  realize signature (fun _ _ x _ => nonMeasurableReal.choose (∑ i, x i))
+    (fun e => nomatch e)
+
+private theorem rejected_fails : ¬ arena.Law rejected := by
+  intro h
+  have hbad := h (Equiv.refl (Fin 1))
+  have hc : Measurable (fun z : ℝ => fun _ : Fin 1 => z) := by fun_prop
+  have he := ((measurable_pi_apply (0 : Fin 1)).comp hbad).comp hc
+  apply nonMeasurableReal.choose_spec
+  simpa [rejected, realize, Function.comp_def] using he
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro role
+  refine ⟨⟨1, Equiv.refl _⟩, (fun _ => 0), (fun _ => 1), ?_⟩
+  cases role
+  intro h
+  have hbad := congrFun h (0 : Fin 1)
+  change (0 : ℝ) = 1 at hbad
+  exact zero_ne_one hbad
+
+def family : Registration arena (type_of% @measurable_perm) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@measurable_perm, rejected, rejected_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual rejected rejected_fails
+  dependence := dependence
+
+def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@measurable_perm) (Realization signature) Unit Unit where
+  unitName :=
+    .str `D5.S3.Topology.Measures.SphericalFourthTail.measurable_perm "__information_unit"
+  realizationName :=
+    `Reg.D5.S3.Topology.Measures.SphericalFourthTail.PermutationMeasurability.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p x i => x (p.2 i)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Topology.Measures.SphericalFourthTail
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end PermutationMeasurability
 
 end
 
