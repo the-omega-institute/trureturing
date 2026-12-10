@@ -8,7 +8,7 @@ internal sealed class FivePrimeRelationsDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Quantum/Dynamics/PathUniformMixing/FivePrimeRelations.";
     private static readonly Formula P = F.Id("p");
-    private static readonly Formula Q = Times(D(5), P);
+    private static readonly Formula Q = Mul(D(5), P);
     private static readonly Formula I = F.Id("i");
     private static readonly Formula R = F.Id("r");
     private static readonly Formula S = F.Id("s");
@@ -58,7 +58,7 @@ internal sealed class FivePrimeRelationsDocument : IScribeDocumentDefinition
     private static Formula Pivot(string name, Formula label) => Call(name, P, label);
     private static Formula In(Formula x, Formula a) => Seq(x, Sp, InMacro, Sp, a);
     private static Formula Eq(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.Equal, b);
-    private static Formula Times(Formula a, Formula b) => new Formula.Binary(a, FormulaBinaryOperator.Multiply, b);
+    private static Formula Mul(Formula a, Formula b) => new Formula.Binary(a, FormulaBinaryOperator.Multiply, b);
     private static Formula Plus(Formula a, Formula b) => new Formula.Binary(a, FormulaBinaryOperator.Add, b);
     private static Formula And(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.And, b);
     private static Formula Implies(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.Implies, b);
@@ -76,16 +76,16 @@ internal sealed class FivePrimeRelationsDocument : IScribeDocumentDefinition
     private static Formula RelationStatement()
     {
         Formula c = F.Id("c"), w = F.Id("w"), v = F.Id("v");
-        Formula parameters = Times(Seq(Open, IntFunctions(Index(P)), Close),
-            Seq(Open, IntFunctions(Index(D(5))), Close));
+        Formula parameters = Seq(Open, IntFunctions(Index(P)), Close, Sp, Times, Sp,
+            Open, IntFunctions(Index(D(5))), Close);
         Formula Representation(Formula pair) => All("i", Index(Q), Eq(Apply(c, I),
-            Plus(SumIn(R, Index(P), Times(Apply(new Formula.Subscript(pair, D(1)), R),
+            Plus(SumIn(R, Index(P), Mul(Apply(new Formula.Subscript(pair, D(1)), R),
                     Indicator(Eq(R, Fold(P, I))))),
-                SumIn(S, Index(D(5)), Times(Apply(new Formula.Subscript(pair, D(2)), S),
+                SumIn(S, Index(D(5)), Mul(Apply(new Formula.Subscript(pair, D(2)), S),
                     Indicator(Eq(S, Fold(D(5), I))))))));
         Formula unique = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("w"), parameters,
             And(Representation(w), All("v", parameters, Implies(Representation(v), Eq(v, w)))));
         return All("c", IntFunctions(Index(Q)), Iff(
-            Eq(SumIn(I, Index(Q), Times(Apply(c, I), Call("frequency", Q, I))), D(0)), unique));
+            Eq(SumIn(I, Index(Q), Mul(Apply(c, I), Call("frequency", Q, I))), D(0)), unique));
     }
 }
