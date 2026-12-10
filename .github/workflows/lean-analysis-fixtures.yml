@@ -1,4 +1,4 @@
-name: Exercise ArchitectureTests on its qualified predecessor
+name: Exercise WorkflowScript on its qualified predecessor
 on: workflow_dispatch
 permissions:
   actions: read
