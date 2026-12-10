@@ -55,6 +55,9 @@ internal sealed class SongClassificationDocument : IScribeDocumentDefinition
                         "uses the admissibility of every listed grid and the witnesses with least periods 2π/√3, π, " +
                         "2π/√3, π and π/√3 in the displayed order. The connected regular mixed-graph branch of " +
                         "Question 4 lies outside this result."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("song-2026-question-four-oriented-cayley-grids"),
+                    ResolutionKind.Proved))),
         []));
 }

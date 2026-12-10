@@ -26,6 +26,10 @@ $$\begin{aligned}&\operatorname{Question4Input}(\Lambda) \land \operatorname{Cay
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongClassification.question4_cayley_classification` (`✓ std3`). ∎
 
+*Resolves.* `Problems/song-2026-question-four-oriented-cayley-grids` (proved) by `D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongClassification.question4_cayley_classification`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"song-2026-question-four-oriented-cayley-grids","declaration_gid":"D5/S3/Quantum/Dynamics/CayleyMultipleStateTransfer/SongClassification.question4_cayley_classification","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Xingkun Song (2026). *Perfect state transfer on mixed graphs: complete classes and transfer times*. DOI: [10.48550/arXiv.2610.08333](https://doi.org/10.48550/arXiv.2610.08333). URL: <https://arxiv.org/abs/2610.08333v1>.
