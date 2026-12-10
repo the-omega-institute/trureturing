@@ -36,7 +36,7 @@ private theorem determinant_one : determinant (1 : Orthogonal) = 1 := by
   change LinearMap.det (1 : Space →ₗ[ℝ] Space) = 1
   simp
 
-private theorem determinant_mul (R S : Orthogonal) :
+theorem determinant_mul (R S : Orthogonal) :
     determinant (R * S) = determinant R * determinant S := by
   change LinearMap.det (R.toLinearMap * S.toLinearMap) = _
   exact map_mul _ _ _

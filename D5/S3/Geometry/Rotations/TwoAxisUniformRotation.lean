@@ -20,7 +20,7 @@ namespace D5.S3.Geometry.Rotations.TwoAxisUniformRotation
 
 open D5.S3.Geometry.TwoAxisFiniteRotation
 open D5.S3.Geometry.Rotations.AxisWordLatitude
-open D5.S3.Geometry.Rotations.TwoAxisPaidRotation (IsLabeledAxisWord)
+open D5.S3.Geometry.Rotations.TwoAxisPaidRotation (IsLabeledAxisWord residual_mem)
 
 /-- Operator products for a chronological list of axis slots. The first slot
 acts rightmost, and each slot permits the identity. -/
@@ -88,11 +88,6 @@ private theorem reachable_iff_operator (axes : List Space) (x y : Space) :
     · rintro ⟨_, ⟨U, hU, P, hP, rfl⟩, he⟩
       exact ⟨U, hU, (ih (U x)).mpr ⟨P, hP, he⟩⟩
 
-private theorem determinant_mul (P R : Orthogonal) :
-    determinant (P * R) = determinant P * determinant R := by
-  change LinearMap.det (P.toLinearMap * R.toLinearMap) = _
-  exact map_mul _ _ _
-
 private theorem achieves_det {axes : List Space} {P : Orthogonal} (h : Achieves axes P) :
     determinant P = 1 := by
   induction axes generalizing P with
@@ -114,12 +109,7 @@ private theorem achieves_iff_reachable (a : Space) (axes : List Space)
     have hfix : P a = R a := by
       change P (U a) = R a at he
       rwa [hU.2] at he
-    refine ⟨P⁻¹ * R, ⟨?_, ?_⟩, P, hP, mul_inv_cancel_left P R⟩
-    · have h := determinant_mul P (P⁻¹ * R)
-      rwa [mul_inv_cancel_left, hR, achieves_det hP, one_mul, eq_comm] at h
-    · change P⁻¹ (R a) = a
-      rw [← hfix]
-      exact P.symm_apply_apply a
+    exact ⟨P⁻¹ * R, residual_mem (achieves_det hP) hR hfix, P, hP, mul_inv_cancel_left P R⟩
 
 /-- For a proper operator, the test for the empty schedule is identity. For a
 one-slot schedule it is fixation of the chosen axis. With one change the

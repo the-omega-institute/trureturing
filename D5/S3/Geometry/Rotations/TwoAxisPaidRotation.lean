@@ -149,12 +149,7 @@ private theorem alternating_reachable {a b y : Space} (ha : ‖a‖ = 1) (hb : �
   · intro ht
     exact ⟨angle_nonneg a y, angle_le_pi a y, by linarith⟩
 
-private theorem determinant_mul (R S : Orthogonal) :
-    determinant (R * S) = determinant R * determinant S := by
-  change LinearMap.det (R.toLinearMap * S.toLinearMap) = _
-  exact map_mul _ _ _
-
-private theorem residual_mem {a : Space} {P R : Orthogonal}
+theorem residual_mem {a : Space} {P R : Orthogonal}
     (hP : determinant P = 1) (hR : determinant R = 1) (he : P a = R a) :
     P⁻¹ * R ∈ axisCircle a := by
   refine ⟨?_, ?_⟩
