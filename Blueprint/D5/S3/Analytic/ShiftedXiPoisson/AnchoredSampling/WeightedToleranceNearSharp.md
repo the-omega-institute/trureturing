@@ -22,7 +22,7 @@ If the normalized gain converges to 8, so does the endpoint discount at the lowe
 
 The rescaled minimizing cost is at least 2q/r² once r ≤ 1/8. The fixed legal trial (1/2, 1) bounds the original minimum by 16γ + 64q. The rescaling multiplies the nonnegative minimum by y³ ≤ 1, so the two estimates imply q/γ ≤ 16r². Hence η tends to zero.
 
-For 0 < η ≤ 1/32, the optimizer expansion gives y = 1 and η/2 ≤ x ≤ 3η at either share. At the lower share these bounds give t/η ≤ 3s/r. Conversely, if η and t/η tend to zero, the higher share's minimizer has x tending to zero and t/x ≤ 2t/η eventually. Its endpoint discount converges to 8, which gives the matching upper limit for the normalized gain.
+For small η the optimizer expansion gives y = 1. When η and t tend to zero, dividing the inner-depth expansion by η gives x/η → 2^(1/3) for either share. At the lower share, t/η is the product of s/r and x/η once y = 1, so it tends to zero. Conversely, if η and t/η tend to zero, at the higher share both x and t/x tend to zero. Its endpoint discount converges to 8, which gives the matching upper limit for the gain.
 
 ## References
 

@@ -311,15 +311,15 @@ private theorem tolerance_ratio_le {q γ t p : ℝ} (hq : 0 < q) (hγ : 0 < γ)
   change q ≤ 16 * r ^ 2 * γ
   linarith only [hq₂, hsmall]
 
-private theorem optimizer_bounds {q γ t p : ℝ} (hq : 0 < q) (hγ : 0 < γ)
+private theorem small_optimizer_expansion {q γ t p : ℝ} (hq : 0 < q) (hγ : 0 < γ)
     (ht : t ∈ Ioc (0 : ℝ) 1) (hp : p ∈ Icc (0 : ℝ) 1)
     {z : ℝ × ℝ} (hz : z ∈ legalRatios)
     (hm : IsMinOn (fun w => weightedCost (q * p) (q * (1 - p)) γ t w.1 w.2) legalRatios z) :
     let η := (q / γ) ^ ((1 : ℝ) / 3)
-    η ≤ 1 / 32 → z.2 = 1 ∧ η / 2 ≤ z.1 ∧ z.1 ≤ 3 * η := by
-  let η := (q / γ) ^ ((1 : ℝ) / 3)
-  change η ≤ 1 / 32 → _
-  intro hη
+    let u := (4 / (1 + Real.sqrt (1 - t))) ^ ((1 : ℝ) / 3)
+    let k := u ^ 2 * ((1 - (1 + p) * t / 4) - 4) / 6
+    η ≤ 1 / 32 → z.2 = 1 ∧ |z.1 - u * η - k * η ^ 2| ≤ 182 * η ^ 3 := by
+  intro η u k hη
   have hratio := div_pos hq hγ
   have hη₀ : 0 < η := Real.rpow_pos_of_pos hratio _
   have hcubed : γ * η ^ 3 = q := by
@@ -328,50 +328,59 @@ private theorem optimizer_bounds {q γ t p : ℝ} (hq : 0 < q) (hγ : 0 < γ)
       rw [← Real.rpow_natCast, ← Real.rpow_mul hratio.le]
       norm_num
     rw [h, mul_div_cancel₀ _ hγ.ne']
-  have hm' : IsMinOn (fun w => weightedCost (γ * η^3 * p) (γ * η^3 * (1-p)) γ t w.1 w.2)
-      legalRatios z := by rwa [hcubed]
+  have hm' : IsMinOn (fun w => weightedCost (γ * η ^ 3 * p) (γ * η ^ 3 * (1 - p))
+      γ t w.1 w.2) legalRatios z := by rwa [hcubed]
   have he := weighted_tolerance_expansion hγ hη₀ hη ht hp z hz hm'
-  let b := 4 / (1 + Real.sqrt (1 - t))
-  let u := b ^ ((1 : ℝ) / 3)
-  let k := u ^ 2 * ((1 - (1 + p) * t / 4) - 4) / 6
-  have hden : 0 < 1 + Real.sqrt (1 - t) := by positivity
-  have hsqrt : Real.sqrt (1 - t) ≤ 1 :=
-    (Real.sqrt_le_left zero_le_one).2 (by linarith only [ht.1])
-  have hb₁ : 1 ≤ b := (le_div_iff₀ hden).2 (by linarith)
-  have hb₂ : b ≤ (2 : ℝ) ^ (3 : ℝ) := by
-    norm_num [b]
-    exact (div_le_iff₀ hden).2 (by linarith [Real.sqrt_nonneg (1 - t)])
-  have hu₁ : 1 ≤ u := Real.one_le_rpow hb₁ (by norm_num)
-  have hu₂ : u ≤ 2 := by
-    have h := Real.rpow_le_rpow (by positivity : 0 ≤ b) hb₂ (by norm_num : 0 ≤ (1 : ℝ) / 3)
-    rwa [← Real.rpow_mul (by norm_num), show (3 : ℝ) * (1 / 3) = 1 by norm_num,
-      Real.rpow_one] at h
-  have hpt₀ : 0 ≤ (1 + p) * t := mul_nonneg (by linarith only [hp.1]) ht.1.le
-  have hpt₂ : (1 + p) * t ≤ 2 := by
-    exact (mul_le_of_le_one_right (by linarith only [hp.1]) ht.2).trans
-      (by linarith only [hp.2])
-  have hcoef₀ : 0 ≤ 3 + (1 + p) * t / 4 := by linarith only [hpt₀]
-  have hcoef₄ : 3 + (1 + p) * t / 4 ≤ 4 := by linarith only [hpt₂]
-  have hk : k = -(u ^ 2 * (3 + (1 + p) * t / 4)) / 6 := by dsimp [k]; ring
-  have hk₁ : -3 ≤ k := by
-    have h := mul_le_mul (pow_le_pow_left₀ (zero_le_one.trans hu₁) hu₂ 2) hcoef₄ hcoef₀
-      (by norm_num)
-    rw [hk]
-    linarith only [h]
-  have hk₂ : k ≤ 0 := by
-    rw [hk]
-    exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (mul_nonneg (sq_nonneg _) hcoef₀))
-      (by norm_num)
-  have herror : |z.1 - u * η - k * η ^ 2| ≤ 182 * η ^ 3 := he.2.1
-  obtain ⟨hlo, hhi⟩ := abs_le.mp herror
-  have hη₂ := mul_le_mul_of_nonneg_right hη hη₀.le
-  have hη₃ := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hη₀.le hη 2) hη₀.le
-  have hlow := mul_le_mul_of_nonneg_right hu₁ hη₀.le
-  have hhigh := mul_le_mul_of_nonneg_right hu₂ hη₀.le
-  have hklow := mul_le_mul_of_nonneg_right hk₁ (sq_nonneg η)
-  have hkhigh := mul_nonpos_of_nonpos_of_nonneg hk₂ (sq_nonneg η)
-  exact ⟨he.1, by linarith only [hlo, hη₂, hη₃, hlow, hklow, hη₀],
-    by linarith only [hhi, hη₃, hhigh, hkhigh, hη₀]⟩
+  exact ⟨he.1, he.2.1⟩
+
+private theorem optimizer_depth_limit {η t p : ℕ → ℝ} {z : ℕ → ℝ × ℝ}
+    (hη₀ : ∀ n, 0 < η n) (ht₀ : ∀ n, 0 ≤ t n) (hp : ∀ n, p n ∈ Icc (0 : ℝ) 1)
+    (hη : Tendsto η atTop (𝓝 0)) (ht : Tendsto t atTop (𝓝 0))
+    (he : ∀ᶠ n in atTop,
+      let u := (4 / (1 + Real.sqrt (1 - t n))) ^ ((1 : ℝ) / 3)
+      let k := u ^ 2 * ((1 - (1 + p n) * t n / 4) - 4) / 6
+      |(z n).1 - u * η n - k * η n ^ 2| ≤ 182 * η n ^ 3) :
+    Tendsto (fun n => (z n).1 / η n) atTop (𝓝 ((2 : ℝ) ^ ((1 : ℝ) / 3))) := by
+  let u := fun n => (4 / (1 + Real.sqrt (1 - t n))) ^ ((1 : ℝ) / 3)
+  let k := fun n => u n ^ 2 * ((1 - (1 + p n) * t n / 4) - 4) / 6
+  let c := (2 : ℝ) ^ ((1 : ℝ) / 3)
+  have hsqrt : Tendsto (fun n => Real.sqrt (1 - t n)) atTop (𝓝 1) := by
+    simpa using ((tendsto_const_nhds (x := (1 : ℝ))).sub ht).sqrt
+  have hb : Tendsto (fun n => 4 / (1 + Real.sqrt (1 - t n))) atTop (𝓝 2) := by
+    have h := (tendsto_const_nhds (x := (4 : ℝ))).div
+      ((tendsto_const_nhds (x := (1 : ℝ))).add hsqrt) (by norm_num)
+    change Tendsto (fun n => 4 / (1 + Real.sqrt (1 - t n))) atTop
+      (𝓝 ((4 : ℝ) / (1 + 1))) at h
+    norm_num at h
+    exact h
+  have hu : Tendsto u atTop (𝓝 c) := hb.rpow_const (by norm_num)
+  have hpt : Tendsto (fun n => (1 + p n) * t n) atTop (𝓝 0) := by
+    refine tendsto_const_nhds.squeeze (by simpa using ht.const_mul (2 : ℝ)) ?_ ?_
+    · intro n
+      exact mul_nonneg (by linarith only [(hp n).1]) (ht₀ n)
+    · intro n
+      exact mul_le_mul_of_nonneg_right (by linarith only [(hp n).2]) (ht₀ n)
+  have hk : Tendsto k atTop (𝓝 (c ^ 2 * ((1 - 0 / 4) - 4) / 6)) :=
+    ((hu.pow 2).mul (((tendsto_const_nhds (x := (1 : ℝ))).sub (hpt.div_const 4)).sub
+      (tendsto_const_nhds (x := (4 : ℝ))))).div_const 6
+  have hkη : Tendsto (fun n => k n * η n) atTop (𝓝 0) := by
+    simpa only [mul_zero] using hk.mul hη
+  have herr : Tendsto (fun n => (z n).1 / η n - u n - k n * η n) atTop (𝓝 0) := by
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    simp only [Real.norm_eq_abs]
+    refine tendsto_const_nhds.squeeze' (by simpa using (hη.pow 2).const_mul (182 : ℝ))
+      (Eventually.of_forall fun n => abs_nonneg _) ?_
+    filter_upwards [he] with n hn
+    change |(z n).1 - u n * η n - k n * η n ^ 2| ≤ 182 * η n ^ 3 at hn
+    have hident : ((z n).1 - u n * η n - k n * η n ^ 2) / η n =
+        (z n).1 / η n - u n - k n * η n := by
+      field_simp [(hη₀ n).ne']
+    rw [← hident, abs_div, abs_of_pos (hη₀ n), div_le_iff₀ (hη₀ n)]
+    convert hn using 1 <;> ring
+  convert (herr.add hu).add hkη using 1
+  · ext n
+    ring
+  · simp [c]
 
 /-- The normalized difference of attained weighted costs converges to eight exactly when
 the cube-root tolerance ratio and the scale divided by that ratio both converge to zero. -/
@@ -410,6 +419,16 @@ theorem weighted_anchor_share_gain_tendsto_eight_iff
         rw [← hdiff n (hz₁ n)]
         exact div_le_div_of_nonneg_right (sub_le_sub_left (hm₂ n (hz₁ n)) _) (hden n).le
   have hη₀ n : 0 < η n := Real.rpow_pos_of_pos (div_pos (hq n) (hγ n)) _
+  have small_expansions {p : ℕ → ℝ} {z : ℕ → ℝ × ℝ}
+      (hp : ∀ n, p n ∈ Icc (0 : ℝ) 1) (hz : ∀ n, z n ∈ legalRatios)
+      (hm : ∀ n, IsMinOn (cost n (p n)) legalRatios (z n))
+      (hη : Tendsto η atTop (𝓝 0)) :
+      ∀ᶠ n in atTop,
+        let u := (4 / (1 + Real.sqrt (1 - t n))) ^ ((1 : ℝ) / 3)
+        let k := u ^ 2 * ((1 - (1 + p n) * t n / 4) - 4) / 6
+        (z n).2 = 1 ∧ |(z n).1 - u * η n - k * η n ^ 2| ≤ 182 * η n ^ 3 := by
+    filter_upwards [hη.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 32))] with n hn
+    exact small_optimizer_expansion (hq n) (hγ n) (ht n) (hp n) (hz n) (hm n) hn.le
   constructor
   · intro hG
     have hdiscount : Tendsto (fun n => discount (s₁ n) (r₁ n)) atTop (𝓝 8) :=
@@ -424,41 +443,42 @@ theorem weighted_anchor_share_gain_tendsto_eight_iff
       filter_upwards [hr.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 8))] with n h
       exact tolerance_ratio_le (hq n) (hγ n) (ht n) (hp₁ n) (hz₁ n) (hm₁ n) h.le
     have hη : Tendsto η atTop (𝓝 0) := hratio.rpow_const_nhds_zero (by norm_num)
-    refine ⟨hη, tendsto_const_nhds.squeeze' (by simpa using hsr.const_mul (3 : ℝ))
-      (Eventually.of_forall fun n => div_nonneg (ht n).1.le (hη₀ n).le) ?_⟩
-    filter_upwards [hη.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 32))] with n hn
-    obtain ⟨hy, _, hx⟩ := optimizer_bounds (hq n) (hγ n) (ht n) (hp₁ n) (hz₁ n) (hm₁ n) hn.le
-    change t n / η n ≤ 3 * (s₁ n / r₁ n)
-    dsimp only [s₁, r₁]
-    rw [hy, mul_one, div_one]
-    calc
-      _ = (3 * t n) / (3 * η n) := by
-        rw [mul_div_mul_left _ _ (by norm_num : (3 : ℝ) ≠ 0)]
-      _ ≤ (3 * t n) / (z₁ n).1 :=
-        div_le_div_of_nonneg_left (mul_nonneg (by norm_num) (ht n).1.le) (hz₁ n).1 hx
-      _ = _ := mul_div_assoc _ _ _
-  · rintro ⟨hη, htη⟩
-    have hsmall : ∀ᶠ n in atTop,
-        (z₂ n).2 = 1 ∧ η n / 2 ≤ (z₂ n).1 ∧ (z₂ n).1 ≤ 3 * η n := by
-      filter_upwards [hη.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 32))] with n hn
-      exact optimizer_bounds (hq n) (hγ n) (ht n) (hp₂ n) (hz₂ n) (hm₂ n) hn.le
-    have hx : Tendsto (fun n => (z₂ n).1) atTop (𝓝 0) :=
-      tendsto_const_nhds.squeeze' (by simpa using hη.const_mul (3 : ℝ))
-        (Eventually.of_forall fun n => (hz₂ n).1.le) (hsmall.mono fun _ h => h.2.2)
-    have htx : Tendsto (fun n => t n / (z₂ n).1) atTop (𝓝 0) := by
-      refine tendsto_const_nhds.squeeze' (by simpa using htη.const_mul (2 : ℝ))
-        (Eventually.of_forall fun n => div_nonneg (ht n).1.le (hz₂ n).1.le) ?_
+    have hsmall := small_expansions hp₁ hz₁ hm₁ hη
+    have hs : Tendsto s₁ atTop (𝓝 0) := by
+      simpa only [zero_mul] using (hsr.mul hr).congr (fun n => div_mul_cancel₀ _ (hr₁ n).1.ne')
+    have ht₀ : Tendsto t atTop (𝓝 0) := by
+      refine hs.congr' ?_
       filter_upwards [hsmall] with n hn
-      calc
-        _ ≤ t n / (η n / 2) :=
-          div_le_div_of_nonneg_left (ht n).1.le (by have := hη₀ n; positivity) hn.2.1
-        _ = 2 * (t n / η n) := by
-          rw [div_div_eq_mul_div]
-          simp only [div_eq_mul_inv]
-          ring
+      change t n * (z₁ n).2 = t n
+      rw [hn.1, mul_one]
+    have hxη := optimizer_depth_limit hη₀ (fun n => (ht n).1.le) hp₁ hη ht₀
+      (hsmall.mono fun _ h => h.2)
+    refine ⟨hη, ?_⟩
+    have hprod := hsr.mul hxη
+    refine (by simpa only [zero_mul] using hprod : Tendsto
+      (fun n => s₁ n / r₁ n * ((z₁ n).1 / η n)) atTop (𝓝 0)).congr' ?_
+    filter_upwards [hsmall] with n hn
+    change t n * (z₁ n).2 / ((z₁ n).1 / (z₁ n).2) * ((z₁ n).1 / η n) = t n / η n
+    rw [hn.1, mul_one, div_one]
+    field_simp [(hz₁ n).1.ne', (hη₀ n).ne']
+  · rintro ⟨hη, htη⟩
+    have hsmall := small_expansions hp₂ hz₂ hm₂ hη
     have ht₀ : Tendsto t atTop (𝓝 0) := by
       have heq (n : ℕ) : t n / η n * η n = t n := div_mul_cancel₀ _ (hη₀ n).ne'
       simpa only [heq, mul_zero] using htη.mul hη
+    have hxη := optimizer_depth_limit hη₀ (fun n => (ht n).1.le) hp₂ hη ht₀
+      (hsmall.mono fun _ h => h.2)
+    have hx : Tendsto (fun n => (z₂ n).1) atTop (𝓝 0) := by
+      simpa only [mul_zero] using (hxη.mul hη).congr (fun n => div_mul_cancel₀ _ (hη₀ n).ne')
+    have htx : Tendsto (fun n => t n / (z₂ n).1) atTop (𝓝 0) := by
+      have hc : (2 : ℝ) ^ ((1 : ℝ) / 3) ≠ 0 := ne_of_gt (by positivity)
+      have ht_div := htη.div hxη hc
+      change Tendsto (fun n => (t n / η n) / ((z₂ n).1 / η n)) atTop
+        (𝓝 (0 / (2 : ℝ) ^ ((1 : ℝ) / 3))) at ht_div
+      refine (by simpa only [zero_div] using ht_div : Tendsto
+        (fun n => (t n / η n) / ((z₂ n).1 / η n)) atTop (𝓝 0)).congr ?_
+      intro n
+      field_simp [(hz₂ n).1.ne', (hη₀ n).ne']
     have hdiscount := tendsto_discount ht₀ hx htx
     refine tendsto_const_nhds.squeeze' hdiscount
       (Eventually.of_forall fun n => (sharpGainEndpointBound (hs₁ n) (hr₁ n)).le.trans (hleft n)) ?_
