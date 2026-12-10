@@ -96,7 +96,9 @@ private theorem walk_first (x : Labels) (v : Vertex) (n : ℕ) :
 private theorem six_more (x : Labels) (v : Vertex) (odd : linkParity x v = true) (n : ℕ) :
     walk x v false (n+6) = ((walk x v false n).1, !(walk x v false n).2) := by
   induction n with
-  | zero => simpa [odd] using walk_after_link x v false
+  | zero =>
+      change walk x v false 6 = (0, true)
+      simpa only [Bool.false_xor, odd] using walk_after_link x v false
   | succ n ih =>
       rw [Nat.succ_add, walk, ih]
       simp [walk, nextCorner]
