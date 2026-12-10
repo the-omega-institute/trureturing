@@ -1,0 +1,16 @@
+# Source b061af1b96b46f967133f4949f9595947214e32d
+[tools."http:trureturing-benchmark-consumers"]
+version = "0.1.0-alpha.1.pr.142"
+bin = "trureturing-benchmark-consumers"
+
+[tools."http:trureturing-benchmark-consumers".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/benchmark-consumers-v0.1.0-alpha.1.pr.142/trureturing-benchmark-consumers-linux-aarch64"
+checksum = "sha256:f01db32e5f8c709b4b6fa48d5981d93a57644f49b1b700f4d20f59b48677f7b6"
+
+[tools."http:trureturing-benchmark-consumers".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/benchmark-consumers-v0.1.0-alpha.1.pr.142/trureturing-benchmark-consumers-linux-x86_64"
+checksum = "sha256:2a33a07cd4022ffd6779a853f8e53ed92d5d798791c28589983793dac39770b3"
+
+[tools."http:trureturing-benchmark-consumers".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/benchmark-consumers-v0.1.0-alpha.1.pr.142/trureturing-benchmark-consumers-macos-aarch64"
+checksum = "sha256:3a8ad11a00166a30f20d3e78ea66fbeea7956689eb9d8af4477510fac61aa8f4"
