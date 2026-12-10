@@ -225,32 +225,6 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (legalRatios)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedOuter
   (weighted_outer_endpoint_criterion weightedCost)
 
-private noncomputable def depthCoordinate (u : ℝ) : ℝ := 1 - Real.sqrt (1 - u)
-
-private theorem physical_image_legal {a b : ℝ} (h : (a, b) ∈ depthTriangle 1) :
-    (physicalDepth a, physicalDepth b) ∈ legalRatios := by
-  obtain ⟨ha, hab, hb⟩ := h
-  have hdiff : physicalDepth b - physicalDepth a = (b - a) * (2 - a - b) := by
-    unfold physicalDepth
-    ring
-  refine ⟨mul_pos ha (by linarith), ?_, ?_⟩
-  · exact sub_pos.mp (hdiff ▸ mul_pos (sub_pos.mpr hab) (by linarith))
-  · unfold physicalDepth
-    nlinarith only [sq_nonneg (1 - b)]
-
-private theorem depth_coordinates_legal {z : ℝ × ℝ} (hz : z ∈ legalRatios) :
-    (depthCoordinate z.1, depthCoordinate z.2) ∈ depthTriangle 1 := by
-  have h1 : z.1 ≤ 1 := hz.2.1.le.trans hz.2.2
-  have hA : Real.sqrt (1 - z.1) < 1 :=
-    (Real.sqrt_lt' (by norm_num : (0 : ℝ) < 1)).mpr (by linarith [hz.1])
-  have hAB := Real.sqrt_lt_sqrt (sub_nonneg.mpr hz.2.2) (sub_lt_sub_left hz.2.1 (1 : ℝ))
-  exact ⟨sub_pos.mpr hA, sub_lt_sub_left hAB _, sub_le_self _ (Real.sqrt_nonneg _)⟩
-
-private theorem physical_of_depth {r : ℝ} (hr : r ≤ 1) :
-    physicalDepth (depthCoordinate r) = r := by
-  unfold physicalDepth depthCoordinate
-  nlinarith only [Real.sq_sqrt (sub_nonneg.mpr hr)]
-
 /-- The sign of the outer partial at each attained inner slice locates the cap. -/
 theorem weighted_outer_transition_sign {α : ℝ} :
     let readCost := fun input : ℝ × (ℝ × (ℝ × ℝ)) =>
@@ -277,29 +251,21 @@ theorem weighted_outer_transition_sign {α : ℝ} :
     · exact ⟨0, fun h => (hb h).elim⟩
   choose X hX using hX
   obtain ⟨p, hp, _, hCap⟩ := weighted_outer_unique_transition hα hβ hγ
-  have hp1 : p.1 ≤ 1 := hp.1.2.1.le.trans hp.1.2.2
   have hp2 : p.2 < 1 :=
     (weighted_outer_endpoint_criterion hα hβ hγ).2.2 hγα p hp
   let a := depthCoordinate p.1
   let b := depthCoordinate p.2
-  have hz : (a, b) ∈ depthTriangle 1 := depth_coordinates_legal hp.1
-  have hb : b ∈ Ioo 0 1 := ⟨hz.1.trans hz.2.1, sub_lt_self 1 (Real.sqrt_pos.2 (sub_pos.mpr hp2))⟩
-  have hf (z : ℝ × ℝ) (hz : z ∈ depthTriangle 1) :
-      weightedCost α β γ 1 (physicalDepth z.1) (physicalDepth z.2) = F z := by
-    have hp' := (physical_image_legal hz).2.2
-    simpa only [one_pow, one_mul, div_one] using
-      weightedCost_eq_transformed hα hβ.le hγ (show (1 : ℝ) ∈ Ioc 0 1 by norm_num)
-        hz.1 hz.2.1 hz.2.2 hp'
+  have hOne : (1 : ℝ) ∈ Ioc 0 1 := by norm_num
+  have hDepthOne : depthCoordinate 1 = 1 := by norm_num [depthCoordinate]
+  have hTransform : transformRatios 1 p = (a, b) := by
+    simp only [transformRatios, one_mul, a, b]
+  have hz : (a, b) ∈ depthTriangle 1 := by
+    simpa only [hDepthOne, hTransform] using transformRatios_mem hOne hp.1
+  have hb : b ∈ Ioo 0 1 :=
+    ⟨hz.1.trans hz.2.1, sub_lt_self 1 (Real.sqrt_pos.2 (sub_pos.mpr hp2))⟩
   have hmin : IsMinOn F (depthTriangle 1) (a, b) := by
-    intro z hz'
-    have h := hp.2 (physical_image_legal hz')
-    have hl := hf (a,b) hz
-    change weightedCost α β γ 1 (physicalDepth a) (physicalDepth b) = F (a,b) at hl
-    rw [physical_of_depth hp1, physical_of_depth hp.1.2.2] at hl
-    change weightedCost α β γ 1 p.1 p.2 ≤
-      weightedCost α β γ 1 (physicalDepth z.1) (physicalDepth z.2) at h
-    rw [hl, hf z hz'] at h
-    exact h
+    simpa only [hDepthOne, hTransform, F] using
+      transformed_min_of_original hα hβ.le hγ hOne hp.1 hp.2
   have ha : a ∈ Ioo 0 b := ⟨hz.1, hz.2.1⟩
   have hslice : IsMinOn (fun a => F (a, b)) (Ioo 0 b) a :=
     fun x hx => hmin (show (x,b) ∈ depthTriangle 1 from ⟨hx.1, hx.2, hb.2.le⟩)
@@ -322,6 +288,6 @@ theorem weighted_outer_transition_sign {α : ℝ} :
   · intro t ht z hz' hm
     have h := hCap t ht z ⟨hz', hm⟩
     change t * z.2 = min t (physicalDepth (depthCoordinate p.2))
-    rwa [physical_of_depth hp.1.2.2]
+    rwa [physicalDepth_depthCoordinate hp.1.2.2]
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedOuterTransitionSign
