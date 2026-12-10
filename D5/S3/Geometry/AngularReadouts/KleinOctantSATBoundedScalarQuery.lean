@@ -6,7 +6,7 @@
    utility: none
    digest: Determine the exact number of scalar queries on rational boards of prescribed total precision. One binary node and a matrix-independent decoder suffice above the zero-query threshold. -/
 import D5.S3.Geometry.AngularReadouts.KleinOctantSATIntegralBoardCurve
-import D5.S3.Geometry.AngularReadouts.KleinOctantSATBoundedRationalReadout
+import D5.S3.Geometry.AngularReadouts.KleinOctantSATConvergentReadout
 import D5.S3.Geometry.AngularReadouts.KleinOctantSATPermanentBitThreshold
 import D5.S3.Geometry.AngularReadouts.KleinOctantSATAdaptiveTranscript
 
@@ -21,7 +21,7 @@ variable {k b : ℕ}
 
 def nodeExponent (k b : ℕ) := 1+b+exponent k b
 def node (k b : ℕ) : ℕ := 2^nodeExponent k b
-def read (k b : ℕ) := KleinOctantSATBoundedRationalReadout.decode (2^b) (radius k b)
+def read (k b : ℕ) := KleinOctantSATConvergentReadout.decode (2^b) (radius k b)
 
 theorem node_bits (k b : ℕ) : (node k b).size=nodeExponent k b+1 := Nat.size_pow
 
@@ -57,7 +57,7 @@ theorem read_sample (A : Matrix (Fin k) (Fin k) ℚ) (hb : inputBits A≤b) :
       ((node k b+1 : ℕ) : ℤ)*u+z := by push_cast; dsimp [z]; omega
   have he' := congrArg (Int.cast : ℤ → ℚ) he
   simp only [Int.cast_add,Int.cast_mul,Int.cast_natCast,sample,modulus] at he'
-  apply (KleinOctantSATBoundedRationalReadout.recover hd hdD
+  apply (KleinOctantSATConvergentReadout.recover hd hdD
     (KleinOctantSATIntegralBoardCurve.signed_bound A hb) he').trans
   apply (div_eq_iff (by exact_mod_cast hd.ne')).mpr
   exact KleinOctantSATRationalBoardClearing.permanent A
@@ -80,8 +80,11 @@ theorem exact_complexity (k b : ℕ) :
       omega
   · rw [show queries k b=1 from ite_eq_right small]
     push Not at small
-    refine ⟨⟨.ask (node k b) (Nat.cast_nonneg _) (fun y => .done (read k b y)),
-      fun A hb => read_sample A hb⟩,?_⟩
+    let oneQuery : Strategy 1 := .ask (node k b) (Nat.cast_nonneg _) (fun y => .done (read k b y))
+    refine ⟨⟨oneQuery,?_⟩,?_⟩
+    · intro A hb
+      simp only [oneQuery,result]
+      exact read_sample A hb
     intro r s h
     by_contra! low
     have : r=0 := by omega
