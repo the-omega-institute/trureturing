@@ -1,4 +1,4 @@
-name: Verify readers on the workflow retirement candidate
+name: Verify readers on the Playbook and Scribe retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
