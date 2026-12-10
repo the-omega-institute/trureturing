@@ -114,5 +114,18 @@ private def LM : Fin 2 → Fin 2 → (ℤ ×ₗ ℤ) :=
 private def LN : Fin 2 → Fin 2 → (ℤ ×ₗ ℤ) :=
   ![![toLex (1,0),toLex (1,1)],![toLex (1,1),toLex (1,0)]]
 example : Result (fun _ _ => True) LM LN := by
-  apply bounded_conformal_chain <;> decide
+  apply bounded_conformal_chain <;> unfold Feasible <;> decide
 example : LM ≠ LN := by decide
+
+example (E : U → V → Prop) (M N : U → V → G)
+    (hM : ∀ u v, 0 ≤ M u v) (hN : ∀ u v, 0 ≤ N u v)
+    (hM0 : ∀ u, ∑ v, M u v = 0) (hN0 : ∀ u, ∑ v, N u v = 0) :
+    Result E M N ∧ M = N := by
+  have hm (u : U) (v : V) : M u v = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg (fun v _ => hM u v)).mp (hM0 u) v (Finset.mem_univ v)
+  have hn (u : U) (v : V) : N u v = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg (fun v _ => hN u v)).mp (hN0 u) v (Finset.mem_univ v)
+  have he : M = N := by funext u v; rw [hm,hn]
+  refine ⟨bounded_conformal_chain E M N ?_ ?_,he⟩
+  · exact ⟨hM,fun u v _ => hm u v,by simp [hm,hn],by simp [hm,hn]⟩
+  · exact ⟨hN,fun u v _ => hn u v,fun _ => rfl,fun _ => rfl⟩
