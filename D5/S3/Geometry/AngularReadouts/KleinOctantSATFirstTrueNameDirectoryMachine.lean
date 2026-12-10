@@ -96,9 +96,9 @@ theorem directory_length (f : SAT.CNF) : (directory f).length ≤ (SAT.encode f)
 private def prepare := seq (StackControl.moveWord (k:=9) 0 6 2) (StackWords.copyMap 6 7 2 true true)
 private def finish := seq (prependNat (k:=9) 8 9 2) (StackControl.moveWord 9 0 2)
 def program := seq prepare (seq sweep finish)
-private def encoding := (StackControl.moveEncoding.sum StackWords.copyMapEncoding).sum
+def programEncoding := (StackControl.moveEncoding.sum StackWords.copyMapEncoding).sum
   (KleinOctantSATFirstTrueNameDirectory.encoding.sum (prependNatEncoding.sum StackControl.moveEncoding))
-noncomputable def machine := compile program encoding
+noncomputable def machine := compile program programEncoding
 
 theorem program_run (f : SAT.CNF) : let w := SAT.encode f; let L := w.length
     ∃ t ≤ 40*(L+1)^2, Exec program program.start (bank w [] [] 0 0 0 0) t

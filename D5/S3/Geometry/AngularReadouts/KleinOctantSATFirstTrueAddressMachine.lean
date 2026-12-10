@@ -14,11 +14,11 @@ set_option autoImplicit false
 
 private def emitEncoding := fieldEncoding.sum (fieldEncoding.sum ((Encoding.fin 6).sum Encoding.bool))
 private def rowEncoding := (Encoding.fin 5).sum ((Encoding.bool.sum emitEncoding).sum ((Encoding.fin 3).sum Encoding.bool))
-private def writerEncoding := (Encoding.fin 5).sum (Encoding.bool.sum rowEncoding)
-private def bodyMachine := StackProgram.compile writer writerEncoding
+def writerLabels := (Encoding.fin 5).sum (Encoding.bool.sum rowEncoding)
+private def bodyMachine := StackProgram.compile writer writerLabels
 
 def program := seq writer (StackWords.transfer (k:=8) 1 0)
-def encoding := writerEncoding.sum (Encoding.fin 3)
+def encoding := writerLabels.sum (Encoding.fin 3)
 def machine := StackProgram.compile program encoding
 
 theorem stack_run (f : SAT.CNF) : let L := (SAT.encode f).length
