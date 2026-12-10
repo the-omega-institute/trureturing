@@ -1,4 +1,4 @@
-name: Verify historical benchmark registrations and installed consumers
+name: Exercise the fork scope and the benchmark readers on the worktree publication candidate
 on: workflow_dispatch
 permissions:
   actions: read
@@ -28,6 +28,12 @@ jobs:
           repository: the-omega-institute/trureturing-tools
           ref: a7985b1df1fda32edec2877343d7bd0494961163
           path: benchmark-protocol
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: 9a1740e55c7f8d0419d8049aea47a6e05488db38
+          path: fork-protocol
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
