@@ -190,14 +190,14 @@ theorem tenPoint_exists_markedEightScheduleWithoutFour {S : Finset LiftedPoint}
       LineAllEven (liftedFinset q M H z) ∧
       let x := fun i : ℕ => if hi : i < 8 then (E (q (σ ⟨i, hi⟩))).1 else 0
       let y := fun i : ℕ => if hi : i < 8 then (E (q (σ ⟨i, hi⟩))).2 else 0
-      (∀ i < 8, ∀ j < 8, i < j → x i < x j) ∧
+      (σ.symm M).val < 4 ∧ (∀ i < 8, ∀ j < 8, i < j → x i < x j) ∧
         ((σ.symm M).val, realSchedule (List.range 8) x y) ∈ markedEightSchedulesWithoutFour := by
-  obtain ⟨T, q, M, H, z, E, σ, hq, hH, hImage, hSpan', hLines', hx, hSchedule⟩ :=
+  obtain ⟨T, q, M, H, z, E, σ, hq, hH, hImage, hSpan', hLines', hMark, hx, hSchedule⟩ :=
     tenPoint_exists_markedEightSchedule hCard hSpan hLines
   have hEven : Even (liftedFinset q M H z).card := by
     rw [← hImage, Finset.card_image_of_injective _ T.injective, hCard]
     exact ⟨5, rfl⟩
-  exact ⟨T, q, M, H, z, E, σ, hq, hH, hImage, hSpan', hLines', hx,
+  exact ⟨T, q, M, H, z, E, σ, hq, hH, hImage, hSpan', hLines', hMark, hx,
     liftedFinset_realSchedule_mem_markedEightSchedulesWithoutFour q M H z E σ hq hH
       hEven hLines' hSchedule⟩
 

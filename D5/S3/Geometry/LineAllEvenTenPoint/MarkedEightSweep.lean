@@ -122,6 +122,24 @@ private theorem exists_ranked_enum {I : Finset V} {n : ℕ} (hCard : I.card = n)
     rw [(hi i hil).2, (hi j hjl).2]
     exact List.pairwise_iff_getElem.mp (Finset.sortedLT_sort _).pairwise i j hil hjl hij
 
+/-- Orient the first coordinate so the marked point has one of the first four ranks. -/
+private theorem orient_marked_rank (r : Fin 8 → V) (M : Fin 8)
+    (e : V ≃ₗ[ℝ] QuotientPoint) (σ : Fin 8 ≃ Fin 8)
+    (hx : StrictMono fun i => (e (r (σ i))).1) :
+    ∃ (e' : V ≃ₗ[ℝ] QuotientPoint) (σ' : Fin 8 ≃ Fin 8),
+      (σ'.symm M).val < 4 ∧ StrictMono (fun i => (e' (r (σ' i))).1) := by
+  by_cases hMark : (σ.symm M).val < 4
+  · exact ⟨e, σ, hMark, hx⟩
+  · let reflection := (LinearEquiv.neg ℝ (M := ℝ)).prodCongr (LinearEquiv.refl ℝ ℝ)
+    refine ⟨e.trans reflection, Fin.revPerm.trans σ, ?_, ?_⟩
+    · change (σ.symm M).rev.val < 4
+      have hBound := (σ.symm M).isLt
+      simp only [Fin.val_rev]
+      omega
+    · intro i j hij
+      change -(e (r (σ i.rev))).1 < -(e (r (σ j.rev))).1
+      exact neg_lt_neg (hx (Fin.rev_lt_rev.mpr hij))
+
 end Ranking
 
 theorem ranked_spatial_quotient_legalEight {S : Finset LiftedPoint} {d : LiftedPoint}
@@ -192,7 +210,7 @@ theorem marked_lift_mem_markedEightSchedules {S : Finset LiftedPoint} {d : Lifte
     ∃ (e : QuotientPlane d ≃ₗ[ℝ] QuotientPoint) (σ : Fin 8 ≃ Fin 8),
       let x := fun i : ℕ => if hi : i < 8 then (e (e₀.symm (q (σ ⟨i, hi⟩)))).1 else 0
       let y := fun i : ℕ => if hi : i < 8 then (e (e₀.symm (q (σ ⟨i, hi⟩)))).2 else 0
-      (∀ i < 8, ∀ j < 8, i < j → x i < x j) ∧
+      (σ.symm M).val < 4 ∧ (∀ i < 8, ∀ j < 8, i < j → x i < x j) ∧
         ((σ.symm M).val, realSchedule (List.range 8) x y) ∈ markedEightSchedules := by
   let f := directionProjection d
   let I := S.image f
@@ -245,41 +263,46 @@ theorem marked_lift_mem_markedEightSchedules {S : Finset LiftedPoint} {d : Lifte
     · exact ((hx j j.isLt i i.isLt hl).ne (congrArg (fun v => (e v).1) hpij.symm)).elim
   let σ := Equiv.ofBijective label ⟨hlabelInj, Finite.injective_iff_surjective.mp hlabelInj⟩
   have hσ (i : Fin 8) : r (σ i) = p i := hlabel i
+  have hIncreasing : StrictMono (fun i => (e (r (σ i))).1) := by
+    intro i j hij
+    simpa only [hσ] using hx i i.isLt j j.isLt hij
+  obtain ⟨e', σ', hMark, hRank⟩ := orient_marked_rank r M e σ hIncreasing
   have hWeight (i : Fin 8) :
-      (projectionFiber S f (p i)).card = if i.val = (σ.symm M).val then 3 else 1 := by
-    let U := projectionFiber S f (p i)
+      (projectionFiber S f (r (σ' i))).card = if i.val = (σ'.symm M).val then 3 else 1 := by
+    let U := projectionFiber S f (r (σ' i))
     have hU : U.image T =
-        if σ i = M then H.image (fun u => (q M, u)) else {(q (σ i), z (σ i))} := by
+        if σ' i = M then H.image (fun u => (q M, u)) else {(q (σ' i), z (σ' i))} := by
       ext v
-      have hv : v ∈ U.image T ↔ v ∈ liftedFinset q M H z ∧ v.1 = q (σ i) := by
+      have hv : v ∈ U.image T ↔ v ∈ liftedFinset q M H z ∧ v.1 = q (σ' i) := by
         constructor
         · intro hm
           obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hm
           obtain ⟨ha, hi⟩ := Finset.mem_filter.mp ha
           refine ⟨hImage ▸ Finset.mem_image_of_mem T ha, ?_⟩
           rw [hT]
-          change e₀ (f a) = q (σ i)
-          rw [hi, ← hσ i, show r (σ i) = e₀.symm (q (σ i)) from rfl, e₀.apply_symm_apply]
+          change e₀ (f a) = q (σ' i)
+          rw [hi, show r (σ' i) = e₀.symm (q (σ' i)) from rfl, e₀.apply_symm_apply]
         · rintro ⟨hm, hi⟩
           rw [← hImage] at hm
           obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hm
           apply Finset.mem_image_of_mem
           refine Finset.mem_filter.mpr ⟨ha, e₀.injective ?_⟩
           rw [hT] at hi
-          change e₀ (f a) = q (σ i) at hi
-          rw [← hσ i, show r (σ i) = e₀.symm (q (σ i)) from rfl, e₀.apply_symm_apply]
+          change e₀ (f a) = q (σ' i) at hi
+          change e₀ (f a) = e₀ (e₀.symm (q (σ' i)))
+          rw [e₀.apply_symm_apply]
           exact hi
       rw [hv, hmem]
       have he :
           (∃ j, v.1 = q j ∧ if j = M then v.2 ∈ H else v.2 = z j) ∧
-            v.1 = q (σ i) ↔
-          v.1 = q (σ i) ∧ if σ i = M then v.2 ∈ H else v.2 = z (σ i) := by
+            v.1 = q (σ' i) ↔
+          v.1 = q (σ' i) ∧ if σ' i = M then v.2 ∈ H else v.2 = z (σ' i) := by
         constructor
         · rintro ⟨⟨j, hj, hz⟩, hi⟩
           obtain rfl := hq (hj.symm.trans hi)
           exact ⟨hi, hz⟩
         · intro h
-          exact ⟨⟨σ i, h.1, h.2⟩, h.1⟩
+          exact ⟨⟨σ' i, h.1, h.2⟩, h.1⟩
       rw [he]
       split
       · rename_i hi
@@ -289,31 +312,33 @@ theorem marked_lift_mem_markedEightSchedules {S : Finset LiftedPoint} {d : Lifte
       · rw [Finset.mem_singleton]
         exact ⟨fun ⟨hfst, hsnd⟩ => Prod.ext hfst hsnd,
           fun h => ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩⟩
-    have hm : σ i = M ↔ i.val = (σ.symm M).val :=
-      ⟨fun hi => congrArg Fin.val (σ.eq_symm_apply.mpr hi),
-        fun hi => σ.eq_symm_apply.mp (Fin.ext hi)⟩
+    have hm : σ' i = M ↔ i.val = (σ'.symm M).val :=
+      σ'.eq_symm_apply.symm.trans Fin.ext_iff
     change U.card = _
     rw [← Finset.card_image_of_injective U T.injective, hU, ← if_congr hm rfl rfl]
-    by_cases hi : σ i = M
+    by_cases hi : σ' i = M
     · rw [ite_eq_left hi, ite_eq_left hi,
         Finset.card_image_of_injective _ (fun _ _ he => congrArg Prod.snd he), hH]
     · rw [ite_eq_right hi, ite_eq_right hi, Finset.card_singleton]
-  let p' (i : ℕ) := if hi : i < 8 then r (σ ⟨i, hi⟩) else 0
-  have hp' (i : ℕ) (hi : i < 8) : p' i = p i := by simpa [p', hi] using hσ ⟨i, hi⟩
+  let p' (i : ℕ) := if hi : i < 8 then r (σ' ⟨i, hi⟩) else 0
   have hcover' (v : QuotientPlane d) : v ∈ I ↔ ∃ i < 8, p' i = v := by
-    rw [hp]
-    exact ⟨fun ⟨i, hi, he⟩ => ⟨i, hi, (hp' i hi).trans he⟩,
-      fun ⟨i, hi, he⟩ => ⟨i, hi, (hp' i hi).symm.trans he⟩⟩
+    simp only [hI, Finset.mem_image, Finset.mem_univ, true_and]
+    constructor
+    · rintro ⟨i, rfl⟩
+      exact ⟨σ'.symm i, (σ'.symm i).isLt, by simp [p', (σ'.symm i).isLt]⟩
+    · rintro ⟨i, hi, hv⟩
+      exact ⟨σ' ⟨i, hi⟩, by simpa [p', hi] using hv⟩
   have hx' (i : ℕ) (hi : i < 8) (j : ℕ) (hj : j < 8) (hij : i < j) :
-      (e (p' i)).1 < (e (p' j)).1 := by simpa only [hp' i hi, hp' j hj] using hx i hi j hj hij
-  have h := ranked_spatial_quotient_mem_markedEightSchedules e p' hcover' hx'
-    height hh hd hCard hSpan hLines (σ.symm M) (fun i hi => by
-      rw [hp' i hi]
-      exact hWeight ⟨i, hi⟩)
-  refine ⟨e, σ, ?_, ?_⟩
+      (e' (p' i)).1 < (e' (p' j)).1 := by
+    simpa only [p', hi, hj, dite_true] using
+      hRank (show (⟨i, hi⟩ : Fin 8) < ⟨j, hj⟩ from hij)
+  have h := ranked_spatial_quotient_mem_markedEightSchedules e' p' hcover' hx'
+    height hh hd hCard hSpan hLines (σ'.symm M) (fun i hi => by
+      simpa only [p', hi, dite_true] using hWeight ⟨i, hi⟩)
+  refine ⟨e', σ', hMark, ?_, ?_⟩
   · intro i hi j hj hij
     simpa [p', r, hi, hj] using hx' i hi j hj hij
-  · simpa only [p', r, apply_dite e, apply_dite Prod.fst, apply_dite Prod.snd,
+  · simpa only [p', r, apply_dite e', apply_dite Prod.fst, apply_dite Prod.snd,
       map_zero, Prod.fst_zero, Prod.snd_zero] using h
 
 /-- Every configuration satisfying the ten-point hypotheses supplies a
@@ -328,13 +353,13 @@ theorem tenPoint_exists_markedEightSchedule {S : Finset LiftedPoint}
       LineAllEven (liftedFinset q M H z) ∧
       let x := fun i : ℕ => if hi : i < 8 then (E (q (σ ⟨i, hi⟩))).1 else 0
       let y := fun i : ℕ => if hi : i < 8 then (E (q (σ ⟨i, hi⟩))).2 else 0
-      (∀ i < 8, ∀ j < 8, i < j → x i < x j) ∧
+      (σ.symm M).val < 4 ∧ (∀ i < 8, ∀ j < 8, i < j → x i < x j) ∧
         ((σ.symm M).val, realSchedule (List.range 8) x y) ∈ markedEightSchedules := by
   obtain ⟨d, e₀, height, T, q, M, H, z, hd, hh, hT, hq, hH, hImage, hSpan', hLines'⟩ :=
     tenPoint_exists_marked_lift hCard hSpan hLines
-  obtain ⟨e, σ, hx, hm⟩ :=
+  obtain ⟨e, σ, hMark, hx, hm⟩ :=
     marked_lift_mem_markedEightSchedules e₀ height T q M H z hd hh hT hq hH hImage hCard hSpan hLines
-  exact ⟨T, q, M, H, z, e₀.symm.trans e, σ, hq, hH, hImage, hSpan', hLines', hx, hm⟩
+  exact ⟨T, q, M, H, z, e₀.symm.trans e, σ, hq, hH, hImage, hSpan', hLines', hMark, hx, hm⟩
 
 end
 end LineAllEven42059.Sweep.RealSweep

@@ -18,7 +18,7 @@ Lean statement: `D5/S3/Geometry/LineAllEvenTenPoint/CoordinateExclusion.no_spann
 
 Let S be a finite set of ten distinct points of real three-space with full affine span. For a nonzero vector d, the image of S modulo the real span of d counts precisely the parallel lines in direction d that meet S. For at least one direction this count is odd.
 
-The proof transports S by a linear equivalence to a product model. A direction with a three-point fiber yields an eight-point planar projection with a marked point. The quotient and lift conditions place the ranked planar sweep in a filtered exact search. Its mark and schedule select one of 2952 checked determinant systems. The lifted geometry supplies the zero and strictly positive rows, including the marked midpoint constraint where required. The certificate cancels their weighted sum, giving a contradiction.
+The proof transports S by a linear equivalence to a product model. A direction with a three-point fiber yields an eight-point planar projection with a marked point. If the mark is in the last four ranks, negating the first coordinate reverses the ranks and moves the mark into the first four. The quotient and lift conditions place the resulting planar sweep in a filtered exact search. Its mark and schedule select one of 1476 checked determinant systems. The lifted geometry supplies the zero and strictly positive rows, including the marked midpoint constraint where required. The certificate cancels their weighted sum, giving a contradiction.
 
 Problem 5.1 asks for the exact minimum. The exclusion and the paper's cardinality parity observation together give a lower bound of twelve. The forty-point construction is the upper bound reported by the paper.
 

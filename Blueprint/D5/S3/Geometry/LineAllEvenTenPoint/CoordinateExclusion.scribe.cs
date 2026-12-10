@@ -23,8 +23,10 @@ internal sealed class CoordinateExclusionDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "The proof transports S by a linear equivalence to a product model. A direction with a "
                         + "three-point fiber yields an eight-point planar projection with a marked point. "
-                        + "The quotient and lift conditions place the ranked planar sweep in a filtered exact search. "
-                        + "Its mark and schedule select one of 2952 checked determinant systems. The lifted geometry "
+                        + "If the mark is in the last four ranks, negating the first coordinate reverses the ranks "
+                        + "and moves the mark into the first four. The quotient and lift conditions place the "
+                        + "resulting planar sweep in a filtered exact search. Its mark and schedule select "
+                        + "one of 1476 checked determinant systems. The lifted geometry "
                         + "supplies the zero and strictly positive rows, including the marked midpoint constraint "
                         + "where required. The certificate cancels their weighted sum, giving a contradiction.")))),
             Paragraph(Text(
