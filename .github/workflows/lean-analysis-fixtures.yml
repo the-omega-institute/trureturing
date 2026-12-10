@@ -1,4 +1,4 @@
-name: Validate installed projects after registered Lean probes retirement
+name: Validate installed projects after prime-slab Metal kernel retirement
 on: workflow_dispatch
 permissions:
   actions: read
@@ -76,6 +76,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: lean-probes-matrix-${{ matrix.runner }}-${{ matrix.project }}
+          name: prime-slab-matrix-${{ matrix.runner }}-${{ matrix.project }}
           path: ${{ runner.temp }}/admission-matrix
           if-no-files-found: error
