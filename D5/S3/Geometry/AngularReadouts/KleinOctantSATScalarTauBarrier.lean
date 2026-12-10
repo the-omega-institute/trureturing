@@ -33,17 +33,20 @@ theorem conditional {c s b : ℕ} (hyp : RootBound c) (hb : 0<b) {A : Program s}
   obtain ⟨T,f,hit,nz,roots⟩ := certificate hb ok
   exact roots.trans (by simpa only [show 1+(s+b+4)=s+b+5 by omega] using hyp _ T f hit nz)
 
+theorem gates_of_degree {s b : ℕ} (hb : 2≤b) (low : 2^b-1≤2^s) : b ≤ s := by
+  by_contra! smaller
+  have step : 2^s≤(2:ℕ)^(b-1) := Nat.pow_le_pow_right (by decide) (by omega)
+  have twice : (2:ℕ)^b=2^(b-1)*2 := by convert pow_succ 2 (b-1) using 2; omega
+  have one : 1<(2:ℕ)^(b-1) := one_lt_pow₀ (by decide) (by omega)
+  omega
+
 theorem unconditional {s b : ℕ} (hb : 2≤b) {A : Program s} (ok : Decoder b A) : b ≤ s := by
   obtain ⟨p,q,⟨i,hi⟩,⟨j,hj⟩,valid⟩ := ok
   have bound (f : ℤ[X]) (u : Fin (s+2)) (h : run A X u=f) : (liftQ f).natDegree≤2^s :=
     natDegree_map_le.trans (h ▸ KleinOctantSATIntegerDecoderCircuit.degree_le A u)
   have low := (KleinOctantSATSingleNodePrecision.magnitude_bits (by omega : 0<b) (2^s)).mp
     ⟨_,_,bound _ i hi,bound _ j hj,valid⟩
-  by_contra! smaller
-  have step : 2^s≤(2:ℕ)^(b-1) := Nat.pow_le_pow_right (by decide) (by omega)
-  have twice : (2:ℕ)^b=2^(b-1)*2 := by convert pow_succ 2 (b-1) using 2; omega
-  have one : 1<(2:ℕ)^(b-1) := one_lt_pow₀ (by decide) (by omega)
-  omega
+  exact gates_of_degree hb low
 
 theorem superpolynomial {c : ℕ} (hyp : RootBound c) (d : ℕ) :
     ∀ᶠ b : ℕ in atTop, ∀ (s : ℕ) (A : Program s), Decoder b A → b^d+d<s := by
