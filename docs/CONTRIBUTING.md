@@ -289,8 +289,8 @@ component pinned by the host. On macOS ARM64 and Linux x86-64, the nested
 compiler tests also invoke the host's pinned Distribution installer.
 
 ```sh
-tools_tag=v0.1.1-pr.155.349.g2135d2cca4cc
-tools_revision=2135d2cca4cccfeaee8f9901f84974b74722714e
+tools_tag=v0.1.1-pr.312.360.gbbb74096a2b1
+tools_revision=bbb74096a2b1635dbe83efb4812954a817d22686
 host_revision=$(git rev-parse HEAD) &&
   solution_checkout=$(mktemp -d "${TMPDIR:-/tmp}/trureturing-solution.XXXXXXXX") &&
   git clone --quiet --local --no-checkout . "$solution_checkout" &&
