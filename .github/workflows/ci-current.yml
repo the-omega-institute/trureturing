@@ -627,6 +627,10 @@ jobs:
             export TRURETURING_PROGRAM_WORKSPACE="$program" TRURETURING_ADMISSION_REPORT_WORKSPACE="$report"
             export STRATALINT_LEAN_PRODUCER_DLL="${STRATALINT_LEAN_PRODUCER_DLL:-${report%/*}/managed/StrataLint.Lean.dll}"
           fi
+          if [[ -f Meta/registered-check-materials/mise.toml ]]; then
+            selector=$(mise -q -C Meta/registered-check-materials exec http:trureturing-ci-check -- /usr/bin/which trureturing-ci-check)
+            export TRURETURING_CHECK_MATERIALS="$selector"
+          fi
           plan_runner=$(mise -q -C Meta/hosted-plan-runner exec http:trureturing-ci-check -- /usr/bin/which trureturing-ci-check)
           check=(mise -C Meta/local-gate exec http:chrono-ci http:trureturing-scribe-lean-inputs -- /usr/bin/env -C "$GITHUB_WORKSPACE"
             "$plan_runner" current pr-lean --scope-file "$RUNNER_TEMP/current-lean-plan.json")
