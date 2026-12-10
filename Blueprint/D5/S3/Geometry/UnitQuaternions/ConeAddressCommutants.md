@@ -44,8 +44,34 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.full_commu
 
 The average on the four corner coordinates and its complementary projection are orthogonal idempotents. Their two side-multiplicity matrices determine the diagonal and off-diagonal entries of a fixed operator. The two projections have zero cross products, so this correspondence is an algebra equivalence.
 
+**Theorem 1.4 (Two matrix blocks for one meridian).**
+
+Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.cone_commutant_alg_equiv`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.cone_commutant_alg_equiv` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The meridian exchanges the two values of one corner bit. The sum and difference of the common diagonal and off-diagonal blocks give four-dimensional sign blocks, and their half-sum and half-difference reconstruct the operator.
+
+**Theorem 1.5 (The eight global orbit sums and their corner product).**
+
+Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.global_orbit_sum_basis`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.global_orbit_sum_basis` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For each side matrix unit take the equal-corner identity or the distinct-corner adjacency. Two changes of corner give three returns and two paths to every other corner.
+
 ## References
 
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.all_cones_iff`
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.cone_commutant_alg_equiv`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.flat_coordinates`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.full_commutant_alg_equiv`
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.global_orbit_sum_basis`
