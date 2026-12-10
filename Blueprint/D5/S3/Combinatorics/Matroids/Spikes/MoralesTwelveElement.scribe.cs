@@ -40,7 +40,7 @@ internal sealed class MoralesTwelveElementDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + ".exists_twelve_element_rank_six_orientable"),
                 H("A rank-six witness on twelve elements"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Combinatorics/morales2026orientablematroids")),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/morales2026orientablematroids")),
                 Blocks(
                     Paragraph(Text("There is a matroid M whose ground is the whole twelve-element endpoint type and whose rank is "
                             + "six. It admits a representation over the field of sixteen elements by columns with six "
