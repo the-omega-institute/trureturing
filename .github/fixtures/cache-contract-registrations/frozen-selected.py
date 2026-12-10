@@ -36,12 +36,15 @@ lake=host/"lakefile.toml"
 old_lake=lake.read_bytes()
 added=[]
 try:
+    command("resolve-pinned-packages",["lake","env","true"])
+    package=host/".lake/packages/omegamath"
+    assert subprocess.check_output(["git","-C",package,"rev-parse","HEAD"],text=True).strip()=="c64650600c048fead65474535c97ea3586d63c28"
     libs={v["name"] for v in tomllib.loads(old_lake.decode())["lean_lib"]}
     with lake.open("a") as f:
-        for n in ("OmegaMath","OmegaChecks"):
+        for n in ("OmegaChecks",):
             if n not in libs:f.write(f'\n[[lean_lib]]\nname = "{n}"\nsrcDir = "src"\n')
     for rel,blob in fixture["sources"].items():
-        path=host/rel
+        path=(package if rel.startswith("src/OmegaMath/") else host)/rel
         assert not path.exists()
         path.parent.mkdir(exist_ok=True,parents=True)
         path.write_text(blob);added.append(path)
