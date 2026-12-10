@@ -180,9 +180,13 @@ runs:
       run: |
         mise -C Meta/compiler-supervisor install http:trureturing-report-supervisor
         supervisor="$(mise -C Meta/compiler-supervisor which trureturing-report-supervisor --tool http:trureturing-report-supervisor)"
+        compiler=(bash tools/scripts/worktree/lean-cache-run.sh --build-release)
+        if [[ -n "${TRURETURING_RELEASE_COMPILER_PROFILE:-}" ]]; then
+          compiler=(env LEAN_CACHE_MODE=verification LEAN_CACHE_INDEXED=1 bash "$GITHUB_ACTION_PATH/compiler-release-startup.sh" prepare verification)
+        fi
         result=0
         "$supervisor" --host-root "$GITHUB_WORKSPACE" --role lean-release-build -- \
-          bash .github/actions/lean-compile-layer/measure.sh --compile env FULL_BUILD=1 bash tools/scripts/worktree/lean-cache-run.sh --build-release || result=$?
+          bash .github/actions/lean-compile-layer/measure.sh --compile env FULL_BUILD=1 "${compiler[@]}" || result=$?
         if [[ "$result" == 124 ]]; then
           echo 'checkpoint=true' >> "$GITHUB_OUTPUT"
         else
