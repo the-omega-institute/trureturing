@@ -10,7 +10,7 @@ open scoped BigOperators
 open _root_.D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Quantum.Information.GramGeometry.RealFlatRectangularOddPrefix
-  (raw_product_bounded_rectangular_prefix_odd_le)
+  (raw_product_bounded_rectangular_prefix_odd_le raw_product_bounded_five_by_five_prefix_lt)
 
 namespace Reg.D5.S3.Quantum.Information.GramGeometry.RealFlatRectangularOddPrefix
 noncomputable section
@@ -44,8 +44,8 @@ private theorem dependence : ObservationalDependence sig actual := by
   have hbad : (1 : ℝ) ≤ 0 := Eq.mp (congrFun he 0) le_rfl
   norm_num at hbad
 
-private theorem identity_flat (x : Fin 2 → ℝ) (y : Fin 5 → ℝ) :
-    let B : Matrix (Fin 2 × Fin 5) (Fin 2 × Fin 5) ℝ := 1
+private theorem identity_flat {m n : ℕ} (x : Fin m → ℝ) (y : Fin n → ℝ) :
+    let B : Matrix (Fin m × Fin n) (Fin m × Fin n) ℝ := 1
     productVector x y ⬝ᵥ (B *ᵥ productVector x y) = (x ⬝ᵥ x) * (y ⬝ᵥ y) := by
   dsimp only
   rw [Matrix.one_mulVec]
@@ -98,6 +98,78 @@ def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, 
   continuation := .unknown
   familyRecord := none
   options := #[]
+
+namespace StrictFive
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ → Prop)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ _ => False) (fun e => nomatch e)
+
+
+private def strictActual : Realization signature :=
+  realize signature (fun _ _ x y => x < y) (fun e => nomatch e)
+
+private theorem strictDependence : ObservationalDependence signature strictActual := by
+  intro i
+  refine ⟨(), (0 : ℝ), (1 : ℝ), ?_⟩
+  intro he
+  have himpossible : (1 : ℝ) < 1 := Eq.mp (congrFun he 1) (by norm_num : (0 : ℝ) < 1)
+  exact (lt_irrefl 1) himpossible
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (B : Matrix (Fin 5 × Fin 5) (Fin 5 × Fin 5) ℝ) (hB : B.PosSemidef)
+    (_hbound : ∀ (x : Fin 5 → ℝ) (y : Fin 5 → ℝ),
+      productVector x y ⬝ᵥ (B *ᵥ productVector x y) ≤ (x ⬝ᵥ x) * (y ⬝ᵥ y)),
+    R.readout () () (∑ i : Fin 5, hB.isHermitian.eigenvalues₀
+      (Fin.castLE (by decide) i)) 21
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  exact h 1 Matrix.PosSemidef.one (fun x y => (identity_flat x y).le)
+
+def source : Registration arena (type_of% @raw_product_bounded_five_by_five_prefix_lt) where
+  actual := strictActual
+  bridge := Iff.rfl
+  variation := ⟨@raw_product_bounded_five_by_five_prefix_lt, rejected, rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law strictActual rejected rejected_law
+  dependence := strictDependence
+
+def audit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@raw_product_bounded_five_by_five_prefix_lt) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFlatRectangularOddPrefix.raw_product_bounded_five_by_five_prefix_lt.audit
+  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.RealFlatRectangularOddPrefix.StrictFive.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ x y => x < y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFlatRectangularOddPrefix
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end StrictFive
 
 end
 end Reg.D5.S3.Quantum.Information.GramGeometry.RealFlatRectangularOddPrefix
