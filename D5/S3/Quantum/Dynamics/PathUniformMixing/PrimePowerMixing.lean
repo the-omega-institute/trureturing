@@ -18,37 +18,32 @@ namespace D5.S3.Quantum.Dynamics.PathUniformMixing.PrimePowerMixing
 
 open PrimePowerRelations PositiveOrbitTransfer
 
-/-- If the path modulus is an odd prime power of exponent at least three, the
-native path walk has a bounded finite law of distinct positive times with strictly
-positive weights and entrywise uniform average mixing. -/
-theorem result {p a : ℕ} (hp : p.Prime) (hpodd : Odd p) (ha : 3 ≤ a) :
-    let q := p ^ a
+/-- Transport the complex moments on the folded torus to the moments used by the
+native path projector. -/
+private theorem mixing_of_stretched_phase_moments {p e : ℕ} (hp : p.Prime) (hpodd : Odd p) :
+    let q := p ^ (e + 1)
+    let h := p ^ e
     let N := q - 1
-    let m := N / 2
-    ∃ (k : ℕ) (t w : Fin k → ℝ), 1 ≤ k ∧ k ≤ m ^ 2 + 1 ∧
-      Function.Injective t ∧ (∀ j, 0 < t j) ∧ (∀ j, 0 < w j) ∧ (∑ j, w j) = 1 ∧
-      ∀ u v : Fin N, (∑ j, w j * mixingMatrix N (t j) u v) = 1 / (N : ℝ) := by
+    ∀ {k₀ : ℕ} (w₀ : Fin k₀ → ℝ) (z₀ : Fin k₀ → PathIndex q → ℂ) (stretch : ℝ),
+      1 < stretch → (∀ a, 0 ≤ w₀ a) → (∑ a, w₀ a) = 1 → (∀ a i, ‖z₀ a i‖ = 1) →
+      (∀ a r, 1 ≤ r → r ≤ h / 2 →
+        (∏ i ∈ Finset.univ.filter (fun i : PathIndex q => foldedResidue h i.val = r),
+          z₀ a i) = 1) →
+      (∀ i j, i ≠ j →
+        (∑ a, (w₀ a : ℂ) * (z₀ a i * conj (z₀ a j))) = (-stretch / (N : ℝ) : ℝ)) →
+      (∀ i j, (∑ a, (w₀ a : ℂ) * (z₀ a i * z₀ a j)) = 0) →
+      ∃ (k : ℕ) (t w : Fin k → ℝ), 1 ≤ k ∧ k ≤ (N / 2) ^ 2 + 1 ∧
+        Function.Injective t ∧ (∀ j, 0 < t j) ∧ (∀ j, 0 < w j) ∧ (∑ j, w j) = 1 ∧
+        ∀ u v : Fin N, (∑ j, w j * mixingMatrix N (t j) u v) = 1 / (N : ℝ) := by
   classical
-  obtain ⟨e, rfl : a = e + 1⟩ := Nat.exists_eq_succ_of_ne_zero (show a ≠ 0 by omega)
-  intro q N m
-  have hqodd : Odd q := hpodd.pow
+  intro q h N k₀ w₀ z₀ stretch hstretch hw₀ hmass₀ hunit hblock hconj hsum
   have hqpos : 0 < q := pow_pos hp.pos _
   have hNq : N + 1 = q := by dsimp [N]; omega
-  have hNeven : Even N := by
-    obtain ⟨d, hd⟩ := hqodd
-    exact ⟨d, by omega⟩
-  have hhalf : 2 * (q / 2) = N := by
-    obtain ⟨d, hd⟩ := hqodd
-    omega
-  have hm : q / 2 = m := by dsimp [m]; omega
-  have hdenom : 2 * ((q / 2 : ℕ) : ℝ) = (N : ℝ) := by exact_mod_cast hhalf
-  let stretch : ℝ :=
-    (1 + 2 * ((q / 2 : ℕ) : ℝ) /
-      (p * (((p ^ e / 2 : ℕ) : ℝ) + (p / 2 : ℕ)) + 2 * (p / 2 : ℕ))) / 2
+  obtain ⟨d, hd⟩ : Odd q := hpodd.pow
+  have hNeven : Even N := ⟨d, by omega⟩
+  have hm : q / 2 = N / 2 := by omega
   let target (ij : PathIndex q × PathIndex q) : ℝ :=
     if ij.1 < ij.2 then -(1 / (N : ℝ)) else 0
-  obtain ⟨_, hstretch, _, _, _, _, k₀, w₀, z₀, hw₀, hmass₀, hunit, hblock, hconj, hsum⟩ :=
-    StretchedPhaseLaw.finite_stretched_phase_law hp.one_lt hpodd (e := e) (by omega)
   let z (j : Fin k₀) (i : PathIndex q) : Circle :=
     ⟨z₀ j i, mem_sphere_zero_iff_norm.mpr (hunit j i)⟩
   have hz (j : Fin k₀) : z j ∈ foldedPhaseTorus q (p ^ e) := by
@@ -67,9 +62,6 @@ theorem result {p a : ℕ} (hp : p.Prime) (hpodd : Odd p) (ha : 3 ≤ a) :
       simp only [Complex.re_sum,
         Complex.re_ofReal_mul, Complex.ofReal_re] at h
       simp only [hij, ite_true]
-      change (∑ l, w₀ l * (z₀ l ij.1 * conj (z₀ l ij.2)).re) =
-        -stretch / (2 * ((q / 2 : ℕ) : ℝ)) at h
-      rw [hdenom] at h
       simpa only [div_eq_mul_inv, one_mul, mul_neg, neg_mul, z] using h
     · have h := congrArg Complex.re (hsum ij.1 ij.2)
       simp only [Complex.re_sum,
@@ -106,5 +98,52 @@ theorem result {p a : ℕ} (hp : p.Prime) (hpodd : Odd p) (ha : 3 ≤ a) :
     exact hdiff
   · rw [hNq]
     exact hsum_all
+
+/-- If the path modulus is an odd prime power of exponent at least three, the
+native path walk has a bounded finite law of distinct positive times with strictly
+positive weights and entrywise uniform average mixing. -/
+theorem result {p a : ℕ} (hp : p.Prime) (hpodd : Odd p) (ha : 3 ≤ a) :
+    let q := p ^ a
+    let N := q - 1
+    let m := N / 2
+    ∃ (k : ℕ) (t w : Fin k → ℝ), 1 ≤ k ∧ k ≤ m ^ 2 + 1 ∧
+      Function.Injective t ∧ (∀ j, 0 < t j) ∧ (∀ j, 0 < w j) ∧ (∑ j, w j) = 1 ∧
+      ∀ u v : Fin N, (∑ j, w j * mixingMatrix N (t j) u v) = 1 / (N : ℝ) := by
+  obtain ⟨e, rfl : a = e + 1⟩ := Nat.exists_eq_succ_of_ne_zero (show a ≠ 0 by omega)
+  intro q N m
+  obtain ⟨d, hd⟩ : Odd q := hpodd.pow
+  have hhalf : 2 * (q / 2) = N := by omega
+  have hdenom : 2 * ((q / 2 : ℕ) : ℝ) = (N : ℝ) := by exact_mod_cast hhalf
+  let stretch : ℝ :=
+    (1 + 2 * ((q / 2 : ℕ) : ℝ) /
+      (p * (((p ^ e / 2 : ℕ) : ℝ) + (p / 2 : ℕ)) + 2 * (p / 2 : ℕ))) / 2
+  obtain ⟨_, hstretch, _, _, _, _, k₀, w₀, z₀, hw₀, hmass₀, hunit, hblock, hconj, hsum⟩ :=
+    StretchedPhaseLaw.finite_stretched_phase_law hp.one_lt hpodd (e := e) (by omega)
+  apply mixing_of_stretched_phase_moments (e := e) hp hpodd w₀ z₀ stretch
+    hstretch hw₀ hmass₀ hunit hblock _ hsum
+  intro i j hij
+  rw [← hdenom]
+  exact hconj i j hij
+
+/-- The path on one fewer vertex than the square of an odd prime has a bounded
+finite law of distinct positive times with strictly positive weights and
+entrywise uniform average mixing. -/
+theorem prime_square {p : ℕ} (hp : p.Prime) (hpodd : Odd p) :
+    let N := p ^ 2 - 1
+    ∃ (k : ℕ) (t w : Fin k → ℝ), 1 ≤ k ∧ k ≤ (N / 2) ^ 2 + 1 ∧
+      Function.Injective t ∧ (∀ j, 0 < t j) ∧ (∀ j, 0 < w j) ∧ (∑ j, w j) = 1 ∧
+      ∀ u v : Fin N, (∑ j, w j * mixingMatrix N (t j) u v) = 1 / (N : ℝ) := by
+  have hq : p ^ 2 = p * p := pow_two p
+  have hdenom : ((p ^ 2 - 1 : ℕ) : ℝ) = (p : ℝ) ^ 2 - 1 := by
+    rw [Nat.cast_sub (Nat.one_le_pow _ _ hp.pos), Nat.cast_pow, Nat.cast_one]
+  have hphase := StretchedPhaseLaw.finite_square_stretched_phase_law hp.one_lt hpodd
+  dsimp only at hphase
+  rw [← hq] at hphase
+  obtain ⟨hstretch, k₀, w₀, z₀, hw₀, hmass₀, hunit, hblock, hconj, hsum⟩ := hphase
+  apply mixing_of_stretched_phase_moments (e := 1) hp hpodd w₀ z₀ (1 + 1 / (2 * p))
+    hstretch hw₀ hmass₀ hunit _ _ hsum
+  · simpa only [pow_one] using hblock
+  · rw [hdenom]
+    exact hconj
 
 end D5.S3.Quantum.Dynamics.PathUniformMixing.PrimePowerMixing
