@@ -238,3 +238,11 @@ For G605, G622, and G627, the first two signed exchanges leave 6, 78, and 281 co
 ## Exclusion of G659 at complementary double rank five
 
 The signed exchange across the old defect edge 03 leaves 17 labelled states in six ordinary-label orbits. In one orbit the actual coface equations contradict eight-label injectivity. In each other orbit, the common torus gauge and old scalar constraints make the appropriate old-defect edge link a forest. The signed boundary equations then force both triple cycles to avoid that edge. Deletion retains both triple directions and all five complementary double directions, reducing the graph to G526 or G549. Their established signed cap exclusions give the contradiction. This closes G659 in the rational seven-extension rank-two flat-five branch at complementary double rank five. [Proof and independent audit, part 1](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7573091848) · [Replay archive, part 2](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7573092666)
+
+## Exclusion of G632 at complementary double ranks five and six
+
+Two signed exchanges at distinct old defect edges give domains of sizes 742 and 394 at rank five, and 460 and 271 at rank six. The simultaneous ordinary-label permutation reduces the first domain to 74 and 47 representatives, respectively. The old-period, eight-label, and torus-period tests, together with the complementary-seven restrictions at rank six, reject all 29,156 and 12,737 comparisons. An independent audit verifies the quotient coverage and recomputes the rational period witnesses. [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7573661248)
+
+### G659 at complementary double rank six
+
+A single signed exchange leaves 17 states, each with four actual source triangles. In the common torus gauge, the residual-edge peeling rule forces both classes in the detecting plane to be exact on some seven-label restriction in every state. This contradicts the unconditional restriction rank of at least three. [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7573661248)
