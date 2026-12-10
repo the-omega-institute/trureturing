@@ -1,0 +1,1 @@
+{"statement_id":"sha256:8ba3013521d438f322840b77d33c75b96d5eb365ab251bbc6690c5f8ad215a1a","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Geometry),19:LineAllEvenTenPoint),37:no_spanning_tenPoint_lineAllEven_fin3)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
