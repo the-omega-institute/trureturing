@@ -1,4 +1,4 @@
-name: Restore the full 1600-row Metal window without the aggregate shader
+name: Replay the original xi, C, Lean and Metal readers at each FILEMAP retirement
 on: workflow_dispatch
 permissions:
   actions: read
@@ -9,6 +9,7 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
+        stage: ['150-151', '65', '66', '67']
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
     steps:
@@ -47,6 +48,52 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: matrix.stage == '150-151'
+        with:
+          repository: the-omega-institute/trureturing-experiments
+          ref: a057d42b73114657ec3b3364e0874d8b4ceb88f9
+          path: trureturing-experiments
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: matrix.stage == '65'
+        with:
+          repository: the-omega-institute/trureturing-experiments
+          ref: e018a7fc8ff2c74d26b37b616991fe7a4c2e7257
+          path: trureturing-experiments
+          sparse-checkout: |
+            experiments/curling-numbers/author
+            experiments/finite-number-theory/author
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: matrix.stage == '67'
+        with:
+          repository: the-omega-institute/trureturing-experiments
+          ref: e887712d2341bc586c13b9d74abfe0d7899cf5aa
+          path: trureturing-experiments
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: matrix.stage == '66'
+        with:
+          path: math19348
+          ref: '2685dc3afdab72d8ea84d626e5f660a1ab0cb52b'
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: matrix.stage == '66'
+        with:
+          path: math19625
+          ref: '244794a7b6755f7ac8567f15f76176ee0a7c1fb1'
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Install the pinned author toolchain
+        if: matrix.stage == '66'
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        working-directory: math19348
+        run: mise -C ../subject/Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - name: Reproduce the frozen checkout and exercise its installed readers
         working-directory: subject
         env:
@@ -55,13 +102,18 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py filemap
-          python3 -m pip install uv==0.10.12
-          uv run --python 3.12 python -B ../controls/.github/fixtures/cache-contract-registrations/kernel-window.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize-chain.py "${{ matrix.stage }}"
+          case "${{ matrix.stage }}" in
+            150-151) python3 -B ../controls/.github/fixtures/cache-contract-registrations/author-xi.py ;;
+            65) python3 -B ../controls/.github/fixtures/cache-contract-registrations/author-native.py ;;
+            66) python3 -B ../controls/.github/fixtures/cache-contract-registrations/research-readers.py
+                python3 -B ../controls/.github/fixtures/cache-contract-registrations/lean-reader-replay.py ;;
+            67) python3 -m pip install uv==0.10.12
+                uv run --python 3.12 python -B ../controls/.github/fixtures/cache-contract-registrations/kernel-window.py ;;
+          esac
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: cache-contract-registrations-${{ matrix.runner }}
+          name: source-retirement-${{ matrix.stage }}-${{ matrix.runner }}
           path: ${{ runner.temp }}/cache-contract-registrations
           if-no-files-found: error

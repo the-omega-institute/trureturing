@@ -1,57 +1,68 @@
-"""Reaudit the original GPU window on a retired checkout, using the actual root Make target."""
-import gzip, hashlib, json, os, subprocess, sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
-
-fx = Path(__file__).resolve().parent
-spec = json.loads((fx/'registration.json').read_bytes())
-release = spec['kernel']
-assert subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip()==spec['selected_tree']
-assert not Path('tools').exists() and not Path('Meta/tools-release.json').exists()
-pin=Path('Meta/prime-slab-kernel/mise.toml')
-out=Path(os.environ['RUNNER_TEMP'])/'cache-contract-registrations/kernel'
-out.mkdir()
-paper=json.loads((fx/'slab-paper.json').read_bytes())
-sha=lambda b:hashlib.sha256(b).hexdigest()
-rows=gzip.decompress(bytes.fromhex((fx/'slab-window.hex').read_text()))
-assert sha(rows)==release['metal']['raw_sha256']
-identity=paper['identity']|{'python':sys.version.split()[0]}
-assert identity['kernel_sha256']=='1305d0a1c9afd3d986f0d435ec3e8205d916ae951ff84420183e7ba1861b3e9d'
-source=pin.read_bytes()
-summary={}
-with TemporaryDirectory() as tmp:
-    root=Path(tmp).resolve()
-    state=root/'saved';window=state/'window-148800-148863';window.mkdir(parents=True)
-    cp=window/'checkpoint.json'
-    base=dict(schema=identity['schema'],identity=identity,first_box=148800,last_box=148863)
-    cp.write_text(json.dumps(base|{'chunks':[]}))
-    header=dict(base,provenance=dict(source='historical GPU replay',raw_sha256=sha(rows)))
-    (window/'raw-148800-148863.jsonl').write_bytes(json.dumps(header).encode()+b'\n'+rows)
-    args=['SLAB_FIRST=148800','SLAB_LAST=148863','SLAB_STATE='+str(state),'SLAB_INPUT='+str(fx/'slab-input.json')]
-    for stage in ('selected','withdrawn','restored'):
-        env=os.environ|{'MISE_'+k+'_DIR':str(root/stage/k) for k in ('DATA','CACHE','STATE','CONFIG')}
-        env.update(MISE_TRUSTED_CONFIG_PATHS=str(Path.cwd()),MISE_QUIET='1',MISE_YES='1',PYTHONDONTWRITEBYTECODE='1')
-        if stage=='withdrawn':pin.unlink();env['MISE_OFFLINE']='1'
-        else:pin.write_bytes(source)
-        for target in ('search','verify'):
-            r=subprocess.run(['make','--no-print-directory','prime-slab-'+target,*args],env=env,capture_output=True,timeout=1800)
-            (out/(stage+'-'+target+'.log')).write_bytes(r.stdout+r.stderr)
-            if stage=='withdrawn':
-                assert r.returncode and r.stderr and not r.stdout.strip().startswith(b'{"artifact"')
-                continue
-            assert r.returncode==0,(stage,target,r.stderr[-900:])
-            brief=json.loads(next(l for l in r.stdout.splitlines() if l.startswith(b'{"artifact"')))
-            receipt=json.loads(Path(brief['artifact']).read_bytes())
-            assert receipt['identity']==identity and receipt['new_gpu_raw_rows']==0
-            assert receipt['issued_kernel']['kernel_sha256']==identity['kernel_sha256']
-            assert receipt['issued_kernel']['module_sha256'] in release['modules'].values()
-            assert receipt['issued_kernel']['driver_sha256']==release['driver']
-            counts=receipt['summary']
-            assert counts['raw_stream_sha256']==release['metal']['raw_sha256'] and counts['classification_stream_sha256']==release['metal']['classified_sha256']
-            if stage=='selected' and target=='search':assert receipt['recovered_gpu_raw_rows']==1600
-            if target=='verify':assert receipt['verification_replay_rows']==1600
-            summary[stage+'-'+target]=dict(raw=counts['raw_stream_sha256'],classified=counts['classification_stream_sha256'],outcome=counts['by_outcome'],component=receipt['issued_kernel'])
-        if stage=='selected':expected=sha(cp.read_bytes())
-        assert sha(cp.read_bytes())==expected
-assert not subprocess.check_output(['git','status','--porcelain'])
-(out/'accepted.json').write_text(json.dumps(summary,indent=2)+'\n')
+import os,sys,json,gzip,subprocess,tempfile
+from hashlib import sha256
+fx=Path(__file__).resolve().parent
+spec=json.loads((fx/"registration.json").read_bytes())
+host=Path.cwd();exp=host.parent/"trureturing-experiments"
+assert subprocess.check_output(["git","rev-parse","HEAD^{tree}"],text=True).strip()==spec["selected_tree"]
+assert not (host/"tools").exists() and not (host/"Meta/tools-release.json").exists()
+assert subprocess.check_output(["git","-C",exp,"rev-parse","HEAD"],text=True).strip()==spec["experiment"]
+shader=exp/"tools/scripts/agent/prime_slabs/search.metal"
+digest=lambda b:sha256(b).hexdigest()
+source=shader.read_bytes()
+assert digest(source)=="1305d0a1c9afd3d986f0d435ec3e8205d916ae951ff84420183e7ba1861b3e9d"
+paper=json.loads((fx/"slab-paper.json").read_bytes())
+archived_identity=paper["identity"]
+rows=gzip.decompress(bytes.fromhex((fx/"slab-window.hex").read_text()))
+assert digest(rows)==spec["raw"]
+evidence=Path(os.environ["RUNNER_TEMP"])/"cache-contract-registrations/kernel"
+evidence.mkdir(exist_ok=True)
+result={}
+with tempfile.TemporaryDirectory() as d:
+ probe = subprocess.run(["make", "--no-print-directory", "-C", str(exp/"tools"), "prime-slab-verify",
+                         "SLAB_FIRST=148800", "SLAB_LAST=148863",
+                         "SLAB_STATE="+str(Path(d)/"identity"), "SLAB_INPUT="+str(fx/"slab-input.json")],
+                        capture_output=True, timeout=1800)
+ (evidence/"identity-probe.stdout").write_bytes(probe.stdout)
+ (evidence/"identity-probe.stderr").write_bytes(probe.stderr)
+ assert probe.returncode == 0, probe.stderr[-2000:]
+ brief, = [json.loads(line) for line in probe.stdout.splitlines() if line.startswith(b'{"artifact"')]
+ identity = json.loads(Path(brief["artifact"]).read_bytes())["identity"]
+ for key in ("schema","dependencies","kernel_sha256","input_sha256","normalization","precisions","fallback"):
+  assert identity[key] == archived_identity[key]
+ assert archived_identity["files"].items() <= identity["files"].items()
+ for path, expected in identity["files"].items():
+  assert digest((exp/"tools/scripts/agent"/path).read_bytes()) == expected
+ (evidence/"identity.json").write_text(json.dumps(identity,indent=2))
+ state=Path(d)/"state";window=state/"window-148800-148863";window.mkdir(parents=True)
+ cp=window/"checkpoint.json";seed=dict(schema=identity["schema"],identity=identity,first_box=148800,last_box=148863)
+ cp.write_text(json.dumps(seed|{"chunks":[]}))
+ (window/"raw-148800-148863.jsonl").write_bytes(json.dumps(seed|{"provenance":{"source":"historical GPU replay","raw_sha256":digest(rows)}}).encode()+b"\n"+rows)
+ args=["SLAB_FIRST=148800","SLAB_LAST=148863","SLAB_STATE="+str(state),"SLAB_INPUT="+str(fx/"slab-input.json")]
+ try:
+  for phase in ["selected","withdrawn","restored"]:
+   if phase=="withdrawn":shader.unlink()
+   elif phase=="restored":shader.write_bytes(source)
+   for target in ["search","verify"]:
+    key=phase+"-"+target
+    run=subprocess.run(["make","--no-print-directory","-C",str(exp/"tools"),"prime-slab-"+target,*args],capture_output=True,timeout=1800)
+    (evidence/(key+".stdout")).write_bytes(run.stdout);(evidence/(key+".stderr")).write_bytes(run.stderr)
+    if phase=="withdrawn":
+     assert run.returncode!=0 and b"search.metal" in run.stderr,(key,run.returncode,run.stderr[-1600:])
+     result[key]=dict(exit=run.returncode,shader_missing=True);continue
+    assert run.returncode==0,(key,run.stderr[-1200:])
+    brief=json.loads(next(l for l in run.stdout.splitlines() if l.startswith(b'{"artifact"')))
+    actual=json.loads(Path(brief["artifact"]).read_bytes())
+    assert actual["status"]=="certified_window" and actual["identity"]==identity and actual["new_gpu_raw_rows"]==0
+    counts=actual["summary"]
+    assert counts["by_outcome"]==dict(negative=456,inactive=1144)
+    assert counts["raw_stream_sha256"]==spec["raw"] and counts["classification_stream_sha256"]==spec["classified"]
+    if phase=="selected" and target=="search":assert actual["recovered_gpu_raw_rows"]==1600
+    if target=="verify":assert actual["verification_replay_rows"]==1600
+    result[key]=dict(exit=0,raw=counts["raw_stream_sha256"],classified=counts["classification_stream_sha256"],outcomes=counts["by_outcome"],kernel=actual["identity"]["kernel_sha256"])
+   if phase=="selected":expected=digest(cp.read_bytes())
+   assert digest(cp.read_bytes())==expected
+ finally:shader.write_bytes(source)
+assert not subprocess.check_output(["git","status","--porcelain"])
+assert not subprocess.check_output(["git","-C",exp,"status","--porcelain"])
+(evidence/"accepted.json").write_text(json.dumps(result,indent=2)+"\n")
