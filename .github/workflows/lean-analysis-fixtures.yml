@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - retirement-cross-domain
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retirement-cross-domain' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -254,4 +255,163 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  retirement-cross-domain:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'retirement-cross-domain' && github.ref == 'refs/heads/integration-ci-retirement-cross-domain-6d84167d2602-cache-keys-lean-scoped-scribe-emit-scribe-fetch-scribe-fork-scribe-release-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix: {"include": [{"runner": "macos-26", "case": "cache-keys", "mode": "current", "revision": "6d84167d2602b2ebfdb8fdff4feddaecfd27b2c1"}, {"runner": "macos-26", "case": "lean-scoped", "mode": "current", "revision": "6d84167d2602b2ebfdb8fdff4feddaecfd27b2c1"}, {"runner": "macos-26", "case": "scribe-emit", "mode": "current", "revision": "6d84167d2602b2ebfdb8fdff4feddaecfd27b2c1"}, {"runner": "macos-26", "case": "scribe-fetch", "mode": "current", "revision": "6d84167d2602b2ebfdb8fdff4feddaecfd27b2c1"}, {"runner": "macos-26", "case": "scribe-fork", "mode": "current", "revision": "6d84167d2602b2ebfdb8fdff4feddaecfd27b2c1"}, {"runner": "macos-26", "case": "scribe-release", "mode": "current", "revision": "6d84167d2602b2ebfdb8fdff4feddaecfd27b2c1"}, {"runner": "ubuntu-24.04-arm", "case": "cache-keys", "mode": "current", "revision": "6d84167d2602b2ebfdb8fdff4feddaecfd27b2c1"}, {"runner": "ubuntu-24.04-arm", "case": "lean-scoped", "mode": "current", "revision": "6d84167d2602b2ebfdb8fdff4feddaecfd27b2c1"}, {"runner": "ubuntu-24.04-arm", "case": "scribe-emit", "mode": "current", "revision": "6d84167d2602b2ebfdb8fdff4feddaecfd27b2c1"}, {"runner": "ubuntu-24.04-arm", "case": "scribe-fetch", "mode": "current", "revision": "6d84167d2602b2ebfdb8fdff4feddaecfd27b2c1"}, {"runner": "ubuntu-24.04-arm", "case": "scribe-fork", "mode": "current", "revision": "6d84167d2602b2ebfdb8fdff4feddaecfd27b2c1"}, {"runner": "ubuntu-24.04-arm", "case": "scribe-release", "mode": "current", "revision": "6d84167d2602b2ebfdb8fdff4feddaecfd27b2c1"}]}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    env:
+      CROSS_DOMAIN_BINDING: '{"base":"43649213327938a590dc8e42feeba24b2fd52811","retired":"6d84167d2602b2ebfdb8fdff4feddaecfd27b2c1","tree":"729a2f13b8c1b3777f02d54350f687760780aa30","rollback":"19b1cfabdeec61dd9d50ba58e6a5380baeee6284","restored":"938b5d3275c28eeeaa7105df163661daf014b9f7","historical":"5a3173588a86792ff9830f3e4399a5d852249a25","historical_pin":{"version":"v0.1.1-pr.121.190.g95fed2938c46","sha256":"a0918fc7667ada5fd56a6ff370b0fee6560065b999d7283d0f9e138ca20bdf08","source_sha":"95fed2938c463a4e2fceb9215cf940c1f0a25017","previous_pin":"06bdaf7fc3af5883d3d01d4af462909e5b8bcd3d"},"base_pin":{"version":"v0.1.1-pr.213.357.gdf78500cb7a3","sha256":"6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0","source_sha":"df78500cb7a36e40b40eae6c09ad25d1a66f8306","previous_pin":"fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"},"archive_license":true,"retired_programs":["tools/StrataLint.Cli/GateAuthority/**/*.cs","tools/scripts/report/lean-report-scoped.sh","tools/tests/StrataLint.Engineering.Tests/*.cs","tools/tests/StrataLint.Engineering.Tests/*.csproj","tools/tests/StrataLint.Engineering.Tests/*.json","tools/StrataLint.Cli/*.cs","tools/tests/StrataLint.TestEvidence.Tests/*.cs","tools/tests/StrataLint.TestEvidence.Tests/*.csproj","tools/tests/StrataLint.TestEvidence.Tests/*.json","tools/tests/CompileFailProof/**/*.json","tools/scripts/agent/section-context.sh","tools/scripts/agent/selfaudit.sh","tools/scripts/agent/serial-lean.sh","tools/scripts/agent/headroom.sh","tools/scripts/agent/contribution_queue.py","tools/scripts/agent/openproblem/render-search-brief.sh"],"base_tree":"28f40a9aca243979cad5c6234f3b355ad8f32aef","candidate_sha256":"33c81dba75892a0c98e68557e57c159dd6e1db81becef5e075e25c2c1b420644","patch_sha256":"bbcb2757d37e9ed4588c942e377c1e6a3c89385335abbfadc47ba3d596021bd1","preflight":false}'
+      CROSS_DOMAIN_CASE: ${{ matrix.case }}
+      CROSS_DOMAIN_MODE: ${{ matrix.mode }}
+      CROSS_DOMAIN_REVISION: ${{ matrix.revision }}
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      MISE_ACTIVATE_AGGRESSIVE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/retirement-cross-domain
+          persist-credentials: false
+      - name: Save the observer outside the candidate checkout
+        run: |
+          cp -R controller/.github/fixtures/retirement-cross-domain "$RUNNER_TEMP/cross-domain-observer"
+          rm -rf controller
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.revision }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Bind origin/dev to the original ordinary comparison ref
+        run: git update-ref refs/remotes/origin/dev 43649213327938a590dc8e42feeba24b2fd52811
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Isolate component installations from the runner
+        run: |
+          {
+            echo "MISE_DATA_DIR=$RUNNER_TEMP/isolated-mise-data"
+            echo "MISE_CACHE_DIR=$RUNNER_TEMP/isolated-mise-cache"
+            echo "MISE_STATE_DIR=$RUNNER_TEMP/isolated-mise-state"
+          } >> "$GITHUB_ENV"
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-dotnet@v5
+        if: contains(fromJSON('["lean-scoped","scribe-emit","scribe-release","scribe-fork","cache-keys"]'), matrix.case)
+        with:
+          global-json-file: global.json
+      - name: Install the Scribe publication compiler
+        if: matrix.case == 'scribe-release'
+        run: rustup toolchain install 1.95.0 --profile minimal
+      - name: Exercise the published entry
+        id: exercise
+        run: |
+          export CROSS_DOMAIN_ASSET="$RUNNER_TEMP/cross-domain-observer/scribe-asset.json"
+          export CROSS_DOMAIN_KEYS="$RUNNER_TEMP/cross-domain-observer/keys.sh"
+          python3 -I -B -c 'import runpy,sys; sys.path.insert(0,sys.argv[1]); runpy.run_path(sys.argv[1]+"/hosted_replay.py",run_name="__main__")' "$RUNNER_TEMP/cross-domain-observer"
+      - name: Save the bounded project build under the production key
+        if: matrix.case == 'cache-keys' && steps.exercise.outputs.project_key != ''
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ steps.exercise.outputs.project_archive_path }}
+          key: ${{ steps.exercise.outputs.project_key }}
+      - name: Remove the local build before the native restore
+        if: matrix.case == 'cache-keys'
+        run: mv .lake/build "$RUNNER_TEMP/original-project-build"
+      - name: Restore the published project cache through the native action
+        id: lookup
+        if: matrix.case == 'cache-keys' && steps.exercise.outputs.project_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.exercise.outputs.project_archive_path }}
+          key: ${{ steps.exercise.outputs.project_key }}
+          restore-keys: ${{ steps.exercise.outputs.project_restore_prefix }}
+      - name: Look up the exact key
+        id: exact
+        if: matrix.case == 'cache-keys' && steps.exercise.outputs.project_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.exercise.outputs.project_archive_path }}
+          key: ${{ steps.exercise.outputs.project_key }}
+          lookup-only: true
+      - name: Look up the published restore prefix
+        id: prefix
+        if: matrix.case == 'cache-keys' && steps.exercise.outputs.project_restore_prefix != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.exercise.outputs.project_archive_path }}
+          key: retirement-prefix-sentinel-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ steps.exercise.outputs.project_restore_prefix }}
+          lookup-only: true
+      - name: Read native cache miss without changing the cache
+        id: miss
+        if: matrix.case == 'cache-keys' && steps.exercise.outputs.project_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.exercise.outputs.project_archive_path }}
+          key: retirement-read-only-cold-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.runner }}
+          lookup-only: true
+      - name: Apply the pinned production restore validator
+        if: matrix.case == 'cache-keys' && steps.exercise.outputs.project_key != ''
+        env:
+          PROJECT_KEY: ${{ steps.lookup.outputs.cache-matched-key }}
+          PROJECT_OUTCOME: ${{ steps.lookup.outcome }}
+        run: |
+          set -euo pipefail
+          mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "" --dependency-outcome "skipped" --project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME" | tee "$RUNNER_TEMP/cross-domain-results/native-restore.log"
+      - name: Verify both native objects after the production restore
+        if: matrix.case == 'cache-keys' && steps.lookup.outputs.cache-matched-key != ''
+        run: |
+          python3 -B - <<'PYTHON'
+          import hashlib, json, os
+          from pathlib import Path
+          out = Path(os.environ["RUNNER_TEMP"]) / "cross-domain-results"
+          source = json.loads((out / "row.json").read_bytes())["cache_objects"]
+          restored = {}
+          for name, expected in source.items():
+              path = Path(".lake/build/lib/lean") / (name.replace(".", "/") + ".olean")
+              with path.open("rb") as stream:
+                  record = {"bytes": path.stat().st_size, "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+              assert record == expected and record["bytes"] > 0
+              restored[str(path)] = record
+          (out / "restored-objects.json").write_text(json.dumps(restored))
+          PYTHON
+      - name: Run the original restore validator on the matched input with an invalid key
+        if: matrix.case == 'cache-keys' && steps.lookup.outputs.cache-matched-key != ''
+        env:
+          PROJECT_KEY: ${{ steps.lookup.outputs.cache-matched-key }}
+        run: |
+          set -euo pipefail
+          mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "" --dependency-outcome "skipped" --project-key "retirement-wrong-partition-$PROJECT_KEY" --project-outcome "success" | tee "$RUNNER_TEMP/cross-domain-results/native-refusal.log"
+      - name: Record native cache outputs
+        if: always() && matrix.case == 'cache-keys'
+        env:
+          HIT: ${{ steps.lookup.outputs.cache-hit }}
+          MATCH: ${{ steps.lookup.outputs.cache-matched-key }}
+          MISS: ${{ steps.miss.outputs.cache-hit }}
+          EXACT: ${{ steps.exact.outputs.cache-hit }}
+          PREFIX: ${{ steps.prefix.outputs.cache-hit }}
+          PREFIX_MATCH: ${{ steps.prefix.outputs.cache-matched-key }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/cross-domain-results"
+          python3 -c 'import json,os; print(json.dumps({k.lower():os.environ[k] for k in ("HIT","MATCH","MISS","EXACT","PREFIX","PREFIX_MATCH")}))' > "$RUNNER_TEMP/cross-domain-results/native-cache.json"
+      - name: Preserve original results and artifacts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: retirement-cross-domain-${{ matrix.runner }}-${{ matrix.case }}-${{ matrix.mode }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cross-domain-results
           if-no-files-found: error
