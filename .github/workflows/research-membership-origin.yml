@@ -1,0 +1,83 @@
+name: Prepare upstream worktree contribution origin
+on:
+  push:
+    branches: ['integration-ci-resource-research-origin-9f2ace9b4eb7']
+permissions:
+  contents: read
+jobs:
+  origin:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: chrono-harness/chrono-harness-worktree
+          ref: '6c9a0cd959c4c5bdd5ae3896b9fef8c94156e801'
+          fetch-depth: 0
+          path: upstream
+          persist-credentials: false
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+        with:
+          version: '2026.11.12'
+          working_directory: upstream
+          cache: false
+          env: false
+          install: false
+      - name: Install upstream's registered fixed components
+        uses: ./upstream/.chrono-harness/ci/fixed-components
+      - name: Create the registered worktree and capture its original inputs
+        working-directory: upstream
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = '6c9a0cd959c4c5bdd5ae3896b9fef8c94156e801'
+          git switch -C dev '6c9a0cd959c4c5bdd5ae3896b9fef8c94156e801'
+          git remote set-url origin 'https://github.com/chrono-harness/chrono-harness-worktree.git'
+          mise trust
+          mise run harness-setup
+          sh .chrono-harness/ci/install.sh
+          git restore -- CLAUDE.md
+          mkdir -p "$RUNNER_TEMP/membership-origin"
+          report_failure() {
+            python3 - "$RUNNER_TEMP/membership-origin/birth.json" <<'DIAG'
+          import json, pathlib, sys
+          path=pathlib.Path(sys.argv[1])
+          if path.exists() and path.stat().st_size:
+              j=json.loads(path.read_bytes())
+              print({k:(str(j[k])[:800]) for k in ("status","error","reason","stage","branch","destination") if k in j})
+          DIAG
+          }
+          trap report_failure ERR
+          export PATH="$PWD/.chrono-harness/bin:$PATH"
+          .chrono-harness/bin/chrono-worktree start --host-root "$PWD" --config .chrono-harness/worktree.json --kind feature --name 263-checkout-common-dir --path "$GITHUB_WORKSPACE/contribution" > "$RUNNER_TEMP/membership-origin/birth.json"
+          cd "$GITHUB_WORKSPACE/contribution"
+          git fetch --no-tags origin refs/heads/feature/263-checkout-common-dir
+          test "$(git rev-parse FETCH_HEAD)" = '2073c48aa6206b23af70eebe8b0d62ed0db60974'
+          git merge --ff-only FETCH_HEAD
+          sh .chrono-harness/ci/install.sh
+          python3 - "$PWD" <<'PYREQ'
+          import hashlib,json,pathlib,sys
+          root=pathlib.Path(sys.argv[1]);config=".chrono-harness/config.json";initial=".chrono-harness/ci/check.json"
+          profiles=json.loads((root/config).read_bytes())["platforms"]["macos-aarch64"]["configurations"]
+          git=hashlib.sha256(pathlib.Path("/usr/bin/git").read_bytes()).hexdigest()
+          selected,=[v["path"] for v in profiles if v["sha256"]==git]
+          digest=lambda name: hashlib.sha256((root/name).read_bytes()).hexdigest()
+          request=dict(schema="chrono-check-input-request/v1",host_root=str(root),source="local",host_config=config,host_config_sha256=digest(config),
+            effective_config=selected,effective_config_sha256=digest(selected),profile=config,profile_sha256=digest(config),initial_profile=dict(path=initial,sha256=digest(initial)),
+            selection={"kind":"all"},native_artifacts=None,prepared=None)
+          import os
+          (pathlib.Path(os.environ["RUNNER_TEMP"])/"worktree-request.json").write_text(json.dumps(request))
+          PYREQ
+          mise exec -- .chrono-harness/bin/chrono-worktree check-inputs --config .chrono-harness/worktree.json < "$RUNNER_TEMP/worktree-request.json" > "$RUNNER_TEMP/membership-origin/inputs.json"
+          context=.chrono-harness/state/local/context.json
+          test -s "$context"
+          cp "$context" "$RUNNER_TEMP/membership-origin/context.json"
+          .chrono-harness/bin/chrono-ci worktree-origin --context "$context" > "$RUNNER_TEMP/membership-origin/origin.txt"
+          python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert (v["candidate"],v["fork_point"],v["run_kind"],v["branch_ref"])==("2073c48aa6206b23af70eebe8b0d62ed0db60974","6c9a0cd959c4c5bdd5ae3896b9fef8c94156e801","integration","feature/263-checkout-common-dir")' "$context"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: worktree-origin
+          path: ${{ runner.temp }}/membership-origin/
+          if-no-files-found: error
+          retention-days: 7
