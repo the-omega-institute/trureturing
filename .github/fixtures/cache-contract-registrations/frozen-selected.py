@@ -70,53 +70,48 @@ installed["managed/StrataLint.Lean.dll"]=digest(producer.read_bytes())
 for missing in ("Meta/tools-release.json","tools/.release-sha256","tools/scripts/agent/frozen-dependencies.sh","tools/scripts/agent/frozen-refresh.sh"):
     assert not (host/missing).exists()
 assert not list((host/"build/tools-releases").glob("*.tar.gz"))
-# The producer's exact compiled duplicate-theorem probes have no Mathlib imports.
-# Their bytes are generated locally by the frozen producer's actual fixture writer.
-lake=host/"lakefile.toml"
-old_lake=lake.read_bytes()
-added=[]
-try:
-    command("resolve-pinned-packages",["lake","env","true"])
-    package=host/".lake/packages/omegamath"
-    assert subprocess.check_output(["git","-C",package,"rev-parse","HEAD"],text=True).strip()=="c64650600c048fead65474535c97ea3586d63c28"
-    libs={v["name"] for v in tomllib.loads(old_lake.decode())["lean_lib"]}
-    with lake.open("a") as f:
-        for n in ("OmegaChecks",):
-            if n not in libs:f.write(f'\n[[lean_lib]]\nname = "{n}"\nsrcDir = "src"\n')
-    for rel,blob in fixture["sources"].items():
-        path=(package if rel.startswith("src/OmegaMath/") else host)/rel
-        assert not path.exists()
-        path.parent.mkdir(exist_ok=True,parents=True)
-        path.write_text(blob);added.append(path)
-    command("compile-probes",["lake","build",*fixture["modules"]])
-    # The measurer consumes compiled declarations. Restore the pinned dependency source tree
-    # immediately after compilation so its Git pin check sees exactly the declared checkout.
-    owner=package/"src/OmegaMath/FrozenDuplicateOwner.lean"
-    module=package/".lake/build/lib/lean/OmegaMath/FrozenDuplicateOwner.olean"
-    assert module.is_file()
-    evidence=dict(module=digest(module.read_bytes()),source=digest(owner.read_bytes()))
-    owner.unlink();added.remove(owner)
-    assert subprocess.check_output(["git","-C",package,"status","--porcelain","--untracked-files=all"],text=True)==""
-    (out/"compiled-owner.json").write_text(json.dumps(evidence,indent=2))
-    # `--prebuilt` deliberately forbids Lake to create config traces. The writer
-    # resolves these inside this exact report workspace before the read-only call.
-    report_root=host/"tools/lean-inspector-reg"
-    command("configure-report-workspace",["lake","-d",str(report_root),"env","true"])
-    config=report_root/".lake/config"
-    traces={str(p.relative_to(config)):digest(p.read_bytes()) for p in config.rglob("*.olean.trace") if p.is_file()}
-    assert traces,config
-    (out/"report-config.json").write_text(json.dumps(traces,indent=2))
-    tool="http:trureturing-frozen-refresh"
-    for i,record in enumerate(fixture["measurements"],1):
-        request=out/f"{i}-request.json"
-        reply=out/f"{i}-response.json"
-        request.write_text(record["request"])
-        command("measure-"+str(i),["mise","--quiet","-C","Meta/frozen-membership","exec",tool,"--",
-                    "/usr/bin/env","-C",str(host),"trureturing-frozen-refresh","measure-dependencies",request,reply])
-        assert digest(reply.read_bytes())==record["response"]
-finally:
-    lake.write_bytes(old_lake)
-    for path in added:path.unlink()
+# CI's production fixture deliberately keeps these sibling mathematics namespaces in
+# the same checkout. Current dev obtains OmegaMath at an independent, clean Git pin.
+# Reconstruct the fifth request on the actual producer-selected mathematical revision.
+author=host.parent/"author-math"
+revision=subprocess.check_output(["git","-C",author,"rev-parse","HEAD"],text=True).strip()
+assert revision=="2f227f59cd917eb82b963196bd7fe4e76e8c1015"
+assert not (author/"tools").exists()
+pin=author/"Meta/tools-release.json"
+if pin.exists():pin.unlink()
+assert not (author/"build/tools-releases").exists()
+author_env=env|{"MISE_TRUSTED_CONFIG_PATHS":os.pathsep.join(map(str,(host,author)))}
+for package in ("mathlib",):
+    main_packages=json.loads((host/"lake-manifest.json").read_bytes())["packages"]
+    author_packages=json.loads((author/"lake-manifest.json").read_bytes())["packages"]
+    assert next(p["rev"] for p in main_packages if p["name"]==package)==next(p["rev"] for p in author_packages if p["name"]==package)
+assert not any(p["name"]=="omegamath" for p in author_packages)
+cache=author/".lake";cache.mkdir(exist_ok=True)
+(cache/"packages").symlink_to((host/".lake/packages").resolve(),target_is_directory=True)
+# Stage only files shipped by the independently signed compiled-judge workspace.
+# Use copies so the author build can own its project-local Lake configuration.
+for member in (resolved/"tools").iterdir():
+    target=author/"tools"/member.name;target.parent.mkdir(exist_ok=True)
+    if member.is_dir():shutil.copytree(member,target,symlinks=True)
+    elif member.is_file():shutil.copy2(member,target)
+for relative in ("tools/scripts/worktree/lean-cache-run.sh","tools/lean-inspector-reg/lakefile.toml"):
+    assert digest((author/relative).read_bytes())==installed[relative]
+for missing in ("tools/.release-sha256","tools/scripts/agent/frozen-dependencies.sh","tools/scripts/agent/frozen-refresh.sh"):
+    assert not (author/missing).exists()
+for rel,blob in fixture["sources"].items():
+    target=author/rel;assert not target.exists();target.parent.mkdir(parents=True,exist_ok=True);target.write_text(blob)
+def author_call(name,argv):
+    with (out/(name+".stdout")).open("wb") as so,(out/(name+".stderr")).open("wb") as se:
+        cp=subprocess.run(argv,cwd=author,env=author_env,stdout=so,stderr=se)
+    assert cp.returncode==0,(name,(out/(name+".stderr")).read_text()[-2400:])
+author_call("compile-original-fixtures",["lake","build",*fixture["modules"]])
+author_call("configure-author-workspace",["lake","-d","tools/lean-inspector-reg","env","true"])
+record=fixture["measurements"][4];request=out/"5-request.json";reply=out/"5-response.json"
+request.write_text(record["request"])
+author_call("measure-5",["mise","--quiet","-C",str(host/"Meta/frozen-membership"),"exec","http:trureturing-frozen-refresh","--","/usr/bin/env","-C",str(author),"trureturing-frozen-refresh","measure-dependencies",request,reply])
+assert digest(reply.read_bytes())==record["response"]
+assert not (author/"Meta/tools-release.json").exists() and not list((author/"build/tools-releases").glob("*.tar.gz"))
+(out/"fifth-host.json").write_text(json.dumps(dict(revision=revision,prior_measurements=4,source=digest((author/"src/OmegaMath/FrozenDuplicateOwner.lean").read_bytes()),response=digest(reply.read_bytes())),indent=2))
 assert not git("status","--porcelain")
 (out/"runtime-support.json").write_text(json.dumps(installed,indent=2))
 (out/"receipt.json").write_text(json.dumps(dict(tree=binding["selected_tree"],cases=measurements,

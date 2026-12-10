@@ -47,5 +47,11 @@ with ZipFile(BytesIO(raw)) as archive:
         assert marker.encode() in b"\n".join(output)
     # The completed earlier driver passed the timestamp/unchanged-state assertions before measuring probe 1.
     assert archive.read("frozen/1-request.json").decode()==fixture["measurements"][0]["request"]
+    for n in range(1,5):
+        for object in ("request", "response"):
+            name=f"{n}-{object}.json";payload=archive.read("frozen/"+name)
+            if object=="request": assert payload.decode()==fixture["measurements"][n-1]["request"]
+            if object=="response": assert sha256(payload).hexdigest()==fixture["measurements"][n-1]["response"]
+            (frozen/name).write_bytes(payload)
 (out/"previous-evidence.json").write_text(json.dumps(dict(source=source["run"],artifact=asset,platform=system)))
 assert git("rev-parse","HEAD^{tree}")==binding["selected_tree"] and not git("status","--porcelain")

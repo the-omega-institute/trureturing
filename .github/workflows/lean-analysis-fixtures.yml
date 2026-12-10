@@ -1,4 +1,4 @@
-name: Prepare the native report workspace and measure five archived frozen requests
+name: Measure the original paired imports on the precise mathematical checkout used by the production test
 on: workflow_dispatch
 permissions:
   actions: read
@@ -85,6 +85,13 @@ jobs:
       - name: Resolve the pinned Reg interface
         working-directory: subject
         run: lake -d Reg env true
+      - name: Check out the mathematical fixture selected by the production frozen test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing
+          ref: 2f227f59cd917eb82b963196bd7fe4e76e8c1015
+          path: author-math
+          persist-credentials: false
       - name: Reproduce the frozen checkout and exercise its installed readers
         working-directory: subject
         env:
