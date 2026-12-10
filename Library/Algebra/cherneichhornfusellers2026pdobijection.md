@@ -24,6 +24,7 @@ designated copy at each occupied size. The convolution square uses ordered
 pairs and adds their weights and their distinct-size counts. The second
 question of §6 concerns other theta identities and convolutivity families.
 [Versioned source](https://arxiv.org/pdf/2611.39282v1#page=20)
+The versioned arXiv abstract is available at <https://arxiv.org/abs/2611.39282v1>.
 
 ## Prior results
 
