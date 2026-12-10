@@ -12,6 +12,14 @@ internal sealed class OverlapLowRankDistanceDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Finite-dimensional spectral and overlap bounds for antidistinguishability.",
         H("OverlapLowRankDistance"), Blocks(
+            Describe.Lean(
+                DescribeId.Create("ordered-hermitian-spectra-frobenius"),
+                DeclarationHandle.Create(Owner + ".frob_distance_eigenvalues"),
+                H("Frobenius distance controls the ordered spectra"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Sort the real spectra of two Hermitian matrices on the same finite index set in decreasing order. The sum of squared differences of corresponding eigenvalues is at most the squared Frobenius norm of the matrix difference. Expanding both squares reduces the inequality to the Hermitian trace product bound."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("eigenvalue-lower-of-psd-sub-scalar"),
                 DeclarationHandle.Create(Owner + ".eigenvalue_lower_of_psd_sub_scalar"),
                 H("A scalar lower bound for every eigenvalue"),
