@@ -1,4 +1,4 @@
-name: Verify ten independent project migrations on the same Admission alpha.69 checkout
+name: Retire the source-owned consumer pin utilities
 on: workflow_dispatch
 permissions:
   actions: read
@@ -9,7 +9,6 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
-        project: [LeanReportScript, WorktreeContract, Truth, LeanCacheScript, ArchitectureTests, WorkflowScript, Scribe, ScriptTests, CoreTests, Lean, FILEMAP]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
     steps:
@@ -23,6 +22,12 @@ jobs:
           path: subject
           ref: 495ffc218393d05af784b2f64b007449fa79b0a9
           fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: 5c1df8e6ad6bb8399637145e9fa06335fb0e196d
+          path: pin-owner
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
@@ -48,20 +53,16 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Install Scribe's declared Rust toolchain
-        if: matrix.project == 'Scribe'
-        run: rustup toolchain install 1.95.0 --profile minimal
-      - name: Exercise the selected project on the common tree
+      - name: Verify the retained host installer and its source-owned pin utilities
         working-directory: subject
         env:
-          ADMISSION_REPLAY_PROJECT: ${{ matrix.project }}
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/matrix-project.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/exercise-retired-pins.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: admission-69-${{ matrix.runner }}-${{ matrix.project }}
-          path: ${{ runner.temp }}/admission-matrix
+          name: cache-contract-registrations-${{ matrix.runner }}
+          path: ${{ runner.temp }}/cache-contract-registrations
           if-no-files-found: error
