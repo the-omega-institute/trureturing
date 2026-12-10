@@ -74,7 +74,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/PairedOrdinateFiniteReturn
 
 *Commentary.*
 
-The physical histogram instantiates the same frozen return functions as the positive-record protocol with common reflection. The Bell return increases by 522973/400000000. The averaged real-ray return increases by 341/60000000.
+Take the first 10,000 positive ordinates within the certified enclosures, and apply a fair common reflection to the two clock labels of each draw. For two independent draws with replacement, the Bell return increases by 522973/400000000 over the one-draw return. The averaged real-ray return increases by 341/60000000.
 
 ## References
 
@@ -84,3 +84,6 @@ The physical histogram instantiates the same frozen return functions as the posi
 - Truth anchor: `D5/S3/Quantum/AURICOmega/NativeClock/PairedOrdinateFiniteReturns.observed_table_certified`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/NativeClock/PairedOrdinateFiniteReturns.physical_histogram_matches_certificate`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/NativeClock/PairedOrdinateFiniteReturns.right_histogram_negative_count`
+- Dependency: [D5/S3/Quantum/AURICOmega/NativeClock/ReflectionMemoryReturns](ReflectionMemoryReturns.md)
+- Dependency: [D5/S3/Weil/Pick/DiagonalSignNegativeIndex](../../../Weil/Pick/DiagonalSignNegativeIndex.md)
+- Dependency: [D5/S3/Weil/Pick/InvertibleHermitianInertiaPullback](../../../Weil/Pick/InvertibleHermitianInertiaPullback.md)
