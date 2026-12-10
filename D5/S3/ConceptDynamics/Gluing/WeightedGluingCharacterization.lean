@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/ConceptDynamics/Gluing/WeightedGluingCharacterization
    mirror-E: none(waiver:unbounded-symbolic-proof)
-   anchors: [D5/S3/ConceptDynamics/Gluing/WeightedRunningIntersection]
+   anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Fin]
    utility: none
    digest: Transportation and the four-way weighted gluing characterization. -/
 

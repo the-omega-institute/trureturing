@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/ConceptDynamics/Gluing/WeightedRunningIntersection
    mirror-E: none(waiver:unbounded-symbolic-proof)
-   anchors: [D5/S3/Algebra/Refinement/FiniteTransport]
+   anchors: [mathlib/module/Mathlib.Data.Finsupp.Basic]
    utility: none
    digest: Finitely supported weighted tables and full-overlap joint construction. -/
 
