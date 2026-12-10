@@ -564,11 +564,12 @@ theorem second_eigenvalue_le_four (G : Matrix κ (Fin 5 × Fin 5) ℝ)
     hS.eigenvalues₀ ⟨1, by omega⟩ ≤ 4 := by
   exact second_eigenvalue_le_four_of_contracting_slices G (slice_contraction G hflat) hS hk
 
+omit [DecidableEq κ] in
 /-- For unit-direction contractions into five-by-five matrices, all covariance
 eigenvalues except the largest are at most four, and the largest is at most five. -/
 theorem contraction_slice_covariance_trace_le (T : Matrix κ (Fin 5 × Fin 5) ℝ)
     (hpair : ∀ (w : EuclideanSpace ℝ κ), ‖w‖ = 1 → ∀ x y : Fin 5 → ℝ,
-      (x ⬝ᵥ (gramSlice T w *ᵥ y))^2 ≤ (x ⬝ᵥ x)*(y ⬝ᵥ y))
+      (x ⬝ᵥ (gramSlice T w *ᵥ y)) ^ 2 ≤ (x ⬝ᵥ x) * (y ⬝ᵥ y))
     (hk : 2 ≤ Fintype.card κ) :
     (T * Tᵀ).trace ≤ 4 * (Fintype.card κ : ℝ) + 1 := by
   classical
@@ -591,21 +592,23 @@ theorem contraction_slice_covariance_trace_le (T : Matrix κ (Fin 5 × Fin 5) �
   have hterm (i : Fin (Fintype.card κ)) :
       hS.eigenvalues₀ i ≤ 4 + if i = top then 1 else 0 := by
     by_cases hi : i = top
-    · simpa only [hi, if_pos rfl] using htop
+    · subst i
+      exact htop.trans (by norm_num)
     · have hpos : (⟨1, by omega⟩ : Fin (Fintype.card κ)) ≤ i := by
         have hz : i.val ≠ 0 := fun h => hi (Fin.ext h)
         change 1 ≤ i.val
         omega
-      simpa only [if_neg hi, add_zero] using (hS.eigenvalues₀_antitone hpos).trans hsecond
+      simpa [hi] using (hS.eigenvalues₀_antitone hpos).trans hsecond
   let e : Fin (Fintype.card κ) ≃ κ := Fintype.equivOfCardEq (Fintype.card_fin _)
   calc
     (T * Tᵀ).trace = ∑ i : Fin (Fintype.card κ), hS.eigenvalues₀ i := by
       rw [hS.trace_eq_sum_eigenvalues]
+      change (∑ i : κ, hS.eigenvalues i) = _
       simpa only [Matrix.IsHermitian.eigenvalues, e, Equiv.symm_apply_apply]
         using (e.sum_comp hS.eigenvalues).symm
     _ ≤ ∑ i : Fin (Fintype.card κ), (4 + if i = top then 1 else 0) :=
       Finset.sum_le_sum fun i _ => hterm i
-    _ = _ := by simp [Finset.sum_add_distrib, nsmul_eq_mul]
+    _ = _ := by simp [Finset.sum_add_distrib, nsmul_eq_mul, mul_comm]
 
 end
 
