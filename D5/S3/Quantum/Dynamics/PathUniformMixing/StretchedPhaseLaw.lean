@@ -9,6 +9,7 @@
 module
 
 public import D5.S3.Quantum.Dynamics.PathUniformMixing.PrimePowerRelations
+import D5.S3.Quantum.Dynamics.PathUniformMixing.SquarePhaseParameters
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Logic.Equiv.Prod
 import Mathlib.RingTheory.RootsOfUnity.Complex
@@ -22,7 +23,7 @@ open scoped BigOperators ComplexConjugate
 
 namespace D5.S3.Quantum.Dynamics.PathUniformMixing.StretchedPhaseLaw
 
-open PrimePowerRelations
+open PrimePowerRelations SquarePhaseParameters
 
 /-- The uniform average of a complex readout on a finite sample space. -/
 private noncomputable def average {A : Type*} [Fintype A] (f : A → ℂ) : ℂ :=
@@ -734,39 +735,6 @@ private theorem opposite_moment {b : ℕ} (word : Fin b → ℂ)
   · simp only [oppositePerm, Sum.elim_inr, map_neg, neg_mul_neg, average_prod, average_const]
     rw [average_perm_conj word hunit (fun h => hij (congrArg Sum.inr h)), Fintype.card_fin]
 
-/-- The evenly spaced word with exponents 0, 2, …, 2b − 2. -/
-private noncomputable def spacedWord {b : ℕ} (ζ : ℂ) (i : Fin b) : ℂ :=
-  ζ ^ (2 * i.val)
-
-private theorem spacedWord_sum_norm {p b : ℕ} (hp : 5 ≤ p) (hb : 2 * b + 1 = p)
-    (ζ : ℂ) (hζ : IsPrimitiveRoot ζ p) (hRe : 0 ≤ ζ.re) :
-    ‖∑ a : Fin b, spacedWord ζ a‖ ≤ 1 := by
-  let S := ∑ a : Fin b, spacedWord ζ a
-  have hsum : S = ∑ i ∈ Finset.range b, (ζ ^ 2) ^ i := by
-    simp only [S, spacedWord, Fin.sum_univ_eq_sum_range, pow_mul]
-  have hgeom : S * (ζ ^ 2 - 1) = ζ ^ (2 * b) - 1 := by
-    rw [hsum, geom_sum_mul, pow_mul]
-  have hpow : ζ ^ (2 * b) * ζ = 1 := by rw [← pow_succ, hb, hζ.pow_eq_one]
-  have hζne : ζ - 1 ≠ 0 := by
-    apply sub_ne_zero.mpr
-    exact hζ.ne_one (by omega)
-  have hprod : (ζ - 1) * (ζ * (ζ + 1) * S + 1) = 0 := by
-    linear_combination ζ * hgeom + hpow
-  have heq : ζ * (ζ + 1) * S = -1 := by
-    have h := (mul_eq_zero.mp hprod).resolve_left hζne
-    linear_combination h
-  have hζnorm : ‖ζ‖ = 1 := Complex.norm_eq_one_of_pow_eq_one hζ.pow_eq_one (by omega)
-  have hpos : 1 ≤ ‖ζ + 1‖ := by
-    have h := Complex.re_le_norm (ζ + 1)
-    simp only [Complex.add_re, Complex.one_re] at h
-    linarith
-  have hn := congrArg norm heq
-  simp only [norm_mul, hζnorm, one_mul, norm_neg, norm_one] at hn
-  calc
-    ‖S‖ = 1 * ‖S‖ := (one_mul _).symm
-    _ ≤ ‖ζ + 1‖ * ‖S‖ := mul_le_mul_of_nonneg_right hpos (norm_nonneg _)
-    _ = 1 := hn
-
 private theorem square_root_re_nonneg {p : ℕ} (hp : 5 ≤ p) :
     0 ≤ (Complex.exp (2 * Real.pi * Complex.I / p)).re := by
   have hpR : (5 : ℝ) ≤ p := by exact_mod_cast hp
@@ -783,88 +751,6 @@ private theorem square_root_re_nonneg {p : ℕ} (hp : 5 ≤ p) :
   exact Real.cos_nonneg_of_mem_Icc ⟨by
     have hn : 0 ≤ 2 * Real.pi / (p : ℝ) := by positivity
     linarith [Real.pi_pos], hangle⟩
-
-private theorem square_weights {p : ℝ} (hp : 3 ≤ p) :
-    let stretch := 1 + 1 / (2 * p)
-    let x := (1 - stretch / (p + 1)) / p
-    let alpha := stretch * p * (p - 2) / ((p - 1) * (p + 1 - stretch))
-    1 < stretch ∧ 0 < x ∧ x < 1 ∧ 0 < alpha ∧ alpha < 1 ∧
-      x + (1 - x) * (-1 / (p - 1)) = -stretch / (p ^ 2 - 1) ∧
-      x * alpha * (-1 / (p - 2)) = -stretch / (p ^ 2 - 1) := by
-  intro stretch x alpha
-  have hp0 : 0 < p := by linarith
-  have hp1 : 0 < p - 1 := by linarith
-  have hp2 : 0 < p - 2 := by linarith
-  have hStretch : 1 < stretch := by
-    dsimp [stretch]
-    linarith [show 0 < (1 : ℝ) / (2 * p) by positivity]
-  have hStretch' : stretch < 2 := by
-    have h := (div_lt_one (show 0 < 2 * p by positivity)).2 (show 1 < 2 * p by linarith)
-    dsimp [stretch]
-    linarith
-  have hGap : 0 < p + 1 - stretch := by linarith
-  have hxs : x = (p + 1 - stretch) / (p * (p + 1)) := by
-    dsimp [x]
-    field_simp
-  have hx : 0 < x := by rw [hxs]; positivity
-  have hx' : x < 1 := by
-    change (1 - stretch / (p + 1)) / p < 1
-    apply (div_lt_one hp0).2
-    have h : 0 < stretch / (p + 1) := by positivity
-    linarith
-  have ha : 0 < alpha := by dsimp [alpha]; positivity
-  have ha' : alpha < 1 := by
-    dsimp [alpha]
-    apply (div_lt_one (mul_pos hp1 hGap)).2
-    have hd : stretch - 1 = 1 / (2 * p) := by dsimp [stretch]; ring
-    have h : (stretch - 1) * (p ^ 2 - p - 1) < p := by
-      rw [hd, div_mul_eq_mul_div]
-      apply (div_lt_iff₀ (show 0 < 2 * p by positivity)).2
-      nlinarith [sq_nonneg p]
-    nlinarith only [h]
-  have hfactor : p ^ 2 - 1 = (p - 1) * (p + 1) := by ring
-  refine ⟨hStretch, hx, hx', ha, ha', ?_, ?_⟩
-  · rw [hxs, hfactor]
-    field_simp
-    ring
-  · rw [hxs, hfactor]
-    dsimp [alpha]
-    field_simp
-
-private theorem opposite_mix_weights {b u : ℝ} (hb : 1 < b) (hu : u ≤ 1) :
-    let t := (b ^ 2 / (2 * b - 1) - u) / (b ^ 2 - u)
-    0 ≤ t ∧ t ≤ 1 ∧
-      t * ((b ^ 2 - b) / (b * (b - 1))) + (1 - t) * ((u - b) / (b * (b - 1))) =
-        -1 / (2 * b - 1) ∧
-      t * (-b ^ 2 / b ^ 2) + (1 - t) * (-u / b ^ 2) = -1 / (2 * b - 1) := by
-  intro t
-  have hb0 : 0 < b := by linarith
-  have hb1 : 0 < b - 1 := by linarith
-  have hd : 0 < 2 * b - 1 := by linarith
-  have hbelow : u ≤ b ^ 2 / (2 * b - 1) := hu.trans
-    ((le_div_iff₀ hd).2 (by nlinarith [sq_nonneg (b - 1)]))
-  have habove : b ^ 2 / (2 * b - 1) < b ^ 2 := by
-    apply (div_lt_iff₀ hd).2
-    nlinarith [mul_pos (sq_pos_of_pos hb0) hb1]
-  have hgap : 0 < b ^ 2 - u := sub_pos.mpr (hbelow.trans_lt habove)
-  have hbalance : t * b ^ 2 + (1 - t) * u = b ^ 2 / (2 * b - 1) := by
-    calc
-      _ = t * (b ^ 2 - u) + u := by ring
-      _ = _ := by dsimp [t]; rw [div_mul_cancel₀ _ hgap.ne']; ring
-  refine ⟨div_nonneg (sub_nonneg.mpr hbelow) hgap.le,
-    (div_le_one hgap).2 (by linarith), ?_, ?_⟩
-  · calc
-      _ = (t * b ^ 2 + (1 - t) * u - b) / (b * (b - 1)) := by ring
-      _ = _ := by
-        rw [hbalance]
-        have hnum : b ^ 2 / (2 * b - 1) - b = -(b * (b - 1)) / (2 * b - 1) := by
-          apply (eq_div_iff hd.ne').2
-          rw [sub_mul, div_mul_cancel₀ _ hd.ne']
-          ring
-        rw [hnum, div_right_comm, neg_div, div_self (mul_ne_zero hb0.ne' hb1.ne')]
-  · calc
-      _ = -(t * b ^ 2 + (1 - t) * u) / b ^ 2 := by ring
-      _ = _ := by rw [hbalance]; field_simp
 
 private theorem square_opposite_law {p b : ℕ} [Nonempty (Fin p)] (hp : 1 < p)
     (hb : 2 * b + 1 = p) (ζ : ℂ) (hζ : IsPrimitiveRoot ζ p)
@@ -909,22 +795,18 @@ private theorem square_opposite_law {p b : ℕ} [Nonempty (Fin p)] (hp : 1 < p)
   have hbN : 1 < b := by omega
   have hbR : (1 : ℝ) < b := by exact_mod_cast hbN
   have hbc : (2 : ℂ) * b + 1 = p := by exact_mod_cast hb
-  let word : Fin b → ℂ := spacedWord ζ
-  have hWord (i : Fin b) : word i ^ p = 1 := by
-    change (ζ ^ (2 * i.val)) ^ p = 1
-    rw [← pow_mul, mul_comm (2 * i.val) p, pow_mul, hζ.pow_eq_one, one_pow]
+  obtain ⟨word, hWord, hWordSum⟩ := spacedRootWord (by omega) hb ζ hζ (hRe (by omega))
   have hUnit (w : Fin b → ℂ) (hw : ∀ i, w i ^ p = 1) (i : Fin b) :
       w i * conj (w i) = 1 := by
     simp only [Complex.mul_conj', Complex.norm_eq_one_of_pow_eq_one (hw i) hp0,
       Complex.ofReal_one, one_pow]
   let S := ∑ a, word a
   let u := ‖S‖ ^ 2
-  have hS : ‖S‖ ≤ 1 := spacedWord_sum_norm (by omega) hb ζ hζ (hRe (by omega))
-  have hu : u ≤ 1 := by dsimp [u]; nlinarith [norm_nonneg S]
-  let t : ℝ := ((b : ℝ) ^ 2 / (2 * b - 1) - u) / ((b : ℝ) ^ 2 - u)
-  obtain ⟨ht0, ht1, hSame, hCross⟩ := opposite_mix_weights hbR hu
-  change 0 ≤ t at ht0
-  change t ≤ 1 at ht1
+  have hu : u ≤ 1 := by
+    have hS : ‖S‖ ≤ 1 := hWordSum
+    dsimp [u]
+    nlinarith [norm_nonneg S]
+  obtain ⟨t, ht0, ht1, hSame, hCross⟩ := oppositeWordWeight hbR hu
   let law := mix t ht0 ht1 (L equalWord) (L word)
   refine ⟨law, ?_, ?_, ?_, ?_⟩
   · exact mix_support (P := fun z => ∀ i, ‖z i‖ = 1) t ht0 ht1
@@ -977,13 +859,10 @@ private theorem square_of_blocks {p b : ℕ} (hp : 1 < p) (hb : 2 * b + 1 = p) :
   let : Nonempty (Fin p) := ⟨0⟩
   let ζ := Complex.exp (2 * Real.pi * Complex.I / p)
   have hζ : IsPrimitiveRoot ζ p := Complex.isPrimitiveRoot_exp p hp0
-  let x := (1 - stretch / (p + 1)) / p
-  let alpha := stretch * p * (p - 2) / ((p - 1) * (p + 1 - stretch))
-  have weights := square_weights (p := (p : ℝ)) (by exact_mod_cast (show 3 ≤ p by omega))
-  change 1 < stretch ∧ 0 < x ∧ x < 1 ∧ 0 < alpha ∧ alpha < 1 ∧
-    x + (1 - x) * (-1 / ((p : ℝ) - 1)) = -stretch / ((p : ℝ) ^ 2 - 1) ∧
-    x * alpha * (-1 / ((p : ℝ) - 2)) = -stretch / ((p : ℝ) ^ 2 - 1) at weights
-  obtain ⟨hstretch, hx, hx', ha, ha', hSame, hDiff⟩ := weights
+  obtain ⟨⟨x, alpha⟩, hstretch, hx, hx', ha, ha', hSame, hDiff⟩ :=
+    squareMixingWeights (p := (p : ℝ)) (by exact_mod_cast (show 3 ≤ p by omega))
+  change x + (1 - x) * (-1 / ((p : ℝ) - 1)) = -stretch / ((p : ℝ) ^ 2 - 1) at hSame
+  change x * alpha * (-1 / ((p : ℝ) - 2)) = -stretch / ((p : ℝ) ^ 2 - 1) at hDiff
   obtain ⟨rel, hNorm, hPow, hConj, hNon⟩ := square_opposite_law hp hb ζ hζ
     (fun h => square_root_re_nonneg h)
   let first : Law (Slot b p b → ℂ) :=
