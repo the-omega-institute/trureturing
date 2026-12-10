@@ -1,4 +1,4 @@
-name: Verify readers on the CI registration withdrawals retirement candidate
+name: Verify readers on the maintenance and GPU guide registration withdrawals retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
