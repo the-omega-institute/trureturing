@@ -1,4 +1,4 @@
-name: Verify both prior-art searches and their research source on the retired host
+name: Replay the contribution guide on the retired admission checkout
 on: workflow_dispatch
 permissions:
   actions: read
