@@ -28,8 +28,8 @@ internal sealed class WeightedToleranceWidthDocument : IScribeDocumentDefinition
                         + "between R and s[K + J(h(p̄)² + t²(p₂ − p₁)²/6912)] is at most "
                         + "552η², where h(p) = (3 − (1 + p)t/4)/6.")),
                     Paragraph(Text(
-                        "The quadratic numerator coefficient cancels in the stationary equation "
-                        + "at every attained optimum. A cubic trial ratio and a lower bound on "
+                        "The quadratic contribution from the square-root profile cancels in "
+                        + "the normalized stationary numerator. A cubic trial ratio and a lower bound on "
                         + "the divided difference control the depth remainder. Positive lower "
                         + "bounds on the denominators transfer this estimate to the discount. "
                         + "Its order-η coefficient is quadratic in the share, and its exact "
