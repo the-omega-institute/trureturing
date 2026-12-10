@@ -1,0 +1,130 @@
+diff --git a/Makefile b/Makefile
+index a80f35c256ad4c9d886db1759ef421b419bf5b51..256c9eacf0dc71e9b8922e365e174731e15ef88f 100644
+--- a/Makefile
++++ b/Makefile
+@@ -109,7 +109,7 @@ $(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean
+ # These local commands invoke the Reg manifest judge or the Lean module inventory.
+ # Release transport and playbook tests run Make in repositories with their own Reg configuration.
+ ifeq ($(origin TRURETURING_REG_CONFIG_DIR),undefined)
+-ifneq ($(filter tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj tools/tests/StrataLint.PlaybookScript.Tests/StrataLint.PlaybookScript.Tests.csproj,$(value TEST_PROJECT)),)
++ifneq ($(filter tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj tools/tests/StrataLint.PlaybookScript.Tests/StrataLint.PlaybookScript.Tests.csproj tools/tests/StrataLint.LeanCacheScript.Tests/StrataLint.LeanCacheScript.Tests.csproj tools/tests/StrataLint.Tests/StrataLint.Tests.csproj tools/tests/StrataLint.WorkflowScript.Tests/StrataLint.WorkflowScript.Tests.csproj tools/tests/StrataLint.ScriptTests/StrataLint.ScriptTests.csproj,$(value TEST_PROJECT)),)
+ test-project: project_test_env := -u TRURETURING_REG_CONFIG_DIR
+ endif
+ endif
+diff --git a/Meta/FILEMAP.toml b/Meta/FILEMAP.toml
+index 4793763839f567a28fc8504a0a427b54b4a9b799..3a3bd129d7c3171defe1195fc322e017d6757d0c 100644
+--- a/Meta/FILEMAP.toml
++++ b/Meta/FILEMAP.toml
+@@ -532,6 +532,7 @@ files = [
+   { pattern = "Meta/scribe-emit/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/scribe-fetch/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/scribe-publish/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
++  { pattern = "Meta/scribe-test-project/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/selected-job-checkout/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/serial-lean/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/source-tool-route/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -545,6 +546,7 @@ files = [
+   { pattern = "Meta/tool-source-headroom/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/tools-help/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/tools-retirement/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
++  { pattern = "Meta/truth-test-project/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/verification-indexed-runtime/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/verification-indexed-writer/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/verification-previous-base/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+@@ -920,48 +922,6 @@ files = [
+   { pattern = "tools/tests/CompileFailProof/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-build"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/CompileFailProof/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-build"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "tools/tests/Directory.Build.props", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-build"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ArchitectureTests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ArchitectureTests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ArchitectureTests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Lean.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Lean.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Lean.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Lean.Tests/**/lean_report_selection_fixture.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Lean.Tests/Native/cache_interrupt_contract.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Lean.Tests/Native/lean_report_scoped_fixture.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Lean.Tests/Native/shared_artifact_cache.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.LeanCacheScript.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.LeanCacheScript.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.LeanCacheScript.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.LeanReportScript.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.LeanReportScript.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.LeanReportScript.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Scribe.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Scribe.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Scribe.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ScriptTests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ScriptTests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ScriptTests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.ScriptTests/Fixtures/lean_seed_support.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.Tests/packages.lock.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/Fixtures/host_cleanup_tests.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/Fixtures/host_reclaim_tests.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/Fixtures/host_remnant_isolation_tests.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/Fixtures/host_remnant_recovery_tests.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/Fixtures/host_remnant_tests.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorkflowScript.Tests/Fixtures/maintenance_log_tests.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorktreeContract.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorktreeContract.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorktreeContract.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/StrataLint.WorktreeContract.Tests/Fixtures/*.py", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation"], verified_by = ["make-gate"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/Trureturing.Truth.Tests/**/*.cs", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/Trureturing.Truth.Tests/**/*.csproj", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+-  { pattern = "tools/tests/Trureturing.Truth.Tests/**/*.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["dotnet"], verified_by = ["dotnet-test"], artifact_id = "none", runtime_disposition = "committed-source" },
+ ]
+ [residence_policy]
+ case_id = "RESIDENCE-EPOCH"
+diff --git a/Meta/admission-test-project/mise.toml b/Meta/admission-test-project/mise.toml
+index 71311f9254eebc647edc1ba756c9dd7c02ff6c28..fcf542696d7155065116647d5080d0087351259a 100644
+--- a/Meta/admission-test-project/mise.toml
++++ b/Meta/admission-test-project/mise.toml
+@@ -1,15 +1,15 @@
+-# Source d22928f5346c5b58f51644fff5e6a961ec8243a1
++# Source f3929142478cc394c5dddb44489bea23e36f3d2f
+ [tools."http:trureturing-admission"]
+-version = "0.1.0-alpha.64.pr.354"
++version = "0.1.0-alpha.70.pr.376"
+
+ [tools."http:trureturing-admission".platforms.linux-x64]
+-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.64.pr.354/trureturing-admission-linux-x86_64.tar.gz"
+-checksum = "sha256:9b884c729781ceaae8c7dc159b25e22c4d3f54942289002cdc409c724154f7e6"
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.70.pr.376/trureturing-admission-linux-x86_64.tar.gz"
++checksum = "sha256:a294c428feba4ec73b810817b24b14584bf196d4ee1bed73f17d56e5b908e2fa"
+
+ [tools."http:trureturing-admission".platforms.linux-arm64]
+-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.64.pr.354/trureturing-admission-linux-aarch64.tar.gz"
+-checksum = "sha256:8c7ccdf1bddf032d792de1b3542ab2161a64ff0ad3aa918513741a1025eebbef"
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.70.pr.376/trureturing-admission-linux-aarch64.tar.gz"
++checksum = "sha256:9c5db3320e8de63a476f2b2371e5699c43e43113ffbc140f98ee1d8d6bd1b759"
+
+ [tools."http:trureturing-admission".platforms.macos-arm64]
+-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.64.pr.354/trureturing-admission-macos-aarch64.tar.gz"
+-checksum = "sha256:2084d66354b4560c3e0a450470c58231cac343c06f3646088bb6a43ac05e64d0"
++url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.70.pr.376/trureturing-admission-macos-aarch64.tar.gz"
++checksum = "sha256:d0e08cc54023be7d4390e006fe1abc79a1abf0131f16aaeaf141f3fb9056cb96"
+diff --git a/Meta/scribe-test-project/mise.toml b/Meta/scribe-test-project/mise.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..6733bd7901df54b7d7b9bb38d49249797db8437d
+--- /dev/null
++++ b/Meta/scribe-test-project/mise.toml
+@@ -0,0 +1,4 @@
++[tools."http:trureturing-scribe-tests"]
++version = "scribe-project-tests-v0.1.0-alpha.1.pr.173"
++url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-project-tests-v0.1.0-alpha.1.pr.173/trureturing-scribe-tests.tar.gz"
++checksum = "sha256:8f68afa329e749fc80e08719b61ea17d1cd96997b47aa406c347c4d5f47c046f"
+diff --git a/Meta/truth-test-project/mise.toml b/Meta/truth-test-project/mise.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..8dc6423462d3fb0dffeb57ef4b05798930b62a7a
+--- /dev/null
++++ b/Meta/truth-test-project/mise.toml
+@@ -0,0 +1,4 @@
++[tools."http:trureturing-truth-tests"]
++version = "truth-project-tests-v0.1.0-alpha.1.pr.170"
++url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/truth-project-tests-v0.1.0-alpha.1.pr.170/trureturing-truth-tests.tar.gz"
++checksum = "sha256:845097f79fd69ffb97d5e26341806aa1e1a6e0272ca9d569ab1b72f71d68dfe3"
