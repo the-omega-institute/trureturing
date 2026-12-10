@@ -1,11 +1,11 @@
 using StrataLint.Scribe;
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Foundation;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.PureState;
 
 internal sealed class PureStateTraceDistanceDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Quantum/Foundation/PureStateTraceDistance.";
+    private const string Module = "D5/S3/Quantum/PureState/TraceDistance.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Trace distance to pure states",

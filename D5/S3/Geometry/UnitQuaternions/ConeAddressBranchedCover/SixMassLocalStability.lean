@@ -7,7 +7,7 @@
    digest: The six address readings bound the distance from a density to a nearest pure state near the reference masses. -/
 
 import D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability
-import D5.S3.Quantum.Foundation.PureStateTraceDistance
+import D5.S3.Quantum.PureState.TraceDistance
 import Mathlib.Tactic
 
 namespace D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassLocalStability
@@ -193,7 +193,7 @@ open _root_.Matrix
 open D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability
 open scoped ComplexOrder
 open D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm)
-open D5.S3.Quantum.Foundation.PureStateTraceDistance (top_projection_minimizes_trace_distance)
+open D5.S3.Quantum.PureState.TraceDistance (top_projection_minimizes_trace_distance)
 
 private theorem mass_shift (a b r s δ : ℝ) (ha : |a-r| ≤ δ) (hb : |b-s| ≤ δ) :
     |a+b-(r+s)| ≤ 2*δ := by

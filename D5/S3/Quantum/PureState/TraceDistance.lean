@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Foundation/PureStateTraceDistance
+/- GID: D5/S3/Quantum/PureState/TraceDistance
    generality: G
-   mirror-B: D5/B/S3/Quantum/Foundation/PureStateTraceDistance
+   mirror-B: D5/B/S3/Quantum/PureState/TraceDistance
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -10,7 +10,7 @@ import D5.S3.Quantum.Foundation.FiniteTraceDistance
 import D5.S3.Weil.ZetaLinear.RankTrace
 import Mathlib.Tactic
 
-namespace D5.S3.Quantum.Foundation.PureStateTraceDistance
+namespace D5.S3.Quantum.PureState.TraceDistance
 open _root_.Matrix
 open D5.S3.Quantum.Foundation.FiniteTraceDistance
 open scoped ComplexOrder MatrixOrder
@@ -202,4 +202,4 @@ theorem top_projection_minimizes_trace_distance
   exact scalar_upper_bound_forces_distance ρ Q c traceOne traceQ hQ idemQ cUpper
 
 end
-end D5.S3.Quantum.Foundation.PureStateTraceDistance
+end D5.S3.Quantum.PureState.TraceDistance

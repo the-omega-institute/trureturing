@@ -6,9 +6,9 @@ Trace distance to pure states
 
 **Theorem 1.1 (A scalar spectral cap bounds the distance to each pure state).**
 
-Lean statement: `D5/S3/Quantum/Foundation/PureStateTraceDistance.scalar_upper_bound_forces_distance`
+Lean statement: `D5/S3/Quantum/PureState/TraceDistance.scalar_upper_bound_forces_distance`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Foundation/PureStateTraceDistance.scalar_upper_bound_forces_distance` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/PureState/TraceDistance.scalar_upper_bound_forces_distance` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -18,9 +18,9 @@ A positive trace-one projector P is a pure state. If the density rho is bounded 
 
 **Theorem 1.2 (A top eigenvector gives a nearest pure state).**
 
-Lean statement: `D5/S3/Quantum/Foundation/PureStateTraceDistance.top_projection_minimizes_trace_distance`
+Lean statement: `D5/S3/Quantum/PureState/TraceDistance.top_projection_minimizes_trace_distance`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Foundation/PureStateTraceDistance.top_projection_minimizes_trace_distance` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/PureState/TraceDistance.top_projection_minimizes_trace_distance` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -30,6 +30,6 @@ Choose a projector onto a top eigenvector of a positive trace-one density matrix
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Foundation/PureStateTraceDistance.scalar_upper_bound_forces_distance`
-- Truth anchor: `D5/S3/Quantum/Foundation/PureStateTraceDistance.top_projection_minimizes_trace_distance`
-- Dependency: [D5/S3/Quantum/Foundation/FiniteTraceDistance](FiniteTraceDistance.md)
+- Truth anchor: `D5/S3/Quantum/PureState/TraceDistance.scalar_upper_bound_forces_distance`
+- Truth anchor: `D5/S3/Quantum/PureState/TraceDistance.top_projection_minimizes_trace_distance`
+- Dependency: [D5/S3/Quantum/Foundation/FiniteTraceDistance](../Foundation/FiniteTraceDistance.md)
