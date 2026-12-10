@@ -54,47 +54,47 @@ internal sealed class CHSHSectorMultiplicityDocument : IScribeDocumentDefinition
                 "Landau's identity gives the CHSH square as four times the identity plus C.",
                 DescribeRole.Definition),
             Statement("sector", "the-complex-matrix-eigenspace", "The complex matrix eigenspace",
-                Seq(E("M", F.Id("x")), Eq, Ker, Open, F.Id("M"), Minus, F.Id("x"), F.Id("I"), Close),
+                Seq(E("M", F.Id("x")), Eq, Ker, Sp, Open, F.Id("M"), Minus, F.Id("x"), F.Id("I"), Close),
                 "For any finite complex square matrix M and complex x, the columns in this "
                 + "submodule satisfy Mv = xv.", DescribeRole.Definition),
             Statement("chshSignEquiv", "opposite-chsh-eigenspaces", "Opposite CHSH eigenspaces",
-                Seq(Square("s"), Neq, D(4), Rightarrow,
-                    E("S", F.Id("s")), Sim, E("S", Minus, F.Id("s"))),
+                Seq(Square("s"), Neq, D(4), Rightarrow, Sp,
+                    E("S", F.Id("s")), Sim, Sp, E("S", Minus, F.Id("s"))),
                 "For complex s with s squared different from four, multiplication by the lifted "
                 + "left commutator is a complex linear equivalence. Its inverse multiplies by "
                 + "the lifted right commutator scaled by minus the inverse of s squared minus four.",
                 DescribeRole.Definition),
             Statement("areaSignEquiv", "opposite-commutator-eigenspaces",
                 "Opposite commutator eigenspaces",
-                Seq(E("C", F.Id("c")), Sim, E("C", Minus, F.Id("c"))),
+                Seq(E("C", F.Id("c")), Sim, Sp, E("C", Minus, F.Id("c"))),
                 "For every complex c, the first left observable tensored with the identity is "
                 + "an involution that interchanges the two eigenspaces.", DescribeRole.Definition),
             Statement("lowerEndpoint", "the-lower-endpoint-is-the-chsh-kernel",
                 "The lower endpoint is the CHSH kernel",
-                Seq(E("C", Minus, D(4)), Eq, Ker, F.Id("S")),
+                Seq(E("C", Minus, D(4)), Eq, Ker, Sp, F.Id("S")),
                 "The Hermitian square vanishes on precisely the kernel of S."),
             Statement("sectorDimension", "the-two-roots-fill-a-sector",
                 "The two roots fill a sector",
-                Seq(F.Id("r"), Neq, D(0), Rightarrow, AreaDim(Square("r"), Minus, D(4)), Eq,
+                Seq(F.Id("r"), Neq, D(0), Rightarrow, Sp, AreaDim(Square("r"), Minus, D(4)), Eq,
                     M(F.Id("r")), Plus, M(Minus, F.Id("r"))),
                 "For any nonzero complex r, the two projectors using S divided by r split "
                 + "the sector into eigenspaces at r and minus r."),
             Statement("balancedSectorDimension", "nonzero-area-splits-evenly",
                 "Nonzero area splits evenly",
-                Seq(F.Id("r"), Neq, D(0), Land, Square("r"), Neq, D(4), Rightarrow,
+                Seq(F.Id("r"), Neq, D(0), Land, Sp, Square("r"), Neq, D(4), Rightarrow, Sp,
                     AreaDim(Square("r"), Minus, D(4)), Eq, D(2), M(F.Id("r"))),
                 "For such complex roots, the sign equivalence gives the same dimension for "
                 + "the two summands."),
             Statement("areaSpectrumBounds", "commutator-spectrum-bounds",
                 "The commutator spectrum lies between minus four and four",
-                Seq(F.Id("c"), InMacro, Spec("C"), Rightarrow,
-                    Minus, D(4), Leq, F.Id("c"), Leq, D(4)),
+                Seq(F.Id("c"), InMacro, Sp, Spec("C"), Rightarrow, Sp,
+                    Minus, D(4), Leq, Sp, F.Id("c"), Leq, D(4)),
                 "The square law gives the lower bound for a real spectral value c. "
                 + "Apply it to minus c to obtain the upper bound."),
             Statement("rootsOfArea", "the-two-real-roots-occur",
                 "The two real roots occur with equal multiplicity",
                 Seq(F.Id("r"), Eq, Sqrt, Grp(D(4), Plus, F.Id("c")), Quad,
-                    Pm, F.Id("r"), InMacro, Spec("S"), Quad,
+                    Pm, Sp, F.Id("r"), InMacro, Sp, Spec("S"), Quad,
                     M(F.Id("r")), Eq, M(Minus, F.Id("r")), Quad,
                     AreaDim(F.Id("c")), Eq, D(2), M(F.Id("r"))),
                 "Assume c is in the real spectrum of C, is greater than minus four, and is "
@@ -102,7 +102,7 @@ internal sealed class CHSHSectorMultiplicityDocument : IScribeDocumentDefinition
                 + "ensures that both CHSH roots occur."),
             Statement("zeroSectorTrace", "the-zero-sector-sign-excess",
                 "The CHSH trace gives the zero-sector sign excess",
-                Seq(Re, Call("tr", F.Id("S")), Eq, D(2), Open,
+                Seq(Re, Sp, Call("tr", F.Id("S")), Eq, D(2), Open,
                     M(D(2)), Minus, M(Minus, D(2)), Close),
                 "Count the Hermitian eigenvalues with their eigenspace dimensions. Opposite "
                 + "eigenvalues distinct from plus and minus two cancel, and zero contributes "
@@ -117,8 +117,8 @@ internal sealed class CHSHSectorMultiplicityDocument : IScribeDocumentDefinition
             Statement("twoPointMultiplicity", "two-point-area-multiplicities",
                 "The two-point area hypothesis fixes every multiplicity",
                 Seq(Spec("C"), Subseteq, OpenBrace, F.Id("N"), Comma, Minus, F.Id("N"), CloseBrace,
-                    Quad, F.Id("s"), Eq, D(0), Rightarrow, D(2), M(F.Id("s")), Eq, F.Id("D"),
-                    Quad, F.Id("s"), Neq, D(0), Rightarrow, D(4), M(F.Id("s")), Eq, F.Id("D")),
+                    Quad, Sp, F.Id("s"), Eq, D(0), Rightarrow, Sp, D(2), M(F.Id("s")), Eq, F.Id("D"),
+                    Quad, Sp, F.Id("s"), Neq, D(0), Rightarrow, Sp, D(4), M(F.Id("s")), Eq, F.Id("D")),
                 "Assume N is real and positive and the real root s satisfies s squared equal "
                 + "to four plus N or four minus N. D is the cardinality of the joint index "
                 + "type. If D is positive these dimensions ensure occurrence. At N equal "
