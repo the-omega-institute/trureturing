@@ -105,7 +105,7 @@ nonzero vector and both matrix equations. Its continuation is unknown.
 | --- | --- |
 | Every strict subinterval of (−4,−2) contains a common eigenvalue of the maximum and minimum eccentricity matrices of a finite connected cograph | `D5/S3/Combinatorics/SpectralGraph/Cographs/MannaMandalTuraEccentricityDensity.result` |
 | The survey's negative band admits no nonempty open eigenvalue-free subinterval for all connected cographs | Consequence by inclusion of (−1−√2,−2) in (−4,−2) |
-| The C-graph interval and classification by the eccentricity spectrum | Separate open branches of Open Problem 14.3 |
+| The C-graph interval and classification by the eccentricity spectrum | The survey cites Ashokan–Chithra's exclusion of (−1−√2,−2) ∪ (−2,0) from the minimum-rule eccentricity spectrum of C-graphs with 2k cells, k ≥ 2, and final cell size α₂ₖ ≥ 2. Open Problem 14.3 asks for a sharp C-graph interval and a characterization of connected cographs determined by their eccentricity spectrum. [Survey Theorem 7.3](https://arxiv.org/html/2611.06981v1#S7.Thmtheorem3) · [Ashokan–Chithra Corollary 4.3](https://arxiv.org/html/2509.16657v1#S4.Thmtheorem3) |
 
 The antisymmetric copy coordinates remove the contribution of the
 outer vertex under both matrix rules, so the eigenvalue interpolation
