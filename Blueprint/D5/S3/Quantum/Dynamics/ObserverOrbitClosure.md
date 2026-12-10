@@ -20,6 +20,10 @@ The zero power proves extensivity, and monotonicity follows from monotonicity of
 
 Induction on the power shows that every invariant subspace containing W contains every orbit image and hence their supremum. This leastness gives idempotence when applied to the already invariant closure. Mathlib's invariant-submodule map characterization is used directly.
 
+In a uniform open Heisenberg chain with one fully depolarized site, a finite derivative of the observation reaches one more site on each arm. While both arms reach the observed depth, their exchange symmetry leaves the swap in the common kernel. The first site beyond the shorter arm separates the matched controls at every earlier depth. For traceless operators with an off-center reservoir, the observation depth is the longer arm length. At the center, identity and whole-chain reflection span the stationary algebra.
+
+With several reservoirs, two observed supports that overlap resolve their matched controls through a Pauli commutator at the intersection. Only disjoint paired prefixes can retain independent swaps. For m reservoirs on N sites with 1 <= m < N, the minimum observation depth is the ceiling of (N - m + ceiling(m / 2)) / (2 m).
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Dynamics/ObserverOrbitClosure.observer_closure_is_least_invariant`
