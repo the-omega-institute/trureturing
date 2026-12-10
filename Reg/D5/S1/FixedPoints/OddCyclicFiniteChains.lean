@@ -1,6 +1,5 @@
 import Reg.D5.S1.FixedPoints.CyclicFiniteChains
 import D5.S1.FixedPoints.OddCyclicFiniteChains
-import Batteries.Tactic.OpenPrivate
 
 /-! Source-bound observations for odd-sign synchronous cyclic rank dynamics. -/
 
@@ -11,9 +10,6 @@ open Fin.NatCast
 open _root_.D5.S1.FixedPoints.CyclicFiniteChains hiding synchronous_acceptance period_spectrum periodicWord
 open _root_.D5.S1.FixedPoints.OddCyclicFiniteChains
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open private tick_identity zero_bounds zero_valid zeroEquilibrium one_ne_zero_ranks
-  zero_not_periodic_one from Reg.D5.S1.FixedPoints.CyclicFiniteChains
-
 noncomputable section
 
 private abbrev Ranks (k : ℕ) := Fin k → ℕ
@@ -66,7 +62,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have bad := (@h 1 inferInstance (fun _ => 2) flipBit 0
     (seam_single _ (by intro a b h; exact Nat.sub_le_sub_left h 1)) x
     (fun _ => Nat.lt_succ_self 1)).1.mp hper
-  exact one_ne_zero_ranks bad.symm
+  exact _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.one_ne_zero_ranks bad.symm
 
 def family : Registration arena (type_of% @periodic_iff_two_rounds) where
   actual := actual
@@ -146,10 +142,10 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   let f : Edges 1 := fun _ _ => 0
   let w : Fin 1 → Fin (periodicRanks n f (0 + 1)).card :=
     fun _ => ⟨0, by rw [zero_ranks_card]; decide⟩
-  have he := (@h 1 inferInstance n f 0 seam_zero zero_bounds (fun _ => Nat.one_pos)).1 w
+  have he := (@h 1 inferInstance n f 0 seam_zero _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.zero_bounds (fun _ => Nat.one_pos)).1 w
   have hv := congrFun he (0 : Fin 1)
   change 1 = _ at hv
-  have hvalid := (periodicWord n f 0 seam_zero zero_bounds (wordTick 0 w)).property.1 0
+  have hvalid := (periodicWord n f 0 seam_zero _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.zero_bounds (wordTick 0 w)).property.1 0
   change _ < 1 at hvalid
   rw [← hv] at hvalid
   exact Nat.lt_irrefl 1 hvalid
@@ -165,7 +161,7 @@ def family : Registration arena (type_of% @periodic_word_tick) where
     refine ⟨⟨1, fun _ => id⟩, (fun _ => 1), (fun _ => 0), ?_⟩
     change tick (fun _ : Fin 1 => id) (fun _ => 1) ≠
       tick (fun _ : Fin 1 => id) (fun _ => 0)
-    simpa [tick_identity] using one_ne_zero_ranks
+    simpa [_root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.tick_identity] using _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.one_ne_zero_ranks
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     (@periodic_word_tick) (Realization signature) Unit Unit where
@@ -226,9 +222,9 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  exact zero_not_periodic_one
+  exact _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.zero_not_periodic_one
     (@h 1 inferInstance (fun _ => 1) (fun _ _ => 0) 0 seam_zero
-      zero_bounds 1 0 (fun i => ⟨i, rfl, by simp [distance]⟩) (fun _ => 0) zero_valid)
+      _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.zero_bounds 1 0 (fun i => ⟨i, rfl, by simp [distance]⟩) (fun _ => 0) _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.zero_valid)
 
 def family : Registration arena (type_of% @synchronous_acceptance) where
   actual := actual
@@ -240,7 +236,7 @@ def family : Registration arena (type_of% @synchronous_acceptance) where
     rintro ⟨⟩
     refine ⟨⟨1, fun _ => 1, fun _ => id, 0, 0, 0⟩, (fun _ => 1), (fun _ => 0), ?_⟩
     simpa only [actual, realize, Nat.zero_sub, Nat.mul_zero, Nat.zero_add, iterate_zero_apply]
-      using one_ne_zero_ranks
+      using _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.one_ne_zero_ranks
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     (@synchronous_acceptance) (Realization signature) Unit Unit where
@@ -301,7 +297,7 @@ abbrev arena : Arena where
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   obtain ⟨_, _, bad⟩ := (@h 1 inferInstance (fun _ => 1) (fun _ _ => 0) 0 seam_zero
-    zero_bounds (fun _ => Nat.one_pos) 1 Nat.one_pos).mpr
+    _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.zero_bounds (fun _ => Nat.one_pos) 1 Nat.one_pos).mpr
     (Or.inl ⟨rfl, by rw [zero_ranks_card]; decide⟩)
   exact Nat.zero_ne_one bad
 
@@ -316,7 +312,7 @@ def family : Registration arena (type_of% @period_spectrum) where
     refine ⟨⟨1, fun _ _ => 0⟩, (fun _ => 0), (fun _ => 1), ?_⟩
     change minimalPeriod (tick (fun _ : Fin 1 => fun _ => 0)) (fun _ => 0) ≠
       minimalPeriod (tick (fun _ => fun _ => 0)) (fun _ => 1)
-    rw [minimalPeriod_eq_zero_of_notMem_periodicPts zero_not_periodic_one]
+    rw [minimalPeriod_eq_zero_of_notMem_periodicPts _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.zero_not_periodic_one]
     exact (minimalPeriod_pos_of_mem_periodicPts
       (mk_mem_periodicPts Nat.one_pos (by rfl : IsPeriodicPt (tick _) 1 _))).ne'
 
@@ -377,7 +373,7 @@ abbrev arena : Arena where
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have he := @h 1 inferInstance (fun _ => 1) (fun _ _ => 0) 0 seam_zero
-    zero_bounds (fun _ => Nat.one_pos)
+    _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.zero_bounds (fun _ => Nat.one_pos)
   have hr : Odd (periodicRanks (fun _ : Fin 1 => 1) (fun _ _ => 0) (0 + 1)).card := by
     rw [zero_ranks_card]
     decide
@@ -401,7 +397,7 @@ def family : Registration arena (type_of% @equilibrium_count) where
       change 1 - x.val 0 = x.val 0 at hx
       omega⟩
     rw [Nat.card_eq_zero.mpr (Or.inl he),
-      equilibrium_count _ _ 0 seam_zero zero_bounds (fun _ => Nat.one_pos), zero_ranks_card]
+      equilibrium_count _ _ 0 seam_zero _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.zero_bounds (fun _ => Nat.one_pos), zero_ranks_card]
     decide
 
 
@@ -478,7 +474,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   obtain ⟨flip, hv, _, _⟩ := @h 1 inferInstance (fun _ => 1) (fun _ => Nat.one_pos)
     (fun _ => true) 0 (by simp)
-  exact Nat.lt_irrefl 1 ((hv (fun _ => 0) zero_valid).1 0)
+  exact Nat.lt_irrefl 1 ((hv (fun _ => 0) _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.zero_valid).1 0)
 
 def family : Registration arena (type_of% @odd_sign_reorientation) where
   actual := actual

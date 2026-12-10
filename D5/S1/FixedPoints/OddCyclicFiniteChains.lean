@@ -8,7 +8,6 @@
 
 import D5.S1.FixedPoints.CyclicFiniteChains
 import Mathlib.Data.Finset.Sort
-import Batteries.Tactic.OpenPrivate
 
 /-! Periodic ranks, rotation with reversal, and acceptance on odd-sign finite-chain cycles. -/
 
@@ -20,10 +19,6 @@ namespace D5.S1.FixedPoints.OddCyclicFiniteChains
 open Function
 open Fin.NatCast
 open CyclicFiniteChains
-
-open private travel_add iterate_tick_travel round_eq_iterate round_commute round_iterate
-  monotone_periodic_fixed travel_valid round_bounded iterate_bounded travel_rounds
-  mem_fixedRanks add_distance distance_lt distance_succ from D5.S1.FixedPoints.CyclicFiniteChains
 
 variable {k : ℕ} [NeZero k]
 
@@ -75,12 +70,12 @@ noncomputable def periodicRanks (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
   letI : NeZero k := ⟨Nat.ne_of_gt (Nat.zero_lt_of_lt i.isLt)⟩
   fixedRanks (n i) ((round f i)^[2])
 
-private theorem mem_periodicRanks {n : Fin k → ℕ} {f : Fin k → ℕ → ℕ}
+theorem mem_periodicRanks {n : Fin k → ℕ} {f : Fin k → ℕ → ℕ}
     {i : Fin k} {a : ℕ} :
     a ∈ periodicRanks n f i ↔ a < n i ∧ (round f i)^[2] a = a :=
   mem_fixedRanks _ _ _
 
-private theorem two_rounds (f : Fin k → ℕ → ℕ) (x : Fin k → ℕ) (i : Fin k) :
+theorem two_rounds (f : Fin k → ℕ → ℕ) (x : Fin k → ℕ) (i : Fin k) :
     (tick f)^[2 * k] x i = (round f i)^[2] (x i) := by
   rw [Nat.mul_comm, iterate_mul, round_iterate]
 
@@ -161,7 +156,7 @@ private theorem transport_bijective {n : Fin k → ℕ} {f : Fin k → ℕ → �
         rw [← travel_add, Nat.add_comm (2 * k - d) d, hsum, travel_two_rounds]
         exact (mem_periodicRanks.mp b.property).2
 
-private theorem card_at {n : Fin k → ℕ} {f : Fin k → ℕ → ℕ}
+theorem card_at {n : Fin k → ℕ} {f : Fin k → ℕ → ℕ}
     (hb : ∀ i a, a < n i → f i a < n (i + 1)) (i j : Fin k) :
     (periodicRanks n f i).card = (periodicRanks n f j).card := by
   classical
@@ -383,7 +378,7 @@ private theorem word_travel {r : ℕ} (seam : Fin k) (w : Fin k → Fin r) (i : 
     · rw [Nat.add_one, iterate_succ_apply']
     · rfl
 
-private theorem word_round {r : ℕ} (seam : Fin k) (w : Fin k → Fin r) :
+theorem word_round {r : ℕ} (seam : Fin k) (w : Fin k → Fin r) :
     (wordTick seam)^[k] w = fun i => (w i).rev := by
   funext i
   simpa [Nat.add_div_right, NeZero.pos k, Nat.div_eq_of_lt (distance_lt (seam + 1) i)] using
@@ -652,10 +647,6 @@ theorem equilibrium_count (n : Fin k → ℕ) (f : Fin k → ℕ → ℕ)
       obtain ⟨a, ha, _⟩ := hword x
       exact he ((fixed_letter_iff r).mp ⟨a,ha⟩)⟩
     exact Nat.card_eq_zero.mpr (Or.inl inferInstance)
-
-
-open private reflect_valid reflect_twice even_sign_orientation orientEdge orientEdge_bounded
-  orientEdge_tick from D5.S1.FixedPoints.CyclicFiniteChains
 
 /-- The prescribed weak signs concern the valid input intervals. -/
 def SignedEdges (n : Fin k → ℕ) (rev : Fin k → Bool) (f : Fin k → ℕ → ℕ) : Prop :=

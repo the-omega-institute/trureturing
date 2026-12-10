@@ -16,11 +16,6 @@ set_option relaxedAutoImplicit false
 namespace D5.S1.FixedPoints.OddCyclicFiniteChainsSharpness
 
 open Function Fin.NatCast CyclicFiniteChains OddCyclicFiniteChains
-open private travel_add travel_rounds iterate_tick_travel travel_valid add_distance distance_lt
-  bottleneck_parameters from D5.S1.FixedPoints.CyclicFiniteChains
-open private card_at distance_add mem_periodicRanks travel_periodicRanks
-  travel_two_rounds two_rounds word_round from D5.S1.FixedPoints.OddCyclicFiniteChains
-
 variable {k : ℕ} [NeZero k]
 
 private def low (h : ℕ) : ℕ := (h + 2) / 2

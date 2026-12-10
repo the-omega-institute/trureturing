@@ -1,6 +1,5 @@
 import Reg.D5.S1.FixedPoints.CyclicFiniteChains
 import D5.S1.FixedPoints.OddCyclicFiniteChainsSharpness
-import Batteries.Tactic.OpenPrivate
 
 /-! Source-bound observations for odd-sign synchronous cyclic rank dynamics. -/
 
@@ -12,8 +11,6 @@ open _root_.D5.S1.FixedPoints.CyclicFiniteChains hiding synchronous_sharpness
 open _root_.D5.S1.FixedPoints.OddCyclicFiniteChains
 open _root_.D5.S1.FixedPoints.OddCyclicFiniteChainsSharpness
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open private tick_identity zero_not_periodic_one from Reg.D5.S1.FixedPoints.CyclicFiniteChains
-
 noncomputable section
 
 private abbrev Ranks (k : ℕ) := Fin k → ℕ
@@ -63,8 +60,8 @@ def family : Registration arena (type_of% @synchronous_sharpness) where
     intro h
     change periodicPts (tick (fun _ : Fin 1 => id)) =
       periodicPts (tick (fun _ _ => 0)) at h
-    apply zero_not_periodic_one
-    rw [← h, tick_identity]
+    apply _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.zero_not_periodic_one
+    rw [← h, _root_.Reg.D5.S1.FixedPoints.CyclicFiniteChains.tick_identity]
     exact mk_mem_periodicPts Nat.one_pos (by rfl)
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
