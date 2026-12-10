@@ -1,4 +1,4 @@
-name: Replay the journal and Lean author entries after the Inspector retirement
+name: Verify the earlier consumers on the ten-project Admission checkout
 on: workflow_dispatch
 permissions:
   actions: read
