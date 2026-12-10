@@ -1,4 +1,4 @@
-name: Verify benchmark on the registered Lean probes retirement candidate
+name: Verify benchmark on the prime-slab Metal kernel retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
