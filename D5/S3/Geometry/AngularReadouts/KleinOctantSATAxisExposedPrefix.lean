@@ -33,11 +33,11 @@ private theorem lift_two (d : E → V × V) (r : K → V) {x : V} (h : Two d x) 
   · rcases he with he|he <;> simp [augment,he]
   · rcases hf with hf|hf <;> simp [augment,hf]
 
-private theorem root_two (d : E → V × V) (r : K → V) (k : K) :
+theorem root_two (d : E → V × V) (r : K → V) (k : K) :
     Two (augment d r) (.inl (r k)) :=
   ⟨.inr (k,false),.inr (k,true),by simp,⟨.inr (k,0),Or.inl rfl⟩,⟨.inr (k,2),Or.inr rfl⟩⟩
 
-private theorem fresh_two (d : E → V × V) (r : K → V) (k : K) (b : Bool) :
+theorem fresh_two (d : E → V × V) (r : K → V) (k : K) (b : Bool) :
     Two (augment d r) (.inr (k,b)) := by
   cases b
   · exact ⟨.inl (r k),.inr (k,true),by simp,⟨.inr (k,0),Or.inr rfl⟩,⟨.inr (k,1),Or.inl rfl⟩⟩
