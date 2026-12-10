@@ -18,7 +18,7 @@ internal sealed class CommonAnchorPositiveMagnitudesDocument : IScribeDocumentDe
 
     private static DocumentBlock Node(string declaration, string title, DescribeRole role,
         string statement, string? proof = null) =>
-        Describe.Lean(DescribeId.Create("common-anchor-magnitude-" + declaration.Replace("_", "-")),
+        Describe.Lean(DescribeId.Create("common-anchor-magnitude-" + declaration.Replace("_", "-").ToLowerInvariant()),
             DeclarationHandle.Create(Module + declaration), H(title),
             StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
             proof is null ? Blocks(Paragraph(Text(statement))) :
