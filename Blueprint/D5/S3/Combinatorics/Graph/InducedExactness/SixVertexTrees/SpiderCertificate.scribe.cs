@@ -7,9 +7,8 @@ internal sealed class SpiderCertificateDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/SpiderCertificate";
 
-    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        Header(Module,
-            "There is no connected restricted-exact host of order eight for the spider with legs of lengths three, one and one."),
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "There is no connected restricted-exact host of order eight for the spider with legs of lengths three, one and one.",
         H("Connected spider hosts at order eight"),
         Blocks(
             Node("spider-connected-eight-claim", "An exact connected spider host of order eight", "claim", DescribeRole.Definition,

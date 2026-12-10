@@ -10,9 +10,8 @@ internal sealed class ThresholdDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/carotuzazarb2026exactness");
 
-    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        Header(Module,
-            "The broom, double star and three-one-one spider have exact host threshold fifteen."),
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "The broom, double star and three-one-one spider have exact host threshold fifteen.",
         H("Exact thresholds for three six-vertex trees"),
         Blocks(
             Node("three-tree-host-sixteen-claim", "An exact host of order sixteen", "claim", DescribeRole.Definition,

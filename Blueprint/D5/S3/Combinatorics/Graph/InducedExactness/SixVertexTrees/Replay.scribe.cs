@@ -10,9 +10,8 @@ internal sealed class ReplayDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/carotuzazarb2026exactness");
 
-    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        Header(Module,
-            "Checked vertex attachments cover connected exact hosts of the three six-vertex trees."),
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Checked vertex attachments cover connected exact hosts of the three six-vertex trees.",
         H("Connected vertex attachments"),
         Blocks(
             Node("restricted-exact", "Exactness in every labeling", "RestrictedExact", DescribeRole.Definition,

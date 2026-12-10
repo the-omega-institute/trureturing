@@ -7,9 +7,8 @@ internal sealed class BroomCertificateDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomCertificate";
 
-    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        Header(Module,
-            "There is no connected restricted-exact broom host of order eleven."),
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "There is no connected restricted-exact broom host of order eleven.",
         H("Connected broom hosts at order eleven"),
         Blocks(
             Node("broom-connected-eleven-claim", "An exact connected broom host of order eleven", "claim", DescribeRole.Definition,

@@ -7,9 +7,8 @@ internal sealed class DoubleStarCertificateDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/DoubleStarCertificate";
 
-    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        Header(Module,
-            "There is no connected restricted-exact double-star host of order eleven."),
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "There is no connected restricted-exact double-star host of order eleven.",
         H("Connected double-star hosts at order eleven"),
         Blocks(
             Node("double-star-connected-eleven-claim", "An exact connected double-star host of order eleven", "claim", DescribeRole.Definition,

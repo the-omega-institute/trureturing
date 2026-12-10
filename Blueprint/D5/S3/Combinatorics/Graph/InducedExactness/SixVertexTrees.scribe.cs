@@ -10,10 +10,8 @@ internal sealed class SixVertexTreesDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/carotuzazarb2026exactness");
 
-    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        Header(Module,
-            "Three five-cliques give a common exact host for three six-vertex trees.",
-            Anchor.ParseCanonical("mathlib/module/Mathlib.Combinatorics.SimpleGraph.Copy")),
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Three five-cliques give a common exact host for three six-vertex trees.",
         H("A common exact host of order fifteen"),
         Blocks(
             Node("six-vertex-tree-pattern", "The three trees", "graph", DescribeRole.Definition,
@@ -28,7 +26,8 @@ internal sealed class SixVertexTreesDocument : IScribeDocumentDefinition
                 "containment, each tree has four independent vertices. Their preimages would have to occupy " +
                 "four different host cliques, but there are only three. This is the lower-bound construction " +
                 "of Caro, Tuza and Zarb, Theorem 5.1(2).",
-                AssessedProvenance.FromLiterature(Source)))));
+                AssessedProvenance.FromLiterature(Source))),
+        anchors: [Anchor.ParseCanonical("mathlib/module/Mathlib.Combinatorics.SimpleGraph.Copy")]));
 
     private static DocumentBlock Node(string id, string title, string declaration,
         DescribeRole role, string prose, AssessedProvenance? provenance = null) => Describe.Lean(

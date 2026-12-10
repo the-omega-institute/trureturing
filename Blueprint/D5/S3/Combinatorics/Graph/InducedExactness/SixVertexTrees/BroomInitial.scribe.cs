@@ -7,9 +7,8 @@ internal sealed class BroomInitialDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Graph/InducedExactness/SixVertexTrees/BroomInitial";
 
-    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        Header(Module,
-            "Connected exact broom hosts of order seven contain an independent triple, and order-eight hosts admit a finite representative cover."),
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Connected exact broom hosts of order seven contain an independent triple, and order-eight hosts admit a finite representative cover.",
         H("Small connected exact broom hosts"),
         Blocks(
             Node("broom-eight-cover", "Cover at order eight", "cover8", DescribeRole.Theorem,
