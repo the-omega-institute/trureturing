@@ -13,10 +13,10 @@ internal sealed class PositiveOrbitTransferDocument : IScribeDocumentDefinition
         H("Positive time laws from folded phase moments"),
         Blocks(
             Paragraph(Text(
-                "Let p be an odd prime, q = p^(e+1), h = p^e, and m = floor(q/2). "
+                "Let p be an odd prime and e a natural number. Put q = p^(e+1), h = p^e, and m = floor(q/2). "
                 + "The m phase indices range from 1 through m and carry frequencies ξᵢ = 2 cos(2πi/q).")),
             Entry("phase-orbit", "phaseOrbit", "Phase orbit", DescribeRole.Definition, OrbitFormula(),
-                "At time t the coordinate at index i is exp(iξᵢt), where i in the exponential denotes the imaginary unit."),
+                "At time t the coordinate at index i is exp(Iξᵢt), with I the imaginary unit."),
             Entry("folded-phase-torus", "foldedPhaseTorus", "Folded phase torus", DescribeRole.Definition, TorusFormula(),
                 "Each nonzero block joins the residues r and −r modulo h for 1 ≤ r ≤ floor(h/2). "
                 + "The circle coordinates on it have product one. Multiples of h are free coordinates."),
@@ -37,6 +37,8 @@ internal sealed class PositiveOrbitTransferDocument : IScribeDocumentDefinition
                 "Phase moments along the orbit", DescribeRole.Theorem, OrbitMomentFormula(),
                 "Circle division and multiplication turn into subtraction and addition of angles. "
                 + "The real part of the exponential is the cosine."),
+            Paragraph(Text("Let A be a finite indexing type, with phases z and real weights w. "
+                + "Let u be a real moment vector with m² coordinates and λ a real scalar.")),
             Entry("exact-positive-time-law", "exists_positive_time_law",
                 "Exact transfer of a stretched phase law", DescribeRole.Theorem, TransferFormula(),
                 "All the selected frequencies are nonzero. For the differences this follows from injectivity "
@@ -86,9 +88,12 @@ internal sealed class PositiveOrbitTransferDocument : IScribeDocumentDefinition
     private static Formula Frequency(Formula i, Formula j) => Call("momentFrequency", V("q"), i, j);
     private static Formula Less(Formula a, Formula b) => Seq(a, Sp, Lt, Sp, b);
     private static Formula AtMost(Formula a, Formula b) => Seq(a, Sp, Leq, Sp, b);
+    private static Formula Cases(Formula yes, Formula condition, Formula no) =>
+        Seq(Begin, Grp(V("cases")), yes, Amp, condition, RowBreak,
+            no, Amp, Seq(F.Text, Grp(V("otherwise"))), End, Grp(V("cases")));
 
     private static Formula OrbitFormula() =>
-        Equal(At(Orbit(V("t")), V("i")), Call("exp", Multiply(Multiply(V("i"), XiAt(V("i"))), V("t"))));
+        Equal(At(Orbit(V("t")), V("i")), Call("exp", Multiply(Multiply(V("I"), XiAt(V("i"))), V("t"))));
 
     private static Formula TorusFormula()
     {
@@ -108,17 +113,15 @@ internal sealed class PositiveOrbitTransferDocument : IScribeDocumentDefinition
     private static Formula FrequencyFormula()
     {
         Formula i = V("i"), j = V("j");
-        return Seq(Equal(Frequency(i, j), Subtract(XiAt(i), XiAt(j))), Comma, Quad, Less(i, j), Nl,
-            Equal(Frequency(i, j), Add(XiAt(i), XiAt(j))), Comma, Quad, AtMost(j, i));
+        return Equal(Frequency(i, j), Cases(Subtract(XiAt(i), XiAt(j)), Less(i, j), Add(XiAt(i), XiAt(j))));
     }
 
     private static Formula PhaseMomentFormula()
     {
         Formula i = V("i"), j = V("j"), z = V("z");
         Formula realMom = Apply(Phase(z), i, j);
-        return Seq(Equal(realMom, Call("Re", Multiply(At(z, i), Call("conj", At(z, j))))),
-            Comma, Quad, Less(i, j), Nl,
-            Equal(realMom, Call("Re", Multiply(At(z, i), At(z, j)))), Comma, Quad, AtMost(j, i));
+        return Equal(realMom, Cases(Call("Re", Multiply(At(z, i), Call("conj", At(z, j)))),
+            Less(i, j), Call("Re", Multiply(At(z, i), At(z, j)))));
     }
 
     private static Formula TimeMomentFormula()
@@ -133,18 +136,24 @@ internal sealed class PositiveOrbitTransferDocument : IScribeDocumentDefinition
     {
         Formula a = V("a"), j = V("j"), k = V("k"), u = V("u"), z = V("z"), w = V("w");
         Formula t = V("t"), v = V("v"), atom = Call("Fin", k);
-        Formula phaseConditions = Seq(
-            All("a", V("A"), Seq(In(At(z, a), FoldedTorus), Sp, Land, Sp, AtMost(D(0), At(w, a)))),
-            Comma, Quad, Equal(SumAt(a, At(w, a)), D(1)), Comma, Quad, Less(D(1), Lambda), Nl,
-            Equal(SumAt(a, Multiply(At(w, a), Phase(At(z, a)))), Multiply(Lambda, u)));
-        Formula timeConditions = ExistsIn("k", Naturals, Seq(
-            AtMost(D(1), k), Sp, Land, Sp, AtMost(k, Add(new Formula.Power(V("m"), D(2)), D(1))), Nl,
-            Sp, Land, Sp, ExistsIn("t", Seq(atom, Sp, To, Sp, Reals),
-                ExistsIn("v", Seq(atom, Sp, To, Sp, Reals), Seq(
-                    Call("injective", t), Sp, Land, Sp,
-                    All("j", atom, Seq(Less(D(0), At(t, j)), Sp, Land, Sp, Less(D(0), At(v, j)))), Nl,
-                    Sp, Land, Sp, Equal(SumAt(j, At(v, j)), D(1)), Sp, Land, Sp,
-                    Equal(SumAt(j, Multiply(At(v, j), Time(At(t, j)))), u))))));
-        return Seq(phaseConditions, Nl, Longrightarrow, Quad, timeConditions);
+        Formula phaseSupport = All("a", V("A"),
+            Seq(In(At(z, a), FoldedTorus), Sp, Land, Sp, AtMost(D(0), At(w, a))));
+        Formula stretch = Equal(SumAt(a, Multiply(At(w, a), Phase(At(z, a)))), Multiply(LambdaLower, u));
+        Formula validTimes = All("j", atom, Seq(Less(D(0), At(t, j)), Sp, Land, Sp, Less(D(0), At(v, j))));
+        Formula exactMoment = Equal(SumAt(j, Multiply(At(v, j), Time(At(t, j)))), u);
+        Formula timeDomain = Seq(atom, Sp, To, Sp, Reals);
+        Formula timeLaw = new Formula.Aligned([
+            Seq(Call("injective", t), Sp, Land, Sp, validTimes),
+            Seq(Land, Sp, Equal(SumAt(j, At(v, j)), D(1)), Sp, Land, Sp, exactMoment)]);
+        Formula witnesses = ExistsIn("t", timeDomain, ExistsIn("v", timeDomain, timeLaw));
+        Formula atomBound = AtMost(k, Add(new Formula.Power(V("m"), D(2)), D(1)));
+        Formula conclusion = ExistsIn("k", Naturals, new Formula.Aligned([
+            Seq(AtMost(D(1), k), Sp, Land, Sp, atomBound),
+            Seq(Land, Sp, witnesses)]));
+        return new Formula.Aligned([
+            Seq(Open, phaseSupport, Close, Sp, Land, Sp, Equal(SumAt(a, At(w, a)), D(1)),
+                Sp, Land, Sp, Less(D(1), LambdaLower)),
+            Seq(Land, Sp, stretch),
+            Seq(Longrightarrow, Sp, conclusion)]);
     }
 }
