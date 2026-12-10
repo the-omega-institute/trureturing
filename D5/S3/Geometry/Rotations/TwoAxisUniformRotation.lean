@@ -20,7 +20,7 @@ namespace D5.S3.Geometry.Rotations.TwoAxisUniformRotation
 
 open D5.S3.Geometry.TwoAxisFiniteRotation
 open D5.S3.Geometry.Rotations.AxisWordLatitude
-open D5.S3.Geometry.Rotations.TwoAxisPaidRotation (IsLabeledAxisWord residual_mem)
+open D5.S3.Geometry.Rotations.TwoAxisPaidRotation (IsLabeledAxisWord)
 
 /-- Operator products for a chronological list of axis slots. The first slot
 acts rightmost, and each slot permits the identity. -/
@@ -62,10 +62,10 @@ private theorem foldedBand_replicate {d : ℝ} (hd : 0 ≤ d) (hπ : d ≤ π / 
     (n : ℕ) :
     foldedBand (0 :: List.replicate (n + 1) d) =
       (max 0 (2 * d - (n + 1 : ℕ) * d), min π ((n + 1 : ℕ) * d)) := by
-  have hmax (j : ℕ) : (List.replicate j d).foldl max d = d := by
-    induction j with
-    | zero => rfl
-    | succ j ih => simpa [List.replicate_succ] using ih
+  have hmax : (List.replicate n d).foldl max d = d := by
+    refine List.foldlRecOn (motive := fun x => x = d) _ max rfl ?_
+    intro acc hacc x hx
+    rw [hacc, (List.mem_replicate.mp hx).2, max_self]
   have hshort : min d (π - d) = d := min_eq_left (by linarith)
   have hhalf : ¬ π / 2 < 0 := not_lt_of_ge (by positivity)
   have hcount : (0 :: List.replicate (n + 1) d).countP
