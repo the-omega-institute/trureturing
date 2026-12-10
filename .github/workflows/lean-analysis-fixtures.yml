@@ -258,7 +258,7 @@ jobs:
           if-no-files-found: error
 
   history-project-plan:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/integration-ci-164-ordinary-linux-restored-admission-148865903389-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/integration-ci-164-restored-admission-resume-16369122877-tests'
     permissions:
       contents: read
     outputs:
@@ -340,7 +340,7 @@ jobs:
         if-no-files-found: error
         retention-days: 14
   history-linux:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/integration-ci-164-ordinary-linux-restored-admission-148865903389-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-ordinary' && github.ref == 'refs/heads/integration-ci-164-restored-admission-resume-16369122877-tests'
     needs: history-project-plan
     permissions:
       contents: read

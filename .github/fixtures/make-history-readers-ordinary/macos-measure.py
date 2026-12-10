@@ -118,7 +118,11 @@ def prepare_mac_reports(out,row,plan,save,producer):
     before = inventory() if phase < 38 else {}
     inherited, removed = set(), set()
     if phase:
-        inherited,removed = restore_checkpoint(tmp/'previous-preparation',identity,phase-1,out,row)
+        source_identity = identity
+        if phase == 4:
+            assert identity['plan'] == '97676af8e8106007a0de56993d28e6212f50f79382c27ddd5926ca854a405bb8' and identity['case'] == 'restored_admission'
+            source_identity = identity | dict(run='48467538759', attempt='1', controller='e5d85537081594a383b5fb426c573188b3323480', plan_artifact=16362709861)
+        inherited,removed = restore_checkpoint(tmp/'previous-preparation',source_identity,phase-1,out,row)
         save()
     if phase == 38:
         assert len(row['direct_prewarm']) == 1 + max(b['index'] for b in row['direct_prewarm'])
@@ -327,7 +331,11 @@ def produce_current_reports(out, row, plan, save, sample=False):
             row['preparation'] = dict(selected,phase=phase,threads=threads)
             save()
             print('Preparing report roots',i,selected['start'],selected['end'],'of',len(batch),flush=True)
-            subprocess.run(['make','lean-report-prepare','LEAN_TARGETS='+' '.join(sorted(subset))],env=env,check=True)
+            width = 24 if phase == 4 else len(subset)
+            for start in range(0, len(subset), width):
+                piece = subset[start:start+width]
+                print('Preparing original roots', selected['start']+start, selected['start']+start+len(piece), flush=True)
+                subprocess.run(['make','lean-report-prepare','LEAN_TARGETS='+' '.join(sorted(piece))],env=env,check=True)
             current.append(selected)
             save()
             if selected['end'] < len(batch):
