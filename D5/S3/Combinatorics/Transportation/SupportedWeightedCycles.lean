@@ -148,6 +148,7 @@ private def matchingWeight {k : ℕ} (r : Fin k → U) (c : Fin k → V)
     (ε : G) (u : U) (v : V) : G :=
   ∑ i, if u = r i ∧ v = c i then ε else 0
 
+open Classical in
 private theorem matchingWeight_eq {k : ℕ} (r : Fin k → U) (c : Fin k → V)
     (hi : Injective r) (ε : G) (u : U) (v : V) :
     matchingWeight r c ε u v =
@@ -156,14 +157,14 @@ private theorem matchingWeight_eq {k : ℕ} (r : Fin k → U) (c : Fin k → V)
   by_cases h : (u,v) ∈ univ.image (fun i => (r i,c i))
   · obtain ⟨i,_,he⟩ := mem_image.mp h
     obtain ⟨hu,hv⟩ := Prod.mk.inj he
-    rw [if_pos h, matchingWeight, sum_eq_single_of_mem i (mem_univ _)]
+    rw [ite_eq_left h, matchingWeight, sum_eq_single_of_mem i (mem_univ _)]
     · simp [hu,hv]
     · intro j _ hji
       have hn : ¬ (u = r j ∧ v = c j) := by
         intro hj
         exact hji (hi (hj.1.symm.trans hu.symm))
       simp [hn]
-  · rw [if_neg h, matchingWeight]
+  · rw [ite_eq_right h, matchingWeight]
     apply sum_eq_zero
     intro i _
     have hn : ¬ (u = r i ∧ v = c i) := by
@@ -171,6 +172,7 @@ private theorem matchingWeight_eq {k : ℕ} (r : Fin k → U) (c : Fin k → V)
       exact h (mem_image.mpr ⟨i,mem_univ _,Prod.ext hi.1.symm hi.2.symm⟩)
     simp [hn]
 
+open Classical in
 private theorem matchingWeight_row {k : ℕ} (r : Fin k → U) (c : Fin k → V)
     (ε : G) (u : U) :
     ∑ v, matchingWeight r c ε u v = ∑ i, if u = r i then ε else 0 := by
@@ -181,6 +183,7 @@ private theorem matchingWeight_row {k : ℕ} (r : Fin k → U) (c : Fin k → V)
   intro i _
   by_cases h : u = r i <;> simp [h]
 
+open Classical in
 private theorem matchingWeight_col {k : ℕ} (r : Fin k → U) (c : Fin k → V)
     (ε : G) (v : V) :
     ∑ u, matchingWeight r c ε u v = ∑ i, if v = c i then ε else 0 := by
@@ -223,6 +226,7 @@ theorem correcting_step (E : U → V → Prop) (N X : Table U V G)
   have hS : S.Nonempty := ⟨r i₀,mem_union_left _ (mem_image.mpr ⟨i₀,mem_univ _,rfl⟩)⟩
   let ε := S.min' hS
   have hepos : 0 < ε := by
+    change 0 < S.min' hS
     have hm := min'_mem S hS
     rcases mem_union.mp hm with hm | hm
     · obtain ⟨i,_,hi⟩ := mem_image.mp hm
@@ -239,12 +243,12 @@ theorem correcting_step (E : U → V → Prop) (N X : Table U V G)
       N u v < X u v ∧ ε ≤ X u v - N u v := by
     obtain ⟨i,_,hi⟩ := mem_image.mp h
     obtain ⟨hu,hv⟩ := Prod.mk.inj hi
-    simpa only [hu,hv] using And.intro (hneg i) (her i)
+    simpa only [r,hu,hv] using And.intro (hneg i) (her i)
   have hblue (u : U) (v : V) (h : (u,v) ∈ blue c) :
       X u v < N u v ∧ ε ≤ N u v - X u v := by
     obtain ⟨i,_,hi⟩ := mem_image.mp h
     obtain ⟨hu,hv⟩ := Prod.mk.inj hi
-    simpa only [hu,hv] using And.intro (hpos i) (heb i)
+    simpa only [b,hu,hv] using And.intro (hpos i) (heb i)
   have hdis (u : U) (v : V) (hr : (u,v) ∈ red c) : (u,v) ∉ blue c := by
     intro hb
     exact (not_lt_of_ge (hred u v hr).1.le) (hblue u v hb).1
@@ -266,11 +270,11 @@ theorem correcting_step (E : U → V → Prop) (N X : Table U V G)
       ((u,v) ∈ blue c → X u v < Y u v ∧ Y u v ≤ N u v) := by
     constructor
     · intro hr
-      rw [hform,if_pos hr]
+      rw [hform,ite_eq_left hr]
       exact ⟨(le_sub_iff_add_le).mpr ((le_sub_iff_add_le').mp (hred u v hr).2),
         sub_lt_self _ hepos⟩
     · intro hb
-      rw [hform,if_neg (fun hr => hdis u v hr hb),if_pos hb]
+      rw [hform,ite_eq_right (fun hr => hdis u v hr hb),ite_eq_left hb]
       exact ⟨lt_add_of_pos_right _ hepos,(le_sub_iff_add_le').mp (hblue u v hb).2⟩
   have ht : Toward N X Y := by
     intro u v
@@ -281,7 +285,7 @@ theorem correcting_step (E : U → V → Prop) (N X : Table U V G)
       · have hy := (hint u v).2 hb
         exact ⟨fun _ => ⟨hy.1.le,hy.2⟩,
           fun h => False.elim ((not_lt_of_ge h) (hblue u v hb).1)⟩
-      · rw [hform,if_neg hr,if_neg hb]
+      · rw [hform,ite_eq_right hr,ite_eq_right hb]
         exact ⟨fun h => ⟨le_rfl,h⟩,fun h => ⟨h,le_rfl⟩⟩
   have hfix (u : U) (v : V) (h : X u v = N u v) : Y u v = N u v :=
     le_antisymm ((ht u v).1 h.le).2 ((ht u v).2 h.ge).1
@@ -300,7 +304,7 @@ theorem correcting_step (E : U → V → Prop) (N X : Table U V G)
       simp only [Y,sum_add_distrib,sum_sub_distrib]
       dsimp [R,B]
       rw [matchingWeight_col,matchingWeight_col]
-      rw [(finRotate c.k).sum_comp (fun i => if v = c.col i then ε else 0)]
+      rw [Equiv.sum_comp (finRotate c.k) (fun i => if v = c.col i then ε else 0)]
       rw [sub_add_cancel,hX.2.2.2 v]
   have he (u : U) (v : V) (h : X u v ≠ N u v) : E u v := by
     by_contra he
@@ -315,16 +319,18 @@ theorem correcting_step (E : U → V → Prop) (N X : Table U V G)
     have hm := min'_mem S hS
     rcases mem_union.mp hm with hm | hm
     · obtain ⟨i,_,hi⟩ := mem_image.mp hm
+      change r i = ε at hi
       refine ⟨c.row i,c.col i,ne_of_gt (hneg i),?_⟩
       have hr : (c.row i,c.col i) ∈ red c := mem_image.mpr ⟨i,mem_univ _,rfl⟩
-      rw [hform,if_pos hr,← hi]
+      rw [hform,ite_eq_left hr,← hi]
       dsimp [r]
       exact sub_sub_cancel _ _
     · obtain ⟨i,_,hi⟩ := mem_image.mp hm
+      change b i = ε at hi
       refine ⟨c.row i,c.col (finRotate c.k i),ne_of_lt (hpos i),?_⟩
       have hb : (c.row i,c.col (finRotate c.k i)) ∈ blue c :=
         mem_image.mpr ⟨i,mem_univ _,rfl⟩
-      rw [hform,if_neg (fun hr => hdis _ _ hr hb),if_pos hb,← hi]
+      rw [hform,ite_eq_right (fun hr => hdis _ _ hr hb),ite_eq_left hb,← hi]
       dsimp [b]
       exact add_sub_cancel_left _ _
   refine ⟨Y,hY,hmove,ht,card_lt_card ?_⟩
