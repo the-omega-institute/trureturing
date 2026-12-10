@@ -323,6 +323,14 @@ Run the installed rule tests from the repository root. Append `TEST_FILTER=…` 
 make test-project TEST_PROJECT=tools/tests/StrataLint.Rules.Tests/StrataLint.Rules.Tests.csproj
 ```
 
+### Test the Engine project
+
+Run the installed Engine tests from the repository root. Append `TEST_FILTER=…` to select a case.
+
+```sh
+make test-project TEST_PROJECT=tools/tests/StrataLint.Engine.Tests/StrataLint.Engine.Tests.csproj
+```
+
 ### Test the full managed solution
 
 Run these commands from the root of the host checkout whose fixture inputs
@@ -613,7 +621,7 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 The second command is a targeted Lean build; use your changed module. For harness
 iteration use `make check-fast` and the affected test project:
 
-For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests`, `StrataLint.Runtime.Tests`, `StrataLint.FileMap.Tests`, `StrataLint.RepositoryFileMap.Tests`, `StrataLint.RepositoryConfiguration.Tests` or `StrataLint.Rules.Tests`, use the published project from the repository root.
+For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests`, `StrataLint.Runtime.Tests`, `StrataLint.FileMap.Tests`, `StrataLint.RepositoryFileMap.Tests`, `StrataLint.RepositoryConfiguration.Tests`, `StrataLint.Rules.Tests` or `StrataLint.Engine.Tests`, use the published project from the repository root.
 
 ```sh
 make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
