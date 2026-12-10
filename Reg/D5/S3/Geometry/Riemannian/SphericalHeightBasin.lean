@@ -1,4 +1,6 @@
+import Reg.D5.S3.Geometry.Riemannian.SphericalHeightBasin.RadialRecurrence
 import D5.S3.Geometry.Riemannian.SphericalHeightBasin
+import D5.S3.Geometry.Riemannian.SphericalHeightRetraction
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -301,12 +303,7 @@ end InnerEntry
 
 universe u
 
-private abbrev TestSpace := EuclideanSpace ℝ (ULift.{u} (Fin 2))
-
-private def north : TestSpace.{u} := EuclideanSpace.single ⟨0⟩ 1
-
-private theorem north_unit : ‖north.{u}‖ = 1 := by
-  rw [north, EuclideanSpace.single, PiLp.norm_single, norm_one]
+open TestDirections (TestSpace north north_unit)
 
 private theorem south_ne_north : -north.{u} ≠ north := by
   intro h
@@ -820,5 +817,75 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 end MeridianRadius
+
+namespace CriticalRadiusData
+
+private abbrev arena : Arena where
+  signature := MeridianTurn.signature
+  Law R := ∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {p v : E},
+    ‖p‖ = 1 → ‖v‖ = 1 → ⟪p, v⟫_ℝ = 0 → ∀ {η : ℝ}, 2 < η →
+    0 < criticalRadius η ∧ 2 * criticalRadius η < reversalRadius η ∧
+      R.readout () η (criticalRadius η) = 2 * criticalRadius η
+
+private theorem erased_fails : ¬ arena.{u}.Law MeridianTurn.erased := by
+  intro h
+  obtain ⟨p, v, hp, hv, hpv⟩ := exists_test_directions.{u}
+  obtain ⟨_, hbound, hturn⟩ := h hp hv hpv (η := 3) (by norm_num)
+  change π = 2 * criticalRadius 3 at hturn
+  rw [← hturn] at hbound
+  exact (not_lt_of_ge (arccos_le_pi _)) hbound
+
+private theorem dependence : ObservationalDependence MeridianTurn.signature MeridianTurn.actual := by
+  intro _
+  obtain ⟨p, v, hp, hv, hpv⟩ := exists_test_directions.{0}
+  obtain ⟨hq, _, hturn⟩ := criticalRadius_data hp hv hpv (η := 3) (by norm_num)
+  refine ⟨3, 0, criticalRadius 3, ?_⟩
+  change turning 3 0 ≠ turning 3 (criticalRadius 3)
+  rw [hturn]
+  simpa only [turning, sin_zero, mul_zero, arctan_zero] using
+    (mul_pos (by norm_num : (0 : ℝ) < 2) hq).ne
+
+def source : Registration arena.{u} (type_of% @criticalRadius_data.{u}) where
+  actual := MeridianTurn.actual
+  bridge := Iff.rfl
+  variation := ⟨@criticalRadius_data.{u}, MeridianTurn.erased, erased_fails⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity arena.Law
+    MeridianTurn.actual MeridianTurn.erased erased_fails
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@criticalRadius_data.{u}) (Realization MeridianTurn.signature) Unit Unit where
+  unitName := `D5.S3.Geometry.Riemannian.SphericalHeightBasin.criticalRadius_data.__information_unit
+  realizationName := `Reg.D5.S3.Geometry.Riemannian.SphericalHeightBasin.CriticalRadiusData.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨source.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize MeridianTurn.signature (fun _ η r => turning η r) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.Riemannian.SphericalHeightBasin
+    definition := none
+    coordinates := #[8]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end CriticalRadiusData
 
 end Reg.D5.S3.Geometry.Riemannian.SphericalHeightBasin

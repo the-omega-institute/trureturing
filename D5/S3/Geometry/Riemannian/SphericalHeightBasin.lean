@@ -265,7 +265,7 @@ theorem orbit_unit {p x : E} (hx : ‖x‖ = 1) (η : ℝ) (n : ℕ) :
     rw [Function.iterate_succ_apply']
     exact (step_geometry (p := p) ih η).2.2.1
 
-private theorem radius_iterate {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
+theorem radius_iterate {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
     {η : ℝ} (hη : 0 ≤ η) (n : ℕ) :
     radius p ((step p η)^[n] x) = (radialStep η)^[n] (radius p x) := by
   induction n with
@@ -592,7 +592,7 @@ private theorem turning_strictMono_inner {η : ℝ} (hη : 1 < η) :
     (sin_lt_sin_of_lt_of_le_pi_div_two (by linarith [ha.1, pi_pos])
       (hb.2.trans (reversalRadius_bounds hη).2.le) hab) (by linarith))
 
-private theorem criticalRadius_data {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
+theorem criticalRadius_data {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
     (hpu : ⟪p, u⟫_ℝ = 0) {η : ℝ} (hη : 2 < η) :
     0 < criticalRadius η ∧ 2 * criticalRadius η < reversalRadius η ∧
       turning η (criticalRadius η) = 2 * criticalRadius η := by
@@ -802,7 +802,7 @@ private theorem inner_meridian_iterate {p u : E} (hp : ‖p‖ = 1) (hu : ‖u�
     congr 1
     ring
 
-private theorem tail_meridian {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
+theorem tail_meridian {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
     (hpu : ⟪p, u⟫_ℝ = 0) {η r : ℝ} (hη : 1 < η) (k n : ℕ)
     (hr : r ∈ Ioo (arrivalRadius η k) (arrivalRadius η (k+1))) :
     (step p η)^[k+n] (meridian p u r) =
