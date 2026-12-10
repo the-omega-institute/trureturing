@@ -1,4 +1,4 @@
-name: Compare the detached LeanCacheScript suite on both ARM runners
+name: Measure the released WorkflowScript project on both ARM runners
 on: workflow_dispatch
 permissions:
   contents: read
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Exercise the released build-lock provider and restore the consumer input
+      - name: Run the issued WorkflowScript tests after aggregate withdrawal and source restoration
         working-directory: subject
         env:
           GH_TOKEN: ${{ github.token }}
