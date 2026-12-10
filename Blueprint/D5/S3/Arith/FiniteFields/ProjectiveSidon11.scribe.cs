@@ -6,7 +6,7 @@ internal sealed class ProjectiveSidon11Document : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Arith/FiniteFields/ProjectiveSidon11.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/nagyweiner2026extremalsecants");
+        LibraryNoteRef.Create("D5/L/CharacterSums/nagyweiner2026extremalsecants");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The largest projective 2-Sidon sets over the field with eleven elements have size six.",
