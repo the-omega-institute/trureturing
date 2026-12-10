@@ -2,9 +2,9 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Transportation/SupportedWeightedCycles
    mirror-E: none(waiver:unbounded-symbolic-proof)
-   anchors: [mathlib/module/Mathlib.Dynamics.PeriodicPts.Defs, mathlib/module/Mathlib.Algebra.Order.BigOperators.Group.Finset, mathlib/module/Mathlib.Order.RelSeries]
+   anchors: [mathlib/module/Mathlib.Dynamics.PeriodicPts.Defs]
    utility: none
-   digest: Supported nonnegative tables over ordered additive groups admit bounded monotone simple cycle paths. -/
+   digest: Ordered additive-group tables admit supported monotone simple-cycle paths. -/
 
 import D5.S3.Combinatorics.Transportation.SupportedBooleanCycles
 import Mathlib.Dynamics.PeriodicPts.Defs
@@ -102,7 +102,7 @@ private theorem signed_cycle (D : Table U V G)
     intro i j h
     exact Fin.ext ((iterate_eq_iterate_iff_of_lt_minimalPeriod i.2 j.2).mp h)
   have pn (i : Fin k) : p (finRotate k i) = f (p i) := by
-    haveI : NeZero k := ⟨hk.ne'⟩
+    have : NeZero k := ⟨hk.ne'⟩
     dsimp [p]
     rw [finRotate_apply]
     rw [show (↑(i+1) : ℕ) = (i.1+1)%k by
@@ -397,11 +397,11 @@ theorem bounded_conformal_chain (E : U → V → Prop) (M N : Table U V G)
           exact ⟨hm,ht⟩
         refine ⟨p.cons a hs,rfl,?_,?_⟩
         · simpa only [RelSeries.last_cons] using hpl
-        · simp only [RelSeries.length_cons]
+        · simp only [RelSeries.cons_length]
           omega
   obtain ⟨p,hph,hpl,hpb⟩ := aux (disagreements M N).card ⟨M,hM⟩ rfl
   let T : SetRel State State := {z | Toward N z.1.1 z.2.1}
-  letI : T.IsTrans := ⟨fun _ _ _ h₁ h₂ => toward_trans h₁ h₂⟩
+  let : T.IsTrans := ⟨fun _ _ _ h₁ h₂ => toward_trans h₁ h₂⟩
   let q : RelSeries T := p.ofLE (by intro z hz; exact hz.2)
   have hpij {i j : Fin (p.length+1)} (hij : i ≤ j) :
       Toward N (p i).1 (p j).1 := by
