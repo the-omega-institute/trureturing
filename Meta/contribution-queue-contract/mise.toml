@@ -1,0 +1,24 @@
+# Source 1b454bf224f50291053f8d38afabeb7b9d506557
+[tools."http:chrono-pr-queue-contract"]
+version = "1b454bf224f50291053f8d38afabeb7b9d506557"
+url = "https://github.com/chrono-harness/chrono-harness-pr/archive/1b454bf224f50291053f8d38afabeb7b9d506557.tar.gz"
+checksum = "sha256:c060e462a13e35b47975c4cad41004c38dee6b280c040ec19cda9b174d3a90fe"
+strip_components = 1
+
+[settings.task]
+run_auto_install = false
+
+[tasks.verify]
+description = "Run the offline contribution queue contract against the installed chrono-pr"
+env = { CHRONO_PR_PROFILE = "{{config_root}}/../contribution-queue" }
+run = '''
+set -eu
+mise install http:chrono-pr-queue-contract
+fixture=$(mise where http:chrono-pr-queue-contract)
+case "$(uname -s)/$(uname -m)" in
+  Darwin/arm64|Linux/x86_64) profile="$CHRONO_PR_PROFILE"; tool=http:chrono-pr ;;
+  *) profile="$CHRONO_PR_PROFILE/source"; tool=cargo:chrono-harness/chrono-harness-pr ;;
+esac
+test -f "$profile/mise.toml" || { echo "Missing contribution queue component profile" >&2; exit 2; }
+mise --quiet -C "$profile" exec "$tool" -- sh -c 'exec python3 -I -B "$1" "$(command -v chrono-pr)"' sh "$fixture/crates/pr/tests/contribution_queue_contract/contract.py"
+'''
