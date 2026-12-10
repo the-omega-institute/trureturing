@@ -18,14 +18,15 @@ open StackMachine (set)
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
-private def skip := seq (pop (k:=8) 0) (seq (StackParse.readUnary 0 5) (StackWords.clear 5))
+def skip := seq (pop (k:=8) 0) (seq (StackParse.readUnary 0 5) (StackWords.clear 5))
+def skipEncoding := Encoding.bool.sum (StackParse.readUnaryEncoding.sum Encoding.bool)
 private def literal := seq skip cell
 private def sweep := whileCounter 6 literal
 def clause := seq (StackParse.readUnary (k:=8) 0 6) (seq sweep (push 4 true))
 def encoding := StackParse.readUnaryEncoding.sum ((Encoding.bool.sum
-  ((Encoding.bool.sum (StackParse.readUnaryEncoding.sum Encoding.bool)).sum cellEncoding)).sum Encoding.bool)
+  (skipEncoding.sum cellEncoding)).sum Encoding.bool)
 
-private theorem skip_run (l : Literal) (w out : Word) (x p n c z : ℕ) :
+theorem skip_run (l : Literal) (w out : Word) (x p n c z : ℕ) :
     Exec skip skip.start (state (encodeLiteral l++w) out x p 0 n c z) (3*l.var+8)
       (true,state w out x p 0 n c z) := by
   let r := state (encodeLiteral l++w) out x p 0 n c z

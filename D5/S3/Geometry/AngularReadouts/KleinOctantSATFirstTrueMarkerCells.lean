@@ -17,21 +17,28 @@ open StackMachine (set)
 set_option autoImplicit false
 
 private def fields : List Piece := [.number 0,.number 1]
-def cell := seq (program fields) (push (k:=8) 3 true)
-def cellEncoding := (labelsEncoding fields).sum Encoding.bool
+def emit := program fields
+def emitEncoding := labelsEncoding fields
+def cell := seq emit (push (k:=8) 3 true)
+def cellEncoding := emitEncoding.sum Encoding.bool
 private def pair := seq cell (seq cell (push (k:=8) 4 true))
 def choices := whileCounter 6 pair
 def encoding := Encoding.bool.sum (cellEncoding.sum (cellEncoding.sum Encoding.bool))
 
-theorem cell_run (w out : Word) (x p j n c z : ℕ) :
-    Exec cell cell.start (state w out x p j n c z) (5*x+5*p+15)
-      (true,state w ((edgeBits (x,p)).reverse++out) (x+1) p j n c z) := by
+theorem emit_run (w out : Word) (x p j n c z : ℕ) :
+    Exec emit emit.start (state w out x p j n c z) (5*x+5*p+13)
+      (true,state w ((edgeBits (x,p)).reverse++out) x p j n c z) := by
   let r := state w out x p j n c z
   have frame (o : Word) : bank (nums x p j) n o r=state w o x p j n c z := by funext q; fin_cases q <;> rfl
   have a := program_run fields (nums x p j) n out r
   have layout : fields.flatMap (word (nums x p j))=edgeBits (x,p) := by simp [fields,word,nums,edgeBits]
   have cost : (fields.map (time (nums x p j))).sum+1=5*x+5*p+13 := by simp [fields,nums,time]; omega
-  rw [frame,frame,layout,cost] at a
+  rwa [frame,frame,layout,cost] at a
+
+theorem cell_run (w out : Word) (x p j n c z : ℕ) :
+    Exec cell cell.start (state w out x p j n c z) (5*x+5*p+15)
+      (true,state w ((edgeBits (x,p)).reverse++out) (x+1) p j n c z) := by
+  have a := emit_run w out x p j n c z
   let o := (edgeBits (x,p)).reverse++out
   let s := state w o x p j n c z
   have inc := exec_push (k:=8) 3 true s
