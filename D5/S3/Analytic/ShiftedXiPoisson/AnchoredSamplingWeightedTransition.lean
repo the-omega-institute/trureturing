@@ -201,7 +201,7 @@ theorem weightedCost_eq_transformed {α β γ t a b : ℝ}
   field_simp [ht.1.ne', ha.ne', hb₀.ne', (sub_pos.mpr hab).ne', hth.ne',
     show 2 - a ≠ 0 by linarith, show 2 - b ≠ 0 by linarith] <;> ring
 
-private theorem log_quad_affine_convex {E : Type*} [AddCommGroup E] [Module ℝ E]
+theorem log_quad_affine_convex {E : Type*} [AddCommGroup E] [Module ℝ E]
     {s : Set E} (hs : Convex ℝ s) (f : E →ᵃ[ℝ] ℝ)
     (hf : ∀ x ∈ s, f x ∈ Icc 0 1) :
     ConvexOn ℝ s (fun x => Real.log (f x ^ 2 + 3)) := by
@@ -213,7 +213,7 @@ private theorem log_quad_affine_convex {E : Type*} [AddCommGroup E] [Module ℝ 
     dsimp only
     rw [add_comm]
 
-private theorem neglog_affine_convex {E : Type*} [AddCommGroup E] [Module ℝ E]
+theorem neglog_affine_convex {E : Type*} [AddCommGroup E] [Module ℝ E]
     {s : Set E} (hs : Convex ℝ s) (f : E →ᵃ[ℝ] ℝ) (hf : ∀ x ∈ s, 0 < f x) :
     ConvexOn ℝ s (fun x => -Real.log (f x)) :=
   ((strictConcaveOn_log_Ioi.concaveOn.neg.comp_affineMap f).subset hf hs)
