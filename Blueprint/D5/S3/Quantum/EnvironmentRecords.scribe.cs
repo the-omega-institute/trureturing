@@ -2065,6 +2065,22 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "larger weight even for different Markov decompositions. Local "
                     + "dephasing of the weak-link pair gives a mixed witness. "
                     + "Request #1939 records the proof.")))),
+            new DocumentBlock.Section(H("Lindblad noise and accepted environmental records"), Blocks(
+                Paragraph(Text(
+                    "The Quantum Nature Import circuit uses a natural unitary, a mirror decoder "
+                    + "and Bell postselection. Let n be the natural dimension, δ the diamond "
+                    + "distance of the perturbed channel, and pMax the larger acceptance "
+                    + "probability. Mirror noise changes the conditional fidelity at most by "
+                    + "(1 + 1/n)√n δ/√pMax. Natural-channel noise with the mirror fixed "
+                    + "admits the bound δ/(2 pMax).")),
+                Paragraph(Text(
+                    "A single unitary-jump Lindblad layer after the ideal unitary witnesses "
+                    + "the sharp dimension factor in the mirror bound and the sharp inverse "
+                    + "acceptance power in the natural-channel bound. When the environment "
+                    + "counter misses one jump with probability η, conditioning on no click "
+                    + "gives limiting fidelity 2/(2 + η) in both examples. The accepted error "
+                    + "depends on the recorded false accepted weight. Request #1940 gives "
+                    + "the analytic proofs and Lean targets.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "
