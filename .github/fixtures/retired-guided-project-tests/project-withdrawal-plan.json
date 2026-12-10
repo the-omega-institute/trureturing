@@ -1,0 +1,29 @@
+{
+  "binding": {
+    "base": "accea16b950eed713a4cfe4613d6a52109b060f1",
+    "retired": "82c9895a5ed1d7cb78edeb96197135bc8d4659dc",
+    "tree": "bfb9931095e0d3adbd0cae15de464da18ed8e0b4"
+  },
+  "pin": {
+    "version": "v0.1.1-pr.213.357.gdf78500cb7a3",
+    "sha256": "6b6e33a039e1e3bfd35a9003b2932cb3295c27254fd8851309d33158c3b146b0",
+    "source_sha": "df78500cb7a36e40b40eae6c09ad25d1a66f8306",
+    "previous_pin": "fc94b78eaddedf0fd08dbbb1b26d12d1f91605e3"
+  },
+  "previous": {
+    "version": "v0.1.1-pr.229.347.gae0a5e284599",
+    "sha256": "0e9dee83bcc8a134be601e34d3eb8ad2df94bbf68c206de55a52f442e4205b52",
+    "source_sha": "ae0a5e284599a346f13c5322746dcb4fe832145b",
+    "previous_pin": "da8971e945bd1be80dc57421c6072b8dc14e85c1"
+  },
+  "expected": {
+    "Configuration": {
+      "count": 219,
+      "sha256": "ee4fbf4e11cae95f2ffeff711f84da910f3b273d1a3059f94beb6d1fdb6f20b1"
+    },
+    "Runtime": {
+      "count": 35,
+      "sha256": "1242a26f81ae2542f61cc2c3b396b79842d37f3f663eff78e77b1733ea778e3e"
+    }
+  }
+}
