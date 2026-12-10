@@ -1980,6 +1980,23 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "mutual information is at least h((1−√(1−Δ²/4))/D), with h the binary entropy "
                     + "in nats. At maximal distance this makes the order (log D)/D necessary. "
                     + "The proof and formalization target are in request #1340.")))),
+            new DocumentBlock.Section(H("Conditional information cost of hidden channel separation"), Blocks(
+                Paragraph(Text(
+                    "For arbitrary channels of input dimension D sharing the normalized paired Choi "
+                    + "marginals AB and BC, the maximum of the two conditional mutual informations "
+                    + "is at least (log 2 − h(1/2 + Δ/4))/D. Here h is binary entropy in nats and Δ "
+                    + "is the unhalved diamond distance. The CMI of the mean Choi state and the Holevo "
+                    + "information of the channel label sum to the average conditional mutual information. "
+                    + "A filter on the Choi input reference runs the optimal channel test with probability "
+                    + "1/D under either hypothesis.")),
+                Paragraph(Text(
+                    "A marked input with opposite parity biases attains the bound at every distance "
+                    + "and preserves all proper paired marginals. On a chain of local input dimension d "
+                    + "with CMI bounded by a fixed multiple of exp(−κ|B|), the largest diamond separation "
+                    + "hidden from all exact proper paired marginals decays at rate (κ−log d)/2 for κ>log d. "
+                    + "At κ=log d the separation stays constant in the chain length. For κ<log d the "
+                    + "maximal distance two is attained on sufficiently long chains. "
+                    + "Request #1932 gives the proof, the correction for unequal marginals and the Lean targets.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "

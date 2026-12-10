@@ -153,6 +153,54 @@ causal radius can connect these observation models by putting each full
 input cone inside the measured paired window.
 [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1340) · [Generalized Schmidt classification](https://arxiv.org/abs/0808.2938) · [Complete local-output maps](../../Blueprint/D5/S3/Quantum/ProcessReconstruction/ExactConstantOne.md)
 
+## Exact conditional-information budget for hidden diamond separation
+
+Let two channels have common input dimension $D$, normalized paired
+Choi states $\rho_\pm$, and unhalved diamond distance $\Delta$.
+On a full tripartition $A,B,C$, suppose their $AB$ and $BC$
+marginals agree. Let $I_\pm=I(A:C\mid B)_{\rho_\pm}$ and let
+$h$ be binary entropy in nats. Then
+
+$$
+\max(I_+, I_-)\ge\frac{I_++I_-}{2}
+  \ge \frac{\log 2-h(1/2+\Delta/4)}{D}.
+$$
+
+The average CMI equals the CMI of the mean Choi state plus the
+full Choi Holevo information of the equiprobable channel label.
+The normalized Choi experiment implements an optimal pure-input
+diamond test by filtering its input reference with probability $1/D$
+under either channel. The conditional binary error is $1/2-\Delta/4$,
+which gives the entropy term. For unequal marginals the same lower
+bound holds for the average CMI plus $\chi_{AB}+\chi_{BC}-\chi_B$,
+where $\chi_R$ is the label's Holevo information in region $R$.
+
+The marked path construction with binary outputs attains the bound at every distance.
+At a single marked basis input, give the two parity classes
+probabilities $1/2\pm\Delta/4$ with opposite signs for the two
+channels, and sample uniformly within each class. All other inputs
+give uniform output. Every proper paired marginal agrees, and the
+marked product input attains the diamond distance. The CMI of each
+channel is exactly the displayed bound on each full tripartition with
+nonempty outer regions.
+
+For a chain of $n\ge 2$ sites with common local input dimension $d\ge2$,
+binary output registers and CMI bound $C_0 e^{-\kappa|B|}$ with $C_0>0$
+for every tripartition, the largest
+indistinguishable diamond distance from all exact proper paired
+marginals is $2s$, where $s\in[0,1]$ solves
+
+$$
+\log 2-h((1+s)/2)=\min\{\log 2, C_0 d^n e^{-\kappa(n-2)}\}.
+$$
+
+The endpoint-site partition yields the bound, and the marked channels
+attain it under the same promise. For $\kappa>\log d$ the diameter
+decays at exponential rate $(\kappa-\log d)/2$. At equality it is
+constant in $n$, and below that threshold it eventually equals two.
+The result concerns the diameter of the class sharing exact records.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1932)
+
 ## Verified locator
 
 PRX Quantum 7, 043015, PDF p. 4, Eq. (3) and Definition 1,
