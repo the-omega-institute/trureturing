@@ -1,0 +1,191 @@
+/- GID: D5/S3/Quantum/Dynamics/PathUniformMixing/FivePrimeRelations
+   generality: G
+   mirror-B: D5/B/S3/Quantum/Dynamics/PathUniformMixing/FivePrimeRelations
+   mirror-E: none(waiver:symbolic-arithmetic-no-numerical-evidence)
+   anchors: [mathlib/module/Mathlib.RingTheory.Polynomial.Cyclotomic.Expand]
+   utility: none
+   digest: Folded residue cells and integer relations at five times a distinct odd prime. -/
+
+module
+
+public import D5.S3.Quantum.Dynamics.PathUniformMixing.PrimePowerRelations
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
+import Mathlib.Algebra.MonoidAlgebra.Basic
+
+/-! Folded rows, columns and frequency relations for the path at modulus `5 * p`. -/
+
+namespace D5.S3.Quantum.Dynamics.PathUniformMixing.FivePrimeRelations
+
+open PrimePowerRelations Polynomial
+open scoped BigOperators
+
+private theorem index_bounds {q : ℕ} (i : PathIndex q) : 1 ≤ i.val ∧ i.val ≤ q / 2 :=
+  Finset.mem_Icc.mp i.property
+
+private theorem oddPrime {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) : Odd p :=
+  hp.eq_two_or_odd'.resolve_left (by omega)
+
+private def crt {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) :
+    ZMod (5 * p) ≃+* ZMod 5 × ZMod p :=
+  ZMod.chineseRemainder ((hp.coprime_iff_not_dvd.mpr fun hd =>
+    (not_le_of_gt hp5) (Nat.le_of_dvd (by decide) hd)).symm)
+
+private def fold {n : ℕ} (x : ZMod n) : ℕ := min x.val (n - x.val)
+
+private theorem fold_cast (n j : ℕ) : fold (j : ZMod n) = foldedResidue n j := by
+  rw [fold, ZMod.val_natCast, foldedResidue]
+
+private theorem fold_bounds {n : ℕ} [NeZero n] {x : ZMod n} (hx : x ≠ 0) :
+    1 ≤ fold x ∧ fold x ≤ n / 2 := by
+  have hval := ZMod.val_pos.mpr hx
+  have hlt := x.val_lt
+  unfold fold
+  omega
+
+private theorem fold_zero {n : ℕ} : fold (0 : ZMod n) = 0 := by simp [fold]
+
+private theorem fold_neg {n : ℕ} [NeZero n] (x : ZMod n) : fold (-x) = fold x := by
+  by_cases hx : x = 0
+  · simp [hx]
+  · have hle := x.val_le
+    unfold fold
+    rw [ZMod.neg_val, ite_eq_right hx, Nat.sub_sub_self hle, min_comm]
+
+private theorem fold_eq_iff {n : ℕ} [NeZero n] (x y : ZMod n) :
+    fold x = fold y ↔ x = y ∨ x = -y := by
+  refine ⟨fun h => ?_, fun h => h.elim (congrArg fold) (fun h => by rw [h, fold_neg])⟩
+  have hx := x.val_lt
+  have hy := y.val_lt
+  have hv : x.val = y.val ∨ x.val = n - y.val := by
+    unfold fold at h
+    omega
+  rcases hv with hv | hv
+  · exact Or.inl (ZMod.val_injective n hv)
+  · have hy0 : y ≠ 0 := by
+      intro he
+      rw [he, ZMod.val_zero, Nat.sub_zero] at hv
+      omega
+    exact Or.inr (ZMod.val_injective n (by rw [ZMod.neg_val, ite_eq_right hy0, hv]))
+
+private theorem fold_eq_zero_iff {n : ℕ} [NeZero n] (x : ZMod n) :
+    fold x = 0 ↔ x = 0 := by
+  rw [← fold_zero (n := n), fold_eq_iff, neg_zero, or_self]
+
+private theorem fold_index {n : ℕ} (i : PathIndex n) : fold (i.val : ZMod n) = i.val := by
+  have hi := index_bounds i
+  unfold fold
+  rw [ZMod.val_natCast_of_lt (by omega), min_eq_left (by omega)]
+
+private theorem index_cast_ne_zero {n : ℕ} (i : PathIndex n) : (i.val : ZMod n) ≠ 0 := by
+  intro h
+  have hi := index_bounds i
+  have hfold := fold_index i
+  rw [h, fold_zero] at hfold
+  omega
+
+private def indexOf {n : ℕ} [NeZero n] (x : ZMod n) (hx : x ≠ 0) : PathIndex n :=
+  ⟨fold x, Finset.mem_Icc.mpr (fold_bounds hx)⟩
+
+private theorem cast_indexOf {n : ℕ} [NeZero n] {x : ZMod n} (hx : x ≠ 0) :
+    ((indexOf x hx).val : ZMod n) = x ∨ ((indexOf x hx).val : ZMod n) = -x := by
+  apply (fold_eq_iff _ _).mp
+  exact fold_index _
+
+private theorem crt_fold {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) (i : PathIndex (5 * p)) :
+    fold ((crt hp hp5 (i.val : ZMod (5 * p))).1) = foldedResidue 5 i.val ∧
+    fold ((crt hp hp5 (i.val : ZMod (5 * p))).2) = foldedResidue p i.val := by
+  rw [map_natCast]
+  exact ⟨fold_cast 5 i.val, fold_cast p i.val⟩
+
+private theorem indexOf_crt {p : ℕ} (hp : p.Prime) (hp5 : 5 < p)
+    {x : ZMod (5 * p)} (hx : x ≠ 0) :
+    letI : NeZero (5 * p) := ⟨by omega⟩
+    foldedResidue 5 (indexOf x hx).val = fold ((crt hp hp5 x).1) ∧
+    foldedResidue p (indexOf x hx).val = fold ((crt hp hp5 x).2) := by
+  let : NeZero p := ⟨hp.ne_zero⟩
+  let : NeZero (5 * p) := ⟨by omega⟩
+  have h := crt_fold hp hp5 (indexOf x hx)
+  rcases cast_indexOf hx with hcast | hcast
+  · rw [hcast] at h
+    exact ⟨h.1.symm, h.2.symm⟩
+  · rw [hcast, map_neg] at h
+    exact ⟨(fold_neg _).symm.trans h.1 |>.symm, (fold_neg _).symm.trans h.2 |>.symm⟩
+
+/-- The sole index in a row whose folded residue modulo five is zero. -/
+public def rowPivot {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) (r : PathIndex p) : PathIndex (5 * p) :=
+  letI : NeZero (5 * p) := ⟨by omega⟩
+  indexOf ((crt hp hp5).symm (0, (r.val : ZMod p))) (by
+    intro h
+    have he := congrArg (crt hp hp5) h
+    rw [RingEquiv.apply_symm_apply, map_zero] at he
+    exact index_cast_ne_zero r (congrArg Prod.snd he))
+
+/-- The sole index in a column whose folded residue modulo `p` is zero. -/
+public def columnPivot {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) (s : PathIndex 5) : PathIndex (5 * p) :=
+  letI : NeZero (5 * p) := ⟨by omega⟩
+  indexOf ((crt hp hp5).symm ((s.val : ZMod 5), 0)) (by
+    intro h
+    have he := congrArg (crt hp hp5) h
+    rw [RingEquiv.apply_symm_apply, map_zero] at he
+    exact index_cast_ne_zero s (congrArg Prod.fst he))
+
+private theorem rowPivot_residues {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) (r : PathIndex p) :
+    foldedResidue 5 (rowPivot hp hp5 r).val = 0 ∧
+    foldedResidue p (rowPivot hp hp5 r).val = r.val := by
+  unfold rowPivot
+  simpa only [RingEquiv.apply_symm_apply, fold_zero, fold_index] using
+    indexOf_crt hp hp5 (x := (crt hp hp5).symm (0, (r.val : ZMod p))) _
+
+private theorem columnPivot_residues {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) (s : PathIndex 5) :
+    foldedResidue 5 (columnPivot hp hp5 s).val = s.val ∧
+    foldedResidue p (columnPivot hp hp5 s).val = 0 := by
+  unfold columnPivot
+  simpa only [RingEquiv.apply_symm_apply, fold_zero, fold_index] using
+    indexOf_crt hp hp5 (x := (crt hp hp5).symm ((s.val : ZMod 5), 0)) _
+
+private theorem index_eq_of_cast_eq_or_neg {p : ℕ} (hp5 : 5 < p) (i j : PathIndex (5 * p))
+    (h : (i.val : ZMod (5 * p)) = j.val ∨ (i.val : ZMod (5 * p)) = -(j.val : ZMod (5 * p))) :
+    i = j := by
+  let : NeZero (5 * p) := ⟨by omega⟩
+  exact Subtype.ext ((fold_index i).symm.trans (((fold_eq_iff _ _).mpr h).trans (fold_index j)))
+
+/-- Each row and each column have exactly one index on their private axis. -/
+public theorem private_pivots {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) :
+    (∀ (r : PathIndex p) (i : PathIndex (5 * p)), i = rowPivot hp hp5 r ↔
+      foldedResidue 5 i.val = 0 ∧ foldedResidue p i.val = r.val) ∧
+    (∀ (s : PathIndex 5) (i : PathIndex (5 * p)), i = columnPivot hp hp5 s ↔
+      foldedResidue 5 i.val = s.val ∧ foldedResidue p i.val = 0) := by
+  let : NeZero p := ⟨hp.ne_zero⟩
+  constructor
+  · intro r i
+    refine ⟨fun h => h.symm ▸ rowPivot_residues hp hp5 r, fun h => ?_⟩
+    have hi := crt_fold hp hp5 i
+    have hj := crt_fold hp hp5 (rowPivot hp hp5 r)
+    rw [h.1, h.2] at hi
+    rw [(rowPivot_residues hp hp5 r).1, (rowPivot_residues hp hp5 r).2] at hj
+    have hi0 := (fold_eq_zero_iff _).mp hi.1
+    have hj0 := (fold_eq_zero_iff _).mp hj.1
+    apply index_eq_of_cast_eq_or_neg hp5
+    rcases (fold_eq_iff _ _).mp (hi.2.trans hj.2.symm) with he | he
+    · exact Or.inl ((crt hp hp5).injective (Prod.ext (hi0.trans hj0.symm) he))
+    · right
+      apply (crt hp hp5).injective
+      rw [map_neg]
+      exact Prod.ext (show _ = -_ by rw [hi0, hj0, neg_zero]) he
+  · intro s i
+    refine ⟨fun h => h.symm ▸ columnPivot_residues hp hp5 s, fun h => ?_⟩
+    have hi := crt_fold hp hp5 i
+    have hj := crt_fold hp hp5 (columnPivot hp hp5 s)
+    rw [h.1, h.2] at hi
+    rw [(columnPivot_residues hp hp5 s).1, (columnPivot_residues hp hp5 s).2] at hj
+    have hi0 := (fold_eq_zero_iff _).mp hi.2
+    have hj0 := (fold_eq_zero_iff _).mp hj.2
+    apply index_eq_of_cast_eq_or_neg hp5
+    rcases (fold_eq_iff _ _).mp (hi.1.trans hj.1.symm) with he | he
+    · exact Or.inl ((crt hp hp5).injective (Prod.ext he (hi0.trans hj0.symm)))
+    · right
+      apply (crt hp hp5).injective
+      rw [map_neg]
+      exact Prod.ext he (show _ = -_ by rw [hi0, hj0, neg_zero])
+
+end D5.S3.Quantum.Dynamics.PathUniformMixing.FivePrimeRelations
