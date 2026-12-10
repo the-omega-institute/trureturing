@@ -27,7 +27,7 @@ internal sealed class PrimeClockLandauBiasDocument : IScribeDocumentDefinition
                 H("The ordered correction for distinct prime clocks"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("Take the height limit with multiplicity at each fixed smoothing order. Taking the smoothing limit next kills mixed modes and evaluates each marginal through its Poisson mean."))),
+                Blocks(Paragraph(Text("The frozen riemannHypothesis declaration supplies the critical-line step in the fixed-base phase limit. Take the height limit with multiplicity at each fixed smoothing order. Taking the smoothing limit next kills mixed modes and evaluates each marginal through its Poisson mean."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("two-clock-classification"),
@@ -35,7 +35,7 @@ internal sealed class PrimeClockLandauBiasDocument : IScribeDocumentDefinition
                 H("Six ordinary visible biases at bases two and three"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("Only the three nonconstant even Walsh masks on each margin have a nonzero ordered correction. All six are negative and occur as coordinates of the ordinary one-call Choi matrix."))),
+                Blocks(Paragraph(Text("Among the 63 nonconstant mask pairs, the three even Walsh masks on each margin give the six nonzero ordered corrections. The analytic Poisson integrals determine their signs. All six are negative and occur as coordinates of the ordinary one-call Choi matrix."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("base-three-mask-three"),

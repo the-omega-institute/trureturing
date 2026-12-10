@@ -4,7 +4,7 @@ authors: The Omega Institute
 year: 2026
 title: "Omega Unification, first-order Landau bias of bilateral trigram measurements"
 doi: null
-url: https://github.com/the-omega-institute/trureturing-experiments/blob/4174af4fc38cb200b4ac02b9e2bacf8f67a0695a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/landau-query-modes.md?plain=1#L2-L19
+url: https://github.com/the-omega-institute/trureturing-experiments/blob/4174af4fc38cb200b4ac02b9e2bacf8f67a0695a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/landau-query-modes.md?plain=1#L2-L25
 claim: The ordered height correction of the two prime clocks has six strictly negative visible marginal Walsh modes, with an exact value at base three and mask three.
 strata_touched:
   - D5/S3/Quantum/AURICOmega/NativeClock/PrimeClockLandauBias
@@ -20,4 +20,4 @@ The proof pairs the two signed harmonics in the marginals. Absolute summability 
 
 ## Verified locator
 
-[Ordered limits, surviving masks and exact coefficient](https://github.com/the-omega-institute/trureturing-experiments/blob/4174af4fc38cb200b4ac02b9e2bacf8f67a0695a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/landau-query-modes.md?plain=1#L2-L19)
+[Ordered limits, surviving masks and exact coefficient](https://github.com/the-omega-institute/trureturing-experiments/blob/4174af4fc38cb200b4ac02b9e2bacf8f67a0695a/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/landau-query-modes.md?plain=1#L2-L25)
