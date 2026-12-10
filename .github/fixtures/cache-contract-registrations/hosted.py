@@ -1,72 +1,82 @@
-"""Identify the installed CLI integration test inputs at their real public call sites."""
+"""Compare the released build-lock provider and the historical Lean cache project."""
 from pathlib import Path
+import hashlib
+import json
+import os
+import platform
+import shutil
+import subprocess
 from xml.etree import ElementTree
-import hashlib, json, os, shutil, subprocess
-temp=Path(os.environ['RUNNER_TEMP'])
-out=temp/'cache-contract-registrations'
+
+host = Path.cwd()
+producer = host.parent / "tools-source"
+fixture = host.parent / "controls/.github/fixtures/cache-contract-registrations"
+inputs = json.loads((fixture/"lean-cache-inputs.json").read_bytes())
+system = {"Linux":"ubuntu-24.04-arm","Darwin":"macos-26"}[platform.system()]
+assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=host,text=True).strip() == inputs["host"]
+assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=producer,text=True).strip() == inputs["source"]
+scratch = Path(os.environ["RUNNER_TEMP"])
+out = scratch/"cache-contract-registrations"
 out.mkdir()
-work=temp/'detached-worktree-project'
+work = scratch/"lean-cache-fixture"
 work.mkdir()
-host=Path.cwd()
-producer=host.parent/'tools-source'
-def rev(repo):
-    return subprocess.check_output(['git','-C',repo,'rev-parse','HEAD'],text=True).strip()
-assert rev(host)=='85857ce8e90e3141aac4f78b7af74303c9209a1c'
-assert rev(producer)=='aea1520ced1949579786b235abc2c198e70d3e0c'
-owner='StrataLint.WorktreeContract.Tests'
-assemblies=work/'package/assemblies'
-subprocess.run(['dotnet','build',producer/f'tools/tests/{owner}/{owner}.csproj','-c','Release',
-                '-p:RestoreLockedMode=true','-p:SatelliteResourceLanguages=en','-p:UseAppHost=true',f'-p:OutDir={assemblies}/','-nr:false'],cwd=producer,check=True)
-def run(label,expression=None):
-    folder=out/label;folder.mkdir()
-    argv=['dotnet','vstest',assemblies/(owner+'.dll'),f'--ResultsDirectory:{folder}','--Logger:trx;LogFileName=project.trx']
-    if expression:argv+=['--TestCaseFilter:'+expression]
-    with (folder/'console').open('wb') as stream:
-        command=subprocess.run(argv,cwd=host,stdout=stream,stderr=subprocess.STDOUT,timeout=900)
-    doc=ElementTree.parse(folder/'project.trx')
-    definitions={row.get('id'):Path(row.find('{*}TestMethod').get('codeBase')) for row in doc.findall('.//{*}UnitTest')}
-    rows={}
-    for row in doc.findall('.//{*}UnitTestResult'):
-        key=row.get('testId')
-        assert key not in rows and definitions[key]==assemblies/(owner+'.dll')
-        rows[key]={'name':row.get('testName'),'outcome':row.get('outcome'),'message':row.findtext('.//{*}Message','')}
-    result=dict(exit=command.returncode,tests=rows)
-    (folder/'measured.json').write_text(json.dumps(result,indent=2)+'\n')
-    return result
-import tarfile, platform
-from collections import Counter
-config=host.parent/'controls/.github/fixtures/cache-contract-registrations'
-settings=json.loads((config/'worktree-inputs.json').read_bytes())
-system={'Linux':'linux-aarch64','Darwin':'macos-aarch64'}[platform.system()]
-pin=settings['release']
-archive=work/('trureturing-admission-'+system+'.tar.gz')
-subprocess.run(['gh','release','download',pin['tag'],'-R','the-omega-institute/trureturing-harness-ci','--pattern',archive.name,'--dir',work],check=True)
-with archive.open('rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==pin['files'][archive.name]
-expanded=work/'issued'
-with tarfile.open(archive) as issued:
-    for member in issued:
-        if member.name.startswith('managed/'): issued.extract(member,expanded,filter='data')
-cli=expanded/'managed/StrataLint.dll'
-assert cli.is_file()
-inputs=work/'fixture inputs'
-def material(path,source):
-    dst=inputs/path
-    dst.parent.mkdir(exist_ok=True,parents=True)
-    shutil.copy2(source/path,dst)
-for path in ('Makefile','lean-toolchain','lake-manifest.json','Reg/lakefile.toml','Reg/lake-manifest.json','lean-report-inputs.json'):
-    material(path,host)
-for path in ('tools/Makefile','tools/lean-inspector-reg/lakefile.toml','tools/lean-inspector-reg/lake-manifest.json','tools/scripts/agent/land.sh','tools/scripts/host-cleanup.py','tools/scripts/worktree-init.sh','tools/scripts/clean-lanes.sh','tools/scripts/maintenance_log.py'):
-    material(path,producer)
-for group in ('tools/scripts/worktree','tools/scripts/report','tools/lean-inspector/*.py','tools/tests/StrataLint.WorktreeContract.Tests/Fixtures'):
-    for path in subprocess.check_output(['git','-C',producer,'ls-files','--',group],text=True).splitlines(): material(path,producer)
-os.environ.update(TRURETURING_WORKTREE_TEST_INPUTS=str(inputs),TRURETURING_WORKTREE_TEST_CLI=str(cli))
-full=run('issued-cli')
-expected=settings['history'][system]
-assert {k:v[0] for k,v in expected.items()}=={k:v['name'] for k,v in full['tests'].items()},full
-assert full['exit']==int(any(v['outcome']=='Failed' for v in full['tests'].values()))
-key='66e5a28f-c7e5-1628-9837-398dfd837822'
-case=expected[key][0]
-selected=run('selected','FullyQualifiedName='+case)
-assert selected['exit']==0 and set(selected['tests'])=={key} and selected['tests'][key]['outcome']=='Passed'
-diff={key:[row[1],full['tests'][key]['outcome']] for key,row in expected.items() if row[1]!=full['tests'][key]['outcome']}
-(out/'measured.json').write_text(json.dumps(dict(host=rev(host),source=rev(producer),release=pin['tag'],cli=hashlib.sha256(cli.read_bytes()).hexdigest(),original=dict(Counter(r[1] for r in expected.values())),installed=dict(Counter(r['outcome'] for r in full['tests'].values())),delta=diff,selected=key),indent=2)+'\n')
+assembly = "StrataLint.LeanCacheScript.Tests"
+binaries = scratch/"issued-lean-cache-project"
+project = producer/"tools/tests"/assembly/(assembly+".csproj")
+subprocess.run(["dotnet","build",project,"-c","Release","-p:RestoreLockedMode=true",
+                "-p:SatelliteResourceLanguages=en",f"-p:OutDir={binaries}/","-nr:false"],cwd=producer,check=True)
+profile = work/"Meta/cache-publish-contracts"
+profile.mkdir(parents=True)
+shutil.copy2(fixture/"build-lock-mise.toml", profile/"mise.toml")
+env = os.environ | {"MISE_TRUSTED_CONFIG_PATHS":str(profile), "TRURETURING_LEAN_CACHE_SCRIPT_INPUTS":str(work)}
+mise = ["mise","--quiet","-C",str(profile)]
+subprocess.run([*mise,"install","http:trureturing-cache-publish-contracts"],env=env,check=True)
+command = subprocess.check_output([*mise,"which","trureturing-cache-publish-contracts","--tool","http:trureturing-cache-publish-contracts"],env=env,text=True).strip()
+assert Path(command).is_absolute() and Path(command).is_file()
+env["TRURETURING_CACHE_TEST_CONTRACTS"] = command
+shutil.copy2(host/"Makefile",work/"Makefile")
+for name, expected in inputs["materials"].items():
+    source = producer/name
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == expected
+    destination = work/name
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copy2(source,destination)
+assert not (work/"tools/tests").exists() and not (work/"Meta/tools-release.json").exists()
+history = inputs["history"][system]
+key = inputs["selection"]
+def run(label, expression=None):
+    dest = out/label
+    dest.mkdir()
+    args = ["dotnet","vstest",binaries/(assembly+".dll"),f"--ResultsDirectory:{dest}","--Logger:trx;LogFileName=project.trx"]
+    if expression:
+        args.append("--TestCaseFilter:"+expression)
+    with (dest/"console").open("wb") as log:
+        result = subprocess.run(args,cwd=work,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=1200)
+    doc = ElementTree.parse(dest/"project.trx")
+    owners = {row.attrib["id"]:Path(row.find("{*}TestMethod").attrib["codeBase"])
+              for row in doc.findall(".//{*}UnitTest")}
+    rows = {}
+    for row in doc.findall(".//{*}UnitTestResult"):
+        identity = row.attrib["testId"]
+        assert identity not in rows and owners[identity] == binaries/(assembly+".dll")
+        rows[identity] = [row.attrib["testName"],row.attrib["outcome"]]
+    (dest/"measured.json").write_text(json.dumps({"exit":result.returncode,"tests":rows},indent=2))
+    return result.returncode,rows
+
+assert run("historical-inputs") == (1,history)
+interface = ".config/mise/conf.d/reg-interface.toml"
+live = work/interface
+live.parent.mkdir(parents=True)
+shutil.copy2(host/interface,live)
+full = {i:[row[0],"Passed"] for i,row in history.items()}
+assert run("registered-inputs") == (0,full)
+expression = "FullyQualifiedName="+history[key][0]
+assert run("filtered",expression) == (0,{key:full[key]})
+assert run("no-match","FullyQualifiedName=Documented.Missing.Scenario") == (0,{})
+live.unlink()
+assert run("rollback") == (1,history)
+shutil.copy2(host/interface,live)
+assert run("restored") == (0,full)
+(out/"measured.json").write_text(json.dumps({"source":inputs["source"],"host":inputs["host"],
+    "release":inputs["release"],"selected":key,"historical":len(history),"passes_with_profile":len(full),
+    "restored":True,"interface_sha256":hashlib.sha256(live.read_bytes()).hexdigest()},indent=2))

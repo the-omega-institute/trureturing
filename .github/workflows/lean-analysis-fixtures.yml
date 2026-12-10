@@ -1,4 +1,4 @@
-name: Measure the standalone WorktreeContract suite with its original registered inputs
+name: Compare the detached LeanCacheScript suite on both ARM runners
 on: workflow_dispatch
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
         with:
           path: tools-source
           repository: the-omega-institute/trureturing-tools
-          ref: aea1520ced1949579786b235abc2c198e70d3e0c
+          ref: f0fdbd28f8c3d76a26d1b5c3b2cd98f49208acdc
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Measure the Lean report script selection and its input files
+      - name: Exercise the released build-lock provider and restore the consumer input
         working-directory: subject
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,7 @@
+# Source 4a176f3dd36ed863c544455d0cd62487a01e1b96
+[tools."http:trureturing-cache-publish-contracts"]
+version = "0.1.0-alpha.6.pr.245"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.6.pr.245/trureturing-cache-publish-contracts.tar.gz"
+checksum = "sha256:b3223a7bab090597e15766257059147c7b72c2e38670f48e165ec50bdd88b1b1"
+strip_components = 0
+bin_path = "bin"
