@@ -12,13 +12,18 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Topology.Connected.Clopen
 import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Tactic
+import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-! Exact algebraic generation of rotations and fixed-output moving-axis transport. -/
 
 noncomputable section
 
-open Set Metric Module
+open Set Metric Module InnerProductGeometry
 open scoped InnerProductSpace
 
 namespace D5.S3.Geometry.TwoAxisFiniteRotation
@@ -177,19 +182,22 @@ private theorem unit_inner_self {a : Space} (ha : ‖a‖ = 1) : ⟪a, a⟫_ℝ 
 /-- A prescribed latitude near the first pole intersects the latitude of that
 pole about the second axis. The third coordinate is constructed in the original
 space, rather than obtained as a limit of rotations. -/
-private theorem intersect_latitudes {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
+private theorem intersect_latitudes_sharp {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
     (hab : ⟪a, b⟫_ℝ ^ 2 < 1) (t : ℝ)
-    (ht0 : ⟪a, b⟫_ℝ ^ 2 ≤ t) (ht1 : t ≤ 1) :
+    (ht0 : 2 * ⟪a, b⟫_ℝ ^ 2 - 1 ≤ t) (ht1 : t ≤ 1) :
     ∃ u : Space, ‖u‖ = 1 ∧ ⟪b, u⟫_ℝ = ⟪b, a⟫_ℝ ∧ ⟪a, u⟫_ℝ = t := by
   let d := ⟪a, b⟫_ℝ
   let q := 1 - d ^ 2
   have hq : 0 < q := sub_pos.mpr hab
   have hdq : d ^ 2 + q = 1 := by dsimp [q]; ring
   let c := (t - d ^ 2) / q
-  have hc0 : 0 ≤ c := div_nonneg (sub_nonneg.mpr ht0) hq.le
+  have hcl : -1 ≤ c := by
+    apply (le_div_iff₀ hq).2
+    dsimp [q, d]
+    linarith
   have hc1 : c ≤ 1 := (div_le_one hq).mpr (by dsimp [q]; linarith)
   have hc2 : c ^ 2 ≤ 1 := by
-    simpa only [pow_two, mul_one] using mul_self_le_mul_self hc0 hc1
+    nlinarith [mul_nonneg (by linarith : 0 ≤ c + 1) (by linarith : 0 ≤ 1 - c)]
   have hcq : 0 ≤ q * (1 - c ^ 2) := mul_nonneg hq.le (sub_nonneg.mpr hc2)
   let z := Real.sqrt (q * (1 - c ^ 2))
   have hz : z ^ 2 = q * (1 - c ^ 2) := Real.sq_sqrt hcq
@@ -225,19 +233,97 @@ private theorem intersect_latitudes {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b�
     change d * d + c * q = t
     nlinarith [hct]
 
+private theorem intersect_latitudes {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
+    (hab : ⟪a, b⟫_ℝ ^ 2 < 1) (t : ℝ)
+    (ht0 : ⟪a, b⟫_ℝ ^ 2 ≤ t) (ht1 : t ≤ 1) :
+    ∃ u : Space, ‖u‖ = 1 ∧ ⟪b, u⟫_ℝ = ⟪b, a⟫_ℝ ∧ ⟪a, u⟫_ℝ = t :=
+  intersect_latitudes_sharp ha hb hab t (by linarith) ht1
+
+private theorem latitude_factors {a b y : Space} (ha : ‖a‖ = 1) (hy : ‖y‖ = 1)
+    (h : ∃ u : Space, ‖u‖ = 1 ∧ ⟪b, u⟫_ℝ = ⟪b, a⟫_ℝ ∧
+      ⟪a, u⟫_ℝ = ⟪a, y⟫_ℝ) :
+    ∃ T S : Orthogonal, T ∈ axisCircle a ∧ S ∈ axisCircle b ∧ T (S a) = y := by
+  obtain ⟨u, hu, hbu, hau⟩ := h
+  obtain ⟨S, hS, hSu⟩ := equal_latitude b a u (ha.trans hu.symm) hbu.symm
+  obtain ⟨T, hT, hTy⟩ := equal_latitude a u y (hu.trans hy.symm) hau
+  exact ⟨T, S, hT, hS, by rw [hSu, hTy]⟩
+
 private theorem cap_reachable {a b y : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
     (hab : ⟪a, b⟫_ℝ ^ 2 < 1) (hy : ‖y‖ = 1)
     (hcap : ⟪a, b⟫_ℝ ^ 2 ≤ ⟪a, y⟫_ℝ) :
     ∃ R : Orthogonal, R ∈ wordGroup a b ∧ R a = y := by
   have htop : ⟪a, y⟫_ℝ ≤ 1 := by
     simpa [ha, hy] using real_inner_le_norm a y
-  obtain ⟨u, hu, hbu, hau⟩ := intersect_latitudes ha hb hab _ hcap htop
-  obtain ⟨S, hS, hSu⟩ := equal_latitude b a u (ha.trans hu.symm) hbu.symm
-  obtain ⟨T, hT, hTy⟩ := equal_latitude a u y (hu.trans hy.symm) hau
-  refine ⟨T * S, (wordGroup a b).mul_mem (circle_le_word_left a b hT)
-    (circle_le_word_right a b hS), ?_⟩
-  change T (S a) = y
-  rw [hSu, hTy]
+  obtain ⟨T, S, hT, hS, h⟩ :=
+    latitude_factors ha hy (intersect_latitudes ha hb hab _ hcap htop)
+  exact ⟨T * S, (wordGroup a b).mul_mem (circle_le_word_left a b hT)
+    (circle_le_word_right a b hS), h⟩
+
+private theorem unit_angle {x y : Space} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) :
+    angle x y = Real.arccos ⟪x, y⟫_ℝ := by
+  simp [angle, hx, hy]
+
+private theorem angle_fixed {a : Space} {S : Orthogonal} (hS : S a = a) (x : Space) :
+    angle a (S x) = angle a x := by
+  simpa only [hS] using S.toLinearIsometry.angle_map a x
+
+private theorem second_axis_step {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
+    {S : Orthogonal} (hS : S ∈ axisCircle b) :
+    angle a (S a) ≤ 2 * Real.arccos |⟪a, b⟫_ℝ| := by
+  have bound (c : Space) (hc : ‖c‖ = 1) (hfix : S c = c) :
+      angle a (S a) ≤ 2 * Real.arccos ⟪a, c⟫_ℝ := by
+    have h := angle_le_angle_add_angle a c (S a)
+    rw [angle_fixed hfix a, angle_comm c a, unit_angle ha hc] at h
+    linarith
+  by_cases h : 0 ≤ ⟪a, b⟫_ℝ
+  · rw [abs_of_nonneg h]
+    exact bound b hb hS.2
+  · rw [abs_of_neg (lt_of_not_ge h)]
+    simpa only [inner_neg_right] using bound (-b) (by simpa using hb)
+      (by rw [map_neg, hS.2])
+
+private theorem cap_angle_iff {a b y : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
+    (hy : ‖y‖ = 1) :
+    2 * ⟪a, b⟫_ℝ ^ 2 - 1 ≤ ⟪a, y⟫_ℝ ↔
+      angle a y ≤ 2 * Real.arccos |⟪a, b⟫_ℝ| := by
+  let δ := Real.arccos |⟪a, b⟫_ℝ|
+  have hδ₀ : 0 ≤ 2 * δ := by unfold δ; positivity
+  have hδ₁ : 2 * δ ≤ Real.pi := by
+    linarith [Real.arccos_le_pi_div_two.mpr (abs_nonneg ⟪a, b⟫_ℝ)]
+  have hab : |⟪a, b⟫_ℝ| ≤ 1 := by
+    simpa [ha, hb] using abs_real_inner_le_norm a b
+  have hcos : Real.cos (2 * δ) = 2 * ⟪a, b⟫_ℝ ^ 2 - 1 := by
+    rw [Real.cos_two_mul, Real.cos_arccos (by linarith [abs_nonneg ⟪a, b⟫_ℝ]) hab, sq_abs]
+  rw [← hcos, inner_eq_cos_angle_of_norm_eq_one ha hy]
+  exact Real.strictAntiOn_cos.le_iff_ge ⟨hδ₀, hδ₁⟩
+    ⟨angle_nonneg a y, angle_le_pi a y⟩
+
+/-- A proper rotation belongs to the product of the first, second and first
+axis circles exactly when its first-axis displacement is inside the sharp cap. -/
+theorem aba_iff {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
+    (hab : ⟪a, b⟫_ℝ ^ 2 < 1) (R : Orthogonal) (hR : determinant R = 1) :
+    (∃ T S U : Orthogonal, T ∈ axisCircle a ∧ S ∈ axisCircle b ∧ U ∈ axisCircle a ∧
+      T * S * U = R) ↔ 2 * ⟪a, b⟫_ℝ ^ 2 - 1 ≤ ⟪a, R a⟫_ℝ := by
+  have hy : ‖R a‖ = 1 := by simpa using ha
+  constructor
+  · rintro ⟨T, S, U, hT, hS, hU, rfl⟩
+    apply (cap_angle_iff ha hb (by simpa using ha)).2
+    change angle a (T (S (U a))) ≤ _
+    rw [hU.2, angle_fixed hT.2]
+    exact second_axis_step ha hb hS
+  · intro h
+    have htop : ⟪a, R a⟫_ℝ ≤ 1 := by simpa [ha, hy] using real_inner_le_norm a (R a)
+    obtain ⟨T, S, hT, hS, he⟩ :=
+      latitude_factors ha hy (intersect_latitudes_sharp ha hb hab _ h htop)
+    let U := (T * S)⁻¹ * R
+    have hU : U ∈ axisCircle a := by
+      refine ⟨?_, ?_⟩
+      · have hd : determinant (T * S) = 1 := by rw [determinant_mul, hT.1, hS.1, mul_one]
+        simp only [U, determinant_mul, determinant_inv_one hd, hR, one_mul]
+      · change (T * S)⁻¹ (R a) = a
+        rw [← he]
+        exact (T * S).symm_apply_apply a
+    exact ⟨T, S, U, hT, hS, hU, by simp [U]⟩
 
 private theorem nearby_reachable {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
     (hab : ⟪a, b⟫_ℝ ^ 2 < 1) :
