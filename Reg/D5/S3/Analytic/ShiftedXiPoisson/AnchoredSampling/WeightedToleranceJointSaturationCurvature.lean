@@ -10,9 +10,11 @@ set_option relaxedAutoImplicit false
 noncomputable section
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling
-open WeightedToleranceJointSaturationCurvature (weighted_anchor_share_joint_saturation_curvature)
+open WeightedToleranceJointSaturationCurvature
+  (weighted_anchor_share_finite_ratio_saturation_curvature weighted_anchor_share_joint_saturation_curvature)
 open WeightedToleranceCrossover
-  (allocationCost critical criticalParameter discount_pos endpoint endpoint_sub threshold)
+  (allocationCost bracket critical criticalParameter discount_pos endpoint endpoint_sub s scaledThreshold
+    scaledThreshold_continuousAt threshold)
 open WeightedToleranceSaturation (allocation_attains_at_outer_endpoint critical_mem)
 open WeightedToleranceSaturationCurvatureRate (weighted_anchor_share_saturation_curvature_rate)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (legalRatios)
@@ -174,6 +176,141 @@ def jointSaturationCurvatureAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, 
   catalog := Lean.Name.anonymous
   localNames := false
   realization := .source arena ⟨jointSaturationCurvatureFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceJointSaturationCurvature
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def finiteRatioArena : Arena where
+  signature := signature
+  Law R :=
+    ∀ {γ : ℝ}, 0 < γ →
+    let readCost := R.readout () γ
+    let cost := fun t η r z => readCost (t, η, r, z)
+    ∀ (t η p : ℕ → ℝ),
+      (∀ n, t n ∈ Ioc 0 1) → (∀ n, η n ∈ Ioc 0 1) → (∀ n, p n ∈ Ioo 0 1) →
+      Tendsto t atTop (𝓝 0) →
+      let v := fun n => criticalParameter (t n)
+      let δ := fun n => 1 - η n ^ 3 * threshold (v n)
+      ∀ (ℓ : ℝ), 0 < ℓ → Tendsto (fun n => η n / v n) atTop (𝓝 ℓ) →
+      let s := (2 : ℝ) ^ ((1 : ℝ) / 3) * ℓ
+      ∀ (opt : ℕ → ℝ → ℝ × ℝ),
+        (∀ n, ∀ r ∈ Ioo 0 1,
+          opt n r ∈ legalRatios ∧ IsMinOn (cost (t n) (η n) r) legalRatios (opt n r)) →
+        let m := fun n r => cost (t n) (η n) r (opt n r)
+        ∃ A : ℕ → ℝ,
+          Tendsto A atTop (𝓝 ((2 / 3 : ℝ) * s ^ 3 * (s + 1) ^ 2 / (1 + s + s ^ 2) ^ 2)) ∧
+          ∀ᶠ n in atTop, -deriv (deriv (m n)) (p n) = γ * v n ^ 7 * δ n ^ 2 * A n
+
+private theorem finite_ratio_audit_sample :
+    ∃ t η : ℕ → ℝ,
+      (∀ n, t n ∈ Ioc 0 1) ∧ (∀ n, η n ∈ Ioc 0 1) ∧
+      Tendsto t atTop (𝓝 0) ∧
+      Tendsto (fun n => η n / criticalParameter (t n)) atTop (𝓝 1) ∧
+      ∀ᶠ n in atTop, 1 - η n ^ 3 * threshold (criticalParameter (t n)) ≠ 0 := by
+  let t (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
+  let v (n : ℕ) := criticalParameter (t n)
+  have ht (n : ℕ) : t n ∈ Ioc 0 1 :=
+    ⟨by dsimp [t]; positivity, by
+      apply (div_le_one (by positivity : 0 < (n : ℝ) + 1)).mpr
+      linarith only [Nat.cast_nonneg (α := ℝ) n]⟩
+  have htlim : Tendsto t atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  have hvpos (n : ℕ) : 0 < v n := (critical_parameter (ht n)).1
+  have hvlt (n : ℕ) : v n < 1 :=
+    lt_of_not_ge fun h => by
+      have hsq := (critical_parameter (ht n)).2.1
+      change v n ^ 2 ≤ 1 / 2 at hsq
+      nlinarith [mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ v n + 1 by linarith)]
+  have hratio : Tendsto (fun n => v n / criticalParameter (t n)) atTop (𝓝 1) := by
+    simpa only [show ∀ n, v n / criticalParameter (t n) = 1 from
+      fun n => div_self (hvpos n).ne'] using
+      (tendsto_const_nhds : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 1))
+  have hsqrt : Tendsto (fun n => Real.sqrt (1 - t n)) atTop (𝓝 1) := by
+    simpa using ((tendsto_const_nhds (x := (1 : ℝ))).sub htlim).sqrt
+  have hv : Tendsto v atTop (𝓝 0) := by
+    simpa [v, criticalParameter] using
+      (((tendsto_const_nhds (x := (1 : ℝ))).sub hsqrt).div_const 2).sqrt
+  have hscale (n : ℕ) : v n ^ 3 * threshold (v n) = scaledThreshold (v n) := by
+    unfold threshold scaledThreshold bracket
+    rw [mul_add]
+    congr 1
+    field_simp [(hvpos n).ne', (sub_pos.mpr (hvlt n)).ne']
+  have hK : Tendsto (fun n => scaledThreshold (v n)) atTop (𝓝 2) := by
+    have hc := (scaledThreshold_continuousAt (v := 0) (by norm_num [s]) (by norm_num)).tendsto.comp hv
+    simpa [Function.comp_def, show scaledThreshold 0 = 2 by norm_num [scaledThreshold, s]] using hc
+  have hδ : Tendsto (fun n => 1 - v n ^ 3 * threshold (v n)) atTop (𝓝 (-1)) := by
+    convert ((tendsto_const_nhds (x := (1 : ℝ))).sub hK) using 1
+    · ext n
+      rw [hscale n]
+    · norm_num
+  exact ⟨t, v, ht, fun n => ⟨hvpos n, (hvlt n).le⟩, htlim, hratio,
+    hδ.eventually_ne (by norm_num)⟩
+
+private theorem finite_ratio_zero_rejected : ¬ finiteRatioArena.Law zeroReadout := by
+  intro h
+  obtain ⟨t, η, ht, hη, htlim, hratio, hδ⟩ := finite_ratio_audit_sample
+  choose opt hopt using fun n => attained_selection (t n) (ht n)
+  let select := fun n r => opt n (η n) r
+  have hmin n (r : ℝ) (hr : r ∈ Ioo 0 1) :
+      select n r ∈ legalRatios ∧
+        IsMinOn (fun z => zeroReadout.readout () 1 (t n, η n, r, z)) legalRatios (select n r) := by
+    refine ⟨(hopt n (η n) (hη n) r hr).1, fun _ _ => ?_⟩
+    change (0 : ℝ) ≤ 0
+    exact le_rfl
+  obtain ⟨A, hA, he⟩ := h zero_lt_one t η (fun _ => 1 / 2) ht hη
+    (fun _ => by norm_num) htlim 1 zero_lt_one hratio select hmin
+  let s := (2 : ℝ) ^ ((1 : ℝ) / 3) * 1
+  have hpos : 0 < (2 / 3 : ℝ) * s ^ 3 * (s + 1) ^ 2 / (1 + s + s ^ 2) ^ 2 := by
+    dsimp [s]
+    positivity
+  have hz : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop
+      (𝓝 ((2 / 3 : ℝ) * s ^ 3 * (s + 1) ^ 2 / (1 + s + s ^ 2) ^ 2)) := by
+    refine hA.congr' ?_
+    filter_upwards [he, hδ] with n hn hδn
+    have hv := (WeightedToleranceCrossover.critical_parameter (ht n)).1.ne'
+    have hn' : criticalParameter (t n) ^ 7 *
+        (1 - η n ^ 3 * threshold (criticalParameter (t n))) ^ 2 * A n = 0 := by
+      simpa [zeroReadout, realize] using hn.symm
+    exact (mul_eq_zero.mp hn').resolve_left (mul_ne_zero (pow_ne_zero _ hv) (pow_ne_zero _ hδn))
+  exact hpos.ne' (tendsto_nhds_unique hz tendsto_const_nhds)
+
+def finiteRatioSaturationCurvatureFamily :
+    Registration finiteRatioArena (type_of% @weighted_anchor_share_finite_ratio_saturation_curvature) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@weighted_anchor_share_finite_ratio_saturation_curvature, zeroReadout, finite_ratio_zero_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity finiteRatioArena.Law actual
+    zeroReadout finite_ratio_zero_rejected
+  dependence := dependence
+
+set_option linter.style.longLine false in
+def finiteRatioSaturationCurvatureAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@weighted_anchor_share_finite_ratio_saturation_curvature) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceJointSaturationCurvature.weighted_anchor_share_finite_ratio_saturation_curvature.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedToleranceJointSaturationCurvature.finiteRatioSaturationCurvatureFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨finiteRatioArena⟩
+  objectArena := .source ⟨finiteRatioArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source finiteRatioArena ⟨finiteRatioSaturationCurvatureFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature actual.readout actual.anchor)
