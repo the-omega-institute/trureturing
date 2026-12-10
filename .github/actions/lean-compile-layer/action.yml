@@ -89,11 +89,60 @@ runs:
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
         python3 tools/scripts/worktree/lean_compile_layers.py verify --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+    - name: Use quiet Lake output for release compiler batches
+      shell: bash
+      run: |
+        set -euo pipefail
+        original="$(command -v lake)"
+        test -x "$original"
+        bin="$RUNNER_TEMP/row20-lake"
+        mkdir -p "$bin"
+        install -m 755 .github/actions/lean-compile-layer/row20-lake "$bin/lake"
+        printf 'ROW20_ORIGINAL_LAKE=%s\n' "$original" >> "$GITHUB_ENV"
+        printf '%s\n' "$bin" >> "$GITHUB_PATH"
+    - name: Download the authenticated row 20 shared compiler layer
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      uses: actions/download-artifact@v8
+      with:
+        repository: the-omega-institute/trureturing
+        artifact-ids: 16373226918
+        run-id: 48105691345
+        github-token: ${{ github.token }}
+        path: ${{ runner.temp }}/row20-common-layer
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Verify the shared compiler output on the original and current source
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        LEAN_NUM_THREADS: '1'
+      run: |
+        set -euo pipefail
+        issuer=bb8a54499a6b967d7bf71e23c6b1a889a36fc2d2
+        candidate="$(git rev-parse HEAD)"
+        test "$candidate" = "$GITHUB_SHA"
+        test "$candidate" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16373226918" |
+          jq -e --arg issuer "$issuer" '.id == 16373226918 and .expired == false and .workflow_run.id == 48105691345 and .workflow_run.head_sha == $issuer and .workflow_run.repository_id == 1296799024 and .workflow_run.head_repository_id == 1296799024 and .name == "lean-compile-48105691345-common" and .size_in_bytes == 3773237337 and .digest == "sha256:9b6a7b7fbb363e88f8af094f6cb5ca8cb6386e90e9ba253966c5e9415a1cc5e9"'
+        git fetch --no-tags --depth=1 origin "$issuer"
+        files=(action.yml prepare-dependencies.sh row20-checkpoint.py row20-checkpoints.json)
+        test "$(git diff --name-only "$issuer" "$candidate")" = "$(printf '.github/actions/lean-compile-layer/%s\n' "${files[@]}")"
+        git checkout -q --detach "$issuer"
+        directory="$RUNNER_TEMP/row20-common-layer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage common --artifacts "$directory"
+        git checkout -q --detach "$candidate"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$directory/common.tar.gz"
+        python3 tools/scripts/worktree/lean_compile_layers.py verify --stage common --artifacts "$directory"
+        echo "ROW20_ORIGINAL_COMMON source=$issuer controller=$candidate run=48105691345 artifact=16373226918"
     - name: Compile the assigned targets and persist finished outputs
       uses: ./.github/actions/lean-compile-checkpoint
       env:
         GH_TOKEN: ${{ github.token }}
         STAGE: ${{ inputs.stage }}
+        LEAN_NUM_THREADS: '1'
         STRATALINT_ACCEPT_COLD_BUILD: '1'
     - uses: actions/upload-artifact@v6
       with:
