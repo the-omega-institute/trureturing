@@ -9,10 +9,11 @@ import Mathlib.FieldTheory.Minpoly.Field
 
 /-! Source-realized audits of the mirror-line module. Each registration reads one quantity of the
 public statement: the upper endpoint comparison of the conjugate region, the reading
-`mirrorStep lam` in the mirror-line classification, the ratio `a / b` at which the face reduction
-starts the mirror-line reading, the value `σ lam` in the hypothesis of the face classification, the
-ratio `a / b` in the form of the face classification with the mirror-line classification as a
-hypothesis, and the point reached from a start `u ≤ 0`. -/
+`mirrorStep lam` in the clause `= 1` of the mirror-line classification, the ratio `a / b` at which
+the clause `= 1` of the face reduction starts the mirror-line reading, the value `σ lam` in the
+hypothesis of the face classification, the point reached from a start `u ≤ 0`, and the ratio
+`a / b` in the form of the face classification with the mirror-line classification as a
+hypothesis. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -166,7 +167,8 @@ private theorem exists_conj_sqrt_two :
 
 namespace Hits
 
-/-- No parameters. State: the constant `lam`. Observation: the reading `mirrorStep lam`. -/
+/-- No parameters. State: the constant `lam`. Observation: the reading `mirrorStep lam` in the
+clause `= 1`. -/
 abbrev family : Signature :=
   Reg.Support.UniverseSingleReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ → ℝ)
 
@@ -252,7 +254,7 @@ end Hits
 namespace Reduction
 
 /-- Parameter: the coordinate `a`. State: the coordinate `b`. Observation: the ratio `a / b`
-at which the mirror-line reading starts. -/
+at which the mirror-line reading of the clause `= 1` starts. -/
 abbrev family : Signature :=
   Reg.Support.UniverseSingleReadout.signature ℝ (fun _ => ℝ) (fun _ => ℝ)
 
@@ -326,7 +328,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg", "body", "fn", "arg", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg",
+        "body", "fn", "arg", "fn", "arg", "arg"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none
