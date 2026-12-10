@@ -352,3 +352,38 @@ and gives the tail (e^{-a}(1+a)).
 [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1929) ·
 [Hiai, reciprocal spatial derivatives](https://arxiv.org/html/2004.02383#S13.Thmthm17) ·
 [Groenevelt, Proposition 3.2](https://arxiv.org/abs/math/0302342)
+
+## The critical real-charge half-circle and the fixed-interval power
+
+Let R_x be the chiral level-one current vacuum on an interval of
+fraction x, and let S_x^b be its coherent shift of real charge b.
+Write D_x(t) = D(R_x || (1−t)R_x+t S_x^b) and L = log(1/t).
+For b² = 1/2 and x = 1/2+θ/L, the analytic proof gives
+D_x(t) ∼ (t²/2) log L, uniformly on each bounded set of θ.
+For a full-field vertex pair the transfer requires a normal
+conditional expectation onto the current subnet that preserves
+both states. The transition dimension in this normalization is b²/2 = 1/4.
+
+The finite-band Bogoliubov–Kubo–Mori form grows as log M+O(1)
+at modular energy cutoff M. The critical Fourier integral at
+nonzero modular frequency ν exponentiates to coth(π|ν|), which
+fixes the coefficient of log M. A sandwiched Rényi moment at order
+2+1/M controls the mass of the testing integral above the nonlinear
+threshold for the lower bound. The coherent displacement norm
+controls the truncation error at a larger cutoff for the upper bound.
+
+At fixed 1/2 < x < 1, for any nonzero real b and any positive
+integer Q ≥ |b|, there are positive constants c,C such that
+for all sufficiently small t,
+
+    c t^(1/x) L^(−1/x) ≤ D_x(t) ≤ C t^(1/x) L^((Q²−1)/x).
+
+An occupation test in a single oscillator near modular energy
+(L+log L)/x gives the lower bound. Current attenuation that
+preserves the vacuum transfers the integer-charge upper bound to lower
+charges. This gives log D_x(t)/log t → 1/x. The sharp logarithmic
+factor for general noninteger charge remains open.
+
+[Source question and Fisher singularity](https://arxiv.org/html/2612.02581v1#S5.SS5) ·
+[Gaussian Rényi formulas](https://arxiv.org/html/1706.09885#Thmtheorem22) ·
+[Proofs and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1931)
