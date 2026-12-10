@@ -10,8 +10,8 @@ import Mathlib.FieldTheory.Minpoly.Field
 /-! Source-realized audits of the mirror-line module. Each registration reads one clause of the
 public statement: the upper endpoint comparison of the conjugate region, the clause `q = 1` of the
 mirror-line classification, the mirror-line side of the face reduction, the clause `a = b` of the
-face classification and of its form with the mirror-line classification as a hypothesis, and the
-point reached from a start `u ≤ 0`. -/
+face classification, the ratio `a / b` in the form of the face classification with the mirror-line
+classification as a hypothesis, and the point reached from a start `u ≤ 0`. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -480,47 +480,60 @@ end Nonpos
 
 namespace FaceOfMirror
 
-/-- Parameter: the coordinate `b`. State: the coordinate `a`. Observation: `a = b`. -/
+/-- Parameter: the coordinate `a`. State: the coordinate `b`. Observation: the ratio `a / b`. -/
 abbrev family : Signature :=
-  Reg.Support.UniverseSingleReadout.signature ℝ (fun _ => ℝ) (fun _ => Bool)
+  Reg.Support.UniverseSingleReadout.signature ℝ (fun _ => ℝ) (fun _ => ℝ)
 
+/-- The ratio `a / b`. -/
 def actual : Realization family :=
-  realize family (fun _ b a => decide (a = b)) (fun e => nomatch e)
+  realize family (fun _ a b => a / b) (fun e => nomatch e)
 
-def rejected : Realization family :=
-  realize family (fun _ _ _ => false) (fun e => nomatch e)
+private def rejected : Realization family :=
+  realize family (fun _ _ _ => 1) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := family
-  Law r := ∀ {lam : ℝ}, 0 < lam → ∀ {a b : ℝ}, 0 < a → 0 < b → ∀ {q : ℚ}, a / b = q →
+  Law R := ∀ {lam : ℝ}, 0 < lam → ∀ {a b : ℝ}, 0 < a → 0 < b → ∀ {q : ℚ},
+    R.readout () a b = q →
     ((∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
       q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2) →
     ∀ {P : ℝ × ℝ × ℝ}, (P = (a, b, b) ∨ P = (b, a, b) ∨ P = (b, b, a)) →
     ((∃ n : ℕ, IsVertex ((faceStep (1 / lam))^[n] P) ∨ IsCentre ((faceStep (1 / lam))^[n] P)) ↔
-      r.readout () b a = true ∨ ∃ k : ℕ, 4 * (-2) ^ k * (a - b) = a + 2 * b)
+      a = b ∨ ∃ k : ℕ, 4 * (-2) ^ k * (a - b) = a + 2 * b)
 
+/-- With the constant ratio `1`, the start `(4, 1, 1)` at `lam = 1 / 2` reaches the centre
+`(2, 2, 2)` in one step, while `4 = 1` fails and `12 (-2) ^ k = 6` has no solution. -/
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hcl : (∃ n : ℕ, (mirrorStep 1)^[n] ((1 : ℚ) : ℝ) = 1 ∨
-      (mirrorStep 1)^[n] ((1 : ℚ) : ℝ) = 2) ↔
+  have hcl : (∃ n : ℕ, (mirrorStep (1 / 2))^[n] ((1 : ℚ) : ℝ) = 1 ∨
+      (mirrorStep (1 / 2))^[n] ((1 : ℚ) : ℝ) = 2) ↔
       (1 : ℚ) = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * ((1 : ℚ) - 1) = 1 + 2 :=
     ⟨fun _ => Or.inl rfl, fun _ => ⟨0, Or.inl (by simp)⟩⟩
-  have := (h one_pos (a := 1) (b := 1) one_pos one_pos (q := 1) (by norm_num) hcl
-    (P := (1, 1, 1)) (Or.inl rfl)).1 ⟨0, Or.inr ⟨rfl, rfl⟩⟩
-  simp only [rejected, realize, Bool.false_eq_true, false_or] at this
-  obtain ⟨k, hk⟩ := this
-  norm_num at hk
+  have hstep : faceStep (1 / (1 / 2)) ((4, 1, 1) : ℝ × ℝ × ℝ) = (2, 2, 2) := by
+    have hc : (1 : ℝ) + 1 ≤ 4 := by norm_num
+    simp only [faceStep, hc, ↓reduceIte]
+    norm_num
+  have := (h (lam := 1 / 2) (by norm_num) (a := 4) (b := 1) (by norm_num) one_pos (q := 1)
+    (by simp [rejected, realize]) hcl (P := (4, 1, 1)) (Or.inl rfl)).1
+    ⟨1, Or.inr (by rw [Function.iterate_one, hstep]; exact ⟨rfl, rfl⟩)⟩
+  rcases this with h41 | ⟨k, hk⟩
+  · norm_num at h41
+  · have hk' : (-2 : ℝ) ^ k = 1 / 2 := by linarith
+    have habs : (1 : ℝ) ≤ |(-2 : ℝ) ^ k| := by
+      rw [abs_pow]; exact one_le_pow₀ (by norm_num)
+    rw [hk'] at habs
+    norm_num at habs
 
-theorem dependence : ObservationalDependence family actual := by
+private theorem dependence : ObservationalDependence family actual := by
   intro _
   refine ⟨1, 1, 2, ?_⟩
-  change decide ((1 : ℝ) = 1) ≠ decide ((2 : ℝ) = 1)
-  simp
+  change (1 : ℝ) / 1 ≠ 1 / 2
+  norm_num
 
 def source : Registration arena (type_of% @face_hits_iff_of_mirror_hits_iff) where
   actual := actual
-  bridge := by simp only [actual, realize, decide_eq_true_eq]
-  variation := ⟨by simpa only [arena, actual, realize, decide_eq_true_eq] using
+  bridge := by simp only [actual, realize]
+  variation := ⟨by simpa only [arena, actual, realize] using
     @face_hits_iff_of_mirror_hits_iff, rejected, rejected_law⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
     rejected_law
@@ -549,14 +562,13 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
     definition := none
-    coordinates := #[3]
+    coordinates := #[2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "arg", "fn", "arg"]
-      stateBinder := 0
+      path := #["body", "body", "body", "body", "body", "body", "body", "domain", "fn", "arg"]
+      stateBinder := 3
       functionOperand := false
-      stateOperand := some #["fn", "arg"]
-      booleanPredicate := true }] }
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
