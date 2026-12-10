@@ -1,4 +1,4 @@
-name: Verify the frozen shard reads its producer's fixtures
+name: Exercise the frozen shard from the selected public refresh and its rollback
 on: workflow_dispatch
 permissions:
   contents: read
@@ -9,7 +9,7 @@ jobs:
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -26,13 +26,7 @@ jobs:
         with:
           path: tools-source
           repository: the-omega-institute/trureturing-tools
-          ref: 641b7f841c71967d08ae03c12e217020a8b911eb
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: the-omega-institute/trureturing-harness-lean
-          ref: 6d62d51d68b590b4d7aece5cfe095c9bd086d0fc
-          path: subject/.lake/packages/leanInspectorInterface
+          ref: f5080156dfbfa336023d116c27257571fd1b8b71
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
