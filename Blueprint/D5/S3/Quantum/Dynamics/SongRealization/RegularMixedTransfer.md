@@ -24,6 +24,10 @@ Lean statement: `D5/S3/Quantum/Dynamics/SongRealization/RegularMixedTransfer.son
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/SongRealization/RegularMixedTransfer.songRegularOrientedTimeRealization` (`✓ std3`). ∎
 
+*Resolves.* `Problems/song-2026-connected-regular-mixed-transfer` (proved) by `D5/S3/Quantum/Dynamics/SongRealization/RegularMixedTransfer.songRegularOrientedTimeRealization`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"song-2026-connected-regular-mixed-transfer","declaration_gid":"D5/S3/Quantum/Dynamics/SongRealization/RegularMixedTransfer.songRegularOrientedTimeRealization","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Xingkun Song (2026). *Perfect state transfer on mixed graphs: complete classes and transfer times*. DOI: [10.48550/arXiv.2610.08333](https://doi.org/10.48550/arXiv.2610.08333). URL: <https://arxiv.org/abs/2610.08333v1>.

@@ -31,6 +31,9 @@ internal sealed class RegularMixedTransferDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("Apply the frozen song_regular_oriented_realization to orientedRealization. The witness has connected regular support of positive degree, least positive line return with phase +1, and the full prescribed set of normalized times. In Song’s convention the signed adjacency A gives Hermitian adjacency H = iA and propagator exp(tA), so the oriented witness is a mixed graph witness.")),
                     Paragraph(Text("This covers every input of Question 4’s connected regular mixed branch. Theorem 1.1 (i) → (iv) supplies the necessity citation for general connected mixed graphs and hence their regular subclass."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("song-2026-connected-regular-mixed-transfer"),
+                    ResolutionKind.Proved))),
         []));
 }
