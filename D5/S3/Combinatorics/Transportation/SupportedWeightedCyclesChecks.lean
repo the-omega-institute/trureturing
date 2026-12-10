@@ -1,4 +1,5 @@
 import D5.S3.Combinatorics.Transportation.SupportedWeightedCycles
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Rat.Defs
 import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.Order.Monoid.Prod
@@ -42,10 +43,12 @@ private def IM : Fin 2 → Fin 2 → ℤ := ![![3,0],![0,3]]
 private def IN : Fin 2 → Fin 2 → ℤ := ![![0,3],![3,0]]
 example : Result (fun _ _ => True) IM IN := by
   apply bounded_conformal_chain
-  · norm_num [Feasible,IM,IN,Fin.sum_univ_two]
-    constructor <;> intro i j <;> fin_cases i <;> fin_cases j <;> norm_num
-  · norm_num [Feasible,IN,Fin.sum_univ_two]
-    intro i j; fin_cases i <;> fin_cases j <;> norm_num
+  · refine ⟨?_,fun _ _ h => h.elim,?_,?_⟩
+    · intro i j; fin_cases i <;> fin_cases j <;> norm_num [IM]
+    · intro i; fin_cases i <;> norm_num [IM,IN,Fin.sum_univ_two]
+    · intro j; fin_cases j <;> norm_num [IM,IN,Fin.sum_univ_two]
+  · refine ⟨?_,fun _ _ h => h.elim,fun _ => rfl,fun _ => rfl⟩
+    intro i j; fin_cases i <;> fin_cases j <;> norm_num [IN]
 
 private def QE (u : Fin 2) (v : Fin 3) : Prop := u = 1 ∨ v ≠ 2
 private def QM : Fin 2 → Fin 3 → ℚ := ![![2,0,0],![0,2,3/2]]
@@ -95,3 +98,13 @@ example : Result (fun _ _ : Fin 2 => False) (fun _ _ => (0 : ℤ)) (fun _ _ => 0
 
 #print axioms D5.S3.Combinatorics.Transportation.SupportedWeightedCycles.correcting_step
 #print axioms D5.S3.Combinatorics.Transportation.SupportedWeightedCycles.bounded_conformal_chain
+
+example : IM ≠ IN := by
+  intro h
+  have h00 := congrFun (congrFun h 0) 0
+  norm_num [IM,IN] at h00
+
+example : QM ≠ QN := by
+  intro h
+  have h00 := congrFun (congrFun h 0) 0
+  norm_num [QM,QN] at h00
