@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - documented-stageb-preparation-ordinary
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'documented-stageb-preparation-ordinary' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -254,4 +255,56 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  documented-stageb-preparation-ordinary:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'documented-stageb-preparation-ordinary' && github.ref == 'refs/heads/integration-ci-documented-stageb-preparation-ordinary-c46372a420-0f20d30-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 'c46372a42015244b41da473245c21a5fd4f70f45'
+          path: normal
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 'ff82b5ab52325d901c6483126404c82004ff5111'
+          path: joint
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/stage-b-preparation-dotnet
+        with:
+          global-json-file: normal/global.json
+      - name: Prepare Stage B from real lane and review inputs, then exercise single-component rollback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 "controller/.github/fixtures/documented-stageb-preparation-ordinary/qualify_brief.py" normal joint "controller/.github/fixtures/documented-stageb-preparation-ordinary/binding.json" "$RUNNER_TEMP/stage-b-preparation-evidence"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: documented-stageb-preparation-ordinary-${{ matrix.runner }}
+          path: ${{ runner.temp }}/stage-b-preparation-evidence
+          include-hidden-files: true
           if-no-files-found: error
