@@ -162,11 +162,11 @@ def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {δ : ℝ}, 0 < δ → δ ≤ 1 / 1000000 → R.readout () () δ < 15 / 1600
+  Law R := ∀ {δ : ℝ}, δ ≤ 1 / 1000000 → R.readout () () δ < 15 / 1600
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hbad := h (δ := 1 / 1000000) (by norm_num) (by norm_num)
+  have hbad := h (δ := 1 / 1000000) (by norm_num)
   norm_num [rejected, realize] at hbad
 
 def evidence : Registration arena (type_of% (@_root_.D5.S1.Dynamics.Recurrence.VasilyevCyclesAndDivergence.preregistered_numeric_margin)) where
@@ -203,7 +203,7 @@ def registration : LeanInformationAudit.Contract.Registration.{0, 0, 0, 0, 0, 0,
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none

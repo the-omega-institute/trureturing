@@ -820,22 +820,16 @@ def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {δ s θ r B L H : ℝ},
-    0 < δ → δ ≤ 1 / 1000000 → s * δ ≤ (1001 / 1000) * Real.log (3 / 2) →
-    s * (s * θ - r) ≤ 1001 / 1000 → 0 ≤ s * θ - r →
+  Law R := ∀ {δ B L H : ℝ},
+    0 < δ → δ ≤ 1 / 1000000 →
     L = 27 / (25 * δ) → H = 109 / (100 * δ) → B * δ < 27 / 25 →
-    0 < δ ∧ δ ≤ 1 / 1000000 ∧ s * δ ≤ (1001 / 1000) * Real.log (3 / 2) ∧
-    s * (s * θ - r) ≤ 1001 / 1000 ∧ 0 ≤ s * θ - r ∧
-    L > max B 2 ∧ L ≤ H ∧ H < R.readout () () L
+    0 < δ ∧ δ ≤ 1 / 1000000 ∧ L > max B 2 ∧ L ≤ H ∧ H < R.readout () () L
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hlog : 0 ≤ (1001 / 1000 : ℝ) * Real.log (3 / 2) := by
-    exact mul_nonneg (by norm_num) (Real.log_nonneg (by norm_num))
-  have hh := h (δ := 1 / 1000000) (s := 0) (θ := 0) (r := 0) (B := 0)
-    (L := 1080000) (H := 1090000) (by norm_num) (by norm_num) (by simpa using hlog)
+  have hh := h (δ := 1 / 1000000) (B := 0) (L := 1080000) (H := 1090000)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  exact (by norm_num : ¬ ((1090000 : ℝ) < 0)) hh.2.2.2.2.2.2.2
+  exact (by norm_num : ¬ ((1090000 : ℝ) < 0)) hh.2.2.2.2
 
 def evidence : Registration arena (type_of% (@_root_.D5.S1.Dynamics.Recurrence.VasilyevCyclesAndDivergence.VasilyevScale.derived_scale_estimates)) where
   actual := actual
@@ -871,8 +865,8 @@ def registration : LeanInformationAudit.Contract.Registration.{0, 0, 0, 0, 0, 0,
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg"]
-      stateBinder := 5
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg", "arg", "arg", "arg"]
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

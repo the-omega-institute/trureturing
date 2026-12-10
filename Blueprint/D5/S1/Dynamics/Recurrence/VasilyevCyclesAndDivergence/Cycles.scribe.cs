@@ -1,6 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S1.Dynamics.Recurrence;
+namespace StrataLint.Scribe.Blueprint.D5.S1.Dynamics.Recurrence.VasilyevCyclesAndDivergence;
 
 internal sealed class VasilyevQuestion73CyclesDocument : IScribeDocumentDefinition
 {
@@ -17,14 +17,15 @@ internal sealed class VasilyevQuestion73CyclesDocument : IScribeDocumentDefiniti
                 DeclarationHandle.Create(Module + ".Question73"),
                 H("Infinitely many cycles and divergence from 1"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Source),
+                AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
-                        "Question 7.3 asks, “Is there a map with infinitely many cycles and a divergent orbit (Theorem 4.4)?”"
-                        + " Here one set S of positive integers chooses the up step at its members and the down"
-                        + " step elsewhere. The theorem fixes the divergent start to 1 and uses convergence to"
-                        + " positive infinity. Distinct cycles are distinct values of the periodic-orbit set on"
-                        + " positive periodic points."))),
+                        "Vasilyev’s Question 7.3 allows the divergent orbit to start anywhere among the"
+                        + " positive integers. The repository’s formulation fixes the start to 1 and requires"
+                        + " convergence to positive infinity. One set S of positive integers chooses the up"
+                        + " step at its members and the down step elsewhere. The formulation counts periodic"
+                        + " orbits of positive points modulo cyclic rotation."
+                        + " https://arxiv.org/html/2611.20344v2#S7.Thmtheorem3"))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("vasilyev-question73-question73-of-avoiding-returns"),
@@ -43,9 +44,12 @@ internal sealed class VasilyevQuestion73CyclesDocument : IScribeDocumentDefiniti
                         + " the up and down source sets disjoint, and the shortened cycle retains the original"
                         + " start and stays above the threshold.")),
                     Paragraph(Text(
-                        "Choose each successive cycle above the greatest vertex of its predecessor. Put the"
-                        + " all-up orbit of 1 and all selected up-source sets into S. Cycle separation and"
-                        + " avoidance keep every down source outside S. The selected periodic orbits are distinct,"
-                        + " and the iterates from 1 are the up iterates, which grow without bound."))),
+                        "Vasilyev’s Remark 4.4 constructs coexistence with finitely many cycles. Here arbitrarily"
+                        + " high avoiding returns let us choose each successive cycle above the greatest vertex"
+                        + " of its predecessor. Put the all-up orbit of 1 and all selected up-source sets into S."
+                        + " Cycle separation and avoidance keep every down source outside S. The selected periodic"
+                        + " orbits are pairwise distinct modulo cyclic rotation, and the iterates from 1 are the"
+                        + " up iterates, which tend to positive infinity."
+                        + " https://arxiv.org/html/2611.20344v2#S4.Thmtheorem4"))),
                 DescribeRole.Theorem))));
 }

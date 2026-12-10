@@ -51,7 +51,7 @@ private theorem count_margin {δ s E l h : ℝ} (hδ : 0 < δ)
     ring
   apply lt_of_mul_lt_mul_right _ hδ.le
   rw [htarget, add_mul, add_mul]
-  linarith only [hlength, herror, hδ, preregistered_numeric_margin hδ hsmall]
+  linarith only [hlength, herror, hδ, preregistered_numeric_margin hsmall]
 
 /-- One upper convergent with the reviewed scale bounds supplies a return
 above the threshold, with both runs disjoint from the all-up orbit of 1. -/
@@ -271,8 +271,8 @@ private theorem exists_upperConvergent_with_scale_bounds (B : ℕ) :
         linarith only [hinv]
   have hL : startLower / δ = 27 / (25 * δ) := by rw [div_mul_eq_div_div]
   have hH : startUpper / δ = 109 / (100 * δ) := by rw [div_mul_eq_div_div]
-  obtain ⟨_, _, _, _, _, hlarge, hLH, hgap⟩ :=
-    VasilyevScale.derived_scale_estimates hδ hδsmall hsδ hsE hE0 hL hH hB
+  obtain ⟨_, _, hlarge, hLH, hgap⟩ :=
+    VasilyevScale.derived_scale_estimates hδ hδsmall hL hH hB
   exact ⟨c, hr4, hδsmall, hsδ, hsE, hE0, hlarge, hLH, hgap⟩
 
 /-- A single subset of the positive integers gives divergence from 1 and

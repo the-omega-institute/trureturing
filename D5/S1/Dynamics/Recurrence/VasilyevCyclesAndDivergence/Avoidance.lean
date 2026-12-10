@@ -117,7 +117,7 @@ theorem eligible_survives {L H θ l h : ℝ} {r s u v : ℤ}
   linarith only [hcast, card_translated_rotation_window hs hb hlh hE,
     card_eligible_starts_lower hLH, hstrict]
 
-theorem preregistered_numeric_margin {δ : ℝ} (_hδ : 0 < δ)
+theorem preregistered_numeric_margin {δ : ℝ}
     (hsmall : δ ≤ 1 / 1000000) :
     (1001 / 1000 : ℝ) * (1 / 100 + 2 * δ) / (27 / 25 - δ) + 7 * δ <
       15 / 1600 := by

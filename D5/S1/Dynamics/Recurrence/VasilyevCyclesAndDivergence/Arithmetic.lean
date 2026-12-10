@@ -549,19 +549,12 @@ namespace VasilyevScale
 
 /-- Small deficit and scalar bounds give a start interval above the threshold. -/
 lemma derived_scale_estimates
-    {δ s θ r B L H : ℝ}
+    {δ B L H : ℝ}
     (hδ : 0 < δ) (hδsmall : δ ≤ 1 / 1000000)
-    (hprod : s * δ ≤ (1001 / 1000) * Real.log (3 / 2))
-    (hse : s * (s * θ - r) ≤ 1001 / 1000)
-    (hnonneg : 0 ≤ s * θ - r)
     (hL : L = 27 / (25 * δ)) (hH : H = 109 / (100 * δ))
     (hB : B * δ < 27 / 25) :
     0 < δ ∧ δ ≤ 1 / 1000000 ∧
-    s * δ ≤ (1001 / 1000) * Real.log (3 / 2) ∧
-    s * (s * θ - r) ≤ 1001 / 1000 ∧
-    0 ≤ s * θ - r ∧
     L > max B 2 ∧ L ≤ H ∧ H < (3 / 2) * (L - 1) := by
-  have hLpos : 0 < L := by rw [hL]; positivity
   have hL2 : 2 < L := by
     rw [hL]
     apply (lt_div_iff₀ (mul_pos (by norm_num) hδ)).2
@@ -579,8 +572,7 @@ lemma derived_scale_estimates
     rw [hL, hH]
     field_simp [ne_of_gt hδ]
     nlinarith [hδsmall]
-  exact ⟨hδ, hδsmall, hprod, hse, hnonneg,
-    (max_lt_iff.mpr ⟨hLB, hL2⟩), hLH, hHL⟩
+  exact ⟨hδ, hδsmall, max_lt_iff.mpr ⟨hLB, hL2⟩, hLH, hHL⟩
 
 end VasilyevScale
 

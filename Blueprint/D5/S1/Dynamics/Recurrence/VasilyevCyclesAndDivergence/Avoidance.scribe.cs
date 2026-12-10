@@ -1,6 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S1.Dynamics.Recurrence;
+namespace StrataLint.Scribe.Blueprint.D5.S1.Dynamics.Recurrence.VasilyevCyclesAndDivergence;
 
 internal sealed class VasilyevQuestion73AvoidanceDocument : IScribeDocumentDefinition
 {

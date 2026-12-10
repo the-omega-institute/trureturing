@@ -159,13 +159,11 @@ private theorem question73_of_unbounded_cycles (h : HasUnboundedAvoidingCycles) 
         · exact (Nat.lt_irrefl x) (hsep j i hji x x hjv hxv)
   have hper (i : ℕ) : (cycles i).start ∈ periodicPts (T S) :=
     mk_mem_periodicPts (by have := (cycles i).upLen_pos; omega) (hr i).1
-  have hdiv (k : ℕ) : (T S)^[k] 1 = U^[k] 1 := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have hm : U^[k] 1 ∈ S := Or.inl ⟨k, rfl⟩
-      rw [iterate_succ_apply', iterate_succ_apply', ih]
-      simp [T, hm]
+  have hdiv (k : ℕ) : (T S)^[k] 1 = U^[k] 1 :=
+    iterate_eq_of_agree (f := T S) (g := U) (x := 1) (len := k)
+      (fun j _ => by
+        have hm : U^[j] 1 ∈ S := Or.inl ⟨j, rfl⟩
+        simp [T, hm]) k le_rfl
   refine ⟨S, ?_, ?_, ?_⟩
   · rintro x (⟨k, rfl⟩ | ⟨j, hj⟩)
     · change 0 < U^[k] 1

@@ -10,11 +10,13 @@ Lean statement: `D5/S1/Dynamics/Recurrence/VasilyevCyclesAndDivergence/Cycles.Qu
 
 *Formalization.* `D5/S1/Dynamics/Recurrence/VasilyevCyclesAndDivergence/Cycles.Question73` (`✓ std3`).
 
-*Citation.* Oleg Vasilyev (2026). *Up or down at every integer: Collatz-type maps of arbitrary sets and the up-down graph*. URL: <https://arxiv.org/html/2611.20344v2#S7.Thmtheorem7>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Oleg Vasilyev (2026). *Up or down at every integer: Collatz-type maps of arbitrary sets and the up-down graph*. URL: <https://arxiv.org/html/2611.20344v2#S7.Thmtheorem7>.
 
 *Commentary.*
 
-Question 7.3 asks, “Is there a map with infinitely many cycles and a divergent orbit (Theorem 4.4)?” Here one set S of positive integers chooses the up step at its members and the down step elsewhere. The theorem fixes the divergent start to 1 and uses convergence to positive infinity. Distinct cycles are distinct values of the periodic-orbit set on positive periodic points.
+Vasilyev’s Question 7.3 allows the divergent orbit to start anywhere among the positive integers. The repository’s formulation fixes the start to 1 and requires convergence to positive infinity. One set S of positive integers chooses the up step at its members and the down step elsewhere. The formulation counts periodic orbits of positive points modulo cyclic rotation. https://arxiv.org/html/2611.20344v2#S7.Thmtheorem3
 
 **Theorem 1.2 (A common set from arbitrarily high avoiding returns).**
 
@@ -32,7 +34,7 @@ Assume that every natural threshold admits a return starting above that threshol
 
 Follow the up run to its first positive index that also occurs on the down run before the return. Keep the down suffix from that intersection. The least-index choice makes the up and down source sets disjoint, and the shortened cycle retains the original start and stays above the threshold.
 
-Choose each successive cycle above the greatest vertex of its predecessor. Put the all-up orbit of 1 and all selected up-source sets into S. Cycle separation and avoidance keep every down source outside S. The selected periodic orbits are distinct, and the iterates from 1 are the up iterates, which grow without bound.
+Vasilyev’s Remark 4.4 constructs coexistence with finitely many cycles. Here arbitrarily high avoiding returns let us choose each successive cycle above the greatest vertex of its predecessor. Put the all-up orbit of 1 and all selected up-source sets into S. Cycle separation and avoidance keep every down source outside S. The selected periodic orbits are pairwise distinct modulo cyclic rotation, and the iterates from 1 are the up iterates, which tend to positive infinity. https://arxiv.org/html/2611.20344v2#S4.Thmtheorem4
 
 ## References
 
