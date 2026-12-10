@@ -431,7 +431,7 @@ private theorem norm_deriv_mul_conj_le {f g : ℝ → ℂ} {a b : ℂ}
   exact (norm_add_le _ _).trans_eq (by simp only [norm_mul, norm_conj])
 
 private theorem norm_angularErrorNumerator_deriv_le {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 65 ≤ k) :
+    {k : ℕ} (hk : 59 ≤ k) :
     ‖deriv (angularErrorNumerator t k) 0‖ < (87 / 100) * ((1 - t) / (k : ℝ)) := by
   let e := (1 - t) / (k : ℝ)
   let δ := 1 - t
@@ -444,10 +444,10 @@ private theorem norm_angularErrorNumerator_deriv_le {t : ℝ} (ht : 0 < t) (ht�
   let T f u := betaRadialMoment f (betaAngle u) (fun s => (s : ℂ))
   let R (f : ℂ → ℂ) (z : ℂ) := z * deriv f z
   have hk₀ : 0 < k := by omega
-  have hkR : (65 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkR : (59 : ℝ) ≤ k := by exact_mod_cast hk
   have hδ : 0 < δ := sub_pos.mpr ht₁
   have he : 0 < e := by unfold e; positivity
-  have heSmall : e < 1 / 65 := by
+  have heSmall : e < 1 / 59 := by
     unfold e
     exact (div_lt_iff₀ (by positivity)).mpr (by linarith)
   have hdN : ‖d‖ ≤ 1 := by
@@ -482,7 +482,7 @@ private theorem norm_angularErrorNumerator_deriv_le {t : ℝ} (ht : 0 < t) (ht�
   have hDg := endpoint_moment_bounds (f := R g) (add_nonneg hδ.le he.le) (fun _ hs =>
     norm_normalizedBetaG_scaled_deriv_le ht ht₁ hk₀ hs.1)
   have hVL := norm_limiting_moments ht₁ (r := 1) (by simp) (by simp)
-  have hVg : ‖W g 0‖ ≤ 33 / 65 := by
+  have hVg : ‖W g 0‖ ≤ 30 / 59 := by
     have h := norm_radial_moment_le (f := g) (r := 1) (w := fun s => 1 - s)
       (B := fun _ => 1 + e) (continuous_const.sub continuous_id) continuous_const
       (fun _ hs => sub_nonneg.mpr hs.2) (fun s hs => by
@@ -500,7 +500,7 @@ private theorem norm_angularErrorNumerator_deriv_le {t : ℝ} (ht : 0 < t) (ht�
       simp [W, ofReal_sub]]
     linarith
   have hB₁ : ‖deriv (fun u => J η u * conj (W g u)) 0‖ ≤
-      ((31 / 100) * (33 / 65) + (31 / 100) * ((12 / 100) * (δ + e))) * e := by
+      ((31 / 100) * (30 / 59) + (31 / 100) * ((12 / 100) * (δ + e))) * e := by
     refine (norm_deriv_mul_conj_le hJη hWg).trans ?_
     simp only [norm_mul, norm_neg, norm_I, mul_one]
     have hJ := hVη.1
@@ -510,7 +510,7 @@ private theorem norm_angularErrorNumerator_deriv_le {t : ℝ} (ht : 0 < t) (ht�
       ‖J η 0‖ * ‖betaRadialMoment (R g) 1 (fun s => 1 - (s : ℂ))‖ ≤ _
     have hJ₀ : ‖J η 0‖ ≤ (31 / 100) * e := by simpa [J] using hJ
     calc
-      _ ≤ ((31 / 100) * e) * (33 / 65) + ((31 / 100) * e) * ((12 / 100) * (δ + e)) := by gcongr
+      _ ≤ ((31 / 100) * e) * (30 / 59) + ((31 / 100) * e) * ((12 / 100) * (δ + e)) := by gcongr
       _ = _ := by ring
   have hB₂ : ‖deriv (fun u => J L u * conj (W η u)) 0‖ ≤
       ((31 / 100) * δ * (12 / 100) + 12 / 100) * e := by
@@ -604,14 +604,14 @@ private theorem norm_angularErrorNumerator_deriv_le {t : ℝ} (ht : 0 < t) (ht�
   change ‖A + (t : ℂ) * (B₁ + d * B₂) + c * B₃‖ < (87 / 100) * e
   -- The factors t(1-t) and t e share the unused part of the t-linear bound.
   have htδ : t * δ ≤ δ := mul_le_of_le_one_left hδ.le ht₁.le
-  have hte : t * (δ + e) ≤ (66 / 65) * δ := by
-    have hsmall : e ≤ δ / 65 := by
-      change (1 - t) / (k : ℝ) ≤ (1 - t) / 65
+  have hte : t * (δ + e) ≤ (60 / 59) * δ := by
+    have hsmall : e ≤ δ / 59 := by
+      change (1 - t) / (k : ℝ) ≤ (1 - t) / 59
       exact div_le_div_of_nonneg_left hδ.le (by norm_num) (by linarith)
     exact (mul_le_of_le_one_left (by positivity : 0 ≤ δ + e) ht₁.le).trans
       (by linarith only [hsmall])
   have hFirst : ‖(t : ℂ) * (B₁ + d * B₂)‖ ≤
-      ((31 / 100) * (33 / 65) + 12 / 100) * e := by
+      ((31 / 100) * (30 / 59) + 12 / 100) * e := by
     rw [norm_mul, norm_real, Real.norm_of_nonneg ht.le]
     have hB : ‖B₁ + d * B₂‖ ≤ ‖B₁‖ + ‖B₂‖ := by
       refine (norm_add_le _ _).trans (add_le_add_right ?_ _)
@@ -663,7 +663,7 @@ theorem tendsto_normalizedBetaSmoothError_endpoint {t : ℝ} (ht : 0 < t) (ht₁
   exact (smooth_error_eq_of_sin_ne_zero ht ht₁ hk hsin hu.le).symm
 
 private theorem smooth_error_endpoint_bound_of_degree {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 65 ≤ k) :
+    {k : ℕ} (hk : 59 ≤ k) :
     |normalizedBetaSmoothErrorAtZero t k| < (87 / 100) * ((1 - t) / (k : ℝ)) := by
   rw [normalizedBetaSmoothErrorAtZero, abs_neg]
   exact (abs_im_le_norm _).trans_lt (norm_angularErrorNumerator_deriv_le ht ht₁ hk)
@@ -671,12 +671,12 @@ private theorem smooth_error_endpoint_bound_of_degree {t : ℝ} (ht : 0 < t) (ht
 private theorem smooth_error_endpoint_bound_refined {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     {k : ℕ} (hk : 111 ≤ k) :
     |normalizedBetaSmoothErrorAtZero t k| < (87 / 100) * ((1 - t) / (k : ℝ)) :=
-  smooth_error_endpoint_bound_of_degree ht ht₁ (by omega : 65 ≤ k)
+  smooth_error_endpoint_bound_of_degree ht ht₁ (by omega : 59 ≤ k)
 
 private theorem smooth_error_endpoint_bound {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     {k : ℕ} (hk : 115 ≤ k) :
     |normalizedBetaSmoothErrorAtZero t k| < (94 / 100) * ((1 - t) / (k : ℝ)) := by
-  refine (smooth_error_endpoint_bound_of_degree ht ht₁ (by omega : 65 ≤ k)).trans_le ?_
+  refine (smooth_error_endpoint_bound_of_degree ht ht₁ (by omega : 59 ≤ k)).trans_le ?_
   exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
 
 /-- For (n=k+2≥131), the removable smooth error is strictly below

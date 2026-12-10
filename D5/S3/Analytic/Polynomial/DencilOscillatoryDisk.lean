@@ -205,7 +205,7 @@ private theorem norm_betaOscillatory_coefficients {t : ℝ} (ht : 0 < t) (ht₁ 
 
 /-- The bounds on the two right moments and the cross coefficient on the closed unit disk. -/
 private theorem norm_complexBetaOscillatoryCoefficients_disk {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 65 ≤ k) {z : ℂ} (hz : ‖z‖ ≤ 1) :
+    {k : ℕ} (hk : 59 ≤ k) {z : ℂ} (hz : ‖z‖ ≤ 1) :
     ‖(complexBetaOscillatoryH t k z).1‖ ≤ 1 ∧
     ‖(complexBetaOscillatoryH t k z).2‖ ≤ 1 / ((k : ℝ) + 2) ∧
     ‖complexBetaOscillatoryK t k z‖ < 49 / 20 := by
@@ -214,11 +214,11 @@ private theorem norm_complexBetaOscillatoryCoefficients_disk {t : ℝ} (ht : 0 <
   have hr := re_complexBetaAngle_pos (hz.trans_lt hπ)
   have hq := re_complexBetaAngle_pos (hz'.trans_lt hπ)
   have hk₀ : 0 < k := by omega
-  have hkR : (65 : ℝ) ≤ k := by exact_mod_cast hk
-  have he : (1 - t) / (k : ℝ) ≤ 1 / 65 :=
+  have hkR : (59 : ℝ) ≤ k := by exact_mod_cast hk
+  have he : (1 - t) / (k : ℝ) ≤ 1 / 59 :=
     (div_le_iff₀ (by positivity)).mpr (by linarith)
   have h := norm_betaOscillatory_coefficients ht ht₁ (k := k) (z := z) (B := 1)
-    (G := 66 / 65) (R := 68 / 25) zero_le_one (by norm_num)
+    (G := 60 / 59) (R := 68 / 25) zero_le_one (by norm_num)
     (by
       rw [complexBetaAngle, norm_exp]
       simp only [mul_re, I_re, mul_zero, I_im, mul_one, zero_sub, neg_neg]
@@ -228,7 +228,7 @@ private theorem norm_complexBetaOscillatoryCoefficients_disk {t : ℝ} (ht : 0 <
     (fun s hs => (norm_normalizedBetaG_le_one_add_eps ht ht₁ hk₀
       (radial_re_nonneg hq.le hs.1)).trans (by linarith))
   refine ⟨h.1, h.2.1, h.2.2.trans_lt ?_⟩
-  have hInv : 1 / ((k : ℝ) + 2) ≤ 1 / 67 :=
+  have hInv : 1 / ((k : ℝ) + 2) ≤ 1 / 61 :=
     div_le_div_of_nonneg_left zero_le_one (by norm_num) (by linarith)
   linarith
 
@@ -325,7 +325,7 @@ private theorem norm_betaQuadraticNumerator_le {t : ℝ} {k : ℕ} {z : ℂ} {B 
     _ = _ := by ring
 
 private theorem norm_oscillatoryL_zero_le {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 65 ≤ k) : ‖complexBetaOscillatoryL t k 0‖ ≤ 49 / 20 := by
+    {k : ℕ} (hk : 59 ≤ k) : ‖complexBetaOscillatoryL t k 0‖ ≤ 49 / 20 := by
   rw [complexBetaOscillatoryL, dslope_same, dslope_same]
   simp only [Complex.deriv_sin, Complex.cos_zero, div_one]
   have hc := (differentiableOn_betaOscillatoryK ht ht₁ (by omega : 0 < k)).mono
@@ -338,7 +338,7 @@ private theorem norm_oscillatoryL_zero_le {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
   simpa using h
 
 private theorem oscillatoryQuotients_disk_bounds {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 65 ≤ k) {z : ℂ} (hz : ‖z‖ ≤ 1) :
+    {k : ℕ} (hk : 59 ≤ k) {z : ℂ} (hz : ‖z‖ ≤ 1) :
     ‖complexBetaOscillatoryL t k z‖ < 6 ∧
     ‖complexBetaOscillatoryJ t k z‖ ≤ (5 / 4) / ((k : ℝ) + 2) := by
   have hk₀ : 0 < k := by omega
@@ -371,15 +371,15 @@ private theorem oscillatoryQuotients_disk_bounds {t : ℝ} (ht : 0 < t) (ht₁ :
     linarith
 
 private theorem oscillatory_derivative_bounds {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 65 ≤ k) (hu : 0 ≤ u) (hu' : u ≤ 3 / ((k : ℝ) + 2 + t)) :
-    ‖deriv (complexBetaOscillatoryL t k) (u : ℂ)‖ ≤ 12 ∧
-    ‖iteratedDeriv 2 (complexBetaOscillatoryL t k) (u : ℂ)‖ ≤ 48 ∧
+    {k : ℕ} (hk : 59 ≤ k) (hu : 0 ≤ u) (hu' : u ≤ 4 / ((k : ℝ) + 2 + t)) :
+    ‖deriv (complexBetaOscillatoryL t k) (u : ℂ)‖ ≤ 8 ∧
+    ‖iteratedDeriv 2 (complexBetaOscillatoryL t k) (u : ℂ)‖ ≤ 22 ∧
     ‖iteratedDeriv 2 (complexBetaOscillatoryJ t k) (u : ℂ)‖ ≤ 10 / ((k : ℝ) + 2) := by
-  have hkR : (65 : ℝ) ≤ k := by exact_mod_cast hk
-  have hsmall : u < 1 / 2 := hu'.trans_lt (by
+  have hkR : (59 : ℝ) ≤ k := by exact_mod_cast hk
+  have hsmall : u < 1 / 4 := hu'.trans_lt (by
     apply (div_lt_iff₀ (by positivity)).mpr
     linarith)
-  have hball : Metric.closedBall (u : ℂ) (1 / 2) ⊆ Metric.ball 0 1 := by
+  have hball : Metric.closedBall (u : ℂ) (3 / 4) ⊆ Metric.ball 0 1 := by
     intro w hw
     rw [Metric.mem_closedBall, dist_eq_norm] at hw
     rw [Metric.mem_ball, dist_zero_right]
@@ -391,21 +391,24 @@ private theorem oscillatory_derivative_bounds {t u : ℝ} (ht : 0 < t) (ht₁ : 
   have hL := differentiableOn_dslope_div_sin
     (differentiableOn_betaOscillatoryK ht ht₁ (show 0 < k by omega))
   have hJ := differentiableOn_dslope_div_sin (differentiableOn_betaQuadraticNumerator ht ht₁ k)
-  have hC (w : ℂ) (hw : w ∈ Metric.sphere (u : ℂ) (1 / 2)) :=
+  have hC (w : ℂ) (hw : w ∈ Metric.sphere (u : ℂ) (3 / 4)) :=
     oscillatoryQuotients_disk_bounds ht ht₁ hk (z := w)
       (le_of_lt (by simpa only [Metric.mem_ball, dist_zero_right] using
         (hball (Metric.sphere_subset_closedBall hw))))
   have h₁ := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le
-    (by norm_num : 0 < (1 / 2 : ℝ)) ((hL.mono hsub).diffContOnCl_ball subset_rfl)
+    (by norm_num : 0 < (3 / 4 : ℝ)) ((hL.mono hsub).diffContOnCl_ball subset_rfl)
     (fun w hw => (hC w hw).1.le)
   have h₂ := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le 2
-    (by norm_num : 0 < (1 / 2 : ℝ)) ((hL.mono hsub).diffContOnCl_ball subset_rfl)
+    (by norm_num : 0 < (3 / 4 : ℝ)) ((hL.mono hsub).diffContOnCl_ball subset_rfl)
     (fun w hw => (hC w hw).1.le)
   have h₃ := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le 2
-    (by norm_num : 0 < (1 / 2 : ℝ)) ((hJ.mono hsub).diffContOnCl_ball subset_rfl)
+    (by norm_num : 0 < (3 / 4 : ℝ)) ((hJ.mono hsub).diffContOnCl_ball subset_rfl)
     (fun w hw => (hC w hw).2)
   norm_num at h₁ h₂
-  exact ⟨h₁, h₂, h₃.trans_eq (by ring)⟩
+  refine ⟨h₁, h₂.trans (by norm_num), h₃.trans ?_⟩
+  have hn : 0 < (k : ℝ) + 2 := by positivity
+  field_simp
+  norm_num
 
 end
 
