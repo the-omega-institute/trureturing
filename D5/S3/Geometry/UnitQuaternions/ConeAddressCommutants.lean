@@ -10,6 +10,7 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.Algebra.Algebra.Subalgebra.Centralizer
 import Mathlib.Tactic
+import Mathlib.LinearAlgebra.StdBasis
 
 namespace D5.S3.Geometry.UnitQuaternions.ConeAddressCommutants
 
@@ -239,5 +240,124 @@ theorem full_commutant_alg_equiv :
         algebraMap ℚ Operator q (i,a) (j,b)
       by_cases hij : i=j <;> by_cases hab : a=b <;>
         simp [globalLift_entry, Algebra.algebraMap_eq_smul_one, Matrix.one_apply, hij,hab] <;> ring }).symm⟩
+
+private abbrev MeridianIndex := Fin 2 × Fin 2
+private abbrev MeridianMatrix := Matrix MeridianIndex MeridianIndex ℚ
+private abbrev MeridianFixed := fixedAlgebra coneMove
+
+private def meridianBlock (D O : MeridianMatrix) : Operator :=
+  fun a b => if a.2.1 = b.2.1 then D (a.1,a.2.2) (b.1,b.2.2) else O (a.1,a.2.2) (b.1,b.2.2)
+
+private theorem meridianBlock_fixed (D O : MeridianMatrix) :
+    meridianBlock D O ∈ MeridianFixed := by
+  apply (fixed_iff coneMove _).2
+  rintro h i j ⟨x,u⟩ ⟨y,v⟩
+  simp [meridianBlock, coneMove]
+
+private def meridianDiagonal (A : Operator) : MeridianMatrix :=
+  fun a b => A (a.1,0,a.2) (b.1,0,b.2)
+
+private def meridianOff (A : Operator) : MeridianMatrix :=
+  fun a b => A (a.1,0,a.2) (b.1,1,b.2)
+
+private theorem meridian_entries (A : MeridianFixed) :
+    meridianBlock (meridianDiagonal A.val) (meridianOff A.val) = A.val := by
+  ext ⟨i,x,u⟩ ⟨j,y,v⟩
+  have invariant := (fixed_iff coneMove A.val).1 A.property
+  fin_cases x <;> fin_cases y
+  · rfl
+  · rfl
+  · have h := invariant 1 i j (0,u) (1,v)
+    simpa [meridianBlock, meridianOff, coneMove] using h.symm
+  · have h := invariant 1 i j (0,u) (0,v)
+    simpa [meridianBlock, meridianDiagonal, coneMove] using h.symm
+
+private theorem meridianBlock_mul (P Q R S : MeridianMatrix) :
+    meridianBlock P Q * meridianBlock R S =
+      meridianBlock (P*R+Q*S) (P*S+Q*R) := by
+  ext ⟨i,x,u⟩ ⟨j,y,v⟩
+  fin_cases x <;> fin_cases y <;>
+    norm_num [meridianBlock,Matrix.mul_apply,Matrix.add_apply,Fintype.sum_prod_type,
+      Fin.sum_univ_two] <;> ring
+
+private def meridianLift (blocks : MeridianMatrix × MeridianMatrix) : Operator :=
+  meridianBlock ((1/2:ℚ) • (blocks.1+blocks.2)) ((1/2:ℚ) • (blocks.1-blocks.2))
+
+/-- A single meridian has two rational sign spaces with four coordinates
+each. Its commuting algebra is the product of their two matrix algebras. -/
+theorem cone_commutant_alg_equiv :
+    Nonempty (MeridianFixed ≃ₐ[ℚ] (MeridianMatrix × MeridianMatrix)) :=
+  ⟨(show (MeridianMatrix × MeridianMatrix) ≃ₐ[ℚ] MeridianFixed from
+    { toFun := fun X => ⟨meridianLift X, meridianBlock_fixed _ _⟩
+      invFun := fun A => (meridianDiagonal A.val + meridianOff A.val,
+        meridianDiagonal A.val - meridianOff A.val)
+      left_inv := by
+        intro X
+        apply Prod.ext <;> ext i j <;>
+          norm_num [meridianDiagonal,meridianOff,meridianLift,meridianBlock,Matrix.add_apply,
+            Matrix.sub_apply,Matrix.smul_apply] <;> ring
+      right_inv := by
+        intro A
+        apply Subtype.ext
+        change meridianLift _ = A.val
+        rw [← meridian_entries A]
+        ext ⟨i,x,u⟩ ⟨j,y,v⟩
+        by_cases h : x = y <;>
+          norm_num [meridianDiagonal,meridianOff,meridianLift,meridianBlock,Matrix.add_apply,
+            Matrix.sub_apply,Matrix.smul_apply,h] <;> ring
+      map_mul' := by
+        intro X Y
+        apply Subtype.ext
+        change meridianLift (X*Y) = meridianLift X * meridianLift Y
+        unfold meridianLift
+        rw [meridianBlock_mul]
+        ext ⟨i,x,u⟩ ⟨j,y,v⟩
+        by_cases h : x=y <;>
+          norm_num [meridianBlock,Matrix.mul_apply,Matrix.add_apply,Matrix.sub_apply,
+            Matrix.smul_apply,Fintype.sum_prod_type,Fin.sum_univ_two,h] <;> ring
+      map_add' := by
+        intro X Y
+        apply Subtype.ext
+        change meridianLift (X+Y) = meridianLift X + meridianLift Y
+        ext ⟨i,x,u⟩ ⟨j,y,v⟩
+        by_cases h : x=y <;>
+          norm_num [meridianLift,meridianBlock,Matrix.add_apply,Matrix.sub_apply,
+            Matrix.smul_apply,h] <;> ring
+      commutes' := by
+        intro q
+        apply Subtype.ext
+        ext ⟨i,x,u⟩ ⟨j,y,v⟩
+        fin_cases i <;> fin_cases x <;> fin_cases u <;> fin_cases j <;>
+          fin_cases y <;> fin_cases v <;>
+          norm_num [meridianLift,meridianBlock,Algebra.algebraMap_eq_smul_one,
+            Matrix.one_apply,Matrix.add_apply,Matrix.sub_apply,Matrix.smul_apply] <;> ring }).symm⟩
+
+/-- Adjacency of two distinct corners in the four-corner address model. -/
+def cornerSwitch : Matrix Corner Corner ℚ :=
+  fun x y => if x = y then 0 else 1
+
+/-- The eight global orbit sums are the side matrix units tensored with
+the identity or the complete-graph adjacency on the four corners.
+Two corner changes have three returns and two paths to any other corner. -/
+theorem global_orbit_sum_basis :
+    (∃ b : Module.Basis (Fin 2 × Fin 2 × Bool) ℚ Full,
+      ∀ s t d, (b (s,t,d)).val =
+        Matrix.single s t (1 : ℚ) ⊗ₖ (if d then 1 else cornerSwitch)) ∧
+      cornerSwitch * cornerSwitch = (3 : ℚ) • (1 : Matrix Corner Corner ℚ) + (2 : ℚ) • cornerSwitch := by
+  refine ⟨⟨(Pi.basisFun ℚ (Fin 2 × Fin 2 × Bool)).map fullChart.coordinates.symm, ?_⟩, ?_⟩
+  · intro s t d
+    ext ⟨i,x⟩ ⟨j,y⟩
+    rw [Module.Basis.map_apply, Pi.basisFun_apply]
+    change (Pi.single (s,t,d) (1 : ℚ) : (Fin 2 × Fin 2 × Bool) → ℚ)
+      (i,j,decide (x = y)) =
+      (Matrix.single s t (1 : ℚ) ⊗ₖ (if d then 1 else cornerSwitch)) (i,x) (j,y)
+    rw [Matrix.kronecker_apply]
+    by_cases hi : i = s <;> by_cases hj : j = t <;> by_cases hxy : x = y <;> cases d <;>
+      simp [Pi.single_apply, Matrix.single_apply, Matrix.one_apply, cornerSwitch, hi, hj, hxy, eq_comm]
+  · ext ⟨a,b⟩ ⟨c,d⟩
+    fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
+      norm_num [cornerSwitch, Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply,
+        Matrix.one_apply, Fintype.sum_prod_type,
+        Fin.sum_univ_two]
 
 end D5.S3.Geometry.UnitQuaternions.ConeAddressCommutants
