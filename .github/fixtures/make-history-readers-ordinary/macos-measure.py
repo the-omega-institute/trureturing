@@ -106,7 +106,7 @@ def restore_checkpoint(folder, identity, stage, out, row):
 
 def prepare_mac_reports(out,row,plan,save,producer):
     phase = int(os.environ['HISTORY_PREPARE_PHASE'])
-    assert os.uname().sysname == 'Darwin' and phase in range(39)
+    assert os.uname().sysname == 'Linux' and phase in range(39)
     assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == row['revision']
     project = row['project_cache']
     identity = dict(case=row['case'],revision=row['revision'],base=row['base'],pin=row['pin'],
