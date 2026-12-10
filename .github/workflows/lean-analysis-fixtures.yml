@@ -1,4 +1,4 @@
-name: Verify the frozen shard reads its producer's fixtures
+name: Withdraw the common StrataLint test library from their public Admission release
 on: workflow_dispatch
 permissions:
   contents: read
@@ -19,14 +19,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: subject
-          ref: 2f227f59cd917eb82b963196bd7fe4e76e8c1015
+          ref: 85857ce8e90e3141aac4f78b7af74303c9209a1c
           fetch-depth: 3
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          path: tools-source
-          repository: the-omega-institute/trureturing-tools
-          ref: ce98e64bf2be211302642080a7b7f2bd88d1bdd5
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -40,7 +34,9 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Exercise the separate frozen inputs with the pinned consumer
+      - name: Exercise the original cases through the published project-test command
+        env:
+          GH_TOKEN: ${{ github.token }}
         working-directory: subject
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
