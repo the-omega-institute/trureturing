@@ -1,4 +1,4 @@
-name: Replay both native research programs after withdrawing their common aggregate registration
+name: Restore the full 1600-row Metal window without the aggregate shader
 on: workflow_dispatch
 permissions:
   actions: read
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-python@v6
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
-          python-version: '3.13'
+          python-version: '3.12'
       - name: Install the checkout's pinned Lean toolchain
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         working-directory: subject
@@ -57,7 +57,8 @@ jobs:
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py filemap
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/native-readers.py
+          python3 -m pip install uv==0.10.12
+          uv run --python 3.12 python -B ../controls/.github/fixtures/cache-contract-registrations/kernel-window.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
