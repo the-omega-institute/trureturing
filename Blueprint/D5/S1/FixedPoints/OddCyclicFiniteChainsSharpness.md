@@ -16,9 +16,9 @@ Lean statement: `D5/S1/FixedPoints/OddCyclicFiniteChainsSharpness.synchronous_sh
 
 Let m be the smallest site size and L the maximum forward distance to a first size-m site. For every feasible periodic alphabet size r, put h equal to m minus r. The attained first periodic tick is kh plus L.
 
-The witness places r recurrent labels in a central interval and orders the transient labels alternately below and above that interval. A site in the first L phases has room for the innermost temporary label u_h. The ordinary edges preserve symbols, with the first size-m site mapping that extra label to the adjacent recurrent endpoint. The seam reverses the core and advances each surviving transient to the next temporary label. Extra ranks are capped on input.
+The witness places r recurrent labels in a central interval and orders the transient labels alternately below and above that interval. A site in the first L phases has room for the innermost temporary label u_h. Ordinary edges carry the symbols forward and the seam reverses the core and advances each surviving transient to the next temporary label. Extra ranks are capped on input.
 
-During the selected journey the symbol is u_j after j complete rounds until the first size-m site in round h. Each earlier visit to that site gives a distinct nonperiodic rank, while the r core ranks are periodic under two rounds. The acceptance theorem applied at this common alphabet size yields the exact global hitting time. The odd reorientation theorem allows any prescribed odd pattern by reflection on the same site sizes.
+The selected coordinate carries u_j in round j until the last temporary label merges into the adjacent recurrent endpoint. For L > 0 the merge occurs on the ordinary edge entering the first size-m site in round h. For L = 0 and h > 0 it occurs at the seam entering round h. For h = L = 0 the initial state is already periodic. Every visit to the first size-m site before the cutoff gives a distinct nonperiodic rank, and the r core ranks are periodic under two rounds. The acceptance theorem applied at this common alphabet size yields the exact global hitting time. The odd reorientation theorem allows any prescribed odd pattern by reflection on the same site sizes.
 
 ## References
 
