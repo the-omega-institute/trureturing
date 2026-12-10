@@ -16,33 +16,22 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/OctantG
 
 An orientation of the lifted faces must induce opposite directions on every glued edge. Sheet renaming preserves this condition. Each of the four normalized gluings has a closed chain of edges on one sheet that reverses the orientation of its initial face.
 
-**Theorem 1.2 (The angle at every lifted cone).**
+**Theorem 1.2 (The twelve-corner link at a lifted vertex).**
 
-Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/OctantGeometry.octant_cone_angle`
+Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/OctantGeometry.full_lift_link_cycle`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/OctantGeometry.octant_cone_angle` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-A corner at a filled vertex is specified by a position in its six-edge base link and a sheet. The twelve right angles of those octants sum to six pi.
-
-**Theorem 1.3 (Spherical excess and vertex deficits of the lifted octants).**
-
-Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/OctantGeometry.octant_curvature`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/OctantGeometry.octant_curvature` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/OctantGeometry.full_lift_link_cycle` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-The sixteen faces each contribute spherical excess pi over two. The four filled vertices each contribute deficit minus four pi. Their sum is minus eight pi, twice pi times the alternating count of cells.
+At each simply branched vertex the twelve pairs of a base corner and a sheet form one cycle. The equivalence with integers modulo twelve sends zero to the first corner of the first sheet and addition by one to the next glued corner. The first six moves return to the starting base corner and exchange sheets. A second turn closes the lifted link.
+
+For right-angled unit spherical octants, these twelve corners give cone angle six pi. The sixteen faces each contribute spherical excess pi over two and the four cone points each contribute deficit minus four pi. The total is minus eight pi, twice pi times the alternating count of cells.
 
 ## References
 
-- Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/OctantGeometry.octant_cone_angle`
-- Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/OctantGeometry.octant_curvature`
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/OctantGeometry.full_lift_link_cycle`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/OctantGeometry.simply_branched_nonorientable`
 - Dependency: [D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/CellGluing](CellGluing.md)
