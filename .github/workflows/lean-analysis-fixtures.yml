@@ -1,4 +1,4 @@
-name: Measure the inputs read by ScriptTests on both ARM hosts
+name: Verify the detached ScriptTests reader on both ARM hosts
 on: workflow_dispatch
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
         with:
           path: tools-source
           repository: the-omega-institute/trureturing-tools
-          ref: 4d1489f254c739be402aecdbcc215c9f90a606c1
+          ref: a8ae9c45d2c5b4ee5c0ed081120bd2531fe16d78
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
