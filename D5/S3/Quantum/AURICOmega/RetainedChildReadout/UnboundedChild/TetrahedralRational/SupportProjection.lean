@@ -434,17 +434,6 @@ namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.Tetrahedr
 section
 variable {R : Type*} [Ring R]
 
-private theorem compression_linear_relation (Y P Q D₁ D₂ : R)
-    (inverseLeft : Q*Y = P) (inverseRight : Y*Q = P)
-    (relation : Y*D₁*Y = Y*D₂*Y) :
-    P*D₁*P = P*D₂*P := by
-  calc
-    _ = (Q*Y)*D₁*(Y*Q) := by rw [inverseLeft, inverseRight]
-    _ = Q*(Y*D₁*Y)*Q := by noncomm_ring
-    _ = Q*(Y*D₂*Y)*Q := by rw [relation]
-    _ = (Q*Y)*D₂*(Y*Q) := by noncomm_ring
-    _ = _ := by rw [inverseLeft, inverseRight]
-
 private theorem compression_commutes (Y P Q D : R)
     (supportedLeft : P*Y = Y) (supportedRight : Y*P = Y)
     (inverseLeft : Q*Y = P) (inverseRight : Y*Q = P)

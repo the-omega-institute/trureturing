@@ -130,19 +130,6 @@ theorem realOnSupport_commutes (P M N : Matrix ι ι ℚ)
   change realEnd M (realEnd N x) = realEnd N (realEnd M x)
   rw [← end_mul_apply, ← end_mul_apply, commutes.eq]
 
-private theorem realOnSupport_square_sum (P U V W : Matrix ι ι ℚ)
-    (pp : P*P = P) (pu : P*U = U) (pv : P*V = V) (pw : P*W = W)
-    (squares : U^2 + V^2 + W^2 = P) :
-    (realOnSupport P U pu)^2 + (realOnSupport P V pv)^2 + (realOnSupport P W pw)^2 = 1 := by
-  rw [← realOnSupport_proj P pp]
-  apply LinearMap.ext
-  intro x
-  apply Subtype.ext
-  change realEnd U (realEnd U x) + realEnd V (realEnd V x) + realEnd W (realEnd W x) =
-    realEnd P x
-  rw [← end_mul_apply, ← end_mul_apply, ← end_mul_apply, ← end_add_apply, ← end_add_apply]
-  exact congrArg (fun X => realEnd X (x : EuclideanSpace ℝ ι)) (by simpa only [pow_two] using squares)
-
 end D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
 
 end
@@ -338,13 +325,6 @@ section
 
 namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
 
-private theorem rational_cross_row_obstruction (x y t : ℚ) (ht : t ≠ 0) :
-    x^2 + y^2 ≠ t^2/3 := by
-  intro equality
-  apply D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.rational_norm_cannot_be_one_third (x/t) (y/t)
-  field_simp
-  linarith
-
 /-- The squared Frobenius norm of a singular two-by-two rational matrix
 is the squared norm of a two-dimensional rational vector. -/
 private theorem singular_two_matrix_norm (A : Matrix (Fin 2) (Fin 2) ℚ) (h : A.det = 0) :
@@ -445,17 +425,6 @@ theorem axis_square_compression (P A B : QSquare ι)
   calc
     _ = (A*A)*B*A + A*B*(A*A) - (A*A)*A - A*B*A + (A*P)*A := by noncomm_ring
     _ = _ := by rw [aa,ap,aa]; abel
-
-/-- Complementary projectors have orthogonal ranges. -/
-private theorem complementary_axis_zero (P A B : QSquare ι)
-    (aa : A^2 = A) (ap : A*P = A) (zero : A+B-P = 0) :
-    A*B = 0 := by
-  have e : B = P-A := by
-    have sum := sub_eq_zero.mp zero
-    calc
-      B = (A+B)-A := by abel
-      _ = _ := by rw [sum]
-  rw [e,mul_sub,ap,← pow_two,aa,sub_self]
 
 end D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild.TetrahedralRational
 
