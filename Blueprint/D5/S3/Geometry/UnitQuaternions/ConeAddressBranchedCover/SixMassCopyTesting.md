@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMass
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassCopyTesting.reject_pos` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Artur K. Ekert, Carolina Moura Alves, Daniel K. L. Oi, Michał Horodecki, Paweł Horodecki, Leong Chuan Kwek (2002). *Direct Estimations of Linear and Nonlinear Functionals of a Quantum State*. DOI: [10.1103/PhysRevLett.88.217901](https://doi.org/10.1103/PhysRevLett.88.217901). URL: <https://arxiv.org/abs/quant-ph/0203016>.
 
 *Commentary.*
 
@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMass
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassCopyTesting.accept_pos` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Artur K. Ekert, Carolina Moura Alves, Daniel K. L. Oi, Michał Horodecki, Paweł Horodecki, Leong Chuan Kwek (2002). *Direct Estimations of Linear and Nonlinear Functionals of a Quantum State*. DOI: [10.1103/PhysRevLett.88.217901](https://doi.org/10.1103/PhysRevLett.88.217901). URL: <https://arxiv.org/abs/quant-ph/0203016>.
 
 *Commentary.*
 
@@ -34,7 +34,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMass
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassCopyTesting.reject_probability` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Artur K. Ekert, Carolina Moura Alves, Daniel K. L. Oi, Michał Horodecki, Paweł Horodecki, Leong Chuan Kwek (2002). *Direct Estimations of Linear and Nonlinear Functionals of a Quantum State*. DOI: [10.1103/PhysRevLett.88.217901](https://doi.org/10.1103/PhysRevLett.88.217901). URL: <https://arxiv.org/abs/quant-ph/0203016>.
 
 *Commentary.*
 
@@ -74,7 +74,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMass
 
 *Commentary.*
 
-At a density, the sum of all signed contrasts is positive. Dividing each class contrast by this sum gives its normalized readout.
+For a nonzero Hermitian input, the raw contrast in each class equals its squared-entry weight. Their sum is the positive purity. Normalizing the contrasts recovers all six readings.
 
 **Theorem 1.7 (A swap-test upper bound on the number of copies).**
 
@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMass
 
 *Commentary.*
 
-Testing independent pairs never rejects the exact null. On the spectral alternative it accepts with probability at most xi as soon as the number of pairs is at least twice the logarithm of one over xi divided by eta.
+The tensor product of the symmetric swap effects gives a binary measurement on two copies per pair. Its acceptance probability factors exactly and equals one on the null, including with zero pairs. On the spectral alternative the acceptance is at most (1 − eta/2) to the power of the number of pairs. The exponential relaxation gives the stated confidence threshold.
 
 **Theorem 1.8 (A copy lower bound for every collective measurement).**
 
@@ -98,7 +98,7 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMass
 
 *Commentary.*
 
-For every admissible eta and xi there is a physical mixed alternative, obtained from the pure null and an orthogonal projector, such that every admissible collective effect needs at least the logarithm of one over xi divided by four eta copies.
+For every positive eta at most one half, one mixture of the pure null and an orthogonal projector works against every collective effect. Its acceptance is bounded below by the all-null contribution. When both errors are at most xi, for xi strictly between zero and one half, the finite-copy inequality yields the logarithmic bound. The simpler bound applies up to xi equal to one quarter.
 
 ## References
 

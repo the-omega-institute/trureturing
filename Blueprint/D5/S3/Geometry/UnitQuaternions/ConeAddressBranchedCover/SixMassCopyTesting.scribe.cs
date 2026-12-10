@@ -9,6 +9,9 @@ internal sealed class SixMassCopyTestingDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/LinearAlgebra/omegainstitute2026sixreadingcopytesting");
 
+    private static readonly LibraryNoteRef SwapSource =
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/ekert2002directestimation");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Copy testing for the six readouts",
         H("Copy testing for the six readouts"),
@@ -18,7 +21,7 @@ internal sealed class SixMassCopyTestingDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + ".reject_pos"),
                 H("Positivity of the antisymmetric outcome"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromLiterature(SwapSource),
                 Blocks(Paragraph(Text("The two-copy antisymmetric projector is a positive rejection effect."))),
                 DescribeRole.Theorem),
             Describe.Lean(
@@ -26,7 +29,7 @@ internal sealed class SixMassCopyTestingDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + ".accept_pos"),
                 H("Positivity of the complementary outcome"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromLiterature(SwapSource),
                 Blocks(Paragraph(Text("The complement of the antisymmetric projector is a positive acceptance effect."))),
                 DescribeRole.Theorem),
             Describe.Lean(
@@ -34,7 +37,7 @@ internal sealed class SixMassCopyTestingDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + ".reject_probability"),
                 H("Exact swap rejection probability"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromLiterature(SwapSource),
                 Blocks(Paragraph(Text("For a trace-one matrix, the real Born weight of the antisymmetric effect is one half of one minus its purity."))),
                 DescribeRole.Theorem),
             Describe.Lean(
@@ -59,7 +62,7 @@ internal sealed class SixMassCopyTestingDocument : IScribeDocumentDefinition
                 H("Reconstructing the six normalized readings"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("At a density, the sum of all signed contrasts is positive. Dividing each class contrast by this sum gives its normalized readout."))),
+                Blocks(Paragraph(Text("For a nonzero Hermitian input, the raw contrast in each class equals its squared-entry weight. Their sum is the positive purity. Normalizing the contrasts recovers all six readings."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("six-readings-copy-upper"),
@@ -67,7 +70,7 @@ internal sealed class SixMassCopyTestingDocument : IScribeDocumentDefinition
                 H("A swap-test upper bound on the number of copies"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("Testing independent pairs never rejects the exact null. On the spectral alternative it accepts with probability at most xi as soon as the number of pairs is at least twice the logarithm of one over xi divided by eta."))),
+                Blocks(Paragraph(Text("The tensor product of the symmetric swap effects gives a binary measurement on two copies per pair. Its acceptance probability factors exactly and equals one on the null, including with zero pairs. On the spectral alternative the acceptance is at most (1 − eta/2) to the power of the number of pairs. The exponential relaxation gives the stated confidence threshold."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("six-readings-collective-copy-lower"),
@@ -75,6 +78,6 @@ internal sealed class SixMassCopyTestingDocument : IScribeDocumentDefinition
                 H("A copy lower bound for every collective measurement"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("For every admissible eta and xi there is a physical mixed alternative, obtained from the pure null and an orthogonal projector, such that every admissible collective effect needs at least the logarithm of one over xi divided by four eta copies."))),
+                Blocks(Paragraph(Text("For every positive eta at most one half, one mixture of the pure null and an orthogonal projector works against every collective effect. Its acceptance is bounded below by the all-null contribution. When both errors are at most xi, for xi strictly between zero and one half, the finite-copy inequality yields the logarithmic bound. The simpler bound applies up to xi equal to one quarter."))),
                 DescribeRole.Theorem))));
 }

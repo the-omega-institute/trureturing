@@ -249,18 +249,30 @@ private theorem signed_class_probability_difference (ρ : StateMatrix) (hermitia
   · simp [h]
 
 
-/-- Normalizing the signed class contrasts recovers the six address readouts of a density. -/
-theorem signed_class_recovers_readout (ρ : StateMatrix) (pos : ρ.PosSemidef)
-    (traceOne : ρ.trace = 1) (k : Slot) :
-    let contrast : Slot → ℝ := fun j =>
-      (signedClassEffect j true * (ρ ⊗ₖ ρ)).trace.re -
-        (signedClassEffect j false * (ρ ⊗ₖ ρ)).trace.re
-    0 < ∑ j, contrast j ∧ addressMass ρ k = contrast k / (∑ j, contrast j) := by
+/-- The class contrasts are squared-entry weights and sum to the purity.
+Normalizing them recovers the six address readouts. -/
+theorem signed_class_recovers_readout (ρ : StateMatrix) (herm : ρ.IsHermitian)
+    (nonzero : ρ ≠ 0) :
+    let contrast : Slot → ℝ := fun k =>
+      (signedClassEffect k true * (ρ ⊗ₖ ρ)).trace.re -
+        (signedClassEffect k false * (ρ ⊗ₖ ρ)).trace.re
+    (∀ k, contrast k = combine (rawWeight ρ) k) ∧
+    (∑ k, contrast k) = (ρ*ρ).trace.re ∧
+    0 < (∑ k, contrast k) ∧
+    ∀ k, addressMass ρ k = contrast k / (∑ j, contrast j) := by
   dsimp only
-  simp only [signed_class_probability_difference ρ pos.isHermitian, combine_total]
-  refine ⟨denominator_positive ρ ?_, rfl⟩
-  intro zero
-  simp [zero] at traceOne
+  have tracePurity : denominator ρ = (ρ*ρ).trace.re := by
+    change (∑ c : Address × Address, rawWeight ρ c) = (ρ*ρ).trace.re
+    rw [Fintype.sum_prod_type]
+    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Complex.re_sum]
+    apply Finset.sum_congr rfl
+    intro i hi
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [← herm.apply j i]
+    simp [rawWeight, Complex.mul_re, Complex.normSq_apply]
+  simp only [signed_class_probability_difference ρ herm, combine_total]
+  exact ⟨fun _ => trivial, tracePurity, denominator_positive ρ nonzero, fun _ => rfl⟩
 
 omit [Fintype I] in
 private theorem tensor_zero (ρ : Matrix I I ℂ) : copyState 0 ρ = 1 := by
@@ -285,6 +297,93 @@ private theorem tensor_pos (ρ : Matrix I I ℂ) (positive : ρ.PosSemidef) (n :
   | succ n ih =>
       rw [tensor_succ]
       exact (ih.kronecker positive).submatrix _
+
+private def pairSlots (n : ℕ) : Fin n × Fin 2 ≃ Fin (2*n) :=
+  finProdFinEquiv.trans (finCongr (Nat.mul_comm n 2))
+
+private def pairCoordinates (n : ℕ) : (Fin (2*n) → I) ≃ (Fin n → I × I) :=
+  ((Equiv.arrowCongr (pairSlots n).symm (Equiv.refl I)).trans
+    (Equiv.curry (Fin n) (Fin 2) I)).trans (Equiv.piCongrRight fun _ => finTwoArrowEquiv I)
+
+omit [Fintype I] [DecidableEq I] in
+private theorem grouped_copy_state (ρ : Matrix I I ℂ) (n : ℕ) :
+    (copyState n (ρ ⊗ₖ ρ)).submatrix (pairCoordinates n) (pairCoordinates n) =
+      copyState (2*n) ρ := by
+  ext x y
+  change (∏ k : Fin n, ρ (x (pairSlots n (k, 0))) (y (pairSlots n (k, 0))) *
+    ρ (x (pairSlots n (k, 1))) (y (pairSlots n (k, 1)))) =
+      ∏ k : Fin (2*n), ρ (x k) (y k)
+  rw [← (pairSlots n).prod_comp (fun k => ρ (x k) (y k)), Fintype.prod_prod_type]
+  simp only [Fin.prod_univ_two]
+
+private theorem trace_submatrix_equiv {α β : Type} [Fintype α] [Fintype β]
+    (e : α ≃ β) (M : Matrix β β ℂ) : (M.submatrix e e).trace = M.trace :=
+  e.sum_comp (fun i => M i i)
+
+private theorem tensor_pairing (A B : Matrix I I ℂ) (n : ℕ) :
+    (copyState n A * copyState n B).trace = (A*B).trace ^ n := by
+  induction n with
+  | zero => simp [tensor_zero, Matrix.trace]
+  | succ n ih =>
+    rw [tensor_succ, tensor_succ, Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul]
+    rw [trace_submatrix_equiv, Matrix.trace_kronecker, ih, pow_succ]
+
+private theorem tensor_projector (A : Matrix I I ℂ) (hA : A*A=A) (n : ℕ) :
+    copyState n A * copyState n A = copyState n A := by
+  induction n with
+  | zero => simp [tensor_zero]
+  | succ n ih =>
+    rw [tensor_succ, Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, ih, hA]
+
+private theorem accept_projector :
+    ((1 : Matrix (I × I) (I × I) ℂ) - rejectEffect) * (1 - rejectEffect) =
+      1 - rejectEffect := by
+  rw [Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub]
+  simp [reject_sq]
+
+/-- Accept exactly when all disjoint swap tests return their symmetric outcome. -/
+noncomputable def allPairsAccept (n : ℕ) :
+    Matrix (Fin (2*n) → I) (Fin (2*n) → I) ℂ :=
+  (copyState n (1 - rejectEffect)).submatrix (pairCoordinates n) (pairCoordinates n)
+
+private theorem allPairsAccept_projector (n : ℕ) :
+    allPairsAccept (I:=I) n * allPairsAccept n = allPairsAccept n := by
+  simp only [allPairsAccept, Matrix.submatrix_mul_equiv, tensor_projector _ accept_projector]
+
+private theorem allPairsAccept_positive (n : ℕ) : (allPairsAccept (I:=I) n).PosSemidef :=
+  (tensor_pos _ accept_pos n).submatrix _
+
+private theorem allPairsReject_positive (n : ℕ) : (1 - allPairsAccept (I:=I) n).PosSemidef := by
+  let E := allPairsAccept (I:=I) n
+  have h := Matrix.posSemidef_conjTranspose_mul_self (1-E)
+  rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
+    show Eᴴ = E from (allPairsAccept_positive n).isHermitian.eq, Matrix.sub_mul, Matrix.mul_sub,
+    Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, show E*E=E from allPairsAccept_projector n,
+    sub_self, sub_zero, Matrix.one_mul] at h
+  exact h
+
+private theorem allPairsAccept_probability (ρ : Matrix I I ℂ) (hermitian : ρ.IsHermitian) (tr : ρ.trace = 1) (n : ℕ) :
+    (allPairsAccept n * copyState (2*n) ρ).trace.re =
+      (1 - (rejectEffect * (ρ ⊗ₖ ρ)).trace.re)^n := by
+  rw [← grouped_copy_state ρ n, allPairsAccept, Matrix.submatrix_mul_equiv]
+  rw [trace_submatrix_equiv, tensor_pairing, Matrix.sub_mul, Matrix.one_mul, Matrix.trace_sub,
+    Matrix.trace_kronecker, tr, one_mul]
+  let z := (rejectEffect * (ρ ⊗ₖ ρ)).trace
+  change (((1 : ℂ) - z)^n).re = (1 - z.re)^n
+  have fixed : star z = z := by
+    unfold z
+    rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, reject_star,
+      Matrix.conjTranspose_kronecker, hermitian.eq, Matrix.trace_mul_comm]
+  have imagZero : z.im = 0 := by
+    have h := congrArg Complex.im fixed
+    change -z.im = z.im at h
+    linarith
+  have exactReal : (z.re : ℂ) = z := by
+    apply Complex.ext
+    · rfl
+    · simp [imagZero]
+  conv_lhs => rw [← exactReal]
+  rw [← Complex.ofReal_one, ← Complex.ofReal_sub, ← Complex.ofReal_pow, Complex.ofReal_re]
 
 private theorem tensor_mono (ρ σ : Matrix I I ℂ) (rpos : ρ.PosSemidef) (spos : σ.PosSemidef)
     (order : (ρ-σ).PosSemidef) (n : ℕ) :
@@ -504,50 +603,84 @@ private theorem orthogonal_pure_state (P : StateMatrix) (pos : P.PosSemidef)
     rw [Matrix.mul_vecMulVec, eigenLaw i, zero, Complex.ofReal_zero, zero_smul]
     simp
 
-/-- One physical alternative at each impurity eta forces the copy lower
-bound for arbitrary joint acceptance effects. -/
-theorem six_readings_collective_copy_lower (η ξ : ℝ)
-    (etaPositive : 0 < η) (etaSmall : η ≤ 1/2)
-    (errorPositive : 0 < ξ) (errorSmall : ξ ≤ 1/4) :
-    ∃ P : StateMatrix, P.PosSemidef ∧ P.trace = 1 ∧ (∀ k, addressMass P k = reference k) ∧
-      ∃ A : StateMatrix, ∃ pos : A.PosSemidef, A.trace = 1 ∧
+/-- The same physical alternative works against every collective acceptance effect.
+The all-null component gives the exact finite-copy lower bound on acceptance. -/
+theorem six_readings_collective_copy_lower (η : ℝ) (etaPositive : 0 < η)
+    (etaSmall : η ≤ 1/2) :
+    ∃ P Q : StateMatrix, P.PosSemidef ∧ Q.PosSemidef ∧
+      P.trace = 1 ∧ Q.trace = 1 ∧ P*P=P ∧ Q*Q=Q ∧ P*Q=0 ∧
+      (∀ k, addressMass P k = reference k) ∧
+      let A := (1-η) • P + η • Q
+      ∃ pos : A.PosSemidef, A.trace = 1 ∧
         (∀ i, pos.isHermitian.eigenvalues i ≤ 1-η) ∧
         ∀ (n : ℕ) (accept : Matrix (Fin n → Address) (Fin n → Address) ℂ),
-          accept.PosSemidef → 1-ξ ≤ (accept*copyState n P).trace.re →
-          (accept*copyState n A).trace.re ≤ ξ → Real.log (1/ξ)/(4*η) ≤ n := by
+          accept.PosSemidef →
+          ((1-η)^n * (accept*copyState n P).trace.re ≤ (accept*copyState n A).trace.re) ∧
+          ∀ ξ : ℝ, 0 < ξ → ξ < 1/2 →
+            1-ξ ≤ (accept*copyState n P).trace.re →
+            (accept*copyState n A).trace.re ≤ ξ →
+            (1-η)^n*(1-ξ) ≤ ξ ∧ Real.log ((1-ξ)/ξ) / (-Real.log (1-η)) ≤ n ∧
+            (ξ ≤ 1/4 → Real.log (1/ξ)/(4*η) ≤ n) := by
   obtain ⟨P,ppos,ptr,pidem,target⟩ := exact_readings_null_exists
   obtain ⟨Q,qpos,qtr,qidem,orthogonal⟩ := orthogonal_pure_state P ppos ptr pidem
   let A := (1-η) • P + η • Q
   obtain ⟨pos,tr,cap⟩ := orthogonal_mixture_alternative P Q ppos qpos ptr qtr
     pidem qidem orthogonal η etaPositive.le etaSmall
-  refine ⟨P,ppos,ptr,target,A,pos,tr,cap,?_⟩
-  intro n accept positive trueAccept falseAccept
+  refine ⟨P,Q,ppos,qpos,ptr,qtr,pidem,qidem,orthogonal,target,pos,tr,cap,?_⟩
+  intro n accept positive
+  have retain : 0 < 1-η := by linarith
   have etaUnit : η ∈ Set.Icc (0:ℝ) 1 := ⟨etaPositive.le,by linarith⟩
   have test := collective_acceptance_lower P Q ppos qpos η etaUnit n accept positive
-  have errors := (mul_le_mul_of_nonneg_left trueAccept (pow_nonneg (sub_nonneg.mpr etaUnit.2) n)).trans
+  refine ⟨test,?_⟩
+  intro ξ errorPositive errorSmall trueAccept falseAccept
+  have errors := (mul_le_mul_of_nonneg_left trueAccept (pow_nonneg retain.le n)).trans
     (test.trans falseAccept)
-  exact copy_count_from_all_null η ξ etaPositive etaSmall errorPositive errorSmall n errors
+  refine ⟨errors, ?_, fun h => copy_count_from_all_null η ξ etaPositive etaSmall errorPositive h n errors⟩
+  have acceptBound : 0 < 1-ξ := by linarith
+  have logError := Real.log_le_log (mul_pos (pow_pos retain _) acceptBound) errors
+  rw [Real.log_mul (pow_ne_zero _ retain.ne') acceptBound.ne', Real.log_pow] at logError
+  have den : 0 < -Real.log (1-η) := neg_pos.mpr (Real.log_neg retain (by linarith))
+  apply (div_le_iff₀ den).2
+  rw [Real.log_div acceptBound.ne' errorPositive.ne']
+  linarith
 
-/-- Testing independent pairs with the antisymmetric effect gives zero false rejection
-at the reference readings and acceptance at most xi under the spectral impurity promise. -/
-theorem six_readings_copy_upper (η ξ : ℝ) (hη : 0 < η) (hξ : 0 < ξ) (n : ℕ)
-    (enough : 2 * Real.log (1 / ξ) / η ≤ n) :
-    (∀ ρ : StateMatrix, ρ.PosSemidef → ρ.trace = 1 →
-      (∀ k, addressMass ρ k = reference k) →
-      (1 - (rejectEffect * (ρ ⊗ₖ ρ)).trace.re)^n = 1) ∧
+/-- A physical test on (2n) copies accepts the exact null and controls both
+the finite mixed-state acceptance and its exponential bound. -/
+theorem six_readings_copy_upper (n : ℕ) :
+    let E := allPairsAccept (I:=Address) n
+    E.PosSemidef ∧ (1-E).PosSemidef ∧
     (∀ ρ : StateMatrix, ∀ pos : ρ.PosSemidef, ρ.trace = 1 →
-      (∀ i, pos.isHermitian.eigenvalues i ≤ 1 - η) →
-      (1 - (rejectEffect * (ρ ⊗ₖ ρ)).trace.re)^n ≤ ξ) := by
-  constructor
-  · intro ρ pos tr canonical
-    rw [exact_readings_zero_rejection ρ pos tr canonical, sub_zero, one_pow]
-  · intro ρ pos tr cap
-    refine (pair_test_acceptance ρ pos tr η cap n).trans ?_
-    have large : 2 * Real.log (1 / ξ) ≤ (n : ℝ) * η := (div_le_iff₀ hη).1 enough
-    calc
-      _ ≤ Real.exp (Real.log ξ) := by
-        rw [Real.exp_le_exp, one_div, Real.log_inv] at *
-        linarith
-      _ = ξ := Real.exp_log hξ
+      (E*copyState (2*n) ρ).trace.re = (1-(rejectEffect*(ρ ⊗ₖ ρ)).trace.re)^n ∧
+      ((∀ k, addressMass ρ k = reference k) → (E*copyState (2*n) ρ).trace.re = 1) ∧
+      ∀ η : ℝ, (∀ i, pos.isHermitian.eigenvalues i ≤ 1-η) →
+        (E*copyState (2*n) ρ).trace.re ≤ (1-η/2)^n ∧
+        (E*copyState (2*n) ρ).trace.re ≤ Real.exp (-(n:ℝ)*η/2) ∧
+        ∀ ξ : ℝ, 0 < η → 0 < ξ → 2*Real.log (1/ξ)/η ≤ n →
+          (E*copyState (2*n) ρ).trace.re ≤ ξ) := by
+  refine ⟨allPairsAccept_positive n, allPairsReject_positive n, ?_⟩
+  intro ρ pos tr
+  have prob := allPairsAccept_probability ρ pos.isHermitian tr n
+  refine ⟨prob, ?_, ?_⟩
+  · intro canonical
+    rw [prob, exact_readings_zero_rejection ρ pos tr canonical, sub_zero, one_pow]
+  · intro η cap
+    have expBound := pair_test_acceptance ρ pos tr η cap n
+    rw [prob]
+    refine ⟨?_, expBound, ?_⟩
+    · have purityNonnegative : 0 ≤ (ρ*ρ).trace.re := by
+        have h := Matrix.posSemidef_conjTranspose_mul_self ρ
+        rw [pos.isHermitian.eq] at h
+        exact (Complex.nonneg_iff.mp h.trace_nonneg).1
+      have purityCap := purity_le_eigenvalue_cap ρ pos tr (1-η) cap
+      rw [reject_probability ρ tr]
+      exact pow_le_pow_left₀ (by linarith) (by linarith) n
+    · intro ξ etaPositive errorPositive enough
+      have large : 2 * Real.log (1 / ξ) ≤ (n : ℝ) * η := (div_le_iff₀ etaPositive).1 enough
+      calc
+        _ ≤ Real.exp (-(n:ℝ)*η/2) := expBound
+        _ ≤ Real.exp (Real.log ξ) := by
+          rw [Real.exp_le_exp, one_div, Real.log_inv] at *
+          linarith
+        _ = ξ := Real.exp_log errorPositive
 
 end D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassCopyTesting
