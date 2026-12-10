@@ -32,18 +32,22 @@ theorem balanced (a b : I → Solution f) : Balanced f (difference a b) := by
     ext i
     simp [difference,Finset.sum_apply,Finset.sum_sub_distrib,col]
 
+theorem exponent_mem_of_rows [Fintype V] (e : V → Axis → T →₀ ℕ) (a b : I → Solution f) (x : T)
+    (U : Submodule ℚ (I → ℚ)) (rows : ∀ v c, difference a b v c ∈ U) :
+    (fun i => (∑ v, (e v ((a i).val v) x : ℚ)) - ∑ v, (e v ((b i).val v) x : ℚ)) ∈ U := by
+  classical
+  have member : (∑ v, ∑ c : Axis, (e v c x : ℚ) • difference a b v c) ∈ U :=
+    U.sum_mem (fun v _ => U.sum_mem (fun c _ => U.smul_mem _ (rows v c)))
+  convert member using 1
+  ext i
+  simp [difference,flag,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,mul_sub,Finset.sum_sub_distrib,mul_ite]
+
 theorem exponent_mem [Fintype V] {k : V → ℕ} (sectors : Sectors f k) (seed : F)
     (connected : ∀ t, Relation.ReflTransGen (Meet f) seed t)
     (e : V → Axis → T →₀ ℕ) (a b : I → Solution f) (x : T) :
     (fun i => (∑ v, (e v ((a i).val v) x : ℚ)) - ∑ v, (e v ((b i).val v) x : ℚ)) ∈
-      Submodule.span ℚ (Set.range (generators sectors seed (difference a b))) := by
-  classical
-  let U := Submodule.span ℚ (Set.range (generators sectors seed (difference a b)))
-  have member : (∑ v, ∑ c : Axis, (e v c x : ℚ) • difference a b v c) ∈ U :=
-    U.sum_mem (fun v _ => U.sum_mem (fun c _ => U.smul_mem _ (spans sectors seed connected _ (balanced a b) v c)))
-  convert member using 1
-  ext i
-  simp [difference,flag,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,mul_sub,Finset.sum_sub_distrib,mul_ite]
+      Submodule.span ℚ (Set.range (generators sectors seed (difference a b))) :=
+  exponent_mem_of_rows e a b x _ (spans sectors seed connected _ (balanced a b))
 
 abbrev Cell (n : ℕ) := Fin n × Fin n
 def liftCell {n : ℕ} (p : Cell n) : Cell (n+1) := (p.1.castSucc,p.2.castSucc)
@@ -74,22 +78,24 @@ private theorem witness [Fintype V] [Fintype F] {n : ℕ}
   obtain ⟨a,_,ha⟩ := mem_image.mp (support_image f e q hit)
   exact ⟨a,ha⟩
 
-theorem permanent_rank [Fintype V] [Fintype F] {k : V → ℕ} (sectors : Sectors f k) (seed : F)
-    (connected : ∀ t, Relation.ReflTransGen (Meet f) seed t) {n : ℕ}
+theorem rank_of_generators [Fintype V] [Fintype F] {K : Type} [Fintype K] {n : ℕ}
     (e : V → Axis → Cell (n+1) →₀ ℕ) (q : V → Axis → ℚ)
-    (eq : weightSum f e q = Statement.perm ℚ (n+1)) : n^2 ≤ 4+2*(∑ v, k v) := by
+    (eq : weightSum f e q = Statement.perm ℚ (n+1))
+    (generate : ∀ a b : Cell n → Solution f, ∃ g : K → Cell n → ℚ,
+      ∀ v t, difference a b v t ∈ Submodule.span ℚ (Set.range g)) : n^2 ≤ Fintype.card K := by
   classical
   choose take htake using witness e q eq
   let a := fun p : Cell n => take (chosen p)
   let b := fun p : Cell n => take (switched p)
-  let U := Submodule.span ℚ (Set.range (generators sectors seed (difference a b)))
+  obtain ⟨g,rows⟩ := generate a b
+  let U := Submodule.span ℚ (Set.range g)
   let unit (t p : Cell n) : ℚ := if p=t then 1 else 0
   have eval (π : Perm (Fin (n+1))) (x : Cell (n+1)) :
       (∑ v, (e v ((take π).val v) x : ℚ)) = matching π x := by
     exact_mod_cast (show ∑ v, e v ((take π).val v) x = matching π x by
       simpa only [Finsupp.finsetSum_apply] using congrArg (fun m => m x) (htake π))
   have inU (t : Cell n) : unit t ∈ U := by
-    have h := exponent_mem sectors seed connected e a b (liftCell t)
+    have h := exponent_mem_of_rows e a b (liftCell t) U rows
     simpa only [a,b,eval,rectangle,unit] using h
   have full : U = ⊤ := by
     apply top_unique
@@ -100,6 +106,15 @@ theorem permanent_rank [Fintype V] [Fintype F] {k : V → ℕ} (sectors : Sector
     rw [expand]
     exact U.sum_mem (fun t _ => U.smul_mem _ (inU t))
   have le := finrank_le_of_span_eq_top full
-  simpa [Module.finrank_pi,budget,Cell,pow_two,Nat.mul_comm] using le
+  simpa [Module.finrank_pi,Cell,pow_two] using le
+
+theorem permanent_rank [Fintype V] [Fintype F] {k : V → ℕ} (sectors : Sectors f k) (seed : F)
+    (connected : ∀ t, Relation.ReflTransGen (Meet f) seed t) {n : ℕ}
+    (e : V → Axis → Cell (n+1) →₀ ℕ) (q : V → Axis → ℚ)
+    (eq : weightSum f e q = Statement.perm ℚ (n+1)) : n^2 ≤ 4+2*(∑ v, k v) := by
+  rw [←budget k]
+  apply rank_of_generators e q eq
+  intro a b
+  exact ⟨_,spans sectors seed connected _ (balanced a b)⟩
 
 end D5.S3.Geometry.AngularReadouts.KleinOctantSATAxisPermanentRank
