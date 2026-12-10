@@ -13,7 +13,7 @@ open Set LeanInformationAudit
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
   (physicalDepth transformedCost)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedOuterResidual
-  (weighted_outer_residual weighted_trial_gradient_certificate)
+  (weighted_outer_residual)
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedOuterResidual
@@ -81,85 +81,6 @@ def outerResidualAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
   catalog := Lean.Name.anonymous
   localNames := false
   realization := .source arena ⟨outerResidualFamily⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature actual.readout actual.anchor)
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedOuterResidual
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
-      path := #["body", "value"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-private def trialArena : Arena where
-  signature := signature
-  Law R :=
-    ∀ {α : ℝ},
-    let readCost := R.readout () α
-    ∀ {β γ : ℝ}, 0 ≤ γ → γ < α → 0 < β →
-    let F := fun z => readCost (β, γ, z)
-    ∃ aStar : ℝ, ∃ bStar ∈ Ioo (0 : ℝ) 1,
-      aStar ∈ Ioo 0 bStar ∧
-      IsMinOn (fun a => F (a, bStar)) (Ioo 0 bStar) aStar ∧
-      fderiv ℝ F (aStar, bStar) ((0, 1) : ℝ × ℝ) = 0 ∧
-      ∀ {a b ra rb : ℝ}, b ∈ Ioo 0 1 → a ∈ Ioo 0 b →
-        |fderiv ℝ F (a, b) ((1, 0) : ℝ × ℝ)| ≤ ra →
-        |fderiv ℝ F (a, b) ((0, 1) : ℝ × ℝ)| ≤ rb →
-        |physicalDepth a - physicalDepth aStar| ≤ 64 / (81 * β) * Real.sqrt (ra ^ 2 + rb ^ 2) ∧
-        |physicalDepth b - physicalDepth bStar| ≤ 64 / (81 * β) * Real.sqrt (ra ^ 2 + rb ^ 2)
-
-private theorem trial_zero_rejected : ¬ trialArena.Law zeroReadout := by
-  intro h
-  obtain ⟨aStar, bStar, _, _, _, _, hbound⟩ := h (α := 1) (β := 1) (γ := 0)
-    le_rfl zero_lt_one zero_lt_one
-  have hzero₁ := (hbound (a := 1 / 4) (b := 1 / 2) (ra := 0) (rb := 0)
-    (by norm_num) (by norm_num) (by simp [zeroReadout, realize])
-    (by simp [zeroReadout, realize])).1
-  have hzero₂ := (hbound (a := 1 / 3) (b := 1 / 2) (ra := 0) (rb := 0)
-    (by norm_num) (by norm_num) (by simp [zeroReadout, realize])
-    (by simp [zeroReadout, realize])).1
-  have h₁ : physicalDepth (1 / 4) = physicalDepth aStar := by
-    simpa only [zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero, Real.sqrt_zero, mul_zero,
-      abs_nonpos_iff, sub_eq_zero] using hzero₁
-  have h₂ : physicalDepth (1 / 3) = physicalDepth aStar := by
-    simpa only [zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero, Real.sqrt_zero, mul_zero,
-      abs_nonpos_iff, sub_eq_zero] using hzero₂
-  have hne : physicalDepth (1 / 4) ≠ physicalDepth (1 / 3) := by
-    norm_num [physicalDepth]
-  exact hne (h₁.trans h₂.symm)
-
-def trialGradientFamily :
-    Registration trialArena (type_of% @weighted_trial_gradient_certificate) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@weighted_trial_gradient_certificate, zeroReadout, trial_zero_rejected⟩
-  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity trialArena.Law actual
-    zeroReadout trial_zero_rejected
-  dependence := dependence
-
-set_option linter.style.longLine false in
-def trialGradientAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@weighted_trial_gradient_certificate) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedOuterResidual.weighted_trial_gradient_certificate.audit
-  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.WeightedOuterResidual.trialGradientFamily
-  realizationSource := none
-  generated := false
-  arena := .source ⟨trialArena⟩
-  objectArena := .source ⟨trialArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source trialArena ⟨trialGradientFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature actual.readout actual.anchor)
