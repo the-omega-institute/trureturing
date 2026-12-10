@@ -1,4 +1,4 @@
-name: Compare contributor worktree allocation with duplicate registrations
+name: Exercise the installed PR preparation artifact packer
 on: workflow_dispatch
 permissions:
   actions: read
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: subject
-          ref: 1c070600a52e4d172545b477d8f1113333c1c3c6
+          ref: 054ed5803a2c8a75a6722ee644ddaba59e24be6f
           fetch-depth: 3
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -30,21 +30,43 @@ jobs:
           cache: false
           env: false
           install: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
-        if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
-        with:
-          global-json-file: subject/global.json
       - uses: actions/setup-python@v6
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
           python-version: '3.13'
-      - name: Compare the ordinary and archive-withdrawn Make fallback on a duplicate registration
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: 9a1740e55c7f8d0419d8049aea47a6e05488db38
+          path: history
+          sparse-checkout: |
+            tools/scripts
+            tools/tests/StrataLint.ScriptTests/Fixtures
+          persist-credentials: false
+      - name: Install the pinned Node and Lean commands
         working-directory: subject
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUSTUP_TOOLCHAIN: '1.100.0'
-          CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
-        run: python3 -B ../controls/.github/fixtures/cache-contract-registrations/allocator-observe.py
+        run: |
+          mise install node@24.23.0
+          case "$(uname -s)/$(uname -m)" in
+            Linux/aarch64) asset=elan-aarch64-unknown-linux-gnu.tar.gz; digest=bcbd317af7c5b6a14c55cbaa601045f4bd2513ec36ae38cc0764bd894e270695 ;;
+            Darwin/arm64) asset=elan-aarch64-apple-darwin.tar.gz; digest=168e74a381e01c4d6d322f04dc72ab08fec416cbfb3aaa7805f209231f61acf6 ;;
+            *) exit 1 ;;
+          esac
+          archive="$RUNNER_TEMP/elan-checkpoint.tar.gz"
+          curl -fsSL "https://github.com/leanprover/elan/releases/download/v4.5.0/$asset" -o "$archive"
+          echo "$digest  $archive" | shasum -a 256 --check
+          mkdir "$RUNNER_TEMP/checkpoint-elan"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/checkpoint-elan"
+          export ELAN_HOME="$RUNNER_TEMP/checkpoint-elan-home"
+          "$RUNNER_TEMP/checkpoint-elan/elan-init" -y --default-toolchain none --no-modify-path
+          export PATH="$ELAN_HOME/bin:$PATH"
+          elan toolchain install leanprover/lean4:v4.33.0
+          ELAN_TOOLCHAIN=leanprover/lean4:v4.33.0 elan which lean > "$RUNNER_TEMP/pack-lean"
+      - name: Exercise the pack-preparation Action and roll back the compiler pin
+        working-directory: subject
+        run: |
+          export QUALIFIED_LEAN="$(cat "$RUNNER_TEMP/pack-lean")"
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/pack-hosted.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
