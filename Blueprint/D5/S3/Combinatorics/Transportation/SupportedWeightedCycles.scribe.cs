@@ -1,0 +1,9 @@
+using static StrataLint.Scribe.DefinitionDsl;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Transportation;
+internal sealed class SupportedWeightedCyclesDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Tables have arbitrary finite row and column carriers and values in a linearly ordered additive commutative group with translation-invariant order. The carriers may be empty and the group may be trivial. Feasibility means nonnegativity, vanishing outside the allowed relation E, and equality of every labeled row and column sum with the reference table.", H("Supported weighted cycles"), Blocks(
+        Paragraph(Text("For a nonzero residual with zero row and column sums, a positive entry in a column forces a negative entry in that column, and a negative entry in a row forces a positive entry in that row. Choose positive columns as a function of active rows and negative rows as a function of active columns. A minimal periodic orbit of their composite has distinct rows. Equal chosen columns would have equal successor rows, so its columns are distinct as well. Opposite strict signs exclude a one-row orbit. Shifting the row index identifies the existing simple cycle geometry: red cells have negative residual and blue cells have positive residual.")),
+        Paragraph(Text("The circulation and conformal-circuit context is classical. Mueller and Regensburger, Theorem 3 in Section 3.1, concerns real subspace cones. Its real-vector scope does not assert an ordered additive group table path. The finite group-valued construction here uses addition, subtraction, finite minima and order; it uses no division, scalar multiplication, density or Archimedean assumption. A fixed-margin path does not decompose an arbitrary contextual family.")))));
+}
