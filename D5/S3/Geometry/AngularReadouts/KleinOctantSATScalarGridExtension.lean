@@ -15,7 +15,7 @@ open KleinOctantSATTwoClauseFixedNodes (fileValue)
 set_option autoImplicit false
 variable {k r : ℕ}
 
-private theorem substitution_degree {σ τ : Type} (p : MvPolynomial σ ℚ) (g : σ → MvPolynomial τ ℚ)
+theorem substitution_degree {σ τ : Type} (p : MvPolynomial σ ℚ) (g : σ → MvPolynomial τ ℚ)
     (i : τ) (hg : ∀ j,(g j).degreeOf i≤1) : (eval₂ C g p).degreeOf i≤p.totalDegree := by
   classical
   rw [eval₂_eq]

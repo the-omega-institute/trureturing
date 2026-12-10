@@ -17,7 +17,7 @@ set_option autoImplicit false
 def family (r : ℕ → ℕ) (p : (k : ℕ) → MvPolynomial (Fin (r k)) ℚ) : Statement.Family ℚ :=
   {vars := fun k => Fin (r k), poly := p}
 
-private theorem large (a : ℕ) : ∀ᶠ k : ℕ in atTop, k^a+a<2^k := by
+theorem eventually_pow_add_lt_two_pow (a : ℕ) : ∀ᶠ k : ℕ in atTop, k^a+a<2^k := by
   have h : ∀ᶠ k : ℕ in atTop, (k : ℝ)^(a+1)/(2:ℝ)^k<1 :=
     (tendsto_pow_const_div_const_pow_of_one_lt (a+1) (by norm_num : (1:ℝ)<2)).eventually
       (gt_mem_nhds (by norm_num : (0:ℝ)<1))
@@ -36,7 +36,7 @@ theorem eventually_many (r : ℕ → ℕ) (t : (k : ℕ) → Fin (r k) → ℚ)
     (reads : ∀ k,ReadsGrid k (2^k) (t k) (p k))
     (degree : ∃ a : ℕ,∀ k,(p k).totalDegree≤k^a+a) : ∀ᶠ k : ℕ in atTop, k+1≤r k := by
   obtain ⟨a,ha⟩ := degree
-  filter_upwards [large a,eventually_ge_atTop 1] with k growth pos
+  filter_upwards [eventually_pow_add_lt_two_pow a,eventually_ge_atTop 1] with k growth pos
   by_contra! few
   have hN : 1<2^k := Nat.one_lt_two_pow_iff.mpr (by omega)
   have lb := KleinOctantSATPolynomialQueryTradeoff.grid_lower pos (by omega : r k≤k) hN (t k) (ht k) (p k) (reads k)
