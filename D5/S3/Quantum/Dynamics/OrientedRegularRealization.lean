@@ -1,9 +1,9 @@
 module
 
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -17,20 +17,20 @@ open scoped BigOperators Matrix
 attribute [local instance 5] Classical.propDecidable
 noncomputable section
 
-private structure IsSigned {V : Type*} (A : Matrix V V ℂ) : Prop where
+public structure IsSigned {V : Type*} (A : Matrix V V ℂ) : Prop where
   skew (v w : V) : A w v = -A v w
   entry (v w : V) : A v w = 0 ∨ A v w = 1 ∨ A v w = -1
 
-private theorem IsSigned.diag {V : Type*} {A : Matrix V V ℂ}
+public theorem IsSigned.diag {V : Type*} {A : Matrix V V ℂ}
     (h : IsSigned A) (v : V) : A v v = 0 := by
   linear_combination (h.skew v v) / 2
 
-private def support {V : Type*} (A : Matrix V V ℂ) (h : IsSigned A) : SimpleGraph V where
+@[expose] public def support {V : Type*} (A : Matrix V V ℂ) (h : IsSigned A) : SimpleGraph V where
   Adj v w := A v w ≠ 0
   symm := ⟨by intro v w hv; simpa [h.skew v w] using hv⟩
   loopless := ⟨by intro v hv; exact hv (h.diag v)⟩
 
-private def degree {V : Type*} [Fintype V] (A : Matrix V V ℂ) (v : V) : ℕ :=
+@[expose] public def degree {V : Type*} [Fintype V] (A : Matrix V V ℂ) (v : V) : ℕ :=
   ∑ w, if A v w = 0 then 0 else 1
 
 private theorem degree_eq_card {V : Type*} [Fintype V] (A : Matrix V V ℂ)
@@ -44,7 +44,7 @@ private theorem degree_eq_card {V : Type*} [Fintype V] (A : Matrix V V ℂ)
   · intro w
     simp [support]
 
-private theorem degree_eq_graph_degree {V : Type*} [Fintype V] (A : Matrix V V ℂ)
+public theorem degree_eq_graph_degree {V : Type*} [Fintype V] (A : Matrix V V ℂ)
     (h : IsSigned A) (v : V) :
     degree A v = (support A h).degree v :=
   (degree_eq_card A h v).trans ((support A h).card_neighborSet_eq_degree v)
@@ -610,7 +610,7 @@ private theorem markedVertex_eq {V : Type*} {M : Set V} {r : ℕ} {v : M}
 
 universe u
 
-private structure RegularLift {V : Type u} [Fintype V] [DecidableEq V]
+public structure RegularLift {V : Type u} [Fintype V] [DecidableEq V]
     (M : Set V) (δ r : ℕ) (A : Matrix V V ℂ) where
   vertex : Type u
   [finiteVertex : Fintype vertex]
@@ -631,7 +631,7 @@ private structure RegularLift {V : Type u} [Fintype V] [DecidableEq V]
 
 /-- Give a connected signed support constant degree, preserving singleton columns at the
 independent marked vertices. Each other original cell has two coordinates of size r. -/
-private theorem regularLift {V : Type u} [Fintype V] [DecidableEq V]
+public theorem regularLift {V : Type u} [Fintype V] [DecidableEq V]
     {M : Set V} {δ r : ℕ} {A : Matrix V V ℂ}
     (hA : IsSigned A) (hc : (support A hA).Connected) (hM : M.Nonempty)
     (indep : ∀ v ∈ M, ∀ w ∈ M, A v w = 0)
