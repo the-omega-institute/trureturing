@@ -1,4 +1,4 @@
-name: Check the issued RepositoryTopology suite across its FILEMAP withdrawal
+name: Check RepositoryFileMap and RepositoryTopology on one withdrawal
 on: workflow_dispatch
 permissions:
   contents: read
