@@ -1,4 +1,4 @@
-name: Verify each research and pin registration on the ten-project checkout
+name: Verify readers on the workflow retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
