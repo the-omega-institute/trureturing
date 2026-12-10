@@ -1,4 +1,4 @@
-name: Check the issued ReportSupervisor suite across its FILEMAP withdrawal
+name: Test issued project suites through independent FILEMAP restoration
 on: workflow_dispatch
 permissions:
   contents: read
@@ -34,6 +34,14 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
+      - name: Install the checkout's pinned Lean toolchain
+        working-directory: subject
+        shell: bash
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - name: Check both original Make entries through rollback and restoration
         working-directory: subject
         env:
