@@ -111,6 +111,15 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                 + "optimized testing divergence, and finite charge mixtures average these "
                 + "tails. The proof extends to the even and gauge-invariant interval algebras.")),
             Paragraph(Text(
+                "The Ising vacuum and spin-primary mixture divergences agree after "
+                + "exchanging the source and alternative at the same source weight on "
+                + "every proper connected interval. Spin-flip averaging preserves both "
+                + "states and reduces the experiment to the neutral Majorana algebra. "
+                + "Folding the two chiral fields gives number covariances related by a "
+                + "half-unit Fourier shift. Composing the shift with particle–hole "
+                + "conjugation exchanges the covariances and preserves the even algebra. "
+                + "The same transformation exchanges the local testing problems.")),
+            Paragraph(Text(
                 "A coherent unitary-tomography batch can retain a quantum register through "
                 + "several prescribed forward-query words. If a subset of words uses q "
                 + "forward queries in total, its contribution to the reference readout "

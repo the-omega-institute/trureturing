@@ -233,3 +233,42 @@ Its charge-one integral recovers the shape-one limit.
 [Lashkari et al., Sections 5.3–5.5](https://arxiv.org/html/2612.02581v1#S5.SS4)
 
 [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1370#issuecomment-7580032107)
+
+## Exact Ising vacuum–spin exchange on a single interval
+
+Section 8 asks whether exchanging the Ising vacuum and spin primary
+preserves the mixture divergence at fixed source weight. In the
+diagonal Ising theory, for every proper connected interval (I) and
+(0<y<1),
+[
+D_I(omega_0Vert yomega_0+(1-y)omega_sigma)
+=
+D_I(omega_sigmaVert yomega_sigma+(1-y)omega_0).
+]
+The same exchange holds for optimal binary tests on (I).
+
+Spin-flip averaging fixes both states, so relative entropy and
+testing can be evaluated on the neutral interval algebra. The Majorana
+fermionization identifies that algebra with the even local CAR in the
+Neveu–Schwarz and Ramond sectors. Reflecting the opposite-moving field
+within the interval and combining the two real fields gives a local
+complex CAR. The NS vacuum occupies negative half-integer labels and
+the selected Ramond ground occupies negative integer labels, with
+the zero-mode choice determining the sign of a half-unit shift (U).
+Their interval number covariances satisfy (C'=U C U^*) and
+(JCJ=1-C), where (J) conjugates the local test functions. The
+particle–hole involution associated with the antiunitary (UJ)
+exchanges (C) and (C') and preserves the even CAR. The two states
+are quasifree, so the covariance exchange determines the swap of
+their expectations. Finite test spaces invariant under (UJ) keep
+the exchange under compression. The swap preserves the mean state
+and thus extends to the locally normal interval algebra.
+
+The pure-pair equality was already given in Eq. (188). The local
+involution extends that equality to the mixed alternatives at every
+source weight. The fermionization and its zero-mode convention follow
+from Section 2.4 of Karch, Tong and Turner and Section 3.2 of Fukusumi,
+Tachikawa and Zheng.
+[Original question](https://arxiv.org/html/2612.02581v1#S8) ·
+[Ising fermionization](https://arxiv.org/html/1902.05550#S2.SS4) ·
+[Ramond zero modes](https://arxiv.org/html/2103.00746#S3.SS2)
