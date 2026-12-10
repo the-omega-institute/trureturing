@@ -37,8 +37,10 @@ private theorem sum_sq_deviations {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (hy : 
 shifted lower energy. A strict deviation on that set gives strict inequality. -/
 theorem low_energy {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (hy : simplex y)
     (ht : (d : ℝ) * t < 1) (s : Finset (Fin d)) (hs : ∀ i ∈ s, y i ≤ t) :
-    s.card < d ∧ lowerEnergy d t s.card ≤ energy y ∧
-      ((∃ i ∈ s, y i < t) → lowerEnergy d t s.card < energy y) := by
+    let e := energy y
+    s.card < d ∧ lowerEnergy d t s.card ≤ e ∧
+      ((∃ i ∈ s, y i < t) → lowerEnergy d t s.card < e) := by
+  dsimp only
   classical
   let z : Fin d → ℝ := fun i => y i - t
   let p := Finset.univ \ s
@@ -161,8 +163,10 @@ energy of the packed capped profile. A strict cap on every coordinate makes
 the energy bound strict when the total mass reaches the cap. -/
 theorem capped_energy {d : ℕ} {t : ℝ} {y : Fin d → ℝ} (hy : simplex y)
     (ht : 0 < t) (ht₁ : t ≤ 1) (hcap : ∀ i, y i ≤ t) :
-    energy y ≤ upperEnergy t (maxCount d t + 1) ∧
-      ((∀ i, y i < t) → energy y < upperEnergy t (maxCount d t + 1)) := by
+    let e := energy y
+    e ≤ upperEnergy t (maxCount d t + 1) ∧
+      ((∀ i, y i < t) → e < upperEnergy t (maxCount d t + 1)) := by
+  dsimp only
   obtain ⟨q, r, hr, hmass, hsq, hstrict⟩ :=
     capped_sum Finset.univ ht (fun i _ => ⟨hy.1 i, hcap i⟩)
   have hmass' : 1 = (q : ℝ)*t + r := hy.2.symm.trans hmass

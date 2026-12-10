@@ -38,8 +38,9 @@ abbrev arena : Arena where
   signature := signature
   Law R := ∀ {d : ℕ} {t : ℝ} {y : Fin d → ℝ}, simplex y → (d : ℝ) * t < 1 →
     ∀ (s : Finset (Fin d)), (∀ i ∈ s, y i ≤ t) →
-      s.card < d ∧ lowerEnergy d t s.card ≤ R.readout () d y ∧
-        ((∃ i ∈ s, y i < t) → lowerEnergy d t s.card < R.readout () d y)
+      let e := R.readout () d y
+      s.card < d ∧ lowerEnergy d t s.card ≤ e ∧
+        ((∃ i ∈ s, y i < t) → lowerEnergy d t s.card < e)
 
 private theorem rejected_fails : ¬ arena.Law zeroEnergy := by
   intro h
@@ -78,11 +79,12 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     owner := `D5.S3.Topology.Measures.SphericalFourthLowerTail
     definition := none
     coordinates := #[0]
-    readouts := #[
-      { path := #["body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "arg"]
-        stateBinder := 2, functionOperand := false, stateOperand := none, booleanPredicate := false },
-      { path := #["body", "body", "body", "body", "body", "body", "body", "arg", "arg", "body", "arg"]
-        stateBinder := 2, functionOperand := false, stateOperand := none, booleanPredicate := false }] }
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "value"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -96,7 +98,7 @@ abbrev arena : Arena where
   Law R := ∀ {d j : ℕ} {t : ℝ} {y : Fin d → ℝ},
     simplex y → (d : ℝ) * t < 1 → j + 1 < d →
     ∀ (s : Finset (Fin d)), (∀ i ∈ s, y i ≤ t) →
-      let Δ := lowerEnergy d t (j+1) - lowerEnergy d t j
+      let Δ := lowerEnergy d t (j + 1) - lowerEnergy d t j
       let line := (d : ℝ) - j - (R.readout () d y - lowerEnergy d t j) / Δ
       0 < Δ ∧ line ≤ (d : ℝ) - s.card ∧
         ((∃ i ∈ s, y i < t) → line < (d : ℝ) - s.card)
@@ -109,8 +111,8 @@ private theorem rejected_fails : ¬ arena.Law zeroEnergy := by
       norm_num
     · norm_num
   have hbad := (h (j := 0) (t := 0) hy (by norm_num) (by decide) ∅ (by simp)).2.1
-  change (2 : ℝ) - 0 - (0 - lowerEnergy 2 0 0) /
-    (lowerEnergy 2 0 1 - lowerEnergy 2 0 0) ≤ 2 - ((∅ : Finset (Fin 2)).card : ℝ) at hbad
+  change ((2 : ℕ) : ℝ) - ((0 : ℕ) : ℝ) - (0 - lowerEnergy 2 0 0) /
+    (lowerEnergy 2 0 (0 + 1) - lowerEnergy 2 0 0) ≤ 2 - ((∅ : Finset (Fin 2)).card : ℝ) at hbad
   norm_num [lowerEnergy] at hbad
 
 def family : Registration arena (type_of% @low_adjacent_support) where
@@ -147,7 +149,10 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     readouts := #[
       { path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
           "value", "arg", "fn", "arg", "fn", "arg"]
-        stateBinder := 3, functionOperand := false, stateOperand := none, booleanPredicate := false }] }
+        stateBinder := 3
+        functionOperand := false
+        stateOperand := none
+        booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -162,8 +167,10 @@ def rejected : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ {d : ℕ} {t : ℝ} {y : Fin d → ℝ}, simplex y → 0 < t → t ≤ 1 →
-    (∀ i, y i ≤ t) → R.readout () d y ≤ upperEnergy t (maxCount d t + 1) ∧
-      ((∀ i, y i < t) → R.readout () d y < upperEnergy t (maxCount d t + 1))
+    (∀ i, y i ≤ t) →
+      let e := R.readout () d y
+      e ≤ upperEnergy t (maxCount d t + 1) ∧
+        ((∀ i, y i < t) → e < upperEnergy t (maxCount d t + 1))
 
 private theorem rejected_fails : ¬ arena.Law rejected := by
   intro h
@@ -202,11 +209,12 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     owner := `D5.S3.Topology.Measures.SphericalFourthLowerTail
     definition := none
     coordinates := #[0]
-    readouts := #[
-      { path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
-        stateBinder := 2, functionOperand := false, stateOperand := none, booleanPredicate := false },
-      { path := #["body", "body", "body", "body", "body", "body", "body", "arg", "body", "fn", "arg"]
-        stateBinder := 2, functionOperand := false, stateOperand := none, booleanPredicate := false }] }
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "value"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
