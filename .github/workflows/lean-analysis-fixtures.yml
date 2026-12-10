@@ -1,4 +1,4 @@
-name: Verify linked on the report pair and compiled judge retirement candidate
+name: Verify linked on the installed dotnet test program retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
