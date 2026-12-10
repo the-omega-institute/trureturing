@@ -1,0 +1,296 @@
+{
+  "source": "9a1740e55c7f8d0419d8049aea47a6e05488db38",
+  "path": "tools/scripts/stratalint-selftest.sh",
+  "digest": "1303fb0fc96a785e51736093173cb516e4cb4f2314f2c01acf5e5e041fd4f86c",
+  "deployed": {
+    "fixed": {
+      "pr": 41717,
+      "push": "https://github.com/the-omega-institute/trureturing/actions/runs/48027595003",
+      "platforms": {
+        "macos-26": {
+          "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48025991774/job/147338668040",
+          "artifact": 16152456016,
+          "transcript": "3e96866da809fe211b4603e40b4fcac34210226a9ab7c0b23ae1e5d0803f1056"
+        },
+        "ubuntu-24.04-arm": {
+          "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48025991774/job/147338668269",
+          "artifact": 16151083643,
+          "transcript": "3e96866da809fe211b4603e40b4fcac34210226a9ab7c0b23ae1e5d0803f1056"
+        }
+      }
+    },
+    "ordinary": {
+      "pr": 41716,
+      "push": "https://github.com/the-omega-institute/trureturing/actions/runs/48027532405",
+      "platforms": {
+        "macos-26": {
+          "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48025987880/job/147338652295",
+          "artifact": 16151209186,
+          "transcript": "77475ec4614542840193f92a5486d8bb0418c5ed5ce2c4f6d3667df87a005f12"
+        },
+        "ubuntu-24.04-arm": {
+          "job": "https://github.com/the-omega-institute/trureturing/actions/runs/48025987880/job/147338651922",
+          "artifact": 16152441746,
+          "transcript": "77475ec4614542840193f92a5486d8bb0418c5ed5ce2c4f6d3667df87a005f12"
+        }
+      }
+    }
+  },
+  "historical_recipe_transport": {
+    "226": {
+      "present": {
+        "exit": 0,
+        "calls": 2,
+        "sdk_probes": [
+          [
+            "--version"
+          ],
+          [
+            "--list-sdks"
+          ]
+        ],
+        "arguments": [
+          "run",
+          "--project",
+          "{checkout}/tools/StrataLint.Cli/StrataLint.Cli.csproj",
+          "--configuration",
+          "Release",
+          "--",
+          "selftest"
+        ],
+        "stdout": "3e96866da809fe211b4603e40b4fcac34210226a9ab7c0b23ae1e5d0803f1056"
+      },
+      "prepared": {
+        "exit": 0,
+        "calls": 2,
+        "sdk_probes": [
+          [
+            "--version"
+          ],
+          [
+            "--list-sdks"
+          ]
+        ],
+        "arguments": [
+          "run",
+          "--project",
+          "{checkout}/tools/StrataLint.Cli/StrataLint.Cli.csproj",
+          "--no-restore",
+          "--configuration",
+          "Release",
+          "--",
+          "selftest"
+        ],
+        "stdout": "3e96866da809fe211b4603e40b4fcac34210226a9ab7c0b23ae1e5d0803f1056"
+      },
+      "different-outputs": {
+        "exit": 2,
+        "calls": 2,
+        "sdk_probes": [
+          [
+            "--version"
+          ],
+          [
+            "--list-sdks"
+          ]
+        ],
+        "arguments": [
+          "run",
+          "--project",
+          "{checkout}/tools/StrataLint.Cli/StrataLint.Cli.csproj",
+          "--configuration",
+          "Release",
+          "--",
+          "selftest"
+        ],
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "first-fails": {
+        "exit": 2,
+        "calls": 1,
+        "sdk_probes": [
+          [
+            "--version"
+          ],
+          [
+            "--list-sdks"
+          ]
+        ],
+        "arguments": [
+          "run",
+          "--project",
+          "{checkout}/tools/StrataLint.Cli/StrataLint.Cli.csproj",
+          "--configuration",
+          "Release",
+          "--",
+          "selftest"
+        ],
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "withdrawn": {
+        "exit": 2,
+        "calls": 0,
+        "sdk_probes": [
+          [
+            "--version"
+          ],
+          [
+            "--list-sdks"
+          ]
+        ],
+        "arguments": [],
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "restored": {
+        "exit": 0,
+        "calls": 2,
+        "sdk_probes": [
+          [
+            "--version"
+          ],
+          [
+            "--list-sdks"
+          ]
+        ],
+        "arguments": [
+          "run",
+          "--project",
+          "{checkout}/tools/StrataLint.Cli/StrataLint.Cli.csproj",
+          "--configuration",
+          "Release",
+          "--",
+          "selftest"
+        ],
+        "stdout": "3e96866da809fe211b4603e40b4fcac34210226a9ab7c0b23ae1e5d0803f1056"
+      }
+    },
+    "229": {
+      "present": {
+        "exit": 0,
+        "calls": 2,
+        "sdk_probes": [
+          [
+            "--version"
+          ],
+          [
+            "--list-sdks"
+          ]
+        ],
+        "arguments": [
+          "run",
+          "--project",
+          "{checkout}/tools/StrataLint.Cli/StrataLint.Cli.csproj",
+          "--configuration",
+          "Release",
+          "--",
+          "selftest"
+        ],
+        "stdout": "77475ec4614542840193f92a5486d8bb0418c5ed5ce2c4f6d3667df87a005f12"
+      },
+      "prepared": {
+        "exit": 0,
+        "calls": 2,
+        "sdk_probes": [
+          [
+            "--version"
+          ],
+          [
+            "--list-sdks"
+          ]
+        ],
+        "arguments": [
+          "run",
+          "--project",
+          "{checkout}/tools/StrataLint.Cli/StrataLint.Cli.csproj",
+          "--no-restore",
+          "--configuration",
+          "Release",
+          "--",
+          "selftest"
+        ],
+        "stdout": "77475ec4614542840193f92a5486d8bb0418c5ed5ce2c4f6d3667df87a005f12"
+      },
+      "different-outputs": {
+        "exit": 2,
+        "calls": 2,
+        "sdk_probes": [
+          [
+            "--version"
+          ],
+          [
+            "--list-sdks"
+          ]
+        ],
+        "arguments": [
+          "run",
+          "--project",
+          "{checkout}/tools/StrataLint.Cli/StrataLint.Cli.csproj",
+          "--configuration",
+          "Release",
+          "--",
+          "selftest"
+        ],
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "first-fails": {
+        "exit": 2,
+        "calls": 1,
+        "sdk_probes": [
+          [
+            "--version"
+          ],
+          [
+            "--list-sdks"
+          ]
+        ],
+        "arguments": [
+          "run",
+          "--project",
+          "{checkout}/tools/StrataLint.Cli/StrataLint.Cli.csproj",
+          "--configuration",
+          "Release",
+          "--",
+          "selftest"
+        ],
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "withdrawn": {
+        "exit": 2,
+        "calls": 0,
+        "sdk_probes": [
+          [
+            "--version"
+          ],
+          [
+            "--list-sdks"
+          ]
+        ],
+        "arguments": [],
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "restored": {
+        "exit": 0,
+        "calls": 2,
+        "sdk_probes": [
+          [
+            "--version"
+          ],
+          [
+            "--list-sdks"
+          ]
+        ],
+        "arguments": [
+          "run",
+          "--project",
+          "{checkout}/tools/StrataLint.Cli/StrataLint.Cli.csproj",
+          "--configuration",
+          "Release",
+          "--",
+          "selftest"
+        ],
+        "stdout": "77475ec4614542840193f92a5486d8bb0418c5ed5ce2c4f6d3667df87a005f12"
+      }
+    }
+  },
+  "coverage": "Historical Make and shell with a recording dotnet command, replaying the original CI stdout"
+}

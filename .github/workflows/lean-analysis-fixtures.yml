@@ -1,4 +1,4 @@
-name: Run the full Chebyshev deposit through the independent command on the retirement host
+name: Exercise the original research callers on the final 89-entry checkout
 on: workflow_dispatch
 permissions:
   actions: read
@@ -94,8 +94,11 @@ jobs:
           set -euo pipefail
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py filemap
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/deposit-selected.py
+          mkdir -p "$RUNNER_TEMP/cache-contract-registrations"
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/canonical/project-readers.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/stage92/research-membership.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/stage90/options-selected.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/stage91/amend-selected.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
