@@ -283,6 +283,14 @@ For `StrataLint.Configuration.Tests`, follow the setup in [Test the full managed
 TEST_RESULTS_DIRECTORY="${TEST_RESULTS_DIRECTORY:-$solution_checkout/.git/test-results}" make -C "$solution_checkout/tools" test TEST_PROJECT=tools/tests/StrataLint.Configuration.Tests/StrataLint.Configuration.Tests.csproj
 ```
 
+### Test the Runtime project
+
+For `StrataLint.Runtime.Tests`, follow the setup in [Test the full managed solution](#test-the-full-managed-solution). Replace its final Make invocation with the following command. Append `TEST_FILTER=…` to select individual cases.
+
+```sh
+TEST_RESULTS_DIRECTORY="${TEST_RESULTS_DIRECTORY:-$solution_checkout/.git/test-results}" make -C "$solution_checkout/tools" test TEST_PROJECT=tools/tests/StrataLint.Runtime.Tests/StrataLint.Runtime.Tests.csproj
+```
+
 ### Test the full managed solution
 
 Run these commands from the root of the host checkout whose fixture inputs
@@ -585,7 +593,7 @@ For `StrataLint.TestEvidence.Tests` or `StrataLint.Engineering.Tests`, use the p
 make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
 ```
 
-Use an exact repository-relative path and pass `TEST_FILTER` to select cases. Run [the Configuration project](#test-the-configuration-project) from the pinned Tools source. For the remaining projects, absolute paths or solution selection, use the installed Tools command.
+Use an exact repository-relative path and pass `TEST_FILTER` to select cases. Run the [Configuration](#test-the-configuration-project) and [Runtime](#test-the-runtime-project) projects from the pinned Tools source. For the remaining projects, absolute paths or solution selection, use the installed Tools command.
 
 ```sh
 make -C tools test TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
