@@ -184,20 +184,54 @@ base = git("rev-parse","HEAD")
 combined = json.loads((fixture/"joined-research.json").read_bytes())
 assert git("rev-parse","HEAD^{tree}") == combined["previous_tree"]
 research = __import__("runpy").run_path(str(fixture/"research-exercise.py"))
+git("apply", "--index", "--", str(fixture / combined["states"]["selected"]["patch"]))
+assert git("write-tree") == combined["selected_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Select the measured Cache.Release and research tree")
+base = git("rev-parse","HEAD")
+full = json.loads((fixture/"joint-readers.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}") == full["previous_tree"]
+import runpy
+from tempfile import TemporaryDirectory
+journals = runpy.run_path(str(fixture/"screening-read.py"))["exercise"]
+fixture_readers = runpy.run_path(str(fixture/"research-fixture-read.py"))["exercise"]
 states = {}
-for label, expected in combined["states"].items():
+for label, state in full["states"].items():
     git("checkout","--quiet","--detach",base)
-    if expected["patch"]:
-        git("apply","--index","--",str(fixture/expected["patch"]))
-        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Qualify "+label)
-    assert git("rev-parse","HEAD^{tree}")==expected["tree"]
-    count = measure(label,expected["diagnostics"])
-    if label=="selected":
+    if state["patch"]:
+        git("apply","--index","--",str(fixture/state["patch"]))
+        assert git("write-tree")==state["tree"]
+        git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Measure jointly adopted "+label)
+    assert git("rev-parse","HEAD^{tree}") == state["tree"]
+    total = measure(label, state["diagnostics"])
+    if label == "selected":
         projects = check_projects(label)
         assert projects == {key:value["rows"] for key,value in batch["cases"].items()}
         guide = research["exercise"](fixture,host,out,label)
-        assert guide=={"read-research-guide":2}
+        assert guide == {"read-research-guide":2}
+        journals(host,out/"selected-journals",full["journals"])
+        fixture_readers(host,out/"selected-fixtures",full["fixture_sources"])
+        with TemporaryDirectory() as directory:
+            staging=Path(directory)
+            mathlib=staging/"mathlib"
+            historic=staging/"old"
+            math, = [p for p in json.loads((host/"lake-manifest.json").read_bytes())["packages"] if p["name"]=="mathlib"]
+            assert math["rev"] == "56a005855ea17e0b0958f73ec801ae140b0a1679"
+            scope="tools/scripts/agent/openproblem/"
+            for folder,repo,sha,files in [
+                (mathlib,math["url"],math["rev"],["Mathlib"]),
+                (historic,"https://github.com/the-omega-institute/trureturing-tools.git",full["oeis"]["old"],
+                 [scope+"prereg-readings.sh",scope+"oeis-conjecture-scan.py"])]:
+                git("init","-q",str(folder))
+                git("-C",str(folder),"fetch","--quiet","--depth=1","--no-tags",repo,sha)
+                assert git("-C",str(folder),"rev-parse","FETCH_HEAD")==sha
+                git("-C",str(folder),"checkout",sha,"--",*files)
+            destination=out/"selected-readings"
+            subprocess.run(["python3",str(fixture/"oeis/verify.py"),str(host),str(destination),str(historic),str(mathlib/"Mathlib")],check=True,env=env)
+            oeis=json.loads((destination/"accepted.json").read_bytes())
+            assert oeis["head"]==git("rev-parse","HEAD")
+            assert oeis["pin"]==full["oeis"]["historical_pin"] and oeis["captures"]==full["oeis"]["sha256"]
+            assert len(oeis["states"]["selected"])==5
         (out/"joint-cases.json").write_text(json.dumps(dict(projects=projects,research=guide),indent=2))
     assert not git("status","--porcelain")
-    states[label]=dict(tree=expected["tree"],count=count,cases={})
+    states[label]=dict(tree=state["tree"],count=total,cases={})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=states),indent=2))

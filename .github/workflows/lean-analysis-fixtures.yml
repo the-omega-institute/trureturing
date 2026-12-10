@@ -1,4 +1,4 @@
-name: Run the research entries and eight installed test projects on one tree
+name: Verify the research readers with eight installed projects on one checkout
 on: workflow_dispatch
 permissions:
   contents: read
