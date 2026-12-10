@@ -22,15 +22,15 @@ open LeanInformationAudit Set
 
 attribute [local irreducible] weightedCost
 
-private abbrev signature : Signature :=
+abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, Σ _ : ℝ, ℝ)
     (fun _ => ℝ) (fun _ => (ℝ × ℝ) → ℝ)
 
-private def actual : Realization signature :=
+def actual : Realization signature :=
   realize signature (fun _ w p z =>
     weightedCost (w.1 * p) (w.1 * (1 - p)) w.2.1 w.2.2 z.1 z.2) (fun e => nomatch e)
 
-private def zeroReadout : Realization signature :=
+def zeroReadout : Realization signature :=
   realize signature (fun _ _ _ _ => 0) (fun e => nomatch e)
 
 private def midpointArena : Arena where
@@ -83,7 +83,7 @@ private theorem zero_rejected : ¬ midpointArena.Law zeroReadout := by
     linarith only [hu]
   linarith only [hsing, (abs_le.mp hbad).1]
 
-private theorem dependence : ObservationalDependence signature actual := by
+theorem dependence : ObservationalDependence signature actual := by
   intro i
   have hx : (1 / 4 : ℝ) ∈ Ioo 0 1 := by norm_num
   have ht : (1 : ℝ) ∈ Ioc 0 1 := by norm_num

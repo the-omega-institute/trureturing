@@ -186,7 +186,7 @@ private theorem discount_error {q γ t p : ℝ} (hq : 0 < q) (hγ : 0 < γ)
         (mul_le_mul hPO hxgap (by positivity) (by norm_num))
     _ ≤ _ := by linarith only [hη0]
 
-private theorem abs_sub_le_of_quadratic_error {F : ℝ → ℝ} {E b : ℝ}
+theorem abs_sub_le_of_quadratic_error {F : ℝ → ℝ} {E b : ℝ}
     (h : ∀ {p r : ℝ}, p ∈ Icc (0 : ℝ) 1 → r ∈ Icc (0 : ℝ) 1 → p < r →
       |F r - F p| ≤ (r - p) * (E + b * (r - p)))
     {p r : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) (hr : r ∈ Icc (0 : ℝ) 1) (hpr : p < r) :
