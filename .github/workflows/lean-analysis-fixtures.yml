@@ -1,4 +1,4 @@
-name: Restore the full 1600-row Metal window without the aggregate shader
+name: Resume the old SQLite pilot with the retired aggregate CPU operator
 on: workflow_dispatch
 permissions:
   actions: read
@@ -22,6 +22,34 @@ jobs:
           path: subject
           ref: 495ffc218393d05af784b2f64b007449fa79b0a9
           fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-experiments
+          ref: d45cd00c95d39c943daf7b7df1bace03c1125ab4
+          path: trureturing-experiments
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: 9a1740e55c7f8d0419d8049aea47a6e05488db38
+          path: original
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-experiments
+          ref: 548946cde1534c491e52e016f9eda9adadea7ae9
+          path: corpus
+          sparse-checkout: docs/reports/prime-slab-q23-q29-q31-20260914
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 031295a47d19b5ebfa33d2014ab7ad0c6d2c68d6
+          path: theory
+          sparse-checkout: /docs/develop/theory/ARITHMETIC_BOUNDARY_QUANTIZATION.md
+          sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
@@ -58,7 +86,7 @@ jobs:
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py filemap
           python3 -m pip install uv==0.10.12
-          uv run --python 3.12 python -B ../controls/.github/fixtures/cache-contract-registrations/kernel-window.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/cpu-checkpoint.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
