@@ -4,6 +4,10 @@ import Mathlib.Analysis.Real.Cardinality
 import Mathlib.MeasureTheory.MeasurableSpace.Card
 import Reg.Support.SingleDependentReadout
 import Reg.D5.S3.Topology.Measures.SphericalFourthTail.Count
+import Reg.D5.S3.Topology.Measures.SphericalFourthTail.PairArithmetic
+import Reg.D5.S3.Topology.Measures.SphericalFourthTail.PairProfiles
+import Reg.D5.S3.Topology.Measures.SphericalFourthTail.PairMeasure
+import Reg.D5.S3.Topology.Measures.SphericalFourthTail.OrbitWitnesses
 
 /-! Escape registration for the closed coordinate tail readout. -/
 
