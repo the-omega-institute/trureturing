@@ -1,15 +1,15 @@
-# Source fd79b1b430a309618824960085a7689353170192
+# Source 34113bf55e8a1fa1b4a4e4798b51442c3e09d6a3
 [tools."http:trureturing-admission"]
-version = "0.1.0-alpha.52.pr.323"
+version = "0.1.0-alpha.53.pr.325"
 
 [tools."http:trureturing-admission".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.52.pr.323/trureturing-admission-linux-x86_64.tar.gz"
-checksum = "sha256:4f0a2dc7c94455bf5bbca6b6011703bf6938d70f6168d20b48c73e574a635ac3"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.53.pr.325/trureturing-admission-linux-x86_64.tar.gz"
+checksum = "sha256:a27f7ae4ff895df32378ee6750707c8e8a27aafab118c0a44d14800078a2ae22"
 
 [tools."http:trureturing-admission".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.52.pr.323/trureturing-admission-linux-aarch64.tar.gz"
-checksum = "sha256:aa4699d3498e9e4094dcae27658a7b53aca384e68f3c5838dc76374ac28eaf12"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.53.pr.325/trureturing-admission-linux-aarch64.tar.gz"
+checksum = "sha256:0cbdfbd826fff56fce00c55dd70fe54cc6248701bc36a19a231904fa04291591"
 
 [tools."http:trureturing-admission".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.52.pr.323/trureturing-admission-macos-aarch64.tar.gz"
-checksum = "sha256:5306ffc85eb5fe2fc945f0403d2a0f4da0088d8f23ec317fe647ed1eb36c601e"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.53.pr.325/trureturing-admission-macos-aarch64.tar.gz"
+checksum = "sha256:b4fcab4daea16bd44007ff55acb77fb5eb8cb47b67d0f554397729926893b5d3"
