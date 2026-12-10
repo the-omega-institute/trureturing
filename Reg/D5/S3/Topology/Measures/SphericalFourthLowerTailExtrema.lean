@@ -106,7 +106,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   options := #[]
 
 abbrev boundarySignature := _root_.Reg.Support.SingleDependentReadout.signature
-  (ℕ × ℝ × ℝ) (fun _ => ℝ) (fun _ => ℝ → Prop → Prop)
+  (Σ _ : ℕ, Σ _ : ℝ, ℝ) (fun _ => ℝ) (fun _ => ℝ → Prop → Prop)
 
 private theorem terminalStrictValue {p q : ℝ} {attained : Prop}
     (h : Boundary 1 1 1 p q attained) : p = 0 := by
@@ -117,9 +117,9 @@ private theorem boundaryDependence : ObservationalDependence boundarySignature
   intro role
   refine ⟨⟨1, 1, 1⟩, 0, 1, ?_⟩
   intro he
-  have ht : Boundary 1 1 1 0 (if (1 : ℝ) < 1 then 0 else 1 / (1 : ℝ)) True :=
-    Boundary.terminal rfl
-  have hx : Boundary 1 1 1 1 (if (1 : ℝ) < 1 then 0 else 1 / (1 : ℝ)) True :=
+  have ht : Boundary 1 1 1 0 (if (1 : ℝ) < 1 then 0 else 1 / ((1 : ℕ) : ℝ)) True :=
+    Boundary.terminal (d := 1) (c := 1) rfl
+  have hx : Boundary 1 1 1 1 (if (1 : ℝ) < 1 then 0 else 1 / ((1 : ℕ) : ℝ)) True :=
     (congrFun (congrFun he _) _).mp ht
   exact one_ne_zero (terminalStrictValue hx)
 
@@ -127,8 +127,8 @@ namespace boundary_exists
 
 abbrev arena : Arena where
   signature := boundarySignature
-  Law R := ∀ {d : ℕ} (i : Fin d) {t c : ℝ} (ht₁ : t ≤ 1)
-    (hc : c ∈ Icc (1 / (d : ℝ)) 1),
+  Law R := ∀ {d : ℕ} (_i : Fin d) {t c : ℝ} (_ht₁ : t ≤ 1)
+    (_hc : c ∈ Icc (1 / (d : ℝ)) 1),
     ∃ (p q : ℝ) (attained : Prop), R.readout () ⟨d, t, c⟩ p q attained
 
 private def rejected : Realization boundarySignature :=
@@ -166,12 +166,15 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Topology.Measures.SphericalFourthLowerTailExtrema
+    definition := none
     coordinates := #[0, 2, 3]
     readouts := #[
       { path := #["body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body",
         "fn", "fn", "fn"]
         stateBinder := 0
-        functionOperand := true }] }
+        functionOperand := true
+        stateOperand := none
+        booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]

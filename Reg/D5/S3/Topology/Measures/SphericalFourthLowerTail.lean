@@ -3,6 +3,9 @@ import D5.S3.Topology.Measures.SphericalFourthLowerTail
 import Reg.Support.SingleDependentReadout
 import Reg.D5.S3.Topology.Measures.SphericalFourthLowerTail.LowOrbits
 import Reg.D5.S3.Topology.Measures.SphericalFourthLowerTail.HighOrbits
+import Reg.D5.S3.Topology.Measures.SphericalFourthLowerTail.Profiles
+import Reg.D5.S3.Topology.Measures.SphericalFourthLowerTail.Counts
+import Reg.D5.S3.Topology.Measures.SphericalFourthLowerTail.Knots
 
 /-! Registrations of the simplex energy readout in the lower threshold supports. -/
 

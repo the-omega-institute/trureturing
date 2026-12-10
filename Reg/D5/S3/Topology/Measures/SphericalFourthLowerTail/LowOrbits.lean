@@ -15,7 +15,7 @@ namespace Reg.D5.S3.Topology.Measures.SphericalFourthLowerTail.LowOrbits
 noncomputable section
 
 abbrev tailSignature := _root_.Reg.Support.SingleDependentReadout.signature
-  (Σ d : ℕ, Fin d × ℝ) (fun p => Measure (Fin p.1 → ℝ)) (fun _ => ℝ)
+  (Σ d : ℕ, Σ _ : Fin d, ℝ) (fun p => Measure (Fin p.1 → ℝ)) (fun _ => ℝ)
 
 abbrev fixedTailSignature := _root_.Reg.Support.SingleDependentReadout.signature
   (Σ d : ℕ, Fin d) (fun p => Measure (Fin p.1 → ℝ)) (fun _ => ℝ)
@@ -41,7 +41,8 @@ theorem strictDependence : ObservationalDependence tailSignature
     (realize tailSignature (fun _ p μ => strictTail μ p.2.1 p.2.2) (fun e => nomatch e)) := by
   intro role
   refine ⟨⟨2, 0, 1 / 2⟩, 0, Measure.dirac (fun _ => 1), ?_⟩
-  change strictTail 0 _ _ ≠ strictTail _ _ _
+  change strictTail 0 (0 : Fin 2) (1 / 2) ≠
+    strictTail (Measure.dirac (fun _ => 1)) 0 (1 / 2)
   rw [strictDirac (by norm_num)]
   norm_num [strictTail]
 
@@ -49,7 +50,8 @@ theorem closedDependence : ObservationalDependence tailSignature
     (realize tailSignature (fun _ p μ => tail μ p.2.1 p.2.2) (fun e => nomatch e)) := by
   intro role
   refine ⟨⟨2, 0, 1⟩, 0, Measure.dirac (fun _ => 1), ?_⟩
-  change tail 0 _ _ ≠ tail _ _ _
+  change tail 0 (0 : Fin 2) (1) ≠
+    tail (Measure.dirac (fun _ => 1)) 0 (1)
   rw [closedDirac le_rfl]
   norm_num [tail]
 
@@ -58,7 +60,8 @@ theorem meanStrictDependence : ObservationalDependence fixedTailSignature
       (fun e => nomatch e)) := by
   intro role
   refine ⟨⟨2, 0⟩, 0, Measure.dirac (fun _ => 1), ?_⟩
-  change strictTail 0 _ _ ≠ strictTail _ _ _
+  change strictTail 0 (0 : Fin 2) (1 / (2 : ℝ)) ≠
+    strictTail (Measure.dirac (fun _ => 1)) 0 (1 / (2 : ℝ))
   rw [strictDirac (by norm_num)]
   norm_num [strictTail]
 
@@ -67,7 +70,8 @@ theorem meanClosedDependence : ObservationalDependence fixedTailSignature
       (fun e => nomatch e)) := by
   intro role
   refine ⟨⟨2, 0⟩, 0, Measure.dirac (fun _ => 1), ?_⟩
-  change tail 0 _ _ ≠ tail _ _ _
+  change tail 0 (0 : Fin 2) (1 / (2 : ℝ)) ≠
+    tail (Measure.dirac (fun _ => 1)) 0 (1 / (2 : ℝ))
   rw [closedDirac (by norm_num)]
   norm_num [tail]
 
@@ -75,7 +79,8 @@ theorem terminalDependence : ObservationalDependence fixedTailSignature
     (realize fixedTailSignature (fun _ p μ => tail μ p.2 1) (fun e => nomatch e)) := by
   intro role
   refine ⟨⟨2, 0⟩, 0, Measure.dirac (fun _ => 1), ?_⟩
-  change tail 0 _ _ ≠ tail _ _ _
+  change tail 0 (0 : Fin 2) (1) ≠
+    tail (Measure.dirac (fun _ => 1)) 0 (1)
   rw [closedDirac le_rfl]
   norm_num [tail]
 
@@ -83,9 +88,9 @@ namespace low_adjacent_strict_orbits
 
 abbrev arena : Arena where
   signature := tailSignature
-  Law R := ∀ {d j : ℕ} (i : Fin d) {t c : ℝ} (ht : 0 ≤ t)
-    (hdt : (d : ℝ) * t < 1) (hj : j + 1 < d)
-    (hc : c ∈ Icc (lowerEnergy d t j) (lowerEnergy d t (j + 1))),
+  Law R := ∀ {d j : ℕ} (i : Fin d) {t c : ℝ} (_ht : 0 ≤ t)
+    (_hdt : (d : ℝ) * t < 1) (_hj : j + 1 < d)
+    (_hc : c ∈ Icc (lowerEnergy d t j) (lowerEnergy d t (j + 1))),
         OrbitWitness i (fun μ => R.readout () ⟨d, i, t⟩ μ) c
       (((d : ℝ) - j - (c - lowerEnergy d t j) /
         (lowerEnergy d t (j + 1) - lowerEnergy d t j)) / (d : ℝ))
@@ -126,11 +131,15 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Topology.Measures.SphericalFourthLowerTail
+    definition := none
     coordinates := #[0, 2, 3]
     readouts := #[
       { path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "fn", "arg",
         "body"]
-        stateBinder := 9 }] }
+        stateBinder := 9
+        functionOperand := false
+        stateOperand := none
+        booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -141,9 +150,9 @@ namespace low_adjacent_closed_orbits
 
 abbrev arena : Arena where
   signature := tailSignature
-  Law R := ∀ {d j : ℕ} (i : Fin d) {t c : ℝ} (ht : 0 < t)
-    (hdt : (d : ℝ) * t < 1) (hj : j + 1 < d)
-    (hc : c ∈ Ioc (lowerEnergy d t j) (lowerEnergy d t (j + 1))) {ε : ℝ} (hε : 0 < ε),
+  Law R := ∀ {d j : ℕ} (i : Fin d) {t c : ℝ} (_ht : 0 < t)
+    (_hdt : (d : ℝ) * t < 1) (_hj : j + 1 < d)
+    (_hc : c ∈ Ioc (lowerEnergy d t j) (lowerEnergy d t (j + 1))) {ε : ℝ} (_hε : 0 < ε),
         ∃ p, OrbitWitness i (fun μ => R.readout () ⟨d, i, t⟩ μ) c p ∧
       p < ((d : ℝ) - j - (c - lowerEnergy d t j) /
         (lowerEnergy d t (j + 1) - lowerEnergy d t j)) / (d : ℝ) + ε
@@ -186,11 +195,15 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Topology.Measures.SphericalFourthLowerTail
+    definition := none
     coordinates := #[0, 2, 3]
     readouts := #[
       { path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg",
         "body", "fn", "arg", "fn", "fn", "arg", "body"]
-        stateBinder := 12 }] }
+        stateBinder := 12
+        functionOperand := false
+        stateOperand := none
+        booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -201,8 +214,8 @@ namespace low_final_strict_orbits
 
 abbrev arena : Arena where
   signature := tailSignature
-  Law R := ∀ {d : ℕ} (i : Fin d) {t c : ℝ} (ht : 0 ≤ t)
-    (hdt : (d : ℝ) * t < 1) (hc : c ∈ Icc (lowerEnergy d t (d - 1)) 1),
+  Law R := ∀ {d : ℕ} (i : Fin d) {t c : ℝ} (_ht : 0 ≤ t)
+    (_hdt : (d : ℝ) * t < 1) (_hc : c ∈ Icc (lowerEnergy d t (d - 1)) 1),
         OrbitWitness i (fun μ => R.readout () ⟨d, i, t⟩ μ) c (1 / (d : ℝ))
 
 private def rejected : Realization tailSignature :=
@@ -241,10 +254,14 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Topology.Measures.SphericalFourthLowerTail
+    definition := none
     coordinates := #[0, 1, 2]
     readouts := #[
       { path := #["body", "body", "body", "body", "body", "body", "body", "fn", "fn", "arg", "body"]
-        stateBinder := 7 }] }
+        stateBinder := 7
+        functionOperand := false
+        stateOperand := none
+        booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -255,10 +272,10 @@ namespace low_final_closed_orbits
 
 abbrev arena : Arena where
   signature := tailSignature
-  Law R := ∀ {d : ℕ} (i : Fin d) {t c : ℝ} (ht : 0 < t)
-    (ht₁ : t ≤ 1) (hdt : (d : ℝ) * t ≤ 1)
-    (h : (d : ℝ) * t < 1 ∨ 1 < d)
-    (hc : c ∈ Ioc (lowerEnergy d t (d - 1)) 1),
+  Law R := ∀ {d : ℕ} (i : Fin d) {t c : ℝ} (_ht : 0 < t)
+    (_ht₁ : t ≤ 1) (_hdt : (d : ℝ) * t ≤ 1)
+    (_h : (d : ℝ) * t < 1 ∨ 1 < d)
+    (_hc : c ∈ Ioc (lowerEnergy d t (d - 1)) 1),
         OrbitWitness i (fun μ => R.readout () ⟨d, i, t⟩ μ) c (1 / (d : ℝ))
 
 private def rejected : Realization tailSignature :=
@@ -297,11 +314,15 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Topology.Measures.SphericalFourthLowerTail
+    definition := none
     coordinates := #[0, 1, 2]
     readouts := #[
       { path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "fn", "arg",
         "body"]
-        stateBinder := 9 }] }
+        stateBinder := 9
+        functionOperand := false
+        stateOperand := none
+        booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -312,8 +333,8 @@ namespace mean_strict_orbits
 
 abbrev arena : Arena where
   signature := fixedTailSignature
-  Law R := ∀ {d : ℕ} (i : Fin d) (hd : 1 < d) {c : ℝ}
-    (hc : c ∈ Icc (1 / (d : ℝ)) 1),
+  Law R := ∀ {d : ℕ} (i : Fin d) (_hd : 1 < d) {c : ℝ}
+    (_hc : c ∈ Icc (1 / (d : ℝ)) 1),
         OrbitWitness i (fun μ => R.readout () ⟨d, i⟩ μ) c
       (((c - 1 / (d : ℝ)) / (1 - 1 / (d : ℝ))) / (d : ℝ))
 
@@ -352,10 +373,14 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Topology.Measures.SphericalFourthLowerTail
+    definition := none
     coordinates := #[0, 1]
     readouts := #[
       { path := #["body", "body", "body", "body", "body", "fn", "fn", "arg", "body"]
-        stateBinder := 5 }] }
+        stateBinder := 5
+        functionOperand := false
+        stateOperand := none
+        booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -366,8 +391,8 @@ namespace mean_closed_orbits
 
 abbrev arena : Arena where
   signature := fixedTailSignature
-  Law R := ∀ {d : ℕ} (i : Fin d) (hd : 1 < d) {c : ℝ}
-    (hc : c ∈ Ioc (1 / (d : ℝ)) 1),
+  Law R := ∀ {d : ℕ} (i : Fin d) (_hd : 1 < d) {c : ℝ}
+    (_hc : c ∈ Ioc (1 / (d : ℝ)) 1),
         OrbitWitness i (fun μ => R.readout () ⟨d, i⟩ μ) c (1 / (d : ℝ))
 
 private def rejected : Realization fixedTailSignature :=
@@ -405,10 +430,14 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Topology.Measures.SphericalFourthLowerTail
+    definition := none
     coordinates := #[0, 1]
     readouts := #[
       { path := #["body", "body", "body", "body", "body", "fn", "fn", "arg", "body"]
-        stateBinder := 5 }] }
+        stateBinder := 5
+        functionOperand := false
+        stateOperand := none
+        booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -419,7 +448,7 @@ namespace uniform_closed_orbit
 
 abbrev arena : Arena where
   signature := tailSignature
-  Law R := ∀ {d : ℕ} (i : Fin d) {t : ℝ} (ht : t ≤ 1 / (d : ℝ)),
+  Law R := ∀ {d : ℕ} (i : Fin d) {t : ℝ} (_ht : t ≤ 1 / (d : ℝ)),
         OrbitWitness i (fun μ => R.readout () ⟨d, i, t⟩ μ) (1 / (d : ℝ)) 1
 
 private def rejected : Realization tailSignature :=
@@ -457,10 +486,14 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Topology.Measures.SphericalFourthLowerTail
+    definition := none
     coordinates := #[0, 1, 2]
     readouts := #[
       { path := #["body", "body", "body", "body", "fn", "fn", "arg", "body"]
-        stateBinder := 4 }] }
+        stateBinder := 4
+        functionOperand := false
+        stateOperand := none
+        booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -510,10 +543,14 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Topology.Measures.SphericalFourthLowerTail
+    definition := none
     coordinates := #[0, 1, 2]
     readouts := #[
       { path := #["body", "body", "body", "fn", "fn", "arg", "body"]
-        stateBinder := 3 }] }
+        stateBinder := 3
+        functionOperand := false
+        stateOperand := none
+        booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
