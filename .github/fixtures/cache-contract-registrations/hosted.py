@@ -1,76 +1,83 @@
-"""Exercise the original frozen shard with its five inputs absent from the consumer."""
-from hashlib import sha256
+"""Run original consumer cases with each installed helper present, removed and restored."""
+from hashlib import file_digest, sha256
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from xml.etree import ElementTree
 import json
 import os
-import shutil
+import platform
 import subprocess
-import sys
+import tarfile
 
 host = Path.cwd()
-candidate = host.parent / "tools-source"
-control = host.parent / "controls/.github/fixtures/cache-contract-registrations"
-spec = json.loads((control/"frozen-inputs.json").read_bytes())
-scratch = Path(os.environ["RUNNER_TEMP"])
-out = scratch/"cache-contract-registrations"
+controls = host.parent/'controls/.github/fixtures/cache-contract-registrations'
+spec = json.loads((controls/'support-replay.json').read_bytes())
+platform_id = {'Darwin':'macos-26','Linux':'ubuntu-24.04-arm'}[platform.system()]
+temp = Path(os.environ['RUNNER_TEMP'])
+out = temp/'cache-contract-registrations'
 out.mkdir()
+install = temp/'support-admission'
+install.mkdir()
+asset = spec['assets'][platform_id]
+assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == spec['host']
+subprocess.run(['git','rm','--','Meta/tools-release.json'],check=True)
+assert not (host/'tools').exists() and not (host/'build/tools-releases').exists()
+subprocess.run(['gh','release','download',spec['tag'],'-R','the-omega-institute/trureturing-harness-ci',
+                '-p',asset['name'],'-D',str(temp)],check=True)
+archive = temp/asset['name']
+with archive.open('rb') as stream:
+    assert file_digest(stream,'sha256').hexdigest() == asset['sha256']
+with tarfile.open(archive) as package:
+    package.extractall(install,filter='data')
+native = install/'trureturing-admission'
+binaries = install/'project-tests/assemblies'
+assert native.is_file()
+results = {}
+failures = {}
 
-
-def git(repo, *args):
-    return subprocess.check_output(["git", "-C", repo, *args], text=True).strip()
-
-
-def run(label, command):
-    path = out/(label+".log")
-    with path.open("wb") as f:
-        result = subprocess.run(command,cwd=host,stdout=f,stderr=subprocess.STDOUT)
-    return result.returncode,path.read_bytes()
-
-
-assert git(host,"rev-parse","HEAD") == spec["consumer"]
-assert git(candidate,"rev-parse","HEAD") == spec["source"]
-subprocess.run([sys.executable,candidate/".github/scripts/install-fixture.py",host],check=True)
-fixture = Path("tools/tests/StrataLint.Lean.Tests/FrozenDependencies")
-owned = candidate/fixture
-assert set(p.name for p in owned.iterdir()) == set(spec["materials"])
-for name, digest in spec["materials"].items():
-    assert sha256((host/fixture/name).read_bytes()).hexdigest() == sha256((owned/name).read_bytes()).hexdigest() == digest
-
-retired = scratch/"historical-frozen-inputs"
-(host/fixture).rename(retired)
-assert not (host/fixture).exists()
-pin = Path("Meta/tools-release.json")
-installed_pin = json.loads((host/pin).read_bytes())
-cached = host/"build/tools-releases"/(installed_pin["sha256"]+".tar.gz")
-assert sha256(cached.read_bytes()).hexdigest() == installed_pin["sha256"]
-# The retired working revision has neither a pin nor its cached archive.
-git(host, "rm", "--", str(pin))
-git(host, "-c", "user.name=fixture", "-c", "user.email=fixture@invalid", "commit", "-qm", "Withdraw the installed Tools pin")
-assert not (host/pin).exists() and not git(host,"ls-files","--",str(pin))
-for file in (host/"build/tools-releases").glob("*.tar.gz"):
-    file.unlink()
-archive = candidate/"build/trureturing-tools.tar.gz"
-archive.unlink()
-driver = owned/"run.py"
-missing = owned/"Mixed.lean"
-with TemporaryDirectory(dir=scratch) as temp:
-    parked = Path(temp)/missing.name
-    missing.rename(parked)
+def exercise(helper, entry):
+    desired = entry['platforms'][platform_id]
+    library = binaries/(helper+'.dll')
+    assert sha256(library.read_bytes()).hexdigest() == desired['helper']
+    project = entry['suite']
+    suite = binaries/(project+'.dll')
+    args = [native,'project-test',f'tools/tests/{project}/{project}.csproj','--filter','FullyQualifiedName='+entry['method']]
+    def run(phase):
+        folder = out/helper/phase
+        folder.mkdir(parents=True)
+        with (folder/'console').open('wb') as log:
+            process = subprocess.run(args,cwd=host,env=os.environ|{'TEST_RESULTS_DIRECTORY':str(folder)},stdout=log,stderr=subprocess.STDOUT,timeout=300)
+        cases = {}
+        messages = (folder/'console').read_bytes()
+        for path in folder.rglob('*.trx'):
+            data = path.read_bytes()
+            messages += data
+            xml = ElementTree.fromstring(data)
+            sources = {u.attrib['id']:Path(u.find('{*}TestMethod').attrib['codeBase']) for u in xml.findall('.//{*}UnitTest')}
+            for result in xml.findall('.//{*}UnitTestResult'):
+                key = result.attrib['testId']
+                assert key not in cases and sources[key] == suite
+                cases[key]=[result.attrib['testName'],result.attrib['outcome']]
+        return {'exit':process.returncode,'tests':cases,'names_helper':helper.encode() in messages}
+    present = run('present')
+    assert present['exit'] == 0 and present['tests'] == desired['cases'],present
+    held = temp/(helper+'.withheld')
+    library.rename(held)
     try:
-        rc, failure = run("missing-fixture", [sys.executable,"-B",driver])
-        assert rc != 0 and b"FileNotFoundError" in failure and str(missing).encode() in failure
+        missing = run('withdrawn')
     finally:
-        parked.rename(missing)
-assert sha256(missing.read_bytes()).hexdigest() == spec["materials"][missing.name]
-rc, log = run("restored-shard",[sys.executable,candidate/".github/scripts/test-suites.py","contract","frozen"])
-assert rc == 0, log[-4000:]
-assert str(driver).encode() in log
-markers = [b"FROZEN_REFRESH_OK selectors=1",b"pin or declaration inventory does not match the current report",
-           b"MergedForward.json",b"MergedReverse.json",b"LEDGER_ALIGN selectors_considered=1 changed=0 added=1"]
-assert all(marker in log for marker in markers)
-assert not (host/fixture).exists() and not archive.exists()
-assert not list((host/"build/tools-releases").glob("*.tar.gz")) and not (host/pin).exists()
-(out/"measured.json").write_text(json.dumps(dict(source=spec["source"],consumer=spec["consumer"],
-    files=spec["materials"],original=spec["original_job"],withdrawn=missing.name,restored=True,withdrawn_pin=installed_pin,
-    markers={m.decode():log.count(m) for m in markers},log_sha256=sha256(log).hexdigest()),indent=2))
+        held.rename(library)
+    restored = run('restored')
+    assert sha256(library.read_bytes()).hexdigest() == desired['helper']
+    assert restored['exit'] == 0 and restored['tests'] == present['tests'], restored
+    assert missing['exit'] != 0 and missing['names_helper'],missing
+    assert all(v[1]!='Passed' for v in missing['tests'].values()),missing
+    return dict(ordinals=entry['ordinals'],sha256=desired['helper'],present=present,withdrawn=missing,restored=restored)
+for helper,entry in spec['cases'].items():
+    try:
+        results[helper] = exercise(helper,entry)
+    except (AssertionError, OSError, ValueError, subprocess.SubprocessError) as error:
+        failures[helper] = str(error)
+    print(helper, 'passed' if helper in results else failures[helper], flush=True)
+assert not (host/'tools').exists() and not (host/'Meta/tools-release.json').exists()
+(out/'measured.json').write_text(json.dumps(dict(host=spec['host'],source=spec['source'],asset=asset,results=results,failures=failures),indent=2))
+assert not failures,failures
