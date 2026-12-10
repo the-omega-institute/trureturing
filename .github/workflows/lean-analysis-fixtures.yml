@@ -1,4 +1,4 @@
-name: Generate and fetch Scribe resources after withdrawing the historical release shell
+name: Verify the installed InstructionContract batch PR reader on the retirement checkout
 on: workflow_dispatch
 permissions:
   actions: read
@@ -57,7 +57,7 @@ jobs:
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py materialize
           python3 -B ../controls/.github/fixtures/cache-contract-registrations/materialize.py filemap
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/project-readers.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/batch-reader.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
