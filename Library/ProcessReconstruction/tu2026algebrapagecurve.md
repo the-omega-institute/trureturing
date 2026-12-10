@@ -188,3 +188,50 @@ at most three gives the exact answer. At $q=9/10$, $\lambda=1/2$
 and $\delta=p\lambda$, an explicit mixed completion strictly
 improves on the best pure tail.
 [Proof, cubic calculation and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1893)
+
+## Tail rank and the low-probability entropy coefficient
+
+Take a uniform rank-$N$ retained block with a pure marginal on a
+memory of dimension $N+1$. Let $F_s(q,E)$ be the optimum with
+discarded weight $q$, tail rank at most $s\le N$, and normalized
+mean tail energy at most $a_1+E$. Repeat each shifted energy
+$a_j-a_1$ exactly $s$ times. Let $G_s(E)$ be the maximum entropy
+of a probability law on the lowest $N$ of these levels, or all
+available levels when there are fewer, with mean at most $E$.
+For $0<q\le N/(N+1)$,
+
+$$
+h(q)+qG_s(E)\ \le\ F_s(q,E)\ \le\ h(q)+qG_s(E)+(N-1)q^2 .
+$$
+
+Purification replaces the tail Hamiltonian by $H_Q\otimes I_s$.
+Passive rearrangement bounds the energy of the tail memory
+eigenvalues. When its spectrum has $N+1$ positive eigenvalues,
+move the smallest weight into the lower energy levels. The
+entropy comparison follows from $1-q\ge q/N$. A coherent
+completion realizes the first-order coefficient. The probability
+range is sharp uniformly over tail spectra and budgets. Above
+it, a pure tail can give a uniform marginal on all $N+1$ memory
+levels while attaining the merged joint spectrum.
+
+For a simple ground energy, the rank-$(N-1)$ coefficient reaches
+$\log N$ exactly at excess energy $(a_2-a_1)/N$. The rank-$N$
+coefficient already equals $\log N$ at the ground. Below that
+gap-dependent budget, every optimum has tail rank at least $N$
+for sufficiently small positive $q$. Some optimum has rank
+exactly $N$. The construction that achieves the first-order
+value occupies just the ground mode on the discarded system.
+
+When $s\dim Q\le N$, the value at every $0<q<1$ is
+$h(q)+qG_s(E)+\log N-H(x_0)$, where $x_0$ has $s$ entries
+$p/N+q/s$ and $N-s$ entries $p/N$. The entropy deficit from
+departing from the Gibbs memory law covers the gain from making
+the auxiliary marginal less uniform. For a simple tail spectrum
+below the mean energy of the uniform law on the selected repeated
+levels, the second-order coefficient is
+$\frac N2(\sum_i\mu_i^2-1/N)$. Here $\mu$ is the auxiliary
+spectrum of the passive Gibbs purification. Each complete group
+of $s$ repeated levels contributes equally to $s$ coordinates,
+and the last partial group adds its common Gibbs weight to the
+corresponding number of coordinates.
+[Proof, rank-three example and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1894)
