@@ -194,11 +194,16 @@ theorem steps_formula (v m : ℕ) : 2*steps v m=5*v*(45*v+6*m+9)+46*v+4 := by
   unfold steps
   nlinarith only [suffix_length v m]
 
+theorem suffix_run (v m : ℕ) (out : Word) (r : Registers 8) :
+    Exec writer writer.start (bank (counters v m 0) v out r) (steps v m)
+      (true,bank (counters v m v) 0 ((suffix v m).reverse++out) r) := by
+  simpa only [full_segment,Nat.zero_add,steps] using segment_run v m v 0 out r
+
 /-- The initialized nine-stack machine emits the complete suffix onto any reverse buffer. -/
 theorem compiled_suffix (v m : ℕ) (out : Word) (r : Registers 8) :
     StackMachine.run (compile writer encoding) (steps v m)
       ⟨encoding.encode writer.start,bank (counters v m 0) v out r⟩ =
         some (true,bank (counters v m v) 0 ((suffix v m).reverse++out) r) := by
-  exact compile_exec encoding (by simpa only [full_segment,Nat.zero_add,steps] using segment_run v m v 0 out r)
+  exact compile_exec encoding (suffix_run v m out r)
 
 end D5.S3.Geometry.AngularReadouts.KleinOctantSATAxisCycleWriter
