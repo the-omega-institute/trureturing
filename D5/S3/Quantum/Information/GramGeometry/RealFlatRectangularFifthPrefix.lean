@@ -26,7 +26,6 @@ private theorem norm_sq_eq_dot {ι : Type*} [Fintype ι] (x : EuclideanSpace ℝ
     ‖x‖ ^ 2 = x.ofLp ⬝ᵥ x.ofLp := by
   rw [EuclideanSpace.real_norm_sq_eq]
   simp only [dotProduct, pow_two]
-  rfl
 
 /-- The raw fifth spectral prefix is at most four per slice and one more,
 for an exactly product-flat real rectangular Gram with at least two slices. -/
@@ -101,8 +100,9 @@ theorem raw_flat_rectangular_prefix_five_le
       (by simpa only [dotProduct, pow_two] using mul_le_mul_of_nonneg_left hvec hu)
   have htrace : (T * Tᵀ).trace =
       ∑ a : Fin 5, (Fᵀ *ᵥ (w a).ofLp) ⬝ᵥ (Fᵀ *ᵥ (w a).ofLp) := by
-    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
-      dotProduct, Matrix.mulVec, J, Fintype.sum_prod_type, T]
+    change (∑ i : Fin m, ∑ aj : Fin 5 × Fin 5, T i aj * T i aj) = _
+    simp only [Matrix.transpose_apply, dotProduct, Matrix.mulVec,
+      J, Fintype.sum_prod_type, T]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun i _ => ?_
     refine Finset.sum_congr rfl fun j _ => ?_

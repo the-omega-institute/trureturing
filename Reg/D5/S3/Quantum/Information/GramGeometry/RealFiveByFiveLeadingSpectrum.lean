@@ -12,7 +12,7 @@ namespace Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectr
 
 open _root_.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
   (top_eigenvalue_le_five second_eigenvalue_le_four fifth_eigenvalue_bound
-    fifth_eigenvalue_squared_trace_bound)
+    fifth_eigenvalue_squared_trace_bound contraction_slice_covariance_trace_le)
 open _root_.D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
@@ -894,6 +894,68 @@ def helperAudit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, 
 #print axioms helperAudit
 
 end AlignedHelper
+
+namespace ContractingTrace
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {κ : Type u} [Fintype κ] (T : Factor κ)
+    (_hpair : ∀ (w : EuclideanSpace ℝ κ), ‖w‖ = 1 → ∀ x y : Fin 5 → ℝ,
+      (x ⬝ᵥ (gramSlice T w *ᵥ y)) ^ 2 ≤ (x ⬝ᵥ x) * (y ⬝ᵥ y))
+    (_hk : 2 ≤ Fintype.card κ),
+    R.readout () () (T * Tᵀ).trace (4 * (Fintype.card κ : ℝ) + 1)
+
+private theorem rejected_law : ¬ arena.{u}.Law rejected := by
+  intro h
+  have hpair (w : EuclideanSpace ℝ (ULift.{u} (Fin 2))) (_hw : ‖w‖ = 1)
+      (x y : Fin 5 → ℝ) :
+      (x ⬝ᵥ (gramSlice (0 : Factor (ULift.{u} (Fin 2))) w *ᵥ y)) ^ 2 ≤
+        (x ⬝ᵥ x) * (y ⬝ᵥ y) := by
+    have hx : 0 ≤ x ⬝ᵥ x := Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
+    have hy : 0 ≤ y ⬝ᵥ y := Finset.sum_nonneg fun i _ => mul_self_nonneg (y i)
+    simpa [gramSlice] using mul_nonneg hx hy
+  exact h (0 : Factor (ULift.{u} (Fin 2))) hpair (by simp)
+
+def helperSource : Registration arena (type_of% @contraction_slice_covariance_trace_le.{u}) where
+  actual := realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@contraction_slice_covariance_trace_le.{u}, rejected, rejected_law.{u}⟩
+  sensitivity := oneRole arena.Law (realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e)) (rejected) rejected_law.{u}
+  dependence := dependence
+
+def helperAudit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@contraction_slice_covariance_trace_le.{u}) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.contraction_slice_covariance_trace_le.audit
+  realizationName := `Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum.ContractingTrace.helperSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨helperSource.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ x y => x ≤ y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ContractingTrace
 
 end
 end Reg.D5.S3.Quantum.Information.GramGeometry.RealFiveByFiveLeadingSpectrum
