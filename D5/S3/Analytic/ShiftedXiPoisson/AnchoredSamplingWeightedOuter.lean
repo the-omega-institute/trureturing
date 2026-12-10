@@ -26,7 +26,7 @@ def weightedCost (α β γ t x y : ℝ) : ℝ :=
   Real.pi * (t ^ 3 * ‖(samplingMatrix (![x, y] : Fin 2 → ℝ) t)⁻¹ *
     Matrix.diagonal (![α, β, γ] : Fin 3 → ℝ)‖)
 
-private theorem weightedCost_nonneg {α β γ t x y : ℝ} (ht : 0 ≤ t) :
+theorem weightedCost_nonneg {α β γ t x y : ℝ} (ht : 0 ≤ t) :
     0 ≤ weightedCost α β γ t x y :=
   mul_nonneg Real.pi_pos.le (mul_nonneg (pow_nonneg ht 3) (norm_nonneg _))
 
