@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: When the subdivision constant has a real conjugate below -1, the rational directions on a face mirror line with a finite address are exactly a = b and 4 (-2)^k (a - b) = a + 2 b. -/
+   digest: For a positive real subdivision constant with a real embedding of its field sending it below -1, a face point (a, b, b) with positive coordinates and rational ratio a / b has a finite address exactly when a = b or 4 (-2)^k (a - b) = a + 2 b for some k. -/
 
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Rat.Cast.CharZero
@@ -32,11 +32,12 @@ conjugate region `s ≤ 2 / d - 1 ∨ d ≤ s` with `2 ≤ d` is invariant under
 `s ↦ σ lam (s - 2)` and `s ↦ 2 / s - 1` when `d ^ 2 ≤ -σ lam (3 d - 2)`; for `2 < d` it contains
 none of `0, 1, 2`. Rational starting points are fixed by `σ`, so a rational `t > 2` never reaches
 `1` or `2`; when `lam ≤ 0` the same holds because the orbit becomes and stays non-positive. On the
-interval `(0, 2)` the central map is linearized by `w(u) = (u - 1) / (u + 2)`, which it multiplies by
-`-2`. Together these give the complete list of rational starting points that reach `1` or `2`.
-For `lam > 0` the face reading from `(a, b, b)`, `(b, a, b)` or `(b, b, a)` follows the
-mirror-line reading of `a / b` step by step, which gives the complete list of rational
-mirror-line directions of a face that reach a vertex or the centre.
+interval `(0, 2)` the central map is linearized by `w(u) = (u - 1) / (u + 2)`, which it multiplies
+by `-2`. Together these give the complete list of rational starting points that reach `1` or `2`.
+For `lam > 0` the face reading from `(a, b, b)`, `(b, a, b)` or `(b, b, a)` with real
+`a, b > 0` follows the mirror-line reading of `a / b` step by step. When the ratio `a / b` is
+rational this gives the complete list of mirror-line directions of a face that reach a vertex or
+the centre.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
@@ -452,24 +453,33 @@ theorem face_hits_iff_mirror {lam : ℝ} (hlam : 0 < lam) {a b : ℝ} (ha : 0 < 
       ∃ n : ℕ, (mirrorStep lam)^[n] (a / b) = 1 ∨ (mirrorStep lam)^[n] (a / b) = 2 :=
   shape_hits_iff hlam (div_pos ha hb) ⟨a, b, ha, hb, by field_simp, hP⟩
 
-/-- Let `0 < lam` and let `σ : ℚ⟮lam⟯ →+* ℝ` be an embedding with `σ lam < -1`. For rationals
-`a, b > 0` and `P` one of `(a, b, b)`, `(b, a, b)`, `(b, b, a)`, the face reading with multiplier
-`1 / lam` started at `P` reaches a vertex or the centre exactly when `a = b` or
-`4 (-2)^k (a - b) = a + 2 b` for some `k`. -/
+/-- Let `0 < lam` and let `σ : ℚ⟮lam⟯ →+* ℝ` be an embedding with `σ lam < -1`. For reals
+`a, b > 0` whose ratio `a / b` is rational and `P` one of `(a, b, b)`, `(b, a, b)`, `(b, b, a)`, the
+face reading with multiplier `1 / lam` started at `P` reaches a vertex or the centre exactly when
+`a = b` or `4 (-2)^k (a - b) = a + 2 b` for some `k`. -/
 theorem face_hits_iff {lam : ℝ} (hlam : 0 < lam) (σ : ℚ⟮lam⟯ →+* ℝ)
-    (hσ : σ (AdjoinSimple.gen ℚ lam) < -1) (a b : ℚ) (ha : 0 < a) (hb : 0 < b)
-    {P : ℝ × ℝ × ℝ} (hP : P = ((a : ℝ), (b : ℝ), (b : ℝ)) ∨ P = ((b : ℝ), (a : ℝ), (b : ℝ)) ∨
-      P = ((b : ℝ), (b : ℝ), (a : ℝ))) :
+    (hσ : σ (AdjoinSimple.gen ℚ lam) < -1) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hq : ∃ q : ℚ, a / b = q)
+    {P : ℝ × ℝ × ℝ} (hP : P = (a, b, b) ∨ P = (b, a, b) ∨ P = (b, b, a)) :
     (∃ n : ℕ, IsVertex ((faceStep (1 / lam))^[n] P) ∨ IsCentre ((faceStep (1 / lam))^[n] P)) ↔
       a = b ∨ ∃ k : ℕ, 4 * (-2) ^ k * (a - b) = a + 2 * b := by
+  obtain ⟨q, hq⟩ := hq
   have hb0 : b ≠ 0 := hb.ne'
-  rw [face_hits_iff_mirror hlam (by exact_mod_cast ha) (by exact_mod_cast hb) hP,
-    show ((a : ℝ) / b) = ((a / b : ℚ) : ℝ) by push_cast; rfl,
-    mirrorStep_hits_iff (Or.inr ⟨σ, hσ⟩), div_eq_one_iff_eq hb0]
-  refine or_congr Iff.rfl (exists_congr fun k => ?_)
-  have e1 : a / b - 1 = (a - b) / b := by field_simp
-  have e2 : a / b + 2 = (a + 2 * b) / b := by field_simp
-  rw [e1, e2, ← mul_div_assoc, div_left_inj' hb0]
+  have ha' : a = q * b := by rw [← hq]; field_simp
+  rw [face_hits_iff_mirror hlam ha hb hP, hq, mirrorStep_hits_iff (Or.inr ⟨σ, hσ⟩), ha']
+  refine or_congr ?_ (exists_congr fun k => ?_)
+  · constructor
+    · rintro rfl; simp
+    · intro h
+      have : (q : ℝ) = 1 := mul_right_cancel₀ hb0 (by rw [one_mul]; exact h)
+      exact_mod_cast this
+  · constructor
+    · intro h
+      have h' : 4 * (-2 : ℝ) ^ k * ((q : ℝ) - 1) = q + 2 := by exact_mod_cast h
+      linear_combination b * h'
+    · intro h
+      have h' : (4 * (-2 : ℝ) ^ k * ((q : ℝ) - 1) - (q + 2)) * b = 0 := by linear_combination h
+      exact_mod_cast sub_eq_zero.1 ((mul_eq_zero.1 h').resolve_right hb0)
 
 /-- The hypothesis on `σ` holds whenever `lam` is algebraic with a real conjugate below `-1`. -/
 example {lam lam' : ℝ} (hint : IsIntegral ℚ lam) (hconj : aeval lam' (minpoly ℚ lam) = 0)

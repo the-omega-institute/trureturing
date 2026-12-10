@@ -41,6 +41,7 @@ private theorem liftQ_up (q : ℚ) : liftQ.{u, v} (ULift.up q) = ULift.up q := r
 
 namespace Region
 
+set_option linter.checkUnivs false in
 /-- Parameters: the source field, the ordered target field, the homomorphism and the region
 constant `d`. State: the source element `t`. Observation: `d ≤ σ t`. -/
 abbrev Params := Σ K : Type u, Σ _ : Field K, Σ L : Type v, Σ fL : Field L,
@@ -201,20 +202,6 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Hits
 
-/-- A reading starting at or below `0` stays at or below `0`. -/
-private theorem iterate_nonpos (lam : ℝ) {u : ℝ} (hu : u ≤ 0) (n : ℕ) :
-    (mirrorStep lam)^[n] u ≤ 0 := by
-  induction n with
-  | zero => exact hu
-  | succ n ih =>
-    rw [Function.iterate_succ_apply']
-    have : ¬ 2 < (mirrorStep lam)^[n] u := by linarith
-    simp only [mirrorStep, this, ite_false]
-    rcases ih.lt_or_eq with ht | ht
-    · have : 2 / (mirrorStep lam)^[n] u < 0 := div_neg_of_pos_of_neg (by norm_num) ht
-      linarith
-    · rw [ht]; norm_num
-
 namespace Reduction
 
 /-- Parameters: the constant `lam` and the coordinate `b`. State: the coordinate `a`.
@@ -244,15 +231,20 @@ theorem rejected_law : ¬ arena.Law rejected := by
 
 theorem dependence : ObservationalDependence family actual := by
   intro _
-  refine ⟨(1, 1), 1, -1, fun he => ?_⟩
-  have h1 : ∃ n : ℕ, (mirrorStep 1)^[n] ((1 : ℝ) / 1) = 1 ∨ (mirrorStep 1)^[n] ((1 : ℝ) / 1) = 2 :=
+  refine ⟨(0, 1), 1, -1, fun he => ?_⟩
+  have h1 : ∃ n : ℕ, (mirrorStep 0)^[n] ((1 : ℝ) / 1) = 1 ∨ (mirrorStep 0)^[n] ((1 : ℝ) / 1) = 2 :=
     ⟨0, Or.inl (by norm_num)⟩
-  change (∃ n : ℕ, (mirrorStep 1)^[n] ((1 : ℝ) / 1) = 1 ∨ (mirrorStep 1)^[n] ((1 : ℝ) / 1) = 2) =
-    (∃ n : ℕ, (mirrorStep 1)^[n] ((-1 : ℝ) / 1) = 1 ∨ (mirrorStep 1)^[n] ((-1 : ℝ) / 1) = 2) at he
-  rw [he] at h1
-  obtain ⟨n, hn⟩ := h1
-  have := iterate_nonpos 1 (u := (-1 : ℝ) / 1) (by norm_num) n
-  rcases hn with h | h <;> linarith
+  change (∃ n : ℕ, (mirrorStep 0)^[n] ((1 : ℝ) / 1) = 1 ∨ (mirrorStep 0)^[n] ((1 : ℝ) / 1) = 2) =
+    (∃ n : ℕ, (mirrorStep 0)^[n] ((-1 : ℝ) / 1) = 1 ∨ (mirrorStep 0)^[n] ((-1 : ℝ) / 1) = 2) at he
+  rw [he, show ((-1 : ℝ) / 1) = ((-1 : ℚ) : ℝ) by norm_num,
+    mirrorStep_hits_iff (Or.inl le_rfl)] at h1
+  rcases h1 with h | ⟨k, hk⟩
+  · norm_num at h
+  · have habs := congrArg abs hk
+    rw [abs_mul, abs_mul, abs_pow] at habs
+    norm_num at habs
+    have : (1 : ℚ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
+    linarith
 
 def source : Registration arena (type_of% @face_hits_iff_mirror) where
   actual := actual
@@ -336,7 +328,7 @@ namespace Face
 
 /-- Parameter: the coordinate `b`. State: the coordinate `a`. Observation: `a = b`. -/
 abbrev family : Signature :=
-  Reg.Support.UniverseSingleReadout.signature ℚ (fun _ => ℚ) (fun _ => Bool)
+  Reg.Support.UniverseSingleReadout.signature ℝ (fun _ => ℝ) (fun _ => Bool)
 
 def actual : Realization family :=
   realize family (fun _ b a => decide (a = b)) (fun e => nomatch e)
@@ -347,9 +339,8 @@ def rejected : Realization family :=
 abbrev arena : Arena where
   signature := family
   Law r := ∀ {lam : ℝ}, 0 < lam → ∀ (σ : ℚ⟮lam⟯ →+* ℝ), σ (AdjoinSimple.gen ℚ lam) < -1 →
-    ∀ (a b : ℚ), 0 < a → 0 < b → ∀ {P : ℝ × ℝ × ℝ},
-    (P = ((a : ℝ), (b : ℝ), (b : ℝ)) ∨ P = ((b : ℝ), (a : ℝ), (b : ℝ)) ∨
-      P = ((b : ℝ), (b : ℝ), (a : ℝ))) →
+    ∀ {a b : ℝ}, 0 < a → 0 < b → (∃ q : ℚ, a / b = q) → ∀ {P : ℝ × ℝ × ℝ},
+    (P = (a, b, b) ∨ P = (b, a, b) ∨ P = (b, b, a)) →
     ((∃ n : ℕ, IsVertex ((faceStep (1 / lam))^[n] P) ∨ IsCentre ((faceStep (1 / lam))^[n] P)) ↔
       r.readout () b a = true ∨ ∃ k : ℕ, 4 * (-2) ^ k * (a - b) = a + 2 * b)
 
@@ -357,7 +348,7 @@ theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   obtain ⟨σ, hσ⟩ := exists_conj_sqrt_two
   have hpos : (0 : ℝ) < √2 := by positivity
-  have := (h hpos σ hσ 1 1 one_pos one_pos (P := (((1 : ℚ) : ℝ), ((1 : ℚ) : ℝ), ((1 : ℚ) : ℝ)))
+  have := (h hpos σ hσ (a := 1) (b := 1) one_pos one_pos ⟨1, by norm_num⟩ (P := (1, 1, 1))
     (Or.inl rfl)).1 ⟨0, Or.inr ⟨rfl, rfl⟩⟩
   simp only [rejected, realize, Bool.false_eq_true, false_or] at this
   obtain ⟨k, hk⟩ := this
@@ -366,8 +357,8 @@ theorem rejected_law : ¬ arena.Law rejected := by
 theorem dependence : ObservationalDependence family actual := by
   intro _
   refine ⟨1, 1, 2, ?_⟩
-  change decide ((1 : ℚ) = 1) ≠ decide ((2 : ℚ) = 1)
-  decide
+  change decide ((1 : ℝ) = 1) ≠ decide ((2 : ℝ) = 1)
+  simp
 
 def source : Registration arena (type_of% @face_hits_iff) where
   actual := actual
@@ -402,7 +393,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[5]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "arg", "fn", "arg"]
+        "body", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
