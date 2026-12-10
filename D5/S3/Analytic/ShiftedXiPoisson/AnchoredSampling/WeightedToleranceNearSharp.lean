@@ -51,7 +51,7 @@ private theorem endpoint_at_design {q γ t p : ℝ} (hq : 0 < q) (hγ : 0 < γ)
   geometry_resize (mul_nonneg hq.le hp.1) (mul_nonneg hq.le (sub_nonneg.mpr hp.2))
     hγ.le ht hz.1 hz.2.1 hz.2.2
 
-private theorem normalized_difference {q γ t p₁ p₂ : ℝ} (hq : 0 < q) (hγ : 0 < γ)
+theorem normalized_difference {q γ t p₁ p₂ : ℝ} (hq : 0 < q) (hγ : 0 < γ)
     (ht : t ∈ Ioc (0 : ℝ) 1) (hp₁ : p₁ ∈ Icc (0 : ℝ) 1) (hp₂ : p₂ ∈ Icc (0 : ℝ) 1)
     (hp : p₁ < p₂) {z : ℝ × ℝ} (hz : z ∈ legalRatios) :
     (weightedCost (q * p₁) (q * (1 - p₁)) γ t z.1 z.2 -
@@ -311,7 +311,7 @@ private theorem tolerance_ratio_le {q γ t p : ℝ} (hq : 0 < q) (hγ : 0 < γ)
   change q ≤ 16 * r ^ 2 * γ
   linarith only [hq₂, hsmall]
 
-private theorem small_optimizer_expansion {q γ t p : ℝ} (hq : 0 < q) (hγ : 0 < γ)
+theorem small_optimizer_expansion {q γ t p : ℝ} (hq : 0 < q) (hγ : 0 < γ)
     (ht : t ∈ Ioc (0 : ℝ) 1) (hp : p ∈ Icc (0 : ℝ) 1)
     {z : ℝ × ℝ} (hz : z ∈ legalRatios)
     (hm : IsMinOn (fun w => weightedCost (q * p) (q * (1 - p)) γ t w.1 w.2) legalRatios z) :
@@ -333,7 +333,7 @@ private theorem small_optimizer_expansion {q γ t p : ℝ} (hq : 0 < q) (hγ : 0
   have he := weighted_tolerance_expansion hγ hη₀ hη ht hp z hz hm'
   exact ⟨he.1, he.2.1⟩
 
-private theorem optimizer_depth_limit {η t p : ℕ → ℝ} {z : ℕ → ℝ × ℝ}
+theorem optimizer_depth_limit {η t p : ℕ → ℝ} {z : ℕ → ℝ × ℝ}
     (hη₀ : ∀ n, 0 < η n) (ht₀ : ∀ n, 0 ≤ t n) (hp : ∀ n, p n ∈ Icc (0 : ℝ) 1)
     (hη : Tendsto η atTop (𝓝 0)) (ht : Tendsto t atTop (𝓝 0))
     (he : ∀ᶠ n in atTop,
