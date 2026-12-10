@@ -168,11 +168,11 @@ private theorem nonzero_mass_endpoints (Y : Matrix ι ι ℂ) (density : Density
       exact (mass_ne_zero Y density j j).mpr ne zero
     exact (mass_ne_zero Y density i j).mp positive (column_zero Y density.1 j diag i)
 
-/-- Every nonempty label set gives a positive trace-one rank-one probe,
-with exactly its Cartesian square as the support of the physical readout. -/
-private theorem probe (S : Finset ι) (nonempty : S.Nonempty) :
+/-- The uniform pure probe on a nonempty label set has constant entries
+on its Cartesian square. -/
+theorem uniform_probe_entries (S : Finset ι) (nonempty : S.Nonempty) :
     ∃ Y : Matrix ι ι ℂ, Density Y ∧
-      ∀ i j, physicalReadout Y i j ≠ 0 ↔ i ∈ S ∧ j ∈ S := by
+      ∀ i j, Y i j = if i ∈ S ∧ j ∈ S then ((1/(S.card:ℝ):ℝ):ℂ) else 0 := by
   let v (i : ι) : ℂ := if i ∈ S then 1 else 0
   let Y := (1/(S.card:ℝ)) • vecMulVec v (star v)
   have cardPos : 0 < (S.card:ℝ) := by exact_mod_cast nonempty.card_pos
@@ -186,8 +186,16 @@ private theorem probe (S : Finset ι) (nonempty : S.Nonempty) :
     rw [← Finset.sum_filter]
     have nonzeroCard : (S.card : ℂ) ≠ 0 := by exact_mod_cast nonempty.card_pos.ne'
     simp [mul_inv_cancel₀ nonzeroCard]
-  refine ⟨Y,⟨hY,trace⟩,fun i j => ?_⟩
-  rw [mass_ne_zero Y ⟨hY,trace⟩,params]
+  exact ⟨Y,⟨hY,trace⟩,params⟩
+
+/-- Every nonempty label set gives a positive trace-one rank-one probe,
+with exactly its Cartesian square as the support of the physical readout. -/
+private theorem probe (S : Finset ι) (nonempty : S.Nonempty) :
+    ∃ Y : Matrix ι ι ℂ, Density Y ∧
+      ∀ i j, physicalReadout Y i j ≠ 0 ↔ i ∈ S ∧ j ∈ S := by
+  obtain ⟨Y, density, params⟩ := uniform_probe_entries S nonempty
+  refine ⟨Y, density, fun i j => ?_⟩
+  rw [mass_ne_zero Y density,params]
   by_cases incl : i ∈ S ∧ j ∈ S <;> simp [incl,nonempty.ne_empty]
 
 
