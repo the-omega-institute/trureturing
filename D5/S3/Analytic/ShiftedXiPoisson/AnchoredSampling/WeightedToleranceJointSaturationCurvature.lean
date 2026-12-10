@@ -44,7 +44,7 @@ private noncomputable def profileSecond (t x : ℝ) : ℝ :=
 private noncomputable def reciprocalSecond (x : ℝ) : ℝ :=
   6 / x ^ 4 + 2 / x ^ 3 + 2 / (1 - x) ^ 3
 
-private noncomputable def endpointSecond (γ q t p x : ℝ) : ℝ :=
+noncomputable def endpointSecond (γ q t p x : ℝ) : ℝ :=
   2 * (8 - 2 * t) * (γ * outer t - q * p * anchor t) / (1 - x) ^ 3 +
     q * (8 - 2 * t) * (profileSecond t x * reciprocal x +
       2 * profileDeriv t p x * reciprocalDeriv x + profile t p x * reciprocalSecond x)
@@ -123,14 +123,14 @@ private theorem stationary_ratio_derivatives {γ q t p x : ℝ} (hγ : 0 ≤ γ)
     rw [hXa] at h
     exact h.deriv
 
-private theorem outer_tendsto {t : ℕ → ℝ} (ht : Tendsto t atTop (𝓝 0)) :
+theorem outer_tendsto {t : ℕ → ℝ} (ht : Tendsto t atTop (𝓝 0)) :
     Tendsto (fun n => outer (t n)) atTop (𝓝 1) := by
   have hgap : Tendsto (fun n => 1 - t n) atTop (𝓝 1) := by
     simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub ht
   have h := ((tendsto_const_nhds (x := (1 : ℝ))).add hgap.sqrt).div_const 2
   convert h using 1 <;> norm_num [outer]
 
-private theorem normalized_endpoint_hessian {γ : ℝ} {q t p v x : ℕ → ℝ}
+theorem normalized_endpoint_hessian {γ : ℝ} {q t p v x : ℕ → ℝ}
     (hγ : 0 < γ) (hvpos : ∀ n, 0 < v n) (hxlegal : ∀ n, x n ∈ Ioo 0 1)
     (htlegal : ∀ n, t n ∈ Ioc 0 1) (hplegal : ∀ n, p n ∈ Icc 0 1)
     (hv : Tendsto v atTop (𝓝 0))
@@ -247,7 +247,7 @@ private theorem normalized_discount_hessian {t v x : ℕ → ℝ}
   dsimp [discountSecond, z]
   field_simp [(hvpos n).ne', (hxlegal n).1.ne', (sub_pos.mpr (hxlegal n).2).ne']
 
-private theorem critical_parameter_tendsto {t : ℕ → ℝ} (ht : Tendsto t atTop (𝓝 0)) :
+theorem critical_parameter_tendsto {t : ℕ → ℝ} (ht : Tendsto t atTop (𝓝 0)) :
     Tendsto (fun n => criticalParameter (t n)) atTop (𝓝 0) := by
   have hs : Tendsto (fun n => Real.sqrt (1 - t n)) atTop (𝓝 1) := by
     simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub ht |>.sqrt
@@ -350,7 +350,7 @@ private theorem depth_ratio {t x : ℝ} (ht : t ∈ Ioc 0 1) (hx : x ∈ Ioo 0 1
   rw [physical_depth ((mul_le_of_le_one_left hx.1.le ht.2).trans hx.2.le),
     mul_div_cancel_left₀ _ ht.1.ne']
 
-private theorem endpoint_stationary {γ η t p : ℝ} {z : ℝ × ℝ}
+theorem endpoint_stationary {γ η t p : ℝ} {z : ℝ × ℝ}
     (hγ : 0 < γ) (hη : η ∈ Ioc 0 1) (ht : t ∈ Ioc 0 1) (hp : p ∈ Icc 0 1)
     (hz : z ∈ legalRatios) (hm : IsMinOn (allocationCost γ η t p) legalRatios z) :
     endpointDeriv γ (γ * η ^ 3) t p z.1 = 0 := by
@@ -379,7 +379,7 @@ private theorem critical_endpoint_gradient {γ η t p : ℝ} (ht : t ∈ Ioc 0 1
   rw [(sign_discount ht hc).2.1.mpr rfl, mul_zero, sub_eq_zero] at hsub
   rw [← hsub, hbase]
 
-private theorem curvature_in_ratio {γ η t p : ℝ} {opt : ℝ → ℝ × ℝ}
+theorem curvature_in_ratio {γ η t p : ℝ} {opt : ℝ → ℝ × ℝ}
     (hγ : 0 < γ) (hη : η ∈ Ioc 0 1) (ht : t ∈ Ioc 0 1) (hp : p ∈ Ioo 0 1)
     (hopt : ∀ r ∈ Ioo 0 1, opt r ∈ legalRatios ∧
       IsMinOn (allocationCost γ η t r) legalRatios (opt r))
@@ -413,7 +413,7 @@ private theorem curvature_in_ratio {γ η t p : ℝ} {opt : ℝ → ℝ × ℝ}
   rw [hm, hD, hH, neg_div, neg_neg, mul_pow (discountDeriv t (opt p).1), ← mul_assoc,
     mul_div_mul_right _ _ (pow_ne_zero 2 hJ.ne')]
 
-private theorem scale_ratio {t : ℕ → ℝ} (ht : ∀ n, t n ∈ Ioc 0 1)
+theorem scale_ratio {t : ℕ → ℝ} (ht : ∀ n, t n ∈ Ioc 0 1)
     (hv : Tendsto (fun n => criticalParameter (t n)) atTop (𝓝 0)) :
     Tendsto (fun n => t n / criticalParameter (t n) ^ 2) atTop (𝓝 4) := by
   have h := ((tendsto_const_nhds (x := (1 : ℝ))).sub (hv.pow 2)).const_mul 4
@@ -439,7 +439,7 @@ private theorem scale_normalization {v t : ℕ → ℝ} (hv : ∀ n, 0 < v n)
     ← Real.rpow_natCast_mul (hv n).le]
   norm_num
 
-private theorem attained_ratio_tendsto {γ : ℝ} {t η p : ℕ → ℝ} {z : ℕ → ℝ × ℝ}
+theorem attained_ratio_tendsto {γ : ℝ} {t η p : ℕ → ℝ} {z : ℕ → ℝ × ℝ}
     (hγ : 0 < γ) (ht : ∀ n, t n ∈ Ioc 0 1) (hη : ∀ n, η n ∈ Ioc 0 1)
     (hp : ∀ n, p n ∈ Icc 0 1) (htlim : Tendsto t atTop (𝓝 0))
     (hηlim : Tendsto η atTop (𝓝 0))
