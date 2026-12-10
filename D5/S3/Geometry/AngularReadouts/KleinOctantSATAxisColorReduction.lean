@@ -36,6 +36,28 @@ def compile (G : Table 2) : Table 3 where
   rows := G.rows+G.vertices*3
   atIndex i j := vertexIndex G (triangle (decorated G) ((edgeIndex G).symm i) j)
 
+theorem original_indices (G : Table 2) (e : Fin G.rows) :
+    (fun j => ((compile G).atIndex (Fin.castAdd (G.vertices*3) e) j).val)=
+      ![(G.atIndex e 0).val,(G.atIndex e 1).val,3*G.vertices+e.val] := by
+  funext j
+  fin_cases j <;> simp [compile,triangle,decorated,augment,endpoints,vertexIndex,siteIndex,edgeIndex]
+  omega
+
+/-- The three faces added for graph vertex i use consecutive private vertex numbers. -/
+theorem cycle_indices (G : Table 2) (i : Fin G.vertices) (a : Axis) :
+    (fun j => ((compile G).atIndex (Fin.natAdd G.rows (finProdFinEquiv (i,a))) j).val) =
+      let x := i.val
+      let y := G.vertices+2*x
+      let z := y+1
+      ![![x,y,3*G.vertices+G.rows+3*x],![y,z,3*G.vertices+G.rows+3*x+1],
+        ![z,x,3*G.vertices+G.rows+3*x+2]] a := by
+  have h : (edgeIndex G).symm (Fin.natAdd G.rows (finProdFinEquiv (i,a)))=Sum.inr (i,a) :=
+    (edgeIndex G).symm_apply_apply (.inr (i,a))
+  funext j
+  simp only [compile,h]
+  fin_cases a <;> fin_cases j <;>
+    simp [triangle,decorated,augment,vertexIndex,siteIndex,edgeIndex,finProdFinEquiv,finTwoEquiv] <;> omega
+
 theorem compile_sizes (G : Table 2) : (compile G).vertices=G.rows+6*G.vertices ∧
     (compile G).rows=G.rows+3*G.vertices := by
   dsimp [compile]
