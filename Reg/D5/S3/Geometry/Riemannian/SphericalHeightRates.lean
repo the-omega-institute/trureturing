@@ -62,7 +62,6 @@ private theorem nonlanding_at_two :
     rw [EuclideanSpace.single, PiLp.norm_single, norm_one]
   have hpv : ⟪p, v⟫_ℝ = 0 := by
     simp [p, v, north, EuclideanSpace.inner_single_left, EuclideanSpace.single]
-  have hvp : ⟪v, p⟫_ℝ = 0 := (real_inner_comm p v).trans hpv
   let r := arrivalRadius 2 1 / 2
   let x := meridian p v r
   have hmono := (arrivalRadius_increases (by norm_num : (1 : ℝ) < 2)).1
@@ -73,18 +72,8 @@ private theorem nonlanding_at_two :
   have hr0 : 0 < r := by dsimp [r]; positivity
   have hr1 : r < arrivalRadius 2 1 := by dsimp [r]; linarith
   have hrπ : r < π := hr1.trans_le hπ
-  have hx : ‖x‖ = 1 := by
-    have hsq : ‖x‖ ^ 2 = 1 := by
-      rw [← real_inner_self_eq_norm_sq]
-      simp only [x, meridian, inner_add_left, inner_add_right, real_inner_smul_left,
-        real_inner_smul_right, real_inner_self_eq_norm_sq, norm_smul, Real.norm_eq_abs,
-        hp, hv, mul_one, sq_abs]
-      simp only [hpv, hvp, mul_zero, add_zero, zero_add, neg_sq]
-      nlinarith [sin_sq_add_cos_sq r]
-    nlinarith [norm_nonneg x]
-  have hr : radius p x = r := by
-    simp [x, radius, meridian, inner_add_right, real_inner_smul_right, hp, hpv,
-      arccos_cos hr0.le hrπ.le]
+  have hx : ‖x‖ = 1 := meridian_unit hp hv hpv r
+  have hr : radius p x = r := radius_meridian hp hpv ⟨hr0.le, hrπ.le⟩
   have hn : x ≠ p := by
     intro he
     rw [he] at hr

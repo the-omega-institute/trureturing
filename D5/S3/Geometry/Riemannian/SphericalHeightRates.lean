@@ -249,12 +249,8 @@ theorem south_convergence_rates {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) 
     let orbit := fun n : ℕ => (step p η)^[n] x
     have hstep (n : ℕ) : orbit (n + 1) = step p η (orbit n) :=
       Function.iterate_succ_apply' _ n _
-    have hu (n : ℕ) : ‖orbit n‖ = 1 := by
-      induction n with
-      | zero => exact hx
-      | succ n ih =>
-        rw [hstep]
-        exact (step_geometry (p := p) ih η).2.2.1
+    have hu (n : ℕ) : ‖orbit n‖ = 1 :=
+      SphericalHeightBasin.orbit_unit hx η n
     have hs := SphericalHeightBasin.tendsto_south hp hx hn hη h₂
     have herror : Tendsto (fun n => ‖orbit n + p‖) atTop (𝓝 0) := by
       have hc : Continuous (fun y : E => ‖y + p‖) :=
