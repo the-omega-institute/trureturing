@@ -1,4 +1,4 @@
-name: Withdraw the two toolchain registrations and the Scribe scope script
+name: Verify the playbook and Scribe workflow registrations
 on: workflow_dispatch
 permissions:
   actions: read
@@ -47,13 +47,13 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Exercise the toolchain and Scribe workflow inputs
+      - name: Run the historical playbook and content-check cases through the installed projects
         working-directory: subject
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/workflow-tool-controls.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/project-script-controls.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
