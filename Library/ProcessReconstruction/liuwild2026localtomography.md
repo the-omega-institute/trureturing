@@ -436,6 +436,28 @@ weak-link example in #1939 rules out a uniform linear bound.
 Thus these dimensions give the exact threshold for Lipschitz
 stability. [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1945)
 
+## The sharp trace exponent at middle dimension four
+
+For exact quantum Markov states with $d_B=4$, put
+$\epsilon=\max\{T(\rho_{AB},\sigma_{AB}),T(\rho_{BC},\sigma_{BC})\}$,
+where $T$ is half trace distance. There is an absolute
+constant $C$ independent of both endpoint dimensions such that $T(\rho,\sigma)\le C\epsilon^{2/3}$.
+The mixed weak-link example from request #1939 attains the exponent
+when both endpoints have dimension at least two.
+
+A uniform lower bound on either second-largest middle eigenvalue gives
+a linear estimate. In that regime the proof either uses invertibility
+of the middle marginal or aligns the two-dimensional upper spectral
+subspaces and controls their rectangular blocks. Near rank one, the
+principal block gives endpoint states for centering the two links.
+The observed marginals identify the two single-link directions through
+their coherences or diagonal contrasts. The remaining phase controls
+the component where both links vary. Choosing the stronger of its two
+marginal estimates gives the two-thirds rate. A comparison to a state
+whose sectors all have a one-dimensional factor obeys a linear bound
+throughout dimension four.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1946)
+
 ## Verified locator
 
 PRX Quantum 7, 043015, PDF p. 4, Eq. (3) and Definition 1,

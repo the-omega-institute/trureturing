@@ -2080,7 +2080,15 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "orientations may differ. This gives linear stability for all exact "
                     + "Markov states when dim(B) is at most three. With both endpoints "
                     + "nontrivial the mixed weak-link example rules out a linear bound "
-                    + "starting at dim(B) equal to four. Request #1945 records the proof.")))),
+                    + "starting at dim(B) equal to four. Request #1945 records the proof.")),
+                Paragraph(Text(
+                    "For dim(B) equal to four the sharp inverse exponent is two thirds "
+                    + "for arbitrary exact Markov pairs with nontrivial endpoints. "
+                    + "A lower bound on the second middle eigenvalue gives linear stability. "
+                    + "Near rank one the centered link observations fix two directions, "
+                    + "and either marginal can bound the remaining product-frame phase. "
+                    + "The mixed weak-link pair attains the rate. "
+                    + "Request #1946 records the proof.")))),
             new DocumentBlock.Section(H("Lindblad noise and accepted environmental records"), Blocks(
                 Paragraph(Text(
                     "The Quantum Nature Import circuit uses a natural unitary, a mirror decoder "
