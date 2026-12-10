@@ -401,8 +401,9 @@ private theorem tendsto_chord_ratio {e b : ℕ → ℝ} {c : ℝ} {d : ℕ}
   rw [div_pow]
   field_simp [abs_ne_zero.mpr hn, abs_ne_zero.mpr hn', hb']
 
-private theorem orbit_rate {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
-    (hn : x ≠ p) {η : ℝ} (hη : 2 < η) (hbasin : ∀ k, radius p x ≠ arrivalRadius η k)
+private theorem orbit_rate {p x : E} (hp : ‖p‖ = 1)
+    {η : ℝ} (hη : 2 < η)
+    (hlim : Tendsto (fun n : ℕ => radius p ((step p η)^[n] x)) atTop (𝓝 (criticalRadius η)))
     (hunit : ∀ n, ‖(step p η)^[n] x‖ = 1)
     (hiter : ∀ n, radius p ((step p η)^[n] x) = (radialStep η)^[n] (radius p x)) :
     let a := fun n : ℕ => radius p ((step p η)^[n] x)
@@ -442,10 +443,6 @@ private theorem orbit_rate {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
       by simpa only [Function.iterate_succ_apply'] using hcycle.2, heq⟩
   · right
     have hnonlanding (n : ℕ) : a n ≠ q := fun h => hland ⟨n, h⟩
-    have hlim : Tendsto a atTop (𝓝 q) := by
-      rcases supercritical_basin hp hx hn hη with ⟨k, hk, _⟩ | ⟨_, _, _, _, _, _, _, _, h, _⟩
-      · exact (hbasin k hk).elim
-      · exact h
     have hpunctured : Tendsto a atTop (𝓝[≠] q) :=
       tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within a hlim <|
         Eventually.of_forall hnonlanding
@@ -454,33 +451,30 @@ private theorem orbit_rate {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
     · rintro rfl
       simpa only [Function.comp_def, ← hsucc] using tendsto_quadratic_ratio.2.comp hpunctured
 
-/-- Each fixed parity has the same radial and ambient-norm rate once the orbit
-is expressed in the matching meridian direction. The radius recurrence is
-supplied by `SphericalHeightBasin.radius_iterate`, unit norms by
-`SphericalHeightBasin.orbit_unit`, and the tail identity by
-`SphericalHeightBasin.tail_meridian` at the basin entry index. -/
-private theorem orbit_parity_rate {p x u : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
-    (hu : ‖u‖ = 1) (hpu : ⟪p, u⟫_ℝ = 0) (hn : x ≠ p) {η : ℝ} (hη : 2 < η)
-    (hbasin : ∀ k, radius p x ≠ arrivalRadius η k) (k : ℕ) (j : Fin 2)
-    (hunit : ∀ n, ‖(step p η)^[n] x‖ = 1)
+/-- Transfer the nonlanding radial rates to the chord on each fixed parity. -/
+private theorem orbit_parity_rate {p x u : E} (hp : ‖p‖ = 1)
+    (hu : ‖u‖ = 1) (hpu : ⟪p, u⟫_ℝ = 0) {η : ℝ} (hη : 2 < η) (k : ℕ) (j : Fin 2)
     (hiter : ∀ n, radius p ((step p η)^[n] x) = (radialStep η)^[n] (radius p x))
     (htail : ∀ n : ℕ, (step p η)^[k + n] x =
-      meridian p ((-1 : ℝ) ^ n • u) ((radialStep η)^[k + n] (radius p x))) :
-    let a := fun n : ℕ => radius p ((step p η)^[n] x)
-    let q := criticalRadius η
-    let v := (-1 : ℝ) ^ (k + (j : ℕ)) • u
-    let b := fun n : ℕ => ‖(step p η)^[2 * n + (j : ℕ)] x - meridian p v q‖
-    (∃ N, (step p η)^[N + 1] x ≠ (step p η)^[N] x ∧
-      (step p η)^[N + 2] x = (step p η)^[N] x ∧ ∀ n, a (N + n) = q) ∨
-    ((η ≠ zeroMultiplierStep →
+      meridian p ((-1 : ℝ) ^ n • u) ((radialStep η)^[k + n] (radius p x)))
+    (hne : ∀ n, radius p ((step p η)^[n] x) ≠ criticalRadius η)
+    (ha : Tendsto (fun n : ℕ => radius p ((step p η)^[n] x)) atTop (𝓝 (criticalRadius η)))
+    (hm : Tendsto (fun n : ℕ =>
+      (radius p ((step p η)^[n + 1] x) - criticalRadius η) /
+        (radius p ((step p η)^[n] x) - criticalRadius η)) atTop (𝓝 (multiplier η)))
+    (hK : η = zeroMultiplierStep → Tendsto (fun n : ℕ =>
+      (radius p ((step p η)^[n + 1] x) - criticalRadius η) /
+        (radius p ((step p η)^[n] x) - criticalRadius η) ^ 2)
+      atTop (𝓝 (-quadraticCoefficient))) :
+    let b := fun n : ℕ =>
+      ‖(step p η)^[2 * n + (j : ℕ)] x -
+        meridian p ((-1 : ℝ) ^ (k + (j : ℕ)) • u) (criticalRadius η)‖
+    (η ≠ zeroMultiplierStep →
       0 < multiplier η ^ 2 ∧ multiplier η ^ 2 < 1 ∧
         Tendsto (fun n => b (n + 1) / b n) atTop (𝓝 (multiplier η ^ 2))) ∧
     (η = zeroMultiplierStep →
       0 < quadraticCoefficient ^ 3 ∧
-        Tendsto (fun n => b (n + 1) / b n ^ 4) atTop (𝓝 (quadraticCoefficient ^ 3)))) := by
-  rcases orbit_rate hp hx hn hη hbasin hunit hiter with hcycle | ⟨hne, ha, hm, hK⟩
-  · exact Or.inl hcycle
-  right
+        Tendsto (fun n => b (n + 1) / b n ^ 4) atTop (𝓝 (quadraticCoefficient ^ 3))) := by
   let r := fun n => radius p ((step p η)^[2 * n + (j : ℕ)] x)
   let q := criticalRadius η
   let e := fun n => r n - q
@@ -525,6 +519,54 @@ private theorem orbit_parity_rate {p x u : E} (hp : ‖p‖ = 1) (hx : ‖x‖ =
     exact ⟨pow_pos tendsto_quadratic_ratio.1 3,
       tendsto_chord_ratio (b := b) (e := e) (Eventually.of_forall he) hb
         (by simpa only [e, r, hindex] using hexceptional hη')⟩
+
+/-- The normalized supercritical orbit away from the south-arrival preimages
+either lands on the critical two-cycle or has the stated signed radial and
+same-parity norm convergence rates. -/
+theorem supercritical_orbit_rate {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
+    (hn : x ≠ p) {η : ℝ} (hη : 2 < η) (hbasin : ∀ k, radius p x ≠ arrivalRadius η k) :
+    let X := fun n : ℕ => (step p η)^[n] x
+    let a := fun n : ℕ => radius p (X n)
+    let q := criticalRadius η
+    let e := fun n : ℕ => a n - q
+    let s := fun t : ℝ => (1 + √(1 + 2 * t ^ 2)) / 2
+    let m := fun t : ℝ => s t / (s t - 1) ^ 2 - 1
+    let η₀ : ℝ := √(4 + 2 * √5)
+    let φ : ℝ := (1 + √5) / 2
+    let K := √φ * (1 + 1 / (2 * φ ^ 2))
+    (∀ n, a n = (radialStep η)^[n] (radius p x)) ∧
+    (-1 < m η ∧ m η < 1) ∧ StrictAntiOn m (Ioi 2) ∧
+    2 < η₀ ∧ (m η = 0 ↔ η = η₀) ∧
+    ((∃ N, X (N + 1) ≠ X N ∧ X (N + 2) = X N ∧ ∀ n, a (N + n) = q) ∨
+     ((∀ n, a n ≠ q) ∧ Tendsto a atTop (𝓝 q) ∧
+      Tendsto (fun n => e (n + 1) / e n) atTop (𝓝 (m η)) ∧
+      (η = η₀ → 0 < K ∧ Tendsto (fun n => e (n + 1) / e n ^ 2) atTop (𝓝 (-K))) ∧
+      ∃ (k : ℕ) (u : E), ‖u‖ = 1 ∧ ⟪p, u⟫_ℝ = 0 ∧
+        x = meridian p u (radius p x) ∧
+        radius p x ∈ Ioo (arrivalRadius η k) (arrivalRadius η (k + 1)) ∧
+        ∀ j : Fin 2,
+          let v := (-1 : ℝ) ^ (k + (j : ℕ)) • u
+          let b := fun n : ℕ => ‖X (2 * n + (j : ℕ)) - meridian p v q‖
+          (η ≠ η₀ → 0 < m η ^ 2 ∧ m η ^ 2 < 1 ∧
+            Tendsto (fun n => b (n + 1) / b n) atTop (𝓝 (m η ^ 2))) ∧
+          (η = η₀ → 0 < K ^ 3 ∧
+            Tendsto (fun n => b (n + 1) / b n ^ 4) atTop (𝓝 (K ^ 3))))) := by
+  have hiter := radius_iterate hp hx (by linarith : 0 ≤ η)
+  refine ⟨hiter, multiplier_bounds hη, multiplier_strictAnti, zeroMultiplierStep_gt_two,
+    multiplier_eq_zero_iff hη, ?_⟩
+  rcases supercritical_basin hp hx hn hη with ⟨k, hk, _⟩ |
+    ⟨k, u, hu, hpu, hmer, hk, _, _, ha, _⟩
+  · exact (hbasin k hk).elim
+  rcases orbit_rate hp hη ha (orbit_unit hx η) hiter with hcycle | ⟨hne, ha, hm, hK⟩
+  · exact Or.inl hcycle
+  right
+  refine ⟨hne, ha, hm, fun h => ⟨tendsto_quadratic_ratio.1, hK h⟩,
+    k, u, hu, hpu, hmer, hk, fun j => ?_⟩
+  have htail (n : ℕ) : (step p η)^[k + n] x =
+      meridian p ((-1 : ℝ) ^ n • u) ((radialStep η)^[k + n] (radius p x)) :=
+    (congrArg ((step p η)^[k + n]) hmer).trans
+      (tail_meridian hp hu hpu (by linarith : 1 < η) k n hk)
+  exact orbit_parity_rate hp hu hpu hη k j hiter htail hne ha hm hK
 
 end Orbit
 
