@@ -337,7 +337,7 @@ private theorem sym_slice_energy_bound (G : Matrix κ (Fin 5 × Fin 5) ℝ)
     (w : Fin 2 → EuclideanSpace ℝ κ) (hw : Orthonormal ℝ w)
     (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
       (x ⬝ᵥ x)*(y ⬝ᵥ y)) (d : Fin 5 → ℝ) (hD : gramSlice G (w 0) = Matrix.diagonal d) :
-    energy (symmetricPart (gramSlice G (w 1))) ≤ 2 * ∑ i, (1-d i) := by
+    energy (symmetricPart (gramSlice G (w 1))) ≤ 5 - (∑ i, d i) ^ 2 / 5 := by
   let B := gramSlice G (w 1)
   let S := symmetricPart B
   let hS := symmetricPart_hermitian B
@@ -349,20 +349,22 @@ private theorem sym_slice_energy_bound (G : Matrix κ (Fin 5 × Fin 5) ℝ)
     rw [← quadratic_symmetricPart]
     symm
     simpa only [star_trivial,RCLike.re_to_real] using hS.eigenvalues_eq i
-  have hi (i : Fin 5) : (hS.eigenvalues i)^2 ≤ 2 * (1-A i) := by
+  have hi (i : Fin 5) : (hS.eigenvalues i)^2 ≤ 1 - A i ^ 2 := by
     have hb := bessel_slice G w hw hflat (v i) (hv i)
     rw [hD, show gramSlice G (w 1) = B from rfl, hval] at hb
     change A i ^ 2 + (hS.eigenvalues i)^2 ≤ 1 at hb
-    nlinarith only [hb,sq_nonneg (1-A i)]
+    linarith only [hb]
   have hh := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hi i
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin 5))
+    (fun _ => (1 : ℝ)) A
+  simp only [one_mul, one_pow, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul, Nat.cast_ofNat, mul_one] at hcs
+  rw [show (∑ i, A i) = ∑ i, d i from diag_on_basis d P] at hcs
+  simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul, Nat.cast_ofNat, mul_one] at hh
   change energy S ≤ _
   rw [energy_eigenvalues S hS]
-  calc
-    _ ≤ _ := hh
-    _ = _ := by
-      rw [← Finset.mul_sum]
-      simp only [Finset.sum_sub_distrib]
-      rw [show (∑ i, A i) = ∑ i, d i from diag_on_basis d P]
+  linarith only [hh, hcs]
 
 /-- For a unit output direction orthogonal to the top direction and with skew
 rank at most two, the Rayleigh lower bound of its span controls the fifth
@@ -375,7 +377,7 @@ private theorem fifth_bound_of_aligned_skew_direction (G : Matrix κ (Fin 5 × F
     (htop : (G * Gᵀ) *ᵥ (w 0).ofLp = a • (w 0).ofLp)
     (hskew : (alternatingPart (gramSlice G (w 1))).rank ≤ 2)
     (hRayleigh : m ≤ (w 1).ofLp ⬝ᵥ ((G * Gᵀ) *ᵥ (w 1).ofLp)) :
-    m ≤ 4 - 2*Real.sqrt (a-4) := by
+    m ≤ 7 - (4 + Real.sqrt (a - 4)) ^ 2 / 5 := by
   have hd1 (i : Fin 5) : d i ≤ 1 := by
     have h := squared_slice_pairing G hflat (w 0) (hw.1 0) (Pi.single i 1) (Pi.single i 1)
     simpa [hD, abs_of_nonneg (hd i)] using h
@@ -392,9 +394,14 @@ private theorem fifth_bound_of_aligned_skew_direction (G : Matrix κ (Fin 5 × F
   have hK₂ : energy K ≤ 2 := hK.trans (by exact_mod_cast hskew)
   have hS := sym_slice_energy_bound G w hw hflat d hD
   have hT := deficit_bound d hd hd1 a ha hsum
+  simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul, Nat.cast_ofNat, mul_one] at hT
+  have htrace : 4 + Real.sqrt (a - 4) ≤ ∑ i, d i := by linarith only [hT]
+  have hsquare := (sq_le_sq₀ (by positivity : 0 ≤ 4 + Real.sqrt (a - 4))
+    (Finset.sum_nonneg fun i _ => hd i)).2 htrace
   rw [← slice_energy,energy_split] at hRayleigh
   change m ≤ energy (symmetricPart (gramSlice G (w 1))) + energy K at hRayleigh
-  linarith only [hRayleigh,hS,hK₂,hT]
+  linarith only [hRayleigh,hS,hK₂,hsquare]
 
 end
 
@@ -469,7 +476,8 @@ private theorem fifth_eigenvalue_bound_of_aligned_skew_direction (G : Matrix κ 
     (y : EuclideanSpace ℝ κ) (hy : ‖y‖ = 1)
     (hspan : y ∈ Submodule.span ℝ (Set.range (orderedEigenvector hC ∘ middleIndex hk)))
     (hskew : (alternatingPart (gramSlice G y)).rank ≤ 2) :
-    hC.eigenvalues₀ ⟨4, by omega⟩ ≤ 4 - 2 * Real.sqrt (hC.eigenvalues₀ ⟨0, by omega⟩ - 4) := by
+    hC.eigenvalues₀ ⟨4, by omega⟩ ≤
+      7 - (4 + Real.sqrt (hC.eigenvalues₀ ⟨0, by omega⟩ - 4)) ^ 2 / 5 := by
   subst C
   let u (i : Fin (Fintype.card κ)) := orderedEigenvector hC i
   let v (i : Fin 4) := u (middleIndex hk i)
@@ -704,12 +712,13 @@ variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
 /-- The fifth covariance eigenvalue is bounded by the leading eigenvalue
 for any real five-by-five norm composition with at least five output coordinates. -/
-theorem fifth_eigenvalue_bound (G : Matrix κ (Fin 5 × Fin 5) ℝ)
+theorem fifth_eigenvalue_squared_trace_bound (G : Matrix κ (Fin 5 × Fin 5) ℝ)
     (hC : (G * Gᵀ).IsHermitian) (hk : 5 ≤ Fintype.card κ)
     (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
       (x ⬝ᵥ x) * (y ⬝ᵥ y))
     (ha : 4 ≤ hC.eigenvalues₀ ⟨0, by omega⟩) :
-    hC.eigenvalues₀ ⟨4, by omega⟩ ≤ 4 - 2 * Real.sqrt (hC.eigenvalues₀ ⟨0, by omega⟩ - 4) := by
+    hC.eigenvalues₀ ⟨4, by omega⟩ ≤
+      7 - (4 + Real.sqrt (hC.eigenvalues₀ ⟨0, by omega⟩ - 4)) ^ 2 / 5 := by
   obtain ⟨U, V, d, hd, hdiag⟩ :=
     exists_real_orthogonal_diagonalization (gramSlice G (orderedEigenvector hC ⟨0, by omega⟩))
   let H := changeInputCoordinates G U V
@@ -747,7 +756,17 @@ theorem fifth_eigenvalue_bound (G : Matrix κ (Fin 5 × Fin 5) ℝ)
       (mem_nonZeroDivisors_of_ne_zero (inv_ne_zero hn))]
     exact hcrank
 
+theorem fifth_eigenvalue_bound (G : Matrix κ (Fin 5 × Fin 5) ℝ)
+    (hC : (G * Gᵀ).IsHermitian) (hk : 5 ≤ Fintype.card κ)
+    (hflat : ∀ x y, (G *ᵥ productVector x y) ⬝ᵥ (G *ᵥ productVector x y) =
+      (x ⬝ᵥ x)*(y ⬝ᵥ y))
+    (ha : 4 ≤ hC.eigenvalues₀ ⟨0, by omega⟩) :
+    hC.eigenvalues₀ ⟨4, by omega⟩ ≤ 4 - 2 * Real.sqrt (hC.eigenvalues₀ ⟨0, by omega⟩ - 4) := by
+  have h := fifth_eigenvalue_squared_trace_bound G hC hk hflat ha
+  nlinarith only [h, sq_nonneg (1 - Real.sqrt (hC.eigenvalues₀ ⟨0, by omega⟩ - 4))]
+
 #print axioms top_eigenvalue_le_five
+#print axioms fifth_eigenvalue_squared_trace_bound
 #print axioms second_eigenvalue_le_four
 #print axioms fifth_eigenvalue_bound
 
