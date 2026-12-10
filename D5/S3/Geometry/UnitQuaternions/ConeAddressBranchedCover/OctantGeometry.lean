@@ -4,11 +4,11 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Every simply branched octant double cover is nonorientable and has twelve corners at each vertex. -/
+   digest: Each simply branched octant double cover is nonorientable and each lifted vertex link is one twelve-cycle. -/
 
 import D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.CellGluing
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Tactic.Ring
+import Mathlib.Data.Fintype.EquivFin
+import Lean.Elab.Tactic.Omega
 
 namespace D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.OctantGeometry
 
@@ -85,57 +85,72 @@ theorem simply_branched_nonorientable (x : Labels) (branch : SimplyBranched x) :
   rw [standard] at renamed
   exact normal_no_orientation a b _ renamed
 
-/-- The ordered corners of all lifted faces which meet one filled vertex. -/
-abbrev CornerIncidence {x : Labels} (q : CoverVertex x) :=
-  { c : LiftedCorner // Quot.mk (gluedCorner x) c = q }
+private theorem walk_first (x : Labels) (v : Vertex) (n : ℕ) :
+    (walk x v false n).1.val = n % 6 := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      simp only [walk, nextCorner, Fin.val_add, ih]
+      omega
 
-private noncomputable def cornerIncidenceEquiv (x : Labels) (branch : SimplyBranched x)
-    (q : CoverVertex x) : CornerIncidence q ≃ Fin 6 × Bool where
-  toFun a := a.val.2
-  invFun p := ⟨(vertexProjection x q, p), (verticesOfBranched x branch).injective rfl⟩
-  left_inv a := by
-    apply Subtype.ext
-    change (vertexProjection x q, a.val.2) = a.val
-    have base : vertexProjection x q = a.val.1 :=
-      congrArg (vertexProjection x) a.property.symm
-    exact Prod.ext base rfl
-  right_inv _ := rfl
+private theorem after_six (x : Labels) (branch : SimplyBranched x) (v : Vertex) :
+    walk x v false 6 = (0,true) := by
+  have parity := branch v
+  apply Prod.ext
+  · exact Fin.ext (walk_first x v 6)
+  · simpa [walk, nextCorner, linkParity] using parity
 
-private theorem corner_incidence_count (x : Labels) (branch : SimplyBranched x)
-    (q : CoverVertex x) : Nat.card (CornerIncidence q) = 12 := by
-  rw [Nat.card_congr (cornerIncidenceEquiv x branch q), Nat.card_eq_fintype_card]
-  decide
+private theorem six_more (x : Labels) (branch : SimplyBranched x) (v : Vertex) (n : ℕ) :
+    walk x v false (n+6) = ((walk x v false n).1, !(walk x v false n).2) := by
+  induction n with
+  | zero => exact after_six x branch v
+  | succ n ih =>
+      rw [Nat.succ_add, walk, ih]
+      simp [walk, nextCorner]
 
-/-- The total angle at a lifted cone of right-angled spherical octants. -/
-theorem octant_cone_angle (x : Labels) (branch : SimplyBranched x)
-    (q : CoverVertex x) :
-    (Nat.card (CornerIncidence q) : ℝ) * (Real.pi / 2) = 6 * Real.pi := by
-  rw [corner_incidence_count x branch q]
-  push_cast
-  ring
+private theorem after_twelve (x : Labels) (branch : SimplyBranched x) (v : Vertex) :
+    walk x v false 12 = (0,false) := by
+  have h := six_more x branch v 6
+  rw [after_six x branch v] at h
+  exact h
 
-/-- Face spherical excess, total vertex deficit, and their Euler sum for the lift. -/
-theorem octant_curvature (x : Labels) (branch : SimplyBranched x) :
-    let faceCurvature := (Nat.card (Face × Bool) : ℝ) * (3 * (Real.pi / 2) - Real.pi)
-    let vertexDeficit := (Nat.card (CoverVertex x) : ℝ) * (2 * Real.pi - 6 * Real.pi)
-    faceCurvature = 8 * Real.pi ∧ vertexDeficit = -16 * Real.pi ∧
-      faceCurvature + vertexDeficit = 2 * Real.pi *
-        ((Nat.card (CoverVertex x) : ℝ) - Nat.card (Edge × Bool) + Nat.card (Face × Bool)) := by
-  dsimp only
-  rw [Nat.card_congr (verticesOfBranched x branch)]
-  have faceCount : Nat.card (Face × Bool) = 16 := by
-    rw [Nat.card_eq_fintype_card]
-    decide
-  have edgeCount : Nat.card (Edge × Bool) = 24 := by
-    rw [Nat.card_eq_fintype_card]
-    decide
-  have coneCount : Nat.card Vertex = 4 := by
-    rw [Nat.card_eq_fintype_card]
-    decide
-  rw [faceCount, edgeCount, coneCount]
-  push_cast
-  constructor
-  · ring
-  constructor <;> ring
+private theorem walk_injective (x : Labels) (branch : SimplyBranched x) (v : Vertex) :
+    Function.Injective (fun i : Fin 12 => walk x v false i.val) := by
+  intro i j same
+  change walk x v false i.val = walk x v false j.val at same
+  have pos := congrArg (fun p : Fin 6 × Bool => p.1.val) same
+  change (walk x v false i.val).1.val = (walk x v false j.val).1.val at pos
+  simp only [walk_first] at pos
+  have hi := i.isLt
+  have hj := j.isLt
+  have cases : i.val = j.val ∨ i.val = j.val+6 ∨ j.val = i.val+6 := by omega
+  rcases cases with sameIndex | reverse | forward
+  · exact Fin.ext sameIndex
+  · have hs := congrArg Prod.snd same
+    rw [reverse, six_more x branch v] at hs
+    cases h : (walk x v false j.val).2 <;> simp_all
+  · have hs := congrArg Prod.snd same
+    rw [forward, six_more x branch v] at hs
+    cases h : (walk x v false i.val).2 <;> simp_all
+
+/-- Starting at base link coordinate zero on the first sheet,
+the lifted walk is one twelve-cycle and preserves the order of successive corners. -/
+theorem full_lift_link_cycle (x : Labels) (branch : SimplyBranched x) (v : Vertex) :
+    ∃ e : Fin 12 ≃ (Fin 6 × Bool), e 0 = (0,false) ∧
+      ∀ i, e (i+1) = nextCorner x v (e i) := by
+  let f : Fin 12 → Fin 6 × Bool := fun i => walk x v false i.val
+  have bijective : Function.Bijective f :=
+    (Fintype.bijective_iff_injective_and_card f).2 ⟨walk_injective x branch v, by decide⟩
+  refine ⟨Equiv.ofBijective f bijective, rfl, fun i => ?_⟩
+  change walk x v false (i+1).val = nextCorner x v (walk x v false i.val)
+  have hval : (i+1).val = (i.val+1)%12 := by simp [Fin.val_add]
+  rw [hval]
+  by_cases inside : i.val+1 < 12
+  · rw [Nat.mod_eq_of_lt inside, walk]
+  · have endIndex : i.val+1 = 12 := by have ip := i.isLt; omega
+    rw [endIndex, Nat.mod_self, ← walk]
+    change walk x v false 0 = walk x v false (i.val + 1)
+    rw [endIndex, after_twelve x branch v]
+    rfl
 
 end D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.OctantGeometry
