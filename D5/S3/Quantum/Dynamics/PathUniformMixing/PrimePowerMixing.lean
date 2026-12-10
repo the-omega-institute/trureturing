@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Quantum/Dynamics/PathUniformMixing/PrimePowerMixing
    mirror-E: none(waiver:symbolic-path-mixing)
-   anchors: [arxiv/2612.12347v1]
+   anchors: [mathlib/module/Mathlib.Analysis.Normed.Algebra.MatrixExponential]
    utility: none
    digest: Finite positive uniform average mixing laws for odd prime-power path moduli. -/
 
