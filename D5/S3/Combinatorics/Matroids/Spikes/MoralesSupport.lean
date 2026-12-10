@@ -45,7 +45,7 @@ theorem sparseDet_eq_det {R : Type} [CommRing R] [DecidableEq R] :
     simp_rw [hh]
     exact foldr_finRange _ _
 
-/-- Morales's matrix (2.1) after tip deletion. Rows 0 to 4 are the projected
+/-- Morales's matrix in §3.1 after tip deletion. Rows 0 to 4 are the projected
 leg columns and row 5 records the displacement from `a` to `b`. -/
 def columns {R : Type} [Zero R] [One R] [Neg R] (params : ℕ → R) :
     Matrix (Fin 6) Endpoint R :=
@@ -68,17 +68,8 @@ theorem list_entries {l : List Endpoint} (h : l.length = 6) : List.ofFn (entries
   rw [List.getElem?_eq_getElem h₂]
   rfl
 
-/-- The original integer sign with the relaxation applied precisely on the
-specified transversals. -/
-private def relaxedIntegerSign (l : List Endpoint) (det : ℤ) : ℤ :=
-  if (l.map leg).eraseDups.length = 6 then
-    if zeroMask (mask (bLegs l)) then 0
-    else if det = 0 then 1 else sign det
-  else sign det
-
 private def supportCheck (l : List Endpoint) : Bool :=
-  ((orderedSign l != 0) == (sparseDet 6 (minor alpha (entries l)) != 0)) &&
-    (orderedSign l == relaxedIntegerSign l (sparseDet 6 (minor beta (entries l))))
+  (orderedSign l != 0) == (sparseDet 6 (minor alpha (entries l)) != 0)
 
 set_option maxHeartbeats 12000000 in
 set_option maxRecDepth 8192 in
@@ -86,10 +77,9 @@ private theorem supportCertificate : (choices 6).all supportCheck = true := by r
 
 theorem sorted_support {l : List Endpoint} (h : increasing l) (hl : l.length = 6) :
     chiList l ≠ 0 ↔ (minor alpha (entries l)).det ≠ 0 := by
-  have hc := Bool.and_eq_true_iff.mp
-    (List.all_eq_true.mp supportCertificate l (increasing_mem_choices h hl))
+  have hc := List.all_eq_true.mp supportCertificate l (increasing_mem_choices h hl)
   rw [chi_of_increasing h, ← sparseDet_eq_det]
-  have hh := beq_iff_eq.mp hc.1
+  have hh := beq_iff_eq.mp hc
   constructor
   · intro h
     exact bne_iff_ne.mp (hh ▸ bne_iff_ne.mpr h)

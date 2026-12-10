@@ -17,10 +17,10 @@ internal sealed class MoralesCommonTipDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Assume each leg span has dimension two, the sum of any two distinct leg spans has dimension "
-                            + "three, and each triple containing two fixed distinct legs has sum dimension four. There is a "
-                            + "nonzero vector in every leg span. It comes from the one-dimensional intersection of the two "
-                            + "fixed spans."))),
+                    Paragraph(Text("Assume each leg span has dimension two. Fix two distinct anchor legs. The sum of two distinct "
+                            + "leg spans has dimension three whenever one leg is an anchor. The sum of three leg spans has "
+                            + "dimension four whenever the triple contains both anchors. The one-dimensional intersection of "
+                            + "the anchor spans supplies a nonzero vector in every leg span."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("normalized-leg-representatives"),
@@ -40,9 +40,9 @@ internal sealed class MoralesCommonTipDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("The all-second family is independent and spans the first endpoints. With the leg ranks and the "
-                            + "four dependent transversals, normalization makes the rank-one equations applicable over any "
-                            + "field. Their characteristic consequence is "),
+                    Paragraph(Text("The all-second family is independent and spans the first endpoint of the first anchor leg. "
+                            + "With the leg ranks and the four dependent transversals, normalization makes the rank-one "
+                            + "equations applicable over any field. Their characteristic consequence is "),
                         Ref("D5/S3/Combinatorics/Matroids/Spikes/MoralesCharacteristic.ringChar_eq_two_of_allB_switches"),
                         Text("."))),
                 DescribeRole.Theorem))));

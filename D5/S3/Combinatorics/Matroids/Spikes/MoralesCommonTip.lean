@@ -38,15 +38,16 @@ structure LegRanks (K : Type*) {V I : Type*} [Field K] [AddCommGroup V] [Module 
 /-- The two anchor legs determine a line contained in every leg. -/
 theorem exists_common_tip {L : I → Submodule K V} {p q : I} (hpq : p ≠ q)
     (hOne : ∀ i, finrank K (L i) = 2)
-    (hPair : ∀ i j, i ≠ j → finrank K (L i ⊔ L j : Submodule K V) = 3)
+    (hPair : ∀ i j, (i = p ∨ i = q) → i ≠ j → finrank K (L i ⊔ L j : Submodule K V) = 3)
     (hTriple : ∀ i, i ≠ p → i ≠ q → finrank K ((L p ⊔ L q) ⊔ L i : Submodule K V) = 4) :
     ∃ t : V, t ≠ 0 ∧ ∀ i, t ∈ L i := by
   let (i : I) : FiniteDimensional K (L i) := .of_finrank_eq_succ (hOne i)
-  have hPairInf (i j : I) (hij : i ≠ j) : finrank K (L i ⊓ L j : Submodule K V) = 1 := by
+  have hPairInf (i j : I) (hi : i = p ∨ i = q) (hij : i ≠ j) :
+      finrank K (L i ⊓ L j : Submodule K V) = 1 := by
     have hdim := finrank_sup_add_finrank_inf_eq (L i) (L j)
-    rw [hPair i j hij, hOne i, hOne j] at hdim
+    rw [hPair i j hi hij, hOne i, hOne j] at hdim
     omega
-  have hAnchorRank := hPairInf p q hpq
+  have hAnchorRank := hPairInf p q (Or.inl rfl) hpq
   have hAnchorNeBot : L p ⊓ L q ≠ ⊥ := by
     intro heq
     rw [heq, finrank_bot] at hAnchorRank
@@ -60,19 +61,19 @@ theorem exists_common_tip {L : I → Submodule K V} {p q : I} (hpq : p ≠ q)
   · simpa only [hiq] using (mem_inf.mp htAnchor).2
   have hJoinInf : finrank K ((L p ⊔ L q) ⊓ L i : Submodule K V) = 1 := by
     have hdim := finrank_sup_add_finrank_inf_eq (L p ⊔ L q) (L i)
-    rw [hTriple i hip hiq, hPair p q hpq, hOne i] at hdim
+    rw [hTriple i hip hiq, hPair p q (Or.inl rfl) hpq, hOne i] at hdim
     omega
   have hLeft : L p ⊓ L i = (L p ⊔ L q) ⊓ L i :=
     eq_of_le_of_finrank_eq (inf_le_inf le_sup_left le_rfl)
-      ((hPairInf p i (Ne.symm hip)).trans hJoinInf.symm)
+      ((hPairInf p i (Or.inl rfl) (Ne.symm hip)).trans hJoinInf.symm)
   have hRight : L q ⊓ L i = (L p ⊔ L q) ⊓ L i :=
     eq_of_le_of_finrank_eq (inf_le_inf le_sup_right le_rfl)
-      ((hPairInf q i (Ne.symm hiq)).trans hJoinInf.symm)
+      ((hPairInf q i (Or.inr rfl) (Ne.symm hiq)).trans hJoinInf.symm)
   have hLe : L p ⊓ L i ≤ L p ⊓ L q := by
     refine le_inf inf_le_left ?_
     rw [hLeft, ← hRight]
     exact inf_le_left
-  have hEq := eq_of_le_of_finrank_eq hLe ((hPairInf p i (Ne.symm hip)).trans hAnchorRank.symm)
+  have hEq := eq_of_le_of_finrank_eq hLe ((hPairInf p i (Or.inl rfl) (Ne.symm hip)).trans hAnchorRank.symm)
   have htCommon : t ∈ L p ⊓ L i := hEq.symm ▸ htAnchor
   exact (mem_inf.mp htCommon).2
 
@@ -129,7 +130,8 @@ theorem exists_common_tip_rescaling {a b : I → V} {p q : I} (hpq : p ≠ q)
     ∃ (t : V) (u : I → Kˣ) (x : I → K),
       t ≠ 0 ∧ (∀ i, t ∈ leg K (a i) (b i)) ∧
       ∀ i, (u i : K) • a i = b i + x i • t ∧ x i ≠ 0 := by
-  obtain ⟨t, ht, htLeg⟩ := exists_common_tip hpq hRanks.one hRanks.pair hRanks.triple
+  obtain ⟨t, ht, htLeg⟩ :=
+    exists_common_tip hpq hRanks.one (fun i j _ hij => hRanks.pair i j hij) hRanks.triple
   have hRescale (i : I) :
       ∃ (u : Kˣ) (x : K), (u : K) • a i = b i + x • t ∧ x ≠ 0 := by
     obtain ⟨j, hij⟩ : ∃ j, i ≠ j := by
@@ -186,7 +188,7 @@ force characteristic two over an arbitrary field. -/
 theorem ringChar_eq_two_of_leg_ranks {a b : (Fin 3 × Bool) → V}
     (hRanks : LegRanks K a b (0, false) (0, true))
     (hb : LinearIndependent K b)
-    (hSpan : ∀ i, a i ∈ span K (Set.range b))
+    (hSpan : a (0, false) ∈ span K (Set.range b))
     (hPair : ∀ j : Fin 3, ¬ LinearIndependent K
       (fun i : Fin 3 × Bool => if i.1 = j then a i else b i))
     (hAll : ¬ LinearIndependent K a) :
@@ -197,7 +199,7 @@ theorem ringChar_eq_two_of_leg_ranks {a b : (Fin 3 × Bool) → V}
     have hLegLe : leg K (a (0, false)) (b (0, false)) ≤ span K (Set.range b) := by
       apply span_le.mpr
       exact Set.insert_subset_iff.mpr
-        ⟨hSpan (0, false), Set.singleton_subset_iff.mpr (subset_span (Set.mem_range_self _))⟩
+        ⟨hSpan, Set.singleton_subset_iff.mpr (subset_span (Set.mem_range_self _))⟩
     exact hLegLe (htLeg (0, false))
   obtain ⟨r, hr⟩ := (mem_span_range_iff_exists_fun K).mp htSpan
   exact MoralesCharacteristic.ringChar_eq_two_of_allB_switches hb hr x

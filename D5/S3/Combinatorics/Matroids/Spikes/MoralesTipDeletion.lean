@@ -48,7 +48,7 @@ def first (i : Fin 6) : Space :=
 
 def second (i : Fin 6) : Space := first i + parameter i • tip
 
-/-- The twelve columns of Morales's matrix (2.1), after deleting its tip column. -/
+/-- The twelve columns of Morales's matrix in §3.1, after deleting its tip column. -/
 def columns (e : Endpoint) : Space := if e.2 then second (legIndex e.1) else first (legIndex e.1)
 
 @[simp] theorem columns_first (i : Leg) : columns (i, false) = first (legIndex i) := rfl

@@ -10,7 +10,8 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.CharP.Basic
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Data.Fintype.BigOperators
-import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.Tactic.LinearCombination
 
 open scoped BigOperators
@@ -26,38 +27,23 @@ theorem linearIndependent_rankOne_iff {I : Type*} [Fintype I]
     (ht : (∑ i, r i • b i) = t) (d : I → K) :
     LinearIndependent K (fun i => b i + d i • t) ↔
       (1 : K) + (∑ i, d i * r i) ≠ 0 := by
-  have sum_update (g : I → K) :
-      (∑ i, g i • (b i + d i • t)) =
-        (∑ i, g i • b i) + (∑ i, g i * d i) • t := by
-    simp_rw [smul_add, smul_smul, Finset.sum_add_distrib, Finset.sum_smul]
-  constructor
-  · intro hindependent hscalar
-    have hrelation : (∑ i, r i • (b i + d i • t)) = 0 := by
-      rw [sum_update, ht]
-      simp_rw [mul_comm (r _) (d _)]
-      calc
-        _ = (1 + ∑ i, d i * r i) • t := by rw [add_smul, one_smul]
-        _ = 0 := by rw [hscalar, zero_smul]
-    have hr := Fintype.linearIndependent_iff.mp hindependent r hrelation
-    simp [hr] at hscalar
-  · intro hscalar
-    apply Fintype.linearIndependent_iff.mpr
-    intro g hrelation
-    let c := ∑ i, g i * d i
-    have hcoeff (i : I) : g i + c * r i = 0 := by
-      apply Fintype.linearIndependent_iff.mp hb (fun j => g j + c * r j) _ i
-      simp_rw [add_smul, mul_smul]
-      rw [Finset.sum_add_distrib, ← Finset.smul_sum, ht]
-      exact (sum_update g).symm.trans hrelation
-    have hproduct : c * (1 + ∑ i, d i * r i) = 0 := by
-      calc
-        c * (1 + ∑ i, d i * r i) = ∑ i, (g i + c * r i) * d i := by
-          simp_rw [add_mul, Finset.sum_add_distrib, mul_assoc, mul_comm (r _) (d _)]
-          rw [← Finset.mul_sum, mul_add, mul_one]
-        _ = 0 := by simp [hcoeff]
-    have hc : c = 0 := (mul_eq_zero.mp hproduct).resolve_right hscalar
-    intro i
-    simpa [hc] using hcoeff i
+  classical
+  let A : Matrix I I K := 1 + Matrix.replicateCol Unit r * Matrix.replicateRow Unit d
+  let f := Fintype.linearCombination K b
+  have hf : Function.Injective f := linearIndependent_iff_injective_fintypeLinearCombination.mp hb
+  have hcols : f ∘ A.col = fun i => b i + d i • t := by
+    funext i
+    have hcol : A.col i = Pi.single i 1 + d i • r := by
+      ext j
+      simp [A, Matrix.col, Matrix.one_apply, Matrix.mul_apply, Pi.single_apply, eq_comm, mul_comm]
+    rw [Function.comp_apply, hcol, map_add, map_smul]
+    change Fintype.linearCombination K b (Pi.single i 1) +
+      d i • Fintype.linearCombination K b r = _
+    rw [Fintype.linearCombination_apply_single, one_smul, Fintype.linearCombination_apply, ht]
+  have hdet : A.det = 1 + ∑ i, d i * r i :=
+    Matrix.det_one_add_replicateCol_mul_replicateRow (ι := Unit) r d
+  rw [← hcols, f.linearIndependent_iff_of_injOn hf.injOn, Matrix.linearIndependent_col_iff_isUnit,
+    Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, hdet]
 
 /-- Dependence of the three whole-pair switches and the all-`a` switch forces
 characteristic two in the all-`b` coordinates. -/

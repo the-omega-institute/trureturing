@@ -40,7 +40,7 @@ internal sealed class MoralesTwelveElementDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + ".exists_twelve_element_rank_six_orientable"),
                 H("A rank-six witness on twelve elements"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Combinatorics/morales2026orientablematroids")),
                 Blocks(
                     Paragraph(Text("There is a matroid M whose ground is the whole twelve-element endpoint type and whose rank is "
                             + "six. It admits a representation over the field of sixteen elements by columns with six "
@@ -62,9 +62,8 @@ internal sealed class MoralesTwelveElementDocument : IScribeDocumentDefinition
                             + "transversals give the characteristic constraint of "),
                         Ref("D5/S3/Combinatorics/Matroids/Spikes/MoralesTipDeletion.ringChar_eq_two"),
                         Text(".")),
-                    Paragraph(Text("The construction keeps the endpoint columns of Santiago Morales, Orientable matroids "
-                            + "representable only in characteristic p, Definition 2.7 and Section 3.1. Orientability uses "
-                            + "Definition 2.2. The witness gives an upper bound of twelve in Question 5.1, on page 11 of "
-                            + "arXiv:2612.14131v1 (https://arxiv.org/html/2612.14131v1#S5.Thmtheorem1)."))),
+                    Paragraph(Text("The construction keeps the endpoint columns from Definition 2.7 and Section 3.1 of the cited "
+                            + "paper. Orientability uses Definition 2.2. This witness gives an upper bound of twelve on "
+                            + "the minimum ground size in Question 5.1."))),
                 DescribeRole.Theorem))));
 }

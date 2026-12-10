@@ -19,7 +19,9 @@ internal sealed class MoralesCharacteristicDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("Given a finite independent family, use a linear combination of its vectors as a common "
                             + "direction and add a multiple of that direction to each vector. The new family is independent "
-                            + "exactly when one plus the sum of the products of the two sets of coefficients is nonzero."))),
+                            + "exactly when one plus the sum of the products of the two sets of coefficients is nonzero. "
+                            + "In the span of the original family, the updated coordinate matrix is the identity plus an "
+                            + "outer product. Mathlib’s matrix determinant lemma computes its determinant."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("normalized-transversal-characteristic"),

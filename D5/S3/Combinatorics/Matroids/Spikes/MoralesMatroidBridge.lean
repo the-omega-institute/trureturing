@@ -159,9 +159,8 @@ theorem ringChar_eq_two_of_endpointRanks {M : Matroid Endpoint} (hGround : M.E =
     · rw [hAllDim, hBDim]
   refine MoralesCommonTip.ringChar_eq_two_of_leg_ranks hLegRanks hb ?_ ?_
     ((hIndep allA).not.mp hA)
-  · intro i
-    rw [hBSpan]
-    exact subset_span (mem_range_self (allA i))
+  · rw [hBSpan]
+    exact subset_span (mem_range_self (allA (0, false)))
   · intro j
     have hEq : v ∘ switch j = (fun i => if i.1 = j then a i else b i) := by
       funext i
