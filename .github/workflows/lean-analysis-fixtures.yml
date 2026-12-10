@@ -1,4 +1,4 @@
-name: Verify the original report-input commands and WorkflowScript reference
+name: Verify the original report-pair program and its forwarded producer status
 on: workflow_dispatch
 permissions:
   actions: read

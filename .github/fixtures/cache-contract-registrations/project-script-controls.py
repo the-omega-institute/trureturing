@@ -97,89 +97,40 @@ def project_scripts(host, fx, out, spec, env):
                                  "input_sha256": sha256(data.read_bytes()).hexdigest()}
         (out/"project-script-cases.json").write_text(json.dumps({"tree": spec["selected_tree"], "rows": observations}))
 
-"""Replay the historical test programs that execute or refer to the report-input helper."""
+"""Run the three original report-pair interface cases and isolate their installed input."""
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
 import subprocess
-import shlex
 
 
-def exercise_input(host, out, spec, env):
-    bound = spec['input_helper']
-    assert not (host / bound['path']).exists() and not (host / 'Meta/tools-release.json').exists()
-    with TemporaryDirectory(dir=out.parent) as tmp:
-        private = Path(tmp).resolve()
-        local = env | {'MISE_'+k+'_DIR': str(private/k.lower()) for k in ('CONFIG','DATA','CACHE','STATE')}
-        mise = ['mise', '--quiet', '-C', str(host/'Meta/admission-test-project')]
-        subprocess.run([*mise, 'install', 'http:trureturing-admission'], cwd=host, env=local, check=True)
-        driver = Path(subprocess.check_output([*mise, 'which', 'trureturing-admission', '--tool', 'http:trureturing-admission'],
-                                             cwd=host, env=local, text=True).strip()).resolve(strict=True)
-        assert driver.is_relative_to(private/'data')
-        folders = {'LeanReportScript': 'cache', 'WorkflowScript': 'workflow'}
-        members = {p: driver.parent/'project-tests'/folder/bound['path'] for p, folder in folders.items()}
-        assert all(sha256(member.read_bytes()).hexdigest() == bound['digest'] for member in members.values())
-        consumer = members['WorkflowScript'].with_name('report-consumer.sh')
-        assert sha256(consumer.read_bytes()).hexdigest() == bound['text_reader'] and bound['path'] in consumer.read_text()
-        observer = private/'observe-bash.sh'
-        observer.write_text('if [[ "$0" == "$REPORT_INPUT_TEST_PROGRAM" ]]; then\n'
-                            '  printf "%s\\n" "${1-}" >> "$REPORT_INPUT_TEST_TRACE"\nfi\n')
-        activities = {}
-        for project, member in members.items():
-            assembly = 'StrataLint.' + project + '.Tests'
-            cases = bound['cases'][project]
-            history = {}
-            for state in ('present', 'withheld', 'restored'):
-                trace = out / (project+'-'+state+'.calls')
-                trace.touch()
-                observed_env = local | {'BASH_ENV': str(observer), 'REPORT_INPUT_TEST_TRACE': str(trace),
-                                        'REPORT_INPUT_TEST_PROGRAM': str(member)}
-                backup = private / ('original-'+project)
-                if state == 'withheld':
-                    member.rename(backup)
-                try:
-                    result = check_project(host, out, observed_env, assembly, cases['filter'], project+'-'+state,
-                                           0 if state == 'withheld' else len(cases['tests']))
-                finally:
-                    if state == 'withheld':
-                        backup.rename(member)
-                calls = trace.read_text().splitlines()
-                if state == 'withheld':
-                    assert result['exit'] != 0
-                    folder = out / (project+'-'+state)
-                    records = [folder/'stderr', folder/'stdout', *folder.glob('invocation.*/*.trx')]
-                    if project == 'LeanReportScript':
-                        assert set(result['tests']) == set(cases['tests'])
-                        assert all(x[1] == 'Failed' for x in result['tests'].values())
-                        assert any(b'127' in file.read_bytes() for file in records)
-                    else:
-                        assert any(bound['path'].encode() in file.read_bytes() for file in records)
-                else:
-                    assert result['tests'] == cases['tests']
-                    if project == 'WorkflowScript':
-                        assert not calls
-                history[state] = dict(result=result, calls=calls)
-            assert history['present']['result'] == history['restored']['result']
-            if project == 'LeanReportScript':
-                normal = member.read_bytes()
-                assert sha256(normal).hexdigest() == bound['digest']
-                first, body = normal.split(b'\n', 1)
-                trace = out/'LeanReportScript-traced.calls'
-                trace.touch()
-                statement = ('printf "%s\\n" "$1" >> ' + shlex.quote(str(trace)) + '\n').encode()
-                try:
-                    member.write_bytes(first+b'\n'+statement+body)
-                    traced = check_project(host,out,local,assembly,cases['filter'],'LeanReportScript-traced',len(cases['tests']))
-                finally:
-                    member.write_bytes(normal)
-                calls = trace.read_text().splitlines()
-                assert traced == history['present']['result']
-                assert {'address','modules','producer-paths','scribe-producer-paths'} <= set(calls), calls
-                assert sha256(member.read_bytes()).hexdigest() == bound['digest']
-                history['traced'] = dict(result=traced, calls=calls)
-            activities[project] = history
-    (out/'input-162.json').write_text(json.dumps(dict(tree=spec['selected_tree'], cases=activities), indent=2)+'\n')
+def exercise_pair(host,out,spec,env):
+    case = spec['report_pair']
+    assert not (host/case['path']).exists() and not (host/'Meta/tools-release.json').exists()
+    with TemporaryDirectory(dir=out.parent) as temp:
+        private=Path(temp).resolve()
+        local=env|{'MISE_'+kind+'_DIR':str(private/kind.lower()) for kind in ('CONFIG','CACHE','DATA','STATE')}
+        mise=['mise','--quiet','-C',str(host/'Meta/admission-test-project')]
+        subprocess.run([*mise,'install','http:trureturing-admission'],cwd=host,env=local,check=True)
+        driver=Path(subprocess.check_output([*mise,'which','trureturing-admission','--tool','http:trureturing-admission'],cwd=host,env=local,text=True).strip()).resolve(strict=True)
+        member=driver.parent/'project-tests/cache'/case['path']
+        assert member.is_relative_to(private/'data') and sha256(member.read_bytes()).hexdigest()==case['digest']
+        states={}
+        for phase in ('present','withheld','restored'):
+            saved=private/'withdrawn-pair'
+            if phase=='withheld':
+                member.rename(saved)
+            try:
+                states[phase]=check_project(host,out,local,'StrataLint.LeanReportScript.Tests',case['cases']['filter'],'pair-'+phase,0 if phase=='withheld' else len(case['cases']['tests']))
+            finally:
+                if phase=='withheld':
+                    saved.rename(member)
+        assert states['present']==states['restored']==dict(exit=0,tests=case['cases']['tests'])
+        assert states['withheld']['exit']!=0
+        assert all(value[1]=='Failed' for value in states['withheld']['tests'].values())
+        assert sha256(member.read_bytes()).hexdigest()==case['digest']
+    (out/'pair-159.json').write_text(json.dumps(dict(tree=spec['selected_tree'],states=states),indent=2)+'\n')
 
 assert git("rev-parse","HEAD")==spec["original"]
 git("update-ref","refs/remotes/origin/dev",spec["base"])
@@ -197,6 +148,9 @@ assert git("rev-parse","HEAD^{tree}")==spec["previous_tree"]
 apply(spec["states"]["selected"]["patch"],spec["selected_tree"])
 spec=json.loads((fx/"input-binding.json").read_bytes())
 assert git("rev-parse","HEAD^{tree}")==spec["previous_tree"]
+apply(spec["states"]["selected"]["patch"],spec["selected_tree"])
+spec=json.loads((fx/"pair-binding.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}")==spec["previous_tree"]
 base=git("rev-parse","HEAD")
 observed={}
 for label,state in spec["states"].items():
@@ -211,7 +165,7 @@ for label,state in spec["states"].items():
         diagnostics=sorted(v.decode() for v in (run.stdout+b"\n"+run.stderr).splitlines() if v.startswith(b"FILEMAP-"))
         assert run.returncode==2 and diagnostics==state["diagnostics"]
     if label=="selected":
-        exercise_input(host,out,spec,env)
+        exercise_pair(host,out,spec,env)
     assert not git("status","--porcelain") and not (host/"tools").exists() and not (host/"Meta/tools-release.json").exists()
     observed[label]=dict(tree=state["tree"],count=len(state["diagnostics"]),cases={})
 (out/"accepted.json").write_text(json.dumps(dict(arch=platform.machine(),states=observed)))
