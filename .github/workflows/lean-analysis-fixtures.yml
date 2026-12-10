@@ -1,4 +1,4 @@
-name: Verify the released scoped report consumer and its historical callers
+name: Test ordinary dev FILEMAP ownership while the Tools aggregate is installed
 on: workflow_dispatch
 permissions:
   actions: read
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: subject
-          ref: 495ffc218393d05af784b2f64b007449fa79b0a9
+          ref: f502f1537f064bbb9b04ea7f9192ac11ed073b7e
           fetch-depth: 3
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -53,7 +53,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/project-script-controls.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/ordinary-report.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
