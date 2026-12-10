@@ -1,4 +1,4 @@
-name: Compare Configuration source withdrawal through both public FILEMAP entries
+name: Compare FileMap source withdrawal through both public FILEMAP entries
 on: workflow_dispatch
 permissions:
   contents: read

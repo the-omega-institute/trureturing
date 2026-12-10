@@ -34,7 +34,7 @@ def measure(label, expected):
 assert git("rev-parse", "HEAD") == plan["original"]
 git("update-ref", "refs/remotes/origin/dev", plan["base"])
 from xml.etree import ElementTree
-spec = json.loads((fixture / "configuration.json").read_bytes())
+spec = json.loads((fixture / "filemap.json").read_bytes())
 for item in plan["steps"]:
     git("apply", "--index", "--", str(fixture / (str(item["pr"]) + ".patch")))
     assert git("write-tree") == item["tree"]
@@ -51,13 +51,18 @@ assert git("rev-parse", "HEAD^{tree}") == evidence["previous_tree"]
 git("apply","--index","--",str(fixture/"evidence.patch"))
 assert git("write-tree") == evidence["selected_tree"]
 git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Apply the released TestEvidence registration")
+previous_step = json.loads((fixture/"configuration.json").read_bytes())
+assert git("rev-parse", "HEAD^{tree}") == previous_step["previous_tree"]
+git("apply","--index","--",str(fixture/"configuration.patch"))
+assert git("write-tree") == previous_step["selected_tree"]
+git("-c","user.name=Qualification","-c","user.email=qualification@localhost","commit","-qm","Apply the verified Configuration withdrawal")
 previous = git("rev-parse", "HEAD")
 assert git("rev-parse", "HEAD^{tree}") == spec["previous_tree"]
 
 
 def project_trial(state, mode, test_filter):
     results = out / (state+"-"+mode)
-    assembly = "StrataLint.Configuration.Tests"
+    assembly = "StrataLint.FileMap.Tests"
     args = ["make", "test-project", f"TEST_PROJECT=tools/tests/{assembly}/{assembly}.csproj"]
     if test_filter:
         args.append("TEST_FILTER=FullyQualifiedName="+test_filter)
@@ -89,7 +94,7 @@ def check(state, patterns):
     count = measure(state, patterns)
     cases = {mode: project_trial(state, mode, expr) for mode, expr in (
         ("full", None),
-        ("filtered", "StrataLint.Configuration.Tests.RouteTests.RouteSkeletonEmitsEditMe"),
+        ("filtered", "StrataLint.FileMap.Tests.FileMapPolicyTests.ExactProtectedResidenceCountIsAccepted"),
         ("empty", "Documented.Missing.Scenario"),
     )}
     assert not git("status", "--porcelain")
@@ -98,7 +103,7 @@ def check(state, patterns):
 
 
 baseline, original = check("previous", spec["baseline"])
-git("apply", "--index", "--", str(fixture/"configuration.patch"))
+git("apply", "--index", "--", str(fixture/"filemap.patch"))
 assert git("write-tree") == spec["selected_tree"]
 git("-c","user.name=Qualification","-c","user.email=qualification@localhost",
     "commit","-qm","Verify the released test evidence command with withdrawn source registrations")
