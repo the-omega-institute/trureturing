@@ -83,7 +83,7 @@ private noncomputable def countEncoding :=
   let clause := readN.sum ((bit.sum literal).sum bit)
   (readN.sum StackWords.copyMapEncoding).sum (bit.sum (clause.sum (Encoding.fin 3)))
 
-private noncomputable def programEncoding :=
+noncomputable def programEncoding :=
   (KleinOctantSATFirstTrueNameDirectoryMachine.programEncoding.sum
     (countEncoding.sum
       (StackTableauArithmetic.prependNatEncoding.sum
