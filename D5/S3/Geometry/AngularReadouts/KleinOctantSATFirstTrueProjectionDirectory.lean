@@ -80,7 +80,7 @@ theorem lookup_directory (f : CNF) (p : Address (mesh f)) :
   rw [show Complexity.SAT.readMany Complexity.SAT.readNat ((mesh f).vertices*3) (directory f) = _ from parse]
   exact entry f p
 
-private theorem code_bound (f : CNF) (s : Label f ⊕ ℚ) : code f s ≤ 2*(Complexity.SAT.encode f).length+2 := by
+theorem code_bound (f : CNF) (s : Label f ⊕ ℚ) : code f s ≤ 2*(Complexity.SAT.encode f).length+2 := by
   cases s with
   | inr q => by_cases hz : q=0 <;> by_cases ho : q=1 <;> simp [code,hz,ho]
   | inl x =>
