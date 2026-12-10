@@ -46,22 +46,23 @@ noncomputable def weightSum [Fintype V] [Fintype F] (f : Faces V F)
   ∑ a : Solution f, ∏ v, monomial (e v (a.val v)) (q v (a.val v))
 
 open scoped Classical in
+theorem support_image [Fintype V] [Fintype F] (f : Faces V F)
+    (e : V → Axis → T →₀ ℕ) (q : V → Axis → ℚ) :
+    (weightSum f e q).support ⊆ univ.image (fun a : Solution f => ∑ v, e v (a.val v)) := by
+  classical
+  intro m hm
+  obtain ⟨a,ha,hterm⟩ := exists_ne_zero_of_sum_ne_zero (by
+    simpa only [weightSum,coeff_sum] using mem_support_iff.mp hm)
+  rw [SharedSlotPermanentBarrier.prod_terms,coeff_monomial] at hterm
+  split at hterm
+  · exact mem_image.mpr ⟨a,ha,by assumption⟩
+  · contradiction
+
+open scoped Classical in
 theorem support_le_solutions [Fintype V] [Fintype F] (f : Faces V F)
     (e : V → Axis → T →₀ ℕ) (q : V → Axis → ℚ) :
     (weightSum f e q).support.card ≤ Fintype.card (Solution f) := by
-  classical
-  let ex (a : Solution f) := ∑ v, e v (a.val v)
-  have sub : (weightSum f e q).support ⊆ univ.image ex := by
-    intro m hm
-    have h := mem_support_iff.mp hm
-    rw [weightSum,coeff_sum] at h
-    obtain ⟨a,ha,hterm⟩ := exists_ne_zero_of_sum_ne_zero h
-    rw [SharedSlotPermanentBarrier.prod_terms,coeff_monomial] at hterm
-    by_cases hx : ex a = m
-    · exact mem_image.mpr ⟨a,ha,hx⟩
-    · simp [ex] at hx
-      simp [hx] at hterm
-  exact (card_le_card sub).trans (card_image_le.trans_eq (card_univ : univ.card = Fintype.card (Solution f)))
+  exact (card_le_card (support_image f e q)).trans (card_image_le.trans_eq card_univ)
 
 theorem support_le_six [Fintype V] [Fintype F] (f : Faces V F) (seed : F)
     (connected : ∀ t, Relation.ReflTransGen (Meet f) seed t) (links : ConnectedLinks f)
