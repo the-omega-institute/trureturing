@@ -66,7 +66,10 @@ def run(label, command):
             line=data.decode(errors='replace').rstrip()
             if line.startswith(('CI_','LEAN_CACHE ','COLD_BUILD_REFUSED','INFRASTRUCTURE_FAILURE','make: ***','error:','Usage: trureturing-compiled-judge-runtime','Installed tools')):
                 row['markers'].append(line[:1600])
-                print(line[:600],flush=True)
+                print(line[:4000],flush=True)
+            elif '0.1.0-alpha.102.pr.319' in line or 'fetch-mathlib' in line:
+                print(line[:450],flush=True)
+            if line.startswith(('CI_', 'LEAN_CACHE ', 'COLD_BUILD_REFUSED', 'INFRASTRUCTURE_FAILURE', 'error:')):
                 save()
         row['exit']=proc.wait()
         signal.alarm(0)
