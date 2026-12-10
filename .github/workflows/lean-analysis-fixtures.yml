@@ -1,4 +1,4 @@
-name: Validate the cumulative deposit, selftest and frozen withdrawals on the final 99-entry checkout
+name: Reproduce the retained readers on macOS with the actual installed path
 on: workflow_dispatch
 permissions:
   actions: read
@@ -8,8 +8,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm, macos-26]
-        project: [LeanReportScript, WorktreeContract, Truth, LeanCacheScript, ArchitectureTests, WorkflowScript, Scribe, ScriptTests, CoreTests, Lean, FILEMAP]
+        runner: [macos-26]
+        project: [FILEMAP]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
     steps:
