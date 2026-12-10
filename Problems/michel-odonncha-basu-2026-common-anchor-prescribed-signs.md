@@ -57,13 +57,17 @@ Fix each shift weight to its sign and each return weight to its sign
 times the desired positive magnitude of its cycle product. At unit radius
 the imaginary part of the determinant imposes $\sum_j b_j x_j=s$ and the
 positive spanning magnitude imposes $\sum_j a_j x_j<c$. The first two
-alternatives give a nonnegative feasible point strictly below the cap and
-the last two give a nonnegative zero-sum direction that decreases the cap.
-Mix with a positive feasible point. Conversely the minimum ratio
-$a_j/b_j$ on positive $b_j$, after orienting $s\ge0$, is a supporting
-slope when none of the four alternatives holds. This precludes a strict
-solution. In the decreasing-direction cases, add a sufficiently large
-positive multiple of the direction to a positive solution of the affine equation. Sine subtraction converts the mixed expressions to sines at
+alternatives give a nonnegative feasible point strictly below the cap.
+Mix it with a small amount of a positive solution of the affine equation.
+The last two alternatives give a nonnegative zero-sum direction. Add a
+large enough multiple to a positive solution to meet the cap.
+
+For necessity, orient the equation so $s\ge0$. When some $b_j>0$, the
+minimum $a_j/b_j$ over those indices gives a lower bound on the cost
+if none of the alternatives holds. When there is no positive $b_j$,
+the attainable-sum condition forces $s=0$ and every $b_j=0$. Failure
+of the alternatives then gives $c\le0$ and every $a_j\ge0$, so the cost
+cannot lie strictly below the cap. Sine subtraction gives sines at
 frequency differences of absolute value at most $N$. Positive scaling
 preserves each prescribed sign and gives every positive radius.
 
