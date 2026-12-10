@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - gpu5040-certificate-replay-ordinary
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -84,7 +85,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'gpu5040-certificate-replay-ordinary' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -254,4 +255,60 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  gpu5040-certificate-replay-ordinary:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'gpu5040-certificate-replay-ordinary' && github.ref == 'refs/heads/integration-ci-gpu5040-certificate-replay-ordinary-c253090cd-00d42a15'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: controls
+          sparse-checkout: .github/fixtures/gpu5040-certificate-replay-ordinary
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: normal
+          ref: 'c253090cd736a417d289cdc320a4448292cdc14e'
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: historical
+          ref: '5b8e56cafe83f464f64a4aaf98e7c3d6320a7129'
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - name: Install the original CPU verification dependencies
+        shell: bash
+        run: |
+          python3 -m pip install --only-binary=:all: numpy==2.0.2
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            python3 -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          else
+            python3 -m pip install --only-binary=:all: torch==2.8.0
+          fi
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          cache: false
+      - name: Replay the six GPU5040 certificates on the original and three component states
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -B "controls/.github/fixtures/gpu5040-certificate-replay-ordinary/qualify.py" normal historical "controls/.github/fixtures/gpu5040-certificate-replay-ordinary" "$RUNNER_TEMP/gpu5040-evidence"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: gpu5040-certificate-replay-ordinary-${{ matrix.runner }}
+          path: ${{ runner.temp }}/gpu5040-evidence
+          include-hidden-files: true
           if-no-files-found: error
