@@ -1,0 +1,10 @@
+data: {"choices": [{"delta": {"content": "Hello, "}, "finish_reason": null}]}
+
+: keep-alive
+
+data: {"choices": [{"delta": {"content": "world."}, "finish_reason": null}]}
+
+data: {"choices": [{"delta": {}, "finish_reason": "stop"}], "oracle": {"task_id": "task-0001", "model_label": "chatgpt-pro", "observed_model_switcher": "gpt", "observed_model_effort": "pro"}}
+
+data: [DONE]
+

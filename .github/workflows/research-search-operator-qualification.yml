@@ -1,0 +1,49 @@
+name: "Research operator qualification"
+on:
+  push:
+    branches: ["integration-ci-research-search-operator-fixed-769ef9da66-0822338"]
+permissions:
+  contents: read
+jobs:
+  seat:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "769ef9da66c617a9e5211fb0200b32c8fc3550c7"
+          path: normal
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: "e7f9d601b0d31eb2adc27be977a5daaba7c0caaa"
+          path: joint
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Replay the installed research operator with its original Nyx transport
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 controller/.github/fixtures/research-search-operator/cold.py normal controller/.github/fixtures/research-search-operator normal "$RUNNER_TEMP/research-search-operator/normal"
+          python3 controller/.github/fixtures/research-search-operator/cold.py joint controller/.github/fixtures/research-search-operator joint "$RUNNER_TEMP/research-search-operator/joint"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: research-search-operator-${{ matrix.runner }}
+          path: ${{ runner.temp }}/research-search-operator
+          if-no-files-found: error

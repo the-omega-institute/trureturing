@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+import os,sys,json
+from pathlib import Path
+a=sys.argv[1:];q=a[a.index('--search')+1]
+assert a[:2]==['issue','list'] and q in ('Preregister in:title','preregistration in:title')
+if '-R' in a:assert a[a.index('-R')+1]=='the-omega-institute/trureturing'
+if os.getenv('RESEARCH_FAIL')==q:sys.exit(31)
+data=json.loads(Path(os.environ['RECORDED_TITLES']).read_bytes())
+rows=[data['18772']] if q.startswith('Preregister ') else list(data.values())
+if '--jq' in a:
+    for row in rows:print('#'+str(row['number'])+' '+row['title'])
+else:print(json.dumps(rows))
