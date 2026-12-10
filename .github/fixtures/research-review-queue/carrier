@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+fake = Path(os.environ["FAKE_DIR"])
+argv = sys.argv[1:]
+with (fake / "calls.jsonl").open("a", encoding="utf-8") as calls:
+    calls.write(json.dumps({"argv": argv, "cwd": os.getcwd()}) + "\n")
+chat_number = sum(
+    1 for line in (fake / "calls.jsonl").read_text().splitlines()
+    if json.loads(line)["argv"] and json.loads(line)["argv"][-1].startswith("@")
+)
+def attempt_path(name):
+    original = Path(name)
+    attempted = fake / f"{original.stem}.{chat_number}{original.suffix}"
+    return attempted if attempted.exists() else fake / name
+def emit(name):
+    path = attempt_path(name)
+    if path.exists():
+        sys.stdout.buffer.write(path.read_bytes())
+def code(name):
+    path = attempt_path(name)
+    return int(path.read_text()) if path.exists() else 0
+if argv == ['proxy', 'request', 'oracle', 'api/v1/oracle/pools', '--output', 'json']:
+    emit("listing.json")
+    sys.exit(code("listing.rc"))
+if argv and argv[-1].startswith("@") and argv[:-1] in (['proxy', 'request', 'oracle', 'api/v1/oracle/openai/v1/chat/completions', '--method', 'POST', '--data'], ['proxy', 'request', 'oracle', 'api/v1/oracle/openai/v1/chat/completions', '--method', 'POST', '--stream', '--data']):
+    (fake / "request.seen").write_bytes(Path(argv[-1][1:]).read_bytes())
+    # A non-streaming CLI buffers the response and loses it when the carrier fails.
+    if code("chat.rc") == 0 or "--stream" in argv:
+        emit("stream.sse")
+    stderr = attempt_path("chat.stderr")
+    if stderr.exists():
+        sys.stderr.write(stderr.read_text())
+    sys.exit(code("chat.rc"))
+sys.stderr.write("fake nyxid: unexpected argv %r\n" % (argv,))
+sys.exit(99)
