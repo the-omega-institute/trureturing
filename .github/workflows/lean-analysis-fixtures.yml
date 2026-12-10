@@ -1,4 +1,4 @@
-name: Check the ten projects with fixture-local Reg selection and source comparisons
+name: Check the scoped Lean fixture against the retired host and its issued inputs
 on: workflow_dispatch
 permissions:
   actions: read
@@ -9,7 +9,6 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04-arm, macos-26]
-        project: [LeanReportScript, WorktreeContract, Truth, LeanCacheScript, ArchitectureTests, WorkflowScript, Scribe, ScriptTests, CoreTests, Lean, FILEMAP]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
     steps:
@@ -25,11 +24,10 @@ jobs:
           fetch-depth: 3
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        if: contains(fromJSON('["WorkflowScript","ScriptTests","CoreTests"]'), matrix.project)
         with:
           repository: the-omega-institute/trureturing-tools
-          ref: a8ae9c45d2c5b4ee5c0ed081120bd2531fe16d78
-          path: managed-source
+          ref: 2dc061db9ef077631d62f3e78be6edc870b14483
+          path: policy-source
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
@@ -55,27 +53,16 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE/subject" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Install Scribe's declared Rust toolchain
-        if: matrix.project == 'Scribe'
-        run: rustup toolchain install 1.95.0 --profile minimal
-      - name: Exercise the selected project on the common tree
+      - name: Exercise the issued and repaired scoped fixture policy
         working-directory: subject
         env:
-          ADMISSION_REPLAY_PROJECT: ${{ matrix.project }}
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
-          python3 -B ../controls/.github/fixtures/cache-contract-registrations/matrix-project.py
-      - name: Compare the publishing revision in the same consumer layout
-        if: contains(fromJSON('["WorkflowScript","ScriptTests","CoreTests"]'), matrix.project)
-        working-directory: subject
-        env:
-          ADMISSION_REPLAY_PROJECT: ${{ matrix.project }}
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -B ../controls/.github/fixtures/cache-contract-registrations/measure-original-command.py
+          python3 -B ../controls/.github/fixtures/cache-contract-registrations/run-fixture-policy.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: admission-69-${{ matrix.runner }}-${{ matrix.project }}
-          path: ${{ runner.temp }}/admission-matrix
+          name: cache-contract-registrations-${{ matrix.runner }}
+          path: ${{ runner.temp }}/cache-contract-registrations
           if-no-files-found: error
