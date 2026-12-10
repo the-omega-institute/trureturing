@@ -452,6 +452,8 @@ Mixed exact Markov states with the same B marginal also have the sharp two-third
 
 When the middle marginal varies, let δ be its operator norm error. The two observed half trace errors still give a global bound of order ε^(2/3) + √δ at fixed dimensions. A smooth reciprocal spectral formula controls the change in the middle spectrum. The two-thirds bound also holds for a common Markov product eigenbasis even if the middle weights and tensor layouts differ. Request #1942 records both proofs.
 
+If every Markov sector of both states has a one-dimensional tensor factor, the global half trace distance is at most 3 dim(B) times the maximum observed error. The sector decompositions and their left or right orientations may differ. This gives linear stability for all exact Markov states when dim(B) is at most three. With both endpoints nontrivial the mixed weak-link example rules out a linear bound starting at dim(B) equal to four. Request #1945 records the proof.
+
 ## Lindblad noise and accepted environmental records
 
 The Quantum Nature Import circuit uses a natural unitary, a mirror decoder and Bell postselection. Let n be the natural dimension, δ the diamond distance of the perturbed channel, and pMax the larger acceptance probability. Mirror noise changes the conditional fidelity at most by (1 + 1/n)√n δ/√pMax. Natural-channel noise with the mirror fixed admits the bound δ/(2 pMax).
