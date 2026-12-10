@@ -30,9 +30,13 @@ At fixed total depolarization rate, excitation conservation bounds global mixing
 
 For the interacting chain, uniform allocation uniquely maximizes the spectral gap among rates whose two smallest entries sum to at least the mean rate. The Hamiltonian changes Pauli weight parity, so eliminating the even part gives a Hermitian eigenvalue test. Every nonuniform allocation in this region has a real decay rate strictly below the uniform gap.
 
+For three sites the uniform spectral-gap optimum extends to the entire fixed-budget simplex. An invariant eight-dimensional Pauli block gives the strict eigenvalue bound when an endpoint has a dominant rate. Reflection and the odd-weight Schur complement handle the central and interior allocations.
+
 If every noisy site borders at most one quiet site, the first nonzero observation of the last layer follows shortest paths. Orthogonality of the Pauli outputs makes the last-layer Gram matrix diagonal and gives a squared-norm gain of 8 J^2 per exchange bond. The exact short-time Hilbert–Schmidt contraction coefficient is determined by the smallest total receiving rate among the farthest sites and the shifted Legendre factor.
 
 For b reservoirs and q quiet sites in this layout class, the least observation depth is the ceiling of q / b. At that depth d, the fewest farthest sites is q - b (d - 1). Allocating equal totals to their disjoint receiving groups gives the largest leading short-time contraction coefficient in the limit of vanishing rates at inactive reservoirs.
+
+When every quiet site borders a reservoir, shared reservoirs give a weighted path graph on the quiet sites. The exact first-layer Gram minimum is attained by a single Pauli or an adjacent spin-one singlet. A weighted vertex cover of the bond indices bounds the energy of every larger active support.
 
 ## References
 

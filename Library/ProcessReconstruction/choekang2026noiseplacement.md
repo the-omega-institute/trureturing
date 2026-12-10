@@ -168,6 +168,42 @@ The cumulative sums are the path edge flows sourced by the rate
 imbalance. The global fixed-tolerance trace-mixing optimum
 remains open. [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1903)
 
+## The global spectral-gap optimum on three sites
+
+For $N=3$ the restriction on the two smallest rates can be
+removed. Let $a,b,c$ be the rates $4\gamma_j$, let
+$r=(a+b+c)/3>0$, and let $J>0$. Every nonuniform allocation has a
+positive real decay eigenvalue below $r$. Uniform rates attain
+$r=4\Gamma/9$, the unique optimum over the entire nonnegative
+fixed-total simplex.
+
+For a largest rate below $2r$, the odd-weight Schur complement
+gives the comparison above. When the central rate equals $2r$,
+the only singular even-weight part at $r$ is on the endpoint
+pair. The first-order trial perturbation of total magnetization
+uses only single-site Pauli factors, whose exchange observations
+are on adjacent pairs. The Schur quadratic form therefore
+remains finite and has a negative direction as the real decay
+parameter approaches $r$ from below.
+
+When the central rate exceeds $2r$, the traceless part of
+endpoint reflection has decay eigenvalue $a+c$. If both endpoints
+have zero rate, the reflection is stationary. A real decaying
+eigenvalue still follows from the cubic
+$x(x-b)^2+36J^2x-8J^2b$, which changes sign between zero and $b/3$.
+
+In the remaining case one endpoint has rate at least $2r$. Set
+that rate to $a=2(b+c)+h$ with $h\ge0$. The decay generator leaves
+an explicit eight-dimensional real Pauli subspace invariant. Its
+characteristic polynomial has positive constant term by
+accretivity and endpoint observability. Substituting $a=2(b+c)+h$
+into its value at $r$ gives the negative of a polynomial with
+nonnegative coefficients, strictly positive also at $h=0$.
+The resulting real root is an eigenvalue of the full generator
+by invariance. The unrestricted comparison for $N\ge4$ and
+the trace-mixing optimum at fixed tolerance remain open.
+[Exact block, polynomial and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1907)
+
 ## Sharp short-time contraction and its optimal allocation
 
 Let $S$ consist of $b$ noisy sites, with $1\le b<N$. Suppose each
@@ -281,3 +317,41 @@ problem in the stated layout class. Choe and Kang's global
 fixed-tolerance trace-mixing optimum remains open.
 [Source model and placement question](https://arxiv.org/html/2612.13133v1)
 [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1906)
+
+## Exact first-layer contraction with shared reservoirs
+
+Suppose every quiet site borders a reservoir. Join two quiet
+sites by an edge of weight $r_j=4\gamma_j$ when they share
+reservoir $j$. A reservoir with one quiet neighbor gives a
+boundary weight there. The quiet-site graph is a union of paths.
+On an $L$-vertex path, write $w_1,\ldots,w_{L-1}$ for edge
+weights and $w_0,w_L$ for the boundary weights, using zero at a
+missing boundary. Let $\mu$ be the least of the singleton costs
+$w_{i-1}+w_i$ and the adjacent-pair costs $w_{i-1}+w_{i+1}$ across
+these paths.
+
+The least first-layer Gram eigenvalue on traceless quiet
+operators is $8J^2\mu$. When $\mu>0$ the depth is one, and the
+Hilbert–Schmidt norm loss is $\frac23 J^2\mu\,t^3+O(t^4)$.
+A zero pair cost gives a quiet correlation invisible in the first
+derivative. Subsequent derivatives depend on the exchange bonds
+between physically adjacent quiet sites.
+
+The Gramian, divided by $4J^2$, is a weighted sum of spin
+Casimirs. At each quiet site the adjoint Pauli action splits into
+spin zero on the identity and spin one on the traceless factors.
+On a contiguous segment of active spin-one factors, each
+exterior bond contributes twice its weight. On internal bonds
+write $Q_i=(S_i+S_{i+1})^2$. The three-spin angular-momentum
+decomposition gives $Q_i+Q_{i+1}\succeq 2I$. Assign mass to
+consecutive pairs of bonds with each bond's weight as capacity.
+The adjacent inequality gives an internal lower bound of twice
+the largest total assigned mass. By bipartite vertex-cover
+duality this is twice the least weight of a cover of the path of
+internal bond indices. Inserting the two boundary indices into
+the cover leaves consecutive selected indices at distance at
+most two. Their weights include a singleton or adjacent-pair
+cost, hence at least $\mu$ in total. The segment bound extends to
+the full tensor sum. A single Pauli or the spin-one singlet on a
+pair realizes the corresponding minimum.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1908)

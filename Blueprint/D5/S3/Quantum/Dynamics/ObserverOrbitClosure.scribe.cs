@@ -76,6 +76,12 @@ internal sealed class ObserverOrbitClosureDocument : IScribeDocumentDefinition
                     + "eigenvalue test. Every nonuniform allocation in this region "
                     + "has a real decay rate strictly below the uniform gap.")),
             Paragraph(Text(
+                "For three sites the uniform spectral-gap optimum extends to the "
+                    + "entire fixed-budget simplex. An invariant eight-dimensional "
+                    + "Pauli block gives the strict eigenvalue bound when an endpoint "
+                    + "has a dominant rate. Reflection and the odd-weight Schur "
+                    + "complement handle the central and interior allocations.")),
+            Paragraph(Text(
                 "If every noisy site borders at most one quiet site, the first nonzero "
                     + "observation of the last layer follows shortest paths. Orthogonality "
                     + "of the Pauli outputs makes the last-layer Gram matrix diagonal "
@@ -89,7 +95,13 @@ internal sealed class ObserverOrbitClosureDocument : IScribeDocumentDefinition
                     + "the fewest farthest sites is q - b (d - 1). Allocating equal "
                     + "totals to their disjoint receiving groups gives the largest "
                     + "leading short-time contraction coefficient in the limit of "
-                    + "vanishing rates at inactive reservoirs.")))));
+                    + "vanishing rates at inactive reservoirs.")),
+            Paragraph(Text(
+                "When every quiet site borders a reservoir, shared reservoirs give a "
+                    + "weighted path graph on the quiet sites. The exact first-layer "
+                    + "Gram minimum is attained by a single Pauli or an adjacent "
+                    + "spin-one singlet. A weighted vertex cover of the bond indices "
+                    + "bounds the energy of every larger active support.")))));
 
     private static Formula Call(string name, params Formula[] arguments)
     {
