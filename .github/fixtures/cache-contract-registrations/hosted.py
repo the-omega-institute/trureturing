@@ -145,7 +145,8 @@ def check_projects(label):
             args = ["make", "test-project", f"TEST_PROJECT=tools/tests/{assembly}/{assembly}.csproj"]
             if mode == "filtered":
                 name, = [row[0] for row in expected["tests"].values()]
-                args.append("TEST_FILTER=FullyQualifiedName=" + name)
+                expression = batch.get("filters", {}).get(project, "FullyQualifiedName=" + name)
+                args.append("TEST_FILTER=" + expression)
             elif mode == "empty":
                 args.append("TEST_FILTER=FullyQualifiedName=Documented.Missing.Scenario")
             result = subprocess.run(args, cwd=host, env=env | {"TEST_RESULTS_DIRECTORY": str(folder)},
@@ -181,11 +182,30 @@ for state in tuple(batch["states"]):
     change = batch["states"][state]
     if change["patch"]:
         git("apply", "--index", "--", str(fixture / change["patch"]))
+        assert git("write-tree") == batch["original_239"]
+        (host/"Makefile").write_bytes((fixture/"fixed-42914-Makefile").read_bytes())
+        git("add","--","Makefile")
         assert git("write-tree") == change["tree"]
         git("-c", "user.name=Qualification", "-c", "user.email=qualification@localhost",
             "commit", "--quiet", "-m", "Measure the selected registrations")
     assert git("rev-parse", "HEAD^{tree}") == change["tree"]
     count = measure(state, change["diagnostics"])
+    makefile = host / "Makefile"
+    selected_makefile = makefile.read_bytes()
+    previous_makefile = subprocess.check_output(["git","show","HEAD^:Makefile"],cwd=host)
+    assert previous_makefile != selected_makefile
+    for variant, content, outcome in (("withdraw-host-fix",previous_makefile,"Failed"),("restore-host-fix",selected_makefile,"Passed")):
+        makefile.write_bytes(content)
+        folder = out / variant
+        command = ["make","test-project","TEST_PROJECT=tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj",
+                   "TEST_FILTER=DisplayName~test_unavailable_lock_skips"]
+        proc = subprocess.run(command,cwd=host,env=env|{"TEST_RESULTS_DIRECTORY":str(folder)},capture_output=True)
+        (folder/"stdout").write_bytes(proc.stdout)
+        (folder/"stderr").write_bytes(proc.stderr)
+        trx, = folder.glob("invocation.*/*.trx")
+        test, = ElementTree.parse(trx).findall(".//{*}UnitTestResult")
+        assert test.attrib["testId"]=="228f0b3d-fb21-ed34-ef32-f4a789cc2ae3" and test.attrib["outcome"]==outcome
+        assert proc.returncode == (2 if outcome=="Failed" else 0)
     counts = check_projects(state)
     assert not git("status", "--porcelain")
     states[state] = {"tree": change["tree"], "count": count, "cases": counts}
@@ -193,5 +213,5 @@ for state in tuple(batch["states"]):
 assert all(item["cases"] == counts for item in states.values())
 (out / "accepted.json").write_text(json.dumps({
     "arch": platform.machine(), "cases": counts, "states": states,
-    "trees": [states[state]["tree"] for state in ("previous", "selected", "rollback")],
-    **{state: states[state]["count"] for state in ("previous", "selected", "rollback")}}, indent=2))
+    "trees": [states[state]["tree"] for state in states],
+    **{state: states[state]["count"] for state in states}}, indent=2))
