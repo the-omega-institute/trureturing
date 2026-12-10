@@ -458,7 +458,10 @@ def restore_compilers(root, requested, lake_seed):
         # Keep their compiler keys and physical descriptors for the pinned scoped restore.
         index = dict(index, targets={n: {k: v for k, v in row.items() if k != "report_inputs"}
                                      for n, row in index["targets"].items()})
-    stats = restore_scoped(root, index, requested, remote, root / PROJECT_BUILD, lake_seed=lake_seed)
+    # The scoped PR seed mode also computes supporting report dependencies.
+    # Other compiler-only reads can use the compiler checkout directly.
+    stats = restore_scoped(root, index, requested, remote, root / PROJECT_BUILD,
+                           kind=None if lake_seed else "compiler", lake_seed=lake_seed)
     return {k: v for k, v in stats.items() if k not in ("restored", "reports_requested", "reports_restored")}
 
 
