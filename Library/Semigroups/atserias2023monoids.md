@@ -15,8 +15,18 @@ triage: anchor
 
 # Consistency of relations over monoids
 
+## Verified locator
+
+- DOI: https://doi.org/10.48550/arXiv.2312.02023
+- Exact version: https://arxiv.org/abs/2312.02023v1
+
+Source anchors: Theorem 3 (Section 4.2) and the definitions of positive
+commutative monoids and K-relations (Section 2).
+
 Albert Atserias and Phokion G. Kolaitis, arXiv:2312.02023v1.
 The cited version is the original version, rather than a later revision.
+
+## Mathematical scope
 
 Theorem 3 concerns finitely supported relations over a positive commutative
 monoid, with finite attribute scopes and at least two monoid elements. Its
