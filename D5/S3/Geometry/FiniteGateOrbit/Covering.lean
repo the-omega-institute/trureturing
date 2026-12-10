@@ -373,8 +373,8 @@ private theorem t_images :
   have ha : a ^ 2 = 1 / 2 := by unfold a; nlinarith only [d_sq]
   simp only [act, north, point_x, point_y, point_z, point_eq]
   and_intros <;> first | trivial | nlinarith only [ha]
--- Check the six transitions using the same union as the orbit recurrence.
 set_option maxHeartbeats 2000000 in
+-- Expanding the six concrete finset unions takes more than the default heartbeat budget.
 private theorem arrival_step (n : Fin 6) :
     (cumulative n).toFinset ∪ successors (cumulative n).toFinset =
       (cumulative (n.val + 1)).toFinset := by
@@ -501,6 +501,7 @@ private theorem plateauScale_pos : 0 < plateauScale :=
 private def PlateauPolar (n : ℕ) (q : Space) : Prop := Polar n q ∧ ‖q‖ = plateauScale
 
 set_option maxHeartbeats 2000000 in
+-- The feasibility table checks seven vectors against nineteen states by exact real algebra.
 private theorem plateauPolar_six (q : Space) :
     PlateauPolar 6 q ↔ q ∈ plateauDirections 0 := by
   have hb : a*b = 1-a := by unfold b; nlinarith only [a_mul_d]
@@ -532,8 +533,10 @@ private theorem plateauPolar_six (q : Space) :
     have row (s : Space) (hs : s ∈ cumulative 6) := polar_row (n := 6) hp hs
     have h1 := row (point a 0 a) (by simp [cumulative_succ, cumulative_zero, arrivals, Fin.ofNat])
     have h2 := row (point 0 a a) (by simp [cumulative_succ, cumulative_zero, arrivals, Fin.ofNat])
-    have h3 := row (point 0 (-a) a) (by simp [cumulative_succ, cumulative_zero, arrivals, Fin.ofNat])
-    have h4 := row (point 0 (-a) (-a)) (by simp [cumulative_succ, cumulative_zero, arrivals, Fin.ofNat])
+    have h3 := row (point 0 (-a) a)
+      (by simp [cumulative_succ, cumulative_zero, arrivals, Fin.ofNat])
+    have h4 := row (point 0 (-a) (-a))
+      (by simp [cumulative_succ, cumulative_zero, arrivals, Fin.ofNat])
     have h5 := row (point (1/2) (-(1/2)) (-a))
       (by simp [cumulative_succ, cumulative_zero, arrivals, Fin.ofNat])
     have signed {x r : ℝ} (h : |x| = r) : x = r ∨ x = -r := by
@@ -547,13 +550,16 @@ private theorem plateauPolar_six (q : Space) :
       rcases signed hx' with hx'' | hx'' <;>
       rcases signed hy' with hy'' | hy'' <;>
       rcases signed hz' with hz'' | hz'' <;>
-      rw [hq, hx'', hy'', hz''] <;> simp [plateauDirections]
+      rw [hq, hx'', hy'', hz''] <;>
+      simp only [plateauDirections, Matrix.cons_val_zero, List.mem_cons, List.not_mem_nil,
+        or_false, true_or, or_true, eq_self]
     all_goals
       exfalso
-      norm_num [inner_eq, hx'', hy'', hz''] at h1 h2 h3 h4 h5 <;>
-        nlinarith only [h1, h2, h3, h4, h5, hb, two_a, d_lower]
+      simp only [inner_eq, point_x, point_y, point_z, hx'', hy'', hz''] at h1 h2 h3 h4 h5
+      nlinarith only [h1, h2, h3, h4, h5, hb, two_a, d_lower]
   · intro h
-    simp only [plateauDirections, Matrix.cons_val_zero, List.mem_cons, List.not_mem_nil, or_false] at h
+    simp only [plateauDirections, Matrix.cons_val_zero, List.mem_cons, List.not_mem_nil,
+      or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl
     all_goals
       constructor
@@ -840,8 +846,9 @@ private theorem transpose_T_rows :
     transposeAct .T (point (-b) 1 (-1)) = point b 1 (-1) ∧
     transposeAct .T (point b 1 (-1)) = point 1 b (-1) := by
   have hb : a*b = 1-a := by unfold b; nlinarith only [a_mul_d]
-  simp only [transposeAct, point_x, point_y, point_z, point_eq]
-  and_intros <;> first | rfl | (unfold b at *; nlinarith only [hb, two_a])
+  simp only [transposeAct, point_x, point_y, point_z, point_eq, eq_self, and_true]
+  unfold b at *
+  and_intros <;> nlinarith only [hb, two_a]
 
 private theorem plateauPolar_seven (q : Space) :
     PlateauPolar 7 q ↔ q ∈ plateauDirections 1 := by
@@ -853,8 +860,9 @@ private theorem plateauPolar_seven (q : Space) :
   · rintro ⟨hq, hH, hT⟩
     rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       simp only [tA, tB, tC, tD, tE, tF, tG] at hT <;>
-      norm_num [transposeAct, act, point_eq, b] at hH hT ⊢ <;>
-      grind only [d_lower, d_upper]
+      norm_num [transposeAct, act, point_eq, b] at hH <;>
+      norm_num [point_eq, b] at hT <;>
+      norm_num [point_eq, b] <;> grind only [d_lower, d_upper]
   · rintro (rfl | rfl | rfl) <;>
       simp only [tA, tC, tD] <;> simp [transposeAct, act]
 
@@ -869,8 +877,9 @@ private theorem plateauPolar_eight (q : Space) :
   · rintro ⟨hq, hH, hT⟩
     rcases hq with rfl | rfl | rfl <;>
       simp only [tA, tC, tD] at hT <;>
-      norm_num [transposeAct, act, point_eq, b] at hH hT ⊢ <;>
-      grind only [d_lower, d_upper]
+      norm_num [transposeAct, act, point_eq, b] at hH <;>
+      norm_num [point_eq, b] at hT <;>
+      norm_num [point_eq, b] <;> grind only [d_lower, d_upper]
   · rintro rfl
     simp only [tC]
     simp [transposeAct, act]

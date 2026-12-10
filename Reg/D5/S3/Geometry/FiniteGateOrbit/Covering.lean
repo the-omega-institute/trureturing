@@ -346,8 +346,8 @@ private theorem scale_pos : 0 < scale := by
 private def witness : Space := scale⁻¹ • point (-1) (-b) (-1)
 
 private theorem witness_mem : scale • witness ∈ plateauDirections 2 := by
-  simpa [witness, smul_smul, scale_pos.ne'] using
-    (List.mem_cons_self : point (-1) (-b) (-1) ∈ plateauDirections 2)
+  rw [witness, smul_smul, mul_inv_cancel₀ scale_pos.ne', one_smul]
+  exact List.mem_cons_self
 
 private abbrev directionsSignature := signature (Fin 3) (fun _ => Space) (fun _ => ℝ)
 
@@ -378,7 +378,11 @@ def directionsFamily : Registration directionsArena (type_of% plateau_minimizers
     change height 8 witness ≠ height 8 0
     have hw := ((plateau_minimizers 2 witness).2 witness_mem).2
     change height 8 witness = 1 / scale at hw
-    rw [hw, show height 8 0 = 0 by simp [height]]
+    have hzero : height 8 0 = 0 := by
+      unfold height
+      rw [show inner ℝ (0 : Space) = (fun _ => 0) from funext fun u => inner_zero_left u]
+      exact Finset.sup'_const _ _
+    rw [hw, hzero]
     exact (one_div_pos.mpr scale_pos).ne'
 
 def directionsRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
