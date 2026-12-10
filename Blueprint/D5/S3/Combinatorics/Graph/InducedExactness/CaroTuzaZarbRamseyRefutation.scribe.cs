@@ -59,7 +59,9 @@ internal sealed class CaroTuzaZarbRamseyRefutationDocument : IScribeDocumentDefi
                     Paragraph(Text(
                         "Applying claim at k = r = 3, m = 4 and G = M yields 4 ≤ 3. The literal "
                         + "Lean conclusion ¬ claim refutes the entire printed universal assertion."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("caro-tuza-zarb-2026-question-two"), ResolutionKind.Refuted)))));
 
     private static DocumentBlock Definition(string id, string title, string declaration, string prose) =>
         Describe.Lean(
