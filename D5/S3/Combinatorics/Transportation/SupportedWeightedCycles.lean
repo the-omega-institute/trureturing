@@ -148,6 +148,7 @@ private def matchingWeight {k : ℕ} (r : Fin k → U) (c : Fin k → V)
     (ε : G) (u : U) (v : V) : G :=
   ∑ i, if u = r i ∧ v = c i then ε else 0
 
+omit [Fintype U] [Fintype V] [LinearOrder G] [IsOrderedAddMonoid G] in
 open Classical in
 private theorem matchingWeight_eq {k : ℕ} (r : Fin k → U) (c : Fin k → V)
     (hi : Injective r) (ε : G) (u : U) (v : V) :
@@ -172,6 +173,7 @@ private theorem matchingWeight_eq {k : ℕ} (r : Fin k → U) (c : Fin k → V)
       exact h (mem_image.mpr ⟨i,mem_univ _,Prod.ext hi.1.symm hi.2.symm⟩)
     simp [hn]
 
+omit [Fintype U] [LinearOrder G] [IsOrderedAddMonoid G] in
 open Classical in
 private theorem matchingWeight_row {k : ℕ} (r : Fin k → U) (c : Fin k → V)
     (ε : G) (u : U) :
@@ -183,6 +185,7 @@ private theorem matchingWeight_row {k : ℕ} (r : Fin k → U) (c : Fin k → V)
   intro i _
   by_cases h : u = r i <;> simp [h]
 
+omit [Fintype V] [LinearOrder G] [IsOrderedAddMonoid G] in
 open Classical in
 private theorem matchingWeight_col {k : ℕ} (r : Fin k → U) (c : Fin k → V)
     (ε : G) (v : V) :
@@ -332,7 +335,7 @@ theorem correcting_step (E : U → V → Prop) (N X : Table U V G)
         mem_image.mpr ⟨i,mem_univ _,rfl⟩
       rw [hform,ite_eq_right (fun hr => hdis _ _ hr hb),ite_eq_left hb,← hi]
       dsimp [b]
-      exact add_sub_cancel_left _ _
+      exact add_sub_cancel _ _
   refine ⟨Y,hY,hmove,ht,card_lt_card ?_⟩
   apply (ssubset_iff_of_subset ?_).mpr
   · obtain ⟨u,v,hx,hy⟩ := hit
@@ -340,6 +343,95 @@ theorem correcting_step (E : U → V → Prop) (N X : Table U V G)
   · intro z hz
     simp only [disagreements,mem_filter,mem_univ,true_and] at hz ⊢
     exact fun h => hz (hfix _ _ h)
+
+omit [Fintype U] [Fintype V] [AddCommGroup G] [IsOrderedAddMonoid G] in
+private theorem toward_refl (N X : Table U V G) : Toward N X X := by
+  intro u v
+  exact ⟨fun h => ⟨le_rfl,h⟩,fun h => ⟨h,le_rfl⟩⟩
+
+omit [Fintype U] [Fintype V] [AddCommGroup G] [IsOrderedAddMonoid G] in
+private theorem toward_trans {N X Y Z : Table U V G}
+    (hXY : Toward N X Y) (hYZ : Toward N Y Z) : Toward N X Z := by
+  intro u v
+  constructor
+  · intro h
+    have ha := (hXY u v).1 h
+    have hb := (hYZ u v).1 ha.2
+    exact ⟨ha.1.trans hb.1,hb.2⟩
+  · intro h
+    have ha := (hXY u v).2 h
+    have hb := (hYZ u v).2 ha.1
+    exact ⟨hb.1,hb.2.trans ha.2⟩
+
+/-- One finite chain preserves the same support and every labeled margin.
+Every step has its own positive uniform simple-cycle amount, moves toward the
+target without crossing, and the complete chain is coordinatewise monotone.
+The length is bounded by the original number of unequal cells. -/
+theorem bounded_conformal_chain (E : U → V → Prop) (M N : Table U V G)
+    (hM : Feasible E N M) (hN : Feasible E N N) :
+    ∃ (n : ℕ) (X : Fin (n+1) → Table U V G),
+      n ≤ (disagreements M N).card ∧ X 0 = M ∧ X (Fin.last n) = N ∧
+      (∀ i, Feasible E N (X i)) ∧
+      (∀ i : Fin n, CycleMove E (X i.castSucc) (X i.succ) ∧
+        Toward N (X i.castSucc) (X i.succ)) ∧
+      (∀ u v, (M u v ≤ N u v → Monotone (fun i => X i u v)) ∧
+        (N u v ≤ M u v → Antitone (fun i => X i u v))) ∧
+      (M = N → n = 0) := by
+  classical
+  let State := {X : Table U V G // Feasible E N X}
+  let R : SetRel State State := {z | CycleMove E z.1.1 z.2.1 ∧ Toward N z.1.1 z.2.1}
+  have aux : ∀ d : ℕ, ∀ a : State, (disagreements a.1 N).card = d →
+      ∃ p : RelSeries R, p.head = a ∧ p.last = (⟨N,hN⟩ : State) ∧ p.length ≤ d := by
+    intro d
+    induction d using Nat.strong_induction_on with
+    | h d ih =>
+      intro a ha
+      by_cases he : a.1 = N
+      · refine ⟨RelSeries.singleton R a,rfl,?_,by simp⟩
+        exact Subtype.ext he
+      · obtain ⟨Y,hY,hm,ht,hd⟩ := correcting_step E N a.1 hN a.2 he
+        let b : State := ⟨Y,hY⟩
+        obtain ⟨p,hph,hpl,hpb⟩ := ih (disagreements Y N).card (by omega) b rfl
+        have hs : (a,p.head) ∈ R := by
+          rw [hph]
+          exact ⟨hm,ht⟩
+        refine ⟨p.cons a hs,rfl,?_,?_⟩
+        · simpa only [RelSeries.last_cons] using hpl
+        · simp only [RelSeries.length_cons]
+          omega
+  obtain ⟨p,hph,hpl,hpb⟩ := aux (disagreements M N).card ⟨M,hM⟩ rfl
+  let T : SetRel State State := {z | Toward N z.1.1 z.2.1}
+  letI : T.IsTrans := ⟨fun _ _ _ h₁ h₂ => toward_trans h₁ h₂⟩
+  let q : RelSeries T := p.ofLE (by intro z hz; exact hz.2)
+  have hpij {i j : Fin (p.length+1)} (hij : i ≤ j) :
+      Toward N (p i).1 (p j).1 := by
+    rcases q.rel_or_eq_of_le hij with h | h
+    · exact h
+    · have he : (p i).1 = (p j).1 := congrArg Subtype.val h
+      rw [he]
+      exact toward_refl N _
+  have hstart (i : Fin (p.length+1)) : Toward N M (p i).1 := by
+    have h := hpij (i := 0) (j := i) (Fin.zero_le i)
+    change Toward N p.head.1 (p i).1 at h
+    simpa only [hph] using h
+  refine ⟨p.length,fun i => (p i).1,hpb,?_,?_,?_,?_,?_,?_⟩
+  · exact congrArg Subtype.val hph
+  · exact congrArg Subtype.val hpl
+  · intro i
+    exact (p i).2
+  · exact p.step
+  · intro u v
+    constructor
+    · intro h i j hij
+      exact ((hpij hij u v).1 ((hstart i u v).1 h).2).1
+    · intro h i j hij
+      exact ((hpij hij u v).2 ((hstart i u v).2 h).1).2
+  · intro h
+    have hd : (disagreements M N).card = 0 := by simp [disagreements,h]
+    omega
+
+#print axioms correcting_step
+#print axioms bounded_conformal_chain
 
 end
 end D5.S3.Combinatorics.Transportation.SupportedWeightedCycles
