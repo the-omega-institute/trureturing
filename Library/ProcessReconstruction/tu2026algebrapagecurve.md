@@ -81,3 +81,81 @@ $1/a$. The memory restriction specifies side information available
 at the observation. An erasure work calculation also requires a
 physical memory model.
 [Signed formulas and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1887)
+
+## Pure input optimum and finite spectral reduction
+
+For $0<E<L$, suppose the discarded sector is nonempty. The largest
+negative signed error over pure inputs is the maximum Shannon entropy
+at mean energy at most $E$ on one ground vector and the first $r-1$
+discarded levels, or all discarded levels if there are fewer.
+Rank-one interlacing bounds the energy of the passive rearrangement
+of the memory spectrum on this list. A pure state with those Schmidt
+weights attains the bound.
+
+When the retained sector has dimension at least two, a rank-two input
+gives strictly greater error than every pure input. Inserting a small
+probability $z$ in a second retained eigenvector adds an entropy term
+of order $z\log(1/z)$ while adjusting the tail probability costs
+order $z$. A singleton retained sector has a pure optimizer.
+
+For the mixed optimum, fixing the joint retained block of rank $k$
+allows a completion of rank $k$ by convex extremality. The discarded
+system marginal then needs only the first $rk$ discarded energies,
+with multiplicity. Thus if the retained system has dimension $m$,
+the mixed value is attained with at most $r^2m$ discarded system
+directions. This reduces the original optimization to a finite head
+matrix and a rectangular tail factor, preserving the off-diagonal
+coherence between them.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1889)
+
+## Energy threshold for a fixed retained block
+
+Fix the normalized retained block $\sigma$ and the discarded weight
+$0<q<1$. Put $p=1-q$, let $\lambda$ be the decreasing spectrum of
+$\sigma$, and let $b$ be the decreasing spectrum of its memory marginal. The
+least input entropy compatible with the block is the entropy of
+$(p\lambda_1+q,p\lambda_2,\ldots)$. The largest compatible memory
+entropy comes from $w_i=\max(p b_i,c)$ with $\sum_i w_i=1$. These two
+values are achieved together precisely when the memory law
+$(w-pb)/q$ fits in the discarded system and its passive energy is
+within budget. The passive energy pairs the largest probabilities
+with the lowest discarded energies. This yields the exact negative
+signed error whenever the threshold holds.
+
+With only one accessible discarded direction, the two entropy terms
+share the squared singular values of the tail factor. Aligning its
+Gram matrix with $\sigma$ and orienting its memory spectrum in the
+opposite order to $b$ attain both spectral extrema for those singular
+values. Write $d=\min(\operatorname{rank}\sigma,r)$ for memory
+dimension $r$ and $\beta_i=b_{r+1-i}$. When some $\lambda_i>\beta_i$
+for $i\le d$, the normalized squared singular values are
+$s_i=p(\lambda_i-R\beta_i)_+/[q(R-1)]$, where the unique $R>1$
+gives $\sum_{i=1}^d s_i=1$. Otherwise a rank-one tail suffices.
+A pure tail always suffices for a qubit memory in this setting.
+A three-dimensional memory admits a fixed-block example in which
+every optimal tail has rank two.
+[Sharp threshold, optimizer and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1891)
+
+## Qubit memory at any feasible tail energy
+
+Let $b_1\ge b_2$ be the retained memory eigenvalues and $Y$ the
+upper bound on the normalized tail energy. With a simple tail
+ground energy $a_1$ and a second level $a_2$, set
+$\delta=(Y-a_1)/(a_2-a_1)$. Use $\delta=0$ for a one-dimensional
+tail, and $\delta=1/2$ when the tail ground space has dimension at
+least two. The optimal smaller Schmidt weight of a pure tail is
+$z=\min\{\delta,\max\{0,(1/2-pb_1)/q\}\}$. The exact maximum of
+$S(C|B)_\sigma-S(C|B)_\rho$ is
+
+$$
+S(\sigma)-S(b)-H(p\lambda_1+q,p\lambda_2,\ldots)+h(pb_1+qz).
+$$
+
+Attach the pure tail to one top retained eigenvector. The largest
+eigenvalue of a mixed tail bounds its possible gain in memory
+entropy and the minimum joint entropy it must incur. Comparing
+the two binary entropy slopes shows that the gain cannot exceed
+the cost. Mixed ties exist precisely when one tail direction is
+accessible, the retained joint spectrum is $(1/2,1/2)$, and the
+retained memory is maximally mixed.
+[Exact qubit formula, equality case and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1892)

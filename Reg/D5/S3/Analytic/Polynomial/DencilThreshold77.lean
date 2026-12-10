@@ -89,6 +89,68 @@ def registration :
   familyRecord := none
   options := #[]
 
+namespace From67
+
+def arena : Arena where
+  signature := signature
+  Law R := ∀ {α x : ℝ} {n : ℕ}, Odd n → 67 ≤ n → 1 < α → α ≤ 2 → -1 ≤ x → x ≤ 1 →
+    let gap := R.readout () ⟨α, n⟩ x - (Q α n).eval (-1)
+    0 ≤ gap ∧ (gap = 0 ↔ α = 2 ∨ x = -1) ∧
+      normalizer α n ^ 2 * (α - 1) * (2 - α) * (x + 1) * (1 / 10000) ≤ gap
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have hbad := (h (α := 3 / 2) (x := 1) (n := 67)
+    (by decide) le_rfl (by norm_num) (by norm_num) (by norm_num) le_rfl).2.1
+  have hzero : rejected.readout () ⟨3 / 2, 67⟩ 1 - (Q (3 / 2) 67).eval (-1) = 0 :=
+    sub_self _
+  have hcases := hbad.mp hzero
+  norm_num at hcases
+
+def family : Registration arena (type_of% @endpoint_minimum_of_odd_degree_ge_67) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@endpoint_minimum_of_odd_degree_ge_67, rejected, rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual rejected rejected_law
+  dependence := dependence
+
+def registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@endpoint_minimum_of_odd_degree_ge_67) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Analytic.Polynomial.DencilThreshold77.From67.unit
+  realizationName := `Reg.D5.S3.Analytic.Polynomial.DencilThreshold77.From67.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p x => (Q p.1 p.2).eval x) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.Polynomial.DencilThreshold77
+    definition := none
+    coordinates := #[0, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "value", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end From67
+
 end
 
 end Reg.D5.S3.Analytic.Polynomial.DencilThreshold77

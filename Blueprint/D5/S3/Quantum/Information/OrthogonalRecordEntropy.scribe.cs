@@ -56,6 +56,31 @@ internal sealed class OrthogonalRecordEntropyDocument : IScribeDocumentDefinitio
                     + "conditional entropy error up to terms from the sector flag and "
                     + "the retained sector. The energy spectrum and the memory dimension "
                     + "are specified separately from the sector observation.")),
+            Paragraph(Text(
+                "For pure inputs, the maximum negative signed error is the Gibbs entropy "
+                    + "envelope on one ground vector and the first r − 1 available discarded "
+                    + "levels. If the discarded sector is nonempty and the energy budget is "
+                    + "positive, a second retained eigenvector allows a rank-two input to "
+                    + "exceed this maximum. With a fixed joint retained block of rank k, "
+                    + "a mixed optimizer can be chosen with rank k and at most rk discarded "
+                    + "system directions on the lowest discarded energies.")),
+            Paragraph(Text(
+                "A fixed retained block gives two spectral bounds for the negative signed "
+                    + "error. Merging the discarded weight into the largest retained eigenvalue "
+                    + "minimizes the input entropy. Raising the smallest memory eigenvalues "
+                    + "to a common floor maximizes the memory entropy. Both bounds are attained "
+                    + "exactly when the available tail energy can realize the resulting memory "
+                    + "spectrum as a pure tail. With one accessible tail direction the two "
+                    + "spectra are coupled by the same singular values, which give an exact "
+                    + "optimization via a scalar equation.")),
+            Paragraph(Text(
+                "With a qubit memory and a fixed retained block, a pure discarded block "
+                    + "attains the exact optimum at every feasible energy. The first "
+                    + "discarded energy gap limits the smaller Schmidt weight. The "
+                    + "optimizer raises that weight until the memory marginal is balanced "
+                    + "or the energy budget is exhausted. Mixed discarded blocks can "
+                    + "tie only when one discarded system direction is accessible and "
+                    + "the retained joint and memory spectra are both uniform on two levels.")),
             Result("pointer-information", "orthogonal_record_trace_gives_sbs_consensus",
                 "The fragment carries all pointer information",
                 "The joint state is sum_i p_i |i><i| tensor rho_i. Its system marginal is "
