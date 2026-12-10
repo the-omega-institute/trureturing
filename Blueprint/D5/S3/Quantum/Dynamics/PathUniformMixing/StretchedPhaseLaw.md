@@ -1,10 +1,10 @@
-# Stretched phase moments at prime powers
+# Stretched phase moments at powers of odd integers
 
 ## Abstract
 
 A finite law on the block product-one subgroup has an exact stretched negative conjugate moment.
 
-Let p be an odd prime and e ≥ 2. Put h = p^e, q = p^(e+1), b = floor(h/2), s = floor(p/2), n = b + s, and m = floor(q/2) = pb + s. The phase coordinates run over I = {1, …, m}. For 1 ≤ r ≤ b, let B(r) be the set of coordinates whose residues modulo h are r or −r. Each B(r) has size p. The other s coordinates are singletons.
+Let p and e be natural numbers with 1 < p, p odd, and e ≥ 2. Put h = p^e, q = p^(e+1), b = floor(h/2), s = floor(p/2), n = b + s, and m = floor(q/2) = pb + s. The phase coordinates run over I = {1, …, m}. For 1 ≤ r ≤ b, let B(r) be the set of coordinates whose residues modulo h are r or −r. Each B(r) has size p. The other s coordinates are singletons.
 
 Put L = 2m/(pn + 2s), λ = (1 + L)/2, x = (1 − λs/m)/p, and α = λn/(2mx).
 

@@ -26,7 +26,7 @@ private def singletonPartition : Realization partitionSignature :=
 
 private abbrev phaseArena : Arena where
   signature := partitionSignature
-  Law R := ∀ {p e : ℕ} (_ : p.Prime) (_ : Odd p) (_ : 2 ≤ e),
+  Law R := ∀ {p e : ℕ} (_ : 1 < p) (_ : Odd p) (_ : 2 ≤ e),
     let h := p ^ e
     let q := p ^ (e + 1)
     let b := h / 2

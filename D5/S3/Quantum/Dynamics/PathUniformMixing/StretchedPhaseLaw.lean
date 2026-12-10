@@ -16,7 +16,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic
 
-/-! The grouped and permuted branches for prime-power path phases. -/
+/-! The grouped and permuted branches for path phases at powers of odd integers. -/
 
 open scoped BigOperators ComplexConjugate
 
@@ -609,11 +609,11 @@ private theorem path_slots {p h b s : ℕ} (hh : h = 2 * b + 1) (hm : p * h / 2 
     Fintype.equivOfCardEq (by rw [Fintype.card_fin, hcard])
   refine ⟨(Equiv.sumCongr eLeft eRight).trans (Equiv.sumCompl _), fun r => ⟨f r, fun _ => rfl⟩⟩
 
-/-- For each odd prime power of exponent at least three, there is a finite law of
+/-- For each power of an odd integer greater than one with exponent at least three, there is a finite law of
 unit phases on the even-index frequencies. Its atoms have product one in each
 nonzero folded-residue block. All distinct conjugate pairs have the same stretched
 negative moment, and all nonconjugate pairs, including repeated indices, have zero moment. -/
-public theorem finite_stretched_phase_law {p e : ℕ} (hp : p.Prime) (hpodd : Odd p) (he : 2 ≤ e) :
+public theorem finite_stretched_phase_law {p e : ℕ} (hp : 1 < p) (hpodd : Odd p) (he : 2 ≤ e) :
     let h := p ^ e
     let q := p ^ (e + 1)
     let b := h / 2
@@ -633,6 +633,7 @@ public theorem finite_stretched_phase_law {p e : ℕ} (hp : p.Prime) (hpodd : Od
         (∀ i j, i ≠ j → (∑ a, (w a : ℂ) * (z a i * conj (z a j))) = (-stretch / (2 * m) : ℝ)) ∧
         (∀ i j, (∑ a, (w a : ℂ) * (z a i * z a j)) = 0) := by
   intro h q b s n m L stretch x alpha
+  have hp0 : 0 < p := Nat.zero_lt_one.trans hp
   have hq : q = p * h := by dsimp [q, h]; rw [pow_succ']
   have hodd := hpodd
   obtain ⟨s', hs'⟩ := hodd
@@ -645,12 +646,11 @@ public theorem finite_stretched_phase_law {p e : ℕ} (hp : p.Prime) (hpodd : Od
   have hb' : b = t * p + s := by dsimp [b]; omega
   have hh : h = 2 * b + 1 := by omega
   have htpos : 0 < t := by
-    have hz := Nat.pow_le_pow_right hp.pos (show 1 ≤ e - 1 by omega)
+    have hz := Nat.pow_le_pow_right hp0 (show 1 ≤ e - 1 by omega)
     rw [pow_one, ht] at hz
-    have := hp.two_le
     omega
   have hb : s < b := by
-    have := Nat.mul_pos htpos hp.pos
+    have := Nat.mul_pos htpos hp0
     omega
   have hgroups : b + s = t * p + (p - 1) := by omega
   have hm : p * h / 2 = p * b + s := by
@@ -660,12 +660,12 @@ public theorem finite_stretched_phase_law {p e : ℕ} (hp : p.Prime) (hpodd : Od
   dsimp only [alpha, x, stretch, L, m]
   rw [hq, hmr]
   obtain ⟨hL, hStretch, hx, hx', ha, ha', law, hgood, hconj, hnoconj⟩ :=
-    of_blocks hp.one_lt hpodd hs hb hgroups
+    of_blocks hp hpodd hs hb hgroups
   obtain ⟨index, hindex⟩ := path_slots hh hm
   refine ⟨hL, hStretch, hx, hx', ha, ha', law.count, law.weight,
     fun a i => law.point a (index.symm i), law.nonneg, law.mass, ?_, ?_, ?_, ?_⟩
   · intro a i
-    exact Complex.norm_eq_one_of_pow_eq_one ((hgood a).1 _) hp.ne_zero
+    exact Complex.norm_eq_one_of_pow_eq_one ((hgood a).1 _) hp0.ne'
   · intro a r hr hrb
     let j : Fin b := ⟨r - 1, by omega⟩
     have hj : j.val + 1 = r := by change r - 1 + 1 = r; omega
