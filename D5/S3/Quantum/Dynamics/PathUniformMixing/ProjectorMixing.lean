@@ -371,24 +371,6 @@ theorem uniform_average_mixing_of_frequency_moments (hN : Even N)
     simpa only [show -frequency (N + 1) i - -frequency (N + 1) j =
       -(frequency (N + 1) i - frequency (N + 1) j) by ring, neg_mul, Real.cos_neg] using hdiff i j
 
-/-- The same bounded positive law gives uniform mixing at all vertex pairs. -/
-theorem exists_uniform_average_mixing_of_frequency_moments (hN : Even N)
-    (hlaw : ∃ (k : ℕ) (t w : Fin k → ℝ),
-      1 ≤ k ∧ k ≤ ((N + 1) / 2) ^ 2 + 1 ∧ Function.Injective t ∧
-      (∀ a, 0 < t a) ∧ (∀ a, 0 < w a) ∧ (∑ a, w a) = 1 ∧
-      (∀ i j : PathIndex (N + 1),
-        (∑ a, w a * Real.cos ((frequency (N + 1) i - frequency (N + 1) j) * t a)) =
-          if i = j then 1 else -(1 / (N : ℝ))) ∧
-      (∀ i j : PathIndex (N + 1),
-        (∑ a, w a * Real.cos ((frequency (N + 1) i + frequency (N + 1) j) * t a)) = 0)) :
-    ∃ (k : ℕ) (t w : Fin k → ℝ),
-      1 ≤ k ∧ k ≤ ((N + 1) / 2) ^ 2 + 1 ∧ Function.Injective t ∧
-      (∀ a, 0 < t a) ∧ (∀ a, 0 < w a) ∧ (∑ a, w a) = 1 ∧
-      ∀ u v : Fin N, (∑ a, w a * mixingMatrix N (t a) u v) = 1 / (N : ℝ) := by
-  obtain ⟨k, t, w, hk, hbound, hinj, ht, hw, hn, hdiff, hsum⟩ := hlaw
-  exact ⟨k, t, w, hk, hbound, hinj, ht, hw, hn,
-    uniform_average_mixing_of_frequency_moments hN t w hdiff hsum⟩
-
 end
 
 end D5.S3.Quantum.Dynamics.PathUniformMixing
