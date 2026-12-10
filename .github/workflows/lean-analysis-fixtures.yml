@@ -1,4 +1,4 @@
-name: Qualify both public FILEMAP calls after each migrated cache contract
+name: Qualify both public FILEMAP calls after withdrawing TestEvidence source registrations
 on: workflow_dispatch
 permissions:
   contents: read
