@@ -1,4 +1,4 @@
-name: Replay the contribution guide on the retired admission checkout
+name: Recheck the research dispatcher and cumulative retired host
 on: workflow_dispatch
 permissions:
   actions: read
@@ -108,6 +108,20 @@ jobs:
             /D5/S0/Rewriting/GuardedBoxPaths.lean
             /D5/S1/Digit/Raw.lean
             /tools/scripts/agent/sl010_check.sh
+      - name: Install the checked Codex binary for the live dispatch
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux) target=aarch64-unknown-linux-musl; checksum=0b99526c185a4425fe96a2214fb7b6a6a7f7c1471883b7afbebe97e15e83e79e ;;
+            macOS) target=aarch64-apple-darwin; checksum=bd121f8abd6b28b3fc476da04a348e25a83e89eda19d39107f68f8e966053092 ;;
+          esac
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 "https://github.com/openai/codex/releases/download/rust-v0.172.0/codex-$target.tar.gz" -o codex.tar.gz
+          echo "$checksum  codex.tar.gz" | shasum -a 256 -c -
+          mkdir checked-codex
+          tar -xzf codex.tar.gz -C checked-codex
+          mv "checked-codex/codex-$target" checked-codex/codex
+          echo "DISPATCH_CODEX=$RUNNER_TEMP/checked-codex/codex" >> "$GITHUB_ENV"
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:

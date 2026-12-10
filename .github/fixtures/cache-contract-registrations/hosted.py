@@ -309,12 +309,21 @@ import base64
 (fixture/"joined-surface-install.patch").write_bytes(base64.b64decode((fixture/"joined-surface-install.patch.b64").read_bytes(),validate=True))
 apply_state(dict(patch="joined-surface-install.patch",tree=branch["previous_tree"]))
 base=git("rev-parse","HEAD")
+apply_state(branch["states"]["selected"])
+branch=json.loads((fixture/"dispatch-joined.json").read_bytes())
+assert git("rev-parse","HEAD^{tree}")==branch["predecessor_tree"]
+import base64
+(fixture/"dispatch-adoption.patch").write_bytes(base64.b64decode((fixture/"dispatch-adoption.patch.b64").read_bytes(),validate=True))
+apply_state(dict(patch="dispatch-adoption.patch",tree=branch["previous_tree"]))
+base=git("rev-parse","HEAD")
 states = {}
 for label, state in branch["states"].items():
     git("checkout", "--quiet", "--detach", base)
     apply_state(state)
     count = measure(label, state["diagnostics"])
     if label == "selected":
+        script=fixture/"dispatch-selected.py"
+        exec(compile(script.read_text(),str(script),"exec"),dict(globals()))
         script=fixture/"recheck-judge-surface.py"
         exec(compile(script.read_text(),str(script),"exec"),dict(globals()))
         for name in ("index","external","repository"):
