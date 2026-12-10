@@ -1,4 +1,4 @@
-name: Replay the nine project suites with the qualified research readers
+name: Replay the surface preflight on the retirement checkout
 on: workflow_dispatch
 permissions:
   actions: read
@@ -23,6 +23,9 @@ jobs:
           ref: 495ffc218393d05af784b2f64b007449fa79b0a9
           fetch-depth: 3
           persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '10.0.x'
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: github.ref_name != 'feature/qualify-joined-original-outputs-50f1691b3128'
         with:
