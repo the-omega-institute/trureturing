@@ -1,4 +1,4 @@
-name: Verify linked on the CI detector retirement candidate
+name: Verify linked on the research header checker retirement candidate
 on: workflow_dispatch
 permissions:
   actions: read
